@@ -4779,9 +4779,19 @@ Hanafi scholar) recorded.
 - **Marhala 9's modules 3-8** (K2): 30 atoms in all, every one "pending" a person's review (the card says general guidance);
   the Zakat atoms want a qualified Hanafi scholar; OpenStax refused by the checker (BC-403..407).
 - **Speed** (S1, BC-353..358): a name index; 1,000 names p50 34 -> 6.4 ms, 10,000 names 387 -> 28 ms.
-- **Figures after the M7 merge:** owner short 159/200, the 1,000 sentences 813, held-out 1,080 strict / 1,096 lenient, review D
-  1,047 and O 1,074 held, wrong side/amount/person/product 0 on every set; 1,039 shared tests; bug register 354 classes, each
-  with its test. On a quiet machine the held-out median read is 6.1 ms (5.4 ms on 25 Nov: the new readers).
+- **One name that is several products (BC-408, 26 Nov 2026 11:23, `1d24c70`; the owner's check log of 26 Nov 11:04: "how much
+  Urea is in my stock" answered "which one?" with company names):** Hudhud read the question right; the card was wrong.
+  `HudhudGoodsTotal` + `AnswerFacts.severalGoods`: a stock or price ask for a name that is several products answers a row
+  each with its company, and a total only when every shelf is known and in one unit; other facts (cost, suppliers, buyers)
+  still offer a choice, whose rows now ask the same fact of the one tapped. Tests: `HudhudGoodsTotalTest`,
+  `HudhudGoldenAnswersTest`. (docs/handover-29nov2026.md first said 29 Nov: wrong; corrected 29 Nov.)
+- **Figures after the M7 merge, M9, M10 and BC-408:** owner short 159/200, the 1,000 sentences 813, held-out 1,080 strict /
+  1,096 lenient, review D 1,047 and O 1,074 held, wrong side/amount/person/product 0 on every set; **1,044 shared tests**
+  (harness run again 29 Nov: OK, 92 classes); bug register **355 classes**, each with its test. On a quiet machine the
+  held-out median read is 6.1 ms (5.4 ms on 25 Nov: the new readers).
 - **Left:** the owner's two-day phone test and its check log (then Marhala 8's retrain); the sealed set v2 (the owner's and a
   second writer's); native reads of Sindhi, Bengali, Farsi and Arabic; five rights-register licences a person must verify.
+  The owner's first check log (29 Nov, 10 spoken answers, 6 wrong) is only a start: its classes are in
+  `docs/handover-29nov2026.md` section 8b (a spoken "yaar" read as a customer's name, a capability question read as
+  "Rs 1, I took", a lone unknown nickname answered with the book's overview) — not yet reproduced or fixed.
 

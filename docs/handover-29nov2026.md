@@ -10,8 +10,9 @@ Never push to `main`. No real customer names or numbers in this public repositor
   sealed set (D18) aap ke hissay ka intezar kar rahe hain.
 - Samajh ki percentage taqreeban nahi badli (aap ki 200 wali list 159, 1,000 wali 812 se 813). Asal behtari paise ki
   safety mein hai: ghalat side (lene/dene ulta) 4 se 0, aur Urdu/Hindi mein likha maal na milna 30 se 0.
-- 29 Nov ko aap ki shikayat ("Urea ka stock poochha, company ke naam aa gaye") ki wajah mili aur theek hui (BC-408):
-  Hudhud sawal sahi samajh raha tha, ghalti jawab ke card mein thi.
+- 26 Nov ko (subah 11:04, aap ke check log ki pehli qatarein; fix ki commit 11:23 par) aap ki shikayat ("Urea ka stock
+  poochha, company ke naam aa gaye") ki wajah mili aur theek hui (BC-408): Hudhud sawal sahi samajh raha tha, ghalti
+  jawab ke card mein thi. (Is handover mein pehle "29 Nov" likha tha: ghalat tha; commit aur register 26 Nov ke hain.)
 - Ab sab se zaroori: aap ka **2 din ka phone test** aur **check log**. Us ke baghair retrain nahi hoga.
 - Test APK (sirf ye ek link):
   https://github.com/aliehtisham052-dotcom/RoshanKhata/releases/download/kmp-test/RoshanKhata-kmp-test.apk
@@ -41,7 +42,7 @@ English; never name the app or Hudhud to outside AI services.
 | 2 | Check-log triage tools (names masked, outside the repo), on-device speed test | `scripts/hudhud_checklog.py`, `docs/hudhud-field-test-guide.md` | M2 PARTIAL |
 | 3 | Calibration (report only), offline gate, near-duplicate scan, model card template | `docs/hudhud-calibration-25nov2026.md`, `scripts/check_hudhud_offline.py` | M3 PARTIAL |
 | 5 | The model decision: logistic regression and a linear SVM measured against the perceptron ensemble; **ensemble stays** | `docs/hudhud-learners-26nov2026.md`, `scripts/hudhud_learners.sh` | M5 DONE |
-| 6 | Label map (65 labels), Coordinator outcomes (ACCEPT, CLARIFY, SAFE_GUESS, REFUSE, DRAFT, NO_DATA), certainty per part, "no record" is never "Rs 0" | `HudhudCoordinator`, `HudhudCertainty`, `docs/hudhud-label-map.tsv` | M6 DONE |
+| 6 | Label map (65 labels in the bank, 67 in the code: `check_label_map.py`), Coordinator outcomes (ACCEPT, CLARIFY, SAFE_GUESS, REFUSE, DRAFT, NO_DATA), certainty per part, "no record" is never "Rs 0" | `HudhudCoordinator`, `HudhudCertainty`, `docs/hudhud-label-map.tsv` | M6 DONE |
 | 7 | The talk as one state on both platforms: "no, the other Ali", follow-ups, yes/no/cancel | `HudhudDialogue`, BC-381..388 | M7 DONE |
 | 8 (prep) | The training cycle as one reviewed command; its self-test is in Strings CI | `scripts/hudhud_cycle.sh`, `docs/hudhud-training-cycle.md` | M8 PARTIAL |
 | 9 | Business knowledge: 8 modules, 30 atoms, each with source and date; margin, markup, break-even (F65–F69) | `HudhudKnowledge`, `AnswerKnowledge`, `PriceMath`, `shared/hudhud/knowledge/atoms.tsv` | M9 DONE |
@@ -49,7 +50,7 @@ English; never name the app or Hudhud to outside AI services.
 | 11 | Goods saved in Latin met by their Urdu, Arabic-script, Hindi, Bengali spelling | `HudhudGoodsScriptsTest`, BC-350..352 | M11 PARTIAL |
 | 12 | Governance: data manifest, rights register, decision log | `scripts/hudhud_manifest.py` | M12 PARTIAL |
 | S1 | Speed: a name index; 1,000 names p50 34 → 6.4 ms, 10,000 names 387 → 28 ms | `HudhudNameIndexTest`, BC-353..358 | S1 DONE |
-| 29 Nov | One name that is several products ("Urea" for Urea Sona, Fatima, Engro) answers the stock or price asked, a row each with its company, a total when every shelf is known and in one unit | `HudhudGoodsTotal`, `AnswerFacts.severalGoods`, BC-408 | — |
+| 26 Nov (late morning) | One name that is several products ("Urea" for Urea Sona, Fatima, Engro) answers the stock or price asked, a row each with its company, a total when every shelf is known and in one unit | `HudhudGoodsTotal`, `AnswerFacts.severalGoods`, BC-408 | — |
 
 ## 4. Figures (same sentences before and after; measured on a quiet machine)
 
@@ -62,7 +63,7 @@ English; never name the app or Hudhud to outside AI services.
 | Review O held rows | 1,074 | 1,074 |
 | Wrong side / amount / person / product | 4 on the side | 0 everywhere |
 | Median read, held-out | 5.4 ms | 6.1 ms |
-| Shared tests | — | 1,044 (after BC-408) |
+| Shared tests | — | 1,044 (after BC-408; run again 29 Nov with `scripts/shared_harness/run.sh`: OK, 92 classes, 1,044 tests) |
 | Bug-class register | — | 355 classes, every one with its test |
 
 `sense.bin` (434,933 bytes, SHA-256 `d79eab4b…6b5a`) was **not retrained** in this period; every gain is rules.
@@ -111,6 +112,25 @@ A bug is an example of a class: find the root cause, list every related phrasing
 - Spelled-out amounts in Bengali, Arabic, Farsi, Sindhi await a native check; a wrong figure is worse than a miss.
 - Seven RTL lint notes appear on every build (same count before and after this work; the build passes).
 - Marhala 3's per-meaning confidence gates were measured and **not** adopted (cost 8–11 owner rows, fixed no wrong side).
+
+## 8b. The owner's first check log (29 Nov 2026 11:14; classes only, invented names, no row copied: lesson 120)
+
+Read with `scripts/hudhud_checklog.py` (log kept outside the repository): 10 answers, all spoken, 6 marked wrong, none
+right, 4 unmarked. **This is not the 2-day test** (about 140 answers): too few to retrain on. Eight rows are from 26 Nov
+(before the BC-408 build) and two from 29 Nov 11:13. Readings from the rows, **not yet reproduced in the harness**:
+
+- "How much Urea is in my stock" spoken, answered "which one do you mean?" (two product ids): the BC-408 class, 26 Nov
+  rows, before the fix build. Whether it is still so on the current build is to be asked of the owner's phone.
+- An ordinary word of friendship ("yaar") in a question about the app ("do you need the internet?") read as a customer
+  whose name holds that word (e.g. a customer "Yar Khan"): a balance card for a settled customer. Class: lessons 139–140's
+  "ordinary word named a man", here through a spoken filler.
+- "Can you work as my business assistant for me" read as a money entry (Rs 1, "I took") asking which customer: a
+  capability question read as a draft; the likely cause is "ek" (one) taken as the amount and "liye" (for) as "liya"
+  (took). Money-first asked for the person, but guessed the side and amount.
+- A lone nickname the book does not hold (e.g. "Chhotu") answered with the book's overview instead of "no such customer".
+- A name said alone ("Ehtisham Ali") with five same-named customers asked "who?" once and took one customer the next
+  time: to be looked at on the owner's phone.
+- "What are you doing" answered with the list of what Hudhud can tell (marked wrong).
 
 ## 9. Recommendations
 
