@@ -1,0 +1,131 @@
+# G0 gate report (30 Nov 2026) - P0 task 10, docs only
+
+Format: the brief's "Gate report (har gate par aik safha)", plan section 9. VERIFIED = read in a file or from a command run on
+30 Nov 2026 (the command is named); ASSUMPTION = not verified. Nothing was built, trained, committed or pushed for this report.
+**Verdict: G0 is NOT PASSED (OPEN).** The baseline is reproducible, but the rollback tag, the sealed-set hash, the e5 measurement
+and several definitions are missing (section 11).
+
+## 1. Commit and hashes
+
+| Item | Value | Status |
+|---|---|---|
+| Frozen code commit | `kmp-desktop-16` / `7eeb7da34c24ed6bf6ae04fd139de65f14ad46f3` | VERIFIED (`git rev-parse 7eeb7da`) |
+| Head while writing | `c7a093729dba640083ebf9a3b97a21aca9993984`, 7 docs-only commits after 7eeb7da; `git diff 7eeb7da HEAD -- shared app scripts` is empty; working tree clean | VERIFIED |
+| `sense.bin` | `d79eab4bc30d9a5338dc44404001bf8be6ce5ca8500c78b11fcad9189c136b5a`, 434,933 bytes | VERIFIED (`sha256sum`, `stat`) |
+| 30 `Hudhud*.kt` engine digest | `9c00d98b...ece801a9b` (same as freeze record) | VERIFIED |
+| `docs/hudhud-data-manifest.tsv`, `scripts/hudhud_sets_overlap.tsv` | `9c774cdc...0688d291f`, `17d3c1e7...2efb8b` (both same as freeze record) | VERIFIED |
+| `docs/hudhud-rights-register.tsv`, `docs/decision-log.md` | Freeze record values (`9eb8bdb1...`, `afa3ccd2...`) are correct **at 7eeb7da**; at head they are `42e622f6...6671e` and `3a4df28b...e8838d6f`, changed by 18b9592 (D24, RS-33, RS-34) | VERIFIED; must be re-recorded at the tag commit |
+
+## 2. Candidate model version
+
+None. No candidate (C1 to C5) has been built or trained. Separate versions for model, guards and parser (brief C11) do not exist yet.
+
+## 3. Dataset hashes and leak status
+
+- `python3 -I scripts/hudhud_manifest.py --check`: exit 0, "30 data files listed and current" (VERIFIED, run 30 Nov).
+- `python3 -I scripts/hudhud_sets.py --check` (read-only form): exit 0, "18026 sentences (heldout 1170, owner 1200, review 2282,
+  train 13374); 241 known train overlaps" (VERIFIED, run 30 Nov). These 241 are known and listed, not new leaks.
+- Sealed Test A: **no hash** - no sentence is written yet (Marhala 3, 4-20 Dec). The 50 exam situations file
+  (`test-a-situations-50.tsv`, 50 lines, outside the repo) hashes to `68c4be6c...2929e1efa` = the recorded value (VERIFIED).
+- Leak check on Test A cannot be trusted yet: the reader takes the header as a sentence and picks the longest column
+  (test-a doc section B, VERIFIED there by a fake-file test). Reserve R: rule only, no design or hash.
+
+## 4. Existing engine (C0) vs candidate
+
+No candidate, so baseline only. `scripts/hudhud_baseline.sh --no-seeds` at 7eeb7da (exit 0, 1 m 25 s; `/home/claude/work/baseline-run/RESULT.md`):
+held-out strict 1080/1170, lenient 1096/1170; owner_set 159/200; owner_1000 813/1000; review D 1047/1115; review O 1074/1167.
+All match the 29 Nov handover (VERIFIED). Pilot languages, held-out strict: en 123/130, ur-Latn 120/130. **These are dev and
+regression lists, not accuracy** (brief C9); no sealed figure exists. Seed noise about +-6 held-out, +-12 owner lists
+(freeze record section 4, from the 24 Nov doc; not re-run).
+
+## 5. False accept / false clarify
+
+**Not defined and not counted** anywhere in docs or scripts; ACCEPT/CLARIFY outcomes are not scored against a label (freeze
+record section 6). The label schema (30 Nov) now gives the label side (`ambiguity` != NONE means CLARIFY), but no metric or script.
+
+## 6. Wrong side / wrong amount / wrong person (baseline run, correct/wrong/choice/missing/otherwise)
+
+| Set | Side | Amount | Person |
+|---|---|---|---|
+| held-out | 121/0/1/4/0 | 36/0/0/0/0 | 162/0/0/0/0 |
+| owner_set | 37/0/1/5/6 | not labelled | 13/0/0/0/0 |
+| owner_1000 | 125/0/3/29/63 | not labelled | 58/0/0/0/0 |
+| review D | 207/0/0/0/0 | 19/0/0/0/0 | 167/0/0/0/0 |
+| review O | 122/0/0/0/0 | 7/0/0/0/0 | 130/0/0/0/16 |
+
+Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong". The amount is unmeasured on the owner lists.
+
+## 7. Permission and write-safety
+
+- `scripts/check_hudhud_readonly.py`: exit 0, "59 Hudhud files checked against 266 DAO writes: none writes, sends or reaches out;
+  only HudhudLookDoor.kt changes the look" (VERIFIED, run 30 Nov). This is a static guard, not a count.
+- **No baseline count** for "write without Save" or "permission leak" (freeze record section 6; coverage map section 5). The
+  cashier-gate unit tests (e.g. `HudhudCashierGateTest`, 7 classes in the coverage map) exist but were not run for this report.
+
+## 8. Size, RAM, speed, cold start, battery, ANR
+
+| Item | Known | Unmeasured |
+|---|---|---|
+| Model size | `sense.bin` 434,933 bytes (VERIFIED) | e5 ONNX INT8, tokenizer, runtime: not measured. Brief: 118 MB INT8 (third-party mirror), 127-145 MB total (calculation); E1: ~120 MB (ASSUMPTION) |
+| App size | ~22 MB, 13 Nov build (brief, old figure; not re-checked) | current build |
+| Speed | 2-core Linux runner, n=4652: median 6.36 ms, p95 13.33 ms, max 189.8 ms (VERIFIED, RESULT.md) | **P99, any phone figure, the HP 830 G7** |
+| RAM, cold start, battery | none | all three |
+| ANR | Play limits 0.47% overall / 8% one model (brief, VERIFIED there); code audit 24 Nov: 2 CERTAIN fixed, 10 PLAUSIBLE reported, NOT TESTED on a device | the app's real Play vitals rate; a cheap-phone run |
+| e5 on PC | sandbox (2 cores, 8023 MB) could not download: huggingface.co 403, no workaround (E1, VERIFIED) | everything: must be measured on the owner's HP EliteBook 830 G7 |
+
+## 9. Licence, privacy and network review
+
+- Manifest check: **4 used sources whose licence a person must still verify: RS-02, RS-10, RS-13, RS-16** (VERIFIED).
+  RS-02 = Claude outputs in the existing bank, held-out and review sets (Anthropic Consumer Terms, section 3 competing-model
+  clause). RS-10 = Quran text editions (terms not confirmed). RS-13 = outside AI reviews used as plan inputs. RS-16 = an open
+  textbook under CC BY-NC-SA 4.0, used for knowledge-atom formulas (no text copied; that facts are free to restate is an ASSUMPTION).
+  `docs/work-status.tsv` M12 still says "six used sources (RS-02, RS-10..RS-14)": stale against the check.
+- AI terms (`docs/ai-terms-check-30nov2026.md`, official pages read 30 Nov): usable for synthetic training text - Gemini API
+  (paid; free only with synthetic text), DeepSeek API (synthetic only; prompts may train, stored in China), DeepSeek-R1 MIT,
+  Qwen3-0.6B / Qwen3-Embedding-0.6B Apache 2.0, Mistral Small 3.1 Apache 2.0, Llama 3.3 with naming conditions. Unclear: OpenAI
+  consumer and API. No: Qwen2.5-3B. Anthropic: no written answer, so no Claude-written training sentences (C10). Not legal advice.
+- Privacy: no written privacy review of the training data was found (ASSUMPTION: none exists). Network: `scripts/check_hudhud_offline.py`
+  exit 0, "46 engine files, no network package, type or call" (VERIFIED, static); no runtime network test during a text answer exists.
+
+## 10. Open risks
+
+1. The shipped bank already contains Claude outputs (RS-02) while C10 bars new Claude-written training text: owner decision.
+2. Claude chose the 50 exam situations (owner delegated, test-a doc section E); `docs/decisions-30nov2026.md` D24 still says the
+   owner chooses and keeps them private. The guard is the firewall plus the leak check, not secrecy. The file sits in Claude's
+   sandbox (`/home/claude/work/`), not in the owner's custody yet.
+3. Where Test A is opened: brief C6 implies G1; `docs/hudhud-sealed-set-guide.md` line 4 and work-status H8 say the release gate.
+4. C1-C18 classes are named in the brief but defined nowhere (coverage map section 1); the map uses 14 areas and 7 gates instead.
+5. sd/bn/fa/ar have no native read (D17 beta). Thresholds are fixed constants, not from calibration (C11). No 5-seed mean/worst report.
+
+## 11. PASS / FAIL per G0 item
+
+| G0 item | Result | Reason |
+|---|---|---|
+| Reproducible baseline | PASS | Re-run at 7eeb7da matched every figure (section 4) |
+| Rollback tag | FAIL | `hudhud-g0-30nov2026` only suggested, not created |
+| All hashes | OPEN | Code and data hashes VERIFIED; sealed hash absent; 2 doc hashes changed after 7eeb7da (section 1) |
+| P0-1 sandbox and PC check | FAIL | Sandbox blocked (403); PC not run |
+| P0-2 freeze record | PASS, with gaps | `docs/g0-freeze-30nov2026.md`; separate versions and seeds report missing |
+| P0-3 coverage map C1-C18 | OPEN | 355 classes mapped to areas and gates; C1-C18 undefined |
+| P0-4 label schema, 5 kinds | PASS (draft) | Written; 3 proposals await the owner's yes |
+| P0-5 Test A and R design | OPEN | Quota, D24, 50 situations done; scoring code, fixed reader and R design missing |
+| P0-6 TradeVocab reuse | PASS | 25 trades, reuse path written (coverage map section 6) |
+| P0-7 owner dev set and baseline | OPEN | Old-list baseline PASS; the 70-100 real questions have not arrived |
+| P0-8 e5 INT8 size, tokenizer parity | FAIL | Not measured anywhere |
+| P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic answer, DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread |
+| P0-10 this report | PASS (unsigned) | Owner has not signed |
+| False accept / false clarify; write/permission counts | FAIL | Not defined, not counted |
+
+## 12. What is missing before G0 can be signed
+
+1. Define false accept / false clarify and the write-without-Save and permission-leak counts, then count them on the dev lists - Claude.
+2. Download e5-small, export ONNX INT8, record SHA-256 and sizes, time 1,000 invented sentences, peak RAM, tokenizer parity - owner PC (HP 830 G7).
+3. A P99 and RAM figure for the existing engine on the PC - owner PC; on the phone - owner phone (later, G2).
+4. Re-record the rights-register and decision-log hashes at the tag commit; fix work-status M12 - Claude.
+5. Create the rollback tag `hudhud-g0-30nov2026` (local tag; pushing it needs a yes) - owner decision.
+6. Supply or approve a C1-C18 definition, or accept the area/gate map in its place - owner decision.
+7. Verify the 4 licences (RS-02, RS-10, RS-13, RS-16) and decide on the existing Claude-written bank (RS-02) - owner decision.
+8. Reconcile D24 with the delegated situation choice, take custody of the 50-situation file, and say where Test A is opened (G1 or release) - owner decision.
+9. Yes or no on the label-schema proposals (STATUS/OTHER as CLARIFY, training-card author, new fields on sealed rows) - owner decision.
+10. Fix the sealed reader (take `sentence` by name) and write the scoring evaluator - Claude (code phase, after the owner's yes).
+11. The 70-100 real questions with names removed, then the dev-set baseline - owner, then Claude.

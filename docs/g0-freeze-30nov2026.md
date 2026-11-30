@@ -10,8 +10,8 @@ manifest rows. The manifest's 30 rows (`sense.bin` is one of them: SHA-256 `d79e
 |---|---|
 | Branch / commit | `kmp-desktop-16` / `7eeb7da34c24ed6bf6ae04fd139de65f14ad46f3` (the freeze file itself is added after this commit) |
 | `docs/hudhud-data-manifest.tsv` | `9c774cdce59779c56cbe59d03d919787a4a9376f94dbafdb48b7ad90688d291f` |
-| `docs/hudhud-rights-register.tsv` | `9eb8bdb1fcdcb9bf4eae3a681d54d512857e4df2211e830926d1dd671556b955` |
-| `docs/decision-log.md` | `afa3ccd202aaa7dde0cb1d16f8ac194f3a11fe19f915e6875e76dd40e970a661` |
+| `docs/hudhud-rights-register.tsv` | `9eb8bdb1fcdcb9bf4eae3a681d54d512857e4df2211e830926d1dd671556b955` (at 7eeb7da; this file changed after it by the D24 commits, so re-record with the section 5 command when G0 is signed) |
+| `docs/decision-log.md` | `afa3ccd202aaa7dde0cb1d16f8ac194f3a11fe19f915e6875e76dd40e970a661` (at 7eeb7da; this file changed after it by the D24 commits, so re-record with the section 5 command when G0 is signed) |
 | `scripts/hudhud_sets_overlap.tsv` (leak list, not in the manifest) | `17d3c1e77efcbf7fc75f4b48abd8a3317f121dc1e0b89b2b531279310b2efb8b` |
 | All 30 `Hudhud*.kt` engine files, digest of their hash list | `9c00d98b4d3fbdff44da5e81431155c489288e69cd914a80dced963ece801a9b` |
 
