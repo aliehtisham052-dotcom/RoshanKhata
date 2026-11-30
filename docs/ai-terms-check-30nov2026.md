@@ -66,3 +66,25 @@ consumer unless opted out, Gemini free, DeepSeek API), the card text sent to it 
 training-data terms only, not whether such a service may write sealed sentences.
 
 **This is NOT legal advice. A qualified legal professional must confirm these findings before any large-scale use. Terms change, so re-check each page on the day the data is generated.**
+
+## Anthropic's own terms (re-read on the official pages, 30 Nov 2026, 23:40) - VERIFIED
+
+This section CORRECTS an earlier reading in this project that only the "compete" clause matters.
+
+| Document (official URL) | Version date | Exact text | What it means here |
+|---|---|---|---|
+| Usage Policy, https://www.anthropic.com/legal/aup , heading "Do Not Abuse Our Platform" (Universal Usage Standards) | 12 Nov 2026 | "Use outputs to train an AI model (e.g., 'model scraping' or 'model distillation') without prior authorization from Anthropic" | Applies to all users, Max included. It is NOT limited to competing models: any training of an AI model on Claude outputs needs prior authorization. |
+| Consumer Terms, https://www.anthropic.com/legal/consumer-terms , Section 3 item 2 | 8 Oct 2025 | "To develop any products or services that compete with our Services, including to develop or train any artificial intelligence or machine learning algorithms or models or resell the Services." | Applies to Free, Pro and Max. Whether a 2 MB non-generative classifier "competes" is not settled by the text. |
+| Consumer Terms, permission | 8 Oct 2025 | No process is described for asking permission for prohibited uses (only trademark use, via marketing@anthropic.com, and explicitly permitted automated access). | Written permission can only be asked through support; no form or address for this was found. |
+| Commercial Terms D.4 | 17 Jun 2025 | "...except as expressly approved by Anthropic" (an approval route exists, but it is the API/Console contract, not a Max account) | Not an automatic exception for a Max account. |
+
+Consequences for this project (owner to decide; Claude's recommendation: ask in writing, and until the answer arrives add no new Claude-written
+training text):
+- New Claude-written sentences are NOT used to train the student until written authorization exists (this holds under the Usage Policy even if
+  the classifier is judged non-competing).
+- RS-02 (the bank's two rounds and review sets D and O were written by Claude in project sessions, and `sense.bin` is learnt from them) is
+  affected by the same sentence. This is a standing exposure of the already shipped engine, not a new one. Options: ask for authorization that
+  also covers existing data (recommended; be truthful about it), or retrain the engine without RS-02 data.
+- A third-party chatbot's reading ("no distillation rule in the Usage Policy") was checked on 30 Nov 2026 and is WRONG: the sentence above
+  exists on the official page.
+- Open-weight models, Gemini API (free tier, invented text only) and human text are unaffected by this section (see the table above).
