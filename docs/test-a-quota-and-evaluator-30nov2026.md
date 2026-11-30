@@ -166,3 +166,25 @@ near-duplicate leak check, not secrecy of the situations.
 
 **Status:** direction recorded; no new exam is started. Starting any further language needs the owner's word (and, for non-Claude
 writers, the rights and privacy rows as for RS-33/RS-34).
+
+## F. Reserve set R: design (30 Nov 2026) - PROPOSAL, needs the owner's yes; closes the "R design missing" gap of the G0 report
+
+Brief C6: R is a separate small set for release; it is never opened at G1; an opened sentence is never re-sealed. Not written now.
+- **Purpose:** the release gate (G-R) must be measured on sentences no earlier run has seen. Test A is "spent" once opened at G1;
+  R is the clean exam for the final yes.
+- **When it is written:** fresh, shortly before G-R, never earlier (a set written now would be seen by prompts and drift in style).
+  Not part of P0, P1 or the training plan.
+- **Situations:** NOT the 50 of Test A (they are spent once opened) and NOT the other 50 lines of the pool (training uses those as
+  topics). New situation lines are written at that time by the owner with Claude's help only on the list of situations, never on sentences.
+- **Writers:** same four-source mix as Test A (owner, second person, shopkeepers, one other AI that is not a training AI), same rules:
+  written blind, invented names and numbers, no app name to an outside AI, writers sign the rights rows (RS-33/RS-34 pattern).
+- **Size (ASSUMPTION):** 150 sentences, about 30 cards x 5; with zero errors the rule-of-three 95% upper bound is 3/150 = 2.0% per
+  sentence for a hard-zero error. Smaller (100) gives 3.0%; the owner picks. Languages as pilot: Roman Urdu and English only.
+- **Custody:** outside the repo, owner is custodian, SHA-256 recorded at sealing, `access.log` (never `.tsv`/`.txt`), same local
+  evaluator on the owner's PC; sentences and labels never uploaded; Claude receives class/tag counts only.
+- **Firewall:** near-duplicate check (3-gram Jaccard 0.80, `hudhud_sets.py`) against training, dev, Test A and every additions file
+  before sealing; a near hit is rewritten, never removed from the check.
+- **Use rule:** opened once, at G-R. If G-R fails and the student is retrained, R is spent; a new R is written for the next release
+  attempt (same as Test A). It is never used to tune.
+- **Open for the owner:** size (100 or 150); whether the hard-zero errors at G-R must be 0 of 150 or the bound is only reported (brief
+  says hard-zero = 0; the bound is a statement of confidence, not a relaxation).

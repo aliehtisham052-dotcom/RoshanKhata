@@ -30,7 +30,7 @@ None. No candidate (C1 to C5) has been built or trained. Separate versions for m
 - Sealed Test A: **no hash** - no sentence is written yet (Marhala 3, 4-20 Dec). The 50 exam situations file
   (`test-a-situations-50.tsv`, 50 lines, outside the repo) hashes to `68c4be6c...2929e1efa` = the recorded value (VERIFIED).
 - Leak check on Test A cannot be trusted yet: the reader takes the header as a sentence and picks the longest column
-  (test-a doc section B, VERIFIED there by a fake-file test). Reserve R: rule only, no design or hash.
+  (test-a doc section B, VERIFIED there by a fake-file test). Reserve R: design proposed (test-a doc section F, needs the owner's yes), not written, no hash.
 
 ## 4. Existing engine (C0) vs candidate
 
