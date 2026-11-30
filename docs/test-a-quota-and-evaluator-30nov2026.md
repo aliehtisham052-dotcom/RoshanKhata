@@ -153,5 +153,16 @@ asking, and the full professional method is used to build the student (teacher l
 step), not one or two techniques. The exam situations stay separate and sealed; no training sentence may come from them (D12/D24).
 Each new source of training text goes through the rights register (licence, privacy, AI terms) before use.
 
+**Situation selection delegated to Claude (owner's word of 30 Nov 2026, 23:19):** the owner is tired and has no time, and said Claude
+must judge which situations are possible and run the plan. So Claude chose the 50 exam situations itself from the 100-line pool, by
+this rule: 3 per hard-negative family F01-F10 (30), picked to differ from each other (both money directions, past/future, a
+third-party payer, quantity versus money, dates versus amounts), plus 20 ordinary ones that any shopkeeper could say, including two
+that the app must NOT act on (a religious ruling, the weather). The list is kept outside the repo (`test-a-situations-50.tsv`, 50
+lines); its SHA-256 is `68c4be6c0330d9a34e8fabe2f9a7a71bf145a58a4fec34e2175de4d2929e1efa`. **Firewall:** these 50 lines are never used
+as seeds to generate training sentences; training uses the other 50 lines and open research (see "Training scope"). The exam
+SENTENCES stay unseen by Claude: they are written by the owner, the second person, the shopkeepers and the other AI, and sealed
+outside the repo. Cost of this choice (honest): Claude knows which situations the exam covers, so the guard is the firewall plus the
+near-duplicate leak check, not secrecy of the situations.
+
 **Status:** direction recorded; no new exam is started. Starting any further language needs the owner's word (and, for non-Claude
 writers, the rights and privacy rows as for RS-33/RS-34).
