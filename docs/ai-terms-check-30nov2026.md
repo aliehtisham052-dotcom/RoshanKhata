@@ -114,7 +114,7 @@ permits. Residual doubts, stated plainly:
 1. The Usage Policy sentence (effective 12 Nov 2026) has no exception wording; only the Support article carries the classifier
    examples, and no formal written authorization exists.
 2. The line "using Outputs as training targets for models" is not defined. Safest reading: Claude-written sentences are INPUT
-   examples; labels come from rules, the teacher (e5) or the owner, not from Claude's judgement used as a target at scale.
+   examples; labels come from rules or humans (owner, second person, shopkeepers; brief C item 2: "labels insaani"); e5 gives embeddings only, never labels; never from Claude's judgement used as a target.
 3. C5 (small generative reserve) must never be trained on Claude Outputs: that would be open-ended text generation.
 Effect on earlier decisions: RS-02 is no longer an "exposure to fix" but "permitted per Support article, residual doubt 1-2". The six
 plan decisions (old bank kept out, Claude text held back) stay as they are for now; relaxing them is the owner's call.
