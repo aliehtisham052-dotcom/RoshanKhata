@@ -76,7 +76,7 @@ sentences show only on the owner's screen, Claude receives class/tag only; (4) h
 (never `.tsv` or `.txt`: `sealed_records` reads every `*.tsv` and `*.txt` in the sealed folder, sets.py:452-453, and would
 read the log as exam sentences): SHA-256 at sealing, then one line per run (who opened it, date, hash, count, hard-zero
 result); a changed hash voids the run; (5) an opened
-sentence moves to reserve set R, never re-sealed.
+sentence is spent and never re-sealed; reserve set R is a separate, freshly written set that is never opened at G1 (brief C6, plan section 7). Corrected 30 Nov 2026: an earlier wording sent opened sentences into R, which contradicts the brief.
 
 **Tolerance test (fake file, invented words, /home/claude/work/e3/): the existing reader would break on the new sheet.** VERIFIED:
 the header row is read as a sentence; and it picks "the column with the most letters", so when `meaning` is longer than
@@ -92,7 +92,7 @@ same gate, ASSUMPTION), permission leak (nearest existing rows: owner's figure t
 ## C. Change request CR-D18-1 (against D18, D12 kept)
 
 - **Changes:** 400 owner + 100 second writer becomes 4 sources (table A); one sentence list becomes cards with a family
-  split from training; sentence-level counts become card-wise counts; hash, access log, spent-to-R rule added.
+  split from training; sentence-level counts become card-wise counts; hash, access log, spent-sentence rule added.
   **Unchanged:** 500 total, 400/100 language split, outside the repository (D12), written blind, other languages "not certified".
 - **Why:** the owner's own lists were the dev set (D18's reason); one writer and one style gives a narrow exam (new evidence:
   clustered sentences and the voice/script cases the field test shows).
