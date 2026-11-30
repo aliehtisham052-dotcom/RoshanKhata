@@ -138,5 +138,14 @@ stays as decided; it is the first exam of the new method, not the limit of the p
 4. Why not one exam for all languages: a writer who is not a native speaker produces unnatural sentences, and the result would
    look better than it is.
 
+**Training is not the same as the exam (owner's point of 30 Nov 2026, correcting the wording above):** TRAINING needs no native speaker
+for every language. It is open and wide: many angles, many trades, many countries, written in each language by several different
+sources (the teacher model, other AIs under their terms, public datasets with a checked licence, the owner's own Urdu/English/Roman
+Urdu). People from another language may reach the same situation from a different angle, so the training data must NOT be limited to
+one person's list of situations. Only the EXAM (the claim "this language passes") needs a native-speaker writer. Until a language has
+its own exam it stays "beta / not verified" in every claim, and no accuracy figure for it may be quoted as proven.
+The owner does not need to bring speakers of every language now; Roman Urdu, Urdu and English he can direct himself. Who writes
+which further language's exam is decided later, one language at a time.
+
 **Status:** direction recorded; no new exam is started. Starting any further language needs the owner's word (and, for non-Claude
 writers, the rights and privacy rows as for RS-33/RS-34).
