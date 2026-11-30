@@ -42,8 +42,10 @@ regression lists, not accuracy** (brief C9); no sealed figure exists. Seed noise
 
 ## 5. False accept / false clarify
 
-**Not defined and not counted** anywhere in docs or scripts; ACCEPT/CLARIFY outcomes are not scored against a label (freeze
-record section 6). The label schema (30 Nov) now gives the label side (`ambiguity` != NONE means CLARIFY), but no metric or script.
+**Now DEFINED (draft, owner's yes needed), not yet counted:** `docs/gate-metrics-30nov2026.md` section 2. The label schema gives the
+gold (`ambiguity` != NONE means CLARIFY), but no dev row carries that label yet, so false accept cannot be counted on the dev lists;
+the entity metrics give only a proxy for false clarify and silent miss (held-out side 1 choice and 4 missing of 126 rows, a
+proxy at reading level, not the row-level count). The real counts start with Test A.
 
 ## 6. Wrong side / wrong amount / wrong person (baseline run, correct/wrong/choice/missing/otherwise)
 
@@ -61,7 +63,8 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 
 - `scripts/check_hudhud_readonly.py`: exit 0, "59 Hudhud files checked against 266 DAO writes: none writes, sends or reaches out;
   only HudhudLookDoor.kt changes the look" (VERIFIED, run 30 Nov). This is a static guard, not a count.
-- **No baseline count** for "write without Save" or "permission leak" (freeze record section 6; coverage map section 5). The
+- **Definitions written** (`docs/gate-metrics-30nov2026.md` sections 3-4): static count 0 (the guard above), dynamic count and
+  permission-leak run UNMEASURED. **No baseline count** for "write without Save" or "permission leak" (freeze record section 6; coverage map section 5). The
   cashier-gate unit tests (e.g. `HudhudCashierGateTest`, 7 classes in the coverage map) exist but were not run for this report.
 
 ## 8. Size, RAM, speed, cold start, battery, ANR
@@ -116,11 +119,11 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 | P0-8 e5 INT8 size, tokenizer parity | FAIL | Not measured anywhere; the PC runbook is ready |
 | P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic answer, DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread |
 | P0-10 this report | PASS (unsigned) | Owner has not signed |
-| False accept / false clarify; write/permission counts | FAIL | Not defined, not counted |
+| False accept / false clarify; write/permission counts | PARTIAL | Defined (draft, gate-metrics doc); static write guard 0; dynamic write count, permission-leak run and row-level counts not yet measured |
 
 ## 12. What is missing before G0 can be signed
 
-1. Define false accept / false clarify and the write-without-Save and permission-leak counts, then count them on the dev lists - Claude.
+1. Definitions done (gate-metrics doc); still to do: the dynamic write and permission-leak counter, and row-level counts once a dev slice is labelled - Claude. Owner's yes on the definitions.
 2. Download e5-small, export ONNX INT8, record SHA-256 and sizes, time 1,000 invented sentences, peak RAM, tokenizer parity - owner PC (HP 830 G7).
 3. A P99 and RAM figure for the existing engine on the PC - owner PC; on the phone - owner phone (later, G2).
 4. Re-record the rights-register and decision-log hashes at the tag commit - Claude. (Work-status M12: done in ce741e3.)
