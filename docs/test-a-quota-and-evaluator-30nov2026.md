@@ -119,3 +119,24 @@ same gate, ASSUMPTION), permission leak (nearest existing rows: owner's figure t
    Give the AI only name-free situation text without those columns, or use an open-weight model run on the PC (plan C10).
 4. Shopkeepers: which 5-10, and how permission is recorded without their names.
 5. Script-mismatch voice text: uncounted side pass (this file's proposal) or counted inside the 500 (then the language totals change).
+6. Multi-language path (owner's direction of 30 Nov 2026, Claude's recommendation; the pilot above is unchanged): see section E.
+
+## E. Beyond the pilot: one sealed exam per language (owner's direction, Claude's recommendation)
+
+**Owner's direction (30 Nov 2026):** the app serves every shopkeeper in many languages and countries, so the goal is every language
+and every angle of asking, not one person's view. The pilot (Roman Urdu + English, money direction and payment intent, plan C1)
+stays as decided; it is the first exam of the new method, not the limit of the product.
+
+**Recommendation (Claude; the owner said he cannot judge which plan is better and asked Claude to decide):**
+1. Test A (500 sentences, section A) stays exactly as approved.
+2. Each further language gets its OWN sealed exam, same method: the same 10 hard-negative families and the same situations, written
+   by a native speaker of that language (not by Claude), custodian and rules as in D24/D12. A situation such as "A gave me money"
+   exists in every language, so the situation list is language-neutral and is reused.
+3. Order and size of each language exam are not fixed here; each is decided when its native-speaker writer is found.
+   Today the engine reads 9 languages (en, ur-Latn, ur, sd, ar, fa, hi, bn, id), but sd, bn, fa and ar have no native-speaker read
+   (D17 "beta", see g0-freeze section 6), so no language other than Roman Urdu and English may be called passed until its own exam is passed.
+4. Why not one exam for all languages: a writer who is not a native speaker produces unnatural sentences, and the result would
+   look better than it is.
+
+**Status:** direction recorded; no new exam is started. Starting any further language needs the owner's word (and, for non-Claude
+writers, the rights and privacy rows as for RS-33/RS-34).
