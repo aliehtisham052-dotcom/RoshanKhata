@@ -88,3 +88,33 @@ training text):
 - A third-party chatbot's reading ("no distillation rule in the Usage Policy") was checked on 30 Nov 2026 and is WRONG: the sentence above
   exists on the official page.
 - Open-weight models, Gemini API (free tier, invented text only) and human text are unaffected by this section (see the table above).
+
+## Anthropic Support reply and the Support Center article (30 Nov 2026, 23:42) - read this before the section above
+
+Evidence 1 - Anthropic Support chat (AI agent "Fin"), conversation ID 215477091632376, owner's message sent as drafted (classifier of
+about 2 MB, no text generation, invented names only, asks for written authorization). Fin's answer, summarised: use looks permitted,
+written authorization "shouldn't be needed"; narrow non-generative classifier is on the permitted side; no need to delete existing
+data; moving to text generation or a general assistant would be prohibited; Fin "can't issue formal written authorizations".
+WEIGHT: an AI agent's reading of the published policy. It is NOT a formal written authorization (Fin says so itself).
+
+Evidence 2 - official Support Center article "Can I use my Outputs to train an AI model?" (support.claude.com, article 12326764,
+page dated 16 Mar 2026; fetched 30 Nov 2026). Verified points:
+- Permitted: using Outputs to "train models that don't compete with Anthropic's own models"; examples are specialized classifiers
+  and tools (sentiment analysis, content categorization, summarization, semantic search, anomaly detection). Using Outputs inside
+  one's own application features is also permitted.
+- Prohibited: models competitive with Anthropic's (general purpose chatbots, models for open-ended text generation), "using Outputs
+  as training targets for models", reverse engineering training methods, supporting a third party doing the same.
+- It also says customers may not train or develop AI models "without our written permission" and does not say how to ask. It does not
+  name Claude.ai or Max (it says "customers").
+Note: Fin's list said "information extraction" is named; the article text read on 30 Nov 2026 shows sentiment, categorization,
+summarization, semantic search and anomaly detection. Close in meaning, not word for word.
+
+Reading (Claude's, NOT legal advice): a narrow money-direction classifier that does not generate text is the kind of use the article
+permits. Residual doubts, stated plainly:
+1. The Usage Policy sentence (effective 12 Nov 2026) has no exception wording; only the Support article carries the classifier
+   examples, and no formal written authorization exists.
+2. The line "using Outputs as training targets for models" is not defined. Safest reading: Claude-written sentences are INPUT
+   examples; labels come from rules, the teacher (e5) or the owner, not from Claude's judgement used as a target at scale.
+3. C5 (small generative reserve) must never be trained on Claude Outputs: that would be open-ended text generation.
+Effect on earlier decisions: RS-02 is no longer an "exposure to fix" but "permitted per Support article, residual doubt 1-2". The six
+plan decisions (old bank kept out, Claude text held back) stay as they are for now; relaxing them is the owner's call.
