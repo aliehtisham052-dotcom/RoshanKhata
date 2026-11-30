@@ -79,7 +79,7 @@ This section CORRECTS an earlier reading in this project that only the "compete"
 | Commercial Terms D.4 | 17 Jun 2025 | "...except as expressly approved by Anthropic" (an approval route exists, but it is the API/Console contract, not a Max account) | Not an automatic exception for a Max account. |
 
 Consequences for this project (owner to decide; Claude's recommendation: ask in writing, and until the answer arrives add no new Claude-written
-training text):
+training text). [SUPERSEDED 30 Nov 2026, 23:59 by D25: Claude-written text is allowed as input examples only, conditions (a)-(e); see the Support sections below.]
 - New Claude-written sentences are NOT used to train the student until written authorization exists (this holds under the Usage Policy even if
   the classifier is judged non-competing).
 - RS-02 (the bank's two rounds and review sets D and O were written by Claude in project sessions, and `sense.bin` is learnt from them) is
@@ -117,7 +117,7 @@ permits. Residual doubts, stated plainly:
    examples; labels come from rules or humans (owner, second person, shopkeepers; brief C item 2: "labels insaani"); e5 gives embeddings only, never labels; never from Claude's judgement used as a target.
 3. C5 (small generative reserve) must never be trained on Claude Outputs: that would be open-ended text generation.
 Effect on earlier decisions: RS-02 is no longer an "exposure to fix" but "permitted per Support article, residual doubt 1-2". The six
-plan decisions (old bank kept out, Claude text held back) stay as they are for now; relaxing them is the owner's call.
+plan decisions (old bank kept out, Claude text held back) stay as they are for now; relaxing them is the owner's call. [UPDATED by D25: the owner relaxed them on 30 Nov 2026, 23:59; scope narrowed to the money-direction and payment-intent rows for the pilot student.]
 
 ## Gemini API terms re-read before first use (30 Nov 2026, 23:50; page ai.google.dev/gemini-api/terms, shows updated 2026-04-28, effective 23 Mar 2026)
 - Unpaid tier: submitted content and responses are used to improve Google products and ML; human reviewers may read it (Google says

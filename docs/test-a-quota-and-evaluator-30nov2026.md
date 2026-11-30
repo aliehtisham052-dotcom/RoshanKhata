@@ -175,11 +175,11 @@ Brief C6: R is a separate small set for release; it is never opened at G1; an op
 - **When it is written:** fresh, shortly before G-R, never earlier (a set written now would be seen by prompts and drift in style).
   Not part of P0, P1 or the training plan.
 - **Situations:** NOT the 50 of Test A (they are spent once opened) and NOT the other 50 lines of the pool (training uses those as
-  topics). New situation lines are written at that time by the owner with Claude's help only on the list of situations, never on sentences.
+  topics). New situation lines are written at that time by the owner and the second person. **Claude does not choose R's situations** (it chose Test A's, and under D25 it also writes training sentences, so a repeated situation could pass the 3-gram check); each Claude-input training row's situation tag is checked against R and Test A on the owner's PC.
 - **Writers:** same four-source mix as Test A (owner, second person, shopkeepers, one other AI that is not a training AI), same rules:
   written blind, invented names and numbers, no app name to an outside AI, writers sign the rights rows (RS-33/RS-34 pattern).
 - **Size (ASSUMPTION):** 150 sentences, about 30 cards x 5; with zero errors the rule-of-three 95% upper bound is 3/150 = 2.0% per
-  sentence for a hard-zero error. Smaller (100) gives 3.0%; the owner picks. Languages as pilot: Roman Urdu and English only.
+  sentence for a hard-zero error; because sentences cluster by card (brief Section C item 5), also report the per-card bound, about 3/30 = 10% with 30 cards. Both are stated. Smaller (100) gives 3.0%; the owner picks. Languages as pilot: Roman Urdu and English only.
 - **Custody:** outside the repo, owner is custodian, SHA-256 recorded at sealing, `access.log` (never `.tsv`/`.txt`), same local
   evaluator on the owner's PC; sentences and labels never uploaded; Claude receives class/tag counts only.
 - **Firewall:** near-duplicate check (3-gram Jaccard 0.80, `hudhud_sets.py`) against training, dev, Test A and every additions file

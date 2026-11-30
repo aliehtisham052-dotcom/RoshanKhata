@@ -117,7 +117,7 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 | P0-6 TradeVocab reuse | PASS | 25 trades, reuse path written (coverage map section 6) |
 | P0-7 owner dev set and baseline | OPEN | Old-list baseline PASS; the 70-100 real questions have not arrived |
 | P0-8 e5 INT8 size, tokenizer parity | FAIL | Not measured anywhere; the PC runbook is ready |
-| P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic answer, DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread |
+| P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic: answered as far as possible (Support chat and article, D25; no formal written authorization); DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread |
 | P0-10 this report | PASS (unsigned) | Owner has not signed |
 | False accept / false clarify; write/permission counts | PARTIAL | Defined (draft, gate-metrics doc); static write guard 0; dynamic write count and permission-leak run need CI (not possible in this sandbox: no Android SDK, no Gradle cache); row-level counts start with Test A |
 
@@ -129,7 +129,7 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 4. Re-record the rights-register and decision-log hashes at the tag commit - Claude. (Work-status M12: done in ce741e3.)
 5. Create the rollback tag `hudhud-g0-30nov2026` (local tag; pushing it needs a yes) - owner decision.
 6. Supply or approve a C1-C18 definition, or accept the area/gate map in its place - owner decision.
-7. Verify the 4 licences (RS-02, RS-10, RS-13, RS-16) and decide on the existing Claude-written bank (RS-02) - owner decision.
+7. Verify the 4 licences (RS-02, RS-10, RS-13, RS-16) - owner decision. The existing Claude-written bank (RS-02) is ANSWERED by D25 (input examples only, pilot scope narrowed); residual risk: no formal written authorization.
 8. Take custody of the 50-situation file (SHA-256 `68c4be6c...2929e1efa`) and say where Test A is opened (G1 or release) - owner decision. (D24 wording: done in ce741e3.)
 9. Yes or no on the label-schema proposals (STATUS/OTHER as CLARIFY, training-card author, new fields on sealed rows) - owner decision.
 10. Fix the sealed reader (take `sentence` by name) and write the scoring evaluator - Claude (code phase, after the owner's yes).

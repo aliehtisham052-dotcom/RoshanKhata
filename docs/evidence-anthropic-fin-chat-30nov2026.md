@@ -25,3 +25,5 @@ Kept as the record behind D25 (docs/decisions-30nov2026.md). The owner's email a
   summarization, semantic search and anomaly detection.
 - **Open:** a human or written confirmation has not been requested yet (the owner can reply on the same ticket). If Anthropic's answer or terms
   change, D25 is revisited and the tagged rows are removed (docs/claude-input-rows-30nov2026.md).
+- **Scope asked versus scope used (added 1 Dec 2026):** the question described a money paid/received classifier. D25 is therefore used for the pilot student on the
+  money-direction and payment-intent rows only; the bank's other 61 meanings (greetings, app questions) stay in C0 unless the full scope is put to Anthropic on this ticket.
