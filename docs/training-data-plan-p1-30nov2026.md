@@ -93,12 +93,12 @@ grow only if the curve still rises]. Percentages are caps of the pool.
 | K5 Other AIs | Gemini API free tier (terms bar only models that compete with Gemini/AI Studio; free-tier prompts may be read by Google) and DeepSeek API (terms expressly allow training other models). DeepSeek's API is PAID (fees come from a topped-up or granted balance): use it only if a free granted balance exists, never top up; otherwise K5 = Gemini only (<= 12%) and the rest of the 20% goes to K3. Synthetic, name-free prompts only | 20%, each <= 12% | Claude prepares the name-free prompt; owner's yes per service | RS-38 DeepSeek, RS-39 Gemini | [V: docs/ai-terms-check-30nov2026.md; https://platform.deepseek.com/api-docs/quick_start/pricing] |
 | K6 Hard negatives | One-word partners (ne/ko/se, nahi, dega/dunga, bori vs rupay) for every positive | inherits the parent's kind | `scripts/hudhud_pairs.py` (exists) | parent's row | [V: repo] |
 | K7 Noise layer | Spelling variants, digit/word swaps, word splits, script-mismatch copies; never touches ne/ko/se, nahi, tense words (label must not change) | <= 30% of rows noisy | Claude (rules) + owner's own voice: he reads 40 invented TRAINING sentences, Whisper on the PC transcribes | RS-43 own voice + Whisper | rule [V: brief section 8 item 5]; Whisper code and weights MIT [V: https://github.com/openai/whisper] |
-| Rejected | Claude-written new sentences (brief C10); OpenAI outputs (terms unclear); ERUPD (made with GPT-3.5, GPT-3.5 Turbo Instruct and Claude Opus plus volunteers' WhatsApp chats; no licence stated); Roman Urdu navigation-query data (no dataset licence stated); RUWV-NSR (no licence stated) | 0 | - | rows marked rejected | [V: https://arxiv.org/html/2412.17562v1; PMC URL above]; RUWV-NSR [A: name and licence not found on the cited pages] |
+| Rejected | (Claude-written new sentences: relaxed by D25 on 30 Nov 2026, input examples only under five conditions; see the end of this plan); OpenAI outputs (terms unclear); ERUPD (made with GPT-3.5, GPT-3.5 Turbo Instruct and Claude Opus plus volunteers' WhatsApp chats; no licence stated); Roman Urdu navigation-query data (no dataset licence stated); RUWV-NSR (no licence stated) | 0 | - | rows marked rejected | [V: https://arxiv.org/html/2412.17562v1; PMC URL above]; RUWV-NSR [A: name and licence not found on the cited pages] |
 
 Every research page in section 1 gets one register row "RS-44 taxonomy ideas, no text copied" listing its URL; all of them
 say "all rights reserved" or state nothing [V: footers read], so no sentence is taken from them.
 
-**Existing bank (RS-02).** Recommendation: the P1 student pool does NOT include the Claude-written bank; C0 keeps it as today.
+**Existing bank (RS-02).** UPDATED by D25 (30 Nov 2026, 23:59): the Claude-written bank MAY be in the P1 student pool as input examples under D25's five conditions (labels from rules or humans, never Claude as target; never for C5; never in the exam or R; tagged; revocable). Earlier recommendation (kept out) is withdrawn; C0 keeps it as today.
 The student's OTHER bucket (not money) comes from K3, K4 and K5. Owner decides [A].
 
 **Leak firewall (Test A, reserve R, dev sets):**
@@ -220,3 +220,8 @@ reversible, none touching the sealed exam:
    "char 5-gram" wording is to be corrected by a change request; no weaker rule is adopted meanwhile.
 Open for the owner (not decided here): whether another model's rewording of Claude-written situation lines counts under C10; Claude-written
 situation lines are used as topics only, never copied into training sentences.
+
+## Update after D25 (30 Nov 2026, 23:59): decisions 1 and 2 above are changed
+The owner approved CR-B (D25). So: (1) the 13,374-row bank returns to the student's pool as INPUT examples; its labels are the bank's meanings (assigned by rules and
+the existing annotation, not Claude's judgement used as a target at training time - to be confirmed row class by row class in P1, ASSUMPTION), and only 182 rows (ur-Latn 90, en 92) are money-direction, so the pilot's money data still needs K1-K7 and the
+owner's own lines. (2) Claude-written new sentences may be added under the same five conditions; the exam-writing AI still differs from all training AIs, and sealed Test A and R stay free of Claude text. Everything else in the plan is unchanged.

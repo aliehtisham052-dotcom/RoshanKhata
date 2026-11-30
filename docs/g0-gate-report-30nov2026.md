@@ -88,13 +88,13 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 - AI terms (`docs/ai-terms-check-30nov2026.md`, official pages read 30 Nov): usable for synthetic training text - Gemini API
   (paid; free only with synthetic text), DeepSeek API (paid per token, from a topped-up or granted balance; synthetic only; prompts may train, stored in China), DeepSeek-R1 MIT,
   Qwen3-0.6B / Qwen3-Embedding-0.6B Apache 2.0, Mistral Small 3.1 Apache 2.0, Llama 3.3 with naming conditions. Unclear: OpenAI
-  consumer and API. No: Qwen2.5-3B. Anthropic: no written answer, so no Claude-written training sentences (C10). Not legal advice.
+  consumer and API. No: Qwen2.5-3B. Anthropic: no formal written answer; Support chat and Support Center article read as allowing non-competing classifiers; owner approved CR-B (D25): Claude-written text as input examples only. Not legal advice.
 - Privacy: no written privacy review of the training data was found (ASSUMPTION: none exists). Network: `scripts/check_hudhud_offline.py`
   exit 0, "46 engine files, no network package, type or call" (VERIFIED, static); no runtime network test during a text answer exists.
 
 ## 10. Open risks
 
-1. The shipped bank already contains Claude outputs (RS-02) while C10 bars new Claude-written training text: owner decision.
+1. The shipped bank contains Claude outputs (RS-02): ANSWERED by the owner, D25 (30 Nov 2026, 23:59), input examples only under five conditions; the RS-02 register row is updated at G0 signing. Residual: no formal written authorization from Anthropic.
 2. Claude chose the 50 exam situations (owner delegated, test-a doc section E); D24 now records this (ce741e3; VERIFIED in
    `docs/decisions-30nov2026.md` and `docs/decision-log.md`). The guard is the firewall plus the leak check, not secrecy. The file
    sits in Claude's sandbox (`/home/claude/work/`), not in the owner's custody yet.
