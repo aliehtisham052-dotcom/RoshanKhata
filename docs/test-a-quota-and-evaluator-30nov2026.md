@@ -1,0 +1,116 @@
+# Test A: quota sheet, local evaluator, change request against D18 (30 Nov 2026)
+
+Design only (docs phase): no code, no exam sentence is in this file. "Read" = read in the repository on 30 Nov 2026 at 7eeb7da;
+"proposal" = a design choice of this file, not yet a decision. Test A replaces the sealed set v2 of D18 once the owner signs section C.
+
+## A. Quota sheet
+
+**Authors (500 = 400 Roman Urdu + 100 English, as D18's language totals).**
+
+| Source (`source`) | Roman Urdu | English | Total | Rule |
+|---|---|---|---|---|
+| owner | 100 | 0 | 100 | writes first, never asks Hudhud |
+| second_human | 50 | 100 | 150 | never used the test build |
+| shopkeeper_voice | 100 | 0 | 100 | 5-10 shopkeepers x 5 voice messages each = 25-50 messages, each cut into 2-4 sentences (25 x 4 or 50 x 2 = 100); names and numbers removed; written permission |
+| other_ai (not Claude, not the training-data AI) | 150 | 0 | 150 | the 30% cap exactly (150 of 500: no slack); every sentence human-checked |
+| **Total** | **400** | **100** | **500** | |
+
+**Script** (the script of the text the engine receives): Latin 500 (ur-Latn 400, en 100); Arabic and Devanagari 0 inside the 500,
+because those would be languages D18 calls "not certified". Voice text that arrives in Urdu or Devanagari script is kept as a
+separate, uncounted side pass tagged `script_mismatch` (open decision 5).
+
+**Card layouts** (both give the same author, language and script totals; the per-card mix is a target, the totals are the hard check):
+
+| Layout | Cards x sentences | Hard-negative cards | Ordinary cards | Per-card mix (owner / human2 / shop / AI) |
+|---|---|---|---|---|
+| 50x10 | 50 x 10 = 500 | 30 (3 per family F01-F10) | 20 | 2 / 3 / 2 / 3 (human2: 2 English, 1 Roman Urdu) |
+| 100x5 | 100 x 5 = 500 | 60 (6 per family) | 40 | 50 cards 1/2/1/1 and 50 cards 1/1/1/2 (human2: 1 English each, +1 Roman Urdu on the first 50) |
+
+Rule of three, 95% upper bound for a true rate when 0 errors are seen (3/n): 50 cards 6%; 100 cards 3%; 500 sentences 0.6%
+(only if sentences were independent, which cards deny). The wording stays "0 in 500", never "never wrong" (master-plan-v1.md:45).
+
+**Three more rules from the plan (section 7):** (1) English has n=100, below 300, so its figure is written "abhi unknown",
+never as a percentage; (2) voice items are a separate track: each keeps five fields (words as spoken, ASR text, normalized
+text, what the chatbot understood, expected reading), and ASR errors are counted apart from meaning errors; (3) if voice
+sentences fall short, the second human fills the gap, never the AI (the AI share is already exactly 30%).
+
+**Columns.** Existing, unchanged (guide D18): `id writer language sentence meaning person amount side`. New, only what is genuinely new:
+
+| Column | Values | Why it is new |
+|---|---|---|
+| card_id | C01-C50 or C001-C100 | group for card-wise errors |
+| family | F01-F10 hard-negative families (who gave ne/ko, negation, tense, amount vs quantity, date vs amount, refund vs sale, kal past/future, two persons swapped, two statements, part of earlier amount) or G (ordinary) | split by card from training |
+| script | Latn / Arab / Deva | writer and language cannot say it |
+| source | owner / second_human / shopkeeper_voice / other_ai | `writer` stays the person; source gives the 30% cap |
+| tag | semicolon list: direct, reversed, negation, misspelling, short, voice_error, script_mismatch | aggregate-by-tag report |
+| checked | y (every other_ai row) or - | AI human-check |
+
+**Sealing checklist.** Not sealed until: every row has id, writer, language, script, source, card_id, family, tag; every `other_ai`
+row has checked=y; per source, language, script and layout the counts equal the tables above and the total is 500; no
+empty/duplicate id; the leak check has been run **by the owner on his own PC** with `--near-strict` and shows no exact or near
+pair (today that check cannot be trusted, see the tolerance test in section B: **sealing waits until the reader takes the
+`sentence` column by name**); the SHA-256 is written in the decision log; the owner is named custodian.
+
+## B. Local evaluator (on the owner's PC)
+
+| Piece | Exists? | Evidence |
+|---|---|---|
+| Read a folder outside the repository; refuse one inside it | Yes (VERIFIED) | `sealed_records`, scripts/hudhud_sets.py:446-459 |
+| Exact and near-duplicate counts per family pair, never a sentence | Yes (VERIFIED) | `near_report`, sets.py:503-525: prints "sealed file:line ~ a train sentence (not shown)" |
+| Refuse an addition near a sealed sentence, show only file:line | Yes (VERIFIED) | `--sealed` in hudhud_cycle.py:160, 216-227 |
+| Manifest refuses a file named like the sealed set | Yes (VERIFIED) | hudhud_manifest.py:198 |
+| SHA-256 helper | Partly | Additions file and repository data files only (VERIFIED: cycle.py:103; manifest.py:216), not the sealed folder |
+| Run the model on the sealed sentences and score them | No | VERIFIED: grep "sealed" in scripts, .kt, .sh also matches 30+ unrelated backup-seal files; among the sets, cycle and manifest code it finds only leakage checks and the manifest rule |
+| Aggregate by tag, card-wise error report, rule-of-three bound, access log | No | VERIFIED: no such code; "rule of three" appears only in docs |
+
+New design: (1) a reader that takes columns by header name, skips the header and prints only counts (copy the pattern of
+`scripts/hudhud_checklog.py`, which already reads by header names and refuses a folder inside the repository; do not write a
+second reader); (2) scoring on the
+PC (no network); (3) output = per tag and per family: n, errors, rule-of-three bound, plus errors per card and per source; failed
+sentences show only on the owner's screen, Claude receives class/tag only; (4) hash and access log kept as `access.log`
+(never `.tsv` or `.txt`: `sealed_records` reads every `*.tsv` and `*.txt` in the sealed folder, sets.py:452-453, and would
+read the log as exam sentences): SHA-256 at sealing, then one line per run (who opened it, date, hash, count, hard-zero
+result); a changed hash voids the run; (5) an opened
+sentence moves to reserve set R, never re-sealed.
+
+**Tolerance test (fake file, invented words, /home/claude/work/e3/): the existing reader would break on the new sheet.** VERIFIED:
+the header row is read as a sentence; and it picks "the column with the most letters", so when `meaning` is longer than
+`sentence` it takes the meaning instead (the D18 guide's own S0003 example has this shape). New columns make this worse. The
+evaluator must read the `sentence` column by name; the `sets.py` change is a later code phase. VERIFIED by an independent
+review: on that fake file the checker still printed "hudhud sets OK" with exit 0, and without `--near-strict` near pairs only
+print, they never fail, so **a pass today proves nothing**. The D18 guide (line 29) says "Claude runs" this check on the
+owner's folder; under plan C5 the owner runs it on his own PC, and CR-D18-1 changes that line.
+
+Hard-zero gates read from plan v1: wrong side, wrong amount, wrong person, a write by Hudhud (D7; "write without Save" is the
+same gate, ASSUMPTION), permission leak (nearest existing rows: owner's figure to a cashier, D8; ASSUMPTION that this is meant).
+
+## C. Change request CR-D18-1 (against D18, D12 kept)
+
+- **Changes:** 400 owner + 100 second writer becomes 4 sources (table A); one sentence list becomes cards with a family
+  split from training; sentence-level counts become card-wise counts; hash, access log, spent-to-R rule added.
+  **Unchanged:** 500 total, 400/100 language split, outside the repository (D12), written blind, other languages "not certified".
+- **Why:** the owner's own lists were the dev set (D18's reason); one writer and one style gives a narrow exam (new evidence:
+  clustered sentences and the voice/script cases the field test shows).
+- **Impact:** D18 and D12 rows (decision-log.md) get a new row D24 "supersedes D18 in part" (D1-D23 are used; the manifest
+  check needs the row in a `docs/decisions-*.md` and the log; D18's own rows decisions-25nov2026.md:37 and decision-log.md:31 stay,
+  marked "superseded in part"); files that state 400 + 100 today and must change: `docs/hudhud-sealed-set-guide.md` lines 9-10
+  and 29; `docs/hudhud-model-card-template.md` line 30 (line 55 only says "certified only for ur-Latn and en" and stays);
+  `docs/handover-29nov2026.md:99`; `docs/hudhud-rights-register.tsv:14` (RS-05 names 400 owner + 100 second writer; new rows
+  are needed for the shopkeepers' voice permission and for the other AI's terms); `docs/work-status.tsv` lines 30 and 55;
+  master plan phase 3 (4-20 Dec); the second writer and shopkeepers need Never 4 (no real names) and Never 11 (outside AI gets
+  no Hudhud name; D21 name-free pack).
+- **Re-run:** `hudhud_manifest.py --check`; `hudhud_sets.py --check --sealed <folder> --near-strict` (only after the reader is fixed,
+  and run by the owner, not by Claude); `hudhud_cycle.py gate
+  --additions <empty file> --sealed <folder>` (expect exit 3, no change); the hard-zero and regression sets; and the leakage check
+  after every bank addition until release.
+- **Approval line:** "I, the owner, approve CR-D18-1 with layout ___ , custodian ___ , second writer ___ , AI ___ . Date ___ Signature ___"
+
+## D. Open decisions (only the owner)
+
+1. Layout: 50x10 (bound 6%, more sentences per situation) or 100x5 (bound 3%, wider coverage).
+2. Second writer, named, who has never used the test build; and the custodian who holds the file, hash and log.
+3. Which non-Claude AI, after reading its terms (does it keep or train on prompts?) and given only the name-free pack.
+   **Flag:** a situation card with its meaning, person, amount and side is a label, and plan C5 allows no labels to any AI.
+   Give the AI only name-free situation text without those columns, or use an open-weight model run on the PC (plan C10).
+4. Shopkeepers: which 5-10, and how permission is recorded without their names.
+5. Script-mismatch voice text: uncounted side pass (this file's proposal) or counted inside the 500 (then the language totals change).
