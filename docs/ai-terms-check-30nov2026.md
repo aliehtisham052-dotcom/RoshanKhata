@@ -118,3 +118,12 @@ permits. Residual doubts, stated plainly:
 3. C5 (small generative reserve) must never be trained on Claude Outputs: that would be open-ended text generation.
 Effect on earlier decisions: RS-02 is no longer an "exposure to fix" but "permitted per Support article, residual doubt 1-2". The six
 plan decisions (old bank kept out, Claude text held back) stay as they are for now; relaxing them is the owner's call.
+
+## Gemini API terms re-read before first use (30 Nov 2026, 23:50; page ai.google.dev/gemini-api/terms, shows updated 2026-04-28, effective 23 Mar 2026)
+- Unpaid tier: submitted content and responses are used to improve Google products and ML; human reviewers may read it (Google says
+  it is disconnected from account, key and project first). The page warns against sensitive, confidential or personal information in
+  the unpaid services. Consequence for us (unchanged): invented text only, never the app name, never real data.
+- Competing models: "You may not use the Services to develop models that compete with the Services." The clause does not say outputs
+  separately, so whether it reaches training on outputs is unclear. The 2 MB money-direction classifier does not compete with Gemini
+  (reading, not a verdict); residual doubt stays recorded. No written authorization exists from Google either.
+- Re-read again on the day of each first generation run (the page changes).
