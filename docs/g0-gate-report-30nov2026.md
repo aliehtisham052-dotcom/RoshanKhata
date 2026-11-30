@@ -134,3 +134,4 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 9. Yes or no on the label-schema proposals (STATUS/OTHER as CLARIFY, training-card author, new fields on sealed rows) - owner decision.
 10. Fix the sealed reader (take `sentence` by name) and write the scoring evaluator - Claude (code phase, after the owner's yes).
 11. The 70-100 real questions with names removed, then the dev-set baseline - owner, then Claude.
+12. Pick the pilot meaning list: option A (4 money-direction meanings + transaction_status) or B (A + 5 payment read meanings); Claude recommends A - owner decision (docs/pilot-payment-intent-scope-01dec2026.md).
