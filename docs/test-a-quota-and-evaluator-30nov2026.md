@@ -15,6 +15,11 @@ Design only (docs phase): no code, no exam sentence is in this file. "Read" = re
 | other_ai (not Claude, not the training-data AI) | 150 | 0 | 150 | the 30% cap exactly (150 of 500: no slack); every sentence human-checked |
 | **Total** | **400** | **100** | **500** | |
 
+**Proposal, not a decision (owner's point of 30 Nov 2026: the app is for every shopkeeper, not for one shop):** the owner picks the 50
+cards for what ANY shopkeeper could say, not for what happens in his own shop; and the second person, the shopkeepers and the
+AI are asked to write in the words of their own trade. The pilot still measures only Roman Urdu + English money direction (plan
+C1); the trade breadth of the 500 is a by-product, and the 25-trade claim stays for Test C. Needs the owner's yes before it is a rule.
+
 **Script** (the script of the text the engine receives): Latin 500 (ur-Latn 400, en 100); Arabic and Devanagari 0 inside the 500,
 because those would be languages D18 calls "not certified". Voice text that arrives in Urdu or Devanagari script is kept as a
 separate, uncounted side pass tagged `script_mismatch` (open decision 5).

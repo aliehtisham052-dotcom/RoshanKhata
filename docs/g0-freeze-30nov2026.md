@@ -52,7 +52,7 @@ not start with `Hudhud`, so their hashes in this table are the only record of th
 
 **These are the figures of THIS commit (the 26 Nov build, `sense.bin` unchanged since 25 Nov).** The 25 Nov baseline doc
 (1081/1097, owner_1000 812, review D 1046, wrong side 0/1/3/0/0) describes an older build and is NOT the baseline here;
-the recipe doc's 811 is older still. A fresh run of `scripts/hudhud_baseline.sh` at 7eeb7da is still owed (section 6).
+the recipe doc's 811 is older still. `scripts/hudhud_baseline.sh --no-seeds` was re-run at 7eeb7da on 30 Nov 2026 (exit 0, 1 m 25 s, `sense.bin` sha256 d79eab4b...c136b5a) and every figure below matched exactly; the full output is kept outside the repo and the run is repeatable with the same command (VERIFIED by a helper run in a git-archive copy).
 
 | Figure | Value at 7eeb7da | Source |
 |---|---|---|
@@ -85,7 +85,7 @@ python3 -I scripts/hudhud_sets.py --check             # leak gate: 241 known ove
 | Checklist item | Gap |
 |---|---|
 | Dataset hashes and leak status | Done by the manifest and the leak gate. Missing: the sealed set v2 hash (kept outside the repo, D12/D18; plan Marhala 3 due 4-20 Dec) |
-| Baseline vs candidate | No candidate exists yet, so nothing to compare. The baseline figures in section 4 are read from the 29 Nov handover and the test floors at this commit; `scripts/hudhud_baseline.sh` has **not** been re-run at 7eeb7da in this freeze (owed before G0 is signed) |
+| Baseline vs candidate | No candidate exists yet, so nothing to compare. The baseline figures in section 4 were re-measured at 7eeb7da on 30 Nov 2026 with `scripts/hudhud_baseline.sh --no-seeds` and match the 29 Nov handover exactly. Only the candidate side is missing |
 | Versions and seeds (C11) | Model, guards and parser are not versioned separately yet; there is no 5-seed mean-and-worst report; the section 2 thresholds are fixed constants, not derived from a calibration table |
 | Hard-zero baselines (C7) | No baseline count exists for "write without Save" and "permission leak"; only side, amount, person and product are counted |
 | Critical error counts | Shipped counts exist (section 4), but on dev data only; no sealed-set count, so "0 in 500" cannot be said |

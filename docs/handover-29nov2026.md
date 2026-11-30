@@ -96,7 +96,7 @@ A bug is an example of a class: find the root cause, list every related phrasing
 | Waiting for | Item |
 |---|---|
 | The owner | The 2-day phone test and the check log (then Marhala 8's retrain; triage with `scripts/hudhud_checklog.py`, classes only, no rows copied: lesson 120) |
-| The owner + a second writer | Sealed set v2: 400 Roman Urdu + 100 English sentences, written without seeing Hudhud's answers, kept in the owner's folder (D12, D18) |
+| The owner + a second writer | Sealed set v2: 400 Roman Urdu + 100 English sentences, written without seeing Hudhud's answers, kept in the owner's folder (D12, D18). **Changed 30 Nov 2026 by D24 (Test A): 50 cards x 10 sentences from the owner 100, a second person 150, shopkeepers' voice 100 and another AI 150; see docs/test-a-quota-and-evaluator-30nov2026.md** |
 | A qualified Hanafi scholar | The Zakat and Qarz-e-Hasna atoms (K504, K701–K703) and the faith/story texts |
 | A native reader | The new Sindhi, Bengali, Farsi and Arabic strings (called "beta", D17) |
 | A person | Five rights-register licences to verify (RS-02, RS-10, RS-13, RS-16 and the new sources' reuse terms); all 30 knowledge atoms are still "reviewed_by pending", so cards say "general guidance" |

@@ -27,7 +27,7 @@ Release cards are written outside docs/ (e.g. the release notes); this file stay
 - Held-out (dev data since the rules were tuned looking at it, lessons 107 and 163): {{held_lines}} sentences; per language: {{held_per_lang}}.
 - Owner's lists: short {{owner_short}} rows, 1,000 list {{owner_1000}} rows. Review sets: D {{review_d}} rows, O {{review_o}} rows.
 - Source files (`shared/hudhud/**/*.tsv`): {{source_files}} files, combined SHA-256 `{{source_sha}}` (the SHA-256 of their sorted `sha  path` lines).
-- Sealed set v2 (D12, D18): kept in the owner's folder, never in the repository. SHA-256 of the sealed file(s) [[MEASURED: from the owner's folder, written by the owner]]; sentences 500 (400 Roman Urdu, 100 English; 400 by the owner, 100 by a second writer).
+- Sealed set v2 (D12, D18): kept in the owner's folder, never in the repository. SHA-256 of the sealed file(s) [[MEASURED: from the owner's folder, written by the owner]]; sentences 500 (400 Roman Urdu, 100 English; D24: owner 100, a second person 150, shopkeepers' voice 100, another AI 150 checked by a person; 50 cards x 10).
 - Leakage: `python3 scripts/hudhud_sets.py --check --sealed <owner's folder>`: exact train overlaps listed {{known_overlaps}}; near-duplicates [[MEASURED: the "near-duplicates" lines of that run, sealed included]].
 - No real customer, number or shop name in any set (plan "Never" 4); names are the invented books of the set tests.
 

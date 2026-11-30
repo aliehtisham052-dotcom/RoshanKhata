@@ -1,4 +1,4 @@
-# Sealed set v2: how to write it (D18)
+# Sealed set v2: how to write it (D18; authors and layout changed by D24, 30 Nov 2026: see docs/test-a-quota-and-evaluator-30nov2026.md)
 
 The sealed set is the one clean exam of Hudhud. It is written by people who never tuned him, **kept in the owner's own
 folder, never in this repository** (D12), hashed once and opened once, at the release gate (Marhala 4). Claude never
@@ -6,9 +6,15 @@ writes, sees or edits its sentences.
 
 ## Who writes what
 
-- 400 sentences by the owner: 300 Roman Urdu, 100 English.
-- 100 by a second writer who has never used the test build (a friend, a shop helper): any of the two languages.
+Since D24 (30 Nov 2026) the 500 sentences (400 Roman Urdu, 100 English) come from 50 situation cards x 10 sentences:
+
+- 100 by the owner, Roman Urdu.
+- 150 by a second person who has never used the test build (a friend, a shop helper): 100 English and 50 Roman Urdu.
+- 100 from shopkeepers' voice messages, cut into sentences, names and numbers removed, permission recorded: Roman Urdu.
+- 150 by another AI (not Claude; its terms read first), every sentence checked by a person: Roman Urdu, at most 30%.
 - Written WITHOUT asking Hudhud first, the way a shopkeeper would really ask, with invented names only.
+- The owner is the custodian; the file stays outside the repository and is never uploaded to any AI (D12).
+- (The older D18 split, 400 by the owner and 100 by a second writer, no longer applies.)
 
 ## The file (tab-separated, UTF-8), one sentence a line
 
@@ -26,7 +32,9 @@ S0003	friend	ur-Latn	Kal Ali ko 500 dunga	future payment (no entry)	Ali	500	to_g
 ## After writing
 
 1. Keep the file in your own folder (not in the app, not on GitHub).
-2. Claude runs `python3 scripts/hudhud_sets.py --check --sealed <your folder>`: it prints counts only, never a sentence,
-   and reports exact and near duplicates against everything Hudhud learnt from.
+2. YOU run `python3 scripts/hudhud_sets.py --check --sealed <your folder> --near-strict` on your own PC (not Claude: no sealed
+   sentence or label goes to any AI). It prints counts only, never a sentence, and reports exact and near duplicates against
+   everything Hudhud learnt from. **Do not seal until the reader takes the `sentence` column by name** (today it reads the header
+   as a sentence and picks the column with the most letters; see docs/test-a-quota-and-evaluator-30nov2026.md, section B).
 3. The file's SHA-256 is written in the decision log; from then on nobody changes it.
 4. At the release gate it is opened once; the result per language and the hard-zero gates go into the model card.
