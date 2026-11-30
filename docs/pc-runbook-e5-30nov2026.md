@@ -1,6 +1,7 @@
 # PC runbook: multilingual-e5-small on your laptop (30 Nov 2026)
 
-For plan tasks P0-1 and P0-8 of `docs/hudhud-master-plan-v1.md`. Docs only: nothing in the app changes.
+For P0 tasks 1 and 8 of the kickoff brief (plan section 9, outside the repo). Docs only: nothing in the app changes.
+Not covered here (still open): P0-1's "can we train on this CPU" timing, and peak RAM; both need a later run.
 You do 10 small steps on your HP EliteBook (Windows). After each step, send Claude **"ho gaya"** (or a screenshot of what
 you see) and wait for the next step. If anything looks wrong, stop and send a screenshot of the red text. Do not guess.
 
@@ -14,9 +15,9 @@ small file `results.json` that you choose to send (step 10).
 | Model | `intfloat/multilingual-e5-small`: 12 layers, 384 numbers per sentence, about 0.1 B parameters, MIT license, long text cut at 512 tokens | VERIFIED (Hugging Face model card, fetched 30 Nov 2026) |
 | Prefix | Every input must start with `query: ` (or `passage: `); the card's FAQ says use `query: ` alone for similarity and for features used by a classifier; no prefix = worse results | VERIFIED (model card). The script uses `query: ` |
 | Official files in the model repo | `sentencepiece.bpe.model` 5.07 MB, `tokenizer.json` 17.1 MB, `model.safetensors` 471 MB; in `onnx/`: `model.onnx` 470 MB, `model_O4.onnx` 235 MB, `model_qint8_avx512_vnni.onnx` 118 MB | VERIFIED (Hugging Face file listing, fetched 30 Nov 2026). So the "118 MB" in the plan is now confirmed by the official repo, not only by a mirror |
-| Export command | `optimum-cli export onnx --model <id or folder> --task <task> <output folder>`; for a local folder `--task` is required | VERIFIED (Optimum docs). The task name `feature-extraction` is in the docs' task list, but the page does not show this exact command: ASSUMPTION |
-| Install package | `pip install "optimum-onnx[onnxruntime]"` (ONNX export moved from `optimum` to `optimum-onnx`; Python 3.9 or newer) | VERIFIED (optimum-onnx README and PyPI pages) |
-| Quantise command | `optimum-cli onnxruntime quantize --onnx_model <folder> --avx512 -o <folder>`; the help text also lists `--avx2` and `--arm64` | VERIFIED for the flags; the docs' example uses `--avx512`, so our `--avx2` line is ASSUMPTION |
+| Export command | `optimum-cli export onnx --model <id or folder> --task <task> --library-name transformers <output folder>`; for a local folder give `--task` (else the bare architecture is exported) | VERIFIED (Optimum docs help text: `feature-extraction` and `--library-name {transformers,...}` are listed). Without `--library-name`, the downloaded `sentence_bert_config.json` makes optimum guess `sentence_transformers` and fall back to `transformers` with a warning (VERIFIED in the optimum 2.1.0 / optimum-onnx 0.1.0 source); the flag removes the guess |
+| Install package | `pip install "optimum-onnx[onnxruntime]"` (Python 3.9 or newer). optimum-onnx 0.1.0 requires `optimum~=2.1.0` (which brings `optimum-cli` and `torch>=1.11`), `transformers>=4.36,<4.58`, `onnx`, and `onnxruntime>=1.18` | VERIFIED (optimum-onnx README, PyPI page, and the package metadata of optimum-onnx 0.1.0 and optimum 2.1.0). That export "moved" from `optimum` is not stated on those pages: ASSUMPTION |
+| Quantise command | `optimum-cli onnxruntime quantize --onnx_model <folder> --avx2 -o <folder>`; the help text lists `--arm64`, `--avx2`, `--avx512`, `--avx512_vnni`, `--tensorrt` (choose one) | VERIFIED (Optimum quantisation guide). Why `--avx2`: the i5-10310U has SSE4.1, SSE4.2 and AVX2 only, no AVX-512 (Intel spec page); the `--avx2` config uses U8U8 (no saturation), while `--avx512_vnni` (the official 118 MB file) uses U8S8, which ONNX Runtime warns may saturate on AVX2 CPUs without VNNI (VERIFIED: optimum-onnx source, ONNX Runtime quantisation page). The output is `model_quantized.onnx` (VERIFIED: default suffix in the source). The phone build will later use `--arm64`: a different file |
 | ONNX Runtime | `pip install onnxruntime` (CPU); on Windows it needs the Visual C++ 2019 (or newer) runtime; dynamic quantisation is the recommended kind for transformers | VERIFIED (onnxruntime.ai docs) |
 | Python | PyTorch page: Windows supports Python 3.10 to 3.14, and its note says the latest stable needs 3.11 or newer. We ask for 3.11, 3.12 or 3.13 | partly VERIFIED; 3.14 for the other packages is ASSUMPTION |
 | Downloading | `snapshot_download(repo_id=..., local_dir=..., allow_patterns=[...], ignore_patterns=[...])` | VERIFIED (huggingface_hub docs) |
@@ -24,14 +25,14 @@ small file `results.json` that you choose to send (step 10).
 
 Not verified (ASSUMPTION), listed once here so you can ignore them while working:
 
-1. `pip install torch` on Windows gives a CPU-only build (no GPU needed). The export needs PyTorch; the optimum-onnx page does not say it installs it, so step 3 installs it by name.
-2. `optimum-onnx[onnxruntime]` brings the `onnx` package and the `optimum-cli` program with it.
-3. The quantised file is saved with a name like `model_quantized.onnx`. The script finds it by itself (any `.onnx` file in the int8 folder).
+1. `pip install torch` on Windows gives a CPU-only build (no GPU needed). (optimum pulls torch in anyway; step 4 also names it.)
+2. (now VERIFIED, see the install row) -
+3. (now VERIFIED: `model_quantized.onnx`) The script finds it by itself (any `.onnx` file in the int8 folder).
 4. The export also saves the tokenizer files next to `model.onnx`. If not, the script says so in `results.json`.
-5. Your i5-10310U has AVX2 (not AVX-512), so `--avx2` is the right flag.
+5. (now VERIFIED on Intel's spec page: AVX2, no AVX-512) `--avx2` is the right flag.
 6. The folder `e5env` takes about 2 to 3 GB, the downloads about 1 GB; you need roughly 5 GB free on C:.
 7. The PowerShell commands `$env:NAME = "1"` and running `.\e5env\Scripts\...exe` directly are standard Windows usage, not taken from the fetched pages.
-8. The newest `transformers` may no longer load the "slow" SentencePiece tokenizer; if so the script writes a note and carries on. The main parity check (fast vs exported) still runs.
+8. optimum-onnx keeps `transformers` below 4.58 (VERIFIED), where the "slow" SentencePiece tokenizer should still load (ASSUMPTION); if not, the script writes a note and carries on. The main parity check (fast vs exported) still runs.
 9. Download size and speed of each step depend on your internet; times given are guesses.
 
 ## 1. What the plan expects (brief, section 5, lines 211 to 250)
@@ -47,7 +48,7 @@ So the PC time below is a reference only, never a pass or fail. A phone will be 
 | Whole e5 in the app (C4, Smart Pack) | about 127 to 145 MB = 118 MB model + 5.07 to 17.1 MB tokenizer + about 4 to 10 MB runtime. "Not measured" in the plan | your numbers replace the guess for the first two parts |
 | Trimmed e5 (C3) | about 25 to 30 MB, ASSUMPTION, only possible by cutting the vocabulary | this runbook does NOT test C3; it only gives the full-size baseline |
 | App today | about 22 MB; C1 target 2 MB or less | for comparison: a 118 MB model is about 5 times the app |
-| Tokenizer parity | "SentencePiece byte for byte on Android and Windows" is a required test for C3 and C4 | the 20 fixed sentences must give 20 of 20 identical token ids. One difference is a finding, not a failure; Claude then looks at it |
+| Tokenizer parity | "SentencePiece byte for byte on Android and Windows" is a required test for C3 and C4 | the 20 fixed sentences must give 20 of 20 identical token ids. This run is only the PC half: the fast tokenizer vs its exported copy (expected equal) and vs the SentencePiece-based slow tokenizer (the meaningful check); the Android side is a later test. One difference is a finding, not a failure; Claude then looks at it |
 | Speed | the current engine reads one question in 6.1 ms (median, repo, 29 Nov). No e5 limit written | median and p95 per sentence on this PC. "p95" = 95 of every 100 sentences were faster than this |
 
 Misaal of how you will hear the result: "Model 118.3 MB (plan 118), tokenizer.json 17.1 MB, parity 20 of 20, median 12 ms,
@@ -163,7 +164,7 @@ Send back: a **screenshot of the `dir` listing**.
 Roman Urdu: Model ko ONNX shakal mein badalna hai (ye woh format hai jo phone/PC par chalta hai); abhi ye bada "fp32" version banega, chhota INT8 agle step mein.
 
 ```
-.\e5env\Scripts\optimum-cli.exe export onnx --model models\e5_hf --task feature-extraction models\e5_onnx_fp32
+.\e5env\Scripts\optimum-cli.exe export onnx --model models\e5_hf --task feature-extraction --library-name transformers models\e5_onnx_fp32
 dir models\e5_onnx_fp32
 ```
 
@@ -182,7 +183,7 @@ Roman Urdu: Ab bade model ko INT8 mein chhota karte hain; hamari asli sawal yahi
 dir models\e5_onnx_int8
 ```
 
-You should see: a short run (1 to 3 minutes), then a listing with one `.onnx` file (name probably `model_quantized.onnx`, ASSUMPTION) of roughly **110 to 125 MB**. Plan says 118 MB; the official AVX-512 INT8 file is 118 MB too, an AVX2 one should be close (ASSUMPTION).
+You should see: a short run (1 to 3 minutes), then a listing with one `.onnx` file, `model_quantized.onnx`, of roughly **110 to 125 MB**. Plan says 118 MB; the official AVX-512 INT8 file is 118 MB too, an AVX2 one should be close (ASSUMPTION).
 
 If it complains that `--avx2` is not known or that the CPU does not support something, send the screenshot; do not change the flag yourself.
 
@@ -265,7 +266,7 @@ Does steps (d) to (g) of the runbook:
   g) writes results.json (no personal data, no paths, no PC name)
 
 Usage (from the work folder):
-  python e5_pc_check.py --hf-dir models\\e5_hf --fp32-dir models\\e5_onnx_fp32 --int8-dir models\\e5_onnx_int8
+  python e5_check.py --hf-dir models\\e5_hf --fp32-dir models\\e5_onnx_fp32 --int8-dir models\\e5_onnx_int8
 """
 import argparse
 import glob
@@ -355,7 +356,7 @@ def make_1000():
 def clean(text):
     """Remove this PC's folder and user name from any error text."""
     text = str(text)
-    for bad in (os.getcwd(), os.path.expanduser("~")):
+    for bad in (os.getcwd(), os.path.expanduser("~"), os.getcwd().replace("\\", "/"), os.path.expanduser("~").replace("\\", "/")):
         if bad and len(bad) > 3:
             text = text.replace(bad, "<dir>")
     return text[:300]
@@ -645,7 +646,9 @@ if __name__ == "__main__":
 
 - Model card: `https://huggingface.co/intfloat/multilingual-e5-small` (parameters, prefix rule, license) and its file lists `.../tree/main` and `.../tree/main/onnx` (sizes).
 - Optimum export guide: `https://huggingface.co/docs/optimum/exporters/onnx/usage_guides/export_a_model` and the optimum-onnx page `https://github.com/huggingface/optimum-onnx` (install, export command); PyPI pages for `optimum` and `optimum-onnx` (move to `optimum-onnx`, Python 3.9 or newer).
-- Optimum quantisation guide: `https://huggingface.co/docs/optimum/onnxruntime/usage_guides/quantization` (`optimum-cli onnxruntime quantize`, `--avx2` / `--avx512` / `--arm64`).
+- Optimum quantisation guide: `https://huggingface.co/docs/optimum/onnxruntime/usage_guides/quantization` (`optimum-cli onnxruntime quantize`, `--arm64` / `--avx2` / `--avx512` / `--avx512_vnni` / `--tensorrt`).
+- Package metadata and source of optimum-onnx 0.1.0 and optimum 2.1.0 from PyPI (dependencies, `--avx2` = U8U8, `model_quantized.onnx`, library guess), read by the 30 Nov review.
+- Intel spec page for the i5-10310U: `https://www.intel.com/content/www/us/en/products/sku/201892/intel-core-i510310u-processor-6m-cache-up-to-4-40-ghz/specifications.html` (SSE4.1, SSE4.2, AVX2).
 - ONNX Runtime: `https://onnxruntime.ai/docs/install/` and `https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html`.
 - PyTorch: `https://pytorch.org/get-started/locally/` (Python versions for Windows).
 - huggingface_hub: `https://huggingface.co/docs/huggingface_hub/guides/download` and `.../package_reference/environment_variables`.
