@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""The Claude-input ledger check (D25 conditions a-e; docs/claude-input-rows-30nov2026.md sections 2-4; 30 Nov 2026).
+
+A Claude-input row is a training sentence written by Claude (source claude-input, checklog-class or synthetic, or a pair row
+whose parent is Claude's: hudhud_cycle.is_claude_input). D25 allows such rows as INPUT examples only. This file holds the
+three conditions that can be tested, and the way out if Anthropic's answer or terms change (the stopping rule, section 4).
+
+    python3 -I scripts/hudhud_claude_input_ledger.py --check --additions F [--manifest cycle-manifest.tsv]
+            [--sealed PATH ...] [--reserve PATH ...] [--generative PATH ...] [--include-bank] [--allow-no-protected]
+        1. no Claude-input row is a sentence of the sealed Test A (--sealed), the reserve R (--reserve) or a ladder rung C5
+           generative training file (--generative): the bank's own exact key or a 3-gram Jaccard >= 0.80 (hudhud_sets.near_key,
+           NEAR_JACCARD, imported, not copied), and no row of those files carries a Claude source (claude-input, checklog-class,
+           synthetic, pair, or the old bank's tags) in any column;
+        2. every Claude-input row says who set its label: class has `label=rule|human|owner|annotation`; `label=claude` (or
+           ai, model, llm) or no `label=` at all is refused: Claude's judgement is never a training target (D25 a);
+        3. with --manifest: the additions file is the one the cycle manifest lists (sha256), so the rows checked are the rows learnt.
+        Exit 0 clean, 1 a violation, 2 a usage fault. --include-bank also treats the repository's bank.tsv (the 13,374-row bank,
+        rights row RS-02, Claude-written) as Claude-input for check 1.
+    python3 -I scripts/hudhud_claude_input_ledger.py --list-claude-input --additions F [--show-text]
+        the Claude-input rows of F (line, language, meaning, source, class; the sentence only with --show-text) and counts.
+    python3 -I scripts/hudhud_claude_input_ledger.py --remove-claude-input --additions F --out NEW
+        writes NEW without the Claude-input rows (every other line byte for byte, comments and the header kept). F is never
+        changed and an existing NEW is never overwritten: retrain the student from NEW (the stopping rule, section 4).
+
+F is the cycle's additions file (language, meaning, sentence, source, class) or the repository's ledger
+docs/hudhud-bank-additions.tsv (date, cycle, language, meaning, source, class, sentence); the layout is read from the width.
+
+THE SEALED, RESERVE AND GENERATIVE FILES are read ONLY from the paths given on the command line (a file, or a folder of
+*.tsv and *.txt), never by default, must lie OUTSIDE the repository (D12, D18), and none of their sentences is ever printed:
+a finding names the file's base name, the line number and the Jaccard only. A repetition of one SITUATION (not one sentence)
+is not caught by a 3-gram check; that stays the owner's comparison of the situation tags on his PC (doc section 5).
+"""
+import hashlib
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+# Source words that mark Claude's text (or the old Claude-written bank) when they appear in a column of a protected file.
+BANK_TAGS = {"bank", "old-bank", "rs-02", "rs02", "bank-rs02", "bank-rs-02"}
+LABEL_OK = {"rule", "human", "owner", "annotation"}
+KINDS = ("sealed", "reserve", "generative")
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _cycle():
+    return _load("hudhud_cycle")
+
+
+def _sets():
+    return _load("hudhud_sets")
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Reading the additions file (5 columns: the cycle's; 7 columns: the repository's ledger).
+
+def read_rows(path):
+    """(line number, raw line, row dict | None). Comment, blank and header lines have row None; they are kept as they are."""
+    out, bad = [], []
+    for n, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        if not raw.strip() or raw.lstrip().startswith("#") or raw.split("\t")[0] == "date":
+            out.append((n, raw, None))
+            continue
+        c = [x.strip() for x in raw.split("\t")]
+        if len(c) == 5:
+            row = {"language": c[0], "meaning": c[1], "text": c[2], "source": c[3], "class": c[4]}
+        elif len(c) == 7:
+            row = {"language": c[2], "meaning": c[3], "text": c[6], "source": c[4], "class": c[5]}
+        else:
+            bad.append(f"{Path(path).name}:{n}: {len(c)} columns, expected 5 (additions) or 7 (ledger)")
+            out.append((n, raw, None))
+            continue
+        row["line"] = n
+        out.append((n, raw, row))
+    return out, bad
+
+
+def claude_rows(path):
+    cyc = _cycle()
+    parsed, bad = read_rows(path)
+    return [r for _, _, r in parsed if r and cyc.is_claude_input(r["source"], r["class"])], bad
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Protected files (read only from the paths given).
+
+def _files_of(path):
+    p = Path(path).expanduser()
+    if not p.exists():
+        raise SystemExit(f"hudhud_claude_input_ledger: {path}: not found")
+    if p.resolve() == ROOT or ROOT in p.resolve().parents:
+        raise SystemExit("hudhud_claude_input_ledger: a sealed, reserve or generative file must be OUTSIDE the repository (D12, D18)")
+    if p.is_dir():
+        return sorted(list(p.glob("*.tsv")) + list(p.glob("*.txt")))
+    return [p]
+
+
+SOURCE_COLUMNS = ("source", "tag", "writer", "origin", "class")
+
+
+def protected_lines(kind, path):
+    """(base name, line number, text, source-ish words) of every sentence line of [path]. Read BY HEADER NAME, as
+    hudhud_sets.sealed_records does: a file with tabs needs a header with a `sentence` column (the header row is not a
+    sentence, a duplicate or missing `sentence` column, a wrong column count or an empty sentence stops the run); the
+    source-ish words come only from columns NAMED source, tag, writer, origin or class. A file with no tab at all is a plain
+    list (one sentence a line, no source words). Never the old 'column with most letters' guess (review 1 Dec 2026)."""
+    out = []
+    for f in _files_of(path):
+        names, col, started = None, None, False
+        for n, raw in enumerate(f.read_text(encoding="utf-8-sig").splitlines(), 1):
+            if not raw.strip() or raw.startswith("#"):
+                continue
+            where = f"{f.name}:{n}"
+            if not started:
+                started = True
+                head = [c.strip().lower() for c in raw.split("\t")]
+                if "sentence" in head:
+                    if head.count("sentence") > 1:
+                        raise SystemExit(f"hudhud_claude_input_ledger: {where}: more than one `sentence` column in the header")
+                    names, col = head, head.index("sentence")
+                    continue
+                if len(head) > 1:
+                    raise SystemExit(f"hudhud_claude_input_ledger: {where}: a protected file with columns needs a header with a "
+                                     "`sentence` column (read by name, never guessed by length)")
+            cells = raw.split("\t")
+            if col is None:
+                if len(cells) > 1:
+                    raise SystemExit(f"hudhud_claude_input_ledger: {where}: a tab in a plain-list file (no header)")
+                out.append((f.name, n, raw.strip(), []))
+                continue
+            if len(cells) != len(names):
+                raise SystemExit(f"hudhud_claude_input_ledger: {where}: {len(cells)} columns, the header has {len(names)}")
+            text = cells[col].strip()
+            if not text:
+                raise SystemExit(f"hudhud_claude_input_ledger: {where}: empty sentence")
+            others = [cells[i].strip().lower() for i, nm in enumerate(names) if nm in SOURCE_COLUMNS and i != col]
+            out.append((f.name, n, text, others))
+    return out
+
+
+def source_words_problem(others, cyc):
+    """Why a protected line's other columns name a Claude source; None when they do not. A pair is a Claude source unless the
+    row says `parent=` a non-Claude parent."""
+    cells = [t for c in others for t in re.split(r"[\s;,]+", c) if t]
+    for w in cells:
+        if w in cyc.CLAUDE_SOURCES or w in BANK_TAGS:
+            return w
+    if "pair" in cells or any(c.startswith("pair:") for c in cells):
+        parent = cyc.class_tokens(" ".join(others)).get("parent", "claude")
+        if parent not in cyc.NON_CLAUDE_PARENTS:
+            return "pair"
+    return None
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The checks.
+
+def label_problems(rows):
+    cyc = _cycle()
+    problems = []
+    for r in rows:
+        label = cyc.class_tokens(r["class"]).get("label")
+        if label is None:
+            problems.append(f"additions:{r['line']}: Claude-input row ({r['source']}) with no label basis: class needs "
+                            f"label=rule|human|owner|annotation (D25 a)")
+        elif label in cyc.CLAUDE_LABELLERS:
+            problems.append(f"additions:{r['line']}: label={label}: Claude's judgement is never a training target (D25 a)")
+        elif label not in LABEL_OK:
+            problems.append(f"additions:{r['line']}: label={label} is not one of {sorted(LABEL_OK)}")
+    return problems
+
+
+def firewall_problems(rows, protected, extra_claude=()):
+    """[protected]: {kind: [paths]}. [rows] are Claude-input rows (dicts); [extra_claude] more (label, text) pairs of Claude text
+    (the old bank). Returns (problems, number of protected sentences read)."""
+    cyc, sets = _cycle(), _sets()
+    problems, read = [], 0
+    claude = [(f"additions:{r['line']}", r["text"]) for r in rows] + list(extra_claude)
+    recs = [{"id": f"c{i}", "text": t, "split": "train", "source": label} for i, (label, t) in enumerate(claude) if t]
+    exact = {}
+    for r in recs:
+        exact.setdefault(sets.key(r["text"]), r["source"])
+    for kind in KINDS:
+        for path in protected.get(kind, []):
+            lines = protected_lines(kind, path)
+            read += len(lines)
+            prot = []
+            for name, n, text, others in lines:
+                where = f"{kind} {name}:{n}"
+                why = source_words_problem(others, cyc)
+                if why:
+                    problems.append(f"{where}: carries the Claude source '{why}' (a {kind} sentence is never Claude's, D25 c/b)")
+                if sets.key(text) in exact:
+                    problems.append(f"{where}: is the same sentence as Claude-input {exact[sets.key(text)]} (sentence not shown)")
+                prot.append({"id": f"p{len(prot)}", "text": text, "split": kind, "source": where})
+            for a, b, jac in sets.near_duplicates(recs + prot):
+                add, other = (a, b) if a["split"] == "train" else (b, a)
+                if other["split"] == "train":
+                    continue
+                if sets.key(add["text"]) == sets.key(other["text"]):
+                    continue  # said above as the same sentence
+                problems.append(f"{other['source']}: near-duplicate ({jac:.2f}) of Claude-input {add['source']} (sentence not shown)")
+    return problems, read
+
+
+def manifest_problems(manifest, additions):
+    """The cycle manifest lists the additions file by base name and sha256; it must be this file."""
+    problems = []
+    rows = [l.split("\t") for l in Path(manifest).read_text(encoding="utf-8").splitlines()[1:] if l.strip()]
+    name = Path(additions).name
+    listed = [r for r in rows if r[0] == name and len(r) >= 3]
+    if not listed:
+        problems.append(f"manifest {Path(manifest).name}: no line for {name}")
+    elif listed[0][2] != sha(additions):
+        problems.append(f"manifest {Path(manifest).name}: the sha256 of {name} is not the one the cycle learnt")
+    return problems
+
+
+def bank_claude_text():
+    """The repository's bank (Claude-written, RS-02) as (label, sentence) pairs, for --include-bank."""
+    p = ROOT / "shared/src/jvmSharedTest/resources/hudhud/bank.tsv"
+    out = []
+    for n, raw in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+        c = raw.split("\t")
+        if len(c) >= 2 and raw.strip() and not raw.startswith("#"):
+            out.append((f"bank:{n}", c[-1]))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Command line.
+
+def _args(argv, name):
+    return [argv[i + 1] for i, a in enumerate(argv) if a == name and i + 1 < len(argv)]
+
+
+def _arg(argv, name, default=None):
+    v = _args(argv, name)
+    return v[0] if v else default
+
+
+def check(argv):
+    additions = _arg(argv, "--additions")
+    if not additions or not Path(additions).is_file():
+        print("check: --additions FILE (the cycle's additions file or docs/hudhud-bank-additions.tsv)")
+        return 2
+    protected = {k: _args(argv, f"--{k}") for k in KINDS}
+    if "--allow-no-protected" not in argv and not any(protected.values()):
+        print("check: no --sealed, --reserve or --generative path given, so the firewall cannot be checked. Give them, or pass "
+              "--allow-no-protected to check only the labels and the manifest (the result then says so and is NOT a pass of D25 c)")
+        return 2
+    rows, problems = claude_rows(additions)
+    problems = list(problems)
+    problems += label_problems(rows)
+    extra = bank_claude_text() if "--include-bank" in argv else []
+    try:
+        fw, read = firewall_problems(rows, protected, extra)
+    except SystemExit as e:
+        print(e)
+        return 2
+    problems += fw
+    manifest = _arg(argv, "--manifest")
+    if manifest:
+        problems += manifest_problems(manifest, additions)
+    files = sum(len(v) for v in protected.values())
+    head = (f"Claude-input rows: {len(rows)}; protected paths checked: {files} ({read} sentences read, none shown)"
+            + ("; the repository bank counted as Claude-input" if extra else "")
+            + ("" if files else "; NO protected file was given: the firewall was not checked"))
+    if problems:
+        print("\n".join([head] + problems + [f"CLAUDE-INPUT LEDGER REFUSED: {len(problems)} problem(s)"]))
+        return 1
+    print(head + "\nclaude-input ledger OK")
+    return 0
+
+
+def list_rows(argv):
+    additions = _arg(argv, "--additions")
+    if not additions or not Path(additions).is_file():
+        print("--list-claude-input: --additions FILE")
+        return 2
+    rows, bad = claude_rows(additions)
+    show = "--show-text" in argv
+    for r in rows:
+        print("\t".join([str(r["line"]), r["language"], r["meaning"], r["source"], r["class"]] + ([r["text"]] if show else [])))
+    by = {}
+    for r in rows:
+        by[r["source"]] = by.get(r["source"], 0) + 1
+    print(f"{len(rows)} Claude-input row(s): " + (", ".join(f"{k} {v}" for k, v in sorted(by.items())) or "none"))
+    for b in bad:
+        print(b)
+    return 1 if bad else 0
+
+
+def remove_rows(argv):
+    additions, out = _arg(argv, "--additions"), _arg(argv, "--out")
+    if not additions or not out or not Path(additions).is_file():
+        print("--remove-claude-input: --additions FILE --out NEWFILE")
+        return 2
+    if Path(out).resolve() == Path(additions).resolve() or Path(out).exists():
+        print(f"--remove-claude-input: {out} exists or is the input: a new file is written, nothing is overwritten")
+        return 2
+    cyc = _cycle()
+    parsed, bad = read_rows(additions)
+    if bad:
+        print("\n".join(bad) + "\n--remove-claude-input: refused: a line that cannot be read is not guessed at")
+        return 1
+    kept, dropped = [], 0
+    for n, raw, row in parsed:
+        if row and cyc.is_claude_input(row["source"], row["class"]):
+            dropped += 1
+        else:
+            kept.append(raw)
+    Path(out).write_text("".join(l + "\n" for l in kept), encoding="utf-8")
+    print(f"removed {dropped} Claude-input row(s); {sum(1 for _, _, r in parsed if r) - dropped} other row(s) kept; wrote {out}")
+    return 0
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 2
+    if "--list-claude-input" in argv:
+        return list_rows(argv)
+    if "--remove-claude-input" in argv:
+        return remove_rows(argv)
+    if "--check" in argv:
+        return check(argv)
+    print("one of --check, --list-claude-input, --remove-claude-input")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

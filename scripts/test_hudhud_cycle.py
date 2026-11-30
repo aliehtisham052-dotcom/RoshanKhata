@@ -79,6 +79,14 @@ class Gate(unittest.TestCase):
         self.assertTrue(state["changed"])
         self.assertEqual(state["candidate_lines"], state["base_lines"] + 1)
 
+    def test_a_claude_input_addition_is_counted_in_the_report(self):
+        rc, said = run_gate(["ur-Latn\tentry_got\t{NAME} ne parson 735 jama karwaye the shaam ko\tclaude-input\tsit1;label=human",
+                             "ur-Latn\tentry_gave\t{NAME} ko parson 736 diye the shaam ko\tpair\tpair:side;parent=human"])
+        self.assertEqual(rc, 0, said)
+        self.assertIn("Claude-input rows: 1 of 2 (claude-input 1)", said)
+        state = json.loads((OUT / "run/gate.json").read_text(encoding="utf-8"))
+        self.assertEqual(state["claude_input"]["total"], 1)
+
     def test_each_kind_of_bad_line_is_refused(self):
         held = (ROOT / "shared/src/jvmSharedTest/resources/hudhud/heldout.tsv").read_text(encoding="utf-8").splitlines()[0].split("\t")
         bank = (ROOT / "shared/src/jvmSharedTest/resources/hudhud/bank.tsv").read_text(encoding="utf-8").splitlines()[0].split("\t")
@@ -96,6 +104,8 @@ class Gate(unittest.TestCase):
             "held-out": f"{held[0]}\t{held[1]}\t{held[2]}\tsynthetic\tc",
             "bank": f"en\t{bank[0]}\t{bank[1]}\tsynthetic\tc",
             "owner": f"ur-Latn\tto_get\t{owner_text}\tsynthetic\tc",
+            "claude-input without a class": "ur-Latn\tentry_got\t{NAME} ne 500 diye kal raat\tclaude-input\t",
+            "label set by claude": "ur-Latn\tentry_got\t{NAME} ne 500 diye kal raat\tclaude-input\tsit1;label=claude",
             "script": "ur\tentry_got\t{NAME} ne 500 diye kal raat\tsynthetic\tc",
         }
         for what, line in cases.items():

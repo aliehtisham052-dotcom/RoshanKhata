@@ -47,7 +47,7 @@ pairs between the families train, heldout, owner, review and (with --sealed) sea
 prints one line per pair of families: "same after masking" (Jaccard 1) and "near" (>= 0.80). The exit code is unchanged by
 them unless --near-strict, which fails on any pair with a TRAIN sentence (the known overlap list keeps exact leakage apart).
 `--sealed DIR` reads every *.tsv and *.txt in DIR, a folder of the owner's outside the repository (D12, D18): one sentence a
-line, or the column with the most letters; `#` lines are skipped. For the sealed set only counts and the sealed file's own
+line, or a header with a `sentence` column read BY NAME (a file with columns and no such header is refused); `#` lines are skipped. For the sealed set only counts and the sealed file's own
 line numbers are printed, never a sentence and never the repository sentence it meets (plan "Never" 9: nothing is fixed by
 looking at the sealed set). Cross-script twins (Roman Urdu and Urdu script) are not compared here: their letters differ; the
 calibration's folds (scripts/hudhud_calib_folds.py) keep those together by place instead.
@@ -443,8 +443,19 @@ def _family(r):
     return {"train": "train", "heldout": "heldout", "owner": "owner", "review": "review"}.get(r["split"], r["split"])
 
 
+SEALED_COLUMNS = {"id", "writer", "language", "meaning", "person", "amount", "side", "card_id", "family", "script",
+                  "source", "tag", "checked"}
+
+
 def sealed_records(folder):
-    """The sealed set v2 from the owner's folder (never the repository): one sentence a line, else the column with most letters."""
+    """The sealed set v2 from the owner's folder (never the repository), read BY HEADER NAME (G0 gate report 12 item 10).
+
+    A tab-separated file must start (after blank and # lines) with a header that has a `sentence` column; that column is
+    taken by its name, the header row is skipped, and any row whose column count differs from the header's, or whose
+    sentence is empty, stops the run (file:line only, never the text). A file with no tab at all and no header-like first
+    line is a plain list, one sentence a line (as before). A tab-separated or header-looking file WITHOUT a `sentence`
+    column is refused: the old "column with most letters" guess took the header, or the longer `meaning` column, and still
+    passed. Only *.tsv and *.txt are read (an access log must be named *.log)."""
     root = Path(folder).expanduser()
     if not root.is_dir():
         raise SystemExit(f"hudhud_sets: --sealed {folder}: not a folder")
@@ -452,11 +463,35 @@ def sealed_records(folder):
         raise SystemExit("hudhud_sets: --sealed must be a folder OUTSIDE the repository (D12, D18)")
     out = []
     for path in sorted(list(root.glob("*.tsv")) + list(root.glob("*.txt"))):
-        for n, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        names, col = None, None   # names: the header's column names; col: the index of `sentence` (None = plain list)
+        started = False
+        for n, raw in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
             if not raw.strip() or raw.startswith("#"):
                 continue
-            text = max(raw.split("\t"), key=lambda c: sum(ch.isalpha() for ch in c))
-            out.append({"id": f"sealed-{path.name}-{n}", "text": text, "split": "sealed", "source": f"{path.name}:{n}"})
+            where = f"{path.name}:{n}"
+            if not started:
+                started = True
+                head = [c.strip().lower() for c in raw.split("\t")]
+                if "sentence" in head:
+                    if head.count("sentence") > 1:
+                        raise SystemExit(f"hudhud_sets: {where}: more than one `sentence` column in the header")
+                    names, col = head, head.index("sentence")
+                    continue
+                if len(head) > 1 or SEALED_COLUMNS & set(head):
+                    raise SystemExit(f"hudhud_sets: {where}: a sealed file with columns needs a header with a `sentence` "
+                                     "column (read by name, never guessed by length)")
+            cells = raw.split("\t")
+            if col is None:
+                if len(cells) > 1:
+                    raise SystemExit(f"hudhud_sets: {where}: a tab in a plain-list file (a file with columns needs a header)")
+                text = raw
+            else:
+                if len(cells) != len(names):
+                    raise SystemExit(f"hudhud_sets: {where}: {len(cells)} columns, the header has {len(names)}")
+                text = cells[col]
+                if not text.strip():
+                    raise SystemExit(f"hudhud_sets: {where}: empty sentence")
+            out.append({"id": f"sealed-{path.name}-{n}", "text": text, "split": "sealed", "source": where})
     return out
 
 

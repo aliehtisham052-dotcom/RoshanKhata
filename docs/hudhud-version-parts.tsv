@@ -1,0 +1,76 @@
+# Hudhud version parts (C11, docs/versioning-plan-30nov2026.md section 2). Written 1 Dec 2026 by reading each file's header comment and code once.
+# Columns (TAB-separated): part_group, path. Lines starting with # and blank lines are ignored; the header line below is required.
+# part_group: model | guards | parser, as in the versioning plan; and unversioned (see the note at its rows).
+# Checked by scripts/hudhud_version_parts.py --check: every path must exist, appear once, and every Hudhud*.kt / Voice*.kt of a
+# shared/src/*Main source set must be listed. Test files (shared/src/*Test) and the scripts/shared_harness programs are not parts.
+# A group's version = SHA-256 over its files in sorted path order (path + content); print it with scripts/hudhud_version_parts.py.
+#
+# The rule used (the plan's): model = the learnt sense and its learner; guards = the files that refuse, ask back or keep an answer
+# honest (side asked, certainty, outcome, stale memory, read failure, wrong-sum, refused knowledge limits); parser = the files that read
+# a sentence into a question, side, amount or person. The shared permission door is AnswerGate.kt (the phone's HudhudGate and the
+# desktop call it): it and the whole Answer*.kt layer (the facts a card shows, who may see them) are listed under guards. The
+# app-only gate classes (HudhudGate, HudhudCashierGate) and the write-guard (HudhudLookDoor) live in the app/desktop modules, NOT in
+# shared/, so they are not listed here; add them when the plan covers those modules. A file may be listed in SEVERAL groups: a change
+# to it then moves each of their ids (Hudhud.kt is in parser AND guards, so a guard change inside it cannot hide).
+#
+# DOUBTFUL (a person should confirm before the first run record uses these ids):
+#  - Hudhud.kt (5594 lines) is ONE object holding the parser (understand: side, amount, person, span), the side question and decide(); it is
+#    listed in parser AND guards (safe side: any edit moves both ids). Splitting the file is the only exact fix (not done here).
+#  - The fourth group `unversioned` is Claude's PROPOSAL, not in brief item 11 (three parts); the owner decides at G0 whether to keep it.
+#    HudhudAdviceRules.kt feeds the advisor's figures: if the owner would rather have it versioned, move it to guards.
+#  - HudhudDialogue.kt reads follow-up turns ("no, the other Ali") AND keeps the stale-memory rule; listed as guards.
+#  - HudhudKnowledge.kt / HudhudKnowledgeAtoms.kt: answers from atoms, but limitOf() refuses doses, medical, tax and religious rulings; listed as guards.
+#  - HudhudCounter.kt, HudhudEveryday.kt, HudhudRecords.kt are readers that carry gate notes in comments only; listed as parser.
+part_group	path
+model	app/src/main/assets/hudhud/sense.bin
+model	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSense.kt
+model	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSenseState.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudCertainty.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudCoordinator.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudDialogue.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudGoodsTotal.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudReadFailure.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKnowledge.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKnowledgeAtoms.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAdviceAsk.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudBareAmount.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudCounter.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudEveryday.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudFaith.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudInStock.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudLook.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudMind.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudNameBridge.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudNote.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudRecords.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudStory.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudWhyAsk.kt
+# unversioned: files that read no sentence and guard no money: the voice and sound output (Chirp, Motion, Pace, Pronounce, Say, Speech), the
+# advisor's arithmetic (AdviceRules: no book, no words) and the microphone language (VoiceLanguage). Listed so --check proves each was seen.
+# They are hashed on their own line and are in none of the three versioned parts; move one if it is found to feed a guard.
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAdviceRules.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudChirp.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudMotion.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPace.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPronounce.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSay.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSpeech.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/VoiceLanguage.kt
+# parser, continued: the voice readers (VoiceEntry reads party, amount and direction; VoiceQuestion holds the shared word matcher saysAny).
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/VoiceEntry.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/VoiceQuestion.kt
+# guards, continued: the shared answer layer and the permission door (AnswerGate), added after the 1 Dec 2026 review.
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerAdvisor.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerBook.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerCard.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerCounterFacts.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerEnv.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerFacts.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerGate.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerKnowledge.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerQ.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerRecordFacts.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerWhy.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/StrictWords.kt

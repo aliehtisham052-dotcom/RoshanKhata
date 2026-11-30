@@ -5,7 +5,7 @@
 #   scripts/hudhud_cycle.sh --additions FILE                 # gate, learn, measure, compare, calibrate, verdict (~40 min, 2 cores)
 #   scripts/hudhud_cycle.sh --additions FILE --apply         # the same, then write the bank, sense.bin and the manifest if SHIP
 #   scripts/hudhud_cycle.sh --self-test                      # the cycle's own checks, no Java, no training (seconds)
-# Options: --next-key (recipe 3: the measured sets' sentences leave the bank, scripts/gen_hudhud_bank.py), --sealed DIR (the
+# Options: --reserve DIR and --generative DIR (as --sealed: needed, with --sealed, when the additions carry Claude-input rows, D25), --next-key (recipe 3: the measured sets' sentences leave the bank, scripts/gen_hudhud_bank.py), --sealed DIR (the
 # owner's sealed set, outside the repository: near-duplicates are refused, never shown), --others 1000,2000 (the two other
 # 15-seed ensembles, lesson 163), --no-calibrate (fast; can never SHIP), --allow-word W, --out DIR (under build/).
 #
@@ -36,7 +36,7 @@ if [ "${1:-}" = "--self-test" ]; then
   exit $rc
 fi
 
-additions="" out="$ROOT/build/hudhud-cycle" others="1000,2000" calibrate=1 apply=0 gateargs=()
+additions="" out="$ROOT/build/hudhud-cycle" others="1000,2000" calibrate=1 apply=0 gateargs=() ledgerargs=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --additions) additions=$(realpath -m "$2"); shift 2 ;;
@@ -45,7 +45,9 @@ while [ $# -gt 0 ]; do
     --no-calibrate) calibrate=0; shift ;;
     --apply) apply=1; shift ;;
     --next-key) gateargs+=(--next-key); shift ;;
-    --sealed) gateargs+=(--sealed "$(realpath -m "$2")"); shift 2 ;;
+    --sealed) gateargs+=(--sealed "$(realpath -m "$2")"); ledgerargs+=(--sealed "$(realpath -m "$2")"); shift 2 ;;
+    --reserve) ledgerargs+=(--reserve "$(realpath -m "$2")"); shift 2 ;;
+    --generative) ledgerargs+=(--generative "$(realpath -m "$2")"); shift 2 ;;
     --allow-word) gateargs+=(--allow-word "$2"); shift 2 ;;
     *) echo "unknown option $1 (see the header of $0)"; exit 2 ;;
   esac
@@ -66,6 +68,14 @@ if [ $g = 3 ] || [ $g = 1 ]; then
 fi
 [ $g = 0 ] || exit 3
 recipe=$(python3 -I -c "import json,sys; print(json.load(open(sys.argv[1]))['recipe'])" "$out/gate.json")
+
+# D25 (a)(b)(c): a cycle that carries Claude-input rows is refused unless the ledger check passes AGAINST the sealed, reserve
+# and generative folders given (--sealed, --reserve, --generative; all outside the repository). Without them it cannot pass.
+if [ "$(python3 -I scripts/hudhud_cycle.py claude-input-count --out "$out")" != 0 ]; then
+  step "D25 ledger check: Claude-input rows against the sealed, reserve and generative files"
+  python3 -I scripts/hudhud_claude_input_ledger.py --check --additions "$additions" "${ledgerargs[@]+"${ledgerargs[@]}"}" || {
+    echo "the Claude-input ledger check failed; the repository was not touched"; exit 1; }
+fi
 
 jar() { local j; j=$(ls "$LIB"/$1 2>/dev/null | head -1); [ -n "$j" ] || { echo "No $1 in $LIB" >&2; exit 2; }; echo "$j"; }
 COMPILER="$(jar 'kotlin-compiler-embeddable-*.jar'):$(jar 'kotlin-stdlib-[0-9]*.jar'):$(jar 'kotlin-reflect-*.jar'):$(jar 'kotlin-script-runtime-*.jar'):$(jar 'trove4j-*.jar'):$(jar 'annotations-*.jar'):$(jar 'kotlinx-coroutines-core-jvm-*.jar')"
@@ -132,6 +142,7 @@ step "the run's record: $out/cycle-manifest.tsv (data manifest v3 of this cycle)
   printf 'commit\t%s\t-\n' "$(git rev-parse HEAD 2>/dev/null || echo unknown)$(git diff --quiet 2>/dev/null || echo ' (working tree changed)')"
   printf 'recipe\t%s\t-\n' "$recipe"
   printf 'seeds\tcandidate 313..327 prune 200; others %s (15 seeds each)\t-\n' "$others"
+  printf 'claude-input-rows\t%s\t-\n' "$(python3 -I scripts/hudhud_cycle.py claude-input-count --out "$out")"
   for f in "$additions" "$ROOT/shared/src/jvmSharedTest/resources/hudhud/bank.tsv" "$out/res/hudhud/bank.tsv" \
            "$out/res/hudhud/heldout.tsv" "$ROOT/app/src/main/assets/hudhud/sense.bin" "$out/sense-candidate.bin" \
            "$out/figures.tsv" "$out/junit.txt" "$out/calibration.md"; do

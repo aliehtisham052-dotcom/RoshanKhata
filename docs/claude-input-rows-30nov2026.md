@@ -32,3 +32,16 @@ If Anthropic says no, or its terms change: stop adding, remove all `claude-input
 - Situation check: every Claude-input row carries its situation tag; the tags are compared with the sealed 50 on the owner's PC (a 3-gram sentence check cannot catch a repeated situation).
 - Scope: for the pilot student only the money-direction and payment-intent meanings of the bank are used (training-data plan, scope note).
 - Confirm class by class that bank labels are rule or annotation based (training-data plan, "Update after D25").
+
+## 6. Built on 1 Dec 2026 (tooling only; no Claude-input row exists yet)
+
+- `scripts/hudhud_cycle.py`: the source `claude-input` (class required); `checklog-class`, `synthetic` and a `pair` row with a Claude parent
+  count as Claude-input; the count is in the gate text, `gate.json`, `verdict.md` and `cycle-manifest.tsv`; `label=claude` is refused.
+- `scripts/hudhud_claude_input_ledger.py --check`: D25 (a), (b), (c) against the sealed, reserve and generative folders given
+  (outside the repo, read by header name, never printed). It FAILS when no protected folder is given (`--allow-no-protected` says
+  plainly that the firewall was not checked). `hudhud_cycle.sh` runs it whenever the additions carry Claude-input rows
+  (`--sealed`, `--reserve`, `--generative`).
+- Honest limit: `label=rule|human|owner|annotation` and `parent=human|owner` are tokens the row's writer types. Nothing proves them.
+  A row that carries one is accepted by the ledger only because a person is supposed to have signed it off: before any training run the owner
+  (or the person he names) reads the rows that declare a non-Claude label basis. The relabel check of the bank
+  (docs/bank-relabel-check-01dec2026.md) is a pointer for that person, not that sign-off.

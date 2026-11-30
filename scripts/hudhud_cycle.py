@@ -15,14 +15,23 @@ scripts/hudhud_cycle.sh is the one command; it calls this file for the steps tha
         overlap list and the manifest.
     python3 -I scripts/hudhud_cycle.py ledger-check
         every row of docs/hudhud-bank-additions.tsv is a line of its language's more/ file (Strings: --self-test runs it).
+    python3 -I scripts/hudhud_cycle.py claude-input-count --out DIR
+        how many rows of DIR/gate.json count as Claude-input (cycle-manifest.tsv records it).
 
 THE ADDITIONS FILE (one sentence a line, `#` lines skipped):  language<TAB>meaning<TAB>sentence<TAB>source<TAB>class
   language  one of the nine (en ur ur-Latn hi bn ar fa sd id; Android's "in" is read as id)
   meaning   a label of Hudhud.kt's meaning table (the bank's own labels; hudhud_sets.py reads them from the code)
   sentence  names and goods ONLY as {NAME} and {ITEM} (the bank's rule, lesson 80); amounts may be figures
-  source    checklog-class (written by Claude from the CLASS of a check-log mistake: never the owner's row, plan "Never" 5),
+  source    claude-input (a sentence Claude wrote as an INPUT example only, D25; docs/claude-input-rows-30nov2026.md),
+            checklog-class (written by Claude from the CLASS of a check-log mistake: never the owner's row, plan "Never" 5),
             synthetic (written by Claude for a class), or pair (scripts/hudhud_pairs.py's one-word-changed partner)
-  class     what the sentence teaches: a BC id or a short class name; required for checklog-class and pair
+  class     what the sentence teaches: a BC id or a short class name; required for claude-input, checklog-class and pair.
+            Optional `key=value` tokens (split on ; , or space): `label=rule|human|owner|annotation` says who set the label
+            (the ledger check scripts/hudhud_claude_input_ledger.py wants one on every Claude-input row before training;
+            `label=claude` is refused here: Claude's judgement is never a training target, D25 (a)); `parent=owner|human|open`
+            on a pair row says its parent was NOT written by Claude (without it a pair counts as Claude-input).
+CLAUDE-INPUT (D25 e): the rows with source claude-input, checklog-class or synthetic, and a pair row whose parent is Claude's
+(the default; see `parent=`), are counted together as Claude-input in gate.txt, gate.json, verdict.md and cycle-manifest.tsv.
 
 THE GATE refuses (nothing is learnt until it passes):
   columns, language, meaning, source, class; an empty sentence or one with no letter of its language's script;
@@ -65,8 +74,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "docs/hudhud-bank-additions.tsv"
 LEDGER_HEAD = ["date", "cycle", "language", "meaning", "source", "class", "sentence"]
-SOURCES = {"checklog-class", "synthetic", "pair"}
-NEEDS_CLASS = {"checklog-class", "pair"}
+SOURCES = {"claude-input", "checklog-class", "synthetic", "pair"}
+NEEDS_CLASS = {"claude-input", "checklog-class", "pair"}
+# D25 (e), docs/claude-input-rows-30nov2026.md section 1: written by Claude whatever the tag says. A pair row is Claude-input
+# unless its class says its parent was not written by Claude (`parent=` below).
+CLAUDE_SOURCES = {"claude-input", "checklog-class", "synthetic"}
+NON_CLAUDE_PARENTS = {"owner", "human", "shopkeeper", "open", "dataset", "second-person"}
+# Who set a row's label; "claude"-like values are Claude's judgement used as a target, which D25 (a) forbids.
+CLAUDE_LABELLERS = {"claude", "ai", "model", "llm", "assistant"}
 # Words that are written with a capital inside a sentence and are no person's name. A word not here and not passed with
 # --allow-word stops the gate: a capital word in the middle of a bank sentence is most often a name, and names go in as {NAME}.
 ALLOWED_WORDS = {"WhatsApp", "Excel", "PDF", "SMS", "Google", "Drive", "Android", "Windows", "Rs", "Zakat", "Qarz", "Hasna",
@@ -99,6 +114,45 @@ def _args(argv, name):
     return [argv[i + 1] for i, a in enumerate(argv) if a == name and i + 1 < len(argv)]
 
 
+def class_tokens(cls):
+    """`key=value` tokens of a class cell as {key: value} (keys and values lower case); other words are ignored."""
+    out = {}
+    for tok in re.split(r"[;,\s]+", cls or ""):
+        if "=" in tok:
+            k, _, v = tok.partition("=")
+            if k.strip():
+                out[k.strip().lower()] = v.strip().lower()
+    return out
+
+
+def is_claude_input(source, cls=""):
+    """True when a row counts as Claude-input (D25 e): a Claude-written source, or a pair row with a Claude parent
+    (the default: only `parent=owner|human|...` in its class says otherwise)."""
+    if source in CLAUDE_SOURCES:
+        return True
+    if source == "pair":
+        return class_tokens(cls).get("parent", "claude") not in NON_CLAUDE_PARENTS
+    return False
+
+
+def claude_input_summary(rows):
+    """Counts for the gate report and the cycle manifest. [rows] are (n, lang, meaning, text, source, class) tuples."""
+    by_source, by_meaning, total = {}, {}, 0
+    for _, _, meaning, _, source, cls in rows:
+        if is_claude_input(source, cls):
+            total += 1
+            label = source if source != "pair" else "pair (Claude parent)"
+            by_source[label] = by_source.get(label, 0) + 1
+            by_meaning[meaning] = by_meaning.get(meaning, 0) + 1
+    return {"total": total, "of": len(rows), "by_source": dict(sorted(by_source.items())),
+            "by_meaning": dict(sorted(by_meaning.items()))}
+
+
+def claude_input_line(summary):
+    src = ", ".join(f"{k} {v}" for k, v in summary["by_source"].items()) or "none"
+    return f"Claude-input rows: {summary['total']} of {summary['of']} ({src})"
+
+
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -127,6 +181,9 @@ def read_additions(path, problems):
             problems.append(f"{where}: source '{source}' is not one of {sorted(SOURCES)}")
         if source in NEEDS_CLASS and not cls:
             problems.append(f"{where}: a {source} sentence names the class it teaches (a BC id or a class name)")
+        if class_tokens(cls).get("label") in CLAUDE_LABELLERS:
+            problems.append(f"{where}: label={class_tokens(cls)['label']}: a label set by Claude is never a training target "
+                            f"(D25 a): set it by a rule or a human (label=rule|human|owner|annotation)")
         rows.append((n, lang, meaning, text, source, cls))
     return rows
 
@@ -235,7 +292,7 @@ def gate(argv):
         elif p.exists():
             p.unlink()
     lines = [f"additions: {len(rows)} sentences from {additions}; recipe {recipe} (base {base_recipe}); "
-             f"near-duplicates of measured sentences: {near}"]
+             f"near-duplicates of measured sentences: {near}", claude_input_line(claude_input_summary(rows))]
     if problems:
         lines += problems + [f"GATE REFUSED: {len(problems)} problem(s)"]
         (out / "gate.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -286,6 +343,7 @@ def gate(argv):
              "additions_sha": sha(additions), "changed": changed, "overlap_shrinks": len(shrink),
              "candidate_lines": len(bank), "base_lines": len(bankmod.OUT.read_text(encoding="utf-8").splitlines()),
              "base_bank_sha": sha(bankmod.OUT), "candidate_bank_sha": sha(res / "bank.tsv"),
+             "claude_input": claude_input_summary(rows),
              "rows": [[n, l, m, t, s, c] for n, l, m, t, s, c in rows]}
     (out / "gate.json").write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
     if after:
@@ -391,6 +449,7 @@ def verdict(argv):
         lines.append(f"Additions: {gate_state['additions']} ({gate_state['additions_file']}, sha256 {gate_state['additions_sha'][:16]}); "
                      f"recipe {gate_state['recipe']} (shipped {gate_state['base_recipe']}); bank {gate_state['base_lines']} -> "
                      f"{gate_state['candidate_lines']} lines.")
+        lines.append(claude_input_line(gate_state.get("claude_input") or {"total": 0, "of": gate_state["additions"], "by_source": {}}))
         lines.append("")
     if table:
         lines += ["Base bank -> candidate bank, each learnt the same way (313 = the shipped sense.bin against the candidate's):", ""] + table + [""]
@@ -502,8 +561,21 @@ def apply(argv):
 def ledger_header():
     return ("# Where every sentence the training cycle added to shared/hudhud/more/ came from (scripts/hudhud_cycle.sh --apply).\n"
             "# Written only by the cycle; hudhud_cycle.py ledger-check holds each row to a line of its more/ file. Sources:\n"
-            "# checklog-class (from the CLASS of a check-log mistake, names invented), synthetic, pair (hudhud_pairs.py).\n"
+            "# claude-input (Claude-written input example, D25), checklog-class (from the CLASS of a check-log mistake, names invented),\n"
+            "# synthetic, pair (hudhud_pairs.py). Claude-input rows can be listed and removed: hudhud_claude_input_ledger.py.\n"
             + "\t".join(LEDGER_HEAD) + "\n")
+
+
+def claude_input_count(argv):
+    """`claude-input-count --out DIR`: the number of Claude-input rows of DIR/gate.json (for cycle-manifest.tsv); 0 when none."""
+    out = Path(_arg(argv, "--out", str(ROOT / "build/hudhud-cycle"))).resolve()
+    state = out / "gate.json"
+    if not state.exists():
+        print("0")
+        return 0
+    s = json.loads(state.read_text(encoding="utf-8")).get("claude_input") or {}
+    print(s.get("total", 0))
+    return 0
 
 
 def main(argv):
@@ -511,7 +583,8 @@ def main(argv):
         print(__doc__)
         return 2
     cmd, rest = argv[0], argv[1:]
-    return {"gate": gate, "verdict": verdict, "apply": apply, "ledger-check": ledger_check}.get(
+    return {"gate": gate, "verdict": verdict, "apply": apply, "ledger-check": ledger_check,
+            "claude-input-count": claude_input_count}.get(
         cmd, lambda _: (print(f"unknown command {cmd}"), 2)[1])(rest)
 
 
