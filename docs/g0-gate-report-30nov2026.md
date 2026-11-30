@@ -119,7 +119,7 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 | P0-8 e5 INT8 size, tokenizer parity | FAIL | Not measured anywhere; the PC runbook is ready |
 | P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic answer, DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread |
 | P0-10 this report | PASS (unsigned) | Owner has not signed |
-| False accept / false clarify; write/permission counts | PARTIAL | Defined (draft, gate-metrics doc); static write guard 0; dynamic write count, permission-leak run and row-level counts not yet measured |
+| False accept / false clarify; write/permission counts | PARTIAL | Defined (draft, gate-metrics doc); static write guard 0; dynamic write count and permission-leak run need CI (not possible in this sandbox: no Android SDK, no Gradle cache); row-level counts start with Test A |
 
 ## 12. What is missing before G0 can be signed
 

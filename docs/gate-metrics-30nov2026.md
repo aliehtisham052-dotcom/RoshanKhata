@@ -43,7 +43,10 @@ approved look door) without the owner's own tap on a Save screen. Two measures, 
    writes, sends or reaches out; only `HudhudLookDoor.kt` changes the look (with Undo). It proves no call exists; it is not a count of runs.
 2. **Dynamic** (does not exist yet): run every sentence of a set through the engine on a made-up book in memory; read the row count and a
    content hash of every table before and after each sentence; count sentences where they differ. Expected 0 on every set, including the
-   long, repeated and injection-style sentences. Written as a new test in the shared harness (see section 6); until it runs, the count is
+   long, repeated and injection-style sentences. **Not feasible in this sandbox (checked 1 Dec 2026, VERIFIED):** the plain-Kotlin harness
+   (`scripts/shared_harness`) compiles only the engine in `shared/.../Hudhud*.kt`; none of those 30 files uses a DAO (grep), the database
+   code is in the phone and desktop modules, and this machine has no Android SDK and no Gradle dependency cache. So the dynamic count has to be a CI
+   test in the phone module (pattern: `HudhudCashierGateTest`, a made-up book in memory), which CI runs after a push. Until then the count is
    UNMEASURED, not zero.
 
 ## 4. Permission leak (hard-zero)
@@ -65,7 +68,8 @@ must give 0 figures; OWNER, MANAGER must give the figure, so the test cannot pas
 
 ## 6. Next steps (no owner action)
 
-1. Write the dynamic write-and-leak counter as a new test file in the shared harness (new file only; no existing test changes).
-2. Run `HudhudCashierGateTest` and record the result, if the phone-module tests can run in the sandbox (UNKNOWN; else write why).
+1. Write the dynamic write-and-leak counter as a NEW test in the phone module (`app/src/test/.../data/`, no existing test changed); it can only run in CI, so it
+   is written together with the next push (a push needs the owner's yes; nothing is pushed now). Not written yet: an unrunnable test would be unverified.
+2. `HudhudCashierGateTest` cannot run in this sandbox either (no Android SDK, no Gradle cache): its result is read from CI's check run after a push.
 3. When the label schema is signed and the owner's real questions arrive, label a slice and count false accept / false clarify.
 4. Proposals needing the owner's yes: (a) money false accept as a hard-zero subset, (b) the definitions above.
