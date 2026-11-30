@@ -147,5 +147,11 @@ its own exam it stays "beta / not verified" in every claim, and no accuracy figu
 The owner does not need to bring speakers of every language now; Roman Urdu, Urdu and English he can direct himself. Who writes
 which further language's exam is decided later, one language at a time.
 
+**Training scope (owner's direction of 30 Nov 2026):** the student is NOT trained only on specific questions (his, or the 50 exam
+situations). The training questions and answers come from wide, open research across many topics, trades, countries and ways of
+asking, and the full professional method is used to build the student (teacher labels, hard-negative families, checks at each
+step), not one or two techniques. The exam situations stay separate and sealed; no training sentence may come from them (D12/D24).
+Each new source of training text goes through the rights register (licence, privacy, AI terms) before use.
+
 **Status:** direction recorded; no new exam is started. Starting any further language needs the owner's word (and, for non-Claude
 writers, the rights and privacy rows as for RS-33/RS-34).
