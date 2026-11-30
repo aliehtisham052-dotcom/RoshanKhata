@@ -20,7 +20,7 @@ and several definitions are missing (section 11).
 
 ## 2. Candidate model version
 
-None. No candidate (C1 to C5) has been built or trained. Separate versions for model, guards and parser (brief C11) do not exist yet.
+None. No candidate (C1 to C5) has been built or trained. Separate versions for model, guards and parser (brief C11) do not exist yet; a scheme is proposed in docs/versioning-plan-30nov2026.md.
 
 ## 3. Dataset hashes and leak status
 
@@ -110,7 +110,7 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 | Rollback tag | FAIL | `hudhud-g0-30nov2026` only suggested, not created |
 | All hashes | OPEN | Code and data hashes VERIFIED; sealed hash absent; 2 doc hashes changed after 7eeb7da (section 1) |
 | P0-1 sandbox and PC check | FAIL | Sandbox blocked (403); PC runbook written, not run; CPU-training time not covered |
-| P0-2 freeze record | PASS, with gaps | `docs/g0-freeze-30nov2026.md`; separate versions and seeds report missing |
+| P0-2 freeze record | PASS, with gaps | `docs/g0-freeze-30nov2026.md`; versioning scheme proposed (docs/versioning-plan-30nov2026.md), 5-seed report not yet produced |
 | P0-3 coverage map C1-C18 | OPEN | 355 classes mapped to areas and gates; C1-C18 undefined |
 | P0-4 label schema, 5 kinds | PASS (draft) | Written; 3 proposals await the owner's yes |
 | P0-5 Test A and R design | OPEN | Quota, D24, 50 situations done; scoring code, fixed reader and R design missing |
