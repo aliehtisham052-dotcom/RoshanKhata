@@ -1,7 +1,7 @@
 # Sealed set v2: how to write it (D18; authors and layout changed by D24, 30 Nov 2026: see docs/test-a-quota-and-evaluator-30nov2026.md)
 
 The sealed set is the one clean exam of Hudhud. It is written by people who never tuned him, **kept in the owner's own
-folder, never in this repository** (D12), hashed once and opened once, at the release gate (Marhala 4). Claude never
+folder, never in this repository** (D12), hashed once and opened once, at the release gate (Marhala 4) [for Test A this is superseded by D32, 1 Dec 2026: Test A is opened at G1, brief C6; the reserve set R is the one opened at the release gate]. Claude never
 writes, sees or edits its sentences.
 
 ## Who writes what

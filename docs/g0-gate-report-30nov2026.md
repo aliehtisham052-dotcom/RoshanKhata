@@ -127,11 +127,13 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 2. Download e5-small, export ONNX INT8, record SHA-256 and sizes, time 1,000 invented sentences, peak RAM, tokenizer parity - owner PC (HP 830 G7).
 3. A P99 and RAM figure for the existing engine on the PC - owner PC; on the phone - owner phone (later, G2).
 4. Re-record the rights-register and decision-log hashes at the tag commit - Claude. (Work-status M12: done in ce741e3.)
-5. Create the rollback tag `hudhud-g0-30nov2026` (local tag; pushing it needs a yes) - owner decision.
-6. Supply or approve a C1-C18 definition, or accept the area/gate map in its place - owner decision.
-7. Verify the 4 licences (RS-02, RS-10, RS-13, RS-16) - owner decision. The existing Claude-written bank (RS-02) is ANSWERED by D25 (input examples only, pilot scope narrowed); residual risk: no formal written authorization.
-8. Take custody of the 50-situation file (SHA-256 `68c4be6c...2929e1efa`) and say where Test A is opened (G1 or release) - owner decision. (D24 wording: done in ce741e3.)
-9. Yes or no on the label-schema proposals (STATUS/OTHER as CLARIFY, training-card author, new fields on sealed rows) - owner decision.
+5. Create the rollback tag `hudhud-g0-30nov2026` (local tag; pushing it needs a yes). DECIDED D29 (1 Dec): made at the G0 signing commit, with manifests and the model checksum copied outside the repository. Still to do at signing.
+6. C1-C18: DECIDED D30 (1 Dec): the area/gate map is the control; C1-C18 is not used.
+7. The 4 licences (RS-02, RS-10, RS-13, RS-16): DECIDED D33 (1 Dec): none blocks G0 (RS-02 by D25; the other three are not training sources and stay on the release backlog). The existing Claude-written bank (RS-02) is ANSWERED by D25 (input examples only, pilot scope narrowed); residual risk: no formal written authorization.
+8. Take custody of the 50-situation file (SHA-256 `68c4be6c...2929e1efa`) - owner. Where Test A is opened: DECIDED D32 (1 Dec): at G1 (brief C6); storage encrypted, offline, outside the repository; SHA-256 written when sealed. (D24 wording: done in ce741e3.)
+9. The label-schema proposals: ACCEPTED D31 (1 Dec).
 10. Fix the sealed reader (take `sentence` by name) and write the scoring evaluator - Claude (code phase, after the owner's yes).
 11. The 70-100 real questions with names removed, then the dev-set baseline - owner, then Claude.
-12. Pick the pilot meaning list: option A (4 money-direction meanings + transaction_status) or B (A + 5 payment read meanings); Claude recommends A - owner decision (docs/pilot-payment-intent-scope-01dec2026.md).
+12. Pilot meaning list: DECIDED D27 (1 Dec): option A (docs/pilot-payment-intent-scope-01dec2026.md).
+13. Decisions D26-D33 were taken by Claude under the owner's delegation of 1 Dec 06:57 (docs/decisions-01dec2026.md); the owner may revoke any row. The G0 signature, any push and anything sent to an outsider stay the owner's.
+14. Read the relabel rule once (docs/relabel-rule-readout-01dec2026.md, six haan/na lines) - owner, 5 minutes.

@@ -17,7 +17,8 @@
 #  - Hudhud.kt (5594 lines) is ONE object holding the parser (understand: side, amount, person, span), the side question and decide(); it is
 #    listed in parser AND guards (safe side: any edit moves both ids). Splitting the file is the only exact fix (not done here).
 #  - The fourth group `unversioned` is Claude's PROPOSAL, not in brief item 11 (three parts); the owner decides at G0 whether to keep it.
-#    HudhudAdviceRules.kt feeds the advisor's figures: if the owner would rather have it versioned, move it to guards.
+#    Decided D28 (1 Dec 2026): HudhudAdviceRules.kt is in guards (it feeds the advisor's figures) and VoiceLanguage.kt is in parser (it decides which
+#    language the microphone listens in, so what text arrives). The six files left here only decide how an answer sounds or moves.
 #  - HudhudDialogue.kt reads follow-up turns ("no, the other Ali") AND keeps the stale-memory rule; listed as guards.
 #  - HudhudKnowledge.kt / HudhudKnowledgeAtoms.kt: answers from atoms, but limitOf() refuses doses, medical, tax and religious rulings; listed as guards.
 #  - HudhudCounter.kt, HudhudEveryday.kt, HudhudRecords.kt are readers that carry gate notes in comments only; listed as parser.
@@ -49,14 +50,14 @@ parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 # unversioned: files that read no sentence and guard no money: the voice and sound output (Chirp, Motion, Pace, Pronounce, Say, Speech), the
 # advisor's arithmetic (AdviceRules: no book, no words) and the microphone language (VoiceLanguage). Listed so --check proves each was seen.
 # They are hashed on their own line and are in none of the three versioned parts; move one if it is found to feed a guard.
-unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAdviceRules.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAdviceRules.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudChirp.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudMotion.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPace.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPronounce.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSay.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSpeech.kt
-unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/VoiceLanguage.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/VoiceLanguage.kt
 # parser, continued: the voice readers (VoiceEntry reads party, amount and direction; VoiceQuestion holds the shared word matcher saysAny).
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/VoiceEntry.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/VoiceQuestion.kt

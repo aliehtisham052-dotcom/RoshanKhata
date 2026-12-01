@@ -226,3 +226,11 @@ The owner approved CR-B (D25). So: (1) the 13,374-row bank returns to the studen
 owner's own lines. (2) Claude-written new sentences may be added under the same five conditions; the exam-writing AI still differs from all training AIs, and sealed Test A and R stay free of Claude text. **Scope note (Claude's conservative reading, 1 Dec 2026, from the independent review):** Fin was asked about a small money-direction classifier. The bank also holds 61 other meanings
 (greetings, praise, who_are_you, app questions and so on) that Fin's reply does not clearly cover. So for the PILOT student only the money-direction meanings (entry_gave, entry_got, to_get, to_give) and the payment-intent meanings (proposed in docs/pilot-payment-intent-scope-01dec2026.md, owner to pick option A or B at G0) of the bank enter the pool; the other meanings stay in C0 only, as shipped, unless the full scope is put to Anthropic on the same ticket. This narrows how D25 is used; it does not change what the owner approved.
 Everything else in the plan is unchanged.
+
+## Update after D26-D33 (1 Dec 2026, decisions by Claude under the owner's delegation; docs/decisions-01dec2026.md)
+
+- The plan's "5-gram" remarks (the brief's section 7 wording) are corrected by D26: the leak check is character 3-grams, Jaccard >= 0.80.
+- The pilot meaning list is option A (D27): entry_gave, entry_got, to_get, to_give plus transaction_status.
+- Bank rows enter the pilot pool only after a rule or a person has re-checked their label (D25 a): the owner reads
+  docs/relabel-rule-readout-01dec2026.md first; until then none of them is used.
+- Training cards follow D31 (owner and Claude, invented names, `claude-input` tag, situation checked against the sealed 50).

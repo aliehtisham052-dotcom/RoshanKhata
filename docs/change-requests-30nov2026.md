@@ -1,5 +1,7 @@
 # Change requests CR-A and CR-B (30 Nov 2026)
 
+**Status 1 Dec 2026, 06:57: CR-A APPLIED as D26 (docs/decisions-01dec2026.md) by Claude under the owner's delegation of that morning; the brief's sentence is corrected by that row. The DRAFT remarks below are history.**
+
 **Status 30 Nov 2026, 23:59: CR-B APPROVED by the owner (recorded as D25 in docs/decisions-30nov2026.md and docs/decision-log.md). CR-A is still a DRAFT, needs the owner's yes. Where the text below says D25 for CR-A and D26 for CR-B, read: CR-B is D25; CR-A will take D26.**
 
 Status of this file: both requests below are DRAFTS. Nothing in the brief, the code, the decision log or any other file has been

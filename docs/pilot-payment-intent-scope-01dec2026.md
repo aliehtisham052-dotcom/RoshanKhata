@@ -1,6 +1,6 @@
 # Pilot scope: which meanings count as "money direction" and "payment intent" (PROPOSAL, 1 Dec 2026)
 
-Status: PROPOSAL for the owner's G0 decision. Nothing here trains anything. It closes the open item "list of payment-intent
+Status: DECIDED as option A (D27, docs/decisions-01dec2026.md, 1 Dec 2026, under the owner's delegation). Was: PROPOSAL for the owner's G0 decision. Nothing here trains anything. It closes the open item "list of payment-intent
 meanings" (training-data plan, scope note after D25). Facts below were counted from the repo on 1 Dec 2026.
 
 ## 1. Why this list is needed
