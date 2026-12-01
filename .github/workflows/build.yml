@@ -146,56 +146,7 @@ jobs:
       - name: Per-class test summary (JUnit XML, reporting only)
         if: always()
         run: |
-          python3 - <<'PY'
-          import glob, os
-          import xml.etree.ElementTree as ET
-          try:
-              rows = {}
-              skipped = []
-              unreadable = []
-              pats = ['app/build/test-results/testDebugUnitTest/*.xml', 'shared/build/test-results/desktopTest/*.xml', 'desktop/build/test-results/test/*.xml']
-              for pat in pats:
-                  mod = pat.split('/')[0]
-                  for f in sorted(glob.glob(pat)):
-                      # each file in its own try: one malformed XML never discards the others (only its file name is printed)
-                      try:
-                          cases = list(ET.parse(f).getroot().iter('testcase'))
-                      except Exception:
-                          unreadable.append(os.path.basename(f))
-                          continue
-                      for tc in cases:
-                          full = tc.get('classname', '')
-                          r = rows.setdefault((mod, full), [0, 0, 0, 0])
-                          r[0] += 1
-                          if tc.find('skipped') is not None:
-                              r[2] += 1
-                              skipped.append(mod + ':' + full + '.' + (tc.get('name') or ''))
-                          elif tc.find('failure') is not None or tc.find('error') is not None:
-                              r[3] += 1
-                          else:
-                              r[1] += 1
-              total = [sum(v[i] for v in rows.values()) for i in range(4)]
-              lines = ['module class(package) tests passed skipped failed']
-              for (mod, full), v in sorted(rows.items()):
-                  short = full.split('.')[-1]
-                  pkg = full[:-len(short) - 1] if '.' in full else ''
-                  lines.append('%s %s(%s) %d %d %d %d' % (mod, short, pkg or '-', v[0], v[1], v[2], v[3]))
-              lines.append('TOTAL tests=%d passed=%d skipped=%d failed=%d' % tuple(total))
-              if total[0] == 0:
-                  lines.append('WARNING: TOTAL tests is 0: no test result was read (the tests did not run, or every XML was unreadable)')
-              for n in unreadable:
-                  lines.append('WARNING: could not parse ' + n)
-              lines.append('SKIPPED TESTS (%d):' % len(skipped))
-              lines += ['  ' + n for n in skipped]
-              text = '\n'.join(lines)
-              print(text)
-              out = os.environ.get('GITHUB_STEP_SUMMARY')
-              if out:
-                  with open(out, 'a') as fh:
-                      fh.write('## Per-class test summary\n```\n' + text + '\n```\n')
-          except Exception as e:
-              print('summary step could not read the test XML: ' + type(e).__name__)
-          PY
+          python3 -I scripts/ci_junit_summary.py app/build/test-results/testDebugUnitTest shared/build/test-results/desktopTest desktop/build/test-results/test
 
       # The golden files this run produced that are new or differ from the checked-in ones, as one base64 tar.gz between
       # markers in the job's log (16 Nov 2026): the log is readable where the artifact's storage host is not, and base64
