@@ -33,7 +33,8 @@ import org.junit.Test
  *   held-out set is not measured for days.
  *
  * The floors hold only what is measured today: no reading puts the money on the wrong side where none does now, and the
- * wrong amounts do not rise. People, goods and days are printed, not held (the meaning tests already hold most rows).
+ * wrong amounts do not rise. The wrong person is a hard zero (master plan v1, docs/gate-metrics-30nov2026.md): no set may
+ * have even one, and the failure lists the rows. Goods and days are printed, not held (the meaning tests already hold most rows).
  * Names and goods are the invented ones of the other set tests (lesson 80).
  */
 class HudhudEntityMetricsTest {
@@ -136,6 +137,13 @@ class HudhudEntityMetricsTest {
         val (maxSide, maxAmount) = FLOORS.getValue(set)
         assertTrue("$set: $side readings put the money on the wrong side (at most $maxSide)", side <= maxSide)
         assertTrue("$set: $amount readings took the wrong amount (at most $maxAmount)", amount <= maxAmount)
+        // Hard zero, no floor to raise: a reading that names another person than the sentence writes is never allowed.
+        val person = t.total(Ent.PERSON, Out.WRONG)
+        val personRows = t.wrongs.filter { it.startsWith("  WRONG ${Ent.PERSON.title} ") }
+        assertTrue(
+            "$set: $person readings name the wrong person (hard zero) - rows:\n" + personRows.joinToString("\n"),
+            person == 0 && personRows.isEmpty(),
+        )
     }
 
     // ---------------------------------------------------------------------------------------------------------------
