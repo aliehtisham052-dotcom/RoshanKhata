@@ -403,7 +403,7 @@ The bare `python3 -I scripts/hudhud_cycle.py gate ...` is not a run path for K2 
 
 | Id | Change | Test that must hold it |
 |---|---|---|
-| TODO-1 | `scripts/hudhud_cycle.py gate --leak-only`: skip the meaning-table check and everything after the near-duplicate step; keep name, phone, script, exact and near (measured, sealed) checks; exit 0 or 1; so one function leak-checks bank and non-bank rows | K2-T18 plus a case `leak_only_refuses_near_copy` in `scripts/test_hudhud_cycle.py`; until then section 4b item 1 stands in |
+| TODO-1 (BUILT 1 Dec 2026, c4da9b5 + review fixes) | `scripts/hudhud_cycle.py gate --leak-only`: skip the meaning-table check and everything after the near-duplicate step; keep name, phone, script, exact and near (measured, sealed) checks; exit 0 or 1; so one function leak-checks bank and non-bank rows | K2-T18 plus a case `leak_only_refuses_near_copy` in `scripts/test_hudhud_cycle.py`; until then section 4b item 1 stands in |
 | TODO-2 | `scripts/hudhud_pairs.py`: `--in` reads an optional id column; every `pair` row it writes carries `class = pair:<rule>;label=rule` and, when an id was given, `;parent=<id>` | the script's own `--self-test` (a new check: no additions row without `label=`) and K2-T13 |
 | TODO-3 | The K2 scripts of section 9 (generator, frames loader, noise layer) and the register lines `K2-T1`..`K2-T28` | the tests of sections 8 and 12 |
 | TODO-4 | Leak rules of D37 (word Jaccard >= 0.80 and character edit similarity >= 0.85 on `near_key`) in `scripts/hudhud_sets.py` as one function used by the gate, the ledger and `gate --leak-only` (TODO-1), so the rule cannot drift between them | T22 |
@@ -459,4 +459,27 @@ label-blind sample of 100 rows [A]. Not generator tests; listed so the P1 run sh
 Tests added to section 8's table: T22 (D37 rules flag a fixture sealed sentence and a spelling-noise copy; not an unrelated sentence; names and digits masked),
 T23 (raw never changed by key folding; `text_sha256` of raw), T24 (fragmentation report on a fixture tokenizer), T25, T26, T27, T28 as above.
 Register lines `K2-T22`..`K2-T28` follow the rule of section 8.
+
+## 13. Build record, 1 Dec 2026 (code built in P0 on fixtures; no training data generated; independent review done)
+
+Built: `scripts/hudhud_k2_generate.py` (25 self-tests, 0 skipped), `docs/hudhud-k2-lexicon.tsv` (238 invented rows, all `source=own`),
+`scripts/hudhud_k2_noise.py` (222,550 checks), `scripts/hudhud_token_report.py` (59 checks), leak rules `leak_rules` / `leak_hits` in
+`scripts/hudhud_sets.py`, `gate --leak-only` and `--reserve` in `scripts/hudhud_cycle.py`, label and parent on pair rows in
+`scripts/hudhud_pairs.py`. TODO-1, TODO-2 and TODO-3 of section 10b are DONE; TODO-4 is done for `--leak-only` only: the ordinary gate and the
+ledger still use the 3-gram rule alone [open]. Two independent Opus reviews (one per file group) found 1 critical, 9 medium and 11 low; all were fixed.
+Decisions taken while building and fixing (Claude, under the delegation; the owner may revoke):
+- **ASR mode (12.7) is restricted.** ASR drop, merge and swap may touch only filler and currency words (`ASR_SAFE`); negation spellings (nhi, nai),
+  pronouns, tense words and "wapas" are built-in protected. Reason: the review showed ASR drop/merge could remove "nhi" and flip a label (test T28n, mutation-checked).
+- **Spelling noise** also uses dropped vowels and doubled letters (not in 6b's list); `noisify(..., lang=)` keeps amount forms in the row's own language (test T7l).
+- **Either-or amounts:** the loader accepts ambiguity AMOUNT (label schema) or OTHER (12.5); both mean CLARIFY and no single amount (resolves contradiction between the two documents).
+- **Label consistency:** a frame with meaning GAYE must have payer DUKAAN and MILE must have PARTY, else it is returned to the owner naming the frame_id.
+  CURRENCY or AMOUNT ambiguity with no matching text shape is a WARNING in `k2-report.md`, not a refusal.
+- **Firewall (section 1):** every input path must resolve under the repository checkout; `--out` must resolve strictly under `build/`; outputs are never written through a symlink.
+- **Run path (section 4):** besides `hudhud_cycle.sh` for bank rows, the generator prints `hudhud_cycle.py gate --leak-only ... --sealed --reserve` for the non-bank, validation and rules files
+  (`k2-rules-leak.tsv` is the 5-column copy of the rules rows, because the gate refuses the 4-column file). Word and edit rules report only for a different label (D37).
+- **Test ids:** the generator's new tests are T31 (noise language), T32 (path firewall), T33 (warnings, K1 source kind); T28n, T7g and T7l are noise-module tests. The `T7` gate step
+  accepts a LEAKAGE finding on an invented fixture sentence as "the gate working" (the generated sentence "{NAME} ne paanch sau dirham diye" reached 0.81 against a repo review row); any other refusal still fails.
+- **No-slot frames** get sidecar `source_kind` K1 (2.1); an empty frames file is refused; frames containing the assistant's name are refused (checked by hash).
+Not built (and why): the section 4b measured-set check inside the generator (it would open the measured sets, against T8; `gate --leak-only` does it), the step-6 stop rule (needs the sealed set),
+`--names literal`, K7b script-mismatch copies. Real first run (P1, after G0): on the owner's PC with the owner's K1 frames, the commands the generator prints.
 

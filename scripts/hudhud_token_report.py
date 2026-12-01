@@ -8,14 +8,16 @@ Given a TSV of rows and a tokenizer, print how finely the tokenizer cuts the row
     (--min-pieces, default 4; 4 is a first guess, not a threshold).
 
 REPORT only. The exit code never depends on a ratio. The script never prints a sentence, a word or a name from the
-rows: only counts, means, p95 values and shares. Rows may later be sealed-like, so a path with a directory named
-`sealed` or `reserve` (any case), or a file name containing `sealed`, is refused for every input and output path.
+rows: only counts, means, p95 values and shares. Rows may later be sealed-like, so a path is refused (every input and output path: the TSV, the
+tokenizer and --json) when ANY component of it, a directory or the file name, as given, after realpath, or as the
+target of a symlink, contains `sealed` or `reserve` as a case-insensitive substring (Sealed_TestA/rows.tsv,
+test-a-reserve/reserve.tsv).
 
 TSV columns are read by header name:
   text        required. The row's sentence.
-  language    optional. A short label such as ur_roman or en. Empty means group "(none)". A label that is not
-              1-16 characters of letters, digits, `_` or `-` is shown as "(other)" so that a sentence put in
-              this column by mistake is never echoed.
+  language    optional. One of ur-Latn, en, ur, sd, ar, fa, hi, bn, id, all (any case). Empty means group "(none)".
+              Anything else is shown as "(other)", so that a sentence (even one word) put in this column by
+              mistake is never echoed.
   noisy       optional. 1/true/yes = noisy, 0/false/no/empty = clean. Column absent = group "unlabelled".
   amount      optional. The amount as written in `text` (digits or number words). Looked up in `text` as a whole
               word or word sequence, ignoring case; the pieces of that span are counted.
@@ -46,13 +48,14 @@ import contextlib
 import csv
 import io
 import json
+import os
 import re
 import sys
 import tempfile
 from pathlib import Path
 
-REFUSED_DIRS = {"sealed", "reserve"}
-LABEL_RE = re.compile(r"^[A-Za-z0-9_\-]{1,16}$")
+REFUSED_PARTS = ("sealed", "reserve")
+LANGUAGE_LABELS = {x.lower(): x for x in ("ur-Latn", "en", "ur", "sd", "ar", "fa", "hi", "bn", "id", "all")}
 NAME_SLOT = "{NAME}"
 TRUE_WORDS = {"1", "true", "yes", "y"}
 FALSE_WORDS = {"0", "false", "no", "n", ""}
@@ -62,19 +65,23 @@ FALSE_WORDS = {"0", "false", "no", "n", ""}
 
 
 def refuse_if_sealed(path_text, role):
-    """Raise SystemExit(2) when a path sits in a directory named sealed/reserve or names a sealed file."""
+    """Raise SystemExit(2) when ANY component of the path (a directory or the file name) contains 'sealed' or 'reserve'
+    (case-insensitive substring), as given, after realpath, or as a symlink's target (read and resolved)."""
     p = Path(path_text)
     candidates = [p]
     try:
-        candidates.append(p.resolve())
-    except (OSError, RuntimeError):
+        candidates.append(Path(os.path.realpath(p)))
+        if os.path.islink(p):
+            target = os.readlink(p)
+            candidates.append(Path(target))
+            candidates.append(Path(os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(p)), target))))
+    except (OSError, RuntimeError, ValueError):
         pass
     for c in candidates:
-        for d in c.parent.parts:
-            if d.lower() in REFUSED_DIRS:
-                raise SystemExit("REFUSED: %s path is inside a directory named sealed or reserve." % role)
-        if "sealed" in c.name.lower():
-            raise SystemExit("REFUSED: %s file name contains 'sealed'." % role)
+        for part in c.parts:
+            low = part.lower()
+            if any(bad in low for bad in REFUSED_PARTS):
+                raise SystemExit("REFUSED: %s path has a component containing 'sealed' or 'reserve'." % role)
 
 
 # ---------------------------------------------------------------- tokenizers
@@ -149,7 +156,7 @@ def safe_label(raw):
     raw = (raw or "").strip()
     if raw == "":
         return "(none)"
-    return raw if LABEL_RE.match(raw) else "(other)"
+    return LANGUAGE_LABELS.get(raw.lower(), "(other)")
 
 
 def parse_noisy(raw, has_column):
@@ -358,8 +365,8 @@ def run(tsv, tokenizer_kind, tokenizer_json, min_pieces, json_out):
 
 FIXTURE_ROWS = [
     # text, language, noisy, amount, has_name, name
-    ("zaid ne 5000 diye", "ur_roman", "0", "5000", "1", "zaid"),
-    ("{NAME} ko 250 do", "ur_roman", "1", "250", "1", ""),
+    ("zaid ne 5000 diye", "ur-Latn", "0", "5000", "1", "zaid"),
+    ("{NAME} ko 250 do", "ur-Latn", "1", "250", "1", ""),
     ("paid in full", "en", "0", "", "0", ""),
     ("salam", "en", "1", "", "0", ""),
     ("qx zv", "", "0", "", "", ""),
@@ -403,9 +410,9 @@ def self_test():
           g["all"]["all"]["words"] == 14 and g["all"]["all"]["pieces"] == 46
           and close(g["all"]["all"]["mean_pieces_per_word"], 46 / 14))
     check("chars all: p95 6", g["all"]["all"]["p95_pieces_per_word"] == 6)
-    check("chars ur_roman: 8 words, 27 pieces, mean 3.375, p95 6",
-          close(g["language"]["ur_roman"]["mean_pieces_per_word"], 3.375)
-          and g["language"]["ur_roman"]["p95_pieces_per_word"] == 6)
+    check("chars ur-Latn: 8 words, 27 pieces, mean 3.375, p95 6",
+          close(g["language"]["ur-Latn"]["mean_pieces_per_word"], 3.375)
+          and g["language"]["ur-Latn"]["p95_pieces_per_word"] == 6)
     check("chars en: 4 words, 15 pieces, mean 3.75, p95 5",
           close(g["language"]["en"]["mean_pieces_per_word"], 3.75) and g["language"]["en"]["p95_pieces_per_word"] == 5)
     check("empty language -> group (none): 2 words, 4 pieces, mean 2.0, p95 2",
@@ -415,10 +422,10 @@ def self_test():
           close(g["noisy"]["noisy"]["mean_pieces_per_word"], 3.6) and g["noisy"]["noisy"]["p95_pieces_per_word"] == 6)
     check("clean: 9 words, 28 pieces",
           g["noisy"]["clean"]["words"] == 9 and close(g["noisy"]["clean"]["mean_pieces_per_word"], 28 / 9))
-    check("language+noisy cell ur_roman | noisy: 1 row, 4 words, mean 3.25, p95 6",
-          g["language+noisy"]["ur_roman | noisy"]["rows"] == 1
-          and close(g["language+noisy"]["ur_roman | noisy"]["mean_pieces_per_word"], 3.25)
-          and g["language+noisy"]["ur_roman | noisy"]["p95_pieces_per_word"] == 6)
+    check("language+noisy cell ur-Latn | noisy: 1 row, 4 words, mean 3.25, p95 6",
+          g["language+noisy"]["ur-Latn | noisy"]["rows"] == 1
+          and close(g["language+noisy"]["ur-Latn | noisy"]["mean_pieces_per_word"], 3.25)
+          and g["language+noisy"]["ur-Latn | noisy"]["p95_pieces_per_word"] == 6)
     one = compute_report(fixture[3:4], chars, 4, FIXTURE_HEADER)["groups"]["all"]["all"]
     check("1 row (salam): mean 5.0, p95 5", close(one["mean_pieces_per_word"], 5.0) and one["p95_pieces_per_word"] == 5)
     two = compute_report(fixture[2:4], chars, 4, FIXTURE_HEADER)["groups"]["all"]["all"]
@@ -450,6 +457,13 @@ def self_test():
     ci = compute_report([{"text": "Bilal ne 5000.", "name": "BILAL", "amount": "5000"}], chars, 4,
                         ["text", "name", "amount"])
     check("span match ignores case and trailing punctuation", ci["name"]["found"] == 1 and ci["amount"]["found"] == 1)
+    for word in ("hello", "kharbooza", "ur_roman", "EN-x", "en "):
+        one = compute_report([{"text": "x y", "language": word}], chars, 4, ["text", "language"])
+        want = ["en"] if word == "en " else ["(other)"]
+        check("language %r is shown as %s (allow-list only)" % (word if word == "en " else "<word>", want[0]),
+              list(one["groups"]["language"]) == want)
+    check("allow-listed labels pass in any case", [safe_label(x) for x in ("UR-LATN", "ur-latn", "All", "sd", "")]
+          == ["ur-Latn", "ur-Latn", "all", "sd", "(none)"])
     odd = compute_report([{"text": "x y", "language": "this is a whole sentence put here by mistake"}], chars, 4,
                          ["text", "language"])
     check("a non-label language value is shown as (other)", list(odd["groups"]["language"]) == ["(other)"])
@@ -460,7 +474,11 @@ def self_test():
     for label, p in (("directory sealed", "/nonexistent_t24/sealed/rows.tsv"),
                      ("directory Reserve (case)", "/nonexistent_t24/Reserve/rows.tsv"),
                      ("nested sealed", "/nonexistent_t24/a/sealed/b/rows.tsv"),
-                     ("file name with sealed", "/nonexistent_t24/exam_sealed_v1.tsv")):
+                     ("file name with sealed", "/nonexistent_t24/exam_sealed_v1.tsv"),
+                     ("Sealed_TestA directory (substring)", "/nonexistent_t24/Sealed_TestA/rows.tsv"),
+                     ("test-a-reserve directory (substring)", "/nonexistent_t24/test-a-reserve/reserve.tsv"),
+                     ("unsealed_dir (substring)", "/nonexistent_t24/unsealed_dir/rows.tsv"),
+                     ("file name RESERVE", "/nonexistent_t24/ok/MyReserve.tsv")):
         try:
             read_tsv(p)
             check("refuse TSV: " + label, False, "no refusal")
@@ -474,10 +492,10 @@ def self_test():
         except SystemExit as e:
             check("refuse " + label, "REFUSED" in str(e))
     try:
-        refuse_if_sealed("/nonexistent_t24/unsealed_dir/rows.tsv", "TSV")
-        check("a directory merely containing 'sealed' in a longer name is not refused", True)
+        refuse_if_sealed("/nonexistent_t24/plain_dir/rows.tsv", "TSV")
+        check("a path with no sealed/reserve component is not refused", True)
     except SystemExit:
-        check("a directory merely containing 'sealed' in a longer name is not refused", False)
+        check("a path with no sealed/reserve component is not refused", False)
 
     # missing text column, missing optional package
     with tempfile.TemporaryDirectory() as td:
@@ -488,6 +506,28 @@ def self_test():
             check("TSV without a text column is rejected", False)
         except SystemExit as e:
             check("TSV without a text column is rejected", "text" in str(e))
+
+        # a symlink (even from a plain path) into a sealed-named directory is refused, for the TSV, the tokenizer and --json
+        sdir = Path(td) / "Sealed_TestA"
+        sdir.mkdir()
+        (sdir / "rows.tsv").write_text("text\nx y\n", encoding="utf-8")
+        link = Path(td) / "plain_link.tsv"
+        link.symlink_to(sdir / "rows.tsv")
+        for label, fn in (("TSV symlink into Sealed_TestA", lambda: read_tsv(str(link))),
+                          ("tokenizer-json symlink into Sealed_TestA", lambda: load_tokenizer(None, str(link))),
+                          ("--json symlink into Sealed_TestA", lambda: run(str(Path(td) / "no.tsv"), "chars", None, 4, str(link)))):
+            try:
+                fn()
+                check("refuse " + label, False, "no refusal")
+            except SystemExit as e:
+                check("refuse " + label, "REFUSED" in str(e))
+        dangling = Path(td) / "dangling.tsv"
+        dangling.symlink_to(Path(td) / "gone-reserve" / "x.tsv")      # the target does not exist: its name still counts
+        try:
+            read_tsv(str(dangling))
+            check("refuse dangling symlink naming reserve", False, "no refusal")
+        except SystemExit as e:
+            check("refuse dangling symlink naming reserve", "REFUSED" in str(e))
 
         global import_tokenizers
         saved = import_tokenizers

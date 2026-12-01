@@ -152,25 +152,39 @@ jobs:
           try:
               rows = {}
               skipped = []
+              unreadable = []
               pats = ['app/build/test-results/testDebugUnitTest/*.xml', 'shared/build/test-results/desktopTest/*.xml', 'desktop/build/test-results/test/*.xml']
               for pat in pats:
+                  mod = pat.split('/')[0]
                   for f in sorted(glob.glob(pat)):
-                      for tc in ET.parse(f).getroot().iter('testcase'):
-                          cls = tc.get('classname', '').split('.')[-1]
-                          r = rows.setdefault((pat.split('/')[0], cls), [0, 0, 0, 0])
+                      # each file in its own try: one malformed XML never discards the others (only its file name is printed)
+                      try:
+                          cases = list(ET.parse(f).getroot().iter('testcase'))
+                      except Exception:
+                          unreadable.append(os.path.basename(f))
+                          continue
+                      for tc in cases:
+                          full = tc.get('classname', '')
+                          r = rows.setdefault((mod, full), [0, 0, 0, 0])
                           r[0] += 1
                           if tc.find('skipped') is not None:
                               r[2] += 1
-                              skipped.append(pat.split('/')[0] + ':' + cls + '.' + (tc.get('name') or ''))
+                              skipped.append(mod + ':' + full + '.' + (tc.get('name') or ''))
                           elif tc.find('failure') is not None or tc.find('error') is not None:
                               r[3] += 1
                           else:
                               r[1] += 1
               total = [sum(v[i] for v in rows.values()) for i in range(4)]
-              lines = ['module class tests passed skipped failed']
-              for (mod, cls), v in sorted(rows.items()):
-                  lines.append('%s %s %d %d %d %d' % (mod, cls, v[0], v[1], v[2], v[3]))
+              lines = ['module class(package) tests passed skipped failed']
+              for (mod, full), v in sorted(rows.items()):
+                  short = full.split('.')[-1]
+                  pkg = full[:-len(short) - 1] if '.' in full else ''
+                  lines.append('%s %s(%s) %d %d %d %d' % (mod, short, pkg or '-', v[0], v[1], v[2], v[3]))
               lines.append('TOTAL tests=%d passed=%d skipped=%d failed=%d' % tuple(total))
+              if total[0] == 0:
+                  lines.append('WARNING: TOTAL tests is 0: no test result was read (the tests did not run, or every XML was unreadable)')
+              for n in unreadable:
+                  lines.append('WARNING: could not parse ' + n)
               lines.append('SKIPPED TESTS (%d):' % len(skipped))
               lines += ['  ' + n for n in skipped]
               text = '\n'.join(lines)

@@ -182,9 +182,10 @@ def read_additions(path, problems):
         lang = sets.ALIASES.get(lang, lang)
         text = " ".join(text.split())
         if lang not in sets.LANGUAGES:
-            problems.append(f"{where}: language '{lang}' is not one of the nine")
+            # A cell is never echoed (a sentence put in the wrong column would be printed): the column name and line only.
+            problems.append(f"{where}: the language column is not one of the nine")
         if source not in SOURCES:
-            problems.append(f"{where}: source '{source}' is not one of {sorted(SOURCES)}")
+            problems.append(f"{where}: the source column is not one of {sorted(SOURCES)}")
         if source in NEEDS_CLASS and not cls:
             problems.append(f"{where}: a {source} sentence names the class it teaches (a BC id or a class name)")
         if class_tokens(cls).get("label") in CLAUDE_LABELLERS:
@@ -212,6 +213,14 @@ def name_problem(text, sets, allowed):
     return None
 
 
+def _names_protected_folder(path):
+    """True when any component of [path], as given or after realpath (a symlink's target), contains 'sealed' or 'reserve'."""
+    for p in (Path(path), Path(path).expanduser().resolve()):
+        if any("sealed" in part.lower() or "reserve" in part.lower() for part in p.parts):
+            return True
+    return False
+
+
 def gate(argv):
     additions = _arg(argv, "--additions")
     out = Path(_arg(argv, "--out", str(ROOT / "build/hudhud-cycle"))).resolve()
@@ -223,6 +232,11 @@ def gate(argv):
     sealed = _arg(argv, "--sealed")
     reserve = _arg(argv, "--reserve")
     leak_only = "--leak-only" in argv
+    if leak_only and additions and _names_protected_folder(additions):
+        # A path that names a sealed or reserve folder is how a protected file would be fed in as additions (and echoed): refused.
+        print("gate: --leak-only: --additions has a path component naming sealed or reserve (case-insensitive): refused; "
+              "copy the rows to a file whose path has no such name")
+        return 2
     if out.resolve() == ROOT or ROOT not in out.resolve().parents or "build" not in out.resolve().relative_to(ROOT).parts:
         print(f"gate: --out must be a folder under {ROOT / 'build'} (the cycle never writes the repository before --apply)")
         return 2
@@ -288,13 +302,20 @@ def gate(argv):
             continue
         add, other = (a, b) if sets._family(a) == "train" else (b, a)
         near += 1
-        shown = f"{other.get('kind', 'sealed')} {other['source']} (not shown: plan Never 9)" if sets._family(other) == "sealed" else \
-            f"{other['source']} '{other['text']}'"
+        if sets._family(other) == "sealed":
+            shown = f"{other.get('kind', 'sealed')} {other['source']} (not shown: plan Never 9)"
+        elif leak_only:
+            shown = f"{other['split']} {other['source']} (id and file:line only: not shown)"   # M2: never the row's sentence
+        else:
+            shown = f"{other['source']} '{other['text']}'"
         problems.append(f"{add['source']}: LEAKAGE: near-duplicate ({jac:.2f}) of {shown}: one sentence family, one set (step 4)")
 
     reported = []
     if leak_only:
         # D37's two further rules (word Jaccard, edit similarity) on the same protected sets; the 3-gram hits are refused above.
+        # THE RULE: only a HELDOUT row has a comparable label (the bank's own meaning label), so only there can a word/edit-only
+        # hit be "same label" and DROP (refuse). Against owner, review, sealed and reserve rows (label None: no comparable label)
+        # a word/edit-only hit is ALWAYS 'report' (a person decides); a 3-gram (char3) hit is refused above whatever the labels.
         protected = [(r["text"], r.get("meaning") if r["split"] == "heldout" else None, r["source"]) for r in others
                      if r["split"] != "sealed"] + \
                     [(r["text"], None, f"{r['kind']} {r['source']}") for r in others if r["split"] == "sealed"]

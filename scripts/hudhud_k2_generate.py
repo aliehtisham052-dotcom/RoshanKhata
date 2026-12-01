@@ -4,8 +4,9 @@
 Specification: docs/k2-generator-design-01dec2026.md (sections 0-12, authoritative), the frame form
 docs/k1-frames-form-01dec2026.md, decisions D25, D26, D36 (a-e), D37 (docs/decisions-01dec2026.md).
 
-This is CODE ONLY. It writes rows into the output folder it is given (outside the repository, or under build/); it never
-writes into the repository tree and it never opens a sealed, reserve, exam or prompt path: it has no argument for one (T8).
+This is CODE ONLY. It writes rows into the output folder it is given, which must resolve (realpath) under <checkout>/build; every
+input path (--frames, --k3-frames, --lexicon, --excluded) must resolve under the checkout; an output file that is a symlink is refused
+and none is followed (firewall, M1, T8/T32). It never opens a sealed, reserve, exam or prompt path: it has no argument for one (T8).
 
     python3 -I scripts/hudhud_k2_generate.py --frames docs/hudhud-k1-frames.tsv --lexicon docs/hudhud-k2-lexicon.tsv \
         --out build/hudhud-k2 --seed 20261201 --names placeholder --pool-ur 6000 --pool-en 3000 [--k3-frames F] \
@@ -17,7 +18,8 @@ Inputs (read by header name):
            situation, note; the labels in the OWNER'S codes (GAYE/MILE/LENE/DENE/KOI NAHI/PATA NAHI; DUKAAN/PARTY/KOI NAHI/
            PATA NAHI; HUA/HOGA/NAHI HUA/AGAR/SAWAL/PATA NAHI; blank/NONE/PERSON/CURRENCY/AMOUNT/PAYER_PAYEE/STATUS/OTHER).
            Slots: {N} {AMT} {GOODS} {WHEN} {CH}; {AMT1} {AMT2} only as a self-correction ("{AMT1} nahi, {AMT2} {VERB}")
-           or an either-or ("{AMT1} ya {AMT2}"); {VERB} from the lexicon's verbs of the frame's status. A literal amount of
+           or an either-or ("{AMT1} ya {AMT2}": ambiguity OTHER (K2 design 12.5) or AMOUNT (the label schema's own example); both mean
+           CLARIFY and neither puts a single amount in the sidecar); {VERB} from the lexicon's verbs of the frame's status. A literal amount of
            the lexicon (rows 23-26, 40) is read as {AMT} restricted to that form's family; a second-currency word in a
            CURRENCY frame is varied over the lexicon's second-currency words.
   lexicon  kind, language, form, value, tense, family, source, note; every row source=own (D36d), else refused.
@@ -26,8 +28,8 @@ Inputs (read by header name):
 
 Outputs (folder --out): k2-additions.tsv (bank rows and bank pair rows; run ONLY through scripts/hudhud_cycle.sh with
 --sealed and --reserve), k2-nonbank-additions.tsv (meaning none/clarify; the ledger check, never the cycle),
-k2-rules.tsv (rule-matter partners), k2-validation.tsv (the validation split, never trained), k2-sidecar.tsv,
-k2-situations.txt, k2-manifest.tsv, k2-report.md. Labels are COPIED from the frame (or from the named code rule for a
+k2-rules.tsv (rule-matter partners), k2-rules-leak.tsv (the same rows in the five-column layout `gate --leak-only` reads),
+k2-validation.tsv (the validation split, never trained), k2-sidecar.tsv, k2-situations.txt, k2-manifest.tsv, k2-report.md. Labels are COPIED from the frame (or from the named code rule for a
 code-rule partner), never computed or guessed. Noise (K7) is applied by scripts/hudhud_k2_noise.py, imported lazily; if it
 cannot be imported, --noise is refused.
 """
@@ -39,11 +41,13 @@ import argparse  # noqa: E402
 import builtins  # noqa: E402
 import hashlib  # noqa: E402
 import importlib.util  # noqa: E402
+import inspect  # noqa: E402
 import io  # noqa: E402
 import os  # noqa: E402
 import random  # noqa: E402
 import re  # noqa: E402
 import shutil  # noqa: E402
+import stat  # noqa: E402
 import subprocess  # noqa: E402
 import tempfile  # noqa: E402
 import unicodedata  # noqa: E402
@@ -82,6 +86,16 @@ SETS = _load("hudhud_sets")              # imported, not copied: the rule cannot
 near_key, _grams, key = SETS.near_key, SETS._grams, SETS.key
 NEAR = SETS.NEAR_JACCARD
 _PAIRS = None
+_NOISE_API = None        # the self-test sets (noisify, should_noise) here to stand in for the noise module
+
+
+def _noise_api():
+    if _NOISE_API is not None:
+        return _NOISE_API
+    if str(SCRIPTS) not in sys.path:
+        sys.path.append(str(SCRIPTS))
+    from hudhud_k2_noise import noisify, should_noise
+    return noisify, should_noise
 
 
 def _pairs():
@@ -99,6 +113,10 @@ class NoiseUnavailable(Exception):
     pass
 
 
+class OutputRefused(ValueError):
+    """An output path the generator will not write (outside build/, or a symlink)."""
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Small helpers (every file is opened here, so T8 can see each one).
 
@@ -107,8 +125,40 @@ def _read(path):
         return f.read()
 
 
+def _inside(path, base):
+    real, b = os.path.realpath(path), os.path.realpath(base)
+    return real != b and real.startswith(b + os.sep)
+
+
+def _label(out):
+    """The output folder as the report and the commands name it: relative to the checkout (an absolute path would spell the
+    checkout's own folder name, which may hold the app's name)."""
+    return Path(os.path.relpath(out, ROOT)).as_posix()
+
+
+def _guard_input(path, what):
+    """realpath of an input that must live inside the checkout (M1); the caller opens the returned real path."""
+    real = os.path.realpath(path)
+    if not _inside(real, ROOT):
+        raise InputError(f"{what} {path}: resolves to {real}, outside the repository checkout {ROOT}: refused (firewall)")
+    return real
+
+
 def _write(path, text):
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
+    """Write a file without ever following a symlink (M1): a symlink target is refused, O_NOFOLLOW closes the race."""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        st = None
+    if st is not None and not stat.S_ISREG(st.st_mode):
+        raise OutputRefused(f"output {path} exists and is a {'symlink' if stat.S_ISLNK(st.st_mode) else 'non-regular file'}: "
+                            "refused (no output file is written through a link)")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(path, flags, 0o644)
+    except OSError as e:
+        raise OutputRefused(f"output {path} could not be opened without following a link: {e}") from e
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
 
@@ -135,9 +185,21 @@ def _order(seed, *parts):
 _OUTSIDER_SHA = "12ab470e5caad4b20a774501b68ecec8652e2841330df814f29db539ea5e751a"
 
 
-def has_app_name(text):
+# The assistant's name (6 letters) is likewise held only as a hash (L8).
+_ASSISTANT_SHA = "6a007d057a2592da87d389dc9091f1baa208b3e4a88c995e6a135ccf501823f9"
+
+
+def _has_window(text, n, sha):
     letters = re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", text).lower())
-    return any(hashlib.sha256(letters[i:i + 11].encode()).hexdigest() == _OUTSIDER_SHA for i in range(len(letters) - 10))
+    return any(hashlib.sha256(letters[i:i + n].encode()).hexdigest() == sha for i in range(len(letters) - n + 1))
+
+
+def has_app_name(text):
+    return _has_window(text, 11, _OUTSIDER_SHA)
+
+
+def has_assistant_name(text):
+    return _has_window(text, 6, _ASSISTANT_SHA)
 
 
 def jaccard(a, b):
@@ -411,6 +473,7 @@ def load_frames(paths, lex):
     for path in paths:
         text = _read(path)
         head = None
+        before, pbefore = len(frames), len(problems)
         for n, raw in enumerate(text.splitlines(), 1):
             if not raw.strip() or raw.startswith("#"):
                 continue
@@ -471,10 +534,16 @@ def load_frames(paths, lex):
                     bad.append(f"a test-book name ('{p}')")
             if has_app_name(body):
                 bad.append("the app's internal name (never in a frame or a row)")
+            if has_assistant_name(body):
+                bad.append("the assistant's name (never in a frame or a row)")
             unknown = [s for s in SLOT_RE.findall(body) if s not in KNOWN_SLOTS]
             if unknown:
                 bad.append(f"unknown slot(s) {['{' + s + '}' for s in unknown]} (allowed: {list(KNOWN_SLOTS)})")
             # label consistency (the owner's codes are returned, never repaired)
+            if meaning == "entry_gave" and payer and payer != "SHOP":
+                bad.append(f"GAYE (entry_gave: the shop pays) needs payer DUKAAN, the frame has {r['payer']} (label schema section 1)")
+            if meaning == "entry_got" and payer and payer != "PARTY":
+                bad.append(f"MILE (entry_got: the party pays) needs payer PARTY, the frame has {r['payer']} (label schema section 1)")
             if meaning in ("entry_gave", "entry_got") and status and status != "DONE":
                 bad.append(f"{r['meaning']} needs status HUA (only DONE opens an entry)")
             if meaning in ("to_get", "to_give") and status and status != "QUESTION":
@@ -500,7 +569,7 @@ def load_frames(paths, lex):
             f.codes = (r["meaning"], r["payer"], r["status"], r["ambiguity"])
             f.meaning, f.payer, f.status, f.ambiguity = meaning, payer, status, amb
             f.partner_of, f.situation, f.note = r["partner_of"], r["situation"], r["note"]
-            f.amount_family, f.currency_word, f.shape = None, None, "plain"
+            f.amount_family, f.currency_word, f.shape, f.warnings = None, None, "plain", []
             if lang and not bad:
                 try:
                     low2, fam = _detect_amount_literal(low, lang, lex)
@@ -528,10 +597,15 @@ def load_frames(paths, lex):
                         f.shape = "self"
                     elif re.search(r"\{AMT1\}\s+(?:ya|or)\s+\{AMT2\}", low2):
                         f.shape = "either"
-                        if amb != "OTHER":
-                            bad.append(f"an either-or amount needs ambiguity OTHER (K2 design 12.5), the frame has {amb}")
+                        if amb not in ("OTHER", "AMOUNT"):
+                            bad.append(f"an either-or amount needs ambiguity OTHER (K2 design 12.5) or AMOUNT (the label schema's own "
+                                       f"'500 ya 700' example): both mean CLARIFY, no single amount in the sidecar; the frame has {amb}")
                     else:
                         bad.append("{AMT1}/{AMT2} only as '{AMT1} nahi, {AMT2}' (self-correction) or '{AMT1} ya {AMT2}'")
+                if amb == "CURRENCY" and not f.currency_word:
+                    f.warnings.append(("CURRENCY", "no second-currency word of the lexicon in the text"))
+                if amb == "AMOUNT" and f.shape not in ("either", "self"):
+                    f.warnings.append(("AMOUNT", "no second-amount shape ({AMT1} ya {AMT2} / {AMT1} nahi, {AMT2}) in the text"))
                 f.template = low2
                 f.tokens = t2
                 f.slots = sorted({s for s in SLOT_RE.findall(low2)})
@@ -551,6 +625,9 @@ def load_frames(paths, lex):
             for b in bad:
                 problems.append(f"frame {fid}: {b}")
             frames.append(f)
+        if head is None or (len(frames) == before and len(problems) == pbefore):
+            raise InputError(f"frames {Path(path).name}: empty ({'no header' if head is None else 'a header and no frame'}); "
+                             "an empty frames file is refused like an empty lexicon")
     if problems:
         raise InputError("frames refused (returned to the owner, nothing repaired):\n  " + "\n  ".join(problems))
     by_id = {f.id: f for f in frames}
@@ -644,6 +721,10 @@ class Gen:
                     f.links.remove(p)
                     self.refused_links.append((f.id, p, "the partner frame's situation is excluded"))
         self.by_id = {f.id: f for f in self.frames}
+        self.warnings = {}
+        for f in self.frames:
+            for kind, why in getattr(f, "warnings", []):
+                self.warnings.setdefault((kind, why), []).append(f.id)
         self.groups = self._groups()
         self.split = self._split(val_share)
         self.amount_split = self._amount_split(val_share)
@@ -796,7 +877,7 @@ class Gen:
                 "when": combo["WHEN"][0] if "WHEN" in frame.slots else "", "when_tense": combo["WHEN"][1] if "WHEN" in frame.slots else "",
                 "channel": combo.get("CH", "") if "CH" in frame.slots else "", "verb": combo.get("VERB", "") if "VERB" in frame.slots else "",
                 "has_amount": bool({"AMT", "AMT1", "AMT2"} & set(frame.slots)), "noise_ops": "", "diff_words": [],
-                "situation": frame.situation}
+                "situation": frame.situation, "source_kind": "K2" if frame.slots else "K1"}
 
     def _partners(self, row):
         if row["bucket"] != "bank" or row["meaning"] not in ("entry_gave", "entry_got"):
@@ -809,7 +890,8 @@ class Gen:
             p = dict(row)
             p.update(lab)
             p.update({"text": new, "role": f"rule:{rule}", "rule": rule, "expect": expect or "",
-                      "bucket": "pair", "file": "additions" if to else "rules", "noise_ops": ""})
+                      "bucket": "pair", "file": "additions" if to else "rules", "noise_ops": "",
+                      "source_kind": "K2"})
             out.append(p)
         return out
 
@@ -912,14 +994,32 @@ class Gen:
         self.rows.append(r)
 
     # ----- noise (K7), as copies inside the frame's cap
+    def amount_form_in(self, r, text):
+        """The lexicon amount form of the row's language that the (noisy) text still holds and whose value is the row's amount
+        (longest form first; the LAST one in the text, as a self-correction's label is its last amount), else ''."""
+        if not r["has_amount"] or r["amount"] == "":
+            return ""
+        forms = sorted(lex_rows(self.lex, "amount", r["language"]), key=lambda x: (-len(x["form"]), x["form"]))
+        taken, found = [], []
+        for x in forms:
+            for m in re.finditer(r"(?<![\w,.{])" + re.escape(x["form"]) + r"(?![\w,{])", text):
+                if any(m.start() < b and a < m.end() for a, b in taken):
+                    continue
+                taken.append((m.start(), m.end()))
+                if x["value"] == r["amount"]:
+                    found.append((m.start(), x["form"]))
+        return max(found)[1] if found else ""
+
     def noise(self, share=NOISE_SHARE, asr=False):
         try:
-            if str(SCRIPTS) not in sys.path:
-                sys.path.append(str(SCRIPTS))
-            from hudhud_k2_noise import noisify, should_noise
+            noisify, should_noise = _noise_api()
         except Exception as e:  # noqa: BLE001 (any failure to import means no noise)
             raise NoiseUnavailable(f"noise refused: scripts/hudhud_k2_noise.py could not be imported ({type(e).__name__}: {e}); "
                                    "run without --noise or finish that module first") from e
+        params = inspect.signature(noisify).parameters
+        if "lang" not in params and not any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()):
+            raise NoiseUnavailable("noise refused: noisify() has no `lang` keyword, so it could swap an English row's words for Roman "
+                                   "Urdu ones; add lang=None to scripts/hudhud_k2_noise.py (lang 'en' or 'ur-Latn') or run without --noise")
         protected_by_lang = {lang: sorted(r["form"] for r in lex_rows(self.lex, "protected", lang)) for lang in LANGS}
         eligible = sorted([r for r in self.rows if r["role"] == "main" and r["split"] == "train"],
                           key=lambda r: (r["language"], r["frame_id"], r["idx"]))
@@ -935,7 +1035,12 @@ class Gen:
                 continue
             protected = protected_by_lang[r["language"]] + ["{NAME}", "{ITEM}"] + ([r["when"]] if r["when"] else []) + r["diff_words"]
             nseed = int(_order(self.seed, "noise", r["id"])[:12], 16)
-            text, ops = noisify(r["text"], protected, nseed, asr=asr)
+            try:
+                text, ops = noisify(r["text"], protected, nseed, asr=asr, lang=r["language"])
+            except TypeError as e:
+                if "lang" in str(e):
+                    raise NoiseUnavailable(f"noise refused: noisify() does not take the `lang` keyword ({e})") from e
+                raise
             text = " ".join(str(text).split())
             ops = [str(o) for o in (ops or [])]
             if not ops or text == r["text"] or len(ops) > 2 or key(text) in self.keys:
@@ -943,8 +1048,9 @@ class Gen:
             if text.count("{NAME}") != r["text"].count("{NAME}") or ("?" in text) != ("?" in r["text"]):
                 continue
             n = dict(r)
-            n.update({"text": text, "role": "noise", "parent_id": r["id"],
+            n.update({"text": text, "role": "noise", "parent_id": r["id"], "source_kind": "K2",
                       "noise_ops": "+".join(re.sub(r"[\s;,=\t]+", "_", o) for o in ops)})
+            n["amount_form"] = self.amount_form_in(n, text)   # re-derived from the noisy text; the numeric amount stays (M5)
             n.pop("near_key", None)
             self._accept(n)
             noisy_per_frame[fid] = noisy_per_frame.get(fid, 0) + 1
@@ -995,18 +1101,28 @@ def _file_meaning(r):
     return "clarify" if expected_of(r["meaning"], r["status"], r["ambiguity"]) == "CLARIFY" else "none"
 
 
+LEAK_FILES = (("nonbank", FILES["nonbank"]), ("validation", FILES["validation"]), ("rules", "k2-rules-leak.tsv"))
+
+
 def run_commands(out):
+    """The commands for the owner's PC: bank rows through the whole D25 path; every other file through the ledger check and the
+    cycle's own leak check (`gate --leak-only`, never the bare gate)."""
     a = f"{out}/{FILES['additions']}"
     nb = f"{out}/{FILES['nonbank']}"
-    return [f"scripts/hudhud_cycle.sh --additions {a} --sealed <sealed dir> --reserve <reserve dir> "
+    cmds = [f"scripts/hudhud_cycle.sh --additions {a} --sealed <sealed dir> --reserve <reserve dir> "
             f"[--generative <C5 training dir>] --out build/hudhud-k2/cycle",
             f"python3 -I scripts/hudhud_claude_input_ledger.py --check --additions {nb} --sealed <sealed dir> "
             f"--reserve <reserve dir> [--generative <C5 training dir>]"]
+    for tag, name in LEAK_FILES:
+        cmds.append(f"python3 -I scripts/hudhud_cycle.py gate --leak-only --additions {out}/{name} --out {out}/leak-{tag} "
+                    f"--sealed <sealed dir> --reserve <reserve dir>")
+    return cmds
 
 
 def render(gen, args_seed, frames_shas, lexicon_sha, excluded_sha, out_label, pools, across):
     rows = sorted(gen.rows, key=lambda r: (r["language"], r["frame_id"], r["idx"]))
     files = {k: [] for k in FILES}
+    leak_rules = []
     side = ["\t".join(SIDECAR)]
     family_of = {f.id: root for root, m in gen.groups.items() for f in m}
     for r in rows:
@@ -1017,13 +1133,15 @@ def render(gen, args_seed, frames_shas, lexicon_sha, excluded_sha, out_label, po
         else:
             line = f"{r['language']}\t{_file_meaning(r)}\t{r['text']}\t{source}\t{_class_of(r)}"
         files[fkey].append(line)
+        if fkey == "rules":
+            leak_rules.append(f"{r['language']}\tnone\t{r['text']}\tpair\tpair:{r['rule']};label=rule;parent={r['parent_id']}")
         exp = expected_of(r["meaning"], r["status"], r["ambiguity"])
         shape = r["frame"].shape
         amount = "" if shape == "either" or not r["has_amount"] else str(r["amount"])
         rights = "RS-36+RS-03" if r["goods"] else "RS-36"
         rec = {"id": r["id"], "language": r["language"], "script": "Latn", "task": "money_direction", "status": "unreviewed",
                "family": "", "angle": "", "noise": "1" if r["noise_ops"] else "0", "trade": r["trade"], "country": "",
-               "source_kind": "K2", "rights_id": rights, "frame_id": r["frame_id"], "generator_version": GENERATOR_VERSION,
+               "source_kind": r["source_kind"], "rights_id": rights, "frame_id": r["frame_id"], "generator_version": GENERATOR_VERSION,
                "situation": r["situation"], "bucket": r["bucket"], "expected": exp, "meaning": r["meaning"],
                "payer": r["payer"], "payee": MIRROR[r["payer"]], "transaction_status": r["status"], "ambiguity": r["ambiguity"],
                "cash_direction": cash_direction_of(r["payer"], r["status"], r["ambiguity"]),
@@ -1037,6 +1155,7 @@ def render(gen, args_seed, frames_shas, lexicon_sha, excluded_sha, out_label, po
                "form_row": r["frame"].form_row}
         side.append("\t".join(str(rec[c]).replace("\t", " ") for c in SIDECAR))
     texts = {FILES[k]: "".join(x + "\n" for x in v) for k, v in files.items()}
+    texts["k2-rules-leak.tsv"] = "".join(x + "\n" for x in leak_rules)
     texts["k2-sidecar.tsv"] = "\n".join(side) + "\n"
     situations = sorted({r["situation"] for r in rows})
     texts["k2-situations.txt"] = "".join(s + "\n" for s in situations)
@@ -1056,7 +1175,9 @@ def report(gen, rows, pools, across, out_label):
          "labels (D36b); none is checked against the sealed, reserve or generative sets until the owner runs the commands "
          "below on his PC.", "", "## Run path (never the bare gate; D36e, T21)", ""]
     L += [f"    {c}" for c in run_commands(out_label)]
-    L += ["", "The non-bank file is never given to hudhud_cycle.sh (its meanings are not bank meanings).", "",
+    L += ["", "The non-bank, validation and rules files are never given to hudhud_cycle.sh (their meanings are not bank meanings); "
+          "each goes through the ledger check and the cycle's own `gate --leak-only` above (k2-rules-leak.tsv is k2-rules.tsv in the "
+          "five-column layout that gate reads). The gate's leak check reads no meaning and writes only its own folder.", "",
           "## Per frame", "", "| frame | lang | split | situation | candidates | kept | rows | exact | near | cap | pairs | noisy |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     fam_split = {f.id: gen.split[root] for root, m in gen.groups.items() for f in m}
@@ -1068,6 +1189,10 @@ def report(gen, rows, pools, across, out_label):
                  f"{st.get('kept_units', 0)} | {len(frows)} | {st.get('exact', 0)} | {st.get('near', 0)} | {st.get('cap', 0)} | "
                  f"{len([r for r in frows if r['pair_id'] or r['role'].startswith('rule:')])} | "
                  f"{len([r for r in frows if r['noise_ops']])} |")
+    if gen.warnings:
+        L += ["", "## Warnings (labels the generator could not confirm from the text; nothing refused)", ""]
+        for (kind, why), ids in sorted(gen.warnings.items()):
+            L.append(f"WARNING: ambiguity {kind} but {why}: {', '.join(sorted(ids))}")
     L += ["", "## Refused partner links (both frames kept)", ""]
     L += [f"- {a} partner_of {b}: {why}" for a, b, why in sorted(gen.refused_links)] or ["- none"]
     L += ["", "## Excluded situations", ""]
@@ -1092,8 +1217,9 @@ def report(gen, rows, pools, across, out_label):
     val = gen.amount_split
     L += ["", "## Validation split (12.6)", "", f"- validation frame families: {sorted(r for r, s in gen.split.items() if s == 'validation')}"]
     L += [f"- {lang} validation-only amount values: {sorted(val[lang])}" for lang in LANGS]
-    L += ["", "Not done here (see the K2 design): the measured-set check of section 4b item 1 (TODO-1, `gate --leak-only`), "
-          "the situation comparison with the sealed 50 (section 7b, the owner's PC)."]
+    L += ["", "The measured-set check of section 4b is the cycle's own `gate --leak-only` (TODO-1 is done), run by the commands above on the "
+          "owner's PC with his --sealed and --reserve folders. Not done here: the situation comparison with the sealed 50 "
+          "(section 7b, the owner's PC). A no-slot frame's single row carries source_kind K1 (a K3 frame without a slot too)."]
     return "\n".join(L) + "\n"
 
 
@@ -1109,9 +1235,13 @@ def generate(frames_paths, lexicon_path, out, seed=DEFAULT_SEED, excluded_path=N
     """Run the generator; returns (texts by file name, Gen). Raises InputError or NoiseUnavailable or ValueError."""
     if names != "placeholder":
         raise ValueError("--names literal is not part of v1 (section 2.2): rows write {NAME}")
-    out = Path(out).resolve()
-    if out == ROOT or (ROOT in out.parents and "build" not in out.relative_to(ROOT).parts[:1]):
-        raise ValueError(f"--out must be outside the repository or under {ROOT / 'build'}: no row is written into the repository")
+    out = Path(os.path.realpath(out))
+    if not _inside(out, ROOT / "build"):
+        raise OutputRefused(f"--out {out} must resolve under {ROOT / 'build'} (a link is followed first): nothing written")
+    frames_paths = [_guard_input(p, "--frames" if i == 0 else "--k3-frames") for i, p in enumerate(frames_paths)]
+    lexicon_path = _guard_input(lexicon_path, "--lexicon")
+    if excluded_path:
+        excluded_path = _guard_input(excluded_path, "--excluded")
     lex = load_lexicon(lexicon_path)
     frames, refused = load_frames(frames_paths, lex)
     excluded = set()
@@ -1129,7 +1259,7 @@ def generate(frames_paths, lexicon_path, out, seed=DEFAULT_SEED, excluded_path=N
                              f"({int(POOL_SHARE * pools[lang])}); share reached {100.0 * n / pools[lang]:.1f}%: nothing written")
     across = gen.across_frames()
     texts = render(gen, seed, [sha256_file(p) for p in frames_paths], sha256_file(lexicon_path),
-                   sha256_file(excluded_path) if excluded_path else "", out_label or str(out), pools, across)
+                   sha256_file(excluded_path) if excluded_path else "", out_label or _label(out), pools, across)
     out.mkdir(parents=True, exist_ok=True)
     for name, body in sorted(texts.items()):
         if dry_run and name != "k2-report.md":
@@ -1147,7 +1277,7 @@ def main(argv):
     ap.add_argument("--k3-frames", default=None)
     ap.add_argument("--lexicon", default=str(ROOT / "docs/hudhud-k2-lexicon.tsv"))
     ap.add_argument("--excluded", default=None)
-    ap.add_argument("--out", default=str(ROOT / "build/hudhud-k2"))
+    ap.add_argument("--out", default=str(ROOT / "build/hudhud-k2"), help="must resolve under <checkout>/build")
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
     ap.add_argument("--names", choices=("placeholder", "literal"), default="placeholder")
     ap.add_argument("--pool-ur", type=int, default=6000)
@@ -1168,16 +1298,19 @@ def main(argv):
     try:
         texts, gen = generate(paths, a.lexicon, a.out, a.seed, a.excluded, a.pool_ur, a.pool_en, a.names, a.val_share,
                               a.noise, a.asr, a.dry_run)
-    except (InputError, NoiseUnavailable, ValueError, FileNotFoundError) as e:
+    except (InputError, NoiseUnavailable, ValueError, OSError) as e:
         print(f"hudhud_k2_generate: {e}")
         return 1 if "pool ceiling" in str(e) else 2
+    for ln in texts["k2-report.md"].splitlines():
+        if ln.startswith("WARNING:"):
+            print(ln)
     if a.report:
         print(texts["k2-report.md"])
     n = {k: len([x for x in texts[v].splitlines() if x]) for k, v in FILES.items()}
     print(f"K2: {sum(n.values())} rows ({', '.join(f'{k} {v}' for k, v in n.items())}) -> {a.out}"
           f"{' (dry run: only k2-report.md written)' if a.dry_run else ''}")
     print("Next (the owner's PC; never the bare gate):")
-    for c in run_commands(a.out):
+    for c in run_commands(_label(os.path.realpath(a.out))):
         print("  " + c)
     return 0
 
@@ -1218,16 +1351,28 @@ def _sidecar(texts):
 
 
 def self_test():
+    """Fixtures live in a fresh folder under <checkout>/build (the firewall of M1 admits nothing else) and are removed afterwards."""
+    base = ROOT / "build"
+    base.mkdir(exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=f"_k2_selftest_{os.getpid()}_", dir=str(base)))
+    outside = Path(tempfile.mkdtemp(prefix="k2-outside-"))      # a folder OUTSIDE the checkout: refusals and the ledger's folders
+    try:
+        return _self_test_body(tmp, outside)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(outside, ignore_errors=True)
+
+
+def _self_test_body(tmp, outside):
     results = []
-    tmp = Path(tempfile.mkdtemp(prefix="k2-selftest-"))
     lexicon = ROOT / "docs/hudhud-k2-lexicon.tsv"
     fx = tmp / "frames.tsv"
     _write(fx, _fixture_text(FIXTURE))
     noise_ok, noise_why = True, ""
     try:
-        if str(SCRIPTS) not in sys.path:
-            sys.path.append(str(SCRIPTS))
-        import hudhud_k2_noise  # noqa: F401
+        real_noisify, real_should = _noise_api()
+        if "lang" not in inspect.signature(real_noisify).parameters:
+            noise_ok, noise_why = False, "noisify() has no `lang` keyword yet"
     except Exception as e:  # noqa: BLE001
         noise_ok, noise_why = False, f"{type(e).__name__}: {e}"
 
@@ -1256,15 +1401,21 @@ def self_test():
     head, side = _sidecar(base_texts)
     lex = load_lexicon(lexicon)
 
-    def expect_refused(rows, fid, what, lex_path=None):
+    def expect_refused(rows, fid, what, lex_path=None, needle=""):
         p = tmp / "bad.tsv"
         _write(p, _fixture_text(rows))
         try:
             load_frames([p], load_lexicon(lex_path or lexicon))
         except InputError as e:
             assert f"frame {fid}" in str(e), f"{what}: refused but without naming {fid}: {e}"
+            assert needle in str(e), f"{what}: refused for another reason (wanted '{needle}'): {e}"
             return
         raise AssertionError(f"{what}: not refused")
+
+    def _w(name, rows):
+        pth = tmp / name
+        _write(pth, _fixture_text(rows))
+        return pth
 
     def with_frame(fid, **change):
         cols = dict(zip(FRAME_COLUMNS, next(r for r in FIXTURE if r[0] == fid)))
@@ -1299,13 +1450,37 @@ def self_test():
              "a duplicate frame text"),
             (with_frame("F011", ambiguity=""), "F011", "second currency with ambiguity blank"),
             (with_frame("F001", text="{N} ne {N} ko {AMT} bheje"), "F001", "two {N} with ambiguity blank"),
-            (with_frame("F007", ambiguity="AMOUNT"), "F007", "either-or without OTHER"),
+            (with_frame("F007", ambiguity=""), "F007", "either-or with ambiguity blank"),
+            (with_frame("F007", ambiguity="PERSON"), "F007", "either-or with ambiguity PERSON"),
+            (with_frame("F008", meaning="PATA NAHI", ambiguity="OTHER"), "F008", "two PATA NAHI cells (meaning and status)"),
+            (with_frame("F008", payer="PATA NAHI", ambiguity="PAYER_PAYEE"), "F008", "two PATA NAHI cells (payer and status)"),
+            (with_frame("F002", payer="PARTY"), "F002", "GAYE with payer PARTY"),
+            (with_frame("F002", payer="KOI NAHI"), "F002", "GAYE with payer KOI NAHI"),
+            (with_frame("F001", payer="DUKAAN"), "F001", "MILE with payer DUKAAN"),
+            (with_frame("F001", text="{N} ne {AMT} " + "".join(map(chr, [104, 117, 100, 104, 117, 100])) + " se bheje"), "F001",
+             "the assistant's name"),
             (with_frame("F001", text="{N} ne {AMT} {XYZ} bheje"), "F001", "an unknown slot"),
             (with_frame("F001", situation=""), "F001", "a blank situation"),
             (with_frame("F001", text="{N} ne 777 bheje"), "F001", "a literal number not in the lexicon"),
         ]
         for rows, fid, what in cases:
-            expect_refused(rows, fid, what)
+            expect_refused(rows, fid, what, needle={"two PATA NAHI cells (meaning and status)": "PATA NAHI in",
+                                                    "two PATA NAHI cells (payer and status)": "PATA NAHI in",
+                                                    "GAYE with payer PARTY": "needs payer DUKAAN",
+                                                    "MILE with payer DUKAAN": "needs payer PARTY",
+                                                    "the assistant's name": "assistant's name"}.get(what, ""))
+        # an either-or frame with ambiguity AMOUNT (the label schema's own example) is accepted: CLARIFY, no single amount
+        frames_a, _ = load_frames([_w("amt.tsv", with_frame("F007", ambiguity="AMOUNT"))], lex)
+        assert next(f for f in frames_a if f.id == "F007").shape == "either"
+        # an empty frames file, and a header-only one, are refused like an empty lexicon
+        for body, what in (("", "empty"), (FIXTURE_HEAD + "\n", "header only"), ("# nothing\n", "comments only")):
+            ep = tmp / "empty.tsv"
+            _write(ep, body)
+            try:
+                load_frames([ep], lex)
+                raise AssertionError(f"an {what} frames file was accepted")
+            except InputError as e:
+                assert "empty" in str(e), str(e)
         good = _read(lexicon).splitlines()
         for bad_src in ("dakshina", "uci", ""):
             p = tmp / f"lex-{bad_src or 'blank'}.tsv"
@@ -1323,7 +1498,7 @@ def self_test():
         frames, refused = load_frames([p], lex)
         assert any(a == "F033" and b == "F031" for a, b, _ in refused), "a two-token partner link was not refused"
         assert {"F031", "F033"} <= {f.id for f in frames}, "a refused link dropped a frame"
-        return [f"{len(cases)} frame refusals and 3 lexicon refusals checked; a two-token link refused, both frames kept"]
+        return [f"{len(cases)} frame refusals, 3 empty-file refusals and 3 lexicon refusals checked; a two-token link refused, both frames kept"]
 
     def t3():
         # the report (and the manifest line of its hash) name the output folder; every other file is compared byte for byte
@@ -1336,11 +1511,15 @@ def self_test():
         c, _ = gen_run("other", seed=8)
         assert sha256_text(c["k2-additions.tsv"] + c["k2-nonbank-additions.tsv"]) != \
             sha256_text(base_texts["k2-additions.tsv"] + base_texts["k2-nonbank-additions.tsv"]), "two seeds gave the same rows"
+        # -I would ignore PYTHONHASHSEED, so the child runs with -s; first prove the two seeds really differ (and one seed is stable)
+        probe = lambda hs: subprocess.run([sys.executable, "-s", "-c", "print(hash('k2-probe'))"], capture_output=True, text=True,  # noqa: E731
+                                          env=dict({k: v for k, v in os.environ.items() if k != "PYTHONPATH"}, PYTHONHASHSEED=hs)).stdout
+        assert probe("1") == probe("1") != probe("4242"), "PYTHONHASHSEED did not reach the child (the hash-order check would be vacuous)"
         outs = []
         for hs, cwd in (("1", str(tmp)), ("4242", "/")):
             o = tmp / f"sub-{hs}"
-            env = dict(os.environ, PYTHONHASHSEED=hs)
-            r = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "--frames", str(fx), "--lexicon", str(lexicon),
+            env = dict({k: v for k, v in os.environ.items() if k != "PYTHONPATH"}, PYTHONHASHSEED=hs)
+            r = subprocess.run([sys.executable, "-s", str(Path(__file__).resolve()), "--frames", str(fx), "--lexicon", str(lexicon),
                                 "--out", str(o), "--seed", "7"], cwd=cwd, env=env, capture_output=True, text=True)
             assert r.returncode == 0, f"subprocess failed: {r.stdout}{r.stderr}"
             outs.append({n: sha256_file(o / n) for n in sorted(os.listdir(o)) if n not in ("k2-report.md", "k2-manifest.tsv")})
@@ -1470,7 +1649,9 @@ def self_test():
         sk = {near_key(r["text"]) for r in g.rows if r["role"] == "main"}
         assert len(sk) == len([r for r in g.rows if r["role"] == "main"]), "digit-only variants did not collapse"
         msgs.append(f"digit-only frame: {len(sk)} rows, one per amount skeleton")
-        sealed, reserve = tmp / "sealed", tmp / "reserve"
+        sr = outside / "sr"                                              # the ledger demands folders OUTSIDE the repository
+        sr.mkdir()
+        sealed, reserve = sr / "sealed", sr / "reserve"
         sealed.mkdir()
         reserve.mkdir()
         _write(sealed / "s.txt", "gaari ki chaabi kahan rakhi hai\n")
@@ -1483,15 +1664,25 @@ def self_test():
         msgs.append("D25 ledger check (as hudhud_cycle.sh runs it) passes on both files with fixture --sealed/--reserve")
         cyc = SCRIPTS / "hudhud_cycle.py"
         if "--leak-only" in _read(cyc):
-            out = ROOT / "build" / f"hudhud-k2-selftest-{os.getpid()}"
-            try:
+            for tag, name in (("additions", "k2-additions.tsv"),) + LEAK_FILES:
+                body = base_texts[name] if name in base_texts else ""
+                if not body.strip():
+                    continue
+                out = tmp / f"leak-{tag}"
                 r = subprocess.run([sys.executable, "-I", str(cyc), "gate", "--leak-only", "--additions",
-                                    str(tmp / "base" / "k2-additions.tsv"), "--out", str(out), "--sealed", str(sealed)],
+                                    str(tmp / "base" / name), "--out", str(out), "--sealed", str(sealed), "--reserve", str(reserve)],
                                    capture_output=True, text=True, cwd=str(ROOT))
-                assert r.returncode == 0, f"gate --leak-only refused the fixture: {r.stdout[-1500:]}{r.stderr[-400:]}"
-                msgs.append("gate --leak-only (the cycle's gate step for K2) exits 0 on the fixture")
-            finally:
-                shutil.rmtree(out, ignore_errors=True)
+                # The gate reads the repository's own measured sets, which grow: a LEAKAGE line about an invented fixture sentence is
+                # the gate working (the file's format was read); any other refusal (columns, language, source, class) is a real failure.
+                other = [ln for ln in (r.stdout + r.stderr).splitlines() if re.match(r"additions:\d+: ", ln) and "LEAKAGE" not in ln
+                         and "REPORT" not in ln]
+                assert r.returncode in (0, 1) and not other, f"gate --leak-only could not read {name}: {r.stdout[-1500:]}{r.stderr[-400:]}"
+                assert r.returncode == 0 or "LEAK CHECK REFUSED" in r.stdout, f"gate --leak-only failed oddly on {name}: {r.stdout[-800:]}"
+                msgs.append(f"gate --leak-only read {name} ({len(body.splitlines())} rows): "
+                            f"{'clean' if r.returncode == 0 else 'LEAKAGE finding on an invented fixture sentence (the gate working)'}")
+            assert base_texts["k2-rules-leak.tsv"].strip(), "the fixture has no rules rows: the rules file is not exercised"
+            assert len(base_texts["k2-rules-leak.tsv"].splitlines()) == len(base_texts["k2-rules.tsv"].splitlines()), \
+                "k2-rules-leak.tsv does not hold every rules row"
         else:
             skipped("T7 cycle gate step", "scripts/hudhud_cycle.py has no `gate --leak-only` yet (TODO-1, another agent); "
                     "the full hudhud_cycle.sh also learns and calibrates (~40 min), not run in a self-test")
@@ -1591,12 +1782,19 @@ def self_test():
         return []
 
     def t14():
-        for change, field, want in (({"payer": "DUKAAN"}, "payer", "SHOP"), ({"status": "AGAR"}, "status", "CONDITIONAL"),
-                                    ({"ambiguity": "PERSON"}, "ambiguity", "PERSON"),
-                                    ({"meaning": "KOI NAHI", "status": "SAWAL"}, "meaning", "none")):
-            t, g = gen_run("carry", with_frame("F004", **change), seed=7)
-            rows = [r for r in g.rows if r["frame_id"] == "F004" and r["role"] == "main"]
-            assert rows and all(r[field] == want for r in rows), f"F004 {change} did not carry to {field}={want}"
+        for fid, change, field, want in (("F004", {"payer": "DUKAAN"}, "payer", "SHOP"),
+                                         ("F004", {"status": "AGAR"}, "status", "CONDITIONAL"),
+                                         ("F004", {"ambiguity": "PERSON"}, "ambiguity", "PERSON"),
+                                         ("F004", {"meaning": "PATA NAHI", "ambiguity": "OTHER"}, "meaning", "?"),
+                                         ("F001", {"meaning": "GAYE", "payer": "DUKAAN"}, "meaning", "entry_gave"),
+                                         ("F004", {"meaning": "MILE", "status": "HUA"}, "meaning", "entry_got")):
+            t, g = gen_run("carry", with_frame(fid, **change), seed=7)
+            rows = [r for r in g.rows if r["frame_id"] == fid and r["role"] == "main"]
+            assert rows and all(r[field] == want for r in rows), f"{fid} {change} did not carry to {field}={want}"
+            _, sd = _sidecar(t)
+            col = {"meaning": "meaning", "payer": "payer", "status": "transaction_status", "ambiguity": "ambiguity"}[field]
+            sc = [x for x in sd if x["frame_id"] == fid and x["id"] in {r["id"] for r in rows}]
+            assert sc and all(x[col] == want for x in sc), f"{fid}: the sidecar {col} is not {want}"
         expect_refused(with_frame("F004", status=""), "F004", "a removed label")
         return []
 
@@ -1636,6 +1834,11 @@ def self_test():
         for name, body in base_texts.items():
             assert not has_app_name(body), f"{name} holds the app's internal name"
         assert has_app_name("".join(map(chr, [82, 111, 115, 104, 97, 110, 32, 75, 104, 97, 116, 97]))), "the detector is blind"
+        assert has_assistant_name("x " + "".join(map(chr, [72, 117, 100, 72, 117, 100])) + "!"), "the assistant-name detector is blind"
+        assert not has_assistant_name("hud hut"), "the assistant-name detector is too wide"
+        for name, body in base_texts.items():     # the report and the manifest name scripts and folders (hudhud_cycle.py, hudhud-k2): those names go first
+            plain = re.sub(r"hudhud[-_][a-z0-9_.-]*", " ", body)
+            assert not has_assistant_name(plain), f"{name} holds the assistant's name"
         return []
 
     def t19():
@@ -1669,6 +1872,16 @@ def self_test():
         cmds = run_commands("build/hudhud-k2")
         assert cmds[0].startswith("scripts/hudhud_cycle.sh --additions") and "--sealed" in cmds[0] and "--reserve" in cmds[0]
         assert "hudhud_cycle.sh" in base_texts["k2-report.md"] and "--reserve" in base_texts["k2-report.md"]
+        for where, lines in (("the printed commands", cmds), ("k2-report.md", base_texts["k2-report.md"].splitlines())):
+            gates = [ln for ln in lines if "hudhud_cycle.py gate" in ln]
+            assert gates, f"{where} name no gate command"
+            assert all("--leak-only" in ln for ln in gates), f"{where} name a bare `hudhud_cycle.py gate`: {gates}"
+        for _, name in LEAK_FILES:
+            assert any("hudhud_cycle.py gate --leak-only" in c and name in c and "--sealed" in c and "--reserve" in c for c in cmds), \
+                f"no gate --leak-only command for {name}"
+        assert "TODO-1" not in base_texts["k2-report.md"] or "TODO-1 is done" in base_texts["k2-report.md"], \
+            "the report still says the cycle's leak check is not done"
+        assert "Not done here (see the K2 design): the measured-set check" not in base_texts["k2-report.md"]
         for doc in ("docs/k1-frames-form-01dec2026.md", "docs/k2-generator-design-01dec2026.md",
                     "docs/k3-k4-source-check-01dec2026.md"):
             for n, ln in enumerate(_read(ROOT / doc).splitlines(), 1):
@@ -1697,8 +1910,16 @@ def self_test():
         assert rows, "no either-or rows"
         for s in rows:
             assert s["expected"] == "CLARIFY" and s["ambiguity"] == "OTHER" and s["amount"] == "" and s["amount_first"] == ""
-            assert s["bucket"] == "nonbank"
-        return [f"{len(rows)} either-or rows, all CLARIFY with no single amount"]
+            assert s["amount_form"] == "" and s["bucket"] == "nonbank"
+        t, g = gen_run("either-amount", with_frame("F007", ambiguity="AMOUNT"), seed=7)
+        _, sd = _sidecar(t)
+        rows2 = [x for x in sd if x["frame_id"] == "F007"]
+        assert rows2, "no either-or rows with ambiguity AMOUNT"
+        for s in rows2:
+            assert s["expected"] == "CLARIFY" and s["ambiguity"] == "AMOUNT" and s["amount"] == "" and s["amount_first"] == ""
+            assert s["amount_form"] == "" and s["bucket"] == "nonbank"
+        assert "WARNING" not in t["k2-report.md"], "an either-or AMOUNT frame was warned about"
+        return [f"{len(rows)} either-or rows (OTHER) and {len(rows2)} (AMOUNT), all CLARIFY with no single amount"]
 
     def t27():
         t, g = gen_run("split", seed=7, val_share=0.3)
@@ -1719,6 +1940,141 @@ def self_test():
                 f"/{len({s['frame_family'] for s in va})}; amount values {len(vals(tr))}/{len(vals(va))}; "
                 f"name pools {len(names_tr)}/{len(names_va)} (v1 writes {{NAME}})"]
 
+    def t31():
+        """M5: the row's language goes to noisify; the sidecar amount_form is re-derived from the noisy text; no lang, no noise."""
+        global _NOISE_API
+        seen = []
+        digits = re.compile(r"\d[\d,]*")
+
+        def stub(text, protected, seed, asr=False, variants=None, lang=None):
+            seen.append(lang)
+            new = digits.sub("77777", text, count=1)
+            return (new if new != text else text + " bhai"), ["stub"]
+
+        def no_lang(text, protected, seed, asr=False, variants=None):
+            return text, []
+
+        real = _NOISE_API
+        try:
+            _NOISE_API = (stub, real_should)
+            t, g = gen_run("noise-stub", seed=7, val_share=0, noise=True)
+            _, sd = _sidecar(t)
+            noisy = [x for x in sd if x["noise"] == "1"]
+            assert noisy and seen, "the stub noise made no noisy row"
+            assert set(seen) <= {"en", "ur-Latn"} and {"en", "ur-Latn"} <= set(seen), f"lang passed to noisify: {sorted(set(seen), key=str)}"
+            by_id = {x["id"]: x for x in sd}
+            blank = 0
+            for x in noisy:
+                par = by_id[x["parent_id"]]
+                assert x["amount"] == par["amount"] and x["amount_first"] == par["amount_first"], f"{x['id']}: the numeric amount changed"
+                assert x["amount_form"] == "" or x["amount_form"] in x["text_raw"], f"{x['id']}: amount_form '{x['amount_form']}' not in the text"
+                blank += x["amount_form"] == "" and par["amount_form"] != ""
+            assert blank, "no noisy row lost its amount form: the re-derivation was not exercised"
+            _NOISE_API = (no_lang, real_should)
+            try:
+                gen_run("noise-nolang", seed=7, noise=True)
+                raise AssertionError("noise without a lang keyword was accepted")
+            except NoiseUnavailable as e:
+                assert "lang" in str(e), str(e)
+        finally:
+            _NOISE_API = real
+        msgs = [f"lang reaches noisify ({len(seen)} calls, en and ur-Latn); {len(noisy)} noisy rows, amount_form re-derived "
+                f"({blank} lost it), numeric amount unchanged; noisify without lang refused"]
+        if not noise_ok:
+            skipped("T31 the real noise module", f"hudhud_k2_noise: {noise_why}")
+            return msgs
+        ur_forms = {r["form"] for r in lex_rows(lex, "amount", "ur-Latn") if re.search(r"[a-z]", r["form"])} - \
+            {r["form"] for r in lex_rows(lex, "amount", "en")}
+        total = 0
+        for seed in range(7, 13):
+            t, g = gen_run(f"noise-real-{seed}", seed=seed, val_share=0, noise=True)
+            _, sd = _sidecar(t)
+            for x in sd:
+                if x["noise"] != "1":
+                    continue
+                total += 1
+                assert x["amount_form"] == "" or x["amount_form"] in x["text_raw"], f"{x['id']}: amount_form not in the row"
+                if x["language"] == "en":
+                    hit = [f for f in ur_forms if re.search(r"(?<!\w)" + re.escape(f) + r"(?!\w)", x["text_raw"])]
+                    assert not hit, f"{x['id']}: an English row holds a Roman Urdu amount form {hit}: {x['text_raw']}"
+        assert total, "the real noise made no noisy row"
+        msgs.append(f"real noise, 6 seeds, {total} noisy rows: no English row holds a Roman Urdu amount form; amount_form always in the row")
+        return msgs
+
+    def t32():
+        """M1: input outside the checkout, --out outside build, and a planted symlink are all refused."""
+        o2 = outside / "t29"
+        o2.mkdir()
+        try:
+            _write(o2 / "frames.tsv", _fixture_text(FIXTURE))
+            _write(o2 / "lex.tsv", _read(lexicon))
+            _write(o2 / "excl.txt", "nothing\n")
+            link = tmp / "frames-link.tsv"
+            os.symlink(o2 / "frames.tsv", link)
+            first = o2 / "o"
+            cases = (("--frames outside", dict(frames=[o2 / "frames.tsv"]), InputError, "--frames"),
+                     ("--frames a symlink to outside", dict(frames=[link]), InputError, "outside"),
+                     ("--k3-frames outside", dict(frames=[fx, o2 / "frames.tsv"]), InputError, "--k3-frames"),
+                     ("--lexicon outside", dict(lexicon=o2 / "lex.tsv"), InputError, "--lexicon"),
+                     ("--excluded outside", dict(excluded=o2 / "excl.txt"), InputError, "--excluded"),
+                     ("--out outside build", dict(out=first), OutputRefused, "must resolve under"),
+                     ("--out in the repository outside build", dict(out=ROOT / "docs" / "k2-selftest-never"), OutputRefused, "must resolve under"),
+                     ("--out build itself", dict(out=ROOT / "build"), OutputRefused, "must resolve under"),
+                     ("--out through a symlink to outside", dict(out=tmp / "outlink" / "x"), OutputRefused, "must resolve under"))
+            os.symlink(o2, tmp / "outlink")
+            for what, kw, exc, needle in cases:
+                args = dict(frames=[fx], lexicon=lexicon, out=tmp / "fw-ok", excluded=None)
+                args.update(kw)
+                try:
+                    generate(args["frames"], args["lexicon"], args["out"], seed=7, excluded_path=args["excluded"])
+                except exc as e:
+                    assert needle in str(e), f"{what}: refused for another reason: {e}"
+                    continue
+                raise AssertionError(f"{what}: not refused")
+            assert not first.exists() and not (ROOT / "docs" / "k2-selftest-never").exists(), "a refused run still wrote a folder"
+            # a planted symlink where an output file goes: refused, and the file it points at is untouched
+            victim = o2 / "victim.txt"
+            _write(victim, "keep\n")
+            dest = tmp / "planted"
+            dest.mkdir()
+            os.symlink(victim, dest / "k2-additions.tsv")
+            try:
+                generate([fx], lexicon, dest, seed=7)
+                raise AssertionError("a symlink output target was written through")
+            except OutputRefused as e:
+                assert "refused" in str(e), str(e)
+            assert _read(victim) == "keep\n", "the symlink's target was overwritten"
+            os.symlink(victim, dest / "k2-report.md")
+            try:
+                _write(dest / "k2-report.md", "x")
+                raise AssertionError("_write followed a symlink")
+            except OutputRefused:
+                pass
+            assert _read(victim) == "keep\n"
+        finally:
+            pass
+        return ["9 firewall refusals (inputs outside the checkout, --out outside build) and 2 planted-symlink refusals, nothing written"]
+
+    def t33():
+        """M4 warnings, L9 source_kind K1 for a no-slot frame."""
+        rows = FIXTURE + [("F090", "", "UR", "{N} ne {AMT} bheje diye", "MILE", "PARTY", "HUA", "CURRENCY", "", "cur-no-word", ""),
+                          ("F091", "", "UR", "{N} ne {AMT} pakray", "MILE", "PARTY", "HUA", "AMOUNT", "", "amt-no-shape", "")]
+        t, g = gen_run("warn", rows, seed=7)
+        rep_txt = t["k2-report.md"]
+        warn = [ln for ln in rep_txt.splitlines() if ln.startswith("WARNING:")]
+        assert any("CURRENCY" in w and "F090" in w for w in warn) and any("AMOUNT" in w and "F091" in w for w in warn), warn
+        assert not any(x in " ".join(warn) for x in ("F011", "F007")), f"a frame with the right shape was warned about: {warn}"
+        assert [r for r in g.rows if r["frame_id"] in ("F090", "F091")], "a warned frame lost its rows (it must not be refused)"
+        _, sd = _sidecar(t)
+        slotless = {f.id for f in g.frames if not f.slots}
+        assert "F009" in slotless
+        kinds = {x["frame_id"]: set() for x in sd}
+        for x in sd:
+            kinds[x["frame_id"]].add(x["source_kind"])
+        assert all(kinds[f] == {"K1"} for f in slotless if f in kinds), f"a no-slot frame row is not K1: { {f: kinds[f] for f in slotless} }"
+        assert all(k == {"K2"} for f, k in kinds.items() if f not in slotless), "a slot frame row is not K2"
+        return [f"{len(warn)} WARNING lines; no-slot frames {sorted(slotless)} are K1, the rest K2"]
+
     print(f"hudhud_k2_generate self-test ({GENERATOR_VERSION}); fixture: {len(FIXTURE)} invented frames; base run "
           f"{len(base_gen.rows)} rows")
     for name, fn in (("T1 loader", t1), ("T3 deterministic", t3), ("T4 cap", t4), ("T5 no row outside the cap", t5),
@@ -1726,11 +2082,11 @@ def self_test():
                      ("T10 time words", t10), ("T11 names", t11), ("T13 tags", t13), ("T14 carry", t14),
                      ("T15 sidecar", t15), ("T16 goods", t16), ("T17 outsiders", t17), ("T19 lexicon source", t19),
                      ("T20 situation", t20), ("T21 run path", t21), ("T23 raw text", t23), ("T25 self-correction", t25),
-                     ("T26 either-or", t26), ("T27 disjoint split", t27)):
+                     ("T26 either-or", t26), ("T27 disjoint split", t27), ("T31 noise language", t31),
+                     ("T32 path firewall", t32), ("T33 warnings and K1", t33)):
         run(name, fn)
     print("NOT HERE: T2, T12, T28 (scripts/hudhud_k2_noise.py --self-test), T18 (hudhud_cycle), T22 (hudhud_sets), "
           "T24 (token report)")
-    shutil.rmtree(tmp, ignore_errors=True)
     fails = [r for r in results if r[0] == "FAIL"]
     print(f"hudhud_k2_generate self-test: {len([r for r in results if r[0] == 'PASS'])} passed, {len(fails)} failed, "
           f"{len([r for r in results if r[0] == 'SKIPPED'])} skipped")

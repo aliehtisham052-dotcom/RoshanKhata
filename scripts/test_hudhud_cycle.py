@@ -8,6 +8,7 @@ import importlib.util
 import io
 import json
 import random
+import re
 import shutil
 import tempfile
 import unittest
@@ -305,6 +306,84 @@ class LeakOnly(unittest.TestCase):
             self.assertNotIn("receivable", said)
         finally:
             (self.tmp / "sealed/t.txt").unlink()
+
+    # ---- M2 (independent review): a hit on a measured row names the row's id / file:line, never its sentence ----
+    def test_m2_leak_only_never_prints_a_measured_rows_sentence_to_stdout_or_the_file(self):
+        near_copy = self.measured[:-1] + ("x" if self.measured[-1] != "x" else "y")
+        self.assertTrue(SETS.leak_rules(SETS.near_key(near_copy), SETS.near_key(self.measured))["char3"])
+        for what, text in (("exact", self.measured), ("near", near_copy)):
+            rc, said = self.leak([self.row(text)])
+            self.assertEqual(rc, 1, f"{what}: {said}")
+            self.assertIn("LEAKAGE", said, what)
+            self.assertIn("near-duplicate", said, what)        # the path that used to echo the sentence is the one exercised
+            filed = (OUT / "run/gate-leak-only.txt").read_text(encoding="utf-8")
+            for where, seen in (("stdout", said), ("gate-leak-only.txt", filed)):
+                self.assertNotIn(self.measured, seen, f"{what}: the measured row's sentence is in {where}")
+            self.assertRegex(said, r"heldout [\w./-]+:\d+", what)      # file:line is named
+
+    # ---- L6: a cell's text is never echoed by an error; a protected-looking additions path is refused in --leak-only ----
+    def test_l6_a_sentence_in_the_language_or_source_column_is_not_echoed(self):
+        words = "kharbooza tarbooz anaar angoor"
+        for what, line in (("language", f"{words}\tnonbank_label\t{FIX_CLEAN}\tsynthetic\tk2:test;label=owner"),
+                           ("source", f"ur-Latn\tnonbank_label\t{FIX_CLEAN}\t{words}\tk2:test;label=owner")):
+            rc, said = self.leak([line])
+            self.assertEqual(rc, 1, f"{what}: {said}")
+            self.assertIn(f"additions:1: the {what} column", said)
+            self.assertNotIn("kharbooza", said, what)
+            self.assertNotIn("kharbooza", (OUT / "run/gate-leak-only.txt").read_text(encoding="utf-8"), what)
+
+    def test_l6_leak_only_refuses_an_additions_path_naming_sealed_or_reserve(self):
+        body = self.row(FIX_CLEAN) + "\n"
+        for part in ("Sealed_TestA", "test-a-reserve", "RESERVE"):
+            d = self.tmp / part
+            d.mkdir(exist_ok=True)
+            f = d / "rows.tsv"
+            f.write_text(body, encoding="utf-8")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = _load("hudhud_cycle").gate(["--additions", str(f), "--out", str(OUT / "run"), "--leak-only"])
+            self.assertEqual(rc, 2, part)
+            self.assertNotIn(FIX_CLEAN, buf.getvalue())
+        ok = self.tmp / "plain"
+        ok.mkdir(exist_ok=True)
+        (ok / "link.tsv").symlink_to(self.tmp / "Sealed_TestA/rows.tsv")      # a symlink INTO a sealed-named folder
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = _load("hudhud_cycle").gate(["--additions", str(ok / "link.tsv"), "--out", str(OUT / "run"), "--leak-only"])
+        self.assertEqual(rc, 2, "a symlink into a sealed folder was read")
+        (ok / "fine.tsv").write_text(body, encoding="utf-8")                  # the same rows under a plain path are checked
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = _load("hudhud_cycle").gate(["--additions", str(ok / "fine.tsv"), "--out", str(OUT / "run"), "--leak-only"])
+        self.assertEqual(rc, 0, buf.getvalue())
+
+    # ---- M3: the same-label word/edit DROP (a word/edit-only hit on a heldout row with the SAME label refuses) ----
+    def _edit_only_variant(self):
+        """(label, variant) from a lowercase English heldout row: a copy with letters changed so that ONLY the edit rule fires."""
+        held = [l.split("\t") for l in (ROOT / "shared/src/jvmSharedTest/resources/hudhud/heldout.tsv").read_text(encoding="utf-8").splitlines()]
+        for lang, label, text in (h[:3] for h in held):
+            if lang != "en" or not re.fullmatch(r"[a-z ]{30,60}", text):
+                continue
+            chars = list(text)
+            for i in range(4, len(chars) - 2, 9):               # one change every nine letters: edits stay under 15 %
+                if chars[i] != " ":
+                    chars[i] = "q" if chars[i] != "q" else "z"
+            v = "".join(chars)
+            r = SETS.leak_rules(SETS.near_key(v), SETS.near_key(text))
+            if r["edit"] and not r["char3"] and not r["word"]:
+                return label, v
+        self.fail("no heldout row gave an edit-only variant (the fixture search needs another recipe)")
+
+    def test_m3_a_word_or_edit_only_hit_on_a_heldout_row_refuses_with_the_same_label_and_only_reports_with_another(self):
+        label, variant = self._edit_only_variant()
+        rc, said = self.leak([f"en\t{label}\t{variant}\tsynthetic\tk2:test;label=owner"])
+        self.assertEqual(rc, 1, said)
+        self.assertIn("edit rule hit", said)
+        self.assertIn("the same label, drop the row", said)
+        rc, said = self.leak([f"en\tnonbank_label\t{variant}\tsynthetic\tk2:test;label=owner"])
+        self.assertEqual(rc, 0, said)
+        self.assertIn("REPORT", said)
+        self.assertIn("edit rule hit", said)
 
     def test_leak_only_builds_no_candidate_and_keeps_a_bank_runs_files(self):
         rc, said = run_gate(["ur-Latn\tentry_got\t{NAME} ne parson 735 jama karwaye the shaam ko\tsynthetic\tcycle-test"])
