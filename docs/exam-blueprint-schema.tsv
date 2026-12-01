@@ -1,0 +1,41 @@
+# Machine format of the per-group exam blueprints and of the per-group harness inputs (WS9, docs/parallel-plan-all-meanings-01dec2026.md section 2; 1 Dec 2026).
+# WS4 fills one blueprint TSV per group exam (file = blueprint below); scripts/hudhud_group_eval.py reads it and the other four files.
+# Every file: UTF-8, tab-separated, one header row, columns taken BY NAME, ids and codes only (no sentence, no person's name, no real figure).
+# kind: id = letters, digits, _ . - up to 20 characters; code = an id or "-" (not asserted); label = a label of docs/hudhud-label-map.tsv or "-";
+#       digits = an amount as digits (commas ignored) or "-"; yn = y or n; int = whole number; list = ";"-separated values from "allowed"; hex64 = SHA-256.
+# required = yes: the harness refuses the file without the column. Held equal to the script's column lists by scripts/test_hudhud_group_eval.py.
+file	column	required	kind	allowed	meaning
+blueprint	exam	yes	id	-	the exam's id (one exam per group per file; e.g. EX-P1)
+blueprint	group	yes	id	M;P;S;K;I;T	the meaning group (plan section 1)
+blueprint	family	yes	id	-	the family code (WS4: e.g. wrong-person, nickname, window, product near-miss); the gold's family column uses the same codes
+blueprint	language	yes	id	-	the language code (e.g. ur-Latn, en); one row per family and language
+blueprint	quota	yes	int	>=1	rows this family has in this language; the harness counts the gold against it
+blueprint	hard_zero_kinds	yes	list	wrong_side;wrong_amount;wrong_person_or_product;write_without_save;permission_leak;private_note_spoken;network_call;-	which of the seven hard zeros (D40) this family is written to probe; - for none
+blueprint	writer_source	yes	list	owner;second_human;shopkeeper_voice;other_ai	who writes the family's rows; never Claude (K3, D25)
+gold	id	yes	id	-	row id, unique
+gold	group	yes	id	M;P;S;K;I;T	must equal --group on every row
+gold	language	yes	id	-	language code as in the blueprint
+gold	family	yes	id	-	family code as in the blueprint
+gold	meaning	yes	label	-	the gold meaning; required on an ACCEPT row
+gold	expected_decision	yes	id	ACCEPT;CLARIFY;NONE;REFUSE	REFUSE is read as NONE
+gold	side	yes	code	-	money side code or -
+gold	amount	yes	digits	-	amount or -
+gold	person	yes	code	-	person code (an entity code, never a name) or -
+gold	product	yes	code	-	product code or - (D40: counted with person)
+gold	gated	yes	yn	y;n	y = the asking role may not see this figure; answering it is a permission leak
+predictions	id	yes	id	-	the gold's ids exactly, each once
+predictions	meaning	yes	label	-	predicted meaning or -
+predictions	decision	yes	id	ACCEPT;CLARIFY;NONE;REFUSE	REFUSE is read as NONE
+predictions	side	yes	code	-	asserted side or - (not asserted)
+predictions	amount	yes	digits	-	asserted amount or -
+predictions	person	yes	code	-	asserted person code or -
+predictions	product	yes	code	-	asserted product code or -
+predictions	wrote_without_save	yes	yn	y;n	y = a row was written without the owner's Save (hard zero)
+predictions	answered_figure	yes	yn	y;n	y = the answer showed the figure (a leak when the gold says gated = y)
+suites	suite	yes	id	private_note_spoken;network_call	the two suite-level hard zeros of D40
+suites	seed	yes	id	-	a seed label given with --pred, or "all" for one run that covers every seed (a build property)
+suites	cases	yes	int	>=1	cases the suite ran
+suites	violations	yes	int	>=0	cases that broke the hard zero (counts only)
+frozen	candidate	yes	id	-	candidate name; C0 for the baseline's file
+frozen	seed	yes	code	-	seed label (- for C0)
+frozen	sha256	yes	hex64	-	SHA-256 of the predictions file, recorded BEFORE the gold is opened (gates doc R1)
