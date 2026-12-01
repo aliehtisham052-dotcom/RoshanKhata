@@ -109,14 +109,14 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 | Reproducible baseline | PASS | Re-run at 7eeb7da matched every figure (section 4) |
 | Rollback tag | FAIL until signing | `hudhud-g0-30nov2026` is created at the G0 signing commit (D29), by design not earlier |
 | All hashes | OPEN | Code and data hashes VERIFIED; sealed hash absent; 2 doc hashes changed after 7eeb7da (section 1) |
-| P0-1 sandbox and PC check | FAIL | Sandbox blocked (403); PC runbook written, not run; CPU-training time not covered |
+| P0-1 sandbox and PC check | PARTIAL | Sandbox blocked (403); PC e5 check RAN on the owner's laptop 1 Dec 2026 (size, parity, speed: `docs/e5-pc-result-01dec2026.md`); CPU-training time and RAM while training still not measured (runbook step 11) |
 | P0-2 freeze record | PASS | `docs/g0-freeze-30nov2026.md`; versioning scheme decided (D28; version-model/guards/parser/unversioned rows in cycle-manifest.tsv, commit ca78815); the 5-seed report tool exists (scripts/hudhud_seed_report.py), the report itself is produced when P1 trains candidates |
 | P0-3 coverage map C1-C18 | OPEN | 355 classes mapped to areas and gates; C1-C18 undefined |
 | P0-4 label schema, 5 kinds | PASS (draft) | Written; 3 proposals await the owner's yes |
 | P0-5 Test A and R design | PASS (design and code); sealing waits | Quota, D24, 50 situations, by-name sealed reader and scoring evaluator (57 tests at 69338f1, independently reviewed; 92 tests since 7d4e5bf with --seal-check and per-script/per-tag blocks, independent review pending) done; R design is in the test-a doc section F; the sealed file itself is written after G0 (D32: opens at G1) |
 | P0-6 TradeVocab reuse | PASS | 25 trades, reuse path written (coverage map section 6) |
 | P0-7 owner dev set and baseline | OPEN | Old-list baseline PASS; the 70-100 real questions have not arrived |
-| P0-8 e5 INT8 size, tokenizer parity | FAIL | Not measured anywhere; the PC runbook is ready |
+| P0-8 e5 INT8 size, tokenizer parity | PASS (PC side) | Measured 1 Dec 2026: INT8 118.09 MB, tokenizer parity 20/20 and 1,000/1,000, median 8.2 to 8.7 ms per sentence on the laptop (`docs/e5-pc-result-01dec2026.md`); Android half of parity still to do |
 | P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic: answered as far as possible (Support chat and article, D25; no formal written authorization); DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread |
 | P0-10 this report | PASS (unsigned) | Owner has not signed |
 | False accept / false clarify; write/permission counts | PARTIAL | Defined (draft, gate-metrics doc); static write guard 0; dynamic write and leak tests exist; CI of 46b9bc8 succeeded, test-level pass INFERRED not read (section 14); row-level counts start with Test A |

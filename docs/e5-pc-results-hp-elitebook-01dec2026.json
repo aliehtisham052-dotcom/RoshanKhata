@@ -1,0 +1,155 @@
+{
+  "script_version": "1.1",
+  "errors": {},
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows 10",
+    "machine": "AMD64",
+    "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "logical_cpus": 8,
+    "onnxruntime": "1.32.0",
+    "transformers": "4.57.6",
+    "optimum": "2.1.0",
+    "optimum-onnx": "0.1.0",
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "sentencepiece": "0.2.3",
+    "ort_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "sizes": {
+    "hf_download": {
+      "files_bytes": {
+        "config.json": 655,
+        "model.safetensors": 470641600,
+        "modules.json": 387,
+        "sentencepiece.bpe.model": 5069051,
+        "sentence_bert_config.json": 57,
+        "special_tokens_map.json": 167,
+        "tokenizer.json": 17082730,
+        "tokenizer_config.json": 443,
+        "1_Pooling/config.json": 200
+      },
+      "total_mb": 492.8
+    },
+    "onnx_fp32": {
+      "files_bytes": {
+        "config.json": 647,
+        "model.onnx": 470216988,
+        "sentencepiece.bpe.model": 5069051,
+        "special_tokens_map.json": 1016,
+        "tokenizer.json": 17082800,
+        "tokenizer_config.json": 1259
+      },
+      "total_mb": 492.37
+    },
+    "onnx_int8": {
+      "files_bytes": {
+        "config.json": 647,
+        "model_quantized.onnx": 118086396,
+        "ort_config.json": 797,
+        "sentencepiece.bpe.model": 5069051,
+        "special_tokens_map.json": 1016,
+        "tokenizer.json": 17082800,
+        "tokenizer_config.json": 1259
+      },
+      "total_mb": 140.24
+    },
+    "summary": {
+      "int8_model_file": "model_quantized.onnx",
+      "int8_model_mb": 118.09,
+      "fp32_model_file": "model.onnx",
+      "fp32_model_mb": 470.22,
+      "tokenizer_files_hf_bytes": {
+        "tokenizer.json": 17082730,
+        "sentencepiece.bpe.model": 5069051,
+        "tokenizer_config.json": 443,
+        "special_tokens_map.json": 167
+      },
+      "tokenizer_files_export_bytes": {
+        "tokenizer.json": 17082800,
+        "sentencepiece.bpe.model": 5069051,
+        "tokenizer_config.json": 1259,
+        "special_tokens_map.json": 1016
+      },
+      "tokenizer_json_mb": 17.08,
+      "sentencepiece_model_mb": 5.07
+    }
+  },
+  "tokenizer_parity": {
+    "compared": "fast tokenizer of the HF download folder vs tokenizer saved next to the exported ONNX; and vs the slow SentencePiece tokenizer of the HF folder",
+    "fixed_20_same": 20,
+    "fixed_20_total": 20,
+    "fixed_20_mismatch_index": [],
+    "generated_1000_same": 1000,
+    "generated_1000_total": 1000,
+    "token_count_fixed_20": [
+      18,
+      18,
+      12,
+      13,
+      12,
+      12,
+      13,
+      12,
+      12,
+      13,
+      11,
+      11,
+      13,
+      11,
+      13,
+      10,
+      11,
+      13,
+      9,
+      11
+    ],
+    "slow_sentencepiece_fixed_20_same": 20,
+    "slow_sentencepiece_mismatch_index": []
+  },
+  "speed_int8": {
+    "provider": "CPUExecutionProvider",
+    "threads_default_pass": "ONNX Runtime default (all cores), logical cpus = 8",
+    "model_load_ms": 425.4,
+    "embedding_dim": 384,
+    "tokens_per_sentence_median": 12,
+    "tokens_per_sentence_max": 19,
+    "batch_size_1_pass_1": {
+      "n": 1000,
+      "end_to_end_ms_median": 8.7,
+      "end_to_end_ms_p95": 11.23,
+      "end_to_end_ms_max": 15.25,
+      "model_only_ms_median": 8.31,
+      "model_only_ms_p95": 10.75
+    },
+    "batch_size_1_pass_2": {
+      "n": 1000,
+      "end_to_end_ms_median": 8.22,
+      "end_to_end_ms_p95": 10.36,
+      "end_to_end_ms_max": 12.31,
+      "model_only_ms_median": 7.87,
+      "model_only_ms_p95": 9.94
+    },
+    "batch_size_1_one_thread_300_sentences": {
+      "n": 300,
+      "end_to_end_ms_median": 8.57,
+      "end_to_end_ms_p95": 10.92,
+      "end_to_end_ms_max": 12.83,
+      "model_only_ms_median": 8.37,
+      "model_only_ms_p95": 10.71
+    },
+    "batch_32_total_seconds_for_1000": 5.3,
+    "ram_mb_before_model_load": 902.9,
+    "ram_mb_after_model_load": 1036.0,
+    "ram_mb_after_speed_test": 1063.2,
+    "ram_mb_peak_whole_process_so_far": 1125.1,
+    "note": "PC numbers only; a phone will be slower. RAM = this Python process (includes Python and tokenizer, so the model's own share is about after_speed_test minus before_model_load)"
+  },
+  "int8_vs_fp32_cosine_fixed_20": {
+    "min": 0.98597,
+    "mean": 0.99054
+  }
+}
