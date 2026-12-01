@@ -80,7 +80,7 @@ be used as a money-direction test. A human should decide them (keep with a side,
   not use ("paid 500 to Ali", "pending from buyers", "amount due from clients", "kitna udhaar chukana hai", "ko 500 wapas kiye").
   Reading: high precision, low recall off the bank's own phrasing. The probe is in the test file so the numbers can be rerun.
 - **Control (is the rule a classifier of the meaning?)** No. Of 2,770 rows of OTHER meanings in ur-Latn/en, a direction rule
-  fires on 242 (for example `who_owes_most` "who owes me the most" -> to_get, `collected` "aaj kitne paise wasool hue" -> to_get,
+  fires on 247 (re-measured 1 Dec 2026 by running the script at HEAD; an earlier text said 242) (for example `who_owes_most` "who owes me the most" -> to_get, `collected` "aaj kitne paise wasool hue" -> to_get,
   `party_last_payment` -> entry_got). Those rows are never checked, but it means a row that belongs to a neighbouring meaning
   (who_owes_most, collected, not_paid) and was mislabelled to_get would still AGREE here. The check sees direction only.
 

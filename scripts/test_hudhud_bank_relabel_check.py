@@ -182,5 +182,98 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(r.main(["--bank", str(self.dir / "nope.tsv"), "--src", str(self.src)]), 2)
 
 
+# Neighbour check (WS2, 1 Dec 2026). Invented sentences; none comes from the real bank.
+NB_AGREE = [
+    ("I.counts", "bills_today", "aaj kitne bill bane"),
+    ("I.counts", "invoices_today", "how many invoice today"),
+    ("I.counts", "tickets_today", "how many receipts at the till"),
+    ("I.counts", "entries_today", "aaj kitni entries hui"),
+    ("I.counts", "calculator_uses", "calc kitni dafa chala"),
+    ("I.counts", "app_opens", "aaj kitni baar khola"),
+    ("K.pages", "cheques_status", "cheque ka kya haal"),
+    ("K.pages", "plans_status", "qist kitni baqi"),
+    ("K.pages", "staff_salary", "workers ki salary"),
+    ("T.acts", "act_fly", "zara udo"),
+    ("T.acts", "act_dance", "nacho zara"),
+    ("T.acts", "act_jump", "ek jump karo"),
+    ("T.greet", "salaam", "assalamualaikum ji"),
+    ("T.greet", "thanks", "thank you bhai"),
+    ("T.greet", "bye", "khuda hafiz"),
+]
+
+
+class Neighbours(unittest.TestCase):
+    def test_each_member_is_read_by_its_own_word(self):
+        for c, label, text in NB_AGREE:
+            self.assertEqual(r.cluster_of(label), c, label)
+            self.assertEqual(r.neighbour_predict(c, text)[0], label, text)
+
+    def test_a_swapped_label_inside_the_cluster_is_caught(self):
+        self.assertEqual(r.verdict("invoices_today", r.neighbour_predict("I.counts", "aaj kitne bill bane")[0]), r.DISAGREE)
+        self.assertEqual(r.verdict("act_fly", r.neighbour_predict("T.acts", "ek jump karo")[0]), r.DISAGREE)
+
+    def test_the_open_verb_yields_to_a_named_page(self):
+        # "khola" alone is the app; with "calculator" the noun decides
+        self.assertEqual(r.neighbour_predict("I.counts", "calculator kitni baar khola")[0], "calculator_uses")
+        self.assertEqual(r.neighbour_predict("I.counts", "aaj app kitni baar kholi")[0], "app_opens")
+
+    def test_two_nouns_or_none_is_abstain(self):
+        pred, fired = r.neighbour_predict("I.counts", "counter ki parchi kitni")  # parchi = BILL, counter = TICKET
+        self.assertIsNone(pred)
+        self.assertEqual(sorted(fired), ["bills_today", "tickets_today"])
+        self.assertIsNone(r.neighbour_predict("T.acts", "koi kartab dikhao")[0])
+
+    def test_words_match_whole_words_only(self):
+        self.assertIsNone(r.neighbour_predict("T.greet", "byepass road")[0])
+        self.assertIsNone(r.neighbour_predict("K.pages", "planet")[0])
+
+    def test_end_to_end_on_a_temp_bank(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "src"
+            (src / "more").mkdir(parents=True)
+            rows = [(l, t) for _, l, t in NB_AGREE] + [("bills_today", "how many invoice today"), ("act_jump", "kuch dikhao")]
+            (src / "ur-Latn.tsv").write_text(tsv(rows), encoding="utf-8")
+            bank = Path(d) / "bank.tsv"
+            bank.write_text(tsv(rows + [("collected", "aaj kitna wasool hua")]), encoding="utf-8")
+            before = hashlib.sha256(bank.read_bytes()).hexdigest()
+            out = r.neighbour_check(bank, src)
+            v = {k: sum(1 for x in out if x["verdict"] == k) for k in (r.AGREE, r.DISAGREE, r.ABSTAIN)}
+            self.assertEqual((v[r.AGREE], v[r.DISAGREE], v[r.ABSTAIN]), (len(NB_AGREE), 1, 1))
+            self.assertEqual(r.neighbour_control(bank, src), (0, 0))  # the collected row is in no language source
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = r.main(["--bank", str(bank), "--src", str(src), "--neighbours"])
+            self.assertEqual(rc, 0)
+            self.assertIn("NEIGHBOUR TOTAL rows 17  AGREE 15  DISAGREE 1  ABSTAIN 1", buf.getvalue())
+            self.assertEqual(hashlib.sha256(bank.read_bytes()).hexdigest(), before)
+            self.assertEqual(sorted(p.name for p in Path(d).iterdir()), ["bank.tsv", "src"])
+
+    def test_neighbours_out_inside_the_repo_is_refused(self):
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(r.main(["--neighbours-out", str(r.ROOT / "nb.tsv")]), 2)
+        self.assertFalse((r.ROOT / "nb.tsv").exists())
+
+    def test_every_word_is_the_engines_own(self):
+        # the lists must stay copies of the engine's word lists, never words picked from the bank's rows
+        data = r.ROOT / "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data"
+        engine = (data / "HudhudMind.kt").read_text(encoding="utf-8") + (data / "Hudhud.kt").read_text(encoding="utf-8")
+        for c, members in r.NEIGHBOURS.items():
+            for m, words, _ in members:
+                for w in words:
+                    self.assertIn(f'"{w}"', engine, f"{c}/{m}: {w!r} is not in the engine's lists")
+
+    def test_default_run_prints_no_neighbour_block(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "src"
+            (src / "more").mkdir(parents=True)
+            (src / "en.tsv").write_text(tsv(EN), encoding="utf-8")
+            bank = Path(d) / "bank.tsv"
+            bank.write_text(tsv(EN), encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                r.main(["--bank", str(bank), "--src", str(src)])
+            self.assertNotIn("neighbour", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
