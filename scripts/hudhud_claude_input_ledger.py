@@ -9,8 +9,10 @@ three conditions that can be tested, and the way out if Anthropic's answer or te
             [--sealed PATH ...] [--reserve PATH ...] [--generative PATH ...] [--include-bank] [--allow-no-protected]
         1. no Claude-input row is a sentence of the sealed Test A (--sealed), the reserve R (--reserve) or a ladder rung C5
            generative training file (--generative): the bank's own exact key or a 3-gram Jaccard >= 0.80 (hudhud_sets.near_key,
-           NEAR_JACCARD, imported, not copied), and no row of those files carries a Claude source (claude-input, checklog-class,
-           synthetic, pair, or the old bank's tags) in any column;
+           NEAR_JACCARD, imported, not copied) REFUSES; D37's two further rules (word Jaccard >= 0.80, character edit similarity
+           >= 0.85: hudhud_sets.leak_extra_hits, the one function the cycle's gate uses too) are REPORTED, not refused, because a
+           protected row has no comparable meaning label (only a 3-gram hit refuses); and no row of those files carries a Claude
+           source (claude-input, checklog-class, synthetic, pair, or the old bank's tags) in any column;
         2. every Claude-input row says who set its label: class has `label=rule|human|owner|annotation`; `label=claude` (or
            ai, model, llm) or no `label=` at all is refused: Claude's judgement is never a training target (D25 a);
         3. with --manifest: the additions file is the one the cycle manifest lists (sha256), so the rows checked are the rows learnt.
@@ -28,7 +30,7 @@ docs/hudhud-bank-additions.tsv (date, cycle, language, meaning, source, class, s
 THE SEALED, RESERVE AND GENERATIVE FILES are read ONLY from the paths given on the command line (a file, or a folder of
 *.tsv and *.txt), never by default, must lie OUTSIDE the repository (D12, D18), and none of their sentences is ever printed:
 a finding names the file's base name, the line number and the Jaccard only. A repetition of one SITUATION (not one sentence)
-is not caught by a 3-gram check; that stays the owner's comparison of the situation tags on his PC (doc section 5).
+is not caught by these sentence checks; that stays the owner's comparison of the situation tags on his PC (doc section 5).
 """
 import hashlib
 import importlib.util
@@ -181,13 +183,17 @@ def label_problems(rows):
     return problems
 
 
-def firewall_problems(rows, protected, extra_claude=()):
+def firewall_problems(rows, protected, extra_claude=(), reports=None):
     """[protected]: {kind: [paths]}. [rows] are Claude-input rows (dicts); [extra_claude] more (label, text) pairs of Claude text
-    (the old bank). Returns (problems, number of protected sentences read)."""
+    (the old bank). Returns (problems, number of protected sentences read). A word-only or edit-only near copy (D37; no 3-gram
+    hit) is not a problem: a protected row has no comparable meaning label, so it is appended to the list [reports] (when one is
+    given) as a line naming the protected file:line and the Claude-input row, never a sentence."""
     cyc, sets = _cycle(), _sets()
     problems, read = [], 0
     claude = [(f"additions:{r['line']}", r["text"]) for r in rows] + list(extra_claude)
     recs = [{"id": f"c{i}", "text": t, "split": "train", "source": label} for i, (label, t) in enumerate(claude) if t]
+    cands = [(f"additions:{r['line']}", r["text"], r.get("meaning")) for r in rows if r["text"]] + \
+            [(label, t, None) for label, t in extra_claude if t]
     exact = {}
     for r in recs:
         exact.setdefault(sets.key(r["text"]), r["source"])
@@ -211,6 +217,15 @@ def firewall_problems(rows, protected, extra_claude=()):
                 if sets.key(add["text"]) == sets.key(other["text"]):
                     continue  # said above as the same sentence
                 problems.append(f"{other['source']}: near-duplicate ({jac:.2f}) of Claude-input {add['source']} (sentence not shown)")
+            # D37's word and edit rules: label None (a sealed, reserve or generative row has no comparable meaning label), so a
+            # word/edit-only hit is always a report; a "drop" can only come from a same non-empty label and is refused if it does.
+            for h in sets.leak_extra_hits(cands, [(p["text"], None, p["source"]) for p in prot]):
+                line = (f"{h['source_id']}: {'+'.join(h['rules'])} rule hit (D37) on Claude-input {h['candidate_id']} "
+                        f"(sentence not shown)")
+                if h["action"] == "drop":
+                    problems.append(f"{line}: refused, the same label")
+                elif reports is not None:
+                    reports.append(f"{line}: REPORT: no 3-gram hit and no comparable label, a person decides (not a refusal)")
     return problems, read
 
 
@@ -265,7 +280,8 @@ def check(argv):
     problems += label_problems(rows)
     extra = bank_claude_text() if "--include-bank" in argv else []
     try:
-        fw, read = firewall_problems(rows, protected, extra)
+        reports = []
+        fw, read = firewall_problems(rows, protected, extra, reports)
     except SystemExit as e:
         print(e)
         return 2
@@ -278,9 +294,9 @@ def check(argv):
             + ("; the repository bank counted as Claude-input" if extra else "")
             + ("" if files else "; NO protected file was given: the firewall was not checked"))
     if problems:
-        print("\n".join([head] + problems + [f"CLAUDE-INPUT LEDGER REFUSED: {len(problems)} problem(s)"]))
+        print("\n".join([head] + reports + problems + [f"CLAUDE-INPUT LEDGER REFUSED: {len(problems)} problem(s)"]))
         return 1
-    print(head + "\nclaude-input ledger OK")
+    print("\n".join([head] + reports + ["claude-input ledger OK"]))
     return 0
 
 

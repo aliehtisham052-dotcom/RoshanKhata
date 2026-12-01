@@ -50,6 +50,10 @@ THE GATE refuses (nothing is learnt until it passes):
   LEAKAGE: an addition that is a held-out, owner, review (or, with --sealed, sealed-set) sentence by the bank's key, or a
   NEAR-DUPLICATE of one (hudhud_sets.near_key, Jaccard of 3-grams >= 0.80 with names, goods and numbers masked): the same
   sentence family may not sit on both sides (step 4); for a sealed sentence only its file and line are said (plan "Never" 9).
+  D37's two further rules (word Jaccard >= 0.80, character edit similarity >= 0.85, hudhud_sets.leak_extra_hits: the one function
+  of this gate, `--leak-only` and the Claude-input ledger) refuse only a word/edit-only hit on a HELDOUT row with the SAME meaning;
+  against a heldout row with another meaning, or an owner, review, sealed or reserve row (no comparable label), it is REPORTED in
+  gate.txt (id and file:line only), never refused.
 Then the candidate tree (DIR/src: the first-round files and more/ with the additions appended), its bank and held-out
 (DIR/res/hudhud/, gen_hudhud_bank.read with the candidate's sources), and hudhud_sets.py's whole gate run on the candidate:
 every addition must be in the candidate bank and the held-out set must be the repository's, byte for byte.
@@ -310,24 +314,21 @@ def gate(argv):
             shown = f"{other['source']} '{other['text']}'"
         problems.append(f"{add['source']}: LEAKAGE: near-duplicate ({jac:.2f}) of {shown}: one sentence family, one set (step 4)")
 
+    # D37's two further rules (word Jaccard, edit similarity) on the same protected sets, in the ordinary gate and in --leak-only
+    # alike (hudhud_sets.leak_extra_hits is the one function; the 3-gram hits are refused above).
+    # THE RULE: only a HELDOUT row has a comparable label (the bank's own meaning label), so only there can a word/edit-only
+    # hit be "same label" and DROP (refuse). Against owner, review, sealed and reserve rows (label None: no comparable label)
+    # a word/edit-only hit is ALWAYS 'report' (a person decides); a 3-gram (char3) hit is refused above whatever the labels.
+    # Only ids and file:line are said, never a protected sentence.
     reported = []
-    if leak_only:
-        # D37's two further rules (word Jaccard, edit similarity) on the same protected sets; the 3-gram hits are refused above.
-        # THE RULE: only a HELDOUT row has a comparable label (the bank's own meaning label), so only there can a word/edit-only
-        # hit be "same label" and DROP (refuse). Against owner, review, sealed and reserve rows (label None: no comparable label)
-        # a word/edit-only hit is ALWAYS 'report' (a person decides); a 3-gram (char3) hit is refused above whatever the labels.
-        protected = [(r["text"], r.get("meaning") if r["split"] == "heldout" else None, r["source"]) for r in others
-                     if r["split"] != "sealed"] + \
-                    [(r["text"], None, f"{r['kind']} {r['source']}") for r in others if r["split"] == "sealed"]
-        for n, lang, meaning, text, source, cls in rows:
-            for h in sets.leak_hits(text, meaning, protected):
-                if "char3" in h["rules"]:
-                    continue
-                line = f"additions:{n}: {'+'.join(h['rules'])} rule hit on {h['source_id']} (D37)"
-                if h["action"] == "drop":
-                    problems.append(f"{line}: LEAKAGE: the same label, drop the row")
-                else:
-                    reported.append(f"{line}: REPORT: another label, a person decides (not a refusal)")
+    protected = [(r["text"], r.get("meaning") if r["split"] == "heldout" else None,
+                  r["source"] if r["split"] != "sealed" else f"{r['kind']} {r['source']}") for r in others]
+    for h in sets.leak_extra_hits(((n, text, meaning) for n, lang, meaning, text, source, cls in rows), protected):
+        line = f"additions:{h['candidate_id']}: {'+'.join(h['rules'])} rule hit on {h['source_id']} (D37)"
+        if h["action"] == "drop":
+            problems.append(f"{line}: LEAKAGE: the same label, drop the row")
+        else:
+            reported.append(f"{line}: REPORT: another label, a person decides (not a refusal)")
     out.mkdir(parents=True, exist_ok=True)
     if leak_only:
         # Nothing of a bank run in DIR is touched: no candidate is built, only the leak result is written.
@@ -345,7 +346,7 @@ def gate(argv):
         elif p.exists():
             p.unlink()
     lines = [f"additions: {len(rows)} sentences from {additions}; recipe {recipe} (base {base_recipe}); "
-             f"near-duplicates of measured sentences: {near}", claude_input_line(claude_input_summary(rows))]
+             f"near-duplicates of measured sentences: {near}", claude_input_line(claude_input_summary(rows))] + reported
     if problems:
         lines += problems + [f"GATE REFUSED: {len(problems)} problem(s)"]
         (out / "gate.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

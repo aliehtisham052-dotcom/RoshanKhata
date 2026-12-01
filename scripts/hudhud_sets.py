@@ -542,6 +542,24 @@ def leak_hits(candidate_text, candidate_label, protected):
     return hits
 
 
+def leak_extra_hits(candidates, protected):
+    """The hits of D37's TWO NEW rules (word, edit) that the 3-gram rule (D26) did NOT catch: the one function the ordinary
+    gate, `gate --leak-only` and the Claude-input ledger all call, so the thresholds and the label rule cannot drift between them.
+
+    [candidates] is an iterable of (candidate_id, text, label); [protected] an iterable of (text, label, source_id) (label None
+    when the protected row has no comparable label: owner, review, sealed, reserve and generative rows). Each result is
+    leak_hits' dict plus candidate_id. A hit where char3 fired is NOT returned: the 3-gram refusal stays with near_duplicates
+    (D26, unchanged). action is "drop" only for a candidate and a protected row with the same non-empty label; a protected row
+    with no label can only ever give "report" (a person decides). No protected text is put in a result: only source_id."""
+    protected = list(protected)
+    found = []
+    for candidate_id, text, label in candidates:
+        for h in leak_hits(text, label, protected):
+            if "char3" not in h["rules"]:
+                found.append(dict(h, candidate_id=candidate_id))
+    return found
+
+
 def _family(r):
     return {"train": "train", "heldout": "heldout", "owner": "owner", "review": "review"}.get(r["split"], r["split"])
 

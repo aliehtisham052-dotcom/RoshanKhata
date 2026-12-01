@@ -6,6 +6,7 @@ Tiny invented rows in a temporary folder OUTSIDE the repository only; no sealed,
 read. The repository's bank, ledger and sense.bin are compared before and after and must not move."""
 import importlib.util
 import io
+import re
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -31,6 +32,11 @@ S1 = "{NAME} ne parson shaam ko jama karwaye the paise dukaan par"
 S2 = "kal subah bazaar band rahega is liye saaman aaj hi mangwa lo"
 S3 = "mera hisaab dikhao pichle mahine ka sab saaf saaf likh kar"
 OK = "label=human"
+# D37 fixtures: a reordered copy (word rule only) and a spelling-noise copy (edit rule only) of an invented protected sentence.
+W_SRC = "kal subah dukaan par bijli ka bill jama karwana hai mujhe"
+W_COPY = "mujhe hai karwana jama bill ka bijli par dukaan subah kal"
+E_SRC = "godown stock register"
+E_COPY = "godown stock registar"
 
 
 def row(text, source="claude-input", cls=f"situation=s1;{OK}", lang="ur-Latn", meaning="entry_got"):
@@ -205,6 +211,95 @@ class Firewall(Base):
         rc, said = run(L.check, ["--check", "--additions", add, "--sealed", f, "--include-bank"])
         self.assertEqual(rc, 1, said)
         self.assertNotIn(bank_line, said)
+
+
+class FirewallD37(Base):
+    """TODO-4 (ledger part, D37): the ledger applies the word and edit rules through hudhud_sets.leak_extra_hits. A protected row
+    (sealed, reserve, generative) has no comparable meaning label, so a word/edit-only hit is REPORTED (exit 0, ids and
+    file:line only), and only the 3-gram hit refuses, as before."""
+
+    def check(self, additions, **paths):
+        argv = ["--check", "--additions", additions]
+        for k, v in paths.items():
+            for p in v:
+                argv += [f"--{k}", p]
+        return run(L.check, argv)
+
+    def test_d37_a_word_only_near_copy_is_reported_not_refused_in_every_protected_kind_and_never_printed(self):
+        add = self.put("add.tsv", [row(W_COPY)])
+        for kind in ("sealed", "reserve", "generative"):
+            f = self.put(f"{kind}.txt", [W_SRC])
+            rc, said = self.check(add, **{kind: [f]})
+            self.assertEqual(rc, 0, said)
+            self.assertIn(f"{kind} {kind}.txt:1: word rule hit (D37) on Claude-input additions:1 (sentence not shown): REPORT", said)
+            self.assertIn("claude-input ledger OK", said)
+            self.assertNotIn("REFUSED", said)
+            self.assertNotIn(W_SRC, said)
+            self.assertNotIn("bijli", said)
+
+    def test_d37_an_edit_only_near_copy_is_reported_not_refused_and_never_printed(self):
+        add = self.put("add.tsv", [row(E_COPY, lang="en")])
+        for kind in ("sealed", "reserve", "generative"):
+            f = self.put(f"{kind}.txt", ["id\tsentence", f"7\t{E_SRC}"])
+            rc, said = self.check(add, **{kind: [f]})
+            self.assertEqual(rc, 0, said)
+            self.assertIn(f"{kind} {kind}.txt:2: edit rule hit (D37) on Claude-input additions:1 (sentence not shown): REPORT", said)
+            self.assertNotIn(E_SRC, said)
+            self.assertNotIn("godown", said)
+
+    def test_d37_the_meaning_label_makes_no_difference_a_protected_row_has_no_comparable_label(self):
+        # same label, another label, and a protected file whose own `meaning` column says the same word: always a report
+        outcomes = set()
+        for label in ("to_get", "to_give", "entry_got"):
+            add = self.put("add.tsv", [row(E_COPY, lang="en", meaning=label)])
+            for header, line in (("sentence", E_SRC), ("meaning\tsentence", f"to_get\t{E_SRC}")):
+                f = self.put("sealed.tsv", [header, line])
+                rc, said = self.check(add, sealed=[f])
+                outcomes.add((rc, "REPORT" in said, "REFUSED" in said))
+        self.assertEqual(outcomes, {(0, True, False)})
+
+    def test_d37_a_3_gram_copy_still_refuses_and_is_not_said_a_second_time_as_a_word_hit(self):
+        add = self.put("add.tsv", [row(S1)])
+        f = self.put("sealed.txt", [S1 + " bhi"])
+        rc, said = self.check(add, sealed=[f])
+        self.assertEqual(rc, 1, said)
+        self.assertIn("near-duplicate", said)
+        self.assertNotIn("rule hit", said)
+        self.assertNotIn("REPORT", said)
+
+    def test_d37_a_refusal_and_a_report_can_stand_together_and_the_report_is_listed_before_the_refusal(self):
+        add = self.put("add.tsv", [row(S1), row(W_COPY)])
+        f = self.put("sealed.txt", [S1, W_SRC])
+        rc, said = self.check(add, sealed=[f])
+        self.assertEqual(rc, 1, said)
+        self.assertIn("sealed.txt:2: word rule hit (D37) on Claude-input additions:2", said)
+        self.assertIn("is the same sentence as Claude-input additions:1", said)
+        self.assertLess(said.index("word rule hit"), said.index("REFUSED"))
+
+    def test_d37_the_old_bank_with_include_bank_is_checked_by_the_new_rules_too(self):
+        bank = (ROOT / "shared/src/jvmSharedTest/resources/hudhud/bank.tsv").read_text(encoding="utf-8").splitlines()
+        text = next(l.split("\t")[-1] for l in bank if re.fullmatch(r"[a-z ]{30,60}", l.split("\t")[-1]))
+        chars = list(text)
+        for i in range(4, len(chars) - 2, 9):
+            if chars[i] != " ":
+                chars[i] = "q" if chars[i] != "q" else "z"
+        variant = "".join(chars)
+        sets = _load("hudhud_sets")
+        got = sets.leak_rules(sets.near_key(variant), sets.near_key(text))
+        self.assertTrue(got["edit"] and not got["char3"] and not got["word"], got)
+        add = self.put("add.tsv", [row(S2)])
+        f = self.put("sealed.txt", [variant])
+        rc, said = run(L.check, ["--check", "--additions", add, "--sealed", f, "--include-bank"])
+        self.assertEqual(rc, 0, said)
+        self.assertRegex(said, r"sealed\.txt:1: edit rule hit \(D37\) on Claude-input bank:\d+ \(sentence not shown\): REPORT")
+        self.assertNotIn(text, said)
+        self.assertNotIn(variant, said)
+
+    def test_d37_the_ledger_has_no_copy_of_the_rules(self):
+        src = (ROOT / "scripts/hudhud_claude_input_ledger.py").read_text(encoding="utf-8")
+        self.assertIn("leak_extra_hits(", src)
+        self.assertIsNone(re.search(r"^\s*\w*(JACCARD|SIMILARITY|_LEAK_EDIT\w*)\s*=|_edit_distance_within|leak_rules\(|leak_hits\(|LEAK_(WORD|EDIT)",
+                                    src, re.M), "the ledger defines or copies a leak rule")
 
 
 class Labels(Base):

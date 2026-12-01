@@ -145,6 +145,11 @@ FIX_SEALED_NEAR = "beech ke mahine ka bijli bill bhi dukaan ke khate mein likh d
 FIX_RESERVE = "parsoon shaam wali pachaas kilo ki bori wapas aa gayi thi godam mein"
 FIX_RESERVE_NEAR = "parsoon shaam wali pachaas kilo ki bori wapas aa gayi thi godam main"
 FIX_CLEAN = "mehmaano ke liye chai ka intezam kal subah sab se pehle karna hai"
+# D37 fixtures: a reordered copy (word rule only) and a spelling-noise copy (edit rule only) of invented protected sentences.
+FIX_WORD_SRC = "kal subah dukaan par bijli ka bill jama karwana hai mujhe"
+FIX_WORD_COPY = "mujhe hai karwana jama bill ka bijli par dukaan subah kal"
+FIX_EDIT_SRC = "godown stock register"
+FIX_EDIT_COPY = "godown stock registar"
 
 
 def _levenshtein(a, b):
@@ -155,6 +160,27 @@ def _levenshtein(a, b):
             cur.append(min(prev[j] + 1, cur[-1] + 1, prev[j - 1] + (x != y)))
         prev = cur
     return prev[-1]
+
+
+def edit_only_variant(split):
+    """(label, row id, source, text, variant) of the first repository row of [split] (heldout, owner or review) with a variant
+    whose letters were changed so that ONLY the edit rule of D37 fires (no 3-gram, no word hit); an ASCII sentence without a
+    placeholder (a capital word in it needs the gate's --allow-word); None when none is found."""
+    sets = _load("hudhud_sets")
+    recs = sets.records(sets.Engine(), [])
+    for r in recs:
+        text = r["text"]
+        if r["split"] != split or not 24 <= len(text) <= 70:
+            continue
+        chars = list(text)
+        for i in range(4, len(chars) - 2, 9):               # one change every nine letters: edits stay under 15 %
+            if chars[i] != " " and chars[i].isalpha():
+                chars[i] = "q" if chars[i] != "q" else "z"
+        v = "".join(chars)
+        got = sets.leak_rules(sets.near_key(v), sets.near_key(text))
+        if got["edit"] and not got["char3"] and not got["word"] and v.isascii() and "{" not in v:
+            return r.get("meaning"), r["id"], r["source"], text, v
+    return None
 
 
 class LeakRules(unittest.TestCase):
@@ -205,6 +231,20 @@ class LeakRules(unittest.TestCase):
         hits = SETS.leak_hits(FIX_SEALED_NEAR, "a", [(FIX_SEALED, "a", "sealed a.txt:3")])
         self.assertEqual(set(hits[0]), {"source_id", "rules", "exact", "action"})
         self.assertNotIn("bijli", json.dumps(hits))
+
+    def test_d37_extra_hits_are_the_word_and_edit_only_hits_with_the_candidate_id(self):
+        prot = [(FIX_EDIT_SRC, "to_get", "heldout h:1"), (FIX_SEALED, None, "sealed a.txt:1"), (FIX_WORD_SRC, None, "sealed b.txt:2")]
+        cands = [("c1", FIX_EDIT_COPY, "to_get"), ("c2", FIX_SEALED_NEAR, "to_get"), ("c3", FIX_CLEAN, "to_get"),
+                 ("c4", FIX_WORD_COPY, "to_get"), ("c5", FIX_EDIT_COPY, "to_give")]
+        got = SETS.leak_extra_hits(iter(cands), iter(prot))        # iterators: the function must not consume them twice
+        self.assertEqual([(h["candidate_id"], h["source_id"], h["rules"], h["action"]) for h in got],
+                         [("c1", "heldout h:1", ["edit"], "drop"),            # same label: drop
+                          ("c4", "sealed b.txt:2", ["word"], "report"),       # no comparable label: report
+                          ("c5", "heldout h:1", ["edit"], "report")])         # another label: report
+        # the 3-gram hit (c2) is not an "extra" hit: its refusal stays with near_duplicates (D26)
+        self.assertEqual(SETS.leak_hits(FIX_SEALED_NEAR, "to_get", prot[1:2])[0]["rules"], ["char3", "word", "edit"])
+        for text in (FIX_EDIT_SRC, FIX_SEALED, FIX_WORD_SRC):
+            self.assertNotIn(text, json.dumps(got))
 
     def test_t22_the_banded_edit_distance_equals_the_plain_one(self):
         rnd = random.Random(7)
@@ -398,6 +438,128 @@ class LeakOnly(unittest.TestCase):
     def test_leak_only_on_an_empty_file_is_clean(self):
         rc, said = self.leak([])
         self.assertEqual(rc, 0, said)
+
+
+class OrdinaryGateD37(unittest.TestCase):
+    """TODO-4 (ledger part, D37): the ORDINARY gate applies the word and edit rules as `gate --leak-only` does, through the one
+    function hudhud_sets.leak_extra_hits. A word/edit-only hit on a protected row with another label, or with no comparable label
+    (owner, review, sealed, reserve), is REPORTED in gate.txt and never refuses; on a heldout row with the same label it refuses;
+    a 3-gram hit refuses as before. Only ids and file:line are said, never a protected sentence."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.before = {p: p.read_bytes() for p in WATCHED}
+        cls.tmp = Path(tempfile.mkdtemp())     # outside the repository, as the owner's folders are
+        (cls.tmp / "sealed").mkdir()
+        (cls.tmp / "reserve").mkdir()
+        (cls.tmp / "sealed/s.txt").write_text(FIX_WORD_SRC + "\n" + FIX_SEALED + "\n", encoding="utf-8")
+        (cls.tmp / "reserve/r.txt").write_text(FIX_EDIT_SRC + "\n", encoding="utf-8")
+        cls.heldout = edit_only_variant("heldout")
+        cls.review = edit_only_variant("review")
+        cls.owner = edit_only_variant("owner")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+        for p, b in cls.before.items():
+            assert p.read_bytes() == b, f"the cycle's tests changed {p}"
+        shutil.rmtree(OUT, ignore_errors=True)
+
+    def gate(self, lines, *extra):
+        return run_gate(lines, "--sealed", str(self.tmp / "sealed"), "--reserve", str(self.tmp / "reserve"), *extra)
+
+    def leak(self, lines, *extra):
+        return run_gate(lines, "--leak-only", "--sealed", str(self.tmp / "sealed"), "--reserve", str(self.tmp / "reserve"), *extra)
+
+    @staticmethod
+    def row(text, meaning="entry_got", lang="en"):
+        return f"{lang}\t{meaning}\t{text}\tsynthetic\tk2:test"
+
+    def assert_not_echoed(self, said, *texts, all_files=True):
+        """None of [texts] (protected sentences) is in stdout, gate.txt, gate.json and (all_files) any file of the run folder."""
+        files = [f for f in (OUT / "run/gate.txt", OUT / "run/gate.json") if f.exists()]
+        if all_files:
+            files = [f for f in (OUT / "run").rglob("*") if f.is_file()]
+        for t in texts:
+            self.assertNotIn(t, said, "a protected sentence was printed")
+            for f in files:
+                self.assertNotIn(t.encode("utf-8"), f.read_bytes(), f"a protected sentence is in {f.name}")
+
+    def test_d37_a_word_only_near_copy_of_a_sealed_row_is_reported_not_refused_and_not_echoed(self):
+        rc, said = self.gate([self.row(FIX_WORD_COPY, "entry_got", "ur-Latn")])
+        self.assertEqual(rc, 0, said)
+        self.assertIn("additions:1: word rule hit on sealed s.txt:1 (D37): REPORT", said)
+        self.assertNotIn("LEAKAGE", said)
+        self.assertIn("REPORT", (OUT / "run/gate.txt").read_text(encoding="utf-8"))
+        self.assert_not_echoed(said, FIX_WORD_SRC)
+
+    def test_d37_an_edit_only_near_copy_of_a_sealed_or_reserve_row_is_reported_not_refused_and_not_echoed(self):
+        (self.tmp / "sealed/t.txt").write_text(FIX_EDIT_SRC + "\n", encoding="utf-8")
+        try:
+            for where, folder in (("sealed t.txt:1", "--sealed"), ("reserve r.txt:1", "--reserve")):
+                rc, said = run_gate([self.row(FIX_EDIT_COPY)], folder, str(self.tmp / ("sealed" if folder == "--sealed" else "reserve")))
+                self.assertEqual(rc, 0, said)
+                self.assertIn(f"edit rule hit on {where} (D37): REPORT", said)
+                self.assertNotIn("LEAKAGE", said)
+                self.assert_not_echoed(said, FIX_EDIT_SRC)
+        finally:
+            (self.tmp / "sealed/t.txt").unlink()
+
+    def test_d37_a_3_gram_copy_of_a_sealed_row_still_refuses_as_before(self):
+        rc, said = self.gate([self.row(FIX_SEALED_NEAR, "entry_got", "ur-Latn")])
+        self.assertEqual(rc, 1, said)
+        self.assertIn("LEAKAGE: near-duplicate", said)
+        self.assertIn("sealed s.txt:2 (not shown: plan Never 9)", said)
+        self.assertNotIn("rule hit", said)         # the 3-gram hit is not said a second time by the new rules
+        self.assert_not_echoed(said, FIX_SEALED, all_files=False)
+
+    def test_d37_a_word_or_edit_only_hit_on_a_heldout_row_refuses_with_the_same_label_and_reports_with_another(self):
+        label, row_id, source, text, variant = self.heldout
+        other = next(m for m in ("entry_got", "entry_gave", "who_are_you") if m != label)
+        rc, said = self.gate([self.row(variant, label)])
+        self.assertEqual(rc, 1, said)
+        self.assertIn(f"additions:1: edit rule hit on {source} (D37): LEAKAGE: the same label, drop the row", said)
+        self.assertIn("GATE REFUSED", said)
+        self.assert_not_echoed(said, text, all_files=False)
+        rc, said = self.gate([self.row(variant, other)])
+        self.assertNotIn("the same label", said)
+        self.assertNotIn("LEAKAGE", said)
+        self.assertIn(f"additions:1: edit rule hit on {source} (D37): REPORT: another label", said)
+        self.assertIn("REPORT", (OUT / "run/gate.txt").read_text(encoding="utf-8"))
+        self.assert_not_echoed(said, text, all_files=False)
+
+    def test_d37_an_owner_or_review_row_has_no_comparable_label_so_the_hit_is_only_reported(self):
+        for what, found in (("review", self.review), ("owner", self.owner)):
+            _, row_id, source, text, variant = found
+            allow = [a for w in re.findall(r"[A-Za-z]+", variant) if w[0].isupper() for a in ("--allow-word", w)]
+            for meaning in ("entry_got", "who_are_you"):      # whatever the label: never "the same label"
+                rc, said = self.gate([self.row(variant, meaning)], *allow)
+                self.assertNotIn("LEAKAGE", said, f"{what} {meaning}: {said}")
+                self.assertIn(f"additions:1: edit rule hit on {source} (D37): REPORT", said, what)
+                self.assert_not_echoed(said, text, all_files=False)
+
+    def test_d37_the_ordinary_gate_and_leak_only_say_the_same_about_the_same_rows(self):
+        label, _, source, text, variant = self.heldout
+        lines = [self.row(FIX_WORD_COPY, "entry_got", "ur-Latn"), self.row(FIX_EDIT_COPY), self.row(variant, label),
+                 self.row(variant, "who_are_you" if label != "who_are_you" else "entry_got"), self.row(FIX_CLEAN, "entry_got", "ur-Latn")]
+        said = {}
+        for name, fn in (("gate", self.gate), ("leak", self.leak)):
+            _, out = fn(lines)
+            said[name] = sorted(l for l in out.splitlines() if "(D37)" in l)
+        # the word copy (sealed), the edit copy (reserve), the heldout variant with its own label (refused) and with another (reported)
+        self.assertEqual(len(said["gate"]), 4, said["gate"])
+        self.assertEqual(sum("LEAKAGE" in l for l in said["gate"]), 1)
+        self.assertEqual(said["gate"], said["leak"])
+
+    def test_d37_one_function_and_no_copied_threshold_in_the_gate_or_the_ledger(self):
+        ledger = (ROOT / "scripts/hudhud_claude_input_ledger.py").read_text(encoding="utf-8")
+        cycle = (ROOT / "scripts/hudhud_cycle.py").read_text(encoding="utf-8")
+        for name, src in (("hudhud_cycle.py", cycle), ("hudhud_claude_input_ledger.py", ledger)):
+            self.assertIn("leak_extra_hits(", src, name)
+            self.assertNotIn("leak_rules(", src.replace("hudhud_sets.leak_rules", ""), name)    # no second rule evaluator
+            self.assertNotIn("leak_hits(", src, name)
+            self.assertIsNone(re.search(r"^\s*\w*(JACCARD|SIMILARITY|_LEAK_EDIT\w*)\s*=|_edit_distance_within|LEAK_(WORD|EDIT)", src, re.M),
+                              f"{name} defines or copies a leak threshold")
 
 
 class Verdict(unittest.TestCase):
