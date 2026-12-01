@@ -53,7 +53,7 @@ Tags: [V: file] = read or measured in the repo on 1 Dec 2026. [A] = assumption (
 | Time words | kind `time` | `aaj subah`, `kal`, `parso`, `pichhle hafte`, `agle hafte`, `Friday`... each with `tense` = past / future / either | Past-only words go only with DONE (and NEGATED/QUESTION/CONDITIONAL), future-only with FUTURE (and the same three); `either` words ("kal", "parso") only when the frame text already holds a tense-marked verb, never alone [V: docs/hudhud-annotation-guide.md section 3 says a no-verb "kal" is a guess]. A pair whose two frames differ in the tense verb (dega / diya) takes only `either` words or none |
 | Channel words | kind `channel` | jazzcash, easypaisa, bank transfer, cheque, "bank mein jama"; English "jazzcash", "easypaisa", "bank transfer", "cheque" | Wallet words [A] (plan section 1b says "wallet words [A]") |
 | Variants | kind `variant` | spelling variants for the K7 noise layer (rupay/rupaye, paise/paisay/pese, par/pe, jazzcash/jazz cash, hisaab/hisab) | `source = own` only in v1 (the Dakshina rule below) |
-| Excluded situations | `docs/hudhud-k2-excluded-situations.txt` (optional) | one situation tag per line, TAGS ONLY, written by the owner after the comparison of section 7b | The generator drops every row whose `situation` is listed; this is the only way exam knowledge reaches K2, and it carries no sentence |
+| Excluded situations | `docs/hudhud-k2-excluded-situations.txt` (optional; git-ignored, owner-only, never committed) | one situation tag per line, TAGS ONLY, written by the owner after the comparison of section 7b | The generator drops every row whose `situation` is listed; this is the only way exam knowledge reaches K2, and it carries no sentence |
 | Seed | CLI `--seed` | integer, default 20261201 [A] | Section 6 |
 
 **Dakshina and any other share-alike or in-house-only source (D36d; `docs/k3-k4-source-check-01dec2026.md` section 2(4)).**
@@ -358,7 +358,7 @@ exact format is read then].
 | `docs/hudhud-k1-frames.tsv` | the owner's frames typed up (rights RS-35) |
 | `docs/hudhud-k3-frames-approved.tsv` | optional: K3 frames the owner approved |
 | `docs/hudhud-k2-lexicon.tsv` | names, amount forms, second-currency words, time words, channels, protected words, own spelling variants (every row `source = own`) |
-| `docs/hudhud-k2-excluded-situations.txt` | optional: situation tags to drop, from the owner's comparison |
+| `docs/hudhud-k2-excluded-situations.txt` | optional, git-ignored and owner-only: situation tags to drop, from the owner's comparison |
 | `build/hudhud-k2/` | the outputs of section 7 (not committed) |
 
 ```

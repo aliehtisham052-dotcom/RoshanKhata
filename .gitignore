@@ -32,3 +32,15 @@ keystore_base64.txt
 
 __pycache__/
 *.pyc
+
+# Exam material never enters the repository (audit 1 Dec 2026, M1/M2): sealed Test A, the reserve set R, the owner's
+# 50-situation file and the owner's excluded-situation tags stay outside git. Data-extension patterns only, so code
+# files such as SealedChunks.kt (a real source file) are not caught on case-insensitive Windows checkouts.
+/sealed/
+/reserve/
+**/test-a-situations*.tsv
+**/*sealed*.tsv
+**/*sealed*.csv
+**/*reserve*.tsv
+**/*reserve*.csv
+docs/hudhud-k2-excluded-situations.txt
