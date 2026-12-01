@@ -439,6 +439,109 @@ def _grams(k):
     return {b[i:i + 3] for i in range(len(b) - 2)} if len(b) >= 3 else {b}
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# The leak rules of D37 (K2 design TODO-4, test T22): one function, so the gate, the ledger and `gate --leak-only` cannot drift.
+
+LEAK_WORD_JACCARD = 0.80   # word-set Jaccard of two near_key texts
+LEAK_EDIT_SIMILARITY = 0.85   # 1 - Levenshtein / the longer length, on two near_key texts
+_LEAK_EDIT_NUM, _LEAK_EDIT_DEN = 17, 20   # 0.85 as an integer ratio: no floating-point edge at exactly 0.85
+
+
+def _edit_distance_within(a, b, limit):
+    """The Levenshtein distance of a and b when it is <= limit, else limit + 1 (banded rows: cost O(len * limit))."""
+    if abs(len(a) - len(b)) > limit:
+        return limit + 1
+    if len(a) < len(b):
+        a, b = b, a
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        lo, hi = max(1, i - limit), min(len(b), i + limit)
+        cur = [limit + 1] * (len(b) + 1)
+        cur[0] = i if i <= limit else limit + 1
+        for j in range(lo, hi + 1):
+            cost = 0 if ca == b[j - 1] else 1
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost, limit + 1)
+        if min(cur[max(0, lo - 1):hi + 1]) > limit:
+            return limit + 1
+        prev = cur
+    return min(prev[len(b)], limit + 1)
+
+
+def _leak_prep_uncached(k):
+    return k, _grams(k), frozenset(k.split())
+
+
+_LEAK_PREP = {}
+
+
+def _leak_prep(k):
+    got = _LEAK_PREP.get(k)
+    if got is None:
+        got = _LEAK_PREP[k] = _leak_prep_uncached(k)
+    return got
+
+
+_NEAR_KEYS = {}
+
+
+def _nk(text):
+    k = _NEAR_KEYS.get(text)
+    if k is None:
+        k = _NEAR_KEYS[text] = near_key(text)
+    return k
+
+
+def leak_rules(key_a, key_b):
+    """Which of the three leak rules fire on two near_key texts: {char3, word, edit} as booleans.
+    char3: Jaccard of the 3-grams (_grams) >= NEAR_JACCARD (D26); word: Jaccard of the word sets >= 0.80; edit: character
+    edit similarity 1 - Levenshtein / the longer length >= 0.85 (D37). Two identical non-empty texts fire all three; an
+    empty text fires none."""
+    off = {"char3": False, "word": False, "edit": False}
+    if not key_a or not key_b:
+        return off
+    if key_a == key_b:
+        return {"char3": True, "word": True, "edit": True}
+    _, ga, wa = _leak_prep(key_a)
+    _, gb, wb = _leak_prep(key_b)
+    inter = len(ga & gb)
+    char3 = inter / (len(ga) + len(gb) - inter) >= NEAR_JACCARD
+    inter_w = len(wa & wb)
+    word = inter_w / (len(wa) + len(wb) - inter_w) >= LEAK_WORD_JACCARD
+    longer = max(len(key_a), len(key_b))
+    limit = (longer * (_LEAK_EDIT_DEN - _LEAK_EDIT_NUM)) // _LEAK_EDIT_DEN   # largest d with (longer - d) / longer >= 0.85
+    edit = False
+    if abs(len(key_a) - len(key_b)) <= limit:
+        # Each edit spoils at most three 3-grams, so fewer shared grams than this cannot be within the limit.
+        if len(ga & gb) >= min(len(ga), len(gb)) - 3 * limit:
+            edit = _edit_distance_within(key_a, key_b, limit) <= limit
+    return {"char3": char3, "word": word, "edit": edit}
+
+
+def leak_hits(candidate_text, candidate_label, protected):
+    """The hits of one candidate sentence against protected sentences, by the three leak rules of D37.
+
+    [protected] is an iterable of (text, label, source_id); texts are folded with near_key here. A hit is a dict
+    {source_id, rules: [the rules that fired, of char3/word/edit], exact: bool (the folded texts are identical), action}.
+    action is "drop" when char3 fired (D26 / design step 6), or when only word/edit fired and the candidate's label equals the
+    protected label (a non-empty label on both sides); "report" for a word/edit-only hit with another label (an opposite-side
+    hard negative: a person decides). The protected text is never put in a result: only its source_id."""
+    ck = _nk(candidate_text)
+    hits = []
+    if not ck:
+        return hits
+    for text, label, source_id in protected:
+        pk = _nk(text)
+        fired = leak_rules(ck, pk)
+        rules = [r for r in ("char3", "word", "edit") if fired[r]]
+        if not rules:
+            continue
+        same = bool(candidate_label) and candidate_label == label
+        drop = "char3" in rules or same
+        hits.append({"source_id": source_id, "rules": rules, "exact": ck == pk,
+                     "action": "drop" if drop else "report"})
+    return hits
+
+
 def _family(r):
     return {"train": "train", "heldout": "heldout", "owner": "owner", "review": "review"}.get(r["split"], r["split"])
 

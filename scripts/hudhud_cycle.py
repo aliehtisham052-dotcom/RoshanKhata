@@ -6,6 +6,12 @@ scripts/hudhud_cycle.sh is the one command; it calls this file for the steps tha
     python3 -I scripts/hudhud_cycle.py gate --additions F --out DIR [--next-key] [--sealed DIR] [--allow-word W ...]
         steps 3-4: the quality gate on the NEW bank sentences, then the candidate tree and bank in DIR (never the repository).
         Exit 0 ready to learn, 3 no change (nothing to learn), 1 refused (the reasons are printed and in DIR/gate.txt).
+    python3 -I scripts/hudhud_cycle.py gate --leak-only --additions F --out DIR [--sealed DIR] [--reserve DIR] [--allow-word W ...]
+        the LEAK CHECK ALONE, for bank and non-bank rows alike (K2 design 4b, TODO-1, test T18): columns, language, name, phone, script,
+        the exact and near (3-gram, and D37's word and edit rules) checks against the held-out, owner and review sets and the --sealed
+        and --reserve folders (outside the repository; ids and file:line only, never a sentence). It reads no meaning (a non-bank row's
+        label is its own), builds no candidate and writes only DIR/gate-leak-only.txt. Exit 0 clean, 1 refused. A word/edit-only hit
+        against a protected row with another label is REPORTED (printed), not refused (D37).
     python3 -I scripts/hudhud_cycle.py verdict --out DIR
         step 10's decision from what the Java steps wrote: SHIP (exit 0) or NO-SHIP (exit 1), every reason said; DIR/verdict.md.
     python3 -I scripts/hudhud_cycle.py apply --out DIR
@@ -215,6 +221,8 @@ def gate(argv):
     next_key = "--next-key" in argv
     allowed = ALLOWED_WORDS | set(_args(argv, "--allow-word"))
     sealed = _arg(argv, "--sealed")
+    reserve = _arg(argv, "--reserve")
+    leak_only = "--leak-only" in argv
     if out.resolve() == ROOT or ROOT not in out.resolve().parents or "build" not in out.resolve().relative_to(ROOT).parts:
         print(f"gate: --out must be a folder under {ROOT / 'build'} (the cycle never writes the repository before --apply)")
         return 2
@@ -241,7 +249,7 @@ def gate(argv):
         if not text:
             problems.append(f"{where}: empty sentence")
             continue
-        if meaning not in engine.meanings:
+        if meaning not in engine.meanings and not leak_only:
             problems.append(f"{where}: meaning '{meaning}' is not in Hudhud.kt's meaning table")
         if lang in sets.SCRIPT_OF and sets.SCRIPT_OF[lang] not in sets.scripts_of(sets.PLACEHOLDER.sub("", text)):
             problems.append(f"{where}: a {lang} sentence with no {sets.SCRIPT_OF[lang]} letter")
@@ -258,7 +266,7 @@ def gate(argv):
         if k in measured:
             m = measured[k]
             problems.append(f"{where}: LEAKAGE: it is a {m['split']} sentence ({m['source']}): a set measured is never learnt")
-        elif k in bank_meaning:
+        elif k in bank_meaning and not leak_only:
             if bank_meaning[k] != meaning:
                 problems.append(f"{where}: label conflict: the bank already has it as '{bank_meaning[k]}'")
             else:
@@ -270,8 +278,9 @@ def gate(argv):
     add_recs = [{"id": f"add-{n}", "text": t, "split": "train", "source": f"additions:{n}"}
                 for n, _, _, t, _, _ in rows if t]
     others = [r for r in recs if r["split"] in ("heldout", "owner", "review")]
-    if sealed:
-        others += sets.sealed_records(sealed)
+    for folder, kind in ((sealed, "sealed"), (reserve, "reserve")):
+        if folder:
+            others += [dict(r, kind=kind) for r in sets.sealed_records(folder)]
     near = 0
     for a, b, jac in sets.near_duplicates(add_recs + others):
         fam = {sets._family(a), sets._family(b)}
@@ -279,11 +288,34 @@ def gate(argv):
             continue
         add, other = (a, b) if sets._family(a) == "train" else (b, a)
         near += 1
-        shown = f"sealed {other['source']} (not shown: plan Never 9)" if sets._family(other) == "sealed" else \
+        shown = f"{other.get('kind', 'sealed')} {other['source']} (not shown: plan Never 9)" if sets._family(other) == "sealed" else \
             f"{other['source']} '{other['text']}'"
         problems.append(f"{add['source']}: LEAKAGE: near-duplicate ({jac:.2f}) of {shown}: one sentence family, one set (step 4)")
 
+    reported = []
+    if leak_only:
+        # D37's two further rules (word Jaccard, edit similarity) on the same protected sets; the 3-gram hits are refused above.
+        protected = [(r["text"], r.get("meaning") if r["split"] == "heldout" else None, r["source"]) for r in others
+                     if r["split"] != "sealed"] + \
+                    [(r["text"], None, f"{r['kind']} {r['source']}") for r in others if r["split"] == "sealed"]
+        for n, lang, meaning, text, source, cls in rows:
+            for h in sets.leak_hits(text, meaning, protected):
+                if "char3" in h["rules"]:
+                    continue
+                line = f"additions:{n}: {'+'.join(h['rules'])} rule hit on {h['source_id']} (D37)"
+                if h["action"] == "drop":
+                    problems.append(f"{line}: LEAKAGE: the same label, drop the row")
+                else:
+                    reported.append(f"{line}: REPORT: another label, a person decides (not a refusal)")
     out.mkdir(parents=True, exist_ok=True)
+    if leak_only:
+        # Nothing of a bank run in DIR is touched: no candidate is built, only the leak result is written.
+        lines = [f"leak-only: {len(rows)} sentences from {additions}; near-duplicates of measured, sealed or reserve sentences: {near}"]
+        lines += reported
+        lines += problems + ([f"LEAK CHECK REFUSED: {len(problems)} problem(s)"] if problems else ["leak check clean"])
+        (out / "gate-leak-only.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print("\n".join(lines))
+        return 1 if problems else 0
     # Nothing of an earlier run may be read as this one's (lesson 131, BC-273's class).
     for p in [out / n for n in ("figures.tsv", "verdict.md", "junit.txt", "calibration.md", "calibration-summary.txt", "gate.json",
                                 "sense-candidate.bin", "cycle-manifest.tsv", "compare", "res", "root")] + list(out.glob("rows-*.tsv")):

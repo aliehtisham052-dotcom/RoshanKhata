@@ -7,7 +7,9 @@ before and after and must not move. Invented sentences only ({NAME}/{ITEM}, less
 import importlib.util
 import io
 import json
+import random
 import shutil
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -24,6 +26,7 @@ def _load(name):
 
 
 C = _load("hudhud_cycle")
+SETS = _load("hudhud_sets")
 WATCHED = [ROOT / "shared/src/jvmSharedTest/resources/hudhud/bank.tsv", ROOT / "app/src/main/assets/hudhud/sense.bin",
            ROOT / "docs/hudhud-bank-additions.tsv", ROOT / "scripts/gen_hudhud_bank.py"] + \
           sorted((ROOT / "shared/hudhud/more").glob("*.tsv"))
@@ -132,6 +135,190 @@ class Gate(unittest.TestCase):
         f.write_text("", encoding="utf-8")
         with redirect_stdout(io.StringIO()):
             self.assertEqual(C.gate(["--additions", str(f), "--out", str(ROOT / "docs")]), 2)
+
+
+# Invented fixture sentences (no real, sealed or reserve sentence; the "sealed" and "reserve" folders are made in a temp dir
+# outside the repository, as the real ones are).
+FIX_SEALED = "beech ke mahine ka bijli bill bhi dukaan ke khate mein likh dena abhi"
+FIX_SEALED_NEAR = "beech ke mahine ka bijli bill bhi dukaan ke khate mein likh dena abhee"
+FIX_RESERVE = "parsoon shaam wali pachaas kilo ki bori wapas aa gayi thi godam mein"
+FIX_RESERVE_NEAR = "parsoon shaam wali pachaas kilo ki bori wapas aa gayi thi godam main"
+FIX_CLEAN = "mehmaano ke liye chai ka intezam kal subah sab se pehle karna hai"
+
+
+def _levenshtein(a, b):
+    prev = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        cur = [i]
+        for j, y in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[-1] + 1, prev[j - 1] + (x != y)))
+        prev = cur
+    return prev[-1]
+
+
+class LeakRules(unittest.TestCase):
+    """T22 (K2 design 12.1, TODO-4): the leak rules of D37 in hudhud_sets.leak_rules / leak_hits."""
+
+    def rules(self, a, b):
+        return SETS.leak_rules(SETS.near_key(a), SETS.near_key(b))
+
+    def test_t22_a_spelling_noise_copy_is_flagged_by_edit_only(self):
+        self.assertEqual(self.rules("total receivable", "total recievable"), {"char3": False, "word": False, "edit": True})
+
+    def test_t22_a_reordered_copy_is_flagged_by_word_not_by_3_gram_or_edit(self):
+        got = self.rules("kal subah dukaan par bijli ka bill jama karwana hai mujhe",
+                         "mujhe hai karwana jama bill ka bijli par dukaan subah kal")
+        self.assertEqual(got, {"char3": False, "word": True, "edit": False})
+
+    def test_t22_an_unrelated_sentence_is_not_flagged(self):
+        self.assertEqual(self.rules("total receivable", FIX_CLEAN), {"char3": False, "word": False, "edit": False})
+        self.assertEqual(self.rules(FIX_SEALED, FIX_CLEAN), {"char3": False, "word": False, "edit": False})
+        self.assertEqual(SETS.leak_hits(FIX_CLEAN, "x", [(FIX_SEALED, "x", "s:1"), (FIX_RESERVE, "x", "s:2")]), [])
+
+    def test_t22_names_and_digits_are_masked_before_comparing(self):
+        for a, b in (("ali ne 500 diye", "bashir ahmad ne 700 diye"), ("{NAME} ne 500 diye", "tariq butt ne 12 diye"),
+                     ("sugar 5 kilo", "urea 90 kilo")):
+            self.assertEqual(self.rules(a, b), {"char3": True, "word": True, "edit": True}, (a, b))
+        self.assertTrue(SETS.leak_hits("ali ne 500 diye", "to_get", [("{NAME} ne 3 diye", "to_get", "s:1")])[0]["exact"])
+
+    def test_t22_empty_texts_fire_nothing(self):
+        self.assertEqual(SETS.leak_rules("", ""), {"char3": False, "word": False, "edit": False})
+        self.assertEqual(SETS.leak_hits("", "x", [("anything here", "x", "s:1")]), [])
+
+    def test_t22_an_opposite_label_word_or_edit_hit_is_reported_not_dropped(self):
+        prot = [("kul lena hai", "to_get", "heldout:7")]
+        opp = SETS.leak_hits("kul dena hai", "to_give", prot)
+        self.assertEqual([(h["source_id"], h["rules"], h["action"]) for h in opp], [("heldout:7", ["edit"], "report")])
+        same = SETS.leak_hits("kul dena hai", "to_get", prot)
+        self.assertEqual([h["action"] for h in same], ["drop"])
+        # no label on the protected side (a sealed row): never "equal", so a word/edit-only hit is reported
+        self.assertEqual([h["action"] for h in SETS.leak_hits("kul dena hai", "to_get", [("kul lena hai", None, "sealed x:1")])],
+                         ["report"])
+
+    def test_t22_a_3_gram_hit_is_dropped_whatever_the_labels(self):
+        hits = SETS.leak_hits(FIX_SEALED_NEAR, "to_give", [(FIX_SEALED, "to_get", "sealed a.txt:3")])
+        self.assertEqual([(h["rules"], h["action"], h["exact"]) for h in hits], [(["char3", "word", "edit"], "drop", False)])
+        self.assertEqual(SETS.leak_hits(FIX_SEALED, None, [(FIX_SEALED, None, "x:1")])[0]["exact"], True)
+
+    def test_t22_a_result_carries_the_source_id_never_the_protected_text(self):
+        hits = SETS.leak_hits(FIX_SEALED_NEAR, "a", [(FIX_SEALED, "a", "sealed a.txt:3")])
+        self.assertEqual(set(hits[0]), {"source_id", "rules", "exact", "action"})
+        self.assertNotIn("bijli", json.dumps(hits))
+
+    def test_t22_the_banded_edit_distance_equals_the_plain_one(self):
+        rnd = random.Random(7)
+        alphabet = "abc d"
+        for _ in range(3000):
+            a = "".join(rnd.choice(alphabet) for _ in range(rnd.randint(0, 12)))
+            b = list(a)
+            for _ in range(rnd.randint(0, 4)):
+                op = rnd.random()
+                if b and op < 0.4:
+                    b[rnd.randrange(len(b))] = rnd.choice(alphabet)
+                elif op < 0.7:
+                    b.insert(rnd.randint(0, len(b)), rnd.choice(alphabet))
+                elif b:
+                    del b[rnd.randrange(len(b))]
+            b, limit = "".join(b), rnd.randint(0, 5)
+            d = _levenshtein(a, b)
+            self.assertEqual(SETS._edit_distance_within(a, b, limit), d if d <= limit else limit + 1, (a, b, limit))
+
+    def test_t22_the_edit_rule_is_exactly_085(self):
+        # 20 characters, 3 edits: 17/20 = 0.85 fires; 4 edits: 0.80 does not
+        base = "abcdefghijklmnopqrst"
+        self.assertTrue(SETS.leak_rules(base, "abXdeYghijklmnoZqrst")["edit"])
+        self.assertFalse(SETS.leak_rules(base, "abXdeYghijklmnoZqrsW")["edit"])
+
+
+class LeakOnly(unittest.TestCase):
+    """T18 + TODO-1: `gate --leak-only` leak-checks non-bank rows (a meaning that is no bank label) as it does bank rows."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.before = {p: p.read_bytes() for p in WATCHED}
+        cls.tmp = Path(tempfile.mkdtemp())     # outside the repository, as the owner's folders are
+        (cls.tmp / "sealed").mkdir()
+        (cls.tmp / "reserve").mkdir()
+        (cls.tmp / "sealed/s.txt").write_text(FIX_SEALED + "\n", encoding="utf-8")
+        (cls.tmp / "reserve/r.tsv").write_text("id\tsentence\nR1\t" + FIX_RESERVE + "\n", encoding="utf-8")
+        held = [l.split("\t") for l in (ROOT / "shared/src/jvmSharedTest/resources/hudhud/heldout.tsv").read_text(encoding="utf-8").splitlines()]
+        cls.measured = next(h[2] for h in held if h[0] == "ur-Latn" and len(h[2].split()) >= 6)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+        for p, b in cls.before.items():
+            assert p.read_bytes() == b, f"the cycle's tests changed {p}"
+        shutil.rmtree(OUT, ignore_errors=True)
+
+    def leak(self, lines, *extra):
+        return run_gate(lines, "--leak-only", "--sealed", str(self.tmp / "sealed"), "--reserve", str(self.tmp / "reserve"), *extra)
+
+    def row(self, text, meaning="nonbank_label", source="synthetic"):
+        return f"ur-Latn\t{meaning}\t{text}\t{source}\tk2:test;label=owner"
+
+    def test_leak_only_refuses_near_copy(self):
+        for what, text, why in (("measured", self.measured, "measured"), ("sealed", FIX_SEALED_NEAR, "sealed"),
+                                ("reserve", FIX_RESERVE_NEAR, "reserve")):
+            rc, said = self.leak([self.row(text)])
+            self.assertEqual(rc, 1, f"{what} was not refused:\n{said}")
+            self.assertIn("LEAKAGE", said, what)
+            self.assertIn(why, said, what)
+            self.assertNotIn("bijli", said, "a sealed sentence was echoed")
+            self.assertNotIn("godam", said, "a reserve sentence was echoed")
+
+    def test_leak_only_passes_a_clean_non_bank_row_and_names_only_the_leaking_ones(self):
+        rc, said = self.leak([self.row(FIX_CLEAN)])
+        self.assertEqual(rc, 0, said)
+        self.assertIn("leak check clean", said)
+        rc, said = self.leak([self.row(FIX_CLEAN), self.row(FIX_SEALED_NEAR), self.row(FIX_RESERVE_NEAR), self.row(self.measured)])
+        self.assertEqual(rc, 1, said)
+        self.assertNotIn("additions:1:", said)              # the clean row is not named; the other three are
+        for n in (2, 3, 4):
+            self.assertIn(f"additions:{n}:", said)
+
+    def test_the_bare_gate_refuses_a_non_bank_row_for_its_meaning_not_as_a_leak(self):
+        rc, said = run_gate([self.row(FIX_CLEAN)])
+        self.assertEqual(rc, 1, said)
+        self.assertIn("meaning 'nonbank_label' is not in Hudhud.kt's meaning table", said)
+        self.assertNotIn("LEAKAGE", said)
+
+    def test_leak_only_keeps_the_name_phone_and_script_checks_but_not_the_meaning_check(self):
+        cases = {"name": self.row("Kareem ne kal raat paanch sau diye the"),
+                 "phone": self.row("mera number 0345 1234567 hai kal raat"),
+                 "script": "ur\tnonbank_label\tkal raat paanch sau diye the\tsynthetic\tk2:test;label=owner",
+                 "columns": "ur-Latn\tnonbank_label\tkal raat paanch sau diye the"}
+        for what, line in cases.items():
+            rc, said = self.leak([line])
+            self.assertEqual(rc, 1, f"{what} was not refused:\n{said}")
+        rc, said = self.leak([self.row(FIX_CLEAN, meaning="")])
+        self.assertEqual(rc, 0, said)
+
+    def test_leak_only_reports_a_word_or_edit_only_hit_on_a_sealed_row_without_refusing(self):
+        (self.tmp / "sealed/t.txt").write_text("total receivable\n", encoding="utf-8")
+        try:
+            rc, said = run_gate(["en\tnonbank_label\ttotal recievable\tsynthetic\tk2:test;label=owner"], "--leak-only",
+                                "--sealed", str(self.tmp / "sealed"))
+            self.assertEqual(rc, 0, said)
+            self.assertIn("REPORT", said)
+            self.assertIn("edit rule hit on sealed t.txt:1", said)
+            self.assertNotIn("receivable", said)
+        finally:
+            (self.tmp / "sealed/t.txt").unlink()
+
+    def test_leak_only_builds_no_candidate_and_keeps_a_bank_runs_files(self):
+        rc, said = run_gate(["ur-Latn\tentry_got\t{NAME} ne parson 735 jama karwaye the shaam ko\tsynthetic\tcycle-test"])
+        self.assertEqual(rc, 0, said)
+        gate_json = (OUT / "run/gate.json").read_bytes()
+        rc, said = self.leak([self.row(FIX_CLEAN)])
+        self.assertEqual(rc, 0, said)
+        self.assertEqual((OUT / "run/gate.json").read_bytes(), gate_json)
+        self.assertTrue((OUT / "run/gate-leak-only.txt").exists())
+        self.assertTrue((OUT / "run/res/hudhud/bank.tsv").exists())
+
+    def test_leak_only_on_an_empty_file_is_clean(self):
+        rc, said = self.leak([])
+        self.assertEqual(rc, 0, said)
 
 
 class Verdict(unittest.TestCase):

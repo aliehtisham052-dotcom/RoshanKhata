@@ -1,0 +1,239 @@
+kind	language	form	value	tense	family	source	note
+amount	ur-Latn	500	500		digits	own	
+amount	ur-Latn	750	750		digits	own	
+amount	ur-Latn	1500	1500		digits	own	
+amount	ur-Latn	1,500	1500		digits	own	
+amount	ur-Latn	2000	2000		digits	own	
+amount	ur-Latn	3200	3200		digits	own	
+amount	ur-Latn	12000	12000		digits	own	
+amount	ur-Latn	45,000	45000		digits	own	
+amount	ur-Latn	5k	5000		k	own	
+amount	ur-Latn	3k	3000		k	own	
+amount	ur-Latn	12k	12000		k	own	
+amount	ur-Latn	40k	40000		k	own	
+amount	ur-Latn	5 hazar	5000		hazar	own	
+amount	ur-Latn	paanch hazar	5000		hazar	own	
+amount	ur-Latn	dhai hazar	2500		hazar	own	
+amount	ur-Latn	do hazar	2000		hazar	own	
+amount	ur-Latn	10 hazar	10000		hazar	own	
+amount	ur-Latn	dedh hazar	1500		hazar	own	
+amount	ur-Latn	teen hazar	3000		hazar	own	
+amount	ur-Latn	2 lakh	200000		lakh	own	
+amount	ur-Latn	do lakh	200000		lakh	own	
+amount	ur-Latn	sawa lakh	125000		lakh	own	
+amount	ur-Latn	1 lakh	100000		lakh	own	
+amount	ur-Latn	dedh lakh	150000		lakh	own	
+amount	ur-Latn	teen lakh	300000		lakh	own	
+amount	ur-Latn	paanch sau	500		words	own	
+amount	ur-Latn	saat sau	700		words	own	
+amount	ur-Latn	dhai sau	250		words	own	
+amount	ur-Latn	teen sau	300		words	own	
+amount	ur-Latn	aath sau	800		words	own	
+amount	en	500	500		digits	own	
+amount	en	750	750		digits	own	
+amount	en	1500	1500		digits	own	
+amount	en	5,000	5000		digits	own	
+amount	en	2000	2000		digits	own	
+amount	en	12000	12000		digits	own	
+amount	en	5k	5000		k	own	
+amount	en	3k	3000		k	own	
+amount	en	12k	12000		k	own	
+amount	en	5 thousand	5000		thousand	own	
+amount	en	two thousand	2000		thousand	own	
+amount	en	3 thousand	3000		thousand	own	
+amount	en	ten thousand	10000		thousand	own	
+amount	en	2 lakh	200000		lakh	own	
+amount	en	1 lakh	100000		lakh	own	
+amount	en	3 lakh	300000		lakh	own	
+amount	en	five hundred	500		words	own	
+amount	en	seven hundred	700		words	own	
+amount	en	three hundred	300		words	own	
+currency2	ur-Latn	dollar				own	
+currency2	ur-Latn	riyal				own	
+currency2	ur-Latn	dirham				own	
+currency2	en	dollars				own	
+currency2	en	riyals				own	
+currency2	en	dirhams				own	
+currency2	en	dollar				own	
+currency2	en	riyal				own	
+currency2	en	dirham				own	
+time	ur-Latn	aaj subah		either	phrase	own	
+time	ur-Latn	kal		either	phrase	own	
+time	ur-Latn	parso		either	phrase	own	
+time	ur-Latn	kal shaam		either	phrase	own	
+time	ur-Latn	jumme ko		either	phrase	own	
+time	ur-Latn	pichhle hafte		past	phrase	own	
+time	ur-Latn	guzishta mahine		past	phrase	own	
+time	ur-Latn	do din pehle		past	phrase	own	
+time	ur-Latn	agle hafte		future	phrase	own	
+time	ur-Latn	agle mahine		future	phrase	own	
+time	ur-Latn	do din baad		future	phrase	own	
+time	en	yesterday		past	phrase	own	
+time	en	last week		past	phrase	own	
+time	en	two days ago		past	phrase	own	
+time	en	tomorrow		future	phrase	own	
+time	en	next week		future	phrase	own	
+time	en	next month		future	phrase	own	
+time	en	this morning		either	phrase	own	
+time	en	on friday		either	phrase	own	
+time	en	on monday		either	phrase	own	
+time	en	friday		either	day	own	after 'on' or 'by' in a frame
+time	en	monday		either	day	own	after 'on' or 'by' in a frame
+time	en	saturday		either	day	own	after 'on' or 'by' in a frame
+time	en	the fifth		either	day	own	after 'on' or 'by' in a frame
+channel	ur-Latn	jazzcash				own	
+channel	ur-Latn	easypaisa				own	
+channel	ur-Latn	bank transfer				own	
+channel	ur-Latn	cheque				own	
+channel	ur-Latn	online				own	
+channel	en	jazzcash				own	
+channel	en	easypaisa				own	
+channel	en	bank transfer				own	
+channel	en	cheque				own	
+channel	en	card				own	
+verb	ur-Latn	diye		DONE	any	own	
+verb	ur-Latn	de diye		DONE	any	own	
+verb	ur-Latn	bheje		DONE	any	own	
+verb	ur-Latn	diya		DONE	any	own	
+verb	ur-Latn	dega		FUTURE	any	own	
+verb	ur-Latn	de dega		FUTURE	any	own	
+verb	en	paid		DONE	any	own	
+verb	en	sent		DONE	any	own	
+verb	en	will pay		FUTURE	any	own	
+verb	en	will send		FUTURE	any	own	
+protected	ur-Latn	ne				own	
+protected	ur-Latn	ko				own	
+protected	ur-Latn	se				own	
+protected	ur-Latn	nahi				own	
+protected	ur-Latn	nahin				own	
+protected	ur-Latn	na				own	
+protected	ur-Latn	mat				own	
+protected	ur-Latn	diya				own	
+protected	ur-Latn	diye				own	
+protected	ur-Latn	di				own	
+protected	ur-Latn	liya				own	
+protected	ur-Latn	liye				own	
+protected	ur-Latn	li				own	
+protected	ur-Latn	kiya				own	
+protected	ur-Latn	dega				own	
+protected	ur-Latn	degi				own	
+protected	ur-Latn	dunga				own	
+protected	ur-Latn	dungi				own	
+protected	ur-Latn	denge				own	
+protected	ur-Latn	lega				own	
+protected	ur-Latn	lunga				own	
+protected	ur-Latn	hai				own	
+protected	ur-Latn	hain				own	
+protected	ur-Latn	tha				own	
+protected	ur-Latn	thi				own	
+protected	ur-Latn	the				own	
+protected	ur-Latn	hoga				own	
+protected	ur-Latn	hogi				own	
+protected	ur-Latn	lena				own	
+protected	ur-Latn	dena				own	
+protected	ur-Latn	lene				own	
+protected	ur-Latn	dene				own	
+protected	ur-Latn	milna				own	
+protected	ur-Latn	kya				own	
+protected	ur-Latn	kitna				own	
+protected	ur-Latn	kitne				own	
+protected	ur-Latn	kab				own	
+protected	ur-Latn	kaun				own	
+protected	ur-Latn	agar				own	
+protected	ur-Latn	to				own	
+protected	ur-Latn	main				own	
+protected	ur-Latn	maine				own	
+protected	ur-Latn	mujhe				own	
+protected	ur-Latn	usne				own	
+protected	ur-Latn	unhon				own	
+protected	ur-Latn	udhaar				own	
+protected	ur-Latn	qarz				own	
+protected	ur-Latn	baqi				own	
+protected	ur-Latn	wasool				own	
+protected	ur-Latn	wusool				own	
+protected	ur-Latn	adaigi				own	
+protected	ur-Latn	jama				own	
+protected	ur-Latn	?				own	
+protected	en	not				own	
+protected	en	no				own	
+protected	en	never				own	
+protected	en	n't				own	
+protected	en	gave				own	
+protected	en	give				own	
+protected	en	given				own	
+protected	en	paid				own	
+protected	en	pay				own	
+protected	en	will				own	
+protected	en	would				own	
+protected	en	did				own	
+protected	en	got				own	
+protected	en	owe				own	
+protected	en	owes				own	
+protected	en	received				own	
+protected	en	does				own	
+protected	en	how				own	
+protected	en	much				own	
+protected	en	if				own	
+protected	en	then				own	
+protected	en	i				own	
+protected	en	me				own	
+protected	en	he				own	
+protected	en	she				own	
+protected	en	they				own	
+protected	en	?				own	
+variant	ur-Latn	rupay			rupay	own	
+variant	ur-Latn	rupaye			rupay	own	
+variant	ur-Latn	rupee			rupay	own	
+variant	ur-Latn	paise			paise	own	
+variant	ur-Latn	paisay			paise	own	
+variant	ur-Latn	pese			paise	own	
+variant	ur-Latn	par			par	own	
+variant	ur-Latn	pe			par	own	
+variant	ur-Latn	jazzcash			jazzcash	own	
+variant	ur-Latn	jazz cash			jazzcash	own	
+variant	ur-Latn	hisaab			hisaab	own	
+variant	ur-Latn	hisab			hisaab	own	
+variant	ur-Latn	baad mein			baad mein	own	
+variant	ur-Latn	baadmein			baad mein	own	
+name	ur-Latn	zubrin				own	invented
+name	ur-Latn	kashvan				own	invented
+name	ur-Latn	tehmor				own	invented
+name	ur-Latn	danyral				own	invented
+name	ur-Latn	ruvan				own	invented
+name	ur-Latn	sefiq				own	invented
+name	ur-Latn	marzun				own	invented
+name	ur-Latn	hobel				own	invented
+name	ur-Latn	quvain				own	invented
+name	ur-Latn	jarrar				own	invented
+name	ur-Latn	fizon				own	invented
+name	ur-Latn	navrez				own	invented
+name	ur-Latn	lutmir				own	invented
+name	ur-Latn	oshan				own	invented
+name	ur-Latn	pervok				own	invented
+name	ur-Latn	sahvir				own	invented
+name	ur-Latn	tirmaz				own	invented
+name	ur-Latn	ubrin				own	invented
+name	ur-Latn	vahrun				own	invented
+name	ur-Latn	wazim				own	invented
+name	ur-Latn	yashif				own	invented
+name	ur-Latn	zohrin				own	invented
+name	ur-Latn	bilzan				own	invented
+name	ur-Latn	cemar				own	invented
+name	ur-Latn	durvez				own	invented
+name	ur-Latn	eshkan				own	invented
+name	ur-Latn	faryan				own	invented
+name	ur-Latn	gulzer				own	invented
+name	ur-Latn	hamvir				own	invented
+name	ur-Latn	iqvan				own	invented
+name	ur-Latn	jhelvin				own	invented
+name	ur-Latn	kirmaz				own	invented
+name	ur-Latn	lohran				own	invented
+name	ur-Latn	mehvar				own	invented
+name	ur-Latn	nuzair				own	invented
+name	ur-Latn	orqan				own	invented
+name	ur-Latn	pashim				own	invented
+name	ur-Latn	qadmir				own	invented
+name	ur-Latn	rehvan				own	invented
+name	ur-Latn	shazlo				own	invented
+name	ur-Latn	turhan				own	invented
+name	ur-Latn	uzmir				own	invented
