@@ -89,7 +89,7 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
   (paid; free only with synthetic text), DeepSeek API (paid per token, from a topped-up or granted balance; synthetic only; prompts may train, stored in China), DeepSeek-R1 MIT,
   Qwen3-0.6B / Qwen3-Embedding-0.6B Apache 2.0, Mistral Small 3.1 Apache 2.0, Llama 3.3 with naming conditions. Unclear: OpenAI
   consumer and API. No: Qwen2.5-3B. Anthropic: no formal written answer; Support chat and Support Center article read as allowing non-competing classifiers; owner approved CR-B (D25): Claude-written text as input examples only. Not legal advice.
-- Privacy: no written privacy review of the training data was found (ASSUMPTION: none exists). Network: `scripts/check_hudhud_offline.py`
+- Privacy: a written privacy review now exists (docs/hudhud-training-data-privacy-review-01dec2026.md, 1 Dec); it lists 3 critical risks that the owner must act on (name check on the owner/review sets, a scan before the sealed file is hashed, a full-history name check on his PC). Network: `scripts/check_hudhud_offline.py`
   exit 0, "46 engine files, no network package, type or call" (VERIFIED, static); no runtime network test during a text answer exists.
 
 ## 10. Open risks
@@ -113,7 +113,7 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 | P0-2 freeze record | PASS | `docs/g0-freeze-30nov2026.md`; versioning scheme decided (D28; version-model/guards/parser/unversioned rows in cycle-manifest.tsv, commit ca78815); the 5-seed report tool exists (scripts/hudhud_seed_report.py), the report itself is produced when P1 trains candidates |
 | P0-3 coverage map C1-C18 | OPEN | 355 classes mapped to areas and gates; C1-C18 undefined |
 | P0-4 label schema, 5 kinds | PASS (draft) | Written; 3 proposals await the owner's yes |
-| P0-5 Test A and R design | PASS (design and code); sealing waits | Quota, D24, 50 situations, by-name sealed reader and scoring evaluator (57 tests, independently reviewed, commits 69338f1) done; R design is in the test-a doc section F; the sealed file itself is written after G0 (D32: opens at G1) |
+| P0-5 Test A and R design | PASS (design and code); sealing waits | Quota, D24, 50 situations, by-name sealed reader and scoring evaluator (57 tests at 69338f1, independently reviewed; 92 tests since 7d4e5bf with --seal-check and per-script/per-tag blocks, independent review pending) done; R design is in the test-a doc section F; the sealed file itself is written after G0 (D32: opens at G1) |
 | P0-6 TradeVocab reuse | PASS | 25 trades, reuse path written (coverage map section 6) |
 | P0-7 owner dev set and baseline | OPEN | Old-list baseline PASS; the 70-100 real questions have not arrived |
 | P0-8 e5 INT8 size, tokenizer parity | FAIL | Not measured anywhere; the PC runbook is ready |
@@ -161,7 +161,7 @@ Source: GitHub Actions run 46566542548 (Android CI, branch kmp-desktop-16, commi
 
 State of the local commits (5 ahead of origin, none pushed): 156e673 docs, 44c92fd CI per-class summary step, c4da9b5 K2 tooling, 3d794af noise critical fix, 56706c7 review fixes, then the register rows BC-409..416.
 
-- BUILT AND SELF-TESTED, on invented fixtures only: K2 generator (`hudhud_k2_generate.py`, 25 self-tests, 0 skipped), noise layer (`hudhud_k2_noise.py`, 222,550 checks), token report (`hudhud_token_report.py`, 59 checks; the real tokenizer path is untested until the owner's PC), pairs label/parent rules, `gate --leak-only` (D37 rules). Unit-test scripts: 39 in `test_hudhud_cycle.py`, all green.
+- BUILT AND SELF-TESTED, on invented fixtures only: K2 generator (`hudhud_k2_generate.py`, 25 self-tests, 0 skipped), noise layer (`hudhud_k2_noise.py`, 222,550 checks), token report (`hudhud_token_report.py`, 59 checks; the real tokenizer path is untested until the owner's PC), pairs label/parent rules, `gate --leak-only` (D37 rules). Unit-test scripts: 47 in `test_hudhud_cycle.py`, all green.
 - REVIEWED: two independent Opus reviews (docs; tooling). One CRITICAL (ASR noise could flip a label by dropping or merging "nhi", pronouns, tense words) fixed with an allow-list and proven by a mutation; 6 medium and 5 low findings fixed.
 - REGISTER: BC-409..416 added with the guard and the test that holds each (the register checks names, not behaviour; each test was proven by planting the bug in a copy).
 - NOT DONE, stated plainly: the CI summary step has no repo test (it was run only on a temporary fixture); the section 4b measured-set check inside the generator, the step-6 stop rule, `--names literal` and K7b are not built; no sentence-level before/after write test exists (needs CI); test-level pass in CI stays INFERRED until the summary step has run once after a push.
