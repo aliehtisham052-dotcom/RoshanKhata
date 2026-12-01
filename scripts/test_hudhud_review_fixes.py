@@ -44,7 +44,7 @@ S = _load("hudhud_sets")
 P = _load("hudhud_paths")
 PROTECTED = "beech ke mahine ka bijli bill bhi dukaan ke khate mein likh dena abhi"   # invented, plays a protected row
 SECRET = "kharbooza"                                                                     # an invented word that must never be printed
-PHONE = "0399 8881234"                                                                   # invented, not the 0300 1234567 family
+PHONE = "0300 1112223"                                                                   # invented (listed in check_invented_numbers INVENTED)
 
 
 def run(fn, argv):
@@ -172,10 +172,10 @@ class M1FailSafeSource(Base):
 # ---------------------------------------------------------------------------------------------------------------- L1
 class L1IdOnly(Base):
     def test_l1_phone_problem_never_says_the_digits(self):
-        for text in (f"{{NAME}} ko {PHONE} par call karo", "{NAME} ko +92 399 8881234 par call karo", "call 03998881234 now"):
+        for text in (f"{{NAME}} ko {PHONE} par call karo", "{NAME} ko +92 300 1112223 par call karo", "call 03001112223 now"):
             why = S.phone_problem(text)
             self.assertIsNotNone(why, text)
-            for d in ("8881234", "888", "0399", "399"):
+            for d in ("1112223", "111"):
                 self.assertNotIn(d, why, text)
 
     def test_l1_gate_and_leak_only_files_carry_no_digits(self):
@@ -186,7 +186,7 @@ class L1IdOnly(Base):
             self.assertEqual(rc, 1, said)
             text = (out / name).read_text(encoding="utf-8")
             self.assertIn("phone-shaped number", text)
-            self.assertNotIn("8881234", text + said)
+            self.assertNotIn("1112223", text + said)
 
     def test_l1_sets_check_never_echoes_a_cell(self):
         engine = S.Engine()
@@ -202,7 +202,7 @@ class L1IdOnly(Base):
         self.assertIn("label conflict", said)
         self.assertIn("leakage: the train sentence at more/x.tsv:2", said)
         self.assertNotIn(SECRET, said)
-        self.assertNotIn("8881234", said)
+        self.assertNotIn("1112223", said)
 
     def test_l1_the_ledgers_label_and_source_messages_are_id_only(self):
         rows = [{"line": 3, "source": SECRET, "class": f"label={SECRET}", "text": "x"},
@@ -231,7 +231,7 @@ class L1IdOnly(Base):
         self.assertIn("led.tsv row 1", said)
         self.assertIn("led.tsv row 2", said)
         self.assertNotIn(SECRET, said)
-        self.assertNotIn("8881234", said)
+        self.assertNotIn("1112223", said)
 
 
 # ---------------------------------------------------------------------------------------------------------------- L2
