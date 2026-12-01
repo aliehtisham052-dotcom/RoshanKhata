@@ -9,6 +9,8 @@ import hashlib
 import importlib.util
 import io
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -572,6 +574,355 @@ class SealedReaderTests(unittest.TestCase):
     def test_log_files_are_not_read(self):
         recs = self.read({"s.tsv": ["id\tsentence", "S1\tAli ne diye"], "access.log": ["2026-12-01 hash ok"]})
         self.assertEqual(len(recs), 1)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# Per-tag / per-script / script_mismatch blocks (1 Dec 2026). Invented rows only.
+SGOLD_HEAD = GOLD_HEAD + "\tscript\ttag"
+SGOLD = [GOLD[0] + "\tLatn\tdirect;short", GOLD[1] + "\tLatn\tdirect", GOLD[2] + "\tLatn\tnegation",
+         GOLD[3] + "\tDeva\tscript_mismatch;voice_error", GOLD[4] + "\tArab\t-"]
+
+
+class TagScriptBlockTests(unittest.TestCase):
+    def test_per_script_block(self):
+        code, out, _ = run(SGOLD, PERFECT, gold_head=SGOLD_HEAD)
+        self.assertEqual(code, 0)
+        self.assertIn("per script (3 script(s); counts and ids only):", out)
+        self.assertIn("  Arab: rows 1, accuracy 1/1", out)
+        self.assertIn("  Deva: rows 1, accuracy 1/1", out)
+        self.assertIn("  Latn: rows 3, accuracy 3/3 (no percentage: n < 300), hard-zero ids: none", out)
+        self.assertIn("hard-zero errors 0/3, rule of three 3/3 (no percentage: n < 300) (per sentence; cards cluster)", out)
+
+    def test_per_tag_block_counts_a_row_in_each_of_its_tags(self):
+        _, out, _ = run(SGOLD, PERFECT, gold_head=SGOLD_HEAD)
+        self.assertIn("per tag (5 tag(s); a row with several tags is counted in each; counts and ids only):", out)
+        self.assertIn("  direct: rows 2,", out)
+        self.assertIn("  short: rows 1,", out)
+        self.assertIn("  voice_error: rows 1,", out)
+        self.assertIn("  negation: rows 1,", out)
+        self.assertIn("rows with no tag (left out of this block): 1", out)
+
+    def test_tag_block_shows_hard_zero_ids_and_no_bound_for_a_bad_tag(self):
+        p = [pred("T1", "customer paid the shop money today in cash", "to_give", "500", "Ali")] + PERFECT[1:]
+        code, out, _ = run(SGOLD, p, gold_head=SGOLD_HEAD)
+        self.assertEqual(code, 1)
+        direct = [l for l in out.splitlines() if l.startswith("  direct:")][0]
+        self.assertIn("hard-zero ids: T1", direct)
+        self.assertIn("hard-zero errors 1/2", direct)
+        self.assertNotIn("rule of three", direct)
+        short = [l for l in out.splitlines() if l.startswith("  short:")][0]
+        self.assertIn("hard-zero ids: T1", short)
+        negation = [l for l in out.splitlines() if l.startswith("  negation:")][0]
+        self.assertIn("hard-zero errors 0/1, rule of three 3/1", negation)
+
+    def test_script_mismatch_block(self):
+        p = PERFECT[:3] + [pred("T4", "m", "to_give", "300", "Bilal"), PERFECT[4]]
+        code, out, _ = run(SGOLD, p, gold_head=SGOLD_HEAD)
+        self.assertEqual(code, 1)
+        block = out.split("script_mismatch side pass")[1]
+        self.assertIn("rows: 1 of 5", block)
+        self.assertIn("hard-zero ids: T4", block)
+        self.assertIn("by script: Deva 1", block)
+        # the overall figures are unchanged: the side-pass row is still inside them
+        self.assertIn("rows scored: 5", out)
+        self.assertIn("overall accuracy: 4/5", out)
+        self.assertIn("wrong side: 1/5; ids: T4", out)
+
+    def test_script_mismatch_block_with_no_such_rows(self):
+        gold = [l.replace("script_mismatch;voice_error", "direct") for l in SGOLD]
+        _, out, _ = run(gold, PERFECT, gold_head=SGOLD_HEAD)
+        self.assertIn("rows: 0 of 5", out)
+
+    def test_untagged_script_mismatch_is_listed(self):
+        # T5 is language en with script Arab and no script_mismatch tag; T4 is tagged and so not listed
+        _, out, _ = run(SGOLD, PERFECT, gold_head=SGOLD_HEAD)
+        self.assertIn("script differs from the language's expected script but no script_mismatch tag: 1; ids: T5", out)
+
+    def test_blocks_absent_without_the_columns(self):
+        _, out, _ = run(GOLD, PERFECT)
+        for needle in ("per script", "per tag", "script_mismatch side pass"):
+            self.assertNotIn(needle, out)
+
+    def test_only_tag_column_still_gives_the_mismatch_block(self):
+        gold = [l.rsplit("\t", 2)[0] + "\t" + l.rsplit("\t", 1)[1] for l in SGOLD]
+        _, out, _ = run(gold, PERFECT, gold_head=GOLD_HEAD + "\ttag")
+        self.assertIn("per tag", out)
+        self.assertNotIn("per script", out)
+        self.assertIn("script_mismatch side pass", out)
+
+    def test_not_decided_gives_no_bound_in_a_tag_line(self):
+        blank = [pred(r.split("\t")[0], "-", "-", "-", "-", "ACCEPT") for r in GOLD[:4]] + [PERFECT[4]]
+        code, out, _ = run(SGOLD, blank, gold_head=SGOLD_HEAD)
+        self.assertEqual(code, 1)
+        direct = [l for l in out.splitlines() if l.startswith("  direct:")][0]
+        self.assertIn("rule of three not given (hard-zero is NOT DECIDED)", direct)
+
+    def test_values_that_are_not_id_like_are_refused_and_not_echoed(self):
+        secret = "Ali ne 500 diye"
+        for head_extra, row_extra in (("\tscript\ttag", f"\tLatn\t{secret}"), ("\tscript\ttag", f"\t{secret}\tdirect")):
+            gold = [GOLD[0] + row_extra] + [g + "\tLatn\tdirect" for g in GOLD[1:]]
+            code, out, err = run(gold, PERFECT, gold_head=GOLD_HEAD + head_extra)
+            self.assertEqual(code, 2)
+            self.assertNotIn(secret, out + err)
+            self.assertNotIn("500", err)
+
+    def test_sentence_never_printed_in_new_blocks(self):
+        _, out, err = run(SGOLD, PERFECT, gold_head=SGOLD_HEAD)
+        for needle in ("Ali ne 500 diye", "Ahmad owes me", "kal Bilal", "Ali Ahmad ko diye", "Bilal paid"):
+            self.assertNotIn(needle, out + err)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# --seal-check (1 Dec 2026). A synthetic Test A file: 50 cards x 10 rows, per card owner 2 / second_human 3 / shopkeeper 2 / AI 3.
+SEAL_HEAD = ["id", "writer", "language", "sentence", "meaning", "person", "amount", "side", "source", "script", "card_id",
+             "family", "tag", "checked"]
+# (source, language, count per card): the 2 / 3 / 2 / 3 mix; second_human = 2 English + 1 Roman Urdu per card
+_MIX = [("owner", "ur-Latn", 2), ("second_human", "en", 2), ("second_human", "ur-Latn", 1), ("shopkeeper_voice", "ur-Latn", 2),
+        ("other_ai", "ur-Latn", 3)]
+
+
+def seal_rows():
+    """500 invented rows as a list of dicts (a fresh copy per call)."""
+    rows, i = [], 0
+    for card in range(1, 51):
+        for src, lang, k in _MIX:
+            for _ in range(k):
+                i += 1
+                rows.append({"id": f"S{i:04d}", "writer": f"w_{src}", "language": lang,
+                             "sentence": f"synthetic line {i} word{i} thing{i * 7}", "meaning": "m", "person": "-",
+                             "amount": "-", "side": "-", "source": src, "script": "Latn", "card_id": f"C{card:02d}",
+                             "family": "G", "tag": "direct", "checked": "y" if src == "other_ai" else "-"})
+    return rows
+
+
+def seal_text(rows, head=SEAL_HEAD):
+    return "\n".join(["\t".join(head)] + ["\t".join(r.get(c, "") for c in head) for r in rows]) + "\n"
+
+
+def run_seal(rows=None, head=SEAL_HEAD, raw=None, extra=()):
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "testa.tsv"
+        p.write_text(raw if raw is not None else seal_text(seal_rows() if rows is None else rows, head), encoding="utf-8")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = ev.main(["--seal-check", str(p), *extra])
+        return code, out.getvalue(), err.getvalue()
+
+
+def failed_rules(out):
+    return [l.split()[1].rstrip(":") for l in out.splitlines() if l.startswith("  FAIL ")]
+
+
+class SealCheckTests(unittest.TestCase):
+    def test_fixture_matches_the_documented_quota(self):
+        rows = seal_rows()
+        self.assertEqual(len(rows), 500)
+        for src, n in (("owner", 100), ("second_human", 150), ("shopkeeper_voice", 100), ("other_ai", 150)):
+            self.assertEqual(sum(r["source"] == src for r in rows), n)
+        self.assertEqual(sum(r["language"] == "en" for r in rows), 100)
+
+    def test_valid_file_passes(self):
+        code, out, err = run_seal()
+        self.assertEqual(code, 0, out + err)
+        self.assertTrue(out.rstrip().endswith("RESULT: SEAL-CHECK PASS"))
+        self.assertIn("rows: 500", out)
+        self.assertEqual(failed_rules(out), [])
+        self.assertIn("sha256: " + hashlib.sha256(seal_text(seal_rows()).encode()).hexdigest(), out)
+
+    def test_sentence_text_never_printed(self):
+        rows = seal_rows()
+        rows[3]["sentence"] = rows[4]["sentence"] = "SECRETWORD Ali ne diye"
+        rows[5]["sentence"] = ""
+        code, out, err = run_seal(rows)
+        self.assertEqual(code, 1)
+        self.assertNotIn("SECRETWORD", out + err)
+        self.assertNotIn("Ali ne diye", out + err)
+
+    # --- one planted defect per rule: that rule fails and no other rule does -------------------------------------------
+    def assertFailsAlone(self, rows, rule, head=SEAL_HEAD, raw=None):
+        code, out, err = run_seal(rows, head=head, raw=raw)
+        self.assertEqual(code, 1, out + err)
+        self.assertEqual(failed_rules(out), [rule], out)
+        self.assertIn(f"RESULT: SEAL-CHECK FAIL (1 failure(s))", out)
+        return out
+
+    def test_columns_rule(self):
+        head = [c for c in SEAL_HEAD if c != "checked"]
+        out = self.assertFailsAlone(seal_rows(), "columns", head=head)
+        self.assertIn("missing required column(s): checked", out)
+        out2 = self.assertFailsAlone(seal_rows(), "columns", head=[c for c in SEAL_HEAD if c not in ("source", "sentence")])
+        self.assertIn("source, sentence", out2.replace("sentence, source", "source, sentence"))
+
+    def test_fields_rule(self):
+        rows = seal_rows()
+        rows[10]["tag"] = ""
+        out = self.assertFailsAlone(rows, "fields")
+        self.assertIn("1 row(s) with an empty `tag`; lines 12", out)  # header is line 1, row index 10 is line 12
+
+    def test_fields_rule_each_required_field(self):
+        for col in ("id", "writer", "language", "script", "card_id", "family", "tag", "meaning", "person", "amount", "side"):
+            rows = seal_rows()
+            rows[0][col] = ""
+            code, out, _ = run_seal(rows)
+            self.assertEqual(code, 1, col)
+            self.assertIn("fields", failed_rules(out), col)
+            self.assertIn(f"`{col}`", out)
+
+    def test_quota_rule(self):
+        rows = seal_rows()
+        rows[0]["source"] = "shopkeeper_voice"  # owner 99, shopkeeper 101; language and AI untouched
+        out = self.assertFailsAlone(rows, "quota")
+        self.assertIn("owner 99/100", out)
+        self.assertIn("shopkeeper_voice 101/100", out)
+
+    def test_quota_rule_total_and_unknown_source(self):
+        rows = seal_rows()
+        extra = dict(rows[0], id="S9999", sentence="synthetic extra row")
+        code, out, _ = run_seal(rows + [extra])
+        self.assertEqual(code, 1)
+        self.assertIn("quota", failed_rules(out))
+        self.assertIn("total 501/500", out)
+        rows = seal_rows()
+        rows[0]["source"] = "claude"
+        code, out, _ = run_seal(rows)
+        self.assertIn("quota", failed_rules(out))
+        self.assertIn("unknown source", out)
+
+    def test_language_split_rule(self):
+        rows = seal_rows()
+        rows[0]["language"] = "en"  # an owner row: sources unchanged, 399 ur-Latn + 101 en
+        out = self.assertFailsAlone(rows, "language_split")
+        self.assertIn("ur-Latn 399/400", out)
+        self.assertIn("en 101/100", out)
+
+    def test_ai_share_rule_alone_at_function_level(self):
+        # In a file the quota fixes other_ai at exactly 150 of 500 (= the 30% cap), so any file that breaks the cap also breaks
+        # the quota; the rule itself is checked on its own here.
+        self.assertEqual(ev.seal_ai_share(150, 500), [])
+        self.assertEqual(ev.seal_ai_share(0, 0), [])
+        self.assertEqual([r for r, _ in ev.seal_ai_share(151, 500)], ["ai_share"])
+        self.assertEqual([r for r, _ in ev.seal_ai_share(31, 100)], ["ai_share"])
+
+    def test_ai_share_rule_in_a_file(self):
+        rows = seal_rows()
+        for r in [r for r in rows if r["source"] == "owner"][:10]:
+            r["source"], r["checked"] = "other_ai", "y"  # 160 of 500 = 32%
+        code, out, _ = run_seal(rows)
+        self.assertEqual(code, 1)
+        self.assertEqual(sorted(failed_rules(out)), ["ai_share", "quota"])
+        self.assertIn("160/500 = 32.0%", out)
+
+    def test_ai_checked_rule(self):
+        rows = seal_rows()
+        ai = [r for r in rows if r["source"] == "other_ai"]
+        ai[0]["checked"] = "-"
+        ai[1]["checked"] = ""
+        ai[2]["checked"] = "n"
+        out = self.assertFailsAlone(rows, "ai_checked")
+        self.assertIn("3 other_ai row(s) without checked=y", out)
+
+    def test_ai_checked_accepts_uppercase_y_and_ignores_other_sources(self):
+        rows = seal_rows()
+        [r for r in rows if r["source"] == "other_ai"][0]["checked"] = "Y"
+        [r for r in rows if r["source"] == "owner"][0]["checked"] = "n"
+        self.assertEqual(run_seal(rows)[0], 0)
+
+    def test_empty_sentence_rule(self):
+        rows = seal_rows()
+        rows[7]["sentence"] = "   "
+        out = self.assertFailsAlone(rows, "empty_sentence")
+        self.assertIn("lines 9", out)
+
+    def test_duplicate_sentence_rule(self):
+        rows = seal_rows()
+        rows[20]["sentence"] = rows[2]["sentence"]
+        out = self.assertFailsAlone(rows, "duplicate_sentence")
+        self.assertIn("22 / 4", out)
+
+    def test_duplicate_sentence_uses_fold_case_and_spacing(self):
+        rows = seal_rows()
+        rows[0]["sentence"] = "Ali ne 500 diye"
+        rows[1]["sentence"] = "  ALI   ne \uff15\uff10\uff10 diye "  # full-width digits, case, spacing
+        self.assertFailsAlone(rows, "duplicate_sentence")
+        rows = seal_rows()
+        rows[0]["sentence"] = "\u0639\u0644\u06cc 500"
+        rows[1]["sentence"] = "\u0639\u0644\u06cc\u200b \u0665\u0660\u0660"  # zero-width space, Arabic-Indic digits
+        self.assertFailsAlone(rows, "duplicate_sentence")
+
+    def test_two_empty_sentences_are_not_a_duplicate_pair(self):
+        rows = seal_rows()
+        rows[0]["sentence"] = rows[1]["sentence"] = ""
+        self.assertFailsAlone(rows, "empty_sentence")
+
+    def test_duplicate_id_rule(self):
+        rows = seal_rows()
+        rows[30]["id"] = rows[3]["id"]
+        out = self.assertFailsAlone(rows, "duplicate_id")
+        self.assertIn("lines 32", out)
+
+    def test_every_failure_is_listed_and_exit_is_non_zero(self):
+        rows = seal_rows()
+        rows[0]["tag"] = ""
+        rows[1]["sentence"] = ""
+        rows[3]["sentence"] = rows[4]["sentence"]
+        [r for r in rows if r["source"] == "other_ai"][0]["checked"] = "-"
+        code, out, _ = run_seal(rows)
+        self.assertEqual(code, 1)
+        self.assertEqual(sorted(failed_rules(out)), ["ai_checked", "duplicate_sentence", "empty_sentence", "fields"])
+        self.assertIn("RESULT: SEAL-CHECK FAIL (4 failure(s))", out)
+
+    # --- refusals and usage (exit 2), nothing echoed ---------------------------------------------------------------------
+    def test_refuses_a_file_inside_the_repository(self):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = ev.main(["--seal-check", str(HERE / "hudhud_testa_eval.py")])
+        self.assertEqual(code, 2)
+        self.assertIn("inside a git repository", err.getvalue())
+        self.assertEqual(out.getvalue(), "")
+
+    def test_refuses_bad_input(self):
+        head = "\t".join(SEAL_HEAD)
+        ragged = head + "\nS1\tSECRETWORD\n"
+        code, out, err = run_seal(raw=ragged)
+        self.assertEqual((code, out), (2, ""))
+        self.assertNotIn("SECRETWORD", err)
+        self.assertIn("RESULT: NOT DECIDED", err)
+        self.assertEqual(run_seal(raw="")[0], 2)
+        self.assertEqual(run_seal(raw=head + "\tid\n")[0], 2)  # duplicate header name
+        with tempfile.TemporaryDirectory() as d:
+            e = io.StringIO()
+            with contextlib.redirect_stderr(e):
+                self.assertEqual(ev.main(["--seal-check", str(Path(d) / "missing.tsv")]), 2)
+
+    def test_usage_errors(self):
+        for argv in (["--seal-check"], ["--seal-check", "a", "b"], ["--seal-check", "a", "--who", "x"],
+                     ["--seal-check", "a", "--ignore-meaning"], ["--seal-check", "a", "--access-log", "x.log"]):
+            e = io.StringIO()
+            with contextlib.redirect_stderr(e):
+                self.assertEqual(ev.main(argv), 2, argv)
+            self.assertIn("usage:", e.getvalue())
+
+    def test_two_positionals_without_the_flag_still_work_as_before(self):
+        code, out, _ = run(GOLD, PERFECT)
+        self.assertEqual(code, 0)
+        self.assertIn("RESULT: PASS", out)
+
+    def test_real_exit_codes_through_the_command_line(self):
+        script = str(HERE / "hudhud_testa_eval.py")
+        with tempfile.TemporaryDirectory() as d:
+            good, bad = Path(d) / "good.tsv", Path(d) / "bad.tsv"
+            good.write_text(seal_text(seal_rows()), encoding="utf-8")
+            rows = seal_rows()
+            rows[0]["sentence"] = ""
+            bad.write_text(seal_text(rows), encoding="utf-8")
+            r_good = subprocess.run([sys.executable, "-I", script, "--seal-check", str(good)], capture_output=True, text=True)
+            r_bad = subprocess.run([sys.executable, "-I", script, "--seal-check", str(bad)], capture_output=True, text=True)
+            r_ref = subprocess.run([sys.executable, "-I", script, "--seal-check", str(Path(d) / "nope.tsv")],
+                                   capture_output=True, text=True)
+        self.assertEqual(r_good.returncode, 0, r_good.stdout + r_good.stderr)
+        self.assertEqual(r_bad.returncode, 1)
+        self.assertIn("FAIL empty_sentence", r_bad.stdout)
+        self.assertEqual(r_ref.returncode, 2)
 
 
 if __name__ == "__main__":

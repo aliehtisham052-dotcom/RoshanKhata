@@ -68,6 +68,34 @@ Where the docs are ambiguous, the most conservative reading was taken:
     hard-zero count of 0 on the whole run.
 Not measured here (not sentence labels): write-without-Save and permission leak (gate-metrics sections 3 and 4).
 
+Optional sealed columns `script` (Latn / Arab / Deva) and `tag` (semicolon list, e.g. direct;negation;script_mismatch) add a
+per-script block, a per-tag block (a row with several tags counts in each) and a script_mismatch block (rows tagged script_mismatch
+reported apart; they stay inside the overall figures, which are unchanged; a row whose script is not its language's expected script
+but has no such tag is listed by id). The per-script and per-tag lines carry rows, accuracy, hard-zero ids and count, false
+accept / false clarify, and the rule-of-three bound per sentence for a group with no hard-zero error (3/n; no percentage below
+n = 300; rows cluster by card). Values must look like ids, as above.
+
+    python3 -I scripts/hudhud_testa_eval.py --seal-check TESTA.tsv
+Validates a Test A file BEFORE it is sealed (quota doc section A, D24). One file, no other option; the file must be outside the
+repository. Header columns by name; required: id writer language sentence meaning person amount side source script card_id family
+tag checked. Rules, each reported on its own line `FAIL <rule>: ...` (counts and file line numbers only, never a sentence):
+  columns            a required column is missing (the other rules are then not run)
+  fields             a row has an empty id / writer / language / source / script / card_id / family / tag / meaning / person /
+                     amount / side (write `-` where a sentence names no person, amount or side)
+  quota              rows per source = owner 100, second_human 150, shopkeeper_voice 100, other_ai 150, total 500; an empty or
+                     unknown source value is counted here
+  language_split     400 ur-Latn + 100 en in the whole file
+  ai_share           other_ai rows <= 30% of all rows
+  ai_checked         every other_ai row has checked=y
+  empty_sentence     no empty sentence cell
+  duplicate_sentence no two rows with the same sentence after hudhud_sets.fold, case and white-space folding
+  duplicate_id       no id twice
+Exit 0 = every rule passed (`RESULT: SEAL-CHECK PASS`); exit 1 = at least one failure (`RESULT: SEAL-CHECK FAIL (n failure(s))`,
+each listed); exit 2 = refused (file inside the repository, not a file, not UTF-8, ragged row, no or duplicate header).
+Not checked here: card layout (50x10 / 100x5), script totals, the near-duplicate leak check against training (the owner runs
+hudhud_sets.py --check --sealed --near-strict), the rights rows. A script_mismatch side pass must be a separate file: its rows
+would be counted against the quota.
+
 Tests: scripts/test_hudhud_testa_eval.py (invented rows only).
 """
 import hashlib
@@ -85,11 +113,21 @@ PRED_REQUIRED = ("id", "meaning", "side", "amount", "person", "decision")
 AMBIGUITIES = {"NONE", "PAYER_PAYEE", "PERSON", "AMOUNT", "STATUS", "CURRENCY", "OTHER"}
 MONEY_AMBIGUITIES = {"PAYER_PAYEE", "PERSON", "AMOUNT", "CURRENCY"}
 DECISIONS = {"ACCEPT": "ACCEPT", "CLARIFY": "CLARIFY", "NONE": "NONE", "REFUSE": "NONE"}
+SCRIPT_MISMATCH_TAG = "script_mismatch"
+EXPECTED_SCRIPT = {"ur-latn": "Latn", "en": "Latn"}  # quota doc section A: Latin 500; Arab / Deva only as the side pass
 SOURCES = ("owner", "second_human", "shopkeeper_voice", "other_ai")
 EMPTY = {"", "-", "none", "na", "n/a", "null"}
 ID_LIKE = re.compile(r"[A-Za-z0-9_.\-]{1,20}")
 WHO_OK = re.compile(r"[A-Za-z0-9_.\-]{1,40}")
 HEX64 = re.compile(r"[0-9a-fA-F]{64}")
+# --seal-check (quota doc section A, decision D24: 500 = 400 Roman Urdu + 100 English; owner 100, second person 150, shopkeepers'
+# voice 100, another AI 150; the AI cap is 30% of the total, which is exactly 150 of 500).
+SEAL_REQUIRED = ("id", "writer", "language", "sentence", "meaning", "person", "amount", "side", "source", "script", "card_id",
+                 "family", "tag", "checked")
+SEAL_FIELDS = ("id", "writer", "language", "source", "script", "card_id", "family", "tag", "meaning", "person", "amount", "side")
+SEAL_QUOTA = OrderedDict([("owner", 100), ("second_human", 150), ("shopkeeper_voice", 100), ("other_ai", 150)])
+SEAL_TOTAL = 500
+SEAL_AI_MAX_PERCENT = 30
 KNOWN_COLUMNS = set(GOLD_REQUIRED) | set(PRED_REQUIRED) | {"source", "writer", "card_id", "family", "script", "tag", "checked",
                                                           "ambiguity", "expected_decision"}
 
@@ -209,19 +247,29 @@ def load_gold(path, data=None):
             exp = "ACCEPT" if amb == "NONE" else "CLARIFY"
         group = {}
         # Every value that can reach the report must look like an id (C1-C3: a shifted column cannot print a sentence).
-        for col in ("card_id", "family", "language", "source"):
+        for col in ("card_id", "family", "language", "source", "script"):
             v = r.get(col, "")
             if v and not ID_LIKE.fullmatch(v):
                 raise Refused(f"sealed file:{n}: {col} is not an id-like value (id {rid})")
-            group[col] = v.upper() if col in ("card_id", "family") else (v.lower() if col == "source" else v)
+            group[col] = (v.upper() if col in ("card_id", "family") else (v.lower() if col == "source" else
+                          (v.capitalize() if col == "script" else v)))
+        tags = []
+        for t in r.get("tag", "").replace(",", ";").split(";"):
+            t = t.strip()
+            if t in ("", "-"):
+                continue
+            if not ID_LIKE.fullmatch(t):
+                raise Refused(f"sealed file:{n}: tag is not an id-like value (id {rid})")
+            if t.lower() not in tags:
+                tags.append(t.lower())
         gold[rid] = {"language": group["language"] or "unknown", "source": group["source"] or "unknown",
-                     "card_id": group["card_id"], "family": group["family"],
+                     "card_id": group["card_id"], "family": group["family"], "script": group["script"], "tags": tags,
                      "expected": exp, "ambiguity": amb, "meaning": entity("meaning", r["meaning"]),
                      "side": entity("side", r["side"]), "amount": entity("amount", r["amount"]),
                      "person": entity("person", r["person"])}
     if not gold:
         raise Refused("sealed file: no rows")
-    return gold, have_ambiguity or have_expected, {c for c in ("card_id", "family") if c in header}
+    return gold, have_ambiguity or have_expected, {c for c in ("card_id", "family", "script", "tag") if c in header}
 
 
 def load_predictions(path, data=None):
@@ -256,7 +304,8 @@ def score(gold, preds, ignore_meaning=False):
     for rid, g in gold.items():
         p = preds[rid]
         res = {"id": rid, "language": g["language"], "source": g["source"], "card_id": g["card_id"],
-               "family": g["family"], "expected": g["expected"],
+               "family": g["family"], "script": g["script"], "tags": g["tags"],
+               "expected": g["expected"],
                "decision": p["decision"], "ambiguity": g["ambiguity"], "wrong": [], "missing": [],
                "false_accept": False, "money_false_accept": False, "false_clarify": False, "silent_miss": False,
                "acted_out_of_scope": False, "other_mismatch": False,
@@ -364,7 +413,84 @@ def report(rows, have_expect_col, group_cols=()):
         out.extend(breakdown(rows, "card_id", "card", decided=not broken, bound=True))
     if "family" in group_cols:
         out.extend(breakdown(rows, "family", "family", decided=not broken, bound=False))
+    if "script" in group_cols:
+        out.extend(script_block(rows, decided=not broken))
+    if "tag" in group_cols:
+        out.extend(tag_block(rows, decided=not broken))
+    if "script" in group_cols or "tag" in group_cols:
+        out.extend(script_mismatch_block(rows, decided=not broken))
     return out, bad, status
+
+
+def group_line(g, rs, decided=None):
+    """One per-group line: rows, accuracy, hard-zero ids, false accept / false clarify counts. With `decided` given (a bool) it
+    also states the hard-zero error count and the per-row rule-of-three bound for a group with no error."""
+    zero = [r["id"] for r in rs if r["wrong"]]
+    exp_clar = [r for r in rs if r["expected"] == "CLARIFY"]
+    exp_acc = [r for r in rs if r["expected"] == "ACCEPT"]
+    line = (f"  {g}: rows {len(rs)}, accuracy {frac(sum(r['correct'] for r in rs), len(rs))}, "
+            f"hard-zero ids: {', '.join(zero) if zero else 'none'}, "
+            f"false accept {sum(r['false_accept'] for r in rs)}/{len(exp_clar)}, "
+            f"false clarify {sum(r['false_clarify'] for r in rs)}/{len(exp_acc)}")
+    if decided is not None:
+        line += f", hard-zero errors {len(zero)}/{len(rs)}"
+        if not zero and decided:
+            line += (f", rule of three 3/{len(rs)} = {300.0 / len(rs):.1f}%" if len(rs) >= MIN_PERCENT_N
+                     else f", rule of three 3/{len(rs)} (no percentage: n < {MIN_PERCENT_N})")
+            line += " (per sentence; cards cluster)"
+        elif not zero:
+            line += ", rule of three not given (hard-zero is NOT DECIDED)"
+    return line
+
+
+def script_block(rows, decided):
+    """Per script (Latn / Arab / Deva): same counts as the card and family blocks plus the per-row bound."""
+    groups = defaultdict(list)
+    for r in rows:
+        if r["script"]:
+            groups[r["script"]].append(r)
+    out = [f"per script ({len(groups)} script(s); counts and ids only):"]
+    for g in sorted(groups):
+        out.append(group_line(g, groups[g], decided))
+    unlabelled = sum(1 for r in rows if not r["script"])
+    if unlabelled:
+        out.append(f"  rows with no script (left out of this block): {unlabelled}")
+    return out
+
+
+def tag_block(rows, decided):
+    """Per tag. A row with several tags counts once in EACH of them, so the lines do not add up to the row total."""
+    groups = defaultdict(list)
+    for r in rows:
+        for t in r["tags"]:
+            groups[t].append(r)
+    out = [f"per tag ({len(groups)} tag(s); a row with several tags is counted in each; counts and ids only):"]
+    for g in sorted(groups):
+        out.append(group_line(g, groups[g], decided))
+    untagged = sum(1 for r in rows if not r["tags"])
+    if untagged:
+        out.append(f"  rows with no tag (left out of this block): {untagged}")
+    return out
+
+
+def script_mismatch_block(rows, decided):
+    """The script_mismatch side pass (quota doc section A, open decision 5: voice text that arrives in Urdu or Devanagari script).
+    It is reported on its own and is NOT removed from the overall figures above (the overall lines are unchanged); a row whose
+    script differs from its language's expected script but carries no script_mismatch tag is listed by id so it cannot hide."""
+    side = [r for r in rows if SCRIPT_MISMATCH_TAG in r["tags"]]
+    out = [f"script_mismatch side pass (tag {SCRIPT_MISMATCH_TAG}; reported apart, still inside the overall figures above):",
+           f"  rows: {len(side)} of {len(rows)}"]
+    if side:
+        out.append("  " + group_line("script_mismatch", side, decided).split(", ", 1)[1])
+        by = defaultdict(int)
+        for r in side:
+            by[r["script"] or "no script"] += 1
+        out.append("  by script: " + ", ".join(f"{k} {by[k]}" for k in sorted(by)))
+    odd = [r["id"] for r in rows if r["script"] and r["language"].lower() in EXPECTED_SCRIPT
+           and r["script"] != EXPECTED_SCRIPT[r["language"].lower()] and SCRIPT_MISMATCH_TAG not in r["tags"]]
+    out.append(f"  script differs from the language's expected script but no {SCRIPT_MISMATCH_TAG} tag: "
+               f"{len(odd)}; ids: {', '.join(odd) if odd else 'none'}")
+    return out
 
 
 def breakdown(rows, key, label, decided, bound):
@@ -377,13 +503,7 @@ def breakdown(rows, key, label, decided, bound):
     out = [f"per {label} ({len(groups)} {plural}; counts and ids only):"]
     for g in sorted(groups):
         rs = groups[g]
-        zero = [r["id"] for r in rs if r["wrong"]]
-        exp_clar = [r for r in rs if r["expected"] == "CLARIFY"]
-        exp_acc = [r for r in rs if r["expected"] == "ACCEPT"]
-        out.append(f"  {g}: rows {len(rs)}, accuracy {frac(sum(r['correct'] for r in rs), len(rs))}, "
-                   f"hard-zero ids: {', '.join(zero) if zero else 'none'}, "
-                   f"false accept {sum(r['false_accept'] for r in rs)}/{len(exp_clar)}, "
-                   f"false clarify {sum(r['false_clarify'] for r in rs)}/{len(exp_acc)}")
+        out.append(group_line(g, rs))
     unlabelled = sum(1 for r in rows if not r[key])
     if unlabelled:
         out.append(f"  rows with no {key} (left out of this block): {unlabelled}")
@@ -404,8 +524,136 @@ def breakdown(rows, key, label, decided, bound):
     return out
 
 
+def _load_sets():
+    """scripts/hudhud_sets.py by path (a `python3 -I` run does not put scripts/ on sys.path); only --seal-check needs it."""
+    import importlib.util
+    path = Path(__file__).resolve().parent / "hudhud_sets.py"
+    spec = importlib.util.spec_from_file_location("hudhud_sets", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault("hudhud_sets", mod)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _sentence_key(sets, text):
+    """The duplicate key: hudhud_sets.fold (look-alikes, digits of any script), then case and white space folded."""
+    return re.sub(r"\s+", " ", sets.fold(text).strip()).casefold()
+
+
+def _lines(nums, limit=20):
+    shown = ", ".join(str(n) for n in nums[:limit])
+    return shown + (f", ... ({len(nums) - limit} more)" if len(nums) > limit else "")
+
+
+def seal_rules(header, rows, sets):
+    """The seal-check rules over a parsed Test A file. Returns a list of (rule, message) failures, [] = sealable. Messages hold
+    counts, rule names and file line numbers only: never a sentence, a name, an amount or a label value."""
+    fails = []
+    missing = [c for c in SEAL_REQUIRED if c not in header]
+    if missing:
+        fails.append(("columns", "missing required column(s): " + ", ".join(missing)
+                      + " (the other rules were not run)"))
+        return fails
+    # Rule fields: every row has id, writer, language, script, source, card_id, family, tag and the four label columns
+    # (`-` where the sentence names none), checklist of quota doc section A.
+    empty = defaultdict(list)
+    for n, r in rows:
+        for c in SEAL_FIELDS:
+            if not r[c]:
+                empty[c].append(n)
+    for c in SEAL_FIELDS:
+        if empty[c]:
+            fails.append(("fields", f"{len(empty[c])} row(s) with an empty `{c}`; lines {_lines(empty[c])}"))
+    # Rule quota: rows per source, and the total.
+    per = defaultdict(int)
+    unknown = []
+    for n, r in rows:
+        src = r["source"].lower()
+        if src in SEAL_QUOTA:
+            per[src] += 1
+        else:
+            unknown.append(n)
+    bad = [f"{s} {per[s]}/{q}" for s, q in SEAL_QUOTA.items() if per[s] != q]
+    if bad or unknown or len(rows) != SEAL_TOTAL:
+        msg = f"rows per source differ from the quota (owner 100, second_human 150, shopkeeper_voice 100, other_ai 150): " \
+              f"{', '.join(bad) if bad else 'all four groups match'}; total {len(rows)}/{SEAL_TOTAL}"
+        if unknown:
+            msg += f"; {len(unknown)} row(s) with an empty or unknown source, lines {_lines(unknown)}"
+        fails.append(("quota", msg))
+    # Rule language_split: file totals, D24: 400 Roman Urdu + 100 English (the per-source split is carried by `quota`).
+    lang = defaultdict(int)
+    for n, r in rows:
+        lang[r["language"].lower()] += 1
+    if lang.get("ur-latn", 0) != 400 or lang.get("en", 0) != 100 or sum(lang.values()) != len(rows):
+        others = sum(v for k, v in lang.items() if k not in ("ur-latn", "en"))
+        fails.append(("language_split", f"rows per language differ from 400 ur-Latn + 100 en: ur-Latn {lang.get('ur-latn', 0)}/400, "
+                                        f"en {lang.get('en', 0)}/100" + (f", {others} row(s) in another or empty language" if others else "")))
+    # Rule ai_share: other_ai rows are at most 30% of all rows.
+    fails.extend(seal_ai_share(per.get("other_ai", 0), len(rows)))
+    # Rule ai_checked: every other_ai row is human-checked (checked = y).
+    unchecked = [n for n, r in rows if r["source"].lower() == "other_ai" and r["checked"].lower() != "y"]
+    if unchecked:
+        fails.append(("ai_checked", f"{len(unchecked)} other_ai row(s) without checked=y; lines {_lines(unchecked)}"))
+    # Rule empty_sentence.
+    blank = [n for n, r in rows if not r["sentence"]]
+    if blank:
+        fails.append(("empty_sentence", f"{len(blank)} row(s) with an empty sentence; lines {_lines(blank)}"))
+    # Rule duplicate_sentence (hudhud_sets.fold, then case and white space folded; an empty sentence is not a duplicate).
+    first, dup = {}, []
+    for n, r in rows:
+        if not r["sentence"]:
+            continue
+        k = _sentence_key(sets, r["sentence"])
+        if k in first:
+            dup.append((first[k], n))
+        else:
+            first[k] = n
+    if dup:
+        fails.append(("duplicate_sentence", f"{len(dup)} row(s) repeat an earlier sentence (line of the repeat, line of the first): "
+                      + ", ".join(f"{b} / {a}" for a, b in dup[:20]) + (f", ... ({len(dup) - 20} more)" if len(dup) > 20 else "")))
+    # Rule duplicate_id (checklist: no empty / duplicate id; an empty id is reported by `fields`).
+    seen, dup_id = {}, []
+    for n, r in rows:
+        if r["id"] and r["id"] in seen:
+            dup_id.append(n)
+        seen.setdefault(r["id"], n)
+    if dup_id:
+        fails.append(("duplicate_id", f"{len(dup_id)} row(s) repeat an earlier id; lines {_lines(dup_id)}"))
+    return fails
+
+
+def seal_ai_share(ai_rows, total):
+    """The 30% cap on AI-authored rows. [] or one ("ai_share", message) failure. Integer arithmetic (no float rounding)."""
+    if total and ai_rows * 100 > SEAL_AI_MAX_PERCENT * total:
+        return [("ai_share", f"other_ai rows are {ai_rows}/{total} = {100.0 * ai_rows / total:.1f}% of the file; the cap is "
+                             f"{SEAL_AI_MAX_PERCENT}%")]
+    return []
+
+
+def seal_check(path):
+    """--seal-check: validate a Test A file BEFORE sealing. (exit code, output lines). 0 = sealable, 1 = at least one failure
+    (each listed), raises Refused (exit 2) for an unreadable file, a file inside the repository, a ragged row or a bad header."""
+    data = read_bytes(path, "Test A file")
+    header, rows = read_table(path, (), "Test A file", data)
+    sets = _load_sets()
+    fails = seal_rules(header, rows, sets)
+    out = [f"seal-check: Test A file sha256: {sha256(data)}", f"rows: {len(rows)}"]
+    if fails:
+        out.append(f"FAILURES ({len(fails)}):")
+        out.extend(f"  FAIL {rule}: {msg}" for rule, msg in fails)
+        out.append(f"RESULT: SEAL-CHECK FAIL ({len(fails)} failure(s)); do not seal")
+        return 1, out
+    out.append("all rules passed: required columns and fields, quota per source and language, AI share, AI rows checked, "
+               "no empty sentence, no duplicate sentence or id")
+    out.append("NOT CHECKED HERE: card layout (50x10 or 100x5), script totals, the leak check against training "
+               "(hudhud_sets.py --check --sealed --near-strict, run by the owner), the rights rows")
+    out.append("RESULT: SEAL-CHECK PASS")
+    return 0, out
+
+
 USAGE = ("usage: python3 -I scripts/hudhud_testa_eval.py SEALED.tsv PREDICTIONS.tsv [--ignore-meaning] "
-         "[--expect-sha256 HEX] [--access-log PATH/access.log] [--who NAME]")
+         "[--expect-sha256 HEX] [--access-log PATH/access.log] [--who NAME]\n"
+         "       python3 -I scripts/hudhud_testa_eval.py --seal-check TESTA.tsv   (validate the file before sealing)")
 
 
 def parse_args(argv):
@@ -426,13 +674,15 @@ def parse_args(argv):
                 if name in opts:
                     return None
                 opts[name] = val
-            elif a == "--ignore-meaning":
+            elif a in ("--ignore-meaning", "--seal-check"):
                 flags.add(a)
             else:
                 return None
         else:
             args.append(a)
         i += 1
+    if "--seal-check" in flags:  # one file, no other option
+        return (args, flags, opts) if len(args) == 1 and not opts and flags == {"--seal-check"} else None
     return (args, flags, opts) if len(args) == 2 else None
 
 
@@ -464,6 +714,19 @@ def main(argv):
         print("RESULT: NOT DECIDED (refused, exit 2)", file=sys.stderr)
         return 2
     args, flags, opts = parsed
+    if "--seal-check" in flags:
+        try:
+            code, lines = seal_check(args[0])
+        except Refused as e:
+            print(f"hudhud_testa_eval: refused: {e}", file=sys.stderr)
+            print("RESULT: NOT DECIDED (refused, exit 2)", file=sys.stderr)
+            return 2
+        except Exception as e:  # never a traceback (it could hold text)
+            print(f"hudhud_testa_eval: refused: internal error ({type(e).__name__}); nothing was checked", file=sys.stderr)
+            print("RESULT: NOT DECIDED (refused, exit 2)", file=sys.stderr)
+            return 2
+        print("\n".join(lines))
+        return code
     state = {"sealed": "-", "preds": "-", "rows": "-"}
     log_path = None
     who = opts.get("--who", "owner")
