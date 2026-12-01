@@ -22,7 +22,7 @@ C1); the trade breadth of the 500 is a by-product, and the 25-trade claim stays 
 
 **Script** (the script of the text the engine receives): Latin 500 (ur-Latn 400, en 100); Arabic and Devanagari 0 inside the 500,
 because those would be languages D18 calls "not certified". Voice text that arrives in Urdu or Devanagari script is kept as a
-separate, uncounted side pass tagged `script_mismatch` (open decision 5).
+separate, uncounted side pass tagged `script_mismatch` (decision 5, CONFIRMED by the owner on 1 Dec 2026, D42).
 
 **Card layouts** (both give the same author, language and script totals; the per-card mix is a target, the totals are the hard check):
 

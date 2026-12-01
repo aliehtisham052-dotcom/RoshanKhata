@@ -1,6 +1,6 @@
 # Decision log (index)
 
-One row for every decision D1–D40 (D1–D21 from plan v1, Marhala 12; later rows added as decided). This file only points: the decision's words are in the file
+One row for every decision D1–D42 (D1–D21 from plan v1, Marhala 12; later rows added as decided). This file only points: the decision's words are in the file
 named in "Recorded in", which stays the record and is not changed here. "Phase" is the Hudhud master plan's phase
 (`docs/hudhud-master-plan-v1.md`) the decision governs: *(stated)* where the decision or the plan names it, *(read)* where
 it is read from what the decision governs and the plan's phase table. `python3 scripts/hudhud_manifest.py --check` fails when a
@@ -51,3 +51,5 @@ report revenue") are a separate list that happens to share the letter; they are 
 | D38 | 1 Dec 2026, 11:00 | K2 tooling built in P0 on fixtures (generator, noise, leak rules, gate --leak-only, pair label/parent, token report); independent review fixes; no data generated. | docs/decisions-01dec2026.md; docs/k2-generator-design-01dec2026.md section 13 | 0 *(read)* |
 | D39 | 1 Dec 2026, 17:15 | Second G1 attempt uses a NEW sealed set Test A2 (fresh situations after the failure analysis, leak-checked against Test A and R, hash before use); R stays for G-R; no A2 means no second attempt. | docs/decisions-01dec2026.md | 0 *(read)* |
 | D40 | 1 Dec 2026 | The hard-zero list is the master plan's seven gates; "wrong product" is a hard zero folded into "wrong person or product" (not an eighth gate). Five are counted per sentence on Test A and R; two (private note spoken, network call) by named test suites at G3. REVOCABLE BY THE OWNER. | docs/decisions-01dec2026.md | 0 *(read)* |
+| D41 | 1 Dec 2026 | CR-ALL-2 approved by the owner: parallel plan v2 (67 meanings, 6 groups, 11 workstreams, front door first, gates are safety order only) replaces the sequential waves; no training before G0. | docs/decisions-01dec2026.md; docs/parallel-plan-all-meanings-01dec2026.md | 0 *(read)* |
+| D42 | 1 Dec 2026 | Owner confirmed D39 (Test A2), test-a decision 5 (script_mismatch separate file) and the pairs rule (pair rows always Claude-input). | docs/decisions-01dec2026.md | 0 *(read)* |

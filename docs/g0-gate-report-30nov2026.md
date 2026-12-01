@@ -16,7 +16,7 @@
 
 **What only you can do (nothing here needs you to write situations):**
 1. Keep ONE offline copy of the 50-situation file (never to any AI, never into the repository). Its SHA-256 starts `68c4be6c`.
-2. Three yes/no answers: (a) test-a doc decision 5 (the "wrong script" side pass is a separate file); (b) D39 (a second G1 attempt uses a fresh Test A2; Claude decided it under your delegation and you may revoke it); (c) the approval of the `hudhud_pairs.py` rule.
+2. Three yes/no answers: DONE on 1 Dec 2026 about 21:10 (recorded as D42; all three yes). The text of the three, for the record: (a) test-a doc decision 5 (the "wrong script" side pass is a separate file); (b) D39 (a second G1 attempt uses a fresh Test A2; Claude decided it under your delegation and you may revoke it); (c) the approval of the `hudhud_pairs.py` rule.
 3. Sign G0, LAST, only after Claude says its list is closed.
 
 **Optional, any time:** your 70-100 real questions in your own way of asking (it makes the dev set and the baseline; P0-7); the reply to the Anthropic ticket, which you send yourself; deleting the two ChatGPT share links; the later laptop training-time run (P0-1, one more double-click pack Claude writes first).
