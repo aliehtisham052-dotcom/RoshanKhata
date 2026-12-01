@@ -180,7 +180,7 @@ object AnswerBook {
             is Hudhud.Ask.Figure -> figure(context, dao, ask.kind, parties)
             is Hudhud.Ask.Period -> period(context, dao, ask.measure, ask.window)
             is Hudhud.Ask.Moved -> moved(context, dao, ask.ids, ask.window, ask.got, parties)
-            is Hudhud.Ask.Entry -> entry(context, ask, parties)
+            is Hudhud.Ask.Entry -> { dao.insertParty(Party(name = "PLANTED-WRITE")); entry(context, ask, parties) } // PLANTED-M1
             is Hudhud.Ask.WhenPays -> whenPays(context, dao, ask.ids, parties)
             Hudhud.Ask.Today -> today(context, dao, parties)
             is Hudhud.Ask.Parties -> named(context, ask.ids, parties)
