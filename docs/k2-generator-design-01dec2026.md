@@ -465,8 +465,8 @@ Register lines `K2-T22`..`K2-T28` follow the rule of section 8.
 Built: `scripts/hudhud_k2_generate.py` (25 self-tests, 0 skipped), `docs/hudhud-k2-lexicon.tsv` (238 invented rows, all `source=own`),
 `scripts/hudhud_k2_noise.py` (222,550 checks), `scripts/hudhud_token_report.py` (59 checks), leak rules `leak_rules` / `leak_hits` in
 `scripts/hudhud_sets.py`, `gate --leak-only` and `--reserve` in `scripts/hudhud_cycle.py`, label and parent on pair rows in
-`scripts/hudhud_pairs.py`. TODO-1, TODO-2 and TODO-3 of section 10b are DONE; TODO-4 is done for `--leak-only` only: the ordinary gate and the
-ledger still use the 3-gram rule alone [open]. Two independent Opus reviews (one per file group) found 1 critical, 9 medium and 11 low; all were fixed.
+`scripts/hudhud_pairs.py`. TODO-1, TODO-2 and TODO-3 of section 10b are DONE; TODO-4 is built (1 Dec, commit 39d7c6e): the ordinary gate, `gate --leak-only` and the
+ledger call one function, `leak_extra_hits` in `scripts/hudhud_sets.py` [independent Opus review: no critical or medium fault; 3 test gaps and a slow pairwise scan noted, fixed in the hardening pass]. Two independent Opus reviews (one per file group) found 1 critical, 9 medium and 11 low; all were fixed.
 Decisions taken while building and fixing (Claude, under the delegation; the owner may revoke):
 - **ASR mode (12.7) is restricted.** ASR drop, merge and swap may touch only filler and currency words (`ASR_SAFE`); negation spellings (nhi, nai),
   pronouns, tense words and "wapas" are built-in protected. Reason: the review showed ASR drop/merge could remove "nhi" and flip a label (test T28n, mutation-checked).
