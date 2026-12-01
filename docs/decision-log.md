@@ -1,6 +1,6 @@
 # Decision log (index)
 
-One row for every decision D1–D39 (D1–D21 from plan v1, Marhala 12; later rows added as decided). This file only points: the decision's words are in the file
+One row for every decision D1–D40 (D1–D21 from plan v1, Marhala 12; later rows added as decided). This file only points: the decision's words are in the file
 named in "Recorded in", which stays the record and is not changed here. "Phase" is the Hudhud master plan's phase
 (`docs/hudhud-master-plan-v1.md`) the decision governs: *(stated)* where the decision or the plan names it, *(read)* where
 it is read from what the decision governs and the plan's phase table. `python3 scripts/hudhud_manifest.py --check` fails when a
@@ -49,5 +49,5 @@ report revenue") are a separate list that happens to share the letter; they are 
 | D36 | 1 Dec 2026, 07:45 | to_get/to_give stay READ questions (owing statements = KOI NAHI + FUTURE); K2 rows = claude-input + label=owner; per-frame cap min(60, 5%); K3/K4 source verdicts (Hinglish TOP dropped, MASSIVE out-of-scope only, Dakshina/UCI lexicon-only); K2 runs only through hudhud_cycle.sh with the sealed/reserve/generative folders. | docs/decisions-01dec2026.md | 5 *(read)* |
 | D37 | 1 Dec 2026, 09:30 | Leak check extended by Claude (delegation of 1 Dec 06:57): word-level Jaccard >= 0.80 and character edit similarity >= 0.85 on near_key besides the 3-gram of D26; only pool rows dropped, different-label hits reported; evidence measured on 273 bank money rows. | docs/decisions-01dec2026.md | 0 *(read)* |
 | D38 | 1 Dec 2026, 11:00 | K2 tooling built in P0 on fixtures (generator, noise, leak rules, gate --leak-only, pair label/parent, token report); independent review fixes; no data generated. | docs/decisions-01dec2026.md; docs/k2-generator-design-01dec2026.md section 13 | 0 *(read)* |
-
 | D39 | 1 Dec 2026, 17:15 | Second G1 attempt uses a NEW sealed set Test A2 (fresh situations after the failure analysis, leak-checked against Test A and R, hash before use); R stays for G-R; no A2 means no second attempt. | docs/decisions-01dec2026.md | 0 *(read)* |
+| D40 | 1 Dec 2026 | The hard-zero list is the master plan's seven gates; "wrong product" is a hard zero folded into "wrong person or product" (not an eighth gate). Five are counted per sentence on Test A and R; two (private note spoken, network call) by named test suites at G3. REVOCABLE BY THE OWNER. | docs/decisions-01dec2026.md | 0 *(read)* |
