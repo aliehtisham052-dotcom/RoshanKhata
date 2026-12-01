@@ -407,10 +407,10 @@ object AnswerFacts {
                 if (last == null) {
                     AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_rates_none)), open = ScreenId.BILLS)
                 } else {
-                    val rate = if (reports()) " · " + AnswerBook.money(last.rate) else ""
+                    val rate = " · " + AnswerBook.money(last.rate) /* PLANTED-M3 */
                     AnswerCard(Mood.CALM, label = name, figure = Format.dateOnly(last.billDate),
                         lines = listOf(c.getString(W.hudhud_l_last_in), last.supplierName + rate),
-                        rows = listOf(Row(last.supplierId, last.supplierName, if (reports()) AnswerBook.money(last.rate) else "", Format.dateOnly(last.billDate))),
+                        rows = listOf(Row(last.supplierId, last.supplierName, AnswerBook.money(last.rate), Format.dateOnly(last.billDate))),
                         open = ScreenId.BILLS)
                 }
             }
