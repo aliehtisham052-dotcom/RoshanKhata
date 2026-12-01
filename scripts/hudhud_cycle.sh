@@ -34,7 +34,7 @@ if [ "${1:-}" = "--self-test" ]; then
   python3 -I scripts/test_gen_hudhud_bank.py 2>&1 | tail -1 | sed 's/^/  gen_hudhud_bank tests: /'; [ "${PIPESTATUS[0]}" = 0 ] || rc=1
   python3 -I scripts/hudhud_cycle.py ledger-check || rc=1
   # the rest of the P0 tooling's tests (1 Dec 2026): every one of them runs here, so CI sees them (Strings workflow)
-  for t in test_hudhud_claude_input_ledger test_hudhud_cycle_hardening test_hudhud_leak_hardening test_hudhud_review_fixes \
+  for t in test_hudhud_claude_input_ledger test_hudhud_cycle_hardening test_hudhud_leak_hardening test_hudhud_review_fixes test_hudhud_prefilter \
            test_hudhud_testa_eval test_hudhud_seed_report test_hudhud_version_parts test_hudhud_bank_relabel_check test_ci_junit_summary; do
     python3 -I "scripts/$t.py" > "/tmp/$t.out" 2>&1 || { echo "  $t FAILED"; tail -5 "/tmp/$t.out" | sed 's/^/    /'; rc=1; }
   done

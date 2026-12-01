@@ -636,12 +636,171 @@ def leak_extra_hits(candidates, protected):
     (D26, unchanged). action is "drop" only for a candidate and a protected row with the same non-empty label; a protected row
     with no label can only ever give "report" (a person decides). No protected text is put in a result: only source_id."""
     protected = list(protected)
+    index = _LeakIndex([_nk(text) for text, _, _ in protected])
+    found = []
+    for candidate_id, text, label in candidates:
+        for h in _indexed_leak_hits(text, label, protected, index):
+            if "char3" not in h["rules"]:
+                found.append(dict(h, candidate_id=candidate_id))
+    return found
+
+
+def _unfiltered_leak_extra_hits(candidates, protected):
+    """The reference: leak_extra_hits as it was before the prefilter (every candidate against every protected row). Kept so a
+    test can hold the filtered function to it on every input (scripts/test_hudhud_prefilter.py); nothing else calls it."""
+    protected = list(protected)
     found = []
     for candidate_id, text, label in candidates:
         for h in leak_hits(text, label, protected):
             if "char3" not in h["rules"]:
                 found.append(dict(h, candidate_id=candidate_id))
     return found
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The prefilter of the leak scan (2 Dec 2026): the same hits as leak_hits, without comparing a candidate with every protected row.
+#
+# leak_rules(a, b) is the ONLY judge: the filter decides only WHICH pairs it is asked about, and it may only skip a pair that
+# provably fires no rule. Each rule needs something of the pair that costs far less than the rule itself (G = distinct 3-grams,
+# W = distinct words, l = key length, "small" = the member with the smaller G):
+#   char3 (Jaccard of G >= 4/5):  5 * min(|Ga|,|Gb|) >= 4 * max(...)  (J <= min/max), and |Ga & Gb| >= ceil(4/5 * |G_small|)
+#                                  (J >= 4/5 means inter >= 4/5 * union >= 4/5 * |G_small|; int division is correctly rounded and two
+#                                  different fractions of a union under 10^7 differ by far more than a float's last digit).
+#   word (Jaccard of W >= 4/5):    the same two facts on W.
+#   edit (similarity >= 17/20):    |la - lb| <= limit, limit = 3 * max(la, lb) // 20 (leak_rules' own first test), hence
+#                                  ceil(17 * la / 20) <= lb <= 20 * la // 17; and |Ga & Gb| >= |G_small| - 3 * limit (leak_rules' own
+#                                  second test, each edit spoils at most three 3-grams), so with limit <= 3 * (20 * l // 17) // 20 the
+#                                  small member shares at least |G_small| - SLACK(l_small) grams.
+# The bounds hold for BOTH members of a pair, not only for the smaller one: J >= 4/5 gives inter >= 4/5 * union >= 4/5 * |G_x|
+# for x = either member, and an edit spoils at most three grams of either text (the edit distance is symmetric; SLACK uses the
+# partner's longest possible length). So for either member x, a pair that must share at least `need_x` grams of x shares one of the
+# first |G_x| - need_x + 1 grams of x in ANY fixed total order of the grams (the others are need_x - 1 at most). Hence each probe
+# direction is sufficient ALONE: the candidate's prefix looked up in the protected rows' full postings (x = the candidate), or all
+# of the candidate's grams looked up in the protected rows' prefix postings (x = the protected row). Both are probed on purpose:
+# redundancy by design, so a bound that is wrong in one direction is covered by the other (scripts/test_hudhud_prefilter.py holds
+# each direction to the reference alone). The same for words. The one case with no "must share at least one gram" is a member
+# with |G| <= SLACK(l) (edit may then hold with no shared gram): such rows ("sparse": a long text of few distinct grams) are
+# never filtered by grams, only by the three cheap integer tests above. The survivors of all this go to leak_rules, unchanged,
+# so a result is the reference's result.
+
+def _slack(length):
+    """3 * (the largest edit limit a partner of a key of this length can have): the most grams an edit can spoil."""
+    return 3 * (3 * (20 * length // 17) // 20)
+
+
+def _prefix_len(size, need):
+    return max(1, min(size, size - need + 1))
+
+
+def _fixed_order(items, freq):
+    """The items in the filter's one total order: the rarest first, an item the index does not know last, ties by the item."""
+    return sorted(items, key=lambda x: (freq.get(x, 1 << 60), x))
+
+
+class _LeakIndex:
+    """Prefix index over the protected rows' near_keys (identical keys share one entry; an empty key never hits)."""
+
+    def __init__(self, keys):
+        rows = defaultdict(list)
+        for i, k in enumerate(keys):
+            if k:
+                rows[k].append(i)
+        self.keys = list(rows)
+        self.rows = [rows[k] for k in self.keys]
+        self.gfreq, self.wfreq = Counter(), Counter()
+        preps = [_leak_prep(k) for k in self.keys]
+        for _, gs, ws in preps:
+            self.gfreq.update(gs)
+            self.wfreq.update(ws)
+        self.glen = [len(p[1]) for p in preps]
+        self.wlen = [len(p[2]) for p in preps]
+        self.klen = [len(k) for k in self.keys]
+        self.gfull, self.gpre = defaultdict(list), defaultdict(list)
+        self.wfull, self.wpre = defaultdict(list), defaultdict(list)
+        self.sparse = []
+        for e, (k, gs, ws) in enumerate(preps):
+            gp, wp, sparse = self.prefixes(k, gs, ws)
+            if sparse:
+                self.sparse.append(e)
+            for g in gs:
+                self.gfull[g].append(e)
+            for w in ws:
+                self.wfull[w].append(e)
+            for g in gp:
+                self.gpre[g].append(e)
+            for w in wp:
+                self.wpre[w].append(e)
+
+    def prefixes(self, k, gs, ws):
+        """(the gram prefix, the word prefix, sparse) of a key: what its partners must share, in the filter's order."""
+        s, sw, length = len(gs), len(ws), len(k)
+        need = (4 * s + 4) // 5                       # char3: ceil(4/5 * s)
+        need_e = s - _slack(length)                   # edit: at least this many shared grams, when it is at least 1
+        sparse = need_e < 1
+        if not sparse:
+            need = min(need, need_e)
+        gp = _fixed_order(gs, self.gfreq)[:_prefix_len(s, max(1, need))]
+        wp = _fixed_order(ws, self.wfreq)[:_prefix_len(sw, max(1, (4 * sw + 4) // 5))]
+        return gp, wp, sparse
+
+    def survivors(self, ck):
+        """Entry numbers that may fire a rule against the key ck (a superset of those that do), in no order."""
+        _, gs, ws = _leak_prep(ck)
+        gp, wp, sparse = self.prefixes(ck, gs, ws)
+        if sparse:
+            near = range(len(self.keys))
+        else:
+            near = set(self.sparse)
+            for g in gp:
+                near.update(self.gfull.get(g, ()))
+            for w in wp:
+                near.update(self.wfull.get(w, ()))
+            for g in gs:
+                near.update(self.gpre.get(g, ()))
+            for w in ws:
+                near.update(self.wpre.get(w, ()))
+        out = []
+        lc, sg, sw = len(ck), len(gs), len(ws)
+        for e in near:
+            lp = self.klen[e]
+            longer = lc if lc > lp else lp
+            if abs(lc - lp) <= 3 * longer // 20:      # edit's length test
+                out.append(e)
+                continue
+            a, b = self.glen[e], sg                    # char3's size test
+            if 5 * (a if a < b else b) >= 4 * (a if a > b else b):
+                out.append(e)
+                continue
+            a, b = self.wlen[e], sw                    # word's size test
+            if 5 * (a if a < b else b) >= 4 * (a if a > b else b):
+                out.append(e)
+        return out
+
+
+def _indexed_leak_hits(candidate_text, candidate_label, protected, index):
+    """leak_hits(candidate_text, candidate_label, protected), asking leak_rules only about the pairs the index lets through;
+    [protected] is a list and [index] its _LeakIndex. The hits come in the protected rows' order, as leak_hits gives them."""
+    ck = _nk(candidate_text)
+    hits = []
+    if not ck:
+        return hits
+    chosen = []
+    fired_of = {}
+    for e in index.survivors(ck):
+        fired = leak_rules(ck, index.keys[e])
+        rules = [r for r in ("char3", "word", "edit") if fired[r]]
+        if rules:
+            fired_of[e] = rules
+            chosen.extend((i, e) for i in index.rows[e])
+    chosen.sort()
+    for i, e in chosen:
+        _, label, source_id = protected[i]
+        rules = fired_of[e]
+        same = bool(candidate_label) and candidate_label == label
+        drop = "char3" in rules or same
+        hits.append({"source_id": source_id, "rules": list(rules), "exact": ck == index.keys[e],
+                     "action": "drop" if drop else "report"})
+    return hits
 
 
 def _family(r):
