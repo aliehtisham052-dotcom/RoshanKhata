@@ -143,6 +143,8 @@ step "the run's record: $out/cycle-manifest.tsv (data manifest v3 of this cycle)
   printf 'recipe\t%s\t-\n' "$recipe"
   printf 'seeds\tcandidate 313..327 prune 200; others %s (15 seeds each)\t-\n' "$others"
   printf 'claude-input-rows\t%s\t-\n' "$(python3 -I scripts/hudhud_cycle.py claude-input-count --out "$out")"
+  # brief C11 / D28: one id per versioned part (model, guards, parser) and the unversioned group, from docs/hudhud-version-parts.tsv
+  python3 -I scripts/hudhud_version_parts.py | while IFS=$'\t' read -r g h n; do printf 'version-%s\t%s files\t%s\n' "$g" "$n" "$h"; done
   for f in "$additions" "$ROOT/shared/src/jvmSharedTest/resources/hudhud/bank.tsv" "$out/res/hudhud/bank.tsv" \
            "$out/res/hudhud/heldout.tsv" "$ROOT/app/src/main/assets/hudhud/sense.bin" "$out/sense-candidate.bin" \
            "$out/figures.tsv" "$out/junit.txt" "$out/calibration.md"; do

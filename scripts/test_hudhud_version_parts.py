@@ -149,5 +149,23 @@ class RealRepository(unittest.TestCase):
             self.assertTrue(any(gg == g for gg, _ in rows), g)
 
 
+class CycleManifestRows(unittest.TestCase):
+    """scripts/hudhud_cycle.sh writes one version-<group> row per group into cycle-manifest.tsv (columns: item, path, sha256)."""
+
+    def test_the_shell_snippet_gives_item_files_sha256_rows(self):
+        import re
+        import subprocess
+        src = (ROOT / "scripts" / "hudhud_cycle.sh").read_text(encoding="utf-8")
+        m = re.search(r"^\s*(python3 -I scripts/hudhud_version_parts\.py \| while .*done)\s*$", src, re.M)
+        self.assertIsNotNone(m, "version rows are missing from hudhud_cycle.sh")
+        r = subprocess.run(["bash", "-c", m.group(1)], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rows = [line.split("\t") for line in r.stdout.splitlines()]
+        self.assertEqual([x[0] for x in rows], ["version-model", "version-guards", "version-parser", "version-unversioned"])
+        for item, files, sha in rows:
+            self.assertRegex(files, r"^[0-9]+ files$", item)
+            self.assertRegex(sha, r"^[0-9a-f]{64}$", item)
+
+
 if __name__ == "__main__":
     unittest.main()

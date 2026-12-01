@@ -15,8 +15,8 @@ Brief item 11: model, guards and parser carry separate versions; every retrain r
 | Part | Version id | Where recorded |
 |---|---|---|
 | Model | file-format version (kept) + SHA-256 of the file + recipe id + seed list | run record `cycle-manifest.tsv` (already lists commit, recipe, seeds, hashes; `docs/hudhud-training-cycle.md:116`) |
-| Guards | SHA-256 over the sorted SHA-256s of the guard files, plus the test-class list that passed | same run record, new column |
-| Parser | the same method over the parser files | same run record, new column |
+| Guards | SHA-256 over the sorted file paths and their bytes (`scripts/hudhud_version_parts.py`; a rename changes the id too; decided 1 Dec 2026, replaces "sorted SHA-256s"), plus the test-class list that passed | run record `cycle-manifest.tsv`, rows `version-guards`, `version-model`, `version-parser`, `version-unversioned` (item, "N files", sha256) |
+| Parser | the same method over the parser files | same run record, row `version-parser` |
 A change to one part must re-run the full regression of the other two (a model that passes against old guards is not a pass against new ones).
 - **Which file belongs to which part is NOT guessed here.** In P1 it is fixed by reading the code once and writing a list file (`docs/hudhud-version-parts.tsv`: path, part);
   the manifest check then fails when a new `Hudhud*.kt` file is in no part.
