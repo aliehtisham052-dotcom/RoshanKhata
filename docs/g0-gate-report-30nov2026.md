@@ -107,13 +107,13 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 | G0 item | Result | Reason |
 |---|---|---|
 | Reproducible baseline | PASS | Re-run at 7eeb7da matched every figure (section 4) |
-| Rollback tag | FAIL | `hudhud-g0-30nov2026` only suggested, not created |
+| Rollback tag | FAIL until signing | `hudhud-g0-30nov2026` is created at the G0 signing commit (D29), by design not earlier |
 | All hashes | OPEN | Code and data hashes VERIFIED; sealed hash absent; 2 doc hashes changed after 7eeb7da (section 1) |
 | P0-1 sandbox and PC check | FAIL | Sandbox blocked (403); PC runbook written, not run; CPU-training time not covered |
-| P0-2 freeze record | PASS, with gaps | `docs/g0-freeze-30nov2026.md`; versioning scheme proposed (docs/versioning-plan-30nov2026.md), 5-seed report not yet produced |
+| P0-2 freeze record | PASS | `docs/g0-freeze-30nov2026.md`; versioning scheme decided (D28; version-model/guards/parser/unversioned rows in cycle-manifest.tsv, commit ca78815); the 5-seed report tool exists (scripts/hudhud_seed_report.py), the report itself is produced when P1 trains candidates |
 | P0-3 coverage map C1-C18 | OPEN | 355 classes mapped to areas and gates; C1-C18 undefined |
 | P0-4 label schema, 5 kinds | PASS (draft) | Written; 3 proposals await the owner's yes |
-| P0-5 Test A and R design | OPEN | Quota, D24, 50 situations done; scoring code, fixed reader and R design missing |
+| P0-5 Test A and R design | PASS (design and code); sealing waits | Quota, D24, 50 situations, by-name sealed reader and scoring evaluator (57 tests, independently reviewed, commits 69338f1) done; R design is in the test-a doc section F; the sealed file itself is written after G0 (D32: opens at G1) |
 | P0-6 TradeVocab reuse | PASS | 25 trades, reuse path written (coverage map section 6) |
 | P0-7 owner dev set and baseline | OPEN | Old-list baseline PASS; the 70-100 real questions have not arrived |
 | P0-8 e5 INT8 size, tokenizer parity | FAIL | Not measured anywhere; the PC runbook is ready |
@@ -137,3 +137,10 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 12. Pilot meaning list: DECIDED D27 (1 Dec): option A (docs/pilot-payment-intent-scope-01dec2026.md).
 13. Decisions D26-D33 were taken by Claude under the owner's delegation of 1 Dec 06:57 (docs/decisions-01dec2026.md); the owner may revoke any row. The G0 signature, any push and anything sent to an outsider stay the owner's.
 14. Read the relabel rule once (docs/relabel-rule-readout-01dec2026.md, six haan/na lines) - owner, 5 minutes.
+
+## 13. Update 1 Dec 2026, 07:30 (owner present, answered four questions)
+
+- Owner yes (D34): relabel rules 1-5 read and approved; rule 6 open, not a condition. Owner yes (D35): local commits pushed (kmp-desktop-16, 7eeb7da..51a0ca8), so the dynamic write-without-Save and permission-leak counts can now be taken from CI; the result is added here when the CI run of 51a0ca8 finishes.
+- Owner holds the 50-situation file (sent 1 Dec, hash re-checked 68c4be6c...29e1efa). Custody item 8 of section 12: done, apart from his storing it offline.
+- Still owner-only before G0: e5 timing on the HP EliteBook (step 1 given), the 70-100 real questions, the signature.
+
