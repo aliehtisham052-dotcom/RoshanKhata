@@ -8,12 +8,14 @@ import contextlib
 import hashlib
 import importlib.util
 import io
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 
@@ -740,10 +742,12 @@ class SealCheckTests(unittest.TestCase):
 
     # --- one planted defect per rule: that rule fails and no other rule does -------------------------------------------
     def assertFailsAlone(self, rows, rule, head=SEAL_HEAD, raw=None):
+        """Exactly the named rule(s) fail (a list when one planted defect breaks two rules by arithmetic, e.g. a source count)."""
+        rules = [rule] if isinstance(rule, str) else list(rule)
         code, out, err = run_seal(rows, head=head, raw=raw)
         self.assertEqual(code, 1, out + err)
-        self.assertEqual(failed_rules(out), [rule], out)
-        self.assertIn(f"RESULT: SEAL-CHECK FAIL (1 failure(s))", out)
+        self.assertEqual(failed_rules(out), rules, out)
+        self.assertIn(f"RESULT: SEAL-CHECK FAIL ({len(rules)} failure(s))", out)
         return out
 
     def test_columns_rule(self):
@@ -770,8 +774,8 @@ class SealCheckTests(unittest.TestCase):
 
     def test_quota_rule(self):
         rows = seal_rows()
-        rows[0]["source"] = "shopkeeper_voice"  # owner 99, shopkeeper 101; language and AI untouched
-        out = self.assertFailsAlone(rows, "quota")
+        rows[0]["source"] = "shopkeeper_voice"  # owner 99, shopkeeper 101; totals per language and AI untouched
+        out = self.assertFailsAlone(rows, ["quota", "source_language"])  # the same row also moves (source, language) counts
         self.assertIn("owner 99/100", out)
         self.assertIn("shopkeeper_voice 101/100", out)
 
@@ -790,8 +794,8 @@ class SealCheckTests(unittest.TestCase):
 
     def test_language_split_rule(self):
         rows = seal_rows()
-        rows[0]["language"] = "en"  # an owner row: sources unchanged, 399 ur-Latn + 101 en
-        out = self.assertFailsAlone(rows, "language_split")
+        rows[0]["language"] = "en"  # an owner row: sources unchanged, 399 ur-Latn + 101 en (and owner has an en row)
+        out = self.assertFailsAlone(rows, ["language_split", "source_language"])
         self.assertIn("ur-Latn 399/400", out)
         self.assertIn("en 101/100", out)
 
@@ -809,7 +813,7 @@ class SealCheckTests(unittest.TestCase):
             r["source"], r["checked"] = "other_ai", "y"  # 160 of 500 = 32%
         code, out, _ = run_seal(rows)
         self.assertEqual(code, 1)
-        self.assertEqual(sorted(failed_rules(out)), ["ai_share", "quota"])
+        self.assertEqual(sorted(failed_rules(out)), ["ai_share", "quota", "source_language"])
         self.assertIn("160/500 = 32.0%", out)
 
     def test_ai_checked_rule(self):
@@ -923,6 +927,440 @@ class SealCheckTests(unittest.TestCase):
         self.assertEqual(r_bad.returncode, 1)
         self.assertIn("FAIL empty_sentence", r_bad.stdout)
         self.assertEqual(r_ref.returncode, 2)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# Independent review of the seal-check and report code (1 Dec 2026). One planted defect per test; invented rows only.
+class SealSourceLanguageTests(unittest.TestCase):
+    """C1: `quota` counted only the source column, so a wrong language split INSIDE a source passed."""
+    assertFailsAlone = SealCheckTests.assertFailsAlone
+
+    def swapped_languages(self):
+        rows = seal_rows()
+        for r in rows:  # file totals stay 400 ur-Latn + 100 en and the source counts stay 100/150/100/150
+            if r["source"] == "owner":
+                r["language"] = "en"
+            elif r["source"] == "second_human":
+                r["language"] = "ur-Latn"
+        return rows
+
+    def test_c1_proof_case_owner_en_second_human_ur_and_a_deva_row_fails_with_exit_1(self):
+        rows = self.swapped_languages()
+        [r for r in rows if r["source"] == "other_ai"][0]["script"] = "Deva"
+        code, out, err = run_seal(rows)
+        self.assertEqual(code, 1, out + err)
+        self.assertEqual(failed_rules(out), ["source_language", "script"], out)
+        self.assertIn("RESULT: SEAL-CHECK FAIL (2 failure(s))", out)
+        self.assertNotIn("RESULT: SEAL-CHECK PASS", out)
+
+    def test_c1_wrong_split_inside_the_sources_fails_alone_with_the_counts(self):
+        out = self.assertFailsAlone(self.swapped_languages(), "source_language")
+        for needle in ("owner ur-Latn 0/100", "owner en 100/0", "second_human ur-Latn 150/50", "second_human en 0/100"):
+            self.assertIn(needle, out)
+        self.assertNotIn("shopkeeper_voice ur-Latn", out)  # a source that is right is not listed
+        self.assertNotIn("other_ai ur-Latn", out)
+
+    def test_c1_one_row_moved_between_two_languages_of_one_source_is_caught(self):
+        rows = seal_rows()
+        sh = [r for r in rows if r["source"] == "second_human" and r["language"] == "en"][0]
+        ow = [r for r in rows if r["source"] == "owner"][0]
+        sh["language"], ow["language"] = "ur-Latn", "en"  # totals 400 / 100 and every source count unchanged
+        out = self.assertFailsAlone(rows, "source_language")
+        self.assertIn("owner ur-Latn 99/100", out)
+        self.assertIn("second_human en 99/100", out)
+
+    def test_c1_every_row_must_be_latin_script(self):
+        rows = seal_rows()
+        rows[4]["script"], rows[9]["script"] = "Deva", "Arab"
+        out = self.assertFailsAlone(rows, "script")
+        self.assertIn("2 row(s) whose script is not Latn", out)
+        self.assertIn("lines 6, 11", out)
+
+    def test_c1_latin_script_is_accepted_in_any_case(self):
+        rows = seal_rows()
+        rows[0]["script"], rows[1]["script"] = "latn", "LATN"
+        self.assertEqual(run_seal(rows)[0], 0)
+
+    def test_c1_an_unknown_language_inside_a_source_is_counted_as_other_and_never_shown(self):
+        rows = seal_rows()
+        rows.append(dict(rows[0], id="S9999", sentence="synthetic extra row", language="ZQXlanguage"))  # an owner row
+        code, out, err = run_seal(rows)
+        self.assertIn("source_language", failed_rules(out))
+        self.assertNotIn("owner ur-Latn", out)  # the 100 real ur-Latn owner rows are right: only the odd row is listed
+        self.assertIn("owner other language 1/0", out)
+        self.assertNotIn("ZQXlanguage", out + err)
+
+    def test_c1_the_documented_per_source_language_table_adds_up(self):
+        per_source = {}
+        per_lang = {}
+        for (src, lg), n in ev.SEAL_SOURCE_LANGUAGE.items():
+            per_source[src] = per_source.get(src, 0) + n
+            per_lang[lg] = per_lang.get(lg, 0) + n
+        self.assertEqual(per_source, dict(ev.SEAL_QUOTA))
+        self.assertEqual(per_lang, {"ur-latn": 400, "en": 100})
+
+
+class SealLanguageSplitTests(unittest.TestCase):
+    """LOW: the dead clause `sum(lang.values()) != len(rows)` could never be true."""
+
+    def test_a_row_in_another_language_fails_language_split_by_itself(self):
+        rows = seal_rows()
+        extra = dict(rows[0], id="S9999", sentence="synthetic extra row", language="ur")  # 400 ur-Latn, 100 en, 1 other
+        code, out, _ = run_seal(rows + [extra])
+        self.assertEqual(code, 1)
+        self.assertIn("language_split", failed_rules(out))
+        self.assertIn("ur-Latn 400/400, en 100/100, 1 row(s) in another or empty language", out)
+
+    def test_a_row_with_an_empty_language_fails_language_split_by_itself(self):
+        rows = seal_rows()
+        extra = dict(rows[0], id="S9999", sentence="synthetic extra row", language="")
+        code, out, _ = run_seal(rows + [extra])
+        self.assertIn("language_split", failed_rules(out))
+        self.assertIn("1 row(s) in another or empty language", out)
+
+    def test_language_totals_each_checked_on_their_own(self):
+        base = seal_rows()
+        ur = [r for r in base if r["language"] == "ur-Latn"][0]
+        en = [r for r in base if r["language"] == "en"][0]
+        cases = (("ur-Latn 399/400, en 100/100", [r for r in base if r is not ur]),
+                 ("ur-Latn 401/400, en 100/100", base + [dict(ur, id="S9998", sentence="synthetic extra ur")]),
+                 ("ur-Latn 400/400, en 99/100", [r for r in base if r is not en]),
+                 ("ur-Latn 400/400, en 101/100", base + [dict(en, id="S9997", sentence="synthetic extra en")]))
+        for needle, rows in cases:
+            code, out, _ = run_seal(rows)
+            self.assertEqual(code, 1, needle)
+            self.assertIn("language_split", failed_rules(out), needle)
+            self.assertIn(needle, out)
+
+
+class SealPrivacyTests(unittest.TestCase):
+    """MEDIUM: no rule and not the PASS output may echo a cell. Every row carries marker text in every free-text column, every
+    rule is triggered (alone, and all together) and the PASS path is run; the marker must never reach stdout or stderr."""
+    MARK = "ZQXSECRET"
+
+    def marked(self):
+        rows = seal_rows()
+        for i, r in enumerate(rows):
+            r["id"] = f"{self.MARK}id{i}"
+            r["sentence"] = f"{self.MARK} sentence {i} alpha{i} beta{i * 3}"
+            for c in ("writer", "meaning", "person", "amount", "side", "card_id", "family", "tag"):
+                r[c] = f"{self.MARK}{c}"
+        return rows
+
+    def scenarios(self):
+        """rule -> a function that plants exactly that defect (and a marker in the cell it concerns)."""
+        m = self.MARK
+
+        def ai(rows):
+            return [r for r in rows if r["source"] == "other_ai"]
+
+        def fields(rows):
+            rows[10]["tag"] = ""
+
+        def quota(rows):
+            rows[0]["source"] = m + "source"
+
+        def language_split(rows):
+            rows[1]["language"] = m + "language"
+
+        def source_language(rows):
+            for r in rows:
+                if r["source"] == "owner":
+                    r["language"] = "en"
+                elif r["source"] == "second_human":
+                    r["language"] = "ur-Latn"
+
+        def script(rows):
+            rows[2]["script"] = m + "script"
+
+        def ai_share(rows):
+            for r in [r for r in rows if r["source"] == "owner"][:10]:
+                r["source"], r["checked"] = "other_ai", "y"
+
+        def ai_checked(rows):
+            ai(rows)[0]["checked"] = m + "checked"
+
+        def empty_sentence(rows):
+            rows[7]["sentence"] = ""
+
+        def duplicate_sentence(rows):
+            rows[20]["sentence"] = rows[3]["sentence"]
+
+        def duplicate_id(rows):
+            rows[30]["id"] = rows[4]["id"]
+
+        return {"fields": fields, "quota": quota, "language_split": language_split, "source_language": source_language,
+                "script": script, "ai_share": ai_share, "ai_checked": ai_checked, "empty_sentence": empty_sentence,
+                "duplicate_sentence": duplicate_sentence, "duplicate_id": duplicate_id}
+
+    def test_the_pass_output_holds_no_cell(self):
+        code, out, err = run_seal(self.marked())
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("RESULT: SEAL-CHECK PASS", out)
+        self.assertNotIn(self.MARK, out + err)
+
+    def test_every_rule_alone_names_no_cell(self):
+        for rule, plant in self.scenarios().items():
+            rows = self.marked()
+            plant(rows)
+            code, out, err = run_seal(rows)
+            self.assertEqual(code, 1, rule)
+            self.assertIn(rule, failed_rules(out), rule)
+            self.assertNotIn(self.MARK, out + err, rule)
+
+    def test_the_columns_rule_names_no_cell(self):
+        code, out, err = run_seal(self.marked(), head=[c for c in SEAL_HEAD if c != "checked"])
+        self.assertEqual(failed_rules(out), ["columns"])
+        self.assertNotIn(self.MARK, out + err)
+
+    def test_all_rules_at_once_name_no_cell(self):
+        rows = self.marked()
+        for plant in self.scenarios().values():
+            plant(rows)
+        code, out, err = run_seal(rows)
+        self.assertEqual(code, 1)
+        self.assertEqual(sorted(failed_rules(out)), sorted(self.scenarios()), out)
+        self.assertNotIn(self.MARK, out + err)
+
+
+class InputPathTests(unittest.TestCase):
+    """MEDIUM 1 and 3: hard links, links, relative and `..` paths. A fake repository (a folder with `.git`) in a temp dir stands
+    for the real one; nothing in the real repository is touched."""
+
+    def fake_repo(self, d):
+        repo = Path(d) / "fakerepo"
+        (repo / ".git").mkdir(parents=True)
+        (repo / "sub").mkdir()
+        target = repo / "sealed_in_repo.tsv"
+        target.write_text("\n".join([GOLD_HEAD] + GOLD) + "\n", encoding="utf-8")
+        return repo, target
+
+    def eval_run(self, g, p, *opts):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = ev.main([g, p, *opts])
+        return code, out.getvalue(), err.getvalue()
+
+    def seal_run(self, path):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = ev.main(["--seal-check", path])
+        return code, out.getvalue(), err.getvalue()
+
+    # --- hard links (MEDIUM 1) ---
+    def test_a_hard_linked_sealed_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            g = write(d, "g.tsv", [GOLD_HEAD] + GOLD)
+            p = write(d, "p.tsv", [PRED_HEAD] + PERFECT)
+            self.assertEqual(self.eval_run(g, p)[0], 0)  # one name: fine
+            os.link(g, Path(d) / "second_name.dat")
+            code, out, err = self.eval_run(g, p)
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("hard link", err)
+            self.assertIn("RESULT: NOT DECIDED", err)
+
+    def test_a_hard_linked_predictions_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            g = write(d, "g.tsv", [GOLD_HEAD] + GOLD)
+            p = write(d, "p.tsv", [PRED_HEAD] + PERFECT)
+            os.link(p, Path(d) / "second_name.dat")
+            code, out, err = self.eval_run(g, p)
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("hard link", err)
+
+    def test_a_hard_linked_test_a_file_is_refused_by_seal_check(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "testa.tsv"
+            f.write_text(seal_text(seal_rows()), encoding="utf-8")
+            self.assertEqual(self.seal_run(str(f))[0], 0)
+            os.link(f, Path(d) / "second_name.dat")
+            code, out, err = self.seal_run(str(f))
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("hard link", err)
+
+    def test_the_resolved_path_is_the_one_that_is_opened(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "real").mkdir()
+            real = Path(d) / "real" / "testa.tsv"
+            real.write_text(seal_text(seal_rows()), encoding="utf-8")
+            link = Path(d) / "link.tsv"
+            os.symlink(real, link)
+            opened, real_open = [], os.open
+
+            def spy(path, *a, **k):
+                opened.append(str(path))
+                return real_open(path, *a, **k)
+
+            with mock.patch.object(ev.os, "open", spy):
+                code, _, err = self.seal_run(str(link))
+            self.assertEqual(code, 0, err)
+            self.assertIn(str(real.resolve()), opened)
+            self.assertNotIn(str(link), opened)
+
+    # --- links, relative and .. paths (MEDIUM 3) ---
+    def test_inside_repo_resolves_links(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo, target = self.fake_repo(d)
+            link = Path(d) / "link.tsv"
+            os.symlink(target, link)
+            self.assertTrue(ev.inside_repo(target))
+            self.assertTrue(ev.inside_repo(link))
+            self.assertFalse(ev.inside_repo(Path(d) / "elsewhere.tsv"))
+
+    def test_a_symlink_to_a_file_in_a_repository_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo, target = self.fake_repo(d)
+            link = Path(d) / "link.tsv"
+            os.symlink(target, link)
+            p = write(d, "p.tsv", [PRED_HEAD] + PERFECT)
+            for a, b in ((str(link), p), (p, str(link))):
+                code, out, err = self.eval_run(a, b)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn("inside a git repository", err)
+            code, out, err = self.seal_run(str(link))
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("inside a git repository", err)
+
+    def test_a_file_reached_through_a_symlinked_folder_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo, target = self.fake_repo(d)
+            os.symlink(repo, Path(d) / "folder_link")
+            via = str(Path(d) / "folder_link" / target.name)
+            p = write(d, "p.tsv", [PRED_HEAD] + PERFECT)
+            code, out, err = self.eval_run(via, p)
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("inside a git repository", err)
+            code, out, err = self.seal_run(via)
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("inside a git repository", err)
+
+    def test_a_relative_path_to_a_link_into_a_repository_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo, target = self.fake_repo(d)
+            os.symlink(target, Path(d) / "rel.tsv")
+            p = write(d, "p.tsv", [PRED_HEAD] + PERFECT)
+            before = os.getcwd()
+            os.chdir(d)
+            try:
+                code, out, err = self.eval_run("rel.tsv", p)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn("inside a git repository", err)
+                code, out, err = self.seal_run("rel.tsv")
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn("inside a git repository", err)
+            finally:
+                os.chdir(before)
+
+    def test_a_dot_dot_path_through_a_link_into_a_repository_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo, target = self.fake_repo(d)
+            os.symlink(repo / "sub", Path(d) / "to_sub")           # to_sub/.. is the repository, however the text reads
+            os.symlink(target, repo / "same.tsv")
+            via = str(Path(d) / "to_sub" / ".." / target.name)
+            p = write(d, "p.tsv", [PRED_HEAD] + PERFECT)
+            code, out, err = self.eval_run(via, p)
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("inside a git repository", err)
+            code, out, err = self.seal_run(via)
+            self.assertEqual((code, out), (2, ""))
+
+    def test_a_dot_dot_path_to_a_file_in_the_real_repository_is_refused(self):
+        here = HERE / "hudhud_testa_eval.py"
+        via = str(HERE / "never_a_folder" / ".." / here.name)
+        with tempfile.TemporaryDirectory() as d:
+            p = write(d, "p.tsv", [PRED_HEAD] + PERFECT)
+            self.assertEqual(self.eval_run(via, p)[0], 2)
+            self.assertEqual(self.seal_run(via)[0], 2)
+
+    def test_an_access_log_that_is_a_link_into_a_repository_is_refused_and_not_written(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo, target = self.fake_repo(d)
+            log_target = repo / "sub" / "access.log"
+            log_target.write_text("", encoding="utf-8")
+            link = Path(d) / "log_link.log"
+            os.symlink(log_target, link)
+            g = write(d, "g.tsv", [GOLD_HEAD] + GOLD)
+            p = write(d, "p.tsv", [PRED_HEAD] + PERFECT)
+            code, out, err = self.eval_run(g, p, "--access-log", str(link))
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("inside a git repository", err)
+            self.assertEqual(log_target.read_text(encoding="utf-8"), "")
+
+
+class InternalErrorTests(unittest.TestCase):
+    """MEDIUM 4: an unexpected exception is a refusal (exit 2, the error type only), never exit 1 (= FAIL) or a traceback."""
+    SECRET = "ZQXSECRET text of a sentence"
+
+    def test_internal_error_in_a_run_is_exit_2_with_the_type_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            g = write(d, "g.tsv", [GOLD_HEAD] + GOLD)
+            p = write(d, "p.tsv", [PRED_HEAD] + PERFECT)
+            log = str(Path(d) / "access.log")
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(ev, "score", side_effect=RuntimeError(self.SECRET)), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = ev.main([g, p, "--access-log", log])
+            self.assertEqual(code, 2)
+            self.assertEqual(out.getvalue(), "")
+            self.assertIn("internal error (RuntimeError); nothing was scored", err.getvalue())
+            self.assertIn("RESULT: NOT DECIDED (refused, exit 2)", err.getvalue())
+            self.assertNotIn("Traceback", err.getvalue())
+            self.assertNotIn("ZQXSECRET", err.getvalue())
+            self.assertIn("exit=2", Path(log).read_text(encoding="utf-8"))  # logged as a refusal, not as a FAIL
+
+    def test_internal_error_in_seal_check_is_exit_2_with_the_type_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "testa.tsv"
+            f.write_text(seal_text(seal_rows()), encoding="utf-8")
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(ev, "seal_rules", side_effect=ValueError(self.SECRET)), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = ev.main(["--seal-check", str(f)])
+            self.assertEqual(code, 2)
+            self.assertEqual(out.getvalue(), "")
+            self.assertIn("internal error (ValueError); nothing was checked", err.getvalue())
+            self.assertIn("RESULT: NOT DECIDED (refused, exit 2)", err.getvalue())
+            self.assertNotIn("Traceback", err.getvalue())
+            self.assertNotIn("ZQXSECRET", err.getvalue())
+
+
+class ScriptBlockNotDecidedTests(unittest.TestCase):
+    """MEDIUM 5: the per-script block must treat NOT DECIDED like the per-tag block (no rule-of-three bound)."""
+    BLANK = [pred(r.split("\t")[0], "-", "-", "-", "-", "ACCEPT") for r in GOLD[:4]] + [PERFECT[4]]
+
+    def test_per_script_line_gives_no_bound_when_not_decided(self):
+        code, out, _ = run(SGOLD, self.BLANK, gold_head=SGOLD_HEAD)
+        self.assertEqual(code, 1)
+        latn = [l for l in out.splitlines() if l.startswith("  Latn:")][0]
+        self.assertIn("rule of three not given (hard-zero is NOT DECIDED)", latn)
+        self.assertNotIn("rule of three 3/", latn)
+
+    def test_script_mismatch_line_gives_no_bound_when_not_decided(self):
+        _, out, _ = run(SGOLD, self.BLANK, gold_head=SGOLD_HEAD)
+        block = out.split("script_mismatch side pass")[1]
+        self.assertIn("rule of three not given (hard-zero is NOT DECIDED)", block)
+        self.assertNotIn("rule of three 3/", block)
+
+
+class TagAndScriptFoldingTests(unittest.TestCase):
+    """LOW: tag de-duplication and script capitalisation."""
+
+    def test_a_repeated_tag_counts_a_row_once(self):
+        gold = list(SGOLD)
+        gold[0] = GOLD[0] + "\tLatn\tdirect;DIRECT, direct;short"  # three spellings of one tag
+        _, out, _ = run(gold, PERFECT, gold_head=SGOLD_HEAD)
+        self.assertIn("  direct: rows 2,", out)  # T1 once and T2 once, not 4
+        self.assertIn("per tag (5 tag(s);", out)
+
+    def test_a_lowercase_script_is_not_listed_as_a_mismatch(self):
+        gold = [GOLD[0] + "\tlatn\tdirect", GOLD[1] + "\tLATN\tdirect", GOLD[2] + "\tLatn\tdirect",
+                GOLD[3] + "\tlatn\tdirect", GOLD[4] + "\tlatn\tdirect"]
+        code, out, _ = run(gold, PERFECT, gold_head=SGOLD_HEAD)
+        self.assertEqual(code, 0)
+        self.assertIn("script differs from the language's expected script but no script_mismatch tag: 0; ids: none", out)
+        self.assertIn("per script (1 script(s);", out)
+        self.assertIn("  Latn: rows 5,", out)
+        self.assertNotIn("  latn:", out)
 
 
 if __name__ == "__main__":

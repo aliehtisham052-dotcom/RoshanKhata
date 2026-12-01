@@ -46,7 +46,8 @@ strings. An unexpected error is a refusal (exit 2, error type only), not a trace
 a PASS covers the sentence hard-zeros only.
 
 Refuses (exit 2) when either input path is inside the git repository (this one, or any directory with a .git above it),
-when the ids of the two files do not match exactly, or when any row is malformed. Nothing is repaired or skipped.
+when an input file has more than one hard link (the resolved path is the one opened), when the ids of the two files do not match
+exactly, or when any row is malformed. Nothing is repaired or skipped.
 
 Where the docs are ambiguous, the most conservative reading was taken:
   * Expected decision: `expected_decision` if the column exists, else CLARIFY when `ambiguity` is anything but NONE
@@ -84,23 +85,30 @@ tag checked. Rules, each reported on its own line `FAIL <rule>: ...` (counts and
                      amount / side (write `-` where a sentence names no person, amount or side)
   quota              rows per source = owner 100, second_human 150, shopkeeper_voice 100, other_ai 150, total 500; an empty or
                      unknown source value is counted here
-  language_split     400 ur-Latn + 100 en in the whole file
-  ai_share           other_ai rows <= 30% of all rows
+  language_split     400 ur-Latn + 100 en in the whole file; a row in any other or an empty language fails it by itself
+  source_language    rows per (source, language) as in quota doc section A: owner 100 ur-Latn; second_human 50 ur-Latn + 100 en;
+                     shopkeeper_voice 100 ur-Latn; other_ai 150 ur-Latn (`quota` counts only the source column; a language value
+                     other than ur-Latn / en is counted as "other" and never shown)
+  script             every row has script Latn (Arabic and Devanagari are 0 inside the 500; voice text in those scripts is the
+                     uncounted script_mismatch side pass, kept in a separate file: quota doc section A and open decision 5)
+  ai_share          other_ai rows <= 30% of all rows
   ai_checked         every other_ai row has checked=y
   empty_sentence     no empty sentence cell
   duplicate_sentence no two rows with the same sentence after hudhud_sets.fold, case and white-space folding
   duplicate_id       no id twice
 Exit 0 = every rule passed (`RESULT: SEAL-CHECK PASS`); exit 1 = at least one failure (`RESULT: SEAL-CHECK FAIL (n failure(s))`,
 each listed); exit 2 = refused (file inside the repository, not a file, not UTF-8, ragged row, no or duplicate header).
-Not checked here: card layout (50x10 / 100x5), script totals, the near-duplicate leak check against training (the owner runs
-hudhud_sets.py --check --sealed --near-strict), the rights rows. A script_mismatch side pass must be a separate file: its rows
-would be counted against the quota.
+Not checked here: card layout (50x10 / 100x5) and the per-card mix, the near-duplicate leak check against training (the owner
+runs hudhud_sets.py --check --sealed --near-strict), the rights rows. A script_mismatch side pass must be a separate file: its
+rows would be counted against the quota and fail `script`. An input file with more than one hard link is refused (exit 2), and
+the resolved path is the one opened.
 
 Tests: scripts/test_hudhud_testa_eval.py (invented rows only).
 """
 import hashlib
 import os
 import re
+import stat
 import sys
 from collections import OrderedDict, defaultdict
 from datetime import datetime, timezone
@@ -126,6 +134,8 @@ SEAL_REQUIRED = ("id", "writer", "language", "sentence", "meaning", "person", "a
                  "family", "tag", "checked")
 SEAL_FIELDS = ("id", "writer", "language", "source", "script", "card_id", "family", "tag", "meaning", "person", "amount", "side")
 SEAL_QUOTA = OrderedDict([("owner", 100), ("second_human", 150), ("shopkeeper_voice", 100), ("other_ai", 150)])
+SEAL_SOURCE_LANGUAGE = {("owner", "ur-latn"): 100, ("second_human", "ur-latn"): 50, ("second_human", "en"): 100,
+                        ("shopkeeper_voice", "ur-latn"): 100, ("other_ai", "ur-latn"): 150}  # quota doc section A, table
 SEAL_TOTAL = 500
 SEAL_AI_MAX_PERCENT = 30
 KNOWN_COLUMNS = set(GOLD_REQUIRED) | set(PRED_REQUIRED) | {"source", "writer", "card_id", "family", "script", "tag", "checked",
@@ -149,12 +159,25 @@ def refuse_inside_repo(path, what):
 
 
 def read_bytes(path, what):
-    """The raw bytes of an input file (hashed and parsed from the same read, so the hash is the file that was scored)."""
-    refuse_inside_repo(path, what)
-    p = Path(path).expanduser()
-    if not p.is_file():
-        raise Refused(f"{what}: not a file")
-    return p.read_bytes()
+    """The raw bytes of an input file (hashed and parsed from the same read, so the hash is the file that was scored).
+    The path is resolved ONCE, the repository check runs on that resolved path and the very same resolved path is opened (not the
+    path as typed), without following a link in the last component; the open file is then checked (a regular file, one hard
+    link only: a second name for the sealed file could live inside the repository or be appended to). What stays open is a swap of
+    a folder component between the check and the open; the sealed folder is the owner's own."""
+    resolved = Path(path).expanduser().resolve()
+    refuse_inside_repo(resolved, what)
+    try:
+        fd = os.open(resolved, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    except OSError:
+        raise Refused(f"{what}: not a file") from None
+    with os.fdopen(fd, "rb") as fh:
+        st = os.fstat(fh.fileno())
+        if not stat.S_ISREG(st.st_mode):
+            raise Refused(f"{what}: not a file")
+        if st.st_nlink > 1:
+            raise Refused(f"{what}: the file has more than one hard link (a second name could sit inside the repository); "
+                          "copy it to a file with one name")
+        return fh.read()
 
 
 def sha256(data):
@@ -580,14 +603,38 @@ def seal_rules(header, rows, sets):
         if unknown:
             msg += f"; {len(unknown)} row(s) with an empty or unknown source, lines {_lines(unknown)}"
         fails.append(("quota", msg))
-    # Rule language_split: file totals, D24: 400 Roman Urdu + 100 English (the per-source split is carried by `quota`).
+    # Rule language_split: file totals, D24: 400 Roman Urdu + 100 English. A row in any other (or an empty) language fails this
+    # rule by itself. The split INSIDE each source is the next rule: `quota` counts only the source column.
     lang = defaultdict(int)
     for n, r in rows:
         lang[r["language"].lower()] += 1
-    if lang.get("ur-latn", 0) != 400 or lang.get("en", 0) != 100 or sum(lang.values()) != len(rows):
-        others = sum(v for k, v in lang.items() if k not in ("ur-latn", "en"))
+    others = sum(v for k, v in lang.items() if k not in ("ur-latn", "en"))
+    if lang.get("ur-latn", 0) != 400 or lang.get("en", 0) != 100 or others:
         fails.append(("language_split", f"rows per language differ from 400 ur-Latn + 100 en: ur-Latn {lang.get('ur-latn', 0)}/400, "
                                         f"en {lang.get('en', 0)}/100" + (f", {others} row(s) in another or empty language" if others else "")))
+    # Rule source_language: rows per (source, language) as in quota doc section A (owner 100 ur-Latn; second_human 50 ur-Latn +
+    # 100 en; shopkeeper_voice 100 ur-Latn; other_ai 150 ur-Latn). A language other than the two is counted as "other" and never
+    # shown; a row with an empty or unknown source is left to `quota`.
+    pair = defaultdict(int)
+    for n, r in rows:
+        src = r["source"].lower()
+        if src in SEAL_QUOTA:
+            lg = r["language"].lower()
+            pair[(src, lg if lg in ("ur-latn", "en") else "other")] += 1
+    odd = []
+    for src in SEAL_QUOTA:
+        for lg, shown in (("ur-latn", "ur-Latn"), ("en", "en"), ("other", "other language")):
+            if pair[(src, lg)] != SEAL_SOURCE_LANGUAGE.get((src, lg), 0):
+                odd.append(f"{src} {shown} {pair[(src, lg)]}/{SEAL_SOURCE_LANGUAGE.get((src, lg), 0)}")
+    if odd:
+        fails.append(("source_language", "rows per source and language differ from the quota sheet (owner 100 ur-Latn; second_human "
+                                         "50 ur-Latn + 100 en; shopkeeper_voice 100 ur-Latn; other_ai 150 ur-Latn): " + ", ".join(odd)))
+    # Rule script: every row is Latin script (quota doc section A: Arabic and Devanagari are 0 inside the 500; voice text in
+    # those scripts is an uncounted script_mismatch side pass, kept outside this file). An empty script is `fields`.
+    not_latn = [n for n, r in rows if r["script"] and r["script"].lower() != "latn"]
+    if not_latn:
+        fails.append(("script", f"{len(not_latn)} row(s) whose script is not Latn (Arabic and Devanagari are 0 inside the 500; a "
+                                f"script_mismatch side pass stays outside this file); lines {_lines(not_latn)}"))
     # Rule ai_share: other_ai rows are at most 30% of all rows.
     fails.extend(seal_ai_share(per.get("other_ai", 0), len(rows)))
     # Rule ai_checked: every other_ai row is human-checked (checked = y).
@@ -633,6 +680,7 @@ def seal_ai_share(ai_rows, total):
 def seal_check(path):
     """--seal-check: validate a Test A file BEFORE sealing. (exit code, output lines). 0 = sealable, 1 = at least one failure
     (each listed), raises Refused (exit 2) for an unreadable file, a file inside the repository, a ragged row or a bad header."""
+    refuse_inside_repo(path, "Test A file")  # the path as typed (inside_repo resolves it), then read_bytes checks the resolved path
     data = read_bytes(path, "Test A file")
     header, rows = read_table(path, (), "Test A file", data)
     sets = _load_sets()
@@ -643,10 +691,11 @@ def seal_check(path):
         out.extend(f"  FAIL {rule}: {msg}" for rule, msg in fails)
         out.append(f"RESULT: SEAL-CHECK FAIL ({len(fails)} failure(s)); do not seal")
         return 1, out
-    out.append("all rules passed: required columns and fields, quota per source and language, AI share, AI rows checked, "
-               "no empty sentence, no duplicate sentence or id")
-    out.append("NOT CHECKED HERE: card layout (50x10 or 100x5), script totals, the leak check against training "
-               "(hudhud_sets.py --check --sealed --near-strict, run by the owner), the rights rows")
+    out.append("all rules passed: required columns and fields, quota per source, language split in total and inside each source, "
+               "every row Latn script, AI share, AI rows checked, no empty sentence, no duplicate sentence or id")
+    out.append("NOT CHECKED HERE: card layout (50x10 or 100x5) and the per-card mix, the leak check against training "
+               "(hudhud_sets.py --check --sealed --near-strict, run by the owner), the rights rows, the script_mismatch side pass "
+               "(a separate, uncounted file)")
     out.append("RESULT: SEAL-CHECK PASS")
     return 0, out
 

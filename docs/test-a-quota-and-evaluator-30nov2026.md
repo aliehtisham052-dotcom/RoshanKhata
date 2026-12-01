@@ -65,7 +65,7 @@ pair (on 30 Nov that check could not be trusted, see the tolerance test in secti
 | Refuse an addition near a sealed sentence, show only file:line | Yes (VERIFIED) | `--sealed` in hudhud_cycle.py:160, 216-227 |
 | Manifest refuses a file named like the sealed set | Yes (VERIFIED) | hudhud_manifest.py:198 |
 | SHA-256 helper | Yes since 1 Dec 2026 (was "Partly" on 30 Nov) | The evaluator prints the SHA-256 of the sealed file and of the predictions and checks `--expect-sha256` (VERIFIED: scripts/hudhud_testa_eval.py header, read at 7d4e5bf); the cycle/manifest helpers still cover only additions and repository files |
-| Run the model on the sealed sentences and score them | Yes since 1 Dec 2026 (was "No" on 30 Nov) | `scripts/hudhud_testa_eval.py` (owner's PC, no network, refuses a path inside the repository; 92 tests, `python3 -I scripts/test_hudhud_testa_eval.py` OK, 1 Dec 2026) |
+| Run the model on the sealed sentences and score them | Yes since 1 Dec 2026 (was "No" on 30 Nov) | `scripts/hudhud_testa_eval.py` (owner's PC, no network, refuses a path inside the repository; 123 tests, `python3 -I scripts/test_hudhud_testa_eval.py` OK, 1 Dec 2026) |
 | Aggregate by tag, card-wise error report, rule-of-three bound, access log | Yes since 1 Dec 2026 (was "No" on 30 Nov) | The same script: per-card, per-family, per-script and per-tag blocks, the per-card rule-of-three bound 3/(cards), and `--access-log` (one line per run, `access.log`) |
 
 New design: (1) a reader that takes columns by header name, skips the header and prints only counts (copy the pattern of
