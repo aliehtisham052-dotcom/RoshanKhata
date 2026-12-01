@@ -87,9 +87,10 @@ class Gate(unittest.TestCase):
         rc, said = run_gate(["ur-Latn\tentry_got\t{NAME} ne parson 735 jama karwaye the shaam ko\tclaude-input\tsit1;label=human",
                              "ur-Latn\tentry_gave\t{NAME} ko parson 736 diye the shaam ko\tpair\tpair:side;parent=human"])
         self.assertEqual(rc, 0, said)
-        self.assertIn("Claude-input rows: 1 of 2 (claude-input 1)", said)
+        # fix 1 (1 Dec 2026): a declared non-Claude parent is unverifiable, so the pair row stays Claude-input (said apart)
+        self.assertIn("Claude-input rows: 2 of 2 (claude-input 1, pair (parent=human declared, unverified) 1)", said)
         state = json.loads((OUT / "run/gate.json").read_text(encoding="utf-8"))
-        self.assertEqual(state["claude_input"]["total"], 1)
+        self.assertEqual(state["claude_input"]["total"], 2)
 
     def test_each_kind_of_bad_line_is_refused(self):
         held = (ROOT / "shared/src/jvmSharedTest/resources/hudhud/heldout.tsv").read_text(encoding="utf-8").splitlines()[0].split("\t")
@@ -321,7 +322,8 @@ class LeakOnly(unittest.TestCase):
     def test_the_bare_gate_refuses_a_non_bank_row_for_its_meaning_not_as_a_leak(self):
         rc, said = run_gate([self.row(FIX_CLEAN)])
         self.assertEqual(rc, 1, said)
-        self.assertIn("meaning 'nonbank_label' is not in Hudhud.kt's meaning table", said)
+        self.assertIn("additions:1: the meaning column is not in Hudhud.kt's meaning table", said)
+        self.assertNotIn("nonbank_label", said)          # fix 3: the cell is never echoed
         self.assertNotIn("LEAKAGE", said)
 
     def test_leak_only_keeps_the_name_phone_and_script_checks_but_not_the_meaning_check(self):

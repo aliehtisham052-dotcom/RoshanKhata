@@ -31,6 +31,10 @@ owner, review), is left out and counted, so the additions file passes the cycle'
 the cycle's gate's to judge. Which languages: Roman Urdu, Urdu script and English only, where the rules here could be checked;
 Hindi, Bengali, Arabic, Farsi, Sindhi and Indonesian partners wait for a native speaker's rule (D17), and are left out, not guessed.
 
+PROTECTED PATHS (1 Dec 2026, security audit fix 4): --in, --additions and --rules are refused, before anything is read or written,
+when the path names a protected set as scripts/hudhud_paths.py says (sealed, reserve, situations, test-a, look-alikes and symlinks
+included). Messages name the option and the line number only, never a cell or the path's protected part.
+
 OUT-OF-SCOPE SENTENCES (MASSIVE, CC-BY-4.0): a hook, not built. `--massive DIR` would read MASSIVE's JSONL (locale, utt,
 intent) for the locales ur-PK, hi-IN, bn-BD, ar-SA, fa-IR, id-ID, en-US, keep only intents no ledger question could be
 (weather, music, alarm, iot, play, ...) and write them as `rules` rows expecting "not the book" (Hudhud's OffTopic), never as
@@ -119,7 +123,7 @@ def id_problem(pid, cycle):
     if not pid or re.search(r"[;,\s=]", pid):
         return "an id is one word with no ; , = or space"
     if pid.lower() in cycle.NON_CLAUDE_PARENTS:
-        return f"'{pid}' names a kind of writer ({sorted(cycle.NON_CLAUDE_PARENTS)}), not a row: it would hide a Claude parent"
+        return f"the id names a kind of writer ({sorted(cycle.NON_CLAUDE_PARENTS)}), not a row: it would claim a non-Claude parent"
     return None
 
 
@@ -146,7 +150,7 @@ def generate(rows, cycle, sets, bankmod):
     for lang, meaning, text, *rest in rows:
         pid = rest[0] if rest and rest[0] else None
         if pid and id_problem(pid, cycle):
-            raise ValueError(f"id '{pid}': {id_problem(pid, cycle)}")
+            raise ValueError(f"an id: {id_problem(pid, cycle)}")       # id-only: the cell is not echoed
         if cycle.name_problem(text, sets, cycle.ALLOWED_WORDS):
             counts["refused"] += 1
             continue
@@ -280,6 +284,13 @@ def main(argv):
     if "--massive" in argv:
         print("hudhud_pairs: --massive is a documented hook, not built (docs/hudhud-training-cycle.md): no MASSIVE data in reach")
         return 2
+    paths = _load("hudhud_paths")
+    for opt in ("--in", "--additions", "--rules"):
+        if arg(opt):
+            why = paths.protected_path_problem(arg(opt))
+            if why:
+                print(f"hudhud_pairs: {opt}: {why}: refused (nothing read or written)")
+                return 2
     rows = []
     if arg("--in"):
         for n, raw in enumerate(Path(arg("--in")).read_text(encoding="utf-8").splitlines(), 1):
@@ -292,7 +303,7 @@ def main(argv):
                 # fourth column is the source word, never an id.
                 pid = c[3].strip() if len(c) == 4 else ""
                 if pid and id_problem(pid, cycle):
-                    print(f"hudhud_pairs: {arg('--in')}:{n}: id '{pid}': {id_problem(pid, cycle)}")
+                    print(f"hudhud_pairs: --in line {n}: the id column: {id_problem(pid, cycle)}")   # id-only: no cell
                     return 2
                 rows.append(row + (pid,) if pid else row)
     elif "--from-bank" in argv:
@@ -318,5 +329,14 @@ def main(argv):
     return 0
 
 
+def guarded_main(argv):
+    """main, with an unexpected exception said by its TYPE only and exit 2 (its message may hold a path or a cell)."""
+    try:
+        return main(argv)
+    except Exception as exc:  # noqa: BLE001
+        print(f"hudhud_pairs: stopped by an unexpected {type(exc).__name__} (its message is not printed); exit 2")
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(guarded_main(sys.argv[1:]))

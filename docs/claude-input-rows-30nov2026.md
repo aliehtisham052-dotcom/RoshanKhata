@@ -6,7 +6,7 @@ reach. DESIGN ONLY: no code changed in P0.
 ## 1. What counts as a Claude-input row
 - The 13,374-row bank behind `sense.bin` and review sets D and O (rights row RS-02, written by Claude in earlier sessions; its LABELS are Claude's too, `scripts/gen_hudhud_bank.py:3-4`).
 - Any sentence Claude writes in P1 or later (situation-based, per the training-data plan), and any rewording of one by another model.
-- Rows with cycle source `checklog-class` or `synthetic` (written by Claude, `scripts/hudhud_cycle.py:23-24`) and a `pair` row whose parent is Claude-written: all of these are Claude-input, whatever their tag today.
+- Rows with cycle source `checklog-class` or `synthetic` (written by Claude, `scripts/hudhud_cycle.py:23-24`) and every `pair` row (a `parent=` token never clears it, 1 Dec 2026): all of these are Claude-input, whatever their tag today.
 - NOT: the owner's, shopkeepers', second person's or open-dataset rows; the sealed Test A and reserve R (they contain no Claude-WRITTEN sentences; the Test A situation cards were chosen by Claude, see the firewall in the training-data plan).
 
 ## 2. How a row is tagged (uses columns that already exist)
@@ -18,7 +18,7 @@ reach. DESIGN ONLY: no code changed in P0.
 ## 3. Where Claude-input rows may NOT appear (checks to run, by the owner's PC or CI)
 1. Sealed Test A and reserve R: the leak check (3-gram Jaccard 0.80) already refuses near-copies; plus a rule that no sealed or R sentence
    carries a Claude source. Writers are the owner, a second person, shopkeepers and one non-Claude AI.
-2. Ladder rung C5 (generative reserve) and any text-writing model: its training file lists sources; none may be `claude-input`, `checklog-class`, `synthetic`, a Claude-parent `pair`, or the old bank.
+2. Ladder rung C5 (generative reserve) and any text-writing model: its training file lists sources; none may be `claude-input`, `checklog-class`, `synthetic`, any `pair` row, or the old bank.
 3. Labels: a Claude-input row's label must be set or re-checked by a rule or a human before training; the bank's existing labels are Claude's and count only as a suggestion
    (brief C item 2: labels are human; e5 gives embeddings only). Never Claude's judgement used as a training target.
 4. Outside parties: no Claude-input row is given to another person or service for training.
@@ -35,13 +35,13 @@ If Anthropic says no, or its terms change: stop adding, remove all `claude-input
 
 ## 6. Built on 1 Dec 2026 (tooling only; no Claude-input row exists yet)
 
-- `scripts/hudhud_cycle.py`: the source `claude-input` (class required); `checklog-class`, `synthetic` and a `pair` row with a Claude parent
+- `scripts/hudhud_cycle.py`: the source `claude-input` (class required); `checklog-class`, `synthetic` and every `pair` row (fail-safe since 1 Dec 2026: an unverifiable parent never removes the tag)
   count as Claude-input; the count is in the gate text, `gate.json`, `verdict.md` and `cycle-manifest.tsv`; `label=claude` is refused.
 - `scripts/hudhud_claude_input_ledger.py --check`: D25 (a), (b), (c) against the sealed, reserve and generative folders given
   (outside the repo, read by header name, never printed). It FAILS when no protected folder is given (`--allow-no-protected` says
   plainly that the firewall was not checked). `hudhud_cycle.sh` runs it whenever the additions carry Claude-input rows
   (`--sealed`, `--reserve`, `--generative`).
-- Honest limit: `label=rule|human|owner|annotation` and `parent=human|owner` are tokens the row's writer types. Nothing proves them.
+- Honest limit: `label=rule|human|owner|annotation` and `parent=human|owner` are tokens the row's writer types. Nothing proves them, so since 1 Dec 2026 a declared `parent=` never takes a `pair` row out of the Claude-input count or out of the sealed/reserve/generative checks.
   A row that carries one is accepted by the ledger only because a person is supposed to have signed it off: before any training run the owner
   (or the person he names) reads the rows that declare a non-Claude label basis. The relabel check of the bank
   (docs/bank-relabel-check-01dec2026.md) is a pointer for that person, not that sign-off.

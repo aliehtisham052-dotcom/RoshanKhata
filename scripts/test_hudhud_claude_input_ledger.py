@@ -94,17 +94,20 @@ class CycleSource(Base):
             self.assertTrue(C.is_claude_input(src, ""), src)
         self.assertTrue(C.is_claude_input("pair", "pair:side"))
         self.assertTrue(C.is_claude_input("pair", "pair:side;parent=claude"))
-        self.assertFalse(C.is_claude_input("pair", "pair:side;parent=owner"))
+        # 1 Dec 2026 (audit): a declared parent never clears the tag, nothing verifies it
+        self.assertTrue(C.is_claude_input("pair", "pair:side;parent=owner"))
+        self.assertTrue(C.is_claude_input("pair", "pair:side;parent=human"))
         self.assertFalse(C.is_claude_input("other", ""))
 
     def test_the_summary_counts_by_source(self):
         rows = [(1, "en", "m1", "a", "claude-input", "c"), (2, "en", "m1", "b", "synthetic", ""), (3, "en", "m2", "c", "pair", "pair:x"),
                 (4, "en", "m2", "d", "pair", "pair:x;parent=human"), (5, "en", "m2", "e", "checklog-class", "BC-1")]
         s = C.claude_input_summary(rows)
-        self.assertEqual(s["total"], 4)
+        self.assertEqual(s["total"], 5)
         self.assertEqual(s["of"], 5)
-        self.assertEqual(s["by_source"], {"claude-input": 1, "synthetic": 1, "pair (Claude parent)": 1, "checklog-class": 1})
-        self.assertIn("Claude-input rows: 4 of 5", C.claude_input_line(s))
+        self.assertEqual(s["by_source"], {"claude-input": 1, "synthetic": 1, "pair (Claude parent)": 1,
+                                          "pair (parent=human declared, unverified)": 1, "checklog-class": 1})
+        self.assertIn("Claude-input rows: 5 of 5", C.claude_input_line(s))
 
     def test_the_gate_report_and_json_carry_the_count(self):
         out = ROOT / "build/hudhud-cycle-test-ledger"
@@ -137,6 +140,25 @@ class Firewall(Base):
         self.assertEqual(rc, 0, said)
         self.assertIn("OK", said)
 
+    def test_each_kind_not_given_is_said_as_not_checked_without_changing_the_exit_code(self):
+        # security audit 1 Dec 2026 (C): a run with only --sealed passed and said nothing of reserve and generative
+        add = self.put("add.tsv", [row(S1)])
+        far = "completely different words about weather and rain today in the city"
+        sealed = self.put("sealed.txt", [far])
+        rc, said = self.check(add, sealed=[sealed])
+        self.assertEqual(rc, 0, said)
+        self.assertIn("NOT CHECKED: reserve", said)
+        self.assertIn("NOT CHECKED: generative", said)
+        self.assertNotIn("NOT CHECKED: sealed", said)
+        rc, said = self.check(add, sealed=[sealed], reserve=[self.put("r.txt", [far + " again"])],
+                              generative=[self.put("g.txt", [far + " once more"])])
+        self.assertEqual(rc, 0, said)
+        self.assertNotIn("NOT CHECKED", said)
+        rc, said = self.check(add)   # --allow-no-protected: all three said, exit code as before
+        self.assertEqual(rc, 0, said)
+        for k in ("sealed", "reserve", "generative"):
+            self.assertIn(f"NOT CHECKED: {k}", said)
+
     def test_the_same_sentence_in_sealed_reserve_or_generative_is_refused_and_never_printed(self):
         add = self.put("add.tsv", [row(S1), row(S2)])
         for kind, text in (("sealed", S1), ("reserve", S2), ("generative", S1)):
@@ -163,7 +185,8 @@ class Firewall(Base):
             self.assertEqual(rc, 1, f"{tag}: {said}")
             self.assertIn("carries the Claude source", said)
         f = self.put("gen.tsv", ["language\tmeaning\tsentence\tsource\tclass", "en\tto_get\tan unrelated owner sentence about the shop and its keys\tpair\tpair:x;parent=human"])
-        self.assertEqual(self.check(add, generative=[f])[0], 0)
+        rc, said = self.check(add, generative=[f])   # a declared parent does not clear a pair row (audit 1 Dec 2026)
+        self.assertEqual(rc, 1, said)
 
     def test_protected_files_inside_the_repository_are_refused(self):
         add = self.put("add.tsv", [row(S1)])
@@ -200,8 +223,9 @@ class Firewall(Base):
         add = self.put("add.tsv", [row(S1, source="pair", cls=f"pair:side;{OK}"), row(S2, source="pair", cls=f"pair:side;parent=human;{OK}")])
         rc, said = self.check(add, sealed=[self.put("s.txt", [S1])])
         self.assertEqual(rc, 1, said)
+        # a pair row that DECLARES parent=human is still Claude-input: the same sentence in the sealed set is refused (audit 1 Dec 2026)
         rc, said = self.check(add, sealed=[self.put("s2.txt", [S2])])
-        self.assertEqual(rc, 0, said)
+        self.assertEqual(rc, 1, said)
 
     def test_the_old_bank_counts_with_include_bank(self):
         bank_line = (ROOT / "shared/src/jvmSharedTest/resources/hudhud/bank.tsv").read_text(encoding="utf-8").splitlines()[0].split("\t")[-1]
@@ -338,7 +362,7 @@ class Revocation(Base):
         f = self.put("add.tsv", self.LINES)
         rc, said = run(L.list_rows, ["--list-claude-input", "--additions", f])
         self.assertEqual(rc, 0, said)
-        self.assertIn("3 Claude-input row(s)", said)
+        self.assertIn("4 Claude-input row(s)", said)
         self.assertNotIn("parson", said)
         self.assertIn("parson", run(L.list_rows, ["--list-claude-input", "--additions", f, "--show-text"])[1])
 
@@ -349,7 +373,7 @@ class Revocation(Base):
         rc, said = run(L.remove_rows, ["--remove-claude-input", "--additions", f, "--out", out])
         self.assertEqual(rc, 0, said)
         self.assertEqual(Path(f).read_bytes(), before)
-        self.assertEqual(Path(out).read_text(encoding="utf-8"), f"# a comment\n{self.LINES[3]}\n")
+        self.assertEqual(Path(out).read_text(encoding="utf-8"), "# a comment\n")
         self.assertEqual(L.claude_rows(out), ([], []))
 
     def test_remove_never_overwrites(self):

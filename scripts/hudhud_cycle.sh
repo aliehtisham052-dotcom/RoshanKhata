@@ -5,9 +5,12 @@
 #   scripts/hudhud_cycle.sh --additions FILE                 # gate, learn, measure, compare, calibrate, verdict (~40 min, 2 cores)
 #   scripts/hudhud_cycle.sh --additions FILE --apply         # the same, then write the bank, sense.bin and the manifest if SHIP
 #   scripts/hudhud_cycle.sh --self-test                      # the cycle's own checks, no Java, no training (seconds)
-# Options: --reserve DIR and --generative DIR (as --sealed: needed, with --sealed, when the additions carry Claude-input rows, D25), --next-key (recipe 3: the measured sets' sentences leave the bank, scripts/gen_hudhud_bank.py), --sealed DIR (the
-# owner's sealed set, outside the repository: near-duplicates are refused, never shown), --others 1000,2000 (the two other
-# 15-seed ensembles, lesson 163), --no-calibrate (fast; can never SHIP), --allow-word W, --out DIR (under build/).
+# Options: --sealed DIR (the owner's sealed set, outside the repository: near-duplicates are refused, never shown), --reserve DIR
+# (the reserve R, likewise), --generative DIR (the generative reserve's training files, D25): each is passed to EVERY step that
+# takes it (the gate: --sealed, --reserve; the D25 ledger check: all three). At least one is needed: a run with none prints
+# "NOT CHECKED" and stops (exit 2) unless --allow-no-protected says plainly that the firewall was not checked (it is passed to the
+# ledger check too). --next-key (recipe 3: the measured sets' sentences leave the bank, scripts/gen_hudhud_bank.py), --others
+# 1000,2000 (the two other 15-seed ensembles, lesson 163), --no-calibrate (fast; can never SHIP), --allow-word W, --out DIR (under build/).
 #
 # Writes only DIR (default build/hudhud-cycle, git-ignored) until --apply; --apply writes nothing unless the verdict is SHIP.
 # The run's record is DIR/cycle-manifest.tsv (the data manifest v3 of a cycle: every input and output with its SHA-256).
@@ -36,7 +39,7 @@ if [ "${1:-}" = "--self-test" ]; then
   exit $rc
 fi
 
-additions="" out="$ROOT/build/hudhud-cycle" others="1000,2000" calibrate=1 apply=0 gateargs=() ledgerargs=()
+additions="" out="$ROOT/build/hudhud-cycle" others="1000,2000" calibrate=1 apply=0 gateargs=() ledgerargs=() protected=0 allow_none=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --additions) additions=$(realpath -m "$2"); shift 2 ;;
@@ -45,14 +48,28 @@ while [ $# -gt 0 ]; do
     --no-calibrate) calibrate=0; shift ;;
     --apply) apply=1; shift ;;
     --next-key) gateargs+=(--next-key); shift ;;
-    --sealed) gateargs+=(--sealed "$(realpath -m "$2")"); ledgerargs+=(--sealed "$(realpath -m "$2")"); shift 2 ;;
-    --reserve) ledgerargs+=(--reserve "$(realpath -m "$2")"); shift 2 ;;
-    --generative) ledgerargs+=(--generative "$(realpath -m "$2")"); shift 2 ;;
+    --sealed|--reserve)
+      [ $# -ge 2 ] || { echo "$1 needs a folder"; exit 2; }
+      gateargs+=("$1" "$(realpath -m "$2")"); ledgerargs+=("$1" "$(realpath -m "$2")"); protected=1; shift 2 ;;
+    --generative)
+      [ $# -ge 2 ] || { echo "$1 needs a folder"; exit 2; }
+      ledgerargs+=(--generative "$(realpath -m "$2")"); protected=1; shift 2 ;;
+    --allow-no-protected) allow_none=1; ledgerargs+=(--allow-no-protected); shift ;;
     --allow-word) gateargs+=(--allow-word "$2"); shift 2 ;;
     *) echo "unknown option $1 (see the header of $0)"; exit 2 ;;
   esac
 done
 [ -n "$additions" ] && [ -f "$additions" ] || { echo "--additions FILE is needed (an empty file means: no change)"; exit 2; }
+# Fix 2 (1 Dec 2026): a run against no protected set is said, never silent.
+if [ $protected = 0 ]; then
+  echo "NOT CHECKED: no --sealed, --reserve or --generative folder was given: the additions were NOT leak-checked against the"
+  echo "protected sets (sealed Test A, reserve R, generative reserve)."
+  if [ $allow_none = 0 ]; then
+    echo "Stopped: give the folders, or --allow-no-protected to run without that check on purpose."
+    exit 2
+  fi
+  echo "--allow-no-protected: going on without the protected-set check (said in the gate's report too)."
+fi
 started=$SECONDS
 step() { echo; echo "== [$((SECONDS - started)) s] $*"; }
 mkdir -p "$out"

@@ -26,7 +26,9 @@ is absent or null.
 
 The gate fails on
   1. leakage — a train sentence that is also a held-out, owner or review sentence (compared as gen_hudhud_bank.py
-     compares: no case, no marks or punctuation, single spaces). The overlap that was already there on 16 Nov 2026 is
+     compares: no case, no marks or punctuation, single spaces — after `fold`, which maps look-alike letters (Arabic and
+     Urdu kaf/yeh/heh, Cyrillic and Greek letters shaped like Latin ones, full-width forms), other scripts' digits and
+     removes zero-width/format characters and tatweel; a pure-ASCII sentence keys exactly as gen_hudhud_bank.py keys it). The overlap that was already there on 16 Nov 2026 is
      listed in scripts/hudhud_sets_overlap.tsv, sentence by sentence: fixing it means changing the bank, which means
      learning the sense again (lessons 106, 111), so it waits for the next retrain. A new overlap fails, and so does
      a listed one that has gone (take it off the list, so the list stays true);
@@ -46,8 +48,10 @@ by character 3-grams (Jaccard of the folded sentence's 3-grams, padded with a sp
 pairs between the families train, heldout, owner, review and (with --sealed) sealed — never two sentences of one family — and
 prints one line per pair of families: "same after masking" (Jaccard 1) and "near" (>= 0.80). The exit code is unchanged by
 them unless --near-strict, which fails on any pair with a TRAIN sentence (the known overlap list keeps exact leakage apart).
-`--sealed DIR` reads every *.tsv and *.txt in DIR, a folder of the owner's outside the repository (D12, D18): one sentence a
-line, or a header with a `sentence` column read BY NAME (a file with columns and no such header is refused); `#` lines are skipped. For the sealed set only counts and the sealed file's own
+`--sealed DIR` reads every *.tsv, *.csv and *.txt in DIR and its sub-folders (any case of the suffix), a folder of the owner's
+outside the repository (D12, D18): one sentence a line, or a header with a `sentence` column read BY NAME (a file with columns
+and no such header is refused); `#` lines are skipped. Any other kind of file (but *.log), an unreadable file or a folder with
+no such file is REFUSED (protected_files: discovery fails closed). For the sealed set only counts and the sealed file's own
 line numbers are printed, never a sentence and never the repository sentence it meets (plan "Never" 9: nothing is fixed by
 looking at the sealed set). Cross-script twins (Roman Urdu and Urdu script) are not compared here: their letters differ; the
 calibration's folds (scripts/hudhud_calib_folds.py) keep those together by place instead.
@@ -86,7 +90,59 @@ def _load(name):
 BANK = _load("gen_hudhud_bank")
 NUMBERS = _load("check_invented_numbers")
 # Compared as the shipped recipe compares (recipe 2 keeps Devanagari and Bengali marks: "कि" is not "के").
-key = BANK.key if BANK.DEFAULT_RECIPE == 1 else BANK.key_indic
+_BASE_KEY = BANK.key if BANK.DEFAULT_RECIPE == 1 else BANK.key_indic
+
+# Look-alike letters folded to one form before any comparison (security audit 1 Dec 2026): without this a copy of a protected
+# sentence with an Arabic kaf/yeh for the Urdu one, a zero-width space, full-width letters or a Cyrillic "о" slipped past the
+# leakage key and all three leak rules. Lower and upper case are both listed (the key lowers case only afterwards).
+_CONFUSABLES = {
+    # Arabic letters typed for the Urdu/Persian ones: kaf, yeh (with alef maksura, yeh barree and the Pashto e), heh (with ae
+    # and teh marbuta). Hudhud's own reader folds the same letters (VoiceQuestion.kt: ي ى -> ی, ك -> ک, ه ة ە -> ہ), so two
+    # sentences that differ only here are ONE input to the model; yeh barree is folded here too (audit 1 Dec), the reader keeps it.
+    "ك": "ک", "ي": "ی", "ى": "ی", "ے": "ی", "ې": "ی",
+    "ه": "ہ", "ە": "ہ", "ة": "ہ",
+    # Cyrillic letters that look like Latin ones.
+    "а": "a", "в": "b", "е": "e", "к": "k", "м": "m", "н": "h", "о": "o", "р": "p", "с": "c", "т": "t", "у": "y", "х": "x",
+    "і": "i", "ј": "j", "ѕ": "s", "ԁ": "d", "ԛ": "q", "ԝ": "w", "һ": "h", "ӏ": "l",
+    "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "У": "Y", "Х": "X",
+    "І": "I", "Ј": "J", "Ѕ": "S", "Ԛ": "Q", "Ԝ": "W", "Һ": "H", "Ӏ": "l",
+    # Greek letters that look like Latin ones.
+    "α": "a", "β": "b", "ε": "e", "ι": "i", "κ": "k", "ν": "v", "ο": "o", "ρ": "p", "τ": "t", "υ": "u", "χ": "x", "γ": "y",
+    "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T",
+    "Υ": "Y", "Χ": "X",
+    # Latin letters that are not ASCII but read as ASCII ones (NFKD leaves them).
+    "ı": "i", "ȷ": "j", "ɑ": "a", "ɡ": "g", "ℓ": "l",
+}
+_CONFUSABLE_TABLE = str.maketrans(_CONFUSABLES)
+_TATWEEL = "ـ"
+
+
+def fold(text):
+    """The one deliberate look-alike fold, applied before key() and near_key(): NFKD (full-width letters and digits, Arabic
+    presentation forms and ligatures to their plain letters; diacritics and harakat split off, which key() then drops), every
+    format character removed (category Cf: zero-width space/joiners U+200B-U+200F, word joiner U+2060, BOM U+FEFF, soft hyphen
+    U+00AD, bidi controls), tatweel removed, the look-alikes of _CONFUSABLES mapped to one form, and every decimal digit of any
+    script (Arabic-Indic, Persian, Devanagari, Bengali, full-width) to its ASCII digit. A pure-ASCII text is returned
+    UNCHANGED, so every ASCII/Roman sentence keys exactly as before the fold existed."""
+    if text.isascii():
+        return text
+    t = unicodedata.normalize("NFKD", text)
+    out = []
+    for c in t:
+        cat = unicodedata.category(c)
+        if cat == "Cf" or c == _TATWEEL:
+            continue
+        if cat == "Nd":
+            out.append(str(unicodedata.decimal(c)))
+            continue
+        out.append(c)
+    return "".join(out).translate(_CONFUSABLE_TABLE)
+
+
+def key(text):
+    """The leakage key: fold() (look-alikes, zero-width characters, other scripts' digits), then the shipped recipe's key
+    (no case, no marks or punctuation but the Indic vowel signs under recipe 2, single spaces)."""
+    return _BASE_KEY(fold(text))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -328,10 +384,17 @@ def overlaps(recs):
 
 
 def known_overlaps():
+    """The listed overlaps as (set, key). The listed text is the key as it was written (before fold existed), so it is keyed
+    again here: key(key_then(t)) == key(t) for every sentence of the sets (test_hudhud_leak_hardening holds it), and an entry
+    written with an Arabic yeh still names the sentence now keyed with the Urdu one."""
     if not OVERLAP.exists():
         return set()
-    return {tuple(l.split("\t", 1)) for l in OVERLAP.read_text(encoding="utf-8").splitlines()
-            if l.strip() and not l.startswith("#")}
+    out = set()
+    for l in OVERLAP.read_text(encoding="utf-8").splitlines():
+        if l.strip() and not l.startswith("#"):
+            name, k = l.split("\t", 1)
+            out.add((name, key(k)))
+    return out
 
 
 def check(engine, recs, problems):
@@ -414,13 +477,14 @@ _PHRASES = None
 
 
 def near_key(text):
-    """The sentence folded for the near-duplicate scan: the leakage key, names, products and numbers masked."""
+    """The sentence folded for the near-duplicate scan: fold() first (look-alikes, zero-width characters, other scripts'
+    digits; a pure-ASCII text is unchanged by it), then the leakage key, names, products and numbers masked."""
     global _PHRASES
     if _PHRASES is None:
         _PHRASES = ([(key(p), _NAME_TOKEN) for p in _NAME_PHRASES],
                     {key(w): _NAME_TOKEN for w in _NAME_WORDS} | {key(w): _ITEM_TOKEN for w in _GOODS_WORDS})
     phrases, words = _PHRASES
-    t = text.replace("{NAME}", f" {_NAME_TOKEN} ").replace("{ITEM}", f" {_ITEM_TOKEN} ")
+    t = fold(text).replace("{NAME}", f" {_NAME_TOKEN} ").replace("{ITEM}", f" {_ITEM_TOKEN} ")
     t = "".join("0" if unicodedata.category(c) == "Nd" else c for c in t)
     t = " " + key(t) + " "
     for p, tok in phrases:
@@ -542,6 +606,14 @@ def leak_hits(candidate_text, candidate_label, protected):
     return hits
 
 
+def comparable_label(rec):
+    """The label a protected record may be compared with in leak_hits: the bank's own meaning label of a train or HELDOUT row,
+    and None for every other row (owner, review, sealed, reserve, generative). An owner row's `accepted` readings and a review
+    row's `ask` are readings, not meaning labels: comparing them with a candidate's meaning could turn a hard-negative report
+    into a silent drop, so they are never used."""
+    return rec.get("meaning") if rec.get("split") in ("train", "heldout") else None
+
+
 def leak_extra_hits(candidates, protected):
     """The hits of D37's TWO NEW rules (word, edit) that the 3-gram rule (D26) did NOT catch: the one function the ordinary
     gate, `gate --leak-only` and the Claude-input ledger all call, so the thresholds and the label rule cannot drift between them.
@@ -568,40 +640,110 @@ SEALED_COLUMNS = {"id", "writer", "language", "meaning", "person", "amount", "si
                   "source", "tag", "checked"}
 
 
-def sealed_records(folder):
+# Protected files (sealed Test A, reserve R, generative): which files of a folder are read. Discovery FAILS CLOSED (security audit
+# 1 Dec 2026: a case-sensitive one-level glob skipped `b.TSV`, sub-folders and .csv in silence).
+PROTECTED_SUFFIXES = (".tsv", ".csv", ".txt")          # read, whatever the case of the suffix, in every sub-folder
+PROTECTED_SKIP_SUFFIXES = (".log",)                     # the evaluator's access log (hudhud_testa_eval.py --access-log)
+PROTECTED_SKIP_NAMES = {".ds_store", "thumbs.db", "desktop.ini"}   # the operating system's own folder files
+
+
+def protected_files(path, who, flag):
+    """[(file, shown name)] of a protected path: a file (it must end in .tsv, .csv or .txt, any case), or a folder searched
+    RECURSIVELY for such files (shown name = the path inside the folder, so `sub/a.tsv` and `a.tsv` are told apart). Fails
+    closed with a message naming only the path given and a file name, never a sentence: a file of any other kind in the folder
+    (except *.log, the access log, and the system's .DS_Store / Thumbs.db / desktop.ini) is REFUSED, not skipped; a file that
+    cannot be read as UTF-8 text is refused; a folder with no readable file is refused. [who] prefixes the message, [flag] names
+    the option (--sealed, --reserve, ...)."""
+    p = Path(path).expanduser()
+    if p.is_file():
+        if not p.name.lower().endswith(PROTECTED_SUFFIXES):
+            raise SystemExit(f"{who}: {flag} {p.name}: not a .tsv, .csv or .txt file (refused, never guessed)")
+        found = [(p, p.name)]
+    elif p.is_dir():
+        found = []
+        for f in sorted(p.rglob("*")):
+            if f.is_dir():
+                continue
+            shown = f.relative_to(p).as_posix()
+            low = f.name.lower()
+            if low.endswith(PROTECTED_SUFFIXES):
+                found.append((f, shown))
+            elif low.endswith(PROTECTED_SKIP_SUFFIXES) or low in PROTECTED_SKIP_NAMES:
+                continue
+            else:
+                raise SystemExit(f"{who}: {flag}: {shown}: a file that is not .tsv, .csv or .txt in a protected folder is "
+                                 "refused, never skipped (move it out; an access log is named *.log)")
+        if not found:
+            raise SystemExit(f"{who}: {flag} {path}: no .tsv, .csv or .txt file in the folder (an empty protected folder is "
+                             "refused: nothing would be checked)")
+    else:
+        raise SystemExit(f"{who}: {flag} {path}: not found")
+    for f, shown in found:
+        try:
+            f.read_bytes().decode("utf-8-sig")
+        except (OSError, UnicodeDecodeError) as e:
+            raise SystemExit(f"{who}: {flag}: {shown}: cannot be read as UTF-8 text ({type(e).__name__}): refused")
+    return found
+
+
+def protected_table(f, shown, who):
+    """(line number, cells, raw line) of every non-blank, non-`#` line of a protected file. A .csv file is read with the csv
+    module (quoted commas and quoted line breaks kept; the line number is where the row starts); every other file is split on
+    tabs. A .csv file must have a header row: it is never a plain list (a comma inside a sentence would split it)."""
+    import csv
+    text = f.read_text(encoding="utf-8-sig")
+    if not shown.lower().endswith(".csv"):
+        return [(n, raw.split("\t"), raw) for n, raw in enumerate(text.splitlines(), 1)
+                if raw.strip() and not raw.startswith("#")]
+    out = []
+    reader = csv.reader(text.splitlines(keepends=True))
+    start = 1
+    try:
+        for cells in reader:
+            n, start = start, reader.line_num + 1
+            raw = ",".join(cells)
+            if not "".join(cells).strip() or (cells and cells[0].startswith("#")):
+                continue
+            out.append((n, cells, raw))
+    except csv.Error:
+        raise SystemExit(f"{who}: {shown}: not a readable CSV file (refused)")
+    return out
+
+
+def sealed_records(folder, flag="--sealed"):
     """The sealed set v2 from the owner's folder (never the repository), read BY HEADER NAME (G0 gate report 12 item 10).
 
-    A tab-separated file must start (after blank and # lines) with a header that has a `sentence` column; that column is
-    taken by its name, the header row is skipped, and any row whose column count differs from the header's, or whose
-    sentence is empty, stops the run (file:line only, never the text). A file with no tab at all and no header-like first
-    line is a plain list, one sentence a line (as before). A tab-separated or header-looking file WITHOUT a `sentence`
-    column is refused: the old "column with most letters" guess took the header, or the longer `meaning` column, and still
-    passed. Only *.tsv and *.txt are read (an access log must be named *.log)."""
+    The files are protected_files(): every *.tsv, *.csv and *.txt in the folder and its sub-folders, whatever the case of the
+    suffix; another kind of file, an unreadable file or a folder with no such file stops the run (an access log must be named
+    *.log). A tab-separated (or .csv) file must start (after blank and # lines) with a header that has a `sentence` column; that
+    column is taken by its name, the header row is skipped, and any row whose column count differs from the header's, or whose
+    sentence is empty, stops the run (file:line only, never the text). A .tsv/.txt file with no tab at all and no header-like
+    first line is a plain list, one sentence a line (as before); a .csv file always needs the header. A file WITHOUT a
+    `sentence` column is refused: the old "column with most letters" guess took the header, or the longer `meaning` column, and
+    still passed. A file in a sub-folder is named by its path inside the folder (`sub/a.tsv:3`)."""
     root = Path(folder).expanduser()
     if not root.is_dir():
-        raise SystemExit(f"hudhud_sets: --sealed {folder}: not a folder")
+        raise SystemExit(f"hudhud_sets: {flag} {folder}: not a folder")
     if ROOT in root.resolve().parents or root.resolve() == ROOT:
-        raise SystemExit("hudhud_sets: --sealed must be a folder OUTSIDE the repository (D12, D18)")
+        raise SystemExit(f"hudhud_sets: {flag} must be a folder OUTSIDE the repository (D12, D18)")
     out = []
-    for path in sorted(list(root.glob("*.tsv")) + list(root.glob("*.txt"))):
+    for path, shown in protected_files(root, "hudhud_sets", flag):
         names, col = None, None   # names: the header's column names; col: the index of `sentence` (None = plain list)
         started = False
-        for n, raw in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
-            if not raw.strip() or raw.startswith("#"):
-                continue
-            where = f"{path.name}:{n}"
+        csv_file = shown.lower().endswith(".csv")
+        for n, cells, raw in protected_table(path, shown, "hudhud_sets"):
+            where = f"{shown}:{n}"
             if not started:
                 started = True
-                head = [c.strip().lower() for c in raw.split("\t")]
+                head = [c.strip().lower() for c in cells]
                 if "sentence" in head:
                     if head.count("sentence") > 1:
                         raise SystemExit(f"hudhud_sets: {where}: more than one `sentence` column in the header")
                     names, col = head, head.index("sentence")
                     continue
-                if len(head) > 1 or SEALED_COLUMNS & set(head):
+                if len(head) > 1 or SEALED_COLUMNS & set(head) or csv_file:
                     raise SystemExit(f"hudhud_sets: {where}: a sealed file with columns needs a header with a `sentence` "
                                      "column (read by name, never guessed by length)")
-            cells = raw.split("\t")
             if col is None:
                 if len(cells) > 1:
                     raise SystemExit(f"hudhud_sets: {where}: a tab in a plain-list file (a file with columns needs a header)")
@@ -612,7 +754,7 @@ def sealed_records(folder):
                 text = cells[col]
                 if not text.strip():
                     raise SystemExit(f"hudhud_sets: {where}: empty sentence")
-            out.append({"id": f"sealed-{path.name}-{n}", "text": text, "split": "sealed", "source": where})
+            out.append({"id": f"sealed-{shown}-{n}", "text": text, "split": "sealed", "source": where})
     return out
 
 

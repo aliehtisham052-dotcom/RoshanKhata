@@ -1,6 +1,7 @@
 # Train sentences that were also held-out, owner or review sentences on 16 Nov 2026 (hudhud_sets.py).
 # Each goes when the bank is next changed and the sense learnt again; nothing may be added by hand.
 # Keys rewritten 25 Nov 2026 to recipe 2's key (Devanagari and Bengali marks kept); only entries listed before stay.
+# 1 Dec 2026: four entries added by hand, the only exception to the rule above: the look-alike fold of hudhud_sets.fold (Arabic vs Urdu yeh/kaf/heh) showed that these greeting pairs (salaam, hello, bye) were already train/measured overlaps the old key hid. They go when the bank is next changed.
 # set<TAB>sentence as compared (no case, marks or punctuation)
 owner_1000.tsv	aaj ka khulasa batao
 owner_1000.tsv	aaj ki total sale
@@ -243,3 +244,7 @@ review_o.tsv	তুমি কে
 review_o.tsv	নমস্কার
 review_o.tsv	বিদায়
 review_o.tsv	সবচেয়ে বেশি বাকি কার
+heldout.tsv	باي
+heldout.tsv	سلام علیکم
+heldout.tsv	های
+review_o.tsv	سلام علیکم

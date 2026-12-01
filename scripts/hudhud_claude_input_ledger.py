@@ -27,9 +27,12 @@ three conditions that can be tested, and the way out if Anthropic's answer or te
 F is the cycle's additions file (language, meaning, sentence, source, class) or the repository's ledger
 docs/hudhud-bank-additions.tsv (date, cycle, language, meaning, source, class, sentence); the layout is read from the width.
 
-THE SEALED, RESERVE AND GENERATIVE FILES are read ONLY from the paths given on the command line (a file, or a folder of
-*.tsv and *.txt), never by default, must lie OUTSIDE the repository (D12, D18), and none of their sentences is ever printed:
-a finding names the file's base name, the line number and the Jaccard only. A repetition of one SITUATION (not one sentence)
+THE SEALED, RESERVE AND GENERATIVE FILES are read ONLY from the paths given on the command line (a file, or a folder searched
+with its sub-folders for *.tsv, *.csv and *.txt in any case: hudhud_sets.protected_files, the --sealed rule), never by default,
+must lie OUTSIDE the repository (D12, D18), and none of their sentences is ever printed: a finding names the file (its path
+inside the folder given), the line number and the Jaccard only. Discovery FAILS CLOSED: another kind of file in a folder (but
+*.log), a file that is not UTF-8 text, or a path with no sentence stops the run (exit 2). A kind that was not given at all is
+said on its own line, "NOT CHECKED: <kind>" (the exit code is not changed by it). A repetition of one SITUATION (not one sentence)
 is not caught by these sentence checks; that stays the owner's comparison of the situation tags on his PC (doc section 5).
 """
 import hashlib
@@ -97,49 +100,52 @@ def claude_rows(path):
 # ---------------------------------------------------------------------------------------------------------------
 # Protected files (read only from the paths given).
 
-def _files_of(path):
+def _files_of(path, kind="protected"):
+    """[(file, shown name)] of a protected path, by hudhud_sets.protected_files (one rule with --sealed: a file, or a folder
+    searched recursively for *.tsv, *.csv and *.txt in any case; another kind of file, an unreadable file or a folder with no
+    such file is REFUSED, never skipped). The path must lie outside the repository."""
     p = Path(path).expanduser()
     if not p.exists():
         raise SystemExit(f"hudhud_claude_input_ledger: {path}: not found")
     if p.resolve() == ROOT or ROOT in p.resolve().parents:
         raise SystemExit("hudhud_claude_input_ledger: a sealed, reserve or generative file must be OUTSIDE the repository (D12, D18)")
-    if p.is_dir():
-        return sorted(list(p.glob("*.tsv")) + list(p.glob("*.txt")))
-    return [p]
+    return _sets().protected_files(p, "hudhud_claude_input_ledger", f"--{kind}")
 
 
 SOURCE_COLUMNS = ("source", "tag", "writer", "origin", "class")
 
 
 def protected_lines(kind, path):
-    """(base name, line number, text, source-ish words) of every sentence line of [path]. Read BY HEADER NAME, as
+    """(shown name, line number, text, source-ish words) of every sentence line of [path] (shown name: the file's name, or its
+    path inside a folder given). Files are found by _files_of (fails closed); a path with no sentence at all is refused. Read
+    BY HEADER NAME, as
     hudhud_sets.sealed_records does: a file with tabs needs a header with a `sentence` column (the header row is not a
     sentence, a duplicate or missing `sentence` column, a wrong column count or an empty sentence stops the run); the
     source-ish words come only from columns NAMED source, tag, writer, origin or class. A file with no tab at all is a plain
-    list (one sentence a line, no source words). Never the old 'column with most letters' guess (review 1 Dec 2026)."""
+    list (one sentence a line, no source words); a .csv file always needs the header. Never the old 'column with most
+    letters' guess (review 1 Dec 2026)."""
     out = []
-    for f in _files_of(path):
+    sets = _sets()
+    for f, shown in _files_of(path, kind):
         names, col, started = None, None, False
-        for n, raw in enumerate(f.read_text(encoding="utf-8-sig").splitlines(), 1):
-            if not raw.strip() or raw.startswith("#"):
-                continue
-            where = f"{f.name}:{n}"
+        csv_file = shown.lower().endswith(".csv")
+        for n, cells, raw in sets.protected_table(f, shown, "hudhud_claude_input_ledger"):
+            where = f"{shown}:{n}"
             if not started:
                 started = True
-                head = [c.strip().lower() for c in raw.split("\t")]
+                head = [c.strip().lower() for c in cells]
                 if "sentence" in head:
                     if head.count("sentence") > 1:
                         raise SystemExit(f"hudhud_claude_input_ledger: {where}: more than one `sentence` column in the header")
                     names, col = head, head.index("sentence")
                     continue
-                if len(head) > 1:
+                if len(head) > 1 or csv_file:
                     raise SystemExit(f"hudhud_claude_input_ledger: {where}: a protected file with columns needs a header with a "
                                      "`sentence` column (read by name, never guessed by length)")
-            cells = raw.split("\t")
             if col is None:
                 if len(cells) > 1:
                     raise SystemExit(f"hudhud_claude_input_ledger: {where}: a tab in a plain-list file (no header)")
-                out.append((f.name, n, raw.strip(), []))
+                out.append((shown, n, raw.strip(), []))
                 continue
             if len(cells) != len(names):
                 raise SystemExit(f"hudhud_claude_input_ledger: {where}: {len(cells)} columns, the header has {len(names)}")
@@ -147,21 +153,22 @@ def protected_lines(kind, path):
             if not text:
                 raise SystemExit(f"hudhud_claude_input_ledger: {where}: empty sentence")
             others = [cells[i].strip().lower() for i, nm in enumerate(names) if nm in SOURCE_COLUMNS and i != col]
-            out.append((f.name, n, text, others))
+            out.append((shown, n, text, others))
+    if not out:
+        raise SystemExit(f"hudhud_claude_input_ledger: --{kind} {Path(path).name}: no sentence read (an empty protected file or "
+                         "folder is refused: nothing would be checked)")
     return out
 
 
 def source_words_problem(others, cyc):
-    """Why a protected line's other columns name a Claude source; None when they do not. A pair is a Claude source unless the
-    row says `parent=` a non-Claude parent."""
+    """Why a protected line's other columns name a Claude source; None when they do not. A pair is ALWAYS a Claude source: a
+    `parent=` token is only a declaration, nothing verifies it (audit 1 Dec 2026, same fail-safe as cycle.is_claude_input)."""
     cells = [t for c in others for t in re.split(r"[\s;,]+", c) if t]
     for w in cells:
         if w in cyc.CLAUDE_SOURCES or w in BANK_TAGS:
             return w
     if "pair" in cells or any(c.startswith("pair:") for c in cells):
-        parent = cyc.class_tokens(" ".join(others)).get("parent", "claude")
-        if parent not in cyc.NON_CLAUDE_PARENTS:
-            return "pair"
+        return "pair"
     return None
 
 
@@ -290,13 +297,17 @@ def check(argv):
     if manifest:
         problems += manifest_problems(manifest, additions)
     files = sum(len(v) for v in protected.values())
+    # Security audit 1 Dec 2026: a run with only --sealed passed and said nothing of reserve and generative. Each kind not given is
+    # named on its own line; the exit code is unchanged (--allow-no-protected and the usage rule above stay as they were).
+    unchecked = [f"NOT CHECKED: {k} (no --{k} path given: no Claude-input row was compared with the {k} sentences)"
+                 for k in KINDS if not protected.get(k)]
     head = (f"Claude-input rows: {len(rows)}; protected paths checked: {files} ({read} sentences read, none shown)"
             + ("; the repository bank counted as Claude-input" if extra else "")
             + ("" if files else "; NO protected file was given: the firewall was not checked"))
     if problems:
-        print("\n".join([head] + reports + problems + [f"CLAUDE-INPUT LEDGER REFUSED: {len(problems)} problem(s)"]))
+        print("\n".join([head] + unchecked + reports + problems + [f"CLAUDE-INPUT LEDGER REFUSED: {len(problems)} problem(s)"]))
         return 1
-    print("\n".join([head] + reports + ["claude-input ledger OK"]))
+    print("\n".join([head] + unchecked + reports + ["claude-input ledger OK"]))
     return 0
 
 

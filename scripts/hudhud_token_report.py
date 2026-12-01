@@ -10,8 +10,9 @@ Given a TSV of rows and a tokenizer, print how finely the tokenizer cuts the row
 REPORT only. The exit code never depends on a ratio. The script never prints a sentence, a word or a name from the
 rows: only counts, means, p95 values and shares. Rows may later be sealed-like, so a path is refused (every input and output path: the TSV, the
 tokenizer and --json) when ANY component of it, a directory or the file name, as given, after realpath, or as the
-target of a symlink, contains `sealed` or `reserve` as a case-insensitive substring (Sealed_TestA/rows.tsv,
-test-a-reserve/reserve.tsv).
+target of a symlink, names a protected set by scripts/hudhud_paths.py's one rule: `sealed`, `reserve` or `situations` as a
+case-insensitive substring, or `test-a` as a name (Sealed_TestA/rows.tsv, test-a-reserve/reserve.tsv,
+test-a-situations-50.tsv, Test_A/), after full-width, zero-width and look-alike letters are folded (seaIed with a capital i).
 
 TSV columns are read by header name:
   text        required. The row's sentence.
@@ -48,13 +49,22 @@ import contextlib
 import csv
 import io
 import json
-import os
 import re
 import sys
+import importlib.util
 import tempfile
 from pathlib import Path
 
-REFUSED_PARTS = ("sealed", "reserve")
+
+def _paths():
+    spec = importlib.util.spec_from_file_location("hudhud_paths", Path(__file__).resolve().parent / "hudhud_paths.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+PATHS = _paths()
+
 LANGUAGE_LABELS = {x.lower(): x for x in ("ur-Latn", "en", "ur", "sd", "ar", "fa", "hi", "bn", "id", "all")}
 NAME_SLOT = "{NAME}"
 TRUE_WORDS = {"1", "true", "yes", "y"}
@@ -65,23 +75,11 @@ FALSE_WORDS = {"0", "false", "no", "n", ""}
 
 
 def refuse_if_sealed(path_text, role):
-    """Raise SystemExit(2) when ANY component of the path (a directory or the file name) contains 'sealed' or 'reserve'
-    (case-insensitive substring), as given, after realpath, or as a symlink's target (read and resolved)."""
-    p = Path(path_text)
-    candidates = [p]
-    try:
-        candidates.append(Path(os.path.realpath(p)))
-        if os.path.islink(p):
-            target = os.readlink(p)
-            candidates.append(Path(target))
-            candidates.append(Path(os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(p)), target))))
-    except (OSError, RuntimeError, ValueError):
-        pass
-    for c in candidates:
-        for part in c.parts:
-            low = part.lower()
-            if any(bad in low for bad in REFUSED_PARTS):
-                raise SystemExit("REFUSED: %s path has a component containing 'sealed' or 'reserve'." % role)
+    """Raise SystemExit(2) when the path names a protected set (scripts/hudhud_paths.protected_path_problem: any component, as
+    given, after realpath or as a symlink's target, read even when it dangles). The path is never printed."""
+    why = PATHS.protected_path_problem(path_text)
+    if why:
+        raise SystemExit("REFUSED: %s path: %s." % (role, why))
 
 
 # ---------------------------------------------------------------- tokenizers
@@ -608,5 +606,15 @@ def main(argv=None):
     return run(args.tsv, args.tokenizer, args.tokenizer_json, args.min_pieces, args.json_out)
 
 
+def guarded_main(argv=None):
+    """main, with an unexpected exception said by its TYPE only and exit 2 (fix 8): its message may hold a path or a byte.
+    SystemExit (the expected refusals and argparse's usage) passes unchanged."""
+    try:
+        return main(argv)
+    except Exception as exc:  # noqa: BLE001
+        print("hudhud_token_report: stopped by an unexpected %s (its message is not printed); exit 2" % type(exc).__name__)
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(guarded_main())

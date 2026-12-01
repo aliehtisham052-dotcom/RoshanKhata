@@ -17,7 +17,9 @@ refused, so a new data file is never listed without somebody stating where it ca
   1. a listed file's SHA-256, rows, bytes or languages changed and the manifest was not regenerated (the data moved
      without its record), a data file appears that the manifest does not list, or a listed file is gone;
   2. a file in scope has no ORIGINS rule, or a rule matches nothing (a stale rule);
-  3. a file in scope is named like the sealed set (D12, D18: it stays in the owner's folder, never here);
+  3. a file in scope is named like a protected set (D12, D18: the sealed Test A and the reserve stay in the owner's folder,
+     never here): scripts/hudhud_paths.py's one rule on the path below the repository (sealed, reserve, situations, test-a,
+     look-alikes and symlinks included; the scope is data files only, so the repository's own docs/ and scripts/ never meet it);
   4. a source id the manifest names is not a row of docs/hudhud-rights-register.tsv, or the register is malformed
      (columns, unique ids, allowed kind / licence_checked / status, a repository path it names that does not exist);
   5. docs/decision-log.md and docs/decisions-*.md disagree on which D-decisions exist.
@@ -46,6 +48,7 @@ def _load(name):
 
 
 CARD = _load("hudhud_model_card")
+PATHS = _load("hudhud_paths")
 BANK = _load("gen_hudhud_bank")
 sha = CARD.sha
 
@@ -195,8 +198,10 @@ def build():
     """(rows as dicts, problems) for the files in scope today."""
     rows, problems = [], []
     for rel in in_scope():
-        if "sealed" in rel.lower():
-            problems.append(f"{rel}: named like the sealed set, which stays in the owner's folder outside the repository (D12, D18)")
+        why = PATHS.protected_path_problem(ROOT / rel, root=ROOT)
+        if why:
+            problems.append(f"{rel}: named like a protected set ({why}); the sealed and reserve sets stay in the owner's folder "
+                            "outside the repository (D12, D18)")
         rule = rule_for(rel)
         if rule is None:
             problems.append(f"{rel}: a data file with no ORIGINS rule in scripts/hudhud_manifest.py (state its role and "

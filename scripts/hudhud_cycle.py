@@ -35,9 +35,12 @@ THE ADDITIONS FILE (one sentence a line, `#` lines skipped):  language<TAB>meani
             Optional `key=value` tokens (split on ; , or space): `label=rule|human|owner|annotation` says who set the label
             (the ledger check scripts/hudhud_claude_input_ledger.py wants one on every Claude-input row before training;
             `label=claude` is refused here: Claude's judgement is never a training target, D25 (a)); `parent=owner|human|open`
-            on a pair row says its parent was NOT written by Claude (without it a pair counts as Claude-input).
-CLAUDE-INPUT (D25 e): the rows with source claude-input, checklog-class or synthetic, and a pair row whose parent is Claude's
-(the default; see `parent=`), are counted together as Claude-input in gate.txt, gate.json, verdict.md and cycle-manifest.tsv.
+            on a pair row SAYS its parent was not written by Claude, but nothing can verify it, so it never removes the tag.
+CLAUDE-INPUT (D25 e), fail-safe since 1 Dec 2026 (security audit fix 1): every row with source claude-input, checklog-class,
+synthetic or pair, and any row whose class asserts a `parent=`, is Claude-input for every protected check (the gate, the ledger
+check, the counts in gate.txt, gate.json, verdict.md and cycle-manifest.tsv). Only a row that is verifiably not Claude's by the
+sources table (SOURCES below: none of its four sources is a human one) could leave it, so no additions row does; a declared
+non-Claude parent is counted apart as "pair (parent=<who> declared, unverified)".
 
 THE GATE refuses (nothing is learnt until it passes):
   columns, language, meaning, source, class; an empty sentence or one with no letter of its language's script;
@@ -86,9 +89,14 @@ LEDGER = ROOT / "docs/hudhud-bank-additions.tsv"
 LEDGER_HEAD = ["date", "cycle", "language", "meaning", "source", "class", "sentence"]
 SOURCES = {"claude-input", "checklog-class", "synthetic", "pair"}
 NEEDS_CLASS = {"claude-input", "checklog-class", "pair"}
-# D25 (e), docs/claude-input-rows-30nov2026.md section 1: written by Claude whatever the tag says. A pair row is Claude-input
-# unless its class says its parent was not written by Claude (`parent=` below).
+# D25 (e), docs/claude-input-rows-30nov2026.md section 1: written by Claude whatever the tag says. A pair row is Claude-input too,
+# whatever its `parent=` says: the parent token is typed by the row's writer and nothing verifies it (fix 1, 1 Dec 2026).
 CLAUDE_SOURCES = {"claude-input", "checklog-class", "synthetic"}
+# Sources that are verifiably NOT Claude's. Empty: every source of an additions file (SOURCES) is written by Claude or made from a
+# Claude-written row. A row leaves the Claude-input count only through a source listed here, never through its class.
+VERIFIED_NON_CLAUDE_SOURCES = set()
+# The writer kinds a `parent=` may DECLARE (kept: hudhud_pairs.id_problem refuses them as row ids, the ledger reads them). A declared
+# one is reported as unverified; it does not remove the Claude-input tag.
 NON_CLAUDE_PARENTS = {"owner", "human", "shopkeeper", "open", "dataset", "second-person"}
 # Who set a row's label; "claude"-like values are Claude's judgement used as a target, which D25 (a) forbids.
 CLAUDE_LABELLERS = {"claude", "ai", "model", "llm", "assistant"}
@@ -136,13 +144,20 @@ def class_tokens(cls):
 
 
 def is_claude_input(source, cls=""):
-    """True when a row counts as Claude-input (D25 e): a Claude-written source, or a pair row with a Claude parent
-    (the default: only `parent=owner|human|...` in its class says otherwise)."""
-    if source in CLAUDE_SOURCES:
+    """True when a row counts as Claude-input for every protected check (D25 e), FAIL-SAFE: a Claude-written source, any pair
+    row (whatever `parent=` it declares: an unverifiable parent never removes the tag), and any row whose class asserts a
+    parent. Only a source in VERIFIED_NON_CLAUDE_SOURCES is not."""
+    if source in VERIFIED_NON_CLAUDE_SOURCES:
+        return False
+    if source in CLAUDE_SOURCES or source == "pair":
         return True
-    if source == "pair":
-        return class_tokens(cls).get("parent", "claude") not in NON_CLAUDE_PARENTS
-    return False
+    return "parent" in class_tokens(cls)
+
+
+def declared_parent(cls):
+    """The non-Claude writer a row's class DECLARES as its parent (unverified), or None."""
+    parent = class_tokens(cls).get("parent")
+    return parent if parent in NON_CLAUDE_PARENTS else None
 
 
 def claude_input_summary(rows):
@@ -151,7 +166,11 @@ def claude_input_summary(rows):
     for _, _, meaning, _, source, cls in rows:
         if is_claude_input(source, cls):
             total += 1
-            label = source if source != "pair" else "pair (Claude parent)"
+            if source == "pair" or declared_parent(cls):
+                label = (f"{source} (parent={declared_parent(cls)} declared, unverified)" if declared_parent(cls)
+                         else "pair (Claude parent)")
+            else:
+                label = source
             by_source[label] = by_source.get(label, 0) + 1
             by_meaning[meaning] = by_meaning.get(meaning, 0) + 1
     return {"total": total, "of": len(rows), "by_source": dict(sorted(by_source.items())),
@@ -161,6 +180,13 @@ def claude_input_summary(rows):
 def claude_input_line(summary):
     src = ", ".join(f"{k} {v}" for k, v in summary["by_source"].items()) or "none"
     return f"Claude-input rows: {summary['total']} of {summary['of']} ({src})"
+
+
+def protected_line(sealed, reserve):
+    """What the leak check was run against; a protected set not given is said as NOT CHECKED (fix 2, 1 Dec 2026)."""
+    said = [f"{kind} {'checked' if folder else 'NOT CHECKED (no --' + kind + ' folder given)'}"
+            for kind, folder in (("sealed", sealed), ("reserve", reserve))]
+    return "protected sets: " + "; ".join(said)
 
 
 def sha(path):
@@ -200,29 +226,29 @@ def read_additions(path, problems):
 
 
 def name_problem(text, sets, allowed):
-    """Why [text] seems to carry a name or a good that should be {NAME}/{ITEM}; None when it does not."""
+    """Why [text] seems to carry a name or a good that should be {NAME}/{ITEM}; None when it does not. ID-ONLY (fix 3, 1 Dec 2026):
+    the reason names the word's POSITION in the sentence, never the word (a cell is never echoed: the sentence may have come
+    from a protected file)."""
     bare = sets.PLACEHOLDER.sub(" ", text)
     words = re.findall(r"[^\W\d_]+", bare)
-    folded = {sets.key(w) for w in words}
+    keys = [sets.key(w) for w in words]
     for w in sets._NAME_WORDS + sets._GOODS_WORDS:
-        if sets.key(w) in folded:
-            return f"'{w}' is a test book's invented name or good: write {{NAME}} or {{ITEM}}"
+        if sets.key(w) in keys:
+            return f"word {keys.index(sets.key(w)) + 1} is a test book's invented name or good: write {{NAME}} or {{ITEM}}"
     for p in sets._NAME_PHRASES:
         if f" {sets.key(p)} " in f" {sets.key(bare)} ":
-            return f"'{p}' is a test book's invented name: write {{NAME}}"
-    for w in words:
+            return "a test book's invented name (a phrase) is in the sentence: write {NAME}"
+    for i, w in enumerate(words, 1):
         latin = all("LATIN" in unicodedata.name(c, "") for c in w)
         if latin and w[0].isupper() and len(w) >= 3 and not w.isupper() and w not in allowed:
-            return f"'{w}' looks like a name (a capital word; the bank is written in small letters): write {{NAME}} or {{ITEM}}, or --allow-word {w}"
+            return (f"word {i} looks like a name (a capital word; the bank is written in small letters): write {{NAME}} or "
+                    f"{{ITEM}}, or pass that word with --allow-word")
     return None
 
 
 def _names_protected_folder(path):
-    """True when any component of [path], as given or after realpath (a symlink's target), contains 'sealed' or 'reserve'."""
-    for p in (Path(path), Path(path).expanduser().resolve()):
-        if any("sealed" in part.lower() or "reserve" in part.lower() for part in p.parts):
-            return True
-    return False
+    """The reason [path] may not be read as additions (scripts/hudhud_paths.py, the one rule), or None."""
+    return _load("hudhud_paths").protected_path_problem(path)
 
 
 def gate(argv):
@@ -236,10 +262,11 @@ def gate(argv):
     sealed = _arg(argv, "--sealed")
     reserve = _arg(argv, "--reserve")
     leak_only = "--leak-only" in argv
-    if leak_only and additions and _names_protected_folder(additions):
-        # A path that names a sealed or reserve folder is how a protected file would be fed in as additions (and echoed): refused.
-        print("gate: --leak-only: --additions has a path component naming sealed or reserve (case-insensitive): refused; "
-              "copy the rows to a file whose path has no such name")
+    why = _names_protected_folder(additions)
+    if why:
+        # A path that names a protected folder or file is how a protected file would be fed in as additions (echoed, then
+        # --apply'd into the public ledger): refused in EVERY mode (fix 3, 1 Dec 2026). The path itself is not printed.
+        print(f"gate: --additions: {why}: refused; copy the rows to a file whose path has no such name")
         return 2
     if out.resolve() == ROOT or ROOT not in out.resolve().parents or "build" not in out.resolve().relative_to(ROOT).parts:
         print(f"gate: --out must be a folder under {ROOT / 'build'} (the cycle never writes the repository before --apply)")
@@ -268,7 +295,7 @@ def gate(argv):
             problems.append(f"{where}: empty sentence")
             continue
         if meaning not in engine.meanings and not leak_only:
-            problems.append(f"{where}: meaning '{meaning}' is not in Hudhud.kt's meaning table")
+            problems.append(f"{where}: the meaning column is not in Hudhud.kt's meaning table")   # id-only: the cell is not echoed
         if lang in sets.SCRIPT_OF and sets.SCRIPT_OF[lang] not in sets.scripts_of(sets.PLACEHOLDER.sub("", text)):
             problems.append(f"{where}: a {lang} sentence with no {sets.SCRIPT_OF[lang]} letter")
         why = sets.phone_problem(text)
@@ -308,10 +335,9 @@ def gate(argv):
         near += 1
         if sets._family(other) == "sealed":
             shown = f"{other.get('kind', 'sealed')} {other['source']} (not shown: plan Never 9)"
-        elif leak_only:
-            shown = f"{other['split']} {other['source']} (id and file:line only: not shown)"   # M2: never the row's sentence
         else:
-            shown = f"{other['source']} '{other['text']}'"
+            # M2 and fix 6 (1 Dec 2026): never the row's sentence, in --leak-only and the ordinary gate alike
+            shown = f"{other['split']} {other['source']} (id and file:line only: not shown)"
         problems.append(f"{add['source']}: LEAKAGE: near-duplicate ({jac:.2f}) of {shown}: one sentence family, one set (step 4)")
 
     # D37's two further rules (word Jaccard, edit similarity) on the same protected sets, in the ordinary gate and in --leak-only
@@ -332,7 +358,8 @@ def gate(argv):
     out.mkdir(parents=True, exist_ok=True)
     if leak_only:
         # Nothing of a bank run in DIR is touched: no candidate is built, only the leak result is written.
-        lines = [f"leak-only: {len(rows)} sentences from {additions}; near-duplicates of measured, sealed or reserve sentences: {near}"]
+        lines = [f"leak-only: {len(rows)} sentences from {additions}; near-duplicates of measured, sealed or reserve sentences: {near}",
+                 protected_line(sealed, reserve)]
         lines += reported
         lines += problems + ([f"LEAK CHECK REFUSED: {len(problems)} problem(s)"] if problems else ["leak check clean"])
         (out / "gate-leak-only.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -346,7 +373,8 @@ def gate(argv):
         elif p.exists():
             p.unlink()
     lines = [f"additions: {len(rows)} sentences from {additions}; recipe {recipe} (base {base_recipe}); "
-             f"near-duplicates of measured sentences: {near}", claude_input_line(claude_input_summary(rows))] + reported
+             f"near-duplicates of measured sentences: {near}", claude_input_line(claude_input_summary(rows)),
+             protected_line(sealed, reserve)] + reported
     if problems:
         lines += problems + [f"GATE REFUSED: {len(problems)} problem(s)"]
         (out / "gate.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -583,6 +611,10 @@ def apply(argv):
     if sha(bankmod.OUT) != state["base_bank_sha"]:
         print("apply: refused: the repository's bank.tsv is not the one this run measured (it moved: run the cycle again)")
         return 1
+    if _names_protected_folder(state["additions_file"]):
+        # A gate.json edited by hand (or written before fix 3) never carries a protected file's rows into the public ledger.
+        print("apply: refused: the run's additions file has a path naming a protected set (sealed, reserve, situations, test-a)")
+        return 1
     if sha(state["additions_file"]) != state["additions_sha"]:
         print("apply: refused: the additions file changed after the run (run the cycle again)")
         return 1
@@ -642,5 +674,16 @@ def main(argv):
         cmd, lambda _: (print(f"unknown command {cmd}"), 2)[1])(rest)
 
 
+def guarded_main(argv):
+    """main, with an unexpected exception said by its TYPE only and exit 2 (fix 8): its message may hold a path or a byte of a
+    protected file. SystemExit (the expected refusals, with their own words) passes unchanged."""
+    try:
+        return main(argv)
+    except Exception as exc:  # noqa: BLE001 (the one place every unexpected failure is caught)
+        print(f"hudhud_cycle: stopped by an unexpected {type(exc).__name__} (its message is not printed: it may hold a path or a "
+              "protected byte); exit 2")
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(guarded_main(sys.argv[1:]))
