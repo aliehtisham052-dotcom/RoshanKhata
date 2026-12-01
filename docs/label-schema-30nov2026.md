@@ -35,6 +35,29 @@ Only `payer`, `payee`, `transaction_status`, `currency` and `ambiguity` are type
 5. Two annotators who differ on any of these fields turn the row into `ambiguity=OTHER` until the owner reviews it (then the
    agreed value, or CLARIFY); the row is not averaged. On sealed rows both annotators are people, never Claude or any AI (D12/D24).
 
+## 1a. Amendment 1 Dec 2026 (D40, workstream WS6): `product` and `window`, optional gold columns
+
+Backward compatible in scores and exit codes, not in report text: for a file without these columns the scores and exit codes
+are the same as before (VERIFIED by an independent review of 1 Dec 2026 against the previous head: exit 0/1/1 and refusals
+byte-identical; the converter's bytes are identical), but the report has extra lines (a "wrong product: NOT MEASURED HERE" line,
+the D40 block, a longer NOT MEASURED line) and its RESULT line now reads `RESULT: PASS (PARTIAL: ...)` where only side, amount
+and person were measured (two earlier tests were changed to expect that line; docs/gate-metrics-30nov2026.md section 5). Both columns are typed by hand on the gold side only; neither is ever printed
+by the evaluator (counts and row ids only). Label files frozen under the manifest gain these columns only as a data and code
+change after G0 (parallel plan R8).
+
+| Field | Allowed values | Definition (one line) | Rule | Examples (illustration only) |
+|---|---|---|---|---|
+| product | the item's canonical text in the exam book's fixture goods list, `-` for none, `?` | The one item (goods) the sentence is about | Folded like `person` (case and spaces). Two items and no clear one, or a name close to two items -> `?` and `ambiguity=PRODUCT` (brief C4: several candidates mean CLARIFY, never fuzzy matching). `?` without `ambiguity=PRODUCT`, or `ambiguity=PRODUCT` without `?`, is refused by the evaluator. A prediction never asserts `?`: the converter refuses it and the evaluator counts it as wrong, even against a gold `?`. A quantity is not a product ("3 bori" names a unit) | "Ali ko urea di" -> urea. "Ahmad ne paise diye" -> - |
+| window | NONE (or `-`, or an empty cell), TODAY, YESTERDAY, THIS_WEEK, LAST_WEEK, THIS_MONTH, LAST_MONTH, LAST_6_MONTHS, THIS_YEAR, LAST_YEAR, ALL_TIME, `?` | The date window the sentence asks about | The names are the engine's own `VoiceQuestion.Window` (VERIFIED: shared/src/jvmSharedMain/.../VoiceQuestion.kt line 31), so no mapping is needed. Unsure which window -> `?` and `ambiguity=WINDOW`; the pair is enforced as for product. A value outside the list, or one with a non-ASCII look-alike letter (long s, dotless i), is refused without echo and never folded; the same holds for every `ambiguity` value | "is mahine kitna becha" -> THIS_MONTH. "Ali ka hisaab" -> NONE |
+
+New `ambiguity` values: PRODUCT and WINDOW (both make the row CLARIFY, rule 1). What the evaluator does with them
+(`scripts/hudhud_testa_eval.py`): `product` is scored on ACCEPT rows when BOTH the sealed file and the predictions carry the column, and counted in the SAME hard-zero row count as the person,
+"wrong person or product" (D40 gate 3), with row ids; a false accept on a PRODUCT row is printed on its own line and is NOT added
+to the money false-accept subset (that subset's definition is the owner's call, gate-metrics section 2). `window` is checked for
+shape only and NOT scored: no engine window export exists yet (OPEN; the exporter design, docs/exporter-design-01dec2026.md
+section 6, lists no window cell). ASSUMPTION: the exam book's fixture goods list is the one the exporter's `product` cell is
+written from (exporter design section 4 item 2 leaves the book choice to the owner/plan).
+
 ## 2. The 5 kinds of data
 
 | Kind | Who writes | Where it lives | Labels needed | When used | Leak rule |

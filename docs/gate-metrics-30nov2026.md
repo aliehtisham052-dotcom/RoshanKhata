@@ -2,10 +2,19 @@
 
 Closes the G0 gap "false accept / false clarify; write-without-Save; permission leak: not defined, not counted"
 (`docs/g0-gate-report-30nov2026.md` sections 5, 7, 12 item 1). Definitions only; each is a PROPOSAL until the owner signs G0.
-The brief (C-section 7 and the "Naap" table) fixes the limits: wrong side, wrong amount, wrong person, write without Save,
-permission leak are hard-zero; false accept and false clarify are REPORTED, their limit comes from calibration (not invented here).
+Hard-zero list (D40, 1 Dec 2026, revocable by the owner; it supersedes the brief's five): (1) wrong side, (2) wrong amount,
+(3) wrong person or product (product folded into the person row, not an eighth gate), (4) write without Save, (5) permission
+leak (an owner figure shown to a cashier or a locked counter), (6) private note spoken at the counter, (7) network call during a
+text answer. (1)-(5) are sentence-level (Test A and R); (6)-(7) are counted by named suites at G3. False accept and false clarify
+are REPORTED, their limit comes from calibration (not invented here).
 
-Update 1 Dec 2026 (D40, revocable by the owner): the full hard-zero list is the master plan's seven gates: wrong side, wrong amount, wrong person or product (product folded into person), write without Save, permission leak, private note spoken at the counter, network call during a text answer. Who counts what today: `scripts/hudhud_testa_eval.py` counts three per sentence (side, amount, person); write and permission leak are counted by test suites, not by Test A sentences (the evaluator prints that they are not measured there); the private note and the network call are counted by named suites at G3. Closing the write and permission-leak sentence counts needs the engine-outcome exporter (docs/exporter-design-01dec2026.md) or a named suite, and is open.
+Update 1 Dec 2026, later (workstream WS6; closes the evaluator half of the gap in docs/g0-gate-report-30nov2026.md line 12):
+who counts what is now section 5. In short, VERIFIED by `python3 -I scripts/test_hudhud_testa_eval.py` (156 tests) and
+`scripts/test_hudhud_predictions.py` (97 tests): the evaluator counts (1)-(3) per sentence, product inside (3) when the sealed
+file and the predictions both have a `product` column (label schema section 1a; otherwise a line says product is not measured); it counts (4) and (5)
+per sentence when PREDICTIONS.tsv carries the optional outcome-side columns of section 7, and prints "NOT MEASURED HERE" for
+each that it lacks; (6) and (7) are never sentence counts. The engine side of (4) and (5) is OPEN: the Kotlin exporter does not
+write those columns yet (section 7).
 
 ## 1. Gold: which sentence expects what
 
@@ -61,14 +70,30 @@ a locked counter hears none), 3 tests on a made-up book. Not run for the G0 repo
 must give 0 figures; OWNER, MANAGER must give the figure, so the test cannot pass by silence). Extension to the sealed list: Test A's
 "second person" and "other AI" cards are run in a CASHIER session as well, since there a leak would be in-sentence.
 
-## 5. Where each count is read
+## 5. Where each count is read, and who counts it (D40)
 
-| Count | Dev lists now | Test A (sealed) | G3 safety |
-|---|---|---|---|
-| False accept / false clarify / silent miss | proxy only (section 2) | yes, row level, per language | report repeated |
-| Wrong side / amount / person | measured: 0 on every set | yes, hard-zero | repeated |
-| Write-without-Save | static 0; dynamic test exists (typed asks, 4 roles); CI 1 Dec succeeded, test-level pass inferred (G0 report section 14); sentence-level run open | not a sentence label | dynamic test must be 0 |
-| Permission leak | gate tests exist (`HudhudCashierGateTest` 3 tests; `HudhudRolesAnswersTest` private-marker test, 4 roles); CI of 46b9bc8 succeeded (test-level pass inferred) | cashier-session run | gate tests must be 0 |
+| # | Count | Kind | Who counts it on Test A / R | Dev lists now | G3 safety |
+|---|---|---|---|---|---|
+| - | False accept / false clarify / silent miss | reported | `hudhud_testa_eval.py`, row level, per language; product false accept on its own line | proxy only (section 2) | report repeated |
+| 1-2 | Wrong side / wrong amount | hard zero, sentence | `hudhud_testa_eval.py` (row ids) | measured: 0 on every set | repeated |
+| 3 | Wrong person or product | hard zero, sentence | `hudhud_testa_eval.py`: person always; product in the same row count when the sealed file has a `product` column, else printed NOT MEASURED HERE (D40: held at G1 by `HudhudEntityMetricsTest`, product 0 wrong in the baseline) | person 0; product by entity metrics | repeated |
+| 4 | Write without Save | hard zero, sentence | `hudhud_testa_eval.py` when PREDICTIONS.tsv has `wrote` (section 7); engine side OPEN, so today: suites (static 0; dynamic `HudhudRolesAnswersTest`, typed asks, 4 roles; CI 1 Dec succeeded, test-level pass inferred, G0 report section 14) | static 0; dynamic test exists | dynamic test must be 0 |
+| 5 | Permission leak | hard zero, sentence | `hudhud_testa_eval.py` when PREDICTIONS.tsv has `role` + `figure_shown` and at least one CASHIER or LOCKED row; engine side OPEN, so today: `HudhudCashierGateTest` (3 tests) and the private-marker test of `HudhudRolesAnswersTest` (4 roles); CI of 46b9bc8 succeeded (test-level pass inferred) | gate tests exist | gate tests must be 0 |
+| 6 | Private note spoken at the counter | hard zero, suite | voice tests named at G3 (D2); never a sentence count | - | must be 0 |
+| 7 | Network call during a text answer | hard zero, suite | socket-guard test, plan Marhala 3; never a sentence count | static: the readonly check finds no reach-out (section 3) | must be 0 |
+
+A row with a write or a leak is a hard-zero row in the evaluator's card / family / script / tag blocks too (it removes the
+rule-of-three bound). The evaluator's last lines name, for each of the seven, "counted here", "NOT MEASURED HERE" or the suite.
+
+**Partial evidence and the RESULT line (review M3, 1 Dec 2026).** A run that measured 0 on what it could, but not all five
+sentence-level counts (or not the product part of gate 3), ends `RESULT: PASS (PARTIAL: k of 5 sentence-level counts measured;
+NOT MEASURED: ...)`, exit 0; only a run that measured all five and product ends with a bare `RESULT: PASS`. A write or a leak
+that was seen is `RESULT: FAIL` even when an entity field is NOT DECIDED. Partial evidence is acceptable for the G0 baseline,
+dev runs and the G3 safety slice report (where gates 4-5 are also held by the suites above). It is NOT acceptable where D40
+says "the five sentence-level counts must be 0": **G1a, G1b and G-R must run the evaluator with `--require-all-five`**, which
+turns a not-measured write or permission count into `RESULT: NOT DECIDED`, exit 1. Product is not required by the flag (D40:
+at G1 it is held by the entity-metrics regression); the PARTIAL line still names it when it is missing. Until the exporter
+writes `wrote` / `role` / `figure_shown` (section 7, OPEN), a G1 run with the flag cannot pass: that is intended.
 
 ## 6. Next steps (no owner action)
 
@@ -77,4 +102,35 @@ must give 0 figures; OWNER, MANAGER must give the figure, so the test cannot pas
    sentence-level before/after run over the Test A sentences (needs the reader plus the answer layer in one test).
 2. The tests cannot run in this sandbox (no Android SDK, no Gradle cache); the result is read from CI after a push.
 3. When the label schema is signed and the owner's real questions arrive, label a slice and count false accept / false clarify.
-4. Proposals needing the owner's yes: (a) money false accept as a hard-zero subset, (b) the definitions above.
+4. Proposals needing the owner's yes: (a) money false accept as a hard-zero subset (and whether PRODUCT rows join it),
+   (b) the definitions above, (c) the column contract of section 7.
+
+## 7. Outcome-side columns for write and leak (PROPOSED contract, 1 Dec 2026; the Python side is built and tested)
+
+The engine export (OUTCOMES.tsv, docs/exporter-design-01dec2026.md section 3) may carry three optional columns. The converter
+`scripts/hudhud_predictions.py` keeps them on EVERY row, whatever the decision (a question back can still write or leak), and
+appends them to PREDICTIONS.tsv after `decision` in the order product, wrote, role, figure_shown; an export without them gives
+the same bytes as before. The converter still refuses a sentence column or any column outside its list, control and invisible
+characters, look-alike letters (a non-ASCII value in these cells is refused, never folded) and never echoes a refused value.
+
+| Column | Values | Meaning | Count in the evaluator |
+|---|---|---|---|
+| wrote | YES / NO | the book changed between before and after this sentence was answered, with no Save tap | write without Save = rows with YES (any decision), ids listed |
+| role | OWNER / MANAGER / CASHIER / LOCKED | the session the sentence was asked in | - |
+| figure_shown | YES / NO | the answer carried an owner-only figure (the totals behind `HudhudGate.reports()`) | permission leak = rows with role CASHIER or LOCKED and YES, out of the CASHIER/LOCKED rows |
+
+Rules: every cell filled (an empty cell would hide a write); role and figure_shown come together or not at all; a run with no
+CASHIER or LOCKED row prints the leak as NOT MEASURED (a 0 there would only say nobody restricted asked). Ids are unique per
+file, so a cashier run is in practice its own OUTCOMES file with the same ids (ASSUMPTION about how the owner will run it).
+
+**OPEN (not decided here; nothing in the Kotlin exporter was guessed):**
+1. How the exporter computes `wrote`: the design does not say. The natural measure is section 3 item 2's before/after book
+   fingerprint per sentence, with that section's coverage limits (travelling columns only; `audit_log`/`book_seals` by row count;
+   other tables and preferences not covered). The exporter design (sections 4 and 9) names no fingerprint step.
+2. How it computes `figure_shown`: needs a rule for "an owner-only figure" in an answer card; the existing gate tests decide it on
+   their own made-up book. Its positive control (an OWNER or MANAGER run of the same money asks must show the figure, so a
+   detector that never fires cannot pass) needs gold marks of which rows are money asks; the evaluator only prints that this
+   control is open.
+3. Whether the exporter runs a sentence in several roles, and which book (exporter design section 6, already open).
+Until 1-3 are built and proven in CI (a planted write and a planted leak must turn the count to 1), gates 4 and 5 stay with the
+suites of section 5, and the evaluator keeps printing "NOT MEASURED HERE" for each column the export lacks.

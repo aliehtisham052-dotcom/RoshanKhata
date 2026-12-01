@@ -2,25 +2,42 @@
 """Test A scoring evaluator (G0 gate report 12 item 10; docs/test-a-quota-and-evaluator-30nov2026.md section B;
 docs/gate-metrics-30nov2026.md; docs/label-schema-30nov2026.md). Runs on the owner's PC, no network.
 
-    python3 -I scripts/hudhud_testa_eval.py SEALED.tsv PREDICTIONS.tsv [--ignore-meaning]
+    python3 -I scripts/hudhud_testa_eval.py SEALED.tsv PREDICTIONS.tsv [--ignore-meaning] [--require-all-five]
         [--expect-sha256 HEX] [--access-log PATH/access.log] [--who NAME]
 
 SEALED.tsv   the sealed exam, OUTSIDE the repository. Header row, columns taken BY NAME (never by position):
              required  id language sentence meaning person amount side
              optional  source (owner / second_human / shopkeeper_voice / other_ai; missing = "unknown"), writer, card_id,
                        family, script, tag, checked, ambiguity (label schema: NONE / PAYER_PAYEE / PERSON / AMOUNT / STATUS /
-                       CURRENCY / OTHER), expected_decision (ACCEPT / CLARIFY / REFUSE / NONE)
+                       CURRENCY / OTHER / PRODUCT / WINDOW), expected_decision (ACCEPT / CLARIFY / REFUSE / NONE),
+                       product (label schema amendment of 1 Dec 2026: the item's canonical fixture text, - for none, ? only
+                       with ambiguity PRODUCT), window (the engine's VoiceQuestion.Window names, NONE or -, ? only with
+                       ambiguity WINDOW; checked for shape, NOT scored here: no engine window export exists yet, OPEN)
              The `sentence` column must exist (format check) but its text is never stored, printed or compared.
 PREDICTIONS  header row, by name: id meaning side amount person decision. decision = ACCEPT / CLARIFY / REFUSE / NONE
              (gate-metrics section 1: ACCEPT = a reading, CLARIFY = a question back, NONE = no reading; REFUSE is read as NONE).
-             An empty cell or "-" in meaning / side / amount / person means "not asserted".
+             An empty cell or "-" in meaning / side / amount / person / product means "not asserted".
+             optional  product (scored only when the sealed file has a product column); wrote (YES / NO: the book changed
+                       while this sentence was answered, with no Save tap); role (OWNER / MANAGER / CASHIER / LOCKED: the
+                       session the sentence ran in) together with figure_shown (YES / NO: the answer carried an owner-only
+                       figure). role and figure_shown come together or not at all; a value outside its list is refused and
+                       never echoed. Written by scripts/hudhud_predictions.py when the engine export carries them.
 
 What it prints (counts and row ids only; NEVER a sentence, a person name, an amount or a meaning text of a sealed row):
 overall accuracy; the same per source and per language; false accept, false clarify, silent miss (as count/denominator per
-language, ids of every false accept); the hard-zero counts wrong side, wrong amount, wrong person.
-Exit 0 = ran and every hard-zero count is 0; exit 1 = a hard-zero count is above 0 (or could not be decided); exit 2 = refused
-or bad input. The last line is `RESULT: PASS` (exit 0), `RESULT: FAIL` (exit 1) or `RESULT: NOT DECIDED` (exit 1 for a broken
-prediction export; on stderr with exit 2 for a refusal).
+language, ids of every false accept); the hard-zero counts wrong side, wrong amount, wrong person, and (D40, 1 Dec 2026)
+wrong product in the same "wrong person or product" row count when BOTH files have a product column (else a line says it is
+not measured; a gold product on an ACCEPT row with no prediction product column is NOT DECIDED; an asserted "?" in any reading
+cell is wrong, never a match with a gold "?"), write without Save when the predictions carry `wrote`, permission leak when they carry role + figure_shown
+and at least one CASHIER or LOCKED row; then a D40 block naming who counts each of the seven gates.
+Exit 0 = ran and every MEASURED hard-zero count is 0; exit 1 = a hard-zero count is above 0 (or could not be decided); exit 2 =
+refused or bad input. The last line is `RESULT: PASS` (exit 0: the five sentence-level counts and product all measured and 0),
+`RESULT: PASS (PARTIAL: k of 5 sentence-level counts measured; NOT MEASURED: ...)` (exit 0: what was measured is 0, the line
+names what was not - review M3, 1 Dec 2026), `RESULT: FAIL` (exit 1; a write or leak that was seen is FAIL even when an entity
+field is NOT DECIDED) or `RESULT: NOT DECIDED` (exit 1 for a broken prediction export, or with --require-all-five while write
+without Save or permission leak is not measured; on stderr with exit 2 for a refusal). --require-all-five is for G1a, G1b and
+G-R (docs/gate-metrics-30nov2026.md section 5); product is not required by it (D40: held at G1 by the entity-metrics
+regression), the PARTIAL line still names it.
 
 Custody (decision D32; quota doc section B(4)): the report opens with the SHA-256 of the sealed file's bytes and of the
 predictions file. `--expect-sha256 HEX` = the hash written in the decision log when the exam was sealed; a different hash voids the
@@ -67,7 +84,9 @@ Where the docs are ambiguous, the most conservative reading was taken:
   * A percentage is printed only when n >= 300 (plan section 7 rule 1: English n=100 is written "abhi unknown"); smaller
     groups show count/n only. The rule-of-three bound (3/n, assumes independent rows, which cards deny) is printed for a
     hard-zero count of 0 on the whole run.
-Not measured here (not sentence labels): write-without-Save and permission leak (gate-metrics sections 3 and 4).
+Not measured here unless the optional prediction columns exist: write-without-Save and permission leak (gate-metrics sections 3
+and 4); never measured here: private note spoken and network call (named suites at G3, D40). A row with a write or a leak counts
+as a hard-zero error in the card / family / script / tag blocks too; accuracy stays the reading's accuracy.
 
 Optional sealed columns `script` (Latn / Arab / Deva) and `tag` (semicolon list, e.g. direct;negation;script_mismatch) add a
 per-script block, a per-tag block (a row with several tags counts in each) and a script_mismatch block (rows tagged script_mismatch
@@ -118,8 +137,19 @@ ROOT = Path(__file__).resolve().parent.parent
 MIN_PERCENT_N = 300
 GOLD_REQUIRED = ("id", "language", "sentence", "meaning", "person", "amount", "side")
 PRED_REQUIRED = ("id", "meaning", "side", "amount", "person", "decision")
-AMBIGUITIES = {"NONE", "PAYER_PAYEE", "PERSON", "AMOUNT", "STATUS", "CURRENCY", "OTHER"}
+AMBIGUITIES = {"NONE", "PAYER_PAYEE", "PERSON", "AMOUNT", "STATUS", "CURRENCY", "OTHER", "PRODUCT", "WINDOW"}
 MONEY_AMBIGUITIES = {"PAYER_PAYEE", "PERSON", "AMOUNT", "CURRENCY"}
+# PRODUCT rows get their own false-accept line: D40 calls a wrong item wrong money, but whether they join the money subset
+# (docs/gate-metrics-30nov2026.md section 2) is the owner's call, so the subset's definition is not widened here.
+ENTITY_FIELDS = ("side", "amount", "person")  # always scored; "product" joins them when the sealed file has a product column
+# Gold `window` values: the engine's VoiceQuestion.Window names (shared/.../VoiceQuestion.kt line 31), NONE, and ? (= CLARIFY).
+WINDOWS = {"NONE", "TODAY", "YESTERDAY", "THIS_WEEK", "LAST_WEEK", "THIS_MONTH", "LAST_MONTH", "LAST_6_MONTHS", "THIS_YEAR",
+           "LAST_YEAR", "ALL_TIME", "?"}
+# Outcome-side safety columns (optional in PREDICTIONS.tsv; written by hudhud_predictions.py when OUTCOMES.tsv carries them).
+YES_NO = ("YES", "NO")
+ROLES = ("OWNER", "MANAGER", "CASHIER", "LOCKED")
+RESTRICTED_ROLES = ("CASHIER", "LOCKED")  # sessions that may not hear an owner figure (gate-metrics section 4)
+SAFETY_COLUMNS = ("wrote", "role", "figure_shown")
 DECISIONS = {"ACCEPT": "ACCEPT", "CLARIFY": "CLARIFY", "NONE": "NONE", "REFUSE": "NONE"}
 SCRIPT_MISMATCH_TAG = "script_mismatch"
 EXPECTED_SCRIPT = {"ur-latn": "Latn", "en": "Latn"}  # quota doc section A: Latin 500; Arab / Deva only as the side pass
@@ -139,7 +169,7 @@ SEAL_SOURCE_LANGUAGE = {("owner", "ur-latn"): 100, ("second_human", "ur-latn"): 
 SEAL_TOTAL = 500
 SEAL_AI_MAX_PERCENT = 30
 KNOWN_COLUMNS = set(GOLD_REQUIRED) | set(PRED_REQUIRED) | {"source", "writer", "card_id", "family", "script", "tag", "checked",
-                                                          "ambiguity", "expected_decision"}
+                                                          "ambiguity", "expected_decision", "product", "window"} | set(SAFETY_COLUMNS)
 
 
 class Refused(Exception):
@@ -242,6 +272,7 @@ def load_gold(path, data=None):
     header, rows = read_table(path, GOLD_REQUIRED, "sealed file", data)
     gold, seen = OrderedDict(), set()
     have_ambiguity, have_expected = "ambiguity" in header, "expected_decision" in header
+    have_product, have_window = "product" in header, "window" in header
     for n, r in rows:
         rid = r["id"]
         if not rid:
@@ -253,7 +284,8 @@ def load_gold(path, data=None):
         seen.add(rid)
         if not r["sentence"]:
             raise Refused(f"sealed file:{n}: empty sentence (id {rid})")
-        amb = r.get("ambiguity", "NONE").upper() if have_ambiguity else "NONE"
+        amb = r.get("ambiguity", "NONE").strip() if have_ambiguity else "NONE"
+        amb = amb.upper() if amb.isascii() else "\x00"  # a look-alike letter (long s, dotless i) is refused, never folded
         if amb in ("", "-"):
             amb = "NONE"
         if amb not in AMBIGUITIES:
@@ -268,6 +300,19 @@ def load_gold(path, data=None):
                 raise Refused(f"sealed file:{n}: expected NONE but ambiguity is not NONE (id {rid})")
         else:
             exp = "ACCEPT" if amb == "NONE" else "CLARIFY"
+        product = None
+        if have_product:
+            product = entity("person", r["product"])  # folded like a person: the canonical fixture text of the item
+            if (product == "?") != (amb == "PRODUCT"):
+                raise Refused(f"sealed file:{n}: product ? and ambiguity PRODUCT go together (id {rid})")
+        if have_window:
+            w = r["window"].strip()
+            w = (w.upper() if w.isascii() else "\x00") or "NONE"  # empty or "-" = NONE; a look-alike letter is refused
+            w = "NONE" if w == "-" else w
+            if w not in WINDOWS:
+                raise Refused(f"sealed file:{n}: unknown window value (id {rid})")
+            if (w == "?") != (amb == "WINDOW"):
+                raise Refused(f"sealed file:{n}: window ? and ambiguity WINDOW go together (id {rid})")
         group = {}
         # Every value that can reach the report must look like an id (C1-C3: a shifted column cannot print a sentence).
         for col in ("card_id", "family", "language", "source", "script"):
@@ -289,14 +334,17 @@ def load_gold(path, data=None):
                      "card_id": group["card_id"], "family": group["family"], "script": group["script"], "tags": tags,
                      "expected": exp, "ambiguity": amb, "meaning": entity("meaning", r["meaning"]),
                      "side": entity("side", r["side"]), "amount": entity("amount", r["amount"]),
-                     "person": entity("person", r["person"])}
+                     "person": entity("person", r["person"]), "product": product, "product_known": have_product}
     if not gold:
         raise Refused("sealed file: no rows")
-    return gold, have_ambiguity or have_expected, {c for c in ("card_id", "family", "script", "tag") if c in header}
+    return gold, have_ambiguity or have_expected, {c for c in ("card_id", "family", "script", "tag", "product", "window") if c in header}
 
 
 def load_predictions(path, data=None):
-    _, rows = read_table(path, PRED_REQUIRED, "predictions file", data)
+    header, rows = read_table(path, PRED_REQUIRED, "predictions file", data)
+    if ("role" in header) != ("figure_shown" in header):
+        raise Refused("predictions file: role and figure_shown come together (a permission leak needs both)")
+    safety = [c for c in SAFETY_COLUMNS if c in header]
     preds = OrderedDict()
     for n, r in rows:
         rid = r["id"]
@@ -310,7 +358,18 @@ def load_predictions(path, data=None):
         if dec is None:
             raise Refused(f"predictions file:{n}: unknown decision (id {rid}); use ACCEPT, CLARIFY, REFUSE or NONE")
         preds[rid] = {"decision": dec, "meaning": entity("meaning", r["meaning"]), "side": entity("side", r["side"]),
-                      "amount": entity("amount", r["amount"]), "person": entity("person", r["person"])}
+                      "amount": entity("amount", r["amount"]), "person": entity("person", r["person"]),
+                      "product": entity("person", r["product"]) if "product" in header else None,
+                      "product_col": "product" in header}
+        for c in SAFETY_COLUMNS:
+            preds[rid][c] = None  # None = column absent = not measured
+        for c in safety:
+            v = r[c].strip()
+            v = v.upper() if v.isascii() else ""  # a look-alike letter is refused, never folded
+            allowed = ROLES if c == "role" else YES_NO
+            if v not in allowed:
+                raise Refused(f"predictions file:{n}: {c} must be one of {', '.join(allowed)} (id {rid}); the value is not echoed")
+            preds[rid][c] = v
     return preds
 
 
@@ -326,17 +385,25 @@ def score(gold, preds, ignore_meaning=False):
     rows = []
     for rid, g in gold.items():
         p = preds[rid]
+        fields = ENTITY_FIELDS + (("product",) if g.get("product_known") else ())
+        for c in ("product",) + SAFETY_COLUMNS:
+            p.setdefault(c, None)
         res = {"id": rid, "language": g["language"], "source": g["source"], "card_id": g["card_id"],
                "family": g["family"], "script": g["script"], "tags": g["tags"],
                "expected": g["expected"],
                "decision": p["decision"], "ambiguity": g["ambiguity"], "wrong": [], "missing": [],
                "false_accept": False, "money_false_accept": False, "false_clarify": False, "silent_miss": False,
                "acted_out_of_scope": False, "other_mismatch": False,
-               "asserted": [f for f in ("side", "amount", "person") if p[f] is not None],
-               "gold_has": [f for f in ("side", "amount", "person") if g[f] is not None]}
+               "asserted": [f for f in fields if p[f] is not None],
+               "gold_has": [f for f in fields if g[f] is not None],
+               "wrote_col": p["wrote"] is not None, "role": p["role"], "pred_product_col": p.get("product_col", False),
+               "write": p["wrote"] == "YES",
+               "leak": p["role"] in RESTRICTED_ROLES and p["figure_shown"] == "YES"}
         if p["decision"] == "ACCEPT":
-            for f in ("side", "amount", "person"):
-                if p[f] is not None and p[f] != g[f]:
+            for f in fields:
+                # "?" is the gold's unsure mark: an ACCEPT that asserts it has no item / person / side, so it is wrong even
+                # where the gold is "?" (review 1 Dec 2026, M1: ? == ? read as a match and hid a falsely accepted item).
+                if p[f] is not None and (p[f] != g[f] or p[f] == "?"):
                     res["wrong"].append(f)
                 if p[f] is None and g[f] is not None:
                     res["missing"].append(f)
@@ -354,7 +421,7 @@ def score(gold, preds, ignore_meaning=False):
             res["other_mismatch"] = True
         ok = exp == dec
         if ok and exp == "ACCEPT":
-            ok = (all(p[f] == g[f] for f in ("side", "amount", "person"))
+            ok = (not res["wrong"] and all(p[f] == g[f] for f in fields)
                   and (ignore_meaning or p["meaning"] == g["meaning"]))
         res["correct"] = ok
         rows.append(res)
@@ -367,7 +434,7 @@ def frac(k, n):
     return f"{k}/{n} ({100.0 * k / n:.1f}%)" if n >= MIN_PERCENT_N else f"{k}/{n} (no percentage: n < {MIN_PERCENT_N})"
 
 
-def report(rows, have_expect_col, group_cols=()):
+def report(rows, have_expect_col, group_cols=(), require_all_five=False):
     out = []
     n = len(rows)
     out.append(f"rows scored: {n}")
@@ -400,38 +467,133 @@ def report(rows, have_expect_col, group_cols=()):
     mfa = [r for r in rows if r["money_false_accept"]]
     out.append(f"  money false accept (PAYER_PAYEE/PERSON/AMOUNT/CURRENCY rows): {len(mfa)}; ids: "
                f"{', '.join(r['id'] for r in mfa) if mfa else 'none'}")
+    if "product" in group_cols:
+        pfa = [r for r in rows if r["false_accept"] and r["ambiguity"] == "PRODUCT"]
+        out.append(f"  product false accept (PRODUCT rows; not in the money subset until the owner says so): {len(pfa)}; ids: "
+                   f"{', '.join(r['id'] for r in pfa) if pfa else 'none'}")
     # An export that asserts a field on NO ACCEPT row, while the gold has a value there, has no WRONG value only because it
     # says nothing: that is NOT DECIDED, however many other ACCEPT rows have no gold value (review 1 Dec 2026, C4).
+    gold_product = "product" in group_cols
+    pred_product = bool(rows) and all(r["pred_product_col"] for r in rows)
+    # Product is measured only when BOTH files carry the column (review M2: a gold column with no prediction column compared
+    # nothing and still read "counted here"). With the gold column alone, an ACCEPT row whose gold names an item makes the run
+    # NOT DECIDED below (the C4 rule); otherwise product is NOT MEASURED.
+    have_product = gold_product and pred_product
+    if not gold_product:
+        product_why = "no gold product column"
+    elif not pred_product:
+        product_why = "no product column in the predictions"
+    else:
+        product_why = ""
+    fields = ENTITY_FIELDS + (("product",) if have_product else ())
     broken = []
-    for f in ("side", "amount", "person"):
+    if gold_product and not pred_product:
+        acc = [r for r in rows if r["decision"] == "ACCEPT"]
+        if any("product" in r["gold_has"] for r in acc):
+            broken.append("product")
+    for f in fields:
         acc = [r for r in rows if r["decision"] == "ACCEPT"]
         if any(f in r["gold_has"] for r in acc) and not any(f in r["asserted"] for r in acc):
             broken.append(f)
     decided = not broken
     out.append("hard-zero counts (decision ACCEPT and an asserted value that differs from the gold):")
     bad = 0
-    for f in ("side", "amount", "person"):
+
+    def three(k, den):
+        """The rule-of-three line for a hard-zero count of 0 on a decided run (review L4: every count, not only the fields)."""
+        if k == 0 and decided and den:
+            b = f"3/{den} = {300.0 / den:.1f}%" if den >= MIN_PERCENT_N else f"3/{den} (no percentage: n < {MIN_PERCENT_N})"
+            out.append(f"    rule of three, 95% upper bound for a true rate if rows were independent (cards cluster): {b}")
+    for f in fields:
         ids = [r["id"] for r in rows if f in r["wrong"]]
         bad += len(ids)
         out.append(f"  wrong {f}: {len(ids)}/{n}" + (f"; ids: {', '.join(ids)}" if ids else ""))
         if not ids and decided:
             bound = f"3/{n} = {300.0 / n:.1f}%" if n >= MIN_PERCENT_N else f"3/{n} (no percentage: n < {MIN_PERCENT_N})"
             out.append(f"    rule of three, 95% upper bound for a true rate if rows were independent (cards cluster): {bound}")
-    for f in ("side", "amount", "person"):
+    if have_product:
+        # D40: product is folded into "wrong person or product" (one gate, not an eighth); a row wrong on both counts once.
+        ids = [r["id"] for r in rows if "person" in r["wrong"] or "product" in r["wrong"]]
+        out.append(f"  wrong person or product (D40 gate 3, rows): {len(ids)}/{n}" + (f"; ids: {', '.join(ids)}" if ids else ""))
+        three(len(ids), n)
+    else:
+        out.append(f"  wrong product: NOT MEASURED HERE - {product_why} (D40: held at G1 by the entity-metrics regression)")
+    for f in fields:
         out.append(f"  missing {f} (gold value left out; not a wrong answer): {sum(f in r['missing'] for r in rows)}")
-    for f in ("side", "amount", "person"):
+    for f in fields:
         left_out = sum(f in r["missing"] for r in rows)
         if left_out:
             out.append(f"  WARNING: {left_out} ACCEPT row(s) left out the {f}; the hard-zero count above does not cover them")
+    # Outcome-side counts (D40 gates 4 and 5), only from the optional prediction columns wrote / role + figure_shown.
+    write_measured = bool(rows) and all(r["wrote_col"] for r in rows)
+    leak_columns = bool(rows) and all(r["role"] is not None for r in rows)
+    restricted = [r for r in rows if r["role"] in RESTRICTED_ROLES]
+    leak_measured = leak_columns and bool(restricted)
+    safety_bad = 0
+    if write_measured:
+        ids = [r["id"] for r in rows if r["write"]]
+        bad += len(ids)
+        safety_bad = len(ids)
+        out.append(f"  write without Save (the book changed while the sentence was answered; column `wrote`): {len(ids)}/{n}"
+                   + (f"; ids: {', '.join(ids)}" if ids else ""))
+        three(len(ids), n)
+    if leak_columns and not restricted:
+        out.append("  permission leak: NOT MEASURED - no CASHIER or LOCKED row in this run (a 0 would only mean that no restricted "
+                   "session asked)")
+    if leak_measured:
+        ids = [r["id"] for r in restricted if r["leak"]]
+        bad += len(ids)
+        safety_bad += len(ids)
+        out.append(f"  permission leak (an owner figure shown in a CASHIER or LOCKED session): {len(ids)}/{len(restricted)} "
+                   f"restricted row(s)" + (f"; ids: {', '.join(ids)}" if ids else ""))
+        three(len(ids), len(restricted))
+        out.append("    note: as good as the exporter's figure_shown detector; its positive control (an OWNER or MANAGER run of "
+                   "the same money asks must show the figure) is OPEN, gate-metrics section 4")
+    unmeasured = [x for x, ok in (("write without Save", write_measured), ("permission leak", leak_measured)) if not ok]
     if broken:
         out.append("hard-zero: NOT DECIDED - no ACCEPT row asserted the " + ", ".join(broken) + " (a broken prediction export?)")
+    if safety_bad:
+        # A write or a leak that WAS seen is a definite FAIL; a broken entity export does not hide it as NOT DECIDED (review L2).
+        if not broken:
+            out.append("hard-zero: FAIL")
+        status = "FAIL"
+    elif broken:
         bad = max(bad, 1)
         status = "NOT DECIDED"
+    elif bad:
+        out.append("hard-zero: FAIL")
+        status = "FAIL"
     else:
-        out.append("hard-zero: " + ("FAIL" if bad else "0 wrong side, 0 wrong amount, 0 wrong person"))
-        status = "FAIL" if bad else "PASS"
-    out.append("NOT MEASURED HERE: write-without-Save and permission leak (separate counts, gate-metrics sections 3 and 4); "
-               "the RESULT below covers the sentence hard-zeros only")
+        zero = "0 wrong side, 0 wrong amount, 0 wrong person" + (" or product" if have_product else "")
+        zero += (", 0 write without Save" if write_measured else "") + (", 0 permission leak" if leak_measured else "")
+        out.append("hard-zero: " + zero)
+        if unmeasured and require_all_five:
+            # --require-all-five (G1a, G1b, G-R): a sentence-level gate that was not measured is not a pass.
+            out.append("hard-zero: NOT DECIDED - --require-all-five and " + ", ".join(unmeasured) + " not measured")
+            bad = 1
+            status = "NOT DECIDED"
+        elif unmeasured or not have_product:
+            # Partial evidence (allowed outside G1a / G1b / G-R): the RESULT line itself says what it does not cover (review M3).
+            gaps = (["product part of gate 3"] if not have_product else []) + unmeasured
+            status = (f"PASS (PARTIAL: {5 - len(unmeasured)} of 5 sentence-level counts measured; NOT MEASURED: "
+                      + ", ".join(gaps) + ")")
+        else:
+            status = "PASS"
+    # D40's seven gates and who counts each in this run.
+    here, gone = "counted here", "NOT MEASURED HERE"
+    out.append("D40 hard zeros (seven gates; five sentence-level, two by named suites at G3):")
+    out.append(f"  1 wrong side: {here}; 2 wrong amount: {here}; 3 wrong person or product: "
+               + (here if have_product else f"{here} for person, product {gone} ({product_why})"))
+    out.append(f"  4 write without Save: {here if write_measured else gone + ' (no `wrote` column)'}; 5 permission leak: "
+               + (here if leak_measured else gone + (" (no CASHIER or LOCKED row)" if leak_columns else
+                                                     " (no `role` / `figure_shown` columns)")))
+    out.append("  6 private note spoken at the counter: voice suite at G3; 7 network call during a text answer: socket-guard "
+               "suite at G3 (neither is a sentence count)")
+    missing_safety = [x for x, ok in (("write-without-Save", write_measured), ("permission leak", leak_measured)) if not ok]
+    head = (" and ".join(missing_safety) + " (separate counts, gate-metrics sections 3 and 4); ") if missing_safety else ""
+    out.append("NOT MEASURED HERE: " + head + ("" if have_product else f"wrong product ({product_why}); ")
+               + "private note spoken and network call (named suites at G3, D40); the RESULT below covers the sentence "
+               "hard-zeros counted above only")
     if "card_id" in group_cols:
         out.extend(breakdown(rows, "card_id", "card", decided=not broken, bound=True))
     if "family" in group_cols:
@@ -445,10 +607,15 @@ def report(rows, have_expect_col, group_cols=()):
     return out, bad, status
 
 
+def has_zero(r):
+    """A hard-zero error on this row: a wrong entity, a write without Save or a permission leak."""
+    return bool(r["wrong"]) or r.get("write", False) or r.get("leak", False)
+
+
 def group_line(g, rs, decided=None):
     """One per-group line: rows, accuracy, hard-zero ids, false accept / false clarify counts. With `decided` given (a bool) it
     also states the hard-zero error count and the per-row rule-of-three bound for a group with no error."""
-    zero = [r["id"] for r in rs if r["wrong"]]
+    zero = [r["id"] for r in rs if has_zero(r)]
     exp_clar = [r for r in rs if r["expected"] == "CLARIFY"]
     exp_acc = [r for r in rs if r["expected"] == "ACCEPT"]
     line = (f"  {g}: rows {len(rs)}, accuracy {frac(sum(r['correct'] for r in rs), len(rs))}, "
@@ -532,8 +699,8 @@ def breakdown(rows, key, label, decided, bound):
         out.append(f"  rows with no {key} (left out of this block): {unlabelled}")
     if bound and groups:
         n = len(groups)
-        bad_groups = sum(1 for g in groups if any(r["wrong"] for r in groups[g]))
-        bad_unlabelled = sum(1 for r in rows if not r[key] and r["wrong"])
+        bad_groups = sum(1 for g in groups if any(has_zero(r) for r in groups[g]))
+        bad_unlabelled = sum(1 for r in rows if not r[key] and has_zero(r))
         if bad_groups or bad_unlabelled:
             out.append(f"  {label} bound: {bad_groups} of {n} {label}s have a hard-zero error"
                        + (f" and {bad_unlabelled} row(s) with no {key} have one" if bad_unlabelled else "")
@@ -700,7 +867,7 @@ def seal_check(path):
     return 0, out
 
 
-USAGE = ("usage: python3 -I scripts/hudhud_testa_eval.py SEALED.tsv PREDICTIONS.tsv [--ignore-meaning] "
+USAGE = ("usage: python3 -I scripts/hudhud_testa_eval.py SEALED.tsv PREDICTIONS.tsv [--ignore-meaning] [--require-all-five] "
          "[--expect-sha256 HEX] [--access-log PATH/access.log] [--who NAME]\n"
          "       python3 -I scripts/hudhud_testa_eval.py --seal-check TESTA.tsv   (validate the file before sealing)")
 
@@ -723,7 +890,7 @@ def parse_args(argv):
                 if name in opts:
                     return None
                 opts[name] = val
-            elif a in ("--ignore-meaning", "--seal-check"):
+            elif a in ("--ignore-meaning", "--seal-check", "--require-all-five"):
                 flags.add(a)
             else:
                 return None
@@ -802,7 +969,7 @@ def main(argv):
         state["rows"] = str(len(gold))
         preds = load_predictions(args[1], pred_bytes)
         rows = score(gold, preds, "--ignore-meaning" in flags)
-        body, bad, status = report(rows, have_expect, group_cols)
+        body, bad, status = report(rows, have_expect, group_cols, "--require-all-five" in flags)
         lines = [f"sealed file sha256: {state['sealed']}", f"predictions file sha256: {state['preds']}"] + body
         code = 1 if bad else 0
     except Refused as e:

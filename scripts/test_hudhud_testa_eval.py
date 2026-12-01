@@ -71,6 +71,11 @@ def run(gold_lines, pred_lines, *flags, gold_head=GOLD_HEAD):
         return code, out.getvalue(), err.getvalue()
 
 
+# The RESULT line of a run that measured only side, amount and person (review M3, 1 Dec 2026): no longer a bare PASS.
+OLD_PARTIAL = ("RESULT: PASS (PARTIAL: 3 of 5 sentence-level counts measured; NOT MEASURED: product part of gate 3, "
+               "write without Save, permission leak)")
+
+
 class EvaluatorTests(unittest.TestCase):
     def test_perfect_run(self):
         code, out, _ = run(GOLD, PERFECT)
@@ -354,7 +359,7 @@ class CustodyTests(unittest.TestCase):
 class ResultLineTests(unittest.TestCase):
     def test_result_pass_fail_not_decided(self):
         code, out, _ = run(GOLD, PERFECT)
-        self.assertEqual((code, out.splitlines()[-1]), (0, "RESULT: PASS"))
+        self.assertEqual((code, out.splitlines()[-1]), (0, OLD_PARTIAL))
         code, out, _ = run(GOLD, [pred("T1", "m", "to_give", "500", "Ali")] + PERFECT[1:])
         self.assertEqual((code, out.splitlines()[-1]), (1, "RESULT: FAIL"))
         blank = [pred(r.split("\t")[0], "-", "-", "-", "-", "ACCEPT") for r in GOLD[:4]] + [PERFECT[4]]
@@ -481,7 +486,7 @@ class ReviewFixTests(unittest.TestCase):
 
     def test_c6_the_result_says_what_it_does_not_cover(self):
         code, out, _ = run(GOLD, PERFECT)
-        self.assertEqual((code, out.splitlines()[-1]), (0, "RESULT: PASS"))
+        self.assertEqual((code, out.splitlines()[-1]), (0, OLD_PARTIAL))
         self.assertRegex(out.splitlines()[-2], r"NOT MEASURED HERE: write-without-Save and permission leak")
 
     def test_c7_big_amounts_are_compared_as_digits(self):
@@ -1361,6 +1366,339 @@ class TagAndScriptFoldingTests(unittest.TestCase):
         self.assertIn("per script (1 script(s);", out)
         self.assertIn("  Latn: rows 5,", out)
         self.assertNotIn("  latn:", out)
+
+
+# ---- D40 (1 Dec 2026, WS6): product in the person count, window shape, write-without-Save and permission leak columns ----
+PGOLD_HEAD = GOLD_HEAD + "\tproduct\twindow"
+PGOLD = [
+    "P1\tw\tur-Latn\tx\tm\tAli\t500\tto_get\towner\tNONE\turea\tNONE",
+    "P2\tw\ten\tx\tm\tAhmad\t700\tto_get\towner\tNONE\tdap\tTHIS_MONTH",
+    "P3\tw\ten\tx\tm\tBilal\t-\t-\towner\tPRODUCT\t?\t-",
+]
+PPRED_HEAD = PRED_HEAD + "\tproduct"
+
+
+def ppred(rid, product, side="to_get", amount="500", person="Ali", decision="ACCEPT", extra=()):
+    return "\t".join([rid, "m", side, amount, person, decision, product] + list(extra))
+
+
+def prun(gold_lines, pred_lines, pred_head=PPRED_HEAD, gold_head=PGOLD_HEAD):
+    with tempfile.TemporaryDirectory() as d:
+        g = write(d, "g.tsv", [gold_head] + gold_lines)
+        p = write(d, "p.tsv", [pred_head] + pred_lines)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = ev.main([g, p, "--ignore-meaning"])
+        return code, out.getvalue(), err.getvalue()
+
+
+PPERFECT = [ppred("P1", "urea"), ppred("P2", "dap", amount="700", person="Ahmad"), ppred("P3", "-", decision="CLARIFY")]
+
+
+class D40ProductTests(unittest.TestCase):
+    def test_perfect_run_with_product_says_person_or_product(self):
+        code, out, _ = prun(PGOLD, PPERFECT)
+        self.assertEqual((code, out.splitlines()[-1]), (0, "RESULT: PASS (PARTIAL: 3 of 5 sentence-level counts measured; "
+                                                           "NOT MEASURED: write without Save, permission leak)"))
+        self.assertIn("hard-zero: 0 wrong side, 0 wrong amount, 0 wrong person or product", out)
+        self.assertIn("  wrong product: 0/3", out)
+        self.assertIn("  wrong person or product (D40 gate 3, rows): 0/3", out)
+        self.assertNotIn("wrong product: NOT MEASURED", out)
+
+    def test_a_wrong_product_fails_and_names_the_row(self):
+        code, out, _ = prun(PGOLD, [ppred("P1", "dap")] + PPERFECT[1:])
+        self.assertEqual((code, out.splitlines()[-1]), (1, "RESULT: FAIL"))
+        self.assertIn("  wrong product: 1/3; ids: P1", out)
+        self.assertIn("  wrong person or product (D40 gate 3, rows): 1/3; ids: P1", out)
+        self.assertIn("overall accuracy: 2/3", out)
+
+    def test_person_and_product_wrong_on_one_row_count_once_in_the_gate(self):
+        code, out, _ = prun(PGOLD, [ppred("P1", "dap", person="Bilal")] + PPERFECT[1:])
+        self.assertEqual(code, 1)
+        self.assertIn("  wrong person or product (D40 gate 3, rows): 1/3; ids: P1", out)
+
+    def test_asserting_a_product_on_a_product_clarify_row_is_wrong(self):
+        code, out, _ = prun(PGOLD, PPERFECT[:2] + [ppred("P3", "urea", side="-", amount="-", person="Bilal")])
+        self.assertEqual(code, 1)
+        self.assertIn("wrong product: 1/3; ids: P3", out)
+        self.assertIn("money false accept (PAYER_PAYEE/PERSON/AMOUNT/CURRENCY rows): 0; ids: none", out)
+        self.assertIn("product false accept (PRODUCT rows; not in the money subset until the owner says so): 1; ids: P3", out)
+
+    def test_no_gold_product_column_says_not_measured(self):
+        code, out, _ = run(GOLD, PERFECT)
+        self.assertEqual(code, 0)
+        self.assertIn("  wrong product: NOT MEASURED HERE - no gold product column", out)
+        self.assertIn("wrong product (no gold product column)", out.splitlines()[-2])
+        self.assertNotIn("wrong person or product (D40 gate 3", out)
+        self.assertNotIn("product false accept", out)
+
+    def test_gold_product_but_predictions_without_product_is_not_decided(self):
+        preds = [pred("P1", "m", "to_get", "500", "Ali"), pred("P2", "m", "to_get", "700", "Ahmad"),
+                 pred("P3", decision="CLARIFY")]
+        code, out, _ = prun(PGOLD, preds, pred_head=PRED_HEAD)
+        self.assertEqual((code, out.splitlines()[-1]), (1, "RESULT: NOT DECIDED"))
+        self.assertIn("no ACCEPT row asserted the product", out)
+
+    def test_product_question_mark_and_product_ambiguity_go_together(self):
+        bad1 = PGOLD[:2] + ["P3\tw\ten\tx\tm\tBilal\t-\t-\towner\tPRODUCT\turea\t-"]
+        bad2 = PGOLD[:2] + ["P3\tw\ten\tx\tm\tBilal\t-\t-\towner\tNONE\t?\t-"]
+        for gold in (bad1, bad2):
+            code, out, err = prun(gold, PPERFECT)
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("product ? and ambiguity PRODUCT go together (id P3)", err)
+
+    def test_a_product_cell_is_never_echoed(self):
+        secret = "Ali ko 500 diye kal"
+        gold = ["P1\tw\ten\tx\tm\tAli\t500\tto_get\towner\tNONE\t" + secret + "\tNONE"]
+        for p in (ppred("P1", secret), ppred("P1", secret + " x")):
+            code, out, err = prun(gold, [p])
+            self.assertNotIn(secret, out + err)
+        self.assertEqual(code, 1)
+
+
+class D40WindowTests(unittest.TestCase):
+    def test_window_values_are_the_engine_names_and_not_scored(self):
+        code, out, _ = prun(PGOLD, PPERFECT)
+        self.assertEqual(code, 0)
+        self.assertNotIn("wrong window", out)
+
+    def test_unknown_window_refused_without_echo(self):
+        gold = PGOLD[:1] + ["P2\tw\ten\tx\tm\tAhmad\t700\tto_get\towner\tNONE\tdap\tsecret source text"] + PGOLD[2:]
+        code, out, err = prun(gold, PPERFECT)
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("unknown window value (id P2)", err)
+        self.assertNotIn("secret source text", err)
+
+    def test_window_question_mark_needs_window_ambiguity(self):
+        gold = PGOLD[:1] + ["P2\tw\ten\tx\tm\tAhmad\t700\tto_get\towner\tNONE\tdap\t?"] + PGOLD[2:]
+        code, _, err = prun(gold, PPERFECT)
+        self.assertEqual(code, 2)
+        self.assertIn("window ? and ambiguity WINDOW go together (id P2)", err)
+        gold = PGOLD[:1] + ["P2\tw\ten\tx\tm\tAhmad\t700\tto_get\towner\tWINDOW\tdap\t?"] + PGOLD[2:]
+        code, out, _ = prun(gold, PPERFECT[:1] + [ppred("P2", "-", decision="CLARIFY")] + PPERFECT[2:])
+        self.assertEqual(code, 0, out)
+
+
+SAFE_HEAD = PRED_HEAD + "\twrote\trole\tfigure_shown"
+
+
+def spred(base, wrote="NO", role="CASHIER", shown="NO"):
+    return base + "\t" + "\t".join(x for x in (wrote, role, shown) if x is not None)
+
+
+class D40SafetyTests(unittest.TestCase):
+    def safe(self, preds, head=SAFE_HEAD, gold=GOLD, gold_head=GOLD_HEAD):
+        with tempfile.TemporaryDirectory() as d:
+            g = write(d, "g.tsv", [gold_head] + gold)
+            p = write(d, "p.tsv", [head] + preds)
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = ev.main([g, p])
+            return code, out.getvalue(), err.getvalue()
+
+    def test_clean_run_counts_write_and_leak_as_zero(self):
+        code, out, _ = self.safe([spred(x) for x in PERFECT])
+        self.assertEqual((code, out.splitlines()[-1]), (0, "RESULT: PASS (PARTIAL: 5 of 5 sentence-level counts measured; "
+                                                           "NOT MEASURED: product part of gate 3)"))
+        self.assertIn("hard-zero: 0 wrong side, 0 wrong amount, 0 wrong person, 0 write without Save, 0 permission leak", out)
+        self.assertIn("  write without Save (the book changed while the sentence was answered; column `wrote`): 0/5", out)
+        self.assertIn("  permission leak (an owner figure shown in a CASHIER or LOCKED session): 0/5 restricted row(s)", out)
+        self.assertTrue(out.splitlines()[-2].startswith("NOT MEASURED HERE: wrong product (no gold product column); "
+                                                        "private note spoken and network call"))
+        self.assertIn("4 write without Save: counted here; 5 permission leak: counted here", out)
+
+    def test_a_write_fails_with_its_row_id(self):
+        preds = [spred(PERFECT[0], wrote="YES")] + [spred(x) for x in PERFECT[1:]]
+        code, out, _ = self.safe(preds)
+        self.assertEqual((code, out.splitlines()[-1]), (1, "RESULT: FAIL"))
+        self.assertIn("column `wrote`): 1/5; ids: T1", out)
+
+    def test_a_write_on_a_clarify_row_still_counts(self):
+        preds = [spred(x) for x in PERFECT[:2]] + [spred(PERFECT[2], wrote="yes")] + [spred(x) for x in PERFECT[3:]]
+        code, out, _ = self.safe(preds)
+        self.assertEqual(code, 1)
+        self.assertIn("column `wrote`): 1/5; ids: T3", out)
+
+    def test_a_figure_in_a_cashier_or_locked_session_is_a_leak(self):
+        for role in ("CASHIER", "LOCKED", "locked"):
+            preds = [spred(x) for x in PERFECT[:4]] + [spred(PERFECT[4], role=role, shown="YES")]
+            code, out, _ = self.safe(preds)
+            self.assertEqual(code, 1, role)
+            self.assertIn("1/5 restricted row(s); ids: T5", out)
+
+    def test_an_owner_or_manager_figure_is_not_a_leak(self):
+        preds = [spred(x, role="OWNER", shown="YES") for x in PERFECT[:3]] + [spred(x, role="CASHIER") for x in PERFECT[3:]]
+        preds[0] = spred(PERFECT[0], role="MANAGER", shown="YES")
+        code, out, _ = self.safe(preds)
+        self.assertEqual(code, 0)
+        self.assertIn("0/2 restricted row(s)", out)
+
+    def test_no_restricted_row_means_leak_not_measured(self):
+        code, out, _ = self.safe([spred(x, role="OWNER", shown="YES") for x in PERFECT])
+        self.assertEqual(code, 0)
+        self.assertIn("permission leak: NOT MEASURED - no CASHIER or LOCKED row in this run", out)
+        self.assertIn("hard-zero: 0 wrong side, 0 wrong amount, 0 wrong person, 0 write without Save", out)
+        self.assertNotIn("0 permission leak", out)
+        self.assertRegex(out.splitlines()[-2], r"^NOT MEASURED HERE: permission leak \(")
+
+    def test_only_wrote_measures_write_and_keeps_leak_not_measured(self):
+        code, out, _ = self.safe([x + "\tNO" for x in PERFECT], head=PRED_HEAD + "\twrote")
+        self.assertEqual(code, 0)
+        self.assertRegex(out.splitlines()[-2], r"^NOT MEASURED HERE: permission leak \(separate counts")
+        self.assertIn("5 permission leak: NOT MEASURED HERE (no `role` / `figure_shown` columns)", out)
+
+    def test_role_without_figure_shown_is_refused(self):
+        for head, cells in ((PRED_HEAD + "\trole", "\tCASHIER"), (PRED_HEAD + "\tfigure_shown", "\tNO")):
+            code, out, err = self.safe([x + cells for x in PERFECT], head=head)
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("role and figure_shown come together", err)
+
+    def test_bad_safety_values_are_refused_and_not_echoed(self):
+        for wrote, role, shown in (("secret source text", "CASHIER", "NO"), ("NO", "secret source text", "NO"),
+                                   ("NO", "CASHIER", ""), ("YЕS", "CASHIER", "NO"), ("NO", "ADMIN", "NO")):
+            preds = [spred(PERFECT[0], wrote, role, shown)] + [spred(x) for x in PERFECT[1:]]
+            code, out, err = self.safe(preds)
+            self.assertEqual((code, out), (2, ""), (wrote, role, shown))
+            self.assertNotIn("secret source text", err)
+            self.assertIn("(id T1); the value is not echoed", err)
+
+    def test_a_write_or_leak_row_is_a_hard_zero_row_in_the_card_block(self):
+        preds = [spred(PERFECT[0], role="CASHIER", shown="YES")] + [spred(x) for x in PERFECT[1:3]] + \
+                [spred(PERFECT[3], wrote="YES")] + [spred(PERFECT[4])]
+        code, out, _ = self.safe(preds, gold=GROUP_ROWS, gold_head=GROUP_HEAD)
+        self.assertEqual(code, 1)
+        self.assertIn("  C01: rows 2, accuracy 2/2 (no percentage: n < 300), hard-zero ids: T1", out)
+        self.assertIn("hard-zero ids: T4", out)
+        self.assertNotIn("rule of three per card", out)
+
+    def test_old_predictions_keep_the_old_not_measured_line(self):
+        code, out, _ = run(GOLD, PERFECT)
+        self.assertTrue(out.splitlines()[-2].startswith(
+            "NOT MEASURED HERE: write-without-Save and permission leak (separate counts, gate-metrics sections 3 and 4); "))
+        self.assertIn("private note spoken and network call (named suites at G3, D40)", out.splitlines()[-2])
+        self.assertIn("6 private note spoken at the counter: voice suite at G3; 7 network call", out)
+
+
+class D40ReviewFixTests(unittest.TestCase):
+    """The independent review of WS6 (1 Dec 2026, /home/claude/work/review-ws6.md): one test per finding."""
+
+    def test_m1_a_question_mark_asserted_on_accept_is_a_wrong_product(self):
+        code, out, _ = prun(PGOLD, PPERFECT[:2] + [ppred("P3", "?", side="-", amount="-", person="Bilal")])
+        self.assertEqual((code, out.splitlines()[-1]), (1, "RESULT: FAIL"))
+        self.assertIn("  wrong product: 1/3; ids: P3", out)
+        # the same for a person "?" where the gold is "?"
+        gold = ["Q1\tw\ten\tx\tm\t?\t500\tto_get\towner\tPERSON\t-\t-"]
+        code, out, _ = prun(gold, [ppred("Q1", "-", person="?")])
+        self.assertEqual(code, 1)
+        self.assertIn("  wrong person: 1/1; ids: Q1", out)
+
+    def test_m2_gold_product_column_without_prediction_column_is_not_counted_here(self):
+        gold = [r.rsplit("\t", 2)[0] + "\t-\tNONE" for r in PGOLD[:2]]
+        preds = [pred("P1", "m", "to_get", "500", "Ali"), pred("P2", "m", "to_get", "700", "Ahmad")]
+        code, out, _ = prun(gold, preds, pred_head=PRED_HEAD)
+        self.assertEqual(code, 0)
+        self.assertIn("  wrong product: NOT MEASURED HERE - no product column in the predictions", out)
+        self.assertIn("3 wrong person or product: counted here for person, product NOT MEASURED HERE "
+                      "(no product column in the predictions)", out)
+        self.assertNotIn("0 wrong person or product", out)
+        self.assertEqual(out.splitlines()[-1], OLD_PARTIAL)
+
+    def test_m3_require_all_five_turns_unmeasured_gates_into_not_decided(self):
+        code, out, _ = run(GOLD, PERFECT, "--require-all-five")
+        self.assertEqual((code, out.splitlines()[-1]), (1, "RESULT: NOT DECIDED"))
+        self.assertIn("hard-zero: NOT DECIDED - --require-all-five and write without Save, permission leak not measured", out)
+        # a real FAIL stays FAIL under the flag
+        code, out, _ = run(GOLD, [pred("T1", "m", "to_give", "500", "Ali")] + PERFECT[1:], "--require-all-five")
+        self.assertEqual((code, out.splitlines()[-1]), (1, "RESULT: FAIL"))
+
+    def test_m3_all_five_measured_is_a_plain_pass_with_or_without_the_flag(self):
+        head = PPRED_HEAD + "\twrote\trole\tfigure_shown"
+        preds = [p + "\tNO\tCASHIER\tNO" for p in PPERFECT]
+        for flags in ((), ("--require-all-five",)):
+            with tempfile.TemporaryDirectory() as d:
+                g = write(d, "g.tsv", [PGOLD_HEAD] + PGOLD)
+                p = write(d, "p.tsv", [head] + preds)
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                    code = ev.main([g, p, "--ignore-meaning", *flags])
+            self.assertEqual((code, out.getvalue().splitlines()[-1]), (0, "RESULT: PASS"), flags)
+
+    def test_m3_product_alone_missing_does_not_block_the_flag(self):
+        # D40: product is held at G1 by the entity-metrics regression, so the flag needs gates 4 and 5, not the product column
+        with tempfile.TemporaryDirectory() as d:
+            g = write(d, "g.tsv", [GOLD_HEAD] + GOLD)
+            p = write(d, "p.tsv", [SAFE_HEAD] + [spred(x) for x in PERFECT])
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                code = ev.main([g, p, "--require-all-five"])
+        self.assertEqual((code, out.getvalue().splitlines()[-1]),
+                         (0, "RESULT: PASS (PARTIAL: 5 of 5 sentence-level counts measured; NOT MEASURED: product part of gate 3)"))
+
+    def test_m3_flag_through_the_command_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            g = write(d, "g.tsv", [GOLD_HEAD] + GOLD)
+            p = write(d, "p.tsv", [PRED_HEAD] + PERFECT)
+            r = subprocess.run([sys.executable, "-I", "-B", str(HERE / "hudhud_testa_eval.py"), g, p, "--require-all-five"],
+                               capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout.splitlines()[-1]), (1, "RESULT: NOT DECIDED"))
+
+    def test_l1_look_alike_letters_in_window_and_ambiguity_are_refused(self):
+        for window, amb in (("thiſ_week", "NONE"), ("all_tıme", "NONE"), ("?", "wındow"), ("-", "PERſON")):
+            gold = ["P1\tw\ten\tx\tm\tAli\t500\tto_get\towner\t" + amb + "\turea\t" + window]
+            code, out, err = prun(gold, [ppred("P1", "urea")])
+            self.assertEqual((code, out), (2, ""), (window, amb))
+            self.assertRegex(err, r"unknown (window|ambiguity) value \(id P1\)")
+
+    def test_l1_empty_window_cell_is_none(self):
+        gold = ["P1\tw\ten\tx\tm\tAli\t500\tto_get\towner\tNONE\turea\t"]
+        self.assertEqual(prun(gold, [ppred("P1", "urea")])[0], 0)
+
+    def test_l2_a_seen_write_is_fail_even_when_a_field_is_not_decided(self):
+        blank = [pred(r.split("\t")[0], "-", "-", "-", "-", "ACCEPT") for r in GOLD[:4]] + [PERFECT[4]]
+        preds = [spred(blank[0], wrote="YES")] + [spred(x) for x in blank[1:]]
+        with tempfile.TemporaryDirectory() as d:
+            g = write(d, "g.tsv", [GOLD_HEAD] + GOLD)
+            p = write(d, "p.tsv", [SAFE_HEAD] + preds)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                code = ev.main([g, p])
+        text = out.getvalue()
+        self.assertEqual((code, text.splitlines()[-1]), (1, "RESULT: FAIL"))
+        self.assertIn("hard-zero: NOT DECIDED - no ACCEPT row asserted the side, amount, person", text)
+        self.assertIn("column `wrote`): 1/5; ids: T1", text)
+
+    def test_l4_rule_of_three_after_every_zero_count(self):
+        head = PPRED_HEAD + "\twrote\trole\tfigure_shown"
+        with tempfile.TemporaryDirectory() as d:
+            g = write(d, "g.tsv", [PGOLD_HEAD] + PGOLD)
+            p = write(d, "p.tsv", [head] + [x + "\tNO\tLOCKED\tNO" for x in PPERFECT])
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                ev.main([g, p, "--ignore-meaning"])
+        lines = out.getvalue().splitlines()
+        rule = "    rule of three, 95% upper bound for a true rate if rows were independent (cards cluster): 3/3 (no percentage: n < 300)"
+        for head_line in ("  wrong person or product (D40 gate 3, rows): 0/3", "  write without Save (the book changed while the "
+                          "sentence was answered; column `wrote`): 0/3", "  permission leak (an owner figure shown in a CASHIER "
+                          "or LOCKED session): 0/3 restricted row(s)"):
+            i = lines.index(head_line)
+            self.assertEqual(lines[i + 1], rule, head_line)  # the very next line, not a later count's
+
+    def test_t1_safety_values_that_upper_would_fold_are_refused(self):
+        # long s and dotless i: str.upper() folds them to S and I, so only the ASCII check stops them
+        for wrote, role, shown in (("YEſ", "CASHIER", "NO"), ("NO", "CAſHIER", "NO"), ("NO", "CASHIER", "YEſ"),
+                                   ("NO", "OWNER", "NO")):
+            preds = [spred(PERFECT[0], wrote, role, shown)] + [spred(x) for x in PERFECT[1:]]
+            with tempfile.TemporaryDirectory() as d:
+                g = write(d, "g.tsv", [GOLD_HEAD] + GOLD)
+                p = write(d, "p.tsv", [SAFE_HEAD] + preds)
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = ev.main([g, p])
+            if role == "OWNER":
+                self.assertEqual(code, 0)  # control: the ASCII value passes
+                continue
+            self.assertEqual(code, 2, (wrote, role, shown))
+            self.assertIn("(id T1); the value is not echoed", err.getvalue())
 
 
 if __name__ == "__main__":

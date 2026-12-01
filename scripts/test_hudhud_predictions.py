@@ -665,5 +665,140 @@ class OutputLinks(Base):
         self.assertEqual(run([str(src), str(sub) + "/."])[0], 2)
 
 
+# ---- D40 (1 Dec 2026, WS6): product and the outcome-side safety columns ----
+FULL_HEAD = OUT_HEAD + "\tproduct\twrote\trole\tfigure_shown"
+
+
+def frow(rid, outcome, product="", wrote="NO", role="CASHIER", shown="NO", **kw):
+    return row(rid, outcome, **kw) + "\t" + "\t".join((product, wrote, role, shown))
+
+
+class ProductAndSafety(Base):
+    def test_exact_bytes_with_product_and_safety_columns(self):
+        lines = [frow("c1", "CLARIFY", "urea", "YES", "LOCKED", "YES", meaning="gave", side="i_gave", amount="5", person="Ali"),
+                 frow("a1", "ACCEPT", "Urea 50kg", "no", "owner", "yes", meaning="gave", side="i_gave", amount="500", person="Ali"),
+                 frow("r1", "REFUSE", "", "NO", "MANAGER", "NO")]
+        code, out, err, dst = self.convert(lines, head=FULL_HEAD)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(dst.read_bytes(),
+                         b"id\tmeaning\tside\tamount\tperson\tdecision\tproduct\twrote\trole\tfigure_shown\n"
+                         b"a1\tgave\ti_gave\t500\tAli\tACCEPT\tUrea 50kg\tNO\tOWNER\tYES\n"
+                         b"c1\t-\t-\t-\t-\tCLARIFY\t-\tYES\tLOCKED\tYES\n"
+                         b"r1\t-\t-\t-\t-\tREFUSE\t-\tNO\tMANAGER\tNO\n")
+        self.assertIn("entity cells dropped on rows that do not ACCEPT: 5\n", out)
+        self.assertIn("wrote column (kept on every row): YES 1, NO 2\n", out)
+        self.assertIn("role column (kept on every row): OWNER 1, MANAGER 1, CASHIER 0, LOCKED 1\n", out)
+        self.assertIn("figure_shown column (kept on every row): YES 2, NO 1\n", out)
+
+    def test_product_alone_adds_only_the_product_column(self):
+        code, _, err, dst = self.convert([row("a1", "ACCEPT", "gave", "i_gave", "5", "Ali") + "\tdap"],
+                                         head=OUT_HEAD + "\tproduct")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.predictions(dst)[:2], [PRED_HEAD + "\tproduct", "a1\tgave\ti_gave\t5\tAli\tACCEPT\tdap"])
+
+    def test_wrote_alone_is_allowed(self):
+        code, _, err, dst = self.convert([row("a1", "CLARIFY") + "\tyes"], head=OUT_HEAD + "\twrote")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.predictions(dst)[:2], [PRED_HEAD + "\twrote", "a1\t-\t-\t-\t-\tCLARIFY\tYES"])
+
+    def test_role_and_figure_shown_come_together(self):
+        for head, cell in ((OUT_HEAD + "\trole", "\tCASHIER"), (OUT_HEAD + "\tfigure_shown", "\tNO")):
+            code, _, err, dst = self.convert([row("a1", "ACCEPT") + cell], head=head)
+            self.assertEqual(code, 2)
+            self.assertIn("outcomes file: role and figure_shown come together", err)  # refused on reading, not only by the self-check
+            self.assertFalse(dst.exists())
+
+    def test_bad_safety_values_refused_not_echoed(self):
+        cases = [("x " + MARK, "CASHIER", "NO"), ("NO", MARK, "NO"), ("NO", "CASHIER", ""), ("YЕS", "CASHIER", "NO"),
+                 ("NO", "CАSHIER", "NO"), ("NO", "ADMIN", "NO"), ("NO", "CASHIER", "-")]
+        for wrote, role, shown in cases:
+            code, out, err, dst = self.convert([frow("a1", "ACCEPT", "", wrote, role, shown)], head=FULL_HEAD)
+            self.assertEqual(code, 2, (wrote, role, shown))
+            self.assertIn("(id a1); the value is not echoed", err)
+            self.assertNotIn(MARK, out + err)
+            self.assertFalse(dst.exists())
+
+    def test_product_shape_rules_and_no_echo(self):
+        code, out, err, dst = self.convert([frow("a1", "ACCEPT", "p" * 61 + MARK)], head=FULL_HEAD)
+        self.assertEqual(code, 2)
+        self.assertIn("product is longer than 60 characters", err)
+        self.assertNotIn(MARK, out + err)
+        code, out, err, dst = self.convert([frow("a1", "ACCEPT", "urea​" + MARK)], head=FULL_HEAD)
+        self.assertEqual(code, 2)
+        self.assertNotIn(MARK, out + err)
+
+    def test_sentence_column_still_refused_beside_the_new_columns(self):
+        code, _, err, dst = self.convert([frow("a1", "ACCEPT") + "\tAli ko 500 diye"], head=FULL_HEAD + "\tsentence")
+        self.assertEqual(code, 2)
+        self.assertIn("outside the list", err)
+        self.assertNotIn("Ali ko 500", err)
+        self.assertFalse(dst.exists())
+
+    def test_round_trip_counts_write_leak_and_product(self):
+        lines = [frow("g1", "ACCEPT", "urea", meaning="gave", side="i_gave", amount="500", person="Ali"),
+                 frow("g2", "ACCEPT", "urea", "YES", meaning="gave", side="i_gave", amount="500", person="Ali"),
+                 frow("g3", "CLARIFY", "", "NO", "CASHIER", "YES")]
+        code, _, err, dst = self.convert(lines, head=FULL_HEAD)
+        self.assertEqual(code, 0, err)
+        gold = Path(self.d) / "g.tsv"
+        gold.write_text("id\tlanguage\tsentence\tmeaning\tperson\tamount\tside\tproduct\tambiguity\n"
+                        "g1\ten\tx\tgave\tAli\t500\ti_gave\tdap\tNONE\n"
+                        "g2\ten\tx\tgave\tAli\t500\ti_gave\turea\tNONE\n"
+                        "g3\ten\tx\tgave\t-\t-\t-\t-\tPERSON\n", encoding="utf-8")
+        out, err2 = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err2):
+            code = ev.main([str(gold), str(dst)])
+        text = out.getvalue()
+        self.assertEqual(code, 1, err2.getvalue())
+        self.assertIn("wrong product: 1/3; ids: g1", text)
+        self.assertIn("column `wrote`): 1/3; ids: g2", text)
+        self.assertIn("1/3 restricted row(s); ids: g3", text)
+        self.assertEqual(text.splitlines()[-1], "RESULT: FAIL")
+
+    def test_old_input_gives_old_bytes(self):
+        code, _, _, dst = self.convert([row("a1", "ACCEPT", "gave", "i_gave", "5", "Ali")])
+        self.assertEqual(code, 0)
+        self.assertEqual(dst.read_bytes(), b"id\tmeaning\tside\tamount\tperson\tdecision\na1\tgave\ti_gave\t5\tAli\tACCEPT\n")
+
+
+class ReviewFixesWS6(Base):
+    """The independent review of WS6 (1 Dec 2026): one test per finding."""
+
+    def test_m1_question_mark_in_a_reading_cell_is_refused(self):
+        for kw in ({"side": "?"}, {"person": "?"}, {"person": " ? "}):
+            code, _, err, dst = self.convert([frow("a1", "ACCEPT", **kw)], head=FULL_HEAD)
+            self.assertEqual(code, 2, kw)
+            self.assertIn("is ? (the gold's unsure mark)", err)
+            self.assertFalse(dst.exists())
+        code, _, err, dst = self.convert([frow("a1", "ACCEPT", "?")], head=FULL_HEAD)
+        self.assertEqual(code, 2)
+        self.assertIn("outcomes file:2: product is ?", err)
+
+    def test_l3_safe_guess_with_only_a_product_is_counted(self):
+        code, out, _, _ = self.convert([frow("s1", "SAFE_GUESS", "urea"), frow("s2", "SAFE_GUESS")], head=FULL_HEAD)
+        self.assertEqual(code, 0)
+        self.assertIn("SAFE_GUESS rows carrying a side, amount or person: 1 (or a product)\n", out)
+
+    def test_t2_safety_values_that_upper_would_fold_are_refused(self):
+        for wrote, role, shown in (("YEſ", "CASHIER", "NO"), ("NO", "CAſHIER", "NO"), ("NO", "CASHIER", "YEſ"),
+                                   ("NO", "LOCKED", "NO")):
+            code, out, err, dst = self.convert([frow("a1", "ACCEPT", "", wrote, role, shown)], head=FULL_HEAD)
+            self.assertEqual(code, 2, (wrote, role, shown))
+            self.assertIn("outcomes file:2:", err)  # refused on reading, not only by the evaluator's self-check
+            self.assertFalse(dst.exists())
+
+    def test_t3_self_check_catches_a_changed_safety_cell(self):
+        src = write(self.d, "o.tsv", [FULL_HEAD, frow("a1", "CLARIFY", "", "NO", "LOCKED", "YES")])
+        real = hp.render
+        hp.render = lambda rows: real(rows).replace(b"LOCKED\tYES", b"LOCKED\tNO")
+        try:
+            code, _, err = run([str(src), str(Path(self.d) / "p.tsv")])
+        finally:
+            hp.render = real
+        self.assertEqual(code, 2)
+        self.assertIn("another safety cell than was written", err)
+        self.assertFalse((Path(self.d) / "p.tsv").exists())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
