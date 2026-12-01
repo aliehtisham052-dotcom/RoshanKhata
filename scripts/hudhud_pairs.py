@@ -43,6 +43,7 @@ docs/hudhud-training-cycle.md); with the data in an owner's folder outside the r
 """
 import importlib.util
 import re
+import unicodedata
 import sys
 from pathlib import Path
 
@@ -120,9 +121,11 @@ def id_problem(pid, cycle):
     """Why [pid] cannot be written as a `parent=<id>` token; None when it can. The ledger's parser (hudhud_cycle.class_tokens)
     splits a class on ; , and white space and reads key=value, and an id that is one of NON_CLAUDE_PARENTS would turn a pair
     of a Claude-written parent into a row that says its parent was not Claude's (finding C15)."""
-    if not pid or re.search(r"[;,\s=]", pid):
+    # NFKC first (review 1 Dec 2026, M1): class_tokens reads the full-width `＝` as `=`, so an id may not carry it either
+    plain = unicodedata.normalize("NFKC", pid or "")
+    if not pid or re.search(r"[;,\s=]", plain):
         return "an id is one word with no ; , = or space"
-    if pid.lower() in cycle.NON_CLAUDE_PARENTS:
+    if cycle.norm_source(pid) in cycle.NON_CLAUDE_PARENTS or plain.casefold() in cycle.NON_CLAUDE_PARENTS:
         return f"the id names a kind of writer ({sorted(cycle.NON_CLAUDE_PARENTS)}), not a row: it would claim a non-Claude parent"
     return None
 

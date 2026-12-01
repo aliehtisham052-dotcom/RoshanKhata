@@ -7,9 +7,10 @@
 #   scripts/hudhud_cycle.sh --self-test                      # the cycle's own checks, no Java, no training (seconds)
 # Options: --sealed DIR (the owner's sealed set, outside the repository: near-duplicates are refused, never shown), --reserve DIR
 # (the reserve R, likewise), --generative DIR (the generative reserve's training files, D25): each is passed to EVERY step that
-# takes it (the gate: --sealed, --reserve; the D25 ledger check: all three). At least one is needed: a run with none prints
-# "NOT CHECKED" and stops (exit 2) unless --allow-no-protected says plainly that the firewall was not checked (it is passed to the
-# ledger check too). --next-key (recipe 3: the measured sets' sentences leave the bank, scripts/gen_hudhud_bank.py), --others
+# takes it (the gate: --sealed, --reserve; the D25 ledger check: all three). At least one of --sealed and --reserve is needed
+# (--generative alone does not count: the gate never reads it; review L7, 1 Dec 2026): a run with neither prints "NOT CHECKED"
+# and stops (exit 2) unless --allow-no-protected says plainly that the firewall was not checked (passed to the ledger check too).
+# An unknown option is said by its position only, never echoed (it may be a mistyped path or a pasted sentence). --next-key (recipe 3: the measured sets' sentences leave the bank, scripts/gen_hudhud_bank.py), --others
 # 1000,2000 (the two other 15-seed ensembles, lesson 163), --no-calibrate (fast; can never SHIP), --allow-word W, --out DIR (under build/).
 #
 # Writes only DIR (default build/hudhud-cycle, git-ignored) until --apply; --apply writes nothing unless the verdict is SHIP.
@@ -40,7 +41,9 @@ if [ "${1:-}" = "--self-test" ]; then
 fi
 
 additions="" out="$ROOT/build/hudhud-cycle" others="1000,2000" calibrate=1 apply=0 gateargs=() ledgerargs=() protected=0 allow_none=0
+pos=0 nargs=$#
 while [ $# -gt 0 ]; do
+  pos=$((nargs - $# + 1))
   case "$1" in
     --additions) additions=$(realpath -m "$2"); shift 2 ;;
     --out) out=$(realpath -m "$2"); shift 2 ;;
@@ -53,17 +56,17 @@ while [ $# -gt 0 ]; do
       gateargs+=("$1" "$(realpath -m "$2")"); ledgerargs+=("$1" "$(realpath -m "$2")"); protected=1; shift 2 ;;
     --generative)
       [ $# -ge 2 ] || { echo "$1 needs a folder"; exit 2; }
-      ledgerargs+=(--generative "$(realpath -m "$2")"); protected=1; shift 2 ;;
+      ledgerargs+=(--generative "$(realpath -m "$2")"); shift 2 ;;
     --allow-no-protected) allow_none=1; ledgerargs+=(--allow-no-protected); shift ;;
     --allow-word) gateargs+=(--allow-word "$2"); shift 2 ;;
-    *) echo "unknown option $1 (see the header of $0)"; exit 2 ;;
+    *) echo "unknown option at argument $pos (not shown; see the header of scripts/hudhud_cycle.sh)"; exit 2 ;;
   esac
 done
 [ -n "$additions" ] && [ -f "$additions" ] || { echo "--additions FILE is needed (an empty file means: no change)"; exit 2; }
 # Fix 2 (1 Dec 2026): a run against no protected set is said, never silent.
 if [ $protected = 0 ]; then
-  echo "NOT CHECKED: no --sealed, --reserve or --generative folder was given: the additions were NOT leak-checked against the"
-  echo "protected sets (sealed Test A, reserve R, generative reserve)."
+  echo "NOT CHECKED: no --sealed or --reserve folder was given (--generative alone is not enough): the additions were NOT"
+  echo "leak-checked against the protected sets (sealed Test A, reserve R)."
   if [ $allow_none = 0 ]; then
     echo "Stopped: give the folders, or --allow-no-protected to run without that check on purpose."
     exit 2

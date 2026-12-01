@@ -36,8 +36,9 @@ THE ADDITIONS FILE (one sentence a line, `#` lines skipped):  language<TAB>meani
             (the ledger check scripts/hudhud_claude_input_ledger.py wants one on every Claude-input row before training;
             `label=claude` is refused here: Claude's judgement is never a training target, D25 (a)); `parent=owner|human|open`
             on a pair row SAYS its parent was not written by Claude, but nothing can verify it, so it never removes the tag.
-CLAUDE-INPUT (D25 e), fail-safe since 1 Dec 2026 (security audit fix 1): every row with source claude-input, checklog-class,
-synthetic or pair, and any row whose class asserts a `parent=`, is Claude-input for every protected check (the gate, the ledger
+CLAUDE-INPUT (D25 e), fail-safe since 1 Dec 2026 (security audit fix 1; review M1 the same day): every row whose source does
+not normalise (norm_source: NFKC, no zero-width characters, casefold, `_`/space to `-`) to a verifiably non-Claude source is
+Claude-input, an unknown, misspelt or empty source included, for every protected check (the gate, the ledger
 check, the counts in gate.txt, gate.json, verdict.md and cycle-manifest.tsv). Only a row that is verifiably not Claude's by the
 sources table (SOURCES below: none of its four sources is a human one) could leave it, so no additions row does; a declared
 non-Claude parent is counted apart as "pair (parent=<who> declared, unverified)".
@@ -132,26 +133,43 @@ def _args(argv, name):
     return [argv[i + 1] for i, a in enumerate(argv) if a == name and i + 1 < len(argv)]
 
 
+def _plain_cell(text):
+    """NFKC (full-width `＝` and letters to plain ones), every format character (Cf: zero-width space/joiners, word joiner, BOM,
+    soft hyphen, bidi marks) removed, casefold. Used for the MATCH only: a cell is never rewritten or printed."""
+    t = unicodedata.normalize("NFKC", text if isinstance(text, str) else "")
+    return "".join(c for c in t if unicodedata.category(c) != "Cf").casefold()
+
+
+def norm_source(source):
+    """A source cell as it is COMPARED (review 1 Dec 2026, M1): _plain_cell, `_` and white space runs to `-`, leading and
+    trailing punctuation stripped. So `Pair`, `PAIR`, `claude_input`, `Claude-input`, `claude input` and `synthetic` with a
+    zero-width character read as the sources they spell."""
+    t = re.sub(r"[\s_]+", "-", _plain_cell(source).strip())
+    return re.sub(r"^[\W_]+|[\W_]+$", "", t)
+
+
 def class_tokens(cls):
-    """`key=value` tokens of a class cell as {key: value} (keys and values lower case); other words are ignored."""
+    """`key=value` tokens of a class cell as {key: value} (keys and values lower case); other words are ignored, but a bare
+    `parent` (any case) is read as {"parent": ""} (it still asserts a parent). Read after _plain_cell, so `Parent=Owner`,
+    `parent =owner`, `parent= owner` and the full-width `parent＝owner` all parse (review 1 Dec 2026, M1)."""
     out = {}
-    for tok in re.split(r"[;,\s]+", cls or ""):
+    t = re.sub(r"\s*=\s*", "=", _plain_cell(cls))
+    for tok in re.split(r"[;,\s]+", t):
         if "=" in tok:
             k, _, v = tok.partition("=")
             if k.strip():
-                out[k.strip().lower()] = v.strip().lower()
+                out[k.strip()] = v.strip()
+        elif tok == "parent":
+            out.setdefault("parent", "")
     return out
 
 
 def is_claude_input(source, cls=""):
-    """True when a row counts as Claude-input for every protected check (D25 e), FAIL-SAFE: a Claude-written source, any pair
-    row (whatever `parent=` it declares: an unverifiable parent never removes the tag), and any row whose class asserts a
-    parent. Only a source in VERIFIED_NON_CLAUDE_SOURCES is not."""
-    if source in VERIFIED_NON_CLAUDE_SOURCES:
-        return False
-    if source in CLAUDE_SOURCES or source == "pair":
-        return True
-    return "parent" in class_tokens(cls)
+    """True when a row counts as Claude-input for every protected check (D25 e). FAIL-SAFE (review 1 Dec 2026, M1): only a
+    source that normalises (norm_source) to one of VERIFIED_NON_CLAUDE_SOURCES is not; every other source, an unknown one, a
+    misspelt one (`Pair`, `claude_input`, `owner`) and an empty one included, IS Claude-input, whatever its class says. The
+    set is empty, so every additions row is Claude-input. [cls] is kept for the callers; it can never remove the tag."""
+    return norm_source(source) not in VERIFIED_NON_CLAUDE_SOURCES
 
 
 def declared_parent(cls):
@@ -166,11 +184,13 @@ def claude_input_summary(rows):
     for _, _, meaning, _, source, cls in rows:
         if is_claude_input(source, cls):
             total += 1
-            if source == "pair" or declared_parent(cls):
-                label = (f"{source} (parent={declared_parent(cls)} declared, unverified)" if declared_parent(cls)
+            # The label is made from known words only: an unknown source cell is never echoed (L1, 1 Dec 2026).
+            src = norm_source(source) if norm_source(source) in SOURCES else "unknown source"
+            if src == "pair" or declared_parent(cls):
+                label = (f"{src} (parent={declared_parent(cls)} declared, unverified)" if declared_parent(cls)
                          else "pair (Claude parent)")
             else:
-                label = source
+                label = src
             by_source[label] = by_source.get(label, 0) + 1
             by_meaning[meaning] = by_meaning.get(meaning, 0) + 1
     return {"total": total, "of": len(rows), "by_source": dict(sorted(by_source.items())),
@@ -219,8 +239,8 @@ def read_additions(path, problems):
         if source in NEEDS_CLASS and not cls:
             problems.append(f"{where}: a {source} sentence names the class it teaches (a BC id or a class name)")
         if class_tokens(cls).get("label") in CLAUDE_LABELLERS:
-            problems.append(f"{where}: label={class_tokens(cls)['label']}: a label set by Claude is never a training target "
-                            f"(D25 a): set it by a rule or a human (label=rule|human|owner|annotation)")
+            problems.append(f"{where}: the class's label= names Claude (or ai, model, llm, assistant): a label set by Claude is "
+                            f"never a training target (D25 a): set it by a rule or a human (label=rule|human|owner|annotation)")
         rows.append((n, lang, meaning, text, source, cls))
     return rows
 
@@ -278,7 +298,10 @@ def gate(argv):
     engine = sets.Engine()
     problems = []
     rows = read_additions(additions, problems)
-    key = bankmod.key_indic if recipe >= 2 else bankmod.key
+    # L4 (review 1 Dec 2026): the exact checks use hudhud_sets.key, the FOLDED key (look-alikes, zero-width characters, other
+    # scripts' digits), as the near checks do; gen_hudhud_bank.py (frozen for G0) still keys recipe 3's left-out set unfolded,
+    # so its measured keys are folded here before they are compared (key(key_then(t)) == key(t), test_hudhud_leak_hardening).
+    key = sets.key
 
     # The sets as they stand (records of the repository), for keys and near-duplicates.
     recs = sets.records(engine, problems)
@@ -288,7 +311,7 @@ def gate(argv):
             bank_meaning.setdefault(key(r["text"]), r["meaning"])
     measured = {key(r["text"]): r for r in recs if r["split"] in ("heldout", "owner", "review")}
     seen = {}
-    measured3 = bankmod.measured_keys() if recipe == 3 else set()
+    measured3 = {key(k) for k in bankmod.measured_keys()} if recipe == 3 else set()
     for n, lang, meaning, text, source, cls in rows:
         where = f"additions:{n}"
         if not text:
@@ -587,12 +610,16 @@ def ledger_check(argv=None):
             continue
         _, _, lang, meaning, source, cls, text = row
         if source not in SOURCES:
-            problems.append(f"{LEDGER.name} row {i}: source '{source}'")
+            problems.append(f"{LEDGER.name} row {i}: the source column is not one of {sorted(SOURCES)}")   # id-only (L1)
+        if lang not in bankmod.LANGS:
+            problems.append(f"{LEDGER.name} row {i}: the language column is not one of the bank's languages")   # id-only (L1)
+            continue
         if lang not in cache:
             f = bankmod.MORE / f"{lang}.tsv"
             cache[lang] = set(bankmod.lines_of(f)) if f.exists() else set()
         if (meaning, text) not in cache[lang]:
-            problems.append(f"{LEDGER.name} row {i}: [{lang}] {meaning}: '{text}' is not a line of shared/hudhud/more/{lang}.tsv")
+            # id-only (L1, 1 Dec 2026): the row number and its language, never the sentence or the meaning cell
+            problems.append(f"{LEDGER.name} row {i}: its meaning and sentence are not a line of shared/hudhud/more/{lang}.tsv")
     if problems:
         print("\n".join(problems))
         return 1

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """The Claude-input ledger check (D25 conditions a-e; docs/claude-input-rows-30nov2026.md sections 2-4; 30 Nov 2026).
 
-A Claude-input row is a training sentence written by Claude (source claude-input, checklog-class or synthetic, or a pair row
-whose parent is Claude's: hudhud_cycle.is_claude_input). D25 allows such rows as INPUT examples only. This file holds the
+A Claude-input row is a training sentence written by Claude: every row whose source is not verifiably someone else's
+(hudhud_cycle.is_claude_input, fail-safe: claude-input, checklog-class, synthetic, pair, and any unknown or misspelt source).
+A source that is not exactly one of hudhud_cycle.SOURCES is also REFUSED by --check and --list-claude-input (row number only).
+D25 allows such rows as INPUT examples only. This file holds the
 three conditions that can be tested, and the way out if Anthropic's answer or terms change (the stopping rule, section 4).
 
     python3 -I scripts/hudhud_claude_input_ledger.py --check --additions F [--manifest cycle-manifest.tsv]
@@ -92,8 +94,15 @@ def read_rows(path):
 
 
 def claude_rows(path):
+    """(Claude-input rows, problems). FAIL-SAFE (review 1 Dec 2026, M1): a row is Claude-input unless its source is verifiably
+    not Claude's (hudhud_cycle.is_claude_input), so a misspelt or unknown source is checked like the rest; and a source that is
+    not EXACTLY one of hudhud_cycle.SOURCES is a problem of its own (row number only, the cell is never echoed): --check and
+    --list-claude-input refuse it (exit 1)."""
     cyc = _cycle()
     parsed, bad = read_rows(path)
+    bad = list(bad) + [f"{Path(path).name}:{r['line']}: the source column is not one of {sorted(cyc.SOURCES)} (an unknown source "
+                       "is refused; the row is still checked as Claude-input)"
+                       for _, _, r in parsed if r and r["source"] not in cyc.SOURCES]
     return [r for _, _, r in parsed if r and cyc.is_claude_input(r["source"], r["class"])], bad
 
 
@@ -163,12 +172,20 @@ def protected_lines(kind, path):
 def source_words_problem(others, cyc):
     """Why a protected line's other columns name a Claude source; None when they do not. A pair is ALWAYS a Claude source: a
     `parent=` token is only a declaration, nothing verifies it (audit 1 Dec 2026, same fail-safe as cycle.is_claude_input)."""
-    cells = [t for c in others for t in re.split(r"[\s;,]+", c) if t]
-    for w in cells:
-        if w in cyc.CLAUDE_SOURCES or w in BANK_TAGS:
-            return w
-    if "pair" in cells or any(c.startswith("pair:") for c in cells):
-        return "pair"
+    # Review 1 Dec 2026 (M1): every candidate is compared through hudhud_cycle.norm_source (NFKC, no zero-width characters,
+    # casefold, `_` and spaces to `-`, edge punctuation off), so `claude_input`, `claude input`, `Claude-input.` and `PAIR` are
+    # caught: each part of a cell (split on ; , | /), each word of it, and each two neighbouring words joined.
+    marks = cyc.CLAUDE_SOURCES | {"pair"} | BANK_TAGS
+    for c in others:
+        for part in re.split(r"[;,|/]+", c):
+            words = [w for w in re.split(r"\s+", part.strip()) if w]
+            cands = [part] + words + [a + "-" + b for a, b in zip(words, words[1:])]
+            for w in cands:
+                n = cyc.norm_source(w)
+                if n in marks:
+                    return "pair" if n == "pair" else n
+                if n.startswith("pair:") or n.startswith("pair-:"):
+                    return "pair"
     return None
 
 
@@ -180,13 +197,15 @@ def label_problems(rows):
     problems = []
     for r in rows:
         label = cyc.class_tokens(r["class"]).get("label")
+        # id-only (L1, 1 Dec 2026): the row number, never the source or label cell
         if label is None:
-            problems.append(f"additions:{r['line']}: Claude-input row ({r['source']}) with no label basis: class needs "
+            problems.append(f"additions:{r['line']}: Claude-input row with no label basis: class needs "
                             f"label=rule|human|owner|annotation (D25 a)")
         elif label in cyc.CLAUDE_LABELLERS:
-            problems.append(f"additions:{r['line']}: label={label}: Claude's judgement is never a training target (D25 a)")
+            problems.append(f"additions:{r['line']}: the label names Claude (or ai, model, llm, assistant): Claude's judgement is "
+                            f"never a training target (D25 a)")
         elif label not in LABEL_OK:
-            problems.append(f"additions:{r['line']}: label={label} is not one of {sorted(LABEL_OK)}")
+            problems.append(f"additions:{r['line']}: the label is not one of {sorted(LABEL_OK)}")
     return problems
 
 
@@ -318,11 +337,13 @@ def list_rows(argv):
         return 2
     rows, bad = claude_rows(additions)
     show = "--show-text" in argv
+    cyc = _cycle()
     for r in rows:
         print("\t".join([str(r["line"]), r["language"], r["meaning"], r["source"], r["class"]] + ([r["text"]] if show else [])))
     by = {}
     for r in rows:
-        by[r["source"]] = by.get(r["source"], 0) + 1
+        src = r["source"] if r["source"] in cyc.SOURCES else "unknown source"
+        by[src] = by.get(src, 0) + 1
     print(f"{len(rows)} Claude-input row(s): " + (", ".join(f"{k} {v}" for k, v in sorted(by.items())) or "none"))
     for b in bad:
         print(b)
@@ -367,5 +388,16 @@ def main(argv):
     return 2
 
 
+def guarded_main(argv):
+    """main, with an unexpected exception said by its TYPE only and exit 2 (L6, 1 Dec 2026): its message may hold a path or a
+    byte of a protected file. SystemExit (the expected refusals, with their own words) passes unchanged."""
+    try:
+        return main(argv)
+    except Exception as exc:  # noqa: BLE001 (the one place every unexpected failure is caught)
+        print(f"hudhud_claude_input_ledger: stopped by an unexpected {type(exc).__name__} (its message is not printed: it may "
+              "hold a path or a protected byte); exit 2")
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(guarded_main(sys.argv[1:]))

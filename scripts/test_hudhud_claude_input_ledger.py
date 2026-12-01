@@ -97,7 +97,8 @@ class CycleSource(Base):
         # 1 Dec 2026 (audit): a declared parent never clears the tag, nothing verifies it
         self.assertTrue(C.is_claude_input("pair", "pair:side;parent=owner"))
         self.assertTrue(C.is_claude_input("pair", "pair:side;parent=human"))
-        self.assertFalse(C.is_claude_input("other", ""))
+        # review M1 (1 Dec 2026): fail-safe, an unknown source is Claude-input too (it was False: a way round every check)
+        self.assertTrue(C.is_claude_input("other", ""))
 
     def test_the_summary_counts_by_source(self):
         rows = [(1, "en", "m1", "a", "claude-input", "c"), (2, "en", "m1", "b", "synthetic", ""), (3, "en", "m2", "c", "pair", "pair:x"),

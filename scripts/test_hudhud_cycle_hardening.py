@@ -83,7 +83,8 @@ class Fix1ClaudeInputTag(Base):
 
     def test_fix1_any_row_whose_class_asserts_a_parent_is_claude_input(self):
         self.assertTrue(C.is_claude_input("other", "x;parent=human"))
-        self.assertFalse(C.is_claude_input("other", "x;label=human"))      # no Claude source, no parent asserted
+        # review M1 (1 Dec 2026): an unknown source is Claude-input whatever its class (it was False before the review)
+        self.assertTrue(C.is_claude_input("other", "x;label=human"))
 
     def test_fix1_the_summary_counts_a_declared_parent_apart_and_unverified(self):
         rows = [(1, "en", "m", "a", "pair", "pair:x;parent=human"), (2, "en", "m", "b", "pair", "pair:x"),

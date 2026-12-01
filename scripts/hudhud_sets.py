@@ -356,17 +356,20 @@ DIGITS = re.compile(r"(?<![\w])(\+|00)?\d(?:[ \-]?\d){6,}(?![\w])")
 def phone_problem(text):
     """A run of digits shaped like a phone number that is not the invented family; amounts (seven or more digits
     written plainly, as "1000000") are not phone-shaped."""
+    # ID-ONLY (L1, review 1 Dec 2026): the reason says which number of the sentence it is, never its digits (the message goes
+    # into gate.txt and gate-leak-only.txt, and the sentence may be a row of an additions or protected file).
     plain = NUMBERS.ascii_digits(text)
-    for op, sub, written in NUMBERS.numbers_in(plain):
+    for i, (op, sub, written) in enumerate(NUMBERS.numbers_in(plain), 1):
         if (op, sub) not in NUMBERS.FAMILY:
-            return f"'{written.strip()}' looks like a phone number (only the invented 0300 1234567 family may be used)"
-    for m in DIGITS.finditer(plain):
+            return f"phone-shaped number {i} of the sentence (digits not shown): only the invented 0300 1234567 family may be used"
+    for i, m in enumerate(DIGITS.finditer(plain), 1):
         digits = re.sub(r"\D", "", m.group(0))
         international = bool(m.group(1)) and len(digits) >= 9
         trunk = digits.startswith("0") and 10 <= len(digits) <= 12
         if international or trunk or len(digits) >= 10:
             if not any((op, sub) in NUMBERS.FAMILY for op, sub, _ in NUMBERS.numbers_in(m.group(0))):
-                return f"'{m.group(0)}' looks like a phone number (only the invented 0300 1234567 family may be used)"
+                return (f"digit run {i} of the sentence is phone-shaped (digits not shown): only the invented 0300 1234567 "
+                        "family may be used")
     return None
 
 
@@ -398,21 +401,23 @@ def known_overlaps():
 
 
 def check(engine, recs, problems):
+    """Every problem is ID-ONLY (L1, review 1 Dec 2026): file:line, the column and the kind, never a cell's text (the cycle runs
+    this on a candidate tree whose more/ files carry the additions rows, and its lines go into gate.txt)."""
     for r in recs:
         where, text = r["source"], r["text"]
         if not text.strip():
             problems.append(f"{where}: empty sentence")
             continue
         if r["language"] not in LANGUAGES:
-            problems.append(f"{where}: language '{r['language']}' is not one of the nine")
+            problems.append(f"{where}: the language is not one of the nine")
         elif r["split"] != "owner":
             own = SCRIPT_OF[r["language"]]
             if own not in scripts_of(text) and scripts_of(PLACEHOLDER.sub("", text)):
                 problems.append(f"{where}: a {r['language']} sentence with no {own} letter (columns or language mixed up?)")
         if LABEL_LIKE.match(text) and engine.reading_problem(text, prefix=False) is None:
-            problems.append(f"{where}: the sentence column holds a reading ('{text}'): columns mixed up?")
+            problems.append(f"{where}: the sentence column holds a reading (not shown): columns mixed up?")
         if text.strip() in {"ur-Latn"} | STATUSES:
-            problems.append(f"{where}: the sentence column holds '{text}': columns mixed up?")
+            problems.append(f"{where}: the sentence column holds a language or status word (not shown): columns mixed up?")
         for field in ("text", "context"):
             if r.get(field):
                 why = phone_problem(r[field])
@@ -420,7 +425,7 @@ def check(engine, recs, problems):
                     problems.append(f"{where}: {field} {why}")
         if "meaning" in r and r["split"] in ("train", "heldout"):
             if r["meaning"] not in engine.meanings:
-                problems.append(f"{where}: meaning '{r['meaning']}' is not in Hudhud.kt's meaning table")
+                problems.append(f"{where}: the meaning is not in Hudhud.kt's meaning table")
         if r["split"] == "owner":
             for a in r["accepted"]:
                 if a in engine.side_tags:
@@ -434,18 +439,25 @@ def check(engine, recs, problems):
                 problems.append(f"{where}: reading {why}")
 
     # One sentence, one meaning (train and held-out).
-    meanings = defaultdict(set)
+    meanings, where_of = defaultdict(set), defaultdict(list)
     for r in recs:
         if r["split"] in ("train", "heldout"):
             meanings[key(r["text"])].add(r["meaning"])
+            where_of[key(r["text"])].append(r["source"])
     for k, labels in sorted(meanings.items()):
         if len(labels) > 1:
-            problems.append(f"label conflict: '{k}' is {sorted(labels)}")
+            shown = ", ".join(sorted(set(where_of[k]))[:6])
+            problems.append(f"label conflict: one sentence (not shown) with {len(labels)} meanings at {shown}")
 
     # Leakage, against the list of what was already there.
     now, known = overlaps(recs), known_overlaps()
+    train_at = {}
+    for r in recs:
+        if r["split"] == "train":
+            train_at.setdefault(key(r["text"]), r["source"])
     for name, k in sorted(now - known):
-        problems.append(f"leakage: '{k}' is a train sentence and a {name} sentence (a set measured must not be learnt)")
+        problems.append(f"leakage: the train sentence at {train_at.get(k, '?')} (not shown) is also a {name} sentence "
+                        "(a set measured must not be learnt)")
     for name, k in sorted(known - now):
         problems.append(f"{OVERLAP.name}: '{k}' ({name}) no longer overlaps: take it off the list")
     return now
@@ -647,6 +659,21 @@ PROTECTED_SKIP_SUFFIXES = (".log",)                     # the evaluator's access
 PROTECTED_SKIP_NAMES = {".ds_store", "thumbs.db", "desktop.ini"}   # the operating system's own folder files
 
 
+def _is_link_like(f):
+    """A symlink, or a Windows junction / mount point (os.path.isjunction from Python 3.12; else the reparse-point attribute)."""
+    import os
+    if os.path.islink(f):
+        return True
+    isj = getattr(os.path, "isjunction", None)
+    if isj is not None and isj(f):
+        return True
+    try:
+        attrs = getattr(os.lstat(f), "st_file_attributes", 0)
+    except OSError:
+        return True
+    return bool(attrs & 0x400)   # FILE_ATTRIBUTE_REPARSE_POINT
+
+
 def protected_files(path, who, flag):
     """[(file, shown name)] of a protected path: a file (it must end in .tsv, .csv or .txt, any case), or a folder searched
     RECURSIVELY for such files (shown name = the path inside the folder, so `sub/a.tsv` and `a.tsv` are told apart). Fails
@@ -662,6 +689,11 @@ def protected_files(path, who, flag):
     elif p.is_dir():
         found = []
         for f in sorted(p.rglob("*")):
+            if f.is_dir() and _is_link_like(f):
+                # L2 (review 1 Dec 2026): Path.rglob does not follow a symlinked sub-folder (nor a Windows junction), so its
+                # files were never read and the run passed in silence. Refused, fail closed; only the place inside the folder.
+                raise SystemExit(f"{who}: {flag}: {f.relative_to(p).as_posix()}: a linked sub-folder (symlink or junction) in a "
+                                 "protected folder is refused, never skipped (copy its files in instead)")
             if f.is_dir():
                 continue
             shown = f.relative_to(p).as_posix()
@@ -881,5 +913,16 @@ def main(argv):
     return 0
 
 
+def guarded_main(argv):
+    """main, with an unexpected exception said by its TYPE only and exit 2 (L6, review 1 Dec 2026): its message may hold a path
+    or a byte of a protected file. SystemExit (the expected refusals, with their own words) passes unchanged."""
+    try:
+        return main(argv)
+    except Exception as exc:  # noqa: BLE001 (the one place every unexpected failure is caught)
+        print(f"hudhud_sets: stopped by an unexpected {type(exc).__name__} (its message is not printed: it may hold a path or a "
+              "protected byte); exit 2")
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(guarded_main(sys.argv[1:]))
