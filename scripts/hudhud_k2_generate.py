@@ -17,7 +17,10 @@ Inputs (read by header name):
   frames   frame_id, form_row, language (UR/EN or ur-Latn/en), text, meaning, payer, status, ambiguity, partner_of,
            situation, note; the labels in the OWNER'S codes (GAYE/MILE/LENE/DENE/KOI NAHI/PATA NAHI; DUKAAN/PARTY/KOI NAHI/
            PATA NAHI; HUA/HOGA/NAHI HUA/AGAR/SAWAL/PATA NAHI; blank/NONE/PERSON/CURRENCY/AMOUNT/PAYER_PAYEE/STATUS/OTHER).
-           Slots: {N} {AMT} {GOODS} {WHEN} {CH}; {AMT1} {AMT2} only as a self-correction ("{AMT1} nahi, {AMT2} {VERB}")
+           Slots: {N} {AMT} {GOODS} {WHEN} {CH} {WINDOW} {UNIT}; {WINDOW} is a reporting span from the lexicon's `window` rows
+           (value = the engine's VoiceQuestion.Window name; never together with {WHEN}; a past-only span never in a FUTURE frame or
+           beside a future verb); {UNIT} is a unit from the lexicon's `unit` rows (value = a UnitWords key; beside {GOODS} only a
+           unit of that goods word's trade, read from vocab_<trade>_units); {AMT1} {AMT2} only as a self-correction ("{AMT1} nahi, {AMT2} {VERB}")
            or an either-or ("{AMT1} ya {AMT2}": ambiguity OTHER (K2 design 12.5) or AMOUNT (the label schema's own example); both mean
            CLARIFY and neither puts a single amount in the sidecar); {VERB} from the lexicon's verbs of the frame's status. A literal amount of
            the lexicon (rows 23-26, 40) is read as {AMT} restricted to that form's family; a second-currency word in a
@@ -207,8 +210,8 @@ def jaccard(a, b):
 
 
 SLOT_RE = re.compile(r"\{([A-Za-z0-9_]+)\}")
-KNOWN_SLOTS = ("N", "AMT", "AMT1", "AMT2", "GOODS", "WHEN", "CH", "VERB")
-OUT_SLOTS = ("{N}", "{AMT}", "{AMT1}", "{AMT2}", "{GOODS}", "{WHEN}", "{CH}", "{VERB}", "{CUR}")
+KNOWN_SLOTS = ("N", "AMT", "AMT1", "AMT2", "GOODS", "WHEN", "CH", "VERB", "WINDOW", "UNIT")
+OUT_SLOTS = ("{N}", "{AMT}", "{AMT1}", "{AMT2}", "{GOODS}", "{WHEN}", "{CH}", "{VERB}", "{CUR}", "{WINDOW}", "{UNIT}")
 
 
 def lower_keep_slots(text):
@@ -291,7 +294,12 @@ def parse_amount(form, lang):
 # The lexicon.
 
 LEX_COLUMNS = ("kind", "language", "form", "value", "tense", "family", "source", "note")
-LEX_KINDS = ("name", "amount", "currency2", "time", "channel", "protected", "variant", "verb")
+LEX_KINDS = ("name", "amount", "currency2", "time", "channel", "protected", "variant", "verb", "window", "unit")
+# Copies of the engine's own lists (WS3, 1 Dec 2026); the self-test T34/T35 holds them equal to the Kotlin source, so they cannot drift.
+WINDOWS = ("TODAY", "YESTERDAY", "THIS_WEEK", "LAST_WEEK", "THIS_MONTH", "LAST_MONTH", "LAST_6_MONTHS", "THIS_YEAR", "LAST_YEAR",
+           "ALL_TIME")                       # shared/.../data/VoiceQuestion.kt enum class Window
+UNIT_KEYS = ("bag", "kg", "maund", "seer", "litre", "ml", "packet", "bottle", "piece", "box", "ton", "metre", "pair", "dozen",
+             "plate", "cylinder")            # shared/.../data/UnitWords.kt KEYS
 TIME_TENSES = ("past", "future", "either")
 STATUSES = ("DONE", "FUTURE", "NEGATED", "CONDITIONAL", "QUESTION", "UNSTATED")
 MEANINGS = ("entry_gave", "entry_got", "to_get", "to_give", "none", "?")
@@ -345,6 +353,10 @@ def load_lexicon(path):
             problems.append(f"{where}: time tense '{r['tense']}' is not one of {list(TIME_TENSES)}")
         if r["kind"] == "time" and r["family"] not in ("phrase", "day"):
             problems.append(f"{where}: time family '{r['family']}' is not phrase or day")
+        if r["kind"] == "window" and (r["value"] not in WINDOWS or r["tense"] not in TIME_TENSES):
+            problems.append(f"{where}: window needs value = one of {list(WINDOWS)} and tense = one of {list(TIME_TENSES)}")
+        if r["kind"] == "unit" and r["value"] not in UNIT_KEYS:
+            problems.append(f"{where}: unit value '{r['value']}' is not one of the app's unit keys {list(UNIT_KEYS)}")
         if r["kind"] == "verb" and (r["tense"] not in STATUSES or r["family"] not in ("any",) + MEANINGS):
             problems.append(f"{where}: verb needs tense = a status ({list(STATUSES)}) and family = any or a meaning")
         if r["kind"] == "name" and key(r["form"]) in {key(w) for w in SETS._NAME_WORDS}:
@@ -394,6 +406,24 @@ def load_goods(strings=None):
                     continue
                 seen.add((trade, word))
         out[lang] = (sorted(seen), arrays, dropped)
+    return out
+
+
+def load_trade_units(strings=None):
+    """{trade: sorted unit keys} from the vocab_<trade>_units arrays of the English strings.xml (keys, translatable=false)."""
+    strings = strings or STRINGS
+    with open(strings["en"], "rb") as f:
+        root = ET.parse(f).getroot()
+    out = {}
+    for arr in root.findall("string-array"):
+        m = re.fullmatch(r"vocab_([a-z]+)_units", arr.get("name", ""))
+        if not m:
+            continue
+        keys = [(it.text or "").strip().lower() for it in arr.findall("item")]
+        bad = [k for k in keys if k not in UNIT_KEYS]
+        if bad:
+            raise InputError(f"vocab_{m.group(1)}_units holds {bad}, not app unit keys {list(UNIT_KEYS)}")
+        out[m.group(1)] = sorted(set(keys))
     return out
 
 
@@ -464,6 +494,26 @@ def time_allowed(frame, lex):
             ok = st != "DONE" and vt != "past" and (st == "FUTURE" or vt in ("future", "both"))
         if ok:
             out.append((r["form"], r["tense"]))
+    return sorted(out)
+
+
+def window_allowed(frame, lex):
+    """The reporting spans a {WINDOW} frame may take (T34): a past-only span never in a FUTURE frame or beside a future (or a mixed)
+    verb; a future-only span never in a DONE frame or beside a past verb; an 'either' span ("is mahine", "aaj") always. Unlike
+    {WHEN}, an 'either' span needs no tense verb: "is mahine" is never read as two days."""
+    if "WINDOW" not in frame.slots:
+        return []
+    out = []
+    for r in lex_rows(lex, "window", frame.language):
+        t, st, vt = r["tense"], frame.status, frame.verb_tense
+        if t == "past":
+            ok = st != "FUTURE" and vt in ("past", "none")
+        elif t == "future":
+            ok = st != "DONE" and vt in ("future", "none")
+        else:
+            ok = True
+        if ok:
+            out.append((r["form"], r["value"], r["tense"]))
     return sorted(out)
 
 
@@ -615,6 +665,16 @@ def load_frames(paths, lex):
                     bad.append(f"{{VERB}} has no lexicon verb for status {status}")
                 if "WHEN" in f.slots and status and not time_allowed(f, lex):
                     bad.append("{WHEN} has no time word that fits its tense (an 'either' word needs a tense-marked verb)")
+                twice = sorted({x for x in t2 if SLOT_RE.fullmatch(x) and x != "{N}" and t2.count(x) > 1})
+                if twice:
+                    bad.append(f"{twice} more than once: every copy of a slot gets the SAME value ('x aur x'); two different "
+                               "values need two slots ({AMT1}/{AMT2}), and none exists yet for goods, units or spans")
+                if "WINDOW" in f.slots and "WHEN" in f.slots:
+                    bad.append("{WINDOW} and {WHEN} in one frame (two time words could disagree; write one)")
+                elif "WINDOW" in f.slots and status and not window_allowed(f, lex):
+                    bad.append("{WINDOW} has no reporting span that fits its tense")
+                if "UNIT" in f.slots and not lex_rows(lex, "unit", lang):
+                    bad.append("{UNIT} but the lexicon has no unit of this language")
                 tkey = key(SLOT_RE.sub(lambda m: f" slot{m.group(1).lower()} ", low))
                 if tkey in seen_text:
                     bad.append(f"the same text as frame {seen_text[tkey]} (a duplicate cannot double its cap)")
@@ -708,8 +768,9 @@ def cell_cap(lang, cell):
 
 
 class Gen:
-    def __init__(self, frames, refused, lex, goods, seed, val_share, excluded):
+    def __init__(self, frames, refused, lex, goods, seed, val_share, excluded, units=None):
         self.lex, self.goods, self.seed = lex, goods, seed
+        self.units = units or {}
         self.rows, self.keys = [], {}
         self.stats, self.refused_links, self.excluded_frames = {}, list(refused), []
         self.frames = [f for f in frames if f.situation not in excluded]
@@ -837,6 +898,11 @@ class Gen:
                 sets_ = [{v["form"] for v in lex_rows(self.lex, "verb", lang)
                           if v["tense"] == f.status and v["family"] in ("any", f.meaning)} for f in users]
                 d[s] = sorted(set.intersection(*sets_))
+            elif s == "WINDOW":
+                sets_ = [set(window_allowed(f, self.lex)) for f in users]
+                d[s] = sorted(set.intersection(*sets_))
+            elif s == "UNIT":
+                d[s] = sorted((r["form"], r["value"]) for r in lex_rows(self.lex, "unit", lang))
             elif s == "CUR":
                 cw = users[0].currency_word
                 forms = sorted(r["form"] for r in lex_rows(self.lex, "currency2", lang))
@@ -855,7 +921,7 @@ class Gen:
                 return v[0]
             if s == "GOODS":
                 return v[1]
-            if s == "WHEN":
+            if s in ("WHEN", "WINDOW", "UNIT"):
                 return v[0]
             return v
         return " ".join(SLOT_RE.sub(sub, frame.template).split())
@@ -876,6 +942,10 @@ class Gen:
                 "goods": combo["GOODS"][1] if "GOODS" in frame.slots else "",
                 "when": combo["WHEN"][0] if "WHEN" in frame.slots else "", "when_tense": combo["WHEN"][1] if "WHEN" in frame.slots else "",
                 "channel": combo.get("CH", "") if "CH" in frame.slots else "", "verb": combo.get("VERB", "") if "VERB" in frame.slots else "",
+                "window": combo["WINDOW"][1] if "WINDOW" in frame.slots else "",
+                "window_form": combo["WINDOW"][0] if "WINDOW" in frame.slots else "",
+                "unit": combo["UNIT"][1] if "UNIT" in frame.slots else "",
+                "unit_form": combo["UNIT"][0] if "UNIT" in frame.slots else "",
                 "has_amount": bool({"AMT", "AMT1", "AMT2"} & set(frame.slots)), "noise_ops": "", "diff_words": [],
                 "situation": frame.situation, "source_kind": "K2" if frame.slots else "K1"}
 
@@ -899,7 +969,7 @@ class Gen:
         for root in sorted(self.groups):
             members = self.groups[root]
             split = self.split[root]
-            st = {"candidates": 0, "kept_units": 0, "exact": 0, "near": 0, "cap": 0, "same_amount": 0}
+            st = {"candidates": 0, "kept_units": 0, "exact": 0, "near": 0, "cap": 0, "same_amount": 0, "unit_trade": 0}
             for f in members:
                 self.stats[f.id] = st
             dom = self._domains(members, split)
@@ -922,6 +992,10 @@ class Gen:
                     rest //= len(dom[n])
                 if "AMT1" in combo and combo["AMT1"][1] == combo["AMT2"][1]:
                     st["same_amount"] += 1
+                    continue
+                if "UNIT" in combo and "GOODS" in combo and self.units.get(combo["GOODS"][0]) and \
+                        combo["UNIT"][1] not in self.units[combo["GOODS"][0]]:
+                    st["unit_trade"] += 1   # a unit the goods word's trade does not sell in (T35)
                     continue
                 self._try_unit(members, combo, split, pair_id, st)
         return self
@@ -1034,6 +1108,7 @@ class Gen:
             if noisy_per_frame.get(fid, 0) + 1 > share * (total + 1):
                 continue
             protected = protected_by_lang[r["language"]] + ["{NAME}", "{ITEM}"] + ([r["when"]] if r["when"] else []) + r["diff_words"]
+            protected += [x for x in (r.get("window_form"), r.get("unit_form")) if x]   # the span and the unit are entities (T34/T35)
             nseed = int(_order(self.seed, "noise", r["id"])[:12], 16)
             try:
                 text, ops = noisify(r["text"], protected, nseed, asr=asr, lang=r["language"])
@@ -1079,7 +1154,7 @@ SIDECAR = ("id", "language", "script", "task", "status", "family", "angle", "noi
            "rights_id", "frame_id", "generator_version", "situation", "bucket", "expected", "meaning", "payer", "payee",
            "transaction_status", "ambiguity", "cash_direction", "currency", "party", "amount", "pair_id", "noise_ops", "seed",
            "text_sha256", "text_raw", "text_key", "amount_first", "amount_form", "goods", "when", "channel", "split", "file",
-           "frame_family", "parent_id", "form_row")
+           "frame_family", "parent_id", "form_row", "window", "unit")
 FILES = {"additions": "k2-additions.tsv", "nonbank": "k2-nonbank-additions.tsv", "rules": "k2-rules.tsv",
          "validation": "k2-validation.tsv"}
 
@@ -1152,7 +1227,7 @@ def render(gen, args_seed, frames_shas, lexicon_sha, excluded_sha, out_label, po
                "amount_first": "" if shape == "either" else str(r["amount_first"]), "amount_form": "" if shape == "either" else r["amount_form"],
                "goods": r["goods"], "when": r["when"], "channel": r["channel"], "split": r["split"], "file": fkey,
                "frame_family": family_of.get(r["frame_id"], r["frame_id"]), "parent_id": r["parent_id"],
-               "form_row": r["frame"].form_row}
+               "form_row": r["frame"].form_row, "window": r.get("window", ""), "unit": r.get("unit", "")}
         side.append("\t".join(str(rec[c]).replace("\t", " ") for c in SIDECAR))
     texts = {FILES[k]: "".join(x + "\n" for x in v) for k, v in files.items()}
     texts["k2-rules-leak.tsv"] = "".join(x + "\n" for x in leak_rules)
@@ -1248,7 +1323,8 @@ def generate(frames_paths, lexicon_path, out, seed=DEFAULT_SEED, excluded_path=N
     if excluded_path:
         excluded = {ln.strip() for ln in _read(excluded_path).splitlines() if ln.strip() and not ln.startswith("#")}
     goods = load_goods(strings)
-    gen = Gen(frames, refused, lex, goods, seed, val_share, excluded).expand()
+    units = load_trade_units(strings) if any("UNIT" in f.slots for f in frames) else {}
+    gen = Gen(frames, refused, lex, goods, seed, val_share, excluded, units).expand()
     if noise:
         gen.noise(asr=asr)
     pools = {"ur-Latn": pool_ur, "en": pool_en}
@@ -2075,6 +2151,111 @@ def _self_test_body(tmp, outside):
         assert all(k == {"K2"} for f, k in kinds.items() if f not in slotless), "a slot frame row is not K2"
         return [f"{len(warn)} WARNING lines; no-slot frames {sorted(slotless)} are K1, the rest K2"]
 
+    def _kotlin(rel):
+        return _read(ROOT / "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data" / rel)
+
+    def _bad_lex(kind_row):
+        pth = tmp / "lex-bad-slot.tsv"
+        _write(pth, _read(lexicon).rstrip("\n") + "\n" + kind_row + "\n")
+        try:
+            load_lexicon(pth)
+        except InputError as e:
+            return str(e)
+        raise AssertionError(f"a bad lexicon row was accepted: {kind_row!r}")
+
+    def t34():
+        """{WINDOW}: the span's value is the lexicon's; tense rule; never with {WHEN}; noise never touches it; the copy of the engine's
+        Window enum cannot drift."""
+        enum = re.search(r"enum class Window \{\s*([A-Z0-9_,\s]+?);", _kotlin("VoiceQuestion.kt"))
+        assert enum and tuple(x.strip() for x in enum.group(1).split(",") if x.strip()) == WINDOWS, \
+            f"WINDOWS {WINDOWS} differs from VoiceQuestion.Window {enum and enum.group(1)}"
+        wl = {(r["language"], r["form"]): (r["value"], r["tense"]) for lang in LANGS for r in lex_rows(lex, "window", lang)}
+        assert {v for v, _ in wl.values()} <= set(WINDOWS) and len({v for (lg, _), (v, _) in wl.items() if lg == "en"}) >= 8, wl
+        rows = [("F101", "", "UR", "{N} ne {WINDOW} poore paise diye", "MILE", "PARTY", "HUA", "", "", "win-done", ""),
+                ("F102", "", "UR", "{N} {WINDOW} poore paise dega", "KOI NAHI", "PARTY", "HOGA", "", "", "win-future", ""),
+                ("F103", "", "EN", "{N} paid me in full {WINDOW}", "MILE", "PARTY", "HUA", "", "", "en-win-done", ""),
+                ("F104", "", "UR", "{WINDOW} kul kitna lena hai?", "LENE", "KOI NAHI", "SAWAL", "", "", "win-question", "")]
+        t, g = gen_run("win", rows, seed=7, val_share=0, noise=True, asr=True)
+        _, sd = _sidecar(t)
+        by_id = {x["id"]: x for x in sd}
+        seen = {}
+        for r in g.rows:
+            form, val = r["window_form"], r["window"]
+            assert form and f" {form} " in f" {r['text']} ", f"{r['id']}: span '{form}' not whole in {r['text']!r}"
+            assert wl[(r["language"], form)][0] == val == by_id[r["id"]]["window"], f"{r['id']}: window {val} for '{form}'"
+            tense = wl[(r["language"], form)][1]
+            assert not (tense == "past" and r["status"] == "FUTURE"), f"{r['id']}: past span '{form}' in a FUTURE row"
+            assert not (tense == "future" and r["status"] == "DONE"), f"{r['id']}: future span '{form}' in a DONE row"
+            seen.setdefault(r["frame_id"], set()).add(val)
+        assert seen.get("F102") and all(wl[("ur-Latn", f)][1] == "either" for f in
+                                        {r["window_form"] for r in g.rows if r["frame_id"] == "F102"}), "F102 took a past span"
+        assert len(seen.get("F101", ())) >= 6 and "LAST_MONTH" in seen["F101"] and "LAST_MONTH" not in seen["F102"], seen
+        assert len(seen.get("F104", ())) >= 6 and len(seen.get("F103", ())) >= 6, seen
+        noisy = [r for r in g.rows if r["noise_ops"]]
+        assert noisy, "no noisy copy of a span row was made"
+        assert all(x["window"] == "" for x in side), "a frame without {WINDOW} got a window in the sidecar"
+        expect_refused(rows + [("F105", "", "UR", "{N} ne {WINDOW} {WHEN} {AMT} diye", "MILE", "PARTY", "HUA", "", "", "two-times", "")],
+                       "F105", "{WINDOW} with {WHEN}", needle="{WINDOW} and {WHEN}")
+        for fid, txt in (("F106", "{GOODS} aur {GOODS} mein se kaunsi {WINDOW} zyada biki?"), ("F107", "{N} ne {WINDOW} aur {WINDOW} diye"),
+                         ("F108", "{N} ko {AMT} ya {AMT} diye")):
+            expect_refused(rows + [(fid, "", "UR", txt, "KOI NAHI", "PARTY", "SAWAL", "OTHER", "", "slot-twice", "")], fid,
+                           "a repeated slot", needle="more than once")
+        msg = _bad_lex("window\tur-Latn\tagle mahine\tNEXT_MONTH\teither\tspan\town\t")
+        assert "window needs value" in msg, msg
+        return [f"{len(g.rows)} span rows ({len(noisy)} noisy) over {sorted(seen)}; F101 spans {len(seen['F101'])}, F102 (future) "
+                f"{sorted(seen['F102'])}; Window enum equal to the engine's"]
+
+    def t35():
+        """{UNIT}: the unit's key is the lexicon's and the app's; beside {GOODS} only a unit of that trade; noise never touches it."""
+        uw = _kotlin("UnitWords.kt")
+        keys = re.search(r"val KEYS: List<String> = listOf\((.*?)\n    \)", uw, re.S)
+        assert keys and tuple(re.findall(r'"([a-z]+)"', keys.group(1))) == UNIT_KEYS, "UNIT_KEYS differs from UnitWords.KEYS"
+        ur = re.search(r'"ur-latn" to arrayOf\((.*?)\)', uw, re.S)
+        ur_labels = re.findall(r'"([^"]+)"', ur.group(1))
+        lex_ur = {r["value"]: r["form"] for r in lex_rows(lex, "unit", "ur-Latn")}
+        lex_en = {r["value"]: r["form"] for r in lex_rows(lex, "unit", "en")}
+        assert [lex_ur.get(k) for k in UNIT_KEYS] == ur_labels, "the lexicon's Roman Urdu units differ from UnitWords' labels"
+        assert all(lex_en.get(k) == k for k in UNIT_KEYS), "the lexicon's English units are not the keys"
+        tu = load_trade_units()
+        assert len(tu) == 25 and all(set(v) <= set(UNIT_KEYS) and v for v in tu.values()), f"{len(tu)} trades"
+        rows = [("F111", "", "UR", "{N} ko {GOODS} ke {UNIT} udhaar par diye", "GAYE", "DUKAAN", "HUA", "", "", "unit-goods", ""),
+                ("F112", "", "EN", "i gave {N} the {GOODS} in {UNIT} on credit", "GAYE", "DUKAAN", "HUA", "", "", "en-unit-goods", ""),
+                ("F113", "", "UR", "{N} ne {UNIT} ke hisaab se paise diye", "MILE", "PARTY", "HUA", "", "", "unit-plain", "")]
+        t, g = gen_run("unit", rows, seed=7, val_share=0, noise=True, asr=True)
+        _, sd = _sidecar(t)
+        by_id = {x["id"]: x for x in sd}
+        form_of = {"ur-Latn": lex_ur, "en": lex_en}
+        for r in g.rows:
+            k = r["unit"]
+            assert k in UNIT_KEYS and by_id[r["id"]]["unit"] == k, f"{r['id']}: unit {k}"
+            assert r["unit_form"] == form_of[r["language"]][k] and f" {r['unit_form']} " in f" {r['text']} ", \
+                f"{r['id']}: unit form '{r['unit_form']}' not whole in {r['text']!r}"
+            if r["goods"]:
+                assert k in tu[r["trade"]], f"{r['id']}: unit {k} is not sold in trade {r['trade']} ({tu[r['trade']]})"
+        filtered = sum(g.stats[f]["unit_trade"] for f in ("F111", "F112"))
+        assert filtered > 0, "no candidate was refused for a unit outside its trade (the filter never ran)"
+        assert len({r["unit"] for r in g.rows if r["frame_id"] == "F113"}) >= 8, "a {UNIT} frame without goods drew few units"
+        assert [r for r in g.rows if r["noise_ops"]], "no noisy copy of a unit row was made"
+        msg = _bad_lex("unit\ten\tsack\tsack\t\tunit\town\t")
+        assert "unit value" in msg, msg
+        return [f"{len(g.rows)} unit rows; {filtered} candidates refused for a unit outside the goods word's trade; "
+                f"UnitWords keys and Roman Urdu labels equal"]
+
+    def t36():
+        """Every word of every window, unit and protected lexicon row is held by the noise layer itself (empty caller list)."""
+        nz = _load("hudhud_k2_noise")
+        loose = []
+        for lang in LANGS:
+            for kind in ("window", "unit", "protected"):
+                for r in lex_rows(lex, kind, lang):
+                    for w in r["form"].split():
+                        if w == "?":
+                            continue
+                        if not nz._mask([w], nz._Prot([]))[0]:
+                            loose.append(f"{kind}:{lang}:{w}")
+        assert not loose, f"lexicon words the noise layer would change: {loose}"
+        return ["every window, unit and protected lexicon word is a built-in protected word of the noise layer"]
+
     print(f"hudhud_k2_generate self-test ({GENERATOR_VERSION}); fixture: {len(FIXTURE)} invented frames; base run "
           f"{len(base_gen.rows)} rows")
     for name, fn in (("T1 loader", t1), ("T3 deterministic", t3), ("T4 cap", t4), ("T5 no row outside the cap", t5),
@@ -2083,7 +2264,8 @@ def _self_test_body(tmp, outside):
                      ("T15 sidecar", t15), ("T16 goods", t16), ("T17 outsiders", t17), ("T19 lexicon source", t19),
                      ("T20 situation", t20), ("T21 run path", t21), ("T23 raw text", t23), ("T25 self-correction", t25),
                      ("T26 either-or", t26), ("T27 disjoint split", t27), ("T31 noise language", t31),
-                     ("T32 path firewall", t32), ("T33 warnings and K1", t33)):
+                     ("T32 path firewall", t32), ("T33 warnings and K1", t33), ("T34 window slot", t34),
+                     ("T35 unit slot", t35), ("T36 lexicon words held by the noise layer", t36)):
         run(name, fn)
     print("NOT HERE: T2, T12, T28 (scripts/hudhud_k2_noise.py --self-test), T18 (hudhud_cycle), T22 (hudhud_sets), "
           "T24 (token report)")

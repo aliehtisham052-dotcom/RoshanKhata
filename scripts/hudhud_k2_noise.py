@@ -59,7 +59,24 @@ udhaar qarz baqi wasool wusool adaigi jama
 kal aaj parso subah shaam raat pichle agle yesterday today tomorrow last next ago
 nhi nai nahe naheen nahee kiye kia kya wapas vapas return returned lent lend borrowed borrow loan owed took take taken get
 unhone unhon humne hum tum aap apne you him her them we us what kitni kitnay kisne kisko
+""".split()) | frozenset("""
+zyada ziada zyaada kam sabse sab aakhri akhri aakhari pichli pichla pichhla pichhli pichhle pichlay pichhlay guzishta guzashta
+wada waada vada had shayad number nambar phone is hafta hafte haftay mahina mahine mahinay saal parsaal aj ajj tak shuru shuruat
+becha bechi beche bika biki bike kharida kharide kharidi khareeda khatam hua hui hue huay raha rahe rahi deta dete wala wale wali waale
+tadad ginti kis kise kin
+most least highest lowest biggest smallest this week month year since start promise promised limit
+when usually likely sold sell bought buy purchased was were has have many who count
+bori maund mann seer ser litre ml packet bottle botal piece adad box dabba ton metre meter pair jora dozen darjan plate cylinder bag kg
+bags packets bottles pieces boxes tons metres meters pairs dozens plates cylinders litres liters
 """.split())
+# GROUP words (WS3, 1 Dec 2026): the words that flip a label or an entity in the reading groups P, S, K and I (most/least,
+# this/last span, sold/bought, how many/how much, a unit). Measured before this list existed (T28g with the word taken out):
+# noise respelt "least" as "lest", "pichhle" as "pchhle" (the engine's LAST list has neither, so last month reads as this month)
+# and "packets" as "pckets"; the ASR drop removed "ab" from "ab tak". Test T28g holds every one of them, and
+# every word of the lexicon's window and unit rows (T34/T35 in the generator), under both noise modes.
+
+# Two-word spans whose first word is also a filler: "ab tak" / "abhi tak" (up to now) must not lose "ab" to the ASR drop.
+BUILTIN_PHRASES = (("ab", "tak"), ("abhi", "tak"))
 
 # ASR drop/merge/swap may touch ONLY these filler and currency words (independent review 1 Dec 2026, critical: negation spellings
 # such as "nhi", pronouns and tense words are label-bearing, so the ASR ops never choose a word outside this allow-list).
@@ -211,7 +228,7 @@ def _mask(tokens, prot):
         if (not core or not t.isascii() or "{" in t or "}" in t or cl in BUILTIN_PROTECTED or cl in prot.single
                 or cl.endswith("n't") or cl.endswith("n’t")):
             m[i] = True
-    for mw in prot.multi:
+    for mw in prot.multi + list(BUILTIN_PHRASES):
         k = len(mw)
         for i in range(n - k + 1):
             if tuple(cores[i:i + k]) == mw:
@@ -745,6 +762,45 @@ def _self_test():
         check("T7l", not any(w in nt.split(" ") for w in ("hazar", "hazaar", "sau", "paanch", "do")), "en row got a Roman Urdu form: %r" % nt)
         nt, _o = noisify("{NAME} ne 2000 diye", [], seed, lang="ur-Latn")
         check("T7l", not any(w in nt.split(" ") for w in ("thousand", "hundred", "two")), "ur-Latn row got an English form: %r" % nt)
+    # ---- T28g (WS3, 1 Dec 2026): the reading groups' label-flip words survive EVERY op of both modes, standalone and in order.
+    # The words are listed here again on purpose (not read from GROUP or BUILTIN_PROTECTED), so removing one from the module's list
+    # makes this test fail instead of shrinking with it. Invented sentences only; the caller passes NO protected words.
+    flip_fx = (
+        ("sab se zyada udhaar kis ka hai bhai", ("sab", "se", "zyada", "kis")),
+        ("sab se kam baqi kis ka hai yaar", ("sab", "se", "kam", "baqi", "kis")),
+        ("pichhle mahine ki bikri kitni hui", ("pichhle", "mahine", "kitni", "hui")),
+        ("is hafte kitne bill aaye bhai", ("is", "hafte", "kitne")),
+        ("ab tak kitna maal bika yaar", ("ab", "tak", "kitna", "bika")),
+        ("abhi tak kitni bottle bechi ji", ("abhi", "tak", "kitni", "bechi")),
+        ("{NAME} ne aakhri baar kab diya bhai", ("ne", "aakhri", "kab", "diya")),
+        ("{NAME} ka wada kab ka hai yaar", ("wada", "kab", "hai")),
+        ("parsaal ka munafa kitna tha bhai", ("parsaal", "kitna", "tha")),
+        ("shuru se kitni sale hui abhi", ("shuru", "se", "kitni", "hui")),
+        ("kitni bori kharidi aur kitni bechi", ("kitni", "bori", "kharidi", "kitni", "bechi")),
+        ("guzishta mahine kitne customer bane", ("guzishta", "mahine", "kitne")),
+        ("{NAME} ka phone number kya hai bhai", ("phone", "number", "kya", "hai")),
+        ("who owes the least right now please", ("who", "owes", "the", "least")),
+        ("which customer owes the most this year", ("owes", "the", "most", "this", "year")),
+        ("how many packets were sold last week", ("how", "many", "packet", "were", "sold", "last", "week")),
+        ("how much stock was bought this month", ("how", "much", "was", "bought", "this", "month")),
+        ("when will {NAME} pay the promised money", ("when", "will", "pay", "the", "promised")),
+        ("what is the limit for {NAME} today", ("what", "is", "the", "limit", "today")),
+    )
+    least_last = 0
+    for text, words in flip_fx:
+        want = [w for w in text.split(" ") if w.lower() in words or w.lower().rstrip("s") in words]
+        for seed in range(1, 301):
+            for asr in (False, True):
+                nt, _o = noisify(text, [], seed, asr=asr)
+                got = [w for w in nt.split(" ") if w.lower() in words or w.lower().rstrip("s") in words]
+                check("T28g", got == want, "a label-flip word changed (asr=%s): %r -> %r" % (asr, text, nt))
+                least_last += "least" in text.split(" ") and "last" in nt.split(" ")
+    check("T28g", least_last == 0, "'least' became 'last' %d times" % least_last)
+    # the raw op can make "least" -> "last" (a different label word); called directly on an unmasked token it still can, so the
+    # mask and the invariance guard, not the op, are what hold T28g
+    raw = {" ".join(_op_drop_vowel(["least"], [False], random.Random(sd), {}) or ["least"]) for sd in range(1, 40)}
+    check("T28g", "last" in raw, "drop_vowel no longer reaches 'last' from 'least': the T28g fixture no longer proves the guard")
+
     # tiny directed cases
     t, o = noisify("ne ko se", ["ne"], 1, asr=True)
     check("T28e", (t, o) == ("ne ko se", []), "all-protected text changed %r" % t)

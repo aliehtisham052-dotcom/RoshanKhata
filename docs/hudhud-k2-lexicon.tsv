@@ -237,3 +237,161 @@ name	ur-Latn	rehvan				own	invented
 name	ur-Latn	shazlo				own	invented
 name	ur-Latn	turhan				own	invented
 name	ur-Latn	uzmir				own	invented
+window	ur-Latn	aaj	TODAY	either	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	kal	YESTERDAY	past	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	is hafte	THIS_WEEK	either	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	pichhle hafte	LAST_WEEK	past	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	is mahine	THIS_MONTH	either	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	pichhle mahine	LAST_MONTH	past	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	guzishta mahine	LAST_MONTH	past	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	is saal	THIS_YEAR	either	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	pichhle saal	LAST_YEAR	past	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	parsaal	LAST_YEAR	past	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	aaj tak	ALL_TIME	either	span	own	WS3 1 Dec 2026; value = the engine's window
+window	ur-Latn	shuru se	ALL_TIME	either	span	own	WS3 1 Dec 2026; value = the engine's window
+window	en	today	TODAY	either	span	own	WS3 1 Dec 2026; value = the engine's window
+window	en	yesterday	YESTERDAY	past	span	own	WS3 1 Dec 2026; value = the engine's window
+window	en	this week	THIS_WEEK	either	span	own	WS3 1 Dec 2026; value = the engine's window
+window	en	last week	LAST_WEEK	past	span	own	WS3 1 Dec 2026; value = the engine's window
+window	en	this month	THIS_MONTH	either	span	own	WS3 1 Dec 2026; value = the engine's window
+window	en	last month	LAST_MONTH	past	span	own	WS3 1 Dec 2026; value = the engine's window
+window	en	this year	THIS_YEAR	either	span	own	WS3 1 Dec 2026; value = the engine's window
+window	en	last year	LAST_YEAR	past	span	own	WS3 1 Dec 2026; value = the engine's window
+window	en	since the start	ALL_TIME	either	span	own	WS3 1 Dec 2026; value = the engine's window
+unit	ur-Latn	bori	bag		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	kg	kg		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	mann	maund		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	ser	seer		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	litre	litre		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	ml	ml		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	packet	packet		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	botal	bottle		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	adad	piece		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	dabba	box		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	ton	ton		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	meter	metre		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	jora	pair		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	darjan	dozen		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	plate	plate		unit	own	WS3; the app's Roman Urdu unit label
+unit	ur-Latn	cylinder	cylinder		unit	own	WS3; the app's Roman Urdu unit label
+unit	en	bag	bag		unit	own	WS3; the app's unit key
+unit	en	kg	kg		unit	own	WS3; the app's unit key
+unit	en	maund	maund		unit	own	WS3; the app's unit key
+unit	en	seer	seer		unit	own	WS3; the app's unit key
+unit	en	litre	litre		unit	own	WS3; the app's unit key
+unit	en	ml	ml		unit	own	WS3; the app's unit key
+unit	en	packet	packet		unit	own	WS3; the app's unit key
+unit	en	bottle	bottle		unit	own	WS3; the app's unit key
+unit	en	piece	piece		unit	own	WS3; the app's unit key
+unit	en	box	box		unit	own	WS3; the app's unit key
+unit	en	ton	ton		unit	own	WS3; the app's unit key
+unit	en	metre	metre		unit	own	WS3; the app's unit key
+unit	en	pair	pair		unit	own	WS3; the app's unit key
+unit	en	dozen	dozen		unit	own	WS3; the app's unit key
+unit	en	plate	plate		unit	own	WS3; the app's unit key
+unit	en	cylinder	cylinder		unit	own	WS3; the app's unit key
+protected	ur-Latn	zyada				own	WS3 group label-flip word
+protected	ur-Latn	ziada				own	WS3 group label-flip word
+protected	ur-Latn	zyaada				own	WS3 group label-flip word
+protected	ur-Latn	kam				own	WS3 group label-flip word
+protected	ur-Latn	sabse				own	WS3 group label-flip word
+protected	ur-Latn	sab				own	WS3 group label-flip word
+protected	ur-Latn	aakhri				own	WS3 group label-flip word
+protected	ur-Latn	akhri				own	WS3 group label-flip word
+protected	ur-Latn	aakhari				own	WS3 group label-flip word
+protected	ur-Latn	pichli				own	WS3 group label-flip word
+protected	ur-Latn	pichla				own	WS3 group label-flip word
+protected	ur-Latn	pichhla				own	WS3 group label-flip word
+protected	ur-Latn	pichhli				own	WS3 group label-flip word
+protected	ur-Latn	pichhle				own	WS3 group label-flip word
+protected	ur-Latn	pichlay				own	WS3 group label-flip word
+protected	ur-Latn	pichhlay				own	WS3 group label-flip word
+protected	ur-Latn	guzishta				own	WS3 group label-flip word
+protected	ur-Latn	guzashta				own	WS3 group label-flip word
+protected	ur-Latn	wada				own	WS3 group label-flip word
+protected	ur-Latn	waada				own	WS3 group label-flip word
+protected	ur-Latn	vada				own	WS3 group label-flip word
+protected	ur-Latn	had				own	WS3 group label-flip word
+protected	ur-Latn	shayad				own	WS3 group label-flip word
+protected	ur-Latn	number				own	WS3 group label-flip word
+protected	ur-Latn	nambar				own	WS3 group label-flip word
+protected	ur-Latn	phone				own	WS3 group label-flip word
+protected	ur-Latn	is				own	WS3 group label-flip word
+protected	ur-Latn	hafta				own	WS3 group label-flip word
+protected	ur-Latn	hafte				own	WS3 group label-flip word
+protected	ur-Latn	haftay				own	WS3 group label-flip word
+protected	ur-Latn	mahina				own	WS3 group label-flip word
+protected	ur-Latn	mahine				own	WS3 group label-flip word
+protected	ur-Latn	mahinay				own	WS3 group label-flip word
+protected	ur-Latn	saal				own	WS3 group label-flip word
+protected	ur-Latn	parsaal				own	WS3 group label-flip word
+protected	ur-Latn	aj				own	WS3 group label-flip word
+protected	ur-Latn	ajj				own	WS3 group label-flip word
+protected	ur-Latn	tak				own	WS3 group label-flip word
+protected	ur-Latn	shuru				own	WS3 group label-flip word
+protected	ur-Latn	shuruat				own	WS3 group label-flip word
+protected	ur-Latn	becha				own	WS3 group label-flip word
+protected	ur-Latn	bechi				own	WS3 group label-flip word
+protected	ur-Latn	beche				own	WS3 group label-flip word
+protected	ur-Latn	bika				own	WS3 group label-flip word
+protected	ur-Latn	biki				own	WS3 group label-flip word
+protected	ur-Latn	bike				own	WS3 group label-flip word
+protected	ur-Latn	kharida				own	WS3 group label-flip word
+protected	ur-Latn	kharide				own	WS3 group label-flip word
+protected	ur-Latn	kharidi				own	WS3 group label-flip word
+protected	ur-Latn	khareeda				own	WS3 group label-flip word
+protected	ur-Latn	khatam				own	WS3 group label-flip word
+protected	ur-Latn	hua				own	WS3 group label-flip word
+protected	ur-Latn	hui				own	WS3 group label-flip word
+protected	ur-Latn	hue				own	WS3 group label-flip word
+protected	ur-Latn	huay				own	WS3 group label-flip word
+protected	ur-Latn	raha				own	WS3 group label-flip word
+protected	ur-Latn	rahe				own	WS3 group label-flip word
+protected	ur-Latn	rahi				own	WS3 group label-flip word
+protected	ur-Latn	deta				own	WS3 group label-flip word
+protected	ur-Latn	dete				own	WS3 group label-flip word
+protected	ur-Latn	wala				own	WS3 group label-flip word
+protected	ur-Latn	wale				own	WS3 group label-flip word
+protected	ur-Latn	wali				own	WS3 group label-flip word
+protected	ur-Latn	waale				own	WS3 group label-flip word
+protected	ur-Latn	tadad				own	WS3 group label-flip word
+protected	ur-Latn	ginti				own	WS3 group label-flip word
+protected	ur-Latn	kis				own	WS3 group label-flip word
+protected	ur-Latn	kise				own	WS3 group label-flip word
+protected	ur-Latn	kin				own	WS3 group label-flip word
+protected	en	most				own	WS3 group label-flip word
+protected	en	least				own	WS3 group label-flip word
+protected	en	highest				own	WS3 group label-flip word
+protected	en	lowest				own	WS3 group label-flip word
+protected	en	biggest				own	WS3 group label-flip word
+protected	en	smallest				own	WS3 group label-flip word
+protected	en	last				own	WS3 group label-flip word
+protected	en	this				own	WS3 group label-flip word
+protected	en	week				own	WS3 group label-flip word
+protected	en	month				own	WS3 group label-flip word
+protected	en	year				own	WS3 group label-flip word
+protected	en	today				own	WS3 group label-flip word
+protected	en	yesterday				own	WS3 group label-flip word
+protected	en	since				own	WS3 group label-flip word
+protected	en	start				own	WS3 group label-flip word
+protected	en	promise				own	WS3 group label-flip word
+protected	en	promised				own	WS3 group label-flip word
+protected	en	limit				own	WS3 group label-flip word
+protected	en	when				own	WS3 group label-flip word
+protected	en	usually				own	WS3 group label-flip word
+protected	en	likely				own	WS3 group label-flip word
+protected	en	number				own	WS3 group label-flip word
+protected	en	phone				own	WS3 group label-flip word
+protected	en	sold				own	WS3 group label-flip word
+protected	en	sell				own	WS3 group label-flip word
+protected	en	bought				own	WS3 group label-flip word
+protected	en	buy				own	WS3 group label-flip word
+protected	en	purchased				own	WS3 group label-flip word
+protected	en	was				own	WS3 group label-flip word
+protected	en	were				own	WS3 group label-flip word
+protected	en	is				own	WS3 group label-flip word
+protected	en	has				own	WS3 group label-flip word
+protected	en	have				own	WS3 group label-flip word
+protected	en	many				own	WS3 group label-flip word
+protected	en	who				own	WS3 group label-flip word
+protected	en	count				own	WS3 group label-flip word
