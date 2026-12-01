@@ -63,9 +63,9 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 
 - `scripts/check_hudhud_readonly.py`: exit 0, "59 Hudhud files checked against 266 DAO writes: none writes, sends or reaches out;
   only HudhudLookDoor.kt changes the look" (VERIFIED, run 30 Nov). This is a static guard, not a count.
-- **Definitions written** (`docs/gate-metrics-30nov2026.md` sections 3-4): static count 0 (the guard above), dynamic count and
-  permission-leak run UNMEASURED. **No baseline count** for "write without Save" or "permission leak" (freeze record section 6; coverage map section 5). The
-  cashier-gate unit tests (e.g. `HudhudCashierGateTest`, 7 classes in the coverage map) exist but were not run for this report.
+- **Definitions written** (`docs/gate-metrics-30nov2026.md` sections 3-4): static count 0 (the guard above). CORRECTED 1 Dec 2026: the
+  dynamic write test and the permission-leak tests DO exist (`HudhudRolesAnswersTest`, `HudhudCashierGateTest`); this section said
+  "UNMEASURED" because they had not been run or found. Their CI result is in section 14. Still no sentence-level count.
 
 ## 8. Size, RAM, speed, cold start, battery, ANR
 
@@ -119,11 +119,11 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 | P0-8 e5 INT8 size, tokenizer parity | FAIL | Not measured anywhere; the PC runbook is ready |
 | P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic: answered as far as possible (Support chat and article, D25; no formal written authorization); DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread |
 | P0-10 this report | PASS (unsigned) | Owner has not signed |
-| False accept / false clarify; write/permission counts | PARTIAL | Defined (draft, gate-metrics doc); static write guard 0; dynamic write count and permission-leak run need CI (not possible in this sandbox: no Android SDK, no Gradle cache); row-level counts start with Test A |
+| False accept / false clarify; write/permission counts | PARTIAL | Defined (draft, gate-metrics doc); static write guard 0; dynamic write and leak tests exist; CI of 46b9bc8 succeeded, test-level pass INFERRED not read (section 14); row-level counts start with Test A |
 
 ## 12. What is missing before G0 can be signed
 
-1. Definitions done (gate-metrics doc); still to do: the dynamic write and permission-leak counter, and row-level counts once a dev slice is labelled - Claude. Owner's yes on the definitions.
+1. Definitions done (gate-metrics doc); dynamic write and leak tests exist, CI succeeded (test-level pass inferred, section 14); still to do: CI per-class summary, a sentence-level run, and row-level counts once a dev slice is labelled - Claude. Owner's yes on the definitions.
 2. Download e5-small, export ONNX INT8, record SHA-256 and sizes, time 1,000 invented sentences, peak RAM, tokenizer parity - owner PC (HP 830 G7).
 3. A P99 and RAM figure for the existing engine on the PC - owner PC; on the phone - owner phone (later, G2).
 4. Re-record the rights-register and decision-log hashes at the tag commit - Claude. (Work-status M12: done in ce741e3.)
@@ -144,3 +144,14 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 - Owner holds the 50-situation file (sent 1 Dec, hash re-checked 68c4be6c...29e1efa). Custody item 8 of section 12: done, apart from his storing it offline.
 - Still owner-only before G0: e5 timing on the HP EliteBook (step 1 given), the 70-100 real questions, the signature.
 
+
+## 14. Update 1 Dec 2026, 09:00 (CI of 46b9bc8 read by Claude; one earlier claim corrected)
+
+Source: GitHub Actions run 46566542548 (Android CI, branch kmp-desktop-16, commit 46b9bc8), job "build", step "Unit tests".
+
+- VERIFIED: the Gradle task `:app:testDebugUnitTest` ran and the build ended `BUILD SUCCESSFUL in 10m 40s`; no test failure line (`::error::`) was printed. Android CI, Strings, Keyboard check and Windows app all `success`. "On-device tests" was still running (not read).
+- CORRECTION of my own earlier statement: section 7 said the dynamic write-without-Save test did not exist and the permission-leak run was "UNMEASURED" (the leak tests were said to exist but not to have been run). The dynamic write test and the extra leak test do exist: `HudhudRolesAnswersTest.askingEveryKindOfQuestionWritesNothing` (4 roles: fingerprint, row count of every sync table, `audit_log`, `book_seals`, repeat-answers check) and its private-marker leak test, plus `HudhudCashierGateTest` (3 tests). I had not searched the test folder before writing "does not exist". Lesson: before saying a test or file is missing, grep the whole repo for it (logged to memory).
+- INFERRED, not read: those tests ran and passed. Reason: the task succeeded, no failure was printed, and the clock-guard (`clockIsSafe`, not within 30 minutes of midnight) is true at 03:11 UTC, so `assumeTrue` should not have skipped them.
+- NOT VERIFIED: per-test names, counts and skips. Gradle prints no test names on success, and the workflow prints only failures. Recommendation (Claude's task, code change, needs the owner's yes to push): add a reporting-only step that prints passed, skipped and failed counts per test class from the JUnit XML.
+- Golden answers test (`HudhudGoldenAnswersTest`): on 1 Dec it is SKIPPED by design (`monthIsSafe`, first day of a month). A skipped test is not a pass. Read it again on a day that is not the 1st.
+- Not covered by the dynamic test: free-text sentences (it runs typed `Hudhud.Ask` objects). A sentence-level before/after run stays open.

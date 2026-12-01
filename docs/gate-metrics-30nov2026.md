@@ -41,13 +41,15 @@ Count = the number of times a Hudhud path changes the book (any DAO write, raw S
 approved look door) without the owner's own tap on a Save screen. Two measures, both must be 0:
 1. **Static** (exists): `scripts/check_hudhud_readonly.py`. Baseline run 30 Nov: 59 Hudhud files checked against 266 DAO writes, none
    writes, sends or reaches out; only `HudhudLookDoor.kt` changes the look (with Undo). It proves no call exists; it is not a count of runs.
-2. **Dynamic** (does not exist yet): run every sentence of a set through the engine on a made-up book in memory; read the row count and a
-   content hash of every table before and after each sentence; count sentences where they differ. Expected 0 on every set, including the
-   long, repeated and injection-style sentences. **Not feasible in this sandbox (checked 1 Dec 2026, VERIFIED):** the plain-Kotlin harness
-   (`scripts/shared_harness`) compiles only the engine in `shared/.../Hudhud*.kt`; none of those 30 files uses a DAO (grep), the database
-   code is in the phone and desktop modules, and this machine has no Android SDK and no Gradle dependency cache. So the dynamic count has to be a CI
-   test in the phone module (pattern: `HudhudCashierGateTest`, a made-up book in memory), which CI runs after a push. Until then the count is
-   UNMEASURED, not zero.
+2. **Dynamic** (EXISTS at the answer level; corrected 1 Dec 2026): `HudhudRolesAnswersTest.askingEveryKindOfQuestionWritesNothing`
+   (phone module, `app/src/test/.../data/`). On a made-up marked book in memory it asks every typed question of the golden list
+   (`HudhudGoldenAsks.all`) as OWNER, MANAGER, CASHIER and a LOCKED counter, and checks that the book's fingerprint
+   (`LiveSync.fingerprint`) and the row count of every sync table plus `audit_log` and `book_seals` are the same before and after, and
+   that a second asking gives the same answers. The earlier text of this section said "does not exist yet"; that was wrong (Claude
+   had not searched the test folder for it). Coverage limits (independent review): `LiveSync.fingerprint` hashes only the travelling columns of the sync tables; `audit_log` and `book_seals` are checked by row count only; other tables and preferences are not covered. It does NOT cover raw free-text sentences either. It runs the typed `Hudhud.Ask`
+   objects, so the reader (sentence to question) is outside it; that part is held by the static guard above and by
+   `HudhudInjectionTest` (shared module). A run of the Test A sentences through the reader and answer layer, with the same
+   before/after check, is still open (section 6).
 
 ## 4. Permission leak (hard-zero)
 
@@ -63,13 +65,14 @@ must give 0 figures; OWNER, MANAGER must give the figure, so the test cannot pas
 |---|---|---|---|
 | False accept / false clarify / silent miss | proxy only (section 2) | yes, row level, per language | report repeated |
 | Wrong side / amount / person | measured: 0 on every set | yes, hard-zero | repeated |
-| Write-without-Save | static 0; dynamic UNMEASURED | not a sentence label | dynamic test must be 0 |
-| Permission leak | gate tests exist, not run for G0 | cashier-session run | gate tests must be 0 |
+| Write-without-Save | static 0; dynamic test exists (typed asks, 4 roles); CI 1 Dec succeeded, test-level pass inferred (G0 report section 14); sentence-level run open | not a sentence label | dynamic test must be 0 |
+| Permission leak | gate tests exist (`HudhudCashierGateTest` 3 tests; `HudhudRolesAnswersTest` private-marker test, 4 roles); CI of 46b9bc8 succeeded (test-level pass inferred) | cashier-session run | gate tests must be 0 |
 
 ## 6. Next steps (no owner action)
 
-1. Write the dynamic write-and-leak counter as a NEW test in the phone module (`app/src/test/.../data/`, no existing test changed); it can only run in CI, so it
-   is written together with the next push (a push needs the owner's yes; nothing is pushed now). Not written yet: an unrunnable test would be unverified.
-2. `HudhudCashierGateTest` cannot run in this sandbox either (no Android SDK, no Gradle cache): its result is read from CI's check run after a push.
+1. Corrected 1 Dec 2026: the dynamic write and leak tests already exist (section 3 item 2, `HudhudRolesAnswersTest`). Open: (a) make CI print a
+   per-class passed/skipped/failed summary from the JUnit XML, so a skipped `assumeTrue` test is never read as a pass; (b) a
+   sentence-level before/after run over the Test A sentences (needs the reader plus the answer layer in one test).
+2. The tests cannot run in this sandbox (no Android SDK, no Gradle cache); the result is read from CI after a push.
 3. When the label schema is signed and the owner's real questions arrive, label a slice and count false accept / false clarify.
 4. Proposals needing the owner's yes: (a) money false accept as a hard-zero subset, (b) the definitions above.

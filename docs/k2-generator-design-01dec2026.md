@@ -405,7 +405,8 @@ The bare `python3 -I scripts/hudhud_cycle.py gate ...` is not a run path for K2 
 |---|---|---|
 | TODO-1 | `scripts/hudhud_cycle.py gate --leak-only`: skip the meaning-table check and everything after the near-duplicate step; keep name, phone, script, exact and near (measured, sealed) checks; exit 0 or 1; so one function leak-checks bank and non-bank rows | K2-T18 plus a case `leak_only_refuses_near_copy` in `scripts/test_hudhud_cycle.py`; until then section 4b item 1 stands in |
 | TODO-2 | `scripts/hudhud_pairs.py`: `--in` reads an optional id column; every `pair` row it writes carries `class = pair:<rule>;label=rule` and, when an id was given, `;parent=<id>` | the script's own `--self-test` (a new check: no additions row without `label=`) and K2-T13 |
-| TODO-3 | The K2 scripts of section 9 (generator, frames loader, noise layer) and the register lines `K2-T1`..`K2-T21` | the tests of section 8 |
+| TODO-3 | The K2 scripts of section 9 (generator, frames loader, noise layer) and the register lines `K2-T1`..`K2-T28` | the tests of sections 8 and 12 |
+| TODO-4 | Leak rules of D37 (word Jaccard >= 0.80 and character edit similarity >= 0.85 on `near_key`) in `scripts/hudhud_sets.py` as one function used by the gate, the ledger and `gate --leak-only` (TODO-1), so the rule cannot drift between them | T22 |
 
 ## 11. What this design does NOT do
 
@@ -417,3 +418,45 @@ The bare `python3 -I scripts/hudhud_cycle.py gate ...` is not a run path for K2 
   qualified scholar [V: plan section 6, "Shariah" row].
 - The sealed-set reader fix (the blocker of the plan's firewall item 4) is DONE in the code (section 0); the plan text still says
   "blocker" (C16). No training claim before G0 and before the run of section 4 has passed on the owner's PC.
+
+## 12. Additions RECORDED as proposals 1 Dec 2026 (from a checked outside audit; design only, nothing built; brief C16)
+
+Each item was checked against this repo first (grep of docs, scripts and tests: none present). Tags as above.
+
+**12.1 Leak rules (D37).** Section 4 steps 4-6 use three rules against the protected sets, not one: char 3-gram Jaccard >= 0.80 (D26),
+word-level Jaccard >= 0.80, character edit similarity >= 0.85, all on `near_key`. [V: measured 1 Dec on 273 money rows, 37,128 pairs: 24, 29 and 50 pairs;
+the two new rules add 11 and 37 pairs the 3-gram misses; of the 37, about 16 are spelling-noise copies, 10 are opposite-meaning pairs (kul lena / kul dena, "{N} ko diye" / "{N} ne diye") and the rest same-meaning rewordings (independent review count).] Inside the pool (step 2) the two new rules only REPORT.
+Because opposite-meaning pairs are the side-contrast hard negatives the plan needs, a hit of the TWO NEW rules drops a pool row only when its meaning label equals the protected row's label; a hit with a different label is reported to a person, not dropped (the 3-gram rule keeps D26/step 6 behaviour). The word-edit "one word different" rule was rejected (208 pairs, 190 new). Test T22.
+
+**12.2 Raw text beside the normalised copy.** The sidecar keeps `text_raw` (the surface string exactly as written to `k2-additions.tsv`,
+after the noise layer) and `text_key` (`near_key`). Nothing downstream may overwrite `text_raw`; `text_sha256` is of `text_raw`. Reason: a
+normaliser bug (names, numbers, scripts) is otherwise invisible in the final file. Test T23.
+
+**12.3 Token-fragmentation report (PC, after the tokenizer is downloaded).** For each tokenizer in use (the teacher's, the student's):
+tokens per word (mean, p95) by language and clean-versus-noisy, and the share of rows where an amount or a {NAME} slot splits into 4 or more
+pieces. REPORT only; no threshold is set here [A]. It also feeds the choice between a word-level and a character-level student input.
+Test T24 (on a fixture tokenizer, so no download is needed).
+
+**12.4 Baselines and ablations (P1 report, not generator tests).** A character n-gram baseline (2-5 grams with a linear classifier) on the
+same split; the student must beat it per field, or the report says it did not. Noise-on versus noise-off arms (K7) to show what spelling noise buys.
+
+**12.5 Self-correction and ambiguous amounts.** Frames may carry a `self_correction` slot ("{AMT1} nahi, {AMT2} {VERB}"): the label amount
+is the LAST one, the sidecar `amount` is the last, and `amount_first` is stored for the test. A frame with an `either-or` amount slot
+("{AMT1} ya {AMT2}") gets ambiguity OTHER and the expected action CLARIFY (never a pick of one number). The number-word parser abstains
+on a form it cannot read with certainty (it never guesses). Tests T25 (last amount wins; labels carried) and T26 (either-or rows are
+CLARIFY in the sidecar and never carry a single amount).
+
+**12.6 Disjoint splits.** The validation split holds frames, names and amounts the training rows do not: split by `frame_id` family first, and
+the {NAME} / amount pools for validation are separate lists. Without it a high validation score can be memory of a name or an amount.
+Test T27 (no validation name or amount value in a training row; counts printed).
+
+**12.7 ASR-style noise (a second K7 mode, off by default).** Dropped and merged words, swapped neighbours and number-word mishearings
+built from the own lexicon (not copied from any dataset). Label and protected tokens must survive exactly as under T2 and T12. Test T28.
+
+**12.8 Label-blind review and calibration.** Per `docs/test-a-quota-and-evaluator-30nov2026.md` GA5 and GA6: a calibration split and a
+label-blind sample of 100 rows [A]. Not generator tests; listed so the P1 run sheet carries them.
+
+Tests added to section 8's table: T22 (D37 rules flag a fixture sealed sentence and a spelling-noise copy; not an unrelated sentence; names and digits masked),
+T23 (raw never changed by key folding; `text_sha256` of raw), T24 (fragmentation report on a fixture tokenizer), T25, T26, T27, T28 as above.
+Register lines `K2-T22`..`K2-T28` follow the rule of section 8.
+

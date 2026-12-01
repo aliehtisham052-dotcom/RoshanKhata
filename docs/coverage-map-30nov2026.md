@@ -74,7 +74,7 @@ and the knowledge-refusal classes (BC-365-368: dose, medical, tax, ruling).
 | Negation of an entry ("did not give", "paid nothing") | 1 direct: BC-321 (money area: "Ali ne 500 nahi diye" opened an entry of 500 received); near: BC-388 ("nahi bika maal"), BC-394 (diya / nahi diya negatives); BC-383 is yes/no replies | **Thin** |
 | Tense (past vs future entry side) | 5: BC-113, BC-323, BC-361 (money area: a promise "kal 500 dega / dunga" read as money moved or as the wrong side's promised day), BC-081 (parson + future verb), BC-354 (kal + promise); none found for past perfect "diya tha" | **Covered for promises; thin otherwise** |
 | Two persons in one sentence ("Ali gave Bashir 500", transfers) | 1: BC-114 (two entries); BC-123, BC-387 are one-person | **Gap** |
-| Permission / write without Save | Cashier figure leaks covered (7). No class and no baseline for "write without Save" or "permission leak" count (`g0-freeze` line 90) | **Gap (baseline)** |
+| Permission / write without Save | Cashier figure leaks covered (7). The dynamic write test (`HudhudRolesAnswersTest.askingEveryKindOfQuestionWritesNothing`, 4 roles) and a private-marker leak test exist (found 1 Dec 2026; `g0-freeze` line 90 is a frozen record and still says no baseline). CI of 46b9bc8 succeeded; test-level pass inferred. No sentence-level count yet | **Partial (baseline: CI report needed)** |
 | Voice / script mismatch (recogniser output vs typed) | BC-349 (log cannot tell spoken from typed), BC-089/351/352 (product across scripts), BC-085 (mishearing name); none tests recogniser output itself | **Thin** |
 | Money side (the biggest area) | 16 + money-area 74 | Covered, but 4 wrong-side misses remain in floors (master plan) |
 | Date/amount confusion | BC-080, BC-325 | Covered |

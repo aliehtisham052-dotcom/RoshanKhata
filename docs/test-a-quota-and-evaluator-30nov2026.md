@@ -188,3 +188,26 @@ Brief C6: R is a separate small set for release; it is never opened at G1; an op
   attempt (same as Test A). It is never used to tune.
 - **Open for the owner:** size (100 or 150); whether the hard-zero errors at G-R must be 0 of 150 or the bound is only reported (brief
   says hard-zero = 0; the bound is a statement of confidence, not a relaxation).
+
+## G. Exam and evaluator additions RECORDED as proposals 1 Dec 2026 (from a checked outside audit; DESIGN only; ids GA1-GA9 so they do not clash with the gates G0-G4)
+
+Source: the ChatGPT round-1 and round-2 reports of 1 Dec 2026, read by Claude. Only ideas that Claude checked against this repo are
+listed (grep of docs, scripts and tests found none of them present). Nothing here changes the approved layout of Test A (50 situation
+cards x 10 sentences, section A) or the sealed files; anything that would change Test A itself needs the owner's yes (a change
+request). Items that need no change to Test A go into the evaluator, the dev set or the reserve R.
+
+| Id | Addition | Where it lives | Needs the owner's yes? |
+|---|---|---|---|
+| GA1 | Unseen names and unseen amounts. Only when Test A opens at gate G1 (never before, so the counts cannot shape the pool), the owner's-PC check marks each sealed row "name seen / unseen" and "amount seen / unseen" against the FINAL training pool and prints COUNTS only. The report gives the metrics per stratum. If an unseen stratum has fewer than 100 rows [A: a round number, not derived], the claim "works on unseen names (or amounts)" is not made; the claim is then "not measured". | evaluator `hudhud_testa_eval.py` (report), run on the PC | No (reporting; no sealed sentence is printed) |
+| GA2 | Self-correction cards ("500 nahi, 5000 diye": the LAST amount counts). Expected answer: the corrected amount, or CLARIFY if the correction itself is unclear. | Dev set and reserve R first (design in section F); a Test A tag only by a new change request (not yet written) | Test A: yes. Dev and R: no |
+| GA3 | Ambiguous amount ("dhai ya teen hazar", "paanch ya saat sau") must CLARIFY; reading either number is a wrong amount (hard-zero). | Same as GA2; the amount parser test T9 of the K2 design already holds the plain forms | Same as GA2 |
+| GA4 | Token-F1 and predicted-length ratio printed next to exact-match for every entity field (amount digits as a digit string, person, goods), so a model that predicts a too-long or too-short span is seen, not hidden by a lenient match. Amounts stay exact digit strings (C7). | evaluator report | No |
+| GA5 | Per-field ask-back thresholds (amount, person, side, status), set on a SEPARATE calibration split that is never used for training and never inside Test A or R. Test A measures them once, it never sets them. | P1 report and runtime config | No (a threshold change after Test A has opened spends the exam; brief C6) |
+| GA6 | Label-blind review sample: 100 random generated rows [A: a round number] are shown to a reviewer WITHOUT the label; the reviewer writes the meaning. Disagreement rate is reported. A Claude agent doing it is a quality check only; it is NOT the D25(a) label basis (Claude judging Claude). A person reading counts. | P1 | No |
+| GA7 | ASR-style spoken-text noise cases (dropped, merged and swapped words; number words misheard) in the dev set; a label must not change under such noise. | dev set; generator side is K2 section 12 | No |
+| GA8 | Tokenizer parity: golden token-id vectors, Python against Android (already in `docs/pc-runbook-e5-30nov2026.md`), and the token-fragmentation report (K2 section 12.3). | P0-8 and P2 | No |
+| GA9 | Physical low-end phone tests (cold start, RAM, P99, battery) are an item of gate G2; the figure comes from a real cheap phone, not an emulator. Which phone: the owner's, later. | G2 | Owner provides the phone at G2 |
+
+Status: recorded as PROPOSALS (brief C16: ideas found mid-programme go to the backlog until the owner or a gate takes them); not built. The source reports are outside AI text (ChatGPT, saved chats); no repo text with the app name was put in them by this work. Honesty notes: (a) GA1 depends on the sealed writers' own names and amounts, so the unseen stratum may be
+small; the rule above says what happens then. (b) None of this makes the exam bigger; the 500 sentences stay the 500 sentences.
+
