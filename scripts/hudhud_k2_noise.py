@@ -57,7 +57,13 @@ agar to if then
 main maine mujhe usne unhon i me he she they
 udhaar qarz baqi wasool wusool adaigi jama
 kal aaj parso subah shaam raat pichle agle yesterday today tomorrow last next ago
+nhi nai nahe naheen nahee kiye kia kya wapas vapas return returned lent lend borrowed borrow loan owed took take taken get
+unhone unhon humne hum tum aap apne you him her them we us what kitni kitnay kisne kisko
 """.split())
+
+# ASR drop/merge/swap may touch ONLY these filler and currency words (independent review 1 Dec 2026, critical: negation spellings
+# such as "nhi", pronouns and tense words are label-bearing, so the ASR ops never choose a word outside this allow-list).
+ASR_SAFE = frozenset("bhai yaar abhi ji sahab sahib please plz bas phir ab acha accha zara zaraa just rupay rupaye rupee paise paisay".split())
 
 # Spelling variant groups (source: own). Every member of a group may replace another member.
 OWN_VARIANT_GROUPS = (
@@ -309,6 +315,19 @@ def _op_double_letter(tokens, mask, rng, ctx):
     return out
 
 
+_EN_NUMBER_WORDS = frozenset("one two three four five six seven eight nine ten hundred thousand".split())
+
+
+def _form_fits_lang(form, lang):
+    """A written amount form fits a language when it is digits only, or its words belong to that language."""
+    words = [w for w in form if not any(c.isdigit() for c in w)]
+    if lang == "en":
+        return all(w in _EN_NUMBER_WORDS for w in words)
+    if lang == "ur-Latn":
+        return not any(w in _EN_NUMBER_WORDS for w in words)
+    return True
+
+
 def _op_amount_swap(tokens, mask, rng, ctx):
     sites = []
     n = len(tokens)
@@ -331,7 +350,9 @@ def _op_amount_swap(tokens, mask, rng, ctx):
     if not sites:
         return None
     i, ln, val, key = rng.choice(sites)
-    options = [f for f in AMOUNT_FORMS[val] if f != key]
+    options = [f for f in AMOUNT_FORMS[val] if f != key and _form_fits_lang(f, ctx.get("lang"))]
+    if not options:
+        return None
     new = rng.choice(options)
     lead = _parse(tokens[i])[0]
     trail = _parse(tokens[i + ln - 1])[2]
@@ -381,15 +402,20 @@ def _op_join_words(tokens, mask, rng, ctx):
 def _op_asr_drop_word(tokens, mask, rng, ctx):
     if len(tokens) < 4:
         return None
-    sites = [i for i, t in enumerate(tokens) if _ok_word(t, mask[i]) and not _parse(t)[0] and not _parse(t)[2]]
+    sites = [i for i, t in enumerate(tokens) if _ok_word(t, mask[i]) and not _parse(t)[0] and not _parse(t)[2]
+             and _parse(t)[1].lower() in ASR_SAFE]
     if not sites:
         return None
     i = rng.choice(sites)
     return tokens[:i] + tokens[i + 1:]
 
 
+def _asr_safe_pair(tokens, i):
+    return _parse(tokens[i])[1].lower() in ASR_SAFE and _parse(tokens[i + 1])[1].lower() in ASR_SAFE
+
+
 def _op_asr_merge_words(tokens, mask, rng, ctx):
-    sites = _adjacent_plain(tokens, mask)
+    sites = [i for i in _adjacent_plain(tokens, mask) if _asr_safe_pair(tokens, i)]
     if not sites:
         return None
     i = rng.choice(sites)
@@ -400,7 +426,7 @@ def _op_asr_merge_words(tokens, mask, rng, ctx):
 
 def _op_asr_swap_words(tokens, mask, rng, ctx):
     sites = []
-    for i in _adjacent_plain(tokens, mask):
+    for i in (j for j in _adjacent_plain(tokens, mask) if _asr_safe_pair(tokens, j)):
         if _parse(tokens[i + 1])[2] or _parse(tokens[i])[0]:
             continue
         if _parse(tokens[i])[1].lower() != _parse(tokens[i + 1])[1].lower():
@@ -450,11 +476,13 @@ def _invariant(old, new, prot):
     return amount_signature(old) == amount_signature(new)
 
 
-def noisify(text, protected, seed, asr=False, variants=None):
-    """Return (noisy_text, ops). `variants`: optional extra (form, variant, source) rows; only source == "own" is used."""
+def noisify(text, protected, seed, asr=False, variants=None, lang=None):
+    """Return (noisy_text, ops). `variants`: optional extra (form, variant, source) rows; only source == "own" is used.
+    `lang`: 'en' or 'ur-Latn' (optional). It stops an amount swap from putting a form of the OTHER language into the row
+    (an English row never gets "do hazar"; a Roman Urdu row never gets "two thousand"). None keeps the old behaviour."""
     rng = random.Random(seed)
     prot = _Prot(protected)
-    ctx = {"variants": _BASE_VARIANTS if not variants else _variant_index(variants)}
+    ctx = {"variants": _BASE_VARIANTS if not variants else _variant_index(variants), "lang": lang}
     tokens = text.split(" ")
     pool = list(K7_OPS) + (list(ASR_OPS) if asr else [])
     rng.shuffle(pool)
@@ -676,11 +704,47 @@ def _self_test():
             if joined:
                 i = joined[0]
                 check("T28m", not mk[i] and not mk[i + 1], "merge touched a protected token %r -> %r" % (text, " ".join(out)))
-    check("T28m", merges > 500, "too few merges exercised (%d)" % merges)
+    check("T28m", merges > 100, "too few merges exercised (%d)" % merges)
+    # ASR ops only ever touch the ASR_SAFE allow-list (independent review, critical): negation spellings, pronouns, tense words and
+    # "wapas" must survive every seed as standalone tokens, in order.
+    asr_fx = ["{NAME} ne 500 rupay nhi diye bhai", "{NAME} ne 500 rupay nai diye yaar", "did you pay him 500 bhai", "{NAME} ne wapas kiye 500 abhi",
+              "humne 500 rupay lent kiye bhai yaar", "unhone 500 nhi diye abhi ji", "what did we owe him 500 please", "{NAME} ko kitni baqi hai bhai yaar",
+              "{NAME} ne 500 bheja bhai yaar abhi", "bhai yaar abhi {NAME} ne 500 wasooli kiye ji", "{NAME} ne 500 transfer kiya bhai abhi yaar"]
+    for text in asr_fx:
+        keep = [w for w in text.split(" ") if w.lower() not in ASR_SAFE]
+        for seed in range(1, 301):
+            nt, _o = noisify(text, [], seed, asr=True)
+            ot = nt.split(" ")
+            for w in keep:
+                if w.lower().isdigit() or w == "{NAME}":
+                    continue
+                if w.lower() in BUILTIN_PROTECTED:
+                    check("T28n", w in ot, "ASR changed protected label word %r: %r -> %r" % (w, text, nt))
+            # spelling noise may respell an unprotected word, but no word outside the allow-list may be DELETED or MERGED away
+            check("T28n", sum(1 for w in ot if w.lower() not in ASR_SAFE) >= sum(1 for w in keep),
+                  "ASR deleted or merged a non-filler word: %r -> %r" % (text, nt))
+    # the ASR ops themselves must still run on filler pairs (so the allow-list is not a way of switching them off)
+    fm = 0
+    for text in ("bhai yaar abhi 500", "{NAME} ne 500 rupay paise bhai yaar", "ji sahab abhi please 500 diye"):
+        toks = text.split(" ")
+        mk = _mask(toks, _Prot([]))
+        for seed in range(1, 40):
+            fm += _op_asr_merge_words(toks, mk, random.Random(seed), {}) is not None
+    check("T28n", fm > 20, "ASR merge never ran on filler pairs (%d)" % fm)
     check("T28c", asr_seen == _ASR_NAMES, "ASR ops never exercised: %r" % (sorted(_ASR_NAMES - asr_seen),))
     for text, prot, _f in fx[:50]:
         for seed in range(1, 51):
             check("T28d", not (set(noisify(text, prot, seed)[1]) & _ASR_NAMES), "ASR op in default mode")
+    # the guard itself: an op that changes the amount value, or a protected sequence, is refused (defence in depth, tested directly)
+    check("T7g", not _invariant("{NAME} ne 500 diye".split(" "), "{NAME} ne 700 diye".split(" "), _Prot([])), "guard let an amount value change through")
+    check("T7g", _invariant("{NAME} ne 500 diye".split(" "), "{NAME} ne paanch sau diye".split(" "), _Prot([])), "guard refused a same-value form")
+    check("T7g", not _invariant("{NAME} ne nahi diya".split(" "), "{NAME} ne diya".split(" "), _Prot([])), "guard let a negation vanish")
+    # language: an English row never receives a Roman Urdu amount form, and the other way round
+    for seed in range(1, 400):
+        nt, _o = noisify("{NAME} paid me 2000 by card", [], seed, lang="en")
+        check("T7l", not any(w in nt.split(" ") for w in ("hazar", "hazaar", "sau", "paanch", "do")), "en row got a Roman Urdu form: %r" % nt)
+        nt, _o = noisify("{NAME} ne 2000 diye", [], seed, lang="ur-Latn")
+        check("T7l", not any(w in nt.split(" ") for w in ("thousand", "hundred", "two")), "ur-Latn row got an English form: %r" % nt)
     # tiny directed cases
     t, o = noisify("ne ko se", ["ne"], 1, asr=True)
     check("T28e", (t, o) == ("ne ko se", []), "all-protected text changed %r" % t)
