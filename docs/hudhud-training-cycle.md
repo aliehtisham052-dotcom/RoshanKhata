@@ -89,8 +89,9 @@ from `verdict.md`, a row-by-row decision on `compare/313-lost.tsv`, the card's `
 - **Done in H4 (25 Nov 2026), recipe 2 is the default:** the Indic-safe sentence key (Devanagari and Bengali vowel signs
   kept) and the held-out copies left out of the bank.
 - **Prepared, not applied: recipe 3** (`gen_hudhud_bank.py --recipe 3`, alias `--next-key`): also leaves out of the
-  bank every sentence of the measured sets (owner_set, owner_1000, review_d, review_o; 240 rows today, the 241 entries
-  of `scripts/hudhud_sets_overlap.tsv`), so the floors stop measuring the bank's memory. `--check` proves recipe 3 only
+  bank every sentence of the measured sets (owner_set, owner_1000, review_d, review_o; 240 bank sentences today, as printed by
+  `gen_hudhud_bank.py --recipe 3 --check` on 1 Dec 2026; the overlap list `scripts/hudhud_sets_overlap.tsv` is a different count, 245 rows
+  of which 242 are measured-set rows, 244 distinct keys after the look-alike fold; it said 241 before 1 Dec), so the floors stop measuring the bank's memory. `--check` proves recipe 3 only
   loses those rows and keeps the held-out set; `scripts/test_gen_hudhud_bank.py` (9 tests) holds it. The cycle's
   `--next-key --apply` is the one road that makes it the default (it flips `DEFAULT_RECIPE`, learns the sense and
   shrinks the overlap list in the same step). Expect the owner's floors to fall when it lands: they were partly memory.

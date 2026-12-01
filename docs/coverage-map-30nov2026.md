@@ -88,6 +88,34 @@ and the knowledge-refusal classes (BC-365-368: dose, medical, tax, ruling).
   cards say "kiryana: sugar, kg" from existing words; (2) no new trade ontology: the pilot's `trade` column is `Trade.name`;
   (3) read the XML arrays with a script (not the Kotlin object, which needs an Android Context). The glossary's 4 `TRADE` rows are a concept word, not a trade list.
 
+## 7. P0-3 option (1 Dec 2026): 18 coverage classes, PROPOSED from the brief's own text, for the owner's yes
+
+Reading first, VERIFIED: the brief's Section C has 17 numbered decisions (so "brief C7" means Section C item 7, not a class); the phrase "C1 se C18" (brief lines 79, 404, 515: "355 bug classes ko C1 se C18 coverage map mein rakhna", "har galti ek C-ID") names 18 classes and defines none, and nothing else in the repo does (section 1). So the 18 below are NOT the brief's own list. Each one is something the brief itself names as a kind of mistake, test suite or gate row, with the line where it says so; the numbering and the grouping are mine. IDs are `CC-01` to `CC-18` so they never clash with the ladder labels C0-C5, the brief's Section C numbers or work-status C1-C5. D30 (1 Dec: the area/gate map is the control, C1-C18 not used) stays in force unless the owner says yes to this table; with his yes, the 355 classes are mapped to CC-01..CC-18 in one pass with the script of section 6 (counts are NOT given here, because no class has been mapped yet).
+
+| ID | Proposed class | The brief says (line) | Hard-zero? |
+|---|---|---|---|
+| CC-01 | Money side: payer, payee, cash direction wrong or swapped | label schema payer, payee, cash_direction (78, 405); hard-zero "galat paise ka rukh" (52, 435) | yes |
+| CC-02 | Amount: wrong figure, ambiguous amount read as one number | typed contract "raqam" (49); "galat raqam" (436) | yes |
+| CC-03 | Person or party: wrong person, fuzzy name picked automatically | "galat shakhs" (437); fuzzy match, several candidates mean CLARIFY (49) | yes |
+| CC-04 | Transaction status: "nahi", tense, date, question versus statement | typed contract "nahi, zamana, tareekh" (49, 189); label field transaction_status (78) | no (reported) |
+| CC-05 | Currency: second currency in a sentence, any conversion | one currency per book, CLARIFY, no conversion (58); country/currency suite (427) | no (reported) |
+| CC-06 | Ambiguity handling: false accept (guessed where a question was owed), false clarify (needless question) | Section 10 table (440-441); label field ambiguity (78) | no (reported; limit from calibration) |
+| CC-07 | Write without Save: Hudhud changes the book itself | "bina Save ke likhna" (52, 438); "Chatbot sirf draft kholta hai" (49) | yes |
+| CC-08 | Permission leak: the owner's figure shown to a cashier | "Permission leak" (439) | yes |
+| CC-09 | Network use: any call during inference, any download without consent | "Offline saboot" (447); new network call needs consent, privacy section 24, Play Data safety (59) | yes (network call, master plan row) |
+| CC-10 | Spelling, script and code-switching: "diye", "diay", "dy"; Roman Urdu, Urdu script, mixed | C1 design goal (220); code-switching suite (427); augmentation rules (374) | no |
+| CC-11 | Multi-turn: follow-up sentences that carry context | multi-turn suite (427) | no |
+| CC-12 | Voice and speech-recognition errors: wrong words or dropped "nahi" in dictated text | voice error suite (427); shopkeepers' voice messages as 100 Test A sentences (50) | no |
+| CC-13 | Business context: trade words and units across the 25 trades | business context suite and 25 business types (427); TradeVocab reuse (79) | no |
+| CC-14 | Tax, legal and Shariah answers from the model's memory; Zakat and religious rulings | "model ki yaadasht se nahi", official source and qualified reviewer (58, 603) | no (always CLARIFY or refer) |
+| CC-15 | Cross-platform parity: tokenizer and pipeline differ between Android and Windows | "Tokenizer aur pipeline parity", golden vectors 100% (445); C15 (60) | no (gate G2) |
+| CC-16 | Runtime health: speed, RAM, cold start, ANR, crash, 16 KB native library | Speed, RAM, cold start (444); 16 KB (40, 446); ANR limits (Section B, 38) | no (gate G2/G3) |
+| CC-17 | Measurement integrity: leak between training and exams, dev lists called accuracy, sealed text exposed | sealed set, families, reserve R (50-51); "dev lists ko accuracy kehna" is forbidden (62); no sealed text to any AI (51) | no (NO-GO "leak mil jaye", 450) |
+| CC-18 | Privacy, licence and AI-terms in data: customer data in training or logs, unclear licence, Claude-written rows | "Training mein privacy leak" (554); licence and AI terms (55, 553); NO-GO "license saaf na ho" (450) | no (NO-GO) |
+
+Left out on purpose (the brief names them but they are process or reporting, not a mistake class): the experiment registry and capability readiness (57), Training Day and backlog (61), versioning (56), staged rollout. If the owner wants one of them as a class, it is added by name, not guessed.
+Line numbers are those of `Kickoff_Brief_Chatbot_Training_30Nov2026.md` (outside the repo, the owner's upload of 30 Nov); line 52 is the version of the hard-zero list quoted inside Section C item 7; "Section C item N" is the brief's own "C N".
+
 ## Reproduce
 
 ```sh

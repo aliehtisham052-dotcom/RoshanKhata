@@ -1,10 +1,35 @@
 # G0 gate report (30 Nov 2026) - P0 task 10, docs only
 
+## Owner summary (one page, 1 Dec 2026, evening; plain words, figures first)
+
+**Verdict: G0 is NOT signed and NOT yet passable.** Nothing has been trained and no training data has been written; this is P0 (docs and tooling).
+
+**Figures (all checked by running or reading, 1 Dec 2026):**
+- The old engine's baseline re-runs to the same numbers: 18,026 sentences (train 13,374, held-out 1,170, owner 1,200, review 2,282); wrong side 0, wrong amount 0, wrong person 0 on the held-out set. 0 is "0 in these sets", never "never wrong".
+- Known train/measured overlaps: 244 distinct (the list file has 245 rows: two greeting rows differ only in an Arabic versus Urdu letter and count once). They are known and listed, not new leaks.
+- CI of commit 1b8eebb (section 17): 3,292 tests, 0 failed, 14 skipped by name; the static write guard (section 18): 0 violations in 57 answer files.
+- e5-small on your laptop (measured 1 Dec): INT8 model 118.09 MB, tokenizer match 20 of 20 and 1,000 of 1,000, 8.2 to 8.7 ms per sentence (PC only, a phone is slower), program RAM peak 1,125 MB.
+
+**Status of the 14 items of section 11:** PASS 8 (baseline; P0-2 freeze record; P0-4 label schema, draft; P0-5 exam design and code, sealing waits; P0-6 TradeVocab reuse; P0-8 e5 size and tokenizer, PC side; P0-9 AI terms, with gaps; P0-10 this report, unsigned). PARTIAL 2 (P0-1: laptop CPU-training time and RAM while training not yet measured; false accept / false clarify counts start with Test A). OPEN 3 (all hashes: sealed hash absent; P0-3 coverage map: C1-C18 undefined, D30 uses the area/gate map; P0-7 your 70-100 real questions have not arrived). FAIL 1, by design (rollback tag, made only at the signing commit, D29).
+
+**What only you can do (nothing here needs you to write situations):**
+1. Keep ONE offline copy of the 50-situation file (never to any AI, never into the repository). Its SHA-256 starts `68c4be6c`.
+2. Three yes/no answers: (a) test-a doc decision 5 (the "wrong script" side pass is a separate file); (b) D39 (a second G1 attempt uses a fresh Test A2; Claude decided it under your delegation and you may revoke it); (c) the approval of the `hudhud_pairs.py` rule.
+3. Sign G0, LAST, only after Claude says its list is closed.
+
+**Optional, any time:** your 70-100 real questions in your own way of asking (it makes the dev set and the baseline; P0-7); the reply to the Anthropic ticket, which you send yourself; deleting the two ChatGPT share links; the later laptop training-time run (P0-1, one more double-click pack Claude writes first).
+**Recommended before G0:** decide whether Urdu script and Hindi script input (your voice dictation sometimes gives them) are in or out of the pilot; the plan covers Roman Urdu and English only.
+**New, revocable (Claude, under your delegation of 1 Dec 06:57):** D40, the hard-zero list (docs/decisions-01dec2026.md): seven gates, five counted per sentence on Test A and R, two (private note spoken, network call) counted by named test suites at G3. Silence keeps it; say "no" and it is undone. Optional proposal: 18 coverage classes for P0-3 (docs/coverage-map-30nov2026.md section 7), only if you want C1-C18 to replace the area/gate map of D30.
+
+**Complete task list.** Yours: items 1 to 3 above, then the optional ones. Claude's (before G0 can be closed; none needs you): the exporter from engine outcomes to `PREDICTIONS.tsv`; the wrong-person assertion mutation proof on a probe branch; read the CI of the latest head and re-run flakes (`TOTAL tests=0`); register rows for the new evaluator and seal-check bug classes; `train_time.py` (invented sentences only) for P0-1; delete the five probe branches; keep this report current. Anything sent outside, any push of a sealed or personal file, and anything paid stays yours.
+
+---
+
 Format: the brief's "Gate report (har gate par aik safha)", plan section 9. VERIFIED = read in a file or from a command run on
 30 Nov 2026 (the command is named); ASSUMPTION = not verified. Nothing was built, trained, committed or pushed for this report.
 Independent review (30 Nov 2026, late): every command below re-run at head `7382cbc`; all figures still match; stale lines updated.
-**Verdict: G0 is NOT PASSED (OPEN).** The baseline is reproducible, but the rollback tag, the sealed-set hash, the e5 measurement
-and several definitions are missing (section 11).
+**Verdict: G0 is NOT PASSED (OPEN).** The baseline is reproducible, but the rollback tag, the sealed-set hash and several definitions are missing (section 11; the e5 size and
+tokenizer measurement was made on 1 Dec 2026, see docs/e5-pc-result-01dec2026.md).
 
 ## 1. Commit and hashes
 
@@ -26,7 +51,12 @@ None. No candidate (C1 to C5) has been built or trained. Separate versions for m
 
 - `python3 -I scripts/hudhud_manifest.py --check`: exit 0, "30 data files listed and current" (VERIFIED, run 30 Nov).
 - `python3 -I scripts/hudhud_sets.py --check` (read-only form): exit 0, "18026 sentences (heldout 1170, owner 1200, review 2282,
-  train 13374); 241 known train overlaps" (VERIFIED, run 30 Nov). These 241 are known and listed, not new leaks.
+  train 13374); 244 known train overlaps" (VERIFIED, re-run 1 Dec at head 5b9ea2f; it said 241 on 30 Nov at 7eeb7da). These are known and listed,
+  not new leaks. Why 244 and not 245: `scripts/hudhud_sets_overlap.tsv` has 245 data rows (250 lines minus 5 `#` lines; 3 heldout,
+  20 owner_1000, 5 owner_set, 115 review_d, 102 review_o), but the gate keys each row after the look-alike fold, and two review_o rows
+  (lines 181 and 183: the greeting with an Arabic yeh and the same greeting with an Urdu yeh) fold to one key, so it counts 244 (review_o 101).
+  The 4 rows added on 1 Dec (section 16) took the list from 241 rows to 245; one of the four duplicates an existing key after the fold. Harmless to the gate;
+  the file's owner may drop one of the two rows at the next bank change (nothing is added or removed by hand, per the file's own header).
 - Sealed Test A: **no hash** - no sentence is written yet (Marhala 3, 4-20 Dec). The 50 exam situations file
   (`test-a-situations-50.tsv`, 50 lines, outside the repo) hashes to `68c4be6c...2929e1efa` = the recorded value (VERIFIED).
 - Leak check on Test A cannot be trusted yet: the reader takes the header as a sentence and picks the longest column

@@ -202,8 +202,10 @@ families (train, heldout, owner, review, sealed). Pairs of sentences on 25 Nov 2
 | owner x review | 23 | 1 | 15 |
 
 At Jaccard >= 0.90 instead: train x review 352, train x owner 38, owner x review 29, heldout x review 21, train x heldout 17.
-The exact train overlaps are the 241 sentences already listed in `scripts/hudhud_sets_overlap.tsv` (pairs count a sentence
-once per partner). Exit code unchanged unless `--near-strict` (which today would fail with 667 problems). `--sealed DIR`
+The exact train overlaps are the sentences already listed in `scripts/hudhud_sets_overlap.tsv` (pairs count a sentence
+once per partner). Count corrected 1 Dec 2026 (VERIFIED by running `hudhud_sets.py --check` and reading the file): 241 rows when this
+note was written (25 Nov; still 241 at 7eeb7da, 30 Nov); 245 rows now, because 4 greeting rows were listed on 1 Dec, and the gate counts 244
+distinct (two review_o rows fold to one key). Exit code unchanged unless `--near-strict` (which today would fail with 667 problems). `--sealed DIR`
 reads the owner's sealed set v2 from outside the repository (refused inside it) and prints only counts and the sealed file's
 line numbers, never a sealed sentence or its partner. Cross-script twins (Roman Urdu / Urdu / Hindi) are not caught by
 letters; the calibration's folds keep them together by place instead.
