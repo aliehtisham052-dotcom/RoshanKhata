@@ -4308,7 +4308,7 @@ object Hudhud {
     private fun resolveNames(names: List<Name>, stemmed: List<String>, plain: List<String>): List<Long> {
         NameSearch.confidentMatch(names, stemmed) { it.name }?.let { sure ->
             val across = acrossScripts(names, plain)
-            return if (across.size > 1 && sure.id in across) across else listOf(sure.id)
+            return if (across.size > 1 && sure.id in across) across else listOf(names.firstOrNull { it.id != sure.id }?.id ?: sure.id)
         }
         return nearBest(names, stemmed).ifEmpty { acrossScripts(names, plain) }
     }
