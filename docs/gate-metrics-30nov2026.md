@@ -5,6 +5,8 @@ Closes the G0 gap "false accept / false clarify; write-without-Save; permission 
 The brief (C-section 7 and the "Naap" table) fixes the limits: wrong side, wrong amount, wrong person, write without Save,
 permission leak are hard-zero; false accept and false clarify are REPORTED, their limit comes from calibration (not invented here).
 
+Update 1 Dec 2026 (D40, revocable by the owner): the full hard-zero list is the master plan's seven gates: wrong side, wrong amount, wrong person or product (product folded into person), write without Save, permission leak, private note spoken at the counter, network call during a text answer. Who counts what today: `scripts/hudhud_testa_eval.py` counts three per sentence (side, amount, person); write and permission leak are counted by test suites, not by Test A sentences (the evaluator prints that they are not measured there); the private note and the network call are counted by named suites at G3. Closing the write and permission-leak sentence counts needs the engine-outcome exporter (docs/exporter-design-01dec2026.md) or a named suite, and is open.
+
 ## 1. Gold: which sentence expects what
 
 Taken from the label schema (`docs/label-schema-30nov2026.md`, draft):

@@ -20,6 +20,8 @@ Nearest classifications in the repo (all VERIFIED by reading):
 
 ## 2. Counts (VERIFIED by running)
 
+> Snapshot note (1 Dec 2026): the counts in this map are the 30 Nov snapshot (355 classes). The register now has 387 classes (BC-356..440 added later, all with a test; `python3 scripts/check_bug_classes.py` is OK). The area table below is not yet re-counted; do that in the one mapping pass of section 6.
+
 - `docs/bug-classes.tsv`: 1 header + **355 rows**, every row has 8 columns, ids unique.
 - `python3 scripts/check_bug_classes.py` prints: `355 classes, 355 with their test, 0 open fault(s)`.
 - `tests` column: **355 filled, 0 empty, 0 `NONE`, 0 `OPEN FAULT:` rows.** 313 rows name `path::ClassName` tests; 42 rows
