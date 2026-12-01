@@ -48,6 +48,17 @@ internal object HudhudGoldenBook {
         return intoDay >= 30 * MINUTE && intoDay < DAY - 30 * MINUTE
     }
 
+    /**
+     * Whether today is NOT the first day of a month. On day 1 the "this month" window is a single day, so the frozen answers
+     * say "Now (<date>)" where the goldens say "Now (<date> - <date>)", and staff pay (a month figure) is prorated differently
+     * (found 1 Dec 2026: HudhudGoldenAnswersTest failed on CI on that date only). The golden test skips (Assume) on day 1.
+     */
+    fun monthIsSafe(now: Long, tz: TimeZone = TimeZone.getDefault()): Boolean {
+        val cal = java.util.Calendar.getInstance(tz)
+        cal.timeInMillis = now
+        return cal.get(java.util.Calendar.DAY_OF_MONTH) != 1
+    }
+
     suspend fun seed(dao: KhataDao, now: Long): Ids {
         fun ago(days: Int, hours: Int = 0) = now - days * DAY - hours * HOUR
         fun today(minutes: Int) = now - minutes * MINUTE
