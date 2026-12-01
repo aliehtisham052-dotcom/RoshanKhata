@@ -1,7 +1,7 @@
 # Claude-written input rows: tagging and firewall (D25 condition e), 30 Nov 2026
 
 D25 lets Claude-written sentences be INPUT examples only. This file says how every such row stays traceable and out of the places it must never
-reach. DESIGN ONLY: no code changed in P0.
+reach. Written as DESIGN ONLY on 30 Nov (no code changed then); the tooling was built on 1 Dec 2026, see section 6.
 
 ## 1. What counts as a Claude-input row
 - The 13,374-row bank behind `sense.bin` and review sets D and O (rights row RS-02, written by Claude in earlier sessions; its LABELS are Claude's too, `scripts/gen_hudhud_bank.py:3-4`).
@@ -11,7 +11,7 @@ reach. DESIGN ONLY: no code changed in P0.
 
 ## 2. How a row is tagged (uses columns that already exist)
 - New P1 additions file (`language<TAB>meaning<TAB>sentence<TAB>source<TAB>class`, scripts/hudhud_cycle.py): `source` = `claude-input`.
-  The cycle's allowed source list today is checklog-class, synthetic, pair; adding `claude-input` is a small code change for P1 (NOT done now).
+  Status 1 Dec 2026: `claude-input` is now in the cycle's allowed sources (`SOURCES` = claude-input, checklog-class, synthetic, pair; class required for claude-input, checklog-class and pair); on 30 Nov the list had no `claude-input`.
 - The old bank has two columns only; it stays tagged as a whole by its manifest row and rights row RS-02, which D25 says is updated at G0 signing.
 - Before any training run: count rows per source and per bucket and write it in the gate report (D25 re-run list in docs/change-requests-30nov2026.md).
 
@@ -28,7 +28,7 @@ If Anthropic says no, or its terms change: stop adding, remove all `claude-input
 (the shipped C0 engine is unchanged by this file). Cost: one retrain per affected candidate.
 
 ## 5. Open (P1 tasks, no owner action)
-- Add `claude-input` to the cycle's allowed sources and a ledger check that refuses it, and `checklog-class` and `synthetic`, in sealed, R and C5 files.
+- DONE 1 Dec 2026 (section 6): `claude-input` is an allowed source and the ledger check (`scripts/hudhud_claude_input_ledger.py`) refuses it, and `checklog-class`, `synthetic` and every `pair` row, in sealed, R and C5 files.
 - Situation check: every Claude-input row carries its situation tag; the tags are compared with the sealed 50 on the owner's PC (a 3-gram sentence check cannot catch a repeated situation).
 - Scope: for the pilot student only the money-direction and payment-intent meanings of the bank are used (training-data plan, scope note).
 - Confirm class by class that bank labels are rule or annotation based (training-data plan, "Update after D25").
@@ -44,4 +44,4 @@ If Anthropic says no, or its terms change: stop adding, remove all `claude-input
 - Honest limit: `label=rule|human|owner|annotation` and `parent=human|owner` are tokens the row's writer types. Nothing proves them, so since 1 Dec 2026 a declared `parent=` never takes a `pair` row out of the Claude-input count or out of the sealed/reserve/generative checks.
   A row that carries one is accepted by the ledger only because a person is supposed to have signed it off: before any training run the owner
   (or the person he names) reads the rows that declare a non-Claude label basis. The relabel check of the bank
-  (docs/bank-relabel-check-01dec2026.md) is a pointer for that person, not that sign-off.
+  (docs/bank-relabel-check-01dec2026.md) is a pointer for that person, not that sign-off; its rules 1-5 were read and approved by the owner (D34, 1 Dec 2026), so they may serve as the "rule or human" label basis for the bank's money-direction rows (rule 6 is still open).

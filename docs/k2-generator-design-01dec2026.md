@@ -1,6 +1,6 @@
 # K2 template generator: design (not code), 1 Dec 2026
 
-Status: DESIGN only (P0). No script is written, nothing is generated, nothing is committed. It turns the plan's K2 row
+Status: written as a DESIGN (1 Dec 2026); the tooling was built the same day on fixtures only (section 13): no training data is generated. Status notes of 1 Dec (after the build) mark the sentences of sections 0, 5 and 10b that described the code before TODO-1 to TODO-4 were done. It turns the plan's K2 row
 (`docs/training-data-plan-p1-30nov2026.md` section 2: "K1 frames x invented names x amounts x TradeVocab goods x time words;
 45%; <= 60 rows per frame; Claude writes the generator code only") into a buildable specification. Input form for the
 frames: `docs/k1-frames-form-01dec2026.md`.
@@ -11,7 +11,7 @@ The repo paths in this file carry an internal name: strip them before any part o
 not used in the text.
 
 Tags: [V: file] = read or measured in the repo on 1 Dec 2026. [A] = assumption (a design choice or an estimate, not verified).
-"TODO-n" = a code change that is NOT made here; it is listed in section 10b with the test that must hold it.
+"TODO-n" = a code change listed in section 10b with the test that must hold it (written as "NOT made here"; TODO-1 to TODO-4 are built since 1 Dec 2026, section 13).
 
 ## 0. Facts first (checked 1 Dec 2026)
 
@@ -22,11 +22,11 @@ Tags: [V: file] = read or measured in the repo on 1 Dec 2026. [A] = assumption (
 | What 40 frames can reach | 30 ur-Latn frames x 60 = at most 1,800 rows = 30% of 6,000; 10 English frames x 60 = at most 600 = 20% of 3,000 (an upper bound: the cell rule of section 2.4 only lowers it). The 45% (2,700 and 1,350) would need 45 and 23 frames | arithmetic on the two lines above |
 | Cycle additions format | `language<TAB>meaning<TAB>sentence<TAB>source<TAB>class`, exactly 5 columns | [V: scripts/hudhud_cycle.py, `read_additions`] |
 | Allowed sources today | `claude-input`, `checklog-class`, `synthetic`, `pair`; there is NO `owner-written` (that wording appears only in `docs/hudhud-data-manifest.tsv` rows for the dev sets) | [V: scripts/hudhud_cycle.py `SOURCES`; docs/hudhud-data-manifest.tsv lines 32-33] |
-| Claude-input counting | sources `claude-input`, `checklog-class`, `synthetic`, and a `pair` row unless its class says `parent=owner|human|shopkeeper|open|dataset|second-person`. `parent=` names a KIND of writer: any other value (an id, or nothing) counts as a Claude parent | [V: scripts/hudhud_cycle.py `is_claude_input`, `NON_CLAUDE_PARENTS`, `class_tokens`] |
+| Claude-input counting | EVERY additions row is Claude-input: `VERIFIED_NON_CLAUDE_SOURCES` is empty, so `is_claude_input` is true for any source and any class (an unknown or misspelt source included); a declared `parent=owner\|human\|shopkeeper\|open\|dataset\|second-person` (`NON_CLAUDE_PARENTS`) is only reported as unverified and never removes the tag (fix of 1 Dec 2026; before it a `pair` row with such a parent was not counted) | [V: scripts/hudhud_cycle.py `is_claude_input`, `NON_CLAUDE_PARENTS`, `class_tokens`] |
 | Label basis tokens | class cell `label=rule|human|owner|annotation` accepted; `label=claude|ai|model|llm|assistant` refused by the gate; the ledger check refuses a Claude-input row with no `label=` | [V: scripts/hudhud_cycle.py `read_additions`; scripts/hudhud_claude_input_ledger.py `label_problems`] |
 | Who enforces the D25 ledger | ONLY `scripts/hudhud_cycle.sh`: it runs the gate (`--sealed` goes to the gate AND the ledger), then, when the additions hold Claude-input rows, `hudhud_claude_input_ledger.py --check` with `--sealed`, `--reserve`, `--generative`; the ledger FAILS when no protected folder is given. The bare `hudhud_cycle.py gate` does NOT run the ledger and `--reserve`/`--generative` do not exist there | [V: scripts/hudhud_cycle.sh lines 33-37 and the D25 block; scripts/hudhud_claude_input_ledger.py `check`] |
 | What the gate refuses besides leaks | a `meaning` that is not in the engine's meaning table (`engine.meanings`), so a row meaning KOI NAHI or CLARIFY cannot pass the gate; the ledger does NOT read the meaning column | [V: scripts/hudhud_cycle.py `gate`; scripts/hudhud_claude_input_ledger.py `read_rows`] |
-| Hard-negative rows of `hudhud_pairs.py` | `adds.append((lang, to, new, "pair", f"pair:{rule}"))`: class is `pair:<rule>` with NO `label=` and NO `parent=`. Such a row is Claude-input (default parent) and the ledger refuses it (check 2); the bare gate lets it in | [V: scripts/hudhud_pairs.py `generate`; scripts/hudhud_claude_input_ledger.py `label_problems`] |
+| Hard-negative rows of `hudhud_pairs.py` | Status 1 Dec (TODO-2 done): `adds.append((lang, to, new, "pair", pair_class(rule, pid)))`: class is `pair:<rule>;label=rule` plus `;parent=<id>` when the source row had an id. The row is Claude-input (always) and passes the ledger's label check. Before TODO-2 the class was `pair:<rule>` with no `label=` and no `parent=`, so the ledger refused it while the bare gate let it in | [V: scripts/hudhud_pairs.py `generate`; scripts/hudhud_claude_input_ledger.py `label_problems`] |
 | Sealed-set reader | fixed: `hudhud_sets.sealed_records` and the ledger's `protected_lines` both read the `sentence` column BY HEADER NAME (a file with tabs but no header with `sentence` is refused) | [V: scripts/hudhud_sets.py `sealed_records`; scripts/hudhud_claude_input_ledger.py `protected_lines`] |
 | Near-duplicate rule | `near_key` (names of the 10 test-book names and 5 name phrases, test-book goods, and ALL digit runs masked) then character 3-grams, Jaccard >= 0.80 | [V: scripts/hudhud_sets.py `near_key`, `_grams`, `NEAR_JACCARD`] |
 | Gate compares which pairs | only pairs from DIFFERENT families (`if fam2 == fam: continue`); two additions are compared only by exact key ("the same sentence as additions:n") | [V: scripts/hudhud_sets.py `near_duplicates`; scripts/hudhud_cycle.py `gate`] |
@@ -237,11 +237,10 @@ Three sources, none of which invents a label:
    future) go to the rules file. The `label=rule` token is true: the label is made by a rule of `RULES` that the owner read and
    approved as a kind [V: D34 for the relabel rules; the pair rules are the script's own, reviewed 26 Nov, [A] that the owner must
    confirm them as a rule family before they count as `rule`]. `parent=<id>` is accepted by `class_tokens` (a `key=value` token);
-   because an id is not one of `NON_CLAUDE_PARENTS`, the row counts as Claude-input, which is the honest count (its parent is a
+   every `pair` row counts as Claude-input whatever its `parent=` says (and an id is not one of `NON_CLAUDE_PARENTS` anyway), which is the honest count (its parent is a
    Claude-input K2 row). Two side rules of the script change two words, so the one-token rule of source 1 does not apply to code
    partners; they are listed in the report with their token distance.
-   TODO-2 (section 10b): the script's own command line writes `pair:<rule>` with no `label=` and no `parent=`; its output must never
-   be fed to the cycle until TODO-2 is done.
+   TODO-2 (section 10b) is DONE (1 Dec 2026): the script's own command line now writes `pair:<rule>;label=rule` and, when an id was given, `;parent=<id>` (`pair_class` in `scripts/hudhud_pairs.py`).
 3. **No other partner is invented.** If neither exists, the row has no partner and the coverage report lists it.
 Pair rules: a pair is never de-duplicated against itself (section 4); never separated by the cap; the noise layer never touches
 the token in which the two differ (it is added to the row's `diff_tokens`, protected).
@@ -394,19 +393,19 @@ The bare `python3 -I scripts/hudhud_cycle.py gate ...` is not a run path for K2 
 | C12 | Plan text says "5-gram" in places; the code and D26 say 3-gram | plan section 2 item 5; D26 | Already decided (D26): this design uses 3-gram |
 | C13 | D34 rule 5 reads "lena hai / milna hai = to_get; dena hai / payable = to_give" without saying question or statement | docs/decisions-01dec2026.md D34; docs/relabel-rule-readout-01dec2026.md rule 5 | Read together with D36a: rule 5 relabels the bank's READ questions; it is not a rule for owing statements. A one-line note in the readout is the owner's to approve [A] |
 | C14 | The bare `hudhud_cycle.py gate` neither runs the ledger nor takes `--reserve` / `--generative`; a K2 file that passes it has proven nothing about D25. The earlier text of this design (and of the K1 form) named it as the run path | scripts/hudhud_cycle.py `gate`; scripts/hudhud_cycle.sh | Fixed in sections 4 and 9; test T21 |
-| C15 | `hudhud_pairs.py` writes `pair:<rule>` rows with no `label=` and no `parent=`: the ledger refuses them, the bare gate lets them in; and the `parent=` token names a kind of writer, so an id there counts as a Claude parent | scripts/hudhud_pairs.py `generate`; scripts/hudhud_cycle.py `is_claude_input` | Section 5 source 2; TODO-2; T13 |
+| C15 (FIXED 1 Dec 2026 by TODO-2 and the fail-safe Claude-input rule) | `hudhud_pairs.py` wrote `pair:<rule>` rows with no `label=` and no `parent=`: the ledger refused them, the bare gate let them in; and the `parent=` token names a kind of writer, so an id there counts as a Claude parent | scripts/hudhud_pairs.py `generate`; scripts/hudhud_cycle.py `is_claude_input` | Section 5 source 2; TODO-2; T13 |
 | C16 | The plan's firewall item 4 still calls the sealed reader a "blocker"; it is fixed (read by header name) | plan section 2 item 4; scripts/hudhud_sets.py `sealed_records` | The plan text is out of date; a change request, not an edit here |
 | C17 | A public-repo lexicon would hold variant tables; Dakshina (CC BY-SA 4.0) derived variants must stay out of public repos and training rows | docs/k3-k4-source-check-01dec2026.md section 2(4) | Section 1 Dakshina rule; T19 |
 | C18 | The ledger's `parent=` and `label=` are tokens a writer types; nothing proves them | docs/claude-input-rows-30nov2026.md section 6 | Before any training run the owner (or a person he names) reads the rows that declare a non-Claude basis; K2's `label=owner` rows are the owner's own labels, but the person must still read a sample [A] |
 
-### 10b. Code changes needed (NOT made here; each has a named test)
+### 10b. Code changes needed (written as NOT made; TODO-1 to TODO-4 are built since 1 Dec 2026, see section 13; each has a named test)
 
 | Id | Change | Test that must hold it |
 |---|---|---|
 | TODO-1 (BUILT 1 Dec 2026, c4da9b5 + review fixes) | `scripts/hudhud_cycle.py gate --leak-only`: skip the meaning-table check and everything after the near-duplicate step; keep name, phone, script, exact and near (measured, sealed) checks; exit 0 or 1; so one function leak-checks bank and non-bank rows | K2-T18 plus a case `leak_only_refuses_near_copy` in `scripts/test_hudhud_cycle.py`; until then section 4b item 1 stands in |
-| TODO-2 | `scripts/hudhud_pairs.py`: `--in` reads an optional id column; every `pair` row it writes carries `class = pair:<rule>;label=rule` and, when an id was given, `;parent=<id>` | the script's own `--self-test` (a new check: no additions row without `label=`) and K2-T13 |
-| TODO-3 | The K2 scripts of section 9 (generator, frames loader, noise layer) and the register lines `K2-T1`..`K2-T28` | the tests of sections 8 and 12 |
-| TODO-4 | Leak rules of D37 (word Jaccard >= 0.80 and character edit similarity >= 0.85 on `near_key`) in `scripts/hudhud_sets.py` as one function used by the gate, the ledger and `gate --leak-only` (TODO-1), so the rule cannot drift between them | T22 |
+| TODO-2 (BUILT 1 Dec 2026) | `scripts/hudhud_pairs.py`: `--in` reads an optional id column; every `pair` row it writes carries `class = pair:<rule>;label=rule` and, when an id was given, `;parent=<id>` | the script's own `--self-test` (a new check: no additions row without `label=`) and K2-T13 |
+| TODO-3 (BUILT 1 Dec 2026) | The K2 scripts of section 9 (generator, frames loader, noise layer) and the register lines `K2-T1`..`K2-T28` | the tests of sections 8 and 12 |
+| TODO-4 (BUILT 1 Dec 2026, commit 39d7c6e) | Leak rules of D37 (word Jaccard >= 0.80 and character edit similarity >= 0.85 on `near_key`) in `scripts/hudhud_sets.py` as one function used by the gate, the ledger and `gate --leak-only` (TODO-1), so the rule cannot drift between them | T22 |
 
 ## 11. What this design does NOT do
 

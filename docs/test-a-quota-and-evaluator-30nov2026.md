@@ -1,7 +1,7 @@
 # Test A: quota sheet, local evaluator, change request against D18 (30 Nov 2026)
 
 Design only (docs phase): no code, no exam sentence is in this file. "Read" = read in the repository on 30 Nov 2026 at 7eeb7da;
-"proposal" = a design choice of this file, not yet a decision. Test A replaces the sealed set v2 of D18 once the owner signs section C.
+"proposal" = a design choice of this file, not yet a decision. Status 1 Dec 2026: section C (CR-D18-1) was approved by the owner as D24 (30 Nov 2026, 23:01): Test A replaces the sealed set v2 of D18; D32 (Test A opens ONCE at G1, R at G-R) and D39 (a second G1 attempt uses a NEW set, Test A2) govern its use. Sections A, B, D, E and F below keep their 30 Nov wording except where a "Status 1 Dec" note says otherwise.
 
 ## A. Quota sheet
 
@@ -53,8 +53,8 @@ sentences fall short, the second human fills the gap, never the AI (the AI share
 **Sealing checklist.** Not sealed until: every row has id, writer, language, script, source, card_id, family, tag; every `other_ai`
 row has checked=y; per source, language, script and layout the counts equal the tables above and the total is 500; no
 empty/duplicate id; the leak check has been run **by the owner on his own PC** with `--near-strict` and shows no exact or near
-pair (today that check cannot be trusted, see the tolerance test in section B: **sealing waits until the reader takes the
-`sentence` column by name**); the SHA-256 is written in the decision log; the owner is named custodian.
+pair (on 30 Nov that check could not be trusted, see the tolerance test in section B; **fixed 1 Dec 2026: the reader now takes the
+`sentence` column by name and refuses a column file without that header**, `sealed_records`, scripts/hudhud_sets.py); the SHA-256 is written in the decision log; the owner is named custodian.
 
 ## B. Local evaluator (on the owner's PC)
 
@@ -64,9 +64,9 @@ pair (today that check cannot be trusted, see the tolerance test in section B: *
 | Exact and near-duplicate counts per family pair, never a sentence | Yes (VERIFIED) | `near_report`, sets.py:503-525: prints "sealed file:line ~ a train sentence (not shown)" |
 | Refuse an addition near a sealed sentence, show only file:line | Yes (VERIFIED) | `--sealed` in hudhud_cycle.py:160, 216-227 |
 | Manifest refuses a file named like the sealed set | Yes (VERIFIED) | hudhud_manifest.py:198 |
-| SHA-256 helper | Partly | Additions file and repository data files only (VERIFIED: cycle.py:103; manifest.py:216), not the sealed folder |
-| Run the model on the sealed sentences and score them | No | VERIFIED: grep "sealed" in scripts, .kt, .sh also matches 30+ unrelated backup-seal files; among the sets, cycle and manifest code it finds only leakage checks and the manifest rule |
-| Aggregate by tag, card-wise error report, rule-of-three bound, access log | No | VERIFIED: no such code; "rule of three" appears only in docs |
+| SHA-256 helper | Yes since 1 Dec 2026 (was "Partly" on 30 Nov) | The evaluator prints the SHA-256 of the sealed file and of the predictions and checks `--expect-sha256` (VERIFIED: scripts/hudhud_testa_eval.py header, read at 7d4e5bf); the cycle/manifest helpers still cover only additions and repository files |
+| Run the model on the sealed sentences and score them | Yes since 1 Dec 2026 (was "No" on 30 Nov) | `scripts/hudhud_testa_eval.py` (owner's PC, no network, refuses a path inside the repository; 92 tests, `python3 -I scripts/test_hudhud_testa_eval.py` OK, 1 Dec 2026) |
+| Aggregate by tag, card-wise error report, rule-of-three bound, access log | Yes since 1 Dec 2026 (was "No" on 30 Nov) | The same script: per-card, per-family, per-script and per-tag blocks, the per-card rule-of-three bound 3/(cards), and `--access-log` (one line per run, `access.log`) |
 
 New design: (1) a reader that takes columns by header name, skips the header and prints only counts (copy the pattern of
 `scripts/hudhud_checklog.py`, which already reads by header names and refuses a folder inside the repository; do not write a
@@ -76,27 +76,27 @@ sentences show only on the owner's screen, Claude receives class/tag only; (4) h
 (never `.tsv` or `.txt`: `sealed_records` reads every `*.tsv` and `*.txt` in the sealed folder, sets.py:452-453, and would
 read the log as exam sentences): SHA-256 at sealing, then one line per run (who opened it, date, hash, count, hard-zero
 result); a changed hash voids the run; (5) an opened
-sentence is spent and never re-sealed; reserve set R is a separate, freshly written set that is never opened at G1 (brief C6, plan section 7). Corrected 30 Nov 2026: an earlier wording sent opened sentences into R, which contradicts the brief.
+sentence is spent and never re-sealed; Test A opens ONCE, at G1 (D32), and reserve set R is a separate, freshly written set that is never opened at G1 and is opened once at G-R (brief C6, plan section 7). A second G1 attempt is judged on a NEW sealed set, Test A2, not on R and not on Test A (D39). Corrected 30 Nov 2026: an earlier wording sent opened sentences into R, which contradicts the brief.
 
-**Tolerance test (fake file, invented words, /home/claude/work/e3/): the existing reader would break on the new sheet.** VERIFIED:
-the header row is read as a sentence; and it picks "the column with the most letters", so when `meaning` is longer than
+**Tolerance test (fake file, invented words, /home/claude/work/e3/): the reader of 30 Nov would break on the new sheet. FIXED 1 Dec 2026 (the reader takes the `sentence` column by name; a column file without that header is refused with exit 1, re-run on a fake file on 1 Dec); the text below is the 30 Nov finding, kept as the reason for the fix.** VERIFIED on 30 Nov:
+the header row was read as a sentence; and it picked "the column with the most letters", so when `meaning` is longer than
 `sentence` it takes the meaning instead (the D18 guide's own S0003 example has this shape). New columns make this worse. The
-evaluator must read the `sentence` column by name; the `sets.py` change is a later code phase. VERIFIED by an independent
+evaluator must read the `sentence` column by name; the `sets.py` change was a later code phase (done 1 Dec 2026). VERIFIED by an independent
 review: on that fake file the checker still printed "hudhud sets OK" with exit 0, and without `--near-strict` near pairs only
-print, they never fail, so **a pass today proves nothing**. The D18 guide (line 29) says "Claude runs" this check on the
-owner's folder; under plan C5 the owner runs it on his own PC, and CR-D18-1 changes that line.
+print, they never fail, so **a pass on 30 Nov proved nothing** (after the 1 Dec fix a pass means the sealed file was read by column name; near pairs still only print without `--near-strict`). The D18 guide (line 29) says "Claude runs" this check on the
+owner's folder; under plan C5 the owner runs it on his own PC, and CR-D18-1 (D24) changes that line.
 
 Hard-zero gates read from plan v1: wrong side, wrong amount, wrong person, a write by Hudhud (D7; "write without Save" is the
 same gate, ASSUMPTION), permission leak (nearest existing rows: owner's figure to a cashier, D8; ASSUMPTION that this is meant).
 
-## C. Change request CR-D18-1 (against D18, D12 kept)
+## C. Change request CR-D18-1 (against D18, D12 kept) - APPROVED as D24, 30 Nov 2026, 23:01 (docs/decisions-30nov2026.md)
 
 - **Changes:** 400 owner + 100 second writer becomes 4 sources (table A); one sentence list becomes cards with a family
   split from training; sentence-level counts become card-wise counts; hash, access log, spent-sentence rule added.
   **Unchanged:** 500 total, 400/100 language split, outside the repository (D12), written blind, other languages "not certified".
 - **Why:** the owner's own lists were the dev set (D18's reason); one writer and one style gives a narrow exam (new evidence:
   clustered sentences and the voice/script cases the field test shows).
-- **Impact:** D18 and D12 rows (decision-log.md) get a new row D24 "supersedes D18 in part" (D1-D23 are used; the manifest
+- **Impact:** D18 and D12 rows (decision-log.md) got a new row D24 "supersedes D18 in part" (written as D1-D23 were then used; the manifest
   check needs the row in a `docs/decisions-*.md` and the log; D18's own rows decisions-25nov2026.md:37 and decision-log.md:31 stay,
   marked "superseded in part"); files that state 400 + 100 today and must change: `docs/hudhud-sealed-set-guide.md` lines 9-10
   and 29; `docs/hudhud-model-card-template.md` line 30 (line 55 only says "certified only for ur-Latn and en" and stays);
@@ -104,16 +104,16 @@ same gate, ASSUMPTION), permission leak (nearest existing rows: owner's figure t
   are needed for the shopkeepers' voice permission and for the other AI's terms); `docs/work-status.tsv` lines 30 and 55;
   master plan phase 3 (4-20 Dec); the second writer and shopkeepers need Never 4 (no real names) and Never 11 (outside AI gets
   no Hudhud name; D21 name-free pack).
-- **Re-run:** `hudhud_manifest.py --check`; `hudhud_sets.py --check --sealed <folder> --near-strict` (only after the reader is fixed,
-  and run by the owner, not by Claude); `hudhud_cycle.py gate
+- **Re-run:** `hudhud_manifest.py --check`; `hudhud_sets.py --check --sealed <folder> --near-strict` (the reader is fixed since 1 Dec 2026;
+  run by the owner, not by Claude); `hudhud_cycle.py gate
   --additions <empty file> --sealed <folder>` (expect exit 3, no change); the hard-zero and regression sets; and the leakage check
   after every bank addition until release.
 - **Approval line:** "I, the owner, approve CR-D18-1 with layout ___ , custodian ___ , second writer ___ , AI ___ . Date ___ Signature ___"
 
 ## D. Open decisions (only the owner)
 
-1. Layout: 50x10 (bound 6%, more sentences per situation) or 100x5 (bound 3%, wider coverage).
-2. Second writer, named, who has never used the test build; and the custodian who holds the file, hash and log.
+1. Layout: DECIDED (D24, 30 Nov 2026): 50x10 ( bound 6%, more sentences per situation); 100x5 (bound 3%, wider coverage) stays a later option.
+2. Second writer, named, who has never used the test build (still open, D24). The custodian is decided: the owner, with an access log (D32).
 3. Which non-Claude AI, after reading its terms (does it keep or train on prompts?) and given only the name-free pack.
    **Flag:** a situation card with its meaning, person, amount and side is a label, and plan C5 allows no labels to any AI.
    Give the AI only name-free situation text without those columns, or use an open-weight model run on the PC (plan C10).

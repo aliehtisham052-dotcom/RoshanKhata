@@ -1,4 +1,4 @@
-# Pilot scope: which meanings count as "money direction" and "payment intent" (PROPOSAL, 1 Dec 2026)
+# Pilot scope: which meanings count as "money direction" and "payment intent" (DECIDED as option A, D27, 1 Dec 2026; written as a proposal)
 
 Status: DECIDED as option A (D27, docs/decisions-01dec2026.md, 1 Dec 2026, under the owner's delegation). Was: PROPOSAL for the owner's G0 decision. Nothing here trains anything. It closes the open item "list of payment-intent
 meanings" (training-data plan, scope note after D25). Facts below were counted from the repo on 1 Dec 2026.
@@ -43,10 +43,10 @@ payment READ meanings are already handled by C0 rules.
 ## 4. What this does NOT change
 
 - Labels stay human or rule-made (brief C item 2). The bank's labels were written by Claude, so the relabel check (rule or
-  human) on these rows is still required before any use (training-data plan, "Update after D25").
+  human) on these rows is still required before any use (training-data plan, "Update after D25"). Status 1 Dec 2026: the check is built (`scripts/hudhud_bank_relabel_check.py`) and its rules 1-5 were read and approved by the owner (D34); rule 6 is open and not a condition.
 - Sealed Test A and reserve R never contain Claude-written sentences (D25 condition c).
 - Kotlin guards still decide the money entities; the owner presses Save.
 
-## 5. Decision needed (one line)
+## 5. Decision (was: needed)
 
-G0 item: accept option A or B as the pilot meaning list. Until then, the pilot uses nothing from the bank.
+Decided 1 Dec 2026: option A is the pilot meaning list (D27, `docs/decisions-01dec2026.md`; the five payment READ meanings stay in C0 and join only after Test A shows a need and the wider scope has been put to Anthropic). Until the label check and the other G0 items are done, the pilot still trains nothing from the bank.

@@ -1,6 +1,6 @@
 # Decision log (index)
 
-One row for every owner's decision D1–D21 (plan v1, Marhala 12). This file only points: the decision's words are in the file
+One row for every decision D1–D39 (D1–D21 from plan v1, Marhala 12; later rows added as decided). This file only points: the decision's words are in the file
 named in "Recorded in", which stays the record and is not changed here. "Phase" is the Hudhud master plan's phase
 (`docs/hudhud-master-plan-v1.md`) the decision governs: *(stated)* where the decision or the plan names it, *(read)* where
 it is read from what the decision governs and the plan's phase table. `python3 scripts/hudhud_manifest.py --check` fails when a

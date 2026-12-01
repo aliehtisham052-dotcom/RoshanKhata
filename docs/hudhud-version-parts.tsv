@@ -13,10 +13,10 @@
 # shared/, so they are not listed here; add them when the plan covers those modules. A file may be listed in SEVERAL groups: a change
 # to it then moves each of their ids (Hudhud.kt is in parser AND guards, so a guard change inside it cannot hide).
 #
-# DOUBTFUL (a person should confirm before the first run record uses these ids):
+# DOUBTFUL when written (30 Nov / 1 Dec); D28 (1 Dec 2026) accepted this list with the changes noted below:
 #  - Hudhud.kt (5594 lines) is ONE object holding the parser (understand: side, amount, person, span), the side question and decide(); it is
 #    listed in parser AND guards (safe side: any edit moves both ids). Splitting the file is the only exact fix (not done here).
-#  - The fourth group `unversioned` is Claude's PROPOSAL, not in brief item 11 (three parts); the owner decides at G0 whether to keep it.
+#  - The fourth group `unversioned` is not in brief item 11 (three parts); D28 keeps it, for six output-only files.
 #    Decided D28 (1 Dec 2026): HudhudAdviceRules.kt is in guards (it feeds the advisor's figures) and VoiceLanguage.kt is in parser (it decides which
 #    language the microphone listens in, so what text arrives). The six files left here only decide how an answer sounds or moves.
 #  - HudhudDialogue.kt reads follow-up turns ("no, the other Ali") AND keeps the stale-memory rule; listed as guards.
@@ -47,8 +47,8 @@ parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudRecords.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudStory.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudWhyAsk.kt
-# unversioned: files that read no sentence and guard no money: the voice and sound output (Chirp, Motion, Pace, Pronounce, Say, Speech), the
-# advisor's arithmetic (AdviceRules: no book, no words) and the microphone language (VoiceLanguage). Listed so --check proves each was seen.
+# unversioned (D28): the six files that read no sentence and guard no money, only the voice and sound output (Chirp, Motion, Pace, Pronounce,
+# Say, Speech). HudhudAdviceRules.kt (guards) and VoiceLanguage.kt (parser) were moved out of this group by D28. Listed so --check proves each was seen.
 # They are hashed on their own line and are in none of the three versioned parts; move one if it is found to feed a guard.
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAdviceRules.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudChirp.kt

@@ -1,8 +1,8 @@
 # PC runbook: multilingual-e5-small on your laptop (30 Nov 2026)
 
 For P0 tasks 1 and 8 of the kickoff brief (plan section 9, outside the repo). Docs only: nothing in the app changes.
-Not covered here (still open): P0-1's "can we train on this CPU" timing, and RAM while training; both need a later run. (RAM while the model answers one sentence IS measured in step 9.)
-You do 10 small steps on your HP EliteBook (Windows). After each step, send Claude **"ho gaya"** (or a screenshot of what
+Not covered by steps 1 to 10 (still open): P0-1's "can we train on this CPU" timing, and RAM while training; both need a later run, described in the optional step 11 (owner-timed, not yet run). (RAM while the model answers one sentence IS measured in step 9.)
+You do 10 small steps (plus the optional step 11, later) on your HP EliteBook (Windows). After each step, send Claude **"ho gaya"** (or a screenshot of what
 you see) and wait for the next step. If anything looks wrong, stop and send a screenshot of the red text. Do not guess.
 
 Everything here is free. No account, no key, no card. Nothing is uploaded: the only thing that leaves your PC is the one
@@ -49,7 +49,7 @@ So the PC time below is a reference only, never a pass or fail. A phone will be 
 | Trimmed e5 (C3) | about 25 to 30 MB, ASSUMPTION, only possible by cutting the vocabulary | this runbook does NOT test C3; it only gives the full-size baseline |
 | App today | about 22 MB; C1 target 2 MB or less | for comparison: a 118 MB model is about 5 times the app |
 | Tokenizer parity | "SentencePiece byte for byte on Android and Windows" is a required test for C3 and C4 | the 20 fixed sentences must give 20 of 20 identical token ids. This run is only the PC half: the fast tokenizer vs its exported copy (expected equal) and vs the SentencePiece-based slow tokenizer (the meaningful check); the Android side is a later test. One difference is a finding, not a failure; Claude then looks at it |
-| Speed | the current engine reads one question in 6.1 ms (median, repo, 29 Nov). No e5 limit written | median and p95 per sentence on this PC. "p95" = 95 of every 100 sentences were faster than this |
+| Speed | the current engine reads one question in 6.36 ms (median over 4,652 questions, 2-core Linux runner, re-measured 30 Nov at 7eeb7da; the 29 Nov handover figure 6.1 ms was held-out only; not a phone). No e5 limit written | median and p95 per sentence on this PC. "p95" = 95 of every 100 sentences were faster than this |
 
 Misaal of how you will hear the result: "Model 118.3 MB (plan 118), tokenizer.json 17.1 MB, parity 20 of 20, median 12 ms,
 p95 20 ms on the PC; the phone will be slower; next we measure on the Oppo."
@@ -260,6 +260,18 @@ What is inside: Python and package versions, the CPU model name and Windows vers
 Send back: the file `C:\e5work\results.json` itself (attach it in the chat), plus one line: "ho gaya".
 
 After this, do **not** delete `C:\e5work`. Claude may ask for a repeat run later (for example on battery or with the other CPU mode), using the same folder.
+
+### Step 11 (optional, later; P0-1 CPU-training time; owner-timed on the HP EliteBook; added 1 Dec 2026, not yet run)
+
+Roman Urdu: Ye step abhi nahi karna. Jab Claude chhoti training file (`train_time.py`) de, tab aap laptop par waqt naapenge ("is CPU par training ho sakti hai ya nahi").
+
+Why it is not a full step yet: no training-time script exists, and an untested script is not put in this runbook. Claude writes `train_time.py` (invented sentences only, no network, a fixed small number of epochs) and checks it before it is given to you. What you will do then, same conditions as step 9 (charger plugged in, other programs closed, nothing else touched while it runs):
+
+```
+Measure-Command { .\e5env\Scripts\python.exe train_time.py } | Select-Object TotalMinutes
+```
+
+Send back: the `TotalMinutes` number, the number of epochs the script prints, and the peak RAM it prints (if it prints none: Task Manager, Performance, Memory, the highest value you saw). Run it once on the charger; Claude may ask for one more run on battery. The result answers one question only: how many minutes one fixed small training run takes on this laptop, so the plan can say yes or no to training on this CPU. It is a timing, not an accuracy test.
 
 ## 3. The script (copy all of it into Notepad in step 8)
 
