@@ -1,8 +1,8 @@
 # PC runbook: multilingual-e5-small on your laptop (30 Nov 2026)
 
 For P0 tasks 1 and 8 of the kickoff brief (plan section 9, outside the repo). Docs only: nothing in the app changes.
-Not covered by steps 1 to 10 (still open): P0-1's "can we train on this CPU" timing, and RAM while training; both need a later run, described in the optional step 11 (owner-timed, not yet run). (RAM while the model answers one sentence IS measured in step 9.)
-You do 10 small steps (plus the optional step 11, later) on your HP EliteBook (Windows). After each step, send Claude **"ho gaya"** (or a screenshot of what
+Not covered by steps 1 to 10 (still open): P0-1's "can we train on this CPU" timing, and RAM while training; both need a later run, described in step 11 (script `train_time.py` and the one-click pack written 1 Dec 2026, owner-timed, not yet run). Steps 1 to 10 ran on his laptop on 1 Dec 2026 (results in `docs/e5-pc-result-01dec2026.md`). (RAM while the model answers one sentence IS measured in step 9.)
+You do 10 small steps (plus step 11, the training-time run) on your HP EliteBook (Windows). After each step, send Claude **"ho gaya"** (or a screenshot of what
 you see) and wait for the next step. If anything looks wrong, stop and send a screenshot of the red text. Do not guess.
 
 Everything here is free. No account, no key, no card. Nothing is uploaded: the only thing that leaves your PC is the one
@@ -43,7 +43,7 @@ So the PC time below is a reference only, never a pass or fail. A phone will be 
 
 | What you will measure | What the plan says | How Claude will read it |
 |---|---|---|
-| INT8 model file | about 118 MB (plan: 118 MB; vocabulary 250,002 x 384 = about 96 M of about 118 M parameters) | 110 to 125 MB = matches. Far smaller or bigger = Claude investigates |
+| INT8 model file | about 118 MB (plan: 118 MB; embedding table 250,037 x 384 = about 96 M of about 118 M parameters) | 110 to 125 MB = matches. Far smaller or bigger = Claude investigates |
 | Tokenizer files | `tokenizer.json` 17.1 MB, `sentencepiece.bpe.model` 5.07 MB (plan: "5.07 se 17.1 MB") | exact bytes are recorded; the app needs only one of the two |
 | Whole e5 in the app (C4, Smart Pack) | about 127 to 145 MB = 118 MB model + 5.07 to 17.1 MB tokenizer + about 4 to 10 MB runtime. "Not measured" in the plan | your numbers replace the guess for the first two parts |
 | Trimmed e5 (C3) | about 25 to 30 MB, ASSUMPTION, only possible by cutting the vocabulary | this runbook does NOT test C3; it only gives the full-size baseline |
@@ -261,17 +261,23 @@ Send back: the file `C:\e5work\results.json` itself (attach it in the chat), plu
 
 After this, do **not** delete `C:\e5work`. Claude may ask for a repeat run later (for example on battery or with the other CPU mode), using the same folder.
 
-### Step 11 (optional, later; P0-1 CPU-training time; owner-timed on the HP EliteBook; added 1 Dec 2026, not yet run)
+### Step 11 (P0-1 CPU-training time; owner-timed on the HP EliteBook; script written 1 Dec 2026, NOT yet run on Windows)
 
-Roman Urdu: Ye step abhi nahi karna. Jab Claude chhoti training file (`train_time.py`) de, tab aap laptop par waqt naapenge ("is CPU par training ho sakti hai ya nahi").
+Roman Urdu: Is step mein laptop par ek chhoti, tay-shuda training ka waqt naapa jata hai ("is CPU par training ho sakti hai ya nahi"). Aap ko kuch type nahi karna: sirf ek double-click.
 
-Why it is not a full step yet: no training-time script exists, and an untested script is not put in this runbook. Claude writes `train_time.py` (invented sentences only, no network, a fixed small number of epochs) and checks it before it is given to you. What you will do then, same conditions as step 9 (charger plugged in, other programs closed, nothing else touched while it runs):
+What it is: pack v2 (files `run_train_time.bat`, `run_train_time.ps1`, `train_time.py`, next to `run_e5.bat` v2; Claude hands them to you; keep them all in one folder). Run `run_e5.bat` (v2) first, because it makes the Python room, the packages and the model folder; this step only reuses them. What `train_time.py` does (invented sentences only, made by the script with seed 313, never printed, never saved):
 
-```
-Measure-Command { .\e5env\Scripts\python.exe train_time.py } | Select-Object TotalMinutes
-```
+- A) loads the fp32 e5-small files (`models\e5_hf`);
+- B) embeds 3,000 sentences with PyTorch (sentences per second; this is the cost of turning training rows into numbers);
+- C) trains two small classifier heads (one Linear layer, one 256-unit MLP) on those embeddings, 20 epochs each;
+- D) fine-tunes the e5 model itself for 60 steps of 16 sentences (2 epochs of 480 sentences; word-embedding table frozen, AdamW, lr 2e-5), takes the median step time and projects one epoch over 10,000 and over 50,000 rows;
+- notes the RAM of the program and the total minutes. A safety stop skips later parts after 20 minutes.
 
-Send back: the `TotalMinutes` number, the number of epochs the script prints, and the peak RAM it prints (if it prints none: Task Manager, Performance, Memory, the highest value you saw). Run it once on the charger; Claude may ask for one more run on battery. The result answers one question only: how many minutes one fixed small training run takes on this laptop, so the plan can say yes or no to training on this CPU. It is a timing, not an accuracy test.
+Conditions (same as step 9): charger plugged in, other programs closed, nothing else touched while it runs, do not click inside the black window. No internet is used (switched off inside the script). It reads only the model folder; it writes `train_results.json` and `train_time_log.txt` in `C:\Users\<you>\e5work` and puts ONE copy, `e5_train_results.json`, into Downloads (Explorer opens with it selected). It never overwrites a different file there (it then adds a date-time to the name), and if Downloads is synced to OneDrive it copies nothing and opens the e5work folder instead. The pack scans the file for your user name, PC name and folder paths before it does so.
+
+Send back: `e5_train_results.json` (attach it in the chat from the laptop's Claude app) and a photo of the last screen (the lines "A)", "B)", "C)", "D)", `TotalMinutes`, epochs, peak RAM). Run it once on the charger; Claude may ask for one more run on battery. The result answers one question only: how many minutes small fixed training runs take on this laptop (embedding rows, head training, full fine-tuning), so the plan can say yes or no to training on this CPU. It is a timing, not an accuracy test, and there is no pass limit written for it.
+
+Tested here on Linux only (2 cores): the script ran end to end on a random-weight BERT with the same shape as e5-small (12 layers, 384 numbers, the same 250,037-word table size; real weights could not be downloaded on Claude's test machine), and on a tiny stand-in; the Windows `.ps1` was checked by a syntax parser and by reading, not run on Windows.
 
 ## 3. The script (copy all of it into Notepad in step 8)
 
