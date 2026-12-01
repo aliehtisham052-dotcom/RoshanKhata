@@ -115,8 +115,8 @@ The student's OTHER bucket (not money) comes from K3, K4 and K5. Owner decides [
    never do; only a mistake's class does [V: label schema section 2].
 4. Every pool row passes the existing gate before training: exact and near (3-gram Jaccard >= 0.80) against heldout, owner,
    review and sealed sets (`hudhud_cycle.py gate --sealed DIR`, run by the owner on his PC) [V: docs/hudhud-training-cycle.md].
-   **Blocker:** the sealed reader takes the wrong column today, so a pass proves nothing until it reads `sentence` by name
-   [V: test-a doc section B]. No training claim before that fix.
+   **Closed 1 Dec 2026:** the sealed reader now takes `sentence` by header name (`hudhud_sets.sealed_records`, tests in scripts/test_hudhud_testa_eval.py);
+   the gate's pass is meaningful again. (Was: the reader took the wrong column; [V: test-a doc section B].)
 5. Plan says char 5-gram Jaccard (brief section 7, custody paragraph), code uses char 3-grams (`_grams`, `NEAR_JACCARD` 0.80).
    At the same 0.80 the 3-gram rule is stricter: on today's sets it flags 744 cross-set pairs vs 514 for 5-grams (train x
    heldout 94 vs 31), and every 5-gram pair is also a 3-gram pair (0 missed, 230 extra) [V: review run of 30 Nov, the code's

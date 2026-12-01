@@ -14,8 +14,13 @@ meanings" (training-data plan, scope note after D25). Facts below were counted f
 ## 2. Proposed definition
 
 - Money direction (4 meanings, fixed by the brief and the label map):
-  `entry_gave` (shop handed money, a fact), `entry_got` (shop received money, a fact), `to_get` (what the shop will get),
-  `to_give` (what the shop will give).
+  `entry_gave` (shop handed money, a fact), `entry_got` (shop received money, a fact), `to_get` (the READ question "what will
+  the shop get", i.e. "how much do customers owe me in total", "kitna lena hai?"), `to_give` (the READ question "what will the
+  shop give", "kitna dena hai?").
+  Note of 1 Dec 2026 (D36a, decisions-01dec2026.md; clarification only, no change of option A): `to_get` and `to_give` are
+  QUESTIONS in the bank (e.g. bank.tsv lines 157-163 [V]), so in the pilot they carry transaction_status QUESTION. A STATEMENT of an
+  owing ("{N} se 500 lene hain", "{N} ko 500 dene hain") is NOT `to_get`/`to_give`: its meaning is KOI NAHI (no draft entry
+  opens) and its transaction_status is FUTURE.
   Bank rows (all 9 languages): 207, 207, 205, 206. The earlier measured Roman Urdu + English money-direction total is 182.
 - Payment intent (proposal): the question "is this sentence a payment that happened, a promise, a refusal, a condition or an
   ask?". The label schema already holds this as the field `transaction_status`

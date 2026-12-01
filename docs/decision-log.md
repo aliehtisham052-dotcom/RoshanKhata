@@ -46,4 +46,5 @@ report revenue") are a separate list that happens to share the letter; they are 
 | D33 | 1 Dec 2026, 06:57 | RS-02/10/13/16 do not block G0 (RS-02 by D25; the other three are not training sources and stay on the release backlog). | docs/decisions-01dec2026.md | 12 *(read)* |
 | D34 | 1 Dec 2026, 07:12 | Owner read relabel rules 1-5 and said yes: the rule list is a person-approved basis for the bank's money-direction labels (D25a). Rule 6 stays open. | docs/decisions-01dec2026.md | 3 *(read)* |
 | D35 | 1 Dec 2026, 07:12 | Owner said yes to pushing the local commits (kmp-desktop-16, 7eeb7da..69338f1) for the CI counts, and to a draft reply on the Anthropic ticket (he sends it). | docs/decisions-01dec2026.md | 0 *(read)* |
+| D36 | 1 Dec 2026, 07:45 | to_get/to_give stay READ questions (owing statements = KOI NAHI + FUTURE); K2 rows = claude-input + label=owner; per-frame cap min(60, 5%); K3/K4 source verdicts (Hinglish TOP dropped, MASSIVE out-of-scope only, Dakshina/UCI lexicon-only); K2 runs only through hudhud_cycle.sh with the sealed/reserve/generative folders. | docs/decisions-01dec2026.md | 5 *(read)* |
 
