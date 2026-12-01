@@ -5,6 +5,21 @@ every data-related thing the app answers, with Claude proposing the order. Tags:
 ASSUMPTION. Paths: `H` = shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt, `AB` = .../AnswerBook.kt,
 `AF` = .../AnswerFacts.kt, `AG` = .../AnswerGate.kt (same folder). Row counts come from the bank (shared/src/jvmSharedTest/resources/hudhud/bank.tsv).
 
+## Parallel plan (v2), 1 Dec 2026 - read this first
+
+The owner's direction (1 Dec 2026): cover every data-related meaning (these 65 plus `name_story` and `who_owes_least`) as one
+complete plan run in PARALLEL workstreams, not one skill at a time. The full plan is
+**docs/parallel-plan-all-meanings-01dec2026.md** (PROPOSED). What changes here:
+
+- **SUPERSEDED:** the "wave" column, the "Wave reasoning" list and section 3's wave table (CR-ALL-1) as a WORK ORDER. Work on
+  every group starts now, in workstreams with non-overlapping file sets (docs and tooling only until G0 is signed).
+- **KEPT:** every table in this file (meanings, risk, entity, gate notes, label basis, the facts of section 1, the limits of
+  section 2). The waves are now six meaning GROUPS (M, P, S, K, I, T; parallel plan section 1), and section 3's entry
+  conditions survive as each group's SAFETY gates before it may ship (parallel plan section 3), not as a queue.
+- **Unchanged constraints:** no training or data generation before G0; D25 (Claude text input only, labels by rule or human,
+  an Apache-2.0 open-weight model may only propose with a human check); D40 seven hard zeros; sealed exams by non-Claude
+  writers; Anthropic scope covers the money classifier only (section 2 point 1).
+
 ## Definitions used in the table
 
 - Area: money entries, party info, sales, stock/goods, cheques, staff, shop/app info, small talk, actions.
@@ -93,7 +108,7 @@ ASSUMPTION. Paths: `H` = shared/src/jvmSharedMain/kotlin/com/innovation313/rosha
 Totals: A 13 (4 in pilot), B 19, C 33. Waves: W1 4, W2 9, W3 9, W4 13, W5 17, W6 13 = 65. VERIFIED with the `awk` line in
 section 1 (re-run after writing this file).
 
-### Wave reasoning (one line each)
+### Wave reasoning (one line each) - SUPERSEDED as a work order by "Parallel plan (v2)" above; kept as the risk reasoning per group
 
 - W1 (pilot, decided D27): money direction is where a wrong label is a hard zero; tightest fit to the scope asked of Anthropic.
 - W2 (class A reads about one party): next highest harm (wrong person or wrong side is said aloud, and `party_balance` has no gate);
@@ -147,6 +162,10 @@ docs/hudhud-label-map.tsv, and prints per meaning: bank rows, action, figure, sc
    proved for `party_balance`, which is ungated by design).
 
 ## 3. Proposal: change request wording for the owner (PROPOSED, not decided)
+
+SUPERSEDED (1 Dec 2026) as a sequence by CR-ALL-2 in docs/parallel-plan-all-meanings-01dec2026.md: the "step by step, in
+waves" and "Each wave starts only when" wording below no longer orders the work; the table's right column is read as the
+safety conditions a group must meet before it SHIPS.
 
 > CR-ALL-1 (PROPOSED). The offline assistant's learnt sense is widened, step by step, from the pilot's 4 money meanings to all
 > 65 meanings of the label files, in waves W1-W6 as in this document. Each wave starts only when its entry conditions below are
