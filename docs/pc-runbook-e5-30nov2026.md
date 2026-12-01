@@ -1,7 +1,7 @@
 # PC runbook: multilingual-e5-small on your laptop (30 Nov 2026)
 
 For P0 tasks 1 and 8 of the kickoff brief (plan section 9, outside the repo). Docs only: nothing in the app changes.
-Not covered here (still open): P0-1's "can we train on this CPU" timing, and peak RAM; both need a later run.
+Not covered here (still open): P0-1's "can we train on this CPU" timing, and RAM while training; both need a later run. (RAM while the model answers one sentence IS measured in step 9.)
 You do 10 small steps on your HP EliteBook (Windows). After each step, send Claude **"ho gaya"** (or a screenshot of what
 you see) and wait for the next step. If anything looks wrong, stop and send a screenshot of the red text. Do not guess.
 
@@ -93,7 +93,7 @@ pip 24.3.1 from C:\Users\...\site-packages\pip (python 3.12)
 
 - Python 3.11, 3.12 or 3.13: good, go to step 3.
 - Python 3.9, 3.10 or 3.14: do not go on; send the screenshot (Claude decides).
-- Message "Python was not found" or the Microsoft Store opens: Python is not installed. Do **Step 2b** below, then repeat this step.
+- Message "Python was not found" or the Microsoft Store opens: type `py --version` and press Enter. If that prints a good version (3.11, 3.12 or 3.13), Python is installed: in step 3 type `py` in place of `python` in the first line only, and tell Claude. If `py` also fails, Python is not installed: do **Step 2b** below, then repeat this step.
 
 Send back: a **screenshot of these two lines** (or "Python was not found").
 
@@ -110,18 +110,21 @@ Send back: the screenshot from step 2.
 
 ### Step 3: make a private Python room (virtual environment) and set two switches
 
-Roman Urdu: Hum is kaam ke packages aik alag "kamray" (e5env) mein rakhte hain taake aap ke PC ka baaqi Python kharab na ho; do switches bhi on karte hain (Hugging Face ko usage ka data na jaye).
+Roman Urdu: Hum is kaam ke packages aik alag "kamray" (e5env) mein rakhte hain taake aap ke PC ka baaqi Python kharab na ho; teen switches bhi on karte hain (Hugging Face ko usage ka data na jaye, aur Urdu/ajeeb huroof ki ghalti na aaye).
 
 ```
 python -m venv e5env
 .\e5env\Scripts\python.exe -m pip install --upgrade pip
 $env:HF_HUB_DISABLE_TELEMETRY = "1"
 $env:HF_HUB_DISABLE_SYMLINKS_WARNING = "1"
+$env:PYTHONUTF8 = "1"
 ```
 
-You should see: no red text. The `pip install --upgrade pip` line prints `Successfully installed pip-...` or says "Requirement already satisfied". The two `$env:` lines print nothing; that is correct.
+You should see: no red text. The `pip install --upgrade pip` line prints `Successfully installed pip-...` or says "Requirement already satisfied". The three `$env:` lines print nothing; that is correct (`PYTHONUTF8` stops odd-letter errors in the PowerShell window).
 
-Important: the two `$env:` switches work **only in this window**. If you close PowerShell and open it again later, type `cd C:\e5work` and paste the two `$env:` lines again before steps 4 to 8.
+Important: the three `$env:` switches work **only in this window**. If you close PowerShell and open it again later, type `cd C:\e5work` and paste the three `$env:` lines again before steps 4 to 9.
+
+Also, before step 9: on the laptop, Settings, System, Power, set "Power mode" to **Best performance** (plugged in). Names may differ a little; if you cannot find it, skip it and tell Claude.
 
 If PowerShell says that running scripts is disabled: you did not need any activation here (we never "activate" the room), so check that you pasted exactly the lines above and send a screenshot.
 
@@ -132,10 +135,10 @@ Send back: **"ho gaya"**.
 Roman Urdu: Ab zaroori packages install honge (ONNX export, ONNX Runtime, PyTorch, tokenizer). Ye 5 se 20 minute le sakta hai aur bada download hai; window band mat karna.
 
 ```
-.\e5env\Scripts\python.exe -m pip install "optimum-onnx[onnxruntime]" transformers torch sentencepiece huggingface_hub numpy
+.\e5env\Scripts\python.exe -m pip install --retries 10 --default-timeout 100 "optimum-onnx[onnxruntime]" transformers torch sentencepiece huggingface_hub numpy
 ```
 
-You should see: many lines of "Downloading ..." and "Collecting ...", then a last line starting with `Successfully installed` that lists many names, including `optimum-onnx`, `onnxruntime`, `torch`, `transformers`. (Downloads about 1 GB: ASSUMPTION.) Red text in the middle that starts with "WARNING" is usually harmless; red text that ends with `ERROR:` is not.
+You should see: many lines of "Downloading ..." and "Collecting ...", then a last line starting with `Successfully installed` that lists many names, including `optimum-onnx`, `onnxruntime`, `torch`, `transformers`. (Downloads about 1 GB: ASSUMPTION.) Red text in the middle that starts with "WARNING" is usually harmless; red text that ends with `ERROR:` is not. If it stops with a "timed out" or "ProxyError" or "SSL" message, your internet or antivirus cut it: run the same line once more (it continues where it stopped).
 
 Send back: **"ho gaya"** if the last line says `Successfully installed`; otherwise a screenshot of the **last 15 lines**.
 
@@ -208,7 +211,7 @@ notepad e5_check.py
 (Get-Content e5_check.py).Count
 ```
 
-You should see: the first command prints nothing; the second prints a number close to **371** (the original has 371 lines; a difference of a few lines is OK, Notepad may add or drop a blank line). A `SyntaxError` means something was cut or changed while pasting: send a screenshot.
+You should see: the first command prints nothing; the second prints a number close to **462** (the original has 462 lines; a difference of a few lines is OK, Notepad may add or drop a blank line). A `SyntaxError` means something was cut or changed while pasting: send a screenshot. If it says `can't open file` or you see `e5_check.py.txt` in `dir`, Notepad saved it with the wrong name: send a screenshot.
 
 Send back: the **number** that the second command printed (and "ho gaya").
 
@@ -225,18 +228,22 @@ You should see (the numbers will be yours), printed one after another:
 ```
 int8 model: 118.xx MB
 tokenizer.json: 17.1 MB, sentencepiece.bpe.model: 5.07 MB
-tokenizer parity (20 fixed): 20 of 20 same
-speed pass 2: median NN.N ms, p95 NN.N ms (end to end)
+tokenizer parity (20 fixed): 20 of 20 same (fast vs exported)
+tokenizer parity (20 fixed): 20 of 20 same (fast vs slow SentencePiece)
+speed pass 1: median NN.N ms, p95 NN.N ms (end to end, 1 sentence at a time)
+speed pass 2: median NN.N ms, p95 NN.N ms (end to end, 1 sentence at a time)
+speed one CPU thread: median NN.N ms, p95 NN.N ms (end to end, 1 sentence at a time)
+RAM of this program: before model NNN MB, after speed test NNN MB, peak NNN MB
 
 DONE. Result file: results.json
 ```
 
 - It may print a few harmless lines from `transformers` first.
-- If it says `MISSING PACKAGES: ...`: step 4 did not finish; send a screenshot.
-- If it prints "Some parts had errors": that is still fine, the errors are written inside `results.json`; just continue.
+- If it says `MISSING OR BROKEN PACKAGES: ...` or `FOLDER NOT FOUND: ...`: a step before did not finish, or you are not in `C:\e5work`; send a screenshot.
+- If it prints "Some parts had errors": the error lines are printed under it (and also saved in `results.json`); send a screenshot of them, then still do step 10.
 - Do not touch the laptop for the 1 to 5 minutes (a busy laptop gives slower, noisy times).
 
-What the script does, in plain words: it measures the files you made, tokenizes 20 fixed invented sentences with the Hugging Face tokenizer and with the tokenizer saved next to the exported model, and compares the token numbers; then it embeds 1,000 generated invented sentences one by one (like a phone answering one question), twice, and notes median and p95; it also embeds them in groups of 32, and compares INT8 against fp32 on the 20 sentences.
+What the script does, in plain words: it measures the files you made, tokenizes 20 fixed invented sentences with the Hugging Face tokenizer and with the tokenizer saved next to the exported model, and compares the token numbers; then it warms up on 40 sentences (not counted), embeds 1,000 generated invented sentences one by one (like a phone answering one question), twice, and notes median and p95; it repeats 300 of them with only one CPU thread (closer to a cheap phone); it embeds them in groups of 32; it notes how much memory (RAM) its own program uses; and it compares INT8 against fp32 on the 20 sentences. It makes **no internet connection** (it is switched off inside the script; the only download in this whole runbook is step 5 and the `pip` lines of step 4). It prints only counts and times, never a sentence.
 
 Send back: a **screenshot of the printed lines**.
 
@@ -248,7 +255,7 @@ Roman Urdu: Aakhri step: `results.json` (chhoti file, koi personal data nahi) mu
 notepad results.json
 ```
 
-What is inside: Python and package versions, the CPU model name and Windows version, file names and sizes, token counts, timings. **No** PC name, no user name, no folder paths, no sentences from your shop or customers (the 20 + 1,000 sentences are invented by the script and not saved in the file). Check it yourself in Notepad if you wish.
+What is inside: Python and package versions, the CPU model name and Windows version, file names and sizes, token counts, timings, RAM figures. **No** PC name, no user name, no folder paths, no sentences from your shop or customers (the 20 + 1,000 sentences are invented by the script and not saved in the file). Check it yourself in Notepad if you wish.
 
 Send back: the file `C:\e5work\results.json` itself (attach it in the chat), plus one line: "ho gaya".
 
@@ -278,22 +285,32 @@ import statistics
 import sys
 import time
 
+# Hard guarantee: no network call from this script (the model files are
+# already on disk; nothing is downloaded or sent from here).
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
+
 # Imports are guarded, so this file also compiles and starts on a PC
-# where a package is missing (it then says which package to install).
+# where a package is missing or broken (it then says which one).
+IMPORT_ERR = {}
 try:
     import numpy as np
-except ImportError:
+except Exception as _e:
     np = None
+    IMPORT_ERR["numpy"] = _e
 try:
     import onnxruntime as ort
-except ImportError:
+except Exception as _e:
     ort = None
+    IMPORT_ERR["onnxruntime"] = _e
 try:
     from transformers import AutoTokenizer
-except ImportError:
+except Exception as _e:
     AutoTokenizer = None
+    IMPORT_ERR["transformers"] = _e
 
-SCRIPT_VERSION = "1.0"
+SCRIPT_VERSION = "1.1"
 PREFIX = "query: "  # e5 needs this prefix (model card)
 
 # 20 fixed, invented sentences. Urdu-script ones are written as escapes
@@ -398,8 +415,48 @@ def find_model(folder, prefer_quant):
     return cands[0]
 
 
-def make_session(path):
+def ram_mb():
+    """(current, peak) memory of THIS process in MB, or (None, None)."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+
+            class PMC(ctypes.Structure):
+                _fields_ = [("cb", wintypes.DWORD),
+                            ("PageFaultCount", wintypes.DWORD),
+                            ("PeakWorkingSetSize", ctypes.c_size_t),
+                            ("WorkingSetSize", ctypes.c_size_t),
+                            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                            ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                            ("PagefileUsage", ctypes.c_size_t),
+                            ("PeakPagefileUsage", ctypes.c_size_t)]
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.GetCurrentProcess.restype = wintypes.HANDLE
+            k32.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(PMC), wintypes.DWORD]
+            k32.K32GetProcessMemoryInfo.restype = wintypes.BOOL
+            pmc = PMC()
+            pmc.cb = ctypes.sizeof(PMC)
+            if not k32.K32GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb):
+                return None, None
+            return round(pmc.WorkingSetSize / 1e6, 1), round(pmc.PeakWorkingSetSize / 1e6, 1)
+        cur = peak = None
+        with open("/proc/self/status") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    cur = round(int(line.split()[1]) / 1000.0, 1)
+                elif line.startswith("VmHWM:"):
+                    peak = round(int(line.split()[1]) / 1000.0, 1)
+        return cur, peak
+    except Exception:
+        return None, None
+
+
+def make_session(path, threads=0):
     so = ort.SessionOptions()
+    so.intra_op_num_threads = threads  # 0 = ONNX Runtime default (all cores)
     return ort.InferenceSession(path, sess_options=so, providers=["CPUExecutionProvider"])
 
 
@@ -471,9 +528,19 @@ def main():
     if AutoTokenizer is None:
         missing.append("transformers")
     if missing:
-        print("MISSING PACKAGES: " + ", ".join(missing))
-        print("Go back to the install step of the runbook and run it again.")
+        print("MISSING OR BROKEN PACKAGES: " + ", ".join(missing))
+        for k, v in IMPORT_ERR.items():
+            print("  %s: %s" % (k, clean(v)[:200]))
+        if "onnxruntime" in IMPORT_ERR:
+            print("If it says DLL load failed: install the free Microsoft 'Visual C++ Redistributable' (x64), then run this again.")
+        print("Otherwise go back to the install step (step 4) of the runbook and run it again.")
         return 2
+
+    for label, folder in (("hf-dir (step 5)", args.hf_dir), ("fp32-dir (step 6)", args.fp32_dir),
+                          ("int8-dir (step 7)", args.int8_dir)):
+        if not os.path.isdir(folder):
+            print("FOLDER NOT FOUND: %s  -> %s . Did you start from C:\\e5work, and did that step finish?" % (label, folder))
+            return 3
 
     res = {"script_version": SCRIPT_VERSION, "errors": {}}
 
@@ -525,7 +592,10 @@ def main():
             "sentencepiece_model_mb": mb(tok_hf.get("sentencepiece.bpe.model") or 0),
         }
         res["sizes"] = sizes
-        print("int8 model: %s MB" % sizes["summary"]["int8_model_mb"])
+        if sizes["summary"]["int8_model_mb"] is None:
+            print("int8 model: NOT FOUND (step 7 did not finish)")
+        else:
+            print("int8 model: %s MB" % sizes["summary"]["int8_model_mb"])
         print("tokenizer.json: %s MB, sentencepiece.bpe.model: %s MB" % (
             sizes["summary"]["tokenizer_json_mb"], sizes["summary"]["sentencepiece_model_mb"]))
     except Exception as e:
@@ -548,7 +618,7 @@ def main():
         i2 = tok_ex_obj(b1000)["input_ids"]
         bad1000 = [i for i in range(len(b1000)) if i1[i] != i2[i]]
         par = {
-            "compared": "HF download folder tokenizer vs tokenizer saved next to the exported ONNX",
+            "compared": "fast tokenizer of the HF download folder vs tokenizer saved next to the exported ONNX; and vs the slow SentencePiece tokenizer of the HF folder",
             "fixed_20_same": len(a) - len(bad20),
             "fixed_20_total": len(a),
             "fixed_20_mismatch_index": bad20,
@@ -558,7 +628,7 @@ def main():
         }
         # extra: slow SentencePiece tokenizer (closest to what a phone would use)
         try:
-            tok_slow = AutoTokenizer.from_pretrained(args.fp32_dir, use_fast=False,
+            tok_slow = AutoTokenizer.from_pretrained(args.hf_dir, use_fast=False,
                                                      local_files_only=True)
             ids_s = tok_slow(a)["input_ids"]
             bad_s = [i for i in range(len(a)) if ids_a[i] != ids_s[i]]
@@ -567,7 +637,12 @@ def main():
         except Exception as e:
             par["slow_sentencepiece_note"] = "not run: " + clean(e)
         res["tokenizer_parity"] = par
-        print("tokenizer parity (20 fixed): %d of %d same" % (par["fixed_20_same"], len(a)))
+        print("tokenizer parity (20 fixed): %d of %d same (fast vs exported)" % (par["fixed_20_same"], len(a)))
+        if "slow_sentencepiece_fixed_20_same" in par:
+            print("tokenizer parity (20 fixed): %d of %d same (fast vs slow SentencePiece)" % (
+                par["slow_sentencepiece_fixed_20_same"], len(a)))
+        else:
+            print("slow SentencePiece check: not run (reason is inside results.json)")
     except Exception as e:
         res["errors"]["tokenizer_parity"] = clean(e)
 
@@ -577,9 +652,11 @@ def main():
             raise RuntimeError("no .onnx file found in the int8 folder")
         if tok_hf_obj is None:
             raise RuntimeError("tokenizer did not load, see tokenizer_parity error")
+        ram_before, _ = ram_mb()
         t0 = time.perf_counter()
         sess = make_session(int8_path)
         load_ms = (time.perf_counter() - t0) * 1000.0
+        ram_loaded, _ = ram_mb()
         for s in FIXED_20 + sentences_1000[:20]:  # warm-up, not counted
             embed(sess, tok_hf_obj, [s])
         passes = [time_pass(sess, tok_hf_obj, sentences_1000) for _ in range(2)]
@@ -588,17 +665,36 @@ def main():
             embed(sess, tok_hf_obj, sentences_1000[i:i + 32])
         batch_s = time.perf_counter() - t0
         vec = embed(sess, tok_hf_obj, FIXED_20[:1])
+        ram_after, ram_peak = ram_mb()
+        lens = sorted(len(x) for x in tok_hf_obj([PREFIX + t for t in sentences_1000])["input_ids"])
+        # same model, but only ONE CPU thread (closer to a cheap phone)
+        sess1 = make_session(int8_path, 1)
+        for s in sentences_1000[:10]:  # warm-up, not counted
+            embed(sess1, tok_hf_obj, [s])
+        one_thread = time_pass(sess1, tok_hf_obj, sentences_1000[:300])
+        del sess1
         res["speed_int8"] = {
             "provider": "CPUExecutionProvider",
+            "threads_default_pass": "ONNX Runtime default (all cores), logical cpus = %s" % os.cpu_count(),
             "model_load_ms": round(load_ms, 1),
             "embedding_dim": int(vec.shape[1]),
+            "tokens_per_sentence_median": lens[len(lens) // 2],
+            "tokens_per_sentence_max": lens[-1],
             "batch_size_1_pass_1": passes[0],
             "batch_size_1_pass_2": passes[1],
+            "batch_size_1_one_thread_300_sentences": one_thread,
             "batch_32_total_seconds_for_1000": round(batch_s, 2),
-            "note": "PC numbers only; a phone will be slower",
+            "ram_mb_before_model_load": ram_before,
+            "ram_mb_after_model_load": ram_loaded,
+            "ram_mb_after_speed_test": ram_after,
+            "ram_mb_peak_whole_process_so_far": ram_peak,
+            "note": "PC numbers only; a phone will be slower. RAM = this Python process (includes Python and tokenizer, so the model's own share is about after_speed_test minus before_model_load)",
         }
-        print("speed pass 2: median %s ms, p95 %s ms (end to end)" % (
-            passes[1]["end_to_end_ms_median"], passes[1]["end_to_end_ms_p95"]))
+        for k, p in (("pass 1", passes[0]), ("pass 2", passes[1]), ("one CPU thread", one_thread)):
+            print("speed %s: median %s ms, p95 %s ms (end to end, 1 sentence at a time)" % (
+                k, p["end_to_end_ms_median"], p["end_to_end_ms_p95"]))
+        print("RAM of this program: before model %s MB, after speed test %s MB, peak %s MB" % (
+            ram_before, ram_after, ram_peak))
     except Exception as e:
         res["errors"]["speed_int8"] = clean(e)
 
@@ -622,7 +718,9 @@ def main():
     print("")
     print("DONE. Result file: " + args.out)
     if res["errors"]:
-        print("Some parts had errors (they are written inside the file, that is fine).")
+        print("Some parts had errors (also written inside the file). Send a screenshot of these lines:")
+        for k, v in res["errors"].items():
+            print("  ERROR in %s: %s" % (k, v[:200]))
     return 0
 
 
@@ -640,6 +738,10 @@ if __name__ == "__main__":
 | Step 6 `ModuleNotFoundError: No module named '...'` | screenshot; Claude gives the one `pip install` line for that name |
 | Step 6 or 7 says out of memory or disk full | free about 5 GB on C: and run the same line again; else screenshot |
 | Step 9 shows a very high median (over 200 ms) | close other programs, plug in the charger, run step 9 once more; send both screenshots |
+| `DLL load failed` (onnxruntime) | the free Microsoft "Visual C++ Redistributable (x64)" is missing: send a screenshot, Claude gives the official link |
+| An error with a very long file path, or "No such file or directory" during step 4 | send a screenshot (Windows long-path setting; Claude gives the fix) |
+| Antivirus pops up or deletes a file while installing | do not turn the antivirus off yourself; send a screenshot |
+| `pip` says "not recognised" | never type plain `pip`; always use the full `.\e5env\Scripts\python.exe -m pip ...` line from step 4 |
 | `$env:` lines forgotten after closing PowerShell | harmless; only Hugging Face usage statistics and a warning come back |
 
 ## 5. Sources checked (30 Nov 2026)
@@ -654,5 +756,6 @@ if __name__ == "__main__":
 - huggingface_hub: `https://huggingface.co/docs/huggingface_hub/guides/download` and `.../package_reference/environment_variables`.
 - Plan numbers: `Kickoff_Brief_Chatbot_Training_30Nov2026.md`, section 5, lines 211 to 250.
 
-The script was syntax-checked with `python3 -m py_compile` and smoke-tested in the sandbox on a tiny stand-in model and tokenizer
-(sandbox cannot reach huggingface.co). It has **not** been run with the real e5 files: that is what steps 4 to 9 are for.
+The script was syntax-checked with `python3 -m py_compile` and smoke-tested in the sandbox (Linux, Python 3.13, transformers 5.x, onnxruntime 1.32) on a tiny stand-in model and tokenizer
+(sandbox cannot reach huggingface.co), also with all network calls forced to fail (it still ran), and with a missing folder, a missing onnxruntime and a missing int8 file (each gives a clear message). It has **not** been run on Windows or with the real e5 files: that is what steps 4 to 9 are for.
+The Windows RAM reading (`GetProcessMemoryInfo` through `ctypes`) is untested on Windows; if the RAM numbers come out as `None`, Claude reads RAM from Task Manager in a later run. The optimum 2.1 / transformers below 4.58 combination is also untested here.
