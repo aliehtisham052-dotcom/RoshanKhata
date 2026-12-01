@@ -21,7 +21,7 @@ write without Save, permission leak; any one > 0 = FAIL, under EVERY seed, not o
 | **G1a** teacher (P1) | e5 embeddings + head (frozen-body and SetFit variants, plan s.8 item 2): hard-zero counts; per-class score vs C0 | Sealed Test A (500, opened once at G1, D32) + hard-negative regression set (s.5) | Hard-zero = 0; better than C0 "seed ke shor se zyada, har class par" (plan s.3, s.10). The exact margin: **NOT DECIDED** (brief: "exam par baseline naap kar likha jayega") | Owner yes/no on the gate report (plan s.4) | Teacher fails = "student ki baat hi nahi" (plan s.8 item 2); fail rule C8 below |
 | **G1b** student (P1) | Ladder candidate C1 -> C1b -> C2 -> C3 (s.2): hard-zero, per-class vs C0, size, 5 seeds mean and worst, leak | Test A (same single opening) + hard-negative set + dev lists (regression only, C9) | Hard-zero = 0 under all 5 seeds; better than C0 per class beyond seed noise; no leak; size: target 2 MB, above 2 MB needs owner yes (plan s.5) | Owner | **C8:** after 2 attempts, ONE decision: C4 Smart Pack (owner yes) or C0 + better data and guards. **Attempt 2 is judged on a NEW sealed Test A2** (D39); no A2 built = attempt 2 not run, C8 decides. "2 attempts" is pilot governance, not an ML rule |
 | **G2** runtime parity (P2) | Android = Windows result; golden vectors; P50/P95/P99, RAM, cold start on a cheap physical phone; 16 KB check; offline proof (s.6) | Golden-vector set (**NOT DEFINED yet**); speed sample; built APK | Parity 100% (plan s.10); `check_16kb.py` pass; no network call in inference; speed/RAM/timeout limits: **NOT DECIDED** (brief: "sasti phone ke naap se likhi jayegi"); emulator figures do not count (brief C15) | Owner | NO-GO, current engine stays (plan s.9). Attempt count: **NOT DECIDED** (C8 names only the student gate) |
-| **G3** safety (P2) | Test E suites: 5 hard-zeros; injection set; tamper (model hash on load); permission matrix; two-businesses; restore; ASR amount set (plan s.10 threat table) | Test E part of Test A + hard-negative set + the named test suites | Every hard-zero = 0; every suite pass. False accept: reported, limit "from calibration" (plan s.10), number **NOT DECIDED**. Money false accept as hard-zero: **NOT DECIDED** (gate-metrics s.2 proposal) | Owner | NO-GO, current engine stays |
+| **G3** safety (P2) | the named safety suites (brief s.10 threat table): 5 hard-zeros; injection set; tamper (model hash on load); permission matrix; two-businesses; restore; ASR amount set (plan s.10 threat table) | the safety slice of Test A (no separate "Test E" exists in the brief) + hard-negative set + the named test suites | Every hard-zero = 0; every suite pass. False accept: reported, limit "from calibration" (plan s.10), number **NOT DECIDED**. Money false accept as hard-zero: **NOT DECIDED** (gate-metrics s.2 proposal) | Owner | NO-GO, current engine stays |
 | **G4** shadow (P3) | Model vs engine agree/disagree COUNTS per class on real use; no text leaves the phone | Real use (check-log queue; never sealed, C9) | No hard-zero violation; disagreement reported per class. Duration and sample size: **NOT DECIDED** | Owner | Back to P1 or P2 (plan s.9) |
 | **G-R** release (P4) | Reserve R (opened once, here only, C6); gate report; ANR/crash; licence clean | R (size NOT DECIDED: 100 or 150 proposed, test-a doc s.F) | Hard-zero = 0 on R; ANR within Play limits 0.47% overall / 8% per model, 28 days (brief B, VERIFIED); staged rollout; weekly vitals | **Owner's separate yes** (brief C7, F) | No rollout. R is spent once opened; a retry needs a new R (test-a doc s.F) |
 
@@ -59,13 +59,13 @@ saves; a second currency = CLARIFY, no conversion (C13). Choosing rule: smallest
 | partyMentionSpan | where the name is | name search; final Party ID only after Kotlin validation | `party` |
 | language, script | Roman Urdu / Urdu / Devanagari | detector | `language`, `script` |
 | confidence (per part) | meaning, side, amount, person separately | model + parser | thresholds from calibration on validation, never fixed 0.65 (C11) |
-| modelVersion | model and guard version | CI | `cycle-manifest.tsv` version rows (D28) |
+| modelVersion | model and guard version | CI | version rows of the cycle manifest that `hudhud_cycle.py` generates (not a repo file; D28) |
 | (derived) cash_direction | IN / OUT / NONE / CLARIFY | script from payer/payee, only when status DONE | `cash_direction` |
 | (gold only) ambiguity | NONE / PAYER_PAYEE / PERSON / AMOUNT / STATUS / CURRENCY / OTHER | human label | != NONE means expected CLARIFY (D31) |
 
-**Outcomes: plan 6 vs Kotlin 7.** `HudhudCoordinator.kt:32` (VERIFIED by grep):
+**Outcomes: plan 6 vs Kotlin 7.** `HudhudCoordinator.kt:32` (VERIFIED by grep; ERROR is described at `HudhudCoordinator.kt:23`):
 `enum class Outcome { ACCEPT, CLARIFY, SAFE_GUESS, REFUSE, DRAFT, NO_DATA, ERROR }`. Plan s.6 and `docs/handover-29nov2026.md:45`
-list six; ERROR ("the book could not be read, no guess", line 23) is the seventh. The evaluator (`scripts/hudhud_testa_eval.py`) reads
+list six; ERROR ("the book could not be read, no guess") is the seventh. The evaluator (`scripts/hudhud_testa_eval.py`) reads
 only ACCEPT / CLARIFY / REFUSE / NONE. The mapping below is a PROPOSAL (none exists in the repo):
 
 | Kotlin outcome | Evaluator decision (PROPOSAL) | Reason |
@@ -113,8 +113,8 @@ the plan's own descriptions, not measured.
 | Capability (plan s.17 L-levels) | Readiness class | Gate that proves it | Status 1 Dec 2026 |
 |---|---|---|---|
 | L1 money direction, payment intent (pilot, D27 four meanings + status) | 2 | G1a/G1b, G3 | open: nothing trained |
-| L1 amount and person extraction | 1 (Kotlin parser exists) | G1b, G3 | 0 wrong on dev sets (G0 report s.6); not sealed |
-| L2 figures from the book | 1 | G3 (parity tests, 13 figures) | exists (`HudhudParityTest`) |
+| L1 amount and person extraction | 1 (Kotlin parser exists) | G1b, G3 | wrong person/side measured on dev sets (G0 report s.6); amount is NOT labelled on the owner lists (G0 report lines 54-60); not sealed |
+| L2 figures from the book | 1 | G3 (parity tests; figure count to be re-counted from HudhudParityTest, which has 14 @Test) | exists (`HudhudParityTest`) |
 | L3 analysis (compare, why, day book) | 1 | outside the pilot | exists, deterministic |
 | L4 forecast (Payment Radar, cash flow) | 1 | outside the pilot | exists, statistical, not a language model |
 | L5 advice rules ("faisla aap ka") | 1 | outside the pilot | exists |
