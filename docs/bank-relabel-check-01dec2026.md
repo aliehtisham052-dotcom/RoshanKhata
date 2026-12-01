@@ -125,3 +125,9 @@ This script is Claude's own rule run over Claude's own rows. It is a FLIP DETECT
 label basis that D25 (a) and brief C item 2 ask for. A row may take `label=rule` in the additions file only after the owner (or a person
 he names) has read this rule once and accepted it, or has checked the row himself. Until then the money-direction bank rows stay out of
 the pilot pool, as the pilot-scope doc says.
+
+**Update 1 Dec 2026, 07:12 (D34):** the owner has read rules 1-5 and said yes. The money-direction bank rows may now take `label=rule` where
+this script's rules decide them (AGREE); the 3 ABSTAIN rows and any row a rule flips stay out until a person checks them. Rule 6 (shop words
+missing from the list) is still open: when he adds words, the rule file is changed and the check re-run. Still true: the script was written
+after reading these rows, so its 179/0/3 figure is optimistic; a person's spot check of a sample is the honest next check.
+

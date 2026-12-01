@@ -44,3 +44,6 @@ report revenue") are a separate list that happens to share the letter; they are 
 | D31 | 1 Dec 2026, 06:57 | The three label-schema proposals accepted: STATUS/OTHER = CLARIFY, label fields on Test A pilot rows, training cards by owner and Claude with the claude-input tag. | docs/decisions-01dec2026.md | 3 *(read)* |
 | D32 | 1 Dec 2026, 06:57 | Test A opens at G1 (brief C6), R at G-R; the sealed file is kept encrypted, offline, outside the repository, owner custodian, access log, SHA-256 written when sealed. | docs/decisions-01dec2026.md | 3 *(read)* |
 | D33 | 1 Dec 2026, 06:57 | RS-02/10/13/16 do not block G0 (RS-02 by D25; the other three are not training sources and stay on the release backlog). | docs/decisions-01dec2026.md | 12 *(read)* |
+| D34 | 1 Dec 2026, 07:12 | Owner read relabel rules 1-5 and said yes: the rule list is a person-approved basis for the bank's money-direction labels (D25a). Rule 6 stays open. | docs/decisions-01dec2026.md | 3 *(read)* |
+| D35 | 1 Dec 2026, 07:12 | Owner said yes to pushing the local commits (kmp-desktop-16, 7eeb7da..69338f1) for the CI counts, and to a draft reply on the Anthropic ticket (he sends it). | docs/decisions-01dec2026.md | 0 *(read)* |
+

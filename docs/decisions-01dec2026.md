@@ -22,3 +22,11 @@ These rows are revocable: the owner may say "no" to any of them and the work of 
 Also decided as method, not as rows: the owner's 70-100 real questions are written in his own natural way (no quota table); the outside AI's
 mix table is used only afterwards, as a check of variety. The relabel check of the bank (docs/bank-relabel-check-01dec2026.md) is a pointer,
 not the "rule or human" label basis, until the owner has read the rule list (docs/relabel-rule-readout-01dec2026.md) and said yes.
+
+## Decisions taken by the owner himself, 1 Dec 2026, 07:12 (he was free and answered four yes/no questions in the chat)
+
+| ID | Decision |
+|---|---|
+| D34 | The owner read relabel rules 1-5 of docs/relabel-rule-readout-01dec2026.md and said yes to all: (1) "X ne ... diye" = X gave the shop money (entry_got); (2) "X ko ... diye" = the shop gave X (entry_gave); (3) "udhaar/qarz/baqi" with "liya" = the customer took (entry_gave); (4) "wasool/wusool/adaigi/jama" = the shop received; (5) "lena hai/milna hai" = to_get, "dena hai/payable" = to_give. The rule list of scripts/hudhud_bank_relabel_check.py (rules 1-5) is therefore a rule READ AND APPROVED BY A PERSON and may serve as the "rule or human" label basis of D25(a) for the bank's money-direction rows. Rule 6 (shop words missing from the list) got no answer: it stays open and is not a condition. The earlier sentence "a pointer, not the label basis, until the owner has read the rule" is satisfied. |
+| D35 | The owner said yes to pushing the local commits: branch `kmp-desktop-16`, 7eeb7da..69338f1, pushed 1 Dec 2026 (the repo now answers from RoshanKhata; same repository). Reason: the dynamic write-without-Save and permission-leak counts need CI. No sealed file, no 50-situation file and no secret was in the pushed commits (hash only). He also said yes to a draft of the reply on Anthropic ticket 215477091632376 asking for human written confirmation; the draft was given in the chat and the owner sends it himself. |
+
