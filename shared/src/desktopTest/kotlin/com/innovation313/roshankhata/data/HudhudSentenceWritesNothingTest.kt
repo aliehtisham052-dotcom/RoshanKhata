@@ -1,6 +1,8 @@
-// STATUS (1 Dec 2026): the first version of this file was compiled and passed once in GitHub CI (2 tests). It was then
-// strengthened after an independent review (fixes below); the STRENGTHENED version has NOT been compiled or run yet — CI is
-// its first compile. Every API it calls was read in the sources first (file:line in the lead's report).
+// STATUS (1 Dec 2026): compiled and run in GitHub CI after an independent review's strengthening (run 46624555624: 3 of 3
+// pass; whole run 3,295 tests, 0 failed). Proven to bite with the bug planted, one at a time: M1 a write in AnswerBook.answerOf
+// (run 46632838168: WRITE rows changed, fingerprint, content hash), M2 AnswerGate.settings()=true (run 46631117757: access state
+// and 'tax number'), M3 the purchase-rate gate removed (run 46632864899: LEAK 'purchase rate' to CASHIER). Every API used was
+// read in the sources first. Not covered: the panel's real save (EntryEditor/Save lives in :desktop).
 //
 // What the strengthening changed (the review's numbers, severity order):
 //  1 (critical) Entry draft: every reading that carries an entry (Entry, Entries, and inside Guessed/Now/Both) may only OPEN a
