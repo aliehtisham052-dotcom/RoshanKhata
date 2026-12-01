@@ -36,6 +36,15 @@ on:
       - 'scripts/gen_hudhud_bank.py'
       # Hudhud only reads (check_hudhud_readonly.py).
       - 'scripts/check_hudhud_readonly.py'
+      # The answer layer never writes to the database (check_hudhud_no_dao_writes.py): the DAO it derives the writes from and the
+      # Hudhud*/Answer*.kt files it scans (also under the broad source globs above, named here so a rename of those cannot drop them).
+      - 'scripts/check_hudhud_no_dao_writes.py'
+      - 'scripts/test_check_hudhud_no_dao_writes.py'
+      - 'shared/src/**/KhataDao.kt'
+      - 'shared/src/**/Hudhud*.kt'
+      - 'shared/src/**/Answer*.kt'
+      - 'app/src/main/java/**/Hudhud*.kt'
+      - 'desktop/src/main/kotlin/**/Hudhud*.kt'
       # Hudhud's engine answers a typed question offline (check_hudhud_offline.py; hard-zero gate, Marhala 3).
       - 'scripts/check_hudhud_offline.py'
       # Hudhud's data manifest, rights register and decision log (hudhud_manifest.py --check; governance, Marhala 12):
@@ -124,6 +133,15 @@ on:
       - 'scripts/gen_hudhud_bank.py'
       # Hudhud only reads (check_hudhud_readonly.py).
       - 'scripts/check_hudhud_readonly.py'
+      # The answer layer never writes to the database (check_hudhud_no_dao_writes.py): the DAO it derives the writes from and the
+      # Hudhud*/Answer*.kt files it scans (also under the broad source globs above, named here so a rename of those cannot drop them).
+      - 'scripts/check_hudhud_no_dao_writes.py'
+      - 'scripts/test_check_hudhud_no_dao_writes.py'
+      - 'shared/src/**/KhataDao.kt'
+      - 'shared/src/**/Hudhud*.kt'
+      - 'shared/src/**/Answer*.kt'
+      - 'app/src/main/java/**/Hudhud*.kt'
+      - 'desktop/src/main/kotlin/**/Hudhud*.kt'
       # Hudhud's engine answers a typed question offline (check_hudhud_offline.py; hard-zero gate, Marhala 3).
       - 'scripts/check_hudhud_offline.py'
       # Hudhud's data manifest, rights register and decision log (hudhud_manifest.py --check; governance, Marhala 12):
@@ -218,6 +236,11 @@ jobs:
       # run raw SQL, send a message or open a network call (scripts/check_hudhud_readonly.py).
       - name: Hudhud only reads (no write, no send, no network call in any of his files)
         run: python3 scripts/check_hudhud_readonly.py
+      # 1 Dec 2026 review: the Kotlin test walks only read paths, so a DAO write added to AnswerBook or HudhudDialogue could go unseen.
+      # This derives every write-capable KhataDao method (annotation, SQL, wrappers followed through) and fails on a call of one in
+      # any Hudhud*/Answer* production file, by file:line and name; its own test plants a write in a copy and proves the check catches it.
+      - name: Hudhud's answer layer never calls a DAO write (derived from KhataDao, with its self-test)
+        run: python3 -I scripts/check_hudhud_no_dao_writes.py && python3 -I scripts/test_check_hudhud_no_dao_writes.py
       # Plan v1's hard-zero gate "a network call during a text answer = 0" (Marhala 3): the engine the shared harness compiles
       # (data/Hudhud*.kt and scripts/shared_harness/deps.txt) imports no network package, uses no network type or call and
       # names nothing of the shared module's network files (LiveCloud, WifiSync…). The allow-list is empty.
