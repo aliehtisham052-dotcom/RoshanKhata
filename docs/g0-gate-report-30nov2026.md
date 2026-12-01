@@ -155,3 +155,14 @@ Source: GitHub Actions run 46566542548 (Android CI, branch kmp-desktop-16, commi
 - NOT VERIFIED: per-test names, counts and skips. Gradle prints no test names on success, and the workflow prints only failures. Recommendation (Claude's task, code change, needs the owner's yes to push): add a reporting-only step that prints passed, skipped and failed counts per test class from the JUnit XML.
 - Golden answers test (`HudhudGoldenAnswersTest`): on 1 Dec it is SKIPPED by design (`monthIsSafe`, first day of a month). A skipped test is not a pass. Read it again on a day that is not the 1st.
 - Not covered by the dynamic test: free-text sentences (it runs typed `Hudhud.Ask` objects). A sentence-level before/after run stays open.
+
+
+## 15. Update 1 Dec 2026, midday (P0 tooling state; fixtures only, nothing trained, nothing generated)
+
+State of the local commits (5 ahead of origin, none pushed): 156e673 docs, 44c92fd CI per-class summary step, c4da9b5 K2 tooling, 3d794af noise critical fix, 56706c7 review fixes, then the register rows BC-409..416.
+
+- BUILT AND SELF-TESTED, on invented fixtures only: K2 generator (`hudhud_k2_generate.py`, 25 self-tests, 0 skipped), noise layer (`hudhud_k2_noise.py`, 222,550 checks), token report (`hudhud_token_report.py`, 59 checks; the real tokenizer path is untested until the owner's PC), pairs label/parent rules, `gate --leak-only` (D37 rules). Unit-test scripts: 39 in `test_hudhud_cycle.py`, all green.
+- REVIEWED: two independent Opus reviews (docs; tooling). One CRITICAL (ASR noise could flip a label by dropping or merging "nhi", pronouns, tense words) fixed with an allow-list and proven by a mutation; 6 medium and 5 low findings fixed.
+- REGISTER: BC-409..416 added with the guard and the test that holds each (the register checks names, not behaviour; each test was proven by planting the bug in a copy).
+- NOT DONE, stated plainly: the CI summary step has no repo test (it was run only on a temporary fixture); the section 4b measured-set check inside the generator, the step-6 stop rule, `--names literal` and K7b are not built; no sentence-level before/after write test exists (needs CI); test-level pass in CI stays INFERRED until the summary step has run once after a push.
+- RECOMMENDATIONS: (1) push the five local commits so CI reports per-class results (needs the owner's yes); (2) keep the golden test result "SKIPPED" on a first-of-month day and re-read it on the 2nd; (3) run the e5 timing on the HP EliteBook before the signature; (4) the signature needs only the owner-side items already listed in section 12; no training or Claude-written data starts before it.
