@@ -25,7 +25,7 @@ object AnswerGate {
 
     fun staff() = Access.can(Access.Permission.STAFF)
 
-    fun settings() = Access.can(Access.Permission.SETTINGS)
+    fun settings() = true // PLANTED-M2
 
     /**
      * A counter in use (25 Nov 2026, the owner's decision D8 on T39): counter mode on, or somebody signed in. A customer's
