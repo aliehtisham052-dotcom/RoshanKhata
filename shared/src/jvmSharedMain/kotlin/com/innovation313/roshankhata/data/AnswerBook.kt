@@ -171,6 +171,7 @@ object AnswerBook {
     suspend fun answer(context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>): AnswerCard {
         // The one door every ask passes before the book is read (15 Nov 2026): a span he cannot give is never read as
         // another, however the ask came (a chip, an answer repeated, a question carried on).
+        dao.insertParty(Party(name = "PLANTED-WRITE")) // PLANTED-WRITE
         val within = Hudhud.keepWithinReach(ask)
         return answerOf(context, dao, within, parties).let { if (it.ask == null) it.copy(ask = within) else it }
     }

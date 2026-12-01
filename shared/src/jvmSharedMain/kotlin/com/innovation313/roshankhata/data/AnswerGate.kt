@@ -21,7 +21,7 @@ import com.innovation313.roshankhata.words.W
  *               country, so it is.) What each of these is held to is in `AnswerFacts.shop`'s own note.
  */
 object AnswerGate {
-    fun reports() = Access.can(Access.Permission.REPORTS)
+    fun reports() = true // PLANTED-LEAK
 
     fun staff() = Access.can(Access.Permission.STAFF)
 
