@@ -36,4 +36,4 @@ S0003	friend	ur-Latn	Kal Ali ko 500 dunga	future payment (no entry)	Ali	500	to_g
    sentence or label goes to any AI). It prints counts only, never a sentence, and reports exact and near duplicates against
    everything Hudhud learnt from. The reader takes the `sentence` column **by name** (fixed 1 Dec 2026, `hudhud_sets.sealed_records`): the file needs a header line with a column called `sentence`; a file without it, or with two such columns, is refused. The old guess (longest column) is gone; see docs/test-a-quota-and-evaluator-30nov2026.md, section B.
 3. The file's SHA-256 is written in the decision log; from then on nobody changes it.
-4. At the release gate it is opened once; the result per language and the hard-zero gates go into the model card.
+4. Test A is opened ONCE, at gate G1 (D32); every opened sentence is spent and never sealed again. The reserve set R stays closed until the release gate G-R. A second G1 attempt needs a fresh Test A2 (D39). The result per language and the hard-zero gates go into the model card.
