@@ -108,6 +108,7 @@ object BookRecovery {
     ) : SupportSQLiteOpenHelper.Factory {
         override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper {
             val real = configuration.callback
+            val movedAside = java.util.concurrent.atomic.AtomicBoolean(false)
             val guard = object : SupportSQLiteOpenHelper.Callback(real.version) {
                 override fun onConfigure(db: SupportSQLiteDatabase) = real.onConfigure(db)
                 override fun onCreate(db: SupportSQLiteDatabase) = real.onCreate(db)
@@ -115,7 +116,15 @@ object BookRecovery {
                 override fun onDowngrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = real.onDowngrade(db, oldVersion, newVersion)
                 override fun onOpen(db: SupportSQLiteDatabase) = real.onOpen(db)
                 override fun onCorruption(db: SupportSQLiteDatabase) {
-                    if (keepAside(context, db.path) != null) onMovedAside()
+                    // At most once per open helper (BC-507): the old helper keeps reporting its damaged handle by the
+                    // book's NAME, and a second move would take the healthy, rebuilt book at that name aside.
+                    synchronized(movedAside) {
+                        if (movedAside.get()) return
+                        if (keepAside(context, db.path) != null) {
+                            movedAside.set(true)
+                            onMovedAside()
+                        }
+                    }
                 }
             }
             return inner.create(
