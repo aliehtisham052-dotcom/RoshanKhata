@@ -33,7 +33,10 @@ import com.innovation313.roshankhata.data.HudhudPronounce
 import com.innovation313.roshankhata.data.HudhudSay
 import com.innovation313.roshankhata.data.string
 import java.util.Locale
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Hudhud's voice (13-14 Nov 2026, the owner: "awaazon ko behtar… do teen qism ki awaaz… professionally", "cartoonish,
@@ -527,24 +530,54 @@ object HudhudVoiceSheet {
             swCheck.isChecked = HudhudCheck.isOn(ctx)
             swCheck.setOnCheckedChangeListener { _, on -> HudhudCheck.setOn(ctx, on) }
             showCheckCount()
+            // The log's file is read and written off the main thread (2 Dec 2026, the ANR audit's L6): its lock is held by
+            // an answer being logged, and a read or a delete waits for the disk.
             btnCheckShare.setOnClickListener {
-                if (!HudhudCheck.share(host)) {
-                    android.widget.Toast.makeText(ctx, R.string.hudhud_check_nothing, android.widget.Toast.LENGTH_SHORT).show()
+                if (sharing) return@setOnClickListener
+                sharing = true
+                host.lifecycleScope.launch {
+                    val copy = try {
+                        withContext(Dispatchers.IO) { HudhudCheck.copyForShare(ctx) }
+                    } finally {
+                        sharing = false
+                    }
+                    if (host.isFinishing || host.isDestroyed) {
+                        copy?.let { f -> AppScope.launch { runCatching { f.delete() } } }
+                        return@launch
+                    }
+                    if (copy == null || !HudhudCheck.offer(host, copy)) {
+                        android.widget.Toast.makeText(ctx, R.string.hudhud_check_nothing, android.widget.Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
             btnCheckClear.setOnClickListener {
-                HudhudCheck.clear(ctx)
-                showCheckCount()
-                android.widget.Toast.makeText(ctx, R.string.hudhud_check_cleared, android.widget.Toast.LENGTH_SHORT).show()
+                // On the process's own scope: the list is gone even if the sheet closes meanwhile; the count and the
+                // toast follow once it is.
+                AppScope.launch {
+                    HudhudCheck.clear(ctx)
+                    withContext(Dispatchers.Main) {
+                        if (!closed) {
+                            showCheckCount()
+                            android.widget.Toast.makeText(ctx, R.string.hudhud_check_cleared, android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
             }
         }
 
+        private var sharing = false
+
+        private val checkCount = LatestRender(host.lifecycleScope)
+
+        /** The counts are read off the main thread and the newest reading is the one shown. */
         private fun showCheckCount() {
-            val c = HudhudCheck.counts(ctx)
-            val percent = c.percent
-            // Figures in 0-9 in every language, as every screen writes them (Digits' rule).
-            tvCheckCount.text = if (percent == null) Digits.string(ctx.resources, R.string.hudhud_check_none, c.asked)
-            else Digits.string(ctx.resources, R.string.hudhud_check_count, c.asked, c.right, c.wrong, percent)
+            checkCount.show(compute = { HudhudCheck.counts(ctx) }) { c ->
+                if (closed) return@show
+                val percent = c.percent
+                // Figures in 0-9 in every language, as every screen writes them (Digits' rule).
+                tvCheckCount.text = if (percent == null) Digits.string(ctx.resources, R.string.hudhud_check_none, c.asked)
+                else Digits.string(ctx.resources, R.string.hudhud_check_count, c.asked, c.right, c.wrong, percent)
+            }
         }
     }
 }

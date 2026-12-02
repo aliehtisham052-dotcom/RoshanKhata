@@ -6,6 +6,7 @@ import com.innovation313.roshankhata.data.get
 import android.app.Activity
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
@@ -14,6 +15,8 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -81,7 +84,26 @@ object ShopSheet {
      * a round logo lost its edge and its colours).
      */
     fun paintLogo(activity: Activity, image: ImageView, glyphPaddingDp: Float) {
-        val logo = try { BusinessProfile.headerLogo(activity) } catch (e: Exception) { null }
+        val owner = activity as? LifecycleOwner
+        if (owner == null) {
+            // Not a screen with a life of its own (none of the app's): the old way, on the caller's thread.
+            paintLogoNow(activity, image, glyphPaddingDp, try { BusinessProfile.headerLogo(activity) } catch (e: Exception) { null })
+            return
+        }
+        // Off the main thread (2 Dec 2026, the ANR audit's L3): the tile shows the storefront glyph at once, the logo
+        // is read (or taken from the header cache) on Default and put in when it is found. One painter per tile.
+        val painter = painters.getOrPut(image) { OffMainPaint<Bitmap>(owner.lifecycleScope) }
+        val context = activity.applicationContext
+        painter.request(
+            load = { try { BusinessProfile.headerLogo(context) } catch (e: Exception) { null } },
+            paint = { logo -> paintLogoNow(activity, image, glyphPaddingDp, logo) }
+        )
+    }
+
+    /** One painter for each logo tile; a tile that goes takes its painter with it. Used on the main thread only. */
+    private val painters = java.util.WeakHashMap<ImageView, OffMainPaint<Bitmap>>()
+
+    private fun paintLogoNow(activity: Activity, image: ImageView, glyphPaddingDp: Float, logo: Bitmap?) {
         val d = activity.resources.displayMetrics.density
         val tile = image.parent as? View
         if (logo != null) {

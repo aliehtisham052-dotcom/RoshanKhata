@@ -35,7 +35,7 @@ def plant(tmp, rel, old, new):
 
 
 def all_faults(tmp):
-    return cmt.speech_on_line(tmp) + cmt.no_blocking_waits(tmp) + cmt.commits_listed(tmp)
+    return cmt.speech_on_line(tmp) + cmt.no_blocking_waits(tmp) + cmt.commits_listed(tmp) + cmt.timed_waits(tmp)
 
 
 PLANTS = [
@@ -83,6 +83,23 @@ def main():
         if cmt.speech_on_line(tmp):
             failed.append("a comment or a string was taken for a call: " + "; ".join(cmt.speech_on_line(tmp)))
         extra.unlink()
+        # A timed wait on a thread (L2): a future waited for with a limit, a latch, an executor's awaitTermination.
+        waiter = tmp / (P + "ui/Waiter.kt")
+        waiter.write_text("package x\nfun ask(f: java.util.concurrent.Future<String>): String {\n"
+                          "    return f.get(1500, java.util.concurrent.TimeUnit.MILLISECONDS)\n}\n"
+                          "fun hold(l: java.util.concurrent.CountDownLatch) {\n    l.await(15, TimeUnit.SECONDS)\n}\n"
+                          "fun stop(e: java.util.concurrent.ExecutorService) {\n    e.awaitTermination(1, TimeUnit.SECONDS)\n}\n"
+                          "// f.get(5, TimeUnit.SECONDS) in a comment\nval s = \"x.get(5, TimeUnit.SECONDS)\"\n", encoding="utf-8")
+        got = cmt.timed_waits(tmp)
+        for fn in ("ask", "hold", "stop"):
+            if not any(f"[{fn}] waits on a thread" in f for f in got):
+                failed.append(f"not caught: a timed wait in {fn} (faults: {got})")
+        if len(got) != 3:
+            failed.append("a comment or a string was taken for a timed wait: " + "; ".join(got))
+        waiter.unlink()
+        # The listed ones are listed: the real tree has no refused timed wait.
+        if cmt.timed_waits(ROOT):
+            failed.append("the real tree has a refused timed wait: " + "; ".join(cmt.timed_waits(ROOT)))
         # The older two checks still catch theirs.
         sleeper = tmp / (P + "ui/Sleeper.kt")
         sleeper.write_text("package x\nfun nap() {\n    Thread.sleep(500)\n}\nfun keep(e: android.content.SharedPreferences.Editor) {\n"
@@ -96,7 +113,7 @@ def main():
         print("FAIL " + f)
     if failed:
         sys.exit(1)
-    print(f"test_check_main_thread: OK ({len(PLANTS) + 3} planted faults caught; a comment, the real tree and a clean copy pass)")
+    print(f"test_check_main_thread: OK ({len(PLANTS) + 6} planted faults caught; a comment, the real tree and a clean copy pass)")
 
 
 if __name__ == "__main__":

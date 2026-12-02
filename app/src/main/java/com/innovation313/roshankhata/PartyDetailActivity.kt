@@ -1009,9 +1009,12 @@ class PartyDetailActivity : BaseActivity() {
         // The signature drawn on the form waits in a file of the screen's own while the form is open (17 Nov 2026,
         // L024): a picture is too big for the saved state, and a rebuilt screen's form lost it. Gone with the form.
         val sigFile = java.io.File(cacheDir, "entry_form_sig_$partyId.png")
+        // Off the main thread, in the order drawn (2 Dec 2026, the ANR audit's L4: a PNG compress at each stroke).
         sigRow.onChanged = { bmp ->
-            if (bmp == null) sigFile.delete()
-            else runCatching { sigFile.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
+            com.innovation313.roshankhata.ui.ImageFiles.LINE.run {
+                if (bmp == null) com.innovation313.roshankhata.ui.ImageFiles.delete(sigFile)
+                else com.innovation313.roshankhata.ui.ImageFiles.writePng(bmp, sigFile)
+            }
         }
 
         val etItemName: AutoCompleteTextView = view.findViewById(R.id.etItemName)
@@ -2062,8 +2065,13 @@ class PartyDetailActivity : BaseActivity() {
             etItemName.addTextChangedListener(forgetTicks)
             etRate.addTextChangedListener(forgetTicks)
             if (restore.getBoolean(F_SIG_CHANGED)) {
-                val kept = restore.getString(F_SIG_FILE)?.let { java.io.File(it) }?.takeIf { it.exists() }
-                sigRow.restoreChanged(kept?.let { android.graphics.BitmapFactory.decodeFile(it.path) })
+                // Read back on the same line the copy was written on, so a write still waiting comes first; the
+                // picture is put in only if the owner has not signed again meanwhile (L4, 2 Dec 2026).
+                val keptPath = restore.getString(F_SIG_FILE)
+                com.innovation313.roshankhata.ui.ImageFiles.LINE.ask<android.graphics.Bitmap?>(
+                    null,
+                    { keptPath?.let { com.innovation313.roshankhata.ui.ImageFiles.readPng(java.io.File(it)) } }
+                ) { kept -> if (!isFinishing && !isDestroyed && !sigRow.changed) sigRow.restoreChanged(kept) }
             }
             chosenTime = restore.getLong(F_TIME, chosenTime)
             attachDate()
@@ -2344,7 +2352,8 @@ class PartyDetailActivity : BaseActivity() {
             entryDue?.let { b.putLong(F_DUE, it) }
             if (sigRow.changed) {
                 b.putBoolean(F_SIG_CHANGED, true)
-                if (sigRow.current != null && sigFile.exists()) b.putString(F_SIG_FILE, sigFile.path)
+                // No exists() here: the copy may still be waiting in the image line, and a stat is disk on main.
+                if (sigRow.current != null) b.putString(F_SIG_FILE, sigFile.path)
             }
             b.putBoolean(F_TICK_RATE, cbUpdateRate.visibility == View.VISIBLE && cbUpdateRate.isChecked || pendingRateTick)
             b.putBoolean(F_TICK_ADD, cbAddProduct.visibility == View.VISIBLE && cbAddProduct.isChecked || pendingAddTick)
@@ -2359,7 +2368,7 @@ class PartyDetailActivity : BaseActivity() {
         dialog.setOnDismissListener {
             if (entryFormState === snapshot) entryFormState = null
             // The signature's waiting copy goes with a closed form; a rebuilt screen reads it first (L024).
-            if (!isChangingConfigurations) sigFile.delete()
+            if (!isChangingConfigurations) com.innovation313.roshankhata.ui.ImageFiles.LINE.run { com.innovation313.roshankhata.ui.ImageFiles.delete(sigFile) }
             onScanUsed = null
             onPaymentScanUsed = null
             // Closed by the owner (not with the screen, which lets go of it first in onDestroy): a photo
@@ -4094,23 +4103,27 @@ class PartyDetailActivity : BaseActivity() {
      * app on this phone.
      */
     private fun shareCustomerQr(qr: android.graphics.Bitmap) {
-        try {
-            val dir = java.io.File(cacheDir, "receipts").apply { mkdirs() }
-            val file = java.io.File(dir, "customer_qr_${partyId}.png")
-            java.io.FileOutputStream(file).use {
-                qr.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        // The PNG is written off the main thread (L4, 2 Dec 2026); the chooser opens on it, if the screen is still there.
+        lifecycleScope.launch {
+            val file = java.io.File(java.io.File(cacheDir, "receipts"), "customer_qr_${partyId}.png")
+            val written = withContext(Dispatchers.IO) {
+                com.innovation313.roshankhata.ui.ImageFiles.writePng(qr, file)
             }
-            val uri = androidx.core.content.FileProvider.getUriForFile(
-                this, "$packageName.fileprovider", file
-            )
-            val share = Intent(Intent.ACTION_SEND).apply {
-                type = "image/png"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (isFinishing || isDestroyed) return@launch
+            try {
+                if (!written) throw java.io.IOException("not written")
+                val uri = androidx.core.content.FileProvider.getUriForFile(
+                    this@PartyDetailActivity, "$packageName.fileprovider", file
+                )
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(share, getString(R.string.share)))
+            } catch (ex: Exception) {
+                Toast.makeText(this@PartyDetailActivity, R.string.share_failed, Toast.LENGTH_SHORT).show()
             }
-            startActivity(Intent.createChooser(share, getString(R.string.share)))
-        } catch (ex: Exception) {
-            Toast.makeText(this, R.string.share_failed, Toast.LENGTH_SHORT).show()
         }
     }
 

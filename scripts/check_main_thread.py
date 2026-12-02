@@ -23,6 +23,13 @@
       after them, runs on main) or in one of the file's helpers, and each helper call must itself be there. Any other
       file of app/src/main that makes a TextToSpeech or gets a ringtone is refused until it does the same and is listed.
 
+  timed_waits (2 Dec 2026, the ANR audit's L2, BC-520): a timed wait that makes the CALLER's thread wait — `future.get(ms, TimeUnit)`,
+      `latch.await(n, TimeUnit)`, `queue.poll`/`join`/`tryAcquire` with a TimeUnit, `awaitTermination` — is refused in
+      app/src/main unless the file:function is in WAITS below, each with the thread it runs on. A limit written that way
+      (the model's 1.5 s limit was planned as `withTimeoutOrNull(1500)` around a worker call and `get`) freezes the
+      screen when the caller is the main thread. The way that does not wait on a thread is EngineDeadline.ask
+      (ui/EngineDeadline.kt): the caller suspends, a late reading is dropped.
+
   A comment line, an import line and a string that only mentions the word are not hits. The function is
   the nearest `fun` above the hit; a hit before any is "<top>".
 
@@ -55,6 +62,19 @@ ALLOWED = {
         (1, "the bird call's worker executor holds the track open until it has played; never the main thread"),
     (P + "ui/ReceiptPrinter.kt", "send"):
         (2, "Bluetooth writes paced for a slow printer; documented and called only from the print thread on IO"),
+}
+
+# A timed wait on a thread: a Future/latch/queue/thread waited for with a TimeUnit, or an executor's awaitTermination.
+TIMED_WAIT = re.compile(r"\.(?:get|await|join|poll|tryAcquire|offer)\([^()]*\bTimeUnit\b|\bawaitTermination\(")
+# (file, function) -> (most hits, the thread it waits on and why that is not the main one)
+WAITS = {
+    (P + "data/PushWake.kt", "within"):
+        (1, "Firebase's own background thread (takeCarried/roundNow run from the messaging service's worker, never main); "
+            "the work is on an executor of its own and the wait is bounded by `ms`"),
+    (P + "data/OkLines.kt", "onFailure"):
+        (1, "(the nearest `fun` above the line is the listener's onFailure; the wait is in open()) the live line's "
+            "handshake wait, 15 s bound; LiveLines.openLine is reached only from the live runner's own IO "
+            "scope (the audit: live sync on its own IO scope)"),
 }
 
 # (file, function) -> (most commit() hits, why it is safe there)
@@ -260,6 +280,24 @@ def no_blocking_waits(root=ROOT, listing=False):
     return faults
 
 
+def timed_waits(root=ROOT, listing=False):
+    faults, seen = [], {}
+    for path in sorted((root / SRC).rglob("*.kt")):
+        rel = path.relative_to(root).as_posix()
+        for n, fn, text in code_hits(path, TIMED_WAIT):
+            key = (rel, fn)
+            seen[key] = seen.get(key, 0) + 1
+            if listing:
+                print(("allowed " if key in WAITS else "REFUSED ") + f"{rel}:{n} [{fn}] {text}")
+            if key not in WAITS:
+                faults.append(f"{rel}:{n} [{fn}] waits on a thread with a time limit (get/await/join with a TimeUnit): "
+                              f"a caller on the main thread would freeze; suspend instead (EngineDeadline) or list it in "
+                              f"WAITS with the thread it runs on: {text}")
+            elif seen[key] > WAITS[key][0]:
+                faults.append(f"{rel}:{n} [{fn}] a further timed wait beyond the {WAITS[key][0]} allowed: {text}")
+    return faults
+
+
 def commits_listed(root=ROOT, listing=False):
     faults, seen = [], {}
     for path in sorted((root / SRC).rglob("*.kt")):
@@ -279,13 +317,14 @@ def commits_listed(root=ROOT, listing=False):
 
 def main():
     listing = "--list" in sys.argv
-    faults = no_blocking_waits(listing=listing) + commits_listed(listing=listing) + speech_on_line()
+    faults = (no_blocking_waits(listing=listing) + timed_waits(listing=listing) + commits_listed(listing=listing)
+              + speech_on_line())
     for f in faults:
         print("FAIL " + f)
     if faults:
         sys.exit(1)
     print("main thread: every runBlocking, sleep and commit() in app/src/main is an allowed one, with its reason; "
-          "every speech engine call is on its speech line")
+          "every timed wait on a thread is a listed one; every speech engine call is on its speech line")
 
 
 if __name__ == "__main__":

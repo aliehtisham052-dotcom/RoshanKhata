@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.annotation.WorkerThread
 import java.io.File
 import java.io.FileOutputStream
 
@@ -639,7 +640,11 @@ object BusinessProfile {
      * The logo for screen headers, kept in memory while the file stays the same. "The same" is its path, its time AND
      * its size (10 Nov 2026, the owner's UBL story: many phones keep a file's time to the whole second, so a logo
      * saved twice in one second showed the old picture). [saveLogo] and [removeLogo] also drop it outright.
+     *
+     * Disk work (a stat for the cache's key, a decode on a miss): for worker threads only. Screens paint the logo
+     * through ShopSheet.paintLogo, which loads it off the main thread (2 Dec 2026, the ANR audit's L3).
      */
+    @WorkerThread
     fun headerLogo(context: Context): Bitmap? {
         if (!hasLogo(context)) return null
         val f = logoFile(context)
@@ -651,6 +656,7 @@ object BusinessProfile {
         return bmp
     }
 
+    @WorkerThread
     fun loadLogo(context: Context): Bitmap? {
         if (!hasLogo(context)) return null
         return try {

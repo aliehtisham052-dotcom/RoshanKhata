@@ -3,6 +3,7 @@ package com.innovation313.roshankhata.ui
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.WorkerThread
 import androidx.core.content.FileProvider
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.AppScope
@@ -119,15 +120,25 @@ object HudhudCheck {
         }
     }
 
-    /** The list, through the share sheet; false when there is nothing to send. */
-    fun share(activity: Activity): Boolean {
-        val lines = synchronized(this) { read(activity) }
-        if (CheckLog.counts(lines).asked == 0) return false
-        sweepCopies(activity)
-        val dir = File(activity.cacheDir, SHARE_DIR).apply { mkdirs() }
+    /**
+     * The list written to a copy in cache/hudhud/ for the share sheet; null when there is nothing to send. Reads the
+     * list under the log's lock and writes the copy — disk work, so off the main thread (2 Dec 2026, the ANR audit's L6:
+     * it was read and written on main, behind any answer being logged). [offer] then hands the copy over, on main.
+     */
+    @WorkerThread
+    fun copyForShare(context: Context): File? {
+        val lines = synchronized(this) { read(context) }
+        if (CheckLog.counts(lines).asked == 0) return null
+        sweepCopies(context)
+        val dir = File(context.applicationContext.cacheDir, SHARE_DIR).apply { mkdirs() }
         val out = File(dir, CheckLog.COPY_PREFIX + SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date()) + CheckLog.COPY_SUFFIX)
         // A spreadsheet opens the tabs as columns; the byte-order mark keeps Urdu letters readable in Excel.
-        out.writeText("﻿" + lines.joinToString("\n", postfix = "\n"), Charsets.UTF_8)
+        out.writeText("\uFEFF" + lines.joinToString("\n", postfix = "\n"), Charsets.UTF_8)
+        return out
+    }
+
+    /** The copy [out], made by [copyForShare], through the share sheet (on the main thread); false when no app took it. */
+    fun offer(activity: Activity, out: File): Boolean {
         val uri = FileProvider.getUriForFile(activity, activity.packageName + ".fileprovider", out)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/tab-separated-values"

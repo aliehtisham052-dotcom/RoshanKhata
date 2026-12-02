@@ -13,12 +13,18 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.BusinessProfile
 import java.io.File
-import java.io.FileOutputStream
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * "Aslam ka hisaab saaf ✓" (2 Oct) — the moment a customer's balance comes
@@ -70,9 +76,13 @@ object SettledCelebration {
         }
     }
 
-    /** The card as a light-theme PNG, whatever the phone's theme, offered to the share sheet. */
+    /**
+     * The card as a light-theme PNG, whatever the phone's theme, offered to the share sheet. The card is laid out and
+     * drawn here, on the main thread (a View can be drawn nowhere else); its PNG is compressed and written off it
+     * (2 Dec 2026, the ANR audit's L4), and the chooser opens when the file is whole, if the screen is still there.
+     */
     private fun shareCard(activity: Activity, partyName: String) {
-        try {
+        val (bitmap, file) = try {
             val light = activity.createConfigurationContext(
                 Configuration(activity.resources.configuration).apply {
                     uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_NO
@@ -87,21 +97,29 @@ object SettledCelebration {
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
             )
             card.layout(0, 0, card.measuredWidth, card.measuredHeight)
-            val bitmap = Bitmap.createBitmap(card.measuredWidth, card.measuredHeight, Bitmap.Config.ARGB_8888)
-            card.draw(Canvas(bitmap))
-
-            val dir = File(activity.cacheDir, "receipts").apply { mkdirs() }
-            val file = File(dir, "settled_card.png")
-            FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
-            val share = Intent(Intent.ACTION_SEND).apply {
-                type = "image/png"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            activity.startActivity(Intent.createChooser(share, activity.getString(R.string.share)))
+            val drawn = Bitmap.createBitmap(card.measuredWidth, card.measuredHeight, Bitmap.Config.ARGB_8888)
+            card.draw(Canvas(drawn))
+            drawn to File(File(activity.cacheDir, "receipts"), "settled_card.png")
         } catch (e: Exception) {
             Toast.makeText(activity, R.string.share_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val scope = (activity as? LifecycleOwner)?.lifecycleScope ?: AppScope
+        scope.launch {
+            val written = withContext(Dispatchers.IO) { ImageFiles.writePng(bitmap, file) }
+            if (activity.isFinishing || activity.isDestroyed) return@launch
+            try {
+                if (!written) throw IOException("not written")
+                val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                activity.startActivity(Intent.createChooser(share, activity.getString(R.string.share)))
+            } catch (e: Exception) {
+                Toast.makeText(activity, R.string.share_failed, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }
