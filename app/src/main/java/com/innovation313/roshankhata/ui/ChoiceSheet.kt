@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -12,6 +13,8 @@ import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
@@ -36,8 +39,30 @@ import com.innovation313.roshankhata.R
  *
  * Swiping the sheet away or Back is Cancel, as everywhere else in Android;
  * no Cancel button is needed.
+ *
+ * A long list (more than [ROWS_AT_ONCE] choices: the Khata microphone's "which customer?" over a whole book, a
+ * duplicate group of hundreds under one number) is a RecyclerView of the same cards (2 Dec 2026, the ANR audit C1):
+ * the old sheet inflated one card per choice on the main thread — 10,000 customers were 10,000 inflations before the
+ * sheet could show, and every tap walked them all. Now only the cards on screen exist. A short list is drawn exactly
+ * as before.
  */
 object ChoiceSheet {
+
+    /** Up to this many choices are laid out as a plain column; more go into a RecyclerView ([showLong]). */
+    const val ROWS_AT_ONCE = 30
+
+    /** The long list's height, as a share of the screen's: the title above and the buttons below stay in sight. */
+    private const val LONG_LIST_SHARE = 0.6f
+
+    /** Read by TalkBack as a radio button: "Name (A-Z), selected". One delegate serves every row. */
+    private val radioRole = object : View.AccessibilityDelegate() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.className = RadioButton::class.java.name
+            info.isCheckable = true
+            info.isChecked = host.isSelected
+        }
+    }
 
     /**
      * One choice.
@@ -93,12 +118,23 @@ object ChoiceSheet {
         }
 
         val list = view.findViewById<LinearLayout>(R.id.choiceList)
-        val rows = ArrayList<View>(options.size)
+        val rows = ArrayList<View>(minOf(options.size, ROWS_AT_ONCE))
         var marked = selected.takeIf { it in options.indices } ?: -1
         var decided = false
+        // Set only for a long list: the cards are the RecyclerView's, made as they scroll into sight.
+        var longList: RecyclerView? = null
 
         fun mark(index: Int) {
+            val before = marked
             marked = index
+            val recycler = longList
+            if (recycler != null) {
+                // Only the two cards that change are bound again; the rest are not touched (or do not exist yet).
+                val rowsAdapter = recycler.adapter ?: return
+                if (before in options.indices) rowsAdapter.notifyItemChanged(before)
+                if (index in options.indices && index != before) rowsAdapter.notifyItemChanged(index)
+                return
+            }
             rows.forEachIndexed { i, row ->
                 row.isSelected = i == index
                 row.findViewById<View>(R.id.choiceTick).visibility =
@@ -106,36 +142,42 @@ object ChoiceSheet {
             }
         }
 
-        options.forEachIndexed { i, opt ->
-            val row = inflater.inflate(R.layout.item_choice_row, list, false)
-            bindRow(activity, row, opt)
-            row.setOnClickListener {
-                if (decided) return@setOnClickListener
-                mark(i)
-                if (confirm == null) {
-                    // Let the ring and tick show for a beat, then close and act.
-                    decided = true
-                    row.postDelayed({
-                        if (!activity.isFinishing && !activity.isDestroyed) {
-                            sheet.dismiss()
-                            onPick(i)
-                        }
-                    }, 160L)
-                }
+        fun tapped(i: Int, row: View) {
+            if (decided) return
+            mark(i)
+            if (confirm == null) {
+                // Let the ring and tick show for a beat, then close and act.
+                decided = true
+                row.postDelayed({
+                    if (!activity.isFinishing && !activity.isDestroyed) {
+                        sheet.dismiss()
+                        onPick(i)
+                    }
+                }, 160L)
             }
-            // Read by TalkBack as a radio button: "Name (A-Z), selected".
-            row.setAccessibilityDelegate(object : View.AccessibilityDelegate() {
-                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
-                    super.onInitializeAccessibilityNodeInfo(host, info)
-                    info.className = RadioButton::class.java.name
-                    info.isCheckable = true
-                    info.isChecked = host.isSelected
-                }
-            })
-            rows.add(row)
-            list.addView(row)
         }
-        mark(marked)
+
+        if (options.size > ROWS_AT_ONCE) {
+            val recycler = showLong(activity, list, options, isMarked = { it == marked }, onTap = { i, row -> tapped(i, row) })
+            longList = recycler
+            // The sheet's own scroll no longer passes the list's scrolls on to the sheet: the sheet asks that outer
+            // scroll (which has nothing to scroll) whether it is at its top, so a list scrolled half way and dragged
+            // down pulled the sheet down instead of scrolling back up. The list scrolls; the sheet still drags by its
+            // title, and the outer scroll still takes what the list leaves over (a short landscape screen).
+            view.isNestedScrollingEnabled = false
+            // The choice already made is brought into sight.
+            if (marked >= 0) recycler.scrollToPosition(marked)
+        } else {
+            options.forEachIndexed { i, opt ->
+                val row = inflater.inflate(R.layout.item_choice_row, list, false)
+                bindRow(activity, row, opt)
+                row.setOnClickListener { tapped(i, row) }
+                row.setAccessibilityDelegate(radioRole)
+                rows.add(row)
+                list.addView(row)
+            }
+            mark(marked)
+        }
 
         if (confirm != null || secondary != null) {
             view.findViewById<View>(R.id.choiceActions).visibility = View.VISIBLE
@@ -170,6 +212,70 @@ object ChoiceSheet {
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.show()
         return sheet
+    }
+
+    /**
+     * The long list: a RecyclerView of the same cards in [list]'s place, as tall as [LONG_LIST_SHARE] of the screen,
+     * so only the cards in sight are made (a RecyclerView inside the sheet's scroll and given its own height recycles;
+     * one left to wrap its content would lay out every card). [isMarked] says which card wears the ring; [onTap] is the
+     * sheet's own tap.
+     */
+    private fun showLong(
+        activity: Activity,
+        list: LinearLayout,
+        options: List<Option>,
+        isMarked: (Int) -> Boolean,
+        onTap: (Int, View) -> Unit
+    ): RecyclerView {
+        val recycler = RecyclerView(activity)
+        recycler.layoutManager = LinearLayoutManager(activity)
+        recycler.adapter = LongRows(activity, options, isMarked, onTap)
+        // A tick moved by notifyItemChanged must not cross-fade (it flashed the card).
+        (recycler.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)?.supportsChangeAnimations = false
+        recycler.isNestedScrollingEnabled = true
+        recycler.isVerticalScrollBarEnabled = true
+        val height = (activity.resources.displayMetrics.heightPixels * LONG_LIST_SHARE).toInt()
+        list.addView(recycler, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height))
+        return recycler
+    }
+
+    /** The long list's cards: [bindRow] on a card that may have shown another choice before, so it is put back first. */
+    private class LongRows(
+        private val activity: Activity,
+        private val options: List<Option>,
+        private val isMarked: (Int) -> Boolean,
+        private val onTap: (Int, View) -> Unit
+    ) : RecyclerView.Adapter<LongRows.Card>() {
+
+        class Card(view: View) : RecyclerView.ViewHolder(view)
+
+        override fun getItemCount(): Int = options.size
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Card {
+            val row = LayoutInflater.from(parent.context).inflate(R.layout.item_choice_row, parent, false)
+            row.setAccessibilityDelegate(ChoiceSheet.radioRole)
+            // The short list relaxes the whole sheet once; a long list's cards are made later, so each is relaxed as it is made.
+            TextFit.relax(row)
+            val card = Card(row)
+            row.setOnClickListener {
+                val at = card.bindingAdapterPosition
+                if (at != RecyclerView.NO_POSITION) onTap(at, row)
+            }
+            return card
+        }
+
+        override fun onBindViewHolder(holder: Card, position: Int) {
+            val row = holder.itemView
+            // What another choice may have left on a reused card, back to the layout's own state.
+            row.findViewById<TextView>(R.id.tvChoiceRowTitle).setTextColor(ContextCompat.getColor(activity, R.color.ink))
+            row.findViewById<FrameLayout>(R.id.choiceTile).visibility = View.VISIBLE
+            row.findViewById<ImageView>(R.id.ivChoiceIcon).apply { visibility = View.VISIBLE; setImageDrawable(null) }
+            row.findViewById<TextView>(R.id.tvChoiceGlyph).visibility = View.GONE
+            ChoiceSheet.bindRow(activity, row, options[position])
+            val on = isMarked(position)
+            row.isSelected = on
+            row.findViewById<View>(R.id.choiceTick).visibility = if (on) View.VISIBLE else View.INVISIBLE
+        }
     }
 
     private fun bindRow(activity: Activity, row: View, opt: Option) {

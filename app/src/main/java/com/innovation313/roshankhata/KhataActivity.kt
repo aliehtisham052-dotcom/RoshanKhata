@@ -1699,6 +1699,8 @@ class KhataActivity : BaseActivity() {
     }
 
     private fun startListening() {
+        // A new sentence starts: an older one still being read must not open its picker over this one (review, 2 Dec 2026).
+        spokenJob?.cancel()
         // Say so rather than answer out of an empty book. This costs the owner
         // a second at worst; the alternative cost them a whole spoken sentence
         // and then told them a customer they trade with every week does not
@@ -1823,6 +1825,12 @@ class KhataActivity : BaseActivity() {
      * screen, where every check the app already makes — the credit limit
      * warning above all — still runs before anything is saved. A microphone in
      * a busy shop is not a witness to trust with someone's money.
+     *
+     * Read off the main thread (2 Dec 2026, the ANR audit C1): choosing the candidate, reading the sentence, the
+     * confident match, the names met across scripts and the picker's order each go over every name in the book — on a
+     * wholesaler's 10,000 customers seconds of the screen not answering. [readSpoken] does all of it in one hop to
+     * Dispatchers.Default with the book as it stood when the sentence came back; only what it decided is shown here, on
+     * the main thread, and not at all once the screen has gone. A new sentence replaces one still being read.
      */
     private fun handleSpoken(
         candidates: List<String>,
@@ -1830,11 +1838,77 @@ class KhataActivity : BaseActivity() {
     ) {
         // A new sentence replaces the last one's answer, whatever it was.
         hideVoiceStrip()
+        val book = allParties
+        val language = lastVoiceLanguage
+        spokenJob?.cancel()
+        spokenJob = lifecycleScope.launch {
+            val read = withContext(Dispatchers.Default) { readSpoken(candidates, book, language) }
+            if (isFinishing || isDestroyed) return@launch
+            showSpoken(read)
+        }
+    }
 
-        val usedIndex = chooseSpoken(candidates)
+    /** The sentence being read off the main thread ([handleSpoken]); a new one cancels it. */
+    private var spokenJob: kotlinx.coroutines.Job? = null
+
+    /** What one spoken sentence came to: decided by [readSpoken] off the main thread, shown by [showSpoken] on it. */
+    private sealed class SpokenRead {
+        abstract val heard: String
+
+        /** Nothing to open: [problem] (a string of this app) says why. */
+        class Problem(override val heard: String, val problem: Int) : SpokenRead()
+
+        /** One customer, named with confidence: the strip offers his page. */
+        class One(
+            override val heard: String,
+            val party: PartyWithBalance,
+            val amount: Double,
+            val isGiven: Boolean?,
+            val time: Long?
+        ) : SpokenRead()
+
+        /** The figure without a sure name: the whole book, best first ([pickOrder]), each with its card. */
+        class Pick(
+            override val heard: String,
+            val amount: Double,
+            val isGiven: Boolean,
+            val time: Long?,
+            val choices: List<PartyWithBalance>,
+            val cards: List<ChoiceSheet.Option>
+        ) : SpokenRead()
+    }
+
+    /**
+     * The sentence read against [parties] — the book as it stood when it was heard. Runs on Dispatchers.Default: it
+     * touches no view, no string of the screen and no field of it (the screen's list may change meanwhile; this reads
+     * only its arguments).
+     */
+    private fun readSpoken(candidates: List<String>, parties: List<PartyWithBalance>, language: String?): SpokenRead {
+        val usedIndex = chooseSpoken(candidates, parties)
         val heard = candidates[usedIndex]
 
-        val parsed = VoiceEntry.parse(heard, allParties.map { it.name }, lastVoiceLanguage)
+        val parsed = VoiceEntry.parse(heard, parties.map { it.name }, language)
+
+        // A local, for the smart cast: VoiceEntry's result is from the shared module.
+        val spokenAmount = parsed.amount
+        // The day the sentence said ("kal", "parson", "12/11"), as the moment the form opens on (16 Nov 2026); null: now.
+        val spokenTime = parsed.day?.let { com.innovation313.roshankhata.data.Hudhud.entryTime(it) }
+        if (spokenAmount == null || spokenAmount <= 0.0) {
+            return SpokenRead.Problem(heard, R.string.voice_no_amount)
+        }
+        // A promise is no entry (16 Nov 2026, BC-113 on the Khata microphone too): "Ali kal 500 dega" is money he will pay,
+        // not money that came, and it opened "I got 500" on today's page. Hudhud reads the same sentence by the same rule.
+        if (com.innovation313.roshankhata.data.VoiceQuestion.saysFuture(heard)) {
+            // The shop's own payment still to make ("Kal Ali ko 500 dunga", "I will pay Ali tomorrow") is not the
+            // customer's promise: no promised day to set on his page, only an entry to write when the shop pays (BC-361).
+            val shopPays = com.innovation313.roshankhata.data.VoiceQuestion.shopWillPay(heard)
+            return SpokenRead.Problem(heard, if (shopPays) R.string.voice_future_shop else R.string.voice_future_promise)
+        }
+        // Money that did not move is no entry either (Marhala 1, BC-321/BC-322, the Khata microphone as Hudhud): "Ali ne 500
+        // nahi diye" opened "I got 500", "Ali se 500 lene hain" an entry on the wrong side. The same rule Hudhud reads by.
+        if (com.innovation313.roshankhata.data.VoiceQuestion.moneyNotMoved(heard)) {
+            return SpokenRead.Problem(heard, R.string.voice_not_moved)
+        }
 
         // Who was named, decided by the same measure that orders the picker.
         //
@@ -1848,78 +1922,72 @@ class KhataActivity : BaseActivity() {
         // Now there is one, and it only answers when a word was genuinely
         // recognised and the winner is clearly ahead. Anything short of that
         // falls through to the picker below, which is one tap.
+        //
+        // (Asked only once the sentence holds an entry: every check above is a pure reading of the words, so the order
+        // changes no answer, and a sentence with no amount no longer scores the whole book for nothing.)
         val spokenWords = VoiceEntry.nameWords(heard)
-        val confident = NameSearch.confidentMatch(allParties, spokenWords) { it.name }
+        val confident = NameSearch.confidentMatch(parties, spokenWords) { it.name }
         // The second step (17 Nov 2026, audit L037): a name saved in Roman letters and said in Urdu, Hindi or Bengali letters
         // ("بشیر" for "Bashir") is met across scripts by Hudhud's own guarded bridge. One met is the man; several are offered first
         // in the picker, never guessed.
         val across = if (confident != null) emptyList() else com.innovation313.roshankhata.data.Hudhud.acrossScriptsOf(
-            heard, allParties.map { com.innovation313.roshankhata.data.Hudhud.Name(it.id, it.name) }
-        ).let { ids -> allParties.filter { it.id in ids } }
+            heard, parties.map { com.innovation313.roshankhata.data.Hudhud.Name(it.id, it.name) }
+        ).toSet().let { ids -> parties.filter { it.id in ids } }
         val party = confident ?: across.singleOrNull()
-
-        // A local, for the smart cast: VoiceEntry's result is from the shared module.
-        val spokenAmount = parsed.amount
-        // The day the sentence said ("kal", "parson", "12/11"), as the moment the form opens on (16 Nov 2026); null: now.
-        val spokenTime = parsed.day?.let { com.innovation313.roshankhata.data.Hudhud.entryTime(it) }
-        if (spokenAmount == null || spokenAmount <= 0.0) {
-            showSpokenProblem(heard, getString(R.string.voice_no_amount))
-            return
-        }
-        // A promise is no entry (16 Nov 2026, BC-113 on the Khata microphone too): "Ali kal 500 dega" is money he will pay,
-        // not money that came, and it opened "I got 500" on today's page. Hudhud reads the same sentence by the same rule.
-        if (com.innovation313.roshankhata.data.VoiceQuestion.saysFuture(heard)) {
-            // The shop's own payment still to make ("Kal Ali ko 500 dunga", "I will pay Ali tomorrow") is not the
-            // customer's promise: no promised day to set on his page, only an entry to write when the shop pays (BC-361).
-            val shopPays = com.innovation313.roshankhata.data.VoiceQuestion.shopWillPay(heard)
-            showSpokenProblem(heard, getString(if (shopPays) R.string.voice_future_shop else R.string.voice_future_promise))
-            return
-        }
-        // Money that did not move is no entry either (Marhala 1, BC-321/BC-322, the Khata microphone as Hudhud): "Ali ne 500
-        // nahi diye" opened "I got 500", "Ali se 500 lene hain" an entry on the wrong side. The same rule Hudhud reads by.
-        if (com.innovation313.roshankhata.data.VoiceQuestion.moneyNotMoved(heard)) {
-            showSpokenProblem(heard, getString(R.string.voice_not_moved))
-            return
-        }
 
         if (party == null) {
             // The figure was heard but the name was not. Offer the list rather
             // than the door: a shop with a hundred customers has said the hard
             // part already, and a dead end here would send them back to typing
             // the whole entry.
-            pickPartyForSpoken(heard, spokenAmount, parsed.isGiven ?: true, spokenTime, first = across)
-            return
+            if (parties.isEmpty()) return SpokenRead.Problem(heard, R.string.voice_no_party)
+            val choices = pickOrder(heard, parties, first = across)
+            // Each name with its phone beneath, so two "Aslam"s can be told apart (10 Oct).
+            val cards = choices.map { p ->
+                ChoiceSheet.person(Format.isolate(p.name), p.phone?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) })
+            }
+            return SpokenRead.Pick(heard, spokenAmount, parsed.isGiven ?: true, spokenTime, choices, cards)
         }
+        return SpokenRead.One(heard, party, spokenAmount, parsed.isGiven, spokenTime)
+    }
 
-        val direction = when (parsed.isGiven) {
-            true -> getString(R.string.i_gave)
-            false -> getString(R.string.i_got)
-            // Unsaid. The entry opens on "I Gave" but the owner picks before
-            // saving; guessing here would put the money on the wrong side.
-            null -> "—"
-        }
-
-        showVoiceStrip(
-            heard = heard,
-            summary = "${party.name}  ·  ${Format.money(spokenAmount)}  ·  $direction" +
-                (spokenTime?.let { "  ·  ${Format.dateOnly(it)}" } ?: ""),
-            // Waving the strip away is the clearest signal there is that the
-            // confident match was the wrong customer: there is no way to
-            // change the party once the entry has opened on their page, so an
-            // owner who was handed a stranger has nothing else to do here.
-            onOpen = {
-                startActivity(
-                    Intent(this, PartyDetailActivity::class.java)
-                        .putExtra(PartyDetailActivity.EXTRA_PARTY_ID, party.id)
-                        .putExtra(PartyDetailActivity.EXTRA_VOICE_AMOUNT, spokenAmount)
-                        .putExtra(
-                            PartyDetailActivity.EXTRA_VOICE_IS_GIVEN,
-                            parsed.isGiven ?: true
+    /** What [readSpoken] decided, on the main thread. */
+    private fun showSpoken(read: SpokenRead) {
+        when (read) {
+            is SpokenRead.Problem -> showSpokenProblem(read.heard, getString(read.problem))
+            is SpokenRead.Pick -> pickPartyForSpoken(read)
+            is SpokenRead.One -> {
+                val party = read.party
+                val direction = when (read.isGiven) {
+                    true -> getString(R.string.i_gave)
+                    false -> getString(R.string.i_got)
+                    // Unsaid. The entry opens on "I Gave" but the owner picks before
+                    // saving; guessing here would put the money on the wrong side.
+                    null -> "—"
+                }
+                showVoiceStrip(
+                    heard = read.heard,
+                    summary = "${party.name}  ·  ${Format.money(read.amount)}  ·  $direction" +
+                        (read.time?.let { "  ·  ${Format.dateOnly(it)}" } ?: ""),
+                    // Waving the strip away is the clearest signal there is that the
+                    // confident match was the wrong customer: there is no way to
+                    // change the party once the entry has opened on their page, so an
+                    // owner who was handed a stranger has nothing else to do here.
+                    onOpen = {
+                        startActivity(
+                            Intent(this, PartyDetailActivity::class.java)
+                                .putExtra(PartyDetailActivity.EXTRA_PARTY_ID, party.id)
+                                .putExtra(PartyDetailActivity.EXTRA_VOICE_AMOUNT, read.amount)
+                                .putExtra(
+                                    PartyDetailActivity.EXTRA_VOICE_IS_GIVEN,
+                                    read.isGiven ?: true
+                                )
+                                .apply { read.time?.let { putExtra(PartyDetailActivity.EXTRA_VOICE_TIME, it) } }
                         )
-                        .apply { spokenTime?.let { putExtra(PartyDetailActivity.EXTRA_VOICE_TIME, it) } }
+                    }
                 )
             }
-        )
+        }
     }
 
     /**
@@ -1949,11 +2017,11 @@ class KhataActivity : BaseActivity() {
      * Ties keep the recogniser's own order, so nothing changes for the many
      * sentences whose candidates differ only in how the verb was spelled.
      */
-    private fun chooseSpoken(candidates: List<String>): Int {
+    private fun chooseSpoken(candidates: List<String>, parties: List<PartyWithBalance>): Int {
         if (candidates.size < 2) return 0
-        val names = allParties.map { it.name }
+        val names = parties.map { it.name }
         return VoiceEntry.bestCandidate(candidates, names) { words ->
-            NameSearch.scoreSpoken(allParties, words) { it.name }
+            NameSearch.scoreSpoken(parties, words) { it.name }
                 .firstOrNull()?.score ?: 0.0
         }
     }
@@ -2004,39 +2072,37 @@ class KhataActivity : BaseActivity() {
      * recogniser chose, and a filter that guesses wrong does not show a worse
      * list, it shows a list without the customer in it and tells the owner
      * something untrue about their own book.
+     *
+     * The order and the cards are made off the main thread ([readSpoken], [pickOrder]); the sheet makes only the cards
+     * in sight ([ChoiceSheet.ROWS_AT_ONCE]: a long list is a RecyclerView), so the whole book stays offered without the
+     * 10,000 cards a wholesaler's book used to inflate before the sheet could show (2 Dec 2026, the ANR audit C1).
      */
-    private fun pickPartyForSpoken(
-        heard: String, amount: Double, isGiven: Boolean, time: Long? = null,
-        /** Names met across scripts (L037): offered first, the rest after them as before. */
-        first: List<PartyWithBalance> = emptyList()
-    ) {
-        if (allParties.isEmpty()) {
-            showSpokenProblem(heard, getString(R.string.voice_no_party))
-            return
-        }
-
-        val spoken = VoiceEntry.nameWords(heard)
-        val ranked = NameSearch.rankSpoken(
-            allParties.sortedByDescending { it.lastActivity },
-            spoken
-        ) { it.name }
-        val firstIds = first.map { it.id }.toSet()
-        val choices = first + ranked.filter { it.id !in firstIds }
-
-        // Each name with its phone beneath, so two "Aslam"s can be told apart (10 Oct).
-        val cards = choices.map { p ->
-            ChoiceSheet.person(Format.isolate(p.name), p.phone?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) })
-        }
-        ChoiceSheet.show(this, getString(R.string.voice_which_party, Format.moneyLtr(amount)), cards) { which ->
+    private fun pickPartyForSpoken(read: SpokenRead.Pick) {
+        val choices = read.choices
+        ChoiceSheet.show(this, getString(R.string.voice_which_party, Format.moneyLtr(read.amount)), read.cards) { which ->
             val chosen = choices[which]
             startActivity(
                 Intent(this, PartyDetailActivity::class.java)
                     .putExtra(PartyDetailActivity.EXTRA_PARTY_ID, chosen.id)
-                    .putExtra(PartyDetailActivity.EXTRA_VOICE_AMOUNT, amount)
-                    .putExtra(PartyDetailActivity.EXTRA_VOICE_IS_GIVEN, isGiven)
-                    .apply { time?.let { putExtra(PartyDetailActivity.EXTRA_VOICE_TIME, it) } }
+                    .putExtra(PartyDetailActivity.EXTRA_VOICE_AMOUNT, read.amount)
+                    .putExtra(PartyDetailActivity.EXTRA_VOICE_IS_GIVEN, read.isGiven)
+                    .apply { read.time?.let { putExtra(PartyDetailActivity.EXTRA_VOICE_TIME, it) } }
             )
         }
+    }
+
+    /**
+     * The picker's order (off the main thread, [readSpoken]): names met across scripts first ([first], L037), then the
+     * whole book ranked by what was spoken, the most recently dealt with first among equals.
+     */
+    private fun pickOrder(heard: String, parties: List<PartyWithBalance>, first: List<PartyWithBalance>): List<PartyWithBalance> {
+        val spoken = VoiceEntry.nameWords(heard)
+        val ranked = NameSearch.rankSpoken(
+            parties.sortedByDescending { it.lastActivity },
+            spoken
+        ) { it.name }
+        val firstIds = first.map { it.id }.toSet()
+        return first + ranked.filter { it.id !in firstIds }
     }
 
     private fun showSpokenProblem(heard: String, problem: String) {
