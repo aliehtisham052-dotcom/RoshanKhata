@@ -37,11 +37,11 @@ class SpeechLineTest {
         onMain {
             val t = System.nanoTime()
             line.ask(emptyList<String>(), {
-                workThread = Thread.currentThread().name
+                workThread = Thread.currentThread().name.substringBefore(" @coroutine")
                 Thread.sleep(2_000) // an engine still starting: its voice list takes two seconds
                 listOf("ur-pk-x-test")
             }) { _ ->
-                answerThread = Thread.currentThread().name
+                answerThread = Thread.currentThread().name.substringBefore(" @coroutine")
                 answered.countDown()
             }
             tookMs = (System.nanoTime() - t) / 1_000_000
@@ -61,7 +61,7 @@ class SpeechLineTest {
         onMain {
             val t = System.nanoTime()
             // A stop or a shutdown: nothing to answer, still a binder call that can wait.
-            line.run { workThread = Thread.currentThread().name; Thread.sleep(1_500); ran.countDown() }
+            line.run { workThread = Thread.currentThread().name.substringBefore(" @coroutine"); Thread.sleep(1_500); ran.countDown() }
             tookMs = (System.nanoTime() - t) / 1_000_000
         }
         assertTrue("giving the call held the main thread $tookMs ms", tookMs < 100)

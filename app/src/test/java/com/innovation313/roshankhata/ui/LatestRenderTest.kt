@@ -7,6 +7,9 @@ import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Collections
@@ -50,19 +53,23 @@ class LatestRenderTest {
 
     @Test
     fun `the search runs off the main thread and its answer is shown on it`() {
-        var workThread = ""
-        var showThread = ""
+        // Threads are compared as objects, never by name: with coroutine debugging on (every unit test run) the name of
+        // a thread running a coroutine carries a " @coroutine#N" suffix, so "test-main" never equals it.
+        var workThread: Thread? = null
+        var showThread: Thread? = null
+        var mainThread: Thread? = null
         var tookMs = -1L
         val shown = CountDownLatch(1)
         var found: List<String> = emptyList()
         onMain {
+            mainThread = Thread.currentThread()
             val t = System.nanoTime()
             render.show(compute = {
-                workThread = Thread.currentThread().name
+                workThread = Thread.currentThread()
                 Thread.sleep(500) // a slow phone's whole-list search
                 tickets.filter { "Customer 7" in it }
             }) { rows ->
-                showThread = Thread.currentThread().name
+                showThread = Thread.currentThread()
                 found = rows
                 shown.countDown()
             }
@@ -70,8 +77,9 @@ class LatestRenderTest {
         }
         assertTrue("asking held the main thread $tookMs ms", tookMs < 100)
         assertTrue(shown.await(10, TimeUnit.SECONDS))
-        assertNotEquals("test-main", workThread)
-        assertEquals("test-main", showThread)
+        assertNotNull(workThread)
+        assertNotSame("the search ran on the main stand-in", mainThread, workThread)
+        assertSame("the answer was shown on the main stand-in", mainThread, showThread)
         assertEquals(40, found.size)
         assertEquals("S-000008 · Test Customer 7", found.first())
     }
