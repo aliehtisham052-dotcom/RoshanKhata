@@ -168,6 +168,13 @@ class PosterActivity : BaseActivity() {
     /** What [stage] was built for, to know when it must be rebuilt (another hero, or the seal's mark changed). */
     private var stageKey: String? = null
     private var stageHero: Hero? = null
+    /**
+     * The chosen design's stage while it is being built ([HeroStage.build]: its files read off the main thread, the
+     * engine given its parts a frame at a time), and what it is built for. A change of design cancels it, so rapid
+     * changes build only the design the owner stops at (the ANR audit's M2, 2 Dec 2026).
+     */
+    private var heroJob: Job? = null
+    private var heroJobKey: String? = null
     /** Where the picture on show has its hero: the design may move or grow it with what the foot shows (PosterBody). */
     private var heroPlace: android.graphics.RectF? = null
     private var isStarted = false
@@ -308,6 +315,10 @@ class PosterActivity : BaseActivity() {
             withContext(Dispatchers.IO) { sweepShots() }
             logoMark = markOf(logo)
             profileMark = profileNow()
+            // The 3D engine starts after the screen has drawn, a step per frame, its files read off the main thread
+            // (the ANR audit's M2: it started inside the first design's drawing). Before the pictures, as before:
+            // they show the 3D hero, never a flat one first.
+            Studio.start(this@PosterActivity)
             loaded = true
             updateHero()
             refreshPictures()
@@ -536,6 +547,8 @@ class PosterActivity : BaseActivity() {
     private fun maybeShowLive() {
         if (!liveDrawn || liveUp || revealing) return
         if (step == 1 && (!pagerIdle || pager.currentItem != PosterOccasion.values().indexOf(occasion))) return
+        // The 3D hero is still being built: its arrival asks again (updateHero), and the wait for its frame starts then.
+        if (stage == null && heroJob != null) return
         revealing = true
         val turn = ++revealTurn
         frame.animate().cancel()
@@ -1525,7 +1538,7 @@ class PosterActivity : BaseActivity() {
         address = if (fields.showAddress) BusinessProfile.businessAddress(this)?.trim() else null,
         logo = if (fields.showLogo) logo else null,
         mark = if (fields.showMark && Branding.ON_POSTERS_AND_CARDS) posterContext().getString(R.string.made_with_app) else null,
-        heroOverlay = stage != null,
+        heroOverlay = heroComing(),
         fields = fields,
         photo = if (usingPhoto()) photo else null,
         animated = animated,
@@ -1555,7 +1568,8 @@ class PosterActivity : BaseActivity() {
      */
     private fun heroOf(o: PosterOccasion): Pair<Hero, String>? {
         val hero = PosterDesigns.hero(o) ?: return null
-        if (usingPhoto(o) || !Studio.available(this)) return null
+        // Never starts the engine here (it is started once, after the first frame, in onCreate): flat until then.
+        if (usingPhoto(o) || !Studio.ready) return null
         val key = when (hero) {
             Hero.THANKS -> "${hero.name}|${shopName()}|${if (fields.showLogo) logoMark else "-"}"
             Hero.OFFER -> "${hero.name}|${fields.offerPercent}|$lang"
@@ -1565,19 +1579,41 @@ class PosterActivity : BaseActivity() {
         return hero to key
     }
 
-    /** A stage for [hero] wearing what this shop's poster puts on it. */
-    private fun newStage(hero: Hero): HeroStage {
-        val face = when {
+    /**
+     * A stage for [hero] wearing what this shop's poster puts on it. What the face shows is read here, on the main
+     * thread; the face is drawn off it ([HeroStage.build]), as PosterImage draws the flat heroes.
+     */
+    private suspend fun newStage(hero: Hero): HeroStage {
+        val ctx = posterContext()
+        val percent = fields.offerPercent
+        val trade = tradeKey()
+        val screen: Context = this
+        val name = shopName()
+        val mark = if (fields.showLogo) logo else null
+        val face: (() -> SealFace.Maps)? = when {
             hero.face == null -> null
-            hero == Hero.OFFER -> CoinFace.draw(posterContext(), fields.offerPercent)
-            hero == Hero.CRATE -> CrateFace.draw(tradeKey())
-            else -> SealFace.draw(this, shopName(), if (fields.showLogo) logo else null)
+            hero == Hero.OFFER -> fun(): SealFace.Maps = CoinFace.draw(ctx, percent)
+            hero == Hero.CRATE -> fun(): SealFace.Maps = CrateFace.draw(trade)
+            else -> fun(): SealFace.Maps = SealFace.draw(screen, name, mark)
         }
-        return try {
-            HeroStage(this, hero, face = face)
-        } finally {
-            face?.recycle()
-        }
+        return HeroStage.build(this, hero, face = face)
+    }
+
+    /** The chosen design's 3D hero is up or on its way: the live picture leaves its place for it. */
+    private fun heroComing(): Boolean = stage != null || heroJob != null
+
+    /**
+     * The live stage goes: it stops drawing now and the engine lets its parts go once the GPU is done with them
+     * ([HeroStage.destroy]). It used to wait for the GPU here, on the main thread, at every change of design.
+     */
+    private fun retireStage() {
+        stage?.destroy()
+        stage = null
+        stageHero = null
+        stageKey = null
+        heroPlace = null
+        // A wait for the old hero's frame would never end: the new one is waited for afresh.
+        if (revealing) cancelReveal()
     }
 
     /**
@@ -1590,27 +1626,56 @@ class PosterActivity : BaseActivity() {
         val want = heroOf(occasion)
         val hero = want?.first
         val wantKey = want?.second
-        if (stage != null && stageKey != wantKey) {
-            stage?.destroy()
-            stage = null
-            stageHero = null
-            stageKey = null
-            heroPlace = null
-            // A wait for the old hero's frame would never end: the new one is waited for afresh.
-            if (revealing) cancelReveal()
+        if (stage != null && stageKey != wantKey) retireStage()
+        // A stage still being built for another design (or look) is not wanted any more: whatever it made goes.
+        if (heroJob != null && heroJobKey != wantKey) {
+            heroJob?.cancel()
+            heroJob = null
+            heroJobKey = null
+            if (stage == null) { stageHero = null; heroPlace = null }
         }
-        if (hero != null && stage == null) {
-            stage = try {
-                newStage(hero).also {
-                    stageHero = hero
-                    stageKey = wantKey
-                    if (isStarted) it.attach(heroView)
+        if (hero != null && stage == null && heroJob == null) {
+            stageHero = hero
+            heroJobKey = wantKey
+            // A wait already begun would show the live layer with a hole where this hero goes: it waits for the hero.
+            if (revealing) cancelReveal()
+            heroJob = lifecycleScope.launch {
+                val me = coroutineContext[Job]
+                // Rapid changes (a design swiped past, the arrows tapped) build only the last one: each change
+                // cancels the wait. The page under the live layer already shows this hero meanwhile.
+                delay(SETTLE_MS)
+                val made = try {
+                    newStage(hero)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    android.util.Log.w("Poster3D", "No live ${hero.name}; the design is drawn flat", e)
+                    null
                 }
-            } catch (e: Exception) {
-                null
+                if (heroJob !== me) {
+                    // Replaced while its last step finished: never shown, let go.
+                    made?.destroy()
+                    return@launch
+                }
+                heroJob = null
+                heroJobKey = null
+                if (made == null) {
+                    // Flat, as when the stage could not be made before: drawn again with its flat hero.
+                    stageHero = null
+                    heroView.visibility = View.GONE
+                    render()
+                    return@launch
+                }
+                stage = made
+                stageHero = hero
+                stageKey = wantKey
+                if (isStarted) made.attach(heroView)
+                heroView.visibility = View.VISIBLE
+                placeHero()
+                maybeShowLive()
             }
         }
-        heroView.visibility = if (stage != null) View.VISIBLE else View.GONE
+        heroView.visibility = if (heroComing()) View.VISIBLE else View.GONE
         placeHero()
         render()
     }
@@ -1736,7 +1801,7 @@ class PosterActivity : BaseActivity() {
             Bitmap.createScaledBitmap(full, pageW, pageH, true)
         } else null
         val state = "liveUp=$liveUp liveDrawn=$liveDrawn revealing=$revealing pagerIdle=$pagerIdle item=${pager.currentItem} " +
-            "stage=${stage != null} heroFrame=${stage?.liveFrameUp} shotsOff=$shotsOff page=${page != null} " +
+            "stage=${stage != null} building=${heroJob != null} heroFrame=${stage?.liveFrameUp} shotsOff=$shotsOff page=${page != null} " +
             "pageJob=${pageJobs[occasion]?.isActive} thumb=${thumbs[occasion] != null} size=${pageW}x$pageH pagerMoves=$pagerMoves"
         return Proof(page, thumbs[occasion], flat, heroPlace ?: stageHero?.rect, liveUp, state)
     }
@@ -1782,6 +1847,8 @@ class PosterActivity : BaseActivity() {
         btnShare.isEnabled = false
         val ctx = posterContext()
         lifecycleScope.launch {
+            // The chosen design's 3D hero may still be on its way: the picture sent is the one on the screen.
+            heroJob?.join()
             val file: File? = if (asVideo) makeVideo(ctx) else null
             if (asVideo && videoCancelled) {
                 // The owner stopped it: nothing is sent.
@@ -1947,8 +2014,13 @@ class PosterActivity : BaseActivity() {
 
     override fun onDestroy() {
         videoJob?.cancel()
+        heroJob?.cancel()
+        heroJob = null
         stage?.destroy()
         stage = null
+        // The 3D view's surface goes with the screen: every swap chain let go on it (this stage's, or one a change of
+        // design let go a moment ago) must be destroyed first — Filament's rule; waits only if one may not be.
+        Studio.surfaceGoing()
         thumbsJob?.cancel()
         super.onDestroy()
         // Every picture a view was given is let go to the collector, never recycled (BC-235).
@@ -1970,6 +2042,11 @@ class PosterActivity : BaseActivity() {
         const val VIDEO_SECONDS = 8f
         /** How long the live layer waits for its 3D hero's first frame before it shows without it. */
         private const val HERO_WAIT_MS = 1500L
+        /**
+         * How long the chosen design must stay chosen before its live 3D stage is built (the ANR audit's M2): changes
+         * closer than this build nothing in between. As long as the picture's own pause while the owner types.
+         */
+        private const val SETTLE_MS = 150L
         /** A clock's picture is taken again once it is this old: the hour hand has not moved to the eye. */
         private const val CLOCK_SHOT_MS = 5 * 60_000L
         /** Hero pictures kept on the phone: 8 heroes, the coin at a few percents, the seal after a few names. */

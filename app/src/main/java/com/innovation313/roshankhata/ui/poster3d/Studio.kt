@@ -4,9 +4,14 @@ import android.content.Context
 import android.opengl.EGL14
 import android.opengl.EGLConfig
 import android.opengl.GLES20
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
+import android.view.Choreographer
 import com.google.android.filament.Engine
 import com.google.android.filament.EntityManager
+import com.google.android.filament.Fence
 import com.google.android.filament.IndirectLight
 import com.google.android.filament.Texture
 import com.google.android.filament.gltfio.AssetLoader
@@ -14,8 +19,14 @@ import com.google.android.filament.gltfio.FilamentAsset
 import com.google.android.filament.gltfio.Gltfio
 import com.google.android.filament.gltfio.ResourceLoader
 import com.google.android.filament.gltfio.UbershaderProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import kotlin.coroutines.resume
 
 /**
  * The one Filament engine the posters' 3D heroes share (11 Oct).
@@ -30,10 +41,20 @@ import java.nio.ByteOrder
  * Filament's own cmgen into assets/poster3d/studio_ibl.ktx. Its irradiance
  * spherical harmonics are below, copied from the same cmgen run.
  *
- * Every call happens on the main thread: Filament's Java objects are not
+ * Every engine call happens on the main thread: Filament's Java objects are not
  * thread-safe, and the engine does its heavy work on its own render thread
  * anyway. If the phone cannot run it (no OpenGL ES 3.0, a missing native
  * library), [available] says no and the posters draw their heroes flat.
+ *
+ * Why the main thread, and not a thread of the 3D's own (the ANR audit of 2 Dec 2026, M2, read in Filament 1.72.1's
+ * source): `FEngine`'s constructor records the creating thread (`mMainThreadId`) and adopts it into the engine's job
+ * system ("We're assuming we're on the main thread here"); `Engine::shutdown` refuses any other thread; an Engine "is
+ * not thread-safe", so every call must come from one thread; and UiHelper's surface callbacks and the Choreographer
+ * frames that draw the live view arrive on the main thread. So the engine calls stay here, and what is not an engine
+ * call goes off it: the GL driver probe and the studio light's file ([start], on IO), a model's file
+ * ([readModel], on IO; see HeroStage.build), the faces' drawing (Default). The engine's own steps are split one per
+ * screen frame ([start], HeroStage.build), and nothing is destroyed while the GPU is still busy ([later]): Filament
+ * makes the thread that destroys a Renderer wait for every command given before it.
  */
 object Studio {
 
@@ -114,7 +135,10 @@ object Studio {
 
     private const val EGL_OPENGL_ES3_BIT = 0x40
 
-    /** True when the posters should show their 3D heroes on this phone. */
+    /**
+     * True when the posters should show their 3D heroes on this phone. Starts the engine on the calling thread at
+     * once if it is not up: for tests. The app starts it with [start] and asks [ready].
+     */
     fun available(context: Context): Boolean {
         if (isLegacySwiftShader) {
             Log.i(TAG, "legacy SwiftShader translator ($glDriver): posters draw flat")
@@ -124,28 +148,165 @@ object Studio {
     }
 
     /**
+     * True once [start] (or [available]) has started the engine and this phone draws 3D. Starts nothing: false
+     * until then, so a design asked before the engine is up is drawn flat and asked again once it is.
+     */
+    val ready: Boolean get() = tried && engineOrNull != null && !isLegacySwiftShader
+
+    /**
      * True once the engine is up; false on a phone that cannot start it.
      * Unlike [available] this ignores [isLegacySwiftShader], so the on-device
      * test can still check the parts of the frame that driver does take.
+     * Every step at once, on the calling thread (the engine's): for tests. The app uses [start].
      */
     fun engineReady(context: Context): Boolean {
         if (!tried) {
-            tried = true
             try {
-                Gltfio.init()
-                val e = Engine.create()
-                engineOrNull = e
-                materials = UbershaderProvider(e)
-                loader = AssetLoader(e, materials!!, EntityManager.get())
-                resources = ResourceLoader(e)
-                reflections = Ktx.cubemap(e, context.assets.open("poster3d/studio_ibl.ktx").use { it.readBytes() })
+                val cube = lazy { readLight(context) }
+                for (step in 0 until STEPS) startStep(step) { cube.value }
+                tried = true
             } catch (t: Throwable) {
-                Log.w(TAG, "3D unavailable, posters draw flat", t)
-                shutdown()
+                failed(t)
             }
         }
         return engineOrNull != null
     }
+
+    /** The engine's start, one step per screen frame; each step is done once whoever does it. */
+    private const val STEPS = 4
+
+    private fun startStep(step: Int, cube: () -> KtxCube) {
+        when (step) {
+            0 -> if (engineOrNull == null) {
+                Gltfio.init()
+                engineOrNull = Engine.create()
+            }
+            1 -> if (materials == null) materials = UbershaderProvider(engine)
+            2 -> {
+                if (loader == null) loader = AssetLoader(engine, materials!!, EntityManager.get())
+                if (resources == null) resources = ResourceLoader(engine)
+            }
+            3 -> if (reflections == null) reflections = Ktx.upload(engine, cube())
+        }
+    }
+
+    private fun readLight(context: Context): KtxCube =
+        KtxCube.read(context.assets.open("poster3d/studio_ibl.ktx").use { it.readBytes() })
+
+    private fun failed(t: Throwable) {
+        Log.w(TAG, "3D unavailable, posters draw flat", t)
+        shutdown()
+        tried = true
+    }
+
+    private val starting = Mutex()
+
+    /**
+     * Start the engine for the app, on the main thread, after the screen has drawn a frame (the ANR audit's M2: it
+     * started inside the first design's drawing, the GL probe and the 0.5 MB light file included). The GL driver
+     * probe and the light's file are read on IO; the engine's four steps run one per frame, each after that frame is
+     * drawn, so a touch is answered between them. False on a phone that draws flat ([available]'s answer). A start
+     * cancelled half way is finished by the next one; two at once share one.
+     */
+    suspend fun start(context: Context): Boolean {
+        if (tried) return ready
+        val app = context.applicationContext
+        nextFrame()
+        val cube = withContext(Dispatchers.IO) {
+            // The throwaway EGL context and the file: neither is an engine call.
+            if (isLegacySwiftShader) null else readLight(app)
+        }
+        if (cube == null) {
+            Log.i(TAG, "legacy SwiftShader translator ($glDriver): posters draw flat")
+            return false
+        }
+        starting.withLock {
+            if (tried) return ready
+            try {
+                for (step in 0 until STEPS) {
+                    nextFrame()
+                    startStep(step) { cube }
+                }
+                tried = true
+            } catch (c: kotlinx.coroutines.CancellationException) {
+                // Left as far as it got; the next start (or engineReady) does the rest.
+                throw c
+            } catch (t: Throwable) {
+                failed(t)
+            }
+        }
+        return ready
+    }
+
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+
+    /**
+     * Resumes on the main thread once the next screen frame has been drawn: the frame callback runs before that
+     * frame's drawing, so the resume is posted behind it.
+     */
+    suspend fun nextFrame() {
+        val choreographer = Choreographer.getInstance()
+        suspendCancellableCoroutine<Unit> { cont ->
+            val after = Runnable { if (cont.isActive) cont.resume(Unit) }
+            val frame = Choreographer.FrameCallback { main.post(after) }
+            choreographer.postFrameCallback(frame)
+            cont.invokeOnCancellation {
+                choreographer.removeFrameCallback(frame)
+                main.removeCallbacks(after)
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ letting go
+
+    private val graves = Graves(
+        probe = { val e = engine; e.createFence().also { e.flush() } },
+        passed = { f ->
+            when (f.wait(Fence.Mode.DONT_FLUSH, 0)) {
+                Fence.FenceStatus.CONDITION_SATISFIED -> true
+                Fence.FenceStatus.TIMEOUT_EXPIRED -> false
+                else -> null
+            }
+        },
+        drop = { f -> engineOrNull?.destroyFence(f) },
+        now = { SystemClock.uptimeMillis() },
+        failed = { t -> Log.w(TAG, "a 3D part could not be let go", t) }
+    )
+    private var sweeping = false
+    private val sweep = object : Runnable {
+        override fun run() {
+            if (engineOrNull != null && graves.tick()) main.postDelayed(this, SWEEP_MS) else sweeping = false
+        }
+    }
+    private const val SWEEP_MS = 16L
+
+    /**
+     * Run [bury] — the engine's destroy calls for something let go — once the GPU has done the work given before it
+     * ([Graves]); main thread. The caller has already stopped drawing it. Until then it holds its memory, never the
+     * main thread.
+     */
+    fun later(bury: () -> Unit) {
+        val e = engineOrNull ?: return bury()
+        graves.add(bury)
+        e.flush()
+        if (!sweeping) {
+            sweeping = true
+            main.post(sweep)
+        }
+    }
+
+    /**
+     * The screen showing the 3D is ending: its view's surface goes once this returns, and Android may destroy it
+     * under a swap chain whose destroy a stage gave the engine without waiting ([HeroStage.detach]). Filament's rule
+     * for a surface that goes is to wait for that destroy, so this waits — only while something let go is not yet
+     * buried (a burial comes after a fence the driver passed, so its swap chain is already gone). Once per screen.
+     */
+    fun surfaceGoing() {
+        if (graves.waiting > 0) engineOrNull?.flushAndWait()
+    }
+
+    /** Burials still waiting for the GPU (for the on-device test: none once it is idle). */
+    val lettingGo: Int get() = graves.waiting
 
     /** A fresh light for one scene (each scene owns its IndirectLight). */
     fun studioLight(): IndirectLight =
@@ -155,15 +316,27 @@ object Studio {
             .intensity(IBL_INTENSITY)
             .build(engine)
 
-    /** Load a .glb from assets with its textures; the caller adds its entities to a scene. */
-    fun load(context: Context, path: String): FilamentAsset {
+    /**
+     * Load a .glb from assets with its textures, all on the calling thread; the caller adds its entities to a scene.
+     * For tests (HeroStage's test constructor); the app reads the file off the main thread (HeroStage.build).
+     */
+    fun load(context: Context, path: String): FilamentAsset = parse(readModel(context, path), path).also { finish(it) }
+
+    /** A .glb's bytes from assets, ready for the engine: no engine call, so off the main thread (IO). */
+    fun readModel(context: Context, path: String): ByteBuffer {
         val bytes = context.assets.open(path).use { it.readBytes() }
         val buffer = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).put(bytes)
         buffer.rewind()
-        val asset = loader!!.createAsset(buffer) ?: error("Could not read $path")
+        return buffer
+    }
+
+    /** The model's entities and materials from [readModel]'s bytes (engine thread). */
+    fun parse(model: ByteBuffer, path: String): FilamentAsset = loader!!.createAsset(model) ?: error("Could not read $path")
+
+    /** The model's buffers and textures handed to the engine (engine thread). */
+    fun finish(asset: FilamentAsset) {
         resources!!.loadResources(asset)
         asset.releaseSourceData()
-        return asset
     }
 
     fun destroyAsset(asset: FilamentAsset) {

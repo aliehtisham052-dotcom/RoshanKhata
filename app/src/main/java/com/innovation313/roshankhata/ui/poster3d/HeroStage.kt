@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Choreographer
@@ -20,7 +21,10 @@ import com.google.android.filament.TextureSampler
 import com.google.android.filament.View
 import com.google.android.filament.Viewport
 import com.google.android.filament.android.UiHelper
+import com.google.android.filament.gltfio.FilamentAsset
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -35,15 +39,43 @@ import kotlin.math.sin
  * moving at the screen's rate; [still] draws one frame off-screen for the
  * picture that is shared, always in the resting pose (see [Motion]).
  *
- * Main thread only — see [Studio].
+ * Main thread only — see [Studio]. The app makes one with [build], which reads the model's file and draws its face off
+ * the main thread and gives the engine its parts one screen frame at a time; [destroy] stops drawing at once and lets
+ * the engine's objects go once the GPU is done with them ([Studio.later]) — the ANR audit of 2 Dec 2026, M2.
  */
-class HeroStage(
-    context: Context,
+class HeroStage private constructor(
     private val hero: Hero,
-    private val look: Look = Look(),
-    /** For a hero with a [Hero.face]: the shop's mark, colour and metal (see SealFace). */
-    face: SealFace.Maps? = null
+    private val look: Look,
+    /** The hero's model, already parsed and loaded ([Studio.parse], [Studio.finish]); this stage owns it. */
+    private val asset: FilamentAsset,
+    /** For a hero with a [Hero.face]: the shop's mark, colour and metal (see SealFace), as pixels. */
+    face: Face?,
+    /** Whether the hero moves on this phone ([moves]). */
+    private val motion: Boolean
 ) {
+
+    /**
+     * Everything on the calling thread at once: for the on-device tests, which build stages inside runOnMainSync.
+     * The app uses [build].
+     */
+    @androidx.annotation.VisibleForTesting
+    constructor(context: Context, hero: Hero, look: Look = Look(), face: SealFace.Maps? = null) :
+        this(hero, look, Studio.load(context, hero.asset), face?.let { Face.of(it) }, moves(context))
+
+    /** A face's two maps as pixels for the GPU (RGBA, a row after another), copied off the main thread by [build]. */
+    class Face(val width: Int, val height: Int, val colour: ByteBuffer, val metalRough: ByteBuffer) {
+        companion object {
+            /** The maps are only read; the caller still owns (and recycles) them. */
+            fun of(maps: SealFace.Maps): Face = Face(maps.colour.width, maps.colour.height, pixels(maps.colour), pixels(maps.metalRough))
+
+            private fun pixels(bmp: Bitmap): ByteBuffer {
+                val buf = ByteBuffer.allocateDirect(bmp.byteCount)
+                bmp.copyPixelsToBuffer(buf)
+                buf.rewind()
+                return buf
+            }
+        }
+    }
 
     /**
      * What the frame uses. Everything is on in the app; the on-device probe
@@ -82,7 +114,6 @@ class HeroStage(
     private val view: View = engine.createView()
     private val light = Studio.studioLight()
     private val sun = EntityManager.get().create()
-    private val asset = Studio.load(context, hero.asset)
     /** Each moving node with its rest pose and its motions, in the order they apply. */
     private val movers: List<Mover> = hero.motions.groupBy { it.node }.mapNotNull { (node, list) ->
         val entity = asset.getFirstEntityByName(node)
@@ -95,7 +126,6 @@ class HeroStage(
         }
     }
     private val faceTextures = mutableListOf<Texture>()
-    private val motion = moves(context)
 
     /**
      * True once a frame has gone to the live view at the size it now has. The poster screen shows its live layer
@@ -153,6 +183,7 @@ class HeroStage(
         )
         face?.let { applyFace(it) }
         pose(0f, live = false)
+        alive++
     }
 
     private class Mover(val instance: Int, val rest: FloatArray, val motions: List<Motion>)
@@ -210,12 +241,12 @@ class HeroStage(
     }
 
     /** Put the shop's mark on the hero's face material (its base colour and metal). */
-    private fun applyFace(maps: SealFace.Maps) {
+    private fun applyFace(face: Face) {
         val name = hero.face ?: return
         val sampler = TextureSampler(TextureSampler.MinFilter.LINEAR_MIPMAP_LINEAR,
             TextureSampler.MagFilter.LINEAR, TextureSampler.WrapMode.CLAMP_TO_EDGE)
-        val base = texture(maps.colour, srgb = true)
-        val metal = texture(maps.metalRough, srgb = false)
+        val base = texture(face, face.colour, srgb = true)
+        val metal = texture(face, face.metalRough, srgb = false)
         var found = false
         for (mi in asset.instance.materialInstances) {
             if (mi.name != name) continue
@@ -226,19 +257,16 @@ class HeroStage(
         if (!found) Log.w(TAG, "${hero.name}: no material \"$name\"")
     }
 
-    private fun texture(bmp: Bitmap, srgb: Boolean): Texture {
+    private fun texture(face: Face, buf: ByteBuffer, srgb: Boolean): Texture {
         var levels = 1
-        while ((bmp.width shr levels) > 0 && (bmp.height shr levels) > 0) levels++
+        while ((face.width shr levels) > 0 && (face.height shr levels) > 0) levels++
         val tex = Texture.Builder()
-            .width(bmp.width).height(bmp.height).levels(levels)
+            .width(face.width).height(face.height).levels(levels)
             .sampler(Texture.Sampler.SAMPLER_2D)
             .format(if (srgb) Texture.InternalFormat.SRGB8_A8 else Texture.InternalFormat.RGBA8)
             // generateMipmaps refuses a texture not declared for it (found on the CI emulator, 11 Oct).
             .usage(Texture.Usage.DEFAULT or Texture.Usage.GEN_MIPMAPPABLE)
             .build(engine)
-        val buf = ByteBuffer.allocateDirect(bmp.byteCount)
-        bmp.copyPixelsToBuffer(buf)
-        buf.rewind()
         tex.setImage(engine, 0, Texture.PixelBufferDescriptor(buf, Texture.Format.RGBA, Texture.Type.UBYTE))
         tex.generateMipmaps(engine)
         faceTextures += tex
@@ -290,7 +318,13 @@ class HeroStage(
             override fun onDetachedFromSurface() {
                 swapChain?.let {
                     engine.destroySwapChain(it)
-                    engine.flushAndWait()
+                    // The surface going away on its own (the view leaving its window): Android destroys it once this
+                    // returns, so Filament must have run the destroy first (UiHelper's own usage note). Let go by
+                    // [detach] while the view keeps its surface (a change of design, the screen stopping): the destroy
+                    // only has to come before the next swap chain on that surface, which the command stream's order
+                    // already makes it (the ANR audit's M2: this waited on main, up to the first frame's 5.3 s of
+                    // shaders, at every change of design). A screen that ends calls Studio.surfaceGoing.
+                    if (letting) engine.flush() else engine.flushAndWait()
                 }
                 swapChain = null
             }
@@ -313,11 +347,19 @@ class HeroStage(
         choreographer.postFrameCallback(frame)
     }
 
+    /** True while [detach] lets the surface go itself (the view keeps it). */
+    private var letting = false
+
     fun detach() {
         liveFrameUp = false
         running = false
         choreographer.removeFrameCallback(frame)
-        uiHelper?.detach()
+        letting = true
+        try {
+            uiHelper?.detach()
+        } finally {
+            letting = false
+        }
         uiHelper = null
     }
 
@@ -350,13 +392,53 @@ class HeroStage(
         } catch (e: Exception) {
             true
         }
+
+        /** Stages made and not yet buried (main thread; for the on-device test: no stage is left behind). */
+        var alive = 0
+            private set
+
+        /**
+         * A stage for [hero], for the app (the ANR audit of 2 Dec 2026, M2). Call on the main thread. The model's file
+         * is read on IO and [face] (the shop's mark, drawn on a Canvas) is drawn and copied to pixels on Default; the
+         * engine is given the model, its buffers and the stage one screen frame apart. Cancelled half way, what was
+         * made is let go. Before this, all of it ran on the main thread at every change of design.
+         */
+        suspend fun build(context: Context, hero: Hero, look: Look = Look(), face: (() -> SealFace.Maps)? = null): HeroStage {
+            val app = context.applicationContext
+            val model = withContext(Dispatchers.IO) { Studio.readModel(app, hero.asset) }
+            val moving = withContext(Dispatchers.IO) { moves(app) }
+            val pixels = face?.let { draw ->
+                withContext(Dispatchers.Default) {
+                    val maps = draw()
+                    try {
+                        Face.of(maps)
+                    } finally {
+                        maps.recycle()
+                    }
+                }
+            }
+            Studio.nextFrame()
+            val asset = Studio.parse(model, hero.asset)
+            var owned = true
+            try {
+                Studio.nextFrame()
+                Studio.finish(asset)
+                Studio.nextFrame()
+                return HeroStage(hero, look, asset, pixels, moving).also { owned = false }
+            } finally {
+                // Cancelled or refused between the steps: nothing is drawing it, so it can go at once.
+                if (owned) Studio.destroyAsset(asset)
+            }
+        }
     }
 
     private suspend fun capture(w: Int, h: Int, t: Float, live: Boolean, clockMillis: Long?): Bitmap = suspendCancellableCoroutine { cont ->
+        if (destroyed) {
+            cont.resumeWithException(IllegalStateException("The 3D stage was let go"))
+            return@suspendCancellableCoroutine
+        }
         if (!live) Log.d(TAG, "still: swapchain ${w}x$h")
         val sc = engine.createSwapChain(w, h, SwapChainFlags.CONFIG_TRANSPARENT or SwapChainFlags.CONFIG_READABLE)
-        project(w, h)
-        pose(t, live, clockMillis)
         val buffer = ByteBuffer.allocateDirect(w * h * 4)
         val handler = Handler(Looper.getMainLooper())
         var finished = false
@@ -388,69 +470,107 @@ class HeroStage(
             bmp.copyPixelsFromBuffer(buffer)
             if (cont.isActive) cont.resume(bmp)
         }
-        var started = false
-        for (attempt in 0 until 4) {
-            if (renderer.beginFrame(sc, 0L)) {
-                Log.d(TAG, "still: frame begun (attempt $attempt), rendering")
-                renderer.render(view)
-                Log.d(TAG, "still: rendered, reading pixels")
-                renderer.readPixels(0, 0, w, h,
-                    Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE, 1, 0, 0, w, handler, done))
-                renderer.endFrame()
-                // The frame is recorded; the live view gets its own size back at
-                // once, so its next frames are not drawn at the still's size.
-                project(liveW, liveH)
-                started = true
-                break
-            }
-            engine.flushAndWait()
-        }
-        if (started) {
-            Log.d(TAG, "still: frame handed to the GPU")
-            // How the picture comes back, from Filament 1.72.1's source: readPixels
-            // copies into a buffer behind a GPU fence; only driver.tick() checks the
-            // fence, and only the Renderer's beginFrame and endFrame call tick; then
-            // Engine.flush() hands the finished callback to our handler. So until
-            // the picture is back: an empty frame on the still's own swapchain (two
-            // ticks) and a flush, every 16 ms. Without it the callback came only
-            // when something else happened to render — never, on the CI emulator
-            // after the poster screen had used the engine, or on a phone with its
-            // animations off (no live frames). Found 12 Oct.
-            val pump = object : Runnable {
-                override fun run() {
-                    if (finished || destroyed) return
-                    if (renderer.beginFrame(sc, 0L)) renderer.endFrame()
+        // The frame is begun when the GPU takes it. Until 2 Dec 2026 a refusal was answered with flushAndWait on the
+        // main thread (up to four times) — seconds while the first frame's shaders compiled (the ANR audit's M2).
+        // Now the work is handed over (flush) and the frame is asked again a screen frame later, for as long as the
+        // picture itself is waited for; the stage's projection and pose are set again each time, as the live
+        // view's frames in between set their own.
+        val giveUpAt = SystemClock.uptimeMillis() + WAIT_MS
+        var attempt = 0
+        val begin = object : Runnable {
+            override fun run() {
+                if (finished) return
+                if (destroyed) {
+                    giveUp("The 3D stage was let go")
+                    return
+                }
+                project(w, h)
+                pose(t, live, clockMillis)
+                if (renderer.beginFrame(sc, 0L)) {
+                    Log.d(TAG, "still: frame begun (attempt $attempt), rendering")
+                    renderer.render(view)
+                    Log.d(TAG, "still: rendered, reading pixels")
+                    renderer.readPixels(0, 0, w, h,
+                        Texture.PixelBufferDescriptor(buffer, Texture.Format.RGBA, Texture.Type.UBYTE, 1, 0, 0, w, handler, done))
+                    renderer.endFrame()
+                    // The frame is recorded; the live view gets its own size back at
+                    // once, so its next frames are not drawn at the still's size.
+                    project(liveW, liveH)
+                    handed()
+                } else if (SystemClock.uptimeMillis() < giveUpAt) {
+                    attempt++
                     engine.flush()
                     handler.postDelayed(this, 16L)
+                } else {
+                    giveUp("The GPU did not take a frame")
                 }
             }
-            handler.post(pump)
-            handler.postDelayed(watchdog, WAIT_MS)
-        } else {
-            finished = true
-            handler.removeCallbacks(watchdog)
-            engine.destroySwapChain(sc)
-            project(liveW, liveH)
-            cont.resumeWithException(IllegalStateException("The GPU did not take a frame"))
+
+            private fun giveUp(why: String) {
+                finished = true
+                handler.removeCallbacks(watchdog)
+                engine.destroySwapChain(sc)
+                // A stage let go may already be buried: its view and camera are touched no more.
+                if (!destroyed) project(liveW, liveH)
+                if (cont.isActive) cont.resumeWithException(IllegalStateException(why))
+            }
+
+            private fun handed() {
+                Log.d(TAG, "still: frame handed to the GPU")
+                // How the picture comes back, from Filament 1.72.1's source: readPixels
+                // copies into a buffer behind a GPU fence; only driver.tick() checks the
+                // fence, and only the Renderer's beginFrame and endFrame call tick; then
+                // Engine.flush() hands the finished callback to our handler. So until
+                // the picture is back: an empty frame on the still's own swapchain (two
+                // ticks) and a flush, every 16 ms. Without it the callback came only
+                // when something else happened to render — never, on the CI emulator
+                // after the poster screen had used the engine, or on a phone with its
+                // animations off (no live frames). Found 12 Oct.
+                val pump = object : Runnable {
+                    override fun run() {
+                        if (finished) return
+                        // Let go meanwhile: the caller is told now, not after the whole wait (its renderer is going).
+                        if (destroyed) {
+                            giveUp("The 3D stage was let go")
+                            return
+                        }
+                        if (renderer.beginFrame(sc, 0L)) renderer.endFrame()
+                        engine.flush()
+                        handler.postDelayed(this, 16L)
+                    }
+                }
+                handler.post(pump)
+                handler.postDelayed(watchdog, WAIT_MS)
+            }
         }
+        begin.run()
     }
 
+    /**
+     * Stop drawing at once and let the engine's objects go once the GPU is done with them ([Studio.later]). Until
+     * 2 Dec 2026 this waited for the GPU on the main thread three times over (the surface's flushAndWait, its own,
+     * and destroyRenderer's fence) at every change of design (the ANR audit's M2). A screen that ends calls
+     * [Studio.surfaceGoing] after this: its view's surface goes with it.
+     */
     fun destroy() {
         if (destroyed) return
         destroyed = true
+        onLiveFrame = null
         detach()
-        engine.flushAndWait()
-        engine.destroyRenderer(renderer)
-        engine.destroyView(view)
-        engine.destroyScene(scene)
-        engine.destroyIndirectLight(light)
-        engine.destroyEntity(sun)
-        EntityManager.get().destroy(sun)
-        engine.destroyCameraComponent(cameraEntity)
-        EntityManager.get().destroy(cameraEntity)
-        Studio.destroyAsset(asset)
-        faceTextures.forEach { engine.destroyTexture(it) }
-        faceTextures.clear()
+        Studio.later {
+            engine.destroyRenderer(renderer)
+            engine.destroyView(view)
+            engine.destroyScene(scene)
+            engine.destroyIndirectLight(light)
+            engine.destroyEntity(sun)
+            EntityManager.get().destroy(sun)
+            engine.destroyCameraComponent(cameraEntity)
+            EntityManager.get().destroy(cameraEntity)
+            Studio.destroyAsset(asset)
+            faceTextures.forEach { engine.destroyTexture(it) }
+            faceTextures.clear()
+            alive--
+        }
     }
 }
 

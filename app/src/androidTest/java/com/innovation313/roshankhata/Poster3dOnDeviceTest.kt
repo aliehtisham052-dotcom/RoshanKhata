@@ -6,8 +6,10 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.util.Log
+import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.innovation313.roshankhata.ui.PosterDesigns
@@ -161,6 +163,111 @@ class Poster3dOnDeviceTest {
             }
             still.recycle()
         }
+    }
+
+    /**
+     * The ANR audit of 2 Dec 2026, M2: a change of design destroyed the live 3D stage with three waits for the GPU and
+     * built the next one (its model read from assets, its face drawn) on the main thread, and the engine itself started
+     * inside the first drawing — seconds while the first frame's shaders compiled (5.3 s on this emulator). Now: five
+     * changes 200 ms apart (the arrows tapped quickly) must leave the main thread free — its longest stall, measured
+     * by a heartbeat posted every 16 ms, under 700 ms — the last design's live poster must come back with its own
+     * hero, and nothing may be left behind: every stage let go is destroyed once the GPU is done ([Studio.lettingGo]
+     * back to 0) and, once the screen is closed, no stage is alive ([HeroStage.alive] back to where it was).
+     */
+    @Test
+    fun five_design_changes_200ms_apart_keep_the_main_thread_free() {
+        com.innovation313.roshankhata.data.BusinessProfile.setBusinessName(app, "Ali Traders")
+        // A design with a 3D hero to start on, so the first change lets a live stage go.
+        val first = PosterOccasion.values().first { PosterDesigns.hero(it) != null && it != PosterOccasion.NEW_STOCK }
+        app.getSharedPreferences("poster", Context.MODE_PRIVATE).edit().putString("occasion", first.key).commit()
+        val instr = InstrumentationRegistry.getInstrumentation()
+        fun <T> onMain(read: () -> T): T {
+            var v: T? = null
+            instr.runOnMainSync { v = read() }
+            @Suppress("UNCHECKED_CAST")
+            return v as T
+        }
+        fun waitFor(ms: Long, what: () -> Boolean): Boolean {
+            val end = SystemClock.elapsedRealtime() + ms
+            while (SystemClock.elapsedRealtime() < end) {
+                if (onMain(what)) return true
+                SystemClock.sleep(100)
+            }
+            return onMain(what)
+        }
+        val aliveBefore = onMain { HeroStage.alive }
+        ActivityScenario.launch(PosterActivity::class.java).use { scenario ->
+            fun proof(): PosterActivity.Proof {
+                var p: PosterActivity.Proof? = null
+                scenario.onActivity { p = it.proof() }
+                return p!!
+            }
+            // The screen starts the engine itself, after its first frame.
+            waitFor(30_000) { Studio.ready }
+            Log.i("Poster3D", "GL driver: ${Studio.glDriver}; 3D ready: ${onMain { Studio.ready }}")
+            assumeTrue("this device draws the posters flat: no 3D stage to change", onMain { Studio.ready })
+            val up = SystemClock.elapsedRealtime() + 60_000
+            while (SystemClock.elapsedRealtime() < up && !(proof().liveUp && proof().state.contains("stage=true"))) SystemClock.sleep(100)
+            assertTrue("the first design's live 3D poster never came up: ${proof().state}", proof().liveUp && proof().state.contains("stage=true"))
+
+            val watch = MainWatch().apply { start() }
+            repeat(5) {
+                scenario.onActivity { it.findViewById<android.view.View>(R.id.btnNextDesign).performClick() }
+                SystemClock.sleep(200)
+            }
+            // The last design settles: its live poster comes back (with its own 3D hero when it has one).
+            val back = SystemClock.elapsedRealtime() + 30_000
+            while (SystemClock.elapsedRealtime() < back && !proof().liveUp) SystemClock.sleep(100)
+            SystemClock.sleep(1_000)
+            watch.stop()
+            val last = proof()
+            val chosen = PosterOccasion.byKey(app.getSharedPreferences("poster", Context.MODE_PRIVATE).getString("occasion", null))
+            val report = "five changes 200 ms apart: the main thread's longest stall ${watch.longestMs} ms (budget $GAP_BUDGET_MS); " +
+                "now on ${chosen.key}; ${last.state}"
+            Log.i("Poster3D", report)
+            assertTrue("the last design's live poster never came back: $report", last.liveUp)
+            if (PosterDesigns.hero(chosen) != null && chosen != PosterOccasion.NEW_STOCK) {
+                assertTrue("the last design has no live 3D stage: $report", last.state.contains("stage=true"))
+            }
+            assertTrue(report, watch.longestMs < GAP_BUDGET_MS)
+            // Every stage let go is destroyed once the GPU has done its work.
+            assertTrue("stages let go were never destroyed (${onMain { Studio.lettingGo }} waiting)",
+                waitFor(20_000) { Studio.lettingGo == 0 })
+        }
+        // The screen closed: its live stage and any picture's stage are gone too.
+        assertTrue("a 3D stage outlived the screen (${onMain { HeroStage.alive }} alive, $aliveBefore before; " +
+            "${onMain { Studio.lettingGo }} waiting)",
+            waitFor(20_000) { Studio.lettingGo == 0 && HeroStage.alive <= aliveBefore })
+    }
+
+    /**
+     * The main thread's longest stall while something runs (as BigBookPerfTest's): a thread of its own posts to the
+     * main thread every 16 ms and records how late each post ran.
+     */
+    private class MainWatch {
+        private val main = android.os.Handler(android.os.Looper.getMainLooper())
+        @Volatile private var running = true
+        @Volatile var longestMs = 0L
+            private set
+        private val thread = Thread {
+            while (running) {
+                val asked = SystemClock.elapsedRealtime()
+                val ran = java.util.concurrent.CountDownLatch(1)
+                main.post { ran.countDown() }
+                ran.await(10, java.util.concurrent.TimeUnit.SECONDS)
+                val late = SystemClock.elapsedRealtime() - asked
+                if (late > longestMs) longestMs = late
+                SystemClock.sleep(16)
+            }
+        }.apply { name = "main-watch"; isDaemon = true }
+
+        fun start() = thread.start()
+        fun stop() { running = false; thread.join(11_000) }
+    }
+
+    private companion object {
+        /** The audit's budget for a screen's own work on the main thread. */
+        const val GAP_BUDGET_MS = 700L
     }
 
     /**
