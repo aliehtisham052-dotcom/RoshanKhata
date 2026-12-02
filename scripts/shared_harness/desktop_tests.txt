@@ -1,0 +1,5 @@
+# desktopTest files the harness compiles and runs with the engine (3 Dec 2026, BC-635): Hudhud/Voice tests that need
+# only the shared engine. A green harness run once missed two of these and CI's :shared:desktopTest failed (d7b632f).
+shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data/HudhudCasualNameTest.kt
+shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data/HudhudGroupGuardsTest.kt
+shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data/VoiceEntryTalkWordsTest.kt

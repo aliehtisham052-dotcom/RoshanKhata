@@ -30,6 +30,16 @@ engine=$(ls "$MAIN"/Hudhud*.kt; grep -v '^\s*#' "$HERE/deps.txt" | grep -v '^\s*
 # The tests: every Hudhud*.kt and Voice*.kt of jvmSharedTest's data package (helpers such as HudhudShown included;
 # only files ending in Test.kt are run). HudhudWordsTest is a desktop test (it reads strings.xml) and is not here.
 tests=$(ls "$TESTS"/Hudhud*.kt "$TESTS"/Voice*.kt)
+# Plus the desktopTest files that need only the engine (desktop_tests.txt); every other desktopTest Hudhud*/Voice* file
+# must be named in desktop_tests_excluded.txt, so a new test is never silently left out (BC-635).
+DESK=shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data
+tests="$tests
+$(grep -v '^\s*#' "$HERE/desktop_tests.txt" | grep -v '^\s*$')"
+for f in $(ls "$DESK"/Hudhud*.kt "$DESK"/Voice*.kt 2>/dev/null); do
+  b=$(basename "$f")
+  grep -qx "$f" "$HERE/desktop_tests.txt" || cut -f1 "$HERE/desktop_tests_excluded.txt" | grep -qx "$b" \
+    || { echo "UNLISTED desktop test: $f (add it to desktop_tests.txt, or to desktop_tests_excluded.txt with a reason)"; exit 2; }
+done
 missing=0
 for f in $engine $tests; do [ -f "$f" ] || { echo "MISSING: $f"; missing=1; }; done
 for f in "$@"; do [ "$f" = "--lists-only" ] || [ -f "$f" ] || { echo "MISSING: $f"; missing=1; }; done

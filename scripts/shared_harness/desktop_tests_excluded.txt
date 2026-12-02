@@ -1,0 +1,12 @@
+# desktopTest Hudhud/Voice files the harness cannot compile (they need desktopMain, Room or strings.xml); CI runs them.
+# Every desktopTest Hudhud*/Voice* file must be in desktop_tests.txt or here, or run.sh refuses (BC-635).
+HudhudCounterReasonsTest.kt	needs desktopMain AdjustReason
+HudhudNoDataTest.kt	needs desktopMain DayMath and strings
+HudhudOutcomesExport.kt	desktop exporter
+HudhudOutcomesExporterFormatTest.kt	desktop exporter
+HudhudOutcomesExporterTest.kt	desktop exporter
+HudhudPartyBalanceGateTest.kt	desktop book
+HudhudRolesEnv.kt	desktop roles environment
+HudhudRolesMatrixTest.kt	desktop roles environment
+HudhudSentenceWritesNothingTest.kt	desktop book
+HudhudWordsTest.kt	reads strings.xml
