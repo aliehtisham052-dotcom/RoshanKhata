@@ -16,7 +16,7 @@ object Ktx {
 
     fun cubemap(engine: Engine, bytes: ByteArray): Texture = upload(engine, KtxCube.read(bytes))
 
-    fun upload(engine: Engine, cube: KtxCube): Texture {
+    internal fun upload(engine: Engine, cube: KtxCube): Texture {
         val tex = Texture.Builder()
             .width(cube.size).height(cube.size).levels(cube.levels.size)
             .sampler(Texture.Sampler.SAMPLER_CUBEMAP)

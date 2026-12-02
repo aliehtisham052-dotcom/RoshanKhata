@@ -88,6 +88,10 @@ jobs:
       # code compiles; these prove VoiceEntry still decides whose page an
       # amount lands on. A green APK containing a matcher that hands the
       # owner a stranger's ledger is not a green build.
+      # BC-503 (2 Dec 2026): a public function that names an internal type fails the compile of :app only, which the
+      # shared harness never builds; this reads the sources first and names the line in seconds.
+      - name: No public signature names an internal type
+        run: python3 -I scripts/check_visibility.py --self-test && python3 -I scripts/check_visibility.py
       - name: Unit tests
         run: |
           set +e
