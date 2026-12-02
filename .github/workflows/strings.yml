@@ -271,7 +271,7 @@ jobs:
         run: python3 scripts/check_label_map.py
       # Marhala 8: the training cycle's gate, verdict and apply refusals, without training (BC-389..394).
       - name: Hudhud training cycle self-test
-        run: pip install --quiet numpy && bash scripts/hudhud_cycle.sh --self-test
+        run: sudo apt-get install -y -q python3-numpy && bash scripts/hudhud_cycle.sh --self-test
       # Plan v1, Marhala 11 item 5: docs/hudhud-glossary.tsv is HudhudMind.kt's LEXICON by concept and language (the language
       # read from the letters, never guessed), with a reviewed_by column a native reader fills; stale against the code = fail.
       - name: Hudhud's glossary is current against HudhudMind.kt
