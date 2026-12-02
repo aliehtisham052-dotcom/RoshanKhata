@@ -200,6 +200,7 @@ class Poster3dOnDeviceTest {
         }
         val aliveBefore = onMain { HeroStage.alive }
         val closing = MainWatch()
+        val closeLog = CloseLog(app.applicationContext as android.app.Application)
         ActivityScenario.launch(PosterActivity::class.java).use { scenario ->
             fun proof(): PosterActivity.Proof {
                 var p: PosterActivity.Proof? = null
@@ -228,8 +229,9 @@ class Poster3dOnDeviceTest {
             val chosen = PosterOccasion.byKey(app.getSharedPreferences("poster", Context.MODE_PRIVATE).getString("occasion", null))
             val report = "five changes 200 ms apart: the main thread's longest stall ${watch.longestMs} ms (budget $GAP_BUDGET_MS)" +
                 "${if (watch.longestAt.isEmpty()) "" else ", in: ${watch.longestAt}"}; " +
-                "now on ${chosen.key}; ${last.state}"
+                "now on ${chosen.key}; ${last.state}; ${watch.report(watch.startedNs)}"
             Log.i("Poster3D", report)
+            watch.logSamples("five changes")
             assertTrue("the last design's live poster never came back: $report", last.liveUp)
             if (PosterDesigns.hero(chosen) != null && chosen != PosterOccasion.NEW_STOCK) {
                 assertTrue("the last design has no live 3D stage: $report", last.state.contains("stage=true"))
@@ -238,15 +240,30 @@ class Poster3dOnDeviceTest {
             // Every stage let go is destroyed once the GPU has done its work.
             assertTrue("stages let go were never destroyed (${onMain { Studio.lettingGo }} waiting)",
                 waitFor(20_000) { Studio.lettingGo == 0 })
-            // Closing the screen lets its live stage go with its surface (Studio.surfaceGoing): watched from here.
+            // Closing the screen lets its live stage go with its surface (Studio.surfaceGoing): watched from here, with
+            // each activity's lifecycle callbacks and window frames logged, so a stall is put to whose work it was.
+            scenario.onActivity { closeLog.start(it) }
             closing.start()
         }
         // The screen's end (2 Dec 2026, the follow-up): it waited for the GPU on the main thread (Studio.surfaceGoing's
         // flushAndWait, 1.6-3.4 s on this emulator). The view now keeps its surface until the destroys have run.
+        // The first run after that saw 937 ms, one stack at 300 ms in a MaterialShapeDrawable outline: one sample says
+        // where a stall happened to be, so the stall is now sampled every 100 ms and set beside the lifecycle and frame log.
         closing.stop()
+        // Frame metrics come a moment after their frame; the screen underneath has drawn by then too.
+        SystemClock.sleep(CLOSE_SETTLE_MS)
+        instr.runOnMainSync { closeLog.stop() }
+        closing.logSamples("closing")
+        closeLog.log()
+        val why = "${closing.report(closeLog.t0)} || ${closeLog.summary()}"
         val closed = "closing the screen: the main thread's longest stall ${closing.longestMs} ms (budget $GAP_BUDGET_MS)" +
-            if (closing.longestAt.isEmpty()) "" else ", in: ${closing.longestAt}"
+            "${if (closing.longestAt.isEmpty()) "" else ", in: ${closing.longestAt}"}; $why"
         Log.i("Poster3D", closed)
+        // The screen's own work first: its lifecycle callbacks and its window's frames while it closed.
+        val own = closeLog.worst("PosterActivity")
+        assertTrue("the poster screen's own close work took ${own.second} ms (${own.first}), budget $GAP_BUDGET_MS; $why",
+            own.second < GAP_BUDGET_MS)
+        // Then everything on the main thread while it closed, whoever's it was (the budget is the same).
         assertTrue(closed, closing.longestMs < GAP_BUDGET_MS)
         // The screen closed: its live stage and any picture's stage are gone too.
         assertTrue("a 3D stage outlived the screen (${onMain { HeroStage.alive }} alive, $aliveBefore before; " +
@@ -255,42 +272,259 @@ class Poster3dOnDeviceTest {
     }
 
     /**
-     * The main thread's longest stall while something runs (as BigBookPerfTest's): a thread of its own posts to the
-     * main thread every 16 ms and records how late each post ran.
+     * The main thread's stalls while something runs (as BigBookPerfTest's): a thread of its own posts to the main thread
+     * every 16 ms and records how late each post ran. A post still waiting after [SAMPLE_FROM_MS] is a stall caught in
+     * the act: the main thread's stack is sampled then and every [SAMPLE_EVERY_MS] until the post runs (2 Dec 2026: a
+     * single stack at 300 ms named where a 937 ms stall happened to be, not what it spent its time on), and [report]
+     * says which frames the samples share — the app's own, the message being handled, the phase (traversal, lifecycle).
      */
     private class MainWatch {
+        class Stall(val startNs: Long) {
+            @Volatile var ms = 0L
+            val samples = mutableListOf<List<StackTraceElement>>()
+        }
+
         private val main = android.os.Handler(android.os.Looper.getMainLooper())
         @Volatile private var running = true
+        @Volatile var startedNs = 0L
+            private set
         @Volatile var longestMs = 0L
             private set
-        /** The main thread's stack a little into the longest stall (empty when no stall passed 300 ms). */
+        /** The longest stall's first sample (empty when no stall passed [SAMPLE_FROM_MS]). */
         @Volatile var longestAt = ""
             private set
+        val stalls: MutableList<Stall> = java.util.Collections.synchronizedList(mutableListOf())
         private val thread = Thread {
+            val mainThread = android.os.Looper.getMainLooper().thread
             while (running) {
-                val asked = SystemClock.elapsedRealtime()
+                val asked = System.nanoTime()
                 val ran = java.util.concurrent.CountDownLatch(1)
                 main.post { ran.countDown() }
-                // A stall past 300 ms is caught in the act: the main thread's stack then says WHAT it is doing (a failed run
-                // names the call, 2 Dec 2026; the figure alone only said "1050 ms").
-                var seen: String? = null
-                if (!ran.await(300, java.util.concurrent.TimeUnit.MILLISECONDS)) {
-                    seen = android.os.Looper.getMainLooper().thread.stackTrace.take(14).joinToString(" <- ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+                var stall: Stall? = null
+                if (!ran.await(SAMPLE_FROM_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                    val st = Stall(asked)
+                    do {
+                        st.samples.add(mainThread.stackTrace.toList())
+                    } while (!ran.await(SAMPLE_EVERY_MS, java.util.concurrent.TimeUnit.MILLISECONDS) &&
+                        System.nanoTime() - asked < SAMPLE_FOR_NS)
                     ran.await(10, java.util.concurrent.TimeUnit.SECONDS)
+                    st.ms = (System.nanoTime() - asked) / 1_000_000
+                    stalls += st
+                    stall = st
                 }
-                val late = SystemClock.elapsedRealtime() - asked
-                if (late > longestMs) { longestMs = late; if (seen != null) longestAt = seen }
+                val late = (System.nanoTime() - asked) / 1_000_000
+                if (late > longestMs) {
+                    longestMs = late
+                    longestAt = stall?.samples?.firstOrNull()?.let { short(it, 14) } ?: ""
+                }
                 SystemClock.sleep(16)
             }
         }.apply { name = "main-watch"; isDaemon = true }
 
-        fun start() = thread.start()
+        fun start() {
+            startedNs = System.nanoTime()
+            thread.start()
+        }
+
         fun stop() { running = false; thread.join(11_000) }
+
+        /**
+         * What the stalls' samples share, [t0] the time the offsets count from: each stall (when, how long, how many
+         * samples); the app's frames by how many samples hold them; the message the main thread was handling (the
+         * frames just above Looper); the phase (traversal: measure, layout, draw; or a lifecycle step); the leaf frame.
+         */
+        fun report(t0: Long): String {
+            val all = synchronized(stalls) { stalls.toList() }
+            if (all.isEmpty()) return "no stall over $SAMPLE_FROM_MS ms"
+            val samples = all.flatMap { it.samples }
+            val app = samples.flatMap { s -> s.filter { it.className.startsWith("com.innovation313") }.map { frame(it) }.distinct() }
+            val phase = samples.flatMap { s -> s.map { "${it.className.substringAfterLast('.')}.${it.methodName}" }.filter { it in PHASES }.distinct() }
+            return "${all.size} stall(s): " + all.joinToString { "+${(it.startNs - t0) / 1_000_000} ms for ${it.ms} ms (${it.samples.size} samples)" } +
+                " | app frames: " + top(app, 8).ifEmpty { "none" } +
+                " | message: " + top(samples.map { messageOf(it) }, 4) +
+                " | phase: " + top(phase, 10).ifEmpty { "none" } +
+                " | leaf: " + top(samples.mapNotNull { it.firstOrNull()?.let { e -> frame(e) } }, 5) +
+                " | of ${samples.size} samples"
+        }
+
+        /** Every sample in the log, deep enough to see the view or the callback (logcat is the CI's artifact). */
+        fun logSamples(what: String) {
+            val all = synchronized(stalls) { stalls.toList() }
+            all.forEachIndexed { i, st ->
+                st.samples.take(SAMPLES_LOGGED).forEachIndexed { j, s ->
+                    Log.i("Poster3D", "$what stall ${i + 1} (${st.ms} ms) sample ${j + 1}: ${short(s, 48)}")
+                }
+            }
+        }
+
+        private companion object {
+            fun frame(e: StackTraceElement) = "${e.className.substringAfterLast('.')}.${e.methodName}:${e.lineNumber}"
+            fun short(s: List<StackTraceElement>, n: Int) = s.take(n).joinToString(" <- ") { frame(it) }
+            fun top(keys: List<String>, n: Int) = keys.groupingBy { it }.eachCount().entries
+                .sortedByDescending { it.value }.take(n).joinToString("; ") { "${it.key} x${it.value}" }
+
+            /** The message being handled: the two frames above Looper's loop (the handler and what it runs). */
+            fun messageOf(s: List<StackTraceElement>): String {
+                val i = s.indexOfFirst { it.className == "android.os.Looper" }
+                if (i <= 0) return "?"
+                return (maxOf(0, i - 3) until i).reversed().joinToString(" > ") { frame(s[it]) }
+            }
+
+            val PHASES = setOf(
+                "Choreographer.doFrame", "Choreographer.doCallbacks",
+                "ViewRootImpl.performTraversals", "ViewRootImpl.performMeasure", "ViewRootImpl.performLayout",
+                "ViewRootImpl.performDraw", "ViewRootImpl.draw", "ViewRootImpl.dispatchResized", "ViewRootImpl.doDie",
+                "ThreadedRenderer.draw", "ThreadedRenderer.updateRootDisplayList", "ThreadedRenderer.destroyHardwareResources",
+                "View.updateDisplayListIfDirty", "View.rebuildOutline", "View.setBackgroundBounds", "View.dispatchWindowFocusChanged",
+                "TransactionExecutor.execute", "ActivityThread.handlePauseActivity", "ActivityThread.handleStopActivity",
+                "ActivityThread.handleDestroyActivity", "ActivityThread.handleResumeActivity", "ActivityThread.handleStartActivity",
+                "ActivityThread.handleWindowVisibility", "ActivityThread.handleTopResumedActivityChanged",
+                "Instrumentation.callActivityOnPause", "Instrumentation.callActivityOnStop", "Instrumentation.callActivityOnDestroy"
+            )
+        }
+    }
+
+    /**
+     * What the main thread does for each activity while the screen closes (2 Dec 2026): each lifecycle callback's own
+     * time (Android 10's pre and post callbacks around it) and each window frame whose main-thread part passes
+     * [FRAME_LOGGED_MS] (FrameMetrics: input, animation, measure and layout, draw, sync; the unknown delay before it is
+     * shown but not counted, as it is other work) — the poster
+     * screen's and the one that comes back under it. Start and stop on the main thread.
+     */
+    private class CloseLog(private val app: android.app.Application) : android.app.Application.ActivityLifecycleCallbacks {
+        class Frame(val who: String, val atMs: Long, val mainMs: Long, val parts: String)
+
+        /** When the close began ([start]): the log's offsets and the watch's count from here. */
+        @Volatile var t0 = System.nanoTime()
+            private set
+        private val events: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
+        /** Each callback's main-thread time, "PosterActivity.onStop" to ms. */
+        private val spent: MutableMap<String, Long> = java.util.Collections.synchronizedMap(LinkedHashMap())
+        private val frames: MutableList<Frame> = java.util.Collections.synchronizedList(mutableListOf())
+        private val began = HashMap<String, Long>()
+        private var metricsThread: android.os.HandlerThread? = null
+        private var metricsHandler: android.os.Handler? = null
+        private val watched = mutableListOf<Pair<android.view.Window, android.view.Window.OnFrameMetricsAvailableListener>>()
+
+        private fun at(ns: Long) = (ns - t0) / 1_000_000
+        private fun name(a: android.app.Activity) = a.javaClass.simpleName
+
+        fun start(poster: android.app.Activity) {
+            t0 = System.nanoTime()
+            val t = android.os.HandlerThread("close-frames").apply { start() }
+            metricsThread = t
+            metricsHandler = android.os.Handler(t.looper)
+            app.registerActivityLifecycleCallbacks(this)
+            watch(poster)
+        }
+
+        fun stop() {
+            app.unregisterActivityLifecycleCallbacks(this)
+            for ((w, l) in watched) runCatching { w.removeOnFrameMetricsAvailableListener(l) }
+            watched.clear()
+            metricsThread?.quitSafely()
+            metricsThread = null
+            metricsHandler = null
+        }
+
+        private fun watch(a: android.app.Activity) {
+            val handler = metricsHandler ?: return
+            if (Build.VERSION.SDK_INT < 26 || watched.any { it.first === a.window }) return
+            val who = name(a)
+            val l = android.view.Window.OnFrameMetricsAvailableListener { _, m, _ ->
+                val parts = PARTS.map { (id, n) -> n to m.getMetric(id) / 1_000_000 }
+                // The frame's own main-thread work; "delay" (the main thread busy with something else before the frame
+                // began) is shown, not counted to this window.
+                val mainMs = parts.filter { it.first != "delay" }.sumOf { it.second }
+                if (mainMs >= FRAME_LOGGED_MS) frames += Frame(who, at(m.getMetric(android.view.FrameMetrics.INTENDED_VSYNC_TIMESTAMP)),
+                    mainMs, parts.filter { it.second > 0 }.joinToString(" ") { "${it.first} ${it.second}" })
+            }
+            runCatching {
+                a.window.addOnFrameMetricsAvailableListener(l, handler)
+                watched += a.window to l
+            }
+        }
+
+        private fun pre(a: android.app.Activity, what: String) {
+            val now = System.nanoTime()
+            began["${name(a)}.$what"] = now
+            events += "+${at(now)} ${name(a)}.$what"
+        }
+
+        private fun post(a: android.app.Activity, what: String) {
+            val k = "${name(a)}.$what"
+            val from = began.remove(k) ?: return
+            val now = System.nanoTime()
+            val ms = (now - from) / 1_000_000
+            spent[k] = (spent[k] ?: 0L) + ms
+            events += "+${at(now)} $k done, $ms ms"
+        }
+
+        /** The poster screen's (or [who]'s) longest piece of close work: a lifecycle callback or a frame of its window. */
+        fun worst(who: String): Pair<String, Long> {
+            val calls = synchronized(spent) { spent.filterKeys { it.startsWith("$who.") }.map { it.key to it.value } }
+            val drawn = synchronized(frames) { frames.filter { it.who == who }.map { "frame at +${it.atMs} ms (${it.parts})" to it.mainMs } }
+            return (calls + drawn).maxByOrNull { it.second } ?: ("nothing measured" to 0L)
+        }
+
+        fun summary(): String =
+            "callbacks: " + synchronized(spent) { spent.entries.joinToString { "${it.key} ${it.value} ms" } }.ifEmpty { "none seen" } +
+                " | frames over $FRAME_LOGGED_MS ms: " +
+                synchronized(frames) { frames.joinToString { "${it.who} +${it.atMs} ms main ${it.mainMs} ms (${it.parts})" } }.ifEmpty { "none" }
+
+        fun log() {
+            synchronized(events) { events.forEach { Log.i("Poster3D", "close: $it") } }
+            synchronized(frames) { frames.forEach { Log.i("Poster3D", "close frame: ${it.who} +${it.atMs} ms main ${it.mainMs} ms (${it.parts})") } }
+        }
+
+        override fun onActivityPreCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) = pre(activity, "onCreate")
+        override fun onActivityPostCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) = post(activity, "onCreate")
+        override fun onActivityPreStarted(activity: android.app.Activity) = pre(activity, "onStart")
+        override fun onActivityPostStarted(activity: android.app.Activity) = post(activity, "onStart")
+        override fun onActivityPreResumed(activity: android.app.Activity) = pre(activity, "onResume")
+        override fun onActivityPostResumed(activity: android.app.Activity) = post(activity, "onResume")
+        override fun onActivityPrePaused(activity: android.app.Activity) = pre(activity, "onPause")
+        override fun onActivityPostPaused(activity: android.app.Activity) = post(activity, "onPause")
+        override fun onActivityPreStopped(activity: android.app.Activity) = pre(activity, "onStop")
+        override fun onActivityPostStopped(activity: android.app.Activity) = post(activity, "onStop")
+        override fun onActivityPreDestroyed(activity: android.app.Activity) = pre(activity, "onDestroy")
+        override fun onActivityPostDestroyed(activity: android.app.Activity) = post(activity, "onDestroy")
+
+        override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) {}
+        override fun onActivityStarted(activity: android.app.Activity) {}
+        // The screen that comes back under the poster screen: its frames are logged too.
+        override fun onActivityResumed(activity: android.app.Activity) = watch(activity)
+        override fun onActivityPaused(activity: android.app.Activity) {}
+        override fun onActivityStopped(activity: android.app.Activity) {}
+        override fun onActivitySaveInstanceState(activity: android.app.Activity, outState: android.os.Bundle) {}
+        override fun onActivityDestroyed(activity: android.app.Activity) {}
+
+        private companion object {
+            val PARTS = listOf(
+                android.view.FrameMetrics.UNKNOWN_DELAY_DURATION to "delay",
+                android.view.FrameMetrics.INPUT_HANDLING_DURATION to "input",
+                android.view.FrameMetrics.ANIMATION_DURATION to "anim",
+                android.view.FrameMetrics.LAYOUT_MEASURE_DURATION to "layout",
+                android.view.FrameMetrics.DRAW_DURATION to "draw",
+                android.view.FrameMetrics.SYNC_DURATION to "sync"
+            )
+        }
     }
 
     private companion object {
         /** The audit's budget for a screen's own work on the main thread. */
         const val GAP_BUDGET_MS = 700L
+        /** A heartbeat post this late is a stall: the main thread's stack is sampled from then on. */
+        const val SAMPLE_FROM_MS = 300L
+        const val SAMPLE_EVERY_MS = 100L
+        /** A stall is sampled for at most this long (the heartbeat still waits for its post). */
+        const val SAMPLE_FOR_NS = 10_000_000_000L
+        /** Samples of each stall written to the log. */
+        const val SAMPLES_LOGGED = 12
+        /** A window frame whose main-thread part passes this is logged while the screen closes. */
+        const val FRAME_LOGGED_MS = 50L
+        /** After the close: frame metrics arrive a moment after their frame. */
+        const val CLOSE_SETTLE_MS = 700L
     }
 
     /**

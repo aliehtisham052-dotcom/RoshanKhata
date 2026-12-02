@@ -127,3 +127,49 @@ renderer's destroy; M15, `Studio.surfaceGoing()`).
    `PosterVideoOnDeviceTest`, `PosterScreenProofTest` (compare its pictures with the last run's), `EveryScreenOpensTest`.
 
 Register rows: `/home/claude/work/poster-rows.tsv` (BC-580 the per-stage renderer's destroy, BC-581 the close's wait).
+
+## Follow-up: the close stall (CI of 3bd2e42)
+
+**Facts.** The five design changes now pass (the shared renderer). The new close assertion failed: longest stall
+**937 ms** (budget 700, was 1.6-3.4 s before 3bd2e42). The one stack taken at 300 ms was in a draw:
+`Path.nArcTo` <- ... <- `MaterialShapeDrawable.calculatePath` <- `MaterialShapeDrawable.getOutline` <- `LayerDrawable.getOutline`
+— a MaterialButton's background outline being rebuilt (Material 1.12's button background is a LayerDrawable over a
+MaterialShapeDrawable; a shape whose corners differ, as in a toggle group, has its outline computed as a path).
+
+**What was read on the main thread during the close (no device here):**
+- `ActivityScenario.close()` on API 30 (androidx.test core, `InstrumentationActivityInvoker.finishActivity`): only
+  `activity.finish()` on the main thread and two broadcasts; the empty-activity step is for API 29 and below.
+- PosterActivity has no `onPause`. `onStop`: `stage?.detach()` (UiHelper detach, `destroySwapChain` + `flush`, no wait);
+  BaseActivity's `onStop`: `UsageLog.screenStopped` and `AppLock.Away.bookStopped` (counters only). `onDestroy`: job
+  cancels, `stage?.destroy()` (a burial, no wait), `Studio.surfaceGoing(heroView)` (a listener, no wait), then
+  `setImageDrawable(null)` on the preview and the design strip's pictures (no draw: the window is removed in the same
+  message, `removeViewImmediate`). `AccessUi.screenGone` is one comparison. None of these draws.
+- So the 937 ms stall is a traversal/draw of a window in the app's process with Material buttons, not a close callback
+  as read. One sample cannot say whose window, why it redrew, or whether the time was the draw at all.
+
+**What was changed (the test only; no app code, on purpose, until the evidence names the work):**
+- `Poster3dOnDeviceTest.MainWatch`: a post still waiting after 300 ms is now **sampled every 100 ms** until it runs (up to
+  10 s), 48 frames deep. `report()` gives each stall (offset, length, sample count), the **app frames by how many samples
+  hold them**, the **message** being handled (the frames above Looper), the **phase** (Choreographer, measure, layout,
+  draw, outline, a lifecycle step) and the leaf frames. `logSamples()` writes up to 12 samples per stall to logcat.
+  Both watches (the five changes and the close) use it; the five changes' report line carries it too.
+- New `CloseLog`: from the moment the close starts, each activity's **lifecycle callbacks timed** with Android 10's
+  pre/post callbacks (onPause, onStop, onDestroy of the poster screen; onStart/onResume of what comes back) and each
+  window frame whose **main-thread part** (FrameMetrics: input, animation, measure/layout, draw, sync; the
+  unknown delay before the frame is logged but not counted to the window) passes 50 ms, for the poster screen's window and any activity resumed meanwhile. It reads the metrics on a thread of
+  its own and is removed after the close.
+- Assertions: first **the poster screen's own close work** (its longest lifecycle callback or window frame) under
+  700 ms, then, unchanged, **every stall on the main thread** during the close under 700 ms. Both messages carry the
+  whole attribution. The budget is not loosened.
+- Checked here: `kt_shape.py` OK; `MainWatch` (with its outer-companion constants) compiled with Gradle's Kotlin compiler
+  and run on a made-up 937 ms stall; `CloseLog` compiled against stubs shaped like Android's `Application`,
+  `ActivityLifecycleCallbacks` (with the API 29 default methods), `Window`, `FrameMetrics`, `HandlerThread`. The real
+  instrumented compile is CI's.
+
+**Next, from the CI log** (`Poster3D` tag): the "closing:" line, the "close:" lifecycle lines, the "close frame:" lines
+and the "closing stall n sample m" lines. If the poster screen's own frame or callback holds the time, the fix goes there
+(the window and phase name it). If the stall is another window's frame (the screen that comes back), the first
+assertion passes and the second says so with the frame lines — the evidence to keep or re-scope that check honestly.
+
+Register row: `/home/claude/work/poster2-rows.tsv` (BC-582, the one-sample attribution); BC-583/584 are kept for the
+cause once the CI log names it.
