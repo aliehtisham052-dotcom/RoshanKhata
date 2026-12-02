@@ -41,7 +41,8 @@ import kotlin.math.sin
  *
  * Main thread only — see [Studio]. The app makes one with [build], which reads the model's file and draws its face off
  * the main thread and gives the engine its parts one screen frame at a time; [destroy] stops drawing at once and lets
- * the engine's objects go once the GPU is done with them ([Studio.later]) — the ANR audit of 2 Dec 2026, M2.
+ * the engine's objects go once the GPU is done with them ([Studio.later]) — the ANR audit of 2 Dec 2026, M2. It draws
+ * with the studio's one renderer ([Studio.renderer]), which it neither makes nor destroys.
  */
 class HeroStage private constructor(
     private val hero: Hero,
@@ -107,7 +108,12 @@ class HeroStage private constructor(
 
 
     private val engine = Studio.engine
-    private val renderer: Renderer = engine.createRenderer()
+    /**
+     * The studio's one renderer ([Studio.renderer]), shared by every stage and never destroyed here: destroying a
+     * Renderer waits for the GPU on the calling thread, and each stage had its own until 2 Dec 2026 — 1.4 s on the
+     * main thread at a change of design on CI's emulator. Its clear (transparent black) is set once, in Studio.
+     */
+    private val renderer: Renderer = Studio.renderer
     private val scene = engine.createScene()
     private val cameraEntity = EntityManager.get().create()
     private val camera: Camera = engine.createCamera(cameraEntity)
@@ -170,10 +176,6 @@ class HeroStage private constructor(
         view.setMultiSampleAntiAliasingOptions(View.MultiSampleAntiAliasingOptions().apply {
             enabled = look.msaa
             sampleCount = 4
-        })
-        renderer.setClearOptions(Renderer.ClearOptions().apply {
-            clear = true
-            clearColor = doubleArrayOf(0.0, 0.0, 0.0, 0.0)
         })
         camera.setExposure(16f, 1f / 125f, 100f)
         camera.lookAt(
@@ -323,7 +325,8 @@ class HeroStage private constructor(
                     // [detach] while the view keeps its surface (a change of design, the screen stopping): the destroy
                     // only has to come before the next swap chain on that surface, which the command stream's order
                     // already makes it (the ANR audit's M2: this waited on main, up to the first frame's 5.3 s of
-                    // shaders, at every change of design). A screen that ends calls Studio.surfaceGoing.
+                    // shaders, at every change of design). A screen that ends calls Studio.surfaceGoing, which keeps
+                    // the view's SurfaceTexture until that destroy has run.
                     if (letting) engine.flush() else engine.flushAndWait()
                 }
                 swapChain = null
@@ -529,7 +532,7 @@ class HeroStage private constructor(
                 val pump = object : Runnable {
                     override fun run() {
                         if (finished) return
-                        // Let go meanwhile: the caller is told now, not after the whole wait (its renderer is going).
+                        // Let go meanwhile: the caller is told now, not after the whole wait (its view and scene are going).
                         if (destroyed) {
                             giveUp("The 3D stage was let go")
                             return
@@ -549,8 +552,10 @@ class HeroStage private constructor(
     /**
      * Stop drawing at once and let the engine's objects go once the GPU is done with them ([Studio.later]). Until
      * 2 Dec 2026 this waited for the GPU on the main thread three times over (the surface's flushAndWait, its own,
-     * and destroyRenderer's fence) at every change of design (the ANR audit's M2). A screen that ends calls
-     * [Studio.surfaceGoing] after this: its view's surface goes with it.
+     * and destroyRenderer's fence) at every change of design (the ANR audit's M2); after M2 the burial still destroyed
+     * the stage's own renderer, whose fence held the main thread 1.4 s on CI. The renderer is the studio's now
+     * ([Studio.renderer]) and is not destroyed here: none of the destroys below waits (they queue commands). A screen
+     * that ends calls [Studio.surfaceGoing] after this: its view's surface goes with it.
      */
     fun destroy() {
         if (destroyed) return
@@ -558,7 +563,6 @@ class HeroStage private constructor(
         onLiveFrame = null
         detach()
         Studio.later {
-            engine.destroyRenderer(renderer)
             engine.destroyView(view)
             engine.destroyScene(scene)
             engine.destroyIndirectLight(light)

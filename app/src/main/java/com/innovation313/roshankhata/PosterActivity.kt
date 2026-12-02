@@ -2019,8 +2019,9 @@ class PosterActivity : BaseActivity() {
         stage?.destroy()
         stage = null
         // The 3D view's surface goes with the screen: every swap chain let go on it (this stage's, or one a change of
-        // design let go a moment ago) must be destroyed first — Filament's rule; waits only if one may not be.
-        Studio.surfaceGoing()
+        // design let go a moment ago) must be destroyed first — Filament's rule. The view keeps its SurfaceTexture until
+        // the render thread has run those destroys, and the main thread does not wait (it waited 1.6-3.4 s on CI).
+        if (::heroView.isInitialized) Studio.surfaceGoing(heroView)
         thumbsJob?.cancel()
         super.onDestroy()
         // Every picture a view was given is let go to the collector, never recycled (BC-235).

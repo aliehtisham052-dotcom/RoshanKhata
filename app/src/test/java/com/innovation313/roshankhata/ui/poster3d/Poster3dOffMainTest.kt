@@ -117,7 +117,6 @@ class Poster3dOffMainTest {
     @Test fun `every engine object a stage makes is destroyed when it is let go`() {
         val bury = code(block(block(stage, "fun destroy("), "Studio.later {"))
         val made = mapOf(
-            "engine.createRenderer()" to "engine.destroyRenderer(renderer)",
             "engine.createScene()" to "engine.destroyScene(scene)",
             "engine.createView()" to "engine.destroyView(view)",
             "engine.createCamera(cameraEntity)" to "engine.destroyCameraComponent(cameraEntity)",
@@ -162,10 +161,11 @@ class Poster3dOffMainTest {
     @Test fun `the screen's end and its sharing follow the stage being built`() {
         val destroy = code(block(screen, "override fun onDestroy("))
         assertTrue(destroy.contains("heroJob?.cancel()"))
-        assertTrue("the surface goes with the screen: a swap chain let go on it is waited for",
-            destroy.indexOf("stage?.destroy()") in 0 until destroy.indexOf("Studio.surfaceGoing()"))
+        assertTrue("the surface goes with the screen: kept until a swap chain let go on it is destroyed",
+            destroy.indexOf("stage?.destroy()") in 0 until destroy.indexOf("Studio.surfaceGoing(heroView)"))
         val going = code(block(studio, "fun surfaceGoing("))
-        assertTrue("waits only while something let go is not buried", going.contains("if (graves.waiting > 0) engineOrNull?.flushAndWait()"))
+        // The 2 Dec 2026 follow-up: the view keeps its SurfaceTexture for a burial; nobody waits (SharedRendererTest).
+        assertTrue("the release is a burial, never a wait", going.contains("later { surface.release() }") && !going.contains("flushAndWait"))
         val share = code(block(screen, "private fun sharePoster("))
         assertTrue("the picture sent waits for the hero on its way", share.indexOf("heroJob?.join()") in 0 until share.indexOf("makeVideo("))
         assertTrue(code(screen).contains("heroOverlay = heroComing()"))

@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.ui.poster3d
 
 import android.content.Context
+import android.graphics.SurfaceTexture
 import android.opengl.EGL14
 import android.opengl.EGLConfig
 import android.opengl.GLES20
@@ -9,10 +10,12 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
+import android.view.TextureView
 import com.google.android.filament.Engine
 import com.google.android.filament.EntityManager
 import com.google.android.filament.Fence
 import com.google.android.filament.IndirectLight
+import com.google.android.filament.Renderer
 import com.google.android.filament.Texture
 import com.google.android.filament.gltfio.AssetLoader
 import com.google.android.filament.gltfio.FilamentAsset
@@ -53,8 +56,17 @@ import kotlin.coroutines.resume
  * frames that draw the live view arrive on the main thread. So the engine calls stay here, and what is not an engine
  * call goes off it: the GL driver probe and the studio light's file ([start], on IO), a model's file
  * ([readModel], on IO; see HeroStage.build), the faces' drawing (Default). The engine's own steps are split one per
- * screen frame ([start], HeroStage.build), and nothing is destroyed while the GPU is still busy ([later]): Filament
- * makes the thread that destroys a Renderer wait for every command given before it.
+ * screen frame ([start], HeroStage.build), and nothing is destroyed while the GPU is still busy ([later]).
+ *
+ * One [renderer] for every stage (2 Dec 2026, the M2 follow-up): Filament's `Renderer::terminate` (Renderer.cpp,
+ * 1.72.1) makes the thread that destroys a Renderer wait for every command given before it
+ * (`Fence::waitAndDestroy(engine.createFence())`), and each stage had its own, destroyed at every change of design —
+ * CI's emulator caught the main thread 1.4 s inside `Engine.nDestroyRenderer` (budget 700 ms). It is the only destroy
+ * of the engine's that waits (Engine.cpp's other `destroy` calls only queue the command), so the renderer is made
+ * with the engine and destroyed only with it ([shutdown]); a stage draws with it and never destroys it. A Renderer may
+ * be given another swap chain at each `beginFrame` (Renderer.h: only its frame-timing history is lost, which nothing
+ * here reads), the stages already shared theirs between the live view and the stills, and every `beginFrame` …
+ * `endFrame` here runs in one go on this thread, so two frames never interleave.
  */
 object Studio {
 
@@ -76,12 +88,27 @@ object Studio {
 
     private var tried = false
     private var engineOrNull: Engine? = null
+    private var rendererOrNull: Renderer? = null
     private var materials: UbershaderProvider? = null
     private var loader: AssetLoader? = null
     private var resources: ResourceLoader? = null
     private var reflections: Texture? = null
 
     val engine: Engine get() = engineOrNull ?: error("Studio not started")
+
+    /**
+     * The one Renderer every stage draws with, live and still: made with the engine, destroyed only with it — its
+     * destroy waits for the GPU on this thread (see above). Its settings are every stage's: cleared to transparent
+     * black at each frame ([newRenderer]); a stage that wanted another clear would set it before its own beginFrame.
+     */
+    val renderer: Renderer get() = rendererOrNull ?: error("Studio not started")
+
+    private fun newRenderer(e: Engine): Renderer = e.createRenderer().apply {
+        setClearOptions(Renderer.ClearOptions().apply {
+            clear = true
+            clearColor = doubleArrayOf(0.0, 0.0, 0.0, 0.0)
+        })
+    }
 
     /**
      * The GL driver this phone would give Filament, e.g. "Adreno (TM) 610 |
@@ -177,9 +204,13 @@ object Studio {
 
     private fun startStep(step: Int, cube: () -> KtxCube) {
         when (step) {
-            0 -> if (engineOrNull == null) {
-                Gltfio.init()
-                engineOrNull = Engine.create()
+            0 -> {
+                if (engineOrNull == null) {
+                    Gltfio.init()
+                    engineOrNull = Engine.create()
+                }
+                // Only queues commands (no wait); made once, never per stage.
+                if (rendererOrNull == null) rendererOrNull = newRenderer(engine)
             }
             1 -> if (materials == null) materials = UbershaderProvider(engine)
             2 -> {
@@ -296,13 +327,25 @@ object Studio {
     }
 
     /**
-     * The screen showing the 3D is ending: its view's surface goes once this returns, and Android may destroy it
-     * under a swap chain whose destroy a stage gave the engine without waiting ([HeroStage.detach]). Filament's rule
-     * for a surface that goes is to wait for that destroy, so this waits — only while something let go is not yet
-     * buried (a burial comes after a fence the driver passed, so its swap chain is already gone). Once per screen.
+     * The screen showing the 3D on [view] is ending; call after its stage is destroyed (no UiHelper on [view] any
+     * more). Its surface goes once the view leaves the window, and a swap chain whose destroy a stage gave the engine
+     * without waiting ([HeroStage.detach]) may still be on the render thread's list. Filament's rule is that the
+     * surface outlives that destroy. Until 2 Dec 2026 this waited for it on the main thread (`flushAndWait`: 1.6-3.4 s
+     * on CI's emulator while the first shaders compiled). Now the view is told to keep its SurfaceTexture
+     * (`onSurfaceTextureDestroyed` answers false, TextureView's documented way: the app then releases it) and the
+     * release is a burial ([later]): it runs once a fence made after every destroy given so far has passed, so the
+     * swap chain is gone first, and the main thread never waits. Once per screen.
      */
-    fun surfaceGoing() {
-        if (graves.waiting > 0) engineOrNull?.flushAndWait()
+    fun surfaceGoing(view: TextureView) {
+        view.setSurfaceTextureListener(object : TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {}
+            override fun onSurfaceTextureSizeChanged(surface: SurfaceTexture, width: Int, height: Int) {}
+            override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {}
+            override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                later { surface.release() }
+                return false
+            }
+        })
     }
 
     /** Burials still waiting for the GPU (for the on-device test: none once it is idle). */
@@ -347,9 +390,11 @@ object Studio {
         try {
             resources?.destroy(); loader?.destroy(); materials?.destroyMaterials(); materials?.destroy()
             reflections?.let { engineOrNull?.destroyTexture(it) }
+            // The renderer's one destroy: only with the engine (a start that failed), never per stage.
+            rendererOrNull?.let { engineOrNull?.destroyRenderer(it) }
             engineOrNull?.destroy()
         } catch (_: Throwable) {
         }
-        resources = null; loader = null; materials = null; reflections = null; engineOrNull = null
+        resources = null; loader = null; materials = null; reflections = null; rendererOrNull = null; engineOrNull = null
     }
 }

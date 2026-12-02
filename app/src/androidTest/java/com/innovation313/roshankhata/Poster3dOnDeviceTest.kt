@@ -173,6 +173,9 @@ class Poster3dOnDeviceTest {
      * by a heartbeat posted every 16 ms, under 700 ms — the last design's live poster must come back with its own
      * hero, and nothing may be left behind: every stage let go is destroyed once the GPU is done ([Studio.lettingGo]
      * back to 0) and, once the screen is closed, no stage is alive ([HeroStage.alive] back to where it was).
+     * The follow-up of the same day: the changes stalled 1,406 ms inside Engine.destroyRenderer (each stage had its own
+     * renderer; the stages now share [Studio.renderer]), and the screen's close waited 1.6-3.4 s in
+     * Studio.surfaceGoing's flushAndWait; the close is now under the same budget.
      */
     @Test
     fun five_design_changes_200ms_apart_keep_the_main_thread_free() {
@@ -196,6 +199,7 @@ class Poster3dOnDeviceTest {
             return onMain(what)
         }
         val aliveBefore = onMain { HeroStage.alive }
+        val closing = MainWatch()
         ActivityScenario.launch(PosterActivity::class.java).use { scenario ->
             fun proof(): PosterActivity.Proof {
                 var p: PosterActivity.Proof? = null
@@ -234,7 +238,16 @@ class Poster3dOnDeviceTest {
             // Every stage let go is destroyed once the GPU has done its work.
             assertTrue("stages let go were never destroyed (${onMain { Studio.lettingGo }} waiting)",
                 waitFor(20_000) { Studio.lettingGo == 0 })
+            // Closing the screen lets its live stage go with its surface (Studio.surfaceGoing): watched from here.
+            closing.start()
         }
+        // The screen's end (2 Dec 2026, the follow-up): it waited for the GPU on the main thread (Studio.surfaceGoing's
+        // flushAndWait, 1.6-3.4 s on this emulator). The view now keeps its surface until the destroys have run.
+        closing.stop()
+        val closed = "closing the screen: the main thread's longest stall ${closing.longestMs} ms (budget $GAP_BUDGET_MS)" +
+            if (closing.longestAt.isEmpty()) "" else ", in: ${closing.longestAt}"
+        Log.i("Poster3D", closed)
+        assertTrue(closed, closing.longestMs < GAP_BUDGET_MS)
         // The screen closed: its live stage and any picture's stage are gone too.
         assertTrue("a 3D stage outlived the screen (${onMain { HeroStage.alive }} alive, $aliveBefore before; " +
             "${onMain { Studio.lettingGo }} waiting)",

@@ -14,6 +14,10 @@ package com.innovation313.roshankhata.ui.poster3d
  * frame. After [GIVE_UP_MS] the next probe to pass buries anyway, so a GPU that is always busy cannot hold them for
  * ever. A fence that has not passed is never dropped. Burials run in the order given; one that throws does not stop
  * the rest.
+ *
+ * Since the same day's follow-up the stages share one Renderer ([Studio.renderer]) that is never buried, so no burial
+ * waits at all; the fence still keeps a let-go stage's parts, and a closing screen's SurfaceTexture
+ * ([Studio.surfaceGoing]), until the render thread has run every destroy given before them.
  */
 internal class Graves<F : Any>(
     /** Make a fence after everything given so far, and hand the commands to the driver. */
