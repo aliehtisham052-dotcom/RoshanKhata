@@ -192,7 +192,9 @@ object HudhudSheet {
         /** Verses under his words (Tawheed, hamd, risalat): shown, never said. */
         val verses: LinearLayout = view.findViewById(R.id.hudVerses)
         val tvVerseNote: TextView = view.findViewById(R.id.tvHudVerseNote)
-        val prefs = host.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // The application's context, not the screen's (2 Dec 2026, BC-606): a screen's own context checks the shared_prefs
+        // folder on the disk the first time it asks for a file, on the main thread; the file and values are the same.
+        val prefs = host.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
         var pose = Pose.IDLE
         /** The card he opened with: while it is on show, the chips are the day's own and his usual ones. */
@@ -846,10 +848,12 @@ object HudhudSheet {
             checkRow.visibility = View.GONE
             // Matters of faith and his own story are not written into the check log: personal things stay personal.
             if (answer.reverent) return
-            if (!HudhudCheck.isOn(ctx)) return
             val language = ctx.resources.configuration.locales[0].toLanguageTag()
             host.lifecycleScope.launch {
+                // The switch is read on IO with the write (2 Dec 2026, BC-604): its first read loads the file from the disk,
+                // which on the main thread was a wait behind every answer. Off: no row, nothing shown, as before.
                 val row = withContext(Dispatchers.IO) {
+                    if (!HudhudCheck.isOn(ctx)) return@withContext null
                     runCatching { HudhudCheck.record(ctx, heard, HudhudCheck.describe(ask), HudhudCheck.heading(answer), language, input) }
                         .getOrNull()
                 } ?: return@launch
@@ -867,7 +871,10 @@ object HudhudSheet {
             btnRight.isEnabled = false
             btnWrong.isEnabled = false
             tvCheck.setText(if (right) R.string.hudhud_check_marked_right else R.string.hudhud_check_marked_wrong)
-            host.lifecycleScope.launch(Dispatchers.IO) { runCatching { HudhudCheck.mark(ctx, row, right) } }
+            // On the app's own scope (2 Dec 2026, BC-605): the screen's scope is cancelled when the sheet's screen goes, and
+            // a mark tapped just before Back was lost with it — the card had already said "marked".
+            val app = ctx.applicationContext
+            com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) { runCatching { HudhudCheck.mark(app, row, right) } }
         }
 
         /** A question answered: what was heard, what it was taken for, the answer, and the chips that follow it. */

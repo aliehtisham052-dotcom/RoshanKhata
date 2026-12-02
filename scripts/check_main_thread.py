@@ -30,6 +30,14 @@
       screen when the caller is the main thread. The way that does not wait on a thread is EngineDeadline.ask
       (ui/EngineDeadline.kt): the caller suspends, a late reading is dropped.
 
+  prefs_on_app_context (2 Dec 2026, the StrictMode watch's preference reads, BC-608): in the files of APP_PREFS below —
+      the preference files read on the way to every screen's first frame — every `getSharedPreferences(` is made on the
+      APPLICATION's context (`applicationContext.getSharedPreferences(` or `(x.applicationContext ?: x).getSharedPreferences(`),
+      unless the file:function is in APP_PREFS_OK with its thread. A screen's own context checks the shared_prefs folder
+      on the disk the first time each screen asks for each file, on the main thread (the watch's first app frame in 442 of
+      449 cases). And each of those files' `PREFS = "..."` is opened in RoshanKhataApp's warmPrefs, on its own thread,
+      before anything else in onCreate: the first read then finds the file loaded instead of waiting for the disk.
+
   A comment line, an import line and a string that only mentions the word are not hits. The function is
   the nearest `fun` above the hit; a hit before any is "<top>".
 
@@ -123,6 +131,76 @@ COMMITS = {
     (P + "ui/FeatureIntro.kt", "forget"):
         (1, "a test helper (ScreenProofPhoneTest)"),
 }
+
+
+# The preference files read before a screen's first frame (prefs_on_app_context): their getSharedPreferences calls go
+# through the application's context, and their PREFS constant is warmed in APP_FILE's warmPrefs.
+APP_FILE = P + "RoshanKhataApp.kt"
+APP_PREFS = [
+    P + "data/Businesses.kt", P + "data/TextSize.kt", P + "data/ScreenSecurity.kt", P + "LanguageActivity.kt",
+    P + "ui/HudhudCheck.kt", P + "ui/HudhudSheet.kt", P + "data/ViewerMode.kt", P + "ui/AppLanguage.kt",
+    P + "data/UsageLog.kt",
+]
+# (file, function) -> why a screen's context (or a variable's) is all right there
+APP_PREFS_OK = {
+    (P + "data/Businesses.kt", "forgetLeftovers"):
+        "Businesses.delete's sweep of the shared files, on Dispatchers.IO (BusinessSwitchActivity); never on the way to a frame",
+}
+ON_APP = re.compile(r"(?:\bapplicationContext|\.applicationContext\s*\?:\s*\w+\s*\))\s*\.getSharedPreferences\($")
+PREFS_CONST = re.compile(r'\bPREFS\s*=\s*"([^"]+)"')
+
+
+def prefs_on_app_context(root=ROOT, files=None, app_file=None):
+    files = APP_PREFS if files is None else files
+    app_file = APP_FILE if app_file is None else app_file
+    faults, want = [], []
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            faults.append(f"{rel}: listed in APP_PREFS but not found; read check_main_thread.py again")
+            continue
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        text = code_only(raw)
+        fn = "<top>"
+        for n, line in enumerate(text.splitlines(), 1):
+            m = FUN.search(line)
+            if m:
+                fn = m.group(1)
+            for c in re.finditer(r"getSharedPreferences\(", line):
+                if ON_APP.search(line[:c.end()]) or (rel, fn) in APP_PREFS_OK:
+                    continue
+                faults.append(f"{rel}:{n} [{fn}] opens a preference file on the caller's own context: a screen's context "
+                              f"checks the shared_prefs folder on the disk, on the main thread, the first time each screen "
+                              f"asks; use the application's context (applicationContext.getSharedPreferences)")
+        consts = PREFS_CONST.findall(raw)
+        want += [(rel, c) for c in consts]
+    app = root / app_file
+    atext = code_only(app.read_text(encoding="utf-8", errors="replace")) if app.is_file() else ""
+    raw_app = app.read_text(encoding="utf-8", errors="replace") if app.is_file() else ""
+    warm = fun_span(atext, "warmPrefs")
+    if warm is None:
+        faults.append(f"{app_file}: no warmPrefs(): the startup preference files are not opened off the main thread")
+        return faults
+    body = raw_app[warm[0]:warm[1]]
+    if "Thread(" not in body:
+        faults.append(f"{app_file}: warmPrefs opens the files on the calling thread (the main one): use a Thread of its own")
+    on_create = fun_span(atext, "onCreate")
+    if on_create is None:
+        faults.append(f"{app_file}: no onCreate()")
+    else:
+        oc = atext[on_create[0]:on_create[1]]
+        first_call = re.search(r"\bwarmPrefs\(\)", oc)
+        other = re.search(r"\bViewerMode\.init\(", oc)
+        if not first_call:
+            faults.append(f"{app_file}: onCreate never calls warmPrefs()")
+        elif other and other.start() < first_call.start():
+            faults.append(f"{app_file}: warmPrefs() comes after the first preference read in onCreate (ViewerMode.init): "
+                          f"start the loads first")
+    for rel, name in want:
+        if f'getSharedPreferences("{name}"' not in body:
+            faults.append(f"{rel}: its preference file \"{name}\" is read before a first frame but is not opened in "
+                          f"{app_file}'s warmPrefs; its first read waits for the disk on the main thread")
+    return faults
 
 
 # file -> (where the speech code starts, or None for the whole file; the helpers that only the line may call)
@@ -318,13 +396,14 @@ def commits_listed(root=ROOT, listing=False):
 def main():
     listing = "--list" in sys.argv
     faults = (no_blocking_waits(listing=listing) + timed_waits(listing=listing) + commits_listed(listing=listing)
-              + speech_on_line())
+              + speech_on_line() + prefs_on_app_context())
     for f in faults:
         print("FAIL " + f)
     if faults:
         sys.exit(1)
     print("main thread: every runBlocking, sleep and commit() in app/src/main is an allowed one, with its reason; "
-          "every timed wait on a thread is a listed one; every speech engine call is on its speech line")
+          "every timed wait on a thread is a listed one; every speech engine call is on its speech line; the startup preference files are opened on the app's context "
+          "and warmed off the main thread")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,11 @@ import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.innovation313.roshankhata.data.KhataDatabase
+import com.innovation313.roshankhata.data.openNow
+import com.innovation313.roshankhata.data.opened
+import kotlinx.coroutines.launch
 import com.innovation313.roshankhata.data.TextSize
 import com.innovation313.roshankhata.data.Currency
 import com.innovation313.roshankhata.data.ViewerMode
@@ -105,7 +110,10 @@ abstract class BaseActivity : AppCompatActivity() {
      */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.innovation313.roshankhata.data.PrintDigits.load(this)
+        // The application's context for the preference reads every screen makes (2 Dec 2026, BC-600's class): a screen's
+        // own context checks the shared_prefs folder on the disk the first time it asks for each file, on the main thread.
+        // The same file, the same values; the app's context looks each path up once per process.
+        com.innovation313.roshankhata.data.PrintDigits.load(applicationContext)
         com.innovation313.roshankhata.ui.AppLanguage.remember(this)
         if (ViewerMode.isOn(this) && ViewerMode.ownerOnly(javaClass)) {
             Toast.makeText(this, R.string.viewer_refused, Toast.LENGTH_LONG).show()
@@ -113,6 +121,12 @@ abstract class BaseActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * The owner's text size, read before the first frame on purpose: a screen drawn first at the phone's size and then
+     * at the owner's would jump. The read is the in-memory copy once the app's start has loaded the file in the
+     * background (RoshanKhataApp's warm-up) and goes through the application's context (TextSize.prefs, BC-601). The
+     * language is AppCompat's own (super.attachBaseContext), from its own store; nothing here writes.
+     */
     override fun attachBaseContext(newBase: Context) {
         builtAtLevel = TextSize.level(newBase)
         super.attachBaseContext(TextSize.wrap(newBase))
@@ -129,8 +143,8 @@ abstract class BaseActivity : AppCompatActivity() {
         com.innovation313.roshankhata.ui.Motion.settleFlights()
         // The shop may have been switched, restored or loaded since this
         // screen last showed; figures must wear its sign (see Currency).
-        Currency.refresh(this)
-        com.innovation313.roshankhata.data.ShopCalendar.refresh(this)
+        Currency.refresh(applicationContext)
+        com.innovation313.roshankhata.data.ShopCalendar.refresh(applicationContext)
         if (builtAtLevel >= 0 && builtAtLevel != TextSize.level(this)) {
             builtAtLevel = TextSize.level(this)
             recreate()
@@ -141,10 +155,37 @@ abstract class BaseActivity : AppCompatActivity() {
         // A manager's or the owner's session idle too long has ended first (22 Oct 2026, the review).
         com.innovation313.roshankhata.data.Access.expireIfIdle()
         if (javaClass.simpleName !in BEFORE_THE_BOOK) {
-            com.innovation313.roshankhata.ui.AccessUi.lockGate(this)
+            counterGate()
             // A look Hudhud changed rebuilt this screen and took his sheet with it: the sheet comes back on this one with
             // the card and its Undo — unless a sign-in is waiting first (14 Nov 2026, HudhudLookDoor).
             if (!com.innovation313.roshankhata.data.Access.locked) com.innovation313.roshankhata.ui.HudhudLookDoor.resume(this)
+        }
+    }
+
+    /**
+     * A counter with nobody signed in: the sign-in sheet over this screen (AccessUi.lockGate, 21 Oct 2026), with the
+     * book reached off the main thread (2 Dec 2026, BC-607). The sheet reads the staff through the book's DAO, and
+     * AccessUi.dao() is KhataDatabase.get(): on the main thread that waited for a book being rebuilt or swapped by a
+     * daily-copy restore, under the book's lock. The book already open (the usual case): the sheet comes exactly as
+     * before, in this same onResume, before the first frame. Not open yet: the screen is hidden at once — nothing of
+     * the book is shown to whoever holds the counter — the book is opened on IO (KhataDatabase.opened, the same file
+     * get() gives), and then the sheet comes; a screen that went meanwhile shows nothing.
+     */
+    private fun counterGate() {
+        if (!com.innovation313.roshankhata.data.Access.locked) return
+        if (KhataDatabase.openNow(this) != null) {
+            com.innovation313.roshankhata.ui.AccessUi.lockGate(this)
+            return
+        }
+        val content = findViewById<android.view.View>(android.R.id.content)
+        content?.visibility = android.view.View.INVISIBLE
+        val app = applicationContext
+        lifecycleScope.launch {
+            // A book that will not open fails again inside lockGate, as it did before this change.
+            runCatching { KhataDatabase.opened(app) }
+            if (isFinishing || isDestroyed) return@launch
+            if (com.innovation313.roshankhata.data.Access.locked) com.innovation313.roshankhata.ui.AccessUi.lockGate(this@BaseActivity)
+            else content?.visibility = android.view.View.VISIBLE
         }
     }
 
@@ -182,7 +223,9 @@ abstract class BaseActivity : AppCompatActivity() {
         com.innovation313.roshankhata.data.UsageLog.screenStarted(this)
         if (javaClass.simpleName in BEFORE_THE_BOOK) return
         val away = com.innovation313.roshankhata.data.AppLock.Away
-        if (away.bookStarted(android.os.SystemClock.elapsedRealtime()) { com.innovation313.roshankhata.data.AppLock.required(this) }) {
+        // The application's context for App Lock's switch (BC-600's class); the same file and value as the screen's.
+        val app = applicationContext
+        if (away.bookStarted(android.os.SystemClock.elapsedRealtime()) { com.innovation313.roshankhata.data.AppLock.required(app) }) {
             // Single top: two of the book's screens coming on together (a screen opening another) ask once.
             startActivity(
                 android.content.Intent(this, LockActivity::class.java)

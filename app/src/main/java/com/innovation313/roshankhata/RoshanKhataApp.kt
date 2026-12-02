@@ -38,8 +38,16 @@ import com.innovation313.roshankhata.data.ScreenSecurity
  */
 class RoshanKhataApp : Application() {
 
+    private companion object {
+        /** A key no file holds: contains() only waits for the file's load. */
+        const val WARM_KEY = "__warm__"
+    }
+
     override fun onCreate() {
         super.onCreate()
+        // First: the preference files every start and every screen reads begin loading from the disk on a thread of their
+        // own (2 Dec 2026, BC-600), so the main thread finds them in memory instead of waiting for the disk.
+        warmPrefs()
         com.innovation313.roshankhata.data.ViewerMode.init(this)
         // Printed sheets' digits, for PDFs a background job makes before any screen opens.
         com.innovation313.roshankhata.data.PrintDigits.load(this)
@@ -76,6 +84,53 @@ class RoshanKhataApp : Application() {
         runCatching { com.innovation313.roshankhata.data.ThemeMode.apply(this) }
         registerActivityLifecycleCallbacks(ScreenSecurityCallbacks())
         registerActivityLifecycleCallbacks(BackgroundWatcher(this))
+    }
+
+    /**
+     * The preference files read on the way to the first frame, opened off the main thread (2 Dec 2026, BC-600; the CI
+     * StrictMode watch: all 449 cases did the app's own disk work on the main thread, 6366 reads — the first app frame a
+     * preference file's first use in 394 + 29 + 11 + 8 of them).
+     *
+     * Opening a file (getSharedPreferences) starts its load from the disk on a loader thread; the first READ waits for that
+     * load on whichever thread reads, and on the main thread that wait is a disk read. Opened here first, through the
+     * application's context — the one the readers use (Businesses, TextSize, ScreenSecurity, LanguageActivity, ViewerMode,
+     * AppLanguage, UsageLog, HudhudCheck) — the path is looked up once and the load is under way, usually done, before the
+     * first screen asks. Nothing is read into the app and nothing is written: the same files, the same values, the same
+     * single in-memory copy (Android caches one per file for the whole process). A file not on the disk yet is not made.
+     *
+     * Must stay on the main thread, said here once: what Application.onCreate itself reads below (the viewer role, the
+     * counter's lock, the currency, the theme) and what attachBaseContext reads (the text size) decide the first frame —
+     * read later, the first screen would be drawn wrong and then jump. Those reads now usually find the file loaded.
+     */
+    private fun warmPrefs() {
+        val app = this
+        runCatching {
+            Thread({
+                runCatching {
+                    val files = listOf(
+                        app.getSharedPreferences("businesses", MODE_PRIVATE),
+                        app.getSharedPreferences("viewer_mode", MODE_PRIVATE),
+                        app.getSharedPreferences("text_size", MODE_PRIVATE),
+                        app.getSharedPreferences("screen_security", MODE_PRIVATE),
+                        app.getSharedPreferences("language", MODE_PRIVATE),
+                        app.getSharedPreferences("setup", MODE_PRIVATE),
+                        app.getSharedPreferences("app_language", MODE_PRIVATE),
+                        app.getSharedPreferences("theme", MODE_PRIVATE),
+                        app.getSharedPreferences("print_digits", MODE_PRIVATE),
+                        app.getSharedPreferences("access_device", MODE_PRIVATE),
+                        app.getSharedPreferences("roshan_khata_prefs", MODE_PRIVATE),
+                        app.getSharedPreferences("usage_log", MODE_PRIVATE),
+                        app.getSharedPreferences("hudhud_check", MODE_PRIVATE),
+                        app.getSharedPreferences("hudhud", MODE_PRIVATE)
+                    )
+                    // Waits here, on this thread, for each load to finish (contains() reads nothing anyone needs).
+                    files.forEach { it.contains(WARM_KEY) }
+                    // The open shop's own profile, when it is not Business 1's (its currency, calendar and country).
+                    val shop = com.innovation313.roshankhata.data.Businesses.active(app).id
+                    if (shop != 1L) app.getSharedPreferences("business_profile_b$shop", MODE_PRIVATE).contains(WARM_KEY)
+                }
+            }, "prefs-warm").start()
+        }
     }
 
     /** What [com.innovation313.roshankhata.data.AppFailures] does on the phone: the record, the log line, the toast. */

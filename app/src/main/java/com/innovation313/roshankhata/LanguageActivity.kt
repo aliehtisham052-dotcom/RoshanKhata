@@ -55,10 +55,19 @@ class LanguageActivity : BaseActivity() {
         private const val KEY_CHOSEN = "chosen"
         private const val STATE_MARKED = "marked"
 
-        /** True once the user has picked a language on first run. */
+        /**
+         * True once the user has picked a language on first run. Read by the front door's setup step on the main
+         * thread, through the application's context (2 Dec 2026, BC-603): a screen's own context checked the
+         * shared_prefs folder on the disk the first time each screen asked; the file's first load is started in the
+         * background at the app's start (RoshanKhataApp).
+         */
         fun isChosen(context: Context): Boolean =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            prefs(context)
                 .getBoolean(KEY_CHOSEN, false)
+
+        /** The one place this file is opened: the application's context; the same file and values as any screen's. */
+        private fun prefs(context: Context) =
+            (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
         /** The picker's tag for [locale]: "ur-Latn" for Urdu in Latin letters, "id" for Indonesian's old "in". */
         private fun tagOf(locale: Locale): String {
@@ -266,7 +275,7 @@ class LanguageActivity : BaseActivity() {
             // Before the language: an update must never mistake this setup for an old, finished one.
             SetupProgress.markStarted(this)
         }
-        getSharedPreferences(PREFS, MODE_PRIVATE)
+        prefs(this)
             .edit().putBoolean(KEY_CHOSEN, true).apply()
 
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))

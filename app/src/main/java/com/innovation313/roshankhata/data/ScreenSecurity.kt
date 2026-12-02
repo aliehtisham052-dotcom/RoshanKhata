@@ -49,13 +49,22 @@ object ScreenSecurity {
     private const val PREFS = "screen_security"
     private const val KEY_BLOCKED = "screens_blocked"
 
-    /** Off unless the owner has deliberately turned it on. */
+    /**
+     * Off unless the owner has deliberately turned it on. Read as every screen is created and resumes (the app's
+     * lifecycle callbacks), so it stays a main-thread read — the flag must be on before the first frame — but through
+     * the application's context (2 Dec 2026, BC-602): a screen's own context checked the shared_prefs folder on the disk
+     * the first time each screen asked; the file's first load is started in the background at the app's start.
+     */
     fun isBlocked(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs(context)
             .getBoolean(KEY_BLOCKED, false)
 
+    /** The one place this file is opened: the application's context; the same file and values as any screen's. */
+    private fun prefs(context: Context) =
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
     fun setBlocked(context: Context, blocked: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs(context)
             .edit()
             .putBoolean(KEY_BLOCKED, blocked)
             .apply()

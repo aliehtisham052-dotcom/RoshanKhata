@@ -44,15 +44,26 @@ object TextSize {
     private const val PREFS = "text_size"
     private const val KEY_LEVEL = "level"
 
+    /**
+     * Read in every screen's attachBaseContext, before its first frame: the size must be right when the screen is first
+     * drawn, so this read stays on the main thread on purpose (no flash of the wrong size). What is kept off it (2 Dec
+     * 2026, BC-601): the file's first load is started in the background at the app's start (RoshanKhataApp's warm-up),
+     * and the read goes through the application's context, whose preference paths are looked up once per process — a
+     * screen's own context checked the shared_prefs folder on the disk the first time each screen asked.
+     */
     fun level(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs(context)
             .getInt(KEY_LEVEL, NORMAL)
             .coerceIn(SMALL, LARGEST)
 
     fun setLevel(context: Context, level: Int) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs(context)
             .edit().putInt(KEY_LEVEL, level.coerceIn(SMALL, LARGEST)).apply()
     }
+
+    /** The one place this file is opened: the application's context (see [level]); the same file and values. */
+    private fun prefs(context: Context) =
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
      * The font scale a screen should use, given the phone's own scale and the

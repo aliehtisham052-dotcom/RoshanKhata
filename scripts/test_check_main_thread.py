@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Self-test of check_main_thread.py (2 Dec 2026, the ANR audit's M1): the real tree passes, and each planted fault —
 a speech engine call moved back to the main thread, a helper that calls the engine called off the line, an engine call
-put in an answer (which runs on main), a new file making its own engine, a sleep, a commit() — is caught. Works on a copy
+put in an answer (which runs on main), a new file making its own engine, a sleep, a commit(), a startup preference file
+opened on a screen's own context or left out of the app's warm-up (BC-608) — is caught. Works on a copy
 of the files in a temporary folder; the repository is never touched.
 
     python3 -I scripts/test_check_main_thread.py     # exit 1 and a line per test that failed
@@ -17,7 +18,7 @@ import check_main_thread as cmt  # noqa: E402
 
 ROOT = HERE.parent
 P = cmt.P
-FILES = [P + "ui/HudhudVoice.kt", P + "PaymentVoice.kt", P + "ui/SpeechLine.kt"]
+FILES = [P + "ui/HudhudVoice.kt", P + "PaymentVoice.kt", P + "ui/SpeechLine.kt"] + cmt.APP_PREFS + [cmt.APP_FILE]
 
 
 def copy_tree(tmp):
@@ -35,7 +36,8 @@ def plant(tmp, rel, old, new):
 
 
 def all_faults(tmp):
-    return cmt.speech_on_line(tmp) + cmt.no_blocking_waits(tmp) + cmt.commits_listed(tmp) + cmt.timed_waits(tmp)
+    return (cmt.speech_on_line(tmp) + cmt.no_blocking_waits(tmp) + cmt.commits_listed(tmp) + cmt.timed_waits(tmp)
+            + cmt.prefs_on_app_context(tmp))
 
 
 PLANTS = [
@@ -51,6 +53,31 @@ PLANTS = [
     ("the payment voice set on the main thread", P + "PaymentVoice.kt",
      "            LINE.run {\n                if (asked != engineTurn) return@run\n",
      "            run {\n                if (asked != engineTurn) return@run\n", "off the speech line"),
+]
+
+
+# BC-608: (what, file, old, new, the words the fault must carry)
+PREF_PLANTS = [
+    ("the shops' registry opened on a screen's context again", P + "data/Businesses.kt",
+     "(context.applicationContext ?: context).getSharedPreferences(PREFS", "context.getSharedPreferences(PREFS",
+     "on the caller's own context"),
+    ("the text size opened on a screen's context again", P + "data/TextSize.kt",
+     "(context.applicationContext ?: context).getSharedPreferences(PREFS", "context.getSharedPreferences(PREFS",
+     "on the caller's own context"),
+    ("the chatbot sheet's switches opened on its screen", P + "ui/HudhudSheet.kt",
+     "host.applicationContext.getSharedPreferences(PREFS", "host.getSharedPreferences(PREFS", "on the caller's own context"),
+    ("the language mark opened on a screen's context again", P + "LanguageActivity.kt",
+     "(context.applicationContext ?: context).getSharedPreferences(PREFS", "context.getSharedPreferences(PREFS",
+     "on the caller's own context"),
+    ("the text size left out of the warm-up", cmt.APP_FILE,
+     'app.getSharedPreferences("text_size", MODE_PRIVATE),\n', "", '"text_size" is read before a first frame'),
+    ("the screen-privacy switch left out of the warm-up", cmt.APP_FILE,
+     'app.getSharedPreferences("screen_security", MODE_PRIVATE),\n', "", '"screen_security" is read before a first frame'),
+    ("the warm-up run on the main thread", cmt.APP_FILE, "Thread({", "run({", "use a Thread of its own"),
+    ("the warm-up started after the first read", cmt.APP_FILE,
+     "        warmPrefs()\n        com.innovation313.roshankhata.data.ViewerMode.init(this)\n",
+     "        com.innovation313.roshankhata.data.ViewerMode.init(this)\n        warmPrefs()\n", "comes after the first"),
+    ("the warm-up never called", cmt.APP_FILE, "        warmPrefs()\n", "", "never calls warmPrefs"),
 ]
 
 
@@ -100,6 +127,21 @@ def main():
         # The listed ones are listed: the real tree has no refused timed wait.
         if cmt.timed_waits(ROOT):
             failed.append("the real tree has a refused timed wait: " + "; ".join(cmt.timed_waits(ROOT)))
+        # BC-608: a startup preference file on a screen's context, or not warmed, is caught; a comment is not a call.
+        for name, rel, old, new, says in PREF_PLANTS:
+            copy_tree(tmp)
+            plant(tmp, rel, old, new)
+            faults = cmt.prefs_on_app_context(tmp)
+            if not any(says in f for f in faults):
+                failed.append(f"not caught: {name} (faults: {faults})")
+        copy_tree(tmp)
+        plant(tmp, P + "data/TextSize.kt", "    fun setLevel(",
+              "    // context.getSharedPreferences(PREFS) said in a comment\n    fun setLevel(")
+        if cmt.prefs_on_app_context(tmp):
+            failed.append("a comment was taken for a preference open: " + "; ".join(cmt.prefs_on_app_context(tmp)))
+        if cmt.prefs_on_app_context(ROOT):
+            failed.append("the real tree opens a startup preference file badly: " + "; ".join(cmt.prefs_on_app_context(ROOT)))
+        copy_tree(tmp)
         # The older two checks still catch theirs.
         sleeper = tmp / (P + "ui/Sleeper.kt")
         sleeper.write_text("package x\nfun nap() {\n    Thread.sleep(500)\n}\nfun keep(e: android.content.SharedPreferences.Editor) {\n"
@@ -113,7 +155,8 @@ def main():
         print("FAIL " + f)
     if failed:
         sys.exit(1)
-    print(f"test_check_main_thread: OK ({len(PLANTS) + 6} planted faults caught; a comment, the real tree and a clean copy pass)")
+    print(f"test_check_main_thread: OK ({len(PLANTS) + len(PREF_PLANTS) + 6} planted faults caught; a comment, the real "
+          f"tree and a clean copy pass)")
 
 
 if __name__ == "__main__":

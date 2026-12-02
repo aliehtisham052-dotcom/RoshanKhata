@@ -46,8 +46,16 @@ object Businesses {
         val file: String
     )
 
+    /**
+     * Through the APPLICATION's context, never a screen's (2 Dec 2026, BC-600, the StrictMode watch: this line was the
+     * first app frame of a main-thread disk read in 394 of 449 cases). A screen's own context keeps its own table of
+     * preference paths, so the first time each screen asked for this file Android checked the shared_prefs folder on the
+     * disk (getPreferencesDir's exists()), on the main thread — and every KhataDatabase.get() asks for it. The
+     * application's context looks the path up once per process (warmed off the main thread in RoshanKhataApp), and the
+     * file, the values and the one in-memory copy are the very same: SharedPreferences are cached per file, process-wide.
+     */
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
      * Every business, Business 1 first.
