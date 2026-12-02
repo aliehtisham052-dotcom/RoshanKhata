@@ -382,7 +382,7 @@ def gate(argv):
     if leak_only:
         # Nothing of a bank run in DIR is touched: no candidate is built, only the leak result is written.
         lines = [f"leak-only: {len(rows)} sentences from {additions}; near-duplicates of measured, sealed or reserve sentences: {near}",
-                 protected_line(sealed, reserve)]
+                 f"additions sha256: {sha(additions)}", protected_line(sealed, reserve)]
         lines += reported
         lines += problems + ([f"LEAK CHECK REFUSED: {len(problems)} problem(s)"] if problems else ["leak check clean"])
         (out / "gate-leak-only.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

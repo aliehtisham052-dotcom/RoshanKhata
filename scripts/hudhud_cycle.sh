@@ -41,7 +41,7 @@ if [ "${1:-}" = "--self-test" ]; then
   # the rest of the P0 tooling's tests (1 Dec 2026): every one of them runs here, so CI sees them (Strings workflow)
   for t in test_hudhud_claude_input_ledger test_hudhud_cycle_hardening test_hudhud_leak_hardening test_hudhud_review_fixes test_hudhud_prefilter \
            test_hudhud_testa_eval test_hudhud_seed_report test_hudhud_version_parts test_hudhud_bank_relabel_check test_ci_junit_summary \
-           test_hudhud_predictions test_hudhud_frontdoor_stress test_hudhud_group_eval; do
+           test_hudhud_predictions test_hudhud_frontdoor_stress test_hudhud_group_eval test_hudhud_train_pilot; do
     python3 -I "scripts/$t.py" > "$logs/$t.out" 2>&1 || { echo "  $t FAILED"; tail -5 "$logs/$t.out" | sed 's/^/    /'; rc=1; }
   done
   for t in hudhud_k2_generate hudhud_k2_noise hudhud_token_report; do
