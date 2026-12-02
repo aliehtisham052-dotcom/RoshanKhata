@@ -2,7 +2,8 @@
 """Self-test of check_main_thread.py (2 Dec 2026, the ANR audit's M1): the real tree passes, and each planted fault —
 a speech engine call moved back to the main thread, a helper that calls the engine called off the line, an engine call
 put in an answer (which runs on main), a new file making its own engine, a sleep, a commit(), a startup preference file
-opened on a screen's own context or left out of the app's warm-up (BC-608) — is caught. Works on a copy
+opened on a screen's own context or left out of the app's warm-up (BC-608), a picture encoded or decoded or a picture
+keeper's worker function called on the main thread (BC-615) — is caught. Works on a copy
 of the files in a temporary folder; the repository is never touched.
 
     python3 -I scripts/test_check_main_thread.py     # exit 1 and a line per test that failed
@@ -18,7 +19,11 @@ import check_main_thread as cmt  # noqa: E402
 
 ROOT = HERE.parent
 P = cmt.P
-FILES = [P + "ui/HudhudVoice.kt", P + "PaymentVoice.kt", P + "ui/SpeechLine.kt"] + cmt.APP_PREFS + [cmt.APP_FILE]
+FILES = ([P + "ui/HudhudVoice.kt", P + "PaymentVoice.kt", P + "ui/SpeechLine.kt"] + cmt.APP_PREFS + [cmt.APP_FILE]
+         + sorted(set(cmt.WORKERS.values()))
+         + [P + "BusinessSettingsActivity.kt", P + "ui/StampMoment.kt", P + "ui/KeptPhoto.kt", P + "ui/SettledCelebration.kt",
+            P + "data/EntrySignature.kt"])
+FILES = list(dict.fromkeys(FILES))
 
 
 def copy_tree(tmp):
@@ -37,7 +42,7 @@ def plant(tmp, rel, old, new):
 
 def all_faults(tmp):
     return (cmt.speech_on_line(tmp) + cmt.no_blocking_waits(tmp) + cmt.commits_listed(tmp) + cmt.timed_waits(tmp)
-            + cmt.prefs_on_app_context(tmp))
+            + cmt.prefs_on_app_context(tmp) + cmt.images_off_main(tmp))
 
 
 PLANTS = [
@@ -89,6 +94,74 @@ PREF_PLANTS = [
     ("Home's offers left out of the warm-up (an OFFER_PREFS constant)", cmt.APP_FILE,
      'app.getSharedPreferences("home_offers", MODE_PRIVATE),\n', "", '"home_offers" is read before a first frame'),
 ]
+
+
+# BC-615: (what, file, old, new, the words the fault must carry)
+IMAGE_PLANTS = [
+    ("the shop's own stamp decoded on main as a PDF opens", P + "ui/StampMoment.kt",
+     "withContext(Dispatchers.IO) {\n                runCatching { com.innovation313.roshankhata.data.BusinessProfile.loadStamp(app) }",
+     "run {\n                runCatching { com.innovation313.roshankhata.data.BusinessProfile.loadStamp(app) }",
+     "calls BusinessProfile.loadStamp"),
+    ("the signature removed on main", P + "BusinessSettingsActivity.kt",
+     "AppScope.async { BusinessProfile.removeSignature(app) }.await()", "BusinessProfile.removeSignature(app)",
+     "calls BusinessProfile.removeSignature"),
+    ("the QR saved on main", P + "BusinessSettingsActivity.kt",
+     "AppScope.async { BusinessProfile.saveQr(app, uri).also { forgetCrop(app, uri) } }.await()",
+     "BusinessProfile.saveQr(app, uri)", "calls BusinessProfile.saveQr"),
+    ("the logo redrawn on main on Save", P + "BusinessSettingsActivity.kt",
+     "AppScope.async { LogoRename.apply(screen, newName) }.await()", "LogoRename.apply(screen, newName)",
+     "calls LogoRename.apply"),
+    ("a bill photo decoded on main", P + "ui/KeptPhoto.kt",
+     "withContext(Dispatchers.IO) { BillPhoto.load(path) }", "BillPhoto.load(path)", "calls BillPhoto.load"),
+    ("the settled card's PNG written on main", P + "ui/SettledCelebration.kt",
+     "withContext(Dispatchers.IO) { ImageFiles.writePng(bitmap, file) }", "ImageFiles.writePng(bitmap, file)",
+     "calls ImageFiles.writePng"),
+    ("the QR's loader no longer marked for worker threads (its decode is then on its caller's thread)",
+     P + "data/BusinessProfile.kt", "    @WorkerThread\n    fun loadQr(", "    fun loadQr(", "[loadQr] encodes or decodes"),
+    ("a bill's JPEG written by an unmarked function", P + "data/BillPhoto.kt",
+     "    @WorkerThread\n    private fun saveInto(", "    private fun saveInto(", "[saveInto] encodes or decodes"),
+    ("a second decode in a listed function", P + "data/EntrySignature.kt",
+     "fun load(context: Context, entryId: Long): Bitmap? =\n",
+     "fun load(context: Context, entryId: Long): Bitmap? =\n        BitmapFactory.decodeFile(\"x\") ?:\n",
+     "a further picture encode/decode"),
+]
+
+
+def image_checks(tmp, failed):
+    for name, rel, old, new, says in IMAGE_PLANTS:
+        copy_tree(tmp)
+        plant(tmp, rel, old, new)
+        faults = cmt.images_off_main(tmp)
+        if not any(says in f for f in faults):
+            failed.append(f"not caught: {name} (faults: {faults})")
+    copy_tree(tmp)
+    pic = tmp / (P + "ui/NewShare.kt")
+    pic.write_text("package x\nfun share(b: android.graphics.Bitmap, o: java.io.OutputStream) {\n"
+                   "    b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o)\n}\n"
+                   "fun look(p: String) = android.graphics.BitmapFactory.decodeFile(p)\n", encoding="utf-8")
+    got = cmt.images_off_main(tmp)
+    for fn in ("share", "look"):
+        if not any(f"[{fn}] encodes or decodes" in f for f in got):
+            failed.append(f"not caught: a new file's picture work on its caller's thread in {fn} (faults: {got})")
+    pic.write_text("package x\nsuspend fun share(b: android.graphics.Bitmap, o: java.io.OutputStream) =\n"
+                   "    withContext(Dispatchers.IO) { b.compress(Bitmap.CompressFormat.PNG, 100, o) }\n"
+                   "@WorkerThread\nfun look(p: String) = BitmapFactory.decodeFile(p)\n"
+                   "@androidx.annotation.WorkerThread fun inline(p: String) = BitmapFactory.decodeFile(p)\n"
+                   "@WorkerThread\n@Suppress(\"x\")\n\nfun stacked(p: String) = BitmapFactory.decodeFile(p)\n"
+                   "fun later(p: String) { AppScope.launch { BitmapFactory.decodeFile(p) } }\n"
+                   "fun lined(p: String) { ImageFiles.LINE.ask(null, { BitmapFactory.decodeFile(p) }) { } }\n"
+                   "// b.compress(Bitmap.CompressFormat.PNG, 100, o) said in a comment\n"
+                   "val words = \"BitmapFactory.decodeFile(p)\"\n", encoding="utf-8")
+    got = cmt.images_off_main(tmp)
+    if got:
+        failed.append("handed-off work, a @WorkerThread function, a comment or a string was refused: " + "; ".join(got))
+    pic.unlink()
+    # A keeper whose file holds no worker function at all is said, not passed in silence.
+    got = cmt.images_off_main(tmp, workers={"KeptPhoto": P + "ui/KeptPhoto.kt"})
+    if not any("no @WorkerThread function of KeptPhoto" in f for f in got):
+        failed.append(f"not caught: a keeper with no worker function (faults: {got})")
+    if cmt.images_off_main(ROOT):
+        failed.append("the real tree has a picture on the main thread: " + "; ".join(cmt.images_off_main(ROOT)))
 
 
 def main():
@@ -168,6 +241,7 @@ def main():
         if not any("NewPrefs.kt" in f for f in cmt.prefs_on_app_context(tmp)):
             failed.append("not caught: an `app` that is any context the caller gave")
         other.unlink()
+        image_checks(tmp, failed)
         copy_tree(tmp)
         # The older two checks still catch theirs.
         sleeper = tmp / (P + "ui/Sleeper.kt")
@@ -182,7 +256,7 @@ def main():
         print("FAIL " + f)
     if failed:
         sys.exit(1)
-    print(f"test_check_main_thread: OK ({len(PLANTS) + len(PREF_PLANTS) + 8} planted faults caught; a comment, the real "
+    print(f"test_check_main_thread: OK ({len(PLANTS) + len(PREF_PLANTS) + len(IMAGE_PLANTS) + 11} planted faults caught; a comment, the real "
           f"tree and a clean copy pass)")
 
 

@@ -24,7 +24,10 @@ import com.google.android.material.chip.ChipGroup
 import com.innovation313.roshankhata.data.BusinessProfile
 import com.innovation313.roshankhata.data.Trade
 import com.innovation313.roshankhata.ui.LogoDesigns
+import androidx.annotation.WorkerThread
+import com.innovation313.roshankhata.data.AppScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -273,19 +276,27 @@ class LogoMakerActivity : BaseActivity() {
         val style = styles[chosen]
         val made = Made(style, palette, show, name.trim(), trade)
         val drawSpec = spec(style)
+        val screen = this@LogoMakerActivity
         lifecycleScope.launch {
-            val ok = withContext(Dispatchers.IO) {
+            // On AppScope (2 Dec 2026, the ANR images round): the drawing, the PNG and the logo's replace finish even if
+            // the owner leaves meanwhile; "saved" is said only after they did, and only while the screen is there. The
+            // screen's context draws it (its language's words); it is held only while it draws.
+            val ok = AppScope.async {
                 runCatching {
-                    val bmp = LogoDesigns.draw(this@LogoMakerActivity, drawSpec, 1024)
-                    val file = File(File(cacheDir, "logo_maker").apply { mkdirs() }, "logo.png")
-                    file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                    bmp.recycle()
-                    BusinessProfile.saveLogo(this@LogoMakerActivity, Uri.fromFile(file)).also { saved ->
+                    val bmp = LogoDesigns.draw(screen, drawSpec, 1024)
+                    // A file of its own each time: the rename on Save (LogoRename) may be drawing at the same moment.
+                    val file = File.createTempFile("logo", ".png", File(screen.cacheDir, "logo_maker").apply { mkdirs() })
+                    try {
+                        file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                        bmp.recycle()
+                        BusinessProfile.saveLogo(screen, Uri.fromFile(file)).also { saved ->
+                            if (saved) BusinessProfile.setLogoDesign(screen, made.text())
+                        }
+                    } finally {
                         file.delete()
-                        if (saved) BusinessProfile.setLogoDesign(this@LogoMakerActivity, made.text())
                     }
                 }.getOrDefault(false)
-            }
+            }.await()
             saving = false
             Toast.makeText(this@LogoMakerActivity, if (ok) R.string.bp_logo_saved else R.string.bp_logo_save_failed, Toast.LENGTH_SHORT).show()
             if (ok) {
@@ -396,7 +407,11 @@ object LogoRename {
     fun needed(context: android.content.Context): Boolean =
         LogoMakerActivity.Made.parse(BusinessProfile.logoDesign(context))?.name?.isBlank() == true
 
-    /** Draws and keeps the made logo with [shopName]; false when there was nothing to redraw or it failed. */
+    /**
+     * Draws and keeps the made logo with [shopName]; false when there was nothing to redraw or it failed. A draw, a PNG
+     * and the logo's file replace: for worker threads only (BusinessSettingsActivity runs it on AppScope).
+     */
+    @WorkerThread
     fun apply(context: android.content.Context, shopName: String): Boolean {
         val made = LogoMakerActivity.Made.parse(BusinessProfile.logoDesign(context)) ?: return false
         if (made.name.isNotBlank() || shopName.isBlank()) return false
@@ -414,11 +429,14 @@ object LogoRename {
                 trade = trade
             )
             val bmp = LogoDesigns.draw(context, spec, 1024)
-            val file = File(File(context.cacheDir, "logo_maker").apply { mkdirs() }, "logo.png")
-            file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            bmp.recycle()
-            val ok = BusinessProfile.saveLogo(context, Uri.fromFile(file))
-            file.delete()
+            val file = File.createTempFile("logo", ".png", File(context.cacheDir, "logo_maker").apply { mkdirs() })
+            val ok = try {
+                file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                bmp.recycle()
+                BusinessProfile.saveLogo(context, Uri.fromFile(file))
+            } finally {
+                file.delete()
+            }
             if (ok) BusinessProfile.setLogoDesign(context, made.copy(name = shopName.trim(), trade = trade).text())
             ok
         }.getOrDefault(false)

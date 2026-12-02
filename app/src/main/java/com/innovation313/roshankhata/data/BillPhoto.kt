@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.annotation.WorkerThread
+import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 
@@ -28,33 +30,50 @@ object BillPhoto {
      * shot, and a shopkeeper photographing every bill would fill their storage
      * within a season. A bill only has to be legible.
      */
-    fun save(context: Context, uri: Uri): String? = try {
+    @WorkerThread
+    fun save(context: Context, uri: Uri): String? {
+        var written: File? = null
+        val path = try {
+            saveInto(context, uri) { written = it }
+        } catch (e: Exception) {
+            null
+        }
+        if (path == null) written?.let { runCatching { it.delete() } }
+        return path
+    }
+
+    /**
+     * The work of [save]. [started] is told the file before anything is written to it, so a write that fails half way
+     * (a full phone) or a compress that gives up is removed instead of being kept as a bill nobody can open; the
+     * compress's own answer is read (it was not: a false left an empty file and its path was kept on the entry).
+     */
+    @WorkerThread
+    private fun saveInto(context: Context, uri: Uri, started: (File) -> Unit): String? {
         // Sampled on the way in — a bill photographed at fifty megapixels
         // used to be decoded whole before being shrunk, which is where the
         // memory went. scaleToFit below fits the long side, so that is the
         // side the sampling must not go under.
-        val source = PhotoDecode.read(context, uri, MAX_EDGE, keepShortEdge = false)
+        val source = PhotoDecode.read(context, uri, MAX_EDGE, keepShortEdge = false) ?: return null
+        val scaled = scaleToFit(source, MAX_EDGE)
+        val dir = File(context.filesDir, DIR).apply { mkdirs() }
+        val file = File(dir, "bill_${System.currentTimeMillis()}.jpg")
+        started(file)
 
-        if (source == null) {
-            null
-        } else {
-            val scaled = scaleToFit(source, MAX_EDGE)
-            val dir = File(context.filesDir, DIR).apply { mkdirs() }
-            val file = File(dir, "bill_${System.currentTimeMillis()}.jpg")
-
-            FileOutputStream(file).use { out ->
-                scaled.compress(Bitmap.CompressFormat.JPEG, QUALITY, out)
-            }
-            if (scaled !== source) scaled.recycle()
-            source.recycle()
-
-            file.absolutePath
+        val whole = FileOutputStream(file).use { out ->
+            scaled.compress(Bitmap.CompressFormat.JPEG, QUALITY, out)
         }
-    } catch (e: Exception) {
-        null
+        if (scaled !== source) scaled.recycle()
+        source.recycle()
+
+        return if (whole) file.absolutePath else null
     }
 
-    /** The stored photo, or null if it is missing — a file can be cleared. */
+    /**
+     * The stored photo, or null if it is missing — a file can be cleared. A stat and a decode of up to 1280 px: for
+     * worker threads only (every screen calls it inside withContext(IO); StrictModeWatchTest calls it on main on
+     * purpose, as its probe).
+     */
+    @WorkerThread
     fun load(path: String?): Bitmap? {
         if (path.isNullOrBlank()) return null
         val file = File(path)
@@ -85,7 +104,7 @@ object BillPhoto {
         val gone = before - referenced(dao)
         if (gone.isNotEmpty()) {
             val elsewhere = runCatching { referencedByOtherShops(context, gone) }.getOrNull() ?: return result
-            (gone - elsewhere).forEach { delete(it) }
+            (gone - elsewhere).forEach { deleteNow(it) }
         }
         return result
     }
@@ -132,7 +151,7 @@ object BillPhoto {
                 other.close()
             }
         }
-        (paths - kept).forEach { delete(it) }
+        (paths - kept).forEach { deleteNow(it) }
     }
 
     /**
@@ -140,8 +159,21 @@ object BillPhoto {
      * (`files/bills`) is ever deleted (30 Oct 2026, the security review): a path restored from a backup may
      * point anywhere — a crafted one at another shop's book — and the bin's purge would have deleted it. The
      * computer has kept the same rule since Marhala 4 (Photos.ours).
+     *
+     * Off the caller's thread (2 Dec 2026, the ANR images round): the screens call this from the main thread (a form
+     * closed, a photo replaced, a save that failed — 20 places), and resolving the path (canonicalFile, a stat per
+     * folder) and the unlink are disk work. The removal is handed to [AppScope], so it is done even if the screen
+     * closes; it is never waited for: every bill file has a name of its own (its time), nothing writes that name
+     * again, and a removal lost to the process ending leaves only a file no row points at (space, never a book).
      */
     fun delete(path: String?) {
+        if (path.isNullOrBlank()) return
+        AppScope.launch { deleteNow(path) }
+    }
+
+    /** [delete] on the calling thread, for the purges that already run on IO and finish before they return. */
+    @WorkerThread
+    internal fun deleteNow(path: String?) {
         if (path.isNullOrBlank()) return
         try {
             val f = File(path).canonicalFile

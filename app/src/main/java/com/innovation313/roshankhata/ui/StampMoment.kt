@@ -17,9 +17,14 @@ import android.view.ViewGroup
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import android.widget.ImageView
 import com.innovation313.roshankhata.data.InvoiceTemplateKit
 import com.innovation313.roshankhata.data.SealMark
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The seal pressed onto the paper the moment it is shown (10 Nov 2026, the owner: "jaise payment apps ka thappa"),
@@ -44,6 +49,26 @@ object StampMoment {
      */
     fun play(activity: Activity, mark: SealMark.Mark, page: View) {
         if (!Motion.enabled(activity) || !mark.placed) return
+        if (!mark.own) {
+            strike(activity, mark, page, null)
+            return
+        }
+        // The shop's own stamp is a PNG of up to 1000 px: read off the main thread (2 Dec 2026, the ANR images round;
+        // it was decoded here, on main, as the PDF opened), then the stamp strikes. A screen gone meanwhile, or one
+        // with no life of its own (none of the app's), plays nothing.
+        val owner = activity as? LifecycleOwner ?: return
+        val app = activity.applicationContext
+        owner.lifecycleScope.launch {
+            val own = withContext(Dispatchers.IO) {
+                runCatching { com.innovation313.roshankhata.data.BusinessProfile.loadStamp(app) }.getOrNull()
+            } ?: return@launch
+            if (activity.isFinishing || activity.isDestroyed) return@launch
+            strike(activity, mark, page, own)
+        }
+    }
+
+    /** The moment itself, on the main thread; [own] is the shop's stamp picture when [mark] is its own, read already. */
+    private fun strike(activity: Activity, mark: SealMark.Mark, page: View, own: Bitmap?) {
         val root = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
         if (page.width <= 0 || page.height <= 0 || !page.isAttachedToWindow) return
         val d = activity.resources.displayMetrics.density
@@ -55,7 +80,7 @@ object StampMoment {
         val cy = at[1] - origin[1] + mark.y * page.height
         val side = (mark.size * page.width).toInt()
         if (side < (24 * d).toInt()) return
-        val picture = sealPicture(activity, side, mark) ?: return
+        val picture = sealPicture(side, mark, own) ?: return
 
         // By the page's own left, whichever way the app reads (PlaceAt): hung from the start, the stamp landed
         // beside its seal in an Urdu window.
@@ -158,11 +183,11 @@ object StampMoment {
      * The seal exactly as printed, [side] pixels square, unturned (the view turns it to the printed angle): the shop's
      * own stamp picture when that was printed, else the seal with the very words on the paper.
      */
-    private fun sealPicture(activity: Activity, side: Int, mark: SealMark.Mark): Bitmap? {
+    private fun sealPicture(side: Int, mark: SealMark.Mark, own: Bitmap?): Bitmap? {
+        if (mark.own && own == null) return null
         val bmp = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        if (mark.own) {
-            val own = com.innovation313.roshankhata.data.BusinessProfile.loadStamp(activity) ?: return null
+        if (mark.own && own != null) {
             InvoiceTemplateKit.drawBitmapFit(c, own, RectF(0f, 0f, side.toFloat(), side.toFloat()))
             return bmp
         }

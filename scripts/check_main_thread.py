@@ -40,6 +40,16 @@
       RoshanKhataApp's warmPrefs, on its own thread, before anything else in onCreate: the first read then finds the file
       loaded instead of waiting for the disk.
 
+  images_off_main (2 Dec 2026, the ANR images round, BC-615): a picture made into a file or read from one — every
+      `Bitmap.compress(` and `BitmapFactory.decode*(` in app/src/main — is in work handed off the main thread (inside
+      `withContext(Dispatchers.IO|Default) { }`, `AppScope.launch/async { }`, a line's `LINE.run { }` / `LINE.ask( )`,
+      `Thread( )`, a LatestRender's `compute = { }` or an OffMainPaint's `load = { }`) or in a function marked
+      `@WorkerThread`, unless the file:function is in PICTURE_WORK below with its callers' thread. And every call to a
+      `@WorkerThread` function of the picture keepers in WORKERS (BusinessProfile's QR/signature/stamp/logo, BillPhoto,
+      ImageFiles, LogoRename) from another file is in such work or such a function, unless listed in WORKER_CALLS. A
+      PNG compress or a decode is tens to hundreds of ms on a low-end phone; written in a click handler or a screen's
+      start it held the main thread (the stamp's decode as a PDF opened; the profile's pictures as they were removed).
+
   A comment line, an import line and a string that only mentions the word are not hits. The function is
   the nearest `fun` above the hit; a hit before any is "<top>".
 
@@ -403,17 +413,191 @@ def commits_listed(root=ROOT, listing=False):
     return faults
 
 
+# images_off_main: a picture encoded or decoded.
+PICTURE = re.compile(r"\.compress\(\s*(?:android\.graphics\.)?Bitmap\.CompressFormat\b|\bBitmapFactory\.decode\w*\(")
+# Work handed off the main thread: the brace or bracket that opens it ends each match.
+OFF_MAIN = re.compile(r"\bwithContext\(\s*(?:kotlinx\.coroutines\.)?Dispatchers\.(?:IO|Default)\s*\)\s*\{|"
+                      r"\bAppScope\.(?:launch|async)\s*(?:\([^()]*\)\s*)?\{|\bLINE\.run\s*\{|\bLINE\.ask(?:<[^>]*>)?\(|"
+                      r"\bThread\s*\(|\bcompute\s*=\s*\{|\bload\s*=\s*\{")
+WORKER_MARK = re.compile(r"@(?:androidx\.annotation\.)?WorkerThread\b")
+# The picture keepers: object name -> its file. Their @WorkerThread functions are read from the file itself.
+WORKERS = {
+    "BusinessProfile": P + "data/BusinessProfile.kt",
+    "BillPhoto": P + "data/BillPhoto.kt",
+    "ImageFiles": P + "ui/ImageFiles.kt",
+    "LogoRename": P + "LogoMakerActivity.kt",
+}
+# (file, function) -> (most hits, the thread its callers run it on): a compress/decode outside handed-off work.
+PICTURE_WORK = {
+    (P + "PosterActivity.kt", "loadPhoto"):
+        (1, "called only inside onCreate's withContext(Dispatchers.IO) (the poster's own photo)"),
+    (P + "data/EntrySignature.kt", "load"):
+        (1, "EntryDetailActivity and PartyDetailActivity call it inside withContext(Dispatchers.IO)"),
+    (P + "data/EntrySignature.kt", "save"):
+        (1, "inside the entry forms' AppScope / FormGuard commit and withContext(Dispatchers.IO)"),
+    (P + "data/PartyPhoto.kt", "load"):
+        (1, "PartyAdapter, PartyDetailActivity and the statements call it inside withContext(Dispatchers.IO); "
+            "PartyAdapter's branch for a context with no lifecycle is never taken in the app (every list is on a screen)"),
+    (P + "data/PartyPhoto.kt", "save"):
+        (1, "PartyDetailActivity.savePhoto's withContext(Dispatchers.IO)"),
+    (P + "data/PdfBranding.kt", "logo"):
+        (1, "PdfExport's page drawing, inside the screens' withContext(Dispatchers.IO); decoded once, then kept"),
+    (P + "data/PhotoDecode.kt", "read"):
+        (2, "from the picture keepers' saves (BillPhoto, BusinessProfile, PartyPhoto — worker threads), "
+            "ImageCropActivity's and BillOcr's withContext(Dispatchers.IO)"),
+}
+# (file, function) -> (most calls, why the caller is off the main thread): a keeper's worker function called outside
+# handed-off work. A PDF is drawn by these functions only inside the screens' withContext(Dispatchers.IO).
+WORKER_CALLS = {
+    (P + "data/PdfExport.kt", "render"):
+        (1, "the statement's page drawing, inside the screens' withContext(Dispatchers.IO) (buildStatement)"),
+    (P + "data/PdfExport.kt", "balanceInk"):
+        (1, "(the nearest fun above is a local helper; the call is buildStatement's own, read once for every pass) "
+            "inside the screens' withContext(Dispatchers.IO)"),
+    (P + "data/InvoicePdfExport.kt", "buildThermalReceipt"):
+        (4, "a PDF build, inside the screens' withContext(Dispatchers.IO)"),
+    (P + "data/InvoiceTemplateKit.kt", "drawDocumentSeal"):
+        (1, "the documents' seal, drawn inside PDF builds and EntryDetailActivity.withSeal, all inside "
+            "withContext(Dispatchers.IO)"),
+    (P + "data/InvoiceTemplateKit.kt", "drawHeaderBand"):
+        (1, "an invoice's page, inside the PDF build's withContext(Dispatchers.IO)"),
+    (P + "data/InvoiceTemplateKit.kt", "totalRow"):
+        (1, "(the nearest fun above is a local helper of the invoice's totals) inside the PDF build on IO"),
+    (P + "data/InvoiceTemplateKit.kt", "drawTermsAndSignature"):
+        (1, "an invoice's page, inside the PDF build's withContext(Dispatchers.IO)"),
+    (P + "data/InspectorReport.kt", "stroke"):
+        (1, "(the nearest fun above is a local Paint helper) the stock register's PDF build, inside withContext(IO)"),
+    (P + "ui/ShopSheet.kt", "paintLogo"):
+        (1, "the branch for a screen with no lifecycle of its own (none of the app's); the app's screens load "
+            "through OffMainPaint's load = { }"),
+}
+
+
+def _spans(text):
+    out = []
+    for m in OFF_MAIN.finditer(text):
+        out.append((m.end() - 1, closing(text, m.end() - 1)))
+    return out
+
+
+def _fun_at(text, at):
+    """(name, marked @WorkerThread) of the nearest `fun` above [at]."""
+    last = None
+    for m in FUN.finditer(text, 0, at):
+        last = m
+    if last is None:
+        return "<top>", False
+    line_start = text.rfind("\n", 0, last.start()) + 1
+    if WORKER_MARK.search(text[line_start:last.start()]):
+        return last.group(1), True
+    # The annotation lines just above the fun (only annotations and blank lines between).
+    i = line_start
+    while i > 0:
+        prev_start = text.rfind("\n", 0, i - 1) + 1
+        line = text[prev_start:i - 1].strip()
+        if not line:
+            i = prev_start
+            continue
+        if not line.startswith("@"):
+            break
+        if WORKER_MARK.search(line):
+            return last.group(1), True
+        i = prev_start
+    return last.group(1), False
+
+
+def worker_functions(root, rel):
+    """The names of the functions marked @WorkerThread in [rel]."""
+    path = root / rel
+    if not path.is_file():
+        return None
+    text = code_only(path.read_text(encoding="utf-8", errors="replace"))
+    names = set()
+    for m in FUN.finditer(text):
+        name, marked = _fun_at(text, m.end())
+        if marked:
+            names.add(name)
+    return names
+
+
+def images_off_main(root=ROOT, workers=None, picture_work=None, worker_calls=None, listing=False):
+    workers = WORKERS if workers is None else workers
+    picture_work = PICTURE_WORK if picture_work is None else picture_work
+    worker_calls = WORKER_CALLS if worker_calls is None else worker_calls
+    faults, seen_pic, seen_call = [], {}, {}
+    names = {}
+    for owner, rel in workers.items():
+        found = worker_functions(root, rel)
+        if not found:
+            faults.append(f"{rel}: no @WorkerThread function of {owner} found; read WORKERS (check_main_thread.py) again")
+            continue
+        names[owner] = (rel, found)
+    call = None
+    if names:
+        call = re.compile(r"\b(%s)\.(\w+)\(" % "|".join(re.escape(o) for o in names))
+    for path in sorted((root / SRC).rglob("*.kt")):
+        rel = path.relative_to(root).as_posix()
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        text = code_only(raw)
+        spans = _spans(text)
+
+        def off(at):
+            return any(a <= at < b for a, b in spans)
+
+        for m in PICTURE.finditer(text):
+            if off(m.start()):
+                continue
+            fn, marked = _fun_at(text, m.start())
+            if marked:
+                continue
+            key = (rel, fn)
+            seen_pic[key] = seen_pic.get(key, 0) + 1
+            n = raw[:m.start()].count("\n") + 1
+            if listing:
+                print(("allowed " if key in picture_work else "REFUSED ") + f"{rel}:{n} [{fn}] {m.group(0)}")
+            if key not in picture_work:
+                faults.append(f"{rel}:{n} [{fn}] encodes or decodes a picture ({m.group(0)}) outside work handed off the "
+                              f"main thread: move it into withContext(Dispatchers.IO) / AppScope / ImageFiles.LINE, mark "
+                              f"the function @WorkerThread and call it there, or list it in PICTURE_WORK with its callers' thread")
+            elif seen_pic[key] > picture_work[key][0]:
+                faults.append(f"{rel}:{n} [{fn}] a further picture encode/decode beyond the {picture_work[key][0]} allowed")
+        if call is None:
+            continue
+        for m in call.finditer(text):
+            owner, fn_called = m.group(1), m.group(2)
+            own_rel, worker_names = names[owner]
+            if rel == own_rel or fn_called not in worker_names or off(m.start()):
+                continue
+            fn, marked = _fun_at(text, m.start())
+            if marked:
+                continue
+            key = (rel, fn)
+            seen_call[key] = seen_call.get(key, 0) + 1
+            n = raw[:m.start()].count("\n") + 1
+            if listing:
+                print(("allowed " if key in worker_calls else "REFUSED ") + f"{rel}:{n} [{fn}] {owner}.{fn_called}(")
+            if key not in worker_calls:
+                faults.append(f"{rel}:{n} [{fn}] calls {owner}.{fn_called} (@WorkerThread: a file read or written, a "
+                              f"picture decoded or compressed) outside work handed off the main thread; run it in "
+                              f"withContext(Dispatchers.IO), on AppScope (a save that must finish), or list it in "
+                              f"WORKER_CALLS with the caller's thread")
+            elif seen_call[key] > worker_calls[key][0]:
+                faults.append(f"{rel}:{n} [{fn}] a further call to a picture keeper's worker function beyond the "
+                              f"{worker_calls[key][0]} allowed")
+    return faults
+
+
 def main():
     listing = "--list" in sys.argv
     faults = (no_blocking_waits(listing=listing) + timed_waits(listing=listing) + commits_listed(listing=listing)
-              + speech_on_line() + prefs_on_app_context())
+              + speech_on_line() + prefs_on_app_context() + images_off_main(listing=listing))
     for f in faults:
         print("FAIL " + f)
     if faults:
         sys.exit(1)
     print("main thread: every runBlocking, sleep and commit() in app/src/main is an allowed one, with its reason; "
           "every timed wait on a thread is a listed one; every speech engine call is on its speech line; the startup preference files are opened on the app's context "
-          "and warmed off the main thread")
+          "and warmed off the main thread; every picture encode/decode and every picture keeper's worker call is off the main thread")
 
 
 if __name__ == "__main__":

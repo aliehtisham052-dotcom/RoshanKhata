@@ -20,7 +20,9 @@ import com.innovation313.roshankhata.data.BusinessProfile
 import com.innovation313.roshankhata.data.Currency
 import com.innovation313.roshankhata.data.Trade
 import com.innovation313.roshankhata.data.ProfileChecks
+import com.innovation313.roshankhata.data.AppScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -291,8 +293,13 @@ class BusinessSettingsActivity : BaseActivity() {
             // The remove button is a small icon now; one tap on it by accident
             // must not throw the signature away, so it asks first, as the QR does.
             confirmRemove(R.string.remove_signature, R.string.signature) {
-                BusinessProfile.removeSignature(this)
-                refreshSignature()
+                // Off the main thread on AppScope (the file's delete finishes if the screen goes); the row is redrawn
+                // from the disk after it, so it never shows "removed" before it is.
+                val app = applicationContext
+                lifecycleScope.launch {
+                    AppScope.async { BusinessProfile.removeSignature(app) }.await()
+                    refreshSignature()
+                }
             }
         }
 
@@ -318,8 +325,13 @@ class BusinessSettingsActivity : BaseActivity() {
         }
         btnRemoveLogo.setOnClickListener {
             confirmRemove(R.string.bp_remove_logo, R.string.bp_logo) {
-                BusinessProfile.removeLogo(this)
-                refreshLogo()
+                // Off the main thread on AppScope (the file's delete finishes if the screen goes); the row is redrawn
+                // from the disk after it, so it never shows "removed" before it is.
+                val app = applicationContext
+                lifecycleScope.launch {
+                    AppScope.async { BusinessProfile.removeLogo(app) }.await()
+                    refreshLogo()
+                }
             }
         }
 
@@ -330,8 +342,13 @@ class BusinessSettingsActivity : BaseActivity() {
         }
         btnRemoveStamp.setOnClickListener {
             confirmRemove(R.string.remove_stamp, R.string.stamp) {
-                BusinessProfile.removeStamp(this)
-                refreshStamp()
+                // Off the main thread on AppScope (the file's delete finishes if the screen goes); the row is redrawn
+                // from the disk after it, so it never shows "removed" before it is.
+                val app = applicationContext
+                lifecycleScope.launch {
+                    AppScope.async { BusinessProfile.removeStamp(app) }.await()
+                    refreshStamp()
+                }
             }
         }
 
@@ -357,8 +374,11 @@ class BusinessSettingsActivity : BaseActivity() {
             // A logo made while the shop had no name takes the name now, in its own design (11 Nov 2026).
             val newName = etBusinessName.text.toString().trim()
             if (newName.isNotEmpty() && LogoRename.needed(this)) {
+                val screen = this@BusinessSettingsActivity
                 lifecycleScope.launch {
-                    withContext(Dispatchers.Default) { LogoRename.apply(this@BusinessSettingsActivity, newName) }
+                    // On AppScope: the logo's redraw and its file replace finish even if the screen goes meanwhile. The
+                    // screen's own context draws it (its language's words, as before); it is held only while it draws.
+                    AppScope.async { LogoRename.apply(screen, newName) }.await()
                     Toast.makeText(this@BusinessSettingsActivity, R.string.profile_saved, Toast.LENGTH_SHORT).show()
                     finish()
                 }
@@ -646,6 +666,15 @@ class BusinessSettingsActivity : BaseActivity() {
         tvPreviewDetails.visibility = if (details.isEmpty()) View.GONE else View.VISIBLE
     }
 
+    /** The crop's own copy in the cache (ImageCropActivity's crop_*.png), once the picture was kept from it. */
+    @androidx.annotation.WorkerThread
+    private fun forgetCrop(app: android.content.Context, uri: Uri) {
+        val file = uri.path?.let { java.io.File(it) } ?: return
+        if (file.parentFile?.absolutePath == app.cacheDir.absolutePath && file.name.startsWith("crop_")) {
+            runCatching { file.delete() }
+        }
+    }
+
     private fun confirmRemove(title: Int, message: Int, onYes: () -> Unit) {
         MaterialAlertDialogBuilder(this)
             .setTitle(title)
@@ -656,10 +685,11 @@ class BusinessSettingsActivity : BaseActivity() {
     }
 
     private fun saveLogo(uri: Uri) {
+        val app = applicationContext
         lifecycleScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                BusinessProfile.saveLogo(this@BusinessSettingsActivity, uri)
-            }
+            // On AppScope (2 Dec 2026, the ANR images round): the decode, the PNG and the file's replace finish even if
+            // the owner leaves this screen meanwhile; only the words below wait for the screen.
+            val ok = AppScope.async { BusinessProfile.saveLogo(app, uri).also { forgetCrop(app, uri) } }.await()
             Toast.makeText(
                 this@BusinessSettingsActivity,
                 if (ok) R.string.bp_logo_saved else R.string.bp_logo_save_failed,
@@ -700,10 +730,11 @@ class BusinessSettingsActivity : BaseActivity() {
     }
 
     private fun saveSignature(uri: Uri) {
+        val app = applicationContext
         lifecycleScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                BusinessProfile.saveSignature(this@BusinessSettingsActivity, uri)
-            }
+            // On AppScope (2 Dec 2026, the ANR images round): the decode, the PNG and the file's replace finish even if
+            // the owner leaves this screen meanwhile; only the words below wait for the screen.
+            val ok = AppScope.async { BusinessProfile.saveSignature(app, uri).also { forgetCrop(app, uri) } }.await()
             Toast.makeText(
                 this@BusinessSettingsActivity,
                 if (ok) R.string.signature_saved else R.string.signature_save_failed,
@@ -737,10 +768,11 @@ class BusinessSettingsActivity : BaseActivity() {
     }
 
     private fun saveStamp(uri: Uri) {
+        val app = applicationContext
         lifecycleScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                BusinessProfile.saveStamp(this@BusinessSettingsActivity, uri)
-            }
+            // On AppScope (2 Dec 2026, the ANR images round): the decode, the PNG and the file's replace finish even if
+            // the owner leaves this screen meanwhile; only the words below wait for the screen.
+            val ok = AppScope.async { BusinessProfile.saveStamp(app, uri).also { forgetCrop(app, uri) } }.await()
             Toast.makeText(
                 this@BusinessSettingsActivity,
                 if (ok) R.string.stamp_saved else R.string.stamp_save_failed,
@@ -868,10 +900,11 @@ class BusinessSettingsActivity : BaseActivity() {
     }
 
     private fun saveQr(uri: Uri) {
+        val app = applicationContext
         lifecycleScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                BusinessProfile.saveQr(this@BusinessSettingsActivity, uri)
-            }
+            // On AppScope (2 Dec 2026, the ANR images round): the decode, the PNG and the file's replace finish even if
+            // the owner leaves this screen meanwhile; only the words below wait for the screen.
+            val ok = AppScope.async { BusinessProfile.saveQr(app, uri).also { forgetCrop(app, uri) } }.await()
 
             if (!ok) {
                 Toast.makeText(
@@ -891,13 +924,15 @@ class BusinessSettingsActivity : BaseActivity() {
                 .setTitle(R.string.qr_confirm_title)
                 .setMessage(R.string.qr_confirm_message)
                 .setNegativeButton(R.string.remove_qr) { _, _ ->
-                    BusinessProfile.removeQr(this@BusinessSettingsActivity)
-                    refreshQr()
-                    Toast.makeText(
-                        this@BusinessSettingsActivity,
-                        R.string.qr_removed,
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    lifecycleScope.launch {
+                        AppScope.async { BusinessProfile.removeQr(app) }.await()
+                        refreshQr()
+                        Toast.makeText(
+                            this@BusinessSettingsActivity,
+                            R.string.qr_removed,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
                 .setPositiveButton(R.string.qr_confirm_yes) { _, _ ->
                     Toast.makeText(
@@ -917,9 +952,12 @@ class BusinessSettingsActivity : BaseActivity() {
             .setMessage(R.string.payment_qr)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.remove_qr) { _, _ ->
-                BusinessProfile.removeQr(this)
-                refreshQr()
-                Toast.makeText(this, R.string.qr_removed, Toast.LENGTH_SHORT).show()
+                val app = applicationContext
+                lifecycleScope.launch {
+                    AppScope.async { BusinessProfile.removeQr(app) }.await()
+                    refreshQr()
+                    Toast.makeText(this@BusinessSettingsActivity, R.string.qr_removed, Toast.LENGTH_SHORT).show()
+                }
             }
             .show()
     }

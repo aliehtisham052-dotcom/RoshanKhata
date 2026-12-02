@@ -6,7 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.annotation.WorkerThread
 import java.io.File
-import java.io.FileOutputStream
+import com.innovation313.roshankhata.ui.ImageFiles
 
 /**
  * The owner's own details: business name, and the payment QR they hand to
@@ -435,6 +435,7 @@ object BusinessProfile {
     fun hasQr(context: Context): Boolean =
         prefs(context).getBoolean(KEY_QR_SAVED, false) && qrFile(context).exists()
 
+    @WorkerThread
     fun loadQr(context: Context): Bitmap? {
         if (!hasQr(context)) return null
         return try {
@@ -451,6 +452,7 @@ object BusinessProfile {
      *         silently marked as present — the owner would then send
      *         statements believing a payment code was attached when none was.
      */
+    @WorkerThread
     fun saveQr(context: Context, source: Uri): Boolean {
         return try {
             // Sampled on the way in — the same guard the photo paths carry.
@@ -471,16 +473,17 @@ object BusinessProfile {
             // this function.
             val scaled = downscale(original)
 
-            FileOutputStream(qrFile(context)).use { out ->
-                // PNG, not JPEG: JPEG artefacts around the sharp black/white
-                // edges of a QR can stop a scanner reading it at all.
-                scaled.compress(Bitmap.CompressFormat.PNG, 100, out)
-            }
+            // PNG, not JPEG: JPEG artefacts around the sharp black/white
+            // edges of a QR can stop a scanner reading it at all.
+            // Whole or not at all (2 Dec 2026): the new picture replaces the old one only once it is written and
+            // synced; a failed write leaves the old one and says not saved, never half a picture marked present.
+            val whole = ImageFiles.replacePng(scaled, qrFile(context))
 
             // Up to three distinct bitmaps here (crop and scale can each be a
             // no-op) — recycle whichever ones actually got allocated, each
             // exactly once.
             if (scaled !== original) original.recycle()
+            if (!whole) return false
 
             prefs(context).edit().putBoolean(KEY_QR_SAVED, true).apply()
             true
@@ -489,6 +492,7 @@ object BusinessProfile {
         }
     }
 
+    @WorkerThread
     fun removeQr(context: Context) {
         qrFile(context).delete()
         prefs(context).edit().putBoolean(KEY_QR_SAVED, false).apply()
@@ -510,6 +514,7 @@ object BusinessProfile {
     fun hasSignature(context: Context): Boolean =
         prefs(context).getBoolean(KEY_SIGNATURE_SAVED, false) && signatureFile(context).exists()
 
+    @WorkerThread
     fun loadSignature(context: Context): Bitmap? {
         if (!hasSignature(context)) return null
         return try {
@@ -524,6 +529,7 @@ object BusinessProfile {
      *         be marked present — the owner would send statements believing
      *         they were signed when they were not.
      */
+    @WorkerThread
     fun saveSignature(context: Context, source: Uri): Boolean {
         return try {
             // Sampled read, same as the QR above and for the same reason.
@@ -535,12 +541,13 @@ object BusinessProfile {
             // No auto-crop here any more — see the QR save above for why.
             val scaled = downscale(original)
 
-            FileOutputStream(signatureFile(context)).use { out ->
-                // PNG so a signature photographed on white paper keeps its
-                // edges, and so a transparent one stays transparent.
-                scaled.compress(Bitmap.CompressFormat.PNG, 100, out)
-            }
+            // PNG so a signature photographed on white paper keeps its
+            // edges, and so a transparent one stays transparent.
+            // Whole or not at all (2 Dec 2026): the new picture replaces the old one only once it is written and
+            // synced; a failed write leaves the old one and says not saved, never half a picture marked present.
+            val whole = ImageFiles.replacePng(scaled, signatureFile(context))
             if (scaled !== original) original.recycle()
+            if (!whole) return false
 
             prefs(context).edit().putBoolean(KEY_SIGNATURE_SAVED, true).apply()
             true
@@ -549,6 +556,7 @@ object BusinessProfile {
         }
     }
 
+    @WorkerThread
     fun removeSignature(context: Context) {
         signatureFile(context).delete()
         prefs(context).edit().putBoolean(KEY_SIGNATURE_SAVED, false).apply()
@@ -572,6 +580,7 @@ object BusinessProfile {
     fun hasStamp(context: Context): Boolean =
         prefs(context).getBoolean(KEY_STAMP_SAVED, false) && stampFile(context).exists()
 
+    @WorkerThread
     fun loadStamp(context: Context): Bitmap? {
         if (!hasStamp(context)) return null
         return try {
@@ -586,6 +595,7 @@ object BusinessProfile {
      *         marked present — an invoice would fall back to it believing a
      *         real image was there.
      */
+    @WorkerThread
     fun saveStamp(context: Context, source: Uri): Boolean {
         return try {
             val original = PhotoDecode.read(context, source, MAX_EDGE, keepShortEdge = false)
@@ -594,12 +604,13 @@ object BusinessProfile {
             // No auto-crop here any more — see the QR save above for why.
             val scaled = downscale(original)
 
-            FileOutputStream(stampFile(context)).use { out ->
-                // PNG, so a stamp scanned or photographed on white paper
-                // keeps sharp edges, and one already cut out stays transparent.
-                scaled.compress(Bitmap.CompressFormat.PNG, 100, out)
-            }
+            // PNG, so a stamp scanned or photographed on white paper
+            // keeps sharp edges, and one already cut out stays transparent.
+            // Whole or not at all (2 Dec 2026): the new picture replaces the old one only once it is written and
+            // synced; a failed write leaves the old one and says not saved, never half a picture marked present.
+            val whole = ImageFiles.replacePng(scaled, stampFile(context))
             if (scaled !== original) original.recycle()
+            if (!whole) return false
 
             prefs(context).edit().putBoolean(KEY_STAMP_SAVED, true).apply()
             true
@@ -608,6 +619,7 @@ object BusinessProfile {
         }
     }
 
+    @WorkerThread
     fun removeStamp(context: Context) {
         stampFile(context).delete()
         prefs(context).edit().putBoolean(KEY_STAMP_SAVED, false).apply()
@@ -667,15 +679,17 @@ object BusinessProfile {
     }
 
     /** @return true if it was saved; a logo that failed to save is never marked present. */
+    @WorkerThread
     fun saveLogo(context: Context, source: Uri): Boolean {
         return try {
             val original = PhotoDecode.read(context, source, MAX_EDGE, keepShortEdge = false)
                 ?: return false
             val scaled = downscale(original)
-            FileOutputStream(logoFile(context)).use { out ->
-                scaled.compress(Bitmap.CompressFormat.PNG, 100, out)
-            }
+            // Whole or not at all (2 Dec 2026): the new picture replaces the old one only once it is written and
+            // synced; a failed write leaves the old one and says not saved, never half a picture marked present.
+            val whole = ImageFiles.replacePng(scaled, logoFile(context))
             if (scaled !== original) original.recycle()
+            if (!whole) return false
             // A new picture is no longer the made design; the logo maker sets it again after this returns.
             prefs(context).edit().putBoolean(KEY_LOGO_SAVED, true).remove(KEY_LOGO_DESIGN).apply()
             headerLogo = null
@@ -685,6 +699,7 @@ object BusinessProfile {
         }
     }
 
+    @WorkerThread
     fun removeLogo(context: Context) {
         logoFile(context).delete()
         prefs(context).edit().putBoolean(KEY_LOGO_SAVED, false).remove(KEY_LOGO_DESIGN).apply()
