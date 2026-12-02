@@ -48,7 +48,7 @@ class AnrImagesOffMainTest {
         opener.findAll(source).map { m -> val open = m.range.last; open..close(source, open) }.toList()
 
     private val offMain = Regex(
-        """withContext\((kotlinx\.coroutines\.)?Dispatchers\.(IO|Default)\)\s*\{|AppScope\.(launch|async)(\(Dispatchers\.IO\))?\s*\{"""
+        """withContext\((kotlinx\.coroutines\.)?Dispatchers\.(IO|Default)\)\s*\{|AppScope\.(launch|async)(\(Dispatchers\.IO\))?\s*\{|FormGuard\.Pending\(\s*\{"""
     )
 
     private fun isOffMain(source: String, index: Int) = blocks(source, offMain).any { index in it }
@@ -61,17 +61,30 @@ class AnrImagesOffMainTest {
     @Test fun `a profile picture replaces the old file only once it is whole`() {
         val files = read("ui/ImageFiles.kt")
         assertTrue(workerMarked(files, "replacePng"))
-        val replace = body(files, "replacePng")
+        assertTrue(workerMarked(files, "replace"))
+        assertTrue("a PNG is the one replace step, lossless", files.contains(
+            "fun replacePng(bitmap: Bitmap, file: File): Boolean = replace(bitmap, file, Bitmap.CompressFormat.PNG, 100)"))
+        val replace = body(files, "replace")
         // A file of its own beside the target (same folder, so the rename is one step), synced, then renamed over.
         assertTrue(replace.contains("File.createTempFile(\".\${file.name}.\", \".tmp\", dir)"))
-        val compress = replace.indexOf("bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)")
+        val compress = replace.indexOf("bitmap.compress(format, quality, out)")
         val sync = replace.indexOf("out.fd.sync()")
         val rename = replace.indexOf("tmp.renameTo(file)")
         assertTrue("compress, then sync, then rename", compress in 0 until sync && sync < rename)
         assertTrue("the sync only when the compress said whole", replace.contains(".also { if (it) out.fd.sync() }"))
         assertTrue("renamed only when whole", replace.contains("val done = whole && tmp.renameTo(file)"))
         assertTrue("the new file goes on any failure", replace.contains("finally {") && replace.contains("fresh?.let { runCatching { it.delete() } }"))
-        assertTrue("kept only when done", replace.contains("if (done) fresh = null"))
+        assertTrue("kept, and the folder synced, only when done",
+            replace.contains("if (done) {\n                fresh = null\n                syncFolder(dir)\n            }"))
+        // BC-625: the folder's sync after the rename, through Os (Java cannot open a folder on Android), best effort.
+        val folder = body(files, "syncFolder")
+        val open = folder.indexOf("android.system.Os.open(dir.path, android.system.OsConstants.O_RDONLY, 0)")
+        val fsync = folder.indexOf("android.system.Os.fsync(fd)")
+        val shut = folder.indexOf("android.system.Os.close(fd)")
+        assertTrue("open, fsync, close", open in 0 until fsync && fsync < shut)
+        assertTrue("closed whatever the sync did", folder.contains("} finally {\n                android.system.Os.close(fd)"))
+        assertTrue("a refused sync is not a failed save", folder.contains("} catch (e: Exception) {"))
+        assertFalse("no Java channel on a folder", folder.contains("FileChannel") || folder.contains("FileInputStream"))
         assertFalse("never opens the target itself", replace.contains("FileOutputStream(file)"))
 
         val profile = read("data/BusinessProfile.kt")
@@ -186,5 +199,54 @@ class AnrImagesOffMainTest {
                 assertTrue("$file: ${m.value} off the main thread", isOffMain(src, m.range.first))
             }
         }
+    }
+
+    // ---------------------------------------------------------------- BC-625, BC-626, BC-627
+
+    @Test fun `a customer's photo and an entry's signature are replaced whole or not at all`() {
+        val photo = read("data/PartyPhoto.kt")
+        assertFalse("no photo is written straight over its file", photo.contains("FileOutputStream("))
+        val save = body(photo, "save")
+        val write = save.indexOf("val whole = ImageFiles.replace(scaled, target, Bitmap.CompressFormat.JPEG, 85)")
+        val guard = save.indexOf("if (!whole) return null")
+        val cached = save.indexOf("cache.put(partyId, scaled)")
+        assertTrue("the photo goes through the replace step", write > 0)
+        assertTrue("not whole: no path and no cache entry", guard in (write + 1) until cached)
+        for (fn in listOf("load", "save", "remove", "transferOnMerge")) {
+            assertTrue("PartyPhoto.$fn is marked @WorkerThread", workerMarked(photo, fn))
+        }
+
+        val sig = read("data/EntrySignature.kt")
+        assertFalse("no half-way copy over the old signature", sig.contains("copyTo(") || sig.contains("FileOutputStream("))
+        assertTrue("whole or a throw the callers' runCatching hears", body(sig, "save").contains(
+            "if (!ImageFiles.replacePng(bitmap, file(context, entryId))) throw IOException(\"signature not written\")"))
+        for (fn in listOf("load", "save", "delete", "signedAt")) {
+            assertTrue("EntrySignature.$fn is marked @WorkerThread", workerMarked(sig, fn))
+        }
+
+        // The new file beside a photo is never put into a copy of the book.
+        val backup = read("data/BackupImages.kt")
+        assertTrue(backup.contains("?.filter { it.isFile && !it.name.endsWith(\".tmp\") }\n            ?.forEach { out += \"\$PARTY_DIR/"))
+        assertTrue(backup.contains("?.filter { it.isFile && it.name.endsWith(\".png\") }\n            ?.forEach { out += \"\${EntrySignature.DIR}/"))
+    }
+
+    @Test fun `every screen reads and writes customer photos and signatures off the main thread`() {
+        val calls = Regex("""(PartyPhoto\.(load|save|remove|transferOnMerge)|EntrySignature\.(load|save|delete|signedAt))\(""")
+        var seen = 0
+        for (file in listOf("PartyDetailActivity.kt", "EntryDetailActivity.kt", "ReportActivity.kt",
+                "DuplicateCustomersActivity.kt", "ui/PartyAdapter.kt")) {
+            val src = read(file)
+            calls.findAll(src).forEach { m ->
+                seen++
+                assertTrue("$file: ${m.value} at ${m.range.first} off the main thread", isOffMain(src, m.range.first))
+            }
+        }
+        assertTrue("the calls are found", seen >= 16)
+        val party = read("PartyDetailActivity.kt")
+        val remove = party.indexOf("AppScope.async { PartyPhoto.remove(app, partyId) }.await()")
+        assertTrue("the photo's removal on AppScope", remove > 0)
+        assertTrue("redrawn and said after it", party.indexOf("refreshAvatar()", remove) in remove until party.indexOf("R.string.photo_removed", remove))
+        val adapter = read("ui/PartyAdapter.kt")
+        assertEquals("one load, inside IO", 1, Regex("""PartyPhoto\.load\(""").findAll(adapter).count())
     }
 }

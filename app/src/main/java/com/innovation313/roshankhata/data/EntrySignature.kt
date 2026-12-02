@@ -3,8 +3,10 @@ package com.innovation313.roshankhata.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.annotation.WorkerThread
+import com.innovation313.roshankhata.ui.ImageFiles
 import java.io.File
-import java.io.FileOutputStream
+import java.io.IOException
 
 /**
  * A customer's signature on one entry (6 Oct 2026): proof for the day
@@ -27,22 +29,30 @@ object EntrySignature {
 
     fun file(context: Context, entryId: Long): File = File(folder(context), "sig_$entryId.png")
 
+    @WorkerThread
     fun load(context: Context, entryId: Long): Bitmap? =
         file(context, entryId).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.absolutePath) }
 
     /** When the signature was taken (its file's time), or null if there is none. */
+    @WorkerThread
     fun signedAt(context: Context, entryId: Long): Long? =
         file(context, entryId).takeIf { it.exists() }?.lastModified()?.takeIf { it > 0 }
 
     /** Take the signature off an entry (Edit → Remove, 18 Oct). */
+    @WorkerThread
     fun delete(context: Context, entryId: Long) {
         file(context, entryId).delete()
     }
 
+    /**
+     * Keeps [bitmap] as this entry's signature, whole or not at all (2 Dec 2026, BC-626): through
+     * [ImageFiles.replacePng] (a file of its own beside it, synced, renamed over). It used to fall back to copying the
+     * new file over the old one when the rename failed, and a copy that stopped half way left half a signature as the
+     * proof on an entry. Throws when it could not be written whole, so every caller's runCatching still says "not
+     * saved"; the old signature (if any) is then still there.
+     */
+    @WorkerThread
     fun save(context: Context, entryId: Long, bitmap: Bitmap) {
-        val f = file(context, entryId)
-        val tmp = File(f.parentFile, f.name + ".tmp")
-        FileOutputStream(tmp).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        if (!tmp.renameTo(f)) { tmp.copyTo(f, overwrite = true); tmp.delete() }
+        if (!ImageFiles.replacePng(bitmap, file(context, entryId))) throw IOException("signature not written")
     }
 }

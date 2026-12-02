@@ -43,8 +43,7 @@ cards, the heir card, the price list, the crop, the poster, the PDF builders, th
 - `scripts/check_main_thread.py::images_off_main` (in `main()`): every `Bitmap.compress(` and `BitmapFactory.decode*(`
   in app/src/main is inside `withContext(Dispatchers.IO|Default) { }`, `AppScope.launch/async { }`, `LINE.run/ask`,
   `Thread(`, `compute = { }` or `load = { }`, or in a `@WorkerThread` function, unless listed in `PICTURE_WORK` with its
-  callers' thread (7 entries: poster photo, EntrySignature, PartyPhoto, PdfBranding, PhotoDecode — files outside this
-  round). Every call to a `@WorkerThread` function of `WORKERS` (BusinessProfile, BillPhoto, ImageFiles, LogoRename,
+  callers' thread (3 entries after the second part: the poster's photo, PdfBranding, PhotoDecode). Every call to a `@WorkerThread` function of `WORKERS` (BusinessProfile, BillPhoto, ImageFiles, LogoRename, PartyPhoto, EntrySignature,
   read from their sources) from another file is in the same kind of work or listed in `WORKER_CALLS` (9 entries: the PDF
   builders' local helpers, ShopSheet's no-lifecycle branch). Self-test: 9 planted faults + a new file's four forms
   (`scripts/test_check_main_thread.py`, 38 plants in all).
@@ -68,11 +67,37 @@ picture).
   Save, CounterSaleActivity's settings dialog, PosterActivity (the poster agent's file). StrictMode counts them as disk
   reads; microseconds on a warm folder. A cached "exists" would need the flag-and-file rule (setImageFlagsFromDisk) kept
   in step; not done in this round.
-- **PartyPhoto.save** (outside this round's files): writes the customer's JPEG straight over the old one and ignores
-  compress's answer — the same class as BC-616/BC-619 (off the main thread already). The fix is the same replace step.
-- **EntrySignature.save** (outside): temp + rename, but falls back to a non-atomic `copyTo` when the rename fails.
 - **BackupImages' restore** writes each picture straight to its target (on IO, inside a restore that keeps the book
   first).
-- **PartyAdapter**'s and **ShopSheet**'s branches for a context with no lifecycle decode on the caller's thread; no
-  screen of the app takes them.
+- **ShopSheet**'s branch for a screen with no lifecycle decodes on the caller's thread; no screen of the app takes it
+  (AnrLows2OffMainTest holds that branch as it is).
 - `StrictModeWatchTest` keeps calling `BillPhoto.load` on main: it is the probe that proves the watch works.
+- `PartyPhoto.exists` on main (the face's tap, the photo sheet): one stat, then remembered per customer (`onDisk`).
+- A temp file left by a process killed between create and rename stays in its folder (a few hundred KB at most, named
+  `.<name>.<n>.tmp`); the image backup leaves `.tmp` out of the photos folder, and the signature folder and the
+  profile pictures were already read by name.
+
+## Second part, the same day (BC-625..BC-627)
+
+The class listed as left above, fixed:
+
+- **`ImageFiles.replace(bitmap, file, format, quality)`** is the one whole-or-nothing step (`replacePng` calls it with
+  PNG, 100). After the rename it syncs the folder: Java cannot open a folder on Android (FileInputStream and FileChannel
+  refuse a directory), so `syncFolder` uses `android.system.Os.open(dir, O_RDONLY, 0)`, `Os.fsync`, `Os.close` (API 21,
+  minSdk 24) in try/finally. Best effort: the rename has happened and the picture is whole either way, so a refusal
+  (an unusual file system) is not a failed save. Not tried on a phone.
+- **PartyPhoto.save** (BC-625): `ImageFiles.replace(scaled, target, JPEG, 85)`; not whole → null, the old photo and the
+  cache untouched. `BackupImages.collectFiles` leaves `.tmp` files of the photos folder out (it packed every file).
+- **EntrySignature.save** (BC-626): `replacePng` or `throw IOException` — the old `copyTo` fallback could leave half a
+  signature on an entry; the callers' `runCatching` (EntryDetail's Save and form, PartyDetail's add and edit) now hear
+  a failure as before.
+- **Off main** (BC-627): the photo sheet's Remove on AppScope (redrawn and said after it); the customer list keeps the
+  initials for a context with no lifecycle instead of decoding on the scroll's thread; `@WorkerThread` on PartyPhoto's
+  load/save/remove/transferOnMerge and EntrySignature's load/save/delete/signedAt. `images_off_main`'s keepers gain
+  PartyPhoto and EntrySignature (their four `PICTURE_WORK` entries are gone: checked now, not trusted), and a form's
+  `FormGuard.Pending({ write })` counts as handed off (FormGuard runs it on AppScope; its `onWritten` lambda does not).
+- Tests: AnrImagesOffMainTest 7 → 9 (15 with AnrLows2OffMainTest, all OK here). Self-test: 42 plants (3 new image
+  plants, a form's write passed and its onWritten refused). Mutants: 20 of 20 in the tree copy (9 new: no folder sync,
+  the folder's fd not closed on a failed sync, a photo cached after a failed write, a silent signature failure, a temp
+  photo packed into a backup, the photo removed on main, the list decoding on its thread, remove unmarked, the format
+  ignored); 7 of 7 in the checker (2 new for FormGuard).

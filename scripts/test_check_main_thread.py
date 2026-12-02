@@ -22,7 +22,7 @@ P = cmt.P
 FILES = ([P + "ui/HudhudVoice.kt", P + "PaymentVoice.kt", P + "ui/SpeechLine.kt"] + cmt.APP_PREFS + [cmt.APP_FILE]
          + sorted(set(cmt.WORKERS.values()))
          + [P + "BusinessSettingsActivity.kt", P + "ui/StampMoment.kt", P + "ui/KeptPhoto.kt", P + "ui/SettledCelebration.kt",
-            P + "data/EntrySignature.kt"])
+            P + "data/EntrySignature.kt", P + "data/PdfBranding.kt", P + "PartyDetailActivity.kt", P + "EntryDetailActivity.kt", P + "ui/PartyAdapter.kt"])
 FILES = list(dict.fromkeys(FILES))
 
 
@@ -120,10 +120,20 @@ IMAGE_PLANTS = [
      P + "data/BusinessProfile.kt", "    @WorkerThread\n    fun loadQr(", "    fun loadQr(", "[loadQr] encodes or decodes"),
     ("a bill's JPEG written by an unmarked function", P + "data/BillPhoto.kt",
      "    @WorkerThread\n    private fun saveInto(", "    private fun saveInto(", "[saveInto] encodes or decodes"),
-    ("a second decode in a listed function", P + "data/EntrySignature.kt",
-     "fun load(context: Context, entryId: Long): Bitmap? =\n",
-     "fun load(context: Context, entryId: Long): Bitmap? =\n        BitmapFactory.decodeFile(\"x\") ?:\n",
+    ("a second decode in a listed function", P + "data/PdfBranding.kt",
+     "        cached?.let { return it }\n",
+     "        cached?.let { return it }\n        BitmapFactory.decodeFile(\"x\")?.let { return it }\n",
      "a further picture encode/decode"),
+    # BC-625..627
+    ("a customer's photo removed on main", P + "PartyDetailActivity.kt",
+     "AppScope.async { PartyPhoto.remove(app, partyId) }.await()", "PartyPhoto.remove(app, partyId)",
+     "calls PartyPhoto.remove"),
+    ("a list's photo decoded on the scroll's thread again", P + "ui/PartyAdapter.kt",
+     "                if (bmp != null && holder.ivAvatar.tag == item.id) showPhoto(bmp)\n            }\n",
+     "                if (bmp != null && holder.ivAvatar.tag == item.id) showPhoto(bmp)\n            } ?: PartyPhoto.load(ctx, item.id)?.let { showPhoto(it) }\n",
+     "calls PartyPhoto.load"),
+    ("the photo's loader no longer marked for worker threads", P + "data/PartyPhoto.kt",
+     "    @WorkerThread\n    fun load(", "    fun load(", "[load] encodes or decodes"),
 ]
 
 
@@ -156,6 +166,17 @@ def image_checks(tmp, failed):
     if got:
         failed.append("handed-off work, a @WorkerThread function, a comment or a string was refused: " + "; ".join(got))
     pic.unlink()
+    # A form's write runs on AppScope (FormGuard), its onWritten on main: only the first lambda is handed off.
+    form = tmp / (P + "ui/NewForm.kt")
+    form.write_text("package x\nfun keep(a: Context, b: Bitmap) {\n"
+                    "    commit(FormGuard.Pending({ EntrySignature.save(a, 1, b) }, { EntrySignature.delete(a, 1) }))\n}\n",
+                    encoding="utf-8")
+    got = cmt.images_off_main(tmp)
+    if any("EntrySignature.save" in f for f in got):
+        failed.append("a form's write (FormGuard runs it on AppScope) was refused: " + "; ".join(got))
+    if not any("[keep] calls EntrySignature.delete" in f for f in got):
+        failed.append(f"not caught: a signature removed in a form's onWritten, which runs on main (faults: {got})")
+    form.unlink()
     # A keeper whose file holds no worker function at all is said, not passed in silence.
     got = cmt.images_off_main(tmp, workers={"KeptPhoto": P + "ui/KeptPhoto.kt"})
     if not any("no @WorkerThread function of KeptPhoto" in f for f in got):
@@ -256,7 +277,7 @@ def main():
         print("FAIL " + f)
     if failed:
         sys.exit(1)
-    print(f"test_check_main_thread: OK ({len(PLANTS) + len(PREF_PLANTS) + len(IMAGE_PLANTS) + 11} planted faults caught; a comment, the real "
+    print(f"test_check_main_thread: OK ({len(PLANTS) + len(PREF_PLANTS) + len(IMAGE_PLANTS) + 12} planted faults caught; a comment, the real "
           f"tree and a clean copy pass)")
 
 

@@ -95,6 +95,7 @@ import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.Reminder
 import com.innovation313.roshankhata.ui.SeasonText
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -3241,9 +3242,14 @@ class PartyDetailActivity : BaseActivity() {
             },
             onRemove = if (!hasPhoto) null else {
                 {
-                    PartyPhoto.remove(this, partyId)
-                    refreshAvatar()
-                    Toast.makeText(this, R.string.photo_removed, Toast.LENGTH_SHORT).show()
+                    // The file's delete on AppScope, off the main thread (2 Dec 2026, BC-627): it finishes if the screen
+                    // goes; the face is redrawn and "removed" said after it, only while the screen is there.
+                    val app = applicationContext
+                    lifecycleScope.launch {
+                        AppScope.async { PartyPhoto.remove(app, partyId) }.await()
+                        refreshAvatar()
+                        Toast.makeText(this@PartyDetailActivity, R.string.photo_removed, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         )

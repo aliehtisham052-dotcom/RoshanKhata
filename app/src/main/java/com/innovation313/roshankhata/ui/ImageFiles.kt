@@ -21,7 +21,7 @@ import java.io.FileOutputStream
  *  - [writePng] / [readPng], called inside the caller's own `withContext(Dispatchers.IO)` or on [LINE].
  *
  * A write by [writePng] that ends false or throws leaves what it wrote; a file the app keeps is replaced through
- * [replacePng] instead, which leaves the old picture whole on a failure. Nothing here deletes a file of the caller's
+ * [replace] / [replacePng] instead, which leave the old picture whole on a failure. Nothing here deletes a file of the caller's
  * but [delete].
  */
 object ImageFiles {
@@ -42,15 +42,24 @@ object ImageFiles {
 
     /**
      * [bitmap] as a PNG that takes the place of [file] only once it is whole (2 Dec 2026, the ANR images round): for a
-     * file the app keeps and prints (the shop's QR, signature, stamp, logo). [writePng] opens the file itself, so a
-     * write that failed half way (a full phone, a compress that gave up) left half a picture where the good one was,
-     * and a QR that no scanner reads went out on statements. Here the PNG is written to a new file beside it, made
-     * durable (fd.sync, so a power cut after the rename cannot find it empty), and renamed over [file] in one step
-     * (rename on the same folder replaces it whole). False, and [file] as it was, when any step failed; the new file is
-     * then removed. Each call has a file of its own, so two saves of the same picture at once never write one file.
+     * file the app keeps and prints (the shop's QR, signature, stamp, logo; a customer's signature on an entry). See
+     * [replace].
      */
     @WorkerThread
-    fun replacePng(bitmap: Bitmap, file: File): Boolean {
+    fun replacePng(bitmap: Bitmap, file: File): Boolean = replace(bitmap, file, Bitmap.CompressFormat.PNG, 100)
+
+    /**
+     * [bitmap] in [format] at [quality] (a customer's photo is a JPEG at 85), taking the place of [file] only once it
+     * is whole (2 Dec 2026, BC-616 and BC-625). Opening the file itself (FileOutputStream(file)) emptied the good
+     * picture first, so a write that failed half way (a full phone, a compress that gave up) left half a picture where
+     * the good one was. Here the picture is written to a new file beside it (same folder, a name of its own per call,
+     * so two saves of one picture at once never write one file; it starts with a dot and ends in .tmp, which the
+     * image backup leaves out), made durable (fd.sync), renamed over [file] in one step (rename in one folder
+     * replaces it whole), and the folder itself is synced ([syncFolder]) so the rename survives a power cut. False,
+     * and [file] as it was, when any step failed; the new file is then removed.
+     */
+    @WorkerThread
+    fun replace(bitmap: Bitmap, file: File, format: Bitmap.CompressFormat, quality: Int): Boolean {
         val dir = file.absoluteFile.parentFile ?: return false
         var fresh: File? = null
         return try {
@@ -58,15 +67,39 @@ object ImageFiles {
             val tmp = File.createTempFile(".${file.name}.", ".tmp", dir)
             fresh = tmp
             val whole = FileOutputStream(tmp).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out).also { if (it) out.fd.sync() }
+                bitmap.compress(format, quality, out).also { if (it) out.fd.sync() }
             }
             val done = whole && tmp.renameTo(file)
-            if (done) fresh = null
+            if (done) {
+                fresh = null
+                syncFolder(dir)
+            }
             done
         } catch (e: Exception) {
             false
         } finally {
             fresh?.let { runCatching { it.delete() } }
+        }
+    }
+
+    /**
+     * The folder's own entry list made durable after a rename (fsync on the folder: without it a power cut may come
+     * back with the old name). Java's ways do not open a folder on Android (FileInputStream and FileChannel refuse a
+     * directory), so it is opened read-only through android.system.Os (open(2), fsync(2), close(2), API 21). Best
+     * effort: the rename has already happened and the picture is whole either way; a phone or file system that
+     * refuses the folder's sync changes nothing but that last guarantee, so a failure here is not a failed save.
+     */
+    @WorkerThread
+    private fun syncFolder(dir: File) {
+        try {
+            val fd = android.system.Os.open(dir.path, android.system.OsConstants.O_RDONLY, 0)
+            try {
+                android.system.Os.fsync(fd)
+            } finally {
+                android.system.Os.close(fd)
+            }
+        } catch (e: Exception) {
+            // ErrnoException (EINVAL, EACCES, EISDIR on an unusual file system): the rename stands.
         }
     }
 

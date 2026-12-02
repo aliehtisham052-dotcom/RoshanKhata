@@ -108,10 +108,12 @@ class PartyAdapter(
         if (inMemory != null) {
             showPhoto(inMemory)
         } else if (!PartyPhoto.knownAbsent(item.id)) {
+            // Read off the main thread; a list with no lifecycle of its own (none in the app) keeps the initials rather
+            // than decoding on the scroll's thread (2 Dec 2026, BC-627).
             (ctx as? LifecycleOwner)?.lifecycleScope?.launch {
                 val bmp = withContext(Dispatchers.IO) { PartyPhoto.load(ctx, item.id) }
                 if (bmp != null && holder.ivAvatar.tag == item.id) showPhoto(bmp)
-            } ?: PartyPhoto.load(ctx, item.id)?.let { showPhoto(it) }
+            }
         }
 
         holder.tvPhone.text = item.phone.orEmpty()

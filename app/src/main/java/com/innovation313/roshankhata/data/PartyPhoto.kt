@@ -4,8 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.annotation.WorkerThread
+import com.innovation313.roshankhata.ui.ImageFiles
 import java.io.File
-import java.io.FileOutputStream
 
 /**
  * A party's photo.
@@ -103,6 +104,8 @@ object PartyPhoto {
      */
     fun knownAbsent(partyId: Long): Boolean = onDisk[partyId] == false
 
+    /** A stat and a JPEG decode on a miss: for worker threads (every screen calls it inside withContext(IO)). */
+    @WorkerThread
     fun load(context: Context, partyId: Long): Bitmap? {
         cache.get(partyId)?.let { return it }
         if (onDisk[partyId] == false) return null
@@ -126,7 +129,12 @@ object PartyPhoto {
         }
     }
 
-    /** @return the saved path, or null if it could not be written. */
+    /**
+     * @return the saved path, or null if it could not be written whole. The photo replaces the old one only once it
+     * is whole (2 Dec 2026, BC-625: it was written straight over the old file and compress's answer was not read, so a
+     * failed write left half a JPEG as the customer's face, and the cache was told it was there).
+     */
+    @WorkerThread
     fun save(context: Context, partyId: Long, source: Uri): String? {
         val seen = epoch.now()
         return try {
@@ -143,12 +151,12 @@ object PartyPhoto {
             }
 
             val target = file(context, partyId)
-            FileOutputStream(target).use { out ->
-                scaled.compress(Bitmap.CompressFormat.JPEG, 85, out)
-            }
+            val whole = ImageFiles.replace(scaled, target, Bitmap.CompressFormat.JPEG, 85)
 
             if (scaled !== square) square.recycle()
             if (square !== original) original.recycle()
+            // Not whole: the old photo (if any) is still there as it was, and the cache still tells the truth.
+            if (!whole) return null
 
             // The saved bitmap is exactly what load() would decode back, so
             // the cache takes it now and the next bind costs nothing.
@@ -163,6 +171,8 @@ object PartyPhoto {
         }
     }
 
+    /** A file delete: for worker threads (PartyDetailActivity runs it on AppScope). */
+    @WorkerThread
     fun remove(context: Context, partyId: Long) {
         val seen = epoch.now()
         file(context, partyId).delete()
@@ -180,6 +190,7 @@ object PartyPhoto {
      * bin purge of the merged-away party is free to clean it up; nothing
      * reads it again once the party it belonged to is gone.
      */
+    @WorkerThread
     fun transferOnMerge(context: Context, loserId: Long, survivorId: Long) {
         if (exists(context, survivorId)) return
         val seen = epoch.now()

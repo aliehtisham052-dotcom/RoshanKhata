@@ -43,7 +43,8 @@
   images_off_main (2 Dec 2026, the ANR images round, BC-615): a picture made into a file or read from one — every
       `Bitmap.compress(` and `BitmapFactory.decode*(` in app/src/main — is in work handed off the main thread (inside
       `withContext(Dispatchers.IO|Default) { }`, `AppScope.launch/async { }`, a line's `LINE.run { }` / `LINE.ask( )`,
-      `Thread( )`, a LatestRender's `compute = { }` or an OffMainPaint's `load = { }`) or in a function marked
+      `Thread( )`, a LatestRender's `compute = { }`, an OffMainPaint's `load = { }` or a form's
+      `FormGuard.Pending({ write })`, which FormGuard runs on AppScope) or in a function marked
       `@WorkerThread`, unless the file:function is in PICTURE_WORK below with its callers' thread. And every call to a
       `@WorkerThread` function of the picture keepers in WORKERS (BusinessProfile's QR/signature/stamp/logo, BillPhoto,
       ImageFiles, LogoRename) from another file is in such work or such a function, unless listed in WORKER_CALLS. A
@@ -418,7 +419,9 @@ PICTURE = re.compile(r"\.compress\(\s*(?:android\.graphics\.)?Bitmap\.CompressFo
 # Work handed off the main thread: the brace or bracket that opens it ends each match.
 OFF_MAIN = re.compile(r"\bwithContext\(\s*(?:kotlinx\.coroutines\.)?Dispatchers\.(?:IO|Default)\s*\)\s*\{|"
                       r"\bAppScope\.(?:launch|async)\s*(?:\([^()]*\)\s*)?\{|\bLINE\.run\s*\{|\bLINE\.ask(?:<[^>]*>)?\(|"
-                      r"\bThread\s*\(|\bcompute\s*=\s*\{|\bload\s*=\s*\{")
+                      r"\bThread\s*\(|\bcompute\s*=\s*\{|\bload\s*=\s*\{|"
+                      # A form's Save hands its write to FormGuard, which runs it on AppScope (its first lambda only).
+                      r"\bFormGuard\.Pending\(\s*\{")
 WORKER_MARK = re.compile(r"@(?:androidx\.annotation\.)?WorkerThread\b")
 # The picture keepers: object name -> its file. Their @WorkerThread functions are read from the file itself.
 WORKERS = {
@@ -426,20 +429,14 @@ WORKERS = {
     "BillPhoto": P + "data/BillPhoto.kt",
     "ImageFiles": P + "ui/ImageFiles.kt",
     "LogoRename": P + "LogoMakerActivity.kt",
+    # BC-625..627: the customer's photo and an entry's signature.
+    "PartyPhoto": P + "data/PartyPhoto.kt",
+    "EntrySignature": P + "data/EntrySignature.kt",
 }
 # (file, function) -> (most hits, the thread its callers run it on): a compress/decode outside handed-off work.
 PICTURE_WORK = {
     (P + "PosterActivity.kt", "loadPhoto"):
         (1, "called only inside onCreate's withContext(Dispatchers.IO) (the poster's own photo)"),
-    (P + "data/EntrySignature.kt", "load"):
-        (1, "EntryDetailActivity and PartyDetailActivity call it inside withContext(Dispatchers.IO)"),
-    (P + "data/EntrySignature.kt", "save"):
-        (1, "inside the entry forms' AppScope / FormGuard commit and withContext(Dispatchers.IO)"),
-    (P + "data/PartyPhoto.kt", "load"):
-        (1, "PartyAdapter, PartyDetailActivity and the statements call it inside withContext(Dispatchers.IO); "
-            "PartyAdapter's branch for a context with no lifecycle is never taken in the app (every list is on a screen)"),
-    (P + "data/PartyPhoto.kt", "save"):
-        (1, "PartyDetailActivity.savePhoto's withContext(Dispatchers.IO)"),
     (P + "data/PdfBranding.kt", "logo"):
         (1, "PdfExport's page drawing, inside the screens' withContext(Dispatchers.IO); decoded once, then kept"),
     (P + "data/PhotoDecode.kt", "read"):

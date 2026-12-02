@@ -257,8 +257,10 @@ object BackupImages {
     private suspend fun collectFiles(context: Context, dao: KhataDao, forHelper: Boolean = false): List<Pair<String, File>> {
         val out = mutableListOf<Pair<String, File>>()
 
+        // A photo being replaced has a new file beside it until the rename (ImageFiles.replace: ".party_5.jpg.<n>.tmp");
+        // it is not a photo of the book and never goes into a copy (2 Dec 2026, BC-625).
         PartyPhoto.folder(context).listFiles()
-            ?.filter { it.isFile }
+            ?.filter { it.isFile && !it.name.endsWith(".tmp") }
             ?.forEach { out += "$PARTY_DIR/${it.name}" to it }
 
         // Bills, cash bills, the cashbook's receipts and the cheques (schema 43) share the bills folder; a helper's
