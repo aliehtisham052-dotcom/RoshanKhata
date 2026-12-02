@@ -630,5 +630,25 @@ class Apply(unittest.TestCase):
             self.assertEqual(C.ledger_check([]), 0)
 
 
+class PerRunFolders(unittest.TestCase):
+    """BC-502 (2 Dec 2026): two self-test runs at once must not share a folder or a log file."""
+    SCRIPTS = ["test_hudhud_cycle", "test_hudhud_claude_input_ledger", "test_hudhud_cycle_hardening",
+               "test_hudhud_review_fixes", "test_hudhud_prefilter"]
+
+    def test_every_test_folder_carries_the_run_suffix(self):
+        for name in self.SCRIPTS:
+            src = (ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8")
+            fixed = re.findall(r'ROOT / "build/hudhud-[a-z-]*test[a-z-]*"', src)
+            self.assertEqual(fixed, [], f"{name}: a fixed build/ test folder is shared between runs")
+            self.assertIn('os.environ.get("HUDHUD_TEST_RUN", "")', src, name)
+
+    def test_the_self_test_sets_the_suffix_and_keeps_logs_private(self):
+        sh = (ROOT / "scripts" / "hudhud_cycle.sh").read_text(encoding="utf-8")
+        self.assertIn('export HUDHUD_TEST_RUN="-$$"', sh)
+        self.assertIn("logs=$(mktemp -d)", sh)
+        self.assertNotIn('"/tmp/$t.out"', sh)
+        self.assertRegex(sh, r"trap '[^']*build/hudhud-\*-test-\$\$")
+
+
 if __name__ == "__main__":
     unittest.main()
