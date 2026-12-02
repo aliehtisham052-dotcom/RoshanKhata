@@ -42,6 +42,7 @@ import com.innovation313.roshankhata.ui.QrImage
 import com.innovation313.roshankhata.ui.ScreenInsets
 import com.innovation313.roshankhata.ui.TextFit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -62,6 +63,8 @@ class WarisActivity : BaseActivity() {
     private lateinit var linksBox: LinearLayout
     private var busy = false
     private var codeDialog: AppCompatDialog? = null
+    /** The code being drawn for [showCode]; a newer code cancels it, so a slower, older one is never shown over it. */
+    private var codeJob: Job? = null
 
     /**
      * The Waris card's picture goes the moment its share comes back (the security review, W7): whoever holds it, or a
@@ -337,14 +340,28 @@ class WarisActivity : BaseActivity() {
             .addOnFailureListener { Toast.makeText(this, R.string.qr_scan_failed, Toast.LENGTH_LONG).show() }
     }
 
-    /** A code full screen, bright, with its steps and (when given) one main button. */
+    /**
+     * A code full screen, bright, with its steps and (when given) one main button. The picture is drawn off the main
+     * thread (the ANR audit of 2 Dec 2026, L5: 810,000 pixels set one by one); only the code asked for last is shown,
+     * and nothing once the screen is gone ([codeJob]).
+     */
     private fun showCode(title: String, steps: String, payload: String, mainLabel: String?, onMain: (() -> Unit)?) {
+        codeDialog?.dismiss()
+        codeJob?.cancel()
+        codeJob = lifecycleScope.launch {
+            val picture = QrImage.make(payload, 900)
+            if (isFinishing || isDestroyed) return@launch
+            showCodeDialog(title, steps, picture, mainLabel, onMain)
+        }
+    }
+
+    private fun showCodeDialog(title: String, steps: String, picture: Bitmap, mainLabel: String?, onMain: (() -> Unit)?) {
         codeDialog?.dismiss()
         val d = AppCompatDialog(this, R.style.Theme_RoshanKhata)
         val v = LayoutInflater.from(this).inflate(R.layout.dialog_waris_qr, null)
         v.findViewById<TextView>(R.id.tvQrTitle).text = title
         v.findViewById<TextView>(R.id.tvQrSteps).text = steps
-        v.findViewById<ImageView>(R.id.ivQrCode).setImageBitmap(QrImage.of(payload, 900))
+        v.findViewById<ImageView>(R.id.ivQrCode).setImageBitmap(picture)
         v.findViewById<MaterialButton>(R.id.btnQrMain).apply {
             if (mainLabel == null) visibility = View.GONE
             else { text = mainLabel; setOnClickListener { onMain?.invoke() } }
@@ -488,9 +505,17 @@ class WarisActivity : BaseActivity() {
     }
 
     private fun showHeirCode(l: Waris.Link, code: String? = null) {
-        val qr = code ?: runCatching { WarisAndroid.heir(applicationContext).heirCode(l) }.getOrNull() ?: return
-        showCode(getString(R.string.waris_my_code_title), getString(R.string.waris_my_code_steps, Format.isolate(l.shop)), qr, null, null)
+        if (code != null) { showHeirCodeOf(l, code); return }
+        // The book is opened for the code (KhataDatabase.get, which waits while a restore holds it): off the main thread too.
+        lifecycleScope.launch {
+            val qr = withContext(Dispatchers.IO) { runCatching { WarisAndroid.heir(applicationContext).heirCode(l) }.getOrNull() } ?: return@launch
+            if (isFinishing || isDestroyed) return@launch
+            showHeirCodeOf(l, qr)
+        }
     }
+
+    private fun showHeirCodeOf(l: Waris.Link, qr: String) =
+        showCode(getString(R.string.waris_my_code_title), getString(R.string.waris_my_code_steps, Format.isolate(l.shop)), qr, null, null)
 
     private fun askAsk(l: Waris.Link) = confirm(
         getString(R.string.waris_ask), getString(R.string.waris_ask_body, Format.isolate(l.shop)), getString(R.string.waris_ask)

@@ -150,9 +150,31 @@ class EveryScreenOpensTest(
         }
     }
 
+    /**
+     * Under StrictMode and the main-thread watchdog (the ANR audit of 2 Dec 2026, "Tests to add" 1 and 2): every case
+     * logs one line under StrictModeWatch.TAG — the app's own disk, network and slow calls on the main thread while
+     * the screen opened, turned and came back, and the main thread's longest silence — which the on-device workflow's
+     * ANR step sums into an annotation. REPORT mode: nothing here fails on them yet (StrictModeWatch's comment says
+     * which known lows would; `-e strictFail true` makes the StrictMode part fail).
+     */
     @Test
     fun opensRotatesAndComesBack() {
         val seed = seed(context)
+        val strict = StrictModeWatch().start()
+        val watchdog = MainThreadWatchdog().start()
+        var done = false
+        try {
+            openRotateAndComeBack(seed)
+            done = true
+        } finally {
+            val gap = watchdog.stop()
+            // A case that already failed keeps its own failure: the StrictMode report must not replace it.
+            if (done) strict.stopAndReport(screen, "gap=${gap.longestGapMs}ms at=${gap.appFrames(2).joinToString(" <- ").ifEmpty { "-" }}")
+            else runCatching { strict.stop() }
+        }
+    }
+
+    private fun openRotateAndComeBack(seed: Seed) {
         ActivityScenario.launch<Activity>(intentFor(context, seed)).use { scenario ->
             // A crash anywhere below takes the app process down and fails
             // this test with the stack trace; the asserts only guard against

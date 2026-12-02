@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import com.android.installreferrer.api.InstallReferrerClient
 import com.android.installreferrer.api.InstallReferrerStateListener
+import kotlin.concurrent.thread
 
 /**
  * Where this install came from, asked of Google Play once (Google's free Install Referrer library).
@@ -32,7 +33,10 @@ object InstallSource {
         runCatching { context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KHATA, false).apply() }
     }
 
-    /** Asks Play only on a start where the setup is not done and it was never asked; `then` runs once, within two seconds. */
+    /**
+     * Asks Play only on a start where the setup is not done and it was never asked; `then` runs once, on the main
+     * thread, within two seconds (the fallback below), whatever Play does.
+     */
     fun checkOnce(context: Context, then: () -> Unit) {
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val needed = runCatching { !prefs.getBoolean(CHECKED, false) && SetupProgress.next(context) != SetupProgress.Step.DONE }.getOrDefault(false)
@@ -44,17 +48,23 @@ object InstallSource {
         runCatching {
             val client = InstallReferrerClient.newBuilder(context.applicationContext).build()
             client.startConnection(object : InstallReferrerStateListener {
+                // Called on the main thread (the library's service connection). The referrer itself is a blocking
+                // call into Play's process: asked on a thread of its own (the ANR audit of 2 Dec 2026, L7), else a
+                // slow Play held the main thread, and with it the splash and the two-second fallback posted there.
                 override fun onInstallReferrerSetupFinished(code: Int) {
-                    runCatching {
-                        if (code == InstallReferrerClient.InstallReferrerResponse.OK) {
-                            val flag = isKhataReferrer(client.installReferrer.installReferrer)
-                            prefs.edit().putBoolean(CHECKED, true).putBoolean(KHATA, flag).apply()
-                        } else if (code == InstallReferrerClient.InstallReferrerResponse.FEATURE_NOT_SUPPORTED) {
-                            prefs.edit().putBoolean(CHECKED, true).apply()
+                    thread(isDaemon = true, name = "install-referrer") {
+                        runCatching {
+                            if (code == InstallReferrerClient.InstallReferrerResponse.OK) {
+                                val flag = isKhataReferrer(client.installReferrer.installReferrer)
+                                prefs.edit().putBoolean(CHECKED, true).putBoolean(KHATA, flag).apply()
+                            } else if (code == InstallReferrerClient.InstallReferrerResponse.FEATURE_NOT_SUPPORTED) {
+                                prefs.edit().putBoolean(CHECKED, true).apply()
+                            }
+                            client.endConnection()
                         }
-                        client.endConnection()
+                        // After the flag is in the preferences: the route reads it.
+                        main.post { finish() }
                     }
-                    main.post { finish() }
                 }
                 override fun onInstallReferrerServiceDisconnected() { main.post { finish() } }
             })

@@ -1,0 +1,10 @@
+# The monkey's ANR ratchet (ANR audit of 2 Dec 2026, L10), read by scripts/anr_guards.py in instrumented.yml.
+#
+# ours = the most "// NOT RESPONDING: com.innovation313..." reports the CI monkey may make in one run (4,000 events,
+# seed 313, the dev build). Above it the on-device run fails. A ratchet only goes down: when a run reports fewer,
+# lower this number to that; never raise it to make a run pass (find the ANR instead: the run's "ANR main thread"
+# annotations name the line). MonkeyAnrRatchetTest holds it at or under its own ceiling.
+#
+# The system's own reports on the slow emulator (System UI, the launcher: 1-2 a run, 5 green runs read on 2 Dec 2026,
+# none of them the app's) are counted and annotated, never failed on: they are not this app's code.
+ours=0

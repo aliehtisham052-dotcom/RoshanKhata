@@ -36,6 +36,8 @@ class ChequeAdapter(
     private val release = Runnable { endHold() }
     /** The day the rows were last bound for: "due in 2 days" is said again once the day turns. */
     private var boundDay = -1L
+    /** Counts the lists asked to be shown (main thread only); a diff for an older one is dropped. */
+    private var shown = 0L
 
     fun submit(newItems: List<ChequeWithParty>) {
         if (holding) { waiting = newItems; return }
@@ -45,22 +47,40 @@ class ChequeAdapter(
     /**
      * Settled cheques go below the pending ones (KhataDao.observeCheques): told apart by DiffUtil, a cheque that
      * was just cleared glides down to its place instead of the whole list being redrawn under the owner's thumb.
+     *
+     * The diff is worked out on a thread of its own (the ANR audit of 2 Dec 2026, L9: DiffUtil compares every row
+     * of both lists, O(N + D²), on the main thread at each change) and dispatched here on the main thread, where
+     * [items] changes in the same step, so the list on screen and the adapter never disagree. Only the newest
+     * list's diff is used ([shown]); one that lands while a stamp holds the list waits with it.
      */
     private fun show(newItems: List<ChequeWithParty>) {
         val old = items
-        items = newItems
         val today = DayMath.dayNumber(System.currentTimeMillis())
+        val mine = ++shown
         if (old.isEmpty() || today != boundDay || recycler == null) {
+            items = newItems
             boundDay = today
             notifyDataSetChanged()
             return
         }
-        DiffUtil.calculateDiff(object : DiffUtil.Callback() {
-            override fun getOldListSize() = old.size
-            override fun getNewListSize() = newItems.size
-            override fun areItemsTheSame(o: Int, n: Int) = old[o].id == newItems[n].id
-            override fun areContentsTheSame(o: Int, n: Int) = old[o] == newItems[n]
-        }).dispatchUpdatesTo(this)
+        DIFFS.execute {
+            val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+                override fun getOldListSize() = old.size
+                override fun getNewListSize() = newItems.size
+                override fun areItemsTheSame(o: Int, n: Int) = old[o].id == newItems[n].id
+                override fun areContentsTheSame(o: Int, n: Int) = old[o] == newItems[n]
+            })
+            main.post { landed(mine, newItems, diff) }
+        }
+    }
+
+    /** A diff worked out off the main thread comes back: used only if no newer list was asked for since. */
+    private fun landed(mine: Long, newItems: List<ChequeWithParty>, diff: DiffUtil.DiffResult) {
+        if (mine != shown) return
+        // A stamp began meanwhile: nothing moves under it; this list waits unless a newer one already does.
+        if (holding) { if (waiting == null) waiting = newItems; return }
+        items = newItems
+        diff.dispatchUpdatesTo(this)
     }
 
     /**
@@ -273,6 +293,10 @@ class ChequeAdapter(
     private fun startOfDay(millis: Long): Long = DayMath.startOfDay(millis)
 
     private companion object {
+        /** One background thread for every cheque list's diff, in the order asked. */
+        val DIFFS: java.util.concurrent.Executor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "cheque-diff").apply { isDaemon = true }
+        }
         /** How long a landed stamp stays whole before it fades. */
         const val STAMP_HOLD_MS = 560L
         /** A write that never answers does not keep the list still. */

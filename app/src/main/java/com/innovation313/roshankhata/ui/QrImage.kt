@@ -2,10 +2,13 @@ package com.innovation313.roshankhata.ui
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import androidx.annotation.WorkerThread
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * A QR payload as a bitmap, ready for a screen or a shared PNG.
@@ -18,6 +21,16 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
  */
 object QrImage {
 
+    /**
+     * [of] on the Default dispatcher, for a screen (the ANR audit of 2 Dec 2026, L5): zxing's encode and a pixel loop
+     * over a 720-900 px square (518,400-810,000 pixels, set one by one) took tens to hundreds of milliseconds of the
+     * main thread on a low-end phone, before the dialog could show. The caller shows the picture on the main thread,
+     * only while its screen and its question are still there.
+     */
+    suspend fun make(payload: String, sizePx: Int = 800): Bitmap = withContext(Dispatchers.Default) { of(payload, sizePx) }
+
+    /** Blocking: never on the main thread. A screen asks through [make]; a background job may call it directly. */
+    @WorkerThread
     fun of(payload: String, sizePx: Int = 800): Bitmap {
         val matrix = QRCodeWriter().encode(
             payload,

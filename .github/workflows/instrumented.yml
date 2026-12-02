@@ -307,6 +307,16 @@ jobs:
           fi
           exit 0
 
+      # The monkey's ANRs as a ratchet (ANR audit of 2 Dec 2026, L10): a report naming THIS app above
+      # scripts/anr_ratchet.txt's "ours" (0) fails the run; the system's own on the slow emulator (System UI, the
+      # launcher) are counted, not failed on. It also sums EveryScreenOpensTest's StrictMode / main-thread lines
+      # (report mode, never failing). The rules and their self-test are in scripts/anr_guards.py.
+      - name: ANR ratchet (monkey) and StrictMode report
+        if: always()
+        run: |
+          python3 scripts/anr_guards.py --self-test
+          python3 scripts/anr_guards.py --monkey /tmp/monkey_output.txt --ratchet scripts/anr_ratchet.txt --results app/build/outputs/androidTest-results --log /tmp/poster3d_log.txt
+
       - name: Upload the test report
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

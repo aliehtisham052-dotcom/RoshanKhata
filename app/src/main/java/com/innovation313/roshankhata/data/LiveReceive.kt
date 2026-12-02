@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata.data
 
 import android.content.Context
+import androidx.annotation.WorkerThread
 import java.io.File
 import java.net.Inet4Address
 import java.net.InetSocketAddress
@@ -45,7 +46,8 @@ class LiveReceive(private val context: Context) {
     @Volatile private var secret: String? = null
     private var server: ServerSocket? = null
 
-    /** This phone's addresses on the WiFi; empty when it is on none. */
+    /** This phone's addresses on the WiFi; empty when it is on none. Blocking (the system's interface list). */
+    @WorkerThread
     fun lanAddresses(): List<String> = runCatching {
         NetworkInterface.getNetworkInterfaces().toList()
             .filter { it.isUp && !it.isLoopback && !it.isVirtual && !it.isPointToPoint }
@@ -62,7 +64,11 @@ class LiveReceive(private val context: Context) {
     /**
      * Opens the code: the QR's text, or null when this phone is on no WiFi. [onArrived] is called (on a
      * background thread) once with the book that came; a frame that does not open is refused and forgotten.
+     *
+     * Blocking: never on the main thread (the ANR audit of 2 Dec 2026, L8). The interface list and the port's bind
+     * are system calls that can wait seconds on a busy phone; the Backup screen calls it on IO.
      */
+    @WorkerThread
     fun open(deviceName: String, onArrived: (Arrived) -> Unit): String? {
         val hosts = lanAddresses()
         if (hosts.isEmpty()) return null

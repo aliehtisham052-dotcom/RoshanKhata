@@ -111,6 +111,8 @@ on:
       - 'scripts/test_check_phone_pack.py'
       - 'app/src/devtools/**'
       - 'app/build.gradle.kts'
+      - 'scripts/anr_guards.py'
+      - 'scripts/anr_ratchet.txt'
   pull_request:
     paths:
       - 'app/src/main/res/values*/strings.xml'
@@ -211,6 +213,8 @@ on:
       - 'scripts/test_check_phone_pack.py'
       - 'app/src/devtools/**'
       - 'app/build.gradle.kts'
+      - 'scripts/anr_guards.py'
+      - 'scripts/anr_ratchet.txt'
 
 jobs:
   parity:
@@ -322,6 +326,10 @@ jobs:
       # the self-test plants each way the pack could reach the Play bundle in a copy and proves it is caught.
       - name: The phone test pack stays out of the Play bundle
         run: python3 scripts/check_phone_pack.py && python3 -I scripts/test_check_phone_pack.py
+      # BC-496..501 (2 Dec 2026): the ANR ratchet's counter (instrumented.yml) is proved here too, so a broken counter is
+      # caught on every push, not only on the emulator's run.
+      - name: The ANR ratchet's counter catches each planted fault
+        run: python3 -I scripts/anr_guards.py --self-test
       # The 24 Nov 2026 master plan (section 10): one line per item, five statuses only, no VERIFIED COMPLETE or PARTIAL
       # without evidence that exists, the duplicate register as its own column. Names only, not a run (lesson 125).
       - name: The work status register is honest (every plan item, allowed statuses, evidence for a done)

@@ -1140,48 +1140,70 @@ class BackupActivity : BaseActivity() {
      * this phone would lose, before anything is replaced. The window waits 15 minutes; closing it stops listening.
      */
     private fun showReceive() {
+        // One window at a time: the code is now made off the main thread, so a second tap could land meanwhile.
+        if (receiveOpening?.isActive == true) return
         val receive = com.innovation313.roshankhata.data.LiveReceive(applicationContext)
+        val name = LiveRunner.deviceName()
         var dialog: androidx.appcompat.app.AlertDialog? = null
-        val text = receive.open(LiveRunner.deviceName()) { arrived ->
-            runOnUiThread {
-                if (isFinishing || isDestroyed) { receive.close(); return@runOnUiThread }
-                dialog?.dismiss()
-                confirmReceive(receive, arrived)
+        receiveOpening = lifecycleScope.launch {
+            // The phone's WiFi addresses listed and a port bound on IO, the code's picture drawn on Default (the ANR
+            // audit of 2 Dec 2026, L8 and L5): the interface list and the bind are system calls that can take
+            // seconds on a busy phone, and the QR is 518,400 pixels set one by one.
+            var text: String? = null
+            val picture = try {
+                text = withContext(Dispatchers.IO) {
+                    receive.open(name) { arrived ->
+                        runOnUiThread {
+                            if (isFinishing || isDestroyed) { receive.close(); return@runOnUiThread }
+                            dialog?.dismiss()
+                            confirmReceive(receive, arrived)
+                        }
+                    }
+                }
+                text?.let { com.innovation313.roshankhata.ui.QrImage.make(it, 720) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                // The screen went while the code was being made: nothing listens on for a window never shown.
+                receive.close()
+                throw e
+            }
+            if (isFinishing || isDestroyed) { receive.close(); return@launch }
+            if (text == null || picture == null) {
+                receive.close()
+                MaterialAlertDialogBuilder(this@BackupActivity).setTitle(R.string.live_title).setMessage(R.string.live_receive_no_wifi)
+                    .setPositiveButton(R.string.ok, null).show()
+                return@launch
+            }
+            val pad = (20 * resources.displayMetrics.density).toInt()
+            val box = android.widget.LinearLayout(this@BackupActivity).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setPadding(pad, pad / 2, pad, 0)
+                addView(android.widget.ImageView(this@BackupActivity).apply {
+                    setImageBitmap(picture)
+                    adjustViewBounds = true
+                })
+                addView(android.widget.TextView(this@BackupActivity).apply {
+                    setText(R.string.live_receive_steps)
+                    setPadding(0, pad / 2, 0, 0)
+                })
+            }
+            dialog = MaterialAlertDialogBuilder(this@BackupActivity)
+                .setTitle(R.string.live_receive)
+                .setView(box)
+                .setNegativeButton(R.string.cancel) { _, _ -> receive.close() }
+                // The computer cannot scan this code (no camera): it shows a give code of its own, scanned from here.
+                .setNeutralButton(R.string.live_receive_scan_pc) { _, _ -> receive.close(); scanGive() }
+                .setOnCancelListener { receive.close() }
+                .show()
+            // Not answered in 15 minutes: the code goes.
+            lifecycleScope.launch {
+                kotlinx.coroutines.delay(15 * 60_000L)
+                if (dialog?.isShowing == true) { dialog?.dismiss(); receive.close() }
             }
         }
-        if (text == null) {
-            receive.close()
-            MaterialAlertDialogBuilder(this).setTitle(R.string.live_title).setMessage(R.string.live_receive_no_wifi)
-                .setPositiveButton(R.string.ok, null).show()
-            return
-        }
-        val pad = (20 * resources.displayMetrics.density).toInt()
-        val box = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(pad, pad / 2, pad, 0)
-            addView(android.widget.ImageView(this@BackupActivity).apply {
-                setImageBitmap(com.innovation313.roshankhata.ui.QrImage.of(text, 720))
-                adjustViewBounds = true
-            })
-            addView(android.widget.TextView(this@BackupActivity).apply {
-                setText(R.string.live_receive_steps)
-                setPadding(0, pad / 2, 0, 0)
-            })
-        }
-        dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.live_receive)
-            .setView(box)
-            .setNegativeButton(R.string.cancel) { _, _ -> receive.close() }
-            // The computer cannot scan this code (no camera): it shows a give code of its own, scanned from here.
-            .setNeutralButton(R.string.live_receive_scan_pc) { _, _ -> receive.close(); scanGive() }
-            .setOnCancelListener { receive.close() }
-            .show()
-        // Not answered in 15 minutes: the code goes.
-        lifecycleScope.launch {
-            kotlinx.coroutines.delay(15 * 60_000L)
-            if (dialog?.isShowing == true) { dialog?.dismiss(); receive.close() }
-        }
     }
+
+    /** The receive window's code being made ([showReceive]): a second tap meanwhile opens nothing more. */
+    private var receiveOpening: kotlinx.coroutines.Job? = null
 
     /**
      * The computer's give code (More → Live sync → Give this book to a phone), scanned: its book is asked for over
