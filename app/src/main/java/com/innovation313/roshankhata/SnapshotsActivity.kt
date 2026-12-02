@@ -10,17 +10,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.data.Snapshots
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.RestoreSteps
 import com.innovation313.roshankhata.ui.ScreenInsets
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * The way back to yesterday.
@@ -53,6 +51,7 @@ class SnapshotsActivity : BaseActivity() {
         }
 
         refresh()
+        watchRestore()
     }
 
     private fun refresh() {
@@ -72,46 +71,97 @@ class SnapshotsActivity : BaseActivity() {
             .show()
     }
 
+    /**
+     * The restore with its steps on screen (2 Dec 2026, the ANR audit C2): it was a toast and then nothing until the
+     * end, so Back and Home stayed open while the book was being replaced. Now the restore steps' dialog (RestoreSteps,
+     * the backup restore's own) stands over the screen until the end, cannot be dismissed while the work runs, and
+     * ticks each step when Snapshots.restore says it has finished: the copy checked, this book kept, the book replaced.
+     *
+     * The work and how far it came live in the process, not in this screen (the review of C2, M2: a turned screen
+     * showed the list again and lost the end): Snapshots.startRestore runs it on the app's scope (IO, never the main
+     * thread) and keeps the steps reached and the result in Snapshots.run; every screen built meanwhile shows the same
+     * steps and the same end ([showRun]), and the end's button clears it. A second restore is not started while one is
+     * shown. The book's lock is held while the book is copied and replaced (data first), so the dialog standing over
+     * the screen is what keeps the owner from screens that would wait for it.
+     */
     private fun restore(snapshot: Snapshots.Snapshot) {
-        Toast.makeText(this, R.string.snapshot_restoring, Toast.LENGTH_SHORT).show()
-        lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                Snapshots.restore(this@SnapshotsActivity, snapshot)
+        if (Snapshots.restoring || Snapshots.run.value != null) return
+        Snapshots.startRestore(this, snapshot)
+    }
+
+    /** The dialog this screen shows for Snapshots.run, how many of its steps it has ticked, and whether its end is shown. */
+    private var steps: RestoreSteps? = null
+    private var ticked = 0
+    private var ended = false
+
+    /** Follows Snapshots.run for as long as this screen lives. */
+    private fun watchRestore() {
+        lifecycleScope.launch { Snapshots.run.collect { showRun(it) } }
+    }
+
+    private fun showRun(run: Snapshots.Run?) {
+        if (run == null || isFinishing || isDestroyed) return
+        val shown = steps ?: RestoreSteps.show(
+            this, getString(R.string.snapshot_restoring),
+            if (run.snapshot.beforeRestore) Format.dateTime(run.snapshot.takenOn) else Format.dateOnly(run.snapshot.takenOn),
+            listOf(
+                RestoreSteps.Step(getString(R.string.restore_step_checked)),
+                RestoreSteps.Step(getString(R.string.restore_step_kept), getString(R.string.restore_step_kept_why)),
+                RestoreSteps.Step(getString(R.string.restore_step_replaced))
+            )
+        ).also { steps = it; it.start(0) }
+        while (ticked < run.reached.size) {
+            when (run.reached[ticked]) {
+                Snapshots.Step.CHECKED -> { shown.done(0); shown.start(1) }
+                Snapshots.Step.KEPT -> { shown.done(1); shown.start(2) }
+                Snapshots.Step.REPLACED -> shown.done(2)
             }
-            when (result) {
-                is Snapshots.RestoreResult.Ok -> {
-                    // Everything downstream is holding a handle to a database
-                    // that no longer exists on disk. Nothing is repaired in
-                    // place; the whole task restarts against the file that is
-                    // there now.
-                    MaterialAlertDialogBuilder(this@SnapshotsActivity)
-                        .setTitle(R.string.snapshot_restored_title)
-                        .setMessage(R.string.snapshot_restored_body)
-                        .setCancelable(false)
-                        .setPositiveButton(R.string.ok) { _, _ ->
-                            startActivity(
-                                Intent(this@SnapshotsActivity, KhataActivity::class.java)
-                                    .addFlags(
-                                        Intent.FLAG_ACTIVITY_NEW_TASK or
-                                            Intent.FLAG_ACTIVITY_CLEAR_TASK
-                                    )
+            ticked++
+        }
+        val result = run.result ?: return
+        if (ended) return
+        ended = true
+        when (result) {
+            is Snapshots.RestoreResult.Ok ->
+                // Everything downstream is holding a handle to a database
+                // that no longer exists on disk. Nothing is repaired in
+                // place; the whole task restarts against the file that is
+                // there now.
+                shown.finish(getString(R.string.snapshot_restored_title), getString(R.string.snapshot_restored_body), getString(R.string.ok)) {
+                    Snapshots.runSeen()
+                    startActivity(
+                        Intent(this@SnapshotsActivity, KhataActivity::class.java)
+                            .addFlags(
+                                Intent.FLAG_ACTIVITY_NEW_TASK or
+                                    Intent.FLAG_ACTIVITY_CLEAR_TASK
                             )
-                        }
-                        .show()
+                    )
                 }
-                is Snapshots.RestoreResult.SnapshotUnhealthy ->
-                    MaterialAlertDialogBuilder(this@SnapshotsActivity)
-                        .setTitle(R.string.snapshot_unhealthy_title)
-                        .setMessage(R.string.snapshot_unhealthy_body)
-                        .setPositiveButton(R.string.ok, null)
-                        .show()
-                is Snapshots.RestoreResult.Failed ->
-                    Toast.makeText(
-                        this@SnapshotsActivity, R.string.snapshot_restore_failed,
-                        Toast.LENGTH_LONG
-                    ).show()
+            is Snapshots.RestoreResult.SnapshotUnhealthy -> {
+                shown.failed(0)
+                shown.finish(getString(R.string.snapshot_unhealthy_title), getString(R.string.snapshot_unhealthy_body), getString(R.string.ok)) {
+                    Snapshots.runSeen()
+                    afterRun()
+                }
+            }
+            // Failed, and anything thrown on the way (an Error included, Snapshots.startRestore): the step that was
+            // running is crossed and the book is said to be as it was.
+            else -> {
+                shown.failRunning()
+                shown.finish(getString(R.string.restore_not_done), getString(R.string.snapshot_restore_failed), getString(R.string.ok)) {
+                    Snapshots.runSeen()
+                    afterRun()
+                }
             }
         }
+    }
+
+    /** A restore that ended without replacing the book: the dialog is gone, the list read again for the next one. */
+    private fun afterRun() {
+        steps = null
+        ticked = 0
+        ended = false
+        if (!isFinishing && !isDestroyed) refresh()
     }
 
     private inner class Adapter : RecyclerView.Adapter<Adapter.VH>() {
@@ -138,7 +188,9 @@ class SnapshotsActivity : BaseActivity() {
             // A copy kept before a restore says its minute and why it is there.
             holder.date.text = if (s.beforeRestore) getString(R.string.snapshot_before_restore, Format.dateTime(s.takenOn)) else Format.dateOnly(s.takenOn)
             holder.size.text = Digits.string(resources, R.string.snapshot_size_kb, s.bytes / 1024)
-            holder.itemView.setOnClickListener { confirm(s) }
+            // No second restore while one runs or its end waits to be read (the review of C2: a turned screen showed the
+            // list again under a restore still running, and a tap started another beside it).
+            holder.itemView.setOnClickListener { if (!Snapshots.restoring && Snapshots.run.value == null) confirm(s) }
         }
     }
 }

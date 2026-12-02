@@ -95,6 +95,73 @@ object Snapshots {
         object Failed : RestoreResult()
     }
 
+    /** How far a [restore] has come, said once each step's work has really finished (the screen's RestoreSteps). */
+    enum class Step {
+        /** The chosen copy was checked (integrity_check, and a schema this build can open). */
+        CHECKED,
+        /** The book as it stands is kept in Daily copies (written out to the disk). */
+        KEPT,
+        /** The copy is the book now. */
+        REPLACED
+    }
+
+    /**
+     * One restore at a time (2 Dec 2026, the review of C2): a second one beside the first would copy, fold and swap
+     * over the first's ".restoring" and kept files. Held for the whole of [restore]; a second [restore] while it is held
+     * is refused at once ([RestoreResult.Failed], the book untouched), never queued behind the first.
+     */
+    private val restoreLock = java.util.concurrent.locks.ReentrantLock()
+
+    /** A [restore] is running now (the screen takes no row's tap meanwhile). */
+    @Volatile
+    var restoring = false
+        private set
+
+    /**
+     * A restore as the screen shows it, kept for the whole process (2 Dec 2026, the review of C2, M2): the steps that
+     * have finished and, once it ended, how. A screen turned or reopened meanwhile shows the same steps and the same
+     * end; the owner's tap on the end's button clears it ([runSeen]).
+     */
+    data class Run(val snapshot: Snapshot, val reached: List<Step> = emptyList(), val result: RestoreResult? = null)
+
+    private val runState = kotlinx.coroutines.flow.MutableStateFlow<Run?>(null)
+
+    /** The restore started from the screen ([startRestore]), or null when none is running or waiting to be seen. */
+    val run: kotlinx.coroutines.flow.StateFlow<Run?> get() = runState
+
+    /**
+     * [restore] on the app's own scope, on Dispatchers.IO — never the main thread — so a turned screen does not cut it
+     * short (2 Dec 2026, the ANR audit C2); its steps and end are kept in [run]. The restored book is opened there once,
+     * off the main thread, before any screen asks for it (an older copy's migrations). Anything thrown — an Error
+     * included (M4) — ends it as [RestoreResult.Failed], written to CrashLog, never a silent stop with the steps left
+     * spinning. False (nothing started) while another one is in [run].
+     */
+    fun startRestore(context: Context, snapshot: Snapshot): Boolean {
+        val app = context.applicationContext
+        synchronized(runState) {
+            if (runState.value != null) return false
+            runState.value = Run(snapshot)
+        }
+        AppScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val result = try {
+                restore(app, snapshot) { step ->
+                    synchronized(runState) { runState.value?.let { runState.value = it.copy(reached = it.reached + step) } }
+                }
+            } catch (e: Throwable) {
+                runCatching { CrashLog.record(app, e) }
+                RestoreResult.Failed
+            }
+            if (result is RestoreResult.Ok) runCatching { KhataDatabase.get(app).openHelper.writableDatabase }
+            synchronized(runState) { runState.value?.let { runState.value = it.copy(result = result) } }
+        }
+        return true
+    }
+
+    /** The owner has read how the restore in [run] ended: the next one may start. */
+    fun runSeen() {
+        synchronized(runState) { if (runState.value?.result != null) runState.value = null }
+    }
+
     /**
      * Put the ledger back to the day this snapshot was taken.
      *
@@ -114,8 +181,27 @@ object Snapshots {
      *    not deleted, and only once the new file is ready ([SnapshotSwap]).
      * 4. Only then is the file replaced, and via a temp-and-rename so that a
      *    crash mid-copy leaves the old file intact rather than half of each.
+     *
+     * Steps 2 to 4 run with the book closed and its lock held, the whole copies included (2 Dec 2026: a design that
+     * moved them out of the lock was dropped after two reviews found ways for it to lose a write; data first). The
+     * main thread is kept off that lock by the screen instead: [startRestore] runs this on IO, behind a dialog that
+     * cannot be dismissed. Every copy is written out to the disk before it is renamed into a name ([SnapshotSwap.syncFile])
+     * and each folder after its rename ([syncDir]). One at a time ([restoreLock]): a second call while one runs is
+     * refused. [onStep] is told each [Step] from the restoring thread; it must only post.
      */
-    fun restore(context: Context, snapshot: Snapshot): RestoreResult {
+    fun restore(context: Context, snapshot: Snapshot, onStep: (Step) -> Unit = {}): RestoreResult {
+        if (!restoreLock.tryLock()) return RestoreResult.Failed
+        restoring = true
+        try {
+            return restoreAlone(context, snapshot, onStep)
+        } finally {
+            restoring = false
+            restoreLock.unlock()
+        }
+    }
+
+    /** [restore]'s work, with [restoreLock] held. */
+    private fun restoreAlone(context: Context, snapshot: Snapshot, onStep: (Step) -> Unit): RestoreResult {
         if (!snapshot.file.exists()) return RestoreResult.Failed
 
         if (!isHealthy(snapshot.file)) return RestoreResult.SnapshotUnhealthy
@@ -123,6 +209,7 @@ object Snapshots {
         // A copy a NEWER build wrote has a schema this build cannot open (Room has no downgrade): put in place it
         // would leave the book unopenable. Refused here, with the live book untouched.
         if (!canOpen(userVersionOf(snapshot.file))) return RestoreResult.Failed
+        onStep(Step.CHECKED)
 
         return try {
             val business = Businesses.active(context)
@@ -138,7 +225,13 @@ object Snapshots {
             // reopened the old file in between, and the screens then wrote to a file that was gone).
             // Live sync needs nothing more here: a copy whose log is behind what this phone already told
             // the computer is caught when it opens (LiveSync.check with LiveRunner.marks), and stops.
-            KhataDatabase.whileClosed { swapIn(live, dir, prefix, stamp, snapshot) }
+            val result = KhataDatabase.whileClosed { swapIn(live, dir, prefix, stamp, snapshot, onStep) }
+            if (result is RestoreResult.Ok) {
+                // The last rename made durable, outside the lock (a power cut must not bring the old name back).
+                syncDir(live.parentFile)
+                onStep(Step.REPLACED)
+            }
+            result
         } catch (e: Exception) {
             RestoreResult.Failed
         }
@@ -152,29 +245,54 @@ object Snapshots {
         for (snap in list(context)) {
             val tmp = File(live.parentFile, live.name + ".restoring")
             if (!foldedCopy(snap.file, tmp)) continue
-            File(live.parentFile, live.name + "-wal").delete()
-            File(live.parentFile, live.name + "-shm").delete()
-            if (tmp.renameTo(live)) return snap
+            // No log or hot journal of the book that was moved aside may meet the new one (L2: a "-journal" too).
+            for (side in SnapshotSwap.LOGS + "-shm") File(live.parentFile, live.name + side).delete()
+            if (tmp.renameTo(live)) { syncDir(live.parentFile); return snap }
             tmp.delete()
         }
         return null
     }
 
+    /**
+     * The folder's list of names written out to the storage (2 Dec 2026, the review of C2): a rename is durable only
+     * once its folder is synced. Never throws: a phone that refuses a folder's sync keeps the restore it has done.
+     */
+    private fun syncDir(dir: File?) {
+        if (dir == null) return
+        runCatching {
+            val fd = android.system.Os.open(dir.path, android.system.OsConstants.O_RDONLY, 0)
+            try {
+                android.system.Os.fsync(fd)
+            } finally {
+                android.system.Os.close(fd)
+            }
+        }
+    }
+
     /** The file swap itself, with the book closed ([restore]'s steps 2 to 4). */
-    private fun swapIn(live: File, dir: File, prefix: String, stamp: String, snapshot: Snapshot): RestoreResult {
+    private fun swapIn(live: File, dir: File, prefix: String, stamp: String, snapshot: Snapshot, onStep: (Step) -> Unit): RestoreResult {
         // The ledger as it stands, kept before it is replaced. No copy, no restore.
         if (live.exists()) {
             var keep = File(dir, "$prefix$stamp.db")
             // Never over another copy, and never over the one being restored (22 Oct 2026, the review).
             var n = 1
             while (keep.exists() || keep.path == snapshot.file.path) { keep = File(dir, "$prefix$stamp-$n.db"); n++ }
+            // A log the close could not fold in (or a hot journal, L2) goes with it, so the kept copy opens whole. Written
+            // out first, before the copy takes its name: a kept name never stands without its log.
+            val logs = SnapshotSwap.LOGS.map { File(live.path + it) to File(keep.path + it) }
+                .filter { (log, _) -> log.isFile && log.length() > 0 }
+            for ((log, to) in logs) {
+                log.inputStream().use { i -> to.outputStream().use { o -> i.copyTo(o) } }
+                SnapshotSwap.syncFile(to)
+            }
             val keepTmp = File(keep.path + ".tmp")
             live.inputStream().use { i -> keepTmp.outputStream().use { o -> i.copyTo(o) } }
-            if (!keepTmp.renameTo(keep)) { keepTmp.delete(); return RestoreResult.Failed }
-            // A log the close could not fold in goes with it, so the kept copy opens whole.
-            val wal = File(live.parentFile, live.name + "-wal")
-            if (wal.isFile && wal.length() > 0) wal.inputStream().use { i -> File(keep.path + "-wal").outputStream().use { o -> i.copyTo(o) } }
+            SnapshotSwap.syncFile(keepTmp)
+            if (!keepTmp.renameTo(keep)) { keepTmp.delete(); logs.forEach { it.second.delete() }; return RestoreResult.Failed }
+            // The kept name is on the disk before the book is replaced: a power cut after the swap still finds it.
+            syncDir(dir)
         }
+        onStep(Step.KEPT)
 
         // What this book holds that no older day may take back (8 Nov 2026 review, M5): the owner's PIN keys,
         // the counter keys and Waris' secrets (the keys, the heirs, the removed list). Read before the swap.
@@ -201,7 +319,7 @@ object Snapshots {
     private fun readAccess(live: File): List<BookSetting> {
         if (!live.exists()) return emptyList()
         return try {
-            android.database.sqlite.SQLiteDatabase.openDatabase(live.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY).use { db ->
+            android.database.sqlite.SQLiteDatabase.openDatabase(live.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY, KEEP_ON_ERROR).use { db ->
                 db.rawQuery("SELECT `key`, value FROM book_settings", null).use { c ->
                     val out = ArrayList<BookSetting>()
                     while (c.moveToNext()) {
@@ -222,7 +340,7 @@ object Snapshots {
     private fun keepAccess(live: File, here: List<BookSetting>) {
         if (here.isEmpty()) return
         try {
-            android.database.sqlite.SQLiteDatabase.openDatabase(live.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE).use { db ->
+            android.database.sqlite.SQLiteDatabase.openDatabase(live.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE, KEEP_ON_ERROR).use { db ->
                 val copy = ArrayList<BookSetting>()
                 db.rawQuery("SELECT `key`, value FROM book_settings", null).use { c ->
                     while (c.moveToNext()) {
@@ -256,16 +374,19 @@ object Snapshots {
      */
     private fun foldedCopy(source: File, tmp: File): Boolean {
         val tmpWal = File(tmp.path + "-wal")
-        val tmpShm = File(tmp.path + "-shm")
-        fun clear() { tmpWal.delete(); tmpShm.delete() }
+        // The log, a rollback journal (L2: a hot one is rolled back into the copy as it opens, as SQLite would do for
+        // the book itself) and the index: none of an earlier run's may meet the new copy.
+        fun clear() { for (side in SnapshotSwap.LOGS + "-shm") File(tmp.path + side).delete() }
         return try {
             // A run killed here before leaves these: never let an old log meet the new copy.
             tmp.delete(); clear()
             source.inputStream().use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
-            val wal = File(source.path + "-wal")
-            if (wal.isFile && wal.length() > 0) wal.inputStream().use { i -> tmpWal.outputStream().use { o -> i.copyTo(o) } }
+            for (side in SnapshotSwap.LOGS) {
+                val log = File(source.path + side)
+                if (log.isFile && log.length() > 0) log.inputStream().use { i -> File(tmp.path + side).outputStream().use { o -> i.copyTo(o) } }
+            }
             val good = android.database.sqlite.SQLiteDatabase.openDatabase(
-                tmp.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE
+                tmp.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE, KEEP_ON_ERROR
             ).use { copy ->
                 copy.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() }
                 copy.rawQuery("PRAGMA quick_check", null).use { c -> c.moveToFirst() && c.getString(0).equals("ok", ignoreCase = true) }
@@ -274,12 +395,21 @@ object Snapshots {
             val folded = !tmpWal.exists() || tmpWal.length() == 0L
             clear()
             if (!good || !folded) { tmp.delete(); return false }
+            // Written out to the disk before the caller renames it into the book's place (2 Dec 2026, the review of C2).
+            SnapshotSwap.syncFile(tmp)
             true
         } catch (_: Exception) {
             tmp.delete(); clear()
             false
         }
     }
+
+    /**
+     * Android's own error handler DELETES a file it finds corrupt as it opens it. No open in a restore may do that to
+     * the book, the chosen copy or the folded copy (2 Dec 2026, the review of C2): a damaged file is reported by the
+     * open failing, and the restore stops with every file where it was.
+     */
+    private val KEEP_ON_ERROR = android.database.DatabaseErrorHandler { }
 
     /** Copies kept before a restore, per business; the oldest beyond this go. */
     private const val KEEP_BEFORE_RESTORE = 3
@@ -333,7 +463,7 @@ object Snapshots {
                 dir.listFiles { f -> mine.matches(f.name) }
                     ?.sortedByDescending { it.name }
                     ?.drop(KEEP_BEFORE_RESTORE)
-                    ?.forEach { it.delete(); File(it.path + "-wal").delete(); File(it.path + "-shm").delete() }
+                    ?.forEach { it.delete(); File(it.path + "-wal").delete(); File(it.path + "-journal").delete(); File(it.path + "-shm").delete() }
             }
             true
         } catch (_: Exception) {
@@ -393,7 +523,7 @@ object Snapshots {
     /** The file's `PRAGMA user_version`, or -1 when it cannot be read. */
     private fun userVersionOf(file: File): Int = try {
         android.database.sqlite.SQLiteDatabase.openDatabase(
-            file.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY
+            file.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY, KEEP_ON_ERROR
         ).use { db -> db.version }
     } catch (e: Exception) {
         -1
@@ -403,7 +533,7 @@ object Snapshots {
     private fun isHealthy(file: File): Boolean = try {
         android.database.sqlite.SQLiteDatabase.openDatabase(
             file.absolutePath, null,
-            android.database.sqlite.SQLiteDatabase.OPEN_READONLY
+            android.database.sqlite.SQLiteDatabase.OPEN_READONLY, KEEP_ON_ERROR
         ).use { db ->
             db.rawQuery("PRAGMA integrity_check", null).use { c ->
                 c.moveToFirst() && c.getString(0).equals("ok", ignoreCase = true)
