@@ -1,6 +1,6 @@
 # Decision log (index)
 
-One row for every decision D1–D44 (D1–D21 from plan v1, Marhala 12; later rows added as decided). This file only points: the decision's words are in the file
+One row for every decision D1–D46 (D1–D21 from plan v1, Marhala 12; later rows added as decided). This file only points: the decision's words are in the file
 named in "Recorded in", which stays the record and is not changed here. "Phase" is the Hudhud master plan's phase
 (`docs/hudhud-master-plan-v1.md`) the decision governs: *(stated)* where the decision or the plan names it, *(read)* where
 it is read from what the decision governs and the plan's phase table. `python3 scripts/hudhud_manifest.py --check` fails when a
@@ -55,3 +55,5 @@ report revenue") are a separate list that happens to share the letter; they are 
 | D42 | 1 Dec 2026 | Owner confirmed D39 (Test A2), test-a decision 5 (script_mismatch separate file) and the pairs rule (pair rows always Claude-input). | docs/decisions-01dec2026.md | 0 *(read)* |
 | D43 | 2 Dec 2026 | One sealed front-door exam: blueprint F is the sealed set; WS1's stress set is the open DEV set (tuning, ABSTAIN margin), F is leak-checked against it and against the owner's real complaints. REVOCABLE BY THE OWNER. | docs/decisions-01dec2026.md; docs/exam-blueprint-F.md | 0 *(read)* |
 | D44 | 2 Dec 2026 | Front door: "Ali Raza 500" asks the side first; "salaam Ali bhai" opens Ali (G7); "ustad kitne paise dene hain" gives the shop's total to give (M4); "شکریہ رفیق" is thanks, no account opened. | docs/decisions-02dec2026.md | P1 *(stated)* |
+| D45 | 2 Dec 2026 | Anthropic support's answer accepted: Claude sentences only as input to the classifier, all 67 meanings; never labels, never sealed, no generative assistant trained on them. | docs/decisions-02dec2026.md | P0-P2 *(stated)* |
+| D46 | 2 Dec 2026 | O3: a cashier sees only the asked customer's balance; exam gold uses the shopkeeper's side (I gave / I got); sealed exams use an invented fixture book, never real shop data. | docs/decisions-02dec2026.md | P0-P1 *(stated)* |

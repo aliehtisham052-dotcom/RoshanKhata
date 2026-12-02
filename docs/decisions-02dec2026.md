@@ -18,3 +18,6 @@ recommendation every time). Words below are the questions as asked and the answe
 
 Phase: P1 (front door). The Anthropic-support acceptance line that was earlier called "pending D44" takes the next free id
 when the owner gives it.
+
+| D45 | **Anthropic support's answer accepted (D25(d) accept line).** The owner, 14:22 on 2 Dec 2026: "Fin ka jawab manzoor: Claude ke jumle sirf input ke taur par, saare groups mein". Claude-written sentences are used only as INPUT for the meaning classifier across all 67 meanings; they are never labels or targets and never in a sealed set; no generative assistant is trained on Claude text (Fin Q2 = no). Evidence: `docs/evidence-anthropic-fin-chat-02dec2026.md`. |
+| D46 | **Three exam and permission rules** (the owner, 14:22, each the recommendation): (1) O3 — a cashier asking Hudhud sees only that one customer's balance (needed to collect); never the shop's totals, profit or private notes. (2) Exam gold writes the money side from the shopkeeper's view, as the khata's "I gave / I got" ("Ali ne 500 diye" = I got). (3) Sealed exams are written against an invented fixture book with deliberately hard names and products (Rafique/Rafiq, Theekedar); the owner's real shop data never enters a test. |
