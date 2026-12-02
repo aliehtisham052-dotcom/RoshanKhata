@@ -103,8 +103,8 @@ class HudhudPartyBalanceGateTest {
 
     /** Two customers (one owes the shop, the shop owes the other) and one product with a cost. */
     private suspend fun seed(dao: KhataDao): Ids {
-        val ali = dao.insertParty(Party(name = "Gate Test Ali", phone = "0300 0000011", createdAt = now - 90 * DAY))
-        val asad = dao.insertParty(Party(name = "Gate Test Asad", phone = "0300 0000012", createdAt = now - 90 * DAY))
+        val ali = dao.insertParty(Party(name = "Gate Test Ali", phone = "0300 0000008", createdAt = now - 90 * DAY))
+        val asad = dao.insertParty(Party(name = "Gate Test Asad", phone = "0300 0000009", createdAt = now - 90 * DAY))
         dao.insertEntryWithItems(LedgerEntry(partyId = ali, amount = 700.0, isGiven = true, entryNumber = "", timestamp = now - 60_000L), emptyList())
         dao.insertEntryWithItems(
             LedgerEntry(partyId = asad, amount = 300.0, isGiven = false, entryNumber = "", timestamp = now - 90_000L, paymentMethod = PaymentMethod.CASH),
