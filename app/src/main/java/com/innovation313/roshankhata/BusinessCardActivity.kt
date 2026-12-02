@@ -107,6 +107,11 @@ class BusinessCardActivity : BaseActivity() {
 
         // Prefill from what the app already knows, then whatever was last typed
         // here. The business name is shared with statements via BusinessProfile.
+        // Read here, on the main thread, on purpose (3 Dec 2026, BC-633): these values ARE the first frame — the
+        // card's language, the boxes, the switches and the design — and a form drawn blank and then filled would
+        // jump and would fire its watchers. The disk work is the first open of this file in the process (one stat
+        // of shared_prefs, then its load; the StrictMode watch: 1 case). The way to take it off the main thread
+        // without changing the first frame is to open this file in RoshanKhataApp's warmPrefs (outside this change).
         val prefs = applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
         cardLang = CardLanguage.of(prefs.getString(KEY_LANG, null)) ?: defaultLanguage()
         loading = true

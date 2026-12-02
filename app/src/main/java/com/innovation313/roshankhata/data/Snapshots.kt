@@ -59,7 +59,11 @@ object Snapshots {
      * Reads names only. Deliberately touches neither Room nor the database
      * file, so this still answers when the database is the thing that is
      * broken — which is the day it matters.
+     *
+     * Disk work (the open shop's preferences, the folder's listing, each file's size): for a worker thread (3 Dec
+     * 2026, BC-630; the screen reads it on IO through LatestRender). It takes no lock, as before.
      */
+    @androidx.annotation.WorkerThread
     fun list(context: Context): List<Snapshot> {
         val business = Businesses.active(context)
         val prefix = if (business.id == 1L) "khata-" else "khata-b${business.id}-"
@@ -240,7 +244,11 @@ object Snapshots {
     /**
      * A damaged book was moved aside and [live] is not there (8 Nov 2026 review, C3, [BookRecovery]): the
      * newest copy that folds whole and passes its check is put in its place. Null when no copy is usable.
+     * Disk work (whole copies folded and renamed): meant for a worker thread — it runs inside KhataDatabase.get's
+     * rebuild, which a screen on the main thread waits for through KhataDatabase.opened (the C2 follow-up). Marked
+     * 3 Dec 2026 (BC-630) because it reads [list]; nothing in it changed.
      */
+    @androidx.annotation.WorkerThread
     fun rebuildMissingBook(context: Context, live: File): Snapshot? {
         for (snap in list(context)) {
             val tmp = File(live.parentFile, live.name + ".restoring")

@@ -3,7 +3,8 @@
 a speech engine call moved back to the main thread, a helper that calls the engine called off the line, an engine call
 put in an answer (which runs on main), a new file making its own engine, a sleep, a commit(), a startup preference file
 opened on a screen's own context or left out of the app's warm-up (BC-608), a picture encoded or decoded or a picture
-keeper's worker function called on the main thread (BC-615) — is caught. Works on a copy
+keeper's worker function called on the main thread (BC-615), a file helper called or a raw file call made on the main
+thread, or a first-frame read left without its reason (BC-630..BC-633) — is caught. Works on a copy
 of the files in a temporary folder; the repository is never touched.
 
     python3 -I scripts/test_check_main_thread.py     # exit 1 and a line per test that failed
@@ -23,6 +24,7 @@ FILES = ([P + "ui/HudhudVoice.kt", P + "PaymentVoice.kt", P + "ui/SpeechLine.kt"
          + sorted(set(cmt.WORKERS.values()))
          + [P + "BusinessSettingsActivity.kt", P + "ui/StampMoment.kt", P + "ui/KeptPhoto.kt", P + "ui/SettledCelebration.kt",
             P + "data/EntrySignature.kt", P + "data/PdfBranding.kt", P + "PartyDetailActivity.kt", P + "EntryDetailActivity.kt", P + "ui/PartyAdapter.kt"])
+FILES += sorted(cmt.DISK_WORKERS) + [rel for rel, _ in cmt.DISK_SCOPES] + [rel for rel, _ in cmt.FIRST_FRAME_READS]
 FILES = list(dict.fromkeys(FILES))
 
 
@@ -135,6 +137,65 @@ IMAGE_PLANTS = [
     ("the photo's loader no longer marked for worker threads", P + "data/PartyPhoto.kt",
      "    @WorkerThread\n    fun load(", "    fun load(", "[load] encodes or decodes"),
 ]
+
+
+# BC-630..BC-633 (disk_off_main): (what, file, old, new, the words the fault must carry)
+DISK_PLANTS = [
+    ("the daily copies listed on the main thread again", P + "SnapshotsActivity.kt",
+     "listing.show(compute = { Snapshots.list(app) }) { items ->", "run { val items = Snapshots.list(app)",
+     "calls Snapshots.list"),
+    ("Snapshots.list no longer marked for a worker", P + "data/Snapshots.kt",
+     "    @androidx.annotation.WorkerThread\n    fun list(", "    fun list(", "list reads or makes files but is not marked"),
+    ("a new main-thread helper in Snapshots that lists the copies", P + "data/Snapshots.kt",
+     "    sealed class RestoreResult {", "    fun count(context: Context) = list(context).size\n\n    sealed class RestoreResult {",
+     "[count] calls list"),
+    ("the hero's picture file found on the main thread", P + "PosterActivity.kt",
+     "            val (file, kept) = if (clock) null to null else withContext(Dispatchers.IO) {\n"
+     "                val f = shotFile(key, moving, w, h)",
+     "            val f0 = shotFile(key, moving, w, h)\n"
+     "            val (file, kept) = if (clock) null to null else withContext(Dispatchers.IO) {\n"
+     "                val f = f0", "calls shotFile"),
+    ("the hero's folder made on the main thread", P + "PosterActivity.kt",
+     "            val (file, kept) = if (clock)", "            shotDir().mkdirs()\n            val (file, kept) = if (clock)",
+     "touches the disk (mkdirs()"),
+    ("shotFile no longer marked for a worker", P + "PosterActivity.kt",
+     "    @androidx.annotation.WorkerThread\n    private fun shotFile(", "    private fun shotFile(",
+     "shotFile reads or makes files but is not marked"),
+    ("the PDF's path checked on the main thread again", P + "PdfPreviewActivity.kt",
+     "if (path == null) {", "if (path == null || !File(path).isFile) {", "touches the disk (isFile"),
+    ("the PDF's cache folder read on the main thread", P + "PdfPreviewActivity.kt",
+     "        tvPage = findViewById(R.id.tvPreviewPage)\n",
+     "        tvPage = findViewById(R.id.tvPreviewPage)\n        val inCache = cacheDir.canonicalPath\n",
+     "touches the disk (cacheDir"),
+    ("the path check called outside IO", P + "PdfPreviewActivity.kt",
+     "val checked = withContext(Dispatchers.IO) { ownCacheFile(path) }", "val checked = ownCacheFile(path)",
+     "calls ownCacheFile"),
+    ("a first-frame read left on main without its reason", P + "data/InvoiceFeatureSettings.kt",
+     "(3 Dec 2026, BC-633)", "(3 Dec 2026)", "must say why in the code (BC-633)"),
+    ("a first-frame read moved but still listed", P + "BusinessCardActivity.kt",
+     "        val prefs = applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)",
+     "        val prefs = cardPrefs()", "its first-frame read is gone"),
+]
+
+
+def disk_checks(tmp, failed):
+    for name, rel, old, new, says in DISK_PLANTS:
+        copy_tree(tmp)
+        plant(tmp, rel, old, new)
+        faults = cmt.disk_off_main(tmp)
+        if not any(says in f for f in faults):
+            failed.append(f"not caught: {name} (faults: {faults})")
+    # A comment or a string that names the calls is not a call; the real tree and a clean copy pass.
+    copy_tree(tmp)
+    plant(tmp, P + "SnapshotsActivity.kt", "        val app = applicationContext\n",
+          "        val app = applicationContext\n        // Snapshots.list(this) and file.isFile said in a comment\n"
+          "        val words = \"Snapshots.list(app) cacheDir.canonicalPath\"\n")
+    plant(tmp, P + "PdfPreviewActivity.kt", "        if (path == null) {",
+          "        // File(path).isFile, cacheDir and ownCacheFile(path) said in a comment\n        if (path == null) {")
+    if cmt.disk_off_main(tmp):
+        failed.append("a comment or a string was taken for disk work: " + "; ".join(cmt.disk_off_main(tmp)))
+    if cmt.disk_off_main(ROOT):
+        failed.append("the real tree has disk work on the main thread: " + "; ".join(cmt.disk_off_main(ROOT)))
 
 
 def image_checks(tmp, failed):
@@ -263,6 +324,7 @@ def main():
             failed.append("not caught: an `app` that is any context the caller gave")
         other.unlink()
         image_checks(tmp, failed)
+        disk_checks(tmp, failed)
         copy_tree(tmp)
         # The older two checks still catch theirs.
         sleeper = tmp / (P + "ui/Sleeper.kt")
@@ -277,7 +339,7 @@ def main():
         print("FAIL " + f)
     if failed:
         sys.exit(1)
-    print(f"test_check_main_thread: OK ({len(PLANTS) + len(PREF_PLANTS) + len(IMAGE_PLANTS) + 12} planted faults caught; a comment, the real "
+    print(f"test_check_main_thread: OK ({len(PLANTS) + len(PREF_PLANTS) + len(IMAGE_PLANTS) + len(DISK_PLANTS) + 12} planted faults caught; a comment, the real "
           f"tree and a clean copy pass)")
 
 

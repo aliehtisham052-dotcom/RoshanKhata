@@ -102,25 +102,15 @@ class PdfPreviewActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
         val path = intent.getStringExtra(EXTRA_PATH)
-        // Only a file of this app's own cache: the path came from inside the app, but it is checked all the same.
-        val f = path?.let { File(it) }
-        if (f == null || !f.isFile || !f.canonicalPath.startsWith(cacheDir.canonicalPath)) {
+        if (path == null) {
             finish()
             return
         }
-        file = f
         findViewById<TextView>(R.id.tvPreviewTitle).text =
             intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotBlank() } ?: getString(R.string.pdf_preview)
         tvPage = findViewById(R.id.tvPreviewPage)
 
         findViewById<View>(R.id.btnPreviewBack).setOnClickListener { finish() }
-        findViewById<View>(R.id.btnPreviewShare).setOnClickListener { PdfShare.shareDirect(this, file) }
-        findViewById<View>(R.id.btnPreviewMore).setOnClickListener { anchor ->
-            android.widget.PopupMenu(this, anchor).apply {
-                menu.add(0, 1, 0, R.string.pdf_open_other)
-                setOnMenuItemClickListener { PdfShare.openElsewhere(this@PdfPreviewActivity, file); true }
-            }.show()
-        }
 
         rv = findViewById(R.id.rvPages)
         val lm = LinearLayoutManager(this)
@@ -130,6 +120,23 @@ class PdfPreviewActivity : BaseActivity() {
         })
 
         lifecycleScope.launch {
+            // Only a file of this app's own cache: the path came from inside the app, but it is checked all the same —
+            // on IO (3 Dec 2026, BC-631: `isFile` and the two canonical paths are disk reads; the StrictMode watch found
+            // them in onCreate). A path that fails the check closes the screen as before, before anything of the file
+            // is opened; Share and "open in another app" are given the file only once it passed.
+            val checked = withContext(Dispatchers.IO) { ownCacheFile(path) }
+            if (checked == null) {
+                finish()
+                return@launch
+            }
+            file = checked
+            findViewById<View>(R.id.btnPreviewShare).setOnClickListener { PdfShare.shareDirect(this@PdfPreviewActivity, file) }
+            findViewById<View>(R.id.btnPreviewMore).setOnClickListener { anchor ->
+                android.widget.PopupMenu(this@PdfPreviewActivity, anchor).apply {
+                    menu.add(0, 1, 0, R.string.pdf_open_other)
+                    setOnMenuItemClickListener { PdfShare.openElsewhere(this@PdfPreviewActivity, file); true }
+                }.show()
+            }
             val opened = withContext(Dispatchers.IO) {
                 runCatching {
                     val d = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
@@ -162,6 +169,13 @@ class PdfPreviewActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    /** [path] as a file of this app's own cache, or null (not a file, or outside the cache). Disk reads: on IO. */
+    @androidx.annotation.WorkerThread
+    private fun ownCacheFile(path: String): File? {
+        val f = File(path)
+        return f.takeIf { it.isFile && it.canonicalPath.startsWith(cacheDir.canonicalPath) }
     }
 
     /** Plays the waiting seal once [position], the last page, shows its drawing. */

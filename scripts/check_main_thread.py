@@ -51,6 +51,16 @@
       PNG compress or a decode is tens to hundreds of ms on a low-end phone; written in a click handler or a screen's
       start it held the main thread (the stamp's decode as a PDF opened; the profile's pictures as they were removed).
 
+  disk_off_main (3 Dec 2026, the StrictMode watch's lows, BC-630..BC-633): a function that reads or makes files and is
+      marked `@WorkerThread` in DISK_WORKERS (Snapshots.list; PosterActivity's shotFile, which makes its folder;
+      PdfPreviewActivity's ownCacheFile, the path check) must stay marked, and every call to it is in work handed off
+      the main thread (as images_off_main reads it: withContext(IO|Default), AppScope, a LatestRender's `compute = { }`,
+      ...) or in another @WorkerThread function. In the functions of DISK_SCOPES (the screens' own code that used to do
+      it inline) no raw file call (`isFile`, `canonicalPath`, `exists()`, `mkdirs()`, `listFiles()`, `length()`,
+      `lastModified()`, `cacheDir`, `filesDir`) is outside such work. FIRST_FRAME_READS lists the disk reads kept on the
+      main thread on purpose, because they decide a screen's first frame: each must still be where it is listed and
+      carry its BC-633 reason in the code, so a moved or removed one is taken off the list, never left to rot.
+
   A comment line, an import line and a string that only mentions the word are not hits. The function is
   the nearest `fun` above the hit; a hit before any is "<top>".
 
@@ -584,17 +594,131 @@ def images_off_main(root=ROOT, workers=None, picture_work=None, worker_calls=Non
     return faults
 
 
+# disk_off_main: file -> the @WorkerThread functions in it that read or make files (they must stay marked).
+DISK_WORKERS = {
+    P + "data/Snapshots.kt": ["list"],
+    P + "PosterActivity.kt": ["shotFile"],
+    P + "PdfPreviewActivity.kt": ["ownCacheFile"],
+}
+# Objects whose DISK_WORKERS functions other files call qualified (`Snapshots.list(`).
+DISK_OWNERS = {"Snapshots": P + "data/Snapshots.kt"}
+# (file, function): screen code that did file work inline; none of it outside work handed off the main thread.
+DISK_SCOPES = [
+    (P + "PdfPreviewActivity.kt", "onCreate"),
+    (P + "SnapshotsActivity.kt", "refresh"),
+    (P + "PosterActivity.kt", "heroShot"),
+]
+DISK_CALL = re.compile(r"\.(?:isFile|isDirectory|canonicalPath|canonicalFile)\b|"
+                       r"\.(?:exists|mkdirs|mkdir|listFiles|length|lastModified)\(\)|\bcacheDir\b|\bfilesDir\b")
+# (file, function) -> (the read's own code, why a disk read stays on the main thread there: it decides the first frame).
+FIRST_FRAME_READS = {
+    (P + "BusinessCardActivity.kt", "onCreate"):
+        ("val prefs = applicationContext.getSharedPreferences(",
+         "the card's language, boxes, switches and design are the first frame; the file's first open in the process "
+         "(1 case in the watch); the fix that keeps the frame is RoshanKhataApp's warmPrefs"),
+    (P + "data/InvoiceFeatureSettings.kt", "prefs"):
+        ("(context.applicationContext ?: context).getSharedPreferences(",
+         "the invoice editor's Due date and More options are on its first frame or not; the file's first open "
+         "(1 case); the fix that keeps the frame is RoshanKhataApp's warmPrefs"),
+}
+
+
+def disk_off_main(root=ROOT, workers=None, owners=None, scopes=None, first_frame=None):
+    workers = DISK_WORKERS if workers is None else workers
+    owners = DISK_OWNERS if owners is None else owners
+    scopes = DISK_SCOPES if scopes is None else scopes
+    first_frame = FIRST_FRAME_READS if first_frame is None else first_frame
+    faults = []
+    texts = {}
+
+    def read(rel):
+        if rel not in texts:
+            path = root / rel
+            raw = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
+            texts[rel] = (raw, code_only(raw) if raw is not None else None)
+        return texts[rel]
+
+    def check_call(rel, raw, text, spans, at, what):
+        if any(a <= at < b for a, b in spans):
+            return
+        fn, marked = _fun_at(text, at)
+        if marked:
+            return
+        n = raw[:at].count("\n") + 1
+        faults.append(f"{rel}:{n} [{fn}] calls {what} (@WorkerThread: it reads or makes files) outside work handed off "
+                      f"the main thread; call it inside withContext(Dispatchers.IO), a LatestRender's compute = {{ }}, "
+                      f"or from another @WorkerThread function")
+
+    for rel, names in workers.items():
+        raw, text = read(rel)
+        if raw is None:
+            faults.append(f"{rel}: listed in DISK_WORKERS but not found; read check_main_thread.py again")
+            continue
+        marked = worker_functions(root, rel) or set()
+        for name in names:
+            if not re.search(r"\bfun\s+%s\(" % re.escape(name), text):
+                faults.append(f"{rel}: {name} not found; read DISK_WORKERS again")
+            elif name not in marked:
+                faults.append(f"{rel}: {name} reads or makes files but is not marked @WorkerThread: a caller on the "
+                              f"main thread would not be caught")
+        # The file's own calls (a private helper is called unqualified).
+        spans = _spans(text)
+        for name in names:
+            for m in re.finditer(r"(?<![\w.])%s\(" % re.escape(name), text):
+                if re.search(r"\bfun\s+$", text[max(0, m.start() - 12):m.start()]):
+                    continue
+                check_call(rel, raw, text, spans, m.start(), name)
+    call = re.compile(r"\b(%s)\.(\w+)\(" % "|".join(re.escape(o) for o in owners)) if owners else None
+    if call is not None:
+        for path in sorted((root / SRC).rglob("*.kt")):
+            rel = path.relative_to(root).as_posix()
+            raw, text = read(rel)
+            spans = None
+            for m in call.finditer(text):
+                own = owners[m.group(1)]
+                if rel == own or m.group(2) not in workers.get(own, []):
+                    continue
+                if spans is None:
+                    spans = _spans(text)
+                check_call(rel, raw, text, spans, m.start(), f"{m.group(1)}.{m.group(2)}")
+    for rel, fn in scopes:
+        raw, text = read(rel)
+        span = fun_span(text, fn) if text is not None else None
+        if span is None:
+            faults.append(f"{rel}: {fn} not found; read DISK_SCOPES again")
+            continue
+        spans = _spans(text)
+        for m in DISK_CALL.finditer(text, span[0], span[1]):
+            if any(a <= m.start() < b for a, b in spans):
+                continue
+            n = raw[:m.start()].count("\n") + 1
+            faults.append(f"{rel}:{n} [{fn}] touches the disk ({m.group(0).strip('.')}) on the main thread: move it into "
+                          f"the IO work beside it (the StrictMode watch's class, BC-630..BC-632)")
+    for (rel, fn), (needle, why) in first_frame.items():
+        raw, text = read(rel)
+        span = fun_span(text, fn) if text is not None else None
+        if span is None:
+            faults.append(f"{rel}: {fn} not found; take it out of FIRST_FRAME_READS or read it again")
+            continue
+        if needle not in text[span[0]:span[1]]:
+            faults.append(f"{rel} [{fn}]: its first-frame read is gone; take it out of FIRST_FRAME_READS")
+        if "BC-633" not in raw[span[0]:span[1]]:
+            faults.append(f"{rel} [{fn}]: a disk read kept on the main thread must say why in the code (BC-633): {why}")
+    return faults
+
+
 def main():
     listing = "--list" in sys.argv
     faults = (no_blocking_waits(listing=listing) + timed_waits(listing=listing) + commits_listed(listing=listing)
-              + speech_on_line() + prefs_on_app_context() + images_off_main(listing=listing))
+              + speech_on_line() + prefs_on_app_context() + images_off_main(listing=listing) + disk_off_main())
     for f in faults:
         print("FAIL " + f)
     if faults:
         sys.exit(1)
     print("main thread: every runBlocking, sleep and commit() in app/src/main is an allowed one, with its reason; "
           "every timed wait on a thread is a listed one; every speech engine call is on its speech line; the startup preference files are opened on the app's context "
-          "and warmed off the main thread; every picture encode/decode and every picture keeper's worker call is off the main thread")
+          "and warmed off the main thread; every picture encode/decode and every picture keeper's worker call is off the main thread; the file helpers of "
+          "DISK_WORKERS are called off it, and the disk reads kept on it are listed with their reason")
 
 
 if __name__ == "__main__":

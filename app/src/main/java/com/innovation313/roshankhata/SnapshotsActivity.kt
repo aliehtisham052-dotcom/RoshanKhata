@@ -54,10 +54,28 @@ class SnapshotsActivity : BaseActivity() {
         watchRestore()
     }
 
+    /**
+     * The daily copies' list, read off the main thread (3 Dec 2026, BC-630): Snapshots.list asks for the open shop
+     * (preferences), lists the folder and reads each file's size — the StrictMode watch's DiskRead in 8 cases. It is
+     * read on IO through LatestRender (the newest asking only, shown on the main thread, nothing once the screen is
+     * gone) and shown exactly as before: the same rows, the empty words only when there is none. Until it comes (a few
+     * ms) the screen shows its header and neither rows nor the empty words, which the layout already hides.
+     *
+     * The restore's order is untouched: the list takes no lock and never did (it reads names only, Snapshots.list), a
+     * row takes no tap while a restore runs or its end waits to be read (the adapter's guard, read at the tap), and
+     * the list after a restore that did not replace the book ([afterRun]) is asked only once Snapshots.run holds the
+     * end, which Snapshots.startRestore sets after restore() has returned, every file renamed.
+     */
+    private val listing by lazy {
+        com.innovation313.roshankhata.ui.LatestRender(lifecycleScope, kotlinx.coroutines.Dispatchers.IO)
+    }
+
     private fun refresh() {
-        val items = Snapshots.list(this)
-        adapter.submit(items)
-        empty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+        val app = applicationContext
+        listing.show(compute = { Snapshots.list(app) }) { items ->
+            adapter.submit(items)
+            empty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+        }
     }
 
     private fun confirm(snapshot: Snapshots.Snapshot) {

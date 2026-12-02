@@ -1711,10 +1711,14 @@ class PosterActivity : BaseActivity() {
             val scale = shotScale()
             val w = (hero.rect.width() * scale).toInt().coerceAtLeast(2)
             val h = (hero.rect.height() * scale).toInt().coerceAtLeast(2)
-            val file = if (clock) null else shotFile(key, moving, w, h)
-            var picture: Bitmap? = file?.let { f ->
-                withContext(Dispatchers.IO) { try { if (f.exists()) BitmapFactory.decodeFile(f.path) else null } catch (e: Exception) { null } }
+            // The kept picture's name and its folder (made if missing: shotFile's mkdirs, and cacheDir checks its own
+            // folder) are found on IO with the read itself (3 Dec 2026, BC-632: the StrictMode watch found shotFile's
+            // disk work on the main thread). The same file, the same picture; one hop instead of none plus one.
+            val (file, kept) = if (clock) null to null else withContext(Dispatchers.IO) {
+                val f = shotFile(key, moving, w, h)
+                f to (try { if (f.exists()) BitmapFactory.decodeFile(f.path) else null } catch (e: Exception) { null })
             }
+            var picture: Bitmap? = kept
             if (picture == null) {
                 var temp: HeroStage? = null
                 picture = try {
@@ -1750,7 +1754,11 @@ class PosterActivity : BaseActivity() {
 
     private fun shotDir() = File(cacheDir, "posters/hero")
 
-    /** Where a hero's picture is kept: by this build (a new build may draw it differently), its key and its size. */
+    /**
+     * Where a hero's picture is kept: by this build (a new build may draw it differently), its key and its size. Makes
+     * the folder, so for a worker thread (heroShot calls it inside withContext(Dispatchers.IO)).
+     */
+    @androidx.annotation.WorkerThread
     private fun shotFile(key: String, moving: Boolean, w: Int, h: Int): File {
         val id = java.security.MessageDigest.getInstance("SHA-1").digest("$key|$moving|${w}x$h".toByteArray())
             .joinToString("") { Integer.toHexString((it.toInt() and 0xff) + 0x100).substring(1) }.take(24)

@@ -29,6 +29,10 @@ object InvoiceFeatureSettings {
         // invoice offers is the shop's own habit, not the phone's — a
         // pesticide shop that charges no tax and a cloth shop that does can
         // now live on one phone without sharing one setting.
+        // Read on the main thread on purpose (3 Dec 2026, BC-633): the invoice editor's onCreate decides with it
+        // whether Due date and More options are on the first frame (a button appearing a frame later moves the
+        // form). The disk work is this file's first open in the process (the StrictMode watch: 1 case); warming it
+        // in RoshanKhataApp's warmPrefs is the fix that keeps the first frame (outside this change).
         (context.applicationContext ?: context).getSharedPreferences(PREFS + Businesses.suffix(context), Context.MODE_PRIVATE)
 
     fun discountEnabled(context: Context): Boolean = prefs(context).getBoolean(KEY_DISCOUNT, true)
