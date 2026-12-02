@@ -12,7 +12,7 @@ reading. VERIFIED as a gap: there is no kind stage today (`docs/frontdoor-audit-
 owner_1000 rows accept answers of more than one kind (C10). So the 92% / 81.3% / 79.5% figures do not measure kind choice
 (audit sect. 3). F measures it once, sealed, written by people who talk like shopkeepers. Plan R5 (`:166`) names this gap.
 
-## Relation to WS1 (needs the integrator's call)
+## Relation to WS1 (DECIDED: D43, 2 Dec 2026 — F is the one sealed front-door exam; WS1 is the DEV set)
 
 WS1 owns `docs/frontdoor-stress-blueprint.md` and, after G0, a human stress set "sealed like an exam" (plan `:53`). F and that set
 would measure the same thing. RECOMMENDATION (for WS0 to decide): F IS the sealed front-door exam; WS1's stress set is the open
