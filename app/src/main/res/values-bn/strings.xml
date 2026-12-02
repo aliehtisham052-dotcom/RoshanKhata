@@ -5031,4 +5031,12 @@
     <string name="audit_backup_files_protected">ব্যাকআপ ফাইল সুরক্ষিত করা হয়েছে (পাসওয়ার্ড দিয়ে)</string>
     <string name="hudhud_l_on">চালু</string>
     <string name="hudhud_l_off">বন্ধ</string>
+    <!-- The phone test pack (dev and debug APKs only; docs/phone-pack-02dec2026.md) -->
+    <string name="phone_pack_title">ফোনের গতি পরীক্ষা</string>
+    <string name="phone_pack_privacy">এই পরীক্ষা শুধু অ্যাপের ভেতরে লেখা বানানো বাক্য ব্যবহার করে। এটি আপনার কোনো ফাইল বা ডেটা পড়ে না এবং বাইরে কিছু পাঠায় না।</string>
+    <string name="phone_pack_start">পরীক্ষা শুরু করুন</string>
+    <string name="phone_pack_running">পরীক্ষা চলছে। এই স্ক্রিন খোলা রাখুন।</string>
+    <string name="phone_pack_copy">লেখা কপি করুন</string>
+    <string name="phone_pack_copied">কপি হয়েছে</string>
+    <string name="phone_pack_done">শেষ। লেখা কপি করুন চাপুন এবং চ্যাটে পেস্ট করুন।</string>
 </resources>

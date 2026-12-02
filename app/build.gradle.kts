@@ -195,6 +195,19 @@ android {
         }
     }
 
+    // The one-tap phone test pack (2 Dec 2026, docs/phone-pack-02dec2026.md): its screen and manifest entry live in
+    // app/src/devtools and are added to the dev APK (the owner's kmp-test / latest "Roshan Khata TEST") and the debug APK
+    // only. Release — the Play bundle — never gets this folder; scripts/check_phone_pack.py fails if it is added there or to
+    // main, and aab.yml looks for the pack inside the bundle itself.
+    sourceSets {
+        for (withPack in listOf("dev", "debug")) {
+            maybeCreate(withPack).apply {
+                java.srcDir("src/devtools/java")
+                manifest.srcFile("src/devtools/AndroidManifest.xml")
+            }
+        }
+    }
+
     buildFeatures {
         buildConfig = true
         viewBinding = true

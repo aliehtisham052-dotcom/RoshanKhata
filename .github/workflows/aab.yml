@@ -171,6 +171,13 @@ jobs:
           echo "## Signed AAB ready" >> $GITHUB_STEP_SUMMARY
           echo "Download it from the Artifacts section of this run." >> $GITHUB_STEP_SUMMARY
 
+      # The phone test pack (docs/phone-pack-02dec2026.md) belongs to the owner's test APK only. Proof from the bundle itself,
+      # not from the build file: no manifest entry, no screen code, no measuring loop.
+      - name: The phone test pack is not in the Play bundle
+        run: |
+          AAB=$(find app/build/outputs/bundle/release -name '*.aab' | head -1)
+          python3 scripts/check_phone_pack.py --bundle "$AAB" --expect absent
+
       - id: aab_up
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

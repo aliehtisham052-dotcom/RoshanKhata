@@ -4983,4 +4983,12 @@
     <string name="audit_backup_files_protected">Backup files mehfooz kar di gayin (password se)</string>
     <string name="hudhud_l_on">On</string>
     <string name="hudhud_l_off">Band</string>
+    <!-- The phone test pack (dev and debug APKs only; docs/phone-pack-02dec2026.md) -->
+    <string name="phone_pack_title">Phone ki raftaar ka test</string>
+    <string name="phone_pack_privacy">Yeh test sirf app ke andar likhe farzi jumle istemal karta hai. Yeh aap ki koi file ya data nahi parhta aur bahar kuch nahi bhejta.</string>
+    <string name="phone_pack_start">Test shuru karein</string>
+    <string name="phone_pack_running">Test chal raha hai. Yeh screen khuli rakhein.</string>
+    <string name="phone_pack_copy">Text copy karein</string>
+    <string name="phone_pack_copied">Copy ho gaya</string>
+    <string name="phone_pack_done">Mukammal. Text copy karein dabayein aur chat mein paste karein.</string>
 </resources>

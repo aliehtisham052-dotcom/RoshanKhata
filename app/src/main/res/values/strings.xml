@@ -5196,4 +5196,12 @@
     <string name="audit_backup_files_protected">Backup files set to protected (password)</string>
     <string name="hudhud_l_on">On</string>
     <string name="hudhud_l_off">Off</string>
+    <!-- The phone test pack (dev and debug APKs only; docs/phone-pack-02dec2026.md) -->
+    <string name="phone_pack_title">Phone speed test</string>
+    <string name="phone_pack_privacy">This test uses only invented sentences built into the app. It reads none of your files or data and sends nothing out.</string>
+    <string name="phone_pack_start">Start test</string>
+    <string name="phone_pack_running">Testing. Keep this screen open.</string>
+    <string name="phone_pack_copy">Copy text</string>
+    <string name="phone_pack_copied">Copied</string>
+    <string name="phone_pack_done">Done. Tap Copy text and paste the text in the chat.</string>
 </resources>

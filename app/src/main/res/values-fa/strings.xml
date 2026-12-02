@@ -5011,4 +5011,12 @@
     <string name="audit_backup_files_protected">فایل‌های پشتیبان محافظت شدند (با رمز عبور)</string>
     <string name="hudhud_l_on">روشن</string>
     <string name="hudhud_l_off">خاموش</string>
+    <!-- The phone test pack (dev and debug APKs only; docs/phone-pack-02dec2026.md) -->
+    <string name="phone_pack_title">آزمون سرعت گوشی</string>
+    <string name="phone_pack_privacy">این آزمون فقط از جمله‌های ساختگی درون برنامه استفاده می‌کند. هیچ فایل یا داده‌ای از شما را نمی‌خواند و چیزی به بیرون نمی‌فرستد.</string>
+    <string name="phone_pack_start">شروع آزمون</string>
+    <string name="phone_pack_running">آزمون در حال اجراست. این صفحه را باز نگه دارید.</string>
+    <string name="phone_pack_copy">کپی متن</string>
+    <string name="phone_pack_copied">کپی شد</string>
+    <string name="phone_pack_done">تمام شد. کپی متن را بزنید و متن را در گفتگو بچسبانید.</string>
 </resources>

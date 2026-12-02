@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The one-tap phone test pack (docs/phone-pack-02dec2026.md). app/build.gradle.kts sets this file as the manifest of the
+  dev and debug source sets only: the release build (the Play bundle) never merges it. No permission is asked for.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.innovation313.roshankhata.devtools.PhoneBudgetActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+    </application>
+</manifest>

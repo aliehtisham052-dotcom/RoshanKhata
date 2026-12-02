@@ -4983,4 +4983,12 @@
     <string name="audit_backup_files_protected">بیک اپ فائلیں محفوظ کر دی گئیں (پاس ورڈ سے)</string>
     <string name="hudhud_l_on">آن</string>
     <string name="hudhud_l_off">بند</string>
+    <!-- The phone test pack (dev and debug APKs only; docs/phone-pack-02dec2026.md) -->
+    <string name="phone_pack_title">فون کی رفتار کا ٹیسٹ</string>
+    <string name="phone_pack_privacy">یہ ٹیسٹ صرف ایپ کے اندر لکھے فرضی جملے استعمال کرتا ہے۔ یہ آپ کی کوئی فائل یا ڈیٹا نہیں پڑھتا اور باہر کچھ نہیں بھیجتا۔</string>
+    <string name="phone_pack_start">ٹیسٹ شروع کریں</string>
+    <string name="phone_pack_running">ٹیسٹ چل رہا ہے۔ یہ اسکرین کھلی رکھیں۔</string>
+    <string name="phone_pack_copy">متن کاپی کریں</string>
+    <string name="phone_pack_copied">کاپی ہو گیا</string>
+    <string name="phone_pack_done">مکمل۔ متن کاپی کریں دبائیں اور چیٹ میں پیسٹ کریں۔</string>
 </resources>

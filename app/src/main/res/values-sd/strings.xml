@@ -5011,4 +5011,12 @@
     <string name="audit_backup_files_protected">بيڪ اپ فائلون محفوظ ڪيون ويون (پاس ورڊ سان)</string>
     <string name="hudhud_l_on">آن</string>
     <string name="hudhud_l_off">بند</string>
+    <!-- The phone test pack (dev and debug APKs only; docs/phone-pack-02dec2026.md) -->
+    <string name="phone_pack_title">فون جي رفتار جو ٽيسٽ</string>
+    <string name="phone_pack_privacy">هي ٽيسٽ رڳو ايپ اندر لکيل فرضي جملا استعمال ڪري ٿو. هي اوهان جي ڪا به فائل يا ڊيٽا نٿو پڙهي ۽ ٻاهر ڪجهه به نٿو موڪلي.</string>
+    <string name="phone_pack_start">ٽيسٽ شروع ڪريو</string>
+    <string name="phone_pack_running">ٽيسٽ هلي رهيو آهي. هي اسڪرين کليل رکو.</string>
+    <string name="phone_pack_copy">متن ڪاپي ڪريو</string>
+    <string name="phone_pack_copied">ڪاپي ٿي ويو</string>
+    <string name="phone_pack_done">مڪمل. متن ڪاپي ڪريو دٻايو ۽ چيٽ ۾ پيسٽ ڪريو.</string>
 </resources>

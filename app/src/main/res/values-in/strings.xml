@@ -4956,4 +4956,12 @@
     <string name="audit_backup_files_protected">Berkas cadangan dilindungi (dengan kata sandi)</string>
     <string name="hudhud_l_on">Aktif</string>
     <string name="hudhud_l_off">Nonaktif</string>
+    <!-- The phone test pack (dev and debug APKs only; docs/phone-pack-02dec2026.md) -->
+    <string name="phone_pack_title">Tes kecepatan ponsel</string>
+    <string name="phone_pack_privacy">Tes ini hanya memakai kalimat karangan yang ada di dalam aplikasi. Tes ini tidak membaca file atau data Anda dan tidak mengirim apa pun keluar.</string>
+    <string name="phone_pack_start">Mulai tes</string>
+    <string name="phone_pack_running">Tes sedang berjalan. Biarkan layar ini terbuka.</string>
+    <string name="phone_pack_copy">Salin teks</string>
+    <string name="phone_pack_copied">Disalin</string>
+    <string name="phone_pack_done">Selesai. Ketuk Salin teks lalu tempel di obrolan.</string>
 </resources>

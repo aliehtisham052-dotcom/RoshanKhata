@@ -106,6 +106,10 @@ on:
       - 'docs/**'
       # The shared harness's file lists (scripts/shared_harness/run.sh --lists-only).
       - 'scripts/shared_harness/**'
+      - 'scripts/check_phone_pack.py'
+      - 'scripts/test_check_phone_pack.py'
+      - 'app/src/devtools/**'
+      - 'app/build.gradle.kts'
   pull_request:
     paths:
       - 'app/src/main/res/values*/strings.xml'
@@ -201,6 +205,10 @@ on:
       - 'docs/**'
       # The shared harness's file lists (scripts/shared_harness/run.sh --lists-only).
       - 'scripts/shared_harness/**'
+      - 'scripts/check_phone_pack.py'
+      - 'scripts/test_check_phone_pack.py'
+      - 'app/src/devtools/**'
+      - 'app/build.gradle.kts'
 
 jobs:
   parity:
@@ -306,6 +314,11 @@ jobs:
       # to run off the main thread (Play Console's ANR is 5 s of unanswered input).
       - name: No blocking wait on a path the main thread can reach
         run: python3 scripts/check_main_thread.py
+      # BC-489 (2 Dec 2026): the phone test pack (app/src/devtools) is wired into the dev and debug APKs only, never release
+      # or main, About opens it only by name behind DEV_TOOLS, and aab.yml / build.yml look inside the archives they build;
+      # the self-test plants each way the pack could reach the Play bundle in a copy and proves it is caught.
+      - name: The phone test pack stays out of the Play bundle
+        run: python3 scripts/check_phone_pack.py && python3 -I scripts/test_check_phone_pack.py
       # The 24 Nov 2026 master plan (section 10): one line per item, five statuses only, no VERIFIED COMPLETE or PARTIAL
       # without evidence that exists, the duplicate register as its own column. Names only, not a run (lesson 125).
       - name: The work status register is honest (every plan item, allowed statuses, evidence for a done)

@@ -271,6 +271,13 @@ jobs:
         if: success()
         run: python3 scripts/check_16kb.py out/RoshanKhata-latest.apk
 
+      # The phone test pack (docs/phone-pack-02dec2026.md) must be reachable in the owner's test APK. Reported, not blocking:
+      # a miss here must not hold back the APK itself (the Play bundle's own check in aab.yml is the blocking one).
+      - name: The phone test pack is in the dev APK
+        if: success()
+        continue-on-error: true
+        run: python3 scripts/check_phone_pack.py --bundle out/RoshanKhata-latest.apk --expect present
+
       # A kmp-* branch's Room schema files, for the publish job to put beside its APK (the Room plugin's
       # on-device test task expects app/schemas to exist in the repo, so they are checked in from there).
       - name: Upload Room schemas for the kmp-test release

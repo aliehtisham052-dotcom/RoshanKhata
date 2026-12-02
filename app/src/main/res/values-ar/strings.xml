@@ -5284,4 +5284,12 @@
     <string name="audit_backup_files_protected">تم جعل ملفات النسخ الاحتياطية محمية (بكلمة مرور)</string>
     <string name="hudhud_l_on">مُفعّل</string>
     <string name="hudhud_l_off">متوقف</string>
+    <!-- The phone test pack (dev and debug APKs only; docs/phone-pack-02dec2026.md) -->
+    <string name="phone_pack_title">اختبار سرعة الهاتف</string>
+    <string name="phone_pack_privacy">يستخدم هذا الاختبار فقط جملًا مختلقة مكتوبة داخل التطبيق. لا يقرأ أيًا من ملفاتك أو بياناتك ولا يرسل شيئًا إلى الخارج.</string>
+    <string name="phone_pack_start">ابدأ الاختبار</string>
+    <string name="phone_pack_running">الاختبار قيد التشغيل. أبقِ هذه الشاشة مفتوحة.</string>
+    <string name="phone_pack_copy">نسخ النص</string>
+    <string name="phone_pack_copied">تم النسخ</string>
+    <string name="phone_pack_done">انتهى. اضغط نسخ النص والصقه في المحادثة.</string>
 </resources>

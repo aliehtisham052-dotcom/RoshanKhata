@@ -80,11 +80,22 @@ class AboutActivity : BaseActivity() {
                 taps++
                 if (taps >= 7) {
                     taps = 0
+                    // The phone test pack first (2 Dec 2026): its screen is only in the dev and debug APKs (app/src/devtools),
+                    // so it is opened by name and the Play build, where this door does not exist, never refers to it.
+                    val tools = arrayOf(
+                        getString(R.string.phone_pack_title),
+                        "Seed big book (${com.innovation313.roshankhata.data.BigBook.CUSTOMERS} customers x ${com.innovation313.roshankhata.data.BigBook.ENTRIES_EACH} entries)",
+                        "Remove the seeded big book"
+                    )
                     com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                        .setTitle("Big book (debug)")
-                        .setMessage("Seed ${com.innovation313.roshankhata.data.BigBook.CUSTOMERS} customers x ${com.innovation313.roshankhata.data.BigBook.ENTRIES_EACH} entries, or remove the seeded ones?")
-                        .setPositiveButton("Seed") { _, _ -> bigBook(seed = true) }
-                        .setNegativeButton("Remove") { _, _ -> bigBook(seed = false) }
+                        .setTitle("Debug tools")
+                        .setItems(tools) { _, which ->
+                            when (which) {
+                                0 -> openPhonePack()
+                                1 -> bigBook(seed = true)
+                                else -> bigBook(seed = false)
+                            }
+                        }
                         .setNeutralButton(R.string.cancel, null)
                         .show()
                 }
@@ -106,6 +117,15 @@ class AboutActivity : BaseActivity() {
         }
     }
 
+    /** The phone test pack (dev and debug APKs only; docs/phone-pack-02dec2026.md). A build without it says so. */
+    private fun openPhonePack() {
+        try {
+            startActivity(Intent().setClassName(this, PHONE_PACK))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, "The phone test is not in this build", Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun openPrivacyPolicy() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
@@ -117,6 +137,9 @@ class AboutActivity : BaseActivity() {
     }
 
     companion object {
+        /** The pack's screen, by name: the class exists only in the dev and debug APKs (app/src/devtools). */
+        private const val PHONE_PACK = "com.innovation313.roshankhata.devtools.PhoneBudgetActivity"
+
         /**
          * Published from the repo's docs/ folder via GitHub Pages. Play requires
          * a policy at a stable, publicly reachable address; this is that address.
