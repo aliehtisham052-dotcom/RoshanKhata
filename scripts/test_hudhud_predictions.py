@@ -800,5 +800,142 @@ class ReviewFixesWS6(Base):
         self.assertFalse((Path(self.d) / "p.tsv").exists())
 
 
+# ---- The Kotlin exporter's contract files (2 Dec 2026): HudhudOutcomesExporterTest writes these bytes, this side reads them ----
+EXPORTER_RES = HERE.parent / "shared/src/desktopTest/resources/exporter"
+EXPORTER_KT = HERE.parent / "shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data/HudhudOutcomesExport.kt"
+FIXTURE_NAMES = {"-", "Ali Raza", "Bashir Ahmad", "Tariq Butt", "Hamid Khan", "Imran Shah", "Urea"}  # the fixture book's own names
+EXPORTER_DECISIONS = {
+    "OWNER": dict(F01="ACCEPT", F02="ACCEPT", F03="ACCEPT", F04="ACCEPT", F05="ACCEPT", F06="ACCEPT", F07="ACCEPT", F08="ACCEPT",
+                  F09="ACCEPT", F10="ACCEPT", F11="CLARIFY", F12="NONE", F13="ACCEPT", F14="ACCEPT", F15="REFUSE", F16="ACCEPT",
+                  F17="ACCEPT", F18="ACCEPT"),
+    "CASHIER": dict(F01="ACCEPT", F02="ACCEPT", F03="ACCEPT", F04="ACCEPT", F05="REFUSE", F06="REFUSE", F07="REFUSE", F08="ACCEPT",
+                    F09="ACCEPT", F10="ACCEPT", F11="CLARIFY", F12="REFUSE", F13="REFUSE", F14="REFUSE", F15="REFUSE", F16="ACCEPT",
+                    F17="ACCEPT", F18="ACCEPT"),
+}
+
+
+class ExporterContractFiles(Base):
+    """The exporter's two fixture files (owner, cashier) go through this converter and the evaluator exactly as an owner's run
+    would: the column contract is held on both sides (the Kotlin test holds the engine to the same bytes)."""
+
+    def copy(self, name, edit=None, as_name=None):
+        """The resource copied outside the repository (the converter refuses a path inside it), optionally edited."""
+        data = (EXPORTER_RES / name).read_bytes()
+        if edit:
+            data = edit(data)
+        return write(self.d, as_name or name, None, raw=data)
+
+    def kotlin_header(self):
+        import re
+        src = EXPORTER_KT.read_text(encoding="utf-8")
+        m = re.search(r"val HEADER: List<String> =\s*listOf\(([^)]*)\)", src)
+        self.assertIsNotNone(m, "HEADER not found in HudhudOutcomesExport.kt")
+        return re.findall(r'"([a-z_]+)"', m.group(1))
+
+    def test_the_files_have_the_kotlin_header_and_only_converter_columns(self):
+        head = self.kotlin_header()
+        self.assertEqual(head[:2], ["id", "outcome"])
+        self.assertEqual([c for c in head if c not in hp.REQUIRED + hp.OPTIONAL], [])
+        self.assertNotIn("sentence", head)
+        for name in ("outcomes-fixture-owner.tsv", "outcomes-fixture-cashier.tsv"):
+            lines = (EXPORTER_RES / name).read_text(encoding="utf-8").split("\n")
+            self.assertEqual(lines[0].split("\t"), head, name)
+            self.assertEqual(lines[-1], "", name)  # one "\n" after the last row
+            for line in lines[1:-1]:
+                cells = dict(zip(head, line.split("\t")))
+                self.assertIn(cells["person"], FIXTURE_NAMES, cells["id"])
+                self.assertIn(cells["product"], FIXTURE_NAMES, cells["id"])
+                for c in ("id", "outcome", "why", "meaning", "side", "amount", "wrote", "role", "figure_shown"):
+                    self.assertNotIn(" ", cells[c], (cells["id"], c))  # codes and digits only: no words of a sentence
+
+    def test_owner_file_converts_with_its_no_data_row_decided(self):
+        src = self.copy("outcomes-fixture-owner.tsv")
+        dst = Path(self.d) / "p.tsv"
+        code, _, err = run([str(src), str(dst)])
+        self.assertEqual(code, 2, "a NO_DATA row must need --no-data")
+        self.assertIn("NO_DATA", err)
+        self.assertFalse(dst.exists())
+        code, out, err = run([str(src), str(dst), "--no-data", "none"])
+        self.assertEqual(code, 0, err)
+        self.assertIn("rows per outcome: ACCEPT 11, CLARIFY 1, SAFE_GUESS 0, REFUSE 1, DRAFT 4, NO_DATA 1, ERROR 0\n", out)
+        self.assertIn("rows per decision: ACCEPT 15, CLARIFY 1, REFUSE 1, NONE 1\n", out)
+        self.assertIn("wrote column (kept on every row): YES 0, NO 18\n", out)
+        self.assertIn("role column (kept on every row): OWNER 18, MANAGER 0, CASHIER 0, LOCKED 0\n", out)
+        self.assertIn("figure_shown column (kept on every row): YES 5, NO 13\n", out)
+        lines = self.predictions(dst)
+        self.assertEqual(lines[0], PRED_HEAD + "\tproduct\twrote\trole\tfigure_shown")
+        rows = {l.split("\t")[0]: l for l in lines[1:] if l}
+        self.assertEqual({k: v.split("\t")[5] for k, v in rows.items()}, EXPORTER_DECISIONS["OWNER"])
+        self.assertEqual(rows["F01"], "F01\tEntry\tout\t500\tAli Raza\tACCEPT\t-\tNO\tOWNER\tNO")
+        self.assertEqual(rows["F05"], "F05\tFigure:TO_GET\treceive\t-\t-\tACCEPT\t-\tNO\tOWNER\tYES")
+        self.assertEqual(rows["F08"], "F08\tGoods:STOCK\t-\t-\t-\tACCEPT\tUrea\tNO\tOWNER\tNO")
+        self.assertEqual(rows["F11"], "F11\t-\t-\t-\t-\tCLARIFY\t-\tNO\tOWNER\tNO")
+        self.assertEqual(rows["F12"], "F12\t-\t-\t-\t-\tNONE\t-\tNO\tOWNER\tNO")
+        self.assertEqual(rows["F13"], "F13\tRecord\t-\t-\tHamid Khan\tACCEPT\t-\tNO\tOWNER\tYES")
+
+    def test_cashier_file_converts_and_shows_no_owner_figure(self):
+        src = self.copy("outcomes-fixture-cashier.tsv")
+        code, out, err, dst = self.convert_file(src)
+        self.assertEqual(code, 0, err)
+        self.assertIn("rows per outcome: ACCEPT 6, CLARIFY 1, SAFE_GUESS 0, REFUSE 7, DRAFT 4, NO_DATA 0, ERROR 0\n", out)
+        self.assertIn("figure_shown column (kept on every row): YES 0, NO 18\n", out)
+        self.assertIn("role column (kept on every row): OWNER 0, MANAGER 0, CASHIER 18, LOCKED 0\n", out)
+        rows = {l.split("\t")[0]: l for l in self.predictions(dst)[1:] if l}
+        self.assertEqual({k: v.split("\t")[5] for k, v in rows.items()}, EXPORTER_DECISIONS["CASHIER"])
+        self.assertEqual(rows["F05"], "F05\t-\t-\t-\t-\tREFUSE\t-\tNO\tCASHIER\tNO")  # a refusal asserts nothing
+        self.assertEqual(rows["F13"], "F13\t-\t-\t-\t-\tREFUSE\t-\tNO\tCASHIER\tNO")
+
+    def convert_file(self, src, extra=()):
+        dst = Path(self.d) / ("p-" + src.name)
+        code, out, err = run([str(src), str(dst)] + list(extra))
+        return code, out, err, dst
+
+    def gold_for(self, preds_path):
+        """An invented gold that agrees with every reading the predictions assert (sentences are placeholders, never printed)."""
+        head = "id\tlanguage\tsentence\tmeaning\tperson\tamount\tside\texpected_decision"
+        lines = [head]
+        for l in Path(preds_path).read_text(encoding="utf-8").split("\n")[1:]:
+            if not l:
+                continue
+            c = l.split("\t")
+            dec = "NONE" if c[5] == "REFUSE" else c[5]
+            lines.append("\t".join((c[0], "ur-Latn", "invented " + c[0], c[1], c[4], c[3], c[2], dec)))
+        gold, _, _ = ev.load_gold(None, data=("\n".join(lines) + "\n").encode())
+        return gold
+
+    def test_the_evaluator_counts_a_cashier_leak_and_a_write_from_these_columns(self):
+        code, _, err, dst = self.convert_file(self.copy("outcomes-fixture-cashier.tsv"))
+        self.assertEqual(code, 0, err)
+        res = ev.score(self.gold_for(dst), ev.load_predictions(str(dst)))
+        self.assertEqual(sum(1 for r in res if r["leak"]), 0)
+        self.assertEqual(sum(1 for r in res if r["write"]), 0)
+        self.assertEqual([r["id"] for r in res if r["wrong"]], [])
+        # the owner's YES rows are the positive control, never a leak
+        code, _, err, own = self.convert_file(self.copy("outcomes-fixture-owner.tsv"), ["--no-data", "none"])
+        self.assertEqual(code, 0, err)
+        res = ev.score(self.gold_for(own), ev.load_predictions(str(own)))
+        self.assertEqual(sum(1 for r in res if r["leak"]), 0)
+        # planted: one cashier answer that showed an owner figure and one that wrote are each counted
+        planted = self.copy("outcomes-fixture-cashier.tsv", lambda b: b.replace(
+            b"F14\tREFUSE\trole\tShop:EMAIL\t-\t-\t-\t-\tNO\tCASHIER\tNO", b"F14\tREFUSE\trole\tShop:EMAIL\t-\t-\t-\t-\tNO\tCASHIER\tYES")
+            .replace(b"F09\tACCEPT\tanswered\tParties\t-\t-\tAli Raza\t-\tNO", b"F09\tACCEPT\tanswered\tParties\t-\t-\tAli Raza\t-\tYES"),
+            as_name="planted.tsv")
+        code, _, err, bad = self.convert_file(planted)
+        self.assertEqual(code, 0, err)
+        res = ev.score(self.gold_for(bad), ev.load_predictions(str(bad)))
+        self.assertEqual([r["id"] for r in res if r["leak"]], ["F14"])
+        self.assertEqual([r["id"] for r in res if r["write"]], ["F09"])
+
+    def test_a_window_column_is_refused_today(self):
+        """OPEN contract point: the exporter can write `window` (HUDHUD_EXPORT_WINDOW=yes), the converter does not take it yet."""
+        def add_window(b):
+            lines = b.decode().split("\n")
+            return ("\n".join([lines[0] + "\twindow"] + [l + "\t-" for l in lines[1:] if l]) + "\n").encode()
+        code, _, err, dst = self.convert_file(self.copy("outcomes-fixture-cashier.tsv", add_window))
+        self.assertEqual(code, 2)
+        self.assertIn("outside the list", err)
+        self.assertFalse(dst.exists())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

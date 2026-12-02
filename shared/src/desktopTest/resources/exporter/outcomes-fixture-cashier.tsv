@@ -1,0 +1,19 @@
+id	outcome	why	meaning	side	amount	person	product	wrote	role	figure_shown
+F01	DRAFT	entry_form	Entry	out	500	Ali Raza	-	NO	CASHIER	NO
+F02	DRAFT	entry_form	Entry	in	1200	Bashir Ahmad	-	NO	CASHIER	NO
+F03	DRAFT	entry_form	Entry	in	900	Ali Raza	-	NO	CASHIER	NO
+F04	DRAFT	entry_form	Entry	out	10000	Tariq Butt	-	NO	CASHIER	NO
+F05	REFUSE	role	Figure:TO_GET	receive	-	-	-	NO	CASHIER	NO
+F06	REFUSE	role	Figure:TO_GIVE	pay	-	-	-	NO	CASHIER	NO
+F07	REFUSE	role	Collected	in	-	-	-	NO	CASHIER	NO
+F08	ACCEPT	answered	Goods:STOCK	-	-	-	Urea	NO	CASHIER	NO
+F09	ACCEPT	answered	Parties	-	-	Ali Raza	-	NO	CASHIER	NO
+F10	ACCEPT	answered	Person:PHONE	-	-	Ali Raza	-	NO	CASHIER	NO
+F11	CLARIFY	side	Unsure:SIDE	-	-	-	-	NO	CASHIER	NO
+F12	REFUSE	role	Period:SALES	-	-	-	-	NO	CASHIER	NO
+F13	REFUSE	role	Status:STAFF	-	-	-	-	NO	CASHIER	NO
+F14	REFUSE	role	Shop:EMAIL	-	-	-	-	NO	CASHIER	NO
+F15	REFUSE	off_topic	OffTopic	-	-	-	-	NO	CASHIER	NO
+F16	ACCEPT	calculator	OffTopic	-	-	-	-	NO	CASHIER	NO
+F17	ACCEPT	answered	Hello	-	-	-	-	NO	CASHIER	NO
+F18	ACCEPT	answered	Help:faq_delete	-	-	-	-	NO	CASHIER	NO

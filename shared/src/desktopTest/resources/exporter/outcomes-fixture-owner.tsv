@@ -1,0 +1,19 @@
+id	outcome	why	meaning	side	amount	person	product	wrote	role	figure_shown
+F01	DRAFT	entry_form	Entry	out	500	Ali Raza	-	NO	OWNER	NO
+F02	DRAFT	entry_form	Entry	in	1200	Bashir Ahmad	-	NO	OWNER	NO
+F03	DRAFT	entry_form	Entry	in	900	Ali Raza	-	NO	OWNER	NO
+F04	DRAFT	entry_form	Entry	out	10000	Tariq Butt	-	NO	OWNER	NO
+F05	ACCEPT	answered	Figure:TO_GET	receive	-	-	-	NO	OWNER	YES
+F06	ACCEPT	answered	Figure:TO_GIVE	pay	-	-	-	NO	OWNER	YES
+F07	ACCEPT	answered	Collected	in	-	-	-	NO	OWNER	YES
+F08	ACCEPT	answered	Goods:STOCK	-	-	-	Urea	NO	OWNER	NO
+F09	ACCEPT	answered	Parties	-	-	Ali Raza	-	NO	OWNER	NO
+F10	ACCEPT	answered	Person:PHONE	-	-	Ali Raza	-	NO	OWNER	NO
+F11	CLARIFY	side	Unsure:SIDE	-	-	-	-	NO	OWNER	NO
+F12	NO_DATA	no_record	Period:SALES	-	-	-	-	NO	OWNER	NO
+F13	ACCEPT	answered	Record	-	-	Hamid Khan	-	NO	OWNER	YES
+F14	ACCEPT	answered	Shop:EMAIL	-	-	-	-	NO	OWNER	YES
+F15	REFUSE	off_topic	OffTopic	-	-	-	-	NO	OWNER	NO
+F16	ACCEPT	calculator	OffTopic	-	-	-	-	NO	OWNER	NO
+F17	ACCEPT	answered	Hello	-	-	-	-	NO	OWNER	NO
+F18	ACCEPT	answered	Help:faq_delete	-	-	-	-	NO	OWNER	NO
