@@ -55,7 +55,7 @@ def _load(name):
 S = _load("hudhud_sets")
 L = _load("hudhud_claude_input_ledger")
 C = _load("hudhud_cycle")
-OUT = ROOT / "build/hudhud-prefilter-test"
+OUT = ROOT / ("build/hudhud-prefilter-test" + os.environ.get("HUDHUD_TEST_RUN", ""))  # one folder per run (2 Dec 2026)
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Invented words (no real name, no phone).

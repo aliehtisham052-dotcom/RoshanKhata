@@ -7,6 +7,7 @@ before and after and must not move. Invented sentences only ({NAME}/{ITEM}, less
 import importlib.util
 import io
 import json
+import os
 import random
 import re
 import shutil
@@ -16,7 +17,9 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "build/hudhud-cycle-test"
+# HUDHUD_TEST_RUN (set by hudhud_cycle.sh --self-test to "-<pid>") gives each run its own folder: two runs at once
+# (CI matrix, parallel agents) shared build/hudhud-cycle-test and deleted each other's bank.tsv (2 Dec 2026).
+OUT = ROOT / ("build/hudhud-cycle-test" + os.environ.get("HUDHUD_TEST_RUN", ""))
 
 
 def _load(name):

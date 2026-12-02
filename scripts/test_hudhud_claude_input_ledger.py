@@ -6,6 +6,7 @@ Tiny invented rows in a temporary folder OUTSIDE the repository only; no sealed,
 read. The repository's bank, ledger and sense.bin are compared before and after and must not move."""
 import importlib.util
 import io
+import os
 import re
 import tempfile
 import unittest
@@ -111,7 +112,7 @@ class CycleSource(Base):
         self.assertIn("Claude-input rows: 5 of 5", C.claude_input_line(s))
 
     def test_the_gate_report_and_json_carry_the_count(self):
-        out = ROOT / "build/hudhud-cycle-test-ledger"
+        out = ROOT / ("build/hudhud-cycle-test-ledger" + os.environ.get("HUDHUD_TEST_RUN", ""))
         f = self.put("add.tsv", [row("{NAME} ne parson 735 jama karwaye the shaam ko", cls="situation=s1;label=human")])
         try:
             rc, said = run(C.gate, ["--additions", f, "--out", str(out)])

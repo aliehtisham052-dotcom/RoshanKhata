@@ -29,6 +29,11 @@ cd "$ROOT" || exit 2
 if [ "${1:-}" = "--self-test" ]; then
   started=$SECONDS
   rc=0
+  # One folder per run (2 Dec 2026): concurrent self-tests shared build/hudhud-cycle-test and /tmp/<test>.out and broke
+  # each other (FileNotFoundError on bank.tsv). Both are removed when this run ends.
+  export HUDHUD_TEST_RUN="-$$"
+  logs=$(mktemp -d)
+  trap 'rm -rf "$logs" "$ROOT"/build/hudhud-*-test-$$ "$ROOT/build/hudhud-cycle-test-ledger-$$"' EXIT
   python3 -I scripts/test_hudhud_cycle.py 2>&1 | tail -3 | sed 's/^/  /'; [ "${PIPESTATUS[0]}" = 0 ] || rc=1
   python3 -I scripts/hudhud_pairs.py --self-test || rc=1
   python3 -I scripts/test_gen_hudhud_bank.py 2>&1 | tail -1 | sed 's/^/  gen_hudhud_bank tests: /'; [ "${PIPESTATUS[0]}" = 0 ] || rc=1
@@ -37,10 +42,10 @@ if [ "${1:-}" = "--self-test" ]; then
   for t in test_hudhud_claude_input_ledger test_hudhud_cycle_hardening test_hudhud_leak_hardening test_hudhud_review_fixes test_hudhud_prefilter \
            test_hudhud_testa_eval test_hudhud_seed_report test_hudhud_version_parts test_hudhud_bank_relabel_check test_ci_junit_summary \
            test_hudhud_predictions test_hudhud_frontdoor_stress test_hudhud_group_eval; do
-    python3 -I "scripts/$t.py" > "/tmp/$t.out" 2>&1 || { echo "  $t FAILED"; tail -5 "/tmp/$t.out" | sed 's/^/    /'; rc=1; }
+    python3 -I "scripts/$t.py" > "$logs/$t.out" 2>&1 || { echo "  $t FAILED"; tail -5 "$logs/$t.out" | sed 's/^/    /'; rc=1; }
   done
   for t in hudhud_k2_generate hudhud_k2_noise hudhud_token_report; do
-    python3 -I "scripts/$t.py" --self-test > "/tmp/$t.out" 2>&1 || { echo "  $t self-test FAILED"; tail -5 "/tmp/$t.out" | sed 's/^/    /'; rc=1; }
+    python3 -I "scripts/$t.py" --self-test > "$logs/$t.out" 2>&1 || { echo "  $t self-test FAILED"; tail -5 "$logs/$t.out" | sed 's/^/    /'; rc=1; }
   done
   for f in HudhudCycle.kt HudhudBaseline.kt; do [ -f "$H/$f" ] || { echo "MISSING: $H/$f"; rc=1; }; done
   grep -q 'sink: RowSink' "$H/HudhudBaseline.kt" || { echo "HudhudBaseline.pass has no row sink: the miss lists cannot be compared"; rc=1; }

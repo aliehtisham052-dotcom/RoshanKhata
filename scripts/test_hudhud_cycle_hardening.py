@@ -24,7 +24,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "build/hudhud-cycle-hardening-test"
+OUT = ROOT / ("build/hudhud-cycle-hardening-test" + os.environ.get("HUDHUD_TEST_RUN", ""))  # one folder per run (2 Dec 2026)
 WATCHED = [ROOT / "shared/src/jvmSharedTest/resources/hudhud/bank.tsv", ROOT / "app/src/main/assets/hudhud/sense.bin",
            ROOT / "docs/hudhud-bank-additions.tsv", ROOT / "scripts/gen_hudhud_bank.py"]
 
