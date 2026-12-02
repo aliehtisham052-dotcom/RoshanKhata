@@ -7,7 +7,8 @@ heard, not the reading inside the kind (that is scripts/hudhud_testa_eval.py's j
 
 KINDS.tsv     ids and short codes ONLY, never a sentence. Header row with EXACTLY these four columns, by name, any order:
                   id  kind_gold  kind_predicted  decision
-              id              F<nn>-<code>: the family F01..F12 of the blueprint, a dash, 1-12 ASCII letters or digits
+              id              F<nn>-<code>: the family F01..F18 of the blueprint (F13-F18 from docs/casual-talk-gap.md; an F18 row is ONE id
+                              for the engine's decision over the whole candidate list: the file never holds the list), a dash, 1-12 ASCII letters or digits
                               (F04-0007). The family is read from the id; there is no family column.
               kind_gold       one of the nine kinds: LOOKUP ADVICE PARTY_DETAIL ABOUT_SELF TALK ENTRY APP_HELP OFF_BOOK ABSTAIN
               kind_predicted  the same nine (ABSTAIN = the engine asked what kind of sentence it was)
@@ -78,6 +79,9 @@ FAMILIES = OrderedDict([
     ("F05", "voice-dictation noise"), ("F06", "two asks in one"), ("F07", "polite indirect ask"),
     ("F08", "advice phrased as a question"), ("F09", "personal question to the shopkeeper"),
     ("F10", "other-language script"), ("F11", "truly unclear"), ("F12", "controls: a real name, a real ask"),
+    ("F13", "feelings, complaints and blessings"), ("F14", "Punjabi and local dialect"),
+    ("F15", "typed typos and elongation"), ("F16", "numbers inside talk"),
+    ("F17", "negation and refusal"), ("F18", "recogniser candidate lists"),
 ])
 ID_RE = re.compile(r"(F[0-9]{2})-([A-Za-z0-9]{1,12})")
 MAX_BYTES = 8 * 1024 * 1024
@@ -164,7 +168,7 @@ def load(data):
         if not m:
             raise Refused(f"kinds file:{n}: id is not F<nn>-<code> (1-12 letters or digits); it is not echoed")
         if m.group(1) not in FAMILIES:
-            raise Refused(f"kinds file:{n}: id names no family of the blueprint (F01-F12); it is not echoed")
+            raise Refused(f"kinds file:{n}: id names no family of the blueprint (F01-F18); it is not echoed")
         if rid in seen:
             raise Refused(f"kinds file:{n}: duplicate id {rid}")
         seen.add(rid)

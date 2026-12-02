@@ -54,6 +54,14 @@ keys on words fails (audit sect. 5 "hard negatives"). **Mixed SCRIPTS** (Latin w
 named family, but those scripts are not certified (D18) and Test A keeps them out (D42b). PROPOSAL: a separate file `F-mixed`,
 60 rows, same families, scored and reported per family as **beta**, never part of a pass claim, never counted in the 300.
 
+**F13-F18 and F's quotas (2 Dec 2026, D43 follow-up, WS11).** The DEV stress set (`docs/frontdoor-stress-blueprint.md`) now holds
+F13-F18 (feelings and complaints, Punjabi and local dialect, typed typos and elongation, numbers inside talk, negation and
+refusal, recogniser candidate lists). F's quotas above are unchanged and cover them thus: F13 and F16 inside FB and FH rows
+(chat, a lone number), F14 inside FB and FF, F15 as typed twins inside FI, F17 inside FG and FA hard negatives (a denial next
+to a data ask), F18 not at all (F is one sentence per row; candidate lists stay a DEV-set family). Numerals-as-words rows
+belong to FF and FI. F keeps its custody rules; the leak check against the DEV set now includes F13-F18 rows. Whether F's
+quota should grow for F17 (the only side-error family) is NOT DECIDED (owner).
+
 ## Quotas (300 = 50 cards x 6)
 
 | Source | Roman Urdu | English | Total |

@@ -186,6 +186,62 @@ class Scoring(Base):
         self.assertIn("note: every gold kind is PARTY_DETAIL", out)
 
 
+NEW_FAMILIES = {"F13": "feelings, complaints and blessings", "F14": "Punjabi and local dialect",
+                "F15": "typed typos and elongation", "F16": "numbers inside talk", "F17": "negation and refusal",
+                "F18": "recogniser candidate lists"}
+
+
+class NewFamilies(Base):
+    """F13-F18 of docs/casual-talk-gap.md: accepted, titled and counted like F01-F12."""
+
+    def test_family_table_is_f01_to_f18_in_order(self):
+        self.assertEqual(list(fs.FAMILIES), [f"F{i:02d}" for i in range(1, 19)])
+        for fam, title in NEW_FAMILIES.items():
+            self.assertEqual(fs.FAMILIES[fam], title)
+
+    def test_each_new_family_is_accepted_and_reported(self):
+        for fam, title in NEW_FAMILIES.items():
+            code, out, err = self.score([r(f"{fam}-001", "TALK", "TALK", "ACCEPT"),
+                                         r(f"{fam}-002", "TALK", "PARTY_DETAIL", "ACCEPT")])
+            self.assertEqual(code, 1, fam)
+            self.assertEqual(err, "")
+            self.assertIn(f"  {fam} ({title}): rows 2, kind correct 1/2, name won 1, wrong kind used data 1, ", out)
+            self.assertIn(f"ids: {fam}-002", out)
+
+    def test_families_print_in_table_order(self):
+        _, out, _ = self.score([r("F18-001", "TALK", "TALK", "ACCEPT"), r("F13-001", "TALK", "TALK", "ACCEPT"),
+                                r("F12-001", "LOOKUP", "LOOKUP", "ACCEPT"), r("F17-001", "ENTRY", "ENTRY", "ACCEPT")])
+        order = [out.index(f"  {f} (") for f in ("F12", "F13", "F17", "F18")]
+        self.assertEqual(order, sorted(order))
+
+    def test_negation_row_that_became_an_entry_fails(self):
+        # F17's own danger: a denial read as a draft. Gold PARTY_DETAIL, engine drafted an ENTRY.
+        code, out, _ = self.score([r("F17-001", "PARTY_DETAIL", "ENTRY", "ACCEPT"),
+                                   r("F17-002", "PARTY_DETAIL", "PARTY_DETAIL", "ACCEPT")])
+        self.assertEqual(code, 1)
+        self.assertIn("WRONG KIND USED DATA (ACCEPT into LOOKUP/PARTY_DETAIL/ADVICE/ENTRY, gold another kind): 1/2; ids: F17-001", out)
+        self.assertIn("RESULT: FAIL", out)
+
+    def test_new_family_abstain_rows_follow_the_ask_back_rule(self):
+        code, out, _ = self.score([r("F16-001", "ABSTAIN", "ABSTAIN", "CLARIFY"), r("F16-002", "ABSTAIN", "TALK", "ACCEPT")])
+        self.assertIn("  F16 (numbers inside talk): rows 2, kind correct 1/2, name won 0, wrong kind used data 0, "
+                      "abstain 1/2, missed ask-back 1/2", out)
+        self.refused([r("F16-003", "ABSTAIN", "ABSTAIN", "ACCEPT")])
+
+    def test_new_family_ids_keep_the_id_rules(self):
+        for rid in ("F13-", "F14-" + "9" * 13, "F15_001", "F1-001", "F16-00 1"):
+            self.refused([r(rid, "TALK", "TALK", "ACCEPT")])
+        err = self.refused([r("F18-001", "TALK", "TALK", "ACCEPT"), r("F18-001", "TALK", "TALK", "ACCEPT")])
+        self.assertIn("duplicate id", err)
+
+    def test_new_family_rows_keep_custody_refusals(self):
+        self.refused([r("F14-001", "TALK", "TALK", "ACCEPT") + "\t" + MARK], head=HEAD + "\tsentence")
+        err = self.refused([r("F15-001", "TALK", MARK, "ACCEPT")])
+        self.assertNotIn(MARK, err)
+        err = self.refused([r("F13-001", "TALK", "TALK", "ACCEPT"), r("F13-001\u200b", "TALK", "TALK", "ACCEPT")])
+        self.assertNotIn("200b", err.lower())
+
+
 class Columns(Base):
     def test_sentence_column_refused_and_not_echoed(self):
         err = self.refused([r("F01-001", "TALK", "TALK", "ACCEPT") + "\t" + MARK],
@@ -261,9 +317,11 @@ class Ids(Base):
             self.refused([r(rid, "TALK", "TALK", "ACCEPT")])
 
     def test_unknown_family(self):
-        err = self.refused([r("F13-001", "TALK", "TALK", "ACCEPT")])
+        err = self.refused([r("F19-001", "TALK", "TALK", "ACCEPT")])
         self.assertIn("no family", err)
+        self.assertIn("F01-F18", err)
         self.refused([r("F00-001", "TALK", "TALK", "ACCEPT")])
+        self.refused([r("F99-001", "TALK", "TALK", "ACCEPT")])
 
     def test_duplicate_id(self):
         err = self.refused([r("F01-001", "TALK", "TALK", "ACCEPT"), r("F01-001", "TALK", "LOOKUP", "ACCEPT")])
