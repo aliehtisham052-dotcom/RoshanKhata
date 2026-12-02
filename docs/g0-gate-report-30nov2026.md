@@ -1,29 +1,61 @@
 # G0 gate report (30 Nov 2026) - P0 task 10, docs only
 
-## Owner summary (one page, 1 Dec 2026, evening; plain words, figures first)
+## Owner summary (one page, 2 Dec 2026; plain words, figures first; replaces the summary of 1 Dec evening)
 
-**Verdict: G0 is NOT signed and NOT yet passable.** Nothing has been trained and no training data has been written; this is P0 (docs and tooling).
+**Verdict: G0 is NOT signed and NOT yet passable.** Nothing has been trained and no training data has been written; this is still P0 (docs and tooling).
 
-**Figures (all checked by running or reading, 1 Dec 2026):**
-- The old engine's baseline re-runs to the same numbers: 18,026 sentences (train 13,374, held-out 1,170, owner 1,200, review 2,282); wrong side 0, wrong amount 0, wrong person 0 on the held-out set. 0 is "0 in these sets", never "never wrong".
-- Known train/measured overlaps: 244 distinct (the list file has 245 rows: two greeting rows differ only in an Arabic versus Urdu letter and count once). They are known and listed, not new leaks.
-- CI of commit 1b8eebb (section 17): 3,292 tests, 0 failed, 14 skipped by name (read from the CI log on 1 Dec; UNVERIFIED by the evening audit, which had no network); the static write guard (section 18): 0 violations in 57 answer files (re-run by the audit).
-- Found by the evening audit and FIXED the same evening: `python3 -I scripts/hudhud_manifest.py --check` failed at head 1d3d9e8 because D40 was in docs/decisions-01dec2026.md but not in docs/decision-log.md. D40 is now in the decision log; the check passes again (exit 0, 30 data files; no manifest regeneration was needed, the data files did not change).
-- Open gap found by the same audit (not yet closed): D40 says five hard zeros are counted per sentence, but `scripts/hudhud_testa_eval.py` counts only three (wrong side, wrong amount, wrong person) and prints that write and permission leak are not measured there; `docs/gate-metrics-30nov2026.md` still lists five hard zeros without the private note and the network call. Until the exporter or a named suite measures write and permission leak, they are counted by suites, not by Test A sentences. This does not change the decision (seven gates, all zero); it changes who counts what.
-- e5-small on your laptop (measured 1 Dec): INT8 model 118.09 MB, tokenizer match 20 of 20 and 1,000 of 1,000, 8.2 to 8.7 ms per sentence (PC only, a phone is slower), program RAM peak 1,125 MB.
+**Figures (checked by running or reading on 2 Dec 2026 at commit `1ddb356`, section 20):**
+- The old engine's baseline was run again at `1ddb356` and gave the same numbers: 18,026 sentences; held-out 1,080 of 1,170 (strict), owner_set 159 of 200, owner_1000 813 of 1,000, review D 1,047, review O 1,074; wrong side, amount, person and product 0 on every set. 0 means "0 in these sets", never "never wrong". The 30 engine files and `sense.bin` are byte for byte the frozen ones.
+- CI of `1ddb356`: all five checks green. Android CI: 3,323 tests, 3,310 passed, 13 skipped, 0 failed (104 assistant test classes, 1,042 tests, all passed). The golden answers test ran and passed on 2 Dec (on 1 Dec it was skipped by design). On-device: 603 tests, 0 failed.
+- Bug-class register: 426 classes, every one with a test (387 on 1 Dec, 355 at the freeze). 5 of them are known faults pinned by a test until they are fixed (for example "yaar bas theek hoon" opens a customer).
+- e5-small on your laptop (1 Dec, unchanged): INT8 model 118.09 MB, tokenizer match 20 of 20 and 1,000 of 1,000, 8.2 to 8.7 ms per sentence (laptop only, a phone is slower).
 
-**Status of the 14 items of section 11:** PASS 8 (baseline; P0-2 freeze record; P0-4 label schema, draft; P0-5 exam design and code, sealing waits; P0-6 TradeVocab reuse; P0-8 e5 size and tokenizer, PC side; P0-9 AI terms, with gaps; P0-10 this report, unsigned). PARTIAL 2 (P0-1: laptop CPU-training time and RAM while training not yet measured; false accept / false clarify counts start with Test A). OPEN 3 (all hashes: sealed hash absent; P0-3 coverage map: C1-C18 undefined, D30 uses the area/gate map; P0-7 your 70-100 real questions have not arrived). FAIL 1, by design (rollback tag, made only at the signing commit, D29).
+**Status of the 14 items of section 11:** PASS 9, PARTIAL 3, OPEN 1, FAIL 1 (was PASS 8, PARTIAL 2, OPEN 3, FAIL 1). The coverage map now covers all 426 classes (OPEN to PASS); the label schema's proposals were accepted by D31 (PASS); "all hashes" moved from OPEN to PARTIAL because the full fingerprint of the 50-situation file is in the repo (only your copy is unchecked); the rollback tag stays FAIL until the day you sign, by design.
 
-**What only you can do (nothing here needs you to write situations):**
-1. Keep ONE offline copy of the 50-situation file (never to any AI, never into the repository). Its SHA-256 starts `68c4be6c`.
-2. Three yes/no answers: DONE on 1 Dec 2026 about 21:10 (recorded as D42; all three yes). The text of the three, for the record: (a) test-a doc decision 5 (the "wrong script" side pass is a separate file); (b) D39 (a second G1 attempt uses a fresh Test A2; Claude decided it under your delegation and you may revoke it); (c) the approval of the `hudhud_pairs.py` rule.
-3. Sign G0, LAST, only after Claude says its list is closed.
+**What only you must still do** (Claude will turn each line into Roman Urdu for you; misaal after each):
 
-**Optional, any time:** your 70-100 real questions in your own way of asking (it makes the dev set and the baseline; P0-7); the reply to the Anthropic ticket, which you send yourself; deleting the two ChatGPT share links; the later laptop training-time run (P0-1, one more double-click pack Claude writes first).
-**Recommended before G0:** decide whether Urdu script and Hindi script input (your voice dictation sometimes gives them) are in or out of the pilot; the plan covers Roman Urdu and English only.
-**New, revocable (Claude, under your delegation of 1 Dec 06:57):** D40, the hard-zero list (docs/decisions-01dec2026.md): seven gates, five counted per sentence on Test A and R, two (private note spoken, network call) counted by named test suites at G3. Silence keeps it; say "no" and it is undone. Optional proposal: 18 coverage classes for P0-3 (docs/coverage-map-30nov2026.md section 7), only if you want C1-C18 to replace the area/gate map of D30.
+Before G0 (these block the signature):
+1. Keep the 50-situation exam file offline and safe, and check its fingerprint once. Misaal: Claude gives you one double-click file that shows only the fingerprint; it must start `68c4be6c` and end `2929e1efa`; then keep one copy in a password-locked archive on the laptop and one on a USB stick, never in WhatsApp or any AI chat.
+2. Run the training-time check once on your laptop (it answers the brief's P0 question "can we train on this laptop, and how long?"). Misaal: double-click `run_train_time.bat` (sent on 1 Dec), laptop on charger, do not click inside the black window, then attach `e5_train_results.json` from Downloads in this chat on the laptop's Claude app.
+3. Your 70-100 real questions, OR say at signing that this item stays open. Misaal: type questions the way you really ask, with real names changed, such as "aaj ki sale kitni hui?"; or write "P0-7 stays open" in your signing sentence.
+4. Sign G0 LAST, in one chat sentence, only after Claude says its list is closed. Misaal: "I sign G0 at commit ____."
 
-**Complete task list.** Yours: items 1 to 3 above, then the optional ones. Claude's (before G0 can be closed; none needs you): the Kotlin side that writes the engine outcomes (the Python converter outcomes -> `PREDICTIONS.tsv` is DONE: `scripts/hudhud_predictions.py`, 94ebc96, 84 tests pass); (copy of D40 into docs/decision-log.md: DONE, manifest check passes); the wrong-person assertion mutation proof on a probe branch; read the CI of the latest head and re-run flakes (`TOTAL tests=0`); (register rows for the new evaluator and seal-check bug classes: DONE, BC-427..440 in 1d3d9e8, register 387 classes, all with a test); `train_time.py` (invented sentences only) for P0-1; delete the five probe branches; keep this report current. Anything sent outside, any push of a sealed or personal file, and anything paid stays yours.
+After G0 (needed for the first training run and for G1, in this order):
+5. Fill the K1 form: 40 short frames with your own labels, about 15 minutes; you may do it now. Misaal: the form's EXAMPLE 1 shows the shape (a frame with {N} and {AMT}, then MILE, PARTY, HUA); write your own, never copy the example.
+6. Name the people who write the exam (Test A) and write your own 100 Roman Urdu exam sentences without ever asking the chatbot. Misaal: a relative who has never used the test app writes 50 Roman Urdu and 100 English sentences from the cards; 5 to 10 shopkeepers each send 5 voice messages, with their permission.
+7. Seal the exam and keep it. Misaal: the 500 sentences go into one password-locked archive on the laptop plus a USB copy; Claude writes only its fingerprint in the decision log.
+8. Run the leak check on your laptop and send back only the counts (about 5 minutes). Misaal: you double-click one file and send the one line it prints, such as "0 near, 0 exact"; no sentence ever leaves the laptop.
+9. Spot-check 50 training rows, right or wrong (about 10 minutes). Misaal: "{N} ko {AMT} diye, GAYE, DUKAAN, HUA: right?" and you answer haan or na.
+10. Let the training run on your laptop (the e5 teacher runs only there). Misaal: double-click the training file at night with the charger in and leave the laptop alone until it says finished.
+11. At G1, open the exam once with the evaluator file and send back only its result lines, then say yes or no on the G1a and G1b reports. Misaal: the lines read like "RESULT: PASS" with counts; never a sentence.
+
+## Critical path from the G0 signature to the first training run (P1 pilot, group M) (2 Dec 2026)
+
+Group M = money direction (`entry_gave`, `entry_got`, `to_get`, `to_give`) plus `transaction_status` (D27 option A; skill map rows
+21, 22, 37, 38). It is the only group inside the Anthropic answer today (D41), so no scope step is needed for M. "Blocks today" is
+what is missing at `1ddb356`. Estimates are ASSUMPTIONS unless a source is named.
+
+| # | Step | Who | File / tool | Blocks today | Estimate |
+|---|---|---|---|---|---|
+| 0 | Close Claude's G0 list. **Decide where the uncommitted casual-name engine fix lands:** the working tree's `Hudhud.kt` differs from `1ddb356` (68 lines added, 5 removed; 30-file engine digest `32fa4f0d...` instead of the frozen `9c00d98b...`). If it lands before signing, the baseline and the freeze hashes are re-run at that commit; if after, it is a C0 change measured against the G0 baseline. Also: re-read CI of the signing commit | CLAUDE | `scripts/hudhud_baseline.sh --no-seeds`, `docs/g0-freeze-30nov2026.md` commands | the fix is under review (not committed) | baseline run 9 min here (measured 2 Dec, loaded machine) |
+| 1 | Owner items 1-3 of the summary (file custody and fingerprint; P0-1 training-time run; P0-7 or "stays open") | OWNER | double-click packs Claude supplies; `docs/pc-runbook-e5-30nov2026.md` step 11 | P0-1 run not done; fingerprint pack not yet written | 15-60 min laptop time (ASSUMPTION; the 1 Dec e5 run took 22.9 min of stages) |
+| 2 | **G0 signature**, one chat sentence | OWNER | this report | steps 0-1 | 1 min |
+| 3 | At the signing commit: tag `hudhud-g0-30nov2026` (local; pushing it needs a yes), copy manifests and model checksum outside the repo, re-record the decision-log and rights-register hashes (D29) | CLAUDE, CI | `git tag`; `sha256sum` (section 1) | step 2 | 10 min |
+| 4 | K1 frames form for group M: 40 frames (30 Roman Urdu, 10 English) with the owner's labels Meaning / Kis ne diya / Status / Ibham / Jori. A form for M exists: `docs/k1-frames-form-01dec2026.md` section 3 (rows empty in the repo). The K2 forms `docs/k2-frames-form-{P,S,K,I}.md` are for the other groups; no `k2-frames-form-M` exists and none is needed (K1 is M's form) | OWNER (Claude counts the coverage checklist, section 5 of the form) | the form | not filled; may be filled before G0 (`docs/training-data-plan-p1-30nov2026.md` section 5 puts it in P0) | 15 min (form header) |
+| 5 | K2 generation: dry run and report first (yield, D36c cap min(60, 5% of a cell)); labels carried from the frames (`label=owner`, Claude-input tag, D36b); bank money rows labelled by the owner-approved rules (D34); real run ONLY through `scripts/hudhud_cycle.sh` with `--sealed`/`--reserve` (D36e), non-bank and pair rows through the ledger route (K2 design 4b) | CLAUDE | `scripts/hudhud_k2_generate.py --dry-run --report`, `scripts/hudhud_k2_noise.py`, `scripts/hudhud_bank_relabel_check.py` | steps 2 and 4 (D38: "real generation waits for G0 and the owner's K1 frames") | generation minutes (ASSUMPTION) |
+| 6 | Test A written: 500 sentences on the 50 cards (owner 100 ur-Latn; second person 50 ur-Latn + 100 en; shopkeepers' voice 100; a non-Claude AI 150), blind, never by Claude | OWNER + named writers | `docs/test-a-quota-and-evaluator-30nov2026.md` sections A, D | second writer, shopkeepers and the AI not named (test-a doc D items 2-4) | master plan phase 3 window 4-20 Dec (`docs/hudhud-master-plan-v1.md`:80, written for the older sealed set v2; ASSUMPTION that it holds for Test A) |
+| 7 | Seal Test A: seal-check, encrypted offline storage, SHA-256 into the decision log, owner custodian with access log (D32) | OWNER, CLAUDE records the hash | `scripts/hudhud_testa_eval.py --seal-check` | step 6 | 30 min (ASSUMPTION) |
+| 8 | Leak checks before any row is trained: every K2 and bank row against the sealed Test A and the measured sets (D26 3-gram + D37 word/edit rules; stop if more than 0.5% near), and the situation-tag comparison with the 50 (K2 design 7b). R does not exist yet: it is written shortly before G-R and checked then (test-a doc F) | OWNER on his PC (counts only), CLAUDE supplies the pack | `scripts/hudhud_cycle.sh --sealed`, `scripts/hudhud_claude_input_ledger.py --check --sealed` | steps 5 and 7; PC pack not written | 5 min owner (training plan section 5) |
+| 9 | Human spot check of 50 random pool rows (label-blind sample) | OWNER | sheet from Claude | step 8 | 10 min (training plan section 5) |
+| 10 | Training code: G1a teacher (e5 frozen body + head, and the SetFit variant, plan section 8 item 2), G1b student C1 (char n-gram hashing), 5 seeds, per-field calibration on dev folds, frozen-prediction export. **None exists in the repo** (VERIFIED: no teacher, student or SetFit script under `scripts/`; `train_time.py` lives only in the PC pack). May be built now on invented fixtures, with an independent review | CLAUDE | new scripts; existing `scripts/hudhud_seed_report.py`, `scripts/hudhud_group_eval.py`, `docs/thresholds-per-field.md` | work not started | ASSUMPTION: days of Claude work |
+| 11 | **First training run: 5 seeds.** Where: the brief puts P1 on the PC ("P1 pilot (PC par)", brief D) and e5 only on the PC (brief C item 2); the sandbox cannot download e5 (huggingface.co 403, section 8). So the teacher trains on the owner's HP 830 G7; whether the C1 student trains here from exported teacher outputs is NOT decided. How long: unknown until P0-1 is measured (section 11, P0-1 PARTIAL) | OWNER's laptop (double-click), CLAUDE reads the results | training pack (step 10) | steps 1 (P0-1), 8, 9, 10 | ASSUMPTION: hours per seed on CPU; measured by step 1 |
+| 12 | Before opening Test A: every candidate's predictions frozen and listed (gates doc R1; BC-457); C0's predictions need the OUTCOMES exporter (design only, `docs/exporter-design-01dec2026.md`; the sealed run is on the owner's PC with Gradle, and which book it uses is NOT decided, design line 40) | CLAUDE, OWNER runs it | `scripts/hudhud_predictions.py`, exporter (to build) | exporter not built | ASSUMPTION |
+| 13 | G1a then G1b: Test A opened ONCE at G1 (D32), scored on the PC with `--expect-sha256 --access-log --require-all-five`; five sentence-level hard zeros 0 under every one of 5 seeds; better than C0 beyond seed noise per class (margin NOT DECIDED, gates doc); student target 2 MB. A second attempt needs a fresh Test A2 (D39); after two, brief C8 decides | OWNER yes/no on each report | `scripts/hudhud_testa_eval.py`, `scripts/hudhud_group_eval.py` | all steps above | - |
+
+The long pole is step 6 (human exam writing): by the repo's own rules no row is trained before the leak check against the
+sealed Test A (K1 form section 6; K2 design 7b), so the first training run waits for the sealed exam, not only for G0. Changing
+that order would need a new decision; none is taken here. Not needed for the group M pilot: O3, O4, O5, O6 of the parallel plan
+(other groups).
 
 ---
 
@@ -32,6 +64,8 @@ Format: the brief's "Gate report (har gate par aik safha)", plan section 9. VERI
 Independent review (30 Nov 2026, late): every command below re-run at head `7382cbc`; all figures still match; stale lines updated.
 **Verdict: G0 is NOT PASSED (OPEN).** The baseline is reproducible, but the rollback tag, the sealed-set hash and several definitions are missing (section 11; the e5 size and
 tokenizer measurement was made on 1 Dec 2026, see docs/e5-pc-result-01dec2026.md).
+Status 2 Dec 2026 (section 20, at `1ddb356`): still NOT PASSED. The situation file's full SHA-256 is recorded (section 3) and the
+coverage map is complete; what stays open is in section 11 and the owner summary.
 
 ## 1. Commit and hashes
 
@@ -41,10 +75,11 @@ tokenizer measurement was made on 1 Dec 2026, see docs/e5-pc-result-01dec2026.md
 | Head while writing | `c7a093729dba640083ebf9a3b97a21aca9993984`, 7 docs-only commits after 7eeb7da; `git diff 7eeb7da HEAD -- shared app scripts` is empty; working tree clean | VERIFIED |
 | Head at review | `7382cbcb872ef367e549d66f867cd4ce202457b3`, 9 docs-only commits after 7eeb7da; the same diff is still empty; one untracked doc (`docs/training-data-plan-p1-30nov2026.md`) | VERIFIED (`git rev-parse HEAD`, `git rev-list --count`, `git status`) |
 | Head at audit (1 Dec, evening) | `1d3d9e8fcb009a1bdf521af42d6cb69a070175b7`, 66 commits after 7eeb7da, **no longer docs-only**: 25 of them touch files outside `docs/` (scripts, tests, `.gitignore`); `git diff 7eeb7da HEAD -- shared app scripts` is no longer empty (35 files). The 30 engine files, `sense.bin` and the data manifest are still unchanged (rows below) | VERIFIED (`git rev-list --count 7eeb7da..HEAD`, `git diff-tree` per commit, `git diff --stat`) |
-| `sense.bin` | `d79eab4bc30d9a5338dc44404001bf8be6ce5ca8500c78b11fcad9189c136b5a`, 434,933 bytes | VERIFIED (`sha256sum`, `stat`) |
-| 30 `Hudhud*.kt` engine digest | `9c00d98b...ece801a9b` (same as freeze record) | VERIFIED |
+| Head at audit 2 (2 Dec) | `1ddb356f4a77b4f7d75e18e899d0ab1e95c19a66`, 87 commits after 7eeb7da, 32 of them touch files outside `docs/`; `git diff 7eeb7da 1ddb356 -- shared app scripts` = 47 files, none of them one of the 30 engine files or `sense.bin` (the engine changes since the freeze are tests and test data only). The local working tree is NOT clean: `Hudhud.kt` and `HudhudCasualNameTest.kt` are modified by another session (uncommitted casual-name fix); with them the engine digest would be `32fa4f0d...a1f60`. Every hash below was taken in a clean worktree of `1ddb356` | VERIFIED (`git rev-list --count`, `git show --name-only` per commit, `git worktree add --detach /tmp/g0wt 1ddb356`, `git status --short`) |
+| `sense.bin` | `d79eab4bc30d9a5338dc44404001bf8be6ce5ca8500c78b11fcad9189c136b5a`, 434,933 bytes (same at `1ddb356`) | VERIFIED (`sha256sum`, `stat`) |
+| 30 `Hudhud*.kt` engine digest | `9c00d98b...ece801a9b` (same as freeze record; same at `1ddb356`) | VERIFIED |
 | `docs/hudhud-data-manifest.tsv`, `scripts/hudhud_sets_overlap.tsv` | `9c774cdc...0688d291f`, `17d3c1e7...2efb8b` (both same as freeze record at 7382cbc). At audit head 1d3d9e8: the manifest is still `9c774cdc...`; the overlap list is now `1532777d...d79f8d0a` (4 rows added 1 Dec, section 16; 245 data rows) | VERIFIED (`sha256sum`, `git show <commit>:<file> \| sha256sum`) |
-| `docs/hudhud-rights-register.tsv`, `docs/decision-log.md` | Freeze record values (`9eb8bdb1...`, `afa3ccd2...`) are correct **at 7eeb7da** (the freeze record now says so); at head `7382cbc` they are `42e622f6...6671e` (changed by 18b9592: RS-33, RS-34) and `df1ae675...7f6cbee1` (changed by 18b9592 and again by ce741e3: D24 wording); at audit head 1d3d9e8 they are `e96722b6...466bf8597` and `0d3fcd1d...e3ad599c` (changed again since) | VERIFIED; must be re-recorded at the tag commit |
+| `docs/hudhud-rights-register.tsv`, `docs/decision-log.md` | Freeze record values (`9eb8bdb1...`, `afa3ccd2...`) are correct **at 7eeb7da** (the freeze record now says so); at head `7382cbc` they are `42e622f6...6671e` (changed by 18b9592: RS-33, RS-34) and `df1ae675...7f6cbee1` (changed by 18b9592 and again by ce741e3: D24 wording); at audit head 1d3d9e8 they are `e96722b6...466bf8597` and `0d3fcd1d...e3ad599c` (changed again since); at `1ddb356` the rights register is still `e96722b6...466bf8597` and the decision log is `776ae2fa...65fce09` (D41-D43 added). The manifest is still `9c774cdc...` and the overlap list still `1532777d...` at `1ddb356` | VERIFIED; must be re-recorded at the tag commit |
 
 ## 2. Candidate model version
 
@@ -61,9 +96,14 @@ None. No candidate (C1 to C5) has been built or trained. Separate versions for m
   The 4 rows added on 1 Dec (section 16) took the list from 241 rows to 245; one of the four duplicates an existing key after the fold. Harmless to the gate;
   the file's owner may drop one of the two rows at the next bank change (nothing is added or removed by hand, per the file's own header).
 - Sealed Test A: **no hash** - no sentence is written yet (Marhala 3, 4-20 Dec). The 50 exam situations file
-  (`test-a-situations-50.tsv`, 50 lines, outside the repo) hashes to `68c4be6c...2929e1efa` = the recorded value (VERIFIED).
+  (`test-a-situations-50.tsv`, 50 lines, outside the repo) hashes to `68c4be6c...2929e1efa` = the recorded value (VERIFIED on 30 Nov).
+  2 Dec 2026: the FULL value `68c4be6c0330d9a34e8fabe2f9a7a71bf145a58a4fec34e2175de4d2929e1efa` is recorded at
+  `docs/test-a-quota-and-evaluator-30nov2026.md`:161 (VERIFIED by `git grep`); the other 7 places in the repo give the same prefix and
+  suffix. The file itself was NOT opened or re-hashed by the 2 Dec audit (a sealed-side file is never opened by Claude). The owner
+  holds the copy (section 13); whether his copy still matches is not checked (owner summary item 1).
 - Leak check on Test A cannot be trusted yet: the reader takes the header as a sentence and picks the longest column
   (test-a doc section B, VERIFIED there by a fake-file test). Reserve R: design proposed (test-a doc section F, needs the owner's yes), not written, no hash.
+  CLOSED 1 Dec 2026: the sealed reader takes `sentence` by header name (`hudhud_sets.sealed_records`; training-data plan line 118).
 
 ## 4. Existing engine (C0) vs candidate
 
@@ -137,22 +177,26 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 
 ## 11. PASS / FAIL per G0 item
 
+Re-verified row by row on 2 Dec 2026 at `1ddb356` (section 20 has the commands). A status changed only where new evidence is
+named; "[1 Dec: X]" gives the earlier status where it changed. Tally: **PASS 9, PARTIAL 3, OPEN 1, FAIL 1** (1 Dec: PASS 8,
+PARTIAL 2, OPEN 3, FAIL 1).
+
 | G0 item | Result | Reason |
 |---|---|---|
-| Reproducible baseline | PASS | Re-run at 7eeb7da matched every figure (section 4) |
-| Rollback tag | FAIL until signing | `hudhud-g0-30nov2026` is created at the G0 signing commit (D29), by design not earlier |
-| All hashes | OPEN | Code and data hashes VERIFIED; sealed hash absent; 2 doc hashes changed after 7eeb7da (section 1) |
-| P0-1 sandbox and PC check | PARTIAL | Sandbox blocked (403); PC e5 check RAN on the owner's laptop 1 Dec 2026 (size, parity, speed: `docs/e5-pc-result-01dec2026.md`); CPU-training time and RAM while training still not measured (runbook step 11) |
-| P0-2 freeze record | PASS | `docs/g0-freeze-30nov2026.md`; versioning scheme decided (D28; version-model/guards/parser/unversioned rows in cycle-manifest.tsv, commit ca78815); the 5-seed report tool exists (scripts/hudhud_seed_report.py), the report itself is produced when P1 trains candidates |
-| P0-3 coverage map C1-C18 | OPEN | 355 classes mapped to areas and gates (the map was written at 355 rows; the register now has 387, `check_bug_classes.py`, so 32 classes BC-409..440 are not yet in the map); C1-C18 undefined |
-| P0-4 label schema, 5 kinds | PASS (draft) | Written; 3 proposals await the owner's yes |
-| P0-5 Test A and R design | PASS (design and code); sealing waits | Quota, D24, 50 situations, by-name sealed reader and scoring evaluator (57 tests at 69338f1, independently reviewed; 92 tests at 7d4e5bf with --seal-check and per-script/per-tag blocks; 123 tests at 865c15f after that block's independent review, whose classes are BC-427..437; all 123 pass at 1d3d9e8) done; R design is in the test-a doc section F; the sealed file itself is written after G0 (D32: opens at G1) |
+| Reproducible baseline | PASS | Re-run at 7eeb7da matched every figure (section 4). Re-run again 2 Dec in a clean worktree of `1ddb356`: every accuracy figure and the whole entity table identical (held-out 1080/1170 strict, 1096 lenient; owner_set 159/200; owner_1000 813/1000; review D 1047/1115, O 1074/1167; wrong side, amount, person, product 0 on every set). The speed lines differ (ALL n=4652 median 8.23 ms, p95 20.64 ms, against 6.36 / 13.33 ms) because the machine ran another test job at the same time; speed is not part of this row |
+| Rollback tag | FAIL until signing | `hudhud-g0-30nov2026` is created at the G0 signing commit (D29), by design not earlier. 2 Dec: no such tag exists locally (`git tag -l`) |
+| All hashes | PARTIAL [1 Dec: OPEN] | Code (30-file engine digest `9c00d98b...`), `sense.bin`, data manifest and overlap list VERIFIED unchanged at `1ddb356`. NEW EVIDENCE: the full SHA-256 of the sealed 50-situation file is recorded in the repo (`docs/test-a-quota-and-evaluator-30nov2026.md`:161; section 3), so "sealed hash absent" no longer holds for what G0 freezes (gates doc G0 row: "code, `sense.bin`, data, sealed situations"); the hash of the Test A SENTENCES comes after G0 by design (D32). Still open: the owner's copy is not confirmed against that value (owner item 1); the decision-log and rights-register hashes keep changing and are re-recorded at the signing commit (section 1). The e5 INT8 file has no recorded SHA-256 (section 8); it is not in the brief's G0 freeze list, but is needed before training uses it |
+| P0-1 sandbox and PC check | PARTIAL | Sandbox blocked (403); PC e5 check RAN on the owner's laptop 1 Dec 2026 (size, parity, speed: `docs/e5-pc-result-01dec2026.md`); CPU-training time and RAM while training still not measured (runbook step 11; the pack is with the owner, not yet run; no result file in the repo, 2 Dec) |
+| P0-2 freeze record | PASS | `docs/g0-freeze-30nov2026.md`; versioning scheme decided (D28; version-model/guards/parser/unversioned rows in cycle-manifest.tsv, commit ca78815); the 5-seed report tool exists (scripts/hudhud_seed_report.py), the report itself is produced when P1 trains candidates. 2 Dec: the frozen engine and `sense.bin` are still byte-identical at `1ddb356`; the uncommitted engine change in the working tree (section 1) would change that when committed |
+| P0-3 coverage map | PASS (under D30) [1 Dec: OPEN] | NEW EVIDENCE: all 426 register classes are now mapped (2 Dec): by area (`docs/coverage-map-30nov2026.md` section 3) and the 71 classes BC-409..479 added since the freeze by D40 gate (section 4b); `check_bug_classes.py`: 426 classes, 426 with their test. C1-C18 are not used (D30, 1 Dec); CC-01..18 stay a proposal. 5 rows are documented open faults pinned by tests (BC-473, 474, 475, 477, 479) |
+| P0-4 label schema, 5 kinds | PASS [1 Dec: PASS (draft)] | NEW EVIDENCE: the three proposals were accepted by D31 (1 Dec, Claude under the owner's delegation, revocable); amendment 1a adds the optional `product` and `window` gold columns (D40, WS6; `docs/label-schema-30nov2026.md`:38) |
+| P0-5 Test A and R design | PASS (design and code); sealing waits | Quota, D24, 50 situations, by-name sealed reader and scoring evaluator done; evaluator tests: 57 at 69338f1, 92 at 7d4e5bf, 123 at 865c15f, **156 at `1ddb356`** (`python3 -I scripts/test_hudhud_testa_eval.py`: 156 OK, 2 Dec; it now also counts wrong product, write-without-Save and permission leak from optional columns, `--require-all-five` for G1a/G1b/G-R, 3021265); R design is in the test-a doc section F; the sealed file itself is written after G0 (D32: opens at G1); D43 adds one sealed front-door exam F (blueprint only) |
 | P0-6 TradeVocab reuse | PASS | 25 trades, reuse path written (coverage map section 6) |
-| P0-7 owner dev set and baseline | OPEN | Old-list baseline PASS; the 70-100 real questions have not arrived |
+| P0-7 owner dev set and baseline | OPEN | Old-list baseline PASS; the 70-100 real questions have not arrived. The brief's wording is conditional ("aate hi", P0 task 7), so the owner may send them or say at signing that this item stays open (owner item 3) |
 | P0-8 e5 INT8 size, tokenizer parity | PASS (PC side) | Measured 1 Dec 2026: INT8 118.09 MB, tokenizer parity 20/20 and 1,000/1,000, median 8.2 to 8.7 ms per sentence on the laptop (`docs/e5-pc-result-01dec2026.md`); Android half of parity still to do |
-| P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic: answered as far as possible (Support chat and article, D25; no formal written authorization); DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread |
-| P0-10 this report | PASS (unsigned) | Owner has not signed |
-| False accept / false clarify; write/permission counts | PARTIAL | Defined (draft, gate-metrics doc); static write guard 0; dynamic write and leak tests exist; CI of 46b9bc8 succeeded, test-level pass INFERRED not read (section 14); row-level counts start with Test A |
+| P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic: answered as far as possible (Support chat and article, D25; no formal written authorization); DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread. Group M is inside the Anthropic answer (D41); a scope message for the other groups is drafted for the owner (`docs/scope-request-all-meanings-draft.md`) |
+| P0-10 this report | PASS (unsigned) | Owner has not signed. Brought up to date 2 Dec at `1ddb356` (section 20) |
+| False accept / false clarify; write/permission counts | PARTIAL | Defined (gate-metrics doc, in line with D40 since 429417c); static write guard 0 (Strings CI at `1ddb356`: 266 write methods, 57 files, 0 violations); NEW: in CI of `1ddb356` (run 46797204454) the typed-ask tests and the sentence-level `HudhudSentenceWritesNothingTest` 3/3 passed (READ, not inferred); the evaluator counts write and permission leak when the export has those columns (3021265). Still open: false accept / false clarify counts start with Test A; the OUTCOMES exporter that would fill those columns for C0 is a design only (`docs/exporter-design-01dec2026.md`); the panel's own Save path is not covered (section 18) |
 
 ## 12. What is missing before G0 can be signed
 
@@ -170,6 +214,15 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 12. Pilot meaning list: DECIDED D27 (1 Dec): option A (docs/pilot-payment-intent-scope-01dec2026.md).
 13. Decisions D26-D33 were taken by Claude under the owner's delegation of 1 Dec 06:57 (docs/decisions-01dec2026.md); the owner may revoke any row. The G0 signature, any push and anything sent to an outsider stay the owner's.
 14. Read the relabel rule once (docs/relabel-rule-readout-01dec2026.md, six haan/na lines) - owner, 5 minutes.
+
+**Status of this list on 2 Dec 2026 (at `1ddb356`; the list above is kept as written):** 1: the CI per-class summary exists
+and the sentence-level test passed in CI (3/3, run 46797204454); row-level counts still wait for a labelled slice or Test A.
+2: done except the INT8 file's SHA-256 and the training-time run. 3: open (later, G2). 4 and 5: at the signing commit (D29).
+6, 7, 9, 12: decided. 8: the owner holds the file; offline storage and a match check of his copy are owner item 1. 10: DONE
+(sealed reader by name, evaluator 156 tests). 11: owner item 3. 13: D34-D43 followed (D34, D35, D41, D42 by the owner himself;
+D36-D40 and D43 by Claude under the delegation, revocable). 14: DONE (D34). Claude-side items still open before G0: decide where
+the uncommitted engine fix lands (critical path step 0), the fingerprint-only pack for owner item 1, reading the CI of the
+signing commit, and keeping this report current.
 
 ## 13. Update 1 Dec 2026, 07:30 (owner present, answered four questions)
 
@@ -257,3 +310,45 @@ Section 11 tallies re-counted: 14 rows = PASS 8, PARTIAL 2, OPEN 3, FAIL 1; they
 UNVERIFIED (not re-checked by this audit): every CI figure (sections 14, 17, 18: 3,292 / 3,278 / 14, the per-class counts, runs 46566542548, 46604368782, 46624555624 and the mutation runs; no network); the 50-situation file's hash (the file was not opened; the recorded value `68c4be6c...2929e1efa` is the same in all 7 places it appears in the repo); seed noise +-6/+-12 (from an older doc); D37 numbers 24/29/50 and the 24 Urdu key pairs; prefilter timings and the 44.2 million pairs; app size ~22 MB; Play ANR limits; licence and AI-terms readings; "the two outside-facing docs are clean".
 
 **D40 against the evaluator and the gate-metrics doc (no code changed):** the evaluator does NOT need a product label for the pilot. It requires gold columns `id language sentence meaning person amount side` and prediction columns `id meaning side amount person decision` (`scripts/hudhud_testa_eval.py` lines 119-120), counts only side, amount and person, and prints "hard-zero: 0 wrong side, 0 wrong amount, 0 wrong person" plus "NOT MEASURED HERE: write-without-Save and permission leak". That matches D40's fold (product held by `HudhudEntityMetricsTest`: held-out product 90/0/0/0/0 in RESULT.md). Two gaps against D40's wording: (1) D40 says five counts are "sentence-level on Test A", but the evaluator counts three; write and permission on Test A sentences need a separate run (gate-metrics section 3 still lists that run as open; `HudhudSentenceWritesNothingTest` uses its own sentences); (2) `docs/gate-metrics-30nov2026.md` (lines 5-6 and section 5) still lists five hard-zeros and "wrong person" without product, private note or network call; it predates D40 and should be brought in line when next edited. Decision row numbers D26-D40 are unique and in order; D39's row sits after two blank lines, outside its table, so it does not render as a table row.
+
+
+## 20. Audit log (figure audit, 2 Dec 2026, at head `1ddb356`; docs only, no git write; Python run as `python3 -I`)
+
+Scope: every row of section 11 re-checked against the repo and CI at `1ddb356`; the owner summary and the critical path are new;
+stale figures fixed in the summary, sections 1, 3, 11 and 12. Sections 13-19 are dated records and are left as written.
+The local working tree carries another session's uncommitted engine change (section 1), so every engine-dependent check below
+was run in a clean worktree of `1ddb356` (`git worktree add --detach /tmp/g0wt 1ddb356`), not in the working tree.
+
+| Command or file | Value found 2 Dec | Old value in this report |
+|---|---|---|
+| `git rev-list --count 7eeb7da..1ddb356`; `git show --name-only` per commit | 87 commits, 32 touch files outside `docs/`; 47 files differ under shared/app/scripts, the shared/app ones all tests or test data | 66 commits, 25 outside docs, 35 files (at 1d3d9e8) |
+| engine digest, `sense.bin`, manifest, overlap list, rights register (`sha256sum`, clean worktree) | `9c00d98b...`, `d79eab4b...` 434,933 B, `9c774cdc...`, `1532777d...`, `e96722b6...`: unchanged | same |
+| `sha256sum docs/decision-log.md` | `776ae2fa...65fce09` (D41-D43 added) | `0d3fcd1d...` (at 1d3d9e8) |
+| `scripts/hudhud_baseline.sh --no-seeds` (clean worktree, 8 min 56 s, exit 0) | held-out 1080/1170 strict, 1096 lenient; owner_set 159/200; owner_1000 813/1000; review D 1047/1115, O 1074/1167; entity table identical (side, amount, person, product wrong 0 everywhere); speed ALL n=4652 median 8.23 ms, p95 20.64 ms (machine shared with the cycle self-test, not comparable) | same accuracy; speed 6.36 / 13.33 ms (30 Nov, quiet machine) |
+| `python3 -I scripts/hudhud_manifest.py --check` | exit 0, 30 data files, 4 licences to verify (RS-02/10/13/16), decision log matches | exit 0 after the D40 fix |
+| `python3 -I scripts/check_bug_classes.py` | 426 classes, 426 with their test; 5 documented open-fault rows (BC-473, 474, 475, 477, 479) | 387 |
+| `python3 -I scripts/hudhud_sets.py --check` | exit 0, 18,026 sentences, 244 known overlaps | same |
+| `bash scripts/hudhud_cycle.sh --self-test` (working tree; Python only) | OK in 168 s, exit 0 (47 cycle tests OK, pairs, bank tests, ledger) | about 185 s (1 Dec) |
+| evaluator, group harness, front-door stress, predictions tests | 156, 45, 49, 97 tests: all OK | 123 evaluator, 84 predictions (1 Dec) |
+| `gh run list --branch kmp-desktop-16` | `1ddb356`: Strings, Android CI, Keyboard check, On-device tests, Windows app all success. `31d523d`: Strings failure (invented-number check, fixed by `1ddb356`), Windows and On-device cancelled by the next push | - |
+| Android CI log, run 46797204454 (per-class summary step) | TOTAL tests=3323 passed=3310 skipped=13 failed=0; 104 assistant test classes, 1,042 tests, all passed; HudhudGoldenAnswersTest 1/1 passed (ran on 2 Dec; no longer skipped); HudhudRolesAnswersTest 3/3, HudhudCashierGateTest 3/3, HudhudSentenceWritesNothingTest 3/3, HudhudCasualNameTest 9/9, HudhudEntityMetricsTest 5/5, HudhudRolesMatrixTest 8/8, HudhudRolesTableTest 13/13, HudhudRolesDeskTest 3/3. Skipped by name: TsaLiveCheckTest 1, NumberWordsIcuTest 2, KeyActionsDialogTest 1, ScreenProofTest 9 | 3,292 / 3,278 / 14 skipped (1b8eebb) |
+| Strings log, run 46797204447 | readonly 59 files / 266 writes; no-DAO-writes 266 / 57 / 0 violations, 26 tests OK; offline 46 engine files; manifest OK; cycle self-test OK (198 s); register 426 | - |
+| check-run annotations of `1ddb356` (`gh api .../commits/1ddb356.../check-runs`, then `/annotations`) | build: 21 (Android lint: 7 RtlCompat and 1 NewApi marked failure-level, 5 PluralsCandidate and 5 InlinedApi warnings, one Node 20 notice; the job itself succeeded, so these are lint findings, not test failures; APK 24.08 MB); instrumented: 603 on-device tests, 0 failed; monkey 4,000 events, 0 crashes, 1 ANR report in `com.android.systemui` (the emulator's system UI, not the app); msi: MSI 90,182,202 bytes; keyboard: field/keyboard positions only. Artifact downloads are blocked by the proxy; logs and annotations were readable | - |
+| wrong-person mutation proof (branch `probe-wrong-person-4`, run 46668624396, 1 Dec) | the planted bug (`resolveNames` returns another person) failed CI: 150 failed tests, among them `HudhudEntityMetricsTest` on 4 of its 5 sets (review D, review O, owner short lists, owner 1000) | listed as "to do" (old task list) |
+| `gh api repos/.../branches` | 6 probe branches still on GitHub (probe-m1, probe-m3, probe-sentence-test, -2, -3, probe-wrong-person-4); the proxy refuses deletes (403, 1 Dec), so only the owner can delete them; harmless, not a G0 item | 5 probe branches |
+| `git grep` for the situation-file hash | full value at `docs/test-a-quota-and-evaluator-30nov2026.md`:161; prefix and suffix agree in the other 7 places | "sealed hash absent" |
+| `ls scripts/` | no teacher, student or SetFit training script in the repo; `train_time.py` only in the owner's PC pack | - |
+
+Row-by-row result (section 11): baseline PASS (re-run, identical); rollback tag FAIL until signing (no tag); all hashes OPEN ->
+PARTIAL (full situation hash recorded; owner copy unchecked; governance hashes at signing); P0-1 PARTIAL (no training-time
+result); P0-2 PASS (engine still frozen at `1ddb356`); P0-3 OPEN -> PASS under D30 (all 426 mapped); P0-4 PASS (draft) -> PASS
+(D31); P0-5 PASS (evaluator 156 tests); P0-6 PASS; P0-7 OPEN; P0-8 PASS (PC side); P0-9 PASS with gaps; P0-10 PASS (unsigned);
+false accept / write / permission PARTIAL (sentence-level test READ in CI; Test A counts and the exporter still open).
+
+Closed since section 19: the D40 gap "the evaluator counts three of five" (3021265: five counted when the columns exist,
+`--require-all-five`); gate-metrics in line with D40 (429417c); the golden test's calendar fault (4c05fab, BC-470); the
+wrong-person mutation proof.
+
+UNVERIFIED by this audit: the owner's offline copy of the situation file (not opened, by rule); seed noise +-6/+-12; the e5
+laptop figures (read from the 1 Dec JSON, not re-measured); licence and AI-terms readings; the on-device and Windows figures
+beyond the annotations named above.

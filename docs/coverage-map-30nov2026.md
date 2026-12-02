@@ -1,5 +1,9 @@
 # Coverage map: bug classes against C1-C18 (30 Nov 2026, P0, docs only)
 
+Status 2 Dec 2026: per D30 (1 Dec) the control is this area/gate map, not C1-C18. All **426** register classes are mapped:
+by area in section 3, the 71 classes added since the freeze (BC-409..479) by gate in section 4b. CC-01..18 (section 7) stay a
+proposal the owner has not taken up.
+
 ## 1. Where C1-C18 are defined: NOWHERE in this repo
 
 Searched `docs/hudhud-master-plan-v1.md`, `docs/handover-29nov2026.md`, `docs/hudhud-annotation-guide.md`,
@@ -20,37 +24,45 @@ Nearest classifications in the repo (all VERIFIED by reading):
 
 ## 2. Counts (VERIFIED by running)
 
-> Snapshot note (1 Dec 2026): the counts in this map are the 30 Nov snapshot (355 classes). The register now has 387 classes (BC-356..440 added later, all with a test; `python3 scripts/check_bug_classes.py` is OK). The area table below is not yet re-counted; do that in the one mapping pass of section 6.
+> Re-count 2 Dec 2026 at head `1ddb356` (VERIFIED by running the script under "Reproduce"): the register has **426 classes**;
+> the 355 of the 30 Nov snapshot are BC-001..BC-408 as they stood at `7eeb7da`; the **71 added since are BC-409..BC-479** (every id
+> in that range is present). All 426 are now in Map A (section 3) and the 71 new ones in Map B (section 4b). The 30 Nov figures
+> are kept below in brackets where they changed.
 
-- `docs/bug-classes.tsv`: 1 header + **355 rows**, every row has 8 columns, ids unique.
-- `python3 scripts/check_bug_classes.py` prints: `355 classes, 355 with their test, 0 open fault(s)`.
-- `tests` column: **355 filled, 0 empty, 0 `NONE`, 0 `OPEN FAULT:` rows.** 313 rows name `path::ClassName` tests; 42 rows
-  name a script alone (no `::`, which the register's own rules allow): BC-027, 053, 058, 061, 073, 077, 078, 105, 120-122,
-  190-195, 223, 225, 235, 273, 287, 290, 302, 304, 305, 307, 330-334, 340-342, 345, 362, 363, 372, 392, 394, 403. None is "odd";
+- `docs/bug-classes.tsv`: 1 header + **426 rows** [355], every row has 8 columns, ids unique.
+- `python3 -I scripts/check_bug_classes.py` prints: `bug-class register OK: 426 classes, 426 with their test, 0 open fault(s)`.
+  Its "open fault(s)" counts rows with NO test. Separately, **5 rows are documented open faults**: their class starts
+  `OPEN FAULT:` and their guard is `NONE`, and a test pins today's (wrong) behaviour so a fix shows up: BC-473, BC-474, BC-475
+  (casual words open a customer), BC-477 (a draft's side taken from the learnt label), BC-479 (party_balance ungated, owner
+  question O3). Four older rows also have guard `NONE` without that prefix: BC-021, 022, 077, 078 (unchanged since 30 Nov).
+- `tests` column: **426 filled, 0 empty, 0 `NONE`.** 368 rows name `path::ClassName` tests; **58** rows [42] name a script alone
+  (no `::`, which the register's own rules allow); the 16 new ones are all in BC-409..479. None is "odd";
   note the checker verifies names exist, not that a test fails when the class returns (`docs/bug-classes.md`).
 - Test kinds by test reference (a row can have several; split on `;` as `scripts/check_bug_classes.py` does): unit tests (JVM
-  shared, desktop, app) 385 refs, check scripts 59, on-device 10 = 454 (sum of the area table below). 23 rows join their refs
-  with `; ` instead of the register's ` ; ` (`docs/bug-classes.md` line 19); the checker accepts both.
+  shared, desktop, app) **394** refs [385], check scripts **155** [59], on-device 10 = **559** [454] (sum of the area table below).
+  The 71 new rows add 105 refs: 96 script, 9 unit.
 
 ## 3. Map A: by area (the register's own classification)
 
-| Area | BC classes | Example ids | Kind of test that holds them (refs) |
-|---|---|---|---|
-| hudhud | 132 | BC-011, 178, 408 | unit 144, script 18, device 1 |
-| money | 74 | BC-001, 003, 325 | unit 98, device 2, script 2 |
-| security | 29 | BC-027, 041, 043 | unit 26, script 5, device 1 |
-| ui | 25 | BC-038, 039, 063 | unit 27, device 5, script 5 |
-| backup | 24 | BC-054, 055, 056 | unit 33 |
-| sync | 15 | BC-051, 052, 053 | unit 16, script 3 |
-| privacy | 13 | BC-044, 046, 047 | script 7, unit 11 |
-| i18n | 12 | BC-058, 059, 314 | unit 10, script 4 |
-| perf | 10 | BC-057, 199, 304 | unit 8, script 3, device 1 |
-| build | 9 | BC-078, 105, 190 | script 8, unit 1 |
-| stock | 5 | BC-009, 015, 270 | unit 8 |
-| release | 4 | BC-073, 340, 342 | script 4 |
-| print | 2 | BC-164, 205 | unit 2 |
-| schema | 1 | BC-088 | unit 1 |
-| **Total** | **355** | | |
+Re-counted at `1ddb356` (2 Dec 2026). The column "of them new" is the BC-409..479 share; [30 Nov figure] where it changed.
+
+| Area | BC classes | of them new (BC-409..479) | Example ids | Kind of test that holds them (refs) |
+|---|---|---|---|---|
+| hudhud | **182** [132] | 50 | BC-011, 178, 408, 473 | unit 152, script 79, device 1 [unit 144, script 18, device 1] |
+| money | 74 | 0 | BC-001, 003, 325 | unit 98, device 2, script 2 |
+| security | **35** [29] | 6 | BC-027, 041, 424, 436 | unit 27, script 12, device 1 [unit 26, script 5, device 1] |
+| privacy | **27** [13] | 14 | BC-044, 046, 417, 461 | script 34, unit 11 [script 7, unit 11] |
+| ui | 25 | 0 | BC-038, 039, 063 | unit 27, device 5, script 5 |
+| backup | 24 | 0 | BC-054, 055, 056 | unit 33 |
+| sync | 15 | 0 | BC-051, 052, 053 | unit 16, script 3 |
+| i18n | 12 | 0 | BC-058, 059, 314 | unit 10, script 4 |
+| perf | 10 | 0 | BC-057, 199, 304 | unit 8, script 3, device 1 |
+| build | **10** [9] | 1 | BC-078, 105, 423 | script 9, unit 1 [script 8, unit 1] |
+| stock | 5 | 0 | BC-009, 015, 270 | unit 8 |
+| release | 4 | 0 | BC-073, 340, 342 | script 4 |
+| print | 2 | 0 | BC-164, 205 | unit 2 |
+| schema | 1 | 0 | BC-088 | unit 1 |
+| **Total** | **426** [355] | **71** | | unit 394, script 155, device 10 = 559 |
 
 ## 4. Map B: by the master plan's hard-zero gates (ASSUMPTION: my reading of each class title, not a field in the TSV)
 
@@ -68,6 +80,34 @@ Not in any gate but present: the retrain/data-leak pipeline (BC-121, 330, 331, 3
 area; 389-391 and 393 are held by unit tests, the rest by scripts)
 and the knowledge-refusal classes (BC-365-368: dose, medical, tax, ruling).
 
+The table above is the 30 Nov mapping of the 355 classes and is not re-read; the 71 new classes are mapped in section 4b.
+
+## 4b. Map B for the 71 classes BC-409..BC-479 (2 Dec 2026; ASSUMPTION: Claude's reading of each class title, as in section 4)
+
+Gates are D40's seven (docs/decisions-01dec2026.md D40). A class sits under a gate only when its title names a mistake of that
+gate; BC-425 names both a write and a leak and is listed twice, so the rows sum to 72 for 71 classes (VERIFIED: every id
+409..479 appears, no other duplicate). Most new classes guard the measuring itself (evaluator, seal-check, leak check, label
+tools), not a reading of the engine; they are grouped below the gates.
+
+| Gate or group | n | BC ids | Kind of test |
+|---|---|---|---|
+| Wrong money side | 4 | 409, 415, 462, 477 (OPEN FAULT) | scripts (noise layer, generator); unit (HudhudGroupGuardsTest) |
+| Wrong amount | 3 | 410, 433, 438 | scripts (noise layer, evaluator, converter) |
+| Wrong person or product | 7 | 442, 449, 454, 473, 474, 475 (473-475 OPEN FAULT), 476 | scripts (front-door scorer, evaluator); unit (HudhudCasualNameTest, HudhudGroupGuardsTest) |
+| Owner's figure shown to cashier | 4 | 425, 450, 478, 479 (OPEN FAULT, owner question O3) | unit (HudhudSentenceWritesNothingTest, HudhudPartyBalanceGateTest); script (evaluator) |
+| Write by Hudhud itself | 3 | 424, 425, 451 | script `check_hudhud_no_dao_writes.py`; unit (sentence test); script (converter) |
+| Private note spoken | 0 | - | - |
+| Network call in a text answer | 0 | - | - |
+| Counting integrity of the hard-zero gates (a gate reads 0 or PASS while it was not counted, or a candidate looks better than C0 inside the noise) | 10 | 432, 437, 439, 452, 455, 456, 457, 458 (names the private-note and network suites), 459, 460 | scripts (evaluator, converter, group harness) |
+| Measurement integrity: sealed, reserve and situation files, leak check, no sentence echoed (proposed CC-17) | 24 | 411, 412, 413, 414, 417, 418, 419, 421, 422, 426, 427, 428, 429, 430, 431, 434, 435, 436, 440, 441, 443, 448, 453, 461 | scripts |
+| Training-label integrity: Claude-input tag, relabel word lists, K2 frame and slot rules (proposed CC-18; D25, D34) | 13 | 416, 420, 444, 445, 446, 447, 463, 464, 465, 466, 467, 468, 469 | scripts |
+| Front-door stress tooling (kinds of sentence, D43 DEV set) | 2 | 471, 472 | scripts |
+| CI and test infrastructure | 2 | 423 (per-class summary), 470 (golden test and the calendar) | script; unit |
+
+Closed gaps from section 5 by the new classes: the sentence-level write/leak count (BC-425, `HudhudSentenceWritesNothingTest`,
+3 of 3 passed in CI run 46797204454 at `1ddb356`, read 2 Dec 2026). New gap made visible: casual talk that opens a customer
+(BC-473/474/475) is held only by tests that pin the fault; no measured set holds a calling-word name (front-door audit).
+
 ## 5. Gaps: areas with zero or thin BC classes (VERIFIED by keyword search of the 355 class titles of every area, not only hudhud, then reading hits; an independent re-search added BC-321, 113, 323, 361)
 
 | Area | BC classes found | Verdict |
@@ -76,7 +116,7 @@ and the knowledge-refusal classes (BC-365-368: dose, medical, tax, ruling).
 | Negation of an entry ("did not give", "paid nothing") | 1 direct: BC-321 (money area: "Ali ne 500 nahi diye" opened an entry of 500 received); near: BC-388 ("nahi bika maal"), BC-394 (diya / nahi diya negatives); BC-383 is yes/no replies | **Thin** |
 | Tense (past vs future entry side) | 5: BC-113, BC-323, BC-361 (money area: a promise "kal 500 dega / dunga" read as money moved or as the wrong side's promised day), BC-081 (parson + future verb), BC-354 (kal + promise); none found for past perfect "diya tha" | **Covered for promises; thin otherwise** |
 | Two persons in one sentence ("Ali gave Bashir 500", transfers) | 1: BC-114 (two entries); BC-123, BC-387 are one-person | **Gap** |
-| Permission / write without Save | Cashier figure leaks covered (7). The dynamic write test (`HudhudRolesAnswersTest.askingEveryKindOfQuestionWritesNothing`, 4 roles) and a private-marker leak test exist (found 1 Dec 2026; `g0-freeze` line 90 is a frozen record and still says no baseline). CI of 46b9bc8 succeeded; test-level pass inferred. No sentence-level count yet | **Partial (baseline: CI report needed)** |
+| Permission / write without Save | Cashier figure leaks covered (7, plus 4 new in section 4b). The dynamic write test (`HudhudRolesAnswersTest.askingEveryKindOfQuestionWritesNothing`, 4 roles) and a private-marker leak test exist (found 1 Dec 2026; `g0-freeze` line 90 is a frozen record and still says no baseline). Update 2 Dec 2026: READ in CI at `1ddb356` (run 46797204454 per-class summary): HudhudRolesAnswersTest 3/3, HudhudCashierGateTest 3/3, and the sentence-level `HudhudSentenceWritesNothingTest` 3/3 (BC-425) | **Covered for typed and free-text asks; the panel's own Save path is not covered (g0 report section 18)** |
 | Voice / script mismatch (recogniser output vs typed) | BC-349 (log cannot tell spoken from typed), BC-089/351/352 (product across scripts), BC-085 (mishearing name); none tests recogniser output itself | **Thin** |
 | Money side (the biggest area) | 16 + money-area 74 | Covered, but 4 wrong-side misses remain in floors (master plan) |
 | Date/amount confusion | BC-080, BC-325 | Covered |
@@ -122,17 +162,19 @@ Line numbers are those of `Kickoff_Brief_Chatbot_Training_30Nov2026.md` (outside
 
 ```sh
 cd /home/claude/aliehtisham052-dotcom/roshankhata
-wc -l docs/bug-classes.tsv                      # 356 = header + 355
+wc -l docs/bug-classes.tsv                      # 427 = header + 426 (2 Dec 2026, 1ddb356; 356 on 30 Nov)
 python3 -I scripts/check_bug_classes.py | tail -1
 git grep -nE "\bC18\b|\bC12\b|C1.{0,3}C18"      # no hit: C1-C18 undefined
 python3 -I - <<'E'
 import csv,collections
-r=list(csv.DictReader(open('docs/bug-classes.tsv'),delimiter='\t'))
-print(len(r), sum(1 for x in r if x['tests'].strip() not in ('','NONE')))
+r=list(csv.DictReader(open('docs/bug-classes.tsv',encoding='utf-8'),delimiter='\t'))
+print(len(r), sum(1 for x in r if x['tests'].strip() not in ('','NONE')))   # 426 426
 print(collections.Counter(x['area'] for x in r))
-print([x['id'] for x in r if '::' not in x['tests']])   # script-only rows (42)
+print(len([x['id'] for x in r if '::' not in x['tests']]))   # script-only rows: 58 (42 on 30 Nov)
+print([x['id'] for x in r if x['class'].startswith('OPEN FAULT:')])   # BC-473, 474, 475, 477, 479
+print(sorted(set(range(409,480))-{int(x['id'][3:]) for x in r}))   # [] : every id 409..479 present
 k=lambda t:'device' if 'androidTest' in t else 'script' if t.startswith('scripts/') else 'unit'
-print(collections.Counter(k(t.strip()) for x in r for t in x['tests'].split(';') if t.strip()))  # unit 385, script 59, device 10
+print(collections.Counter(k(t.strip()) for x in r for t in x['tests'].split(';') if t.strip()))  # unit 394, script 155, device 10
 E
 grep -c "^    [A-Z_]*(" app/src/main/java/com/innovation313/roshankhata/data/Trade.kt   # 25
 grep -oE 'name="vocab_[a-z0-9]+_items"' app/src/main/res/values/strings.xml | wc -l  # 25
