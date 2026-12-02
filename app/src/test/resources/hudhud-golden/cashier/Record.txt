@@ -12,7 +12,7 @@ label: Salary still to pay
 line: Only the owner can see this.
 speech: Salary still to pay. Only the owner can see this.
 speechHidden: Salary still to pay. Only the owner can see this.
-ask: Record(facet=STAFF_PAY, ids=[1], window=null)
+ask: Record(facet=STAFF_PAY, ids=[#], window=null)
 
 === Record(facet=STAFF_PAY, ids=[1], window=THIS_MONTH)
 mood: CALM
@@ -20,7 +20,7 @@ label: Salary still to pay
 line: Only the owner can see this.
 speech: Salary still to pay. Only the owner can see this.
 speechHidden: Salary still to pay. Only the owner can see this.
-ask: Record(facet=STAFF_PAY, ids=[1], window=THIS_MONTH)
+ask: Record(facet=STAFF_PAY, ids=[#], window=THIS_MONTH)
 
 === Record(facet=STAFF_PAID, ids=[], window=null)
 mood: CALM

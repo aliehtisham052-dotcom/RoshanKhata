@@ -38,14 +38,6 @@ speech: Sales trend. Only the owner or a manager can see this figure.
 speechHidden: Sales trend. Only the owner or a manager can see this figure.
 ask: Trend(window=THIS_MONTH)
 
-=== Trend(window=LAST_MONTH)
-mood: CALM
-label: Sales trend
-line: Only the owner or a manager can see this figure.
-speech: Sales trend. Only the owner or a manager can see this figure.
-speechHidden: Sales trend. Only the owner or a manager can see this figure.
-ask: Trend(window=LAST_MONTH)
-
 === Trend(window=LAST_6_MONTHS)
 mood: CALM
 label: Sales trend

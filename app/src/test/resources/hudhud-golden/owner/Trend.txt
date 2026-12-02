@@ -72,21 +72,6 @@ speech: Sales trend, This month: +Rs 13,200. Sales are going up. Now (<date> –
 speechHidden: Sales trend, This month. Sales are going up. Nothing was sold in the period before, so there is no percentage. These are the book's own figures. A reason outside the book (the market, the weather) is not in it. [an amount left out]
 ask: Trend(window=THIS_MONTH)
 
-=== Trend(window=LAST_MONTH)
-mood: CARE
-label: Sales trend · Last month
-figure: −Rs 8,000
-line: Sales are going down.
-line: Now (<date> – <date>): Rs 0
-line: Before (<date> – <date>): Rs 8,000
-line: Difference: −Rs 8,000 (−100%)
-line: These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
-open: InsightsActivity
-money: true
-speech: Sales trend, Last month: −Rs 8,000. Sales are going down. Now (<date> – <date>): Rs 0. Before (<date> – <date>): Rs 8,000. Difference: −Rs 8,000 (−100%). These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
-speechHidden: Sales trend, Last month. Sales are going down. These are the book's own figures. A reason outside the book (the market, the weather) is not in it. [an amount left out]
-ask: Trend(window=LAST_MONTH)
-
 === Trend(window=LAST_6_MONTHS)
 mood: GOOD
 label: Sales trend · Last 6 months

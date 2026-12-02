@@ -434,10 +434,45 @@ FRAME_COLUMNS = ("frame_id", "form_row", "language", "text", "meaning", "payer",
                  "situation", "note")
 MEANING_CODES = {"GAYE": "entry_gave", "MILE": "entry_got", "LENE": "to_get", "DENE": "to_give", "KOI NAHI": "none",
                  "PATA NAHI": "?"}
+# The owner's codes of the four new form groups (docs/k2-frames-form-{S,P,K,I}.md section 2), each to its meaning id in
+# docs/hudhud-label-map.tsv (T38 holds the codes equal to the forms' tables and every id to the map). Not money meanings: their
+# rows are NO_ENTRY and go to the non-bank files (expected_of), never to the bank.
+NEW_MEANING_CODES = {
+    # S (shop money figures)
+    "AAJ KA KHULASA": "today_summary", "AAJ KI SALE": "sales_today", "SALE": "sales_period", "MUNAFA": "profit",
+    "WASOOLI": "collected", "GALLA": "drawer", "POORI KITAB": "book_summary", "CASHBOOK": "cashbook_today",
+    "WAPSI": "returns_today",
+    # P (people)
+    "ZYADA": "who_owes_most", "KAM": "who_owes_least", "NAHI DIYA": "not_paid", "ABHI DENGE": "likely_payers",
+    "HISAAB": "party_balance", "AAKHRI": "party_last_payment", "HAD": "party_limit", "WADA": "party_promise",
+    "KAB DEGA": "party_when_pays", "TAFSEEL": "party_details",
+    # K (goods and stock)
+    "EXPIRY": "expiring", "KAM STOCK": "low_stock", "NUMBER": "party_phone", "QEEMAT": "goods_price", "STOCK": "goods_stock",
+    "SUPPLIER": "goods_suppliers", "KHARIDAR": "goods_buyers", "BIKA": "goods_sold", "CHEQUE": "cheques_status",
+    "QIST": "plans_status", "TANKHWAH": "staff_salary", "MAAL AAYA": "deliveries", "KIS NE LIKHA": "activity",
+    # I (the shop and the app)
+    "MALIK KA NAAM": "owner_name", "BANANE WALA": "maker", "APP": "app_about", "PRIVACY": "privacy", "ZABAN": "languages",
+    "TAREEKH": "date_time", "DUKAAN": "shop_info", "GINTI CUSTOMER": "count_customers", "GINTI CHEEZEIN": "count_products",
+    "BILL": "bills_today", "INVOICE": "invoices_today", "TICKET": "tickets_today", "ENTRIES": "entries_today",
+    "CALCULATOR": "calculator_uses", "APP KHULI": "app_opens", "BACKUP": "backup_status", "MADAD": "help_howto"}
+assert not set(NEW_MEANING_CODES) & set(MEANING_CODES)
+MEANING_CODES.update(NEW_MEANING_CODES)
+# A meaning that the filled {WINDOW} decides (T37). The engine splits the figure the same way: Hudhud.labelOf(Ask.Period) gives
+# sales_today for window TODAY, else sales_period. No other pair has this shape: every other label that takes a window is one
+# meaning for every span (label map: bills_today, cashbook_today, returns_today, profit ...).
+WINDOW_DERIVED = ("sales_today", "sales_period")
+
+
+def derive_meaning(meaning, slots, window):
+    """The meaning label of a filled row: never copied for a window-decided meaning (T37); copied byte for byte otherwise (T14)."""
+    if meaning in WINDOW_DERIVED and "WINDOW" in slots:
+        return "sales_today" if window == "TODAY" else "sales_period"
+    return meaning
 PAYER_CODES = {"DUKAAN": "SHOP", "PARTY": "PARTY", "KOI NAHI": "NONE", "PATA NAHI": "?"}
 STATUS_CODES = {"HUA": "DONE", "HOGA": "FUTURE", "NAHI HUA": "NEGATED", "AGAR": "CONDITIONAL", "SAWAL": "QUESTION",
                 "PATA NAHI": "UNSTATED"}
-AMBIGUITIES = ("NONE", "PERSON", "CURRENCY", "AMOUNT", "PAYER_PAYEE", "STATUS", "OTHER")
+AMBIGUITIES = ("NONE", "PERSON", "CURRENCY", "AMOUNT", "PAYER_PAYEE", "STATUS", "OTHER",
+               "PRODUCT", "WINDOW", "GOODS")   # last three: docs/label-schema-30nov2026.md (PRODUCT, WINDOW: section 1a; GOODS: PROPOSED)
 PATA_NEEDS = {"meaning": "OTHER", "payer": "PAYER_PAYEE", "status": "STATUS"}
 
 PAST_WORDS = {"diye", "diya", "di", "liye", "liya", "li", "kiya", "kiye", "bheje", "bheja", "mile", "mila", "aaye", "aaya",
@@ -934,9 +969,11 @@ class Gen:
             form, amt = combo["AMT"][0], combo["AMT"][1]
         if frame.shape == "self":
             form, amt, amt_first = combo["AMT2"][0], combo["AMT2"][1], combo["AMT1"][1]
-        bucket = bucket_of(frame.meaning, frame.status, frame.ambiguity)
+        window = combo["WINDOW"][1] if "WINDOW" in frame.slots else ""
+        meaning = derive_meaning(frame.meaning, frame.slots, window)
+        bucket = bucket_of(meaning, frame.status, frame.ambiguity)
         return {"language": frame.language, "frame_id": frame.id, "frame": frame, "text": text, "split": split,
-                "meaning": frame.meaning, "payer": frame.payer, "status": frame.status, "ambiguity": frame.ambiguity,
+                "meaning": meaning, "payer": frame.payer, "status": frame.status, "ambiguity": frame.ambiguity,
                 "bucket": bucket, "role": "main", "parent_id": "", "pair_id": "", "trade": trade,
                 "amount": amt, "amount_first": amt_first, "amount_form": form,
                 "goods": combo["GOODS"][1] if "GOODS" in frame.slots else "",
@@ -2256,6 +2293,66 @@ def _self_test_body(tmp, outside):
         assert not loose, f"lexicon words the noise layer would change: {loose}"
         return ["every window, unit and protected lexicon word is a built-in protected word of the noise layer"]
 
+    def t37():
+        """A meaning that the filled {WINDOW} decides (sales_today / sales_period) is DERIVED from the span, never copied from the
+        frame; every other frame is still copied byte for byte (T14)."""
+        src = _kotlin("Hudhud.kt")
+        assert re.search(r'is Ask\.Period -> if \(a\.measure == Measure\.PROFIT\) "profit" else if \(a\.window == VoiceQuestion\.Window\.TODAY\) '
+                         r'"sales_today" else "sales_period"', src), "the engine's labelOf(Ask.Period) no longer splits by TODAY"
+        lm = [ln.split("\t")[0] for ln in _read(ROOT / "docs/hudhud-label-map.tsv").splitlines() if ln and not ln.startswith("#")]
+        assert {x for x in lm if x.endswith("_period")} == {"sales_period"}, "another label with a period twin: extend WINDOW_DERIVED"
+        rows = [("F121", "", "UR", "{WINDOW} ki sale kitni hui?", "AAJ KI SALE", "KOI NAHI", "SAWAL", "", "", "sale-win-copy-today", ""),
+                ("F122", "", "UR", "{WINDOW} ki bikri kitni hui?", "SALE", "KOI NAHI", "SAWAL", "", "", "sale-win-copy-period", ""),
+                ("F123", "", "EN", "how much did we sell {WINDOW}?", "SALE", "KOI NAHI", "SAWAL", "", "", "en-sale-win", ""),
+                ("F124", "", "UR", "aaj kitni sale hui?", "AAJ KI SALE", "KOI NAHI", "SAWAL", "", "", "sale-literal", ""),
+                ("F125", "", "UR", "{WINDOW} ka munafa kitna hua?", "MUNAFA", "KOI NAHI", "SAWAL", "", "", "profit-win", "")]
+        t, g = gen_run("derive", rows, seed=7, val_share=0, noise=True, asr=True)
+        _, sd = _sidecar(t)
+        by_id = {x["id"]: x for x in sd}
+        seen = {}
+        for r in g.rows:
+            w = r["window"]
+            if r["frame_id"] in ("F121", "F122", "F123"):
+                want = "sales_today" if w == "TODAY" else "sales_period"
+                assert r["meaning"] == want == by_id[r["id"]]["meaning"], f"{r['id']}: window {w} labelled {r['meaning']}: {r['text']!r}"
+                seen.setdefault(r["frame_id"], set()).add(r["meaning"])
+            elif r["frame_id"] == "F124":
+                assert r["meaning"] == "sales_today" and w == "", r["text"]
+            else:
+                assert r["meaning"] == "profit", f"{r['id']}: a profit row was derived as {r['meaning']}"
+        assert all(seen.get(f) == {"sales_today", "sales_period"} for f in ("F121", "F122", "F123")), seen
+        assert any(r["frame_id"] == "F121" and r["meaning"] == "sales_period" for r in g.rows), "the copied-label bug would pass here"
+        assert any(r["frame_id"] == "F122" and r["meaning"] == "sales_today" for r in g.rows), "the copied-label bug would pass here"
+        return [f"{len(g.rows)} rows; sales frames with an open {{WINDOW}} take sales_today only for TODAY (both frame codes, both "
+                f"languages); the literal-today frame and the profit frame stay as written"]
+
+    def t38():
+        """The loader accepts the new groups' codes (forms S/P/K/I section 2) and still refuses an unknown one; each code's meaning id
+        is a label of the label map; the new ambiguity codes are accepted."""
+        lm = {ln.split("\t")[0] for ln in _read(ROOT / "docs/hudhud-label-map.tsv").splitlines() if ln and not ln.startswith("#")}
+        assert set(NEW_MEANING_CODES.values()) <= lm, sorted(set(NEW_MEANING_CODES.values()) - lm)
+        asked = set()
+        for g_ in "SPKI":
+            sec = _read(ROOT / f"docs/k2-frames-form-{g_}.md").split("## 2. Codes", 1)[1].split("## 3.", 1)[0]
+            asked |= {m.group(1).strip() for m in re.finditer(r"^\|\s*([A-Z][A-Z ]*?)\s*\|[^|]+\|\s*$", sec, re.M)}
+        asked -= {"KOI NAHI", "PATA NAHI", "X", "MATLAB CODE", "PERSON", "OTHER", "IBHAM"}   # the last three: the ambiguity table of P
+        assert len(asked) >= 40 and not asked - set(NEW_MEANING_CODES), f"codes in a form but not in the loader: {sorted(asked - set(NEW_MEANING_CODES))}"
+        ok = [("F131", "", "UR", "{N} ka hisaab kitna hai?", "HISAAB", "KOI NAHI", "SAWAL", "", "", "new-code", ""),
+              ("F132", "", "UR", "{GOODS} ka stock kitna hai?", "STOCK", "KOI NAHI", "SAWAL", "", "", "new-code-goods", ""),
+              ("F133", "", "UR", "{N} ka hisaab {WINDOW}?", "HISAAB", "KOI NAHI", "SAWAL", "WINDOW", "", "new-amb-window", ""),
+              ("F134", "", "UR", "{GOODS} kitna biki?", "BIKA", "KOI NAHI", "SAWAL", "GOODS", "", "new-amb-goods", "")]
+        frames, _ = load_frames([_w("newcodes.tsv", ok)], lex)
+        got = {f.id: (f.meaning, f.ambiguity) for f in frames}
+        assert got == {"F131": ("party_balance", "NONE"), "F132": ("goods_stock", "NONE"), "F133": ("party_balance", "WINDOW"),
+                       "F134": ("goods_sold", "GOODS")}, got
+        expect_refused(ok + [("F135", "", "UR", "{N} ka hisaab kitna hai?", "HISAB", "KOI NAHI", "SAWAL", "", "", "x", "")],
+                       "F135", "an unknown meaning code", needle="unknown meaning code")
+        expect_refused(ok + [("F136", "", "UR", "{N} ka hisaab kitna hai?", "party_balance", "KOI NAHI", "SAWAL", "", "", "x", "")],
+                       "F136", "a label id written as a code", needle="unknown meaning code")
+        expect_refused(ok + [("F137", "", "UR", "{N} ka hisaab kitna hai?", "HISAAB", "KOI NAHI", "SAWAL", "WINDOWS", "", "x", "")],
+                       "F137", "an unknown ambiguity code", needle="unknown ambiguity code")
+        return [f"{len(NEW_MEANING_CODES)} new codes = the four forms' tables, all in the label map; 4 accepted, 3 refused"]
+
     print(f"hudhud_k2_generate self-test ({GENERATOR_VERSION}); fixture: {len(FIXTURE)} invented frames; base run "
           f"{len(base_gen.rows)} rows")
     for name, fn in (("T1 loader", t1), ("T3 deterministic", t3), ("T4 cap", t4), ("T5 no row outside the cap", t5),
@@ -2265,7 +2362,8 @@ def _self_test_body(tmp, outside):
                      ("T20 situation", t20), ("T21 run path", t21), ("T23 raw text", t23), ("T25 self-correction", t25),
                      ("T26 either-or", t26), ("T27 disjoint split", t27), ("T31 noise language", t31),
                      ("T32 path firewall", t32), ("T33 warnings and K1", t33), ("T34 window slot", t34),
-                     ("T35 unit slot", t35), ("T36 lexicon words held by the noise layer", t36)):
+                     ("T35 unit slot", t35), ("T36 lexicon words held by the noise layer", t36),
+                     ("T37 window-decided meaning", t37), ("T38 new group codes", t38)):
         run(name, fn)
     print("NOT HERE: T2, T12, T28 (scripts/hudhud_k2_noise.py --self-test), T18 (hudhud_cycle), T22 (hudhud_sets), "
           "T24 (token report)")

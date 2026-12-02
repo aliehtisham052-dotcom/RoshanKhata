@@ -10,30 +10,30 @@ ask: Record(facet=STAFF_PAY, ids=[], window=null)
 === Record(facet=STAFF_PAY, ids=[1], window=null)
 mood: CARE
 label: Hamid Khan · Salary still to pay · This month
-figure: Rs 27,000
-line: Salary: Rs 30,000 a month
-line: Earned Rs 29,000 · Advance Rs 2,000 · Paid Rs 0
-line: Absent 1 · Half day 0 · Paid leave 0
-line: Still to pay: Rs 27,000
+figure: Rs #
+line: Salary: Rs # a month
+line: Earned Rs # · Advance Rs # · Paid Rs #
+line: Absent # · Half day # · Paid leave #
+line: Still to pay: Rs #
 open: StaffActivity
 money: true
-speech: Hamid Khan, Salary still to pay, This month: Rs 27,000. Salary: Rs 30,000 a month. Earned Rs 29,000, Advance Rs 2,000, Paid Rs 0. Absent 1, Half day 0, Paid leave 0. Still to pay: Rs 27,000.
-speechHidden: Hamid Khan, Salary still to pay, This month. Absent 1, Half day 0, Paid leave 0. [an amount left out]
-ask: Record(facet=STAFF_PAY, ids=[1], window=null)
+speech: Hamid Khan, Salary still to pay, This month: Rs #. Salary: Rs # a month. Earned Rs #, Advance Rs #, Paid Rs #. Absent #, Half day #, Paid leave #. Still to pay: Rs #.
+speechHidden: Hamid Khan, Salary still to pay, This month. Absent #, Half day #, Paid leave #. [an amount left out]
+ask: Record(facet=STAFF_PAY, ids=[#], window=null)
 
 === Record(facet=STAFF_PAY, ids=[1], window=THIS_MONTH)
 mood: CARE
 label: Hamid Khan · Salary still to pay · This month
-figure: Rs 27,000
-line: Salary: Rs 30,000 a month
-line: Earned Rs 29,000 · Advance Rs 2,000 · Paid Rs 0
-line: Absent 1 · Half day 0 · Paid leave 0
-line: Still to pay: Rs 27,000
+figure: Rs #
+line: Salary: Rs # a month
+line: Earned Rs # · Advance Rs # · Paid Rs #
+line: Absent # · Half day # · Paid leave #
+line: Still to pay: Rs #
 open: StaffActivity
 money: true
-speech: Hamid Khan, Salary still to pay, This month: Rs 27,000. Salary: Rs 30,000 a month. Earned Rs 29,000, Advance Rs 2,000, Paid Rs 0. Absent 1, Half day 0, Paid leave 0. Still to pay: Rs 27,000.
-speechHidden: Hamid Khan, Salary still to pay, This month. Absent 1, Half day 0, Paid leave 0. [an amount left out]
-ask: Record(facet=STAFF_PAY, ids=[1], window=THIS_MONTH)
+speech: Hamid Khan, Salary still to pay, This month: Rs #. Salary: Rs # a month. Earned Rs #, Advance Rs #, Paid Rs #. Absent #, Half day #, Paid leave #. Still to pay: Rs #.
+speechHidden: Hamid Khan, Salary still to pay, This month. Absent #, Half day #, Paid leave #. [an amount left out]
+ask: Record(facet=STAFF_PAY, ids=[#], window=THIS_MONTH)
 
 === Record(facet=STAFF_PAID, ids=[], window=null)
 mood: CALM

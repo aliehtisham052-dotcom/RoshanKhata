@@ -35,6 +35,10 @@ sale"), "Waqt se badle?" khane mein HAAN likhein; warna khali chhodein. Aakhir m
 Ibham: khali, OTHER (do matlab), WINDOW (waqt saaf nahi, jaise sirf "kal" bina fail ke jahan kal guzra bhi ho sakta hai aur
 aane wala bhi). WINDOW ek naya code hai (Appendix B).
 
+Zaroori qaida (2 Dec 2026, test T37): jis frame mein {WINDOW} ho aur matlab AAJ KI SALE ya SALE ho, us ki har row ka matlab
+waqt ke lafz se banta hai, frame se copy nahi hota: waqt "aaj" (TODAY) ho to sales_today, koi aur waqt ho to sales_period
+(engine bhi yahi karta hai: Hudhud.labelOf(Ask.Period)). Is liye in dono mein se koi bhi code likhein, label sahi banega.
+
 ## 3. Form rows (Likha: C = Claude, claude-input; O = aap)
 
 | No | Bhasha | Likha | Frame | Jori | Waqt se badle? | Matlab | Ibham |

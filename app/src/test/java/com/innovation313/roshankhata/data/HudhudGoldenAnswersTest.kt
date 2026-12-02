@@ -301,7 +301,9 @@ internal object HudhudGoldenAsks {
             a += Hudhud.Ask.Why(of, VoiceQuestion.Window.TODAY, down = true)
             a += Hudhud.Ask.Why(of, VoiceQuestion.Window.THIS_MONTH)
         }
-        for (w in WINDOWS) a += Hudhud.Ask.Trend(w)
+        // Not last month's trend (2 Dec 2026, found by CI): it compares last month with the month before it, and the seed's
+        // 75-days-ago sale falls in or out of "the month before" by the date the test runs (CARE on 16 Nov, CALM on 2 Dec).
+        for (w in WINDOWS - VoiceQuestion.Window.LAST_MONTH) a += Hudhud.Ask.Trend(w)
         Hudhud.AdviseOf.values().forEach { a += Hudhud.Ask.Advise(it) }
         // Marhala 10 (26 Nov 2026): more credit for one customer — his three facts and the owner's decision (D8).
         a += Hudhud.Ask.Advise(Hudhud.AdviseOf.MORE_CREDIT, ali)
@@ -356,12 +358,24 @@ internal object HudhudGoldenText {
         Hudhud.AboutTopic.APP_JOURNEY, Hudhud.AboutTopic.VERSION
     )
 
+    /**
+     * Asks whose figures move with the length of the month (2 Dec 2026, found by CI): staff pay is the month's salary less a
+     * day's pay for each absence, and a day's pay is the salary over the month's days (Rs 1,000 in November, Rs 967.74 in
+     * December for the golden book's one absence). Their figures become "#"; the pay rule itself is held by the staff tests.
+     */
+    private fun movesWithMonthLength(ask: Hudhud.Ask): Boolean =
+        (ask is Hudhud.Ask.Status && ask.of == Hudhud.StatusOf.STAFF) ||
+            (ask is Hudhud.Ask.Record && ask.facet == Hudhud.RecordFacet.STAFF_PAY)
+
     fun block(context: Context, ask: Hudhud.Ask, a: HudhudBook.Answer): String {
         val clock = ask == Hudhud.Ask.Clock
         val digits = countsDays(ask)
+        val monthLength = movesWithMonthLength(ask)
         fun clean(v: Any?): String {
             var t = mask(v.toString())
             if (digits) t = t.replace(Regex("\\d+"), "#")
+            // A whole figure, its group commas and decimals with it ("27,032.26" -> "#"), so any month's length reads the same.
+            if (monthLength) t = t.replace(Regex("\\d+(?:[.,]\\d+)*"), "#")
             return t
         }
         val out = StringBuilder()
