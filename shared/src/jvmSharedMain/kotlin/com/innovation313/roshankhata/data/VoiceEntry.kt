@@ -453,11 +453,148 @@ object VoiceEntry {
         val spanWords = VoiceQuestion.spanWordsIn(VoiceQuestion.normalise(spoken))
         // "pichle jumme": the weekday of a day said is the day's, not a name's (only when the sentence does name that day).
         val weekday = VoiceQuestion.entryDay(spoken)?.weekday != null
-        return tokenise(normalise(spoken)).filterNot { w ->
+        return withoutTalk(normalise(spoken)) { w ->
             val n = VoiceQuestion.normalise(w)
             isNoise(w) || n in spanWords || (weekday && VoiceQuestion.isWeekdayWord(n))
         }
     }
+
+    /**
+     * The words of [text] that may name somebody: every word [noise] does not set aside, less the talk around the entry
+     * (2 Dec 2026, BC-595..599). "bas 200 diye" pre-filled Bashir, "acha 500 liye" Achhan, "haan, 500 diye" Hanif, "yaar ahmad
+     * ko 500 diye" Yar Muhammad, "ٹھیک ہے 300 دیے" Theekedar and "ahmad ko bas 200 diye" Bashir Ahmad: the name search takes a
+     * word of three letters or more as the start of a name, and a talk word is such a word.
+     *
+     * A talk word ([TALK_FILLERS], [TALK_ADDRESS]) is a name's word only when the sentence makes it one:
+     * - a link word right after it ties it to the money as a name is tied ([TALK_LINKS]: "haan ko 500 diye", "bas ne", "yaar ka");
+     * - a word right after it that only ever ends a name ([NAME_TAILS]: "yaar muhammad", "shukar din", "jan muhammad"), unless a
+     *   pause stands between them ("yaar, muhammad aslam ko");
+     * - a calling word right after a word kept as a name ("Ali Jan", "Allah Yar", "Bashir Bhai", "Ahmad ji"): it may be the
+     *   name's own end, so it is left as the book has it.
+     * Else it is talk and names nobody. Nobody is lost by it: with no word left the owner is asked (the Khata microphone's picker,
+     * Hudhud's choice), and a word left that two names share is a tie, so asked too — never one wrong person pre-filled.
+     */
+    private fun withoutTalk(text: String, noise: (String) -> Boolean): List<String> {
+        // The words as [tokenise] cuts them, and whether a pause ([PAUSES]) is written between each and the next, in one pass.
+        val words = ArrayList<String>()
+        val pauses = ArrayList<Boolean>()
+        var start = -1
+        var pause = false
+        var at = 0
+        while (at <= text.length) {
+            val cp = if (at < text.length) text.codePointAt(at) else -1
+            val inWord = cp >= 0 && isWordPoint(cp)
+            if (inWord && start < 0) {
+                if (words.isNotEmpty()) pauses[pauses.lastIndex] = pause
+                start = at
+                pause = false
+            } else if (!inWord && start >= 0) {
+                words += text.substring(start, at)
+                pauses += false
+                start = -1
+            }
+            if (!inWord && cp >= 0 && cp < 0x10000 && cp.toChar() in PAUSES) pause = true
+            at += if (cp >= 0x10000) 2 else 1
+        }
+        // Most sentences hold no talk word: the same words as before, nothing more to read.
+        if (words.none { it in TALK_WORDS || it in PHRASE_FIRST }) return words.filterNot(noise)
+        val pauseAfter = pauses.toBooleanArray()
+        // A phrase of the talk ("allah ka shukar", "khuda hafiz") is talk as a whole: its "allah" and "hafiz" begin names
+        // (Allah Ditta, Hafiz Ahmad), and its "ka" would tie the first word to the rest.
+        val inPhrase = BooleanArray(words.size)
+        var i = 0
+        while (i < words.size) {
+            val p = PHRASE_FIRST[words[i]]?.firstOrNull { ph -> ph.indices.all { k -> words.getOrNull(i + k) == ph[k] } }
+            if (p == null) { i++; continue }
+            for (k in p.indices) inPhrase[i + k] = true
+            i += p.size
+        }
+        val kept = BooleanArray(words.size)
+        for (j in words.indices) {
+            val w = words[j]
+            kept[j] = when {
+                noise(w) || inPhrase[j] -> false
+                w in TALK_FILLERS || w in TALK_ADDRESS ->
+                    talkIsName(words, j, pauseAfter[j], j > 0 && kept[j - 1] && !pauseAfter[j - 1])
+                else -> true
+            }
+        }
+        return words.filterIndexed { j, _ -> kept[j] }
+    }
+
+    /** Whether the talk word at [i] is a name's word here ([withoutTalk]). */
+    private fun talkIsName(words: List<String>, i: Int, pause: Boolean, afterName: Boolean): Boolean {
+        val next = words.getOrNull(i + 1)
+        if (next in TALK_LINKS) return true
+        if (!pause && next in NAME_TAILS) return true
+        return afterName && words[i] in TALK_ADDRESS
+    }
+
+    /** Phrases of the talk whose words alone could be a name's ([withoutTalk]). */
+    private val TALK_PHRASES: List<List<String>> = listOf(
+        "allah ka shukar", "allah ka shukr", "allah ka shukur", "allah ka shukria", "allah ka shukriya", "allah hafiz",
+        "allah hafez", "khuda hafiz", "khuda hafez", "insha allah", "masha allah", "jazak allah", "subhan allah",
+        "اللہ کا شکر", "اللہ حافظ", "خدا حافظ", "ان شاء اللہ", "ماشاء اللہ", "جزاک اللہ", "سبحان اللہ",
+        "अल्लाह का शुक्र", "अल्लाह हाफ़िज़", "अल्लाह हाफिज", "खुदा हाफ़िज़", "खुदा हाफिज"
+    ).map { ph -> nfc(ph).split(' ') }
+
+    /** [TALK_PHRASES] by their first word. */
+    private val PHRASE_FIRST: Map<String, List<List<String>>> by lazy { TALK_PHRASES.groupBy { it.first() } }
+
+    /** A code point of a word as [tokenise] cuts it (\p{L}, \p{M}, \p{Nd}): letters, their vowel signs, digits. */
+    private fun isWordPoint(cp: Int): Boolean = Character.isLetter(cp) || Character.isDigit(cp) || when (Character.getType(cp)) {
+        Character.NON_SPACING_MARK.toInt(), Character.ENCLOSING_MARK.toInt(), Character.COMBINING_SPACING_MARK.toInt() -> true
+        else -> false
+    }
+
+    /** A pause written between two words: the talk before it is not the start of the name after it ("yaar, muhammad aslam"). */
+    private const val PAUSES = ",،.!?؟।;:"
+
+    /**
+     * Words of the talk itself, never a name's own end ([withoutTalk]): "bas", "acha", "haan", "theek", "ok", "salaam",
+     * "shukriya", "wah", "chalo", "sun", "dekho", "arey" in Roman Urdu, Urdu, Hindi and Bengali letters. Hudhud's front door
+     * keeps its own list of the talk words for the questions (Hudhud's CASUAL_WORDS and FILLER, private there); this is the
+     * voice entry's, for the words that open or close an entry.
+     */
+    private val TALK_FILLERS: Set<String> = listOf(
+        "bas", "acha", "achha", "accha", "acchha", "achcha", "achaa", "achchha", "haan", "han", "haa", "haanji", "hanji", "theek",
+        "thik", "theik", "ok", "okay", "okey", "okk", "hmm", "hm", "arey", "arre", "ary", "oye", "oy", "oi", "hello", "hi", "hey",
+        "salaam", "salam", "assalam", "asalam", "assalamualaikum", "assalamu", "alaikum", "alaykum", "walaikum", "aoa",
+        "shukriya", "shukria", "shukarya", "shukriyah", "shukar", "shukr", "thanks", "thank", "thanku", "wah", "waah",
+        "chalo", "challo", "chal", "sun", "suno", "sunn", "suniye", "sunain", "sunein", "dekho", "dekh", "dekhiye", "dekhein",
+        "mashallah", "inshallah", "alhamdulillah", "jazakallah", "bilkul",
+        "بس", "اچھا", "ہاں", "ہان", "ٹھیک", "اوکے", "سلام", "السلام", "علیکم", "وعلیکم", "شکریہ", "شکر", "واہ", "چلو", "چل",
+        "سنو", "سنیں", "سنیے", "دیکھو", "دیکھیں", "ارے", "اوئے", "ہیلو", "ماشاءاللہ", "انشاءاللہ", "الحمدللہ", "بالکل",
+        "बस", "अच्छा", "हाँ", "हां", "हा", "ठीक", "ओके", "सलाम", "शुक्रिया", "धन्यवाद", "वाह", "चलो", "चल", "सुनो", "सुनिए",
+        "देखो", "देखिए", "अरे", "हेलो", "बिल्कुल",
+        "আচ্ছা", "হ্যাঁ", "ঠিক", "ধন্যবাদ", "শোনো", "দেখো"
+    ).map { nfc(it) }.toSet()
+
+    /**
+     * Words that call or befriend ([withoutTalk]): "yaar", "dost", "jaan", "ji", "bhai", "ustad", "sahab", "janab", "sir", "boss".
+     * Some end a name ("Ali Jan", "Allah Yar", "Bashir Bhai", "Abu G"), so one right after a name's word stays with it.
+     */
+    private val TALK_ADDRESS: Set<String> = listOf(
+        "yaar", "yar", "yara", "dost", "jaan", "jan", "jani", "ji", "jee", "jii", "bhai", "bhaijaan", "bhaijan", "bhaiya",
+        "bhayya", "ustad", "ustaad", "sahab", "sahib", "saab", "janab", "sir", "boss", "beta", "huzoor", "hazoor", "bro", "buddy",
+        "friend", "dear", "pyare", "pyaare",
+        "یار", "دوست", "جان", "جانی", "جی", "بھائی", "بھیا", "استاد", "صاحب", "جناب", "سر", "باس", "حضور", "بیٹا",
+        "यार", "दोस्त", "जान", "जी", "भाई", "भैया", "उस्ताद", "साहब", "जनाब", "सर", "बॉस",
+        "ভাই", "দোস্ত", "বন্ধু"
+    ).map { nfc(it) }.toSet()
+
+    /** What ties the word before it to the entry as a name ([withoutTalk]): to, by, from, of. */
+    private val TALK_LINKS: Set<String> = listOf(
+        "ko", "ne", "nay", "ney", "se", "sy", "ka", "ki", "ke", "kay", "kaa",
+        "کو", "نے", "سے", "کا", "کی", "کے", "को", "ने", "से", "का", "की", "के", "কে"
+    ).map { nfc(it) }.toSet()
+
+    /** Words that only ever end a name, never begin a sentence's talk: Yar Muhammad, Shukar Din, Sahib Dad, Allah Bakhsh. */
+    private val NAME_TAILS: Set<String> = listOf(
+        "muhammad", "mohammad", "muhammed", "mohammed", "muhamad", "mohamad", "mohd", "din", "deen", "uddin", "bakhsh", "bakhash",
+        "buksh", "bux", "ullah", "dad",
+        "محمد", "دین", "بخش", "داد", "मुहम्मद", "मोहम्मद", "मुहमद", "दीन", "बख्श"
+    ).map { nfc(it) }.toSet()
 
     /**
      * Which of the recogniser's answers to act on, by index.
@@ -557,27 +694,32 @@ object VoiceEntry {
     private fun findParty(text: String, knownNames: List<String>): String? {
         val words = tokenise(text).filterNot { isNoise(it) }
         if (words.isEmpty()) return null
+        // The talk around the entry is a name only said whole (2 Dec 2026, [withoutTalk]): "theek hai, ghaf 500" is no
+        // Theekedar, "bas 200 diye" no Bashir; "Ustad Karim ko 500 diye" is still Ustad Karim, the whole name said.
+        val nameOnly = withoutTalk(text) { isNoise(it) }
 
         // Every run of consecutive words, in both representations. A run is
         // whole words by construction, so boundaries are respected for free.
-        val runsSkeleton = mutableListOf<String>()
-        val runsSounds = mutableListOf<String>()
-        for (i in words.indices) {
-            val sk = StringBuilder()
-            val so = StringBuilder()
-            for (j in i until words.size) {
-                sk.append(skeleton(words[j]))
-                so.append(sounds(words[j]))
-                runsSkeleton += sk.toString()
-                runsSounds += so.toString()
+        fun runs(of: List<String>, sound: Boolean): List<String> {
+            val out = mutableListOf<String>()
+            for (i in of.indices) {
+                val sb = StringBuilder()
+                for (j in i until of.size) {
+                    sb.append(if (sound) sounds(of[j]) else skeleton(of[j]))
+                    out += sb.toString()
+                }
             }
+            return out
         }
+        val runsSkeleton = runs(words, sound = false)
+        val runsSounds = runs(words, sound = true)
+        val partialRuns = if (nameOnly.size == words.size) runsSkeleton else runs(nameOnly, sound = false)
 
         var best: String? = null
         var bestScore = 0
         var tied = false
         for (name in knownNames) {
-            val s = scoreName(name, runsSkeleton, runsSounds)
+            val s = scoreName(name, runsSkeleton, runsSounds, partialRuns)
             if (s <= 0) continue
             when {
                 s > bestScore -> {
@@ -615,14 +757,16 @@ object VoiceEntry {
     private fun scoreName(
         name: String,
         runsSkeleton: List<String>,
-        runsSounds: List<String>
+        runsSounds: List<String>,
+        /** The runs a part of a name may be: [runsSkeleton] without the talk around the entry ([withoutTalk]). */
+        partialRuns: List<String> = runsSkeleton
     ): Int {
         val sk = skeleton(name)
         if (sk.length >= 2) {
             if (runsSkeleton.any { it == sk }) return 1000 + sk.length
             // Part of a long stored name was spoken: "Abdul Rahman" standing
             // in for "Abdul Rahman Chacha Kareem Tallay Wali".
-            val partial = runsSkeleton
+            val partial = partialRuns
                 .filter { it.length >= 3 && sk.startsWith(it) }
                 .maxByOrNull { it.length }
             return partial?.length ?: 0
@@ -1061,4 +1205,13 @@ object VoiceEntry {
      * aside before looking for one, 12 Nov 2026).
      */
     fun directionWords(): List<String> = GAVE + GOT
+
+    /**
+     * The single talk words the voice entry sets aside before looking for a name ([withoutTalk]; 2 Dec 2026, BC-595..599), for a
+     * reader that wants the same list (Hudhud keeps its own, CASUAL_WORDS and FILLER). Not the phrases' words: "allah" and
+     * "hafiz" are talk only inside "allah hafiz".
+     */
+    fun talkWords(): Set<String> = TALK_WORDS
+
+    private val TALK_WORDS: Set<String> by lazy { TALK_FILLERS + TALK_ADDRESS }
 }
