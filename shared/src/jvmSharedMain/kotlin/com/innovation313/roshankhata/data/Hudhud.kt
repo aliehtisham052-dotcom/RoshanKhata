@@ -2326,8 +2326,9 @@ object Hudhud {
         val salaam = has(joined, SALAAM)
         val window = VoiceQuestion.windowOf(heard)
         val m = HudhudMind.read(said) { w -> w in QUIET_SET || knownName(w, names) || knownName(w, goods) }
-        val named by lazy { whoIsNamed(said, names, topics, m, window) }
-        val product by lazy { whoIsNamed(said, goods, topics, m, window) }
+        val kind = SentenceKind(said, m)
+        val named by lazy { whoIsNamed(said, names, topics, m, window, kind) }
+        val product by lazy { whoIsNamed(said, goods, topics, m, window, kind) }
         fun person(f: Facet): Ask = if (named.isEmpty()) Ask.NeedName(f) else Ask.Person(named, f)
         // A product's question that names no product: the shop's sale for "sold", else no reading of the sense's.
         fun goodsOf(f: GoodsFacet): Ask? = when {
@@ -2539,8 +2540,9 @@ object Hudhud {
         val spanOwn = if (spanSaid == null) SpanWords.NONE else SpanWords(
             VoiceQuestion.spanWordsIn(joined), spanSaid in VoiceQuestion.LAST_WINDOWS || VoiceQuestion.unsupportedSpan(heard)
         )
-        val named = whoIsNamed(said, names, topics, mind, window)
-        val product = if (named.isEmpty()) whoIsNamed(said, goods, topics, mind, window) else emptyList()
+        val kind = SentenceKind(said, mind)
+        val named = whoIsNamed(said, names, topics, mind, window, kind)
+        val product = if (named.isEmpty()) whoIsNamed(said, goods, topics, mind, window, kind) else emptyList()
         // "When did he last pay" is the past: only a payment still to come is the Radar's.
         // The shop's own "I will pay" ("I will pay Ali tomorrow", "main Ali ko kal dunga") is the shop paying, never the day the customer
         // pays it (Marhala 1, BC-323: it was Ali's promised day, the other side's money).
@@ -2564,7 +2566,7 @@ object Hudhud {
                 ?.let { return Ask.Counter(it, window ?: HudhudCounter.defaultWindow(it)) }
         }
         // Staff pay and attendance, a customer's plan, a customer's cheques (15 Nov 2026): the rules' own reading, ahead of the features.
-        recordOf(said, joined, mind, window, named, product, before, whoIsNamed(said, staff, topics, mind, window))?.let { return it }
+        recordOf(said, joined, mind, window, named, product, before, whoIsNamed(said, staff, topics, mind, window, kind))?.let { return it }
         if (named.isEmpty() && product.isEmpty()) byFeature(said, joined, mind, window, topics)?.let { return it }
         // The sentence's one "last" is the span's ("uska last month", "what did Ali pay last year"), not a last entry or payment.
         val spanLast = spanSaid != null && lastIsSpansOwn(heard, mind)
@@ -3996,6 +3998,10 @@ object Hudhud {
         return w !in prepared(names).words
     }
 
+    /** Whether [w] is a whole word of one of [names] (by its fold, or across scripts), not only the start of one (BC-475). */
+    private fun wholeNameWord(w: String, names: List<Name>): Boolean =
+        prepared(names).whole(w) || meetsAcrossScripts(w, names)
+
     private fun foldBlocked(w: String, names: List<Name>): Boolean {
         val script = scriptOf(w)
         if (script == Script.LATIN || !ordinaryWord(Form(w))) return false
@@ -4032,15 +4038,44 @@ object Hudhud {
      * ([CALLS_AS_NAMES]): "رفیق" is "friend" in Persian and Rafiq in Urdu letters, "dost", "yar" and "jan" begin Dost
      * Muhammad, Yar Muhammad and Jan Muhammad. Never a name beside a name that is plain ("Ali bhai"), a name only when the
      * book has such a person and the rest names nobody. Only the words listed: "okay" or "dear" never look for anybody.
+     *
+     * The kind before the name (2 Dec 2026, BC-473/474/475; docs/frontdoor-kind-spec.md): a calling word names somebody by
+     * itself only when the sentence asks something of a person ([asksOfSomebody]: "yaar ka number", "dost ko", "ustad kidhar
+     * hai"); in small talk it is a word ("kya scene hai yaar", "salaam ustad", "shukriya ustad" opened Yar, Ustad). It still
+     * narrows a plain name ("Yar Muhammad" among the Muhammads).
+     *
+     * Whole words only (BC-475/476, [mayName]): a word of the talk itself ([CASUAL_WORDS]: "theek", "bas", "shukriya", "wah",
+     * "salaam") names somebody only as a whole word of a name, never as the start of one, in every sentence: "bas" in "yaar bas
+     * theek hoon" was the start of Bashir, "theek" in "theek hai yaar, basta ka rate" of Theekedar. And in small talk that asks
+     * nothing ([SentenceKind.onlyTalk]) every word names somebody only as a whole word of a name or the same word spelt with
+     * more vowels ([Prepared.spelledLonger]): "salaam, allah ka shukar hai" is no Allahyar, while "salaam rafiq" is still
+     * Muhammad Rafique (G7 as before; the owner decides G7). Never the whole sentence when it asks something: that gate turned
+     * "shukriya, rafiq ko kitne dene hain" (Muhammad Rafique) into the shop's total and "good, sarso kitna bika aaj" into the
+     * day's sales. [kind] is read once per sentence for the customers, the goods and the staff.
      */
     private fun whoIsNamed(
-        said: List<String>, names: List<Name>, topics: List<Topic>, m: HudhudMind.Read, window: VoiceQuestion.Window?
+        said: List<String>, names: List<Name>, topics: List<Topic>, m: HudhudMind.Read, window: VoiceQuestion.Window?,
+        kind: SentenceKind = SentenceKind(said, m)
     ): List<Long> {
         if (names.isEmpty()) return emptyList()
-        val plain = namedIn(said, names, topics, soft = false)
-        val soft = said.count { HudhudMind.isSoftWord(it) } + (if (said.any { it in CALLS_AS_NAMES }) 1 else 0)
+        val about = kind.about
+        val plain = namedIn(said, names, topics, soft = false, talkOnly = kind.onlyTalk)
+        val calls = said.any { it in CALLS_AS_NAMES }
+        val soft = said.count { HudhudMind.isSoftWord(it) } + (if (calls) 1 else 0)
         if (soft == 0 || plain.size == 1) return plain
-        val loose = namedIn(said, names, topics, soft = true)
+        if (plain.isEmpty() && calls && !about) {
+            // Plain words name nobody and nothing is asked of a person: the calling word calls, it names nobody.
+            return if (soft - 1 == 0) plain else whoIsNamedSoft(said, names, topics, m, window, soft - 1, calls = false)
+        }
+        return whoIsNamedSoft(said, names, topics, m, window, soft, calls = true, plain = plain)
+    }
+
+    /** [whoIsNamed]'s soft half: the soft words (and, when [calls], the calling words) looked at as names. */
+    private fun whoIsNamedSoft(
+        said: List<String>, names: List<Name>, topics: List<Topic>, m: HudhudMind.Read, window: VoiceQuestion.Window?,
+        soft: Int, calls: Boolean, plain: List<Long> = emptyList()
+    ): List<Long> {
+        val loose = namedIn(said, names, topics, soft = true, calls = calls)
         if (plain.isNotEmpty()) return loose.filter { it in plain }.ifEmpty { plain }
         if (loose.isNotEmpty() && soft < 2) {
             val shop = book(m, window)
@@ -4056,6 +4091,110 @@ object Hudhud {
     /** A shop reading that only asks "whose?": a person's fact with nobody named, which a name in the sentence answers. */
     private fun asksWhose(a: Ask): Boolean =
         a is Ask.NeedName || (a is Ask.DidYouMean && a.options.any { it is Ask.NeedName })
+
+    /**
+     * Whether the sentence asks something of a person (2 Dec 2026, BC-473): a person's fact ([facetOf]: number, address, limit,
+     * promise, his payments or entries, where or who), his account or money ("hisaab", "payment", "udhaar"), a payment to
+     * come ("kab dega"), or a calling word tied to what follows as a name is ("yaar ka", "dost ko", "jan ne", "ustad se").
+     * Small talk asks none of these: "kya scene hai yaar", "salaam dost", "wah ustad", "yaar mood kharab hai".
+     */
+    private fun asksOfSomebody(said: List<String>, m: HudhudMind.Read): Boolean {
+        if (said.zipWithNext().any { (a, b) -> a in CALLS_AS_NAMES && b in CALL_LINKS }) return true
+        // A word that can only be a name, tied to the rest ("yaar Ali ka kitna baqi hai", "Yar Muhammad se 2000 lene hain"): the
+        // sentence asks of a person even when the book has nobody by that word, and the calling word is read as before — it may
+        // be the first part of that name; without this the question fell to the shop's own total (BC-476). Not when it asks of
+        // goods: "theek hai yaar, basta ka rate" is the product's rate, and "basta" is a word no concept knows either.
+        if (!m.any(*GOODS_ASKED) && said.zipWithNext().any { (a, b) -> b in CALL_LINKS && onlyAName(a) }) return true
+        if (facetOf(m) != null) return true
+        if (m.any(HudhudMind.C.ACCOUNT, HudhudMind.C.PAYMENT, HudhudMind.C.ENTRY, HudhudMind.C.CREDIT)) return true
+        val joined = said.joinToString(" ")
+        return has(joined, WILL_PAY) || has(joined, PAY)
+    }
+
+    /**
+     * What one sentence is (2 Dec 2026, BC-476), read once and asked by [whoIsNamed] for the customers, the goods and the staff:
+     * whether it asks something of a person ([about]), and whether it is small talk that asks nothing at all ([onlyTalk]).
+     */
+    private class SentenceKind(private val said: List<String>, private val m: HudhudMind.Read) {
+        val about: Boolean by lazy(LazyThreadSafetyMode.NONE) { asksOfSomebody(said, m) }
+        /** A talk word or greeting ([smallTalk]), nothing asked of a person and no data asked ([asksNoData]). */
+        val onlyTalk: Boolean by lazy(LazyThreadSafetyMode.NONE) { !about && smallTalk(said) && asksNoData(said, m) }
+    }
+
+    /**
+     * Whether the sentence is small talk (2 Dec 2026, BC-475): a talk phrase anywhere ("kaise ho", "kya scene hai", "shukriya",
+     * "wah", "theek hoon") or a greeting.
+     */
+    private fun smallTalk(said: List<String>): Boolean {
+        val joined = said.joinToString(" ")
+        return howAreYou(said, joined) || has(joined, THANKS) || has(joined, BYE) || has(joined, PRAISE) || has(joined, FINE) ||
+            said.any { it in GREETING_SET }
+    }
+
+    /**
+     * Whether the sentence asks no data (2 Dec 2026, BC-476): no figure, count, fact of a person, goods, price, stock, bill,
+     * cheque, report, money or salary word ([DATA_CONCEPTS]), no question word or question the voice reader knows, and nothing
+     * to write: no number, no word for money given or taken ([VoiceEntry.directionWords]), no order ("likh do"). "Shukriya,
+     * rafiq ko kitne dene hain", "good, sarso kitna bika aaj", "theek hai, emamec ka stock" and "theek hai sarso 2 bottle likh
+     * do" ask data; "yaar bas theek hoon", "salaam ustad" do not.
+     */
+    private fun asksNoData(said: List<String>, m: HudhudMind.Read): Boolean {
+        if (m.any(*DATA_CONCEPTS)) return false
+        if (said.any { w -> w.any { it.isDigit() } || w in DIRECTION_SET }) return false
+        val joined = said.joinToString(" ")
+        return !saysOrderDo(joined) && VoiceQuestion.keywordsIn(joined).isEmpty() && VoiceQuestion.classify(joined) == null
+    }
+
+    /** The single words for money given or taken ([asksNoData]). */
+    private val DIRECTION_SET: Set<String> by lazy { VoiceEntry.directionWords().flatMap { words(it) }.toSet() }
+
+    /** The concepts that ask the book for data ([asksNoData]). */
+    private val DATA_CONCEPTS = arrayOf(
+        HudhudMind.C.HOW_MANY, HudhudMind.C.PHONE, HudhudMind.C.ADDRESS, HudhudMind.C.LIMIT, HudhudMind.C.PROMISE,
+        HudhudMind.C.LAST, HudhudMind.C.PAYMENT, HudhudMind.C.ENTRY, HudhudMind.C.CREDIT, HudhudMind.C.GOODS,
+        HudhudMind.C.PRICE, HudhudMind.C.STOCK, HudhudMind.C.LEFT, HudhudMind.C.COST, HudhudMind.C.BOUGHT, HudhudMind.C.CAME,
+        HudhudMind.C.BILL, HudhudMind.C.INVOICE, HudhudMind.C.CHEQUE, HudhudMind.C.TICKET, HudhudMind.C.RETURN,
+        HudhudMind.C.REPORT, HudhudMind.C.MONEY, HudhudMind.C.ACCOUNT, HudhudMind.C.SALARY
+    )
+
+    /**
+     * Whether [w] may name one of [names] here (BC-475/476, [whoIsNamed]): a word of the talk itself ([CASUAL_WORDS]) only as a
+     * whole word of a name ([wholeNameWord]), in every sentence; in small talk that asks nothing ([talkOnly]) every word only as a
+     * whole word or the same word spelt with more vowels ([Prepared.spelledLonger]: "rafiq" for Rafique), never as the start of
+     * a longer one ("allah" of Allahyar, "barkat" of Barkatullah); elsewhere as the search finds it.
+     */
+    private fun mayName(w: String, names: List<Name>, talkOnly: Boolean): Boolean = when {
+        w in CASUAL_WORDS -> wholeNameWord(w, names)
+        talkOnly -> wholeNameWord(w, names) || prepared(names).spelledLonger(w)
+        else -> true
+    }
+
+    /** What a question of goods asks: the goods, their price, stock, what is left, cost, what came or was bought ([asksOfSomebody]). */
+    private val GOODS_ASKED = arrayOf(
+        HudhudMind.C.GOODS, HudhudMind.C.PRICE, HudhudMind.C.STOCK, HudhudMind.C.LEFT, HudhudMind.C.COST, HudhudMind.C.CHEAP,
+        HudhudMind.C.DEAR, HudhudMind.C.CAME, HudhudMind.C.BOUGHT
+    )
+
+    /** A word that means nothing but a name: no concept, no question's word, no little, calling or talk word ([asksOfSomebody]). */
+    private fun onlyAName(w: String): Boolean =
+        w.length >= 3 && w.any { it.isLetter() } && w !in STOP_SET && w !in INTENT_SET && w !in QUIET_SET && w !in VOCATIVE_SET &&
+            w !in CASUAL_WORDS && HudhudMind.meaningOf(w).isEmpty() && VoiceQuestion.keywordsIn(w).isEmpty()
+
+    /** What ties a word to the rest as a name: "of" ([LINK_AFTER]), "to" ([KO]), and "by", "from" ("ne", "se", Sindhi "کي", "کان"). */
+    private val CALL_LINKS: Set<String> by lazy {
+        LINK_AFTER + KO + listOf("ne", "se", "نے", "سے", "ने", "से", "کي", "کان").map { norm(it) }
+    }
+
+    /**
+     * The words of the talk itself (2 Dec 2026, BC-475/476): a thank-you, a goodbye, praise, "I'm fine" or "how are you" that is
+     * one word ("shukriya", "wah", "theek", "good", "sunao"), a greeting's words ("salaam", "alaikum", "hello"), and "bas"
+     * ("just", "enough"). Such a word names somebody only as a whole word of a name ([namedIn]): "theek" is not the start of
+     * Theekedar, "bas" not of Bashir, "wah" not of Wahid, "salaam" not of Salamat; a customer called "Good" is still "good".
+     */
+    private val CASUAL_WORDS: Set<String> by lazy {
+        ((HOW_ARE_YOU + THANKS + BYE + PRAISE + FINE).filter { ' ' !in it.trim() }.map { norm(it) } +
+            GREETING_SET + listOf("bas", "بس", "बस").map { norm(it) }).toSet()
+    }
 
     /**
      * What the note reader's sentence asks (14 Nov 2026): the note of the person the words name; of the person the talk
@@ -4449,6 +4588,24 @@ object Hudhud {
         fun partsAcross(script: Script): List<Form> = if (script == Script.LATIN) otherParts else latinParts
         private val spoken: Set<String> = spelled.flatMapTo(HashSet()) { NameSearch.spokenParts(it) }
         private val sortedSpoken: Array<String> = spoken.toTypedArray().also { it.sort() }
+        /** The same word as a part of a name, by its fold (never a part it only begins). */
+        fun whole(w: String): Boolean = NameSearch.fold(w).let { it.isNotEmpty() && it in spoken }
+        /**
+         * A part that is the word with only vowels after it, by fold ([Hudhud.mayName], BC-476): "rafiq" and "Rafique", "ishaq" and
+         * "Ishaque" are one word spelt two ways; "allah" and "Allahyar", "barkat" and "Barkatullah" are not.
+         */
+        fun spelledLonger(w: String): Boolean {
+            val s = NameSearch.fold(w)
+            if (!NameSearch.strongPrefixLength(s)) return false
+            var at = java.util.Arrays.binarySearch(sortedSpoken, s)
+            if (at < 0) at = -at - 1
+            while (at < sortedSpoken.size && sortedSpoken[at].startsWith(s)) {
+                val rest = sortedSpoken[at].substring(s.length)
+                if (rest.isNotEmpty() && rest.all { it in "aeiou" }) return true
+                at++
+            }
+            return false
+        }
         /** `NameSearch.hasStrongHit(names, listOf(w))` by lookup: the same word, or a part it begins on enough letters. */
         fun strong(w: String): Boolean {
             val s = NameSearch.fold(w)
@@ -4909,7 +5066,7 @@ object Hudhud {
         val salaam = has(joined, SALAAM)
         val found: Pair<Ask, List<String>> = when {
             has(joined, ABILITIES) -> Ask.Abilities to ABILITIES
-            has(joined, HOW_ARE_YOU) -> Ask.Chat(Talk.HOW_ARE_YOU, salaam) to HOW_ARE_YOU
+            howAreYou(said, joined) -> Ask.Chat(Talk.HOW_ARE_YOU, salaam) to HOW_ARE_YOU + WHATS_UP
             has(joined, WHO_ARE_YOU) -> Ask.Chat(Talk.WHO_ARE_YOU, salaam) to WHO_ARE_YOU
             has(joined, THANKS) -> Ask.Chat(Talk.THANKS, salaam) to THANKS
             has(joined, BYE) -> Ask.Chat(Talk.BYE, salaam) to BYE
@@ -4967,6 +5124,29 @@ object Hudhud {
         "ڪيئن آهيو", "ڪيئن آهين", "ڇا حال", "حال احوال",
         "apa kabar", "gimana kabar", "bagaimana kabar", "kabar kamu", "kabar anda"
     )
+
+    /**
+     * "What's up" (2 Dec 2026, docs/trace-casual-name-01dec2026.md point D): "kya scene hai", "kya scene hai yaar", "aap ka kya
+     * scene hai" — but never the scene OF something ([howAreYou]): "dukaan ka kya scene hai" is the shop's, "bill ka", "payment ka",
+     * "aaj ka", "Rafiq ka" ask the book.
+     */
+    private val WHATS_UP = listOf("kya scene", "kia scene", "kiya scene", "کیا سین", "क्या सीन")
+
+    /**
+     * "How are you" said ([HOW_ARE_YOU]), or "what's up" ([WHATS_UP]) that is not the scene of something: a link word ("ka", "ki",
+     * "ke", [LINK_AFTER]) right before its "kya" ties it to what comes before, so it asks of that ("dukaan ka kya scene hai"),
+     * unless what comes before is "you" ("aap ka kya scene hai").
+     */
+    private fun howAreYou(said: List<String>, joined: String): Boolean {
+        if (has(joined, HOW_ARE_YOU)) return true
+        if (!has(joined, WHATS_UP)) return false
+        return said.indices.any { i ->
+            said[i] in WHAT_NEXT && said.getOrNull(i + 1) in SCENE &&
+                (said.getOrNull(i - 1) !in LINK_AFTER || said.getOrNull(i - 2)?.let { HudhudMind.C.YOU in HudhudMind.meaningOf(it) } == true)
+        }
+    }
+
+    private val SCENE: Set<String> by lazy { listOf("scene", "سین", "सीन").map { norm(it) }.toSet() }
 
     /** "Who are you", "what is your name". */
     private val WHO_ARE_YOU = listOf(
@@ -5159,7 +5339,10 @@ object Hudhud {
      * owner, never a guess. Only words left once the question's own words are set aside are looked at, and only
      * words of three letters or more.
      */
-    private fun namedIn(said: List<String>, names: List<Name>, topics: List<Topic>, soft: Boolean = true): List<Long> {
+    private fun namedIn(
+        said: List<String>, names: List<Name>, topics: List<Topic>, soft: Boolean = true, calls: Boolean = true,
+        talkOnly: Boolean = false
+    ): List<Long> {
         if (names.isEmpty()) return emptyList()
         val features = topics.filter { it.feature }.flatMap { words(it.title) }.toSet()
         val asked = VoiceQuestion.keywordsIn(said.joinToString(" "))
@@ -5169,7 +5352,8 @@ object Hudhud {
         val left = said.filter { w ->
             w.length >= 3 && w.any { it.isLetter() } && w !in STOP_SET && w !in INTENT_SET &&
                 w !in asked && w !in features && !HudhudMind.isHardWord(w) && (soft || !HudhudMind.isSoftWord(w)) &&
-                ((w !in QUIET_SET && w !in VOCATIVE_SET) || (soft && w in CALLS_AS_NAMES)) && !shortOrdinaryPrefix(w, names)
+                ((w !in QUIET_SET && w !in VOCATIVE_SET) || (soft && calls && w in CALLS_AS_NAMES)) && !shortOrdinaryPrefix(w, names) &&
+                mayName(w, names, talkOnly)
         }
         if (left.isEmpty()) return emptyList()
         // A Bengali case ending comes off for the search proper ("আলীর" meets "আলী"); the bridge across scripts is given the
