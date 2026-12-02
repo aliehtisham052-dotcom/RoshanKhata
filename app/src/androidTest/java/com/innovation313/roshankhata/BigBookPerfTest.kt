@@ -218,8 +218,89 @@ class BigBookPerfTest {
         assertTrue(report, ms <= RESTORE_BUDGET_MS)
     }
 
+    /**
+     * The main thread's longest stall while something runs (2 Dec 2026, the ANR audit's "watchdog"): a thread of its own
+     * posts to the main thread every 16 ms and records how late each post ran. A search done on the main thread shows as
+     * one long gap; one done off it leaves only the frames that draw the answer.
+     */
+    private class MainWatch {
+        private val main = android.os.Handler(android.os.Looper.getMainLooper())
+        @Volatile private var running = true
+        @Volatile var longestMs = 0L
+            private set
+        private val thread = Thread {
+            while (running) {
+                val asked = SystemClock.elapsedRealtime()
+                val ran = java.util.concurrent.CountDownLatch(1)
+                main.post { ran.countDown() }
+                ran.await(10, java.util.concurrent.TimeUnit.SECONDS)
+                val late = SystemClock.elapsedRealtime() - asked
+                if (late > longestMs) longestMs = late
+                SystemClock.sleep(16)
+            }
+        }.apply { name = "main-watch"; isDaemon = true }
+
+        fun start() = thread.start()
+        fun stop() { running = false; thread.join(11_000) }
+    }
+
+    /**
+     * The ANR audit of 2 Dec 2026, M3: the 5,000-line customer searched as the owner types. The filter, sort and money
+     * words of every line ran on the main thread at each key (0.1-0.5 s on a phone); now they run off it. Each query three
+     * times, the run with the shortest stall counted (a garbage-collection pause is not a search); the answer must still
+     * arrive: a query nothing holds empties the list, a blank one shows every line again.
+     */
+    @Test
+    fun customerSearchLeavesTheMainThreadFree() {
+        val id = runBlocking { KhataDatabase.get(context).khataDao().seededPartyId("%${BigBook.MARK}") }
+        assertTrue("no seeded customer found", id > 0)
+        val intent = Intent(context, PartyDetailActivity::class.java).putExtra(PartyDetailActivity.EXTRA_PARTY_ID, id)
+        ActivityScenario.launch<Activity>(intent).use { scenario ->
+            assertTrue("the customer screen showed nothing", waitForRows(scenario, R.id.rvEntries, 30_000) >= 0)
+            fun count(): Int {
+                var n = -1
+                scenario.onActivity { n = it.findViewById<RecyclerView>(R.id.rvEntries).adapter?.itemCount ?: -1 }
+                return n
+            }
+            fun type(q: String) {
+                scenario.onActivity { it.findViewById<EditText>(R.id.etSearchEntries).setText(q) }
+            }
+            // The whole ledger is on the screen before the search starts.
+            val end = SystemClock.elapsedRealtime() + 30_000
+            while (count() < BigBook.HEAVY_ENTRIES && SystemClock.elapsedRealtime() < end) SystemClock.sleep(50)
+            val worst = listOf("1", "50", "rk-0", "qqzzqq").maxOf { q ->
+                val runs = (1..3).map {
+                    type("")
+                    SystemClock.sleep(600)
+                    val watch = MainWatch().apply { start() }
+                    type(q)
+                    SystemClock.sleep(900)
+                    watch.stop()
+                    watch.longestMs
+                }
+                Log.i(TAG, "customer search '$q': longest main-thread stall ${runs.joinToString("/")} ms")
+                runs.min()
+            }
+            type("qqzzqq")
+            var nothing = false
+            val until = SystemClock.elapsedRealtime() + 10_000
+            while (!nothing && SystemClock.elapsedRealtime() < until) { SystemClock.sleep(50); nothing = count() == 0 }
+            type("")
+            var all = false
+            val until2 = SystemClock.elapsedRealtime() + 10_000
+            while (!all && SystemClock.elapsedRealtime() < until2) { SystemClock.sleep(50); all = count() >= BigBook.HEAVY_ENTRIES }
+            val report = "customer search (${BigBook.HEAVY_ENTRIES} lines): longest main-thread stall $worst ms (budget $SEARCH_STALL_BUDGET_MS); " +
+                "a query nothing holds emptied the list: $nothing; a blank one showed them all again: $all"
+            Log.i(TAG, report)
+            assertTrue(report, nothing && all)
+            assertTrue(report, worst <= SEARCH_STALL_BUDGET_MS)
+        }
+    }
+
     companion object {
         const val TAG = "BigBookPerf"
+        /** The longest the main thread may stall while a search of the 5,000-line customer is worked out (emulator). */
+        const val SEARCH_STALL_BUDGET_MS = 150L
         const val RESTORE_BUDGET_MS = 120_000L
         const val BACKUP_BUDGET_MS = 60_000L
         const val OPEN_BUDGET_MS = 2_000L

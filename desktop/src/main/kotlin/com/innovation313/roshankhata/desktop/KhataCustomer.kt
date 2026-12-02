@@ -27,7 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -154,10 +156,16 @@ fun CustomerPane(
     }
     val goodsOf = remember(entries) { entries.associate { w -> w.entry.id to w.items.mapNotNull { it.itemName }.joinToString(" ") } }
     val window = days.window()
-    val shown = remember(entries, query, oldestFirst, days) {
-        entries.filter { w -> (window == null || w.entry.timestamp in window) && entryMatches(w.entry, goodsOf[w.entry.id], query) }
-            .let { l -> if (oldestFirst) l.sortedWith(compareBy({ it.entry.timestamp }, { it.entry.id })) else l }
+    // The search, the days and the order worked out off the window's thread (2 Dec 2026, the ANR audit's M3 found it on
+    // the phone; here each key filtered and formatted a 5,000-line account on the thread that draws). A newer key, day
+    // or order restarts the work and the older answer is never shown (produceState's effect is cancelled); null until
+    // the first answer for this account, so its rows never show under another account's head.
+    val worked: LedgerShown? = key(party.id) {
+        produceState<LedgerShown?>(null, entries, goodsOf, query, oldestFirst, days) {
+            value = withContext(Dispatchers.Default) { ledgerShown(entries, goodsOf, window, query, oldestFirst) }
+        }.value
     }
+    val shown = worked?.rows ?: emptyList()
     // The phone's tap on the balance: a ready line about it on the clipboard, and the side's words say so a moment.
     val clipLine = when {
         Money.isPositive(party.balance) -> word(W.copy_balance_owed, Format.isolate(party.name), Format.ltr(Format.money(party.balance)))
@@ -262,7 +270,8 @@ fun CustomerPane(
         }
         // Choosing several (the phone's select mode): how many, Select all (the entries shown), Delete, Cancel.
         // What is deleted is what is seen: a tick the search or the days now hide is taken off, never binned unseen.
-        if (pick != null) {
+        // Only once the list is worked out: before that nothing is seen yet, and no tick is taken off for it.
+        if (pick != null && worked != null) {
             val visible = remember(shown) { shown.mapTo(HashSet()) { it.entry.id } }
             LaunchedEffect(visible, pick.chosen) {
                 if (!visible.containsAll(pick.chosen)) pick.onAll(pick.chosen.filter { it in visible })
@@ -278,15 +287,17 @@ fun CustomerPane(
             )
         }
         LedgerHead()
-        if (shown.isEmpty()) {
+        if (worked == null) {
+            // Being worked out: the room the list takes, nothing said yet.
+            Spacer(Modifier.fillMaxWidth().weight(1f))
+        } else if (shown.isEmpty()) {
             Text(
                 word(if (entries.isEmpty()) W.party_entries_hint else W.entries_no_match),
                 Modifier.fillMaxWidth().weight(1f).padding(32.dp),
                 color = c.textMuted, fontSize = 14.sp, textAlign = TextAlign.Center
             )
         } else {
-            val zone = java.time.ZoneId.systemDefault()
-            val byDay = remember(shown) { shown.groupBy { java.time.Instant.ofEpochMilli(it.entry.timestamp).atZone(zone).toLocalDate() }.toList() }
+            val byDay = worked.byDay
             LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
                 byDay.forEach { (day, rows) ->
                     item(key = "day-$day") { DayHead(rows.first().entry.timestamp, rows.size) }
@@ -529,3 +540,19 @@ private val LEDGER_FIGURE: androidx.compose.ui.unit.Dp
     @Composable get() = 80.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
 private val LEDGER_BALANCE: androidx.compose.ui.unit.Dp
     @Composable get() = 84.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+
+/** An account's entries as the page shows them: [rows] in order, and the same rows under their days ([byDay]). */
+internal class LedgerShown(val rows: List<EntryWithItems>, val byDay: List<Pair<java.time.LocalDate, List<EntryWithItems>>>)
+
+/**
+ * The entries of an account the page's search ([entryMatches]), days ([window]) and order keep, grouped by day. On
+ * Dispatchers.Default (CustomerPane): reads only its arguments.
+ */
+internal fun ledgerShown(
+    entries: List<EntryWithItems>, goodsOf: Map<Long, String>, window: LongRange?, query: String, oldestFirst: Boolean
+): LedgerShown {
+    val rows = entries.filter { w -> (window == null || w.entry.timestamp in window) && entryMatches(w.entry, goodsOf[w.entry.id], query) }
+        .let { l -> if (oldestFirst) l.sortedWith(compareBy({ it.entry.timestamp }, { it.entry.id })) else l }
+    val zone = java.time.ZoneId.systemDefault()
+    return LedgerShown(rows, rows.groupBy { java.time.Instant.ofEpochMilli(it.entry.timestamp).atZone(zone).toLocalDate() }.toList())
+}

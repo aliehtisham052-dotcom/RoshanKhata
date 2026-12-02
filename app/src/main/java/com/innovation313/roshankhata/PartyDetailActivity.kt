@@ -370,6 +370,9 @@ class PartyDetailActivity : BaseActivity() {
     private var creditLimit: Double? = null
     private var currentRows: List<EntryRow> = emptyList()
 
+    /** The entries' filter and sort, off the main thread, the newest asking only (renderEntries). */
+    private val entryRender by lazy { com.innovation313.roshankhata.ui.LatestRender(lifecycleScope) }
+
     /**
      * Select-and-delete for this party's own history — the bounded
      * replacement for the "Delete all customers" button removed from the
@@ -737,27 +740,32 @@ class PartyDetailActivity : BaseActivity() {
             // oldest-first, then mapped back so each row shows the balance
             // as it stood right after that entry.
             dao.observeEntriesWithItems(partyId).collectLatest { newestFirst ->
-                val oldestFirst = newestFirst.reversed()
-
-                var running = 0.0
-                val rowsOldestFirst = oldestFirst.map { ew ->
-                    val e = ew.entry
-                    running += if (e.isGiven) e.amount else -e.amount
-                    EntryRow(e, running, ew.orderedItems())
-                }
-
-                // Running balances are computed once, against the ledger's own
-                // chronological order. Sorting or searching afterwards only
-                // reorders or hides rows — it never recomputes the balance, so
-                // each row keeps the balance it genuinely had at that moment.
-                // (Recomputing per view would produce a running total of
-                // whatever happened to be on screen, which would be a lie.)
-                allRows = rowsOldestFirst.reversed()
+                // Worked out off the main thread (2 Dec 2026, the ANR audit's M3): a customer of years has thousands of
+                // lines, each with its goods sorted; collectLatest drops a reading a newer one replaced.
+                val (rows, running) = withContext(Dispatchers.Default) { ledgerRows(newestFirst) }
+                allRows = rows
 
                 updateBalanceHeader(running)
                 renderEntries()
             }
         }
+    }
+
+    /**
+     * Each line with the balance it left, newest first, and the balance after the last: the running balance is
+     * computed once, against the ledger's own chronological order. Sorting or searching afterwards only reorders or
+     * hides rows — it never recomputes the balance, so each row keeps the balance it genuinely had at that moment.
+     * (Recomputing per view would produce a running total of whatever happened to be on screen, which would be a
+     * lie.) On Dispatchers.Default: reads only its argument.
+     */
+    private fun ledgerRows(newestFirst: List<EntryWithItems>): Pair<List<EntryRow>, Double> {
+        var running = 0.0
+        val rowsOldestFirst = newestFirst.reversed().map { ew ->
+            val e = ew.entry
+            running += if (e.isGiven) e.amount else -e.amount
+            EntryRow(e, running, ew.orderedItems())
+        }
+        return rowsOldestFirst.reversed() to running
     }
 
     private fun updateBalanceHeader(balance: Double) {
@@ -3035,17 +3043,35 @@ class PartyDetailActivity : BaseActivity() {
      * row was fixed when it was computed chronologically — it is never
      * recalculated here, so it stays truthful no matter how the list is
      * arranged or narrowed.
+     *
+     * The filtering and sorting run off the main thread (2 Dec 2026, the ANR
+     * audit's M3: 0.1-0.5 s a key on a 5,000-line customer); the main thread
+     * takes the search box, the days and the order as they stand now and only
+     * shows the answer. A newer search, day range or order cancels the one in
+     * flight, and its answer never lands on top of the newer one ([entryRender]).
      */
     private fun renderEntries() {
         val query = etSearchEntries.text.toString().trim().lowercase()
+        val rows = allRows
+        val range = entryDateRange
+        val sort = entrySortMode
+        entryRender.show(compute = { arrangeEntries(rows, query, range, sort) }) { sorted -> showEntries(rows, sorted) }
+    }
 
+    /** [renderEntries]' work, on Dispatchers.Default: reads only its arguments, touches nothing of the screen. */
+    private fun arrangeEntries(
+        rows: List<EntryRow>,
+        query: String,
+        range: DateRangeFilter.Range,
+        sort: EntrySort
+    ): List<EntryRow> {
         // Days first, then the search box. Narrowing to a date and then
         // searching within it is how the question is usually asked: "what did
         // he take on the 21st".
-        val inRange = if (entryDateRange == DateRangeFilter.Range.ALL) {
-            allRows
+        val inRange = if (range == DateRangeFilter.Range.ALL) {
+            rows
         } else {
-            allRows.filter { entryDateRange.contains(it.entry.timestamp) }
+            rows.filter { range.contains(it.entry.timestamp) }
         }
 
         val filtered = if (query.isEmpty()) {
@@ -3064,13 +3090,17 @@ class PartyDetailActivity : BaseActivity() {
             }
         }
 
-        val sorted = when (entrySortMode) {
+        return when (sort) {
             EntrySort.NEWEST -> filtered.sortedByDescending { it.entry.timestamp }
             EntrySort.OLDEST -> filtered.sortedBy { it.entry.timestamp }
             EntrySort.AMOUNT_HIGH -> filtered.sortedByDescending { it.entry.amount }
             EntrySort.AMOUNT_LOW -> filtered.sortedBy { it.entry.amount }
         }
+    }
 
+    /** [renderEntries]' answer on the main thread: [sorted] out of [rows], the book as it was when asked. */
+    private fun showEntries(rows: List<EntryRow>, sorted: List<EntryRow>) {
+        if (isFinishing || isDestroyed) return
         currentRows = sorted
         adapter.submit(sorted)
         // What is chosen is only what is shown (a narrowed list, or an entry gone meanwhile, drops out), so the
@@ -3079,7 +3109,7 @@ class PartyDetailActivity : BaseActivity() {
 
         tvNoEntries.visibility = if (sorted.isEmpty()) View.VISIBLE else View.GONE
         tvNoEntries.setText(
-            if (allRows.isEmpty()) R.string.party_entries_hint
+            if (rows.isEmpty()) R.string.party_entries_hint
             else R.string.no_matching_entries
         )
     }

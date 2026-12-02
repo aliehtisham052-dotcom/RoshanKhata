@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Self-test of check_main_thread.py (2 Dec 2026, the ANR audit's M1): the real tree passes, and each planted fault —
+a speech engine call moved back to the main thread, a helper that calls the engine called off the line, an engine call
+put in an answer (which runs on main), a new file making its own engine, a sleep, a commit() — is caught. Works on a copy
+of the files in a temporary folder; the repository is never touched.
+
+    python3 -I scripts/test_check_main_thread.py     # exit 1 and a line per test that failed
+"""
+import pathlib
+import shutil
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import check_main_thread as cmt  # noqa: E402
+
+ROOT = HERE.parent
+P = cmt.P
+FILES = [P + "ui/HudhudVoice.kt", P + "PaymentVoice.kt", P + "ui/SpeechLine.kt"]
+
+
+def copy_tree(tmp):
+    for f in FILES:
+        dst = tmp / f
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / f, dst)
+
+
+def plant(tmp, rel, old, new):
+    path = tmp / rel
+    text = path.read_text(encoding="utf-8")
+    assert old in text, f"{rel}: the text to change is gone: {old!r} — read this test again"
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def all_faults(tmp):
+    return cmt.speech_on_line(tmp) + cmt.no_blocking_waits(tmp) + cmt.commits_listed(tmp)
+
+
+PLANTS = [
+    ("an engine stop back on the main thread", P + "ui/HudhudVoice.kt",
+     "tts?.let { t -> LINE.run { t.stop() } }", "runCatching { tts?.stop() }", "off the speech line"),
+    ("the plan's voice list read on the main thread", P + "ui/HudhudVoice.kt",
+     "LINE.ask(null, { planOn(t, want) }) { p -> if (asked == engineTurn) then(p) }", "then(planOn(t, want))",
+     "calls planOn"),
+    ("an engine call in an answer, which runs on main", P + "ui/HudhudVoice.kt",
+     "{ ok -> taken(id, ok) }", "{ ok -> t.stop(); taken(id, ok) }", "off the speech line"),
+    ("the chime played on the main thread", P + "PaymentVoice.kt",
+     "LINE.run { ring() }", "ring()", "calls ring"),
+    ("the payment voice set on the main thread", P + "PaymentVoice.kt",
+     "            LINE.run {\n                if (asked != engineTurn) return@run\n",
+     "            run {\n                if (asked != engineTurn) return@run\n", "off the speech line"),
+]
+
+
+def main():
+    failed = []
+    real = cmt.speech_on_line(ROOT)
+    if real:
+        failed.append("the real tree has faults: " + "; ".join(real))
+    with tempfile.TemporaryDirectory() as d:
+        tmp = pathlib.Path(d)
+        copy_tree(tmp)
+        if all_faults(tmp):
+            failed.append("an unchanged copy has faults: " + "; ".join(all_faults(tmp)))
+        for name, rel, old, new, says in PLANTS:
+            copy_tree(tmp)
+            plant(tmp, rel, old, new)
+            faults = cmt.speech_on_line(tmp)
+            if not any(says in f for f in faults):
+                failed.append(f"not caught: {name} (faults: {faults})")
+        # A new file that makes its own engine.
+        copy_tree(tmp)
+        extra = tmp / (P + "ui/NewSpeaker.kt")
+        extra.write_text("package x\nclass NewSpeaker(app: android.content.Context) {\n"
+                         "    val tts = android.speech.tts.TextToSpeech(app, null)\n}\n", encoding="utf-8")
+        if not any("makes a speech engine" in f for f in cmt.speech_on_line(tmp)):
+            failed.append("not caught: a new file making its own speech engine")
+        # A word in a comment or a string is not a call.
+        extra.write_text("package x\n// TextToSpeech(app, null) and t.voices, said in a comment\n"
+                         "val words = \"TextToSpeech(app) t.speak(\"\n", encoding="utf-8")
+        if cmt.speech_on_line(tmp):
+            failed.append("a comment or a string was taken for a call: " + "; ".join(cmt.speech_on_line(tmp)))
+        extra.unlink()
+        # The older two checks still catch theirs.
+        sleeper = tmp / (P + "ui/Sleeper.kt")
+        sleeper.write_text("package x\nfun nap() {\n    Thread.sleep(500)\n}\nfun keep(e: android.content.SharedPreferences.Editor) {\n"
+                           "    e.commit()\n}\n", encoding="utf-8")
+        got = all_faults(tmp)
+        if not any("[nap] blocks" in f for f in got):
+            failed.append("not caught: a sleep")
+        if not any("[keep] commit()" in f for f in got):
+            failed.append("not caught: a commit()")
+    for f in failed:
+        print("FAIL " + f)
+    if failed:
+        sys.exit(1)
+    print(f"test_check_main_thread: OK ({len(PLANTS) + 3} planted faults caught; a comment, the real tree and a clean copy pass)")
+
+
+if __name__ == "__main__":
+    main()

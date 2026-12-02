@@ -16,6 +16,13 @@
       caller's thread, so a person reads each new one once: either `apply()` (when a lost write costs
       nothing worse than asking again) or off the main thread, or listed here with its reason.
 
+  speech_on_line (2 Dec 2026, the ANR audit's M1, BC-493): every call into the phone's speech engine (its voice list,
+      setVoice, speak, stop, shutdown, setSpeechRate/setPitch, its name) and the chime's ringtone is a binder call into
+      another process that can wait seconds while it starts. In the files of SPEECH below each must sit in the work
+      handed to the file's speech line (`LINE.run { ... }`, or inside the brackets of `LINE.ask( ... )` — its answer,
+      after them, runs on main) or in one of the file's helpers, and each helper call must itself be there. Any other
+      file of app/src/main that makes a TextToSpeech or gets a ringtone is refused until it does the same and is listed.
+
   A comment line, an import line and a string that only mentions the word are not hits. The function is
   the nearest `fun` above the hit; a hit before any is "<top>".
 
@@ -98,6 +105,120 @@ COMMITS = {
 }
 
 
+# file -> (where the speech code starts, or None for the whole file; the helpers that only the line may call)
+SPEECH = {
+    P + "ui/HudhudVoice.kt": (None, ["offlineVoices", "planOn"]),
+    P + "PaymentVoice.kt": ("class PaymentSpeaker", ["offlineVoice", "urdu", "ring"]),
+}
+
+# A call into the engine (or the ringtone service). `t.speak(`: the engine's own speak, not a wrapper of the same name.
+ENGINE_CALL = re.compile(r"\.voices\b|\.setVoice\(|\bt\.speak\(|\.stop\(\)|\.shutdown\(\)|\.defaultEngine\b|"
+                         r"\.setSpeechRate\(|\.setPitch\(|getRingtone\(|\.play\(\)")
+MAKES_ENGINE = re.compile(r"\bTextToSpeech\s*\(|getRingtone\(")
+
+
+def code_only(text):
+    """[text] with comments and string literals blanked (same length, same lines), so only code is read."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        if text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append(re.sub(r"[^\n]", " ", text[i:j])); i = j
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * (j - i)); i = j
+        elif text[i] == '"':
+            j = i + 1
+            while j < n and text[j] != '"' and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            j = min(j + 1, n)
+            out.append('"' + " " * (j - i - 2) + '"' if j - i >= 2 else text[i:j]); i = j
+        else:
+            out.append(text[i]); i += 1
+    return "".join(out)
+
+
+def closing(text, at):
+    """The index just past the bracket that closes the one at [at]."""
+    o = text[at]
+    c = ")" if o == "(" else "}"
+    depth = 0
+    for i in range(at, len(text)):
+        if text[i] == o:
+            depth += 1
+        elif text[i] == c:
+            depth -= 1
+            if depth == 0:
+                return i + 1
+    return len(text)
+
+
+def line_work(text):
+    """The spans run on the speech line: each LINE.run { ... } and the brackets of each LINE.ask( ... )."""
+    spans = []
+    for m in re.finditer(r"\bLINE\.run\s*\{", text):
+        spans.append((m.end() - 1, closing(text, m.end() - 1)))
+    for m in re.finditer(r"\bLINE\.ask\(", text):
+        spans.append((m.end() - 1, closing(text, m.end() - 1)))
+    return spans
+
+
+def fun_span(text, name):
+    m = re.search(r"\bfun\s+%s\(" % re.escape(name), text)
+    if not m:
+        return None
+    after = closing(text, m.end() - 1)
+    brace = text.find("{", after)
+    return (m.start(), closing(text, brace)) if brace >= 0 else None
+
+
+def speech_on_line(root=ROOT, speech=None):
+    speech = SPEECH if speech is None else speech
+    faults = []
+    for path in sorted((root / SRC).rglob("*.kt")):
+        rel = path.relative_to(root).as_posix()
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        text = code_only(raw)
+        if rel not in speech:
+            if MAKES_ENGINE.search(text):
+                faults.append(f"{rel} makes a speech engine or gets a ringtone: run its calls on a SpeechLine and list the "
+                              f"file in SPEECH (check_main_thread.py)")
+            continue
+        start_mark, helpers = speech[rel]
+        base = text.find(start_mark) if start_mark else 0
+        if base < 0:
+            faults.append(f"{rel}: '{start_mark}' not found; read SPEECH again")
+            continue
+        part = text[base:]
+        spans = line_work(part)
+        for h in helpers:
+            sp = fun_span(part, h)
+            if sp is None:
+                faults.append(f"{rel}: helper {h} not found; read SPEECH again")
+            else:
+                spans.append(sp)
+        if not ENGINE_CALL.search(part):
+            faults.append(f"{rel}: no engine call found at all; read SPEECH again")
+
+        def on_line(at):
+            return any(a <= at < b for a, b in spans)
+
+        def line_of(at):
+            return raw[:base + at].count("\n") + 1
+
+        for m in ENGINE_CALL.finditer(part):
+            if not on_line(m.start()):
+                faults.append(f"{rel}:{line_of(m.start())} calls the speech engine ({m.group(0)}) off the speech line "
+                              f"(binder call on the caller's thread, the main one)")
+        for h in helpers:
+            for m in re.finditer(r"(?<!fun )\b%s\(" % re.escape(h), part):
+                if not on_line(m.start()):
+                    faults.append(f"{rel}:{line_of(m.start())} calls {h} (which calls the engine) off the speech line")
+    return faults
+
+
 def code_hits(path, pattern=HIT):
     """(line number, function, text) for each hit that is code: not a comment, an import, or a string."""
     out, fn, in_block = [], "<top>", False
@@ -158,12 +279,13 @@ def commits_listed(root=ROOT, listing=False):
 
 def main():
     listing = "--list" in sys.argv
-    faults = no_blocking_waits(listing=listing) + commits_listed(listing=listing)
+    faults = no_blocking_waits(listing=listing) + commits_listed(listing=listing) + speech_on_line()
     for f in faults:
         print("FAIL " + f)
     if faults:
         sys.exit(1)
-    print("main thread: every runBlocking, sleep and commit() in app/src/main is an allowed one, with its reason")
+    print("main thread: every runBlocking, sleep and commit() in app/src/main is an allowed one, with its reason; "
+          "every speech engine call is on its speech line")
 
 
 if __name__ == "__main__":

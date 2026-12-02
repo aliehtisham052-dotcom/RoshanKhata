@@ -88,6 +88,7 @@ on:
       - 'scripts/check_dao_gates.py'
       - 'scripts/check_repo_guards.py'
       - 'scripts/check_main_thread.py'
+      - 'scripts/test_check_main_thread.py'
       - 'scripts/check_capability_matrix.py'
       - 'scripts/check_data_flows.py'
       - 'scripts/check_formula_book.py'
@@ -187,6 +188,7 @@ on:
       - 'scripts/check_dao_gates.py'
       - 'scripts/check_repo_guards.py'
       - 'scripts/check_main_thread.py'
+      - 'scripts/test_check_main_thread.py'
       - 'scripts/check_capability_matrix.py'
       - 'scripts/check_data_flows.py'
       - 'scripts/check_formula_book.py'
@@ -311,9 +313,10 @@ jobs:
       - name: Release jobs hold no secrets, nothing ignored is tracked, CSV reads are decoded
         run: python3 scripts/check_repo_guards.py
       # BC-243 (24 Nov 2026, plan B5): no runBlocking or Thread.sleep in app/src/main outside an allow-list of waits known
-      # to run off the main thread (Play Console's ANR is 5 s of unanswered input).
+      # to run off the main thread (Play Console's ANR is 5 s of unanswered input). BC-493 (2 Dec 2026): every speech engine
+      # call on its speech line; the self-test plants each kind of fault in a copy and proves it is caught.
       - name: No blocking wait on a path the main thread can reach
-        run: python3 scripts/check_main_thread.py
+        run: python3 scripts/check_main_thread.py && python3 -I scripts/test_check_main_thread.py
       # BC-489 (2 Dec 2026): the phone test pack (app/src/devtools) is wired into the dev and debug APKs only, never release
       # or main, About opens it only by name behind DEV_TOOLS, and aab.yml / build.yml look inside the archives they build;
       # the self-test plants each way the pack could reach the Play bundle in a copy and proves it is caught.

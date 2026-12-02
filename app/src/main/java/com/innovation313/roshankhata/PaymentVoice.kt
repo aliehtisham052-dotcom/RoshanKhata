@@ -593,6 +593,11 @@ object PaymentVoice {
  * (7 Nov 2026, the review's P6): one that needs the network would send the name and the amount to the engine's
  * server. Played as a notification (USAGE_NOTIFICATION), so a phone on silent or Do Not Disturb stays quiet. Let
  * go a minute after the last word.
+ *
+ * Every call into the engine (its voices, setVoice, speak, stop, shutdown) and the chime run on the speech line
+ * ([LINE], 2 Dec 2026, the ANR audit's M1): each is a binder call into another process (the engine's, the media
+ * server's) that can wait seconds, and the listener's scope is the main thread's. Words given before the engine was
+ * let go ([shutdown]) are dropped there, not chimed ([engineTurn]).
  */
 class PaymentSpeaker(context: Context) {
     private val app = context.applicationContext
@@ -602,6 +607,10 @@ class PaymentSpeaker(context: Context) {
     private val waiting = ArrayList<(TextToSpeech?) -> Unit>()
     private val main = Handler(Looper.getMainLooper())
     private val release = Runnable { shutdown() }
+
+    /** Moves on at every [shutdown]; read on the speech line, so work for an engine let go is dropped. */
+    @Volatile
+    private var engineTurn = 0
 
     private val attributes: AudioAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_NOTIFICATION)
@@ -617,7 +626,7 @@ class PaymentSpeaker(context: Context) {
         waiting += then
         if (tts != null) return
         tts = runCatching {
-            TextToSpeech(app) { status ->
+            engineMaker(app, TextToSpeech.OnInitListener { status ->
                 main.post {
                     ready = status == TextToSpeech.SUCCESS
                     failed = !ready
@@ -625,12 +634,12 @@ class PaymentSpeaker(context: Context) {
                     val all = ArrayList(waiting); waiting.clear()
                     all.forEach { it(if (ready) tts else null) }
                 }
-            }
+            })
         }.getOrNull()
         if (tts == null) { failed = true; val all = ArrayList(waiting); waiting.clear(); all.forEach { it(null) } }
     }
 
-    /** The voice of [locale] this engine has on the phone, never one needing the network ([PaymentNotice.offlineVoice]). */
+    /** The voice of [locale] this engine has on the phone, never one needing the network ([PaymentNotice.offlineVoice]). On the speech line. */
     private fun offlineVoice(t: TextToSpeech, locale: Locale): android.speech.tts.Voice? {
         val voices = runCatching { t.voices }.getOrNull() ?: return null
         return runCatching {
@@ -650,7 +659,11 @@ class PaymentSpeaker(context: Context) {
     private fun urdu(t: TextToSpeech): android.speech.tts.Voice? = offlineVoice(t, Locale("ur", "PK"))
 
     /** Answers on the main thread whether this phone has an Urdu voice (null: no speech engine at all). */
-    fun checkUrdu(answer: (Boolean?) -> Unit) = withEngine { t -> answer(t?.let { urdu(it) != null }) }
+    fun checkUrdu(answer: (Boolean?) -> Unit) = withEngine { t ->
+        if (t == null) { answer(null); return@withEngine }
+        val asked = engineTurn
+        LINE.ask(false, { urdu(t) != null }) { has -> if (asked == engineTurn) answer(has) }
+    }
 
     /**
      * Says what [textIn] writes in the voice's language, or chimes. [textIn] gets a context in that language so
@@ -666,13 +679,19 @@ class PaymentSpeaker(context: Context) {
                 PaymentVoice.Voice.URDU -> Locale("ur", "PK")
                 else -> if (appLocale.language == "ur" && appLocale.script == "Latn") Locale.ENGLISH else appLocale
             }
-            val chosen = offlineVoice(t, speakIn)
-            val usable = chosen != null && runCatching { t.setVoice(chosen) == TextToSpeech.SUCCESS }.getOrDefault(false)
-            if (!usable) { chime(); return@withEngine }
-            // The words' language: Urdu script for the Urdu voice; otherwise the app's own (Roman Urdu included).
+            // The words' language: Urdu script for the Urdu voice; otherwise the app's own (Roman Urdu included). Written
+            // here, on the main thread, as the caller's words always were; only the engine's part goes to the line.
             val words = if (voice == PaymentVoice.Voice.URDU) localized(Locale("ur")) else com.innovation313.roshankhata.ui.AppLanguage.context(app)
-            val text = runCatching { textIn(words) }.getOrNull() ?: return@withEngine
-            t.speak(text, TextToSpeech.QUEUE_ADD, null, "paisa-" + System.nanoTime())
+            val text = runCatching { textIn(words) }.getOrNull()
+            val asked = engineTurn
+            LINE.run {
+                if (asked != engineTurn) return@run
+                val chosen = offlineVoice(t, speakIn)
+                val usable = chosen != null && runCatching { t.setVoice(chosen) == TextToSpeech.SUCCESS }.getOrDefault(false)
+                if (!usable) { ring(); return@run }
+                if (text == null) return@run
+                t.speak(text, TextToSpeech.QUEUE_ADD, null, "paisa-" + System.nanoTime())
+            }
         }
     }
 
@@ -682,8 +701,13 @@ class PaymentSpeaker(context: Context) {
         return app.createConfigurationContext(config)
     }
 
-    /** The phone's own notification sound, once. */
+    /** The phone's own notification sound, once; found and started on the speech line. */
     fun chime() {
+        LINE.run { ring() }
+    }
+
+    /** [chime]'s sound: the ringtone is looked up (the media provider) and prepared (the media server). On the speech line. */
+    private fun ring() {
         runCatching {
             val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) ?: return
             RingtoneManager.getRingtone(app, uri)?.apply { audioAttributes = attributes }?.play()
@@ -692,9 +716,20 @@ class PaymentSpeaker(context: Context) {
 
     fun shutdown() {
         main.removeCallbacks(release)
-        runCatching { tts?.stop(); tts?.shutdown() }
+        engineTurn++
+        val t = tts
         tts = null; ready = false; failed = false
         // Words still waiting for an engine that is going are dropped, not chimed.
         waiting.clear()
+        if (t != null) LINE.run { runCatching { t.stop() }; t.shutdown() }
+    }
+
+    companion object {
+        /** The thread every call into the engine and the chime run on, in the order given ([SpeechLine]). */
+        private val LINE = com.innovation313.roshankhata.ui.SpeechLine("payment-speech") { r -> Handler(Looper.getMainLooper()).post(r) }
+
+        /** Makes the engine; a test puts in one of its own (a slow voice list). */
+        @androidx.annotation.VisibleForTesting
+        internal var engineMaker: (Context, TextToSpeech.OnInitListener) -> TextToSpeech = { c, l -> TextToSpeech(c, l) }
     }
 }

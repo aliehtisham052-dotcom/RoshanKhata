@@ -542,30 +542,74 @@ class CounterSaleActivity : BaseActivity() {
         }
     }
 
+    /**
+     * What a ticket or return list shows for a search: the rows found, in their order, and each one's line. Worked out
+     * off the main thread (2 Dec 2026, the ANR audit's M3: 60 days of tickets found and written out at each key took
+     * 0.2-1 s of the main thread on a busy counter).
+     */
+    private class Found<T>(val rows: List<T>, val lines: List<String>)
+
+    /**
+     * The tickets of [rows] that [query] finds (SaleSearch's rule) and their lines; [walkIn] and [voidWord] are the
+     * screen's words, read on the main thread. On Dispatchers.Default: reads only its arguments.
+     */
+    private fun ticketLines(
+        rows: List<com.innovation313.roshankhata.data.SaleSummary>, query: String, walkIn: String, voidWord: String
+    ): Found<com.innovation313.roshankhata.data.SaleSummary> {
+        val found = com.innovation313.roshankhata.data.SaleSearch.matching(rows, query)
+        return Found(found, found.map { s ->
+            s.saleNumber + " · " + (s.customerName ?: walkIn) + " · " + com.innovation313.roshankhata.ui.Format.money(s.grandTotal) +
+                (if (s.status == com.innovation313.roshankhata.data.SaleStatus.VOID) " · " + voidWord else "")
+        })
+    }
+
+    /** The same for the returns list (SaleSearch.matchingReturns). On Dispatchers.Default: reads only its arguments. */
+    private fun returnLines(
+        rows: List<com.innovation313.roshankhata.data.ReturnSummary>, query: String, walkIn: String, voidWord: String
+    ): Found<com.innovation313.roshankhata.data.ReturnSummary> {
+        val found = com.innovation313.roshankhata.data.SaleSearch.matchingReturns(rows, query)
+        return Found(found, found.map { r ->
+            r.returnNumber + " · " + (r.customerName ?: walkIn) + " · " + com.innovation313.roshankhata.ui.Format.money(r.total) +
+                (if (r.status != "done") " · " + voidWord else "")
+        })
+    }
+
+    /**
+     * A list's search box: each change (after [SEARCH_PAUSE_MS] of quiet) is worked out by [find] off the main thread
+     * through [render], the newest asking only, and [show]n on the main thread.
+     */
+    private fun <T> searchAsTyped(box: android.widget.EditText, render: com.innovation313.roshankhata.ui.LatestRender, find: (String) -> Found<T>, show: (Found<T>) -> Unit) {
+        box.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable?) {
+                val query = box.text.toString()
+                render.show(SEARCH_PAUSE_MS, compute = { find(query) }, shown = show)
+            }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+    }
+
     /** The last 60 days' tickets, searchable by number or customer (M69); one tapped offers a return (goods back) or a void. */
     private fun showRecent() {
         lifecycleScope.launch {
             val now = System.currentTimeMillis()
             val rows = withContext(Dispatchers.IO) { dao.salesBetween(now - 60L * 24 * 60 * 60 * 1000, now + 60_000) }
             if (rows.isEmpty()) { toast(R.string.pos_tickets_none); return@launch }
+            val walkIn = getString(R.string.pos_walk_in)
+            val voidWord = getString(R.string.pos_status_void)
+            val first = withContext(Dispatchers.Default) { ticketLines(rows, "", walkIn, voidWord) }
+            if (isFinishing || isDestroyed) return@launch
             val box = com.innovation313.roshankhata.ui.FormBox.style(android.widget.EditText(this@CounterSaleActivity)).apply { hint = getString(R.string.pos_ticket_search) }
             val adapter = android.widget.ArrayAdapter<String>(this@CounterSaleActivity, android.R.layout.simple_list_item_1, ArrayList())
             val list = android.widget.ListView(this@CounterSaleActivity).apply { this.adapter = adapter }
-            var shown = rows
-            fun refresh() {
-                shown = com.innovation313.roshankhata.data.SaleSearch.matching(rows, box.text.toString())
+            var shown = first.rows
+            adapter.addAll(first.lines)
+            val render = com.innovation313.roshankhata.ui.LatestRender(lifecycleScope)
+            searchAsTyped(box, render, find = { q -> ticketLines(rows, q, walkIn, voidWord) }) { found ->
+                shown = found.rows
                 adapter.clear()
-                adapter.addAll(shown.map { s ->
-                    s.saleNumber + " · " + (s.customerName ?: getString(R.string.pos_walk_in)) + " · " + com.innovation313.roshankhata.ui.Format.money(s.grandTotal) +
-                        (if (s.status == com.innovation313.roshankhata.data.SaleStatus.VOID) " · " + getString(R.string.pos_status_void) else "")
-                })
+                adapter.addAll(found.lines)
             }
-            box.addTextChangedListener(object : android.text.TextWatcher {
-                override fun afterTextChanged(e: android.text.Editable?) = refresh()
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            })
-            refresh()
             val column = com.innovation313.roshankhata.ui.FormBox.column(this@CounterSaleActivity, box)
             column.addView(list, android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, (resources.displayMetrics.heightPixels * 0.5).toInt()))
             var dlg: androidx.appcompat.app.AlertDialog? = null
@@ -605,6 +649,7 @@ class CounterSaleActivity : BaseActivity() {
                 .setView(column)
                 .setNeutralButton(R.string.doc_kind_credit_note) { _, _ -> showReturns() }
                 .setNegativeButton(R.string.close, null)
+                .setOnDismissListener { render.cancel() }
                 .show()
         }
     }
@@ -615,24 +660,21 @@ class CounterSaleActivity : BaseActivity() {
             val now = System.currentTimeMillis()
             val all = withContext(Dispatchers.IO) { runCatching { dao.returnsBetween(now - 60L * 24 * 60 * 60 * 1000, now + 60_000) }.getOrDefault(emptyList()) }
             if (all.isEmpty()) { toast(R.string.pos_lines_empty); return@launch }
+            val walkIn = getString(R.string.pos_walk_in)
+            val voidWord = getString(R.string.pos_status_void)
+            val first = withContext(Dispatchers.Default) { returnLines(all, "", walkIn, voidWord) }
+            if (isFinishing || isDestroyed) return@launch
             val box = com.innovation313.roshankhata.ui.FormBox.style(android.widget.EditText(this@CounterSaleActivity)).apply { hint = getString(R.string.pos_ticket_search) }
             val adapter = android.widget.ArrayAdapter<String>(this@CounterSaleActivity, android.R.layout.simple_list_item_1, ArrayList())
             val list = android.widget.ListView(this@CounterSaleActivity).apply { this.adapter = adapter }
-            var shown = all
-            fun refresh() {
-                shown = com.innovation313.roshankhata.data.SaleSearch.matchingReturns(all, box.text.toString())
+            var shown = first.rows
+            adapter.addAll(first.lines)
+            val render = com.innovation313.roshankhata.ui.LatestRender(lifecycleScope)
+            searchAsTyped(box, render, find = { q -> returnLines(all, q, walkIn, voidWord) }) { found ->
+                shown = found.rows
                 adapter.clear()
-                adapter.addAll(shown.map { r ->
-                    r.returnNumber + " · " + (r.customerName ?: getString(R.string.pos_walk_in)) + " · " + com.innovation313.roshankhata.ui.Format.money(r.total) +
-                        (if (r.status != "done") " · " + getString(R.string.pos_status_void) else "")
-                })
+                adapter.addAll(found.lines)
             }
-            box.addTextChangedListener(object : android.text.TextWatcher {
-                override fun afterTextChanged(e: android.text.Editable?) = refresh()
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            })
-            refresh()
             val column = com.innovation313.roshankhata.ui.FormBox.column(this@CounterSaleActivity, box)
             column.addView(list, android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, (resources.displayMetrics.heightPixels * 0.5).toInt()))
             var dlg: androidx.appcompat.app.AlertDialog? = null
@@ -653,6 +695,7 @@ class CounterSaleActivity : BaseActivity() {
                 .setTitle(R.string.doc_kind_credit_note)
                 .setView(column)
                 .setNegativeButton(R.string.close, null)
+                .setOnDismissListener { render.cancel() }
                 .show()
         }
     }
@@ -895,4 +938,9 @@ class CounterSaleActivity : BaseActivity() {
     }
 
     private fun toast(res: Int) = Toast.makeText(this, res, Toast.LENGTH_LONG).show()
+
+    private companion object {
+        /** How long typing rests before a ticket or return list is searched again: the customer screen's own pause. */
+        const val SEARCH_PAUSE_MS = 180L
+    }
 }

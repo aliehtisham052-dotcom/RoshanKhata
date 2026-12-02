@@ -45,7 +45,11 @@ import kotlin.coroutines.resume
  * An answer the phone took and did not play — an error, or no start at all — is tried once more after a moment, and
  * only then reported ([Listener.onFailed]): he never goes silent without saying so. Played as an assistant's answer
  * (USAGE_ASSISTANT; media before Android 8), so the volume keys set it while the sheet is open. Each answer stops the
- * one before it; the sheet shuts the engine when it closes. Main thread only.
+ * one before it; the sheet shuts the engine when it closes. Called on the main thread, where its state lives and its
+ * answers come; every call into the engine itself (its voices, setVoice, speak, stop, shutdown, its name) runs on the
+ * speech line ([LINE], 2 Dec 2026, the ANR audit's M1): each is a binder call into the engine's process, which can wait
+ * seconds while that process starts or loads a voice. An answer the engine gives after the voice was let go
+ * ([shutdown]) or after another answer took its place is dropped ([engineTurn], [turn]).
  */
 class HudhudVoice(context: Context) {
 
@@ -90,6 +94,12 @@ class HudhudVoice(context: Context) {
     private var words: String? = null
     private var tries = 0
     private var pending: Runnable? = null
+
+    /** Moves on at every [shutdown]: an engine's answer asked before is for an engine let go, and is dropped. */
+    private var engineTurn = 0
+
+    /** Moves on at every stop ([stopNow]) and [shutdown]: a voice set for an answer since stopped or replaced is dropped. */
+    private var turn = 0
 
     private val attributes: AudioAttributes = AudioAttributes.Builder()
         .setUsage(if (Build.VERSION.SDK_INT >= 26) AudioAttributes.USAGE_ASSISTANT else AudioAttributes.USAGE_MEDIA)
@@ -156,7 +166,7 @@ class HudhudVoice(context: Context) {
         cancelPending()
         current = null
         lastPart = null
-        runCatching { tts?.stop() }
+        tts?.let { t -> LINE.run { t.stop() } }
         if (tries < RETRIES && text != null && listener != null) {
             tries++
             val again = Runnable {
@@ -179,14 +189,18 @@ class HudhudVoice(context: Context) {
         pending = null
     }
 
-    /** Runs [then] with the engine once it is up, or with null when the phone has none. Main thread. */
+    /**
+     * Runs [then] with the engine once it is up, or with null when the phone has none. Main thread. Making the engine
+     * only binds to its service (Android answers in [TextToSpeech.OnInitListener], later, on the main thread); nothing
+     * here waits for the engine's process.
+     */
     private fun withEngine(then: (TextToSpeech?) -> Unit) {
         if (failed) { then(null); return }
         if (ready) { then(tts); return }
         waiting += then
         if (tts != null) return
         tts = runCatching {
-            TextToSpeech(app) { status ->
+            engineMaker(app, TextToSpeech.OnInitListener { status ->
                 main.post {
                     ready = status == TextToSpeech.SUCCESS
                     failed = !ready
@@ -197,7 +211,7 @@ class HudhudVoice(context: Context) {
                     val all = ArrayList(waiting); waiting.clear()
                     all.forEach { it(if (ready) tts else null) }
                 }
-            }
+            })
         }.getOrNull()
         if (tts == null) {
             failed = true
@@ -241,21 +255,30 @@ class HudhudVoice(context: Context) {
         }
     )
 
-    /** Which voice speaks and in what words; [then] gets null when the phone has no offline voice for any of them. */
+    /**
+     * Which voice speaks and in what words; [then] gets null when the phone has no offline voice for any of them. The
+     * engine's voices are read on the speech line; [then] hears on the main thread, and not at all once the engine
+     * was let go meanwhile (as words waiting for an engine that is going were always dropped).
+     */
     fun plan(then: (Plan?) -> Unit) {
         withEngine { t ->
             if (t == null) { then(null); return@withEngine }
             val want = appKey()
-            for (key in chain(want)) {
-                val voices = offlineVoices(t, key)
-                if (voices.isEmpty()) continue
-                val chosenName = HudhudPrefs.voiceName(app, key)
-                val v = voices.firstOrNull { it.name == chosenName } ?: voices.first()
-                then(Plan(v, wordsOf(key), key, fallback = key != want, wanted = want))
-                return@withEngine
-            }
-            then(null)
+            val asked = engineTurn
+            LINE.ask(null, { planOn(t, want) }) { p -> if (asked == engineTurn) then(p) }
         }
+    }
+
+    /** [plan]'s choice, on the speech line: the first language of [chain] the phone has a voice for. */
+    private fun planOn(t: TextToSpeech, want: String): Plan? {
+        for (key in chain(want)) {
+            val voices = offlineVoices(t, key)
+            if (voices.isEmpty()) continue
+            val chosenName = HudhudPrefs.voiceName(app, key)
+            val v = voices.firstOrNull { it.name == chosenName } ?: voices.first()
+            return Plan(v, wordsOf(key), key, fallback = key != want, wanted = want)
+        }
+        return null
     }
 
     /** [plan], waited for. */
@@ -274,33 +297,50 @@ class HudhudVoice(context: Context) {
     ) {
         withEngine { t ->
             if (t == null) { listener.onFailed(); return@withEngine }
-            val usable = runCatching { t.setVoice(plan.voice) == TextToSpeech.SUCCESS }.getOrDefault(false)
+            // What was being said ends now (its listener hears the end), and this answer is the one being said: a stop
+            // or another answer before the engine has taken the voice ends it the same way.
             stopNow()
-            if (!usable) { listener.onFailed(); return@withEngine }
-            val said = forVoice(text, plan, nameWay, wayOf).takeIf { it.isNotBlank() }
-            if (said == null) { listener.onDone(); return@withEngine }
-            val s = style ?: HudhudPrefs.style(app)
-            runCatching {
-                t.setSpeechRate(s.rate * HudhudPrefs.pace(app))
-                t.setPitch(s.pitch)
-            }
             this.listener = listener
-            words = said
-            tries = 0
-            val lead = chirp?.let { HudhudChirpPlayer.play(app, it) } ?: 0
-            if (lead <= 0) {
-                play(t, said)
-                return@withEngine
-            }
-            // [stopNow] takes this wait away with everything else that was pending, so it runs only if nothing stopped it.
-            val go = Runnable {
-                pending = null
-                val engine = tts
-                if (engine != null) play(engine, said) else finish()
-            }
-            pending = go
-            main.postDelayed(go, lead.toLong())
+            val mine = turn
+            val said = forVoice(text, plan, nameWay, wayOf).takeIf { it.isNotBlank() }
+            val s = style ?: HudhudPrefs.style(app)
+            val rate = s.rate * HudhudPrefs.pace(app)
+            val pitch = s.pitch
+            // The voice is set on the speech line, and with it the pace and pitch the engine reads at the next speak.
+            LINE.ask(false, {
+                val usable = runCatching { t.setVoice(plan.voice) == TextToSpeech.SUCCESS }.getOrDefault(false)
+                if (usable && said != null) runCatching {
+                    t.setSpeechRate(rate)
+                    t.setPitch(pitch)
+                }
+                usable
+            }) { usable -> voiceSet(t, mine, usable, said, listener, chirp) }
         }
+    }
+
+    /**
+     * The engine has taken (or refused) the voice for the answer of [mine]: it is said now, unless a stop, another
+     * answer or the engine's end came meanwhile — then that already told its listener, and nothing more is done.
+     */
+    private fun voiceSet(t: TextToSpeech, mine: Int, usable: Boolean, said: String?, listener: Listener, chirp: HudhudChirp.Kind?) {
+        if (mine != turn || this.listener !== listener) return
+        if (!usable) { this.listener = null; listener.onFailed(); return }
+        if (said == null) { this.listener = null; listener.onDone(); return }
+        words = said
+        tries = 0
+        val lead = chirp?.let { HudhudChirpPlayer.play(app, it) } ?: 0
+        if (lead <= 0) {
+            play(t, said)
+            return
+        }
+        // [stopNow] takes this wait away with everything else that was pending, so it runs only if nothing stopped it.
+        val go = Runnable {
+            pending = null
+            val engine = tts
+            if (engine != null) play(engine, said) else finish()
+        }
+        pending = go
+        main.postDelayed(go, lead.toLong())
     }
 
     /**
@@ -319,12 +359,18 @@ class HudhudVoice(context: Context) {
     ) {
         plan { p ->
             if (p == null) { noVoice(); return@plan }
-            val chosen = voiceName?.let { name ->
-                tts?.let { t -> offlineVoices(t, p.language).firstOrNull { it.name == name } }
+            val say = { chosen: Voice? ->
+                val use = if (chosen != null) Plan(chosen, p.words, p.language, p.fallback, p.wanted) else p
+                val text = runCatching { textIn(use.words) }.getOrNull().orEmpty()
+                speak(text, use, listener, style, nameWay, wayOf, chirp)
             }
-            val use = if (chosen != null) Plan(chosen, p.words, p.language, p.fallback, p.wanted) else p
-            val text = runCatching { textIn(use.words) }.getOrNull().orEmpty()
-            speak(text, use, listener, style, nameWay, wayOf, chirp)
+            val t = tts
+            if (voiceName == null || t == null) { say(null); return@plan }
+            // The voice he picked by name, found among the engine's on the speech line.
+            val asked = engineTurn
+            LINE.ask(null, { offlineVoices(t, p.language).firstOrNull { it.name == voiceName } }) { chosen ->
+                if (asked == engineTurn) say(chosen)
+            }
         }
     }
 
@@ -365,14 +411,27 @@ class HudhudVoice(context: Context) {
         current = id
         started = false
         lastPart = "$id#${parts.size - 1}"
-        var ok = true
-        parts.forEachIndexed { i, part ->
-            if (ok) {
-                val mode = if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-                ok = t.speak(part, mode, null, "$id#$i") == TextToSpeech.SUCCESS
+        // Handed to the engine on the speech line; whether it took them comes back here.
+        LINE.ask(false, {
+            var ok = true
+            parts.forEachIndexed { i, part ->
+                if (ok) {
+                    val mode = if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+                    ok = t.speak(part, mode, null, "$id#$i") == TextToSpeech.SUCCESS
+                }
             }
-        }
+            ok
+        }) { ok -> taken(id, ok) }
+    }
+
+    /**
+     * The engine took the words of try [id], or refused them. Nothing is done for a try that is no longer the one
+     * being said (stopped, finished or replaced meanwhile); one already started needs no watch.
+     */
+    private fun taken(id: String, ok: Boolean) {
+        if (current != id) return
         if (!ok) { failedTry(); return }
+        if (started) return
         // A voice that takes the words and never starts them is given up on after a while, as a failed try.
         val watch = Runnable {
             pending = null
@@ -405,11 +464,12 @@ class HudhudVoice(context: Context) {
 
     private fun stopNow() {
         cancelPending()
+        turn++
         val had = current != null || listener != null
         current = null
         lastPart = null
         words = null
-        runCatching { tts?.stop() }
+        tts?.let { t -> LINE.run { t.stop() } }
         if (had) {
             val l = listener
             listener = null
@@ -420,20 +480,28 @@ class HudhudVoice(context: Context) {
     /** Lets the engine go. */
     fun shutdown() {
         cancelPending()
+        turn++
+        engineTurn++
         current = null
         lastPart = null
         listener = null
         words = null
-        runCatching { tts?.stop(); tts?.shutdown() }
+        val t = tts
         tts = null; ready = false; failed = false
         waiting.clear()
+        // After what was given before it (a stop, a speak): the engine hears its end last.
+        if (t != null) LINE.run { runCatching { t.stop() }; t.shutdown() }
     }
 
     /** The phone's own voices for the language he speaks, best first; empty when it has none (or no engine). */
     fun voices(then: (List<Choice>) -> Unit) {
         plan { p ->
             val t = tts
-            then(if (p == null || t == null) emptyList() else offlineVoices(t, p.language).map { Choice(it.name) })
+            if (p == null || t == null) { then(emptyList()); return@plan }
+            val asked = engineTurn
+            LINE.ask(emptyList(), { offlineVoices(t, p.language).map { Choice(it.name) } }) { list ->
+                if (asked == engineTurn) then(list)
+            }
         }
     }
 
@@ -444,10 +512,14 @@ class HudhudVoice(context: Context) {
 
     /** The phone's speech engine (its package), to open its own voice downloads; null when there is none. */
     fun engine(then: (String?) -> Unit) {
-        withEngine { t -> then(t?.let { runCatching { it.defaultEngine }.getOrNull() }) }
+        withEngine { t ->
+            if (t == null) { then(null); return@withEngine }
+            val asked = engineTurn
+            LINE.ask(null, { runCatching { t.defaultEngine }.getOrNull() }) { name -> if (asked == engineTurn) then(name) }
+        }
     }
 
-    /** Every voice of [key]'s language on the phone, never one that needs the network, best first. */
+    /** Every voice of [key]'s language on the phone, never one that needs the network, best first. On the speech line. */
     private fun offlineVoices(t: TextToSpeech, key: String): List<Voice> {
         // The engine hands a set: by name first, so voices of one grade keep one order ("Voice 1" stays Voice 1).
         val voices = runCatching { t.voices }.getOrNull()?.sortedBy { it.name } ?: return emptyList()
@@ -476,6 +548,13 @@ class HudhudVoice(context: Context) {
     }
 
     companion object {
+        /** The thread every call into the engine runs on, in the order given ([SpeechLine]); answers come to main. */
+        private val LINE = SpeechLine("hudhud-speech") { r -> Handler(Looper.getMainLooper()).post(r) }
+
+        /** Makes the engine; a test puts in one of its own (a slow voice list, a refused voice). */
+        @androidx.annotation.VisibleForTesting
+        internal var engineMaker: (Context, TextToSpeech.OnInitListener) -> TextToSpeech = { c, l -> TextToSpeech(c, l) }
+
         /** A failed try is tried this many times more. */
         private const val RETRIES = 1
 
