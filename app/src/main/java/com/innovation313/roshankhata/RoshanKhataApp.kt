@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata
 
 import com.innovation313.roshankhata.data.refresh
+import com.innovation313.roshankhata.data.prepareInBackground
 
 import android.app.Activity
 import android.app.Application
@@ -63,6 +64,10 @@ class RoshanKhataApp : Application() {
         // Pictures a restore was renaming when the app was killed get their names back (23 Oct 2026, R39). Off the main thread.
         val app = this
         Thread { com.innovation313.roshankhata.data.ImageReattach.recover(app) }.start()
+        // A book set aside as damaged and not rebuilt yet is rebuilt from its daily copy here, on IO, before the first
+        // screen asks for it (2 Dec 2026, the C2 follow-up: the rebuild ran inside the first get(), Home's on the main
+        // thread). Nothing is read or opened here; a book already on the disk is left alone.
+        com.innovation313.roshankhata.data.KhataDatabase.prepareInBackground(app)
         // A background save that fails (23 Oct 2026, the review): written down and said — "not saved" —
         // instead of the whole app closing with the entry's dialog already gone as if it were saved.
         com.innovation313.roshankhata.data.AppFailures.report = { e -> saveFailed(e) }

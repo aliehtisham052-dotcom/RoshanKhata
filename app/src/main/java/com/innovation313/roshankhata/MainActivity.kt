@@ -1,6 +1,8 @@
 package com.innovation313.roshankhata
 
 import com.innovation313.roshankhata.data.get
+import com.innovation313.roshankhata.data.mayWait
+import com.innovation313.roshankhata.data.opened
 
 import com.innovation313.roshankhata.data.quantity
 import com.innovation313.roshankhata.data.set
@@ -93,6 +95,12 @@ class MainActivity : BaseActivity() {
         // Edge-to-edge, the mechanism proven on the Home screen.
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
+        // The book not open yet and slow to come (2 Dec 2026, the C2 follow-up): a daily-copy restore is swapping it,
+        // or it is being rebuilt from a daily copy. Every screen Home opens reads it on the main thread, so Home takes
+        // no tap until it has opened off the main thread (holdTapsUntilTheBookOpens); its own reads await it (opened).
+        val bookWait = KhataDatabase.mayWait(this)
+        if (bookWait) holdTapsUntilTheBookOpens()
+
         // A reminder's screen, now that the gate (and the lock) are behind us.
         // Only the screens reminders open; anything else is ignored.
         if (savedInstanceState == null) {
@@ -110,8 +118,18 @@ class MainActivity : BaseActivity() {
                     } else {
                         // Only the automations' own words for the screen (start the queue, last month's window…),
                         // typed (3 Nov 2026 audit, L24): this door is exported, and another app's extras are not
-                        // passed on to a screen.
-                        startActivity(Intent(this, target).apply { putExtras(openArgs()) })
+                        // passed on to a screen. Opened once the book is (bookWait): that screen reads it on the main thread.
+                        val open = { startActivity(Intent(this, target).apply { putExtras(openArgs()) }) }
+                        if (!bookWait) open()
+                        else lifecycleScope.launch {
+                            try {
+                                KhataDatabase.opened(this@MainActivity)
+                            } catch (e: Exception) {
+                                // A book that will not open is said by Home's totals (offerRecovery); the screen opens as before.
+                                if (e is kotlinx.coroutines.CancellationException) throw e
+                            }
+                            if (!isFinishing && !isDestroyed) open()
+                        }
                     }
                 }
         }
@@ -157,6 +175,47 @@ class MainActivity : BaseActivity() {
         if (!askTradeIfMissing() && !askCountryOnce()) maybeShowCoachMarks()
 
         builtInLocale = com.innovation313.roshankhata.ui.LocaleRefresh.tag(this)
+    }
+
+    /**
+     * Home under a sheet that takes every tap, while the book opens off the main thread (2 Dec 2026, the C2 follow-up).
+     * Every screen Home opens, Hudhud's sheet and the shop's sheet call KhataDatabase.get() on the main thread; while a
+     * daily-copy restore swaps the book (Home opened from a notice meanwhile) or the book is rebuilt from a daily copy
+     * (the first start after a damaged book was set aside), that call would wait seconds on the book's lock. Home is
+     * drawn as always; after [BOOK_WAIT_SPINNER_MS] a spinner shows on it, and TalkBack is held off the screen beneath.
+     * The sheet goes the moment the book is open (or will not open: Home's totals then say so). Only when [mayWait]
+     * said so: an open book never sees it.
+     */
+    private fun holdTapsUntilTheBookOpens() {
+        val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+        val page = content.getChildAt(0)
+        val spinner = android.widget.ProgressBar(this).apply { visibility = View.INVISIBLE }
+        val sheet = android.widget.FrameLayout(this).apply {
+            tag = BOOK_WAIT_TAG
+            isClickable = true
+            translationZ = 64f * resources.displayMetrics.density
+            addView(spinner, android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.CENTER))
+        }
+        content.addView(sheet, android.view.ViewGroup.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+        val before = page?.importantForAccessibility
+        page?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        sheet.postDelayed({ spinner.visibility = View.VISIBLE }, BOOK_WAIT_SPINNER_MS)
+        lifecycleScope.launch {
+            try {
+                KhataDatabase.opened(this@MainActivity)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+            } finally {
+                content.removeView(sheet)
+                if (page != null && before != null) page.importantForAccessibility = before
+            }
+            // A book rebuilt meanwhile is said now: onResume looked before the rebuild was done (it used to run inside
+            // onStart's get(), on this thread, so onResume always found its notice).
+            if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) tellIfBookWasRebuilt()
+        }
     }
 
     /**
@@ -819,7 +878,8 @@ class MainActivity : BaseActivity() {
         tvHomeLate.visibility = View.GONE
         lateJob = lifecycleScope.launch {
             try {
-                val dao = KhataDatabase.get(this@MainActivity).khataDao()
+                // Off the main thread when the book is not open (opened): a restore's swap or a rebuild holds its lock.
+                val dao = KhataDatabase.opened(this@MainActivity).khataDao()
                 dao.observePartiesWithBalance()
                     // The owing customers' lines a slice at a time, from these same parties (LedgerLines, 3 Nov 2026:
                     // in one answer they took 10.8 s on CI's emulator for a wholesaler's book).
@@ -870,7 +930,10 @@ class MainActivity : BaseActivity() {
 
         totalsJob = lifecycleScope.launch {
             try {
-                val dao = KhataDatabase.get(this@MainActivity).khataDao()
+                // The book as it stands once it is open, awaited off the main thread (2 Dec 2026, the C2 follow-up): Home's
+                // onStart called get() here on the main thread, which waited on the book's lock for a whole daily-copy
+                // restore, or folded a whole daily copy itself when the book was being rebuilt.
+                val dao = KhataDatabase.opened(this@MainActivity).khataDao()
                 dao.observePartiesWithBalance().collectLatest { parties ->
                     // One rule for every screen's two totals (PartyTotals, 30 Oct 2026).
                     val sides = com.innovation313.roshankhata.data.PartyTotals.of(parties.map { it.balance })
@@ -1159,6 +1222,11 @@ class MainActivity : BaseActivity() {
     }
 
     companion object {
+        /** The tag of the sheet Home wears while the book opens off the main thread ([holdTapsUntilTheBookOpens]). */
+        internal const val BOOK_WAIT_TAG = "home_book_wait"
+        /** How long that sheet is clear before its spinner shows (an open that quick is never seen). */
+        private const val BOOK_WAIT_SPINNER_MS = 300L
+
         /** Home asks once to set up backup (maybeOfferBackup). */
         private const val OFFER_PREFS = "home_offers"
         private const val KEY_BACKUP_OFFERED = "backup_offered"

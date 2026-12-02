@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import kotlinx.coroutines.launch
 
 /*
  * Opening the ledger on Android (KMP Phase 3, 18 Oct). The database class
@@ -20,6 +21,18 @@ private object KhataDatabaseHolder {
 
     @Volatile
     var instanceFile: String? = null
+
+    /**
+     * How many threads are doing slow work under this lock right now (2 Dec 2026, the C2 follow-up): a daily-copy
+     * restore's whole swap ([whileClosed]) or a missing book being rebuilt from a daily copy ([get]). A [get] that finds
+     * the book closed meanwhile waits on the lock for all of it, so a screen asks [mayWait] first and awaits [opened]
+     * instead of calling [get] on the main thread. Bookkeeping only: it decides nothing about the files.
+     */
+    val slow = java.util.concurrent.atomic.AtomicInteger(0)
+
+    /** Whether the last book [get] rebuilt in this process was rebuilt on the main thread; null: none rebuilt. */
+    @Volatile
+    var rebuiltOnMain: Boolean? = null
 }
 
 fun KhataDatabase.Companion.get(context: Context): KhataDatabase {
@@ -40,12 +53,24 @@ fun KhataDatabase.Companion.get(context: Context): KhataDatabase {
             // Close before opening: two live handles would let a
             // write race a switch.
             current?.close()
-            // A book SQLite called corrupt was kept aside (BookRecovery): rebuilt from the newest whole daily
-            // copy before Room opens the file, never opened empty without a word (8 Nov 2026 review, C3).
-            // A daily-copy restore killed between moving the log aside and the rename (BC-245): the log goes back
-            // before Room opens the book, never while it is open.
-            runCatching { SnapshotSwap.recover(context.applicationContext.getDatabasePath(file)) }
-            BookRecovery.recoverIfNeeded(context.applicationContext, file)
+            val live = context.applicationContext.getDatabasePath(file)
+            // A book that is not on the disk may be rebuilt just below from a whole daily copy: seconds on a big
+            // book, counted as slow work while it runs (mayWait), so the screens await it off the main thread.
+            val missing = !live.isFile
+            if (missing) KhataDatabaseHolder.slow.incrementAndGet()
+            try {
+                // A book SQLite called corrupt was kept aside (BookRecovery): rebuilt from the newest whole daily
+                // copy before Room opens the file, never opened empty without a word (8 Nov 2026 review, C3).
+                // A daily-copy restore killed between moving the log aside and the rename (BC-245): the log goes back
+                // before Room opens the book, never while it is open.
+                runCatching { SnapshotSwap.recover(live) }
+                BookRecovery.recoverIfNeeded(context.applicationContext, file)
+            } finally {
+                if (missing) KhataDatabaseHolder.slow.decrementAndGet()
+            }
+            if (missing && live.isFile) {
+                KhataDatabaseHolder.rebuiltOnMain = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+            }
             Room.databaseBuilder(
                 context.applicationContext,
                 KhataDatabase::class.java,
@@ -56,6 +81,10 @@ fun KhataDatabase.Companion.get(context: Context): KhataDatabase {
                 // The open book is gone from its path: the next get() opens (and, if need be, rebuilds) a fresh one.
                 KhataDatabaseHolder.instance = null
                 KhataDatabaseHolder.instanceFile = null
+                // That next get() is made now, off the main thread (2 Dec 2026, the C2 follow-up): the rebuild folds a
+                // whole daily copy, and left to whichever caller came first it could be a screen on the main thread.
+                // Nothing is rebuilt inside this callback itself (SQLite is mid-error here): it only starts the job.
+                KhataDatabase.openInBackground(context.applicationContext)
             }))
             // Real migrations, not a destructive rebuild.
             //
@@ -97,6 +126,59 @@ fun KhataDatabase.Companion.get(context: Context): KhataDatabase {
 
 /** Whether [db] is still the open book: false once a restore, a switch or an erase closed it (a round then stops). */
 fun KhataDatabase.Companion.isOpen(db: KhataDatabase): Boolean = KhataDatabaseHolder.instance === db
+
+/**
+ * The active shop's book when it is open now ([get]'s quick path), else null. Never waits, never opens a file and
+ * never builds an instance.
+ */
+fun KhataDatabase.Companion.openNow(context: Context): KhataDatabase? {
+    val db = KhataDatabaseHolder.instance ?: return null
+    return if (KhataDatabaseHolder.instanceFile == Businesses.activeDbFile(context)) db else null
+}
+
+/**
+ * Whether a [get] now could wait (2 Dec 2026, the C2 follow-up): the book is not open and either slow work holds its
+ * lock (a daily-copy restore's swap, a rebuild) or its file is not on the disk (a book set aside as damaged and not
+ * rebuilt yet; a new shop's book, which only takes a moment). False whenever the book is open: then [get] returns at
+ * once. A screen on the main thread that sees true awaits [opened] before anything of it reaches [get].
+ */
+fun KhataDatabase.Companion.mayWait(context: Context): Boolean {
+    if (openNow(context) != null) return false
+    if (KhataDatabaseHolder.slow.get() > 0) return true
+    return !context.applicationContext.getDatabasePath(Businesses.activeDbFile(context)).isFile
+}
+
+/**
+ * The book for a coroutine on the main thread (2 Dec 2026, the C2 follow-up): the open one at once, else [get] on
+ * Dispatchers.IO, so the main thread never waits on the book's lock for a restore's swap or a rebuild. The same book
+ * [get] gives (opened only after the swap or rebuild is done), never another file and never an empty one in its place.
+ */
+suspend fun KhataDatabase.Companion.opened(context: Context): KhataDatabase =
+    openNow(context) ?: kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { get(context) }
+
+/**
+ * [get] on the app's own scope, on Dispatchers.IO, now: a book to be rebuilt is rebuilt there instead of by the next
+ * caller (who may be a screen on the main thread). Builds the instance only; Room opens the file on its first query.
+ */
+fun KhataDatabase.Companion.openInBackground(context: Context) {
+    val app = context.applicationContext
+    AppScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { get(app) } }
+}
+
+/**
+ * At the app's start (RoshanKhataApp): a book that is not on the disk — one set aside as damaged and waiting to be
+ * rebuilt from a daily copy, or a new shop's — is prepared off the main thread before a screen asks for it. The file is
+ * looked at on IO too; a book already there is left for the first screen's quick [get].
+ */
+fun KhataDatabase.Companion.prepareInBackground(context: Context) {
+    val app = context.applicationContext
+    AppScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching { if (!app.getDatabasePath(Businesses.activeDbFile(app)).isFile) get(app) }
+    }
+}
+
+/** Whether the last book [get] rebuilt in this process was rebuilt on the main thread; null when none was (tests). */
+fun KhataDatabase.Companion.lastRebuildOnMain(): Boolean? = KhataDatabaseHolder.rebuiltOnMain
 
 /**
  * A SEPARATE, short-lived handle on ANOTHER business's file — never
@@ -146,14 +228,20 @@ fun KhataDatabase.Companion.closeActive() {
  * live sync loop opens the book every few seconds; landing between the close
  * and the swap, it held the old file open, and every screen after the restore
  * read and wrote a file that was no longer there. [get] waits on the same
- * lock. [swap] must not call [get] itself.
+ * lock. [swap] must not call [get] itself. While [swap] runs it is counted as slow work ([mayWait]): a screen then
+ * awaits [opened] off the main thread instead of waiting here on it (2 Dec 2026, the C2 follow-up).
  */
 fun <T> KhataDatabase.Companion.whileClosed(swap: () -> T): T {
     val result = synchronized(KhataDatabaseHolder) {
         KhataDatabaseHolder.instance?.close()
         KhataDatabaseHolder.instance = null
         KhataDatabaseHolder.instanceFile = null
-        swap()
+        KhataDatabaseHolder.slow.incrementAndGet()
+        try {
+            swap()
+        } finally {
+            KhataDatabaseHolder.slow.decrementAndGet()
+        }
     }
     Access.signOut()
     return result
