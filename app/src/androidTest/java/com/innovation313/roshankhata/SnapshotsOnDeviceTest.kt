@@ -108,6 +108,7 @@ class SnapshotsOnDeviceTest {
             for (f in made) { f.delete(); File(f.path + "-wal").delete(); File(f.path + "-shm").delete() }
         }
         Unit
+    }
 
     /**
      * The daily-copy restore as it stands after the ANR audit of 2 Dec 2026 (C2): the copy it keeps is the book as it
