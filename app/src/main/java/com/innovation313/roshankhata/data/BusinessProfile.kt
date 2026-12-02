@@ -59,8 +59,8 @@ object BusinessProfile {
         // a file of its own. (The legacy file is shared with app-wide
         // things — App Lock, Drive — which is exactly why other businesses
         // must NOT write their identity into it.)
-        if (businessId == 1L) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        else context.getSharedPreferences("business_profile_b$businessId", Context.MODE_PRIVATE)
+        if (businessId == 1L) (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        else (context.applicationContext ?: context).getSharedPreferences("business_profile_b$businessId", Context.MODE_PRIVATE)
 
     private fun prefs(context: Context) =
         prefsOf(context, Businesses.active(context).id)

@@ -93,8 +93,7 @@ class RoshanKhataApp : Application() {
      *
      * Opening a file (getSharedPreferences) starts its load from the disk on a loader thread; the first READ waits for that
      * load on whichever thread reads, and on the main thread that wait is a disk read. Opened here first, through the
-     * application's context — the one the readers use (Businesses, TextSize, ScreenSecurity, LanguageActivity, ViewerMode,
-     * AppLanguage, UsageLog, HudhudCheck) — the path is looked up once and the load is under way, usually done, before the
+     * application's context — the one every reader in the app uses since BC-610 — the path is looked up once and the load is under way, usually done, before the
      * first screen asks. Nothing is read into the app and nothing is written: the same files, the same values, the same
      * single in-memory copy (Android caches one per file for the whole process). A file not on the disk yet is not made.
      *
@@ -121,7 +120,17 @@ class RoshanKhataApp : Application() {
                         app.getSharedPreferences("roshan_khata_prefs", MODE_PRIVATE),
                         app.getSharedPreferences("usage_log", MODE_PRIVATE),
                         app.getSharedPreferences("hudhud_check", MODE_PRIVATE),
-                        app.getSharedPreferences("hudhud", MODE_PRIVATE)
+                        app.getSharedPreferences("hudhud", MODE_PRIVATE),
+                        // Read by Home and the front door before their first frame (2 Dec 2026, BC-611): the balance's
+                        // mask, the tour and Home's one-time offers, the seal offer, the backup note, a book set aside,
+                        // and the first-open sheets of the other screens.
+                        app.getSharedPreferences("balance_privacy", MODE_PRIVATE),
+                        app.getSharedPreferences("coach_marks", MODE_PRIVATE),
+                        app.getSharedPreferences("home_offers", MODE_PRIVATE),
+                        app.getSharedPreferences("seal_offer", MODE_PRIVATE),
+                        app.getSharedPreferences("backup_reminder", MODE_PRIVATE),
+                        app.getSharedPreferences("book_recovery", MODE_PRIVATE),
+                        app.getSharedPreferences("feature_intro", MODE_PRIVATE)
                     )
                     // Waits here, on this thread, for each load to finish (contains() reads nothing anyone needs).
                     files.forEach { it.contains(WARM_KEY) }

@@ -358,7 +358,7 @@ object Businesses {
     internal fun forgetLeftovers(context: Context, id: Long, file: String) {
         if (id == 1L) return
         for (name in BusinessKeys.SHARED_FILES) {
-            val p = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+            val p = (context.applicationContext ?: context).getSharedPreferences(name, Context.MODE_PRIVATE)
             val gone = p.all.keys.filter { BusinessKeys.owns(name, it, id, file) }
             if (gone.isNotEmpty()) p.edit().apply { gone.forEach { remove(it) } }.apply()
         }

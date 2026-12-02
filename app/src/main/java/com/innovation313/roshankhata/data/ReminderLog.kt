@@ -19,7 +19,7 @@ object ReminderLog {
     fun dayOf(millis: Long, tz: TimeZone = TimeZone.getDefault()): Long = DayMath.dayNumber(millis, tz)
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS + Businesses.suffix(context), Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS + Businesses.suffix(context), Context.MODE_PRIVATE)
 
     fun record(context: Context, partyId: Long, now: Long = System.currentTimeMillis()) {
         val today = dayOf(now)

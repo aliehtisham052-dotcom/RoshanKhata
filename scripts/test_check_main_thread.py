@@ -78,6 +78,16 @@ PREF_PLANTS = [
      "        warmPrefs()\n        com.innovation313.roshankhata.data.ViewerMode.init(this)\n",
      "        com.innovation313.roshankhata.data.ViewerMode.init(this)\n        warmPrefs()\n", "comes after the first"),
     ("the warm-up never called", cmt.APP_FILE, "        warmPrefs()\n", "", "never calls warmPrefs"),
+    # BC-610/611: every file, and the front door's and Home's own files.
+    ("App Lock's switch opened on a screen's context again", P + "data/AppLock.kt",
+     "(context.applicationContext ?: context).getSharedPreferences(PREFS", "context.getSharedPreferences(PREFS",
+     "on the caller's own context"),
+    ("Home's offers opened on the screen", P + "MainActivity.kt",
+     "applicationContext.getSharedPreferences(OFFER_PREFS", "getSharedPreferences(OFFER_PREFS", "on the caller's own context"),
+    ("the balance mask left out of the warm-up", cmt.APP_FILE,
+     'app.getSharedPreferences("balance_privacy", MODE_PRIVATE),\n', "", '"balance_privacy" is read before a first frame'),
+    ("Home's offers left out of the warm-up (an OFFER_PREFS constant)", cmt.APP_FILE,
+     'app.getSharedPreferences("home_offers", MODE_PRIVATE),\n', "", '"home_offers" is read before a first frame'),
 ]
 
 
@@ -141,6 +151,23 @@ def main():
             failed.append("a comment was taken for a preference open: " + "; ".join(cmt.prefs_on_app_context(tmp)))
         if cmt.prefs_on_app_context(ROOT):
             failed.append("the real tree opens a startup preference file badly: " + "; ".join(cmt.prefs_on_app_context(ROOT)))
+        # BC-610: a file outside the startup list is held too; `app.` passes only where it is bound to the app's context.
+        copy_tree(tmp)
+        other = tmp / (P + "ui/NewPrefs.kt")
+        other.write_text("package x\nfun read(context: android.content.Context) =\n"
+                         "    context.getSharedPreferences(\"x\", 0)\n", encoding="utf-8")
+        if not any("NewPrefs.kt" in f and "[read]" in f for f in cmt.prefs_on_app_context(tmp)):
+            failed.append("not caught: a file outside the startup list opening on its caller's context")
+        other.write_text("package x\nfun read(context: android.content.Context): Boolean {\n"
+                         "    val app = context.applicationContext\n    return app.getSharedPreferences(\"x\", 0).contains(\"k\")\n}\n",
+                         encoding="utf-8")
+        if any("NewPrefs.kt" in f for f in cmt.prefs_on_app_context(tmp)):
+            failed.append("an `app` bound to the application's context was refused")
+        other.write_text("package x\nfun read(app: android.content.Context) =\n    app.getSharedPreferences(\"x\", 0)\n",
+                         encoding="utf-8")
+        if not any("NewPrefs.kt" in f for f in cmt.prefs_on_app_context(tmp)):
+            failed.append("not caught: an `app` that is any context the caller gave")
+        other.unlink()
         copy_tree(tmp)
         # The older two checks still catch theirs.
         sleeper = tmp / (P + "ui/Sleeper.kt")
@@ -155,7 +182,7 @@ def main():
         print("FAIL " + f)
     if failed:
         sys.exit(1)
-    print(f"test_check_main_thread: OK ({len(PLANTS) + len(PREF_PLANTS) + 6} planted faults caught; a comment, the real "
+    print(f"test_check_main_thread: OK ({len(PLANTS) + len(PREF_PLANTS) + 8} planted faults caught; a comment, the real "
           f"tree and a clean copy pass)")
 
 

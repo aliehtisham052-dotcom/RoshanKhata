@@ -196,7 +196,7 @@ object DriveBackup {
         "${NAME_PREFIX}RoshanKhata_Images${Businesses.suffixFor(businessId)}.zip"
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     private fun key(businessId: Long, base: String) = base + Businesses.suffixFor(businessId)
 
@@ -247,7 +247,7 @@ object DriveBackup {
         switchFor(context, KEY_BACKUP_IMAGES, false, businessId)
 
     fun setIncludeImages(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean(key(Businesses.active(context).id, KEY_BACKUP_IMAGES), enabled).apply()
     }
 
@@ -275,7 +275,7 @@ object DriveBackup {
         prefs(context).contains(key(Businesses.active(context).id, KEY_AUTO_BACKUP))
 
     fun setAutoBackup(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putBoolean(key(Businesses.active(context).id, KEY_AUTO_BACKUP), enabled).apply()
     }
 
@@ -326,24 +326,24 @@ object DriveBackup {
     }
 
     private fun imagesDirty(context: Context, businessId: Long): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(key(businessId, KEY_IMAGES_DIRTY), false)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(key(businessId, KEY_IMAGES_DIRTY), false)
 
     private fun lastImagesSignature(context: Context, businessId: Long): String? =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key(businessId, KEY_IMAGES_SIG), null)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key(businessId, KEY_IMAGES_SIG), null)
 
     private fun markImages(context: Context, businessId: Long, ok: Boolean, signature: String?) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
             putBoolean(key(businessId, KEY_IMAGES_DIRTY), !ok)
             if (ok && signature != null) putString(key(businessId, KEY_IMAGES_SIG), signature)
         }.apply()
     }
 
     private fun lastSignature(context: Context, businessId: Long): String? =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(key(businessId, KEY_LAST_SIG), null)
 
     private fun rememberSignature(context: Context, signature: String, businessId: Long) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(key(businessId, KEY_LAST_SIG), signature).apply()
     }
 

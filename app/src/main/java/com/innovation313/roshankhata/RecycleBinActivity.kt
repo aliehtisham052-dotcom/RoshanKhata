@@ -93,7 +93,7 @@ class RecycleBinActivity : BaseActivity() {
      * it is opened). Per shop; a device-only note, not part of the book.
      */
     private fun binKindsDue(now: Long): Boolean {
-        val prefs = getSharedPreferences("bin_kinds" + Businesses.suffix(this), MODE_PRIVATE)
+        val prefs = applicationContext.getSharedPreferences("bin_kinds" + Businesses.suffix(this), MODE_PRIVATE)
         val since = prefs.getLong("since", 0L)
         if (since == 0L) {
             prefs.edit().putLong("since", now).apply()

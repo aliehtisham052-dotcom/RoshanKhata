@@ -546,7 +546,7 @@ object Snapshots {
     /** When the daily check last found this shop's book damaged and has not passed since; 0 when it is well. */
     fun unhealthySince(context: Context): Long {
         val business = Businesses.active(context)
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getLong("copy_unhealthy" + (if (business.id == 1L) "" else "_b${business.id}"), 0L)
     }
 
@@ -592,7 +592,7 @@ object Snapshots {
     fun refreshToday(context: Context) {
         val business = Businesses.active(context)
         val dayKey = if (business.id == 1L) KEY_DAY else "${KEY_DAY}_b${business.id}"
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(dayKey).commit()
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(dayKey).commit()
         maybeToday(context)
     }
 
@@ -608,7 +608,7 @@ object Snapshots {
         val dayKey = if (business.id == 1L) KEY_DAY else "${KEY_DAY}_b${business.id}"
         val prefix = if (business.id == 1L) "khata-" else "khata-b${business.id}-"
 
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val prefs = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ENGLISH).format(java.util.Date())
         if (prefs.getString(dayKey, null) == today) return
 

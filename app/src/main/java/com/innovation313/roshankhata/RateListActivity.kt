@@ -61,7 +61,7 @@ import java.io.FileOutputStream
 class RateListActivity : BaseActivity() {
 
     private val dao by lazy { KhataDatabase.get(this).khataDao() }
-    private val prefs by lazy { getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    private val prefs by lazy { applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     private val shopKey by lazy { Businesses.active(this).id.toString() }
 
     private var products: List<Product> = emptyList()

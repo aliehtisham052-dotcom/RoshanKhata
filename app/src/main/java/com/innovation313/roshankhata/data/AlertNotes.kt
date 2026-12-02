@@ -16,7 +16,7 @@ object AlertNotes {
     private const val KEY_OTHER_PHONE_AT = "backup_other_phone_at"
     private const val KEY_SEEN_VERSION = "seen_version"
 
-    private fun p(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun p(ctx: Context) = (ctx.applicationContext ?: ctx).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     // Per shop (23 Oct 2026, the review): one shop's failed or contested backup showed in every other
     // shop's bell. Business 1 keeps the names it always had (Businesses.suffixFor).

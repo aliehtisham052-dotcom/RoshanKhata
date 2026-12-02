@@ -25,11 +25,11 @@ object ThemeMode {
     private const val KEY = "mode"
 
     fun get(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getInt(KEY, LIGHT).coerceIn(LIGHT, SYSTEM)
 
     fun set(context: Context, mode: Int) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putInt(KEY, mode.coerceIn(LIGHT, SYSTEM)).apply()
         apply(context)
     }

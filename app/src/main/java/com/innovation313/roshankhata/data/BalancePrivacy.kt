@@ -26,13 +26,13 @@ object BalancePrivacy {
     const val MASK = "\u2022 \u2022 \u2022 \u2022 \u2022 \u2022"
 
     fun isHidden(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             // Hidden until the owner opens it (7 Oct, the owner's call): a
             // customer at the counter sees dots, not the shop's position.
             .getBoolean(KEY_HIDDEN, true)
 
     fun setHidden(context: Context, hidden: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putBoolean(KEY_HIDDEN, hidden)
             .apply()

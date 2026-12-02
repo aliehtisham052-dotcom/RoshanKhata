@@ -149,12 +149,12 @@ data class PosterFields(
         private fun key(shopKey: String) = "fields_$shopKey"
 
         fun load(context: Context, shopKey: String): PosterFields {
-            val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key(shopKey), null)
+            val raw = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(key(shopKey), null)
             return try { fromJson(raw?.let { JSONObject(it) }) } catch (e: Exception) { PosterFields() }
         }
 
         fun save(context: Context, shopKey: String, f: PosterFields) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString(key(shopKey), f.toJson().toString()).apply()
         }
     }

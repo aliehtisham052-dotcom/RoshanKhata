@@ -107,7 +107,7 @@ class BusinessCardActivity : BaseActivity() {
 
         // Prefill from what the app already knows, then whatever was last typed
         // here. The business name is shared with statements via BusinessProfile.
-        val prefs = getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
+        val prefs = applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
         cardLang = CardLanguage.of(prefs.getString(KEY_LANG, null)) ?: defaultLanguage()
         loading = true
         // A card that has no number of its own takes the profile's (L127: a changed profile phone left the card blank).
@@ -137,7 +137,7 @@ class BusinessCardActivity : BaseActivity() {
         markSwitch.visibility = if (Branding.ON_POSTERS_AND_CARDS) android.view.View.VISIBLE else android.view.View.GONE
         markSwitch.isChecked = prefs.getBoolean(KEY_MARK, true)
         markSwitch.setOnCheckedChangeListener { _, on ->
-            getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
+            applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
                 .edit().putBoolean(KEY_MARK, on).apply()
             render()
         }
@@ -145,7 +145,7 @@ class BusinessCardActivity : BaseActivity() {
         // On unless the owner has said otherwise; only offered when a logo exists.
         logoSwitch.isChecked = prefs.getBoolean(KEY_LOGO, true)
         logoSwitch.setOnCheckedChangeListener { _, on ->
-            getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
+            applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
                 .edit().putBoolean(KEY_LOGO, on).apply()
             render()
         }
@@ -222,7 +222,7 @@ class BusinessCardActivity : BaseActivity() {
                     if (lang == cardLang) return@setOnClickListener
                     save()
                     cardLang = lang
-                    getSharedPreferences(PREFS + Businesses.suffix(this@BusinessCardActivity), MODE_PRIVATE)
+                    this@BusinessCardActivity.applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this@BusinessCardActivity), MODE_PRIVATE)
                         .edit().putString(KEY_LANG, lang.code).apply()
                     loading = true
                     fillLanguageFields()
@@ -253,13 +253,13 @@ class BusinessCardActivity : BaseActivity() {
     private fun storedName(): String = when (cardLang) {
         CardLanguage.ENGLISH -> BusinessProfile.businessName(this).orEmpty()
         CardLanguage.URDU -> BusinessProfile.businessNameUrdu(this).orEmpty()
-        else -> getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE).getString(k(KEY_NAME), null)
+        else -> applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE).getString(k(KEY_NAME), null)
             ?: if (cardLang.latin) BusinessProfile.businessName(this).orEmpty() else ""
     }
 
     /** The fields each language keeps for itself, and the way they are typed. */
     private fun fillLanguageFields() {
-        val prefs = getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
+        val prefs = applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
         etBizName.setText(storedName())
         etType.setText(prefs.getString(k(KEY_TYPE), ""))
         etOwner.setText(prefs.getString(k(KEY_OWNER), ""))
@@ -550,7 +550,7 @@ class BusinessCardActivity : BaseActivity() {
     }
 
     private fun save() {
-        val prefs = getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
+        val prefs = applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
         // The shop's own two names live in Business Profile: never written blank, and only by someone
         // allowed to change them (25 Oct 2026, the audit: a box left empty was saved on leaving the
         // screen, and the shop's name was erased).

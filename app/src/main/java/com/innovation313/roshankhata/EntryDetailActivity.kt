@@ -925,7 +925,7 @@ class EntryDetailActivity : BaseActivity() {
                 .show()
             return
         }
-        val prefs = getSharedPreferences("printer", MODE_PRIVATE)
+        val prefs = applicationContext.getSharedPreferences("printer", MODE_PRIVATE)
         val last = devices.indexOfFirst { it.address == prefs.getString("address", null) }
         val choices = devices.map {
             ChoiceSheet.Option(com.innovation313.roshankhata.ui.ReceiptPrinter.label(it), icon = R.drawable.ic_print,

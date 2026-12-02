@@ -37,7 +37,7 @@ object BackupReminder {
 
     /** The same, for a named shop: the one an upload was made for, whichever is open by now. */
     fun recordBackupOf(context: Context, businessId: Long) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putLong(keyOf(businessId), System.currentTimeMillis()).apply()
     }
 
@@ -47,17 +47,17 @@ object BackupReminder {
      * nothing left to remind anyone about.
      */
     fun clear(context: Context, businessId: Long) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().remove(keyOf(businessId)).apply()
     }
 
     /** The last backup time, or 0 if the owner has never backed up. */
     fun lastBackupAt(context: Context): Long =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(key(context), 0)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(key(context), 0)
 
     /** The last backup time for a named business. 0 if it has never been backed up. */
     fun lastBackupAtOf(context: Context, businessId: Long): Long =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(keyOf(businessId), 0)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(keyOf(businessId), 0)
 
     /**
      * True when a shop that HAS been backed up before has now gone a week.
@@ -88,7 +88,7 @@ object BackupReminder {
         if (last == 0L) {
             // 8 Nov 2026 review (L64): a book never backed up was "more than a week" on its first entry. Its week
             // starts when the book is first seen with data (a marker beside the last-backup time).
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val prefs = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val marker = key(context) + "_first_data"
             val first = prefs.getLong(marker, 0)
             if (first == 0L) { prefs.edit().putLong(marker, now).apply(); return false }

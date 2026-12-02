@@ -31,12 +31,12 @@ object BookRecovery {
     private const val KEEP_DAMAGED = 3
     private val SIDES = listOf("-wal", "-shm", "-journal")
 
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private fun pendingKey(name: String) = "pending:$name"
 
     /** A deleted shop's book can never be rebuilt again: its mark goes with it (24 Nov 2026, BC-250's leftover). */
     fun forget(context: Context, dbName: String) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(pendingKey(dbName)).apply()
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(pendingKey(dbName)).apply()
     }
 
     /** What the owner is told once: where the damaged file was kept, and the copy the book was rebuilt from (null: none). */

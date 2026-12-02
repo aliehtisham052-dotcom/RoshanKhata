@@ -25,7 +25,7 @@ object AppLock {
     const val AUTHENTICATORS = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun isEnabled(context: Context): Boolean =
         prefs(context).getBoolean(KEY_ENABLED, false)

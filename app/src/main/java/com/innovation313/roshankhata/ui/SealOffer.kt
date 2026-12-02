@@ -16,7 +16,7 @@ object SealOffer {
 
     private fun key(context: Context): String = "done_b" + Businesses.active(context).id
 
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** Whether to show the card now; a book whose seal is on counts the offer as answered. */
     suspend fun shouldShow(context: Context, dao: KhataDao): Boolean {

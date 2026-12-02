@@ -527,8 +527,17 @@ object HudhudVoiceSheet {
         private fun startCheck() {
             // A shared copy a closed app left behind goes when these settings next open (audit T16).
             AppScope.launch { HudhudCheck.sweepCopies(ctx) }
-            swCheck.isChecked = HudhudCheck.isOn(ctx)
-            swCheck.setOnCheckedChangeListener { _, on -> HudhudCheck.setOn(ctx, on) }
+            // The switch is read on IO (2 Dec 2026, BC-610): its first read loads the file from the disk. Until it is read the
+            // switch takes no tap (a tap before would be overwritten by the reading), then shows the saved state without
+            // the slide, and only then listens.
+            swCheck.isEnabled = false
+            host.lifecycleScope.launch {
+                val on = withContext(Dispatchers.IO) { HudhudCheck.isOn(ctx) }
+                swCheck.isChecked = on
+                swCheck.jumpDrawablesToCurrentState()
+                swCheck.setOnCheckedChangeListener { _, now -> HudhudCheck.setOn(ctx, now) }
+                swCheck.isEnabled = true
+            }
             showCheckCount()
             // The log's file is read and written off the main thread (2 Dec 2026, the ANR audit's L6): its lock is held by
             // an answer being logged, and a read or a delete waits for the disk.

@@ -30,13 +30,15 @@
       screen when the caller is the main thread. The way that does not wait on a thread is EngineDeadline.ask
       (ui/EngineDeadline.kt): the caller suspends, a late reading is dropped.
 
-  prefs_on_app_context (2 Dec 2026, the StrictMode watch's preference reads, BC-608): in the files of APP_PREFS below —
-      the preference files read on the way to every screen's first frame — every `getSharedPreferences(` is made on the
-      APPLICATION's context (`applicationContext.getSharedPreferences(` or `(x.applicationContext ?: x).getSharedPreferences(`),
-      unless the file:function is in APP_PREFS_OK with its thread. A screen's own context checks the shared_prefs folder
-      on the disk the first time each screen asks for each file, on the main thread (the watch's first app frame in 442 of
-      449 cases). And each of those files' `PREFS = "..."` is opened in RoshanKhataApp's warmPrefs, on its own thread,
-      before anything else in onCreate: the first read then finds the file loaded instead of waiting for the disk.
+  prefs_on_app_context (2 Dec 2026, the StrictMode watch's preference reads, BC-608; every file since BC-610): in EVERY
+      file of app/src/main, every `getSharedPreferences(` is made on the APPLICATION's context
+      (`applicationContext.getSharedPreferences(`, `(x.applicationContext ?: x).getSharedPreferences(`, or `app.` where the
+      file binds `val app = ....applicationContext`), unless the file:function is in APP_PREFS_OK with its reason. A screen's
+      own context checks the shared_prefs folder on the disk the first time each screen asks for each file, on the main
+      thread (the watch's first app frame in 442 of 449 cases). And each `*PREFS = "..."` of the files in APP_PREFS — the
+      ones read on the way to a first frame (the front door, Home, every screen's BaseActivity steps) — is opened in
+      RoshanKhataApp's warmPrefs, on its own thread, before anything else in onCreate: the first read then finds the file
+      loaded instead of waiting for the disk.
 
   A comment line, an import line and a string that only mentions the word are not hits. The function is
   the nearest `fun` above the hit; a hit before any is "<top>".
@@ -140,40 +142,48 @@ APP_PREFS = [
     P + "data/Businesses.kt", P + "data/TextSize.kt", P + "data/ScreenSecurity.kt", P + "LanguageActivity.kt",
     P + "ui/HudhudCheck.kt", P + "ui/HudhudSheet.kt", P + "data/ViewerMode.kt", P + "ui/AppLanguage.kt",
     P + "data/UsageLog.kt",
+    # BC-611: the front door's and Home's own, and what BaseActivity runs for every screen.
+    P + "data/AppLock.kt", P + "data/ThemeMode.kt", P + "data/PrintDigits.kt", P + "data/BusinessProfile.kt",
+    P + "data/SetupProgress.kt", P + "data/BalancePrivacy.kt", P + "ui/CoachMarkController.kt", P + "ui/HudhudGreet.kt",
+    P + "ui/SealOffer.kt", P + "data/DriveAuth.kt", P + "data/BackupReminder.kt", P + "data/BookRecovery.kt",
+    P + "ui/FeatureIntro.kt", P + "MainActivity.kt", P + "ui/AccessUi.kt",
 ]
 # (file, function) -> why a screen's context (or a variable's) is all right there
-APP_PREFS_OK = {
-    (P + "data/Businesses.kt", "forgetLeftovers"):
-        "Businesses.delete's sweep of the shared files, on Dispatchers.IO (BusinessSwitchActivity); never on the way to a frame",
-}
+APP_PREFS_OK = {}
 ON_APP = re.compile(r"(?:\bapplicationContext|\.applicationContext\s*\?:\s*\w+\s*\))\s*\.getSharedPreferences\($")
-PREFS_CONST = re.compile(r'\bPREFS\s*=\s*"([^"]+)"')
+PREFS_CONST = re.compile(r'\b[A-Z_]*PREFS\s*=\s*"([^"]+)"')
+APP_BOUND = re.compile(r"\bval\s+app\s*=\s*(?:\w+\.)?applicationContext\b")
+ON_APP_VAL = re.compile(r"\bapp\s*\.getSharedPreferences\($")
 
 
 def prefs_on_app_context(root=ROOT, files=None, app_file=None):
     files = APP_PREFS if files is None else files
     app_file = APP_FILE if app_file is None else app_file
     faults, want = [], []
-    for rel in files:
-        path = root / rel
-        if not path.is_file():
-            faults.append(f"{rel}: listed in APP_PREFS but not found; read check_main_thread.py again")
-            continue
+    for path in sorted((root / SRC).rglob("*.kt")):
+        rel = path.relative_to(root).as_posix()
         raw = path.read_text(encoding="utf-8", errors="replace")
         text = code_only(raw)
+        app_bound = rel == app_file or bool(APP_BOUND.search(text))
         fn = "<top>"
         for n, line in enumerate(text.splitlines(), 1):
             m = FUN.search(line)
             if m:
                 fn = m.group(1)
             for c in re.finditer(r"getSharedPreferences\(", line):
-                if ON_APP.search(line[:c.end()]) or (rel, fn) in APP_PREFS_OK:
+                before = line[:c.end()]
+                if ON_APP.search(before) or (app_bound and ON_APP_VAL.search(before)) or (rel, fn) in APP_PREFS_OK:
                     continue
                 faults.append(f"{rel}:{n} [{fn}] opens a preference file on the caller's own context: a screen's context "
                               f"checks the shared_prefs folder on the disk, on the main thread, the first time each screen "
                               f"asks; use the application's context (applicationContext.getSharedPreferences)")
-        consts = PREFS_CONST.findall(raw)
-        want += [(rel, c) for c in consts]
+    for rel in files:
+        path = root / rel
+        if not path.is_file():
+            faults.append(f"{rel}: listed in APP_PREFS but not found; read check_main_thread.py again")
+            continue
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        want += [(rel, c) for c in PREFS_CONST.findall(raw)]
     app = root / app_file
     atext = code_only(app.read_text(encoding="utf-8", errors="replace")) if app.is_file() else ""
     raw_app = app.read_text(encoding="utf-8", errors="replace") if app.is_file() else ""

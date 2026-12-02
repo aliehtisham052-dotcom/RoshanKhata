@@ -41,10 +41,10 @@ object RadarUi {
 
     /** On unless the owner turned it off on this phone; never on a helper's phone. */
     fun on(context: Context): Boolean =
-        !ViewerMode.isOn(context) && context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, true)
+        !ViewerMode.isOn(context) && (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ON, true)
 
     fun set(context: Context, on: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ON, on).apply()
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ON, on).apply()
     }
 
     /** One reading of the shop's normal, for the shop and book it was worked out from (BC-250). */

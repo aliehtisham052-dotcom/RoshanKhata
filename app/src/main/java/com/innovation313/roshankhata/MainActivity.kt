@@ -691,7 +691,7 @@ class MainActivity : BaseActivity() {
      * until a backup runs.
      */
     private suspend fun maybeOfferBackup() {
-        val prefs = getSharedPreferences(OFFER_PREFS, MODE_PRIVATE)
+        val prefs = applicationContext.getSharedPreferences(OFFER_PREFS, MODE_PRIVATE)
         if (prefs.getBoolean(KEY_BACKUP_OFFERED, false)) return
         if (!CoachMarkController.hasRun(this)) return
         if (com.innovation313.roshankhata.data.ViewerMode.isOn(this)) return

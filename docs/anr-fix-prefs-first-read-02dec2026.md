@@ -79,15 +79,35 @@ and the same in-memory copy.
   plants 9 more faults; all are caught.
 - The real proof is the CI StrictMode watch. Expect the per-screen `getSharedPreferences` frames above to drop.
 
-## Left: the same cause in other files
+## Second round: every file (BC-610..BC-612)
 
-Other files still open their file on the caller's context, and some are read on screen paths:
+- **BC-610: every preference file is now opened on the application's context.** That is every `getSharedPreferences(` in
+  app/src/main, across 34 more files: App Lock, ThemeMode, PrintDigits, BusinessProfile, SetupProgress, BalancePrivacy,
+  Motion, FeatureIntro, CoachMarkController, HudhudGreet, SealOffer, RadarUi, PermissionAsk, TextReceipt, AlertNotes,
+  BackupReminder, BookRecovery, DriveAuth, DriveBackup, InvoiceFeatureSettings, PosterFields, ReminderLog,
+  ReminderLadderAndroid, Snapshots, WarisAndroid, Businesses.forgetLeftovers, and the screens MainActivity,
+  BusinessCardActivity, EntryDetailActivity, PosterActivity, RateListActivity and RecycleBinActivity.
+  - Helpers write `(context.applicationContext ?: context)`; screens write `applicationContext`.
+  - The app has no device-protected storage, so these are the same files.
+  - check_pref_names still reads every name, because the first argument is unchanged.
+  - The rule `prefs_on_app_context` now covers every file; it no longer uses a list. `app.getSharedPreferences(` passes
+    only where the file binds `val app = ....applicationContext`, or in RoshanKhataApp.
+- **BC-611: the warm-up now also opens what the front door and Home read before their first frame.** These are
+  balance_privacy, coach_marks, home_offers, seal_offer, backup_reminder, book_recovery and feature_intro.
+  - `APP_PREFS` now lists 29 files whose `*PREFS = "..."` must be warmed. The constant rule also reads names like
+    `OFFER_PREFS`.
+- **BC-612: Hudhud's settings read the check-log switch on IO.**
+  - The switch takes no tap until the switch is read, because a tap before then would be overwritten by the reading.
+  - It then shows the saved state without the slide, and only then listens.
+- **Durability is unchanged.**
+  - No `commit()` became `apply()`. SetupProgress's two `commit()` calls stay and are held by a test.
+  - Snapshots, BookRecovery and DriveBackup write exactly as before, only through the other context.
+- **Proof.**
+  - PrefsFirstReadOffMainTest now has 12 tests, including one that walks every app file.
+  - In a copy of the tree, 12 of 12 more planted mutants are caught.
+  - `test_check_main_thread.py` plants 26 faults in all; every one is caught.
 
-- `AppLock`, `ThemeMode`, `PrintDigits`, `BusinessProfile`, `SetupProgress`, `BalancePrivacy`, `Motion`,
-  `FeatureIntro` and `CoachMarkController`.
-- About 25 more files: `grep getSharedPreferences(` without `applicationContext`.
+## Left
 
-Each needs the same one-line change. After that change, add the file to `APP_PREFS` in `check_main_thread.py`.
-
-`SetupProgress.markStarted`/`markDone` keep `commit()` on the main thread. This happens once per install, and the
-write must be durable (listed in COMMITS).
+- shared/ has no `getSharedPreferences` call (grep, 2 Dec 2026), so this class has nothing left there.
+- Reads that decide the first frame stay on the main thread on purpose. They now usually find their file in memory.

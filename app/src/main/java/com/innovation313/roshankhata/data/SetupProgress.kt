@@ -70,5 +70,5 @@ object SetupProgress {
         prefs(context).edit().putBoolean(KEY_COUNTRY_ASKED, true).apply()
     }
 
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

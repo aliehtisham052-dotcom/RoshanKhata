@@ -356,16 +356,16 @@ class CoachMarkController(
         private const val KEY_RUN = "home_tour_done"
 
         fun hasRun(context: Context): Boolean =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_RUN, false)
+            (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_RUN, false)
 
         /** Help -> "Show the Home tour again": the next Home runs it once more. */
         fun reset(context: Context) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putBoolean(KEY_RUN, false).apply()
         }
 
         fun markRun(context: Context) {
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putBoolean(KEY_RUN, true).apply()
         }
     }

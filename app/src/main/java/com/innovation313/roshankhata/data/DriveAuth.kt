@@ -53,7 +53,7 @@ object DriveAuth {
     private val driveScope = Scope(DriveScopes.DRIVE_APPDATA)
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
      * The authorization request for exactly the appdata scope. No offline

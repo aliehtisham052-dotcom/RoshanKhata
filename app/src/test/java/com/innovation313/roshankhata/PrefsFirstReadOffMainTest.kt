@@ -143,6 +143,63 @@ class PrefsFirstReadOffMainTest {
             sheet.contains("val prefs = host.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)"))
     }
 
+    /** Every getSharedPreferences( in [text]'s code, with what stands before it on its line. */
+    private fun opens(text: String): List<String> = code(text).lines().flatMap { line ->
+        Regex("""getSharedPreferences\(""").findAll(line).map { line.substring(0, it.range.last + 1) }.toList()
+    }
+
+    @Test fun `every preference file in the app is opened on the application's context`() {
+        // BC-610 (2 Dec 2026): the same cause as BC-600 in 34 more files, from App Lock and the theme to the printer's choice.
+        val onApp = Regex("""(?:\bapplicationContext|\.applicationContext\s*\?:\s*\w+\s*\))\s*\.getSharedPreferences\($""")
+        val appVal = Regex("""\bapp\s*\.getSharedPreferences\($""")
+        val bound = Regex("""\bval\s+app\s*=\s*(?:\w+\.)?applicationContext\b""")
+        val files = root.walkTopDown().filter { it.extension == "kt" }.toList()
+        assertTrue("the app's sources were found", files.size > 100)
+        var seen = 0
+        val bad = mutableListOf<String>()
+        for (f in files) {
+            val text = f.readText()
+            val appOk = f.name == "RoshanKhataApp.kt" || bound.containsMatchIn(code(text))
+            for (before in opens(text)) {
+                seen++
+                if (!onApp.containsMatchIn(before) && !(appOk && appVal.containsMatchIn(before))) bad += "${f.name}: ${before.trim()}"
+            }
+        }
+        assertTrue("the opens were found ($seen)", seen > 60)
+        assertTrue("opened on a caller's own context:\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test fun `the front door's and Home's own files are warmed too`() {
+        val w = body(source("RoshanKhataApp.kt"), "private fun warmPrefs()")
+        val thread = w.indexOf("Thread({")
+        for (name in listOf("balance_privacy", "coach_marks", "home_offers", "seal_offer", "backup_reminder", "book_recovery",
+            "feature_intro")) {
+            assertTrue("\"$name\" is warmed", w.indexOf("app.getSharedPreferences(\"$name\", MODE_PRIVATE)") > thread)
+        }
+    }
+
+    @Test fun `the check switch in Hudhud's settings is read on IO and takes no tap until then`() {
+        val s = code(source("ui/HudhudVoiceSheet.kt"))
+        val start = body(s, "private fun startCheck()", "        ")
+        val off = start.indexOf("swCheck.isEnabled = false")
+        val launch = start.indexOf("host.lifecycleScope.launch {")
+        val read = start.indexOf("withContext(Dispatchers.IO) { HudhudCheck.isOn(ctx) }")
+        val shown = start.indexOf("swCheck.isChecked = on")
+        val listens = start.indexOf("swCheck.setOnCheckedChangeListener")
+        val on = start.indexOf("swCheck.isEnabled = true")
+        assertTrue("no tap before the switch is read", off in 0 until launch)
+        assertTrue("read on IO, in the coroutine", read > launch)
+        assertTrue("shown, then listening, then enabled", shown in read until listens && listens < on)
+        assertFalse("not read on the main thread", start.contains("swCheck.isChecked = HudhudCheck.isOn(ctx)"))
+    }
+
+    @Test fun `the setup's marks still wait for the disk`() {
+        val s = code(source("data/SetupProgress.kt"))
+        assertTrue(s.contains("prefs(context).edit().putBoolean(KEY_STARTED, true).commit()"))
+        assertTrue(s.contains("prefs(context).edit().putBoolean(KEY_DONE, true).commit()"))
+        assertTrue(s.contains("(context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)"))
+    }
+
     @Test fun `durable writes stay durable - the shop switch and the registry still wait for the disk, off the main thread`() {
         val b = code(source("data/Businesses.kt"))
         assertTrue(body(b, "fun switchTo(").contains("prefs(context).edit().putLong(KEY_ACTIVE, id).commit()"))

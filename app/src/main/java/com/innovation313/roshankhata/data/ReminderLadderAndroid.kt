@@ -10,7 +10,7 @@ import android.content.Context
 private const val LADDER_PREFS = "reminder_ladder"
 
 private fun ladderPrefs(context: Context) =
-    context.getSharedPreferences(LADDER_PREFS + Businesses.suffix(context), Context.MODE_PRIVATE)
+    (context.applicationContext ?: context).getSharedPreferences(LADDER_PREFS + Businesses.suffix(context), Context.MODE_PRIVATE)
 
 fun ReminderLadder.state(context: Context, partyId: Long): ReminderLadder.State? =
     decode(ladderPrefs(context).getString(partyId.toString(), null))

@@ -35,7 +35,7 @@ object TextReceipt {
         val width: Int get() = if (wide) EscPos.WIDTH_80MM else EscPos.WIDTH_58MM
     }
 
-    private fun prefs(context: Context) = context.getSharedPreferences("printer", Activity.MODE_PRIVATE)
+    private fun prefs(context: Context) = (context.applicationContext ?: context).getSharedPreferences("printer", Activity.MODE_PRIVATE)
 
     fun settings(context: Context): Settings = prefs(context).let {
         Settings(it.getBoolean(KEY_WIDE, false), it.getBoolean(KEY_LOGO, false), it.getBoolean(KEY_DRAWER, false))

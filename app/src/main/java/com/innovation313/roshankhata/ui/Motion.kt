@@ -21,7 +21,7 @@ object Motion {
      * way to a quiet confirmation. Counts per [key], on this phone.
      */
     fun firstTimes(context: Context, key: String, times: Int): Boolean {
-        val prefs = context.getSharedPreferences("motion_counts", Context.MODE_PRIVATE)
+        val prefs = (context.applicationContext ?: context).getSharedPreferences("motion_counts", Context.MODE_PRIVATE)
         val shown = prefs.getInt(key, 0)
         prefs.edit().putInt(key, shown + 1).apply()
         return shown < times

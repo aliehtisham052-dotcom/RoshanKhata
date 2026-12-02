@@ -88,7 +88,7 @@ object PermissionAsk {
             ask(host, permission) { }
             return
         }
-        val whyPrefs = host.getSharedPreferences("notif_permission_ui", Context.MODE_PRIVATE)
+        val whyPrefs = host.applicationContext.getSharedPreferences("notif_permission_ui", Context.MODE_PRIVATE)
         val whyDue = System.currentTimeMillis() - whyPrefs.getLong("why_at", 0L) > WHY_EVERY_MS
         if (!whyDue) return
         whyPrefs.edit().putLong("why_at", System.currentTimeMillis()).apply()

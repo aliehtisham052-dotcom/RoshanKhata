@@ -98,7 +98,7 @@ object FeatureIntro {
             Step(R.drawable.ic_menu_lock, true, R.string.intro_radar_s3)));
     }
 
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun seen(context: Context, topic: Topic): Boolean = prefs(context).getBoolean("seen_" + topic.key, false)
 

@@ -259,7 +259,7 @@ object WarisAndroid {
         val ctx = com.innovation313.roshankhata.ui.AppLanguage.context(context.applicationContext)
         if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled()) return
         val heirs = owner.heirs()
-        val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val prefs = (ctx.applicationContext ?: ctx).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val shop = BusinessProfile.nameOf(ctx, business.id)
         for (v in views.values.filter { it.pending }) {
             val mark = "said_${v.hid}_${v.askedAt}"
