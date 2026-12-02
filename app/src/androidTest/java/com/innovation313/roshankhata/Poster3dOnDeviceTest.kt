@@ -222,7 +222,8 @@ class Poster3dOnDeviceTest {
             watch.stop()
             val last = proof()
             val chosen = PosterOccasion.byKey(app.getSharedPreferences("poster", Context.MODE_PRIVATE).getString("occasion", null))
-            val report = "five changes 200 ms apart: the main thread's longest stall ${watch.longestMs} ms (budget $GAP_BUDGET_MS); " +
+            val report = "five changes 200 ms apart: the main thread's longest stall ${watch.longestMs} ms (budget $GAP_BUDGET_MS)" +
+                "${if (watch.longestAt.isEmpty()) "" else ", in: ${watch.longestAt}"}; " +
                 "now on ${chosen.key}; ${last.state}"
             Log.i("Poster3D", report)
             assertTrue("the last design's live poster never came back: $report", last.liveUp)
@@ -249,14 +250,23 @@ class Poster3dOnDeviceTest {
         @Volatile private var running = true
         @Volatile var longestMs = 0L
             private set
+        /** The main thread's stack a little into the longest stall (empty when no stall passed 300 ms). */
+        @Volatile var longestAt = ""
+            private set
         private val thread = Thread {
             while (running) {
                 val asked = SystemClock.elapsedRealtime()
                 val ran = java.util.concurrent.CountDownLatch(1)
                 main.post { ran.countDown() }
-                ran.await(10, java.util.concurrent.TimeUnit.SECONDS)
+                // A stall past 300 ms is caught in the act: the main thread's stack then says WHAT it is doing (a failed run
+                // names the call, 2 Dec 2026; the figure alone only said "1050 ms").
+                var seen: String? = null
+                if (!ran.await(300, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                    seen = android.os.Looper.getMainLooper().thread.stackTrace.take(14).joinToString(" <- ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+                    ran.await(10, java.util.concurrent.TimeUnit.SECONDS)
+                }
                 val late = SystemClock.elapsedRealtime() - asked
-                if (late > longestMs) longestMs = late
+                if (late > longestMs) { longestMs = late; if (seen != null) longestAt = seen }
                 SystemClock.sleep(16)
             }
         }.apply { name = "main-watch"; isDaemon = true }
