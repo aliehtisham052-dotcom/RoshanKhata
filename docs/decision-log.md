@@ -73,3 +73,4 @@ report revenue") are a separate list that happens to share the letter; they are 
 | D60 | 3 Dec 2026 | "Sab se sasta supplier" with no item: count of items each supplier is cheapest on (last rates, 180 days), then ask which item. | docs/decisions-02dec2026.md | P1 *(stated)* |
 | D61 | 3 Dec 2026 | Product counts: in stock first, catalogue total and out-of-stock beside; customer/debtor/zero-balance questions are counts, never rupees. | docs/decisions-02dec2026.md | P1 *(stated)* |
 | D62 | 3 Dec 2026 | "Kitni chhuttiyan": absent, paid leave and half days apart with the total; staff answers owner-only; "tankhwah" points to staff, never a same-named customer. | docs/decisions-02dec2026.md | P1 *(stated)* |
+| D63 | 3 Dec 2026 | Cheque validity = date + 6 months (SBP stale rule), post-dated shows days left; cheque type = recorded fields only; "Ahmad ne cheque diya" opens the cheque form, never a cash entry. | docs/decisions-02dec2026.md | P1 *(stated)* |
