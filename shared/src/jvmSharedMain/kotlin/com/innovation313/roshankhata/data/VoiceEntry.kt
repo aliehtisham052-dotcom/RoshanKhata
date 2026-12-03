@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.data
 
+import com.innovation313.roshankhata.ui.NameSearch
 import com.innovation313.roshankhata.ui.NumberWords
 
 /**
@@ -447,13 +448,21 @@ object VoiceEntry {
      * with confidence, the next best thing is to search for them the way any
      * other screen would, not to hand back the whole book.
      */
-    fun nameWords(spoken: String): List<String> {
+    fun nameWords(spoken: String): List<String> = nameWords(spoken, null)
+
+    /**
+     * [nameWords] read against the book (3 Dec 2026, BC-628): a talk word that is, with the word beside it, two words of a name the
+     * book holds stays a name's word — "Jan Test ne 500 diye" is Jan Test in a book of Yar Test, Ustad Test, Dost Test, Jan Test and
+     * Sahib Test (without the book "jan" was set aside and all five were offered); "yaar ahmad ko 500 diye" in a book with no
+     * "Yar Ahmad" is still Ahmad's. Every caller that has the book should pass it.
+     */
+    fun nameWords(spoken: String, knownNames: List<String>?): List<String> {
         // A day said with the entry ("kal", "parson", "pichle hafte") is no part of a name: "Ali ko kal 500 diye" looked for
         // "ali" and "kal", and "kal" could be somebody's (Kaleem). Only the words of a span the sentence says are set aside.
         val spanWords = VoiceQuestion.spanWordsIn(VoiceQuestion.normalise(spoken))
         // "pichle jumme": the weekday of a day said is the day's, not a name's (only when the sentence does name that day).
         val weekday = VoiceQuestion.entryDay(spoken)?.weekday != null
-        return withoutTalk(normalise(spoken)) { w ->
+        return withoutTalk(normalise(spoken), knownNames) { w ->
             val n = VoiceQuestion.normalise(w)
             isNoise(w) || n in spanWords || (weekday && VoiceQuestion.isWeekdayWord(n))
         }
@@ -474,7 +483,7 @@ object VoiceEntry {
      * Else it is talk and names nobody. Nobody is lost by it: with no word left the owner is asked (the Khata microphone's picker,
      * Hudhud's choice), and a word left that two names share is a tie, so asked too — never one wrong person pre-filled.
      */
-    private fun withoutTalk(text: String, noise: (String) -> Boolean): List<String> {
+    private fun withoutTalk(text: String, book: List<String>? = null, noise: (String) -> Boolean): List<String> {
         // The words as [tokenise] cuts them, and whether a pause ([PAUSES]) is written between each and the next, in one pass.
         val words = ArrayList<String>()
         val pauses = ArrayList<Boolean>()
@@ -515,7 +524,8 @@ object VoiceEntry {
             kept[j] = when {
                 noise(w) || inPhrase[j] -> false
                 w in TALK_FILLERS || w in TALK_ADDRESS ->
-                    talkIsName(words, j, pauseAfter[j], j > 0 && kept[j - 1] && !pauseAfter[j - 1])
+                    talkIsName(words, j, pauseAfter[j], j > 0 && kept[j - 1] && !pauseAfter[j - 1]) ||
+                        inBookName(words, j, pauseAfter, book)
                 else -> true
             }
         }
@@ -528,6 +538,24 @@ object VoiceEntry {
         if (next in TALK_LINKS) return true
         if (!pause && next in NAME_TAILS) return true
         return afterName && words[i] in TALK_ADDRESS
+    }
+
+    /**
+     * Whether the talk word at [i] and the word beside it (after it, or before it, with no pause between) are two words of one
+     * name in [book], side by side, as NameSearch folds them ([NameSearch.spokenParts]: a name's folded words and its pairs joined):
+     * "jan test" of Jan Test, "test jan" of Test Jan. A name the talk word only begins ("yaar" of Yar Muhammad) is no such pair.
+     */
+    private fun inBookName(words: List<String>, i: Int, pauseAfter: BooleanArray, book: List<String>?): Boolean {
+        if (book.isNullOrEmpty()) return false
+        val f = NameSearch.fold(words[i])
+        if (f.isEmpty()) return false
+        val next = if (pauseAfter[i]) null else words.getOrNull(i + 1)?.let { NameSearch.fold(it) }?.takeIf { it.isNotEmpty() }
+        val prev = if (i == 0 || pauseAfter[i - 1]) null else NameSearch.fold(words[i - 1]).takeIf { it.isNotEmpty() }
+        if (next == null && prev == null) return false
+        return book.any { name ->
+            val parts = NameSearch.spokenParts(name)
+            f in parts && ((next != null && next in parts && (f + next) in parts) || (prev != null && prev in parts && (prev + f) in parts))
+        }
     }
 
     /** Phrases of the talk whose words alone could be a name's ([withoutTalk]). */
@@ -696,7 +724,7 @@ object VoiceEntry {
         if (words.isEmpty()) return null
         // The talk around the entry is a name only said whole (2 Dec 2026, [withoutTalk]): "theek hai, ghaf 500" is no
         // Theekedar, "bas 200 diye" no Bashir; "Ustad Karim ko 500 diye" is still Ustad Karim, the whole name said.
-        val nameOnly = withoutTalk(text) { isNoise(it) }
+        val nameOnly = withoutTalk(text, knownNames) { isNoise(it) }
 
         // Every run of consecutive words, in both representations. A run is
         // whole words by construction, so boundaries are respected for free.

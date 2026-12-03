@@ -144,3 +144,42 @@ readings were held identical across the three versions written during the speed 
 - CI's :shared:desktopTest is the new test's first Gradle run.
 - The register rows BC-595..599 are in /home/claude/work/ve-rows.tsv (checked with scripts/check_bug_classes.py against a
   temporary register: OK, 5 classes with their test); not yet in docs/bug-classes.tsv.
+
+## 8. Follow-up 3 Dec 2026: a name said whole that holds a talk word (BC-628)
+
+CI's :shared:desktopTest on d7b632f failed HudhudCasualNameTest's positives: "Jan Test ne 500 diye" in a book of Yar Test, Ustad
+Test, Dost Test, Jan Test and Sahib Test offered all five ([3, 4, 5, 2, 1]) instead of Jan Test ([4]). Root cause: `nameWords`
+had no book. Without it, "jan test ne" and "yaar ahmad ko" have the same shape, so the talk rule could only drop "jan". The harness
+run of section 0 did not run the desktopTest classes, which is why it missed this (since cc0e13d the harness runs
+desktop_tests.txt).
+
+Fix (VoiceEntry.kt): `nameWords(spoken, knownNames)`. A talk word stays when it and the word beside it (after or before it, with no
+pause between) are two words of one name in the book (`inBookName`, over `NameSearch.spokenParts`, which is memoised: the name's
+folded words and its joined pairs). "Yar Test", "Ustad Test", "Sahib Test", "Malik Haan", "جان عباس" and "जान अब्बास" said whole
+stay; "yaar ahmad ko" stays Ahmad's unless the book holds a "Yar Ahmad"; "jan, test ne" (a pause between) stays talk.
+`nameWords(spoken)` is unchanged (the same as passing null). `parse` passes its knownNames to `findParty` the same way.
+
+**The callers must pass the book. These files are not mine, so I did not apply it:**
+- Hudhud.kt (agent B), 3 lines: `VoiceEntry.nameWords(heard)` -> `VoiceEntry.nameWords(heard, names.map { it.name })` (two
+  places) and `VoiceEntry.nameWords(half)` -> `VoiceEntry.nameWords(half, names.map { it.name })` (twoEntries).
+- KhataActivity.kt (app), 2 lines: `VoiceEntry.nameWords(heard)` -> `VoiceEntry.nameWords(heard, parties.map { it.name })` in
+  readSpoken and pickOrder (the Khata microphone; JVM-only, not covered by the harness).
+
+Tests: VoiceEntryTalkWordsTest +3 (`with the book a talk word that is two words of a name said whole stays`, `... only begins a
+name is still talk`, `the parsed party with the book finds a name said whole`).
+
+Measured 3 Dec 2026 (shared harness, `scripts/shared_harness/run.sh` as of cc0e13d, which also runs desktop_tests.txt; Gradle could
+not run here: Maven and Google's repositories answer 403). The copy was the live working tree (HEAD cc0e13d + B's Hudhud.kt, its
+HudhudCasualNameTest/GroupGuardsTest and new tests, G's VoiceQuestion.kt, AnswerBook.kt, review_d.tsv) + this VoiceEntry.kt and test.
+B's HudhudFrontDoorF17Test and VoiceQuestionWhoseDebtTest were added to desktop_tests.txt in the private copy only.
+HudhudEntrySideCardTest needs Room, so it was put in desktop_tests_excluded.txt in the private copy only (CI runs it).
+
+| Copy | Result |
+|---|---|
+| live tree + VoiceEntry + the 3-line Hudhud.kt patch | **97 classes, OK (1125 tests)** |
+| the same without the patch (control) | 97 classes, 1125 run, 1 failure: HudhudCasualNameTest positives, "Jan Test" [3, 4, 5, 2, 1] (CI's failure) |
+| HEAD + VoiceEntry + B's HudhudCasualNameTest, with / without the patch | 1093 run, 4 / 5 failures: the 4 are B's working-tree expectations against HEAD's Hudhud.kt (Person DETAILS, the side asked first), identical with or without the patch |
+
+Planted bugs: 29 of 29 killed (M25 book rule off, M26 pair not required, M27 pause ignored, M28 only forward, M29 findParty without
+the book, and M1-M24 again). M11 survived once the book rule kept "ustad karim"; it is killed again by `findParty("haan 500 diye",
+[Haan, Hanif Butt])` = Haan, a whole-name match that was unchanged throughout.

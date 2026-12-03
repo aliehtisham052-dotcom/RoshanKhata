@@ -555,6 +555,8 @@ object Hudhud {
             w.any { it.isDigit() } || knownName(w, names) ||
                 // The little words only in Latin letters: in Arabic script a short word is often the side itself ("جاني من": came to me from).
                 (scriptOf(w) == Script.LATIN && (w in QUIET_SET || w in VOCATIVE_SET || w in STOP_SET || w in CASUAL_WORDS || w in PUT_IN)) ||
+                // The same order to write in Devanagari or Urdu letters (3 Dec 2026, BC-636): "अहमद के खाते में 500 ऐड करने हैं".
+                w in PUT_IN_SCRIPTS ||
                 VoiceQuestion.windowOf(w) != null || writeWord(w)
         }
     }
@@ -567,6 +569,18 @@ object Hudhud {
         listOf("add", "daal", "daalo", "daalna", "daalni", "daalne", "dal", "dalo", "dalna", "dalne", "kar", "karo", "karna", "karne",
             "karni", "kardo", "kijiye", "karein", "karen", "khate", "khaate", "khatay", "khata", "khaata", "account", "hisaab", "hisab",
             "chahiye", "hain", "hai", "mein", "me", "main").map { norm(it) }.toSet()
+    }
+
+    /**
+     * [PUT_IN] and its little words in Devanagari and Urdu letters (BC-636): the owner's own voice sentence came as Hindi script
+     * ("अहमद के खाते में 500 ऐड करने हैं") and drafted "gave". No side word is here (दिए, लिए, जमा, उधार; دیے، لیے، جمع، ادھار are not),
+     * and no Arabic word: in Arabic a short word is often the side ("جاني من").
+     */
+    private val PUT_IN_SCRIPTS: Set<String> by lazy {
+        listOf("के", "का", "की", "को", "खाते", "खाता", "में", "मे", "ऐड", "एड", "डालो", "डाल", "डालना", "डालने", "करने", "करना", "करो",
+            "कर", "हैं", "है", "हिसाब", "चाहिए",
+            "کے", "کا", "کی", "کو", "کھاتے", "کھاتہ", "کھاتا", "میں", "ایڈ", "ڈالو", "ڈال", "ڈالنا", "ڈالنے", "کرنے", "کرنا", "کرو",
+            "ہیں", "ہے", "حساب", "چاہیے").map { norm(it) }.toSet()
     }
 
     /** The customers an entry reading would open the form on (a choice, a guess or two entries included). */
@@ -2547,7 +2561,7 @@ object Hudhud {
                 if (amount == null || amount <= 0.0) {
                     if (named.isEmpty()) Ask.NeedName(null) else Ask.Parties(named)
                 } else {
-                    val nameWords = VoiceEntry.nameWords(heard)
+                    val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
                     val side = sindhiToMe(heard, entry.isGiven)
                     val ids = partiesOf(names, nameWords)
                     val day = entryDayOf(heard, names, goods)
@@ -2688,7 +2702,7 @@ object Hudhud {
         val promise = VoiceQuestion.saysFuture(heard) || VoiceQuestion.moneyNotMoved(heard)
         if (!asking && !promise) twoEntries(heard, names, goods, language)?.let { return it }
         if (!asking && !promise && amount != null && amount > 0.0 && given != null) {
-            val nameWords = VoiceEntry.nameWords(heard)
+            val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
             return Ask.Entry(amount, given, partiesOf(names, nameWords), nameWords, entryDayOf(heard, names, goods))
         }
         val figure = VoiceQuestion.classify(heard)
@@ -4598,7 +4612,7 @@ object Hudhud {
                 // (A half that is a promise, a denial or a debt still owed never gets here: the whole sentence says it too, and both
                 // callers refuse such a sentence first — BC-113, BC-321, BC-322.)
                 if (amount == null || amount <= 0.0 || given == null) null
-                else VoiceEntry.nameWords(half).let { w -> Ask.Entry(amount, given, partiesOf(names, w), w, entryDayOf(half, names, goods) ?: whole) }
+                else VoiceEntry.nameWords(half, names.map { it.name }).let { w -> Ask.Entry(amount, given, partiesOf(names, w), w, entryDayOf(half, names, goods) ?: whole) }
             }
             if (entries.any { it == null }) continue
             return Ask.Entries(entries.filterNotNull())

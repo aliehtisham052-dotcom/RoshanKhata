@@ -1925,7 +1925,7 @@ class KhataActivity : BaseActivity() {
         //
         // (Asked only once the sentence holds an entry: every check above is a pure reading of the words, so the order
         // changes no answer, and a sentence with no amount no longer scores the whole book for nothing.)
-        val spokenWords = VoiceEntry.nameWords(heard)
+        val spokenWords = VoiceEntry.nameWords(heard, parties.map { it.name })
         val confident = NameSearch.confidentMatch(parties, spokenWords) { it.name }
         // The second step (17 Nov 2026, audit L037): a name saved in Roman letters and said in Urdu, Hindi or Bengali letters
         // ("بشیر" for "Bashir") is met across scripts by Hudhud's own guarded bridge. One met is the man; several are offered first
@@ -2096,7 +2096,7 @@ class KhataActivity : BaseActivity() {
      * whole book ranked by what was spoken, the most recently dealt with first among equals.
      */
     private fun pickOrder(heard: String, parties: List<PartyWithBalance>, first: List<PartyWithBalance>): List<PartyWithBalance> {
-        val spoken = VoiceEntry.nameWords(heard)
+        val spoken = VoiceEntry.nameWords(heard, parties.map { it.name })
         val ranked = NameSearch.rankSpoken(
             parties.sortedByDescending { it.lastActivity },
             spoken

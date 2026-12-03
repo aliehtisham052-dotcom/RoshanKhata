@@ -144,6 +144,9 @@ class VoiceEntryTalkWordsTest {
         assertEquals("Ustad Karim", VoiceEntry.parse("ustad karim ko 500 diye", book).partyName)
         assertEquals("Yar Muhammad", VoiceEntry.parse("yar muhammad ko 500 diye", book).partyName)
         assertEquals("Haan", VoiceEntry.parse("haan ko 500 diye", exact.map { it.name }).partyName)
+        // A one-word name that IS a talk word, said with nothing to tie it: findParty's whole-name match still finds him, as it
+        // did before the talk rule (partyName has no app caller; the Khata microphone and Hudhud ask instead).
+        assertEquals("Haan", VoiceEntry.parse("haan 500 diye", listOf("Haan", "Hanif Butt")).partyName)
     }
 
     @Test fun `hudhud's entry pre-fills nobody for the talk and the right man for a name`() {
@@ -166,6 +169,51 @@ class VoiceEntryTalkWordsTest {
             assertEquals(s, amount, p.amount!!, 0.0)
             assertEquals(s, given, p.isGiven)
         }
+    }
+
+    /** Names that begin or end with a talk word, said whole (BC-628, CI 3 Dec 2026: "Jan Test ne 500 diye" offered all five Tests). */
+    private val callers = listOf("Yar Test", "Ustad Test", "Dost Test", "Jan Test", "Sahib Test", "Ali Raza", "Ali Khan", "Bashir Ahmad")
+
+    @Test fun `with the book a talk word that is two words of a name said whole stays`() {
+        val book = callers.mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
+        for (n in listOf("Jan Test", "Yar Test", "Ustad Test", "Dost Test", "Sahib Test")) {
+            for (s in listOf("$n ne 500 diye", "$n ko 500 diye", "${n.lowercase()} se 700 liye", "$n 500 diye")) {
+                val w = VoiceEntry.nameWords(s, callers)
+                assertEquals(s, n.lowercase().split(' '), w)
+                assertEquals(s, n, NameSearch.confidentMatch(book, w) { it.name }?.name)
+            }
+        }
+        // "yaar" + "test" is Yar Test; "yaar" said for "Yar" alone is still talk.
+        assertEquals(listOf("yaar", "test"), VoiceEntry.nameWords("yaar test ko 500 diye", callers))
+        // A filler that ends a name, after it: Malik Haan.
+        assertEquals(listOf("malik", "haan"), VoiceEntry.nameWords("malik haan 500 diye", listOf("Malik Haan", "Malik Riaz")))
+        // Urdu and Hindi names said whole.
+        assertEquals(listOf("جان", "عباس"), VoiceEntry.nameWords("جان عباس کو 500 دیے", listOf("یار عباس", "جان عباس", "احمد رضا")))
+        assertEquals(listOf("जान", "अब्बास"), VoiceEntry.nameWords("जान अब्बास को 500 दिए", listOf("यार अब्बास", "जान अब्बास")))
+    }
+
+    @Test fun `with the book a talk word that only begins a name is still talk`() {
+        val talkNames = talk.map { it.name }
+        // Yar Muhammad holds "yar" but not "yar ahmad": the entry is Ahmad's (BC-596 held with the book too).
+        assertEquals(listOf("ahmad"), VoiceEntry.nameWords("yaar ahmad ko 500 diye", talkNames))
+        assertEquals(emptyList<String>(), VoiceEntry.nameWords("bas 200 diye", talkNames))
+        assertEquals(listOf("ahmad"), VoiceEntry.nameWords("ahmad ko bas 200 diye", talkNames))
+        assertEquals(listOf("ghaf"), VoiceEntry.nameWords("theek hai, ghaf 500", talkNames))
+        // A pause between them: the talk, then the name, even when the pair is a name.
+        assertEquals(listOf("test"), VoiceEntry.nameWords("jan, test ne 500 diye", callers))
+        // A book that does hold "Yar Ahmad": then it is his.
+        val withYarAhmad = talkNames + "Yar Ahmad"
+        assertEquals(listOf("yaar", "ahmad"), VoiceEntry.nameWords("yaar ahmad ko 500 diye", withYarAhmad))
+        // Without the book, as before.
+        assertEquals(listOf("test"), VoiceEntry.nameWords("Jan Test ne 500 diye"))
+        assertEquals(VoiceEntry.nameWords("Jan Test ne 500 diye"), VoiceEntry.nameWords("Jan Test ne 500 diye", null))
+    }
+
+    @Test fun `the parsed party with the book finds a name said whole`() {
+        assertEquals("Jan Test", VoiceEntry.parse("Jan Test ne 500 diye", callers).partyName)
+        assertEquals("Sahib Test", VoiceEntry.parse("sahib test ko 500 diye", callers).partyName)
+        // Part of a longer name: the pair keeps "jan", so "jan test" begins Jan Test Wala (without it only "test" was left).
+        assertEquals("Jan Test Wala", VoiceEntry.parse("jan test ko 500 diye", listOf("Jan Test Wala", "Yar Test Wala")).partyName)
     }
 
     @Test fun `the list is shared with any reader that wants it`() {
