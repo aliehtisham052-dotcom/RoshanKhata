@@ -273,6 +273,12 @@
 
     <string name="recycle_bin">سلة المحذوفات</string>
     <string name="bin_retention_note">تُحفظ العناصر المحذوفة 30 يومًا ثم تُزال نهائيًا.</string>
+    <string name="bin_retention_note_keep">يبقى الحساب المحذوف هنا مع كل قيوده حتى تحذفه نهائيًا بنفسك. أما العناصر المحذوفة الأخرى فتُزال بعد 30 يومًا.</string>
+    <string name="bin_account_forever_title">تأكيد أخير</string>
+    <string name="bin_account_forever_second">حذف حساب %1$s نهائيًا؟ %2$s. سيزول الحساب وكل قيد محفوظ معه نهائيًا. لا يمكن التراجع.</string>
+    <string name="bin_account_settled">مسدَّد</string>
+    <string name="empty_bin_accounts_second">في السلة أيضًا هذه الحسابات المحذوفة. تفريغ السلة يحذفها نهائيًا مع كل قيد محفوظ معها:</string>
+    <string name="bin_read_failed">تعذّرت قراءة السلة، لذا لم يُحذف شيء. حاول مرة أخرى.</string>
     <string name="bin_empty">السلة فارغة.</string>
     <string name="bin_party_note">طرف (قيوده محفوظة معه)</string>
     <string name="bin_party_owed_to_me">لك %1$s</string>

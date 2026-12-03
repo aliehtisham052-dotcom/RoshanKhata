@@ -21,27 +21,34 @@ import com.innovation313.roshankhata.data.SupplierBill
 import com.innovation313.roshankhata.data.totals
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.Money
+import com.innovation313.roshankhata.data.quantity
 import com.innovation313.roshankhata.data.string
 import com.innovation313.roshankhata.data.KhataDatabase
+import com.innovation313.roshankhata.data.RecycleBinRule
+import com.innovation313.roshankhata.data.binSweep
 import com.innovation313.roshankhata.ui.BinAdapter
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.BinItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
  * Recycle Bin — nothing is destroyed on delete. Items sit here until the
- * owner restores them, empties the bin, or the retention window lapses.
+ * owner restores them, empties the bin, or the retention window lapses —
+ * except a deleted account (customer or supplier) and its entries, which
+ * stay until the owner deletes that account forever and answers the second
+ * question (D54, 3 Dec 2026; RecycleBinRule).
  */
 class RecycleBinActivity : BaseActivity() {
 
     companion object {
-        /** Items older than this are purged automatically on open. */
-        const val RETENTION_DAYS = 30L
-        private const val DAY_MS = 24L * 60 * 60 * 1000
+        /** Single entries and the other kinds older than this are purged automatically on open; accounts never (D54). */
+        const val RETENTION_DAYS = RecycleBinRule.RETENTION_DAYS
+        private const val DAY_MS = RecycleBinRule.DAY_MS
     }
 
     private lateinit var adapter: BinAdapter
@@ -74,16 +81,15 @@ class RecycleBinActivity : BaseActivity() {
     private fun purgeExpired() {
         AppScope.launch {
             val now = System.currentTimeMillis()
-            val cutoff = now - (RETENTION_DAYS * DAY_MS)
+            val cutoff = RecycleBinRule.cutoff(now)
             // The cashbook lines, cheques, bills and documents the bin lists since 8 Nov 2026 were binned for months
             // before it showed them: their 30 days start the first time the bin is opened with this version, so
             // nothing the owner never saw is swept (binKindsDue).
             val kindsDue = binKindsDue(now)
-            // Photos of what is purged go too (BillPhoto.purgingOrphans).
+            // Photos of what is purged go too (BillPhoto.purgingOrphans). A deleted account and its entries are never
+            // swept (D54, 3 Dec 2026): binSweep takes single entries and the other kinds only, the computer's rule too.
             BillPhoto.purgingOrphans(applicationContext, dao) {
-                if (kindsDue) dao.purgeBinKinds(cutoff, false)
-                dao.purgeOldEntries(cutoff)
-                dao.purgeOldParties(cutoff)
+                dao.binSweep(cutoff, kindsDue)
             }
         }
     }
@@ -291,37 +297,72 @@ class RecycleBinActivity : BaseActivity() {
             .setMessage(message)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete_forever) { _, _ ->
-                // AppScope, like the other permanent deletions here: a hard
-                // delete interrupted by the screen closing would leave the
-                // row half-gone from the user's point of view.
-                AppScope.launch {
-                    // A customer with supplier bills, cheques, plans or counter tickets is kept, and
-                    // said so (22 Oct 2026, the review: the screen said "deleted forever" either way).
-                    // Written down by the DAO in the same transaction, and only when it went (BC-222: a customer the bin
-                    // keeps was logged "deleted forever" too). L67: a customer's entries' RK numbers are not given out again.
-                    val gone = BillPhoto.purgingOrphans(applicationContext, dao) {
-                        dao.purgeFromBin(tableOf(item), item.id) || item !is BinItem.DeletedParty
-                    }
-                    withContext(Dispatchers.Main) {
-                        if (!isFinishing && !isDestroyed) {
-                            if (gone) {
-                                Toast.makeText(
-                                    this@RecycleBinActivity,
-                                    R.string.deleted_forever_done,
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            } else {
-                                MaterialAlertDialogBuilder(this@RecycleBinActivity)
-                                    .setTitle(R.string.delete_forever)
-                                    .setMessage(R.string.bin_party_kept)
-                                    .setPositiveButton(R.string.ok, null)
-                                    .show()
-                            }
-                        }
+                // An account is asked a second time, naming it with its balance and entries (D54, 3 Dec 2026): it
+                // never leaves the bin by itself, so this is the one way it goes, and a wrong tap must be caught.
+                if (item is BinItem.DeletedParty) confirmAccountForeverAgain(item) else deleteForever(item)
+            }
+            .show()
+    }
+
+    /**
+     * The second question for an account (D54): its name, its balance in its side's words and how many entries go with
+     * it, read again from the book (another device may have changed them since the list was drawn), off the main thread.
+     */
+    private fun confirmAccountForeverAgain(item: BinItem.DeletedParty) {
+        lifecycleScope.launch {
+            val figures = withContext(Dispatchers.IO) {
+                runCatching { dao.binnedPartyBalance(item.id) to dao.binnedPartyEntryCount(item.id) }.getOrNull()
+            } ?: (item.balance to item.entryCount)
+            if (isFinishing || isDestroyed) return@launch
+            MaterialAlertDialogBuilder(this@RecycleBinActivity)
+                .setTitle(R.string.bin_account_forever_title)
+                .setMessage(getString(R.string.bin_account_forever_second, item.name, accountFigures(figures.first, figures.second)))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete_forever) { _, _ -> deleteForever(item) }
+                .show()
+        }
+    }
+
+    /** "owes Rs 500 · 12 entries", "settled · 3 entries": an account's balance in its side's words and its entry count. */
+    private fun accountFigures(balance: Double, entries: Int): String {
+        val side = when {
+            !Money.isNotZero(balance) -> getString(R.string.bin_account_settled)
+            Money.isPositive(balance) -> getString(R.string.bin_party_owed_to_me, Format.money(balance))
+            else -> getString(R.string.bin_party_i_owe, Format.money(balance))
+        }
+        return side + " \u00b7 " + Digits.quantity(resources, R.plurals.bin_party_entries, entries, entries)
+    }
+
+    private fun deleteForever(item: BinItem) {
+        // AppScope, like the other permanent deletions here: a hard
+        // delete interrupted by the screen closing would leave the
+        // row half-gone from the user's point of view.
+        AppScope.launch {
+            // A customer with supplier bills, cheques, plans or counter tickets is kept, and
+            // said so (22 Oct 2026, the review: the screen said "deleted forever" either way).
+            // Written down by the DAO in the same transaction, and only when it went (BC-222: a customer the bin
+            // keeps was logged "deleted forever" too). L67: a customer's entries' RK numbers are not given out again.
+            val gone = BillPhoto.purgingOrphans(applicationContext, dao) {
+                dao.purgeFromBin(tableOf(item), item.id) || item !is BinItem.DeletedParty
+            }
+            withContext(Dispatchers.Main) {
+                if (!isFinishing && !isDestroyed) {
+                    if (gone) {
+                        Toast.makeText(
+                            this@RecycleBinActivity,
+                            R.string.deleted_forever_done,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        MaterialAlertDialogBuilder(this@RecycleBinActivity)
+                            .setTitle(R.string.delete_forever)
+                            .setMessage(R.string.bin_party_kept)
+                            .setPositiveButton(R.string.ok, null)
+                            .show()
                     }
                 }
             }
-            .show()
+        }
     }
 
     private fun confirmEmptyBin() {
@@ -329,36 +370,72 @@ class RecycleBinActivity : BaseActivity() {
             .setTitle(R.string.empty_bin)
             .setMessage(R.string.empty_bin_confirm)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.delete_forever) { _, _ ->
-                // AppScope: two permanent deletions, finished even if the
-                // screen closes. The first takes only entries binned on their
-                // own; a binned customer's entries go with him in the second
-                // (the cascade), so a customer the bin keeps — his bills,
-                // cheques, plans or counter tickets — keeps them too, and
-                // comes back whole (22 Oct 2026, the review).
-                AppScope.launch {
-                    // The cashbook lines, cheques, bills, documents and schemes first (a bill takes the entries it owned),
-                    // then the entries, then the customers, with its BIN_EMPTIED row: one rule with the computer (KhataDao.emptyBin).
-                    val kept = BillPhoto.purgingOrphans(applicationContext, dao) { dao.emptyBin() }
-                    withContext(Dispatchers.Main) {
-                        if (!isFinishing && !isDestroyed) {
-                            if (kept == 0) {
-                                Toast.makeText(
-                                    this@RecycleBinActivity,
-                                    R.string.bin_emptied,
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            } else {
-                                MaterialAlertDialogBuilder(this@RecycleBinActivity)
-                                    .setTitle(R.string.empty_bin)
-                                    .setMessage(Digits.string(resources, R.string.bin_emptied_kept, kept))
-                                    .setPositiveButton(R.string.ok, null)
-                                    .show()
-                            }
-                        }
+            .setPositiveButton(R.string.delete_forever) { _, _ -> confirmEmptyBinAccounts() }
+            .show()
+    }
+
+    /**
+     * Emptying the bin also deletes every account in it forever, so when it holds any the owner is asked a second time
+     * with each one named, its balance and its entries (D54, 3 Dec 2026); a bin with no account empties at once.
+     * Read off the main thread, fresh from the book.
+     */
+    private fun confirmEmptyBinAccounts() {
+        lifecycleScope.launch {
+            val accounts = withContext(Dispatchers.IO) {
+                runCatching {
+                    dao.observeDeletedParties().first().map { p ->
+                        Format.name(p.name) + " \u00b7 " + accountFigures(dao.binnedPartyBalance(p.id), dao.binnedPartyEntryCount(p.id))
+                    }
+                }.getOrNull()
+            }
+            if (isFinishing || isDestroyed) return@launch
+            // A bin that could not be read is not emptied on a guess.
+            if (accounts == null) {
+                MaterialAlertDialogBuilder(this@RecycleBinActivity)
+                    .setTitle(R.string.empty_bin)
+                    .setMessage(R.string.bin_read_failed)
+                    .setPositiveButton(R.string.ok, null)
+                    .show()
+                return@launch
+            }
+            if (accounts.isEmpty()) { emptyBin(); return@launch }
+            MaterialAlertDialogBuilder(this@RecycleBinActivity)
+                .setTitle(R.string.bin_account_forever_title)
+                .setMessage(getString(R.string.empty_bin_accounts_second) + "\n\n" + accounts.joinToString("\n"))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete_forever) { _, _ -> emptyBin() }
+                .show()
+        }
+    }
+
+    private fun emptyBin() {
+        // AppScope: two permanent deletions, finished even if the
+        // screen closes. The first takes only entries binned on their
+        // own; a binned customer's entries go with him in the second
+        // (the cascade), so a customer the bin keeps — his bills,
+        // cheques, plans or counter tickets — keeps them too, and
+        // comes back whole (22 Oct 2026, the review).
+        AppScope.launch {
+            // The cashbook lines, cheques, bills, documents and schemes first (a bill takes the entries it owned),
+            // then the entries, then the customers, with its BIN_EMPTIED row: one rule with the computer (KhataDao.emptyBin).
+            val kept = BillPhoto.purgingOrphans(applicationContext, dao) { dao.emptyBin() }
+            withContext(Dispatchers.Main) {
+                if (!isFinishing && !isDestroyed) {
+                    if (kept == 0) {
+                        Toast.makeText(
+                            this@RecycleBinActivity,
+                            R.string.bin_emptied,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        MaterialAlertDialogBuilder(this@RecycleBinActivity)
+                            .setTitle(R.string.empty_bin)
+                            .setMessage(Digits.string(resources, R.string.bin_emptied_kept, kept))
+                            .setPositiveButton(R.string.ok, null)
+                            .show()
                     }
                 }
             }
-            .show()
+        }
     }
 }

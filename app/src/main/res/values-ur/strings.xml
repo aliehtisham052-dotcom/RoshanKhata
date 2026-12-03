@@ -241,6 +241,12 @@
 
     <string name="recycle_bin">ری سائیکل بن</string>
     <string name="bin_retention_note">حذف شدہ چیزیں 30 دن رکھی جاتی ہیں، پھر ہمیشہ کے لیے مٹا دی جاتی ہیں۔</string>
+    <string name="bin_retention_note_keep">حذف شدہ کھاتہ اپنی تمام اندراجات کے ساتھ یہیں رہتا ہے، جب تک آپ خود اسے ہمیشہ کے لیے حذف نہ کریں۔ باقی حذف شدہ چیزیں 30 دن بعد مٹا دی جاتی ہیں۔</string>
+    <string name="bin_account_forever_title">آخری تصدیق</string>
+    <string name="bin_account_forever_second">%1$s کا کھاتہ ہمیشہ کے لیے حذف کریں؟ %2$s۔ کھاتہ اور اس کے ساتھ رکھی ہر اندراج ہمیشہ کے لیے ختم ہو جائے گی۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="bin_account_settled">حساب برابر</string>
+    <string name="empty_bin_accounts_second">بن میں یہ حذف شدہ کھاتے بھی ہیں۔ بن خالی کرنے سے یہ اپنی ہر اندراج سمیت ہمیشہ کے لیے حذف ہو جائیں گے:</string>
+    <string name="bin_read_failed">بن پڑھا نہیں جا سکا، اس لیے کچھ بھی حذف نہیں ہوا۔ دوبارہ کوشش کریں۔</string>
     <string name="bin_empty">بن خالی ہے۔</string>
     <string name="bin_party_note">پارٹی (اس کے اندراجات اسی کے ساتھ محفوظ ہیں)</string>
     <string name="bin_party_owed_to_me">%1$s لینا ہے</string>

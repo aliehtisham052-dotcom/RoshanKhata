@@ -242,6 +242,12 @@
     <!-- Recycle Bin -->
     <string name="recycle_bin">ردي جي ٽوڪري</string>
     <string name="bin_retention_note">هٽايل شيون 30 ڏينهن رکيون وينديون آهن، پوءِ هميشه لاءِ ختم ٿي وينديون.</string>
+    <string name="bin_retention_note_keep">هٽايل کاتو پنهنجين سڀني داخلائن سان هتي ئي رهندو، جيستائين توهان پاڻ ان کي هميشه لاءِ ختم نه ڪريو. ٻيون هٽايل شيون 30 ڏينهن کان پوءِ ختم ٿي وينديون.</string>
+    <string name="bin_account_forever_title">آخري تصديق</string>
+    <string name="bin_account_forever_second">%1$s جو کاتو هميشه لاءِ ختم ڪجي؟ %2$s. کاتو ۽ ان سان رکيل هر داخلا هميشه لاءِ ختم ٿي ويندي. اهو واپس نه ٿو ٿي سگهي.</string>
+    <string name="bin_account_settled">حساب برابر</string>
+    <string name="empty_bin_accounts_second">ٽوڪريءَ ۾ هي هٽايل کاتا به آهن. ٽوڪري خالي ڪرڻ سان اهي پنهنجي هر داخلا سميت هميشه لاءِ ختم ٿي ويندا:</string>
+    <string name="bin_read_failed">ٽوڪري پڙهي نه سگهي، ان ڪري ڪجهه به ختم نه ٿيو. ٻيهر ڪوشش ڪريو.</string>
     <string name="bin_empty">ٽوڪري خالي آهي.</string>
     <string name="bin_party_note">ڌر (ان جون داخلائون ان سان گڏ رهن ٿيون)</string>
     <string name="bin_party_owed_to_me">%1$s وٺڻا آهن</string>

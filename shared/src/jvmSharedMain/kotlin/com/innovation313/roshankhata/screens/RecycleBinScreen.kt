@@ -27,7 +27,8 @@ import com.innovation313.roshankhata.words.word
  * The Recycle Bin (KMP Phase 6h): customers deleted with their entries, and
  * entries deleted on their own (an entry swept in with its customer comes
  * back with the customer and is not listed here — the phone's rule, which
- * is the DAO's query). Each has Restore. Kept 30 days, as the note says.
+ * is the DAO's query). Each has Restore. A deleted account and its entries stay until the owner deletes it
+ * forever (D54, 3 Dec 2026); entries deleted on their own are kept 30 days, as the note says (RecycleBinRule).
  */
 @Composable
 fun RecycleBinScreen(
@@ -46,7 +47,7 @@ fun RecycleBinScreen(
     val c = LocalRoshanColors.current
     Column(modifier.fillMaxSize().background(c.pageBg)) {
         Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(word(W.bin_retention_note), Modifier.weight(1f).padding(16.dp), color = c.textMuted, fontSize = 13.sp)
+            Text(word(W.bin_retention_note_keep), Modifier.weight(1f).padding(16.dp), color = c.textMuted, fontSize = 13.sp)
             if (onEmpty != null && (parties.isNotEmpty() || entries.isNotEmpty())) {
                 TextButton(onClick = onEmpty) { Text(word(W.empty_bin), color = c.owedToMe, fontWeight = FontWeight.Bold) }
             }

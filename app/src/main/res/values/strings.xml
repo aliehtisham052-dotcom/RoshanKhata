@@ -246,6 +246,12 @@
     <!-- Recycle Bin -->
     <string name="recycle_bin">Recycle Bin</string>
     <string name="bin_retention_note">Deleted items are kept for 30 days, then removed permanently.</string>
+    <string name="bin_retention_note_keep">A deleted account stays here with all its entries until you delete it forever yourself. Other deleted items are removed after 30 days.</string>
+    <string name="bin_account_forever_title">Last check</string>
+    <string name="bin_account_forever_second">Delete the account of %1$s forever? %2$s. The account and every entry kept with it will be gone for good. This cannot be undone.</string>
+    <string name="bin_account_settled">settled</string>
+    <string name="empty_bin_accounts_second">The bin also holds these deleted accounts. Emptying it deletes them forever, with every entry kept with them:</string>
+    <string name="bin_read_failed">The bin could not be read, so nothing was deleted. Please try again.</string>
     <string name="bin_empty">The bin is empty.</string>
     <string name="bin_party_note">Party (its entries are kept with it)</string>
     <string name="bin_party_owed_to_me">owes %1$s</string>

@@ -238,6 +238,12 @@
     <!-- Recycle Bin -->
     <string name="recycle_bin">Tempat Sampah</string>
     <string name="bin_retention_note">Item yang dihapus disimpan selama 30 hari, lalu dihapus permanen.</string>
+    <string name="bin_retention_note_keep">Akun yang dihapus tetap di sini bersama semua catatannya sampai Anda sendiri menghapusnya selamanya. Item terhapus lainnya dihapus setelah 30 hari.</string>
+    <string name="bin_account_forever_title">Pemeriksaan terakhir</string>
+    <string name="bin_account_forever_second">Hapus akun %1$s selamanya? %2$s. Akun dan semua catatan yang tersimpan bersamanya akan hilang selamanya. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="bin_account_settled">lunas</string>
+    <string name="empty_bin_accounts_second">Tempat sampah juga berisi akun terhapus ini. Mengosongkannya akan menghapus akun-akun ini selamanya, beserta semua catatannya:</string>
+    <string name="bin_read_failed">Tempat sampah tidak dapat dibaca, jadi tidak ada yang dihapus. Silakan coba lagi.</string>
     <string name="bin_empty">Tempat sampah kosong.</string>
     <string name="bin_party_note">Kontak (catatannya ikut tersimpan)</string>
     <string name="bin_party_owed_to_me">berutang %1$s</string>

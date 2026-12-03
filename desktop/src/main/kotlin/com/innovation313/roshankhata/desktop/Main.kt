@@ -66,6 +66,8 @@ import com.innovation313.roshankhata.data.BackupCodec
 import com.innovation313.roshankhata.data.DesktopDatabase
 import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.Money
+import com.innovation313.roshankhata.data.RecycleBinRule
+import com.innovation313.roshankhata.data.binSweep
 import com.innovation313.roshankhata.data.PartyTotals
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.KhataDao
@@ -90,6 +92,7 @@ import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.focus.focusRequester
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.collectLatest
@@ -799,6 +802,10 @@ private fun Book(
     var editingParty by remember { mutableStateOf<Party?>(null) }
     // What to say after (null: nothing): a customer the bin keeps is said, not "deleted forever" (22 Oct 2026).
     var purging by remember { mutableStateOf<Pair<String, suspend () -> String?>?>(null) }
+    // An account's second question (D54, 3 Dec 2026): set with [purging] for Delete forever on an account and for
+    // Empty bin when it holds accounts; the purge runs only after this one is answered too ([purgeAgain]).
+    var purgeSecond by remember { mutableStateOf<String?>(null) }
+    var purgeAgain by remember { mutableStateOf<Pair<String, suspend () -> String?>?>(null) }
     // Whether this computer is a counter is the book's word as well as the settings file's
     // (21 Oct 2026): read each time the book opens or comes back from a copy.
     LaunchedEffect(reload) { withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.Access.applyBook(dao) } } }
@@ -810,13 +817,14 @@ private fun Book(
             val now = System.currentTimeMillis()
             val newest = runCatching { dao.lastEntryActivity() }.getOrDefault(0L)
             val anchor = if (newest > 0L) minOf(now, newest + 24L * 60 * 60 * 1000) else now
-            val cutoff = anchor - 30L * 24 * 60 * 60 * 1000
-            runCatching { dao.purgeOldEntries(cutoff); dao.purgeOldParties(cutoff) }
+            val cutoff = RecycleBinRule.cutoff(anchor)
             // The newer bin kinds age out 30 days after the bin first listed them (the phone's binKindsDue).
             val since = appPrefs.prop("bin_kinds_since_b$activeBusiness")?.toLongOrNull()
-            if (since != null && now - since >= 30L * 24 * 60 * 60 * 1000) {
-                runCatching { Photos.purgingOrphans(dao, home, { picturesOfOtherBooks(businesses, activeBusiness) }) { dao.purgeBinKinds(cutoff, false); null } }
-            }
+            val kindsDue = since != null && now - since >= RecycleBinRule.RETENTION_MS
+            // The phone's sweep (binSweep): the other kinds, then the entries deleted on their own, their pictures with
+            // them. A deleted account and its entries are never swept (D54, 3 Dec 2026): purgeOldParties erased every
+            // account 30 days after its deletion; it goes now only by Delete forever or Empty bin, asked twice.
+            runCatching { Photos.purgingOrphans(dao, home, { picturesOfOtherBooks(businesses, activeBusiness) }) { dao.binSweep(cutoff, kindsDue) } }
         }
     }
     // The computer's clock behind the copies it made itself (21 Oct 2026): a dead CMOS battery puts
@@ -2319,6 +2327,9 @@ private fun Book(
                         val money = bal?.takeIf { Money.isNotZero(it) }?.let { b ->
                             "\n\n" + words.text(if (Money.isPositive(b)) W.bin_party_owed_to_me else W.bin_party_i_owe, Format.money(b))
                         }.orEmpty()
+                        // The second question names the account, its balance and its entries, read again here (D54).
+                        val count = withContext(Dispatchers.IO) { runCatching { dao.binnedPartyEntryCount(p.id) }.getOrNull() }
+                        purgeSecond = words.text(W.bin_account_forever_second, p.name, binAccountFigures(words, bal ?: 0.0, count ?: 0))
                         purging = Pair(ask + money, suspend {
                             if (dao.purgeFromBin(com.innovation313.roshankhata.data.BinTable.PARTIES, p.id)) null else words.text(W.bin_party_kept)
                         })
@@ -2326,34 +2337,59 @@ private fun Book(
                 },
                 onPurgeEntry = { e -> purging = Pair(words.text(W.delete_entry_forever_confirm, e.entryNumber), suspend { dao.purgeFromBin(com.innovation313.roshankhata.data.BinTable.ENTRIES, e.id); null }) },
                 onEmpty = {
-                    purging = Pair(words.text(W.empty_bin_confirm), suspend {
-                        // Entries binned on their own first; a binned customer's go with him (the cascade). One rule with
-                        // the phone, written as BIN_EMPTIED in the same transaction (KhataDao.emptyBin).
-                        dao.emptyBin().takeIf { it > 0 }?.let { words.text(W.bin_emptied_kept, it) }
-                    })
+                    // Accounts in the bin go too, so the second question names each with its balance and entries (D54);
+                    // a bin that cannot be read is not emptied on a guess.
+                    scope.launch {
+                        val accounts = withContext(Dispatchers.IO) {
+                            runCatching {
+                                dao.observeDeletedParties().first().map { a ->
+                                    Format.name(a.name) + " \u00b7 " + binAccountFigures(words, dao.binnedPartyBalance(a.id), dao.binnedPartyEntryCount(a.id))
+                                }
+                            }.getOrNull()
+                        }
+                        if (accounts == null) { told = words.text(W.empty_bin) to words.text(W.bin_read_failed); return@launch }
+                        purgeSecond = accounts.takeIf { it.isNotEmpty() }?.let { words.text(W.empty_bin_accounts_second) + "\n\n" + it.joinToString("\n") }
+                        purging = Pair(words.text(W.empty_bin_confirm), suspend {
+                            // Entries binned on their own first; a binned customer's go with him (the cascade). One rule
+                            // with the phone, written as BIN_EMPTIED in the same transaction (KhataDao.emptyBin).
+                            dao.emptyBin().takeIf { it > 0 }?.let { words.text(W.bin_emptied_kept, it) }
+                        })
+                    }
                 }
             )
             }
             }
             // What the other businesses' books point at, so a purge here never takes one of their pictures (the bills
             // folder is every business's); null when one of them cannot be read — then no picture is removed.
+            val runPurge: (suspend () -> String?) -> Unit = { go ->
+                scope.launch {
+                    // A failure says what went wrong (it said "backup failed" for a delete). The pictures the
+                    // purge leaves with no row go too, unless another business's book points at them.
+                    val said = withContext(Dispatchers.IO) {
+                        runCatching { Photos.purgingOrphans(dao, home, { picturesOfOtherBooks(businesses, activeBusiness) }) { go() } }.getOrElse { failText(words, it) }
+                    }
+                    reload++
+                    if (said != null) told = words.text(W.delete_forever) to said
+                }
+            }
             purging?.let { (text, go) ->
                 AskDialog(
                     word(W.delete_forever), text, word(W.delete_forever), danger = true, height = 300,
                     requireWord = word(W.erase_all_keyword),
-                    onDismiss = { purging = null },
+                    onDismiss = { purging = null; purgeSecond = null },
                     onConfirm = {
-                        purging = null
-                        scope.launch {
-                            // A failure says what went wrong (it said "backup failed" for a delete). The pictures the
-                            // purge leaves with no row go too, unless another business's book points at them.
-                            val said = withContext(Dispatchers.IO) {
-                                runCatching { Photos.purgingOrphans(dao, home, { picturesOfOtherBooks(businesses, activeBusiness) }) { go() } }.getOrElse { failText(words, it) }
-                            }
-                            reload++
-                            if (said != null) told = words.text(W.delete_forever) to said
-                        }
+                        val second = purgeSecond
+                        purging = null; purgeSecond = null
+                        // An account (or a bin holding accounts) is asked again before anything goes (D54).
+                        if (second != null) purgeAgain = Pair(second, go) else runPurge(go)
                     }
+                )
+            }
+            purgeAgain?.let { (text, go) ->
+                AskDialog(
+                    word(W.bin_account_forever_title), text, word(W.delete_forever), danger = true, height = 340,
+                    onDismiss = { purgeAgain = null },
+                    onConfirm = { purgeAgain = null; runPurge(go) }
                 )
             }
         }
@@ -2924,4 +2960,15 @@ internal fun entryMatches(e: com.innovation313.roshankhata.data.LedgerEntry, goo
     return e.note?.lowercase()?.contains(q) == true || goods?.lowercase()?.contains(q) == true ||
         e.entryNumber.lowercase().contains(q) || Format.money(e.amount).contains(q) ||
         com.innovation313.roshankhata.ui.Calc.trim(e.amount).contains(q)
+}
+
+/** "owes Rs 500 · 12 entries", "settled · 3 entries": an account's balance in its side's words and its entry count, for
+ * the bin's second question (D54, the phone's RecycleBinActivity.accountFigures). */
+private fun binAccountFigures(words: Words, balance: Double, entries: Int): String {
+    val side = when {
+        !Money.isNotZero(balance) -> words.text(W.bin_account_settled)
+        Money.isPositive(balance) -> words.text(W.bin_party_owed_to_me, Format.money(balance))
+        else -> words.text(W.bin_party_i_owe, Format.money(balance))
+    }
+    return side + " \u00b7 " + words.plural(WP.bin_party_entries, entries, entries)
 }

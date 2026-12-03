@@ -246,6 +246,12 @@
     <!-- Recycle Bin -->
     <string name="recycle_bin">রিসাইকেল বিন</string>
     <string name="bin_retention_note">মুছে ফেলা জিনিস 30 দিন রাখা হয়, তারপর স্থায়ীভাবে মুছে যায়।</string>
+    <string name="bin_retention_note_keep">মুছে ফেলা খাতা তার সব এন্ট্রিসহ এখানেই থাকে, যতক্ষণ না আপনি নিজে সেটি চিরতরে মুছে দেন। অন্য মুছে ফেলা জিনিস 30 দিন পরে মুছে যায়।</string>
+    <string name="bin_account_forever_title">শেষ নিশ্চিতকরণ</string>
+    <string name="bin_account_forever_second">%1$s-এর খাতা চিরতরে মুছবেন? %2$s। খাতা এবং এর সঙ্গে রাখা সব এন্ট্রি চিরতরে মুছে যাবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="bin_account_settled">হিসাব মিটে গেছে</string>
+    <string name="empty_bin_accounts_second">বিনে এই মুছে ফেলা খাতাগুলোও আছে। বিন খালি করলে এগুলো সব এন্ট্রিসহ চিরতরে মুছে যাবে:</string>
+    <string name="bin_read_failed">বিন পড়া যায়নি, তাই কিছুই মোছা হয়নি। আবার চেষ্টা করুন।</string>
     <string name="bin_empty">বিন খালি।</string>
     <string name="bin_party_note">পার্টি (এর এন্ট্রিগুলো এর সঙ্গেই রাখা আছে)</string>
     <string name="bin_party_owed_to_me">%1$s পাওনা</string>

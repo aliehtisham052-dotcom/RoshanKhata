@@ -242,6 +242,12 @@
     <!-- Recycle Bin -->
     <string name="recycle_bin">سطل بازیافت</string>
     <string name="bin_retention_note">موارد حذف‌شده 30 روز نگه داشته می‌شوند و سپس برای همیشه پاک می‌شوند.</string>
+    <string name="bin_retention_note_keep">حساب حذف‌شده با همهٔ ثبت‌هایش همین‌جا می‌ماند تا خودتان آن را برای همیشه حذف کنید. موارد حذف‌شدهٔ دیگر پس از 30 روز پاک می‌شوند.</string>
+    <string name="bin_account_forever_title">آخرین تأیید</string>
+    <string name="bin_account_forever_second">حساب %1$s برای همیشه حذف شود؟ %2$s. حساب و همهٔ ثبت‌های نگهداری‌شده با آن برای همیشه از بین می‌روند. قابل بازگشت نیست.</string>
+    <string name="bin_account_settled">تسویه</string>
+    <string name="empty_bin_accounts_second">سطل این حساب‌های حذف‌شده را هم دارد. خالی کردن سطل آن‌ها را با همهٔ ثبت‌هایشان برای همیشه حذف می‌کند:</string>
+    <string name="bin_read_failed">سطل خوانده نشد، پس چیزی حذف نشد. دوباره تلاش کنید.</string>
     <string name="bin_empty">سطل خالی است.</string>
     <string name="bin_party_note">طرف‌حساب (ثبت‌هایش همراه خودش نگه داشته می‌شود)</string>
     <string name="bin_party_owed_to_me">%1$s طلب دارید</string>

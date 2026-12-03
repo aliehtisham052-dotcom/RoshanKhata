@@ -241,6 +241,12 @@
 
     <string name="recycle_bin">Recycle Bin</string>
     <string name="bin_retention_note">Delete ki hui cheezein 30 din rakhi jati hain, phir hamesha ke liye mit jati hain.</string>
+    <string name="bin_retention_note_keep">Delete kiya hua khata apni tamam entries ke saath yahin rehta hai, jab tak aap khud use hamesha ke liye delete na karein. Baqi delete ki hui cheezein 30 din baad mit jati hain.</string>
+    <string name="bin_account_forever_title">Aakhri tasdeeq</string>
+    <string name="bin_account_forever_second">%1$s ka khata hamesha ke liye delete karein? %2$s. Khata aur us ke saath rakhi har entry hamesha ke liye khatam ho jayegi. Ye wapas nahi ho sakta.</string>
+    <string name="bin_account_settled">hisaab barabar</string>
+    <string name="empty_bin_accounts_second">Bin mein ye delete kiye hue khate bhi hain. Bin khali karne se ye apni har entry samet hamesha ke liye delete ho jayenge:</string>
+    <string name="bin_read_failed">Bin parha nahi ja saka, is liye kuch bhi delete nahi hua. Dobara koshish karein.</string>
     <string name="bin_empty">Bin khali hai.</string>
     <string name="bin_party_note">Party (is ki entries isi ke saath mehfooz hain)</string>
     <string name="bin_party_owed_to_me">%1$s lena hai</string>

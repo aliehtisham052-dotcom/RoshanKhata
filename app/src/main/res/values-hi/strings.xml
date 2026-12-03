@@ -246,6 +246,12 @@
     <!-- Recycle Bin -->
     <string name="recycle_bin">रीसायकल बिन</string>
     <string name="bin_retention_note">मिटाई गई चीज़ें 30 दिन रखी जाती हैं, फिर हमेशा के लिए हट जाती हैं।</string>
+    <string name="bin_retention_note_keep">मिटाया गया खाता अपनी सभी एंट्रियों के साथ यहीं रहता है, जब तक आप खुद उसे हमेशा के लिए न मिटाएँ। बाकी मिटाई गई चीज़ें 30 दिन बाद हट जाती हैं।</string>
+    <string name="bin_account_forever_title">आख़िरी पुष्टि</string>
+    <string name="bin_account_forever_second">%1$s का खाता हमेशा के लिए मिटाएँ? %2$s। खाता और इसके साथ रखी हर एंट्री हमेशा के लिए मिट जाएगी। इसे वापस नहीं किया जा सकता।</string>
+    <string name="bin_account_settled">हिसाब बराबर</string>
+    <string name="empty_bin_accounts_second">बिन में ये मिटाए गए खाते भी हैं। बिन खाली करने से ये अपनी हर एंट्री के साथ हमेशा के लिए मिट जाएँगे:</string>
+    <string name="bin_read_failed">बिन पढ़ा नहीं जा सका, इसलिए कुछ भी नहीं मिटा। फिर से कोशिश करें।</string>
     <string name="bin_empty">बिन खाली है।</string>
     <string name="bin_party_note">पार्टी (इसकी एंट्रियाँ इसके साथ रखी हैं)</string>
     <string name="bin_party_owed_to_me">%1$s बकाया</string>
