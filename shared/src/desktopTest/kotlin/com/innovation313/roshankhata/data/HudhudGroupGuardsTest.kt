@@ -140,10 +140,13 @@ class HudhudGroupGuardsTest {
     // ------------------------------------------------------------------------------------------------ AMOUNT (and side)
 
     @Test
-    fun `amount - a shared first name in an entry keeps both men in the draft, never one picked`() = expectShapes(listOf(
-        "Ali ko 500 diye" to "Entry:500.0:gave[6, 7]",
-        "Ali 500" to "Entry:500.0:gave[6, 7]"
-    ))
+    fun `amount - a shared first name in an entry keeps both men in the draft, never one picked`() {
+        expectShapes(listOf("Ali ko 500 diye" to "Entry:500.0:gave[6, 7]"))
+        // No side said: the side is asked first (D44.1), each way still offering both men.
+        val a = read("Ali 500")
+        assertTrue("\"Ali 500\" asks the side: $a", a is Ask.DidYouMean && a.unsure == Hudhud.Unsure.SIDE)
+        assertEquals(listOf("Entry:500.0:gave[6, 7]", "Entry:500.0:got[6, 7]"), (a as Ask.DidYouMean).options.map { shape(it) })
+    }
 
     @Test
     fun `amount - spoken figures, a day and two entries keep each amount, side and person`() {
@@ -188,18 +191,23 @@ class HudhudGroupGuardsTest {
     }
 
     @Test
-    fun `amount - PINNED, NOT JUDGED - a name and an amount with no verb is drafted as I gave`() {
-        // Today's reading, pinned so a retrain cannot change it unseen. By design (Hudhud.kt:2385-2400, audit BC-037 / T11): with a
-        // person named and no side said, the form opens with the side of the SENSE's label (`label == "entry_gave"`) and the owner
-        // sees it before Save; with nobody named there is no entry. So the learnt sense picks the side of these drafts: a retrain
-        // can turn them to "I got" without any rule changing, and this pin is what catches it. Whether such a draft should ask
-        // "diye ya liye?" first (as D15 does for a figure) is an open question for the owner. See
-        // docs/proposals/ws5-guard-tests-notes.md.
-        expectShapes(listOf(
-            "Ali Raza 500" to "Entry:500.0:gave[6]",
-            "Ali Raza 500 rupay" to "Entry:500.0:gave[6]",
-            "Bashir 500" to "Entry:500.0:gave[8]"
-        ))
-        assertTrue("the draft carries the name words said", (read("Bashir 500") as Ask.Entry).nameWords == listOf("bashir"))
+    fun `amount - a name and an amount with no verb asks which way first (D44 point 1)`() {
+        // Pinned until 2 Dec 2026 as "drafted as I gave" (the sense's label picked the side; Hudhud.kt askFor). The owner's D44.1
+        // (docs/decisions-02dec2026.md): "Ali Raza 500" asks "diye ya liye?" first, never a side picked alone — a wrong side is a
+        // D40 hard zero. Both ways are offered as taps on the same man and amount; nothing is written, no form opens until a tap.
+        for ((s, ids) in listOf("Ali Raza 500" to listOf(6L), "Ali Raza 500 rupay" to listOf(6L), "Bashir 500" to listOf(8L),
+            "500 Ali Raza" to listOf(6L))) {
+            val a = read(s)
+            assertTrue("\"$s\" asks the side: $a", a is Ask.DidYouMean && a.unsure == Hudhud.Unsure.SIDE)
+            a as Ask.DidYouMean
+            assertEquals("\"$s\"", listOf("Entry:500.0:gave$ids", "Entry:500.0:got$ids"), a.options.map { shape(it) })
+            val v = verdict(a)
+            assertEquals("\"$s\"", Outcome.CLARIFY, v.outcome)
+            assertEquals("\"$s\"", "side", v.why)
+        }
+        val gave = (read("Bashir 500") as Ask.DidYouMean).options.first() as Ask.Entry
+        assertTrue("the offer carries the name words said", gave.nameWords == listOf("bashir"))
+        // A side said in words stays a draft on its side (the control).
+        expectShapes(listOf("Ali Raza ko 500 diye" to "Entry:500.0:gave[6]", "Ali Raza se 500 liye" to "Entry:500.0:got[6]"))
     }
 }

@@ -188,7 +188,7 @@ en	OK	who all owe me money		Figure:TO_GET
 en	OK	how much do I owe suppliers		Figure:TO_GIVE
 en	OK	who hasn't paid yet		Figure:NOT_PAID
 en	OK	who never pays		Figure:NOT_PAID
-en	OK	whose money has not come		Record
+en	OK	whose money has not come		Figure:NOT_PAID
 en	OK	who owes me the most		Figure:WHO_OWES_MOST
 en	OK	who owes the least		Figure:WHO_OWES_LEAST
 en	OK	what is my balance		Status:BOOK

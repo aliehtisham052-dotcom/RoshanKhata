@@ -399,25 +399,28 @@ class HudhudCasualNameTest {
         assertEquals("small talk opened somebody", emptyList<String>(),
             talk.mapNotNull { s -> readV(s, blessings).let { a -> if (idsOf(a).isEmpty()) null else "\"$s\" -> $a" } })
         expectV(listOf(
-            // "rafiq" is Rafique spelt shorter, not the start of another word (G7 as HEAD; the owner decides G7).
-            "salaam rafiq" to Ask.Person(listOf(95L), Facet.DETAILS),
+            // "rafiq" is Rafique spelt shorter, not the start of another word; a greeting with his name opens his account (D44.2).
+            "salaam rafiq" to Ask.Parties(listOf(95L)),
             // A whole name, and a question of the man: the search as ever.
             "salaam allahyar" to Ask.Parties(listOf(91L)),
             "salaam, barkat ka hisaab" to Ask.Parties(listOf(92L)),
             "shukriya, rehmat ko kitne dene hain" to Ask.Parties(listOf(93L))
         ), names = blessings)
+        // "allah ka shukar" is a phrase of the talk itself since 2 Dec 2026 (BC-592, Hudhud.FINE): thanks to God, no Allahyar.
+        assertEquals(Ask.Chat(Talk.FINE, salaam = true), readV("salaam, allah ka shukar hai", blessings))
         // KNOWN GAP (measured 2 Dec 2026, as HEAD): a word no list knows tied by "ka"/"ki" is read as a name asked of
-        // (Hudhud.asksOfSomebody, onlyAName), so the small-talk rule does not apply: "salaam, allah ka shukar hai" still opens
-        // Allahyar Khan, "shukriya, insaf ki baat hai" Insafullah. Pinned so a fix shows here; then turn these into the list above.
-        assertEquals(listOf(91L), idsOf(readV("salaam, allah ka shukar hai", blessings)))
+        // (Hudhud.asksOfSomebody, onlyAName), so the small-talk rule does not apply: "shukriya, insaf ki baat hai" opens
+        // Insafullah. Pinned so a fix shows here; then turn it into the list above.
         assertEquals(listOf(94L), idsOf(readV("shukriya, insaf ki baat hai", blessings)))
     }
 
     @Test
     fun `M2 and G7 - a greeting or thanks with a real name is that man, short or variant spelling too`() = expectV(listOf(
-        // G7 is the owner's decision; the reading is HEAD's and stays so: a man's own name beside a salaam is the man.
-        "salaam rafiq" to Ask.Person(listOf(21L), Facet.DETAILS),
-        "shukriya rafiq" to Ask.Person(listOf(21L), Facet.DETAILS),
+        // G7, settled by the owner (D44.2, 2 Dec 2026): a greeting with a man's own name opens his ACCOUNT (it was his details
+        // card by the sense); a thank-you with his name in Latin letters reads alike (Hudhud.courtesyAndName). Urdu "شکریہ رفیق"
+        // stays thanks (D44.4, the owner judgement test below).
+        "salaam rafiq" to Ask.Parties(listOf(21L)),
+        "shukriya rafiq" to Ask.Parties(listOf(21L)),
         "salaam ghafoor" to Ask.Parties(listOf(27L))
     ))
 
@@ -462,23 +465,23 @@ class HudhudCasualNameTest {
     fun `a number after a thank-you or greeting is an entry, never small talk`() {
         // Hudhud.asksNoData's number rule: "shukriya ghaf 500" asks no data by any concept or question word, but a figure is
         // money to write, so the short name keeps its start-of-name search and the entry is Abdul Ghafoor's (measured 2 Dec 2026;
-        // with the rule off it read as nothing at all).
-        assertEquals(Ask.Entry(500.0, isGiven = true, ids = listOf(27L), nameWords = listOf("shukriya", "ghaf")),
-            readV("shukriya ghaf 500"))
-        // KNOWN GAP (measured, the same as HEAD): the entry path names by VoiceEntry's own name words, not whoIsNamed, so "theek"
-        // still begins Theekedar Aslam there; it offers both men (a choice, never a guess). Pinned; when fixed, update it.
-        assertEquals(Ask.Entry(500.0, isGiven = true, ids = listOf(27L, 26L), nameWords = listOf("theek", "ghaf")),
-            readV("theek hai, ghaf 500"))
+        // with the rule off it read as nothing at all). No word says which way: the side is asked first (D44.1, BC-588).
+        fun sideAsked(ids: List<Long>, words: List<String>) = Ask.DidYouMean(listOf(
+            Ask.Entry(500.0, isGiven = true, ids = ids, nameWords = words), Ask.Entry(500.0, isGiven = false, ids = ids, nameWords = words)),
+            Hudhud.Unsure.SIDE)
+        // The entry's name words no longer carry the talk word (VoiceEntry.talkWords, BC-595..599).
+        assertEquals(sideAsked(listOf(27L), listOf("ghaf")), readV("shukriya ghaf 500"))
+        // Fixed 2 Dec 2026 (BC-594, Hudhud.partiesOf): the entry's own name words keep the talk words' whole-word rule, so "theek"
+        // no longer begins Theekedar Aslam there (it offered both men until then).
+        assertEquals(sideAsked(listOf(27L), listOf("ghaf")), readV("theek hai, ghaf 500"))
     }
 
     @Test
-    fun `KNOWN GAP - salaam, khush raho opens Khushi Muhammad, as in HEAD`() {
-        // Measured 2 Dec 2026, the same reading as HEAD (not made by the fix): "khush" ("happy") is no word the sense bank or a
-        // concept knows, and "Khushi" is "khush" with a vowel after it, so small talk's longer-spelling rule
-        // (Hudhud.Prepared.spelledLonger, the one that keeps "salaam rafiq" on Muhammad Rafique, G7) lets it name him. The
-        // engine cannot tell "khush" from "rafiq": both are unknown words spelt short. Pinned; when it becomes talk, update it.
+    fun `salaam, khush raho is a blessing, not Khushi Muhammad`() {
+        // Until 2 Dec 2026 (KNOWN GAP, as HEAD) this opened Khushi Muhammad: "khush" is "Khushi" spelt shorter. "khush raho"
+        // is now a blessing phrase of the talk (Hudhud.PRAISE, BC-592), answered with thanks; the whole sentence is talk.
         val book = listOf(Hudhud.Name(41, "Khushi Muhammad"), Hudhud.Name(42, "Ali Raza"))
-        assertEquals(Ask.Person(listOf(41L), Facet.DETAILS), read("salaam, khush raho", book))
+        assertEquals(Ask.Chat(Talk.PRAISE, salaam = true), read("salaam, khush raho", book))
     }
 
     @Test

@@ -10,3 +10,4 @@ HudhudRolesEnv.kt	desktop roles environment
 HudhudRolesMatrixTest.kt	desktop roles environment
 HudhudSentenceWritesNothingTest.kt	desktop book
 HudhudWordsTest.kt	reads strings.xml
+HudhudEntrySideCardTest.kt	desktop book (Room, DesktopDatabase)

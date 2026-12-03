@@ -525,8 +525,104 @@ object Hudhud {
         // An amount asked after ("Ali kal ke 500 ka kya bana", "500 ka kya bana Ali dukan") says no money moved: whatever else the
         // readers make of its other words, it never opens an entry (26 Nov 2026, BC-358); which way it runs is asked instead.
         if (opensEntry(read) && HudhudBareAmount.whose(words(clean), Int.MAX_VALUE) != null) return SIDE_QUESTION
+        // Told not to write it, or asked to remind ("Ali ko 500 diye, abhi mat likho", "entry na karo", "bas yaad dilana tha",
+        // "Bashir ko yaad dilao 500 ka"): no form opens to write, whoever read an entry (F17, 2 Dec 2026, BC-585). The man it names
+        // is his account; nobody named: "ji?" for a refusal, "whose?" for a reminder.
+        if (opensEntry(read) && (refusesWrite(clean) || remindsOnly(clean))) {
+            val ids = entryIds(read).distinct()
+            return when {
+                ids.isNotEmpty() -> Ask.Parties(ids)
+                refusesWrite(clean) -> Ask.Chat(Talk.ADDRESS)
+                else -> Ask.NeedName(null)
+            }
+        }
+        // "Abhi mat likho", "don't write it" with nothing else the readers are sure of: "ji?", never a page the sense guessed
+        // (the returns, a hop).
+        if ((read is Ask.Guessed || read == Ask.Unknown) && namedBy((read as? Ask.Guessed)?.ask ?: read).isEmpty() && refusesWrite(clean)) {
+            return Ask.Chat(Talk.ADDRESS)
+        }
         return read
     }
+
+    /**
+     * Whether [heard] is only a name of the book and an amount ([askFor], D44.1): every word is a figure, a word of a name, a little,
+     * calling or talk word in Latin letters ("bas", "bhai", "ko", "rupay"), a day ("aaj", "kal") or the word for writing ("likho"). Any
+     * other word may be the side said in a way the entry reader does not know, and is left to the reading as before.
+     */
+    internal fun nameAndAmountOnly(heard: String, names: List<Name>): Boolean {
+        val said = words(heard)
+        return said.any { w -> w.any { it.isDigit() } } && said.any { knownName(it, names) } && said.all { w ->
+            w.any { it.isDigit() } || knownName(w, names) ||
+                // The little words only in Latin letters: in Arabic script a short word is often the side itself ("جاني من": came to me from).
+                (scriptOf(w) == Script.LATIN && (w in QUIET_SET || w in VOCATIVE_SET || w in STOP_SET || w in CASUAL_WORDS || w in PUT_IN)) ||
+                VoiceQuestion.windowOf(w) != null || writeWord(w)
+        }
+    }
+
+    /**
+     * Putting an amount in his khata with no way said ("Ahmad ke khate mein 500 add karne hain", "khate mein 500 daalo"): an order to
+     * write, not a side ([nameAndAmountOnly]). "jama" (got) and "udhaar" (gave) say a side and are not here.
+     */
+    private val PUT_IN: Set<String> by lazy {
+        listOf("add", "daal", "daalo", "daalna", "daalni", "daalne", "dal", "dalo", "dalna", "dalne", "kar", "karo", "karna", "karne",
+            "karni", "kardo", "kijiye", "karein", "karen", "khate", "khaate", "khatay", "khata", "khaata", "account", "hisaab", "hisab",
+            "chahiye", "hain", "hai", "mein", "me", "main").map { norm(it) }.toSet()
+    }
+
+    /** The customers an entry reading would open the form on (a choice, a guess or two entries included). */
+    private fun entryIds(a: Ask): List<Long> = when (a) {
+        is Ask.Entry -> a.ids
+        is Ask.Entries -> a.entries.flatMap { it.ids }
+        is Ask.Guessed -> entryIds(a.ask)
+        is Ask.Now -> entryIds(a.ask)
+        is Ask.DidYouMean -> a.options.flatMap(::entryIds)
+        else -> emptyList()
+    }
+
+    /**
+     * The sentence tells him NOT to write ([understand], F17): "not" right before a word of writing ("mat likho", "na likhna",
+     * "nahi likhna", "don't write", "مت لکھو", "मत लिखो"), or after it ("likhna nahi", "entry mat karo") unless forgetting follows
+     * ("likhna mat bhoolna" is "don't forget to write it"), "later" before it ("baad mein likhna"), or a word that drops the
+     * matter ("rehne do", "chhor do", "cancel", "never mind").
+     */
+    internal fun refusesWrite(heard: String): Boolean {
+        val w = words(heard)
+        if (has(w.joinToString(" "), DROP_IT)) return true
+        for (i in w.indices) {
+            if (!writeWord(w[i])) continue
+            val before = w.getOrNull(i - 1)
+            if (before in NOT_WRITE || before in LATER_WORDS || (before == "mein" || before == "me" || before == "میں" || before == "में") && w.getOrNull(i - 2) in LATER_WORDS) return true
+            val after = w.getOrNull(i + 1)
+            val then = w.getOrNull(i + 2)
+            if (after in NOT_WRITE && (then == null || FORGET_STEMS.none { then.startsWith(it) })) return true
+            // "entry mat karo", "entry na kijiye": the noun, "not", then the verb of doing.
+            if (after in DO_WORDS && then in NOT_WRITE) return true
+        }
+        return has(w.joinToString(" "), DONT_WRITE)
+    }
+
+    private fun writeWord(w: String): Boolean = WRITE_STEMS.any { w.startsWith(it) } || w in WRITE_NOUNS
+
+    /** A reminder asked for, not money that moved ([understand], F17): the reminder words of the follow-up page ([REMIND_WORDS]). */
+    private fun remindsOnly(heard: String): Boolean = has(words(heard).joinToString(" "), REMIND_ONLY)
+
+    private val REMIND_ONLY = listOf("yaad dila", "yaad dilao", "yaad dilana", "yaad dilane", "yaad dilaya", "yaad dahani", "yaad dehani",
+        "remind", "reminder", "یاد دلا", "یاد دلاؤ", "یاد دلانا", "یاد دلانے", "یاد دہانی", "याद दिला", "याद दिलाना", "याद दिलाओ")
+    private val NOT_WRITE: Set<String> by lazy { listOf("mat", "na", "nah", "nahi", "nahin", "nhi", "مت", "نہ", "نہیں", "मत", "न", "नहीं", "ना").map { norm(it) }.toSet() }
+    private val LATER_WORDS: Set<String> by lazy { listOf("baad", "bad", "later", "بعد", "बाद").map { norm(it) }.toSet() }
+    private val DO_WORDS: Set<String> by lazy { listOf("karo", "karna", "kijiye", "karein", "karen", "kro", "کرو", "کرنا", "کریں", "करो", "करना", "करें").map { norm(it) }.toSet() }
+    private val FORGET_STEMS = listOf("bhool", "bhul", "bool", "بھول", "भूल")
+    private val WRITE_STEMS = listOf("likh", "لکھ", "लिख")
+    private val WRITE_NOUNS: Set<String> by lazy {
+        listOf("entry", "entri", "darj", "save", "انٹری", "اینٹری", "درج", "سیو", "एंट्री", "दर्ज", "सेव").map { norm(it) }.toSet()
+    }
+    /** "Do not write", in English; the "don't" of a recogniser comes as "don t". */
+    private val DONT_WRITE = listOf("don t write", "do not write", "dont write", "don t save", "do not save", "dont save", "don t add",
+        "do not add", "don t enter", "do not enter", "don t record", "do not record", "don t note", "do not note")
+    /** Words that drop the matter: nothing is to be written. */
+    private val DROP_IT = listOf("rehne do", "rehnay do", "rahne do", "rehne dein", "rehne den", "chhor do", "chhod do", "chor do",
+        "chhoro", "chhodo", "chodo", "cancel", "never mind", "nevermind", "forget it", "رہنے دو", "رہنے دیں", "چھوڑ دو", "چھوڑو", "کینسل",
+        "रहने दो", "रहने दें", "छोड़ दो", "छोड़ो", "कैंसल")
 
     private fun opensEntry(a: Ask): Boolean = when (a) {
         is Ask.Guessed -> opensEntry(a.ask)
@@ -680,7 +776,10 @@ object Hudhud {
     private fun questionWord(w: String): Boolean =
         HudhudMind.meaningOf(w).isNotEmpty() || HudhudMind.isSoftWord(w) || VoiceQuestion.keywordsIn(w).isNotEmpty() ||
             w in STOP_SET || w in INTENT_SET || w in QUIET_SET || w in VOCATIVE_SET || w in ERASE_FIRST || HudhudNote.isNoteWord(w) ||
-            HudhudSense.knowsWord(w)
+            HudhudSense.knowsWord(w) ||
+            // A talk word the voice entry sets aside ("haan", "acha", "bas", BC-595..599): a customer named exactly "Haan" is not said
+            // whole by "haan 500 diye" (agent C's measurement, 2 Dec 2026).
+            w in VoiceEntry.talkWords()
 
     /**
      * Whether the sense is shown [w] as a name of [list] (its "qqname"/"qqitem" slot). Never a little word, a concept or a figure's
@@ -1281,7 +1380,9 @@ object Hudhud {
         // What was changed and by whom: the audit log's own name, or "who" with a verb of doing that the lexicon lacks (Indonesian "mengedit").
         if (has(joined, AUDIT_WORDS) || (mind.has(HudhudMind.C.WHO) && has(joined, AUDIT_VERBS) && !customerSide)) return Ask.Activity(window)
         // Who was away, or who is here: "aaj kaun absent hai", "Imran ki chhuttiyan", "who is present today".
-        if (!customerSide) {
+        // Money that did not come ("paisa nahi aaya", "paise nahi aaye", F17/G24, BC-593) is money, never a worker who did not come.
+        val moneyWord = !staffWord && mind.any(HudhudMind.C.MONEY, HudhudMind.C.PAYMENT)
+        if (!customerSide && !moneyWord) {
             val askedWho = staffWord || mind.any(HudhudMind.C.WHO, HudhudMind.C.WHICH, HudhudMind.C.HOW_MANY, HudhudMind.C.ALL) || who.isNotEmpty()
             val away = has(joined, ABSENT_WORDS) || (askedWho && has(joined, LEAVE_WORDS)) ||
                 (has(joined, ATTENDANCE_NOUNS) && (window != null || staffWord || who.isNotEmpty()))
@@ -1849,6 +1950,38 @@ object Hudhud {
         return said.isNotEmpty() && said.all { it in VOCATIVE_SET || it in COURTESY_TOKENS || NameSearch.fold(it) in own || bridgedLatin(saidForms(it), parts) != null }
     }
 
+    /**
+     * A greeting or a thank-you ([COURTESY_TOKENS], the greeting's words) with only callings and words that name somebody of [who] —
+     * each word by itself ([namedIn]), so "rafiq" for Muhammad Rafique and a short "Ali" the book has twice count (D44.2, BC-589).
+     */
+    private fun courtesyAndName(heard: String, names: List<Name>, who: List<Long>): Boolean {
+        val said = words(heard)
+        if (said.none { it in COURTESY_TOKENS || it in GREETING_SET }) return false
+        var named = false
+        for (w in said) {
+            if (w in COURTESY_TOKENS || w in GREETING_SET) continue
+            val ids = namedIn(listOf(w), names, emptyList())
+            // A calling that is also his name ("سلام رفیق", Urdu's Rafiq) names him; a calling that names nobody ("bhai") is only a calling.
+            if (ids.isNotEmpty() && ids.all { it in who }) named = true else if (w !in VOCATIVE_SET) return false
+        }
+        return named
+    }
+
+    /** Whether a word naming one of [who] is tied to the rest by a link word ("Ali ne", "Ali ko", "علی نے") ([decide], F17). */
+    private fun namedTied(heard: String, names: List<Name>, who: List<Long>): Boolean {
+        val said = words(heard)
+        return said.indices.any { i ->
+            (said.getOrNull(i + 1) in CALL_LINKS || said.getOrNull(i + 1) in DOER_NEXT) &&
+                namedIn(listOf(said[i]), names, emptyList()).let { ids -> ids.isNotEmpty() && ids.all { it in who } }
+        }
+    }
+
+    /** What follows a doer named in English ("Ali did not pay", "Ali has not paid", "Ali never paid", "Ali owes"): [namedTied]. */
+    private val DOER_NEXT = setOf("did", "didn", "didnt", "has", "hasn", "hasnt", "have", "does", "doesn", "never", "owes", "still", "is")
+
+    /** The sense's figures of the whole shop's money, which a denial said of a named man never becomes ([decide], F17). */
+    private val SHOP_MONEY_LABELS = setOf("to_get", "to_give", "not_paid", "who_owes_most", "who_owes_least", "collected", "likely_payers")
+
     private val SIDES = setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE)
     private val SIDE_LABELS = setOf("to_get", "to_give")
     /** The sense's labels that read money as the shop's to get (16 Nov 2026, audit T10). */
@@ -1934,6 +2067,17 @@ object Hudhud {
                 // A sentence that is nothing but his name is his account, by rule (17 Nov 2026, the lead's retrain check: a retrained
                 // sense turned "Ali Raza" and "علی رضا" into his details at 0.95). Before the sense's sharpening of a facet.
                 who.size == 1 && nameAlone(heard, names, who.first()) -> ruled
+                // A greeting or a thank-you with his name and nothing else ("salaam Ali bhai", "hello Ali", "salaam rafiq"): his account
+                // (D44.2, 2 Dec 2026, BC-589), also when the name is short and the book has two of it, or spelt another way — the sense
+                // took it for "ji, farmaiye" (0.99) or his details. Nothing is written by an account that opens.
+                ruled is Ask.Parties && courtesyAndName(heard, names, who) -> ruled
+                // A giving denied or a sum still owed, said of him ("Ali ne nahi diya", "Ali ko nahi dena", "Ali ne paise nahi diye"):
+                // his account, the balance on its own side (F17, BC-586) — never the shop's list of who has not paid or its total to
+                // give, which the sense learnt from the same words without a name. Only where his name is tied to the rest ("Ali ne",
+                // "Ali ko"): a short name met in Arabic ("على") is no man tied by an Urdu link word.
+                // A "why" ("Ali ne paise kyun nahi diye") is left as it was: G13, the owner's to decide (HudhudWhyTest pins it).
+                ruled is Ask.Parties && top.label in SHOP_MONEY_LABELS && VoiceQuestion.moneyNotMoved(heard) && namedTied(heard, names, who) &&
+                    !has(words(heard).joinToString(" "), WHY) -> ruled
                 // An order about him ("Saleem Bhai ka udhaar maaf kar do", "Ali Raza ko WhatsApp bhej do ke paise de"): his account stays; the retrained sense
                 // took the verb for his limit or the day he pays (25 Nov 2026, H4). Nothing is written either way.
                 ruled is Ask.Parties && saysOrderDo(heard) -> ruled
@@ -1986,6 +2130,13 @@ object Hudhud {
         if (askedWhoSupplies(ruled, top, heard)) return ruled
         // Who made a payment today (no word of "not"): the list of those who paid, never the ones who did not (25 Nov 2026, H4: the sense 0.96).
         if (ruled is Ask.Collected && top.label == "not_paid" && !has(words(heard).joinToString(" "), NOT_SAID)) return ruled
+        // A giving said as done, with no word of "not" ("usne paise de diye"): never the list of who has NOT paid, the opposite (F17,
+        // BC-587; the sense learnt "paise … diye" from both). The rules' reading stands.
+        // Only a statement: a question ("siapa yang akan bayar", "?") or lateness ("terlambat membayar") is the sense's to read.
+        if (top.label == "not_paid" && !VoiceQuestion.moneyNotMoved(heard) && !has(words(heard).joinToString(" "), NOT_SAID) &&
+            !VoiceQuestion.saysLate(heard) && heard.none { it == '?' || it == '\u061F' } && !has(words(heard).joinToString(" "), QUESTION) &&
+            mindOf(words(heard), words(heard).joinToString(" "), names, goods, language).let { m -> ASKING.none { m.has(it) } } &&
+            VoiceEntry.parse(heard, emptyList(), language).isGiven != null) return ruled
         // Someone who does not yet know his way (15 Nov 2026, review D): "mujhe samajh nahi aa raha kya poochun" is a request for the
         // list of what he can tell; the sense, hearing "mujhe" and "samajh", took it for "do you know my name" at 0.9 and more.
         if (ruled == Ask.Abilities && has(words(heard).joinToString(" "), GUIDE_ME)) return ruled
@@ -2384,8 +2535,8 @@ object Hudhud {
                 // "Maaf kar do", "bhej do": the order's "do", no amount (review O, [orderDo]); the rules' reading stands.
                 if (amount != null && orderDo(heard, amount)) return null
                 // A side nobody said, for nobody named (16 Nov 2026, audit BC-037): "abc 500" or markup with a figure is no
-                // entry — the sense's label alone never decides which way money went (audit T11). With a person named the form
-                // opens as before and the owner sees the side before Save.
+                // entry — the sense's label alone never decides which way money went (audit T11). With a person named the side
+                // is asked first (D44.1, below), never taken from the label.
                 if (amount != null && entry.isGiven == null && named.isEmpty()) return null
                 // A sum written with signs ("Ali Raza ka hisaab 500 + 300") is no amount of an entry with no side said, named or not (25 Nov 2026, H4).
                 if (amount != null && entry.isGiven == null && SIGN_SUM.containsMatchIn(heard)) return null
@@ -2397,8 +2548,16 @@ object Hudhud {
                     if (named.isEmpty()) Ask.NeedName(null) else Ask.Parties(named)
                 } else {
                     val nameWords = VoiceEntry.nameWords(heard)
+                    val side = sindhiToMe(heard, entry.isGiven)
+                    val ids = partiesOf(names, nameWords)
+                    val day = entryDayOf(heard, names, goods)
                     twoEntries(heard, names, goods, language)
-                        ?: Ask.Entry(amount, sindhiToMe(heard, entry.isGiven) ?: (label == "entry_gave"), partiesOf(names, nameWords), nameWords, entryDayOf(heard, names, goods))
+                        ?: if (side != null || !nameAndAmountOnly(heard, names)) Ask.Entry(amount, side ?: (label == "entry_gave"), ids, nameWords, day)
+                        // A name and an amount and nothing else ("Ali Raza 500", "bas ghafoor 900", "500 Ali Raza"): which way is asked
+                        // first, each way a tap (D44.1, 2 Dec 2026, BC-588) — the sense's label never picks the side there (a wrong side is a
+                        // D40 hard zero; it read "Ali Raza 500" as "I gave" and "500 Ali Raza" as "I got"). A sentence with other words
+                        // ("udhaar likho", "wapas kiye", "عطيت", "on credit") says the side in words VoiceEntry does not read; the label stands.
+                        else Ask.DidYouMean(listOf(Ask.Entry(amount, true, ids, nameWords, day), Ask.Entry(amount, false, ids, nameWords, day)), Unsure.SIDE)
                 }
             }
             "goods_price" -> goodsOf(GoodsFacet.PRICE)
@@ -2505,7 +2664,7 @@ object Hudhud {
         // A greeting with his name ("hello Hudhud", "salaam bhai") stays a greeting, and "Hudhud kya hai" a question.
         if (said.any { it in VOCATIVE_SET } && said.none { it in GREETING_SET } && '?' !in heard && '\u061F' !in heard &&
             said.none { w -> HudhudMind.meaningOf(w).any { it in ASKING } } &&
-            said.all { it in VOCATIVE_SET || it in QUIET_SET || HudhudMind.meaningOf(it) == YOU_ONLY }
+            said.all { it in VOCATIVE_SET || it in QUIET_SET || it in YES_SET || HudhudMind.meaningOf(it) == YOU_ONLY }
         ) return Ask.Chat(Talk.ADDRESS)
         // Tawheed, hamd and sana, the Prophet's ﷺ risalat (14 Nov 2026, the owner): answered only to a sentence that is nothing
         // but those words — "Allah kaun hai", "hamd o sana", "Nabi kareem kaun hain"; "Allah Ditta ka hisaab" is a customer's.
@@ -3663,6 +3822,11 @@ object Hudhud {
         val his = m.has(HudhudMind.C.HIS)
         // Money that came in: "aaj kitne paise aaye", "aaj kitni wasooli hui", "money in today".
         val page = m.any(HudhudMind.C.CHEQUE, HudhudMind.C.PLAN, HudhudMind.C.BILL, HudhudMind.C.STAFF, HudhudMind.C.SALARY, HudhudMind.C.INVOICE)
+        // Money that did NOT come ("paise nahi aaye", "paisa nahi aaya"): who has not paid, never the money that came — the opposite
+        // (F17, 2 Dec 2026, BC-593).
+        if (!page && m.has(HudhudMind.C.CAME) && m.has(HudhudMind.C.MONEY) && HudhudEveryday.negated(m.said.joinToString(" "))) {
+            return Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
+        }
         if (!page && (m.has(HudhudMind.C.CAME) && m.has(HudhudMind.C.MONEY) ||
                 m.has(HudhudMind.C.PAYMENT) && (m.any(HudhudMind.C.HOW_MANY, HudhudMind.C.ALL) || window != null) && !m.has(HudhudMind.C.LAST))
         ) return Ask.Collected(window)
@@ -4063,12 +4227,24 @@ object Hudhud {
         val calls = said.any { it in CALLS_AS_NAMES }
         val soft = said.count { HudhudMind.isSoftWord(it) } + (if (calls) 1 else 0)
         if (soft == 0 || plain.size == 1) return plain
-        if (plain.isEmpty() && calls && !about) {
+        if (plain.isEmpty() && calls && !about && !greetsByName(said, names)) {
             // Plain words name nobody and nothing is asked of a person: the calling word calls, it names nobody.
             return if (soft - 1 == 0) plain else whoIsNamedSoft(said, names, topics, m, window, soft - 1, calls = false)
         }
         return whoIsNamedSoft(said, names, topics, m, window, soft, calls = true, plain = plain)
     }
+
+    /**
+     * A greeting to a man by a name the book holds whole that is also a calling word only in another language: "سلام رفیق" is the
+     * Latin "salaam rafiq" (D44.2, 2 Dec 2026, BC-590; the two scripts read alike: his account). Only [NAME_FIRST_CALLS] — "salaam
+     * dost", "salaam ustad" stay talk (BC-473) — and only a greeting: after a thank-you "شکریہ رفیق" stays thanks (D44.4).
+     */
+    private fun greetsByName(said: List<String>, names: List<Name>): Boolean =
+        said.any { it in GREETING_SET } && said.none { it in COURTESY_TOKENS && it !in GREETING_SET } &&
+            said.any { it in NAME_FIRST_CALLS && wholeNameWord(it, names) }
+
+    /** Calling words that are first a man's name where the app is used: Urdu's "رفیق" (Persian's "friend"). */
+    private val NAME_FIRST_CALLS: Set<String> by lazy { listOf("رفیق", "رفيق").map { norm(it) }.toSet() }
 
     /** [whoIsNamed]'s soft half: the soft words (and, when [calls], the calling words) looked at as names. */
     private fun whoIsNamedSoft(
@@ -4105,7 +4281,9 @@ object Hudhud {
         // be the first part of that name; without this the question fell to the shop's own total (BC-476). Not when it asks of
         // goods: "theek hai yaar, basta ka rate" is the product's rate, and "basta" is a word no concept knows either.
         if (!m.any(*GOODS_ASKED) && said.zipWithNext().any { (a, b) -> b in CALL_LINKS && onlyAName(a) }) return true
-        if (facetOf(m) != null) return true
+        // "Mere jo kya kehte hain usko yaar" thinks aloud ("what do you call it"): no fact asked of anybody (BC-595 class, folded into
+        // BC-591: the calling word then named Yar Muhammad's details).
+        if (facetOf(m) != null && !has(said.joinToString(" "), THINKING_ALOUD)) return true
         if (m.any(HudhudMind.C.ACCOUNT, HudhudMind.C.PAYMENT, HudhudMind.C.ENTRY, HudhudMind.C.CREDIT)) return true
         val joined = said.joinToString(" ")
         return has(joined, WILL_PAY) || has(joined, PAY)
@@ -4175,6 +4353,10 @@ object Hudhud {
         HudhudMind.C.DEAR, HudhudMind.C.CAME, HudhudMind.C.BOUGHT
     )
 
+    /** "What do you call it", said while looking for a word: asks nothing ([asksOfSomebody]). */
+    private val THINKING_ALOUD = listOf("kya kehte hain", "kya kehte hai", "kya kehtay hain", "kya kahte hain", "kya kehte hen", "kia kehte hain",
+        "کیا کہتے ہیں", "क्या कहते हैं", "क्या कहते है")
+
     /** A word that means nothing but a name: no concept, no question's word, no little, calling or talk word ([asksOfSomebody]). */
     private fun onlyAName(w: String): Boolean =
         w.length >= 3 && w.any { it.isLetter() } && w !in STOP_SET && w !in INTENT_SET && w !in QUIET_SET && w !in VOCATIVE_SET &&
@@ -4190,11 +4372,19 @@ object Hudhud {
      * one word ("shukriya", "wah", "theek", "good", "sunao"), a greeting's words ("salaam", "alaikum", "hello"), and "bas"
      * ("just", "enough"). Such a word names somebody only as a whole word of a name ([namedIn]): "theek" is not the start of
      * Theekedar, "bas" not of Bashir, "wah" not of Wahid, "salaam" not of Salamat; a customer called "Good" is still "good".
+     * And the word for "yes" ([YES_WORDS], 2 Dec 2026, BC-591): "haan bhai", "haan ji" opened Hanif and Haneef by their start.
      */
     private val CASUAL_WORDS: Set<String> by lazy {
         ((HOW_ARE_YOU + THANKS + BYE + PRAISE + FINE).filter { ' ' !in it.trim() }.map { norm(it) } +
-            GREETING_SET + listOf("bas", "بس", "बस").map { norm(it) }).toSet()
+            GREETING_SET + (listOf("bas", "بس", "बस") + YES_WORDS).map { norm(it) }).toSet()
     }
+
+    /**
+     * "Yes" and "hmm", one word, as they are said back to him ("haan bhai", "haan ji", "ہاں جی", "हाँ जी"): a talk word, never the start of
+     * a name; with a calling only ("haan ji") an answer to being called (BC-591).
+     */
+    private val YES_WORDS = listOf("haan", "haa", "han", "haanji", "hanji", "hmm", "hm", "hmmm", "ہاں", "ہاں", "हाँ", "हां", "yes", "yeah", "yep")
+    private val YES_SET: Set<String> by lazy { YES_WORDS.map { norm(it) }.toSet() }
 
     /**
      * What the note reader's sentence asks (14 Nov 2026): the note of the person the words name; of the person the talk
@@ -4430,7 +4620,11 @@ object Hudhud {
     /** The customer an entry names: one when NameSearch is sure, else those it could be (at most five), else none. */
     private fun partiesOf(names: List<Name>, nameWords: List<String>): List<Long> {
         if (names.isEmpty() || nameWords.isEmpty()) return emptyList()
-        return resolveNames(names, nameWords, nameWords)
+        // A word of the talk itself names somebody only as a whole word of a name ([mayName]'s rule, on the entry's own name words
+        // too, 2 Dec 2026, BC-594): "bas ghafoor 900" offered Bashir beside Abdul Ghafoor, "theek hai, ghaf 500" Theekedar. When
+        // the talk words were all there is, they stay: the search as before.
+        val kept = nameWords.filter { it !in CASUAL_WORDS || wholeNameWord(it, names) }.ifEmpty { nameWords }
+        return resolveNames(names, kept, kept)
     }
 
     /**
@@ -5196,6 +5390,10 @@ object Hudhud {
         "shabash", "shaabash", "shabaash", "zabardast", "zabrdast", "bohat khoob", "bahut khoob", "bohat acha",
         "bohat achha", "bohot acha", "bohot achha", "bohot khoob", "bahut acha", "bahut achha", "acha jawab", "achha jawab", "accha jawab", "kamal kar diya", "kamaal kar diya", "kamal hai", "kamaal hai", "mashallah", "masha allah",
         "mashaallah", "wah",
+        // A blessing given to him (2 Dec 2026, BC-592): answered with thanks; "salamat raho" is no Salamat Ali, "khush raho" no Khushi.
+        "salamat raho", "salamat rahen", "salamat rahein", "salamat rahiye", "khush raho", "khush rahen", "khush rahein",
+        "khush rahiye", "jeete raho", "jeetay raho", "jeete rahiye", "abaad raho", "aabad raho",
+        "سلامت رہو", "سلامت رہیں", "خوش رہو", "خوش رہیں", "جیتے رہو", "सलामत रहो", "खुश रहो", "ख़ुश रहो", "जीते रहो",
         "well done", "good job", "great job", "great", "awesome", "excellent", "nice", "very good", "good work", "amazing",
         "شاباش", "زبردست", "بہت خوب", "بہت اچھا", "کمال کر دیا", "کمال ہے", "ماشاءاللہ", "ماشااللہ", "ماشا اللہ", "واہ",
         "शाबाश", "बहुत बढ़िया", "बढ़िया", "जबरदस्त", "कमाल कर दिया", "कमाल है", "बहुत खूब", "वाह",
@@ -5211,6 +5409,9 @@ object Hudhud {
         "theek", "thik", "theek hoon", "thik hoon", "theek hun", "main theek", "sab theek", "alhamdulillah",
         "alhamdolillah", "al hamdulillah", "fine", "i'm fine", "im fine", "i am fine", "good", "i'm good", "im good",
         "all good", "doing well",
+        // Thanks to God, said of how things are (2 Dec 2026, BC-592): "shukar hai" is no Shukar Din, "allah ka shukar" no Allahyar.
+        "shukar hai", "shukr hai", "shukar he", "allah ka shukar", "allah ka shukr", "khuda ka shukar", "shukar alhamdulillah",
+        "شکر ہے", "اللہ کا شکر", "خدا کا شکر", "शुक्र है",
         "ٹھیک", "ٹھیک ہوں", "میں ٹھیک", "سب ٹھیک", "الحمدللہ", "الحمد للہ",
         "ठीक", "ठीक हूँ", "ठीक हूं", "मैं ठीक", "सब ठीक",
         "ভালো আছি", "ভাল আছি", "ভালো", "আলহামদুলিল্লাহ",

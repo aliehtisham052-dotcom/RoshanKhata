@@ -245,7 +245,7 @@ object AnswerBook {
             // mean" answers its first meaning the same way and offers the others as chips.
             is Hudhud.Ask.Guessed -> guessed(context, dao, ask.ask, parties, emptyList())
             // Asked first, never answered (D15): what the sentence left uncertain — which way the money runs.
-            is Hudhud.Ask.DidYouMean -> if (ask.unsure != null) unsure(context, ask)
+            is Hudhud.Ask.DidYouMean -> if (ask.unsure != null) unsure(context, ask, parties)
             else ask.options.firstOrNull()?.let { guessed(context, dao, it, parties, ask.options.drop(1)) } ?: unknown(context)
         }
 
@@ -414,7 +414,8 @@ object AnswerBook {
      * words ("Mujhe lene hain" / "Mujhe dene hain"), and a tap asks that side's figure through its own gate. Built as [spanLimit]'s card
      * and [pick]'s question: a question only the owner or a manager may see is offered to nobody else, and says so.
      */
-    private fun unsure(context: AnswerEnv, ask: Hudhud.Ask.DidYouMean): AnswerCard {
+    private fun unsure(context: AnswerEnv, ask: Hudhud.Ask.DidYouMean, parties: List<PartyWithBalance>): AnswerCard {
+        if (ask.options.isNotEmpty() && ask.options.all { it is Hudhud.Ask.Entry }) return entrySide(context, ask, parties)
         val question = context.getString(W.hudhud_ask_side)
         if (!AnswerGate.reports() && ask.options.any { needsReports(it) }) {
             return AnswerCard(Mood.CALM, label = question, lines = listOf(context.getString(W.hudhud_owner_only)))
@@ -425,6 +426,29 @@ object AnswerBook {
             Mood.CALM, label = question,
             options = ask.options.filter { it in labels }, optionLabels = labels,
             spoken = { w -> w.getString(W.hudhud_ask_side) }
+        )
+    }
+
+    /**
+     * D44.1 (the owner, 2 Dec 2026, BC-588): a name and an amount with no way said ("Ali Raza 500") is asked which way first —
+     * "500 — diye ya liye?" — with the man it names under the question and the khata's own two ways as chips ("Main Ne Diya" /
+     * "Main Ne Liya", [W.i_gave] / [W.i_got]). Nothing is written: a tap answers that [Hudhud.Ask.Entry] through [entry], which opens his
+     * form filled in on that way (or the picker of the men it could be), as a said entry does. A helper's read-only phone is told
+     * it cannot write, as [entry] tells it, and offered no chip.
+     */
+    private fun entrySide(context: AnswerEnv, ask: Hudhud.Ask.DidYouMean, parties: List<PartyWithBalance>): AnswerCard {
+        val entries = ask.options.filterIsInstance<Hudhud.Ask.Entry>()
+        val amount = Format.moneyLtr(entries.first().amount)
+        val question = context.getString(W.hudhud_ask_entry_side, amount)
+        if (context.viewer()) return AnswerCard(Mood.CALM, label = question, lines = listOf(context.getString(W.viewer_refused)))
+        val labels = LinkedHashMap<Hudhud.Ask, String>()
+        for (e in entries) labels[e] = context.getString(if (e.isGiven) W.i_gave else W.i_got)
+        // The man it names, when the words name one of the book; several are chosen after the tap, by [entry]'s picker.
+        val named = entries.first().ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }.singleOrNull()
+        return AnswerCard(
+            Mood.CALM, label = question, lines = listOfNotNull(named?.name),
+            // No words of its own to say: the amount is money, so the voice reads the card by [speech]'s rule (hidden balances hide it).
+            options = entries, optionLabels = labels
         )
     }
 
