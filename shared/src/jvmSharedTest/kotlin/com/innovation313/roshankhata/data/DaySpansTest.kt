@@ -89,5 +89,27 @@ class DaySpansTest {
         assertEquals(25 * hour, span.second - span.first)
     }
 
+    /**
+     * BC-645 (3 Dec 2026): a "few minutes ago is still today" check must clear the working day's 04:00 start as well as
+     * midnight. CI ran the golden answers at 04:0x UTC, the seed's "20 minutes ago" fell into yesterday's working day, and
+     * the bell added "yesterday's drawer was not counted"; the old guard looked at midnight only.
+     */
+    @Test fun `clear of day edges means clear of midnight and of the working day's start`() {
+        val minute = 60_000L
+        val margin = 30 * minute
+        for (tz in listOf(TimeZone.getTimeZone("UTC"), karachi, ny)) {
+            val day = midnight(tz, 2026, 12, 3)
+            fun at(h: Int, m: Int) = day + h * hour + m * minute
+            assertFalse("00:10 is near midnight", DaySpans.clearOfDayEdges(at(0, 10), margin, tz))
+            assertFalse("03:40 is near the working day's start", DaySpans.clearOfDayEdges(at(3, 40), margin, tz))
+            assertFalse("04:05 is just after the working day's start (the CI failure)", DaySpans.clearOfDayEdges(at(4, 5), margin, tz))
+            assertFalse("04:29 is still inside the margin", DaySpans.clearOfDayEdges(at(4, 29), margin, tz))
+            assertTrue("04:30 is clear", DaySpans.clearOfDayEdges(at(4, 30), margin, tz))
+            assertTrue("00:30 to 03:30 is clear of both", DaySpans.clearOfDayEdges(at(2, 0), margin, tz))
+            assertTrue("noon is clear", DaySpans.clearOfDayEdges(at(12, 0), margin, tz))
+            assertFalse("23:45 is near the next midnight", DaySpans.clearOfDayEdges(at(23, 45), margin, tz))
+        }
+    }
+
     private data class Quad(val tz: TimeZone, val y: Int, val m: Int, val d: Int)
 }

@@ -40,13 +40,13 @@ internal object HudhudGoldenBook {
     )
 
     /**
-     * Whether "a few minutes before now" is still today and stays today for the length of a run: between 00:30 and
-     * 23:30 in the default zone. The tests skip (Assume) outside it — a few runs in a hundred at most.
+     * Whether "a few minutes before now" is still today and stays today for the length of a run: 30 minutes clear of the
+     * calendar's midnight AND of the working day's start at 04:00 (BC-645, 3 Dec 2026: CI ran at 04:0x UTC, the seed's
+     * "20 minutes ago" fell into yesterday's working day and the bell added "yesterday's drawer was not counted"). The tests
+     * skip (Assume) outside it — a few runs in a hundred at most.
      */
-    fun clockIsSafe(now: Long, tz: TimeZone = TimeZone.getDefault()): Boolean {
-        val intoDay = now - DayMath.startOfDay(now, tz)
-        return intoDay >= 30 * MINUTE && intoDay < DAY - 30 * MINUTE
-    }
+    fun clockIsSafe(now: Long, tz: TimeZone = TimeZone.getDefault()): Boolean =
+        DaySpans.clearOfDayEdges(now, 30 * MINUTE, tz)
 
     /**
      * Whether today is NOT the first day of a month. On day 1 the "this month" window is a single day, so the frozen answers

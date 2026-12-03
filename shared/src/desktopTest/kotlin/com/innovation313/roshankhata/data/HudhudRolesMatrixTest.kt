@@ -279,10 +279,8 @@ class HudhudRolesMatrixTest {
         return HudhudRolesTable.may(role, m.gate)
     }
 
-    private fun clockIsSafe(now: Long): Boolean {
-        val intoDay = now - DayMath.startOfDay(now)
-        return intoDay >= 30 * MINUTE && intoDay < DAY - 30 * MINUTE
-    }
+    /** 30 minutes clear of midnight and of the working day's 04:00 start (BC-645). */
+    private fun clockIsSafe(now: Long): Boolean = DaySpans.clearOfDayEdges(now, 30 * MINUTE)
 
     private val ROLES = listOf(
         HudhudRolesTable.Role.OWNER, HudhudRolesTable.Role.MANAGER, HudhudRolesTable.Role.CASHIER,

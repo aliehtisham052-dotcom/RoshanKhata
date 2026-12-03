@@ -55,6 +55,20 @@ object DaySpans {
         DayMath.startOfDay(DayMath.startOfDay(millis, tz) - 12 * HOUR, tz)
 
     /**
+     * Whether [now] is at least [margin] away from every day edge the book counts by (3 Dec 2026, BC-645): the calendar's
+     * midnight ([DayMath.startOfDay], [nextDayStart]) AND the working day's start ([workingDay], 04:00). A check that "a few
+     * minutes ago" is still the same day must clear both: a run at 04:05 put entries made "20 minutes ago" into yesterday's
+     * working day, so the bell said yesterday's drawer was not counted. Margins in milliseconds; the day lengths are the
+     * calendar's own (23 or 25 hours on the day the clocks change).
+     */
+    fun clearOfDayEdges(now: Long, margin: Long, tz: TimeZone = TimeZone.getDefault()): Boolean {
+        val dayFrom = DayMath.startOfDay(now, tz)
+        val dayTo = nextDayStart(dayFrom, tz)
+        val (workFrom, workTo) = workingDay(DayCloseMath.businessDayOf(now, tz), tz)
+        return now - dayFrom >= margin && dayTo - now > margin && now - workFrom >= margin && workTo - now > margin
+    }
+
+    /**
      * Working day [day] (a [DayCloseMath.businessDayOf] number) as `[from, to)`: from [DayCloseMath.DAY_ENDS_HOUR] hours after its
      * calendar midnight to as long after the next one. Exactly the moments [DayCloseMath.businessDayOf] files under [day], so a
      * close and the money it counts are one day.
