@@ -4,3 +4,4 @@ shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data/HudhudCasualNam
 shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data/HudhudGroupGuardsTest.kt
 shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data/VoiceEntryTalkWordsTest.kt
 shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data/HudhudFrontDoorF17Test.kt
+shared/src/desktopTest/kotlin/com/innovation313/roshankhata/data/VoiceQuestionWhoseDebtTest.kt

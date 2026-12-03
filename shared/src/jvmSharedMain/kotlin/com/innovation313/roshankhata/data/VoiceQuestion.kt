@@ -913,6 +913,18 @@ object VoiceQuestion {
             // Not paid TO somebody (16 Nov 2026, audit T10): "kis ko aaj tak nahi diya", "kis supplier ko nahi diya" are whom
             // the shop has not paid — its payables, never who has not paid the shop.
             saysAny(t, NOT_PAID) -> if (unpaidByTheShop(t)) Kind.TO_GIVE else Kind.NOT_PAID
+            // Those who pay late (2 Dec 2026, BC-624): "der se paise dene wale", "customers late to pay", "jo late dete hain" — the
+            // customers who owe the shop and are slow (D49: not paid), never the shop's to give by the word "dene" or "pay".
+            latePayers(t) -> Kind.NOT_PAID
+            // Whose debt it is, by the grammar (2 Dec 2026, BC-620..BC-622): "X ke zimme" (X owes), "mere zimme" (I owe), "mera
+            // udhaar" (my own debt), "maine qarz liya" (I borrowed) / "maine qarz diya" (I lent). Before any keyword of a side or a
+            // party: "mere suppliers ke zimme kitne paise hain" is what the suppliers owe the shop, whatever the word "supplier".
+            grammarOwes(t) == Owes.OTHERS -> when {
+                saysAny(t, LEAST) -> Kind.WHO_OWES_LEAST
+                saysAny(t, MOST) -> Kind.WHO_OWES_MOST
+                else -> Kind.TO_GET
+            }
+            grammarOwes(t) == Owes.SHOP -> Kind.TO_GIVE
             // The smallest first (15 Nov 2026): Indonesian's "paling sedikit" holds the word "paling" of "most", and the balance, the debtor
             // and "-nya" are the debt's own words beside a least.
             saysAny(t, LEAST) && (owedToUs(t) || saysAny(t, LEAST_DEBT)) && !owedByTheShop(t) -> Kind.WHO_OWES_LEAST
@@ -1027,9 +1039,215 @@ object VoiceQuestion {
 
     private val OWES_ME = listOf("يدين لي", "يدينون لي", "مدين لي", "مدينون لي", "مدينين لي", "مديون لي", "يديننا", "يدينوننا")
 
-    /** A supplier's side with nobody else giving and nothing to take: what is owed there is the shop's to pay. */
+    /**
+     * A supplier's side with nobody else giving and nothing to take: what is owed there is the shop's to pay — unless the grammar says
+     * who owes (BC-620): a supplier's balance runs either way (an advance paid for goods that cost less leaves the supplier owing the
+     * shop), so "suppliers ke zimme" is the suppliers' debt and the word "supplier" never turns it.
+     */
     private fun supplierOwed(t: String): Boolean =
-        saysAny(t, SUPPLIER_SIDE) && !saysAny(t, OTHERS_GIVE) && !saysAny(t, TO_GET) && !otherDoer(t)
+        saysAny(t, SUPPLIER_SIDE) && !saysAny(t, OTHERS_GIVE) && !saysAny(t, TO_GET) && !otherDoer(t) && saidOwes(t) != Owes.OTHERS
+
+    /**
+     * Somebody who pays late, said by a payer's form beside a word of lateness: "der se dene wale", "late dene wala", "jo late dete
+     * hain", "customers late to pay", "late payers", "देर से देने वाले", "دیر سے دینے والے". Never the shop paying late ("I pay late",
+     * "maine der se diye", "mujhe late dene hain").
+     */
+    internal fun latePayers(t: String): Boolean =
+        saysAny(t, LATE) && saysAny(t, LATE_PAYER) && !saysAny(t, SHOP_AS_PAYER)
+
+    private val LATE_PAYER = listOf("dene wale", "dene wala", "dene wali", "dene waale", "dene walon", "dene walay", "dete hain", "dete hai",
+        "dete", "deta", "deti", "pay", "pays", "payer", "payers", "paying", "to pay", "دینے والے", "دینے والا", "دیتے", "دیتا", "देने वाले",
+        "देने वाला", "देते", "देता")
+    private val SHOP_AS_PAYER = listOf("i", "we", "maine", "mainey", "humne", "hamne", "main ne", "hum ne", "mujhe", "hamein", "humein",
+        "میں نے", "ہم نے", "مجھے", "ہمیں", "मैंने", "हमने", "मुझे", "हमें")
+
+    /** Who owes, as the grammar of the sentence says it ([grammarOwes]). */
+    internal enum class Owes { SHOP, OTHERS }
+
+    /**
+     * Who owes, read from the grammar and not from a keyword list (2 Dec 2026, BC-620..BC-622), or null when the grammar does not say:
+     *
+     * - "X ke zimme" (X owes; [zimmeOwes]): "customers ke zimme", "mere suppliers ke zimme", "Ali Raza ke zimme", "kis ke zimme", Urdu
+     *   "کے ذمے", Hindi "के ज़िम्मे", Punjabi "de zimme" — OTHERS. "mere zimme", "hamare zimme", "میرے ذمے", "मेरे ज़िम्मे" — SHOP.
+     * - The shop's own debt said as "mera (zaati) udhaar" ([myUdhaar]) — SHOP; never "mere paise udhaar hain" (my money out on credit).
+     * - The shop as the doer of a loan or credit ([loanBy]): "maine kitna qarz liya" (borrowed) — SHOP; "maine kitna qarz diya" (lent) —
+     *   OTHERS.
+     */
+    internal fun grammarOwes(t: String): Owes? = if (countsPeople(t)) null else saidOwes(t)
+
+    /**
+     * [grammarOwes] before the count of people is set aside: "kitne suppliers ke zimme paise hain" asks a count, and its side is still the
+     * suppliers' debt — never the shop's payables by the word "supplier" ([supplierOwed], [payableSaid]).
+     */
+    private fun saidOwes(t: String): Owes? = zimmeOwes(t) ?: heldBy(t) ?: loanBy(t) ?: if (myUdhaar(t)) Owes.SHOP else null
+
+    /**
+     * Money with a party ("customers ke paas kitne paise hain", "suppliers ke paas kitni raqam hai", "customers par kitne paise hain"): the
+     * party holds the shop's money, so the party owes (OTHERS). Only a party word as the holder ("dukaan ke paas" is near the shop; "mere
+     * paas" is the shop's own cash), only with a word of money ("customers ke paas kitna maal hai" is goods), and never against a
+     * word of giving or getting.
+     */
+    private fun heldBy(t: String): Owes? {
+        if (saysAny(t, TO_GIVE) || saysAny(t, TO_GET)) return null
+        val w = t.split(' ')
+        if (w.none { it in SUM_WORDS || it in UDHAAR } && !saysAny(t, DEBT)) return null
+        for (i in 1 until w.size) {
+            val owner = when {
+                w[i] in HOLD_AFTER_LINK && w[i - 1] in ZIMME_LINK -> w.getOrNull(i - 2)
+                w[i] in HOLD_ON -> if (w[i - 1] in ZIMME_LINK) w.getOrNull(i - 2) else w[i - 1]
+                else -> null
+            } ?: continue
+            if (owner in PARTY_OWNERS) return Owes.OTHERS
+        }
+        return null
+    }
+
+    private val HOLD_AFTER_LINK: Set<String> by lazy { listOf("paas", "pas", "paass", "پاس", "पास").map { normalise(it) }.toSet() }
+    private val HOLD_ON: Set<String> by lazy {
+        listOf("par", "pe", "per", "upar", "oopar", "uper", "پر", "پہ", "اوپر", "पर", "पे", "ऊपर").map { normalise(it) }.toSet()
+    }
+    /** The parties that can hold the shop's money: customers, people, suppliers, companies, "who". */
+    private val PARTY_OWNERS: Set<String> by lazy {
+        listOf("customer", "customers", "costumer", "costumers", "gahak", "gahakon", "grahak", "grahakon", "log", "logon", "logo", "supplier",
+            "suppliers", "supplieron", "company", "companiyon", "kampani", "distributor", "distributors", "wholesaler", "kis", "kin",
+            "کسٹمر", "کسٹمرز", "گاہک", "گاہکوں", "لوگوں", "سپلائر", "سپلائرز", "کمپنی", "کمپنیوں", "کس", "کن",
+            "कस्टमर", "कस्टमर्स", "ग्राहक", "ग्राहकों", "लोगों", "सप्लायर", "सप्लायर्स", "कंपनी", "किस", "किन").map { normalise(it) }.toSet()
+    }
+
+    /**
+     * A count of people asked and no sum (BC-622): "kitne customers ke zimme paise hain" asks how many, "customers ke zimme kitne paise
+     * hain" how much. "Kitne" straight before a word of people, and no "kitne paise", "kitni raqam", "kitna" or "how much" anywhere.
+     */
+    internal fun countsPeople(t: String): Boolean {
+        val w = t.split(' ')
+        val people = (0 until w.size - 1).any { i -> w[i] in HOW_MANY_WORDS && w[i + 1] in PEOPLE }
+        if (!people) return false
+        val sum = (0 until w.size - 1).any { i -> w[i] in HOW_MANY_WORDS && w[i + 1] in SUM_WORDS } ||
+            w.any { it in HOW_MUCH_WORDS } || " $t ".contains(" how much ")
+        return !sum
+    }
+
+    private val HOW_MANY_WORDS: Set<String> by lazy {
+        listOf("kitne", "kitney", "kitnay", "kitni", "kitnee", "kinne", "کتنے", "کتنی", "کنے", "कितने", "कितनी", "many").map { normalise(it) }.toSet()
+    }
+    /** "How much" said in one word: a sum, never a count of people. */
+    private val HOW_MUCH_WORDS: Set<String> by lazy { listOf("kitna", "kitnaa", "کتنا", "कितना").map { normalise(it) }.toSet() }
+    private val SUM_WORDS: Set<String> by lazy {
+        listOf("paise", "pese", "paisay", "paisa", "rupay", "rupaye", "rupees", "raqam", "rakam", "money", "پیسے", "پیسہ", "روپے", "رقم",
+            "पैसे", "पैसा", "रुपये", "रकम").map { normalise(it) }.toSet()
+    }
+    private val PEOPLE: Set<String> by lazy {
+        listOf("customer", "customers", "costumer", "costumers", "gahak", "gahakon", "grahak", "grahakon", "log", "logon", "logo", "bande",
+            "banday", "afraad", "supplier", "suppliers", "party", "parties", "accounts", "khate", "کسٹمر", "کسٹمرز", "گاہک", "گاہکوں", "لوگ",
+            "لوگوں", "بندے", "سپلائر", "سپلائرز", "کھاتے", "कस्टमर", "कस्टमर्स", "ग्राहक", "ग्राहकों", "लोग", "लोगों", "सप्लायर", "सप्लायर्स",
+            "people", "customers").map { normalise(it) }.toSet()
+    }
+
+    /**
+     * The owner of a "zimme" (an obligation): the word right before it when that is "my/our" ("mere zimme"), else the word before its
+     * link ("ke", "de", "کے", "के"). A pronoun ("us ke zimme", "aap ke zimme") says nobody the book can be read for: null, the rest of
+     * the sentence decides. The first "zimme" said is the one read.
+     */
+    internal fun zimmeOwes(t: String): Owes? {
+        val w = t.split(' ')
+        for (i in w.indices) {
+            if (w[i] !in ZIMME) continue
+            val prev = w.getOrNull(i - 1) ?: return null
+            if (prev in ZIMME_MINE) return Owes.SHOP
+            if (prev !in ZIMME_LINK) return null
+            val owner = w.getOrNull(i - 2) ?: return null
+            return when (owner) {
+                in ZIMME_MINE -> Owes.SHOP
+                in ZIMME_UNSAID -> null
+                else -> Owes.OTHERS
+            }
+        }
+        return null
+    }
+
+    /** "Zimme" (an obligation) as it is said, typed and garbled: Roman Urdu, Urdu, Hindi (the nukta goes in [normalise]), Punjabi. */
+    private val ZIMME: Set<String> by lazy {
+        listOf("zimme", "zimmay", "zimmey", "zimmai", "zimmeh", "zimma", "zimmah", "zime", "zimay", "zimey", "zima", "jimme", "jimmay",
+            "jimmey", "jimma", "jime", "ذمے", "ذمہ", "ذمّے", "ذمّہ", "زمے", "जिम्मे", "जिम्मा", "जिमे", "ज़िम्मे", "ज़िम्मा", "ज़िमे")
+            .map { normalise(it) }.toSet()
+    }
+
+    /** The links between an owner and his "zimme": "ke", "de" (Punjabi), and their scripts. */
+    private val ZIMME_LINK: Set<String> by lazy { listOf("ke", "kay", "kai", "k", "de", "dey", "کے", "دے", "के", "दे").map { normalise(it) }.toSet() }
+
+    /** "My", "our", "own" before a "zimme": the shop owes. Punjabi "saade" is "our". */
+    private val ZIMME_MINE: Set<String> by lazy {
+        listOf("mere", "meray", "mairay", "mery", "mere", "hamare", "humare", "hamaray", "humaray", "hmare", "sade", "saade", "saday",
+            "saaday", "apne", "apnay", "میرے", "ہمارے", "ساڈے", "اپنے", "मेरे", "हमारे", "अपने").map { normalise(it) }.toSet()
+    }
+
+    /** Pronouns before a "zimme" that name nobody the sentence states ("us ke zimme", "aap ke zimme"). */
+    private val ZIMME_UNSAID: Set<String> by lazy {
+        listOf("us", "uss", "is", "iss", "un", "unn", "in", "inn", "aap", "ap", "tum", "tumhare", "tere", "اس", "ان", "آپ", "تم", "تمہارے",
+            "تیرے", "उस", "इस", "उन", "इन", "आप", "तुम", "तुम्हारे", "तेरे").map { normalise(it) }.toSet()
+    }
+
+    /**
+     * The shop's own credit taken, said as "mera udhaar" (BC-621: "mera zaati udhaar kitna hai" is what the owner owes). Not when the
+     * credit is the shop's money out ("mera udhaar par diya maal", "mera udhaar logon par", "mera udhaar wapas kab milega"): any word of
+     * "on credit" after it, a holder, somebody else who gives, or money coming back.
+     */
+    private fun myUdhaar(t: String): Boolean {
+        val w = t.split(' ')
+        val at = (0 until w.size - 1).firstOrNull { i ->
+            w[i] in MY_SINGULAR && (w[i + 1] in UDHAAR || (w[i + 1] in ZAATI && w.getOrNull(i + 2) in UDHAAR))
+        } ?: return false
+        val after = w.drop(at + 2)
+        if (after.any { it in UDHAAR_ON }) return false
+        return !saysAny(t, OTHERS_HOLD) && !saysAny(t, OTHERS_GIVE) && !otherDoer(t) && !saysAny(t, COMING_IN) && !saysAny(t, BACK) &&
+            !saysAny(t, TO_GET) && !saysAny(t, SIDE_PARTIES)
+    }
+
+    private val MY_SINGULAR: Set<String> by lazy {
+        listOf("mera", "meraa", "hamara", "humara", "sada", "saada", "میرا", "ہمارا", "ساڈا", "मेरा", "हमारा").map { normalise(it) }.toSet()
+    }
+    private val ZAATI: Set<String> by lazy {
+        listOf("zaati", "zati", "zaatee", "zaati", "apna", "niji", "ذاتی", "اپنا", "निजी", "जाती", "ज़ाती", "अपना").map { normalise(it) }.toSet()
+    }
+    private val UDHAAR: Set<String> by lazy {
+        listOf("udhaar", "udhar", "udhari", "udhaari", "uddhar", "qarz", "qarza", "karz", "karza", "ادھار", "ادہار", "قرض", "قرضہ", "उधार", "उधारी",
+            "क़र्ज़", "कर्ज", "कर्जा").map { normalise(it) }.toSet()
+    }
+    /** "On credit", "given", "went", "with" (a holder): the credit is the shop's money out, not its debt. */
+    private val UDHAAR_ON: Set<String> by lazy {
+        listOf("par", "pe", "per", "pay", "mein", "me", "main", "diya", "diye", "di", "dia", "gaya", "gaye", "gya", "paas", "pas", "پر", "پہ",
+            "میں", "دیا", "دیے", "گیا", "پاس", "पर", "पे", "में", "दिया", "दिए", "गया", "पास").map { normalise(it) }.toSet()
+    }
+    private val BACK = listOf("wapas", "wapis", "vapas", "واپس", "वापस")
+    /** A customer, a person or a holder said beside "mera udhaar": the credit is out with them. */
+    private val SIDE_PARTIES = listOf("customer", "customers", "gahak", "gahakon", "grahak", "logon", "logo", "kis", "kin", "گاہک", "گاہکوں",
+        "لوگوں", "کس", "ग्राहक", "लोगों", "किस")
+
+    /**
+     * The shop as the doer of a loan or credit: "maine kitna qarz liya hai", "humne kitna udhaar liya" (the shop borrowed: SHOP owes);
+     * "maine kitna qarz diya" (the shop lent: OTHERS owe). Only with the shop's own "maine/humne" and nobody else before a "ne".
+     */
+    private fun loanBy(t: String): Owes? {
+        if (!saysAny(t, LOAN) && !saysAny(t, listOf("udhaar", "udhar", "ادھار", "उधार"))) return null
+        if (saysAny(t, LOAN_GOOD) || !saysAny(t, SHOP_DID) || otherDoer(t)) return null
+        val w = t.split(' ')
+        val took = w.any { it in TOOK }
+        val gave = w.any { it in GAVE }
+        return when {
+            took && !gave -> Owes.SHOP
+            gave && !took -> Owes.OTHERS
+            else -> null
+        }
+    }
+
+    private val SHOP_DID = listOf("maine", "mainey", "mainne", "main ne", "mai ne", "mein ne", "humne", "hamne", "hum ne", "ham ne",
+        "میں نے", "ہم نے", "میںنے", "मैंने", "मैं ने", "मैने", "हमने", "हम ने")
+    private val TOOK: Set<String> by lazy {
+        listOf("liya", "liye", "lia", "liyaa", "lie", "li", "لیا", "لیے", "لئے", "لی", "लिया", "लिए", "लिये", "ली").map { normalise(it) }.toSet()
+    }
+    private val GAVE: Set<String> by lazy {
+        listOf("diya", "diye", "dia", "diyaa", "die", "di", "دیا", "دیے", "دئیے", "دئے", "دی", "दिया", "दिए", "दिये", "दी").map { normalise(it) }.toSet()
+    }
 
     /** "Not paid" said of whom the shop pays: a supplier, or "kis ko" with no other doer and no word of credit given. */
     private fun unpaidByTheShop(t: String): Boolean =
@@ -1044,8 +1262,9 @@ object VoiceQuestion {
      */
     fun payableSaid(heard: String): Boolean {
         val t = normalise(heard)
-        if (t.isEmpty()) return false
-        return supplierOwed(t) || (saysAny(t, MY_DEBT) && !owedToTheShop(t)) || (saysAny(t, NOT_PAID) && unpaidByTheShop(t))
+        if (t.isEmpty() || saidOwes(t) == Owes.OTHERS) return false
+        return supplierOwed(t) || grammarOwes(t) == Owes.SHOP || (saysAny(t, MY_DEBT) && !owedToTheShop(t)) ||
+            (saysAny(t, NOT_PAID) && unpaidByTheShop(t))
     }
 
     /** Words of paying, owing and money that make a supplier sentence a question of the shop's payables and not of its suppliers. */
@@ -1079,7 +1298,7 @@ object VoiceQuestion {
      */
     fun sideSaid(heard: String): Boolean {
         val t = normalise(heard)
-        return saysAny(t, TO_GIVE) || saysAny(t, TO_GET) || saysAny(t, MY_DEBT) || owedToTheShop(t) || payDue(t)
+        return saysAny(t, TO_GIVE) || saysAny(t, TO_GET) || saysAny(t, MY_DEBT) || owedToTheShop(t) || payDue(t) || grammarOwes(t) != null
     }
 
     /**
