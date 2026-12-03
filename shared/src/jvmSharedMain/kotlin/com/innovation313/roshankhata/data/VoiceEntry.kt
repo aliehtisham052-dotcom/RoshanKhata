@@ -27,7 +27,20 @@ object VoiceEntry {
          * The day the sentence says it happened ([VoiceQuestion.entryDay], 16 Nov 2026): "kal", "parson", "12/11", "12 November";
          * null: today, as before. The form opens on that day ([Hudhud.entryTime]), never in the future.
          */
-        val day: VoiceQuestion.Dated? = null
+        val day: VoiceQuestion.Dated? = null,
+        /**
+         * The sentence ASKS about money rather than says it moved ([asksAboutMoney], 4 Dec 2026, BC-647): "kya Ali ne 500 diye", "Ali ne
+         * 500 kab diye", "kis ne 500 diye". No amount is given ([amount] is null), so no form opens on it, on the Khata microphone as on
+         * Hudhud's; the caller may say it is a question.
+         */
+        val question: Boolean = false,
+        /**
+         * The money said is a cheque ([saysCheque], D63, BC-648): "Ahmad ne 5000 ka cheque diya" is a cheque to record on the Cheques
+         * page, never a cash payment. Hudhud opens no entry on it; the amount stays (a cheque's sum, never its number: BC-325), and the
+         * Khata microphone is to read this flag to take the cheque's way instead of cash (its screen is in :app — see
+         * docs/frontdoor-round4-04dec2026.md).
+         */
+        val cheque: Boolean = false
     )
 
     // Both scripts, because the recogniser returns whichever the speaker used.
@@ -285,13 +298,73 @@ object VoiceEntry {
         val persian = lang.startsWith("fa")
         // Indonesian writes thousands with a dot: "5.000" is five thousand (21 Oct).
         val dotGroups = lang.startsWith("id") || lang.startsWith("in")
+        val question = asksAboutMoney(spoken)
+        val cheque = !question && saysCheque(spoken)
         return Parsed(
             partyName = findParty(text, knownNames),
-            amount = findAmount(withoutOtherNumbers(text), persian, dotGroups),
+            amount = if (question) null else findAmount(withoutOtherNumbers(text), persian, dotGroups),
             isGiven = findDirection(text),
-            day = VoiceQuestion.entryDay(spoken, isName)
+            day = VoiceQuestion.entryDay(spoken, isName),
+            question = question,
+            cheque = cheque
         )
     }
+
+    /**
+     * Whether [spoken] ASKS about money instead of saying it moved (4 Dec 2026, F17 class, BC-647): a question word anywhere — "kab"
+     * (when), "kis"/"kisne"/"kaun" (who), "kitne"/"kitna"/"kitni" (how much) and their Urdu, Hindi and Bengali spellings —, the yes/no
+     * particle "kya" (Roman "kya", Hindi "क्या" anywhere; "kia" and Urdu "کیا" only first, as "کیا" is also "did": "علی نے 500 جمع
+     * کیا" is a statement), English "did", "when", "who", "whom", "how much" first, or a question mark. "Ali ne 500 diye" still says
+     * money came; "kya Ali ne 500 diye" asks whether it did, and opens no form to write.
+     */
+    fun asksAboutMoney(spoken: String): Boolean {
+        val raw = nfc(spoken).lowercase()
+        if (raw.any { it == '?' || it == '\u061F' }) return true
+        val w = tokenise(raw)
+        if (w.isEmpty()) return false
+        if (w.any { it in QUESTION_ANYWHERE }) return true
+        if (w[0] in QUESTION_FIRST) return true
+        // Roman "kya"/"kia" is also "kiya" (did) as recognisers spell it: "Ahmad ne 500 jama kya" says he deposited. It asks only when
+        // it is not the verb of a noun of money before it ("jama kya", "wasool kya", "entry kya"; the round-4 review's M2).
+        for (i in w.indices) if (w[i] in ROMAN_KYA && (i == 0 || w[i - 1] !in KIYA_NOUNS)) return true
+        return raw.trimStart().startsWith("how much ")
+    }
+
+    /** Roman spellings of the yes/no "kya" that are also "kiya" (did) ([asksAboutMoney]). */
+    private val ROMAN_KYA = setOf("kya", "kyaa", "kia")
+
+    /** Nouns whose verb is "kiya" (did): "jama kiya", "wasool kiya", "adaa kiya", "entry kiya" ([asksAboutMoney]). */
+    private val KIYA_NOUNS = setOf("jama", "jamaa", "wasool", "wasul", "wusool", "adaa", "ada", "udhaar", "udhar", "payment", "transfer",
+        "entry", "deposit", "receive", "recieve", "cash", "clear", "band", "khatam", "maaf", "save", "darj")
+
+    /** Words that make a sentence a question wherever they stand ([asksAboutMoney]). */
+    private val QUESTION_ANYWHERE = setOf(
+        "kab", "kb", "kis", "kisne", "kisnay", "kisney", "kaun", "kon", "koun", "kitne", "kitna", "kitni", "kitnay",
+        "kitney", "kitnaa", "kinne",
+        "کب", "کس", "کسنے", "کون", "کتنے", "کتنا", "کتنی",
+        "क्या", "कब", "किस", "किसने", "कौन", "कितने", "कितना", "कितनी",
+        "কি", "কবে", "কত"
+    )
+
+    /** Words that make a sentence a question only as its first word ([asksAboutMoney]): elsewhere they also say "did". */
+    private val QUESTION_FIRST = setOf("کیا", "did", "when", "who", "whom")
+
+    /**
+     * Whether [spoken] says the money was a cheque (D63, BC-648): "cheque", "check", "chek", "چیک", "चेक", "চেক". A document's number
+     * after the word is no amount anyway ([withoutOtherNumbers]); this keeps the amount of the cheque itself off a cash entry.
+     */
+    fun saysCheque(spoken: String): Boolean {
+        val w = tokenise(nfc(spoken).lowercase())
+        // "Check kar lena", "چیک کرو", "चेक करो" is checking, not a cheque (the round-4 review's M3): the word followed by a verb of doing.
+        return w.indices.any { i -> w[i] in CHEQUE_WORDS && w.getOrNull(i + 1) !in CHECK_DOING }
+    }
+
+    private val CHECK_DOING = setOf("kar", "karo", "karna", "karne", "karen", "karein", "kijiye", "karlo", "karlena", "kro", "krna",
+        "krlo", "ho", "hua", "kiya", "kya", "it", "the", "this", "that", "please", "out", "karwa", "karwao",
+        "کر", "کرو", "کرنا", "کرنے", "کریں", "کیجیے", "کرلو", "ہو", "ہوا", "کیا", "کروا", "कर", "करो", "करना", "करने", "करें", "कीजिए", "करलो",
+        "हो", "हुआ", "किया", "करवा", "করো", "করুন")
+
+    private val CHEQUE_WORDS = setOf("cheque", "cheques", "check", "chek", "chq", "چیک", "چیکس", "چك", "चेक", "চেক")
 
     private fun normalise(s: String): String {
         val sb = StringBuilder()

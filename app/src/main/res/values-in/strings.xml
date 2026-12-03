@@ -4971,4 +4971,34 @@
     <string name="phone_pack_copy">Salin teks</string>
     <string name="phone_pack_copied">Disalin</string>
     <string name="phone_pack_done">Selesai. Ketuk Salin teks lalu tempel di obrolan.</string>
+    <!-- Hudhud round 4 (4 Dec 2026): rankings D57/D59 and counts D61 -->
+    <string name="hudhud_rank_quick">Paling cepat membayar</string>
+    <string name="hudhud_rank_quick_row">Rata-rata %1$s hari · %2$d pelunasan</string>
+    <string name="hudhud_rank_quick_note">Hari dari setiap utang sampai pembayaran yang melunasinya, utang terlama dulu, pada %1$d utang terakhir yang dilunasi tiap pelanggan.</string>
+    <string name="hudhud_rank_quick_few">Belum cukup pembayaran: pelanggan perlu sedikitnya %1$d utang yang lunas penuh.</string>
+    <string name="hudhud_rank_best">Pelanggan terbaik</string>
+    <string name="hudhud_rank_best_note">Menurut barang yang dibeli, di antara yang membayar tepat waktu. Dikeluarkan, berutang lebih dari 30 hari tanpa pembayaran dalam 30 hari: %1$d.</string>
+    <string name="hudhud_rank_biggest">Pembeli terbesar</string>
+    <string name="hudhud_rank_credit">Paling banyak mengambil utang</string>
+    <string name="hudhud_rank_active">Pelanggan paling aktif</string>
+    <string name="hudhud_rank_item">Siapa yang paling banyak mengambil %1$s</string>
+    <string name="hudhud_rank_items_row">%1$d barang</string>
+    <string name="hudhud_rank_dealings_row">%1$d transaksi</string>
+    <string name="hudhud_rank_other_units">Juga terjual dalam %1$s: tidak dijumlahkan.</string>
+    <string name="hudhud_rank_none">Tidak ada penjualan ke pelanggan pada hari-hari ini.</string>
+    <string name="hudhud_rank_credit_only">Hanya kredit: yang tidak dibayar saat itu.</string>
+    <string name="hudhud_rank_rabi">Musim Rabi, %1$s sampai %2$s</string>
+    <string name="hudhud_rank_kharif">Musim Kharif, %1$s sampai %2$s</string>
+    <string name="hudhud_tally_to_get">Pelanggan yang harus membayar Anda</string>
+    <string name="hudhud_tally_zero">Pelanggan yang saldonya nol</string>
+    <string name="hudhud_tally_of_all">Dari %1$d pelanggan (pemasok terpisah, keranjang sampah tidak dihitung)</string>
+    <string name="hudhud_tally_ahead">Membayar di muka</string>
+    <string name="hudhud_tally_in_stock">Barang dalam stok</string>
+    <string name="hudhud_tally_listed">Total terdaftar</string>
+    <string name="hudhud_tally_out">Habis</string>
+    <string name="hudhud_tally_companies">Perusahaan dalam stok</string>
+    <string name="hudhud_tally_no_company">Perusahaan tidak dicatat</string>
+    <string name="hudhud_tally_pesticides">Pestisida</string>
+    <string name="hudhud_tally_no_category">Kategori tidak dicatat</string>
+    <string name="hudhud_tally_unknown">Stok tidak diketahui (dua satuan)</string>
 </resources>

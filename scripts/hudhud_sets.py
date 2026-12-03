@@ -196,6 +196,8 @@ class Engine:
             "Person": [facet], "Goods": [_enum(hud, "GoodsFacet")], "Shop": [_enum(hud, "ShopFacet")],
             "About": [_enum(hud, "AboutTopic")], "Chat": [_enum(hud, "Talk")], "NeedName": [facet | {"null"}],
             "Period": [_enum(hud, "Measure")], "Help": [self._pages()],
+            # Round 4 (4 Dec 2026): HudhudShown prints a ranking as Rank:<by>:<window> (null = this season, D51) and a count as Tally:<of>.
+            "Rank": [_enum(vq, "RankBy"), window | {"null"}], "Tally": [_enum(vq, "TallyOf")],
         }
         # Tags the entity metrics read from an accepted list besides readings ("PaidOut": money went out), named in
         # HudhudEntities.sideOfShown: they are no reading, but they say the side a row expects.

@@ -85,6 +85,8 @@ class HudhudCoordinatorTest {
         Triple(Hudhud.Ask.Took(listOf(1L), listOf(2L)), card(W.hudhud_took_none), Outcome.NO_DATA),
         Triple(Hudhud.Ask.NoHistory, card(W.hudhud_no_history), Outcome.REFUSE),
         Triple(Hudhud.Ask.Trend(w), answered, Outcome.ACCEPT),
+        Triple(Hudhud.Ask.Rank(VoiceQuestion.Rank(VoiceQuestion.RankBy.BEST)), answered, Outcome.ACCEPT),
+        Triple(Hudhud.Ask.Tally(VoiceQuestion.Tally(VoiceQuestion.TallyOf.PESTICIDES)), answered, Outcome.ACCEPT),
         Triple(Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE), answered, Outcome.ACCEPT),
         // Marhala 10: a customer's three facts, the share, the joke answer; more credit with nobody named asks whose.
         Triple(Hudhud.Ask.Advise(Hudhud.AdviseOf.MORE_CREDIT, listOf(1L)), answered, Outcome.ACCEPT),

@@ -1191,7 +1191,7 @@ SIDECAR = ("id", "language", "script", "task", "status", "family", "angle", "noi
            "rights_id", "frame_id", "generator_version", "situation", "bucket", "expected", "meaning", "payer", "payee",
            "transaction_status", "ambiguity", "cash_direction", "currency", "party", "amount", "pair_id", "noise_ops", "seed",
            "text_sha256", "text_raw", "text_key", "amount_first", "amount_form", "goods", "when", "channel", "split", "file",
-           "frame_family", "parent_id", "form_row", "window", "unit")
+           "frame_family", "parent_id", "form_row", "window", "unit", "label_source")
 FILES = {"additions": "k2-additions.tsv", "nonbank": "k2-nonbank-additions.tsv", "rules": "k2-rules.tsv",
          "validation": "k2-validation.tsv"}
 
@@ -1205,6 +1205,11 @@ def _class_of(r):
     if r["noise_ops"]:
         c += f";noise={r['noise_ops']}"
     return c
+
+
+def label_source_of(r):
+    """The basis of a generated row's labels, the same fact as its class's `label=` token (_class_of)."""
+    return "rule" if r["role"].startswith("rule:") else "owner"
 
 
 def _file_meaning(r):
@@ -1264,7 +1269,10 @@ def render(gen, args_seed, frames_shas, lexicon_sha, excluded_sha, out_label, po
                "amount_first": "" if shape == "either" else str(r["amount_first"]), "amount_form": "" if shape == "either" else r["amount_form"],
                "goods": r["goods"], "when": r["when"], "channel": r["channel"], "split": r["split"], "file": fkey,
                "frame_family": family_of.get(r["frame_id"], r["frame_id"]), "parent_id": r["parent_id"],
-               "form_row": r["frame"].form_row, "window": r.get("window", ""), "unit": r.get("unit", "")}
+               "form_row": r["frame"].form_row, "window": r.get("window", ""), "unit": r.get("unit", ""),
+               # T1 (4 Dec 2026): the label basis per row, said by the generator itself (the trainer reads it by this exact name):
+               # a code partner's label comes from a hudhud_pairs rule, every other row's from the owner's frame (D25 a, D36b)
+               "label_source": label_source_of(r)}
         side.append("\t".join(str(rec[c]).replace("\t", " ") for c in SIDECAR))
     texts = {FILES[k]: "".join(x + "\n" for x in v) for k, v in files.items()}
     texts["k2-rules-leak.tsv"] = "".join(x + "\n" for x in leak_rules)
@@ -1930,6 +1938,13 @@ def _self_test_body(tmp, outside):
                     "validation": ("bank", "nonbank", "pair")}[s["file"]]
             assert s["bucket"] in want, f"{s['id']}: bucket {s['bucket']} in {s['file']}"
             assert s["file"] != "additions" or s["expected"] in ("DRAFT", "ANSWER"), f"{s['id']}: a non-bank row in additions"
+            # T1 (4 Dec 2026): the label basis per row is the generator's own, and it agrees with the class's label= token
+            assert s["label_source"] == ("rule" if s["bucket"] == "pair" else "owner"), f"{s['id']}: label_source {s['label_source']}"
+        labels_in_classes = sorted(c.split(";label=")[1].split(";")[0] for k in FILES if k != "rules"
+                                   for c in (ln.split("\t")[4] for ln in base_texts[FILES[k]].splitlines() if ln))
+        labels_in_side = sorted(s["label_source"] for s in side if not (s["file"] == "rules"))
+        assert labels_in_classes == labels_in_side, "label_source disagrees with the classes' label= tokens"
+        assert {s["label_source"] for s in side} == {"rule", "owner"}, "the fixture has no rule row or no owner row"
         return [f"{len(side)} sidecar lines for {n_rows} rows"]
 
     def t16():

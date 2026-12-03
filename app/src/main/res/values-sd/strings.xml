@@ -5026,4 +5026,34 @@
     <string name="phone_pack_copy">متن ڪاپي ڪريو</string>
     <string name="phone_pack_copied">ڪاپي ٿي ويو</string>
     <string name="phone_pack_done">مڪمل. متن ڪاپي ڪريو دٻايو ۽ چيٽ ۾ پيسٽ ڪريو.</string>
+    <!-- Hudhud round 4 (4 Dec 2026): rankings D57/D59 and counts D61 -->
+    <string name="hudhud_rank_quick">سڀ کان جلدي ادائيگي</string>
+    <string name="hudhud_rank_quick_row">سراسري %1$s ڏينهن · %2$d ادائيگيون</string>
+    <string name="hudhud_rank_quick_note">هر اڌار کان ان جي ادائيگي تائين ڏينهن، پهريان پراڻو اڌار، هر گراهڪ جي آخري %1$d پوري ادائيگين تي.</string>
+    <string name="hudhud_rank_quick_few">اڃا ايتريون ادائيگيون ناهن جو ٻڌائي سگهجي: هر گراهڪ جا گهٽ ۾ گهٽ %1$d اڌار پورا واپس اچڻ گهرجن.</string>
+    <string name="hudhud_rank_best">سڀ کان سٺا گراهڪ</string>
+    <string name="hudhud_rank_best_note">خريد ڪيل مال سان، رڳو وقت تي ڏيڻ وارن ۾. ڪڍيل، 30 ڏينهن کان وڌيڪ جو بقايو ۽ 30 ڏينهن کان ڪا ادائيگي ناهي: %1$d.</string>
+    <string name="hudhud_rank_biggest">سڀ کان وڏا خريدار</string>
+    <string name="hudhud_rank_credit">سڀ کان وڌيڪ اڌار ورتو</string>
+    <string name="hudhud_rank_active">سڀ کان وڌيڪ ڏيتي ليتي وارا گراهڪ</string>
+    <string name="hudhud_rank_item">%1$s سڀ کان وڌيڪ ڪنهن ورتو</string>
+    <string name="hudhud_rank_items_row">%1$d شيون</string>
+    <string name="hudhud_rank_dealings_row">%1$d ڏيتي ليتي</string>
+    <string name="hudhud_rank_other_units">%1$s ۾ به وڪاڻو: گڏ نه ڪيو ويو.</string>
+    <string name="hudhud_rank_none">انهن ڏينهن ۾ گراهڪن کي ڪو وڪرو ناهي.</string>
+    <string name="hudhud_rank_credit_only">رڳو اڌار: جيڪو ان ئي وقت ادا نه ٿيو.</string>
+    <string name="hudhud_rank_rabi">رٻيع سيزن، %1$s کان %2$s</string>
+    <string name="hudhud_rank_kharif">خريف سيزن، %1$s کان %2$s</string>
+    <string name="hudhud_tally_to_get">جن گراهڪن کان وٺڻا آهن</string>
+    <string name="hudhud_tally_zero">جن گراهڪن جو حساب برابر آهي</string>
+    <string name="hudhud_tally_of_all">ڪل %1$d گراهڪن مان (سپلائر الڳ، ريسائيڪل بن شامل ناهي)</string>
+    <string name="hudhud_tally_ahead">ايڊوانس ڏنل</string>
+    <string name="hudhud_tally_in_stock">اسٽاڪ ۾ مال</string>
+    <string name="hudhud_tally_listed">ڪل درج</string>
+    <string name="hudhud_tally_out">ختم</string>
+    <string name="hudhud_tally_companies">اسٽاڪ ۾ ڪمپنيون</string>
+    <string name="hudhud_tally_no_company">ڪمپني درج ناهي</string>
+    <string name="hudhud_tally_pesticides">دوائون (پيسٽيسائيڊ)</string>
+    <string name="hudhud_tally_no_category">ڪيٽيگري درج ناهي</string>
+    <string name="hudhud_tally_unknown">اسٽاڪ معلوم ناهي (ٻه يونٽ)</string>
 </resources>

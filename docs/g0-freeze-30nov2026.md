@@ -97,3 +97,16 @@ python3 -I scripts/hudhud_sets.py --check             # leak gate: 244 known ove
 ## 7. Suggested rollback tag (not created)
 
 `hudhud-g0-30nov2026`. Decided in D29 (1 Dec 2026): created at the commit where the owner signs G0 (not on the commit that holds this file), as a local annotated tag; pushing it needs his yes; at the same time the dataset manifest, cycle manifest, `sense.bin` SHA-256, training configuration and the signed G0 record are copied to a folder outside the repository. `git tag` lists no such tag on 1 Dec 2026.
+
+## 8. The machine record (4 Dec 2026, agent T1)
+
+`scripts/hudhud_freeze_check.py` writes the 19 frozen items of sections 1-2 (and sense.bin) to a TSV and checks a commit or the
+working tree against it (exit 0 MATCHES, 1 DIFFERS naming each path, 2 refused). It reads a commit from git's own objects, so
+another session's uncommitted edit cannot make it pass or fail. VERIFIED 4 Dec: `--record ... --at 7eeb7da` gives every value
+of sections 1-2 above (engine digest `9c00d98b...`, the twelve files, the four record files); at `b0c299e` 8 items differ
+(engine digest `980b75f7...`, Hudhud.kt, VoiceQuestion.kt, VoiceEntry.kt, the data manifest, the rights register, the decision
+log, the overlap list). The tables above therefore describe 7eeb7da only. The re-record steps at the round-4 commit and at the
+signing commit are in `docs/training-pending-04dec2026.md` section 8; the record file will be `docs/g0-freeze-hashes.tsv`.
+
+    python3 -I scripts/hudhud_freeze_check.py --record /tmp/g0-freeze-hashes.tsv --at <commit>   # never overwrites
+    python3 -I scripts/hudhud_freeze_check.py --check docs/g0-freeze-hashes.tsv [--at <commit> | --worktree]

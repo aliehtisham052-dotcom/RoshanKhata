@@ -5299,4 +5299,34 @@
     <string name="phone_pack_copy">نسخ النص</string>
     <string name="phone_pack_copied">تم النسخ</string>
     <string name="phone_pack_done">انتهى. اضغط نسخ النص والصقه في المحادثة.</string>
+    <!-- Hudhud round 4 (4 Dec 2026): rankings D57/D59 and counts D61 -->
+    <string name="hudhud_rank_quick">الأسرع في السداد</string>
+    <string name="hudhud_rank_quick_row">%1$s يومًا في المتوسط · %2$d سدادًا</string>
+    <string name="hudhud_rank_quick_note">الأيام من كل دين إلى السداد الذي أنهاه، الأقدم أولًا، على آخر %1$d ديون سددها كل عميل.</string>
+    <string name="hudhud_rank_quick_few">لا توجد مدفوعات كافية بعد: يحتاج العميل إلى %1$d ديون على الأقل مسددة بالكامل.</string>
+    <string name="hudhud_rank_best">أفضل العملاء</string>
+    <string name="hudhud_rank_best_note">حسب البضائع المشتراة، بين من يسددون في الوقت. المستبعدون، مدينون منذ أكثر من 30 يومًا دون سداد خلال 30 يومًا: %1$d.</string>
+    <string name="hudhud_rank_biggest">أكبر المشترين</string>
+    <string name="hudhud_rank_credit">الأكثر أخذًا بالآجل</string>
+    <string name="hudhud_rank_active">العملاء الأكثر تعاملًا</string>
+    <string name="hudhud_rank_item">من أخذ أكثر %1$s</string>
+    <string name="hudhud_rank_items_row">%1$d أصناف</string>
+    <string name="hudhud_rank_dealings_row">%1$d معاملات</string>
+    <string name="hudhud_rank_other_units">بيع أيضًا بوحدة %1$s: لم يُجمع.</string>
+    <string name="hudhud_rank_none">لا مبيعات للعملاء في هذه الأيام.</string>
+    <string name="hudhud_rank_credit_only">الآجل فقط: ما لم يُدفع فورًا.</string>
+    <string name="hudhud_rank_rabi">موسم ربيع، من %1$s إلى %2$s</string>
+    <string name="hudhud_rank_kharif">موسم خريف، من %1$s إلى %2$s</string>
+    <string name="hudhud_tally_to_get">العملاء المستحق منهم</string>
+    <string name="hudhud_tally_zero">العملاء الذين حسابهم مسدد</string>
+    <string name="hudhud_tally_of_all">من أصل %1$d عميلًا (الموردون منفصلون، سلة المحذوفات غير محسوبة)</string>
+    <string name="hudhud_tally_ahead">دفعوا مقدمًا</string>
+    <string name="hudhud_tally_in_stock">أصناف في المخزون</string>
+    <string name="hudhud_tally_listed">المسجل إجمالًا</string>
+    <string name="hudhud_tally_out">نفد</string>
+    <string name="hudhud_tally_companies">الشركات في المخزون</string>
+    <string name="hudhud_tally_no_company">لا شركة مسجلة</string>
+    <string name="hudhud_tally_pesticides">المبيدات</string>
+    <string name="hudhud_tally_no_category">لا فئة مسجلة</string>
+    <string name="hudhud_tally_unknown">المخزون غير معروف (وحدتان)</string>
 </resources>

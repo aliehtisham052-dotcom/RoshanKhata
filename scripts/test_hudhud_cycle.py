@@ -625,6 +625,51 @@ class Apply(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(C.apply(["--out", str(d)]), 1)
 
+    def test_apply_refuses_before_g0_and_writes_nothing(self):
+        """T1 (4 Dec 2026): a SHIP run that passes every other check is still refused while G0 is unsigned (scripts/hudhud_g0.py);
+        nothing of the repository is written. The program never sets its own switch."""
+        d = OUT / "ship-before-g0"
+        d.mkdir(parents=True, exist_ok=True)
+        f = d / "adds.tsv"
+        f.write_text("ur-Latn\tentry_gave\tzqx invented row\tsynthetic\tc\n", encoding="utf-8")
+        bank = _load("gen_hudhud_bank").OUT
+        (d / "verdict.md").write_text("# Hudhud training cycle: SHIP\n", encoding="utf-8")
+        (d / "gate.json").write_text(json.dumps({"base_bank_sha": C.sha(bank), "additions_file": str(f), "additions_sha": C.sha(f),
+                                                 "rows": [[1, "ur-Latn", "entry_gave", "zqx invented row", "synthetic", "c"]],
+                                                 "recipe": 2, "base_recipe": 2}), encoding="utf-8")
+        before = {w: w.read_bytes() if w.exists() else None for w in WATCHED}
+        real, real_problem = C.G0_FIXTURE_RUN_OK, C.g0_problem
+        self.assertIs(real, False, "the program never excuses itself")
+        try:
+            C.g0_problem = lambda: "the rollback tag is not in this checkout"
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                self.assertEqual(C.apply(["--out", str(d)]), 1)
+                self.assertEqual(C.g0_check([]), 2)
+            self.assertIn("apply: refused: G0 is not signed", buf.getvalue())
+            self.assertIn("G0 NOT SIGNED", buf.getvalue())
+            self.assertNotIn("zqx", buf.getvalue())
+            C.g0_problem = lambda: None
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(C.g0_check([]), 0)
+        finally:
+            C.g0_problem = real_problem
+        self.assertEqual({w: w.read_bytes() if w.exists() else None for w in WATCHED}, before, "nothing written")
+
+    def test_g0_check_asks_the_one_rule_with_the_checkouts_root(self):
+        asked = []
+        g0 = _load("hudhud_g0")
+        real_load = C._load
+        try:
+            C._load = lambda name: type("M", (), {"g0_problem": staticmethod(lambda root: asked.append(root) or "no tag")}) \
+                if name == "hudhud_g0" else real_load(name)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(C.g0_check([]), 2)
+        finally:
+            C._load = real_load
+        self.assertEqual(asked, [C.ROOT])
+        self.assertEqual(g0.TAG, "hudhud-g0-30nov2026", "D29's tag name")
+
     def test_the_ledger_is_consistent(self):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(C.ledger_check([]), 0)

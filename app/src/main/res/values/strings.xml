@@ -5211,4 +5211,34 @@
     <string name="phone_pack_copy">Copy text</string>
     <string name="phone_pack_copied">Copied</string>
     <string name="phone_pack_done">Done. Tap Copy text and paste the text in the chat.</string>
+    <!-- Hudhud round 4 (4 Dec 2026): rankings D57/D59 and counts D61 -->
+    <string name="hudhud_rank_quick">Quickest to pay</string>
+    <string name="hudhud_rank_quick_row">%1$s days on average · %2$d paid back</string>
+    <string name="hudhud_rank_quick_note">Days from each credit to the payment that cleared it, oldest credit first, over each customer\'s last %1$d credits paid back.</string>
+    <string name="hudhud_rank_quick_few">Not enough payments to tell yet: a customer needs at least %1$d credits paid back in full.</string>
+    <string name="hudhud_rank_best">Best customers</string>
+    <string name="hudhud_rank_best_note">By goods bought, among customers who pay on time. Left out, owing over 30 days with no payment in 30 days: %1$d.</string>
+    <string name="hudhud_rank_biggest">Biggest buyers</string>
+    <string name="hudhud_rank_credit">Most credit taken</string>
+    <string name="hudhud_rank_active">Most active customers</string>
+    <string name="hudhud_rank_item">Who took the most %1$s</string>
+    <string name="hudhud_rank_items_row">%1$d items</string>
+    <string name="hudhud_rank_dealings_row">%1$d dealings</string>
+    <string name="hudhud_rank_other_units">Also sold in %1$s: not added.</string>
+    <string name="hudhud_rank_none">No sales to customers in these days.</string>
+    <string name="hudhud_rank_credit_only">Credit only: what was not paid at once.</string>
+    <string name="hudhud_rank_rabi">Rabi season, %1$s to %2$s</string>
+    <string name="hudhud_rank_kharif">Kharif season, %1$s to %2$s</string>
+    <string name="hudhud_tally_to_get">Customers you have to get from</string>
+    <string name="hudhud_tally_zero">Customers with nothing either way</string>
+    <string name="hudhud_tally_of_all">Of %1$d customers (suppliers apart, the recycle bin not counted)</string>
+    <string name="hudhud_tally_ahead">Paid ahead</string>
+    <string name="hudhud_tally_in_stock">Items in stock</string>
+    <string name="hudhud_tally_listed">Listed in all</string>
+    <string name="hudhud_tally_out">Out of stock</string>
+    <string name="hudhud_tally_companies">Companies in stock</string>
+    <string name="hudhud_tally_no_company">No company written</string>
+    <string name="hudhud_tally_pesticides">Pesticides</string>
+    <string name="hudhud_tally_no_category">No category written</string>
+    <string name="hudhud_tally_unknown">Stock not known (two units)</string>
 </resources>

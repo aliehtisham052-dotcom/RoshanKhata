@@ -3404,6 +3404,29 @@ interface KhataDao {
            "GROUP BY t.partyId ORDER BY total DESC LIMIT :limit")
     suspend fun topCustomersBetween(from: Long, to: Long, limit: Int): List<CustomerStat>
 
+    /**
+     * Hudhud's customer rankings (4 Dec 2026, D57/D59, [HudhudRanks]): every live customer's sale in [from, to) by
+     * [salesTotalBetween]'s own rule (an "I gave" that is not a loan, an opening balance or a return's refund), one row per goods
+     * line (none: one row with no goods), with what was paid against it at once ([HudhudRanks.SaleLine.paidNow]: the live "I got"
+     * lines paired with it either way, a cash sale's own payment). Reads only.
+     */
+    @Query(
+        """
+        SELECT t.id AS entryId, t.partyId AS partyId, t.timestamp AS timestamp, t.amount AS amount,
+               COALESCE((SELECT SUM(x.amount) FROM transactions x WHERE x.isDeleted = 0 AND x.isGiven = 0
+                         AND (x.id = t.pairedEntryId OR x.pairedEntryId = t.id)), 0) AS paidNow,
+               ei.productId AS productId, ei.itemName AS itemName, ei.quantity AS quantity, ei.unit AS unit, ei.rate AS rate,
+               ei.isBonus AS isBonus
+        FROM transactions t JOIN parties p ON p.id = t.partyId
+        LEFT JOIN entry_items ei ON ei.entryId = t.id
+        WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+          AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL)
+          AND t.timestamp >= :from AND t.timestamp < :to
+        ORDER BY t.partyId, t.timestamp, t.id
+        """
+    )
+    suspend fun customerSaleLinesBetween(from: Long, to: Long): List<HudhudRanks.SaleLine>
+
 
     // ---------- Today's summary (a day's activity at a glance) ----------
 

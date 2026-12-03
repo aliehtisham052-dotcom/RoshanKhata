@@ -233,6 +233,9 @@ object AnswerBook {
             is Hudhud.Ask.Entries -> entries(context, ask, parties)
             // A customer and a product in one question, and talk about past chats (17 Nov 2026, audit L004).
             is Hudhud.Ask.Took -> AnswerQ.took(context, dao, ask, parties)
+            // Round 4 (4 Dec 2026): the D57/D59 rankings (REPORTS) and the D61 counts (the customers' counts REPORTS, the goods' open).
+            is Hudhud.Ask.Rank -> AnswerFacts.rank(context, dao, ask.q, ask.goods, parties)
+            is Hudhud.Ask.Tally -> AnswerFacts.tally(context, dao, ask.q, ask.goods, parties)
             Hudhud.Ask.NoHistory -> AnswerQ.noHistory(context)
             is Hudhud.Ask.Look -> look(context, ask.request)
             is Hudhud.Ask.LookDone -> lookDone(context, ask.made)
@@ -1669,7 +1672,9 @@ object AnswerBook {
         is Hudhud.Ask.Goods -> a.facet == Hudhud.GoodsFacet.COST || a.facet == Hudhud.GoodsFacet.SUPPLIERS || a.facet == Hudhud.GoodsFacet.SOLD || a.facet == Hudhud.GoodsFacet.COVER
         is Hudhud.Ask.Now -> needsReports(a.ask)
         is Hudhud.Ask.OnDays -> a.of != Hudhud.DatedOf.PAID && a.of != Hudhud.DatedOf.TOOK
-        is Hudhud.Ask.Compare, is Hudhud.Ask.Why, is Hudhud.Ask.Trend, is Hudhud.Ask.Advise -> true
+        is Hudhud.Ask.Compare, is Hudhud.Ask.Why, is Hudhud.Ask.Trend, is Hudhud.Ask.Advise, is Hudhud.Ask.Rank -> true
+        // The customers' counts are the shop's (D46); the goods' counts are the Products page's, open to all.
+        is Hudhud.Ask.Tally -> a.q.of == VoiceQuestion.TallyOf.CUSTOMERS_TO_GET || a.q.of == VoiceQuestion.TallyOf.CUSTOMERS_ZERO
         is Hudhud.Ask.Both -> needsReports(a.first) || needsReports(a.second)
         else -> false
     }

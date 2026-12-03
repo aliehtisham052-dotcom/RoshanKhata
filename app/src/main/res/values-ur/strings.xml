@@ -4998,4 +4998,34 @@
     <string name="phone_pack_copy">متن کاپی کریں</string>
     <string name="phone_pack_copied">کاپی ہو گیا</string>
     <string name="phone_pack_done">مکمل۔ متن کاپی کریں دبائیں اور چیٹ میں پیسٹ کریں۔</string>
+    <!-- Hudhud round 4 (4 Dec 2026): rankings D57/D59 and counts D61 -->
+    <string name="hudhud_rank_quick">سب سے جلدی ادائیگی</string>
+    <string name="hudhud_rank_quick_row">اوسطاً %1$s دن · %2$d ادائیگیاں</string>
+    <string name="hudhud_rank_quick_note">ہر ادھار سے اس کی ادائیگی تک کے دن، پہلے پرانا ادھار، ہر گاہک کی آخری %1$d پوری ادائیگیوں پر۔</string>
+    <string name="hudhud_rank_quick_few">ابھی اتنی ادائیگیاں نہیں کہ بتایا جا سکے: ہر گاہک کے کم از کم %1$d ادھار پورے واپس آنے چاہئیں۔</string>
+    <string name="hudhud_rank_best">سب سے اچھے گاہک</string>
+    <string name="hudhud_rank_best_note">خریدے گئے مال سے، صرف وقت پر دینے والوں میں۔ نکالے گئے، 30 دن سے زیادہ کا بقایا اور 30 دن سے کوئی ادائیگی نہیں: %1$d۔</string>
+    <string name="hudhud_rank_biggest">سب سے بڑے خریدار</string>
+    <string name="hudhud_rank_credit">سب سے زیادہ ادھار لیا</string>
+    <string name="hudhud_rank_active">سب سے زیادہ لین دین والے گاہک</string>
+    <string name="hudhud_rank_item">%1$s سب سے زیادہ کس نے لیا</string>
+    <string name="hudhud_rank_items_row">%1$d چیزیں</string>
+    <string name="hudhud_rank_dealings_row">%1$d لین دین</string>
+    <string name="hudhud_rank_other_units">%1$s میں بھی بکا: جمع نہیں کیا۔</string>
+    <string name="hudhud_rank_none">ان دنوں میں گاہکوں کو کوئی بکری نہیں۔</string>
+    <string name="hudhud_rank_credit_only">صرف ادھار: جو اسی وقت ادا نہیں ہوا۔</string>
+    <string name="hudhud_rank_rabi">ربیع سیزن، %1$s سے %2$s</string>
+    <string name="hudhud_rank_kharif">خریف سیزن، %1$s سے %2$s</string>
+    <string name="hudhud_tally_to_get">جن گاہکوں سے لینے ہیں</string>
+    <string name="hudhud_tally_zero">جن گاہکوں کا حساب برابر ہے</string>
+    <string name="hudhud_tally_of_all">کل %1$d گاہکوں میں سے (سپلائر الگ، ری سائیکل بِن شامل نہیں)</string>
+    <string name="hudhud_tally_ahead">ایڈوانس دیا ہوا</string>
+    <string name="hudhud_tally_in_stock">اسٹاک میں مال</string>
+    <string name="hudhud_tally_listed">کل درج</string>
+    <string name="hudhud_tally_out">ختم</string>
+    <string name="hudhud_tally_companies">اسٹاک میں کمپنیاں</string>
+    <string name="hudhud_tally_no_company">کمپنی درج نہیں</string>
+    <string name="hudhud_tally_pesticides">دوائیاں (پیسٹی سائیڈ)</string>
+    <string name="hudhud_tally_no_category">کیٹیگری درج نہیں</string>
+    <string name="hudhud_tally_unknown">اسٹاک معلوم نہیں (دو یونٹ)</string>
 </resources>

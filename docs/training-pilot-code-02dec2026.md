@@ -5,7 +5,7 @@ no sealed, reserve or situations file was opened**. This closes the "critical pa
 (no teacher/student/5-seed training code in scripts/) for the code half; the run itself waits for G0, the K1 frames, the K2 run
 and its leak gate. Tags: VERIFIED (checked here, source named) or ASSUMPTION.
 
-Files: `scripts/hudhud_train_pilot.py` (the pipeline), `scripts/test_hudhud_train_pilot.py` (91 tests, stdlib unittest + numpy,
+Files: `scripts/hudhud_train_pilot.py` (the pipeline), `scripts/test_hudhud_train_pilot.py` (99 tests since 4 Dec, stdlib unittest + numpy,
 invented rows in temporary folders). Nothing else in the repository was changed. Section 9 is the review of 2 Dec 2026 and what
 was fixed after it (C1, C2, M1-M8, L1-L6); read it before section 5's commands, which it changed.
 
@@ -14,7 +14,7 @@ was fixed after it (C1, C2, M1-M8, L1-L6); read it before section 5's commands, 
 | # | Fact | Tag |
 |---|---|---|
 | 1 | Python packages here: numpy 2.5.3; no torch, no transformers, no sentence-transformers. The owner's PC pack (e5env) has numpy 2.5.5, torch 2.15.0, transformers 4.57.6, onnxruntime 1.32.0 (docs/e5-pc-result-01dec2026.md line 4; memory notes). The trainer needs numpy only; the e5 teacher needs torch + transformers, read from a local folder. | VERIFIED (import here; doc line 4) |
-| 2 | Tests: 91, all pass, about 80 s on this sandbox (`python3 -I scripts/test_hudhud_train_pilot.py`). | VERIFIED 2 Dec 2026 (after the review fixes) |
+| 2 | Tests: 99, all pass, about 70-95 s on this sandbox (`python3 -B -I scripts/test_hudhud_train_pilot.py`; 91 on 2 Dec, 8 added by section 10). | VERIFIED 4 Dec 2026, in a clean snapshot of HEAD (the version-part hashes in the manifest read the live engine files: run it on a quiet tree) |
 | 3 | Planted bugs: 121 after the review fixes, one at a time in a copy of scripts/, each caught by at least one test (section 6); the first proof's 47 are in git history of this doc's draft and partly superseded. | VERIFIED, section 6 |
 | 4 | Student size at the default 2^14 hash buckets: 16,384 x 24 classes x 4 bytes = 1,572,864 bytes of weights, under the 2 MB target (brief C3); the test holds the file under 2,000,000 bytes. | VERIFIED (test `test_student_fits_the_2mb_target_at_the_default_size`) |
 | 5 | The real e5 model (`--features e5`) was NOT run here (no torch). Its pooling copies the pack's measured `train_time.py` (mean pooling, L2 norm, "query: " prefix). The rest of the e5 path (dense features cached as a resumable step, the `teacher-e5head-*` models, the folder's SHA-256 in each model, predict refusing another folder) runs in test `TeacherOnE5` with a stand-in embedder (`FakeE5`, no torch). | ASSUMPTION for the e5 numbers until the owner's first run; VERIFIED for the path |
@@ -103,8 +103,8 @@ sealed file (outside the repository, its hash from the decision log):
         --out-dir <a folder outside the repository> --side-vocab schema --outcomes
 
 (both roles in one call; the exam is spent by it and never predicted again) and `scripts\hudhud_testa_eval.py` per PREDICTIONS
-file (with `--require-all-five` at G1a/G1b). BLOCKED until the integrator's change of section 8 is in `hudhud_cycle.py` (its
-leak-only report must say `additions sha256: <hex>`): until then every real report is refused by train, by design. A
+file (with `--require-all-five` at G1a/G1b). The integrator's change of section 8 is in `hudhud_cycle.py` (line 385 writes
+`additions sha256: <hex>`). Since 4 Dec every command here also refuses until G0 is signed (section 10). A
 one-double-click .bat is NOT built yet: the paths above depend on the K2 run that has not happened.
 
 ## 6. Planted bugs (mutation proof, 2 Dec 2026, after the review fixes)
@@ -266,7 +266,8 @@ with the rows file's line count). Without that line the trainer refuses every re
 
            test_hudhud_predictions test_hudhud_frontdoor_stress test_hudhud_group_eval test_hudhud_train_pilot; do
 
-and the "Hudhud training cycle self-test" step of .github/workflows/strings.yml becomes
+and the "Hudhud training cycle self-test" step of .github/workflows/strings.yml becomes (DONE; it installs numpy with
+`sudo apt-get install -y -q python3-numpy`, not pip)
 `run: pip install --quiet numpy && bash scripts/hudhud_cycle.sh --self-test` (numpy is not preinstalled for certain on the
 runner; without it the test exits 1 and says so). The test adds about 80 s to the self-test.
 Register rows (25, BC-550..BC-574: the first proof's 7 numbered BC-550..510, the review's 18 BC-557..528), checked with
@@ -303,10 +304,18 @@ ASSUMPTION on L1-L6: the review's own text for its six low findings was not on d
 the low items read from those probes and from this code. Also found and fixed on the way: a run whose student learnt without
 the names list could not be told apart (each model's header now holds `train_features_sha256`; Outputs.test_the_student_learnt_from_name_masked_features).
 
-**Interpretation to confirm (M5):** the K2 generator's sidecar has no `label_source` column (scripts/hudhud_k2_generate.py
+**Interpretation to confirm (M5), RESOLVED 4 Dec (section 10, T1-3):** the K2 generator's sidecar had no `label_source` column (scripts/hudhud_k2_generate.py
 SIDECAR, VERIFIED); the basis of its rows comes from its own `bucket` / `source_kind` as before. Making the column mandatory would
 refuse every sidecar the generator writes today; that is a generator change, not done here.
 
 **Tight fixtures:** the end-to-end fixture trains with target 0.9 / limit 0.4 / min-n 4 (`TIGHT` in the test), and every unit
 test of a cut sits one row or 0.01 on both sides of it; the manifest of that fixture says LOOSER than the thresholds doc, by
 design (the real defaults 0.98 / 1% need about 380 right DEV rows of a class before the Wilson bound allows a threshold).
+
+## 10. Changes of 4 Dec 2026 (agent T1; uncommitted, the lead commits; register rows BC-691..693)
+
+| # | Change | Test | Planted bugs |
+|---|---|---|---|
+| T1-1 | **G0 gate in code.** `rows`, `train` and `predict` call `require_g0` first: they refuse (exit 2, nothing read or written) unless `scripts/hudhud_g0.py` says G0 is signed (the annotated tag `hudhud-g0-30nov2026` at or behind HEAD; any git failure = not signed). No option, file or environment variable skips it. The tests set `G0_FIXTURE_RUN_OK` on their own imported copy (the kill test runs a child that imports the program and sets it there) | `G0Gate` (4), `test_hudhud_g0.py` (12) | 16/16 (with the cycle's) |
+| T1-2 | **A looser run never spends an exam.** predict reads the run's five calibration settings from the manifest's numbers and refuses, before the input is opened, a run looser than DOC_THRESHOLDS (a missing, doubled, unreadable or NaN line refuses too). The fixture trains looser on purpose: the tests set `LOOSER_RUNS_OK` on their copy; one test trains at the doc's settings and predicts | `Units.test_the_calibration_settings_are_read_from_the_manifest`, `Predictions.test_a_run_looser_than_the_thresholds_doc_never_spends_an_exam` | 8/8 |
+| T1-3 | **label_source per row.** The generator writes it (rule / owner); a cell that disagrees with the row's bucket is refused; the fixture is held to the generator's SIDECAR | `Rows.test_the_label_basis_column_agrees_with_the_rows_bucket`, `Rows.test_the_fixture_is_the_generators_sidecar`, generator self-test t15 | 5/5 |

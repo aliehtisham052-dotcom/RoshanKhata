@@ -84,7 +84,7 @@ L081	Is mahine ka munafa nuqsan batao.	Figure:PROFIT_MONTH|Period:PROFIT
 L082	Pichle mahine se is mahine ka muqabla karo.	Period:SALES|Period:PROFIT|Help:screen_insights|Figure:SALES_MONTH|Compare
 L083	Meri dukan ki sehat kaisi hai?	Status:BOOK|Today|Help:screen_insights
 L084	Kaun sa din sab se zyada bikri hoti hai?	Help:screen_sales_report|Help:screen_insights
-L085	Sab se acha customer kaun hai?	Help:screen_insights|Help:screen_sales_report
+L085	Sab se acha customer kaun hai?	Rank:BEST:null
 L086	Report PDF mein kaise banaun?	Help:screen_sales_report|Help:screen_insights
 L087	Report kisi ko kaise bhejun?	Help:screen_sales_report|Help:screen_insights
 L088	Saal ka hisaab kab tak dekh sakta hun?	Help:faq_data|About
@@ -137,7 +137,7 @@ P034	Aaj ki udhaar sale kitni hai?	Activity|Count:ENTRIES|Today
 P035	Aaj kitna maal udhaar gaya?	Activity|Count:ENTRIES|Today
 P036	Aaj naye udhaar kitne hain?	Activity|Count:ENTRIES|Today
 P037	Aaj kitne logon ne udhaar liya?	Activity|Count:ENTRIES|Today
-P038	Aaj sab se zyada udhaar kis ne liya?	Activity|Count:ENTRIES|Today
+P038	Aaj sab se zyada udhaar kis ne liya?	Rank:MOST_CREDIT:TODAY
 P039	Aaj naqad kitna, udhaar kitna?	Activity|Count:ENTRIES|Today
 P040	Aaj ka udhaar ka total	Activity|Count:ENTRIES|Today
 P041	Aaj kis ne paise diye?	Collected|Status:PLANS|Activity

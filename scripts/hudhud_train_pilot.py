@@ -3,6 +3,10 @@
 
 Design and mapping to the brief and the decisions: docs/training-pilot-code-02dec2026.md. CODE ONLY until G0 is signed: it was built
 and tested on small INVENTED fixtures (scripts/test_hudhud_train_pilot.py); no real data was trained, nothing was generated.
+G0 GATE IN CODE (T1, 4 Dec 2026): `rows`, `train` and `predict` refuse (exit 2) before reading any input unless G0 is signed, as
+scripts/hudhud_g0.py decides (the annotated rollback tag hudhud-g0-30nov2026 at or behind HEAD, made only at the owner's own
+G0 signature, D29; any git failure = not signed). No option, file or environment variable skips it; only this file's tests set
+G0_FIXTURE_RUN_OK on their own imported copy, for their invented fixtures.
 
     python3 -I scripts/hudhud_train_pilot.py rows --out-rows ROWS.tsv (--k2 SIDECAR.tsv ...) (--bank BANK.tsv ...)
         [--measured-dir DIR] [--bank-sources DIR]
@@ -67,7 +71,9 @@ CUSTODY (D12, D25, D32, D36e; mirrors hudhud_testa_eval.py). Refused (exit 2, no
     --dev-only-no-leak-report trains without one: the manifest then says "NOT VALID FOR A GATE" and predict refuses that run;
   * an output folder that already holds another run (another recipe or dataset).
   `predict` refuses BEFORE the input is opened unless: the manifest's SHA-256 is the one given (--expect-manifest-sha256, kept
-  from train's last lines: the pin), the manifest says the run is VALID for a gate with its leak report bound to its rows, every
+  from train's last lines: the pin), the manifest says the run is VALID for a gate with its leak report bound to its rows, its
+  calibration settings are not looser than docs/thresholds-per-field.md (T1, 4 Dec 2026: Test A opens once, D32/D39, and is
+  never spent on a run calibrated below the gate's standard), every
   model and threshold file matches the manifest, and the names list is the run's own. It then reads the input as the evaluator
   does (outside every git repository, one hard link, no link anywhere in its path, `--expect-sha256`), refuses an input whose
   SHA-256 is one of the run's training inputs, and SPENDS it: a marker named by the input's SHA-256 is created (never
@@ -136,6 +142,19 @@ EV = _load("hudhud_testa_eval")          # custody reader, table reader, id rule
 HP = _load("hudhud_predictions")         # the PREDICTIONS.tsv contract (convert, render, verify, write_new)
 RELABEL = _load("hudhud_bank_relabel_check")  # D34 rules 1-5
 VP = _load("hudhud_version_parts")       # D28 version ids of guards and parser
+G0 = _load("hudhud_g0")                  # is G0 signed? (the owner's rule: no training on real data before it)
+# T1 (4 Dec 2026): True only inside this file's own tests (invented fixtures); never from a command line or the environment.
+G0_FIXTURE_RUN_OK = False
+
+
+def require_g0(cmd):
+    """Refuse a command that reads training or exam rows before the owner's G0 signature (scripts/hudhud_g0.py)."""
+    if G0_FIXTURE_RUN_OK:
+        return
+    why = G0.g0_problem(ROOT)
+    if why:
+        raise Refused(f"{cmd}: G0 is not signed ({why}): nothing is read, trained or written before the owner's G0 "
+                      "signature (docs/g0-gate-report-30nov2026.md)")
 
 FORMAT_VERSION = 1
 MAGIC = b"HPLT"
@@ -178,6 +197,10 @@ LEAK_PROTECTED = "protected sets: sealed checked; reserve checked"
 LEAK_CLEAN = "leak check clean"
 MANIFEST_NAME = re.compile(r"(?:models/)?[A-Za-z0-9_.\-]{1,160}")
 HEX64 = re.compile(r"[0-9a-f]{64}")
+# T1 (4 Dec 2026): predict spends an exam only on a run calibrated at least as strictly as DOC_THRESHOLDS. The tests' fixture
+# trains looser on purpose (TIGHT, too few rows for the real limits) and sets this True; never set from the command line.
+LOOSER_RUNS_OK = False
+THRESHOLDS_NOTE = re.compile(r"target_a (\S+), limit_a (\S+), target_c (\S+), limit_c (\S+), min_n (\S+); ")
 SPENT_DIR = None     # M1: None = ~/.hudhud-spent-exams (the tests point it at a temporary folder); never set from the command line
 ROW_ID = re.compile(r"[A-Za-z0-9_.:\-]{1,64}")
 MEANING_WORD = re.compile(r"[a-z][a-z0-9_]{0,40}")
@@ -348,6 +371,11 @@ def read_k2(data, what, counts):
             raise Refused(f"{what}:{n}: id is not an id-like value; it is not echoed")
         if LABEL_BASIS_COLUMN in r:
             basis = r[LABEL_BASIS_COLUMN].strip().casefold()
+            # T1 (4 Dec 2026): the generator now writes the column itself (rule for a hudhud_pairs partner, owner for a frame
+            # row); a pair row that claims another basis, or a frame row that claims a rule, disagrees with its own provenance
+            if (r["bucket"].strip() == "pair") != (basis == "rule"):
+                raise Refused(f"{what}:{n}: label_source disagrees with the row's bucket (a pair partner's label is a rule's, "
+                              "any other K2 row's is not): the row's basis cannot be trusted (D25 a)")
         elif r["bucket"].strip() == "pair":
             basis = "rule"
         elif r["source_kind"].strip() in ("K1", "K2"):
@@ -1163,6 +1191,7 @@ def collect_rows(args, counts):
 def rows_run(args):
     """`rows`: write the leak-gate additions file of the exact rows `train` would use (C2). Never overwrites; mode 0600; outside
     every git repository or under the repository's build/ (it holds sentences: never a tracked file)."""
+    require_g0("rows")
     out = Path(os.path.abspath(os.path.expanduser(args.out_rows)))
     why = path_problem(out)
     if why:
@@ -1189,6 +1218,7 @@ def rows_run(args):
 
 
 def train_run(args):
+    require_g0("train")
     if np is None:
         raise Refused("numpy is not installed (the PC pack's Python has it; CI needs `pip install numpy`)")
     counts = Counter()
@@ -1599,6 +1629,29 @@ def gate_valid(rows):
     return None
 
 
+def thresholds_problem(rows):
+    """None when the manifest names the run's calibration settings once and none is looser than docs/thresholds-per-field.md's
+    (DOC_THRESHOLDS); else the reason (T1, 4 Dec 2026). The settings are read from their numbers, not from the note's words, and a
+    manifest without them is refused (fail closed)."""
+    lines = [r for r in rows if r[0] == "run" and r[1] == "thresholds"]
+    if len(lines) != 1:
+        return "the manifest does not name the run's calibration settings once"
+    m = THRESHOLDS_NOTE.match(lines[0][4])
+    if not m:
+        return "the manifest's calibration settings cannot be read"
+    try:
+        cfg = dict(zip(("target_a", "limit_a", "target_c", "limit_c", "min_n"), (float(x) for x in m.groups())))
+    except ValueError:
+        return "the manifest's calibration settings cannot be read"
+    if not all(math.isfinite(v) for v in cfg.values()):
+        return "the manifest's calibration settings cannot be read"
+    loose = looser_than_doc(cfg)
+    if loose and not LOOSER_RUNS_OK:
+        return ("the run was calibrated looser than docs/thresholds-per-field.md in " + ", ".join(loose)
+                + " (a dev run; retrain at the doc's targets and limits)")
+    return None
+
+
 def verify_file(run_dir, name, want):
     """The bytes of the run's file [name] when its SHA-256 is the manifest's; read with the custody checks (no link, one name)."""
     data = read_input(run_dir / name, name, measured_ok=True)
@@ -1667,6 +1720,7 @@ def spend(in_hash, note):
 
 
 def predict_run(args):
+    require_g0("predict")
     if np is None:
         raise Refused("numpy is not installed")
     if args.side_vocab not in SIDE_VOCABS:
@@ -1680,6 +1734,9 @@ def predict_run(args):
     why = gate_valid(man)
     if why:
         raise Refused(f"{why}: predict never spends an exam on it; train with a leak report bound to the rows")
+    why = thresholds_problem(man)
+    if why:
+        raise Refused(f"{why}: predict never spends an exam on it")
     trained_inputs = {r[3] for r in man if r[0] in ("input", "leak-report")} | \
         {r[3] for r in man if r[0] == "run" and r[1] == "rows file"}
     roles = ("teacher", "student") if args.role == "both" else (args.role,)

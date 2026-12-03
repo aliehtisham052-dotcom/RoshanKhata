@@ -482,3 +482,15 @@ Decisions taken while building and fixing (Claude, under the delegation; the own
 Not built (and why): the section 4b measured-set check inside the generator (it would open the measured sets, against T8; `gate --leak-only` does it), the step-6 stop rule (needs the sealed set),
 `--names literal`, K7b script-mismatch copies. Real first run (P1, after G0): on the owner's PC with the owner's K1 frames, the commands the generator prints.
 
+
+### 13b. Status 4 Dec 2026 (agent T1)
+
+- **label_source per row: BUILT.** The sidecar's last column `label_source` is `rule` for a hudhud_pairs partner and `owner` for
+  every frame row (`label_source_of`, the same fact as the class's `label=` token); self-test t15 holds the two equal. The trainer
+  refuses a cell that disagrees with the row's bucket (BC-693).
+- **Section 4b measured-set check inside the generator: SUPERSEDED** by TODO-1: `gate --leak-only` checks bank and non-bank rows
+  with one function, and the generator never opens the measured sets (T8).
+- **Step-6 stop rule (more than 0.5% near: stop): SUPERSEDED by a stricter rule.** `gate --leak-only` exits 1 on ANY
+  near-duplicate of a measured, sealed or reserve sentence, and the pilot trainer refuses a leak report whose near count is not 0
+  (C1, docs/training-pilot-code-02dec2026.md section 9). The 0.5% figure is no longer a threshold anywhere.
+- Still not built: `--names literal`, K7b script-mismatch copies (the Urdu-script / Devanagari scope is the owner's question).

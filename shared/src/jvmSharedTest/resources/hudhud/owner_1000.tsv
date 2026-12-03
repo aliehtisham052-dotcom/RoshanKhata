@@ -167,7 +167,7 @@ K0164	Aaj ki udhaar sale kitni hai	9	Activity|Today|Count:ENTRIES:TODAY
 K0165	Aaj kitna maal udhaar gaya	9	Activity|Today|Count:ENTRIES:TODAY
 K0166	Aaj naye udhaar kitne hain	9	Activity|Today|Count:ENTRIES:TODAY
 K0167	Aaj kitne logon ne udhaar liya	9	Activity|Today|Count:ENTRIES:TODAY
-K0168	Aaj sab se zyada udhaar kis ne liya	9	Activity|Today|Count:ENTRIES:TODAY
+K0168	Aaj sab se zyada udhaar kis ne liya	9	Rank:MOST_CREDIT:TODAY
 K0169	Aaj ka udhaar ka total	9	Activity|Today|Count:ENTRIES:TODAY
 K0170	Aaj udhaar ki list dikhao	9	Activity|Today|Count:ENTRIES:TODAY
 K0171	Aaj kis kis ko maal chhoda	9	Activity|Today|Count:ENTRIES:TODAY
@@ -184,7 +184,7 @@ K0181	Is hafte kis ne udhaar liya	10	Help:screen_seasons|Activity|Figure:WHO_OWE
 K0182	Is mahine kis kis ne udhaar liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
 K0183	Kal kis ko udhaar diya tha	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
 K0184	Pichle hafte kis ne maal udhaar liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
-K0185	Sab se zyada udhaar is mahine kis ne liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
+K0185	Sab se zyada udhaar is mahine kis ne liya	10	Rank:MOST_CREDIT:THIS_MONTH
 K0186	Naye customers jinhon ne udhaar liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
 K0187	Kis ne pehli dafa udhaar liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
 K0188	Aaj kal kis ka udhaar barh raha hai	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
@@ -195,7 +195,7 @@ K0192	Kis ko udhaar band karna chahiye	10	Help:screen_seasons|Activity|Figure:WH
 K0193	Kis ne limit se zyada udhaar liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
 K0194	Udhaar lene wale customers ki list	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
 K0195	Pichle 7 din mein kis kis ne udhaar liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
-K0196	Is season mein sab se zyada udhaar kis ne liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
+K0196	Is season mein sab se zyada udhaar kis ne liya	10	Rank:MOST_CREDIT:null
 K0197	Kis ne bina paise ke maal liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
 K0198	Kitne logon ne is mahine udhaar liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
 K0199	Kis ne aaj tak udhaar nahi liya	10	Help:screen_seasons|Activity|Figure:WHO_OWES_MOST|Help:screen_khata
@@ -233,7 +233,7 @@ K0230	Is season mein kitni recovery hui	12	Help:screen_seasons|Collected|Activit
 K0231	Kis ne payment dene ka wada tora	12	Help:screen_seasons|Collected|Activity|Figure:NOT_PAID|WhenPays|NeedName:LAST_PAYMENT|NeedName:PROMISE|Help:intro_radar
 K0232	Kis ne payment kam di	12	Help:screen_seasons|Collected|Activity|Figure:NOT_PAID|WhenPays|NeedName:LAST_PAYMENT|NeedName:PROMISE|Help:intro_radar
 K0233	Sab se achha payment dene wala kaun hai	12	Help:screen_seasons|Collected|Activity|Figure:NOT_PAID|WhenPays|NeedName:LAST_PAYMENT|NeedName:PROMISE|Help:intro_radar
-K0234	Kaun hamesha waqt par paise deta hai	12	Help:screen_seasons|Collected|Activity|Figure:NOT_PAID|WhenPays|NeedName:LAST_PAYMENT|NeedName:PROMISE|Help:intro_radar
+K0234	Kaun hamesha waqt par paise deta hai	12	Rank:QUICKEST_PAYER:null
 K0235	Kis ne is mahine ek paisa nahi diya	12	Help:screen_seasons|Collected|Activity|Figure:NOT_PAID|WhenPays|NeedName:LAST_PAYMENT|NeedName:PROMISE|Help:intro_radar
 K0236	Pichle 30 din mein kitni wasooli hui	12	Help:screen_seasons|Collected|Activity|Figure:NOT_PAID|WhenPays|NeedName:LAST_PAYMENT|NeedName:PROMISE|Help:intro_radar
 K0237	Is saal ki kul wasooli	12	Help:screen_seasons|Collected|Activity|Figure:NOT_PAID|WhenPays|NeedName:LAST_PAYMENT|NeedName:PROMISE|Help:intro_radar
@@ -356,8 +356,8 @@ K0353	Kis ke paas mera sab se zyada paisa hai	18	Figure:WHO_OWES_MOST|Figure:TO_
 K0354	Bade baqayadar dikhao	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
 K0355	Sab se zyada udhaar wala gaon kaun sa hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
 K0356	Sab se zyada len den kis ke saath hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
-K0357	Mere sab se bade customers kaun hain	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
-K0358	Sab se zyada maal kis ne liya	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
+K0357	Mere sab se bade customers kaun hain	18	Rank:BIGGEST_BUYER:null
+K0358	Sab se zyada maal kis ne liya	18	Rank:BIGGEST_BUYER:null
 K0359	Kis ka udhaar barhta hi ja raha hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
 K0360	Kaun sa customer sab se bhaari hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
 K0361	Kis ka udhaar sab se purana hai	19	Figure:NOT_PAID|Help:screen_aging|Help:intro_followup|WhenPays|NeedName

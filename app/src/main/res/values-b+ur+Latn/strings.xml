@@ -4998,4 +4998,34 @@
     <string name="phone_pack_copy">Text copy karein</string>
     <string name="phone_pack_copied">Copy ho gaya</string>
     <string name="phone_pack_done">Mukammal. Text copy karein dabayein aur chat mein paste karein.</string>
+    <!-- Hudhud round 4 (4 Dec 2026): rankings D57/D59 and counts D61 -->
+    <string name="hudhud_rank_quick">Sab se jaldi adaigi</string>
+    <string name="hudhud_rank_quick_row">Ausatan %1$s din · %2$d adaigiyan</string>
+    <string name="hudhud_rank_quick_note">Har udhaar se us ki adaigi tak ke din, pehle purana udhaar, har gahak ki aakhri %1$d poori adaigiyon par.</string>
+    <string name="hudhud_rank_quick_few">Abhi itni adaigiyan nahi ke bataya ja sake: har gahak ki kam az kam %1$d udhaar poore wapas aane chahiye.</string>
+    <string name="hudhud_rank_best">Sab se achay gahak</string>
+    <string name="hudhud_rank_best_note">Khareede gaye maal se, sirf waqt par dene walon mein. Nikale gaye, 30 din se zyada ka baqaya aur 30 din se koi adaigi nahi: %1$d.</string>
+    <string name="hudhud_rank_biggest">Sab se baray khareedar</string>
+    <string name="hudhud_rank_credit">Sab se zyada udhaar liya</string>
+    <string name="hudhud_rank_active">Sab se zyada len den wale gahak</string>
+    <string name="hudhud_rank_item">%1$s sab se zyada kis ne liya</string>
+    <string name="hudhud_rank_items_row">%1$d cheezein</string>
+    <string name="hudhud_rank_dealings_row">%1$d len den</string>
+    <string name="hudhud_rank_other_units">%1$s mein bhi bika: jama nahi kiya.</string>
+    <string name="hudhud_rank_none">In dinon mein gahakon ko koi bikri nahi.</string>
+    <string name="hudhud_rank_credit_only">Sirf udhaar: jo usi waqt ada nahi hua.</string>
+    <string name="hudhud_rank_rabi">Rabi season, %1$s se %2$s</string>
+    <string name="hudhud_rank_kharif">Kharif season, %1$s se %2$s</string>
+    <string name="hudhud_tally_to_get">Jin gahakon se lene hain</string>
+    <string name="hudhud_tally_zero">Jin gahakon ka hisaab barabar hai</string>
+    <string name="hudhud_tally_of_all">Kul %1$d gahakon mein se (supplier alag, recycle bin shamil nahi)</string>
+    <string name="hudhud_tally_ahead">Advance diya hua</string>
+    <string name="hudhud_tally_in_stock">Stock mein maal</string>
+    <string name="hudhud_tally_listed">Kul darj</string>
+    <string name="hudhud_tally_out">Khatam</string>
+    <string name="hudhud_tally_companies">Stock mein companiyan</string>
+    <string name="hudhud_tally_no_company">Company darj nahi</string>
+    <string name="hudhud_tally_pesticides">Dawaiyan (pesticide)</string>
+    <string name="hudhud_tally_no_category">Category darj nahi</string>
+    <string name="hudhud_tally_unknown">Stock maloom nahi (do unit)</string>
 </resources>

@@ -841,9 +841,14 @@ object AnswerFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         return when (thing) {
             Hudhud.Thing.CUSTOMERS -> {
+                // Customers only, the recycle bin not counted (D61); how many owe, are settled or paid ahead is a shop figure
+                // behind REPORTS (D46: a cashier is told only the asked customer's balance).
                 val all = parties.filter { it.isCustomer }
-                val owe = all.count { Money.isPositive(it.balance) }
-                counted(c, W.hudhud_t_customers, null, all.size, listOf(line(c.getString(W.you_will_get), n(owe))), ScreenId.KHATA)
+                val k = HudhudRanks.customerCounts(all.map { it.balance })
+                counted(c, W.hudhud_t_customers, null, all.size,
+                    if (!reports()) emptyList()
+                    else listOf(line(c.getString(W.you_will_get), n(k.toGet)), line(c, W.settled, n(k.zero)), line(c, W.hudhud_tally_ahead, n(k.ahead))),
+                    ScreenId.KHATA)
             }
             Hudhud.Thing.SUPPLIERS -> {
                 val all = parties.filter { !it.isCustomer }
@@ -853,8 +858,14 @@ object AnswerFacts {
             Hudhud.Thing.PRODUCTS -> {
                 // Not caught (stage 7, F2): no low-stock line must never mean "nothing is low" for "the read failed".
                 val v = Valuation.compute(dao)
-                val count = dao.productsOnce().size
-                counted(c, W.tile_products, null, count, listOfNotNull(v.low.size.takeIf { it > 0 }?.let { line(c, W.hudhud_t_low, n(it)) }),
+                // In stock first, the catalogue beside (D61: "180 cheezein stock mein hain, kul 240 darj, 60 khatam"); a shelf the
+                // book cannot state (two units it cannot convert) is said apart, never counted as in stock or as out.
+                val listed = dao.productsOnce().map { it.id }.toSet()
+                val k = HudhudRanks.stockCounts(listed, v.rows.map { HudhudRanks.Shelf(it.productId, it.onHand) })
+                counted(c, W.hudhud_tally_in_stock, null, k.inStock,
+                    listOfNotNull(line(c, W.hudhud_tally_listed, n(k.listed)), line(c, W.hudhud_tally_out, n(k.out)),
+                        k.unknown.takeIf { it > 0 }?.let { line(c, W.hudhud_tally_unknown, n(it)) },
+                        v.low.size.takeIf { it > 0 }?.let { line(c, W.hudhud_t_low, n(it)) }),
                     ScreenId.PRODUCTS)
             }
             // Staff is the owner's screen (STAFF): who works here is his to know, not a cashier's or a manager's.
@@ -939,6 +950,165 @@ object AnswerFacts {
         }
         return AnswerCard(Mood.CALM, label = label, figure = n(count), lines = lines, rows = rows, open = open)
     }
+
+    // ------------------------------------------------------------------------------------------------ round 4: rankings and counts
+
+    /**
+     * The days a ranking reads (4 Dec 2026, D51/D55): the span said, else this season — Rabi 1 Oct-31 Mar, Kharif 1 Apr-30 Sep, from
+     * its first day to today ([HudhudRanks.season]) — with the line that names its dates, so no ranking is read without its days.
+     */
+    private fun rankDays(c: AnswerEnv, window: VoiceQuestion.Window?): Pair<Pair<Long, Long>, String> {
+        if (window != null) {
+            val (from, to) = Hudhud.span(window, c.now())
+            val last = minOf(to, c.now()) - 1
+            return (from to to) to (c.getString(AnswerBook.windowWord(window)) + ": " +
+                Format.isolate(Format.dateOnly(from)) + " – " + Format.isolate(Format.dateOnly(maxOf(from, last))))
+        }
+        val s = HudhudRanks.season(c.now())
+        val words = c.getString(if (s.rabi) W.hudhud_rank_rabi else W.hudhud_rank_kharif,
+            Format.isolate(Format.dateOnly(s.from)), Format.isolate(Format.dateOnly(minOf(s.to - 1, c.now()))))
+        return (s.from to s.to) to words
+    }
+
+    /** A party's lines as [HudhudRanks] reads them. */
+    private fun movesOf(points: List<LedgerPoint>): List<HudhudRanks.Move> = points.map {
+        HudhudRanks.Move(it.id, it.partyId, it.timestamp, it.amount, it.isGiven, it.pairedEntryId, it.isOpening)
+    }
+
+    /** Each customer's credits paid back (days each took), as the Payment Radar reads his lines ([PaymentRadar.book]). */
+    private fun repaidOf(points: List<LedgerPoint>): Map<Long, List<Int>> =
+        points.groupBy { it.partyId }.mapValues { (_, rows) -> PaymentRadar.book(rows).repaidDays }
+
+    /** "4.5 days on average · 6 paid back", or null when he has too few credits paid back to say. */
+    private fun paceLine(c: AnswerEnv, repaid: List<Int>?): String? {
+        val p = HudhudRanks.quickest(mapOf(0L to repaid.orEmpty())).firstOrNull() ?: return null
+        return c.getString(W.hudhud_rank_quick_row, HudhudRanks.days(p.avgDays), p.counted)
+    }
+
+    /**
+     * Who ranks first among the customers (4 Dec 2026, the owner's D57 and D59, Owner Set cards 33 and 35; [VoiceQuestion.rankOf]).
+     * Shop figures behind REPORTS (D46: a cashier sees only the asked customer's balance). The top [HudhudRanks.TOP], each with his
+     * figures, and the days named. Reads only.
+     */
+    suspend fun rank(
+        c: AnswerEnv, dao: KhataDao, q: VoiceQuestion.Rank, goods: List<Long>, parties: List<PartyWithBalance>
+    ): AnswerCard {
+        val products = if (q.by == VoiceQuestion.RankBy.ONE_ITEM) dao.productsOnce().filter { it.id in goods } else emptyList()
+        val label = when (q.by) {
+            VoiceQuestion.RankBy.QUICKEST_PAYER -> c.getString(W.hudhud_rank_quick)
+            VoiceQuestion.RankBy.BEST -> c.getString(W.hudhud_rank_best)
+            VoiceQuestion.RankBy.BIGGEST_BUYER, VoiceQuestion.RankBy.MOST_ITEMS -> c.getString(W.hudhud_rank_biggest)
+            VoiceQuestion.RankBy.MOST_ACTIVE -> c.getString(W.hudhud_rank_active)
+            VoiceQuestion.RankBy.MOST_CREDIT -> c.getString(W.hudhud_rank_credit)
+            VoiceQuestion.RankBy.ONE_ITEM -> c.getString(W.hudhud_rank_item, Format.isolate(products.firstOrNull()?.name ?: ""))
+        }
+        if (!reports()) return ownerOnly(c, label)
+        val names = parties.filter { it.isCustomer }.associateBy { it.id }
+        fun nameOf(id: Long) = names[id]?.name
+        val now = c.now()
+        if (q.by == VoiceQuestion.RankBy.QUICKEST_PAYER) {
+            // His habit over his whole book: no span is read (the newest credits paid back are his pace now).
+            val points = LedgerLines.of(dao, names.keys.toList())
+            val paces = HudhudRanks.quickest(repaidOf(points)).filter { names.containsKey(it.id) }.take(HudhudRanks.TOP)
+            val note = c.getString(W.hudhud_rank_quick_note, HudhudRanks.RECENT)
+            if (paces.isEmpty()) {
+                return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_rank_quick_few, HudhudRanks.MIN_PAID_BACK), note),
+                    open = ScreenId.FOLLOW_UP)
+            }
+            return AnswerCard(Mood.GOOD, label = label, figure = nameOf(paces.first().id),
+                rows = paces.map { p -> Row(p.id, nameOf(p.id) ?: "", c.getString(W.hudhud_rank_quick_row, HudhudRanks.days(p.avgDays), p.counted), null) },
+                lines = listOf(note), open = ScreenId.FOLLOW_UP)
+        }
+        val (span, daysLine) = rankDays(c, q.window)
+        val (from, to) = span
+        if (q.by == VoiceQuestion.RankBy.MOST_ACTIVE) {
+            val points = LedgerLines.of(dao, names.keys.toList())
+            val top = HudhudRanks.active(movesOf(points), from, minOf(to, now + 1)).filter { names.containsKey(it.first) }.take(HudhudRanks.TOP)
+            if (top.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = listOf(daysLine, c.getString(W.hudhud_rank_none)), open = ScreenId.KHATA)
+            return AnswerCard(Mood.GOOD, label = label, figure = nameOf(top.first().first),
+                rows = top.map { (id, n) -> Row(id, nameOf(id) ?: "", c.getString(W.hudhud_rank_dealings_row, n), null) },
+                lines = listOf(daysLine), open = ScreenId.KHATA)
+        }
+        val lines = dao.customerSaleLinesBetween(from, to).filter { names.containsKey(it.partyId) }
+        val creditOnly = q.credit || q.by == VoiceQuestion.RankBy.MOST_CREDIT
+        val notes = listOfNotNull(daysLine, if (creditOnly) c.getString(W.hudhud_rank_credit_only) else null)
+        if (q.by == VoiceQuestion.RankBy.ONE_ITEM) {
+            val r = HudhudRanks.byItem(lines, goods.toSet(), products.firstOrNull()?.defaultUnit, creditOnly)
+            if (r.rows.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = notes + c.getString(W.hudhud_rank_none), open = ScreenId.PRODUCTS)
+            val other = if (r.otherUnits.isEmpty()) null
+                else c.getString(W.hudhud_rank_other_units, r.otherUnits.joinToString(", ") { UnitWords.label(it) })
+            val top = r.rows.take(HudhudRanks.TOP)
+            return AnswerCard(Mood.GOOD, label = label, figure = nameOf(top.first().id),
+                rows = top.map { b -> Row(b.id, nameOf(b.id) ?: "", Format.qty(b.qty, r.unit), b.value?.let { AnswerBook.money(it) }) },
+                lines = notes + listOfNotNull(other), open = ScreenId.PRODUCTS, money = true)
+        }
+        val buyers = HudhudRanks.buyers(lines, creditOnly)
+        if (q.by == VoiceQuestion.RankBy.BEST) {
+            // Buying AND paying on time (D57): anyone owing over 30 days with no payment in 30 (D49) is left out of the top; each one's
+            // pace is said beside his goods.
+            val points = LedgerLines.of(dao, buyers.map { it.id })
+            val best = HudhudRanks.best(buyers, HudhudRanks.unpaidLong(movesOf(points), now))
+            val repaid = repaidOf(points)
+            val top = best.rows.take(HudhudRanks.TOP)
+            val left = c.getString(W.hudhud_rank_best_note, best.leftOut)
+            if (top.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = notes + c.getString(W.hudhud_rank_none) + left, open = ScreenId.KHATA)
+            return AnswerCard(Mood.GOOD, label = label, figure = nameOf(top.first().id),
+                rows = top.map { b -> Row(b.id, nameOf(b.id) ?: "", AnswerBook.money(b.value),
+                    listOfNotNull(c.getString(W.hudhud_rank_items_row, b.items), paceLine(c, repaid[b.id])).joinToString(" · ")) },
+                lines = notes + left, open = ScreenId.KHATA, money = true)
+        }
+        val top = buyers.take(HudhudRanks.TOP)
+        if (top.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = notes + c.getString(W.hudhud_rank_none), open = ScreenId.INSIGHTS)
+        return AnswerCard(Mood.GOOD, label = label, figure = nameOf(top.first().id),
+            rows = top.map { b -> Row(b.id, nameOf(b.id) ?: "", AnswerBook.money(b.value), c.getString(W.hudhud_rank_items_row, b.items)) },
+            lines = notes, open = ScreenId.INSIGHTS, money = true)
+    }
+
+    /**
+     * A count of people or products (4 Dec 2026, the owner's D61; [VoiceQuestion.tallyOf]) — never rupees. Customers only (suppliers
+     * apart, the recycle bin not counted: [parties] are the live ones); the balance counts behind REPORTS (D46), the goods' counts
+     * open as the Products page is. Reads only.
+     */
+    suspend fun tally(c: AnswerEnv, dao: KhataDao, q: VoiceQuestion.Tally, goods: List<Long>, parties: List<PartyWithBalance>): AnswerCard =
+        when (q.of) {
+            VoiceQuestion.TallyOf.CUSTOMERS_TO_GET, VoiceQuestion.TallyOf.CUSTOMERS_ZERO -> {
+                val toGet = q.of == VoiceQuestion.TallyOf.CUSTOMERS_TO_GET
+                val label = c.getString(if (toGet) W.hudhud_tally_to_get else W.hudhud_tally_zero)
+                if (!reports()) ownerOnly(c, label)
+                else {
+                    val k = HudhudRanks.customerCounts(parties.filter { it.isCustomer }.map { it.balance })
+                    val count = if (toGet) k.toGet else k.zero
+                    counted(c, if (toGet) W.hudhud_tally_to_get else W.hudhud_tally_zero, null, count,
+                        listOf(c.getString(W.hudhud_tally_of_all, k.all),
+                            if (toGet) line(c, W.hudhud_tally_zero, n(k.zero)) else line(c, W.hudhud_tally_to_get, n(k.toGet)),
+                            line(c, W.hudhud_tally_ahead, n(k.ahead))), ScreenId.KHATA)
+                }
+            }
+            VoiceQuestion.TallyOf.COMPANIES -> {
+                val all = dao.productsOnce()
+                val asked = if (goods.isEmpty()) all else all.filter { it.id in goods }
+                val shelves = Stock.of(dao).map { HudhudRanks.Shelf(it.productId, it.onHand) }
+                val held = HudhudRanks.heldIds(shelves)
+                val inStock = asked.filter { it.id in held }
+                val k = HudhudRanks.companies(inStock.map { it.id to it.company })
+                val title = if (goods.isEmpty()) c.getString(W.hudhud_tally_companies)
+                    else c.getString(W.hudhud_tally_companies) + " · " + Format.isolate(asked.firstOrNull()?.name ?: "")
+                AnswerCard(Mood.CALM, label = title, figure = n(k.names.size),
+                    lines = listOfNotNull(k.names.takeIf { it.isNotEmpty() }?.joinToString(", ") { Format.isolate(it) },
+                        k.noCompany.takeIf { it > 0 }?.let { line(c, W.hudhud_tally_no_company, n(it)) },
+                        line(c, W.hudhud_tally_in_stock, n(inStock.size))),
+                    open = ScreenId.PRODUCTS)
+            }
+            VoiceQuestion.TallyOf.PESTICIDES -> {
+                val all = dao.productsOnce()
+                val k = HudhudRanks.pesticides(all.map { it.category to it.productType })
+                val ids = all.filter { HudhudRanks.isPesticide(it.category) || HudhudRanks.isPesticide(it.productType) }.map { it.id }.toSet()
+                val s = HudhudRanks.stockCounts(ids, Stock.of(dao).map { HudhudRanks.Shelf(it.productId, it.onHand) })
+                counted(c, W.hudhud_tally_pesticides, null, k.count,
+                    listOfNotNull(line(c, W.hudhud_tally_in_stock, n(s.inStock)), line(c, W.hudhud_tally_out, n(s.out)),
+                        k.uncategorised.takeIf { it > 0 }?.let { line(c, W.hudhud_tally_no_category, n(it)) }), ScreenId.PRODUCTS)
+            }
+        }
 
     // ------------------------------------------------------------------------------------------------ the pages
 

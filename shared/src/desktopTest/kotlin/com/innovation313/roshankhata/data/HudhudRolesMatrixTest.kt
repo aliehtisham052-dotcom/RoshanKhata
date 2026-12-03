@@ -227,6 +227,8 @@ class HudhudRolesMatrixTest {
         a += Hudhud.Ask.Compare(Hudhud.Ask.Period(Hudhud.Measure.SALES, today), Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.YESTERDAY))
         Hudhud.WhyOf.values().forEach { a += Hudhud.Ask.Why(it, today, down = true) }
         a += Hudhud.Ask.Trend(VoiceQuestion.Window.THIS_MONTH)
+        a += Hudhud.Ask.Rank(VoiceQuestion.Rank(VoiceQuestion.RankBy.BEST))
+        a += Hudhud.Ask.Tally(VoiceQuestion.Tally(VoiceQuestion.TallyOf.CUSTOMERS_TO_GET))
         Hudhud.AdviseOf.values().forEach { a += Hudhud.Ask.Advise(it) }
         a += Hudhud.Ask.Took(ali, listOf(ids.urea))
         a += Hudhud.Ask.NoHistory

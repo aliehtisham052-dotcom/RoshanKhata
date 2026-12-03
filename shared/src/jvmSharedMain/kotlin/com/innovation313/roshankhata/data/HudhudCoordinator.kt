@@ -55,7 +55,7 @@ object HudhudCoordinator {
         W.hudhud_count_none, W.hudhud_counter_none, W.hudhud_cover_no_sales, W.hudhud_deliveries_none,
         W.hudhud_limit_none, W.hudhud_no_payment, W.hudhud_no_phone, W.hudhud_none_yet, W.hudhud_note_none,
         W.hudhud_note_nobody, W.hudhud_plan_none_for, W.hudhud_plans_closed_none, W.hudhud_price_none,
-        W.hudhud_product_fields_none, W.hudhud_promise_none, W.hudhud_rates_none, W.hudhud_returns_none,
+        W.hudhud_product_fields_none, W.hudhud_promise_none, W.hudhud_rates_none, W.hudhud_returns_none, W.hudhud_rank_none,
         W.hudhud_scheme_none, W.hudhud_sold_none, W.hudhud_staff_paid_none, W.hudhud_took_none, W.hudhud_took_none_span,
         W.hudhud_top_goods_none, W.hudhud_trend_none, W.hudhud_v_again_none, W.insights_profit_none, W.party_no_entries,
         W.po_none, W.schemes_empty, W.staff_none, W.no_products, W.voice_no_party, W.cf_empty
@@ -73,7 +73,9 @@ object HudhudCoordinator {
         W.hudhud_no_phone_short, W.hudhud_l_no_reason, W.hudhud_l_off, W.hudhud_auto_off, W.hudhud_not_set,
         W.seal_choice_none, W.staff_role_none, W.stock_no_movement, W.plan_next_due_none, W.hudhud_v_off, W.vq_not_paid,
         W.vq_not_paid_body, W.hudhud_why_no_cost, W.hudhud_why_not_down, W.hudhud_why_not_up, W.hudhud_why_only_book,
-        W.hudhud_trend_from_nothing, W.hudhud_t_written_off, W.pos_round_off, W.hudhud_kn_no_figure, W.hudhud_credit_not_late
+        W.hudhud_trend_from_nothing, W.hudhud_t_written_off, W.pos_round_off, W.hudhud_kn_no_figure, W.hudhud_credit_not_late,
+        // Round 4 (4 Dec 2026): a count's line beside its figure, never the whole answer.
+        W.hudhud_tally_no_category, W.hudhud_tally_no_company
     )
 
     /**
@@ -126,7 +128,7 @@ object HudhudCoordinator {
             is Hudhud.Ask.Cashbook, is Hudhud.Ask.Returns, is Hudhud.Ask.Counter, is Hudhud.Ask.Act, is Hudhud.Ask.Voice,
             is Hudhud.Ask.TopGoods, Hudhud.Ask.Qarz, Hudhud.Ask.Automations, is Hudhud.Ask.Paper, is Hudhud.Ask.Look,
             is Hudhud.Ask.LookDone, is Hudhud.Ask.OnDays, is Hudhud.Ask.Both, is Hudhud.Ask.Compare, is Hudhud.Ask.Why,
-            is Hudhud.Ask.Took, is Hudhud.Ask.Trend -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
+            is Hudhud.Ask.Took, is Hudhud.Ask.Trend, is Hudhud.Ask.Rank, is Hudhud.Ask.Tally -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
             // More credit with nobody named (Marhala 10): he asks whose, as for any fact of somebody's.
             is Hudhud.Ask.Advise -> if (ask.of == Hudhud.AdviseOf.MORE_CREDIT && ask.ids.isEmpty()) Verdict(Outcome.CLARIFY, "whose")
                 else byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }

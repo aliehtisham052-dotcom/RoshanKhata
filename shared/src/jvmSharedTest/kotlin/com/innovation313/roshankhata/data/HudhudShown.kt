@@ -14,6 +14,9 @@ object HudhudShown {
         is Hudhud.Ask.Help -> "Help:" + a.key
         is Hudhud.Ask.Figure -> "Figure:" + a.kind
         is Hudhud.Ask.Count -> "Count:" + a.thing + ":" + a.window
+        // Round 4 (4 Dec 2026): a ranking says its measure and days, a count its kind, so a gold row holds the meaning, not only the kind.
+        is Hudhud.Ask.Rank -> "Rank:" + a.q.by + ":" + a.q.window
+        is Hudhud.Ask.Tally -> "Tally:" + a.q.of
         is Hudhud.Ask.Status -> "Status:" + a.of
         is Hudhud.Ask.Person -> "Person:" + a.facet
         is Hudhud.Ask.Goods -> "Goods:" + a.facet

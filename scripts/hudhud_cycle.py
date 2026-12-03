@@ -645,6 +645,11 @@ def apply(argv):
     if sha(state["additions_file"]) != state["additions_sha"]:
         print("apply: refused: the additions file changed after the run (run the cycle again)")
         return 1
+    # T1 (4 Dec 2026): a learnt sense never reaches the bank or sense.bin before the owner's G0 signature (scripts/hudhud_g0.py)
+    why = g0_problem()
+    if why:
+        print(f"apply: refused: G0 is not signed ({why}); nothing was written")
+        return 1
     today = date.today().isoformat()
     cycle = state["additions_sha"][:12]
     for n, lang, meaning, text, source, cls in state["rows"]:
@@ -691,13 +696,33 @@ def claude_input_count(argv):
     return 0
 
 
+# T1 (4 Dec 2026): True only inside the tests' own imported copy (invented fixtures); never from a command line or environment.
+G0_FIXTURE_RUN_OK = False
+
+
+def g0_problem():
+    """None when the owner has signed G0 for this checkout (scripts/hudhud_g0.py: the annotated rollback tag at or behind HEAD)."""
+    return None if G0_FIXTURE_RUN_OK else _load("hudhud_g0").g0_problem(ROOT)
+
+
+def g0_check(argv):
+    """`g0-check`: exit 0 when G0 is signed, else 2 with the reason. hudhud_cycle.sh calls it before it compiles and learns a
+    candidate (the learning is a training run on the real bank: the owner's rule allows none before G0); --self-test never does."""
+    why = g0_problem()
+    if why:
+        print(f"G0 NOT SIGNED: {why}. The cycle does not learn before the owner's G0 signature (its gate and leak checks still run).")
+        return 2
+    print("G0 SIGNED")
+    return 0
+
+
 def main(argv):
     if not argv:
         print(__doc__)
         return 2
     cmd, rest = argv[0], argv[1:]
     return {"gate": gate, "verdict": verdict, "apply": apply, "ledger-check": ledger_check,
-            "claude-input-count": claude_input_count}.get(
+            "claude-input-count": claude_input_count, "g0-check": g0_check}.get(
         cmd, lambda _: (print(f"unknown command {cmd}"), 2)[1])(rest)
 
 

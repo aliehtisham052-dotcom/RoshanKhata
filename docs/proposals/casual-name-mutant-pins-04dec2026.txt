@@ -1,0 +1,47 @@
+PROPOSAL (T1, 4 Dec 2026) - never compiled here. For H1 (the only agent allowed near Hudhud*Test casual-name files this round).
+
+Subject: the six planted bugs of the casual-name review (809f155) that no test killed: R2, R6, R8, R9, R10, R11
+(/home/claude/work/review-casual/REPORT.md, mutants.txt; the edits are in /home/claude/work/review-casual/bin/muts.sh lines 5-14).
+
+Already DONE since the review (do not redo): D44.3 pins, the Urdu-script greeting, "bas ghafoor 900", the voice-entry
+nameWords case - all in HudhudFrontDoorF17Test / VoiceEntryTalkWordsTest (9c3fe28, 822d438).
+
+Step 1 (measure first, after round 4 lands): re-run the review's mutant script against the CURRENT test set, one mutant per
+build, exactly as the review did:
+    bash /home/claude/work/review-casual/bin/muts.sh        # builds a copy per mutant with bin/build.sh and runs the tests
+Add HudhudFrontDoorF17Test.kt and VoiceEntryTalkWordsTest.kt to the test files the runner compiles (they were written after the
+review and may already kill some of the six). Only the survivors need a pin.
+
+Step 2 (for each survivor, find a sentence that the mutant reads differently, then pin the HEAD reading):
+The review's probe found 0 changed readings on 870 sentences for R2, R6, R8, R10, R11 and 2 for R9. A mutant that changes no
+reading on a wide probe may be equivalent; say so in the test file's header rather than invent a pin. Candidate sentences to probe
+(invented names only, the test books of HudhudCasualNameTest / HudhudFrontDoorF17Test):
+
+R2  whole word across scripts (`prepared(names).whole(w) || meetsAcrossScripts(w, names)` -> without the cross-script half):
+    a book with "Rafique" in Latin; inputs "سلام رفیق" (lang ur), "शुक्रिया रफ़ीक" (lang hi), and the control "سلام دوست".
+    Expected at HEAD: the first two open Rafique's account (D44.2) or read thanks (D44.4) as HudhudFrontDoorF17Test lines ~249-258
+    already say; the mutant should lose the Urdu/Devanagari match.
+R6  soft-name retry dropped (`whoIsNamedSoft(..., soft - 1, calls = false)` -> `plain`):
+    a call word plus a real name two words long: "yaar Bashir Ahmad ka hisaab", "dost Muhammad Rafique ka number" in a book
+    with Dost Muhammad and Muhammad Rafique. Expected at HEAD: the full name wins over the call word.
+R8  greetings not in the casual set (`GREETING_SET + listOf("bas"...` -> `listOf("bas"...`):
+    "assalam o alaikum yaar", "salaam ji kya haal hai", "adaab bhai" in a book with Yar Muhammad and Haji Bilal.
+    Expected at HEAD: Chat (greeting), no party.
+R9  onlyTalk without smallTalk (`!about && smallTalk(said) && asksNoData(said, m)` -> without smallTalk):
+    the review's probe found 2 readings that differ; take them from /home/claude/work/review-casual/mut/pb-R9.log and
+    tout-R9-onlyTalk-no-smalltalk.txt (ids and readings, not the owner's sentences: the probe is Claude-written), and pin HEAD's
+    reading of those two sentences.
+R10 classify ignored / R11 order ignored (`!saysOrderDo(joined) && keywordsIn(joined).isEmpty() && classify(joined) == null`):
+    a courtesy word plus a data question with no keyword the list knows: "shukriya, aaj ki bikri batao", "yaar order laga do
+    Suncrop ko" (an order verb) in a book with a customer "Shukriya Bibi" (invented). Expected at HEAD: the figure (bikri) and
+    the order hand-off, never the customer.
+
+Test shape (copy the existing helpers; do not add a new book unless needed):
+
+    @Test
+    fun `R2 - a greeting in Urdu or Devanagari script meets the Latin name`() = expectV(listOf(
+        "سلام رفیق" to "<HEAD reading, measured>",
+    ), lang = "ur")
+
+Each pin must be shown to fail with its mutant planted (one mutant per build), as the review did. Register: the lead gives an id
+when a pin lands (T1's range BC-691..720 is free from BC-695).

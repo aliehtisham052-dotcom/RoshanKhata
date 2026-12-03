@@ -17,6 +17,7 @@ import contextlib
 import importlib.util
 import io
 import os
+import re
 import shutil
 import socket
 import stat
@@ -31,6 +32,8 @@ SCRIPTS = SCRIPT.parent
 spec = importlib.util.spec_from_file_location("hudhud_train_pilot_ut", SCRIPT)
 tp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tp)
+# T1 (4 Dec 2026): every fixture here is invented; the trainer refuses real runs before the G0 signature (class G0Gate holds it)
+tp.G0_FIXTURE_RUN_OK = True
 np = tp.np
 if np is None:
     print("numpy is not installed: the pilot trainer's tests cannot run (pip install numpy)")
@@ -132,6 +135,16 @@ def run(argv):
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = tp.main(argv)
     return code, out.getvalue(), err.getvalue()
+
+
+# T1 (4 Dec 2026): a test that needs the trainer in its own process (a kill) runs it through this, which imports the program and
+# sets the fixtures' G0 switch on that copy; the command line itself stays gated (G0Gate).
+CHILD = ("import importlib.util, sys; s = importlib.util.spec_from_file_location('tp_child', sys.argv[1]); "
+         "m = importlib.util.module_from_spec(s); s.loader.exec_module(m); m.G0_FIXTURE_RUN_OK = True; sys.exit(m.main(sys.argv[2:]))")
+
+
+def child(argv):
+    return subprocess.run([sys.executable, "-I", "-c", CHILD, str(SCRIPT)] + list(argv), capture_output=True, text=True)
 
 
 def rows_args(inp, out_rows):
@@ -622,6 +635,31 @@ class Rows(unittest.TestCase):
         rows = tp.read_k2(("\n".join(["\t".join(head)] + body) + "\n").encode(), "k2", tp.Counter())
         self.assertEqual({r["label_source"] for r in rows}, {"human"})
 
+    def test_the_fixture_is_the_generators_sidecar(self):
+        """T1 (4 Dec 2026): the fixture's columns are the generator's SIDECAR less the label basis the generator now writes
+        (the tests above add it where they need it); a column added to one and not the other fails here."""
+        spec_g = importlib.util.spec_from_file_location("hudhud_k2_generate_ut", SCRIPTS / "hudhud_k2_generate.py")
+        gen = importlib.util.module_from_spec(spec_g)
+        spec_g.loader.exec_module(gen)
+        self.assertEqual(tuple(K2_HEAD) + (tp.LABEL_BASIS_COLUMN,), tuple(gen.SIDECAR))
+        self.assertTrue(set(tp.K2_REQUIRED) <= set(gen.SIDECAR))
+
+    def test_the_label_basis_column_agrees_with_the_rows_bucket(self):
+        """T1 (4 Dec 2026): the generator writes label_source itself (rule for a pairs partner, owner for a frame row). A pair row
+        that claims owner or human, or a frame row that claims rule, is refused; the generator's own values are read."""
+        head = K2_HEAD + ["label_source"]
+
+        def read(basis, bucket):
+            data = k2_rows(head=head, extra=lambda r: r.update({"label_source": basis, "bucket": bucket})).encode()
+            return tp.read_k2(data, "k2", tp.Counter())
+        self.assertEqual({r["label_source"] for r in read("owner", "bank")}, {"owner"})
+        self.assertEqual({r["label_source"] for r in read("rule", "pair")}, {"rule"})
+        self.assertEqual({r["source"] for r in read("rule", "pair")}, {"pair"})
+        for basis, bucket in (("owner", "pair"), ("human", "pair"), ("rule", "bank"), ("rule", "nonbank")):
+            with self.assertRaises(tp.Refused, msg=f"{basis}/{bucket}") as cm:
+                read(basis, bucket)
+            self.assertIn("disagrees with the row's bucket", str(cm.exception))
+
     def test_every_column_but_the_sentence_is_a_provenance_cell(self):
         """M6: a protected or measured set named in ANY column refuses the file (only 16 columns were read), the sentence
         columns excepted: a sentence may say 'reserve' or 'test a'."""
@@ -894,11 +932,12 @@ class Outputs(Trained):
 class Predictions(Trained):
     def setUp(self):
         self.pd = Path(tempfile.mkdtemp(prefix="pilot-pred-"))
-        self.real_spent = tp.SPENT_DIR
+        self.real_spent, self.real_loose = tp.SPENT_DIR, tp.LOOSER_RUNS_OK
         tp.SPENT_DIR = self.pd / "spent"
+        tp.LOOSER_RUNS_OK = True   # the fixture trains TIGHT, looser than the doc (T1 4 Dec: predict refuses that by default)
 
     def tearDown(self):
-        tp.SPENT_DIR = self.real_spent
+        tp.SPENT_DIR, tp.LOOSER_RUNS_OK = self.real_spent, self.real_loose
         shutil.rmtree(self.pd, ignore_errors=True)
 
     def args(self, inp, out_dir=None, run_dir=None, pin=None, names=True, more=()):
@@ -976,6 +1015,29 @@ class Predictions(Trained):
         self.assertEqual(marker.read_bytes(), before, "the marker is never replaced")
         copy = gold_file(self.pd / "exam2", extra="p07\ten\tone more line zqxcanary\tnone\t-\t-\t-\tNONE\n")
         self.assertEqual(run(self.args(copy, out_dir=self.fresh("c")))[0], 0, "another exam is another marker")
+
+    def test_a_run_looser_than_the_thresholds_doc_never_spends_an_exam(self):
+        """T1 (4 Dec 2026): Test A opens once (D32, D39). A run calibrated looser than docs/thresholds-per-field.md (the fixture's
+        TIGHT settings) is refused before the input is opened, nothing written, nothing spent; the same rows trained at the doc's
+        own targets and limits are predicted (their thresholds may be NOT REACHED: everything is then asked back, never refused)."""
+        tp.LOOSER_RUNS_OK = False
+        exam = gold_file(self.pd / "exam")
+        out = self.fresh("loose")
+        code, _, err = run(self.args(exam, out_dir=out))
+        self.assertEqual(code, 2)
+        self.assertIn("looser than docs/thresholds-per-field.md in target_a, target_c, min_n, limit_a, limit_c", err)
+        self.assertEqual(list(out.iterdir()), [])
+        self.assertFalse(tp.SPENT_DIR.exists(), "a refusal about the run spends nothing")
+        strict = self.pd / "strict-run"
+        a = train_args(self.inp, strict)
+        for flag, k in (("--target-a", "target_a"), ("--limit-a", "limit_a"), ("--target-c", "target_c"),
+                        ("--limit-c", "limit_c"), ("--min-n", "min_n")):
+            a[a.index(flag) + 1] = str(tp.DOC_THRESHOLDS[k])
+        code, so, err = run(a)
+        self.assertEqual(code, 0, err)
+        self.assertIn("; as the thresholds doc", (strict / "manifest.tsv").read_text())
+        code, _, err = run(self.args(exam, out_dir=self.fresh("strict"), run_dir=strict, pin=manifest_sha(so)))
+        self.assertEqual(code, 0, err)
 
     def test_side_vocabulary_must_be_said(self):
         a = self.args(gold_file(self.pd))
@@ -1129,8 +1191,7 @@ class Predictions(Trained):
 class Resume(Trained):
     def test_resume_after_a_kill_gives_the_same_files(self):
         out = self.tmp / "killed"
-        r = subprocess.run([sys.executable, "-I", str(SCRIPT)] + train_args(self.inp, out, more=["--test-crash-after", "9"]),
-                           capture_output=True, text=True)
+        r = child(train_args(self.inp, out, more=["--test-crash-after", "9"]))
         self.assertEqual(r.returncode, 137, r.stderr)
         self.assertFalse((out / "manifest.tsv").exists())
         # a finished step's file damaged after the kill: its step must be done again, not reused
@@ -1171,13 +1232,14 @@ class TeacherOnE5(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="pilot-e5-"))
         self.inp = make_inputs(self.tmp)
-        self.real, self.real_spent = tp.E5, tp.SPENT_DIR
+        self.real, self.real_spent, self.real_loose = tp.E5, tp.SPENT_DIR, tp.LOOSER_RUNS_OK
         tp.E5 = FakeE5
         tp.SPENT_DIR = self.tmp / "spent"
+        tp.LOOSER_RUNS_OK = True
         (self.tmp / "e5_hf").mkdir()
 
     def tearDown(self):
-        tp.E5, tp.SPENT_DIR = self.real, self.real_spent
+        tp.E5, tp.SPENT_DIR, tp.LOOSER_RUNS_OK = self.real, self.real_spent, self.real_loose
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_e5_teacher_trains_and_predict_checks_the_model_folder(self):
@@ -1208,6 +1270,67 @@ class TeacherOnE5(unittest.TestCase):
         code, _, err = run(base + ["--e5-dir", str(self.tmp / "e5_hf")])
         self.assertEqual(code, 0, err)
         self.assertEqual(len(list(pd.glob("PREDICTIONS-teacher-e5head-*.tsv"))), 5)
+
+
+class G0Gate(unittest.TestCase):
+    """T1 (4 Dec 2026, C0's review): no training of any kind on real data before the owner signs G0. rows, train and predict
+    refuse before any input is read, unless scripts/hudhud_g0.py says G0 is signed; the program itself never sets the switch."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="pilot-g0-"))
+        self.inp = make_inputs(self.tmp)
+        self.real = (tp.G0_FIXTURE_RUN_OK, tp.G0.g0_problem, tp.SPENT_DIR)
+        tp.SPENT_DIR = self.tmp / "spent"
+
+    def tearDown(self):
+        tp.G0_FIXTURE_RUN_OK, tp.G0.g0_problem, tp.SPENT_DIR = self.real
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_the_program_never_excuses_itself(self):
+        fresh_spec = importlib.util.spec_from_file_location("hudhud_train_pilot_g0", SCRIPT)
+        fresh = importlib.util.module_from_spec(fresh_spec)
+        fresh_spec.loader.exec_module(fresh)
+        self.assertIs(fresh.G0_FIXTURE_RUN_OK, False)
+        src = SCRIPT.read_text(encoding="utf-8")
+        options = [l for l in src.splitlines() if "add_argument(" in l]
+        self.assertTrue(options)
+        self.assertFalse([l for l in options if re.search(r"g0|fixture|skip|unsigned", l, re.IGNORECASE)], "no option skips G0")
+        self.assertEqual(src.count("G0_FIXTURE_RUN_OK = "), 1, "set once, False, at module level; never from argv or environ")
+        self.assertNotIn("environ.get(\"HUDHUD_G0", src)
+
+    def test_rows_train_and_predict_refuse_before_g0(self):
+        tp.G0_FIXTURE_RUN_OK = False
+        tp.G0.g0_problem = lambda root: "the rollback tag is not in this checkout"
+        exam = gold_file(self.tmp / "exam")
+        out_rows, out_run, pd = self.tmp / "o" / "rows.tsv", self.tmp / "run", self.tmp / "pred"
+        pd.mkdir()
+        cases = {"rows": rows_args(self.inp, out_rows), "train": train_args(self.inp, out_run),
+                 "predict": ["predict", "--run", str(self.tmp / "no-run"), "--expect-manifest-sha256", "a" * 64, "--input",
+                             str(exam), "--out-dir", str(pd), "--side-vocab", "schema"]}
+        for cmd, argv in cases.items():
+            code, so, err = run(argv)
+            self.assertEqual(code, 2, cmd)
+            self.assertIn(f"{cmd}: G0 is not signed", err)
+            self.assertNotIn("zqxcanary", so + err)
+            self.assertNotIn("Traceback", err)
+        self.assertFalse(out_rows.exists())
+        self.assertFalse(out_run.exists(), "nothing of a run is written")
+        self.assertEqual(list(pd.iterdir()), [])
+        self.assertFalse(tp.SPENT_DIR.exists(), "no exam is spent")
+
+    def test_the_real_g0_answer_is_asked_with_the_checkouts_root(self):
+        tp.G0_FIXTURE_RUN_OK = False
+        asked = []
+        tp.G0.g0_problem = lambda root: asked.append(Path(root)) or None   # signed: the run goes on
+        code, _, err = run(rows_args(self.inp, self.tmp / "rows.tsv"))
+        self.assertEqual(code, 0, err)
+        self.assertEqual(asked, [tp.ROOT])
+
+    def test_fixtures_run_with_the_tests_switch_and_no_tag(self):
+        tp.G0_FIXTURE_RUN_OK = True
+        tp.G0.g0_problem = lambda root: "not signed"
+        code, _, err = run(rows_args(self.inp, self.tmp / "rows.tsv"))
+        self.assertEqual(code, 0, err)
 
 
 class Units(unittest.TestCase):
@@ -1376,6 +1499,40 @@ class Units(unittest.TestCase):
                "a leak report bound elsewhere": good + [["leak-report", "h.txt", "9", "d" * 64, f"bound to rows sha256 {o}"]]}
         for what, rows in bad.items():
             self.assertIsNotNone(tp.gate_valid(rows), what)
+
+    def test_the_calibration_settings_are_read_from_the_manifest(self):
+        """T1 (4 Dec 2026): predict reads the run's five settings from their numbers; each one looser than the doc alone refuses;
+        the doc's own values and stricter ones pass; a missing, doubled or unreadable line refuses (fail closed)."""
+        doc = dict(tp.DOC_THRESHOLDS)
+        fresh_spec = importlib.util.spec_from_file_location("hudhud_train_pilot_fresh", SCRIPT)
+        fresh = importlib.util.module_from_spec(fresh_spec)
+        fresh_spec.loader.exec_module(fresh)
+        self.assertIs(fresh.LOOSER_RUNS_OK, False, "the program itself never excuses a looser run")
+
+        def line(cfg, note="; as the thresholds doc"):
+            return ["run", "thresholds", "-", "-",
+                    ", ".join(f"{k} {cfg[k]}" for k in ("target_a", "limit_a", "target_c", "limit_c", "min_n")) + note]
+        real = tp.LOOSER_RUNS_OK
+        tp.LOOSER_RUNS_OK = False
+        try:
+            self.assertIsNone(tp.thresholds_problem([line(doc)]))
+            self.assertIsNone(tp.thresholds_problem([line(dict(doc, target_a=0.99, limit_a=0.005, min_n=40))]), "stricter")
+            for k, v in (("target_a", 0.97), ("limit_a", 0.02), ("target_c", 0.94), ("limit_c", 0.06), ("min_n", 19)):
+                why = tp.thresholds_problem([line(dict(doc, **{k: v}))])
+                self.assertIsNotNone(why, k)
+                self.assertIn(k, why)
+            # the words of the note are not what decides: a looser line that claims to be the doc's is still refused
+            self.assertIsNotNone(tp.thresholds_problem([line(dict(doc, limit_a=0.4))]))
+            for what, rows in {"no line": [], "two lines": [line(doc), line(doc)],
+                               "unreadable": [["run", "thresholds", "-", "-", "as the thresholds doc"]],
+                               "not a number": [line(dict(doc, target_a="x"))],
+                               "nan": [line(dict(doc, target_a=float("nan")))]}.items():
+                self.assertIsNotNone(tp.thresholds_problem(rows), what)
+            tp.LOOSER_RUNS_OK = True
+            self.assertIsNone(tp.thresholds_problem([line(dict(doc, limit_a=0.4))]), "the fixtures' switch")
+            self.assertIsNotNone(tp.thresholds_problem([]), "the switch never excuses a missing line")
+        finally:
+            tp.LOOSER_RUNS_OK = real
 
     def test_t_clarify_counts_only_taught_ambiguity(self):
         dev = [{"labels": {"ambiguity": None}} for _ in range(4)] + [{"labels": {"ambiguity": "AMOUNT"}} for _ in range(4)]

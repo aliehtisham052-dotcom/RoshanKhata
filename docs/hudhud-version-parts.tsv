@@ -69,6 +69,7 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Answer
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerEnv.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerFacts.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerGate.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudRanks.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerKnowledge.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerQ.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerRecordFacts.kt

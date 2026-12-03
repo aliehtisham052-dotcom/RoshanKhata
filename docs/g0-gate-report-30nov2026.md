@@ -352,3 +352,24 @@ wrong-person mutation proof.
 UNVERIFIED by this audit: the owner's offline copy of the situation file (not opened, by rule); seed noise +-6/+-12; the e5
 laptop figures (read from the 1 Dec JSON, not re-measured); licence and AI-terms readings; the on-device and Windows figures
 beyond the annotations named above.
+
+
+## 21. Status 4 Dec 2026 (agent T1, at head `b0c299e`; round-4 engine work uncommitted in the tree; docs and Python only)
+
+Dated record; sections 1-20 stay as written. The whole inventory is `docs/training-pending-04dec2026.md`.
+
+| What | Found 4 Dec | Older line in this report |
+|---|---|---|
+| Register | 549 classes, 549 with a test (`check_bug_classes.py`) | 426 (owner summary, P0-3) |
+| Engine digest (30 `Hudhud*.kt`) | `980b75f7...` at `b0c299e` (`scripts/hudhud_freeze_check.py`, which reproduces `9c00d98b...` at 7eeb7da and 1ddb356) | "frozen, `9c00d98b`" (sections 1, 11) |
+| Data manifest | `31b092dc...` (review_d row 191 -> Figure:NOT_PAID, 9c3fe28, D49) | `9c774cdc...` |
+| Decisive files changed since the freeze | Hudhud.kt, VoiceQuestion.kt, VoiceEntry.kt | none |
+| Training code (critical path step 10) | exists: `scripts/hudhud_train_pilot.py` (9a1f1d3), 99 tests with T1's changes | "None exists" |
+| OUTCOMES exporter (step 12) | exists (235c76a) | "design only" |
+| G0 gate in code | NEW (T1, uncommitted): `scripts/hudhud_g0.py`; the trainer's rows/train/predict and the cycle's `apply` and `g0-check` refuse until the annotated tag `hudhud-g0-30nov2026` is at or behind HEAD (BC-691) | text only |
+
+Effect on section 11: "Reproducible baseline" and "P0-2 freeze record" are PARTIAL until the baseline and the freeze record are
+re-run at the commit where round 4 lands (steps: `docs/training-pending-04dec2026.md` section 8); critical path step 0 ("decide
+where the casual-name fix lands") is superseded: it landed (809f155), with many engine commits after it. "P0-3 coverage map" is
+PARTIAL too: it maps the 426 classes of 2 Dec (ids up to BC-479), and the 123 added since (ids BC-480..645) are not in it. Tally as of 4 Dec, counted by
+this rule: PASS 6, PARTIAL 6, OPEN 1, FAIL 1 (the tag, by design).

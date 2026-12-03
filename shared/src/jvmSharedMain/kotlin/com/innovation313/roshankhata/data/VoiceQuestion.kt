@@ -910,6 +910,11 @@ object VoiceQuestion {
         return when {
             saysAny(t, PROFIT) -> Kind.PROFIT_MONTH
             saysAny(t, EXPIRING) -> Kind.EXPIRING
+            // The shop owner's own late payment said of himself (4 Dec 2026, BC-661): "maine der se paise diye" is no figure — never
+            // who pays the shop late, never what anybody owes.
+            ownLatePay(t) -> null
+            // A count of people or products (4 Dec 2026, D61, BC-668): "kitne udhaar wale customer hain" asks how many, never rupees.
+            tallyOf(heard) != null -> null
             // Not paid TO somebody (16 Nov 2026, audit T10): "kis ko aaj tak nahi diya", "kis supplier ko nahi diya" are whom
             // the shop has not paid — its payables, never who has not paid the shop.
             saysAny(t, NOT_PAID) -> if (unpaidByTheShop(t)) Kind.TO_GIVE else Kind.NOT_PAID
@@ -1053,7 +1058,7 @@ object VoiceQuestion {
      * "maine der se diye", "mujhe late dene hain").
      */
     internal fun latePayers(t: String): Boolean =
-        saysAny(t, LATE) && saysAny(t, LATE_PAYER) && !saysAny(t, SHOP_AS_PAYER)
+        saysAny(t, LATE) && saysAny(t, LATE_PAYER) && !saysAny(t, SHOP_AS_PAYER) && !ownLatePay(t)
 
     private val LATE_PAYER = listOf("dene wale", "dene wala", "dene wali", "dene waale", "dene walon", "dene walay", "dete hain", "dete hai",
         "dete", "deta", "deti", "pay", "pays", "payer", "payers", "paying", "to pay", "دینے والے", "دینے والا", "دیتے", "دیتا", "देने वाले",
@@ -1421,6 +1426,200 @@ object VoiceQuestion {
         // 24 Nov 2026 (A1): plural supplier words in Urdu/Sindhi script and Arabic's "suppliers" with the article.
         "سپلائرز", "سپلائرون", "سپلائرن", "سپلائرس", "کمپنیاں", "کمپنیوں", "मालवाले", "सप्लायर्स"
     )
+
+    // ------------------------------------------------------------------------------------------------ round 4 (4 Dec 2026)
+
+    /**
+     * The shop owner's OWN late payment, said of himself (4 Dec 2026, BC-661): "maine der se paise diye", "humne late payment ki",
+     * "main der se paise deta hoon", "میں نے دیر سے پیسے دیے", "मैंने देर से पैसे दिए", "I paid late". A statement about the shop
+     * paying (a supplier, a bill), never a question of who pays the shop late (D49's not-paid list), never what somebody owes and never
+     * another man's payment. The shop is the doer ("maine", "humne", "main … hoon", "hum … dete hain", "I", "we"), with a word of
+     * lateness and a verb of paying; nobody else is the doer ("kis ne", a name before "ne").
+     */
+    fun ownPaymentSaid(heard: String): Boolean {
+        val t = normalise(heard)
+        return t.isNotEmpty() && ownLatePay(t)
+    }
+
+    internal fun ownLatePay(t: String): Boolean {
+        if (!saysAny(t, LATE) || !saysAny(t, OWN_PAY_VERB)) return false
+        if (saysAny(t, OTHERS_GIVE) || otherDoer(t) || saysAny(t, WHO_ASKED)) return false
+        val w = t.split(' ')
+        val shopDid = saysAny(t, SHOP_DID) || w.any { it in ENGLISH_I }
+        val habit = (w.any { it in I_PRONOUN } && w.any { it in I_AM }) || (w.any { it in WE_PRONOUN } && w.any { it in WE_ARE } && w.any { it in WE_GIVE })
+        return shopDid || habit
+    }
+
+    /** Verbs of paying the shop itself does: gave, paid, cleared, "payment ki", and the habit's "deta/dete". */
+    private val OWN_PAY_VERB = listOf("diye", "diya", "di", "dia", "de diye", "de di", "dete", "deta", "deti", "ada", "ada kiye", "ada ki",
+        "payment ki", "payment kar di", "chukaye", "chukaya", "chukata", "lautaye", "lautaya", "paid", "pay", "pays",
+        "دیے", "دیا", "دی", "دئیے", "دیتا", "دیتے", "دیتی", "ادا", "ادائیگی کی", "چکائے", "दिए", "दिया", "दी", "दिये", "देता", "देते", "देती", "अदा", "भुगतान किया", "भुगतान की", "चुकाए", "चुकाया")
+    /** A question of somebody: "kaun", "kis", "who" — then the sentence asks about others, not the shop's own payment. */
+    private val WHO_ASKED = listOf("kaun", "kon", "koun", "kis", "kin", "kisne", "kisney", "kis ne", "jisne", "who", "whom", "کون", "کس", "کن",
+        "کسنے", "कौन", "किस", "किन", "किसने")
+    private val ENGLISH_I: Set<String> = setOf("i", "we")
+    private val I_PRONOUN: Set<String> by lazy { listOf("main", "mai", "میں", "मैं", "मै").map { normalise(it) }.toSet() }
+    private val I_AM: Set<String> by lazy { listOf("hoon", "hun", "hu", "hoo", "ہوں", "हूं", "हूँ", "हू").map { normalise(it) }.toSet() }
+    private val WE_PRONOUN: Set<String> by lazy { listOf("hum", "ham", "ہم", "हम").map { normalise(it) }.toSet() }
+    private val WE_ARE: Set<String> by lazy { listOf("hain", "hai", "hein", "ہیں", "हैं").map { normalise(it) }.toSet() }
+    private val WE_GIVE: Set<String> by lazy { listOf("dete", "dety", "دیتے", "देते").map { normalise(it) }.toSet() }
+
+    /**
+     * Who ranks first among the customers, and by what (4 Dec 2026; the owner's D57 and D59, Owner Set cards 33 and 35):
+     *  - [QUICKEST_PAYER]: "kaun sab se pehle paise deta hai", "sab se jaldi wasooli kaun deta hai", "sab se time pe kaun deta hai": the
+     *    smallest average days from a credit to its payment — a habit, never "who paid first today" (that is the money in today);
+     *  - [BEST]: "sab se acha customer": goods bought this season AND paying on time; anyone unpaid over 30 days (D49) left out;
+     *  - [BIGGEST_BUYER]: "sab se bara customer", "sab se zyada maal kisne liya": sale value only;
+     *  - [MOST_ACTIVE]: "sab se active customer": most entries, not money;
+     *  - [MOST_ITEMS]: "kis customer ne sab se zyada cheezein li": sale value, each one's count of items beside;
+     *  - [ONE_ITEM]: "sulphur sab se zyada kisne liya", "urea kaun leta hai": the item's own unit, money beside (the item is
+     *    named by the caller, who holds the products);
+     *  - [MOST_CREDIT]: "kis bande ne sab se zyada udhaar liya": credit given in the period, not today's balance (who owes most).
+     */
+    enum class RankBy { QUICKEST_PAYER, BEST, BIGGEST_BUYER, MOST_ACTIVE, MOST_ITEMS, ONE_ITEM, MOST_CREDIT }
+
+    /**
+     * A ranking asked: [by], whether "udhaar" in the sentence limits it to credit sales ([credit]), and the days ([window]; null is
+     * this season, D51: Rabi 1 Oct-31 Mar, Kharif 1 Apr-30 Sep, from its start to today, the answer naming the dates).
+     */
+    data class Rank(val by: RankBy, val credit: Boolean = false, val window: Window? = null)
+
+    /**
+     * The ranking [heard] asks for, or null. [itemNamed]: the caller found one of the shop's products named in it (D59's one item).
+     * Never for the shop's own payment ([ownPaymentSaid]), and never for who owes most by his balance ("sab se zyada udhaar kis ka
+     * hai", "kis par sab se zyada udhaar hai", "kis ne sab se zyada dena hai"): those have no verb of taking.
+     */
+    fun rankOf(heard: String, itemNamed: Boolean = false): Rank? {
+        val t = normalise(heard)
+        if (t.isEmpty() || ownLatePay(t)) return null
+        val w = t.split(' ')
+        val credit = w.any { it in UDHAAR }
+        // A period said is that period ("aaj sab se zyada udhaar kis ne liya" is today's); none, or "is season", is this season (D51).
+        val window = if (saysAny(t, SEASON_WORDS)) null else windowOf(heard)
+        // "Is cheez ka sab se bara customer": an item pointed at and not named asks which item (left to the goods readers).
+        if (saysAny(t, THIS_ITEM)) return null
+        // Who pays quickest: a habit of paying ("deta hai"), with a word of first/quick/on time. Today's or a past "diye" is the money
+        // that came in, not a habit.
+        if (saysAny(t, QUICK) && saysAny(t, PAYS_HABIT) && !saysAny(t, TODAY) && !saysAny(t, YESTERDAY)) return Rank(RankBy.QUICKEST_PAYER)
+        val buyer = saysAny(t, BUYER_WORDS)
+        if (saysAny(t, ACTIVE) && (buyer || saysAny(t, WHO_ASKED))) return Rank(RankBy.MOST_ACTIVE, window = window)
+        if (saysAny(t, BEST_WORDS) && buyer) return Rank(RankBy.BEST, window = window)
+        if (saysAny(t, BIG_WORDS) && buyer) return Rank(RankBy.BIGGEST_BUYER, credit, window)
+        val took = w.any { it in TOOK } || saysAny(t, BUYS)
+        // "Liya hua hai", "liya hai" with no days said is a state: what he holds now (his balance, who owes most — the owner's card 8),
+        // not what he took over a span; "aaj ... liya hai", "is season ... liya hai" name their days and stay the credit taken.
+        if (credit && !saysAny(t, GOODS_WORDS) && saysAny(t, HELD_NOW) && (saysAny(t, HELD_STATE) || (window == null && !saysAny(t, SEASON_WORDS)))) return null
+        val who = saysAny(t, WHO_ASKED) || buyer
+        if (saysAny(t, MOST) && who && took) {
+            return when {
+                itemNamed -> Rank(RankBy.ONE_ITEM, credit, window)
+                saysAny(t, ITEMS_WORDS) -> Rank(RankBy.MOST_ITEMS, credit, window)
+                saysAny(t, GOODS_WORDS) -> Rank(RankBy.BIGGEST_BUYER, credit, window)
+                credit -> Rank(RankBy.MOST_CREDIT, true, window)
+                else -> Rank(RankBy.BIGGEST_BUYER, credit, window)
+            }
+        }
+        // "Urea kaun leta hai": a habit of taking one item, with no period, is this season's buyers of it, by its unit (D59).
+        if (itemNamed && saysAny(t, WHO_ASKED) && saysAny(t, TAKES_HABIT)) return Rank(RankBy.ONE_ITEM, credit, window)
+        return null
+    }
+
+    /** First, quickest, on time: "sab se pehle", "sab se jaldi", "time pe", "waqt par", "fastest". */
+    private val QUICK = listOf("sab se pehle", "sabse pehle", "sab se pahle", "sabse pahle", "sab se jaldi", "sabse jaldi", "sab se jaldee",
+        "time pe", "time par", "time per", "waqt pe", "waqt par", "waqt per", "wqt pe", "time se", "waqt se", "fastest", "quickest",
+        "on time", "first",
+        "سب سے پہلے", "سب سے جلدی", "ٹائم پر", "ٹائم پہ", "وقت پر", "وقت پہ", "ٹائم سے", "وقت سے",
+        "सब से पहले", "सबसे पहले", "सब से जल्दी", "सबसे जल्दी", "टाइम पे", "टाइम पर", "समय पर", "समय पे", "वक्त पर", "वक्त पे", "टाइम से", "समय से")
+    /** Paying as a habit (present tense): "deta hai", "dete hain", "wasooli deta", "pays". */
+    private val PAYS_HABIT = listOf("deta", "dete", "deti", "detay", "chukata", "chukate", "lautata", "ada karta", "ada karte", "pay karta",
+        "pay karte", "payment karta", "payment karte", "pays", "pay", "دیتا", "دیتے", "دیتی", "ادا کرتا", "ادا کرتے", "چکاتا",
+        "देता", "देते", "देती", "चुकाता", "चुकाते", "अदा करता", "अदा करते")
+    /** A customer, a buyer, a man: who is ranked. */
+    private val BUYER_WORDS = listOf("customer", "customers", "costumer", "gahak", "gaahak", "grahak", "banda", "bande", "party", "khareedar",
+        "kharidar", "buyer", "buyers", "client", "کسٹمر", "گاہک", "بندہ", "بندے", "پارٹی", "خریدار", "कस्टमर", "ग्राहक", "बंदा", "बंदे",
+        "पार्टी", "खरीदार")
+    private val ACTIVE = listOf("active", "aktiv", "ایکٹو", "एक्टिव", "sab se zyada aane wala", "sab se zyada aata")
+    private val BEST_WORDS = listOf("sab se acha", "sabse acha", "sab se achha", "sabse achha", "sab se accha", "sabse accha",
+        "sab se achay", "sab se ache", "sab se behtar", "sabse behtar", "sab se behtareen", "best", "behtareen",
+        "سب سے اچھا", "سب سے اچھے", "سب سے بہتر", "بہترین", "सब से अच्छा", "सबसे अच्छा", "सबसे अच्छे", "सबसे बेहतर", "सब से बेहतर", "बेहतरीन")
+    private val BIG_WORDS = listOf("sab se bara", "sabse bara", "sab se bada", "sabse bada", "sab se barra", "sab se baray", "sab se bare",
+        "sab se bade", "biggest", "top", "سب سے بڑا", "سب سے بڑے", "सबसे बड़ा", "सब से बड़ा", "सबसे बड़े", "सब से बड़े")
+    /** Bought: "kharida", "kharidi", "bought", "buys"; and the habit of taking: "leta", "lete", "takes". */
+    private val BUYS = listOf("kharida", "kharidi", "kharide", "khareeda", "khareedi", "kharidta", "kharidte", "bought", "buys", "buy",
+        "took", "takes", "le gaya", "le gaye", "le gya", "uthaya", "uthaye", "خریدا", "خریدی", "خریدے", "لے گیا", "اٹھایا", "لیں", "خریدیں",
+        "खरीदा", "खरीदी", "खरीदे", "ले गया", "उठाया", "लीं", "खरीदीं") + listOf("leta", "lete", "leti", "لیتا", "لیتے", "لیتی", "लेता", "लेते", "लेती")
+    private val TAKES_HABIT = listOf("leta", "lete", "leti", "letay", "kharidta", "kharidte", "khareedta", "takes", "buys", "لیتا", "لیتے",
+        "لیتی", "خریدتا", "लेता", "लेते", "लेती", "खरीदता")
+    /** "Liya hua hai": held now. */
+    private val THIS_ITEM = listOf("is cheez", "iss cheez", "is chiz", "is item", "is product", "is maal", "اس چیز", "اس مال", "इस चीज",
+        "इस माल", "this item", "this product")
+    /** The perfect that is a state held whatever the days ("liya hua", "le rakha"). */
+    private val HELD_STATE = listOf("liya hua", "lia hua", "liye hue", "liye hua", "liya howa", "lia howa", "le rakha", "le rakhe",
+        "لیا ہوا", "لیے ہوئے", "لے رکھا", "लिया हुआ", "लिए हुए", "ले रखा")
+    private val HELD_NOW = listOf("liya hai", "lia hai", "liye hain", "liye hai", "li hai", "le rakha hai", "لیا ہے", "لیے ہیں", "لی ہے",
+        "लिया है", "लिए हैं", "ली है", "liya hua", "lia hua", "liye hue", "liye hua", "liya howa", "lia howa", "le rakha", "le rakhe", "لیا ہوا", "لیے ہوئے", "लिया हुआ", "लिए हुए")
+    /** Items as things counted: "cheezein", "items", "ashya". */
+    private val ITEMS_WORDS = listOf("cheezein", "cheezain", "cheezen", "cheezon", "cheezien", "chizen", "chizein", "chezen", "items",
+        "item", "ashya", "products", "چیزیں", "چیزوں", "اشیاء", "آئٹمز", "चीज़ें", "चीजें", "चीज़ों", "आइटम")
+    /** Goods as a whole: "maal", "saman". */
+    private val GOODS_WORDS = listOf("maal", "mal", "saman", "samaan", "saaman", "goods", "مال", "سامان", "माल", "सामान")
+    /** "This season", "this crop": D51's season. */
+    private val SEASON_WORDS = listOf("season", "seasons", "fasal", "fasl", "rabi", "kharif", "سیزن", "فصل", "ربیع", "خریف", "सीजन",
+        "सीज़न", "फसल", "रबी", "खरीफ")
+
+    /**
+     * A count asked (4 Dec 2026, the owner's D61): of people or of products, never rupees.
+     *  - [CUSTOMERS_TO_GET]: "kitne udhaar wale customer hain", "kitne logon se paise lene hain";
+     *  - [CUSTOMERS_ZERO]: "kitne zero balance wale customer", "kitne customers ka khata saaf hai";
+     *  - [COMPANIES]: "sulphur kitni companiyon ka hai": distinct companies of the products in stock (of the item named, else all);
+     *  - [PESTICIDES]: "kitni dawaiyan hain": the products whose category or type is a pesticide, the uncategorised said apart.
+     */
+    enum class TallyOf { CUSTOMERS_TO_GET, CUSTOMERS_ZERO, COMPANIES, PESTICIDES }
+
+    data class Tally(val of: TallyOf)
+
+    /** The count [heard] asks, or null; a sum ("kitne paise", "kitna", "how much") is never a count. */
+    fun tallyOf(heard: String): Tally? {
+        val t = normalise(heard)
+        if (t.isEmpty()) return null
+        val w = t.split(' ')
+        if (w.none { it in HOW_MANY_WORDS } && !saysAny(t, listOf("how many", "number of", "tadaad", "tadad", "تعداد", "तादाद", "संख्या"))) return null
+        // A sum asked: "kitne paise", "kitni raqam", "kitna".
+        if ((0 until w.size - 1).any { i -> w[i] in HOW_MANY_WORDS && w[i + 1] in SUM_WORDS } || w.any { it in HOW_MUCH_WORDS } ||
+            " $t ".contains(" how much ")) return null
+        // "Kitni companiyon", "kitni dawaiyan": the count's word straight after "kitni" ("company ko kitni payment ki" is money;
+        // "spray mein kitni dawai dalni hai" a dose, refused by the knowledge reader).
+        fun countOf(list: List<String>) = (0 until w.size - 1).any { i -> w[i] in HOW_MANY_WORDS && saysAny(w[i + 1], list) } ||
+            saysAny(t, list.map { "how many $it" })
+        if (countOf(COMPANY_WORDS)) return Tally(TallyOf.COMPANIES)
+        if (countOf(PESTICIDE_WORDS) && !saysAny(t, DOSE_WORDS)) return Tally(TallyOf.PESTICIDES)
+        // People named by what marks them: "udhaar wale", "zero balance wale" (D61). A bare "kitne log udhaar par hain" or "supplier se
+        // kitne lene hain" is left to the figures as before (the review set's and BC-622's own readings).
+        val people = w.any { it in PEOPLE } || saysAny(t, BUYER_WORDS)
+        if (!people || w.none { it in WALE }) return null
+        if (saysAny(t, ZERO_WORDS)) return Tally(TallyOf.CUSTOMERS_ZERO)
+        if (w.any { it in UDHAAR } || saysAny(t, OWING_WORDS)) return Tally(TallyOf.CUSTOMERS_TO_GET)
+        return null
+    }
+
+    /** "Wale": the people marked by what follows ("udhaar wale customer"). */
+    private val WALE: Set<String> by lazy {
+        listOf("wale", "wala", "wali", "waale", "walay", "waley", "walon", "والے", "والا", "والی", "والوں", "वाले", "वाला", "वाली", "वालों").map { normalise(it) }.toSet()
+    }
+
+    private val COMPANY_WORDS = listOf("company", "companies", "companiyon", "companiyan", "companion", "kampani", "kampaniyon", "brand",
+        "brands", "کمپنی", "کمپنیوں", "کمپنیاں", "برانڈ", "कंपनी", "कंपनियों", "कंपनियां", "ब्रांड")
+    /** Pesticides counted (plural, or a word that is only a count's): "dawaiyan", "sprays", "pesticides", "zehar". */
+    private val PESTICIDE_WORDS = listOf("dawaiyan", "dawaiyaan", "dawaain", "dawaiyon", "dawaen", "adwiyat", "zehar", "zeher", "sprays",
+        "pesticide", "pesticides", "keetnashak", "دوائیاں", "دوائیوں", "ادویات", "زہر", "دوائیاں", "दवाइयां", "दवाइयों", "दवाएं", "कीटनाशक",
+        "ज़हर")
+    /** A dose asked: "dalni", "milani", "per acre", "ml" — the knowledge reader's refusal, never a count. */
+    private val DOSE_WORDS = listOf("dalni", "dalna", "daalni", "daalna", "dalen", "milani", "milana", "mix", "acre", "ekar", "killa",
+        "ml", "gram", "litre", "liter", "pani", "ڈالنی", "ڈالنا", "ملانی", "ایکڑ", "پانی", "डालनी", "डालना", "मिलानी", "एकड़", "पानी")
+    private val ZERO_WORDS = listOf("zero", "zero balance", "saaf", "saf", "clear", "settled", "nil", "barabar", "kuch nahi", "زیرو", "صاف",
+        "برابر", "ज़ीरो", "जीरो", "साफ", "बराबर")
+    private val OWING_WORDS = listOf("baqaya", "bakaya", "baqi", "baki", "lene", "lena", "dene wale", "owe", "owing", "باقی", "بقایا",
+        "لینے", "बाकी", "बकाया", "लेने")
 
     /** The first of the recogniser's guesses that is a question this app knows. */
     fun classify(candidates: List<String>): Pair<String, Kind>? =

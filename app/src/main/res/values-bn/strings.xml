@@ -5046,4 +5046,34 @@
     <string name="phone_pack_copy">লেখা কপি করুন</string>
     <string name="phone_pack_copied">কপি হয়েছে</string>
     <string name="phone_pack_done">শেষ। লেখা কপি করুন চাপুন এবং চ্যাটে পেস্ট করুন।</string>
+    <!-- Hudhud round 4 (4 Dec 2026): rankings D57/D59 and counts D61 -->
+    <string name="hudhud_rank_quick">সবচেয়ে দ্রুত পরিশোধ</string>
+    <string name="hudhud_rank_quick_row">গড়ে %1$s দিন · %2$d পরিশোধ</string>
+    <string name="hudhud_rank_quick_note">প্রতিটি বাকি থেকে যে পরিশোধে তা মিটেছে সে পর্যন্ত দিন, পুরোনো বাকি আগে, প্রতিটি গ্রাহকের শেষ %1$dটি পুরো পরিশোধে।</string>
+    <string name="hudhud_rank_quick_few">এখনো যথেষ্ট পরিশোধ নেই: প্রতিটি গ্রাহকের অন্তত %1$dটি বাকি পুরো ফেরত আসা দরকার।</string>
+    <string name="hudhud_rank_best">সেরা গ্রাহক</string>
+    <string name="hudhud_rank_best_note">কেনা মালের হিসাবে, শুধু সময়ে দেওয়াদের মধ্যে। বাদ পড়েছে, 30 দিনের বেশি বাকি ও 30 দিনে কোনো পরিশোধ নেই: %1$d।</string>
+    <string name="hudhud_rank_biggest">সবচেয়ে বড় ক্রেতা</string>
+    <string name="hudhud_rank_credit">সবচেয়ে বেশি বাকি নিয়েছে</string>
+    <string name="hudhud_rank_active">সবচেয়ে বেশি লেনদেনের গ্রাহক</string>
+    <string name="hudhud_rank_item">%1$s সবচেয়ে বেশি কে নিয়েছে</string>
+    <string name="hudhud_rank_items_row">%1$dটি জিনিস</string>
+    <string name="hudhud_rank_dealings_row">%1$dটি লেনদেন</string>
+    <string name="hudhud_rank_other_units">%1$s এককেও বিক্রি হয়েছে: যোগ করা হয়নি।</string>
+    <string name="hudhud_rank_none">এই দিনগুলোতে গ্রাহকদের কোনো বিক্রি নেই।</string>
+    <string name="hudhud_rank_credit_only">শুধু বাকি: যা তখনই পরিশোধ হয়নি।</string>
+    <string name="hudhud_rank_rabi">রবি মৌসুম, %1$s থেকে %2$s</string>
+    <string name="hudhud_rank_kharif">খরিফ মৌসুম, %1$s থেকে %2$s</string>
+    <string name="hudhud_tally_to_get">যে গ্রাহকদের কাছে পাওনা</string>
+    <string name="hudhud_tally_zero">যে গ্রাহকদের হিসাব সমান</string>
+    <string name="hudhud_tally_of_all">মোট %1$d গ্রাহকের মধ্যে (সাপ্লায়ার আলাদা, রিসাইকেল বিন গোনা হয়নি)</string>
+    <string name="hudhud_tally_ahead">অগ্রিম দেওয়া</string>
+    <string name="hudhud_tally_in_stock">স্টকে মাল</string>
+    <string name="hudhud_tally_listed">মোট লেখা</string>
+    <string name="hudhud_tally_out">শেষ</string>
+    <string name="hudhud_tally_companies">স্টকে কোম্পানি</string>
+    <string name="hudhud_tally_no_company">কোম্পানি লেখা নেই</string>
+    <string name="hudhud_tally_pesticides">কীটনাশক</string>
+    <string name="hudhud_tally_no_category">শ্রেণি লেখা নেই</string>
+    <string name="hudhud_tally_unknown">স্টক জানা নেই (দুই একক)</string>
 </resources>
