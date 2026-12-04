@@ -1,97 +1,97 @@
 === Record(facet=STAFF_PAY, ids=[], window=null)
 mood: CALM
 label: Salary still to pay · This month
-line: Only the owner can see this.
-speech: Salary still to pay, This month. Only the owner can see this.
-speechHidden: Salary still to pay, This month. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Salary still to pay, This month. I'm sorry, only the owner can see this.
+speechHidden: Salary still to pay, This month. I'm sorry, only the owner can see this.
 ask: Record(facet=STAFF_PAY, ids=[], window=null)
 
 === Record(facet=STAFF_PAY, ids=[1], window=null)
 mood: CALM
 label: Salary still to pay
-line: Only the owner can see this.
-speech: Salary still to pay. Only the owner can see this.
-speechHidden: Salary still to pay. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Salary still to pay. I'm sorry, only the owner can see this.
+speechHidden: Salary still to pay. I'm sorry, only the owner can see this.
 ask: Record(facet=STAFF_PAY, ids=[#], window=null)
 
 === Record(facet=STAFF_PAY, ids=[1], window=THIS_MONTH)
 mood: CALM
 label: Salary still to pay
-line: Only the owner can see this.
-speech: Salary still to pay. Only the owner can see this.
-speechHidden: Salary still to pay. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Salary still to pay. I'm sorry, only the owner can see this.
+speechHidden: Salary still to pay. I'm sorry, only the owner can see this.
 ask: Record(facet=STAFF_PAY, ids=[#], window=THIS_MONTH)
 
 === Record(facet=STAFF_PAID, ids=[], window=null)
 mood: CALM
 label: Paid to staff · This month
-line: Only the owner can see this.
-speech: Paid to staff, This month. Only the owner can see this.
-speechHidden: Paid to staff, This month. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Paid to staff, This month. I'm sorry, only the owner can see this.
+speechHidden: Paid to staff, This month. I'm sorry, only the owner can see this.
 ask: Record(facet=STAFF_PAID, ids=[], window=null)
 
 === Record(facet=STAFF_PAID, ids=[1], window=null)
 mood: CALM
 label: Paid to staff · This month
-line: Only the owner can see this.
-speech: Paid to staff, This month. Only the owner can see this.
-speechHidden: Paid to staff, This month. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Paid to staff, This month. I'm sorry, only the owner can see this.
+speechHidden: Paid to staff, This month. I'm sorry, only the owner can see this.
 ask: Record(facet=STAFF_PAID, ids=[1], window=null)
 
 === Record(facet=STAFF_PAID, ids=[1], window=THIS_MONTH)
 mood: CALM
 label: Paid to staff · This month
-line: Only the owner can see this.
-speech: Paid to staff, This month. Only the owner can see this.
-speechHidden: Paid to staff, This month. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Paid to staff, This month. I'm sorry, only the owner can see this.
+speechHidden: Paid to staff, This month. I'm sorry, only the owner can see this.
 ask: Record(facet=STAFF_PAID, ids=[1], window=THIS_MONTH)
 
 === Record(facet=ATTENDANCE, ids=[], window=null)
 mood: CALM
 label: Attendance · Today
-line: Only the owner can see this.
-speech: Attendance, Today. Only the owner can see this.
-speechHidden: Attendance, Today. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Attendance, Today. I'm sorry, only the owner can see this.
+speechHidden: Attendance, Today. I'm sorry, only the owner can see this.
 ask: Record(facet=ATTENDANCE, ids=[], window=null)
 
 === Record(facet=ATTENDANCE, ids=[1], window=null)
 mood: CALM
 label: Attendance · Today
-line: Only the owner can see this.
-speech: Attendance, Today. Only the owner can see this.
-speechHidden: Attendance, Today. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Attendance, Today. I'm sorry, only the owner can see this.
+speechHidden: Attendance, Today. I'm sorry, only the owner can see this.
 ask: Record(facet=ATTENDANCE, ids=[1], window=null)
 
 === Record(facet=ATTENDANCE, ids=[1], window=THIS_MONTH)
 mood: CALM
 label: Attendance · This month
-line: Only the owner can see this.
-speech: Attendance, This month. Only the owner can see this.
-speechHidden: Attendance, This month. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Attendance, This month. I'm sorry, only the owner can see this.
+speechHidden: Attendance, This month. I'm sorry, only the owner can see this.
 ask: Record(facet=ATTENDANCE, ids=[1], window=THIS_MONTH)
 
 === Record(facet=STAFF_PERSON, ids=[], window=null)
 mood: CALM
 label: Staff
-line: Only the owner can see this.
-speech: Staff. Only the owner can see this.
-speechHidden: Staff. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Staff. I'm sorry, only the owner can see this.
+speechHidden: Staff. I'm sorry, only the owner can see this.
 ask: Record(facet=STAFF_PERSON, ids=[], window=null)
 
 === Record(facet=STAFF_PERSON, ids=[1], window=null)
 mood: CALM
 label: Staff
-line: Only the owner can see this.
-speech: Staff. Only the owner can see this.
-speechHidden: Staff. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Staff. I'm sorry, only the owner can see this.
+speechHidden: Staff. I'm sorry, only the owner can see this.
 ask: Record(facet=STAFF_PERSON, ids=[1], window=null)
 
 === Record(facet=STAFF_PERSON, ids=[1], window=THIS_MONTH)
 mood: CALM
 label: Staff
-line: Only the owner can see this.
-speech: Staff. Only the owner can see this.
-speechHidden: Staff. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Staff. I'm sorry, only the owner can see this.
+speechHidden: Staff. I'm sorry, only the owner can see this.
 ask: Record(facet=STAFF_PERSON, ids=[1], window=THIS_MONTH)
 
 === Record(facet=PLAN, ids=[], window=null)

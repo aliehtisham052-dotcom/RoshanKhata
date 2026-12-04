@@ -1,7 +1,7 @@
 === Guessed(ask=Figure(kind=TO_GET))
 mood: CALM
 label: Total I have to get
-line: Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
 ask: Figure(kind=TO_GET)
 tookAs: Taken as: Total I have to get
 quiet: true

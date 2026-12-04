@@ -1,11 +1,11 @@
 === Both(first=Figure(kind=TO_GET), second=Count(thing=CUSTOMERS, window=null))
 mood: CALM
 line: Total I have to get
-line: Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
 line: Customers: 2
 open: KhataActivity
-speech: Total I have to get. Only the owner or a manager can see this figure. Customers: 2.
-speechHidden: Total I have to get. Only the owner or a manager can see this figure. Customers: 2.
+speech: Total I have to get. I'm sorry, only the owner or a manager can see this figure. Customers: 2.
+speechHidden: Total I have to get. I'm sorry, only the owner or a manager can see this figure. Customers: 2.
 ask: Both(first=Figure(kind=TO_GET), second=Count(thing=CUSTOMERS, window=null))
 
 === Both(first=Figure(kind=SALES_TODAY), second=Drawer)
@@ -14,9 +14,9 @@ line: Your sales today: Rs 200
 line: Tickets you rang up today: 1
 line: The shop's whole sale is for the owner or a manager.
 line: Should be in drawer
-line: Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
 open: ShiftActivity
-speech: Your sales today: Rs 200. Tickets you rang up today: 1. The shop's whole sale is for the owner or a manager. Should be in drawer. Only the owner or a manager can see this figure.
-speechHidden: Tickets you rang up today: 1. The shop's whole sale is for the owner or a manager. Should be in drawer. Only the owner or a manager can see this figure. [an amount left out]
+speech: Your sales today: Rs 200. Tickets you rang up today: 1. The shop's whole sale is for the owner or a manager. Should be in drawer. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Tickets you rang up today: 1. The shop's whole sale is for the owner or a manager. Should be in drawer. I'm sorry, only the owner or a manager can see this figure. [an amount left out]
 ask: Both(first=Figure(kind=SALES_TODAY), second=Drawer)
 

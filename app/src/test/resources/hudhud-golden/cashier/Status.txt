@@ -58,9 +58,9 @@ ask: Status(of=BOOK, cheques=null)
 === Status(of=STAFF, cheques=null)
 mood: CALM
 label: Salary still to pay
-line: Only the owner can see this.
-speech: Salary still to pay. Only the owner can see this.
-speechHidden: Salary still to pay. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Salary still to pay. I'm sorry, only the owner can see this.
+speechHidden: Salary still to pay. I'm sorry, only the owner can see this.
 ask: Status(of=STAFF, cheques=null)
 
 === Status(of=INVOICES, cheques=null)

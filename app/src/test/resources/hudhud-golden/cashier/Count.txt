@@ -125,33 +125,33 @@ ask: Count(thing=PRODUCTS, window=LAST_6_MONTHS)
 === Count(thing=STAFF, window=null)
 mood: CALM
 label: Staff
-line: Only the owner can see this.
-speech: Staff. Only the owner can see this.
-speechHidden: Staff. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Staff. I'm sorry, only the owner can see this.
+speechHidden: Staff. I'm sorry, only the owner can see this.
 ask: Count(thing=STAFF, window=null)
 
 === Count(thing=STAFF, window=TODAY)
 mood: CALM
 label: Staff
-line: Only the owner can see this.
-speech: Staff. Only the owner can see this.
-speechHidden: Staff. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Staff. I'm sorry, only the owner can see this.
+speechHidden: Staff. I'm sorry, only the owner can see this.
 ask: Count(thing=STAFF, window=TODAY)
 
 === Count(thing=STAFF, window=THIS_MONTH)
 mood: CALM
 label: Staff
-line: Only the owner can see this.
-speech: Staff. Only the owner can see this.
-speechHidden: Staff. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Staff. I'm sorry, only the owner can see this.
+speechHidden: Staff. I'm sorry, only the owner can see this.
 ask: Count(thing=STAFF, window=THIS_MONTH)
 
 === Count(thing=STAFF, window=LAST_6_MONTHS)
 mood: CALM
 label: Staff
-line: Only the owner can see this.
-speech: Staff. Only the owner can see this.
-speechHidden: Staff. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Staff. I'm sorry, only the owner can see this.
+speechHidden: Staff. I'm sorry, only the owner can see this.
 ask: Count(thing=STAFF, window=LAST_6_MONTHS)
 
 === Count(thing=ENTRIES, window=null)

@@ -1,16 +1,16 @@
 === Cheapest(goods=[])
 mood: CALM
 label: Cheapest supplier
-line: Only the owner or a manager can see this figure.
-speech: Cheapest supplier. Only the owner or a manager can see this figure.
-speechHidden: Cheapest supplier. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Cheapest supplier. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Cheapest supplier. I'm sorry, only the owner or a manager can see this figure.
 ask: Cheapest(goods=[])
 
 === Cheapest(goods=[1])
 mood: CALM
 label: Cheapest supplier
-line: Only the owner or a manager can see this figure.
-speech: Cheapest supplier. Only the owner or a manager can see this figure.
-speechHidden: Cheapest supplier. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Cheapest supplier. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Cheapest supplier. I'm sorry, only the owner or a manager can see this figure.
 ask: Cheapest(goods=[1])
 

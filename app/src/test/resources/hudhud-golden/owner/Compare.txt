@@ -33,8 +33,8 @@ ask: Compare(first=OnDays(of=SALES, days=Dated(day=null, month=null, year=null, 
 
 === Compare(first=Drawer, second=Drawer)
 mood: CALM
-line: I could not find this in your khata. The nearest questions I can answer are below.
-speech: I could not find this in your khata. The nearest questions I can answer are below.
-speechHidden: I could not find this in your khata. The nearest questions I can answer are below.
+line: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speech: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speechHidden: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
 ask: Compare(first=Drawer, second=Drawer)
 

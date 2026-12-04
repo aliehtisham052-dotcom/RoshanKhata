@@ -12,8 +12,8 @@ ask: Now(ask=Count(thing=CUSTOMERS, window=null))
 mood: CALM
 label: Total I have to get
 line: I can't give this for that span. Here is how it stands today.
-line: Only the owner or a manager can see this figure.
-speech: Total I have to get. I can't give this for that span. Here is how it stands today. Only the owner or a manager can see this figure.
-speechHidden: Total I have to get. I can't give this for that span. Here is how it stands today. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Total I have to get. I can't give this for that span. Here is how it stands today. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Total I have to get. I can't give this for that span. Here is how it stands today. I'm sorry, only the owner or a manager can see this figure.
 ask: Now(ask=Figure(kind=TO_GET))
 

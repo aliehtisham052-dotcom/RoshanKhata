@@ -483,8 +483,8 @@ ask: Help(key=faq_khata_link)
 
 === Help(key=no_such_page)
 mood: CALM
-line: I could not find this in your khata. The nearest questions I can answer are below.
-speech: I could not find this in your khata. The nearest questions I can answer are below.
-speechHidden: I could not find this in your khata. The nearest questions I can answer are below.
+line: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speech: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speechHidden: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
 ask: Help(key=no_such_page)
 

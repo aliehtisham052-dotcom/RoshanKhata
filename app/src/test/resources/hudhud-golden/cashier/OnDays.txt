@@ -1,65 +1,65 @@
 === OnDays(of=SALES, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: CALM
 label: Sale · <date>
-line: Only the owner or a manager can see this figure.
-speech: Sale, <date>. Only the owner or a manager can see this figure.
-speechHidden: Sale, <date>. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Sale, <date>. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Sale, <date>. I'm sorry, only the owner or a manager can see this figure.
 ask: OnDays(of=SALES, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 
 === OnDays(of=SALES, days=Dated(day=null, month=null, year=null, daysBack=2, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: CALM
 label: Sale · <date>
-line: Only the owner or a manager can see this figure.
-speech: Sale, <date>. Only the owner or a manager can see this figure.
-speechHidden: Sale, <date>. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Sale, <date>. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Sale, <date>. I'm sorry, only the owner or a manager can see this figure.
 ask: OnDays(of=SALES, days=Dated(day=null, month=null, year=null, daysBack=2, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 
 === OnDays(of=PROFIT, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: CALM
 label: Profit · <date>
-line: Only the owner or a manager can see this figure.
-speech: Profit, <date>. Only the owner or a manager can see this figure.
-speechHidden: Profit, <date>. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Profit, <date>. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Profit, <date>. I'm sorry, only the owner or a manager can see this figure.
 ask: OnDays(of=PROFIT, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 
 === OnDays(of=PROFIT, days=Dated(day=null, month=null, year=null, daysBack=2, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: CALM
 label: Profit · <date>
-line: Only the owner or a manager can see this figure.
-speech: Profit, <date>. Only the owner or a manager can see this figure.
-speechHidden: Profit, <date>. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Profit, <date>. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Profit, <date>. I'm sorry, only the owner or a manager can see this figure.
 ask: OnDays(of=PROFIT, days=Dated(day=null, month=null, year=null, daysBack=2, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 
 === OnDays(of=COLLECTED, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: CALM
 label: Money that came in · <date>
-line: Only the owner or a manager can see this figure.
-speech: Money that came in, <date>. Only the owner or a manager can see this figure.
-speechHidden: Money that came in, <date>. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Money that came in, <date>. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Money that came in, <date>. I'm sorry, only the owner or a manager can see this figure.
 ask: OnDays(of=COLLECTED, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 
 === OnDays(of=COLLECTED, days=Dated(day=null, month=null, year=null, daysBack=2, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: CALM
 label: Money that came in · <date>
-line: Only the owner or a manager can see this figure.
-speech: Money that came in, <date>. Only the owner or a manager can see this figure.
-speechHidden: Money that came in, <date>. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Money that came in, <date>. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Money that came in, <date>. I'm sorry, only the owner or a manager can see this figure.
 ask: OnDays(of=COLLECTED, days=Dated(day=null, month=null, year=null, daysBack=2, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 
 === OnDays(of=ACTIVITY, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: CALM
 label: What happened · <date>
-line: Only the owner or a manager can see this figure.
-speech: What happened, <date>. Only the owner or a manager can see this figure.
-speechHidden: What happened, <date>. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: What happened, <date>. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: What happened, <date>. I'm sorry, only the owner or a manager can see this figure.
 ask: OnDays(of=ACTIVITY, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 
 === OnDays(of=ACTIVITY, days=Dated(day=null, month=null, year=null, daysBack=2, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 mood: CALM
 label: What happened · <date>
-line: Only the owner or a manager can see this figure.
-speech: What happened, <date>. Only the owner or a manager can see this figure.
-speechHidden: What happened, <date>. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: What happened, <date>. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: What happened, <date>. I'm sorry, only the owner or a manager can see this figure.
 ask: OnDays(of=ACTIVITY, days=Dated(day=null, month=null, year=null, daysBack=2, monthsBack=null, yearsBack=null, weekday=null), ids=[])
 
 === OnDays(of=PAID, days=Dated(day=null, month=null, year=null, daysBack=0, monthsBack=null, yearsBack=null, weekday=null), ids=[1])

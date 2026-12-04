@@ -1,56 +1,56 @@
 === Rank(q=Rank(by=QUICKEST_PAYER, credit=false, window=null), goods=[])
 mood: CALM
 label: Quickest to pay
-line: Only the owner or a manager can see this figure.
-speech: Quickest to pay. Only the owner or a manager can see this figure.
-speechHidden: Quickest to pay. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Quickest to pay. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Quickest to pay. I'm sorry, only the owner or a manager can see this figure.
 ask: Rank(q=Rank(by=QUICKEST_PAYER, credit=false, window=null), goods=[])
 
 === Rank(q=Rank(by=BEST, credit=false, window=null), goods=[])
 mood: CALM
 label: Best customers
-line: Only the owner or a manager can see this figure.
-speech: Best customers. Only the owner or a manager can see this figure.
-speechHidden: Best customers. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Best customers. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Best customers. I'm sorry, only the owner or a manager can see this figure.
 ask: Rank(q=Rank(by=BEST, credit=false, window=null), goods=[])
 
 === Rank(q=Rank(by=BIGGEST_BUYER, credit=false, window=null), goods=[])
 mood: CALM
 label: Biggest buyers
-line: Only the owner or a manager can see this figure.
-speech: Biggest buyers. Only the owner or a manager can see this figure.
-speechHidden: Biggest buyers. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Biggest buyers. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Biggest buyers. I'm sorry, only the owner or a manager can see this figure.
 ask: Rank(q=Rank(by=BIGGEST_BUYER, credit=false, window=null), goods=[])
 
 === Rank(q=Rank(by=MOST_ACTIVE, credit=false, window=null), goods=[])
 mood: CALM
 label: Most active customers
-line: Only the owner or a manager can see this figure.
-speech: Most active customers. Only the owner or a manager can see this figure.
-speechHidden: Most active customers. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Most active customers. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Most active customers. I'm sorry, only the owner or a manager can see this figure.
 ask: Rank(q=Rank(by=MOST_ACTIVE, credit=false, window=null), goods=[])
 
 === Rank(q=Rank(by=MOST_ITEMS, credit=false, window=null), goods=[])
 mood: CALM
 label: Biggest buyers
-line: Only the owner or a manager can see this figure.
-speech: Biggest buyers. Only the owner or a manager can see this figure.
-speechHidden: Biggest buyers. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Biggest buyers. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Biggest buyers. I'm sorry, only the owner or a manager can see this figure.
 ask: Rank(q=Rank(by=MOST_ITEMS, credit=false, window=null), goods=[])
 
 === Rank(q=Rank(by=ONE_ITEM, credit=false, window=null), goods=[1])
 mood: CALM
 label: Who took the most Urea
-line: Only the owner or a manager can see this figure.
-speech: Who took the most Urea. Only the owner or a manager can see this figure.
-speechHidden: Who took the most Urea. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Who took the most Urea. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Who took the most Urea. I'm sorry, only the owner or a manager can see this figure.
 ask: Rank(q=Rank(by=ONE_ITEM, credit=false, window=null), goods=[1])
 
 === Rank(q=Rank(by=MOST_CREDIT, credit=false, window=null), goods=[])
 mood: CALM
 label: Most credit taken
-line: Only the owner or a manager can see this figure.
-speech: Most credit taken. Only the owner or a manager can see this figure.
-speechHidden: Most credit taken. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Most credit taken. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Most credit taken. I'm sorry, only the owner or a manager can see this figure.
 ask: Rank(q=Rank(by=MOST_CREDIT, credit=false, window=null), goods=[])
 

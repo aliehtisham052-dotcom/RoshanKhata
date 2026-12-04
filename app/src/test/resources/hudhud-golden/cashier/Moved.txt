@@ -85,8 +85,8 @@ quiet: true
 
 === Moved(ids=[], window=TODAY, got=true)
 mood: CALM
-line: I could not find this in your khata. The nearest questions I can answer are below.
-speech: I could not find this in your khata. The nearest questions I can answer are below.
-speechHidden: I could not find this in your khata. The nearest questions I can answer are below.
+line: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speech: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speechHidden: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
 ask: Moved(ids=[], window=TODAY, got=true)
 

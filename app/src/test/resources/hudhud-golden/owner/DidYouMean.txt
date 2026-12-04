@@ -11,9 +11,9 @@ quiet: true
 
 === DidYouMean(options=[], unsure=null)
 mood: CALM
-line: I could not find this in your khata. The nearest questions I can answer are below.
-speech: I could not find this in your khata. The nearest questions I can answer are below.
-speechHidden: I could not find this in your khata. The nearest questions I can answer are below.
+line: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speech: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speechHidden: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
 ask: DidYouMean(options=[], unsure=null)
 
 === DidYouMean(options=[Figure(kind=TO_GET), Figure(kind=TO_GIVE)], unsure=SIDE)

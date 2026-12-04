@@ -272,10 +272,10 @@ ask: Knowledge(kind=CALCULATED, atom=K201, limit=null, cost=800.0, sale=0.0, ask
 === Knowledge(kind=NEEDS_CLARIFICATION, atom=null, limit=null, cost=null, sale=null, asked=MARGIN)
 mood: CALM
 label: Worked out from your figures
-line: Tell me which figure is the cost and which the sale price, for example: bought for 800, sold for 1000, what is the margin?
-spoken: Tell me which figure is the cost and which the sale price, for example: bought for 800, sold for 1000, what is the margin?
-speech: Tell me which figure is the cost and which the sale price, for example: bought for 800, sold for 1000, what is the margin?
-speechHidden: Tell me which figure is the cost and which the sale price, for example: bought for 800, sold for 1000, what is the margin?
+line: Please tell me which figure is the cost and which the sale price, for example: bought for 800, sold for 1000, what is the margin?
+spoken: Please tell me which figure is the cost and which the sale price, for example: bought for 800, sold for 1000, what is the margin?
+speech: Please tell me which figure is the cost and which the sale price, for example: bought for 800, sold for 1000, what is the margin?
+speechHidden: Please tell me which figure is the cost and which the sale price, for example: bought for 800, sold for 1000, what is the margin?
 ask: Knowledge(kind=NEEDS_CLARIFICATION, atom=null, limit=null, cost=null, sale=null, asked=MARGIN)
 
 === Knowledge(kind=UNSUPPORTED, atom=null, limit=PESTICIDE, cost=null, sale=null, asked=null)

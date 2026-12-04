@@ -34,17 +34,17 @@ ask: Goods(ids=[1], facet=STOCK, window=null)
 === Goods(ids=[1], facet=COST, window=null)
 mood: CALM
 label: Urea
-line: Only the owner or a manager can see this figure.
-speech: Urea. Only the owner or a manager can see this figure.
-speechHidden: Urea. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Urea. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Urea. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[1], facet=COST, window=null)
 
 === Goods(ids=[1], facet=SUPPLIERS, window=null)
 mood: CALM
 label: Urea
-line: Only the owner or a manager can see this figure.
-speech: Urea. Only the owner or a manager can see this figure.
-speechHidden: Urea. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Urea. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Urea. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[1], facet=SUPPLIERS, window=null)
 
 === Goods(ids=[1], facet=LAST_IN, window=null)
@@ -75,17 +75,17 @@ ask: Goods(ids=[1], facet=BUYERS, window=null)
 === Goods(ids=[1], facet=SOLD, window=null)
 mood: CALM
 label: Urea · This month
-line: Only the owner or a manager can see this figure.
-speech: Urea, This month. Only the owner or a manager can see this figure.
-speechHidden: Urea, This month. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Urea, This month. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Urea, This month. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[1], facet=SOLD, window=null)
 
 === Goods(ids=[1], facet=COVER, window=null)
 mood: CALM
 label: Urea · How long will it last?
-line: Only the owner or a manager can see this figure.
-speech: Urea, How long will it last? Only the owner or a manager can see this figure.
-speechHidden: Urea, How long will it last? Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Urea, How long will it last? I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Urea, How long will it last? I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[1], facet=COVER, window=null)
 
 === Goods(ids=[1], facet=LABEL, window=null)
@@ -173,25 +173,25 @@ ask: Goods(ids=[1], facet=SCHEME, window=null)
 === Goods(ids=[1], facet=SOLD, window=TODAY)
 mood: CALM
 label: Urea · Today
-line: Only the owner or a manager can see this figure.
-speech: Urea, Today. Only the owner or a manager can see this figure.
-speechHidden: Urea, Today. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Urea, Today. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Urea, Today. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[1], facet=SOLD, window=TODAY)
 
 === Goods(ids=[1], facet=SOLD, window=THIS_MONTH)
 mood: CALM
 label: Urea · This month
-line: Only the owner or a manager can see this figure.
-speech: Urea, This month. Only the owner or a manager can see this figure.
-speechHidden: Urea, This month. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Urea, This month. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Urea, This month. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[1], facet=SOLD, window=THIS_MONTH)
 
 === Goods(ids=[1], facet=SOLD, window=LAST_6_MONTHS)
 mood: CALM
 label: Urea · Last 6 months
-line: Only the owner or a manager can see this figure.
-speech: Urea, Last 6 months. Only the owner or a manager can see this figure.
-speechHidden: Urea, Last 6 months. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Urea, Last 6 months. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Urea, Last 6 months. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[1], facet=SOLD, window=LAST_6_MONTHS)
 
 === Goods(ids=[1], facet=BUYERS, window=TODAY)
@@ -234,25 +234,25 @@ ask: Goods(ids=[1], facet=BUYERS, window=LAST_6_MONTHS)
 === Goods(ids=[1], facet=COVER, window=TODAY)
 mood: CALM
 label: Urea · How long will it last?
-line: Only the owner or a manager can see this figure.
-speech: Urea, How long will it last? Only the owner or a manager can see this figure.
-speechHidden: Urea, How long will it last? Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Urea, How long will it last? I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Urea, How long will it last? I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[1], facet=COVER, window=TODAY)
 
 === Goods(ids=[1], facet=COVER, window=THIS_MONTH)
 mood: CALM
 label: Urea · How long will it last?
-line: Only the owner or a manager can see this figure.
-speech: Urea, How long will it last? Only the owner or a manager can see this figure.
-speechHidden: Urea, How long will it last? Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Urea, How long will it last? I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Urea, How long will it last? I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[1], facet=COVER, window=THIS_MONTH)
 
 === Goods(ids=[1], facet=COVER, window=LAST_6_MONTHS)
 mood: CALM
 label: Urea · How long will it last?
-line: Only the owner or a manager can see this figure.
-speech: Urea, How long will it last? Only the owner or a manager can see this figure.
-speechHidden: Urea, How long will it last? Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Urea, How long will it last? I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Urea, How long will it last? I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[1], facet=COVER, window=LAST_6_MONTHS)
 
 === Goods(ids=[3], facet=OVERVIEW, window=null)
@@ -290,17 +290,17 @@ ask: Goods(ids=[3], facet=STOCK, window=null)
 === Goods(ids=[3], facet=COST, window=null)
 mood: CALM
 label: Paracetamol
-line: Only the owner or a manager can see this figure.
-speech: Paracetamol. Only the owner or a manager can see this figure.
-speechHidden: Paracetamol. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Paracetamol. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Paracetamol. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[3], facet=COST, window=null)
 
 === Goods(ids=[3], facet=SUPPLIERS, window=null)
 mood: CALM
 label: Paracetamol
-line: Only the owner or a manager can see this figure.
-speech: Paracetamol. Only the owner or a manager can see this figure.
-speechHidden: Paracetamol. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Paracetamol. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Paracetamol. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[3], facet=SUPPLIERS, window=null)
 
 === Goods(ids=[3], facet=LAST_IN, window=null)
@@ -326,17 +326,17 @@ ask: Goods(ids=[3], facet=BUYERS, window=null)
 === Goods(ids=[3], facet=SOLD, window=null)
 mood: CALM
 label: Paracetamol · This month
-line: Only the owner or a manager can see this figure.
-speech: Paracetamol, This month. Only the owner or a manager can see this figure.
-speechHidden: Paracetamol, This month. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Paracetamol, This month. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Paracetamol, This month. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[3], facet=SOLD, window=null)
 
 === Goods(ids=[3], facet=COVER, window=null)
 mood: CALM
 label: Paracetamol · How long will it last?
-line: Only the owner or a manager can see this figure.
-speech: Paracetamol, How long will it last? Only the owner or a manager can see this figure.
-speechHidden: Paracetamol, How long will it last? Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Paracetamol, How long will it last? I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Paracetamol, How long will it last? I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[3], facet=COVER, window=null)
 
 === Goods(ids=[3], facet=LABEL, window=null)
@@ -439,17 +439,17 @@ ask: Goods(ids=[2], facet=PRICE, window=null)
 === Goods(ids=[2], facet=COST, window=null)
 mood: CALM
 label: DAP
-line: Only the owner or a manager can see this figure.
-speech: DAP. Only the owner or a manager can see this figure.
-speechHidden: DAP. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: DAP. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: DAP. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[2], facet=COST, window=null)
 
 === Goods(ids=[2], facet=SUPPLIERS, window=null)
 mood: CALM
 label: DAP
-line: Only the owner or a manager can see this figure.
-speech: DAP. Only the owner or a manager can see this figure.
-speechHidden: DAP. Only the owner or a manager can see this figure.
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: DAP. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: DAP. I'm sorry, only the owner or a manager can see this figure.
 ask: Goods(ids=[2], facet=SUPPLIERS, window=null)
 
 === Goods(ids=[1, 2], facet=PRICE, window=null)
@@ -464,8 +464,8 @@ ask: Goods(ids=[1, 2], facet=PRICE, window=null)
 
 === Goods(ids=[], facet=PRICE, window=null)
 mood: CALM
-line: I could not find this in your khata. The nearest questions I can answer are below.
-speech: I could not find this in your khata. The nearest questions I can answer are below.
-speechHidden: I could not find this in your khata. The nearest questions I can answer are below.
+line: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speech: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speechHidden: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
 ask: Goods(ids=[], facet=PRICE, window=null)
 

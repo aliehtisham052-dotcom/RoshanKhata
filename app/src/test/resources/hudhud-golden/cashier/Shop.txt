@@ -38,25 +38,25 @@ ask: Shop(facet=PHONE)
 === Shop(facet=EMAIL)
 mood: CALM
 label: Email
-line: Only the owner can see this.
-speech: Email. Only the owner can see this.
-speechHidden: Email. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Email. I'm sorry, only the owner can see this.
+speechHidden: Email. I'm sorry, only the owner can see this.
 ask: Shop(facet=EMAIL)
 
 === Shop(facet=TAX)
 mood: CALM
 label: STRN
-line: Only the owner can see this.
-speech: STRN. Only the owner can see this.
-speechHidden: STRN. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: STRN. I'm sorry, only the owner can see this.
+speechHidden: STRN. I'm sorry, only the owner can see this.
 ask: Shop(facet=TAX)
 
 === Shop(facet=BANK)
 mood: CALM
 label: Bank account
-line: Only the owner can see this.
-speech: Bank account. Only the owner can see this.
-speechHidden: Bank account. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Bank account. I'm sorry, only the owner can see this.
+speechHidden: Bank account. I'm sorry, only the owner can see this.
 ask: Shop(facet=BANK)
 
 === Shop(facet=CURRENCY)
@@ -71,9 +71,9 @@ ask: Shop(facet=CURRENCY)
 === Shop(facet=COUNTRY)
 mood: CALM
 label: Country
-line: Only the owner can see this.
-speech: Country. Only the owner can see this.
-speechHidden: Country. Only the owner can see this.
+line: I'm sorry, only the owner can see this.
+speech: Country. I'm sorry, only the owner can see this.
+speechHidden: Country. I'm sorry, only the owner can see this.
 ask: Shop(facet=COUNTRY)
 
 === Shop(facet=TRADE)

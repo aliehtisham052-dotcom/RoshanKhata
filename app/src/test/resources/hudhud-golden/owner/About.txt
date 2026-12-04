@@ -95,30 +95,30 @@ ask: About(topic=SETTING_ANY)
 
 === About(topic=HEAR_AGAIN)
 mood: CALM
-line: I'm sorry, Bhaijaan, I may have missed part of that. Please say it again, a little slower, and I'll answer once I've heard all of it.
-speech: I'm sorry, Bhaijaan, I may have missed part of that. Please say it again, a little slower, and I'll answer once I've heard all of it.
-speechHidden: I'm sorry, Bhaijaan, I may have missed part of that. Please say it again, a little slower, and I'll answer once I've heard all of it.
+line: I'm sorry, I may have missed part of that. Please say it again, a little slower, and I'll answer once I've heard all of it.
+speech: I'm sorry, I may have missed part of that. Please say it again, a little slower, and I'll answer once I've heard all of it.
+speechHidden: I'm sorry, I may have missed part of that. Please say it again, a little slower, and I'll answer once I've heard all of it.
 ask: About(topic=HEAR_AGAIN)
 
 === About(topic=LISTENING)
 mood: CALM
-line: Yes, Bhaijaan, I'm listening. Please say the whole thing.
-speech: Yes, Bhaijaan, I'm listening. Please say the whole thing.
-speechHidden: Yes, Bhaijaan, I'm listening. Please say the whole thing.
+line: Yes, I'm listening. Please say the whole thing.
+speech: Yes, I'm listening. Please say the whole thing.
+speechHidden: Yes, I'm listening. Please say the whole thing.
 ask: About(topic=LISTENING)
 
 === About(topic=TEACHING)
 mood: CALM
-line: I can't learn new words or ways of speaking from what you tell me yet, Bhaijaan. I keep to the words I already know, and I'll ask when I'm not sure.
-speech: I can't learn new words or ways of speaking from what you tell me yet, Bhaijaan. I keep to the words I already know, and I'll ask when I'm not sure.
-speechHidden: I can't learn new words or ways of speaking from what you tell me yet, Bhaijaan. I keep to the words I already know, and I'll ask when I'm not sure.
+line: I can't learn new words or ways of speaking from what you tell me yet. I keep to the words I already know, and I'll ask when I'm not sure.
+speech: I can't learn new words or ways of speaking from what you tell me yet. I keep to the words I already know, and I'll ask when I'm not sure.
+speechHidden: I can't learn new words or ways of speaking from what you tell me yet. I keep to the words I already know, and I'll ask when I'm not sure.
 ask: About(topic=TEACHING)
 
 === About(topic=ENTRY_CHANGE)
 mood: CALM
-line: I never change, cancel or move an entry myself, Bhaijaan, and I won't write a new one for it. Open the khata, tap that entry and change it there.
-speech: I never change, cancel or move an entry myself, Bhaijaan, and I won't write a new one for it. Open the khata, tap that entry and change it there.
-speechHidden: I never change, cancel or move an entry myself, Bhaijaan, and I won't write a new one for it. Open the khata, tap that entry and change it there.
+line: I never change, cancel or move an entry myself, and I won't write a new one for it. Open the khata, tap that entry and change it there.
+speech: I never change, cancel or move an entry myself, and I won't write a new one for it. Open the khata, tap that entry and change it there.
+speechHidden: I never change, cancel or move an entry myself, and I won't write a new one for it. Open the khata, tap that entry and change it there.
 ask: About(topic=ENTRY_CHANGE)
 
 === About(topic=TAWHEED)

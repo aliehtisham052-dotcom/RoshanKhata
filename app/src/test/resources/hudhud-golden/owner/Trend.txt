@@ -91,8 +91,8 @@ ask: Trend(window=LAST_6_MONTHS)
 === Trend(window=ALL_TIME)
 mood: CALM
 label: Sales trend
-line: I could not find this in your khata. The nearest questions I can answer are below.
-speech: Sales trend. I could not find this in your khata. The nearest questions I can answer are below.
-speechHidden: Sales trend. I could not find this in your khata. The nearest questions I can answer are below.
+line: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speech: Sales trend. I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
+speechHidden: Sales trend. I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.
 ask: Trend(window=ALL_TIME)
 

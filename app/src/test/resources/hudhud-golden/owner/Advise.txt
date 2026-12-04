@@ -29,9 +29,9 @@ ask: Advise(of=NEXT_30)
 === Advise(of=MORE_CREDIT)
 mood: CALM
 label: More credit
-line: Add the customer’s name, as in “Should I give Ali more credit?”, and I will tell you what the book says.
-speech: More credit. Add the customer’s name, as in “Should I give Ali more credit?”, and I will tell you what the book says.
-speechHidden: More credit. Add the customer’s name, as in “Should I give Ali more credit?”, and I will tell you what the book says.
+line: Please tell me the customer’s name, as in “Should I give Ali more credit?”, and I will tell you what the book says.
+speech: More credit. Please tell me the customer’s name, as in “Should I give Ali more credit?”, and I will tell you what the book says.
+speechHidden: More credit. Please tell me the customer’s name, as in “Should I give Ali more credit?”, and I will tell you what the book says.
 ask: Advise(of=MORE_CREDIT)
 
 === Advise(of=CONCENTRATION)
