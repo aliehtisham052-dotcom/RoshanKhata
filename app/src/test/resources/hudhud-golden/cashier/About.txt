@@ -55,6 +55,14 @@ speech: My name comes from the hoopoe, the hudhud of Prophet Sulaiman (peace be 
 speechHidden: My name comes from the hoopoe, the hudhud of Prophet Sulaiman (peace be upon him), who brought him true news. I bring you true news too, from your own book; the people who made me want every account kept with truth and honesty.
 ask: About(topic=NAME_STORY)
 
+=== About(topic=SENT_LOG)
+mood: CALM
+line: I do not keep a record of what was sent, so I cannot tell who got a reminder, a PDF or a statement today. The Follow-up screen shows the reminders you opened.
+open: FollowUpActivity
+speech: I do not keep a record of what was sent, so I cannot tell who got a reminder, a PDF or a statement today. The Follow-up screen shows the reminders you opened.
+speechHidden: I do not keep a record of what was sent, so I cannot tell who got a reminder, a PDF or a statement today. The Follow-up screen shows the reminders you opened.
+ask: About(topic=SENT_LOG)
+
 === About(topic=TAWHEED)
 mood: CALM
 line: Allah is One — He has no partner and nothing is like Him. This is Tawheed, the foundation of Islam. Surah Al-Ikhlas begins: “Say: He is Allah, the One.”
