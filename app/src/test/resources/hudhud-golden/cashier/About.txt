@@ -63,6 +63,50 @@ speech: I do not keep a record of what was sent, so I cannot tell who got a remi
 speechHidden: I do not keep a record of what was sent, so I cannot tell who got a reminder, a PDF or a statement today. The Follow-up screen shows the reminders you opened.
 ask: About(topic=SENT_LOG)
 
+=== About(topic=SETTING_LANGUAGE)
+mood: CALM
+line: I can't change the language myself. Tap to open the language screen and choose it there.
+open: LanguageActivity
+speech: I can't change the language myself. Tap to open the language screen and choose it there.
+speechHidden: I can't change the language myself. Tap to open the language screen and choose it there.
+ask: About(topic=SETTING_LANGUAGE)
+
+=== About(topic=SETTING_PIN)
+mood: CALM
+label: Staff
+line: Only the owner can see this.
+speech: Staff. Only the owner can see this.
+speechHidden: Staff. Only the owner can see this.
+ask: About(topic=SETTING_PIN)
+
+=== About(topic=SETTING_VOICE)
+mood: CALM
+line: My voice, and the name I call you, are in my voice settings. I can't change them myself.
+speech: My voice, and the name I call you, are in my voice settings. I can't change them myself.
+speechHidden: My voice, and the name I call you, are in my voice settings. I can't change them myself.
+ask: About(topic=SETTING_VOICE)
+
+=== About(topic=SETTING_ANY)
+mood: CALM
+line: I can't change settings myself. Tell me which one: the language, a PIN, my voice, or your shop's details, and I'll show you where.
+speech: I can't change settings myself. Tell me which one: the language, a PIN, my voice, or your shop's details, and I'll show you where.
+speechHidden: I can't change settings myself. Tell me which one: the language, a PIN, my voice, or your shop's details, and I'll show you where.
+ask: About(topic=SETTING_ANY)
+
+=== About(topic=HEAR_AGAIN)
+mood: CALM
+line: I'm sorry, Bhaijaan, I may have missed part of that. Please say it again, a little slower, and I'll answer once I've heard all of it.
+speech: I'm sorry, Bhaijaan, I may have missed part of that. Please say it again, a little slower, and I'll answer once I've heard all of it.
+speechHidden: I'm sorry, Bhaijaan, I may have missed part of that. Please say it again, a little slower, and I'll answer once I've heard all of it.
+ask: About(topic=HEAR_AGAIN)
+
+=== About(topic=LISTENING)
+mood: CALM
+line: Yes, Bhaijaan, I'm listening. Please say the whole thing.
+speech: Yes, Bhaijaan, I'm listening. Please say the whole thing.
+speechHidden: Yes, Bhaijaan, I'm listening. Please say the whole thing.
+ask: About(topic=LISTENING)
+
 === About(topic=TAWHEED)
 mood: CALM
 line: Allah is One — He has no partner and nothing is like Him. This is Tawheed, the foundation of Islam. Surah Al-Ikhlas begins: “Say: He is Allah, the One.”
