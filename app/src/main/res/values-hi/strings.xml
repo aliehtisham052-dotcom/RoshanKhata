@@ -5059,6 +5059,8 @@
     <string name="hudhud_about_set_pin">मैं आवाज़ या टाइप से कोई पिन न लेता हूँ, न बदलता हूँ। कैशियर का पिन स्टाफ़ स्क्रीन पर लगता है। खोलने के लिए टैप करें।</string>
     <string name="hudhud_about_set_voice">मेरी आवाज़ और वह नाम जिससे मैं आपको बुलाता हूँ, मेरी आवाज़ की सेटिंग में हैं। मैं इन्हें खुद नहीं बदल सकता।</string>
     <string name="hudhud_about_set_any">मैं सेटिंग खुद नहीं बदल सकता। बताइए कौन सी: भाषा, पिन, मेरी आवाज़ या दुकान की जानकारी, मैं जगह दिखा दूँगा।</string>
+    <string name="hudhud_about_hear_again">माफ़ कीजिएगा भाईजान, शायद मैं आपकी बात पूरी नहीं सुन सका। ज़रा आहिस्ता दोबारा बोलिए, मैं पूरी बात सुनकर जवाब दूँगा।</string>
+    <string name="hudhud_about_listening">जी भाईजान, मैं सुन रहा हूँ। पूरी बात बोलिए।</string>
     <string name="hudhud_staff_removed">उसे स्टाफ़ की सूची से हटा दिया गया है।</string>
     <string name="hudhud_staff_removed_month">%1$d हटाए गए लोगों की इस महीने हाज़िरी या भुगतान भी है; वे इस कुल में शामिल नहीं हैं।</string>
     <string name="hudhud_rank_biggest">सबसे बड़े खरीदार</string>

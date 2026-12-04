@@ -701,6 +701,9 @@ object AnswerFacts {
             if (AnswerGate.staff()) said(c, W.hudhud_about_set_pin, ScreenId.STAFF) else ownerExact(c, c.getString(W.hudhud_t_staff))
         Hudhud.AboutTopic.SETTING_VOICE -> said(c, W.hudhud_about_set_voice, null)
         Hudhud.AboutTopic.SETTING_ANY -> said(c, W.hudhud_about_set_any, null)
+        // A complaint or a cut sentence, and "meri baat suno" (D69, BC-730): he is asked to say it again; nothing is guessed.
+        Hudhud.AboutTopic.HEAR_AGAIN -> said(c, W.hudhud_about_hear_again, null)
+        Hudhud.AboutTopic.LISTENING -> said(c, W.hudhud_about_listening, null)
         Hudhud.AboutTopic.NAME_STORY -> AnswerCard(Mood.GOOD, lines = listOf(c.getString(W.hudhud_about_name_story)))
         Hudhud.AboutTopic.VERSION -> {
             val version = HudhudReadFailure.bestEffort<String?>(null) { c.appVersion() } ?: "?"

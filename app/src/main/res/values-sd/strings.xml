@@ -5039,6 +5039,8 @@
     <string name="hudhud_about_set_pin">مان آواز يا ٽائيپ ذريعي ڪو پن نه وٺان ٿو نه بدلايان ٿو. ڪيشيئر جو پن اسٽاف اسڪرين تي لڳندو آهي. کولڻ لاءِ ٽيپ ڪريو.</string>
     <string name="hudhud_about_set_voice">منهنجو آواز ۽ اهو نالو جنهن سان آئون توهان کي سڏيان ٿو، منهنجي آواز جي سيٽنگن ۾ آهن. مان انهن کي پاڻ نٿو بدلائي سگهان.</string>
     <string name="hudhud_about_set_any">مان سيٽنگون پاڻ نٿو بدلائي سگهان. ٻڌايو ڪهڙي: ٻولي، پن، منهنجو آواز يا دڪان جي تفصيل، مان جڳهه ڏيکاريندس.</string>
+    <string name="hudhud_about_hear_again">معاف ڪجو ڀائيجان، شايد مان توهان جي ڳالهه پوري ڪانه ٻڌي سگهيو. مهرباني ڪري آهستي ٻيهر چئو، مان پوري ڳالهه ٻڌي جواب ڏيندس.</string>
+    <string name="hudhud_about_listening">جي ڀائيجان، مان ٻڌي رهيو آهيان. پوري ڳالهه چئو.</string>
     <string name="hudhud_staff_removed">کيس اسٽاف جي فهرست مان هٽايو ويو آهي.</string>
     <string name="hudhud_staff_removed_month">%1$d هٽايل ماڻهن جي هن مهيني حاضري يا ادائيگي به آهي؛ اهي هن ڪل ۾ شامل ناهن.</string>
     <string name="hudhud_rank_biggest">سڀ کان وڏا خريدار</string>

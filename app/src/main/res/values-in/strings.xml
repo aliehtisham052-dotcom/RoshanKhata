@@ -4984,6 +4984,8 @@
     <string name="hudhud_about_set_pin">Saya tidak pernah menerima atau mengubah PIN lewat suara atau ketikan. PIN kasir diatur di layar Staf. Ketuk untuk membukanya.</string>
     <string name="hudhud_about_set_voice">Suara saya dan nama panggilan Anda ada di pengaturan suara saya. Saya tidak bisa mengubahnya sendiri.</string>
     <string name="hudhud_about_set_any">Saya tidak bisa mengubah pengaturan sendiri. Sebutkan yang mana: bahasa, PIN, suara saya, atau data toko, nanti saya tunjukkan tempatnya.</string>
+    <string name="hudhud_about_hear_again">Maaf, Bhaijaan, mungkin saya tidak mendengar semuanya. Tolong ulangi pelan-pelan, saya akan menjawab setelah mendengar seluruhnya.</string>
+    <string name="hudhud_about_listening">Ya, Bhaijaan, saya mendengarkan. Silakan katakan semuanya.</string>
     <string name="hudhud_staff_removed">Dia sudah dihapus dari daftar staf.</string>
     <string name="hudhud_staff_removed_month">%1$d orang yang dihapus dari daftar staf juga punya catatan hadir atau pembayaran bulan ini; mereka tidak termasuk dalam total ini.</string>
     <string name="hudhud_rank_biggest">Pembeli terbesar</string>

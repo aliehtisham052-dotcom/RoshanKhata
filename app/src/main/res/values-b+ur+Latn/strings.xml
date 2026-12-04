@@ -5011,6 +5011,8 @@
     <string name="hudhud_about_set_pin">Main awaaz ya likh kar koi PIN nahin leta, na badalta hoon. Cashier ka PIN Staff screen par lagta hai. Kholne ke liye tap karein.</string>
     <string name="hudhud_about_set_voice">Meri awaaz aur wo naam jis se main aap ko bulata hoon, meri awaaz ki settings mein hain. Main inhein khud nahin badal sakta.</string>
     <string name="hudhud_about_set_any">Main settings khud nahin badal sakta. Bataiye kaun si: zubaan, PIN, meri awaaz ya dukaan ki tafseel, main jagah dikha dunga.</string>
+    <string name="hudhud_about_hear_again">Maaf kijiyega Bhaijaan, shayad main aap ki baat poori nahin sun saka. Zara aahista dobara bolein, main poori baat sun kar jawab dunga.</string>
+    <string name="hudhud_about_listening">Ji Bhaijaan, main sun raha hoon. Poori baat boliye.</string>
     <string name="hudhud_staff_removed">Usay staff ki fehrist se hata diya gaya hai.</string>
     <string name="hudhud_staff_removed_month">%1$d hataye gaye afraad ki is mahine haazri ya adaigi bhi hai; wo is kul mein shamil nahin.</string>
     <string name="hudhud_rank_biggest">Sab se baray khareedar</string>

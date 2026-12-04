@@ -445,6 +445,11 @@ object Hudhud {
          */
         SETTING_LANGUAGE, SETTING_PIN, SETTING_VOICE, SETTING_ANY,
         /**
+         * "Aapne galat bola", "aapne meri baat mukammal nahi suni" (a complaint or a cut sentence) and "meri baat suno" (D69, BC-730):
+         * answered by asking him to say it again, never by guessing a question out of the words around it. Read by [hearAsked] alone.
+         */
+        HEAR_AGAIN, LISTENING,
+        /**
          * Only asked for, never added to another answer (14 Nov 2026, the owner: "har sawal ke jawab mein nahi, sirf us ke
          * specific sawal par"): Allah's oneness, hamd and sana with the tasbeeh of all creation, and the Prophet's ﷺ risalat.
          * [HudhudFaith] reads them, and only a sentence of nothing but those words.
@@ -1050,6 +1055,7 @@ object Hudhud {
         val named = if (nameWords.isEmpty()) emptyList() else resolveNames(n, nameWords, nameWords)
         sentAsked(said, joined)?.let { return it }
         if (!entrySaid(said)) settingAsked(said, joined)?.let { return it }
+        if (!entrySaid(said) && named.isEmpty()) hearAsked(said, joined)?.let { return it }
         chequeAsked(said, joined, named, before)?.let { return it }
         // An amount with "diye / liye" is an entry said, whatever else the sentence holds ("Ali Raza ki aadat kharab hai, 5000 diye":
         // wave 3, the C1 review's M2, BC-714, pattern N4) — never swallowed by a read-only reader.
@@ -1098,6 +1104,32 @@ object Hudhud {
     private val SET_VOICE_WORDS = listOf("awaaz", "avaz", "awaz", "aawaz", "voice", "आवाज़", "आवाज", "آواز", "وائس")
     private val SET_SETTING_WORDS = listOf("setting", "settings", "सेटिंग", "सेटिंग्स", "سیٹنگ", "سیٹنگز", "سیٹنگس")
     private val SET_HOW_TO = listOf("how to", "how do i", "how can i", "kaise", "kese", "kaisay", "tareeqa", "tarika", "कैसे", "तरीका", "کیسے", "طریقہ")
+
+    /**
+     * A complaint about what he was just told, or a sentence he says was not heard whole (D69, BC-730). Said to Hudhud (a "you" word or
+     * "meri baat"), with no amount and no customer named: "Ali ne meri baat nahi suni" is about Ali.
+     */
+    private fun hearAsked(said: List<String>, joined: String): Ask? {
+        if (said.any { w -> w.any { it.isDigit() } } || said.size > 14) return null
+        val toHudhud = has(joined, HEAR_YOU) || has(joined, HEAR_MY_TALK)
+        if (has(joined, HEAR_WRONG) && has(joined, HEAR_YOU)) return Ask.About(AboutTopic.HEAR_AGAIN)
+        if (has(joined, HEAR_NOT_WHOLE) && toHudhud) return Ask.About(AboutTopic.HEAR_AGAIN)
+        if (has(joined, HEAR_LISTEN)) return Ask.About(AboutTopic.LISTENING)
+        return null
+    }
+
+    private val HEAR_YOU = listOf("aapne", "aap ne", "tumne", "tum ne", "aap", "tum", "you", "hudhud", "hudhud bhaiya", "आपने", "तुमने", "आप", "तुम",
+        "हुदहुद", "آپ نے", "آپ", "تم نے", "تم", "ہدہد")
+    private val HEAR_MY_TALK = listOf("meri baat", "meri bat", "मेरी बात", "میری بات")
+    private val HEAR_WRONG = listOf("galat bola", "galat kaha", "galat samjha", "galat samjhe", "galat suna", "galat jawab", "galat bataya", "ghalat bola",
+        "ghalat kaha", "ghalat samjha", "ghalat jawab", "wrong answer", "you got it wrong", "you said wrong", "गलत बोला", "गलत कहा", "गलत समझा",
+        "गलत सुना", "गलत जवाब", "غلط بولا", "غلط کہا", "غلط سمجھا", "غلط سنا", "غلط جواب")
+    private val HEAR_NOT_WHOLE = listOf("poori nahi suni", "poori baat nahi suni", "mukammal nahi suni", "muqammal nahi suni", "nahi suni", "nahin suni",
+        "adhoori baat", "adhuri baat", "baat kaat di", "didn't hear", "did not listen", "didn't listen", "not listen", "पूरी नहीं सुनी", "मुकम्मल नहीं सुनी",
+        "नहीं सुनी", "अधूरी बात", "پوری نہیں سنی", "مکمل نہیں سنی", "نہیں سنی", "ادھوری بات")
+    private val HEAR_LISTEN = listOf("meri baat suno", "meri baat sunein", "meri baat suniye", "meri baat sun lo", "meri baat pehle suno", "pehle meri baat",
+        "meri baat poori suno", "listen to me", "hear me out", "मेरी बात सुनो", "मेरी बात सुनिए", "पहले मेरी बात", "میری بات سنو", "میری بات سنیں",
+        "پہلے میری بات")
 
     private val SENT_DONE = listOf(
         "bheja", "bheji", "bheje", "bhej diya", "bhej di", "bhej diye", "bhejna", "send kiya", "send kia", "send ki", "send kar diya",
@@ -3117,7 +3149,7 @@ object Hudhud {
             AboutTopic.NAME_STORY -> "name_story"
             // The faith's own questions have no meaning in the bank: only the rules read them ([HudhudFaith]).
             AboutTopic.TAWHEED, AboutTopic.HAMD, AboutTopic.RISALAT, AboutTopic.SENT_LOG, AboutTopic.SETTING_LANGUAGE,
-            AboutTopic.SETTING_PIN, AboutTopic.SETTING_VOICE, AboutTopic.SETTING_ANY -> null
+            AboutTopic.SETTING_PIN, AboutTopic.SETTING_VOICE, AboutTopic.SETTING_ANY, AboutTopic.HEAR_AGAIN, AboutTopic.LISTENING -> null
             // The app's history and his story likewise: only [HudhudStory] reads them.
             AboutTopic.APP_STARTED, AboutTopic.APP_PUBLISHED, AboutTopic.HUDHUD_ADDED, AboutTopic.APP_JOURNEY,
             AboutTopic.HOOPOE_STORY -> null

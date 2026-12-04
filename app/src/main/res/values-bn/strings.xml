@@ -5059,6 +5059,8 @@
     <string name="hudhud_about_set_pin">আমি কণ্ঠ বা টাইপে কোনো পিন নিই না, বদলাইও না। ক্যাশিয়ারের পিন স্টাফ স্ক্রিনে দেওয়া হয়। খুলতে ট্যাপ করুন।</string>
     <string name="hudhud_about_set_voice">আমার কণ্ঠ আর যে নামে আপনাকে ডাকি, তা আমার কণ্ঠের সেটিংসে আছে। আমি নিজে এগুলো বদলাতে পারি না।</string>
     <string name="hudhud_about_set_any">আমি নিজে সেটিংস বদলাতে পারি না। বলুন কোনটি: ভাষা, পিন, আমার কণ্ঠ বা দোকানের তথ্য, আমি জায়গাটা দেখিয়ে দেব।</string>
+    <string name="hudhud_about_hear_again">দুঃখিত ভাইজান, হয়তো আপনার কথা পুরোটা শুনতে পাইনি। একটু ধীরে আবার বলুন, পুরোটা শুনে উত্তর দেব।</string>
+    <string name="hudhud_about_listening">জি ভাইজান, আমি শুনছি। পুরোটা বলুন।</string>
     <string name="hudhud_staff_removed">তাকে স্টাফ তালিকা থেকে সরানো হয়েছে।</string>
     <string name="hudhud_staff_removed_month">%1$d জন সরানো ব্যক্তির এই মাসে হাজিরা বা পরিশোধও আছে; তারা এই মোটে নেই।</string>
     <string name="hudhud_rank_biggest">সবচেয়ে বড় ক্রেতা</string>
