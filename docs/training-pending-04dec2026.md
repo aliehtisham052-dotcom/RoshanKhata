@@ -29,7 +29,7 @@ OWNER-ONLY, SUPERSEDED. Seriousness: CRIT = hard zero / leak / seal integrity; M
 | Reproducible baseline | PARTIAL (was PASS) | PASS at 1ddb356; the engine has moved since (digest 980b75f7). Re-run at the round-4 commit (section 5 steps) | CLAUDE (lead) after round 4 | CRIT |
 | Rollback tag | FAIL until signing, by design | D29. Now also the machine sign every trainer reads (section 3, BC-691) | OWNER signs, lead tags | - |
 | All hashes | PARTIAL | Freeze values are stale (section 1). New tool `scripts/hudhud_freeze_check.py` writes and checks them; record at the round-4 commit, again at signing (D29) | CLAUDE | CRIT |
-| P0-1 training time on the PC | OWNER-ONLY | run_train_time.bat not run; no result file in the repo | OWNER | MED |
+| P0-1 training time on the PC | DONE (4 Dec 2026 23:15) | owner ran run_train_time.bat on the charger, no errors. Laptop: Intel Family 6 Model 142, 4 cores / 8 threads, torch 2.15.0+cpu on 4 threads. Fine-tune e5-small fp32 (21.6M trainable, batch 16, 32 tokens): median step 0.535 s, 29.9 sentences/s; projected 5.6 min per epoch for 10,000 rows, 27.9 min per epoch for 50,000 rows (projection, not a measured epoch). Head training 0.103 s per epoch. Peak RAM 1013 MB. Timing only, invented sentences, no accuracy claim. Verdict: feasible on this CPU. | - | - |
 | P0-2 freeze record | PARTIAL (was PASS) | the record describes 7eeb7da; the tree is no longer it. Re-record (section 5) | CLAUDE | CRIT |
 | P0-3 coverage map | PARTIAL (was PASS) | maps the 426 classes of 2 Dec (to BC-479); 123 newer (BC-480..645, plus the round-4 ids) are unmapped | CLAUDE (lead: the map doc is not in T1's lock) | LOW |
 | P0-4 label schema | DONE 3021265 / D31 | - | - | - |
