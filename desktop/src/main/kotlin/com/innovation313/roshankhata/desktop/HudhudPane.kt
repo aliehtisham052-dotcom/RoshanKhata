@@ -401,7 +401,7 @@ fun HudhudPanel(
     var busy by remember { mutableStateOf(false) }
     var products by remember { mutableStateOf<List<Hudhud.Name>>(emptyList()) }
     var staff by remember { mutableStateOf<List<Hudhud.Name>>(emptyList()) }
-    val names = remember(parties) { parties.map { Hudhud.Name(it.id, it.name) } }
+    val names = remember(parties) { parties.map { Hudhud.Name(it.id, it.name, it.phone) } }
     val topics = remember(env) { AnswerBook.topics(env) }
     val language = env.locale.toLanguageTag()
 

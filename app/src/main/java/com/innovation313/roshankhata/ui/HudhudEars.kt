@@ -20,7 +20,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
-import com.innovation313.roshankhata.data.HudhudSpeech
+import com.innovation313.roshankhata.data.HudhudListen
 import com.innovation313.roshankhata.data.VoiceLanguage
 
 /**
@@ -36,10 +36,14 @@ import com.innovation313.roshankhata.data.VoiceLanguage
  *
  * When the question is over is his to judge too (13 Nov 2026, the owner: "recognizer chalta hi rehta hai… response
  * bahut late"): a phone's recogniser may keep listening for seconds after the last word. He watches the words as they
- * come; once they have not changed for [QUIET_MS] (longer, [OPEN_QUIET_MS], when the last word joins to more: "Ali
- * ka…", [HudhudSpeech.endsOpen]) he closes the microphone himself, and if the recogniser does not then hand over its
- * words within [FINAL_WAIT_MS] the last words heard are the question. Nothing heard for [NOTHING_MS] is nothing heard;
- * no question runs past [LONGEST_MS]. A recogniser that ends in an error after words were heard has still been heard.
+ * come; once they have not changed for [QUIET_MS] (longer, [OPEN_QUIET_MS], when the last word joins to more or is an
+ * amount: "Ali ka…", "… paanch sau", [HudhudListen.unfinished]) he closes the microphone himself, and if the recogniser
+ * does not then hand over its words within [FINAL_WAIT_MS] the last words heard are the question. Nothing heard for
+ * [NOTHING_MS] is nothing heard; no question runs past [LONGEST_MS] from its first word. A recogniser that ends in an
+ * error after words were heard has still been heard. The rules are [HudhudListen]'s (4 Dec 2026, the owner's video):
+ * the recogniser is asked for a longer silence than his own waits so it never ends the sentence first; one that ends a
+ * silent session early is started again quietly while the wait lasts; one that ends by itself on an unfinished sentence
+ * ("Bilal ko") is listened on once and the words joined.
  *
  * The class needs RECORD_AUDIO (Android's rule for SpeechRecognizer); without it the sheet uses the voice-search box
  * as before. Main thread only; [destroy] when the sheet closes.
@@ -105,6 +109,16 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     private var readyAt = 0L
     private var closingAt = 0L
     private var watch: Runnable? = null
+
+    // One question across the recogniser's own sessions (4 Dec 2026, [HudhudListen]): when the microphone first opened, when
+    // the first word came, how often a silent session was started again, how often unfinished words were carried on, the
+    // words carried, and the request to start the recogniser again with.
+    private var openedAt = 0L
+    private var firstWordAt = 0L
+    private var restarts = 0
+    private var carried = 0
+    private var before: String? = null
+    private var lastIntent: Intent? = null
 
     /** Whether he is listening, or getting ready to (a second tap stops it). */
     var listening = false
@@ -220,11 +234,18 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         listening = true
         heardSoFar = null
         closingAt = 0L
+        openedAt = 0L
+        firstWordAt = 0L
+        restarts = 0
+        carried = 0
+        before = null
+        lastIntent = intent
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
                 if (recognizer !== r) return
                 open = true
                 readyAt = SystemClock.uptimeMillis()
+                if (openedAt == 0L) openedAt = readyAt
                 changedAt = readyAt
                 heard.onListening()
                 startWatch(r)
@@ -246,6 +267,25 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
             override fun onError(error: Int) {
                 if (recognizer !== r) return
                 val so = heardSoFar
+                val now = SystemClock.uptimeMillis()
+                val silent = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                if (silent && closingAt == 0L) {
+                    // The recogniser gave up on its own: nothing heard yet, and the wait for the first word is not over —
+                    // started again quietly; words that stop where more is coming ("Bilal ko") — listened on once.
+                    if (so == null && openedAt > 0L && HudhudListen.listenOnAfterSilence(now - openedAt, restarts)) {
+                        restarts++
+                        if (again(r)) return
+                    } else if (so != null && HudhudListen.carryOn(so, now - firstWordAt, carried, closedByHudhud = false)) {
+                        carry(so, now)
+                        if (again(r)) return
+                    }
+                } else if ((restarts > 0 || carried > 0) && (error == SpeechRecognizer.ERROR_CLIENT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY)) {
+                    // A fault of a session started again (busy, client, network): it ends as the first session would
+                    // have — the words heard are the question, or nothing was heard (said quietly, never "busy" aloud).
+                    drop(r)
+                    if (so != null) heard.onHeard(listOf(so)) else heard.onTrouble(Trouble.NOTHING_HEARD)
+                    return
+                }
                 drop(r)
                 // Words were heard and then it ended in silence or a fault of its own: those words are the question.
                 if (so != null && error in HEARD_THEN_ENDED) heard.onHeard(listOf(so))
@@ -257,8 +297,22 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
             override fun onResults(results: Bundle?) {
                 if (recognizer !== r) return
                 val guesses = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
-                    .map { it.trim() }.filter { it.isNotEmpty() }
+                    .map { it.trim() }.filter { it.isNotEmpty() }.map { HudhudListen.joined(before, it) }.distinct()
                 val so = heardSoFar
+                val now = SystemClock.uptimeMillis()
+                val best = guesses.firstOrNull() ?: so
+                if (closingAt == 0L) {
+                    // Ended by the recogniser, not by his own watch: the same two cases as a silent error above.
+                    if (best == null && openedAt > 0L && HudhudListen.listenOnAfterSilence(now - openedAt, restarts)) {
+                        restarts++
+                        if (again(r)) return
+                    } else if (best != null &&
+                        HudhudListen.carryOn(best, now - (if (firstWordAt > 0L) firstWordAt else now), carried, closedByHudhud = false)
+                    ) {
+                        carry(best, now)
+                        if (again(r)) return
+                    }
+                }
                 drop(r)
                 when {
                     guesses.isNotEmpty() -> heard.onHeard(guesses)
@@ -269,11 +323,13 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
 
             override fun onPartialResults(partialResults: Bundle?) {
                 if (recognizer !== r) return
-                val words = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                val said = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     ?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: return
+                val words = HudhudListen.joined(before, said)
                 if (words != heardSoFar) {
                     heardSoFar = words
                     changedAt = SystemClock.uptimeMillis()
+                    if (firstWordAt == 0L) firstWordAt = changedAt
                 }
                 heard.onPartial(words)
             }
@@ -303,15 +359,15 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                         if (so != null) heard.onHeard(listOf(so)) else heard.onTrouble(Trouble.NOTHING_HEARD)
                         return
                     }
-                } else if (so == null) {
-                    if (now - readyAt >= NOTHING_MS) {
+                } else when (HudhudListen.watch(now, openedAt, firstWordAt, changedAt, so)) {
+                    // Nothing said: the microphone closes; the sheet writes one calm line and says nothing aloud.
+                    HudhudListen.Step.NOTHING -> {
                         drop(r)
                         heard.onTrouble(Trouble.NOTHING_HEARD)
                         return
                     }
-                } else {
-                    val quiet = if (HudhudSpeech.endsOpen(so)) OPEN_QUIET_MS else QUIET_MS
-                    if (now - changedAt >= quiet || now - readyAt >= LONGEST_MS) close(r)
+                    HudhudListen.Step.CLOSE -> close(r)
+                    HudhudListen.Step.KEEP -> Unit
                 }
                 main.postDelayed(this, WATCH_MS)
             }
@@ -323,6 +379,35 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     private fun stopWatch() {
         watch?.let { main.removeCallbacks(it) }
         watch = null
+    }
+
+    /** The words so far are kept, and what is heard next is joined to them ([HudhudListen.joined]). */
+    private fun carry(words: String, now: Long) {
+        carried++
+        before = words
+        heardSoFar = words
+        changedAt = now
+        if (firstWordAt == 0L) firstWordAt = now
+    }
+
+    /**
+     * The recogniser, ended by itself, listens again for the same question (no new listener, nothing told to the sheet
+     * until it is ready again). False when it cannot: the caller then ends as it would have.
+     */
+    private fun again(r: SpeechRecognizer): Boolean {
+        val request = lastIntent ?: return false
+        closingAt = 0L
+        // A breath first: a recogniser asked again inside its own callback may answer "busy".
+        main.postDelayed({
+            // Cancelled meanwhile, or closed by him (a stop): nothing is started; the watch hands over what was heard.
+            if (recognizer !== r || closingAt > 0L) return@postDelayed
+            if (runCatching { r.startListening(request) }.isFailure) {
+                val so = heardSoFar
+                drop(r)
+                if (so != null) heard.onHeard(listOf(so)) else heard.onTrouble(Trouble.NOTHING_HEARD)
+            }
+        }, RESTART_GAP_MS)
+        return true
     }
 
     /** He closes the microphone: the recogniser makes out what it has. */
@@ -446,31 +531,36 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
-        // Asked of the recogniser too (many keep their own longer pause): end a second after the last word.
-        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, QUIET_MS)
-        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, QUIET_MS)
+        // Asked of the recogniser: a silence LONGER than his own waits (4 Dec 2026). At 1.2 s, as before, a recogniser that
+        // honours it ended the session on the pause after "Bilal ko" and the half sentence was answered; his own watch
+        // ([HudhudListen.watch]) closes the microphone when the question is over.
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, HudhudListen.RECOGNISER_SILENCE_MS)
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, HudhudListen.RECOGNISER_SILENCE_MS)
     }
 
     /** What the phone can do for the settings (Android 13+ checks; older phones are taken at their word). */
     enum class Status { NO_MIC, READY_OFFLINE, NEEDS_PACK, ONLINE_ONLY }
 
     companion object {
-        /** The words have not changed this long: the question is over. */
-        const val QUIET_MS = 1200L
+        /** The words have not changed this long: the question is over ([HudhudListen.QUIET_MS]). */
+        const val QUIET_MS = HudhudListen.QUIET_MS
 
-        /** The same after a word that joins to more ("Ali ka…"): someone thinking of the rest. */
-        const val OPEN_QUIET_MS = 1900L
+        /** The same after a word that joins to more ("Ali ka…") or an amount ("… paanch sau"): someone thinking of the rest. */
+        const val OPEN_QUIET_MS = HudhudListen.OPEN_QUIET_MS
 
         /** After he closes the microphone, how long the recogniser has to hand over its words. */
-        const val FINAL_WAIT_MS = 1200L
+        const val FINAL_WAIT_MS = HudhudListen.FINAL_WAIT_MS
 
-        /** Nothing heard this long after the microphone opened: nothing was said. */
-        const val NOTHING_MS = 7000L
+        /** Nothing heard this long after the microphone first opened: nothing was said. */
+        const val NOTHING_MS = HudhudListen.NOTHING_MS
 
-        /** The longest question. */
-        const val LONGEST_MS = 15_000L
+        /** The longest question, from its first word. */
+        const val LONGEST_MS = HudhudListen.LONGEST_MS
 
         private const val WATCH_MS = 120L
+
+        /** The pause before a recogniser that ended by itself is asked to listen again ([again]). */
+        private const val RESTART_GAP_MS = 150L
 
         /** Errors that end a recognition which had already heard words: no match, a timeout, the client's own end. */
         private val HEARD_THEN_ENDED = setOf(

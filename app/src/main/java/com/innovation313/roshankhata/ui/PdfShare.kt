@@ -45,7 +45,13 @@ object PdfShare {
         fixLabel: Int = 0,
         fix: (() -> Unit)? = null,
         /** Called when the owner taps Share and the chooser opens (the send log: "shared", never "delivered"). */
-        onShared: (() -> Unit)? = null
+        onShared: (() -> Unit)? = null,
+        /**
+         * The customer this paper is for and what it is, for the send log: kept both when Share is tapped here and when it is
+         * tapped on the preview that Open shows (5 Dec 2026: that Share button was not logged). 0 / null: not a customer's paper.
+         */
+        sentParty: Long = 0L,
+        sentKind: com.innovation313.roshankhata.data.SentKind? = null
     ) {
         val uri = FileProvider.getUriForFile(
             context, "${context.packageName}.fileprovider", file
@@ -61,10 +67,16 @@ object PdfShare {
             .setPositiveButton(R.string.pdf_open) { _, _ ->
                 // Inside the app since 10 Nov 2026 (the owner: another app's own share button made Open and Share
                 // look alike); the phone's PDF app is one tap away there.
-                com.innovation313.roshankhata.PdfPreviewActivity.open(context, file, seal = seal)
+                com.innovation313.roshankhata.PdfPreviewActivity.open(
+                    context, file, seal = seal, sentParty = sentParty, sentKind = sentKind
+                )
             }
             // Secondary: send it on, once they have chosen to.
-            .setNeutralButton(R.string.share) { _, _ -> share(context, uri, file.name); runCatching { onShared?.invoke() } }
+            .setNeutralButton(R.string.share) { _, _ ->
+                share(context, uri, file.name)
+                runCatching { onShared?.invoke() }
+                if (sentParty > 0L && sentKind != null) com.innovation313.roshankhata.data.SendLog.record(context, sentParty, sentKind)
+            }
         if (note != null && fix != null && fixLabel != 0) builder.setNegativeButton(fixLabel) { _, _ -> fix() }
         else builder.setNegativeButton(R.string.close, null)
         builder.show()
@@ -86,7 +98,9 @@ object PdfShare {
          * the statement and make it again by hand); the new one shows its own ready dialog, without those gaps.
          */
         remake: (() -> Unit)? = null,
-        onShared: (() -> Unit)? = null
+        onShared: (() -> Unit)? = null,
+        /** The customer whose statement this is: the send log marks it when Share is tapped (here or on the preview). */
+        sentParty: Long = 0L
     ) {
         val gaps = com.innovation313.roshankhata.data.PdfExport.gapsOf(context, isCustomer, closingBalance)
         val activity = context as? android.app.Activity
@@ -102,7 +116,7 @@ object PdfShare {
                         .putExtra(com.innovation313.roshankhata.BusinessSettingsActivity.EXTRA_FOCUS, focus)
                 )
             }
-        }, onShared = onShared)
+        }, onShared = onShared, sentParty = sentParty, sentKind = com.innovation313.roshankhata.data.SentKind.STATEMENT.takeIf { sentParty > 0L })
     }
 
     /**

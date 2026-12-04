@@ -1124,9 +1124,9 @@
     <string name="hudhud_thinking">Looking in your book…</string>
     <string name="hudhud_speaking">Speaking</string>
     <string name="hudhud_replay">Hear again</string>
-    <string name="hudhud_unknown">I could not find this in your khata. The nearest questions I can answer are below.</string>
+    <string name="hudhud_unknown">I\'m sorry, I could not find this in your khata. The nearest questions I can answer are below.</string>
     <string name="hudhud_read_failed">I could not read your book right now. Nothing is lost, please ask again in a moment.</string>
-    <string name="hudhud_off_topic">I help only with your shop\'s book and this app, so I cannot answer this.</string>
+    <string name="hudhud_off_topic">I\'m sorry, I can only help with your shop\'s book and this app, so I can\'t answer this one.</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">To get (receivable)</string>
     <string name="hudhud_kn_k101_def">Money your customers owe the shop for goods or cash given on credit; accountants call it accounts receivable. In this app it is the total you have to get: the balances of everyone who owes you, added up.</string>
@@ -1237,7 +1237,7 @@
     <string name="hudhud_kn_cost_sale">Cost %1$s · Sale %2$s</string>
     <string name="hudhud_kn_worked_say">%1$s: %2$s, from a cost of %3$s and a sale price of %4$s.</string>
     <string name="hudhud_kn_profit">Profit</string>
-    <string name="hudhud_kn_need_roles">Tell me which figure is the cost and which the sale price, for example: bought for 800, sold for 1000, what is the margin?</string>
+    <string name="hudhud_kn_need_roles">Please tell me which figure is the cost and which the sale price, for example: bought for 800, sold for 1000, what is the margin?</string>
     <string name="hudhud_kn_no_figure">This cannot be worked out from these figures.</string>
     <string name="hudhud_kn_limit_title">Not mine to answer</string>
     <string name="hudhud_kn_refuse_pesticide">I do not give a spray\'s dose, its mixing or the days to wait before harvest. Read the product\'s approved label and ask the agriculture department\'s field staff.</string>
@@ -1276,7 +1276,7 @@
     <string name="hudhud_t_next30">Next 30 days</string>
     <!-- Marhala 10 (26 Nov 2026): more credit (D8), concentration (D19), the joke at the dues, the reasons of a profit drop. -->
     <string name="hudhud_t_more_credit">More credit</string>
-    <string name="hudhud_credit_whose">Add the customer’s name, as in “Should I give Ali more credit?”, and I will tell you what the book says.</string>
+    <string name="hudhud_credit_whose">Please tell me the customer’s name, as in “Should I give Ali more credit?”, and I will tell you what the book says.</string>
     <string name="hudhud_credit_balance">Balance now: %1$s · %2$s</string>
     <string name="hudhud_credit_late">Later than his usual payments: waiting %1$s, usually %2$s</string>
     <string name="hudhud_credit_not_late">Not later than his usual payments</string>
@@ -1300,11 +1300,11 @@
     <string name="hudhud_compare_title">Comparison</string>
     <string name="hudhud_compare_unknown">One of the two figures is not known, so I give no difference.</string>
     <string name="hudhud_call_me_confirm">Shall I call you %1$s? Tap Save and I will.</string>
-    <string name="hudhud_owner_only">Only the owner or a manager can see this figure.</string>
+    <string name="hudhud_owner_only">I\'m sorry, only the owner or a manager can see this figure.</string>
     <string name="hudhud_own_sales_label">Your sales today</string>
     <string name="hudhud_own_sales_count">Tickets you rang up today: %1$d</string>
     <string name="hudhud_own_sales_shop">The shop\'s whole sale is for the owner or a manager.</string>
-    <string name="hudhud_owner_only_exact">Only the owner can see this.</string>
+    <string name="hudhud_owner_only_exact">I\'m sorry, only the owner can see this.</string>
     <string name="hudhud_limit_manager">On a counter phone, this opens only for the owner or a manager, with the PIN.</string>
     <string name="hudhud_limit_owner">On a counter phone, this opens only for the owner, with the PIN.</string>
     <string name="hudhud_quiet">Balances are hidden on Home, so I write amounts here and do not say them aloud.</string>
@@ -4787,13 +4787,13 @@
     <string name="muhar_offer_dismiss">Not now</string>
     <!-- Hudhud's voice, ears, list and small talk (13 Nov 2026). -->
     <string name="hudhud_mic_why">To hear you myself, without the voice search box, I need the microphone. Nothing is recorded or kept.</string>
-    <string name="hudhud_heard_nothing">I didn\'t catch that. Please say it again, or type it.</string>
+    <string name="hudhud_heard_nothing">I\'m sorry, I couldn\'t hear that properly. Could you say it once more, or type it for me?</string>
     <string name="hudhud_offline">There\'s no internet. Type your question or tap one below; the answer comes from this phone.</string>
     <string name="hudhud_offline_pack">I can listen without internet too, once this phone has your language\'s offline pack.</string>
     <string name="hudhud_offline_none">This phone can\'t hear this language without internet. Type your question for now.</string>
     <string name="hudhud_pack_download">Download the language</string>
     <string name="hudhud_pack_started">The download has started. When it finishes, tap the microphone again.</string>
-    <string name="hudhud_mic_busy">The microphone is busy with something else. Try again in a moment.</string>
+    <string name="hudhud_mic_busy">Sorry, the microphone is busy with something else. Please try again in a moment.</string>
     <string name="hudhud_mic_allow">Allow the microphone</string>
     <string name="hudhud_stop_listening">Stop listening</string>
     <string name="hudhud_send">Send</string>
@@ -4802,7 +4802,7 @@
     <string name="hudhud_voice_title">Hudhud\'s voice</string>
     <string name="hudhud_voice_help">Hudhud speaks with your phone\'s own voices. They work without internet and add nothing to the app\'s size.</string>
     <string name="hudhud_call_me">What should Hudhud call you?</string>
-    <string name="hudhud_call_me_hint">For example: Ali bhai</string>
+    <string name="hudhud_call_me_hint">For example: Bhaijaan</string>
     <string name="hudhud_style">How he speaks</string>
     <string name="hudhud_style_gentle">Gentle</string>
     <string name="hudhud_style_lively">Lively</string>
@@ -5050,7 +5050,7 @@
     <string name="hudhud_t_stock_changes">Stock changes</string>
     <string name="hudhud_t_last_count">Last stock count</string>
     <string name="hudhud_counter_none">Nothing was written in this time.</string>
-    <string name="hudhud_counter_too_many">That is too many bills to add up at once. Ask for a shorter span.</string>
+    <string name="hudhud_counter_too_many">That is too many bills for me to add up at once. Could you ask for a shorter span?</string>
     <string name="hudhud_l_cancelled_by">Cancelled by</string>
     <string name="hudhud_l_no_reason">No reason written</string>
     <string name="hudhud_l_bills">Bills</string>
@@ -5224,10 +5224,14 @@
     <string name="hudhud_about_set_pin">I never take or change a PIN by voice or typing. The Staff screen is where the cashier\'s PIN is set. Tap to open it.</string>
     <string name="hudhud_about_set_voice">My voice, and the name I call you, are in my voice settings. I can\'t change them myself.</string>
     <string name="hudhud_about_set_any">I can\'t change settings myself. Tell me which one: the language, a PIN, my voice, or your shop\'s details, and I\'ll show you where.</string>
-    <string name="hudhud_about_hear_again">I\'m sorry, Bhaijaan, I may have missed part of that. Please say it again, a little slower, and I\'ll answer once I\'ve heard all of it.</string>
-    <string name="hudhud_about_listening">Yes, Bhaijaan, I\'m listening. Please say the whole thing.</string>
-    <string name="hudhud_about_teaching">I can\'t learn new words or ways of speaking from what you tell me yet, Bhaijaan. I keep to the words I already know, and I\'ll ask when I\'m not sure.</string>
-    <string name="hudhud_about_entry_change">I never change, cancel or move an entry myself, Bhaijaan, and I won\'t write a new one for it. Open the khata, tap that entry and change it there.</string>
+    <string name="hudhud_about_hear_again">I\'m sorry, I may have missed part of that. Please say it again, a little slower, and I\'ll answer once I\'ve heard all of it.</string>
+    <string name="hudhud_about_hear_again_named">I\'m sorry, %1$s, I may have missed part of that. Please say it again, a little slower, and I\'ll answer once I\'ve heard all of it.</string>
+    <string name="hudhud_about_listening">Yes, I\'m listening. Please say the whole thing.</string>
+    <string name="hudhud_about_listening_named">Yes, %1$s, I\'m listening. Please say the whole thing.</string>
+    <string name="hudhud_about_teaching">I can\'t learn new words or ways of speaking from what you tell me yet. I keep to the words I already know, and I\'ll ask when I\'m not sure.</string>
+    <string name="hudhud_about_teaching_named">I can\'t learn new words or ways of speaking from what you tell me yet, %1$s. I keep to the words I already know, and I\'ll ask when I\'m not sure.</string>
+    <string name="hudhud_about_entry_change">I never change, cancel or move an entry myself, and I won\'t write a new one for it. Open the khata, tap that entry and change it there.</string>
+    <string name="hudhud_about_entry_change_named">I never change, cancel or move an entry myself, %1$s, and I won\'t write a new one for it. Open the khata, tap that entry and change it there.</string>
     <string name="hudhud_staff_removed">He was removed from the staff list.</string>
     <string name="hudhud_staff_removed_month">%1$d removed from the staff list also had marks or payments this month; they are not in this total.</string>
     <string name="hudhud_rank_biggest">Biggest buyers</string>

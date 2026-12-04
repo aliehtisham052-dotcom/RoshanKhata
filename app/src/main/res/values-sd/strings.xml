@@ -1110,9 +1110,9 @@
     <string name="hudhud_thinking">کاتي ۾ ڏسي رهيو آهيان…</string>
     <string name="hudhud_speaking">ٻڌائي رهيو آهيان</string>
     <string name="hudhud_replay">ٻيهر ٻڌو</string>
-    <string name="hudhud_unknown">هي توهان جي کاتي ۾ نه مليو. ان جي ويجهو سوال، جن جو جواب ڏئي سگهان ٿو، هيٺ آهن.</string>
+    <string name="hudhud_unknown">معاف ڪجو، هي توهان جي کاتي ۾ نه مليو. ان جي ويجهو سوال، جن جو جواب ڏئي سگهان ٿو، هيٺ آهن.</string>
     <string name="hudhud_read_failed">هن وقت توهان جو کاتو پڙهي نه سگهيس. ڪجهه به ضايع نه ٿيو، ٿوري دير کان پوءِ وري پڇو.</string>
-    <string name="hudhud_off_topic">مان رڳو توهان جي دڪان جي کاتي ۽ هن ايپ ۾ مدد ڪريان ٿو، تنهنڪري ان جو جواب نٿو ڏئي سگهان.</string>
+    <string name="hudhud_off_topic">معاف ڪجو، مان رڳو توهان جي دڪان جي کاتي ۽ هن ايپ ۾ مدد ڪريان ٿو، تنهنڪري ان جو جواب نٿو ڏئي سگهان.</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">وٺڻا (receivable)</string>
     <string name="hudhud_kn_k101_def">اها رقم جيڪا توهان جا گراهڪ اڌار مال يا نقد جي بدلي دڪان کي ڏين ٿا؛ حساب ۾ ان کي accounts receivable چوندا آهن. هن ايپ ۾ اها ڪل وٺڻا آهي: هر ان ماڻهوءَ جو بقايو جنهن توهان کي ڏيڻو آهي، گڏ ڪري.</string>
@@ -1223,7 +1223,7 @@
     <string name="hudhud_kn_cost_sale">لاڳت %1$s · وڪرو %2$s</string>
     <string name="hudhud_kn_worked_say">%1$s: %2$s، لاڳت %3$s ۽ وڪري جي قيمت %4$s مان.</string>
     <string name="hudhud_kn_profit">منافعو</string>
-    <string name="hudhud_kn_need_roles">ٻڌايو ڪهڙي رقم لاڳت آهي ۽ ڪهڙي وڪري جي قيمت، مثال: خريد 800، وڪرو 1000، مارجن ڪيترو؟</string>
+    <string name="hudhud_kn_need_roles">مهرباني ڪري ٻڌايو ڪهڙي رقم لاڳت آهي ۽ ڪهڙي وڪري جي قيمت، مثال: خريد 800، وڪرو 1000، مارجن ڪيترو؟</string>
     <string name="hudhud_kn_no_figure">انهن انگن مان اهو نٿو نڪري سگهي.</string>
     <string name="hudhud_kn_limit_title">اهو منهنجو ڪم ناهي</string>
     <string name="hudhud_kn_refuse_pesticide">مان اسپري جي مقدار، ان جو ملائڻ يا لاباري کان اڳ جا ڏينهن نٿو ٻڌايان. پراڊڪٽ جو منظور ٿيل ليبل پڙهو ۽ زراعت کاتي جي فيلڊ عملي کان پڇو.</string>
@@ -1262,7 +1262,7 @@
     <string name="hudhud_t_next30">ايندڙ 30 ڏينهن</string>
     <!-- Marhala 10 (26 Nov 2026): more credit (D8), concentration (D19), the joke at the dues, the reasons of a profit drop. Wording for a native read. -->
     <string name="hudhud_t_more_credit">وڌيڪ اڌار</string>
-    <string name="hudhud_credit_whose">گراهڪ جو نالو ٻڌايو، مثال: «ڇا علي کي وڌيڪ اڌار ڏيان؟»</string>
+    <string name="hudhud_credit_whose">مهرباني ڪري گراهڪ جو نالو ٻڌايو، مثال: «ڇا علي کي وڌيڪ اڌار ڏيان؟»</string>
     <string name="hudhud_credit_balance">هاڻوڪو باقي: %1$s · %2$s</string>
     <string name="hudhud_credit_late">پنهنجي عام ادائگي کان دير: %1$s کان انتظار، عام طور %2$s</string>
     <string name="hudhud_credit_not_late">پنهنجي عام ادائگي کان دير ناهي</string>
@@ -1286,11 +1286,11 @@
     <string name="hudhud_compare_title">ڀيٽ</string>
     <string name="hudhud_compare_unknown">ٻنهي مان هڪ رقم معلوم ناهي، تنهن ڪري فرق نه ٿو ٻڌائي سگهان.</string>
     <string name="hudhud_call_me_confirm">ڇا مان توهان کي %1$s سڏيان؟ محفوظ ڪريو دٻايو ته سڏيندس.</string>
-    <string name="hudhud_owner_only">هي رقم رڳو مالڪ يا مئنيجر ڏسي سگهن ٿا.</string>
+    <string name="hudhud_owner_only">معاف ڪجو، هي رقم رڳو مالڪ يا مئنيجر ڏسي سگهن ٿا.</string>
     <string name="hudhud_own_sales_label">توهان جو اڄ جو وڪرو</string>
     <string name="hudhud_own_sales_count">اڄ توهان جون ٺاهيل ٽڪيٽون: %1$d</string>
     <string name="hudhud_own_sales_shop">دڪان جو سڄو وڪرو صرف مالڪ يا مئنيجر ڏسي سگهي ٿو.</string>
-    <string name="hudhud_owner_only_exact">هي رڳو مالڪ ڏسي سگهي ٿو.</string>
+    <string name="hudhud_owner_only_exact">معاف ڪجو، هي رڳو مالڪ ڏسي سگهي ٿو.</string>
     <string name="hudhud_limit_manager">ڪائونٽر واري فون تي هي رڳو مالڪ يا مئنيجر جي PIN سان کلي ٿو.</string>
     <string name="hudhud_limit_owner">ڪائونٽر واري فون تي هي رڳو مالڪ جي PIN سان کلي ٿو.</string>
     <string name="hudhud_quiet">هوم تي بيلنس لڪيل آهي، تنهن ڪري مان رقم هتي لکان ٿو، ٻڌايان نٿو.</string>
@@ -4602,13 +4602,13 @@
     <string name="muhar_offer_dismiss">هاڻي نه</string>
     <!-- Hudhud's voice, ears, list and small talk (13 Nov 2026). -->
     <string name="hudhud_mic_why">توهان جي ڳالهه پاڻ ٻڌڻ لاءِ، وائس سرچ جي دٻي کان سواءِ، مون کي مائيڪ جي اجازت گهرجي. ڪجهه به رڪارڊ يا محفوظ نٿو ٿئي.</string>
-    <string name="hudhud_heard_nothing">مان ٻڌي نه سگهيس. ٻيهر ڳالهايو، يا لکي ڇڏيو.</string>
+    <string name="hudhud_heard_nothing">معاف ڪجو، مان چڱيءَ طرح ٻڌي نه سگهيس. مهرباني ڪري ٻيهر ڳالهايو، يا لکي ڇڏيو.</string>
     <string name="hudhud_offline">انٽرنيٽ ناهي. سوال لکو يا هيٺان چونڊيو؛ جواب هن ئي فون مان اچي ٿو.</string>
     <string name="hudhud_offline_pack">فون ۾ توهان جي ٻولي جو آف لائن پيڪ اچي وڃي ته مان انٽرنيٽ کان سواءِ به ٻڌي سگهان ٿو.</string>
     <string name="hudhud_offline_none">هي فون انٽرنيٽ کان سواءِ هن ٻولي کي ٻڌي نٿو سگهي. هاڻي پنهنجو سوال لکي ڇڏيو.</string>
     <string name="hudhud_pack_download">ٻولي ڊائونلوڊ ڪريو</string>
     <string name="hudhud_pack_started">ڊائونلوڊ شروع ٿي ويو. مڪمل ٿئي ته مائيڪ ٻيهر دٻايو.</string>
-    <string name="hudhud_mic_busy">مائيڪ ڪنهن ٻئي ڪم ۾ آهي. ٿوري دير کان پوءِ ٻيهر ڪوشش ڪريو.</string>
+    <string name="hudhud_mic_busy">معاف ڪجو، مائيڪ ڪنهن ٻئي ڪم ۾ آهي. مهرباني ڪري ٿوري دير کان پوءِ ٻيهر ڪوشش ڪريو.</string>
     <string name="hudhud_mic_allow">مائيڪ جي اجازت ڏيو</string>
     <string name="hudhud_stop_listening">ٻڌڻ بند ڪريو</string>
     <string name="hudhud_send">موڪليو</string>
@@ -4617,7 +4617,7 @@
     <string name="hudhud_voice_title">هُدهُد جو آواز</string>
     <string name="hudhud_voice_help">هُدهُد توهان جي فون جي پنهنجي آوازن ۾ ڳالهائي ٿو. اهي انٽرنيٽ کان سواءِ هلن ٿا ۽ ايپ جي سائيز نٿا وڌائين.</string>
     <string name="hudhud_call_me">هُدهُد توهان کي ڪهڙي نالي سان سڏي؟</string>
-    <string name="hudhud_call_me_hint">مثال: علي ڀاءُ</string>
+    <string name="hudhud_call_me_hint">مثال: ڀائيجان</string>
     <string name="hudhud_style">ڳالهائڻ جو انداز</string>
     <string name="hudhud_style_gentle">نرم</string>
     <string name="hudhud_style_lively">جوش وارو</string>
@@ -4865,7 +4865,7 @@
     <string name="hudhud_t_stock_changes">مال ۾ تبديليون</string>
     <string name="hudhud_t_last_count">آخري مال جي ڳڻپ</string>
     <string name="hudhud_counter_none">هن وقت ۾ ڪجهه لکيو نه ويو.</string>
-    <string name="hudhud_counter_too_many">ايترا بل هڪ ئي وقت گڏ نٿا ٿي سگهن. ننڍي مدت پڇو.</string>
+    <string name="hudhud_counter_too_many">معاف ڪجو، ايترا بل هڪ ئي وقت گڏ نٿا ٿي سگهن. مهرباني ڪري ننڍي مدت پڇو.</string>
     <string name="hudhud_l_cancelled_by">رد ڪندڙ</string>
     <string name="hudhud_l_no_reason">سبب لکيل ناهي</string>
     <string name="hudhud_l_bills">بل</string>
@@ -5039,10 +5039,14 @@
     <string name="hudhud_about_set_pin">مان ڪڏهن به آواز يا ٽائيپ ذريعي پن نه وٺندو آهيان ۽ نه ئي بدلائيندو آهيان. ڪيشيئر جو پن اسٽاف اسڪرين تي رکيو ويندو آهي. کولڻ لاءِ ٽيپ ڪريو.</string>
     <string name="hudhud_about_set_voice">منهنجو آواز ۽ اهو نالو جنهن سان آئون توهان کي سڏيان ٿو، منهنجي آواز جي سيٽنگن ۾ آهن. مان انهن کي پاڻ نٿو بدلائي سگهان.</string>
     <string name="hudhud_about_set_any">مان سيٽنگون پاڻ نٿو بدلائي سگهان. ٻڌايو ڪهڙي: ٻولي، پن، منهنجو آواز يا توهان جي دڪان جا تفصيل، ۽ مان توهان کي جڳهه ڏيکاريندس.</string>
-    <string name="hudhud_about_hear_again">معاف ڪجو ڀائيجان، شايد مان توهان جي ڳالهه پوري ڪانه ٻڌي سگهيو. مهرباني ڪري ٿورو آهستي ٻيهر چئو، مان پوري ڳالهه ٻڌي پوءِ جواب ڏيندس.</string>
-    <string name="hudhud_about_listening">جي ڀائيجان، مان ٻڌي رهيو آهيان. مهرباني ڪري پوري ڳالهه چئو.</string>
-    <string name="hudhud_about_teaching">ڀائيجان، مان اڃا توهان جي ٻڌائڻ سان نوان لفظ يا ڳالهائڻ جا نوان طريقا نٿو سکي سگهان. جيڪي لفظ مون کي ايندا آهن انهن تي رهندس، ۽ پڪ نه هجي ته پڇندس.</string>
-    <string name="hudhud_about_entry_change">ڀائيجان، مان ڪنهن اندراج کي پاڻ نه بدلائيندو آهيان، نه منسوخ ڪندو آهيان، نه ٻئي کاتي ۾ کڻي ويندو آهيان، ۽ ان لاءِ نئون اندراج به نه لکندس. کاتو کوليو، ساڳئي اندراج تي ٽيپ ڪريو ۽ اتي ئي بدليو.</string>
+    <string name="hudhud_about_hear_again">معاف ڪجو، شايد مان توهان جي ڳالهه پوري ڪانه ٻڌي سگهيو. مهرباني ڪري ٿورو آهستي ٻيهر چئو، مان پوري ڳالهه ٻڌي پوءِ جواب ڏيندس.</string>
+    <string name="hudhud_about_hear_again_named">معاف ڪجو %1$s، شايد مان توهان جي ڳالهه پوري ڪانه ٻڌي سگهيو. مهرباني ڪري ٿورو آهستي ٻيهر چئو، مان پوري ڳالهه ٻڌي پوءِ جواب ڏيندس.</string>
+    <string name="hudhud_about_listening">جي، مان ٻڌي رهيو آهيان. مهرباني ڪري پوري ڳالهه چئو.</string>
+    <string name="hudhud_about_listening_named">جي %1$s، مان ٻڌي رهيو آهيان. مهرباني ڪري پوري ڳالهه چئو.</string>
+    <string name="hudhud_about_teaching">مان اڃا توهان جي ٻڌائڻ سان نوان لفظ يا ڳالهائڻ جا نوان طريقا نٿو سکي سگهان. جيڪي لفظ مون کي ايندا آهن انهن تي رهندس، ۽ پڪ نه هجي ته پڇندس.</string>
+    <string name="hudhud_about_teaching_named">%1$s، مان اڃا توهان جي ٻڌائڻ سان نوان لفظ يا ڳالهائڻ جا نوان طريقا نٿو سکي سگهان. جيڪي لفظ مون کي ايندا آهن انهن تي رهندس، ۽ پڪ نه هجي ته پڇندس.</string>
+    <string name="hudhud_about_entry_change">مان ڪنهن اندراج کي پاڻ نه بدلائيندو آهيان، نه منسوخ ڪندو آهيان، نه ٻئي کاتي ۾ کڻي ويندو آهيان، ۽ ان لاءِ نئون اندراج به نه لکندس. کاتو کوليو، ساڳئي اندراج تي ٽيپ ڪريو ۽ اتي ئي بدليو.</string>
+    <string name="hudhud_about_entry_change_named">%1$s، مان ڪنهن اندراج کي پاڻ نه بدلائيندو آهيان، نه منسوخ ڪندو آهيان، نه ٻئي کاتي ۾ کڻي ويندو آهيان، ۽ ان لاءِ نئون اندراج به نه لکندس. کاتو کوليو، ساڳئي اندراج تي ٽيپ ڪريو ۽ اتي ئي بدليو.</string>
     <string name="hudhud_staff_removed">کيس اسٽاف جي فهرست مان هٽايو ويو آهي.</string>
     <string name="hudhud_staff_removed_month">%1$d هٽايل ماڻهن جي هن مهيني حاضري يا ادائيگي به آهي؛ اهي هن ڪل ۾ شامل ناهن.</string>
     <string name="hudhud_rank_biggest">سڀ کان وڏا خريدار</string>

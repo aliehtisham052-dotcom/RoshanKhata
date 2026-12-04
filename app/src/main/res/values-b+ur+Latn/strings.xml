@@ -1082,9 +1082,9 @@
     <string name="hudhud_thinking">Khate mein dekh raha hoon…</string>
     <string name="hudhud_speaking">Bata raha hoon</string>
     <string name="hudhud_replay">Dobara sunein</string>
-    <string name="hudhud_unknown">Yeh aap ke khate mein nahi mila. Is ke qareeb tareen sawal, jin ka jawab de sakta hoon, neeche hain.</string>
+    <string name="hudhud_unknown">Maaf kijiye, yeh aap ke khate mein nahi mila. Is ke qareeb tareen sawal, jin ka jawab de sakta hoon, neeche hain.</string>
     <string name="hudhud_read_failed">Abhi aap ka khata nahi parh saka. Kuch zaya nahi hua, thori der baad dobara poochhein.</string>
-    <string name="hudhud_off_topic">Main sirf aap ki dukaan ke khate aur is app mein madad karta hoon, is liye is ka jawab nahi de sakta.</string>
+    <string name="hudhud_off_topic">Maaf kijiye, main sirf aap ki dukaan ke khate aur is app mein madad karta hoon, is liye is ka jawab nahi de sakta.</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">Lena (receivable)</string>
     <string name="hudhud_kn_k101_def">Wo raqam jo aap ke gahak udhaar maal ya naqd ke badle dukaan ko dete hain; hisaab mein ise accounts receivable kehte hain. Is app mein ye kul lena hai: har us shakhs ka baqaya jis ne aap ko dena hai, jama kar ke.</string>
@@ -1195,7 +1195,7 @@
     <string name="hudhud_kn_cost_sale">Cost %1$s · Sale %2$s</string>
     <string name="hudhud_kn_worked_say">%1$s: %2$s, cost %3$s aur sale price %4$s se.</string>
     <string name="hudhud_kn_profit">Munafa</string>
-    <string name="hudhud_kn_need_roles">Bataiye kaun si raqam cost hai aur kaun si sale price, misaal: 800 ki cheez 1000 mein bechi, margin kitna?</string>
+    <string name="hudhud_kn_need_roles">Meherbani kar ke bataiye kaun si raqam cost hai aur kaun si sale price, misaal: 800 ki cheez 1000 mein bechi, margin kitna?</string>
     <string name="hudhud_kn_no_figure">In figures se ye nahi nikal sakta.</string>
     <string name="hudhud_kn_limit_title">Ye mera kaam nahi</string>
     <string name="hudhud_kn_refuse_pesticide">Main spray ki miqdar, us ka milana ya kataai se pehle ke din nahi batata. Product ka manzoor shuda label parhein aur mahkama zaraat ke field staff se poochein.</string>
@@ -1234,7 +1234,7 @@
     <string name="hudhud_t_next30">Agle 30 din</string>
     <!-- Marhala 10 (26 Nov 2026): more credit (D8), concentration (D19), the joke at the dues, the reasons of a profit drop. -->
     <string name="hudhud_t_more_credit">Aur udhaar</string>
-    <string name="hudhud_credit_whose">Gahak ka naam batayein, maslan: “Kya Ali ko aur udhaar doon?”</string>
+    <string name="hudhud_credit_whose">Meherbani kar ke gahak ka naam batayein, maslan: “Kya Ali ko aur udhaar doon?”</string>
     <string name="hudhud_credit_balance">Ab ka baqaya: %1$s · %2$s</string>
     <string name="hudhud_credit_late">Apni aam adaigi se late: %1$s se intezar, aam taur par %2$s</string>
     <string name="hudhud_credit_not_late">Apni aam adaigi se late nahi</string>
@@ -1258,11 +1258,11 @@
     <string name="hudhud_compare_title">Muwazna</string>
     <string name="hudhud_compare_unknown">Dono mein se ek raqam maloom nahi, is liye farq nahi bata sakta.</string>
     <string name="hudhud_call_me_confirm">Kya main aap ko %1$s kahoon? Mehfooz Karein dabayein to kahunga.</string>
-    <string name="hudhud_owner_only">Ye raqam sirf maalik ya manager dekh sakte hain.</string>
+    <string name="hudhud_owner_only">Maaf kijiye, yeh raqam sirf maalik ya manager dekh sakte hain.</string>
     <string name="hudhud_own_sales_label">Aap ki aaj ki sale</string>
     <string name="hudhud_own_sales_count">Aaj aap ki banayi hui ticketein: %1$d</string>
     <string name="hudhud_own_sales_shop">Dukaan ki poori sale sirf owner ya manager dekh sakta hai.</string>
-    <string name="hudhud_owner_only_exact">Ye sirf maalik dekh sakte hain.</string>
+    <string name="hudhud_owner_only_exact">Maaf kijiye, yeh sirf maalik dekh sakte hain.</string>
     <string name="hudhud_limit_manager">Counter wale phone par ye sirf maalik ya manager ke PIN se khulta hai.</string>
     <string name="hudhud_limit_owner">Counter wale phone par ye sirf maalik ke PIN se khulta hai.</string>
     <string name="hudhud_quiet">Home par balance chhupa hai, is liye main raqam yahan likhta hoon, bolta nahi.</string>
@@ -4574,13 +4574,13 @@
     <string name="muhar_offer_dismiss">Abhi nahi</string>
     <!-- Hudhud's voice, ears, list and small talk (13 Nov 2026). -->
     <string name="hudhud_mic_why">Aap ki baat khud sunne ke liye, voice search ke dabbe ke baghair, mujhe mic ki ijazat chahiye. Kuch record ya mehfooz nahi hota.</string>
-    <string name="hudhud_heard_nothing">Main sun nahi saka. Dobara bolein, ya likh dein.</string>
+    <string name="hudhud_heard_nothing">Maaf kijiye, main theek se sun nahi saka. Zara dobara bolein, ya likh dein.</string>
     <string name="hudhud_offline">Internet nahi hai. Sawal likhein ya neeche se chunein; jawab isi phone se aata hai.</string>
     <string name="hudhud_offline_pack">Phone mein aap ki zaban ka offline pack aa jaye to main internet ke baghair bhi sun sakta hoon.</string>
     <string name="hudhud_offline_none">Yeh phone internet ke baghair is zaban ko nahi sun sakta. Abhi apna sawal likh dein.</string>
     <string name="hudhud_pack_download">Zaban download karein</string>
     <string name="hudhud_pack_started">Download shuru ho gaya. Mukammal ho jaye to mic dobara dabayein.</string>
-    <string name="hudhud_mic_busy">Mic kisi aur kaam mein hai. Thori der baad dobara koshish karein.</string>
+    <string name="hudhud_mic_busy">Maaf kijiye, mic kisi aur kaam mein hai. Thori der baad dobara koshish kijiye.</string>
     <string name="hudhud_mic_allow">Mic ki ijazat dein</string>
     <string name="hudhud_stop_listening">Sunna band karein</string>
     <string name="hudhud_send">Bhejein</string>
@@ -4589,7 +4589,7 @@
     <string name="hudhud_voice_title">Hudhud ki awaaz</string>
     <string name="hudhud_voice_help">Hudhud aap ke phone ki apni awaazon mein bolta hai. Yeh internet ke baghair chalti hain aur app ka size nahi barhati.</string>
     <string name="hudhud_call_me">Hudhud aap ko kis naam se bulaye?</string>
-    <string name="hudhud_call_me_hint">Misaal: Ali bhai</string>
+    <string name="hudhud_call_me_hint">Misaal: Bhaijaan</string>
     <string name="hudhud_style">Bolne ka andaaz</string>
     <string name="hudhud_style_gentle">Naram</string>
     <string name="hudhud_style_lively">Josh wala</string>
@@ -4837,7 +4837,7 @@
     <string name="hudhud_t_stock_changes">Maal mein tabdeeliyan</string>
     <string name="hudhud_t_last_count">Aakhri maal ki ginti</string>
     <string name="hudhud_counter_none">Is muddat mein kuch likha nahi gaya.</string>
-    <string name="hudhud_counter_too_many">Itne bill ek saath jama nahi ho sakte. Kam muddat poochhein.</string>
+    <string name="hudhud_counter_too_many">Maaf kijiye, itne bill ek saath jama nahi ho sakte. Kya aap kam muddat poochh lenge?</string>
     <string name="hudhud_l_cancelled_by">Cancel karne wala</string>
     <string name="hudhud_l_no_reason">Wajah likhi nahi gayi</string>
     <string name="hudhud_l_bills">Bill</string>
@@ -5011,10 +5011,14 @@
     <string name="hudhud_about_set_pin">Main awaaz ya likh kar koi PIN nahin leta, na badalta hoon. Cashier ka PIN Staff screen par lagta hai. Kholne ke liye tap karein.</string>
     <string name="hudhud_about_set_voice">Meri awaaz aur wo naam jis se main aap ko bulata hoon, meri awaaz ki settings mein hain. Main inhein khud nahin badal sakta.</string>
     <string name="hudhud_about_set_any">Main settings khud nahin badal sakta. Bataiye kaun si: zubaan, PIN, meri awaaz ya dukaan ki tafseel, main jagah dikha dunga.</string>
-    <string name="hudhud_about_hear_again">Maaf kijiyega Bhaijaan, shayad main aap ki baat poori nahin sun saka. Zara aahista dobara bolein, main poori baat sun kar jawab dunga.</string>
-    <string name="hudhud_about_listening">Ji Bhaijaan, main sun raha hoon. Poori baat boliye.</string>
-    <string name="hudhud_about_teaching">Bhaijaan, main abhi aap ke batane se naye lafz ya bolne ke tareeqe nahin seekh sakta. Jo lafz mujhe aate hain unhi par rehta hoon, aur yaqeen na ho to pooch loonga.</string>
-    <string name="hudhud_about_entry_change">Bhaijaan, main kisi entry ko khud nahin badalta, cancel nahin karta, na kisi aur khate mein le jaata hoon, aur is ke liye nayi entry bhi nahin likhunga. Khata kholein, usi entry par tap karein aur wahin badal dein.</string>
+    <string name="hudhud_about_hear_again">Maaf kijiyega, shayad main aap ki baat poori nahin sun saka. Zara aahista dobara bolein, main poori baat sun kar jawab dunga.</string>
+    <string name="hudhud_about_hear_again_named">Maaf kijiyega %1$s, shayad main aap ki baat poori nahin sun saka. Zara aahista dobara bolein, main poori baat sun kar jawab dunga.</string>
+    <string name="hudhud_about_listening">Ji, main sun raha hoon. Poori baat boliye.</string>
+    <string name="hudhud_about_listening_named">Ji %1$s, main sun raha hoon. Poori baat boliye.</string>
+    <string name="hudhud_about_teaching">Main abhi aap ke batane se naye lafz ya bolne ke tareeqe nahin seekh sakta. Jo lafz mujhe aate hain unhi par rehta hoon, aur yaqeen na ho to pooch loonga.</string>
+    <string name="hudhud_about_teaching_named">%1$s, main abhi aap ke batane se naye lafz ya bolne ke tareeqe nahin seekh sakta. Jo lafz mujhe aate hain unhi par rehta hoon, aur yaqeen na ho to pooch loonga.</string>
+    <string name="hudhud_about_entry_change">Main kisi entry ko khud nahin badalta, cancel nahin karta, na kisi aur khate mein le jaata hoon, aur is ke liye nayi entry bhi nahin likhunga. Khata kholein, usi entry par tap karein aur wahin badal dein.</string>
+    <string name="hudhud_about_entry_change_named">%1$s, main kisi entry ko khud nahin badalta, cancel nahin karta, na kisi aur khate mein le jaata hoon, aur is ke liye nayi entry bhi nahin likhunga. Khata kholein, usi entry par tap karein aur wahin badal dein.</string>
     <string name="hudhud_staff_removed">Usay staff ki fehrist se hata diya gaya hai.</string>
     <string name="hudhud_staff_removed_month">%1$d hataye gaye afraad ki is mahine haazri ya adaigi bhi hai; wo is kul mein shamil nahin.</string>
     <string name="hudhud_rank_biggest">Sab se baray khareedar</string>

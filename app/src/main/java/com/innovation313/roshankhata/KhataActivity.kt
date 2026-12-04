@@ -1931,7 +1931,7 @@ class KhataActivity : BaseActivity() {
         // ("بشیر" for "Bashir") is met across scripts by Hudhud's own guarded bridge. One met is the man; several are offered first
         // in the picker, never guessed.
         val across = if (confident != null) emptyList() else com.innovation313.roshankhata.data.Hudhud.acrossScriptsOf(
-            heard, parties.map { com.innovation313.roshankhata.data.Hudhud.Name(it.id, it.name) }
+            heard, parties.map { com.innovation313.roshankhata.data.Hudhud.Name(it.id, it.name, it.phone) }
         ).toSet().let { ids -> parties.filter { it.id in ids } }
         val party = confident ?: across.singleOrNull()
 

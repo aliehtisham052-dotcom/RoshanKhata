@@ -45,16 +45,27 @@ class PdfPreviewActivity : BaseActivity() {
         const val EXTRA_SEAL_TOP = "seal_top"
         const val EXTRA_SEAL_OWN = "seal_own"
         const val EXTRA_SEAL_PLACE = "seal_place"
+        const val EXTRA_SENT_PARTY = "sent_party"
+        const val EXTRA_SENT_KIND = "sent_kind"
 
         /**
          * [seal]: the seal this paper was just printed with — its words, whose stamp, and where on the last page — to
          * play it landing there (none: no stamp). All of it travels: the words alone once lost the shop's name.
          */
-        fun open(context: Context, file: File, title: String? = null, seal: com.innovation313.roshankhata.data.SealMark.Mark? = null) {
+        fun open(
+            context: Context, file: File, title: String? = null, seal: com.innovation313.roshankhata.data.SealMark.Mark? = null,
+            sentParty: Long = 0L, sentKind: com.innovation313.roshankhata.data.SentKind? = null
+        ) {
             context.startActivity(
                 Intent(context, PdfPreviewActivity::class.java)
                     .putExtra(EXTRA_PATH, file.absolutePath)
                     .putExtra(EXTRA_TITLE, title)
+                    .apply {
+                        if (sentParty > 0L && sentKind != null) {
+                            putExtra(EXTRA_SENT_PARTY, sentParty)
+                            putExtra(EXTRA_SENT_KIND, sentKind.name)
+                        }
+                    }
                     .apply {
                         if (seal != null && seal.placed) {
                             putExtra(EXTRA_SEAL_MIDDLE, seal.middle)
@@ -130,7 +141,13 @@ class PdfPreviewActivity : BaseActivity() {
                 return@launch
             }
             file = checked
-            findViewById<View>(R.id.btnPreviewShare).setOnClickListener { PdfShare.shareDirect(this@PdfPreviewActivity, file) }
+            findViewById<View>(R.id.btnPreviewShare).setOnClickListener {
+                PdfShare.shareDirect(this@PdfPreviewActivity, file)
+                // The send log: this paper was shared (never "delivered"); only a customer's paper carries its id.
+                val party = intent.getLongExtra(EXTRA_SENT_PARTY, 0L)
+                val kind = runCatching { com.innovation313.roshankhata.data.SentKind.valueOf(intent.getStringExtra(EXTRA_SENT_KIND).orEmpty()) }.getOrNull()
+                if (party > 0L && kind != null) com.innovation313.roshankhata.data.SendLog.record(this@PdfPreviewActivity, party, kind)
+            }
             findViewById<View>(R.id.btnPreviewMore).setOnClickListener { anchor ->
                 android.widget.PopupMenu(this@PdfPreviewActivity, anchor).apply {
                     menu.add(0, 1, 0, R.string.pdf_open_other)

@@ -3044,11 +3044,7 @@ class PartyDetailActivity : BaseActivity() {
                     isCustomer = partyIsCustomerAccount,
                     closingBalance = currentBalance,
                     remake = { exportStatement() },
-                    onShared = {
-                        com.innovation313.roshankhata.data.SendLog.record(
-                            this@PartyDetailActivity, partyId, com.innovation313.roshankhata.data.SentKind.STATEMENT
-                        )
-                    }
+                    sentParty = partyId
                 )
             }
         }

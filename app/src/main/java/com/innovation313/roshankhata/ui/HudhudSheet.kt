@@ -45,6 +45,7 @@ import com.innovation313.roshankhata.data.Hudhud
 import com.innovation313.roshankhata.data.HudhudBook
 import com.innovation313.roshankhata.data.HudhudChirp
 import com.innovation313.roshankhata.data.HudhudGate
+import com.innovation313.roshankhata.data.HudhudListen
 import com.innovation313.roshankhata.data.HudhudLook
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.PartyWithBalance
@@ -266,13 +267,17 @@ object HudhudSheet {
             override fun onTrouble(trouble: HudhudEars.Trouble) {
                 if (closed) return
                 micAtRest()
-                // Silence after an answer ends the conversation without a word: he waits, he does not nag (the owner).
-                if (conversing && turns > 0 && trouble == HudhudEars.Trouble.NOTHING_HEARD) {
+                // Silence, at ANY turn (4 Dec 2026, the owner's video: "I didn't catch that" said aloud again and again while
+                // he was still thinking): never said aloud, the microphone stays closed, one calm line on the card — he
+                // taps the microphone when he wants to talk ([HudhudListen.afterSilence]). It used to be quiet only after
+                // an answer; the first silence was spoken as a fault.
+                if (trouble == HudhudEars.Trouble.NOTHING_HEARD) {
+                    val quiet = HudhudListen.afterSilence(turns)
                     endConversation()
                     setState(null)
                     tvHeard.visibility = View.GONE
                     showPose(Pose.IDLE)
-                    note(R.string.hudhud_conversation_wait)
+                    if (quiet.writtenLine) note(R.string.hudhud_conversation_wait)
                     return
                 }
                 endConversation()
@@ -650,7 +655,11 @@ object HudhudSheet {
                 return
             }
             when (trouble) {
-                HudhudEars.Trouble.NOTHING_HEARD -> spokenCard(R.string.hudhud_heard_nothing)
+                // Not reached from his own ears (onTrouble writes silence quietly); kept as a written card, never said.
+                HudhudEars.Trouble.NOTHING_HEARD -> {
+                    tvHeard.visibility = View.GONE
+                    showCard(lines = listOf(ctx.getString(R.string.hudhud_heard_nothing)))
+                }
                 HudhudEars.Trouble.OFFLINE -> spokenCard(R.string.hudhud_offline)
                 HudhudEars.Trouble.NOT_OFFLINE_HERE -> spokenCard(R.string.hudhud_offline_none)
                 HudhudEars.Trouble.BUSY -> spokenCard(R.string.hudhud_mic_busy)
@@ -792,7 +801,7 @@ object HudhudSheet {
             job = host.lifecycleScope.launch {
                 val result = try {
                     val known = parties.await()
-                    val names = known.map { Hudhud.Name(it.id, it.name) }
+                    val names = known.map { Hudhud.Name(it.id, it.name, it.phone) }
                     val products = goods.await()
                     val staff = staffNames.await()
                     val (heard, ask) = withContext(Dispatchers.Default) { understand(names, products, staff) }
@@ -821,6 +830,8 @@ object HudhudSheet {
                     it == Hudhud.VoiceChange.QUIET || it == Hudhud.VoiceChange.OFF
                 } || (result.ask as? Hudhud.Ask.Chat)?.talk == Hudhud.Talk.BYE
                 if (stops) endConversation()
+                // Words he could not place are said once; the microphone does not open again by itself after them.
+                lastNotUnderstood = result.ask == Hudhud.Ask.Unknown
                 show(result.answer, speak = true)
                 offerCheck(result.heard, result.ask, result.answer, input)
                 // What the talk is about now, so "uska number?" or "aur kal?" carry on: a guess counts as what it was
@@ -896,6 +907,9 @@ object HudhudSheet {
         }
 
         // ------------------------------------------------------------------------------------- the card
+
+        /** The last spoken question was words he could not place ([HudhudListen.listensAgain]). */
+        private var lastNotUnderstood = false
 
         /** The last answer that was an answer (not a change to his voice): what "phir se batao" shows again. */
         private var lastReal: HudhudBook.Answer? = null
@@ -1398,7 +1412,9 @@ object HudhudSheet {
             listenAgain?.let { view.removeCallbacks(it) }
             listenAgain = null
             if (!conversing || closed) return
-            if (turns >= MAX_TURNS) {
+            // At most MAX_TURNS answers, and never after words he could not place: "I did not understand" is said once, the
+            // microphone is not opened again to have it said again (4 Dec 2026).
+            if (!HudhudListen.listensAgain(conversing, turns, MAX_TURNS, lastNotUnderstood)) {
                 endConversation()
                 return
             }

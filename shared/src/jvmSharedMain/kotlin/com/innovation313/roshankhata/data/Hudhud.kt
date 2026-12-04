@@ -501,8 +501,11 @@ object Hudhud {
         ADDRESS
     }
 
-    /** A customer or supplier of the book, as the question may name him. */
-    data class Name(val id: Long, val name: String)
+    /**
+     * A customer or supplier of the book, as the question may name him. [phone]: his saved number, when the caller gives it, so the
+     * start of it said beside a name tells two men of one name apart ("Adnan 0345 wala", D68, BC-746); never needed, never shown.
+     */
+    data class Name(val id: Long, val name: String, val phone: String? = null)
 
     /**
      * The book's names as a sentence is read (15 Nov 2026): [VoiceQuestion.normalise] takes the Devanagari nukta off every word that
@@ -514,7 +517,7 @@ object Hudhud {
         if (list.none { n -> n.name.any { it == '\u093C' || it in '\u0958'..'\u095F' } }) return list
         return list.map { n ->
             val t = java.text.Normalizer.normalize(n.name, java.text.Normalizer.Form.NFC).replace("\u093C", "")
-            if (t == n.name) n else Name(n.id, t)
+            if (t == n.name) n else n.copy(name = t)
         }
     }
 
@@ -720,7 +723,11 @@ object Hudhud {
     private fun twoPeopleTwoFigures(clean: String, n: List<Name>): Ask? {
         val said = words(clean)
         // Only figures of money: a count of goods ("5 bori") or a day ("10 tareekh") is not a second amount (the review's M1).
-        val sums = said.indices.count { i -> said[i].any { it.isDigit() } && said.getOrNull(i + 1)?.let { it in NOT_A_SUM_AFTER } != true }
+        // Nor a phone's start ("Adnan Qasim 0345 wala ko 500 diye", D68, BC-746): VoiceEntry blanks a leading-0 figure of four digits too.
+        val sums = said.indices.count { i ->
+            said[i].any { it.isDigit() } && said.getOrNull(i + 1)?.let { it in NOT_A_SUM_AFTER } != true &&
+                HudhudQualifier.asciiDigits(said[i])?.let { it.startsWith("0") && it.length >= 4 } != true
+        }
         if (sums < 2) return null
         // A man counts when every word of his name is said (the review's M1: "Ali Raza" is never also Ali Khan).
         val ids = n.filter { nm -> nameWords(nm.name).let { p -> p.isNotEmpty() && p.all { it in said } } }.map { it.id }.distinct()
@@ -754,7 +761,7 @@ object Hudhud {
         val amount = VoiceEntry.parse(VoiceQuestion.withoutDate(clean) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language).amount
         if (amount == null || amount <= 0.0) return null
         val nameWords = VoiceEntry.nameWords(clean, n.map { it.name })
-        val ids = partiesOf(n, nameWords)
+        val ids = partiesOf(n, nameWords, clean)
         if (ids.isEmpty()) return null
         val day = entryDayOf(clean, n, g)
         // "Udhaar" and "jama" are asked too (the round-4 review's C2): the name carries no side of its own, and a supplier's "udhaar" is
@@ -1064,7 +1071,7 @@ object Hudhud {
         val nameWords = said.filter { knownName(it, n) }
         val named = if (nameWords.isEmpty()) emptyList() else resolveNames(n, nameWords, nameWords)
         sentAsked(said, joined)?.let { return it }
-        if (!entrySaid(said)) settingAsked(said, joined)?.let { return it }
+        if (!entrySaid(said)) settingAsked(said, joined, clean)?.let { return it }
         if (!entrySaid(said) && named.isEmpty()) hearAsked(said, joined)?.let { return it }
         if (!entrySaid(said)) teachAsked(said, joined)?.let { return it }
         changeAsked(joined)?.let { return it }
@@ -1099,10 +1106,12 @@ object Hudhud {
      * A setting he wants changed, or asked about changing (D67, BC-729): a change word with the thing (the language, a PIN, the voice,
      * "settings"). No amount and no entry: "Ali ko 500 ka pin" is not a setting.
      */
-    private fun settingAsked(said: List<String>, joined: String): Ask? {
+    private fun settingAsked(said: List<String>, joined: String, clean: String = joined): Ask? {
         if (said.any { w -> w.any { it.isDigit() } }) return null
         // "Mujhe Bhaijaan kehna, mera naam nahi lena" (D70, BC-732): how he is called is in the voice settings.
-        if (has(joined, SET_ADDRESS_ME)) return Ask.About(AboutTopic.SETTING_VOICE)
+        // Said alone, "mujhe Bhaijaan kaho" is the name to be called by (BC-749): offered as any "call me X" is, he taps Save.
+        if (has(joined, SET_ADDRESS_ME)) return if (!has(joined, SET_NOT_MY_NAME)) callMeName(clean)?.let { Ask.CallMe(it) } ?: Ask.About(AboutTopic.SETTING_VOICE)
+            else Ask.About(AboutTopic.SETTING_VOICE)
         // "How to change the language" is the help page's question, not a command (the FAQ keeps it).
         if (has(joined, SET_HOW_TO)) return null
         if (!has(joined, SET_CHANGE_WORDS)) return null
@@ -1114,6 +1123,10 @@ object Hudhud {
             else -> null
         }
     }
+
+    /** "Don't use my name" (BC-732): with it, how he is called is the voice settings, never a name offered. */
+    private val SET_NOT_MY_NAME = listOf("mera naam nahi", "mera naam mat", "mera naam na ", "mera nam nahi", "don't use my name",
+        "do not use my name", "dont use my name", "मेरा नाम नहीं", "मेरा नाम मत", "میرا نام نہیں", "میرا نام مت")
 
     private val SET_ADDRESS_ME = listOf("mujhe bhaijaan", "mujhe bhai jaan", "mujhe bhaijan", "mera naam nahi", "mera naam mat", "mera naam na ",
         "don't use my name", "do not use my name", "मुझे भाईजान", "मुझे भाई जान", "मेरा नाम नहीं", "मेरा नाम मत", "مجھے بھائی جان", "میرا نام نہیں",
@@ -1631,6 +1644,10 @@ object Hudhud {
                     val w = flat[i + j]
                     !taken[i + j] && (w == c.parts[j] || (j == k - 1 && bengaliStem(w) == c.parts[j]))
                 }
+                // Never a name that is only the start of a longer one the sentence goes on to say (4 Dec 2026, BC-748): a customer
+                // "Adnan" stood in for the "Adnan" of "Adnan Shafat se 500 liye", and the second reading opened bare Adnan's form
+                // instead of Adnan Shafat's; the name search then reads the whole sentence ([qualified]).
+                if (match && longerSaid(c.kind, c.name, c.parts, flat, cands.map { Triple(it.kind, it.name, it.parts) })) break
                 if (match) {
                     for (j in i until i + k) taken[j] = true
                     runs.add(Triple(i, i + k, c))
@@ -1642,7 +1659,9 @@ object Hudhud {
         if (runs.isEmpty()) return null
         runs.sortBy { it.first }
         val out = ArrayList<String>()
-        val renamed = HashMap<Pair<Int, Long>, String>()
+        // Keyed by the name's words, not its id (4 Dec 2026, BC-747): two customers saved under one same name ("Adnan Qasim" twice)
+        // are both stood in by the one word, so the second reading offers both — it stood in the first alone and opened his form.
+        val renamed = HashMap<Pair<Int, List<String>>, String>()
         val said = HashMap<String, List<String>>()
         var linked = false
         var i = 0
@@ -1651,7 +1670,7 @@ object Hudhud {
             val run = runs.firstOrNull { it.first == i }
             if (run != null) {
                 val token = MASK_WORDS[runs.indexOf(run)]
-                renamed[run.third.kind to run.third.name.id] = token
+                renamed[run.third.kind to run.third.parts] = token
                 said[token] = flat.subList(run.first, run.second).toList()
                 // A Bengali case ending joined to the name's last word links it ("ডিলিট অলের").
                 if (flat[run.second - 1] != run.third.parts.last()) linked = true
@@ -1675,15 +1694,26 @@ object Hudhud {
         // A question mark the stand-in took with its raw word stays: whether the sentence asks is read from it.
         val asks = runs.any { run -> (run.first until run.second).any { raw[from[it]].any { ch -> ch == '?' || ch == '\u061F' } } }
         val text = out.joinToString(" ") + if (asks) " ?" else ""
-        fun rename(list: List<Name>, kind: Int) = list.map { nm -> renamed[kind to nm.id]?.let { Name(nm.id, it) } ?: nm }
+        fun rename(list: List<Name>, kind: Int) = list.map { nm -> renamed[kind to nameWords(nm.name)]?.let { nm.copy(name = it) } ?: nm }
+        fun stoodIn(list: List<Name>, kind: Int) = list.filter { nm -> (kind to nameWords(nm.name)) in renamed }.map { it.id }.toSet()
         val rest = flat.indices.filter { !taken[it] }.map { flat[it] }
         return Masked(
             text, rename(n, 0), rename(g, 1), rename(st, 2),
-            runs.filter { it.third.kind == 0 }.map { it.third.name.id }.toSet(),
-            runs.filter { it.third.kind == 1 }.map { it.third.name.id }.toSet(),
-            runs.filter { it.third.kind == 2 }.map { it.third.name.id }.toSet(),
+            stoodIn(n, 0), stoodIn(g, 1), stoodIn(st, 2),
             linked, rest, said
         )
+    }
+
+    /**
+     * Whether another name of the same kind holds every word of [parts] and more, and the sentence ([said]) says one of those more
+     * words too (by the search's fold, [HudhudQualifier.meetsExactly]): "Adnan" against "Adnan Shafat" when "Shafat" is said.
+     */
+    private fun longerSaid(kind: Int, name: Name, parts: List<String>, said: List<String>, all: List<Triple<Int, Name, List<String>>>): Boolean {
+        val others = said.filter { it !in parts && HudhudQualifier.counts(it) }
+        if (others.isEmpty()) return false
+        return all.any { (k, o, p) ->
+            k == kind && o.id != name.id && p.size > parts.size && p.containsAll(parts) && others.any { HudhudQualifier.meetsExactly(it, o.name) }
+        }
     }
 
     /** Whether [a] names one of the stood-in names: a customer or supplier, a product or a staff member. */
@@ -3414,7 +3444,7 @@ object Hudhud {
                 } else {
                     val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
                     val side = sindhiToMe(heard, entry.isGiven)
-                    val ids = partiesOf(names, nameWords)
+                    val ids = partiesOf(names, nameWords, heard)
                     val day = entryDayOf(heard, names, goods)
                     twoEntries(heard, names, goods, language)
                         ?: if (side != null || !nameAndAmountOnly(heard, names)) Ask.Entry(amount, side ?: (label == "entry_gave"), ids, nameWords, day)
@@ -3513,6 +3543,8 @@ object Hudhud {
         if (erasesOrder(joined)) topics.firstOrNull { it.key == "faq_delete" }?.let { return Ask.Help(it.key) }
         // A sentence that is nothing but small talk, or "what can you tell me" (13 Nov 2026): taken before any name,
         // so "Allah Hafiz" is a goodbye and not a customer called Hafiz; one with any other word goes on as before.
+        // "Mujhe Bhai kaho" (BC-749) is a title to be called by, not "say it again": read before the voice's own words.
+        callMeName(heard)?.takeIf { n -> words(n).all { it in ADDRESS_TITLE_SET } }?.let { return Ask.CallMe(it) }
         voiceChange(said, joined)?.let { return Ask.Voice(it) }
         // His acts, said by their verb alone (25 Nov 2026, H4: the retrained sense read "حلق يا هدهد" as a calling and "हुदहुद एक बार उछलो"
         // as a count of the app's openings): a sentence made only of an act's verb and little words is that act.
@@ -3554,7 +3586,7 @@ object Hudhud {
         if (!asking && !promise) twoEntries(heard, names, goods, language)?.let { return it }
         if (!asking && !promise && amount != null && amount > 0.0 && given != null) {
             val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
-            return Ask.Entry(amount, given, partiesOf(names, nameWords), nameWords, entryDayOf(heard, names, goods))
+            return Ask.Entry(amount, given, partiesOf(names, nameWords, heard), nameWords, entryDayOf(heard, names, goods))
         }
         val figure = VoiceQuestion.classify(heard)
         val window = VoiceQuestion.windowOf(heard)
@@ -3741,7 +3773,7 @@ object Hudhud {
     private fun takeName(raw: List<String>, low: List<String>, from: Int): Pair<String, Int>? {
         val parts = ArrayList<String>()
         var i = from
-        while (i < low.size && parts.size < 3 && nameWord(low[i])) {
+        while (i < low.size && parts.size < 3 && (nameWord(low[i]) || low[i] in ADDRESS_TITLE_SET)) {
             val r = raw[i]
             // A name said in lower case is written with its capital; Arabic scripts have none to change.
             parts += if (r.none { it.isUpperCase() }) r.replaceFirstChar { it.titlecase(java.util.Locale.ROOT) } else r
@@ -3751,6 +3783,24 @@ object Hudhud {
         val name = parts.joinToString(" ")
         return if (name.length <= NAME_MAX) name to i else null
     }
+
+    /**
+     * The titles a shopkeeper is called by (4 Dec 2026, BC-749): "mujhe Bhaijaan kaho", "call me Bhaijaan", "mujhe Haji Sahab kehna"
+     * set them as his name to be called by (offered, he taps Save), though each is a calling word ([VOCATIVE_SET]) and never a name in
+     * a bare calling ("Bhaijaan, kitna baqaya hai?" names nobody): only after "call me", "mera naam", "mujhe … kaho" ([callMeName]).
+     */
+    private val ADDRESS_TITLES = listOf(
+        "bhai", "bhaijaan", "bhaijan", "bhai jaan", "bhai jan", "bhaiya", "bhaiyya", "bhaijee", "sahab", "sahib", "saab", "janab",
+        "jenab", "sir", "boss", "ustad", "ustaad", "huzoor", "hazoor", "haji", "hajji", "chaudhry", "chaudhary", "mian", "miyan",
+        "seth", "sardar", "malik",
+        "بھائی", "بھائی جان", "بھائیجان", "بھیا", "صاحب", "جناب", "سر", "باس", "استاد", "حضور", "حاجی", "چوہدری", "میاں", "سیٹھ", "سردار",
+        "भाई", "भाईजान", "भाई जान", "भैया", "भइया", "साहब", "साहिब", "जनाब", "सर", "बॉस", "उस्ताद", "हुज़ूर", "हाजी", "चौधरी", "मियां",
+        "मियाँ", "सेठ", "सरदार",
+        "ভাই", "ভাইয়া", "ভাইজান", "স্যার", "সাহেব", "হাজী",
+        "أستاذ", "استاذ", "آقا", "برادر", "حاج", "سائين", "ادا", "ڀاءُ", "ڀاء",
+        "bang", "pak", "kak", "mas", "bos", "abang"
+    )
+    private val ADDRESS_TITLE_SET: Set<String> by lazy { ADDRESS_TITLES.flatMap { words(it) }.toSet() }
 
     /** A word that can be a name: it is no little word, no calling or telling word, no question and means nothing to him. */
     private fun nameWord(w: String): Boolean =
@@ -5493,7 +5543,7 @@ object Hudhud {
                 // (A half that is a promise, a denial or a debt still owed is no entry: the whole sentence is refused first when it says
                 // so — BC-113, BC-321, BC-322 — and a half of its own is refused here, 4 Dec 2026.)
                 if (amount == null || amount <= 0.0 || given == null || VoiceQuestion.saysFuture(half) || VoiceQuestion.moneyNotMoved(half)) null
-                else VoiceEntry.nameWords(half, names.map { it.name }).let { w -> Ask.Entry(amount, given, partiesOf(names, w), w, entryDayOf(half, names, goods) ?: whole) }
+                else VoiceEntry.nameWords(half, names.map { it.name }).let { w -> Ask.Entry(amount, given, partiesOf(names, w, half), w, entryDayOf(half, names, goods) ?: whole) }
             }
             if (entries.any { it == null }) continue
             return Ask.Entries(entries.filterNotNull())
@@ -5579,13 +5629,13 @@ object Hudhud {
     private val SINDHI_TO_ME = Regex("(^|\\s)\u0645\u0648\u0646\\s?\u06A9\u064A(\\s|$)")
 
     /** The customer an entry names: one when NameSearch is sure, else those it could be (at most five), else none. */
-    private fun partiesOf(names: List<Name>, nameWords: List<String>): List<Long> {
+    private fun partiesOf(names: List<Name>, nameWords: List<String>, heard: String? = null): List<Long> {
         if (names.isEmpty() || nameWords.isEmpty()) return emptyList()
         // A word of the talk itself names somebody only as a whole word of a name ([mayName]'s rule, on the entry's own name words
         // too, 2 Dec 2026, BC-594): "bas ghafoor 900" offered Bashir beside Abdul Ghafoor, "theek hai, ghaf 500" Theekedar. When
         // the talk words were all there is, they stay: the search as before.
         val kept = nameWords.filter { it !in CASUAL_WORDS || wholeNameWord(it, names) }.ifEmpty { nameWords }
-        return resolveNames(names, kept, kept)
+        return resolveNames(names, kept, kept, heard?.let { HudhudQualifier.phoneStarts(it) } ?: emptyList())
     }
 
     /**
@@ -5599,12 +5649,83 @@ object Hudhud {
      * names as well as the confident one, the answer is a choice, never a guess. Same-script and Latin-only words never reach
      * the bridge ([mayBridge]), so nothing changes for them.
      */
-    private fun resolveNames(names: List<Name>, stemmed: List<String>, plain: List<String>): List<Long> {
+    private fun resolveNames(names: List<Name>, stemmed: List<String>, plain: List<String>, phones: List<String> = emptyList()): List<Long> =
+        qualified(names, plain, searched(names, stemmed, plain), phones)
+
+    private fun searched(names: List<Name>, stemmed: List<String>, plain: List<String>): List<Long> {
         NameSearch.confidentMatch(names, stemmed) { it.name }?.let { sure ->
             val across = acrossScripts(names, plain)
             return if (across.size > 1 && sure.id in across) across else listOf(sure.id)
         }
         return nearBest(names, stemmed).ifEmpty { acrossScripts(names, plain) }
+    }
+
+    /**
+     * The words beside a first name as what tells same-name customers apart (D68, 4 Dec 2026, BC-746; the owner's video: "Adnan
+     * Kallay Wala ko 500 diye" offered every Adnan and an Ahmad Raza Kallay Wala, "Haji Adnan ko 500 diye" opened Haji Ahmad's form).
+     * The search ([searched]) scores names by how near they come; here every said word ([HudhudQualifier.counts]: no "wala" marker,
+     * no "bhai") must be a word of the saved name ([HudhudQualifier.meetsExactly], or across scripts [meetsAcross]), and every phone
+     * start said ([phones]) the start of his number or of a digit run in his name:
+     *  - exactly one such man: he alone (the form still waits for the owner's Save);
+     *  - several: the list narrowed to them, never one of them picked;
+     *  - none: within a letter ([HudhudQualifier.meetsNearly]) narrows to a list, never to one man;
+     *  - still none: the search's own answer stands, except that one man picked while a said word is plainly another man's word and
+     *    not his ("Haji Adnan" against Haji Ahmad) becomes a choice of both — never a guess between two people.
+     * Nothing named, or one word said: the search's answer, unchanged ("Ahmad ko 500 diye" is still every Ahmad). Pure: reads only
+     * the names given.
+     */
+    private fun qualified(names: List<Name>, plain: List<String>, found: List<Long>, phones: List<String>): List<Long> {
+        if (found.isEmpty() || names.isEmpty()) return found
+        val said = plain.filter { HudhudQualifier.counts(it) }.distinct()
+        if (said.size + phones.size < 2 || said.isEmpty()) return found
+        fun all(n: Name, exact: Boolean): Boolean =
+            said.all { w -> HudhudQualifier.meetsExactly(w, n.name) || meetsAcross(w, n.name) || (!exact && HudhudQualifier.meetsNearly(w, n.name)) } &&
+                phones.all { HudhudQualifier.phoneMeets(it, n.name, n.phone) }
+        fun inOrder(ids: List<Long>): List<Long> = (found.filter { it in ids } + ids.filter { it !in found }).distinct()
+        val exact = names.filter { all(it, true) }.map { it.id }.distinct()
+        val single = found.size == 1
+        // A sure pick that every said word meets is never widened by a name met only across scripts ("Ali Raza" and "علی رضا" saved
+        // as two): only another name of the said words' own script meeting them all is a second man to ask about.
+        // A name said whole ("Ali Raza", with an "Ali Raza Khan" in the book too) is the search's sure pick and stands.
+        fun saidWhole(id: Long) = names.any { n -> n.id == id && HudhudQualifier.parts(n.name)
+            .filter { p -> p.any { it.isLetter() } && !HudhudQualifier.isMarker(p) }
+            .all { p -> said.any { w -> HudhudQualifier.meetsExactly(w, p) || meetsAcross(w, p) } } }
+        if (single && found[0] in exact) {
+            if (saidWhole(found[0])) return found
+            val same = names.filter { n -> n.id != found[0] && n.id in exact && said.all { HudhudQualifier.meetsExactly(it, n.name) } &&
+                phones.all { HudhudQualifier.phoneMeets(it, n.name, n.phone) } }.map { it.id }.distinct()
+            return if (same.isEmpty()) found else inOrder(found + same).take(MAX_NAMES)
+        }
+        when {
+            exact.size == 1 -> return if (single && found[0] != exact[0]) inOrder(exact + found) else exact
+            exact.size in 2..MAX_NAMES -> return inOrder(exact)
+            exact.size > MAX_NAMES -> return found.filter { it in exact }.ifEmpty { exact.take(MAX_NAMES) }
+        }
+        val near = names.filter { all(it, false) }.map { it.id }.distinct()
+        when {
+            near.size in 2..MAX_NAMES -> return inOrder(near)
+            near.size == 1 -> return if (found == near) found else inOrder(near + found).take(MAX_NAMES)
+            near.size > MAX_NAMES -> return found.filter { it in near }.ifEmpty { found }
+        }
+        if (!single) return found
+        // One man picked though a said word is not his, while it is plainly a word of another's name: a choice of both. Only when the
+        // picked name was not itself said whole: "Ali Raza ne Urea kab liya" is Ali Raza, though a customer "Urea Traders" exists.
+        val picked = names.filter { it.id == found[0] }
+        if (saidWhole(found[0])) return found
+        val orphan = said.filter { w ->
+            picked.none { HudhudQualifier.meetsExactly(w, it.name) || meetsAcross(w, it.name) || HudhudQualifier.meetsNearly(w, it.name) } &&
+                !HudhudMind.isHardWord(w) && !HudhudMind.isSoftWord(w)
+        }
+        if (orphan.isEmpty()) return found
+        val holders = names.filter { n -> n.id != found[0] && orphan.any { HudhudQualifier.meetsExactly(it, n.name) } }.map { it.id }.distinct()
+        return if (holders.isEmpty()) found else (holders.take(MAX_NAMES - 1) + found[0])
+    }
+
+    /** Whether a said word meets a word of [name] written in another script ([bridges]): "کلے" and "Kallay", "अदनान" and "Adnan". */
+    private fun meetsAcross(w: String, name: String): Boolean {
+        val parts = partsOf(HudhudQualifier.parts(name).joinToString(" "))
+        if (parts.none { it.script != scriptOf(w) }) return false
+        return bridgedLatin(saidForms(w), parts) != null
     }
 
     /** Every name the said words recognise (not merely come near) and that scores close to the best, at most five. */
@@ -6464,15 +6585,19 @@ object Hudhud {
         val i = ws.indexOfFirst { it in CORRECTION_NO }
         if (i < 1 || i >= ws.size - 1) return clean
         val next = ws[i + 1]
+        // The man taken out is the one whose name covers the most words before the "no" (4 Dec 2026, BC-746): "Ali Raza nahi" in a
+        // book with an Ahmad Raza Kallay Wala too took out only "Raza" (Ahmad Raza's word, met first), and Ali stayed named.
+        var from = i
         for (wrong in n) {
             val p = nameWords(wrong.name)
             if (ws[i - 1] !in p) continue
             if (n.none { it.id != wrong.id && nameWords(it.name).firstOrNull() == next }) continue
-            var from = i
-            while (from > 0 && i - from < p.size && ws[from - 1] in p) from--
-            return (runs.subList(0, from) + runs.subList(i + 1, runs.size)).joinToString(" ")
+            var f = i
+            while (f > 0 && i - f < p.size && ws[f - 1] in p) f--
+            if (f < from) from = f
         }
-        return clean
+        if (from == i) return clean
+        return (runs.subList(0, from) + runs.subList(i + 1, runs.size)).joinToString(" ")
     }
 
     /**
@@ -6621,7 +6746,8 @@ object Hudhud {
         // A Bengali case ending comes off for the search proper ("আলীর" meets "আলী"); the bridge across scripts is given the
         // plain words as well, because the ending's letter can be the name's own ("বশীর" is Bashir, not "বশী" and an ending).
         val stemmed = left.filter { !foldBlocked(it, names) }.map { bengaliStem(it) }
-        return resolveNames(names, stemmed, left)
+        // The start of a phone said with the name ("Adnan Qasim 0300 ka number", D68, BC-746) tells two of one name apart here too.
+        return resolveNames(names, stemmed, left, HudhudQualifier.phoneStarts(said.joinToString(" ")))
     }
 
     /**

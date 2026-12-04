@@ -304,7 +304,8 @@ class ReportActivity : BaseActivity() {
                     isCustomer = partyIsCustomer,
                     closingBalance = closingBalance,
                     titleRes = R.string.pdf_ready_title,
-                    remake = { shareReport() }
+                    remake = { shareReport() },
+                    sentParty = partyId
                 )
             }
         }

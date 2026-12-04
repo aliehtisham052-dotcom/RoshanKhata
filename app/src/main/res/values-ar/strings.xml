@@ -1170,9 +1170,9 @@
     <string name="hudhud_thinking">أبحث في دفترك…</string>
     <string name="hudhud_speaking">أتحدث</string>
     <string name="hudhud_replay">استمع مرة أخرى</string>
-    <string name="hudhud_unknown">لم أجد هذا في دفترك. أقرب الأسئلة التي أستطيع الإجابة عنها في الأسفل.</string>
+    <string name="hudhud_unknown">عذرًا، لم أجد هذا في دفترك. أقرب الأسئلة التي أستطيع الإجابة عنها في الأسفل.</string>
     <string name="hudhud_read_failed">لم أستطع قراءة دفترك الآن. لم يضع شيء، اسأل مرة أخرى بعد قليل.</string>
-    <string name="hudhud_off_topic">أساعد فقط في دفتر متجرك وفي هذا التطبيق، لذلك لا أستطيع الإجابة عن هذا.</string>
+    <string name="hudhud_off_topic">عذرًا، أساعد فقط في دفتر متجرك وفي هذا التطبيق، لذلك لا أستطيع الإجابة عن هذا.</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">ما لي (الذمم المدينة)</string>
     <string name="hudhud_kn_k101_def">المال الذي يدين به زبائنك للمتجر مقابل بضاعة أو نقد أعطي بالأجل؛ يسميه المحاسبون الذمم المدينة. في هذا التطبيق هو إجمالي ما لي: أرصدة كل من يدين لك مجموعة معا.</string>
@@ -1283,7 +1283,7 @@
     <string name="hudhud_kn_cost_sale">التكلفة %1$s · البيع %2$s</string>
     <string name="hudhud_kn_worked_say">%1$s: %2$s، من تكلفة %3$s وسعر بيع %4$s.</string>
     <string name="hudhud_kn_profit">الربح</string>
-    <string name="hudhud_kn_need_roles">قل لي أي رقم هو التكلفة وأيه سعر البيع، مثلا: التكلفة 800، سعر البيع 1000، كم هامش الربح؟</string>
+    <string name="hudhud_kn_need_roles">من فضلك أخبرني أي رقم هو التكلفة وأي رقم هو سعر البيع، مثلا: التكلفة 800، سعر البيع 1000، كم هامش الربح؟</string>
     <string name="hudhud_kn_no_figure">لا يمكن حساب هذا من هذه الأرقام.</string>
     <string name="hudhud_kn_limit_title">ليس مما أجيب عنه</string>
     <string name="hudhud_kn_refuse_pesticide">لا أعطي جرعة المبيد ولا طريقة خلطه ولا الأيام التي تنتظر قبل الحصاد. اقرأ الملصق المعتمد للمنتج واسأل المرشدين الزراعيين.</string>
@@ -1322,7 +1322,7 @@
     <string name="hudhud_t_next30">الثلاثون يومًا القادمة</string>
     <!-- Marhala 10 (26 Nov 2026): more credit (D8), concentration (D19), the joke at the dues, the reasons of a profit drop. Wording for a native read. -->
     <string name="hudhud_t_more_credit">مزيد من الدين</string>
-    <string name="hudhud_credit_whose">قل اسم العميل، مثلًا: «هل أعطي علي المزيد من الدين؟»</string>
+    <string name="hudhud_credit_whose">من فضلك اذكر اسم العميل، مثلًا: «هل أعطي علي المزيد من الدين؟»</string>
     <string name="hudhud_credit_balance">الرصيد الآن: %1$s · %2$s</string>
     <string name="hudhud_credit_late">متأخر عن دفعاته المعتادة: ينتظر منذ %1$s، وعادةً %2$s</string>
     <string name="hudhud_credit_not_late">غير متأخر عن دفعاته المعتادة</string>
@@ -1346,11 +1346,11 @@
     <string name="hudhud_compare_title">مقارنة</string>
     <string name="hudhud_compare_unknown">أحد الرقمين غير معروف، لذلك لا أذكر الفرق.</string>
     <string name="hudhud_call_me_confirm">هل أناديك %1$s؟ اضغط حفظ وسأفعل.</string>
-    <string name="hudhud_owner_only">هذا الرقم يراه المالك أو المدير فقط.</string>
+    <string name="hudhud_owner_only">عذرًا، هذا الرقم يراه المالك أو المدير فقط.</string>
     <string name="hudhud_own_sales_label">مبيعاتك اليوم</string>
     <string name="hudhud_own_sales_count">التذاكر التي سجّلتها اليوم: %1$d</string>
     <string name="hudhud_own_sales_shop">مبيعات المتجر كلها يراها المالك أو المدير فقط.</string>
-    <string name="hudhud_owner_only_exact">هذا يراه المالك فقط.</string>
+    <string name="hudhud_owner_only_exact">عذرًا، هذا يراه المالك فقط.</string>
     <string name="hudhud_limit_manager">على هاتف الكاونتر لا يُفتح هذا إلا للمالك أو المدير برمز PIN الخاص به.</string>
     <string name="hudhud_limit_owner">على هاتف الكاونتر لا يُفتح هذا إلا للمالك برمز PIN الخاص به.</string>
     <string name="hudhud_quiet">الرصيد مخفي في الشاشة الرئيسية، لذا أكتب المبالغ هنا ولا أنطقها.</string>
@@ -4871,13 +4871,13 @@
     <string name="muhar_offer_dismiss">ليس الآن</string>
     <!-- Hudhud's voice, ears, list and small talk (13 Nov 2026). -->
     <string name="hudhud_mic_why">لأسمعك بنفسي، دون نافذة البحث الصوتي، أحتاج إلى إذن الميكروفون. لا يُسجَّل شيء ولا يُحفظ.</string>
-    <string name="hudhud_heard_nothing">لم أفهم ذلك. قلها مرة أخرى، أو اكتبها.</string>
+    <string name="hudhud_heard_nothing">عذرًا، لم أسمع ذلك جيدًا. هل يمكنك قوله مرة أخرى، أو كتابته من فضلك؟</string>
     <string name="hudhud_offline">لا يوجد إنترنت. اكتب سؤالك أو اختر واحدًا من الأسفل؛ الجواب يأتي من هذا الهاتف.</string>
     <string name="hudhud_offline_pack">أستطيع الاستماع دون إنترنت أيضًا، عندما تكون حزمة لغتك دون اتصال على هذا الهاتف.</string>
     <string name="hudhud_offline_none">هذا الهاتف لا يسمع هذه اللغة دون إنترنت. اكتب سؤالك الآن.</string>
     <string name="hudhud_pack_download">تنزيل اللغة</string>
     <string name="hudhud_pack_started">بدأ التنزيل. عندما ينتهي، اضغط الميكروفون مرة أخرى.</string>
-    <string name="hudhud_mic_busy">الميكروفون مشغول بشيء آخر. حاول مرة أخرى بعد قليل.</string>
+    <string name="hudhud_mic_busy">عذرًا، الميكروفون مشغول بشيء آخر. حاول مرة أخرى بعد قليل من فضلك.</string>
     <string name="hudhud_mic_allow">السماح بالميكروفون</string>
     <string name="hudhud_stop_listening">إيقاف الاستماع</string>
     <string name="hudhud_send">إرسال</string>
@@ -4886,7 +4886,7 @@
     <string name="hudhud_voice_title">صوت هُدهُد</string>
     <string name="hudhud_voice_help">يتحدث هُدهُد بأصوات هاتفك نفسه. تعمل دون إنترنت ولا تزيد حجم التطبيق شيئًا.</string>
     <string name="hudhud_call_me">بماذا يناديك هُدهُد؟</string>
-    <string name="hudhud_call_me_hint">مثلًا: أبو أحمد</string>
+    <string name="hudhud_call_me_hint">مثلًا: يا حاج</string>
     <string name="hudhud_style">طريقة الكلام</string>
     <string name="hudhud_style_gentle">هادئ</string>
     <string name="hudhud_style_lively">حيوي</string>
@@ -5134,7 +5134,7 @@
     <string name="hudhud_t_stock_changes">تغييرات المخزون</string>
     <string name="hudhud_t_last_count">آخر جرد للمخزون</string>
     <string name="hudhud_counter_none">لم يُسجَّل شيء في هذه الفترة.</string>
-    <string name="hudhud_counter_too_many">عدد الفواتير أكبر من أن يُجمع دفعة واحدة. اسأل عن فترة أقصر.</string>
+    <string name="hudhud_counter_too_many">عذرًا، عدد الفواتير أكبر من أن يُجمع دفعة واحدة. هل يمكنك السؤال عن فترة أقصر؟</string>
     <string name="hudhud_l_cancelled_by">ألغاها</string>
     <string name="hudhud_l_no_reason">لم يُكتب سبب</string>
     <string name="hudhud_l_bills">الفواتير</string>
@@ -5312,10 +5312,14 @@
     <string name="hudhud_about_set_pin">لا آخذ الرمز السري أبدًا ولا أغيّره، لا بالصوت ولا بالكتابة. يُضبط رمز أمين الصندوق في شاشة الموظفين. اضغط لفتحها.</string>
     <string name="hudhud_about_set_voice">صوتي والاسم الذي أناديك به موجودان في إعدادات صوتي. لا أستطيع تغييرهما بنفسي.</string>
     <string name="hudhud_about_set_any">لا أستطيع تغيير الإعدادات بنفسي. قل لي أيّها: اللغة أو الرمز السري أو صوتي أو بيانات المتجر، وسأدلّك على مكانه.</string>
-    <string name="hudhud_about_hear_again">المعذرة يا بهائي جان، ربما فاتني جزء من كلامك. أعِده من فضلك أبطأ قليلًا، وسأجيب بعد أن أسمعه كاملًا.</string>
-    <string name="hudhud_about_listening">نعم يا بهائي جان، أنا أسمعك. تفضّل وقل الكلام كله.</string>
-    <string name="hudhud_about_teaching">يا بهائي جان، لا أستطيع بعد أن أتعلم كلمات أو طرق كلام جديدة مما تقوله لي. ألتزم بالكلمات التي أعرفها، وسأسألك إذا لم أكن متأكدًا.</string>
-    <string name="hudhud_about_entry_change">يا بهائي جان، لا أغيّر أي قيد بنفسي ولا ألغيه ولا أنقله، ولن أكتب قيدًا جديدًا بدلًا منه. افتح الدفتر واضغط على ذلك القيد وغيّره هناك.</string>
+    <string name="hudhud_about_hear_again">المعذرة، ربما فاتني جزء من كلامك. أعِده من فضلك أبطأ قليلًا، وسأجيب بعد أن أسمعه كاملًا.</string>
+    <string name="hudhud_about_hear_again_named">المعذرة يا %1$s، ربما فاتني جزء من كلامك. أعِده من فضلك أبطأ قليلًا، وسأجيب بعد أن أسمعه كاملًا.</string>
+    <string name="hudhud_about_listening">نعم، أنا أسمعك. تفضّل وقل الكلام كله.</string>
+    <string name="hudhud_about_listening_named">نعم يا %1$s، أنا أسمعك. تفضّل وقل الكلام كله.</string>
+    <string name="hudhud_about_teaching">لا أستطيع بعد أن أتعلم كلمات أو طرق كلام جديدة مما تقوله لي. ألتزم بالكلمات التي أعرفها، وسأسألك إذا لم أكن متأكدًا.</string>
+    <string name="hudhud_about_teaching_named">يا %1$s، لا أستطيع بعد أن أتعلم كلمات أو طرق كلام جديدة مما تقوله لي. ألتزم بالكلمات التي أعرفها، وسأسألك إذا لم أكن متأكدًا.</string>
+    <string name="hudhud_about_entry_change">لا أغيّر أي قيد بنفسي ولا ألغيه ولا أنقله، ولن أكتب قيدًا جديدًا بدلًا منه. افتح الدفتر واضغط على ذلك القيد وغيّره هناك.</string>
+    <string name="hudhud_about_entry_change_named">يا %1$s، لا أغيّر أي قيد بنفسي ولا ألغيه ولا أنقله، ولن أكتب قيدًا جديدًا بدلًا منه. افتح الدفتر واضغط على ذلك القيد وغيّره هناك.</string>
     <string name="hudhud_staff_removed">تمت إزالته من قائمة الموظفين.</string>
     <string name="hudhud_staff_removed_month">%1$d من المزالين من قائمة الموظفين لديهم أيضًا حضور أو مدفوعات هذا الشهر؛ وهم غير مشمولين في هذا الإجمالي.</string>
     <string name="hudhud_rank_biggest">أكبر المشترين</string>

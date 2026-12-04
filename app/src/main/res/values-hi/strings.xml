@@ -1122,9 +1122,9 @@
     <string name="hudhud_thinking">खाते में देख रहा हूँ…</string>
     <string name="hudhud_speaking">बता रहा हूँ</string>
     <string name="hudhud_replay">फिर से सुनें</string>
-    <string name="hudhud_unknown">यह आपके खाते में नहीं मिला। इसके सबसे करीब के सवाल, जिनका जवाब दे सकता हूँ, नीचे हैं।</string>
+    <string name="hudhud_unknown">माफ़ कीजिए, यह आपके खाते में नहीं मिला। इसके सबसे करीब के सवाल, जिनका जवाब दे सकता हूँ, नीचे हैं।</string>
     <string name="hudhud_read_failed">अभी आपका खाता नहीं पढ़ सका। कुछ भी खोया नहीं है, थोड़ी देर बाद फिर पूछें।</string>
-    <string name="hudhud_off_topic">मैं सिर्फ़ आपकी दुकान के खाते और इस ऐप में मदद करता हूँ, इसलिए इसका जवाब नहीं दे सकता।</string>
+    <string name="hudhud_off_topic">माफ़ कीजिए, मैं सिर्फ़ आपकी दुकान के खाते और इस ऐप में मदद करता हूँ, इसलिए इसका जवाब नहीं दे सकता।</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">लेना (receivable)</string>
     <string name="hudhud_kn_k101_def">वह रकम जो आपके ग्राहक उधार माल या नकद के बदले दुकान को देते हैं; हिसाब में इसे accounts receivable कहते हैं। इस ऐप में यह कुल लेना है: हर उस व्यक्ति का बकाया जिसने आपको देना है, जोड़कर।</string>
@@ -1235,7 +1235,7 @@
     <string name="hudhud_kn_cost_sale">लागत %1$s · बिक्री %2$s</string>
     <string name="hudhud_kn_worked_say">%1$s: %2$s, लागत %3$s और बिक्री मूल्य %4$s से।</string>
     <string name="hudhud_kn_profit">मुनाफा</string>
-    <string name="hudhud_kn_need_roles">बताइए कौन सी रकम लागत है और कौन सी बिक्री मूल्य, उदाहरण: 800 की चीज़ 1000 में बेची, मार्जिन कितना?</string>
+    <string name="hudhud_kn_need_roles">कृपया बताइए कौन सी रकम लागत है और कौन सी बिक्री मूल्य, उदाहरण: 800 की चीज़ 1000 में बेची, मार्जिन कितना?</string>
     <string name="hudhud_kn_no_figure">इन आंकड़ों से यह नहीं निकल सकता।</string>
     <string name="hudhud_kn_limit_title">यह मेरा काम नहीं</string>
     <string name="hudhud_kn_refuse_pesticide">मैं स्प्रे की मात्रा, उसका मिलाना या कटाई से पहले के दिन नहीं बताता। उत्पाद का मंज़ूर लेबल पढ़ें और कृषि विभाग के फील्ड कर्मचारियों से पूछें।</string>
@@ -1274,7 +1274,7 @@
     <string name="hudhud_t_next30">अगले 30 दिन</string>
     <!-- Marhala 10 (26 Nov 2026): more credit (D8), concentration (D19), the joke at the dues, the reasons of a profit drop. -->
     <string name="hudhud_t_more_credit">और उधार</string>
-    <string name="hudhud_credit_whose">ग्राहक का नाम बताइए, जैसे: «क्या अली को और उधार दूं?»</string>
+    <string name="hudhud_credit_whose">कृपया ग्राहक का नाम बताइए, जैसे: «क्या अली को और उधार दूं?»</string>
     <string name="hudhud_credit_balance">अभी का बकाया: %1$s · %2$s</string>
     <string name="hudhud_credit_late">अपने आम भुगतान से देर: %1$s से इंतज़ार, आम तौर पर %2$s</string>
     <string name="hudhud_credit_not_late">अपने आम भुगतान से देर नहीं</string>
@@ -1298,11 +1298,11 @@
     <string name="hudhud_compare_title">तुलना</string>
     <string name="hudhud_compare_unknown">दोनों में से एक रकम पता नहीं, इसलिए अंतर नहीं बता सकता।</string>
     <string name="hudhud_call_me_confirm">क्या मैं आपको %1$s कहूँ? सेव करें दबाएँ, तो कहूँगा।</string>
-    <string name="hudhud_owner_only">यह रकम सिर्फ मालिक या मैनेजर देख सकते हैं।</string>
+    <string name="hudhud_owner_only">माफ़ कीजिए, यह रकम सिर्फ मालिक या मैनेजर देख सकते हैं।</string>
     <string name="hudhud_own_sales_label">आपकी आज की बिक्री</string>
     <string name="hudhud_own_sales_count">आज आपके बनाए हुए टिकट: %1$d</string>
     <string name="hudhud_own_sales_shop">दुकान की पूरी बिक्री सिर्फ़ मालिक या मैनेजर देख सकता है।</string>
-    <string name="hudhud_owner_only_exact">यह सिर्फ मालिक देख सकते हैं।</string>
+    <string name="hudhud_owner_only_exact">माफ़ कीजिए, यह सिर्फ मालिक देख सकते हैं।</string>
     <string name="hudhud_limit_manager">काउंटर वाले फोन पर यह सिर्फ मालिक या मैनेजर के PIN से खुलता है।</string>
     <string name="hudhud_limit_owner">काउंटर वाले फोन पर यह सिर्फ मालिक के PIN से खुलता है।</string>
     <string name="hudhud_quiet">होम पर बैलेंस छुपा है, इसलिए मैं रकम यहाँ लिखता हूँ, बोलता नहीं।</string>
@@ -4622,13 +4622,13 @@
     <string name="muhar_offer_dismiss">अभी नहीं</string>
     <!-- Hudhud's voice, ears, list and small talk (13 Nov 2026). -->
     <string name="hudhud_mic_why">आपकी बात खुद सुनने के लिए, वॉइस सर्च बॉक्स के बिना, मुझे माइक की अनुमति चाहिए। कुछ भी रिकॉर्ड या सेव नहीं होता।</string>
-    <string name="hudhud_heard_nothing">मैं सुन नहीं पाया। दोबारा बोलें, या लिख दें।</string>
+    <string name="hudhud_heard_nothing">माफ़ कीजिए, मैं ठीक से सुन नहीं पाया। कृपया दोबारा बोलें, या लिख दें।</string>
     <string name="hudhud_offline">इंटरनेट नहीं है। सवाल लिखें या नीचे से चुनें; जवाब इसी मोबाइल से आता है।</string>
     <string name="hudhud_offline_pack">मोबाइल में आपकी भाषा का ऑफ़लाइन पैक आ जाए तो मैं बिना इंटरनेट भी सुन सकता हूँ।</string>
     <string name="hudhud_offline_none">यह मोबाइल बिना इंटरनेट इस भाषा को नहीं सुन सकता। अभी अपना सवाल लिख दें।</string>
     <string name="hudhud_pack_download">भाषा डाउनलोड करें</string>
     <string name="hudhud_pack_started">डाउनलोड शुरू हो गया। पूरा हो जाए तो माइक फिर से दबाएँ।</string>
-    <string name="hudhud_mic_busy">माइक किसी और काम में लगा है। थोड़ी देर बाद फिर कोशिश करें।</string>
+    <string name="hudhud_mic_busy">माफ़ कीजिए, माइक किसी और काम में लगा है। कृपया थोड़ी देर बाद फिर कोशिश करें।</string>
     <string name="hudhud_mic_allow">माइक की अनुमति दें</string>
     <string name="hudhud_stop_listening">सुनना बंद करें</string>
     <string name="hudhud_send">भेजें</string>
@@ -4637,7 +4637,7 @@
     <string name="hudhud_voice_title">हुदहुद की आवाज</string>
     <string name="hudhud_voice_help">हुदहुद आपके मोबाइल की अपनी आवाजों में बोलता है। ये बिना इंटरनेट चलती हैं और ऐप का साइज नहीं बढ़ातीं।</string>
     <string name="hudhud_call_me">हुदहुद आपको किस नाम से बुलाए?</string>
-    <string name="hudhud_call_me_hint">जैसे: राजू भाई</string>
+    <string name="hudhud_call_me_hint">जैसे: भाईजान</string>
     <string name="hudhud_style">बोलने का अंदाज</string>
     <string name="hudhud_style_gentle">नरम</string>
     <string name="hudhud_style_lively">जोशीला</string>
@@ -4885,7 +4885,7 @@
     <string name="hudhud_t_stock_changes">माल में बदलाव</string>
     <string name="hudhud_t_last_count">आखिरी माल की गिनती</string>
     <string name="hudhud_counter_none">इस समय में कुछ दर्ज नहीं हुआ।</string>
-    <string name="hudhud_counter_too_many">इतने बिल एक साथ नहीं जोड़े जा सकते। छोटी अवधि पूछें।</string>
+    <string name="hudhud_counter_too_many">माफ़ कीजिए, इतने बिल एक साथ नहीं जोड़े जा सकते। कृपया छोटी अवधि पूछें।</string>
     <string name="hudhud_l_cancelled_by">रद्द करने वाला</string>
     <string name="hudhud_l_no_reason">वजह नहीं लिखी</string>
     <string name="hudhud_l_bills">बिल</string>
@@ -5059,10 +5059,14 @@
     <string name="hudhud_about_set_pin">मैं आवाज़ या टाइप से कोई पिन न लेता हूँ, न बदलता हूँ। कैशियर का पिन स्टाफ़ स्क्रीन पर लगता है। खोलने के लिए टैप करें।</string>
     <string name="hudhud_about_set_voice">मेरी आवाज़ और वह नाम जिससे मैं आपको बुलाता हूँ, मेरी आवाज़ की सेटिंग में हैं। मैं इन्हें खुद नहीं बदल सकता।</string>
     <string name="hudhud_about_set_any">मैं सेटिंग खुद नहीं बदल सकता। बताइए कौन सी: भाषा, पिन, मेरी आवाज़ या दुकान की जानकारी, मैं जगह दिखा दूँगा।</string>
-    <string name="hudhud_about_hear_again">माफ़ कीजिएगा भाईजान, शायद मैं आपकी बात पूरी नहीं सुन सका। ज़रा आहिस्ता दोबारा बोलिए, मैं पूरी बात सुनकर जवाब दूँगा।</string>
-    <string name="hudhud_about_listening">जी भाईजान, मैं सुन रहा हूँ। पूरी बात बोलिए।</string>
-    <string name="hudhud_about_teaching">भाईजान, मैं अभी आपके बताने से नए लफ़्ज़ या बोलने के तरीके नहीं सीख सकता। जो लफ़्ज़ मुझे आते हैं उन्हीं पर रहता हूँ, और यक़ीन न हो तो पूछ लूँगा।</string>
-    <string name="hudhud_about_entry_change">भाईजान, मैं किसी एंट्री को खुद नहीं बदलता, रद्द नहीं करता, न किसी और खाते में ले जाता हूँ, और इसके लिए नई एंट्री भी नहीं लिखूँगा। खाता खोलिए, उसी एंट्री पर टैप कीजिए और वहीं बदल दीजिए।</string>
+    <string name="hudhud_about_hear_again">माफ़ कीजिएगा, शायद मैं आपकी बात पूरी नहीं सुन सका। ज़रा आहिस्ता दोबारा बोलिए, मैं पूरी बात सुनकर जवाब दूँगा।</string>
+    <string name="hudhud_about_hear_again_named">माफ़ कीजिएगा %1$s, शायद मैं आपकी बात पूरी नहीं सुन सका। ज़रा आहिस्ता दोबारा बोलिए, मैं पूरी बात सुनकर जवाब दूँगा।</string>
+    <string name="hudhud_about_listening">जी, मैं सुन रहा हूँ। पूरी बात बोलिए।</string>
+    <string name="hudhud_about_listening_named">जी %1$s, मैं सुन रहा हूँ। पूरी बात बोलिए।</string>
+    <string name="hudhud_about_teaching">मैं अभी आपके बताने से नए लफ़्ज़ या बोलने के तरीके नहीं सीख सकता। जो लफ़्ज़ मुझे आते हैं उन्हीं पर रहता हूँ, और यक़ीन न हो तो पूछ लूँगा।</string>
+    <string name="hudhud_about_teaching_named">%1$s, मैं अभी आपके बताने से नए लफ़्ज़ या बोलने के तरीके नहीं सीख सकता। जो लफ़्ज़ मुझे आते हैं उन्हीं पर रहता हूँ, और यक़ीन न हो तो पूछ लूँगा।</string>
+    <string name="hudhud_about_entry_change">मैं किसी एंट्री को खुद नहीं बदलता, रद्द नहीं करता, न किसी और खाते में ले जाता हूँ, और इसके लिए नई एंट्री भी नहीं लिखूँगा। खाता खोलिए, उसी एंट्री पर टैप कीजिए और वहीं बदल दीजिए।</string>
+    <string name="hudhud_about_entry_change_named">%1$s, मैं किसी एंट्री को खुद नहीं बदलता, रद्द नहीं करता, न किसी और खाते में ले जाता हूँ, और इसके लिए नई एंट्री भी नहीं लिखूँगा। खाता खोलिए, उसी एंट्री पर टैप कीजिए और वहीं बदल दीजिए।</string>
     <string name="hudhud_staff_removed">उसे स्टाफ़ की सूची से हटा दिया गया है।</string>
     <string name="hudhud_staff_removed_month">%1$d हटाए गए लोगों की इस महीने हाज़िरी या भुगतान भी है; वे इस कुल में शामिल नहीं हैं।</string>
     <string name="hudhud_rank_biggest">सबसे बड़े खरीदार</string>

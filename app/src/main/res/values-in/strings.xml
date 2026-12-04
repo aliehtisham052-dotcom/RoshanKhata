@@ -1100,9 +1100,9 @@
     <string name="hudhud_thinking">Mencari di buku Anda…</string>
     <string name="hudhud_speaking">Berbicara</string>
     <string name="hudhud_replay">Dengar lagi</string>
-    <string name="hudhud_unknown">Ini tidak saya temukan di buku Anda. Pertanyaan terdekat yang bisa saya jawab ada di bawah.</string>
+    <string name="hudhud_unknown">Maaf, ini tidak saya temukan di buku Anda. Pertanyaan terdekat yang bisa saya jawab ada di bawah.</string>
     <string name="hudhud_read_failed">Saya belum bisa membaca buku Anda sekarang. Tidak ada yang hilang, silakan tanya lagi sebentar lagi.</string>
-    <string name="hudhud_off_topic">Saya hanya membantu buku toko Anda dan aplikasi ini, jadi saya tidak bisa menjawab ini.</string>
+    <string name="hudhud_off_topic">Maaf, saya hanya membantu buku toko Anda dan aplikasi ini, jadi saya tidak bisa menjawab ini.</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">Piutang (harus diterima)</string>
     <string name="hudhud_kn_k101_def">Uang yang harus dibayar pelanggan kepada toko untuk barang atau uang tunai yang diberikan secara kredit; akuntan menyebutnya piutang usaha. Di aplikasi ini itulah total yang harus diterima: saldo semua orang yang berutang kepada Anda, dijumlahkan.</string>
@@ -1213,7 +1213,7 @@
     <string name="hudhud_kn_cost_sale">Modal %1$s · Jual %2$s</string>
     <string name="hudhud_kn_worked_say">%1$s: %2$s, dari modal %3$s dan harga jual %4$s.</string>
     <string name="hudhud_kn_profit">Untung</string>
-    <string name="hudhud_kn_need_roles">Sebutkan angka mana yang modal dan mana yang harga jual, misalnya: harga beli 800, harga jual 1000, berapa margin?</string>
+    <string name="hudhud_kn_need_roles">Mohon sebutkan angka mana yang modal dan mana yang harga jual, misalnya: harga beli 800, harga jual 1000, berapa margin?</string>
     <string name="hudhud_kn_no_figure">Ini tidak bisa dihitung dari angka-angka ini.</string>
     <string name="hudhud_kn_limit_title">Bukan hal yang saya jawab</string>
     <string name="hudhud_kn_refuse_pesticide">Saya tidak memberikan dosis semprotan, cara mencampurnya, atau berapa hari menunggu sebelum panen. Baca label resmi produk dan tanyakan kepada penyuluh pertanian.</string>
@@ -1252,7 +1252,7 @@
     <string name="hudhud_t_next30">30 hari ke depan</string>
     <!-- Marhala 10 (26 Nov 2026): more credit (D8), concentration (D19), the joke at the dues, the reasons of a profit drop. -->
     <string name="hudhud_t_more_credit">Tambah utang</string>
-    <string name="hudhud_credit_whose">Sebutkan nama pelanggan, misalnya: “Apakah saya kasih Ali utang lagi?”</string>
+    <string name="hudhud_credit_whose">Mohon sebutkan nama pelanggan, misalnya: “Apakah saya kasih Ali utang lagi?”</string>
     <string name="hudhud_credit_balance">Saldo sekarang: %1$s · %2$s</string>
     <string name="hudhud_credit_late">Lebih lambat dari pembayaran biasanya: menunggu %1$s, biasanya %2$s</string>
     <string name="hudhud_credit_not_late">Tidak lebih lambat dari pembayaran biasanya</string>
@@ -1276,11 +1276,11 @@
     <string name="hudhud_compare_title">Perbandingan</string>
     <string name="hudhud_compare_unknown">Salah satu dari dua angka tidak diketahui, jadi saya tidak memberi selisihnya.</string>
     <string name="hudhud_call_me_confirm">Boleh saya memanggil Anda %1$s? Ketuk Simpan dan akan saya lakukan.</string>
-    <string name="hudhud_owner_only">Angka ini hanya bisa dilihat pemilik atau manajer.</string>
+    <string name="hudhud_owner_only">Maaf, angka ini hanya bisa dilihat pemilik atau manajer.</string>
     <string name="hudhud_own_sales_label">Penjualan Anda hari ini</string>
     <string name="hudhud_own_sales_count">Tiket yang Anda buat hari ini: %1$d</string>
     <string name="hudhud_own_sales_shop">Penjualan seluruh toko hanya untuk pemilik atau manajer.</string>
-    <string name="hudhud_owner_only_exact">Ini hanya bisa dilihat pemilik.</string>
+    <string name="hudhud_owner_only_exact">Maaf, ini hanya bisa dilihat pemilik.</string>
     <string name="hudhud_limit_manager">Di ponsel kasir, ini hanya terbuka untuk pemilik atau manajer dengan PIN.</string>
     <string name="hudhud_limit_owner">Di ponsel kasir, ini hanya terbuka untuk pemilik dengan PIN.</string>
     <string name="hudhud_quiet">Saldo disembunyikan di Beranda, jadi jumlahnya saya tulis di sini tanpa diucapkan.</string>
@@ -4548,13 +4548,13 @@
     <string name="muhar_offer_dismiss">Nanti saja</string>
     <!-- Hudhud's voice, ears, list and small talk (13 Nov 2026). -->
     <string name="hudhud_mic_why">Agar saya bisa mendengar Anda sendiri, tanpa kotak pencarian suara, saya perlu izin mikrofon. Tidak ada yang direkam atau disimpan.</string>
-    <string name="hudhud_heard_nothing">Saya kurang menangkapnya. Silakan ucapkan lagi, atau ketik.</string>
+    <string name="hudhud_heard_nothing">Maaf, saya kurang menangkapnya. Boleh ucapkan sekali lagi, atau ketik?</string>
     <string name="hudhud_offline">Tidak ada internet. Ketik pertanyaan Anda atau pilih di bawah; jawabannya datang dari ponsel ini.</string>
     <string name="hudhud_offline_pack">Saya juga bisa mendengar tanpa internet setelah ponsel ini punya paket offline bahasa Anda.</string>
     <string name="hudhud_offline_none">Ponsel ini tidak bisa mendengar bahasa ini tanpa internet. Untuk sekarang, ketik pertanyaan Anda.</string>
     <string name="hudhud_pack_download">Unduh bahasanya</string>
     <string name="hudhud_pack_started">Unduhan dimulai. Setelah selesai, ketuk mikrofon lagi.</string>
-    <string name="hudhud_mic_busy">Mikrofon sedang dipakai hal lain. Coba lagi sebentar lagi.</string>
+    <string name="hudhud_mic_busy">Maaf, mikrofon sedang dipakai hal lain. Silakan coba lagi sebentar lagi.</string>
     <string name="hudhud_mic_allow">Izinkan mikrofon</string>
     <string name="hudhud_stop_listening">Berhenti mendengar</string>
     <string name="hudhud_send">Kirim</string>
@@ -4563,7 +4563,7 @@
     <string name="hudhud_voice_title">Suara Hudhud</string>
     <string name="hudhud_voice_help">Hudhud berbicara dengan suara bawaan ponsel Anda. Suara ini berfungsi tanpa internet dan tidak menambah ukuran aplikasi.</string>
     <string name="hudhud_call_me">Hudhud harus memanggil Anda apa?</string>
-    <string name="hudhud_call_me_hint">Contoh: Pak Budi</string>
+    <string name="hudhud_call_me_hint">Contoh: Pak Haji</string>
     <string name="hudhud_style">Gaya bicara</string>
     <string name="hudhud_style_gentle">Lembut</string>
     <string name="hudhud_style_lively">Bersemangat</string>
@@ -4811,7 +4811,7 @@
     <string name="hudhud_t_stock_changes">Perubahan stok</string>
     <string name="hudhud_t_last_count">Hitung stok terakhir</string>
     <string name="hudhud_counter_none">Tidak ada yang dicatat pada waktu ini.</string>
-    <string name="hudhud_counter_too_many">Terlalu banyak struk untuk dijumlahkan sekaligus. Tanyakan rentang yang lebih pendek.</string>
+    <string name="hudhud_counter_too_many">Maaf, terlalu banyak struk untuk dijumlahkan sekaligus. Mohon tanyakan rentang yang lebih pendek.</string>
     <string name="hudhud_l_cancelled_by">Dibatalkan oleh</string>
     <string name="hudhud_l_no_reason">Tanpa alasan tertulis</string>
     <string name="hudhud_l_bills">Struk</string>
@@ -4984,10 +4984,14 @@
     <string name="hudhud_about_set_pin">Saya tidak pernah menerima atau mengubah PIN lewat suara atau ketikan. PIN kasir diatur di layar Staf. Ketuk untuk membukanya.</string>
     <string name="hudhud_about_set_voice">Suara saya dan nama panggilan Anda ada di pengaturan suara saya. Saya tidak bisa mengubahnya sendiri.</string>
     <string name="hudhud_about_set_any">Saya tidak bisa mengubah pengaturan sendiri. Sebutkan yang mana: bahasa, PIN, suara saya, atau data toko, nanti saya tunjukkan tempatnya.</string>
-    <string name="hudhud_about_hear_again">Maaf, Bhaijaan, mungkin ada bagian yang terlewat oleh saya. Tolong ulangi sedikit lebih pelan, saya akan menjawab setelah mendengar semuanya.</string>
-    <string name="hudhud_about_listening">Ya, Bhaijaan, saya mendengarkan. Silakan katakan semuanya.</string>
-    <string name="hudhud_about_teaching">Bhaijaan, saya belum bisa mempelajari kata atau cara bicara baru dari yang Anda katakan. Saya berpegang pada kata yang sudah saya kenal, dan akan bertanya jika tidak yakin.</string>
-    <string name="hudhud_about_entry_change">Bhaijaan, saya tidak pernah mengubah, membatalkan atau memindahkan catatan sendiri, dan saya tidak akan menulis catatan baru untuk itu. Buka buku kas, ketuk catatan tersebut dan ubah di sana.</string>
+    <string name="hudhud_about_hear_again">Maaf, mungkin ada bagian yang terlewat oleh saya. Tolong ulangi sedikit lebih pelan, saya akan menjawab setelah mendengar semuanya.</string>
+    <string name="hudhud_about_hear_again_named">Maaf, %1$s, mungkin ada bagian yang terlewat oleh saya. Tolong ulangi sedikit lebih pelan, saya akan menjawab setelah mendengar semuanya.</string>
+    <string name="hudhud_about_listening">Ya, saya mendengarkan. Silakan katakan semuanya.</string>
+    <string name="hudhud_about_listening_named">Ya, %1$s, saya mendengarkan. Silakan katakan semuanya.</string>
+    <string name="hudhud_about_teaching">Saya belum bisa mempelajari kata atau cara bicara baru dari yang Anda katakan. Saya berpegang pada kata yang sudah saya kenal, dan akan bertanya jika tidak yakin.</string>
+    <string name="hudhud_about_teaching_named">%1$s, saya belum bisa mempelajari kata atau cara bicara baru dari yang Anda katakan. Saya berpegang pada kata yang sudah saya kenal, dan akan bertanya jika tidak yakin.</string>
+    <string name="hudhud_about_entry_change">Saya tidak pernah mengubah, membatalkan atau memindahkan catatan sendiri, dan saya tidak akan menulis catatan baru untuk itu. Buka buku kas, ketuk catatan tersebut dan ubah di sana.</string>
+    <string name="hudhud_about_entry_change_named">%1$s, saya tidak pernah mengubah, membatalkan atau memindahkan catatan sendiri, dan saya tidak akan menulis catatan baru untuk itu. Buka buku kas, ketuk catatan tersebut dan ubah di sana.</string>
     <string name="hudhud_staff_removed">Dia sudah dihapus dari daftar staf.</string>
     <string name="hudhud_staff_removed_month">%1$d orang yang dihapus dari daftar staf juga punya catatan hadir atau pembayaran bulan ini; mereka tidak termasuk dalam total ini.</string>
     <string name="hudhud_rank_biggest">Pembeli terbesar</string>

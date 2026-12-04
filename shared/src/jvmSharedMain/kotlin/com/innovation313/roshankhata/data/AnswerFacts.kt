@@ -710,10 +710,12 @@ object AnswerFacts {
         Hudhud.AboutTopic.SETTING_VOICE -> said(c, W.hudhud_about_set_voice, null)
         Hudhud.AboutTopic.SETTING_ANY -> said(c, W.hudhud_about_set_any, null)
         // A complaint or a cut sentence, and "meri baat suno" (D69, BC-730): he is asked to say it again; nothing is guessed.
-        Hudhud.AboutTopic.HEAR_AGAIN -> said(c, W.hudhud_about_hear_again, null)
-        Hudhud.AboutTopic.LISTENING -> said(c, W.hudhud_about_listening, null)
-        Hudhud.AboutTopic.TEACHING -> said(c, W.hudhud_about_teaching, null)
-        Hudhud.AboutTopic.ENTRY_CHANGE -> said(c, W.hudhud_about_entry_change, null)
+        // Turned to the owner by the name he gave, else said plainly (4 Dec 2026, BC-750): "Bhaijaan" was written into all four for
+        // every shopkeeper.
+        Hudhud.AboutTopic.HEAR_AGAIN -> saidTo(c, W.hudhud_about_hear_again, W.hudhud_about_hear_again_named)
+        Hudhud.AboutTopic.LISTENING -> saidTo(c, W.hudhud_about_listening, W.hudhud_about_listening_named)
+        Hudhud.AboutTopic.TEACHING -> saidTo(c, W.hudhud_about_teaching, W.hudhud_about_teaching_named)
+        Hudhud.AboutTopic.ENTRY_CHANGE -> saidTo(c, W.hudhud_about_entry_change, W.hudhud_about_entry_change_named)
         Hudhud.AboutTopic.NAME_STORY -> AnswerCard(Mood.GOOD, lines = listOf(c.getString(W.hudhud_about_name_story)))
         Hudhud.AboutTopic.VERSION -> {
             val version = HudhudReadFailure.bestEffort<String?>(null) { c.appVersion() } ?: "?"
@@ -838,6 +840,13 @@ object AnswerFacts {
 
     private fun said(c: AnswerEnv, words: String, open: ScreenId?) =
         AnswerCard(Mood.CALM, lines = listOf(c.getString(words)), open = open)
+
+    /** [plain] when the owner gave no name to be called by, else [named] with that name ([AnswerBook]'s addressed rule). */
+    private fun saidTo(c: AnswerEnv, plain: String, named: String): AnswerCard {
+        val me = c.callMe()
+        val line = if (me == null) c.getString(plain) else c.getString(named, Format.isolate(me))
+        return AnswerCard(Mood.CALM, lines = listOf(line))
+    }
 
     /**
      * Today's date in the calendar everyone uses, the Islamic date worked out by the Umm al-Qura calendar (said to be
