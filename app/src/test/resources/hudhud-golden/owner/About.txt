@@ -57,10 +57,10 @@ ask: About(topic=NAME_STORY)
 
 === About(topic=SENT_LOG)
 mood: CALM
-line: I do not keep a record of what was sent, so I cannot tell who got a reminder, a PDF or a statement today. The Follow-up screen shows the reminders you opened.
+line: Nothing opened or shared today. I keep the last 30 days, and only that it was opened or shared, never whether it arrived.
 open: FollowUpActivity
-speech: I do not keep a record of what was sent, so I cannot tell who got a reminder, a PDF or a statement today. The Follow-up screen shows the reminders you opened.
-speechHidden: I do not keep a record of what was sent, so I cannot tell who got a reminder, a PDF or a statement today. The Follow-up screen shows the reminders you opened.
+speech: Nothing opened or shared today. I keep the last 30 days, and only that it was opened or shared, never whether it arrived.
+speechHidden: Nothing opened or shared today. I keep the last 30 days, and only that it was opened or shared, never whether it arrived.
 ask: About(topic=SENT_LOG)
 
 === About(topic=SETTING_LANGUAGE)
