@@ -540,10 +540,16 @@ internal object HudhudGolden {
                 .filter { it !in actual.keys }.forEach { problems += "$it: golden file no answer produced" }
         }
         if (problems.isNotEmpty()) {
+            // On CI the artifact host is not reachable from every session but the job log is: the full text of every file that is new
+            // or differs goes into the failure, between markers, so the goldens can be rebuilt from the log (4 Dec 2026).
+            val dump = if (System.getenv("CI") == "true") {
+                actual.filter { (path, text) -> expected(path)?.replace("\r\n", "\n") != text }
+                    .entries.joinToString("") { (path, text) -> "\n@@@GOLDEN-BEGIN $path\n$text\n@@@GOLDEN-END $path" }
+            } else ""
             fail(
                 "Hudhud's answers differ from the golden files (what this run got is in app/build/$DIR, on CI the " +
                     "\"hudhud-golden\" artifact; if the change is meant, update the goldens — see the test's comment):\n" +
-                    problems.take(25).joinToString("\n") + (if (problems.size > 25) "\n… and ${problems.size - 25} more" else "")
+                    problems.take(25).joinToString("\n") + (if (problems.size > 25) "\n… and ${problems.size - 25} more" else "") + dump
             )
         }
     }
