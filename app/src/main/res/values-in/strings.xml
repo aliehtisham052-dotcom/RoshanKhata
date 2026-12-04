@@ -4979,12 +4979,12 @@
     <string name="hudhud_rank_best">Pelanggan terbaik</string>
     <string name="hudhud_rank_best_note">Menurut barang yang dibeli, di antara yang membayar tepat waktu. Dikeluarkan, berutang lebih dari 30 hari tanpa pembayaran dalam 30 hari: %1$d.</string>
     <string name="hudhud_rank_best_slow">Juga dikeluarkan, membayar lebih lambat dari dua kali kecepatan biasa toko: %1$d.</string>
-    <string name="hudhud_about_sent_log">Saya tidak menyimpan catatan apa yang dikirim, jadi saya tidak bisa bilang siapa yang hari ini menerima pengingat, PDF, atau laporan. Layar Tindak Lanjut menampilkan pengingat yang Anda buka.</string>
+    <string name="hudhud_about_sent_log">Saya tidak menyimpan catatan apa yang dikirim, jadi saya tidak bisa memberi tahu siapa yang hari ini menerima pengingat, PDF, atau laporan. Layar Tindak Lanjut menampilkan pengingat yang Anda buka.</string>
     <string name="hudhud_about_set_language">Saya tidak bisa mengganti bahasa sendiri. Ketuk untuk membuka layar bahasa dan pilih di sana.</string>
     <string name="hudhud_about_set_pin">Saya tidak pernah menerima atau mengubah PIN lewat suara atau ketikan. PIN kasir diatur di layar Staf. Ketuk untuk membukanya.</string>
     <string name="hudhud_about_set_voice">Suara saya dan nama panggilan Anda ada di pengaturan suara saya. Saya tidak bisa mengubahnya sendiri.</string>
     <string name="hudhud_about_set_any">Saya tidak bisa mengubah pengaturan sendiri. Sebutkan yang mana: bahasa, PIN, suara saya, atau data toko, nanti saya tunjukkan tempatnya.</string>
-    <string name="hudhud_about_hear_again">Maaf, Bhaijaan, mungkin saya tidak mendengar semuanya. Tolong ulangi pelan-pelan, saya akan menjawab setelah mendengar seluruhnya.</string>
+    <string name="hudhud_about_hear_again">Maaf, Bhaijaan, mungkin ada bagian yang terlewat oleh saya. Tolong ulangi sedikit lebih pelan, saya akan menjawab setelah mendengar semuanya.</string>
     <string name="hudhud_about_listening">Ya, Bhaijaan, saya mendengarkan. Silakan katakan semuanya.</string>
     <string name="hudhud_about_teaching">Bhaijaan, saya belum bisa mempelajari kata atau cara bicara baru dari yang Anda katakan. Saya berpegang pada kata yang sudah saya kenal, dan akan bertanya jika tidak yakin.</string>
     <string name="hudhud_staff_removed">Dia sudah dihapus dari daftar staf.</string>
