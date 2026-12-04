@@ -93,3 +93,4 @@ report revenue") are a separate list that happens to share the letter; they are 
 | D80 | 4 Dec 2026 | P-1..P-4 accepted (G0 sign by tag, no looser exam, no learning before G0, machine freeze record). | docs/decisions-04dec2026.md | P0 *(stated)* |
 | D81 | 4 Dec 2026 | D45 stands; no new Anthropic authorization is asked. | docs/decisions-04dec2026.md | P0-P2 *(stated)* |
 | D82 | 4 Dec 2026 | Claude runs a separate Opus review of new strings in sd/bn/ar/fa/in (not native-verified, said so); Test A writers later; laptop run after V1; G0 signature after the list closes. | docs/decisions-04dec2026.md | P1 *(stated)* |
+| D83 | 4 Dec 2026 | The salawat is said for the Prophet only, never after a person named Muhammad; the voice layer never adds it after a name (clarifies D70). | docs/decisions-04dec2026.md | P1 *(stated)* |

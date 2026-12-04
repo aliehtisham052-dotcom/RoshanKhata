@@ -88,4 +88,17 @@ class HudhudPronounceTest {
         // "Rs" must not match inside the sign "R".
         assertEquals("Rs 500", HudhudSay.forVoice("Rs 500", "en", rupees = { "$it rand" }, signs = listOf("R")))
     }
+
+    /**
+     * D70 + the owner's clarification (4 Dec 2026, 14:48): the salawat belongs to the Prophet's name alone. A customer, a supplier or a
+     * member of staff who is named Muhammad is a person's name and never gets it; the voice layer only says a written sign in full and
+     * never adds the words after any name (invented names).
+     */
+    @Test fun `a person named Muhammad never gets the salawat added`() {
+        for (lang in listOf("en", "ur", "hi", "ar", "fa", "bn", "sd", "in")) {
+            for (line in listOf("Muhammad Ali owes Rs 500", "Mohammad Rafiq ka khata", "محمد علی کا حساب", "मोहम्मद अली का हिसाब", "Muhammad")) {
+                assertEquals("$lang: $line", line, HudhudPronounce.apply(line, lang))
+            }
+        }
+    }
 }
