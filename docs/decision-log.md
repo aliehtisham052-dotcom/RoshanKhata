@@ -84,3 +84,4 @@ report revenue") are a separate list that happens to share the letter; they are 
 | D71 | 4 Dec 2026 | A small per-business send log on the phone (customer id, kind, time, 30 days, no text) answers who got a reminder/PDF/statement today; says opened/shared, never delivered; owner only. | docs/decisions-04dec2026.md | P1 *(read)* |
 | D72 | 4 Dec 2026 | "Remind me on the 10th" = an alert for him; "remind him" = a message to the customer, only on his tap. | docs/decisions-04dec2026.md | P1 *(read)* |
 | D73 | 4 Dec 2026 | "X nahi, Y" replaces the name just heard, adds nothing new; his own number/address are changed only on the profile screen. | docs/decisions-04dec2026.md | P1 *(read)* |
+| D74 | 4 Dec 2026 | A removed staff member is still answered when named (marks shown, "removed" said); a month's pay never prices a removed person, one line counts them. | docs/decisions-04dec2026.md | P1 *(read)* |

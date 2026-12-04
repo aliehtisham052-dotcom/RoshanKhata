@@ -5219,6 +5219,8 @@
     <string name="hudhud_rank_best">Best customers</string>
     <string name="hudhud_rank_best_note">By goods bought, among customers who pay on time. Left out, owing over 30 days with no payment in 30 days: %1$d.</string>
     <string name="hudhud_rank_best_slow">Also left out, paying slower than twice the shop\'s usual pace: %1$d.</string>
+    <string name="hudhud_staff_removed">He was removed from the staff list.</string>
+    <string name="hudhud_staff_removed_month">%1$d removed from the staff list also had marks or payments this month; they are not in this total.</string>
     <string name="hudhud_rank_biggest">Biggest buyers</string>
     <string name="hudhud_rank_credit">Most credit taken</string>
     <string name="hudhud_rank_active">Most active customers</string>

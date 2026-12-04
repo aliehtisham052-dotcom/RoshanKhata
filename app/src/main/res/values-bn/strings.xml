@@ -5054,6 +5054,8 @@
     <string name="hudhud_rank_best">সেরা গ্রাহক</string>
     <string name="hudhud_rank_best_note">কেনা মালের হিসাবে, শুধু সময়ে দেওয়াদের মধ্যে। বাদ পড়েছে, 30 দিনের বেশি বাকি ও 30 দিনে কোনো পরিশোধ নেই: %1$d।</string>
     <string name="hudhud_rank_best_slow">আরও বাদ পড়েছে, দোকানের স্বাভাবিক গতির দ্বিগুণের চেয়ে দেরিতে দেওয়া: %1$d।</string>
+    <string name="hudhud_staff_removed">তাকে স্টাফ তালিকা থেকে সরানো হয়েছে।</string>
+    <string name="hudhud_staff_removed_month">%1$d জন সরানো ব্যক্তির এই মাসে হাজিরা বা পরিশোধও আছে; তারা এই মোটে নেই।</string>
     <string name="hudhud_rank_biggest">সবচেয়ে বড় ক্রেতা</string>
     <string name="hudhud_rank_credit">সবচেয়ে বেশি বাকি নিয়েছে</string>
     <string name="hudhud_rank_active">সবচেয়ে বেশি লেনদেনের গ্রাহক</string>

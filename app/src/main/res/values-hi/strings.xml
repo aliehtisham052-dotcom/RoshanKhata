@@ -5054,6 +5054,8 @@
     <string name="hudhud_rank_best">सबसे अच्छे ग्राहक</string>
     <string name="hudhud_rank_best_note">खरीदे गए माल से, सिर्फ समय पर देने वालों में। बाहर रखे गए, 30 दिन से ज़्यादा का बकाया और 30 दिन से कोई भुगतान नहीं: %1$d।</string>
     <string name="hudhud_rank_best_slow">और बाहर रखे गए, दुकान की आम रफ़्तार से दोगुने से ज़्यादा देर में देने वाले: %1$d।</string>
+    <string name="hudhud_staff_removed">उसे स्टाफ़ की सूची से हटा दिया गया है।</string>
+    <string name="hudhud_staff_removed_month">%1$d हटाए गए लोगों की इस महीने हाज़िरी या भुगतान भी है; वे इस कुल में शामिल नहीं हैं।</string>
     <string name="hudhud_rank_biggest">सबसे बड़े खरीदार</string>
     <string name="hudhud_rank_credit">सबसे ज़्यादा उधार लिया</string>
     <string name="hudhud_rank_active">सबसे ज़्यादा लेन-देन वाले ग्राहक</string>

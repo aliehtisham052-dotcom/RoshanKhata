@@ -319,7 +319,11 @@ object HudhudRanks {
     /**
      * D63's stale rule (BC-701): a cheque can be deposited from the date written on it until six calendar months after it (State Bank
      * of Pakistan, Guidelines for Clearing Operations, "Stale Instrument"). Six months are counted on the calendar, never as 180 days:
-     * 31 Aug runs to 28 Feb (29 in a leap year), the month's last day standing for a day it lacks.
+     * The day six months on is the first STALE day (so the last good day is the day before it): dated 1 Jan, last good 30 Jun, stale from
+     * 1 Jul. A month that lacks the day is clamped to its last day by the calendar, so a cheque dated 29-31 Aug is stale from 28 Feb
+     * (29 in a leap year) and its last good day is 27 Feb: up to three days inside the six months, always the safe side (L8: the
+     * earlier wording said "31 Aug runs to 28 Feb", which the code did not do). Whether a bank counts the sixth month's own day as good
+     * is for the bank to confirm; the card says the dates it uses.
      */
     sealed class Validity {
         /** Post-dated: it can be deposited from [from], [days] calendar days from today. */

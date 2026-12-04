@@ -948,8 +948,15 @@ object AnswerFacts {
     /** A count with its heading; none said plainly ("None in this time"), not as a bare nought. */
     private fun counted(
         c: AnswerEnv, title: String, window: VoiceQuestion.Window?, count: Int, lines: List<String>, open: ScreenId?, rows: List<Row> = emptyList()
+    ): AnswerCard = countedAs(c, heading(c, title, window), window, count, lines, open, rows)
+
+    /**
+     * [counted] with its heading already said in words: a heading made of a figure ("owe more than Rs 10,000", BC-727) is text, not a
+     * string key, so it must never go through [heading]'s key lookup.
+     */
+    private fun countedAs(
+        c: AnswerEnv, label: String, window: VoiceQuestion.Window?, count: Int, lines: List<String>, open: ScreenId?, rows: List<Row> = emptyList()
     ): AnswerCard {
-        val label = heading(c, title, window)
         if (count == 0) {
             val none = c.getString(if (window != null) W.hudhud_count_none else W.hudhud_none_yet)
             return AnswerCard(Mood.CALM, label = label, lines = listOf(none) + lines, open = open)
@@ -1089,7 +1096,7 @@ object AnswerFacts {
                     // A threshold (wave 2, D61, BC-696): how many owe over (or under) the figure — a count of people, never rupees.
                     val balances = parties.filter { it.isCustomer }.map { it.balance }
                     val k = HudhudRanks.customerCounts(balances)
-                    counted(c, thresholdLabel(c, over, q.above, q.inclusive), null, HudhudRanks.overThreshold(balances, over, q.above, q.inclusive),
+                    countedAs(c, thresholdLabel(c, over, q.above, q.inclusive), null, HudhudRanks.overThreshold(balances, over, q.above, q.inclusive),
                         listOf(line(c, W.hudhud_tally_to_get, n(k.toGet)), c.getString(W.hudhud_tally_of_all, k.all)), ScreenId.KHATA)
                 }
                 else {
@@ -1147,8 +1154,12 @@ object AnswerFacts {
         val title = heading(c, W.staff_attendance, window)
         if (!staff()) return ownerExact(c, title)
         val (from, to) = Hudhud.span(window, c.now())
-        val people = dao.staffCardsOnce().filter { it.isActive && (ids.isEmpty() || it.id in ids) }.sortedBy { it.name }
+        // D74 (L6): a person he NAMES is read even when removed from the list — his marks are facts (his name stays on old payments) and
+        // the card says he was removed; with nobody named, only the people on the list.
+        val people = dao.staffCardsOnce().filter { if (ids.isEmpty()) it.isActive else it.id in ids }.sortedBy { it.name }
         if (people.isEmpty()) return AnswerCard(Mood.CALM, label = title, lines = listOf(c.getString(W.staff_none)), open = ScreenId.STAFF)
+        val removed = people.any { !it.isActive }
+        val removedLine = if (removed) listOf(c.getString(W.hudhud_staff_removed)) else emptyList()
         val marks = dao.observeAttendanceBetween(from, to).first()
         fun split(id: Long) = HudhudRanks.leaves(marks.filter { it.staffId == id }.map { it.status }, Payroll.ABSENT, Payroll.LEAVE, Payroll.HALF)
         fun parts(k: HudhudRanks.Leaves) = listOf(line(c, W.hudhud_leave_absent, n(k.absent)), line(c, W.hudhud_leave_paid, n(k.leave)),
@@ -1156,9 +1167,9 @@ object AnswerFacts {
         if (people.size == 1) {
             val p = people.first()
             val k = split(p.id)
-            if (k.total == 0) return AnswerCard(Mood.GOOD, label = p.name + " · " + title, lines = listOf(c.getString(W.hudhud_attendance_none)), open = ScreenId.STAFF)
+            if (k.total == 0) return AnswerCard(Mood.GOOD, label = p.name + " · " + title, lines = listOf(c.getString(W.hudhud_attendance_none)) + removedLine, open = ScreenId.STAFF)
             val days = marks.filter { it.staffId == p.id && it.status != Payroll.PRESENT }.sortedByDescending { it.day }
-            return AnswerCard(Mood.CALM, label = p.name + " · " + title, figure = n(k.total), lines = parts(k),
+            return AnswerCard(Mood.CALM, label = p.name + " · " + title, figure = n(k.total), lines = parts(k) + removedLine,
                 rows = days.take(TOP * 2).map { Row(0, dayOf(c, it.day), "", leaveWord(c, it.status), open = ScreenId.STAFF) },
                 open = ScreenId.STAFF)
         }
@@ -1167,7 +1178,7 @@ object AnswerFacts {
         val card = HudhudRanks.leaveCard(people.map { it to split(it.id) }, TOP + 1)
         if (card.shown.isEmpty()) return AnswerCard(Mood.GOOD, label = title, lines = listOf(c.getString(W.hudhud_attendance_none)), open = ScreenId.STAFF)
         return AnswerCard(Mood.CALM, label = title, figure = n(card.days),
-            lines = parts(card.sum) + listOfNotNull(card.more.takeIf { it > 0 }?.let { c.getString(W.pdf_insp_and_more, it) }),
+            lines = parts(card.sum) + listOfNotNull(card.more.takeIf { it > 0 }?.let { c.getString(W.pdf_insp_and_more, it) }) + removedLine,
             rows = card.shown.map { (p, k) -> Row(0, p.name, n(k.total), parts(k).joinToString(" · "), open = ScreenId.STAFF) },
             open = ScreenId.STAFF)
     }
@@ -1187,14 +1198,20 @@ object AnswerFacts {
         if (!staff()) return ownerExact(c, title)
         val thisMonth = Payroll.monthRange(c.now())
         val (from, to, days) = if (window == VoiceQuestion.Window.LAST_MONTH) Payroll.monthRange(thisMonth.first - 1) else thisMonth
-        val people = dao.staffCardsOnce().filter { it.isActive }.sortedBy { it.name }
+        val everyone = dao.staffCardsOnce()
+        val people = everyone.filter { it.isActive }.sortedBy { it.name }
         if (people.isEmpty()) return AnswerCard(Mood.CALM, label = title, lines = listOf(c.getString(W.staff_none)), open = ScreenId.STAFF)
         val marks = dao.observeAttendanceBetween(from, to).first()
         val pays = dao.observeStaffPaymentsBetween(from, to).first()
+        // D74 (L6): the app keeps no leaving date, so a removed person's month cannot be priced; those with marks or payments in the
+        // month are counted in one line, never dropped in silence and never given a guessed figure.
+        val goneIds = everyone.filter { !it.isActive }.map { it.id }.toSet()
+        val gone = (marks.filter { it.staffId in goneIds }.map { it.staffId } + pays.filter { it.staffId in goneIds }.map { it.staffId }).toSet().size
+        val goneLine = if (gone > 0) listOf(c.getString(W.hudhud_staff_removed_month, gone)) else emptyList()
         val due = people.map { p ->
             p to Payroll.month(p.monthlySalary, days, marks.filter { it.staffId == p.id }.map { it.status }, pays.filter { it.staffId == p.id }).due
         }
-        return AnswerCard(Mood.CALM, label = title, figure = AnswerBook.money(due.sumOf { maxOf(it.second, 0.0) }),
+        return AnswerCard(Mood.CALM, label = title, figure = AnswerBook.money(due.sumOf { maxOf(it.second, 0.0) }), lines = goneLine,
             rows = due.take(TOP * 2).map { (p, d) ->
                 Row(0, p.name, AnswerBook.money(d), c.getString(W.staff_salary_line, AnswerBook.money(p.monthlySalary)), open = ScreenId.STAFF)
             }, open = ScreenId.STAFF, money = true)
