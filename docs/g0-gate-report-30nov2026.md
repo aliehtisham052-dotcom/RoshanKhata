@@ -373,3 +373,13 @@ re-run at the commit where round 4 lands (steps: `docs/training-pending-04dec202
 where the casual-name fix lands") is superseded: it landed (809f155), with many engine commits after it. "P0-3 coverage map" is
 PARTIAL too: it maps the 426 classes of 2 Dec (ids up to BC-479), and the 123 added since (ids BC-480..645) are not in it. Tally as of 4 Dec, counted by
 this rule: PASS 6, PARTIAL 6, OPEN 1, FAIL 1 (the tag, by design).
+
+## 22. Re-record after round 4 (4 Dec 2026, commit 9e2505c; all six CI workflows green)
+
+Measured in a clean `git archive` copy of 9e2505c (`scripts/hudhud_baseline.sh --no-seeds`, 3 min 23 s): held-out 1080/1170 strict
+(1096 lenient), owner_set 160/200 (159 at 1ddb356; 8 gold rows set to the D57/D59 readings by the lead), owner_1000 814/1000 (813),
+review D 1047/1115, review O 1074/1167; wrong side / amount / person / product 0 on every set. Owner Set (private, counts only):
+RIGHT 69/440 (67 at b0c299e), hard zeros 0. The machine freeze record is `docs/g0-freeze-hashes.tsv` (19 items, written by
+`scripts/hudhud_freeze_check.py --record`, `--check` says MATCHES at 9e2505c); the engine and data hashes in section 1 of the freeze
+doc are superseded by that file. Governance files' rows change again with each new D-row and are re-recorded at the signing commit (D29).
+Rows "Reproducible baseline" and "P0-2 freeze record" are PASS again as of this record; P0-3 (coverage map of BC-480..645) stays PARTIAL.
