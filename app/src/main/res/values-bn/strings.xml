@@ -5053,6 +5053,7 @@
     <string name="hudhud_rank_quick_few">এখনো যথেষ্ট পরিশোধ নেই: প্রতিটি গ্রাহকের অন্তত %1$dটি বাকি পুরো ফেরত আসা দরকার।</string>
     <string name="hudhud_rank_best">সেরা গ্রাহক</string>
     <string name="hudhud_rank_best_note">কেনা মালের হিসাবে, শুধু সময়ে দেওয়াদের মধ্যে। বাদ পড়েছে, 30 দিনের বেশি বাকি ও 30 দিনে কোনো পরিশোধ নেই: %1$d।</string>
+    <string name="hudhud_rank_best_slow">আরও বাদ পড়েছে, দোকানের স্বাভাবিক গতির দ্বিগুণের চেয়ে দেরিতে দেওয়া: %1$d।</string>
     <string name="hudhud_rank_biggest">সবচেয়ে বড় ক্রেতা</string>
     <string name="hudhud_rank_credit">সবচেয়ে বেশি বাকি নিয়েছে</string>
     <string name="hudhud_rank_active">সবচেয়ে বেশি লেনদেনের গ্রাহক</string>

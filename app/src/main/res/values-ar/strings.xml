@@ -5306,6 +5306,7 @@
     <string name="hudhud_rank_quick_few">لا توجد مدفوعات كافية بعد: يحتاج العميل إلى %1$d ديون على الأقل مسددة بالكامل.</string>
     <string name="hudhud_rank_best">أفضل العملاء</string>
     <string name="hudhud_rank_best_note">حسب البضائع المشتراة، بين من يسددون في الوقت. المستبعدون، مدينون منذ أكثر من 30 يومًا دون سداد خلال 30 يومًا: %1$d.</string>
+    <string name="hudhud_rank_best_slow">واستُبعد أيضًا، من يسددون أبطأ من ضعف وتيرة المتجر المعتادة: %1$d.</string>
     <string name="hudhud_rank_biggest">أكبر المشترين</string>
     <string name="hudhud_rank_credit">الأكثر أخذًا بالآجل</string>
     <string name="hudhud_rank_active">العملاء الأكثر تعاملًا</string>

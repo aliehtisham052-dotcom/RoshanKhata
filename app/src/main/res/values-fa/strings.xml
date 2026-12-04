@@ -5033,6 +5033,7 @@
     <string name="hudhud_rank_quick_few">هنوز پرداخت کافی نیست: هر مشتری دست‌کم %1$d نسیه کاملاً پرداخت‌شده لازم دارد.</string>
     <string name="hudhud_rank_best">بهترین مشتریان</string>
     <string name="hudhud_rank_best_note">بر اساس کالای خریده‌شده، میان کسانی که به‌موقع می‌پردازند. کنار گذاشته‌شده، بدهکار بیش از 30 روز بی‌هیچ پرداختی در 30 روز: %1$d.</string>
+    <string name="hudhud_rank_best_slow">همچنین کنار گذاشته‌شده، کسانی که دیرتر از دو برابر سرعت معمول فروشگاه می‌پردازند: %1$d.</string>
     <string name="hudhud_rank_biggest">بزرگ‌ترین خریداران</string>
     <string name="hudhud_rank_credit">بیشترین نسیه گرفته‌شده</string>
     <string name="hudhud_rank_active">فعال‌ترین مشتریان</string>

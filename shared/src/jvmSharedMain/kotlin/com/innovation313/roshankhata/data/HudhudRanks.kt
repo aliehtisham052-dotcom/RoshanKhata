@@ -145,11 +145,28 @@ object HudhudRanks {
         return out
     }
 
-    /** D57: the buyers by value with those [late] left out ([unpaidLong]); how many were left out is [Best.leftOut]. */
-    data class Best(val rows: List<Buyer>, val leftOut: Int)
+    /**
+     * D57 + D65: the buyers by value with those [late] left out ([unpaidLong]) and those [slow] left out ([slow]: paying slower than
+     * twice the shop's pace). [Best.leftOut] counts the first, [Best.leftSlow] the others only (nobody is counted twice).
+     */
+    data class Best(val rows: List<Buyer>, val leftOut: Int, val leftSlow: Int = 0)
 
-    fun best(buyers: List<Buyer>, late: Set<Long>): Best =
-        Best(buyers.filter { it.id !in late }, buyers.count { it.id in late })
+    fun best(buyers: List<Buyer>, late: Set<Long>, slow: Set<Long> = emptySet()): Best =
+        Best(buyers.filter { it.id !in late && it.id !in slow }, buyers.count { it.id in late },
+            buyers.count { it.id in slow && it.id !in late })
+
+    /**
+     * D65 (the owner's Q2, 4 Dec 2026): customers whose usual days to pay (the median of their last [RECENT] credits
+     * paid back, needing [MIN_PAID_BACK]) is over twice the shop's [shopDays] — the Payment Radar's own red line and
+     * [light]'s CARE rule, so one reading everywhere. With no shop pace known (null) nobody is called slow: the pace is not guessed.
+     */
+    fun slow(repaid: Map<Long, List<Int>>, shopDays: Int?): Set<Long> {
+        if (shopDays == null) return emptySet()
+        return repaid.mapNotNull { (id, days) ->
+            val last = days.takeLast(RECENT)
+            if (last.size >= MIN_PAID_BACK && Median.of(last) > 2 * shopDays) id else null
+        }.toSet()
+    }
 
     // ------------------------------------------------------------------------------------------------ one item
 

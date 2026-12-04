@@ -4978,6 +4978,7 @@
     <string name="hudhud_rank_quick_few">Belum cukup pembayaran: pelanggan perlu sedikitnya %1$d utang yang lunas penuh.</string>
     <string name="hudhud_rank_best">Pelanggan terbaik</string>
     <string name="hudhud_rank_best_note">Menurut barang yang dibeli, di antara yang membayar tepat waktu. Dikeluarkan, berutang lebih dari 30 hari tanpa pembayaran dalam 30 hari: %1$d.</string>
+    <string name="hudhud_rank_best_slow">Juga dikeluarkan, membayar lebih lambat dari dua kali kecepatan biasa toko: %1$d.</string>
     <string name="hudhud_rank_biggest">Pembeli terbesar</string>
     <string name="hudhud_rank_credit">Paling banyak mengambil utang</string>
     <string name="hudhud_rank_active">Pelanggan paling aktif</string>

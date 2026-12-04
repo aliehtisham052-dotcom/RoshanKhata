@@ -5005,6 +5005,7 @@
     <string name="hudhud_rank_quick_few">ابھی اتنی ادائیگیاں نہیں کہ بتایا جا سکے: ہر گاہک کے کم از کم %1$d ادھار پورے واپس آنے چاہئیں۔</string>
     <string name="hudhud_rank_best">سب سے اچھے گاہک</string>
     <string name="hudhud_rank_best_note">خریدے گئے مال سے، صرف وقت پر دینے والوں میں۔ نکالے گئے، 30 دن سے زیادہ کا بقایا اور 30 دن سے کوئی ادائیگی نہیں: %1$d۔</string>
+    <string name="hudhud_rank_best_slow">مزید نکالے گئے، دکان کی عام رفتار سے دوگنا سے زیادہ دیر میں دینے والے: %1$d۔</string>
     <string name="hudhud_rank_biggest">سب سے بڑے خریدار</string>
     <string name="hudhud_rank_credit">سب سے زیادہ ادھار لیا</string>
     <string name="hudhud_rank_active">سب سے زیادہ لین دین والے گاہک</string>

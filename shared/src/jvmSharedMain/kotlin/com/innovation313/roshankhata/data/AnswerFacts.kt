@@ -1053,10 +1053,13 @@ object AnswerFacts {
             // Buying AND paying on time (D57): anyone owing over 30 days with no payment in 30 (D49) is left out of the top; each one's
             // pace is said beside his goods.
             val points = LedgerLines.of(dao, buyers.map { it.id })
-            val best = HudhudRanks.best(buyers, HudhudRanks.unpaidLong(movesOf(points), now))
             val repaid = repaidOf(points)
+            // D65: also anyone paying slower than twice the shop's pace (the Radar's red line); with the Radar off no pace is known.
+            val slow = if (c.radarOn()) HudhudRanks.slow(repaid, c.radarShopDays(dao)) else emptySet()
+            val best = HudhudRanks.best(buyers, HudhudRanks.unpaidLong(movesOf(points), now), slow)
             val top = best.rows.take(HudhudRanks.TOP)
-            val left = c.getString(W.hudhud_rank_best_note, best.leftOut)
+            val left = c.getString(W.hudhud_rank_best_note, best.leftOut) +
+                (if (best.leftSlow > 0) " " + c.getString(W.hudhud_rank_best_slow, best.leftSlow) else "")
             if (top.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = notes + c.getString(W.hudhud_rank_none) + left, open = ScreenId.KHATA)
             return AnswerCard(Mood.GOOD, label = label, figure = nameOf(top.first().id),
                 rows = top.map { b -> Row(b.id, nameOf(b.id) ?: "", AnswerBook.money(b.value),

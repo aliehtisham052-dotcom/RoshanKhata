@@ -5033,6 +5033,7 @@
     <string name="hudhud_rank_quick_few">اڃا ايتريون ادائيگيون ناهن جو ٻڌائي سگهجي: هر گراهڪ جا گهٽ ۾ گهٽ %1$d اڌار پورا واپس اچڻ گهرجن.</string>
     <string name="hudhud_rank_best">سڀ کان سٺا گراهڪ</string>
     <string name="hudhud_rank_best_note">خريد ڪيل مال سان، رڳو وقت تي ڏيڻ وارن ۾. ڪڍيل، 30 ڏينهن کان وڌيڪ جو بقايو ۽ 30 ڏينهن کان ڪا ادائيگي ناهي: %1$d.</string>
+    <string name="hudhud_rank_best_slow">ان کان علاوه ڪڍيل، دڪان جي عام رفتار کان ٻيڻي کان وڌيڪ دير سان ڏيڻ وارا: %1$d.</string>
     <string name="hudhud_rank_biggest">سڀ کان وڏا خريدار</string>
     <string name="hudhud_rank_credit">سڀ کان وڌيڪ اڌار ورتو</string>
     <string name="hudhud_rank_active">سڀ کان وڌيڪ ڏيتي ليتي وارا گراهڪ</string>

@@ -5005,6 +5005,7 @@
     <string name="hudhud_rank_quick_few">Abhi itni adaigiyan nahi ke bataya ja sake: har gahak ki kam az kam %1$d udhaar poore wapas aane chahiye.</string>
     <string name="hudhud_rank_best">Sab se achay gahak</string>
     <string name="hudhud_rank_best_note">Khareede gaye maal se, sirf waqt par dene walon mein. Nikale gaye, 30 din se zyada ka baqaya aur 30 din se koi adaigi nahi: %1$d.</string>
+    <string name="hudhud_rank_best_slow">Mazeed nikale gaye, dukaan ki aam raftaar se dugna se zyada der mein dene wale: %1$d.</string>
     <string name="hudhud_rank_biggest">Sab se baray khareedar</string>
     <string name="hudhud_rank_credit">Sab se zyada udhaar liya</string>
     <string name="hudhud_rank_active">Sab se zyada len den wale gahak</string>
