@@ -1138,6 +1138,10 @@ object Hudhud {
 
     // A delete or "hata do" is the delete page's own question (faq_delete), kept as it was; only a move, cancel or change is here.
     private val CHANGE_VERBS = listOf("move", "cancel", "edit", "transfer", "badal", "undo", "kam kar", "kam karke", "zyada kar", "zyada karke", "कम कर", "कम करके", "ज़्यादा कर", "کم کر", "کم کرکے", "زیادہ کر", "मूव", "कैंसल", "बदल", "مووو", "منسوخ", "بدل")
+    /** The buyers of a product, said as "from whom I bought it" ("jis se maine zyada Urea liya"), are its suppliers (BC-736). */
+    private fun goodsFacetOf(asked: GoodsFacet, joined: String): GoodsFacet =
+        if (asked == GoodsFacet.BUYERS && (has(joined, BOUGHT_FROM) || BOUGHT_FROM_EN.containsMatchIn(joined))) GoodsFacet.SUPPLIERS else asked
+
     /** "Who did I buy it from", "jis se maine liya": the product's suppliers (BC-736), said beside a product. */
     private val BOUGHT_FROM_EN = Regex("\\b(buy|bought|purchase|purchased|order|ordered)\\b.*\\bfrom\\b")
     private val BOUGHT_FROM = listOf("buy from", "bought from", "purchase from", "purchased from", "order from", "ordered from", "get it from",
@@ -3319,11 +3323,11 @@ object Hudhud {
         val product by lazy { whoIsNamed(said, goods, topics, m, window, kind) }
         fun person(f: Facet): Ask = if (named.isEmpty()) Ask.NeedName(f) else Ask.Person(named, f)
         // A product's question that names no product: the shop's sale for "sold", else no reading of the sense's.
-        fun goodsOf(f: GoodsFacet): Ask? = when {
+        fun goodsOf(asked: GoodsFacet): Ask? = goodsFacetOf(asked, joined).let { f -> when {
             product.isNotEmpty() -> Ask.Goods(product, f, if (f == GoodsFacet.SOLD) window else null)
             f == GoodsFacet.SOLD -> figureOver(VoiceQuestion.Kind.SALES_MONTH, window)
             else -> null
-        }
+        } }
         return when (label) {
             "who_are_you" -> Ask.Chat(Talk.WHO_ARE_YOU, salaam)
             "abilities" -> Ask.Abilities

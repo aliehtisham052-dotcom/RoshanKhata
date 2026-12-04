@@ -44,7 +44,8 @@ class HudhudVariantFixesTest {
     /** BC-736: "who did I buy it from" is the product's suppliers, never its buyers (the side the money flows). */
     @Test fun `who I bought a product from is the suppliers side`() {
         val goods = listOf(Hudhud.Name(100, "Urea"))
-for (s in listOf("Who did I buy Urea from this year", "Where did I order the most Urea from", "Who did I buy Urea from")) {
+for (s in listOf("Who did I buy Urea from this year", "Where did I order the most Urea from", "Who did I buy Urea from",
+            "Jis se maine zyada Urea liya uska naam bata do")) {
             val a = plain(Hudhud.understand(s, names, emptyList(), null, goods, null, emptyList())).let { if (it is Ask.Now) plain(it.ask) else it }
             assertEquals(s, Hudhud.GoodsFacet.SUPPLIERS, (a as? Ask.Goods)?.facet)
         }
