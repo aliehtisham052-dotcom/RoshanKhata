@@ -85,7 +85,11 @@ object Backup {
         secrets: Boolean = true,
         /** How far the book is written, a whole percent (Back up now's ring, 3 Nov 2026); called off the main thread. */
         progress: ((Int) -> Unit)? = null
-    ) = BackupCodec.exportTo(dao, BusinessProfile.businessName(context), businessProfileToJson(context), out, secrets, progress)
+    ) = BackupCodec.exportTo(
+        dao, BusinessProfile.businessName(context), businessProfileToJson(context), out, secrets, progress,
+        // The shop's notebook for Hudhud (D75), kept in SharedPreferences like the profile; null (unreadable) writes no key.
+        notebook = NotebookStore.backupText(context)
+    )
 
     /**
      * The backup to a file, buffered, for the paths that hand a file on
@@ -228,7 +232,8 @@ object Backup {
                 dao,
                 BusinessProfile.nameOf(context, businessId),
                 BackupCodec.profileToJson(BusinessProfile.settingsOf(context, businessId)),
-                it
+                it,
+                notebook = NotebookStore.backupTextFor(context, businessId)
             )
         }
         sweepCache(dir, file)
@@ -522,8 +527,15 @@ object Backup {
             suspend { ImageReattach.after(context, dao, before) }
         } else null
         val profile = data.businessProfile
-        val writeProfile: (suspend () -> Unit)? = if (profile != null) {
-            suspend { restoreBusinessProfile(context, profile) }
+        // The shop's notebook for Hudhud (D75) rides with the profile: SharedPreferences, written after the ledger committed, and
+        // only when the copy carried one (an older copy, or the computer's, leaves the phone's notes alone). It never throws
+        // (NotebookStore catches all), so it goes first and a profile that fails cannot keep it from being written.
+        val notebook = data.hudhudNotebook
+        val writeProfile: (suspend () -> Unit)? = if (profile != null || notebook != null) {
+            suspend {
+                if (notebook != null) NotebookStore.restoreFrom(context, notebook)
+                if (profile != null) restoreBusinessProfile(context, profile)
+            }
         } else null
         return kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
             RestoreAfterCommit.run(endLive, reattach, writeProfile)

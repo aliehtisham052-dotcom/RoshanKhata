@@ -73,6 +73,13 @@ object BackupCodec {
      */
     const val FORMAT_VERSION = 21
 
+    /**
+     * The shop's notebook for Hudhud (D75, 4 Dec 2026): a root STRING in [HudhudNotebook.encode]'s form, written only when the
+     * caller passes one (the phone's Backup; NotebookStore). Additive like businessName, so no format bump: an older app ignores
+     * the unknown key, and a copy without it ([ParsedBackup.hudhudNotebook] null) leaves the phone's notes as they are.
+     */
+    const val NOTEBOOK_KEY = "hudhudNotebook"
+
     /** Rows per page while streaming the big tables. */
     private const val PAGE = 2_000
 
@@ -95,8 +102,10 @@ object BackupCodec {
         profile: JSONObject,
         out: java.io.Writer,
         secrets: Boolean = true,
-        progress: ((Int) -> Unit)? = null
-    ) = dao.readAsOne { exportInside(dao, businessName, profile, out, secrets, progress) }
+        progress: ((Int) -> Unit)? = null,
+        /** The shop's notebook ([NOTEBOOK_KEY]); null writes no key (the computer, and every caller that keeps none). */
+        notebook: String? = null
+    ) = dao.readAsOne { exportInside(dao, businessName, profile, out, secrets, progress, notebook) }
 
     private suspend fun exportInside(
         dao: KhataDao,
@@ -104,7 +113,8 @@ object BackupCodec {
         profile: JSONObject,
         out: java.io.Writer,
         secrets: Boolean,
-        progress: ((Int) -> Unit)?
+        progress: ((Int) -> Unit)?,
+        notebook: String?
     ) {
         val total = if (progress != null) dao.backupStreamedRows().coerceAtLeast(1L) else 1L
         var written = 0L
@@ -115,7 +125,7 @@ object BackupCodec {
             if (pct != said) { said = pct; progress(pct) }
         }
         tell()
-        val small = exportSmall(dao, businessName, profile, secrets).toString(2)
+        val small = exportSmall(dao, businessName, profile, secrets, notebook).toString(2)
         // The small document ends in "\n}" — drop that brace and add the
         // three streamed tables before closing the object ourselves.
         out.write(small.trimEnd().removeSuffix("}").trimEnd())
@@ -162,7 +172,13 @@ object BackupCodec {
      * falls to a guessing program in minutes once its hash is in a file; a
      * read-only phone needs none of them.
      */
-    private suspend fun exportSmall(dao: KhataDao, businessName: String?, profile: JSONObject, secrets: Boolean = true): JSONObject {
+    private suspend fun exportSmall(
+        dao: KhataDao,
+        businessName: String?,
+        profile: JSONObject,
+        secrets: Boolean = true,
+        notebook: String? = null
+    ): JSONObject {
         val root = JSONObject()
         root.put("format", "RoshanKhata")
         root.put("version", FORMAT_VERSION)
@@ -291,6 +307,8 @@ object BackupCodec {
         // would make a statement claim a QR it cannot draw. Those flags come
         // back with the images, in Part B, or they stay false and honest.
         root.put("businessProfile", profile)
+        // The shop's notebook for Hudhud (D75): kept on the phone in SharedPreferences like the profile, so it rides beside it.
+        notebook?.let { root.put(NOTEBOOK_KEY, it) }
 
         return root
     }
@@ -938,6 +956,8 @@ object BackupCodec {
             // details — either way there is simply nothing to restore.
             val businessProfile = root.optJSONObject("businessProfile")
                 ?.let { jsonToBusinessProfile(it) }
+            // The notebook (D75): absent in every older file and in the computer's, then null and nothing is restored.
+            val hudhudNotebook = if (root.has(NOTEBOOK_KEY) && !root.isNull(NOTEBOOK_KEY)) root.optString(NOTEBOOK_KEY) else null
 
             // An entry pointing at a party that is not in the file would be
             // orphaned on insert — better to refuse than to import a ledger
@@ -1035,7 +1055,8 @@ object BackupCodec {
                 shifts = shifts,
                 bookSeals = bookSeals,
                 version = version,
-                exportedAt = root.optLong("exportedAt", 0L).takeIf { it > 0L }
+                exportedAt = root.optLong("exportedAt", 0L).takeIf { it > 0L },
+                hudhudNotebook = hudhudNotebook
             )
         } catch (e: Exception) {
             ImportResult.Failed(ImportResult.Why.UNREADABLE) to null
@@ -1102,7 +1123,13 @@ object BackupCodec {
          * [pagedFromBytes]. When set, [entries], [cash], [entryItems], [sales], [saleItems], [salePayments], [audit] and
          * [bookSeals] are empty: ask [entryCount], [RestoreCheck.CopyMarks.of] or [listed], never those lists.
          */
-        val paged: Paged? = null
+        val paged: Paged? = null,
+        /**
+         * The shop's notebook for Hudhud as the file carried it ([NOTEBOOK_KEY], [HudhudNotebook.encode]'s form), or null when it
+         * carried none (every copy before 4 Dec 2026, the computer's): then the phone's notes are left as they are, as an absent
+         * Business Profile is.
+         */
+        val hudhudNotebook: String? = null
     ) {
         /** How many khata entries the copy holds, whichever way it was read. */
         val entryCount: Int get() = paged?.keys?.entries ?: entries.size

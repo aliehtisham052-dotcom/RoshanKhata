@@ -1068,6 +1068,7 @@ object Hudhud {
         if (!entrySaid(said) && named.isEmpty()) hearAsked(said, joined)?.let { return it }
         if (!entrySaid(said)) teachAsked(said, joined)?.let { return it }
         changeAsked(joined)?.let { return it }
+        stockTotalAsked(said, joined, named, g)?.let { return it }
         // "Mera personal number galat likha hai" (BC-735): the shop's own phone, never a customer's and never the owner's name.
         if (named.isEmpty() && has(joined, MY_NUMBER) && has(joined, NUMBER_WRONG)) return Ask.Shop(ShopFacet.PHONE)
         // "Uska khata" with nobody named in this sentence or the turn before: whose, never the shop's own book (D69, BC-731).
@@ -1185,6 +1186,29 @@ object Hudhud {
         if (has(joined, HEAR_LISTEN)) return Ask.About(AboutTopic.LISTENING)
         return null
     }
+
+    /**
+     * The whole shelf asked, not one product and not what is low (BC-737): "total stock", "humare paas kitna maal hai". No product
+     * named, no amount, nothing about running short or the stock's money value (those are other questions): the in-stock count
+     * with the catalogue beside, never a money figure.
+     */
+    private fun stockTotalAsked(said: List<String>, joined: String, named: List<Long>, g: List<Name>): Ask? {
+        if (named.isNotEmpty() || said.any { w -> w.any { it.isDigit() } } || said.size > 14) return null
+        if (said.any { knownName(it, g) } || entrySaid(said)) return null
+        if (!has(joined, STOCK_TOTAL) || has(joined, STOCK_NOT_TOTAL)) return null
+        return Ask.Count(Thing.PRODUCTS, null)
+    }
+
+    private val STOCK_TOTAL = listOf("total stock", "kul stock", "sara stock", "saara stock", "poora stock", "pura stock", "total maal",
+        "kul maal", "sara maal", "saara maal", "poora maal", "pura maal", "stock kitna hai", "stock kitna he", "stock kitna hy",
+        "humare paas kitna maal", "hamare paas kitna maal", "humare paas kitna stock", "hamare paas kitna stock", "humare paas ka stock",
+        "hamare paas ka stock", "humare paas ka total", "hamare paas ka total", "how much stock do we have", "whole stock", "all my stock",
+        "total inventory", "कुल स्टॉक", "कुल माल", "सारा स्टॉक", "सारा माल", "पूरा स्टॉक", "पूरा माल", "टोटल स्टॉक",
+        "हमारे पास कितना माल", "हमारे पास कितना स्टॉक", "हमारे पास का स्टॉक", "स्टॉक कितना है", "کل اسٹاک", "کل مال", "سارا اسٹاک",
+        "سارا مال", "پورا اسٹاک", "ٹوٹل اسٹاک", "ہمارے پاس کتنا مال", "ہمارے پاس کتنا اسٹاک", "ہمارے پاس کا اسٹاک", "اسٹاک کتنا ہے")
+    private val STOCK_NOT_TOTAL = listOf("kam", "khatam", "low", "reh jayenge", "reh gaya", "reh gayi", "expire", "mangwa", "order", "rate",
+        "qeemat", "keemat", "value", "worth", "lagat", "cost", "paisa", "paise", "rupay", "rupee", "कम", "खत्म", "कीमत", "क़ीमत",
+        "पैसे", "قیمت", "کم", "ختم", "پیسے", "روپے")
 
     private val HEAR_YOU = listOf("aapne", "aap ne", "tumne", "tum ne", "aap", "tum", "you", "hudhud", "hudhud bhaiya", "आपने", "तुमने", "आप", "तुम",
         "हुदहुद", "آپ نے", "آپ", "تم نے", "تم", "ہدہد")
