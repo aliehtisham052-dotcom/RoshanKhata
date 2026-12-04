@@ -40,4 +40,17 @@ class HudhudVariantFixesTest {
     @Test fun `my own number written wrong is the shop phone`() {
         assertEquals(Ask.Shop(Hudhud.ShopFacet.PHONE), plain(read("mera personal number galat likha hai")))
     }
+
+    /** BC-736: "who did I buy it from" is the product's suppliers, never its buyers (the side the money flows). */
+    @Test fun `who I bought a product from is the suppliers side`() {
+        val goods = listOf(Hudhud.Name(100, "Urea"))
+for (s in listOf("Who did I buy Urea from this year", "Where did I order the most Urea from", "Who did I buy Urea from")) {
+            val a = plain(Hudhud.understand(s, names, emptyList(), null, goods, null, emptyList())).let { if (it is Ask.Now) plain(it.ask) else it }
+            assertEquals(s, Hudhud.GoodsFacet.SUPPLIERS, (a as? Ask.Goods)?.facet)
+        }
+    }
+
+    @Test fun `changing the quantity of an entry is told where`() {
+        assertEquals(Ask.About(AboutTopic.ENTRY_CHANGE), plain(read("Kya aap Ali Raza wali entry mein 20 bag se kam karke 10 bag kar sakte hain")))
+    }
 }

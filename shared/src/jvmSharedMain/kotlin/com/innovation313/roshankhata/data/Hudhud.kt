@@ -1137,7 +1137,12 @@ object Hudhud {
     }
 
     // A delete or "hata do" is the delete page's own question (faq_delete), kept as it was; only a move, cancel or change is here.
-    private val CHANGE_VERBS = listOf("move", "cancel", "edit", "transfer", "badal", "undo", "मूव", "कैंसल", "बदल", "مووو", "منسوخ", "بدل")
+    private val CHANGE_VERBS = listOf("move", "cancel", "edit", "transfer", "badal", "undo", "kam kar", "kam karke", "zyada kar", "zyada karke", "कम कर", "कम करके", "ज़्यादा कर", "کم کر", "کم کرکے", "زیادہ کر", "मूव", "कैंसल", "बदल", "مووو", "منسوخ", "بدل")
+    /** "Who did I buy it from", "jis se maine liya": the product's suppliers (BC-736), said beside a product. */
+    private val BOUGHT_FROM_EN = Regex("\\b(buy|bought|purchase|purchased|order|ordered)\\b.*\\bfrom\\b")
+    private val BOUGHT_FROM = listOf("buy from", "bought from", "purchase from", "purchased from", "order from", "ordered from", "get it from",
+        "buy it from", "jis se maine", "jisse maine", "jis se humne", "जिस से मैंने", "जिससे मैंने", "جس سے میں نے")
+
     private val CHANGE_ENTRY_STRONG = listOf("entry", "entries", "entri", "likhat", "एंट्री", "एन्ट्री", "انٹری", "اندراج")
     private val CHANGE_ENTRY_NOUNS = listOf("entry", "entries", "entri", "likhat", "एंट्री", "एन्ट्री", "انٹری", "اندراج", "khate se", "khate mein", "khata delete",
         "खाते से", "खाते में", "کھاتے سے", "کھاتے میں")
@@ -4616,6 +4621,7 @@ object Hudhud {
         val buyers = (m.has(HudhudMind.C.WHO) && m.has(HudhudMind.C.BOUGHT) && !m.has(HudhudMind.C.PRICE)) || m.has(HudhudMind.C.CUSTOMER)
         val facet = when {
             sold -> GoodsFacet.SOLD
+            m.said.joinToString(" ").let { has(it, BOUGHT_FROM) || BOUGHT_FROM_EN.containsMatchIn(it) } -> GoodsFacet.SUPPLIERS
             m.any(HudhudMind.C.CHEAP, HudhudMind.C.DEAR, HudhudMind.C.SUPPLIER, HudhudMind.C.FROM_WHOM) -> GoodsFacet.SUPPLIERS
             m.has(HudhudMind.C.CAME) && m.any(HudhudMind.C.LAST, HudhudMind.C.WHEN, HudhudMind.C.DATE) -> GoodsFacet.LAST_IN
             // How long since it came ("Urea aaye kitne din ho gaye", "how many days since Urea came"; 17 Nov 2026, L004): the last
