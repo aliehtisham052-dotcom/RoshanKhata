@@ -80,6 +80,10 @@ interface AnswerEnv {
     suspend fun alerts(dao: KhataDao): List<AnswerAlert>
     /** The customers already reminded today (Follow-up's rule). */
     fun remindedToday(now: Long): Set<Long>
+    /** This device keeps the send log (D71: which customer got a reminder opened, a PDF or a statement shared, and when; no text). */
+    val keepsSendLog: Boolean get() = false
+    /** The send log's marks from [from] on (the phone's SendLog), newest last; empty where no log is kept. */
+    fun sentMarks(from: Long): List<SentMark> = emptyList()
     /** The Payment Radar's shop norm in days, or null when the book is too young. */
     suspend fun radarShopDays(dao: KhataDao): Int?
     /** The Radar's reasons for a reading, as the customer's page shows them. */

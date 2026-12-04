@@ -5101,4 +5101,8 @@
     <string name="hudhud_cheapest_on">جن شين ۾ سستو</string>
     <string name="hudhud_cheapest_single">رڳو هڪ سپلائر جو ريٽ: %1$s شيون</string>
     <string name="hudhud_cheapest_which">ڪهڙي شيءِ جو ڏسون؟</string>
+    <string name="hudhud_sent_reminders">کوليل ريمائنڊر: %1$s</string>
+    <string name="hudhud_sent_pdfs">شيئر ڪيل PDF: %1$s</string>
+    <string name="hudhud_sent_statements">شيئر ڪيل اسٽيٽمينٽ: %1$s</string>
+    <string name="hudhud_sent_none">اڄ ڪجهه کوليو يا شيئر نه ڪيو ويو آهي. مان گذريل 30 ڏينهن رکان ٿو، ۽ رڳو اهو ته کوليو يا شيئر ڪيو ويو، اهو نه ته پهتو يا نه.</string>
 </resources>

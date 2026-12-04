@@ -200,7 +200,7 @@ object AnswerBook {
             is Hudhud.Ask.Person -> AnswerFacts.person(context, dao, ask.ids, ask.facet, parties)
             is Hudhud.Ask.Goods -> AnswerFacts.goods(context, dao, ask.ids, ask.facet, ask.window)
             is Hudhud.Ask.Shop -> AnswerFacts.shop(context, ask.facet)
-            is Hudhud.Ask.About -> AnswerFacts.about(context, ask.topic)
+            is Hudhud.Ask.About -> AnswerFacts.about(context, ask.topic, parties)
             Hudhud.Ask.Clock -> AnswerFacts.clock(context)
             is Hudhud.Ask.Count -> AnswerFacts.count(context, dao, ask.thing, ask.window, parties)
             is Hudhud.Ask.Status -> AnswerFacts.status(context, dao, ask.of, parties, ask.cheques)

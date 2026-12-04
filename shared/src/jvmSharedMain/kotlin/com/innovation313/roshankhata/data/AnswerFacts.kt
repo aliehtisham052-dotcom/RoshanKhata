@@ -677,7 +677,11 @@ object AnswerFacts {
 
     // ------------------------------------------------------------------------------------------------ about
 
-    fun about(c: AnswerEnv, topic: Hudhud.AboutTopic): AnswerCard = when (topic) {
+    /**
+     * [parties] are the book's customers, by which the send log's ids are named (D71); a caller that passes none gets the log's
+     * answer without names, so AnswerBook passes its own list.
+     */
+    fun about(c: AnswerEnv, topic: Hudhud.AboutTopic, parties: List<PartyWithBalance> = emptyList()): AnswerCard = when (topic) {
         Hudhud.AboutTopic.APP -> said(c, W.hudhud_about_app, ScreenId.ABOUT)
         // The developer, said by Hudhud himself (14 Nov 2026, the owner), and always with the one line that the work is by
         // Allah's grace and tawfiq — the only place that line is part of an answer nobody asked it of.
@@ -694,7 +698,11 @@ object AnswerFacts {
         Hudhud.AboutTopic.HOOPOE_STORY -> story(c)
         Hudhud.AboutTopic.PRIVACY -> said(c, W.hudhud_about_privacy, ScreenId.ABOUT)
         Hudhud.AboutTopic.LANGUAGES -> said(c, W.hudhud_about_languages, ScreenId.LANGUAGE)
-        Hudhud.AboutTopic.SENT_LOG -> said(c, W.hudhud_about_sent_log, ScreenId.FOLLOW_UP)
+        // D71: where the phone keeps the send log, the owner is told who had a reminder opened or a PDF or statement shared today (never "delivered").
+        Hudhud.AboutTopic.SENT_LOG ->
+            if (!c.keepsSendLog) said(c, W.hudhud_about_sent_log, ScreenId.FOLLOW_UP)
+            else if (!AnswerGate.staff()) ownerExact(c, c.getString(W.followup_title))
+            else sentToday(c, parties)
         // The settings door (D67, BC-729): where the setting is, and the screen opens on a tap. Nothing is changed and no PIN is taken.
         Hudhud.AboutTopic.SETTING_LANGUAGE -> said(c, W.hudhud_about_set_language, ScreenId.LANGUAGE)
         Hudhud.AboutTopic.SETTING_PIN ->
@@ -806,6 +814,26 @@ object AnswerFacts {
                 lines = listOfNotNull(startedLine, publishedLine, hudhudLine, sinceFirst, sinceHudhud, testLine.takeIf { testBuild })
             )
         }
+    }
+
+    /** Today's send log, by kind, the customers' names once each (at most 12, then "+N"). */
+    private fun sentToday(c: AnswerEnv, parties: List<PartyWithBalance>): AnswerCard {
+        val now = c.now()
+        val dayStart = DayMath.startOfDay(now)
+        val today = HudhudSendLog.onDay(c.sentMarks(dayStart), dayStart, now + 1)
+        val names = parties.associate { it.id to it.name }
+        fun lineOf(kind: SentKind, words: String): String? {
+            val who = today.filter { it.kind == kind }.map { it.partyId }.distinct().map { names[it]?.takeIf { n -> n.isNotBlank() } ?: "?" }
+            if (who.isEmpty()) return null
+            val shown = who.take(12).joinToString(", ") { Format.isolate(it) } + if (who.size > 12) " +" + (who.size - 12) else ""
+            return c.getString(words, shown)
+        }
+        val lines = listOfNotNull(
+            lineOf(SentKind.REMINDER, W.hudhud_sent_reminders),
+            lineOf(SentKind.PDF, W.hudhud_sent_pdfs),
+            lineOf(SentKind.STATEMENT, W.hudhud_sent_statements)
+        ).ifEmpty { listOf(c.getString(W.hudhud_sent_none)) }
+        return AnswerCard(Mood.CALM, lines = lines, open = ScreenId.FOLLOW_UP)
     }
 
     private fun said(c: AnswerEnv, words: String, open: ScreenId?) =

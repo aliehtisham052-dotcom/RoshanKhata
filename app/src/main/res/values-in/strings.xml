@@ -5046,4 +5046,8 @@
     <string name="hudhud_cheapest_on">Barang yang termurah</string>
     <string name="hudhud_cheapest_single">Harga dari satu pemasok saja: %1$s barang</string>
     <string name="hudhud_cheapest_which">Barang mana yang saya periksa?</string>
+    <string name="hudhud_sent_reminders">Pengingat dibuka: %1$s</string>
+    <string name="hudhud_sent_pdfs">PDF dibagikan: %1$s</string>
+    <string name="hudhud_sent_statements">Laporan dibagikan: %1$s</string>
+    <string name="hudhud_sent_none">Hari ini belum ada yang dibuka atau dibagikan. Saya menyimpan 30 hari terakhir, dan hanya mencatat bahwa sesuatu dibuka atau dibagikan, bukan apakah sudah sampai.</string>
 </resources>

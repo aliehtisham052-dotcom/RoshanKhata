@@ -139,6 +139,7 @@ class FollowUpActivity : BaseActivity() {
         window.decorView.postDelayed({
             if (!isFinishing && !isDestroyed) markReminded()
         }, 260)
+        com.innovation313.roshankhata.data.SendLog.record(this, p.partyId, com.innovation313.roshankhata.data.SentKind.REMINDER)
     }
 
     /** The Message pill of a customer's row, if that row is on screen. */

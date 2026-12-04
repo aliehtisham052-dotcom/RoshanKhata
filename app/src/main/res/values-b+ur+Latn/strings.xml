@@ -5073,4 +5073,8 @@
     <string name="hudhud_cheapest_on">Jin cheezon mein sasta</string>
     <string name="hudhud_cheapest_single">Sirf ek supplier ka rate: %1$s cheezein</string>
     <string name="hudhud_cheapest_which">Kis cheez ka dekhein?</string>
+    <string name="hudhud_sent_reminders">Reminder khole gaye: %1$s</string>
+    <string name="hudhud_sent_pdfs">PDF share ki gayi: %1$s</string>
+    <string name="hudhud_sent_statements">Statement share kiye gaye: %1$s</string>
+    <string name="hudhud_sent_none">Aaj kuch khola ya share nahi kiya gaya. Main pichhle 30 din rakhta hoon, aur sirf ye ke khola ya share kiya gaya, ye nahi ke pahuncha ya nahi.</string>
 </resources>

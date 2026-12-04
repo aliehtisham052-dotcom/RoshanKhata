@@ -5101,4 +5101,8 @@
     <string name="hudhud_cheapest_on">کالاهایی که ارزان‌تر است</string>
     <string name="hudhud_cheapest_single">نرخ فقط یک تأمین‌کننده: %1$s کالا</string>
     <string name="hudhud_cheapest_which">کدام کالا را ببینم؟</string>
+    <string name="hudhud_sent_reminders">یادآوری‌های بازشده: %1$s</string>
+    <string name="hudhud_sent_pdfs">پی‌دی‌اف‌های به‌اشتراک‌گذاشته‌شده: %1$s</string>
+    <string name="hudhud_sent_statements">صورت‌حساب‌های به‌اشتراک‌گذاشته‌شده: %1$s</string>
+    <string name="hudhud_sent_none">امروز چیزی باز یا به‌اشتراک گذاشته نشده است. من 30 روز اخیر را نگه می‌دارم و فقط ثبت می‌کنم که چیزی باز یا به‌اشتراک گذاشته شده، نه اینکه رسیده است یا نه.</string>
 </resources>

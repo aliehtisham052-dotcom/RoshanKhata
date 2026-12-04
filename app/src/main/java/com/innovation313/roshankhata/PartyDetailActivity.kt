@@ -2653,6 +2653,7 @@ class PartyDetailActivity : BaseActivity() {
                 reminderPending = null; reminderAsking = null
                 com.innovation313.roshankhata.data.ReminderLog.record(this, p.partyId)
                 if (p.step > 0) com.innovation313.roshankhata.data.ReminderLadder.record(this, p.partyId, p.balance, sent = p.step)
+                com.innovation313.roshankhata.data.SendLog.record(this, p.partyId, com.innovation313.roshankhata.data.SentKind.REMINDER)
             },
             onNotSent = {
                 reminderPending = null; reminderAsking = null
@@ -3042,7 +3043,12 @@ class PartyDetailActivity : BaseActivity() {
                     file,
                     isCustomer = partyIsCustomerAccount,
                     closingBalance = currentBalance,
-                    remake = { exportStatement() }
+                    remake = { exportStatement() },
+                    onShared = {
+                        com.innovation313.roshankhata.data.SendLog.record(
+                            this@PartyDetailActivity, partyId, com.innovation313.roshankhata.data.SentKind.STATEMENT
+                        )
+                    }
                 )
             }
         }

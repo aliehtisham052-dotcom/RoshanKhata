@@ -5374,4 +5374,8 @@
     <string name="hudhud_cheapest_on">الأصناف الأرخص فيها</string>
     <string name="hudhud_cheapest_single">سعر مورّد واحد فقط: %1$s أصناف</string>
     <string name="hudhud_cheapest_which">أيّ صنف أنظر فيه؟</string>
+    <string name="hudhud_sent_reminders">التذكيرات المفتوحة: %1$s</string>
+    <string name="hudhud_sent_pdfs">ملفات PDF المُشارَكة: %1$s</string>
+    <string name="hudhud_sent_statements">كشوف الحساب المُشارَكة: %1$s</string>
+    <string name="hudhud_sent_none">لم يُفتح أو يُشارَك شيء اليوم. أحتفظ بآخر 30 يومًا، وأسجّل فقط أنه فُتح أو شورك، وليس ما إذا كان قد وصل.</string>
 </resources>

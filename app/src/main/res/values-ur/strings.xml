@@ -5073,4 +5073,8 @@
     <string name="hudhud_cheapest_on">جن چیزوں میں سستا</string>
     <string name="hudhud_cheapest_single">صرف ایک سپلائر کا ریٹ: %1$s چیزیں</string>
     <string name="hudhud_cheapest_which">کس چیز کا دیکھیں؟</string>
+    <string name="hudhud_sent_reminders">کھولے گئے ریمائنڈر: %1$s</string>
+    <string name="hudhud_sent_pdfs">شیئر کی گئی پی ڈی ایف: %1$s</string>
+    <string name="hudhud_sent_statements">شیئر کیے گئے اسٹیٹمنٹ: %1$s</string>
+    <string name="hudhud_sent_none">آج کچھ کھولا یا شیئر نہیں کیا گیا۔ میں پچھلے 30 دن رکھتا ہوں، اور صرف یہ کہ کھولا یا شیئر کیا گیا، یہ نہیں کہ پہنچا یا نہیں۔</string>
 </resources>

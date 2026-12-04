@@ -5121,4 +5121,8 @@
     <string name="hudhud_cheapest_on">যে পণ্যে সবচেয়ে সস্তা</string>
     <string name="hudhud_cheapest_single">শুধু এক সরবরাহকারীর দর: %1$s পণ্য</string>
     <string name="hudhud_cheapest_which">কোন পণ্যটি দেখব?</string>
+    <string name="hudhud_sent_reminders">খোলা রিমাইন্ডার: %1$s</string>
+    <string name="hudhud_sent_pdfs">শেয়ার করা PDF: %1$s</string>
+    <string name="hudhud_sent_statements">শেয়ার করা স্টেটমেন্ট: %1$s</string>
+    <string name="hudhud_sent_none">আজ কিছু খোলা বা শেয়ার করা হয়নি। আমি শেষ 30 দিন রাখি, আর শুধু এটুকু যে খোলা বা শেয়ার করা হয়েছে, পৌঁছেছে কি না তা নয়।</string>
 </resources>

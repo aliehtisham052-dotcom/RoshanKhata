@@ -43,7 +43,9 @@ object PdfShare {
          */
         note: String? = null,
         fixLabel: Int = 0,
-        fix: (() -> Unit)? = null
+        fix: (() -> Unit)? = null,
+        /** Called when the owner taps Share and the chooser opens (the send log: "shared", never "delivered"). */
+        onShared: (() -> Unit)? = null
     ) {
         val uri = FileProvider.getUriForFile(
             context, "${context.packageName}.fileprovider", file
@@ -62,7 +64,7 @@ object PdfShare {
                 com.innovation313.roshankhata.PdfPreviewActivity.open(context, file, seal = seal)
             }
             // Secondary: send it on, once they have chosen to.
-            .setNeutralButton(R.string.share) { _, _ -> share(context, uri, file.name) }
+            .setNeutralButton(R.string.share) { _, _ -> share(context, uri, file.name); runCatching { onShared?.invoke() } }
         if (note != null && fix != null && fixLabel != 0) builder.setNegativeButton(fixLabel) { _, _ -> fix() }
         else builder.setNegativeButton(R.string.close, null)
         builder.show()
@@ -83,11 +85,12 @@ object PdfShare {
          * Makes the statement again, called after the owner saved what it lacked (8 Nov 2026: the owner had to find
          * the statement and make it again by hand); the new one shows its own ready dialog, without those gaps.
          */
-        remake: (() -> Unit)? = null
+        remake: (() -> Unit)? = null,
+        onShared: (() -> Unit)? = null
     ) {
         val gaps = com.innovation313.roshankhata.data.PdfExport.gapsOf(context, isCustomer, closingBalance)
         val activity = context as? android.app.Activity
-        present(context, file, titleRes, gaps?.note, R.string.pdf_stmt_gap_fix) {
+        present(context, file, titleRes, gaps?.note, R.string.pdf_stmt_gap_fix, fix = {
             if (gaps != null && activity != null && remake != null) {
                 // A small form with only the missing boxes, then the statement again.
                 StatementDetails.show(activity, gaps, remake)
@@ -99,7 +102,7 @@ object PdfShare {
                         .putExtra(com.innovation313.roshankhata.BusinessSettingsActivity.EXTRA_FOCUS, focus)
                 )
             }
-        }
+        }, onShared = onShared)
     }
 
     /**

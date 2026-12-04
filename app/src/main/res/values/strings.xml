@@ -5286,4 +5286,8 @@
     <string name="hudhud_cheapest_on">Items where cheapest</string>
     <string name="hudhud_cheapest_single">Only one supplier\'s rate: %1$s items</string>
     <string name="hudhud_cheapest_which">Which item should I check?</string>
+    <string name="hudhud_sent_reminders">Reminders opened: %1$s</string>
+    <string name="hudhud_sent_pdfs">PDFs shared: %1$s</string>
+    <string name="hudhud_sent_statements">Statements shared: %1$s</string>
+    <string name="hudhud_sent_none">Nothing opened or shared today. I keep the last 30 days, and only that it was opened or shared, never whether it arrived.</string>
 </resources>

@@ -323,6 +323,7 @@ object Businesses {
         context.deleteSharedPreferences("invoice_feature_settings_b$id")
         // Who was reminded when, and each customer's reminder step.
         context.deleteSharedPreferences("reminder_log_b$id")
+        context.deleteSharedPreferences("send_log_b$id")
         context.deleteSharedPreferences("reminder_ladder_b$id")
 
         // Bookkeeping that lives as SUFFIXED KEYS inside shared prefs files
