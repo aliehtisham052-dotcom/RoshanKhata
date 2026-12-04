@@ -5034,6 +5034,7 @@
     <string name="hudhud_rank_best">بهترین مشتریان</string>
     <string name="hudhud_rank_best_note">بر اساس کالای خریده‌شده، میان کسانی که به‌موقع می‌پردازند. کنار گذاشته‌شده، بدهکار بیش از 30 روز بی‌هیچ پرداختی در 30 روز: %1$d.</string>
     <string name="hudhud_rank_best_slow">همچنین کنار گذاشته‌شده، کسانی که دیرتر از دو برابر سرعت معمول فروشگاه می‌پردازند: %1$d.</string>
+    <string name="hudhud_about_sent_log">من سابقهٔ آنچه فرستاده شده را نگه نمی‌دارم، پس نمی‌توانم بگویم امروز به چه کسی یادآوری، پی‌دی‌اف یا صورت‌حساب رفته است. صفحهٔ پیگیری یادآوری‌هایی را نشان می‌دهد که باز کرده‌اید.</string>
     <string name="hudhud_staff_removed">او از فهرست کارکنان حذف شده است.</string>
     <string name="hudhud_staff_removed_month">%1$d نفر حذف‌شده از فهرست کارکنان در این ماه حضور یا پرداخت هم دارند؛ در این مجموع نیستند.</string>
     <string name="hudhud_rank_biggest">بزرگ‌ترین خریداران</string>

@@ -694,6 +694,7 @@ object AnswerFacts {
         Hudhud.AboutTopic.HOOPOE_STORY -> story(c)
         Hudhud.AboutTopic.PRIVACY -> said(c, W.hudhud_about_privacy, ScreenId.ABOUT)
         Hudhud.AboutTopic.LANGUAGES -> said(c, W.hudhud_about_languages, ScreenId.LANGUAGE)
+        Hudhud.AboutTopic.SENT_LOG -> said(c, W.hudhud_about_sent_log, ScreenId.FOLLOW_UP)
         Hudhud.AboutTopic.NAME_STORY -> AnswerCard(Mood.GOOD, lines = listOf(c.getString(W.hudhud_about_name_story)))
         Hudhud.AboutTopic.VERSION -> {
             val version = HudhudReadFailure.bestEffort<String?>(null) { c.appVersion() } ?: "?"

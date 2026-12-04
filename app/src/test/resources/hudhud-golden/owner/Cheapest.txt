@@ -1,0 +1,22 @@
+=== Cheapest(goods=[])
+mood: CALM
+label: Cheapest supplier
+line: Each supplier's last rate in the last 180 days, same unit only.
+line: No item has rates from two suppliers in this time to compare.
+open: SupplierRatesActivity
+speech: Cheapest supplier. Each supplier's last rate in the last 180 days, same unit only. No item has rates from two suppliers in this time to compare.
+speechHidden: Cheapest supplier. Each supplier's last rate in the last 180 days, same unit only. No item has rates from two suppliers in this time to compare.
+ask: Cheapest(goods=[])
+
+=== Cheapest(goods=[1])
+mood: CALM
+label: Urea · Cheapest supplier
+figure: Tariq Butt
+line: Each supplier's last rate in the last 180 days, same unit only.
+row: party=0 | Tariq Butt | Rs 3,500 | bag · <date>
+open: SupplierRatesActivity
+money: true
+speech: Urea, Cheapest supplier: Tariq Butt. Each supplier's last rate in the last 180 days, same unit only. Tariq Butt, Rs 3,500, bag, <date>
+speechHidden: Urea, Cheapest supplier. Each supplier's last rate in the last 180 days, same unit only. Tariq Butt, bag, <date> [an amount left out]
+ask: Cheapest(goods=[1])
+

@@ -1,0 +1,16 @@
+=== Cheque(of=VALID, ids=[1])
+mood: CALM
+label: Is the cheque still good?
+line: Only the owner or a manager can see this figure.
+speech: Is the cheque still good? Only the owner or a manager can see this figure.
+speechHidden: Is the cheque still good? Only the owner or a manager can see this figure.
+ask: Cheque(of=VALID, ids=[1])
+
+=== Cheque(of=KIND, ids=[1])
+mood: CALM
+label: What the cheque record says
+line: Only the owner or a manager can see this figure.
+speech: What the cheque record says. Only the owner or a manager can see this figure.
+speechHidden: What the cheque record says. Only the owner or a manager can see this figure.
+ask: Cheque(of=KIND, ids=[1])
+

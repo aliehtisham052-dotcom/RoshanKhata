@@ -10,7 +10,6 @@ quiet: true
 mood: CALM
 label: Customers
 figure: 2
-line: You will get: 2
 open: KhataActivity
 ask: Count(thing=CUSTOMERS, window=null)
 tookAs: Taken as: Customers

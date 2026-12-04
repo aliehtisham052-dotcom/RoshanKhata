@@ -1,10 +1,12 @@
 === Record(facet=STAFF_PAY, ids=[], window=null)
 mood: CALM
-label: Salary still to pay
-line: No staff yet. Add the people who work at your shop to keep their attendance and salary.
+label: Salary still to pay · This month
+figure: Rs #
+row: party=# | Hamid Khan | Rs # | Salary: Rs # a month | open=StaffActivity
 open: StaffActivity
-speech: Salary still to pay. No staff yet. Add the people who work at your shop to keep their attendance and salary.
-speechHidden: Salary still to pay. No staff yet. Add the people who work at your shop to keep their attendance and salary.
+money: true
+speech: Salary still to pay, This month: Rs #. Hamid Khan, Rs #, Salary: Rs # a month.
+speechHidden: Salary still to pay, This month. Hamid Khan. [an amount left out]
 ask: Record(facet=STAFF_PAY, ids=[], window=null)
 
 === Record(facet=STAFF_PAY, ids=[1], window=null)
@@ -97,10 +99,13 @@ ask: Record(facet=ATTENDANCE, ids=[1], window=null)
 mood: CALM
 label: Hamid Khan · Attendance · This month
 figure: 1
-row: party=0 | Today | - | Absent | open=StaffActivity
+line: Absent (pay cut): 1
+line: Paid leave (pay kept): 0
+line: Half day: 0
+row: party=0 | Today | - | Absent (pay cut) | open=StaffActivity
 open: StaffActivity
-speech: Hamid Khan, Attendance, This month: 1. Today, Absent.
-speechHidden: Hamid Khan, Attendance, This month: 1. Today, Absent.
+speech: Hamid Khan, Attendance, This month: 1. Absent (pay cut): 1. Paid leave (pay kept): 0. Half day: 0. Today, Absent (pay cut).
+speechHidden: Hamid Khan, Attendance, This month: 1. Absent (pay cut): 1. Paid leave (pay kept): 0. Half day: 0. Today, Absent (pay cut).
 ask: Record(facet=ATTENDANCE, ids=[1], window=THIS_MONTH)
 
 === Record(facet=STAFF_PERSON, ids=[], window=null)

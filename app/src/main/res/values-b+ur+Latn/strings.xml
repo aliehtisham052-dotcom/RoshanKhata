@@ -5006,6 +5006,7 @@
     <string name="hudhud_rank_best">Sab se achay gahak</string>
     <string name="hudhud_rank_best_note">Khareede gaye maal se, sirf waqt par dene walon mein. Nikale gaye, 30 din se zyada ka baqaya aur 30 din se koi adaigi nahi: %1$d.</string>
     <string name="hudhud_rank_best_slow">Mazeed nikale gaye, dukaan ki aam raftaar se dugna se zyada der mein dene wale: %1$d.</string>
+    <string name="hudhud_about_sent_log">Main ye record nahin rakhta ke kya bheja gaya, is liye nahin bata sakta ke aaj kis ko reminder, PDF ya statement gayi. Follow-up screen par wo reminder nazar aate hain jo aap ne khole.</string>
     <string name="hudhud_staff_removed">Usay staff ki fehrist se hata diya gaya hai.</string>
     <string name="hudhud_staff_removed_month">%1$d hataye gaye afraad ki is mahine haazri ya adaigi bhi hai; wo is kul mein shamil nahin.</string>
     <string name="hudhud_rank_biggest">Sab se baray khareedar</string>

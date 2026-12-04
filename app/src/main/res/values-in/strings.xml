@@ -4979,6 +4979,7 @@
     <string name="hudhud_rank_best">Pelanggan terbaik</string>
     <string name="hudhud_rank_best_note">Menurut barang yang dibeli, di antara yang membayar tepat waktu. Dikeluarkan, berutang lebih dari 30 hari tanpa pembayaran dalam 30 hari: %1$d.</string>
     <string name="hudhud_rank_best_slow">Juga dikeluarkan, membayar lebih lambat dari dua kali kecepatan biasa toko: %1$d.</string>
+    <string name="hudhud_about_sent_log">Saya tidak menyimpan catatan apa yang dikirim, jadi saya tidak bisa bilang siapa yang hari ini menerima pengingat, PDF, atau laporan. Layar Tindak Lanjut menampilkan pengingat yang Anda buka.</string>
     <string name="hudhud_staff_removed">Dia sudah dihapus dari daftar staf.</string>
     <string name="hudhud_staff_removed_month">%1$d orang yang dihapus dari daftar staf juga punya catatan hadir atau pembayaran bulan ini; mereka tidak termasuk dalam total ini.</string>
     <string name="hudhud_rank_biggest">Pembeli terbesar</string>

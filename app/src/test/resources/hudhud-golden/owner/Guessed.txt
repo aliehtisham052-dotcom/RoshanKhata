@@ -13,6 +13,8 @@ mood: CALM
 label: Customers
 figure: 2
 line: You will get: 2
+line: Settled: 0
+line: Paid ahead: 0
 open: KhataActivity
 ask: Count(thing=CUSTOMERS, window=null)
 tookAs: Taken as: Customers

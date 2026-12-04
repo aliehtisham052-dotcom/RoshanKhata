@@ -5054,6 +5054,7 @@
     <string name="hudhud_rank_best">सबसे अच्छे ग्राहक</string>
     <string name="hudhud_rank_best_note">खरीदे गए माल से, सिर्फ समय पर देने वालों में। बाहर रखे गए, 30 दिन से ज़्यादा का बकाया और 30 दिन से कोई भुगतान नहीं: %1$d।</string>
     <string name="hudhud_rank_best_slow">और बाहर रखे गए, दुकान की आम रफ़्तार से दोगुने से ज़्यादा देर में देने वाले: %1$d।</string>
+    <string name="hudhud_about_sent_log">मैं यह रिकॉर्ड नहीं रखता कि क्या भेजा गया, इसलिए नहीं बता सकता कि आज किसे रिमाइंडर, PDF या स्टेटमेंट गई। फ़ॉलो-अप स्क्रीन पर वे रिमाइंडर दिखते हैं जो आपने खोले।</string>
     <string name="hudhud_staff_removed">उसे स्टाफ़ की सूची से हटा दिया गया है।</string>
     <string name="hudhud_staff_removed_month">%1$d हटाए गए लोगों की इस महीने हाज़िरी या भुगतान भी है; वे इस कुल में शामिल नहीं हैं।</string>
     <string name="hudhud_rank_biggest">सबसे बड़े खरीदार</string>

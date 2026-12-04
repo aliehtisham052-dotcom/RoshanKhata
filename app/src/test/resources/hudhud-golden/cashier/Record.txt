@@ -1,9 +1,9 @@
 === Record(facet=STAFF_PAY, ids=[], window=null)
 mood: CALM
-label: Salary still to pay
+label: Salary still to pay · This month
 line: Only the owner can see this.
-speech: Salary still to pay. Only the owner can see this.
-speechHidden: Salary still to pay. Only the owner can see this.
+speech: Salary still to pay, This month. Only the owner can see this.
+speechHidden: Salary still to pay, This month. Only the owner can see this.
 ask: Record(facet=STAFF_PAY, ids=[], window=null)
 
 === Record(facet=STAFF_PAY, ids=[1], window=null)

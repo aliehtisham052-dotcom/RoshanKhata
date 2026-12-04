@@ -63,10 +63,10 @@ ask: Status(of=BOOK, cheques=null)
 mood: CALM
 label: Salary still to pay
 figure: Rs #
-row: party=# | Hamid Khan | Rs # | - | open=StaffActivity
+row: party=# | Hamid Khan | Rs # | Salary: Rs # a month | open=StaffActivity
 open: StaffActivity
 money: true
-speech: Salary still to pay: Rs #. Hamid Khan, Rs #.
+speech: Salary still to pay: Rs #. Hamid Khan, Rs #, Salary: Rs # a month.
 speechHidden: Salary still to pay. Hamid Khan. [an amount left out]
 ask: Status(of=STAFF, cheques=null)
 

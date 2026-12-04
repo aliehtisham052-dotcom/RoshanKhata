@@ -5006,6 +5006,7 @@
     <string name="hudhud_rank_best">سب سے اچھے گاہک</string>
     <string name="hudhud_rank_best_note">خریدے گئے مال سے، صرف وقت پر دینے والوں میں۔ نکالے گئے، 30 دن سے زیادہ کا بقایا اور 30 دن سے کوئی ادائیگی نہیں: %1$d۔</string>
     <string name="hudhud_rank_best_slow">مزید نکالے گئے، دکان کی عام رفتار سے دوگنا سے زیادہ دیر میں دینے والے: %1$d۔</string>
+    <string name="hudhud_about_sent_log">میں یہ ریکارڈ نہیں رکھتا کہ کیا بھیجا گیا، اس لیے نہیں بتا سکتا کہ آج کس کو ریمائنڈر، پی ڈی ایف یا اسٹیٹمنٹ گئی۔ فالو اپ اسکرین پر وہ ریمائنڈر نظر آتے ہیں جو آپ نے کھولے۔</string>
     <string name="hudhud_staff_removed">اسے اسٹاف کی فہرست سے ہٹا دیا گیا ہے۔</string>
     <string name="hudhud_staff_removed_month">%1$d ہٹائے گئے افراد کی اس مہینے حاضری یا ادائیگی بھی ہے؛ وہ اس کل میں شامل نہیں۔</string>
     <string name="hudhud_rank_biggest">سب سے بڑے خریدار</string>

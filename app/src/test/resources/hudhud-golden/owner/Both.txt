@@ -3,9 +3,11 @@ mood: CALM
 line: Total I have to get: Rs 20,000
 line: Customers: 2
 line: You will get: 2
+line: Settled: 0
+line: Paid ahead: 0
 open: KhataActivity
-speech: Total I have to get: Rs 20,000. Customers: 2. You will get: 2.
-speechHidden: Customers: 2. You will get: 2. [an amount left out]
+speech: Total I have to get: Rs 20,000. Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0.
+speechHidden: Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0. [an amount left out]
 ask: Both(first=Figure(kind=TO_GET), second=Count(thing=CUSTOMERS, window=null))
 
 === Both(first=Figure(kind=SALES_TODAY), second=Drawer)

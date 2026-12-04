@@ -1,0 +1,23 @@
+=== Cheque(of=VALID, ids=[1])
+mood: CALM
+label: Ali Raza · Is the cheque still good?
+figure: Rs 2,500
+line: Dated <date>: it can be deposited in 10 days
+line: A cheque is good for six months from its date (State Bank of Pakistan's stale cheque rule).
+open: ChequesActivity
+money: true
+speech: Ali Raza, Is the cheque still good?: Rs 2,500. Dated <date>: it can be deposited in 10 days. A cheque is good for six months from its date (State Bank of Pakistan's stale cheque rule).
+speechHidden: Ali Raza, Is the cheque still good? Dated <date>: it can be deposited in 10 days. A cheque is good for six months from its date (State Bank of Pakistan's stale cheque rule). [an amount left out]
+ask: Cheque(of=VALID, ids=[1])
+
+=== Cheque(of=KIND, ids=[1])
+mood: CALM
+label: Ali Raza · What the cheque record says
+figure: 1
+line: Only what was written on the Cheques page is known: received or given, number, bank, date and status.
+row: party=1 | Ali Raza | Rs 2,500 | Received from them · 000111 · Test Bank · Due <weekday> · Written <date>
+open: ChequesActivity
+speech: Ali Raza, What the cheque record says: 1. Only what was written on the Cheques page is known: received or given, number, bank, date and status. Ali Raza, Rs 2,500, Received from them, 000111, Test Bank, Due <weekday>, Written <date>
+speechHidden: Ali Raza, What the cheque record says: 1. Only what was written on the Cheques page is known: received or given, number, bank, date and status. Ali Raza, Received from them, 000111, Test Bank, Due <weekday>, Written <date> [an amount left out]
+ask: Cheque(of=KIND, ids=[1])
+

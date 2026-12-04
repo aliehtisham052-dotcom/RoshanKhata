@@ -1,0 +1,55 @@
+=== Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=null, above=true, inclusive=false), goods=[])
+mood: CALM
+label: Customers you have to get from
+line: Only the owner or a manager can see this figure.
+speech: Customers you have to get from. Only the owner or a manager can see this figure.
+speechHidden: Customers you have to get from. Only the owner or a manager can see this figure.
+ask: Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=null, above=true, inclusive=false), goods=[])
+
+=== Tally(q=Tally(of=CUSTOMERS_ZERO, amount=null, above=true, inclusive=false), goods=[])
+mood: CALM
+label: Customers with nothing either way
+line: Only the owner or a manager can see this figure.
+speech: Customers with nothing either way. Only the owner or a manager can see this figure.
+speechHidden: Customers with nothing either way. Only the owner or a manager can see this figure.
+ask: Tally(q=Tally(of=CUSTOMERS_ZERO, amount=null, above=true, inclusive=false), goods=[])
+
+=== Tally(q=Tally(of=COMPANIES, amount=null, above=true, inclusive=false), goods=[1])
+mood: CALM
+label: Companies in stock · Urea
+figure: 1
+line: Green Field Co.
+line: Items in stock: 1
+open: ProductsActivity
+speech: Companies in stock, Urea: 1. Green Field Co. Items in stock: 1.
+speechHidden: Companies in stock, Urea: 1. Green Field Co. Items in stock: 1.
+ask: Tally(q=Tally(of=COMPANIES, amount=null, above=true, inclusive=false), goods=[1])
+
+=== Tally(q=Tally(of=PESTICIDES, amount=null, above=true, inclusive=false), goods=[])
+mood: CALM
+label: Pesticides
+line: None yet.
+line: Items in stock: 0
+line: Out of stock: 0
+line: No category written: 3
+open: ProductsActivity
+speech: Pesticides. None yet. Items in stock: 0. Out of stock: 0. No category written: 3.
+speechHidden: Pesticides. None yet. Items in stock: 0. Out of stock: 0. No category written: 3.
+ask: Tally(q=Tally(of=PESTICIDES, amount=null, above=true, inclusive=false), goods=[])
+
+=== Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=10000.0, above=true, inclusive=false), goods=[])
+mood: CALM
+label: Customers who owe more than Rs 10,000
+line: Only the owner or a manager can see this figure.
+speech: Customers who owe more than Rs 10,000. Only the owner or a manager can see this figure.
+speechHidden: Only the owner or a manager can see this figure. [an amount left out]
+ask: Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=10000.0, above=true, inclusive=false), goods=[])
+
+=== Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=5000.0, above=false, inclusive=false), goods=[])
+mood: CALM
+label: Customers who owe less than Rs 5,000
+line: Only the owner or a manager can see this figure.
+speech: Customers who owe less than Rs 5,000. Only the owner or a manager can see this figure.
+speechHidden: Only the owner or a manager can see this figure. [an amount left out]
+ask: Tally(q=Tally(of=CUSTOMERS_TO_GET, amount=5000.0, above=false, inclusive=false), goods=[])
+

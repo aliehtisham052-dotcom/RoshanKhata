@@ -5034,6 +5034,7 @@
     <string name="hudhud_rank_best">سڀ کان سٺا گراهڪ</string>
     <string name="hudhud_rank_best_note">خريد ڪيل مال سان، رڳو وقت تي ڏيڻ وارن ۾. ڪڍيل، 30 ڏينهن کان وڌيڪ جو بقايو ۽ 30 ڏينهن کان ڪا ادائيگي ناهي: %1$d.</string>
     <string name="hudhud_rank_best_slow">ان کان علاوه ڪڍيل، دڪان جي عام رفتار کان ٻيڻي کان وڌيڪ دير سان ڏيڻ وارا: %1$d.</string>
+    <string name="hudhud_about_sent_log">مان اهو رڪارڊ نه ٿو رکان ته ڇا موڪليو ويو، تنهنڪري نه ٿو ٻڌائي سگهان ته اڄ ڪنهن کي ريمائنڊر، PDF يا اسٽيٽمينٽ ويئي. فالو اپ اسڪرين تي اهي ريمائنڊر ڏسي سگهجن ٿا جيڪي توهان کوليا.</string>
     <string name="hudhud_staff_removed">کيس اسٽاف جي فهرست مان هٽايو ويو آهي.</string>
     <string name="hudhud_staff_removed_month">%1$d هٽايل ماڻهن جي هن مهيني حاضري يا ادائيگي به آهي؛ اهي هن ڪل ۾ شامل ناهن.</string>
     <string name="hudhud_rank_biggest">سڀ کان وڏا خريدار</string>

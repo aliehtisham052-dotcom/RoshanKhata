@@ -1,0 +1,46 @@
+=== Limit(of=ROOM, ids=[1])
+mood: CALM
+label: Ali Raza · Credit he can still take
+figure: Rs 33,000
+line: Credit limit: Rs 50,000
+line: Room left: Rs 33,000
+line: Balance now: Rs 17,000 · You will get
+openParty: 1
+money: true
+speech: Ali Raza, Credit he can still take: Rs 33,000. Credit limit: Rs 50,000. Room left: Rs 33,000. Balance now: Rs 17,000, You will get.
+ask: Limit(of=ROOM, ids=[1])
+
+=== Limit(of=ADVICE, ids=[1])
+mood: CALM
+label: Ali Raza · Raise his credit limit?
+figure: Rs 17,000
+line: Balance now: Rs 17,000 · You will get
+line: Credit limit: Rs 50,000
+line: Room left: Rs 33,000
+line: Not enough history yet
+line: Promises kept 0 · broken 0
+line: Not later than his usual payments
+line: Highest he ever owed: Rs 18,000
+line: Too little history to judge yet.
+line: The limit is yours to change, on his page. Nothing was changed here.
+openParty: 1
+money: true
+speech: Ali Raza, Raise his credit limit?: Rs 17,000. Balance now: Rs 17,000, You will get. Credit limit: Rs 50,000. Room left: Rs 33,000. Not enough history yet. Promises kept 0, broken 0. Not later than his usual payments. Highest he ever owed: Rs 18,000. Too little history to judge yet. The limit is yours to change, on his page. Nothing was changed here.
+speechHidden: Ali Raza, Raise his credit limit? Not enough history yet. Promises kept 0, broken 0. Not later than his usual payments. Too little history to judge yet. The limit is yours to change, on his page. Nothing was changed here. [an amount left out]
+ask: Limit(of=ADVICE, ids=[1])
+
+=== Limit(of=HABIT, ids=[1])
+mood: CALM
+label: Ali Raza · His paying habit
+figure: Rs 17,000
+line: Balance now: Rs 17,000 · You will get
+line: Not enough history yet
+line: Promises kept 0 · broken 0
+line: Not later than his usual payments
+line: Highest he ever owed: Rs 18,000
+openParty: 1
+money: true
+speech: Ali Raza, His paying habit: Rs 17,000. Balance now: Rs 17,000, You will get. Not enough history yet. Promises kept 0, broken 0. Not later than his usual payments. Highest he ever owed: Rs 18,000.
+speechHidden: Ali Raza, His paying habit. Not enough history yet. Promises kept 0, broken 0. Not later than his usual payments. [an amount left out]
+ask: Limit(of=HABIT, ids=[1])
+

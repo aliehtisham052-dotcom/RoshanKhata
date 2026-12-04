@@ -1,0 +1,24 @@
+=== Limit(of=ROOM, ids=[1])
+mood: CALM
+label: Credit he can still take
+line: Only the owner or a manager can see this figure.
+speech: Credit he can still take. Only the owner or a manager can see this figure.
+speechHidden: Credit he can still take. Only the owner or a manager can see this figure.
+ask: Limit(of=ROOM, ids=[1])
+
+=== Limit(of=ADVICE, ids=[1])
+mood: CALM
+label: Raise his credit limit?
+line: Only the owner or a manager can see this figure.
+speech: Raise his credit limit? Only the owner or a manager can see this figure.
+speechHidden: Raise his credit limit? Only the owner or a manager can see this figure.
+ask: Limit(of=ADVICE, ids=[1])
+
+=== Limit(of=HABIT, ids=[1])
+mood: CALM
+label: His paying habit
+line: Only the owner or a manager can see this figure.
+speech: His paying habit. Only the owner or a manager can see this figure.
+speechHidden: His paying habit. Only the owner or a manager can see this figure.
+ask: Limit(of=HABIT, ids=[1])
+

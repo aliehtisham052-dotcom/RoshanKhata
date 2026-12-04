@@ -433,6 +433,12 @@ object Hudhud {
         /** "Why is your name Hudhud?" (14 Nov 2026, the owner): the hoopoe of Prophet Sulaiman, who brought true news. */
         NAME_STORY,
         /**
+         * "Aaj kis kis ko reminder bheja", "kya aaj kisi ko PDF bheji", "khata send kiya?" (D71, 4 Dec 2026, BC-728): the app keeps no
+         * record of what was sent (only that a reminder was opened today), so Hudhud says so plainly; it was read as the not-paid list
+         * and as the clock. Read by [sentAsked] alone; the card leads to the Follow-up screen.
+         */
+        SENT_LOG,
+        /**
          * Only asked for, never added to another answer (14 Nov 2026, the owner: "har sawal ke jawab mein nahi, sirf us ke
          * specific sawal par"): Allah's oneness, hamd and sana with the tasbeeh of all creation, and the Prophet's ﷺ risalat.
          * [HudhudFaith] reads them, and only a sentence of nothing but those words.
@@ -1036,12 +1042,40 @@ object Hudhud {
         val joined = said.joinToString(" ")
         val nameWords = said.filter { knownName(it, n) }
         val named = if (nameWords.isEmpty()) emptyList() else resolveNames(n, nameWords, nameWords)
+        sentAsked(said, joined)?.let { return it }
         chequeAsked(said, joined, named, before)?.let { return it }
         // An amount with "diye / liye" is an entry said, whatever else the sentence holds ("Ali Raza ki aadat kharab hai, 5000 diye":
         // wave 3, the C1 review's M2, BC-714, pattern N4) — never swallowed by a read-only reader.
         if (!entrySaid(said)) limitAsked(said, joined, named)?.let { return it }
         return cheapestAsked(said, joined, g, before, named)
     }
+
+    /**
+     * What was sent, asked in the past (D71, BC-728): a send said as DONE ("bheja", "bheji", "send kiya", "sent") with a thing sent
+     * (a reminder, a PDF, a khata or statement, a message) and either who ("kis kis ko", "kisi ko") or the day ("aaj", "kal").
+     * An order ("bhejo", "send karo"), an amount ("Ali ko 500 ka reminder bheja": an entry may be said) and a sentence without the
+     * thing are not read here.
+     */
+    private fun sentAsked(said: List<String>, joined: String): Ask? {
+        if (said.any { w -> w.any { it.isDigit() } }) return null
+        if (!has(joined, SENT_DONE) || !has(joined, SENT_THING)) return null
+        if (!has(joined, SENT_WHO) && !has(joined, SENT_DAY)) return null
+        return Ask.About(AboutTopic.SENT_LOG)
+    }
+
+    private val SENT_DONE = listOf(
+        "bheja", "bheji", "bheje", "bhej diya", "bhej di", "bhej diye", "bhejna", "send kiya", "send kia", "send ki", "send kar diya",
+        "sent", "did we send", "did i send", "have we sent", "have i sent", "भेजा", "भेजी", "भेजे", "भेज दिया", "भेज दी", "بھیجا", "بھیجی", "بھیجے", "بھیج دیا", "بھیج دی", "سینڈ کیا", "सेंड किया", "सेंड की", "सेंड कर दिया", "سینڈ کی"
+    )
+    private val SENT_THING = listOf(
+        "reminder", "reminders", "yaad dahani", "yaad dehani", "pdf", "khata", "khate", "statement", "message", "whatsapp",
+        "रिमाइंडर", "याद दहानी", "पीडीएफ", "खाता", "स्टेटमेंट", "मैसेज", "ریمائنڈر", "یاد دہانی", "پی ڈی ایف", "کھاتہ", "اسٹیٹمنٹ", "میسج"
+    )
+    private val SENT_WHO = listOf(
+        "kis kis ko", "kis ko", "kisi ko", "kin kin ko", "kin ko", "kitno ko", "send anyone", "to anyone", "send a reminder to", "sent to whom", "who did we send", "who did i send", "किस किस को", "किस को", "किसी को", "किन किन को",
+        "کس کس کو", "کس کو", "کسی کو", "کن کن کو"
+    )
+    private val SENT_DAY = listOf("aaj", "kal", "आज", "कल", "آج", "کل", "today", "yesterday")
 
     /**
      * A staff member's pay said with an amount (D62, 4 Dec 2026, BC-704): "Waseem ko 5000 tankhwah di" drafted a CUSTOMER entry with no
@@ -3046,7 +3080,7 @@ object Hudhud {
             AboutTopic.LANGUAGES -> "languages"
             AboutTopic.NAME_STORY -> "name_story"
             // The faith's own questions have no meaning in the bank: only the rules read them ([HudhudFaith]).
-            AboutTopic.TAWHEED, AboutTopic.HAMD, AboutTopic.RISALAT -> null
+            AboutTopic.TAWHEED, AboutTopic.HAMD, AboutTopic.RISALAT, AboutTopic.SENT_LOG -> null
             // The app's history and his story likewise: only [HudhudStory] reads them.
             AboutTopic.APP_STARTED, AboutTopic.APP_PUBLISHED, AboutTopic.HUDHUD_ADDED, AboutTopic.APP_JOURNEY,
             AboutTopic.HOOPOE_STORY -> null

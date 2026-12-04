@@ -5307,6 +5307,7 @@
     <string name="hudhud_rank_best">أفضل العملاء</string>
     <string name="hudhud_rank_best_note">حسب البضائع المشتراة، بين من يسددون في الوقت. المستبعدون، مدينون منذ أكثر من 30 يومًا دون سداد خلال 30 يومًا: %1$d.</string>
     <string name="hudhud_rank_best_slow">واستُبعد أيضًا، من يسددون أبطأ من ضعف وتيرة المتجر المعتادة: %1$d.</string>
+    <string name="hudhud_about_sent_log">لا أحتفظ بسجل لما أُرسل، لذا لا أستطيع القول من تلقّى اليوم تذكيرًا أو PDF أو كشف حساب. شاشة المتابعة تعرض التذكيرات التي فتحتَها.</string>
     <string name="hudhud_staff_removed">تمت إزالته من قائمة الموظفين.</string>
     <string name="hudhud_staff_removed_month">%1$d من المزالين من قائمة الموظفين لديهم أيضًا حضور أو مدفوعات هذا الشهر؛ وهم غير مشمولين في هذا الإجمالي.</string>
     <string name="hudhud_rank_biggest">أكبر المشترين</string>

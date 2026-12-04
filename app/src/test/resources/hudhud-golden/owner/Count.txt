@@ -3,9 +3,11 @@ mood: CALM
 label: Customers
 figure: 2
 line: You will get: 2
+line: Settled: 0
+line: Paid ahead: 0
 open: KhataActivity
-speech: Customers: 2. You will get: 2.
-speechHidden: Customers: 2. You will get: 2.
+speech: Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0.
+speechHidden: Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0.
 ask: Count(thing=CUSTOMERS, window=null)
 
 === Count(thing=CUSTOMERS, window=TODAY)
@@ -13,9 +15,11 @@ mood: CALM
 label: Customers
 figure: 2
 line: You will get: 2
+line: Settled: 0
+line: Paid ahead: 0
 open: KhataActivity
-speech: Customers: 2. You will get: 2.
-speechHidden: Customers: 2. You will get: 2.
+speech: Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0.
+speechHidden: Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0.
 ask: Count(thing=CUSTOMERS, window=TODAY)
 
 === Count(thing=CUSTOMERS, window=THIS_MONTH)
@@ -23,9 +27,11 @@ mood: CALM
 label: Customers
 figure: 2
 line: You will get: 2
+line: Settled: 0
+line: Paid ahead: 0
 open: KhataActivity
-speech: Customers: 2. You will get: 2.
-speechHidden: Customers: 2. You will get: 2.
+speech: Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0.
+speechHidden: Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0.
 ask: Count(thing=CUSTOMERS, window=THIS_MONTH)
 
 === Count(thing=CUSTOMERS, window=LAST_6_MONTHS)
@@ -33,9 +39,11 @@ mood: CALM
 label: Customers
 figure: 2
 line: You will get: 2
+line: Settled: 0
+line: Paid ahead: 0
 open: KhataActivity
-speech: Customers: 2. You will get: 2.
-speechHidden: Customers: 2. You will get: 2.
+speech: Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0.
+speechHidden: Customers: 2. You will get: 2. Settled: 0. Paid ahead: 0.
 ask: Count(thing=CUSTOMERS, window=LAST_6_MONTHS)
 
 === Count(thing=SUPPLIERS, window=null)
@@ -80,42 +88,50 @@ ask: Count(thing=SUPPLIERS, window=LAST_6_MONTHS)
 
 === Count(thing=PRODUCTS, window=null)
 mood: CALM
-label: Products
+label: Items in stock
 figure: 3
+line: Listed in all: 3
+line: Out of stock: 0
 line: Low stock: 1
 open: ProductsActivity
-speech: Products: 3. Low stock: 1.
-speechHidden: Products: 3. Low stock: 1.
+speech: Items in stock: 3. Listed in all: 3. Out of stock: 0. Low stock: 1.
+speechHidden: Items in stock: 3. Listed in all: 3. Out of stock: 0. Low stock: 1.
 ask: Count(thing=PRODUCTS, window=null)
 
 === Count(thing=PRODUCTS, window=TODAY)
 mood: CALM
-label: Products
+label: Items in stock
 figure: 3
+line: Listed in all: 3
+line: Out of stock: 0
 line: Low stock: 1
 open: ProductsActivity
-speech: Products: 3. Low stock: 1.
-speechHidden: Products: 3. Low stock: 1.
+speech: Items in stock: 3. Listed in all: 3. Out of stock: 0. Low stock: 1.
+speechHidden: Items in stock: 3. Listed in all: 3. Out of stock: 0. Low stock: 1.
 ask: Count(thing=PRODUCTS, window=TODAY)
 
 === Count(thing=PRODUCTS, window=THIS_MONTH)
 mood: CALM
-label: Products
+label: Items in stock
 figure: 3
+line: Listed in all: 3
+line: Out of stock: 0
 line: Low stock: 1
 open: ProductsActivity
-speech: Products: 3. Low stock: 1.
-speechHidden: Products: 3. Low stock: 1.
+speech: Items in stock: 3. Listed in all: 3. Out of stock: 0. Low stock: 1.
+speechHidden: Items in stock: 3. Listed in all: 3. Out of stock: 0. Low stock: 1.
 ask: Count(thing=PRODUCTS, window=THIS_MONTH)
 
 === Count(thing=PRODUCTS, window=LAST_6_MONTHS)
 mood: CALM
-label: Products
+label: Items in stock
 figure: 3
+line: Listed in all: 3
+line: Out of stock: 0
 line: Low stock: 1
 open: ProductsActivity
-speech: Products: 3. Low stock: 1.
-speechHidden: Products: 3. Low stock: 1.
+speech: Items in stock: 3. Listed in all: 3. Out of stock: 0. Low stock: 1.
+speechHidden: Items in stock: 3. Listed in all: 3. Out of stock: 0. Low stock: 1.
 ask: Count(thing=PRODUCTS, window=LAST_6_MONTHS)
 
 === Count(thing=STAFF, window=null)
