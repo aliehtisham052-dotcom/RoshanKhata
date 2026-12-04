@@ -36,7 +36,7 @@ OWNER-ONLY, SUPERSEDED. Seriousness: CRIT = hard zero / leak / seal integrity; M
 | P0-5 Test A and R design | DONE (design + evaluator 156 tests) | sealing waits for writers (OWNER-ONLY) | - | - |
 | P0-6 TradeVocab reuse | DONE | - | - | - |
 | P0-7 70-100 real questions | OWNER-ONLY | The Owner Set (cards 1-39, private file outside the repo) may serve; the owner must say so (question Q3) | OWNER | MED |
-| P0-8 e5 size/parity | DONE (PC side) 5b9ea2f | INT8 file SHA-256 never recorded | OWNER (laptop) | LOW |
+| P0-8 e5 size/parity | DONE (PC side) 5b9ea2f; INT8 SHA-256 recorded 4 Dec 2026 23:56 | model_quantized.onnx (e5work\models\e5_onnx_int8) SHA-256 = 12EF2B9318C1B94827145149952100BD918315F79F3C43585340C127C71C0237, copied by the owner from his laptop with Get-FileHash (not read from a photo) | - | - |
 | P0-9 AI terms | DONE with gaps | D45 accepted Fin's answer for all groups | - | - |
 | P0-10 report | PASS (unsigned) | stale since 1ddb356, brought up to date by its section 21 (T1, 4 Dec): tally PASS 6, PARTIAL 6, OPEN 1, FAIL 1 | - | - |
 | False accept / write / permission counts | PARTIAL | sentence-level test in CI; Test A counts after G1; OUTCOMES exporter now EXISTS (235c76a), the report's step 12 still says "not built" | - | LOW |
