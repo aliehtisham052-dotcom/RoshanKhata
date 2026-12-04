@@ -5076,4 +5076,37 @@
     <string name="hudhud_tally_pesticides">কীটনাশক</string>
     <string name="hudhud_tally_no_category">শ্রেণি লেখা নেই</string>
     <string name="hudhud_tally_unknown">স্টক জানা নেই (দুই একক)</string>
+    <!-- Hudhud wave 2 (4 Dec 2026): D61 threshold counts, D62 leave split, D63 cheque validity, D58 limit advice, D60 cheapest supplier -->
+    <string name="hudhud_tally_over">যে গ্রাহকদের কাছে %1$s-এর বেশি পাওনা</string>
+    <string name="hudhud_tally_under">যে গ্রাহকদের কাছে %1$s-এর কম পাওনা</string>
+    <string name="hudhud_tally_at_least">যে গ্রাহকদের কাছে %1$s বা তার বেশি পাওনা</string>
+    <string name="hudhud_tally_up_to">যে গ্রাহকদের কাছে %1$s পর্যন্ত পাওনা</string>
+    <string name="hudhud_leave_absent">অনুপস্থিত (বেতন কাটা)</string>
+    <string name="hudhud_leave_paid">সবেতন ছুটি (বেতন পুরো)</string>
+    <string name="hudhud_t_cheque_valid">চেকটি কি এখনও চলবে?</string>
+    <string name="hudhud_t_cheque_kind">চেকের রেকর্ডে যা লেখা</string>
+    <string name="hudhud_cheque_kind_note">শুধু চেক পাতায় যা লেখা হয়েছে তা জানা: পাওয়া না দেওয়া, নম্বর, ব্যাংক, তারিখ ও অবস্থা।</string>
+    <string name="hudhud_cheque_ahead">তারিখ %1$s: %2$s পরে জমা দেওয়া যাবে</string>
+    <string name="hudhud_cheque_good">তারিখ %1$s: %2$s পর্যন্ত জমা দেওয়া যাবে</string>
+    <string name="hudhud_cheque_stale">তারিখ %1$s: %2$s তারিখে ছয় মাস পার হয়েছে, ব্যাংক ফেরত দিতে পারে</string>
+    <string name="hudhud_cheque_rule">চেক তার তারিখ থেকে ছয় মাস চলে (স্টেট ব্যাংক অফ পাকিস্তানের পুরনো চেকের নিয়ম)।</string>
+    <string name="hudhud_t_limit_room">আর কত বাকি নিতে পারে</string>
+    <string name="hudhud_t_limit_advice">তার ক্রেডিট সীমা বাড়াবেন?</string>
+    <string name="hudhud_t_habit">তার পরিশোধের অভ্যাস</string>
+    <string name="hudhud_limit_set_offer">তার পাতায় আপনি সীমা রাখতে পারেন।</string>
+    <string name="hudhud_limit_over">সীমার চেয়ে %1$s বেশি</string>
+    <string name="hudhud_limit_room">বাকি সুযোগ: %1$s</string>
+    <string name="hudhud_limit_promises">প্রতিশ্রুতি রাখা %1$s · ভাঙা %2$s</string>
+    <string name="hudhud_limit_highest">সবচেয়ে বেশি যা পাওনা ছিল: %1$s</string>
+    <string name="hudhud_limit_light_good">তার ধরন ভালো।</string>
+    <string name="hudhud_limit_light_care">সাবধান থাকা ভালো।</string>
+    <string name="hudhud_limit_light_new">বিচার করার মতো রেকর্ড এখনও কম।</string>
+    <string name="hudhud_limit_light_slower">দোকানের সাধারণ সময়ের চেয়ে একটু দেরিতে দেন, নজর রাখুন।</string>
+    <string name="hudhud_limit_yours">সীমা বদলানো আপনার সিদ্ধান্ত, তার পাতায়। এখানে কিছু বদলানো হয়নি।</string>
+    <string name="hudhud_t_cheapest">সবচেয়ে সস্তা সরবরাহকারী</string>
+    <string name="hudhud_cheapest_rule">প্রতিটি সরবরাহকারীর শেষ দর, গত %1$s দিনে, শুধু একই এককে।</string>
+    <string name="hudhud_cheapest_no_compare">এই সময়ে কোনো পণ্যের দুই সরবরাহকারীর দর নেই যে তুলনা হবে।</string>
+    <string name="hudhud_cheapest_on">যে পণ্যে সবচেয়ে সস্তা</string>
+    <string name="hudhud_cheapest_single">শুধু এক সরবরাহকারীর দর: %1$s পণ্য</string>
+    <string name="hudhud_cheapest_which">কোন পণ্যটি দেখব?</string>
 </resources>

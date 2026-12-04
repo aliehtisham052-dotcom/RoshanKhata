@@ -5056,4 +5056,37 @@
     <string name="hudhud_tally_pesticides">دوائون (پيسٽيسائيڊ)</string>
     <string name="hudhud_tally_no_category">ڪيٽيگري درج ناهي</string>
     <string name="hudhud_tally_unknown">اسٽاڪ معلوم ناهي (ٻه يونٽ)</string>
+    <!-- Hudhud wave 2 (4 Dec 2026): D61 threshold counts, D62 leave split, D63 cheque validity, D58 limit advice, D60 cheapest supplier -->
+    <string name="hudhud_tally_over">جن گراهڪن تي %1$s کان وڌيڪ بقايا آهي</string>
+    <string name="hudhud_tally_under">جن گراهڪن تي %1$s کان گهٽ بقايا آهي</string>
+    <string name="hudhud_tally_at_least">جن گراهڪن تي %1$s يا ان کان وڌيڪ بقايا آهي</string>
+    <string name="hudhud_tally_up_to">جن گراهڪن تي %1$s تائين بقايا آهي</string>
+    <string name="hudhud_leave_absent">غير حاضر (پگهار ڪٽي)</string>
+    <string name="hudhud_leave_paid">موڪل (پگهار پوري)</string>
+    <string name="hudhud_t_cheque_valid">ڇا چيڪ اڃا هلي سگهي ٿو؟</string>
+    <string name="hudhud_t_cheque_kind">چيڪ جي رڪارڊ ۾ ڇا لکيل آهي</string>
+    <string name="hudhud_cheque_kind_note">رڳو اهو معلوم آهي جيڪو چيڪن جي صفحي تي لکيو ويو: مليو يا ڏنو، نمبر، بئنڪ، تاريخ ۽ حالت.</string>
+    <string name="hudhud_cheque_ahead">تاريخ %1$s: %2$s پوءِ جمع ٿي سگهي ٿو</string>
+    <string name="hudhud_cheque_good">تاريخ %1$s: %2$s تائين جمع ٿي سگهي ٿو</string>
+    <string name="hudhud_cheque_stale">تاريخ %1$s: %2$s تي ڇهه مهينا گذري ويا، بئنڪ واپس ڪري سگهي ٿي</string>
+    <string name="hudhud_cheque_rule">چيڪ پنهنجي تاريخ کان ڇهه مهينا هلي ٿو (اسٽيٽ بئنڪ آف پاڪستان جو پراڻي چيڪ جو اصول).</string>
+    <string name="hudhud_t_limit_room">اڃا ڪيترو اڌار وٺي سگهي ٿو</string>
+    <string name="hudhud_t_limit_advice">ان جي حد وڌايون؟</string>
+    <string name="hudhud_t_habit">ان جي ادائگي جي عادت</string>
+    <string name="hudhud_limit_set_offer">توهان ان جي صفحي تي حد رکي سگهو ٿا.</string>
+    <string name="hudhud_limit_over">حد کان %1$s وڌيڪ</string>
+    <string name="hudhud_limit_room">باقي گنجائش: %1$s</string>
+    <string name="hudhud_limit_promises">واعدا پورا %1$s · ٽٽا %2$s</string>
+    <string name="hudhud_limit_highest">سڀ کان وڌيڪ بقايا جيڪو رهيو: %1$s</string>
+    <string name="hudhud_limit_light_good">ان جو نمونو سٺو آهي.</string>
+    <string name="hudhud_limit_light_care">احتياط بهتر آهي.</string>
+    <string name="hudhud_limit_light_new">اڃا ايترو رڪارڊ ناهي جو ڪجهه چئي سگهجي.</string>
+    <string name="hudhud_limit_light_slower">دڪان جي عام وقت کان ٿورو دير سان ڏئي ٿو، نظر رکو.</string>
+    <string name="hudhud_limit_yours">حد بدلائڻ توهان جو فيصلو آهي، ان جي صفحي تي. هتي ڪجهه نه بدليو ويو.</string>
+    <string name="hudhud_t_cheapest">سڀ کان سستو سپلائر</string>
+    <string name="hudhud_cheapest_rule">هر سپلائر جو آخري ريٽ، گذريل %1$s ڏينهن ۾، رڳو هڪ ئي يونٽ ۾.</string>
+    <string name="hudhud_cheapest_no_compare">انهن ڏينهن ۾ ڪنهن شيءِ جا ٻن سپلائرن جا ريٽ ناهن جو ڀيٽ ٿئي.</string>
+    <string name="hudhud_cheapest_on">جن شين ۾ سستو</string>
+    <string name="hudhud_cheapest_single">رڳو هڪ سپلائر جو ريٽ: %1$s شيون</string>
+    <string name="hudhud_cheapest_which">ڪهڙي شيءِ جو ڏسون؟</string>
 </resources>

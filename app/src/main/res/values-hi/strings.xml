@@ -5076,4 +5076,37 @@
     <string name="hudhud_tally_pesticides">दवाइयां (कीटनाशक)</string>
     <string name="hudhud_tally_no_category">श्रेणी दर्ज नहीं</string>
     <string name="hudhud_tally_unknown">स्टॉक मालूम नहीं (दो यूनिट)</string>
+    <!-- Hudhud wave 2 (4 Dec 2026): D61 threshold counts, D62 leave split, D63 cheque validity, D58 limit advice, D60 cheapest supplier -->
+    <string name="hudhud_tally_over">जिन ग्राहकों पर %1$s से ज़्यादा बकाया है</string>
+    <string name="hudhud_tally_under">जिन ग्राहकों पर %1$s से कम बकाया है</string>
+    <string name="hudhud_tally_at_least">जिन ग्राहकों पर %1$s या उससे ज़्यादा बकाया है</string>
+    <string name="hudhud_tally_up_to">जिन ग्राहकों पर %1$s तक बकाया है</string>
+    <string name="hudhud_leave_absent">ग़ैरहाज़िर (तनख़्वाह कटी)</string>
+    <string name="hudhud_leave_paid">छुट्टी (तनख़्वाह पूरी)</string>
+    <string name="hudhud_t_cheque_valid">क्या चेक अभी चल सकता है?</string>
+    <string name="hudhud_t_cheque_kind">चेक के रिकॉर्ड में क्या लिखा है</string>
+    <string name="hudhud_cheque_kind_note">सिर्फ़ वही मालूम है जो चेक वाले पेज पर लिखा गया: मिला या दिया, नंबर, बैंक, तारीख़ और हालत।</string>
+    <string name="hudhud_cheque_ahead">तारीख़ %1$s: %2$s बाद जमा हो सकता है</string>
+    <string name="hudhud_cheque_good">तारीख़ %1$s: %2$s तक जमा हो सकता है</string>
+    <string name="hudhud_cheque_stale">तारीख़ %1$s: %2$s को छह महीने गुज़र गए, बैंक वापस कर सकता है</string>
+    <string name="hudhud_cheque_rule">चेक अपनी तारीख़ से छह महीने तक चलता है (स्टेट बैंक ऑफ़ पाकिस्तान का पुराने चेक का नियम)।</string>
+    <string name="hudhud_t_limit_room">और कितना उधार ले सकता है</string>
+    <string name="hudhud_t_limit_advice">इसकी लिमिट बढ़ाएँ?</string>
+    <string name="hudhud_t_habit">इसकी भुगतान की आदत</string>
+    <string name="hudhud_limit_set_offer">आप इसके पेज पर लिमिट रख सकते हैं।</string>
+    <string name="hudhud_limit_over">लिमिट से %1$s ज़्यादा</string>
+    <string name="hudhud_limit_room">बाक़ी गुंजाइश: %1$s</string>
+    <string name="hudhud_limit_promises">वादे पूरे %1$s · टूटे %2$s</string>
+    <string name="hudhud_limit_highest">सबसे ज़्यादा बकाया जो रहा: %1$s</string>
+    <string name="hudhud_limit_light_good">इसका पैटर्न अच्छा है।</string>
+    <string name="hudhud_limit_light_care">एहतियात बेहतर है।</string>
+    <string name="hudhud_limit_light_new">अभी इतना रिकॉर्ड नहीं कि कुछ कहा जा सके।</string>
+    <string name="hudhud_limit_light_slower">दुकान के आम वक़्त से थोड़ा देर से देता है, नज़र रखें।</string>
+    <string name="hudhud_limit_yours">लिमिट बदलना आपका फ़ैसला है, इसके पेज पर। यहाँ कुछ नहीं बदला गया।</string>
+    <string name="hudhud_t_cheapest">सबसे सस्ता सप्लायर</string>
+    <string name="hudhud_cheapest_rule">हर सप्लायर का आख़िरी रेट, पिछले %1$s दिन में, सिर्फ़ एक ही यूनिट में।</string>
+    <string name="hudhud_cheapest_no_compare">इन दिनों में किसी चीज़ के दो सप्लायरों के रेट नहीं कि मुक़ाबला हो।</string>
+    <string name="hudhud_cheapest_on">जिन चीज़ों में सस्ता</string>
+    <string name="hudhud_cheapest_single">सिर्फ़ एक सप्लायर का रेट: %1$s चीज़ें</string>
+    <string name="hudhud_cheapest_which">किस चीज़ का देखें?</string>
 </resources>

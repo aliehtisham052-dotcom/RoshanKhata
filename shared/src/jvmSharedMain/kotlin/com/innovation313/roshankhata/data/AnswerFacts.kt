@@ -391,12 +391,18 @@ object AnswerFacts {
                 if (each.isEmpty()) {
                     AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_rates_none)), open = ScreenId.SUPPLIER_RATES)
                 } else {
-                    val cheap = each.first()
-                    val dear = each.last()
+                    // "Cheapest" is D60's one rule (wave 2, BC-703): each supplier's last rate within SupplierRates.FRESH_DAYS, in one
+                    // unit only ([HudhudRanks.quotes]) — an old rate or another unit is listed below, never named the cheapest.
+                    // The units judged over the fresh lines only (wave 3, L5, BC-723).
+                    val fresh = HudhudRanks.freshOneUnit(lines.map {
+                        HudhudRanks.RateLine("", it.productName, it.unit, it.supplierId, it.supplierName, it.rate, it.billDate, it.billId)
+                    }, c.now(), SupplierRates.FRESH_DAYS)
+                    val cheap = fresh.firstOrNull()
+                    val dear = fresh.lastOrNull()
                     AnswerCard(Mood.CALM, label = name,
                         lines = listOfNotNull(
-                            line(c, W.hudhud_l_cheapest, cheap.supplierName + " · " + AnswerBook.money(cheap.rate)),
-                            if (each.size > 1) line(c, W.hudhud_l_dearest, dear.supplierName + " · " + AnswerBook.money(dear.rate)) else null
+                            cheap?.let { line(c, W.hudhud_l_cheapest, it.supplierName + " · " + AnswerBook.money(it.rate)) },
+                            if (fresh.size > 1 && dear != null) line(c, W.hudhud_l_dearest, dear.supplierName + " · " + AnswerBook.money(dear.rate)) else null
                         ),
                         rows = each.take(TOP).map { Row(it.supplierId, it.supplierName, AnswerBook.money(it.rate), Format.dateOnly(it.billDate)) },
                         open = ScreenId.SUPPLIER_RATES, money = true)
@@ -1074,7 +1080,15 @@ object AnswerFacts {
             VoiceQuestion.TallyOf.CUSTOMERS_TO_GET, VoiceQuestion.TallyOf.CUSTOMERS_ZERO -> {
                 val toGet = q.of == VoiceQuestion.TallyOf.CUSTOMERS_TO_GET
                 val label = c.getString(if (toGet) W.hudhud_tally_to_get else W.hudhud_tally_zero)
-                if (!reports()) ownerOnly(c, label)
+                val over = q.amount
+                if (!reports()) ownerOnly(c, if (toGet && over != null) thresholdLabel(c, over, q.above, q.inclusive) else label)
+                else if (toGet && over != null) {
+                    // A threshold (wave 2, D61, BC-696): how many owe over (or under) the figure — a count of people, never rupees.
+                    val balances = parties.filter { it.isCustomer }.map { it.balance }
+                    val k = HudhudRanks.customerCounts(balances)
+                    counted(c, thresholdLabel(c, over, q.above, q.inclusive), null, HudhudRanks.overThreshold(balances, over, q.above, q.inclusive),
+                        listOf(line(c, W.hudhud_tally_to_get, n(k.toGet)), c.getString(W.hudhud_tally_of_all, k.all)), ScreenId.KHATA)
+                }
                 else {
                     val k = HudhudRanks.customerCounts(parties.filter { it.isCustomer }.map { it.balance })
                     val count = if (toGet) k.toGet else k.zero
@@ -1109,6 +1123,249 @@ object AnswerFacts {
                         k.uncategorised.takeIf { it > 0 }?.let { line(c, W.hudhud_tally_no_category, n(it)) }), ScreenId.PRODUCTS)
             }
         }
+
+    /** "Customers who owe more than Rs 10,000" — the figure said in the heading, so the count is never read as rupees. */
+    private fun thresholdLabel(c: AnswerEnv, amount: Double, above: Boolean, inclusive: Boolean = false): String =
+        c.getString(when {
+            above && inclusive -> W.hudhud_tally_at_least
+            above -> W.hudhud_tally_over
+            inclusive -> W.hudhud_tally_up_to
+            else -> W.hudhud_tally_under
+        }, AnswerBook.money(amount))
+
+    // ------------------------------------------------------------------------------------------------ wave 2 (4 Dec 2026)
+
+    /**
+     * D62 "kitni chhuttiyan ki" (BC-698): each person's days away over a span (this month when none was said), as Staff marks them —
+     * absent (pay cut), paid leave (pay kept), half day — apart, with the total. The owner's alone (Staff is the owner's screen, D46:
+     * a manager and a cashier are told so). Reads only.
+     */
+    suspend fun leaves(c: AnswerEnv, dao: KhataDao, ids: List<Long>, window: VoiceQuestion.Window): AnswerCard {
+        val title = heading(c, W.staff_attendance, window)
+        if (!staff()) return ownerExact(c, title)
+        val (from, to) = Hudhud.span(window, c.now())
+        val people = dao.staffCardsOnce().filter { it.isActive && (ids.isEmpty() || it.id in ids) }.sortedBy { it.name }
+        if (people.isEmpty()) return AnswerCard(Mood.CALM, label = title, lines = listOf(c.getString(W.staff_none)), open = ScreenId.STAFF)
+        val marks = dao.observeAttendanceBetween(from, to).first()
+        fun split(id: Long) = HudhudRanks.leaves(marks.filter { it.staffId == id }.map { it.status }, Payroll.ABSENT, Payroll.LEAVE, Payroll.HALF)
+        fun parts(k: HudhudRanks.Leaves) = listOf(line(c, W.hudhud_leave_absent, n(k.absent)), line(c, W.hudhud_leave_paid, n(k.leave)),
+            line(c, W.staff_half, n(k.half)))
+        if (people.size == 1) {
+            val p = people.first()
+            val k = split(p.id)
+            if (k.total == 0) return AnswerCard(Mood.GOOD, label = p.name + " · " + title, lines = listOf(c.getString(W.hudhud_attendance_none)), open = ScreenId.STAFF)
+            val days = marks.filter { it.staffId == p.id && it.status != Payroll.PRESENT }.sortedByDescending { it.day }
+            return AnswerCard(Mood.CALM, label = p.name + " · " + title, figure = n(k.total), lines = parts(k),
+                rows = days.take(TOP * 2).map { Row(0, dayOf(c, it.day), "", leaveWord(c, it.status), open = ScreenId.STAFF) },
+                open = ScreenId.STAFF)
+        }
+        // Nobody named (wave 3, C4, BC-712): the figure is the DAYS of all, each person's split a row, and the people past the card
+        // said in a line — never the count of people as the figure, never someone dropped in silence.
+        val card = HudhudRanks.leaveCard(people.map { it to split(it.id) }, TOP + 1)
+        if (card.shown.isEmpty()) return AnswerCard(Mood.GOOD, label = title, lines = listOf(c.getString(W.hudhud_attendance_none)), open = ScreenId.STAFF)
+        return AnswerCard(Mood.CALM, label = title, figure = n(card.days),
+            lines = parts(card.sum) + listOfNotNull(card.more.takeIf { it > 0 }?.let { c.getString(W.pdf_insp_and_more, it) }),
+            rows = card.shown.map { (p, k) -> Row(0, p.name, n(k.total), parts(k).joinToString(" · "), open = ScreenId.STAFF) },
+            open = ScreenId.STAFF)
+    }
+
+    private fun leaveWord(c: AnswerEnv, status: Int): String = c.getString(when (status) {
+        Payroll.ABSENT -> W.hudhud_leave_absent
+        Payroll.LEAVE -> W.hudhud_leave_paid
+        else -> W.staff_half
+    })
+
+    /**
+     * D62 "pichle mahine ki tankhwah" with nobody named (BC-700): every person on the staff list with that month's pay still due
+     * (Staff's own month rule, [Payroll.month]) and his monthly salary beside it — never only those still owed. The owner's alone.
+     */
+    suspend fun staffMonth(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
+        val title = heading(c, W.hudhud_t_salary, window ?: VoiceQuestion.Window.THIS_MONTH)
+        if (!staff()) return ownerExact(c, title)
+        val thisMonth = Payroll.monthRange(c.now())
+        val (from, to, days) = if (window == VoiceQuestion.Window.LAST_MONTH) Payroll.monthRange(thisMonth.first - 1) else thisMonth
+        val people = dao.staffCardsOnce().filter { it.isActive }.sortedBy { it.name }
+        if (people.isEmpty()) return AnswerCard(Mood.CALM, label = title, lines = listOf(c.getString(W.staff_none)), open = ScreenId.STAFF)
+        val marks = dao.observeAttendanceBetween(from, to).first()
+        val pays = dao.observeStaffPaymentsBetween(from, to).first()
+        val due = people.map { p ->
+            p to Payroll.month(p.monthlySalary, days, marks.filter { it.staffId == p.id }.map { it.status }, pays.filter { it.staffId == p.id }).due
+        }
+        return AnswerCard(Mood.CALM, label = title, figure = AnswerBook.money(due.sumOf { maxOf(it.second, 0.0) }),
+            rows = due.take(TOP * 2).map { (p, d) ->
+                Row(0, p.name, AnswerBook.money(d), c.getString(W.staff_salary_line, AnswerBook.money(p.monthlySalary)), open = ScreenId.STAFF)
+            }, open = ScreenId.STAFF, money = true)
+    }
+
+    /**
+     * D63 (BC-701): a cheque asked about, never marked. [Hudhud.ChequeAsk.VALID]: each pending cheque's date and whether it is still
+     * good — the date plus six calendar months ([HudhudRanks.validity]) — or, post-dated, the days until it can be deposited.
+     * [Hudhud.ChequeAsk.KIND]: only what the Cheques page recorded (received or given, number, bank, date, status). REPORTS like the
+     * Cheques page's amounts. Reads only.
+     */
+    suspend fun cheque(c: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Cheque, parties: List<PartyWithBalance>): AnswerCard {
+        val valid = ask.of == Hudhud.ChequeAsk.VALID
+        val title = c.getString(if (valid) W.hudhud_t_cheque_valid else W.hudhud_t_cheque_kind)
+        if (!reports()) return ownerOnly(c, title)
+        // Two of the book could be meant ("Ahmad" and "Ahmad Ali"): both men's cheques are listed, each row with its name, and the
+        // heading names nobody (never the first one taken as him).
+        val name = if (ask.ids.size == 1) parties.firstOrNull { it.id == ask.ids.first() }?.name else null
+        val all = dao.observeCheques().first().filter { ask.ids.isEmpty() || it.partyId in ask.ids }
+        val list = (if (valid) all.filter { it.status == ChequeStatus.PENDING } else all).sortedBy { it.dueDate }
+        if (list.isEmpty()) {
+            val none = if (name != null) c.getString(W.hudhud_cheques_none_for, name) else c.getString(W.hudhud_cheques_none)
+            return AnswerCard(Mood.CALM, label = name?.let { "$it · $title" } ?: title, lines = listOf(none), open = ScreenId.CHEQUES)
+        }
+        val label = (name ?: list.first().partyName.takeIf { list.all { ch -> ch.partyId == list.first().partyId } })?.let { "$it · $title" } ?: title
+        if (!valid) {
+            val rows = AnswerRecordFacts.chequeRows(c, dao, list.take(TOP * 2), true).zip(list).map { (r, ch) ->
+                r.copy(sub = c.getString(if (ch.isReceived) W.cheque_received else W.cheque_issued) + " · " + (r.sub ?: ""))
+            }
+            return AnswerCard(Mood.CALM, label = label, figure = n(list.size), lines = listOf(c.getString(W.hudhud_cheque_kind_note)),
+                rows = rows, open = ScreenId.CHEQUES)
+        }
+        val now = c.now()
+        fun said(ch: ChequeWithParty): String {
+            val dated = Format.isolate(Format.dateOnly(ch.dueDate))
+            return when (val v = HudhudRanks.validity(ch.dueDate, now)) {
+                is HudhudRanks.Validity.Ahead -> c.getString(W.hudhud_cheque_ahead, dated, c.quantity(WP.radar_days, v.days, v.days))
+                is HudhudRanks.Validity.Good -> c.getString(W.hudhud_cheque_good, dated, Format.isolate(Format.dateOnly(v.until)))
+                is HudhudRanks.Validity.Stale -> c.getString(W.hudhud_cheque_stale, dated, Format.isolate(Format.dateOnly(v.since)))
+            }
+        }
+        val stale = list.count { HudhudRanks.validity(it.dueDate, now) is HudhudRanks.Validity.Stale }
+        if (list.size == 1) {
+            val ch = list.first()
+            return AnswerCard(if (stale > 0) Mood.CARE else Mood.CALM, label = label, figure = AnswerBook.money(ch.amount),
+                lines = listOf(said(ch), c.getString(W.hudhud_cheque_rule)), open = ScreenId.CHEQUES, money = true)
+        }
+        return AnswerCard(if (stale > 0) Mood.CARE else Mood.CALM, label = label, figure = n(list.size),
+            lines = listOf(c.getString(W.hudhud_cheque_rule)),
+            rows = list.take(TOP * 2).map { ch -> Row(ch.partyId, ch.partyName, AnswerBook.money(ch.amount), said(ch)) },
+            open = ScreenId.CHEQUES)
+    }
+
+    /**
+     * D58 (BC-702): a customer's limit weighed — his balance, his limit and the room left, his pace and promises (the Payment Radar's
+     * own reading), the highest balance he reached — then, for [Hudhud.LimitAsk.ADVICE], ONE light line from those figures only
+     * ([HudhudRanks.light]). Hudhud never changes a limit; the card says the change is the owner's, on the customer's page. REPORTS.
+     */
+    suspend fun limit(c: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Limit, parties: List<PartyWithBalance>): AnswerCard {
+        val title = c.getString(when (ask.of) {
+            Hudhud.LimitAsk.ROOM -> W.hudhud_t_limit_room
+            Hudhud.LimitAsk.ADVICE -> W.hudhud_t_limit_advice
+            Hudhud.LimitAsk.HABIT -> W.hudhud_t_habit
+        })
+        if (!reports()) return ownerOnly(c, title)
+        val found = ask.ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
+        if (found.isEmpty()) return AnswerBook.unknown(c)
+        if (found.size > 1) {
+            return AnswerCard(Mood.CALM, label = c.getString(W.hudhud_pick_party),
+                rows = found.map { Row(it.id, it.name, AnswerBook.money(abs(it.balance)), AnswerBook.side(c, it.balance), ask = Hudhud.Ask.Limit(ask.of, listOf(it.id))) })
+        }
+        val p = found.first()
+        val label = p.name + " · " + title
+        val balance = c.getString(W.hudhud_credit_balance, AnswerBook.money(abs(p.balance)), AnswerBook.side(c, p.balance))
+        if (!p.isCustomer) {
+            return AnswerCard(Mood.CALM, label = label, figure = AnswerBook.money(abs(p.balance)),
+                lines = listOf(balance, c.getString(W.hudhud_radar_customers)), openParty = p.id, money = true)
+        }
+        val limit = dao.getParty(p.id)?.creditLimit?.takeIf { it > Money.halfCoin }
+        val room = HudhudRanks.room(limit, p.balance)
+        val limitLines = if (limit == null) listOf(c.getString(W.hudhud_limit_none), c.getString(W.hudhud_limit_set_offer)) else listOf(
+            line(c, W.credit_limit, AnswerBook.money(limit)),
+            if (room != null && room < -Money.halfCoin) c.getString(W.hudhud_limit_over, AnswerBook.money(-room))
+            else c.getString(W.hudhud_limit_room, AnswerBook.money(maxOf(room ?: 0.0, 0.0))))
+        if (ask.of == Hudhud.LimitAsk.ROOM) {
+            return AnswerCard(if (room != null && room < -Money.halfCoin) Mood.CARE else Mood.CALM, label = label,
+                figure = room?.let { AnswerBook.money(maxOf(it, 0.0)) }, lines = limitLines + balance, openParty = p.id, money = true)
+        }
+        // His habit: the Radar's own reading (only where the owner has it on), his promises, late now, the highest he owed.
+        val now = c.now()
+        val points = LedgerLines.of(dao, listOf(p.id))
+        val habit = mutableListOf<String>()
+        var typical: Int? = null
+        var shop: Int? = null
+        var kept = 0
+        var broken = 0
+        if (!c.radarOn()) habit += c.getString(W.radar_state_off) else {
+            val r = PaymentRadar.read(points, now, c.radarShopDays(dao), dao.getParty(p.id)?.harvestPromise, PromiseLog.of(dao.promiseLog(p.id)))
+            typical = r.typicalDays; shop = r.shopDays; kept = r.promisesKept; broken = r.promisesBroken
+            habit += r.typicalDays?.let { t ->
+                c.getString(W.radar_typical, c.quantity(WP.radar_days, t, t)) +
+                    (r.shopDays?.let { " · " + c.getString(W.radar_shop_typical, c.quantity(WP.radar_days, it, it)) } ?: "")
+            } ?: c.getString(W.radar_new)
+            habit += c.getString(W.hudhud_limit_promises, n(r.promisesKept), n(r.promisesBroken))
+        }
+        val promises = dao.observePromises().first().associate { it.partyId to it.due }
+        val paceOf = PaymentHabit.forAll(points, now)[p.id]
+        val lateNow = Money.isPositive(p.balance) && paceOf != null && FollowUpRank.lateCount(listOf(p), points, promises, now) > 0
+        habit += when {
+            lateNow && paceOf != null -> c.getString(W.hudhud_credit_late, c.quantity(WP.radar_days, paceOf.waitingDays, paceOf.waitingDays),
+                c.quantity(WP.radar_days, paceOf.typicalDays, paceOf.typicalDays))
+            else -> c.getString(W.hudhud_credit_not_late)
+        }
+        HudhudRanks.highestBalance(movesOf(points))?.let { habit += c.getString(W.hudhud_limit_highest, AnswerBook.money(it)) }
+        if (ask.of == Hudhud.LimitAsk.HABIT) {
+            return AnswerCard(Mood.CALM, label = label, figure = AnswerBook.money(abs(p.balance)), lines = listOf(balance) + habit,
+                openParty = p.id, money = true)
+        }
+        val light = c.getString(when (HudhudRanks.light(typical, shop, kept, broken, lateNow)) {
+            HudhudRanks.Light.GOOD -> W.hudhud_limit_light_good
+            HudhudRanks.Light.SLOWER -> W.hudhud_limit_light_slower
+            HudhudRanks.Light.CARE -> W.hudhud_limit_light_care
+            HudhudRanks.Light.NEW -> W.hudhud_limit_light_new
+        })
+        return AnswerCard(Mood.CALM, label = label, figure = AnswerBook.money(abs(p.balance)),
+            lines = listOf(balance) + limitLines + habit + light + c.getString(W.hudhud_limit_yours), openParty = p.id, money = true)
+    }
+
+    /**
+     * D60 (BC-703): the cheapest supplier. With an item: each supplier's last rate of it within [SupplierRates.FRESH_DAYS], cheapest
+     * first, with the date and the unit (another unit is another line, never compared). With none: how many items each supplier is
+     * cheapest on, then "which item?". Purchase rates are REPORTS (the Purchase rates page's gate). Reads only.
+     */
+    suspend fun cheapest(c: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Cheapest): AnswerCard {
+        val title = c.getString(W.hudhud_t_cheapest)
+        if (!reports()) return ownerOnly(c, title)
+        val now = c.now()
+        val fresh = SupplierRates.FRESH_DAYS
+        val all = dao.supplierRateLinesOnce().map {
+            HudhudRanks.RateLine(rateKey(it.productId, it.productName, it.unit), it.productName.trim(), it.unit?.trim()?.takeIf { u -> u.isNotEmpty() },
+                it.supplierId, it.supplierName, it.rate, it.billDate, it.billId)
+        }
+        val rule = c.getString(W.hudhud_cheapest_rule, n(fresh))
+        if (ask.goods.isEmpty()) {
+            val k = HudhudRanks.cheapestCounts(all, now, fresh)
+            if (k.counts.isEmpty()) return AnswerCard(Mood.CALM, label = title, lines = listOf(rule, c.getString(W.hudhud_cheapest_no_compare)), open = ScreenId.SUPPLIER_RATES)
+            return AnswerCard(Mood.CALM, label = title, figure = k.counts.first().first,
+                rows = k.counts.take(TOP * 2).map { (name, wins) -> Row(0, name, n(wins), c.getString(W.hudhud_cheapest_on)) },
+                lines = listOfNotNull(rule, k.single.takeIf { it > 0 }?.let { c.getString(W.hudhud_cheapest_single, n(it)) },
+                    c.getString(W.hudhud_cheapest_which)), open = ScreenId.SUPPLIER_RATES)
+        }
+        // The item's own lines, by its id or, for a line written by name only, by its name (the Goods card's own match).
+        val names = dao.productsOnce().filter { it.id in ask.goods }.map { it.name.trim().lowercase(Locale.ROOT) }.toSet()
+        val mine = all.filter { l -> productIdOf(l)?.let { it in ask.goods } ?: (l.itemName.lowercase(Locale.ROOT) in names) }
+        // By unit alone (wave 3, L4, BC-722): the id-keyed and the name-only lines of the item are one item; a cheapest is named
+        // only when one unit has fresh quotes (two units are never compared).
+        val quotes = HudhudRanks.quotesByUnit(mine, now, fresh)
+        val itemName = mine.firstOrNull()?.itemName
+        val label = itemName?.let { Format.isolate(it) + " · " + title } ?: title
+        if (quotes.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_rates_none), rule), open = ScreenId.SUPPLIER_RATES)
+        val best = HudhudRanks.cheapestOf(quotes)
+        val rows = quotes.flatMap { (key, q) ->
+            val unit = mine.firstOrNull { it.unit?.trim()?.lowercase(Locale.ROOT).orEmpty() == key }?.unit
+            q.take(TOP * 2).map { Row(0, it.supplierName, AnswerBook.money(it.rate), listOfNotNull(unit, dayOf(c, it.date)).joinToString(" · ")) }
+        }
+        return AnswerCard(Mood.CALM, label = label, figure = best?.supplierName, rows = rows, lines = listOf(rule), open = ScreenId.SUPPLIER_RATES, money = true)
+    }
+
+    /** A product and its unit as one item, as [SupplierRates] keys them: a bag and a kilo are never compared. */
+    private fun rateKey(productId: Long?, name: String, unit: String?): String =
+        (productId?.toString() ?: "n:" + name.trim().lowercase(Locale.ROOT)) + "|" + unit?.trim()?.lowercase(Locale.ROOT).orEmpty()
+
+    /** The product a rate line's key names, or null for a line written by name only. */
+    private fun productIdOf(l: HudhudRanks.RateLine): Long? = l.item.substringBefore('|').toLongOrNull()
 
     // ------------------------------------------------------------------------------------------------ the pages
 
@@ -1301,8 +1558,9 @@ object AnswerFacts {
             return AnswerCard(Mood.GOOD, label = label, lines = listOf(c.getString(W.hudhud_salary_none)), open = ScreenId.STAFF)
         }
         val total = due.sumOf { it.second }
+        // D62 (wave 2): each one's monthly salary beside what is still to pay him ("kitni tankhwah" lists each salary).
         return AnswerCard(Mood.CALM, label = label, figure = AnswerBook.money(total),
-            rows = due.take(TOP + 1).map { (s, d) -> Row(0, s.name, AnswerBook.money(d), null, open = ScreenId.STAFF) },
+            rows = due.take(TOP + 1).map { (s, d) -> Row(0, s.name, AnswerBook.money(d), c.getString(W.staff_salary_line, AnswerBook.money(s.monthlySalary)), open = ScreenId.STAFF) },
             open = ScreenId.STAFF, money = true)
     }
 

@@ -87,6 +87,12 @@ class HudhudCoordinatorTest {
         Triple(Hudhud.Ask.Trend(w), answered, Outcome.ACCEPT),
         Triple(Hudhud.Ask.Rank(VoiceQuestion.Rank(VoiceQuestion.RankBy.BEST)), answered, Outcome.ACCEPT),
         Triple(Hudhud.Ask.Tally(VoiceQuestion.Tally(VoiceQuestion.TallyOf.PESTICIDES)), answered, Outcome.ACCEPT),
+        // Wave 2 (4 Dec 2026): D63, D58, D60 answer; a limit not set and no two suppliers' rates are no record.
+        Triple(Hudhud.Ask.Cheque(Hudhud.ChequeAsk.VALID, listOf(1L)), answered, Outcome.ACCEPT),
+        Triple(Hudhud.Ask.Limit(Hudhud.LimitAsk.ROOM, listOf(1L)), card(W.hudhud_limit_none), Outcome.NO_DATA),
+        Triple(Hudhud.Ask.Limit(Hudhud.LimitAsk.ADVICE, listOf(1L)), answered, Outcome.ACCEPT),
+        Triple(Hudhud.Ask.Cheapest(), card(W.hudhud_cheapest_no_compare), Outcome.NO_DATA),
+        Triple(Hudhud.Ask.Cheapest(listOf(2L)), answered, Outcome.ACCEPT),
         Triple(Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE), answered, Outcome.ACCEPT),
         // Marhala 10: a customer's three facts, the share, the joke answer; more credit with nobody named asks whose.
         Triple(Hudhud.Ask.Advise(Hudhud.AdviseOf.MORE_CREDIT, listOf(1L)), answered, Outcome.ACCEPT),

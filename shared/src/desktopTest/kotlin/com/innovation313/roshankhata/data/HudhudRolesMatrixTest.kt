@@ -229,6 +229,12 @@ class HudhudRolesMatrixTest {
         a += Hudhud.Ask.Trend(VoiceQuestion.Window.THIS_MONTH)
         a += Hudhud.Ask.Rank(VoiceQuestion.Rank(VoiceQuestion.RankBy.BEST))
         a += Hudhud.Ask.Tally(VoiceQuestion.Tally(VoiceQuestion.TallyOf.CUSTOMERS_TO_GET))
+        // Wave 2 (4 Dec 2026): a threshold count, D63, D58, D60 — each REPORTS.
+        a += Hudhud.Ask.Tally(VoiceQuestion.Tally(VoiceQuestion.TallyOf.CUSTOMERS_TO_GET, 10_000.0))
+        Hudhud.ChequeAsk.values().forEach { a += Hudhud.Ask.Cheque(it, ali) }
+        Hudhud.LimitAsk.values().forEach { a += Hudhud.Ask.Limit(it, ali) }
+        a += Hudhud.Ask.Cheapest()
+        a += Hudhud.Ask.Cheapest(listOf(ids.urea))
         Hudhud.AdviseOf.values().forEach { a += Hudhud.Ask.Advise(it) }
         a += Hudhud.Ask.Took(ali, listOf(ids.urea))
         a += Hudhud.Ask.NoHistory

@@ -255,4 +255,188 @@ object HudhudRanks {
             "weedicides", "spray", "sprays", "dawai", "dawa", "zehar", "zeher", "keetnashak", "agrochemical", "agro chemical",
             "دوائی", "دوا", "زہر", "سپرے", "کیڑے مار", "दवाई", "दवा", "कीटनाशक", "स्प्रे", "ज़हर").map { VoiceQuestion.normalise(it) }
     }
+
+    // ------------------------------------------------------------------------------------------------ wave 2 (4 Dec 2026)
+
+    /**
+     * D61's threshold count ("kitne customers ka baqaya 10,000 se zyada hai", BC-696): the customers whose balance to get is over
+     * [amount] ([above]), or under it and above nothing — a count of people, never rupees. A balance exactly at the figure counts only
+     * when [inclusive] ("10,000 ya zyada", "5000 tak", wave 3, BC-710); "se zyada" / "se kam" leave it out.
+     */
+    fun overThreshold(balances: List<Double>, amount: Double, above: Boolean, inclusive: Boolean = false): Int =
+        balances.count { b ->
+            Money.isPositive(b) && when {
+                above && inclusive -> b > amount - Money.halfCoin
+                above -> b > amount + Money.halfCoin
+                inclusive -> b < amount + Money.halfCoin
+                else -> b < amount - Money.halfCoin
+            }
+        }
+
+    /**
+     * D62's leave split ("kitni chhuttiyan ki", BC-698): the Staff screen's marks over a span — absent (pay cut), paid leave (pay kept),
+     * half day — each apart, and the total of days not fully present. An unmarked day is present and is not counted.
+     */
+    data class Leaves(val absent: Int, val leave: Int, val half: Int) {
+        val total: Int get() = absent + leave + half
+    }
+
+    fun leaves(statuses: List<Int>, absentCode: Int, leaveCode: Int, halfCode: Int): Leaves =
+        Leaves(statuses.count { it == absentCode }, statuses.count { it == leaveCode }, statuses.count { it == halfCode })
+
+    /**
+     * D62's leave card with nobody named (wave 3, the C1 review's C4, BC-712): the big figure is the DAYS ("kitni chhuttiyan hui":
+     * "kul 4 din"), the sum over every person ([sum], split as one person's is), never the number of people; [shown] people with any day away, most days first, at most
+     * [top]; [more] the people left off the card (said on it, never dropped in silence).
+     */
+    data class LeaveCard<T>(val sum: Leaves, val shown: List<Pair<T, Leaves>>, val more: Int) {
+        val days: Int get() = sum.total
+    }
+
+    fun <T : Any> leaveCard(people: List<Pair<T, Leaves>>, top: Int): LeaveCard<T> {
+        val away = people.filter { it.second.total > 0 }.sortedByDescending { it.second.total }
+        val sum = Leaves(away.sumOf { it.second.absent }, away.sumOf { it.second.leave }, away.sumOf { it.second.half })
+        return LeaveCard(sum, away.take(top), maxOf(away.size - top, 0))
+    }
+
+    /**
+     * D63's stale rule (BC-701): a cheque can be deposited from the date written on it until six calendar months after it (State Bank
+     * of Pakistan, Guidelines for Clearing Operations, "Stale Instrument"). Six months are counted on the calendar, never as 180 days:
+     * 31 Aug runs to 28 Feb (29 in a leap year), the month's last day standing for a day it lacks.
+     */
+    sealed class Validity {
+        /** Post-dated: it can be deposited from [from], [days] calendar days from today. */
+        data class Ahead(val from: Long, val days: Int) : Validity()
+        /** Good to deposit until [until] (the last day; after it the bank may return it). */
+        data class Good(val until: Long) : Validity()
+        /** Six months passed: stale since [since] (the day after the last good day). */
+        data class Stale(val since: Long) : Validity()
+    }
+
+    fun validity(dated: Long, now: Long, tz: TimeZone = TimeZone.getDefault()): Validity {
+        val day = startOfDay(dated, tz)
+        val today = startOfDay(now, tz)
+        if (day > today) return Validity.Ahead(day, daysBetween(today, day, tz))
+        val staleFrom = Calendar.getInstance(tz).apply { timeInMillis = day; add(Calendar.MONTH, 6) }.timeInMillis
+        val lastGood = Calendar.getInstance(tz).apply { timeInMillis = staleFrom; add(Calendar.DAY_OF_MONTH, -1) }.timeInMillis
+        return if (today >= staleFrom) Validity.Stale(staleFrom) else Validity.Good(lastGood)
+    }
+
+    private fun startOfDay(t: Long, tz: TimeZone): Long = Calendar.getInstance(tz).apply {
+        timeInMillis = t
+        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    /** Whole calendar days from [from] to [to] (both a day's start), a clock change no matter. */
+    private fun daysBetween(from: Long, to: Long, tz: TimeZone): Int {
+        var n = 0
+        val c = Calendar.getInstance(tz).apply { timeInMillis = from }
+        while (c.timeInMillis < to && n < 100_000) { c.add(Calendar.DAY_OF_MONTH, 1); n++ }
+        return n
+    }
+
+    /**
+     * D58's highest balance (BC-702): the most he ever owed, the running balance over his own lines in time order (given adds, got
+     * takes off). A cash sale's two halves ([Move.pairedEntryId]) are left out: they meet at once and never were credit. Null with no line.
+     */
+    fun highestBalance(moves: List<Move>): Double? {
+        val rows = moves.filter { it.pairedEntryId == null }.sortedWith(compareBy<Move> { it.timestamp }.thenBy { it.id })
+        if (rows.isEmpty()) return null
+        var run = 0.0
+        var high = 0.0
+        for (m in rows) {
+            run += if (m.isGiven) m.amount else -m.amount
+            if (run > high) high = run
+        }
+        return high
+    }
+
+    /** D58's room left: the limit less what he owes now (what the shop owes him adds to it); null when no limit is set. */
+    fun room(limit: Double?, balance: Double): Double? = limit?.takeIf { it > Money.halfCoin }?.let { it - balance }
+
+    /**
+     * D58's light line, from his figures only, never a yes or a no (BC-702): [Light.GOOD] when his pace is known and no slower than
+     * the shop's, no promise broken more than kept and nothing late now; [Light.CARE] when he is late now, slower than twice the
+     * shop's pace, or broke more promises than he kept; [Light.SLOWER] when his pace is known and between the shop's and twice it
+     * (wave 3, the C1 review's M7, BC-711: "too little history" was said of a man whose pace IS known); [Light.NEW] only when there
+     * is too little history to say.
+     */
+    enum class Light { GOOD, SLOWER, CARE, NEW }
+
+    fun light(typicalDays: Int?, shopDays: Int?, kept: Int, broken: Int, lateNow: Boolean): Light = when {
+        lateNow || broken > kept || (typicalDays != null && shopDays != null && typicalDays > 2 * shopDays) -> Light.CARE
+        typicalDays == null -> Light.NEW
+        shopDays == null || typicalDays <= shopDays -> Light.GOOD
+        else -> Light.SLOWER
+    }
+
+    /**
+     * D60's rates (BC-703): one supplier's bill line of one item. [item] is the item's key in one unit (a bag and a kilo are two
+     * items: the caller makes the key of the product and its unit, as [SupplierRates] does).
+     */
+    data class RateLine(val item: String, val itemName: String, val unit: String?, val supplierId: Long, val supplierName: String,
+                        val rate: Double, val date: Long, val billId: Long = 0)
+
+    /** One supplier's last rate of an item. */
+    data class Quote(val supplierId: Long, val supplierName: String, val rate: Double, val date: Long)
+
+    /** Each supplier's last rate of one item within [freshDays] of [now], cheapest first (ties by the newer date). */
+    fun quotes(lines: List<RateLine>, now: Long, freshDays: Int): List<Quote> {
+        val cut = now - freshDays * DAY
+        return lines.filter { it.rate > 0.0 }
+            .groupBy { it.supplierId }.values
+            .map { g -> g.maxWith(compareBy<RateLine> { it.date }.thenBy { it.billId }) }
+            .filter { it.date >= cut }
+            .map { Quote(it.supplierId, it.supplierName, it.rate, it.date) }
+            .sortedWith(compareBy<Quote> { it.rate }.thenByDescending { it.date })
+    }
+
+    /**
+     * One item's quotes per unit (wave 3, the C1 review's L4, BC-722): the item's lines grouped by their unit alone — a line keyed by the
+     * product's id and one written by its name only are one item — each unit's [quotes]. [cheapestOf] names a cheapest only when one
+     * unit has fresh quotes: a bag and a kilo are never compared, so with two units no single cheapest is named.
+     */
+    fun quotesByUnit(lines: List<RateLine>, now: Long, freshDays: Int): Map<String, List<Quote>> =
+        lines.groupBy { it.unit?.trim()?.lowercase(Locale.ROOT).orEmpty() }
+            .mapValues { (_, g) -> quotes(g, now, freshDays) }.filterValues { it.isNotEmpty() }
+
+    fun cheapestOf(byUnit: Map<String, List<Quote>>): Quote? = byUnit.values.singleOrNull()?.firstOrNull()
+
+    /**
+     * The Goods card's cheapest and dearest (wave 3, the C1 review's L5, BC-723): the units are judged over the FRESH lines only (within
+     * [freshDays]); a stale line in another unit no longer hides the cheapest of fresh lines that share one unit. Empty when the fresh
+     * lines are in two units or more.
+     */
+    fun freshOneUnit(lines: List<RateLine>, now: Long, freshDays: Int): List<Quote> {
+        val cut = now - freshDays * DAY
+        val fresh = lines.filter { it.date >= cut && it.rate > 0.0 }
+        if (fresh.map { it.unit?.trim()?.lowercase(Locale.ROOT).orEmpty() }.distinct().size > 1) return emptyList()
+        return quotes(fresh, now, freshDays)
+    }
+
+    /**
+     * D60 with no item: per supplier, how many items it is cheapest on, comparing each supplier's last fresh rate of the same item in
+     * the same unit. Only items two or more suppliers quote are compared ([single] counts the others); a tie counts for each tied.
+     */
+    data class Cheapest(val counts: List<Pair<String, Int>>, val compared: Int, val single: Int)
+
+    fun cheapestCounts(lines: List<RateLine>, now: Long, freshDays: Int): Cheapest {
+        val wins = HashMap<Long, Int>()
+        val names = HashMap<Long, String>()
+        var compared = 0
+        var single = 0
+        for ((_, group) in lines.groupBy { it.item }) {
+            val q = quotes(group, now, freshDays)
+            if (q.size < 2) { if (q.size == 1) single++; continue }
+            compared++
+            val low = q.first().rate
+            q.filter { it.rate <= low + Money.halfCoin }.forEach { w ->
+                wins[w.supplierId] = (wins[w.supplierId] ?: 0) + 1
+                names[w.supplierId] = w.supplierName
+            }
+        }
+        val counts = wins.entries.sortedWith(compareByDescending<Map.Entry<Long, Int>> { it.value }.thenBy { names[it.key]?.lowercase(Locale.ROOT) })
+            .map { (names[it.key] ?: "") to it.value }
+        return Cheapest(counts, compared, single)
+    }
 }

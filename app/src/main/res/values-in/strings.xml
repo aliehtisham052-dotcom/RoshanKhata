@@ -5001,4 +5001,37 @@
     <string name="hudhud_tally_pesticides">Pestisida</string>
     <string name="hudhud_tally_no_category">Kategori tidak dicatat</string>
     <string name="hudhud_tally_unknown">Stok tidak diketahui (dua satuan)</string>
+    <!-- Hudhud wave 2 (4 Dec 2026): D61 threshold counts, D62 leave split, D63 cheque validity, D58 limit advice, D60 cheapest supplier -->
+    <string name="hudhud_tally_over">Pelanggan yang berutang lebih dari %1$s</string>
+    <string name="hudhud_tally_under">Pelanggan yang berutang kurang dari %1$s</string>
+    <string name="hudhud_tally_at_least">Pelanggan yang berutang %1$s atau lebih</string>
+    <string name="hudhud_tally_up_to">Pelanggan yang berutang hingga %1$s</string>
+    <string name="hudhud_leave_absent">Absen (gaji dipotong)</string>
+    <string name="hudhud_leave_paid">Cuti berbayar (gaji penuh)</string>
+    <string name="hudhud_t_cheque_valid">Apakah cek masih berlaku?</string>
+    <string name="hudhud_t_cheque_kind">Isi catatan cek</string>
+    <string name="hudhud_cheque_kind_note">Hanya yang ditulis di halaman Cek yang diketahui: diterima atau diberikan, nomor, bank, tanggal dan status.</string>
+    <string name="hudhud_cheque_ahead">Bertanggal %1$s: bisa disetor dalam %2$s</string>
+    <string name="hudhud_cheque_good">Bertanggal %1$s: bisa disetor sampai %2$s</string>
+    <string name="hudhud_cheque_stale">Bertanggal %1$s: enam bulan lewat pada %2$s, bank bisa menolaknya</string>
+    <string name="hudhud_cheque_rule">Cek berlaku enam bulan sejak tanggalnya (aturan cek kedaluwarsa State Bank of Pakistan).</string>
+    <string name="hudhud_t_limit_room">Kredit yang masih bisa diambilnya</string>
+    <string name="hudhud_t_limit_advice">Naikkan batas kreditnya?</string>
+    <string name="hudhud_t_habit">Kebiasaan bayarnya</string>
+    <string name="hudhud_limit_set_offer">Anda bisa menetapkan batas di halamannya.</string>
+    <string name="hudhud_limit_over">Melewati batas sebesar %1$s</string>
+    <string name="hudhud_limit_room">Sisa ruang: %1$s</string>
+    <string name="hudhud_limit_promises">Janji ditepati %1$s · diingkari %2$s</string>
+    <string name="hudhud_limit_highest">Utang tertinggi yang pernah ada: %1$s</string>
+    <string name="hudhud_limit_light_good">Polanya baik.</string>
+    <string name="hudhud_limit_light_care">Lebih baik berhati-hati.</string>
+    <string name="hudhud_limit_light_new">Riwayatnya belum cukup untuk menilai.</string>
+    <string name="hudhud_limit_light_slower">Dia membayar sedikit lebih lambat dari biasanya di toko; tetap awasi.</string>
+    <string name="hudhud_limit_yours">Batas itu Anda yang mengubah, di halamannya. Tidak ada yang diubah di sini.</string>
+    <string name="hudhud_t_cheapest">Pemasok termurah</string>
+    <string name="hudhud_cheapest_rule">Harga terakhir tiap pemasok dalam %1$s hari terakhir, hanya satuan yang sama.</string>
+    <string name="hudhud_cheapest_no_compare">Tidak ada barang dengan harga dari dua pemasok dalam waktu ini untuk dibandingkan.</string>
+    <string name="hudhud_cheapest_on">Barang yang termurah</string>
+    <string name="hudhud_cheapest_single">Harga dari satu pemasok saja: %1$s barang</string>
+    <string name="hudhud_cheapest_which">Barang mana yang saya periksa?</string>
 </resources>

@@ -5329,4 +5329,37 @@
     <string name="hudhud_tally_pesticides">المبيدات</string>
     <string name="hudhud_tally_no_category">لا فئة مسجلة</string>
     <string name="hudhud_tally_unknown">المخزون غير معروف (وحدتان)</string>
+    <!-- Hudhud wave 2 (4 Dec 2026): D61 threshold counts, D62 leave split, D63 cheque validity, D58 limit advice, D60 cheapest supplier -->
+    <string name="hudhud_tally_over">العملاء المدينون بأكثر من %1$s</string>
+    <string name="hudhud_tally_under">العملاء المدينون بأقل من %1$s</string>
+    <string name="hudhud_tally_at_least">العملاء المدينون بـ %1$s أو أكثر</string>
+    <string name="hudhud_tally_up_to">العملاء المدينون بما يصل إلى %1$s</string>
+    <string name="hudhud_leave_absent">غياب (يُخصم من الراتب)</string>
+    <string name="hudhud_leave_paid">إجازة مدفوعة (الراتب كامل)</string>
+    <string name="hudhud_t_cheque_valid">هل الشيك ما زال صالحًا؟</string>
+    <string name="hudhud_t_cheque_kind">ما يقوله سجل الشيك</string>
+    <string name="hudhud_cheque_kind_note">لا يُعرف إلا ما كُتب في صفحة الشيكات: مستلم أو مُعطى، الرقم، البنك، التاريخ والحالة.</string>
+    <string name="hudhud_cheque_ahead">تاريخه %1$s: يمكن إيداعه بعد %2$s</string>
+    <string name="hudhud_cheque_good">تاريخه %1$s: صالح للإيداع حتى %2$s</string>
+    <string name="hudhud_cheque_stale">تاريخه %1$s: مرّت ستة أشهر في %2$s، وقد يردّه البنك</string>
+    <string name="hudhud_cheque_rule">الشيك صالح ستة أشهر من تاريخه (قاعدة بنك باكستان المركزي للشيك القديم).</string>
+    <string name="hudhud_t_limit_room">كم يمكنه أن يأخذ دَينًا بعد</string>
+    <string name="hudhud_t_limit_advice">هل تُرفع حدّه الائتماني؟</string>
+    <string name="hudhud_t_habit">عادته في السداد</string>
+    <string name="hudhud_limit_set_offer">يمكنك وضع حدّ له في صفحته.</string>
+    <string name="hudhud_limit_over">فوق الحدّ بمقدار %1$s</string>
+    <string name="hudhud_limit_room">المتبقي من الحدّ: %1$s</string>
+    <string name="hudhud_limit_promises">وعود وُفّي بها %1$s · نُقضت %2$s</string>
+    <string name="hudhud_limit_highest">أعلى ما كان عليه: %1$s</string>
+    <string name="hudhud_limit_light_good">نمطه جيد.</string>
+    <string name="hudhud_limit_light_care">الحذر أفضل.</string>
+    <string name="hudhud_limit_light_new">السجل قليل لا يكفي للحكم بعد.</string>
+    <string name="hudhud_limit_light_slower">يدفع أبطأ قليلاً من المعتاد في المحل، تابِعه.</string>
+    <string name="hudhud_limit_yours">تغيير الحدّ قرارك، في صفحته. لم يُغيَّر شيء هنا.</string>
+    <string name="hudhud_t_cheapest">أرخص مورّد</string>
+    <string name="hudhud_cheapest_rule">آخر سعر لكل مورّد في آخر %1$s يومًا، بالوحدة نفسها فقط.</string>
+    <string name="hudhud_cheapest_no_compare">لا صنف له أسعار من مورّدَين في هذه المدة للمقارنة.</string>
+    <string name="hudhud_cheapest_on">الأصناف الأرخص فيها</string>
+    <string name="hudhud_cheapest_single">سعر مورّد واحد فقط: %1$s أصناف</string>
+    <string name="hudhud_cheapest_which">أيّ صنف أنظر فيه؟</string>
 </resources>

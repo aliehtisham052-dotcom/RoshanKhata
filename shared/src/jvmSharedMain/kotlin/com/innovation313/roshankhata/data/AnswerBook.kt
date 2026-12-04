@@ -236,10 +236,20 @@ object AnswerBook {
             // Round 4 (4 Dec 2026): the D57/D59 rankings (REPORTS) and the D61 counts (the customers' counts REPORTS, the goods' open).
             is Hudhud.Ask.Rank -> AnswerFacts.rank(context, dao, ask.q, ask.goods, parties)
             is Hudhud.Ask.Tally -> AnswerFacts.tally(context, dao, ask.q, ask.goods, parties)
+            // Wave 2 (4 Dec 2026): D63 cheque validity / kind, D58 limit room / advice / habit, D60 the cheapest supplier — REPORTS.
+            is Hudhud.Ask.Cheque -> AnswerFacts.cheque(context, dao, ask, parties)
+            is Hudhud.Ask.Limit -> AnswerFacts.limit(context, dao, ask, parties)
+            is Hudhud.Ask.Cheapest -> AnswerFacts.cheapest(context, dao, ask)
             Hudhud.Ask.NoHistory -> AnswerQ.noHistory(context)
             is Hudhud.Ask.Look -> look(context, ask.request)
             is Hudhud.Ask.LookDone -> lookDone(context, ask.made)
-            is Hudhud.Ask.Record -> AnswerRecordFacts.answer(context, dao, ask, parties)
+            // D62 (wave 2): days away over a span split absent / paid leave / half day, and a month's pay of everyone with nobody named.
+            is Hudhud.Ask.Record -> when {
+                ask.facet == Hudhud.RecordFacet.ATTENDANCE && ask.window != null && ask.window != VoiceQuestion.Window.TODAY &&
+                    ask.window != VoiceQuestion.Window.YESTERDAY -> AnswerFacts.leaves(context, dao, ask.ids, ask.window)
+                ask.facet == Hudhud.RecordFacet.STAFF_PAY && ask.ids.isEmpty() -> AnswerFacts.staffMonth(context, dao, ask.window)
+                else -> AnswerRecordFacts.answer(context, dao, ask, parties)
+            }
             // A span he cannot give: the card says so and offers the spans he can. A question about how the book stands
             // now that came with a span is answered as today, the card saying so first (15 Nov 2026).
             is Hudhud.Ask.SpanLimit -> spanLimit(context, ask)
@@ -1673,6 +1683,8 @@ object AnswerBook {
         is Hudhud.Ask.Now -> needsReports(a.ask)
         is Hudhud.Ask.OnDays -> a.of != Hudhud.DatedOf.PAID && a.of != Hudhud.DatedOf.TOOK
         is Hudhud.Ask.Compare, is Hudhud.Ask.Why, is Hudhud.Ask.Trend, is Hudhud.Ask.Advise, is Hudhud.Ask.Rank -> true
+        // Wave 2 (D46): a cheque's amount and date, a customer's limit and pace, suppliers' rates are shop figures.
+        is Hudhud.Ask.Cheque, is Hudhud.Ask.Limit, is Hudhud.Ask.Cheapest -> true
         // The customers' counts are the shop's (D46); the goods' counts are the Products page's, open to all.
         is Hudhud.Ask.Tally -> a.q.of == VoiceQuestion.TallyOf.CUSTOMERS_TO_GET || a.q.of == VoiceQuestion.TallyOf.CUSTOMERS_ZERO
         is Hudhud.Ask.Both -> needsReports(a.first) || needsReports(a.second)

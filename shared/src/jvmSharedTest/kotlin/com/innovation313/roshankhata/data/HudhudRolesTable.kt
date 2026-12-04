@@ -80,6 +80,9 @@ object HudhudRolesTable {
         "Took" to Row(Held.OPEN, why = "what one named customer took: his own Khata page, as Moved"),
         "Rank" to Row(Held.GATED, Gate.REPORTS, "D57/D59 rankings: each customer's sale value, credit and pace are shop figures (D46)"),
         "Tally" to Row(Held.FACETS, why = "D61: how many customers owe or are settled is REPORTS (D46); companies and pesticides open as the Products page"),
+        "Cheque" to Row(Held.GATED, Gate.REPORTS, "D63: a cheque's date, amount and how long it is good are the Cheques page's figures (D46)"),
+        "Limit" to Row(Held.GATED, Gate.REPORTS, "D58: a customer's limit, room, pace and promises are shop figures; a cashier sees only his balance (D46)"),
+        "Cheapest" to Row(Held.GATED, Gate.REPORTS, "D60: suppliers' rates are the Purchase rates page's (REPORTS)"),
         "NoHistory" to Row(Held.OPEN),
         "Knowledge" to Row(Held.OPEN, why = "a meaning or a formula from its source, a sum of the sentence's own figures, or a refusal: no book figure (Marhala 9)")
     )

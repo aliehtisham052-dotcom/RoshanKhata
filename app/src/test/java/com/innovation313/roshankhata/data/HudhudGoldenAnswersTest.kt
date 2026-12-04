@@ -305,6 +305,15 @@ internal object HudhudGoldenAsks {
         // 75-days-ago sale falls in or out of "the month before" by the date the test runs (CARE on 16 Nov, CALM on 2 Dec).
         for (w in WINDOWS - VoiceQuestion.Window.LAST_MONTH) a += Hudhud.Ask.Trend(w)
         Hudhud.AdviseOf.values().forEach { a += Hudhud.Ask.Advise(it) }
+        // Round 4 and wave 2 (4 Dec 2026): the D57/D59 rankings, the D61 counts, D63 cheques, D58 credit limit, D60 cheapest supplier.
+        VoiceQuestion.RankBy.values().forEach { a += Hudhud.Ask.Rank(VoiceQuestion.Rank(it), if (it == VoiceQuestion.RankBy.ONE_ITEM) listOf(ids.urea) else emptyList()) }
+        VoiceQuestion.TallyOf.values().forEach { a += Hudhud.Ask.Tally(VoiceQuestion.Tally(it), if (it == VoiceQuestion.TallyOf.COMPANIES) listOf(ids.urea) else emptyList()) }
+        a += Hudhud.Ask.Tally(VoiceQuestion.Tally(VoiceQuestion.TallyOf.CUSTOMERS_TO_GET, 10_000.0, true))
+        a += Hudhud.Ask.Tally(VoiceQuestion.Tally(VoiceQuestion.TallyOf.CUSTOMERS_TO_GET, 5_000.0, false))
+        Hudhud.ChequeAsk.values().forEach { a += Hudhud.Ask.Cheque(it, ali) }
+        Hudhud.LimitAsk.values().forEach { a += Hudhud.Ask.Limit(it, ali) }
+        a += Hudhud.Ask.Cheapest()
+        a += Hudhud.Ask.Cheapest(listOf(ids.urea))
         // Marhala 10 (26 Nov 2026): more credit for one customer — his three facts and the owner's decision (D8).
         a += Hudhud.Ask.Advise(Hudhud.AdviseOf.MORE_CREDIT, ali)
         // Two entries in one sentence: offered one at a time, nothing written.

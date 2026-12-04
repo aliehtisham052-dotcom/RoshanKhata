@@ -186,7 +186,8 @@ class VoiceQuestionWhoseDebtTest {
 
     @Test fun `how many people is a count, how much money is a figure`() {
         assertEquals(Ask.Count(Hudhud.Thing.CUSTOMERS), read("kitne customers hain"))
-        assertEquals(Ask.Count(Hudhud.Thing.CUSTOMERS), read("kitne customers ke zimme paise hain"))
+        // D61 (wave 2, BC-695): how many customers owe is the customers with a balance, never every customer (the count it was).
+        assertEquals(Ask.Tally(VoiceQuestion.Tally(VoiceQuestion.TallyOf.CUSTOMERS_TO_GET)), read("kitne customers ke zimme paise hain"))
         assertNull(VoiceQuestion.classify("kitne customers ke zimme paise hain"))
         assertTrue(VoiceQuestion.countsPeople(VoiceQuestion.normalise("kitne customers ke zimme paise hain")))
         // A count asked, and still never the shop's payables by the word "supplier".

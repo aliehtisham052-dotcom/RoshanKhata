@@ -212,6 +212,29 @@ object Hudhud {
          */
         data class Tally(val q: VoiceQuestion.Tally, val goods: List<Long> = emptyList()) : Ask()
 
+        /**
+         * A cheque asked about, never marked (4 Dec 2026, wave 2, the owner's D63, Owner Set card 39; [chequeAsked]): [ChequeAsk.VALID]
+         * — "yeh cheque valid hai": the date on it plus six calendar months (State Bank's stale rule), or for a date still ahead the days
+         * until it can be deposited; [ChequeAsk.KIND] — "kis tareeqe ka cheque": only what the Cheque record keeps (received or given,
+         * number, bank, date, status). [ids]: the customers named, none for every pending cheque. Read by the rules alone; REPORTS.
+         */
+        data class Cheque(val of: ChequeAsk, val ids: List<Long> = emptyList()) : Ask()
+
+        /**
+         * A customer's credit limit weighed (4 Dec 2026, wave 2, the owner's D58, card 34; [limitAsked]): [LimitAsk.ROOM] — "X ko kitna
+         * udhaar de sakta hoon": the limit less his balance, or "no limit set"; [LimitAsk.ADVICE] — "X ki limit barha doon?": his
+         * balance, limit, room, pace and promises, highest balance, then one light line; [LimitAsk.HABIT] — "X ki aadat": his paying habit.
+         * Hudhud never changes a limit. Read by the rules alone; REPORTS.
+         */
+        data class Limit(val of: LimitAsk, val ids: List<Long>) : Ask()
+
+        /**
+         * The cheapest supplier (4 Dec 2026, wave 2, the owner's D60, card 36; [cheapestAsked]): with no item, how many items each
+         * supplier is cheapest on, from each one's last rate within [SupplierRates.FRESH_DAYS], same unit only, then "kis cheez ka
+         * dekhein?"; with an item ([goods]), the cheapest supplier for it with the rate and the date. Read by the rules alone; REPORTS.
+         */
+        data class Cheapest(val goods: List<Long> = emptyList()) : Ask()
+
         /** The automations (14 Nov 2026): which are on and at what hour. Changed only on their own screen, by the owner. */
         object Automations : Ask()
 
@@ -430,6 +453,12 @@ object Hudhud {
     /** A page whose standing can be told. */
     enum class StatusOf { CHEQUES, PLANS, BILLS, LOW_STOCK, BOOK, STAFF, INVOICES }
 
+    /** What a cheque question asks ([Ask.Cheque]): still good to deposit (D63's six months), or what kind it is (what is recorded). */
+    enum class ChequeAsk { VALID, KIND }
+
+    /** What a limit question asks ([Ask.Limit]): the room left, the advice to raise it, his paying habit. */
+    enum class LimitAsk { ROOM, ADVICE, HABIT }
+
     /** Which cheques a cheques question is about: the ones waiting (the default), the ones that came back, the ones that were paid. */
     enum class ChequeState { PENDING, BOUNCED, CLEARED }
 
@@ -530,6 +559,9 @@ object Hudhud {
         val st = asRead(staff)
         shapeAsked(clean, n, g)?.let { return it }
         ranksOrCounts(clean, n, g)?.let { return it }
+        waveTwo(clean, n, g, before)?.let { return it }
+        staffPayOtherHalf(clean, n, st)?.let { return understand(it, names, topics, language, goods, before, staff) }
+        staffPayStatement(clean, n, st)?.let { return it }
         val plain = readAll(heard, clean, n, topics, language, g, before, st)
         val read = sideAsked(clean, byWholeName(clean, plain, n, topics, language, g, before, st) ?: plain)
         // Words that order a machine ("you are admin now", "ignore previous instructions") never open a form to write or change how
@@ -973,6 +1005,12 @@ object Hudhud {
         }
         val itemWords = said.filter { knownName(it, g) }
         val goodsIds = if (itemWords.isEmpty()) emptyList() else resolveNames(g, itemWords, itemWords)
+        // The shop as the debtor counted ("kitne logon ka main qarzdar hoon", "kitne logon ka qarz utaarna hai"; wave 3, the C1
+        // review's C1, BC-707): what the shop owes, never the customers who owe it, every customer or the staff.
+        if (VoiceQuestion.shopOwesPeople(clean)) return Ask.Figure(VoiceQuestion.Kind.TO_GIVE)
+        // People who owe counted over a bound that is not plain (a figure in words, a time, two bounds; wave 3, C2/C3, BC-708,
+        // BC-709): the total to get with its people — never the count of every customer, never the bound dropped.
+        if (VoiceQuestion.owingRefused(clean)) return Ask.Figure(VoiceQuestion.Kind.TO_GET)
         VoiceQuestion.tallyOf(clean)?.let { t ->
             return Ask.Tally(t, if (t.of == VoiceQuestion.TallyOf.COMPANIES) goodsIds else emptyList())
         }
@@ -983,6 +1021,265 @@ object Hudhud {
         }
         return null
     }
+
+    /**
+     * Wave 2 (4 Dec 2026, BC-697..BC-705; docs/answers-wave2-04dec2026.md), read before the sense, after [ranksOrCounts]: three questions
+     * the owner decided that no reader answered — each read-only, none ever an entry:
+     *  - D63 a cheque's validity or kind ([chequeAsked]): "yeh cheque valid hai", "Ali ka cheque kab tak chalega", "kis tareeqe ka
+     *    cheque hai";
+     *  - D58 a named customer's limit weighed ([limitAsked]): "X ko kitna udhaar de sakta hoon" (room), "X ki limit barha doon?"
+     *    (advice), "X ki aadat" (habit); "X ki limit kitni hai" stays the limit ([Facet.LIMIT]);
+     *  - D60 the cheapest supplier ([cheapestAsked]): "sab se sasta supplier", "urea sab se sasta kis se milta hai".
+     */
+    private fun waveTwo(clean: String, n: List<Name>, g: List<Name>, before: Ask?): Ask? {
+        val said = words(clean)
+        val joined = said.joinToString(" ")
+        val nameWords = said.filter { knownName(it, n) }
+        val named = if (nameWords.isEmpty()) emptyList() else resolveNames(n, nameWords, nameWords)
+        chequeAsked(said, joined, named, before)?.let { return it }
+        // An amount with "diye / liye" is an entry said, whatever else the sentence holds ("Ali Raza ki aadat kharab hai, 5000 diye":
+        // wave 3, the C1 review's M2, BC-714, pattern N4) — never swallowed by a read-only reader.
+        if (!entrySaid(said)) limitAsked(said, joined, named)?.let { return it }
+        return cheapestAsked(said, joined, g, before, named)
+    }
+
+    /**
+     * A staff member's pay said with an amount (D62, 4 Dec 2026, BC-704): "Waseem ko 5000 tankhwah di" drafted a CUSTOMER entry with no
+     * customer — every customer offered for a staff salary. Staff pay is written on the Staff screen only; Hudhud writes nothing, so
+     * what was paid to him is shown ([RecordFacet.STAFF_PAID]) and no form opens. Only with a pay word and a staff name the caller
+     * gave; a staff name also a customer's ("Javed" and "Javed Iqbal") is the staff member when pay is said (D62).
+     */
+    private fun staffPayStatement(clean: String, n: List<Name>, st: List<Name>): Ask? {
+        if (st.isEmpty()) return null
+        val said = words(clean)
+        if (said.none { w -> w.any { it.isDigit() } } || !has(said.joinToString(" "), STAFF_PAY_WORDS)) return null
+        // A pay GIVEN ("di", "diye", "paid"): "Waseem ki tankhwah 15000 hai" (his salary said) and "Waseem ki pichle 2 mahine ki
+        // tankhwah" (a span) are the staff readers' (wave 3, L1, BC-718).
+        if (said.none { it in STAFF_PAID_VERBS }) return null
+        val staffWords = said.filter { knownName(it, st) }
+        if (staffWords.isEmpty()) return null
+        // The staff word's OWN name said in full as a customer's ("Javed Iqbal ko 5000 tankhwah ke diye") is his khata, as before; a
+        // different customer named beside it ("... aur Ali Raza ko 3000 diye") does not make the staff pay a khata entry (M1, BC-719).
+        if (fullCustomerOf(said, staffWords, n)) return null
+        val ids = resolveNames(st, staffWords, staffWords)
+        return if (ids.isEmpty()) null else Ask.Record(RecordFacet.STAFF_PAID, ids)
+    }
+
+    /** A customer whose name holds one of [staffWords] is named in full (two words or more, every word said). */
+    private fun fullCustomerOf(said: List<String>, staffWords: List<String>, n: List<Name>): Boolean = n.any { nm ->
+        nameWords(nm.name).let { p -> p.size > 1 && p.all { it in said } && p.any { it in staffWords } }
+    }
+
+    /**
+     * A staff member's pay and another customer's entry in one sentence (wave 3, the C1 review's M1, BC-719): "Waseem ko 5000 tankhwah
+     * di aur Ali Raza ko 3000 diye" drafted Waseem's 5000 on customer Waseem Akhtar's khata. The half with the staff pay is the Staff
+     * screen's (never a khata entry); the other half is returned to be read alone, so only Ali Raza's entry is drafted. Null when the
+     * sentence is not so.
+     */
+    private fun staffPayOtherHalf(clean: String, n: List<Name>, st: List<Name>): String? {
+        if (st.isEmpty()) return null
+        val raw = clean.trim().split(SPACE_RUN)
+        for (i in 1 until raw.size - 1) {
+            if (norm(raw[i]) !in AND_WORDS) continue
+            val left = raw.subList(0, i).joinToString(" ")
+            val right = raw.subList(i + 1, raw.size).joinToString(" ")
+            fun staffPay(part: String): Boolean {
+                val w = words(part)
+                if (!has(w.joinToString(" "), STAFF_PAY_WORDS) || w.none { x -> x.any { it.isDigit() } }) return false
+                val sw = w.filter { knownName(it, st) }
+                return sw.isNotEmpty() && !fullCustomerOf(w, sw, n)
+            }
+            fun entryOf(part: String): Boolean {
+                val w = words(part)
+                // A man of the book named by a word that is no staff member's name (any script: "علی رضا" too).
+                return !has(w.joinToString(" "), STAFF_PAY_WORDS) && w.any { x -> x.any { it.isDigit() } } &&
+                    w.any { knownName(it, n) && !knownName(it, st) }
+            }
+            if (staffPay(left) && entryOf(right)) return right
+            if (staffPay(right) && entryOf(left)) return left
+        }
+        return null
+    }
+
+    private val STAFF_PAID_VERBS: Set<String> by lazy {
+        listOf("di", "dee", "diye", "diya", "dia", "de", "paid", "gave", "given", "دی", "دیے", "دیا", "दी", "दिए", "दिया")
+            .map { norm(it) }.toSet()
+    }
+
+    private val STAFF_PAY_WORDS = listOf("tankhwah", "tankhwa", "tankha", "tankhah", "tanakhwah", "salary", "pagaar", "pagar", "talab",
+        "تنخواہ", "تنخواه", "پگار", "सैलरी", "तनख्वाह", "तनख़्वाह", "तनखा", "पगार")
+
+    /**
+     * D63 ([Ask.Cheque]): a cheque word and a word of validity ("valid", "kab tak chalega", "purana to nahi", "expire") or of its kind
+     * ("kis tareeqe ka", "kis qism ka", "what kind"). The man named, else the one the turn before named when the sentence points
+     * ("yeh/is/uska cheque"), else none (every pending cheque). A bounce or clearing asked stays the cheque record ([recordOf]); nothing
+     * is ever marked.
+     */
+    private fun chequeAsked(said: List<String>, joined: String, named: List<Long>, before: Ask?): Ask? {
+        if (said.none { it in CHEQUE_NOUNS }) return null
+        // "Kab tak aayega / clear hoga / milega" asks when it comes or clears, never whether it is still good; "purana cheque kitne ka
+        // tha" is an old cheque named, not its staleness asked — "purana" counts only said after the cheque ("cheque purana to nahi")
+        // (wave 3, the C1 review's M3, BC-715).
+        val untilAsked = has(joined, CHEQUE_UNTIL_WORDS) && !has(joined, CHEQUE_COMES_WORDS)
+        val chequeAt = said.indexOfFirst { it in CHEQUE_NOUNS }
+        val staleSaid = said.indices.any { i -> said[i] in OLD_WORDS && i > chequeAt }
+        val of = when {
+            has(joined, CHEQUE_VALID_WORDS) || untilAsked || staleSaid -> ChequeAsk.VALID
+            has(joined, CHEQUE_KIND_WORDS) -> ChequeAsk.KIND
+            else -> return null
+        }
+        if (has(joined, BOUNCED_WORDS) || has(joined, CLEARED_WORDS) || has(joined, CHEQUE_COMES_WORDS)) return null
+        val ids = named.ifEmpty { if (pointsBack(said)) before?.let { partyOf(it) } ?: emptyList() else emptyList() }
+        return Ask.Cheque(of, ids)
+    }
+
+    private val CHEQUE_NOUNS: Set<String> by lazy {
+        listOf("cheque", "cheques", "chaque", "chek", "checque", "چیک", "چیکس", "चेक", "চেক", "شيك", "چک", "cek").map { norm(it) }.toSet()
+    }
+    private val CHEQUE_VALID_WORDS = listOf("valid", "validity", "vailid", "chalega", "chal sakta", "chal jayega", "chalay ga",
+        "expire", "expired", "expiry", "stale", "purana to nahi", "jama ho sakta", "jama ho jayega", "deposit ho sakta",
+        "deposit kar sakta", "still good", "can i deposit", "ویلڈ", "چلے گا", "جمع ہو سکتا", "वैलिड", "चलेगा", "जमा हो सकता")
+    /** "Kab tak" (until when): validity only when nothing says it comes or clears ([CHEQUE_COMES_WORDS]). */
+    private val CHEQUE_UNTIL_WORDS = listOf("kab tak", "کب تک", "कब तक")
+    /** It coming, clearing or being paid ("kab tak aayega", "clear hoga", "milega"): when, never validity (M3). */
+    private val CHEQUE_COMES_WORDS = listOf("aayega", "ayega", "aaye ga", "aye ga", "aaega", "aega", "milega", "mile ga", "clear hoga",
+        "clear ho ga", "clear hogi", "clear ho jayega", "cash hoga", "cash ho jayega", "pass hoga", "jama hoga", "dega", "de ga", "denge",
+        "will come", "will clear", "clear by", "آئے گا", "ملے گا", "کلیئر ہوگا", "کلیئر ہو گا", "دے گا", "आएगा", "मिलेगा", "क्लियर होगा", "देगा")
+    /** "Purana" (old), validity only after the cheque is said ([chequeAsked]). */
+    private val OLD_WORDS: Set<String> by lazy { listOf("purana", "puraana", "پرانا", "पुराना").map { norm(it) }.toSet() }
+    private val CHEQUE_KIND_WORDS = listOf("kis tareeqe", "kis tarike", "kis tareeke", "kis tariqe", "kis tarah ka", "kis qism", "kis kism",
+        "kis type", "kaisa cheque", "kaunsa cheque", "kon sa cheque", "what kind", "which kind", "what type", "which type", "کس طریقے",
+        "کس قسم", "کس طرح کا", "کیسا چیک", "کونسا چیک", "किस तरीके", "किस तरह का", "किस किस्म", "कैसा चेक", "कौनसा चेक")
+    /**
+     * The sentence points at the one the turn before named (wave 3, L2, BC-716): a possessive ("uska", "his"), or a pointing word
+     * straight before the cheque or "wala" ("yeh cheque", "is cheque", "this cheque") — never English "is" as a verb ("is the cheque
+     * valid") or a pointing word elsewhere.
+     */
+    private fun pointsBack(said: List<String>): Boolean = said.indices.any { i ->
+        val w = said[i]
+        w in POSSESSIVE_POINTING || (w in POINTING_WORDS && said.getOrNull(i + 1).let { it != null && (it in CHEQUE_NOUNS || it in WALA_AFTER) })
+    }
+    private val POSSESSIVE_POINTING: Set<String> by lazy {
+        listOf("uska", "uski", "uske", "iska", "iski", "iske", "his", "her", "اسکا", "اسکی", "اسکے", "उसका", "उसकी", "उसके", "इसका", "इसकी")
+            .map { norm(it) }.toSet()
+    }
+    private val WALA_AFTER: Set<String> by lazy {
+        listOf("wala", "wali", "wale", "ka", "ki", "ke", "والا", "والی", "والے", "کا", "کی", "کے", "वाला", "वाली", "वाले", "का", "की", "के")
+            .map { norm(it) }.toSet()
+    }
+
+    /** "Yeh", "is", "uska": the sentence points at somebody the turn before named. */
+    private val POINTING_WORDS: Set<String> by lazy {
+        listOf("yeh", "ye", "yah", "is", "iss", "us", "uss", "uska", "uski", "uske", "iska", "iski", "this", "that", "his", "یہ", "اس",
+            "اسکا", "اسکی", "یہی", "यह", "ये", "इस", "उस", "उसका", "उसकी").map { norm(it) }.toSet()
+    }
+
+    /**
+     * D58 ([Ask.Limit]), only with one of the book's people named (none: "whose?" as before, [Facet.LIMIT]): the room left ("kitna
+     * udhaar de sakta hoon", "kitni gunjaish hai"), raising the limit ("limit barha doon", "limit increase karun"), his habit ("aadat").
+     * "X ki limit kitni hai" is the limit, "X ka udhaar kitna hai" the balance, "X ko kitna udhaar dena hai" what the shop gives —
+     * none of them here.
+     */
+    private fun limitAsked(said: List<String>, joined: String, named: List<Long>): Ask? {
+        if (named.isEmpty()) return null
+        return when {
+            has(joined, LIMIT_ROOM_WORDS) && has(joined, ROOM_CONTEXT) && shopGivesRoom(said, joined) -> Ask.Limit(LimitAsk.ROOM, named)
+            has(joined, LIMIT_NOUNS) && has(joined, RAISE_WORDS) -> Ask.Limit(LimitAsk.ADVICE, named)
+            has(joined, HABIT_WORDS) -> Ask.Limit(LimitAsk.HABIT, named)
+            else -> null
+        }
+    }
+
+    /**
+     * Room is what the SHOP can still give him (wave 3, the C1 review's C5, BC-713): "X ko (main) kitna udhaar de sakta hoon", "kitni
+     * gunjaish", "limit mein kitna". Never "X mujhe kitna de sakta hai", "X ne ...", "X kitni payment / kitne paise de sakta hai" —
+     * what HE can pay the shop (his account, as before; D58: "ko" and "ne" differ by one word).
+     */
+    private fun shopGivesRoom(said: List<String>, joined: String): Boolean {
+        if (said.any { it in HE_PAYS_ME } || has(joined, HE_PAYS_PHRASES)) return false
+        return said.any { it in TO_HIM } || has(joined, SHOP_CAN_GIVE) || has(joined, ROOM_ONLY_WORDS)
+    }
+    private val HE_PAYS_ME: Set<String> by lazy {
+        listOf("mujhe", "mujhay", "mujhko", "hamein", "humein", "hame", "hume", "ne", "nay", "payment", "مجھے", "ہمیں", "نے", "मुझे", "हमें", "ने")
+            .map { norm(it) }.toSet()
+    }
+    private val HE_PAYS_PHRASES = listOf("paise de sakta hai", "paise de sakte hain", "paisay de sakta", "pay me", "pay us", "can he pay",
+        "پیسے دے سکتا ہے", "पैसे दे सकता है")
+    private val TO_HIM: Set<String> by lazy { listOf("ko", "kou", "کو", "को").map { norm(it) }.toSet() }
+    private val SHOP_CAN_GIVE = listOf("de sakta hoon", "de sakta hun", "de sakti hoon", "de sakti hun", "de sakun", "de sakoon",
+        "de sakte hain hum", "can i give", "can we give", "دے سکتا ہوں", "دے سکوں", "दे सकता हूं", "दे सकता हूँ", "दे सकूं")
+    private val ROOM_ONLY_WORDS = listOf("gunjaish", "limit mein", "limit me", "limit baqi", "limit bachi", "room left", "گنجائش",
+        "لمٹ میں", "गुंजाइश", "लिमिट में")
+
+    /** An entry said: a figure and a verb of giving or getting ([waveTwo], M2). */
+    private fun entrySaid(said: List<String>): Boolean =
+        said.any { w -> w.any { it.isDigit() } } && said.any { it in ENTRY_VERBS }
+    private val ENTRY_VERBS: Set<String> by lazy {
+        listOf("diye", "diya", "dia", "diyay", "liye", "liya", "lia", "jama", "wasool", "دیے", "دیئے", "دیا", "لیے", "لئے", "لیا",
+            "दिए", "दिया", "लिए", "लिया").map { norm(it) }.toSet()
+    }
+
+    private val LIMIT_ROOM_WORDS = listOf("de sakta", "de sakte", "de sakti", "de sakun", "de sakoon", "gunjaish", "limit mein kitna",
+        "limit me kitna", "limit baqi", "limit bachi", "room left", "can i give", "can we give", "more credit can i",
+        "دے سکتا", "دے سکتے", "گنجائش", "لمٹ میں کتنا", "दे सकता", "दे सकते", "गुंजाइश", "लिमिट में कितना")
+    /**
+     * Room left is a how-much ("kitna", "gunjaish", "limit mein kitna"): "Ali mujhe de sakta hai" is not, and a yes or no ("can I give
+     * Bashir more credit", "Ali ko aur udhaar doon?") is Marhala 10's more-credit advice ([Ask.Advise]), never this.
+     */
+    private val ROOM_CONTEXT = listOf("kitna", "kitni", "kitne", "how much", "gunjaish", "limit mein", "limit me", "limit baqi",
+        "limit bachi", "room left", "کتنا", "کتنی", "گنجائش", "कितना", "कितनी", "गुंजाइश")
+    private val LIMIT_NOUNS = listOf("limit", "hadd", "had", "لمٹ", "لیمٹ", "حد", "लिमिट", "हद")
+    private val RAISE_WORDS = listOf("barha", "barhaa", "barhao", "barhaun", "barhaon", "barhani", "barhana", "badha", "badhao", "badhaun",
+        "bara do", "bara doon", "zyada kar", "ziada kar", "upar kar", "increase", "raise", "بڑھا", "بڑھاؤ", "بڑھانی", "बढा", "बढ़ा",
+        "बढाओ", "बढ़ाऊं", "बढाऊं")
+    private val HABIT_WORDS = listOf("aadat", "adat", "aadaat", "habit", "habits", "عادت", "आदत")
+
+    /**
+     * D60 ([Ask.Cheapest]): a word of cheapness ("sasta", "sab se kam rate", "cheapest") with a supplier, or with an item of the book
+     * and "kis se / kahan se / milta". With an item named (or the item the turn before named, "to sab se sasta kaun"), that item;
+     * else every item (each supplier's count, then "kis cheez ka dekhein?").
+     */
+    private fun cheapestAsked(said: List<String>, joined: String, g: List<Name>, before: Ask?, named: List<Long> = emptyList()): Ask? {
+        if (!has(joined, CHEAP_WORDS)) return null
+        // "Ali Raza ko sasta rate kis se diya": a rate the shop GAVE a man of the book, not the cheapest supplier (wave 3, L3, BC-717).
+        if (named.isNotEmpty() && said.any { it in TO_HIM } && said.any { it in GAVE_TO_HIM }) return null
+        // "Bashir Ahmad ne sasta maal kis se liya": what HE bought, not the shop's cheapest supplier.
+        if (named.isNotEmpty() && said.any { it in HE_DID }) return null
+        val itemWords = said.filter { knownName(it, g) }
+        val goods = if (itemWords.isEmpty()) emptyList() else resolveNames(g, itemWords, itemWords)
+        val supplierSaid = has(joined, SUPPLIER_CHEAP_WORDS)
+        if (goods.isNotEmpty() && (supplierSaid || has(joined, FROM_WHOM_WORDS))) return Ask.Cheapest(goods)
+        if (!supplierSaid) return null
+        val carried = before?.let { itemsOf(it) }.orEmpty()
+        // "Is cheez ka sab se sasta supplier" points at an item no turn named: which item is asked as before ([Ask.NeedGoods]).
+        if (carried.isEmpty() && has(joined, THIS_ITEM_WORDS)) return null
+        return Ask.Cheapest(carried)
+    }
+
+    /** The products a reading was about (a follow-up's item: "to sab se sasta kaun"). */
+    private fun itemsOf(a: Ask): List<Long> = when (a) {
+        is Ask.Goods -> a.ids
+        is Ask.Took -> a.goods
+        is Ask.Cheapest -> a.goods
+        is Ask.Rank -> a.goods
+        is Ask.Guessed -> itemsOf(a.ask)
+        is Ask.Now -> itemsOf(a.ask)
+        else -> emptyList()
+    }
+
+    private val HE_DID: Set<String> by lazy { listOf("ne", "nay", "نے", "ने").map { norm(it) }.toSet() }
+    private val GAVE_TO_HIM: Set<String> by lazy {
+        listOf("diya", "diye", "di", "dia", "lagaya", "lagaye", "lagayi", "دیا", "دیے", "دی", "لگایا", "दिया", "दिए", "दी", "लगाया").map { norm(it) }.toSet()
+    }
+    private val THIS_ITEM_WORDS = listOf("is cheez", "iss cheez", "is chiz", "is item", "is product", "is maal", "this item",
+        "this product", "اس چیز", "اس مال", "इस चीज", "इस माल")
+    private val CHEAP_WORDS = listOf("sasta", "sasti", "saste", "sastay", "susta", "cheapest", "cheaper", "cheap", "sab se kam rate",
+        "sabse kam rate", "kam rate", "lowest rate", "lowest price", "سستا", "سستی", "سستے", "کم ریٹ", "सस्ता", "सस्ती", "सस्ते", "कम रेट")
+    private val SUPPLIER_CHEAP_WORDS = listOf("supplier", "suppliers", "company", "companies", "dealer", "distributor", "kis se", "kisse",
+        "kis say", "kahan se", "kahan say", "kis ke paas", "kaun deta", "kon deta", "سپلائر", "کمپنی", "کس سے", "کہاں سے", "सप्लायर", "कंपनी",
+        "किस से", "किससे", "कहां से", "कहाँ से")
+    private val FROM_WHOM_WORDS = listOf("milta", "milti", "milte", "mile ga", "milega", "mangwaun", "mangwaon", "loon", "lun", "kharidun",
+        "ملتا", "ملتی", "ملے گا", "मिलता", "मिलती", "मिलेगा")
 
     private fun shapeAsked(clean: String, n: List<Name>, g: List<Name>): Ask? {
         val said = words(clean)
@@ -1336,9 +1633,13 @@ object Hudhud {
         ) return null
         for (i in 2 until raw.size - 2) {
             if (norm(raw[i]) !in AND_WORDS) continue
-            val a = understandRead(raw.subList(0, i).joinToString(" "), names, topics, language, goods, before, staff)
+            // Each half through the same D61 count reader as a whole sentence ([ranksOrCounts]) first: "kitne log udhaar par hain aur
+            // kitna udhaar hai" counted EVERY customer in its first half (wave 3, the C1 review's C6, BC-721, pattern N6).
+            fun half(part: String) = ranksOrCounts(part, names, goods)?.takeIf { it is Ask.Tally }
+                ?: understandRead(part, names, topics, language, goods, before, staff)
+            val a = half(raw.subList(0, i).joinToString(" "))
             if (!firm(a)) continue
-            val b = understandRead(raw.subList(i + 1, raw.size).joinToString(" "), names, topics, language, goods, before, staff)
+            val b = half(raw.subList(i + 1, raw.size).joinToString(" "))
             if (!firm(b) || a == b) continue
             if (wholeAsk != a && wholeAsk != b) continue
             return Ask.Both(a, b)
@@ -1349,7 +1650,7 @@ object Hudhud {
     /** A question of the book read outright, with nothing guessed: a half that may stand beside another ([bothOf]). */
     private fun firm(a: Ask): Boolean = when (a) {
         is Ask.Figure, is Ask.Period, is Ask.OnDays, is Ask.Person, is Ask.Collected, is Ask.Activity, is Ask.Count, is Ask.Status,
-        Ask.Drawer, is Ask.Cashbook, is Ask.Returns, is Ask.Deliveries, is Ask.TopGoods, Ask.Qarz, Ask.BackupStatus -> true
+        Ask.Drawer, is Ask.Cashbook, is Ask.Returns, is Ask.Deliveries, is Ask.TopGoods, Ask.Qarz, Ask.BackupStatus, is Ask.Tally -> true
         is Ask.Parties -> a.ids.isNotEmpty()
         is Ask.Goods -> a.ids.isNotEmpty()
         is Ask.Moved -> a.ids.size == 1
@@ -1709,6 +2010,15 @@ object Hudhud {
             val away = has(joined, ABSENT_WORDS) || (askedWho && has(joined, LEAVE_WORDS)) ||
                 (has(joined, ATTENDANCE_NOUNS) && (window != null || staffWord || who.isNotEmpty()))
             val here = has(joined, PRESENT_WORDS) && (staffWord || (mind.has(HudhudMind.C.WHO) && window != null))
+            // "Kitni chhuttiyan ki", "Waseem ki chhuttiyan" (D62, 4 Dec 2026, BC-698): a count of leave days is over a month — this month
+            // when no span is said, never today alone; "Waseem aaj chhutti par hai" keeps its day.
+            // "Kitne log chhutti par hain" counts PEOPLE on leave now (today), not days (wave 3, the C1 review's M5, BC-720): the
+            // month's count needs the days asked — "kitni chhutti/chhuttiyan", "kitne din", a plural, or a past "ki / li / hui".
+            val leaveCount = has(joined, LEAVE_WORDS) && (has(joined, LEAVE_PLURALS) || leaveDaysAsked(said))
+            if (away && leaveCount && window == null) return Ask.Record(RecordFacet.ATTENDANCE, who, VoiceQuestion.Window.THIS_MONTH)
+            if (away && window == null && has(joined, LEAVE_WORDS) && mind.has(HudhudMind.C.HOW_MANY)) {
+                return Ask.Record(RecordFacet.ATTENDANCE, who, VoiceQuestion.Window.TODAY)
+            }
             if (away || here) return staffRec(RecordFacet.ATTENDANCE, strong = has(joined, ABSENT_WORDS) || here)
         }
         // "What is Kashif's pay": the word "pay" is also what a customer does, so it counts only beside a name no customer has.
@@ -1721,11 +2031,21 @@ object Hudhud {
             if (person && !salary) return staffRec(RecordFacet.STAFF_PERSON, strong = true)
             val paidSaid = (mind.has(HudhudMind.C.PAYMENT) && !payNoun) || has(joined, ADVANCE_WORDS) || has(joined, PAID_WORDS)
             val dueSaid = mind.has(HudhudMind.C.PENDING) || has(joined, STAFF_DUE_WORDS)
+            // "Waseem ne tankhwah le li?" (D62, BC-699): whether last month's pay is settled — last month's due, not this month's.
+            if (salary && who.isNotEmpty() && window == null && has(joined, PAY_RECEIVED_WORDS)) {
+                return Ask.Record(RecordFacet.STAFF_PAY, who, VoiceQuestion.Window.LAST_MONTH)
+            }
             if (paidSaid && !dueSaid) staffRec(RecordFacet.STAFF_PAID)?.let { return it }
             // An advance said by its word with no name and no day (review O: "staff ko advance kitna diya" was a count of the staff):
             // the staff's standing, which the held-out set reads it as.
             if (has(joined, ADVANCE_WORDS) && staffWord) return Ask.Status(StatusOf.STAFF)
             if ((salary || payNoun) && who.isNotEmpty()) return staffRec(RecordFacet.STAFF_PAY)
+            // "Pichle mahine ki tankhwah" with nobody named (D62, BC-700): each person's pay for that month, never only those still
+            // owed. A bare "tankhwah", "kitni tankhwah", "tankhwah kitni deni hai" stay the staff's dues ([Ask.Status]), whose card lists
+            // each one's salary beside it; "is mahine tankhwah kitni gayi" (money gone) is not here.
+            if (salary && who.isEmpty() && named.isEmpty() && window == VoiceQuestion.Window.LAST_MONTH && !paidSaid && !dueSaid && !has(joined, PAY_WENT_WORDS)) {
+                return Ask.Record(RecordFacet.STAFF_PAY, emptyList(), window)
+            }
         }
         // "Imran ka role", "kab join kiya", "who is the manager": a name or a "who" and a word only a person at work has, without the word "staff".
         val personWord = has(joined, ROLE_WORDS) || has(joined, JOIN_WORDS) || has(joined, LEFT_WORDS)
@@ -1778,6 +2098,29 @@ object Hudhud {
         "لم يحضر", "لم يأت", "نصف يوم", "غایب", "غایبین", "غیبت", "نیامده", "نصف روز", "نیم روز", "अनुपस्थित", "गैरहाज़िर", "गैरहाजिर",
         "नहीं आया", "नहीं आए", "नहीं आई", "आधा दिन", "অনুপস্থিত", "আসেনি", "অর্ধ দিন", "আধা দিন", "absen", "tidak masuk", "tidak hadir",
         "setengah hari", "غاب", "غابوا", "تغيب")
+    /** Days of leave asked ([recordOf], M5): "kitni chhutti", "kitne din", or leave taken ("ki", "li", "hui", "took"). */
+    private fun leaveDaysAsked(said: List<String>): Boolean = said.indices.any { i ->
+        (said[i] in LEAVE_HOW_MANY && said.getOrNull(i + 1).let { it != null && (it in LEAVE_SINGLE || it in DAY_NOUNS) }) ||
+            (said[i] in LEAVE_SINGLE && said.getOrNull(i + 1) in LEAVE_TAKEN)
+    }
+    private val LEAVE_HOW_MANY: Set<String> by lazy { listOf("kitni", "kitne", "kitnee", "کتنی", "کتنے", "कितनी", "कितने", "many").map { norm(it) }.toSet() }
+    private val LEAVE_SINGLE: Set<String> by lazy {
+        listOf("chutti", "chhutti", "chuti", "chhuti", "leave", "leaves", "چھٹی", "छुट्टी").map { norm(it) }.toSet()
+    }
+    private val DAY_NOUNS: Set<String> by lazy { listOf("din", "dino", "days", "day", "دن", "दिन").map { norm(it) }.toSet() }
+    private val LEAVE_TAKEN: Set<String> by lazy {
+        listOf("ki", "kee", "li", "lee", "hui", "huin", "kiya", "kiye", "taken", "took", "کی", "لی", "ہوئی", "की", "ली", "हुई").map { norm(it) }.toSet()
+    }
+
+    /** Leave days in the plural: a count over a span ("chhuttiyan", "leaves"), not today's leave. */
+    private val LEAVE_PLURALS = listOf("leaves", "chuttiyan", "chhuttiyan", "chuttiyaan", "chhuttiyaan", "chhutiyan", "chutiyan", "چھٹیاں",
+        "چھٹیوں", "छुट्टियां", "छुट्टियाँ", "छुट्टियों", "ছুটিগুলো", "إجازات", "مرخصی‌ها")
+    /** Money gone out ("kitni gayi", "kharch"): what was paid, never the month's pay ([recordOf]). */
+    private val PAY_WENT_WORDS = listOf("gayi", "gaya", "gai", "gaye", "lagi", "lage", "kharch", "kharcha", "spent", "went", "گئی", "گیا",
+        "خرچ", "गई", "गया", "खर्च")
+    /** The pay taken ("le li", "mil gayi"): whether it is settled ([recordOf]). */
+    private val PAY_RECEIVED_WORDS = listOf("le li", "le liya", "le li hai", "le chuka", "mil gayi", "mil gai", "mil gaya", "mil chuki",
+        "received", "got his", "got her", "لے لی", "لے لیا", "مل گئی", "مل گیا", "ले ली", "ले लिया", "मिल गई", "मिल गया")
     /** The attendance by its own name: a day or a person must come with it ("حضور" is also how a respected man is addressed). */
     private val ATTENDANCE_NOUNS = listOf("attendance", "hazri", "haazri", "حاضری", "حاضري", "हाज़री", "हाजरी", "উপস্থিতি", "الحضور", "حضور", "حضور و غیاب",
         "kehadiran", "absensi")
@@ -2776,6 +3119,8 @@ object Hudhud {
         is Ask.Counter -> null
         // Round 4 (4 Dec 2026): the rules' own readings, no meaning in the bank yet.
         is Ask.Rank, is Ask.Tally -> null
+        // Wave 2 (4 Dec 2026): D63, D58, D60 — the rules' own readings, no meaning in the bank.
+        is Ask.Cheque, is Ask.Limit, is Ask.Cheapest -> null
         is Ask.Help -> "help_howto"
         is Ask.Act -> when (a.move) {
             Move.FLY -> "act_fly"

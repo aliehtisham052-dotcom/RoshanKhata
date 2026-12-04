@@ -8,7 +8,7 @@ L005	Kis customer ka khata sab se purana hai?	Help:screen_aging|Figure:NOT_PAID|
 L006	Ali Raza ka aakhri hisaab kab hua tha?	Person
 L007	Kis ne 30 din se payment nahi di?	Figure:NOT_PAID
 L008	Mere total customers kitne hain?	Count:CUSTOMERS
-L009	Kitne customers ka baqaya 10,000 se zyada hai?	Figure:TO_GET
+L009	Kitne customers ka baqaya 10,000 se zyada hai?	Tally:CUSTOMERS_TO_GET:>10000
 L010	Ali Raza ne pichli dafa kitne diye the?	Person:LAST_PAYMENT|Moved
 L011	Naya customer kaise add karun?	Help:screen_khata
 L012	Ek customer ka khata band kaise karun?	Help:faq_delete|Help:screen_bin

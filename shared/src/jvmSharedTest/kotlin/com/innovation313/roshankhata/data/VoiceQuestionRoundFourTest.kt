@@ -162,9 +162,10 @@ class VoiceQuestionRoundFourTest {
 
     @Test fun `a sum, a dose or a payment is never a count`() {
         for (s in listOf("customers ke zimme kitne paise hain", "kitne customers ke zimme kitne paise hain", "company ko kitni payment ki",
-            "spray mein kitni dawai dalni hai", "ek acre mein kitni dawaiyan dalni hain", "supplier se kitne lene hain", "kitna udhaar hai",
-            "kitne log udhaar par hain"))
+            "spray mein kitni dawai dalni hai", "ek acre mein kitni dawaiyan dalni hain", "supplier se kitne lene hain", "kitna udhaar hai"))
             assertNull(s, VoiceQuestion.tallyOf(s))
+        // Wave 2 (D61, BC-695): people who owe, counted with no "wale" mark, are a count of people — never rupees.
+        assertEquals(VoiceQuestion.Tally(TallyOf.CUSTOMERS_TO_GET), VoiceQuestion.tallyOf("kitne log udhaar par hain"))
         // The decided readings stay (BC-622): a count asked of people with "zimme" is a count, money asked is money.
         assertNull(VoiceQuestion.classify("kitne customers ke zimme paise hain"))
         assertEquals(Kind.TO_GET, VoiceQuestion.classify("customers ke zimme kitne paise hain"))

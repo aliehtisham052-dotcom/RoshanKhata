@@ -5241,4 +5241,37 @@
     <string name="hudhud_tally_pesticides">Pesticides</string>
     <string name="hudhud_tally_no_category">No category written</string>
     <string name="hudhud_tally_unknown">Stock not known (two units)</string>
+    <!-- Hudhud wave 2 (4 Dec 2026): D61 threshold counts, D62 leave split, D63 cheque validity, D58 limit advice, D60 cheapest supplier -->
+    <string name="hudhud_tally_over">Customers who owe more than %1$s</string>
+    <string name="hudhud_tally_under">Customers who owe less than %1$s</string>
+    <string name="hudhud_tally_at_least">Customers who owe %1$s or more</string>
+    <string name="hudhud_tally_up_to">Customers who owe up to %1$s</string>
+    <string name="hudhud_leave_absent">Absent (pay cut)</string>
+    <string name="hudhud_leave_paid">Paid leave (pay kept)</string>
+    <string name="hudhud_t_cheque_valid">Is the cheque still good?</string>
+    <string name="hudhud_t_cheque_kind">What the cheque record says</string>
+    <string name="hudhud_cheque_kind_note">Only what was written on the Cheques page is known: received or given, number, bank, date and status.</string>
+    <string name="hudhud_cheque_ahead">Dated %1$s: it can be deposited in %2$s</string>
+    <string name="hudhud_cheque_good">Dated %1$s: good to deposit until %2$s</string>
+    <string name="hudhud_cheque_stale">Dated %1$s: six months passed on %2$s, the bank may return it</string>
+    <string name="hudhud_cheque_rule">A cheque is good for six months from its date (State Bank of Pakistan\'s stale cheque rule).</string>
+    <string name="hudhud_t_limit_room">Credit he can still take</string>
+    <string name="hudhud_t_limit_advice">Raise his credit limit?</string>
+    <string name="hudhud_t_habit">His paying habit</string>
+    <string name="hudhud_limit_set_offer">You can set one on his page.</string>
+    <string name="hudhud_limit_over">Over the limit by %1$s</string>
+    <string name="hudhud_limit_room">Room left: %1$s</string>
+    <string name="hudhud_limit_promises">Promises kept %1$s · broken %2$s</string>
+    <string name="hudhud_limit_highest">Highest he ever owed: %1$s</string>
+    <string name="hudhud_limit_light_good">His pattern looks good.</string>
+    <string name="hudhud_limit_light_care">Better to be careful.</string>
+    <string name="hudhud_limit_light_new">Too little history to judge yet.</string>
+    <string name="hudhud_limit_light_slower">He pays a little slower than the shop\'s usual; keep an eye on it.</string>
+    <string name="hudhud_limit_yours">The limit is yours to change, on his page. Nothing was changed here.</string>
+    <string name="hudhud_t_cheapest">Cheapest supplier</string>
+    <string name="hudhud_cheapest_rule">Each supplier\'s last rate in the last %1$s days, same unit only.</string>
+    <string name="hudhud_cheapest_no_compare">No item has rates from two suppliers in this time to compare.</string>
+    <string name="hudhud_cheapest_on">Items where cheapest</string>
+    <string name="hudhud_cheapest_single">Only one supplier\'s rate: %1$s items</string>
+    <string name="hudhud_cheapest_which">Which item should I check?</string>
 </resources>

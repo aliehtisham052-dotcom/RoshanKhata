@@ -348,7 +348,7 @@ K0345	Kis ka khata sab se bhaari hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figur
 K0346	Zyada udhaar wale customers ki list	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
 K0347	Kis par sab se zyada bharosa kiya hua hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
 K0348	Kis ka baqaya 10 hazaar se zyada hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
-K0349	Kitne logon ka baqaya 50 hazaar se upar hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
+K0349	Kitne logon ka baqaya 50 hazaar se upar hai	18	Tally:CUSTOMERS_TO_GET:>50000
 K0350	Sab se chhota baqaya kis ka hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
 K0351	Kis ka hisaab bilkul saaf hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
 K0352	Kis ka khata zero hai	18	Figure:WHO_OWES_MOST|Figure:TO_GET|Figure:NOT_PAID
@@ -534,7 +534,7 @@ K0531	Rate list WhatsApp par bhejo	27	NeedGoods|Goods|Help:screen_rates|Help:scr
 K0532	Pichli baar is cheez ka rate kya tha	27	NeedGoods|Goods|Help:screen_rates|Help:screen_purchase_rates|Help:screen_products|NeedName
 K0533	Qeemat kitni barhi	27	NeedGoods|Goods|Help:screen_rates|Help:screen_purchase_rates|Help:screen_products|NeedName
 K0534	Mehnga maal kaun sa hai	27	NeedGoods|Goods|Help:screen_rates|Help:screen_purchase_rates|Help:screen_products|NeedName
-K0535	Sasta maal kahan se milega	27	NeedGoods|Goods|Help:screen_rates|Help:screen_purchase_rates|Help:screen_products|NeedName
+K0535	Sasta maal kahan se milega	27	Cheapest|NeedGoods|Goods|Help:screen_rates|Help:screen_purchase_rates|Help:screen_products|NeedName
 K0536	Is item ka supplier ka rate batao	27	NeedGoods|Goods|Help:screen_rates|Help:screen_purchase_rates|Help:screen_products|NeedName
 K0537	Dono suppliers ka rate muqabla karo	27	NeedGoods|Goods|Help:screen_rates|Help:screen_purchase_rates|Help:screen_products|NeedName
 K0538	Kharid aur bikri ka farq kitna hai	27	NeedGoods|Goods|Help:screen_rates|Help:screen_purchase_rates|Help:screen_products|NeedName
@@ -848,7 +848,7 @@ K0845	Mulazim ka advance kitna hai	43	Status:STAFF|Count:STAFF|Help:intro_staff
 K0846	Naya mulazim add karna hai	43	Status:STAFF|Count:STAFF|Help:intro_staff
 K0847	Mulazim ka hisaab dikhao	43	Status:STAFF|Count:STAFF|Help:intro_staff
 K0848	Is mahine tankhwah kitni gayi	43	Status:STAFF|Count:STAFF|Help:intro_staff
-K0849	Mulazim ne kitni chhutti ki	43	Status:STAFF|Count:STAFF|Help:intro_staff
+K0849	Mulazim ne kitni chhutti ki	43	Record|Status:STAFF|Count:STAFF|Help:intro_staff
 K0850	Mulazim ko kya kya access hai	43	Status:STAFF|Count:STAFF|Help:intro_staff
 K0851	Mulazim ne kitni sale ki	43	Status:STAFF|Count:STAFF|Help:intro_staff
 K0852	Mulazim ki tankhwah likho	43	Status:STAFF|Count:STAFF|Help:intro_staff

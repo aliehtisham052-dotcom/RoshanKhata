@@ -16,7 +16,12 @@ object HudhudShown {
         is Hudhud.Ask.Count -> "Count:" + a.thing + ":" + a.window
         // Round 4 (4 Dec 2026): a ranking says its measure and days, a count its kind, so a gold row holds the meaning, not only the kind.
         is Hudhud.Ask.Rank -> "Rank:" + a.q.by + ":" + a.q.window
-        is Hudhud.Ask.Tally -> "Tally:" + a.q.of
+        // Wave 2 (4 Dec 2026): a threshold count says its side and figure ("Tally:CUSTOMERS_TO_GET:>10000"); none, as before.
+        is Hudhud.Ask.Tally -> "Tally:" + a.q.of + (a.q.amount?.let { ":" + (if (a.q.above) ">" else "<") + (if (a.q.inclusive) "=" else "") + it.toLong() } ?: "")
+        // Wave 2: D63 cheque validity / what is recorded, D58 limit room / advice / habit, D60 the cheapest supplier.
+        is Hudhud.Ask.Cheque -> "Cheque:" + a.of
+        is Hudhud.Ask.Limit -> "Limit:" + a.of
+        is Hudhud.Ask.Cheapest -> "Cheapest:" + (if (a.goods.isEmpty()) "ALL" else "ITEM")
         is Hudhud.Ask.Status -> "Status:" + a.of
         is Hudhud.Ask.Person -> "Person:" + a.facet
         is Hudhud.Ask.Goods -> "Goods:" + a.facet

@@ -5028,4 +5028,37 @@
     <string name="hudhud_tally_pesticides">دوائیاں (پیسٹی سائیڈ)</string>
     <string name="hudhud_tally_no_category">کیٹیگری درج نہیں</string>
     <string name="hudhud_tally_unknown">اسٹاک معلوم نہیں (دو یونٹ)</string>
+    <!-- Hudhud wave 2 (4 Dec 2026): D61 threshold counts, D62 leave split, D63 cheque validity, D58 limit advice, D60 cheapest supplier -->
+    <string name="hudhud_tally_over">جن گاہکوں پر %1$s سے زیادہ بقایا ہے</string>
+    <string name="hudhud_tally_under">جن گاہکوں پر %1$s سے کم بقایا ہے</string>
+    <string name="hudhud_tally_at_least">جن گاہکوں پر %1$s یا اس سے زیادہ بقایا ہے</string>
+    <string name="hudhud_tally_up_to">جن گاہکوں پر %1$s تک بقایا ہے</string>
+    <string name="hudhud_leave_absent">غیر حاضر (تنخواہ کٹی)</string>
+    <string name="hudhud_leave_paid">چھٹی (تنخواہ پوری)</string>
+    <string name="hudhud_t_cheque_valid">کیا چیک ابھی چل سکتا ہے؟</string>
+    <string name="hudhud_t_cheque_kind">چیک کے ریکارڈ میں کیا لکھا ہے</string>
+    <string name="hudhud_cheque_kind_note">صرف وہی معلوم ہے جو چیکس کے صفحے پر لکھا گیا: ملا یا دیا، نمبر، بینک، تاریخ اور حالت۔</string>
+    <string name="hudhud_cheque_ahead">تاریخ %1$s: %2$s بعد جمع ہو سکتا ہے</string>
+    <string name="hudhud_cheque_good">تاریخ %1$s: %2$s تک جمع ہو سکتا ہے</string>
+    <string name="hudhud_cheque_stale">تاریخ %1$s: %2$s کو چھ مہینے گزر گئے، بینک واپس کر سکتا ہے</string>
+    <string name="hudhud_cheque_rule">چیک اپنی تاریخ سے چھ مہینے تک چلتا ہے (اسٹیٹ بینک آف پاکستان کا پرانے چیک کا اصول)۔</string>
+    <string name="hudhud_t_limit_room">اور کتنا ادھار لے سکتا ہے</string>
+    <string name="hudhud_t_limit_advice">اس کی لمٹ بڑھائیں؟</string>
+    <string name="hudhud_t_habit">اس کی ادائیگی کی عادت</string>
+    <string name="hudhud_limit_set_offer">آپ اس کے صفحے پر لمٹ رکھ سکتے ہیں۔</string>
+    <string name="hudhud_limit_over">لمٹ سے %1$s زیادہ</string>
+    <string name="hudhud_limit_room">باقی گنجائش: %1$s</string>
+    <string name="hudhud_limit_promises">وعدے پورے %1$s · ٹوٹے %2$s</string>
+    <string name="hudhud_limit_highest">سب سے زیادہ بقایا جو رہا: %1$s</string>
+    <string name="hudhud_limit_light_good">اس کا پیٹرن اچھا ہے۔</string>
+    <string name="hudhud_limit_light_care">احتیاط بہتر ہے۔</string>
+    <string name="hudhud_limit_light_new">ابھی اتنا ریکارڈ نہیں کہ کچھ کہا جا سکے۔</string>
+    <string name="hudhud_limit_light_slower">دکان کے عام وقت سے تھوڑا دیر سے دیتا ہے، نظر رکھیں۔</string>
+    <string name="hudhud_limit_yours">لمٹ بدلنا آپ کا فیصلہ ہے، اس کے صفحے پر۔ یہاں کچھ نہیں بدلا گیا۔</string>
+    <string name="hudhud_t_cheapest">سب سے سستا سپلائر</string>
+    <string name="hudhud_cheapest_rule">ہر سپلائر کا آخری ریٹ، پچھلے %1$s دن میں، صرف ایک ہی یونٹ میں۔</string>
+    <string name="hudhud_cheapest_no_compare">ان دنوں میں کسی چیز کے دو سپلائرز کے ریٹ نہیں کہ مقابلہ ہو۔</string>
+    <string name="hudhud_cheapest_on">جن چیزوں میں سستا</string>
+    <string name="hudhud_cheapest_single">صرف ایک سپلائر کا ریٹ: %1$s چیزیں</string>
+    <string name="hudhud_cheapest_which">کس چیز کا دیکھیں؟</string>
 </resources>

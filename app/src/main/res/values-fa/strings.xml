@@ -5056,4 +5056,37 @@
     <string name="hudhud_tally_pesticides">سموم</string>
     <string name="hudhud_tally_no_category">دسته ثبت نشده</string>
     <string name="hudhud_tally_unknown">موجودی نامعلوم (دو واحد)</string>
+    <!-- Hudhud wave 2 (4 Dec 2026): D61 threshold counts, D62 leave split, D63 cheque validity, D58 limit advice, D60 cheapest supplier -->
+    <string name="hudhud_tally_over">مشتریانی که بیش از %1$s بدهکارند</string>
+    <string name="hudhud_tally_under">مشتریانی که کمتر از %1$s بدهکارند</string>
+    <string name="hudhud_tally_at_least">مشتریانی که %1$s یا بیشتر بدهکارند</string>
+    <string name="hudhud_tally_up_to">مشتریانی که تا %1$s بدهکارند</string>
+    <string name="hudhud_leave_absent">غیبت (کسر از حقوق)</string>
+    <string name="hudhud_leave_paid">مرخصی با حقوق (حقوق کامل)</string>
+    <string name="hudhud_t_cheque_valid">آیا چک هنوز معتبر است؟</string>
+    <string name="hudhud_t_cheque_kind">آنچه در سابقهٔ چک نوشته شده</string>
+    <string name="hudhud_cheque_kind_note">فقط آنچه در صفحهٔ چک‌ها نوشته شده معلوم است: دریافتی یا پرداختی، شماره، بانک، تاریخ و وضعیت.</string>
+    <string name="hudhud_cheque_ahead">تاریخ %1$s: پس از %2$s قابل واریز است</string>
+    <string name="hudhud_cheque_good">تاریخ %1$s: تا %2$s قابل واریز است</string>
+    <string name="hudhud_cheque_stale">تاریخ %1$s: در %2$s شش ماه گذشت، ممکن است بانک برگرداند</string>
+    <string name="hudhud_cheque_rule">چک تا شش ماه از تاریخش معتبر است (قاعدهٔ بانک دولتی پاکستان برای چک کهنه).</string>
+    <string name="hudhud_t_limit_room">چقدر دیگر می‌تواند نسیه بگیرد</string>
+    <string name="hudhud_t_limit_advice">سقف اعتبارش را بالا ببرم؟</string>
+    <string name="hudhud_t_habit">عادت پرداخت او</string>
+    <string name="hudhud_limit_set_offer">می‌توانید در صفحهٔ او سقفی بگذارید.</string>
+    <string name="hudhud_limit_over">%1$s بالاتر از سقف</string>
+    <string name="hudhud_limit_room">باقی‌مانده تا سقف: %1$s</string>
+    <string name="hudhud_limit_promises">قول‌های عمل‌شده %1$s · شکسته %2$s</string>
+    <string name="hudhud_limit_highest">بیشترین بدهی او: %1$s</string>
+    <string name="hudhud_limit_light_good">الگویش خوب است.</string>
+    <string name="hudhud_limit_light_care">احتیاط بهتر است.</string>
+    <string name="hudhud_limit_light_new">هنوز سابقه برای قضاوت کم است.</string>
+    <string name="hudhud_limit_light_slower">کمی دیرتر از معمول مغازه پرداخت می‌کند؛ مراقب باشید.</string>
+    <string name="hudhud_limit_yours">تغییر سقف تصمیم شماست، در صفحهٔ او. اینجا چیزی تغییر نکرد.</string>
+    <string name="hudhud_t_cheapest">ارزان‌ترین تأمین‌کننده</string>
+    <string name="hudhud_cheapest_rule">آخرین نرخ هر تأمین‌کننده در %1$s روز گذشته، فقط با یک واحد.</string>
+    <string name="hudhud_cheapest_no_compare">در این مدت هیچ کالایی نرخ دو تأمین‌کننده برای مقایسه ندارد.</string>
+    <string name="hudhud_cheapest_on">کالاهایی که ارزان‌تر است</string>
+    <string name="hudhud_cheapest_single">نرخ فقط یک تأمین‌کننده: %1$s کالا</string>
+    <string name="hudhud_cheapest_which">کدام کالا را ببینم؟</string>
 </resources>

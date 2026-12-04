@@ -1576,7 +1576,11 @@ object VoiceQuestion {
      */
     enum class TallyOf { CUSTOMERS_TO_GET, CUSTOMERS_ZERO, COMPANIES, PESTICIDES }
 
-    data class Tally(val of: TallyOf)
+    /**
+     * [amount]: a count of the customers whose balance to get is over it ([above]) or under it and above nothing (4 Dec 2026, wave 2,
+     * D61: "kitne customers ka baqaya 10,000 se zyada hai" is a number of people, never rupees); null counts every one with a balance.
+     */
+    data class Tally(val of: TallyOf, val amount: Double? = null, val above: Boolean = true, val inclusive: Boolean = false)
 
     /** The count [heard] asks, or null; a sum ("kitne paise", "kitna", "how much") is never a count. */
     fun tallyOf(heard: String): Tally? {
@@ -1587,6 +1591,7 @@ object VoiceQuestion {
         // A sum asked: "kitne paise", "kitni raqam", "kitna".
         if ((0 until w.size - 1).any { i -> w[i] in HOW_MANY_WORDS && w[i + 1] in SUM_WORDS } || w.any { it in HOW_MUCH_WORDS } ||
             " $t ".contains(" how much ")) return null
+        owingPeople(heard, t, w)?.let { return it }
         // "Kitni companiyon", "kitni dawaiyan": the count's word straight after "kitni" ("company ko kitni payment ki" is money;
         // "spray mein kitni dawai dalni hai" a dose, refused by the knowledge reader).
         fun countOf(list: List<String>) = (0 until w.size - 1).any { i -> w[i] in HOW_MANY_WORDS && saysAny(w[i + 1], list) } ||
@@ -1598,9 +1603,230 @@ object VoiceQuestion {
         val people = w.any { it in PEOPLE } || saysAny(t, BUYER_WORDS)
         if (!people || w.none { it in WALE }) return null
         if (saysAny(t, ZERO_WORDS)) return Tally(TallyOf.CUSTOMERS_ZERO)
-        if (w.any { it in UDHAAR } || saysAny(t, OWING_WORDS)) return Tally(TallyOf.CUSTOMERS_TO_GET)
+        if (w.any { it in UDHAAR } || saysAny(t, OWING_WORDS)) {
+            // "10,000 se zyada udhaar wale customer kitne hain": the figure is a threshold, never dropped; a figure with no "over" or
+            // "under" is not guessed (null: read as before).
+            if (!thresholdSure(heard)) return null
+            val th = thresholdOf(heard)
+            if (th == null && t.any { it.isDigit() }) return null
+            return Tally(TallyOf.CUSTOMERS_TO_GET, th?.amount, th?.above ?: true, th?.inclusive ?: false)
+        }
         return null
     }
+
+    /**
+     * People who owe the shop, counted with no "wale" mark (4 Dec 2026, wave 2, D61, BC-695): "kitne log udhaar par hain", "kitne
+     * customers ke zimme paise hain", "kitne logon ka baqaya hai", "kitne logon se lene hain", "how many customers owe me", in Urdu
+     * and Devanagari letters too — the customers with a balance to get, never rupees and never every customer. [t] is already
+     * [normalise]d and holds no sum ("kitne paise", "kitna", "how much": [tallyOf] stopped before).
+     *
+     * Only "kitne"/"how many" straight before a word of people (customers, log, bande; never a supplier — suppliers are counted apart,
+     * D61, and their side runs both ways), with a word that says they owe: "udhaar"/"qarz", "X ke zimme" (X owes, [zimmeOwes]),
+     * "baqaya", "owe", "se lene", "ne dene". Never when the shop owes them ("mere zimme", "ko dene", "ko paise dene"), nor a credit
+     * taken over days ("aaj kitne log udhaar le gaye": who took, not who owes; a span said is left as before), nor a figure with no
+     * "over" or "under" beside it.
+     */
+    private fun owingPeople(heard: String, t: String, w: List<String>): Tally? {
+        if (!owingShape(t, w)) return null
+        if (!thresholdSure(heard)) return null
+        val th = thresholdOf(heard)
+        if (th == null && (t.any { it.isDigit() } || windowOf(heard) != null)) return null
+        return Tally(TallyOf.CUSTOMERS_TO_GET, th?.amount, th?.above ?: true, th?.inclusive ?: false)
+    }
+
+    /**
+     * A count of the people who owe the shop whose threshold is not plain ([thresholdSure]: a figure in words, a time, two bounds,
+     * "between"; wave 3, BC-708, BC-709): the caller answers the total to get with its people (never a count of every customer, never
+     * a count with the bound dropped).
+     */
+    fun owingRefused(heard: String): Boolean {
+        val t = normalise(heard)
+        if (t.isEmpty()) return false
+        val w = t.split(' ')
+        if (w.none { it in HOW_MANY_WORDS }) return false
+        if ((0 until w.size - 1).any { i -> w[i] in HOW_MANY_WORDS && w[i + 1] in SUM_WORDS } || w.any { it in HOW_MUCH_WORDS } ||
+            " $t ".contains(" how much ")) return false
+        return owingShape(t, w) && !thresholdSure(heard)
+    }
+
+    /** The sentence counts people who owe the shop, a threshold aside ([owingPeople]). */
+    private fun owingShape(t: String, w: List<String>): Boolean {
+        val peopleAt = (0 until w.size - 1).firstOrNull { i -> w[i] in HOW_MANY_WORDS && w[i + 1] in PEOPLE } ?:
+            w.indices.firstOrNull { i -> w[i] == "many" && w.getOrNull(i - 1) == "how" && w.getOrNull(i + 1) in PEOPLE } ?: return false
+        if (w[peopleAt + 1] in SUPPLIER_PEOPLE || w.any { it in SUPPLIER_PEOPLE }) return false
+        // People as the ones given to ("kitne logon ko udhaar wapas dena hai"): the shop owes them, never they the shop (BC-706).
+        // ... unless the shop's credit stands lent to them ("kitne logon ko udhaar diya hua hai", "de rakha hai"): they owe (wave 3, L9,
+        // BC-724).
+        if (w.getOrNull(peopleAt + 2) in TO_MARKS && !(saysAny(t, LENT_OUT) && w.none { it in GIVE_DUE } && !saysAny(t, BACK))) return false
+        if (saysAny(t, SHOP_OWES_PEOPLE) || zimmeOwes(t) == Owes.SHOP) return false
+        // The shop as the debtor (wave 3, the C1 review's C1, BC-707): "kitne logon ka main qarzdar hoon", "how many people am I in
+        // debt to", "kitne logon ka udhaar dena / qarz utaarna / wapas karna hai" — the shop owes them, never they the shop.
+        if (shopIsDebtor(t, w, peopleAt)) return false
+        if (w.any { it in TOOK } || saysAny(t, BUYS) || saysAny(t, OWN_TAKING)) return false
+        return w.any { it in UDHAAR } || zimmeOwes(t) == Owes.OTHERS || saysAny(t, OWED_BY_PEOPLE)
+    }
+
+    /**
+     * "How many people does the shop owe", said as the shop being the debtor ([shopIsDebtor], wave 3, BC-707): "kitne logon ka main
+     * qarzdar hoon", "how many people am I in debt to", "kitne logon ka qarz utaarna hai". There is no count of the people the shop
+     * owes, so the caller answers the shop's figure to give (with whom it is owed to) — never the customers who owe the shop, never
+     * every customer or every staff member.
+     */
+    fun shopOwesPeople(heard: String): Boolean {
+        val t = normalise(heard)
+        val w = t.split(' ')
+        if (w.none { it in HOW_MANY_WORDS }) return false
+        val peopleAt = (0 until w.size - 1).firstOrNull { i -> w[i] in HOW_MANY_WORDS && w[i + 1] in PEOPLE } ?:
+            w.indices.firstOrNull { i -> w[i] == "many" && w.getOrNull(i - 1) == "how" && w.getOrNull(i + 1) in PEOPLE } ?: return false
+        return shopIsDebtor(t, w, peopleAt)
+    }
+
+    /**
+     * The shop owes the people counted ([owingPeople], wave 3, BC-707): "main / mein / hum ... qarzdar" or "I am / am I / are we in
+     * debt" (the shop is the debtor; "kitne log MERE qarzdar hain" stays they owe the shop), or a debt the shop pays back — "ka udhaar
+     * dena", "ka qarz utaarna / chukana / lautana / wapas karna / ada karna" — when the people are not the doer ("kitne logon NE qarz
+     * wapas karna hai": they pay it back, they owe).
+     */
+    private fun shopIsDebtor(t: String, w: List<String>, peopleAt: Int): Boolean {
+        val debtorAt = w.indices.filter { w[it] in DEBTOR_WORDS }
+        if (debtorAt.any { i -> w.getOrNull(i - 1) in SELF_WORDS || w.getOrNull(i - 2) in SELF_WORDS } ||
+            (debtorAt.isNotEmpty() && w.any { it in I_AM_WORDS })) return true
+        if (saysAny(t, SELF_IN_DEBT)) return true
+        val marker = w.getOrNull(peopleAt + 2)
+        if (marker in DOER_MARKS) return false
+        val after = w.drop(peopleAt + 2)
+        if (saysAny(after.joinToString(" "), PAYS_BACK)) return true
+        return marker in OF_MARKS && after.any { it in UDHAAR } && after.any { it in GIVE_DUE }
+    }
+
+    private val DEBTOR_WORDS: Set<String> by lazy {
+        listOf("qarzdar", "qarzdaar", "karzdar", "karzdaar", "qarazdar", "qarzdaar", "قرضدار", "قرض دار", "कर्जदार", "क़र्ज़दार", "कर्ज़दार")
+            .map { normalise(it) }.toSet()
+    }
+    /** "I", "we" said as the doer: "main/mein/mai/hum" (also Roman Urdu's "in" for "mein" is never in this list). */
+    private val SELF_WORDS: Set<String> by lazy {
+        listOf("main", "mein", "mai", "mae", "hum", "ham", "میں", "ہم", "मैं", "मै", "हम").map { normalise(it) }.toSet()
+    }
+    /** "I am" said by its verb: "hoon", "hun", "ہوں", "हूं". */
+    private val I_AM_WORDS: Set<String> by lazy { listOf("hoon", "hun", "hu", "hoo", "ہوں", "हूं", "हूँ", "हू").map { normalise(it) }.toSet() }
+    private val SELF_IN_DEBT = listOf("am i in debt", "i am in debt", "i'm in debt", "im in debt", "are we in debt", "we are in debt",
+        "we're in debt", "am i indebted", "i am indebted", "are we indebted", "should i pay back", "i have to pay back",
+        "i need to pay back", "i must repay", "do i have to repay")
+    /** The shop pays a debt back: "utaarna", "chukana", "lautana", "wapas karna", "ada karna". */
+    private val PAYS_BACK = listOf("utaarna", "utarna", "utaarni", "utarni", "utaarne", "utarne", "utaarna", "chukana", "chukani", "chukane",
+        "lautana", "lautani", "lautane", "wapas karna", "wapas karne", "wapas karni", "wapis karna", "wapis karne", "vapas karna",
+        "ada karna", "ada karne", "ada karni", "repay", "pay back",
+        "اتارنا", "اتارنی", "اتارنے", "چکانا", "چکانے", "لوٹانا", "واپس کرنا", "واپس کرنے", "ادا کرنا", "ادا کرنے",
+        "उतारना", "उतारने", "चुकाना", "चुकाने", "लौटाना", "लौटाने", "वापस करना", "वापस करने", "अदा करना", "अदा करने")
+    /** "Ne" after the people: they are the doer ([shopIsDebtor]). */
+    private val DOER_MARKS: Set<String> by lazy { listOf("ne", "nay", "نے", "ने").map { normalise(it) }.toSet() }
+    /** "Ka/ki/ke" after the people: their debt ([shopIsDebtor]). */
+    private val OF_MARKS: Set<String> by lazy { listOf("ka", "ki", "ke", "کا", "کی", "کے", "का", "की", "के").map { normalise(it) }.toSet() }
+    /** A debt still to give ("dena hai"): with "ka udhaar" the shop gives it back ([shopIsDebtor]). */
+    private val GIVE_DUE: Set<String> by lazy {
+        listOf("dena", "deni", "dene", "dain", "دینا", "دینی", "دینے", "देना", "देनी", "देने").map { normalise(it) }.toSet()
+    }
+
+    /**
+     * A threshold is read only when it is plain (wave 3, the C1 review's C2/C3, BC-708, BC-709): a side word ("se zyada", "over",
+     * "below") said with no figure in digits ("das hazaar se zyada": a figure in words), a figure followed by a time word ("over 30
+     * days", "more than 2 months": the age of a debt, never rupees), or a second bound ("10000 se upar aur 50000 se kam") — false, and
+     * the count is refused (read as before) rather than the threshold dropped or a day taken for rupees.
+     */
+    private fun thresholdSure(heard: String): Boolean {
+        val raw = Digits.toLatin(heard).lowercase(Locale.ROOT)
+        val t = normalise(raw)
+        // Only the phrases of a bound: a bare "upar" ("logon ke upar udhaar") or "zyada" is no threshold.
+        val sideSaid = saysAny(t, OVER_AFTER + UNDER_AFTER + INCLUSIVE_AFTER + SIDE_PHRASES)
+        val figures = THRESHOLD_FIGURE.findAll(raw).toList()
+        if (sideSaid && figures.isEmpty()) return false
+        if (figures.size > 1) return false
+        val m = figures.firstOrNull() ?: return true
+        val next = normalise(raw.substring(m.range.last + 1)).split(' ').firstOrNull { it.isNotEmpty() }
+        return next == null || next !in TIME_UNITS
+    }
+
+    private val SIDE_PHRASES = listOf("between", "beech", "darmiyan", "درمیان", "बीच", "above", "more than", "greater than", "less than", "fewer than", "below", "at least", "up to",
+        "upto", "at most", "kam se kam", "zyada se zyada", "کم سے کم", "زیادہ سے زیادہ", "कम से कम", "ज्यादा से ज्यादा")
+
+    /** Words of time after a figure: "30 days", "2 mahine", "1 saal" ([thresholdSure]). */
+    private val TIME_UNITS: Set<String> by lazy {
+        listOf("day", "days", "din", "dino", "dinon", "dinoon", "week", "weeks", "hafta", "hafte", "haftay", "hafton", "month", "months",
+            "mahina", "mahine", "mahinay", "mahinon", "maheene", "year", "years", "saal", "sal", "baras", "دن", "دنوں", "ہفتہ", "ہفتے",
+            "ہفتوں", "مہینہ", "مہینے", "مہینوں", "سال", "برس", "दिन", "दिनों", "हफ्ता", "हफ्ते", "हफ़्ते", "महीना", "महीने", "महीनों", "साल", "बरस")
+            .map { normalise(it) }.toSet()
+    }
+
+    /** The shop's credit standing lent ("diya hua", "de rakha"): a state, not a dealing over days ([owingPeople], L9). */
+    private val LENT_OUT = listOf("diya hua", "diye hue", "diya howa", "dia hua", "de rakha", "de rakhe", "de rakhi", "دیا ہوا", "دیے ہوئے",
+        "دے رکھا", "दिया हुआ", "दिए हुए", "दे रखा")
+
+    /** "Ko" after the people: they are given to ([owingPeople]). */
+    private val TO_MARKS: Set<String> by lazy { listOf("ko", "kou", "کو", "को").map { normalise(it) }.toSet() }
+
+    /** People words that are suppliers: never counted as customers who owe ([owingPeople]). */
+    private val SUPPLIER_PEOPLE: Set<String> by lazy {
+        listOf("supplier", "suppliers", "supplieron", "سپلائر", "سپلائرز", "सप्लायर", "सप्लायर्स").map { normalise(it) }.toSet()
+    }
+    /** The shop owes them: "logon ko dene hain", "mere zimme", "I owe". */
+    private val SHOP_OWES_PEOPLE = listOf("ko dene", "ko paise dene", "ko dena", "ko deni", "ko ada", "ko payment", "i owe", "we owe",
+        "کو دینے", "کو پیسے دینے", "کو دینا", "को देने", "को पैसे देने", "को देना")
+    /** Money the people hold of the shop's: a balance owed, to take from them, they to give. */
+    private val OWED_BY_PEOPLE = listOf("baqaya", "bakaya", "baqaaya", "ka baqi", "ki baqi", "ke baqi", "paise baqi", "owe", "owes",
+        "owing", "in debt", "debtor", "debtors", "qarzdar", "qarzdaar", "karzdar", "qarazdar", "قرضدار", "قرض دار", "कर्जदार", "क़र्ज़दार", "se lene", "se paise lene", "se lena", "se leni", "ne dene", "ne paise dene", "ne dena",
+        "بقایا", "کا باقی", "کے باقی", "سے لینے", "سے پیسے لینے", "نے دینے", "نے پیسے دینے",
+        "बकाया", "का बाकी", "के बाकी", "से लेने", "से पैसे लेने", "ने देने", "ने पैसे देने")
+    /** Credit being taken (a span's dealing, not a balance): "udhaar lete hain", "udhaar le gaye". */
+    private val OWN_TAKING = listOf("udhaar lete", "udhar lete", "udhaar le", "udhar le", "ادھار لیتے", "ادھار لے", "उधार लेते", "उधार ले")
+
+    /**
+     * A threshold said beside a count of people (4 Dec 2026, wave 2, D61, BC-696): "10,000 se zyada" (over), "5000 se kam" (under),
+     * "above 20000", "more than 20k", "١٠٠٠٠ سے زیادہ", "10 हज़ार से ज़्यादा"; [Threshold.inclusive] for "10000 ya zyada", "or more",
+     * "and above", "at least" (a balance of exactly the figure counts) and "5000 tak", "up to", "or less", "at most" (wave 3, BC-710).
+     * Null when no figure in digits has a direction beside it (never guessed). A figure said in words ("das hazar se oopar") is NOT read
+     * here: [thresholdSure] refuses the count instead, as it refuses a time ("over 30 days") or a second bound.
+     */
+    data class Threshold(val amount: Double, val above: Boolean, val inclusive: Boolean = false)
+
+    internal fun thresholdOf(heard: String): Threshold? {
+        val raw = Digits.toLatin(heard).lowercase(Locale.ROOT)
+        val m = THRESHOLD_FIGURE.find(raw) ?: return null
+        val base = m.groupValues[1].replace(",", "").toDoubleOrNull() ?: return null
+        val scale = when (normalise(m.groupValues[2])) {
+            "" -> 1.0
+            "k", "hazar", "hazaar", "hajar", "hazār", "thousand", "ہزار", "हजार" -> 1_000.0
+            "lakh", "lac", "lakhs", "لاکھ", "लाख" -> 100_000.0
+            else -> 1.0
+        }
+        val amount = base * scale
+        if (amount <= 0.0) return null
+        val before = normalise(raw.substring(0, m.range.first))
+        val after = normalise(raw.substring(m.range.last + 1))
+        fun ends(s: String, list: List<String>) = list.any { s == it || s.endsWith(" $it") }
+        fun starts(s: String, list: List<String>) = list.any { s == it || s.startsWith("$it ") }
+        return when {
+            starts(after, INCLUSIVE_AFTER) || ends(before, AT_LEAST_BEFORE) -> Threshold(amount, above = true, inclusive = true)
+            starts(after, AT_MOST_AFTER) || ends(before, AT_MOST_BEFORE) -> Threshold(amount, above = false, inclusive = true)
+            starts(after, OVER_AFTER) || ends(before, OVER_BEFORE) -> Threshold(amount, above = true)
+            starts(after, UNDER_AFTER) || ends(before, UNDER_BEFORE) -> Threshold(amount, above = false)
+            else -> null
+        }
+    }
+
+    private val THRESHOLD_FIGURE = Regex("(\\d[\\d,]*(?:\\.\\d+)?)\\s*(k|hazaar|hazar|hajar|thousand|lakhs|lakh|lac|ہزار|لاکھ|हज़ार|हजार|लाख)?(?![\\d])")
+    private val OVER_AFTER = listOf("se zyada", "se ziada", "se zayada", "se zaida", "se zyda", "se ziyada", "se jyada", "se upar",
+        "se oopar", "se uper", "se ooper", "se adhik", "se bara", "se barh", "سے زیادہ", "سے اوپر",
+        "سے بڑھ", "से ज्यादा", "से जयादा", "से अधिक", "से ऊपर", "से उपर")
+    private val OVER_BEFORE = listOf("above", "over", "more than", "greater than", "beyond", "exceeding", "upar", "zyada")
+    /** The figure itself counts ("10000 ya zyada", "or more", "and above", "plus"): over or at it ([Threshold.inclusive]). */
+    private val INCLUSIVE_AFTER = listOf("ya zyada", "ya ziada", "ya us se zyada", "ya is se zyada", "or more", "and above", "or above",
+        "and more", "plus", "ya upar", "ya us se upar", "یا زیادہ", "یا اس سے زیادہ", "या ज्यादा", "या उससे ज्यादा", "या अधिक")
+    private val AT_LEAST_BEFORE = listOf("at least", "atleast", "minimum", "kam se kam", "کم سے کم", "कम से कम")
+    private val UNDER_AFTER = listOf("se kam", "se kum", "se neeche", "se niche", "se nichay", "سے کم", "سے نیچے", "से कम", "से नीचे")
+    private val UNDER_BEFORE = listOf("below", "under", "less than", "fewer than")
+    /** Up to the figure, the figure counting ("5000 tak", "up to", "or less", "at most"): under or at it ([Threshold.inclusive]). */
+    private val AT_MOST_AFTER = listOf("tak", "takk", "ya kam", "ya us se kam", "or less", "and below", "or below", "تک", "یا کم", "तक", "या कम")
+    private val AT_MOST_BEFORE = listOf("upto", "up to", "at most", "atmost", "maximum", "zyada se zyada", "زیادہ سے زیادہ", "ज्यादा से ज्यादा")
 
     /** "Wale": the people marked by what follows ("udhaar wale customer"). */
     private val WALE: Set<String> by lazy {

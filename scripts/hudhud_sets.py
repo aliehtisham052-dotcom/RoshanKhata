@@ -231,6 +231,9 @@ class Engine:
         if head not in self.kinds:
             return f"'{head}' is not a kind of Hudhud.Ask"
         allowed = self.values.get(head, [])
+        # Wave 2 (4 Dec 2026): a threshold count is shown "Tally:CUSTOMERS_TO_GET:>10000" (over) or ":<5000" (under), HudhudShown.
+        if head == "Tally" and len(rest) == 2 and rest[0] in allowed[0] and re.fullmatch(r"[<>][0-9]+", rest[1]):
+            return None
         if len(rest) > len(allowed):
             return f"'{reading}' has more parts than a {head} reading has"
         for i, part in enumerate(rest):

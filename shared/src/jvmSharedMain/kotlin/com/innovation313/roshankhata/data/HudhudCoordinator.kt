@@ -53,7 +53,7 @@ object HudhudCoordinator {
         W.hudhud_activity_none, W.hudhud_batches_none, W.hudhud_buyers_none, W.hudhud_buyers_none_span,
         W.hudhud_cashbook_none, W.hudhud_cheques_none_for, W.hudhud_collected_none, W.hudhud_cost_none,
         W.hudhud_count_none, W.hudhud_counter_none, W.hudhud_cover_no_sales, W.hudhud_deliveries_none,
-        W.hudhud_limit_none, W.hudhud_no_payment, W.hudhud_no_phone, W.hudhud_none_yet, W.hudhud_note_none,
+        W.hudhud_limit_none, W.hudhud_cheapest_no_compare, W.hudhud_no_payment, W.hudhud_no_phone, W.hudhud_none_yet, W.hudhud_note_none,
         W.hudhud_note_nobody, W.hudhud_plan_none_for, W.hudhud_plans_closed_none, W.hudhud_price_none,
         W.hudhud_product_fields_none, W.hudhud_promise_none, W.hudhud_rates_none, W.hudhud_returns_none, W.hudhud_rank_none,
         W.hudhud_scheme_none, W.hudhud_sold_none, W.hudhud_staff_paid_none, W.hudhud_took_none, W.hudhud_took_none_span,
@@ -128,7 +128,10 @@ object HudhudCoordinator {
             is Hudhud.Ask.Cashbook, is Hudhud.Ask.Returns, is Hudhud.Ask.Counter, is Hudhud.Ask.Act, is Hudhud.Ask.Voice,
             is Hudhud.Ask.TopGoods, Hudhud.Ask.Qarz, Hudhud.Ask.Automations, is Hudhud.Ask.Paper, is Hudhud.Ask.Look,
             is Hudhud.Ask.LookDone, is Hudhud.Ask.OnDays, is Hudhud.Ask.Both, is Hudhud.Ask.Compare, is Hudhud.Ask.Why,
-            is Hudhud.Ask.Took, is Hudhud.Ask.Trend, is Hudhud.Ask.Rank, is Hudhud.Ask.Tally -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
+            is Hudhud.Ask.Took, is Hudhud.Ask.Trend, is Hudhud.Ask.Rank, is Hudhud.Ask.Tally,
+            is Hudhud.Ask.Cheque, is Hudhud.Ask.Limit -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
+            // The cheapest supplier with no item (D60) gives each supplier's count and then asks which item: an answer, not a question only.
+            is Hudhud.Ask.Cheapest -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
             // More credit with nobody named (Marhala 10): he asks whose, as for any fact of somebody's.
             is Hudhud.Ask.Advise -> if (ask.of == Hudhud.AdviseOf.MORE_CREDIT && ask.ids.isEmpty()) Verdict(Outcome.CLARIFY, "whose")
                 else byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }

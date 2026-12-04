@@ -83,7 +83,7 @@ ur-Latn	OK	aaj kya tareekh hai		Clock
 ur-Latn	OK	abhi kitne baje hain		Clock
 ur-Latn	OK	aaj kaun sa din hai		Clock
 ur-Latn	OK	kitne customer hain		Count:CUSTOMERS:null
-ur-Latn	OK	kitne log udhaar par hain		Figure:TO_GET
+ur-Latn	OK	kitne log udhaar par hain		Tally:CUSTOMERS_TO_GET
 ur-Latn	OK	kitne item hain dukaan mein		Count:PRODUCTS:null
 ur-Latn	OK	kitne cheque baqi hain		Status:CHEQUES
 ur-Latn	OK	kaun se cheque bounce hue		Status:CHEQUES

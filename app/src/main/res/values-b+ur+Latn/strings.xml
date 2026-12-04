@@ -5028,4 +5028,37 @@
     <string name="hudhud_tally_pesticides">Dawaiyan (pesticide)</string>
     <string name="hudhud_tally_no_category">Category darj nahi</string>
     <string name="hudhud_tally_unknown">Stock maloom nahi (do unit)</string>
+    <!-- Hudhud wave 2 (4 Dec 2026): D61 threshold counts, D62 leave split, D63 cheque validity, D58 limit advice, D60 cheapest supplier -->
+    <string name="hudhud_tally_over">Jin gahakon par %1$s se zyada baqaya hai</string>
+    <string name="hudhud_tally_under">Jin gahakon par %1$s se kam baqaya hai</string>
+    <string name="hudhud_tally_at_least">Jin gahakon par %1$s ya us se zyada baqaya hai</string>
+    <string name="hudhud_tally_up_to">Jin gahakon par %1$s tak baqaya hai</string>
+    <string name="hudhud_leave_absent">Ghair haazir (tankhwah kati)</string>
+    <string name="hudhud_leave_paid">Chhutti (tankhwah poori)</string>
+    <string name="hudhud_t_cheque_valid">Kya cheque abhi chal sakta hai?</string>
+    <string name="hudhud_t_cheque_kind">Cheque ke record mein kya likha hai</string>
+    <string name="hudhud_cheque_kind_note">Sirf wohi maloom hai jo Cheques page par likha gaya: mila ya diya, number, bank, tareekh aur halat.</string>
+    <string name="hudhud_cheque_ahead">Tareekh %1$s: %2$s baad jama ho sakta hai</string>
+    <string name="hudhud_cheque_good">Tareekh %1$s: %2$s tak jama ho sakta hai</string>
+    <string name="hudhud_cheque_stale">Tareekh %1$s: %2$s ko chhe mahine guzar gaye, bank wapas kar sakta hai</string>
+    <string name="hudhud_cheque_rule">Cheque apni tareekh se chhe mahine tak chalta hai (State Bank of Pakistan ka purane cheque ka usool).</string>
+    <string name="hudhud_t_limit_room">Aur kitna udhaar le sakta hai</string>
+    <string name="hudhud_t_limit_advice">Is ki limit barhayen?</string>
+    <string name="hudhud_t_habit">Is ki adaigi ki aadat</string>
+    <string name="hudhud_limit_set_offer">Aap is ke page par limit rakh sakte hain.</string>
+    <string name="hudhud_limit_over">Limit se %1$s zyada</string>
+    <string name="hudhud_limit_room">Baqi gunjaish: %1$s</string>
+    <string name="hudhud_limit_promises">Waade poore %1$s · toote %2$s</string>
+    <string name="hudhud_limit_highest">Sab se zyada baqaya jo raha: %1$s</string>
+    <string name="hudhud_limit_light_good">Is ka pattern acha hai.</string>
+    <string name="hudhud_limit_light_care">Ehtiyat behtar hai.</string>
+    <string name="hudhud_limit_light_new">Abhi itna record nahi ke kuch kaha ja sake.</string>
+    <string name="hudhud_limit_light_slower">Dukaan ke aam waqt se thora der se deta hai, nazar rakhein.</string>
+    <string name="hudhud_limit_yours">Limit badalna aap ka faisla hai, is ke page par. Yahan kuch nahi badla gaya.</string>
+    <string name="hudhud_t_cheapest">Sab se sasta supplier</string>
+    <string name="hudhud_cheapest_rule">Har supplier ka aakhri rate, pichle %1$s din mein, sirf ek hi unit mein.</string>
+    <string name="hudhud_cheapest_no_compare">In dinon mein kisi cheez ke do suppliers ke rate nahi ke muqabla ho.</string>
+    <string name="hudhud_cheapest_on">Jin cheezon mein sasta</string>
+    <string name="hudhud_cheapest_single">Sirf ek supplier ka rate: %1$s cheezein</string>
+    <string name="hudhud_cheapest_which">Kis cheez ka dekhein?</string>
 </resources>
