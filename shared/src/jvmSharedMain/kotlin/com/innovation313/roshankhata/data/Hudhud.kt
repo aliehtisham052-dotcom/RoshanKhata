@@ -570,9 +570,9 @@ object Hudhud {
         // Whether the learnt sense is there is told once if it is not (stage 7, F3): rules alone are a far weaker reading, and a
         // phone that lost its model must not look like one that has it.
         HudhudSenseState.check()
-        val clean = salaamHeadRead(withoutSelf(heard))
         val n = asRead(names)
         val g = asRead(goods)
+        val clean = withoutCorrectedName(salaamHeadRead(withoutSelf(heard)), n)
         val st = asRead(staff)
         shapeAsked(clean, n, g)?.let { return it }
         ranksOrCounts(clean, n, g)?.let { return it }
@@ -6358,6 +6358,30 @@ object Hudhud {
 
     /** What may stand between a salaam's first word and "alaikum": "Aslam o alaikum", "اسلام و علیکم". */
     private val SALAAM_JOINERS: Set<String> by lazy { listOf("o", "u", "wa", "و", "ओ", "ও").flatMap { words(it) }.toSet() }
+
+    /**
+     * "Ali Raza nahi, Bashir Ahmad ka khata dikhao" (D73, BC-731): a name, then a "no", then another name is a correction; the
+     * first man is taken out of the sentence and the rest is read as said. A "no" anywhere else is left where it is. The first man
+     * may be said by one word of his name ("Ali nahi Bashir").
+     */
+    private fun withoutCorrectedName(clean: String, n: List<Name>): String {
+        val runs = WORD_RUN.findAll(clean).map { it.value }.toList()
+        val ws = runs.map { norm(it) }
+        val i = ws.indexOfFirst { it in CORRECTION_NO }
+        if (i < 1 || i >= ws.size - 1) return clean
+        val next = ws[i + 1]
+        for (wrong in n) {
+            val p = nameWords(wrong.name)
+            if (ws[i - 1] !in p) continue
+            if (n.none { it.id != wrong.id && nameWords(it.name).firstOrNull() == next }) continue
+            var from = i
+            while (from > 0 && i - from < p.size && ws[from - 1] in p) from--
+            return (runs.subList(0, from) + runs.subList(i + 1, runs.size)).joinToString(" ")
+        }
+        return clean
+    }
+
+    private val CORRECTION_NO = setOf("nahi", "nahin", "nai", "nahee", "no", "नहीं", "नही", "نہیں", "نہ")
 
     private val WORD_RUN = Regex("[\\p{L}\\p{M}\\p{N}]+")
 
