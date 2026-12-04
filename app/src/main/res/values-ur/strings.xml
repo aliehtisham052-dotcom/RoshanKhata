@@ -5013,6 +5013,7 @@
     <string name="hudhud_about_set_any">میں سیٹنگ خود نہیں بدل سکتا۔ بتائیں کون سی: زبان، پن، میری آواز یا دکان کی تفصیل، میں جگہ دکھا دوں گا۔</string>
     <string name="hudhud_about_hear_again">معاف کیجیے گا بھائی جان، شاید میں آپ کی بات پوری نہیں سن سکا۔ ذرا آہستہ دوبارہ بولیں، میں پوری بات سن کر جواب دوں گا۔</string>
     <string name="hudhud_about_listening">جی بھائی جان، میں سن رہا ہوں۔ پوری بات بولیے۔</string>
+    <string name="hudhud_about_teaching">بھائی جان، میں ابھی آپ کے بتانے سے نئے لفظ یا بولنے کے طریقے نہیں سیکھ سکتا۔ جو لفظ مجھے آتے ہیں انہی پر رہتا ہوں، اور یقین نہ ہو تو پوچھ لوں گا۔</string>
     <string name="hudhud_staff_removed">اسے اسٹاف کی فہرست سے ہٹا دیا گیا ہے۔</string>
     <string name="hudhud_staff_removed_month">%1$d ہٹائے گئے افراد کی اس مہینے حاضری یا ادائیگی بھی ہے؛ وہ اس کل میں شامل نہیں۔</string>
     <string name="hudhud_rank_biggest">سب سے بڑے خریدار</string>

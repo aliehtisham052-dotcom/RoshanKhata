@@ -5314,6 +5314,7 @@
     <string name="hudhud_about_set_any">لا أستطيع تغيير الإعدادات بنفسي. قل لي أيّها: اللغة أو الرمز السري أو صوتي أو بيانات المتجر، وسأدلّك على مكانه.</string>
     <string name="hudhud_about_hear_again">المعذرة يا بهائي جان، ربما لم أسمع كلامك كاملًا. أعد من فضلك ببطء وسأجيب بعد أن أسمع كل شيء.</string>
     <string name="hudhud_about_listening">نعم يا بهائي جان، أنا أسمعك. تفضّل بقول كل شيء.</string>
+    <string name="hudhud_about_teaching">يا بهائي جان، لا أستطيع بعد أن أتعلم كلمات أو طرق كلام جديدة مما تقوله لي. ألتزم بالكلمات التي أعرفها، وسأسألك إذا لم أكن متأكدًا.</string>
     <string name="hudhud_staff_removed">تمت إزالته من قائمة الموظفين.</string>
     <string name="hudhud_staff_removed_month">%1$d من المزالين من قائمة الموظفين لديهم أيضًا حضور أو مدفوعات هذا الشهر؛ وهم غير مشمولين في هذا الإجمالي.</string>
     <string name="hudhud_rank_biggest">أكبر المشترين</string>

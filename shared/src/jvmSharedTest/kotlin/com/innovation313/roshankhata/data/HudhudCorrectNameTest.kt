@@ -26,4 +26,16 @@ class HudhudCorrectNameTest {
         assertEquals(Ask.Parties(listOf(1L)), read("Ali Raza ka khata dikhao"))
         assertEquals(Ask.Parties(listOf(1L, 2L)), read("Ali Raza aur Bashir Ahmad ka khata dikhao"))
     }
+
+    /** "Uska khata" (D69, BC-731): the man the turn before named; with nobody named, Hudhud asks whose. */
+    @Test fun `uska khata points to the last man named, else asks whose`() {
+        val before = Ask.Parties(listOf(1L))
+        for (s in listOf("uska khata dikhao", "uska hisaab batao"))
+            assertEquals(s, Ask.Parties(listOf(1L)), Hudhud.understand(s, names, emptyList(), null, emptyList(), before, emptyList()))
+        for (s in listOf("uska khata dikhao", "uska hisaab batao")) {
+            val a = read(s)
+            val asked = (a as? Ask.Guessed)?.ask ?: a
+            assertEquals(s, true, asked is Ask.NeedName)
+        }
+    }
 }

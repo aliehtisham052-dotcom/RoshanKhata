@@ -450,6 +450,11 @@ object Hudhud {
          */
         HEAR_AGAIN, LISTENING,
         /**
+         * A word or a manner he teaches by a sentence ("jab main maal kahun to iska matlab khaad hai", "jab bhi Mohammad kehna to ...",
+         * D75, BC-732): Hudhud has no notebook yet, so it says so and keeps to the words it knows; nothing is guessed from the words.
+         */
+        TEACHING,
+        /**
          * Only asked for, never added to another answer (14 Nov 2026, the owner: "har sawal ke jawab mein nahi, sirf us ke
          * specific sawal par"): Allah's oneness, hamd and sana with the tasbeeh of all creation, and the Prophet's ﷺ risalat.
          * [HudhudFaith] reads them, and only a sentence of nothing but those words.
@@ -1056,6 +1061,11 @@ object Hudhud {
         sentAsked(said, joined)?.let { return it }
         if (!entrySaid(said)) settingAsked(said, joined)?.let { return it }
         if (!entrySaid(said) && named.isEmpty()) hearAsked(said, joined)?.let { return it }
+        if (!entrySaid(said)) teachAsked(said, joined)?.let { return it }
+        // "Uska khata" with nobody named in this sentence or the turn before: whose, never the shop's own book (D69, BC-731).
+        if (named.isEmpty() && !entrySaid(said) && said.any { it in POSSESSIVE_POINTING } && has(joined, POINTED_BOOK_WORDS) &&
+            before?.let { partyOf(it) }.isNullOrEmpty()
+        ) return Ask.NeedName(null)
         chequeAsked(said, joined, named, before)?.let { return it }
         // An amount with "diye / liye" is an entry said, whatever else the sentence holds ("Ali Raza ki aadat kharab hai, 5000 diye":
         // wave 3, the C1 review's M2, BC-714, pattern N4) — never swallowed by a read-only reader.
@@ -1082,6 +1092,8 @@ object Hudhud {
      */
     private fun settingAsked(said: List<String>, joined: String): Ask? {
         if (said.any { w -> w.any { it.isDigit() } }) return null
+        // "Mujhe Bhaijaan kehna, mera naam nahi lena" (D70, BC-732): how he is called is in the voice settings.
+        if (has(joined, SET_ADDRESS_ME)) return Ask.About(AboutTopic.SETTING_VOICE)
         // "How to change the language" is the help page's question, not a command (the FAQ keeps it).
         if (has(joined, SET_HOW_TO)) return null
         if (!has(joined, SET_CHANGE_WORDS)) return null
@@ -1093,6 +1105,26 @@ object Hudhud {
             else -> null
         }
     }
+
+    private val SET_ADDRESS_ME = listOf("mujhe bhaijaan", "mujhe bhai jaan", "mujhe bhaijan", "mera naam nahi", "mera naam mat", "mera naam na ",
+        "don't use my name", "do not use my name", "मुझे भाईजान", "मुझे भाई जान", "मेरा नाम नहीं", "मेरा नाम मत", "مجھے بھائی جان", "میرا نام نہیں",
+        "میرا نام مت")
+
+    /**
+     * A sentence that teaches Hudhud a word or a manner ("jab main maal kahun to iska matlab khaad hai"; D75, BC-732): "when I say"
+     * with what it means or what to do. No amount. It never reads as a customer's details.
+     */
+    private fun teachAsked(said: List<String>, joined: String): Ask? {
+        if (said.any { w -> w.any { it.isDigit() } }) return null
+        if (!has(joined, TEACH_WHEN) || !has(joined, TEACH_MEANS)) return null
+        return Ask.About(AboutTopic.TEACHING)
+    }
+
+    private val TEACH_WHEN = listOf("jab main", "jab mein", "jab bhi", "when i say", "whenever i say", "when i call", "जब मैं", "जब मै", "जब भी",
+        "جب میں", "جب بھی")
+    private val TEACH_MEANS = listOf("matlab", "matlb", "mutlab", "means", "mean ", "yani", "samjho", "samjhna", "samajhna", "samajh lena", "yaad rakho",
+        "kehna", "bolna", "kahna", "मतलब", "यानी", "समझो", "समझना", "याद रखो", "कहना", "बोलना", "مطلب", "یعنی", "سمجھو", "سمجھنا", "یاد رکھو", "کہنا",
+        "بولنا")
 
     private val SET_CHANGE_WORDS = listOf(
         "change", "badal", "badlo", "badalna", "badalni", "badalne", "badal do", "tabdeel", "tabdil", "kar do", "karna hai", "karni hai",
@@ -1261,6 +1293,7 @@ object Hudhud {
         val w = said[i]
         w in POSSESSIVE_POINTING || (w in POINTING_WORDS && said.getOrNull(i + 1).let { it != null && (it in CHEQUE_NOUNS || it in WALA_AFTER) })
     }
+    private val POINTED_BOOK_WORDS = listOf("khata", "khaata", "hisaab", "hisab", "account", "balance", "खाता", "हिसाब", "खाते", "کھاتا", "کھاتہ", "حساب")
     private val POSSESSIVE_POINTING: Set<String> by lazy {
         listOf("uska", "uski", "uske", "iska", "iski", "iske", "his", "her", "اسکا", "اسکی", "اسکے", "उसका", "उसकी", "उसके", "इसका", "इसकी")
             .map { norm(it) }.toSet()
@@ -3149,7 +3182,7 @@ object Hudhud {
             AboutTopic.NAME_STORY -> "name_story"
             // The faith's own questions have no meaning in the bank: only the rules read them ([HudhudFaith]).
             AboutTopic.TAWHEED, AboutTopic.HAMD, AboutTopic.RISALAT, AboutTopic.SENT_LOG, AboutTopic.SETTING_LANGUAGE,
-            AboutTopic.SETTING_PIN, AboutTopic.SETTING_VOICE, AboutTopic.SETTING_ANY, AboutTopic.HEAR_AGAIN, AboutTopic.LISTENING -> null
+            AboutTopic.SETTING_PIN, AboutTopic.SETTING_VOICE, AboutTopic.SETTING_ANY, AboutTopic.HEAR_AGAIN, AboutTopic.LISTENING, AboutTopic.TEACHING -> null
             // The app's history and his story likewise: only [HudhudStory] reads them.
             AboutTopic.APP_STARTED, AboutTopic.APP_PUBLISHED, AboutTopic.HUDHUD_ADDED, AboutTopic.APP_JOURNEY,
             AboutTopic.HOOPOE_STORY -> null

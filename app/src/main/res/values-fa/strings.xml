@@ -5041,6 +5041,7 @@
     <string name="hudhud_about_set_any">من خودم تنظیمات را عوض نمی‌کنم. بگویید کدام: زبان، پین، صدای من یا مشخصات مغازه، جایش را نشان می‌دهم.</string>
     <string name="hudhud_about_hear_again">ببخشید بهائی‌جان، شاید حرفتان را کامل نشنیدم. لطفاً آهسته‌تر دوباره بگویید؛ بعد از شنیدن کامل جواب می‌دهم.</string>
     <string name="hudhud_about_listening">بله بهائی‌جان، گوش می‌دهم. لطفاً همه را بگویید.</string>
+    <string name="hudhud_about_teaching">بهائی‌جان، من هنوز نمی‌توانم از حرف شما واژه یا شیوهٔ سخن تازه یاد بگیرم. به واژه‌هایی که می‌شناسم پایبند می‌مانم و اگر مطمئن نباشم می‌پرسم.</string>
     <string name="hudhud_staff_removed">او از فهرست کارکنان حذف شده است.</string>
     <string name="hudhud_staff_removed_month">%1$d نفر حذف‌شده از فهرست کارکنان در این ماه حضور یا پرداخت هم دارند؛ در این مجموع نیستند.</string>
     <string name="hudhud_rank_biggest">بزرگ‌ترین خریداران</string>

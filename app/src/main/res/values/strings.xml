@@ -5226,6 +5226,7 @@
     <string name="hudhud_about_set_any">I can\'t change settings myself. Tell me which one: the language, a PIN, my voice, or your shop\'s details, and I\'ll show you where.</string>
     <string name="hudhud_about_hear_again">I\'m sorry, Bhaijaan, I may have missed part of that. Please say it again, a little slower, and I\'ll answer once I\'ve heard all of it.</string>
     <string name="hudhud_about_listening">Yes, Bhaijaan, I\'m listening. Please say the whole thing.</string>
+    <string name="hudhud_about_teaching">I can\'t learn new words or ways of speaking from what you tell me yet, Bhaijaan. I keep to the words I already know, and I\'ll ask when I\'m not sure.</string>
     <string name="hudhud_staff_removed">He was removed from the staff list.</string>
     <string name="hudhud_staff_removed_month">%1$d removed from the staff list also had marks or payments this month; they are not in this total.</string>
     <string name="hudhud_rank_biggest">Biggest buyers</string>

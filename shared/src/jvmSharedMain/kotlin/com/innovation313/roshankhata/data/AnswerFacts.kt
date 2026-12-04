@@ -704,6 +704,7 @@ object AnswerFacts {
         // A complaint or a cut sentence, and "meri baat suno" (D69, BC-730): he is asked to say it again; nothing is guessed.
         Hudhud.AboutTopic.HEAR_AGAIN -> said(c, W.hudhud_about_hear_again, null)
         Hudhud.AboutTopic.LISTENING -> said(c, W.hudhud_about_listening, null)
+        Hudhud.AboutTopic.TEACHING -> said(c, W.hudhud_about_teaching, null)
         Hudhud.AboutTopic.NAME_STORY -> AnswerCard(Mood.GOOD, lines = listOf(c.getString(W.hudhud_about_name_story)))
         Hudhud.AboutTopic.VERSION -> {
             val version = HudhudReadFailure.bestEffort<String?>(null) { c.appVersion() } ?: "?"

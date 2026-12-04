@@ -107,6 +107,13 @@ speech: Yes, Bhaijaan, I'm listening. Please say the whole thing.
 speechHidden: Yes, Bhaijaan, I'm listening. Please say the whole thing.
 ask: About(topic=LISTENING)
 
+=== About(topic=TEACHING)
+mood: CALM
+line: I can't learn new words or ways of speaking from what you tell me yet, Bhaijaan. I keep to the words I already know, and I'll ask when I'm not sure.
+speech: I can't learn new words or ways of speaking from what you tell me yet, Bhaijaan. I keep to the words I already know, and I'll ask when I'm not sure.
+speechHidden: I can't learn new words or ways of speaking from what you tell me yet, Bhaijaan. I keep to the words I already know, and I'll ask when I'm not sure.
+ask: About(topic=TEACHING)
+
 === About(topic=TAWHEED)
 mood: CALM
 line: Allah is One — He has no partner and nothing is like Him. This is Tawheed, the foundation of Islam. Surah Al-Ikhlas begins: “Say: He is Allah, the One.”
