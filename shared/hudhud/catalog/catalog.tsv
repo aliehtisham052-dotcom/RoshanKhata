@@ -460,6 +460,7 @@ more	hudhud_greet_title	group=display;target=HudhudGreet.settings	NOT-ASKED	tier
 more	hudhud_voice_title	group=display;target=HudhudVoiceSheet.show	ANSWERED	tier=LOOK;ask=Voice;why=the voice questions change his own voice, pace and switch
 more	language	group=display;target=LanguageActivity	OPEN	tier=OPEN
 more	mera_khata_title	group=data;target=MeraKhataActivity	OPEN	tier=OPEN
+more	notebook_title	group=display;target=NotebookActivity	NOT-ASKED	tier=NEVER;why=a door to the owner's notebook screen (owner only), he never opens it and never writes a note himself
 more	paisa_title	group=data;target=PaymentVoiceActivity	OPEN	tier=OPEN
 more	radar_title	group=data;target=RadarUi.settings	ANSWERED	tier=OPEN;ask=WhenPays;why=asked when somebody will pay he says where the Radar stands: off, 'turn it on to see it on each customer's page' (radar_state_off), else the reading, REPORTS, and never on a helper's phone. The switch itself stays the owner's tap (More > Payment Radar)
 more	screen_privacy	group=security;target=ScreenPrivacyDialog.show	NOT-ASKED	tier=NEVER;why=hides the screen in Recents: a safety switch he never flips and says nothing of. A page in the switch's own words (screen_privacy_explain) was tried on 17 Nov 2026 and took other questions (Roman Urdu 'din band kaise karte hain' left Close the day for it), so the switch stays out of his reach on purpose
@@ -506,6 +507,7 @@ screen	LockActivity	parent=-;gate=NONE	INFRA	why=the App Lock screen
 screen	LogoMakerActivity	parent=-;gate=NONE	CHILD	of=BusinessSettingsActivity
 screen	MainActivity	parent=-;gate=NONE	INFRA	why=Home itself: its tiles are the map the catalog checks
 screen	MeraKhataActivity	parent=-;gate=NONE	OPEN	pages=screen_mera_khata
+screen	NotebookActivity	parent=MainActivity;gate=NONE	NOT-ASKED	why=tier NEVER, the owner's own notebook of short notes: Hudhud never opens it and never writes in it, a note is saved only by the owner's tap there
 screen	OrdersActivity	parent=ProductsActivity;gate=NONE	OPEN	pages=feature_orders
 screen	PartyDetailActivity	parent=KhataActivity;gate=NONE	OPENED	by=HudhudSheet.openParty;q=the customer page has no how-to page of its own yet (adding an entry, the menu)
 screen	PaymentVoiceActivity	parent=MainActivity;gate=SETTINGS	OPEN	pages=screen_payment_voice

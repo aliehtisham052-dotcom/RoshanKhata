@@ -199,3 +199,5 @@ more	hudhud_voice_title	ANSWERED	ask=Voice	tier=LOOK	why=the voice questions cha
 more	help_support	OPEN	tier=OPEN
 more	share_app	NOT-ASKED	tier=NEVER	why=sharing sends a message, and his files may never send (check_hudhud_readonly.py)
 more	about_us	ANSWERED	ask=About	tier=OPEN	why=he tells what the app is, who made it, privacy and the version
+screen	NotebookActivity	NOT-ASKED	why=tier NEVER, the owner's own notebook of short notes: Hudhud never opens it and never writes in it, a note is saved only by the owner's tap there
+more	notebook_title	NOT-ASKED	tier=NEVER	why=a door to the owner's notebook screen (owner only), he never opens it and never writes a note himself

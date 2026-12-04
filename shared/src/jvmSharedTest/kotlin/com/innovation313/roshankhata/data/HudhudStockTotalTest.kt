@@ -34,3 +34,4 @@ class HudhudStockTotalTest {
         assertNotEquals(Ask.Count(Hudhud.Thing.PRODUCTS, null), read("Ali Raza ko 500 ka maal diya"))
     }
 }
+

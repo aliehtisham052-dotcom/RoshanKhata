@@ -566,6 +566,12 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
+        <!-- Hudhud's notebook (D75, 4 Dec 2026): the owner's own notes; owner only, opened from More. -->
+        <activity
+            android:name=".NotebookActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
     </application>
 
 </manifest>

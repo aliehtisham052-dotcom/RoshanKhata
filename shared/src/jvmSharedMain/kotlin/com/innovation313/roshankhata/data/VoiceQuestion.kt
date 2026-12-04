@@ -1555,7 +1555,7 @@ object VoiceQuestion {
     private val BIG_WORDS = listOf("sab se bara", "sabse bara", "sab se bada", "sabse bada", "sab se barra", "sab se baray", "sab se bare",
         "sab se bade", "biggest", "top", "سب سے بڑا", "سب سے بڑے", "सबसे बड़ा", "सब से बड़ा", "सबसे बड़े", "सब से बड़े")
     /** Bought: "kharida", "kharidi", "bought", "buys"; and the habit of taking: "leta", "lete", "takes". */
-    private val BUYS = listOf("kharida", "kharidi", "kharide", "khareeda", "khareedi", "kharidta", "kharidte", "bought", "buys", "buy",
+    private val BUYS = listOf("khareedari", "kharidari", "khareedne", "kharidne", "खरीदारी", "खरीदने", "خریداری", "خریدنے", "kharida", "kharidi", "kharide", "khareeda", "khareedi", "kharidta", "kharidte", "bought", "buys", "buy",
         "took", "takes", "le gaya", "le gaye", "le gya", "uthaya", "uthaye", "خریدا", "خریدی", "خریدے", "لے گیا", "اٹھایا", "لیں", "خریدیں",
         "खरीदा", "खरीदी", "खरीदे", "ले गया", "उठाया", "लीं", "खरीदीं") + listOf("leta", "lete", "leti", "لیتا", "لیتے", "لیتی", "लेता", "लेते", "लेती")
     private val TAKES_HABIT = listOf("leta", "lete", "leti", "letay", "kharidta", "kharidte", "khareedta", "takes", "buys", "لیتا", "لیتے",

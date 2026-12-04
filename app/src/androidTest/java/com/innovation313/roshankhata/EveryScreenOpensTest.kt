@@ -441,6 +441,7 @@ class EveryScreenOpensTest(
             open<LiveDevicesActivity>("Live sync devices"),
             open<ViewerActivity>("Helper's phone"),
             open<WarisActivity>("Waris ki Chaabi"),
+            open<NotebookActivity>("Notebook"),
             open<ImageCropActivity>("Image crop (no picture)"),
             open<AboutActivity>("About"),
             open<HelpActivity>("Help"),

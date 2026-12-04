@@ -80,6 +80,8 @@ object MoreSheet {
             e(R.drawable.ic_menu_greeting, R.color.tile_bills_bg, R.string.hudhud_greet_title, display) { HudhudGreet.settings(activity) },
             // Hudhud's voice (13 Nov 2026): his style, the phone's voices, what he calls the owner, how he listens.
             e(R.drawable.ic_menu_hudhud_voice, R.color.tile_insights_bg, R.string.hudhud_voice_title, display) { HudhudVoiceSheet.show(activity) },
+            // Hudhud's notebook (D75, 4 Dec 2026): the owner's own notes, owner only (the screen asks the owner's PIN); not on a read-only phone.
+            if (viewer) null else e(R.drawable.ic_tile_khata, R.color.tile_insights_bg, R.string.notebook_title, display) { activity.startActivity(Intent(activity, com.innovation313.roshankhata.NotebookActivity::class.java)) },
             // Reporting a problem lives inside Help, one door for "something is wrong".
             e(R.drawable.ic_menu_help, R.color.tile_insights_bg, R.string.help_support, help) { activity.startActivity(Intent(activity, HelpActivity::class.java)) },
             // Telling another shopkeeper (8 Nov 2026 review, L168): the system share sheet with one line and the tagged Play link.
