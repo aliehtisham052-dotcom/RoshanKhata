@@ -439,6 +439,12 @@ object Hudhud {
          */
         SENT_LOG,
         /**
+         * "Meri language Urdu kar do", "cashier ka PIN change karna hai", "Hudhud ki awaaz badal do", "kya main Hudhud ki setting
+         * badal sakta hoon", "apni awaaz dheemi na rakho" (D67, BC-729): Hudhud changes no setting itself and never takes a PIN; it
+         * says where the setting is and opens that screen on a tap. Read by [settingAsked] alone.
+         */
+        SETTING_LANGUAGE, SETTING_PIN, SETTING_VOICE, SETTING_ANY,
+        /**
          * Only asked for, never added to another answer (14 Nov 2026, the owner: "har sawal ke jawab mein nahi, sirf us ke
          * specific sawal par"): Allah's oneness, hamd and sana with the tasbeeh of all creation, and the Prophet's ﷺ risalat.
          * [HudhudFaith] reads them, and only a sentence of nothing but those words.
@@ -1043,6 +1049,7 @@ object Hudhud {
         val nameWords = said.filter { knownName(it, n) }
         val named = if (nameWords.isEmpty()) emptyList() else resolveNames(n, nameWords, nameWords)
         sentAsked(said, joined)?.let { return it }
+        if (!entrySaid(said)) settingAsked(said, joined)?.let { return it }
         chequeAsked(said, joined, named, before)?.let { return it }
         // An amount with "diye / liye" is an entry said, whatever else the sentence holds ("Ali Raza ki aadat kharab hai, 5000 diye":
         // wave 3, the C1 review's M2, BC-714, pattern N4) — never swallowed by a read-only reader.
@@ -1062,6 +1069,35 @@ object Hudhud {
         if (!has(joined, SENT_WHO) && !has(joined, SENT_DAY)) return null
         return Ask.About(AboutTopic.SENT_LOG)
     }
+
+    /**
+     * A setting he wants changed, or asked about changing (D67, BC-729): a change word with the thing (the language, a PIN, the voice,
+     * "settings"). No amount and no entry: "Ali ko 500 ka pin" is not a setting.
+     */
+    private fun settingAsked(said: List<String>, joined: String): Ask? {
+        if (said.any { w -> w.any { it.isDigit() } }) return null
+        // "How to change the language" is the help page's question, not a command (the FAQ keeps it).
+        if (has(joined, SET_HOW_TO)) return null
+        if (!has(joined, SET_CHANGE_WORDS)) return null
+        return when {
+            has(joined, SET_PIN_WORDS) -> Ask.About(AboutTopic.SETTING_PIN)
+            has(joined, SET_LANGUAGE_WORDS) -> Ask.About(AboutTopic.SETTING_LANGUAGE)
+            has(joined, SET_VOICE_WORDS) -> Ask.About(AboutTopic.SETTING_VOICE)
+            has(joined, SET_SETTING_WORDS) -> Ask.About(AboutTopic.SETTING_ANY)
+            else -> null
+        }
+    }
+
+    private val SET_CHANGE_WORDS = listOf(
+        "change", "badal", "badlo", "badalna", "badalni", "badalne", "badal do", "tabdeel", "tabdil", "kar do", "karna hai", "karni hai",
+        "set kar", "update", "बदल", "बदलो", "बदलना", "तब्दील", "तबदील", "कर दो", "करना है", "करनी है", "चेंज",
+        "بدل", "بدلو", "بدلنا", "تبدیل", "کر دو", "کرنا ہے", "کرنی ہے", "چینج"
+    )
+    private val SET_PIN_WORDS = listOf("pin", "पिन", "پن")
+    private val SET_LANGUAGE_WORDS = listOf("language", "zubaan", "zuban", "bhasha", "lang", "भाषा", "ज़ुबान", "जुबान", "ज़बान", "लैंग्वेज", "زبان", "لینگویج")
+    private val SET_VOICE_WORDS = listOf("awaaz", "avaz", "awaz", "aawaz", "voice", "आवाज़", "आवाज", "آواز", "وائس")
+    private val SET_SETTING_WORDS = listOf("setting", "settings", "सेटिंग", "सेटिंग्स", "سیٹنگ", "سیٹنگز", "سیٹنگس")
+    private val SET_HOW_TO = listOf("how to", "how do i", "how can i", "kaise", "kese", "kaisay", "tareeqa", "tarika", "कैसे", "तरीका", "کیسے", "طریقہ")
 
     private val SENT_DONE = listOf(
         "bheja", "bheji", "bheje", "bhej diya", "bhej di", "bhej diye", "bhejna", "send kiya", "send kia", "send ki", "send kar diya",
@@ -3080,7 +3116,8 @@ object Hudhud {
             AboutTopic.LANGUAGES -> "languages"
             AboutTopic.NAME_STORY -> "name_story"
             // The faith's own questions have no meaning in the bank: only the rules read them ([HudhudFaith]).
-            AboutTopic.TAWHEED, AboutTopic.HAMD, AboutTopic.RISALAT, AboutTopic.SENT_LOG -> null
+            AboutTopic.TAWHEED, AboutTopic.HAMD, AboutTopic.RISALAT, AboutTopic.SENT_LOG, AboutTopic.SETTING_LANGUAGE,
+            AboutTopic.SETTING_PIN, AboutTopic.SETTING_VOICE, AboutTopic.SETTING_ANY -> null
             // The app's history and his story likewise: only [HudhudStory] reads them.
             AboutTopic.APP_STARTED, AboutTopic.APP_PUBLISHED, AboutTopic.HUDHUD_ADDED, AboutTopic.APP_JOURNEY,
             AboutTopic.HOOPOE_STORY -> null
@@ -3757,13 +3794,16 @@ object Hudhud {
             has(joined, VOICE_OFF) -> VoiceChange.OFF
             has(joined, VOICE_ON) -> VoiceChange.ON
             voiceWord && has(joined, LOUDER) -> VoiceChange.VOLUME
+            // "Speak louder", "speak up" name no voice word (BC-729: it was read as the languages question).
+            has(joined, VOLUME_PHRASES) -> VoiceChange.VOLUME
             has(joined, SLOWER) -> VoiceChange.SLOWER
             has(joined, FASTER) -> VoiceChange.FASTER
             has(joined, SAY_AGAIN) -> VoiceChange.AGAIN
             has(joined, BE_QUIET) -> VoiceChange.QUIET
             else -> return null
         }
-        val own = (VOICE_OFF + VOICE_ON + LOUDER + SLOWER + FASTER + SAY_AGAIN + BE_QUIET + VOICE_WORDS + PLEASE_DO)
+        val own = (VOICE_OFF + VOICE_ON + LOUDER + SLOWER + FASTER + SAY_AGAIN + BE_QUIET + VOICE_WORDS + PLEASE_DO + VOLUME_PHRASES +
+            VOLUME_SMALL)
             .flatMap { words(it) }.toSet()
         return change.takeIf { said.all { it in own || it in QUIET_SET || it in VOCATIVE_SET || it in HIS_OWN_NAME } }
     }
@@ -3801,8 +3841,13 @@ object Hudhud {
     private val VOICE_ON = listOf("awaaz chalu", "awaz chalu", "awaaz on", "awaz on", "awaaz kholo", "voice on", "unmute",
         "sound on", "bol kar batao", "bol ke batao", "آواز کھولو", "آواز چلاؤ", "آواز آن", "شغل الصوت", "صدا را روشن",
         "आवाज़ चालू", "आवाज चालू", "আওয়াজ চালু", "আওয়াজ চালু", "nyalakan suara", "suara nyala")
+    /** "Apni awaaz dheemi na rakho": the small words around a voice word that still make it a request about the volume (BC-729). */
+    private val VOLUME_SMALL = listOf("apni", "apna", "na", "mat", "rakho", "rakhna", "rakhein", "rakhen", "rakhiye", "اپنی", "نہ", "مت", "رکھو", "رکھیں",
+        "अपनी", "न", "मत", "रखो", "रखें")
+    private val VOLUME_PHRASES = listOf("speak louder", "speak up", "talk louder", "louder please", "bolo oonchi", "oonchi bolo", "zor se bolo",
+        "اونچی بولو", "زور سے بولو", "ऊँची बोलो", "ऊंची बोलो", "जोर से बोलो")
     private val LOUDER = listOf("tez", "tez karo", "oonchi", "unchi", "buland", "zor se", "louder", "loud", "dheemi", "halki",
-        "kam karo", "تیز", "اونچی", "بلند", "ارفع", "أعلى", "بلندتر", "تيز", "तेज़", "तेज", "ऊंची", "জোরে", "বাড়াও", "keras")
+        "kam karo", "تیز", "اونچی", "بلند", "ارفع", "أعلى", "بلندتر", "تيز", "तेज़", "तेज", "ऊंची", "জোরে", "বাড়াও", "keras", "धीमी", "धीमे", "हल्की", "ऊँची", "دھیمی", "ہلکی")
     private val SLOWER = listOf("ahista", "aahista", "ahesta", "ahista bolo", "dheere", "dhire", "araam se bolo", "aram se bolo",
         "slow", "slowly", "slower", "speak slowly", "آہستہ", "آهستہ", "آرام سے بولو", "ببطء", "أبطأ", "آهسته", "آهسته‌تر",
         "آهستي", "धीरे", "धीमे", "आराम से बोलो", "আস্তে", "ধীরে", "pelan", "pelan pelan", "lebih pelan", "perlahan")

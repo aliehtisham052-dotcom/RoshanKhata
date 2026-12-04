@@ -695,6 +695,12 @@ object AnswerFacts {
         Hudhud.AboutTopic.PRIVACY -> said(c, W.hudhud_about_privacy, ScreenId.ABOUT)
         Hudhud.AboutTopic.LANGUAGES -> said(c, W.hudhud_about_languages, ScreenId.LANGUAGE)
         Hudhud.AboutTopic.SENT_LOG -> said(c, W.hudhud_about_sent_log, ScreenId.FOLLOW_UP)
+        // The settings door (D67, BC-729): where the setting is, and the screen opens on a tap. Nothing is changed and no PIN is taken.
+        Hudhud.AboutTopic.SETTING_LANGUAGE -> said(c, W.hudhud_about_set_language, ScreenId.LANGUAGE)
+        Hudhud.AboutTopic.SETTING_PIN ->
+            if (AnswerGate.staff()) said(c, W.hudhud_about_set_pin, ScreenId.STAFF) else ownerExact(c, c.getString(W.hudhud_t_staff))
+        Hudhud.AboutTopic.SETTING_VOICE -> said(c, W.hudhud_about_set_voice, null)
+        Hudhud.AboutTopic.SETTING_ANY -> said(c, W.hudhud_about_set_any, null)
         Hudhud.AboutTopic.NAME_STORY -> AnswerCard(Mood.GOOD, lines = listOf(c.getString(W.hudhud_about_name_story)))
         Hudhud.AboutTopic.VERSION -> {
             val version = HudhudReadFailure.bestEffort<String?>(null) { c.appVersion() } ?: "?"

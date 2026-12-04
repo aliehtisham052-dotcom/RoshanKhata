@@ -245,7 +245,7 @@ class HudhudRolesTableTest {
     /** The answer functions that return a card and ask no gate, by file: each is a dispatcher or tells nothing private. */
     private val UNGATED: Map<String, Set<String>> = mapOf(
         "AnswerBook.kt" to setOf("intro", "answer", "unknown", "speech"),
-        "AnswerFacts.kt" to setOf("about", "clock", "status", "needName", "automations", "needGoods", "paper"),
+        "AnswerFacts.kt" to setOf("clock", "status", "needName", "automations", "needGoods", "paper"),
         "AnswerCounterFacts.kt" to setOf("answer"),
         "AnswerRecordFacts.kt" to setOf("answer"),
         "AnswerWhy.kt" to emptySet(),
