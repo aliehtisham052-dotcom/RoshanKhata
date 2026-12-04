@@ -87,3 +87,9 @@ report revenue") are a separate list that happens to share the letter; they are 
 | D74 | 4 Dec 2026 | A removed staff member is still answered when named (marks shown, "removed" said); a month's pay never prices a removed person, one line counts them. | docs/decisions-04dec2026.md | P1 *(read)* |
 | D75 | 4 Dec 2026 | Hudhud gets a small typed notebook (four kinds of note, 300 characters, 100 notes, owner only, shown and confirmed, in the backup, never above a rule); free sentences wait for V2. | docs/decisions-04dec2026.md | P1 *(read)* |
 | D76 | 4 Dec 2026 | The v2.0 cognitive-memory spec is split: V1 takes its safety rules (explicit save, exact-payload approval, read-back, idempotency, change list, risk tiers, kill switch, untrusted text); V2 takes the model, retrieval, planner, workflow engine. | docs/decisions-04dec2026.md | P1 *(read)* |
+| D77 | 4 Dec 2026 | The 67 Owner Set cards are accepted as the P0-7 real questions (file stays private). | docs/decisions-04dec2026.md | P0 *(stated)* |
+| D78 | 4 Dec 2026 | Urdu script and Devanagari are in scope with Roman Urdu and English. | docs/decisions-04dec2026.md | P1 *(stated)* |
+| D79 | 4 Dec 2026 | Group T stays rules-only. | docs/decisions-04dec2026.md | P1 *(stated)* |
+| D80 | 4 Dec 2026 | P-1..P-4 accepted (G0 sign by tag, no looser exam, no learning before G0, machine freeze record). | docs/decisions-04dec2026.md | P0 *(stated)* |
+| D81 | 4 Dec 2026 | D45 stands; no new Anthropic authorization is asked. | docs/decisions-04dec2026.md | P0-P2 *(stated)* |
+| D82 | 4 Dec 2026 | Claude runs a separate Opus review of new strings in sd/bn/ar/fa/in (not native-verified, said so); Test A writers later; laptop run after V1; G0 signature after the list closes. | docs/decisions-04dec2026.md | P1 *(stated)* |
