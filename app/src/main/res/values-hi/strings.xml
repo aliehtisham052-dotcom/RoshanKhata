@@ -5126,7 +5126,7 @@
     <string name="hudhud_sent_statements">शेयर किए गए स्टेटमेंट: %1$s</string>
     <string name="hudhud_sent_none">आज कुछ खोला या शेयर नहीं किया गया। मैं पिछले 30 दिन रखता हूँ, और सिर्फ़ यह कि खोला या शेयर किया गया, यह नहीं कि पहुँचा या नहीं।</string>
     <string name="notebook_title">हुदहुद की नोटबुक</string>
-    <string name="notebook_top_note">हुदहुद ये नोट्स सिर्फ़ आपके पूछने पर इस्तेमाल करता है; यहाँ कोई PIN या पासवर्ड नहीं रखा जाता।</string>
+    <string name="notebook_top_note">आपके नोट्स यहाँ और आपके बैकअप में सुरक्षित रहते हैं। हुदहुद अभी इन्हें नहीं पढ़ता, इसलिए उसके जवाब नहीं बदलते। यहाँ कभी PIN या पासवर्ड न लिखें।</string>
     <string name="notebook_count">%2$s में से %1$s नोट्स</string>
     <string name="notebook_empty">अभी कोई नोट नहीं। नोट जोड़ें दबाकर लिखें: किसी शब्द से आपका मतलब, आपको कैसे बुलाया जाए, बात किस अंदाज़ में कही जाए, या आपकी दुकान की कोई बात।</string>
     <string name="notebook_add">नोट जोड़ें</string>

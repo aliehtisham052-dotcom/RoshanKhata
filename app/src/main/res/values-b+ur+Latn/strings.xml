@@ -5078,7 +5078,7 @@
     <string name="hudhud_sent_statements">Statement share kiye gaye: %1$s</string>
     <string name="hudhud_sent_none">Aaj kuch khola ya share nahi kiya gaya. Main pichhle 30 din rakhta hoon, aur sirf ye ke khola ya share kiya gaya, ye nahi ke pahuncha ya nahi.</string>
     <string name="notebook_title">Hudhud ki notebook</string>
-    <string name="notebook_top_note">Hudhud ye notes sirf aap ke poochne par istemal karta hai; yahan koi PIN ya password nahi rakha jata.</string>
+    <string name="notebook_top_note">Aap ke notes yahan aur aap ke backup mein mehfooz rehte hain. Hudhud abhi inhein nahi parhta, is liye uske jawab nahi badalte. Yahan kabhi PIN ya password na likhein.</string>
     <string name="notebook_count">%2$s mein se %1$s notes</string>
     <string name="notebook_empty">Abhi koi note nahi. Note shamil karein daba kar likhein: kisi lafz se aap ki muraad, aap ko kaise mukhatib kiya jaye, baat kis andaaz mein kahi jaye, ya aap ki dukaan ki koi baat.</string>
     <string name="notebook_add">Note shamil karein</string>

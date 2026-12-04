@@ -5126,7 +5126,7 @@
     <string name="hudhud_sent_statements">শেয়ার করা স্টেটমেন্ট: %1$s</string>
     <string name="hudhud_sent_none">আজ কিছু খোলা বা শেয়ার করা হয়নি। আমি শেষ 30 দিন রাখি, আর শুধু এটুকু যে খোলা বা শেয়ার করা হয়েছে, পৌঁছেছে কি না তা নয়।</string>
     <string name="notebook_title">হুদহুদের নোটবুক</string>
-    <string name="notebook_top_note">আপনি জিজ্ঞেস করলেই কেবল হুদহুদ এই নোটগুলো ব্যবহার করে; এখানে কোনো PIN বা পাসওয়ার্ড রাখা হয় না।</string>
+    <string name="notebook_top_note">আপনার নোটগুলো এখানে এবং আপনার ব্যাকআপে রাখা হয়। হুদহুদ এখনো সেগুলো পড়ে না, তাই তার উত্তর বদলায় না। এখানে কখনো PIN বা পাসওয়ার্ড লিখবেন না।</string>
     <string name="notebook_count">%2$sটির মধ্যে %1$sটি নোট</string>
     <string name="notebook_empty">এখনো কোনো নোট নেই। নোট যোগ করুন চাপুন এবং লিখুন: কোনো শব্দে আপনি কী বোঝান, আপনাকে কীভাবে সম্বোধন করবে, কথা কীভাবে বলা পছন্দ করেন, বা আপনার দোকানের কোনো তথ্য।</string>
     <string name="notebook_add">নোট যোগ করুন</string>

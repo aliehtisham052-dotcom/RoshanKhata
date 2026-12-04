@@ -5379,7 +5379,7 @@
     <string name="hudhud_sent_statements">كشوف الحساب المُشارَكة: %1$s</string>
     <string name="hudhud_sent_none">لم يُفتح أو يُشارَك شيء اليوم. أحتفظ بآخر 30 يومًا، وأسجّل فقط أنه فُتح أو شورك، وليس ما إذا كان قد وصل.</string>
     <string name="notebook_title">دفتر هُدهُد</string>
-    <string name="notebook_top_note">لا يستخدم هُدهُد هذه الملاحظات إلا عندما تسأل؛ لا يُحفظ هنا أي رمز PIN أو كلمة مرور.</string>
+    <string name="notebook_top_note">تُحفظ ملاحظاتك هنا وفي نسختك الاحتياطية. لا يقرؤها هُدهُد بعد، لذلك لا تتغير إجاباته. لا تكتب هنا أبدًا رمز PIN أو كلمة مرور.</string>
     <string name="notebook_count">%1$s من %2$s ملاحظة</string>
     <string name="notebook_empty">لا ملاحظات بعد. اضغط «إضافة ملاحظة» لتكتب معنى كلمة تقصده، أو كيف تُخاطَب، أو كيف تحب أن يُقال الكلام، أو حقيقة عن متجرك.</string>
     <string name="notebook_add">إضافة ملاحظة</string>

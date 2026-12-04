@@ -5106,7 +5106,7 @@
     <string name="hudhud_sent_statements">شيئر ڪيل اسٽيٽمينٽ: %1$s</string>
     <string name="hudhud_sent_none">اڄ ڪجهه کوليو يا شيئر نه ڪيو ويو آهي. مان گذريل 30 ڏينهن رکان ٿو، ۽ رڳو اهو ته کوليو يا شيئر ڪيو ويو، اهو نه ته پهتو يا نه.</string>
     <string name="notebook_title">هُدهُد جي نوٽ بڪ</string>
-    <string name="notebook_top_note">هُدهُد اهي نوٽس رڳو توهان جي پڇڻ تي استعمال ڪري ٿو؛ هتي ڪو به PIN يا پاسورڊ نه رکيو ويندو آهي.</string>
+    <string name="notebook_top_note">توهان جا نوٽس هتي ۽ توهان جي بيڪ اپ ۾ رکيا وڃن ٿا. هُدهُد اڃا انهن کي نٿو پڙهي، تنهنڪري سندس جواب نه بدلبا آهن. هتي ڪڏهن به PIN يا پاسورڊ نه لکو.</string>
     <string name="notebook_count">%2$s مان %1$s نوٽس</string>
     <string name="notebook_empty">اڃا ڪو نوٽ ناهي. نوٽ شامل ڪريو دٻائي لکو: ڪنهن لفظ مان توهان جي مراد، توهان کي ڪيئن سڏيو وڃي، ڳالهه ڪهڙي انداز ۾ چئي وڃي، يا توهان جي دڪان بابت ڪا ڳالهه.</string>
     <string name="notebook_add">نوٽ شامل ڪريو</string>

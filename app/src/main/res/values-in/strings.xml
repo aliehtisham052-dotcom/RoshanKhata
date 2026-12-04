@@ -5051,7 +5051,7 @@
     <string name="hudhud_sent_statements">Laporan dibagikan: %1$s</string>
     <string name="hudhud_sent_none">Hari ini belum ada yang dibuka atau dibagikan. Saya menyimpan 30 hari terakhir, dan hanya mencatat bahwa sesuatu dibuka atau dibagikan, bukan apakah sudah sampai.</string>
     <string name="notebook_title">Buku catatan Hudhud</string>
-    <string name="notebook_top_note">Hudhud hanya memakai catatan ini saat Anda bertanya; tidak ada PIN atau kata sandi di sini.</string>
+    <string name="notebook_top_note">Catatan Anda disimpan di sini dan di cadangan Anda. Hudhud belum membacanya, jadi jawabannya tidak berubah. Jangan pernah menulis PIN atau kata sandi di sini.</string>
     <string name="notebook_count">%1$s dari %2$s catatan</string>
     <string name="notebook_empty">Belum ada catatan. Ketuk Tambah catatan untuk menulis arti sebuah kata bagi Anda, cara memanggil Anda, cara Anda suka diajak bicara, atau fakta tentang toko Anda.</string>
     <string name="notebook_add">Tambah catatan</string>

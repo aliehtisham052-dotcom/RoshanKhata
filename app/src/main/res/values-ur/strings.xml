@@ -5078,7 +5078,7 @@
     <string name="hudhud_sent_statements">شیئر کیے گئے اسٹیٹمنٹ: %1$s</string>
     <string name="hudhud_sent_none">آج کچھ کھولا یا شیئر نہیں کیا گیا۔ میں پچھلے 30 دن رکھتا ہوں، اور صرف یہ کہ کھولا یا شیئر کیا گیا، یہ نہیں کہ پہنچا یا نہیں۔</string>
     <string name="notebook_title">ہُدہُد کی نوٹ بک</string>
-    <string name="notebook_top_note">ہُدہُد یہ نوٹس صرف آپ کے پوچھنے پر استعمال کرتا ہے؛ یہاں کوئی PIN یا پاس ورڈ نہیں رکھا جاتا۔</string>
+    <string name="notebook_top_note">آپ کے نوٹس یہاں اور آپ کے بیک اپ میں محفوظ رہتے ہیں۔ ہُدہُد ابھی انہیں نہیں پڑھتا، اس لیے اس کے جوابات نہیں بدلتے۔ یہاں کبھی PIN یا پاس ورڈ نہ لکھیں۔</string>
     <string name="notebook_count">%2$s میں سے %1$s نوٹس</string>
     <string name="notebook_empty">ابھی کوئی نوٹ نہیں۔ نوٹ شامل کریں دبا کر لکھیں: کسی لفظ سے آپ کی مراد، آپ کو کیسے مخاطب کیا جائے، بات کس انداز میں کہی جائے، یا آپ کی دکان کی کوئی بات۔</string>
     <string name="notebook_add">نوٹ شامل کریں</string>
