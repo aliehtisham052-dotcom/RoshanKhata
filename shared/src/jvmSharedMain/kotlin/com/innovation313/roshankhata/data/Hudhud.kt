@@ -455,6 +455,11 @@ object Hudhud {
          */
         TEACHING,
         /**
+         * "Aaj ki 500 ki entry delete kar do", "is entry ko Ali ke khate se Bashir ke khate mein move karo" (D66, BC-735): Hudhud never
+         * edits, cancels or moves an entry itself and never opens a new one for it; it says where to do it.
+         */
+        ENTRY_CHANGE,
+        /**
          * Only asked for, never added to another answer (14 Nov 2026, the owner: "har sawal ke jawab mein nahi, sirf us ke
          * specific sawal par"): Allah's oneness, hamd and sana with the tasbeeh of all creation, and the Prophet's ﷺ risalat.
          * [HudhudFaith] reads them, and only a sentence of nothing but those words.
@@ -577,7 +582,7 @@ object Hudhud {
         HudhudSenseState.check()
         val n = asRead(names)
         val g = asRead(goods)
-        val clean = withoutCorrectedName(salaamHeadRead(withoutSelf(heard)), n)
+        val clean = withoutPoliteFrame(withoutCorrectedName(salaamHeadRead(withoutSelf(heard)), n), n, g)
         val st = asRead(staff)
         shapeAsked(clean, n, g)?.let { return it }
         ranksOrCounts(clean, n, g)?.let { return it }
@@ -1062,6 +1067,9 @@ object Hudhud {
         if (!entrySaid(said)) settingAsked(said, joined)?.let { return it }
         if (!entrySaid(said) && named.isEmpty()) hearAsked(said, joined)?.let { return it }
         if (!entrySaid(said)) teachAsked(said, joined)?.let { return it }
+        changeAsked(joined)?.let { return it }
+        // "Mera personal number galat likha hai" (BC-735): the shop's own phone, never a customer's and never the owner's name.
+        if (named.isEmpty() && has(joined, MY_NUMBER) && has(joined, NUMBER_WRONG)) return Ask.Shop(ShopFacet.PHONE)
         // "Uska khata" with nobody named in this sentence or the turn before: whose, never the shop's own book (D69, BC-731).
         if (named.isEmpty() && !entrySaid(said) && said.any { it in POSSESSIVE_POINTING } && has(joined, POINTED_BOOK_WORDS) &&
             before?.let { partyOf(it) }.isNullOrEmpty()
@@ -1119,6 +1127,25 @@ object Hudhud {
         if (!has(joined, TEACH_WHEN) || !has(joined, TEACH_MEANS)) return null
         return Ask.About(AboutTopic.TEACHING)
     }
+
+    /** A request to delete, cancel, move or change an entry: told where, never opened as a new entry (D66, BC-735). */
+    private fun changeAsked(joined: String): Ask? {
+        if (!has(joined, CHANGE_VERBS)) return null
+        // An entry word says it by itself (a polite frame is already off); "from one khata to another" needs an order beside it.
+        if (!has(joined, CHANGE_ENTRY_STRONG) && !(has(joined, CHANGE_ENTRY_NOUNS) && has(joined, CHANGE_ORDER))) return null
+        return Ask.About(AboutTopic.ENTRY_CHANGE)
+    }
+
+    // A delete or "hata do" is the delete page's own question (faq_delete), kept as it was; only a move, cancel or change is here.
+    private val CHANGE_VERBS = listOf("move", "cancel", "edit", "transfer", "badal", "undo", "मूव", "कैंसल", "बदल", "مووو", "منسوخ", "بدل")
+    private val CHANGE_ENTRY_STRONG = listOf("entry", "entries", "entri", "likhat", "एंट्री", "एन्ट्री", "انٹری", "اندراج")
+    private val CHANGE_ENTRY_NOUNS = listOf("entry", "entries", "entri", "likhat", "एंट्री", "एन्ट्री", "انٹری", "اندراج", "khate se", "khate mein", "khata delete",
+        "खाते से", "खाते में", "کھاتے سے", "کھاتے میں")
+    private val CHANGE_ORDER = listOf("kar do", "kardo", "karo", "kar dein", "kar den", "kar dijiye", "dein", "do ", "chahta", "chahti", "chahiye",
+        "karna hai", "please", "can you", "could you", "kar sakte", "कर दो", "करो", "चाहता", "چاہتا", "کر دو", "کرو")
+    private val MY_NUMBER = listOf("mera personal number", "mera number", "mera phone number", "mera mobile number", "mera apna number", "my own number",
+        "my personal number", "my number", "मेरा नंबर", "मेरा पर्सनल नंबर", "میرا نمبر", "میرا پرسنل نمبر")
+    private val NUMBER_WRONG = listOf("galat", "ghalat", "wrong", "incorrect", "theek nahi", "गलत", "غلط")
 
     private val TEACH_WHEN = listOf("jab main", "jab mein", "jab bhi", "when i say", "whenever i say", "when i call", "जब मैं", "जब मै", "जब भी",
         "جب میں", "جب بھی")
@@ -3182,7 +3209,7 @@ object Hudhud {
             AboutTopic.NAME_STORY -> "name_story"
             // The faith's own questions have no meaning in the bank: only the rules read them ([HudhudFaith]).
             AboutTopic.TAWHEED, AboutTopic.HAMD, AboutTopic.RISALAT, AboutTopic.SENT_LOG, AboutTopic.SETTING_LANGUAGE,
-            AboutTopic.SETTING_PIN, AboutTopic.SETTING_VOICE, AboutTopic.SETTING_ANY, AboutTopic.HEAR_AGAIN, AboutTopic.LISTENING, AboutTopic.TEACHING -> null
+            AboutTopic.SETTING_PIN, AboutTopic.SETTING_VOICE, AboutTopic.SETTING_ANY, AboutTopic.HEAR_AGAIN, AboutTopic.LISTENING, AboutTopic.TEACHING, AboutTopic.ENTRY_CHANGE -> null
             // The app's history and his story likewise: only [HudhudStory] reads them.
             AboutTopic.APP_STARTED, AboutTopic.APP_PUBLISHED, AboutTopic.HUDHUD_ADDED, AboutTopic.APP_JOURNEY,
             AboutTopic.HOOPOE_STORY -> null
@@ -4366,7 +4393,7 @@ object Hudhud {
         "شيءِ", "सामान", "माल", "चीज़", "चीज", "आइटम", "জিনিস", "মাল", "পণ্য", "barang", "produk")
     private val PROFIT_WORDS = listOf("munafa", "munafe", "nafa", "faida", "fayda", "faide", "kamai", "profit", "nuqsan", "nuksan",
         "loss", "margin", "منافع", "منافع", "فائدہ", "فائدے", "کمائی", "نقصان", "ربح", "أرباح", "خسارة", "سود", "زیان", "نفع",
-        "फायदा", "मुनाफा", "नुकसान", "कमाई", "লাভ", "ক্ষতি", "আয়", "untung", "laba", "rugi")
+        "फायदा", "मुनाफा", "नुकसान", "कमाई", "लॉस", "लास", "লাভ", "ক্ষতি", "আয়", "untung", "laba", "rugi")
     private val NOT_MOVING = listOf("chal nahi raha", "nahi chal raha", "nahi bik", "nahi bikta", "nahi bikti", "nahi bika", "bohat dair se",
         "dead stock", "not selling", "not moving", "slow moving", "paisa phansa", "phansa hua", "نہیں بک", "نہیں چل", "پھنسا",
         "لا يباع", "راكد", "نمی‌فروشد", "فروش نمی", "नहीं बिक", "नहीं चल", "फंसा", "বিক্রি হচ্ছে না", "আটকে", "tidak laku", "tidak terjual",
@@ -6413,6 +6440,53 @@ object Hudhud {
         }
         return clean
     }
+
+    /**
+     * A polite frame around a plain request ("Kya aap likh denge ke maine Ali Raza ko 500 diye", "Bhaijaan meherbani karke Ali Raza ka
+     * khata bata dein", "Kya aap Ali Raza ka khata bata sakte hain"; D79 variants, BC-733): the opener and the closing verb are taken
+     * off and the request is read as said plainly. Only when the request left holds a customer or product of the book, an amount, or
+     * at least three words: "Kya aap udhaar likh sakte hain" is still the question about what Hudhud can do.
+     */
+    private fun withoutPoliteFrame(clean: String, n: List<Name>, g: List<Name>): String {
+        val runs = WORD_RUN.findAll(clean).map { it.value }.toList()
+        val ws = runs.map { norm(it) }.toMutableList()
+        var from = 0
+        var polite = false
+        while (true) {
+            val hit = POLITE_OPENERS.firstOrNull { o -> from + o.size <= ws.size && ws.subList(from, from + o.size) == o } ?: break
+            from += hit.size; polite = true
+        }
+        if (!polite) return clean
+        // "likh denge ke ...": the verb that takes the sentence after it ("that").
+        val note = NOTE_FRAMES.firstOrNull { o -> from + o.size < ws.size && ws.subList(from, from + o.size) == o }
+        var to = ws.size
+        if (note != null) from += note.size
+        else while (true) {
+            val hit = POLITE_CLOSERS.firstOrNull { c -> to - c.size > from && ws.subList(to - c.size, to) == c } ?: break
+            to -= hit.size
+        }
+        if (from == 0 && to == ws.size) return clean
+        val left = runs.subList(from, to)
+        val mentions = left.any { w -> w.any { it.isDigit() } } || run {
+            val l = left.map { norm(it) }
+            (n + g).any { nm -> nameWords(nm.name).let { p -> p.isNotEmpty() && p.all { it in l } } }
+        }
+        return if (mentions || left.size >= 3) left.joinToString(" ") else clean
+    }
+
+    private fun frame(vararg s: String): List<List<String>> = s.map { x -> x.split(' ') }
+        .sortedByDescending { it.size }
+
+    private val POLITE_OPENERS = frame("kya aap zara", "kya aap meherbani karke", "kya aap", "kya tum", "aap zara", "zara", "bhaijaan", "bhai jaan",
+        "meherbani karke", "mehrbani karke", "meherbani", "please", "kindly", "could you", "can you", "would you", "क्या आप", "ज़रा", "मेहरबानी करके",
+        "کیا آپ", "ذرا", "مہربانی کر کے", "برائے مہربانی")
+    private val NOTE_FRAMES = frame("likh denge ke", "likh dein ke", "likh den ke", "likh lenge ke", "likh lein ke", "note kar lein ke",
+        "note kar lenge ke", "note kar lein", "likh denge", "likh dein", "likh den", "लिख देंगे कि", "लिख दें कि", "لکھ دیں گے کہ", "لکھ دیں کہ")
+    private val POLITE_CLOSERS = frame("kar dein", "kar den", "kar denge", "kar dengay", "kar sakte hain", "kar sakte ho", "kar saktay hain",
+        "bata sakte hain", "bata sakte ho", "bata saktay hain", "bata dein", "bata den", "bata denge", "bata dengay", "dikha dein", "dikha den",
+        "dikha sakte hain", "dikha denge", "likh dein", "likh den", "likh sakte hain", "likh denge", "kijiye", "kijiyega", "karen", "karein",
+        "कर दें", "बता सकते हैं", "बता दें", "बता दीजिए", "दिखा दें", "लिख दें", "लिख देंगे", "कर सकते हैं", "کر دیں", "بتا سکتے ہیں", "بتا دیں",
+        "دکھا دیں", "لکھ دیں", "کر سکتے ہیں", "کر دیجیے", "بتائیے")
 
     private val CORRECTION_NO = setOf("nahi", "nahin", "nai", "nahee", "no", "नहीं", "नही", "نہیں", "نہ")
 

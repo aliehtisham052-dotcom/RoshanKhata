@@ -421,7 +421,9 @@ internal object HudhudEveryday {
     private val LOSS = listOf(
         "nuqsan", "nuksan", "nuqsaan", "nuksaan", "ghaata", "ghaate", "ghate mein", "ghatay mein", "loss", "losing money", "in the red",
         "نقصان", "گھاٹا", "گھاٹے", "घाटा", "घाटे", "नुकसान", "লোকসান", "خسارة", "نخسر", "خاسرون", "زیان", "ضرر", "rugi", "merugi",
-        "kerugian", "گهاٽو", "گهاٽي"
+        "kerugian", "گهاٽو", "گهاٽي",
+        // The spoken English word in the other scripts (BC-734): "کتنا لاس ہوا", "कितना लॉस हुआ".
+        "لاس ہوا", "لاس ہوئی", "لاس ہوگا", "लॉस", "लास", "लोस"
     )
 
     /** A figure of sales asked for itself ("kitni sale", "how much did we sell"): not the best-selling goods. */

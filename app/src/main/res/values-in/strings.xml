@@ -4987,6 +4987,7 @@
     <string name="hudhud_about_hear_again">Maaf, Bhaijaan, mungkin ada bagian yang terlewat oleh saya. Tolong ulangi sedikit lebih pelan, saya akan menjawab setelah mendengar semuanya.</string>
     <string name="hudhud_about_listening">Ya, Bhaijaan, saya mendengarkan. Silakan katakan semuanya.</string>
     <string name="hudhud_about_teaching">Bhaijaan, saya belum bisa mempelajari kata atau cara bicara baru dari yang Anda katakan. Saya berpegang pada kata yang sudah saya kenal, dan akan bertanya jika tidak yakin.</string>
+    <string name="hudhud_about_entry_change">Bhaijaan, saya tidak pernah mengubah, membatalkan atau memindahkan catatan sendiri, dan saya tidak akan menulis catatan baru untuk itu. Buka buku kas, ketuk catatan tersebut dan ubah di sana.</string>
     <string name="hudhud_staff_removed">Dia sudah dihapus dari daftar staf.</string>
     <string name="hudhud_staff_removed_month">%1$d orang yang dihapus dari daftar staf juga punya catatan hadir atau pembayaran bulan ini; mereka tidak termasuk dalam total ini.</string>
     <string name="hudhud_rank_biggest">Pembeli terbesar</string>

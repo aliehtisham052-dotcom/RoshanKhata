@@ -114,6 +114,13 @@ speech: I can't learn new words or ways of speaking from what you tell me yet, B
 speechHidden: I can't learn new words or ways of speaking from what you tell me yet, Bhaijaan. I keep to the words I already know, and I'll ask when I'm not sure.
 ask: About(topic=TEACHING)
 
+=== About(topic=ENTRY_CHANGE)
+mood: CALM
+line: I never change, cancel or move an entry myself, Bhaijaan, and I won't write a new one for it. Open the khata, tap that entry and change it there.
+speech: I never change, cancel or move an entry myself, Bhaijaan, and I won't write a new one for it. Open the khata, tap that entry and change it there.
+speechHidden: I never change, cancel or move an entry myself, Bhaijaan, and I won't write a new one for it. Open the khata, tap that entry and change it there.
+ask: About(topic=ENTRY_CHANGE)
+
 === About(topic=TAWHEED)
 mood: CALM
 line: Allah is One — He has no partner and nothing is like Him. This is Tawheed, the foundation of Islam. Surah Al-Ikhlas begins: “Say: He is Allah, the One.”

@@ -5062,6 +5062,7 @@
     <string name="hudhud_about_hear_again">দুঃখিত ভাইজান, হয়তো আপনার কথা পুরোটা শুনতে পাইনি। দয়া করে একটু ধীরে আবার বলুন, পুরোটা শুনে উত্তর দেব।</string>
     <string name="hudhud_about_listening">জি ভাইজান, আমি শুনছি। দয়া করে পুরোটা বলুন।</string>
     <string name="hudhud_about_teaching">ভাইজান, আপনার বলা থেকে আমি এখনও নতুন শব্দ বা কথা বলার ধরন শিখতে পারি না। যে শব্দগুলো জানি সেগুলোতেই থাকি, নিশ্চিত না হলে জিজ্ঞেস করব।</string>
+    <string name="hudhud_about_entry_change">ভাইজান, আমি নিজে কোনো এন্ট্রি বদলাই না, বাতিল করি না বা সরাই না, আর এর জন্য নতুন এন্ট্রিও লিখব না। খাতা খুলুন, ওই এন্ট্রিতে ট্যাপ করুন এবং সেখানেই বদলান।</string>
     <string name="hudhud_staff_removed">তাকে স্টাফ তালিকা থেকে সরানো হয়েছে।</string>
     <string name="hudhud_staff_removed_month">%1$d জন সরানো ব্যক্তির এই মাসে হাজিরা বা পরিশোধও আছে; তারা এই মোটে নেই।</string>
     <string name="hudhud_rank_biggest">সবচেয়ে বড় ক্রেতা</string>

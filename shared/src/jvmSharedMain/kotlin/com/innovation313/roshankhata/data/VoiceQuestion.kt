@@ -921,6 +921,9 @@ object VoiceQuestion {
             // Those who pay late (2 Dec 2026, BC-624): "der se paise dene wale", "customers late to pay", "jo late dete hain" — the
             // customers who owe the shop and are slow (D49: not paid), never the shop's to give by the word "dene" or "pay".
             latePayers(t) -> Kind.NOT_PAID
+            // Those who are to give the shop ("mera udhaar dene walon ke naam", "aaj paise dene wale", "mujhe dene walon ki ginti"): the
+            // doers of "dene", never the shop's own to give (BC-734). "Na dene walon" is the not-paid. A supplier or "X ko dene wale" is not.
+            giversNamed(t) -> if (saysAny(t, listOf("na dene", "nahi dene", "nahin dene", "ना देने", "نہ دینے"))) Kind.NOT_PAID else Kind.TO_GET
             // Whose debt it is, by the grammar (2 Dec 2026, BC-620..BC-622): "X ke zimme" (X owes), "mere zimme" (I owe), "mera
             // udhaar" (my own debt), "maine qarz liya" (I borrowed) / "maine qarz diya" (I lent). Before any keyword of a side or a
             // party: "mere suppliers ke zimme kitne paise hain" is what the suppliers owe the shop, whatever the word "supplier".
@@ -1049,6 +1052,13 @@ object VoiceQuestion {
      * who owes (BC-620): a supplier's balance runs either way (an advance paid for goods that cost less leaves the supplier owing the
      * shop), so "suppliers ke zimme" is the suppliers' debt and the word "supplier" never turns it.
      */
+    private val GIVER_NOUNS = listOf("dene wale", "dene walon", "dene walay", "dene walo", "देने वाले", "देने वालों", "دینے والے",
+        "دینے والوں")
+    private val GIVER_NOT = listOf("ko dene wal", "se dene wal", "को देने", "کو دینے")
+
+    /** "Dene wale / walon": the people who give (the shop's customers), said with no supplier and no "to whom". */
+    private fun giversNamed(t: String): Boolean = saysAny(t, GIVER_NOUNS) && !saysAny(t, GIVER_NOT) && !saysAny(t, SUPPLIER_SIDE)
+
     private fun supplierOwed(t: String): Boolean =
         saysAny(t, SUPPLIER_SIDE) && !saysAny(t, OTHERS_GIVE) && !saysAny(t, TO_GET) && !otherDoer(t) && saidOwes(t) != Owes.OTHERS
 
