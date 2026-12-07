@@ -1486,7 +1486,8 @@ object VoiceQuestion {
      *    named by the caller, who holds the products);
      *  - [MOST_CREDIT]: "kis bande ne sab se zyada udhaar liya": credit given in the period, not today's balance (who owes most).
      */
-    enum class RankBy { QUICKEST_PAYER, BEST, BIGGEST_BUYER, MOST_ACTIVE, MOST_ITEMS, ONE_ITEM, MOST_CREDIT }
+    /** [TOP_SUPPLIER] (7 Dec 2026, BC-806): whom the SHOP bought the most from, by the suppliers' bills — never a customer. */
+    enum class RankBy { QUICKEST_PAYER, BEST, BIGGEST_BUYER, MOST_ACTIVE, MOST_ITEMS, ONE_ITEM, MOST_CREDIT, TOP_SUPPLIER }
 
     /**
      * A ranking asked: [by], whether "udhaar" in the sentence limits it to credit sales ([credit]), and the days ([window]; null is
@@ -1508,6 +1509,10 @@ object VoiceQuestion {
         val window = if (saysAny(t, SEASON_WORDS)) null else windowOf(heard)
         // "Is cheez ka sab se bara customer": an item pointed at and not named asks which item (left to the goods readers).
         if (saysAny(t, THIS_ITEM)) return null
+        // Whom the shop bought the most from (7 Dec 2026, BC-806): "jis se maine zyada maal liya", "sab se zyada maal kis se liya",
+        // "maine sab se zyada kis se khareeda", "who did I buy the most from", "sab se bara supplier" — the suppliers' bills, never the
+        // customer who bought the most and never a customer named after a word. One product named is that product's suppliers (BC-736).
+        if (!itemNamed && boughtMostFrom(t, w)) return Rank(RankBy.TOP_SUPPLIER, credit, window)
         // Who pays quickest: a habit of paying ("deta hai"), with a word of first/quick/on time. Today's or a past "diye" is the money
         // that came in, not a habit.
         if (saysAny(t, QUICK) && saysAny(t, PAYS_HABIT) && !saysAny(t, TODAY) && !saysAny(t, YESTERDAY)) return Rank(RankBy.QUICKEST_PAYER)
@@ -1533,6 +1538,33 @@ object VoiceQuestion {
         if (itemNamed && saysAny(t, WHO_ASKED) && saysAny(t, TAKES_HABIT)) return Rank(RankBy.ONE_ITEM, credit, window)
         return null
     }
+
+    /**
+     * Bought from someone, the most ([rankOf], BC-806): "from whom" ("kis se", "jis se", "from whom") with a verb of taking or buying and
+     * "the most" ("zyada" alone only after "jis se", where it is the most); "who did I buy the most from" (not "from me"); or "the
+     * biggest supplier". Money taken ("kis se sab se zyada paise liye") is not goods bought.
+     */
+    private fun boughtMostFrom(t: String, w: List<String>): Boolean {
+        if (saysAny(t, MONEY_TAKEN)) return false
+        val bought = w.any { it in TOOK } || saysAny(t, BOUGHT_SHOP)
+        val relative = saysAny(t, FROM_REL)
+        val most = saysAny(t, MOST) || (relative && saysAny(t, MORE_ALONE))
+        if ((relative || saysAny(t, FROM_ASK)) && bought && most) return true
+        if (EN_BOUGHT_FROM.containsMatchIn(t) && saysAny(t, MOST) && !saysAny(t, FROM_ME)) return true
+        return saysAny(t, BIG_WORDS) && saysAny(t, SUPPLIER_RANKED) && !saysAny(t, BUYER_WORDS)
+    }
+
+    private val FROM_REL = listOf("jis se", "jisse", "jis say", "جس سے", "जिस से", "जिससे")
+    private val FROM_ASK = listOf("kis se", "kisse", "kis say", "from whom", "from who", "کس سے", "किस से", "किससे")
+    private val MORE_ALONE = listOf("zyada", "ziada", "zyaada", "jyada", "زیادہ", "ज़्यादा", "ज्यादा")
+    private val BOUGHT_SHOP = listOf("khareeda", "khareedi", "kharida", "kharidi", "khareede", "kharide", "mangwaya", "mangwayi", "mangaya",
+        "bought", "purchased", "خریدا", "خریدی", "خریدے", "منگوایا", "منگوائی", "खरीदा", "खरीदी", "खरीदे", "मंगवाया", "मंगवाई")
+    private val MONEY_TAKEN = listOf("paise", "paisay", "paisa", "rupay", "rupees", "payment", "raqam", "wasooli", "پیسے", "روپے", "پیمنٹ", "رقم",
+        "पैसे", "रुपये", "पेमेंट", "रकम")
+    private val SUPPLIER_RANKED = listOf("supplier", "suppliers", "company", "dealer", "distributor", "سپلائر", "کمپنی", "ڈیلر", "सप्लायर", "कंपनी",
+        "डीलर")
+    private val FROM_ME = listOf("from me", "from us", "from my shop", "from the shop")
+    private val EN_BOUGHT_FROM = Regex("\\b(buy|bought|purchase|purchased|order|ordered)\\b.*\\bfrom\\b")
 
     /** First, quickest, on time: "sab se pehle", "sab se jaldi", "time pe", "waqt par", "fastest". */
     private val QUICK = listOf("sab se pehle", "sabse pehle", "sab se pahle", "sabse pahle", "sab se jaldi", "sabse jaldi", "sab se jaldee",

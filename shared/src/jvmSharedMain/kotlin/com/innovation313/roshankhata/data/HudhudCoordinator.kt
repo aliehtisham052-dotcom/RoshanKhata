@@ -50,6 +50,8 @@ object HudhudCoordinator {
 
     /** "The book has no record of this": nothing written in the span, no such field, no such person's record. */
     val NO_RECORD: List<String> = listOf(
+        // 7 Dec 2026: no supplier to offer (BC-802), no supplier bill in the days (BC-806), no note found or none kept here (BC-807).
+        W.hudhud_entry_no_supplier, W.hudhud_rank_supplier_none, W.hudhud_notebook_no_match, W.hudhud_notebook_none_here,
         W.hudhud_activity_none, W.hudhud_sent_none, W.hudhud_batches_none, W.hudhud_buyers_none, W.hudhud_buyers_none_span,
         W.hudhud_cashbook_none, W.hudhud_cheques_none_for, W.hudhud_collected_none, W.hudhud_cost_none,
         W.hudhud_count_none, W.hudhud_counter_none, W.hudhud_cover_no_sales, W.hudhud_deliveries_none,
@@ -65,7 +67,9 @@ object HudhudCoordinator {
     val STATE_ZERO: List<String> = listOf(
         W.hudhud_bills_none, W.hudhud_cheques_none, W.hudhud_cheques_bounced_none, W.hudhud_cheques_cleared_none,
         W.hudhud_invoices_none, W.hudhud_low_none, W.hudhud_plans_none, W.hudhud_salary_none, W.hudhud_qarz_none,
-        W.hudhud_likely_none, W.hudhud_attendance_none, W.vq_nobody, W.aging_none, W.cf_no_gap
+        W.hudhud_likely_none, W.hudhud_attendance_none, W.vq_nobody, W.aging_none, W.cf_no_gap,
+        // 7 Dec 2026 (BC-807): an empty notebook is its true state.
+        W.hudhud_notebook_empty
     )
 
     /** Words that look like a "none" by their key but are a part of a line, a label or a setting, never a whole answer. */
@@ -132,6 +136,10 @@ object HudhudCoordinator {
             is Hudhud.Ask.Cheque, is Hudhud.Ask.Limit -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
             // The cheapest supplier with no item (D60) gives each supplier's count and then asks which item: an answer, not a question only.
             is Hudhud.Ask.Cheapest -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
+            // An account asked to be deleted (BC-805): Hudhud deletes nothing; the card says where the app's own delete is.
+            is Hudhud.Ask.Remove -> Verdict(Outcome.REFUSE, "write_refused")
+            // The owner's notebook searched (BC-807): read only.
+            is Hudhud.Ask.Notebook -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
             // More credit with nobody named (Marhala 10): he asks whose, as for any fact of somebody's.
             is Hudhud.Ask.Advise -> if (ask.of == Hudhud.AdviseOf.MORE_CREDIT && ask.ids.isEmpty()) Verdict(Outcome.CLARIFY, "whose")
                 else byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }

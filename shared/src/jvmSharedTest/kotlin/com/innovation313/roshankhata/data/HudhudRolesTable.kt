@@ -84,6 +84,8 @@ object HudhudRolesTable {
         "Limit" to Row(Held.GATED, Gate.REPORTS, "D58: a customer's limit, room, pace and promises are shop figures; a cashier sees only his balance (D46)"),
         "Cheapest" to Row(Held.GATED, Gate.REPORTS, "D60: suppliers' rates are the Purchase rates page's (REPORTS)"),
         "NoHistory" to Row(Held.OPEN),
+        "Remove" to Row(Held.OPEN, why = "BC-805: an account to delete is told where the app's own delete is; no figure, the man's name as the Khata list shows it"),
+        "Notebook" to Row(Held.GATED, Gate.SETTINGS, "BC-807: the owner's notebook (D75) is the Notebook screen's, owner only (SETTINGS)"),
         "Knowledge" to Row(Held.OPEN, why = "a meaning or a formula from its source, a sum of the sentence's own figures, or a refusal: no book figure (Marhala 9)")
     )
 

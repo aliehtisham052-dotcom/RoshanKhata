@@ -315,6 +315,14 @@ internal object HudhudGoldenAsks {
         Hudhud.LimitAsk.values().forEach { a += Hudhud.Ask.Limit(it, ali) }
         a += Hudhud.Ask.Cheapest()
         a += Hudhud.Ask.Cheapest(listOf(ids.urea))
+        // 7 Dec 2026: a named account to delete is told where (BC-805); the owner's notebook read (BC-807); money to "the supplier"
+        // offered among the suppliers only (BC-802); three spans in a list, each answered (BC-804).
+        a += Hudhud.Ask.Remove(ali)
+        a += Hudhud.Ask.Notebook(listOf("urea"))
+        a += Hudhud.Ask.Entry(5000.0, true, emptyList(), emptyList(), suppliers = true)
+        a += Hudhud.Ask.Both(Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.TODAY),
+            Hudhud.Ask.Both(Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.YESTERDAY),
+                Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.THIS_WEEK)))
         // Marhala 10 (26 Nov 2026): more credit for one customer — his three facts and the owner's decision (D8).
         a += Hudhud.Ask.Advise(Hudhud.AdviseOf.MORE_CREDIT, ali)
         // Two entries in one sentence: offered one at a time, nothing written.

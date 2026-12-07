@@ -460,4 +460,21 @@ object HudhudRanks {
             .map { (names[it.key] ?: "") to it.value }
         return Cheapest(counts, compared, single)
     }
+
+    /** One supplier's bill as the ranking reads it ([suppliers]): who, its total, its day, whether it was paid in full. */
+    data class Bought(val id: Long, val amount: Double, val day: Long, val paidInFull: Boolean)
+
+    /** A supplier ranked: the sum of his bills in the days and how many bills. */
+    data class Supplier(val id: Long, val value: Double, val bills: Int)
+
+    /**
+     * Whom the shop bought the most from (7 Dec 2026, BC-806): the bills dated in [from, [to]) summed per supplier, the biggest first
+     * (equal sums by fewer bills, then by id, so the order never shuffles); [credit]: only the bills not paid in full ("jis se maine
+     * zyada udhaar liya"). A supplier with nothing in the days is not listed; a bill of no amount counts for nothing.
+     */
+    fun suppliers(bills: List<Bought>, from: Long, to: Long, credit: Boolean = false): List<Supplier> =
+        bills.filter { it.day >= from && it.day < to && (!credit || !it.paidInFull) && it.amount > 0.0 }
+            .groupBy { it.id }
+            .map { (id, b) -> Supplier(id, b.sumOf { it.amount }, b.size) }
+            .sortedWith(compareByDescending<Supplier> { it.value }.thenBy { it.bills }.thenBy { it.id })
 }

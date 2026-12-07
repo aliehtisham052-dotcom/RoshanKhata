@@ -93,6 +93,9 @@ class HudhudCoordinatorTest {
         Triple(Hudhud.Ask.Limit(Hudhud.LimitAsk.ADVICE, listOf(1L)), answered, Outcome.ACCEPT),
         Triple(Hudhud.Ask.Cheapest(), card(W.hudhud_cheapest_no_compare), Outcome.NO_DATA),
         Triple(Hudhud.Ask.Cheapest(listOf(2L)), answered, Outcome.ACCEPT),
+        // 7 Dec 2026: a named account to delete is refused with where (BC-805); the notebook read answers (BC-807).
+        Triple(Hudhud.Ask.Remove(listOf(1L)), card(W.hudhud_remove_party), Outcome.REFUSE),
+        Triple(Hudhud.Ask.Notebook(listOf("urea")), answered, Outcome.ACCEPT),
         Triple(Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE), answered, Outcome.ACCEPT),
         // Marhala 10: a customer's three facts, the share, the joke answer; more credit with nobody named asks whose.
         Triple(Hudhud.Ask.Advise(Hudhud.AdviseOf.MORE_CREDIT, listOf(1L)), answered, Outcome.ACCEPT),

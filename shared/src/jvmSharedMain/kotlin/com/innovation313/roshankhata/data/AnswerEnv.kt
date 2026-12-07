@@ -84,6 +84,10 @@ interface AnswerEnv {
     val keepsSendLog: Boolean get() = false
     /** The send log's marks from [from] on (the phone's SendLog), newest last; empty where no log is kept. */
     fun sentMarks(from: Long): List<SentMark> = emptyList()
+    /** This device keeps the owner's notebook (D75: the phone's NotebookStore; the computer has none yet). */
+    val keepsNotebook: Boolean get() = false
+    /** The open business's notebook, read only (BC-807); empty where none is kept or it could not be read. */
+    fun notebook(): List<Note> = emptyList()
     /** The Payment Radar's shop norm in days, or null when the book is too young. */
     suspend fun radarShopDays(dao: KhataDao): Int?
     /** The Radar's reasons for a reading, as the customer's page shows them. */

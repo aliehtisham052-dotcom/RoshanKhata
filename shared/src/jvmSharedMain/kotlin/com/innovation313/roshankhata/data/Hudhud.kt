@@ -66,8 +66,16 @@ object Hudhud {
              * The day the sentence says it happened (16 Nov 2026): "Ali ko kal 500 diye", "parson", "12/11 ko" ([VoiceQuestion.entryDay]);
              * null: now. The form opens on [entryTime] of it, never in the future.
              */
-            val day: VoiceQuestion.Dated? = null
-        ) : Ask()
+            val day: VoiceQuestion.Dated? = null,
+            /**
+             * Said to or from a supplier with no supplier named ("supplier ko 5000 diye", "company ko payment kar di 10000"; 7 Dec 2026,
+             * BC-802): the choice is the book's suppliers only, never the customers nearest a word.
+             */
+            val suppliers: Boolean = false
+        ) : Ask() {
+            override fun toString(): String = "Entry(amount=$amount, isGiven=$isGiven, ids=$ids, nameWords=$nameWords, day=$day" +
+                (if (suppliers) ", suppliers=true)" else ")")
+        }
 
         /**
          * Two entries said in one sentence (16 Nov 2026): "Ali ko 500 diye aur Bashir se 300 liye" was one wrong entry — 500 given,
@@ -353,6 +361,21 @@ object Hudhud {
          * [AdviseOf.MAGIC] — a joke aimed at the dues ("jadoo kar ke udhaar wapas la do"): a light line and the five who owe most.
          * [ids] is empty for every other kind; the printed form stays "Advise(of=…)" then (the golden answers' header).
          */
+        /**
+         * A named customer's or supplier's account asked to be deleted ("Ali Raza ka khata delete kar do", "Bashir ko hata do"; 7 Dec 2026,
+         * BC-805): Hudhud deletes nothing (check_hudhud_no_dao_writes), so the card says so with the man kept and shows where the app's
+         * own delete is (D53, D54). [ids]: the men the words name; two of one name are both shown, never one guessed.
+         */
+        data class Remove(val ids: List<Long>) : Ask()
+
+        /**
+         * The owner's notebook searched by a word or a name ("notebook mein urea ke baare mein kya likha hai", "meri notes dikhao";
+         * 7 Dec 2026, BC-807, D75): the notes that hold [words] (all of them when none), read only and shown only to the owner. [ids]: men
+         * of the book the words name, each offered his own private note beside ([Facet.NOTE]), so "meri note mein Ali ke baare mein"
+         * never loses Ali's note.
+         */
+        data class Notebook(val words: List<String>, val ids: List<Long> = emptyList()) : Ask()
+
         data class Advise(val of: AdviseOf, val ids: List<Long> = emptyList()) : Ask() {
             override fun toString(): String = if (ids.isEmpty()) "Advise(of=$of)" else "Advise(of=$of, ids=$ids)"
         }
@@ -459,6 +482,13 @@ object Hudhud {
          * edits, cancels or moves an entry itself and never opens a new one for it; it says where to do it.
          */
         ENTRY_CHANGE,
+        /**
+         * A write Hudhud never makes, said as a statement or an order (7 Dec 2026, [writeAsked]): goods that came in or were bought from
+         * a supplier (the supplier's bill, BC-800), a stock count or correction (Products' Count stock), a low-stock reminder (the
+         * product's "Warn at stock"), a shop expense (the cashbook, BC-801), a salary paid (the Staff screen), a rate change or a bulk
+         * percent (Products, BC-803). Each is told where; nothing is written and no customer is made of a word.
+         */
+        STOCK_IN, STOCK_FIX, STOCK_ALERT, EXPENSE_ENTRY, STAFF_PAY_ENTRY, RATE_CHANGE,
         /**
          * Only asked for, never added to another answer (14 Nov 2026, the owner: "har sawal ke jawab mein nahi, sirf us ke
          * specific sawal par"): Allah's oneness, hamd and sana with the tasbeeh of all creation, and the Prophet's ﷺ risalat.
@@ -590,6 +620,11 @@ object Hudhud {
         // A name of the book that is also a concept word ("اصغر علی کا کھاتہ", BC-757): read with the name stood in, before any reader
         // takes the word for its concept.
         conceptNamed(clean, names, n, topics, language, goods, before, staff)?.let { return it }
+        // A write Hudhud never makes, said as a statement or an order (7 Dec 2026, BC-800..BC-805): stock that came in, a stock
+        // count or reminder, a shop expense, a rate change, an account to delete — understood and told where, before any reader
+        // takes a word of it for a customer, a product's figure or an entry.
+        writeAsked(clean, n, g, st)?.let { return it }
+        threeSpans(clean, n, g)?.let { return it }
         shapeAsked(clean, n, g)?.let { return it }
         ranksOrCounts(clean, n, g)?.let { return it }
         waveTwo(clean, n, g, before)?.let { return it }
@@ -623,7 +658,7 @@ object Hudhud {
         }
         // Round 4 (4 Dec 2026, BC-646..BC-652): a cheque said, a question about money, two entries in one sentence, an order to write
         // with no side, and a count asked as money — in that order ([roundFour]).
-        return roundFour(clean, read, n, g, language)
+        return roundFour(clean, toSuppliers(read), n, g, language)
     }
 
     /**
@@ -1144,6 +1179,328 @@ object Hudhud {
         if (!has(joined, TEACH_WHEN) || !has(joined, TEACH_MEANS)) return null
         return Ask.About(AboutTopic.TEACHING)
     }
+
+    /**
+     * A write Hudhud never makes, said as a statement or an order (7 Dec 2026; read before every other reader, [understand]). Each is
+     * understood as what it is and told where it is done; nothing is written and no customer is made of a word (D7, D66):
+     *  - an account to delete with a man of the book named ("Ali Raza ka khata delete kar do", "Bashir ko hata do"; BC-805): never the
+     *    help page's "deleted by mistake" and never his account opened as if asked about; an entry to delete is [AboutTopic.ENTRY_CHANGE];
+     *  - a supplier's side asked with no supplier named ("dealer ka kitna baqi hai"; BC-802): what the shop has to give, never to get;
+     *  - a rate change or a bulk percent ("urea ka rate 100 barha do", "sab ka rate 5 percent kam kar do"; BC-803): never the price read;
+     *  - stock that came in, a stock count or correction, a low-stock reminder ("maal aa gaya 20 bori urea", "urea ka stock 40 kar do",
+     *    "stock 10 reh jaye to yaad dilana"; BC-800): never the product's figure, a sale, or Rs 20 for 20 bags;
+     *  - a shop expense or a salary with no man of the book named ("kiraya 500 diya", "bijli ka bill 3000 bhara", "tankhwah 20000 di";
+     *    BC-801): the cashbook's or the Staff screen's, never a customer called Kiraya and never a khata entry.
+     * A question ("kitna kiraya diya", "maal aaya?") is left to the readers that answer it.
+     */
+    private fun writeAsked(clean: String, n: List<Name>, g: List<Name>, st: List<Name>): Ask? {
+        val said = words(clean)
+        if (said.isEmpty()) return null
+        val joined = said.joinToString(" ")
+        val nameWords = said.filter { knownName(it, n) }
+        val named = if (nameWords.isEmpty()) emptyList() else resolveNames(n, nameWords, nameWords)
+        val goodsNamed = said.any { knownName(it, g) }
+        notebookAsked(said, joined, named)?.let { return it }
+        val asked = (clean.contains('?') || clean.contains('؟') || has(joined, W_QUESTION)) && !has(joined, W_ABILITY)
+        // A product or a man whose own name holds the delete word ("DELETE ALL ki qeemat kya hai") is asked about, not deleted.
+        if (!asked && (g + n).none { nm -> nameWords(nm.name).let { p -> p.size > 1 && p.all { it in said } && p.any { has(it, W_REMOVE) } } }) {
+            removeAsked(said, joined, named)?.let { return it }
+        }
+        // "Remind me when the stock is below 10": a reminder asked for, whatever its "when".
+        if (asked && !(has(joined, W_LOW_WHEN) && has(joined, W_TELL_ME))) {
+            return supplierOwedAsked(said, joined, named) ?: expenseQuestion(said, joined, named, goodsNamed, clean)
+        }
+        rateAsked(said, joined, named)?.let { return it }
+        stockAsked(said, joined, named, goodsNamed)?.let { return it }
+        return expenseAsked(said, joined, named, goodsNamed, st)
+    }
+
+    private fun digitSaid(said: List<String>): Boolean = said.any { w -> w.any { it.isDigit() } }
+
+    /**
+     * The owner's notebook (D75) asked to be read or searched (BC-807): "notebook / yaaddasht / diary", or a note with a word of reading
+     * and something to look for with nobody named ("meri note mein urea ke baare mein kya likha hai"). A man named with "note" is his
+     * private note ([Facet.NOTE]), and "my notes" / "note dikhao" alone the list of private notes, as before. The words searched are what
+     * is left once the asking words are taken out; none (said "notebook"): every note.
+     */
+    private fun notebookAsked(said: List<String>, joined: String, named: List<Long>): Ask? {
+        val strong = has(joined, W_NOTEBOOK)
+        if (!strong && !(named.isEmpty() && has(joined, W_NOTE) && has(joined, W_READ_NOTE))) return null
+        if (digitSaid(said) || has(joined, W_NOTE_WRITE)) return null
+        val asked = said.filter { it !in W_NOTE_STOP && it.length >= 2 }
+        // "Note dikhao", "my notes" with nothing to look for stay whose private note (the list), as decided before (HudhudNoteWayTest).
+        if (!strong && asked.isEmpty()) return null
+        // "Sab gahakon ke notes": the customers' private notes (the list), not the owner's notebook.
+        if (!strong && has(joined, W_CUSTOMERS_WORD)) return null
+        return Ask.Notebook(asked, named)
+    }
+
+    private val W_NOTEBOOK = listOf("notebook", "note book", "yaaddasht", "yaadasht", "yaddasht", "yadasht", "diary", "my notebook",
+        // Not "یادداشت": in Farsi it is a man's note ("یادداشت علی رضا", his private note).
+        "نوٹ بک", "ڈائری", "नोटबुक", "डायरी", "याददाश्त")
+    private val W_CUSTOMERS_WORD = listOf("gahak", "gahakon", "gaahak", "customer", "customers", "logon", "party", "parties", "suppliers", "supplier",
+        "گاہک", "گاہکوں", "کسٹمر", "لوگوں", "पार्टी", "ग्राहक", "ग्राहकों", "कस्टमर", "लोगों")
+    private val W_NOTE = listOf("note", "notes", "نوٹ", "نوٹس", "नोट", "नोट्स")
+    private val W_READ_NOTE = listOf("likha", "likhi", "likhe", "dikhao", "dikha", "parho", "padho", "sunao", "written", "wrote", "show", "read",
+        "لکھا", "لکھی", "دکھاؤ", "دکھا", "پڑھو", "سناؤ", "लिखा", "लिखी", "दिखाओ", "दिखा", "पढ़ो", "सुनाओ")
+    /** Writing in it is the owner's tap on the Notebook screen (D75), never a sentence read as a search. */
+    private val W_NOTE_WRITE = listOf("likh do", "likh lo", "likho", "save kar", "save karo", "yaad rakho", "add kar", "add karo", "write down",
+        "لکھ دو", "لکھ لو", "لکھو", "یاد رکھو", "लिख दो", "लिख लो", "लिखो", "याद रखो")
+    private val W_NOTE_STOP: Set<String> by lazy {
+        (listOf("meri", "mere", "mera", "my", "main", "maine", "mein", "me", "mai", "in", "the", "about", "of", "what", "did", "i", "write", "wrote",
+            "written", "show", "read", "kya", "kia", "likha", "likhi", "likhe", "tha", "thi", "hai", "hain", "ke", "ka", "ki", "ko", "baare", "bare",
+            "barey", "mutaliq", "dikhao", "dikha", "do", "parho", "padho", "sunao", "note", "notes", "notebook", "book", "yaaddasht", "yaadasht",
+            "yaddasht", "yadasht", "diary", "sab", "saari", "saare", "all", "please", "zara", "bhai", "jaan",
+            "میری", "میرے", "میرا", "میں", "نے", "کیا", "لکھا", "لکھی", "تھا", "تھی", "ہے", "ہیں", "کے", "کا", "کی", "کو", "بارے", "دکھاؤ", "دکھا",
+            "نوٹ", "نوٹس", "بک", "یادداشت", "ڈائری", "سب", "मेरी", "मेरे", "मेरा", "में", "मैंने", "क्या", "लिखा", "लिखी", "था", "थी", "है", "हैं",
+            "के", "का", "की", "को", "बारे", "दिखाओ", "दिखा", "नोट", "नोट्स", "नोटबुक", "डायरी", "सब")).map { norm(it) }.toSet()
+    }
+
+    /** Delete, remove, "hata do", "mita do" with a man named (BC-805); an entry deleted is the entry change's (D66). */
+    private fun removeAsked(said: List<String>, joined: String, named: List<Long>): Ask? {
+        if (!has(joined, W_REMOVE) || has(joined, HOW) || has(joined, W_REMOVE_DONE)) return null
+        // An entry of his, or an amount, to delete is the entry change's (D66); "galat entry delete karo" with nobody and no amount stays
+        // the delete page (the owner's meaning 38).
+        if (has(joined, CHANGE_ENTRY_STRONG) || has(joined, W_ENTRY_NOUN)) {
+            return if (named.isNotEmpty() || digitSaid(said)) Ask.About(AboutTopic.ENTRY_CHANGE) else null
+        }
+        if (named.isEmpty() || has(joined, W_REMOVE_OTHER)) return null
+        // An amount with "diye / liye" is an entry said ("Ali Raza ko 500 diye, purana hata do"): left to the entry readers.
+        if (digitSaid(said) && said.any { it in ENTRY_VERBS }) return null
+        // His amount deleted ("Ali ka 500 delete karo", "Ali ke 500 galat likhe gaye hata do") is an entry of his, never his account.
+        if (digitSaid(said)) return Ask.About(AboutTopic.ENTRY_CHANGE)
+        return Ask.Remove(named)
+    }
+
+    /** "Dealer ka kitna baqi hai", "supplier ka udhaar kitna hai": the shop's to give (BC-802). A supplier's bill is the bills' page. */
+    private fun supplierOwedAsked(said: List<String>, joined: String, named: List<Long>): Ask? {
+        if (named.isNotEmpty() || digitSaid(said) || !has(joined, W_SUPPLIER) || !has(joined, W_OWED)) return null
+        if (has(joined, W_BILL) || has(joined, W_HE_OWES)) return null
+        return Ask.Figure(VoiceQuestion.Kind.TO_GIVE)
+    }
+
+    /** A price changed by an order (BC-803): a strong change word, or a figure or percent with "kar do". A man named: his entry's. */
+    private fun rateAsked(said: List<String>, joined: String, named: List<Long>): Ask? {
+        if (!has(joined, W_PRICE) || has(joined, W_RATE_NOT_CHANGE) || has(joined, HOW) || has(joined, W_BILL) || has(joined, W_INVOICE)) return null
+        val figure = digitSaid(said) || has(joined, W_PERCENT)
+        if (!has(joined, W_RATE_CHANGE) && !(figure && has(joined, W_SET_ORDER))) return null
+        return if (named.isNotEmpty()) Ask.About(AboutTopic.ENTRY_CHANGE) else Ask.About(AboutTopic.RATE_CHANGE)
+    }
+
+    /** Stock in, a count or correction, a low-stock reminder (BC-800). Money words or goods coming back are other readers'. */
+    private fun stockAsked(said: List<String>, joined: String, named: List<Long>, goodsNamed: Boolean): Ask? {
+        if (has(joined, W_MONEY) || has(joined, W_BACK) || has(joined, W_PRICE) || has(joined, HOW)) return null
+        val stockWord = has(joined, W_STOCK)
+        val counted = unitQuantity(said)
+        if (!stockWord && !goodsNamed && !counted && !has(joined, W_GOODS)) return null
+        if (has(joined, W_LOW_WHEN) && has(joined, W_TELL_ME)) return Ask.About(AboutTopic.STOCK_ALERT)
+        if (stockWord && (has(joined, W_STOCK_SET) || has(joined, W_STOCK_ADD)) && (digitSaid(said) || has(joined, W_WRONG))) {
+            return Ask.About(AboutTopic.STOCK_FIX)
+        }
+        val from = has(joined, W_FROM)
+        // A man of the book named is the stock's only with "from" ("Kallay Traders se 30 bori aayi"): "Ali aaya tha" is not stock in.
+        if (named.isNotEmpty() && !from) return null
+        // Farsi's "آیا" at the head asks whether ("آیا اوره داریم"); Urdu's "آیا" (came) is not a sentence's first word.
+        if (has(joined, W_ARRIVED) && said.first() != norm("آیا")) return Ask.About(AboutTopic.STOCK_IN)
+        // Bought from someone ("dealer se 20 bori udhaar li"): the supplier's bill, never Rs 20; "jis se ... zyada" is the ranking's.
+        if (from && (counted || has(joined, W_GOODS) || has(joined, W_SUPPLIER)) && said.any { it in W_BOUGHT } &&
+            !has(joined, W_RELATIVE)
+        ) return Ask.About(AboutTopic.STOCK_IN)
+        return null
+    }
+
+    /** A figure followed by a unit of goods ("20 bori", "50 bags", "۲۰ بوری"), or one word of both ("20bori"). */
+    private fun unitQuantity(said: List<String>): Boolean = said.indices.any { i ->
+        val w = said[i]
+        w.any { it.isDigit() } && (said.getOrNull(i + 1)?.let { it in W_UNITS } == true || w.trimStart { it.isDigit() } in W_UNITS)
+    }
+
+    /** A shop expense or a salary said with an amount and nobody of the book (BC-801). A sale of it ("bech diya") is not. */
+    private fun expenseAsked(said: List<String>, joined: String, named: List<Long>, goodsNamed: Boolean, st: List<Name>): Ask? {
+        if (named.isNotEmpty() || goodsNamed || !digitSaid(said) || has(joined, W_SOLD)) return null
+        if (st.isNotEmpty() && said.any { knownName(it, st) }) return null
+        if (has(joined, W_SALARY)) return Ask.About(AboutTopic.STAFF_PAY_ENTRY)
+        if (has(joined, W_EXPENSE) || (has(joined, W_UTILITY) && has(joined, W_BILL))) return Ask.About(AboutTopic.EXPENSE_ENTRY)
+        return null
+    }
+
+    /**
+     * An expense asked after ("mazdoori kitni di", "is mahine ka kiraya kitna diya"; BC-801, D50: an amount, never a count, never an
+     * entry): the cashbook over the days said, this month when none is (as D48 reads a profit with no period). A salary asked is the
+     * staff readers'; a man or a product named, or a count asked ("kitne"), is left to the others.
+     */
+    private fun expenseQuestion(said: List<String>, joined: String, named: List<Long>, goodsNamed: Boolean, clean: String): Ask? {
+        if (named.isNotEmpty() || goodsNamed || digitSaid(said) || has(joined, W_SALARY) || has(joined, W_SOLD)) return null
+        // What is left after the expenses ("kharcha nikal kar kitna bacha"), a profit or a sale, the staff's cost: other readers'.
+        if (has(joined, W_PROFIT) || has(joined, W_SALE) || has(joined, W_NET) || has(joined, W_STAFF_WORDS)) return null
+        if (!has(joined, W_EXPENSE) && !(has(joined, W_UTILITY) && has(joined, W_BILL))) return null
+        if (!has(joined, W_HOW_MUCH)) return null
+        return Ask.Cashbook(VoiceQuestion.windowOf(clean) ?: VoiceQuestion.Window.THIS_MONTH)
+    }
+
+    private val W_NET = listOf("bacha", "bachi", "bache", "bachat", "nikal kar", "nikal ke", "nikaal kar", "nikaal ke", "net", "saving", "left",
+        "بچا", "بچی", "بچت", "نکال کر", "نکال کے", "बचा", "बची", "बचत", "निकाल कर", "निकाल के")
+    private val W_STAFF_WORDS = listOf("staff", "mulazim", "mulazimeen", "naukar", "worker", "workers", "karigar", "employee", "employees",
+        "اسٹاف", "سٹاف", "ملازم", "ملازمین", "نوکر", "स्टाफ", "मुलाज़िम", "नौकर", "कर्मचारी")
+    private val W_INVOICE = listOf("invoice", "invoices", "anvois", "انوائس", "इनवॉइस", "इनवॉयस")
+    private val W_HOW_MUCH = listOf("kitna", "kitni", "kitne", "how much", "total", "کتنا", "کتنی", "کتنے", "कितना", "कितनी", "कितने")
+
+    /** An entry whose only "name" is a supplier noun ("supplier ko 5000 diye"): offered among the suppliers only (BC-802). */
+    private fun toSuppliers(a: Ask): Ask = when (a) {
+        is Ask.Entry -> if (a.ids.isEmpty() && a.nameWords.any { norm(it) in W_SUPPLIER_SET }) {
+            a.copy(nameWords = a.nameWords.filter { norm(it) !in W_SUPPLIER_SET }, suppliers = true)
+        } else a
+        is Ask.Entries -> a.copy(entries = a.entries.map { toSuppliers(it) as Ask.Entry })
+        is Ask.Guessed -> Ask.Guessed(toSuppliers(a.ask))
+        is Ask.Now -> Ask.Now(toSuppliers(a.ask))
+        is Ask.DidYouMean -> a.copy(options = a.options.map { toSuppliers(it) })
+        else -> a
+    }
+
+    /**
+     * Two or three spans in a list with one figure ("aaj, kal aur is hafte ki sale", "aaj kal aur is mahine ki sale batao"; BC-804):
+     * each span answered, never only the first or the last. A list is cut at "and" and at commas; a piece of only day words ("aaj kal")
+     * is that many spans when the sentence is a list. A piece that names no span, or a comparison, is left to the other readers; so is
+     * a list whose every piece carries its own figure ("aaj ki sale aur kal ki sale", the two questions' reader).
+     */
+    private fun threeSpans(clean: String, n: List<Name>, g: List<Name>): Ask? {
+        val said = words(clean)
+        if (said.size < 3) return null
+        val joined = said.joinToString(" ")
+        if (has(joined, COMPARE_WORDS)) return null
+        val measure = when {
+            has(joined, W_PROFIT) -> Measure.PROFIT
+            has(joined, W_SALE) -> Measure.SALES
+            else -> return null
+        }
+        if (said.any { knownName(it, n) || knownName(it, g) }) return null
+        val raw = clean.replace(",", " , ").replace("،", " , ").trim().split(SPACE_RUN).filter { it.isNotEmpty() }
+        val pieces = ArrayList<List<String>>()
+        var cur = ArrayList<String>()
+        for (t in raw) {
+            if (t == "," || norm(t) in AND_WORDS) { if (cur.isNotEmpty()) pieces += cur; cur = ArrayList() } else cur += t
+        }
+        if (cur.isNotEmpty()) pieces += cur
+        if (pieces.size < 2) return null
+        // A list's pieces before the last are short ("aaj", "kal", "is hafte ki"): a long clause ("subah se dukaan khuli hai") is talk.
+        if (pieces.dropLast(1).any { it.size > 4 }) return null
+        val split = pieces.flatMap { p -> if (p.size > 1 && p.all { norm(it) in W_DAY_WORDS }) p.map { listOf(it) } else listOf(p) }
+        if (split.size < 3 && pieces.all { p -> has(words(p.joinToString(" ")).joinToString(" "), W_SALE + W_PROFIT) }) return null
+        val spans = ArrayList<Ask>()
+        for ((i, p) in split.withIndex()) {
+            // A lone day word of the list is that day ("کل" alone is also "total", so the span reader leaves it; here it stands in a list).
+            val lone = p.singleOrNull()?.let { norm(it) }
+            val a = when {
+                lone != null && lone in W_TODAY_WORDS -> Ask.Period(measure, VoiceQuestion.Window.TODAY)
+                lone != null && lone in W_YESTERDAY_WORDS -> Ask.Period(measure, VoiceQuestion.Window.YESTERDAY)
+                else -> spanAsk(measure, p.joinToString(" "))
+            }
+            if (a == null) { if (i < split.size - 1) return null else continue }
+            if (a !in spans) spans += a
+        }
+        if (spans.size < 2) return null
+        return spans.dropLast(1).foldRight(spans.last()) { a, acc -> Ask.Both(a, acc) }
+    }
+
+    private val W_SALE = listOf("sale", "sales", "sell", "bikri", "bikree", "farokht", "سیل", "بکری", "فروخت", "सेल", "बिक्री", "बिकरी")
+    private val W_PROFIT = listOf("profit", "munafa", "munafa", "faida", "nafa", "منافع", "فائدہ", "نفع", "मुनाफा", "मुनाफ़ा", "फायदा", "नफा")
+    private val W_TODAY_WORDS: Set<String> by lazy { listOf("aaj", "aj", "today", "آج", "आज").map { norm(it) }.toSet() }
+    private val W_YESTERDAY_WORDS: Set<String> by lazy { listOf("kal", "yesterday", "کل", "कल").map { norm(it) }.toSet() }
+    private val W_DAY_WORDS: Set<String> by lazy {
+        listOf("aaj", "aj", "kal", "parson", "parso", "today", "yesterday", "آج", "کل", "پرسوں", "आज", "कल", "परसों").map { norm(it) }.toSet()
+    }
+    private val W_QUESTION = listOf("kya", "kia", "kitna", "kitni", "kitne", "kab", "kaun", "kon", "kis", "kisne", "kahan", "kyun", "kyon", "kaisa",
+        "what", "how", "when", "who", "which", "why", "did", "does", "ya nahi", "ke nahi",
+        "کیا", "کتنا", "کتنی", "کتنے", "کب", "کون", "کس", "کہاں", "کیوں", "کیسا", "क्या", "कितना", "कितनी", "कितने", "कब", "कौन", "किस", "कहां",
+        "क्यों", "कैसा")
+    private val W_ABILITY = listOf("sakte", "sakta", "sakti", "sakenge", "can you", "could you", "سکتے", "سکتا", "سکتی", "सकते", "सकता", "सकती")
+    private val W_REMOVE = listOf("delete", "remove", "hata do", "hata den", "hata dein", "hatao", "hata dijiye", "hatana", "mita do", "mita den",
+        "mita dein", "mitao", "mitana", "khatam kar do", "khatam karo", "ڈیلیٹ", "ریموو", "ہٹا دو", "ہٹا دیں", "ہٹاؤ", "ہٹانا",
+        "مٹا دو", "مٹاؤ", "مٹانا", "ختم کر دو", "डिलीट", "रिमूव", "हटा दो", "हटा दें", "हटाओ", "हटाना", "मिटा दो", "मिटाओ", "मिटाना",
+        "खत्म कर दो", "ख़त्म कर दो",
+        // The other five languages' own delete words (Arabic, Farsi, Indonesian, Bengali), so a named account is told where in all nine.
+        "حذف", "احذف", "امسح", "پاک کن", "حذف کن", "hapus", "মুছে দাও", "মুছে দিন", "মুছে ফেলো", "ডিলিট")
+    /** Deleted already, by mistake, put back: the bin's help page ([faq_delete]), not a delete asked. */
+    private val W_REMOVE_DONE = listOf("delete ho", "delete hogaya", "delete kar diya", "delete kar di", "hata diya", "mita diya", "galti se", "ghalti se",
+        "by mistake", "deleted", "removed", "restore", "wapas", "wapis", "ڈیلیٹ ہو", "ہٹا دیا", "مٹا دیا", "غلطی سے", "واپس", "डिलीट हो", "हटा दिया",
+        "मिटा दिया", "गलती से", "वापस")
+    /** Something of his removed, not his account: a limit, a discount, a reminder, a number, a photo, a promised day. */
+    private val W_REMOVE_OTHER = listOf("limit", "discount", "reminder", "number", "phone", "photo", "tasveer", "waada", "wada", "note", "rate",
+        "لمٹ", "ڈسکاؤنٹ", "نمبر", "فون", "تصویر", "وعدہ", "نوٹ", "ریٹ", "लिमिट", "डिस्काउंट", "नंबर", "फोन", "फोटो", "वादा", "नोट", "रेट")
+    /** An entry in the other five languages (Arabic, Farsi, Indonesian, Bengali): his entry deleted is the entry change. */
+    private val W_ENTRY_NOUN = listOf("transaksi", "قيد", "القيد", "ثبت", "এন্ট্রি", "লেনদেন")
+    private val W_SUPPLIER = listOf("supplier", "suppliers", "suplier", "supplyer", "company", "companies", "companiyon", "kampani", "dealer", "dealers",
+        "distributor", "distributer", "agent", "wholesaler", "سپلائر", "سپلائیر", "کمپنی", "کمپنیوں", "ڈیلر", "ڈسٹری بیوٹر", "ایجنٹ", "सप्लायर",
+        "कंपनी", "कम्पनी", "डीलर", "डिस्ट्रीब्यूटर", "एजेंट")
+    private val W_SUPPLIER_SET: Set<String> by lazy { W_SUPPLIER.filter { ' ' !in it }.map { norm(it) }.toSet() }
+    private val W_OWED = listOf("baqi", "baaqi", "baki", "baaki", "udhaar", "udhar", "bakaya", "baqaya", "qarz", "dena", "dene", "payable", "owe",
+        "باقی", "ادھار", "بقایا", "قرض", "دینا", "دینے", "बाकी", "उधार", "बकाया", "कर्ज", "देना", "देने")
+    private val W_BILL = listOf("bill", "bills", "bil", "بل", "बिल")
+    /** The supplier owing the shop ("dealer ne kitna dena hai", "company se kitna lena hai"): not the shop's to give. */
+    private val W_HE_OWES = listOf("zimme", "zimmay", "zimay", "ذمے", "ذمہ", "ज़िम्मे", "जिम्मे", "ne dena", "ne dene", "ne kitna", "se lena", "se lene", "se kitna lena", "نے دینا", "نے دینے", "سے لینا", "سے لینے",
+        "ने देना", "ने देने", "से लेना", "से लेने")
+    private val W_PRICE = listOf("rate", "rates", "reet", "qeemat", "keemat", "kimat", "qimat", "price", "prices", "daam", "bhaao", "bhao", "nirkh",
+        "ریٹ", "قیمت", "دام", "بھاؤ", "نرخ", "रेट", "कीमत", "क़ीमत", "दाम", "भाव")
+    private val W_RATE_CHANGE = listOf("barha do", "barhao", "barha den", "barha dein", "barha dijiye", "badha do", "badhao", "kam kar do", "kam karo",
+        "kam kardo", "kam kar den", "kam kar dein", "ghata do", "ghatao", "ghata den", "badal do", "badlo", "change kar", "change karo", "update kar",
+        "update karo", "set kar", "set karo", "increase", "decrease", "reduce", "raise", "lower", "change", "update",
+        "بڑھا دو", "بڑھاؤ", "بڑھا دیں", "کم کر دو", "کم کرو", "کم کر دیں", "گھٹا دو", "بدل دو", "बढ़ा दो", "बढ़ाओ", "बढ़ा दें", "कम कर दो", "कम करो",
+        "कम कर दें", "घटा दो", "बदल दो")
+    private val W_SET_ORDER = listOf("kar do", "kardo", "karo", "kar dein", "kar den", "kar dijiye", "rakh do", "rakho", "likh do", "set",
+        "کر دو", "کرو", "کر دیں", "رکھ دو", "कर दो", "करो", "कर दें", "रख दो")
+    /** The rate told, shown or sent: not changed. */
+    private val W_RATE_NOT_CHANGE = listOf("bata", "batao", "batado", "dikhao", "dikha", "bhejo", "bhej", "share", "whatsapp", "list", "poster", "print",
+        "بتا", "بتاؤ", "دکھا", "دکھاؤ", "بھیج", "بھیجو", "बता", "बताओ", "दिखा", "दिखाओ", "भेज", "भेजो")
+    private val W_PERCENT = listOf("percent", "percentage", "feesad", "fisad", "فیصد", "پرسنٹ", "प्रतिशत", "परसेंट", "फीसद")
+    private val W_MONEY = listOf("paise", "paisay", "paisa", "pese", "rupay", "rupaye", "rupees", "rupee", "rs", "payment", "raqam", "cash", "cheque",
+        "wasooli", "پیسے", "روپے", "پیمنٹ", "رقم", "کیش", "چیک", "وصولی", "पैसे", "रुपये", "रुपए", "पेमेंट", "रकम", "कैश", "चेक", "वसूली")
+    private val W_BACK = listOf("wapas", "wapis", "return", "returned", "واپس", "वापस")
+    private val W_STOCK = listOf("stock", "stok", "inventory", "سٹاک", "اسٹاک", "سٹوک", "स्टॉक", "स्टाक")
+    private val W_GOODS = listOf("maal", "saman", "samaan", "goods", "consignment", "purchase", "khareedari", "مال", "سامان", "माल", "सामान")
+    private val W_LOW_WHEN = listOf("reh jaye", "reh jae", "reh jaaye", "rah jaye", "reh jayen", "reh jaen", "bach jaye", "kam ho jaye", "kam hone lage",
+        "khatam hone lage", "khatam hone wala", "khatam ho jaye", "khatam hone", "neeche aa jaye", "below", "under", "less than", "runs low",
+        "running low", "falls", "low", "رہ جائے", "رہ جاۓ", "بچ جائے", "کم ہو جائے", "کم ہونے", "ختم ہونے", "ختم ہو جائے", "रह जाए", "रह जाये",
+        "बच जाए", "कम हो जाए", "कम होने", "खत्म होने", "खत्म हो जाए")
+    private val W_TELL_ME = listOf("yaad dilana", "yaad dila dena", "yaad dilaana", "yaad karana", "yaad karwana", "yaad dilao", "bata dena", "batana",
+        "bata dein", "bata den", "bata do", "khabar karna", "khabar kar dena", "alert", "remind", "reminder", "notify", "tell me", "warn", "let me know",
+        "یاد دلانا", "یاد دلا دینا", "یاد دلاؤ", "بتا دینا", "بتانا", "بتا دیں", "خبر", "याद दिलाना", "याद दिला देना", "याद दिलाओ", "बता देना", "बताना",
+        "बता दें", "खबर")
+    private val W_STOCK_SET = listOf("kar do", "kardo", "karo", "kar dein", "kar den", "likh do", "set", "update", "theek kar", "theek karo", "sahi kar",
+        "sahi karo", "galat", "ghalat", "wrong", "asal mein", "asal me", "actually", "correct", "adjust", "gina", "gini", "ginti",
+        "کر دو", "کرو", "غلط", "اصل میں", "درست", "گنا", "گنتی", "कर दो", "करो", "गलत", "असल में", "सही कर", "गिना", "गिनती")
+    private val W_STOCK_ADD = listOf("daal do", "dal do", "daalo", "dalo", "add kar", "add karo", "add", "jama kar", "jama karo", "chadha do", "charha do",
+        "plus kar", "ڈال دو", "ڈالو", "ایڈ", "डाल दो", "डालो", "ऐड", "जोड़ दो")
+    private val W_WRONG = listOf("galat", "ghalat", "wrong", "theek", "sahi", "correct", "غلط", "درست", "गलत", "सही")
+    private val W_FROM = listOf("se", "from", "سے", "से")
+    private val W_RELATIVE = listOf("jis", "jisse", "zyada", "ziada", "most", "جس", "زیادہ", "जिस", "जिससे", "ज़्यादा", "ज्यादा")
+    private val W_ARRIVED = listOf("aa gaya", "aa gayi", "aa gai", "aa gaye", "aa gya", "aa gyi", "aa gye", "aa chuka", "aa chuki", "aa chuke", "aaya",
+        "aayi", "aaye", "aya", "ayi", "aai", "pahunch gaya", "pahunch gayi", "pohanch gaya", "pohanch gayi", "puhanch gaya", "receive", "received",
+        "recieve", "utar gaya", "utar gayi", "arrived", "came in", "آ گیا", "آ گئی", "آ گئے", "آیا", "آئی", "آئے", "پہنچ گیا", "پہنچ گئی", "ریسیو",
+        "اتر گیا", "आ गया", "आ गयी", "आ गई", "आ गए", "आया", "आई", "आयी", "आए", "पहुंच गया", "पहुंच गई", "रिसीव", "उतर गया")
+    private val W_BOUGHT: Set<String> by lazy {
+        listOf("liya", "li", "liye", "lia", "mangwaya", "mangwayi", "mangwaye", "mangaya", "mangayi", "khareeda", "khareedi", "kharida", "kharidi",
+            "bought", "purchased", "لیا", "لی", "لیے", "منگوایا", "منگوائی", "خریدا", "خریدی", "लिया", "ली", "लिए", "मंगवाया", "मंगवाई", "खरीदा",
+            "खरीदी").map { norm(it) }.toSet()
+    }
+    private val W_UNITS: Set<String> by lazy {
+        listOf("bori", "bora", "boriyan", "boriya", "bore", "bag", "bags", "katta", "kattay", "kattey", "carton", "cartons", "cartoon", "peti", "petiyan",
+            "dabba", "dabbe", "botal", "bottle", "bottles", "litre", "liter", "ltr", "kg", "kilo", "packet", "packets", "pack", "drum", "ton", "tin",
+            "maund", "mann", "bundle", "بوری", "بوریاں", "بورے", "بیگ", "کٹا", "کارٹن", "پیٹی", "ڈبہ", "ڈبے", "بوتل", "بوتلیں", "لیٹر", "کلو", "پیکٹ",
+            "ڈرم", "ٹن", "बोरी", "बोरियां", "बोरे", "बैग", "कट्टा", "कार्टन", "पेटी", "डब्बा", "डब्बे", "बोतल", "लीटर", "किलो", "पैकेट", "ड्रम", "टन")
+            .map { norm(it) }.toSet()
+    }
+    private val W_SOLD = listOf("bech", "becha", "bechi", "beche", "bech diya", "sold", "sale", "bika", "biki", "bike", "bikri", "bika", "بکا", "بکی", "بکے", "बिका", "बिकी", "बिके", "بیچ", "بیچا", "بیچی", "बेच", "बेचा", "बेची")
+    private val W_SALARY = listOf("tankhwah", "tankhuwah", "tankhwa", "tankhah", "tankha", "tankhaa", "salary", "salaries", "pagaar", "pagar",
+        "تنخواہ", "تنخواه", "سیلری", "तनख्वाह", "तनख़्वाह", "तनखा", "तनख्वा", "सैलरी", "वेतन")
+    private val W_EXPENSE = listOf("kiraya", "kiraaya", "kiraye", "kiraaye", "kirae", "rent", "mazdoori", "mazduri", "mazdori", "mazdoor", "mazdur",
+        "mazdooron", "labour", "labor", "wages", "palledari", "hamali", "bilty", "bilti", "bhaara", "bhada", "freight", "chai", "chae", "chaye",
+        "tea", "khana", "lunch", "petrol", "diesel", "deezal", "fuel", "rickshaw", "riksha", "rikshaw", "qingqi", "chingchi", "transport",
+        "loading", "unloading", "safai", "kharcha", "kharche", "kharch", "kharchay", "expense", "expenses",
+        "کرایہ", "کرایا", "کرائے", "کرایے", "مزدوری", "مزدور", "بلٹی", "بھاڑا", "چائے", "کھانا", "پٹرول", "پیٹرول", "ڈیزل", "رکشہ", "رکشا",
+        "چنگچی", "خرچہ", "خرچے", "خرچ", "لوڈنگ", "किराया", "किराये", "किराए", "मज़दूरी", "मजदूरी", "मज़दूर", "मजदूर", "बिल्टी", "भाड़ा", "चाय",
+        "खाना", "पेट्रोल", "डीज़ल", "डीजल", "रिक्शा", "खर्चा", "खर्चे", "खर्च", "लोडिंग")
+    private val W_UTILITY = listOf("bijli", "bijlee", "light", "gas", "pani", "paani", "water", "phone", "mobile", "internet", "wapda", "electricity",
+        "بجلی", "گیس", "پانی", "فون", "انٹرنیٹ", "واپڈا", "बिजली", "गैस", "पानी", "फोन", "इंटरनेट")
 
     /** A request to delete, cancel, move or change an entry: told where, never opened as a new entry (D66, BC-735). */
     private fun changeAsked(joined: String): Ask? {
@@ -1980,6 +2337,7 @@ object Hudhud {
             is Ask.Counter -> a.copy(ids = o(a.ids))
             is Ask.Paper -> a.copy(ids = o(a.ids))
             is Ask.Took -> a.copy(ids = o(a.ids))
+            is Ask.Remove -> a.copy(ids = o(a.ids))
             is Ask.Guessed -> Ask.Guessed(inOrderOf(a.ask, order))
             is Ask.Now -> Ask.Now(inOrderOf(a.ask, order))
             is Ask.DidYouMean -> a.copy(options = a.options.map { inOrderOf(it, order) })
@@ -3481,7 +3839,9 @@ object Hudhud {
             AboutTopic.NAME_STORY -> "name_story"
             // The faith's own questions have no meaning in the bank: only the rules read them ([HudhudFaith]).
             AboutTopic.TAWHEED, AboutTopic.HAMD, AboutTopic.RISALAT, AboutTopic.SENT_LOG, AboutTopic.SETTING_LANGUAGE,
-            AboutTopic.SETTING_PIN, AboutTopic.SETTING_VOICE, AboutTopic.SETTING_ANY, AboutTopic.HEAR_AGAIN, AboutTopic.LISTENING, AboutTopic.TEACHING, AboutTopic.ENTRY_CHANGE -> null
+            AboutTopic.SETTING_PIN, AboutTopic.SETTING_VOICE, AboutTopic.SETTING_ANY, AboutTopic.HEAR_AGAIN, AboutTopic.LISTENING, AboutTopic.TEACHING, AboutTopic.ENTRY_CHANGE,
+            AboutTopic.STOCK_IN, AboutTopic.STOCK_FIX, AboutTopic.STOCK_ALERT, AboutTopic.EXPENSE_ENTRY, AboutTopic.STAFF_PAY_ENTRY,
+            AboutTopic.RATE_CHANGE -> null
             // The app's history and his story likewise: only [HudhudStory] reads them.
             AboutTopic.APP_STARTED, AboutTopic.APP_PUBLISHED, AboutTopic.HUDHUD_ADDED, AboutTopic.APP_JOURNEY,
             AboutTopic.HOOPOE_STORY -> null
@@ -3566,6 +3926,8 @@ object Hudhud {
         Ask.Unknown, is Ask.DidYouMean, is Ask.SpanLimit, is Ask.NeedName, is Ask.Guessed, is Ask.Now, is Ask.Voice, is Ask.TopGoods, Ask.Qarz,
         Ask.Automations, is Ask.NeedGoods, is Ask.CallMe, is Ask.Look, is Ask.LookDone, is Ask.Paper, is Ask.Record, is Ask.OffTopic, is Ask.Why, is Ask.Entries,
         is Ask.Took, Ask.NoHistory, is Ask.Trend, is Ask.Advise, is Ask.Knowledge -> null
+        // 7 Dec 2026: the rules' own readings (BC-805, BC-807), no meaning in the bank.
+        is Ask.Remove, is Ask.Notebook -> null
     }
 
     /**
@@ -5260,6 +5622,7 @@ object Hudhud {
         is Ask.OnDays -> a.ids
         is Ask.Took -> a.ids
         is Ask.Advise -> a.ids
+        is Ask.Remove -> a.ids
         else -> null
     }?.takeIf { it.isNotEmpty() }
 

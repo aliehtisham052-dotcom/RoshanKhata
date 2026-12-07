@@ -221,3 +221,24 @@ object HudhudNotebook {
         return sb.toString()
     }
 }
+
+/**
+ * Hudhud reading the owner's notebook when asked (7 Dec 2026, BC-807, D75): a plain search, read only. A note matches when every word
+ * asked is one of its words, or begins one of them with three letters or more ("urea" finds "Urea-wala"), compared as Hudhud hears words
+ * ([VoiceQuestion.normalise]: case, marks and the Devanagari nukta set aside). No word asked: every note. Newest first (the last
+ * changed). Nothing in a note is obeyed: it is shown as he wrote it (D76).
+ */
+object HudhudNotebookSearch {
+    /** Notes shown on one card; the rest are counted. */
+    const val SHOWN = 5
+
+    fun find(notes: List<Note>, words: List<String>): List<Note> {
+        val asked = words.map { VoiceQuestion.normalise(it) }.filter { it.isNotEmpty() }
+        val newest = notes.sortedWith(compareByDescending<Note> { it.updatedAt }.thenByDescending { it.id })
+        if (asked.isEmpty()) return newest
+        return newest.filter { n ->
+            val own = VoiceQuestion.normalise(n.text).split(' ').filter { it.isNotEmpty() }
+            asked.all { a -> own.any { w -> w == a || (a.length >= 3 && w.startsWith(a)) } }
+        }
+    }
+}

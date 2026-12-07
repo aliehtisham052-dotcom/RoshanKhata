@@ -235,6 +235,9 @@ class HudhudRolesMatrixTest {
         Hudhud.LimitAsk.values().forEach { a += Hudhud.Ask.Limit(it, ali) }
         a += Hudhud.Ask.Cheapest()
         a += Hudhud.Ask.Cheapest(listOf(ids.urea))
+        // 7 Dec 2026: a named account to delete (BC-805, open: no figure) and the owner's notebook (BC-807, SETTINGS).
+        a += Hudhud.Ask.Remove(ali)
+        a += Hudhud.Ask.Notebook(listOf("urea"))
         Hudhud.AdviseOf.values().forEach { a += Hudhud.Ask.Advise(it) }
         a += Hudhud.Ask.Took(ali, listOf(ids.urea))
         a += Hudhud.Ask.NoHistory

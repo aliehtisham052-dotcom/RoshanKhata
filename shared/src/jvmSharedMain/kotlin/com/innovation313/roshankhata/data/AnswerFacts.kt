@@ -716,6 +716,15 @@ object AnswerFacts {
         Hudhud.AboutTopic.LISTENING -> saidTo(c, W.hudhud_about_listening, W.hudhud_about_listening_named)
         Hudhud.AboutTopic.TEACHING -> saidTo(c, W.hudhud_about_teaching, W.hudhud_about_teaching_named)
         Hudhud.AboutTopic.ENTRY_CHANGE -> saidTo(c, W.hudhud_about_entry_change, W.hudhud_about_entry_change_named)
+        // A write Hudhud never makes (7 Dec 2026, BC-800, BC-801, BC-803): what it is and where it is done, the screen on a tap.
+        // Nothing is written; the salary's screen is the owner's (Staff, D62), so a cashier is told it is the owner's.
+        Hudhud.AboutTopic.STOCK_IN -> said(c, W.hudhud_about_stock_in, ScreenId.BILLS)
+        Hudhud.AboutTopic.STOCK_FIX -> said(c, W.hudhud_about_stock_fix, ScreenId.PRODUCTS)
+        Hudhud.AboutTopic.STOCK_ALERT -> said(c, W.hudhud_about_stock_alert, ScreenId.PRODUCTS)
+        Hudhud.AboutTopic.EXPENSE_ENTRY -> said(c, W.hudhud_about_expense_entry, ScreenId.CASHBOOK)
+        Hudhud.AboutTopic.STAFF_PAY_ENTRY ->
+            if (AnswerGate.staff()) said(c, W.hudhud_about_staff_pay_entry, ScreenId.STAFF) else ownerExact(c, c.getString(W.hudhud_t_staff))
+        Hudhud.AboutTopic.RATE_CHANGE -> said(c, W.hudhud_about_rate_change, ScreenId.PRODUCTS)
         Hudhud.AboutTopic.NAME_STORY -> AnswerCard(Mood.GOOD, lines = listOf(c.getString(W.hudhud_about_name_story)))
         Hudhud.AboutTopic.VERSION -> {
             val version = HudhudReadFailure.bestEffort<String?>(null) { c.appVersion() } ?: "?"
@@ -840,6 +849,47 @@ object AnswerFacts {
 
     private fun said(c: AnswerEnv, words: String, open: ScreenId?) =
         AnswerCard(Mood.CALM, lines = listOf(c.getString(words)), open = open)
+
+    /**
+     * An account asked to be deleted (7 Dec 2026, BC-805; D53, D54): Hudhud deletes nothing. The one man named is the card's head and
+     * his account opens on a tap; two of one name are both rows, none chosen for him. The line says where the app's own delete is
+     * and that a deleted account waits in the Recycle Bin. A helper's read-only phone deletes nothing either: the same words.
+     */
+    fun remove(c: AnswerEnv, ids: List<Long>, parties: List<PartyWithBalance>): AnswerCard {
+        val found = ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
+        val line = c.getString(W.hudhud_remove_party)
+        val one = found.singleOrNull()
+        if (one != null) return AnswerCard(Mood.CALM, label = one.name, lines = listOf(line), openParty = one.id)
+        return AnswerCard(Mood.CALM, lines = listOf(line), rows = found.map { Row(it.id, it.name, "", null) },
+            open = ScreenId.KHATA, choice = found.size > 1)
+    }
+
+    /**
+     * The owner's notebook searched (7 Dec 2026, BC-807, D75): the notes holding any word asked ([HudhudNotebookSearch]), newest
+     * first, each line whole as he saved it; with no word, every note. Owner only, as the Notebook screen (SETTINGS): a cashier or a
+     * manager is told it is the owner's. At a counter the notes are written, never said (D8). A man named also gets a row that asks
+     * his own private note. Read only: nothing is saved here, and a note is never obeyed as a command (D76).
+     */
+    fun notebook(c: AnswerEnv, ask: Hudhud.Ask.Notebook, parties: List<PartyWithBalance>): AnswerCard {
+        val label = c.getString(W.hudhud_t_notebook)
+        if (!AnswerGate.settings()) return ownerExact(c, label)
+        val men = ask.ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
+            .map { p -> Row(p.id, p.name, "", c.getString(W.party_note_label), ask = Hudhud.Ask.Person(listOf(p.id), Hudhud.Facet.NOTE)) }
+        if (!c.keepsNotebook) {
+            return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_notebook_none_here)), rows = men)
+        }
+        val all = c.notebook()
+        if (all.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_notebook_empty)), rows = men)
+        val hits = HudhudNotebookSearch.find(all, ask.words)
+        if (hits.isEmpty()) {
+            return AnswerCard(Mood.CALM, label = label, rows = men,
+                lines = listOf(c.getString(W.hudhud_notebook_no_match, Format.isolate(ask.words.joinToString(" ")))))
+        }
+        val shown = hits.take(HudhudNotebookSearch.SHOWN)
+        val lines = shown.map { Format.isolate(it.text) } +
+            (if (hits.size > shown.size) listOf(c.getString(W.hudhud_notebook_more, hits.size - shown.size)) else emptyList())
+        return AnswerCard(Mood.CALM, label = label, figure = n(hits.size), lines = lines, rows = men, quiet = AnswerGate.atCounter())
+    }
 
     /** [plain] when the owner gave no name to be called by, else [named] with that name ([AnswerBook]'s addressed rule). */
     private fun saidTo(c: AnswerEnv, plain: String, named: String): AnswerCard {
@@ -1063,8 +1113,10 @@ object AnswerFacts {
             VoiceQuestion.RankBy.MOST_ACTIVE -> c.getString(W.hudhud_rank_active)
             VoiceQuestion.RankBy.MOST_CREDIT -> c.getString(W.hudhud_rank_credit)
             VoiceQuestion.RankBy.ONE_ITEM -> c.getString(W.hudhud_rank_item, Format.isolate(products.firstOrNull()?.name ?: ""))
+            VoiceQuestion.RankBy.TOP_SUPPLIER -> c.getString(W.hudhud_rank_supplier)
         }
         if (!reports()) return ownerOnly(c, label)
+        if (q.by == VoiceQuestion.RankBy.TOP_SUPPLIER) return topSuppliers(c, dao, q, label)
         val names = parties.filter { it.isCustomer }.associateBy { it.id }
         fun nameOf(id: Long) = names[id]?.name
         val now = c.now()
@@ -1127,6 +1179,25 @@ object AnswerFacts {
         return AnswerCard(Mood.GOOD, label = label, figure = nameOf(top.first().id),
             rows = top.map { b -> Row(b.id, nameOf(b.id) ?: "", AnswerBook.money(b.value), c.getString(W.hudhud_rank_items_row, b.items)) },
             lines = notes, open = ScreenId.INSIGHTS, money = true)
+    }
+
+    /**
+     * Whom the shop bought the most from (7 Dec 2026, BC-806): the suppliers' bills over the days (this season when none is said, D51),
+     * summed per supplier ([HudhudRanks.suppliers]), the top [HudhudRanks.TOP] with each one's bills; "udhaar" counts only the bills not
+     * paid in full. Reads only; REPORTS like every ranking (the caller's gate).
+     */
+    private suspend fun topSuppliers(c: AnswerEnv, dao: KhataDao, q: VoiceQuestion.Rank, label: String): AnswerCard {
+        val (span, daysLine) = rankDays(c, q.window)
+        val (from, to) = span
+        val bills = dao.observeBills().first()
+        val names = bills.associate { it.partyId to it.partyName }
+        val top = HudhudRanks.suppliers(bills.map { HudhudRanks.Bought(it.partyId, it.totalAmount, it.billDate, it.isPaidInFull) },
+            from, minOf(to, c.now() + 1), q.credit).take(HudhudRanks.TOP)
+        val notes = listOfNotNull(daysLine, if (q.credit) c.getString(W.hudhud_rank_supplier_credit) else null)
+        if (top.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = notes + c.getString(W.hudhud_rank_supplier_none), open = ScreenId.BILLS)
+        return AnswerCard(Mood.GOOD, label = label, figure = names[top.first().id],
+            rows = top.map { s -> Row(s.id, names[s.id] ?: "", AnswerBook.money(s.value), c.getString(W.hudhud_rank_bills_row, s.bills)) },
+            lines = notes, open = ScreenId.BILLS, money = true)
     }
 
     /**

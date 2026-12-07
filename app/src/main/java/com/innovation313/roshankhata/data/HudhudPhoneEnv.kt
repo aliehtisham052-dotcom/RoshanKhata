@@ -134,6 +134,9 @@ class HudhudPhoneEnv(val context: Context, private val clock: () -> Long = { Sys
     override fun remindedToday(now: Long): Set<Long> = ReminderLog.openedToday(context, now)
     override val keepsSendLog: Boolean get() = true
     override fun sentMarks(from: Long): List<SentMark> = SendLog.marks(context, from)
+    // The owner's notebook (D75), read only when asked (BC-807): NotebookStore.all never throws and gives what it could read.
+    override val keepsNotebook: Boolean get() = true
+    override fun notebook(): List<Note> = NotebookStore.all(context)
     override suspend fun radarShopDays(dao: KhataDao): Int? = RadarUi.shopDays(context, dao)
     override fun radarReasons(reading: PaymentRadar.Reading, promise: Long?, tone: Int): String =
         RadarUi.reasons(context, reading, promise, tone)

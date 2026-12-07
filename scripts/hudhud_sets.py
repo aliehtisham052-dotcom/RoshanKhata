@@ -149,11 +149,13 @@ def key(text):
 # What Hudhud can read, from his own code (so the gate follows the engine, never a copy of it).
 
 def _enum(text, name):
+    # Comments out first: a ";" inside a comment (7 Dec 2026, BC-809: AboutTopic's doc comments hold one) must not end the body.
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"//[^\n]*", "", text)
     m = re.search(r"enum class " + re.escape(name) + r"\s*\{(.*?)(?:;|\n\s*\})", text, re.S)
     if not m:
         raise SystemExit(f"hudhud_sets: enum {name} not found")
-    body = re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S)
-    body = re.sub(r"//[^\n]*", "", body)
+    body = m.group(1)
     return {w for w in re.findall(r"\b[A-Z][A-Z0-9_]*\b", body)}
 
 

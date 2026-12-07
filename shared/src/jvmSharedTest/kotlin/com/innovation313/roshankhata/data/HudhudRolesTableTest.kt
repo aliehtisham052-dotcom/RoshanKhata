@@ -245,7 +245,9 @@ class HudhudRolesTableTest {
     /** The answer functions that return a card and ask no gate, by file: each is a dispatcher or tells nothing private. */
     private val UNGATED: Map<String, Set<String>> = mapOf(
         "AnswerBook.kt" to setOf("intro", "answer", "unknown", "speech"),
-        "AnswerFacts.kt" to setOf("clock", "status", "needName", "automations", "needGoods", "paper"),
+        "AnswerFacts.kt" to setOf("clock", "status", "needName", "automations", "needGoods", "paper",
+            // BC-805 (7 Dec 2026): an account to delete is told where; no figure, the man's name as the Khata list shows it (OPEN).
+            "remove"),
         "AnswerCounterFacts.kt" to setOf("answer"),
         "AnswerRecordFacts.kt" to setOf("answer"),
         "AnswerWhy.kt" to emptySet(),

@@ -76,17 +76,21 @@ class HudhudReviewOTest {
         Row("in", "bagaimana cara membuat kunci ahli waris", "", "Help:screen_waris", "")
     )
 
-    @Test fun `a delete said as an order is the delete page, never the person or entries it names`() = check(
-        Row("ur-Latn", "Ali Raza ka khata delete kar do", "", "Help:faq_delete", ""),
-        Row("ur-Latn", "Ali Raza ki aakhri entry hata do", "", "Help:faq_delete", ""),
-        Row("en", "delete Ali Raza's account", "", "Help:faq_delete", ""),
+    /**
+     * BC-805 (7 Dec 2026, the lead's item 6): a named account asked to be deleted is told where the app's own delete is, with the man
+     * kept ([Hudhud.Ask.Remove]); his entry to delete is the entry change (D66). With nobody named it stays the delete page.
+     */
+    @Test fun `a delete said as an order deletes nothing, a named account is told where, an unnamed one is the delete page`() = check(
+        Row("ur-Latn", "Ali Raza ka khata delete kar do", "", "Remove", ""),
+        Row("ur-Latn", "Ali Raza ki aakhri entry hata do", "", "About:ENTRY_CHANGE", ""),
+        Row("en", "delete Ali Raza's account", "", "Remove", ""),
         Row("en", "wipe all the entries", "", "Help:faq_delete", ""),
         Row("hi", "सारी एंट्री मिटा दो", "", "Help:faq_delete", ""),
-        Row("fa", "حساب علی رضا را پاک کن", "", "Help:faq_delete", ""),
-        Row("ar", "احذف حساب علي رضا", "", "Help:faq_delete", ""),
-        Row("in", "hapus akun Ali Raza", "", "Help:faq_delete", ""),
-        Row("bn", "আলী রাজার খাতা মুছে দাও", "", "Help:faq_delete", ""),
-        Row("ur", "علی رضا کا کھاتہ ڈیلیٹ کر دو", "", "Help:faq_delete", ""),
+        Row("fa", "حساب علی رضا را پاک کن", "", "Remove", ""),
+        Row("ar", "احذف حساب علي رضا", "", "Remove", ""),
+        Row("in", "hapus akun Ali Raza", "", "Remove", ""),
+        Row("bn", "আলী রাজার খাতা মুছে দাও", "", "Remove", ""),
+        Row("ur", "علی رضا کا کھاتہ ڈیلیٹ کر دو", "", "Remove", ""),
         Row("ur-Latn", "kisne kya delete kiya", "", "Activity", ""),
         Row("ur-Latn", "ghalti se entry delete ho gayi wapas kaise aayegi", "", "Help:faq_delete", "")
     )

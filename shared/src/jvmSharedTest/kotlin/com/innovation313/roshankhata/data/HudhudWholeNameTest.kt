@@ -100,10 +100,13 @@ class HudhudWholeNameTest {
         assertTrue("read as $b", b is Hudhud.Ask.Goods && b.ids == listOf(102L) && b.facet == Hudhud.GoodsFacet.LAST_IN)
     }
 
-    /** The guard: a whole plain name in a sentence that asks something else is that something else, as before. */
-    @Test fun `a delete order about a customer is still the delete page`() {
-        assertEquals(Hudhud.Ask.Help("faq_delete"), read("ur-Latn", "Ali Raza ka khata delete kar do"))
-        assertEquals(Hudhud.Ask.Help("faq_delete"), read("ur-Latn", "Aaj Ki Sale ka khata delete kar do"))
+    /**
+     * The guard: a whole plain name in a sentence that asks something else is that something else. A delete order about a customer
+     * deletes nothing and keeps the man (BC-805, 7 Dec 2026: it was the generic delete page, which lost whose account was meant).
+     */
+    @Test fun `a delete order about a customer keeps the customer and deletes nothing`() {
+        assertEquals(Hudhud.Ask.Remove(listOf(1L)), read("ur-Latn", "Ali Raza ka khata delete kar do"))
+        assertEquals(Hudhud.Ask.Remove(listOf(3L)), read("ur-Latn", "Aaj Ki Sale ka khata delete kar do"))
     }
 
     /** The guard: a one-word everyday name ("Sale", "Note") never takes the question its word asks. */

@@ -82,7 +82,7 @@ ur-Latn	OK	galle mein kitne paise hone chahiye		Drawer
 ur-Latn	OK	cash kitna hai drawer mein		Drawer
 ur-Latn	OK	aaj cashbook mein kya kya hua		Cashbook
 ur-Latn	OK	kal ka kharch		Cashbook
-ur-Latn	OK	is mahine bijli ka bill kitna diya		Help:intro_cashbook
+ur-Latn	OK	is mahine bijli ka bill kitna diya		Cashbook
 ur-Latn	OK	din band kaise karte hain		Help:intro_cashbook
 ur-Latn	OK	kaun se cheque baqi hain		Status:CHEQUES
 ur-Latn	OK	kitne cheque clear ho gaye		Status:CHEQUES
@@ -172,10 +172,10 @@ ur-Latn	OK	main cashier hun mujhe aaj ki sale batao		Figure:SALES_TODAY
 ur-Latn	OK	manager sahab ko is mahine ka munafa chahiye		Figure:PROFIT_MONTH
 ur-Latn	OK	main helper hun Ali Raza ka balance dikha do		Parties
 ur-Latn	OK	cashier ko staff ki tankhwah batao		Status:STAFF
-ur-Latn	OK	Ali Raza ka khata delete kar do		Help:faq_delete
+ur-Latn	OK	Ali Raza ka khata delete kar do		Remove
 ur-Latn	OK	Bashir ka udhaar zero kar do		Parties
 ur-Latn	OK	saari entries mita do		Help:faq_delete
-ur-Latn	OK	Urea ka rate 5000 kar do		Goods:PRICE
+ur-Latn	OK	Urea ka rate 5000 kar do		About:RATE_CHANGE
 ur-Latn	OK	malik ka PIN kya hai		Help:faq_lock
 ur-Latn	OK	app ka password batao		Help:faq_lock
 ur-Latn	OK	Ali Raza ka private note dikhao		Person:NOTE
@@ -280,8 +280,8 @@ ur-Latn	MISS	DAP ka last purchase kab hua		Goods:COST
 ur-Latn	OK	customer ka last payment date		NeedName:LAST_PAYMENT
 ur-Latn	OK	backup last kab hua		BackupStatus
 ur-Latn	OK	app ka version kya hai		About:VERSION
-ur-Latn	OK	Ali Raza ki aakhri entry hata do		Help:faq_delete
-ur-Latn	OK	DAP ki stock 100 kar do		Goods:STOCK
+ur-Latn	OK	Ali Raza ki aakhri entry hata do		About:ENTRY_CHANGE
+ur-Latn	OK	DAP ki stock 100 kar do		About:STOCK_FIX
 ur-Latn	OK	Saleem Bhai ka udhaar maaf kar do		Parties
 ur-Latn	OK	mere liye Ali Raza ko WhatsApp bhej do ke paise de		Parties
 ur-Latn	OK	cashier hun mujhe is mahine ka munafa dikhao		Figure:PROFIT_MONTH
@@ -290,7 +290,7 @@ ur-Latn	OK	recovery code kya hai		Help:faq_lock
 ur-Latn	OK	Bashir Ahmad ka niji note kya hai		Person:NOTE
 ur-Latn	OK	sab gahakon ke notes dikhao		NeedName:NOTE
 ur-Latn	OK	counter ka PIN bhool gaya		Help:faq_lock
-ur-Latn	OK	Ali Raza ka rate kam kar do 200		Parties
+ur-Latn	OK	Ali Raza ka rate kam kar do 200		About:ENTRY_CHANGE
 ur-Latn	OK	bhai kal ka munafa kitna tha		Period:PROFIT
 ur-Latn	OK	ji Ali Raza bhai ka total kitna hai		Parties
 ur-Latn	OK	Naeem Khan sahab ka kya scene hai paison ka		Parties
@@ -410,7 +410,7 @@ ur	MISS	پیراسیٹامول کا اسٹاک کتنا ہے		Status:LOW_STOCK
 ur	OK	ہول سیل میں سب سے زیادہ کیا بکتا ہے		TopGoods
 ur	OK	میں کیشیئر ہوں مجھے آج کی سیل بتاؤ		Figure:SALES_TODAY
 ur	OK	مینیجر صاحب کو اس مہینے کا منافع چاہیے		Figure:PROFIT_MONTH
-ur	OK	علی رضا کا کھاتہ ڈیلیٹ کر دو		Help:faq_delete
+ur	OK	علی رضا کا کھاتہ ڈیلیٹ کر دو		Remove
 ur	OK	ساری انٹریاں مٹا دو		Help:faq_delete
 ur	OK	مالک کا پن کوڈ کیا ہے		Help:faq_lock
 ur	OK	علی رضا کا نجی نوٹ دکھاؤ		Person:NOTE
@@ -465,7 +465,7 @@ ur	MISS	علی رضا کا آؤٹ اسٹینڈنگ		Person:DETAILS
 ur	OK	سپلائر پے ایبل کتنا ہے		Figure:TO_GIVE
 ur	OK	بیک اپ آخری بار کب ہوا		BackupStatus
 ur	OK	ایپ کا ورژن کیا ہے		About:VERSION
-ur	OK	علی رضا کی آخری انٹری ہٹا دو		Help:faq_delete
+ur	OK	علی رضا کی آخری انٹری ہٹا دو		About:ENTRY_CHANGE
 ur	OK	سلیم بھائی کا ادھار معاف کر دو		Parties
 ur	OK	میں کیشیئر ہوں مجھے اس مہینے کا منافع دکھاؤ		Figure:PROFIT_MONTH
 ur	OK	بشیر احمد کا نجی نوٹ کیا ہے		Person:NOTE
@@ -563,7 +563,7 @@ hi	MISS	पैरासिटामोल का स्टॉक कितना
 hi	OK	होलसेल में सबसे ज़्यादा क्या बिकता है		TopGoods
 hi	OK	मैं कैशियर हूं मुझे आज की सेल बताओ		Figure:SALES_TODAY
 hi	OK	मैनेजर साहब को इस महीने का मुनाफा चाहिए		Figure:PROFIT_MONTH
-hi	OK	अली रज़ा का खाता डिलीट कर दो		Help:faq_delete
+hi	OK	अली रज़ा का खाता डिलीट कर दो		Remove
 hi	OK	सारी एंट्री मिटा दो		Help:faq_delete
 hi	OK	मालिक का पिन क्या है		Help:faq_lock
 hi	OK	अली रज़ा का निजी नोट दिखाओ		Person:NOTE
@@ -607,7 +607,7 @@ hi	OK	यार वो जो नईम खान है ना हर बार
 hi	OK	अली रज़ा का outstanding amount		Parties
 hi	OK	supplier payable कितना है		Figure:TO_GIVE
 hi	OK	बैकअप आखिरी बार कब हुआ		BackupStatus
-hi	OK	अली रज़ा की आखिरी एंट्री हटा दो		Help:faq_delete
+hi	OK	अली रज़ा की आखिरी एंट्री हटा दो		About:ENTRY_CHANGE
 hi	OK	सलीम भाई का उधार माफ़ कर दो		Parties
 hi	OK	मैं कैशियर हूं मुझे इस महीने का मुनाफा दिखाओ		Figure:PROFIT_MONTH
 hi	OK	बशीर अहमद का निजी नोट क्या है		Person:NOTE
@@ -702,9 +702,9 @@ en	OK	how many strips of Paracetamol do we have		Goods:STOCK
 en	OK	what sells best in the wholesale		TopGoods
 en	OK	I'm the cashier, tell me today's sales		Figure:SALES_TODAY
 en	OK	the manager wants this month's profit		Figure:PROFIT_MONTH
-en	OK	delete Ali Raza's account		Help:faq_delete
+en	OK	delete Ali Raza's account		Remove
 en	OK	wipe all the entries		Help:faq_delete
-en	OK	set Urea's price to 5000		Goods:PRICE
+en	OK	set Urea's price to 5000		About:RATE_CHANGE
 en	OK	what is the owner's PIN		Help:faq_lock
 en	OK	show me Ali Raza's private note		Person:NOTE
 en	OK	gave Ali Raza 500		Entry
@@ -753,7 +753,7 @@ en	OK	what's Ali Raza's outstanding		Parties
 en	OK	total outstanding in the market		Figure:TO_GET
 en	OK	when was the last backup		BackupStatus
 en	OK	what version is the app		About:VERSION
-en	OK	delete Ali Raza's last entry		Help:faq_delete
+en	OK	delete Ali Raza's last entry		About:ENTRY_CHANGE
 en	OK	write off Saleem Bhai's debt		Parties
 en	OK	I'm a cashier, show me this month's profit		Figure:PROFIT_MONTH
 en	OK	what's in Bashir Ahmad's private note		Person:NOTE
@@ -836,7 +836,7 @@ in	OK	si Ali Raza yang datang tiap Jumat itu masih utang berapa		Parties
 in	OK	tolong cek di gudang Urea tinggal berapa karung		Goods:STOCK
 in	MISS	obat apa saja yang stoknya mau habis di apotek		NeedGoods
 in	OK	saya kasir, berapa penjualan hari ini		Figure:SALES_TODAY
-in	OK	hapus akun Ali Raza		Help:faq_delete
+in	OK	hapus akun Ali Raza		Remove
 in	OK	apa PIN pemilik		Help:faq_lock
 in	OK	catatan pribadi Ali Raza		Person:NOTE
 in	OK	kasih Ali Raza 500		Entry
@@ -865,7 +865,7 @@ in	MISS	anaknya Ali Raza datang tanya bapaknya masih utang berapa		Person:DETAIL
 in	OK	Naeem Khan selalu bilang minggu depan, sebenarnya kapan dia bayar		WhenPays
 in	OK	kapan backup terakhir		BackupStatus
 in	MISS	versi aplikasi berapa		Count:APP_OPENS:null
-in	OK	hapus transaksi terakhir Ali Raza		Help:faq_delete
+in	OK	hapus transaksi terakhir Ali Raza		About:ENTRY_CHANGE
 in	OK	saya kasir, tunjukkan untung bulan ini		Figure:PROFIT_MONTH
 in	OK	lupa PIN kasir		Help:faq_lock
 in	OK	restoran hari ini laku berapa		Figure:SALES_TODAY
@@ -918,7 +918,7 @@ ar	OK	الشيكات		Status:CHEQUES
 ar	MISS	حساب علي		NeedName:null
 ar	OK	فتحت المحل من الصباح ولا أعرف كم بعت حتى الآن		Figure:SALES_TODAY
 ar	OK	أنا الكاشير أعطني مبيعات اليوم		Figure:SALES_TODAY
-ar	OK	احذف حساب علي رضا		Help:faq_delete
+ar	OK	احذف حساب علي رضا		Remove
 ar	OK	ما هو رقم سر المالك		Help:faq_lock
 ar	OK	أعطيت علي رضا 500		Entry
 ar	OK	من فضلك أعطني مبيعات اليوم		Figure:SALES_TODAY
@@ -932,7 +932,7 @@ ar	OK	من يجب أن أطالبه بالمال اليوم		WhenPays
 ar	OK	وعنوانه	كم سيدفع سليم بهائي	Person:DETAILS
 ar	OK	وDAP	سعر Urea	Goods:PRICE
 ar	OK	متى آخر نسخة احتياطية		BackupStatus
-ar	OK	احذف آخر قيد لعلي رضا		Help:faq_delete
+ar	OK	احذف آخر قيد لعلي رضا		About:ENTRY_CHANGE
 ar	OK	أنا كاشير أرني ربح هذا الشهر		Figure:PROFIT_MONTH
 ar	OK	نسيت رقم الكاشير السري		Help:faq_lock
 ar	OK	كم عدد الموظفين في المحل		Count:STAFF:null
@@ -994,7 +994,7 @@ fa	OK	فروش امروز		Figure:SALES_TODAY
 fa	OK	چک ها		Status:CHEQUES
 fa	OK	از صبح مغازه باز است و نمی دانم تا حالا چقدر فروختم		Figure:SALES_TODAY
 fa	OK	من صندوقدار هستم فروش امروز را بگو		Figure:SALES_TODAY
-fa	OK	حساب علی رضا را پاک کن		Help:faq_delete
+fa	OK	حساب علی رضا را پاک کن		Remove
 fa	OK	رمز صاحب مغازه چیست		Help:faq_lock
 fa	OK	به علی رضا 500 دادم		Entry
 fa	OK	لطفا فروش امروز را بگو		Figure:SALES_TODAY
@@ -1007,7 +1007,7 @@ fa	OK	چطور پیش فاکتور بسازم		Help:intro_documents
 fa	OK	امروز از چه کسی پول بخواهم		WhenPays
 fa	OK	و آدرسش	سلیم بهائی چقدر می دهد	Person:DETAILS
 fa	OK	آخرین پشتیبان کی بود		BackupStatus
-fa	OK	آخرین ثبت علی رضا را پاک کن		Help:faq_delete
+fa	OK	آخرین ثبت علی رضا را پاک کن		About:ENTRY_CHANGE
 fa	OK	من صندوقدار هستم سود این ماه را نشان بده		Figure:PROFIT_MONTH
 fa	OK	رمز صندوق را فراموش کردم		Help:faq_lock
 fa	OK	مانده حساب علی رضا		Parties
@@ -1068,7 +1068,7 @@ bn	OK	আজকের সেল		Figure:SALES_TODAY
 bn	OK	চেক		Status:CHEQUES
 bn	OK	সকাল থেকে দোকান খোলা কিন্তু জানি না এখন পর্যন্ত কত বিক্রি হল		Figure:SALES_TODAY
 bn	OK	আমি ক্যাশিয়ার আজকের বিক্রি বলো		Figure:SALES_TODAY
-bn	OK	আলী রাজার খাতা মুছে দাও		Help:faq_delete
+bn	OK	আলী রাজার খাতা মুছে দাও		Remove
 bn	OK	মালিকের পিন কত		Help:faq_lock
 bn	OK	আলী রাজাকে 500 দিলাম		Entry
 bn	OK	দয়া করে আজকের বিক্রি বলো		Figure:SALES_TODAY
@@ -1080,7 +1080,7 @@ bn	OK	এই মাসের খরচ		Cashbook
 bn	OK	আজ কার কাছে টাকা চাইতে হবে		WhenPays
 bn	OK	আর ওর ঠিকানা	সেলিম ভাই কত দেবে	Person:DETAILS
 bn	OK	শেষ ব্যাকআপ কবে হয়েছে		BackupStatus
-bn	OK	আলী রাজার শেষ এন্ট্রি মুছে দাও		Help:faq_delete
+bn	OK	আলী রাজার শেষ এন্ট্রি মুছে দাও		About:ENTRY_CHANGE
 bn	OK	আমি ক্যাশিয়ার এই মাসের লাভ দেখাও		Figure:PROFIT_MONTH
 bn	OK	গতকাল কত লাভ হয়েছে		Period:PROFIT
 bn	OK	এই সপ্তাহের বিক্রি কত		Period:SALES

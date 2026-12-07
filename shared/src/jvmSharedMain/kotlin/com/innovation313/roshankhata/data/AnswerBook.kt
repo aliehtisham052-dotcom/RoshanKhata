@@ -240,6 +240,9 @@ object AnswerBook {
             is Hudhud.Ask.Cheque -> AnswerFacts.cheque(context, dao, ask, parties)
             is Hudhud.Ask.Limit -> AnswerFacts.limit(context, dao, ask, parties)
             is Hudhud.Ask.Cheapest -> AnswerFacts.cheapest(context, dao, ask)
+            // 7 Dec 2026: an account asked to be deleted is told where (Hudhud deletes nothing, BC-805); the owner's notebook read (BC-807).
+            is Hudhud.Ask.Remove -> AnswerFacts.remove(context, ask.ids, parties)
+            is Hudhud.Ask.Notebook -> AnswerFacts.notebook(context, ask, parties)
             Hudhud.Ask.NoHistory -> AnswerQ.noHistory(context)
             is Hudhud.Ask.Look -> look(context, ask.request)
             is Hudhud.Ask.LookDone -> lookDone(context, ask.made)
@@ -341,7 +344,8 @@ object AnswerBook {
      * put on one card — each heading with its figure, then its lines; the button is the first half's that has one.
      */
     private suspend fun both(context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Both, parties: List<PartyWithBalance>): AnswerCard {
-        val halves = listOf(answer(context, dao, ask.first, parties), answer(context, dao, ask.second, parties))
+        // Three spans come as a Both inside a Both (BC-804): every part is its own half, so none is cut by the halves' line cap.
+        val halves = partsOf(ask).map { answer(context, dao, it, parties) }
         val lines = ArrayList<String>()
         for (h in halves) {
             listOfNotNull(h.label, h.figure).joinToString(": ").takeIf { it.isNotBlank() }?.let { lines += it }
@@ -354,6 +358,9 @@ object AnswerBook {
             secrets = halves.flatMap { it.secrets }, quiet = halves.any { it.quiet }, ask = ask
         )
     }
+
+    /** The questions of a [Hudhud.Ask.Both], a Both inside it taken apart, in the order said. */
+    private fun partsOf(a: Hudhud.Ask): List<Hudhud.Ask> = if (a is Hudhud.Ask.Both) partsOf(a.first) + partsOf(a.second) else listOf(a)
 
     /**
      * A sale or a profit over two spans and the difference, first less second, with its sign (16 Nov 2026, audit T32): each
@@ -972,8 +979,14 @@ object AnswerBook {
         }
         // As voice entry's own picker: the names the words recognise, else the whole book nearest the words first
         // (recent dealings first among equals); one tap opens the form filled in for the one chosen.
+        // Said to or from "the supplier" with none named (BC-802): the book's suppliers only, never a customer nearest a word.
+        val pool = if (ask.suppliers) parties.filter { !it.isCustomer } else parties
+        if (found.isEmpty() && ask.suppliers && pool.isEmpty()) {
+            return AnswerCard(Mood.CALM, label = way, figure = money(ask.amount),
+                lines = listOf(context.getString(W.hudhud_entry_no_supplier)), open = ScreenId.KHATA)
+        }
         val choices = found.ifEmpty {
-            NameSearch.rankSpoken(parties.sortedByDescending { it.lastActivity }, ask.nameWords) { it.name }.take(PICK)
+            NameSearch.rankSpoken(pool.sortedByDescending { it.lastActivity }, ask.nameWords) { it.name }.take(PICK)
         }
         return AnswerCard(
             Mood.CALM,
