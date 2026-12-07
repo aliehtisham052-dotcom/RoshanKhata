@@ -294,7 +294,8 @@ class EntryDetailActivity : BaseActivity() {
                 Toast.makeText(this@EntryDetailActivity, R.string.invoice_pdf_failed, Toast.LENGTH_LONG).show()
                 return@launch
             }
-            com.innovation313.roshankhata.ui.PdfShare.open(this@EntryDetailActivity, file)
+            // The supplier's paper: the preview's Share marks it in the send log (J2, 7 Dec 2026).
+            com.innovation313.roshankhata.ui.PdfShare.open(this@EntryDetailActivity, file, sentParty = party.id, sentKind = com.innovation313.roshankhata.data.SentKind.PDF)
         }
     }
 

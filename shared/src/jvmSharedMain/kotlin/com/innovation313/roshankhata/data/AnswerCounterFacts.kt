@@ -422,8 +422,9 @@ internal object AnswerCounterFacts {
                 lines = listOf(c.getString(W.hudhud_l_points_left), line(c, W.hudhud_l_earned, Format.qty(earned, null)),
                     line(c, W.hudhud_l_spent, Format.qty(spent, null))), openParty = id)
         }
+        // Several customers named: every one of them, never the first five (7 Dec 2026, BC-756) — the card's rows scroll.
         if (ids.size > 1) {
-            return AnswerCard(Mood.CALM, label = title, rows = ids.take(TOP).map { id ->
+            return AnswerCard(Mood.CALM, label = title, rows = ids.map { id ->
                 Row(id, dao.getPartyName(id) ?: "", "", null, ask = Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, window, listOf(id)))
             }, open = open)
         }

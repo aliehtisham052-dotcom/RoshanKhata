@@ -1926,22 +1926,26 @@ class KhataActivity : BaseActivity() {
         // (Asked only once the sentence holds an entry: every check above is a pure reading of the words, so the order
         // changes no answer, and a sentence with no amount no longer scores the whole book for nothing.)
         val spokenWords = VoiceEntry.nameWords(heard, parties.map { it.name })
-        val confident = NameSearch.confidentMatch(parties, spokenWords) { it.name }
         // The second step (17 Nov 2026, audit L037): a name saved in Roman letters and said in Urdu, Hindi or Bengali letters
-        // ("بشیر" for "Bashir") is met across scripts by Hudhud's own guarded bridge. One met is the man; several are offered first
-        // in the picker, never guessed.
-        val across = if (confident != null) emptyList() else com.innovation313.roshankhata.data.Hudhud.acrossScriptsOf(
-            heard, parties.map { com.innovation313.roshankhata.data.Hudhud.Name(it.id, it.name, it.phone) }
-        ).toSet().let { ids -> parties.filter { it.id in ids } }
-        val party = confident ?: across.singleOrNull()
+        // ("بشیر" for "Bashir") is met across scripts by Hudhud's own guarded bridge. The third (W2, 7 Dec 2026): customers of one
+        // first name are told apart by what was said beside it — the place, the father's name, a title, the phone's start ("Adnan
+        // Kallay Wala", "Haji Adnan", "Adnan 0345 wala") — by the same shared rule as Hudhud's entry ([SpokenParties]). It used to
+        // decide with the confident match alone: "Haji Adnan ko 500 diye" opened Haji Ahmad's page. One met is the man (his form
+        // still waits for Save); several are offered first in the picker, every one of them, never guessed.
+        val named = com.innovation313.roshankhata.data.SpokenParties.of(
+            heard, parties.map { com.innovation313.roshankhata.data.Hudhud.Name(it.id, it.name, it.phone) }, spokenWords
+        )
+        val byId = parties.associateBy { it.id }
+        val first = named.mapNotNull { byId[it] }
+        val party = first.singleOrNull()
 
         if (party == null) {
             // The figure was heard but the name was not. Offer the list rather
             // than the door: a shop with a hundred customers has said the hard
             // part already, and a dead end here would send them back to typing
-            // the whole entry.
+            // the whole entry. The whole book, never cut: the names met first.
             if (parties.isEmpty()) return SpokenRead.Problem(heard, R.string.voice_no_party)
-            val choices = pickOrder(heard, parties, first = across)
+            val choices = pickOrder(heard, parties, first = first)
             // Each name with its phone beneath, so two "Aslam"s can be told apart (10 Oct).
             val cards = choices.map { p ->
                 ChoiceSheet.person(Format.isolate(p.name), p.phone?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) })

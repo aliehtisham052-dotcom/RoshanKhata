@@ -4933,6 +4933,10 @@
     <string name="hudhud_check_clear">তালিকা মুছুন</string>
     <string name="hudhud_check_nothing">তালিকায় এখনও কোনো উত্তর নেই।</string>
     <string name="hudhud_check_cleared">তালিকা মুছে ফেলা হলো।</string>
+    <string name="hudhud_mic_report">মাইক রিপোর্ট</string>
+    <string name="hudhud_mic_report_help">শেষ কয়েকবার হুদহুদের মাইক কখন খুলেছে আর কখন বন্ধ হয়েছে: আপনার ট্যাপ থেকে মিলিসেকেন্ড, কী হয়েছে, আর ফোনের এরর কোড। কোনো শব্দ বা আওয়াজ রাখা হয় না, কিছুই সেভ বা পাঠানো হয় না। কপি করে নিজে পাঠান।</string>
+    <string name="hudhud_mic_report_empty">এখনো কিছু নেই। হুদহুদের মাইকে ট্যাপ করুন, তারপর এটি আবার খুলুন।</string>
+    <string name="hudhud_mic_report_copied">মাইক রিপোর্ট কপি হয়েছে।</string>
     <!-- Why his name is Hudhud (14 Nov 2026, the owner). -->
     <string name="hudhud_about_name_story">আমার নাম হযরত সুলাইমান (আলাইহিস সালাম)-এর হুদহুদ পাখির নামে রাখা হয়েছে, যে তাঁর কাছে সত্য খবর আনত। আমিও আপনার নিজের খাতা থেকে সত্য খবর আনি; যাঁরা আমাকে বানিয়েছেন তাঁরা চান প্রতিটি হিসাব সততা ও আমানতদারির সাথে থাকুক।</string>
     <string name="hudhud_faith_tawheed_1">আল্লাহ এক — তাঁর কোনো শরিক নেই, তাঁর মতো কেউ নেই। এটাই তাওহীদ, ইসলামের ভিত্তি। সূরা ইখলাসের শুরু: “বলুন: তিনি আল্লাহ, এক।”</string>

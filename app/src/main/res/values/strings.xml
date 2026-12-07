@@ -5098,6 +5098,10 @@
     <string name="hudhud_check_clear">Clear the list</string>
     <string name="hudhud_check_nothing">No answers in the list yet.</string>
     <string name="hudhud_check_cleared">The list is cleared.</string>
+    <string name="hudhud_mic_report">Mic report</string>
+    <string name="hudhud_mic_report_help">When Hudhud\'s microphone opened and closed in the last few listenings: milliseconds since your tap, what happened, and the phone\'s error code. No words or sound are kept; nothing is saved or sent. Copy it and send it yourself.</string>
+    <string name="hudhud_mic_report_empty">Nothing yet. Tap Hudhud\'s microphone, then open this again.</string>
+    <string name="hudhud_mic_report_copied">Mic report copied.</string>
     <!-- Why his name is Hudhud (14 Nov 2026, the owner). -->
     <string name="hudhud_about_name_story">My name comes from the hoopoe, the hudhud of Prophet Sulaiman (peace be upon him), who brought him true news. I bring you true news too, from your own book; the people who made me want every account kept with truth and honesty.</string>
     <string name="hudhud_faith_tawheed_1">Allah is One — He has no partner and nothing is like Him. This is Tawheed, the foundation of Islam. Surah Al-Ikhlas begins: “Say: He is Allah, the One.”</string>

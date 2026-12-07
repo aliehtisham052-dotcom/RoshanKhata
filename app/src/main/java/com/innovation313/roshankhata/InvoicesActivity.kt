@@ -258,7 +258,7 @@ class InvoicesActivity : BaseActivity() {
             val open: () -> Unit = {
                 lifecycleScope.launch {
                     val file = buildPdfFile(id) ?: return@launch
-                    com.innovation313.roshankhata.ui.PdfShare.open(this@InvoicesActivity, file)
+                    com.innovation313.roshankhata.ui.PdfShare.open(this@InvoicesActivity, file, sentParty = sentPartyOf(id), sentKind = com.innovation313.roshankhata.data.SentKind.PDF)
                 }
             }
             val chain = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.DocChain.of(dao, id) }.getOrDefault(emptyList()) }
@@ -333,6 +333,8 @@ class InvoicesActivity : BaseActivity() {
             val sent = try { startActivity(send); true } catch (_: android.content.ActivityNotFoundException) {
                 try { startActivity(Intent(send).setPackage("com.whatsapp.w4b")); true } catch (_: android.content.ActivityNotFoundException) { false }
             }
+            // The send log (J2): WhatsApp was opened on the customer's chat with the PDF ("shared", never "delivered").
+            if (sent) logSent(sentPartyOf(invoiceId))
             if (!sent) {
                 Toast.makeText(
                     this@InvoicesActivity, R.string.whatsapp_not_installed, Toast.LENGTH_LONG
@@ -397,7 +399,7 @@ class InvoicesActivity : BaseActivity() {
     private fun previewPdf(invoice: InvoiceSummary) {
         lifecycleScope.launch {
             val file = buildPdfFile(invoice.id) ?: return@launch
-            com.innovation313.roshankhata.ui.PdfShare.open(this@InvoicesActivity, file)
+            com.innovation313.roshankhata.ui.PdfShare.open(this@InvoicesActivity, file, sentParty = sentPartyOf(invoice.id), sentKind = com.innovation313.roshankhata.data.SentKind.PDF)
         }
     }
 
@@ -434,7 +436,28 @@ class InvoicesActivity : BaseActivity() {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(Intent.createChooser(share, getString(R.string.invoice_share_pdf)))
+            logSent(sentPartyOf(invoiceId))
         }
+    }
+
+    /**
+     * The customer a document's PDF is for in the send log (J2, 7 Dec 2026: invoice PDFs were never logged): the khata entry it
+     * was made from, followed back through the documents it was converted from ([com.innovation313.roshankhata.data.HudhudSendLog.partyOfDocument]);
+     * 0 for a document typed from scratch, whose customer name is only a snapshot and is never matched to a customer by its letters.
+     */
+    private suspend fun sentPartyOf(invoiceId: Long): Long = withContext(Dispatchers.IO) {
+        runCatching {
+            com.innovation313.roshankhata.data.HudhudSendLog.partyOfDocument(
+                invoiceId,
+                { id -> dao.getInvoice(id)?.let { com.innovation313.roshankhata.data.HudhudSendLog.DocLink(it.sourceEntryId, it.sourceDocId) } },
+                { entryId -> dao.getEntry(entryId)?.partyId }
+            )
+        }.getOrDefault(0L)
+    }
+
+    /** A document's PDF handed on for a customer: the send log's mark ("shared", never "delivered"); nothing for no customer. */
+    private fun logSent(party: Long) {
+        if (party > 0L) com.innovation313.roshankhata.data.SendLog.record(this, party, com.innovation313.roshankhata.data.SentKind.PDF)
     }
 
     /**
@@ -515,7 +538,7 @@ class InvoicesActivity : BaseActivity() {
                 dialog.setNeutralButton(getString(R.string.doc_converted_from, from.invoiceNumber)) { _, _ ->
                     lifecycleScope.launch {
                         val file = buildPdfFile(from.id) ?: return@launch
-                        com.innovation313.roshankhata.ui.PdfShare.open(this@InvoicesActivity, file)
+                        com.innovation313.roshankhata.ui.PdfShare.open(this@InvoicesActivity, file, sentParty = sentPartyOf(from.id), sentKind = com.innovation313.roshankhata.data.SentKind.PDF)
                     }
                 }
             }

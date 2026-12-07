@@ -5628,7 +5628,7 @@ object Hudhud {
 
     private val SINDHI_TO_ME = Regex("(^|\\s)\u0645\u0648\u0646\\s?\u06A9\u064A(\\s|$)")
 
-    /** The customer an entry names: one when NameSearch is sure, else those it could be (at most five), else none. */
+    /** The customer an entry names: one when NameSearch is sure, else every one it could be (no cap of five, BC-754), else none. */
     private fun partiesOf(names: List<Name>, nameWords: List<String>, heard: String? = null): List<Long> {
         if (names.isEmpty() || nameWords.isEmpty()) return emptyList()
         // A word of the talk itself names somebody only as a whole word of a name ([mayName]'s rule, on the entry's own name words
@@ -5694,18 +5694,16 @@ object Hudhud {
             if (saidWhole(found[0])) return found
             val same = names.filter { n -> n.id != found[0] && n.id in exact && said.all { HudhudQualifier.meetsExactly(it, n.name) } &&
                 phones.all { HudhudQualifier.phoneMeets(it, n.name, n.phone) } }.map { it.id }.distinct()
-            return if (same.isEmpty()) found else inOrder(found + same).take(MAX_NAMES)
+            return if (same.isEmpty()) found else inOrder(found + same)
         }
         when {
             exact.size == 1 -> return if (single && found[0] != exact[0]) inOrder(exact + found) else exact
-            exact.size in 2..MAX_NAMES -> return inOrder(exact)
-            exact.size > MAX_NAMES -> return found.filter { it in exact }.ifEmpty { exact.take(MAX_NAMES) }
+            exact.size >= 2 -> return inOrder(exact)
         }
         val near = names.filter { all(it, false) }.map { it.id }.distinct()
         when {
-            near.size in 2..MAX_NAMES -> return inOrder(near)
-            near.size == 1 -> return if (found == near) found else inOrder(near + found).take(MAX_NAMES)
-            near.size > MAX_NAMES -> return found.filter { it in near }.ifEmpty { found }
+            near.size >= 2 -> return inOrder(near)
+            near.size == 1 -> return if (found == near) found else inOrder(near + found)
         }
         if (!single) return found
         // One man picked though a said word is not his, while it is plainly a word of another's name: a choice of both. Only when the
@@ -5718,7 +5716,7 @@ object Hudhud {
         }
         if (orphan.isEmpty()) return found
         val holders = names.filter { n -> n.id != found[0] && orphan.any { HudhudQualifier.meetsExactly(it, n.name) } }.map { it.id }.distinct()
-        return if (holders.isEmpty()) found else (holders.take(MAX_NAMES - 1) + found[0])
+        return if (holders.isEmpty()) found else (holders + found[0])
     }
 
     /** Whether a said word meets a word of [name] written in another script ([bridges]): "کلے" and "Kallay", "अदनान" and "Adnan". */
@@ -5728,13 +5726,21 @@ object Hudhud {
         return bridgedLatin(saidForms(w), parts) != null
     }
 
-    /** Every name the said words recognise (not merely come near) and that scores close to the best, at most five. */
+    /**
+     * Every name the said words recognise (not merely come near) and that scores close to the best — all of them, however many
+     * (no cap of five, BC-754): best first, then by name, then by id ([inBookOrder]).
+     */
     private fun nearBest(names: List<Name>, words: List<String>): List<Long> {
         val scored = NameSearch.scoreSpoken(names, words) { it.name }.filter { it.strongHits > 0 }
         val best = scored.firstOrNull()?.score ?: return emptyList()
         if (best <= 0.0) return emptyList()
-        return scored.takeWhile { it.score >= best * NEAR_BEST }.take(MAX_NAMES).map { it.item.id }
+        return scored.takeWhile { it.score >= best * NEAR_BEST }
+            .sortedWith(compareByDescending<NameSearch.Scored<Name>> { it.score }.thenComparator { x, y -> inBookOrder.compare(x.item, y.item) })
+            .map { it.item.id }.distinct()
     }
+
+    /** The one stable order among names that met the said words equally well: by name as written (case aside), then by id. */
+    private val inBookOrder: Comparator<Name> by lazy { compareBy<Name> { it.name.lowercase() }.thenBy { it.id } }
 
     /**
      * A name saved in one script and said in another (13 Nov 2026; Hindi and Bengali 15 Nov 2026). Urdu, Sindhi, Arabic and
@@ -5749,8 +5755,8 @@ object Hudhud {
      * Hindi and Bengali write every vowel but the inherent "a": their word, as the search folds it, meets the Latin spelling with
      * its missing vowels put in ("b[a]sir"); one vowel may stand for another ("मोहम्मद" for "Muhammad") and z is read as j and w
      * as b, which they do not tell apart. "Bushra" ("busra") is not "बशीर" ("bsir").
-     * A name is met by as many of its words as the sentence has, and only the names met most are offered, at most five — a choice,
-     * as [nearBest] gives one; none when more would be.
+     * A name is met by as many of its words as the sentence has, and only the names met most are offered — every one of them
+     * (no cap of five, BC-754), by name then id ([inBookOrder]): a choice, as [nearBest] gives one.
      */
     /**
      * The book's names a spoken sentence meets across scripts (17 Nov 2026, audit L037): the Khata microphone's own search
@@ -5780,8 +5786,9 @@ object Hudhud {
         val best = met.maxOfOrNull { it.second } ?: return emptyList()
         // One product saved under several names ("Urea" and its other name "یوریا", one id) is met once (25 Nov 2026, BC-352): the
         // glides let the Latin word meet the Urdu name too, and [1, 1] was a choice between the product and itself.
-        val nearest = met.filter { it.second == best }.map { it.first.id }.distinct()
-        return if (nearest.size in 1..MAX_NAMES) nearest else emptyList()
+        // Every name met most, never none because there are many (7 Dec 2026, BC-754: six customers saved "Asghar Ali" and the bare
+        // "اصغر علی" named nobody), in one order whatever the script the name was said in.
+        return met.filter { it.second == best }.map { it.first }.sortedWith(inBookOrder).map { it.id }.distinct()
     }
 
     /**
@@ -6722,8 +6729,8 @@ object Hudhud {
 
     /**
      * The customers or suppliers the question names: one when [NameSearch] is confident, else every one the said
-     * words recognise (not merely come near) and that scores close to the best, at most five — a choice for the
-     * owner, never a guess. Only words left once the question's own words are set aside are looked at, and only
+     * words recognise (not merely come near) and that scores close to the best, however many (no cap of five, BC-754) — a choice
+     * for the owner, never a guess. Only words left once the question's own words are set aside are looked at, and only
      * words of three letters or more.
      */
     private fun namedIn(
@@ -6765,7 +6772,14 @@ object Hudhud {
     private val BENGALI_NAME_ENDS by lazy { listOf("এর", "ের", "কে", "র").map { norm(it) } }
 
     private const val NEAR_BEST = 0.6
-    private const val MAX_NAMES = 5
+
+    /*
+     * No cap of five (7 Dec 2026, BC-754..756; the owner's phone: five or six customers saved as "Asghar Ali", and none shown). The name
+     * search used to stop at five names (MAX_NAMES): more than five met equally well were cut to five chosen by spelling, the
+     * rest out of reach, and across scripts more than five were NONE — "اصغر علی" became "whose?". Now every name the words meet
+     * equally well comes back, best first, then [inBookOrder]; how many a screen shows at once is the screen's to decide (both
+     * cards list every row and scroll). Exactly one man still stays that one man; several are always a choice, never a pick.
+     */
 
     // ------------------------------------------------------------------------------------------------ Brain v2 words
 

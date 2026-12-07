@@ -9,8 +9,8 @@ package com.innovation313.roshankhata.data
  *   while he was thinking. Silence was treated as a mistake to be told off, and the recogniser's own end of a silent
  *   session (Android's ERROR_SPEECH_TIMEOUT / ERROR_NO_MATCH, often a few seconds in) came long before the sheet's own
  *   wait for the first word. Now silence is never said aloud and never opens the microphone again by itself
- *   ([afterSilence]); a recogniser that gives up early is started again quietly while the wait lasts ([listenOnAfterSilence]),
- *   so the wait for the first word is really [NOTHING_MS].
+ *   ([afterSilence]). (A recogniser that gave up early was started again quietly while the wait lasted,
+ *   [listenOnAfterSilence]; taken back on 7 Dec 2026, below: each restart showed the microphone switching again.)
  * - An answer came before the whole sentence ("Bilal ko" … "500 diye"). The recogniser itself was asked to end a second
  *   after the last word (EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS and the "possibly complete" one at 1.2 s), so
  *   it closed the session on the pause after "ko" before the sheet's own longer wait for a joining word could apply. Now
@@ -18,6 +18,20 @@ package com.innovation313.roshankhata.data
  *   and a recogniser that ignores the ask and ends on an unfinished sentence is carried on once ([carryOn], [joined]).
  * - An amount said in words ("paanch … sau") ended on a number word and was taken as finished: a trailing amount, in words
  *   or figures, now waits as a joining word does ([unfinished]).
+ *
+ * The microphone's own flow (7 Dec 2026, the owner on his phone: "mic 5 second mein 3-4 baar on/off hota hai"; the whole
+ * table is docs/hudhud-mic-flow.md):
+ * - ONE TAP = ONE RECOGNISER SESSION. A silent session is no longer started again ([SILENT_RESTARTS] is 0): each start
+ *   is a new SpeechRecognizer session — the phone's mic-in-use mark and earcon each time — and a recogniser that gives up
+ *   after two or three seconds was started twice more, so one tap showed the microphone three times in five seconds.
+ *   Nothing heard now ends calmly: one written line, nothing said aloud, the microphone closed; he taps again.
+ * - At most ONE carry-on, only when words were heard and the sentence is plainly unfinished ([carryOn]); for the owner it
+ *   is the same listening: no second "listening", no second ready call ([MicState], [next] ignores the second OPENED).
+ * - The conversation opens the microphone again only after his spoken answer has FINISHED by itself, once per answer, never
+ *   after silence, a failure or words he could not place, never with the sheet closed or the app in the background
+ *   ([reopen]); and no two sessions are ever closer than [MIN_GAP_MS] ([gapWait]).
+ * - What happened is kept in memory as a short report the owner can copy ([MicLog]): times, events and error codes only —
+ *   never a word, never sound, never on the disk, never sent.
  */
 object HudhudListen {
 
@@ -43,8 +57,11 @@ object HudhudListen {
     /** Asked of the recogniser as its own end-of-speech silence: longer than Hudhud's waits, so his rule ends the question. */
     const val RECOGNISER_SILENCE_MS = OPEN_QUIET_MS + 500L
 
-    /** A silent recogniser that ended by itself is started again at most this many times in one listening. */
-    const val SILENT_RESTARTS = 2
+    /**
+     * A silent recogniser that ended by itself is started again at most this many times in one listening: none (7 Dec 2026,
+     * one tap = one session). It was 2 (4 Dec): each restart is a new recogniser session the owner sees and hears.
+     */
+    const val SILENT_RESTARTS = 0
 
     /** Less of the wait left than this, and a silent recogniser is not started again. */
     const val MIN_LEFT_MS = 1500L
@@ -101,7 +118,11 @@ object HudhudListen {
         else -> Step.KEEP
     }
 
-    /** The recogniser ended by itself with nothing heard: start it again quietly, while the wait lasts and the budget allows. */
+    /**
+     * The recogniser ended by itself with nothing heard: start it again quietly, while the wait lasts and the budget allows.
+     * Since 7 Dec 2026 the budget is 0 ([SILENT_RESTARTS]): always false — one tap is one session; kept as the one rule
+     * HudhudEars asks, so raising the budget again is one deliberate change a test sees.
+     */
     fun listenOnAfterSilence(sinceOpened: Long, restarts: Int): Boolean =
         restarts < SILENT_RESTARTS && sinceOpened < NOTHING_MS - MIN_LEFT_MS
 
@@ -113,19 +134,44 @@ object HudhudListen {
         !closedByHudhud && carried < CARRIES && sinceFirstWord < LONGEST_MS && unfinished(words)
 
     /**
-     * [before] (words carried on) joined to [words] heard after them. A recogniser that repeats the start of the sentence
-     * in its new words is not doubled.
+     * [before] (words carried on) joined to [words] heard after them, never doubling what the recogniser says again: it
+     * may repeat the whole start ("Bilal ko" … "bilal  KO 500"), only its last word ("Bilal ko" … "ko 500"), or not yet
+     * have got past the start ("Bilal ko" … "Bilal") — compared word by word as [VoiceQuestion.normalise] reads them, so
+     * case, spacing and punctuation do not matter (7 Dec 2026, review: "Bilal ko" + "Bilal" was "Bilal ko Bilal").
      */
     fun joined(before: String?, words: String): String {
         val now = words.trim()
         val first = before?.trim().orEmpty()
-        if (first.isEmpty()) return now
-        if (now.isEmpty()) return first
-        val n = VoiceQuestion.normalise(now)
-        val f = VoiceQuestion.normalise(first)
-        if (n == f || n.startsWith("$f ")) return now
+        val b = first.split(SPACE).filter { it.isNotEmpty() }
+        val w = now.split(SPACE).filter { it.isNotEmpty() }
+        val nb = b.map { VoiceQuestion.normalise(it) }
+        val nw = w.map { VoiceQuestion.normalise(it) }
+        val kb = nb.filter { it.isNotEmpty() }
+        val kw = nw.filter { it.isNotEmpty() }
+        if (kb.isEmpty()) return now.ifEmpty { first }
+        if (kw.isEmpty()) return first
+        // Not past the carried words yet (the same words, or their start): what was carried is still the sentence.
+        if (kw.size <= kb.size && kb.subList(0, kw.size) == kw) return first
+        // The whole carried start said again: the new words are the sentence.
+        if (kw.size > kb.size && kw.subList(0, kb.size) == kb) return now
+        // The seam said twice ("… ko" + "ko 500"): the longest end of the carried words that the new words begin with.
+        for (k in minOf(kb.size, kw.size) downTo 1) {
+            if (kb.subList(kb.size - k, kb.size) == kw.subList(0, k)) {
+                // Drop the first k words that count (a lone mark such as "," counts for nothing and goes with them).
+                var seen = 0
+                var cut = 0
+                while (cut < w.size && seen < k) {
+                    if (nw[cut].isNotEmpty()) seen++
+                    cut++
+                }
+                val rest = w.drop(cut).joinToString(" ")
+                return if (rest.isEmpty()) first else "$first $rest"
+            }
+        }
         return "$first $now"
     }
+
+    private val SPACE = Regex("\\s+")
 
     /** What the sheet does when nothing was heard: one calm line on the card, nothing said aloud, the microphone closed. */
     class Silence(val aloud: Boolean, val listenAgain: Boolean, val writtenLine: Boolean)
@@ -142,4 +188,186 @@ object HudhudListen {
      */
     fun listensAgain(conversing: Boolean, turns: Int, maxTurns: Int, notUnderstood: Boolean): Boolean =
         conversing && turns < maxTurns && !notUnderstood
+
+    // ------------------------------------------------------------------------------- the microphone's flow (7 Dec 2026)
+
+    /** A conversation ends after this many answers: the microphone is never left to open again for ever. */
+    const val MAX_TURNS = 12
+
+    /** A breath after his voice has gone quiet before the conversation listens again, so it does not hear his last words. */
+    const val LISTEN_AGAIN_MS = 450L
+
+    /** No two microphone sessions are ever closer than this, whoever asks (the tap, the conversation, a fault's retry). */
+    const val MIN_GAP_MS = 600L
+
+    /**
+     * A tap while he speaks stops his voice; the microphone then waits this long so the speaker's last sound (the engine
+     * stops a little after it is told) is not heard as the owner's first word.
+     */
+    const val AFTER_SPEECH_MS = 300L
+
+    /**
+     * How long a new session must still wait so it is at least [MIN_GAP_MS] after the last one closed ([lastClosedAt],
+     * 0 when none closed yet). 0: it may open now.
+     */
+    fun gapWait(now: Long, lastClosedAt: Long): Long =
+        if (lastClosedAt <= 0L) 0L else (MIN_GAP_MS - (now - lastClosedAt)).coerceAtLeast(0L)
+
+    /**
+     * Where one listening stands, for the owner: one tap goes IDLE → ARMING (the ready call, the phone's language check, the
+     * online question) → LISTENING (the microphone open) → HEARING (words came) → CLOSING (Hudhud's watch or the owner's
+     * stop asked the recogniser for its words) → DONE (one outcome given: words, nothing, or a fault). DONE is IDLE for the
+     * next tap.
+     */
+    enum class MicState { IDLE, ARMING, LISTENING, HEARING, CLOSING, DONE }
+
+    /** What can happen to a listening. */
+    enum class MicEvent {
+        /** A start: the owner's tap, or the conversation listening again. */
+        ARM,
+        /** The recogniser is ready for speech (the microphone is open). */
+        OPENED,
+        /** Words came (a partial result). */
+        WORDS,
+        /** The recogniser ended by itself on plainly unfinished words and listens on once: the same listening. */
+        CARRY,
+        /** Hudhud's watch or the owner's stop: the recogniser is asked for what it has. */
+        CLOSE,
+        /** The words are handed over: the question. */
+        HEARD,
+        /** Nothing was heard: ended calmly. */
+        NOTHING,
+        /** A fault (no language, busy, offline, an audio error). */
+        FAILED,
+        /** Stopped before anything was heard, typing took the turn, or the sheet went. */
+        CANCEL
+    }
+
+    /**
+     * The one table of the microphone's flow: the state after [event] in [state], or null when the event is not allowed
+     * there and must be ignored — so the sheet is never told "listening" twice (a carry-on's second OPENED), never given two
+     * outcomes for one listening, and a stray callback of an old session changes nothing.
+     */
+    fun next(state: MicState, event: MicEvent): MicState? = when (state) {
+        MicState.IDLE, MicState.DONE -> if (event == MicEvent.ARM) MicState.ARMING else null
+        MicState.ARMING -> when (event) {
+            MicEvent.OPENED -> MicState.LISTENING
+            MicEvent.NOTHING, MicEvent.FAILED, MicEvent.CANCEL -> MicState.DONE
+            else -> null
+        }
+        MicState.LISTENING -> when (event) {
+            MicEvent.WORDS -> MicState.HEARING
+            MicEvent.CLOSE -> MicState.CLOSING
+            MicEvent.HEARD, MicEvent.NOTHING, MicEvent.FAILED, MicEvent.CANCEL -> MicState.DONE
+            else -> null
+        }
+        MicState.HEARING -> when (event) {
+            MicEvent.WORDS, MicEvent.CARRY -> MicState.HEARING
+            MicEvent.CLOSE -> MicState.CLOSING
+            MicEvent.HEARD, MicEvent.FAILED, MicEvent.CANCEL -> MicState.DONE
+            else -> null
+        }
+        MicState.CLOSING -> when (event) {
+            MicEvent.WORDS -> MicState.CLOSING
+            MicEvent.HEARD, MicEvent.NOTHING, MicEvent.FAILED, MicEvent.CANCEL -> MicState.DONE
+            else -> null
+        }
+    }
+
+    /** Whether the microphone is (or is about to be) in use in [state]: a stop then means something. */
+    fun busy(state: MicState): Boolean = state != MicState.IDLE && state != MicState.DONE
+
+    /** How a listening ended, for the conversation's next step. */
+    enum class MicEnd { HEARD, NOTHING, FAILED, CANCELLED }
+
+    /** The conversation's answer to "listen again now?": [YES], or why not. */
+    enum class Reopen {
+        YES, NOT_CONVERSING, MAX_TURNS, NOT_UNDERSTOOD, NOT_SPOKEN, ALREADY, AFTER_SILENCE, AFTER_FAILURE, CANCELLED,
+        SHEET_CLOSED, BACKGROUND, SPEAKING, BUSY
+    }
+
+    /**
+     * Whether the conversation opens the microphone again after an answer (7 Dec 2026). Only when every one holds: the
+     * conversation lasts and is under [maxTurns]; the question was not words he could not place ([notUnderstood]); his
+     * spoken answer FINISHED by itself ([spokeToEnd] — a stop, a failure, an answer not said aloud do not count); this
+     * answer has not opened it already ([alreadyForAnswer]); the listening that brought the question ended with words
+     * ([lastEnd]: never after silence, a fault or a cancel); the sheet is open ([sheetOpen]) and the app in front
+     * ([foreground]); nothing is being said ([speaking]) and nothing is being worked out or typed ([busy]).
+     */
+    fun reopen(
+        conversing: Boolean, turns: Int, maxTurns: Int, notUnderstood: Boolean, spokeToEnd: Boolean, alreadyForAnswer: Boolean,
+        lastEnd: MicEnd?, sheetOpen: Boolean, foreground: Boolean, speaking: Boolean, busy: Boolean
+    ): Reopen = when {
+        !sheetOpen -> Reopen.SHEET_CLOSED
+        !conversing -> Reopen.NOT_CONVERSING
+        lastEnd == MicEnd.NOTHING -> Reopen.AFTER_SILENCE
+        lastEnd == MicEnd.FAILED -> Reopen.AFTER_FAILURE
+        lastEnd != MicEnd.HEARD -> Reopen.CANCELLED
+        notUnderstood -> Reopen.NOT_UNDERSTOOD
+        turns >= maxTurns -> Reopen.MAX_TURNS
+        !spokeToEnd -> Reopen.NOT_SPOKEN
+        alreadyForAnswer -> Reopen.ALREADY
+        !foreground -> Reopen.BACKGROUND
+        speaking -> Reopen.SPEAKING
+        busy -> Reopen.BUSY
+        else -> Reopen.YES
+    }
+
+    /** How long after his voice went quiet the conversation listens again: a breath, and never inside [MIN_GAP_MS]. */
+    fun reopenDelay(now: Long, lastClosedAt: Long): Long = maxOf(LISTEN_AGAIN_MS, gapWait(now, lastClosedAt))
+
+    // ------------------------------------------------------------------------------- the mic report (7 Dec 2026)
+
+    /** One line of the mic report: what happened. Only names and numbers: there is no field a word could go into. */
+    enum class MicNote {
+        TAP, REOPEN, REOPEN_REFUSED, ARM, CHIRP_WAIT, GAP_WAIT, ASK_PHONE, MIC_START, READY, SPEECH, FIRST_WORDS, CARRY_ON,
+        CLOSE_QUIET, CLOSE_LONGEST, STOP_TAP, RESULTS, ERROR, NOTHING, FINAL_WAIT_OVER, HEARD, TROUBLE, CANCEL, MIC_OFF,
+        IGNORED, SPEAK_START, SPEAK_END, SPEAK_STOPPED, SHEET_CLOSED
+    }
+
+    /**
+     * The mic report (7 Dec 2026, the owner: prove what happened on the phone): the last [capacity] events — milliseconds
+     * since the owner's tap, the event, the recogniser's error code (or another small number named in the doc), the session
+     * number. In memory only: never written to the disk, never sent; the owner copies it himself. No words, no sound.
+     */
+    class MicLog(val capacity: Int = 30) {
+        class Row(val sinceTap: Long, val note: MicNote, val code: Int, val session: Int)
+
+        private val rows = ArrayDeque<Row>()
+        private var tapAt = 0L
+        private var session = 0
+
+        /** The owner tapped the microphone: times count from here. */
+        @Synchronized fun tap(now: Long) {
+            tapAt = now
+            add(now, MicNote.TAP, 0)
+        }
+
+        /** A new recogniser session begins (a tap or the conversation's reopen); its number. */
+        @Synchronized fun newSession(): Int = ++session
+
+        @Synchronized fun note(now: Long, note: MicNote, code: Int = 0) = add(now, note, code)
+
+        private fun add(now: Long, note: MicNote, code: Int) {
+            rows.addLast(Row(if (tapAt == 0L) 0L else now - tapAt, note, code, session))
+            while (rows.size > capacity) rows.removeFirst()
+        }
+
+        @Synchronized fun rows(): List<Row> = rows.toList()
+
+        @Synchronized fun clear() {
+            rows.clear()
+            tapAt = 0L
+            session = 0
+        }
+
+        /** The report as plain text, one event a line: "ms  #session  EVENT  code". */
+        @Synchronized fun text(): String = buildString {
+            append("ms\t#\tevent\tcode\n")
+            for (r in rows) append(r.sinceTap).append('\t').append(r.session).append('\t').append(r.note.name).append('\t').append(r.code).append('\n')
+        }
+    }
+
+    /** The phone's one mic report, while the app runs. */
+    val micLog = MicLog()
 }

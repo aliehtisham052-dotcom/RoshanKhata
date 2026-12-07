@@ -4913,6 +4913,10 @@
     <string name="hudhud_check_clear">پاک کردن فهرست</string>
     <string name="hudhud_check_nothing">هنوز پاسخی در فهرست نیست.</string>
     <string name="hudhud_check_cleared">فهرست پاک شد.</string>
+    <string name="hudhud_mic_report">گزارش میکروفون</string>
+    <string name="hudhud_mic_report_help">اینکه میکروفون هدهد در چند بار اخیر کی باز و کی بسته شد: میلی‌ثانیه از لمس شما، چه رخ داد، و کد خطای گوشی. هیچ کلمه یا صدایی نگه داشته نمی‌شود و چیزی ذخیره یا فرستاده نمی‌شود. آن را کپی کنید و خودتان بفرستید.</string>
+    <string name="hudhud_mic_report_empty">هنوز چیزی نیست. میکروفون هدهد را لمس کنید و دوباره این را باز کنید.</string>
+    <string name="hudhud_mic_report_copied">گزارش میکروفون کپی شد.</string>
     <!-- Why his name is Hudhud (14 Nov 2026, the owner). -->
     <string name="hudhud_about_name_story">نام من به نسبت هدهد حضرت سلیمان علیه‌السلام گذاشته شده که برای او خبر راست می‌آورد. من هم از دفتر خود شما خبر راست می‌آورم؛ سازندگان من می‌خواهند هر حسابی با راستی و امانت باشد.</string>
     <string name="hudhud_faith_tawheed_1">خدا یکی است؛ هیچ شریکی ندارد و هیچ‌چیز مانند او نیست. این توحید است، بنیاد اسلام. سوره اخلاص با اعلام یگانگی خدا آغاز می‌شود.</string>

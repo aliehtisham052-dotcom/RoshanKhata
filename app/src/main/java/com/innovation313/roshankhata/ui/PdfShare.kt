@@ -152,8 +152,18 @@ object PdfShare {
      * Shows the PDF inside the app (10 Nov 2026): it went to another app, whose own share button made Preview
      * and Share look like one thing. That app is still one tap away there ([openElsewhere]).
      */
-    fun open(context: Context, file: File, title: String? = null) {
-        com.innovation313.roshankhata.PdfPreviewActivity.open(context, file, title, com.innovation313.roshankhata.data.SealMark.take())
+    fun open(
+        context: Context, file: File, title: String? = null,
+        /**
+         * The customer this paper is for and what it is (J2, 7 Dec 2026: invoice, debit and credit note PDFs were never logged): the
+         * preview's Share button marks it in the send log. 0 / null: not a customer's paper (a whole-book report), nothing logged.
+         */
+        sentParty: Long = 0L,
+        sentKind: com.innovation313.roshankhata.data.SentKind? = null
+    ) {
+        com.innovation313.roshankhata.PdfPreviewActivity.open(
+            context, file, title, com.innovation313.roshankhata.data.SealMark.take(), sentParty = sentParty, sentKind = sentKind
+        )
     }
 
     /** The phone's own PDF app, for printing or zooming there. */

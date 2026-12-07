@@ -34,6 +34,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.TextViewCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withResumed
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -228,6 +229,27 @@ object HudhudSheet {
         var turns = 0
         var listenAgain: Runnable? = null
 
+        /**
+         * The microphone's flow (7 Dec 2026, docs/hudhud-mic-flow.md): the conversation listens again only after his spoken
+         * answer ended by itself ([HudhudListen.reopen]). [HudhudVoice.stop] also tells its listener "done", so every stop
+         * the sheet makes goes through [hush], which marks it ([hushing]) — a stop is never taken for the end of his speech.
+         * [talking]: his voice is saying an answer now. [reopenedFor]: the answer that already opened the microphone (once).
+         */
+        var hushing = false
+        var talking = false
+        var reopenedFor: HudhudBook.Answer? = null
+
+        /** His voice stops (a new question, a tap, a change): never counted as his answer having been said to its end. */
+        fun hush() {
+            hushing = true
+            try {
+                voice.stop()
+            } finally {
+                hushing = false
+                talking = false
+            }
+        }
+
         /** What the round button does now: the microphone, a stop while he listens, send once something is typed. */
         var action = Action.MIC
         var compact = false
@@ -373,7 +395,7 @@ object HudhudSheet {
                 if (!voiceOn) {
                     speakJob?.cancel()
                     voiceJob?.cancel()
-                    voice.stop()
+                    hush()
                     // Turned off before he began: he does not stay turned to speak.
                     if (pose == Pose.TALKING) last?.let { settle(it.mood) }
                 }
@@ -471,6 +493,7 @@ object HudhudSheet {
 
         fun close() {
             closed = true
+            HudhudListen.micLog.note(SystemClock.uptimeMillis(), HudhudListen.MicNote.SHEET_CLOSED)
             endConversation()
             keyboardWatch?.let { w -> view.viewTreeObserver.takeIf { it.isAlive }?.removeOnGlobalLayoutListener(w) }
             keyboardWatch = null
@@ -508,6 +531,8 @@ object HudhudSheet {
          * after a no, the phone's voice-search box as before — but never a box that cannot work without internet.
          */
         private fun listen() {
+            // The mic report counts from the owner's own tap (in memory only: [HudhudListen.micLog]).
+            HudhudListen.micLog.tap(SystemClock.uptimeMillis())
             if (ears.listening) {
                 // A tap while he listens is "that is all": the conversation ends with it.
                 endConversation()
@@ -524,16 +549,19 @@ object HudhudSheet {
                 }
                 return
             }
-            voice.stop()
+            // A tap while he speaks: his voice stops first, and the microphone waits for its last sound to die away.
+            val cutSpeech = talking
+            hush()
             speakJob?.cancel()
             if (speakAllowed && voiceOn) voice.warmUp()
             // The microphone tapped with his voice on starts a conversation: he answers aloud and listens again by himself.
             // Only through his own ears: the phone's voice-search box (no permission, or no internet) is a single question.
             conversing = speakAllowed && voiceOn && HudhudEars.canHear(ctx) && HudhudEars.micGranted(ctx)
             turns = 0
+            reopenedFor = null
             when {
                 !HudhudEars.canHear(ctx) -> boxOrLocal()
-                HudhudEars.micGranted(ctx) -> hearMyself()
+                HudhudEars.micGranted(ctx) -> hearMyself(afterSpeech = cutSpeech)
                 HudhudPrefs.micDenied(ctx) ->
                     boxIfAllowed()
                 else -> askForMic()
@@ -550,6 +578,7 @@ object HudhudSheet {
                     HudhudPrefs.setMicDenied(ctx, false)
                     conversing = speakAllowed && voiceOn
                     turns = 0
+                    reopenedFor = null
                     hearMyself()
                 } else {
                     HudhudPrefs.setMicDenied(ctx, true)
@@ -585,8 +614,13 @@ object HudhudSheet {
             }
         }
 
-        /** He listens himself: his listening pose, the words as they come, the microphone a stop button. */
-        private fun hearMyself() {
+        /**
+         * He listens himself: his listening pose, the words as they come, the microphone a stop button. ONE listening (one
+         * recogniser session, [HudhudEars.start]); [again]: the conversation listening again after his answer was said;
+         * [afterSpeech]: his voice was stopped by this very tap, so the microphone waits [HudhudListen.AFTER_SPEECH_MS] and
+         * does not take his last syllable for the owner's first word.
+         */
+        private fun hearMyself(again: Boolean = false, afterSpeech: Boolean = false) {
             job?.cancel()
             showPose(Pose.LISTENING)
             setState(R.string.hudhud_listening)
@@ -595,7 +629,8 @@ object HudhudSheet {
             // His little "I am listening" call first when bird calls are on (the speaker switch is the master of every
             // sound he makes): the microphone opens when it has ended, so it does not hear him.
             val lead = if (voiceOn) HudhudChirpPlayer.play(ctx, HudhudChirp.Kind.READY) else 0
-            ears.start(Locale.getDefault().toLanguageTag(), if (lead > 0) lead + READY_GAP_MS else 0L)
+            val wait = maxOf(if (lead > 0) lead + READY_GAP_MS else 0L, if (afterSpeech) HudhudListen.AFTER_SPEECH_MS else 0L)
+            ears.start(Locale.getDefault().toLanguageTag(), wait, again)
             syncAction(stopping = true)
         }
 
@@ -781,7 +816,7 @@ object HudhudSheet {
                 ears.cancel()
                 micAtRest()
             }
-            voice.stop()
+            hush()
             setState(null)
             tvHeard.visibility = View.VISIBLE
             tvHeard.text = asked(heardFirst, spoken)
@@ -922,8 +957,8 @@ object HudhudSheet {
             when (c) {
                 Hudhud.VoiceChange.SLOWER -> HudhudPrefs.setPace(ctx, HudhudPrefs.pace(ctx) - HudhudPrefs.PACE_STEP)
                 Hudhud.VoiceChange.FASTER -> HudhudPrefs.setPace(ctx, HudhudPrefs.pace(ctx) + HudhudPrefs.PACE_STEP)
-                Hudhud.VoiceChange.QUIET -> { speakJob?.cancel(); voice.stop() }
-                Hudhud.VoiceChange.OFF -> { voiceOn = false; showVoiceSwitch(); speakJob?.cancel(); voice.stop() }
+                Hudhud.VoiceChange.QUIET -> { speakJob?.cancel(); hush() }
+                Hudhud.VoiceChange.OFF -> { voiceOn = false; showVoiceSwitch(); speakJob?.cancel(); hush() }
                 Hudhud.VoiceChange.ON -> { voiceOn = true; showVoiceSwitch(); if (speakAllowed) voice.warmUp() }
                 Hudhud.VoiceChange.AGAIN, Hudhud.VoiceChange.VOLUME -> {}
             }
@@ -938,7 +973,7 @@ object HudhudSheet {
             endConversation()
             speakJob?.cancel()
             voiceJob?.cancel()
-            voice.stop()
+            hush()
             HudhudLookDoor.apply(host, made, heard, speakAllowed) { if (!closed) chip(heard, Hudhud.Ask.LookDone(made), input) }
         }
 
@@ -1076,7 +1111,7 @@ object HudhudSheet {
             // What he was saying ends first (Hear again while he speaks), then he speaks from the moment the answer is
             // his to say, not only once the engine starts: no stale "Listening…" while the phone's voice wakes up.
             voiceJob?.cancel()
-            voice.stop()
+            hush()
             showPose(Pose.TALKING)
             setState(R.string.hudhud_speaking)
             voiceJob = host.lifecycleScope.launch {
@@ -1129,9 +1164,11 @@ object HudhudSheet {
             }
             // A long answer (his story is eleven parts) gets a Stop chip while it is spoken (17 Nov 2026, audit L036).
             if (a.reverent || text.length >= STOP_CHIP_CHARS) showStopChip(a) else hideStopChip()
+            talking = true
             voice.speak(text, plan, chirp = call, listener = object : HudhudVoice.Listener {
                 override fun onStart() {
                     if (closed) return
+                    HudhudListen.micLog.note(SystemClock.uptimeMillis(), HudhudListen.MicNote.SPEAK_START)
                     showPose(Pose.TALKING)
                     setState(R.string.hudhud_speaking)
                 }
@@ -1141,12 +1178,20 @@ object HudhudSheet {
                 override fun onWord() {}
 
                 override fun onDone() {
+                    // Said to its end only when no stop of the sheet's made this "done" ([hush]) and it is still the answer.
+                    val toEnd = !hushing && last === a
+                    talking = false
+                    HudhudListen.micLog.note(
+                        SystemClock.uptimeMillis(), if (toEnd) HudhudListen.MicNote.SPEAK_END else HudhudListen.MicNote.SPEAK_STOPPED
+                    )
                     if (closed) return
                     hideStopChip()
-                    settle(a.mood)
+                    settle(a.mood, spokenToEnd = if (toEnd) a else null)
                 }
 
                 override fun onFailed() {
+                    talking = false
+                    HudhudListen.micLog.note(SystemClock.uptimeMillis(), HudhudListen.MicNote.SPEAK_STOPPED, 1)
                     if (closed) return
                     hideStopChip()
                     note(R.string.hudhud_voice_failed)
@@ -1177,7 +1222,7 @@ object HudhudSheet {
                     endConversation()
                     speakJob?.cancel()
                     voiceJob?.cancel()
-                    voice.stop()
+                    hush()
                     hideStopChip()
                     if (!closed && last === a) settle(a.mood)
                 }
@@ -1212,8 +1257,13 @@ object HudhudSheet {
             acts.play(acts.random())
         }
 
-        /** Where he rests after an answer: glad of good news a moment, concerned while there is something to see to. */
-        private fun settle(mood: HudhudBook.Mood) {
+        /**
+         * Where he rests after an answer: glad of good news a moment, concerned while there is something to see to.
+         * [spokenToEnd]: the answer his voice has just said to its end — the one moment the conversation may listen again
+         * ([listenSoon]). Every other rest (an answer not said aloud, a stop, a failure, the voice turned off) ends the
+         * conversation: the microphone never opens by itself without his answer having been heard to its end (7 Dec 2026).
+         */
+        private fun settle(mood: HudhudBook.Mood, spokenToEnd: HudhudBook.Answer? = null) {
             setState(null)
             when (mood) {
                 HudhudBook.Mood.GOOD -> {
@@ -1224,7 +1274,11 @@ object HudhudSheet {
                 HudhudBook.Mood.CARE -> showPose(Pose.ALERT)
                 HudhudBook.Mood.CALM -> showPose(Pose.IDLE)
             }
-            if (conversing) listenSoon()
+            if (spokenToEnd != null) listenSoon(spokenToEnd)
+            else if (conversing) {
+                HudhudListen.micLog.note(SystemClock.uptimeMillis(), HudhudListen.MicNote.REOPEN_REFUSED, HudhudListen.Reopen.NOT_SPOKEN.ordinal)
+                endConversation()
+            }
         }
 
         private fun go(a: HudhudBook.Answer) {
@@ -1404,29 +1458,40 @@ object HudhudSheet {
         }
 
         /**
-         * After an answer he listens again by himself, a breath after his voice has gone quiet (so the microphone does not
-         * hear the end of his own words), for as long as the conversation lasts: at most [MAX_TURNS] answers, never while
-         * something is being worked out, spoken or typed.
+         * After his spoken answer [a] has ended by itself he listens again (14 Nov 2026, the conversation), by the one rule
+         * [HudhudListen.reopen] (7 Dec 2026): once per answer, never after silence, a fault or words he could not place,
+         * never with the sheet closed or the app in the background, never while he speaks or something is worked out or
+         * typed; at most [HudhudListen.MAX_TURNS] answers. It waits a breath ([HudhudListen.LISTEN_AGAIN_MS]) and never less
+         * than [HudhudListen.MIN_GAP_MS] after the last session closed ([HudhudListen.reopenDelay]), and asks the rule again
+         * when the wait is over. A refusal ends the conversation and is noted in the mic report with its reason.
          */
-        private fun listenSoon() {
+        private fun listenSoon(a: HudhudBook.Answer) {
             listenAgain?.let { view.removeCallbacks(it) }
             listenAgain = null
-            if (!conversing || closed) return
-            // At most MAX_TURNS answers, and never after words he could not place: "I did not understand" is said once, the
-            // microphone is not opened again to have it said again (4 Dec 2026).
-            if (!HudhudListen.listensAgain(conversing, turns, MAX_TURNS, lastNotUnderstood)) {
-                endConversation()
-                return
-            }
+            if (!mayListenAgain(a)) return
             val again = Runnable {
                 listenAgain = null
-                if (conversing && !closed && !ears.listening && job?.isActive != true && etAsk.text.isNullOrEmpty()) {
-                    turns++
-                    hearMyself()
-                }
+                if (!mayListenAgain(a)) return@Runnable
+                reopenedFor = a
+                turns++
+                hearMyself(again = true)
             }
             listenAgain = again
-            view.postDelayed(again, LISTEN_AGAIN_MS)
+            view.postDelayed(again, HudhudListen.reopenDelay(SystemClock.uptimeMillis(), ears.lastClosedAt))
+        }
+
+        /** [HudhudListen.reopen] with the sheet's facts now; a refusal is noted and ends the conversation. */
+        private fun mayListenAgain(a: HudhudBook.Answer): Boolean {
+            val why = HudhudListen.reopen(
+                conversing = conversing, turns = turns, maxTurns = HudhudListen.MAX_TURNS, notUnderstood = lastNotUnderstood,
+                spokeToEnd = last === a, alreadyForAnswer = reopenedFor === a, lastEnd = ears.lastEnd, sheetOpen = !closed,
+                foreground = host.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED), speaking = talking,
+                busy = ears.listening || job?.isActive == true || !etAsk.text.isNullOrEmpty()
+            )
+            if (why == HudhudListen.Reopen.YES) return true
+            HudhudListen.micLog.note(SystemClock.uptimeMillis(), HudhudListen.MicNote.REOPEN_REFUSED, why.ordinal)
+            endConversation()
+            return false
         }
 
         /** The round button shows what it does now: the microphone, a stop while he listens, send once something is typed. */
@@ -1530,16 +1595,11 @@ object HudhudSheet {
     private const val HOP_DP = 8f
     /** The round button's three jobs. */
     private enum class Action { MIC, SEND, STOP }
-    /** A breath after his voice has gone quiet before he listens again, so the microphone does not hear his last words. */
-    private const val LISTEN_AGAIN_MS = 450L
-
     /** An answer spoken at this many letters or more gets a Stop chip while it is said (L036). */
     private const val STOP_CHIP_CHARS = 200
 
     /** A breath after his "I am listening" call before the microphone opens. */
     private const val READY_GAP_MS = 60L
-    /** A conversation ends after this many answers (the microphone is never left open for ever). */
-    private const val MAX_TURNS = 12
     /** A window shorter than this share of the screen has the keyboard in it. */
     private const val SHORT_WINDOW = 0.62f
     /** The longest wait for the sheet's window to have the focus back before he speaks anyway. */

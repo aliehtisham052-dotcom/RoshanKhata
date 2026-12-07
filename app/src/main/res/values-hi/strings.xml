@@ -4933,6 +4933,10 @@
     <string name="hudhud_check_clear">सूची साफ़ करें</string>
     <string name="hudhud_check_nothing">सूची में अभी कोई जवाब नहीं।</string>
     <string name="hudhud_check_cleared">सूची साफ़ हो गई।</string>
+    <string name="hudhud_mic_report">माइक रिपोर्ट</string>
+    <string name="hudhud_mic_report_help">पिछली कुछ बार हुदहुद का माइक कब खुला और कब बंद हुआ: आपके टैप से मिलीसेकंड, क्या हुआ, और फ़ोन का एरर कोड। कोई शब्द या आवाज़ नहीं रखी जाती, कुछ भी सेव या भेजा नहीं जाता। इसे कॉपी करके खुद भेजें।</string>
+    <string name="hudhud_mic_report_empty">अभी कुछ नहीं। हुदहुद का माइक टैप करें, फिर इसे दोबारा खोलें।</string>
+    <string name="hudhud_mic_report_copied">माइक रिपोर्ट कॉपी हो गई।</string>
     <!-- Why his name is Hudhud (14 Nov 2026, the owner). -->
     <string name="hudhud_about_name_story">मेरा नाम हज़रत सुलैमान (अलैहिस्सलाम) के हुदहुद की निस्बत से रखा गया है, जो उनके पास सच्ची ख़बर लाता था। मैं भी आपकी अपनी किताब से सच्ची ख़बर लाता हूँ; मुझे बनाने वाले चाहते हैं कि हर हिसाब सच्चाई और ईमानदारी से हो।</string>
     <string name="hudhud_faith_tawheed_1">अल्लाह एक है — उसका कोई साझी नहीं और कोई उसके जैसा नहीं। यही तौहीद है, इस्लाम की बुनियाद। सूरह अल-इखलास की शुरुआत है: “कह दीजिए: वह अल्लाह एक है।”</string>

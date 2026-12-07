@@ -80,4 +80,5 @@ unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/H
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSendLog.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudConfirm.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudListen.kt
-unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudQualifier.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudQualifier.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudQualifier.kt

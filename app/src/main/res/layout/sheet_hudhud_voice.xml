@@ -451,6 +451,25 @@
                     android:layout_weight="1"
                     android:text="@string/hudhud_check_clear" />
             </LinearLayout>
+
+            <!-- The mic report (7 Dec 2026): what the microphone did in the last listenings, in memory only, to copy. -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/hudhud_mic_report"
+                android:textAlignment="viewStart"
+                android:textColor="@color/ink"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHudMicReport"
+                style="@style/BackupOutlineButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/hudhud_mic_report" />
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

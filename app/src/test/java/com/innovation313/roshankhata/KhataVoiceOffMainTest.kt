@@ -31,7 +31,8 @@ class KhataVoiceOffMainTest {
 
     /** Every call that goes over the whole book. */
     private val wholeBook = listOf(
-        "VoiceEntry.parse(", "NameSearch.confidentMatch(", "acrossScriptsOf(", "NameSearch.rankSpoken(", "NameSearch.scoreSpoken("
+        "VoiceEntry.parse(", "NameSearch.confidentMatch(", "acrossScriptsOf(", "NameSearch.rankSpoken(", "NameSearch.scoreSpoken(",
+        "SpokenParties.of("
     )
 
     @Test fun `handleSpoken reads the sentence on the Default dispatcher`() {
@@ -51,6 +52,19 @@ class KhataVoiceOffMainTest {
         for (name in offMain) rest = rest.replace(body(name), "")
         for (call in wholeBook) {
             assertFalse("KhataActivity calls $call outside ${offMain.joinToString()}", rest.contains(call))
+        }
+    }
+
+    @Test fun `the microphone decides who was named by the shared same-name rule and never cuts the picker`() {
+        // W2 (7 Dec 2026): the confident match alone opened Haji Ahmad's page for "Haji Adnan ko 500 diye"; the shared rule
+        // (SpokenParties, HudhudKhataMicNamesTest) narrows by the place, father's name, title and phone start as Hudhud does.
+        val read = body("readSpoken")
+        assertTrue("readSpoken does not use SpokenParties.of", read.contains("SpokenParties.of("))
+        assertFalse("readSpoken decides with the confident match alone again", read.contains("NameSearch.confidentMatch("))
+        // Every customer stays reachable in the picker: no fixed cut of the list.
+        for (name in listOf("readSpoken", "pickOrder")) {
+            val text = body(name)
+            for (cut in listOf(".take(", ".subList(", ".dropLast(")) assertFalse("$name cuts the list with $cut", text.contains(cut))
         }
     }
 

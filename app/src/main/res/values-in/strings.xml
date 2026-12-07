@@ -4859,6 +4859,10 @@
     <string name="hudhud_check_clear">Hapus daftar</string>
     <string name="hudhud_check_nothing">Belum ada jawaban di daftar.</string>
     <string name="hudhud_check_cleared">Daftar dihapus.</string>
+    <string name="hudhud_mic_report">Laporan mikrofon</string>
+    <string name="hudhud_mic_report_help">Kapan mikrofon Hudhud terbuka dan tertutup dalam beberapa kali mendengar terakhir: milidetik sejak ketukan Anda, apa yang terjadi, dan kode galat ponsel. Tidak ada kata atau suara yang dicatat; tidak ada yang disimpan atau dikirim. Salin dan kirim sendiri.</string>
+    <string name="hudhud_mic_report_empty">Belum ada. Ketuk mikrofon Hudhud, lalu buka ini lagi.</string>
+    <string name="hudhud_mic_report_copied">Laporan mikrofon disalin.</string>
     <!-- Why his name is Hudhud (14 Nov 2026, the owner). -->
     <string name="hudhud_about_name_story">Nama saya diambil dari burung hudhud milik Nabi Sulaiman alaihissalam, yang membawakan kabar yang benar kepadanya. Saya pun membawa kabar yang benar dari buku Anda sendiri; pembuat saya ingin setiap hitungan dijaga dengan jujur dan amanah.</string>
     <string name="hudhud_faith_tawheed_1">Allah itu Esa — tiada sekutu bagi-Nya dan tiada yang menyerupai-Nya. Inilah tauhid, dasar Islam. Surah Al-Ikhlas dibuka dengan: “Katakanlah: Dialah Allah, Yang Maha Esa.”</string>

@@ -1,0 +1,174 @@
+checks.txt is written by check_cards.py; the change history is README.md, section Review log.
+rows: 120; unique ids: 120
+source: {'claude-input': 120}
+label_source: {'rule-or-owner-TBD': 120}
+label_state: {'PROPOSED': 120}
+forbidden words found: none (checked: roshan, hudhud, innovation, khatabook, okcredit, vyapar, digikhata, easy khata, easykhata, creditbook, jazzcash, easypaisa, billy, munshi app)
+phone-like digit runs (10+ digits or 03xx): none
+longest digit run in any cell: 5
+
+count by group (3 values):
+  HN	50
+  ORD	40
+  OTHER	30
+
+count by family (11 values):
+  G	70
+  F01	5
+  F02	5
+  F03	5
+  F04	5
+  F05	5
+  F06	5
+  F07	5
+  F08	5
+  F09	5
+  F10	5
+
+count by kind (14 values):
+  money_statement	76
+  money_question	14
+  small_talk	4
+  cheque	3
+  correction	3
+  out_of_scope	3
+  stock	3
+  voice_noise	3
+  help	2
+  reminder	2
+  same_name	2
+  settings	2
+  staff	2
+  refer_scholar	1
+
+count by meaning (31 values):
+  entry_got	30
+  none	26
+  entry_gave	24
+  help_howto	7
+  OffTopic	3
+  cheques_status	3
+  ?	2
+  not_paid	2
+  Unknown	1
+  collected	1
+  count_products	1
+  goods_buyers	1
+  goods_price	1
+  goods_sold	1
+  likely_payers	1
+  low_stock	1
+  maker	1
+  party_balance	1
+  party_details	1
+  party_last_payment	1
+  party_phone	1
+  party_promise	1
+  party_when_pays	1
+  profit	1
+  salaam	1
+  sales_period	1
+  staff_salary	1
+  thanks	1
+  today_summary	1
+  who_are_you	1
+  who_owes_most	1
+
+count by trade (18 values):
+  general	18
+  kiryana	15
+  hardware	10
+  wholesale	10
+  clothing	8
+  medical	8
+  agri	7
+  mobile	7
+  dairy	6
+  electronics	6
+  restaurant	6
+  tailor	4
+  bakery	3
+  furniture	3
+  solar	3
+  auto	2
+  footwear	2
+  salon	2
+
+count by language_hint (2 values):
+  ur-Latn	100
+  en	20
+
+count by transaction_status (7 values):
+  DONE	68
+  QUESTION	22
+  -	15
+  FUTURE	5
+  NEGATED	4
+  UNSTATED	4
+  CONDITIONAL	2
+
+count by decision (3 values):
+  ACCEPT	58
+  NONE	35
+  CLARIFY	27
+
+count by ambiguity (7 values):
+  NONE	93
+  AMOUNT	11
+  PERSON	9
+  CURRENCY	2
+  PAYER_PAYEE	2
+  STATUS	2
+  WINDOW	1
+
+count by cash_direction (4 values):
+  NONE	60
+  OUT	22
+  IN	20
+  CLARIFY	18
+
+count by currency (3 values):
+  BOOK	70
+  NONE	48
+  SECOND	2
+
+families F01-F10 all present: yes
+cards marked uncertain: 53
+cards with a seed hint: 120 (each marked 'claude-input seed hint', at most 1 per card)
+
+label-consistency problems: 7 (7 KNOWN, left for a human decision)
+  TC030	KNOWN	decision CLARIFY with no ambiguity
+  TC034	KNOWN	status UNSTATED without ambiguity STATUS (schema)
+  TC038	KNOWN	ambiguity set but decision is not CLARIFY (schema rule 1)
+  TC039	KNOWN	payer '?' without ambiguity PAYER_PAYEE (K2 section 3)
+  TC039	KNOWN	status UNSTATED without ambiguity STATUS (schema)
+  TC039	KNOWN	meaning '?' without ambiguity OTHER (K2 section 3)
+  TC085	KNOWN	meaning '?' without ambiguity OTHER (K2 section 3)
+DONE money cards: 68; cash_direction among them: {'CLARIFY': 14, 'IN': 20, 'NONE': 12, 'OUT': 22}
+
+sealed lines read: 50 (text not printed)
+top 10 by word Jaccard (card, field, sealed line id, word J, 3-gram J):
+  TC044	seed_hints	sealed#7	0.444	0.333
+  TC044	seed_hints	sealed#43	0.444	0.326
+  TC044	seed_hints	sealed#46	0.444	0.310
+  TC019	seed_hints	sealed#37	0.429	0.360
+  TC063	seed_hints	sealed#37	0.429	0.321
+  TC019	seed_hints	sealed#26	0.429	0.296
+  TC035	seed_hints	sealed#37	0.429	0.286
+  TC035	seed_hints	sealed#26	0.429	0.276
+  TC063	seed_hints	sealed#26	0.429	0.267
+  TC077	seed_hints	sealed#20	0.429	0.206
+top 10 by char 3-gram Jaccard:
+  TC044	seed_hints	sealed#45	0.400	0.366
+  TC019	seed_hints	sealed#37	0.429	0.360
+  TC044	seed_hints	sealed#7	0.444	0.333
+  TC044	seed_hints	sealed#43	0.444	0.326
+  TC008	seed_hints	sealed#13	0.364	0.326
+  TC063	seed_hints	sealed#52	0.300	0.324
+  TC063	seed_hints	sealed#37	0.429	0.321
+  TC078	seed_hints	sealed#80	0.364	0.315
+  TC008	seed_hints	sealed#7	0.333	0.314
+  TC044	seed_hints	sealed#37	0.375	0.312
+MAX word Jaccard = 0.444; MAX char 3-gram Jaccard = 0.366; leak threshold 0.80
+
+RESULT: PASS

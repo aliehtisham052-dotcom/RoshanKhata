@@ -4913,6 +4913,10 @@
     <string name="hudhud_check_clear">لسٽ صاف ڪريو</string>
     <string name="hudhud_check_nothing">لسٽ ۾ اڃا ڪو جواب ناهي.</string>
     <string name="hudhud_check_cleared">لسٽ صاف ٿي وئي.</string>
+    <string name="hudhud_mic_report">مائيڪ رپورٽ</string>
+    <string name="hudhud_mic_report_help">پوئين ڪجهه ڀيرا هُدهُد جو مائيڪ ڪڏهن کليو ۽ ڪڏهن بند ٿيو: توهان جي ٽيپ کان ملي سيڪنڊ، ڇا ٿيو، ۽ فون جو خرابي ڪوڊ. ڪو لفظ يا آواز نه رکيو ويندو آهي، ڪجهه به محفوظ يا موڪليو نه ويندو آهي. ان کي ڪاپي ڪري پاڻ موڪليو.</string>
+    <string name="hudhud_mic_report_empty">اڃا ڪجهه به ناهي. هُدهُد جو مائيڪ ٽيپ ڪريو، پوءِ هي ٻيهر کوليو.</string>
+    <string name="hudhud_mic_report_copied">مائيڪ رپورٽ ڪاپي ٿي وئي.</string>
     <!-- Why his name is Hudhud (14 Nov 2026, the owner). -->
     <string name="hudhud_about_name_story">منهنجو نالو حضرت سليمان عليه السلام جي هُدهُد جي نسبت سان رکيو ويو آهي، جيڪو هنن وٽ سچي خبر آڻيندو هو. مان به اوهان جي پنهنجي کاتي مان سچي خبر آڻيان ٿو؛ مون کي ٺاهيندڙ چاهين ٿا ته هر حساب سچائي ۽ ايمانداري سان هجي.</string>
     <string name="hudhud_faith_tawheed_1">الله هڪ آهي — هن جو ڪو شريڪ ناهي ۽ ڪو هن جهڙو ناهي. اهو ئي توحيد آهي، اسلام جو بنياد. سورة الاخلاص جي شروعات آهي: “چئو: هو الله هڪ آهي.”</string>

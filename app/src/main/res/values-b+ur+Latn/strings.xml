@@ -4885,6 +4885,10 @@
     <string name="hudhud_check_clear">List saaf karein</string>
     <string name="hudhud_check_nothing">List mein abhi koi jawab nahi.</string>
     <string name="hudhud_check_cleared">List saaf ho gayi.</string>
+    <string name="hudhud_mic_report">Mic report</string>
+    <string name="hudhud_mic_report_help">Pichhli chand baar Hudhud ka mic kab khula aur kab band hua: aap ke tap se milliseconds, kya hua, aur phone ka kharabi code. Koi lafz ya awaaz nahi rakhi jaati, kuch mehfooz ya bheja nahi jaata. Ise copy kar ke khud bhejein.</string>
+    <string name="hudhud_mic_report_empty">Abhi kuch nahi. Hudhud ka mic tap karein, phir ise dobara kholein.</string>
+    <string name="hudhud_mic_report_copied">Mic report copy ho gayi.</string>
     <!-- Why his name is Hudhud (14 Nov 2026, the owner). -->
     <string name="hudhud_about_name_story">Mera naam Hazrat Sulaiman (alaihis salam) ke Hudhud ki nisbat se rakha gaya hai, jo un ke paas sachchi khabar laata tha. Main bhi aap ki apni kitab se sachchi khabar laata hoon; mujhe banane wale chahte hain ke har hisaab sachchai aur imaandari se ho.</string>
     <string name="hudhud_faith_tawheed_1">Allah ek hai — us ka koi shareek nahi aur koi us jaisa nahi. Yehi Tawheed hai, Islam ki buniyad. Surah Al-Ikhlas ka aaghaz hai: “Farma dijiye: woh Allah ek hai.”</string>

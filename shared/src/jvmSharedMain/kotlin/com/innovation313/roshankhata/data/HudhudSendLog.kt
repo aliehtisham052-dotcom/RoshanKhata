@@ -53,6 +53,32 @@ object HudhudSendLog {
         return prune(kept + mark, now)
     }
 
+    /** What a document row says of where it came from ([partyOfDocument]): the khata entry it was made from, the document before it. */
+    class DocLink(val sourceEntryId: Long?, val sourceDocId: Long?)
+
+    /** How many documents back [partyOfDocument] follows a chain (a quotation made into an order, a challan, an invoice). */
+    const val MAX_CHAIN = 12
+
+    /**
+     * The customer a document's PDF is for, for the log (J2, 7 Dec 2026: invoice PDFs were never logged): the khata entry it was made
+     * from ([DocLink.sourceEntryId], read by [partyOfEntry]), followed back through the documents it was converted from
+     * ([DocLink.sourceDocId], read by [docOf]) at most [MAX_CHAIN] steps (a loop ends there too); 0 when there is none. An invoice's
+     * customer name is a typed snapshot (Invoice's own rule: no partyId), so it is never matched to a customer by its letters: a
+     * document typed from scratch is not logged rather than logged against the wrong man. Inline, so the two readers may be the
+     * database's suspend reads.
+     */
+    inline fun partyOfDocument(docId: Long, docOf: (Long) -> DocLink?, partyOfEntry: (Long) -> Long?): Long {
+        var id = docId
+        // A damaged loop of documents ends at the bound like a long chain: nobody's.
+        repeat(MAX_CHAIN) {
+            if (id <= 0L) return 0L
+            val doc = docOf(id) ?: return 0L
+            doc.sourceEntryId?.let { e -> return partyOfEntry(e)?.takeIf { it > 0L } ?: 0L }
+            id = doc.sourceDocId ?: return 0L
+        }
+        return 0L
+    }
+
     /** The marks from [dayStart] (included) to [dayEnd] (not included). */
     fun onDay(marks: List<SentMark>, dayStart: Long, dayEnd: Long): List<SentMark> =
         marks.filter { it.at >= dayStart && it.at < dayEnd }

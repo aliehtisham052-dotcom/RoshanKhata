@@ -3,6 +3,8 @@ package com.innovation313.roshankhata.ui
 import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -22,12 +24,14 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.slider.Slider
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.HudhudChirp
+import com.innovation313.roshankhata.data.HudhudListen
 import com.innovation313.roshankhata.data.HudhudPace
 import com.innovation313.roshankhata.data.HudhudPronounce
 import com.innovation313.roshankhata.data.HudhudSay
@@ -114,6 +118,7 @@ object HudhudVoiceSheet {
         val tvCheckCount: TextView = view.findViewById(R.id.tvHudCheckCount)
         val btnCheckShare: View = view.findViewById(R.id.btnHudCheckShare)
         val btnCheckClear: View = view.findViewById(R.id.btnHudCheckClear)
+        val btnMicReport: View = view.findViewById(R.id.btnHudMicReport)
         var closed = false
 
         /**
@@ -509,6 +514,7 @@ object HudhudVoiceSheet {
         /** The tools are folded away until the owner opens them; the chevron turns the way the row opens. */
         private fun startTools() {
             startCheck()
+            btnMicReport.setOnClickListener { showMicReport() }
             rowTools.setOnClickListener { toggleTools() }
         }
 
@@ -575,6 +581,32 @@ object HudhudVoiceSheet {
         }
 
         private var sharing = false
+
+        /**
+         * The mic report (7 Dec 2026, the owner: the microphone switched on and off on his phone — prove what happened):
+         * the last events of [HudhudListen.micLog] — milliseconds since his tap, the session, the event, the recogniser's
+         * error code — with what it is and is not said first. Read from memory only: nothing is written to the disk or sent;
+         * Copy puts it on the clipboard for him to paste where he chooses. No words, no sound (the log has no field for them).
+         */
+        private fun showMicReport() {
+            if (host.isFinishing || host.isDestroyed) return
+            val report = HudhudListen.micLog.text()
+            val empty = HudhudListen.micLog.rows().isEmpty()
+            val help = ctx.getString(R.string.hudhud_mic_report_help)
+            val builder = MaterialAlertDialogBuilder(host)
+                .setTitle(R.string.hudhud_mic_report)
+                .setMessage(if (empty) help + "\n\n" + ctx.getString(R.string.hudhud_mic_report_empty) else help + "\n\n" + report)
+                .setNegativeButton(R.string.close, null)
+            if (!empty) builder.setPositiveButton(R.string.copy_details) { _, _ ->
+                val clip = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                if (clip != null && runCatching { clip.setPrimaryClip(ClipData.newPlainText(ctx.getString(R.string.hudhud_mic_report), "Roshan Khata mic report\n" + report)) }.isSuccess) {
+                    android.widget.Toast.makeText(ctx, R.string.hudhud_mic_report_copied, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+            val dialog = builder.create()
+            DialogLife.bind(host, dialog)
+            runCatching { dialog.show() }
+        }
 
         private val checkCount = LatestRender(host.lifecycleScope)
 

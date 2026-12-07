@@ -4885,6 +4885,10 @@
     <string name="hudhud_check_clear">فہرست صاف کریں</string>
     <string name="hudhud_check_nothing">فہرست میں ابھی کوئی جواب نہیں۔</string>
     <string name="hudhud_check_cleared">فہرست صاف ہو گئی۔</string>
+    <string name="hudhud_mic_report">مائیک رپورٹ</string>
+    <string name="hudhud_mic_report_help">پچھلی چند بار ہُدہُد کا مائیک کب کھلا اور کب بند ہوا: آپ کے ٹیپ سے ملی سیکنڈ، کیا ہوا، اور فون کا خرابی کوڈ۔ کوئی لفظ یا آواز نہیں رکھی جاتی، کچھ محفوظ یا بھیجا نہیں جاتا۔ اسے کاپی کر کے خود بھیجیں۔</string>
+    <string name="hudhud_mic_report_empty">ابھی کچھ نہیں۔ ہُدہُد کا مائیک ٹیپ کریں، پھر یہ دوبارہ کھولیں۔</string>
+    <string name="hudhud_mic_report_copied">مائیک رپورٹ کاپی ہو گئی۔</string>
     <!-- Why his name is Hudhud (14 Nov 2026, the owner). -->
     <string name="hudhud_about_name_story">میرا نام حضرت سلیمان علیہ السلام کے ہُدہُد کی نسبت سے رکھا گیا ہے، جو اُن کے پاس سچی خبر لاتا تھا۔ میں بھی آپ کی اپنی کتاب سے سچی خبر لاتا ہوں؛ مجھے بنانے والے چاہتے ہیں کہ ہر حساب سچائی اور ایمانداری سے ہو۔</string>
     <string name="hudhud_faith_tawheed_1">اللہ ایک ہے — اس کا کوئی شریک نہیں اور کوئی اس جیسا نہیں۔ یہی توحید ہے، اسلام کی بنیاد۔ سورۂ اخلاص کا آغاز ہے: “فرما دیجیے: وہ اللہ ایک ہے۔”</string>

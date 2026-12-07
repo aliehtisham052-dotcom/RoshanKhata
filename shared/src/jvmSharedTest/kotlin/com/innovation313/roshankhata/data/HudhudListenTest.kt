@@ -86,11 +86,16 @@ class HudhudListenTest {
 
     // ----------------------------------------------------------------------------------- the recogniser ending by itself
 
-    @Test fun `a recogniser that gives up on silence early is started again quietly, within the wait and a small budget`() {
-        assertTrue(HudhudListen.listenOnAfterSilence(sinceOpened = 4_000, restarts = 0))
-        assertTrue(HudhudListen.listenOnAfterSilence(sinceOpened = 7_000, restarts = 1))
-        assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = 7_000, restarts = HudhudListen.SILENT_RESTARTS))
-        // Too little of the wait left to be worth another start: it ends now, quietly.
+    /**
+     * Changed 7 Dec 2026 (the owner: the microphone switched on and off 3-4 times in 5 s). This test held the 4 Dec rule — a
+     * silent recogniser started again quietly up to twice — and that rule WAS the switching: each restart is a new
+     * recogniser session. Now one tap is one session: a silent end is the end, at any moment, with no budget.
+     */
+    @Test fun `a recogniser that gives up on silence early is not started again`() {
+        assertEquals(0, HudhudListen.SILENT_RESTARTS)
+        assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = 0, restarts = 0))
+        assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = 4_000, restarts = 0))
+        assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = 7_000, restarts = 1))
         assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = HudhudListen.NOTHING_MS - 500, restarts = 0))
     }
 
@@ -113,14 +118,49 @@ class HudhudListenTest {
         assertEquals("Ali Alina ko", HudhudListen.joined("Ali", "Alina ko"))
     }
 
+    /** 7 Dec 2026 review: the recogniser repeats the start in its own way; the carried words must never come out twice. */
+    @Test fun `carried words are never doubled, whatever the spacing, case or seam`() {
+        // The whole start again, with other spacing, case or a mark.
+        assertEquals("bilal  KO 500 diye", HudhudListen.joined("Bilal ko", "bilal  KO 500 diye"))
+        assertEquals("Bilal ko, 500 diye", HudhudListen.joined("Bilal ko,", "Bilal ko, 500 diye"))
+        assertEquals("بلال کو ۵۰۰ دیے", HudhudListen.joined("بلال کو", "بلال کو ۵۰۰ دیے"))
+        // Not yet past the carried words: what was carried stands (it was "Bilal ko Bilal").
+        assertEquals("Bilal ko", HudhudListen.joined("Bilal ko", "Bilal"))
+        assertEquals("Bilal ko", HudhudListen.joined("Bilal ko", "BILAL ko"))
+        // Only the seam said again: "ko" once.
+        assertEquals("Bilal ko 500 diye", HudhudListen.joined("Bilal ko", "ko 500 diye"))
+        assertEquals("Bilal ko paanch sau diye", HudhudListen.joined("Bilal ko paanch", "Paanch sau diye"))
+        assertEquals("बिलाल को पांच सौ", HudhudListen.joined("बिलाल को", "को पांच सौ"))
+        // No word in common at the seam: joined whole.
+        assertEquals("Bilal ko 500 diye", HudhudListen.joined("Bilal ko", "500 diye"))
+        for ((a, b) in listOf("Bilal ko" to "bilal ko 500", "Bilal ko" to "ko 500", "Ali ka" to "Ali", "Ali ka" to "ka hisaab")) {
+            val j = VoiceQuestion.normalise(HudhudListen.joined(a, b)).split(' ')
+            assertEquals("$a + $b gave $j", j.size, j.zipWithNext().count { it.first != it.second } + 1)
+        }
+    }
+
     // ----------------------------------------------------------------------------------- the conversation
 
+    /**
+     * Made to bite (7 Dec 2026 review): this test only read [HudhudListen.afterSilence], whose turn is unused, so it held a
+     * constant. Now it also holds the two places silence could open the microphone again: the ears' restart budget and the
+     * conversation's reopen — at EVERY turn up to the last, with everything else in favour of listening again.
+     */
     @Test fun `silence is never said aloud and never opens the microphone again`() {
-        for (turns in 0..3) {
+        for (turns in 0..HudhudListen.MAX_TURNS) {
             val s = HudhudListen.afterSilence(turns)
             assertFalse(s.aloud)
             assertFalse(s.listenAgain)
             assertTrue(s.writtenLine)
+            assertEquals(
+                "turn $turns", HudhudListen.Reopen.AFTER_SILENCE,
+                HudhudListen.reopen(
+                    conversing = true, turns = turns, maxTurns = HudhudListen.MAX_TURNS, notUnderstood = false, spokeToEnd = true,
+                    alreadyForAnswer = false, lastEnd = HudhudListen.MicEnd.NOTHING, sheetOpen = true, foreground = true,
+                    speaking = false, busy = false
+                )
+            )
+            assertFalse("turn $turns", HudhudListen.listenOnAfterSilence(sinceOpened = turns * 500L, restarts = 0))
         }
     }
 

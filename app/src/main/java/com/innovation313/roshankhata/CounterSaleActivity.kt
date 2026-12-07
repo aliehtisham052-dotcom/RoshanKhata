@@ -803,16 +803,21 @@ class CounterSaleActivity : BaseActivity() {
      */
     private fun openCreditNote(returnId: Long) {
         lifecycleScope.launch {
+            // The customer the return was his (none for a walk-in): the preview's Share marks it in the send log (J2, 7 Dec 2026).
+            var sentParty = 0L
             val file = withContext(Dispatchers.IO) {
                 val ret = dao.getReturn(returnId)?.takeIf { !it.isDeleted } ?: return@withContext null
                 val items = dao.returnItems(returnId)
                 val party = ret.partyId?.let { dao.getParty(it) }
+                sentParty = party?.id ?: 0L
                 val (doc, lines) = com.innovation313.roshankhata.data.NoteDocument.creditNote(ret, items, party, getString(R.string.pos_walk_in))
                 val design = dao.newestDocumentTemplate() ?: 1
                 runCatching { com.innovation313.roshankhata.data.InvoicePdfExport.build(this@CounterSaleActivity, doc.copy(templateId = design), lines) }.getOrNull()
             }
             if (file == null) { toast(R.string.invoice_pdf_failed); return@launch }
-            com.innovation313.roshankhata.ui.PdfShare.open(this@CounterSaleActivity, file)
+            com.innovation313.roshankhata.ui.PdfShare.open(
+                this@CounterSaleActivity, file, sentParty = sentParty, sentKind = com.innovation313.roshankhata.data.SentKind.PDF.takeIf { sentParty > 0L }
+            )
         }
     }
 

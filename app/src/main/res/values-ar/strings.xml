@@ -5182,6 +5182,10 @@
     <string name="hudhud_check_clear">امسح القائمة</string>
     <string name="hudhud_check_nothing">لا توجد إجابات في القائمة بعد.</string>
     <string name="hudhud_check_cleared">مُسحت القائمة.</string>
+    <string name="hudhud_mic_report">تقرير الميكروفون</string>
+    <string name="hudhud_mic_report_help">متى فُتح ميكروفون هُدهُد ومتى أُغلق في آخر مرات الاستماع: الملّي ثانية منذ لمستك، وما حدث، ورمز خطأ الهاتف. لا تُحفظ أي كلمة أو صوت، ولا يُخزَّن شيء ولا يُرسَل. انسخه وأرسله بنفسك.</string>
+    <string name="hudhud_mic_report_empty">لا شيء بعد. المس ميكروفون هُدهُد، ثم افتح هذا مرة أخرى.</string>
+    <string name="hudhud_mic_report_copied">نُسخ تقرير الميكروفون.</string>
     <!-- Why his name is Hudhud (14 Nov 2026, the owner). -->
     <string name="hudhud_about_name_story">سُمّيتُ بهذا الاسم نسبةً إلى هدهد نبي الله سليمان عليه السلام، الذي جاءه بالخبر الصادق. وأنا أيضًا آتيك بالخبر الصادق من دفترك أنت؛ ومن صنعني يريد أن يكون كل حساب بالصدق والأمانة.</string>
     <string name="hudhud_faith_tawheed_1">الله واحد لا شريك له ولا مثيل له، وهذا هو التوحيد أساس الإسلام. وتبدأ سورة الإخلاص بإعلان أن الله أحد.</string>

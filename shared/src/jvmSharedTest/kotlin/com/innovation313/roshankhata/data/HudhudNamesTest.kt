@@ -84,12 +84,15 @@ class HudhudNamesTest {
         check(person(Facet.NOTE, 8), "bn", "বুশরা নোট")
     }
 
-    @Test fun `the customer met by most of the words is the one named, an even meeting is a choice of at most five`() {
+    @Test fun `the customer met by most of the words is the one named, an even meeting is a choice of every one`() {
         // Two words meet Bashir Ahmad and one meets Ahmad Khan: the first is named. One word alone meets both: a choice.
         check(person(Facet.PHONE, 2), "hi", "बशीर अहमद का नंबर")
-        check(person(Facet.PHONE, 2, 3), "hi", "अहमद का नंबर")
+        // The choice is in one order whatever the script (7 Dec 2026, BC-754): by name, then id, as "Ahmad ka number" lists them —
+        // Ahmad Khan before Bashir Ahmad. Across scripts it was the book's order ([2, 3]) until then.
+        check(person(Facet.PHONE, 3, 2), "hi", "अहमद का नंबर")
+        // Six names met alike were "no choice" (more than five were none) until 7 Dec 2026 (BC-754): now all six, by name.
         val six = listOf("Aslam", "Bilal", "Chand", "Daud", "Ejaz", "Farooq").mapIndexed { i, second -> Hudhud.Name(i + 1L, "Ahmad $second") }
-        assertTrue("six names met alike are no choice", read("अहमद का नंबर", "hi", six) !is Ask.Person)
+        assertEquals(person(Facet.PHONE, 1, 2, 3, 4, 5, 6), read("अहमद का नंबर", "hi", six))
     }
 
     // ------------------------------------------------------------------------------------ what stays unnamed

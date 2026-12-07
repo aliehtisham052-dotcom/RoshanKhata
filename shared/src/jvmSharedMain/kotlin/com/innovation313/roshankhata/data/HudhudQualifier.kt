@@ -12,7 +12,11 @@ import com.innovation313.roshankhata.ui.TextMemo
  *  - "wala", "wali", "wale", "walay", "والا", "वाली"... is one marker word, never a qualifier of its own: "Kallay Wala" said and
  *    "Kallay Walay" saved are one place, and "Totte" said alone still meets "Totte Wala".
  *  - A polite address ("bhai", "sahab", "ji") is no qualifier: "Adnan bhai" is every Adnan.
- *  - A title is met in its common spellings ("Ch", "Chaudhary", "Choudhry"; "Hajji", "Alhaj"; "Miyan", "Mian").
+ *  - A title is met in its common spellings ("Ch", "Chaudhary", "Choudhry"; "Hajji", "Alhaj"; "Miyan", "Mian") and in Urdu and Hindi
+ *    letters ("حاجی", "हाजी"). Titles are an explicit list of real titles ([TITLE_GROUPS], Q3, 7 Dec 2026): a word is a title only when
+ *    it is one of those spellings, or a fold of four letters or more of one of them ("Choudry"). Words that are polite or ordinary in one
+ *    language ("pak", "mas", "jaan"), a place ("Kallay", "Pak Pattan") or a fold of one or two letters ("k", "kh" fold as "Ch" does)
+ *    are never a title.
  *  - A saved name's bracket prefix ("(Shari)Touseef Adnan") is two words, "shari" and "touseef".
  *  - A phone start is a run of digits (any script) beginning with 0, four digits at least ("0345", "۰۳۴۵", "०३४५"), or with 92.
  */
@@ -34,8 +38,24 @@ internal object HudhudQualifier {
         return n !in MARKERS && n !in POLITE && n !in LITTLE
     }
 
-    /** A folded title's one spelling ("kaudary" and "k" are "kaudry"); any other word as it is. */
-    fun titleOf(folded: String): String = TITLES[folded] ?: folded
+    /** Whether [w] is a real title or honorific ([TITLE_GROUPS]), in any of its listed spellings. */
+    fun isTitle(w: String): Boolean = titleKey(w) != null
+
+    /**
+     * The one name of the title [w] is ("Hajji", "حاجی" and "हाजी" are "haji"), or null when [w] is no title: its spelling as written
+     * ([Hudhud.norm]) is listed, or its fold is a listed spelling's fold of four letters or more ("Choudry" is "Chaudhry"). A short fold
+     * never makes a title: "Ch" folds to "k", and so do "k", "q" and "kh".
+     */
+    fun titleKey(w: String): String? {
+        val n = Hudhud.norm(w)
+        if (n.isEmpty()) return null
+        TITLE_BY_SPELLING[n]?.let { return it }
+        val f = NameSearch.fold(n)
+        return if (f.length >= MIN_TITLE_FOLD) TITLE_BY_FOLD[f] else null
+    }
+
+    /** The titles a saved name carries, by their one name ([titleKey]): "Ch Bashir" carries "chaudhry". */
+    fun titlesOf(name: String): Set<String> = TITLES_OF.get(name) { nm -> parts(nm).mapNotNullTo(HashSet()) { titleKey(it) } }
 
     /**
      * The words of a saved name as the matcher reads them: split on anything that is not a letter, a digit or a mark of a letter
@@ -54,13 +74,13 @@ internal object HudhudQualifier {
     }
 
     /**
-     * The folded words a saved name may be met by: each part ([parts]) folded, its title's one spelling, and each two parts side by
-     * side said as one ("Noor Kot" said "Noorkot"). Markers and digits are not among them.
+     * The folded words a saved name may be met by: each part ([parts]) folded, and each two parts side by side said as one ("Noor Kot"
+     * said "Noorkot"). Markers and digits are not among them; a title's other spellings are met by [titlesOf].
      */
     fun folds(name: String): Set<String> = FOLDS.get(name) { nm ->
         val ws = parts(nm).filter { p -> p.any { it.isLetter() } && !isMarker(p) }.map { NameSearch.fold(it) }.filter { it.isNotEmpty() }
         val out = HashSet<String>()
-        for (w in ws) { out.add(w); out.add(titleOf(w)) }
+        out.addAll(ws)
         for (i in 0 until ws.size - 1) out.add(ws[i] + ws[i + 1])
         out
     }
@@ -68,12 +88,13 @@ internal object HudhudQualifier {
     /** The digit runs of a saved name ("Adnan 0345"), as ASCII digits. */
     fun nameDigits(name: String): List<String> = parts(name).mapNotNull { asciiDigits(it) }
 
-    /** Whether a said word meets a saved name's word by its fold, a title's spelling, or two of its words said as one. */
+    /** Whether a said word meets a saved name's word by its fold, a title in another spelling ([titleKey]), or two of its words said as one. */
     fun meetsExactly(said: String, name: String): Boolean {
         val f = NameSearch.fold(said)
         if (f.isEmpty()) return false
-        val book = folds(name)
-        return f in book || titleOf(f) in book
+        if (f in folds(name)) return true
+        val title = titleKey(said) ?: return false
+        return title in titlesOf(name)
     }
 
     /**
@@ -142,8 +163,72 @@ internal object HudhudQualifier {
         return edits + (a.length - i) + (b.length - j) <= 1
     }
 
+    /**
+     * The words beside a first name as what tells same-name customers apart (D68, BC-746), as one pure rule both entry readers use:
+     * Hudhud's ([Hudhud]'s private qualified step reads the same way) and the Khata screen's own microphone ([SpokenParties], W2,
+     * 7 Dec 2026). [found] is what the search gave; [plain] the name words said; [phones] the phone starts said ([phoneStarts]).
+     * Every counted word ([counts]) must be a word of the saved name ([meetsExactly], or across scripts: [acrossName] for a whole
+     * name, [acrossText] for one of its words) and every phone start the start of his number or of a digit run in his name:
+     *  - exactly one such man: he alone (the form still waits for the owner's Save);
+     *  - several: the list narrowed to them, every one of them (no cap), never one of them picked;
+     *  - none: within a letter ([meetsNearly]) narrows to a list, never to one man;
+     *  - still none: the search's own answer stands, except that one man picked while a said word is plainly another man's word and
+     *    not his ("Haji Adnan" against Haji Ahmad) becomes a choice of both — never a guess between two people.
+     * Nothing named, or one word said: the search's answer, unchanged. Reads only the names given.
+     */
+    fun narrow(
+        names: List<Hudhud.Name>,
+        plain: List<String>,
+        found: List<Long>,
+        phones: List<String>,
+        acrossName: (String, Hudhud.Name) -> Boolean,
+        acrossText: (String, String) -> Boolean
+    ): List<Long> {
+        if (found.isEmpty() || names.isEmpty()) return found
+        val said = plain.filter { counts(it) }.distinct()
+        if (said.size + phones.size < 2 || said.isEmpty()) return found
+        fun all(n: Hudhud.Name, exact: Boolean): Boolean =
+            said.all { w -> meetsExactly(w, n.name) || acrossName(w, n) || (!exact && meetsNearly(w, n.name)) } &&
+                phones.all { phoneMeets(it, n.name, n.phone) }
+        fun inOrder(ids: List<Long>): List<Long> = (found.filter { it in ids } + ids.filter { it !in found }).distinct()
+        val exact = names.filter { all(it, true) }.map { it.id }.distinct()
+        val single = found.size == 1
+        // A name said whole ("Ali Raza", with an "Ali Raza Khan" in the book too) is the search's sure pick and stands.
+        fun saidWhole(id: Long) = names.any { n -> n.id == id && parts(n.name)
+            .filter { p -> p.any { it.isLetter() } && !isMarker(p) }
+            .all { p -> said.any { w -> meetsExactly(w, p) || acrossText(w, p) } } }
+        if (single && found[0] in exact) {
+            if (saidWhole(found[0])) return found
+            val same = names.filter { n -> n.id != found[0] && n.id in exact && said.all { meetsExactly(it, n.name) } &&
+                phones.all { phoneMeets(it, n.name, n.phone) } }.map { it.id }.distinct()
+            return if (same.isEmpty()) found else inOrder(found + same)
+        }
+        when {
+            exact.size == 1 -> return if (single && found[0] != exact[0]) inOrder(exact + found) else exact
+            exact.size >= 2 -> return inOrder(exact)
+        }
+        val near = names.filter { all(it, false) }.map { it.id }.distinct()
+        when {
+            near.size >= 2 -> return inOrder(near)
+            near.size == 1 -> return if (found == near) found else inOrder(near + found)
+        }
+        if (!single) return found
+        // One man picked though a said word is not his, while it is plainly a word of another's name: a choice of both. Only when the
+        // picked name was not itself said whole.
+        val picked = names.filter { it.id == found[0] }
+        if (saidWhole(found[0])) return found
+        val orphan = said.filter { w ->
+            picked.none { meetsExactly(w, it.name) || acrossName(w, it) || meetsNearly(w, it.name) } &&
+                !HudhudMind.isHardWord(w) && !HudhudMind.isSoftWord(w)
+        }
+        if (orphan.isEmpty()) return found
+        val holders = names.filter { n -> n.id != found[0] && orphan.any { meetsExactly(it, n.name) } }.map { it.id }.distinct()
+        return if (holders.isEmpty()) found else (holders + found[0])
+    }
+
     private val PARTS = TextMemo<List<String>>(TextMemo.NAMES_CAP)
     private val FOLDS = TextMemo<Set<String>>(TextMemo.NAMES_CAP)
+    private val TITLES_OF = TextMemo<Set<String>>(TextMemo.NAMES_CAP)
 
     private val MARKERS: Set<String> by lazy {
         listOf(
@@ -168,25 +253,104 @@ internal object HudhudQualifier {
         ).map { Hudhud.norm(it) }.toSet()
     }
 
-    /** Titles in their common spellings, as folded, to one spelling each. */
-    private val TITLES: Map<String, String> by lazy {
-        val groups = listOf(
-            listOf("chaudhry", "chaudhary", "choudhry", "chaudhri", "chohdri", "chaudri", "choudhary", "ch", "chaudhari"),
-            listOf("haji", "hajji", "alhaj", "alhaaj", "hajee"),
-            listOf("mian", "miyan", "mian", "mia"),
-            listOf("ustad", "ustaad", "ustaadh", "ostad"),
-            listOf("sheikh", "shaikh", "shaykh", "sheik"),
-            listOf("maulana", "molana", "moulana", "mawlana"),
-            listOf("doctor", "dr", "daktar", "dakter"),
-            listOf("hafiz", "hafez"),
-            listOf("malik", "malek"),
-            listOf("syed", "sayyed", "sayed")
-        )
+    /** A fold shorter than this never makes a word a title ([titleKey]): "Ch" folds to "k", as "k", "q" and "kh" do. */
+    private const val MIN_TITLE_FOLD = 4
+
+    /**
+     * The real titles and honorifics a shop saves beside a name (Q3, 7 Dec 2026), each group one title in its Latin, Urdu, Hindi and
+     * Bengali spellings, the first its one name. An explicit list, never "any word said beside a name": "pak" (pure, Pakistan; Indonesian
+     * "Mr"), "mas" (Indonesian "brother"), "jaan", "kak" and "bang" are not in it. Not titles either: "Syed" (a family line, not a title)
+     * and "Mia" (a given name). "Bhai" is listed so its spellings meet, but as a polite address it never narrows ([POLITE]).
+     */
+    internal val TITLE_GROUPS: List<List<String>> = listOf(
+        listOf("haji", "hajji", "hajee", "haaji", "alhaj", "alhaaj", "حاجی", "حاجي", "الحاج", "हाजी", "হাজী"),
+        listOf("ustad", "ustaad", "ustaadh", "ostad", "استاد", "उस्ताद", "ওস্তাদ"),
+        listOf("master", "maaster", "ماسٹر", "मास्टर", "মাস্টার"),
+        listOf("doctor", "dr", "daktar", "dakter", "ڈاکٹر", "डॉक्टर", "डाक्टर", "डॉ", "ডাক্তার"),
+        listOf("malik", "malek", "ملک", "मलिक", "মালিক"),
+        listOf(
+            "chaudhry", "chaudhary", "choudhry", "chaudhri", "chohdri", "chaudri", "choudhary", "chaudhari", "ch",
+            "چوہدری", "چودھری", "چوھدری", "चौधरी", "চৌধুরী"
+        ),
+        listOf("mian", "miyan", "میاں", "مياں", "मियां", "मियाँ", "মিয়া"),
+        listOf("sheikh", "shaikh", "shaykh", "sheik", "شیخ", "شيخ", "शेख", "शेख़", "শেখ"),
+        listOf("mistri", "mistry", "mistree", "مستری", "مستري", "मिस्त्री", "মিস্ত্রি"),
+        listOf("sain", "saeen", "saien", "سائیں", "سائين", "साईं", "सांई"),
+        listOf("baba", "بابا", "बाबा", "বাবা"),
+        listOf("bhai", "bhaee", "بھائی", "भाई", "ভাই"),
+        listOf("sir", "سر", "सर", "স্যার"),
+        listOf("mr", "mister", "مسٹر", "मिस्टर", "মিস্টার"),
+        listOf("maulana", "molana", "moulana", "mawlana", "مولانا", "मौलाना"),
+        listOf("hafiz", "hafez", "حافظ", "हाफ़िज़", "हाफिज")
+    )
+
+    /** Every listed spelling, as [Hudhud.norm] writes it, to its title's one name. */
+    private val TITLE_BY_SPELLING: Map<String, String> by lazy {
         val m = HashMap<String, String>()
-        for (g in groups) {
-            val one = NameSearch.fold(g[0])
-            for (w in g) { val f = NameSearch.fold(w); if (f.isNotEmpty()) m[f] = one }
-        }
+        for (g in TITLE_GROUPS) for (w in g) Hudhud.norm(w).takeIf { it.isNotEmpty() }?.let { m[it] = g[0] }
         m
     }
+
+    /** Every listed spelling's fold of [MIN_TITLE_FOLD] letters or more, to its title's one name. */
+    private val TITLE_BY_FOLD: Map<String, String> by lazy {
+        val m = HashMap<String, String>()
+        for (g in TITLE_GROUPS) for (w in g) NameSearch.fold(Hudhud.norm(w)).takeIf { it.length >= MIN_TITLE_FOLD }?.let { m[it] = g[0] }
+        m
+    }
+}
+
+/**
+ * Who a spoken entry names, for the Khata screen's own microphone (W2, 7 Dec 2026): it decided with the search's confident match
+ * alone, so "Haji Adnan ko 500 diye" opened Haji Ahmad's page and "Adnan Kallay Wala ko 500 diye" offered the whole book with no
+ * same-name narrowing (the owner's phone: five or six customers of one name, none of them told apart). Now the same steps as
+ * Hudhud's entry: the search's sure pick (widened to a choice when the letters meet several names across scripts), else every name
+ * near the best, else the names met across scripts ([Hudhud.acrossScriptsOf]); then the place, father's name, title and phone start
+ * said ([HudhudQualifier.narrow]). One id: the man (his form still waits for the owner's Save); several: a choice, every one of them,
+ * best first; none: nobody named. Pure: reads only what it is given (run it off the main thread: it reads the whole book).
+ */
+object SpokenParties {
+
+    fun of(heard: String, names: List<Hudhud.Name>, words: List<String>): List<Long> {
+        if (names.isEmpty()) return emptyList()
+        val across: List<Long> by lazy { Hudhud.acrossScriptsOf(heard, names) }
+        if (words.isEmpty()) return across
+        val found = NameSearch.confidentMatch(names, words) { it.name }?.let { sure ->
+            if (across.size > 1 && sure.id in across) across else listOf(sure.id)
+        } ?: nearBest(names, words).ifEmpty { across }
+        // A word met across scripts, asked once per word over the whole book (the book's prepared forms are kept by Hudhud).
+        val byWord = HashMap<String, Set<Long>>()
+        fun acrossIds(w: String): Set<Long> = byWord.getOrPut(w) { Hudhud.acrossScriptsOf(w, names).toSet() }
+        return HudhudQualifier.narrow(
+            names, words, found, HudhudQualifier.phoneStarts(heard),
+            acrossName = { w, n -> scriptsDiffer(w, n.name) && n.id in acrossIds(w) },
+            acrossText = { w, t -> scriptsDiffer(w, t) && Hudhud.acrossScriptsOf(w, listOf(Hudhud.Name(-1L, t))).isNotEmpty() }
+        )
+    }
+
+    /**
+     * Every name the said words recognise (not merely come near) and that scores close to the best — all of them, however many:
+     * best first, then by name, then by id (Hudhud's own rule for an entry, BC-754).
+     */
+    internal fun nearBest(names: List<Hudhud.Name>, words: List<String>): List<Long> {
+        val scored = NameSearch.scoreSpoken(names, words) { it.name }.filter { it.strongHits > 0 }
+        val best = scored.firstOrNull()?.score ?: return emptyList()
+        if (best <= 0.0) return emptyList()
+        return scored.takeWhile { it.score >= best * NEAR_BEST }
+            .sortedWith(compareByDescending<NameSearch.Scored<Hudhud.Name>> { it.score }.thenBy { it.item.name.lowercase() }.thenBy { it.item.id })
+            .map { it.item.id }.distinct()
+    }
+
+    /**
+     * Only a Latin word and a word of a name in other letters (or the other way round) can meet across scripts: the cheap question
+     * first, so a Latin sentence against a Latin book never asks the bridge.
+     */
+    private fun scriptsDiffer(w: String, name: String): Boolean {
+        val l = latin(w)
+        return HudhudQualifier.parts(name).any { latin(it) != l }
+    }
+
+    private fun latin(s: String): Boolean = s.none { it in '\u0600'..'\u06FF' || it in '\u0900'..'\u09FF' }
+
+    /** How near the best a name must score to be offered ([nearBest]): Hudhud's own measure. */
+    private const val NEAR_BEST = 0.6
 }
