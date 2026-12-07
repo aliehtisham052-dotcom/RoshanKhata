@@ -5061,7 +5061,7 @@
     <string name="hudhud_entry_no_supplier">توهان جي ڪتاب ۾ اڃا ڪو سپلائر ناهي. پهريان کاتي ۾ سپلائر شامل ڪريو.</string>
     <string name="hudhud_rank_supplier">سڀ کان وڌيڪ خريداري ڪنهن کان</string>
     <string name="hudhud_rank_supplier_none">انهن ڏينهن ۾ سپلائر جو ڪو بل ناهي.</string>
-    <string name="hudhud_rank_bills_row">%1$d بل</string>
+    <string name="hudhud_rank_bills_row">بل: %1$d</string>
     <string name="hudhud_rank_supplier_credit">رڳو اڌار: اهي بل جيڪي اڃا پورا ادا نه ٿيا.</string>
     <string name="hudhud_t_notebook">توهان جي نوٽ بڪ</string>
     <string name="hudhud_notebook_none_here">نوٽ بڪ فون تي رکي ويندي آهي؛ هن ڊوائيس تي ڪا ناهي.</string>

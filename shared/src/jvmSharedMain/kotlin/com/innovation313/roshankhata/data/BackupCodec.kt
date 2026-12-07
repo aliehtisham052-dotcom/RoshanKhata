@@ -308,7 +308,9 @@ object BackupCodec {
         // back with the images, in Part B, or they stay false and honest.
         root.put("businessProfile", profile)
         // The shop's notebook for Hudhud (D75): kept on the phone in SharedPreferences like the profile, so it rides beside it.
-        notebook?.let { root.put(NOTEBOOK_KEY, it) }
+        // Never in a copy that leaves the owner's hands (secrets = false: the helper's copy, the Waris snapshot; BC-813): the notes are
+        // the owner's own, as his private notes on a customer are.
+        if (secrets) notebook?.let { root.put(NOTEBOOK_KEY, it) }
 
         return root
     }

@@ -5081,7 +5081,7 @@
     <string name="hudhud_entry_no_supplier">आपकी किताब में अभी कोई सप्लायर नहीं है। पहले खाता में सप्लायर जोड़िए।</string>
     <string name="hudhud_rank_supplier">सबसे ज़्यादा खरीद किससे</string>
     <string name="hudhud_rank_supplier_none">इन दिनों में सप्लायर का कोई बिल नहीं।</string>
-    <string name="hudhud_rank_bills_row">%1$d बिल</string>
+    <string name="hudhud_rank_bills_row">बिल: %1$d</string>
     <string name="hudhud_rank_supplier_credit">सिर्फ़ उधार: वे बिल जो अभी पूरे नहीं चुकाए गए।</string>
     <string name="hudhud_t_notebook">आपकी नोटबुक</string>
     <string name="hudhud_notebook_none_here">नोटबुक फ़ोन पर रखी जाती है; इस डिवाइस पर नहीं है।</string>

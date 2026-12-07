@@ -5246,7 +5246,7 @@
     <string name="hudhud_entry_no_supplier">Your book has no supplier yet. Add the supplier on the Khata screen first.</string>
     <string name="hudhud_rank_supplier">Bought the most from</string>
     <string name="hudhud_rank_supplier_none">No supplier bills in these days.</string>
-    <string name="hudhud_rank_bills_row">%1$d bills</string>
+    <string name="hudhud_rank_bills_row">Bills: %1$d</string>
     <string name="hudhud_rank_supplier_credit">On credit only: bills not yet paid in full.</string>
     <string name="hudhud_t_notebook">Your notebook</string>
     <string name="hudhud_notebook_none_here">The notebook is kept on the phone; this device has none.</string>

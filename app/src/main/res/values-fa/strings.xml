@@ -5061,7 +5061,7 @@
     <string name="hudhud_entry_no_supplier">هنوز تأمین‌کننده‌ای در دفتر شما نیست. اول تأمین‌کننده را در حساب‌ها اضافه کنید.</string>
     <string name="hudhud_rank_supplier">بیشترین خرید از چه کسی</string>
     <string name="hudhud_rank_supplier_none">در این روزها فاکتوری از تأمین‌کننده نیست.</string>
-    <string name="hudhud_rank_bills_row">%1$d فاکتور</string>
+    <string name="hudhud_rank_bills_row">فاکتورها: %1$d</string>
     <string name="hudhud_rank_supplier_credit">فقط نسیه: فاکتورهایی که هنوز کامل پرداخت نشده‌اند.</string>
     <string name="hudhud_t_notebook">دفترچه شما</string>
     <string name="hudhud_notebook_none_here">دفترچه روی گوشی نگه داشته می‌شود؛ این دستگاه دفترچه‌ای ندارد.</string>

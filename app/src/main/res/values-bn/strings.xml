@@ -5081,7 +5081,7 @@
     <string name="hudhud_entry_no_supplier">আপনার খাতায় এখনো কোনো সাপ্লায়ার নেই। আগে খাতায় সাপ্লায়ার যোগ করুন।</string>
     <string name="hudhud_rank_supplier">সবচেয়ে বেশি কেনা কার কাছ থেকে</string>
     <string name="hudhud_rank_supplier_none">এই দিনগুলোতে কোনো সাপ্লায়ারের বিল নেই।</string>
-    <string name="hudhud_rank_bills_row">%1$d বিল</string>
+    <string name="hudhud_rank_bills_row">বিল: %1$d</string>
     <string name="hudhud_rank_supplier_credit">শুধু বাকি: যে বিল এখনো পুরো শোধ হয়নি।</string>
     <string name="hudhud_t_notebook">আপনার নোটবুক</string>
     <string name="hudhud_notebook_none_here">নোটবুক ফোনে রাখা হয়; এই ডিভাইসে নেই।</string>

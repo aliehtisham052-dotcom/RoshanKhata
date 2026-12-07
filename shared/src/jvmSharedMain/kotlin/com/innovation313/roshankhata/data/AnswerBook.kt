@@ -992,9 +992,12 @@ object AnswerBook {
             Mood.CALM,
             label = context.getString(W.voice_which_party, Format.moneyLtr(ask.amount)),
             lines = listOf(way),
+            // A supplier's balance is the shop's payable, a figure of the shop (D46): without REPORTS the supplier rows name him only
+            // (BC-814). The customer rows are unchanged here (see the 7 Dec 2026 report: D46 says one asked customer's balance).
             rows = choices.map {
-                Row(it.id, it.name, money(abs(it.balance)), side(context, it.balance), amount = ask.amount, isGiven = ask.isGiven,
-                    time = ask.day?.let { d -> Hudhud.entryTime(d) })
+                val shown = !ask.suppliers || AnswerGate.reports()
+                Row(it.id, it.name, if (shown) money(abs(it.balance)) else "", if (shown) side(context, it.balance) else null,
+                    amount = ask.amount, isGiven = ask.isGiven, time = ask.day?.let { d -> Hudhud.entryTime(d) })
             },
             // The men the name named are a choice, never cut (BC-795); the nearest of the whole book (none named) are a ranking.
             money = true, quiet = true, choice = found.isNotEmpty()

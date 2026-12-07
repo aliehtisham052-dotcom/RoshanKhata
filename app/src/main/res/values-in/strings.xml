@@ -5006,7 +5006,7 @@
     <string name="hudhud_entry_no_supplier">Buku Anda belum punya pemasok. Tambahkan pemasok di Khata dulu.</string>
     <string name="hudhud_rank_supplier">Paling banyak dibeli dari</string>
     <string name="hudhud_rank_supplier_none">Tidak ada tagihan pemasok pada hari-hari ini.</string>
-    <string name="hudhud_rank_bills_row">%1$d tagihan</string>
+    <string name="hudhud_rank_bills_row">Tagihan: %1$d</string>
     <string name="hudhud_rank_supplier_credit">Hanya kredit: tagihan yang belum lunas.</string>
     <string name="hudhud_t_notebook">Buku catatan Anda</string>
     <string name="hudhud_notebook_none_here">Buku catatan disimpan di ponsel; perangkat ini tidak punya.</string>

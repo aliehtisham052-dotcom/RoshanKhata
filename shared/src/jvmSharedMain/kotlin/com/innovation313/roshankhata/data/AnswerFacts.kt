@@ -873,6 +873,8 @@ object AnswerFacts {
     fun notebook(c: AnswerEnv, ask: Hudhud.Ask.Notebook, parties: List<PartyWithBalance>): AnswerCard {
         val label = c.getString(W.hudhud_t_notebook)
         if (!AnswerGate.settings()) return ownerExact(c, label)
+        // A helper's read-only copy (nobody signed in, so SETTINGS reads true there) is never told the owner's notes (BC-813).
+        if (c.viewer()) return ownerExact(c, label)
         val men = ask.ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
             .map { p -> Row(p.id, p.name, "", c.getString(W.party_note_label), ask = Hudhud.Ask.Person(listOf(p.id), Hudhud.Facet.NOTE)) }
         if (!c.keepsNotebook) {

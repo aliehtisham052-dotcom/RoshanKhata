@@ -283,6 +283,32 @@ class SecurityReviewTest {
         assertTrue(Access.isOwner)
     }
 
+    /**
+     * BC-813 (7 Dec 2026): the owner's notebook (D75) never leaves in a copy made for someone else (secrets = false: the helper's copy,
+     * the Waris snapshot), and a helper's read-only copy, where nobody is signed in so SETTINGS reads true, is never told a note.
+     */
+    @Test
+    fun `the helper's copy carries no notebook and a read-only copy is never told a note`() = runBlocking {
+        val dao = book("notebook")
+        val mark = "Totte wali bori NOTEBOOK-MARK-813"
+        val notes = HudhudNotebook.encode(listOf(Note(1, NoteKind.FACT, mark, 1, 1)))
+        val own = StringWriter().also { BackupCodec.exportTo(dao, "Shop", JSONObject(), it, notebook = notes) }.toString()
+        val helper = StringWriter().also { BackupCodec.exportTo(dao, "Shop", JSONObject(), it, secrets = false, notebook = notes) }.toString()
+        assertTrue(own.contains(BackupCodec.NOTEBOOK_KEY) && own.contains("NOTEBOOK-MARK-813"))
+        assertFalse(helper.contains(BackupCodec.NOTEBOOK_KEY))
+        assertFalse(helper.contains("NOTEBOOK-MARK-813"))
+        assertNull(BackupCodec.parseText(helper).second!!.hudhudNotebook)
+        Access.resetForTest()
+        fun envOf(viewer: Boolean): AnswerEnv = object : AnswerEnv by HudhudRolesEnv(System.currentTimeMillis(), viewer) {
+            override val keepsNotebook: Boolean get() = true
+            override fun notebook(): List<Note> = HudhudNotebook.decode(notes)
+        }
+        fun told(viewer: Boolean): String = AnswerFacts.notebook(envOf(viewer), Hudhud.Ask.Notebook(emptyList()), emptyList())
+            .let { (it.lines + it.rows.map { r -> r.name }).joinToString("\n") }
+        assertTrue("the owner reads his own notes", told(false).contains("NOTEBOOK-MARK-813"))
+        assertFalse("a helper's read-only copy is never told a note", told(true).contains("NOTEBOOK-MARK-813"))
+    }
+
     @Test
     fun `the helper's copy leaves the PINs out, the owner's own backup keeps them`() = runBlocking {
         val dao = book("helper")

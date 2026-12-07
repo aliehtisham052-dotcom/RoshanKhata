@@ -88,7 +88,8 @@ object Backup {
     ) = BackupCodec.exportTo(
         dao, BusinessProfile.businessName(context), businessProfileToJson(context), out, secrets, progress,
         // The shop's notebook for Hudhud (D75), kept in SharedPreferences like the profile; null (unreadable) writes no key.
-        notebook = NotebookStore.backupText(context)
+        // Not in a copy that leaves the owner's hands (secrets = false; BC-813), whatever the codec does with it.
+        notebook = if (secrets) NotebookStore.backupText(context) else null
     )
 
     /**
@@ -530,7 +531,8 @@ object Backup {
         // The shop's notebook for Hudhud (D75) rides with the profile: SharedPreferences, written after the ledger committed, and
         // only when the copy carried one (an older copy, or the computer's, leaves the phone's notes alone). It never throws
         // (NotebookStore catches all), so it goes first and a profile that fails cannot keep it from being written.
-        val notebook = data.hudhudNotebook
+        // A helper's read-only phone never keeps the owner's notebook, even from an older copy that carried it (BC-813).
+        val notebook = if (ViewerMode.isOn(context)) null else data.hudhudNotebook
         val writeProfile: (suspend () -> Unit)? = if (profile != null || notebook != null) {
             suspend {
                 if (notebook != null) NotebookStore.restoreFrom(context, notebook)

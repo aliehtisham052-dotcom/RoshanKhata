@@ -5033,7 +5033,7 @@
     <string name="hudhud_entry_no_supplier">Aap ki kitaab mein abhi koi supplier nahi. Pehle Khata mein supplier shamil karein.</string>
     <string name="hudhud_rank_supplier">Sab se zyada khareedari kis se</string>
     <string name="hudhud_rank_supplier_none">In dinon mein supplier ka koi bill nahi.</string>
-    <string name="hudhud_rank_bills_row">%1$d bill</string>
+    <string name="hudhud_rank_bills_row">Bill: %1$d</string>
     <string name="hudhud_rank_supplier_credit">Sirf udhaar: woh bill jo abhi poore ada nahi hue.</string>
     <string name="hudhud_t_notebook">Aap ki notebook</string>
     <string name="hudhud_notebook_none_here">Notebook phone par rakhi jaati hai; is device par nahi.</string>

@@ -5033,7 +5033,7 @@
     <string name="hudhud_entry_no_supplier">آپ کی کتاب میں ابھی کوئی سپلائر نہیں۔ پہلے کھاتا میں سپلائر شامل کریں۔</string>
     <string name="hudhud_rank_supplier">سب سے زیادہ خریداری کس سے</string>
     <string name="hudhud_rank_supplier_none">ان دنوں میں سپلائر کا کوئی بل نہیں۔</string>
-    <string name="hudhud_rank_bills_row">%1$d بل</string>
+    <string name="hudhud_rank_bills_row">بل: %1$d</string>
     <string name="hudhud_rank_supplier_credit">صرف ادھار: وہ بل جو ابھی پورے ادا نہیں ہوئے۔</string>
     <string name="hudhud_t_notebook">آپ کی نوٹ بک</string>
     <string name="hudhud_notebook_none_here">نوٹ بک فون پر رکھی جاتی ہے؛ اس آلے پر نہیں۔</string>

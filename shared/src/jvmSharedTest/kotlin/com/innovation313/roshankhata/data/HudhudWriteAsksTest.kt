@@ -240,6 +240,80 @@ class HudhudWriteAsksTest {
         assertTrue(HudhudNotebookSearch.find(notes, listOf("dap")).isEmpty())
     }
 
+    // ------------------------------------------------------------------------------- 7 Dec 2026 review: BC-810..BC-814
+
+    /** Every part of a (nested) Both, in order. */
+    private fun parts(a: Ask): List<Ask> = if (a is Ask.Both) parts(a.first) + parts(a.second) else listOf(a)
+    private fun oneMeasureList(a: Ask): Boolean = a is Ask.Both && parts(a).all { it is Ask.Period } &&
+        parts(a).map { (it as Ask.Period).measure }.distinct().size == 1
+
+    @Test fun `a list with another figure in it is never read as one figure for every span`() {
+        val salesAndCollected = Ask.Both(Ask.Figure(VoiceQuestion.Kind.SALES_TODAY), Ask.Collected(VoiceQuestion.Window.YESTERDAY))
+        for (s in listOf("aaj ki sale aur kal ki wasooli", "آج کی سیل اور کل کی وصولی", "आज की सेल और कल की वसूली")) {
+            assertEquals(s, salesAndCollected, plain(read(s)))
+        }
+        for (s in listOf("aaj ki sale aur kal ka kharcha aur wasooli", "aaj ki sale, kal ki sale aur is hafte ka munafa",
+            "is mahine aur pichle mahine ki sale aur munafa", "aaj aur kal ki sale aur udhaar", "آج اور کل کی سیل اور ادھار",
+            "आज और कल की सेल और उधार")) {
+            val a = plain(read(s))
+            assertFalse("$s read as $a", oneMeasureList(a))
+        }
+        // The lists of one figure stay every span.
+        for (s in listOf("aaj aur kal ki sale", "pichle hafte aur is hafte ki sale", "آج اور کل کی سیل", "आज और कल की सेल")) {
+            assertTrue(s, oneMeasureList(plain(read(s))))
+        }
+    }
+
+    @Test fun `told not to delete, or his dues settled, is never a delete asked`() {
+        for (s in listOf("Ali Raza ka udhaar khatam kar do", "Ali Raza ka hisaab khatam kar do", "Ali Raza ka khata delete nahi karna",
+            "Ali Raza ka khata mat delete karna", "Bashir Ahmad ko mat hatao", "don't delete Ali Raza", "never remove Bashir Ahmad",
+            "Bashir Ahmad ka khata delete na karo", "علی رضا کا کھاتہ ڈیلیٹ نہیں کرنا", "علی رضا کا ادھار ختم کر دو", "بشیر احمد کو مت ہٹاؤ",
+            "अली रज़ा का खाता डिलीट मत करना", "अली रज़ा का उधार खत्म कर दो", "बशीर अहमद को मत हटाओ", "Bashir Ahmad ka baqi khatam karo",
+            // His dues wiped with a delete word: settling, never his account deleted.
+            "Ali Raza ka udhaar mita do", "علی رضا کا ادھار مٹا دو", "अली रज़ा का उधार मिटा दो", "علی رضا کا حساب ختم کر دو")) {
+            val a = plain(read(s))
+            assertFalse("$s read as $a", a is Ask.Remove)
+        }
+        // "Khatam kar do" is a delete of his khata or his name, never of nothing said.
+        for (s in listOf("Ali Raza ka khata khatam kar do", "Ali Raza ka naam khatam kar do")) assertTrue(s, plain(read(s)) is Ask.Remove)
+        assertFalse(plain(read("Ali Raza khatam kar do")) is Ask.Remove)
+    }
+
+    @Test fun `money that came in for goods, and a man called after goods, are never stock in`() {
+        for (s in listOf("Ali Raza se 5000 aaye urea ke", "Ali Raza se urea ke 5000 aaye", "علی رضا سے یوریا کے 5000 آئے", "अली रज़ा से यूरिया के 5000 आए")) {
+            val a = plain(read(s))
+            assertTrue("$s read as $a", a is Ask.Entry && a.amount == 5000.0 && !a.isGiven && a.ids.isNotEmpty())
+        }
+        for (s in listOf("urea wala aaya tha", "DAP wala customer aaya tha", "urea wala banda aaya tha", "یوریا والا آیا تھا", "यूरिया वाला आया था",
+            "Ali Raza se urea aayi", "aaj urea ke 5000 aaye", "آج یوریا کے 5000 آئے", "आज यूरिया के 5000 आए")) {
+            val a = plain(read(s))
+            assertNotEquals(s, about(AboutTopic.STOCK_IN), a)
+        }
+        // Goods with a count, from a man named, still are.
+        assertEquals(about(AboutTopic.STOCK_IN), plain(read("Kallay Traders se 30 bori DAP aa gayi")))
+    }
+
+    /**
+     * BC-813 and BC-814, held where the harness can read them (the behaviour is SecurityReviewTest's, desktop): a copy with
+     * secrets = false writes no notebook, a read-only copy is refused the notebook, a helper's phone keeps none from an older copy,
+     * and the supplier picker names suppliers only, without their balance, to anyone without REPORTS.
+     */
+    @Test fun `the notebook never leaves in a helper's copy and a supplier's balance is behind REPORTS, by the source`() {
+        val data = java.io.File("src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data")
+        val codec = java.io.File(data, "BackupCodec.kt").readText()
+        assertTrue("BackupCodec writes the notebook only with secrets", "if (secrets) notebook?.let { root.put(NOTEBOOK_KEY, it) }" in codec)
+        assertFalse("a notebook written without the secrets guard", Regex("""\n\s*notebook\?\.let \{ root\.put""").containsMatchIn(codec))
+        val facts = java.io.File(data, "AnswerFacts.kt").readText()
+        val body = facts.substringAfter("fun notebook(c: AnswerEnv").substringBefore("\n    fun ").substringBefore("\n    /**")
+        assertTrue("AnswerFacts.notebook asks viewer()", "c.viewer()" in body)
+        assertTrue("viewer() is asked before any note is read", body.indexOf("c.viewer()") < body.indexOf("c.notebook()"))
+        val backup = java.io.File("../app/src/main/java/com/innovation313/roshankhata/data/Backup.kt").readText()
+        assertTrue("a helper's phone keeps no notebook", "if (ViewerMode.isOn(context)) null else data.hudhudNotebook" in backup)
+        assertTrue("the phone's export passes the notebook only with secrets", "notebook = if (secrets) NotebookStore.backupText(context) else null" in backup)
+        val book = java.io.File(data, "AnswerBook.kt").readText()
+        assertTrue("the supplier picker's balance needs REPORTS", "val shown = !ask.suppliers || AnswerGate.reports()" in book)
+    }
+
     private companion object {
         val WRITE_TOPICS = setOf(AboutTopic.STOCK_IN, AboutTopic.STOCK_FIX, AboutTopic.STOCK_ALERT, AboutTopic.EXPENSE_ENTRY,
             AboutTopic.STAFF_PAY_ENTRY, AboutTopic.RATE_CHANGE)

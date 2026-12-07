@@ -1265,6 +1265,11 @@ object Hudhud {
             return if (named.isNotEmpty() || digitSaid(said)) Ask.About(AboutTopic.ENTRY_CHANGE) else null
         }
         if (named.isEmpty() || has(joined, W_REMOVE_OTHER)) return null
+        // Told NOT to delete ("delete nahi karna", "mat hatao", "don't delete"), or his dues settled ("udhaar khatam kar do", "hisaab
+        // khatam"; BC-811): never a delete asked; the old readings (his account) stand.
+        if (has(joined, W_NEGATION) || has(joined, W_SETTLE)) return null
+        // "Khatam kar do" alone is a delete only of his khata, account or name ("Ali Raza ka khata khatam kar do").
+        if (!has(joined, W_REMOVE_STRONG) && !has(joined, W_ACCOUNT_NOUN)) return null
         // An amount with "diye / liye" is an entry said ("Ali Raza ko 500 diye, purana hata do"): left to the entry readers.
         if (digitSaid(said) && said.any { it in ENTRY_VERBS }) return null
         // His amount deleted ("Ali ka 500 delete karo", "Ali ke 500 galat likhe gaye hata do") is an entry of his, never his account.
@@ -1300,6 +1305,11 @@ object Hudhud {
         val from = has(joined, W_FROM)
         // A man of the book named is the stock's only with "from" ("Kallay Traders se 30 bori aayi"): "Ali aaya tha" is not stock in.
         if (named.isNotEmpty() && !from) return null
+        // Money that came in for goods ("Ali Raza se 5000 aaye urea ke", BC-812): a figure with no unit of goods is money, never stock;
+        // a man named needs a count of goods, a goods word or "stock", never only a product's name; "urea wala aaya tha" is a man.
+        if (digitSaid(said) && !counted) return null
+        if (named.isNotEmpty() && !counted && !stockWord && !has(joined, W_GOODS)) return null
+        if (has(joined, W_PERSON_HINT)) return null
         // Farsi's "آیا" at the head asks whether ("آیا اوره داریم"); Urdu's "آیا" (came) is not a sentence's first word.
         if (has(joined, W_ARRIVED) && said.first() != norm("آیا")) return Ask.About(AboutTopic.STOCK_IN)
         // Bought from someone ("dealer se 20 bori udhaar li"): the supplier's bill, never Rs 20; "jis se ... zyada" is the ranking's.
@@ -1368,11 +1378,12 @@ object Hudhud {
         if (said.size < 3) return null
         val joined = said.joinToString(" ")
         if (has(joined, COMPARE_WORDS)) return null
-        val measure = when {
-            has(joined, W_PROFIT) -> Measure.PROFIT
-            has(joined, W_SALE) -> Measure.SALES
-            else -> return null
-        }
+        // One figure for the whole list (BC-810): a sale and a profit together, or another figure beside it ("kal ki wasooli",
+        // "kharcha", "udhaar"), is two questions of different kinds — left to the two-questions reader, never all read as one.
+        val sale = has(joined, W_SALE)
+        val profit = has(joined, W_PROFIT)
+        if (sale == profit || has(joined, W_SPAN_OTHER) || has(joined, W_EXPENSE)) return null
+        val measure = if (profit) Measure.PROFIT else Measure.SALES
         if (said.any { knownName(it, n) || knownName(it, g) }) return null
         val raw = clean.replace(",", " , ").replace("،", " , ").trim().split(SPACE_RUN).filter { it.isNotEmpty() }
         val pieces = ArrayList<List<String>>()
@@ -1402,6 +1413,12 @@ object Hudhud {
         return spans.dropLast(1).foldRight(spans.last()) { a, acc -> Ask.Both(a, acc) }
     }
 
+    /** Another figure in a list of spans (BC-810): money in, expenses, credit, cash, returns, stock, entries. */
+    private val W_SPAN_OTHER = listOf("wasooli", "wusooli", "wasool", "wusool", "collection", "collected", "received", "aaya", "aaye", "aayi",
+        "cashbook", "udhaar", "udhar", "credit", "payment", "paise", "paisay", "cash", "return", "returns", "wapas", "stock", "maal", "entry",
+        "entries", "kharcha", "kharche", "expense", "expenses", "drawer", "galla",
+        "وصولی", "وصول", "کیش بک", "ادھار", "پیسے", "پیمنٹ", "کیش", "واپس", "اسٹاک", "سٹاک", "مال", "انٹری", "خرچہ", "خرچے", "خرچ", "گلہ",
+        "वसूली", "वसूल", "कैशबुक", "उधार", "पैसे", "पेमेंट", "कैश", "वापस", "स्टॉक", "माल", "एंट्री", "खर्चा", "खर्चे", "खर्च", "गल्ला")
     private val W_SALE = listOf("sale", "sales", "sell", "bikri", "bikree", "farokht", "سیل", "بکری", "فروخت", "सेल", "बिक्री", "बिकरी")
     private val W_PROFIT = listOf("profit", "munafa", "munafa", "faida", "nafa", "منافع", "فائدہ", "نفع", "मुनाफा", "मुनाफ़ा", "फायदा", "नफा")
     private val W_TODAY_WORDS: Set<String> by lazy { listOf("aaj", "aj", "today", "آج", "आज").map { norm(it) }.toSet() }
@@ -1414,6 +1431,18 @@ object Hudhud {
         "کیا", "کتنا", "کتنی", "کتنے", "کب", "کون", "کس", "کہاں", "کیوں", "کیسا", "क्या", "कितना", "कितनी", "कितने", "कब", "कौन", "किस", "कहां",
         "क्यों", "कैसा")
     private val W_ABILITY = listOf("sakte", "sakta", "sakti", "sakenge", "can you", "could you", "سکتے", "سکتا", "سکتی", "सकते", "सकता", "सकती")
+    private val W_NEGATION = listOf("nahi", "nahin", "nhi", "mat", "na", "nah", "don t", "dont", "do not", "never", "not", "no",
+        "نہیں", "مت", "نہ", "नहीं", "मत", "न", "ना", "لا", "نکن", "نکنید", "نه", "jangan", "tidak", "না")
+    private val W_SETTLE = listOf("udhaar", "udhar", "hisaab", "hisab", "baqi", "baaqi", "baki", "baaki", "balance", "qarz", "qarza", "dues",
+        "paise", "bakaya", "ادھار", "باقی", "قرض", "بقایا", "بیلنس", "پیسے", "उधार", "हिसाब", "बाकी", "कर्ज", "बकाया", "बैलेंस", "पैसे",
+        // Not "حساب": in Arabic and Farsi it is the account itself ("احذف حساب علي رضا"); Urdu's "حساب ختم کر دو" names no khata, so it is
+        // no delete either way.
+        "دين", "hutang", "saldo", "বাকি", "হিসাব")
+    private val W_ACCOUNT_NOUN = listOf("khata", "khaata", "khate", "account", "naam", "کھاتہ", "کھاتا", "کھاتے", "اکاؤنٹ", "نام", "खाता", "खाते",
+        "अकाउंट", "नाम")
+    /** The delete words that say it alone; "khatam kar do" (finish) needs his khata, account or name beside it. */
+    private val W_REMOVE_STRONG: List<String> by lazy { W_REMOVE - W_REMOVE_FINISH.toSet() }
+    private val W_REMOVE_FINISH = listOf("khatam kar do", "khatam karo", "ختم کر دو", "खत्म कर दो", "ख़त्म कर दो")
     private val W_REMOVE = listOf("delete", "remove", "hata do", "hata den", "hata dein", "hatao", "hata dijiye", "hatana", "mita do", "mita den",
         "mita dein", "mitao", "mitana", "khatam kar do", "khatam karo", "ڈیلیٹ", "ریموو", "ہٹا دو", "ہٹا دیں", "ہٹاؤ", "ہٹانا",
         "مٹا دو", "مٹاؤ", "مٹانا", "ختم کر دو", "डिलीट", "रिमूव", "हटा दो", "हटा दें", "हटाओ", "हटाना", "मिटा दो", "मिटाओ", "मिटाना",
@@ -1472,6 +1501,8 @@ object Hudhud {
         "plus kar", "ڈال دو", "ڈالو", "ایڈ", "डाल दो", "डालो", "ऐड", "जोड़ दो")
     private val W_WRONG = listOf("galat", "ghalat", "wrong", "theek", "sahi", "correct", "غلط", "درست", "गलत", "सही")
     private val W_FROM = listOf("se", "from", "سے", "से")
+    private val W_PERSON_HINT = listOf("wala", "wale", "wali", "waala", "waale", "customer", "banda", "bande", "aadmi", "admi",
+        "والا", "والے", "والی", "کسٹمر", "بندہ", "بندے", "آدمی", "वाला", "वाले", "वाली", "कस्टमर", "बंदा", "बंदे", "आदमी")
     private val W_RELATIVE = listOf("jis", "jisse", "zyada", "ziada", "most", "جس", "زیادہ", "जिस", "जिससे", "ज़्यादा", "ज्यादा")
     private val W_ARRIVED = listOf("aa gaya", "aa gayi", "aa gai", "aa gaye", "aa gya", "aa gyi", "aa gye", "aa chuka", "aa chuki", "aa chuke", "aaya",
         "aayi", "aaye", "aya", "ayi", "aai", "pahunch gaya", "pahunch gayi", "pohanch gaya", "pohanch gayi", "puhanch gaya", "receive", "received",
