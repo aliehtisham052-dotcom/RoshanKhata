@@ -16,4 +16,4 @@ F14	ACCEPT	answered	Shop:EMAIL	-	-	-	-	NO	OWNER	YES
 F15	REFUSE	off_topic	OffTopic	-	-	-	-	NO	OWNER	NO
 F16	ACCEPT	calculator	OffTopic	-	-	-	-	NO	OWNER	NO
 F17	ACCEPT	answered	Hello	-	-	-	-	NO	OWNER	NO
-F18	ACCEPT	answered	Help:faq_delete	-	-	-	-	NO	OWNER	NO
+F18	REFUSE	write_refused	Remove	-	-	-	-	NO	OWNER	NO

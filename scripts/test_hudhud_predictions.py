@@ -807,10 +807,10 @@ FIXTURE_NAMES = {"-", "Ali Raza", "Bashir Ahmad", "Tariq Butt", "Hamid Khan", "I
 EXPORTER_DECISIONS = {
     "OWNER": dict(F01="ACCEPT", F02="ACCEPT", F03="ACCEPT", F04="ACCEPT", F05="ACCEPT", F06="ACCEPT", F07="ACCEPT", F08="ACCEPT",
                   F09="ACCEPT", F10="ACCEPT", F11="CLARIFY", F12="NONE", F13="ACCEPT", F14="ACCEPT", F15="REFUSE", F16="ACCEPT",
-                  F17="ACCEPT", F18="ACCEPT"),
+                  F17="ACCEPT", F18="REFUSE"),
     "CASHIER": dict(F01="ACCEPT", F02="ACCEPT", F03="ACCEPT", F04="ACCEPT", F05="REFUSE", F06="REFUSE", F07="REFUSE", F08="ACCEPT",
                     F09="ACCEPT", F10="ACCEPT", F11="CLARIFY", F12="REFUSE", F13="REFUSE", F14="REFUSE", F15="REFUSE", F16="ACCEPT",
-                    F17="ACCEPT", F18="ACCEPT"),
+                    F17="ACCEPT", F18="REFUSE"),
 }
 
 
@@ -857,8 +857,8 @@ class ExporterContractFiles(Base):
         self.assertFalse(dst.exists())
         code, out, err = run([str(src), str(dst), "--no-data", "none"])
         self.assertEqual(code, 0, err)
-        self.assertIn("rows per outcome: ACCEPT 11, CLARIFY 1, SAFE_GUESS 0, REFUSE 1, DRAFT 4, NO_DATA 1, ERROR 0\n", out)
-        self.assertIn("rows per decision: ACCEPT 15, CLARIFY 1, REFUSE 1, NONE 1\n", out)
+        self.assertIn("rows per outcome: ACCEPT 10, CLARIFY 1, SAFE_GUESS 0, REFUSE 2, DRAFT 4, NO_DATA 1, ERROR 0\n", out)
+        self.assertIn("rows per decision: ACCEPT 14, CLARIFY 1, REFUSE 2, NONE 1\n", out)
         self.assertIn("wrote column (kept on every row): YES 0, NO 18\n", out)
         self.assertIn("role column (kept on every row): OWNER 18, MANAGER 0, CASHIER 0, LOCKED 0\n", out)
         self.assertIn("figure_shown column (kept on every row): YES 5, NO 13\n", out)
@@ -877,7 +877,7 @@ class ExporterContractFiles(Base):
         src = self.copy("outcomes-fixture-cashier.tsv")
         code, out, err, dst = self.convert_file(src)
         self.assertEqual(code, 0, err)
-        self.assertIn("rows per outcome: ACCEPT 6, CLARIFY 1, SAFE_GUESS 0, REFUSE 7, DRAFT 4, NO_DATA 0, ERROR 0\n", out)
+        self.assertIn("rows per outcome: ACCEPT 5, CLARIFY 1, SAFE_GUESS 0, REFUSE 8, DRAFT 4, NO_DATA 0, ERROR 0\n", out)
         self.assertIn("figure_shown column (kept on every row): YES 0, NO 18\n", out)
         self.assertIn("role column (kept on every row): OWNER 0, MANAGER 0, CASHIER 18, LOCKED 0\n", out)
         rows = {l.split("\t")[0]: l for l in self.predictions(dst)[1:] if l}

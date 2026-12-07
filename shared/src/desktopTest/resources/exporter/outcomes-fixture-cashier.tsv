@@ -16,4 +16,4 @@ F14	REFUSE	role	Shop:EMAIL	-	-	-	-	NO	CASHIER	NO
 F15	REFUSE	off_topic	OffTopic	-	-	-	-	NO	CASHIER	NO
 F16	ACCEPT	calculator	OffTopic	-	-	-	-	NO	CASHIER	NO
 F17	ACCEPT	answered	Hello	-	-	-	-	NO	CASHIER	NO
-F18	ACCEPT	answered	Help:faq_delete	-	-	-	-	NO	CASHIER	NO
+F18	REFUSE	write_refused	Remove	-	-	-	-	NO	CASHIER	NO
