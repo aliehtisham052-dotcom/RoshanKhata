@@ -92,6 +92,7 @@ class HudhudGoldenAnswersTest {
             val now = System.currentTimeMillis()
             assumeTrue("too close to midnight for 'a few minutes ago' to be today", HudhudGoldenBook.clockIsSafe(now))
             assumeTrue("first day of a month: the 'this month' window is one day and staff pay is prorated, so the goldens differ", HudhudGoldenBook.monthIsSafe(now))
+            assumeTrue("first day of the shop's week: the 'this week' window is one day, so the goldens differ", HudhudGoldenBook.weekIsSafe(now))
             val ids = HudhudGoldenBook.seed(dao, now)
             val asks = HudhudGoldenAsks.all(ids)
             checkEverySubtypeIsAsked(asks)

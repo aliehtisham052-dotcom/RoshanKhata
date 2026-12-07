@@ -59,6 +59,17 @@ internal object HudhudGoldenBook {
         return cal.get(java.util.Calendar.DAY_OF_MONTH) != 1
     }
 
+    /**
+     * The same flaw on the first day of the SHOP'S WEEK (found 7 Dec 2026, a Monday: HudhudGoldenAnswersTest failed on CI on that
+     * weekday only): "this week" is then one day, so a window line reads "Now (<date>)" where the goldens say "Now (<date> - <date>)".
+     * The golden test skips (Assume) on that day, the way it skips the first day of a month ([monthIsSafe]).
+     */
+    fun weekIsSafe(now: Long, tz: TimeZone = TimeZone.getDefault()): Boolean {
+        val cal = java.util.Calendar.getInstance(tz)
+        cal.timeInMillis = now
+        return cal.get(java.util.Calendar.DAY_OF_WEEK) != com.innovation313.roshankhata.data.ShopCountry.current.weekStart
+    }
+
     suspend fun seed(dao: KhataDao, now: Long): Ids {
         fun ago(days: Int, hours: Int = 0) = now - days * DAY - hours * HOUR
         fun today(minutes: Int) = now - minutes * MINUTE
