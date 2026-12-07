@@ -79,6 +79,41 @@ object HudhudSendLog {
         return 0L
     }
 
+    /** How many of a number's last digits are compared ([samePhone]): a Pakistani mobile without its 0 or +92. */
+    const val PHONE_DIGITS = 10
+
+    /** Fewer digits than this is no number to tell a customer by ([samePhone]). */
+    const val PHONE_MIN_DIGITS = 7
+
+    /** A number's digits only, in any script ("+92 300-1234567", "۰۳۰۰۱۲۳۴۵۶۷"), at most its last [PHONE_DIGITS]. */
+    fun phoneKey(raw: String?): String {
+        if (raw == null) return ""
+        val digits = StringBuilder()
+        for (ch in raw) {
+            val d = Character.digit(ch, 10)
+            if (d >= 0) digits.append(('0'.code + d).toChar())
+        }
+        return digits.takeLast(PHONE_DIGITS).toString()
+    }
+
+    /**
+     * Whether two numbers are the same man's: their last [PHONE_DIGITS] digits alike ("0300 1234567" and "+92 300 1234567"), and
+     * at least [PHONE_MIN_DIGITS] of them. A blank or short number is nobody's: false, never a guess.
+     */
+    fun samePhone(a: String?, b: String?): Boolean {
+        val x = phoneKey(a)
+        return x.length >= PHONE_MIN_DIGITS && x == phoneKey(b)
+    }
+
+    /**
+     * The customer a document sent to [sentTo] is logged for (7 Dec 2026, review of 85cd8d2, BC-796): [party] — the one the document
+     * was made from ([partyOfDocument]) — only when his saved number ([partyPhone]) is the number the document went to. The
+     * document's customer may have been changed after it was made from his sale; then it went to someone else, and nothing is
+     * logged rather than the wrong man (0).
+     */
+    fun partyIfSentTo(party: Long, partyPhone: String?, sentTo: String?): Long =
+        if (party > 0L && samePhone(partyPhone, sentTo)) party else 0L
+
     /** The marks from [dayStart] (included) to [dayEnd] (not included). */
     fun onDay(marks: List<SentMark>, dayStart: Long, dayEnd: Long): List<SentMark> =
         marks.filter { it.at >= dayStart && it.at < dayEnd }

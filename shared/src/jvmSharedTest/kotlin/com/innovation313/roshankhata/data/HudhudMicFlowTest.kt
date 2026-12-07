@@ -62,6 +62,9 @@ class HudhudMicFlowTest {
             (MicState.IDLE to MicEvent.ARM) to MicState.ARMING,
             (MicState.DONE to MicEvent.ARM) to MicState.ARMING,
             (MicState.ARMING to MicEvent.OPENED) to MicState.LISTENING,
+            // BC-790: words, or the final words, before the recogniser said it was ready.
+            (MicState.ARMING to MicEvent.WORDS) to MicState.HEARING,
+            (MicState.ARMING to MicEvent.HEARD) to MicState.DONE,
             (MicState.ARMING to MicEvent.NOTHING) to MicState.DONE,
             (MicState.ARMING to MicEvent.FAILED) to MicState.DONE,
             (MicState.ARMING to MicEvent.CANCEL) to MicState.DONE,
@@ -89,6 +92,65 @@ class HudhudMicFlowTest {
             assertEquals("$s + $e", table[s to e], HudhudListen.next(s, e))
         }
         assertEquals(6 * 9, cells)
+    }
+
+    /**
+     * BC-790 (the review of 85cd8d2): a recogniser that sends words, or its final words, before onReadyForSpeech. ARMING ignored
+     * both, so the listening stayed ARMING — the sheet's Stop button over a microphone whose words were thrown away.
+     */
+    @Test fun `words before the ready call are heard, and the ready that comes after them changes nothing`() {
+        var s = HudhudListen.next(MicState.IDLE, MicEvent.ARM)!!
+        s = HudhudListen.next(s, MicEvent.WORDS)!!
+        assertEquals(MicState.HEARING, s)
+        // The late ready: the microphone was open already; the sheet is not told "listening" now.
+        assertNull(HudhudListen.next(s, MicEvent.OPENED))
+        assertEquals(MicState.DONE, HudhudListen.next(s, MicEvent.HEARD))
+        // Results with no partials and no ready at all: one outcome, the words.
+        assertEquals(MicState.DONE, HudhudListen.next(HudhudListen.next(MicState.IDLE, MicEvent.ARM)!!, MicEvent.HEARD))
+        // Every event a recogniser can send while ARMING leads somewhere, except those only the sheet or Hudhud make.
+        for (e in listOf(MicEvent.OPENED, MicEvent.WORDS, MicEvent.HEARD, MicEvent.NOTHING, MicEvent.FAILED, MicEvent.CANCEL)) {
+            assertTrue("ARMING + $e", HudhudListen.next(MicState.ARMING, e) != null)
+        }
+        // A carry-on or a close needs words heard in an open microphone first.
+        assertNull(HudhudListen.next(MicState.ARMING, MicEvent.CARRY))
+        assertNull(HudhudListen.next(MicState.ARMING, MicEvent.CLOSE))
+    }
+
+    /**
+     * BC-791: a recogniser that took startListening and then said neither ready nor a fault held the microphone for ever. The ready
+     * wait lets it go while (and only while) the listening is still ARMING, well before nothing-heard's own wait.
+     */
+    @Test fun `a recogniser that never says ready is let go after the ready wait, and only while arming`() {
+        assertEquals(6_000L, HudhudListen.READY_WAIT_MS)
+        assertTrue(HudhudListen.READY_WAIT_MS < HudhudListen.NOTHING_MS)
+        assertTrue(HudhudListen.READY_WAIT_MS > HudhudListen.MIN_GAP_MS + HudhudListen.AFTER_SPEECH_MS)
+        for (st in MicState.values()) assertEquals("$st", st == MicState.ARMING, HudhudListen.readyWaitOver(st))
+    }
+
+    /**
+     * BC-793: the mic report (30 rows) filled with IGNORED lines for a second "ready" while the microphone was open (every carry-on
+     * makes one); those expected duplicates are not written, every other refused event — an anomaly — still is.
+     */
+    @Test fun `the mic report leaves out only a second ready while the microphone is open`() {
+        for (st in MicState.values()) for (e in MicEvent.values()) {
+            if (HudhudListen.next(st, e) != null) continue
+            val expected = e == MicEvent.OPENED && (st == MicState.LISTENING || st == MicState.HEARING || st == MicState.CLOSING)
+            assertEquals("$st + $e", !expected, HudhudListen.reportIgnored(st, e))
+        }
+        // The carry-on replayed: ARM, OPENED, WORDS, CARRY, then the new session's OPENED — not one line for it.
+        var s = MicState.IDLE
+        var lines = 0
+        for (e in listOf(MicEvent.ARM, MicEvent.OPENED, MicEvent.WORDS, MicEvent.CARRY, MicEvent.OPENED, MicEvent.WORDS, MicEvent.CLOSE,
+            MicEvent.OPENED, MicEvent.HEARD)) {
+            val to = HudhudListen.next(s, e)
+            if (to == null) { if (HudhudListen.reportIgnored(s, e)) lines++ } else s = to
+        }
+        assertEquals(MicState.DONE, s)
+        assertEquals(0, lines)
+        // An outcome after the outcome is still an anomaly worth a line.
+        assertTrue(HudhudListen.reportIgnored(MicState.DONE, MicEvent.HEARD))
+        assertTrue(HudhudListen.reportIgnored(MicState.IDLE, MicEvent.OPENED))
+        assertTrue(HudhudListen.reportIgnored(MicState.HEARING, MicEvent.NOTHING))
     }
 
     @Test fun `a carry-on does not say listening again or play the ready call again`() {

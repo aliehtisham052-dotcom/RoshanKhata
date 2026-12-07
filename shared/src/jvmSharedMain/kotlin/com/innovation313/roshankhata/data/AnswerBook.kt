@@ -349,7 +349,7 @@ object AnswerBook {
         }
         val opener = halves.firstOrNull { it.open != null || it.openParty != null }
         return AnswerCard(
-            Mood.CALM, lines = lines, rows = halves.flatMap { it.rows }.take(TOP),
+            Mood.CALM, lines = lines, rows = AnswerCard.joinRows(halves, TOP), choice = halves.any { it.choice },
             open = opener?.open, openParty = opener?.openParty, openWith = opener?.openWith, openLabel = opener?.openLabel,
             secrets = halves.flatMap { it.secrets }, quiet = halves.any { it.quiet }, ask = ask
         )
@@ -983,7 +983,8 @@ object AnswerBook {
                 Row(it.id, it.name, money(abs(it.balance)), side(context, it.balance), amount = ask.amount, isGiven = ask.isGiven,
                     time = ask.day?.let { d -> Hudhud.entryTime(d) })
             },
-            money = true, quiet = true
+            // The men the name named are a choice, never cut (BC-795); the nearest of the whole book (none named) are a ranking.
+            money = true, quiet = true, choice = found.isNotEmpty()
         )
     }
 
@@ -1096,7 +1097,8 @@ object AnswerBook {
             Row(it.id, it.name, money(abs(it.balance)), side(context, it.balance),
                 ask = if (facet == Hudhud.Facet.NOTE) Hudhud.Ask.Person(listOf(it.id), Hudhud.Facet.NOTE) else null)
         },
-        quiet = true
+        quiet = true,
+        choice = true
     )
 
     // ------------------------------------------------------------------------------------------------ today

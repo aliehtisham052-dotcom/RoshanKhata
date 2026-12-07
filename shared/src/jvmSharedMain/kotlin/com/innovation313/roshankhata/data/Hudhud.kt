@@ -587,6 +587,9 @@ object Hudhud {
         val g = asRead(goods)
         val clean = withoutPoliteFrame(withoutCorrectedName(salaamHeadRead(withoutSelf(heard)), n), n, g)
         val st = asRead(staff)
+        // A name of the book that is also a concept word ("اصغر علی کا کھاتہ", BC-757): read with the name stood in, before any reader
+        // takes the word for its concept.
+        conceptNamed(clean, names, n, topics, language, goods, before, staff)?.let { return it }
         shapeAsked(clean, n, g)?.let { return it }
         ranksOrCounts(clean, n, g)?.let { return it }
         waveTwo(clean, n, g, before)?.let { return it }
@@ -1771,11 +1774,217 @@ object Hudhud {
         HudhudMind.C.DO, HudhudMind.C.KNOW, HudhudMind.C.ABLE, HudhudMind.C.HOW_IS
     )
 
-    /** [a] with the name the owner said in place of a stand-in where a reading carries the words ([Ask.Entry]'s name words). */
+    /**
+     * [a] with the name the owner said in place of a stand-in where a reading carries the words ([Ask.Entry]'s name words), also inside
+     * a choice of entries ("اکبر 500": gave or got) and several entries (7 Dec 2026, BC-776: the side's choice carried "qqbookone").
+     */
     private fun unmasked(a: Ask, m: Masked): Ask = when (a) {
         is Ask.Entry -> a.copy(nameWords = a.nameWords.flatMap { m.said[it] ?: listOf(it) })
+        is Ask.Entries -> a.copy(entries = a.entries.map { unmasked(it, m) as Ask.Entry })
         is Ask.Guessed -> Ask.Guessed(unmasked(a.ask, m))
+        is Ask.Now -> Ask.Now(unmasked(a.ask, m))
+        is Ask.DidYouMean -> a.copy(options = a.options.map { unmasked(it, m) })
         else -> a
+    }
+
+    // ------------------------------------------------------------------------------- a name that is also a concept word (BC-757)
+
+    /**
+     * Name words that are also a concept, a keyword or a talk word of the readers (7 Dec 2026, BC-757; the owner's phone: "I say
+     * Asghar Ali and nothing shows"). In Urdu letters "اصغر" (Asghar) is the Arabic "smallest" after [VoiceQuestion.normalise] drops
+     * the hamza, "اکبر" (Akbar) the "biggest"; "اول" (Awal) is "first", "باقی"/"baqi" (Baqi) "remaining", "گل" (Gul) the drawer
+     * by sound, Roman "bahar" (Bahar) "outside", Roman "wali" (Wali) the suffix of "dene wali", "رفیق" (Rafiq) a word that calls,
+     * "aman" (Aman) "safe". Each was set aside as the question's before the name search ever saw it, so "اصغر علی کا کھاتہ" was who
+     * owes least, "اکبر کا نمبر" who owes most and "اصغر علی" every Ali. Found by trying 207 common name parts in Roman, Urdu and
+     * Hindi letters against a book holding each (docs/bug-classes.tsv BC-757, BC-776).
+     *
+     * Every spelling of a name (Roman, Urdu, Hindi) is listed, never one script's (lesson 137); only a word a person is really called
+     * belongs. Not listed, with the reason: "aala"/"اعلیٰ" (rarely a given name, and "aala!" alone is praise), "khair" (only a bare
+     * "khair" is talk, "Khair ka khata" is read), the titles (Haji, Chaudhry, Doctor: [HudhudQualifier]'s, BC-774).
+     */
+    private val NAME_CONCEPTS: Set<String> by lazy {
+        listOf(
+            "asghar", "asgar", "اصغر", "असगर",
+            "akbar", "اکبر", "अकबर",
+            "awal", "awwal", "اول", "अव्वल", "अवल",
+            "baqi", "baaqi", "baki", "baaki", "باقی", "बाकी",
+            "gul", "گل", "गुल",
+            "bahar", "bahaar", "بہار", "बहार",
+            "wali", "walli", "ولی", "वली",
+            "rafiq", "rafeeq", "رفیق", "रफीक",
+            "aman", "امان", "अमान"
+        ).map { norm(it) }.toSet()
+    }
+
+    /** Suffix words that are a name only at the head of the sentence ("Wali ka khata"), never after a word ("dene wali ka khata"). */
+    private val NAME_AT_HEAD_ONLY: Set<String> by lazy { listOf("wali", "walli").map { norm(it) }.toSet() }
+
+    /** Words after a name that keep it a name: the case markers and links ("ka", "ko", "se", "ne", "'s"), a call ("sahab", "bhai"). */
+    private val AFTER_A_NAME: Set<String> by lazy {
+        LINK_AFTER + CARRIED_MARKS + listOf("wala", "wale", "wali", "والا", "والے", "والی", "वाला", "वाले", "वाली").map { norm(it) }
+    }
+
+    /** Two words or one before a concept word that make it the concept: "sab se" (the most / the least), "kitna" (how much). */
+    private val SUPERLATIVE_BEFORE: List<List<String>> by lazy {
+        listOf("sab se", "sabse", "سب سے", "سبسے", "सबसे", "सब से", "سڀ کان", "সবচেয়ে").map { words(it) }
+    }
+    private val AMOUNT_BEFORE: Set<String> by lazy {
+        listOf("kitna", "kitni", "kitne", "kul", "total", "کتنا", "کتنی", "کتنے", "कितना", "कितनी", "कितने", "कुल").map { norm(it) }.toSet()
+    }
+
+    /** Letters only Arabic writes (hamza on alif, Arabic kaf and yeh, ta marbuta): "أصغر", "اكبر" are Arabic's elatives, no Urdu name. */
+    private val ARABIC_ONLY_LETTERS = setOf('أ', 'إ', 'ك', 'ي', 'ى', 'ة')
+
+    /**
+     * Whether [word], said in the run [i] until [end], is plainly the concept, whatever the book holds: a superlative or "how much" before
+     * the run, a link before it ("is mahine ka baqi"), written in Arabic's letters or by Arabic's recogniser, a suffix after another word
+     * ("dene wali"), or no word after the run that follows a name (a case marker, a link, a call, a figure, the sentence's end:
+     * "kitna baqi hai", "baqi customers", "data bahar jata hai").
+     */
+    private fun conceptFramed(flat: List<String>, i: Int, end: Int, word: String, rawWord: String, language: String?): Boolean {
+        if (language?.lowercase()?.startsWith("ar") == true || rawWord.any { it in ARABIC_ONLY_LETTERS }) return true
+        val before = flat.getOrNull(i - 1)
+        if (before != null && (before in AMOUNT_BEFORE || before in LINK_AFTER)) return true
+        if (SUPERLATIVE_BEFORE.any { s -> i >= s.size && flat.subList(i - s.size, i) == s }) return true
+        if (word in NAME_AT_HEAD_ONLY && (0 until i).any { flat[it] !in VOCATIVE_SET && flat[it] !in QUIET_SET }) return true
+        val after = flat.getOrNull(end) ?: return false
+        return !(after in AFTER_A_NAME || after in VOCATIVE_SET || after in KIN_CALLS || HudhudQualifier.isPolite(after) ||
+            after.any { it.isDigit() })
+    }
+
+    /**
+     * Whether [w] is a word of [name], by the search's fold or across scripts. The fold is compared word by word too: the qualifier
+     * never meets a word it reads as a marker ("wali" of "dene wali"), and "Wali" is also a man's first name.
+     */
+    private fun meetsNameWord(w: String, name: String): Boolean =
+        HudhudQualifier.meetsExactly(w, name) || meetsAcross(w, name) ||
+            NameSearch.fold(w).let { f -> f.isNotEmpty() && nameWords(name).any { NameSearch.fold(it) == f } }
+
+    /**
+     * A name of the book that is also a concept word ([NAME_CONCEPTS], BC-757): the book is the evidence. When a listed word is said
+     * where a name stands ([conceptFramed] says no) and the book holds a customer or supplier with that word in his name (in any
+     * script), the word and the words of those names said beside it ("اصغر علی") are stood in
+     * by a word that means nothing, those men renamed to it, and the whole sentence read again ([byWholeName]'s way): every reader
+     * then sees only the rest ("کا کھاتہ", "کو 500 دیے", "کا نمبر"). The second reading is taken when it names them and asks something
+     * of them ([asksOfMasked]), or when nothing but the name was said. Several men are a choice of all of them, in the name search's
+     * own order (best first, then name, then id); one is that man; an entry is still only a form that waits for the owner's Save.
+     * A book with no such name keeps the concept: "اصغر" is the smallest, "baqi" the remaining.
+     */
+    private fun conceptNamed(
+        clean: String, names: List<Name>, n: List<Name>, topics: List<Topic>, language: String?, goods: List<Name>, before: Ask?,
+        staff: List<Name>
+    ): Ask? {
+        if (n.isEmpty()) return null
+        val raw = clean.trim().split(SPACE_RUN).filter { it.isNotEmpty() }
+        val flat = ArrayList<String>()
+        val from = ArrayList<Int>()
+        raw.forEachIndexed { r, t -> words(t).forEach { flat.add(it); from.add(r) } }
+        for (i in flat.indices) {
+            val w = flat[i]
+            if (w !in NAME_CONCEPTS) continue
+            val holders = n.filter { meetsNameWord(w, it.name) }
+            if (holders.isEmpty()) continue
+            // The run: the word with the words of those names said right beside it ("اصغر علی", "علی اصغر").
+            fun joins(x: String) = HudhudQualifier.counts(x) && x !in STOP_SET && x !in QUIET_SET && holders.any { meetsNameWord(x, it.name) }
+            var a = i
+            var b = i + 1
+            while (a > 0 && joins(flat[a - 1])) a--
+            while (b < flat.size && joins(flat[b])) b++
+            if (conceptFramed(flat, a, b, w, raw[from[i]], language)) continue
+            val run = flat.subList(a, b).toList()
+            val held = holders.map { it.id }.toSet()
+            // The name search's own list and order, never a man whose name lacks the word ("Asghari Bibi" comes near "asghar").
+            val ids = resolveNames(n, run.map { bengaliStem(it) }, run, HudhudQualifier.phoneStarts(clean)).filter { it in held }
+            if (ids.isEmpty()) continue
+            val rest = flat.filterIndexed { k, _ -> k < a || k >= b }
+            val asked = rest.any { it !in STOP_SET && it !in QUIET_SET && it !in VOCATIVE_SET && it !in KIN_CALLS }
+            // A word that calls said with only calls beside it ("رفیق" alone) is an address, as "dost" or "yaar" alone (lesson 138).
+            if (run.all { it in CALLS_AS_NAMES } && rest.all { it in VOCATIVE_SET || it in KIN_CALLS || it in CALLS_AS_NAMES }) return null
+            // The rest names other men too ("Bilal Asghar se 500 liye" with seven Bilals, BC-755; "Ali ka kitna baqi hai"): the plain
+            // reading, whose name search weighs every said word, decides.
+            if (namedIn(rest, n, topics).any { it !in held }) return null
+            val token = MASK_WORDS[0]
+            val asks = (from[a]..from[b - 1]).any { r -> raw[r].any { ch -> ch == '?' || ch == '؟' } }
+            val text = withStandIn(raw, flat, from, a, b, token) + if (asks) " ?" else ""
+            val idSet = ids.toSet()
+            val renamed = names.map { if (it.id in idSet) it.copy(name = token) else it }
+            val read = understand(text, renamed, topics, language, goods, before, staff)
+            val linked = flat.getOrNull(b) in LINK_AFTER || flat.getOrNull(a - 1) in LINK_BEFORE
+            val m = Masked(text, renamed, goods, staff, idSet, emptySet(), emptySet(), linked, rest, mapOf(token to run))
+            if (!namesMasked(read, m)) return null
+            // An entry or its side question ("اکبر 500") asks of him by its figure.
+            if (asked && !asksOfMasked(read, m) && !opensEntry(read)) return null
+            return inOrderOf(unmasked(read, m), ids)
+        }
+        return null
+    }
+
+    /**
+     * The customers a listed name word ([NAME_CONCEPTS]) of [heard] names by the book alone, for the Khata screen's own microphone
+     * ([SpokenParties], BC-776): its search sets "اول" and "رفیق" aside as words of the language and found nobody. The same evidence
+     * and frames as [conceptNamed]: the word where a name stands, holders whose name meets it and every word of theirs said beside it,
+     * in the book's order (a choice when several, never a pick). Empty when no such word or no such man.
+     */
+    internal fun conceptNamedIds(heard: String, names: List<Name>): List<Long> {
+        val n = asRead(names)
+        if (n.isEmpty()) return emptyList()
+        val raw = heard.trim().split(SPACE_RUN).filter { it.isNotEmpty() }
+        val flat = ArrayList<String>()
+        val from = ArrayList<Int>()
+        raw.forEachIndexed { r, t -> words(t).forEach { flat.add(it); from.add(r) } }
+        for (i in flat.indices) {
+            val w = flat[i]
+            if (w !in NAME_CONCEPTS) continue
+            val holders = n.filter { meetsNameWord(w, it.name) }
+            if (holders.isEmpty()) continue
+            fun joins(x: String) = HudhudQualifier.counts(x) && x !in STOP_SET && x !in QUIET_SET && holders.any { meetsNameWord(x, it.name) }
+            var a = i
+            var b = i + 1
+            while (a > 0 && joins(flat[a - 1])) a--
+            while (b < flat.size && joins(flat[b])) b++
+            if (conceptFramed(flat, a, b, w, raw[from[i]], null)) continue
+            // Reached only when the microphone's own search met nobody, so no other said word narrows these men.
+            return holders.sortedWith(inBookOrder).map { it.id }.distinct()
+        }
+        return emptyList()
+    }
+
+    /**
+     * The sentence's raw words with the run [a] until [b] of [flat] stood in by [token]: a raw word wholly outside the run stays as
+     * written (its figure "1,500"), a raw word the run cuts ("اصغر،کا": a comma between two words) keeps its words outside the run.
+     */
+    private fun withStandIn(raw: List<String>, flat: List<String>, from: List<Int>, a: Int, b: Int, token: String): String {
+        val out = ArrayList<String>()
+        for (r in raw.indices) {
+            val ks = from.indices.filter { from[it] == r }
+            if (ks.none { it in a until b }) { out.add(raw[r]); continue }
+            ks.filter { it < a }.forEach { out.add(flat[it]) }
+            if (ks.first() <= a) out.add(token)
+            ks.filter { it >= b }.forEach { out.add(flat[it]) }
+        }
+        return out.joinToString(" ")
+    }
+
+    /** [a] with every list of people in the order of [order] (the name search's: best first, then name, then id). */
+    private fun inOrderOf(a: Ask, order: List<Long>): Ask {
+        fun o(ids: List<Long>) = ids.sortedBy { id -> order.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it } }
+        return when (a) {
+            is Ask.Parties -> a.copy(ids = o(a.ids))
+            is Ask.Person -> a.copy(ids = o(a.ids))
+            is Ask.Entry -> a.copy(ids = o(a.ids))
+            is Ask.Entries -> a.copy(entries = a.entries.map { inOrderOf(it, order) as Ask.Entry })
+            is Ask.WhenPays -> a.copy(ids = o(a.ids))
+            is Ask.Moved -> a.copy(ids = o(a.ids))
+            is Ask.Record -> a.copy(ids = o(a.ids))
+            is Ask.OnDays -> a.copy(ids = o(a.ids))
+            is Ask.Counter -> a.copy(ids = o(a.ids))
+            is Ask.Paper -> a.copy(ids = o(a.ids))
+            is Ask.Took -> a.copy(ids = o(a.ids))
+            is Ask.Guessed -> Ask.Guessed(inOrderOf(a.ask, order))
+            is Ask.Now -> Ask.Now(inOrderOf(a.ask, order))
+            is Ask.DidYouMean -> a.copy(options = a.options.map { inOrderOf(it, order) })
+            else -> a
+        }
     }
 
     // ------------------------------------------------------------------------------------ two questions, or two spans compared

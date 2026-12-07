@@ -145,6 +145,10 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     // The recogniser in hand was asked to listen (the microphone was really in use), so its release counts as a close.
     private var micInUse = false
 
+    // The wait for the recogniser's first word of itself after startListening (ready, words or a fault), BC-791: run out while
+    // still ARMING, the recogniser is let go and the listening fails; taken away on every way out ([stopReadyWait]).
+    private var readyWait: Runnable? = null
+
     // The phone's one mic report, in memory only ([HudhudListen.MicLog]): times, events and codes, never a word.
     private val log = HudhudListen.micLog
 
@@ -154,7 +158,8 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     private fun step(event: HudhudListen.MicEvent): Boolean {
         val to = HudhudListen.next(state, event)
         if (to == null) {
-            log.note(now(), HudhudListen.MicNote.IGNORED, event.ordinal)
+            // An expected duplicate (a second "ready" while open) is not written: the report keeps its rows for anomalies (BC-793).
+            if (HudhudListen.reportIgnored(state, event)) log.note(now(), HudhudListen.MicNote.IGNORED, event.ordinal)
             return false
         }
         state = to
@@ -282,8 +287,10 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
 
     /** The words are the question: the listening's one outcome. */
     private fun heardWords(words: List<String>) {
-        // Words handed over straight from a session that showed none as it went: they were heard all the same.
-        if (state == HudhudListen.MicState.LISTENING) step(HudhudListen.MicEvent.WORDS)
+        // Words handed over straight from a session that showed none as it went (or that never said it was ready, BC-790):
+        // they were heard all the same.
+        if (state == HudhudListen.MicState.LISTENING || state == HudhudListen.MicState.ARMING) step(HudhudListen.MicEvent.WORDS)
+        stopReadyWait()
         if (!step(HudhudListen.MicEvent.HEARD)) return
         lastEnd = HudhudListen.MicEnd.HEARD
         log.note(now(), HudhudListen.MicNote.HEARD, words.size)
@@ -292,6 +299,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
 
     /** Nothing was heard: ended calmly (the sheet writes one line, says nothing, opens nothing). */
     private fun nothing() {
+        stopReadyWait()
         if (!step(HudhudListen.MicEvent.NOTHING)) return
         lastEnd = HudhudListen.MicEnd.NOTHING
         log.note(now(), HudhudListen.MicNote.NOTHING)
@@ -301,6 +309,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     /** Why nothing could be heard: the listening's one outcome. */
     private fun failed(trouble: Trouble) {
         if (trouble == Trouble.NOTHING_HEARD) { nothing(); return }
+        stopReadyWait()
         if (!step(HudhudListen.MicEvent.FAILED)) return
         lastEnd = HudhudListen.MicEnd.FAILED
         log.note(now(), HudhudListen.MicNote.TROUBLE, trouble.ordinal)
@@ -324,6 +333,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
                 if (recognizer !== r) return
+                stopReadyWait()
                 readyAt = now()
                 log.note(readyAt, HudhudListen.MicNote.READY)
                 if (openedAt == 0L) openedAt = readyAt
@@ -399,8 +409,10 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                     } else if (best != null &&
                         HudhudListen.carryOn(best, t - (if (firstWordAt > 0L) firstWordAt else t), carried, closedByHudhud = false)
                     ) {
-                        // Words only in the results (no partials came): they were heard, then carried on.
-                        if (state == HudhudListen.MicState.LISTENING) step(HudhudListen.MicEvent.WORDS)
+                        // Words only in the results (no partials came, maybe no ready either): they were heard, then carried on.
+                        if (state == HudhudListen.MicState.LISTENING || state == HudhudListen.MicState.ARMING) {
+                            step(HudhudListen.MicEvent.WORDS)
+                        }
                         if (step(HudhudListen.MicEvent.CARRY)) {
                             carry(best, t)
                             if (again(r)) return
@@ -418,8 +430,16 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                 if (recognizer !== r) return
                 val said = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     ?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: return
-                val firstWords = state == HudhudListen.MicState.LISTENING
+                // Before the ready call too (BC-790): the recogniser was listening after all.
+                val beforeReady = state == HudhudListen.MicState.ARMING
+                val firstWords = state == HudhudListen.MicState.LISTENING || beforeReady
                 if (!step(HudhudListen.MicEvent.WORDS)) return
+                if (beforeReady) {
+                    stopReadyWait()
+                    if (openedAt == 0L) openedAt = now()
+                    // No ready call came, so the watch that ends the question was never started: it starts with the words.
+                    startWatch(r)
+                }
                 val words = HudhudListen.joined(before, said)
                 if (words != heardSoFar) {
                     heardSoFar = words
@@ -440,7 +460,25 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         } catch (e: Exception) {
             drop(r)
             failed(Trouble.OTHER)
+            return
         }
+        // Neither ready nor a fault may ever come (BC-791): the microphone is not held for ever with a Stop button on the sheet.
+        stopReadyWait()
+        val wait = Runnable {
+            readyWait = null
+            if (recognizer === r && HudhudListen.readyWaitOver(state)) {
+                log.note(now(), HudhudListen.MicNote.NO_READY)
+                drop(r)
+                failed(Trouble.OTHER)
+            }
+        }
+        readyWait = wait
+        main.postDelayed(wait, HudhudListen.READY_WAIT_MS)
+    }
+
+    private fun stopReadyWait() {
+        readyWait?.let { main.removeCallbacks(it) }
+        readyWait = null
     }
 
     /** Every tenth of a second or so while he listens: has the question ended, though the recogniser listens on? */
@@ -549,6 +587,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     fun cancel() {
         lead?.let { main.removeCallbacks(it) }
         lead = null
+        stopReadyWait()
         // A question about going online is withdrawn with the listening: its answer, if it came, is stale ([askId]).
         askId++
         asking?.let { d -> asking = null; runCatching { d.dismiss() } }
@@ -562,6 +601,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     private fun drop(r: SpeechRecognizer) {
         if (recognizer === r) recognizer = null
         stopWatch()
+        stopReadyWait()
         closingAt = 0L
         if (micInUse) {
             micInUse = false

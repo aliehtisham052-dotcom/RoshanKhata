@@ -51,6 +51,42 @@ class HudhudSendLogPathsTest {
         assertEquals(42L, HudhudSendLog.partyOfDocument(100L - HudhudSendLog.MAX_CHAIN + 1, { long[it] }, { entries[it] }))
     }
 
+    // ---- BC-796: a PDF sent to a number is logged for the document's customer only when it is his number ----
+
+    @Test fun `the same number written any way is the same man, and a blank or short one is nobody`() {
+        assertTrue(HudhudSendLog.samePhone("0300 1234567", "+92 300-1234567"))
+        assertTrue(HudhudSendLog.samePhone("03001234567", "923001234567"))
+        // Urdu's own digits, as a keyboard may type them.
+        assertTrue(HudhudSendLog.samePhone("۰۳۰۰۱۲۳۴۵۶۷", "03001234567"))
+        assertTrue(!HudhudSendLog.samePhone("03001234567", "0300 0000001"))
+        assertTrue(!HudhudSendLog.samePhone("03001234567", "0300 7654321"))
+        assertTrue(!HudhudSendLog.samePhone(null, null))
+        assertTrue(!HudhudSendLog.samePhone("", ""))
+        assertTrue(!HudhudSendLog.samePhone("123", "123"))
+        assertTrue(!HudhudSendLog.samePhone("03001234567", null))
+        assertEquals("3001234567", HudhudSendLog.phoneKey("+92 (300) 123-4567"))
+    }
+
+    @Test fun `a document sent to another number than its customer's is logged for nobody, never the wrong man`() {
+        assertEquals(42L, HudhudSendLog.partyIfSentTo(42L, "0300 1234567", "+923001234567"))
+        // The invoice's customer was changed to another man (another number) after it was made from 42's sale.
+        assertEquals(0L, HudhudSendLog.partyIfSentTo(42L, "0300 1234567", "0300 7654321"))
+        // The customer has no number saved: the chat cannot be shown to be his.
+        assertEquals(0L, HudhudSendLog.partyIfSentTo(42L, null, "0300 7654321"))
+        assertEquals(0L, HudhudSendLog.partyIfSentTo(0L, "0300 1234567", "0300 1234567"))
+    }
+
+    @Test fun `the WhatsApp send of an invoice logs through the number it went to`() {
+        val text = sources.getValue("com/innovation313/roshankhata/InvoicesActivity.kt")
+        val start = text.indexOf("private fun sendPdfToCustomer(")
+        assertTrue(start >= 0)
+        val fn = text.substring(start, text.indexOf("\n    /**", start))
+        assertTrue("the WhatsApp send logs by the number it went to: $fn", fn.contains("logSent(sentPartyTo(invoiceId, full.customerPhone))"))
+        assertTrue("the WhatsApp send never logs the source's party unchecked", !fn.contains("logSent(sentPartyOf("))
+        val helper = text.substring(text.indexOf("private suspend fun sentPartyTo("))
+        assertTrue(helper.substringBefore("\n    }").contains("HudhudSendLog.partyIfSentTo(party, saved, sentTo)"))
+    }
+
     // ---- the phone's share paths ----
 
     private val root: File = listOf("../app/src/main/java", "app/src/main/java").map(::File).first { it.isDirectory }

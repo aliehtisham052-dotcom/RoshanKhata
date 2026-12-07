@@ -1932,12 +1932,13 @@ class KhataActivity : BaseActivity() {
         // Kallay Wala", "Haji Adnan", "Adnan 0345 wala") — by the same shared rule as Hudhud's entry ([SpokenParties]). It used to
         // decide with the confident match alone: "Haji Adnan ko 500 diye" opened Haji Ahmad's page. One met is the man (his form
         // still waits for Save); several are offered first in the picker, every one of them, never guessed.
-        val named = com.innovation313.roshankhata.data.SpokenParties.of(
+        val met = com.innovation313.roshankhata.data.SpokenParties.met(
             heard, parties.map { com.innovation313.roshankhata.data.Hudhud.Name(it.id, it.name, it.phone) }, spokenWords
         )
         val byId = parties.associateBy { it.id }
-        val first = named.mapNotNull { byId[it] }
-        val party = first.singleOrNull()
+        val first = met.ids.mapNotNull { byId[it] }
+        // One man only when chosen surely; a lone name that merely scored near the best goes first in the picker (never a guess).
+        val party = if (met.sure) first.singleOrNull() else null
 
         if (party == null) {
             // The figure was heard but the name was not. Offer the list rather

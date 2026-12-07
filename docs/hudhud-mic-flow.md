@@ -48,7 +48,7 @@ asked the recogniser for its words), `DONE` (one outcome given). `DONE` behaves 
 | state \ event | ARM | OPENED | WORDS | CARRY | CLOSE | HEARD | NOTHING | FAILED | CANCEL |
 |---|---|---|---|---|---|---|---|---|---|
 | IDLE | ARMING | - | - | - | - | - | - | - | - |
-| ARMING | - | LISTENING | - | - | - | - | DONE | DONE | DONE |
+| ARMING | - | LISTENING | HEARING (4) | - | - | DONE (4) | DONE | DONE | DONE |
 | LISTENING | - | - | HEARING | - | CLOSING | DONE | DONE | DONE | DONE |
 | HEARING | - | - (1) | HEARING | HEARING | CLOSING | DONE | - (2) | DONE | DONE |
 | CLOSING | - | - | CLOSING | - (3) | - | DONE | DONE | DONE | DONE |
@@ -58,6 +58,17 @@ asked the recogniser for its words), `DONE` (one outcome given). `DONE` behaves 
 (1) The carry-on's new recogniser session reports ready again; ignored, so the sheet is not told "listening" twice.
 (2) Words were heard, so the listening cannot end as "nothing heard".
 (3) A microphone Hudhud or the owner closed never carries on.
+(4) A recogniser may send words, or its final words, before it says it is ready (review of 85cd8d2, BC-790): the microphone was
+open after all. Before, ARMING ignored them and the sheet kept a Stop button over words that were thrown away. Words before ready
+also start Hudhud's watch (no ready call came to start it).
+
+A refused `OPENED` while the microphone is open (LISTENING, HEARING, CLOSING: the carry-on's second session, a ready said twice,
+a late ready after the words) is expected and is NOT written to the mic report (`HudhudListen.reportIgnored`, BC-793); every
+other refused event is still written as `IGNORED`.
+
+After `startListening` the ears wait at most `READY_WAIT_MS` (6 s) for the recogniser's first sign (ready, words or a fault);
+still `ARMING` then, the recogniser is let go and the listening ends as a fault (`OTHER`, noted `NO_READY`; BC-791). The wait is
+taken away on every way out (ready, words, an outcome, `drop`, `cancel`, `destroy`).
 Every outcome (`HEARD`, `NOTHING`, `FAILED`) leads to `DONE`, and `DONE` takes no outcome, so one listening gives the
 sheet exactly one `onHeard` or `onTrouble`.
 
@@ -116,6 +127,7 @@ app's process ends, never written to the disk and never sent. A row has no field
 | `SPEAK_START`, `SPEAK_END`, `SPEAK_STOPPED` | his voice began / ended by itself / was stopped (code 1: failed) |
 | `REOPEN_REFUSED` | `HudhudListen.Reopen` number: 0 YES, 1 not conversing, 2 max turns, 3 not understood, 4 not spoken to the end, 5 already re-opened for this answer, 6 after silence, 7 after a fault, 8 cancelled, 9 sheet closed, 10 app in background, 11 speaking, 12 busy |
 | `SHEET_CLOSED` | the sheet closed |
+| `NO_READY` | the recogniser took the start but said neither ready nor a fault within `READY_WAIT_MS`; let go |
 
 How to read a bad case: two `MIC_START` lines with no `TAP` or `REOPEN` between them, other than one `CARRY_ON`, would
 break rule 1. Two `MIC_OFF` → `MIC_START` pairs less than 600 ms apart would break rule 4. A `REOPEN` without a

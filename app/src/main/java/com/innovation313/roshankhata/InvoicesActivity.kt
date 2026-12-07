@@ -333,8 +333,10 @@ class InvoicesActivity : BaseActivity() {
             val sent = try { startActivity(send); true } catch (_: android.content.ActivityNotFoundException) {
                 try { startActivity(Intent(send).setPackage("com.whatsapp.w4b")); true } catch (_: android.content.ActivityNotFoundException) { false }
             }
-            // The send log (J2): WhatsApp was opened on the customer's chat with the PDF ("shared", never "delivered").
-            if (sent) logSent(sentPartyOf(invoiceId))
+            // The send log (J2): WhatsApp was opened on the customer's chat with the PDF ("shared", never "delivered") — logged for
+            // the document's customer only when this chat is his number (BC-796: a document edited to another customer after it was
+            // made from his sale went to that other number).
+            if (sent) logSent(sentPartyTo(invoiceId, full.customerPhone))
             if (!sent) {
                 Toast.makeText(
                     this@InvoicesActivity, R.string.whatsapp_not_installed, Toast.LENGTH_LONG
@@ -453,6 +455,17 @@ class InvoicesActivity : BaseActivity() {
                 { entryId -> dao.getEntry(entryId)?.partyId }
             )
         }.getOrDefault(0L)
+    }
+
+    /**
+     * [sentPartyOf], only when the number the PDF went to ([sentTo], the document's own) is that customer's saved number
+     * ([com.innovation313.roshankhata.data.HudhudSendLog.partyIfSentTo], BC-796); else 0 — never the wrong man.
+     */
+    private suspend fun sentPartyTo(invoiceId: Long, sentTo: String?): Long {
+        val party = sentPartyOf(invoiceId)
+        if (party <= 0L) return 0L
+        val saved = withContext(Dispatchers.IO) { runCatching { dao.getParty(party)?.phone }.getOrNull() }
+        return com.innovation313.roshankhata.data.HudhudSendLog.partyIfSentTo(party, saved, sentTo)
     }
 
     /** A document's PDF handed on for a customer: the send log's mark ("shared", never "delivered"); nothing for no customer. */

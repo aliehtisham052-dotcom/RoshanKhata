@@ -310,21 +310,36 @@ internal object HudhudQualifier {
  */
 object SpokenParties {
 
-    fun of(heard: String, names: List<Hudhud.Name>, words: List<String>): List<Long> {
-        if (names.isEmpty()) return emptyList()
-        val across: List<Long> by lazy { Hudhud.acrossScriptsOf(heard, names) }
-        if (words.isEmpty()) return across
-        val found = NameSearch.confidentMatch(names, words) { it.name }?.let { sure ->
+    /** The people met and whether the Khata screen may open one form at once ([sure]) or must show the picker first. */
+    class Met(val ids: List<Long>, val sure: Boolean)
+
+    fun of(heard: String, names: List<Hudhud.Name>, words: List<String>): List<Long> = met(heard, names, words).ids
+
+    /**
+     * One man is [Met.sure] when the confident match, the cross-script bridge or the narrowing (place, father's name, title,
+     * phone start) chose him; a single name that merely scored near the best, with nothing narrowing it, is not sure (review of
+     * 85cd8d2, finding 3): the Khata microphone shows it first in the picker instead of opening his form.
+     */
+    fun met(heard: String, names: List<Hudhud.Name>, words: List<String>): Met {
+        if (names.isEmpty()) return Met(emptyList(), false)
+        // Last, a listed name word that is also a word of the language ("اول", "رفیق"), by the book alone (BC-776).
+        val across: List<Long> by lazy { Hudhud.acrossScriptsOf(heard, names).ifEmpty { Hudhud.conceptNamedIds(heard, names) } }
+        if (words.isEmpty()) return Met(across, across.size == 1)
+        val confident = NameSearch.confidentMatch(names, words) { it.name }
+        val near = if (confident == null) nearBest(names, words) else emptyList()
+        val found = confident?.let { sure ->
             if (across.size > 1 && sure.id in across) across else listOf(sure.id)
-        } ?: nearBest(names, words).ifEmpty { across }
+        } ?: near.ifEmpty { across }
         // A word met across scripts, asked once per word over the whole book (the book's prepared forms are kept by Hudhud).
         val byWord = HashMap<String, Set<Long>>()
         fun acrossIds(w: String): Set<Long> = byWord.getOrPut(w) { Hudhud.acrossScriptsOf(w, names).toSet() }
-        return HudhudQualifier.narrow(
+        val ids = HudhudQualifier.narrow(
             names, words, found, HudhudQualifier.phoneStarts(heard),
             acrossName = { w, n -> scriptsDiffer(w, n.name) && n.id in acrossIds(w) },
             acrossText = { w, t -> scriptsDiffer(w, t) && Hudhud.acrossScriptsOf(w, listOf(Hudhud.Name(-1L, t))).isNotEmpty() }
         )
+        val onlyNear = confident == null && near.isNotEmpty() && ids == found && ids.size == 1
+        return Met(ids, ids.size == 1 && !onlyNear)
     }
 
     /**

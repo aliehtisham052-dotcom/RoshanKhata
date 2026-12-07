@@ -35,7 +35,7 @@ object AnswerQ {
         if (found.size > 1) {
             return AnswerCard(Mood.CALM, label = c.getString(W.hudhud_pick_party),
                 rows = found.map { g -> Row(0, g.name, "", g.company, ask = Hudhud.Ask.Took(listOf(p.id), listOf(g.id), ask.window)) },
-                quiet = true)
+                quiet = true, choice = true)
         }
         val g = found.first()
         val window = ask.window

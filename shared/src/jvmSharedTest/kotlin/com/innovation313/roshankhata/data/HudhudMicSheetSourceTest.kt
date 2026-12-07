@@ -1,0 +1,105 @@
+package com.innovation313.roshankhata.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * The phone's microphone code (it compiles only in CI) read as SOURCE, for what the review of 85cd8d2 found (7 Dec 2026) and the pure
+ * rules cannot reach (HudhudListen's own are HudhudMicFlowTest):
+ *  - BC-792: a tap on the microphone while the answer's voice was still being got ready (voice.plan, the card asked again in the
+ *    voice's language) cancelled only the wait for the screen; the plan came back, his voice spoke into the open microphone, its end
+ *    was taken for a finished answer, the re-open found the microphone busy and the conversation ended. Every way to the microphone
+ *    and every way the turn is taken from his voice goes through `silence()` (both jobs and the voice), and he counts as talking
+ *    from the start of `say()`.
+ *  - BC-794: `syncAction(stopping = true)` after a start that failed at once drew Stop over nothing.
+ *  - BC-790/791/793 in HudhudEars: words before ready, the ready wait, and IGNORED written only for anomalies.
+ */
+class HudhudMicSheetSourceTest {
+
+    private val root: File = listOf("../app/src/main/java", "app/src/main/java").map(::File).first { it.isDirectory }
+    private val sheet = File(root, "com/innovation313/roshankhata/ui/HudhudSheet.kt").readText()
+    private val ears = File(root, "com/innovation313/roshankhata/ui/HudhudEars.kt").readText()
+
+    /** The body of the first `fun <name>(` in [text], from its "{" to the matching "}". */
+    private fun body(text: String, name: String): String {
+        val at = Regex("\\bfun $name\\(").find(text)?.range?.first ?: error("no fun $name")
+        val open = text.indexOf('{', text.indexOf(')', at))
+        var depth = 0
+        for (i in open until text.length) {
+            when (text[i]) {
+                '{' -> depth++
+                '}' -> { depth--; if (depth == 0) return text.substring(open, i + 1) }
+            }
+        }
+        error("unbalanced $name")
+    }
+
+    /** The names of the functions [text] declares around every place [needle] stands. */
+    private fun functionsWith(text: String, needle: String): Set<String> {
+        val decl = Regex("\\bfun (\\w+)\\(")
+        return Regex(Regex.escape(needle)).findAll(text).map { m ->
+            decl.findAll(text.substring(0, m.range.first)).last().groupValues[1]
+        }.toSet()
+    }
+
+    @Test fun `silence stops both waits and the voice`() {
+        val b = body(sheet, "silence")
+        assertTrue(b.contains("speakJob?.cancel()") && b.contains("voiceJob?.cancel()") && b.contains("hush()"))
+    }
+
+    @Test fun `the voice's two waits are cancelled only by silence, by closing, or by a new wait of their own`() {
+        assertEquals(setOf("silence", "close", "sayWhenHere"), functionsWith(sheet, "speakJob?.cancel()"))
+        assertEquals(setOf("silence", "close", "say"), functionsWith(sheet, "voiceJob?.cancel()"))
+    }
+
+    @Test fun `the microphone opens only after everything that could still speak is stopped`() {
+        val tap = body(sheet, "listen")
+        assertTrue("the tap reads whether he speaks before stopping him", tap.indexOf("val cutSpeech = talking") in 0 until tap.indexOf("silence()"))
+        val hear = body(sheet, "hearMyself")
+        val stop = hear.indexOf("silence()")
+        assertTrue("hearMyself stops the voice before ears.start", stop >= 0 && stop < hear.indexOf("ears.start("))
+        assertTrue(hear.contains("voiceJob?.isActive == true") && hear.contains("speakJob?.isActive == true") && hear.contains("talking"))
+        // A new question, a chip or a typed one (all through answer) takes the turn from the last answer's voice too.
+        assertTrue(body(sheet, "answer").contains("silence()"))
+    }
+
+    @Test fun `he is talking from the start of say, and every early way out of it puts that back`() {
+        val say = body(sheet, "say")
+        val hush = say.indexOf("hush()")
+        val mark = say.indexOf("talking = true")
+        assertTrue("talking = true after the hush and before the voice job", hush in 0 until mark && mark < say.indexOf("voiceJob = "))
+        val job = say.substring(say.indexOf("voiceJob = "))
+        val outs = Regex("return@launch").findAll(job).toList()
+        assertEquals(4, outs.size)
+        for (o in outs) {
+            val before = job.substring(maxOf(0, o.range.first - 160), o.range.first)
+            assertTrue("a way out of say() leaves him talking: …$before", before.contains("notSaying()"))
+        }
+        assertTrue(job.contains("speakNow(a, speech.text, plan)"))
+    }
+
+    @Test fun `the round button shows Stop only while the ears really listen`() {
+        assertTrue("no Stop by assumption", !sheet.contains("syncAction(stopping = true)"))
+        assertTrue(body(sheet, "hearMyself").contains("syncAction(stopping = ears.listening)"))
+    }
+
+    @Test fun `the ears follow the table for words before ready, the ready wait and the report`() {
+        val step = body(ears, "step")
+        assertTrue(step.contains("HudhudListen.reportIgnored(state, event)") && step.contains("MicNote.IGNORED"))
+        assertEquals("IGNORED is written only in step", 1, Regex("MicNote\\.IGNORED").findAll(ears).count())
+        // Words handed over before the ready call are heard (the step to HEARING from ARMING).
+        assertTrue(body(ears, "heardWords").contains("state == HudhudListen.MicState.ARMING"))
+        // The ready wait: posted after startListening, ended in every way out.
+        val listen = body(ears, "listen")
+        assertTrue(listen.contains("main.postDelayed(wait, HudhudListen.READY_WAIT_MS)"))
+        assertTrue(listen.contains("HudhudListen.readyWaitOver(state)"))
+        assertTrue(listen.indexOf("r.startListening(intent)") < listen.indexOf("READY_WAIT_MS"))
+        for (f in listOf("drop", "cancel", "heardWords", "nothing", "failed")) assertTrue("$f ends the ready wait", body(ears, f).contains("stopReadyWait()"))
+        val ready = listen.substring(listen.indexOf("override fun onReadyForSpeech"))
+        assertTrue("onReadyForSpeech ends the ready wait", ready.substring(0, ready.indexOf("override fun onBeginningOfSpeech")).contains("stopReadyWait()"))
+        val partial = listen.substring(listen.indexOf("override fun onPartialResults"))
+        assertTrue("words before ready start the watch", partial.substring(0, partial.indexOf("override fun onEvent")).contains("startWatch(r)"))
+    }
+}

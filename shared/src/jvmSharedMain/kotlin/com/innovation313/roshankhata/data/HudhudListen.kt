@@ -252,7 +252,11 @@ object HudhudListen {
         MicState.IDLE, MicState.DONE -> if (event == MicEvent.ARM) MicState.ARMING else null
         MicState.ARMING -> when (event) {
             MicEvent.OPENED -> MicState.LISTENING
-            MicEvent.NOTHING, MicEvent.FAILED, MicEvent.CANCEL -> MicState.DONE
+            // A recogniser may send words, or even its final words, before it says it is ready (7 Dec 2026, review of 85cd8d2,
+            // BC-790): the microphone was open after all. Ignored, the listening stayed ARMING with a Stop button and the words
+            // were lost.
+            MicEvent.WORDS -> MicState.HEARING
+            MicEvent.HEARD, MicEvent.NOTHING, MicEvent.FAILED, MicEvent.CANCEL -> MicState.DONE
             else -> null
         }
         MicState.LISTENING -> when (event) {
@@ -273,6 +277,25 @@ object HudhudListen {
             else -> null
         }
     }
+
+    /**
+     * Whether an event [next] does not allow in [state] is worth a line in the mic report (7 Dec 2026, review of 85cd8d2, BC-793):
+     * a "ready" while the microphone is already open — the carry-on's second session, a recogniser that says it twice, a late
+     * one after words came first — is expected and is not written, so the report keeps its thirty rows for what matters; every
+     * other refused event is a real anomaly and is written as IGNORED.
+     */
+    fun reportIgnored(state: MicState, event: MicEvent): Boolean =
+        !(event == MicEvent.OPENED && (state == MicState.LISTENING || state == MicState.HEARING || state == MicState.CLOSING))
+
+    /**
+     * How long a recogniser that took the start may stay without saying it is ready, or failing, before it is let go (7 Dec 2026,
+     * review of 85cd8d2, BC-791): with neither callback the microphone was held for ever and the sheet showed Stop. Longer than a
+     * phone's own recogniser takes to load (a second or two), shorter than [NOTHING_MS].
+     */
+    const val READY_WAIT_MS = 6_000L
+
+    /** Whether the ready wait, run out, lets the recogniser go: only while the listening is still [MicState.ARMING]. */
+    fun readyWaitOver(state: MicState): Boolean = state == MicState.ARMING
 
     /** Whether the microphone is (or is about to be) in use in [state]: a stop then means something. */
     fun busy(state: MicState): Boolean = state != MicState.IDLE && state != MicState.DONE
@@ -322,7 +345,7 @@ object HudhudListen {
     enum class MicNote {
         TAP, REOPEN, REOPEN_REFUSED, ARM, CHIRP_WAIT, GAP_WAIT, ASK_PHONE, MIC_START, READY, SPEECH, FIRST_WORDS, CARRY_ON,
         CLOSE_QUIET, CLOSE_LONGEST, STOP_TAP, RESULTS, ERROR, NOTHING, FINAL_WAIT_OVER, HEARD, TROUBLE, CANCEL, MIC_OFF,
-        IGNORED, SPEAK_START, SPEAK_END, SPEAK_STOPPED, SHEET_CLOSED
+        IGNORED, SPEAK_START, SPEAK_END, SPEAK_STOPPED, SHEET_CLOSED, NO_READY
     }
 
     /**

@@ -316,7 +316,7 @@ object AnswerFacts {
                 AnswerCard(Mood.CALM, label = c.getString(W.hudhud_l_cash_price), rows = rows, open = ScreenId.PRODUCTS)
             }
             else -> AnswerCard(Mood.CALM, label = c.getString(W.hudhud_pick_party),
-                rows = found.map { Row(0, it.name, "", it.company, open = ScreenId.PRODUCTS, ask = askOne(it)) }, quiet = true)
+                rows = found.map { Row(0, it.name, "", it.company, open = ScreenId.PRODUCTS, ask = askOne(it)) }, quiet = true, choice = true)
         }
     }
 
@@ -1330,7 +1330,8 @@ object AnswerFacts {
         if (found.isEmpty()) return AnswerBook.unknown(c)
         if (found.size > 1) {
             return AnswerCard(Mood.CALM, label = c.getString(W.hudhud_pick_party),
-                rows = found.map { Row(it.id, it.name, AnswerBook.money(abs(it.balance)), AnswerBook.side(c, it.balance), ask = Hudhud.Ask.Limit(ask.of, listOf(it.id))) })
+                rows = found.map { Row(it.id, it.name, AnswerBook.money(abs(it.balance)), AnswerBook.side(c, it.balance), ask = Hudhud.Ask.Limit(ask.of, listOf(it.id))) },
+                choice = true)
         }
         val p = found.first()
         val label = p.name + " · " + title

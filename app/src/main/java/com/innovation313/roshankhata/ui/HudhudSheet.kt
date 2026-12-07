@@ -238,6 +238,8 @@ object HudhudSheet {
         var hushing = false
         var talking = false
         var reopenedFor: HudhudBook.Answer? = null
+        /** Which [say] marked him [talking] last (BC-792): only that one unmarks him on its way out. */
+        var sayTurn = 0
 
         /** His voice stops (a new question, a tap, a change): never counted as his answer having been said to its end. */
         fun hush() {
@@ -248,6 +250,18 @@ object HudhudSheet {
                 hushing = false
                 talking = false
             }
+        }
+
+        /**
+         * Everything that could still make him speak is stopped (7 Dec 2026, review of 85cd8d2, BC-792): the wait for the screen
+         * ([speakJob]), the wait for the phone's voice and the card in its language ([voiceJob] — cancelling only [speakJob] let a
+         * plan that came back late speak into the microphone just opened, and its end then closed the conversation), and the
+         * voice itself ([hush]). Every place that opens the microphone or takes the turn from his voice calls this one.
+         */
+        fun silence() {
+            speakJob?.cancel()
+            voiceJob?.cancel()
+            hush()
         }
 
         /** What the round button does now: the microphone, a stop while he listens, send once something is typed. */
@@ -393,9 +407,7 @@ object HudhudSheet {
                 voiceOn = !voiceOn
                 showVoiceSwitch()
                 if (!voiceOn) {
-                    speakJob?.cancel()
-                    voiceJob?.cancel()
-                    hush()
+                    silence()
                     // Turned off before he began: he does not stay turned to speak.
                     if (pose == Pose.TALKING) last?.let { settle(it.mood) }
                 }
@@ -549,10 +561,10 @@ object HudhudSheet {
                 }
                 return
             }
-            // A tap while he speaks: his voice stops first, and the microphone waits for its last sound to die away.
+            // A tap while he speaks: his voice stops first, and the microphone waits for its last sound to die away. [talking] is
+            // already true while the voice is being got ready ([say]), so a tap in that wait counts as cutting his speech too.
             val cutSpeech = talking
-            hush()
-            speakJob?.cancel()
+            silence()
             if (speakAllowed && voiceOn) voice.warmUp()
             // The microphone tapped with his voice on starts a conversation: he answers aloud and listens again by himself.
             // Only through his own ears: the phone's voice-search box (no permission, or no internet) is a single question.
@@ -622,6 +634,8 @@ object HudhudSheet {
          */
         private fun hearMyself(again: Boolean = false, afterSpeech: Boolean = false) {
             job?.cancel()
+            // Never a microphone open while an answer could still be said into it (BC-792): every way to it passes here.
+            if (talking || speakJob?.isActive == true || voiceJob?.isActive == true) silence()
             showPose(Pose.LISTENING)
             setState(R.string.hudhud_listening)
             tvHeard.visibility = View.VISIBLE
@@ -631,7 +645,9 @@ object HudhudSheet {
             val lead = if (voiceOn) HudhudChirpPlayer.play(ctx, HudhudChirp.Kind.READY) else 0
             val wait = maxOf(if (lead > 0) lead + READY_GAP_MS else 0L, if (afterSpeech) HudhudListen.AFTER_SPEECH_MS else 0L)
             ears.start(Locale.getDefault().toLanguageTag(), wait, again)
-            syncAction(stopping = true)
+            // What the ears say now, never "listening" by assumption (BC-794): a start that failed at once has already put the
+            // microphone at rest (onTrouble), and a Stop drawn after it stood over nothing.
+            syncAction(stopping = ears.listening)
         }
 
         /** The microphone looks like itself again. */
@@ -811,12 +827,12 @@ object HudhudSheet {
             understand: (List<Hudhud.Name>, List<Hudhud.Name>, List<Hudhud.Name>) -> Pair<String, Hudhud.Ask>
         ) {
             job?.cancel()
-            speakJob?.cancel()
             if (ears.listening) {
                 ears.cancel()
                 micAtRest()
             }
-            hush()
+            // The last answer's voice, still being got ready, is not said over the new question (BC-792).
+            silence()
             setState(null)
             tvHeard.visibility = View.VISIBLE
             tvHeard.text = asked(heardFirst, spoken)
@@ -957,8 +973,8 @@ object HudhudSheet {
             when (c) {
                 Hudhud.VoiceChange.SLOWER -> HudhudPrefs.setPace(ctx, HudhudPrefs.pace(ctx) - HudhudPrefs.PACE_STEP)
                 Hudhud.VoiceChange.FASTER -> HudhudPrefs.setPace(ctx, HudhudPrefs.pace(ctx) + HudhudPrefs.PACE_STEP)
-                Hudhud.VoiceChange.QUIET -> { speakJob?.cancel(); hush() }
-                Hudhud.VoiceChange.OFF -> { voiceOn = false; showVoiceSwitch(); speakJob?.cancel(); hush() }
+                Hudhud.VoiceChange.QUIET -> silence()
+                Hudhud.VoiceChange.OFF -> { voiceOn = false; showVoiceSwitch(); silence() }
                 Hudhud.VoiceChange.ON -> { voiceOn = true; showVoiceSwitch(); if (speakAllowed) voice.warmUp() }
                 Hudhud.VoiceChange.AGAIN, Hudhud.VoiceChange.VOLUME -> {}
             }
@@ -971,9 +987,7 @@ object HudhudSheet {
          */
         private fun applyLook(made: HudhudLook.Made, heard: String, input: CheckLog.Input?) {
             endConversation()
-            speakJob?.cancel()
-            voiceJob?.cancel()
-            hush()
+            silence()
             HudhudLookDoor.apply(host, made, heard, speakAllowed) { if (!closed) chip(heard, Hudhud.Ask.LookDone(made), input) }
         }
 
@@ -1112,12 +1126,20 @@ object HudhudSheet {
             // his to say, not only once the engine starts: no stale "Listening…" while the phone's voice wakes up.
             voiceJob?.cancel()
             hush()
+            // He is speaking from here (BC-792), not only once the engine starts: a tap on the microphone while the voice is got
+            // ready is a tap that cuts his speech ([listen]), and the conversation does not count him as quiet. Every way out of
+            // this job before [speakNow] puts it back; a cancel comes with [silence], whose [hush] puts it back.
+            talking = true
+            // Only this say() may put it back: an older job that was cancelled but ran on past its plan never unmarks a newer one.
+            val turn = ++sayTurn
+            fun notSaying() { if (sayTurn == turn) talking = false }
             showPose(Pose.TALKING)
             setState(R.string.hudhud_speaking)
             voiceJob = host.lifecycleScope.launch {
                 val plan = voice.plan()
-                if (closed || last !== a) return@launch
+                if (closed || last !== a) { notSaying(); return@launch }
                 if (plan == null) {
+                    notSaying()
                     note(R.string.hudhud_no_voice)
                     settle(a.mood)
                     return@launch
@@ -1130,7 +1152,7 @@ object HudhudSheet {
                 } catch (e: Exception) {
                     null
                 }
-                if (closed || last !== a) return@launch
+                if (closed || last !== a) { notSaying(); return@launch }
                 val hidden = BalancePrivacy.isHidden(ctx)
                 val speech = card?.let { HudhudBook.speech(plan.words, it, hidden) }
                 when {
@@ -1139,6 +1161,7 @@ object HudhudSheet {
                     speech?.leftOutMoney == true -> note(R.string.hudhud_quiet)
                 }
                 if (speech == null) {
+                    notSaying()
                     settle(a.mood)
                     return@launch
                 }
@@ -1220,9 +1243,7 @@ object HudhudSheet {
                 isFocusable = true
                 setOnClickListener {
                     endConversation()
-                    speakJob?.cancel()
-                    voiceJob?.cancel()
-                    hush()
+                    silence()
                     hideStopChip()
                     if (!closed && last === a) settle(a.mood)
                 }

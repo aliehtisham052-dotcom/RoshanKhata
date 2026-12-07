@@ -121,7 +121,8 @@ object AnswerAdvisor {
                 rows = found.map {
                     Row(it.id, it.name, AnswerBook.money(abs(it.balance)), AnswerBook.side(c, it.balance),
                         ask = Hudhud.Ask.Advise(Hudhud.AdviseOf.MORE_CREDIT, listOf(it.id)))
-                }
+                },
+                choice = true
             )
         }
         val p = found.first()

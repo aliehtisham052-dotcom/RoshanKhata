@@ -61,7 +61,12 @@ data class AnswerCard(
     /** A change to the look he is asked to make (text size or theme): the card itself is not shown, the platform makes it. */
     val look: HudhudLook.Made? = null,
     /** The change that takes back the one just made: the card's button says Undo and makes it. */
-    val lookUndo: HudhudLook.Made? = null
+    val lookUndo: HudhudLook.Made? = null,
+    /**
+     * The rows are a choice among the people (or goods) the words named — [AnswerBook.pick] and its kin (7 Dec 2026, review of
+     * 85cd8d2, BC-795): every one of them is offered, so no card that carries this card's rows may cut them ([joinRows]).
+     */
+    val choice: Boolean = false
 ) {
     /** How an answer sits with the shop: [GOOD] news Hudhud is glad of, [CARE] something to see to, else [CALM]. */
     enum class Mood { CALM, GOOD, CARE }
@@ -85,6 +90,21 @@ data class AnswerCard(
 
     /** A verse the card shows: its surah's Arabic name, where it is, and its Arabic text — shown, never said aloud. */
     data class Verse(val surah: String, val ref: String, val arabic: String)
+
+    companion object {
+        /**
+         * The rows of several cards on one (two questions in one sentence, [AnswerBook]'s both; 7 Dec 2026, review of 85cd8d2,
+         * BC-795): a choice among the people a name named ([choice]) keeps every row — "Asghar Ali ka balance aur aaj ki sale"
+         * with seven Asghar Alis offered five and the other two could not be reached (BC-754's class); the other cards' rows,
+         * a ranking or a list, share [top] between them in order.
+         */
+        fun joinRows(cards: List<AnswerCard>, top: Int): List<Row> {
+            var left = top
+            return cards.flatMap { c ->
+                if (c.choice) c.rows else c.rows.take(left.coerceAtLeast(0)).also { left -= it.size }
+            }
+        }
+    }
 }
 
 /**

@@ -104,4 +104,17 @@ class HudhudKhataMicNamesTest {
         assertEquals(emptyList<Long>(), mic("Zubair ko 500 diye"))
         assertEquals(emptyList<Long>(), mic("Adnan ko 500 diye", emptyList()))
     }
+
+    /** Review of 85cd8d2, finding 3: [SpokenParties.Met.sure] is never true for a choice, and a man chosen by the place is sure. */
+    @Test fun `the Khata microphone is sure only of one man chosen surely`() {
+        for (s in listOf("Adnan ko 500 diye", "Adnan Qasim ko 500 diye", "Ahmad se 500 liye", "Kamran ko 100 diye", "Ali ko 5 diye", "Hassan ko 3 diye")) {
+            val m = SpokenParties.met(s, book, VoiceEntry.nameWords(s, book.map { it.name }))
+            if (m.sure) assertEquals(s, 1, m.ids.size)
+            assertEquals(s, SpokenParties.of(s, book, VoiceEntry.nameWords(s, book.map { it.name })), m.ids)
+        }
+        val place = "Adnan Totte Wala ko 300 diye"
+        assertTrue(SpokenParties.met(place, book, VoiceEntry.nameWords(place, book.map { it.name })).sure)
+        val several = "Adnan Qasim ko 500 diye"
+        assertFalse(SpokenParties.met(several, book, VoiceEntry.nameWords(several, book.map { it.name })).sure)
+    }
 }

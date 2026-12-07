@@ -32,7 +32,7 @@ class KhataVoiceOffMainTest {
     /** Every call that goes over the whole book. */
     private val wholeBook = listOf(
         "VoiceEntry.parse(", "NameSearch.confidentMatch(", "acrossScriptsOf(", "NameSearch.rankSpoken(", "NameSearch.scoreSpoken(",
-        "SpokenParties.of("
+        "SpokenParties.met("
     )
 
     @Test fun `handleSpoken reads the sentence on the Default dispatcher`() {
@@ -59,7 +59,7 @@ class KhataVoiceOffMainTest {
         // W2 (7 Dec 2026): the confident match alone opened Haji Ahmad's page for "Haji Adnan ko 500 diye"; the shared rule
         // (SpokenParties, HudhudKhataMicNamesTest) narrows by the place, father's name, title and phone start as Hudhud does.
         val read = body("readSpoken")
-        assertTrue("readSpoken does not use SpokenParties.of", read.contains("SpokenParties.of("))
+        assertTrue("readSpoken does not use SpokenParties.met", read.contains("SpokenParties.met(") && read.contains("met.sure"))
         assertFalse("readSpoken decides with the confident match alone again", read.contains("NameSearch.confidentMatch("))
         // Every customer stays reachable in the picker: no fixed cut of the list.
         for (name in listOf("readSpoken", "pickOrder")) {
