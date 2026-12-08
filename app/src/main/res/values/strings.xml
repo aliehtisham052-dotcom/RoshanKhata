@@ -1348,6 +1348,7 @@
     <string name="hudhud_fill_entry">Fill in the entry</string>
     <string name="hudhud_entry_check">The form opens filled in. Check it and press Save.</string>
     <string name="hudhud_entry_no_amount">No price was said, so the amount is left empty: the form asks for it. Type it, check and press Save.</string>
+    <string name="hudhud_entry_rate_said">A price for each one was said, not the total, so the amount is left empty: type the total, check and press Save.</string>
     <string name="hudhud_radar_customers">Payment Radar is for customers only.</string>
     <string name="hudhud_likely_none">No customer is in his usual paying days today.</string>
     <string name="hudhud_radar_see">The reasons are on the screen.</string>
@@ -4798,6 +4799,8 @@
     <string name="hudhud_mic_busy">Sorry, the microphone is busy with something else. Please try again in a moment.</string>
     <string name="hudhud_mic_allow">Allow the microphone</string>
     <string name="hudhud_stop_listening">Stop listening</string>
+    <string name="hudhud_vm_tap_stop">Tap to stop</string>
+    <string name="hudhud_vm_tap_talk">Tap to talk</string>
     <string name="hudhud_send">Send</string>
     <string name="hudhud_conversation_wait">I\'ll wait here — tap the microphone when you want to talk again.</string>
     <string name="hudhud_voice_failed">The phone\'s voice didn\'t play this time. Tap Hear again.</string>

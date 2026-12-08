@@ -91,10 +91,11 @@ class HudhudCountsAndFramesTest {
             val a = plain(read(s))
             assertTrue("$s read as $a", a is Ask.Entry && a.priced && a.amount == amount && a.goods != null)
         }
-        // "4500 ki bori" is the rate of one bag: the total is not said, so there is none (never Rs 4,500 for two bags).
-        for (s in listOf("Ali Raza ko 2 bori urea 4500 ki bori di", "Ali Raza ko urea 4500 ki bori di", "Ali Raza ko 2 bori 4500 per bori di")) {
+        // "4500 ki bori" beside a count is the rate of one bag: the total is not said, so there is none (never Rs 4,500 for two bags).
+        // With no count said it is the one bag's price, which is the amount (BC-825, HudhudUnitsAndRatesTest).
+        for (s in listOf("Ali Raza ko 2 bori urea 4500 ki bori di", "Ali Raza ko 2 bori 4500 per bori di")) {
             val a = plain(read(s))
-            assertTrue("$s read as $a", a is Ask.Entry && !a.priced)
+            assertTrue("$s read as $a", a is Ask.Entry && !a.priced && a.rate)
         }
     }
 
@@ -136,7 +137,7 @@ class HudhudCountsAndFramesTest {
         // Stock's readers and the amount reader keep ONE list of units (BC-812's, now VoiceEntry's).
         val hudhud = File(HudhudRealPages.root, "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt").readText()
         assertFalse("Hudhud keeps a second list of units", "W_UNITS" in hudhud)
-        assertTrue("Hudhud's unit reader asks VoiceEntry's list", "VoiceEntry.isGoodsUnit(" in hudhud)
+        assertTrue("Hudhud's unit reader asks VoiceEntry's reading", "VoiceEntry.goodsReading(" in hudhud && "VoiceEntry.goodsSaid(" in hudhud)
     }
 
     @Test fun `with no amount the card shows none and the form opens empty, by the source`() {
@@ -144,7 +145,8 @@ class HudhudCountsAndFramesTest {
         val book = File(root, "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerBook.kt").readText()
         val entry = book.substringAfter("private fun entry(context: AnswerEnv").substringBefore("\n    private fun ")
         assertTrue("the entry card's figure only when priced", "val figure = if (ask.priced) money(ask.amount) else null" in entry)
-        assertTrue("the card says the form asks for the amount", "W.hudhud_entry_no_amount" in entry)
+        assertTrue("the card says the form asks for the amount (entryLine, BC-825)", "entryLine(ask)" in entry &&
+            "else -> W.hudhud_entry_no_amount" in book.substringAfter("internal fun entryLine("))
         assertFalse("no amount figure outside `figure`", Regex("""figure = money\(ask\.amount\)""").containsMatchIn(entry))
         val phoneEnv = File(root, "app/src/main/java/com/innovation313/roshankhata/data/HudhudPhoneEnv.kt").readText()
         assertTrue("the phone asks for the amount instead of writing 0",

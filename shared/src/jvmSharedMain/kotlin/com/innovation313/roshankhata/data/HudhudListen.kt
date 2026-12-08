@@ -32,6 +32,14 @@ package com.innovation313.roshankhata.data
  *   ([reopen]); and no two sessions are ever closer than [MIN_GAP_MS] ([gapWait]).
  * - What happened is kept in memory as a short report the owner can copy ([MicLog]): times, events and error codes only —
  *   never a word, never sound, never on the disk, never sent.
+ *
+ * The voice conversation (8 Dec 2026, the owner: "it doesn't cover up… like ChatGPT/Claude voice mode"; [HudhudVoiceMode]):
+ * one tap is one TURN, no longer one recogniser session. A session the recogniser closed by itself while the turn is still
+ * open (words that go on, a pause shorter than the quiet wait, or silence before the turn's [NOTHING_MS]) is opened again at
+ * once and invisibly ([HudhudVoiceMode.afterSessionEnd]; up to [SILENT_RESTARTS] silent ones, each at least
+ * [HudhudVoiceMode.MIN_SILENT_SESSION_MS] long): the sheet is told "listening" once and gets one outcome, as before; the
+ * look on screen is held steady by [HudhudVoiceMode.Shown]. What 7 Dec fixed stays fixed: nothing re-opens after his voice
+ * unless it ended by itself ([reopen]), no new turn inside [MIN_GAP_MS], the report holds no words.
  */
 object HudhudListen {
 
@@ -58,10 +66,14 @@ object HudhudListen {
     const val RECOGNISER_SILENCE_MS = OPEN_QUIET_MS + 500L
 
     /**
-     * A silent recogniser that ended by itself is started again at most this many times in one listening: none (7 Dec 2026,
-     * one tap = one session). It was 2 (4 Dec): each restart is a new recogniser session the owner sees and hears.
+     * A silent recogniser that ended by itself is started again at most this many times in one turn. 0 on 7 Dec 2026 (one
+     * tap = one session: each restart then showed on the sheet — a second "listening", the ready call again — and the
+     * recogniser's early end of silence ended the listening long before the owner's turn); 2 since the voice conversation
+     * (8 Dec 2026, [HudhudVoiceMode]): the restart is invisible on the sheet, the turn lasts until [NOTHING_MS], and a
+     * session that ended at once is never restarted ([HudhudVoiceMode.silentRearm]). The phone's own start sound, where its
+     * recogniser plays one, may still be heard per session: the mic report counts them (REARM_SILENT).
      */
-    const val SILENT_RESTARTS = 0
+    const val SILENT_RESTARTS = 2
 
     /** Less of the wait left than this, and a silent recogniser is not started again. */
     const val MIN_LEFT_MS = 1500L
@@ -119,9 +131,8 @@ object HudhudListen {
     }
 
     /**
-     * The recogniser ended by itself with nothing heard: start it again quietly, while the wait lasts and the budget allows.
-     * Since 7 Dec 2026 the budget is 0 ([SILENT_RESTARTS]): always false — one tap is one session; kept as the one rule
-     * HudhudEars asks, so raising the budget again is one deliberate change a test sees.
+     * The recogniser ended by itself with nothing heard: start it again quietly, while the wait lasts and the budget allows
+     * ([SILENT_RESTARTS]; the session-length guard is [HudhudVoiceMode.silentRearm], the one caller).
      */
     fun listenOnAfterSilence(sinceOpened: Long, restarts: Int): Boolean =
         restarts < SILENT_RESTARTS && sinceOpened < NOTHING_MS - MIN_LEFT_MS
@@ -229,7 +240,7 @@ object HudhudListen {
         OPENED,
         /** Words came (a partial result). */
         WORDS,
-        /** The recogniser ended by itself on plainly unfinished words and listens on once: the same listening. */
+        /** The recogniser ended its session by itself and the turn goes on in a new one ([HudhudVoiceMode.afterSessionEnd]): the same listening. */
         CARRY,
         /** Hudhud's watch or the owner's stop: the recogniser is asked for what it has. */
         CLOSE,
@@ -261,6 +272,8 @@ object HudhudListen {
         }
         MicState.LISTENING -> when (event) {
             MicEvent.WORDS -> MicState.HEARING
+            // A silent session the recogniser ended by itself, opened again within the turn (8 Dec 2026): the same listening.
+            MicEvent.CARRY -> MicState.LISTENING
             MicEvent.CLOSE -> MicState.CLOSING
             MicEvent.HEARD, MicEvent.NOTHING, MicEvent.FAILED, MicEvent.CANCEL -> MicState.DONE
             else -> null
@@ -345,15 +358,45 @@ object HudhudListen {
     enum class MicNote {
         TAP, REOPEN, REOPEN_REFUSED, ARM, CHIRP_WAIT, GAP_WAIT, ASK_PHONE, MIC_START, READY, SPEECH, FIRST_WORDS, CARRY_ON,
         CLOSE_QUIET, CLOSE_LONGEST, STOP_TAP, RESULTS, ERROR, NOTHING, FINAL_WAIT_OVER, HEARD, TROUBLE, CANCEL, MIC_OFF,
-        IGNORED, SPEAK_START, SPEAK_END, SPEAK_STOPPED, SHEET_CLOSED, NO_READY
+        IGNORED, SPEAK_START, SPEAK_END, SPEAK_STOPPED, SHEET_CLOSED, NO_READY,
+        // The voice conversation (8 Dec 2026, [HudhudVoiceMode]); added at the end so earlier numbers keep their meaning.
+        /** A silent session opened again within the turn (code: how many this turn). */
+        REARM_SILENT,
+        /** A segment of a segmented session came (code: how many this turn; never the words). */
+        SEGMENT,
+        /** The segmented session ended (Android 13+). */
+        SEGMENT_END,
+        /** A new recogniser was made for the same turn (code: the error that spent the old one). */
+        FRESH,
+        /** The look on the screen changed (code: [HudhudVoiceMode.Phase] number: 0 idle, 1 listening, 2 thinking, 3 speaking). */
+        SHOWN,
+        /** The owner's tap was read as (code: [HudhudVoiceMode.Tap] number: 0 start, 1 finish, 2 barge-in, 3 keep). */
+        TAP_AS,
+        /** The phone's audio focus (code: 1 held, 0 let go, 2 refused). */
+        FOCUS,
+        /** The conversation ended (code: 0 the owner, 1 silence, 2 a fault, 3 the turn limit, 4 not re-opened). */
+        CONVERSATION_END,
+        /** The sheet took a question (code: how many guesses; spoken or typed — never the words). */
+        QUESTION,
+        /** Its answer card was shown (code: [HudhudVoiceMode.AskKind] number; the report names the kind). */
+        ANSWER,
+        /** How many people (or goods, or choices) that answer matched (code: the count, never who). */
+        ANSWER_COUNT,
+        /** A question's answer was never shown (code: 0 a new question, 1 a tap, 2 the sheet closed, 3 other). */
+        ANSWER_LOST,
+        /** A fault or a silent end came after words: the words were answered instead (code: the error or trouble number). */
+        WORDS_KEPT,
+        /** A question still had no card after HudhudVoiceMode.ANSWER_WAIT_MS: a "still looking" note, nothing cancelled (code: seconds). */
+        ANSWER_SLOW
     }
 
     /**
-     * The mic report (7 Dec 2026, the owner: prove what happened on the phone): the last [capacity] events — milliseconds
+     * The mic report (7 Dec 2026, the owner: prove what happened on the phone): the last [capacity] events (60 since 8 Dec 2026:
+     * a conversation's turns, with the look's changes, fill 30 in four or five answers) — milliseconds
      * since the owner's tap, the event, the recogniser's error code (or another small number named in the doc), the session
      * number. In memory only: never written to the disk, never sent; the owner copies it himself. No words, no sound.
      */
-    class MicLog(val capacity: Int = 30) {
+    class MicLog(val capacity: Int = 60) {
         class Row(val sinceTap: Long, val note: MicNote, val code: Int, val session: Int)
 
         private val rows = ArrayDeque<Row>()
@@ -387,7 +430,12 @@ object HudhudListen {
         /** The report as plain text, one event a line: "ms  #session  EVENT  code". */
         @Synchronized fun text(): String = buildString {
             append("ms\t#\tevent\tcode\n")
-            for (r in rows) append(r.sinceTap).append('\t').append(r.session).append('\t').append(r.note.name).append('\t').append(r.code).append('\n')
+            for (r in rows) {
+                append(r.sinceTap).append('\t').append(r.session).append('\t').append(r.note.name).append('\t').append(r.code)
+                // An answer's kind is named (a kind of question, never its words), so one copy shows where a turn went.
+                if (r.note == MicNote.ANSWER) HudhudVoiceMode.AskKind.values().getOrNull(r.code)?.let { append('\t').append(it.name) }
+                append('\n')
+            }
         }
     }
 

@@ -21,6 +21,7 @@ import android.speech.SpeechRecognizer
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import com.innovation313.roshankhata.data.HudhudListen
+import com.innovation313.roshankhata.data.HudhudVoiceMode
 import com.innovation313.roshankhata.data.VoiceLanguage
 
 /**
@@ -50,6 +51,16 @@ import com.innovation313.roshankhata.data.VoiceLanguage
  * so the sheet is told "listening" once and given one outcome; no session opens within [HudhudListen.MIN_GAP_MS] of the last
  * one's close; and each step is noted in the in-memory mic report ([HudhudListen.micLog]) — times, events and the
  * recogniser's error codes, never a word.
+ *
+ * One tap is one TURN (8 Dec 2026, the voice conversation, [HudhudVoiceMode]; docs/hudhud-mic-flow.md): the APP ends the
+ * owner's sentence, not the recogniser. A session the recogniser closed by itself while the turn is still open is opened
+ * again at once and invisibly ([turnGoesOn]: words that go on, a pause shorter than the quiet wait, or silence early in the
+ * turn — HudhudListen.listenOnAfterSilence through [HudhudVoiceMode.afterSessionEnd]); its words are joined to the turn's
+ * ([HudhudListen.joined]); the time the microphone was not listening between two sessions is not counted as silence
+ * ([HudhudVoiceMode.resumeQuiet]). A recogniser that answers "busy" or loses its service when opened again is made anew once
+ * ([freshAgain]). Android 13+ with the phone's own recogniser asks for a segmented session ([segmentedIntent]): one session
+ * for the whole turn, its pieces through onSegmentResults, ended by Hudhud's watch. The sheet hears "listening" once and one
+ * outcome per turn, as before.
  *
  * The class needs RECORD_AUDIO (Android's rule for SpeechRecognizer); without it the sheet uses the voice-search box
  * as before. Main thread only; [destroy] when the sheet closes.
@@ -126,6 +137,28 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     private var before: String? = null
     private var lastIntent: Intent? = null
 
+    // The voice conversation's turn (8 Dec 2026, [HudhudVoiceMode]): how many sessions this turn opened, when the one in hand
+    // started, the silence really heard before the last one closed (-1: none to carry), fresh recognisers made, segments
+    // come, whether the turn listens on the phone itself, and when the recogniser last said the speech ended.
+    private var sessions = 0
+    private var sessionAt = 0L
+    private var heardQuiet = -1L
+    private var fresh = 0
+    private var segments = 0
+    private var onDeviceNow = false
+    private var speechEndAt = 0L
+    private var rearmAt = 0L
+
+    // Review of 8 Dec 2026. [autoTurn]: this turn is the conversation's own listening (the owner did not tap for it), so a fault
+    // with nothing heard ends calmly. [turnId] moves on with every new turn: a fresh recogniser's delayed start for an older
+    // turn does nothing ([freshAgain]). [freshPending] is that delayed start, taken away by [cancel]. [rearming]: a session was
+    // opened again and its start is still posted — a second end callback of the old session (onResults then onError, as some
+    // phones send) is ignored until it ran, so one end never re-opens twice.
+    private var autoTurn = false
+    private var turnId = 0
+    private var freshPending: Runnable? = null
+    private var rearming = false
+
     /**
      * Where this listening stands (7 Dec 2026, [HudhudListen.MicState]): every change goes through [step], which follows
      * [HudhudListen.next]'s table and ignores (and reports) an event not allowed in the state — so the sheet hears
@@ -188,6 +221,12 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
      */
     fun start(appTag: String, leadMillis: Long = 0L, again: Boolean = false) {
         cancel()
+        // A new turn starts with no words: the last turn's words must never be answered again by this one's fault or silence
+        // (the outcome's rule is "words win", [HudhudVoiceMode.wordsWin]).
+        heardSoFar = null
+        before = null
+        autoTurn = again
+        turnId++
         val t = now()
         val session = log.newSession()
         log.note(t, if (again) HudhudListen.MicNote.REOPEN else HudhudListen.MicNote.ARM, session)
@@ -299,6 +338,12 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
 
     /** Nothing was heard: ended calmly (the sheet writes one line, says nothing, opens nothing). */
     private fun nothing() {
+        // Words on the screen always get their answer (8 Dec 2026): a silent end after words is the words.
+        heardSoFar?.takeIf { HudhudVoiceMode.wordsWin(it) }?.let { so ->
+            log.note(now(), HudhudListen.MicNote.WORDS_KEPT, -1)
+            heardWords(listOf(so))
+            return
+        }
         stopReadyWait()
         if (!step(HudhudListen.MicEvent.NOTHING)) return
         lastEnd = HudhudListen.MicEnd.NOTHING
@@ -309,6 +354,13 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     /** Why nothing could be heard: the listening's one outcome. */
     private fun failed(trouble: Trouble) {
         if (trouble == Trouble.NOTHING_HEARD) { nothing(); return }
+        // Words on the screen always get their answer (8 Dec 2026, the owner: "words written on top, no result follows"): a
+        // fault after words (network, server, audio, a recogniser that could not start again) ends the turn with them.
+        heardSoFar?.takeIf { HudhudVoiceMode.wordsWin(it) }?.let { so ->
+            log.note(now(), HudhudListen.MicNote.WORDS_KEPT, trouble.ordinal)
+            heardWords(listOf(so))
+            return
+        }
         stopReadyWait()
         if (!step(HudhudListen.MicEvent.FAILED)) return
         lastEnd = HudhudListen.MicEnd.FAILED
@@ -321,15 +373,31 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         if (so != null) heardWords(listOf(so)) else nothing()
     }
 
-    private fun listen(r: SpeechRecognizer, intent: Intent, onDevice: Boolean) {
-        heardSoFar = null
+    /**
+     * Opens [r] for a new turn ([newTurn], the tap's or the conversation's listening) or for the same turn with a recogniser
+     * made anew ([freshAgain]: nothing of the turn is forgotten). A new turn on Android 13+ with the phone's own recogniser asks
+     * for a segmented session ([segmentedIntent]).
+     */
+    private fun listen(r: SpeechRecognizer, intent: Intent, onDevice: Boolean, newTurn: Boolean = true) {
+        val request = if (newTurn && HudhudVoiceMode.segmented(Build.VERSION.SDK_INT, onDevice) && Build.VERSION.SDK_INT >= 33) {
+            segmentedIntent(intent)
+        } else intent
+        if (newTurn) {
+            heardSoFar = null
+            openedAt = 0L
+            firstWordAt = 0L
+            restarts = 0
+            carried = 0
+            before = null
+            sessions = 0
+            heardQuiet = -1L
+            fresh = 0
+            segments = 0
+            speechEndAt = 0L
+        }
         closingAt = 0L
-        openedAt = 0L
-        firstWordAt = 0L
-        restarts = 0
-        carried = 0
-        before = null
-        lastIntent = intent
+        onDeviceNow = onDevice
+        lastIntent = request
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
                 if (recognizer !== r) return
@@ -337,7 +405,14 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                 readyAt = now()
                 log.note(readyAt, HudhudListen.MicNote.READY)
                 if (openedAt == 0L) openedAt = readyAt
-                changedAt = readyAt
+                // A session's length is counted from ready, not from startListening (review, 8 Dec 2026: the recogniser's
+                // warm-up counted as listening, so a session's real silence was misjudged).
+                sessionAt = readyAt
+                // Before words the quiet clock is the turn's own (the watch reads openedAt). After words, a session opened
+                // again goes on from the silence really heard before the last one closed: the time between them heard nothing.
+                if (heardSoFar == null) changedAt = readyAt
+                else if (heardQuiet >= 0L) changedAt = HudhudVoiceMode.resumeQuiet(readyAt, heardQuiet)
+                heardQuiet = -1L
                 // Once per listening: the carry-on's session is ready again in HEARING, which the table ignores — the sheet
                 // is not told "listening" a second time and no ready call plays.
                 if (step(HudhudListen.MicEvent.OPENED)) heard.onListening()
@@ -357,33 +432,45 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
 
             override fun onBufferReceived(buffer: ByteArray?) {}
 
-            override fun onEndOfSpeech() {}
+            override fun onEndOfSpeech() {
+                if (recognizer === r) speechEndAt = now()
+            }
 
             override fun onError(error: Int) {
-                if (recognizer !== r) return
+                if (recognizer !== r || rearming) return
                 val so = heardSoFar
                 val t = now()
                 log.note(t, HudhudListen.MicNote.ERROR, error)
-                val silent = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
-                if (silent && closingAt == 0L) {
-                    // The recogniser gave up on its own. Nothing heard: the end (one tap = one session, 7 Dec 2026 —
-                    // listenOnAfterSilence is false while SILENT_RESTARTS is 0). Words that stop where more is plainly coming
-                    // ("Bilal ko"): listened on ONCE, the same listening for the owner.
-                    if (so == null && openedAt > 0L && HudhudListen.listenOnAfterSilence(t - openedAt, restarts)) {
-                        restarts++
-                        if (again(r)) return
-                    } else if (so != null && HudhudListen.carryOn(so, t - firstWordAt, carried, closedByHudhud = false) &&
-                        step(HudhudListen.MicEvent.CARRY)
-                    ) {
-                        carry(so, t)
-                        if (again(r)) return
+                // One rule for every phone's error codes ([HudhudVoiceMode.afterError]).
+                val closing = closingAt > 0L
+                when (HudhudVoiceMode.afterError(error, closing, so != null, sessions > 1 || autoTurn, HudhudVoiceMode.FRESH_RETRIES - fresh)) {
+                    HudhudVoiceMode.ErrorWay.ENDED -> {
+                        // The recogniser ended its session by itself (silence, no match, a phone's "client" end): the turn goes
+                        // on in a new session while it is open, else ends with what was heard, or calmly with nothing.
+                        if (!closing && turnGoesOn(r, so, t)) return
+                        drop(r)
+                        endWith(so)
+                        return
                     }
-                } else if ((restarts > 0 || carried > 0) && (error == SpeechRecognizer.ERROR_CLIENT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY)) {
-                    // A fault of a session carried on (busy, client): it ends as the first session would have — the words
-                    // heard are the question, or nothing was heard (said quietly, never "busy" aloud).
-                    drop(r)
-                    endWith(so)
-                    return
+                    HudhudVoiceMode.ErrorWay.FRESH -> {
+                        freshAgain(r, error)
+                        return
+                    }
+                    HudhudVoiceMode.ErrorWay.WORDS -> {
+                        // A real fault after words: they are the question (never a fault card over words on the screen).
+                        drop(r)
+                        log.note(t, HudhudListen.MicNote.WORDS_KEPT, error)
+                        endWith(so)
+                        return
+                    }
+                    HudhudVoiceMode.ErrorWay.NOTHING -> {
+                        // A session the owner did not ask for himself failed with nothing heard: ended calmly, never a fault
+                        // card or the voice-search box in the middle of a conversation (review, 8 Dec 2026).
+                        drop(r)
+                        nothing()
+                        return
+                    }
+                    HudhudVoiceMode.ErrorWay.FAULT -> Unit
                 }
                 drop(r)
                 // Words were heard and then it ended in silence or a fault of its own: those words are the question.
@@ -394,7 +481,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
             }
 
             override fun onResults(results: Bundle?) {
-                if (recognizer !== r) return
+                if (recognizer !== r || rearming) return
                 val guesses = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
                     .map { it.trim() }.filter { it.isNotEmpty() }.map { HudhudListen.joined(before, it) }.distinct()
                 val so = heardSoFar
@@ -402,22 +489,17 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                 log.note(t, HudhudListen.MicNote.RESULTS, guesses.size)
                 val best = guesses.firstOrNull() ?: so
                 if (closingAt == 0L) {
-                    // Ended by the recogniser, not by his own watch: the same two cases as a silent error above.
-                    if (best == null && openedAt > 0L && HudhudListen.listenOnAfterSilence(t - openedAt, restarts)) {
-                        restarts++
-                        if (again(r)) return
-                    } else if (best != null &&
-                        HudhudListen.carryOn(best, t - (if (firstWordAt > 0L) firstWordAt else t), carried, closedByHudhud = false)
-                    ) {
-                        // Words only in the results (no partials came, maybe no ready either): they were heard, then carried on.
+                    // Ended by the recogniser, not by Hudhud's watch or the owner's stop: the turn may go on in a new session.
+                    if (best != null && so == null) {
+                        // Words only in the results (no partials came, maybe no ready either): they were heard, and the owner
+                        // has been quiet since the recogniser heard his speech end.
                         if (state == HudhudListen.MicState.LISTENING || state == HudhudListen.MicState.ARMING) {
                             step(HudhudListen.MicEvent.WORDS)
                         }
-                        if (step(HudhudListen.MicEvent.CARRY)) {
-                            carry(best, t)
-                            if (again(r)) return
-                        }
+                        changedAt = if (speechEndAt > 0L) speechEndAt else t
+                        if (firstWordAt == 0L) firstWordAt = changedAt
                     }
+                    if (turnGoesOn(r, best, t)) return
                 }
                 drop(r)
                 when {
@@ -452,14 +534,61 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
             }
 
             override fun onEvent(eventType: Int, params: Bundle?) {}
+
+            /**
+             * Android 13+, a segmented session ([segmentedIntent]): one piece of the turn, said and finished by a pause. Joined
+             * to the turn's words like a session's ([HudhudListen.joined]); the turn goes on — Hudhud's watch ends it.
+             */
+            override fun onSegmentResults(segmentResults: Bundle) {
+                if (recognizer !== r) return
+                val seg = segmentResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: return
+                segments++
+                log.note(now(), HudhudListen.MicNote.SEGMENT, segments)
+                val beforeReady = state == HudhudListen.MicState.ARMING
+                if (state == HudhudListen.MicState.LISTENING || beforeReady) step(HudhudListen.MicEvent.WORDS)
+                if (beforeReady) {
+                    stopReadyWait()
+                    if (openedAt == 0L) openedAt = now()
+                    startWatch(r)
+                }
+                val words = HudhudListen.joined(before, seg)
+                before = words
+                if (words != heardSoFar) {
+                    heardSoFar = words
+                    changedAt = now()
+                    if (firstWordAt == 0L) firstWordAt = changedAt
+                }
+                heard.onPartial(words)
+            }
+
+            /** The segmented session is over (Hudhud's watch stopped it, or the recogniser's own limit): the turn's words. */
+            override fun onEndOfSegmentedSession() {
+                if (recognizer !== r || rearming) return
+                val so = heardSoFar
+                val t = now()
+                log.note(t, HudhudListen.MicNote.SEGMENT_END)
+                if (closingAt == 0L && turnGoesOn(r, so, t)) return
+                drop(r)
+                endWith(so)
+            }
         })
         try {
-            log.note(now(), HudhudListen.MicNote.MIC_START, if (onDevice) 1 else 0)
+            val code = when {
+                !newTurn -> 4
+                request !== intent -> 3
+                onDevice -> 1
+                else -> 0
+            }
+            log.note(now(), HudhudListen.MicNote.MIC_START, code)
             micInUse = true
-            r.startListening(intent)
+            sessions++
+            sessionAt = now()
+            r.startListening(request)
         } catch (e: Exception) {
             drop(r)
-            failed(Trouble.OTHER)
+            // A recogniser made anew for the same turn ([freshAgain]) that cannot start: the words heard are still the question.
+            if (newTurn) failed(Trouble.OTHER) else endWith(heardSoFar)
             return
         }
         // Neither ready nor a fault may ever come (BC-791): the microphone is not held for ever with a Stop button on the sheet.
@@ -497,7 +626,9 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                         endWith(so)
                         return
                     }
-                } else when (HudhudListen.watch(t, openedAt, firstWordAt, changedAt, so)) {
+                } else if (HudhudVoiceMode.deafPause(heardQuiet >= 0L, t - rearmAt)) {
+                    // A session opened again after words is still starting: its deaf moment is no silence of the owner's.
+                } else when (HudhudVoiceMode.watch(t, openedAt, firstWordAt, changedAt, so)) {
                     // Nothing said: the microphone closes; the sheet writes one calm line and says nothing aloud.
                     HudhudListen.Step.NOTHING -> {
                         drop(r)
@@ -523,14 +654,87 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         watch = null
     }
 
-    /** The words so far are kept, and what is heard next is joined to them ([HudhudListen.joined]). */
+    /**
+     * The words so far are kept, and what is heard next is joined to them ([HudhudListen.joined]). The quiet clock is NOT
+     * restarted (it was until 8 Dec 2026): the silence really heard so far is kept for the next session ([heardQuiet]).
+     */
     private fun carry(words: String, t: Long) {
         carried++
         before = words
         heardSoFar = words
-        changedAt = t
         if (firstWordAt == 0L) firstWordAt = t
+        heardQuiet = (t - changedAt).coerceAtLeast(0L)
+        rearmAt = t
         log.note(t, HudhudListen.MicNote.CARRY_ON, carried)
+    }
+
+    /**
+     * The recogniser ended its session by itself with [words] (null: none) at [t]: whether the turn goes on in a new session
+     * ([HudhudVoiceMode.afterSessionEnd]; silence uses HudhudListen.listenOnAfterSilence's budget and deadline through it). On
+     * REARM the listening stays one for the sheet (the table's CARRY), and [again] opens the next session; false: the caller
+     * ends the turn as before.
+     */
+    private fun turnGoesOn(r: SpeechRecognizer, words: String?, t: Long): Boolean {
+        val next = HudhudVoiceMode.afterSessionEnd(
+            words, closedByHudhud = false, quietSoFar = t - changedAt,
+            sinceFirstWord = if (firstWordAt > 0L) t - firstWordAt else 0L,
+            sinceOpened = if (openedAt > 0L) t - openedAt else 0L, sessionLength = t - sessionAt,
+            kept = carried, silentRearms = restarts
+        )
+        if (next != HudhudVoiceMode.Next.REARM || !step(HudhudListen.MicEvent.CARRY)) return false
+        if (words != null) carry(words, t) else {
+            restarts++
+            log.note(t, HudhudListen.MicNote.REARM_SILENT, restarts)
+        }
+        return again(r)
+    }
+
+    /**
+     * The recogniser in hand answered "busy" or lost its service when the turn opened it again ([HudhudVoiceMode.afterError]):
+     * it is let go (the microphone really closes) and, after [HudhudVoiceMode.FRESH_RETRY_MS], a new one of the same kind
+     * listens on for the same turn. Cancelled meanwhile, nothing starts; one that cannot be made ends the turn with its words.
+     */
+    private fun freshAgain(old: SpeechRecognizer, error: Int) {
+        fresh++
+        log.note(now(), HudhudListen.MicNote.FRESH, error)
+        val request = lastIntent
+        val onDevice = onDeviceNow
+        val turn = turnId
+        drop(old)
+        freshPending?.let { main.removeCallbacks(it) }
+        val go = Runnable go@{
+            freshPending = null
+            // Cancelled meanwhile (cancel takes this away), another turn begun, or stopped: nothing starts.
+            if (turn != turnId || !HudhudListen.busy(state) || recognizer != null || closingAt > 0L) return@go
+            val r = if (request == null) null else runCatching {
+                if (onDevice && Build.VERSION.SDK_INT >= 31) SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+                else SpeechRecognizer.createSpeechRecognizer(context)
+            }.getOrNull()
+            if (r == null || request == null) {
+                endWith(heardSoFar)
+                return@go
+            }
+            recognizer = r
+            heardQuiet = if (heardSoFar != null) (now() - changedAt).coerceAtLeast(0L) else -1L
+            rearmAt = now()
+            listen(r, request, onDevice, newTurn = false)
+            // The turn's watch goes on with the new recogniser at once (the ready wait is only the first session's): one
+            // that never says ready still ends the turn at the quiet wait or at NOTHING_MS.
+            if (recognizer === r) startWatch(r)
+        }
+        freshPending = go
+        main.postDelayed(go, HudhudVoiceMode.FRESH_RETRY_MS)
+    }
+
+    /**
+     * Android 13 (API 33): the request as a segmented session — results come in pieces through onSegmentResults and the
+     * session lasts until Hudhud's watch stops it (asked not to end before [HudhudVoiceMode.SEGMENT_SESSION_MS]). A recogniser
+     * that does not support it ignores the ask (RecognizerIntent: "this value may have no effect") and ends as before.
+     */
+    @RequiresApi(33)
+    private fun segmentedIntent(base: Intent): Intent = Intent(base).apply {
+        putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS)
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, HudhudVoiceMode.SEGMENT_SESSION_MS)
     }
 
     /**
@@ -540,17 +744,21 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     private fun again(r: SpeechRecognizer): Boolean {
         val request = lastIntent ?: return false
         closingAt = 0L
+        rearming = true
         // A breath first: a recogniser asked again inside its own callback may answer "busy".
         main.postDelayed({
+            rearming = false
             // Cancelled meanwhile, or closed by him (a stop): nothing is started; the watch hands over what was heard.
             if (recognizer !== r || closingAt > 0L) return@postDelayed
             log.note(now(), HudhudListen.MicNote.MIC_START, 2)
+            sessions++
+            sessionAt = now()
             if (runCatching { r.startListening(request) }.isFailure) {
                 val so = heardSoFar
                 drop(r)
                 endWith(so)
             }
-        }, RESTART_GAP_MS)
+        }, HudhudVoiceMode.REARM_GAP_MS)
         return true
     }
 
@@ -576,17 +784,35 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         else -> Trouble.OTHER
     }
 
-    /** The microphone stops and what was said is made out (a second tap on the microphone). */
+    /**
+     * The microphone stops and what was said is made out (a second tap on the microphone). Between two recognisers of one turn
+     * ([freshAgain]'s wait) there is none to ask: the words heard so far are the question, or nothing was heard.
+     */
     fun stop() {
-        val r = recognizer ?: return
+        val r = recognizer
+        if (r == null) {
+            if (HudhudListen.busy(state) && state != HudhudListen.MicState.ARMING) {
+                log.note(now(), HudhudListen.MicNote.STOP_TAP)
+                stopWatch()
+                endWith(heardSoFar)
+            }
+            return
+        }
         log.note(now(), HudhudListen.MicNote.STOP_TAP)
         close(r)
     }
 
-    /** Stops listening and forgets it: no outcome is told (the caller already knows why). */
-    fun cancel() {
+    /**
+     * Stops listening and forgets it: no outcome is told (the caller already knows why). [why] goes to the mic report with the
+     * CANCEL line: 0 a new listening, 1 the owner typed, 2 a new question took the turn, 3 the owner's stop before the
+     * microphone opened, 4 the sheet closed, 5 the app went to the background before the microphone opened.
+     */
+    fun cancel(why: Int = 0) {
         lead?.let { main.removeCallbacks(it) }
         lead = null
+        freshPending?.let { main.removeCallbacks(it) }
+        freshPending = null
+        rearming = false
         stopReadyWait()
         // A question about going online is withdrawn with the listening: its answer, if it came, is stale ([askId]).
         askId++
@@ -594,7 +820,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         recognizer?.let { drop(it) }
         if (HudhudListen.busy(state) && step(HudhudListen.MicEvent.CANCEL)) {
             lastEnd = HudhudListen.MicEnd.CANCELLED
-            log.note(now(), HudhudListen.MicNote.CANCEL)
+            log.note(now(), HudhudListen.MicNote.CANCEL, why)
         }
     }
 
@@ -669,7 +895,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
 
     /** Lets everything go: the sheet closed. */
     fun destroy() {
-        cancel()
+        cancel(CANCEL_SHEET_CLOSED)
         downloader?.let { runCatching { it.destroy() } }
         downloader = null
     }
@@ -691,6 +917,13 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     enum class Status { NO_MIC, READY_OFFLINE, NEEDS_PACK, ONLINE_ONLY }
 
     companion object {
+        /** Why a listening was cancelled ([cancel]'s code in the mic report). */
+        const val CANCEL_TYPED = 1
+        const val CANCEL_NEW_QUESTION = 2
+        const val CANCEL_OWNER_STOP = 3
+        const val CANCEL_SHEET_CLOSED = 4
+        const val CANCEL_BACKGROUND = 5
+
         /** The words have not changed this long: the question is over ([HudhudListen.QUIET_MS]). */
         const val QUIET_MS = HudhudListen.QUIET_MS
 
@@ -707,9 +940,6 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         const val LONGEST_MS = HudhudListen.LONGEST_MS
 
         private const val WATCH_MS = 120L
-
-        /** The pause before a recogniser that ended by itself is asked to listen again ([again]). */
-        private const val RESTART_GAP_MS = 150L
 
         /** Errors that end a recognition which had already heard words: no match, a timeout, the client's own end. */
         private val HEARD_THEN_ENDED = setOf(

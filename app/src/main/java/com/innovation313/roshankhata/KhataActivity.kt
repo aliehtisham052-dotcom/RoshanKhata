@@ -1842,7 +1842,7 @@ class KhataActivity : BaseActivity() {
         val language = lastVoiceLanguage
         spokenJob?.cancel()
         spokenJob = lifecycleScope.launch {
-            val read = withContext(Dispatchers.Default) { readSpoken(candidates, book, language) }
+            val read = withContext(Dispatchers.Default) { readSpoken(candidates, book, language).let { withProducts(it) } }
             if (isFinishing || isDestroyed) return@launch
             showSpoken(read)
         }
@@ -1856,7 +1856,15 @@ class KhataActivity : BaseActivity() {
         abstract val heard: String
 
         /** Nothing to open: [problem] (a string of this app) says why. */
-        class Problem(override val heard: String, val problem: Int) : SpokenRead()
+        class Problem(override val heard: String, val problem: Int) : SpokenRead() {
+            override val goods: String? get() = null
+        }
+
+        /**
+         * The goods said (BC-827, as Hudhud's BC-816 entry), for the form's note; with no price said [amount] is 0.0 and the form opens
+         * with the amount EMPTY and asks for it. Null: no goods were said.
+         */
+        abstract val goods: String?
 
         /** One customer, named with confidence: the strip offers his page. */
         class One(
@@ -1864,7 +1872,8 @@ class KhataActivity : BaseActivity() {
             val party: PartyWithBalance,
             val amount: Double,
             val isGiven: Boolean?,
-            val time: Long?
+            val time: Long?,
+            override val goods: String? = null
         ) : SpokenRead()
 
         /** The figure without a sure name: the whole book, best first ([pickOrder]), each with its card. */
@@ -1874,8 +1883,26 @@ class KhataActivity : BaseActivity() {
             val isGiven: Boolean,
             val time: Long?,
             val choices: List<PartyWithBalance>,
-            val cards: List<ChoiceSheet.Option>
+            val cards: List<ChoiceSheet.Option>,
+            override val goods: String? = null
         ) : SpokenRead()
+    }
+
+    /**
+     * A read with goods said ([SpokenRead.goods]) with the book's products named in its note, as Hudhud's ("2 bori urea", BC-827):
+     * the products are read only then, off the main thread with the rest. Any other read is returned as it was.
+     */
+    private suspend fun withProducts(read: SpokenRead): SpokenRead {
+        if (read.goods == null) return read
+        val words = runCatching { dao.productsOnce() }.getOrDefault(emptyList())
+            .flatMap { p -> p.name.split(' ') }.map { VoiceEntry.spokenKey(it) }.filter { it.length >= 3 }.toSet()
+        if (words.isEmpty()) return read
+        val note = VoiceEntry.goodsSaid(read.heard) { VoiceEntry.spokenKey(it) in words } ?: return read
+        return when (read) {
+            is SpokenRead.One -> SpokenRead.One(read.heard, read.party, read.amount, read.isGiven, read.time, note)
+            is SpokenRead.Pick -> SpokenRead.Pick(read.heard, read.amount, read.isGiven, read.time, read.choices, read.cards, note)
+            is SpokenRead.Problem -> read
+        }
     }
 
     /**
@@ -1893,9 +1920,14 @@ class KhataActivity : BaseActivity() {
         val spokenAmount = parsed.amount
         // The day the sentence said ("kal", "parson", "12/11"), as the moment the form opens on (16 Nov 2026); null: now.
         val spokenTime = parsed.day?.let { com.innovation313.roshankhata.data.Hudhud.entryTime(it) }
-        if (spokenAmount == null || spokenAmount <= 0.0) {
+        // Goods said with a count and no price, the way said ("Ali ko 2 bori urea di"; BC-827): as Hudhud (BC-816), the form opens with
+        // the amount EMPTY and the goods in its note — a count is never the amount, and a question or no way said opens nothing. With a
+        // price said, the goods go in the note beside it, as Hudhud's form.
+        val goods = if (parsed.question) null else VoiceEntry.goodsSaid(heard)
+        if ((spokenAmount == null || spokenAmount <= 0.0) && (goods == null || parsed.isGiven == null)) {
             return SpokenRead.Problem(heard, R.string.voice_no_amount)
         }
+        val amount = spokenAmount?.takeIf { it > 0.0 } ?: 0.0
         // A promise is no entry (16 Nov 2026, BC-113 on the Khata microphone too): "Ali kal 500 dega" is money he will pay,
         // not money that came, and it opened "I got 500" on today's page. Hudhud reads the same sentence by the same rule.
         if (com.innovation313.roshankhata.data.VoiceQuestion.saysFuture(heard)) {
@@ -1951,9 +1983,19 @@ class KhataActivity : BaseActivity() {
             val cards = choices.map { p ->
                 ChoiceSheet.person(Format.isolate(p.name), p.phone?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) })
             }
-            return SpokenRead.Pick(heard, spokenAmount, parsed.isGiven ?: true, spokenTime, choices, cards)
+            return SpokenRead.Pick(heard, amount, parsed.isGiven ?: true, spokenTime, choices, cards, goods)
         }
-        return SpokenRead.One(heard, party, spokenAmount, parsed.isGiven, spokenTime)
+        return SpokenRead.One(heard, party, amount, parsed.isGiven, spokenTime, goods)
+    }
+
+    /**
+     * The amount of a spoken entry as the form's extras, as Hudhud's phone path puts them (HudhudPhoneEnv's EntryForm, BC-827): an
+     * amount said is the amount; none (goods with no price) asks for it, the goods in the note. Nothing is ever saved here.
+     */
+    private fun voiceAmountExtras(intent: Intent, amount: Double, goods: String?) {
+        if (amount > 0.0) intent.putExtra(PartyDetailActivity.EXTRA_VOICE_AMOUNT, amount)
+        else intent.putExtra(PartyDetailActivity.EXTRA_VOICE_ASK_AMOUNT, true)
+        goods?.let { intent.putExtra(PartyDetailActivity.EXTRA_PREFILL_NOTE, it) }
     }
 
     /** What [readSpoken] decided, on the main thread. */
@@ -1970,9 +2012,11 @@ class KhataActivity : BaseActivity() {
                     // saving; guessing here would put the money on the wrong side.
                     null -> "—"
                 }
+                // No price said (BC-827): the goods in place of an amount, never "Rs 0".
+                val what = if (read.amount > 0.0) Format.money(read.amount) else Format.isolate(read.goods.orEmpty())
                 showVoiceStrip(
                     heard = read.heard,
-                    summary = "${party.name}  ·  ${Format.money(read.amount)}  ·  $direction" +
+                    summary = "${party.name}  ·  $what  ·  $direction" +
                         (read.time?.let { "  ·  ${Format.dateOnly(it)}" } ?: ""),
                     // Waving the strip away is the clearest signal there is that the
                     // confident match was the wrong customer: there is no way to
@@ -1982,11 +2026,11 @@ class KhataActivity : BaseActivity() {
                         startActivity(
                             Intent(this, PartyDetailActivity::class.java)
                                 .putExtra(PartyDetailActivity.EXTRA_PARTY_ID, party.id)
-                                .putExtra(PartyDetailActivity.EXTRA_VOICE_AMOUNT, read.amount)
                                 .putExtra(
                                     PartyDetailActivity.EXTRA_VOICE_IS_GIVEN,
                                     read.isGiven ?: true
                                 )
+                                .apply { voiceAmountExtras(this, read.amount, read.goods) }
                                 .apply { read.time?.let { putExtra(PartyDetailActivity.EXTRA_VOICE_TIME, it) } }
                         )
                     }
@@ -2084,12 +2128,14 @@ class KhataActivity : BaseActivity() {
      */
     private fun pickPartyForSpoken(read: SpokenRead.Pick) {
         val choices = read.choices
-        ChoiceSheet.show(this, getString(R.string.voice_which_party, Format.moneyLtr(read.amount)), read.cards) { which ->
+        // No price said (BC-827): the goods in the question in place of an amount, as Hudhud's picker.
+        val what = if (read.amount > 0.0) Format.moneyLtr(read.amount) else Format.isolate(read.goods.orEmpty())
+        ChoiceSheet.show(this, getString(R.string.voice_which_party, what), read.cards) { which ->
             val chosen = choices[which]
             startActivity(
                 Intent(this, PartyDetailActivity::class.java)
                     .putExtra(PartyDetailActivity.EXTRA_PARTY_ID, chosen.id)
-                    .putExtra(PartyDetailActivity.EXTRA_VOICE_AMOUNT, read.amount)
+                    .apply { voiceAmountExtras(this, read.amount, read.goods) }
                     .putExtra(PartyDetailActivity.EXTRA_VOICE_IS_GIVEN, read.isGiven)
                     .apply { read.time?.let { putExtra(PartyDetailActivity.EXTRA_VOICE_TIME, it) } }
             )

@@ -87,16 +87,19 @@ class HudhudListenTest {
     // ----------------------------------------------------------------------------------- the recogniser ending by itself
 
     /**
-     * Changed 7 Dec 2026 (the owner: the microphone switched on and off 3-4 times in 5 s). This test held the 4 Dec rule — a
-     * silent recogniser started again quietly up to twice — and that rule WAS the switching: each restart is a new
-     * recogniser session. Now one tap is one session: a silent end is the end, at any moment, with no budget.
+     * Changed 7 Dec 2026 (one tap = one session: the restarts showed as the microphone switching) and again 8 Dec 2026 (the voice
+     * conversation, HudhudVoiceMode): a silent session the recogniser ended is opened again within the turn, invisibly — at most
+     * [HudhudListen.SILENT_RESTARTS] times, never with too little of the turn's wait left, and (HudhudVoiceMode.silentRearm)
+     * never after a session that ended at once. Without it a recogniser that gives up after two or three seconds ended the
+     * owner's turn before he had begun.
      */
-    @Test fun `a recogniser that gives up on silence early is not started again`() {
-        assertEquals(0, HudhudListen.SILENT_RESTARTS)
-        assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = 0, restarts = 0))
-        assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = 4_000, restarts = 0))
-        assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = 7_000, restarts = 1))
+    @Test fun `a recogniser that gives up on silence is started again within the turn, a bounded number of times`() {
+        assertEquals(2, HudhudListen.SILENT_RESTARTS)
+        assertTrue(HudhudListen.listenOnAfterSilence(sinceOpened = 2_500, restarts = 0))
+        assertTrue(HudhudListen.listenOnAfterSilence(sinceOpened = 5_000, restarts = 1))
+        assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = 7_000, restarts = 2))
         assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = HudhudListen.NOTHING_MS - 500, restarts = 0))
+        assertFalse(HudhudVoiceMode.silentRearm(sinceOpened = 800, sessionLength = 800, rearms = 0))
     }
 
     @Test fun `words the recogniser closed on a joining word are carried on once, not answered half`() {
@@ -160,7 +163,8 @@ class HudhudListenTest {
                     speaking = false, busy = false
                 )
             )
-            assertFalse("turn $turns", HudhudListen.listenOnAfterSilence(sinceOpened = turns * 500L, restarts = 0))
+            // Within the turn, never once the turn's wait is nearly over (8 Dec 2026: earlier in it, an invisible restart).
+            assertFalse("turn $turns", HudhudListen.listenOnAfterSilence(sinceOpened = HudhudListen.NOTHING_MS - HudhudListen.MIN_LEFT_MS + turns, restarts = 0))
         }
     }
 

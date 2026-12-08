@@ -1346,6 +1346,7 @@
     <string name="hudhud_fill_entry">एंट्री भरें</string>
     <string name="hudhud_entry_check">फ़ॉर्म भरा हुआ खुलेगा। देखकर सेव करें दबाएँ।</string>
     <string name="hudhud_entry_no_amount">कीमत नहीं बताई गई, इसलिए रकम खाली है: फ़ॉर्म इसे पूछेगा। रकम लिखें, देखकर सेव करें दबाएँ।</string>
+    <string name="hudhud_entry_rate_said">हर एक की कीमत बताई गई, कुल रकम नहीं, इसलिए रकम खाली है: कुल रकम लिखें, देखकर सेव करें दबाएँ।</string>
     <string name="hudhud_radar_customers">पेमेंट रडार सिर्फ ग्राहकों के लिए है।</string>
     <string name="hudhud_likely_none">आज कोई ग्राहक अपने आम भुगतान के दिनों में नहीं है।</string>
     <string name="hudhud_radar_see">कारण स्क्रीन पर हैं।</string>
@@ -4633,6 +4634,8 @@
     <string name="hudhud_mic_busy">माफ़ कीजिए, माइक किसी और काम में लगा है। कृपया थोड़ी देर बाद फिर कोशिश करें।</string>
     <string name="hudhud_mic_allow">माइक की अनुमति दें</string>
     <string name="hudhud_stop_listening">सुनना बंद करें</string>
+    <string name="hudhud_vm_tap_stop">रोकने के लिए टैप करें</string>
+    <string name="hudhud_vm_tap_talk">बीच में बोलने के लिए टैप करें</string>
     <string name="hudhud_send">भेजें</string>
     <string name="hudhud_conversation_wait">मैं यहीं हूँ — फिर से बात करनी हो तो माइक्रोफोन दबाइए।</string>
     <string name="hudhud_voice_failed">इस बार मोबाइल की आवाज नहीं चली। फिर से सुनें दबाएँ।</string>

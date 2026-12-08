@@ -77,13 +77,19 @@ object Hudhud {
              * ("2 bori urea"), and [amount] 0.0 — no amount; the form opens without one and asks for it, the goods in its note. A count
              * is never money and a price is never made up from it ([priced]); with a price said too, the price is [amount].
              */
-            val goods: String? = null
+            val goods: String? = null,
+            /**
+             * A price of each one was said and no total ("2 bori di 500 each", "2 bori urea 4500 ki bori"; 8 Dec 2026, BC-824): [amount]
+             * stays 0.0 (a total is never multiplied out); the card says a rate was said and the total is to be typed, never that no
+             * price was said.
+             */
+            val rate: Boolean = false
         ) : Ask() {
             /** Whether the sentence said the amount; an entry of goods with no price said has none ([goods]). */
             val priced: Boolean get() = amount > 0.0
 
             override fun toString(): String = "Entry(amount=$amount, isGiven=$isGiven, ids=$ids, nameWords=$nameWords, day=$day" +
-                (if (suppliers) ", suppliers=true" else "") + (goods?.let { ", goods=$it" } ?: "") + ")"
+                (if (suppliers) ", suppliers=true" else "") + (goods?.let { ", goods=$it" } ?: "") + (if (rate) ", rate=true" else "") + ")"
         }
 
         /**
@@ -1330,11 +1336,11 @@ object Hudhud {
         return null
     }
 
-    /** A figure followed by a unit of goods ("20 bori", "50 bags", "۲۰ بوری"), or one word of both ("20bori"): the one list, VoiceEntry's. */
-    private fun unitQuantity(said: List<String>): Boolean = said.indices.any { i ->
-        val w = said[i]
-        w.any { it.isDigit() } && (said.getOrNull(i + 1)?.let { VoiceEntry.isGoodsUnit(it) } == true || VoiceEntry.isGoodsUnit(w.trimStart { it.isDigit() }))
-    }
+    /**
+     * A figure followed by a unit of goods ("20 bori", "50 bags", "20 tin ghee", "۲۰ بوری"), or one word of both ("20bori"): the one
+     * reading, VoiceEntry's ([VoiceEntry.goodsReading]: a tin only in its place, BC-822).
+     */
+    private fun unitQuantity(said: List<String>): Boolean = VoiceEntry.goodsReading(said).figureCount
 
     /** A shop expense or a salary said with an amount and nobody of the book (BC-801). A sale of it ("bech diya") is not. */
     private fun expenseAsked(said: List<String>, joined: String, named: List<Long>, goodsNamed: Boolean, st: List<Name>): Ask? {
@@ -6271,36 +6277,13 @@ object Hudhud {
      * side VoiceEntry did not say, and never a "got".
      */
     /**
-     * The goods a sentence says with a count ("2 bori urea", "urea 20 bori", "2 bori urea 4500 ki bori"; BC-808): the count, its unit, a
-     * rate said per unit and the products of the book named, in the order said; null when no figure is a count of goods
-     * ([VoiceEntry.GOODS_UNITS], the one list). Only the said words: never a price, never a product the book does not hold.
+     * The goods a sentence says ("2 bori urea", "urea 20 bori", "2 bori urea 4500 ki bori", "bori" of "9000 ki bori"; BC-808, BC-822..825):
+     * the count, its unit, a price of each one and the products of the book named, in the order said; null when no goods are said
+     * ([VoiceEntry.goodsSaid], the one reading the Khata microphone uses too). Only the said words: never a price, never a product the
+     * book does not hold.
      */
-    private fun goodsSaid(heard: String, goods: List<Name>): String? {
-        val raw = heard.split(Regex("\\s+")).filter { it.isNotEmpty() }
-        val bare = raw.map { it.trimEnd('.', ',', '\u060C', '\u06D4', '\u0964', '?', '\u061F', '!') }
-        val keep = sortedSetOf<Int>()
-        for (i in bare.indices) {
-            val w = bare[i]
-            // A count in words ("do bori", "दो बोरी"): the words before the unit.
-            if (VoiceEntry.isGoodsUnit(w) && i > 0 && VoiceEntry.isNumberWord(bare[i - 1])) {
-                var k = i - 1
-                while (k >= 0 && VoiceEntry.isNumberWord(bare[k])) keep += k--
-                keep += i
-                continue
-            }
-            if (w.isEmpty() || !w.first().isDigit()) continue
-            val joined = w.trimStart { it.isDigit() || it == '.' || it == ',' }
-            when {
-                VoiceEntry.isGoodsUnit(joined) -> keep += i
-                joined.isEmpty() && VoiceEntry.isGoodsUnit(bare.getOrElse(i + 1) { "" }) -> { keep += i; keep += i + 1 }
-                joined.isEmpty() && bare.getOrElse(i + 1) { "" }.lowercase() in VoiceEntry.RATE_WORDS &&
-                    VoiceEntry.isGoodsUnit(bare.getOrElse(i + 2) { "" }) -> { keep += i; keep += i + 1; keep += i + 2 }
-            }
-        }
-        if (keep.isEmpty()) return null
-        if (goods.isNotEmpty()) for (i in bare.indices) if (words(bare[i]).firstOrNull()?.let { knownName(it, goods) } == true) keep += i
-        return keep.joinToString(" ") { bare[it] }
-    }
+    private fun goodsSaid(heard: String, goods: List<Name>): String? =
+        VoiceEntry.goodsSaid(heard) { w -> goods.isNotEmpty() && words(w).firstOrNull()?.let { knownName(it, goods) } == true }
 
     /**
      * An entry of goods said with a count and no price ("Ali Raza ne 2 bori urea li", "urea 20 bori Ali Raza ko di"; BC-808): the way
@@ -6313,7 +6296,8 @@ object Hudhud {
         val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
         val ids = partiesOf(names, nameWords, heard)
         if (ids.isEmpty()) return null
-        return Ask.Entry(0.0, side, ids, nameWords, entryDayOf(heard, names, goods), goods = said)
+        // A price of each one said (BC-824): the card says a rate was said and the total is to be typed; never multiplied out.
+        return Ask.Entry(0.0, side, ids, nameWords, entryDayOf(heard, names, goods), goods = said, rate = VoiceEntry.goodsReading(heard).rate)
     }
 
     private fun sindhiToMe(heard: String, given: Boolean?): Boolean? =

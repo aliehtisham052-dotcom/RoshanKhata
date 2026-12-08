@@ -36,7 +36,7 @@ object HudhudRolesTable {
     /** One row for every [Hudhud.Ask] subtype, by its simple name. */
     val ASK: Map<String, Row> = mapOf(
         "Figure" to Row(Held.GATED, Gate.REPORTS, "every sum; a cashier is told only his own sales today"),
-        "Parties" to Row(Held.OPEN, why = "a customer's balance: the Khata list is every signed-in user's"),
+        "Parties" to Row(Held.OPEN, why = "a customer's balance: the Khata list is every signed-in user's; a supplier's (the shop's payable) only with REPORTS (BC-828, as BC-814)"),
         "BackupStatus" to Row(Held.OPEN, why = "told to everyone; the Backup screen is the owner's (finding F1)"),
         "Drawer" to Row(Held.GATED, Gate.REPORTS, "the cash expected would say how much could go missing unseen"),
         "Help" to Row(Held.OPEN, why = "a how-to page; its last line names who may open the screen"),
@@ -48,7 +48,7 @@ object HudhudRolesTable {
         "Entry" to Row(Held.FORM, why = "the card says what was understood; the phone's read-only copy cannot write"),
         "Entries" to Row(Held.FORM),
         "WhenPays" to Row(Held.GATED, Gate.REPORTS, "the Payment Radar is behind REPORTS"),
-        "Today" to Row(Held.FACETS, why = "the day's counts for all, the figures with REPORTS"),
+        "Today" to Row(Held.FACETS, why = "the day's counts for all, the figures with REPORTS; the bell's cash-flow gap only with REPORTS (BC-828)"),
         "Person" to Row(Held.FACETS, why = "see PERSON"),
         "Goods" to Row(Held.FACETS, why = "see GOODS"),
         "Shop" to Row(Held.FACETS, why = "see SHOP"),
@@ -92,7 +92,10 @@ object HudhudRolesTable {
     /** Facet tables: "Enum.ENTRY" to the gate its card asks. An entry not listed is a failure of the table test. */
     private fun facets(prefix: String, gate: Gate, vararg names: String) = names.associate { "$prefix.$it" to gate }
 
-    /** A customer's facts: his Khata page is open to every signed-in user; the note is held by "a read-only copy holds none". */
+    /**
+     * A customer's facts: his Khata page is open to every signed-in user; the note is held by "a read-only copy holds none". A
+     * supplier's balance line is left out of every facet without REPORTS ([SUPPLIER_BALANCE], BC-828).
+     */
     val PERSON: Map<String, Gate> =
         facets("Facet", Gate.OPEN, "PHONE", "DETAILS", "LAST_PAYMENT", "LAST_ENTRY", "SINCE", "LIMIT", "PROMISE", "ENTRIES", "NOTE")
 
@@ -165,6 +168,12 @@ object HudhudRolesTable {
         Listing("AnswerFacts.kt", "needName", what = "a fact asked with nobody named: the customers dealt with last"),
         Listing("AnswerFacts.kt", "goods", "Hudhud.GoodsFacet.BUYERS ->", "a product's buyers")
     )
+
+    /**
+     * One asked man's balance (BC-828, D46): told to everyone for a customer, only with REPORTS for a supplier — the cards that tell one
+     * man's balance, each through `AnswerBook.balanceShown`, by file and function.
+     */
+    val SUPPLIER_BALANCE: List<Pair<String, String>> = listOf("AnswerBook.kt" to "named", "AnswerFacts.kt" to "person")
 
     /** Enum class simple name to its table, for the coverage test. */
     val TABLES: Map<String, Map<String, Gate>> = mapOf(

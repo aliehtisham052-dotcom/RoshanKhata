@@ -80,9 +80,17 @@ class HudhudMicSheetSourceTest {
         assertTrue(job.contains("speakNow(a, speech.text, plan)"))
     }
 
+    /**
+     * BC-794, kept through the voice conversation (8 Dec 2026): the round button's Stop follows the steady look, never an
+     * assumption; the look is told the ears' own state (or the box's), and drops to idle at once when listening stops outside
+     * a conversation (HudhudVoiceMode.showAtOnce) — a start that failed at once never leaves Stop over nothing.
+     */
     @Test fun `the round button shows Stop only while the ears really listen`() {
-        assertTrue("no Stop by assumption", !sheet.contains("syncAction(stopping = true)"))
-        assertTrue(body(sheet, "hearMyself").contains("syncAction(stopping = ears.listening)"))
+        assertTrue("no Stop by assumption", !sheet.contains("syncAction(stopping"))
+        assertTrue(body(sheet, "syncAction").contains("HudhudVoiceMode.showsStop(look.shown)"))
+        assertTrue(body(sheet, "hearMyself").contains("refresh(byTap = !again)"))
+        val r = body(sheet, "refresh")
+        assertTrue(r.contains("HudhudVoiceMode.showAtOnce(byTap, want, conversing)") && r.contains("micBusy = ears.listening || boxUp"))
     }
 
     @Test fun `the ears follow the table for words before ready, the ready wait and the report`() {
@@ -95,7 +103,7 @@ class HudhudMicSheetSourceTest {
         val listen = body(ears, "listen")
         assertTrue(listen.contains("main.postDelayed(wait, HudhudListen.READY_WAIT_MS)"))
         assertTrue(listen.contains("HudhudListen.readyWaitOver(state)"))
-        assertTrue(listen.indexOf("r.startListening(intent)") < listen.indexOf("READY_WAIT_MS"))
+        assertTrue(listen.indexOf("r.startListening(request)") in 0 until listen.indexOf("READY_WAIT_MS"))
         for (f in listOf("drop", "cancel", "heardWords", "nothing", "failed")) assertTrue("$f ends the ready wait", body(ears, f).contains("stopReadyWait()"))
         val ready = listen.substring(listen.indexOf("override fun onReadyForSpeech"))
         assertTrue("onReadyForSpeech ends the ready wait", ready.substring(0, ready.indexOf("override fun onBeginningOfSpeech")).contains("stopReadyWait()"))

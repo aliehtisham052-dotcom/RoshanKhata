@@ -185,4 +185,8 @@
     <color name="hudhud_verse_bg">#262A22</color>
     <color name="hudhud_tab_line">#3FA876</color>
     <color name="hudhud_verse_line">#B08D2E</color>
+    <!-- Hudhud's voice indicator by night: light enough to read on the dark sheet (#191D1B). -->
+    <color name="hudhud_voice_listen">#3FA876</color>
+    <color name="hudhud_voice_think">#E5BE55</color>
+    <color name="hudhud_voice_speak">#7FD1A3</color>
 </resources>

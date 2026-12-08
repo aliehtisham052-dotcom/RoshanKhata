@@ -227,7 +227,8 @@ object VoiceQuestion {
     // is, except six months. These are the words that name a unit when a count stands before them, with the plurals and the
     // oblique forms the windows' own lists leave out. Said alone ("is mahine") they count nothing, and they are not in [ALL],
     // so no customer loses a word of his name to them.
-    private val UNIT_DAY = listOf("din", "dino", "dinon", "days", "day", "hari", "دن", "دنوں", "روز", "दिन", "दिनों", "দিন",
+    // "roz" and "रोज़" (BC-829): "2 roz pehle" is two days ago, as Urdu's "روز" already was; a count is needed before it.
+    private val UNIT_DAY = listOf("din", "dino", "dinon", "days", "day", "hari", "دن", "دنوں", "روز", "roz", "रोज़", "दिन", "दिनों", "দিন",
         "يوم", "ايام", "أيام", "يوما", "ڏينهن")
     private val UNIT_WEEK = WEEK + listOf("hafton", "ہفتوں", "हफ्तों", "أسابيع", "اسابيع", "هفتن")
     private val UNIT_MONTH = MONTH + listOf("mahinon", "mahino", "مہینوں", "महीनों", "أشهر", "اشهر", "شهور", "مهينن")
@@ -707,7 +708,22 @@ object VoiceQuestion {
     fun entryDay(heard: String, isName: (String) -> Boolean = { false }): Dated? {
         if (saysFuture(heard)) return null
         dateFound(heard, isName)?.dated?.let { d -> return if (d.day == null && d.daysBack == null && d.weekday == null) null else d }
+        // "3 din pehle", "do hafte pehle", "3 days ago", "۳ دن پہلے", "3 दिन पहले" (BC-829): that many days back, as "kal" is one. Months and
+        // years ago name no one day: the form opens on now (the count is still no amount, VoiceEntry.withoutTimeCounts).
+        daysAgo(heard)?.let { return Dated(daysBack = it) }
         return if (windowOf(heard) == Window.YESTERDAY) Dated(daysBack = 1) else null
+    }
+
+    /** The days back one "N din / N hafte … pehle" of [heard] says ([countedSpans] with its "ago"), up to a year; null for none or several. */
+    internal fun daysAgo(heard: String): Int? {
+        val ago = countedSpans(heard).filter { it.ago && !it.n.isNaN() }
+        val one = ago.singleOrNull() ?: return null
+        val days = when (one.unit) {
+            SpanUnit.DAY -> one.n
+            SpanUnit.WEEK -> one.n * 7
+            else -> return null
+        }
+        return days.toInt().takeIf { days == Math.floor(days) && it in 1..366 }
     }
 
     /**

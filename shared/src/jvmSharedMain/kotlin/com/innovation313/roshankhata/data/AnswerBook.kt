@@ -994,7 +994,8 @@ object AnswerBook {
                 Mood.CALM,
                 label = p.name,
                 figure = figure,
-                lines = said + context.getString(if (ask.priced) W.hudhud_entry_check else W.hudhud_entry_no_amount),
+                // A price of each one said is not "no price said" (BC-825): the card asks for the total in its own words.
+                lines = said + context.getString(entryLine(ask)),
                 openParty = p.id,
                 // The day the sentence said ("kal", "12/11"), never in the future (16 Nov 2026).
                 openWith = entryForm(ask.amount, ask.isGiven, ask.day?.let { Hudhud.entryTime(it) }, ask.goods),
@@ -1066,6 +1067,13 @@ object AnswerBook {
 
     /** Customers offered for each of two entries whose words name nobody surely. */
     private const val TWO_PICK = 3
+
+    /** The card's last line for one entry: check and save; no price said, type it; a price of each one said, type the total (BC-825). */
+    internal fun entryLine(ask: Hudhud.Ask.Entry): String = when {
+        ask.priced -> W.hudhud_entry_check
+        ask.rate -> W.hudhud_entry_rate_said
+        else -> W.hudhud_entry_no_amount
+    }
 
     fun entryForm(amount: Double, isGiven: Boolean, time: Long? = null, note: String? = null): OpenWith =
         OpenWith.EntryForm(amount, isGiven, time, note)
@@ -1169,7 +1177,8 @@ object AnswerBook {
         // Neither read is caught (stage 7, F2): a bell that failed to compute is not "nothing is waiting", and a failed list of whom
         // to remind is not "nobody". The platform tells the failure instead.
         val collect = if (context.viewer()) null else Automations.collect(dao, context.remindedToday(now), now, radar = radar)
-        val alerts = context.alerts(dao).filter { it.kind != AnswerAlert.Kind.UPDATED }
+        // The cash flow's gap ("the week of 12 Dec is short by Rs 164,000") is the shop's money: only with REPORTS (D46, BC-828).
+        val alerts = context.alerts(dao).filter { it.kind != AnswerAlert.Kind.UPDATED && (it.kind != AnswerAlert.Kind.CASHFLOW || AnswerGate.reports()) }
         val remind = collect?.count ?: 0
         // What needs the owner today beyond the bell (25 Nov 2026, plan H5): a promised payment due, a shelf running out; two at most.
         val advice = AnswerAdvisor.needsToday(context, dao, parties, now)
@@ -1285,6 +1294,11 @@ object AnswerBook {
         if (found.isEmpty()) return unknown(context)
         if (found.size == 1) {
             val p = found.first()
+            // A supplier's balance is the shop's payable, a shop figure (BC-828, as BC-814): only with REPORTS. A customer asked by
+            // name is told to everyone who may open the sheet (D46: the asked customer's balance, needed to collect).
+            if (!balanceShown(p)) {
+                return AnswerCard(Mood.CALM, label = p.name, lines = listOf(context.getString(W.hudhud_owner_only)), openParty = p.id)
+            }
             return AnswerCard(
                 Mood.CALM,
                 label = p.name,
@@ -1296,6 +1310,12 @@ object AnswerBook {
         }
         return pick(context, found)
     }
+
+    /**
+     * Whether one asked man's balance may be told (D46, BC-828): a customer's to everyone who may open the sheet; a supplier's (what the
+     * shop owes him, its payable) only with REPORTS, as the supplier picker's rows (BC-814).
+     */
+    internal fun balanceShown(p: PartyWithBalance): Boolean = p.isCustomer || AnswerGate.reports()
 
     /** Which way a balance runs, in the Khata list's own words. */
     internal fun side(context: AnswerEnv, balance: Double): String = context.getString(

@@ -1324,6 +1324,7 @@
     <string name="hudhud_fill_entry">Isi catatan</string>
     <string name="hudhud_entry_check">Formulir terbuka sudah terisi. Periksa lalu tekan Simpan.</string>
     <string name="hudhud_entry_no_amount">Harga tidak disebut, jadi jumlahnya dibiarkan kosong: formulir akan memintanya. Ketik, periksa lalu tekan Simpan.</string>
+    <string name="hudhud_entry_rate_said">Harga per satuan disebut, bukan totalnya, jadi jumlahnya dibiarkan kosong: ketik totalnya, periksa lalu tekan Simpan.</string>
     <string name="hudhud_radar_customers">Radar Pembayaran hanya untuk pelanggan.</string>
     <string name="hudhud_likely_none">Hari ini tidak ada pelanggan di hari bayar biasanya.</string>
     <string name="hudhud_radar_see">Alasannya ada di layar.</string>
@@ -4559,6 +4560,8 @@
     <string name="hudhud_mic_busy">Maaf, mikrofon sedang dipakai hal lain. Silakan coba lagi sebentar lagi.</string>
     <string name="hudhud_mic_allow">Izinkan mikrofon</string>
     <string name="hudhud_stop_listening">Berhenti mendengar</string>
+    <string name="hudhud_vm_tap_stop">Ketuk untuk berhenti</string>
+    <string name="hudhud_vm_tap_talk">Ketuk untuk bicara</string>
     <string name="hudhud_send">Kirim</string>
     <string name="hudhud_conversation_wait">Saya di sini — ketuk mikrofon kalau Anda ingin bicara lagi.</string>
     <string name="hudhud_voice_failed">Suara ponsel tidak terputar kali ini. Ketuk Dengar lagi.</string>

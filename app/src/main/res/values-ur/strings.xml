@@ -1306,6 +1306,7 @@
     <string name="hudhud_fill_entry">اندراج بھریں</string>
     <string name="hudhud_entry_check">فارم بھرا ہوا کھلے گا۔ دیکھ کر محفوظ کریں دبائیں۔</string>
     <string name="hudhud_entry_no_amount">قیمت نہیں بتائی گئی، اس لیے رقم خالی ہے: فارم اسے پوچھے گا۔ رقم لکھیں، دیکھ کر محفوظ کریں دبائیں۔</string>
+    <string name="hudhud_entry_rate_said">ہر ایک کی قیمت بتائی گئی، کل رقم نہیں، اس لیے رقم خالی ہے: کل رقم لکھیں، دیکھ کر محفوظ کریں دبائیں۔</string>
     <string name="hudhud_radar_customers">پیمنٹ ریڈار صرف گاہکوں کے لیے ہے۔</string>
     <string name="hudhud_likely_none">آج کوئی گاہک اپنی عام ادائیگی کے دنوں میں نہیں۔</string>
     <string name="hudhud_radar_see">وجوہات اسکرین پر ہیں۔</string>
@@ -4585,6 +4586,8 @@
     <string name="hudhud_mic_busy">معاف کیجیے، مائیک کسی اور کام میں ہے۔ براہِ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
     <string name="hudhud_mic_allow">مائیک کی اجازت دیں</string>
     <string name="hudhud_stop_listening">سننا بند کریں</string>
+    <string name="hudhud_vm_tap_stop">روکنے کے لیے ٹیپ کریں</string>
+    <string name="hudhud_vm_tap_talk">بیچ میں بولنے کے لیے ٹیپ کریں</string>
     <string name="hudhud_send">بھیجیں</string>
     <string name="hudhud_conversation_wait">میں یہیں ہوں — دوبارہ بات کرنی ہو تو مائیکروفون دبائیں۔</string>
     <string name="hudhud_voice_failed">اس دفعہ فون کی آواز نہیں چلی۔ دوبارہ سنیں دبائیں۔</string>

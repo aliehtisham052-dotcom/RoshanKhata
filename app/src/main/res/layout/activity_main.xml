@@ -764,7 +764,8 @@
                 android:background="@drawable/bg_hudhud_mic"
                 android:contentDescription="@string/vq_ask"
                 android:scaleType="center"
-                android:src="@drawable/ic_mic" />
+                android:src="@drawable/ic_mic"
+                android:stateListAnimator="@animator/hudhud_mic_press" />
         </LinearLayout>
 
         <!--

@@ -453,4 +453,10 @@
          mid tone at night (a line carries no words); a text colour is never borrowed for them (lesson 60). -->
     <color name="hudhud_tab_line">#1B5E3A</color>
     <color name="hudhud_verse_line">#8A6A15</color>
+    <!-- Hudhud's voice indicator (8 Dec 2026, HudhudVoiceRing): listening green, thinking the crest's gold, speaking a
+         lighter green; and the round button's press wash. -->
+    <color name="hudhud_voice_listen">#1B5E3A</color>
+    <color name="hudhud_voice_think">#8A6A15</color>
+    <color name="hudhud_voice_speak">#2E7D4F</color>
+    <color name="hudhud_mic_ripple">#40FFFFFF</color>
 </resources>

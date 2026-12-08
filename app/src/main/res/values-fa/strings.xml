@@ -1334,6 +1334,7 @@
     <string name="hudhud_fill_entry">تکمیل ثبت</string>
     <string name="hudhud_entry_check">فرم پرشده باز می‌شود. آن را بررسی کنید و ذخیره را بزنید.</string>
     <string name="hudhud_entry_no_amount">قیمتی گفته نشد، پس مبلغ خالی مانده است: فرم آن را می‌پرسد. آن را بنویسید، بررسی کنید و ذخیره را بزنید.</string>
+    <string name="hudhud_entry_rate_said">قیمت هر واحد گفته شد، نه جمع کل، پس مبلغ خالی مانده است: جمع کل را بنویسید، بررسی کنید و ذخیره را بزنید.</string>
     <string name="hudhud_radar_customers">رادار پرداخت فقط برای مشتریان است.</string>
     <string name="hudhud_likely_none">امروز هیچ مشتری در روزهای معمول پرداختش نیست.</string>
     <string name="hudhud_radar_see">دلیل‌ها روی صفحه است.</string>
@@ -4613,6 +4614,8 @@
     <string name="hudhud_mic_busy">ببخشید، میکروفون مشغول کار دیگری است. لطفاً کمی بعد دوباره امتحان کنید.</string>
     <string name="hudhud_mic_allow">اجازه میکروفون</string>
     <string name="hudhud_stop_listening">توقف شنیدن</string>
+    <string name="hudhud_vm_tap_stop">برای توقف ضربه بزنید</string>
+    <string name="hudhud_vm_tap_talk">برای صحبت ضربه بزنید</string>
     <string name="hudhud_send">ارسال</string>
     <string name="hudhud_conversation_wait">من همین‌جا هستم — هر وقت خواستید دوباره صحبت کنیم، میکروفون را بزنید.</string>
     <string name="hudhud_voice_failed">این بار صدای گوشی پخش نشد. «دوباره بشنوید» را بزنید.</string>

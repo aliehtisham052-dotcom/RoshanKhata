@@ -22,26 +22,33 @@ class HudhudMicFlowTest {
     // ------------------------------------------------------------------------------- one tap = one recogniser session
 
     /**
-     * The owner's complaint replayed: a recogniser that gives up on silence after ~1.6 s, tapped once. Each start is a new
-     * session (the phone's mic mark). With the 4 Dec budget (2 silent restarts) this made three sessions in five seconds.
+     * The owner's 7 Dec complaint replayed against the 8 Dec voice conversation: a recogniser that gives up on silence, tapped
+     * once. 7 Dec made it one session (the restarts showed as the microphone switching); then the listening ended after the
+     * recogniser's two or three seconds. Now the restarts are invisible on the sheet (one "listening", one outcome:
+     * the table's LISTENING + CARRY stays LISTENING), bounded, at least MIN_SILENT_SESSION_MS apart, and never for a
+     * recogniser that gives up at once — three sessions at most, however the phone behaves.
      */
-    @Test fun `one tap with nothing said is one recogniser session, however early the recogniser gives up`() {
-        for (givesUpAfter in listOf(800L, 1_600L, 2_500L, 4_000L, 6_000L)) {
+    @Test fun `one tap with nothing said is at most three recogniser sessions, never quick ones, all one listening`() {
+        val expected = mapOf(800L to 1, 1_600L to 3, 2_500L to 3, 4_000L to 3, 6_000L to 2)
+        for ((givesUpAfter, want) in expected) {
             var sessions = 1
             var restarts = 0
             var now = 0L
             val opened = 0L
+            var state = HudhudListen.next(HudhudListen.next(MicState.IDLE, MicEvent.ARM)!!, MicEvent.OPENED)!!
             while (true) {
                 now += givesUpAfter
                 if (now - opened >= HudhudListen.NOTHING_MS) break
-                if (!HudhudListen.listenOnAfterSilence(now - opened, restarts)) break
+                if (!HudhudVoiceMode.silentRearm(now - opened, givesUpAfter, restarts)) break
                 restarts++
                 sessions++
+                state = HudhudListen.next(state, MicEvent.CARRY)!!
+                now += HudhudVoiceMode.REARM_GAP_MS
             }
-            assertEquals("recogniser ending after $givesUpAfter ms", 1, sessions)
+            assertEquals("recogniser ending after $givesUpAfter ms", want, sessions)
+            assertEquals(MicState.LISTENING, state)
         }
-        assertEquals(0, HudhudListen.SILENT_RESTARTS)
-        for (since in 0L..HudhudListen.NOTHING_MS step 250L) assertFalse(HudhudListen.listenOnAfterSilence(since, 0))
+        assertEquals(2, HudhudListen.SILENT_RESTARTS)
     }
 
     @Test fun `the one carry-on is only for words that plainly go on, and only once`() {
@@ -69,6 +76,8 @@ class HudhudMicFlowTest {
             (MicState.ARMING to MicEvent.FAILED) to MicState.DONE,
             (MicState.ARMING to MicEvent.CANCEL) to MicState.DONE,
             (MicState.LISTENING to MicEvent.WORDS) to MicState.HEARING,
+            // 8 Dec 2026: a silent session re-opened within the turn (HudhudVoiceMode.afterSessionEnd).
+            (MicState.LISTENING to MicEvent.CARRY) to MicState.LISTENING,
             (MicState.LISTENING to MicEvent.CLOSE) to MicState.CLOSING,
             (MicState.LISTENING to MicEvent.HEARD) to MicState.DONE,
             (MicState.LISTENING to MicEvent.NOTHING) to MicState.DONE,
@@ -180,7 +189,8 @@ class HudhudMicFlowTest {
     @Test fun `words heard can never end as nothing heard, and a closed microphone never carries on`() {
         assertNull(HudhudListen.next(MicState.HEARING, MicEvent.NOTHING))
         assertNull(HudhudListen.next(MicState.CLOSING, MicEvent.CARRY))
-        assertNull(HudhudListen.next(MicState.LISTENING, MicEvent.CARRY))
+        // 8 Dec 2026: a silent session opened again within the turn is the same listening (it was refused on 7 Dec).
+        assertEquals(MicState.LISTENING, HudhudListen.next(MicState.LISTENING, MicEvent.CARRY))
     }
 
     @Test fun `a stop means something only while the microphone is in use`() {
@@ -283,9 +293,9 @@ class HudhudMicFlowTest {
 
     // ------------------------------------------------------------------------------- the mic report
 
-    @Test fun `the mic report keeps the last thirty events, timed from the tap, with the session`() {
+    @Test fun `the mic report keeps the last sixty events, timed from the tap, with the session`() {
         val log = HudhudListen.MicLog()
-        assertEquals(30, log.capacity)
+        assertEquals(60, log.capacity)
         log.tap(1_000)
         val s1 = log.newSession()
         log.note(1_200, HudhudListen.MicNote.MIC_START)
@@ -296,11 +306,11 @@ class HudhudMicFlowTest {
         assertEquals(listOf(0L, 200L, 450L, 2_000L), rows.map { it.sinceTap })
         assertEquals(7, rows.last().code)
         assertEquals(1, rows.last().session)
-        repeat(40) { log.note(4_000L + it, HudhudListen.MicNote.FIRST_WORDS) }
-        assertEquals(30, log.rows().size)
-        assertEquals(3_000L + 39, log.rows().last().sinceTap)
+        repeat(80) { log.note(4_000L + it, HudhudListen.MicNote.FIRST_WORDS) }
+        assertEquals(60, log.rows().size)
+        assertEquals(3_000L + 79, log.rows().last().sinceTap)
         val text = log.text()
-        assertEquals(31, text.trimEnd().lines().size)
+        assertEquals(61, text.trimEnd().lines().size)
         assertTrue(text.startsWith("ms\t#\tevent\tcode\n"))
         log.clear()
         assertTrue(log.rows().isEmpty())

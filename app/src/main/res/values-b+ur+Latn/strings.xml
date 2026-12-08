@@ -1306,6 +1306,7 @@
     <string name="hudhud_fill_entry">Entry bharein</string>
     <string name="hudhud_entry_check">Form bhara hua khulega. Dekh kar Mehfooz Karein dabayein.</string>
     <string name="hudhud_entry_no_amount">Qeemat nahi batayi gayi, is liye raqam khaali hai: form usay poochhega. Raqam likhein, dekh kar Mehfooz Karein dabayein.</string>
+    <string name="hudhud_entry_rate_said">Har ek ki qeemat batayi gayi, kul raqam nahi, is liye raqam khaali hai: kul raqam likhein, dekh kar Mehfooz Karein dabayein.</string>
     <string name="hudhud_radar_customers">Payment Radar sirf gahakon ke liye hai.</string>
     <string name="hudhud_likely_none">Aaj koi gahak apne aam adaigi ke dinon mein nahi.</string>
     <string name="hudhud_radar_see">Wajoohat screen par hain.</string>
@@ -4585,6 +4586,8 @@
     <string name="hudhud_mic_busy">Maaf kijiye, mic kisi aur kaam mein hai. Thori der baad dobara koshish kijiye.</string>
     <string name="hudhud_mic_allow">Mic ki ijazat dein</string>
     <string name="hudhud_stop_listening">Sunna band karein</string>
+    <string name="hudhud_vm_tap_stop">Tap karke rokein</string>
+    <string name="hudhud_vm_tap_talk">Tap karke beech mein bolein</string>
     <string name="hudhud_send">Bhejein</string>
     <string name="hudhud_conversation_wait">Main yahin hoon — dobara baat karni ho to microphone dabayein.</string>
     <string name="hudhud_voice_failed">Is dafa phone ki awaaz nahi chali. Dobara sunein dabayein.</string>

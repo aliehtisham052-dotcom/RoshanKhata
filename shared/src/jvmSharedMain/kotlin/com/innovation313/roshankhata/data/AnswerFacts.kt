@@ -103,7 +103,10 @@ object AnswerFacts {
         val p = found.first()
         val party = dao.getParty(p.id)
         val name = p.name
-        val balance = line(c.getString(W.hudhud_l_balance), AnswerBook.money(abs(p.balance)) + " · " + AnswerBook.side(c, p.balance))
+        // A supplier's balance only with REPORTS (BC-828, D46): his other facts as before, without that line.
+        val balance = if (AnswerBook.balanceShown(p)) {
+            line(c.getString(W.hudhud_l_balance), AnswerBook.money(abs(p.balance)) + " · " + AnswerBook.side(c, p.balance))
+        } else null
         return when (facet) {
             Hudhud.Facet.PHONE -> {
                 val phone = party?.phone?.takeIf { it.isNotBlank() }
@@ -135,7 +138,7 @@ object AnswerFacts {
                 // A customer pays with an "I got"; the shop pays a supplier with an "I gave".
                 val last = points.filter { it.isGiven != p.isCustomer }.maxByOrNull { it.timestamp }
                 if (last == null) {
-                    AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_no_payment), balance), openParty = p.id)
+                    AnswerCard(Mood.CALM, label = name, lines = listOfNotNull(c.getString(W.hudhud_no_payment), balance), openParty = p.id)
                 } else {
                     val at = whenOf(c, last.timestamp)
                     // How it came and its reference, when the entry holds them (15 Nov 2026); an unrecorded way is not cash.
@@ -236,19 +239,19 @@ object AnswerFacts {
             Hudhud.Facet.LIMIT -> {
                 val limit = party?.creditLimit?.takeIf { it > 0.0 }
                 if (limit == null) {
-                    AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_limit_none), balance), openParty = p.id)
+                    AnswerCard(Mood.CALM, label = name, lines = listOfNotNull(c.getString(W.hudhud_limit_none), balance), openParty = p.id)
                 } else {
                     val used = if (p.balance > 0) Format.percent(p.balance / limit * 100.0) + "%" else "0%"
                     val over = p.balance > limit
                     AnswerCard(if (over) Mood.CARE else Mood.CALM, label = name, figure = AnswerBook.money(limit),
-                        lines = listOf(c.getString(W.credit_limit), balance, line(c, W.hudhud_l_limit_used, used)),
+                        lines = listOfNotNull(c.getString(W.credit_limit), balance, line(c, W.hudhud_l_limit_used, used)),
                         openParty = p.id, money = true)
                 }
             }
             Hudhud.Facet.PROMISE -> {
                 val day = party?.harvestPromise
                 if (day == null) {
-                    AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_promise_none), balance), openParty = p.id)
+                    AnswerCard(Mood.CALM, label = name, lines = listOfNotNull(c.getString(W.hudhud_promise_none), balance), openParty = p.id)
                 } else {
                     val passed = DayMath.startOfDay(day) < DayMath.startOfDay(c.now()) && Money.isPositive(p.balance)
                     AnswerCard(if (passed) Mood.CARE else Mood.CALM, label = name, figure = Format.dateOnly(day),

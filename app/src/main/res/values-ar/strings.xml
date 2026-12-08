@@ -1394,6 +1394,7 @@
     <string name="hudhud_fill_entry">املأ القيد</string>
     <string name="hudhud_entry_check">سيُفتح النموذج معبأً. راجعه ثم اضغط حفظ.</string>
     <string name="hudhud_entry_no_amount">لم يُذكر السعر، لذا تُرك المبلغ فارغًا: سيطلبه النموذج. اكتبه وراجعه ثم اضغط حفظ.</string>
+    <string name="hudhud_entry_rate_said">ذُكر سعر الواحدة لا المجموع، لذا تُرك المبلغ فارغًا: اكتب المجموع وراجعه ثم اضغط حفظ.</string>
     <string name="hudhud_radar_customers">رادار الدفع للعملاء فقط.</string>
     <string name="hudhud_likely_none">لا يوجد اليوم عميل في أيام سداده المعتادة.</string>
     <string name="hudhud_radar_see">الأسباب على الشاشة.</string>
@@ -4882,6 +4883,8 @@
     <string name="hudhud_mic_busy">عذرًا، الميكروفون مشغول بشيء آخر. حاول مرة أخرى بعد قليل من فضلك.</string>
     <string name="hudhud_mic_allow">السماح بالميكروفون</string>
     <string name="hudhud_stop_listening">إيقاف الاستماع</string>
+    <string name="hudhud_vm_tap_stop">انقر للإيقاف</string>
+    <string name="hudhud_vm_tap_talk">انقر للتحدث</string>
     <string name="hudhud_send">إرسال</string>
     <string name="hudhud_conversation_wait">أنا هنا — اضغط على الميكروفون عندما تريد أن نتحدث مجددًا.</string>
     <string name="hudhud_voice_failed">لم يعمل صوت الهاتف هذه المرة. اضغط استمع مرة أخرى.</string>

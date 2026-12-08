@@ -308,6 +308,32 @@ class HudhudRolesTableTest {
         assertEquals("a card that lists people with their balances, asking no gate (list it in HudhudRolesTable.LISTS)", emptyList<String>(), bad)
     }
 
+    // ------------------------------------------------------------------------------------------------ BC-828: shop figures
+
+    @Test
+    fun aSuppliersBalanceAndTheCashFlowGapAreToldOnlyWithReports() {
+        // One asked man's balance: a customer's to all (D46), a supplier's (the shop's payable) only with REPORTS, as BC-814's picker.
+        val gate = body("AnswerBook.kt", "balanceShown")
+        assertTrue("balanceShown: a customer, or REPORTS", "p.isCustomer || AnswerGate.reports()" in gate)
+        for ((file, fn) in HudhudRolesTable.SUPPLIER_BALANCE) {
+            val b = body(file, fn)
+            assertTrue("$file:$fn tells a balance without asking balanceShown", "balanceShown(p)" in b)
+        }
+        // named(): the one man's figure comes only after the check, which refuses a supplier's without REPORTS.
+        val named = body("AnswerBook.kt", "named")
+        val check = named.indexOf("if (!balanceShown(p))")
+        assertTrue("named() must refuse a supplier's balance first", check >= 0 && check < named.indexOf("figure = money(abs(p.balance))"))
+        assertTrue("the refusal says who may see it", named.substring(check).substringBefore("figure =").contains("W.hudhud_owner_only"))
+        // person(): the balance line is null without the gate, and every facet's lines leave a null out.
+        val person = body("AnswerFacts.kt", "person")
+        assertTrue("person's balance line asks balanceShown", Regex("""val balance = if \(AnswerBook\.balanceShown\(p\)\)""").containsMatchIn(person))
+        assertFalse("a facet's lines put the balance in listOf (a null would show)", Regex("""listOf\([^\n]*\bbalance\b""").containsMatchIn(person))
+        // The bell's cash-flow gap is the shop's money: today() keeps it only with REPORTS.
+        val today = body("AnswerBook.kt", "today")
+        assertTrue("today() drops the cash-flow gap without REPORTS",
+            "(it.kind != AnswerAlert.Kind.CASHFLOW || AnswerGate.reports())" in today)
+    }
+
     // ------------------------------------------------------------------------------------------------ the frozen lists
 
     /** The answer functions that return a card and ask no gate, by file: each is a dispatcher or tells nothing private. */

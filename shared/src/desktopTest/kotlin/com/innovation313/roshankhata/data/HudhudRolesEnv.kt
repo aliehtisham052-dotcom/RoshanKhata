@@ -16,12 +16,14 @@ internal class HudhudRolesEnv(
     private val clock: Long,
     private val viewer: Boolean,
     override val locale: Locale = Locale.US,
-    private val owner: HudhudRolesProfile = HudhudRolesProfile()
+    private val owner: HudhudRolesProfile = HudhudRolesProfile(),
+    /** The bell's rows this env reports (BC-828: the cash-flow gap is the shop's money); none by default. */
+    private val bell: List<AnswerAlert> = emptyList()
 ) : AnswerEnv {
 
     override val words: Words = desktopWords(locale)
     override fun now(): Long = clock
-    override fun inLanguage(locale: Locale): AnswerEnv = HudhudRolesEnv(clock, viewer, locale, owner)
+    override fun inLanguage(locale: Locale): AnswerEnv = HudhudRolesEnv(clock, viewer, locale, owner, bell)
 
     private var name: String? = null
     private var privacy = true
@@ -48,7 +50,7 @@ internal class HudhudRolesEnv(
     override fun lastBackupAt(): Long = clock - 60 * 60_000L
     override fun otherPhoneAt(): Long = 0L
     override fun backupFailedAt(): Long = 0L
-    override suspend fun alerts(dao: KhataDao): List<AnswerAlert> = emptyList()
+    override suspend fun alerts(dao: KhataDao): List<AnswerAlert> = bell
     override fun remindedToday(now: Long): Set<Long> = emptySet()
     override suspend fun radarShopDays(dao: KhataDao): Int? = null
     override fun radarReasons(reading: PaymentRadar.Reading, promise: Long?, tone: Int): String = ""

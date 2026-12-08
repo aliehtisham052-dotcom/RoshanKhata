@@ -394,16 +394,18 @@ object VoiceEntry {
      *   "Bill 500 ka" is still 500: after a document's word alone, the only figure of the sentence followed by "ka / of" is the
      *   bill's sum.
      * - a count of goods (BC-808, 8 Dec 2026): "Ali Raza ne 2 bori urea li" was an entry of Rs 2 and "urea 20 bori Ali Raza ko di"
-     *   Rs 20. A figure before a unit of goods ([GOODS_UNITS]: bori, bag, kg, litre, packet, bottle, dabba, carton, maund, in the
-     *   three scripts), or joined to it ("20bori"), is how much was taken, and a figure before "ki / per / fi" and a unit ("4500 ki
-     *   bori") is a rate, never the sum: "2 bori urea 9000 ki" is 9,000, and with no other figure there is no amount at all (the form
-     *   asks for it; a price is never made up from a count).
+     *   Rs 20. A figure before a unit of goods ([GOODS_UNITS]: bori, bag, kg, gram, ml, litre, piece, dozen, box, thaila, packet,
+     *   bottle, dabba, carton, maund, acre…, in the three scripts; a tin and a "man" only in their place, BC-822, BC-826), or joined
+     *   to it ("20bori"), is how much was taken. A price of each one ("4500 ki bori" with a count said, "500 each", "500 ki har ek",
+     *   "bori 4500 ki 3", BC-824) is never the sum: "2 bori urea 9000 ki" is 9,000, and with no other figure there is no amount at
+     *   all (the form asks for it; a price is never multiplied out of a count). With no count said, "9000 ki bori" is the price of
+     *   the one bag, which is the amount (BC-825). [goodsReading] reads them all.
      *
      * Figures are only blanked (a space), never moved, so the amount reader reads the rest as before. All numbers in tests are
      * invented (lesson 80).
      */
     internal fun withoutOtherNumbers(text: String): String {
-        var t = withoutGoodsCounts(text)
+        var t = withoutTimeCounts(withoutGoodsCounts(text))
         for (rx in PHONE_LIKE) t = rx.replace(t) { m -> " ".repeat(m.value.length) }
         t = SERIES.replace(t) { m -> " ".repeat(m.value.length) }
         // The word for "number" goes with its figure: Roman Urdu's "no" is also nine ("no sau"), and "receipt no 77" read Rs 9.
@@ -446,27 +448,108 @@ object VoiceEntry {
     )
 
     /**
-     * Units of goods (BC-812, BC-808): a figure before one is a count of goods, never money. ONE list for every reader that asks —
-     * the amount ([withoutGoodsCounts], the Khata microphone and Hudhud alike) and Hudhud's stock and goods readers
-     * (`Hudhud.unitQuantity`). A unit counts only after a figure or a number word ("2 bori", "do bori"). Roman "tin" is left out: it
-     * is also "three" ("3000 tin din pehle").
+     * Units of goods (BC-812, BC-808, BC-822): a figure before one is a count of goods, never money. ONE list for every reader that
+     * asks — the amount ([withoutGoodsCounts], the Khata microphone and Hudhud alike), Hudhud's stock reader (`Hudhud.unitQuantity`)
+     * and the goods kept for the form's note ([goodsSaid]): [goodsReading] reads them all. A unit counts only after a figure or a
+     * number word ("2 bori", "do bori"). Weights, volumes, pieces, sacks, dozens and the area a spray is for ("5 acre ki dawai") are
+     * all here, in the three scripts. Two units that are also everyday words are counted only in their place: [TIN_UNITS] and
+     * [MAN_UNITS].
      */
     internal val GOODS_UNITS: List<String> = listOf(
-        "bori", "bora", "boriyan", "boriya", "bore", "bag", "bags", "katta", "kattay", "kattey", "carton", "cartons", "cartoon", "peti",
-        "petiyan", "dabba", "dabbe", "dibba", "dibbe", "botal", "botlen", "bottle", "bottles", "litre", "litres", "liter", "liters", "ltr", "kg",
-        "kgs", "kilo", "kilogram", "packet", "packets", "pack", "drum", "ton", "maund", "mann", "bundle",
-        "بوری", "بوریاں", "بورے", "بیگ", "کٹا", "کارٹن", "پیٹی", "ڈبہ", "ڈبے", "ڈبا", "بوتل", "بوتلیں", "لیٹر", "کلو", "پیکٹ", "ڈرم", "ٹن", "من",
-        "बोरी", "बोरियां", "बोरियाँ", "बोरे", "बैग", "कट्टा", "कार्टन", "पेटी", "डब्बा", "डब्बे", "डिब्बा", "डिब्बे", "बोतल", "बोतलें", "लीटर",
-        "लिटर", "किलो", "पैकेट", "ड्रम", "टन", "मन"
+        "bori", "bora", "boray", "borey", "boriyan", "boriya", "bore", "bag", "bags", "katta", "kattay", "kattey", "carton", "cartons",
+        "cartoon", "peti", "petiyan", "dabba", "dabbe", "dibba", "dibbe", "dabbi", "dibbi", "botal", "botlen", "bottle", "bottles", "litre",
+        "litres", "liter", "liters", "ltr", "ml", "kg", "kgs", "kilo", "kilogram", "gram", "grams", "gm", "gms", "g", "packet", "packets",
+        "pack", "drum", "ton", "maund", "bundle", "piece", "pieces", "pcs", "pc", "nag", "adad", "darjan", "darjen", "dozen", "box",
+        "boxes", "thaila", "thaile", "thailay", "thailey", "thaili", "gallon", "gallons", "ser", "acre", "acres", "ekar", "killa", "kille",
+        "killay", "kanal",
+        "بوری", "بوریاں", "بورے", "بورا", "بیگ", "کٹا", "کارٹن", "پیٹی", "ڈبہ", "ڈبے", "ڈبا", "ڈبی", "بوتل", "بوتلیں", "لیٹر", "کلو",
+        "گرام", "پیکٹ", "ڈرم", "پیس", "عدد", "درجن", "باکس", "تھیلا", "تھیلے", "تھیلی", "گیلن", "سیر", "ایکڑ",
+        "बोरी", "बोरियां", "बोरियाँ", "बोरे", "बोरा", "बैग", "कट्टा", "कार्टन", "पेटी", "डब्बा", "डब्बे", "डिब्बा", "डिब्बे", "बोतल", "बोतलें",
+        "लीटर", "लिटर", "मिलीलीटर", "किलो", "ग्राम", "पैकेट", "ड्रम", "टन", "पीस", "नग", "दर्जन", "बॉक्स", "थैला", "थैले", "थैली", "गैलन",
+        "सेर", "एकड़"
     )
 
-    private val UNIT_KEYS: Set<String> by lazy { GOODS_UNITS.map { VoiceQuestion.normalise(it) }.toSet() }
+    /**
+     * A tin of ghee or oil (BC-822): Roman "tin" is also "three" ("3000 tin din pehle" is Rs 3,000, three days ago), so a tin is a
+     * unit only straight after a figure and with no time word or number word after it ("20 tin ghee", "2 tin 5000 ka"). Urdu's
+     * "ٹن" and "ٹین" and Hindi's "टिन" and "टीन" are held the same way.
+     */
+    internal val TIN_UNITS: List<String> = listOf("tin", "ٹن", "ٹین", "टिन", "टीन")
 
-    /** Whether the word [w] (as said, any script) is a unit of goods ([GOODS_UNITS]). */
+    /**
+     * A maund said as "man" (BC-826): Roman "man" and "mann", Urdu "من" and Hindi "मन" are also the heart ("500 mann se diye",
+     * willingly), so they are a unit only when a goods word ([GOODS_NOUNS]) or a price follows ("2 man gandum", "2 mann 4000 ka"), or
+     * the verb of the goods moving straight after ([MAN_VERBS]: "2 mann diye" — never Rs 2; "mann se diye" has its "se" between).
+     */
+    internal val MAN_UNITS: List<String> = listOf("man", "mann", "من", "मन")
+
+    /** The verbs of goods given, taken, sent or come, straight after a maund ([MAN_UNITS]). */
+    private val MAN_VERBS: List<String> = listOf(
+        "diye", "diya", "di", "dia", "dye", "liye", "liya", "li", "lia", "bheja", "bheje", "bheji", "aaya", "aaye", "aayi", "aya", "aye",
+        "ayi", "becha", "beche", "bechi",
+        "دیے", "دیئے", "دیا", "دی", "لیے", "لیئے", "لیا", "لی", "بھیجا", "بھیجے", "بھیجی", "آیا", "آئے", "آئی", "بیچا", "بیچے", "بیچی",
+        "दिए", "दिये", "दिया", "दी", "लिए", "लिये", "लिया", "ली", "भेजा", "भेजे", "भेजी", "आया", "आए", "आई", "बेचा", "बेचे", "बेची"
+    )
+
+    /** Goods sold by the maund or the tin: what may follow [MAN_UNITS] for it to be one ("2 man gandum"). Words, not a book's products. */
+    internal val GOODS_NOUNS: List<String> = listOf(
+        "gandum", "kanak", "chawal", "chaawal", "dhan", "munji", "makai", "makki", "kapas", "phutti", "cheeni", "chini", "gur", "shakkar",
+        "atta", "aata", "chara", "bhoosa", "bhusa", "toori", "khal", "khall", "wanda", "sarson", "chana", "chanay", "daal", "dal", "bajra",
+        "jowar", "ghee", "tel", "urea", "dap", "khad", "beej", "aloo", "alu", "piyaz", "pyaz", "namak", "dawai", "spray",
+        "گندم", "کنک", "چاول", "دھان", "مونجی", "مکئی", "کپاس", "پھٹی", "چینی", "گڑ", "شکر", "آٹا", "چارہ", "بھوسہ", "توڑی", "کھل",
+        "ونڈا", "سرسوں", "چنا", "دال", "باجرہ", "گھی", "تیل", "یوریا", "کھاد", "بیج", "آلو", "پیاز", "نمک", "دوائی",
+        "गेहूं", "चावल", "धान", "मक्का", "कपास", "चीनी", "गुड़", "शक्कर", "आटा", "चारा", "भूसा", "खल", "सरसों", "चना", "दाल", "बाजरा",
+        "घी", "तेल", "यूरिया", "खाद", "बीज", "आलू", "प्याज", "नमक", "दवाई"
+    )
+
+    /**
+     * Words of time and the largest count each is said with (BC-829): a figure or number words straight before one is a time — "3 din
+     * pehle", "3 din ka udhaar", "10 baje", "2 mahine se", "5 tarikh ko", "do hafte pehle" — never money; and after one, "tin" is three
+     * ("3000 tin din pehle"), never a tin of goods (BC-822). A figure past the word's largest count ("500 roz", Rs 500 a day) is no time.
+     */
+    private val TIME_WORDS_MAX: List<Pair<Int, List<String>>> = listOf(
+        366 to listOf("din", "dino", "dinon", "dinoon", "day", "days", "roz", "دن", "دنوں", "روز", "दिन", "दिनों", "रोज़"),
+        104 to listOf("hafta", "hafte", "haftay", "hafton", "week", "weeks", "ہفتہ", "ہفتے", "ہفتوں", "हफ़्ता", "हफ़्ते", "हफ्ता", "हफ्ते",
+            "हफ्तों"),
+        120 to listOf("mahina", "mahine", "mahinay", "maheena", "maheene", "mahinon", "month", "months", "مہینہ", "مہینے", "مہینوں",
+            "महीना", "महीने", "महीनों"),
+        100 to listOf("saal", "sal", "saalon", "baras", "year", "years", "سال", "سالوں", "برس", "साल", "सालों", "बरस"),
+        72 to listOf("ghanta", "ghante", "ghantay", "ghanton", "hour", "hours", "گھنٹہ", "گھنٹے", "घंटा", "घंटे"),
+        600 to listOf("minute", "minutes", "minat", "mint", "منٹ", "मिनट"),
+        24 to listOf("baje", "bajay", "bajey", "بجے", "बजे"),
+        31 to listOf("tareekh", "tarikh", "tareek", "tarik", "tarekh", "تاریخ", "तारीख़", "तारीख")
+    )
+
+    /** Each word of [TIME_WORDS_MAX], normalised, with its largest count. */
+    private val TIME_MAX: Map<String, Int> by lazy {
+        val out = HashMap<String, Int>()
+        for ((max, words) in TIME_WORDS_MAX) for (w in words) out[VoiceQuestion.normalise(w)] = max
+        out
+    }
+
+    private val UNIT_KEYS: Set<String> by lazy { GOODS_UNITS.map { VoiceQuestion.normalise(it) }.toSet() }
+    private val TIN_KEYS: Set<String> by lazy { TIN_UNITS.map { VoiceQuestion.normalise(it) }.toSet() }
+    private val MAN_KEYS: Set<String> by lazy { MAN_UNITS.map { VoiceQuestion.normalise(it) }.toSet() }
+    private val NOUN_KEYS: Set<String> by lazy { GOODS_NOUNS.map { VoiceQuestion.normalise(it) }.toSet() }
+    private val MAN_VERB_KEYS: Set<String> by lazy { MAN_VERBS.map { VoiceQuestion.normalise(it) }.toSet() }
+    private val TIME_KEYS: Set<String> by lazy { TIME_MAX.keys }
+
+    /** Whether the word [w] (as said, any script) is a unit of goods wherever it stands ([GOODS_UNITS]; not the two held to a place). */
     internal fun isGoodsUnit(w: String): Boolean = w.isNotEmpty() && VoiceQuestion.normalise(w).let { it.isNotEmpty() && it in UNIT_KEYS }
 
     /** "4500 ki bori", "4500 per bag", "4500 fi bori", "۴۵۰۰ فی بوری": the word between a rate and its unit. */
     internal val RATE_WORDS = setOf("ki", "ka", "ke", "per", "fi", "fee", "har", "a", "کی", "کا", "کے", "فی", "في", "ہر", "की", "का", "के", "प्रति", "हर")
+
+    /** "4500 ki bori": the rate words that are only "of" — with no count said, the price of the one unit, which is the total (BC-825). */
+    private val OF_WORDS_RATE = setOf("ki", "ka", "ke", "کی", "کا", "کے", "की", "का", "के")
+
+    /** "500 each", "500 fi", "500 per", "500 ki har ek": a price of each one, never a total (BC-824). */
+    private val EACH_WORDS = setOf("each", "apiece", "harek", "harik", "fi", "per", "prati", "فی", "في", "ہرایک", "प्रति", "हरेक")
+    private val HAR_WORDS = setOf("har", "ہر", "हर")
+    private val ONE_WORDS = setOf("ek", "aik", "ایک", "एक")
+
+    /** "500 rupay ki har ek": a word for money between a figure and its rate words. */
+    private val MONEY_WORDS = setOf("rs", "rupay", "rupaye", "rupees", "rupee", "rupe", "روپے", "روپیہ", "रुपये", "रुपए", "रुपया")
 
     /** A number said in words ("do", "teen", "دو", "पांच", "سوا"): the words the amount reader would read as a figure. */
     internal fun isNumberWord(w: String): Boolean {
@@ -476,34 +559,171 @@ object VoiceEntry {
     }
 
     /**
-     * [text] with every count and rate of goods blanked ([withoutOtherNumbers]'s BC-808 rule): a figure followed by a unit of goods
-     * or joined to one, number words straight before a unit ("do bori", "ڈھائی" not: only the amount reader's own words), and a
-     * figure followed by a rate word and a unit. Spaces only, so every other figure stays where it was.
+     * What a sentence's goods words are (BC-808, BC-822..826), read once for every reader: the amount ([withoutGoodsCounts]), Hudhud's
+     * stock reader ([figureCount]) and the goods kept for the form's note ([keep], [goodsSaid]).
+     *
+     * - [blank]: the words that are no money — a count ("2 bori", "do bori", "20kg"), a tin read as a unit, a price of each one
+     *   ("4500 ki bori" with a count said, "500 each", "500 ki har ek", "bori 4500 ki 3"): the amount reader never sees them.
+     * - [keep]: the words of the goods, in the order said (the count, its unit, a rate and its words).
+     * - [figureCount]: a figure was followed by a unit ("20 bori", "20bori").
+     * - [rate]: a price of each one was said and no total — the form asks for the total; a total is never multiplied out.
+     */
+    internal class GoodsReading(val blank: Set<Int>, val keep: Set<Int>, val figureCount: Boolean, val rate: Boolean)
+
+    /** [goodsReading] of the words of [text] as said (split on spaces, the end's stops off). */
+    internal fun goodsReading(text: String): GoodsReading = goodsReading(wordsOf(text))
+
+    private fun wordsOf(text: String): List<String> =
+        text.split(Regex("\\s+")).filter { it.isNotEmpty() }.map { it.trimEnd('.', ',', '،', '۔', '।', '?', '؟', '!') }
+
+    internal fun goodsReading(words: List<String>): GoodsReading {
+        val n = words.size
+        val keys = words.map { VoiceQuestion.normalise(it) }
+        fun key(i: Int) = keys.getOrElse(i) { "" }
+        fun figure(i: Int) = words.getOrElse(i) { "" }.let { it.isNotEmpty() && it.first().isDigit() }
+        fun joinedOf(i: Int) = words[i].trimStart { it.isDigit() || it == '.' || it == ',' }
+        fun bareFigure(i: Int) = figure(i) && joinedOf(i).isEmpty()
+        fun numberWord(i: Int) = i in 0 until n && isNumberWord(words[i])
+        fun priceAfter(i: Int) = figure(i) || key(i) in EACH_WORDS || (key(i) in RATE_WORDS && figure(i + 1))
+        // A unit said as [k] at [i] (the word itself, or the letters joined to a figure); [afterFigure]: a bare figure just before it.
+        fun unit(k: String, i: Int, afterFigure: Boolean): Boolean = when {
+            k.isEmpty() -> false
+            k in UNIT_KEYS -> true
+            k in TIN_KEYS -> afterFigure && key(i + 1) !in TIME_KEYS && !numberWord(i + 1)
+            k in MAN_KEYS -> key(i + 1) in NOUN_KEYS || key(i + 1) in MAN_VERB_KEYS || priceAfter(i + 1)
+            else -> false
+        }
+        val unitAt = BooleanArray(n) { i -> !figure(i) && unit(key(i), i, i > 0 && bareFigure(i - 1)) }
+        val blank = sortedSetOf<Int>()
+        val keep = sortedSetOf<Int>()
+        var figureCount = false
+        var counted = false
+        var rate = false
+        // Counts: a figure with its unit joined on ("20kg") or next ("20 bori", "2 tin ghee"); number words before a unit ("do bori").
+        for (i in 0 until n) {
+            if (figure(i)) {
+                val joined = joinedOf(i)
+                if (joined.isNotEmpty() && unit(VoiceQuestion.normalise(joined), i, true)) {
+                    blank += i; keep += i; figureCount = true; counted = true
+                } else if (joined.isEmpty() && unitAt.getOrElse(i + 1) { false }) {
+                    blank += i; keep += i; keep += i + 1; figureCount = true; counted = true
+                    // A tin read as a unit is no "three" for the amount reader.
+                    if (key(i + 1) in TIN_KEYS) blank += i + 1
+                }
+            } else if (unitAt[i] && i > 0 && numberWord(i - 1) && key(i) !in TIN_KEYS) {
+                var k = i - 1
+                while (k >= 0 && numberWord(k)) { blank += k; keep += k; k-- }
+                keep += i; counted = true
+            }
+        }
+        // "bori 4500 ki 3 di" (BC-824): a unit, its price, "ki" and a count — the price of each one and the count, never Rs 4,500 or 3.
+        for (i in 1 until n) {
+            if (!bareFigure(i) || i in blank || !unitAt[i - 1] || (i - 1) in keep || key(i + 1) !in OF_WORDS_RATE) continue
+            var k = i + 2
+            if (bareFigure(k) && key(k + 1) !in TIME_KEYS) {
+                blank += k; keep += k
+            } else if (numberWord(k)) {
+                while (numberWord(k)) { blank += k; keep += k; k++ }
+                if (key(k) in TIME_KEYS) continue
+            } else continue
+            blank += i; keep += i - 1; keep += i; keep += i + 1; rate = true; counted = true
+        }
+        // Prices said beside a unit or "each".
+        for (i in 0 until n) {
+            if (!bareFigure(i) || i in blank) continue
+            var j = i + 1
+            if (key(j) in MONEY_WORDS) j++
+            val w1 = key(j)
+            val w2 = key(j + 1)
+            when {
+                // "4500 ki bori", "4500 per bag", "4500 fi bori": with a count said it is each one's price (no total); with none, "ki/ka"
+                // is the price of the one unit, which is the amount (BC-825: "9000 ki bori di" is Rs 9,000); "per/fi" stays a rate.
+                w1 in RATE_WORDS && unitAt.getOrElse(j + 1) { false } -> {
+                    if (w1 in OF_WORDS_RATE && !counted) {
+                        keep += j + 1
+                    } else {
+                        blank += i; for (k in i..j + 1) keep += k; rate = true
+                    }
+                }
+                // "2 bori di 500 each", "500 fi", "500 per", "500 ki har ek", "500 ki harek", "500 har ek" (BC-824): only beside a count
+                // of goods, so "500 per month" or a fee is never touched.
+                counted && (w1 in EACH_WORDS || (w1 in OF_WORDS_RATE && w2 in EACH_WORDS)) -> {
+                    val end = if (w1 in EACH_WORDS) j else j + 1
+                    blank += i; for (k in i..end) keep += k; rate = true
+                }
+                counted && ((w1 in HAR_WORDS && w2 in ONE_WORDS) || (w1 in OF_WORDS_RATE && w2 in HAR_WORDS && key(j + 2) in ONE_WORDS)) -> {
+                    val end = if (w1 in HAR_WORDS) j + 1 else j + 2
+                    blank += i; blank += end; for (k in i..end) keep += k; rate = true
+                }
+                // "2 bori di 500 ki ek": with a count said, "one for 500" — never "500 ki ek bori" (that "ek" is the count).
+                counted && w1 in OF_WORDS_RATE && w2 in ONE_WORDS && !unitAt.getOrElse(j + 2) { false } && !numberWord(j + 2) -> {
+                    blank += i; blank += j + 1; for (k in i..j + 1) keep += k; rate = true
+                }
+            }
+        }
+        return GoodsReading(blank, keep, figureCount, rate)
+    }
+
+    /**
+     * The goods a sentence says ([goodsReading]'s [GoodsReading.keep]) and the products of the book named ([isProduct]), in the order
+     * said: "2 bori urea", "2 bori 500 each", "bori" (one bag's price said, "9000 ki bori"). Null when no goods are said. The Khata
+     * microphone and Hudhud both put it in the form's note; only the said words, never a price made up.
+     */
+    fun goodsSaid(text: String, isProduct: (String) -> Boolean = { false }): String? {
+        val words = wordsOf(text)
+        val keep = goodsReading(words).keep.toSortedSet()
+        if (keep.isEmpty()) return null
+        for (i in words.indices) if (isProduct(words[i])) keep += i
+        return keep.joinToString(" ") { words[it] }
+    }
+
+    /** A word as every reader looks it up ([VoiceQuestion.normalise]): for the Khata microphone's product words (BC-827). */
+    fun spokenKey(w: String): String = VoiceQuestion.normalise(w)
+
+    /**
+     * [text] with every count and price of each one blanked ([withoutOtherNumbers]'s BC-808 rule, read by [goodsReading]): a figure's
+     * digits, number words whole. Spaces only, so every other figure stays where it was.
      */
     internal fun withoutGoodsCounts(text: String): String {
         val tokens = Regex("\\S+").findAll(text).toList()
+        val blank = goodsReading(tokens.map { it.value.trimEnd('.', ',', '،', '۔', '।', '?', '؟', '!') }).blank
+        if (blank.isEmpty()) return text
         val sb = StringBuilder(text)
-        for ((i, t) in tokens.withIndex()) {
-            // Number words before a unit ("do bori", "teen sau bag", "दो बोरी"): the count in words, blanked as a figure is.
-            if (!isGoodsUnit(t.value.trimEnd('.', ',', '،', '۔', '।'))) continue
-            var k = i - 1
-            while (k >= 0 && isNumberWord(tokens[k].value)) {
-                for (c in tokens[k].range) sb.setCharAt(c, ' ')
-                k--
-            }
-        }
-        if (tokens.none { t -> t.value.any { it.isDigit() } }) return sb.toString()
-        for ((i, t) in tokens.withIndex()) {
-            val w = t.value.trimEnd('.', ',', '،', '۔', '।')
-            if (w.none { it.isDigit() } || !w.first().isDigit()) continue
-            val joined = w.trimStart { it.isDigit() || it == '.' || it == ',' }
-            val next = tokens.getOrNull(i + 1)?.value?.trimEnd('.', ',', '،', '۔', '।').orEmpty()
-            val after = tokens.getOrNull(i + 2)?.value?.trimEnd('.', ',', '،', '۔', '।').orEmpty()
-            val count = isGoodsUnit(joined) || (joined.isEmpty() && isGoodsUnit(next))
-            val rate = joined.isEmpty() && next.lowercase() in RATE_WORDS && isGoodsUnit(after)
-            if (count || rate) for (k in t.range) if (sb[k].isDigit() || sb[k] == ',' || sb[k] == '.') sb.setCharAt(k, ' ')
+        for (i in blank) {
+            val t = tokens[i]
+            val digits = t.value.first().isDigit()
+            for (k in t.range) if (!digits || sb[k].isDigit() || sb[k] == ',' || sb[k] == '.') sb.setCharAt(k, ' ')
         }
         return sb.toString()
+    }
+
+    /**
+     * [text] with every count of a time blanked (BC-829): a figure, or the number words, straight before a word of time ([TIME_MAX]:
+     * days, weeks, months, years, hours, minutes, "baje", a date's "tarikh", in the three scripts) and no larger than that word is
+     * said with. "Ali Raza ko 3 din pehle 500 diye" is Rs 500, never Rs 3; "10 baje 700 liye" Rs 700; "2 mahine se 3000 baqi" 3,000.
+     * Spaces only, as [withoutGoodsCounts].
+     */
+    internal fun withoutTimeCounts(text: String): String {
+        val tokens = Regex("\\S+").findAll(text).toList()
+        if (tokens.size < 2) return text
+        val words = tokens.map { it.value.trimEnd('.', ',', '\u060C', '\u06D4', '\u0964', '?', '\u061F', '!') }
+        val sb = StringBuilder(text)
+        var changed = false
+        for (i in 1 until words.size) {
+            val max = TIME_MAX[VoiceQuestion.normalise(words[i])] ?: continue
+            val before = words[i - 1]
+            if (before.isNotEmpty() && before.all { it.isDigit() }) {
+                val n = before.toIntOrNull() ?: continue
+                if (n < 1 || n > max) continue
+                for (k in tokens[i - 1].range) sb.setCharAt(k, ' ')
+                changed = true
+            } else if (isNumberWord(before)) {
+                var k = i - 1
+                while (k >= 0 && isNumberWord(words[k])) { for (c in tokens[k].range) sb.setCharAt(c, ' '); k-- }
+                changed = true
+            }
+        }
+        return if (changed) sb.toString() else text
     }
 
     /** "Bill 500 ka": the figure is the bill's sum ([withoutOtherNumbers]). */

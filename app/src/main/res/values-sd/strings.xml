@@ -1334,6 +1334,7 @@
     <string name="hudhud_fill_entry">داخلا ڀريو</string>
     <string name="hudhud_entry_check">فارم ڀريل کلندو. ڏسي محفوظ ڪريو دٻايو.</string>
     <string name="hudhud_entry_no_amount">قيمت نه ٻڌائي وئي، تنهن ڪري رقم خالي آهي: فارم اها پڇندو. رقم لکو، ڏسي محفوظ ڪريو دٻايو.</string>
+    <string name="hudhud_entry_rate_said">هر هڪ جي قيمت ٻڌائي وئي، ڪل رقم نه، تنهن ڪري رقم خالي آهي: ڪل رقم لکو، ڏسي محفوظ ڪريو دٻايو.</string>
     <string name="hudhud_radar_customers">پيمينٽ ريڊار رڳو گراهڪن لاءِ آهي.</string>
     <string name="hudhud_likely_none">اڄ ڪو گراهڪ پنهنجي عام ادائيگي جي ڏينهن ۾ ناهي.</string>
     <string name="hudhud_radar_see">سبب اسڪرين تي آهن.</string>
@@ -4613,6 +4614,8 @@
     <string name="hudhud_mic_busy">معاف ڪجو، مائيڪ ڪنهن ٻئي ڪم ۾ آهي. مهرباني ڪري ٿوري دير کان پوءِ ٻيهر ڪوشش ڪريو.</string>
     <string name="hudhud_mic_allow">مائيڪ جي اجازت ڏيو</string>
     <string name="hudhud_stop_listening">ٻڌڻ بند ڪريو</string>
+    <string name="hudhud_vm_tap_stop">روڪڻ لاءِ ٽيپ ڪريو</string>
+    <string name="hudhud_vm_tap_talk">ڳالهائڻ لاءِ ٽيپ ڪريو</string>
     <string name="hudhud_send">موڪليو</string>
     <string name="hudhud_conversation_wait">مان هتي ئي آهيان — ٻيهر ڳالهائڻ چاهيو ته مائيڪروفون دٻايو.</string>
     <string name="hudhud_voice_failed">هن ڀيري فون جو آواز نه هليو. ٻيهر ٻڌو دٻايو.</string>

@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hudhud's microphone: the brand green, round, a white microphone on it. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@color/brand_green" />
-</shape>
+<!--
+  Hudhud's round microphone (8 Dec 2026, the owner: "premium, like the big assistants, also how it looks when tapped"):
+  the brand green, lit from above (a soft top-to-bottom gradient to the darker green), a round white ripple where it is
+  touched (the mask keeps the wash inside the circle), and while he listens (the view is "activated":
+  HudhudVoiceMode.showsStop) the darker green with the hoopoe crest's gold ring. The press itself also sinks the button a
+  little (animator/hudhud_mic_press); the halo around it is HudhudVoiceRing.
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/hudhud_mic_ripple">
+    <item android:id="@android:id/mask">
+        <shape android:shape="oval">
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+    <item>
+        <selector>
+            <item android:state_activated="true">
+                <shape android:shape="oval">
+                    <solid android:color="@color/brand_green_dark" />
+                    <stroke
+                        android:width="2dp"
+                        android:color="@color/gold_on_dark" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="oval">
+                    <gradient
+                        android:angle="270"
+                        android:endColor="@color/brand_green_dark"
+                        android:startColor="@color/brand_green"
+                        android:type="linear" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

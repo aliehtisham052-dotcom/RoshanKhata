@@ -452,6 +452,48 @@ class HudhudRolesMatrixTest {
     }
 
     /**
+     * BC-828 (the 8 Dec 2026 review of aeb0fae): a supplier's balance is the shop's payable and the bell's cash-flow gap the shop's
+     * money — told only with REPORTS (D46 names only the asked CUSTOMER's balance). A cashier asking for Tariq (a supplier the shop owes
+     * 70,000) is told the owner or a manager may see it, his details and promise carry no balance line, and his Today card has no gap
+     * line; the owner and a manager are told each (the control). A customer asked by name keeps his balance for everyone.
+     */
+    @Test
+    fun aSuppliersBalanceAndTheCashFlowGapAreShopFiguresBehindReports() = runBlocking {
+        val now = System.currentTimeMillis()
+        assumeTrue("too close to midnight", clockIsSafe(now))
+        val db = book("supplier-gap")
+        val dao = db.khataDao()
+        val ids = seed(dao, now)
+        val gapLine = "Cash flow: the week of 1 Jan is short by " + AnswerBook.money(52_400.0)
+        val env = HudhudRolesEnv(now, viewer = false, bell = listOf(AnswerAlert(AnswerAlert.Kind.CASHFLOW, gapLine),
+            AnswerAlert(AnswerAlert.Kind.STOCK, "1 items low on stock")))
+        suspend fun ask(a: Hudhud.Ask) = AnswerBook.answer(env, dao, a, dao.partiesWithBalanceOnce())
+        val owed = flat(AnswerBook.money(70_000.0))
+        for (role in ROLES.filter { it != HudhudRolesTable.Role.HELPER }) {
+            become(role, ids)
+            val supplier = ask(Hudhud.Ask.Parties(listOf(ids.tariq)))
+            val details = ask(Hudhud.Ask.Person(listOf(ids.tariq), Hudhud.Facet.DETAILS))
+            val promise = ask(Hudhud.Ask.Person(listOf(ids.tariq), Hudhud.Facet.PROMISE))
+            val today = ask(Hudhud.Ask.Today)
+            if (HudhudRolesTable.may(role, Gate.REPORTS)) {
+                assertEquals("$role is told the supplier's balance", AnswerBook.money(70_000.0), supplier.figure)
+                assertTrue("$role: the details carry the balance", flat(textOf(details)).contains(owed))
+                assertTrue("$role: the gap is on the Today card", "• $gapLine" in today.lines)
+            } else {
+                assertEquals("$role: no supplier figure", null, supplier.figure)
+                assertEquals("$role: the refusal", listOf(env.getString(W.hudhud_owner_only)), supplier.lines)
+                for (c in listOf(supplier, details, promise)) {
+                    assertFalse("$role: the supplier's balance on ${c.label}", flat(textOf(c)).contains(owed))
+                }
+                assertTrue("$role: no gap line", today.lines.none { "Cash flow" in it })
+                assertTrue("$role: the bell's other rows stay", "• 1 items low on stock" in today.lines)
+            }
+            assertEquals("$role is told the asked customer's balance", AnswerBook.money(7_000.0),
+                ask(Hudhud.Ask.Parties(listOf(ids.ali))).figure)
+        }
+    }
+
+    /**
      * The card words the 8 Dec 2026 goldens showed wrong (BC-819..BC-821): money to "the supplier" asks which supplier, never which
      * customer (a book with none still says to add one first, BC-802); a list of spans says an empty span on one line in its
      * siblings' shape and, refused for the role in every part, the refusal once; an account to delete tells the how-to only to who

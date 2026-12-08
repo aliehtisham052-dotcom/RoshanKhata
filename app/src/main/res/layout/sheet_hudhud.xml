@@ -136,11 +136,16 @@
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
+            <!-- What he is doing, and what a tap on the round button does now in a quieter colour (8 Dec 2026, the voice
+                 conversation: "Listening… · Tap to stop", "Speaking · Tap to talk"; nothing while he thinks, when the
+                 button rests dimmed). One line always, so the header never moves from turn to turn. -->
             <TextView
                 android:id="@+id/tvHudState"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityLiveRegion="polite"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:textAlignment="viewStart"
                 android:textColor="@color/brand_green_text"
                 android:textSize="14sp" />
@@ -454,15 +459,34 @@
             android:textSize="16sp" />
 
         <!-- One round button, three jobs (14 Nov 2026, the owner: "likhte hain to aage send aana chahiye"): the
-             microphone when the box is empty, a stop while he listens, "send" once something is typed. -->
-        <ImageButton
-            android:id="@+id/btnHudMic"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:layout_marginStart="10dp"
-            android:background="@drawable/bg_hudhud_mic"
-            android:contentDescription="@string/vq_ask"
-            android:scaleType="center"
-            android:src="@drawable/ic_mic" />
+             microphone when the box is empty, a stop while he listens, "send" once something is typed. Since 8 Dec 2026
+             it sits in the voice indicator's halo (HudhudVoiceRing, 72 dp, behind it): listening, thinking and speaking
+             each have their look around the button; the button sinks a little when pressed (animator/hudhud_mic_press)
+             and wears the gold ring while he listens (state_activated, drawable/bg_hudhud_mic). -->
+        <FrameLayout
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginStart="2dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <com.innovation313.roshankhata.ui.HudhudVoiceRing
+                android:id="@+id/hudVoiceRing"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no" />
+
+            <ImageButton
+                android:id="@+id/btnHudMic"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_hudhud_mic"
+                android:contentDescription="@string/vq_ask"
+                android:elevation="2dp"
+                android:scaleType="center"
+                android:src="@drawable/ic_mic"
+                android:stateListAnimator="@animator/hudhud_mic_press" />
+        </FrameLayout>
     </LinearLayout>
 </LinearLayout>
