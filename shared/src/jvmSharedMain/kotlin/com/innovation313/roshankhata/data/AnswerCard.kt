@@ -85,7 +85,9 @@ data class AnswerCard(
         val open: ScreenId? = null,
         val ask: Hudhud.Ask? = null,
         /** With [amount]: the moment the entry's form opens on ([OpenWith.EntryForm.time]); null: now. */
-        val time: Long? = null
+        val time: Long? = null,
+        /** With [amount]: the goods said for the form's note ([OpenWith.EntryForm.note]; BC-808); [amount] 0.0: none said. */
+        val note: String? = null
     )
 
     /** A verse the card shows: its surah's Arabic name, where it is, and its Arabic text — shown, never said aloud. */
@@ -120,7 +122,14 @@ sealed interface OpenWith {
      * A customer's entry form filled in (voice entry's own two values), and [time]: the moment a day said with it names
      * ([Hudhud.entryTime], 16 Nov 2026: "Ali ko kal 500 diye"); null opens on now, as before.
      */
-    data class EntryForm(val amount: Double, val isGiven: Boolean, val time: Long? = null) : OpenWith
+    data class EntryForm(
+        val amount: Double, val isGiven: Boolean, val time: Long? = null,
+        /**
+         * The goods said with a count (BC-808, "2 bori urea"), for the form's note; with [amount] 0.0 no amount was said and the
+         * form opens with its amount empty, asking for it (a count is never money, a price never made up).
+         */
+        val note: String? = null
+    ) : OpenWith
     /**
      * Who bought a product: over the days asked, [from, to), when a span was said ("is mahine Urea kis ne li"); both 0 for
      * none (the screen's own windows).

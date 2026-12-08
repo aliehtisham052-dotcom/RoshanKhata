@@ -1333,6 +1333,7 @@
     <string name="hudhud_span_now">هن لاءِ مان اها مدت نه ڏئي سگهان ٿو. هي اڄ جو حال آهي.</string>
     <string name="hudhud_fill_entry">داخلا ڀريو</string>
     <string name="hudhud_entry_check">فارم ڀريل کلندو. ڏسي محفوظ ڪريو دٻايو.</string>
+    <string name="hudhud_entry_no_amount">قيمت نه ٻڌائي وئي، تنهن ڪري رقم خالي آهي: فارم اها پڇندو. رقم لکو، ڏسي محفوظ ڪريو دٻايو.</string>
     <string name="hudhud_radar_customers">پيمينٽ ريڊار رڳو گراهڪن لاءِ آهي.</string>
     <string name="hudhud_likely_none">اڄ ڪو گراهڪ پنهنجي عام ادائيگي جي ڏينهن ۾ ناهي.</string>
     <string name="hudhud_radar_see">سبب اسڪرين تي آهن.</string>
@@ -1661,6 +1662,7 @@
     <string name="voice_not_moved">هن جملي ۾ پئسا آيا يا ويا ناهن (نه ڏنا، يا اڃا باقي آهن)، تنهنڪري داخلا نه ٺهي. هن جو بقايو هن جي صفحي تي آهي.</string>
     <string name="voice_open_entry">اندراج کوليو</string>
     <string name="voice_which_party">%1$s — ڪهڙو گراهڪ؟</string>
+    <string name="voice_which_supplier">%1$s — ڪهڙو سپلائر؟</string>
     <plurals name="delete_parties_title">
         <item quantity="one">%1$d گراهڪ ڊاهيو؟</item>
         <item quantity="other">%1$d گراهڪ ڊاهيو؟</item>
@@ -5058,6 +5060,7 @@
     <string name="hudhud_about_staff_pay_entry">پگهار ان ماڻهوءَ جي پنهنجي رڪارڊ ۾ لکي ويندي آهي، ڪنهن کاتي ۾ نه، ۽ مان پاڻ نه لکندو آهيان. اسٽاف ۽ پگهار کوليو، ماڻهو چونڊيو ۽ اتي ادائيگي شامل ڪريو.</string>
     <string name="hudhud_about_rate_change">مان قيمت پاڻ نه بدلائيندو آهيان، ڪجهه به نه بدليو ويو. قيمت هڪ هڪ شيءِ جي بدلبي آهي: پراڊڪٽس ۽ اسٽاڪ کوليو، شيءِ تي ٽيپ ڪريو ۽ ان جي قيمت بدليو. ايپ ۾ سڀ قيمتون گڏ بدلائڻ جو طريقو ناهي.</string>
     <string name="hudhud_remove_party">مان ڪو به کاتو پاڻ نه هٽائيندو آهيان، ڪجهه به نه هٽيو. هٽائڻ لاءِ کاتي جي لسٽ ۾ نالو چونڊيو ۽ هٽايو دٻايو؛ اهو ردي جي ٽوڪري ۾ هليو ويندو ۽ اتي تيستائين رهندو جيستائين توهان ان کي هميشه لاءِ نه ميٽيو.</string>
+    <string name="hudhud_remove_party_limited">مان ڪو به کاتو پاڻ نه هٽائيندو آهيان، ڪجهه به نه هٽيو. کاتو رڳو مالڪ يا مئنيجر هٽائي سگهي ٿو.</string>
     <string name="hudhud_entry_no_supplier">توهان جي ڪتاب ۾ اڃا ڪو سپلائر ناهي. پهريان کاتي ۾ سپلائر شامل ڪريو.</string>
     <string name="hudhud_rank_supplier">سڀ کان وڌيڪ خريداري ڪنهن کان</string>
     <string name="hudhud_rank_supplier_none">انهن ڏينهن ۾ سپلائر جو ڪو بل ناهي.</string>

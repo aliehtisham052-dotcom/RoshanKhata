@@ -32,7 +32,9 @@ object HudhudBook {
         /** A row that answers a question when tapped (14 Nov 2026: "which product?" lists products, each its own ask). */
         val ask: Hudhud.Ask? = null,
         /** With [amount]: the moment the form opens on, a day the sentence said (16 Nov 2026); null: now. */
-        val time: Long? = null
+        val time: Long? = null,
+        /** With [amount]: the goods said, for the form's note (BC-808); [amount] 0.0: no amount said, the form asks for it. */
+        val note: String? = null
     )
 
     /** A verse the card shows: its surah's Arabic name, where it is, and its Arabic text — never said aloud. */
@@ -87,7 +89,7 @@ object HudhudBook {
         figure = c.figure,
         lines = c.lines,
         rows = c.rows.map { r ->
-            Row(r.partyId, r.name, r.figure, r.sub, r.amount, r.isGiven, r.open?.let { HudhudPhoneEnv.activity(it) }, r.ask, r.time)
+            Row(r.partyId, r.name, r.figure, r.sub, r.amount, r.isGiven, r.open?.let { HudhudPhoneEnv.activity(it) }, r.ask, r.time, r.note)
         },
         open = c.open?.let { HudhudPhoneEnv.activity(it) },
         openParty = c.openParty,
@@ -143,8 +145,8 @@ object HudhudBook {
     fun greeting(context: Context, now: Long = System.currentTimeMillis()): String = AnswerBook.greeting(env(context), now)
 
     /** What opens the customer's entry form filled in: voice entry's own extras. */
-    fun entryForm(amount: Double, isGiven: Boolean, time: Long? = null): Bundle =
-        HudhudPhoneEnv.extras(AnswerBook.entryForm(amount, isGiven, time))
+    fun entryForm(amount: Double, isGiven: Boolean, time: Long? = null, note: String? = null): Bundle =
+        HudhudPhoneEnv.extras(AnswerBook.entryForm(amount, isGiven, time, note))
 
     /** A chip's words for [ask]; null: no chip. */
     fun chipLabel(c: Context, ask: Hudhud.Ask): String? = AnswerBook.chipLabel(env(c), ask)

@@ -53,10 +53,9 @@ import kotlin.math.abs
  *
  * Controls: the owner (counter mode off) is never refused any of them; a manager is refused only the owner's own (staff).
  *
- * And the one class A read that is NOT gated today: `party_balance` ([Hudhud.Ask.Parties]; AnswerBook.named has no gate), and the
- * choice card of two people (AnswerBook.pick) that shows each one's balance. The tests that pin this PASS TODAY and say so; they
- * flip when the owner gates party_balance (owner decision O3, docs/skill-map-all-meanings-01dec2026.md section 5 question 4;
- * risk R9 of the parallel plan).
+ * And the one class A read that is NOT gated: `party_balance` ([Hudhud.Ask.Parties] of one; AnswerBook.named has no gate) — the
+ * owner's O3 answer (D46, 2 Dec 2026) is that a cashier sees the asked customer's balance. The choice card of two people
+ * (AnswerBook.pick) no longer shows a cashier each one's balance (D46, BC-815).
  *
  * Invented names and figures only (lesson 80).
  */
@@ -262,9 +261,8 @@ class HudhudPartyBalanceGateTest {
 
     @Test
     fun partyBalanceIsUngatedTodayACashierHearsOneCustomersBalance() = runBlocking {
-        // PASSES TODAY BY DESIGN, and flips if the owner gates it (owner decision O3; R9 of the parallel plan): a cashier asking one
-        // customer's balance is told the figure and its side, exactly as the owner is (AnswerBook.named, AnswerBook.kt:1187-1203,
-        // asks no gate). If O3 gates party_balance, change this test to expect the refusal words and move the meaning into gated().
+        // BY THE OWNER'S DECISION (D46, 2 Dec 2026, O3: "a cashier sees only the asked customer's balance"): a cashier asking one
+        // customer's balance is told the figure and its side, exactly as the owner is (AnswerBook.named asks no gate).
         val db = book("balance")
         val dao = db.khataDao()
         val ids = seed(dao)
@@ -288,28 +286,33 @@ class HudhudPartyBalanceGateTest {
     }
 
     @Test
-    fun aChoiceOfTwoPeopleShowsEachBalanceToACashierToday() = runBlocking {
-        // PASSES TODAY, flips with O3 like the test above. A first name two customers share is read as both (HudhudGroupGuardsTest);
-        // the answer is AnswerBook.pick (AnswerBook.kt:1055-1063): a row per person WITH his balance and side, asked no gate — for
-        // a balance and for any other fact (AnswerFacts.person, AnswerFacts.kt:102, sends a choice of a phone number there too).
-        // The Coordinator counts the choice card as ACCEPT, not CLARIFY (rows, no figure: HudhudCoordinator.kt:140-147) — an
-        // evaluator that counts "asked back" from the Coordinator does not see this ask-back (note for WS6/WS9).
+    fun aChoiceOfTwoPeopleNamesThemWithoutTheirBalancesToACashier() = runBlocking {
+        // FLIPPED by the owner's D46 (2 Dec 2026, O3: "a cashier sees only the asked customer's balance"; BC-815). A first name two
+        // customers share is read as both (HudhudGroupGuardsTest); the answer is AnswerBook.pick: a row per person, his balance and
+        // side only with REPORTS. The cashier's rows name them; the one he taps is then the asked customer (the test above). The
+        // owner still sees each balance (the control). The Coordinator counts the choice card as ACCEPT, not CLARIFY (rows, no
+        // figure) — an evaluator that counts "asked back" from the Coordinator does not see this ask-back (note for WS6/WS9).
         val db = book("pick")
         val dao = db.khataDao()
         val ids = seed(dao)
         val env = HudhudRolesEnv(now, viewer = false)
         val parties = dao.partiesWithBalanceOnce()
         val both = listOf(ids.ali, ids.asad)
-        cashier()
         for (a in listOf(Hudhud.Ask.Parties(both), Hudhud.Ask.Person(both, Hudhud.Facet.PHONE))) {
+            cashier()
             val card = ask(env, dao, a)
             assertNull("$a: a choice has no single figure", card.figure)
             assertEquals("$a: one row per person", both.toSet(), card.rows.map { it.partyId }.toSet())
             for (r in card.rows) {
-                val p = parties.first { it.id == r.partyId }
-                assertEquals("$a: ${p.name}'s balance is shown to the cashier", AnswerBook.money(abs(p.balance)), r.figure)
+                assertEquals("$a: ${r.name}'s balance is not shown to the cashier (D46)", "", r.figure)
+                assertNull("$a: ${r.name}'s side is not shown to the cashier (D46)", r.sub)
             }
             assertEquals("$a", Outcome.ACCEPT, HudhudCoordinator.outcomeOf(a, card, { env.getString(it) }).outcome)
+            owner()
+            for (r in ask(env, dao, a).rows) {
+                val p = parties.first { it.id == r.partyId }
+                assertEquals("$a: the owner sees ${p.name}'s balance", AnswerBook.money(abs(p.balance)), r.figure)
+            }
         }
     }
 }

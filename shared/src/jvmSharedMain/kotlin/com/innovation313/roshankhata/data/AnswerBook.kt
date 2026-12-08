@@ -346,8 +346,23 @@ object AnswerBook {
     private suspend fun both(context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Both, parties: List<PartyWithBalance>): AnswerCard {
         // Three spans come as a Both inside a Both (BC-804): every part is its own half, so none is cut by the halves' line cap.
         val halves = partsOf(ask).map { answer(context, dao, it, parties) }
+        // Every part refused for this role (8 Dec 2026, BC-820): the refusal said once under the parts' names, not once per part.
+        val refusal = halves.firstOrNull()?.let { refusedOnly(context, it) }
+        if (halves.size > 1 && refusal != null && halves.all { refusedOnly(context, it) == refusal }) {
+            return AnswerCard(Mood.CALM, label = halves.mapNotNull { it.label }.joinToString(" · ").ifBlank { null },
+                lines = listOf(refusal), ask = ask)
+        }
+        // A part with no figure and one line of its own ("Yesterday's sale" / "Nothing was sold in these days.") beside parts that
+        // have a figure is said in their shape, on one line: "Yesterday's sale: Nothing was sold in these days." (BC-820). A refusal
+        // keeps its own line, and a card whose parts all have none stays as it was.
+        val shaped = halves.any { it.figure != null }
         val lines = ArrayList<String>()
         for (h in halves) {
+            val one = h.figure == null && h.rows.isEmpty() && h.lines.size == 1 && !h.label.isNullOrBlank() && refusedOnly(context, h) == null
+            if (shaped && one) {
+                lines += h.label + ": " + h.lines.first()
+                continue
+            }
             listOfNotNull(h.label, h.figure).joinToString(": ").takeIf { it.isNotBlank() }?.let { lines += it }
             lines += h.lines.take(MAX_NEXT)
         }
@@ -357,6 +372,13 @@ object AnswerBook {
             open = opener?.open, openParty = opener?.openParty, openWith = opener?.openWith, openLabel = opener?.openLabel,
             secrets = halves.flatMap { it.secrets }, quiet = halves.any { it.quiet }, ask = ask
         )
+    }
+
+    /** The refusal [card] says and nothing else (no figure, no rows, one line: owner or manager only, or owner only); else null. */
+    private fun refusedOnly(context: AnswerEnv, card: AnswerCard): String? {
+        if (card.figure != null || card.rows.isNotEmpty() || card.lines.size != 1) return null
+        val line = card.lines.first()
+        return line.takeIf { it == context.getString(W.hudhud_owner_only) || it == context.getString(W.hudhud_owner_only_exact) }
     }
 
     /** The questions of a [Hudhud.Ask.Both], a Both inside it taken apart, in the order said. */
@@ -955,11 +977,14 @@ object AnswerBook {
      */
     private fun entry(context: AnswerEnv, ask: Hudhud.Ask.Entry, parties: List<PartyWithBalance>): AnswerCard {
         val way = context.getString(if (ask.isGiven) W.i_gave else W.i_got)
+        // Goods said with a count and no price (BC-808): no amount on the card or in the form (it asks), the goods said beside the way.
+        val figure = if (ask.priced) money(ask.amount) else null
+        val said = listOfNotNull(way, ask.goods)
         if (context.viewer()) {
-            return AnswerCard(Mood.CALM, label = way, figure = money(ask.amount), lines = listOf(context.getString(W.viewer_refused)))
+            return AnswerCard(Mood.CALM, label = way, figure = figure, lines = listOf(context.getString(W.viewer_refused)))
         }
         if (parties.isEmpty()) {
-            return AnswerCard(Mood.CALM, label = way, figure = money(ask.amount),
+            return AnswerCard(Mood.CALM, label = way, figure = figure,
                 lines = listOf(context.getString(W.voice_no_party)), open = ScreenId.KHATA)
         }
         val found = ask.ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
@@ -968,13 +993,13 @@ object AnswerBook {
             return AnswerCard(
                 Mood.CALM,
                 label = p.name,
-                figure = money(ask.amount),
-                lines = listOf(way, context.getString(W.hudhud_entry_check)),
+                figure = figure,
+                lines = said + context.getString(if (ask.priced) W.hudhud_entry_check else W.hudhud_entry_no_amount),
                 openParty = p.id,
                 // The day the sentence said ("kal", "12/11"), never in the future (16 Nov 2026).
-                openWith = entryForm(ask.amount, ask.isGiven, ask.day?.let { Hudhud.entryTime(it) }),
+                openWith = entryForm(ask.amount, ask.isGiven, ask.day?.let { Hudhud.entryTime(it) }, ask.goods),
                 openLabel = W.hudhud_fill_entry,
-                money = true
+                money = ask.priced
             )
         }
         // As voice entry's own picker: the names the words recognise, else the whole book nearest the words first
@@ -982,22 +1007,25 @@ object AnswerBook {
         // Said to or from "the supplier" with none named (BC-802): the book's suppliers only, never a customer nearest a word.
         val pool = if (ask.suppliers) parties.filter { !it.isCustomer } else parties
         if (found.isEmpty() && ask.suppliers && pool.isEmpty()) {
-            return AnswerCard(Mood.CALM, label = way, figure = money(ask.amount),
+            return AnswerCard(Mood.CALM, label = way, figure = figure,
                 lines = listOf(context.getString(W.hudhud_entry_no_supplier)), open = ScreenId.KHATA)
         }
         val choices = found.ifEmpty {
             NameSearch.rankSpoken(pool.sortedByDescending { it.lastActivity }, ask.nameWords) { it.name }.take(PICK)
         }
+        // D46 (the owner, 2 Dec 2026: a cashier sees only the asked customer's balance; BC-815): a choice of several people shows
+        // each one's balance only with REPORTS; without it a row names the man only. A supplier's balance is the shop's payable
+        // (BC-814), a customer's is his own: neither is the one asked when several are offered.
+        val figures = AnswerGate.reports()
         return AnswerCard(
             Mood.CALM,
-            label = context.getString(W.voice_which_party, Format.moneyLtr(ask.amount)),
-            lines = listOf(way),
-            // A supplier's balance is the shop's payable, a figure of the shop (D46): without REPORTS the supplier rows name him only
-            // (BC-814). The customer rows are unchanged here (see the 7 Dec 2026 report: D46 says one asked customer's balance).
+            // Said to or from "the supplier" (BC-802), the question asks which supplier, never which customer (8 Dec 2026, BC-819).
+            label = context.getString(if (ask.suppliers) W.voice_which_supplier else W.voice_which_party,
+                if (ask.priced) Format.moneyLtr(ask.amount) else Format.isolate(ask.goods.orEmpty())),
+            lines = said,
             rows = choices.map {
-                val shown = !ask.suppliers || AnswerGate.reports()
-                Row(it.id, it.name, if (shown) money(abs(it.balance)) else "", if (shown) side(context, it.balance) else null,
-                    amount = ask.amount, isGiven = ask.isGiven, time = ask.day?.let { d -> Hudhud.entryTime(d) })
+                Row(it.id, it.name, if (figures) money(abs(it.balance)) else "", if (figures) side(context, it.balance) else null,
+                    amount = ask.amount, isGiven = ask.isGiven, time = ask.day?.let { d -> Hudhud.entryTime(d) }, note = ask.goods)
             },
             // The men the name named are a choice, never cut (BC-795); the nearest of the whole book (none named) are a ranking.
             money = true, quiet = true, choice = found.isNotEmpty()
@@ -1024,9 +1052,14 @@ object AnswerBook {
                 NameSearch.rankSpoken(parties.sortedByDescending { it.lastActivity }, e.nameWords) { it.name }.take(TWO_PICK)
             }
             val time = e.day?.let { Hudhud.entryTime(it) }
-            lines += way + " · " + money(e.amount) + (found.singleOrNull()?.let { " · " + Format.isolate(it.name) } ?: "") +
+            // Goods with no price said (BC-808): the goods in place of an amount; the form asks for the amount.
+            val what = if (e.priced) money(e.amount) else Format.isolate(e.goods.orEmpty())
+            lines += way + " · " + what + (found.singleOrNull()?.let { " · " + Format.isolate(it.name) } ?: "") +
                 (time?.let { " · " + Format.dateOnly(it) } ?: "")
-            for (p in choices) rows += Row(p.id, p.name, money(e.amount), way, amount = e.amount, isGiven = e.isGiven, time = time)
+            for (p in choices) {
+                rows += Row(p.id, p.name, if (e.priced) money(e.amount) else "", listOfNotNull(way, e.goods).joinToString(" · "),
+                    amount = e.amount, isGiven = e.isGiven, time = time, note = e.goods)
+            }
         }
         return AnswerCard(Mood.CALM, label = label, lines = lines, rows = rows, money = true, quiet = true)
     }
@@ -1034,7 +1067,8 @@ object AnswerBook {
     /** Customers offered for each of two entries whose words name nobody surely. */
     private const val TWO_PICK = 3
 
-    fun entryForm(amount: Double, isGiven: Boolean, time: Long? = null): OpenWith = OpenWith.EntryForm(amount, isGiven, time)
+    fun entryForm(amount: Double, isGiven: Boolean, time: Long? = null, note: String? = null): OpenWith =
+        OpenWith.EntryForm(amount, isGiven, time, note)
 
     // ------------------------------------------------------------------------------------- when he will pay
 
@@ -1106,16 +1140,20 @@ object AnswerBook {
      * Several customers the words could be: each offered, his page a tap away. For the private note (14 Nov 2026) a tap
      * asks for that one's note instead — the note is what was asked, and Hudhud tells it, he does not open a page.
      */
-    internal fun pick(context: AnswerEnv, found: List<PartyWithBalance>, facet: Hudhud.Facet? = null) = AnswerCard(
-        Mood.CALM,
-        label = context.getString(W.hudhud_pick_party),
-        rows = found.map {
-            Row(it.id, it.name, money(abs(it.balance)), side(context, it.balance),
-                ask = if (facet == Hudhud.Facet.NOTE) Hudhud.Ask.Person(listOf(it.id), Hudhud.Facet.NOTE) else null)
-        },
-        quiet = true,
-        choice = true
-    )
+    internal fun pick(context: AnswerEnv, found: List<PartyWithBalance>, facet: Hudhud.Facet? = null): AnswerCard {
+        // D46 (BC-815): none of the several is the one asked yet; his balance is shown once he is chosen (a cashier: the name only).
+        val figures = AnswerGate.reports()
+        return AnswerCard(
+            Mood.CALM,
+            label = context.getString(W.hudhud_pick_party),
+            rows = found.map {
+                Row(it.id, it.name, if (figures) money(abs(it.balance)) else "", if (figures) side(context, it.balance) else null,
+                    ask = if (facet == Hudhud.Facet.NOTE) Hudhud.Ask.Person(listOf(it.id), Hudhud.Facet.NOTE) else null)
+            },
+            quiet = true,
+            choice = true
+        )
+    }
 
     // ------------------------------------------------------------------------------------------------ today
 
@@ -1141,8 +1179,10 @@ object AnswerBook {
         alerts.forEach { lines += "• " + it.title }
         if (lines.isEmpty()) lines += context.getString(W.hudhud_greet_clear)
         val likely = collect?.likelyIds.orEmpty()
+        // D46 (BC-815): whom to remind, by name; each one's balance only with REPORTS (a cashier was asked about nobody).
+        val figures = AnswerGate.reports()
         val rows = collect?.top.orEmpty().map {
-            Row(it.id, it.name, money(it.balance), if (it.id in likely) context.getString(W.radar_likely_now) else null)
+            Row(it.id, it.name, if (figures) money(it.balance) else "", if (it.id in likely) context.getString(W.radar_likely_now) else null)
         }
         return AnswerCard(
             if (remind == 0 && alerts.isEmpty() && advice.isEmpty()) Mood.GOOD else Mood.CALM,

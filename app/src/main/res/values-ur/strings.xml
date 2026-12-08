@@ -1305,6 +1305,7 @@
     <string name="hudhud_span_now">اس کے لیے میں وہ مدت نہیں دے سکتا۔ یہ آج کا حال ہے۔</string>
     <string name="hudhud_fill_entry">اندراج بھریں</string>
     <string name="hudhud_entry_check">فارم بھرا ہوا کھلے گا۔ دیکھ کر محفوظ کریں دبائیں۔</string>
+    <string name="hudhud_entry_no_amount">قیمت نہیں بتائی گئی، اس لیے رقم خالی ہے: فارم اسے پوچھے گا۔ رقم لکھیں، دیکھ کر محفوظ کریں دبائیں۔</string>
     <string name="hudhud_radar_customers">پیمنٹ ریڈار صرف گاہکوں کے لیے ہے۔</string>
     <string name="hudhud_likely_none">آج کوئی گاہک اپنی عام ادائیگی کے دنوں میں نہیں۔</string>
     <string name="hudhud_radar_see">وجوہات اسکرین پر ہیں۔</string>
@@ -1633,6 +1634,7 @@
     <string name="voice_not_moved">اس جملے میں پیسہ آیا یا گیا نہیں (نہیں دیے، یا ابھی باقی ہے)، اس لیے اندراج نہیں بنا۔ اس کا بقایا اس کے صفحے پر ہے۔</string>
     <string name="voice_open_entry">اندراج کھولیں</string>
     <string name="voice_which_party">%1$s — کون سا گاہک؟</string>
+    <string name="voice_which_supplier">%1$s — کون سا سپلائر؟</string>
     <plurals name="delete_parties_title">
         <item quantity="one">%1$d گاہک حذف کریں؟</item>
         <item quantity="other">%1$d گاہک حذف کریں؟</item>
@@ -5030,6 +5032,7 @@
     <string name="hudhud_about_staff_pay_entry">تنخواہ اسی شخص کے اپنے ریکارڈ میں لکھی جاتی ہے، کسی کھاتے میں نہیں، اور میں خود نہیں لکھتا۔ اسٹاف اور تنخواہ کھولیں، شخص چنیں اور وہیں ادائیگی شامل کریں۔</string>
     <string name="hudhud_about_rate_change">میں قیمت خود نہیں بدلتا، کچھ بدلا نہیں گیا۔ قیمت ایک ایک چیز کی بدلتی ہے: پروڈکٹس اور اسٹاک کھولیں، چیز پر ٹیپ کریں اور اس کی قیمت بدلیں۔ ایپ میں ساری قیمتیں ایک ساتھ بدلنے کا طریقہ نہیں۔</string>
     <string name="hudhud_remove_party">میں کوئی کھاتا خود حذف نہیں کرتا، کچھ حذف نہیں ہوا۔ حذف کرنے کے لیے کھاتا فہرست میں نام چنیں اور حذف کریں دبائیں؛ وہ ری سائیکل بن میں چلا جاتا ہے اور تب تک وہیں رہتا ہے جب تک آپ اسے ہمیشہ کے لیے نہ مٹائیں۔</string>
+    <string name="hudhud_remove_party_limited">میں کوئی کھاتا خود حذف نہیں کرتا، کچھ حذف نہیں ہوا۔ کھاتا صرف مالک یا مینیجر حذف کر سکتا ہے۔</string>
     <string name="hudhud_entry_no_supplier">آپ کی کتاب میں ابھی کوئی سپلائر نہیں۔ پہلے کھاتا میں سپلائر شامل کریں۔</string>
     <string name="hudhud_rank_supplier">سب سے زیادہ خریداری کس سے</string>
     <string name="hudhud_rank_supplier_none">ان دنوں میں سپلائر کا کوئی بل نہیں۔</string>

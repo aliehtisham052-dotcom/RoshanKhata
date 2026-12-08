@@ -355,11 +355,21 @@ object VoiceQuestion {
      */
     internal fun saysAny(text: String, words: List<String>): Boolean {
         val said = text.split(' ')
+        // Hindi's "most" written as two words (BC-778, 8 Dec 2026): "सब से कम उधार किस का है" is "सबसे कम …", which every reader's list
+        // holds; the recogniser and keyboards write both. Joined here, where the readers look words up, never in [normalise]: the learnt
+        // sense reads normalise's text, so its readings do not move.
+        val joined = if (" $text ".contains(SAB_SE)) " $text ".replace(SAB_SE, " $SABSE ").trim() else null
+        val saidJoined = joined?.split(' ')
         return words.any { w ->
             val k = spelt.getOrPut(w) { normalise(w) }
-            if (k.contains(' ')) " $text ".contains(" $k ") else said.any { s -> isWord(s, k) }
+            if (k.contains(' ')) " $text ".contains(" $k ") || (joined != null && " $joined ".contains(" $k "))
+            else said.any { s -> isWord(s, k) } || (saidJoined != null && saidJoined.any { s -> isWord(s, k) })
         }
     }
+
+    /** Hindi "सब से" between spaces (as [normalise] writes it), and the one word every list holds ([saysAny], BC-778). */
+    private const val SAB_SE = " \u0938\u092C \u0938\u0947 "
+    private const val SABSE = "\u0938\u092C\u0938\u0947"
 
     /** [s] is the word [k], or [k] with its language's small joined pieces. */
     private fun isWord(s: String, k: String): Boolean {

@@ -393,12 +393,17 @@ object VoiceEntry {
      *   order, cheque… in the nine languages), after "no / number / #", or an app series written whole ("INV-1234", "RK-000013").
      *   "Bill 500 ka" is still 500: after a document's word alone, the only figure of the sentence followed by "ka / of" is the
      *   bill's sum.
+     * - a count of goods (BC-808, 8 Dec 2026): "Ali Raza ne 2 bori urea li" was an entry of Rs 2 and "urea 20 bori Ali Raza ko di"
+     *   Rs 20. A figure before a unit of goods ([GOODS_UNITS]: bori, bag, kg, litre, packet, bottle, dabba, carton, maund, in the
+     *   three scripts), or joined to it ("20bori"), is how much was taken, and a figure before "ki / per / fi" and a unit ("4500 ki
+     *   bori") is a rate, never the sum: "2 bori urea 9000 ki" is 9,000, and with no other figure there is no amount at all (the form
+     *   asks for it; a price is never made up from a count).
      *
      * Figures are only blanked (a space), never moved, so the amount reader reads the rest as before. All numbers in tests are
      * invented (lesson 80).
      */
     internal fun withoutOtherNumbers(text: String): String {
-        var t = text
+        var t = withoutGoodsCounts(text)
         for (rx in PHONE_LIKE) t = rx.replace(t) { m -> " ".repeat(m.value.length) }
         t = SERIES.replace(t) { m -> " ".repeat(m.value.length) }
         // The word for "number" goes with its figure: Roman Urdu's "no" is also nine ("no sau"), and "receipt no 77" read Rs 9.
@@ -439,6 +444,67 @@ object VoiceEntry {
             "انوائس|بل|رسید|رسيد|چالان|واؤچر|آرڈر|چیک|चालान|इनवॉइस|बिल|रसीद|ऑर्डर|चेक|বিল|ইনভয়েস|রসিদ|চালান|চেক|" +
             "فاتورة|الفاتورة|إيصال|الإيصال|شيك|الشيك|فاکتور|چک|faktur|nota|kwitansi|struk|cek)\\s*[:#]?\\s*(\\d+)(?![\\d.,]\\d)"
     )
+
+    /**
+     * Units of goods (BC-812, BC-808): a figure before one is a count of goods, never money. ONE list for every reader that asks —
+     * the amount ([withoutGoodsCounts], the Khata microphone and Hudhud alike) and Hudhud's stock and goods readers
+     * (`Hudhud.unitQuantity`). A unit counts only after a figure or a number word ("2 bori", "do bori"). Roman "tin" is left out: it
+     * is also "three" ("3000 tin din pehle").
+     */
+    internal val GOODS_UNITS: List<String> = listOf(
+        "bori", "bora", "boriyan", "boriya", "bore", "bag", "bags", "katta", "kattay", "kattey", "carton", "cartons", "cartoon", "peti",
+        "petiyan", "dabba", "dabbe", "dibba", "dibbe", "botal", "botlen", "bottle", "bottles", "litre", "litres", "liter", "liters", "ltr", "kg",
+        "kgs", "kilo", "kilogram", "packet", "packets", "pack", "drum", "ton", "maund", "mann", "bundle",
+        "بوری", "بوریاں", "بورے", "بیگ", "کٹا", "کارٹن", "پیٹی", "ڈبہ", "ڈبے", "ڈبا", "بوتل", "بوتلیں", "لیٹر", "کلو", "پیکٹ", "ڈرم", "ٹن", "من",
+        "बोरी", "बोरियां", "बोरियाँ", "बोरे", "बैग", "कट्टा", "कार्टन", "पेटी", "डब्बा", "डब्बे", "डिब्बा", "डिब्बे", "बोतल", "बोतलें", "लीटर",
+        "लिटर", "किलो", "पैकेट", "ड्रम", "टन", "मन"
+    )
+
+    private val UNIT_KEYS: Set<String> by lazy { GOODS_UNITS.map { VoiceQuestion.normalise(it) }.toSet() }
+
+    /** Whether the word [w] (as said, any script) is a unit of goods ([GOODS_UNITS]). */
+    internal fun isGoodsUnit(w: String): Boolean = w.isNotEmpty() && VoiceQuestion.normalise(w).let { it.isNotEmpty() && it in UNIT_KEYS }
+
+    /** "4500 ki bori", "4500 per bag", "4500 fi bori", "۴۵۰۰ فی بوری": the word between a rate and its unit. */
+    internal val RATE_WORDS = setOf("ki", "ka", "ke", "per", "fi", "fee", "har", "a", "کی", "کا", "کے", "فی", "في", "ہر", "की", "का", "के", "प्रति", "हर")
+
+    /** A number said in words ("do", "teen", "دو", "पांच", "سوا"): the words the amount reader would read as a figure. */
+    internal fun isNumberWord(w: String): Boolean {
+        val k = nfc(w).lowercase()
+        return k in UNITS || k in URDU_TENS || k in PERSIAN_UNITS || k in HINDI_UNITS || k in MODIFIERS || k in HINDI_MODIFIERS ||
+            k in MULTIPLIERS || k in HINDI_SCALES || k in PERSIAN_MULTIPLIERS
+    }
+
+    /**
+     * [text] with every count and rate of goods blanked ([withoutOtherNumbers]'s BC-808 rule): a figure followed by a unit of goods
+     * or joined to one, number words straight before a unit ("do bori", "ڈھائی" not: only the amount reader's own words), and a
+     * figure followed by a rate word and a unit. Spaces only, so every other figure stays where it was.
+     */
+    internal fun withoutGoodsCounts(text: String): String {
+        val tokens = Regex("\\S+").findAll(text).toList()
+        val sb = StringBuilder(text)
+        for ((i, t) in tokens.withIndex()) {
+            // Number words before a unit ("do bori", "teen sau bag", "दो बोरी"): the count in words, blanked as a figure is.
+            if (!isGoodsUnit(t.value.trimEnd('.', ',', '،', '۔', '।'))) continue
+            var k = i - 1
+            while (k >= 0 && isNumberWord(tokens[k].value)) {
+                for (c in tokens[k].range) sb.setCharAt(c, ' ')
+                k--
+            }
+        }
+        if (tokens.none { t -> t.value.any { it.isDigit() } }) return sb.toString()
+        for ((i, t) in tokens.withIndex()) {
+            val w = t.value.trimEnd('.', ',', '،', '۔', '।')
+            if (w.none { it.isDigit() } || !w.first().isDigit()) continue
+            val joined = w.trimStart { it.isDigit() || it == '.' || it == ',' }
+            val next = tokens.getOrNull(i + 1)?.value?.trimEnd('.', ',', '،', '۔', '।').orEmpty()
+            val after = tokens.getOrNull(i + 2)?.value?.trimEnd('.', ',', '،', '۔', '।').orEmpty()
+            val count = isGoodsUnit(joined) || (joined.isEmpty() && isGoodsUnit(next))
+            val rate = joined.isEmpty() && next.lowercase() in RATE_WORDS && isGoodsUnit(after)
+            if (count || rate) for (k in t.range) if (sb[k].isDigit() || sb[k] == ',' || sb[k] == '.') sb.setCharAt(k, ' ')
+        }
+        return sb.toString()
+    }
 
     /** "Bill 500 ka": the figure is the bill's sum ([withoutOtherNumbers]). */
     private val OF_WORDS = setOf("ka", "ki", "ke", "kay", "of", "کا", "کی", "کے", "का", "की", "के", "جو", "جي", "جا")

@@ -132,7 +132,9 @@ fun EntryEditor(
     /** A new entry's amount brought from elsewhere (the calculator's "Add to a khata"), or null. */
     startAmount: Double? = null,
     /** A new entry's moment said elsewhere (Hudhud's "kal Ali ko 500 diye"), never later than now; null: now. */
-    startTime: Long? = null
+    startTime: Long? = null,
+    /** A new entry's note said elsewhere (Hudhud's goods with no price, "2 bori urea"; BC-808), or null. */
+    startNote: String? = null
 ) {
     val c = LocalRoshanColors.current
     val words = com.innovation313.roshankhata.words.LocalWords.current
@@ -141,7 +143,7 @@ fun EntryEditor(
     val isReturn = !isGiven && isCustomer
     var amountText by remember { mutableStateOf((existing?.amount ?: startAmount)?.let { Calc.trim(it) }.orEmpty()) }
     var at by remember { mutableStateOf(existing?.timestamp ?: startTime?.coerceAtMost(System.currentTimeMillis()) ?: System.currentTimeMillis()) }
-    var note by remember { mutableStateOf(existing?.note.orEmpty()) }
+    var note by remember { mutableStateOf((existing?.note ?: startNote).orEmpty()) }
     var qarz by remember { mutableStateOf(existing?.isQarzeHasna ?: false) }
     var doubtful by remember { mutableStateOf(existing?.recovery == Recovery.DOUBTFUL) }
     // A new customer's "I got" starts as Cash, as on the phone (21 Oct 2026); a supplier's has no method (goods on

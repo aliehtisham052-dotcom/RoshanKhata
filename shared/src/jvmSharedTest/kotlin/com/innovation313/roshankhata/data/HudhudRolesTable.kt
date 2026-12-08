@@ -84,7 +84,7 @@ object HudhudRolesTable {
         "Limit" to Row(Held.GATED, Gate.REPORTS, "D58: a customer's limit, room, pace and promises are shop figures; a cashier sees only his balance (D46)"),
         "Cheapest" to Row(Held.GATED, Gate.REPORTS, "D60: suppliers' rates are the Purchase rates page's (REPORTS)"),
         "NoHistory" to Row(Held.OPEN),
-        "Remove" to Row(Held.OPEN, why = "BC-805: an account to delete is told where the app's own delete is; no figure, the man's name as the Khata list shows it"),
+        "Remove" to Row(Held.OPEN, why = "BC-805: an account to delete is told where the app's own delete is; no figure, the man's name as the Khata list shows it; the how-to only with EDIT_BOOK (BC-821)"),
         "Notebook" to Row(Held.GATED, Gate.SETTINGS, "BC-807: the owner's notebook (D75) is the Notebook screen's, owner only (SETTINGS)"),
         "Knowledge" to Row(Held.OPEN, why = "a meaning or a formula from its source, a sum of the sentence's own figures, or a refusal: no book figure (Marhala 9)")
     )
@@ -149,6 +149,22 @@ object HudhudRolesTable {
     // A named customer's paid or took on a day is his own Khata page, as Moved (CI, 24 Nov 2026).
     val DATED: Map<String, Gate> = facets("DatedOf", Gate.REPORTS, "SALES", "PROFIT", "COLLECTED", "ACTIVITY") +
         facets("DatedOf", Gate.OPEN, "PAID", "TOOK")
+
+    /**
+     * D46 (the owner, 2 Dec 2026: "a cashier sees only the asked customer's balance"; BC-815): the cards that list SEVERAL people,
+     * by file, function and (inside a facet dispatcher) the branch. Each shows a man's balance, his last payment or his limit on
+     * its rows only with REPORTS (the owner, a manager, a helper's own copy); a cashier's row names the man only. One man asked by
+     * name is his own card, not a list, and keeps his balance ([Hudhud.Ask.Parties] of one id).
+     */
+    data class Listing(val file: String, val fn: String, val branch: String? = null, val what: String)
+
+    val LISTS: List<Listing> = listOf(
+        Listing("AnswerBook.kt", "entry", what = "the picker of an entry whose words name nobody surely (customers and suppliers)"),
+        Listing("AnswerBook.kt", "pick", what = "\"which one do you mean?\" when a name is said that several share"),
+        Listing("AnswerBook.kt", "today", what = "whom to remind today, under the greeting"),
+        Listing("AnswerFacts.kt", "needName", what = "a fact asked with nobody named: the customers dealt with last"),
+        Listing("AnswerFacts.kt", "goods", "Hudhud.GoodsFacet.BUYERS ->", "a product's buyers")
+    )
 
     /** Enum class simple name to its table, for the coverage test. */
     val TABLES: Map<String, Map<String, Gate>> = mapOf(

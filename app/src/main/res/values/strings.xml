@@ -1347,6 +1347,7 @@
     <string name="hudhud_span_now">I can\'t give this for that span. Here is how it stands today.</string>
     <string name="hudhud_fill_entry">Fill in the entry</string>
     <string name="hudhud_entry_check">The form opens filled in. Check it and press Save.</string>
+    <string name="hudhud_entry_no_amount">No price was said, so the amount is left empty: the form asks for it. Type it, check and press Save.</string>
     <string name="hudhud_radar_customers">Payment Radar is for customers only.</string>
     <string name="hudhud_likely_none">No customer is in his usual paying days today.</string>
     <string name="hudhud_radar_see">The reasons are on the screen.</string>
@@ -1676,6 +1677,7 @@
     <string name="voice_not_moved">That sounds like money that did not move (not paid, or still owed), so no entry is made. His balance is on his page.</string>
     <string name="voice_open_entry">Open entry</string>
     <string name="voice_which_party">%1$s — which customer?</string>
+    <string name="voice_which_supplier">%1$s — which supplier?</string>
     <plurals name="delete_parties_title">
         <item quantity="one">Delete %1$d customer?</item>
         <item quantity="other">Delete %1$d customers?</item>
@@ -5243,6 +5245,7 @@
     <string name="hudhud_about_staff_pay_entry">A salary is written on that person\'s own record, never in a khata, and I don\'t write it myself. Open Staff &amp; salary, choose the person and add the payment there.</string>
     <string name="hudhud_about_rate_change">I don\'t change prices myself, and nothing was changed. A price is changed one product at a time: open Products &amp; Stock, tap the product and change its price. The app has no change for every price at once.</string>
     <string name="hudhud_remove_party">I never delete an account myself, and nothing was deleted. To delete it, select the name on the Khata list and tap Delete; it goes to the Recycle Bin and stays there until you delete it forever.</string>
+    <string name="hudhud_remove_party_limited">I never delete an account myself, and nothing was deleted. Only the owner or a manager can delete an account.</string>
     <string name="hudhud_entry_no_supplier">Your book has no supplier yet. Add the supplier on the Khata screen first.</string>
     <string name="hudhud_rank_supplier">Bought the most from</string>
     <string name="hudhud_rank_supplier_none">No supplier bills in these days.</string>

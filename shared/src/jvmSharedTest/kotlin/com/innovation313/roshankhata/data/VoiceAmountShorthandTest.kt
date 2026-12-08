@@ -32,7 +32,8 @@ class VoiceAmountShorthandTest {
     fun `a k standing apart is not a scale`() {
         // "500 k saman" is "500 ke saman": the figure stays 500.
         assertEquals(500.0, amount("Ali Raza ko 500 k saman diye")!!, 0.0)
-        assertEquals(5.0, amount("Ali Raza ko 5kg diye")!!, 0.0)
+        // "5kg" is 5 kilos of goods, never Rs 5 nor Rs 5,000 (BC-816, 8 Dec 2026: a count of goods is no amount; the form asks for it).
+        assertNull(amount("Ali Raza ko 5kg diye"))
     }
 
     @Test

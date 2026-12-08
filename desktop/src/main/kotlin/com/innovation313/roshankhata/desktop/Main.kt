@@ -790,7 +790,9 @@ private fun Book(
     var entryAmount by remember { mutableStateOf<Double?>(null) }
     // The day the sentence said, from Hudhud's card (16 Nov 2026); null: now.
     var entryTime by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(entryWay) { if (entryWay == null) { entryAmount = null; entryTime = null } }
+    // The goods Hudhud heard with no price (BC-808), for the new entry's note; null: none.
+    var entryNote by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(entryWay) { if (entryWay == null) { entryAmount = null; entryTime = null; entryNote = null } }
     // Home's "Add bill": Supplier bills opens with a new bill's form.
     var newBill by remember { mutableStateOf(false) }
     // The money totals as dots until the eye opens them, remembered (25 Oct 2026, the audit; the phone's BalancePrivacy).
@@ -1915,7 +1917,7 @@ private fun Book(
             Box(Modifier.fillMaxSize().background(LocalRoshanColors.current.surface)) {
                 EntryEditor(
                     partyId = forParty.id, partyName = forParty.name, isGiven = way,
-                    existing = null, startAmount = entryAmount, startTime = entryTime,
+                    existing = null, startAmount = entryAmount, startTime = entryTime, startNote = entryNote,
                     isCustomer = partyRow?.isCustomer ?: true, dao = dao, promise = partyRow?.harvestPromise,
                     onSave = { d ->
                         scope.launch {
@@ -2665,7 +2667,10 @@ private fun Book(
                     selected = id
                     section = Section.KHATA
                     // "Ali ko 500 diye": his entry opens filled in; nothing is written until the owner saves it there.
-                    if (form != null) { entryAmount = form.amount; entryTime = form.time; entryWay = form.isGiven }
+                    // Goods said with no price (BC-808): the amount stays empty for him to type, the goods in the note.
+                    if (form != null) {
+                        entryAmount = form.amount.takeIf { it > 0.0 }; entryNote = form.note; entryTime = form.time; entryWay = form.isGiven
+                    }
                 },
                 onAutomations = { showHudhud = false; showAutomations = true },
                 onClose = closeHudhud

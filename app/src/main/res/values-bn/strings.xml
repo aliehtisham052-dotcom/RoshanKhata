@@ -1345,6 +1345,7 @@
     <string name="hudhud_span_now">এর জন্য আমি সেই সময়কাল দিতে পারি না। এটি আজকের অবস্থা।</string>
     <string name="hudhud_fill_entry">এন্ট্রি পূরণ করুন</string>
     <string name="hudhud_entry_check">ফর্মটি পূরণ হয়ে খুলবে। দেখে সেভ করুন চাপুন।</string>
+    <string name="hudhud_entry_no_amount">দাম বলা হয়নি, তাই টাকার ঘর খালি: ফর্মটি তা চাইবে। লিখুন, দেখে সেভ করুন চাপুন।</string>
     <string name="hudhud_radar_customers">পেমেন্ট রাডার শুধু গ্রাহকদের জন্য।</string>
     <string name="hudhud_likely_none">আজ কোনো গ্রাহক তাঁর স্বাভাবিক পরিশোধের দিনে নেই।</string>
     <string name="hudhud_radar_see">কারণগুলো স্ক্রিনে আছে।</string>
@@ -1673,6 +1674,7 @@
     <string name="voice_not_moved">এই বাক্যে টাকা আসেনি বা যায়নি (দেয়নি, বা এখনও বাকি), তাই কোনো এন্ট্রি হয়নি। তার বাকি তার পাতায় আছে।</string>
     <string name="voice_open_entry">এন্ট্রি খুলুন</string>
     <string name="voice_which_party">%1$s — কোন গ্রাহক?</string>
+    <string name="voice_which_supplier">%1$s — কোন সরবরাহকারী?</string>
     <plurals name="delete_parties_title">
         <item quantity="one">%1$d জন গ্রাহক মুছবেন?</item>
         <item quantity="other">%1$d জন গ্রাহক মুছবেন?</item>
@@ -5078,6 +5080,7 @@
     <string name="hudhud_about_staff_pay_entry">বেতন সেই মানুষের নিজের রেকর্ডে লেখা হয়, কোনো খাতায় নয়, আর আমি নিজে লিখি না। কর্মী ও বেতন খুলুন, মানুষটিকে বেছে নিন এবং সেখানে পরিশোধ যোগ করুন।</string>
     <string name="hudhud_about_rate_change">আমি নিজে দাম বদলাই না, কিছু বদলায়নি। দাম একটি একটি পণ্যের বদলায়: পণ্য ও স্টক খুলুন, পণ্যে ট্যাপ করুন এবং তার দাম বদলান। অ্যাপে সব দাম একসাথে বদলানোর উপায় নেই।</string>
     <string name="hudhud_remove_party">আমি নিজে কখনো কোনো হিসাব মুছি না, কিছু মোছা হয়নি। মুছতে খাতার তালিকায় নামটি বেছে নিন এবং মুছুন চাপুন; এটি রিসাইকেল বিনে যায় এবং আপনি চিরতরে না মোছা পর্যন্ত সেখানেই থাকে।</string>
+    <string name="hudhud_remove_party_limited">আমি নিজে কখনো কোনো হিসাব মুছি না, কিছু মোছা হয়নি। শুধু মালিক বা ম্যানেজার হিসাব মুছতে পারেন।</string>
     <string name="hudhud_entry_no_supplier">আপনার খাতায় এখনো কোনো সাপ্লায়ার নেই। আগে খাতায় সাপ্লায়ার যোগ করুন।</string>
     <string name="hudhud_rank_supplier">সবচেয়ে বেশি কেনা কার কাছ থেকে</string>
     <string name="hudhud_rank_supplier_none">এই দিনগুলোতে কোনো সাপ্লায়ারের বিল নেই।</string>

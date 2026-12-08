@@ -2,6 +2,7 @@ package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.data.HudhudRolesTable.Gate
 import com.innovation313.roshankhata.data.HudhudRolesTable.Held
+import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -399,6 +400,110 @@ class HudhudRolesMatrixTest {
         assertFalse("the helper's copy holds no private note", flat(textOf(note)).contains(flat(marker("private note"))))
         val list = AnswerBook.answer(env, dao, Hudhud.Ask.NeedName(Hudhud.Facet.NOTE), parties)
         assertTrue("the helper is told it holds no notes", env.words.text(W.hudhud_note_helper) in textOf(list))
+    }
+
+    /**
+     * D46 (the owner, 2 Dec 2026: "a cashier sees only the asked customer's balance"; BC-815): every card that lists SEVERAL people
+     * (HudhudRolesTable.LISTS: the entry's picker, "which one do you mean?", the customers dealt with last, a product's buyers, whom
+     * to remind today) names them to a role without REPORTS, with no balance, side, payment or limit on any row; the owner, a
+     * manager and a helper's own copy see each figure (the control). One customer asked by name still tells the cashier his balance.
+     */
+    @Test
+    fun aCardThatListsSeveralPeopleShowsNoOnesMoneyWithoutReports() = runBlocking {
+        val now = System.currentTimeMillis()
+        assumeTrue("too close to midnight", clockIsSafe(now))
+        val db = book("lists")
+        val dao = db.khataDao()
+        val ids = seed(dao, now)
+        val both = listOf(ids.ali, ids.bashir)
+        val lists = listOf(
+            Hudhud.Ask.Parties(both), Hudhud.Ask.Person(both, Hudhud.Facet.DETAILS), Hudhud.Ask.Person(both, Hudhud.Facet.PHONE),
+            Hudhud.Ask.Person(both, Hudhud.Facet.NOTE), Hudhud.Ask.Moved(both, VoiceQuestion.Window.TODAY, got = true),
+            Hudhud.Ask.Took(both, listOf(ids.urea)),
+            Hudhud.Ask.Entry(500.0, true, emptyList(), listOf("raza")), Hudhud.Ask.Entry(500.0, true, both, listOf("a")),
+            Hudhud.Ask.Entry(500.0, true, emptyList(), emptyList(), suppliers = true),
+            Hudhud.Ask.NeedName(null), Hudhud.Ask.NeedName(Hudhud.Facet.DETAILS), Hudhud.Ask.NeedName(Hudhud.Facet.LAST_PAYMENT),
+            Hudhud.Ask.NeedName(Hudhud.Facet.LIMIT), Hudhud.Ask.NeedName(Hudhud.Facet.ENTRIES),
+            Hudhud.Ask.Goods(listOf(ids.urea), Hudhud.GoodsFacet.BUYERS), Hudhud.Ask.Today
+        )
+        // Ali owes 7,000 (8,000 given, 1,000 got) under a 50,000 limit and paid 1,000 last; the shop owes Tariq 70,000.
+        val figures = listOf(7_000.0, 1_000.0, 50_000.0, 70_000.0).map { flat(AnswerBook.money(it)) }
+        val env = HudhudRolesEnv(now, viewer = false)
+        for (role in ROLES.filter { it != HudhudRolesTable.Role.HELPER }) {
+            become(role, ids)
+            val answered = askAll(db, env, lists)
+            if (HudhudRolesTable.may(role, Gate.REPORTS)) {
+                // The control: each listing card shows a figure on its rows to who may see them.
+                val shown = answered.filter { a -> a.card.rows.any { it.figure.isNotEmpty() && it.partyId > 0 } }.map { it.ask }
+                for (a in listOf(lists[0], lists[6], lists[9], lists[11], lists[14])) assertTrue("$role must see the figures of ${describe(a)}", a in shown)
+                continue
+            }
+            for (a in answered) for (r in a.card.rows.filter { it.partyId > 0 }) {
+                assertEquals("$role: ${describe(a.ask)}: ${r.name}'s row shows a figure (D46)", "", r.figure)
+                val sub = flat(r.sub.orEmpty())
+                for (f in figures) assertFalse("$role: ${describe(a.ask)}: ${r.name}'s row says $f (D46)", sub.contains(f))
+                val side = listOf(W.you_will_get, W.you_will_give, W.settled).map { env.getString(it) }
+                assertFalse("$role: ${describe(a.ask)}: ${r.name}'s row says which way his balance runs", r.sub in side)
+            }
+            // One customer asked by name is his own balance, for the cashier too (D46: "the asked customer's balance").
+            val one = askAll(db, env, listOf(Hudhud.Ask.Parties(listOf(ids.ali)))).single().card
+            assertEquals("$role is told the asked customer's balance", AnswerBook.money(7_000.0), one.figure)
+        }
+    }
+
+    /**
+     * The card words the 8 Dec 2026 goldens showed wrong (BC-819..BC-821): money to "the supplier" asks which supplier, never which
+     * customer (a book with none still says to add one first, BC-802); a list of spans says an empty span on one line in its
+     * siblings' shape and, refused for the role in every part, the refusal once; an account to delete tells the how-to only to who
+     * may delete (EDIT_BOOK: the owner, a manager), a cashier who may, a helper's copy that it changes nothing.
+     */
+    @Test
+    fun theCardWordsSayWhichSupplierOneEmptySpanOneRefusalAndWhoMayDelete() = runBlocking {
+        val now = System.currentTimeMillis()
+        assumeTrue("too close to midnight", clockIsSafe(now))
+        val db = book("words")
+        val dao = db.khataDao()
+        val ids = seed(dao, now)
+        val env = HudhudRolesEnv(now, viewer = false)
+        suspend fun ask(a: Hudhud.Ask) = AnswerBook.answer(env, dao, a, dao.partiesWithBalanceOnce())
+
+        // A: which supplier.
+        become(HudhudRolesTable.Role.OWNER, ids)
+        val supplier = ask(Hudhud.Ask.Entry(5_000.0, true, emptyList(), emptyList(), suppliers = true))
+        assertEquals(env.getString(W.voice_which_supplier, Format.moneyLtr(5_000.0)), supplier.label)
+        assertEquals("only the book's suppliers", listOf(ids.tariq), supplier.rows.map { it.partyId })
+        val empty = book("no-supplier").khataDao()
+        empty.insertParty(Party(name = "Words Test Customer", phone = "0300 0000007", createdAt = now - DAY))
+        val none = AnswerBook.answer(env, empty, Hudhud.Ask.Entry(5_000.0, true, emptyList(), emptyList(), suppliers = true),
+            empty.partiesWithBalanceOnce())
+        assertEquals(listOf(env.getString(W.hudhud_entry_no_supplier)), none.lines)
+
+        // B: three spans, the middle one empty (the seed sold today, nothing yesterday).
+        val parts = listOf(VoiceQuestion.Window.TODAY, VoiceQuestion.Window.YESTERDAY, VoiceQuestion.Window.THIS_WEEK)
+            .map { Hudhud.Ask.Period(Hudhud.Measure.SALES, it) }
+        val three = Hudhud.Ask.Both(parts[0], Hudhud.Ask.Both(parts[1], parts[2]))
+        val alone = parts.map { ask(it) }
+        assertTrue("the seed: yesterday sold nothing", alone[1].figure == null && alone[1].lines.size == 1)
+        val want = alone.map { c -> c.label + ": " + (c.figure ?: c.lines.single()) }
+        assertEquals("each span one line, the empty one in its siblings' shape", want, ask(three).lines)
+        become(HudhudRolesTable.Role.CASHIER, ids)
+        val refused = ask(three)
+        assertEquals("the refusal once", listOf(env.getString(W.hudhud_owner_only)), refused.lines)
+        assertEquals(alone.map { it.label }.joinToString(" · "), refused.label)
+
+        // C: who may delete.
+        val remove = Hudhud.Ask.Remove(listOf(ids.ali))
+        assertEquals(listOf(env.getString(W.hudhud_remove_party_limited)), ask(remove).lines)
+        for (role in listOf(HudhudRolesTable.Role.OWNER, HudhudRolesTable.Role.MANAGER)) {
+            become(role, ids)
+            assertEquals("$role is told the how-to", listOf(env.getString(W.hudhud_remove_party)), ask(remove).lines)
+        }
+        val helper = helperCopyOf(dao)
+        become(HudhudRolesTable.Role.HELPER, ids)
+        val hp = helper.khataDao().partiesWithBalanceOnce()
+        val copy = AnswerBook.answer(HudhudRolesEnv(now, viewer = true), helper.khataDao(),
+            Hudhud.Ask.Remove(listOf(hp.first { it.name == "Ali Raza" }.id)), hp)
+        assertEquals(listOf(env.getString(W.viewer_refused)), copy.lines)
     }
 
     @Test

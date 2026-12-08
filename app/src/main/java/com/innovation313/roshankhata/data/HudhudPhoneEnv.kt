@@ -218,7 +218,10 @@ class HudhudPhoneEnv(val context: Context, private val clock: () -> Long = { Sys
                     putLong(SalesReportActivity.EXTRA_LAST_DAY, w.lastDay)
                 }
                 is OpenWith.EntryForm -> {
-                    putDouble(PartyDetailActivity.EXTRA_VOICE_AMOUNT, w.amount)
+                    // No amount said (BC-808): the form opens with the amount empty and asks; a count of goods is never put in it.
+                    if (w.amount > 0.0) putDouble(PartyDetailActivity.EXTRA_VOICE_AMOUNT, w.amount)
+                    else putBoolean(PartyDetailActivity.EXTRA_VOICE_ASK_AMOUNT, true)
+                    w.note?.let { putString(PartyDetailActivity.EXTRA_PREFILL_NOTE, it) }
                     putBoolean(PartyDetailActivity.EXTRA_VOICE_IS_GIVEN, w.isGiven)
                     // The day the sentence said (16 Nov 2026); the form clamps it to now.
                     w.time?.let { putLong(PartyDetailActivity.EXTRA_VOICE_TIME, it) }

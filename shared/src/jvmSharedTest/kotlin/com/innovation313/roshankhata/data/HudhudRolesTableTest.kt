@@ -240,14 +240,82 @@ class HudhudRolesTableTest {
         assertTrue("the private note must say a read-only copy holds none", person.subList(note, minOf(note + 14, person.size)).any { "c.viewer() ->" in it })
     }
 
+    // ------------------------------------------------------------------------------------------------ D46: a list of people
+
+    /** The answer files a card is built in. */
+    private val ANSWER_FILES = listOf("AnswerBook.kt", "AnswerFacts.kt", "AnswerAdvisor.kt", "AnswerCounterFacts.kt", "AnswerRecordFacts.kt",
+        "AnswerWhy.kt", "AnswerQ.kt", "AnswerKnowledge.kt")
+
+    /** A card refused whole without REPORTS: the gate asked and a return within its next two lines. */
+    private val REFUSED = Regex("""if \(!(AnswerGate\.)?reports\(\)\)[^\n]*(\n[^\n]*){0,2}return""")
+
+    /** [fn] refuses without REPORTS in its first lines, or is private and every caller in its file does. */
+    private fun refusedOrOnlyCalledRefused(all: List<Fn>, fn: Fn): Boolean {
+        if (REFUSED.containsMatchIn(fn.body.split("\n").take(14).joinToString("\n"))) return true
+        if (fn.vis != "private") return false
+        val callers = all.filter { it.name != fn.name && Regex("""\b${fn.name}\(""").containsMatchIn(it.body) }
+        return callers.isNotEmpty() && callers.all { REFUSED.containsMatchIn(it.body.split("\n").take(14).joinToString("\n")) }
+    }
+
+    /** Each `Row(` of [body] with the line after it (a row is written on one or two lines). */
+    private fun rowsOf(body: String): List<String> {
+        val ls = body.split("\n")
+        return ls.indices.filter { "Row(" in ls[it] && "SpokenRow(" !in ls[it] }.map { ls[it] + "\n" + ls.getOrElse(it + 1) { "" } }
+    }
+
+    /** [body] cut to [branch] (up to the next branch of the same `when`), or whole. */
+    private fun branchOf(body: String, branch: String?): String {
+        if (branch == null) return body
+        val ls = body.split("\n")
+        val i = ls.indexOfFirst { branch in it }
+        assertTrue("no branch '$branch'", i >= 0)
+        val head = Regex("""^\s*${Regex.escape(branch.substringBeforeLast('.'))}\.\w+ ->""")
+        val end = ls.drop(i + 1).indexOfFirst { head.containsMatchIn(it) }.let { if (it < 0) ls.size else i + 1 + it }
+        return ls.subList(i, end).joinToString("\n")
+    }
+
+    @Test
+    fun aCardThatListsSeveralPeopleShowsTheirMoneyOnlyWithReports() {
+        // D46 (BC-815): every listed card reads the gate once as `figures`, and each of its rows that shows money (a balance, its side,
+        // a payment, a limit) shows it only under `figures`.
+        for (l in HudhudRolesTable.LISTS) {
+            val all = body(l.file, l.fn)
+            assertTrue("${l.file}:${l.fn} must read the gate as `val figures = reports()`",
+                Regex("""val figures = (AnswerGate\.)?reports\(\)""").containsMatchIn(all))
+            val part = branchOf(all, l.branch)
+            val rows = rowsOf(part)
+            assertTrue("${l.file}:${l.fn} ${l.branch ?: ""}: no rows found", rows.isNotEmpty())
+            for (r in rows) {
+                // Each amount or side on the row sits inside an `if (figures) ... else` of its own: the nearest `if (figures)`
+                // before it, with no `else` between (an amount after the else, or with no `if (figures)` at all, is shown to all).
+                for (m in Regex("""\b(money|side)\(""").findAll(r)) {
+                    val before = r.substring(0, m.range.first)
+                    val at = before.lastIndexOf("if (figures)")
+                    assertTrue("${l.file}:${l.fn}: a row shows money outside `if (figures)` (D46):\n$r",
+                        at >= 0 && "else" !in before.substring(at))
+                }
+            }
+        }
+        // And no other card puts a party's balance on a row unless the whole card is refused without REPORTS first.
+        val listed = HudhudRolesTable.LISTS.map { it.file to it.fn }.toSet()
+        val bad = ArrayList<String>()
+        for (file in ANSWER_FILES) {
+            val all = fns(file)
+            for (fn in all.filter { file to it.name !in listed && !refusedOrOnlyCalledRefused(all, it) }) {
+                for (r in rowsOf(fn.body)) if (Regex("""\bbalance\b""").containsMatchIn(r)) bad += "$file:${fn.name}: $r"
+            }
+        }
+        assertEquals("a card that lists people with their balances, asking no gate (list it in HudhudRolesTable.LISTS)", emptyList<String>(), bad)
+    }
+
     // ------------------------------------------------------------------------------------------------ the frozen lists
 
     /** The answer functions that return a card and ask no gate, by file: each is a dispatcher or tells nothing private. */
     private val UNGATED: Map<String, Set<String>> = mapOf(
         "AnswerBook.kt" to setOf("intro", "answer", "unknown", "speech"),
-        "AnswerFacts.kt" to setOf("clock", "status", "needName", "automations", "needGoods", "paper",
-            // BC-805 (7 Dec 2026): an account to delete is told where; no figure, the man's name as the Khata list shows it (OPEN).
-            "remove"),
+        // needName left the list with D46 (BC-815): its rows' amounts ask reports() (aCardThatListsSeveralPeople...).
+        // remove left it with BC-821 (8 Dec 2026): the how-to of a delete only to who may delete (AnswerGate.editBook()).
+        "AnswerFacts.kt" to setOf("clock", "status", "automations", "needGoods", "paper"),
         "AnswerCounterFacts.kt" to setOf("answer"),
         "AnswerRecordFacts.kt" to setOf("answer"),
         "AnswerWhy.kt" to emptySet(),

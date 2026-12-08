@@ -1333,6 +1333,7 @@
     <string name="hudhud_span_now">برای آن بازه نمی‌توانم این را بدهم. این وضعیت امروز است.</string>
     <string name="hudhud_fill_entry">تکمیل ثبت</string>
     <string name="hudhud_entry_check">فرم پرشده باز می‌شود. آن را بررسی کنید و ذخیره را بزنید.</string>
+    <string name="hudhud_entry_no_amount">قیمتی گفته نشد، پس مبلغ خالی مانده است: فرم آن را می‌پرسد. آن را بنویسید، بررسی کنید و ذخیره را بزنید.</string>
     <string name="hudhud_radar_customers">رادار پرداخت فقط برای مشتریان است.</string>
     <string name="hudhud_likely_none">امروز هیچ مشتری در روزهای معمول پرداختش نیست.</string>
     <string name="hudhud_radar_see">دلیل‌ها روی صفحه است.</string>
@@ -1661,6 +1662,7 @@
     <string name="voice_not_moved">به نظر می‌رسد در این جمله پولی جابه‌جا نشده (پرداخت نشده، یا هنوز مانده)، پس ثبتی انجام نشد. مانده‌اش در صفحهٔ او است.</string>
     <string name="voice_open_entry">باز کردن ثبت</string>
     <string name="voice_which_party">%1$s — کدام مشتری؟</string>
+    <string name="voice_which_supplier">%1$s — کدام تأمین‌کننده؟</string>
     <plurals name="delete_parties_title">
         <item quantity="one">حذف %1$d مشتری؟</item>
         <item quantity="other">حذف %1$d مشتری؟</item>
@@ -5058,6 +5060,7 @@
     <string name="hudhud_about_staff_pay_entry">حقوق در پرونده خود آن شخص نوشته می‌شود، نه در حساب کسی، و من خودم نمی‌نویسم. کارکنان و حقوق را باز کنید، شخص را انتخاب کنید و پرداخت را آنجا اضافه کنید.</string>
     <string name="hudhud_about_rate_change">من خودم قیمت‌ها را تغییر نمی‌دهم و چیزی تغییر نکرد. قیمت هر کالا جداگانه تغییر می‌کند: محصولات و موجودی را باز کنید، روی کالا ضربه بزنید و قیمتش را تغییر دهید. برنامه راهی برای تغییر همه قیمت‌ها با هم ندارد.</string>
     <string name="hudhud_remove_party">من هرگز خودم حسابی را حذف نمی‌کنم و چیزی حذف نشد. برای حذف، نام را در فهرست حساب‌ها انتخاب کنید و حذف را بزنید؛ به سطل بازیافت می‌رود و تا وقتی آن را برای همیشه پاک نکنید آنجا می‌ماند.</string>
+    <string name="hudhud_remove_party_limited">من هرگز خودم حسابی را حذف نمی‌کنم و چیزی حذف نشد. فقط مالک یا مدیر می‌تواند حسابی را حذف کند.</string>
     <string name="hudhud_entry_no_supplier">هنوز تأمین‌کننده‌ای در دفتر شما نیست. اول تأمین‌کننده را در حساب‌ها اضافه کنید.</string>
     <string name="hudhud_rank_supplier">بیشترین خرید از چه کسی</string>
     <string name="hudhud_rank_supplier_none">در این روزها فاکتوری از تأمین‌کننده نیست.</string>

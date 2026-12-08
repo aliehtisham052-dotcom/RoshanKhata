@@ -71,10 +71,19 @@ object Hudhud {
              * Said to or from a supplier with no supplier named ("supplier ko 5000 diye", "company ko payment kar di 10000"; 7 Dec 2026,
              * BC-802): the choice is the book's suppliers only, never the customers nearest a word.
              */
-            val suppliers: Boolean = false
+            val suppliers: Boolean = false,
+            /**
+             * Goods said with a count and no price ("Ali Raza ne 2 bori urea li"; 8 Dec 2026, BC-808): the words of the goods, as said
+             * ("2 bori urea"), and [amount] 0.0 — no amount; the form opens without one and asks for it, the goods in its note. A count
+             * is never money and a price is never made up from it ([priced]); with a price said too, the price is [amount].
+             */
+            val goods: String? = null
         ) : Ask() {
+            /** Whether the sentence said the amount; an entry of goods with no price said has none ([goods]). */
+            val priced: Boolean get() = amount > 0.0
+
             override fun toString(): String = "Entry(amount=$amount, isGiven=$isGiven, ids=$ids, nameWords=$nameWords, day=$day" +
-                (if (suppliers) ", suppliers=true)" else ")")
+                (if (suppliers) ", suppliers=true" else "") + (goods?.let { ", goods=$it" } ?: "") + ")"
         }
 
         /**
@@ -620,6 +629,8 @@ object Hudhud {
         // A name of the book that is also a concept word ("اصغر علی کا کھاتہ", BC-757): read with the name stood in, before any reader
         // takes the word for its concept.
         conceptNamed(clean, names, n, topics, language, goods, before, staff)?.let { return it }
+        // The same word straight after a superlative ("sab se awal kaun hai", BC-779): the concept, read as a book without that man reads it.
+        framedConcept(clean, n)?.let { held -> return understand(heard, names.filter { it.id !in held }, topics, language, goods, before, staff) }
         // A write Hudhud never makes, said as a statement or an order (7 Dec 2026, BC-800..BC-805): stock that came in, a stock
         // count or reminder, a shop expense, a rate change, an account to delete — understood and told where, before any reader
         // takes a word of it for a customer, a product's figure or an entry.
@@ -1319,10 +1330,10 @@ object Hudhud {
         return null
     }
 
-    /** A figure followed by a unit of goods ("20 bori", "50 bags", "۲۰ بوری"), or one word of both ("20bori"). */
+    /** A figure followed by a unit of goods ("20 bori", "50 bags", "۲۰ بوری"), or one word of both ("20bori"): the one list, VoiceEntry's. */
     private fun unitQuantity(said: List<String>): Boolean = said.indices.any { i ->
         val w = said[i]
-        w.any { it.isDigit() } && (said.getOrNull(i + 1)?.let { it in W_UNITS } == true || w.trimStart { it.isDigit() } in W_UNITS)
+        w.any { it.isDigit() } && (said.getOrNull(i + 1)?.let { VoiceEntry.isGoodsUnit(it) } == true || VoiceEntry.isGoodsUnit(w.trimStart { it.isDigit() }))
     }
 
     /** A shop expense or a salary said with an amount and nobody of the book (BC-801). A sale of it ("bech diya") is not. */
@@ -1512,13 +1523,6 @@ object Hudhud {
         listOf("liya", "li", "liye", "lia", "mangwaya", "mangwayi", "mangwaye", "mangaya", "mangayi", "khareeda", "khareedi", "kharida", "kharidi",
             "bought", "purchased", "لیا", "لی", "لیے", "منگوایا", "منگوائی", "خریدا", "خریدی", "लिया", "ली", "लिए", "मंगवाया", "मंगवाई", "खरीदा",
             "खरीदी").map { norm(it) }.toSet()
-    }
-    private val W_UNITS: Set<String> by lazy {
-        listOf("bori", "bora", "boriyan", "boriya", "bore", "bag", "bags", "katta", "kattay", "kattey", "carton", "cartons", "cartoon", "peti", "petiyan",
-            "dabba", "dabbe", "botal", "bottle", "bottles", "litre", "liter", "ltr", "kg", "kilo", "packet", "packets", "pack", "drum", "ton", "tin",
-            "maund", "mann", "bundle", "بوری", "بوریاں", "بورے", "بیگ", "کٹا", "کارٹن", "پیٹی", "ڈبہ", "ڈبے", "بوتل", "بوتلیں", "لیٹر", "کلو", "پیکٹ",
-            "ڈرم", "ٹن", "बोरी", "बोरियां", "बोरे", "बैग", "कट्टा", "कार्टन", "पेटी", "डब्बा", "डब्बे", "बोतल", "लीटर", "किलो", "पैकेट", "ड्रम", "टन")
-            .map { norm(it) }.toSet()
     }
     private val W_SOLD = listOf("bech", "becha", "bechi", "beche", "bech diya", "sold", "sale", "bika", "biki", "bike", "bikri", "bika", "بکا", "بکی", "بکے", "बिका", "बिकी", "बिके", "بیچ", "بیچا", "بیچی", "बेच", "बेचा", "बेची")
     private val W_SALARY = listOf("tankhwah", "tankhuwah", "tankhwa", "tankhah", "tankha", "tankhaa", "salary", "salaries", "pagaar", "pagar",
@@ -2167,7 +2171,9 @@ object Hudhud {
      * a choice of entries ("اکبر 500": gave or got) and several entries (7 Dec 2026, BC-776: the side's choice carried "qqbookone").
      */
     private fun unmasked(a: Ask, m: Masked): Ask = when (a) {
-        is Ask.Entry -> a.copy(nameWords = a.nameWords.flatMap { m.said[it] ?: listOf(it) })
+        // The goods said (BC-808) carry the product's own words back too, never the stand-in.
+        is Ask.Entry -> a.copy(nameWords = a.nameWords.flatMap { m.said[it] ?: listOf(it) },
+            goods = a.goods?.split(' ')?.joinToString(" ") { w -> m.said[norm(w)]?.joinToString(" ") ?: w })
         is Ask.Entries -> a.copy(entries = a.entries.map { unmasked(it, m) as Ask.Entry })
         is Ask.Guessed -> Ask.Guessed(unmasked(a.ask, m))
         is Ask.Now -> Ask.Now(unmasked(a.ask, m))
@@ -2216,6 +2222,10 @@ object Hudhud {
     private val SUPERLATIVE_BEFORE: List<List<String>> by lazy {
         listOf("sab se", "sabse", "سب سے", "سبسے", "सबसे", "सब से", "سڀ کان", "সবচেয়ে").map { words(it) }
     }
+    /** Whether a superlative ([SUPERLATIVE_BEFORE]) is said straight before word [i] of [flat] (BC-757, BC-779). */
+    private fun superlativeBefore(flat: List<String>, i: Int): Boolean =
+        SUPERLATIVE_BEFORE.any { s -> i >= s.size && flat.subList(i - s.size, i) == s }
+
     private val AMOUNT_BEFORE: Set<String> by lazy {
         listOf("kitna", "kitni", "kitne", "kul", "total", "کتنا", "کتنی", "کتنے", "कितना", "कितनी", "कितने", "कुल").map { norm(it) }.toSet()
     }
@@ -2233,7 +2243,7 @@ object Hudhud {
         if (language?.lowercase()?.startsWith("ar") == true || rawWord.any { it in ARABIC_ONLY_LETTERS }) return true
         val before = flat.getOrNull(i - 1)
         if (before != null && (before in AMOUNT_BEFORE || before in LINK_AFTER)) return true
-        if (SUPERLATIVE_BEFORE.any { s -> i >= s.size && flat.subList(i - s.size, i) == s }) return true
+        if (superlativeBefore(flat, i)) return true
         if (word in NAME_AT_HEAD_ONLY && (0 until i).any { flat[it] !in VOCATIVE_SET && flat[it] !in QUIET_SET }) return true
         val after = flat.getOrNull(end) ?: return false
         return !(after in AFTER_A_NAME || after in VOCATIVE_SET || after in KIN_CALLS || HudhudQualifier.isPolite(after) ||
@@ -2303,6 +2313,28 @@ object Hudhud {
             // An entry or its side question ("اکبر 500") asks of him by its figure.
             if (asked && !asksOfMasked(read, m) && !opensEntry(read)) return null
             return inOrderOf(unmasked(read, m), ids)
+        }
+        return null
+    }
+
+    /**
+     * A listed name word ([NAME_CONCEPTS]) said straight after a superlative (8 Dec 2026, BC-779: "sab se awal kaun hai", "سب سے اول کون
+     * ہے", "सबसे अव्वल कौन है" in a book with a customer called Awal read his details): the concept, never the man — the frame
+     * [conceptFramed] gives [conceptNamed], held for every reader. The ids of the men whose name meets the word, for the sentence to be
+     * read as a book without them reads it; null when no such word is framed, nobody holds it, or another said word is a word of one of
+     * their names ("sab se awal Awal Khan": he is named too). Unframed, "Awal ka khata" and "Awal ko 500 diye" still read the man.
+     */
+    private fun framedConcept(clean: String, n: List<Name>): Set<Long>? {
+        if (n.isEmpty()) return null
+        val flat = words(clean)
+        for (i in flat.indices) {
+            val w = flat[i]
+            if (w !in NAME_CONCEPTS || !superlativeBefore(flat, i)) continue
+            val holders = n.filter { meetsNameWord(w, it.name) }
+            if (holders.isEmpty()) continue
+            val others = flat.filterIndexed { k, x -> k != i && HudhudQualifier.counts(x) && x !in STOP_SET && x !in QUIET_SET }
+            if (others.any { x -> holders.any { meetsNameWord(x, it.name) } }) continue
+            return holders.map { it.id }.toSet()
         }
         return null
     }
@@ -4041,6 +4073,7 @@ object Hudhud {
                 if (VoiceQuestion.saysFuture(heard)) return null
                 // A giving denied or a sum still owed is no entry either (Marhala 1, BC-321, BC-322): the rules' reading stands.
                 if (VoiceQuestion.moneyNotMoved(heard)) return null
+                // Goods with a count and no price (BC-808) are the rules' entry ([unpricedGoods]), which decide() always keeps.
                 if (amount == null || amount <= 0.0) {
                     if (named.isEmpty()) Ask.NeedName(null) else Ask.Parties(named)
                 } else {
@@ -4049,7 +4082,9 @@ object Hudhud {
                     val ids = partiesOf(names, nameWords, heard)
                     val day = entryDayOf(heard, names, goods)
                     twoEntries(heard, names, goods, language)
-                        ?: if (side != null || !nameAndAmountOnly(heard, names)) Ask.Entry(amount, side ?: (label == "entry_gave"), ids, nameWords, day)
+                        ?: if (side != null || !nameAndAmountOnly(heard, names)) {
+                            Ask.Entry(amount, side ?: (label == "entry_gave"), ids, nameWords, day, goods = goodsSaid(heard, goods))
+                        }
                         // A name and an amount and nothing else ("Ali Raza 500", "bas ghafoor 900", "500 Ali Raza"): which way is asked
                         // first, each way a tap (D44.1, 2 Dec 2026, BC-588) — the sense's label never picks the side there (a wrong side is a
                         // D40 hard zero; it read "Ali Raza 500" as "I gave" and "500 Ali Raza" as "I got"). A sentence with other words
@@ -4188,8 +4223,11 @@ object Hudhud {
         if (!asking && !promise) twoEntries(heard, names, goods, language)?.let { return it }
         if (!asking && !promise && amount != null && amount > 0.0 && given != null) {
             val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
-            return Ask.Entry(amount, given, partiesOf(names, nameWords, heard), nameWords, entryDayOf(heard, names, goods))
+            return Ask.Entry(amount, given, partiesOf(names, nameWords, heard), nameWords, entryDayOf(heard, names, goods),
+                goods = goodsSaid(heard, goods))
         }
+        // Goods with a count and no price (BC-808): the entry is drafted with no amount; the form asks for it.
+        if (!asking && !promise && entry.amount == null) unpricedGoods(heard, names, goods, entry.isGiven)?.let { return it }
         val figure = VoiceQuestion.classify(heard)
         val window = VoiceQuestion.windowOf(heard)
         // A span he has no window for ("pichle 3 mahine") stands in as one where the question carries on or says who gave
@@ -6145,8 +6183,14 @@ object Hudhud {
                 val given = sindhiToMe(half, e.isGiven)
                 // (A half that is a promise, a denial or a debt still owed is no entry: the whole sentence is refused first when it says
                 // so — BC-113, BC-321, BC-322 — and a half of its own is refused here, 4 Dec 2026.)
-                if (amount == null || amount <= 0.0 || given == null || VoiceQuestion.saysFuture(half) || VoiceQuestion.moneyNotMoved(half)) null
-                else VoiceEntry.nameWords(half, names.map { it.name }).let { w -> Ask.Entry(amount, given, partiesOf(names, w, half), w, entryDayOf(half, names, goods) ?: whole) }
+                // A half of goods with a count and no price (BC-808: "Ali ko 1 bori di aur Bashir ko 2 bori di") is its own entry with no
+                // amount, never folded into one man's entry with both halves' goods.
+                if (given == null || VoiceQuestion.saysFuture(half) || VoiceQuestion.moneyNotMoved(half)) null
+                else if (e.amount == null) unpricedGoods(half, names, goods, e.isGiven)?.let { u -> u.copy(day = u.day ?: whole) }
+                else if (amount == null || amount <= 0.0) null
+                else VoiceEntry.nameWords(half, names.map { it.name }).let { w ->
+                    Ask.Entry(amount, given, partiesOf(names, w, half), w, entryDayOf(half, names, goods) ?: whole, goods = goodsSaid(half, goods))
+                }
             }
             if (entries.any { it == null }) continue
             return Ask.Entries(entries.filterNotNull())
@@ -6226,6 +6270,52 @@ object Hudhud {
      * Ali" is "مون Ali کي ڏنا", where the "I" and "کي" are apart), so a "gave" with them is the other side's. Never turns a
      * side VoiceEntry did not say, and never a "got".
      */
+    /**
+     * The goods a sentence says with a count ("2 bori urea", "urea 20 bori", "2 bori urea 4500 ki bori"; BC-808): the count, its unit, a
+     * rate said per unit and the products of the book named, in the order said; null when no figure is a count of goods
+     * ([VoiceEntry.GOODS_UNITS], the one list). Only the said words: never a price, never a product the book does not hold.
+     */
+    private fun goodsSaid(heard: String, goods: List<Name>): String? {
+        val raw = heard.split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val bare = raw.map { it.trimEnd('.', ',', '\u060C', '\u06D4', '\u0964', '?', '\u061F', '!') }
+        val keep = sortedSetOf<Int>()
+        for (i in bare.indices) {
+            val w = bare[i]
+            // A count in words ("do bori", "दो बोरी"): the words before the unit.
+            if (VoiceEntry.isGoodsUnit(w) && i > 0 && VoiceEntry.isNumberWord(bare[i - 1])) {
+                var k = i - 1
+                while (k >= 0 && VoiceEntry.isNumberWord(bare[k])) keep += k--
+                keep += i
+                continue
+            }
+            if (w.isEmpty() || !w.first().isDigit()) continue
+            val joined = w.trimStart { it.isDigit() || it == '.' || it == ',' }
+            when {
+                VoiceEntry.isGoodsUnit(joined) -> keep += i
+                joined.isEmpty() && VoiceEntry.isGoodsUnit(bare.getOrElse(i + 1) { "" }) -> { keep += i; keep += i + 1 }
+                joined.isEmpty() && bare.getOrElse(i + 1) { "" }.lowercase() in VoiceEntry.RATE_WORDS &&
+                    VoiceEntry.isGoodsUnit(bare.getOrElse(i + 2) { "" }) -> { keep += i; keep += i + 1; keep += i + 2 }
+            }
+        }
+        if (keep.isEmpty()) return null
+        if (goods.isNotEmpty()) for (i in bare.indices) if (words(bare[i]).firstOrNull()?.let { knownName(it, goods) } == true) keep += i
+        return keep.joinToString(" ") { bare[it] }
+    }
+
+    /**
+     * An entry of goods said with a count and no price ("Ali Raza ne 2 bori urea li", "urea 20 bori Ali Raza ko di"; BC-808): the way
+     * said, the man named, NO amount ([Ask.Entry.priced] false; the form asks for it) and the goods for its note. Null when the way is
+     * not said, nobody of the book is named, or no figure counts goods: the other readers read on, and the count is never money.
+     */
+    private fun unpricedGoods(heard: String, names: List<Name>, goods: List<Name>, isGiven: Boolean?): Ask.Entry? {
+        val side = sindhiToMe(heard, isGiven) ?: return null
+        val said = goodsSaid(heard, goods) ?: return null
+        val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
+        val ids = partiesOf(names, nameWords, heard)
+        if (ids.isEmpty()) return null
+        return Ask.Entry(0.0, side, ids, nameWords, entryDayOf(heard, names, goods), goods = said)
+    }
+
     private fun sindhiToMe(heard: String, given: Boolean?): Boolean? =
         if (given == true && SINDHI_TO_ME.containsMatchIn(heard)) false else given
 

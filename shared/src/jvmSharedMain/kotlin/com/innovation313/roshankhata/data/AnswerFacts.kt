@@ -431,13 +431,15 @@ object AnswerFacts {
                 // The buyers query carries no balance (it says 0 for everyone): each one's balance is read as Khata adds
                 // it up, or a buyer who owes would be said to be settled.
                 val balances = if (who.isEmpty()) emptyMap() else dao.partiesWithBalanceOnce().associate { it.id to it.balance }
+                // D46 (BC-815): the buyers are several people nobody asked about by name: their balances only with REPORTS.
+                val figures = reports()
                 if (who.isEmpty()) {
                     AnswerCard(Mood.CALM, label = shown, lines = listOf(c.getString(if (window == null) W.hudhud_buyers_none else W.hudhud_buyers_none_span)))
                 } else {
                     AnswerCard(Mood.CALM, label = shown, figure = n(who.size), lines = listOf(c.getString(W.hudhud_t_customers)),
                         rows = who.take(TOP).map { b ->
                             val balance = balances[b.id] ?: 0.0
-                            Row(b.id, b.name, AnswerBook.money(abs(balance)), AnswerBook.side(c, balance))
+                            Row(b.id, b.name, if (figures) AnswerBook.money(abs(balance)) else "", if (figures) AnswerBook.side(c, balance) else null)
                         },
                         open = ScreenId.PRODUCT_CUSTOMERS, openWith = extras)
                 }
@@ -853,11 +855,18 @@ object AnswerFacts {
     /**
      * An account asked to be deleted (7 Dec 2026, BC-805; D53, D54): Hudhud deletes nothing. The one man named is the card's head and
      * his account opens on a tap; two of one name are both rows, none chosen for him. The line says where the app's own delete is
-     * and that a deleted account waits in the Recycle Bin. A helper's read-only phone deletes nothing either: the same words.
+     * and that a deleted account waits in the Recycle Bin — to whoever may delete (EDIT_BOOK, the Khata list's Delete gate); a cashier
+     * is told only the owner or a manager can, a helper's read-only phone that it changes nothing (8 Dec 2026, BC-821).
      */
     fun remove(c: AnswerEnv, ids: List<Long>, parties: List<PartyWithBalance>): AnswerCard {
         val found = ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
-        val line = c.getString(W.hudhud_remove_party)
+        // Who may delete is the Khata list's own gate (EDIT_BOOK, BC-821): the how-to only to the owner or a manager; a cashier is told
+        // who may, and a helper's read-only copy that it changes nothing.
+        val line = c.getString(when {
+            c.viewer() -> W.viewer_refused
+            AnswerGate.editBook() -> W.hudhud_remove_party
+            else -> W.hudhud_remove_party_limited
+        })
         val one = found.singleOrNull()
         if (one != null) return AnswerCard(Mood.CALM, label = one.name, lines = listOf(line), openParty = one.id)
         return AnswerCard(Mood.CALM, lines = listOf(line), rows = found.map { Row(it.id, it.name, "", null) },
@@ -1840,6 +1849,9 @@ object AnswerFacts {
             return AnswerCard(Mood.CALM, label = c.getString(title), lines = listOf(c.getString(W.voice_no_party)), open = ScreenId.KHATA)
         }
         val secrets = ArrayList<String>()
+        // D46 (BC-815): the customers dealt with last are several people nobody named: a balance, a payment or a limit of each only
+        // with REPORTS; a cashier's rows name them (and say "no payment", "no limit" or the promised day, which are no amount).
+        val figures = reports()
         val rows = recent.map { p ->
             when (facet) {
                 Hudhud.Facet.PHONE -> {
@@ -1851,19 +1863,20 @@ object AnswerFacts {
                     // A customer pays with an "I got"; the shop pays a supplier with an "I gave".
                     val last = LedgerLines.of(dao, listOf(p.id)).filter { it.isGiven != p.isCustomer }.maxByOrNull { it.timestamp }
                     if (last == null) Row(p.id, p.name, "", c.getString(W.hudhud_no_payment))
-                    else Row(p.id, p.name, AnswerBook.money(last.amount), whenOf(c, last.timestamp))
+                    else Row(p.id, p.name, if (figures) AnswerBook.money(last.amount) else "", whenOf(c, last.timestamp))
                 }
                 Hudhud.Facet.LIMIT -> {
                     val limit = dao.getParty(p.id)?.creditLimit?.takeIf { it > 0.0 }
                     if (limit == null) Row(p.id, p.name, "", c.getString(W.hudhud_limit_none))
-                    else Row(p.id, p.name, AnswerBook.money(limit), AnswerBook.money(abs(p.balance)) + " \u00B7 " + AnswerBook.side(c, p.balance))
+                    else Row(p.id, p.name, if (figures) AnswerBook.money(limit) else "",
+                        if (figures) AnswerBook.money(abs(p.balance)) + " \u00B7 " + AnswerBook.side(c, p.balance) else null)
                 }
                 Hudhud.Facet.PROMISE -> {
                     val day = dao.getParty(p.id)?.harvestPromise
                     if (day == null) Row(p.id, p.name, "", c.getString(W.hudhud_promise_none))
                     else Row(p.id, p.name, Format.dateOnly(day), null)
                 }
-                else -> Row(p.id, p.name, AnswerBook.money(abs(p.balance)), AnswerBook.side(c, p.balance))
+                else -> Row(p.id, p.name, if (figures) AnswerBook.money(abs(p.balance)) else "", if (figures) AnswerBook.side(c, p.balance) else null)
             }
         }
         return AnswerCard(Mood.CALM, label = c.getString(title), lines = listOf(c.getString(W.hudhud_need_hint)), rows = rows,

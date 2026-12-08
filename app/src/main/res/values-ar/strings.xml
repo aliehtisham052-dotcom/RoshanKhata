@@ -1393,6 +1393,7 @@
     <string name="hudhud_span_now">لا أستطيع إعطاء هذا لتلك الفترة. هذا هو الوضع اليوم.</string>
     <string name="hudhud_fill_entry">املأ القيد</string>
     <string name="hudhud_entry_check">سيُفتح النموذج معبأً. راجعه ثم اضغط حفظ.</string>
+    <string name="hudhud_entry_no_amount">لم يُذكر السعر، لذا تُرك المبلغ فارغًا: سيطلبه النموذج. اكتبه وراجعه ثم اضغط حفظ.</string>
     <string name="hudhud_radar_customers">رادار الدفع للعملاء فقط.</string>
     <string name="hudhud_likely_none">لا يوجد اليوم عميل في أيام سداده المعتادة.</string>
     <string name="hudhud_radar_see">الأسباب على الشاشة.</string>
@@ -1753,6 +1754,7 @@
     <string name="voice_not_moved">يبدو أن المال لم يتحرك في هذه الجملة (لم يُدفع، أو ما زال مستحقًا)، لذلك لم يُسجَّل قيد. رصيده في صفحته.</string>
     <string name="voice_open_entry">افتح القيد</string>
     <string name="voice_which_party">%1$s — أي عميل؟</string>
+    <string name="voice_which_supplier">%1$s — أي مورّد؟</string>
     <plurals name="delete_parties_title">
         <item quantity="zero">حذف %1$d عميل؟</item>
         <item quantity="one">حذف عميل واحد؟</item>
@@ -5331,6 +5333,7 @@
     <string name="hudhud_about_staff_pay_entry">يُكتب الراتب في سجل ذلك الشخص نفسه، لا في دفتر حساب، ولا أكتبه بنفسي. افتح الموظفون والرواتب، واختر الشخص وأضف الدفعة هناك.</string>
     <string name="hudhud_about_rate_change">لا أغيّر الأسعار بنفسي، ولم يتغير شيء. يتغير السعر لكل منتج على حدة: افتح المنتجات والمخزون، واضغط على المنتج وغيّر سعره. لا يوجد في التطبيق تغيير لكل الأسعار مرة واحدة.</string>
     <string name="hudhud_remove_party">لا أحذف أي حساب بنفسي، ولم يُحذف شيء. للحذف اختر الاسم في قائمة الدفتر واضغط حذف؛ ينتقل إلى سلة المحذوفات ويبقى هناك حتى تحذفه نهائيًا.</string>
+    <string name="hudhud_remove_party_limited">لا أحذف أي حساب بنفسي، ولم يُحذف شيء. لا يحذف الحساب إلا المالك أو المدير.</string>
     <string name="hudhud_entry_no_supplier">لا يوجد مورد في دفترك بعد. أضف المورد في الدفتر أولًا.</string>
     <string name="hudhud_rank_supplier">أكثر من اشتريت منه</string>
     <string name="hudhud_rank_supplier_none">لا توجد فواتير موردين في هذه الأيام.</string>

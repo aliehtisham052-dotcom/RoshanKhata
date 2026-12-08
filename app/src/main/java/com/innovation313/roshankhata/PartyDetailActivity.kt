@@ -187,6 +187,12 @@ class PartyDetailActivity : BaseActivity() {
         const val EXTRA_VOICE_TIME = "voice_time"
 
         /**
+         * Goods said with a count and no price (8 Dec 2026, BC-808: "Ali Raza ne 2 bori urea li"): the form opens with its amount
+         * EMPTY for the owner to type, the goods in its note ([EXTRA_PREFILL_NOTE]); a count is never put in the amount.
+         */
+        const val EXTRA_VOICE_ASK_AMOUNT = "voice_ask_amount"
+
+        /**
          * A payment a wallet or bank app announced (PaymentVoice, 5 Nov 2026), beside [EXTRA_VOICE_AMOUNT]: the
          * note, the way it was paid (a PaymentMethod key) and its reference, put in the form for the owner to
          * check. Like the spoken amount, nothing is saved until Save.
@@ -514,7 +520,8 @@ class PartyDetailActivity : BaseActivity() {
         // Only on the screen's first creation (R41): a rebuilt screen's form is the one it saved, open
         // or closed, never the intent's again.
         val spokenAmount = intent.getDoubleExtra(EXTRA_VOICE_AMOUNT, 0.0)
-        if (spokenAmount > 0.0 && savedInstanceState == null) {
+        val askAmount = intent.getBooleanExtra(EXTRA_VOICE_ASK_AMOUNT, false)
+        if ((spokenAmount > 0.0 || askAmount) && savedInstanceState == null) {
             val spokenGiven = intent.getBooleanExtra(EXTRA_VOICE_IS_GIVEN, true)
             val note = runCatching { intent.getStringExtra(EXTRA_PREFILL_NOTE) }.getOrNull()
             val method = runCatching { intent.getStringExtra(EXTRA_PREFILL_METHOD) }.getOrNull()
@@ -523,7 +530,7 @@ class PartyDetailActivity : BaseActivity() {
             // The day the sentence said, never ahead of now (a wrong clock or a stale intent must not date an entry tomorrow).
             val spokenTime = intent.getLongExtra(EXTRA_VOICE_TIME, 0L).takeIf { it > 0L }
             findViewById<View>(android.R.id.content).post {
-                showAddEntryDialog(spokenGiven, prefillAmount = spokenAmount,
+                showAddEntryDialog(spokenGiven, prefillAmount = spokenAmount.takeIf { it > 0.0 },
                     prefillNote = note, prefillMethod = method, prefillRef = ref, prefillTime = spokenTime)
             }
         }

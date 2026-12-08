@@ -1323,6 +1323,7 @@
     <string name="hudhud_span_now">Untuk itu saya tidak bisa memberi jangka waktu tersebut. Ini keadaan hari ini.</string>
     <string name="hudhud_fill_entry">Isi catatan</string>
     <string name="hudhud_entry_check">Formulir terbuka sudah terisi. Periksa lalu tekan Simpan.</string>
+    <string name="hudhud_entry_no_amount">Harga tidak disebut, jadi jumlahnya dibiarkan kosong: formulir akan memintanya. Ketik, periksa lalu tekan Simpan.</string>
     <string name="hudhud_radar_customers">Radar Pembayaran hanya untuk pelanggan.</string>
     <string name="hudhud_likely_none">Hari ini tidak ada pelanggan di hari bayar biasanya.</string>
     <string name="hudhud_radar_see">Alasannya ada di layar.</string>
@@ -1643,6 +1644,7 @@
     <string name="voice_not_moved">Sepertinya tidak ada uang yang berpindah (belum dibayar, atau masih terutang), jadi tidak ada catatan. Saldonya ada di halamannya.</string>
     <string name="voice_open_entry">Buka catatan</string>
     <string name="voice_which_party">%1$s — pelanggan yang mana?</string>
+    <string name="voice_which_supplier">%1$s — pemasok yang mana?</string>
     <plurals name="delete_parties_title">
         <item quantity="other">Hapus %1$d pelanggan?</item>
     </plurals>
@@ -5003,6 +5005,7 @@
     <string name="hudhud_about_staff_pay_entry">Gaji ditulis pada catatan orang itu sendiri, bukan di akun pelanggan, dan saya tidak menulisnya sendiri. Buka Karyawan &amp; gaji, pilih orangnya dan tambahkan pembayaran di sana.</string>
     <string name="hudhud_about_rate_change">Saya tidak mengubah harga sendiri, dan tidak ada yang berubah. Harga diubah satu produk demi satu: buka Produk &amp; Stok, ketuk produknya dan ubah harganya. Aplikasi tidak punya cara mengubah semua harga sekaligus.</string>
     <string name="hudhud_remove_party">Saya tidak pernah menghapus akun sendiri, dan tidak ada yang terhapus. Untuk menghapus, pilih nama di daftar Khata lalu ketuk Hapus; akun pindah ke Tempat Sampah dan tetap di sana sampai Anda menghapusnya selamanya.</string>
+    <string name="hudhud_remove_party_limited">Saya tidak pernah menghapus akun sendiri, dan tidak ada yang terhapus. Hanya pemilik atau manajer yang bisa menghapus akun.</string>
     <string name="hudhud_entry_no_supplier">Buku Anda belum punya pemasok. Tambahkan pemasok di Khata dulu.</string>
     <string name="hudhud_rank_supplier">Paling banyak dibeli dari</string>
     <string name="hudhud_rank_supplier_none">Tidak ada tagihan pemasok pada hari-hari ini.</string>

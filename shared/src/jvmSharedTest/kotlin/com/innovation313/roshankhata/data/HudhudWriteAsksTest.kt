@@ -311,7 +311,10 @@ class HudhudWriteAsksTest {
         assertTrue("a helper's phone keeps no notebook", "if (ViewerMode.isOn(context)) null else data.hudhudNotebook" in backup)
         assertTrue("the phone's export passes the notebook only with secrets", "notebook = if (secrets) NotebookStore.backupText(context) else null" in backup)
         val book = java.io.File(data, "AnswerBook.kt").readText()
-        assertTrue("the supplier picker's balance needs REPORTS", "val shown = !ask.suppliers || AnswerGate.reports()" in book)
+        // D46 (BC-815) widened BC-814's rule to every row of the picker, customers too (HudhudRolesTableTest holds each list card).
+        val entry = book.substringAfter("private fun entry(context: AnswerEnv").substringBefore("\n    private fun ")
+        assertTrue("the picker's balances need REPORTS", "val figures = AnswerGate.reports()" in entry)
+        assertTrue("the picker shows a balance only under figures", "if (figures) money(abs(it.balance)) else \"\"" in entry)
     }
 
     private companion object {

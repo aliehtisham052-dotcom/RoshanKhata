@@ -79,7 +79,9 @@ object HudhudCoordinator {
         W.vq_not_paid_body, W.hudhud_why_no_cost, W.hudhud_why_not_down, W.hudhud_why_not_up, W.hudhud_why_only_book,
         W.hudhud_trend_from_nothing, W.hudhud_t_written_off, W.pos_round_off, W.hudhud_kn_no_figure, W.hudhud_credit_not_late,
         // Round 4 (4 Dec 2026): a count's line beside its figure, never the whole answer.
-        W.hudhud_tally_no_category, W.hudhud_tally_no_company
+        W.hudhud_tally_no_category, W.hudhud_tally_no_company,
+        // An entry of goods with no price said (BC-816, 8 Dec 2026): the form asks for the amount; the entry is still a draft.
+        W.hudhud_entry_no_amount
     )
 
     /**
