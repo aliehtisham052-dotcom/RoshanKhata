@@ -54,3 +54,11 @@ speech: Most credit taken. I'm sorry, only the owner or a manager can see this f
 speechHidden: Most credit taken. I'm sorry, only the owner or a manager can see this figure.
 ask: Rank(q=Rank(by=MOST_CREDIT, credit=false, window=null), goods=[])
 
+=== Rank(q=Rank(by=TOP_SUPPLIER, credit=false, window=null), goods=[])
+mood: CALM
+label: Bought the most from
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Bought the most from. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Bought the most from. I'm sorry, only the owner or a manager can see this figure.
+ask: Rank(q=Rank(by=TOP_SUPPLIER, credit=false, window=null), goods=[])
+

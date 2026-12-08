@@ -78,8 +78,8 @@ ask: Moved(ids=[2], window=ALL_TIME, got=false)
 === Moved(ids=[1, 2], window=TODAY, got=true)
 mood: CALM
 label: Which one do you mean?
-row: party=1 | Ali Raza | Rs 17,000 | You will get
-row: party=2 | Bashir Ahmad | Rs 3,000 | You will get
+row: party=1 | Ali Raza | - | -
+row: party=2 | Bashir Ahmad | - | -
 ask: Moved(ids=[1, 2], window=TODAY, got=true)
 quiet: true
 

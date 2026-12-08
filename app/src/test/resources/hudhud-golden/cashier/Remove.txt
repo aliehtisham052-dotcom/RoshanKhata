@@ -1,0 +1,9 @@
+=== Remove(ids=[1])
+mood: CALM
+label: Ali Raza
+line: I never delete an account myself, and nothing was deleted. Only the owner or a manager can delete an account.
+openParty: 1
+speech: Ali Raza. I never delete an account myself, and nothing was deleted. Only the owner or a manager can delete an account.
+speechHidden: Ali Raza. I never delete an account myself, and nothing was deleted. Only the owner or a manager can delete an account.
+ask: Remove(ids=[1])
+

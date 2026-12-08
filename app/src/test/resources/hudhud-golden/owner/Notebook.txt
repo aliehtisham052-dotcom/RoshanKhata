@@ -1,0 +1,8 @@
+=== Notebook(words=[urea], ids=[])
+mood: CALM
+label: Your notebook
+line: Your notebook has no notes yet.
+speech: Your notebook. Your notebook has no notes yet.
+speechHidden: Your notebook. Your notebook has no notes yet.
+ask: Notebook(words=[urea], ids=[])
+

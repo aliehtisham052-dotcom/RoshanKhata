@@ -20,3 +20,11 @@ speech: Your sales today: Rs 200. Tickets you rang up today: 1. The shop's whole
 speechHidden: Tickets you rang up today: 1. The shop's whole sale is for the owner or a manager. Should be in drawer. I'm sorry, only the owner or a manager can see this figure. [an amount left out]
 ask: Both(first=Figure(kind=SALES_TODAY), second=Drawer)
 
+=== Both(first=Period(measure=SALES, window=TODAY), second=Both(first=Period(measure=SALES, window=YESTERDAY), second=Period(measure=SALES, window=THIS_WEEK)))
+mood: CALM
+label: Today's sale · Yesterday's sale · This week's sale
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Today's sale, Yesterday's sale, This week's sale. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Today's sale, Yesterday's sale, This week's sale. I'm sorry, only the owner or a manager can see this figure.
+ask: Both(first=Period(measure=SALES, window=TODAY), second=Both(first=Period(measure=SALES, window=YESTERDAY), second=Period(measure=SALES, window=THIS_WEEK)))
+

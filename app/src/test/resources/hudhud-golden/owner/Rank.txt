@@ -85,3 +85,13 @@ speech: Most credit taken: Ali Raza. Rabi season, <date> to <date>. Credit only:
 speechHidden: Most credit taken. Rabi season, <date> to <date>. Credit only: what was not paid at once. Ali Raza, 1 items. [an amount left out]
 ask: Rank(q=Rank(by=MOST_CREDIT, credit=false, window=null), goods=[])
 
+=== Rank(q=Rank(by=TOP_SUPPLIER, credit=false, window=null), goods=[])
+mood: CALM
+label: Bought the most from
+line: Rabi season, <date> to <date>
+line: No supplier bills in these days.
+open: BillsActivity
+speech: Bought the most from. Rabi season, <date> to <date>. No supplier bills in these days.
+speechHidden: Bought the most from. Rabi season, <date> to <date>. No supplier bills in these days.
+ask: Rank(q=Rank(by=TOP_SUPPLIER, credit=false, window=null), goods=[])
+

@@ -1,0 +1,9 @@
+=== Remove(ids=[1])
+mood: CALM
+label: Ali Raza
+line: I never delete an account myself, and nothing was deleted. To delete it, select the name on the Khata list and tap Delete; it goes to the Recycle Bin and stays there until you delete it forever.
+openParty: 1
+speech: Ali Raza. I never delete an account myself, and nothing was deleted. To delete it, select the name on the Khata list and tap Delete; it goes to the Recycle Bin and stays there until you delete it forever.
+speechHidden: Ali Raza. I never delete an account myself, and nothing was deleted. To delete it, select the name on the Khata list and tap Delete; it goes to the Recycle Bin and stays there until you delete it forever.
+ask: Remove(ids=[1])
+

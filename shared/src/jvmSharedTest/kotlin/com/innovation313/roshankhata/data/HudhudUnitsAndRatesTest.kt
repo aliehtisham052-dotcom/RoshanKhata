@@ -213,7 +213,7 @@ class HudhudUnitsAndRatesTest {
     }
 
     @Test fun `the Khata microphone opens the form with the amount empty and the goods in the note, by the source`() {
-        val src = File(HudhudRealPages.root, "app/src/main/java/com/innovation313/roshankhata/KhataActivity.kt").readText()
+        val src = File(HudhudRealPages.root, "app/src/main/java/com/innovation313/roshankhata/KhataActivity.kt").readText().replace("\r\n", "\n")
         fun body(name: String): String {
             val start = src.indexOf(name)
             assertTrue("KhataActivity has no $name", start >= 0)

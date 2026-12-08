@@ -121,6 +121,54 @@ speech: I never change, cancel or move an entry myself, and I won't write a new 
 speechHidden: I never change, cancel or move an entry myself, and I won't write a new one for it. Open the khata, tap that entry and change it there.
 ask: About(topic=ENTRY_CHANGE)
 
+=== About(topic=STOCK_IN)
+mood: CALM
+line: I don't add stock myself, and nothing was written. Goods that came in go in as the supplier's bill: open Bills and tap Add bill (or Goods arrived on a purchase order), and the stock goes up from it.
+open: BillsActivity
+speech: I don't add stock myself, and nothing was written. Goods that came in go in as the supplier's bill: open Bills and tap Add bill (or Goods arrived on a purchase order), and the stock goes up from it.
+speechHidden: I don't add stock myself, and nothing was written. Goods that came in go in as the supplier's bill: open Bills and tap Add bill (or Goods arrived on a purchase order), and the stock goes up from it.
+ask: About(topic=STOCK_IN)
+
+=== About(topic=STOCK_FIX)
+mood: CALM
+line: I don't change stock myself, and nothing was written. To correct it, open Products & Stock and use Count stock: type what is on the shelf, and only the difference is written.
+open: ProductsActivity
+speech: I don't change stock myself, and nothing was written. To correct it, open Products & Stock and use Count stock: type what is on the shelf, and only the difference is written.
+speechHidden: I don't change stock myself, and nothing was written. To correct it, open Products & Stock and use Count stock: type what is on the shelf, and only the difference is written.
+ask: About(topic=STOCK_FIX)
+
+=== About(topic=STOCK_ALERT)
+mood: CALM
+line: I can't set a reminder myself. Open the product in Products & Stock and fill in Warn at stock: when the stock falls to it, the bell tells you.
+open: ProductsActivity
+speech: I can't set a reminder myself. Open the product in Products & Stock and fill in Warn at stock: when the stock falls to it, the bell tells you.
+speechHidden: I can't set a reminder myself. Open the product in Products & Stock and fill in Warn at stock: when the stock falls to it, the bell tells you.
+ask: About(topic=STOCK_ALERT)
+
+=== About(topic=EXPENSE_ENTRY)
+mood: CALM
+line: That is the shop's own money, not anyone's khata, so I won't put it in an account, and I don't write it myself. Open the Cashbook and write it there under its own name: rent, labour, freight, a bill.
+open: CashbookActivity
+speech: That is the shop's own money, not anyone's khata, so I won't put it in an account, and I don't write it myself. Open the Cashbook and write it there under its own name: rent, labour, freight, a bill.
+speechHidden: That is the shop's own money, not anyone's khata, so I won't put it in an account, and I don't write it myself. Open the Cashbook and write it there under its own name: rent, labour, freight, a bill.
+ask: About(topic=EXPENSE_ENTRY)
+
+=== About(topic=STAFF_PAY_ENTRY)
+mood: CALM
+line: A salary is written on that person's own record, never in a khata, and I don't write it myself. Open Staff & salary, choose the person and add the payment there.
+open: StaffActivity
+speech: A salary is written on that person's own record, never in a khata, and I don't write it myself. Open Staff & salary, choose the person and add the payment there.
+speechHidden: A salary is written on that person's own record, never in a khata, and I don't write it myself. Open Staff & salary, choose the person and add the payment there.
+ask: About(topic=STAFF_PAY_ENTRY)
+
+=== About(topic=RATE_CHANGE)
+mood: CALM
+line: I don't change prices myself, and nothing was changed. A price is changed one product at a time: open Products & Stock, tap the product and change its price. The app has no change for every price at once.
+open: ProductsActivity
+speech: I don't change prices myself, and nothing was changed. A price is changed one product at a time: open Products & Stock, tap the product and change its price. The app has no change for every price at once.
+speechHidden: I don't change prices myself, and nothing was changed. A price is changed one product at a time: open Products & Stock, tap the product and change its price. The app has no change for every price at once.
+ask: About(topic=RATE_CHANGE)
+
 === About(topic=TAWHEED)
 mood: CALM
 line: Allah is One — He has no partner and nothing is like Him. This is Tawheed, the foundation of Islam. Surah Al-Ikhlas begins: “Say: He is Allah, the One.”

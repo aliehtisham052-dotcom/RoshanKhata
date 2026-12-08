@@ -33,3 +33,12 @@ money: true
 ask: Entry(amount=500.0, isGiven=true, ids=[1, 2], nameWords=[a], day=null)
 quiet: true
 
+=== Entry(amount=5000.0, isGiven=true, ids=[], nameWords=[], day=null, suppliers=true)
+mood: CALM
+label: Rs 5,000 — which supplier?
+line: I Gave
+row: party=3 | Tariq Butt | Rs 164,000 | You will give | amount=5000.0 | gave
+money: true
+ask: Entry(amount=5000.0, isGiven=true, ids=[], nameWords=[], day=null, suppliers=true)
+quiet: true
+
