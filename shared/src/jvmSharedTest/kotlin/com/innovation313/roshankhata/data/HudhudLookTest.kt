@@ -76,6 +76,17 @@ class HudhudLookTest {
         )
     }
 
+    @Test fun `the screen said in Urdu script is the theme beside dark or light`() {
+        // 8 Dec 2026, the owner's phone: "سکرین ڈارک موڈ" and "ڈارک موڈ میں بدلو سکرین کو" opened a customer picker because the
+        // reader did not know the Urdu spelling of "screen"; any customer called Dark or Screen then answered a setting.
+        all(
+            theme(1), "سکرین ڈارک موڈ", "ڈارک موڈ میں بدلو سکرین کو", "اسکرین ڈارک موڈ", "اسکرین کو ڈارک موڈ میں بدلو",
+            "سکرین ڈارک کرو", "स्क्रीन डार्क मोड"
+        )
+        all(theme(0), "سکرین روشن کرو", "اسکرین کو روشن موڈ میں بدلو")
+        never("اسکرین", "سکرین", "اسکرین کا موڈ")
+    }
+
     @Test fun `English shows where it stands, changes nothing`() {
         all(
             showSize, "text size", "font size", "font", "what is the text size", "what's the font size", "is the font large",

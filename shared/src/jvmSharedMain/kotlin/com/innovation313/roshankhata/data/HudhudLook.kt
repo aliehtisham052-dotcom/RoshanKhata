@@ -160,11 +160,13 @@ object HudhudLook {
      * "mode" is also a way of paying, and the Urdu "موڈ" is also a mood.
      */
     private val MODE = LookWords(
-        "mode modes screen display background colour color rang layar tampilan latar warna",
-        "موڈ موڊ",
-        "وضع حالت شاشة",
-        "मोड",
-        "মোড"
+        "mode modes screen skreen display background colour color rang layar tampilan latar warna",
+        "موڈ موڊ سکرین اسکرین سکرین اسكرين سكرين ڈسپلے",
+        "اسڪرين سڪرين",
+        "وضع حالت شاشة الشاشة",
+        "صفحه",
+        "मोड स्क्रीन",
+        "মোড স্ক্রিন"
     )
 
     /** The dark theme: "dark", "night", "tareek", "raat", "تاریک", "داكن", "डार्क", "ডার্ক", "gelap". */
