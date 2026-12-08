@@ -1,22 +1,22 @@
 # G0 freeze hashes, written by scripts/hudhud_freeze_check.py --record; check with --check
 kind	path	value	note
-commit	-	053034d1dfbfaf59da06454eb251a066b82a3769	the commit these hashes were taken at (a later commit may match them all)
+commit	-	9a3401354785ffd479eb346792aa6a14ac43f309	the commit these hashes were taken at (a later commit may match them all)
 file	docs/hudhud-data-manifest.tsv	f1d4ead48db90f6268f803d7206d64b0ab5b7d2c4753f5a6fcd403884d57d806	-
 file	docs/hudhud-rights-register.tsv	e96722b66429c684faa9a1efb32defb3bd25df32c3cfff84fb4b008466bf8597	-
 file	docs/decision-log.md	ade9759c020fb90f98c2a2b91d078256d04d3bffc94b2b233978424946295028	-
 file	scripts/hudhud_sets_overlap.tsv	1532777deb3338726f402542e907aa58cd5166e2c68daba5cfbae09dd79f8d0a	-
 file	app/src/main/assets/hudhud/sense.bin	d79eab4bc30d9a5338dc44404001bf8be6ce5ca8500c78b11fcad9189c136b5a	-
-file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt	c6c8162bceaea6b1ce56db242be227321d63a9969414eec867dca4fa29bce98e	-
+file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt	e51f17bce81cb794dcb3d43edbb393ca0dc3d11e9f14dbcdcb170abd17407bb8	-
 file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSense.kt	e44ad4700ac748ff98f7f35797bec9f95c3e9a2be1a72a104efd08554b9a683e	-
 file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/VoiceQuestion.kt	b5aa09d5de3f8f39a414cb002e4395c9c720f58dbbe399e77a19980f800079bf	-
 file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/VoiceEntry.kt	e241c1f6e55aac27295e5e3c104801eb05fcb4983672dd1b413bc2f91094a8b1	-
 file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudBareAmount.kt	f75824b8e651f4a434137a5738874c5cd901d2bf983defc11f1780e1c475a110	-
-file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudNameBridge.kt	8976ef51825c9d38b30ec3243943e3f2f7844e441f4465059d8872c9aa719e49	-
+file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudNameBridge.kt	1e8fc8d55f6e30ad762c694107c953baafc30f0512c283c1ad63c992c9278924	-
 file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudCertainty.kt	09eccb9b7c27234e8fb3fd0dceaef336cfe9d8d12188821e0cf08435bed7ea0f	-
 file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudCoordinator.kt	cf30d2f6218e292e76af7dc92a26388919c380f8ef9de65e9b07e1ab1babdd91	-
 file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudMind.kt	e66bc1bfdb2062cc9904d448cddf638318dc4f7b0cddbc8e1ff72e79e5d019ee	-
 file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerGate.kt	c91fd69035959c4d9a55a3988eac9eb7a985ed4f83f0e2ef04a7d842cba0e34a	-
 file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Access.kt	7c6e4a8d15ca769fbce5e5d22a18bc44724faab138ea424a872c68620a64a2b7	-
 file	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Digits.kt	56c5b2099db8f05bf2668397d6c7fef2b53a007c9218b8d482547fc328d9b542	-
-digest	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud*.kt	8a905980f5dc89aaf2b6831eecd4e157efe88adead9d110fd69d374c66927cf2	37 files, LC_ALL=C order
+digest	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud*.kt	b1afe9f1856ce6d369b2794d1d6dbe6b049e12fceab879ea981534e440f8b100	37 files, LC_ALL=C order
 count	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud*.kt	37	-
