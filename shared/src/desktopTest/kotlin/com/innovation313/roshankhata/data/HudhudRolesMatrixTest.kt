@@ -494,6 +494,45 @@ class HudhudRolesMatrixTest {
     }
 
     /**
+     * BC-864 (8 Dec 2026, the owner's yes to D46's gap): what the shop paid a supplier and what came in his entries are the shop's
+     * money, as his balance (BC-828). A cashier asking Tariq's last payment (Rs 20,000 paid today), last entry, entries, limit or
+     * what was paid him this week is told the dates and counts, never an amount; the owner and a manager are told each.
+     */
+    @Test
+    fun aSuppliersPaymentsAndEntriesAreShopFiguresBehindReports() = runBlocking {
+        val now = System.currentTimeMillis()
+        assumeTrue("too close to midnight", clockIsSafe(now))
+        val db = book("supplier-amounts")
+        val dao = db.khataDao()
+        val ids = seed(dao, now)
+        dao.insertEntryWithItems(LedgerEntry(partyId = ids.tariq, amount = 20_000.0, isGiven = true, entryNumber = "",
+            timestamp = now - 10 * MINUTE, paymentMethod = PaymentMethod.CASH), emptyList())
+        dao.getParty(ids.tariq)?.let { dao.updateParty(it.copy(creditLimit = 90_000.0)) }
+        val env = HudhudRolesEnv(now, viewer = false)
+        suspend fun ask(a: Hudhud.Ask) = AnswerBook.answer(env, dao, a, dao.partiesWithBalanceOnce())
+        val paid = flat(AnswerBook.money(20_000.0))
+        val sums = listOf(paid, flat(AnswerBook.money(70_000.0)), flat(AnswerBook.money(50_000.0)), flat(AnswerBook.money(90_000.0)))
+        for (role in ROLES.filter { it != HudhudRolesTable.Role.HELPER }) {
+            become(role, ids)
+            val cards = listOf(Hudhud.Facet.LAST_PAYMENT, Hudhud.Facet.LAST_ENTRY, Hudhud.Facet.ENTRIES, Hudhud.Facet.LIMIT, Hudhud.Facet.DETAILS)
+                .map { ask(Hudhud.Ask.Person(listOf(ids.tariq), it)) } +
+                ask(Hudhud.Ask.Moved(listOf(ids.tariq), VoiceQuestion.Window.THIS_WEEK, got = false))
+            if (HudhudRolesTable.may(role, Gate.REPORTS)) {
+                assertEquals("$role is told the last payment", AnswerBook.money(20_000.0), cards[0].figure)
+                assertEquals("$role is told what was paid this week", AnswerBook.money(20_000.0), cards[5].figure)
+                assertEquals("$role is told the limit", AnswerBook.money(90_000.0), cards[3].figure)
+            } else {
+                for (c in cards) {
+                    for (sum in sums) assertFalse("$role: $sum on ${c.label}: ${textOf(c)}", flat(textOf(c)).contains(sum))
+                }
+                assertTrue("$role: the payment's day is still told", cards[0].lines.isNotEmpty())
+            }
+            assertEquals("$role: the asked customer's last payment stays", AnswerBook.money(1_000.0),
+                ask(Hudhud.Ask.Person(listOf(ids.ali), Hudhud.Facet.LAST_PAYMENT)).figure)
+        }
+    }
+
+    /**
      * The card words the 8 Dec 2026 goldens showed wrong (BC-819..BC-821): money to "the supplier" asks which supplier, never which
      * customer (a book with none still says to add one first, BC-802); a list of spans says an empty span on one line in its
      * siblings' shape and, refused for the role in every part, the refusal once; an account to delete tells the how-to only to who

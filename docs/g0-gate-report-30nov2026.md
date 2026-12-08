@@ -395,3 +395,14 @@ Measured in a clean `git archive` copy of 053034d (`scripts/hudhud_baseline.sh -
 (1074); wrong side / amount / person / product 0 on every set. The machine freeze record `docs/g0-freeze-hashes.tsv` was re-written at
 053034d (19 items; `--check` says MATCHES). The held-out set moved by 2 sentences (not tuned on, by design): to be named at G1, not
 read now. Governance rows are re-recorded again at the signing commit (D29).
+
+## 24. After the 8 Dec 2026 round (BC-863 mic chime, BC-864 supplier sums for a cashier, BC-865 fixing BC-777)
+
+The owner agreed to the open recommendations (8 Dec 2026 11:02 PKT) and reported two system chimes and a pause before every answer.
+Engine change: the name bridge also meets Hindi or Bengali against Arabic script (`HudhudNameBridge.indicLatin`), keeps a Hindi
+"ह" after a consonant, meets a Latin "ay" by its own letters, meets two-letter Urdu names (Gul, Haq); "haq" joins NAME_CONCEPTS.
+Readings were only added; no fold, sense input or bank changed. BC-777 is fixed: the register has 715 classes and no open fault.
+Measured in a clean `git archive` copy of the staged tree (`scripts/hudhud_baseline.sh --no-seeds`): held-out 1076/1170 strict
+(1078 at 053034d), 1092 lenient (1094); owner_set 160/200 (160); owner_1000 815/1000 (815); review D 1047/1115 (1047); review O
+1074/1167 (1074); wrong side / amount / person / product 0 on every set. The held-out set moved by 2 more sentences: not read, not
+tuned on (by design), to be named at G1 with the earlier 2. The freeze record is re-written at this round's commit.

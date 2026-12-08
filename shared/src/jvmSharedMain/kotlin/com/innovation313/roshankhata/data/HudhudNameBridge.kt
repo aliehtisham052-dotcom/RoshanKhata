@@ -133,6 +133,61 @@ internal object HudhudNameBridge {
     }
 
     /**
+     * A two-letter Arabic-script name against a three-letter Latin one (8 Dec 2026, BC-777): "گل" is Gul, "حق" Haq. [MIN_LETTERS]
+     * keeps two-letter words out of [meetsLetters] (most are words, not names), so this is asked apart and only so narrowly: both
+     * letters consonants of their own (no و, ی, ہ or long vowel), the Latin spelling exactly consonant, one vowel, consonant. The
+     * caller keeps the language's own words away (a word the bank taught is never a name).
+     */
+    fun meetsTwoLetters(a: String, l: String): Boolean {
+        if (a.length != 2 || l.length != 3 || !isVowel(l[1]) || isVowel(l[0]) || isVowel(l[2])) return false
+        val first = OPTIONS[a[0]] ?: return false
+        val last = OPTIONS[a[1]] ?: return false
+        return first.any { it.length == 1 && it[0] == l[0] } && last.any { it.length == 1 && it[0] == l[2] }
+    }
+
+    /**
+     * A Hindi or Bengali word in Latin letters as it is written, for [meetsLetters] against an Arabic-script spelling (8 Dec 2026,
+     * BC-777: "मुनीर" never met "منیر", "हुसैन" never "حسین"): every vowel the script writes as its vowel ("ै" an "ai" and "ौ" an
+     * "au", so a "ی" or "و" finds its own sort), "व" a "v", "ह" an "h" that stays, a nukta letter its own sound, and the inherent
+     * vowel not written — as Urdu writes no short vowel. Not [NameSearch.fold], which drops an "h" after a consonant and makes
+     * "v" a "b". A letter it does not know is left out.
+     */
+    fun indicLatin(raw: String): String {
+        val text = Normalizer.normalize(raw, Normalizer.Form.NFC)
+        val sb = StringBuilder(text.length + 4)
+        for ((i, c) in text.withIndex()) {
+            val nukta = i + 1 < text.length && (text[i + 1] == '\u093C' || text[i + 1] == '\u09BC')
+            val s = (if (nukta) INDIC_NUKTA[c] else null) ?: INDIC[c] ?: continue
+            sb.append(s)
+        }
+        return sb.toString()
+    }
+
+    private val INDIC: Map<Char, String> = HashMap<Char, String>().apply {
+        fun add(letters: String, vararg latin: String) {
+            for ((i, c) in letters.withIndex()) put(c, latin[i])
+        }
+        // Hindi: vowels, vowel signs, then consonants.
+        add("अआइईउऊएऐओऔ", "a", "a", "i", "i", "u", "u", "e", "ai", "o", "au")
+        add("ािीुूेैोौंँ", "a", "i", "i", "u", "u", "e", "ai", "o", "au", "n", "n")
+        add("कखगघङचछजझञ", "k", "kh", "g", "gh", "n", "ch", "chh", "j", "jh", "n")
+        add("टठडढणतथदधन", "t", "th", "d", "dh", "n", "t", "th", "d", "dh", "n")
+        add("पफबभमयरलवशषसह", "p", "f", "b", "bh", "m", "y", "r", "l", "v", "sh", "sh", "s", "h")
+        // Bengali.
+        add("অআইঈউঊএঐওঔ", "a", "a", "i", "i", "u", "u", "e", "ai", "o", "au")
+        add("ািীুূেৈোৌংঁ", "a", "i", "i", "u", "u", "e", "ai", "o", "au", "n", "n")
+        add("কখগঘঙচছজঝঞ", "k", "kh", "g", "gh", "n", "ch", "chh", "j", "jh", "n")
+        add("টঠডঢণতথদধন", "t", "th", "d", "dh", "n", "t", "th", "d", "dh", "n")
+        add("পফবভমযরলশষসহ", "p", "f", "b", "bh", "m", "j", "r", "l", "sh", "sh", "s", "h")
+        put('ৎ', "t")
+    }
+
+    private val INDIC_NUKTA: Map<Char, String> = mapOf(
+        'क' to "q", 'ख' to "kh", 'ग' to "gh", 'ज' to "z", 'ड' to "r", 'ढ' to "rh", 'फ' to "f",
+        'ড' to "r", 'ঢ' to "rh", 'য' to "y"
+    )
+
+    /**
      * Whether [a] (letters of an Arabic-script word) is [l] (a Latin spelling's letters) said with the "you" glide that these
      * scripts write before a first "u" (25 Nov 2026, BC-350): "یوریا" is Urea, "یونیفارم" Uniform. Only a word that begins
      * "یو", only against a Latin spelling that begins "u" or "eu" (Euro), and only with three letters or more after the

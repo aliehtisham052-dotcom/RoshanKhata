@@ -328,6 +328,19 @@ class HudhudRolesTableTest {
         val person = body("AnswerFacts.kt", "person")
         assertTrue("person's balance line asks balanceShown", Regex("""val balance = if \(AnswerBook\.balanceShown\(p\)\)""").containsMatchIn(person))
         assertFalse("a facet's lines put the balance in listOf (a null would show)", Regex("""listOf\([^\n]*\bbalance\b""").containsMatchIn(person))
+        // BC-864 (the owner's yes, 8 Dec 2026): every other sum of a supplier's — his last payment and entry (and their goods' rates),
+        // his entries' totals, his limit, his opening — through the same gate; what moved in a span says only how many entries.
+        assertTrue("person: the amounts flag is balanceShown", "val amounts = AnswerBook.balanceShown(p)" in person)
+        assertEquals("last payment and last entry: no figure without it", 2,
+            Regex("""figure = if \(amounts\) AnswerBook\.money\(last\.amount\) else null""").findAll(person).count())
+        assertFalse("no supplier sum told plainly in person", Regex("""figure = AnswerBook\.money\(last\.amount\)""").containsMatchIn(person))
+        assertTrue("a goods line's rate only with it", "rate != null && amounts ->" in person)
+        assertTrue("the limit refused without it", "} else if (!amounts) {" in person)
+        assertEquals("the opening line both times", 2, Regex("""if \(amounts\) openingLine\(c, points\) else null""").findAll(person).count())
+        assertTrue("entries' totals only with it", "if (amounts) \" · \" + AnswerBook.money(gave.sumOf" in person)
+        val moved = body("AnswerBook.kt", "movedOver")
+        assertTrue("movedOver refuses a supplier's sum first",
+            moved.indexOf("if (!balanceShown(p))") in 0 until moved.indexOf("figure = money(total)"))
         // The bell's cash-flow gap is the shop's money: today() keeps it only with REPORTS.
         val today = body("AnswerBook.kt", "today")
         assertTrue("today() drops the cash-flow gap without REPORTS",

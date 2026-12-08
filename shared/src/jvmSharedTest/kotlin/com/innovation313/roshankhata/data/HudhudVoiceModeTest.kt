@@ -152,13 +152,17 @@ class HudhudVoiceModeTest {
         )) assertFalse(w, HudhudVoiceMode.endsComplete(w))
     }
 
-    @Test fun `a session the recogniser closed stays open while the words go on or the pause is short, never past the limits`() {
+    @Test fun `a session the recogniser closed stays open only while the words plainly go on, never past the limits`() {
         // Words that plainly go on: open whatever the pause (the recogniser never waits 2.5 s).
         assertTrue(HudhudVoiceMode.keepOpen("Bilal ko", quietSoFar = 1_500, sinceFirstWord = 2_000, kept = 0, closedByHudhud = false))
-        // Neither complete nor plainly unfinished: open only while the pause is under Hudhud's own quiet wait.
-        assertTrue(HudhudVoiceMode.keepOpen("Bilal ka hisaab", 700, 2_000, 0, false))
-        assertTrue("a neutral phrase waits past the short wait", HudhudVoiceMode.keepOpen("Bilal ka hisaab", HudhudListen.QUIET_MS, 2_000, 0, false))
-        assertFalse(HudhudVoiceMode.keepOpen("Bilal ka hisaab", HudhudVoiceMode.NEUTRAL_QUIET_MS, 2_000, 0, false))
+        assertTrue("a trailing amount", HudhudVoiceMode.keepOpen("Bilal ko paanch sau", 300, 2_000, 0, false))
+        // BC-863 (8 Dec 2026, the owner: two beeps, then the answer): a neutral phrase the recogniser itself closed is the
+        // question at once — a re-open costs the system's chime and a pause, whatever the pause so far.
+        for (quiet in listOf(0L, 700L, HudhudListen.QUIET_MS, HudhudVoiceMode.NEUTRAL_QUIET_MS)) {
+            assertFalse("$quiet", HudhudVoiceMode.keepOpen("Asghar Ali ka khata", quiet, 2_000, 0, false))
+            assertFalse("$quiet", HudhudVoiceMode.keepOpen("Bilal ka hisaab", quiet, 2_000, 0, false))
+        }
+        assertEquals("one re-open a turn at most", 1, HudhudVoiceMode.KEEPS_PER_TURN)
         // A plainly complete sentence the recogniser closed: the turn is over at once.
         assertFalse(HudhudVoiceMode.keepOpen("Ali ka balance batao", 300, 2_000, 0, false))
         // The limits.
@@ -182,9 +186,10 @@ class HudhudVoiceModeTest {
     @Test fun `after a session the turn goes on, ends with the words, or ends with nothing`() {
         fun n(words: String?, closed: Boolean = false, quiet: Long = 500, first: Long = 2_000, opened: Long = 3_000, len: Long = 3_000,
               kept: Int = 0, silent: Int = 0) = HudhudVoiceMode.afterSessionEnd(words, closed, quiet, first, opened, len, kept, silent)
-        assertEquals(Next.REARM, n("Bilal ka hisaab"))
-        assertEquals(Next.REARM, n("Bilal ka hisaab", quiet = 1_300))
-        assertEquals(Next.END_WORDS, n("Bilal ka hisaab", quiet = 2_300))
+        assertEquals(Next.END_WORDS, n("Bilal ka hisaab"))
+        assertEquals(Next.END_WORDS, n("Asghar Ali ka khata", quiet = 300))
+        assertEquals(Next.REARM, n("Bilal ko"))
+        assertEquals(Next.END_WORDS, n("Bilal ko", kept = 1))
         assertEquals(Next.END_WORDS, n("Ali ka balance batao"))
         assertEquals(Next.END_WORDS, n("Bilal ko", closed = true))
         assertEquals(Next.END_NOTHING, n(null, closed = true))
@@ -379,23 +384,34 @@ class HudhudVoiceModeTest {
 
     private fun words(start: Long, gap: Long, vararg w: String): List<Pair<Long, String>> = w.mapIndexed { i, s -> start + i * gap to s }
 
-    @Test fun `an eager recogniser that ends on a thinking pause no longer cuts the sentence`() {
-        // "Bilal ka hisaab" … 1.3 s … "aur Ali ka bhi batao": the recogniser ends 700 ms after "hisaab".
-        val said = words(300, 350, "Bilal", "ka", "hisaab") + words(2_300, 350, "aur", "Ali", "ka", "bhi", "batao")
+    /**
+     * BC-863 (8 Dec 2026, the owner: "2 marataba beep ... phir reply"): "Asghar Ali ka khata" with an eager recogniser was
+     * re-opened (a chime) and waited out NEUTRAL_QUIET_MS before the answer. Now the recogniser's own end is the end: one
+     * session, answered at its endpoint. The price, said to the owner: a thinking pause after a neutral phrase is the end of
+     * the question on such a recogniser; a patient one (or Android 13+'s segmented session) still waits Hudhud's own time.
+     */
+    @Test fun `an eager recogniser's own end of a neutral phrase is answered at once, with no re-open`() {
+        val said = words(300, 350, "Asghar", "Ali", "ka", "khata")
         val r = turn(said, endpointMs = 700)
-        assertEquals("Bilal ka hisaab aur Ali ka bhi batao", r.words)
-        assertEquals(2, r.sessions)
-        // What a restart cannot do (said in docs/hudhud-mic-flow.md): a word said in the moment the new session is still
-        // starting (the 150 ms breath and the recogniser's own start) is not heard. Android 13+'s segmented session has no gap.
-        val early = words(300, 350, "Bilal", "ka", "hisaab") + words(1_900, 350, "aur", "Ali", "ka", "bhi", "batao")
-        assertEquals("Bilal ka hisaab Ali ka bhi batao", turn(early, endpointMs = 700).words)
+        assertEquals("Asghar Ali ka khata", r.words)
+        assertEquals("no second session, no second chime", 1, r.sessions)
+        assertEquals(1_350L + 700L, r.endedAt)
+        val pause = words(300, 350, "Bilal", "ka", "hisaab") + words(2_300, 350, "aur", "Ali", "ka", "bhi", "batao")
+        val p = turn(pause, endpointMs = 700)
+        assertEquals("Bilal ka hisaab", p.words)
+        assertEquals(1, p.sessions)
     }
 
-    @Test fun `a long pause after a joining word or an amount waits for the rest`() {
-        val said = words(300, 350, "Bilal", "ko") + words(2_600, 350, "paanch", "sau") + words(4_900, 350, "rupay", "diye")
+    @Test fun `a long pause after a joining word or an amount waits for the rest, once`() {
+        val said = words(300, 350, "Bilal", "ko") + words(2_600, 350, "paanch", "sau", "diye")
         val r = turn(said, endpointMs = 1_000)
-        assertEquals("Bilal ko paanch sau rupay diye", r.words)
-        assertTrue(r.sessions in 2..1 + HudhudVoiceMode.KEEPS_PER_TURN)
+        assertEquals("Bilal ko paanch sau diye", r.words)
+        assertEquals(2, r.sessions)
+        // A second long pause is not waited for again (one chime at most in the middle of a question).
+        val twice = words(300, 350, "Bilal", "ko") + words(2_600, 350, "paanch", "sau") + words(4_900, 350, "rupay", "diye")
+        val t = turn(twice, endpointMs = 1_000)
+        assertEquals("Bilal ko paanch sau", t.words)
+        assertEquals(1 + HudhudVoiceMode.KEEPS_PER_TURN, t.sessions)
     }
 
     @Test fun `a complete sentence is answered as soon as the recogniser closes, in one session`() {
@@ -427,7 +443,7 @@ class HudhudVoiceModeTest {
             listOf("Bilal", "ka", "hisaab") to "batao",
             listOf("بلال", "کا", "حساب") to "بتاؤ",
             listOf("बिलाल", "का", "हिसाब") to "बताओ"
-        )) for (endpoint in listOf(700L, 10_000L)) {
+        )) for (endpoint in listOf(10_000L)) {
             val said = words(300, 300, *a.toTypedArray()) + (900L + 2_000L to b)
             val r = turn(said, endpointMs = endpoint)
             assertEquals("endpoint $endpoint", (a + b).joinToString(" "), r.words)
@@ -439,7 +455,7 @@ class HudhudVoiceModeTest {
     }
 
     @Test fun `words a new session says again at its start are not doubled`() {
-        val said = words(300, 350, "Bilal", "ka", "hisaab") + words(2_300, 350, "aur", "Ali", "ka")  + words(3_400, 350, "bhi", "batao")
+        val said = words(300, 350, "Bilal", "ka", "hisaab", "aur") + words(2_600, 350, "Ali", "ka", "bhi", "batao")
         val r = turn(said, endpointMs = 700, repeats = true)
         assertEquals("Bilal ka hisaab aur Ali ka bhi batao", r.words)
     }
@@ -480,12 +496,12 @@ class HudhudVoiceModeTest {
         // 700 ms heard quiet before the recogniser closed; the next session ready at 10 000: the clock reads 700 ms there.
         assertEquals(9_300L, HudhudVoiceMode.resumeQuiet(readyAt = 10_000, heardQuiet = 700))
         assertEquals(10_000L, HudhudVoiceMode.resumeQuiet(readyAt = 10_000, heardQuiet = -5))
-        // A pause of 1.1 s after a neutral phrase, with a recogniser that cut at 0.7 s and takes 0.45 s to open again: the
+        // A pause of 1.1 s after a joining word, with a recogniser that cut at 0.7 s and takes 0.45 s to open again: the
         // owner goes on 0.4 s into the new session and is heard, not answered half-way.
-        val said = words(300, 300, "Ali", "ka", "hisaab") + words(2_050, 300, "aur", "Bilal", "ka", "batao")
+        val said = words(300, 300, "Ali", "ka", "hisaab", "aur") + words(2_350, 300, "Bilal", "ka", "batao")
         assertEquals("Ali ka hisaab aur Bilal ka batao", turn(said, endpointMs = 700, startMs = 300).words)
         // A slow recogniser start (900 ms): the watch holds while the new session is deaf, so the turn still waits for him.
-        val slow = words(300, 300, "Ali", "ka", "hisaab") + words(2_700, 300, "aur", "Bilal", "ka", "batao")
+        val slow = words(300, 300, "Ali", "ka", "hisaab", "aur") + words(3_000, 300, "Bilal", "ka", "batao")
         assertEquals("Ali ka hisaab aur Bilal ka batao", turn(slow, endpointMs = 700, startMs = 900).words)
         // The hold has a limit: a session that never becomes ready is judged by the quiet wait after READY_WAIT_MS.
         assertTrue(HudhudVoiceMode.deafPause(waitingForReady = true, sinceRearm = 0))

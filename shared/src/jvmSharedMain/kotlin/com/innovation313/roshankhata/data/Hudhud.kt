@@ -2212,7 +2212,10 @@ object Hudhud {
             "bahar", "bahaar", "بہار", "बहार",
             "wali", "walli", "ولی", "वली",
             "rafiq", "rafeeq", "رفیق", "रफीक",
-            "aman", "امان", "अमान"
+            "aman", "امان", "अमान",
+            // BC-865: "haq" (right, due) is a word the bank taught and a man's name; across scripts the bridge keeps a taught word
+            // away, so only the book's evidence names him ([holdsConcept]).
+            "haq", "حق", "हक", "हक़"
         ).map { norm(it) }.toSet()
     }
 
@@ -2260,6 +2263,12 @@ object Hudhud {
      * Whether [w] is a word of [name], by the search's fold or across scripts. The fold is compared word by word too: the qualifier
      * never meets a word it reads as a marker ("wali" of "dene wali"), and "Wali" is also a man's first name.
      */
+    /**
+     * A listed concept word ([NAME_CONCEPTS]) as a word of [name]: [meetsNameWord], and across scripts even when the bank taught the
+     * word (BC-865: "हयात" and Hayat, "حق" and Haq) — here the book is the evidence, which the bridge's guard cannot weigh.
+     */
+    private fun holdsConcept(w: String, name: String): Boolean = meetsNameWord(w, name) || meetsAcross(w, name, taughtToo = true)
+
     private fun meetsNameWord(w: String, name: String): Boolean =
         HudhudQualifier.meetsExactly(w, name) || meetsAcross(w, name) ||
             NameSearch.fold(w).let { f -> f.isNotEmpty() && nameWords(name).any { NameSearch.fold(it) == f } }
@@ -2286,7 +2295,7 @@ object Hudhud {
         for (i in flat.indices) {
             val w = flat[i]
             if (w !in NAME_CONCEPTS) continue
-            val holders = n.filter { meetsNameWord(w, it.name) }
+            val holders = n.filter { holdsConcept(w, it.name) }
             if (holders.isEmpty()) continue
             // The run: the word with the words of those names said right beside it ("اصغر علی", "علی اصغر").
             fun joins(x: String) = HudhudQualifier.counts(x) && x !in STOP_SET && x !in QUIET_SET && holders.any { meetsNameWord(x, it.name) }
@@ -2298,7 +2307,13 @@ object Hudhud {
             val run = flat.subList(a, b).toList()
             val held = holders.map { it.id }.toSet()
             // The name search's own list and order, never a man whose name lacks the word ("Asghari Bibi" comes near "asghar").
-            val ids = resolveNames(n, run.map { bengaliStem(it) }, run, HudhudQualifier.phoneStarts(clean)).filter { it in held }
+            val searched = resolveNames(n, run.map { bengaliStem(it) }, run, HudhudQualifier.phoneStarts(clean)).filter { it in held }
+            // A taught word met only across scripts (BC-865: "हयात" and Hayat): the name search sets it aside as a word of the
+            // language, so the holders themselves — every one of them has the word — in the book's order.
+            val ids = searched.ifEmpty {
+                if (run.size == 1 && holders.none { meetsNameWord(w, it.name) }) holders.sortedWith(inBookOrder).map { it.id }.distinct()
+                else emptyList()
+            }
             if (ids.isEmpty()) continue
             val rest = flat.filterIndexed { k, _ -> k < a || k >= b }
             val asked = rest.any { it !in STOP_SET && it !in QUIET_SET && it !in VOCATIVE_SET && it !in KIN_CALLS }
@@ -2336,7 +2351,7 @@ object Hudhud {
         for (i in flat.indices) {
             val w = flat[i]
             if (w !in NAME_CONCEPTS || !superlativeBefore(flat, i)) continue
-            val holders = n.filter { meetsNameWord(w, it.name) }
+            val holders = n.filter { holdsConcept(w, it.name) }
             if (holders.isEmpty()) continue
             val others = flat.filterIndexed { k, x -> k != i && HudhudQualifier.counts(x) && x !in STOP_SET && x !in QUIET_SET }
             if (others.any { x -> holders.any { meetsNameWord(x, it.name) } }) continue
@@ -2361,7 +2376,7 @@ object Hudhud {
         for (i in flat.indices) {
             val w = flat[i]
             if (w !in NAME_CONCEPTS) continue
-            val holders = n.filter { meetsNameWord(w, it.name) }
+            val holders = n.filter { holdsConcept(w, it.name) }
             if (holders.isEmpty()) continue
             fun joins(x: String) = HudhudQualifier.counts(x) && x !in STOP_SET && x !in QUIET_SET && holders.any { meetsNameWord(x, it.name) }
             var a = i
@@ -6397,10 +6412,11 @@ object Hudhud {
     }
 
     /** Whether a said word meets a word of [name] written in another script ([bridges]): "کلے" and "Kallay", "अदनान" and "Adnan". */
-    private fun meetsAcross(w: String, name: String): Boolean {
+    private fun meetsAcross(w: String, name: String, taughtToo: Boolean = false): Boolean {
         val parts = partsOf(HudhudQualifier.parts(name).joinToString(" "))
         if (parts.none { it.script != scriptOf(w) }) return false
-        return bridgedLatin(saidForms(w), parts) != null
+        if (!taughtToo) return bridgedLatin(saidForms(w), parts) != null
+        return saidForms(w).any { f -> parts.any { p -> bridges(f, p, taughtToo = true) } }
     }
 
     /**
@@ -6542,10 +6558,12 @@ object Hudhud {
         /** [foldBlocked]: the words, and their folds, of the names written in [script]. */
         fun wordsIn(script: Script): Set<String> = wordsBy[script].orEmpty()
         fun foldsIn(script: Script): Set<String> = foldsBy[script].orEmpty()
-        private val latinParts: List<Form> = forms.flatMap { l -> l.filter { it.script == Script.LATIN } }
-        private val otherParts: List<Form> = forms.flatMap { l -> l.filter { it.script != Script.LATIN } }
-        /** The parts a word written in [script] may bridge to: Latin ones for another script, the others for Latin. */
-        fun partsAcross(script: Script): List<Form> = if (script == Script.LATIN) otherParts else latinParts
+        private val notIn: Map<Script, List<Form>> = Script.values().associateWith { s -> forms.flatMap { l -> l.filter { it.script != s } } }
+        /**
+         * The parts a word written in [script] may bridge to: every part in another script ([bridges] says which pairs meet: Latin
+         * with either, and since BC-777 Hindi or Bengali with Arabic script).
+         */
+        fun partsAcross(script: Script): List<Form> = notIn.getValue(script)
         private val spoken: Set<String> = spelled.flatMapTo(HashSet()) { NameSearch.spokenParts(it) }
         private val sortedSpoken: Array<String> = spoken.toTypedArray().also { it.sort() }
         /** The same word as a part of a name, by its fold (never a part it only begins). */
@@ -6625,7 +6643,21 @@ object Hudhud {
         /** Whether the word is "why" in some language ([HudhudWhyAsk.isWhyWord]), read once: [bridges] asks it of every pair. */
         val why: Boolean by lazy(LazyThreadSafetyMode.PUBLICATION) { HudhudWhyAsk.isWhyWord(norm) }
         val letters: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
-            if (script == Script.ARABIC) HudhudNameBridge.arabicLetters(raw) else HudhudNameBridge.latinLetters(raw)
+            when (script) {
+                Script.ARABIC -> HudhudNameBridge.arabicLetters(raw)
+                // A Hindi or Bengali word as written ([HudhudNameBridge.indicLatin]), for an Arabic-script spelling (BC-777).
+                Script.INDIC -> HudhudNameBridge.latinLetters(HudhudNameBridge.indicLatin(raw))
+                Script.LATIN -> HudhudNameBridge.latinLetters(raw)
+            }
+        }
+        /**
+         * A Hindi or Bengali word folded with its "ह"/"হ" kept after a consonant (BC-777): the fold takes any "h" after a consonant
+         * for silent, as in a Latin "Bhatti", so "बहार" (b-h-a-r) was "bar" and never Bahar; "रहीम" "rim", never Rahim. Null when
+         * it reads as the fold does.
+         */
+        val keptH: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+            if (script != Script.INDIC || ('ह' !in raw && 'হ' !in raw)) null
+            else NameSearch.fold(raw.replace('ह', 'x').replace('হ', 'x')).replace('x', 'h').takeIf { it != folded }
         }
         /** A Latin spelling's "ea" read as two sounds ("Urea" folded "uria", not "uri"); null when it has none ([indicMeetsLatin]). */
         val eaApart: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
@@ -6656,17 +6688,21 @@ object Hudhud {
     }
 
     /** Whether two words of different scripts, one of them Latin, are one name. */
-    private fun bridges(a: Form, b: Form): Boolean = when {
-        // Only a Latin word and one of another script can bridge; asked first, as it is the cheap question and most pairs of a book
-        // end there (26 Nov 2026, BC-353). It changes no answer: every branch below needs such a pair.
-        (a.script == Script.LATIN) == (b.script == Script.LATIN) -> false
+    private fun bridges(a: Form, b: Form, taughtToo: Boolean = false): Boolean = when {
+        // Two words of one script never bridge (they meet, or not, as they are written).
+        a.script == b.script -> false
+        // A Hindi or Bengali word against an Arabic-script one (8 Dec 2026, BC-777: "हुसैन" never met a customer saved "حسین"): the
+        // Indic word as written in Latin letters against the Arabic letters ([HudhudNameBridge.indicLatin]); never a word the bank
+        // taught, never "why".
+        a.script == Script.INDIC && b.script == Script.ARABIC -> !a.why && !b.why && (taughtToo || !ordinaryWord(a)) && indicMeetsArabic(a, b)
+        a.script == Script.ARABIC && b.script == Script.INDIC -> !a.why && !b.why && (taughtToo || !ordinaryWord(b)) && indicMeetsArabic(b, a)
         // "Why" in any script is never a name (16 Nov 2026, BC-110: Bengali "কেন" was the customer Naeem Khan, so "এই মাসে বিক্রি কম
         // কেন" — why are sales down this month — and a bare "কেন" answered with his balance).
         a.why || b.why -> false
-        a.script == Script.ARABIC && b.script == Script.LATIN -> arabicMeets(a, b)
-        a.script == Script.LATIN && b.script == Script.ARABIC -> arabicMeets(b, a)
-        a.script == Script.INDIC && b.script == Script.LATIN -> !ordinaryWord(a) && indicMeetsLatin(a, b)
-        a.script == Script.LATIN && b.script == Script.INDIC -> !ordinaryWord(b) && indicMeetsLatin(b, a)
+        a.script == Script.ARABIC && b.script == Script.LATIN -> arabicMeets(a, b, taughtToo)
+        a.script == Script.LATIN && b.script == Script.ARABIC -> arabicMeets(b, a, taughtToo)
+        a.script == Script.INDIC && b.script == Script.LATIN -> (taughtToo || !ordinaryWord(a)) && indicMeetsLatin(a, b)
+        a.script == Script.LATIN && b.script == Script.INDIC -> (taughtToo || !ordinaryWord(b)) && indicMeetsLatin(b, a)
         else -> false
     }
 
@@ -6676,9 +6712,15 @@ object Hudhud {
      * spelling, so "یوریا کا ریٹ" named no product). The language's own "یو" words are kept away by the glide's own rule (a
      * loanword writes its vowels, a verb does not), not by the bank's vocabulary: the bank taught none of them.
      */
-    private fun arabicMeets(arabic: Form, latin: Form): Boolean =
+    private fun arabicMeets(arabic: Form, latin: Form, taughtToo: Boolean = false): Boolean =
         HudhudNameBridge.meetsLetters(arabic.letters, latin.letters) || HudhudNameBridge.meetsYouGlide(arabic.letters, latin.letters) ||
-            latin.soundLetters.any { HudhudNameBridge.meetsLetters(arabic.letters, it) || HudhudNameBridge.meetsYouGlide(arabic.letters, it) }
+            latin.soundLetters.any { HudhudNameBridge.meetsLetters(arabic.letters, it) || HudhudNameBridge.meetsYouGlide(arabic.letters, it) } ||
+            // A two-letter name ("گل" Gul, "حق" Haq; BC-777), never a two-letter word the bank taught ("کل", "سب", "کم").
+            (arabic.letters.length == 2 && (taughtToo || !HudhudSense.knowsWord(arabic.norm)) && HudhudNameBridge.meetsTwoLetters(arabic.letters, latin.letters))
+
+    /** A Hindi or Bengali word against an Arabic-script one (BC-777), both read as written: [HudhudNameBridge.meetsLetters]. */
+    private fun indicMeetsArabic(indic: Form, arabic: Form): Boolean =
+        HudhudNameBridge.meetsLetters(arabic.letters, indic.letters) || HudhudNameBridge.meetsYouGlide(arabic.letters, indic.letters)
 
     /**
      * The spellings a Latin word is said as ([Form.sounds], BC-652), besides itself: "ph" as "f", a "y" with no vowel after it as "i",
@@ -6731,7 +6773,13 @@ object Hudhud {
      */
     private fun indicMeetsLatin(indic: Form, latin: Form): Boolean =
         indicMeets(indic.folded, latin.folded) || latin.eaApart?.let { indicMeets(indic.folded, it) } == true ||
-            latin.sounds.any { indicMeets(indic.folded, it) }
+            latin.sounds.any { indicMeets(indic.folded, it) } ||
+            // Its "ह" kept (BC-777): "बहार" is Bahar, "रहीम" Rahim.
+            indic.keptH?.let { k -> indicMeets(k, latin.folded) } == true ||
+            // The Latin spelling's own letters (BC-865): the fold reads "ay" as one "e", so "Hayat" folds to "heat" and "हयात" ("hyat")
+            // never met it; Hindi writes the "y".
+            (latin.script == Script.LATIN && "ay" in latin.letters &&
+                (indicMeets(indic.folded, latin.letters) || indic.keptH?.let { k -> indicMeets(k, latin.letters) } == true))
 
     /**
      * [bare] and the ways it may be read with the "y" glides Hindi and Bengali write and a Latin spelling does not (25 Nov 2026,

@@ -171,9 +171,11 @@ object HudhudRolesTable {
 
     /**
      * One asked man's balance (BC-828, D46): told to everyone for a customer, only with REPORTS for a supplier — the cards that tell one
-     * man's balance, each through `AnswerBook.balanceShown`, by file and function.
+     * man's balance, each through `AnswerBook.balanceShown`, by file and function. Since BC-864 also every other sum of a supplier's
+     * (his last payment and entry, his entries' totals, his limit, his opening, what moved in a span).
      */
-    val SUPPLIER_BALANCE: List<Pair<String, String>> = listOf("AnswerBook.kt" to "named", "AnswerFacts.kt" to "person")
+    val SUPPLIER_BALANCE: List<Pair<String, String>> =
+        listOf("AnswerBook.kt" to "named", "AnswerFacts.kt" to "person", "AnswerBook.kt" to "movedOver")
 
     /** Enum class simple name to its table, for the coverage test. */
     val TABLES: Map<String, Map<String, Gate>> = mapOf(

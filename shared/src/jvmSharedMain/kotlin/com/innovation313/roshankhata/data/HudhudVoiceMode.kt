@@ -137,10 +137,12 @@ object HudhudVoiceMode {
     // ------------------------------------------------------------------------------------------- one turn of listening
 
     /**
-     * A session the recogniser ended by itself after words was opened again at most this many times in one turn: enough for
-     * a sentence with two or three thinking pauses, never an endless loop.
+     * A session the recogniser ended by itself after words is opened again at most this many times in one turn. 1 since
+     * 8 Dec 2026 (BC-863, the owner: "2 marataba beep ... phir reply"): every startListening plays the system's chime, so
+     * each re-open was a beep in the middle of his question and a pause before the answer. Where the recogniser keeps one
+     * session for the whole turn (Android 13+, segmented) no re-open happens at all and Hudhud's own waits apply silently.
      */
-    const val KEEPS_PER_TURN = 3
+    const val KEEPS_PER_TURN = 1
 
     /**
      * A silent session shorter than this is not opened again: a recogniser that gives up at once (a fault that looks like
@@ -213,17 +215,17 @@ object HudhudVoiceMode {
 
     /**
      * The recogniser ended its session BY ITSELF after [words] (not closed by Hudhud's watch or the owner's stop): whether the
-     * turn stays open and the next session starts at once, invisibly. Open when the words plainly go on
-     * ([HudhudListen.carryOn]: a joining word, an amount), or when they are not a plainly complete sentence ([endsComplete])
-     * and the trailing silence ([quietSoFar], since the words last changed) is still shorter than Hudhud's own wait
-     * ([quietFor]); never past the longest question, never after [KEEPS_PER_TURN] such sessions.
+     * turn stays open and the next session starts at once. Only when the words plainly go on ([HudhudListen.carryOn]: a joining
+     * word such as "ko", "aur", or a trailing amount), never past the longest question, never after [KEEPS_PER_TURN] such
+     * sessions. A neutral phrase ("Asghar Ali ka khata") the recogniser itself judged finished is the question (BC-863): the
+     * re-open to wait out [quietFor] cost a system chime each time and a pause before the answer. [quietSoFar] is kept for
+     * the caller's log shape; the rule no longer reads it.
      */
+    @Suppress("UNUSED_PARAMETER")
     fun keepOpen(words: String, quietSoFar: Long, sinceFirstWord: Long, kept: Int, closedByHudhud: Boolean): Boolean {
         if (closedByHudhud || kept >= KEEPS_PER_TURN || sinceFirstWord >= HudhudListen.LONGEST_MS) return false
         if (words.isBlank()) return false
-        if (HudhudListen.carryOn(words, sinceFirstWord, 0, closedByHudhud = false)) return true
-        if (endsComplete(words)) return false
-        return quietSoFar < quietFor(words)
+        return HudhudListen.carryOn(words, sinceFirstWord, 0, closedByHudhud = false)
     }
 
     /**

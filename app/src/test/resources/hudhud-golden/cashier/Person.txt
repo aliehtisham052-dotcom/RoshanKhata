@@ -137,14 +137,12 @@ secret: 0300 7654321
 === Person(ids=[3], facet=LAST_PAYMENT)
 mood: CALM
 label: Tariq Butt
-figure: Rs 100,000
 line: Last payment: <date> <time>
 line: Entry number: RK-000005
 line: Paid by: Cash
 openParty: 3
-money: true
-speech: Tariq Butt: Rs 100,000. Last payment: <date> <time> Entry number: RK-000005. Paid by: Cash.
-speechHidden: Tariq Butt. Last payment: <date> <time> Entry number: RK-000005. Paid by: Cash. [an amount left out]
+speech: Tariq Butt. Last payment: <date> <time> Entry number: RK-000005. Paid by: Cash.
+speechHidden: Tariq Butt. Last payment: <date> <time> Entry number: RK-000005. Paid by: Cash.
 ask: Person(ids=[3], facet=LAST_PAYMENT)
 
 === Person(ids=[1, 2], facet=DETAILS)

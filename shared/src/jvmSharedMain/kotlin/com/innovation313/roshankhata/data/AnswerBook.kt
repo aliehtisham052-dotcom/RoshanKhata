@@ -957,6 +957,13 @@ object AnswerBook {
             )
         }
         val total = moves.sumOf { it.amount }
+        // What the shop paid or took from a supplier is its money (BC-864, as his balance, BC-828): the sum only with REPORTS;
+        // a cashier is told how many entries there were.
+        if (!balanceShown(p)) {
+            return AnswerCard(Mood.CALM, label = p.name,
+                lines = listOf(context.getString(way) + " · " + words, AnswerFacts.line(context, W.hudhud_l_entries, moves.size.toString())),
+                openParty = p.id)
+        }
         return AnswerCard(
             Mood.CALM,
             label = p.name,

@@ -107,6 +107,9 @@ object AnswerFacts {
         val balance = if (AnswerBook.balanceShown(p)) {
             line(c.getString(W.hudhud_l_balance), AnswerBook.money(abs(p.balance)) + " · " + AnswerBook.side(c, p.balance))
         } else null
+        // A supplier's payments and entries are what the shop paid or owes him (BC-864, the owner's yes of 8 Dec 2026 to D46's
+        // gap): their amounts too only with REPORTS, by the same rule as his balance; the date, the way, the goods stay.
+        val amounts = AnswerBook.balanceShown(p)
         return when (facet) {
             Hudhud.Facet.PHONE -> {
                 val phone = party?.phone?.takeIf { it.isNotBlank() }
@@ -127,7 +130,7 @@ object AnswerFacts {
                     party?.village?.takeIf { it.isNotBlank() }?.let { line(c, W.hudhud_l_village, it) },
                     party?.phone?.takeIf { it.isNotBlank() }?.let { line(c.getString(W.hudhud_l_phone), Format.ltr(it)) },
                     first?.let { line(c, W.hudhud_l_since, Format.dateOnly(it)) },
-                    openingLine(c, points),
+                    if (amounts) openingLine(c, points) else null,
                     if (points.isEmpty()) c.getString(W.party_no_entries) else balance
                 )
                 AnswerCard(Mood.CALM, label = name, lines = lines, openParty = p.id,
@@ -144,14 +147,14 @@ object AnswerFacts {
                     // How it came and its reference, when the entry holds them (15 Nov 2026); an unrecorded way is not cash.
                     val entry = dao.getEntry(last.id)
                     val paid = entry?.let { PaymentMethod.said(c.words, it.paymentMethod, it.paymentRef) }
-                    AnswerCard(Mood.CALM, label = name, figure = AnswerBook.money(last.amount),
+                    AnswerCard(Mood.CALM, label = name, figure = if (amounts) AnswerBook.money(last.amount) else null,
                         lines = listOfNotNull(
                             line(c, W.hudhud_l_last_payment, at),
                             entry?.entryNumber?.takeIf { it.isNotBlank() }?.let { line(c, W.hudhud_l_entry_no, it) },
                             paid?.let { line(c, W.hudhud_l_entry_paid, it) },
                             balance
                         ),
-                        openParty = p.id, money = true,
+                        openParty = p.id, money = amounts,
                         secrets = listOfNotNull(entry?.paymentRef?.takeIf { it.isNotBlank() }))
                 }
             }
@@ -189,12 +192,12 @@ object AnswerFacts {
                         val rate: Double? = ei.rate
                         val price = when {
                             ei.isBonus -> " (" + c.getString(W.bonus_tag) + ")"
-                            rate != null -> " \u00D7 " + AnswerBook.money(rate)
+                            rate != null && amounts -> " \u00D7 " + AnswerBook.money(rate)
                             else -> ""
                         }
                         what + price + (ReceiptGoods.advice(ei)?.let { a -> " \u2014 $a" }.orEmpty())
                     } else entry?.let { Format.goods(it.itemName, it.quantity, it.unit) }
-                    AnswerCard(Mood.CALM, label = name, figure = AnswerBook.money(last.amount),
+                    AnswerCard(Mood.CALM, label = name, figure = if (amounts) AnswerBook.money(last.amount) else null,
                         lines = listOfNotNull(
                             line(c, W.hudhud_l_last_entry, whenOf(c, last.timestamp) + " · " + way),
                             entry?.entryNumber?.takeIf { it.isNotBlank() }?.let { line(c, W.hudhud_l_entry_no, it) },
@@ -207,7 +210,7 @@ object AnswerFacts {
                             doubtWord?.let { line(c, W.recovery_label, it) },
                             balance
                         ),
-                        openParty = p.id, money = true,
+                        openParty = p.id, money = amounts,
                         secrets = entryNote?.let { HudhudNote.secretsIn(it) }.orEmpty() +
                             listOfNotNull(entry?.paymentRef?.takeIf { it.isNotBlank() }))
                 }
@@ -220,7 +223,7 @@ object AnswerFacts {
                 } else {
                     AnswerCard(Mood.CALM, label = name, figure = Format.dateOnly(first),
                         lines = listOfNotNull(c.getString(W.hudhud_l_since), line(c, W.hudhud_l_entries, n(points.size)),
-                            party?.let { line(c, W.hudhud_l_added, Format.dateOnly(it.createdAt)) }, openingLine(c, points)),
+                            party?.let { line(c, W.hudhud_l_added, Format.dateOnly(it.createdAt)) }, if (amounts) openingLine(c, points) else null),
                         openParty = p.id)
                 }
             }
@@ -231,8 +234,8 @@ object AnswerFacts {
                 AnswerCard(Mood.CALM, label = name, figure = n(points.size),
                     lines = listOf(
                         c.getString(W.hudhud_l_entries),
-                        line(c.getString(W.i_gave), n(gave.size) + " · " + AnswerBook.money(gave.sumOf { it.amount })),
-                        line(c.getString(W.i_got), n(got.size) + " · " + AnswerBook.money(got.sumOf { it.amount }))
+                        line(c.getString(W.i_gave), n(gave.size) + if (amounts) " · " + AnswerBook.money(gave.sumOf { it.amount }) else ""),
+                        line(c.getString(W.i_got), n(got.size) + if (amounts) " · " + AnswerBook.money(got.sumOf { it.amount }) else "")
                     ),
                     openParty = p.id)
             }
@@ -240,6 +243,9 @@ object AnswerFacts {
                 val limit = party?.creditLimit?.takeIf { it > 0.0 }
                 if (limit == null) {
                     AnswerCard(Mood.CALM, label = name, lines = listOfNotNull(c.getString(W.hudhud_limit_none), balance), openParty = p.id)
+                } else if (!amounts) {
+                    // The limit and how much of it is used would tell the shop's payable (BC-864): only with REPORTS.
+                    AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_owner_only)), openParty = p.id)
                 } else {
                     val used = if (p.balance > 0) Format.percent(p.balance / limit * 100.0) + "%" else "0%"
                     val over = p.balance > limit
