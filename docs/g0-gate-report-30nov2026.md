@@ -383,3 +383,15 @@ RIGHT 69/440 (67 at b0c299e), hard zeros 0. The machine freeze record is `docs/g
 `scripts/hudhud_freeze_check.py --record`, `--check` says MATCHES at 9e2505c); the engine and data hashes in section 1 of the freeze
 doc are superseded by that file. Governance files' rows change again with each new D-row and are re-recorded at the signing commit (D29).
 Rows "Reproducible baseline" and "P0-2 freeze record" are PASS again as of this record; P0-3 (coverage map of BC-480..645) stays PARTIAL.
+
+## 23. Re-record after the V1 rounds of 7-8 Dec 2026 (commit 053034d)
+
+Engine and app work since 9e2505c: mic state machine and then the voice conversation mode (BC-764..772, BC-790..797, BC-840..861),
+same-name search without a cap (BC-754..756), name words that are concept words (BC-776), V1 engine gaps (BC-800..814), cashier
+lists without balances per D46 (BC-815), goods counts, rates and time counts never money (BC-816, BC-822..829), Hindi superlatives
+and "sab se awal" (BC-817, BC-818). Open fault: BC-777 only. Goldens regenerated from CI at 3595204 (18 files).
+Measured in a clean `git archive` copy of 053034d (`scripts/hudhud_baseline.sh --no-seeds`): held-out 1078/1170 strict (1080 at
+9e2505c), 1094 lenient (1096); owner_set 160/200 (160); owner_1000 815/1000 (814); review D 1047/1115 (1047); review O 1074/1167
+(1074); wrong side / amount / person / product 0 on every set. The machine freeze record `docs/g0-freeze-hashes.tsv` was re-written at
+053034d (19 items; `--check` says MATCHES). The held-out set moved by 2 sentences (not tuned on, by design): to be named at G1, not
+read now. Governance rows are re-recorded again at the signing commit (D29).
