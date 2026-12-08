@@ -178,7 +178,7 @@ Wrong = 0 on every set (VERIFIED). Say "0 in these dev sets", never "never wrong
 ## 11. PASS / FAIL per G0 item
 
 Re-verified row by row on 2 Dec 2026 at `1ddb356` (section 20 has the commands). A status changed only where new evidence is
-named; "[1 Dec: X]" gives the earlier status where it changed. Tally: **PASS 9, PARTIAL 3, OPEN 1, FAIL 1** (1 Dec: PASS 8,
+named; "[1 Dec: X]" gives the earlier status where it changed. Tally: **PASS 9, PARTIAL 3, OPEN 1, FAIL 1** (section 25: signed 8 Dec 2026, PASS 13, PARTIAL 1) (1 Dec: PASS 8,
 PARTIAL 2, OPEN 3, FAIL 1).
 
 | G0 item | Result | Reason |
@@ -406,3 +406,30 @@ Measured in a clean `git archive` copy of the staged tree (`scripts/hudhud_basel
 (1078 at 053034d), 1092 lenient (1094); owner_set 160/200 (160); owner_1000 815/1000 (815); review D 1047/1115 (1047); review O
 1074/1167 (1074); wrong side / amount / person / product 0 on every set. The held-out set moved by 2 more sentences: not read, not
 tuned on (by design), to be named at G1 with the earlier 2. The freeze record is re-written at this round's commit.
+
+## 25. G0 signed (8 Dec 2026, 23:02 PKT; the owner's chat message "go, the signature go")
+
+Claude reported its list complete (D84) and the owner signed in chat (D87). What closed since section 24, row of section 11 by row:
+
+| G0 item | Was (2 Dec) | Now | Evidence |
+|---|---|---|---|
+| All hashes | PARTIAL | PASS | The owner dragged the sealed 50-situation file onto `check_fingerprint.bat` on his laptop (8 Dec 22:21): "NATIJA: MATCH" against the full SHA-256 `68c4be6c...2929e1efa`. Claude never held the sealed sentences, only this fingerprint. All other frozen items: `docs/g0-freeze-hashes.tsv`, re-written at the signing commit |
+| P0-1 sandbox and PC check | PARTIAL | PASS (PC side) | Training-time run on the owner's laptop (8 Dec 22:22, `e5_train_results.json`): total 1.52 min, peak RAM 1013 MB, full fine-tune estimated about 5.6 min per epoch per 10,000 rows (guess from the timed step) and 27.9 min per epoch per 50,000. A training pass is minutes to about an hour, not nights. Phone half stays at G2 |
+| P0-7 owner dev set and baseline | OPEN | PASS | The owner answered all 67 question cards (456 data rows, 427 numeric-card rows; cards 1..67 all present; private file outside the repository, used for measuring only, never for training). This replaces the "70-100 real questions" wording of the brief |
+| Rollback tag | FAIL until signing | PASS | `hudhud-g0-30nov2026` is made at the signing commit (D29), local; pushing it needs the owner's yes |
+| P0-10 this report | PASS (unsigned) | PASS (signed, D87) | Owner's chat message above |
+| False accept / false clarify; write/permission counts | PARTIAL | PARTIAL (by design) | Row-level counts need Test A, which stays sealed until G1 (D32) |
+
+Tally: **PASS 13, PARTIAL 1** (2 Dec: PASS 9, PARTIAL 3, OPEN 1, FAIL 1).
+
+Measured in a clean `git archive` copy of dbf77ee (`scripts/hudhud_baseline.sh --no-seeds`; BC-866 only added Urdu-script "screen"
+words to the look reader): held-out 1076/1170 strict, 1092 lenient; owner_set 160/200; owner_1000 815/1000; review D 1047/1115;
+review O 1074/1167; wrong side / amount / person / product 0 on every set. Identical to section 24. Register: 716 classes, no open fault.
+
+Signed with one agreed step open: D84 said the owner's phone test of the final APK comes first. He ran part of it (the check log of
+8 Dec 22:27); the Mic report and the beep count are not yet sent. He signed knowing this (D87).
+
+Not closed and not hidden: the first ChatGPT batch of 150 sentences for Test A was attached to the chat on 8 Dec (the harness read it
+automatically). It was quarantined, never copied, tuned on or filed, and is replaced by a new batch; Test A is not opened. Phone
+check log of 8 Dec 22:27 found three more reading faults (BC-866 fixed; a garbled name with "pay wali" read as a figure of Rs 0 and
+the 39-name picker are open for the next round). After G0 nothing in the frozen list moves without a new re-record and a note here.
