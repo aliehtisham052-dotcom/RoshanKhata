@@ -433,3 +433,16 @@ Not closed and not hidden: the first ChatGPT batch of 150 sentences for Test A w
 automatically). It was quarantined, never copied, tuned on or filed, and is replaced by a new batch; Test A is not opened. Phone
 check log of 8 Dec 22:27 found three more reading faults (BC-866 fixed; a garbled name with "pay wali" read as a figure of Rs 0 and
 the 39-name picker are open for the next round). After G0 nothing in the frozen list moves without a new re-record and a note here.
+
+## 26. After G0: the phone check log of 8 Dec 2026 (BC-867, BC-868; 9 Dec 2026)
+
+The rollback tag `hudhud-g0-30nov2026` stays at the signing commit a1b1065. Two engine faults from the owner's check log were fixed
+after it, so the frozen list moved and is re-recorded here (G0's rule: nothing frozen moves without a re-record and a note).
+- BC-867: a name that is also a concept word (Asghar = Arabic "smallest", Akbar = "biggest", Baqi, Awal) said before "par/pe" lost
+  the name: "اصغر علی پر کتنا ادھار ہے" was who owes least. "par/pe/peh" now keep the name as "ka" does.
+- BC-868: a name the book does not hold, said where a name stands, was answered with the shop's whole figure ("بلال نے کتنے دینے ہیں",
+  the phone's garble "اصغرل پے والی" was "kul dena Rs 0"). It now says the book has nobody by that name and shows the latest
+  customers (a new string in nine languages; the card is drawn by app code the shared harness does not compile, so CI decides).
+Measured in a clean `git archive` copy of 003ec36 (`scripts/hudhud_baseline.sh --no-seeds`): held-out 1076/1170 strict, 1092
+lenient; owner_set 160/200; owner_1000 815/1000; review D 1047/1115; review O 1074/1167; wrong side / amount / person / product 0.
+Identical to section 25. Register: 718 classes, no open fault. Shared harness 1472 tests OK, gate 38/38.
