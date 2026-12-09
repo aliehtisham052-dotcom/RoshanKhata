@@ -4859,6 +4859,7 @@
     <string name="hudhud_need_limit">हाल के ग्राहकों की उधार सीमा</string>
     <string name="hudhud_need_promise">हाल के ग्राहकों के वादे के दिन</string>
     <string name="hudhud_need_recent">हाल के ग्राहक</string>
+    <string name="hudhud_need_unknown_name">खाते में %1$s नाम का कोई नहीं</string>
     <string name="hudhud_need_hint">किसी एक ग्राहक के लिए नाम भी कहें: “अली का नंबर”।</string>
     <string name="hudhud_need_note">निजी नोट</string>
     <string name="hudhud_l_note_count">निजी नोट वाले</string>

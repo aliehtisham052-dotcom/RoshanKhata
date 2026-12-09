@@ -4811,6 +4811,7 @@
     <string name="hudhud_need_limit">حالیہ گاہکوں کی ادھار کی حد</string>
     <string name="hudhud_need_promise">حالیہ گاہکوں کے وعدے کے دن</string>
     <string name="hudhud_need_recent">حالیہ گاہک</string>
+    <string name="hudhud_need_unknown_name">کھاتے میں %1$s نام کا کوئی نہیں</string>
     <string name="hudhud_need_hint">کسی ایک گاہک کے لیے نام بھی کہیں: “علی کا نمبر”۔</string>
     <string name="hudhud_need_note">نجی نوٹ</string>
     <string name="hudhud_l_note_count">نجی نوٹ والے</string>

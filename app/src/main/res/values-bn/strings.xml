@@ -4859,6 +4859,7 @@
     <string name="hudhud_need_limit">সাম্প্রতিক গ্রাহকদের বাকির সীমা</string>
     <string name="hudhud_need_promise">সাম্প্রতিক গ্রাহকদের প্রতিশ্রুত দিন</string>
     <string name="hudhud_need_recent">সাম্প্রতিক গ্রাহক</string>
+    <string name="hudhud_need_unknown_name">খাতায় %1$s নামে কেউ নেই</string>
     <string name="hudhud_need_hint">একজন গ্রাহকের জন্য নামও বলুন: “আলীর নম্বর”।</string>
     <string name="hudhud_need_note">ব্যক্তিগত নোট</string>
     <string name="hudhud_l_note_count">ব্যক্তিগত নোট আছে এমন</string>

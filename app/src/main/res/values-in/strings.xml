@@ -4785,6 +4785,7 @@
     <string name="hudhud_need_limit">Batas kredit pelanggan terbaru</string>
     <string name="hudhud_need_promise">Tanggal janji pelanggan terbaru</string>
     <string name="hudhud_need_recent">Pelanggan terbaru</string>
+    <string name="hudhud_need_unknown_name">Tidak ada yang bernama %1$s di buku</string>
     <string name="hudhud_need_hint">Untuk satu pelanggan, sebutkan namanya: “nomor Ali”.</string>
     <string name="hudhud_need_note">Catatan pribadi</string>
     <string name="hudhud_l_note_count">Dengan catatan pribadi</string>

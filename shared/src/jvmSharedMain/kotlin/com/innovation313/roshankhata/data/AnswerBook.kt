@@ -207,7 +207,7 @@ object AnswerBook {
             is Hudhud.Ask.Deliveries -> AnswerFacts.deliveries(context, dao, ask.window)
             is Hudhud.Ask.Activity -> AnswerFacts.activity(context, dao, ask.window)
             is Hudhud.Ask.Collected -> AnswerFacts.collected(context, dao, ask.window)
-            is Hudhud.Ask.NeedName -> AnswerFacts.needName(context, dao, ask.facet, parties)
+            is Hudhud.Ask.NeedName -> AnswerFacts.needName(context, dao, ask.facet, parties, ask.heard)
             is Hudhud.Ask.Cashbook -> AnswerFacts.cashbook(context, dao, ask.window)
             is Hudhud.Ask.Returns -> AnswerFacts.returns(context, dao, ask.window)
             is Hudhud.Ask.Counter -> AnswerCounterFacts.answer(context, dao, ask)

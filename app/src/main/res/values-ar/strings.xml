@@ -5108,6 +5108,7 @@
     <string name="hudhud_need_limit">حدود الائتمان لآخر العملاء</string>
     <string name="hudhud_need_promise">مواعيد الدفع لآخر العملاء</string>
     <string name="hudhud_need_recent">آخر العملاء</string>
+    <string name="hudhud_need_unknown_name">لا يوجد في الدفتر أحد باسم %1$s</string>
     <string name="hudhud_need_hint">لعميل واحد، اذكر اسمه: “رقم علي”.</string>
     <string name="hudhud_need_note">ملاحظات خاصة</string>
     <string name="hudhud_l_note_count">لديهم ملاحظة خاصة</string>

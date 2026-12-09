@@ -4839,6 +4839,7 @@
     <string name="hudhud_need_limit">تازن گراهڪن جي اڌار جي حد</string>
     <string name="hudhud_need_promise">تازن گراهڪن جا واعدي جا ڏينهن</string>
     <string name="hudhud_need_recent">تازا گراهڪ</string>
+    <string name="hudhud_need_unknown_name">کاتي ۾ %1$s نالي جو ڪو به ناهي</string>
     <string name="hudhud_need_hint">ڪنهن هڪ گراهڪ لاءِ نالو به چئو: “علي جو نمبر”.</string>
     <string name="hudhud_need_note">ذاتي نوٽ</string>
     <string name="hudhud_l_note_count">ذاتي نوٽ وارا</string>

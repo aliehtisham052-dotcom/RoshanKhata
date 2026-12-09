@@ -190,7 +190,7 @@ object Hudhud {
          * A question about somebody that names nobody ("uska number", "limit kitni hai"): he tells what he can without a
          * name — the latest customers with that fact beside each ([facet]; none: their balances) — instead of asking.
          */
-        data class NeedName(val facet: Facet? = null) : Ask()
+        data class NeedName(val facet: Facet? = null, val heard: String? = null) : Ask()
 
         /** What the cashbook took in and paid out over a span of days (13 Nov 2026, the owner: every page's day). */
         data class Cashbook(val window: VoiceQuestion.Window? = null) : Ask()
@@ -675,7 +675,86 @@ object Hudhud {
         }
         // Round 4 (4 Dec 2026, BC-646..BC-652): a cheque said, a question about money, two entries in one sentence, an order to write
         // with no side, and a count asked as money — in that order ([roundFour]).
-        return roundFour(clean, toSuppliers(read), n, g, language)
+        return strangerAsked(clean, roundFour(clean, toSuppliers(read), n, g, language), n, g, st, topics)
+    }
+
+    /** The shop's own money figures and the whole book: what a sentence about one stranger must never be answered with. */
+    private val SHOP_WIDE = setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE, VoiceQuestion.Kind.NOT_PAID)
+
+    /**
+     * A name the book does not hold, said where a name stands (9 Dec 2026, BC-868; the owner's phone, 8 Dec: "اصغرل پے والی", a garbled
+     * "Asghar Ali", was the shop's whole payable, Rs 0; "بلال نے کتنے دینے ہیں" with no Bilal in the book was the whole receivable,
+     * "Bilal ka khata" the whole book). The readers set an unknown word aside, so the rest asked the shop's total — a figure the owner
+     * takes for that man's. Now a reading of the shop's money or book, whose sentence opens with one or two words no reader knows
+     * and no name of the book meets, followed by a case marker ("ne", "ka", "ko", "se", "par"), is [Ask.NeedName] with what was
+     * heard: the card says the book has nobody by that name and shows the latest customers. Any other reading stays as it was.
+     */
+    private fun strangerAsked(clean: String, read: Ask, n: List<Name>, g: List<Name>, st: List<Name>, topics: List<Topic>): Ask {
+        val one = (read as? Ask.Guessed)?.ask ?: read
+        val wide = (one is Ask.Figure && one.kind in SHOP_WIDE) || (one is Ask.Status && one.of == StatusOf.BOOK)
+        if (!wide) return read
+        return strangerAtHead(clean, n + g + st, topics)?.let { Ask.NeedName(null, heard = it) } ?: read
+    }
+
+    /** The one or two words a sentence opens with, when no reader knows them, no name meets them and a case marker follows. */
+    private fun strangerAtHead(clean: String, book: List<Name>, topics: List<Topic>): String? {
+        val raw = clean.trim().split(SPACE_RUN).filter { it.isNotEmpty() }
+        if (raw.size < 2 || raw.any { r -> words(r).size != 1 }) return null
+        val flat = raw.map { words(it).single() }
+        for (len in 1..2) {
+            val marker = flat.getOrNull(len) ?: return null
+            if (marker !in LINK_AFTER && marker !in CARRIED_MARKS && marker !in ON_A_NAME) continue
+            val head = flat.subList(0, len)
+            val strange = head.all { w ->
+                // Letters and their marks (Hindi's "ि" of "बिलाल" is a mark, no letter); never a figure.
+                w.length >= 3 && w.any { it.isLetter() } && w.none { it.isDigit() } && !questionWord(w) && w !in VOCATIVE_SET && w !in KIN_CALLS &&
+                    !HudhudQualifier.isPolite(w)
+            }
+            if (!strange || head.none { nameLike(it, book) } || namedIn(head, book, topics).isNotEmpty()) return null
+            return raw.subList(0, len).joinToString(" ") { it.trim { c -> !c.isLetter() } }
+        }
+        return null
+    }
+
+    /**
+     * Whether a word no reader knows is a person's name and not an ordinary word the readers lack ("der se", "bazar ka", "jinhon ne"
+     * all read the shop's figures before BC-868 and must still): a common given name or surname, met in any script by the name
+     * search's own rules ([meetsNameWord]: "بلال", "बिलाल" and Bilal), or a name of the book with one or two letters stuck on, as the
+     * phone's recogniser glues "Asghar Ali" into "اصغرل".
+     */
+    private fun nameLike(w: String, book: List<Name>): Boolean {
+        if (COMMON_NAMES.any { meetsNameWord(w, it) }) return true
+        for (cut in 1..2) {
+            if (w.length - cut < 4) break
+            val stem = w.dropLast(cut)
+            if (book.any { b -> nameWords(b.name).any { nw -> nw.length >= 4 && meetsNameWord(stem, nw) } }) return true
+        }
+        return false
+    }
+
+    /**
+     * Common given names and surnames of the shops' countries (Pakistan, India, Bangladesh, the Gulf, Iran, Indonesia), in their usual
+     * Roman spelling; the name search meets their Urdu, Hindi, Bengali and Arabic spellings. Only for [nameLike]: a word in this
+     * list that the book does not hold is a stranger, never a customer, and never changes a reading by itself. No word here is an
+     * ordinary word of the shop's languages ("Dar", "Noor", "Gul", "Khan", "Malik", "Shah" are left out: each is also a word).
+     */
+    private val COMMON_NAMES: List<String> by lazy {
+        ("muhammad mohammad ahmad ahmed ali hassan hasan hussain husain hossain usman umar omar bilal kamran imran irfan asif arif " +
+            "tariq tahir zahid sajid majid khalid waqas waseem naeem saleem nadeem kashif adnan faisal fahad hamza zubair junaid " +
+            "shahid rashid javed jawed iqbal akram aslam asghar akbar azhar mazhar shakeel jameel jamil nabeel sohail suhail rizwan " +
+            "rehan farhan arshad irshad sarfraz shahzad naveed nasir yasir qasim kaleem haleem saeed sadiq siddique rafique tauqeer " +
+            "mushtaq ishtiaq ashfaq ijaz ejaz ilyas idrees idris yousaf yusuf younas yunus ismail ibrahim zakir shakir abid zafar " +
+            "ghulam abdul rehman rahman rahim karim kareem latif aziz hafeez mansoor manzoor maqsood masood mehmood mahmood " +
+            "habib hameed hamid sultan anwar ashraf shafiq sharif nawaz shehzad danish owais uzair waheed wajid rauf raheel " +
+            "fatima ayesha aisha zainab maryam mariam khadija sana saima nadia asma uzma shazia rabia nasreen parveen shabana " +
+            "razia sadia sobia samina rubina farzana tahira zahida kausar kulsoom bushra amna hina iram sidra mehwish naila " +
+            "butt bhatti awan arain jutt qureshi sheikh mirza baig rana raja abbasi gondal cheema bajwa warraich sandhu ansari " +
+            "ram shyam raju ramesh suresh mahesh rajesh rakesh mukesh dinesh ganesh amit sunil anil vijay sanjay ravi gopal mohan " +
+            "kishan krishna arjun vikram rahul rohit deepak manoj pankaj sandeep pradeep naresh prakash lakshmi sita geeta gita " +
+            "pooja priya anita sunita kavita rekha meena neha seema savita usha asha " +
+            "uddin akter akhter begum sultana khatun das roy sarkar biswas mondal chowdhury haque hoque " +
+            "reza hossein mehdi mahdi zahra youssef yousef mustafa mostafa abdullah saad nasser " +
+            "budi agus siti dewi rizki putra wati sri eko joko bambang wahyu").split(' ').filter { it.isNotBlank() }
     }
 
     /**

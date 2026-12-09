@@ -1844,8 +1844,12 @@ object AnswerFacts {
      * his number, his last payment, his credit limit, his promised day — or else his balance. A name in the question
      * gives the one man.
      */
-    suspend fun needName(c: AnswerEnv, dao: KhataDao, facet: Hudhud.Facet?, parties: List<PartyWithBalance>): AnswerCard {
+    suspend fun needName(
+        c: AnswerEnv, dao: KhataDao, facet: Hudhud.Facet?, parties: List<PartyWithBalance>, heard: String? = null
+    ): AnswerCard {
         if (facet == Hudhud.Facet.NOTE) return notesList(c, dao, parties)
+        // A name the book does not hold (BC-868): said so first, then the latest customers, never the shop's total as his.
+        val label = heard?.takeIf { it.isNotBlank() }?.let { c.getString(W.hudhud_need_unknown_name, Format.isolate(it)) }
         val title = when (facet) {
             Hudhud.Facet.PHONE -> W.hudhud_need_phone
             Hudhud.Facet.LAST_PAYMENT -> W.hudhud_need_payment
@@ -1855,7 +1859,7 @@ object AnswerFacts {
         }
         val recent = parties.sortedByDescending { it.lastActivity }.take(TOP)
         if (recent.isEmpty()) {
-            return AnswerCard(Mood.CALM, label = c.getString(title), lines = listOf(c.getString(W.voice_no_party)), open = ScreenId.KHATA)
+            return AnswerCard(Mood.CALM, label = label ?: c.getString(title), lines = listOf(c.getString(W.voice_no_party)), open = ScreenId.KHATA)
         }
         val secrets = ArrayList<String>()
         // D46 (BC-815): the customers dealt with last are several people nobody named: a balance, a payment or a limit of each only
@@ -1888,7 +1892,7 @@ object AnswerFacts {
                 else -> Row(p.id, p.name, if (figures) AnswerBook.money(abs(p.balance)) else "", if (figures) AnswerBook.side(c, p.balance) else null)
             }
         }
-        return AnswerCard(Mood.CALM, label = c.getString(title), lines = listOf(c.getString(W.hudhud_need_hint)), rows = rows,
+        return AnswerCard(Mood.CALM, label = label ?: c.getString(title), lines = listOf(c.getString(W.hudhud_need_hint)), rows = rows,
             open = ScreenId.KHATA, secrets = secrets)
     }
 

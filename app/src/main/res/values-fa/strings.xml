@@ -4839,6 +4839,7 @@
     <string name="hudhud_need_limit">سقف اعتبار مشتریان اخیر</string>
     <string name="hudhud_need_promise">روزهای قول‌داده مشتریان اخیر</string>
     <string name="hudhud_need_recent">مشتریان اخیر</string>
+    <string name="hudhud_need_unknown_name">در دفتر کسی به نام %1$s نیست</string>
     <string name="hudhud_need_hint">برای یک مشتری، نامش را هم بگویید: “شماره علی”.</string>
     <string name="hudhud_need_note">یادداشت‌های خصوصی</string>
     <string name="hudhud_l_note_count">دارای یادداشت خصوصی</string>

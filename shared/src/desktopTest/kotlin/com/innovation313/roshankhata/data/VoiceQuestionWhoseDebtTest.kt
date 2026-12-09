@@ -89,8 +89,9 @@ class VoiceQuestionWhoseDebtTest {
         assertEquals(Ask.Parties(listOf(1L)), read("Ali Raza ke zimme kitne paise hain"))
         assertEquals(Ask.Parties(listOf(2L)), read("Bashir ke zimme kitna hai"))
         assertEquals(Ask.Parties(listOf(3L)), read("Kamran Traders ke zimme kitne paise hain"))
-        // The same words in a book with no Kamran: what the party owes, never the shop's payables.
-        assertEquals(get, read("Kamran Traders ke zimme kitne paise hain", withSuppliers))
+        // The same words in a book with no Kamran: never the shop's payables, and since BC-868 never the shop's whole receivable either
+        // (the owner takes a total for that man's): the book has nobody by that name, and the latest customers are shown.
+        assertEquals(Ask.NeedName(null, heard = "Kamran Traders"), read("Kamran Traders ke zimme kitne paise hain", withSuppliers))
     }
 
     @Test fun `a pronoun before zimme names nobody - the grammar leaves the sentence as it was`() {

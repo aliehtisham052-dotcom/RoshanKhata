@@ -5024,6 +5024,7 @@
     <string name="hudhud_need_limit">Credit limits of recent customers</string>
     <string name="hudhud_need_promise">Promised days of recent customers</string>
     <string name="hudhud_need_recent">Recent customers</string>
+    <string name="hudhud_need_unknown_name">Nobody called %1$s is in the book</string>
     <string name="hudhud_need_hint">For one customer, add the name: “Ali\'s number”.</string>
     <string name="hudhud_need_note">Private notes</string>
     <string name="hudhud_l_note_count">With a private note</string>

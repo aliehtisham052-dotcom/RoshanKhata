@@ -4811,6 +4811,7 @@
     <string name="hudhud_need_limit">Haaliya gahakon ki udhaar ki hadd</string>
     <string name="hudhud_need_promise">Haaliya gahakon ke waade ke din</string>
     <string name="hudhud_need_recent">Haaliya gahak</string>
+    <string name="hudhud_need_unknown_name">Khate mein %1$s naam ka koi nahi</string>
     <string name="hudhud_need_hint">Kisi ek gahak ke liye naam bhi kahein: “Ali ka number”.</string>
     <string name="hudhud_need_note">Niji notes</string>
     <string name="hudhud_l_note_count">Niji note wale</string>
