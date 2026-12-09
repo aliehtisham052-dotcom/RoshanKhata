@@ -51,18 +51,22 @@ class HudhudNameConceptTest {
         }
     }
 
+    /** "par" keeps a name of two words or more, or Arabic's elative alone (BC-867 after the review of 9 Dec 2026). */
+    private fun parOk(x: String) = ' ' in x.trim() || x.trim().lowercase() in setOf("asghar", "asgar", "akbar", "اصغر", "اکبر", "असगर", "अकबर")
+
     /** The sentences of one name ([w] Roman, [u] Urdu, [h] Hindi), each with what it asks. */
     private fun sentences(w: String?, u: String?, h: String?): List<Pair<String, Kind>> = listOfNotNull(
         w?.let { listOf(it to Kind.NAME, "$it ka khata" to Kind.KHATA, "$it ka hisaab" to Kind.KHATA, "$it ka balance" to Kind.KHATA,
             "$it ko 500 diye" to Kind.GAVE, "$it se 500 liye" to Kind.GOT, "$it ka number" to Kind.PHONE,
-            // BC-867: "on" after the name is his debt, as "ka" is
-            "$it par kitna udhaar hai" to Kind.NAME, "$it pe kitne paise hain" to Kind.NAME) },
+            // BC-867: "on" after the name is his debt, as "ka" is (two words, or Arabic's elative alone)
+            ) + (if (parOk(it)) listOf("$it par kitna udhaar hai" to Kind.NAME, "$it pe kitne paise hain" to Kind.NAME) else emptyList()) },
         u?.let { listOf(it to Kind.NAME, "$it کا کھاتہ" to Kind.KHATA, "$it کا حساب" to Kind.KHATA, "$it کا بیلنس" to Kind.KHATA,
             "$it کو 500 دیے" to Kind.GAVE, "$it سے 500 لیے" to Kind.GOT, "$it کا نمبر" to Kind.PHONE,
-            "$it پر کتنا ادھار ہے" to Kind.NAME, "$it پہ کتنے پیسے ہیں" to Kind.NAME, "$it پے کتنا بقایا ہے" to Kind.NAME,
-            "$it پر کتنی رقم ہے" to Kind.NAME) },
-        h?.let { listOf(it to Kind.NAME, "$it का खाता" to Kind.KHATA, "$it का हिसाब" to Kind.KHATA, "$it को 500 दिए" to Kind.GAVE, "$it पर कितना उधार है" to Kind.NAME,
-            "$it से 500 लिए" to Kind.GOT, "$it का नंबर" to Kind.PHONE) }
+            ) + (if (parOk(it)) listOf("$it پر کتنا ادھار ہے" to Kind.NAME, "$it پہ کتنے پیسے ہیں" to Kind.NAME,
+            "$it پے کتنا بقایا ہے" to Kind.NAME, "$it پر کتنی رقم ہے" to Kind.NAME) else emptyList()) },
+        h?.let { listOf(it to Kind.NAME, "$it का खाता" to Kind.KHATA, "$it का हिसाब" to Kind.KHATA, "$it को 500 दिए" to Kind.GAVE,
+            "$it से 500 लिए" to Kind.GOT, "$it का नंबर" to Kind.PHONE
+            ) + (if (parOk(it)) listOf("$it पर कितना उधार है" to Kind.NAME) else emptyList()) }
     ).flatten()
 
     private val places = listOf("Kallay", "Totte", "Dhoonga", "Pheeru", "Jhimbo", "Saddo", "Bharang")
@@ -250,5 +254,17 @@ class HudhudNameConceptTest {
             val got = idsOf(read(s, book))
             assertTrue("[$s]: $got", got != null && 1L in got && 9L !in got)
         }
+    }
+
+    @Test fun `a lone concept word before par or the English pay and per stays the concept`() {
+        // The review of 9 Dec 2026 (BC-867): with Abdul Baqi, Bahar Din and Awal Sher in the book these read a customer.
+        val book = listOf("Abdul Baqi", "Bahar Din", "Awal Sher", "Akbar Khan").mapIndexed { i, s -> Hudhud.Name(i + 1L, s) }
+        for (s in listOf("baqi pay karo", "baqi pay karne wale kaun hain", "baqi per customer kitna hai", "bahar per kitna maal gaya",
+            "baqi par kitna hai", "baqi pe kitna hai", "اول پر کون ہے")) {
+            val got = idsOf(read(s, book))
+            assertTrue("[$s]: $got", got == null || got.none { it in 1L..3L })
+        }
+        // A name that is only Arabic's elative keeps the man before par, alone too.
+        assertEquals(listOf(4L), idsOf(read("اکبر پر کتنے پیسے ہیں", book)))
     }
 }

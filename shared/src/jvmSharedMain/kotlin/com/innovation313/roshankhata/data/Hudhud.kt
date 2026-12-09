@@ -692,26 +692,64 @@ object Hudhud {
     private fun strangerAsked(clean: String, read: Ask, n: List<Name>, g: List<Name>, st: List<Name>, topics: List<Topic>): Ask {
         val one = (read as? Ask.Guessed)?.ask ?: read
         val wide = (one is Ask.Figure && one.kind in SHOP_WIDE) || (one is Ask.Status && one.of == StatusOf.BOOK)
-        if (!wide) return read
-        return strangerAtHead(clean, n + g + st, topics)?.let { Ask.NeedName(null, heard = it) } ?: read
+        val named = (one as? Ask.Parties)?.ids ?: (one as? Ask.Person)?.ids
+        if (!wide && named.isNullOrEmpty()) return read
+        val head = nameAtHead(clean) ?: return read
+        val book = n + g + st
+        if (wide) {
+            if (head.flat.none { nameLike(it, book) } || namedIn(head.flat, book, topics).isNotEmpty()) return read
+            return Ask.NeedName(null, heard = head.said)
+        }
+        // A man of the book read from part of the name said (review of 9 Dec 2026: "Bilal Ahmad ne kitne dene hain" opened Rafiq Ahmad):
+        // a common given name said with it that nobody in the book has is another man, whom the book does not hold.
+        if (head.flat.size < 2) return read
+        val other = head.flat.any { w ->
+            // The name search's own meeting ("ahmed" is the book's Ahmad), never a stricter one of this check's.
+            w !in MUHAMMAD && COMMON_NAMES.any { meetsNameWord(w, it) } && namedIn(listOf(w), book, topics).isEmpty() &&
+                book.none { b -> meetsNameWord(w, b.name) || nameWords(b.name).any { sameStart(w, it) } }
+        }
+        return if (other) Ask.NeedName(null, heard = head.said) else read
     }
 
-    /** The one or two words a sentence opens with, when no reader knows them, no name meets them and a case marker follows. */
-    private fun strangerAtHead(clean: String, book: List<Name>, topics: List<Topic>): String? {
+    /** Two name words whose folded letters start alike ("ahmed" and the book's "Ahmad"): a spelling, never another man. */
+    private fun sameStart(a: String, b: String): Boolean {
+        val x = NameSearch.fold(a)
+        val y = NameSearch.fold(b)
+        return x.length >= 3 && y.length >= 3 && x.take(3) == y.take(3)
+    }
+
+    /** "Muhammad" and its spellings: said before many a name the book keeps without it ("Muhammad Bilal" is the book's "Bilal"). */
+    private val MUHAMMAD: Set<String> by lazy {
+        listOf("muhammad", "mohammad", "mohammed", "muhammed", "mohd", "md", "محمد", "मोहम्मद", "मुहम्मद", "মোহাম্মদ", "মুহাম্মদ").map { norm(it) }.toSet()
+    }
+
+    /** Roman Urdu's "pay" and "per" for "pe" and "par" ("Asgharl pay wali"): after a stranger's name only, never beside a concept word. */
+    private val ON_ROMAN: Set<String> by lazy { listOf("pay", "per").map { norm(it) }.toSet() }
+
+    /** The words a sentence opens with where a name stands: as said, and as the readers see them. */
+    private class Head(val said: String, val flat: List<String>)
+
+    /**
+     * The one to three words a sentence opens with, when no reader knows them and a case marker ("ne", "ka", "ko", "se", "par") or a
+     * "how much" follows, a call between allowed ("Bilal bhai ne", "Bilal sahab ka", "Bilal ji se": review of 9 Dec 2026).
+     */
+    private fun nameAtHead(clean: String): Head? {
         val raw = clean.trim().split(SPACE_RUN).filter { it.isNotEmpty() }
         if (raw.size < 2 || raw.any { r -> words(r).size != 1 }) return null
         val flat = raw.map { words(it).single() }
-        for (len in 1..2) {
-            val marker = flat.getOrNull(len) ?: return null
-            if (marker !in LINK_AFTER && marker !in CARRIED_MARKS && marker !in ON_A_NAME) continue
+        fun call(w: String) = w in VOCATIVE_SET || w in KIN_CALLS || HudhudQualifier.isPolite(w)
+        for (len in 1..3) {
+            var k = len
+            while (k < flat.size && call(flat[k])) k++
+            val marker = flat.getOrNull(k) ?: return null
+            if (marker !in LINK_AFTER && marker !in CARRIED_MARKS && marker !in ON_A_NAME && marker !in ON_ROMAN && marker !in AMOUNT_BEFORE) continue
             val head = flat.subList(0, len)
             val strange = head.all { w ->
                 // Letters and their marks (Hindi's "ि" of "बिलाल" is a mark, no letter); never a figure.
-                w.length >= 3 && w.any { it.isLetter() } && w.none { it.isDigit() } && !questionWord(w) && w !in VOCATIVE_SET && w !in KIN_CALLS &&
-                    !HudhudQualifier.isPolite(w)
+                w.length >= 3 && w.any { it.isLetter() } && w.none { it.isDigit() } && !questionWord(w) && !call(w)
             }
-            if (!strange || head.none { nameLike(it, book) } || namedIn(head, book, topics).isNotEmpty()) return null
-            return raw.subList(0, len).joinToString(" ") { it.trim { c -> !c.isLetter() } }
+            if (!strange) return null
+            return Head(raw.subList(0, len).joinToString(" ") { it.trim { c -> !c.isLetter() } }, head.toList())
         }
         return null
     }
@@ -736,25 +774,26 @@ object Hudhud {
      * Common given names and surnames of the shops' countries (Pakistan, India, Bangladesh, the Gulf, Iran, Indonesia), in their usual
      * Roman spelling; the name search meets their Urdu, Hindi, Bengali and Arabic spellings. Only for [nameLike]: a word in this
      * list that the book does not hold is a stranger, never a customer, and never changes a reading by itself. No word here is an
-     * ordinary word of the shop's languages ("Dar", "Noor", "Gul", "Khan", "Malik", "Shah" are left out: each is also a word).
+     * ordinary word of the shop's languages ("Dar", "Noor", "Gul", "Khan", "Malik", "Shah", "Das" (ten), "Begum" (wife), "Haleem" (a
+     * dish), "Eko" (one) are left out: each is also a word), nor a surname the owner's own shop is named by.
      */
     private val COMMON_NAMES: List<String> by lazy {
         ("muhammad mohammad ahmad ahmed ali hassan hasan hussain husain hossain usman umar omar bilal kamran imran irfan asif arif " +
             "tariq tahir zahid sajid majid khalid waqas waseem naeem saleem nadeem kashif adnan faisal fahad hamza zubair junaid " +
             "shahid rashid javed jawed iqbal akram aslam asghar akbar azhar mazhar shakeel jameel jamil nabeel sohail suhail rizwan " +
-            "rehan farhan arshad irshad sarfraz shahzad naveed nasir yasir qasim kaleem haleem saeed sadiq siddique rafique tauqeer " +
+            "rehan farhan arshad irshad sarfraz shahzad naveed nasir yasir qasim kaleem saeed sadiq siddique rafique tauqeer " +
             "mushtaq ishtiaq ashfaq ijaz ejaz ilyas idrees idris yousaf yusuf younas yunus ismail ibrahim zakir shakir abid zafar " +
             "ghulam abdul rehman rahman rahim karim kareem latif aziz hafeez mansoor manzoor maqsood masood mehmood mahmood " +
             "habib hameed hamid sultan anwar ashraf shafiq sharif nawaz shehzad danish owais uzair waheed wajid rauf raheel " +
             "fatima ayesha aisha zainab maryam mariam khadija sana saima nadia asma uzma shazia rabia nasreen parveen shabana " +
             "razia sadia sobia samina rubina farzana tahira zahida kausar kulsoom bushra amna hina iram sidra mehwish naila " +
-            "butt bhatti awan arain jutt qureshi sheikh mirza baig rana raja abbasi gondal cheema bajwa warraich sandhu ansari " +
+            "butt awan arain jutt qureshi sheikh mirza baig rana raja abbasi gondal cheema bajwa warraich sandhu ansari " +
             "ram shyam raju ramesh suresh mahesh rajesh rakesh mukesh dinesh ganesh amit sunil anil vijay sanjay ravi gopal mohan " +
             "kishan krishna arjun vikram rahul rohit deepak manoj pankaj sandeep pradeep naresh prakash lakshmi sita geeta gita " +
             "pooja priya anita sunita kavita rekha meena neha seema savita usha asha " +
-            "uddin akter akhter begum sultana khatun das roy sarkar biswas mondal chowdhury haque hoque " +
+            "uddin akter akhter sultana khatun roy sarkar biswas mondal chowdhury haque hoque " +
             "reza hossein mehdi mahdi zahra youssef yousef mustafa mostafa abdullah saad nasser " +
-            "budi agus siti dewi rizki putra wati sri eko joko bambang wahyu").split(' ').filter { it.isNotBlank() }
+            "budi agus siti dewi rizki putra wati sri joko bambang wahyu").split(' ').filter { it.isNotBlank() }
     }
 
     /**
@@ -2303,19 +2342,28 @@ object Hudhud {
 
     /** Words after a name that keep it a name: the case markers and links ("ka", "ko", "se", "ne", "'s"), a call ("sahab", "bhai"). */
     private val AFTER_A_NAME: Set<String> by lazy {
-        LINK_AFTER + CARRIED_MARKS + listOf("wala", "wale", "wali", "والا", "والے", "والی", "वाला", "वाले", "वाली").map { norm(it) } +
-            ON_A_NAME
+        LINK_AFTER + CARRIED_MARKS + listOf("wala", "wale", "wali", "والا", "والے", "والی", "वाला", "वाले", "वाली").map { norm(it) }
     }
 
     /**
      * "On" after a name, Urdu's way of saying whose debt it is (9 Dec 2026, BC-867; the owner's phone, 8 Dec: "اصغر علی پر کتنا ادھار
      * ہے" was who owes least, "اصغر علی پہ کتنے پیسے ہیں" every Ali): "par", "pe", "peh", "per" in every script he speaks. Only after a
-     * run of a name's words; "sab se kam par" never reaches here (a superlative before the word decides first).
+     * run of a name's words; "sab se kam par" never reaches here (a superlative before the word decides first). English "pay" and "per"
+     * are not here ("baqi pay karo" is money, "bahar per" a place: review of 9 Dec 2026), and [onKeepsName] says when it keeps a name.
      */
     private val ON_A_NAME: Set<String> by lazy {
-        listOf("par", "pe", "peh", "pay", "per", "pr", "پر", "پہ", "پے", "پئے", "تي", "पर", "पे", "पै")
+        listOf("par", "pe", "peh", "پر", "پہ", "پے", "پئے", "تي", "पर", "पे", "पै")
             .map { norm(it) }.toSet()
     }
+
+    /**
+     * Whether "par/pe" after the run [i] until [end] keeps [word] a name (BC-867): a run of two words or more ("اصغر علی پر"), or a name
+     * whose concept is only Arabic's elative ("اکبر پر", "اصغر پہ": no Urdu sentence says "smallest on"). A single "baqi", "awal", "bahar"
+     * before "par" stays the word ("baqi par kitna hai", "اول پر کون ہے").
+     */
+    private fun onKeepsName(flat: List<String>, i: Int, end: Int, word: String): Boolean = end - i >= 2 || word in ELATIVE_NAMES
+
+    private val ELATIVE_NAMES: Set<String> by lazy { listOf("asghar", "asgar", "اصغر", "असगर", "akbar", "اکبر", "अकबर").map { norm(it) }.toSet() }
 
     /** Two words or one before a concept word that make it the concept: "sab se" (the most / the least), "kitna" (how much). */
     private val SUPERLATIVE_BEFORE: List<List<String>> by lazy {
@@ -2345,6 +2393,7 @@ object Hudhud {
         if (superlativeBefore(flat, i)) return true
         if (word in NAME_AT_HEAD_ONLY && (0 until i).any { flat[it] !in VOCATIVE_SET && flat[it] !in QUIET_SET }) return true
         val after = flat.getOrNull(end) ?: return false
+        if (after in ON_A_NAME) return !onKeepsName(flat, i, end, word)
         return !(after in AFTER_A_NAME || after in VOCATIVE_SET || after in KIN_CALLS || HudhudQualifier.isPolite(after) ||
             after.any { it.isDigit() })
     }
@@ -2419,7 +2468,8 @@ object Hudhud {
             val renamed = names.map { if (it.id in idSet) it.copy(name = token) else it }
             val read = understand(text, renamed, topics, language, goods, before, staff)
             // "X par" is his account as "X ka" is (BC-867: "اصغر علی پر کتنی رقم ہے", "اکبر پہ کتنے پیسے ہیں").
-            val linked = flat.getOrNull(b).let { it in LINK_AFTER || it in ON_A_NAME } || flat.getOrNull(a - 1) in LINK_BEFORE
+            val linked = flat.getOrNull(b).let { it in LINK_AFTER || (it in ON_A_NAME && onKeepsName(flat, a, b, w)) } ||
+                flat.getOrNull(a - 1) in LINK_BEFORE
             val m = Masked(text, renamed, goods, staff, idSet, emptySet(), emptySet(), linked, rest, mapOf(token to run))
             if (!namesMasked(read, m)) return null
             // An entry or its side question ("اکبر 500") asks of him by its figure.
