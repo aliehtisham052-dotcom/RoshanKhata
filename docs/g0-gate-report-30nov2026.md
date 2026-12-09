@@ -446,3 +446,8 @@ after it, so the frozen list moved and is re-recorded here (G0's rule: nothing f
 Measured in a clean `git archive` copy of 003ec36 (`scripts/hudhud_baseline.sh --no-seeds`): held-out 1076/1170 strict, 1092
 lenient; owner_set 160/200; owner_1000 815/1000; review D 1047/1115; review O 1074/1167; wrong side / amount / person / product 0.
 Identical to section 25. Register: 718 classes, no open fault. Shared harness 1472 tests OK, gate 38/38.
+An independent review (Opus, 9 Dec 2026) of the three fixes found the first BC-867 fix too wide ("baqi pay karo", "baqi par kitna
+hai" read customers named Baqi), BC-868 missing a call after the name ("Bilal bhai ne kitne dene hain" was still the shop's total)
+and two words of the names list that are ordinary words ("das" = ten, "eko"), plus an older wrong-person fault ("Bilal Ahmad ne kitne
+dene hain" opened Rafiq Ahmad: BC-869). All fixed with tests; baseline unchanged (same figures as above, measured again on the
+staged tree); register 719 classes, no open fault; shared harness 1476 tests OK; gate 38/38. The freeze record is re-written.
