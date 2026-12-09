@@ -16,6 +16,10 @@ behaviour (lesson 125: drift protection, not proof). It fails when
     owner's rule of 16 Nov 2026). Only a row whose class starts "OPEN FAULT:" (found, not yet fixed) may say NONE, and
     every run prints those ids.
 
+The summary counts two things apart (9 Dec 2026): the rows with no test (NONE) and the rows whose class is titled
+"OPEN FAULT:" whatever their tests column says — a fault with a test that holds today's wrong reading is still open, and
+it once printed "0 open fault(s)" while five rows were titled OPEN FAULT.
+
     python3 scripts/check_bug_classes.py
 """
 import pathlib
@@ -64,6 +68,7 @@ def check(rows):
     failures = []
     seen = set()
     no_test = []
+    open_titled = []
     for n, row in rows:
         where = f"line {n}"
         if len(row) != len(COLUMNS):
@@ -94,6 +99,8 @@ def check(rows):
                     failures.append(f"{where}: guard file {path} does not exist")
                 elif symbol and not word_in(p, symbol):
                     failures.append(f"{where}: guard symbol {symbol} is not in {path}")
+        if r["class"].startswith("OPEN FAULT:"):
+            open_titled.append(r["id"])
         if r["tests"] == "NONE":
             no_test.append(r["id"])
             if not r["class"].startswith("OPEN FAULT:"):
@@ -111,7 +118,7 @@ def check(rows):
                     failures.append(f"{where}: {path} runs no test (every @Test is @Ignore'd)")
                 elif not name and p.suffix not in (".py", ".sh"):
                     failures.append(f"{where}: {path} needs ::ClassName (only a script is named by its path alone)")
-    return failures, no_test, len(seen)
+    return failures, no_test, open_titled, len(seen)
 
 
 def main() -> int:
@@ -123,13 +130,14 @@ def main() -> int:
         print(f"the first line must be the header: {chr(9).join(COLUMNS)}")
         return 1
     rows = [(i + 1, l.split("\t")) for i, l in enumerate(lines) if i > 0 and l.strip() and not l.startswith("#")]
-    failures, no_test, count = check(rows)
+    failures, no_test, open_titled, count = check(rows)
     if failures:
         print("\n".join(failures))
         print(f"bug-class register: {len(failures)} problem(s)")
         return 1
     print(f"bug-class register OK: {count} classes, {count - len(no_test)} with their test, "
-          f"{len(no_test)} open fault(s){': ' + ', '.join(no_test) if no_test else ''}")
+          f"{len(no_test)} without a test{': ' + ', '.join(no_test) if no_test else ''}, "
+          f"{len(open_titled)} titled OPEN FAULT{': ' + ', '.join(open_titled) if open_titled else ''}")
     return 0
 
 
