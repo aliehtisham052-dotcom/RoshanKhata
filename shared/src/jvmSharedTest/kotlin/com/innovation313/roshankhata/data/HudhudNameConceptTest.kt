@@ -54,10 +54,14 @@ class HudhudNameConceptTest {
     /** The sentences of one name ([w] Roman, [u] Urdu, [h] Hindi), each with what it asks. */
     private fun sentences(w: String?, u: String?, h: String?): List<Pair<String, Kind>> = listOfNotNull(
         w?.let { listOf(it to Kind.NAME, "$it ka khata" to Kind.KHATA, "$it ka hisaab" to Kind.KHATA, "$it ka balance" to Kind.KHATA,
-            "$it ko 500 diye" to Kind.GAVE, "$it se 500 liye" to Kind.GOT, "$it ka number" to Kind.PHONE) },
+            "$it ko 500 diye" to Kind.GAVE, "$it se 500 liye" to Kind.GOT, "$it ka number" to Kind.PHONE,
+            // BC-867: "on" after the name is his debt, as "ka" is
+            "$it par kitna udhaar hai" to Kind.NAME, "$it pe kitne paise hain" to Kind.NAME) },
         u?.let { listOf(it to Kind.NAME, "$it کا کھاتہ" to Kind.KHATA, "$it کا حساب" to Kind.KHATA, "$it کا بیلنس" to Kind.KHATA,
-            "$it کو 500 دیے" to Kind.GAVE, "$it سے 500 لیے" to Kind.GOT, "$it کا نمبر" to Kind.PHONE) },
-        h?.let { listOf(it to Kind.NAME, "$it का खाता" to Kind.KHATA, "$it का हिसाब" to Kind.KHATA, "$it को 500 दिए" to Kind.GAVE,
+            "$it کو 500 دیے" to Kind.GAVE, "$it سے 500 لیے" to Kind.GOT, "$it کا نمبر" to Kind.PHONE,
+            "$it پر کتنا ادھار ہے" to Kind.NAME, "$it پہ کتنے پیسے ہیں" to Kind.NAME, "$it پے کتنا بقایا ہے" to Kind.NAME,
+            "$it پر کتنی رقم ہے" to Kind.NAME) },
+        h?.let { listOf(it to Kind.NAME, "$it का खाता" to Kind.KHATA, "$it का हिसाब" to Kind.KHATA, "$it को 500 दिए" to Kind.GAVE, "$it पर कितना उधार है" to Kind.NAME,
             "$it से 500 लिए" to Kind.GOT, "$it का नंबर" to Kind.PHONE) }
     ).flatten()
 

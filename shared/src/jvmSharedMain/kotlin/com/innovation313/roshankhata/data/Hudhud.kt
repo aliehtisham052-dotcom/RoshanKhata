@@ -2224,7 +2224,18 @@ object Hudhud {
 
     /** Words after a name that keep it a name: the case markers and links ("ka", "ko", "se", "ne", "'s"), a call ("sahab", "bhai"). */
     private val AFTER_A_NAME: Set<String> by lazy {
-        LINK_AFTER + CARRIED_MARKS + listOf("wala", "wale", "wali", "والا", "والے", "والی", "वाला", "वाले", "वाली").map { norm(it) }
+        LINK_AFTER + CARRIED_MARKS + listOf("wala", "wale", "wali", "والا", "والے", "والی", "वाला", "वाले", "वाली").map { norm(it) } +
+            ON_A_NAME
+    }
+
+    /**
+     * "On" after a name, Urdu's way of saying whose debt it is (9 Dec 2026, BC-867; the owner's phone, 8 Dec: "اصغر علی پر کتنا ادھار
+     * ہے" was who owes least, "اصغر علی پہ کتنے پیسے ہیں" every Ali): "par", "pe", "peh", "per" in every script he speaks. Only after a
+     * run of a name's words; "sab se kam par" never reaches here (a superlative before the word decides first).
+     */
+    private val ON_A_NAME: Set<String> by lazy {
+        listOf("par", "pe", "peh", "pay", "per", "pr", "پر", "پہ", "پے", "پئے", "تي", "पर", "पे", "पै")
+            .map { norm(it) }.toSet()
     }
 
     /** Two words or one before a concept word that make it the concept: "sab se" (the most / the least), "kitna" (how much). */
@@ -2328,7 +2339,8 @@ object Hudhud {
             val idSet = ids.toSet()
             val renamed = names.map { if (it.id in idSet) it.copy(name = token) else it }
             val read = understand(text, renamed, topics, language, goods, before, staff)
-            val linked = flat.getOrNull(b) in LINK_AFTER || flat.getOrNull(a - 1) in LINK_BEFORE
+            // "X par" is his account as "X ka" is (BC-867: "اصغر علی پر کتنی رقم ہے", "اکبر پہ کتنے پیسے ہیں").
+            val linked = flat.getOrNull(b).let { it in LINK_AFTER || it in ON_A_NAME } || flat.getOrNull(a - 1) in LINK_BEFORE
             val m = Masked(text, renamed, goods, staff, idSet, emptySet(), emptySet(), linked, rest, mapOf(token to run))
             if (!namesMasked(read, m)) return null
             // An entry or its side question ("اکبر 500") asks of him by its figure.
