@@ -1,4 +1,4 @@
-=== NeedName(facet=null)
+=== NeedName(facet=null, heard=null)
 mood: CALM
 label: Recent customers
 line: For one customer, add the name: “Ali's number”.
@@ -8,9 +8,9 @@ row: party=3 | Tariq Butt | - | -
 open: KhataActivity
 speech: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
 speechHidden: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
-ask: NeedName(facet=null)
+ask: NeedName(facet=null, heard=null)
 
-=== NeedName(facet=PHONE)
+=== NeedName(facet=PHONE, heard=null)
 mood: CALM
 label: Numbers of recent customers
 line: For one customer, add the name: “Ali's number”.
@@ -20,12 +20,12 @@ row: party=3 | Tariq Butt | 0300 0000001 | -
 open: KhataActivity
 speech: Numbers of recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad, It's on the screen. Ali Raza, It's on the screen. Tariq Butt, It's on the screen.
 speechHidden: Numbers of recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad, It's on the screen. Ali Raza, It's on the screen. Tariq Butt, It's on the screen.
-ask: NeedName(facet=PHONE)
+ask: NeedName(facet=PHONE, heard=null)
 secret: 0300 7654321
 secret: 0300 1234567
 secret: 0300 0000001
 
-=== NeedName(facet=DETAILS)
+=== NeedName(facet=DETAILS, heard=null)
 mood: CALM
 label: Recent customers
 line: For one customer, add the name: “Ali's number”.
@@ -35,9 +35,9 @@ row: party=3 | Tariq Butt | - | -
 open: KhataActivity
 speech: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
 speechHidden: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
-ask: NeedName(facet=DETAILS)
+ask: NeedName(facet=DETAILS, heard=null)
 
-=== NeedName(facet=LAST_PAYMENT)
+=== NeedName(facet=LAST_PAYMENT, heard=null)
 mood: CALM
 label: Last payments of recent customers
 line: For one customer, add the name: “Ali's number”.
@@ -47,9 +47,9 @@ row: party=3 | Tariq Butt | - | <date> <time>
 open: KhataActivity
 speech: Last payments of recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad, Today <time> Ali Raza, Today <time> Tariq Butt, <date> <time>
 speechHidden: Last payments of recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad, Today <time> Ali Raza, Today <time> Tariq Butt, <date> <time>
-ask: NeedName(facet=LAST_PAYMENT)
+ask: NeedName(facet=LAST_PAYMENT, heard=null)
 
-=== NeedName(facet=LAST_ENTRY)
+=== NeedName(facet=LAST_ENTRY, heard=null)
 mood: CALM
 label: Recent customers
 line: For one customer, add the name: “Ali's number”.
@@ -59,9 +59,9 @@ row: party=3 | Tariq Butt | - | -
 open: KhataActivity
 speech: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
 speechHidden: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
-ask: NeedName(facet=LAST_ENTRY)
+ask: NeedName(facet=LAST_ENTRY, heard=null)
 
-=== NeedName(facet=SINCE)
+=== NeedName(facet=SINCE, heard=null)
 mood: CALM
 label: Recent customers
 line: For one customer, add the name: “Ali's number”.
@@ -71,9 +71,9 @@ row: party=3 | Tariq Butt | - | -
 open: KhataActivity
 speech: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
 speechHidden: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
-ask: NeedName(facet=SINCE)
+ask: NeedName(facet=SINCE, heard=null)
 
-=== NeedName(facet=LIMIT)
+=== NeedName(facet=LIMIT, heard=null)
 mood: CALM
 label: Credit limits of recent customers
 line: For one customer, add the name: “Ali's number”.
@@ -83,9 +83,9 @@ row: party=3 | Tariq Butt | - | No credit limit is set.
 open: KhataActivity
 speech: Credit limits of recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad, No credit limit is set. Ali Raza. Tariq Butt, No credit limit is set.
 speechHidden: Credit limits of recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad, No credit limit is set. Ali Raza. Tariq Butt, No credit limit is set.
-ask: NeedName(facet=LIMIT)
+ask: NeedName(facet=LIMIT, heard=null)
 
-=== NeedName(facet=PROMISE)
+=== NeedName(facet=PROMISE, heard=null)
 mood: CALM
 label: Promised days of recent customers
 line: For one customer, add the name: “Ali's number”.
@@ -95,9 +95,9 @@ row: party=3 | Tariq Butt | - | No promised day is set.
 open: KhataActivity
 speech: Promised days of recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad, No promised day is set. Ali Raza, <date>. Tariq Butt, No promised day is set.
 speechHidden: Promised days of recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad, No promised day is set. Ali Raza, <date>. Tariq Butt, No promised day is set.
-ask: NeedName(facet=PROMISE)
+ask: NeedName(facet=PROMISE, heard=null)
 
-=== NeedName(facet=ENTRIES)
+=== NeedName(facet=ENTRIES, heard=null)
 mood: CALM
 label: Recent customers
 line: For one customer, add the name: “Ali's number”.
@@ -107,9 +107,9 @@ row: party=3 | Tariq Butt | - | -
 open: KhataActivity
 speech: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
 speechHidden: Recent customers. For one customer, add the name: “Ali's number”. Bashir Ahmad. Ali Raza. Tariq Butt.
-ask: NeedName(facet=ENTRIES)
+ask: NeedName(facet=ENTRIES, heard=null)
 
-=== NeedName(facet=NOTE)
+=== NeedName(facet=NOTE, heard=null)
 mood: CALM
 label: Private notes
 line: With a private note: 1
@@ -118,5 +118,5 @@ row: party=2 | Bashir Ahmad | - | - | ask=Person(ids=[2], facet=NOTE)
 open: KhataActivity
 speech: Private notes. With a private note: 1. For one customer, add the name: “Ali's note”. Bashir Ahmad.
 speechHidden: Private notes. With a private note: 1. For one customer, add the name: “Ali's note”. Bashir Ahmad.
-ask: NeedName(facet=NOTE)
+ask: NeedName(facet=NOTE, heard=null)
 
