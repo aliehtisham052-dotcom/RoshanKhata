@@ -632,6 +632,20 @@ object Hudhud {
         val g = asRead(goods)
         val clean = withoutPoliteFrame(withoutCorrectedName(salaamHeadRead(withoutSelf(heard)), n), n, g)
         val st = asRead(staff)
+        // "صاحبان کمپنی", "company ke malik", "company owners" (9 Dec 2026, BC-871): the companies the shop deals with, before a
+        // customer called Malik or the app's maker can take it.
+        companyOwners(clean, n + g)?.let { return it }
+        // "اپ میرے لیے کیا کچھ نہیں کر سکتے" (9 Dec 2026, BC-872): what he can or cannot do, before "کچھ" meets a customer called Kuchi.
+        abilitiesAsked(clean)?.let { return it }
+        val made = readsInOrder(heard, clean, names, n, g, st, topics, language, goods, before, staff)
+        return makerOnlyBySaying(clean, made) { byRules(heard, names, topics, language, goods, before, staff) }
+    }
+
+    /** [understand]'s readers, in order, once [companyOwners] has had its say. */
+    private fun readsInOrder(
+        heard: String, clean: String, names: List<Name>, n: List<Name>, g: List<Name>, st: List<Name>, topics: List<Topic>,
+        language: String?, goods: List<Name>, before: Ask?, staff: List<Name>
+    ): Ask {
         // A name of the book that is also a concept word ("اصغر علی کا کھاتہ", BC-757): read with the name stood in, before any reader
         // takes the word for its concept.
         conceptNamed(clean, names, n, topics, language, goods, before, staff)?.let { return it }
@@ -676,6 +690,82 @@ object Hudhud {
         // Round 4 (4 Dec 2026, BC-646..BC-652): a cheque said, a question about money, two entries in one sentence, an order to write
         // with no side, and a count asked as money — in that order ([roundFour]).
         return strangerAsked(clean, roundFour(clean, toSuppliers(read), n, g, language), n, g, st, topics)
+    }
+
+    /** "Company", in each script the owner speaks: the shop's suppliers ([companyOwners], [makerOnlyBySaying]). */
+    private val COMPANY_SET: Set<String> by lazy {
+        listOf("company", "companies", "kampani", "kampny", "companiyan", "companiyon", "کمپنی", "کمپنیاں", "کمپنیوں", "कंपनी", "कम्पनी",
+            "कंपनियां", "कंपनियों").map { norm(it) }.toSet()
+    }
+
+    /** Who owns or runs it, one or many: "malik", "maalikan", "sahiban", "owners", "wale", "مالکان", "صاحبان", "मालिक", "साहिबान". */
+    private val OWNERS_SET: Set<String> by lazy {
+        listOf("malik", "maalik", "malikan", "maalikan", "malikon", "maalikon", "owner", "owners", "owns", "own", "sahib", "sahab", "saab",
+            "sahiban", "sahibaan", "sahibon", "seth", "wale", "wala", "walay", "log", "people", "مالک", "مالکان", "مالکوں", "صاحب", "صاحبان",
+            "صاحبوں", "سیٹھ", "والے", "والا", "لوگ", "मालिक", "मालिकों", "साहब", "साहिब", "साहिबान", "सेठ", "वाले", "वाला", "लोग").map { norm(it) }.toSet()
+    }
+
+    /** The little words such a sentence holds besides: "ka", "kaun", "hai", "the", "of", "who", "کا", "کون", "का", "कौन". */
+    private val OWNERS_LITTLE: Set<String> by lazy {
+        listOf("ka", "ke", "ki", "e", "kon", "kaun", "koun", "hai", "hain", "hy", "hen", "the", "of", "who", "is", "are", "a", "our",
+            "my", "hamari", "hamare", "meri", "mere", "sab", "kya", "کا", "کے", "کی", "کون", "ہے", "ہیں", "ہماری", "ہمارے", "میری", "میرے",
+            "سب", "کیا", "ए", "का", "के", "की", "कौन", "है", "हैं", "हमारी", "मेरी", "सब", "क्या").map { norm(it) }.toSet()
+    }
+
+    /**
+     * "صاحبان کمپنی", "کمپنی کے مالک کون ہیں", "company ke malik", "company owners", "who owns the company", "कंपनी के मालिक" (9 Dec 2026,
+     * BC-871): the people behind the companies the shop buys from — its suppliers, counted and opened. The learnt sense had taken
+     * "company" for the app's maker (the bank's "kis company ki app hai"), and the name search "malik" for a customer called Malik.
+     * Only a sentence of a company word, an owner word and little words; anything else ("kis company ki app hai", "Malik ka khata",
+     * "company ko kitne dene hain") is read as before.
+     */
+    private fun companyOwners(clean: String, book: List<Name>): Ask? {
+        val w = words(clean)
+        if (w.isEmpty() || w.size > 7) return null
+        if (w.none { it in COMPANY_SET } || w.none { it in OWNERS_SET }) return null
+        // A supplier the book keeps by such words ("Malik Company", "Company Wale") is his own account.
+        if (book.any { b -> words(b.name).let { bw -> bw.size >= 2 && w.containsAll(bw) } }) return null
+        return if (w.all { it in COMPANY_SET || it in OWNERS_SET || it in OWNERS_LITTLE }) Ask.Count(Thing.SUPPLIERS) else null
+    }
+
+    /** "For me", "you": the words around "what can you do" that ask nothing of the book ([abilitiesAsked]). */
+    private val FOR_ME_SET: Set<String> by lazy {
+        listOf("mere", "meray", "mery", "liye", "liay", "lie", "leye", "for", "me", "mujhe", "hamare", "humare", "hamaray", "aap", "ap",
+            "tum", "you", "میرے", "لیے", "لئے", "لیئے", "مجھے", "ہمارے", "آپ", "اپ", "تم", "मेरे", "लिए", "लिये", "मुझे", "हमारे", "आप", "तुम")
+            .map { norm(it) }.toSet()
+    }
+
+    private val ABILITIES_WORDS: Set<String> by lazy { ABILITIES.flatMap { words(it) }.toSet() }
+
+    /**
+     * What he can, or cannot, do (9 Dec 2026, BC-872; the owner's "اپ میرے لیے کیا کچھ نہیں کر سکتے" opened a customer picker on a real
+     * book): "کچھ" met a customer whose name sounds like it ("Kuchi"), and "لیے" ("for", also "took") made it a question about him.
+     * A sentence that says an [ABILITIES] phrase and nothing else but "for me", "you" and little words is his abilities, before
+     * any name is looked for; one with any other word ("Kuchi Khan kya kar sakta hai") is read as before.
+     */
+    private fun abilitiesAsked(clean: String): Ask? {
+        val w = words(clean)
+        if (w.isEmpty() || w.size > 10 || !has(w.joinToString(" "), ABILITIES)) return null
+        return if (w.all { it in ABILITIES_WORDS || it in FOR_ME_SET || it in STOP_SET || it in FILLER_SET || it in GREETING_SET ||
+                it in VOCATIVE_SET }) Ask.Abilities else null
+    }
+
+    /** What says the app or its making: a sentence with none of these is never about the app's maker ([makerOnlyBySaying]). */
+    private val MAKER_CUES = setOf(HudhudMind.C.APP, HudhudMind.C.YOU, HudhudMind.C.THIS, HudhudMind.C.MADE, HudhudMind.C.MAKER)
+
+    /**
+     * The app's maker only when the sentence says the app, him, or its making (9 Dec 2026, BC-871): the learnt sense answered "company
+     * ka hisaab", "company wale", "کمپنی" with who made the app, from the bank's sentences where "company" stood beside "app". A
+     * sentence that says a company and none of [MAKER_CUES] (nor [WHOSE_APP]'s "whose") gets the rules' reading instead.
+     */
+    private fun makerOnlyBySaying(clean: String, read: Ask, rules: () -> Ask): Ask {
+        val one = (read as? Ask.Guessed)?.ask ?: read
+        if (one != Ask.About(AboutTopic.MAKER)) return read
+        val w = words(clean)
+        if (w.none { it in COMPANY_SET }) return read
+        if (w.any { word -> HudhudMind.meaningOf(word).any { it in MAKER_CUES } } || has(w.joinToString(" "), listOf("roshan khata", "روشن کھاتہ"))) return read
+        if (has(w.joinToString(" "), listOf("whose", "kis ki", "kis ka", "kiski", "kiska", "کس کی", "کس کا", "किस की", "किस का", "किसकी", "किसका"))) return read
+        return rules()
     }
 
     /** The shop's own money figures and the whole book: what a sentence about one stranger must never be answered with. */
@@ -7272,12 +7362,20 @@ object Hudhud {
         "kya kar sakty", "kia kar sakte", "kya kya bata", "kya kya kar", "kya kya pooch", "kya kya puch",
         "kya pooch sakta", "kya puch sakta", "kya pooch sakti", "tum kya karte", "aap kya karte", "tumhara kaam",
         "aap ka kaam", "kya madad kar sakte",
+        // What he can NOT do, and "kya kuch" (9 Dec 2026, BC-872: "اپ میرے لیے کیا کچھ نہیں کر سکتے" opened a customer whose name
+        // sounds like "کچھ"): the same question of what he is for, in each script.
+        "kya kuch kar sakte", "kya kuch nahi kar sakte", "kya kuch nahin kar sakte", "kya nahi kar sakte", "kya nahin kar sakte",
+        "kia nahi kar sakte", "kya kya nahi kar sakte", "kya nahi kar sakty", "kya kuch kar sakty",
+        "what can't you do", "what cant you do", "what can you not do", "what you cannot do", "what you can't do",
+        "what can you not", "what are you not able",
         "what can you tell", "what can you do", "what do you do", "what can i ask", "what can you help",
         "what else can you", "what are you able", "what do you know", "your features",
         "کیا بتا سکتے", "کیا کر سکتے", "کیا کیا بتا", "کیا کیا کر", "کیا پوچھ سکتا", "کیا پوچھ سکتی", "کیا کیا پوچھ",
         "آپ کا کام", "تمہارا کام", "کیا مدد کر سکتے",
+        "کیا کچھ کر سکتے", "کیا کچھ نہیں کر سکتے", "کیا نہیں کر سکتے", "کیا کیا نہیں کر سکتے", "کیا کچھ نہیں کرسکتے", "کیا نہیں کرسکتے",
         "क्या बता सकते", "क्या कर सकते", "क्या क्या बता", "क्या क्या कर", "क्या पूछ सकता", "क्या पूछ सकती",
         "आपका काम", "तुम्हारा काम", "क्या मदद कर सकते",
+        "क्या कुछ कर सकते", "क्या कुछ नहीं कर सकते", "क्या नहीं कर सकते", "क्या क्या नहीं कर सकते",
         "কী বলতে পারেন", "কি বলতে পারেন", "কী বলতে পারো", "কি বলতে পারো", "কী করতে পারেন", "কি করতে পারেন",
         "কী করতে পারো", "কি করতে পারো", "কী জিজ্ঞাসা করতে পারি", "কি জিজ্ঞাসা করতে পারি",
         "ماذا يمكنك", "ماذا تستطيع", "ماذا تعرف", "بماذا تساعد", "بماذا يمكنك", "ماذا يمكنك أن تخبرني",
@@ -7560,6 +7658,8 @@ object Hudhud {
         "my", "i", "of", "for", "from", "to", "does", "did", "do", "owe", "owes", "show", "tell", "can", "you", "your",
         "all", "and", "or", "today", "now", "will", "would", "this", "that", "last", "not", "nahi", "nahin", "tidak", "belum",
         "نہیں", "नहीं",
+        // "Some", "anything" (9 Dec 2026, BC-872): the cross-script name search met "کچھ" with a customer called Kuchi.
+        "kuch", "kuchh", "kuchch", "کچھ", "कुछ",
         // Urdu
         "کتنا", "کتنی", "کتنے", "کیا", "کون", "کس", "کسی", "کب", "ہے", "ہیں", "کا", "کی", "کے", "کو", "سے", "نے",
         "ہو", "ہوا", "میرا", "میری", "میرے", "مجھے", "میں", "بتاؤ", "بتائیں", "بتائیے", "دکھاؤ", "دکھائیں", "حساب",

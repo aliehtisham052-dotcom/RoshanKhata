@@ -169,14 +169,18 @@ object HudhudLook {
         "মোড স্ক্রিন"
     )
 
-    /** The dark theme: "dark", "night", "tareek", "raat", "تاریک", "داكن", "डार्क", "ডার্ক", "gelap". */
+    /**
+     * The dark theme: "dark", "night", "tareek", "raat", "تاریک", "داكن", "डार्क", "ডার্ক", "gelap". With the recogniser's garbles of
+     * "dark" (9 Dec 2026, BC-870): "ڈر کے موڈ", "ڈرک موڈ", "ڈار موڈ", "dar ke mode", "डर के मोड" — read as dark only in a sentence whose
+     * every other word is the look's own ("mode", "screen", "theme", a doing word), so "Dar ka khata" and "Ahmad Dar" stay names.
+     */
     private val DARK = LookWords(
-        "dark darkmode night nightmode tareek tariki andhera andhere andheri raat",
-        "تاریک تاریکی اندھیرا اندھیری رات ڈارک دارک",
-        "اونداهي اونداهو اونداهه رات ڊارڪ",
+        "dark darkmode night nightmode tareek tariki andhera andhere andheri raat dar daar darak daark darke daarke drk",
+        "تاریک تاریکی اندھیرا اندھیری رات ڈارک دارک ڈر ڈار ڈرک ڈرکے ڈارکے ڈاک ڈارکا دارکے",
+        "اونداهي اونداهو اونداهه رات ڊارڪ ڊار ڊر",
         "داكن داكنة مظلم ليلي ليل",
         "تیره تاریک شب شبانه",
-        "डार्क अंधेरा अँधेरा रात",
+        "डार्क अंधेरा अँधेरा रात डर डार डर्क डार्के डाक",
         "ডার্ক অন্ধকার রাত",
         "gelap malam"
     )
