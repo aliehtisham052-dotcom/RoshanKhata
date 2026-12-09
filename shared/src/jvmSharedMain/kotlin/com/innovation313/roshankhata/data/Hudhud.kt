@@ -664,7 +664,11 @@ object Hudhud {
         // "Dar ka mode", "Dar ki mode", "ڈار کا موڈ", "dar ka mood" (9 Dec 2026, BC-887): one reading whatever "ka/ki", and only the men
         // the name names — never a Mood Ali met by the fold of "موڈ".
         namedMode(clean, n)?.let { return it }
+        // A mistake reported ("Tariq wala 650 maine ghalat khate mein darj kar diya", "दोनों एंट्री आपस में उल्टी हो गईं", 10 Dec 2026,
+        // BC-904): how an entry is changed — never a draft, never an account that looks fixed.
+        if (mistakeReported(clean, n)) return Ask.About(AboutTopic.ENTRY_CHANGE)
         val made = readsInOrder(heard, clean, names, n, g, st, topics, language, goods, before, staff).let { paidByNamed(clean, it, n) ?: it }
+            .let { futureNotPast(clean, it, n) }.let { daysAhead(clean, it, topics) }
         return makerOnlyBySaying(clean, made) { byRules(heard, names, topics, language, goods, before, staff) }
     }
 
@@ -896,6 +900,99 @@ object Hudhud {
         val ids = found.filter { id -> n.firstOrNull { it.id == id }?.let { nm -> said.all { wholeNameWord(it, listOf(nm)) } } == true }
             .ifEmpty { found }
         return if (ids.isEmpty()) null else Ask.Person(ids, Facet.DETAILS)
+    }
+
+    /**
+     * A mistake in what was written, reported (10 Dec 2026, BC-904, the P10 plan's K2): a mistake word (galti, ghalat, ulta, गलती, गलत,
+     * उल्टा, غلطی, غلط, الٹا, ভুল, mistake, wrong) with a word of writing (likh, likha, darj, entry, लिख, दर्ज, एंट्री, لکھ, درج, انٹری,
+     * লেখা, এন্ট্রি, written, entered) or of swapping (exchange, aapas mein, badle mein, एक्सचेंज, आपस में, آپس میں, অদলবদল, swap), or a
+     * swap word with an entry or account word. The answer is how to change an entry (open the account, tap the entry, edit) — never a
+     * draft (the amount said is the wrong one, or the one to move), never an account opened as if it were fixed. A wrong phone or name
+     * ("mera number galat likha hai", BC-735) is left to its own readers; a payment made by mistake ("galti se zyada de diye, 500": no
+     * word of writing) is money that moved.
+     */
+    private fun mistakeReported(clean: String, n: List<Name>): Boolean {
+        val w = words(clean)
+        val j = w.joinToString(" ")
+        if (w.any { it in MISTAKE_NOT_ENTRY }) return false
+        val mistake = w.any { it in MISTAKE_SET } || has(j, MISTAKE_PHRASES)
+        val write = w.any { x -> MISTAKE_WRITE_STEMS.any { x.startsWith(it) } }
+        val swap = w.any { it in SWAP_SET } || has(j, SWAP_PHRASES)
+        // Swapped entries said without a mistake word ("dono entry aapas mein ulat pulat"): only "aapas mein"/"ulat pulat" with an entry
+        // word; "exchange" between two accounts is a transfer (BC-896), not a mistake.
+        // Only where a draft or another man's account could follow (the owner's own lists keep their answers for "Entry galat likh
+        // gayi", "Galat raqam likh gayi"): an amount said, two men named, or the other account said ("…ke khate mein").
+        val risky = clean.any { it.isDigit() } || namedWhole(clean, n).size >= 2 || has(j, OTHER_ACCOUNT)
+        return risky && ((mistake && (write || swap)) || (has(j, SWAP_PHRASES) && w.any { it in SWAPPED_ENTRY }))
+    }
+
+    private val MISTAKE_SET: Set<String> by lazy {
+        listOf("galti", "ghalti", "galati", "galat", "ghalat", "ulta", "ulti", "ulte", "गलती", "ग़लती", "गलत", "ग़लत", "उल्टा", "उल्टी", "उल्टे",
+            "غلطی", "غلط", "الٹا", "الٹی", "الٹے", "ভুল", "ভুলে", "mistake", "mistakes", "mistakenly", "wrong", "wrongly", "galtee")
+            .map { norm(it) }.toSet()
+    }
+    private val MISTAKE_PHRASES = listOf("by mistake", "in error")
+    private val MISTAKE_WRITE_STEMS: List<String> by lazy {
+        listOf("likh", "likha", "likhi", "likhe", "darj", "entry", "entri", "enter", "लिख", "लिखा", "लिखी", "लिखे", "दर्ज", "एंट्री", "लिखा",
+            "لکھ", "لکھا", "لکھی", "لکھے", "درج", "انٹری", "লেখ", "লিখ", "এন্ট্রি", "written", "wrote", "write", "entered", "posted", "recorded")
+            .map { norm(it) }
+    }
+    private val SWAP_SET: Set<String> by lazy {
+        listOf("exchange", "swap", "swapped", "interchange", "एक्सचेंज", "ایکسچینج", "অদলবদল").map { norm(it) }.toSet()
+    }
+    private val SWAP_PHRASES = listOf("aapas mein", "apas mein", "aapas me", "badle mein", "ulat pulat", "आपस में", "बदले में", "آپس میں",
+        "بدلے میں", "উল্টাপাল্টা")
+    private val OTHER_ACCOUNT = listOf("ke khate mein", "ke khate me", "ke khaate mein", "के खाते में", "کے کھاتے میں", "খাতায়",
+        "account", "khate mein", "खाते में", "کھاتے میں")
+
+    private val SWAPPED_ENTRY: Set<String> by lazy {
+        listOf("entry", "entries", "entri", "एंट्री", "एंट्रियां", "انٹری", "এন্ট্রি").map { norm(it) }.toSet()
+    }
+
+    /** A wrong phone, number or name is its own question (BC-735), not an entry's. */
+    private val MISTAKE_NOT_ENTRY: Set<String> by lazy {
+        listOf("number", "namber", "nambar", "phone", "fone", "mobile", "naam", "name", "نمبر", "فون", "نام", "नंबर", "नम्बर", "फोन", "फ़ोन",
+            "नाम", "নম্বর", "ফোন", "নাম", "delete", "ڈیلیٹ", "डिलीट").map { norm(it) }.toSet()
+    }
+
+    /**
+     * A payment still to come said with "parson" (10 Dec 2026, BC-905, the P10 plan's K7): "parson" is the day after tomorrow too, so
+     * "Kamran ka paisa parson tak aa jayega", "कामरान का पैसा परसों तक आ जाएगा", "کامران کا پیسہ پرسوں تک آ جائے گا" were read as what he
+     * paid two days AGO, or his account as of a span — the opposite direction. With a future verb, a reading of money that came or went over a past day or span is when he
+     * will pay: his promised day for a man named, the likely payers for nobody.
+     */
+    private fun futureNotPast(clean: String, made: Ask, n: List<Name>): Ask {
+        val inner = (made as? Ask.Guessed)?.ask ?: made
+        val past = inner is Ask.Moved || inner is Ask.OnDays || inner is Ask.Collected || inner is Ask.Activity ||
+            (inner is Ask.SpanLimit && inner.options.all { it is Ask.Moved || it is Ask.Collected }) ||
+            // His account "as it stood" over the span "parson" was taken for ("Kamran ka paisa parson tak aa jayega").
+            (inner is Ask.Now && inner.ask is Ask.Parties)
+        if (!past || !VoiceQuestion.saysFuture(clean) || words(clean).none { it in PARSON_SET }) return made
+        val ids = when (inner) {
+            is Ask.Moved -> inner.ids
+            is Ask.OnDays -> inner.ids
+            is Ask.SpanLimit -> inner.options.flatMap { (it as? Ask.Moved)?.ids.orEmpty() }.distinct()
+            is Ask.Now -> (inner.ask as Ask.Parties).ids
+            else -> namedWhole(clean, n)
+        }
+        return Ask.WhenPays(ids)
+    }
+
+    /**
+     * What is to come in or go out over the days ahead said in more words (10 Dec 2026, BC-905, the P10 plan's K7b): "in 10 dinon", "इन
+     * 10 दिनों", "ان 10 دنوں", "আইন্দা"/"आइंदा" with the shop's to-get or to-give was today's balance "as it stands now". The cash-flow page
+     * (what is promised and due in the days ahead), as "agle 30 din" already is, when the app has the page.
+     */
+    private fun daysAhead(clean: String, made: Ask, topics: List<Topic>): Ask {
+        val inner = ((made as? Ask.Guessed)?.ask ?: made).let { (it as? Ask.Now)?.ask ?: it }
+        if (inner != Ask.Figure(VoiceQuestion.Kind.TO_GET) && inner != Ask.Figure(VoiceQuestion.Kind.TO_GIVE)) return made
+        val j = words(clean).joinToString(" ")
+        if (!NEXT_DAYS.containsMatchIn(j) && !has(j, AHEAD)) return made
+        return if (topics.any { it.key == "screen_cashflow" }) Ask.Help("screen_cashflow") else made
+    }
+
+    private val PARSON_SET: Set<String> by lazy {
+        listOf("parson", "parsoon", "parso", "parsun", "پرسوں", "परसों", "परसो", "পরশু").map { norm(it) }.toSet()
     }
 
     /** "Mode", "mood" as the recogniser writes them: "موڈ", "मोड", "मूड", "মোড" ([namedMode]). */
@@ -2496,7 +2593,8 @@ object Hudhud {
         "kam kardo", "kam kar den", "kam kar dein", "ghata do", "ghatao", "ghata den", "badal do", "badlo", "change kar", "change karo", "update kar",
         "update karo", "set kar", "set karo", "increase", "decrease", "reduce", "raise", "lower", "change", "update",
         "بڑھا دو", "بڑھاؤ", "بڑھا دیں", "کم کر دو", "کم کرو", "کم کر دیں", "گھٹا دو", "بدل دو", "बढ़ा दो", "बढ़ाओ", "बढ़ा दें", "कम कर दो", "कम करो",
-        "कम कर दें", "घटा दो", "बदल दो")
+        "कम कर दें", "घटा दो", "बदल दो",
+        "badalna", "badalni", "theek karna", "बदलना", "ठीक करना", "بدلنا", "ٹھیک کرنا")
     private val W_SET_ORDER = listOf("kar do", "kardo", "karo", "kar dein", "kar den", "kar dijiye", "rakh do", "rakho", "likh do", "set",
         "کر دو", "کرو", "کر دیں", "رکھ دو", "कर दो", "करो", "कर दें", "रख दो")
     /** The rate told, shown or sent: not changed. */
@@ -2557,7 +2655,8 @@ object Hudhud {
     }
 
     // A delete or "hata do" is the delete page's own question (faq_delete), kept as it was; only a move, cancel or change is here.
-    private val CHANGE_VERBS = listOf("move", "cancel", "edit", "transfer", "badal", "undo", "kam kar", "kam karke", "zyada kar", "zyada karke", "कम कर", "कम करके", "ज़्यादा कर", "کم کر", "کم کرکے", "زیادہ کر", "मूव", "कैंसल", "बदल", "مووو", "منسوخ", "بدل")
+    private val CHANGE_VERBS = listOf("move", "cancel", "edit", "transfer", "badal", "undo",
+ "kam kar", "kam karke", "zyada kar", "zyada karke", "कम कर", "कम करके", "ज़्यादा कर", "کم کر", "کم کرکے", "زیادہ کر", "मूव", "कैंसल", "बदल", "مووو", "منسوخ", "بدل")
     /** The buyers of a product, said as "from whom I bought it" ("jis se maine zyada Urea liya"), are its suppliers (BC-736). */
     private fun goodsFacetOf(asked: GoodsFacet, joined: String): GoodsFacet =
         if (asked == GoodsFacet.BUYERS && (has(joined, BOUGHT_FROM) || BOUGHT_FROM_EN.containsMatchIn(joined))) GoodsFacet.SUPPLIERS else asked
@@ -4340,6 +4439,32 @@ object Hudhud {
     /** The meanings that are about one person: the sense may only sharpen a reading of somebody into one of these. */
     private fun personal(label: String) = label.startsWith("party_") || label.startsWith("entry_")
 
+    /**
+     * Whether the sentence says the fact the sense's personal label would answer (10 Dec 2026, BC-907, the P10 plan's K4): "Tariq ki
+     * raqam", "तारिक की रकम", "طارق کی رقم" were turned from his account into his CREDIT LIMIT, a fact no word asked. A limit, a promise,
+     * a phone or details would need their own word too, but only the limit is held so far (see [FACET_WORDS]).
+     */
+    private fun facetSaid(label: String, heard: String): Boolean {
+        val need = FACET_WORDS[label] ?: return true
+        val w = words(heard)
+        if (w.any { x -> HudhudMind.meaningOf(x).any { it in need } }) return true
+        // A limit said as the word borrowed ("لیمیت") or as how much credit can be given ("تا چقدر میتونم نسیه بدم", "kitna udhaar de sakta").
+        return label == "party_limit" && (w.any { it in LIMIT_EXTRA } ||
+            (w.any { x -> HudhudMind.C.CREDIT in HudhudMind.meaningOf(x) } && w.any { it in CAN_WORDS }))
+    }
+
+    private val LIMIT_EXTRA: Set<String> by lazy { listOf("لیمیت", "ليميت", "لمیت", "लिमिट", "লিমিট", "hadd", "حد").map { norm(it) }.toSet() }
+    private val CAN_WORDS: Set<String> by lazy {
+        listOf("sakta", "sakti", "sakte", "can", "could", "سکتا", "سکتی", "سکتے", "میتونم", "میتوانم", "می‌تونم", "سकता", "सकता", "सकती",
+            "सकते", "পারি", "পারব", "يمكن", "bisa", "boleh").map { norm(it) }.toSet()
+    }
+
+    // Only the limit (10 Dec 2026): holding the promise, phone and details labels to their words too lost owner_1000 rows (815 -> 811:
+    // "kaunsa din kaha tha" is a promise with no PROMISE word, Arabic "رقم" is a number) — those wait for the words' lists to grow.
+    private val FACET_WORDS: Map<String, Set<HudhudMind.C>> = mapOf(
+        "party_limit" to setOf(HudhudMind.C.LIMIT)
+    )
+
     /** The owner's private note on somebody, or on whoever has one ("whose?"): the rules' reading, never the sense's. */
     private fun isNoteAsk(a: Ask): Boolean =
         (a is Ask.Person && a.facet == Facet.NOTE) || (a is Ask.NeedName && a.facet == Facet.NOTE)
@@ -4654,7 +4779,7 @@ object Hudhud {
                 ruled is Ask.Parties && top.label == "party_details" && tied(guesses, top) -> ruled
                 // "Tariq Butt ki payment": a word of payment with no more asked is his account; "details" is no payment (25 Nov 2026, H4).
                 ruled is Ask.Parties && top.label == "party_details" && saysPayment(heard, names, goods, language) -> ruled
-                personal(top.label) && p >= refine -> theirs()?.takeIf { it !is Ask.NeedName } ?: ruled
+                personal(top.label) && p >= refine && facetSaid(top.label, heard) -> theirs()?.takeIf { it !is Ask.NeedName } ?: ruled
                 who.size == 1 && onlyNames(heard, names, who.first()) -> ruled
                 // What a man of the book can do ("Kuchi Khan kya kar sakta hai", "Ali kya kar sakta hai"; 9 Dec 2026, BC-875): asked of him,
                 // not of Hudhud — his account, never the static list of Hudhud's abilities the sense learnt from "kya kar sakte".
@@ -5398,6 +5523,10 @@ object Hudhud {
         if (figure in OWED_FIGURES && mind.any(HudhudMind.C.LIMIT, HudhudMind.C.PROMISE) && named.isEmpty() && product.isEmpty()) {
             return Ask.NeedName(if (mind.has(HudhudMind.C.LIMIT)) Facet.LIMIT else Facet.PROMISE)
         }
+        // The drawer asked beside a sales or owed word (10 Dec 2026, BC-906, the P10 plan's K1): "sale ke mutabiq galle mein kitni raqam
+        // honi chahiye", "गले में कितनी रकम होनी चाहिए", "mere paas kitna cash baqi hai" were the day's sales or the shop's to-get. Nobody
+        // named, a drawer word (or cash with "in hand"/"left"), and not the till's past of the day ("aaj gala kitna hua" stays the sales).
+        if (named.isEmpty() && product.isEmpty() && drawerAsked(joined, window)) return Ask.Drawer
         if (figure != null) return figureOver(figure, window)
         if (willPay && (has(joined, WHEN) || has(joined, WHO))) return Ask.WhenPays(emptyList())
         if (has(joined, BACKUP)) return Ask.BackupStatus
@@ -5780,7 +5909,7 @@ object Hudhud {
             return Ask.Returns(window)
         }
         val expiry = VoiceQuestion.classify(joined) == VoiceQuestion.Kind.EXPIRING
-        if (has(joined, CASH_FLOW) || (has(joined, AHEAD) && !expiry && !has(joined, CAME_ALREADY) &&
+        if (has(joined, CASH_FLOW) || ((has(joined, AHEAD) || NEXT_DAYS.containsMatchIn(joined)) && !expiry && !has(joined, CAME_ALREADY) &&
                 !m.any(HudhudMind.C.STOCK, HudhudMind.C.LEFT, HudhudMind.C.CHEQUE, HudhudMind.C.PLAN))
         ) {
             page("screen_cashflow")?.let { return it }
@@ -6057,10 +6186,13 @@ object Hudhud {
     private val CASH_FLOW = listOf("cash flow", "cashflow", "andaza", "andaaza", "forecast", "tangi", "kam padenge",
         "kam pad jayenge", "aana jana", "کیش فلو", "اندازہ", "تنگی", "التدفق النقدي", "توقع", "جریان نقدی", "پیش‌بینی",
         "انداز", "कैश फ्लो", "अंदाज़ा", "पूर्वानुमान", "ক্যাশ ফ্লো", "পূর্বাভাস", "arus kas", "perkiraan")
-    private val AHEAD = listOf("agle", "agla", "agli", "aainda", "ainda", "aane wale", "aane wali", "aane wala", "anay walay",
+    private val AHEAD = listOf("agle", "agla", "agli", "aainda", "ainda", "aaenda", "aindah", "आइंदा", "आइन्दा", "आईंदा", "aane wale", "aane wali", "aane wala", "anay walay",
         "next", "coming", "upcoming", "اگلے", "اگلا", "اگلی", "آئندہ", "آنے والے", "آنے والی", "القادم", "القادمة", "المقبل",
         "المقبلة", "آینده", "بعدی", "ايندڙ", "ايندڙ", "अगले", "अगला", "आने वाले", "आगामी", "আগামী", "সামনের", "berikutnya",
         "mendatang", "depan")
+    /** "In 10 dinon", "इन 10 दिनों", "ان 10 دنوں", "এই 10 দিনে": the days ahead (BC-905), as "agle 10 din". */
+    private val NEXT_DAYS = Regex("(^| )(in|इन|ان|এই) [0-9]+ (din|dinon|dino|दिन|दिनों|دن|دنوں|দিন|দিনে)( |$)")
+
     private val DOCUMENTS = listOf("invoice", "invoices", "quotation", "challan", "proforma", "انوائس", "کوٹیشن", "چالان",
         "فاتورة", "عرض سعر", "فاکتور", "پیش‌فاکتور", "انوائيس", "इनवॉइस", "कोटेशन", "চালান", "ইনভয়েস", "কোটেশন", "faktur",
         "penawaran")
@@ -8113,8 +8245,26 @@ object Hudhud {
 
     private val OWED_LABELS = setOf("to_get", "to_give")
 
+    /** The drawer asked in more words ([byRules], BC-906). The till said in the past of the day ("aaj gala kitna hua") is turned back to the
+     *  day's sales by [decide]'s own rule (a second check here could change no reading: a mutation removing it failed no test). */
+    private fun drawerAsked(joined: String, window: VoiceQuestion.Window?): Boolean {
+        val drawer = has(joined, DRAWER_STRONG) || has(joined, DRAWER_MORE)
+        val cash = has(joined, CASH_WORD) && (has(joined, IN_HAND) || has(joined, LEFT_WORD) || has(joined, CASH_LEFT))
+        return drawer || cash
+    }
+
+    /** The till itself (not "naqd"/"cash", which a sales figure says too: "is mahine naqd sale kitni") ([drawerAsked]). */
+    private val DRAWER_STRONG = listOf("galla", "gala", "galle", "gallay", "galley", "galy", "drawer", "in the till", "the till", "cash in hand",
+        "گلہ", "گلا", "گلے", "الدرج", "صندوق النقد", "گلي", "गल्ला", "गल्ले", "ক্যাশ বাক্স", "ক্যাশবাক্স", "ড্রয়ার", "laci")
+
+    /** Hindi's single-l spelling of the galla, with its case ("गले में", "गले के"); bare "गले" is also the neck ([drawerAsked]). */
+    private val DRAWER_MORE = listOf("गला", "गले में", "गले के", "गल्ले में", "galle mein", "galle me", "gale mein")
+    private val IN_HAND = listOf("mere paas", "mere pas", "hamare paas", "haath mein", "in hand", "with me", "on hand", "میرے پاس", "ہاتھ میں",
+        "मेरे पास", "हाथ में", "आमार काछे", "আমার কাছে", "হাতে")
+    private val CASH_LEFT = listOf("baqi", "baki", "baaki", "left", "remaining", "باقی", "बाकी", "বাকি")
+
     /** Cash and "left" in Roman Urdu, Urdu, Hindi: "Cash kitna bacha hai" is the drawer, not the month's profit (H4: the 15-seed sense read it as profit at 0.56). */
-    private val CASH_WORD = listOf("cash", "کیش", "कैश")
+    private val CASH_WORD = listOf("cash", "کیش", "कैश", "ক্যাশ", "naqdi", "نقدی", "नकदी")
     private val LEFT_WORD = listOf("bacha", "bachi", "bache", "bachta", "بچا", "بچی", "بچے", "बचा", "बची", "बचे")
 
     /** "Selling" as a noun or an infinitive ("aaj ka bechna kitna hua"), the day's sales. */
