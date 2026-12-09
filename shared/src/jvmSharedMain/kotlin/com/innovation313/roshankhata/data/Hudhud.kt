@@ -634,9 +634,15 @@ object Hudhud {
         val st = asRead(staff)
         // "صاحبان کمپنی", "company ke malik", "company owners" (9 Dec 2026, BC-871): the companies the shop deals with, before a
         // customer called Malik or the app's maker can take it.
+        // "app ka malik kaun hai", "aap ki company ka malik", "dukan ka malik" (9 Dec 2026, BC-874): whose the app is, or who owns the
+        // shop, before "malik" meets a customer called Malik or "company" one called Company Wala.
+        ownerOfAsked(clean, n + g)?.let { return it }
         companyOwners(clean, n + g)?.let { return it }
         // "اپ میرے لیے کیا کچھ نہیں کر سکتے" (9 Dec 2026, BC-872): what he can or cannot do, before "کچھ" meets a customer called Kuchi.
         abilitiesAsked(clean)?.let { return it }
+        // "kuch", "کچھ", "कुछ" ("some") said alone (9 Dec 2026, BC-875): nothing asked — the sense took it for his abilities.
+        words(clean).let { w -> if (w.isNotEmpty() && w.any { it in SOME_SET } && w.all { it in SOME_SET || it in FILLER_SET ||
+            it in VOCATIVE_SET || it in GREETING_SET || it in HIS_OWN_NAME }) return Ask.Unknown }
         val made = readsInOrder(heard, clean, names, n, g, st, topics, language, goods, before, staff)
         return makerOnlyBySaying(clean, made) { byRules(heard, names, topics, language, goods, before, staff) }
     }
@@ -728,12 +734,77 @@ object Hudhud {
         return if (w.all { it in COMPANY_SET || it in OWNERS_SET || it in OWNERS_LITTLE }) Ask.Count(Thing.SUPPLIERS) else null
     }
 
+    /** The app, or Hudhud himself, or "you" said to him: "app", "application", "ایپ", "ऐप", "Hudhud", "aap", "your" ([ownerOfAsked]). */
+    private val APP_OR_YOU_SET: Set<String> by lazy {
+        listOf("app", "apps", "aplikasi", "application", "ap", "aap", "aapki", "aapka", "apki", "apka", "tum", "tumhari", "tumhara",
+            "you", "your", "yours", "ایپ", "ایپلیکیشن", "اپلیکیشن", "آپ", "اپ", "آپکی", "آپکا", "تمہاری", "تمہارا", "تم", "ऐप", "एप",
+            "एप्प", "आप", "आपकी", "आपका", "तुम्हारी", "तुम्हारा", "तुम", "অ্যাপ", "আপনার", "তোমার", "تطبيق", "التطبيق", "برنامه")
+            .map { norm(it) }.toSet() + HIS_OWN_NAME
+    }
+
+    /** The shop: "dukan", "dukaan", "shop", "store", "دکان", "दुकान", "দোকান", "متجر" ([ownerOfAsked]). */
+    private val SHOP_SET: Set<String> by lazy {
+        listOf("dukan", "dukaan", "dokan", "dokaan", "dkan", "shop", "store", "business", "karobar", "karobaar", "دکان", "دوکان",
+            "کاروبار", "दुकान", "कारोबार", "দোকান", "متجر", "المتجر", "مغازه", "toko").map { norm(it) }.toSet()
+    }
+
+    /** One who owns: "malik", "owner", "owns", "مالک", "मालिक", "মালিক", "pemilik", "صاحب" ([ownerOfAsked]). */
+    private val OWNER_ONE_SET: Set<String> by lazy {
+        listOf("malik", "maalik", "malk", "owner", "owners", "owns", "own", "مالک", "مالکان", "मालिक", "মালিক", "مالك", "صاحب",
+            "pemilik", "milik").map { norm(it) }.toSet()
+    }
+
+    /** Whose, which: "kis", "whose", "which", "کس", "किस" — "kis company ki app hai" ([ownerOfAsked]). */
+    private val WHOSE_SET: Set<String> by lazy {
+        listOf("kis", "kiski", "kiska", "kiske", "konsi", "kaunsi", "konsa", "kaunsa", "whose", "which", "کس", "کسکی", "کسکا", "کونسی",
+            "کونسا", "किस", "किसकी", "किसका", "कौनसी", "कौनसा", "কার", "কোন", "لمن", "أي").map { norm(it) }.toSet()
+    }
+
+    /** The little words such a sentence holds besides ([ownerOfAsked]): "ka", "kaun", "hai", "is", "ye", "the", "of", "who". */
+    private val OWNER_OF_LITTLE: Set<String> by lazy {
+        listOf("ka", "ke", "ki", "e", "kon", "kaun", "koun", "hai", "hain", "hy", "he", "hen", "the", "of", "who", "is", "are", "a", "an",
+            "this", "that", "is", "iss", "ye", "yeh", "yah", "wo", "woh", "es", "kya", "kia", "batao", "bataen", "bataiye", "tell", "me",
+            "my", "mera", "meri", "mere", "ne", "banai", "banaya", "bani", "made", "by", "app's", "کا", "کے", "کی", "کون", "ہے", "ہیں", "یہ",
+            "اس", "وہ", "کیا", "بتاؤ", "بتائیں", "میری", "میرا", "میرے", "نے", "بنائی", "بنایا", "का", "के", "की", "कौन", "है", "हैं",
+            "यह", "ये", "इस", "वह", "क्या", "बताओ", "मेरी", "मेरा", "ने", "बनाई", "बनाया", "এই", "কে", "এর", "من", "هو", "هذا", "صاحب")
+            .map { norm(it) }.toSet()
+    }
+
+    /**
+     * Whose the app is, or who owns the shop (9 Dec 2026, BC-874; the review found "app ka malik kaun hai" opening a picker of Malik and
+     * Malik Riaz, "kis company ki app hai" the customer Company Wala, and "dukan ka malik" a Malik while "dukaan ka malik kaun hai" was
+     * the shop owner's name). A sentence of only the app or "you" (or Hudhud), an owner word or a company asked whose, and little words
+     * is the app's maker; one of only the shop, an owner word and little words is the shop owner's name. Any other word ("khata",
+     * "kitne", "dene", a customer's other name) and it says nothing: "Malik ka khata", "Company Wala ka khata", "company ko kitne dene
+     * hain" are read as before, and so is a book name whose every word the sentence says ("App Wala").
+     */
+    private fun ownerOfAsked(clean: String, book: List<Name>): Ask? {
+        val w = words(clean)
+        if (w.isEmpty() || w.size > 10) return null
+        val known = APP_OR_YOU_SET + SHOP_SET + OWNER_ONE_SET + COMPANY_SET + WHOSE_SET + OWNER_OF_LITTLE
+        if (!w.all { it in known }) return null
+        if (book.any { b -> words(b.name).let { bw -> bw.size >= 2 && w.containsAll(bw) } }) return null
+        val app = w.any { it in APP_OR_YOU_SET }
+        val shop = w.any { it in SHOP_SET }
+        val owner = w.any { it in OWNER_ONE_SET }
+        val company = w.any { it in COMPANY_SET }
+        val whose = w.any { it in WHOSE_SET }
+        return when {
+            shop && owner && !app && !company -> Ask.About(AboutTopic.OWNER_NAME)
+            app && !shop && (owner || (company && whose)) -> Ask.About(AboutTopic.MAKER)
+            else -> null
+        }
+    }
+
     /** "For me", "you": the words around "what can you do" that ask nothing of the book ([abilitiesAsked]). */
     private val FOR_ME_SET: Set<String> by lazy {
         listOf("mere", "meray", "mery", "liye", "liay", "lie", "leye", "for", "me", "mujhe", "hamare", "humare", "hamaray", "aap", "ap",
             "tum", "you", "میرے", "لیے", "لئے", "لیئے", "مجھے", "ہمارے", "آپ", "اپ", "تم", "मेरे", "लिए", "लिये", "मुझे", "हमारे", "आप", "तुम")
             .map { norm(it) }.toSet()
     }
+
+    /** "Some", "anything": "kuch", "کچھ", "कुछ", "kuchh" — no question when said alone ([understand], BC-875). */
+    private val SOME_SET: Set<String> by lazy { listOf("kuch", "kuchh", "kuchch", "kuj", "کچھ", "کج", "कुछ").map { norm(it) }.toSet() }
 
     private val ABILITIES_WORDS: Set<String> by lazy { ABILITIES.flatMap { words(it) }.toSet() }
 
@@ -3859,6 +3930,9 @@ object Hudhud {
                 ruled is Ask.Parties && top.label == "party_details" && saysPayment(heard, names, goods, language) -> ruled
                 personal(top.label) && p >= refine -> theirs()?.takeIf { it !is Ask.NeedName } ?: ruled
                 who.size == 1 && onlyNames(heard, names, who.first()) -> ruled
+                // What a man of the book can do ("Kuchi Khan kya kar sakta hai", "Ali kya kar sakta hai"; 9 Dec 2026, BC-875): asked of him,
+                // not of Hudhud — his account, never the static list of Hudhud's abilities the sense learnt from "kya kar sakte".
+                ruled is Ask.Parties && top.label == "abilities" -> ruled
                 top.label in TALK && p >= SENSE_CERTAIN -> theirs() ?: ruled
                 !sure && top.label in NO_SLOT && p >= SENSE_CERTAIN -> theirs() ?: ruled
                 else -> ruled
@@ -7368,6 +7442,16 @@ object Hudhud {
         "kia nahi kar sakte", "kya kya nahi kar sakte", "kya nahi kar sakty", "kya kuch kar sakty",
         "what can't you do", "what cant you do", "what can you not do", "what you cannot do", "what you can't do",
         "what can you not", "what are you not able",
+        // "Which work can you not do", "kya nahi kar paate" (9 Dec 2026, BC-875: the review found these read as who he is, or a hop).
+        "kya nahi kar paate", "kya nahi kar pate", "kya nahin kar paate", "kya kar paate", "kya kar pate", "kya kuch kar paate",
+        "kaun se kaam nahi kar sakte", "kon se kaam nahi kar sakte", "kon se kam nahi kar sakte", "kaun se kaam kar sakte",
+        "kon se kaam kar sakte", "kon se kam kar sakte", "kaunse kaam kar sakte", "konse kaam kar sakte",
+        "what are you unable", "what you are unable", "what can't you", "what cannot you",
+        "کون سے کام نہیں کر سکتے", "کون سے کام کر سکتے", "کونسے کام نہیں کر سکتے", "کونسے کام کر سکتے", "کیا نہیں کر پاتے", "کیا کر پاتے",
+        "कौन से काम नहीं कर सकते", "कौन से काम कर सकते", "कौनसे काम कर सकते", "क्या नहीं कर पाते", "क्या कर पाते",
+        "কী করতে পারেন না", "কি করতে পারেন না", "কী করতে পারো না", "কি করতে পারো না",
+        "ما الذي لا تستطيع", "ما الذي لا تستطيع فعله", "ماذا لا تستطيع", "ما لا تستطيع", "ما الذي لا يمكنك", "ماذا لا يمكنك",
+        "چه کاری نمی‌توانی", "چه کارهایی نمی‌توانی",
         "what can you tell", "what can you do", "what do you do", "what can i ask", "what can you help",
         "what else can you", "what are you able", "what do you know", "your features",
         "کیا بتا سکتے", "کیا کر سکتے", "کیا کیا بتا", "کیا کیا کر", "کیا پوچھ سکتا", "کیا پوچھ سکتی", "کیا کیا پوچھ",

@@ -160,29 +160,51 @@ object HudhudLook {
      * "mode" is also a way of paying, and the Urdu "موڈ" is also a mood.
      */
     private val MODE = LookWords(
-        "mode modes screen skreen display background colour color rang layar tampilan latar warna",
-        "موڈ موڊ سکرین اسکرین سکرین اسكرين سكرين ڈسپلے",
+        "mode modes mood moad screen skreen display background colour color rang layar tampilan latar warna",
+        "موڈ موڊ مود سکرین اسکرین سکرین اسكرين سكرين ڈسپلے",
         "اسڪرين سڪرين",
         "وضع حالت شاشة الشاشة",
         "صفحه",
-        "मोड स्क्रीन",
-        "মোড স্ক্রিন"
+        "मोड मूड स्क्रीन",
+        "মোড মুড স্ক্রিন"
     )
 
     /**
-     * The dark theme: "dark", "night", "tareek", "raat", "تاریک", "داكن", "डार्क", "ডার্ক", "gelap". With the recogniser's garbles of
-     * "dark" (9 Dec 2026, BC-870): "ڈر کے موڈ", "ڈرک موڈ", "ڈار موڈ", "dar ke mode", "डर के मोड" — read as dark only in a sentence whose
-     * every other word is the look's own ("mode", "screen", "theme", a doing word), so "Dar ka khata" and "Ahmad Dar" stay names.
+     * "Mode" itself, with the recogniser's "mood" (9 Dec 2026, BC-873: "dark mood laga do" was a hop, "darak mood" a customer called
+     * Darakhshan): the one [MODE] word a garbled dark or light ([DARK_GARBLE], [LIGHT_GARBLE]) may stand beside. "Screen", "colour",
+     * "background", "display" do not: "Dar ki screen dikhao" is the customer Dar's page.
      */
+    private val STRICT_MODE = LookWords(
+        "mode modes mood moad",
+        "موڈ موڊ مود",
+        "وضع",
+        "मोड मूड",
+        "মোড মুড"
+    )
+
+    /** The dark theme: "dark", "night", "tareek", "raat", "تاریک", "داكن", "डार्क", "ডার্ক", "gelap". */
     private val DARK = LookWords(
-        "dark darkmode night nightmode tareek tariki andhera andhere andheri raat dar daar darak daark darke daarke drk",
-        "تاریک تاریکی اندھیرا اندھیری رات ڈارک دارک ڈر ڈار ڈرک ڈرکے ڈارکے ڈاک ڈارکا دارکے",
-        "اونداهي اونداهو اونداهه رات ڊارڪ ڊار ڊر",
+        "dark darkmode night nightmode tareek tariki andhera andhere andheri raat",
+        "تاریک تاریکی اندھیرا اندھیری رات ڈارک دارک",
+        "اونداهي اونداهو اونداهه رات ڊارڪ",
         "داكن داكنة مظلم ليلي ليل",
         "تیره تاریک شب شبانه",
-        "डार्क अंधेरा अँधेरा रात डर डार डर्क डार्के डाक",
+        "डार्क अंधेरा अँधेरा रात",
         "ডার্ক অন্ধকার রাত",
         "gelap malam"
+    )
+
+    /**
+     * The recogniser's garbles of "dark" (9 Dec 2026, BC-870, BC-873): "ڈر کے موڈ", "ڈرک موڈ", "ڈار موڈ", "dar ke mode", "drak mode",
+     * "daak mode", "darak mood", "डर के मोड", "ডার মোড". Each is also a word or a name ("Dar", "ڈر" fear, "ڈاک" post, "Darakhshan"), so
+     * it reads as dark only beside [STRICT_MODE] or [THEME] ("Dar ki screen dikhao", "Dar ka color" open the customer Dar).
+     */
+    private val DARK_GARBLE = LookWords(
+        "dar daar darak daark darke daarke drk drak draak daak dork",
+        "ڈر ڈار ڈرک ڈرکے ڈارکے ڈاک ڈارکا دارکے ڈراک",
+        "ڊار ڊر ڊرڪ",
+        "डर डार डर्क डार्के डाक ड्रक",
+        "ডার ডারক ডাক"
     )
 
     /** The light theme: "light", "day", "roshan", "روشن", "فاتح", "लाइट", "লাইট", "terang". */
@@ -195,6 +217,18 @@ object HudhudLook {
         "लाइट रोशन उजला दिन",
         "লাইট আলো দিন",
         "terang siang cerah"
+    )
+
+    /**
+     * The recogniser's garbles of "light" (9 Dec 2026, BC-873): "lite mode", "lait mode", "لاٹ موڈ", "لائیٹ موڈ" gave the unpaid figure.
+     * "لاٹ" is also a lot of goods and "Lite" may be a name: only beside [STRICT_MODE] or [THEME], as [DARK_GARBLE].
+     */
+    private val LIGHT_GARBLE = LookWords(
+        "lite lait lyt lyte laait",
+        "لاٹ لائیٹ لایٹ",
+        "لاٽ",
+        "लाईट लाट",
+        "লাট"
     )
 
     /** The phone's own: "system", "auto", and (with the phrases below) "same as phone". */
@@ -446,6 +480,9 @@ object HudhudLook {
         var modeWord = false
         var dark = false
         var light = false
+        var darkGarble = false
+        var lightGarble = false
+        var strictMode = false
         var system = false
         var bigger = false
         var smaller = false
@@ -469,6 +506,9 @@ object HudhudLook {
             if (MODE.has(w)) { modeWord = true; ok = true }
             if (DARK.has(w)) { dark = true; ok = true }
             if (LIGHT.has(w)) { light = true; ok = true }
+            if (DARK_GARBLE.has(w)) { darkGarble = true; ok = true }
+            if (LIGHT_GARBLE.has(w)) { lightGarble = true; ok = true }
+            if (STRICT_MODE.has(w)) strictMode = true
             if (SYSTEM.has(w)) { system = true; ok = true }
             if (BIGGER.has(w)) { bigger = true; ok = true }
             if (SMALLER.has(w)) { smaller = true; ok = true }
@@ -486,6 +526,13 @@ object HudhudLook {
             if (!ok) return null
         }
         if (on && off) return null
+        // A garbled dark or light (BC-870, BC-873) is that theme only beside "mode"/"theme" itself; with "screen", "colour" or no such
+        // word it is a name or a word ("Dar ki screen dikhao", "Dar ka color", "لاٹ کا ریٹ"), read as before.
+        if ((darkGarble && !dark) || (lightGarble && !light)) {
+            if (!themeWord && !strictMode) return null
+            if (darkGarble) dark = true
+            if (lightGarble) light = true
+        }
 
         val values = (if (dark) 1 else 0) + (if (light) 1 else 0) + (if (system) 1 else 0)
         // "Mode" and its kin name the theme only beside a theme's own word.

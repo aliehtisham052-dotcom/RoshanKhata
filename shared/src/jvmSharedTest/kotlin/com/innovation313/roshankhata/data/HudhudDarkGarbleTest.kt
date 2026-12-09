@@ -24,9 +24,9 @@ class HudhudDarkGarbleTest {
     private val dark = Ask.Look(HudhudLook.Request.ThemeTo(HudhudLook.THEME_DARK))
     private val light = Ask.Look(HudhudLook.Request.ThemeTo(HudhudLook.THEME_LIGHT))
 
-    @Test fun `a garbled dark beside mode, screen or theme is the dark theme, in every script and with or without a Dar`() {
+    @Test fun `a garbled dark beside mode or theme is the dark theme, in every script and with or without a Dar`() {
         val said = listOf(
-            "ڈر کے موڈ", "ڈر کے موڈ لگا دو", "ڈر کے موڈ کر دو", "ڈر کا موڈ کر دو", "سکرین ڈر کے کر دو", "ڈر کے تھیم لگاؤ",
+            "ڈر کے موڈ", "ڈر کے موڈ لگا دو", "ڈر کے موڈ کر دو", "ڈر کا موڈ کر دو", "ڈر کے تھیم لگاؤ",
             "ڈرک موڈ", "ڈار موڈ لگا دو", "ڈاک موڈ لگا دو", "ڈرکے موڈ",
             "dar ke mode laga do", "dar ke mode on karo", "daark mode", "dar mode kar do",
             "डर के मोड लगा दो", "डार मोड", "डर्क मोड"

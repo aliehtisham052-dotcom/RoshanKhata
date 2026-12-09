@@ -2072,17 +2072,30 @@ object AnswerFacts {
 
     // ------------------------------------------------------------------------------------------------ the papers and the schemes
 
+    /** The papers that belong to one man ([paper]): the schemes are the shop's, never asked of a choice. */
+    private val OF_SOMEONE = setOf(Hudhud.PaperOf.BILL, Hudhud.PaperOf.ORDER, Hudhud.PaperOf.INVOICE)
+
     /**
      * The papers by what they hold (15 Nov 2026, the catalog's records group): the newest supplier bill, purchase order or
      * invoice — of the person named when one is — with its number, note, state and lines, and a few earlier ones as rows.
      * What a paper's lines say is open to whoever opens its screen; a bill's total and rates and an order's rates and writer
      * are the owner's and a manager's (REPORTS). Numbers are shown and never said aloud.
      */
-    suspend fun paper(c: AnswerEnv, dao: KhataDao, of: Hudhud.PaperOf, ids: List<Long>, parties: List<PartyWithBalance>): AnswerCard = when (of) {
-        Hudhud.PaperOf.BILL -> lastBill(c, dao, ids)
-        Hudhud.PaperOf.ORDER -> lastOrder(c, dao, ids)
-        Hudhud.PaperOf.INVOICE -> lastInvoice(c, dao, ids, parties)
-        Hudhud.PaperOf.SCHEMES -> schemeAnswer(c, dao, dao.observeSchemes().first().filter { !it.isDeleted }, c.getString(W.schemes_title))
+    suspend fun paper(c: AnswerEnv, dao: KhataDao, of: Hudhud.PaperOf, ids: List<Long>, parties: List<PartyWithBalance>): AnswerCard {
+        // A name the book holds twice ("Ali Raza ki last invoice" with two Ali Razas; 9 Dec 2026, BC-876): which one first — the card
+        // showed the newest paper of either, with its lines, as if it were the one man's. The picker's rows ask this same paper of
+        // the one tapped; no balance in them without REPORTS ([AnswerBook.pick]'s rule, BC-815).
+        val several = ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
+        if (several.size > 1 && of in OF_SOMEONE) {
+            val pick = AnswerBook.pick(c, several)
+            return pick.copy(rows = pick.rows.map { r -> r.copy(ask = Hudhud.Ask.Paper(of, listOf(r.partyId))) })
+        }
+        return when (of) {
+            Hudhud.PaperOf.BILL -> lastBill(c, dao, ids)
+            Hudhud.PaperOf.ORDER -> lastOrder(c, dao, ids)
+            Hudhud.PaperOf.INVOICE -> lastInvoice(c, dao, ids, parties)
+            Hudhud.PaperOf.SCHEMES -> schemeAnswer(c, dao, dao.observeSchemes().first().filter { !it.isDeleted }, c.getString(W.schemes_title))
+        }
     }
 
     private suspend fun lastBill(c: AnswerEnv, dao: KhataDao, ids: List<Long>): AnswerCard {
