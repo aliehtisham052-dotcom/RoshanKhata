@@ -321,7 +321,9 @@ object VoiceQuestion {
     // Arabic-script vowel marks, madda and hamza above or below (taken off their letter by [normalise]'s NFD), the
     // tatweel that stretches a word, and the accents Latin letters may carry.
     private val MARKS = Regex("[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640\\u0300-\\u036F]")
-    private val PUNCT = Regex("[\\p{Punct}،؟۔!?]")
+    // Hindi's and Bengali's full stops "।" and "॥" are marks too (9 Dec 2026, BC-891): a sentence ending "... देगा।" kept the mark on its
+    // last word, so its future ("-गा") and its "not" were never read, and a promise opened an entry. Arabic's semicolon with them.
+    private val PUNCT = Regex("[\\p{Punct}،؟۔!?\u0964\u0965\u061B]")
     private val SPACES = Regex("\\s+")
 
     /** Each list word as it is spelt for matching, worked out once rather than at every question. */
@@ -748,6 +750,106 @@ object VoiceQuestion {
      * The words of a balance are the side lists' own ([TO_GIVE], [TO_GET]) with the few that state a debt with its person; the denial
      * is a word of "not" in the nine languages or a verb that carries it (Farsi's "ن…", Bengali's "…নি").
      */
+    /**
+     * A payment said only as a condition (9 Dec 2026, BC-892; the label schema's CONDITIONAL): "agar Bilal 400 de to likh dena", "अगर बिलाल
+     * 400 दे तो लिख देना।", "اگر بلال 400 دے", "if Bilal pays 400", "যদি বিলাল 400 দেয়", "jika Bilal bayar 400". Money that has not moved:
+     * never an entry, whoever reads it. Not "if possible" and its kind (a polite way to give an order: [IF_POLITE_PHRASES]).
+     */
+    fun saysCondition(heard: String): Boolean {
+        val t = normalise(Digits.toLatin(heard))
+        if (t.isEmpty() || saysAny(t, IF_POLITE_PHRASES)) return false
+        val said = t.split(' ')
+        return said.any { it in IF_SET } || saysAny(t, IF_PHRASES)
+    }
+
+    /**
+     * Whether every clause of [heard] that carries a figure is a promise, a condition, a guess or money that has not moved (10 Dec 2026,
+     * BC-898; the review's M1 and L3): the guards read the WHOLE sentence, so a done payment beside a promise ("कामरान ने 500 दिए, बाकी कल
+     * देगा।", "Kamran ne 500 diye, baqi kal dega"), a time clause ("… jaise hi maal aaya") or a hedge ("… if I remember correctly") was no
+     * entry at all. Now a sentence is cut into clauses ([moneyClauses]: at a comma or a full stop, a joining word, "baqi", a condition
+     * word) and only the clauses that carry a figure are read: a done payment there still drafts, a future, condition, guess ("must have
+     * paid", "shayad", "शायद"), denial or debt there is no entry. A sentence with no digits is read whole, as before.
+     */
+    fun promiseOnly(heard: String): Boolean {
+        val withFigure = moneyClauses(heard).filter { c -> c.any { it.isDigit() } }
+        if (withFigure.isEmpty()) return notAMove(heard)
+        return withFigure.all { notAMove(it) }
+    }
+
+    /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
+    private fun notAMove(clause: String): Boolean =
+        saysCondition(clause) || saysFuture(clause) || moneyNotMoved(clause) || saysGuess(clause)
+
+    /**
+     * A guess said about money, not a fact ([promiseOnly], BC-898, the review's L3): "Kamran must have paid 500 yesterday", "shayad 500
+     * diye", "शायद 500 दिए", "شاید 500 دیے", "হয়তো 500 দিয়েছে", "probably paid", "lagta hai 500 diye". Never an entry.
+     */
+    fun saysGuess(heard: String): Boolean {
+        val t = normalise(Digits.toLatin(heard))
+        return t.isNotEmpty() && (t.split(' ').any { it in GUESS_SET } || saysAny(t, GUESS_PHRASES))
+    }
+
+    private val GUESS_SET: Set<String> by lazy {
+        listOf("shayad", "shaayad", "shaid", "probably", "maybe", "perhaps", "شاید", "شايد", "शायद", "হয়তো", "সম্ভবত", "mungkin",
+            "ربما").map { normalise(it) }.toSet()
+    }
+
+    private val GUESS_PHRASES = listOf("must have", "might have", "may have", "could have", "should have", "lagta hai", "lagta he",
+        "لگتا ہے", "लगता है")
+
+    /**
+     * The clauses of [heard] for [promiseOnly]: cut after a comma, a semicolon or a full stop of any script, and before a joining word,
+     * "baqi"/"balance", or a condition or time word, so each figure is read with its own verb.
+     */
+    internal fun moneyClauses(heard: String): List<String> {
+        val latin = Digits.toLatin(heard)
+        val out = ArrayList<String>()
+        val cur = StringBuilder()
+        for (raw in latin.trim().split(Regex("\\s+"))) {
+            if (raw.isEmpty()) continue
+            val w = normalise(raw)
+            if (cur.isNotEmpty() && (w in CLAUSE_JOINS || w in IF_SET || w in IF_START || w in BALANCE_START)) {
+                out += cur.toString(); cur.clear()
+            }
+            if (cur.isNotEmpty()) cur.append(' ')
+            cur.append(raw)
+            if (raw.last() in CLAUSE_END_MARKS) { out += cur.toString(); cur.clear() }
+        }
+        if (cur.isNotEmpty()) out += cur.toString()
+        return out
+    }
+
+    private val CLAUSE_END_MARKS = setOf(',', '\u060C', ';', '\u061B', '\u06D4', '\u0964', '\u0965', '.', '!', '?', '\u061F')
+
+    private val CLAUSE_JOINS: Set<String> by lazy {
+        listOf("aur", "and", "phir", "then", "lekin", "magar", "but", "اور", "پھر", "لیکن", "مگر", "और", "फिर", "लेकिन", "मगर", "আর",
+            "তারপর", "কিন্তু", "এবং", "tapi", "lalu").map { normalise(it) }.toSet()
+    }
+
+    /** Words a time or condition clause starts with, beyond "if": "jab", "jaise", "when", "as soon as" ([moneyClauses]). */
+    private val IF_START: Set<String> by lazy {
+        listOf("jab", "jaise", "when", "as", "جب", "جیسے", "जब", "जैसे", "যখন").map { normalise(it) }.toSet()
+    }
+
+    /** "Baqi", "balance", "remaining": what is left is its own clause ([moneyClauses]). */
+    private val BALANCE_START: Set<String> by lazy {
+        listOf("baqi", "baki", "baaki", "bakaya", "baqaya", "balance", "remaining", "باقی", "بقایا", "बाकी", "बकाया", "বাকি")
+            .map { normalise(it) }.toSet()
+    }
+
+    /** "If" in the nine languages ([saysCondition]); Arabic's "لو" is also "please" and stays out. */
+    private val IF_SET: Set<String> by lazy {
+        listOf("if", "agar", "agr", "اگر", "اگہ", "اگه", "अगर", "यदि", "যদি", "জদি", "جيڪڏهن", "جيكڏهن", "إذا", "اذا",
+            "jika", "jikalau", "kalau", "apabila", "unless").map { normalise(it) }.toSet()
+    }
+
+    /** Conditions said in more than one word ([saysCondition]). */
+    private val IF_PHRASES = listOf("in case", "as soon as", "jaise hi", "जैसे ही", "جیسے ہی", "jab bhi", "जब भी", "جب بھی")
+
+    /** "If possible", "if you can": a polite order, never a condition on money ([saysCondition]). */
+    private val IF_POLITE_PHRASES = listOf("if possible", "if you can", "if you could", "agar ho sake", "agar mumkin ho", "اگر ہو سکے",
+        "اگر ممکن ہو", "अगर हो सके", "अगर मुमकिन हो", "अगर संभव हो")
+
     fun moneyNotMoved(heard: String): Boolean {
         val t = normalise(Digits.toLatin(heard))
         return t.isNotEmpty() && (moveDenied(t) || stillOwed(t))
@@ -812,6 +914,11 @@ object VoiceQuestion {
     /** A debt said with its person, beyond the side lists' words (BC-322). Sindhi, Bengali, Farsi and Arabic need a native read. */
     private val OWED_STILL = listOf(
         "owes", "owe", "owed", "have to pay", "have to give", "have to get", "have to receive", "has to pay", "has to give",
+        // Must and should (9 Dec 2026, BC-892): "Bilal must pay 400" opened "I gave 400". Still owed, as "has to pay" was.
+        "must pay", "must give", "must return", "should pay", "should give", "needs to pay", "need to pay", "needs to give",
+        "dene chahiye", "dena chahiye", "deni chahiye", "dene chahiyen", "lene chahiye", "dena padega", "dene padenge", "deni padegi",
+        "देने चाहिए", "देना चाहिए", "देनी चाहिए", "लेने चाहिए", "देना पड़ेगा", "देने पड़ेंगे", "देनी पड़ेगी", "देना होगा", "देने होंगे",
+        "دینے چاہئیں", "دینا چاہیے", "دینے چاہیے", "دینا پڑے گا", "دینے پڑیں گے", "دینا ہوگا",
         "chukana", "chukane", "chukani",
         "بدهکارم", "بدهکاریم", "بدهکاره", "طلب دارم", "طلب داریم", "طلبکارم", "طلبکاریم",
         "harus bayar", "harus membayar", "harus terima", "harus menerima", "berutang", "berhutang",

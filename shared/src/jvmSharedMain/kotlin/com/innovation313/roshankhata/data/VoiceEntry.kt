@@ -1235,6 +1235,58 @@ object VoiceEntry {
      * Digits win when present: someone who says "5000" means 5000, and no
      * word-reading can improve on that.
      */
+    /**
+     * One figure of money a sentence says ([figuresSaid]): its value, its words from it up to the next figure ([clause]), and the
+     * words after its digits and its scale word up to the next figure ([tail]), with their commas and full stops kept — the figure's
+     * own grouping comma ("3000,") is a mark there, not part of the digits (10 Dec 2026, BC-897).
+     */
+    internal class Figure(val value: Double, val clause: String, val tail: String = "")
+
+    /** The figures of money of a sentence, in order, and the words before the first ([figuresSaid]). */
+    internal class Figures(val before: String, val figures: List<Figure>)
+
+    /**
+     * Every figure of money written in digits in [spoken] (9 Dec 2026, BC-895): the amount reader keeps only the first, so a total
+     * with the part paid out of it ("Rashid ke 18,000 me se 7,500 aaye") drafted the total, and a balance before a sale ("purana 12,000
+     * baqi, aaj 2,500 ka saman") the balance. The same figures the amount
+     * reader sees — a date, a phone, a document's number and a count of goods already blanked ([withoutOtherNumbers]) — each with a
+     * scale said after it ("5 hazaar"). Number words are not read here: a sentence of them keeps its one amount.
+     */
+    internal fun figuresSaid(spoken: String, isName: (String) -> Boolean = { false }, language: String? = null): Figures {
+        val lang = language?.lowercase().orEmpty()
+        val dotGroups = lang.startsWith("id") || lang.startsWith("in")
+        val t = withoutOtherNumbers(normalise(VoiceQuestion.withoutDate(spoken, isName)))
+        val rx = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else Regex("\\d[\\d,]*(\\.\\d+)?")
+        val found = rx.findAll(t).toList()
+        val out = ArrayList<Figure>()
+        for ((i, m) in found.withIndex()) {
+            val end = found.getOrNull(i + 1)?.range?.first ?: t.length
+            val v = figureValue(t, m, dotGroups) ?: continue
+            // The digits without a comma that ends them ("3000, baqi 2000": the comma closes the clause), then the scale word said
+            // after them ("25 hazaar"), which is the figure's own.
+            val digitsEnd = m.range.first + m.value.trimEnd(',').length
+            var rest = t.substring(digitsEnd, end)
+            val joined = rest.takeWhile { it.isLetter() }
+            if (joined.isNotEmpty() && joinedScale(joined) != null) rest = rest.substring(joined.length)
+            else rest.trim().split(" ").firstOrNull()?.trimEnd('.', ',', '\u0964', '\u061F', '?', '!', '\u060C')?.let { w ->
+                if (MULTIPLIERS[w] != null || DIGIT_MULTIPLIERS[w] != null) rest = rest.trimStart().substring(w.length)
+            }
+            out += Figure(v, t.substring(m.range.first, end).trim(), rest.trim())
+        }
+        return Figures(if (found.isEmpty()) t.trim() else t.substring(0, found.first().range.first).trim(), out)
+    }
+
+    /** The value of the digits [m] found in [text], with a scale joined to it or said after it ([findAmount]'s own reading). */
+    private fun figureValue(text: String, m: MatchResult, dotGroups: Boolean): Double? {
+        val cleaned = if (dotGroups) m.value.replace(".", "").replace(',', '.') else m.value.replace(",", "")
+        val digits = cleaned.toDoubleOrNull() ?: return null
+        val rest = text.substring(m.range.last + 1)
+        joinedScale(rest.takeWhile { it.isLetter() })?.let { return digits * it }
+        val after = rest.trim().split(" ").firstOrNull()?.trimEnd('.', ',', '।', '؟', '?', '!', '،')
+        val mult = MULTIPLIERS[after] ?: DIGIT_MULTIPLIERS[after]
+        return if (mult != null) digits * mult else digits
+    }
+
     private fun findAmount(text: String, persian: Boolean = false, dotGroups: Boolean = false): Double? {
         val figure = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else Regex("\\d[\\d,]*(\\.\\d+)?")
         figure.find(text)?.let { m ->
@@ -1443,6 +1495,7 @@ object VoiceEntry {
      */
     private fun findDirection(text: String): Boolean? {
         val words = tokenise(text)
+        backSide(words)?.let { return it }
         fun spoken(terms: List<String>) = terms.any { term ->
             if (term.contains(' ')) text.contains(term) else words.contains(term)
         }
@@ -1459,6 +1512,86 @@ object VoiceEntry {
         return if (customerActs(words)) !said else said
     }
 
+    /**
+     * Money given BACK (9 Dec 2026, BC-893): "back" says only that money returned, never to whom — "wapis", "واپس", "वापस", "ফেরত" were
+     * words of the shop getting, so "नसीम को हमने 350 लौटा दिए" (we returned Naseem 350), "کامران کو 700 واپس کیے", "I returned 700 to Kamran",
+     * "কামরানকে 700 টাকা ফেরত দিলাম" drafted "I got" while the shop GAVE; and "wapas" (not in the list) left the side to the learnt
+     * sense, so "ko … wapas kiye" and "ko … wapis kiye" read two ways. Now the one handed the money decides, in every script:
+     * to me (mujhe, مجھے, मुझे, আমাকে) is got; a man as the doer (X ne, usne, "Kamran returned", Bengali's third person "দিল") is got,
+     * or gave when what he did was take it back (liye, লিল); from him (se, سے, से, থেকে) got; to him (ko, کو, को, "…কে", "to Kamran")
+     * gave; the shop as the doer (maine, "I returned", "দিলাম") gave. Null when "back" is not said or none of these is: read as before.
+     * "Gave back" and "paid back" with nobody marked stay unclear (they are in both lists).
+     */
+    private fun backSide(words: List<String>): Boolean? {
+        val at = words.indexOfFirst { it in BACK_WORDS }
+        if (at < 0) return null
+        // Taking back is a take verb of the "back" clause itself (10 Dec 2026, BC-900): "wapas liye", "wapas le liye", "वापस लिए",
+        // "ফেরত নিল". A take verb elsewhere ("500 udhaar liye the, aaj wapas kar diye": he borrowed, then returned) is the loan's,
+        // and the returning stays a giving back.
+        val taking = words.indices.any { i -> words[i] in BACK_WORDS &&
+            (1..2).any { k -> words.getOrNull(i + k)?.let { it in TAKE_BACK } == true } &&
+            words.getOrNull(i + 1)?.let { it in BACK_DO } != true }
+        if (words.any { it in TO_ME_WORDS }) return false
+        val english = words.indexOfFirst { it == "returned" || it == "refunded" }
+        if (english >= 0) {
+            val doer = words.getOrNull(english - 1)
+            if (words.getOrNull(english + 1)?.let { it in TO_US } == true) return false
+            if (doer != null && doer in SHOP_SELF) return true
+            if (doer != null && doerWord(doer) && doer !in TO_HIM_WORDS) return false
+            if (english == 0 && words.getOrNull(1)?.let { it !in TO_US } == true) return true
+        }
+        if (words.any { it in THEY_DID } || words.any { it in BN_HE_DID } || words.any { it in BN_HE_TOOK }) return taking
+        val ne = words.indexOfFirst { it in NE }
+        if (ne > 0 && words[ne - 1] !in WE_DID) return taking
+        if (words.any { it in FROM_WORDS }) return false
+        // "Ko" after a day is the day's ("12 tareekh ko", "kal ko"), not a man's.
+        val toHim = words.indices.any { i -> val w = words[i]
+            (w in TO_HIM_WORDS && i > 0 && words[i - 1] !in DAY_BEFORE_KO && words[i - 1].none { it.isDigit() }) ||
+                (w.length > 2 && w.endsWith("কে") && w !in TO_ME_WORDS) } ||
+            words.indices.any { i -> words[i] == "to" && words.getOrNull(i + 1)?.let { it !in SHOP_SELF && it !in TO_US && it !in NOT_A_DOER } == true }
+        if (toHim) return true
+        if (words.any { it in SHOP_DID } || (ne > 0 && words[ne - 1] in WE_DID) || words.any { it in BN_I_DID }) return !taking
+        return null
+    }
+
+    /** Whether [spoken] says money or goods went BACK ([BACK_WORDS]): "wapas", "واپس", "वापस", "ফেরত", "returned" (BC-896's exchange). */
+    internal fun saysBack(spoken: String): Boolean = tokenise(normalise(spoken)).any { it in BACK_WORDS }
+
+    /** "Back": wapas, wapis, واپس, वापस, ফেরত, returned, refunded, and "return it" verbs (lautaye, लौटाए, لوٹائے) ([backSide]). */
+    private val BACK_WORDS = setOf("wapas", "wapis", "vapas", "vapis", "waapas", "واپس", "वापस", "वापिस", "ফেরত", "returned", "refunded",
+        "lautaye", "lautaya", "lotaye", "lotaya", "lauta", "lota", "लौटाए", "लौटाया", "लौटा", "लौटाई", "لوٹائے", "لوٹایا", "لوٹا")
+
+    /** "Do" said straight after "back" ("wapas kar diye", "वापस कर दिए", "واپس کر دیے"): returning, never taking back ([backSide]). */
+    private val BACK_DO = setOf("kar", "kr", "kiye", "kiya", "ki", "کر", "کیے", "کیا", "कर", "किए", "किया", "की", "করে", "করল", "দিল", "দিলাম")
+
+    /** Taking back: liye, liya, le, لیے, लिए, নিল ([backSide]): a man who took money back was given it. */
+    private val TAKE_BACK = setOf("liye", "liya", "li", "le", "lie", "لیے", "لیا", "لی", "لے", "लिए", "लिये", "लिया", "ली", "ले", "নিল",
+        "নিলো", "নিয়েছে", "নিলেন", "took")
+
+    /** To me, to us ([backSide]). */
+    private val TO_ME_WORDS = setOf("mujhe", "mujhko", "mujhay", "humein", "hamein", "hume", "hame", "مجھے", "مجھ", "ہمیں", "मुझे", "मुझको",
+        "हमें", "हमको", "আমাকে", "আমায়", "আমাদের", "আমাদেরকে")
+
+    /** Words of a day a "ko" may follow ("12 tareekh ko", "kal ko", "jumme ko"): no man ([backSide]). */
+    private val DAY_BEFORE_KO = setOf("tareekh", "tarikh", "date", "kal", "aaj", "parso", "parson", "jumme", "din", "subah", "shaam", "raat",
+        "تاریخ", "کل", "آج", "دن", "जुम्मे", "तारीख", "कल", "आज", "दिन", "परसों", "शाम", "सुबह")
+
+    /** To him: ko, کو, को, তাকে ([backSide]). */
+    private val TO_HIM_WORDS = setOf("ko", "کو", "को", "তাকে", "ওকে", "ওনাকে")
+
+    /** From him: se, سے, से, থেকে, from ([backSide]). */
+    private val FROM_WORDS = setOf("se", "say", "سے", "से", "থেকে", "from")
+
+    /** The shop as the doer, said as one word: maine, میں نے written whole, मैंने, हमने ([backSide]). */
+    private val SHOP_DID = setOf("maine", "mainne", "mene", "humne", "hamne", "مینے", "ہمنے", "मैंने", "मैने", "हमने")
+
+    /** Bengali's third person of giving ("he gave") and first ("I gave") ([backSide]). */
+    private val BN_HE_DID = setOf("দিল", "দিলো", "দিয়েছে", "দিলেন", "দিয়েছেন", "করেছে", "করল", "করলো")
+    private val BN_HE_GAVE = setOf("দিল", "দিলো", "দিয়েছে", "দিলেন", "দিয়েছেন", "দিয়েছিল")
+    /** Bengali's third person of taking ("নিল", he took): with "ফেরত" straight before it, he took money back ([backSide], BC-900). */
+    private val BN_HE_TOOK = setOf("নিল", "নিলো", "নিয়েছে", "নিলেন", "নিয়েছেন")
+    private val BN_I_DID = setOf("দিলাম", "দিয়েছি", "করলাম", "করেছি", "আমি")
+
     /** The doer marked with ne is someone other than the shop: "Ali ne", "us ne", "usne", "उसने". */
     private fun customerActs(words: List<String>): Boolean {
         if (words.any { it in THEY_DID }) return true
@@ -1467,6 +1600,9 @@ object VoiceEntry {
         // Persian with "to me" anywhere in the sentence.
         if (words.indices.any { i -> words[i] in MOVED && words.getOrNull(i + 1) in TO_US }) return true
         if (words.any { it in TO_US_ANYWHERE }) return true
+        // Bengali's third person of giving ("কামরান 3000 টাকা দিয়েছে", he has given; 9 Dec 2026, BC-893): a man gave the shop, unless the
+        // sentence says "I" or "we" ("আমি", "আমরা"). The shop's own giving is the first person ("দিলাম", "দিয়েছি").
+        if (words.any { it in BN_HE_GAVE } && words.none { it == "আমি" || it == "আমরা" }) return true
         // English has no mark like ne: the doer stands by the helping verb (15 Nov 2026: it read the verb alone, so a
         // customer's payment was asked about as the shop's).
         if (words.indices.any { i -> words[i] in HELPERS && customerIsDoer(words, i) }) return true

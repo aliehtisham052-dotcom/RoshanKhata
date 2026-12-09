@@ -195,9 +195,12 @@ class HudhudRoundFourTest {
         assertEquals("Parties[2, 3]", shape(read("Ahmad 500 aur Bilal 300 diye")))
         // A count of goods or a day is no second amount, and "Ali Raza" is never also Ali Khan.
         assertEquals("Entry:500.0:gave[1]", shape(read("Ali Raza ko 500 diye 10 tareekh ko")))
-        assertEquals("Entry:500.0:gave[1]", shape(read("Ali Raza 500 300 diye")))
-        // Two people but one sum: "5 bori" is a count of goods, so the one entry stands (it is not two people and two sums).
-        assertEquals("Entry:500.0:gave[1]", shape(read("Ali Raza aur Bilal ko 500 diye 5 bori")))
+        // Two figures side by side with one verb (9 Dec 2026, BC-895): never the first alone. Several entries only when each has its own
+        // verb, or shares the next one's by "aur" (10 Dec 2026, BC-897): "500 300 diye" may be one sum said twice — nothing drafted.
+        assertEquals("Parties[1]", shape(read("Ali Raza 500 300 diye")))
+        assertEquals("Entries[Entry:500.0:gave[1],Entry:300.0:gave[1]]", shape(read("Ali Raza ko 500 aur 300 diye")))
+        // Two people but one sum ("5 bori" is a count of goods): one amount for two men is not one entry either (BC-896) — both accounts.
+        assertEquals("Parties[1, 3]", shape(read("Ali Raza aur Bilal ko 500 diye 5 bori")))
         // A half with neither a name nor a verb ("300 kal" may be a promise) is no second entry.
         assertEquals("Entry:500.0:gave[1]", shape(read("Ali Raza ko 500 diye, 300 kal")))
     }

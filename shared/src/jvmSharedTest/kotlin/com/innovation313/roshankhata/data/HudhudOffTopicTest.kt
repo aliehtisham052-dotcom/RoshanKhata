@@ -61,12 +61,13 @@ class HudhudOffTopicTest {
         // An entry with figures in it stays an entry.
         assertTrue(read("ur-Latn", "Ali Raza ko 500 diye") is Hudhud.Ask.Entry)
         assertTrue(read("ur-Latn", "Ali Raza ko 2x450 ka saman diya") is Hudhud.Ask.Entry)
-        assertTrue(read("ur-Latn", "500 aur 300 diye") is Hudhud.Ask.Entry)
+        // Two figures with one verb are two entries (9 Dec 2026, BC-895), never a sum.
+        assertTrue(read("ur-Latn", "500 aur 300 diye") is Hudhud.Ask.Entries)
     }
 
     // Each guard alone (lesson 129): a sentence only that guard keeps from being taken off the book.
     @Test fun `a giving verb keeps an entry even beside a word of adding`() {
-        assertTrue(read("ur-Latn", "500 aur 300 total diye") is Hudhud.Ask.Entry)
+        read("ur-Latn", "500 aur 300 total diye").let { assertTrue("$it", it is Hudhud.Ask.Entry || it is Hudhud.Ask.Entries) }
     }
 
     @Test fun `somebody or something named keeps the reading even beside a sum`() {

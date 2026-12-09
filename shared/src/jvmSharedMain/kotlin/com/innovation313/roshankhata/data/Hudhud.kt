@@ -625,6 +625,18 @@ object Hudhud {
         heard: String, names: List<Name>, topics: List<Topic>, language: String? = null,
         goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList()
     ): Ask {
+        // A plain Hindi word that is a book name, marked as a man by "को"/"ने" (10 Dec 2026, BC-903): "दिया को 500 दिए" is Diya. The word is
+        // read as "him" ("उस को 500 दिए": its verb "gave"/"got" sense gone) and the one man it names is put in, whoever "him" was taken for.
+        plainWordNamed(heard, names)?.let { (masked, id) ->
+            return withMan(understandOne(masked, names, topics, language, goods, null, staff), id)
+        }
+        return understandOne(heard, names, topics, language, goods, before, staff)
+    }
+
+    private fun understandOne(
+        heard: String, names: List<Name>, topics: List<Topic>, language: String?,
+        goods: List<Name>, before: Ask?, staff: List<Name>
+    ): Ask {
         // Whether the learnt sense is there is told once if it is not (stage 7, F3): rules alone are a far weaker reading, and a
         // phone that lost its model must not look like one that has it.
         HudhudSenseState.check()
@@ -642,10 +654,16 @@ object Hudhud {
         abilitiesAsked(clean)?.let { return it }
         // "kuch", "کچھ", "कुछ" ("some") said alone (9 Dec 2026, BC-875): nothing asked — the sense took it for his abilities.
         // "kuch nahi", "kuch bhi", "کچھ نہیں", "कुछ भी", "কিছু না" (BC-880): still nothing asked — never a figure or the abilities list.
+        // "kuch bhi nahi chahiye", "kuch nahi mila", "کچھ نہیں ہوا", "कुछ नहीं मिला", "কিছু লাগবে না" (BC-888): with a "not"/"also" word,
+        // a plain verb after it (need, got, is, happened) still asks nothing — no name, no ledger noun, no amount.
         words(clean).let { w -> if (w.isNotEmpty() && w.any { it in SOME_SET } && w.all { it in SOME_SET || it in SOME_WITH_SET ||
-            it in FILLER_SET || it in VOCATIVE_SET || it in GREETING_SET || it in HIS_OWN_NAME }) return Ask.Unknown }
+            it in FILLER_SET || it in VOCATIVE_SET || it in GREETING_SET || it in HIS_OWN_NAME ||
+            (it in SOME_VERB_SET && w.any { x -> x in SOME_WITH_SET || x in NOTHING_SET }) }) return Ask.Unknown }
         // "Dar ki screen", "ڈار کی سکرین", "डार की स्क्रीन" (9 Dec 2026, BC-881): his page in every script, as the Roman already was.
         namedScreen(clean, n)?.let { return it }
+        // "Dar ka mode", "Dar ki mode", "ڈار کا موڈ", "dar ka mood" (9 Dec 2026, BC-887): one reading whatever "ka/ki", and only the men
+        // the name names — never a Mood Ali met by the fold of "موڈ".
+        namedMode(clean, n)?.let { return it }
         val made = readsInOrder(heard, clean, names, n, g, st, topics, language, goods, before, staff).let { paidByNamed(clean, it, n) ?: it }
         return makerOnlyBySaying(clean, made) { byRules(heard, names, topics, language, goods, before, staff) }
     }
@@ -826,8 +844,13 @@ object Hudhud {
      * as a single word ("Malik") may be a calling or a title. The singular "Ali kya kar sakta hai" stays his.
      */
     private fun askedOfHim(heard: String, names: List<Name>, ids: List<Long>): Boolean {
+        // A book name with a "you" word in it, said whole ("Aap Khan kya kar sakta hai", 9 Dec 2026, BC-889): that word is his name,
+        // not said to Hudhud — only a "you" word beyond the name says it to him.
         val w = words(heard)
-        if (w.any { it in SAID_TO_YOU_SET }) return false
+        val beyond = w.toMutableList()
+        names.filter { it.id in ids }.map { nameWords(it.name) }.filter { nw -> nw.size >= 2 && w.containsAll(nw) }
+            .forEach { nw -> nw.filter { it in SAID_TO_YOU_SET }.forEach { beyond.remove(it) } }
+        if (beyond.any { it in SAID_TO_YOU_SET }) return false
         if (w.none { it in CAN_PLURAL_SET }) return true
         return names.filter { it.id in ids }.any { nm -> w.count { wholeNameWord(it, listOf(nm)) } >= 2 }
     }
@@ -875,6 +898,40 @@ object Hudhud {
         return if (ids.isEmpty()) null else Ask.Person(ids, Facet.DETAILS)
     }
 
+    /** "Mode", "mood" as the recogniser writes them: "موڈ", "मोड", "मूड", "মোড" ([namedMode]). */
+    private val MODE_SET: Set<String> by lazy {
+        listOf("mode", "mood", "moad", "موڈ", "موود", "مود", "मोड", "मूड", "মোড", "মুড").map { norm(it) }.toSet()
+    }
+
+    /** A question's little words after "X ka mode": "kya", "hai", "کیا", "ہے", "क्या", "है", "কী" ([namedMode]). */
+    private val MODE_ASK_SET: Set<String> by lazy {
+        listOf("kya", "kia", "hai", "he", "konsa", "kaunsa", "کیا", "ہے", "کونسا", "क्या", "है", "कौनसा", "কী", "কি").map { norm(it) }.toSet()
+    }
+
+    /**
+     * A man of the book's mode (9 Dec 2026, BC-887): his name, "ka" or "ki" (never "ke"/"کے", how "dark" is heard: BC-870), a
+     * mode word and at most "kya hai". BC-882 kept "Dar ka mode" from the theme, but the rest was left to the learnt sense: "Dar ka
+     * mode" opened the Dar choice and "Dar ki mode" their details, and "ڈار کا موڈ", "dar ka mood" added a Mood Ali whose name
+     * meets "موڈ"/"mood" only by the fold. Now it is his account, of only the men every said word names whole. An order ("laga
+     * do", "kar do") or "theme" is not read here; the look reader keeps it.
+     */
+    private fun namedMode(clean: String, n: List<Name>): Ask? {
+        if (n.isEmpty()) return null
+        val w = words(clean)
+        if (w.size > 7) return null
+        val at = w.indexOfFirst { it in MODE_SET }
+        if (at < 2 || w[at - 1] !in WHOSE_MODE_LINK) return null
+        if (!w.drop(at + 1).all { it in MODE_ASK_SET }) return null
+        val said = w.subList(0, at - 1).filter { it !in NAME_TITLE_SET }
+        if (said.isEmpty() || !said.all { wholeNameWord(it, n) }) return null
+        val ids = n.filter { nm -> said.all { wholeNameWord(it, listOf(nm)) } }.map { it.id }
+            .let { whole -> partiesOf(n, said, clean).filter { it in whole }.ifEmpty { whole } }
+        return if (ids.isEmpty()) null else Ask.Parties(ids)
+    }
+
+    /** "Ka", "ki" tying a name to "mode" ([namedMode]); not "ke"/"کے"/"के" (BC-870's "dar ke mode" is the dark theme). */
+    private val WHOSE_MODE_LINK: Set<String> by lazy { listOf("ka", "ki", "کا", "کی", "का", "की").map { norm(it) }.toSet() }
+
     /** "By": "ne", "نے", "ने" — the man who gave ([paidByNamed]). */
     private val BY_HIM_SET: Set<String> by lazy { listOf("ne", "nay", "نے", "ने").map { norm(it) }.toSet() }
 
@@ -883,20 +940,35 @@ object Hudhud {
      * "Ali ne kitne diye", "Dar ne kitne diye" answered the shop's whole collected figure ([Ask.Collected]), as if it were his, while
      * "Ali Raza ne kitne diye" opened Ali Raza. When the reading is the collected figure and every word before "ne" is a whole word of
      * a book name (a title beside it may be said), it is his account — one man, or the choice of those the name fits.
+     *
+     * A span said with it is kept (9 Dec 2026, BC-886; the review found "Malik ne is mahine kitne diye" his whole account while "Ali ne
+     * is mahine kitne diye" was what Ali paid this month): what he paid in it ([Ask.Moved], got), as the rules give for any other name;
+     * a span the collected figure cannot hold ("is saal": [Ask.SpanLimit] of collected figures) is his too, the span read from the words.
+     * "Malik ko is mahine kitne diye", "مالک کو آج کتنے دیے" (to him, read as the shop's collected figure) are what was paid him in it.
      */
     private fun paidByNamed(clean: String, made: Ask, n: List<Name>): Ask? {
         if (n.isEmpty()) return null
-        val collected = made is Ask.Collected || (made is Ask.Guessed && made.ask is Ask.Collected)
-        if (!collected) return null
+        val inner = (made as? Ask.Guessed)?.ask ?: made
+        val limited = inner is Ask.SpanLimit && inner.options.isNotEmpty() && inner.options.all { it is Ask.Collected }
+        if (inner !is Ask.Collected && !limited) return null
         val w = words(clean)
-        val at = w.indexOfFirst { it in BY_HIM_SET }
+        val by = w.indexOfFirst { it in BY_HIM_SET }
+        val to = w.indexOfFirst { it in KO }
+        val at = if (by >= 1) by else to
         if (at < 1) return null
+        val got = at == by
         val said = w.subList(0, at).filter { it !in NAME_TITLE_SET }
         if (said.isEmpty() || !said.all { wholeNameWord(it, n) }) return null
         val found = partiesOf(n, said, clean)
         val ids = found.filter { id -> n.firstOrNull { it.id == id }?.let { nm -> said.all { wholeNameWord(it, listOf(nm)) } } == true }
             .ifEmpty { found }
-        return if (ids.isEmpty()) null else Ask.Parties(ids)
+        if (ids.isEmpty()) return null
+        val window = (inner as? Ask.Collected)?.window ?: VoiceQuestion.windowOf(clean)
+        return when {
+            window != null -> Ask.Moved(ids, window, got)
+            // A giving to him with no span ("Malik ko kitne diye") was the shop's whole collected figure: his account, as BC-884's "ne".
+            else -> Ask.Parties(ids)
+        }
     }
 
     /** "Who": "kaun", "kon", "who", "کون", "कौन", "কে", "من" — a question of who owns ([ownerPlainlyAsked]). */
@@ -948,6 +1020,22 @@ object Hudhud {
         listOf("nahi", "nahin", "nai", "nahi", "na", "bhi", "bi", "b", "aur", "or", "nothing", "anything", "نہیں", "نہ", "بھی", "اور", "नहीं",
             "नही", "ना", "न", "भी", "और", "না", "নেই", "ও", "আর", "لا", "أي", "نه", "هم").map { norm(it) }.toSet()
     }
+
+    /**
+     * Plain verbs said after "kuch nahi"/"kuch bhi" that still ask nothing (9 Dec 2026, BC-888): need, got, is, was, happened —
+     * "chahiye", "mila", "hai", "hua", "چاہیے", "ملا", "ہوا", "चाहिए", "मिला", "हुआ", "লাগবে", "পেলাম", "হয়নি", "أريد", "حدث",
+     * "خواهم", "نشد". No ledger verb ("diya", "liya", "aaya"): "kuch nahi diya Ali ne" names a man and is read as before.
+     */
+    private val SOME_VERB_SET: Set<String> by lazy {
+        listOf("chahiye", "chahie", "chaiye", "chahye", "mila", "mili", "mile", "hai", "he", "hain", "tha", "thi", "hua", "hui", "huwa",
+            "hoa", "raha", "rahi", "chahiye.", "چاہیے", "چاہئے", "ملا", "ملی", "ملے", "ہے", "ہیں", "تھا", "تھی", "ہوا", "ہوئی", "رہا",
+            "चाहिए", "चाहिये", "मिला", "मिली", "मिले", "है", "हैं", "था", "थी", "हुआ", "हुई", "रहा", "লাগবে", "চাই", "পেলাম", "পাইনি",
+            "হয়নি", "হয়েছে", "আছে", "নেই", "أريد", "اريد", "حدث", "يوجد", "خواهم", "میخوام", "نمیخوام", "نمیخواهم", "نمی", "خوام",
+            "نشد", "شد", "است", "نیست").map { norm(it) }.toSet()
+    }
+
+    /** "Nothing" in one word, the "not" inside it: Farsi "هیچ", "هیچی", English "nothing" ([SOME_VERB_SET]'s rule). */
+    private val NOTHING_SET: Set<String> by lazy { listOf("هیچ", "هیچی", "nothing").map { norm(it) }.toSet() }
 
     private val ABILITIES_WORDS: Set<String> by lazy { ABILITIES.flatMap { words(it) }.toSet() }
 
@@ -1121,18 +1209,64 @@ object Hudhud {
             val ids = entryIds(read).distinct()
             if (!asks && VoiceEntry.saysCheque(clean)) return Ask.Record(RecordFacet.CHEQUE, ids, VoiceQuestion.windowOf(clean))
             if (asks) return askedAbout(clean, read, ids)
+            // (A payment said only as a condition, a promise, a guess or still owed is refused by every reader that makes an entry — the
+            // rules, the learnt sense's entry branch, each half of twoEntries, each figure of manyFigures — through
+            // VoiceQuestion.promiseOnly (BC-891, BC-892, BC-898). A second copy here could change no reading (10 Dec 2026, the review's
+            // L1: a mutation removing it failed no test, and with it in place removing the sense's own guard failed none either), so
+            // it was taken out: the guard that holds is the one each reader carries, and each is held by its own test.)
             val one = (read as? Ask.Guessed)?.ask ?: read
             if (one is Ask.Entry || (one is Ask.DidYouMean && one.unsure == Unsure.SIDE)) {
                 twoEntries(clean, n, g, language)?.let { return it }
                 twoPeopleTwoFigures(clean, n)?.let { return it }
+                twoPeopleOneEntry(clean, n)?.let { return it }
+                // A man only mentioned ("Usman ke haath", "Bilal ko bata dena", BC-901) is not one the entry may be for.
+                if (one is Ask.Entry && one.ids.size > 1) {
+                    val mentioned = mentionedOnly(clean, n)
+                    val left = one.ids.filter { it !in mentioned }
+                    if (mentioned.isNotEmpty() && left.isNotEmpty() && left.size < one.ids.size) {
+                        val narrowed = one.copy(ids = left)
+                        return roundFour(clean, if (read is Ask.Guessed) Ask.Guessed(narrowed) else narrowed, n, g, language)
+                    }
+                }
+                // Goods given back and other goods taken in their place ("5 litre wala wapas karke 10 litre wala le gaya", BC-896): an
+                // exchange is not one entry of goods; his account, nothing drafted.
+                if (one is Ask.Entry && !one.priced && VoiceEntry.saysBack(clean) &&
+                    VoiceEntry.goodsReading(clean).blank.size >= 2) {
+                    return if (one.ids.isNotEmpty()) Ask.Parties(one.ids) else Ask.Unknown
+                }
+                // "4500 rupay wali 2 bori", "2 बोरी 4500 वाली" (10 Dec 2026, BC-902, the review's L4): the price of each one with a count
+                // said is no amount; the card says a rate was said and the total is typed (BC-824's rule).
+                if (one is Ask.Entry && one.amount > 0.0 && priceOfEach(clean, one.amount)) {
+                    val rated = one.copy(amount = 0.0, rate = true)
+                    return if (read is Ask.Guessed) Ask.Guessed(rated) else rated
+                }
+                if (one is Ask.Entry) {
+                    manyFigures(clean, one, n, g, language)?.let { made -> return if (read is Ask.Guessed && made is Ask.Entry) Ask.Guessed(made) else made }
+                }
+                // The side asked of a name and figures ("Kamran 9000 4000"): the same figures' rule, the side still asked.
+                if (one is Ask.DidYouMean) (one.options.firstOrNull() as? Ask.Entry)?.let { e ->
+                    manyFigures(clean, e, n, g, language)?.let { made ->
+                        return if (made is Ask.Entry) one.copy(options = one.options.map { o -> (o as? Ask.Entry)?.copy(amount = made.amount) ?: o })
+                        else if (e.ids.isNotEmpty()) Ask.Parties(e.ids) else Ask.Unknown
+                    }
+                }
             }
             return read
+        }
+        // "Maine Ali ko wapas kiye" read as the shop's returns (BC-893): the man said is lost in the shop's list; his account instead.
+        if (read is Ask.Returns) namedWhole(clean, n).takeIf { it.isNotEmpty() }?.let { return Ask.Parties(it) }
+        // The same said with no amount and read as a shop-wide figure, his last payment or a span's money ("अली को लौटा दिए", "अली को
+        // हमने वापस कर दिए", 10 Dec 2026, BC-900): a statement of money given back to a man, not a question — his account.
+        if (!asks && clean.none { it.isDigit() } && '?' !in clean && '\u061F' !in clean && VoiceEntry.saysBack(clean) &&
+            (read is Ask.Figure || read is Ask.Moved || (read is Ask.Person && read.facet == Facet.LAST_PAYMENT))) {
+            namedWhole(clean, n).takeIf { it.isNotEmpty() }?.let { return Ask.Parties(it) }
         }
         if (asks && (read is Ask.Parties || read is Ask.NeedName || read == Ask.Unknown) && clean.any { it.isDigit() }) {
             val side = VoiceEntry.parse(clean, emptyList(), language).isGiven
             if (side != null) return askedAbout(clean, read, namedBy(read), !side)
         }
-        writeWithoutSide(clean, read, n, g, language)?.let { return it }
+        // An order to write between two men's accounts ("Bilal ke khate se 300 Jamal ke khate mein daal do", BC-896) is no one entry.
+        writeWithoutSide(clean, read, n, g, language)?.let { return twoPeopleOneEntry(clean, n) ?: it }
         countAsked(clean, read, n, g)?.let { return it }
         rememberOrder(clean, read, n)?.let { return it }
         return read
@@ -1210,6 +1344,455 @@ object Hudhud {
         val ids = n.filter { nm -> nameWords(nm.name).let { p -> p.isNotEmpty() && p.all { it in said } } }.map { it.id }.distinct()
         return if (ids.size >= 2) Ask.Parties(ids) else null
     }
+
+    /**
+     * The men of the book a sentence names, each by the words said together (9 Dec 2026, BC-893, BC-896): a run of words that are whole
+     * words of book names is one man (the ids every word of the run fits; a run no one name holds whole is read word by word). A title
+     * ("sahab", "bhai") or a calling is no man. Each set is the men one said name could be: "Ali" is Ali Raza and Ali Khan, one man.
+     */
+    private fun namedSets(clean: String, n: List<Name>, marked: Boolean = false): List<List<Long>> {
+        if (n.isEmpty()) return emptyList()
+        val said = words(clean)
+        val runs = ArrayList<IntRange>()
+        var from = -1
+        for ((i, w) in said.withIndex()) {
+            val nameWord = w !in NAME_TITLE_SET && w !in VOCATIVE_SET && w !in KIN_CALLS && w !in CASUAL_WORDS && w !in DIRECTION_SET &&
+                w !in QUALIFIER_TAILS && w !in NOT_A_SUM_AFTER && w !in LATER_SET && w.none { it.isDigit() } && wholeNameWord(w, n)
+            if (nameWord) { if (from < 0) from = i } else if (from >= 0) { runs.add(from until i); from = -1 }
+        }
+        if (from >= 0) runs.add(from until said.size)
+        val sets = ArrayList<List<Long>>()
+        for (r in runs) {
+            // Only a man the sentence marks as one ([twoPeopleOneEntry]): "X ne", "X ko", "X ke khate", "X aur", "X gave", "to X", "Xকে".
+            if (marked) {
+                val next = said.getOrNull(r.last + 1)
+                val prev = said.getOrNull(r.first - 1)
+                val bnCase = said[r.last].let { it.length > 2 && (it.endsWith("কে") || it.endsWith("এর") || it.endsWith("র")) }
+                if (!(next in PERSON_MARKS || bnCase || prev in PERSON_BEFORE)) continue
+                // A man only mentioned (10 Dec 2026, BC-901): "Usman ke haath" (by his hand), "Bilal ke kehne pe" (at his word), "Usman ko
+                // salam kehna", "Bilal ko bata dena", "উসমানের হাতে" — he carried or heard, his account is not touched.
+                if (mentionOnly(said, r.last, bnCase)) continue
+            }
+            val ws = said.slice(r)
+            // A run no one name holds whole ("Haji Adnan", "Malik Ali") is one man said loosely: every one it could be.
+            val whole = n.filter { nm -> ws.all { wholeNameWord(it, listOf(nm)) } }.map { it.id }
+            sets.add(whole.ifEmpty { n.filter { nm -> ws.any { wholeNameWord(it, listOf(nm)) } }.map { it.id } })
+        }
+        return sets.filter { it.isNotEmpty() }
+    }
+
+    /**
+     * Whether the name ending at [last] is only mentioned ([namedSets], BC-901): followed by "ke/کے/के" and a word of carrying or saying
+     * ("haath", "zariye", "kehne", "bolne", "saamne", "saath"), by "ko/کو/को" and a greeting or a telling ("salam", "bata", "bol",
+     * "keh", "phone"), or in Bengali by "-এর হাতে". "Ke liye" (for him) and "ki taraf se" (on his behalf) stay marks: money for or from
+     * another man may be his, and both accounts open (the safe side).
+     */
+    /** The men of the book a sentence only mentions ([mentionOnly]): "Usman ke haath", "Bilal ko salam kehna" (BC-901). */
+    private fun mentionedOnly(clean: String, n: List<Name>): Set<Long> {
+        val said = words(clean)
+        val out = HashSet<Long>()
+        for (i in said.indices) {
+            if (!wholeNameWord(said[i], n) || said[i] in NAME_TITLE_SET) continue
+            val bn = said[i].let { it.length > 2 && (it.endsWith(norm("এর")) || it.endsWith(norm("র"))) }
+            if (!mentionOnly(said, i, bn)) continue
+            // Only the man every word of this run names.
+            var from = i
+            while (from > 0 && wholeNameWord(said[from - 1], n) && said[from - 1] !in NAME_TITLE_SET) from--
+            val run = said.subList(from, i + 1)
+            out += n.filter { nm -> run.all { wholeNameWord(it, listOf(nm)) } }.map { it.id }
+        }
+        return out
+    }
+
+    private fun mentionOnly(said: List<String>, last: Int, bnCase: Boolean): Boolean {
+        val next = said.getOrNull(last + 1)
+        val after = said.getOrNull(last + 2)
+        if (bnCase) return next in MENTION_AFTER_KE
+        if (next in MENTION_KE) return after in MENTION_AFTER_KE
+        if (next in KO) return after in MENTION_AFTER_KO
+        return false
+    }
+
+    private val MENTION_KE: Set<String> by lazy { listOf("ke", "کے", "के").map { norm(it) }.toSet() }
+
+    private val MENTION_AFTER_KE: Set<String> by lazy {
+        listOf("haath", "hath", "hathon", "zariye", "zarye", "kehne", "kahne", "bolne", "saamne", "samne", "saath", "sath", "ہاتھ", "ذریعے",
+            "کہنے", "بولنے", "سامنے", "ساتھ", "हाथ", "ज़रिए", "जरिए", "कहने", "बोलने", "सामने", "साथ", "হাতে", "মাধ্যমে", "কথায়", "সাথে")
+            .map { norm(it) }.toSet()
+    }
+
+    private val MENTION_AFTER_KO: Set<String> by lazy {
+        listOf("salam", "salaam", "bata", "batana", "batado", "bol", "bolna", "keh", "kehna", "kehdo", "phone", "fone", "call", "سلام", "بتا",
+            "بتانا", "بول", "کہنا", "فون", "सलाम", "बता", "बताना", "बोल", "कहना", "फोन", "फ़ोन").map { norm(it) }.toSet()
+    }
+
+    /** "Wala", "wale", "والا", "वाला": the tail of a qualifier ("0345 wala", "Totte wale"), never a man of its own ([namedSets]). */
+    private val QUALIFIER_TAILS: Set<String> by lazy {
+        listOf("wala", "wale", "wali", "walay", "waala", "waale", "والا", "والے", "والی", "वाला", "वाले", "वाली").map { norm(it) }.toSet()
+    }
+
+    /** What marks a man in a sentence, said after his name: ne, ko, se, ka/ki/ke, aur, and the giving verbs of English ([namedSets]). */
+    private val PERSON_MARKS: Set<String> by lazy {
+        listOf("ne", "nay", "ko", "se", "say", "ka", "ki", "ke", "aur", "or", "نے", "کو", "سے", "کا", "کی", "کے", "اور", "ने", "को", "से",
+            "का", "की", "के", "और", "and", "gave", "paid", "sent", "lent", "transferred", "আর", "ও").map { norm(it) }.toSet()
+    }
+
+    /** Said before a man's name: "to", "from" (English) ([namedSets]). */
+    private val PERSON_BEFORE: Set<String> by lazy { listOf("to", "from", "gave", "paid").map { norm(it) }.toSet() }
+
+    /** Every man [namedSets] finds, in the order said. */
+    private fun namedWhole(clean: String, n: List<Name>): List<Long> = namedSets(clean, n).flatten().distinct()
+
+    /**
+     * Two men of the book in one entry (9 Dec 2026, BC-896): "Bilal ne Jamal ko 300 diye", "जमाल के खाते से 450 निकाल कर बिलाल के खाते में
+     * डाल दो", "Bilal aur Jamal ke beech 450 adla badli", "Bilal gave Jamal 300" — a transfer between two accounts, or one amount for two men — were drafted
+     * as one entry, the second man dropped or put in a choice with the first. Who gave whom, and on which side of each account, is not one
+     * entry: both accounts open and nothing is drafted, as for two men and two figures ([twoPeopleTwoFigures]). Two men are two said names
+     * that share no one of the book ("Ali" said alone is still one man, Ali Raza or Ali Khan).
+     */
+    private fun twoPeopleOneEntry(clean: String, n: List<Name>): Ask? {
+        val sets = namedSets(clean, n, marked = true)
+        if (sets.size < 2) return null
+        val apart = sets.indices.any { i -> (i + 1 until sets.size).any { j -> sets[i].none { it in sets[j] } } }
+        return if (apart) Ask.Parties(sets.flatten().distinct()) else null
+    }
+
+    /**
+     * An entry sentence with two or more figures of money (9 Dec 2026, BC-895; rebuilt 10 Dec 2026, BC-897..BC-899 after an independent
+     * review): only the first figure was kept ("Kamran ke 40,000 mein se aaj 25,000 de diye" drafted 40,000), and the first rule then cut
+     * each figure's words "up to the next figure", so the words that belong to the NEXT figure ("…3000, balance 2000", "…diye usne 300
+     * diye") were read as the first one's: a payment became a balance, a second doer turned the first entry round, a bill's sum became a
+     * second receipt. Now each figure has its own clause ([figureClauses]): the words between two figures are cut at a mark (comma, full
+     * stop), a joining word ("aur", "and", "phir", "lekin"), a balance word, "ab"/"now", a condition word or a new doer ("maine", "usne",
+     * "اس نے", "मैंने", "he", "সে", a book name with "ne"/"ko"); what is before the cut is the earlier figure's, what is after it the
+     * later one's. Of the figures:
+     *  - a balance is not money that moved: a balance word BEFORE the figure ("baqi 2000", "balance 2000", "remaining 2000", "total 8000",
+     *    "kul 8000", "باقی", "बाकी", "বাকি") or, after it, a "was/is" verb ("9000 tha", "था", "تھا", "was", "ছিল") or a "left" verb ("5000
+     *    bache", "reh gaye", "rehte hain", "बचे", "left", "remaining") — unless the figure has a giving verb of its own ("baqi 2000 bhi de
+     *    diye" is a payment);
+     *  - a reference is not money that moved: a figure with no verb of its own followed by "ka/ki/ke" and a bill, account or goods word
+     *    ("8000 ke bill mein", "6000 ke maal ke", "5000 ke hisaab mein"), by "mein"/"mein se" ("40,000 mein se"), or said after
+     *    "against"/"out of";
+     *  - a figure whose own clause is a promise, a condition, a guess or a denial ("baqi 1000 agle hafte dega", "agar 400 de") is no entry;
+     *  - a count of goods or a day after a figure, and a price of each one, are no amount.
+     * One figure left is the entry's amount, its way read from its own clause with the doer said before it; a way that rests on no doer
+     * or case word ("Kamran ka 10000 baqi tha, 4000 diye": who gave?) is unclear. Several left are that many entries ONLY when each has its
+     * own verb (or shares the next one's by "aur"/"and" straight between them: "500 aur 300 diye") and its own way can be read; otherwise
+     * nothing is drafted — the man's account opens, never a figure guessed. Figures are compared by their place, never by value: "500
+     * diye, 500 wapas liye" is two figures.
+     */
+    private fun manyFigures(clean: String, one: Ask.Entry, n: List<Name>, g: List<Name>, language: String?): Ask? {
+        val said = VoiceEntry.figuresSaid(clean, { w -> knownName(w, n) || knownName(w, g) }, language)
+        // A span's count ("10 din pehle") by its own place: the span read in that figure's clause alone.
+        val figs = said.figures.filter { f -> f.value > 0.0 && f.value !in VoiceQuestion.spanFigures(f.clause) }
+        if (figs.size < 2) return null
+        // A count times a price ("2x450 ka saman", "2 × 450"): a price of each one, never multiplied out (BC-824) and never the count —
+        // the entry has no amount and the card says a rate was said (it was Rs 2).
+        for (i in 0 until figs.size - 1) {
+            val c = figs[i].clause.drop(figs[i].clause.indexOfFirst { !it.isDigit() && it != ',' && it != '.' }.coerceAtLeast(0)).trim()
+            if (c == "x" || c == "×" || c == "*") {
+                fun plain(v: Double) = if (v == Math.floor(v)) v.toLong().toString() else v.toString()
+                return one.copy(amount = 0.0, rate = true, goods = one.goods ?: (plain(figs[i].value) + " x " + plain(figs[i + 1].value)))
+            }
+        }
+        val parts = figureClauses(said.before, figs.map { it.tail }, n)
+        val unclear: Ask = if (one.ids.isNotEmpty()) Ask.Parties(one.ids) else Ask.Unknown
+        val doer = carriedDoer(said.before, n)
+        val kept = ArrayList<Int>()
+        val dropped = ArrayList<Int>()
+        val balance = BooleanArray(figs.size)
+        val droppedVerb = BooleanArray(figs.size)
+        for (i in figs.indices) {
+            val pre = parts[i].first
+            val post = parts[i].second
+            val own = (pre + " " + figs[i].value.toLong() + " " + post).trim()
+            val verb = ownVerb(post) || ownVerb(pre.substringAfterLast(' '))
+            val role = when {
+                VoiceQuestion.promiseOnly(own) -> FigureRole.PROMISE
+                isBalance(pre, post, verb) -> FigureRole.BALANCE
+                isReference(pre, post, verb) -> FigureRole.REFERENCE
+                words(post).firstOrNull() in NOT_A_SUM_AFTER -> FigureRole.COUNT
+                (words(post).firstOrNull() in OF_EACH && words(post).getOrNull(1)?.let { VoiceEntry.isGoodsUnit(it) } == true) ||
+                    words(post).firstOrNull() in EACH_SET -> FigureRole.COUNT
+                // A figure with no verb of its own beside a day still to come or a time ("300 kal", "300 baad mein"): a plan, not money
+                // that moved.
+                i > 0 && !verb && words(post).any { it in LATER_SET } -> FigureRole.PROMISE
+                else -> FigureRole.MOVED
+            }
+            if (role == FigureRole.MOVED) kept += i else dropped += i
+            balance[i] = role == FigureRole.BALANCE
+            droppedVerb[i] = verb
+        }
+        if (kept.isEmpty()) return unclear
+        // Each kept figure's way, read from its own clause with the doer said before it (or its own doer, when its clause has one).
+        fun textOf(i: Int): String {
+            val pre = parts[i].first
+            val own = pre + " " + figs[i].clause.substringBefore(' ') + " " + parts[i].second
+            return if (i == 0) (said.before + " " + figs[0].clause.substringBefore(' ') + " " + parts[0].second).trim()
+            else if (hasDoer(pre, n)) own.trim() else ((doer ?: said.before) + " " + own).trim()
+        }
+        fun sideOf(i: Int): Boolean? = textOf(i).let { t -> sindhiToMe(t, VoiceEntry.parse(t, emptyList(), language).isGiven) }
+        if (kept.size == 1) {
+            val i = kept[0]
+            // VoiceEntry reads no way in some verbs ("de gaya", "jama karaye"): the reading's own way stands when a word says the doer.
+            // Only when no set-aside figure had a verb of its own: else the reading's way may be that figure's.
+            val side = sideOf(i) ?: (if (sideMarked(textOf(i), n) && dropped.none { droppedVerb[it] }) one.isGiven else return unclear)
+            // A way that no doer or case word says, once another figure was set aside, is a guess ("Kamran ka 10000 baqi tha, 4000
+            // diye": the shop gave, or he paid?): nothing drafted.
+            if (dropped.isNotEmpty() && !sideMarked(textOf(i), n)) return unclear
+            val v = figs[i].value
+            return if (v == one.amount && side == one.isGiven) null else one.copy(amount = v, isGiven = side)
+        }
+        val entries = ArrayList<Ask.Entry>()
+        for ((k, i) in kept.withIndex()) {
+            val post = parts[i].second
+            val ownWay = ownVerb(post) || ownVerb(parts[i].first.substringAfterLast(' '))
+            // "500 aur 300 diye": a figure with no verb shares the next one's only when nothing but "and" stands between them.
+            val next = kept.getOrNull(k + 1)
+            val shares = !ownWay && post.isBlank() && next == i + 1 && words(parts[next].first).let { w -> w.size == 1 && w[0] in AND_WORDS }
+            if (!ownWay && !shares) return unclear
+            val side = (if (shares) sideOf(next!!) else sideOf(i)) ?: return unclear
+            entries += Ask.Entry(figs[i].value, side, one.ids, one.nameWords, one.day, one.suppliers, goods = goodsSaid(figs[i].clause, g))
+        }
+        return Ask.Entries(entries)
+    }
+
+    /** The verbs and little words left in a half with no name ([twoEntries]): back, did, rupees. */
+    private val HALF_FILLERS: Set<String> by lazy {
+        listOf("wapas", "wapis", "vapas", "lauta", "lautaye", "lota", "kiye", "kiya", "kar", "diye", "diya", "वापस", "लौटा", "लौटाए", "किए",
+            "किया", "कर", "दिए", "واپس", "لوٹا", "کیے", "کیا", "کر", "دیے", "ফেরত", "টাকা", "দিল", "দিলাম", "নিল", "নিলাম", "দিয়েছে", "নিয়েছে",
+            "rs", "rupay", "rupees", "back", "paid", "gave", "liye", "liya", "लिए", "لیے", "naqad", "cash")
+            .map { norm(it) }.toSet()
+    }
+
+    /** "Him", "to him" as a pronoun ([twoEntries]): use, usko, उसे, اسے, তাকে, him. */
+    private val HIM_WORDS: Set<String> by lazy {
+        listOf("use", "usey", "usay", "usko", "isko", "unko", "inko", "uss", "him", "her", "them", "उसे", "उसको", "इसे", "उन्हें", "اسے",
+            "اسکو", "انہیں", "তাকে", "ওকে", "ওনাকে", "সে").map { norm(it) }.toSet()
+    }
+
+    /** Whether the figure [amount] is said as the price of each one ("4500 rupay wali", "4500 वाली") beside a count of goods ([roundFour]). */
+    private fun priceOfEach(clean: String, amount: Double): Boolean {
+        if (!VoiceEntry.goodsReading(clean).figureCount) return false
+        val f = VoiceEntry.figuresSaid(clean).figures.firstOrNull { it.value == amount } ?: return false
+        val after = words(f.tail).dropWhile { it in CURRENCY_WORDS }
+        return after.firstOrNull() in QUALIFIER_TAILS
+    }
+
+    /** Rupees said after a figure ([priceOfEach]). */
+    private val CURRENCY_WORDS: Set<String> by lazy {
+        listOf("rs", "rupay", "rupaye", "rupees", "rupee", "rupe", "rupiya", "روپے", "روپیہ", "रुपये", "रुपए", "रुपया", "টাকা", "টাকার")
+            .map { norm(it) }.toSet()
+    }
+
+    /** What a figure of an entry sentence is ([manyFigures]). */
+    private enum class FigureRole { MOVED, BALANCE, REFERENCE, PROMISE, COUNT }
+
+    /**
+     * Each figure's own words before and after it ([manyFigures]), as (pre, post): the words between two figures cut where the later
+     * figure's clause begins ([clauseCut]). The first figure's "pre" is the last clause of what was said before it.
+     */
+    private fun figureClauses(before: String, tails: List<String>, n: List<Name>): List<Pair<String, String>> {
+        val pres = ArrayList<String>()
+        val posts = ArrayList<String>()
+        val start = before.trim().split(SPACE_RUN).filter { it.isNotEmpty() }
+        pres += start.subList(lastCut(start, n), start.size).joinToString(" ")
+        for ((i, tail) in tails.withIndex()) {
+            val raw = tail.trim().split(SPACE_RUN).filter { it.isNotEmpty() }
+            if (i == tails.size - 1) { posts += raw.joinToString(" "); break }
+            val c = clauseCut(raw, n)
+            posts += raw.subList(0, c).joinToString(" ")
+            pres += raw.subList(c, raw.size).joinToString(" ")
+        }
+        return pres.indices.map { pres[it] to posts[it] }
+    }
+
+    /** Where in [before] the first figure's own clause starts: after the last cut ([clauseCut]) that leaves a name or a doer before it. */
+    private fun lastCut(raw: List<String>, n: List<Name>): Int {
+        var at = 0
+        for (k in raw.indices) if (k > 0 && raw[k - 1].trimEnd().lastOrNull()?.let { it in CLAUSE_MARKS } == true) at = k
+        return at
+    }
+
+    /**
+     * Where the words between two figures change from the earlier figure's to the later one's ([figureClauses]): after a mark (a comma,
+     * a full stop), at a joining word, "ab"/"now", a condition word, a balance word or a new doer ("maine", "usne", "میں نے", "اس نے",
+     * "मैंने", "he", "সে", a book name before "ne"/"ko"/"se"). With none of them, all the words are the earlier figure's.
+     */
+    private fun clauseCut(raw: List<String>, n: List<Name>): Int {
+        for (k in raw.indices) {
+            if (k > 0 && raw[k - 1].trimEnd().lastOrNull()?.let { it in CLAUSE_MARKS } == true) return k
+            val w = norm(raw[k])
+            if (w.isEmpty()) continue
+            if (w in AND_WORDS || w in THEN_WORDS || w in CLAUSE_STARTS) return k
+            // A balance word straight after a figure is that figure's when a "was/is" or a mark follows it ("9000 baqi tha", "9000 baqi,");
+            // otherwise it starts the next one's ("diye baqi 2000", "paid 1500 balance 500").
+            if (w in BALANCE_BEFORE) {
+                val own = k == 0 && (raw[0].trimEnd().lastOrNull()?.let { it in CLAUSE_MARKS } == true ||
+                    raw.getOrNull(1)?.let { norm(it) in WAS_SET } == true)
+                if (!own) return k
+            }
+            // A new doer starts the next clause only once the earlier figure has its verb ("…diya usne 300 diye"); before it, the doer is
+            // the earlier figure's own ("300 ka maal usne liya, 500 diye").
+            val verbBefore = ownVerb(raw.subList(0, k).joinToString(" "))
+            if (!verbBefore) continue
+            if (w in DOER_WORDS) return k
+            val next = raw.getOrNull(k + 1)?.let { norm(it) }
+            if (next in BY_HIM_SET && (w in DOER_PRONOUNS || knownName(w, n))) return k
+            if (knownName(w, n) && next != null && next in CARRIED_MARKS) return k
+        }
+        return raw.size
+    }
+
+    /** Whether a clause's words say a doer of their own ([manyFigures]): a doer word, a pronoun or a book name with "ne". */
+    private fun hasDoer(pre: String, n: List<Name>): Boolean {
+        val w = words(pre)
+        // Any word before "ne" is a doer of its own, a man the book does not hold too ("Zubair ne 300 diye").
+        return w.any { it in DOER_WORDS } || w.indices.any { i -> w[i] in BY_HIM_SET && i > 0 }
+    }
+
+    /**
+     * Whether the way of a figure's clause rests on a word that says who did it ([manyFigures]): a case word (ne, ko, se), a doer
+     * (maine, usne, I, he), a verb that carries its doer ("de gaya", "jama", "mile", "paid", "received", Bengali's "দিল"/"দিলাম"), or a
+     * book name with Bengali's "-কে". Without one, "Kamran ka … 4000 diye" says no doer: the side would be a guess.
+     */
+    private fun sideMarked(text: String, n: List<Name>): Boolean {
+        val w = words(text)
+        return w.any { it in SIDE_MARKS || it in DOER_WORDS || it in CARRIED_MARKS || it in BY_HIM_SET } ||
+            w.any { it.length > 2 && it.endsWith(norm("কে")) }
+    }
+
+    /** A giving or getting verb in [post], not a "ho gaye"/"reh gaye" of a balance ([manyFigures]). */
+    private fun ownVerb(post: String): Boolean {
+        val w = words(post)
+        return w.indices.any { i -> (w[i] in DIRECTION_SET || w[i] in MORE_VERBS) && w.getOrNull(i - 1) !in BE_BEFORE_GAYA && w[i] !in BALANCE_AFTER }
+    }
+
+    /** Verbs of money or goods moving that VoiceEntry's side lists leave to the learnt sense ([ownVerb]): "le gaya", "bheje", "jama". */
+    private val MORE_VERBS: Set<String> by lazy {
+        listOf("le", "gaya", "gayi", "gaye", "bheje", "bheja", "bheji", "jama", "karaye", "karwaye", "lauta", "lautaye", "lota", "lotaye",
+            "chukaye", "sent", "deposited", "ले", "गया", "गई", "गए", "दे", "भेजे", "भेजा", "भेजी", "जमा", "लौटा", "लौटाए", "لے", "گیا", "گئی",
+            "گئے", "دے", "بھیجے", "بھیجا", "جمع", "لوٹا", "لوٹائے", "পাঠাল", "পাঠিয়েছে", "দিয়ে").map { norm(it) }.toSet()
+    }
+
+    /** A balance said with a figure ([manyFigures]): a balance word before it, or a "was"/"left" verb after it with no giving verb. */
+    private fun isBalance(pre: String, post: String, verb: Boolean): Boolean {
+        if (verb) return false
+        val p = words(pre)
+        val a = words(post)
+        if (p.takeLast(3).any { it in BALANCE_BEFORE || it in TOTAL_SET }) return true
+        if (a.take(3).any { it in BALANCE_AFTER || it in WAS_SET }) return true
+        return hasRun(a.take(4), LEFT_RUNS)
+    }
+
+    /** A bill's, an account's or goods' sum the payment is set against ([manyFigures]): "8000 ke bill mein", "mein se", "against". */
+    private fun isReference(pre: String, post: String, verb: Boolean): Boolean {
+        if (verb) return false
+        val a = words(post)
+        val p = words(pre)
+        if (p.takeLast(3).any { it in AGAINST_SET }) return true
+        if (a.firstOrNull() in IN_SET) return true
+        if (hasRun(a, OUT_OF_RUNS)) return true
+        return a.firstOrNull() in OF_EACH && a.getOrNull(1)?.let { it in REFERENCE_NOUNS } == true
+    }
+
+    /** Marks that end a clause between figures ([clauseCut]): the comma of each script, a semicolon, the full stops. */
+    private val CLAUSE_MARKS = setOf(',', '،', ';', '۔', '।', '॥', '.', '!', '?', '؟')
+
+    /** Words that start a new clause ([clauseCut]): "but", "now", conditions, "while". */
+    private val CLAUSE_STARTS: Set<String> by lazy {
+        listOf("lekin", "magar", "but", "par", "ab", "abhi", "now", "against", "out", "agar", "if", "jab", "jaise", "when", "unless", "لیکن", "مگر", "اب", "اگر",
+            "جب", "लेकिन", "मगर", "पर", "अब", "अगर", "जब", "जैसे", "কিন্তু", "এখন", "যদি", "uske", "iske", "uska", "uski", "उसके", "اس کے")
+            .map { norm(it) }.toSet()
+    }
+
+    /** A doer said as one word ([clauseCut], [hasDoer]): the shop's "maine", a man's "usne", "I", "he", Bengali's "সে", "আমি". */
+    private val DOER_WORDS: Set<String> by lazy {
+        listOf("maine", "mainne", "mene", "maene", "humne", "hamne", "usne", "usnay", "isne", "unhone", "inhone", "مینے", "ہمنے", "اسنے",
+            "मैंने", "मैने", "हमने", "उसने", "इसने", "उन्होंने", "इन्होंने", "i", "he", "she", "we", "they", "সে", "আমি", "আমরা", "তিনি", "ও")
+            .map { norm(it) }.toSet()
+    }
+
+    /** The pronouns a "ne" makes a doer of when said apart ("main ne", "میں نے", "اس نے", "उस ने") ([clauseCut]). */
+    private val DOER_PRONOUNS: Set<String> by lazy {
+        listOf("main", "mai", "mein", "hum", "ham", "us", "is", "un", "in", "میں", "ہم", "اس", "ان", "मैं", "हम", "उस", "इस", "उन")
+            .map { norm(it) }.toSet()
+    }
+
+    /** Verbs that say their doer with them ([sideMarked]). */
+    private val SIDE_MARKS: Set<String> by lazy {
+        listOf("paid", "received", "got", "gave", "returned", "refunded", "sent", "lent", "borrowed", "from", "to", "me", "mujhe", "hamein",
+            "humein", "gaya", "gayi", "gaye", "jama", "mile", "mila", "mili", "گیا", "گئی", "گئے", "جمع", "ملے", "ملا", "مجھے", "गया", "गई",
+            "गए", "जमा", "मिले", "मिला", "मुझे", "উসে", "দিল", "দিলো", "দিলাম", "দিয়েছে", "দিয়েছি", "নিল", "নিলাম", "পেলাম", "দিয়েছিল")
+            .map { norm(it) }.toSet()
+    }
+
+    /** "Ho"/"reh" before "gaya": a balance becoming, not a giving ("8000 ho gaye", "5000 reh gaye") ([ownVerb]). */
+    private val BE_BEFORE_GAYA: Set<String> by lazy {
+        listOf("ho", "hu", "reh", "rah", "ہو", "رہ", "हो", "रह").map { norm(it) }.toSet()
+    }
+
+    /** A balance word said BEFORE its figure ([isBalance], [clauseCut]): baqi, bakaya, balance, remaining, left. */
+    private val BALANCE_BEFORE: Set<String> by lazy {
+        listOf("baqi", "baki", "baaki", "baqaya", "bakaya", "balance", "remaining", "outstanding", "left", "kul", "total", "باقی", "بقایا", "बाकी",
+            "बकाया", "बैलेंस", "কুল", "বাকি", "মোট", "ٹوٹل", "टोटल", "कुल").map { norm(it) }.toSet()
+    }
+
+    /** A "left" verb said AFTER its figure ([isBalance]): bache, bachey, rehte, left, remaining, बचे, بچے, বাকি আছে. */
+    private val BALANCE_AFTER: Set<String> by lazy {
+        listOf("bache", "bachey", "bachay", "bacha", "bachi", "rehte", "rehta", "rahte", "left", "remaining", "outstanding", "pending",
+            "बचे", "बचा", "बची", "रहते", "بچے", "بچا", "رہتے", "বাকি").map { norm(it) }.toSet()
+    }
+
+    /** "Reh gaye", "reh gaya", "रह गए", "رہ گئے": what is left ([isBalance]). */
+    private val LEFT_RUNS: List<List<String>> by lazy {
+        listOf("reh gaye", "reh gaya", "reh gayi", "rah gaye", "rah gaya", "reh gae", "रह गए", "रह गया", "रह गई", "رہ گئے", "رہ گیا", "ho gaye",
+            "ho gaya", "हो गए", "ہو گئے").map { words(it) }
+    }
+
+    /** "Against": the figure after it is the sum the payment is set against ([isReference]). */
+    private val AGAINST_SET: Set<String> by lazy { listOf("against", "of", "khilaf").map { norm(it) }.toSet() }
+
+    /** "In" straight after a figure ("8000 mein", "में", "میں"): the sum something sits in ([isReference]). */
+    private val IN_SET: Set<String> by lazy { listOf("mein", "main", "me", "men", "میں", "में", "मे").map { norm(it) }.toSet() }
+
+    /** A bill, an account, goods: "8000 ke bill", "5000 ke hisaab", "6000 ke maal" ([isReference]). */
+    private val REFERENCE_NOUNS: Set<String> by lazy {
+        listOf("bill", "bil", "hisaab", "hisab", "khata", "khate", "maal", "mal", "saman", "samaan", "invoice", "bill.", "بل", "حساب", "کھاتے",
+            "مال", "سامان", "बिल", "हिसाब", "खाते", "माल", "सामान").map { norm(it) }.toSet()
+    }
+
+    private fun hasRun(w: List<String>, runs: List<List<String>>): Boolean =
+        runs.any { r -> (0..w.size - r.size).any { i -> r.indices.all { k -> w[i + k] == r[k] } } }
+
+    /** A time to come or later, beside a figure with no verb ("300 kal", "300 baad mein"; [manyFigures]). */
+    private val LATER_SET: Set<String> by lazy {
+        listOf("kal", "parson", "parso", "baad", "agle", "agla", "tomorrow", "later", "next", "کل", "پرسوں", "بعد", "اگلے", "कल", "परसों",
+            "बाद", "अगले", "আগামীকাল", "পরে", "besok", "nanti", "غدا", "فردا").map { norm(it) }.toSet()
+    }
+
+    /** "Was", "is", "baqi": a sum that stands as a balance, not money that moved ([manyFigures]). */
+    private val WAS_SET: Set<String> by lazy {
+        listOf("tha", "thi", "the", "thay", "था", "थी", "थे", "تھا", "تھی", "تھے", "was", "were", "ছিল", "ছিলো", "بود", "كان",
+            // A balance now: "is", "baqi", "bakaya", "balance".
+            "hai", "hain", "है", "हैं", "ہے", "ہیں", "আছে", "baqi", "baki", "baqaya", "bakaya", "बाकी", "बकाया", "باقی", "بقایا",
+            "balance", "বাকি").map { norm(it) }.toSet()
+    }
+
+    /** "Out of": "mein se", "में से", "میں سے", "এর মধ্যে", "এর থেকে" — the figure before it is the whole ([manyFigures]). */
+    private val OUT_OF_RUNS: List<List<String>> by lazy {
+        listOf("mein se", "main se", "me se", "men se", "mai se", "में से", "मे से", "میں سے", "مے سے", "এর মধ্যে", "মধ্যে", "এর থেকে", "থেকে")
+            .map { words(it) }
+    }
+
+    /** "Total" said before a figure: kul, कुल, total, মোট ([manyFigures]). Not Urdu "کل", which is also yesterday. */
+    private val TOTAL_SET: Set<String> by lazy { listOf("kul", "कुल", "total", "মোট", "ٹوٹل", "टोटल").map { norm(it) }.toSet() }
+
+    /** "Of" before a unit ("4500 ki bori"): a price of each one ([manyFigures]). */
+    private val OF_EACH: Set<String> by lazy { listOf("ki", "ka", "ke", "की", "का", "के", "کی", "کا", "کے", "per", "fi").map { norm(it) }.toSet() }
+
+    /** "Each": 500 each, 500 har ek ([manyFigures]). */
+    private val EACH_SET: Set<String> by lazy { listOf("each", "har", "हर", "ہر", "fi", "per").map { norm(it) }.toSet() }
 
     /** Words after a figure that make it a count of goods or a day, never money ([twoPeopleTwoFigures]). */
     private val NOT_A_SUM_AFTER: Set<String> by lazy {
@@ -4540,10 +5123,10 @@ object Hudhud {
                 if (amount != null && entry.isGiven == null && named.isEmpty()) return null
                 // A sum written with signs ("Ali Raza ka hisaab 500 + 300") is no amount of an entry with no side said, named or not (25 Nov 2026, H4).
                 if (amount != null && entry.isGiven == null && SIGN_SUM.containsMatchIn(heard)) return null
-                // A promise ("Ali kal 500 dega") is no entry, whoever reads it (BC-113): the rules' reading stands.
-                if (VoiceQuestion.saysFuture(heard)) return null
-                // A giving denied or a sum still owed is no entry either (Marhala 1, BC-321, BC-322): the rules' reading stands.
-                if (VoiceQuestion.moneyNotMoved(heard)) return null
+                // A promise ("Ali kal 500 dega") is no entry, whoever reads it (BC-113), nor a payment said only as a condition ("agar
+                // Bilal 400 de to likh dena", BC-892), a guess, a giving denied or a sum still owed (Marhala 1, BC-321, BC-322): the rules'
+                // reading stands. Read per clause (BC-898): "500 diye, baqi kal dega" is the 500 paid.
+                if (VoiceQuestion.promiseOnly(heard)) return null
                 // Goods with a count and no price (BC-808) are the rules' entry ([unpricedGoods]), which decide() always keeps.
                 if (amount == null || amount <= 0.0) {
                     if (named.isEmpty()) Ask.NeedName(null) else Ask.Parties(named)
@@ -4690,7 +5273,8 @@ object Hudhud {
         // A verb in the future ("Ali kal 500 dega", "will pay") is a promise, never money that moved (BC-113): no entry. Nor is a giving
         // denied or a sum still owed ("Ali ne 500 nahi diye", "Ali se 500 lene hain": Marhala 1, BC-321, BC-322) — the rules read on, and
         // a named person is his account, with the balance on its own side.
-        val promise = VoiceQuestion.saysFuture(heard) || VoiceQuestion.moneyNotMoved(heard)
+        // Read per clause (10 Dec 2026, BC-898): only the clauses that carry a figure decide ("500 diye, baqi kal dega" is the 500 paid).
+        val promise = VoiceQuestion.promiseOnly(heard)
         if (!asking && !promise) twoEntries(heard, names, goods, language)?.let { return it }
         if (!asking && !promise && amount != null && amount > 0.0 && given != null) {
             val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
@@ -6641,7 +7225,12 @@ object Hudhud {
             val rightNamed = names.isNotEmpty() && words(right).any { knownName(it, names) }
             val l = VoiceEntry.parse(left, emptyList(), language).isGiven
             var r = VoiceEntry.parse(right, emptyList(), language).isGiven
-            if (!rightNamed && r != null) carriedDoer(left, names)?.let { right = "$it $right"; r = VoiceEntry.parse(right, emptyList(), language).isGiven }
+            // A half with its own doer ("…, maine use 200 wapas kiye", "…, usne 300 diye", "and he paid 300") carries no other doer (BC-899).
+            // Only a doer ("X ne") is carried: "X ko"/"X se" says whom the first half's money went to or came from, and lent to a second
+            // verb it turns it round ("Kamran ko 1200 diye aur 1200 wapas liye": the shop took back, BC-899). The second half's man is
+            // put in from the first half below.
+            if (!rightNamed && r != null && !hasDoer(right, names)) carriedDoer(left, names)?.takeIf { markOf(it) == norm("ne") }
+                ?.let { right = "$it $right"; r = VoiceEntry.parse(right, emptyList(), language).isGiven }
             // A verb is lent only between halves that mark their man alike ("ko … ko", "se … se", "ne … ne"): "Ahmad se 500 liye aur
             // Bilal ko 300" is not Bilal's "liye" (BC-649, the round-4 review's C1); such a half stays unsided and no entries are made.
             val sameMark = markOf(left) != null && markOf(left) == markOf(right)
@@ -6656,7 +7245,7 @@ object Hudhud {
                 // so — BC-113, BC-321, BC-322 — and a half of its own is refused here, 4 Dec 2026.)
                 // A half of goods with a count and no price (BC-808: "Ali ko 1 bori di aur Bashir ko 2 bori di") is its own entry with no
                 // amount, never folded into one man's entry with both halves' goods.
-                if (given == null || VoiceQuestion.saysFuture(half) || VoiceQuestion.moneyNotMoved(half)) null
+                if (given == null || VoiceQuestion.saysFuture(half) || VoiceQuestion.moneyNotMoved(half) || VoiceQuestion.saysCondition(half)) null
                 else if (e.amount == null) unpricedGoods(half, names, goods, e.isGiven)?.let { u -> u.copy(day = u.day ?: whole) }
                 else if (amount == null || amount <= 0.0) null
                 else VoiceEntry.nameWords(half, names.map { it.name }).let { w ->
@@ -6664,7 +7253,16 @@ object Hudhud {
                 }
             }
             if (entries.any { it == null }) continue
-            return Ask.Entries(entries.filterNotNull())
+            val made = entries.filterNotNull()
+            // A half that names nobody ("and he paid 300", "সে 300 টাকা দিল") is the man the other half names (BC-899).
+            val named = made.map { it.ids }.filter { it.isNotEmpty() }.distinct()
+            if (named.size == 1) return Ask.Entries(made.map { e ->
+                // Only a half whose leftover words are a pronoun and verbs ("उसे … वापस किए", "usko … lauta diye"): an unknown name
+                // ("Zubair ne 300 diye") never takes another man's account.
+                val left = e.nameWords.map { norm(it) }
+                if (e.ids.isEmpty() && left.all { it in HIM_WORDS || it in DOER_WORDS ||
+                        it in DOER_PRONOUNS || it in BY_HIM_SET || it in DIRECTION_SET || it in HALF_FILLERS }) e.copy(ids = named[0]) else e })
+            return Ask.Entries(made)
         }
         return null
     }
@@ -6776,8 +7374,15 @@ object Hudhud {
         // A word of the talk itself names somebody only as a whole word of a name ([mayName]'s rule, on the entry's own name words
         // too, 2 Dec 2026, BC-594): "bas ghafoor 900" offered Bashir beside Abdul Ghafoor, "theek hai, ghaf 500" Theekedar. When
         // the talk words were all there is, they stay: the search as before.
-        val kept = nameWords.filter { it !in CASUAL_WORDS || wholeNameWord(it, names) }.ifEmpty { nameWords }
-        return resolveNames(names, kept, kept, heard?.let { HudhudQualifier.phoneStarts(it) } ?: emptyList())
+        // A plain Hindi or Bengali word ("अभी", "মাল") names nobody in an entry either (10 Dec 2026, BC-903; BC-894 kept it only from
+        // the questions' name search): only as the book writes it in that script.
+        fun plainIndic(w: String) = norm(w).let { scriptOf(it) == Script.INDIC && foldBlocked(it, names) }
+        val kept = nameWords.filter { (it !in CASUAL_WORDS || wholeNameWord(it, names)) && !plainIndic(it) }
+            .ifEmpty { nameWords.filter { !plainIndic(it) } }
+        val found = resolveNames(names, kept, kept, heard?.let { HudhudQualifier.phoneStarts(it) } ?: emptyList())
+        // A full name with a little word in it, said whole in an entry ("Kuch Bibi ko 500 diye", 9 Dec 2026, BC-890): the entry's
+        // name words lost "kuch" and every Bibi was offered; BC-883's narrowing now reads the whole sentence here too.
+        return if (heard == null) found else heldByLittleWord(found, words(heard), names)
     }
 
     /**
@@ -7198,7 +7803,89 @@ object Hudhud {
      * whose "علی" is the bank's "on" and the name Ali alike.
      */
     private fun ordinaryWord(word: Form): Boolean =
-        word.norm !in CALLS_AS_NAMES && (HudhudSense.knowsWord(word.norm) || HudhudWhyAsk.isWhyWord(word.norm))
+        word.norm !in CALLS_AS_NAMES && (HudhudSense.knowsWord(word.norm) || HudhudWhyAsk.isWhyWord(word.norm) ||
+            (word.script == Script.INDIC && word.norm in INDIC_PLAIN_WORDS))
+
+    /**
+     * A plain Hindi word ([INDIC_PLAIN_WORDS]) that is also exactly one book name, said with "को" or "ने" after it (10 Dec 2026, BC-903,
+     * the review's M5): "दिया को 500 दिए" (Diya), "रही को 200 दिए" (Rahi), "मिली ने 300 दिए" (Mili). BC-894 kept these words from every
+     * name, so an entry for a customer called Diya, Rahi or Mili had nobody. Only with the mark straight after it, and only when exactly
+     * one name of the book is that one word: the word is written as the book writes the name, and the rest is read as before. Without the
+     * mark ("मैंने अभी 500 दिए", "उसे 500 दिया") the word still names nobody.
+     */
+    private fun plainWordNamed(heard: String, names: List<Name>): Pair<String, Long>? {
+        if (names.isEmpty() || heard.none { it in '\u0900'..'\u097F' }) return null
+        val raw = heard.trim().split(SPACE_RUN)
+        var found: Pair<Int, Long>? = null
+        for ((i, tok) in raw.withIndex()) {
+            val w = norm(tok)
+            val next = raw.getOrNull(i + 1)?.let { norm(it) }
+            if (w.isEmpty() || scriptOf(w) != Script.INDIC || w !in INDIC_PLAIN_WORDS || next !in PLAIN_NAME_MARKS) continue
+            val form = Form(w)
+            val one = names.filter { nm -> nm.name.trim().split(SPACE_RUN).size == 1 &&
+                Form(norm(nm.name)).let { p -> if (p.script == Script.INDIC) p.norm == w else bridges(form, p, taughtToo = true) } }
+            if (one.size != 1 || found != null) return null
+            found = i to one[0].id
+        }
+        val (at, id) = found ?: return null
+        // Another man of the book said beside it: two men, read as before (BC-896's rule decides).
+        if (raw.indices.any { it != at && it != at + 1 && knownName(norm(raw[it]), names) }) return null
+        return raw.mapIndexed { i, tok -> if (i == at) "उस" else tok }.joinToString(" ") to id
+    }
+
+    /** [a] with its man put in ([plainWordNamed]): an entry's, the side's choice's, a request for a name's. */
+    private fun withMan(a: Ask, id: Long): Ask = when (a) {
+        is Ask.Entry -> a.copy(ids = listOf(id))
+        is Ask.Entries -> a.copy(entries = a.entries.map { it.copy(ids = listOf(id)) })
+        is Ask.Guessed -> Ask.Guessed(withMan(a.ask, id))
+        is Ask.DidYouMean -> if (a.unsure == Unsure.SIDE) a.copy(options = a.options.map { withMan(it, id) }) else a
+        is Ask.NeedName, is Ask.Parties -> Ask.Parties(listOf(id))
+        else -> a
+    }
+
+    /** "को", "ने": the marks after which a plain word is a man ([plainWordNamed]). */
+    private val PLAIN_NAME_MARKS: Set<String> by lazy { listOf("को", "ने").map { norm(it) }.toSet() }
+
+    /**
+     * Plain Hindi and Bengali words the bank never taught (9 Dec 2026, BC-894, an independent probe of Hindi shop sentences): only taught
+     * words were kept from the cross-script search ([ordinaryWord]), so "उसमें" (in it) was the customer Usman, "रहेगा" (will stay) Ali
+     * Raza, "सोने" (gold, sleeping) the product Sona Urea — a correction, the weather and zakat on gold answered with somebody's
+     * account. The whole class: the pronouns with their joined case endings, the postpositions, the forms of the everyday verbs (be,
+     * stay, do, give, take, go, come, can, sleep, say, write) and the little words of a sentence. A word here names somebody only as the
+     * book writes it in that same script ([foldBlocked]); a name spelt in Latin letters is never met by it.
+     */
+    private val INDIC_PLAIN_WORDS: Set<String> by lazy {
+        listOf(
+            // Pronouns, with their case endings joined.
+            "उस", "उसे", "उसका", "उसकी", "उसके", "उसको", "उसने", "उसमें", "उससे", "उसपर", "उसी", "इस", "इसे", "इसका", "इसकी", "इसके",
+            "इसको", "इसने", "इसमें", "इससे", "इसपर", "इसी", "उन", "उन्हें", "उनका", "उनकी", "उनके", "उनको", "उनसे", "उनमें", "उन्होंने",
+            "इन", "इन्हें", "इनका", "इनकी", "इनके", "इनको", "इनसे", "इनमें", "इन्होंने", "मैं", "मैंने", "मुझे", "मुझसे", "मेरा", "मेरी",
+            "मेरे", "हम", "हमें", "हमने", "हमसे", "हमारा", "हमारी", "हमारे", "आप", "आपको", "आपने", "आपसे", "आपका", "आपकी", "आपके",
+            "तुम", "तुम्हें", "तुमने", "तुम्हारा", "तुम्हारी", "तुम्हारे", "वो", "वह", "वे", "ये", "यह", "जो", "जिस", "जिसे", "जिसका",
+            "जिसकी", "जिसके", "जिसने", "जिसमें", "जिनका", "जिनकी", "जिनके", "जिन्होंने", "किस", "किसे", "किसका", "किसकी", "किसके",
+            "किसको", "किसने", "किससे", "किसमें", "किसी", "कोई", "कुछ", "सब", "सभी", "खुद", "अपना", "अपनी", "अपने", "वहां", "यहां",
+            // Postpositions and little words.
+            "में", "मे", "से", "को", "का", "की", "के", "ने", "पर", "तक", "लिए", "साथ", "बाद", "पहले", "तरफ", "वाला", "वाली", "वाले",
+            "और", "या", "लेकिन", "मगर", "तो", "भी", "ही", "नहीं", "नही", "ना", "हां", "हाँ", "जी", "अगर", "तब", "जब", "फिर", "अब",
+            "अभी", "आज", "कल", "परसों", "कहां", "कब", "क्यों", "कैसे", "कैसा", "कैसी", "कितना", "कितनी", "कितने", "बहुत", "थोड़ा",
+            "ज्यादा", "ज़्यादा", "कम", "यार", "अरे", "बस", "पता", "मौसम", "बारिश", "चांदी",
+            // The everyday verbs' forms: be, stay, do, give, take, go, come, can, sleep, say, write, keep, get, make.
+            "है", "हैं", "हो", "था", "थी", "थे", "होगा", "होगी", "होंगे", "हुआ", "हुई", "हुए", "होता", "होती", "होते", "होना", "होने",
+            "रहेगा", "रहेगी", "रहेंगे", "रहा", "रही", "रहे", "रहता", "रहती", "रहते", "रहना", "रहने", "रह", "रखो", "रखा", "रखी", "रखे",
+            "करेगा", "करेगी", "करेंगे", "किया", "किए", "किये", "करना", "करने", "करता", "करती", "करते", "करो", "करें", "कर", "करा",
+            "देगा", "देगी", "देंगे", "दिया", "दिए", "दिये", "दी", "देना", "देने", "देता", "देती", "देते", "दो", "दें", "दे",
+            "लेगा", "लेगी", "लेंगे", "लिया", "लिये", "ली", "लेना", "लेने", "लेता", "लेती", "लेते", "लो", "लें", "ले",
+            "जाएगा", "जाएगी", "जाएंगे", "गया", "गई", "गए", "गये", "जाना", "जाने", "जाता", "जाती", "जाते", "जाओ", "जा",
+            "आएगा", "आएगी", "आएंगे", "आया", "आई", "आए", "आये", "आना", "आने", "आता", "आती", "आते", "आओ",
+            "सकता", "सकती", "सकते", "चाहिए", "चाहिये", "बनता", "बनती", "बनते", "बना", "बनी", "बने", "सोने", "सोता", "सोती", "सोते",
+            "कहा", "कहता", "कहती", "कहते", "कहो", "बोलो", "बोला", "बोली", "बताओ", "बताना", "बताइए", "लिखो", "लिखा", "लिखी", "लिखे",
+            "लिखना", "लिख", "मिला", "मिली", "मिले", "मिलेगा", "मिलेगी", "चला", "चली", "चले", "लगा", "लगी", "लगे", "लगता",
+            // Bengali: pronouns, little words, everyday verbs.
+            "আমি", "আমার", "আমাকে", "আমরা", "তুমি", "তোমার", "আপনি", "আপনার", "সে", "তার", "তাকে", "ওর", "ওকে", "ওরা", "এই", "ওই",
+            "কে", "কি", "কী", "কত", "কবে", "কেমন", "আর", "ও", "না", "হ্যাঁ", "আজ", "কাল", "এখন", "থেকে", "দিয়ে", "জন্য", "সাথে",
+            "আছে", "নেই", "ছিল", "হবে", "হয়েছে", "হল", "করে", "করবে", "করেছে", "দিল", "দেবে", "নিল", "নেবে", "যাবে", "আসবে"
+        ).map { norm(it) }.toSet()
+    }
 
     /**
      * [bare] is a Hindi or Bengali word as the search folds it — every vowel written but the inherent "a" — and [latin] a name

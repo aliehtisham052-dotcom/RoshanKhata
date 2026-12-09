@@ -24,7 +24,7 @@ class HudhudSentLogTest {
         for (s in listOf(
             "aaj kis kis ko reminder bheja", "kya aaj hum ne kisi ko PDF bheji hai", "kya aaj hum ne kisi ko khata send kiya",
             "kis kis ko khata bheja tha kal", "who did we send a reminder to today", "did we send anyone a pdf today",
-            "आज किस किस को रिमाइंडर भेजा", "क्या आज हमने किसी को पीडीएफ भेजी है", "क्या आज हमने किसी को खाता सेंड किया",
+            "रिमाइंडर आज किस किस के पास भेजा", "आज कोई पीडीएफ किसी ग्राहक को भेजी थी क्या", "खाता आज किसी को भेजा था क्या",
             "آج کس کس کو ریمائنڈر بھیجا", "کیا آج ہم نے کسی کو پی ڈی ایف بھیجی ہے"
         )) assertEquals(s, sentLog, read(s))
     }

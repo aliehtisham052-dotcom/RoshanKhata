@@ -9,7 +9,7 @@ import org.junit.Test
 
 /**
  * Two entries in one sentence (16 Nov 2026): "Ali ko 500 diye aur Bashir se 300 liye" was one entry of 500 for a choice of Ali and
- * Bashir. Each is offered on its own, one at a time ([Ask.Entries]); one amount for two names stays one entry. Through the whole
+ * Bashir. Each is offered on its own, one at a time ([Ask.Entries]); one amount for two names opens both accounts (BC-896). Through the whole
  * pipeline with the shipped sense (lesson 145). Invented names only.
  */
 class HudhudTwoEntriesTest {
@@ -46,8 +46,10 @@ class HudhudTwoEntriesTest {
         assertEquals(listOf(Dated(daysBack = 1), Dated(daysBack = 1)), dated.entries.map { it.day })
     }
 
-    @Test fun `one amount for two names, or one entry, stays one entry`() {
-        assertTrue(read("ur-Latn", "Ali aur Bashir ko 500 diye") is Ask.Entry)
+    @Test fun `one amount for two names opens both accounts, one entry stays one entry`() {
+        // One amount for two men (9 Dec 2026, BC-896): who got what is not said — both accounts, nothing drafted (it was one entry, Bashir
+        // dropped).
+        assertEquals(Ask.Parties(listOf(1L, 2L)), read("ur-Latn", "Ali aur Bashir ko 500 diye"))
         assertTrue(read("ur-Latn", "Ali ko 500 diye") is Ask.Entry)
         assertFalse(read("ur-Latn", "500 aur 300 ka total") is Ask.Entries)
     }
