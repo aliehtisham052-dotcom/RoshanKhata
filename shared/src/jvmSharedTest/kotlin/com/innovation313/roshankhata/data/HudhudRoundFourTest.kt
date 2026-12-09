@@ -123,7 +123,9 @@ class HudhudRoundFourTest {
             assertFalse("$s drafted ${shape(a)}", drafts(a))
             assertEquals(s, want, shape(a))
         }
-        for (s in listOf("kis ne 500 diye", "Ali ne kitne diye", "who paid 500")) assertTrue(s, read(s) is Ask.Collected)
+        for (s in listOf("kis ne 500 diye", "who paid 500")) assertTrue(s, read(s) is Ask.Collected)
+        // A man of the book named before "ne" is his account, never the shop's whole collected figure (9 Dec 2026, BC-884).
+        assertEquals("Parties[1, 6]", shape(read("Ali ne kitne diye")))
         assertFalse(drafts(read("kis ko 500 diye")))
     }
 

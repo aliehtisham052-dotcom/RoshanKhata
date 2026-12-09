@@ -326,6 +326,9 @@ object HudhudLook {
         "sangat sekali banget"
     )
 
+    /** "Ka", "ki": a garbled dark tied to "mode" as a man's ("Dar ka mode", BC-882). Not "ke"/"کے": "ڈر کے" is how dark is heard. */
+    private val WHOSE_LINK = setOf("ka", "ki", "کا", "کی", "का", "की").map { VoiceQuestion.normalise(it) }.toSet()
+
     /** The doing words that turn "bara" into "bigger": "font bara karo" is a step, "text size large" is the level. */
     private val MAKE = LookWords(
         "make karo kar kardo kro krdo karein karen karna krna kijiye kijiyega kijiyay karain",
@@ -461,7 +464,7 @@ object HudhudLook {
      * What [heard] asks of the text size or the theme, or null — nothing is guessed. [calling]: whether a word only calls him
      * ("Hudhud", "bhai"). A sentence with a figure, a name or any word this reader does not know is read as before.
      */
-    internal fun read(heard: String, calling: (String) -> Boolean = { false }): Request? {
+    internal fun read(heard: String, calling: (String) -> Boolean = { false }, named: (String) -> Boolean = { false }): Request? {
         val first = VoiceQuestion.normalise(heard).split(' ').filter { it.isNotEmpty() }
         if (first.isEmpty() || first.size > MAX_WORDS + 4) return null
         // Not a figure, in any script: "text 150" or "font 2 size bara" is another sentence.
@@ -530,6 +533,11 @@ object HudhudLook {
         // word it is a name or a word ("Dar ki screen dikhao", "Dar ka color", "لاٹ کا ریٹ"), read as before.
         if ((darkGarble && !dark) || (lightGarble && !light)) {
             if (!themeWord && !strictMode) return null
+            // "Dar ka mode", "ڈار کا موڈ", "डार का मोड" with a Dar in the book (9 Dec 2026, BC-882): that man's mode — of paying,
+            // say — not the theme, unless the theme is ordered ("Dar ka mode laga do", "ڈر کا موڈ کر دو") or "theme" itself is said.
+            if (!themeWord && !make && !set && !on && !off && said.indices.any { i ->
+                    (DARK_GARBLE.has(said[i]) || LIGHT_GARBLE.has(said[i])) && named(said[i]) && i + 1 < said.size && said[i + 1] in WHOSE_LINK
+                }) return null
             if (darkGarble) dark = true
             if (lightGarble) light = true
         }

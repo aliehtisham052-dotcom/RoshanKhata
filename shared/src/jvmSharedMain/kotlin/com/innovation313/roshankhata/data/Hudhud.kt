@@ -641,9 +641,12 @@ object Hudhud {
         // "اپ میرے لیے کیا کچھ نہیں کر سکتے" (9 Dec 2026, BC-872): what he can or cannot do, before "کچھ" meets a customer called Kuchi.
         abilitiesAsked(clean)?.let { return it }
         // "kuch", "کچھ", "कुछ" ("some") said alone (9 Dec 2026, BC-875): nothing asked — the sense took it for his abilities.
-        words(clean).let { w -> if (w.isNotEmpty() && w.any { it in SOME_SET } && w.all { it in SOME_SET || it in FILLER_SET ||
-            it in VOCATIVE_SET || it in GREETING_SET || it in HIS_OWN_NAME }) return Ask.Unknown }
-        val made = readsInOrder(heard, clean, names, n, g, st, topics, language, goods, before, staff)
+        // "kuch nahi", "kuch bhi", "کچھ نہیں", "कुछ भी", "কিছু না" (BC-880): still nothing asked — never a figure or the abilities list.
+        words(clean).let { w -> if (w.isNotEmpty() && w.any { it in SOME_SET } && w.all { it in SOME_SET || it in SOME_WITH_SET ||
+            it in FILLER_SET || it in VOCATIVE_SET || it in GREETING_SET || it in HIS_OWN_NAME }) return Ask.Unknown }
+        // "Dar ki screen", "ڈار کی سکرین", "डार की स्क्रीन" (9 Dec 2026, BC-881): his page in every script, as the Roman already was.
+        namedScreen(clean, n)?.let { return it }
+        val made = readsInOrder(heard, clean, names, n, g, st, topics, language, goods, before, staff).let { paidByNamed(clean, it, n) ?: it }
         return makerOnlyBySaying(clean, made) { byRules(heard, names, topics, language, goods, before, staff) }
     }
 
@@ -760,11 +763,15 @@ object Hudhud {
             "کونسا", "किस", "किसकी", "किसका", "कौनसी", "कौनसा", "কার", "কোন", "لمن", "أي").map { norm(it) }.toSet()
     }
 
-    /** The little words such a sentence holds besides ([ownerOfAsked]): "ka", "kaun", "hai", "is", "ye", "the", "of", "who". */
+    /**
+     * The little words such a sentence holds besides ([ownerOfAsked]): "ka", "kaun", "hai", "is", "ye", "the", "of", "who". And "ho",
+     * "ہو", "हो" (9 Dec 2026, BC-885): "aap kis company ki app ho" opened Company Wala, as "ho" was no word of this reader.
+     */
     private val OWNER_OF_LITTLE: Set<String> by lazy {
         listOf("ka", "ke", "ki", "e", "kon", "kaun", "koun", "hai", "hain", "hy", "he", "hen", "the", "of", "who", "is", "are", "a", "an",
             "this", "that", "is", "iss", "ye", "yeh", "yah", "wo", "woh", "es", "kya", "kia", "batao", "bataen", "bataiye", "tell", "me",
-            "my", "mera", "meri", "mere", "ne", "banai", "banaya", "bani", "made", "by", "app's", "کا", "کے", "کی", "کون", "ہے", "ہیں", "یہ",
+            "my", "mera", "meri", "mere", "ne", "banai", "banaya", "bani", "made", "by", "app's", "ho", "hu", "hoon", "hun", "ہو", "ہوں", "हो",
+            "हूं", "हूँ", "کا", "کے", "کی", "کون", "ہے", "ہیں", "یہ",
             "اس", "وہ", "کیا", "بتاؤ", "بتائیں", "میری", "میرا", "میرے", "نے", "بنائی", "بنایا", "का", "के", "की", "कौन", "है", "हैं",
             "यह", "ये", "इस", "वह", "क्या", "बताओ", "मेरी", "मेरा", "ने", "बनाई", "बनाया", "এই", "কে", "এর", "من", "هو", "هذا", "صاحب")
             .map { norm(it) }.toSet()
@@ -784,6 +791,10 @@ object Hudhud {
         val known = APP_OR_YOU_SET + SHOP_SET + OWNER_ONE_SET + COMPANY_SET + WHOSE_SET + OWNER_OF_LITTLE
         if (!w.all { it in known }) return null
         if (book.any { b -> words(b.name).let { bw -> bw.size >= 2 && w.containsAll(bw) } }) return null
+        // A word of it that is also a name of the book ("Malik", "Company Wala", "Owner Traders"; 9 Dec 2026, BC-878): "Malik ki dukan",
+        // "Malik app", "مالک کی دکان" are that man's shop or account, not who owns the app or the shop. Only a sentence that plainly asks
+        // WHO owns ([ownerPlainlyAsked]) still gets the fixed answer.
+        if (w.any { it !in OWNER_OF_LITTLE && wholeNameWord(it, book) } && !ownerPlainlyAsked(w)) return null
         val app = w.any { it in APP_OR_YOU_SET }
         val shop = w.any { it in SHOP_SET }
         val owner = w.any { it in OWNER_ONE_SET }
@@ -796,6 +807,127 @@ object Hudhud {
         }
     }
 
+    /** "You", and the verb said to "you": "aap", "tum", "ho", "sakoge", "آپ", "تم", "ہو", "आप", "तुम", "हो", "আপনি", "তুমি", "পারো" ([askedOfHim]). */
+    private val SAID_TO_YOU_SET: Set<String> by lazy {
+        listOf("aap", "ap", "aapko", "apko", "aapse", "apse", "tum", "tu", "tumko", "tumse", "ho", "sakoge", "sakogi", "sakogay", "you",
+            "آپ", "اپ", "آپکو", "تم", "تمہیں", "ہو", "سکوگے", "سکو", "आप", "तुम", "हो", "सकोगे", "আপনি", "তুমি", "তুই", "পারো", "পারেন",
+            "পারবে", "পারবেন", "أنت", "انت", "تستطيع", "شما").map { norm(it) }.toSet()
+    }
+
+    /** "Can", said of more than one or politely: "sakte", "sakti", "سکتے", "سکتی", "सकते", "सकती" ([askedOfHim]). */
+    private val CAN_PLURAL_SET: Set<String> by lazy {
+        listOf("sakte", "sakty", "sakti", "sakte", "saktay", "سکتے", "سکتی", "सकते", "सकती").map { norm(it) }.toSet()
+    }
+
+    /**
+     * Whether "kya kar sakta hai" asks of the man named, not of Hudhud (9 Dec 2026, BC-879; BC-875 had made every such sentence with a
+     * name his account): never when it is said to "you" ([SAID_TO_YOU_SET]: "Malik kya kar sakte ho", "مالک کیا کر سکتے ہو"); when only
+     * the polite plural is said ("sakte hain"), only of a man named by two words of his name or more ("Kuchi Khan kya kar sakte hain"),
+     * as a single word ("Malik") may be a calling or a title. The singular "Ali kya kar sakta hai" stays his.
+     */
+    private fun askedOfHim(heard: String, names: List<Name>, ids: List<Long>): Boolean {
+        val w = words(heard)
+        if (w.any { it in SAID_TO_YOU_SET }) return false
+        if (w.none { it in CAN_PLURAL_SET }) return true
+        return names.filter { it.id in ids }.any { nm -> w.count { wholeNameWord(it, listOf(nm)) } >= 2 }
+    }
+
+    /** A man's page: "screen", "page", "profile", "سکرین", "صفحہ", "स्क्रीन", "पेज", "স্ক্রিন", "পেজ", "شاشة", "صفحة", "صفحه" ([namedScreen]). */
+    private val SCREEN_SET: Set<String> by lazy {
+        listOf("screen", "skreen", "sakreen", "scren", "page", "profile", "safha", "safa", "سکرین", "اسکرین", "سکریں", "صفحہ", "پیج",
+            "پروفائل", "स्क्रीन", "सक्रीन", "पेज", "प्रोफाइल", "पन्ना", "স্ক্রিন", "পেজ", "প্রোফাইল", "পাতা", "شاشة", "صفحة", "صفحه")
+            .map { norm(it) }.toSet()
+    }
+
+    /** What goes with a page asked: "dikhao", "kholo", "show", "دکھاؤ", "کھولو", "दिखाओ", "খোলো", "اعرض", "نشان بده" ([namedScreen]). */
+    private val SHOW_PAGE_SET: Set<String> by lazy {
+        listOf("dikhao", "dikha", "dikhaen", "dikhayen", "dikhaiye", "kholo", "khol", "kholen", "kholiye", "show", "open", "do", "den",
+            "zara", "please", "plz", "ji", "kya", "kia", "hai", "he", "konsi", "kaunsi", "konsa", "kaunsa", "کیا", "ہے", "کونسی", "कौनसी",
+            "क्या", "है", "কী", "কি", "دکھاؤ", "دکھا", "دکھائیں", "دکھائیے", "کھولو", "کھول", "کھولیں", "دو", "ذرا", "जी", "दिखाओ", "दिखा",
+            "दिखाइए", "खोलो", "खोल", "दो", "ज़रा", "জরা", "দেখাও", "দেখান", "খোলো", "খুলুন", "اعرض", "افتح", "نشان", "بده", "باز", "کن",
+            "بکن").map { norm(it) }.toSet()
+    }
+
+    /** A title said beside a name: "sahab", "bhai", "صاحب", "بھائی", "साहब", "भाई", "ভাই" ([namedScreen]). */
+    private val NAME_TITLE_SET: Set<String> by lazy {
+        listOf("sahab", "sahib", "saab", "bhai", "ji", "صاحب", "بھائی", "جی", "साहब", "साहिब", "भाई", "जी", "সাহেব", "ভাই").map { norm(it) }.toSet()
+    }
+
+    /**
+     * A man of the book's page (9 Dec 2026, BC-881): his name (a title beside it may be said), "ka/ki", a page word and at most a
+     * "show"/"open" — "Dar ki screen", "ڈار کی سکرین", "डार की स्क्रीन दिखाओ", "Malik Riaz ka page kholo". The Roman opened his details,
+     * the Urdu without "dikhao" the day he pays and the Hindi his limit (the learnt sense's guesses). Every word of the name must be a
+     * whole word of a book name, or nothing is read here.
+     */
+    private fun namedScreen(clean: String, n: List<Name>): Ask? {
+        if (n.isEmpty()) return null
+        val w = words(clean)
+        if (w.size > 8) return null
+        val at = w.indexOfFirst { it in SCREEN_SET || it in SHOP_SET }
+        if (at < 2 || w[at - 1] !in OF_SET) return null
+        if (!w.drop(at + 1).all { it in SHOW_PAGE_SET }) return null
+        val said = w.subList(0, at - 1).filter { it !in NAME_TITLE_SET }
+        if (said.isEmpty() || !said.all { wholeNameWord(it, n) }) return null
+        // Only the men every said word names whole ("Dar" is Ahmad Dar and Bilal Dar, not Darakhshan Bibi, whose name only begins so).
+        val found = partiesOf(n, said, clean)
+        val ids = found.filter { id -> n.firstOrNull { it.id == id }?.let { nm -> said.all { wholeNameWord(it, listOf(nm)) } } == true }
+            .ifEmpty { found }
+        return if (ids.isEmpty()) null else Ask.Person(ids, Facet.DETAILS)
+    }
+
+    /** "By": "ne", "نے", "ने" — the man who gave ([paidByNamed]). */
+    private val BY_HIM_SET: Set<String> by lazy { listOf("ne", "nay", "نے", "ने").map { norm(it) }.toSet() }
+
+    /**
+     * What a man of the book gave, asked (9 Dec 2026, BC-884): "Malik ne kitne diye", "Company Wala ne kitne diye", "مالک نے کتنے دیے",
+     * "Ali ne kitne diye", "Dar ne kitne diye" answered the shop's whole collected figure ([Ask.Collected]), as if it were his, while
+     * "Ali Raza ne kitne diye" opened Ali Raza. When the reading is the collected figure and every word before "ne" is a whole word of
+     * a book name (a title beside it may be said), it is his account — one man, or the choice of those the name fits.
+     */
+    private fun paidByNamed(clean: String, made: Ask, n: List<Name>): Ask? {
+        if (n.isEmpty()) return null
+        val collected = made is Ask.Collected || (made is Ask.Guessed && made.ask is Ask.Collected)
+        if (!collected) return null
+        val w = words(clean)
+        val at = w.indexOfFirst { it in BY_HIM_SET }
+        if (at < 1) return null
+        val said = w.subList(0, at).filter { it !in NAME_TITLE_SET }
+        if (said.isEmpty() || !said.all { wholeNameWord(it, n) }) return null
+        val found = partiesOf(n, said, clean)
+        val ids = found.filter { id -> n.firstOrNull { it.id == id }?.let { nm -> said.all { wholeNameWord(it, listOf(nm)) } } == true }
+            .ifEmpty { found }
+        return if (ids.isEmpty()) null else Ask.Parties(ids)
+    }
+
+    /** "Who": "kaun", "kon", "who", "کون", "कौन", "কে", "من" — a question of who owns ([ownerPlainlyAsked]). */
+    private val WHO_OWNS_SET: Set<String> by lazy {
+        listOf("kaun", "kon", "koun", "kaon", "who", "کون", "कौन", "কে", "من").map { norm(it) }.toSet()
+    }
+
+    /** The owner's word glued after "of": "ka", "ke", "ki", "کا", "کے", "کی", "का", "के", "की", "এর" ([ownerPlainlyAsked]). */
+    private val OF_SET: Set<String> by lazy { listOf("ka", "ke", "ki", "کا", "کے", "کی", "का", "के", "की", "এর").map { norm(it) }.toSet() }
+
+    /** "Owner", "owners" in English: "shop owner", "app owner", "owner of the shop" ([ownerPlainlyAsked]). */
+    private val OWNER_EN_SET: Set<String> by lazy { listOf("owner", "owners").map { norm(it) }.toSet() }
+
+    /**
+     * Whether the words plainly ask who owns the app or the shop (9 Dec 2026, BC-878): a "who"/"whose" ("kaun", "kis", "who", "کون",
+     * "کس", "कौन", "किस"), or the app, "you", the shop or a company BEFORE the owner word, tied by "ka/ke/ki" ("dukan ka malik", "aap
+     * ki company ka malik", "دکان کا مالک", "दुकान का मालिक") or in English ("shop owner", "owner of the shop"). "Malik ki dukan",
+     * "Malik ka store", "Malik app", "Malik ki app" have the owner word first: they name a man of the book.
+     */
+    private fun ownerPlainlyAsked(w: List<String>): Boolean {
+        if (w.any { it in WHO_OWNS_SET || it in WHOSE_SET }) return true
+        val thing = APP_OR_YOU_SET + SHOP_SET + COMPANY_SET
+        for (i in w.indices) {
+            if (w[i] !in thing) continue
+            if (i + 2 < w.size && w[i + 1] in OF_SET && w[i + 2] in OWNER_ONE_SET) return true
+            if (i + 1 < w.size && w[i + 1] in OWNER_EN_SET) return true
+        }
+        for (i in 0 until w.size - 1) if (w[i] in OWNER_EN_SET && w[i + 1] == "of" && w.drop(i + 2).any { it in thing }) return true
+        return false
+    }
+
     /** "For me", "you": the words around "what can you do" that ask nothing of the book ([abilitiesAsked]). */
     private val FOR_ME_SET: Set<String> by lazy {
         listOf("mere", "meray", "mery", "liye", "liay", "lie", "leye", "for", "me", "mujhe", "hamare", "humare", "hamaray", "aap", "ap",
@@ -804,7 +936,18 @@ object Hudhud {
     }
 
     /** "Some", "anything": "kuch", "کچھ", "कुछ", "kuchh" — no question when said alone ([understand], BC-875). */
-    private val SOME_SET: Set<String> by lazy { listOf("kuch", "kuchh", "kuchch", "kuj", "کچھ", "کج", "कुछ").map { norm(it) }.toSet() }
+    private val SOME_SET: Set<String> by lazy {
+        listOf("kuch", "kuchh", "kuchch", "kuj", "کچھ", "کج", "कुछ", "কিছু", "কিছুই", "شيء", "هیچ", "هیچی", "چیزی").map { norm(it) }.toSet()
+    }
+
+    /**
+     * "Not", "also", "any": the words "kuch" goes with when it still asks nothing (9 Dec 2026, BC-880) — "kuch nahi" (nothing) was the
+     * unpaid figure, "kuch bhi" (anything) his abilities, "কিছু না" the low stock; "nahi", "bhi", "نہیں", "بھی", "नहीं", "भी", "না", "ও", "لا".
+     */
+    private val SOME_WITH_SET: Set<String> by lazy {
+        listOf("nahi", "nahin", "nai", "nahi", "na", "bhi", "bi", "b", "aur", "or", "nothing", "anything", "نہیں", "نہ", "بھی", "اور", "नहीं",
+            "नही", "ना", "न", "भी", "और", "না", "নেই", "ও", "আর", "لا", "أي", "نه", "هم").map { norm(it) }.toSet()
+    }
 
     private val ABILITIES_WORDS: Set<String> by lazy { ABILITIES.flatMap { words(it) }.toSet() }
 
@@ -3932,7 +4075,9 @@ object Hudhud {
                 who.size == 1 && onlyNames(heard, names, who.first()) -> ruled
                 // What a man of the book can do ("Kuchi Khan kya kar sakta hai", "Ali kya kar sakta hai"; 9 Dec 2026, BC-875): asked of him,
                 // not of Hudhud — his account, never the static list of Hudhud's abilities the sense learnt from "kya kar sakte".
-                ruled is Ask.Parties && top.label == "abilities" -> ruled
+                // Said TO him ("Malik kya kar sakte ho", "Malik aap kya kar sakte ho", "مالک کیا کر سکتے ہو"), or politely plural with only
+                // a one-word name ("Malik kya kar sakte hain"): Hudhud's abilities, the "Malik" a calling or a guess (BC-879).
+                ruled is Ask.Parties && top.label == "abilities" && askedOfHim(heard, names, ruled.ids) -> ruled
                 top.label in TALK && p >= SENSE_CERTAIN -> theirs() ?: ruled
                 !sure && top.label in NO_SLOT && p >= SENSE_CERTAIN -> theirs() ?: ruled
                 else -> ruled
@@ -4517,7 +4662,7 @@ object Hudhud {
         callMeName(heard)?.let { return Ask.CallMe(it) }
         // The text size or the theme (14 Nov 2026, the tiers the owner approved): "font bara karo", "dark mode", "theme badlo".
         // A strict reader like the note's — a sentence with any word it does not know is read as before.
-        HudhudLook.read(heard) { it in VOCATIVE_SET }?.let { return Ask.Look(it) }
+        HudhudLook.read(heard, calling = { it in VOCATIVE_SET }, named = { wholeNameWord(it, names) })?.let { return Ask.Look(it) }
         talk(said, whole = true, names, goods)?.let { return it }
         // Only a calling and nothing asked (13 Nov 2026, the owner: "bhai jaan" opened a customer called "...Bhai"):
         // he answers to being called — "ji, haazir hoon" — and looks for nobody.
@@ -7804,7 +7949,22 @@ object Hudhud {
         // plain words as well, because the ending's letter can be the name's own ("বশীর" is Bashir, not "বশী" and an ending).
         val stemmed = left.filter { !foldBlocked(it, names) }.map { bengaliStem(it) }
         // The start of a phone said with the name ("Adnan Qasim 0300 ka number", D68, BC-746) tells two of one name apart here too.
-        return resolveNames(names, stemmed, left, HudhudQualifier.phoneStarts(said.joinToString(" ")))
+        val found = resolveNames(names, stemmed, left, HudhudQualifier.phoneStarts(said.joinToString(" ")))
+        return heldByLittleWord(found, said, names)
+    }
+
+    /**
+     * A name the book holds with a little word in it, said whole (9 Dec 2026, BC-883): "Kuch Bibi ka number" searched only "Bibi" (the
+     * search sets "kuch" aside, BC-872) and offered every Bibi of the book. Of several found, only those whose every name word the
+     * sentence says, one of them a word the search set aside, are kept — it narrows, never widens; nobody so: the choice as before.
+     */
+    private fun heldByLittleWord(found: List<Long>, said: List<String>, names: List<Name>): List<Long> {
+        if (found.size < 2 || said.none { it in STOP_SET }) return found
+        val byId = names.associateBy { it.id }
+        val whole = found.filter { id ->
+            byId[id]?.let { nm -> nameWords(nm.name).let { nw -> nw.size >= 2 && nw.all { it in said } && nw.any { it in STOP_SET } } } == true
+        }
+        return whole.ifEmpty { found }
     }
 
     /**
