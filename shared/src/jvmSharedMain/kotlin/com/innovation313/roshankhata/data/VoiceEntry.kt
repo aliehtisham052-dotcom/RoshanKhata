@@ -293,7 +293,7 @@ object VoiceEntry {
         // screen's microphone as on Hudhud's. A word of a name the book holds is never a month ("June Traders").
         val nameWords = knownNames.flatMap { n -> n.split(' ').map { VoiceQuestion.normalise(it) } }.toSet()
         val isName: (String) -> Boolean = { it in nameWords }
-        val text = normalise(VoiceQuestion.withoutDate(spoken, isName))
+        val text = normalise(VoiceQuestion.withoutDate(withoutInvisible(spoken), isName))
         val lang = language?.lowercase().orEmpty()
         val persian = lang.startsWith("fa")
         // Indonesian writes thousands with a dot: "5.000" is five thousand (21 Oct).
@@ -1256,7 +1256,7 @@ object VoiceEntry {
         val lang = language?.lowercase().orEmpty()
         val dotGroups = lang.startsWith("id") || lang.startsWith("in")
         val t = withoutOtherNumbers(normalise(VoiceQuestion.withoutDate(spoken, isName)))
-        val rx = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else Regex("\\d[\\d,]*(\\.\\d+)?")
+        val rx = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else GROUPED_FIGURE
         val found = rx.findAll(t).toList()
         val out = ArrayList<Figure>()
         for ((i, m) in found.withIndex()) {
@@ -1288,7 +1288,7 @@ object VoiceEntry {
     }
 
     private fun findAmount(text: String, persian: Boolean = false, dotGroups: Boolean = false): Double? {
-        val figure = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else Regex("\\d[\\d,]*(\\.\\d+)?")
+        val figure = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else GROUPED_FIGURE
         figure.find(text)?.let { m ->
             val cleaned = if (dotGroups) m.value.replace(".", "").replace(',', '.') else m.value.replace(",", "")
             cleaned.toDoubleOrNull()?.let { digits ->
@@ -1555,6 +1555,21 @@ object VoiceEntry {
     }
 
     /** Whether [spoken] says money or goods went BACK ([BACK_WORDS]): "wapas", "واپس", "वापस", "ফেরত", "returned" (BC-896's exchange). */
+    /** [s] with the invisible spaces (U+200B, U+2060, U+FEFF) taken out between digits and made a space elsewhere (BC-916). */
+    internal fun withoutInvisible(s: String): String {
+        if (s.none { it == '\u200B' || it == '\u2060' || it == '\uFEFF' }) return s
+        return s.replace(INVISIBLE_IN_FIGURE, "").replace(INVISIBLE, " ")
+    }
+
+    private val INVISIBLE_IN_FIGURE = Regex("(?<=\\d)[\u200B\u2060\uFEFF]+(?=\\d)")
+    /**
+     * A figure with its grouping commas (10 Dec 2026, BC-916): only groups of two or three digits after the first ("25,000",
+     * "1,50,000"); "1,2,3,…,30" is thirty figures, never one of 50 digits (it read 1.2e50).
+     */
+    private val GROUPED_FIGURE = Regex("\\d{1,3}(,\\d{2,3})+(?![\\d])(\\.\\d+)?|\\d+(\\.\\d+)?")
+
+    private val INVISIBLE = Regex("[\u200B\u2060\uFEFF]")
+
     internal fun saysBack(spoken: String): Boolean = tokenise(normalise(spoken)).any { it in BACK_WORDS }
 
     /** "Back": wapas, wapis, واپس, वापस, ফেরত, returned, refunded, and "return it" verbs (lautaye, लौटाए, لوٹائے) ([backSide]). */
