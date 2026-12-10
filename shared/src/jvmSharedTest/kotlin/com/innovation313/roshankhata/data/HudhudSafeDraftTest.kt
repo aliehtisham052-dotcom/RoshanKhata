@@ -255,4 +255,64 @@ class HudhudSafeDraftTest {
         // BC-897: a count or an hour beside the figure is no second amount.
         one("Usman ne 3 baje 500 diye", 500.0, false, usman)
     }
+
+    @Test fun `a figure corrected by another drafts nothing (BC-920)`() {
+        for (s in listOf("Usman ko 500 diye, nahi nahi 700 diye", "Usman ne 500 diye, nahi 700 diye", "Usman ne 500 diye sorry 700 diye",
+            "Usman ko 500 balke 700 diye", "Usman ko 500 matlab 700 diye", "Usman ko 500 ruko 700 diye", "उस्मान को 500 दिए, नहीं नहीं 700 दिए",
+            "عثمان کو ۵۰۰ دیے، نہیں نہیں ۷۰۰ دیے", "Usman paid 500, no wait, 700", "উসমানকে 500 টাকা দিলাম, না না 700")) nothing(s)
+        // The microphone's reading gives no amount either.
+        assertTrue(VoiceEntry.parse("Usman ko 500 diye, nahi nahi 700 diye", listOf("Usman")).amount == null)
+        assertTrue(VoiceEntry.parse("उस्मान को 500 दिए, नहीं 700 दिए", listOf("उस्मान")).amount == null)
+    }
+
+    @Test fun `a man's pronoun giving to a second man drafts nothing (BC-921)`() {
+        for (s in listOf("Usman ne 500 diye aur usne Jamal ko 300 diye", "Usman ne 500 diye phir usne Jamal ko 300 diye",
+            "उस्मान ने 500 दिए और उसने जमाल को 300 दिए", "عثمان نے 500 دیے اور اس نے جمال کو 300 دیے", "Usman gave 500 and he gave Jamal 300",
+            "উসমান 500 টাকা দিল আর সে জামালকে 300 টাকা দিল")) nothing(s)
+        assertTrue(VoiceEntry.parse("Usman ne 500 diye aur usne Jamal ko 300 diye", listOf("Usman", "Jamal")).amount == null)
+    }
+
+    @Test fun `a comma that groups no thousands gives no amount, a true grouping still reads (BC-923)`() {
+        for (s in listOf("Usman ko 25,0000 diye", "Usman ko 2,5000 diye", "Usman ko 1,5000 diye")) {
+            assertTrue(s, VoiceEntry.parse(s, listOf("Usman")).amount == null)
+            nothing(s)
+        }
+        for ((s, v) in listOf("Usman ko 1,25,000 diye" to 125000.0, "Usman ko 25,000 diye" to 25000.0, "عثمان کو ۲۵،۰۰۰ دیے" to 25000.0,
+            "عثمان کو ۲۵٬۰۰۰ دیے" to 25000.0, "Usman ne 3000, baqi 2000" to 3000.0)) {
+            assertEquals(s, v, VoiceEntry.parse(s, listOf("Usman", "عثمان")).amount!!, 0.0)
+        }
+    }
+
+    @Test fun `he got it is no side on the microphone either (BC-924)`() {
+        for (s in listOf("Jamal ko 500 mile", "जमाल को 2000 मिले", "جمال کو 2000 ملے")) assertTrue(s, VoiceEntry.parse(s, listOf("Jamal")).isGiven == null)
+        assertEquals(false, VoiceEntry.parse("Jamal se 500 mile", listOf("Jamal")).isGiven)
+        assertEquals(true, VoiceEntry.parse("Jamal ko 700 wapas mile", listOf("Jamal")).isGiven)
+    }
+
+    @Test fun `one man for, instead of or on behalf of another drafts nothing (BC-922)`() {
+        for (s in listOf("Farhan Usman ki taraf se 700 de gaya", "Farhan Usman ki jagah 700 de gaya", "Farhan Usman ke badle 700 de gaya",
+            "Farhan paid 700 on behalf of Usman", "फरहान उस्मान की तरफ से 700 दे गया", "فرحان عثمان کی جگہ 700 دے گیا")) nothing(s, book + Hudhud.Name(40, "फरहान") + Hudhud.Name(41, "فرحان"))
+    }
+
+    @Test fun `the chips never draft and a long sentence gets none (BC-919)`() {
+        val long = (1..60).joinToString(" ") { "Usman ne 500 diye aur" }
+        val t0 = System.nanoTime()
+        assertTrue(Hudhud.suggest(long, book, emptyList(), null, emptyList()).isEmpty())
+        assertTrue((System.nanoTime() - t0) / 1_000_000 < 2000)
+        for (s in listOf("company ko 5000 diye aur Jamal se 300 liye", "Usman ko 500 diye aur Jamal se 300 liye", "Usman ne 500 diye")) {
+            val chips = Hudhud.suggest(s, book, emptyList(), null, emptyList())
+            assertTrue("[$s] $chips", chips.none { it is Ask.Entry || it is Ask.Entries || (it is Ask.Guessed && (it.ask is Ask.Entry || it.ask is Ask.Entries)) })
+        }
+        // A grouped figure of Urdu digits counts once toward the cap.
+        assertFalse(Hudhud.understand("عثمان کو ۱٬۲۵٬۰۰۰ دیے", book, emptyList()) == Ask.Unknown)
+    }
+
+    @Test fun `a man's kin doing it drafts nothing (BC-925)`() {
+        for (s in listOf("Usman ke bete ne 900 diye", "Usman ke bhai ko 900 diye", "Usman ka beta 400 le gaya", "Naseem ne 700 diye aur uske bhai ne Usman ko 200 diye",
+            "उस्मान के बेटे ने 900 दिए", "عثمان کے بھائی کو 900 دیے", "Usman's son paid 900", "উসমানের ছেলে 900 টাকা দিল")) nothing(s)
+        // A name with a kin word in it stays the man ("Saleem Bhai").
+        val saleem = book + Hudhud.Name(50, "Saleem Bhai")
+        val d = drafts(read("Saleem Bhai ko 900 diye", saleem))
+        assertEquals(listOf(Triple(900.0, true, listOf(50L))), d)
+    }
 }

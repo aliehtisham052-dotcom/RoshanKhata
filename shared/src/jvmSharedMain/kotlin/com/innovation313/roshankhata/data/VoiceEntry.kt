@@ -300,10 +300,15 @@ object VoiceEntry {
         val dotGroups = lang.startsWith("id") || lang.startsWith("in")
         val question = asksAboutMoney(spoken)
         val cheque = !question && saysCheque(spoken)
+        // The Khata screen's microphone drafts from this reading with no gate of Hudhud's (10 Dec 2026, BC-924, the review's M2): a
+        // figure corrected by another ("500 diye, nahi nahi 700 diye") or a second doer's money said after it ("…aur usne Bilal ko 300
+        // diye") gives no amount; "X ko 500 mile" (he GOT 500: the shop gave) gives no side.
+        val tw = tokenise(text)
+        val unsure = correctedOrSecondDoer(tw)
         return Parsed(
             partyName = findParty(text, knownNames),
-            amount = if (question) null else findAmount(withoutOtherNumbers(text), persian, dotGroups),
-            isGiven = findDirection(text),
+            amount = if (question || unsure) null else findAmount(withoutOtherNumbers(text), persian, dotGroups),
+            isGiven = if (heGot(tw)) null else findDirection(text),
             day = VoiceQuestion.entryDay(spoken, isName),
             question = question,
             cheque = cheque
@@ -329,6 +334,39 @@ object VoiceEntry {
         for (i in w.indices) if (w[i] in ROMAN_KYA && (i == 0 || w[i - 1] !in KIYA_NOUNS)) return true
         return raw.trimStart().startsWith("how much ")
     }
+
+    /** Words that correct the figure just said ([correctedOrSecondDoer], BC-924). */
+    private val CORRECTING = setOf("nahi", "nahin", "nai", "nhi", "no", "not", "wait", "sorry", "balke", "balki", "matlab", "yani", "yaani",
+        "ruko", "galat", "ghalat", "actually", "rather", "नहीं", "नही", "बल्कि", "मतलब", "यानी", "रुको", "गलत", "نہیں", "بلکہ", "مطلب", "یعنی",
+        "رکو", "غلط", "না", "নয়", "বরং", "মানে", "ভুল")
+
+    /** A man's pronoun as a doer, said after the first figure ([correctedOrSecondDoer]): usne, us ne, उसने, اس نے, he, she, সে. */
+    private val THIRD_DOERS = setOf("usne", "usnay", "unhone", "उसने", "उन्होंने", "اسنے", "he", "she", "they", "সে", "তিনি")
+    private val THIRD_BEFORE_NE = setOf("us", "un", "اس", "ان", "उस", "उन")
+    private val NE_WORDS = setOf("ne", "nay", "نے", "ने")
+
+    /** Whether two figures stand with a correction between them or a man's pronoun doing after the first (BC-924). */
+    private fun correctedOrSecondDoer(w: List<String>): Boolean {
+        val figs = w.indices.filter { i -> w[i].any { it.isDigit() } }
+        if (figs.size < 2) return false
+        val between = (figs.first() + 1 until figs.last())
+        if (between.any { w[it] in CORRECTING }) return true
+        // A man's pronoun giving TO somebody named after it ("usne Bilal ko 300 diye", "and he gave Bilal 300"); "usne 300 diye" is the
+        // first man's own payment and stays.
+        return (figs.first() + 1 until w.size).any { i ->
+            val pronoun = w[i] in THIRD_DOERS || (w[i] in THIRD_BEFORE_NE && w.getOrNull(i + 1) in NE_WORDS)
+            pronoun && ((i + 1 until w.size).any { k -> w[k] in KO_WORDS } || (w.getOrNull(i + 1) in setOf("gave", "paid", "sent") &&
+                w.getOrNull(i + 2)?.let { x -> x !in setOf("me", "us", "back", "it", "the", "a") && x.none { it.isDigit() } } == true))
+        }
+    }
+
+    /** "X ko 500 mile" with no "se", "mujhe" or "wapas": he got it — the shop gave, the reading says the shop got (BC-924). */
+    private fun heGot(w: List<String>): Boolean =
+        w.any { it in KO_WORDS } && w.any { it in GOT_WORDS } && w.none { it in FROM_WORDS || it in ME_WORDS || it in BACK_WORDS }
+
+    private val KO_WORDS = setOf("ko", "کو", "को")
+    private val GOT_WORDS = setOf("mile", "mila", "mili", "मिले", "मिला", "मिली", "ملے", "ملا", "ملی")
+    private val ME_WORDS = setOf("mujhe", "hamein", "humein", "mujhko", "مجھے", "ہمیں", "मुझे", "हमें")
 
     /** Roman spellings of the yes/no "kya" that are also "kiya" (did) ([asksAboutMoney]). */
     private val ROMAN_KYA = setOf("kya", "kyaa", "kia")
@@ -377,8 +415,10 @@ object VoiceEntry {
                 else -> EASTERN_DIGITS[ch] ?: ch
             }
         )
-        return sb.toString()
+        return URDU_COMMA_IN_FIGURE.replace(sb, ",")
     }
+
+    private val URDU_COMMA_IN_FIGURE = Regex("(?<=\\d)\u060C(?=\\d)")
 
     /**
      * The figures of [text] that are no amount of money, blanked out before an amount is looked for (Marhala 1, 25 Nov 2026):
@@ -1278,6 +1318,7 @@ object VoiceEntry {
 
     /** The value of the digits [m] found in [text], with a scale joined to it or said after it ([findAmount]'s own reading). */
     private fun figureValue(text: String, m: MatchResult, dotGroups: Boolean): Double? {
+        if (!dotGroups && !wellGrouped(m.value)) return null
         val cleaned = if (dotGroups) m.value.replace(".", "").replace(',', '.') else m.value.replace(",", "")
         val digits = cleaned.toDoubleOrNull() ?: return null
         val rest = text.substring(m.range.last + 1)
@@ -1290,6 +1331,9 @@ object VoiceEntry {
     private fun findAmount(text: String, persian: Boolean = false, dotGroups: Boolean = false): Double? {
         val figure = if (dotGroups) Regex("\\d{1,3}(\\.\\d{3})+(,\\d+)?|\\d+(,\\d+)?") else GROUPED_FIGURE
         figure.find(text)?.let { m ->
+            // A figure whose commas group no thousands ("25,0000", "2,5000", "1,2,3"): which sum was meant, nothing says — no amount
+            // (10 Dec 2026, BC-923, the review's C3: round 3's grouping cut "25,0000" to 25).
+            if (!dotGroups && !wellGrouped(m.value)) return null
             val cleaned = if (dotGroups) m.value.replace(".", "").replace(',', '.') else m.value.replace(",", "")
             cleaned.toDoubleOrNull()?.let { digits ->
                 // "5k", "2lac": a scale joined to the figure, then a non-letter or the end.
@@ -1566,7 +1610,16 @@ object VoiceEntry {
      * A figure with its grouping commas (10 Dec 2026, BC-916): only groups of two or three digits after the first ("25,000",
      * "1,50,000"); "1,2,3,…,30" is thirty figures, never one of 50 digits (it read 1.2e50).
      */
-    private val GROUPED_FIGURE = Regex("\\d{1,3}(,\\d{2,3})+(?![\\d])(\\.\\d+)?|\\d+(\\.\\d+)?")
+    private val GROUPED_FIGURE = Regex("\\d[\\d,]*(\\.\\d+)?")
+
+    /** Whether a run of digits and commas groups as money is written ([GROUPED_FIGURE], BC-923): no comma, or groups of two or three
+     *  digits after a first of one to three ("25,000", "1,25,000"); a comma closing the run ("3000,") is a mark, not a group. */
+    internal fun wellGrouped(run: String): Boolean {
+        val v = run.trimEnd(',').substringBefore('.')
+        return ',' !in v || WELL_GROUPED.matches(v)
+    }
+
+    private val WELL_GROUPED = Regex("\\d{1,3}(,\\d{2,3})+")
 
     private val INVISIBLE = Regex("[\u200B\u2060\uFEFF]")
 

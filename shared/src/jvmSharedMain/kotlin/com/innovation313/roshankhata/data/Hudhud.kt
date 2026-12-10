@@ -998,6 +998,8 @@ object Hudhud {
     /** The most words a sentence may have for the full readers (BC-915): past it, nothing is read and nothing drafted. */
     internal const val MOST_WORDS = 40
 
+    private val FIGURE_RUN: Regex by lazy { Regex("\\p{Nd}+(?:[,\u066C\u060C]\\p{Nd}{2,3})*") }
+
     /** The most figures (runs of digits) a sentence may carry for the full readers (BC-915). */
     internal const val MOST_FIGURES = 8
 
@@ -1010,7 +1012,8 @@ object Hudhud {
         var inWord = false
         for (c in heard) { val sp = c.isWhitespace() || c == ','; if (!sp && !inWord) count++; inWord = !sp }
         if (count > MOST_WORDS) return true
-        return Regex("\\d+").findAll(heard).count() > MOST_FIGURES
+        // Digits of every script; a grouped figure ("1,25,000", "۱٬۲۵٬۰۰۰") is one.
+        return FIGURE_RUN.findAll(heard).count() > MOST_FIGURES
     }
 
     /**
@@ -1023,9 +1026,10 @@ object Hudhud {
      *      mistake word beside a second figure or a second man: [AboutTopic.ENTRY_CHANGE];
      *  (d) money not moved: a wish or a condition past ("diye hote to", "deta to acha hota"), money still to come or to send ("aane wale
      *      hain", "bhejne hain", "dene the"): his account;
-     *  (a)(b) several entries: only when every clause has one doer kind (the shop, or men named with "ne", not both, no "he/usne/wo"
-     *      later), no money given back, no background said in the past perfect ("diye the", "दिए थे"), no bill or balance word, no
-     *      figure left over, and no entry left without its man while another has one;
+     *  (a)(b) several entries: only with no background said in the past perfect ("diye the", "दिए थे"), no figure left over beyond a
+     *      balance, no entry left without its man while another has one, every man found by a word of his own, no bill or total figure
+     *      from a clause without a verb, no "wo … gaya" giving back, and no man's pronoun giving to a second man named ("usne Bilal ko",
+     *      "he gave Bilal"); a correction word between two figures ("500 diye, nahi 700") drafts nothing at all;
      *  (c) one entry: not for a man only mentioned ("Kamran ko salam kehna, Bilal ne 500 diye"), not with two men named apart ("Bilal
      *      paid 500 for Kamran"), not for money given back with a past background or no doer at all ("Kamran ko 500 diye the, aaj wapas
      *      kar diye"), not a balance said with no verb ("Kamran ka balance 2000 hai"), and with two figures only on a side a doer says.
@@ -1051,6 +1055,12 @@ object Hudhud {
         if (mistake && (figures >= 2 || namedSets(clean, n).size >= 2 || has(j, OUGHT_PHRASES))) return Ask.About(AboutTopic.ENTRY_CHANGE)
         // (d) money not moved, said of the one figure (with two, each figure's own clause is weighed by [manyFigures]'s roles).
         if (figures <= 1 && (has(j, NOT_MOVED_PHRASES) || has(j, OUGHT_PHRASES))) return held()
+        // A man's kin doing it ("Usman ke bete ne 900 diye", "Kamran ka beta 400 le gaya", "uske bhai ne Usman ko 200 diye", "Usman's
+        // son paid", 10 Dec 2026, BC-925, the review of a860477): his account or the kin's own — whose, no word says.
+        if (kinDoes(w)) return held()
+        // A correction said between two figures ("Kamran ko 500 diye, nahi nahi 700 diye", "500 नहीं 700", "500 wait 700", 10 Dec 2026,
+        // BC-920, the review's C1): which figure is meant, no reader may guess — nothing drafted, his account opens.
+        if (correctedBetween(w)) return held()
         val back = VoiceEntry.saysBack(clean) || has(j, MONEY_CAME_BACK)
         // The past perfect of money moving ("diye the", "दिए थे", "دیے تھے", "had paid"): a "was" of a balance ("14000 tha", "कुल 8000 थे")
         // or English "the" is none.
@@ -1058,7 +1068,6 @@ object Hudhud {
             ((w[i - 1] in DIRECTION_SET || w[i - 1] in MORE_VERBS) && w[i - 1] !in ENGLISH_GIVE_VERBS && w[i - 1] !in ENGLISH_TAKE)) } ||
             w.indices.any { i -> w[i] == "had" && w.getOrNull(i + 1).let { it != null && (it in ENGLISH_GIVE_VERBS || it in ENGLISH_TAKE) } }
         if (inner is Ask.Entries) {
-            val kinds = doerKinds(w, clean, n)
             val emptyBeside = inner.entries.any { it.ids.isEmpty() } && inner.entries.any { it.ids.isNotEmpty() }
             // Each man of the entries said with his mark ("Kamran ko … aur Zubair ne …"): a man the reader found in another word
             // ("10 tareekh" read as Tariq) is no man of an entry.
@@ -1077,7 +1086,13 @@ object Hudhud {
             // "…, wo 300 lauta gaya", "वो 200 लौटा गया": a third man's giving back, whose side the readers take for the shop's.
             val firstFigure = w.indexOfFirst { x -> x.any { it.isDigit() } }
             val woGone = firstFigure >= 0 && w.drop(firstFigure + 1).let { r -> r.any { it in WO_SET } && r.any { it in GONE_WORDS } }
-            val unsafe = past || leftOver || emptyBeside || unmarked || billOnly || woGone
+            // A man's pronoun giving to a second man named ("Kamran ne 500 diye aur usne Bilal ko 300 diye", "…and he gave Bilal 300",
+            // BC-921, the review's C2): money between two others — the second half's side is no side of the shop's.
+            val pronounToMan = w.indices.firstOrNull { i -> w[i] in OTHER_DOERS || (w[i] in OTHER_BEFORE_NE && w.getOrNull(i + 1) in NE_MARKS) }
+                ?.let { at -> w.indices.any { i -> i > at && (w[i] in KO_MARKS && wholeNameWord(w[i - 1], n) || caseEnded(w[i], n)) } } == true
+            val englishThird = w.indices.any { i -> w[i] in setOf("he", "she", "they") && w.getOrNull(i + 1) in ENGLISH_GIVE_VERBS &&
+                w.getOrNull(i + 2)?.let { x -> wholeNameWord(x, n) } == true }
+            val unsafe = past || leftOver || emptyBeside || unmarked || billOnly || woGone || pronounToMan || englishThird
             return if (unsafe) held() else made
         }
         // One entry (or the side asked of one figure).
@@ -1088,6 +1103,9 @@ object Hudhud {
         val apart = namedSets(clean, n).filter { set -> !plainUnmarked(w, set, n) &&
             !(staffWords.isNotEmpty() && w.filter { x -> n.any { it.id in set && wholeNameWord(x, listOf(it)) } }.all { it in staffWords }) }.map { set -> set.filter { it !in mentioned } }.filter { it.isNotEmpty() }
         if (apart.size >= 2 && apart.indices.any { a -> (a + 1 until apart.size).any { b -> apart[a].none { it in apart[b] } } }) return held()
+        // One man said for, instead of or on behalf of another ("Farhan Kamran ki taraf se 700 de gaya", "…ki jagah", "ke badle", "on
+        // behalf of", BC-922, the review's M3): two men even when the readers put them in one run or one choice.
+        if (has(j, BEHALF_PHRASES) && (ids.size >= 2 || named.size >= 2 || namedSets(clean, n).size >= 2)) return held()
         // Money given back over a background said in the past perfect, with no man's own doing said ("Kamran ko 500 diye the, aaj
         // wapas kar diye": whose return?), or with no doer at all ("Kamran wapas aaya aur 500 diye").
         if (back && past && w.none { it in NE_MARKS || it in OTHER_DOERS } && !w.indices.any { i -> w[i] in OTHER_BEFORE_NE && w.getOrNull(i + 1) in NE_MARKS }) return held()
@@ -1188,8 +1206,8 @@ object Hudhud {
             w[i] in INDIC_PLAIN_WORDS)) && plainNameIds(w[i], n)?.isNotEmpty() == true }
     }
 
-    private val WRITE_ORDERS = listOf("likho", "likh do", "likh lo", "likh den", "লেখো", "লিখো", "লিখে রাখো", "लिखो", "लिख दो", "लिख लो",
-        "لکھو", "لکھ دو", "لکھ لو", "write", "daal do", "dal do", "jama karo", "চড়াও")
+    private val WRITE_ORDERS: List<String> by lazy { listOf("likho", "likh do", "likh lo", "likh den", "লেখো", "লিখো", "লিখে রাখো", "लिखो", "लिख दो", "लिख लो",
+        "لکھو", "لکھ دو", "لکھ لو", "write", "daal do", "dal do", "jama karo", "চড়াও") }
     private val DRAWER_WORDS: Set<String> by lazy {
         listOf("galla", "galle", "gallay", "gulla", "gale", "drawer", "till", "गल्ला", "गल्ले", "گلہ", "گلے", "গল্লা", "ড্রয়ার").map { norm(it) }.toSet()
     }
@@ -1200,21 +1218,6 @@ object Hudhud {
         return said.figures.count { f ->
             f.value > 0.0 && f.value !in VoiceQuestion.spanFigures(f.clause) && words(f.tail).firstOrNull() !in NOT_A_SUM_AFTER
         }
-    }
-
-    /** The kinds of doer said ([safeDraft]): the shop ("maine", "I"), a man by pronoun ("usne", "he"), a man named with "ne". */
-    private fun doerKinds(w: List<String>, clean: String, n: List<Name>): Set<Int> {
-        val out = HashSet<Int>()
-        for (i in w.indices) {
-            val x = w[i]
-            val next = w.getOrNull(i + 1)
-            when {
-                x in SELF_DOERS || (x in SELF_BEFORE_NE && next in NE_MARKS) -> out += 0
-                x in OTHER_DOERS || (x in OTHER_BEFORE_NE && next in NE_MARKS) -> out += 1
-                next in NE_MARKS && x !in SELF_BEFORE_NE && x !in OTHER_BEFORE_NE -> out += 2
-            }
-        }
-        return out
     }
 
     /** A pronoun doer said after the first figure ("…500 diye, usne 200 diye", "…and he gave me 300", "wo 300 lauta gaya"). */
@@ -1245,12 +1248,52 @@ object Hudhud {
     private val CAME_WORDS: Set<String> by lazy {
         listOf("aaya", "aya", "aayi", "ayi", "aaye", "aye", "आया", "आई", "आए", "آیا", "آئی", "آئے", "came", "এসে", "এলো").map { norm(it) }.toSet()
     }
+    /** For, instead of, on behalf of another man ([safeDraft], BC-922). */
+    private val BEHALF_PHRASES: List<String> by lazy { listOf("ki taraf se", "ki taraf say", "ki taraf", "ki jagah", "ki jaga", "ke badle", "ke badlay", "ki bajaye",
+        "ki bajae", "ke bajaye", "ke liye", "ke liay", "on behalf", "behalf of", "instead of", "in place of", "for him", "की तरफ से", "की तरफ़ से",
+        "की जगह", "के बदले", "की बजाय", "के लिए", "کی طرف سے", "کی جگہ", "کے بدلے", "کی بجائے", "کے لیے", "কের হয়ে", "এর হয়ে", "হয়ে", "এর বদলে",
+        "এর জায়গায়", "এর জন্য") }
+
+    /** Kin said after "ke/ka/ki", "uske/uska", "'s" or Bengali "-er" ([kinDoes], BC-925). */
+    private val KIN_WORDS: Set<String> by lazy {
+        listOf("beta", "bete", "beti", "betay", "bhai", "bhaai", "behen", "bahen", "walid", "abba", "ammi", "biwi", "begum", "shohar", "chacha",
+            "mama", "bhatija", "bhanja", "dost", "naukar", "munshi", "son", "daughter", "brother", "sister", "father", "mother", "wife", "husband",
+            "uncle", "nephew", "friend", "servant", "बेटा", "बेटे", "बेटी", "भाई", "बहन", "पिता", "माँ", "मां", "बीवी", "पत्नी", "पति", "चाचा", "दोस्त",
+            "نوکر", "بیٹا", "بیٹے", "بیٹی", "بھائی", "بہن", "والد", "ابا", "امی", "بیوی", "شوہر", "چچا", "دوست", "ছেলে", "মেয়ে", "ভাই", "বোন", "বাবা",
+            "মা", "স্ত্রী", "বউ", "স্বামী", "চাচা", "বন্ধু").map { norm(it) }.toSet()
+    }
+    private val OF_KIN_BEFORE: Set<String> by lazy {
+        listOf("ke", "ka", "ki", "uske", "uska", "uski", "iske", "iska", "unke", "unka", "his", "her", "کے", "کا", "کی", "اسکے", "اسکا", "के", "का",
+            "की", "उसके", "उसका").map { norm(it) }.toSet()
+    }
+
+    /** Whether a man's kin is the one said (BC-925): "X ke bete", "uske bhai", "X's son", Bengali "X-এর ছেলে". */
+    private fun kinDoes(w: List<String>): Boolean = w.indices.any { i ->
+        w[i] in KIN_WORDS && i > 0 && (w[i - 1] in OF_KIN_BEFORE || w[i - 1] == "s" || w[i - 1].endsWith("'s") || w[i - 1].endsWith("’s") ||
+            w[i - 1].let { it.length > 2 && (it.endsWith(norm("ের")) || it.endsWith(norm("এর"))) })
+    }
+
+    /** Words that take back or correct what was just said ([correctedBetween], BC-920). */
+    private val CORRECTION_WORDS: Set<String> by lazy {
+        listOf("nahi", "nahin", "nai", "nahee", "nhi", "na", "no", "not", "nope", "wait", "sorry", "balke", "balki", "bulki", "matlab", "yani",
+            "yaani", "ruko", "ruk", "ruken", "galat", "ghalat", "galti", "actually", "rather", "correction", "i mean", "नहीं", "नही", "ना",
+            "बल्कि", "मतलब", "यानी", "रुको", "रुकिए", "गलत", "सॉरी", "نہیں", "نئیں", "نہ", "بلکہ", "مطلب", "یعنی", "رکو", "رکیں", "غلط", "سوری",
+            "না", "নয়", "নাহ", "বরং", "মানে", "দাঁড়াও", "ভুল", "সরি").map { norm(it) }.toSet()
+    }
+
+    /** Whether a correction word stands between two figures of money ([safeDraft], BC-920): "500 diye, nahi nahi 700 diye". */
+    private fun correctedBetween(w: List<String>): Boolean {
+        val figs = w.indices.filter { i -> w[i].any { it.isDigit() } && w.getOrNull(i + 1) !in NOT_A_SUM_AFTER }
+        if (figs.size < 2) return false
+        return (figs.first() + 1 until figs.last()).any { i -> w[i] in CORRECTION_WORDS } ||
+            has(w.subList(figs.first() + 1, figs.last()).joinToString(" "), listOf("i mean", "matlab ke"))
+    }
+
     private val KO_MARKS: Set<String> by lazy { listOf("ko", "کو", "को").map { norm(it) }.toSet() }
     private val SELF_DOERS: Set<String> by lazy {
         listOf("maine", "mainne", "mene", "maene", "humne", "hamne", "مینے", "ہمنے", "मैंने", "मैने", "हमने", "i", "we", "আমি", "আমরা")
             .map { norm(it) }.toSet()
     }
-    private val SELF_BEFORE_NE: Set<String> by lazy { listOf("main", "mai", "hum", "ham", "میں", "ہم", "मैं", "हम").map { norm(it) }.toSet() }
     private val OTHER_DOERS: Set<String> by lazy {
         listOf("usne", "usnay", "isne", "unhone", "inhone", "اسنے", "उसने", "इसने", "उन्होंने", "इन्होंने", "he", "she", "they", "সে", "তিনি")
             .map { norm(it) }.toSet()
@@ -1265,25 +1308,25 @@ object Hudhud {
         listOf("bill", "total", "kul", "hisaab", "hisab", "balance", "baqi", "baki", "baaki", "bakaya", "baqaya", "remaining", "بل", "ٹوٹل",
             "کل", "حساب", "باقی", "بقایا", "बिल", "टोटल", "कुल", "हिसाब", "बाकी", "बकाया", "বিল", "মোট", "বাকি", "হিসাব").map { norm(it) }.toSet()
     }
-    private val MONEY_CAME_BACK = listOf("wapas aa", "wapas aaya", "wapas aaye", "wapas aa gaye", "वापस आ", "واپس آ")
-    private val NOT_MOVED_PHRASES = listOf("hote to", "hota to", "hoti to", "deta to", "deti to", "dete to", "dega to", "acha hota",
+    private val MONEY_CAME_BACK: List<String> by lazy { listOf("wapas aa", "wapas aaya", "wapas aaye", "wapas aa gaye", "वापस आ", "واپس آ") }
+    private val NOT_MOVED_PHRASES: List<String> by lazy { listOf("hote to", "hota to", "hoti to", "deta to", "deti to", "dete to", "dega to", "acha hota",
         "achha hota", "aane wale", "aane wali", "ane wale", "aane hain", "aane hai", "bhejne hain", "bhejne hai", "bhejna hai",
         "would have", "should have", "could have", "होते तो", "होता तो", "देता तो", "आने वाले", "आने हैं", "भेजने हैं", "भेजना है",
-        "ہوتے تو", "ہوتا تو", "دیتا تو", "آنے والے", "آنے ہیں", "بھیجنے ہیں", "بھیجنا ہے", "আসবে", "পাঠাতে হবে")
+        "ہوتے تو", "ہوتا تو", "دیتا تو", "آنے والے", "آنے ہیں", "بھیجنے ہیں", "بھیجنا ہے", "আসবে", "পাঠাতে হবে") }
     /** What ought to have been ([safeDraft]): "dene the", "dena tha", "देने थे", "دینے تھے", "should be". */
-    private val OUGHT_PHRASES = listOf("dene the", "dena tha", "dene tha", "deni thi", "lene the", "lena tha", "dene hain", "dene hai",
-        "lene hain", "देने थे", "देना था", "देने हैं", "लेने थे", "دینے تھے", "دینا تھا", "دینے ہیں", "لینے تھے", "দেওয়ার কথা")
+    private val OUGHT_PHRASES: List<String> by lazy { listOf("dene the", "dena tha", "dene tha", "deni thi", "lene the", "lena tha", "dene hain", "dene hai",
+        "lene hain", "देने थे", "देना था", "देने हैं", "लेने थे", "دینے تھے", "دینا تھا", "دینے ہیں", "لینے تھے", "দেওয়ার কথা") }
     private val CHANGE_STEMS: List<String> by lazy {
         listOf("badal", "badl", "change", "sahi", "theek", "thik", "correct", "edit", "exchange", "बदल", "सही", "ठीक", "بدل", "صحیح", "ٹھیک",
             "ঠিক", "বদল").map { norm(it) }
     }
-    private val CHANGE_PHRASES = listOf("karna hai", "karni hai", "karna he", "करना है", "करनी है", "کرنا ہے", "کرنی ہے")
-    private val CHANGE_ALWAYS = listOf("double likh", "do baar likh", "do dafa likh", "दो बार लिख", "دو بار لکھ", "galat side", "ghalat side",
+    private val CHANGE_PHRASES: List<String> by lazy { listOf("karna hai", "karni hai", "karna he", "करना है", "करनी है", "کرنا ہے", "کرنی ہے") }
+    private val CHANGE_ALWAYS: List<String> by lazy { listOf("double likh", "do baar likh", "do dafa likh", "दो बार लिख", "دو بار لکھ", "galat side", "ghalat side",
         "wrong side", "गलत साइड", "غلط سائیڈ", "by mistake", "samajh ke", "samajh kar", "समझ के", "समझ कर", "سمجھ کے", "سمجھ کر",
-        "mein chala gaya", "me chala gaya", "mein chali gayi", "में चला गया", "میں چلا گیا", "it was", "instead of")
-    private val WRITTEN_DONE = listOf("likh diye", "likh diya", "likh di", "likh dia", "likh dye", "darj kar diye", "darj kar diya",
+        "mein chala gaya", "me chala gaya", "mein chali gayi", "में चला गया", "میں چلا گیا", "it was", "instead of") }
+    private val WRITTEN_DONE: List<String> by lazy { listOf("likh diye", "likh diya", "likh di", "likh dia", "likh dye", "darj kar diye", "darj kar diya",
         "darj kar di", "darj kiye", "darj kiya", "likh liye", "likh liya", "लिख दिए", "लिख दिया", "लिख दी", "दर्ज कर दिए", "दर्ज कर दिया",
-        "दर्ज किए", "लिख लिए", "لکھ دیے", "لکھ دیا", "لکھ دی", "درج کر دیے", "درج کر دیا", "درج کیے", "لکھ لیے", "লিখে দিয়েছি", "লিখেছি")
+        "दर्ज किए", "लिख लिए", "لکھ دیے", "لکھ دیا", "لکھ دی", "درج کر دیے", "درج کر دیا", "درج کیے", "لکھ لیے", "লিখে দিয়েছি", "লিখেছি") }
     private val WRITTEN_WORDS: Set<String> by lazy {
         listOf("likha", "likhe", "likhi", "लिखा", "लिखे", "लिखी", "لکھا", "لکھے", "لکھی", "entered", "wrote", "written", "recorded", "posted")
             .map { norm(it) }.toSet()
@@ -2082,9 +2125,9 @@ object Hudhud {
     /** [sideMarked] for the tests that hold its "to", "me" and "gaya" rules (BC-908). */
     internal fun sideMarkedForTest(text: String, names: List<Name>): Boolean = sideMarked(norm(text), asRead(names))
 
-    private val ENGLISH_ME: Set<String> = setOf("me", "us")
-    private val ENGLISH_TAKE: Set<String> = setOf("got", "received", "took", "borrowed", "lent", "brought", "the")
-    private val ENGLISH_GIVE_VERBS: Set<String> = setOf("paid", "gave", "sent", "lent", "returned", "refunded", "give", "pay", "owes", "owe")
+    private val ENGLISH_ME: Set<String> by lazy { setOf("me", "us") }
+    private val ENGLISH_TAKE: Set<String> by lazy { setOf("got", "received", "took", "borrowed", "lent", "brought", "the") }
+    private val ENGLISH_GIVE_VERBS: Set<String> by lazy { setOf("paid", "gave", "sent", "lent", "returned", "refunded", "give", "pay", "owes", "owe") }
 
     /** "Gaya", "gayi", "gaye" in each script ([sideMarked]). */
     private val GONE_WORDS: Set<String> by lazy {
@@ -5326,13 +5369,16 @@ object Hudhud {
         suggestRead(heard, asRead(names), topics, language, asRead(goods), skip)
 
     private fun suggestRead(heard: String, names: List<Name>, topics: List<Topic>, language: String?, goods: List<Name>, skip: Ask?): List<Ask> {
+        // (10 Dec 2026, BC-919, the review of a860477's M1) The chips are drafts too: a sentence too long to read gets none (680 words
+        // took 27 s here), and no chip opens an entry or entries — the safe gate ([safeDraft]) stands only in front of [understand].
+        if (tooLong(heard)) return emptyList()
         if (!HudhudSense.ready) return closest(heard)
         val skipLabel = skip?.let { labelOf(if (it is Ask.Guessed) it.ask else it) }
         val out = LinkedHashSet<Ask>()
         for (g in HudhudSense.rank(heard, top = 8)) {
             if (g.label == skipLabel || g.score < SUGGEST_FLOOR) continue
             val a = askFor(g.label, heard, names, topics, language, goods) ?: continue
-            if (a is Ask.NeedName || a is Ask.Entry) continue
+            if (a is Ask.NeedName || opensEntry(a)) continue
             out += a
             if (out.size == MAX_SUGGEST) break
         }
@@ -8628,8 +8674,8 @@ object Hudhud {
     }
 
     /** What "baqi" may be said of besides the till ([drawerAsked]): the market, credit, a sale. */
-    private val NOT_THE_TILL = listOf("bazaar", "bazar", "market", "udhaar", "udhar", "udhaar", "credit", "sale", "sales", "sail", "bikri",
-        "بازار", "مارکیٹ", "ادھار", "سیل", "بکری", "बाज़ार", "बाजार", "उधार", "सेल", "बिक्री", "বাজার", "বাকি বিক্রি", "বিক্রি", "ধার")
+    private val NOT_THE_TILL: List<String> by lazy { listOf("bazaar", "bazar", "market", "udhaar", "udhar", "udhaar", "credit", "sale", "sales", "sail", "bikri",
+        "بازار", "مارکیٹ", "ادھار", "سیل", "بکری", "बाज़ार", "बाजार", "उधार", "सेल", "बिक्री", "বাজার", "বাকি বিক্রি", "বিক্রি", "ধার") }
 
     /** The till itself (not "naqd"/"cash", which a sales figure says too: "is mahine naqd sale kitni") ([drawerAsked]). */
     private val DRAWER_STRONG = listOf("galla", "gala", "galle", "gallay", "galley", "galy", "drawer", "in the till", "the till", "cash in hand",
