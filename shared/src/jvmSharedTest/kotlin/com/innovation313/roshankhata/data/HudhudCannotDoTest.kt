@@ -17,8 +17,8 @@ class HudhudCannotDoTest {
 
     /** Many customers, several of whose names sound like the sentence's little words (Kuchi, Mir, Kiya, Liaqat, Sakti, Nahin). */
     private val book = ("Kamran Traders,Kuchi Khan,Mir Hassan,Sakhi Muhammad,Kiani Sahib,Liaqat Ali,Apa Jee,Nahid Akhtar,Karim Bakhsh," +
-        "Sikandar Hayat,Meera Bibi,Sakti Ram,Nahin Das,Kar Ali,Kiya Ram,Mirza Baig,Ali Raza,Sajid Mehmood,Javed Iqbal,Nasir Ali," +
-        "Imran Khan,Shahid Butt,Arif Hussain,Zahid Rana,Khalid Mahmood,Tanveer Ahmad,Waqas Ali,Naveed Akhtar,Asif Riaz,Kashif Raza," +
+        "Sikandar Hayat,Meera Bibi,Sakti Ram,Nahin Das,Kar Ali,Kiya Ram,Mirza Baig,Ali Raza,Sajid Mehmood,Javed Gondal,Nasir Ali," +
+        "Imran Khokhar,Shahid Butt,Arif Hussain,Zahid Rana,Khalid Mahmood,Tanveer Ahmad,Waqas Ali,Naveed Akhtar,Asif Riaz,Kashif Raza," +
         "سکندر علی,لیاقت علی,میر حسن,کچھی خان,سکینہ بی بی,کرم دین")
         .split(',').mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
 

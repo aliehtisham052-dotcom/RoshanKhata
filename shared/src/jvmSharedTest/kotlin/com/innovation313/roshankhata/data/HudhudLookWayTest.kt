@@ -20,7 +20,7 @@ class HudhudLookWayTest {
 
     private val names = listOf(
         Hudhud.Name(1, "Ali Raza"), Hudhud.Name(2, "علی رضا"), Hudhud.Name(6, "Bashir Ahmad"), Hudhud.Name(7, "Malik Store"),
-        Hudhud.Name(8, "আলী"), Hudhud.Name(10, "Imran Khan")
+        Hudhud.Name(8, "আলী"), Hudhud.Name(10, "Imran Khokhar")
     )
 
     /** A book with customers whose own names hold the look words. */

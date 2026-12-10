@@ -20,7 +20,7 @@ class HudhudNoteWayTest {
 
     private val names = listOf(
         Hudhud.Name(1, "Ali Raza"), Hudhud.Name(2, "علی رضا"), Hudhud.Name(6, "Bashir Ahmad"), Hudhud.Name(7, "Malik Store"),
-        Hudhud.Name(8, "আলী"), Hudhud.Name(10, "Imran Khan")
+        Hudhud.Name(8, "আলী"), Hudhud.Name(10, "Imran Khokhar")
     )
 
     /** A book with customers whose own names hold the word. */
@@ -44,7 +44,7 @@ class HudhudNoteWayTest {
             "Bashir ka note", "Bashir Ahmad ka note", "Bashir ka niji note dikhao", "Bashir's private note", "private note of Bashir",
             "what is the note for Bashir", "بشیر کا نجی نوٹ", "Hudhud Bashir ka note batao", "bhai jaan Bashir ka note bata do"
         )) assertEquals(q, person(6, Facet.NOTE), read(q))
-        assertEquals(person(10, Facet.NOTE), read("Imran Khan ka note"))
+        assertEquals(person(10, Facet.NOTE), read("Imran Khokhar ka note"))
         assertEquals(person(7, Facet.NOTE), read("Malik Store ka note"))
         assertEquals(person(1, Facet.NOTE), read("Ali Raza ka note"))
         assertEquals(person(2, Facet.NOTE), read("علی رضا کا نوٹ"))

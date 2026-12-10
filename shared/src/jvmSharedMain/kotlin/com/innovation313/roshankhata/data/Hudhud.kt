@@ -1065,8 +1065,22 @@ object Hudhud {
         // Money waived (BC-928) and a balance beside a promise or denial (BC-929) are held where the amount is read: VoiceEntry.parse
         // (saysWaived) and VoiceQuestion.promiseOnly, which every reader asks. A second copy here changed no reading of any probe or test
         // (round 5c, two mutants), so none is kept: a guard no test can reach hides which one holds (BC-898's L1).
-        // A figure split by a space ("Rafiq ko 12 00 diye": 12, or 1200?, round 5c): no amount can be trusted.
-        if (VoiceEntry.spaceSplitFigure(clean)) return held()
+        // A balance left, become or grown with no money moving ("Tahir ka 1000 reh gaya", "ho gaya", "chadh gaya", "रह गया", "رہ گیا", 10 Dec
+        // 2026, round 5d, BC-929): no entry. And a figure beside a promise or denial ("Tahir 1000 le gaya, wo nahi dega") takes its side
+        // from its OWN clause only: the promise's "dega" read the whole sentence as the shop getting. A side the clause does not say
+        // the same way drafts nothing.
+        val moneyClauses = VoiceQuestion.moneyClauses(clean).filter { c -> c.any { it.isDigit() } }
+        if (moneyClauses.isNotEmpty() && moneyClauses.all { !VoiceQuestion.movesMoney(it) && VoiceQuestion.balanceCompound(it) }) return held()
+        if (inner is Ask.Entry && moneyClauses.size == 1 && VoiceQuestion.moneyClauses(clean).any { c -> c.none { it.isDigit() } &&
+                VoiceQuestion.notAMove(c) } &&
+            (VoiceEntry.parse(moneyClauses[0], emptyList(), language).isGiven ?: VoiceQuestion.goneSide(moneyClauses[0])) != inner.isGiven) return held()
+        // "Kamran ke 1000 mil gaye" (his 1000 were received: the shop GOT) was drafted as the shop giving (round 5d): "mil" is getting;
+        // a giving the clause's own words do not say is no draft.
+        if (inner is Ask.Entry && inner.isGiven && w.any { it in MIL_WORDS && !wholeNameWord(it, n) } && w.none { it in FROM_ME } &&
+            VoiceEntry.parse(clean, emptyList(), language).isGiven != true)
+            return held()
+        // A figure split by a space ("Rafiq ko 12 00 diye") is held in VoiceEntry.parse (spaceSplitFigure); the copy that stood here changed
+        // no test when removed (round 5d mutant), so it went.
         // A correction said between two figures ("Kamran ko 500 diye, nahi nahi 700 diye", "500 नहीं 700", "500 wait 700", 10 Dec 2026,
         // BC-920, the review's C1): which figure is meant, no reader may guess — nothing drafted, his account opens.
         if (correctedBetween(w)) return held()
@@ -1255,6 +1269,15 @@ object Hudhud {
     private fun writtenDone(w: List<String>, j: String): Boolean = has(j, WRITTEN_DONE) ||
         w.any { it in WRITTEN_WORDS }
 
+    /** "From me" ("Kamran ko 500 mil gaye mujhse": he got it from the shop, round 5d). */
+    private val FROM_ME: Set<String> by lazy {
+        listOf("mujhse", "mujhsay", "humse", "hamse", "mujh", "hum", "मुझसे", "हमसे", "मुझ", "مجھ", "مجھسے", "ہمسے", "ہم").map { norm(it) }.toSet()
+    }
+
+    /** "Mil" and its forms ([safeDraft], round 5d). */
+    private val MIL_WORDS: Set<String> by lazy {
+        listOf("mil", "mile", "mila", "mili", "मिल", "मिले", "मिला", "मिली", "مل", "ملے", "ملا", "ملی").map { norm(it) }.toSet()
+    }
     private val GOT_WORDS: Set<String> by lazy { listOf("mile", "mila", "mili", "मिले", "मिला", "मिली", "ملے", "ملا", "ملی").map { norm(it) }.toSet() }
     private val FROM_MARKS: Set<String> by lazy { listOf("se", "say", "سے", "से", "from").map { norm(it) }.toSet() }
     private val ME_WORDS: Set<String> by lazy { listOf("mujhe", "hamein", "humein", "mujhko", "مجھے", "ہمیں", "मुझे", "हमें").map { norm(it) }.toSet() }
@@ -3183,7 +3206,7 @@ object Hudhud {
      * A staff member's pay said with an amount (D62, 4 Dec 2026, BC-704): "Waseem ko 5000 tankhwah di" drafted a CUSTOMER entry with no
      * customer — every customer offered for a staff salary. Staff pay is written on the Staff screen only; Hudhud writes nothing, so
      * what was paid to him is shown ([RecordFacet.STAFF_PAID]) and no form opens. Only with a pay word and a staff name the caller
-     * gave; a staff name also a customer's ("Javed" and "Javed Iqbal") is the staff member when pay is said (D62).
+     * gave; a staff name also a customer's ("Javed" and "Javed Gondal") is the staff member when pay is said (D62).
      */
     private fun staffPayStatement(clean: String, n: List<Name>, st: List<Name>): Ask? {
         if (st.isEmpty()) return null
@@ -3194,7 +3217,7 @@ object Hudhud {
         if (said.none { it in STAFF_PAID_VERBS }) return null
         val staffWords = said.filter { knownName(it, st) }
         if (staffWords.isEmpty()) return null
-        // The staff word's OWN name said in full as a customer's ("Javed Iqbal ko 5000 tankhwah ke diye") is his khata, as before; a
+        // The staff word's OWN name said in full as a customer's ("Javed Gondal ko 5000 tankhwah ke diye") is his khata, as before; a
         // different customer named beside it ("... aur Ali Raza ko 3000 diye") does not make the staff pay a khata entry (M1, BC-719).
         if (fullCustomerOf(said, staffWords, n)) return null
         val ids = resolveNames(st, staffWords, staffWords)

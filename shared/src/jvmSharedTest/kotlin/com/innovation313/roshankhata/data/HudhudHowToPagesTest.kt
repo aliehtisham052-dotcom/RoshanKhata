@@ -29,7 +29,7 @@ class HudhudHowToPagesTest {
 
     init { HudhudSense.use(HudhudModelTest.shippedModel()) }
 
-    private val people = listOf("Ali Raza", "Bashir Ahmad", "Imran Khan").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
+    private val people = listOf("Ali Raza", "Bashir Ahmad", "Imran Khokhar").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
     private val goods = listOf("Urea", "DAP", "Sugar").mapIndexed { i, n -> Hudhud.Name(100L + i, n) }
 
     /** The pages as the phone hands them to Hudhud, for each app language, read once. */

@@ -18,7 +18,7 @@ class HudhudAppOwnerTest {
     init { HudhudSense.use(HudhudModelTest.shippedModel()) }
 
     private val book = listOf("Dar", "Malik", "Malik Zaheer", "Company Wala", "Kuchi Khan", "Darakhshan Bibi", "Ahmad Dar", "Kamran Traders",
-        "Ali Raza", "Sajid Mehmood", "Javed Iqbal", "Fahad Malik", "ملک ظہیر", "Usman Ghani").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
+        "Ali Raza", "Sajid Mehmood", "Javed Gondal", "Fahad Malik", "ملک ظہیر", "Usman Ghani").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
 
     private val companyOnly = listOf("Company Wala", "Ali Raza", "Kamran Traders").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
 

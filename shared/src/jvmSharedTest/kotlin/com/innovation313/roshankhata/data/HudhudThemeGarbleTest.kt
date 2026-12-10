@@ -19,7 +19,7 @@ class HudhudThemeGarbleTest {
     init { HudhudSense.use(HudhudModelTest.shippedModel()) }
 
     private val book = listOf("Dar", "Malik", "Malik Zaheer", "Company Wala", "Kuchi Khan", "Darakhshan Bibi", "Ahmad Dar", "Kamran Traders",
-        "Ali Raza", "Sajid Mehmood", "Javed Iqbal", "Nasir Ali", "Imran Khan", "Shahid Butt", "Arif Hussain", "Zahid Rana", "Fahad Malik",
+        "Ali Raza", "Sajid Mehmood", "Javed Gondal", "Nasir Ali", "Imran Khokhar", "Shahid Butt", "Arif Hussain", "Zahid Rana", "Fahad Malik",
         "Tanveer Ahmad", "Waqas Ali", "Naveed Akhtar", "ڈار", "Lite Khan").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
 
     private fun read(s: String, names: List<Hudhud.Name> = book): Ask =

@@ -45,7 +45,7 @@ Every name and sentence below is invented (lesson 80, D46.3); no Owner Set sente
 - **BC-704 (CRIT, wrong entry type, found while working).** "Waseem ko 5000 tankhwah di" (a staff member's pay with an amount) drafted
   a CUSTOMER khata entry with no customer — every customer offered. Now `Hudhud.staffPayStatement`: a pay word (tankhwah, salary, pagaar,
   تنخواہ, तनख़्वाह; never "advance", which customers also take) and a staff name the caller gave, no customer named in full → his payments
-  are shown (STAFF_PAID), nothing drafted. "Javed" on the staff list and "Javed Iqbal" a customer: pay said → the staff member (D62).
+  are shown (STAFF_PAID), nothing drafted. "Javed" on the staff list and "Javed Gondal" a customer: pay said → the staff member (D62).
 - **BC-701 (MED, D63).** "yeh cheque valid hai" was "whose details?"; "Ali Raza ka cheque valid hai / kab tak chalega" listed his
   cheques without validity; "kis tareeqe ka cheque hai" the pending list. New `Ask.Cheque(VALID|KIND, ids)` (`Hudhud.chequeAsked`): a
   cheque word with a word of validity or of kind; the man named, else the one the turn before named when the sentence points ("is ka

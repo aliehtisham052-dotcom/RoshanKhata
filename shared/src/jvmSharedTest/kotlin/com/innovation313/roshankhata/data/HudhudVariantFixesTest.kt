@@ -15,7 +15,7 @@ class HudhudVariantFixesTest {
 
     init { HudhudSense.use(HudhudModelTest.shippedModel()) }
 
-    private val names = listOf(Hudhud.Name(1, "Ali Raza"), Hudhud.Name(2, "Javed Iqbal"))
+    private val names = listOf(Hudhud.Name(1, "Ali Raza"), Hudhud.Name(2, "Javed Gondal"))
     private fun read(s: String): Ask = Hudhud.understand(s, names, emptyList(), null, emptyList(), null, emptyList())
     private fun plain(a: Ask): Ask = (a as? Ask.Guessed)?.ask ?: a
 
@@ -31,7 +31,7 @@ class HudhudVariantFixesTest {
     }
 
     @Test fun `cancelling or moving an entry is told where and never opens an entry`() {
-        for (s in listOf("Aaj ki 500 ki entry cancel kar do", "Is entry ko Ali Raza se Javed Iqbal ke khate mein move kar do",
+        for (s in listOf("Aaj ki 500 ki entry cancel kar do", "Is entry ko Ali Raza se Javed Gondal ke khate mein move kar do",
             "Bhaijaan meherbani karke aaj ki 500 rupay wali entry Ali Raza ke khate se move kar dein"))
             assertEquals(s, Ask.About(AboutTopic.ENTRY_CHANGE), plain(read(s)))
         for (s in listOf("Ali Raza ko 500 diye", "Ali Raza ki entry dikhao")) assertNotEquals(s, Ask.About(AboutTopic.ENTRY_CHANGE), plain(read(s)))

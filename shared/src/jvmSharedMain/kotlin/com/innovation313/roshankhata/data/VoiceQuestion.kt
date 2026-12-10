@@ -784,17 +784,66 @@ object VoiceQuestion {
         return saysNoMove && withFigure.all { notAMove(it) || !movesMoney(it) }
     }
 
-    /** Whether [clause] carries a verb of money moving ([VoiceEntry.directionWords]: diye, liye, mile, paid, gave, दिए, دیے, দিয়েছে…). */
-    internal fun movesMoney(clause: String): Boolean = normalise(Digits.toLatin(clause)).split(' ').any { it in MOVE_VERBS }
+    /**
+     * Whether [clause] carries a verb of money moving ([VoiceEntry.directionWords]: diye, liye, mile, paid, gave, दिए, دیے, দিয়েছে…, and
+     * jama, wasool). "Gaya"/"gayi"/"gaye" (and गया, گیا, গেল) is movement only after "le", "de", "aa", "mil" ("le gaya", "de gaya",
+     * "aa gaye", "mil gaye"), never after "reh", "rah", "ho", "chadh", "bach", "nikal", "kat", "ban", "baqi" (10 Dec 2026, round 5d,
+     * BC-929): "Tahir ka 1000 reh gaya" is a balance left, "ho gaya" a balance become, "chadh gaya" a debt grown — none is money that moved.
+     */
+    internal fun movesMoney(clause: String): Boolean {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        return w.indices.any { i -> w[i] in MOVE_VERBS || (w[i] in GONE_AUX && i > 0 && w[i - 1] in MOVE_BEFORE_GONE) }
+    }
+
+    /** Whether [clause] says a balance left, become or grown ("reh gaya", "ho gaya", "chadh gaya", "रह गया", "رہ گیا", round 5d). */
+    internal fun balanceCompound(clause: String): Boolean {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        return w.indices.any { i -> w[i] in GONE_AUX && i > 0 && w[i - 1] in BALANCE_BEFORE_GONE }
+    }
 
     private val MOVE_VERBS: Set<String> by lazy {
+        val aux = setOf("de", "le", "dee", "back") + listOf("दे", "ले", "دے", "لے").map { normalise(it) }
         (VoiceEntry.directionWords() + listOf("jama", "wasool", "wusool", "deposited", "received", "جمع", "जमा", "জমা", "দিল", "দিলো",
-            "দিলেন", "দিয়েছেন", "de", "le", "दे", "ले", "دے", "لے", "gaya", "gayi", "gaye", "गया", "गई", "گیا", "گئی", "গেল"))
-            .flatMap { normalise(it).split(' ') }.filter { it.isNotEmpty() && it != "back" }.toSet()
+            "দিলেন", "দিয়েছেন"))
+            .flatMap { normalise(it).split(' ') }.filter { it.isNotEmpty() && it !in aux }.toSet()
+    }
+
+    /**
+     * The side a clause's "de gaya" / "le gaya" says (round 5d): he came and GAVE ("de gaya", "दे गया", "دے گیا", "দিয়ে গেল": the shop got,
+     * false) or TOOK ("le gaya", "ले गया", "لے گیا", "নিয়ে গেল": the shop gave, true); null when the clause has neither.
+     */
+    internal fun goneSide(clause: String): Boolean? {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        for (i in 1 until w.size) if (w[i] in GONE_AUX) {
+            if (w[i - 1] in GAVE_BEFORE_GONE) return false
+            if (w[i - 1] in TOOK_BEFORE_GONE) return true
+        }
+        return null
+    }
+
+    private val GAVE_BEFORE_GONE: Set<String> by lazy { listOf("de", "दे", "دے", "দিয়ে").map { normalise(it) }.toSet() }
+    private val TOOK_BEFORE_GONE: Set<String> by lazy { listOf("le", "ले", "لے", "নিয়ে").map { normalise(it) }.toSet() }
+
+    /** "Gaya" and its forms ([movesMoney], [balanceCompound]). */
+    private val GONE_AUX: Set<String> by lazy {
+        listOf("gaya", "gayi", "gai", "gaye", "gae", "gya", "gyi", "gye", "गया", "गई", "गयी", "गए", "गये", "گیا", "گئی", "گئے", "گیے",
+            "গেল", "গেলো", "গেছে", "গিয়েছে").map { normalise(it) }.toSet()
+    }
+
+    /** Before "gaya": money taken, given, come or got ([movesMoney]). */
+    private val MOVE_BEFORE_GONE: Set<String> by lazy {
+        listOf("le", "de", "aa", "a", "mil", "ले", "दे", "आ", "मिल", "لے", "دے", "آ", "مل", "নিয়ে", "দিয়ে", "এসে").map { normalise(it) }.toSet()
+    }
+
+    /** Before "gaya": a balance left, become, grown, saved, gone out or cut ([balanceCompound]). */
+    private val BALANCE_BEFORE_GONE: Set<String> by lazy {
+        listOf("reh", "rah", "re", "ho", "hogaya", "chadh", "chad", "charh", "chadd", "bach", "bache", "nikal", "kat", "ban", "baqi", "baki",
+            "ruk", "रह", "हो", "चढ़", "चढ", "बच", "निकल", "कट", "बन", "रुक", "رہ", "ہو", "چڑھ", "چڑہ", "بچ", "نکل", "کٹ", "بن", "رک",
+            "থেকে", "হয়ে", "রয়ে", "বেঁচে", "উঠে").map { normalise(it) }.toSet()
     }
 
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
-    private fun notAMove(clause: String): Boolean =
+    internal fun notAMove(clause: String): Boolean =
         saysCondition(clause) || saysFuture(clause) || moneyNotMoved(clause) || saysGuess(clause)
 
     /**

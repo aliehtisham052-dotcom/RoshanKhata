@@ -18,7 +18,7 @@ class HudhudWaveThreeTest {
     init { HudhudSense.use(HudhudModelTest.shippedModel()) }
 
     private val names = listOf(Hudhud.Name(1, "Ali Raza"), Hudhud.Name(2, "Bashir Ahmad"), Hudhud.Name(3, "Nasir Traders"),
-        Hudhud.Name(4, "Javed Iqbal"), Hudhud.Name(5, "Waseem Akhtar"), Hudhud.Name(6, "Rafique Ahmed"))
+        Hudhud.Name(4, "Javed Gondal"), Hudhud.Name(5, "Waseem Akhtar"), Hudhud.Name(6, "Rafique Ahmed"))
     private val goods = listOf(Hudhud.Name(100, "Urea"), Hudhud.Name(101, "DAP"), Hudhud.Name(102, "Sulphur"))
     private val staff = listOf(Hudhud.Name(500, "Waseem"), Hudhud.Name(501, "Javed"))
 
