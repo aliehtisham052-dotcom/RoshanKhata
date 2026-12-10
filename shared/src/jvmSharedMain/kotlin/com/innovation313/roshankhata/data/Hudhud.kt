@@ -1092,7 +1092,11 @@ object Hudhud {
                 ?.let { at -> w.indices.any { i -> i > at && (w[i] in KO_MARKS && wholeNameWord(w[i - 1], n) || caseEnded(w[i], n)) } } == true
             val englishThird = w.indices.any { i -> w[i] in setOf("he", "she", "they") && w.getOrNull(i + 1) in ENGLISH_GIVE_VERBS &&
                 w.getOrNull(i + 2)?.let { x -> wholeNameWord(x, n) } == true }
-            val unsafe = past || leftOver || emptyBeside || unmarked || billOnly || woGone || pronounToMan || englishThird
+            // One man, one way, two figures with no word joining them ("Bilal ne 1200 diye, 1300 diye", "Bilal paid 1200, paid 1300",
+            // 10 Dec 2026, round 5, BC-920): a figure said again over the first, or a second payment — no word says which; "500 diye aur
+            // 300 diye" (aur, phir, and, then, और, اور, আর) stays two.
+            val repeated = repeatedUnjoined(inner.entries, w)
+            val unsafe = past || leftOver || emptyBeside || unmarked || billOnly || woGone || pronounToMan || englishThird || repeated
             return if (unsafe) held() else made
         }
         // One entry (or the side asked of one figure).
@@ -1252,7 +1256,9 @@ object Hudhud {
     private val BEHALF_PHRASES: List<String> by lazy { listOf("ki taraf se", "ki taraf say", "ki taraf", "ki jagah", "ki jaga", "ke badle", "ke badlay", "ki bajaye",
         "ki bajae", "ke bajaye", "ke liye", "ke liay", "on behalf", "behalf of", "instead of", "in place of", "for him", "की तरफ से", "की तरफ़ से",
         "की जगह", "के बदले", "की बजाय", "के लिए", "کی طرف سے", "کی جگہ", "کے بدلے", "کی بجائے", "کے لیے", "কের হয়ে", "এর হয়ে", "হয়ে", "এর বদলে",
-        "এর জায়গায়", "এর জন্য") }
+        "এর জায়গায়", "এর জন্য",
+        // The Bengali "-er" glued to the man ("কামরানের বদলে", round 5): the postposition alone.
+        "বদলে", "জায়গায়", "পক্ষে") }
 
     /** Kin said after "ke/ka/ki", "uske/uska", "'s" or Bengali "-er" ([kinDoes], BC-925). */
     private val KIN_WORDS: Set<String> by lazy {
@@ -1278,15 +1284,43 @@ object Hudhud {
         listOf("nahi", "nahin", "nai", "nahee", "nhi", "na", "no", "not", "nope", "wait", "sorry", "balke", "balki", "bulki", "matlab", "yani",
             "yaani", "ruko", "ruk", "ruken", "galat", "ghalat", "galti", "actually", "rather", "correction", "i mean", "नहीं", "नही", "ना",
             "बल्कि", "मतलब", "यानी", "रुको", "रुकिए", "गलत", "सॉरी", "نہیں", "نئیں", "نہ", "بلکہ", "مطلب", "یعنی", "رکو", "رکیں", "غلط", "سوری",
-            "না", "নয়", "নাহ", "বরং", "মানে", "দাঁড়াও", "ভুল", "সরি").map { norm(it) }.toSet()
+            "না", "নয়", "নাহ", "বরং", "মানে", "দাঁড়াও", "ভুল", "সরি",
+            // An apology or a pause that takes the figure back (10 Dec 2026, round 5): "maaf karna", "माफ़ करना", "معاف کیجئے", "দুঃখিত".
+            "maaf", "maafi", "muaf", "muaaf", "maf", "pardon", "oops", "sori", "माफ़", "माफ", "माफी", "माफ़ी", "क्षमा", "معاف", "معافی",
+            "দুঃখিত", "মাফ", "ক্ষমা").map { norm(it) }.toSet()
     }
+
+    /** Words that join a second figure to the first as a second entry ([repeatedUnjoined]): aur, phir, and, then, और, اور, আর. */
+    private val JOINING_WORDS: Set<String> by lazy {
+        listOf("aur", "or", "aor", "ar", "phir", "fir", "phr", "and", "then", "also", "plus", "bhi", "baad", "next", "اور", "پھر", "بھی", "بعد",
+            "और", "फिर", "भी", "बाद", "আর", "এবং", "তারপর", "ও", "আরও", "পরে").map { norm(it) }.toSet()
+    }
+
+    /**
+     * Whether several entries are one man's, all one way (or a later one with no word of its own: "…, paid 1300"), with no
+     * [JOINING_WORDS] between the first figure and the last ([safeDraft], round 5).
+     */
+    private fun repeatedUnjoined(entries: List<Ask.Entry>, w: List<String>): Boolean {
+        if (entries.size < 2) return false
+        val sets = entries.map { it.ids }.distinct()
+        if (sets.size != 1 || sets[0].size != 1) return false
+        if (entries.map { it.isGiven }.distinct().size != 1 && entries.drop(1).none { it.nameWords.isEmpty() }) return false
+        val figs = w.indices.filter { i -> w[i].any { it.isDigit() } && w.getOrNull(i + 1) !in NOT_A_SUM_AFTER }
+        if (figs.size < 2) return false
+        return (figs.first() + 1 until figs.last()).none { i -> w[i] in JOINING_WORDS }
+    }
+
+    /** Pauses and take-backs said in more than one word between two figures ([correctedBetween], BC-920, round 5). */
+    private val CORRECTION_PHRASES: List<String> by lazy { listOf("i mean", "matlab ke", "ek minute", "ek min", "ek mint", "ek second", "ek sec",
+        "ek sekand", "one minute", "one second", "one sec", "hold on", "my bad", "scratch that", "एक मिनट", "एक सेकंड", "एक सेकेंड", "ایک منٹ",
+        "ایک سیکنڈ", "এক মিনিট", "এক সেকেন্ড") }
 
     /** Whether a correction word stands between two figures of money ([safeDraft], BC-920): "500 diye, nahi nahi 700 diye". */
     private fun correctedBetween(w: List<String>): Boolean {
         val figs = w.indices.filter { i -> w[i].any { it.isDigit() } && w.getOrNull(i + 1) !in NOT_A_SUM_AFTER }
         if (figs.size < 2) return false
         return (figs.first() + 1 until figs.last()).any { i -> w[i] in CORRECTION_WORDS } ||
-            has(w.subList(figs.first() + 1, figs.last()).joinToString(" "), listOf("i mean", "matlab ke"))
+            has(w.subList(figs.first() + 1, figs.last()).joinToString(" "), CORRECTION_PHRASES)
     }
 
     private val KO_MARKS: Set<String> by lazy { listOf("ko", "کو", "को").map { norm(it) }.toSet() }

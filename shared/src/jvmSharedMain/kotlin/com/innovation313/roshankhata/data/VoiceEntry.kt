@@ -340,6 +340,18 @@ object VoiceEntry {
         "ruko", "galat", "ghalat", "actually", "rather", "नहीं", "नही", "बल्कि", "मतलब", "यानी", "रुको", "गलत", "نہیں", "بلکہ", "مطلب", "یعنی",
         "رکو", "غلط", "না", "নয়", "বরং", "মানে", "ভুল")
 
+    /** The gate's shorter words and the apologies (10 Dec 2026, round 5): "Bilal paid 1200, nope, 1300", "माफ़ करना" ([CORRECTING]). */
+    private val CORRECTING_MORE: Set<String> by lazy { listOf("nope", "correction", "ruk", "ruken", "sori", "সরি", "সরি", "सॉरी", "سوری", "رکیں", "रुकिए", "দাঁড়াও", "নাহ",
+        "maaf", "maafi", "muaf", "muaaf", "maf", "pardon", "oops", "माफ़", "माफ", "माफी", "माफ़ी", "क्षमा", "معاف", "معافی", "দুঃখিত", "মাফ", "ক্ষমা")
+        .flatMap { tokenise(normalise(it)) }.toSet() }
+
+    /** Pauses and take-backs of more than one word between two figures ([correctedOrSecondDoer], round 5). */
+    private val CORRECTING_PHRASES: List<List<String>> by lazy {
+        listOf("i mean", "matlab ke", "ek minute", "ek min", "ek mint", "ek second", "ek sec", "ek sekand", "one minute", "one second",
+            "one sec", "hold on", "my bad", "scratch that", "एक मिनट", "एक सेकंड", "एक सेकेंड", "ایک منٹ", "ایک سیکنڈ", "এক মিনিট", "এক সেকেন্ড")
+            .map { tokenise(normalise(it)) }
+    }
+
     /** A man's pronoun as a doer, said after the first figure ([correctedOrSecondDoer]): usne, us ne, उसने, اس نے, he, she, সে. */
     private val THIRD_DOERS = setOf("usne", "usnay", "unhone", "उसने", "उन्होंने", "اسنے", "he", "she", "they", "সে", "তিনি")
     private val THIRD_BEFORE_NE = setOf("us", "un", "اس", "ان", "उस", "उन")
@@ -350,7 +362,8 @@ object VoiceEntry {
         val figs = w.indices.filter { i -> w[i].any { it.isDigit() } }
         if (figs.size < 2) return false
         val between = (figs.first() + 1 until figs.last())
-        if (between.any { w[it] in CORRECTING }) return true
+        if (between.any { w[it] in CORRECTING || w[it] in CORRECTING_MORE }) return true
+        if (CORRECTING_PHRASES.any { p -> p.isNotEmpty() && between.any { i -> i + p.size <= figs.last() && p.indices.all { k -> w[i + k] == p[k] } } }) return true
         // A man's pronoun giving TO somebody named after it ("usne Bilal ko 300 diye", "and he gave Bilal 300"); "usne 300 diye" is the
         // first man's own payment and stays.
         return (figs.first() + 1 until w.size).any { i ->
@@ -1612,14 +1625,15 @@ object VoiceEntry {
      */
     private val GROUPED_FIGURE = Regex("\\d[\\d,]*(\\.\\d+)?")
 
-    /** Whether a run of digits and commas groups as money is written ([GROUPED_FIGURE], BC-923): no comma, or groups of two or three
-     *  digits after a first of one to three ("25,000", "1,25,000"); a comma closing the run ("3000,") is a mark, not a group. */
+    /** Whether a run of digits and commas groups as money is written ([GROUPED_FIGURE], BC-923): no comma, or thousands in threes
+     *  ("25,000", "1,000,000"), or lakhs and crores in twos ending in a three ("1,25,000", "12,00,000", "1,00,00,000"); the last group is
+     *  always three digits (round 5: "1,20,00" read 12000 and "12,00" 1200). A comma closing the run ("3000,") is a mark, not a group. */
     internal fun wellGrouped(run: String): Boolean {
         val v = run.trimEnd(',').substringBefore('.')
         return ',' !in v || WELL_GROUPED.matches(v)
     }
 
-    private val WELL_GROUPED = Regex("\\d{1,3}(,\\d{2,3})+")
+    private val WELL_GROUPED = Regex("\\d{1,3}(,\\d{3})+|\\d{1,2}(,\\d{2})*,\\d{3}")
 
     private val INVISIBLE = Regex("[\u200B\u2060\uFEFF]")
 

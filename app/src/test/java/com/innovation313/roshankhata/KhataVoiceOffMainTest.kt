@@ -32,7 +32,7 @@ class KhataVoiceOffMainTest {
     /** Every call that goes over the whole book. */
     private val wholeBook = listOf(
         "VoiceEntry.parse(", "NameSearch.confidentMatch(", "acrossScriptsOf(", "NameSearch.rankSpoken(", "NameSearch.scoreSpoken(",
-        "SpokenParties.met("
+        "SpokenParties.met(", "KhataMicDraft.agreed("
     )
 
     @Test fun `handleSpoken reads the sentence on the Default dispatcher`() {
@@ -74,5 +74,13 @@ class KhataVoiceOffMainTest {
             val text = body(name)
             for (touch in screen) assertFalse("$name touches $touch off the main thread", text.contains(touch))
         }
+    }
+
+    @Test fun `the microphone fills in an amount only when Hudhud's own reading agrees (BC-927)`() {
+        val read = body("readSpoken")
+        assertTrue("readSpoken does not ask KhataMicDraft.agreed", read.contains("KhataMicDraft.agreed("))
+        // What is shown and opened is the checked amount and side, never parse's own.
+        assertTrue(read.contains("SpokenRead.One(heard, party, safeAmount, safeSide"))
+        assertTrue(read.contains("SpokenRead.Pick(heard, safeAmount, safeSide ?: true"))
     }
 }

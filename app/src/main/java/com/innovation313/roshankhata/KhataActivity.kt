@@ -1964,13 +1964,20 @@ class KhataActivity : BaseActivity() {
         // Kallay Wala", "Haji Adnan", "Adnan 0345 wala") — by the same shared rule as Hudhud's entry ([SpokenParties]). It used to
         // decide with the confident match alone: "Haji Adnan ko 500 diye" opened Haji Ahmad's page. One met is the man (his form
         // still waits for Save); several are offered first in the picker, every one of them, never guessed.
-        val met = com.innovation313.roshankhata.data.SpokenParties.met(
-            heard, parties.map { com.innovation313.roshankhata.data.Hudhud.Name(it.id, it.name, it.phone) }, spokenWords
-        )
+        val book = parties.map { com.innovation313.roshankhata.data.Hudhud.Name(it.id, it.name, it.phone) }
+        val met = com.innovation313.roshankhata.data.SpokenParties.met(heard, book, spokenWords)
         val byId = parties.associateBy { it.id }
         val first = met.ids.mapNotNull { byId[it] }
         // One man only when chosen surely; a lone name that merely scored near the best goes first in the picker (never a guess).
         val party = if (met.sure) first.singleOrNull() else null
+        // The amount and the side are offered only when Hudhud's own reading of the sentence, every gate of his included, is one entry
+        // of that amount for that man and that side (10 Dec 2026, BC-927): "Tariq ne 9000 ke bill ke 4000 diye" opened "I got 9000",
+        // "Farhan ne Usman ki taraf se 900 diye" put it on Farhan. Otherwise the page opens with the amount EMPTY and no side chosen.
+        val draft = com.innovation313.roshankhata.data.KhataMicDraft.agreed(
+            heard, book, amount.takeIf { it > 0.0 }, parsed.isGiven, party?.id, language
+        )
+        val safeAmount = draft.amount ?: 0.0
+        val safeSide = if (draft.agreed) parsed.isGiven else null
 
         if (party == null) {
             // The figure was heard but the name was not. Offer the list rather
@@ -1983,9 +1990,9 @@ class KhataActivity : BaseActivity() {
             val cards = choices.map { p ->
                 ChoiceSheet.person(Format.isolate(p.name), p.phone?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) })
             }
-            return SpokenRead.Pick(heard, amount, parsed.isGiven ?: true, spokenTime, choices, cards, goods)
+            return SpokenRead.Pick(heard, safeAmount, safeSide ?: true, spokenTime, choices, cards, goods)
         }
-        return SpokenRead.One(heard, party, amount, parsed.isGiven, spokenTime, goods)
+        return SpokenRead.One(heard, party, safeAmount, safeSide, spokenTime, goods)
     }
 
     /**
@@ -2012,8 +2019,8 @@ class KhataActivity : BaseActivity() {
                     // saving; guessing here would put the money on the wrong side.
                     null -> "—"
                 }
-                // No price said (BC-827): the goods in place of an amount, never "Rs 0".
-                val what = if (read.amount > 0.0) Format.money(read.amount) else Format.isolate(read.goods.orEmpty())
+                // No price said (BC-827): the goods in place of an amount, never "Rs 0"; no amount kept (BC-927): a dash, typed on the form.
+                val what = if (read.amount > 0.0) Format.money(read.amount) else Format.isolate(read.goods ?: "—")
                 showVoiceStrip(
                     heard = read.heard,
                     summary = "${party.name}  ·  $what  ·  $direction" +
