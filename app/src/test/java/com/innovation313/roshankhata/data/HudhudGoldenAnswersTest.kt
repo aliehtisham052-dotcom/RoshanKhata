@@ -57,11 +57,6 @@ import java.util.TimeZone
 @RunWith(AndroidJUnit4::class)
 class HudhudGoldenAnswersTest {
 
-    private companion object {
-        /** 8 Dec 2026 12:00:00 UTC (see everyAnswerIsAsFrozen). */
-        const val GOLDEN_NOW = 1796731200000L
-    }
-
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private lateinit var db: KhataDatabase
     private lateinit var dao: KhataDao
@@ -94,18 +89,18 @@ class HudhudGoldenAnswersTest {
     @Test
     fun everyAnswerIsAsFrozen() {
         runBlocking {
-            // The book is seeded at a FIXED moment, not at the real clock (10 Dec 2026, CI failure of Rank.txt): the default "this season"
-            // span of a Rank card (HudhudRanks.season) starts on a calendar day (1 Oct in the Rabi half), so a seeded entry "70 days ago"
-            // was outside it on 9 Dec and inside it on 10 Dec ("Ali Raza: 2 dealings" became 3) — the goldens held on one day only.
-            // 8 Dec 2026 12:00 UTC is the day they were frozen on (a Tuesday; no month, week or midnight edge). The real clock is still
-            // checked below because the few readers named above (bell rows, ReminderLog, PaymentHabit, spoken lambdas) read it.
-            val now = GOLDEN_NOW
-            assumeTrue("too close to midnight for the readers that still use the system clock", HudhudGoldenBook.clockIsSafe(System.currentTimeMillis()))
+            val now = System.currentTimeMillis()
+            assumeTrue("too close to midnight for 'a few minutes ago' to be today", HudhudGoldenBook.clockIsSafe(now))
             assumeTrue("first day of a month: the 'this month' window is one day and staff pay is prorated, so the goldens differ", HudhudGoldenBook.monthIsSafe(now))
             assumeTrue("first day of the shop's week: the 'this week' window is one day, so the goldens differ", HudhudGoldenBook.weekIsSafe(now))
             val ids = HudhudGoldenBook.seed(dao, now)
             val asks = HudhudGoldenAsks.all(ids)
             checkEverySubtypeIsAsked(asks)
+            // A Rank with no window reads the default SEASON (HudhudRanks.season; the Rabi half starts on 1 Oct), so on the book's moments
+            // "70 to 90 days ago" its answer changes on the day an entry crosses the season's first day (10 Dec 2026: Ali Raza's dealings
+            // 2 became 3, CI at cc88bd9). Those cards are left out of the golden FILES only; the roles test still asks them, and the ranking
+            // answers are held by AnswerRanksBookTest (shared tests).
+            val goldenAsks = asks.filterNot { HudhudGoldenAsks.readsTheSeason(it) }
 
             val files = LinkedHashMap<String, StringBuilder>()
             suspend fun pass(role: String, list: List<Hudhud.Ask>) {
@@ -118,11 +113,11 @@ class HudhudGoldenAnswersTest {
             }
 
             // The owner's own phone (counter mode off).
-            pass("owner", asks)
+            pass("owner", goldenAsks)
             // A counter with the cashier signed in: every money figure is told only to the owner or a manager.
             Access.switchCounterMode(true)
             Access.signIn(Staff(id = ids.staff, name = "Hamid Khan", monthlySalary = 30_000.0, role = Role.CASHIER))
-            pass("cashier", asks)
+            pass("cashier", goldenAsks)
             Access.resetForTest()
             // A name kept for the owner (the card's Save): the greeting, the salaam and the calling say it.
             pass("named", HudhudGoldenAsks.afterNaming())
@@ -148,6 +143,10 @@ internal object HudhudGoldenAsks {
         VoiceQuestion.Window.TODAY, VoiceQuestion.Window.YESTERDAY, VoiceQuestion.Window.THIS_WEEK, VoiceQuestion.Window.LAST_WEEK,
         VoiceQuestion.Window.THIS_MONTH, VoiceQuestion.Window.LAST_MONTH, VoiceQuestion.Window.LAST_6_MONTHS, VoiceQuestion.Window.ALL_TIME
     )
+
+    /** A ranking asked with no window: it reads the default season, which moves with the calendar day (the quickest payer reads no span). */
+    fun readsTheSeason(ask: Hudhud.Ask): Boolean =
+        ask is Hudhud.Ask.Rank && ask.q.window == null && ask.q.by != VoiceQuestion.RankBy.QUICKEST_PAYER
 
     private val SOME = listOf(VoiceQuestion.Window.TODAY, VoiceQuestion.Window.THIS_MONTH, VoiceQuestion.Window.LAST_6_MONTHS)
 
