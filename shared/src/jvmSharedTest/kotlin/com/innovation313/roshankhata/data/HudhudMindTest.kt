@@ -26,7 +26,7 @@ class HudhudMindTest {
 
     private val names = listOf(
         Hudhud.Name(1, "Abid Ali"), Hudhud.Name(2, "Bashir Ahmad"), Hudhud.Name(3, "Naeem Khan"),
-        Hudhud.Name(4, "Malik Riaz"), Hudhud.Name(5, "Kamal Din"), Hudhud.Name(6, "Rehmat Store"),
+        Hudhud.Name(4, "Malik Zaheer"), Hudhud.Name(5, "Kamal Din"), Hudhud.Name(6, "Rehmat Store"),
         Hudhud.Name(7, "Zafar Iqbal")
     )
 
@@ -237,7 +237,7 @@ class HudhudMindTest {
         assertEquals(Ask.Parties(listOf(3L)), ask("Naeem ka baqaya"))
         assertEquals(Ask.Person(listOf(3L), Facet.PHONE), ask("Naeem ka number"))
         // "Malik", "Store", "Din" are name parts and words: with the rest of the name they name him.
-        assertEquals(Ask.Person(listOf(4L), Facet.PHONE), ask("Malik Riaz ka number"))
+        assertEquals(Ask.Person(listOf(4L), Facet.PHONE), ask("Malik Zaheer ka number"))
         assertEquals(Ask.Person(listOf(6L), Facet.PHONE), ask("Rehmat Store ka number"))
         assertEquals(Ask.Parties(listOf(5L)), ask("Kamal Din ka baqaya"))
         // Alone, about the shop, "malik" is the owner.

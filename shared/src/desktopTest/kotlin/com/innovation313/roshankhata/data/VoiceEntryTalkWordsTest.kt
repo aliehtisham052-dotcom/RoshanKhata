@@ -186,7 +186,7 @@ class VoiceEntryTalkWordsTest {
         // "yaar" + "test" is Yar Test; "yaar" said for "Yar" alone is still talk.
         assertEquals(listOf("yaar", "test"), VoiceEntry.nameWords("yaar test ko 500 diye", callers))
         // A filler that ends a name, after it: Malik Haan.
-        assertEquals(listOf("malik", "haan"), VoiceEntry.nameWords("malik haan 500 diye", listOf("Malik Haan", "Malik Riaz")))
+        assertEquals(listOf("malik", "haan"), VoiceEntry.nameWords("malik haan 500 diye", listOf("Malik Haan", "Malik Zaheer")))
         // Urdu and Hindi names said whole.
         assertEquals(listOf("جان", "عباس"), VoiceEntry.nameWords("جان عباس کو 500 دیے", listOf("یار عباس", "جان عباس", "احمد رضا")))
         assertEquals(listOf("जान", "अब्बास"), VoiceEntry.nameWords("जान अब्बास को 500 दिए", listOf("यार अब्बास", "जान अब्बास")))

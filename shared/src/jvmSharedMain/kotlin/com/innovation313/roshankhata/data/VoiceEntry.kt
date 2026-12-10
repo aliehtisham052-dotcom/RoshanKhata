@@ -293,7 +293,7 @@ object VoiceEntry {
         // screen's microphone as on Hudhud's. A word of a name the book holds is never a month ("June Traders").
         val nameWords = knownNames.flatMap { n -> n.split(' ').map { VoiceQuestion.normalise(it) } }.toSet()
         val isName: (String) -> Boolean = { it in nameWords }
-        val text = normalise(VoiceQuestion.withoutDate(withoutInvisible(spoken), isName))
+        val text = normalise(VoiceQuestion.withoutDate(withoutApology(withoutInvisible(spoken)), isName))
         val lang = language?.lowercase().orEmpty()
         val persian = lang.startsWith("fa")
         // Indonesian writes thousands with a dot: "5.000" is five thousand (21 Oct).
@@ -304,7 +304,7 @@ object VoiceEntry {
         // figure corrected by another ("500 diye, nahi nahi 700 diye") or a second doer's money said after it ("…aur usne Bilal ko 300
         // diye") gives no amount; "X ko 500 mile" (he GOT 500: the shop gave) gives no side.
         val tw = tokenise(text)
-        val unsure = correctedOrSecondDoer(tw) || saysWaived(spoken)
+        val unsure = correctedOrSecondDoer(tw) || saysWaived(spoken) || spaceSplitFigure(spoken)
         return Parsed(
             partyName = findParty(text, knownNames),
             amount = if (question || unsure) null else findAmount(withoutOtherNumbers(text), persian, dotGroups),
@@ -385,14 +385,67 @@ object VoiceEntry {
         for (i in w.indices) {
             if (w[i] in WAIVE_WORDS) return true
             if (w[i] in FORGIVE_STEMS && w.getOrNull(i + 1) !in APOLOGY_AFTER) return true
+            // "Let Danish off 400", "let him off": "let" with "off" a few words on.
+            if (w[i] == "let" && (i + 1..minOf(i + 4, w.size - 1)).any { w[it] == "off" }) return true
         }
-        return WAIVE_PHRASES.any { p -> w.indices.any { i -> i + p.size <= w.size && p.indices.all { k -> w[i + k] == p[k] } } }
+        // "Cancelled Waqas's 500 debt": a cancel with a debt word.
+        if (w.any { it in CANCEL_WORDS } && w.any { it in DEBT_WORDS }) return true
+        if (WAIVE_PHRASES.any { p -> w.indices.any { i -> i + p.size <= w.size && p.indices.all { k -> w[i + k] == p[k] } } }) return true
+        // "Zubair ka 1000 khatam kar diya", "…khatam ho gaya", "ख़त्म कर दिए": an amount closed — written off or paid off, no word says
+        // which and no word says who gave (round 5c). Only in the figure's own clause: "500 diye, hisaab khatam" is the 500 paid.
+        return VoiceQuestion.moneyClauses(spoken).any { c -> c.any { it.isDigit() } && tokenise(normalise(c)).any { it in CLOSED_WORDS } }
     }
+
+    /** "Khatam" and its kin, read in a figure's own clause ([saysWaived]). */
+    private val CLOSED_WORDS: Set<String> by lazy {
+        listOf("khatam", "khatm", "khattam", "ख़त्म", "खत्म", "ختم", "খতম").flatMap { tokenise(normalise(it)) }.toSet()
+    }
+
+    private val CANCEL_WORDS: Set<String> by lazy {
+        listOf("cancel", "cancelled", "canceled", "cancelling", "forgo", "forgone").flatMap { tokenise(normalise(it)) }.toSet()
+    }
+
+    private val DEBT_WORDS: Set<String> by lazy {
+        listOf("debt", "debts", "dues", "due", "loan", "udhaar", "udhar", "qarz", "qarza", "बकाया", "उधार", "قرض", "ادھار", "বাকি", "ধার")
+            .flatMap { tokenise(normalise(it)) }.toSet()
+    }
+
+    /**
+     * A figure split by a space before a run of zeros ("Rafiq ko 12 00 diye": 12, or 1200?, round 5c): no amount can be trusted. A
+     * run of two or more zeros after a space, straight after a figure, in the sentence as said.
+     */
+    internal fun spaceSplitFigure(spoken: String): Boolean = SPACE_SPLIT.containsMatchIn(spoken)
+
+    private val SPACE_SPLIT = Regex("(?<![\\p{Nd},.\u066C\u060C])\\p{Nd}+[ \\t\u00A0]+[0\u0660\u06F0\u0966\u09E6]{2,}(?![\\p{Nd}])")
+
+    /**
+     * [s] with a figure's grouping commas taken out where the figure groups as money ([wellGrouped]: "1,500", "1,25,000", "۱٬۵۰۰"), so a
+     * reader that splits at punctuation sees one figure; a malformed grouping ("1,20,00") is left as it was.
+     */
+    internal fun groupsJoined(s: String): String = COMMA_RUN.replace(s) { m ->
+        val v = m.value
+        val latin = Digits.toLatin(v).replace('\u066C', ',').replace('\u060C', ',')
+        if (wellGrouped(latin)) v.filter { it.isDigit() } else v
+    }
+
+    private val COMMA_RUN = Regex("(?<![\\p{Nd}])\\p{Nd}+(?:[,\u066C\u060C]\\p{Nd}+)+(?![\\p{Nd}])")
+
+    /**
+     * [s] with an apology said as a frame taken out ("Pardon me, gave Noman 300", "Excuse me, …", round 5c): its "me" is no side.
+     * Only these frames; a waiver ("pardoned", "forgave") stays.
+     */
+    internal fun withoutApology(s: String): String {
+        if (APOLOGY_FRAME.containsMatchIn(s).not()) return s
+        return APOLOGY_FRAME.replace(s, " ").trim()
+    }
+
+    private val APOLOGY_FRAME = Regex("(?i)\\b(pardon me|excuse me|forgive me|sorry to bother)\\b[,.!]?")
 
     /** Words that are a waiver wherever they stand ([saysWaived]). */
     private val WAIVE_WORDS: Set<String> by lazy {
-        listOf("chhoot", "chhut", "chut", "chhoot", "rebate", "discount", "waive", "waived", "waiver", "forgave", "forgiven", "writeoff",
-            "rahm", "छूट", "چھوٹ", "ছাড়", "মওকুফ", "রেয়াত").flatMap { tokenise(normalise(it)) }.toSet()
+        listOf("chhoot", "chhut", "chut", "rebate", "discount", "discounted", "waive", "waived", "waiver", "waiving", "forgave", "forgiven",
+            "writeoff", "rahm", "riayat", "riyayat", "riaayat", "rayat", "concession", "pardoned", "छूट", "रियायत", "डिस्काउंट",
+            "چھوٹ", "رعایت", "ڈسکاؤنٹ", "ڈسکاونٹ", "ছাড়", "মওকুফ", "রেয়াত", "ডিসকাউন্ট").flatMap { tokenise(normalise(it)) }.toSet()
     }
 
     /** "Maaf" and its kin: a waiver unless an apology's verb follows ([saysWaived]). */
@@ -411,8 +464,12 @@ object VoiceEntry {
     /** Waivers said in more than one word ([saysWaived]). */
     private val WAIVE_PHRASES: List<List<String>> by lazy {
         listOf("chhod diye", "chhod diya", "chhod di", "chhor diye", "chhor diya", "chod diye", "chod diya", "chor diye", "chor diya",
-            "write off", "wrote off", "written off", "writing off", "let go", "छोड़ दिए", "छोड़ दिया", "छोड़ दी", "छोड दिए", "چھوڑ دیے", "چھوڑ دیا",
-            "چھوڑ دی", "ছেড়ে দিলাম", "ছেড়ে দিয়েছি", "ছেড়ে দিল", "ছেড়ে দিয়েছে").map { tokenise(normalise(it)) }
+            "chhod dein", "chhod do", "chhod den", "chhod dena", "chhor dein", "chhor do", "chhor dena", "chod dein", "chod do",
+            "jaane do", "jane do", "jaane den", "jaane dein", "kam kar diye", "kam kar diya", "kam kar di", "kam kiye", "kam kiya", "kam kardiye",
+            "write off", "wrote off", "written off", "writing off", "let go", "let it go", "छोड़ दिए", "छोड़ दिया", "छोड़ दी", "छोड दिए",
+            "छोड़ दिये", "छोड दिया", "छोड दिये", "छोड़ दो", "छोड दो", "जाने दो", "कम कर दिए", "कम कर दिया", "چھوڑ دیے", "چھوڑ دیا", "چھوڑ دی",
+            "چھوڑ دیئے", "چھوڑ دو", "چھوڑ دیں", "جانے دو", "کم کر دیے", "کم کر دیا", "ছেড়ে দিলাম", "ছেড়ে দিয়েছি", "ছেড়ে দিল", "ছেড়ে দিয়েছে",
+            "ছেড়ে দিলো", "ছেড়ে দাও", "কমিয়ে দিলাম", "কম করে দিলাম").map { tokenise(normalise(it)) }
     }
 
     /** "X ko 500 mile" with no "se", "mujhe" or "wapas": he got it — the shop gave, the reading says the shop got (BC-924). */

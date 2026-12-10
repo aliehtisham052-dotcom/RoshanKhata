@@ -771,9 +771,26 @@ object VoiceQuestion {
      * paid", "shayad", "शायद"), denial or debt there is no entry. A sentence with no digits is read whole, as before.
      */
     fun promiseOnly(heard: String): Boolean {
-        val withFigure = moneyClauses(heard).filter { c -> c.any { it.isDigit() } }
+        val clauses = moneyClauses(heard)
+        val withFigure = clauses.filter { c -> c.any { it.isDigit() } }
         if (withFigure.isEmpty()) return notAMove(heard)
-        return withFigure.all { notAMove(it) }
+        if (withFigure.all { notAMove(it) }) return true
+        // A figure whose own clause has no verb of money moving, beside a clause that promises, denies, guesses or puts a condition
+        // (10 Dec 2026, BC-929, the round-5c review): "Zubair ka 1000 hai, wo nahi dega", "Noman has 1500 due, will pay tomorrow",
+        // "Waqas ke 700, abhi nahi diye", "ज़ुबैर का 1000 है, वो नहीं देगा", "زبیر کا 1000 ہے، وہ نہیں دے گا". The figure is a balance and
+        // the other clause says it has not moved: no entry (the per-clause reading drafted it on a side no word said). A figure with its
+        // own verb still drafts ("500 diye, baqi kal dega").
+        val saysNoMove = clauses.any { c -> c.none { it.isDigit() } && notAMove(c) }
+        return saysNoMove && withFigure.all { notAMove(it) || !movesMoney(it) }
+    }
+
+    /** Whether [clause] carries a verb of money moving ([VoiceEntry.directionWords]: diye, liye, mile, paid, gave, दिए, دیے, দিয়েছে…). */
+    internal fun movesMoney(clause: String): Boolean = normalise(Digits.toLatin(clause)).split(' ').any { it in MOVE_VERBS }
+
+    private val MOVE_VERBS: Set<String> by lazy {
+        (VoiceEntry.directionWords() + listOf("jama", "wasool", "wusool", "deposited", "received", "جمع", "जमा", "জমা", "দিল", "দিলো",
+            "দিলেন", "দিয়েছেন", "de", "le", "दे", "ले", "دے", "لے", "gaya", "gayi", "gaye", "गया", "गई", "گیا", "گئی", "গেল"))
+            .flatMap { normalise(it).split(' ') }.filter { it.isNotEmpty() && it != "back" }.toSet()
     }
 
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */

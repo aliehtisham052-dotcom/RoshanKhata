@@ -630,6 +630,8 @@ object Hudhud {
         // A sentence far past anything said to a shop (10 Dec 2026, BC-915, the review's M5: 600 words took 143 s on the computer, an ANR
         // on a phone): read no further than the cheap readers would, and nothing is drafted.
         if (tooLong(heard)) return Ask.Unknown
+        // "Pardon me, gave Noman 300", "Excuse me, …" (round 5c): the apology's "me" is no side ("gave me"); it is set aside first.
+        val heard = VoiceEntry.withoutApology(heard)
         plainWordNamed(heard, names)?.let { (masked, id) ->
             val a = withMan(understandOne(masked, names, topics, language, goods, null, staff), id)
             return safeDraft(withoutSelf(heard), a, asRead(names), asRead(goods), language, asRead(staff))
@@ -805,7 +807,7 @@ object Hudhud {
 
     /**
      * Whose the app is, or who owns the shop (9 Dec 2026, BC-874; the review found "app ka malik kaun hai" opening a picker of Malik and
-     * Malik Riaz, "kis company ki app hai" the customer Company Wala, and "dukan ka malik" a Malik while "dukaan ka malik kaun hai" was
+     * Malik Zaheer, "kis company ki app hai" the customer Company Wala, and "dukan ka malik" a Malik while "dukaan ka malik kaun hai" was
      * the shop owner's name). A sentence of only the app or "you" (or Hudhud), an owner word or a company asked whose, and little words
      * is the app's maker; one of only the shop, an owner word and little words is the shop owner's name. Any other word ("khata",
      * "kitne", "dene", a customer's other name) and it says nothing: "Malik ka khata", "Company Wala ka khata", "company ko kitne dene
@@ -886,7 +888,7 @@ object Hudhud {
 
     /**
      * A man of the book's page (9 Dec 2026, BC-881): his name (a title beside it may be said), "ka/ki", a page word and at most a
-     * "show"/"open" — "Dar ki screen", "ڈار کی سکرین", "डार की स्क्रीन दिखाओ", "Malik Riaz ka page kholo". The Roman opened his details,
+     * "show"/"open" — "Dar ki screen", "ڈار کی سکرین", "डार की स्क्रीन दिखाओ", "Malik Zaheer ka page kholo". The Roman opened his details,
      * the Urdu without "dikhao" the day he pays and the Hindi his limit (the learnt sense's guesses). Every word of the name must be a
      * whole word of a book name, or nothing is read here.
      */
@@ -1044,7 +1046,9 @@ object Hudhud {
         }
         if (drafts.isEmpty()) return made
         val ids = drafts.flatMap { it.ids }.distinct()
-        val w = words(clean)
+        // A figure written with its grouping commas is one figure ("Gave Waqas 1,500", round 5c): the words split it at the comma and it
+        // was counted as two (held: English said verb-first has no side mark). A malformed grouping ("1,20,00") stays split, and held.
+        val w = words(VoiceEntry.groupsJoined(clean))
         val j = w.joinToString(" ")
         val named = namedSets(clean, n).flatten().distinct()
         fun held(): Ask = (ids + named).distinct().let { if (it.isNotEmpty()) Ask.Parties(it) else Ask.Unknown }
@@ -1058,9 +1062,11 @@ object Hudhud {
         // A man's kin doing it ("Usman ke bete ne 900 diye", "Kamran ka beta 400 le gaya", "uske bhai ne Usman ko 200 diye", "Usman's
         // son paid", 10 Dec 2026, BC-925, the review of a860477): his account or the kin's own — whose, no word says.
         if (kinDoes(w)) return held()
-        // Money waived, written off or discounted ("Bilal ke 500 maaf kar diye", "300 chhod diye", "200 ki chhoot", "waived", "माफ़ कर
-        // दिए", "معاف کر دیے", "মাফ করে দিলাম", 10 Dec 2026, BC-928): no money moved — it drafted "gave 500" and raised his balance.
-        if (VoiceEntry.saysWaived(clean)) return held()
+        // Money waived (BC-928) and a balance beside a promise or denial (BC-929) are held where the amount is read: VoiceEntry.parse
+        // (saysWaived) and VoiceQuestion.promiseOnly, which every reader asks. A second copy here changed no reading of any probe or test
+        // (round 5c, two mutants), so none is kept: a guard no test can reach hides which one holds (BC-898's L1).
+        // A figure split by a space ("Rafiq ko 12 00 diye": 12, or 1200?, round 5c): no amount can be trusted.
+        if (VoiceEntry.spaceSplitFigure(clean)) return held()
         // A correction said between two figures ("Kamran ko 500 diye, nahi nahi 700 diye", "500 नहीं 700", "500 wait 700", 10 Dec 2026,
         // BC-920, the review's C1): which figure is meant, no reader may guess — nothing drafted, his account opens.
         if (correctedBetween(w)) return held()
@@ -1295,7 +1301,7 @@ object Hudhud {
 
     /** Words that join a second figure to the first as a second entry ([repeatedUnjoined]): aur, phir, and, then, और, اور, আর. */
     private val JOINING_WORDS: Set<String> by lazy {
-        listOf("aur", "or", "aor", "ar", "phir", "fir", "phr", "and", "then", "also", "plus", "bhi", "baad", "next", "اور", "پھر", "بھی", "بعد",
+        listOf("aur", "aor", "ar", "phir", "fir", "phr", "and", "then", "also", "plus", "bhi", "baad", "next", "اور", "پھر", "بھی", "بعد",
             "और", "फिर", "भी", "बाद", "আর", "এবং", "তারপর", "ও", "আরও", "পরে").map { norm(it) }.toSet()
     }
 

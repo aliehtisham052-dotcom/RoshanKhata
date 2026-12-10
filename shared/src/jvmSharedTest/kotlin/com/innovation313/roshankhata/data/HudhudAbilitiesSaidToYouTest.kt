@@ -15,7 +15,7 @@ class HudhudAbilitiesSaidToYouTest {
 
     init { HudhudSense.use(HudhudModelTest.shippedModel()) }
 
-    private val book = listOf("Malik", "Malik Riaz", "Kuchi Khan", "Ali", "Ali Raza", "Kamran Traders", "Sajid Mehmood", "Fahad Malik")
+    private val book = listOf("Malik", "Malik Zaheer", "Kuchi Khan", "Ali", "Ali Raza", "Kamran Traders", "Sajid Mehmood", "Fahad Malik")
         .mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
 
     private fun read(s: String): Ask = Hudhud.understand(s, book, emptyList(), null, emptyList(), null, emptyList())

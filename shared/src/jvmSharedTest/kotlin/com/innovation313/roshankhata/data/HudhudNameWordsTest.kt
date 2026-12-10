@@ -13,7 +13,7 @@ import org.junit.Test
 /**
  * A word of the app that is also somebody's name (15 Nov 2026). In Urdu "aman" is peace and "mehfooz" is safe, and the concept words
  * the app knows (SAFE, OWNER, AGAIN, VICTORY…) are the same letters as a customer called Aman Khan, Mehfooz Ahmad, Aamna Bibi, Fateh
- * Muhammad, Baz Muhammad or Malik Riaz — in every script, because the name search and the concept words meet through the same
+ * Muhammad, Baz Muhammad or Malik Zaheer — in every script, because the name search and the concept words meet through the same
  * [VoiceQuestion.normalise]. A hard word is never a name; so "Aman ka number" asked a question about nobody ("whose?") and "who is
  * Aman" told the app's privacy. [HudhudMind]'s soft words ([HudhudMind.isSoftWord]) are looked at only when the plain words name
  * nobody, and give way to a shop question the word itself makes; the same is true of the words that call or befriend (dost, yaar,
@@ -35,7 +35,7 @@ class HudhudNameWordsTest {
     private val shop = listOf(
         Hudhud.Name(1, "Aman Khan"), Hudhud.Name(2, "Mehfooz Ahmad"), Hudhud.Name(3, "Aamna Bibi"),
         Hudhud.Name(4, "Fateh Muhammad"), Hudhud.Name(5, "Baz Muhammad"), Hudhud.Name(6, "Muhammad Waqas"),
-        Hudhud.Name(7, "Malik Riaz")
+        Hudhud.Name(7, "Malik Zaheer")
     )
 
     /** Names that begin with a word people call each other by: Rafiq (a friend), Dost, Yar. */
@@ -100,8 +100,8 @@ class HudhudNameWordsTest {
         check(person(Facet.NOTE, 4), shop, "ur", "Fateh ka note")
         check(person(Facet.NOTE, 5), shop, "ur", "Baz Muhammad ka note")
 
-        check(phone(7), shop, "ur", "Malik Riaz ka number", "Malik ka number")
-        check(account(7), shop, "ur", "Malik Riaz ka hisaab", "Malik ka hisaab")
+        check(phone(7), shop, "ur", "Malik Zaheer ka number", "Malik ka number")
+        check(account(7), shop, "ur", "Malik Zaheer ka hisaab", "Malik ka hisaab")
     }
 
     @Test fun `a name that is also a word the app knows is the man the book has - Urdu letters`() {
@@ -112,7 +112,7 @@ class HudhudNameWordsTest {
         check(account(4), shop, "ur", "فتح محمد کا حساب")
         check(person(Facet.LIMIT, 4), shop, "ur", "فتح محمد کی حد")
         check(phone(5), shop, "ur", "باز محمد کا نمبر", "باز کا نمبر")
-        check(phone(7), shop, "ur", "ملک ریاض کا نمبر")
+        check(phone(7), shop, "ur", "ملک ظہیر کا نمبر")
     }
 
     @Test fun `a name that is also a word the app knows is the man the book has - Hindi and Bengali letters`() {

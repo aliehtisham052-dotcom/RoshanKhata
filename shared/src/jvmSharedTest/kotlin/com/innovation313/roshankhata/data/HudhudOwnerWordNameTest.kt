@@ -16,8 +16,8 @@ class HudhudOwnerWordNameTest {
 
     init { HudhudSense.use(HudhudModelTest.shippedModel()) }
 
-    private val book = listOf("Malik", "Malik Riaz", "Company Wala", "Ahmad Dar", "Kamran Traders", "Ali Raza", "Sajid Mehmood",
-        "Owner Traders", "مالک ریاض", "Usman Ghani").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
+    private val book = listOf("Malik", "Malik Zaheer", "Company Wala", "Ahmad Dar", "Kamran Traders", "Ali Raza", "Sajid Mehmood",
+        "Owner Traders", "مالک ظہیر", "Usman Ghani").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
 
     private fun read(s: String, names: List<Hudhud.Name> = book): Ask =
         Hudhud.understand(s, names, emptyList(), null, emptyList(), null, emptyList())

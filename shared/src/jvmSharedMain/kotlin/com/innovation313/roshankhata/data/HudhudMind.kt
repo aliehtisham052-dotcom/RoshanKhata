@@ -336,7 +336,7 @@ internal object HudhudMind {
     )
 
     /**
-     * Concept words that are also common parts of people's and shops' names ("Malik Riaz", "Bismillah Store", ملک
+     * Concept words that are also common parts of people's and shops' names ("Malik Zaheer", "Bismillah Store", ملک
      * — Malik in Urdu letters). They count as a concept only when the sentence names nobody with them.
      *
      * A concept word is also a given name in every script it is written in, and the normalised forms meet: the Arabic

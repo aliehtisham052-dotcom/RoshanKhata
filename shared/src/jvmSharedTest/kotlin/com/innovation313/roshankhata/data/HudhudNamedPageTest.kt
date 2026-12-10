@@ -15,7 +15,7 @@ class HudhudNamedPageTest {
 
     init { HudhudSense.use(HudhudModelTest.shippedModel()) }
 
-    private val book = listOf("Ahmad Dar", "Bilal Dar", "Dar", "Darakhshan Bibi", "Malik Riaz", "Ali Raza", "Kamran Traders", "ڈار")
+    private val book = listOf("Ahmad Dar", "Bilal Dar", "Dar", "Darakhshan Bibi", "Malik Zaheer", "Ali Raza", "Kamran Traders", "ڈار")
         .mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
 
     private fun read(s: String): Ask = Hudhud.understand(s, book, emptyList(), null, emptyList(), null, emptyList())
@@ -26,7 +26,7 @@ class HudhudNamedPageTest {
             val a = read(s)
             assertTrue("[$s] $a", a is Ask.Person && a.facet == Hudhud.Facet.DETAILS && 3L in a.ids && 4L !in a.ids)
         }
-        assertEquals(Ask.Person(listOf(5L), Hudhud.Facet.DETAILS), read("Malik Riaz ki screen"))
+        assertEquals(Ask.Person(listOf(5L), Hudhud.Facet.DETAILS), read("Malik Zaheer ki screen"))
     }
 
     @Test fun `the theme said with screen is still the theme`() {

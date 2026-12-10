@@ -17,7 +17,7 @@ class HudhudPaidInSpanTest {
 
     init { HudhudSense.use(HudhudModelTest.shippedModel()) }
 
-    private val book = listOf("Malik", "Malik Riaz", "Company Wala", "Ali", "Ali Raza", "مالک ریاض", "Kamran Traders")
+    private val book = listOf("Malik", "Malik Zaheer", "Company Wala", "Ali", "Ali Raza", "مالک ظہیر", "Kamran Traders")
         .mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
 
     private fun read(s: String): Ask = Hudhud.understand(s, book, emptyList(), null, emptyList(), null, emptyList())

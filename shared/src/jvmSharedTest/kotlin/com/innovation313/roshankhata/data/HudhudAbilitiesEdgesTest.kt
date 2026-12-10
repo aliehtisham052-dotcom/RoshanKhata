@@ -15,7 +15,7 @@ class HudhudAbilitiesEdgesTest {
 
     init { HudhudSense.use(HudhudModelTest.shippedModel()) }
 
-    private val book = listOf("Dar", "Malik", "Malik Riaz", "Company Wala", "Kuchi Khan", "Darakhshan Bibi", "Ali", "Kamran Traders",
+    private val book = listOf("Dar", "Malik", "Malik Zaheer", "Company Wala", "Kuchi Khan", "Darakhshan Bibi", "Ali", "Kamran Traders",
         "Ali Raza", "Sajid Mehmood", "Kar Ali", "Nahin Das").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
 
     private fun read(s: String, names: List<Hudhud.Name> = book): Ask =
