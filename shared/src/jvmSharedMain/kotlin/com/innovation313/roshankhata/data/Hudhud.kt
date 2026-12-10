@@ -1058,6 +1058,9 @@ object Hudhud {
         // A man's kin doing it ("Usman ke bete ne 900 diye", "Kamran ka beta 400 le gaya", "uske bhai ne Usman ko 200 diye", "Usman's
         // son paid", 10 Dec 2026, BC-925, the review of a860477): his account or the kin's own — whose, no word says.
         if (kinDoes(w)) return held()
+        // Money waived, written off or discounted ("Bilal ke 500 maaf kar diye", "300 chhod diye", "200 ki chhoot", "waived", "माफ़ कर
+        // दिए", "معاف کر دیے", "মাফ করে দিলাম", 10 Dec 2026, BC-928): no money moved — it drafted "gave 500" and raised his balance.
+        if (VoiceEntry.saysWaived(clean)) return held()
         // A correction said between two figures ("Kamran ko 500 diye, nahi nahi 700 diye", "500 नहीं 700", "500 wait 700", 10 Dec 2026,
         // BC-920, the review's C1): which figure is meant, no reader may guess — nothing drafted, his account opens.
         if (correctedBetween(w)) return held()

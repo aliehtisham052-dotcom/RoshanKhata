@@ -169,4 +169,36 @@ class HudhudRoundFiveTest {
         // No amount said (goods with no price): nothing to check, passed through.
         assertEquals(KhataMicDraft.Draft(null, true, true), KhataMicDraft.agreed("Kamran ko 2 bori di", book, null, true, 1L, null))
     }
+
+    // --- Round 5b: money waived, written off or discounted is no money moved (BC-928) --------------------------------------------
+
+    private val waived = listOf(
+        "Bilal ke 500 maaf kar diye", "Bilal ke 500 maaf kiye", "Bilal ka 500 maaf kardiya", "Bilal ke 500 muaf kar diye", "Bilal ka baqi 700 maaf kiya",
+        "Bilal ke 300 chhod diye", "Bilal ke 300 chhor diye", "Bilal ko 200 ki chhoot di", "Bilal ko 200 discount diya", "Bilal ko 200 ka rebate diya",
+        "Bilal ka 400 kharch maaf", "Bilal ke 500 maaf kiye aur 300 diye", "Bilal par rahm kar ke 500 chhod diye",
+        "बिलाल के 500 माफ़ कर दिए", "बिलाल के 500 छोड़ दिए", "बिलाल को 200 की छूट दी",
+        "بلال کے ۵۰۰ معاف کر دیے", "بلال کے ۵۰۰ چھوڑ دیے", "بلال کو ۲۰۰ کی چھوٹ دی",
+        "বিলালের ৫০০ টাকা মাফ করে দিলাম", "বিলালের ৫০০ টাকা ছেড়ে দিলাম", "বিলালকে ২০০ টাকা ছাড় দিলাম",
+        "I waived 500 for Bilal", "Wrote off Bilal's 500", "I forgave Bilal 500", "Let go of Bilal's 500", "Gave Bilal a 200 discount",
+        "Bilal's 500 written off"
+    )
+
+    @Test fun `money waived, written off or discounted drafts nothing in the chat`() {
+        for (s in waived) nothing(s)
+    }
+
+    @Test fun `money waived, written off or discounted gives the microphone no amount`() {
+        for (s in waived) {
+            assertNull("[$s] parse read ${VoiceEntry.parse(s, book.map { it.name })}", VoiceEntry.parse(s, book.map { it.name }).amount)
+            micEmpty(s)
+        }
+    }
+
+    @Test fun `an apology is no waiver, a plain payment is still drafted`() {
+        for ((s, want) in listOf("maaf kijiye, Bilal ne 500 diye" to (500.0 to false), "माफ़ कीजिए, बिलाल ने 500 दिए" to (500.0 to false),
+            "Bilal ne 500 diye" to (500.0 to false), "Bilal ko 700 diye" to (700.0 to true), "বিলাল ৫০০ টাকা দিয়েছে" to (500.0 to false))) {
+            assertEquals("[$s] ${read(s)}", listOf(want), drafts(read(s)).map { it.first to it.second })
+            assertEquals("[$s]", want.first, mic(s).amount)
+        }
+    }
 }

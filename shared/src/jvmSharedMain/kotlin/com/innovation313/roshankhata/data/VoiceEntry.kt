@@ -304,7 +304,7 @@ object VoiceEntry {
         // figure corrected by another ("500 diye, nahi nahi 700 diye") or a second doer's money said after it ("…aur usne Bilal ko 300
         // diye") gives no amount; "X ko 500 mile" (he GOT 500: the shop gave) gives no side.
         val tw = tokenise(text)
-        val unsure = correctedOrSecondDoer(tw)
+        val unsure = correctedOrSecondDoer(tw) || saysWaived(spoken)
         return Parsed(
             partyName = findParty(text, knownNames),
             amount = if (question || unsure) null else findAmount(withoutOtherNumbers(text), persian, dotGroups),
@@ -371,6 +371,48 @@ object VoiceEntry {
             pronoun && ((i + 1 until w.size).any { k -> w[k] in KO_WORDS } || (w.getOrNull(i + 1) in setOf("gave", "paid", "sent") &&
                 w.getOrNull(i + 2)?.let { x -> x !in setOf("me", "us", "back", "it", "the", "a") && x.none { it.isDigit() } } == true))
         }
+    }
+
+    /**
+     * Whether [spoken] waives, writes off or discounts money (10 Dec 2026, BC-928): "Bilal ke 500 maaf kar diye", "300 chhod diye", "200
+     * ki chhoot di", "discount", "rebate", "waived", "wrote off", "forgave", "let go of", "माफ़ कर दिए", "छोड़ दिए", "معاف کر دیے",
+     * "چھوڑ دیے", "মাফ করে দিলাম", "ছেড়ে দিলাম", "ছাড়". No money moved: nothing is drafted (it drafted "gave 500" and raised his balance).
+     * An apology ("maaf kijiye", "माफ़ कीजिए", "মাফ করবেন", "maafi chahta hoon") is no waiver: it is read by the correction rules.
+     */
+    fun saysWaived(spoken: String): Boolean {
+        val w = tokenise(normalise(spoken))
+        if (w.isEmpty()) return false
+        for (i in w.indices) {
+            if (w[i] in WAIVE_WORDS) return true
+            if (w[i] in FORGIVE_STEMS && w.getOrNull(i + 1) !in APOLOGY_AFTER) return true
+        }
+        return WAIVE_PHRASES.any { p -> w.indices.any { i -> i + p.size <= w.size && p.indices.all { k -> w[i + k] == p[k] } } }
+    }
+
+    /** Words that are a waiver wherever they stand ([saysWaived]). */
+    private val WAIVE_WORDS: Set<String> by lazy {
+        listOf("chhoot", "chhut", "chut", "chhoot", "rebate", "discount", "waive", "waived", "waiver", "forgave", "forgiven", "writeoff",
+            "rahm", "छूट", "چھوٹ", "ছাড়", "মওকুফ", "রেয়াত").flatMap { tokenise(normalise(it)) }.toSet()
+    }
+
+    /** "Maaf" and its kin: a waiver unless an apology's verb follows ([saysWaived]). */
+    private val FORGIVE_STEMS: Set<String> by lazy {
+        listOf("maaf", "muaf", "muaaf", "maf", "maafi", "माफ़", "माफ", "माफी", "माफ़ी", "معاف", "معافی", "মাফ", "ক্ষমা", "forgive")
+            .flatMap { tokenise(normalise(it)) }.toSet()
+    }
+
+    /** The verbs of an apology after "maaf" ([saysWaived]): maaf kijiye, maafi chahta hoon, माफ़ कीजिए, معاف کیجئے, মাফ করবেন. */
+    private val APOLOGY_AFTER: Set<String> by lazy {
+        listOf("karna", "kijiye", "kijiyega", "kijie", "kijiega", "kariye", "karein", "karen", "karo", "kare", "chahta", "chahti", "chahte",
+            "mangta", "mangti", "करना", "कीजिए", "कीजिये", "करें", "करो", "चाहता", "चाहती", "کرنا", "کیجئے", "کیجیے", "کریں", "کرو", "چاہتا",
+            "চাই", "করবেন", "করো", "me", "please").flatMap { tokenise(normalise(it)) }.toSet()
+    }
+
+    /** Waivers said in more than one word ([saysWaived]). */
+    private val WAIVE_PHRASES: List<List<String>> by lazy {
+        listOf("chhod diye", "chhod diya", "chhod di", "chhor diye", "chhor diya", "chod diye", "chod diya", "chor diye", "chor diya",
+            "write off", "wrote off", "written off", "writing off", "let go", "छोड़ दिए", "छोड़ दिया", "छोड़ दी", "छोड दिए", "چھوڑ دیے", "چھوڑ دیا",
+            "چھوڑ دی", "ছেড়ে দিলাম", "ছেড়ে দিয়েছি", "ছেড়ে দিল", "ছেড়ে দিয়েছে").map { tokenise(normalise(it)) }
     }
 
     /** "X ko 500 mile" with no "se", "mujhe" or "wapas": he got it — the shop gave, the reading says the shop got (BC-924). */
