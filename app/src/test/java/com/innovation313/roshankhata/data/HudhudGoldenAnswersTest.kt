@@ -57,6 +57,11 @@ import java.util.TimeZone
 @RunWith(AndroidJUnit4::class)
 class HudhudGoldenAnswersTest {
 
+    private companion object {
+        /** 8 Dec 2026 12:00:00 UTC (see everyAnswerIsAsFrozen). */
+        const val GOLDEN_NOW = 1796731200000L
+    }
+
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private lateinit var db: KhataDatabase
     private lateinit var dao: KhataDao
@@ -89,8 +94,13 @@ class HudhudGoldenAnswersTest {
     @Test
     fun everyAnswerIsAsFrozen() {
         runBlocking {
-            val now = System.currentTimeMillis()
-            assumeTrue("too close to midnight for 'a few minutes ago' to be today", HudhudGoldenBook.clockIsSafe(now))
+            // The book is seeded at a FIXED moment, not at the real clock (10 Dec 2026, CI failure of Rank.txt): the default "this season"
+            // span of a Rank card (HudhudRanks.season) starts on a calendar day (1 Oct in the Rabi half), so a seeded entry "70 days ago"
+            // was outside it on 9 Dec and inside it on 10 Dec ("Ali Raza: 2 dealings" became 3) — the goldens held on one day only.
+            // 8 Dec 2026 12:00 UTC is the day they were frozen on (a Tuesday; no month, week or midnight edge). The real clock is still
+            // checked below because the few readers named above (bell rows, ReminderLog, PaymentHabit, spoken lambdas) read it.
+            val now = GOLDEN_NOW
+            assumeTrue("too close to midnight for the readers that still use the system clock", HudhudGoldenBook.clockIsSafe(System.currentTimeMillis()))
             assumeTrue("first day of a month: the 'this month' window is one day and staff pay is prorated, so the goldens differ", HudhudGoldenBook.monthIsSafe(now))
             assumeTrue("first day of the shop's week: the 'this week' window is one day, so the goldens differ", HudhudGoldenBook.weekIsSafe(now))
             val ids = HudhudGoldenBook.seed(dao, now)
