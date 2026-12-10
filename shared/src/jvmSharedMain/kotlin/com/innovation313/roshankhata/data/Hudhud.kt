@@ -449,8 +449,8 @@ object Hudhud {
     enum class PaperOf { BILL, ORDER, INVOICE, SCHEMES }
 
     /** The product facets only the rules read: the sense learnt no meaning for them, so it never turns them. */
-    internal val RECORD_FACETS = setOf(GoodsFacet.LABEL, GoodsFacet.BARCODE, GoodsFacet.PACK, GoodsFacet.TAX, GoodsFacet.SHELF,
-        GoodsFacet.ADDED, GoodsFacet.BATCHES, GoodsFacet.SCHEME)
+    internal val RECORD_FACETS by lazy { setOf(GoodsFacet.LABEL, GoodsFacet.BARCODE, GoodsFacet.PACK, GoodsFacet.TAX, GoodsFacet.SHELF,
+        GoodsFacet.ADDED, GoodsFacet.BATCHES, GoodsFacet.SCHEME) }
 
     /**
      * What is asked of the counter's books ([Ask.Counter]). The day's bills: [BIGGEST], [LAST_TICKET], [BY_CASHIER], [DISCOUNTS],
@@ -584,9 +584,9 @@ object Hudhud {
      */
     fun isFeaturePage(key: String): Boolean = !key.startsWith("faq_") && key !in NAME_LIKE_PAGES
 
-    private val NAME_LIKE_PAGES = setOf(
+    private val NAME_LIKE_PAGES by lazy { setOf(
         "screen_duplicates", "screen_help", "screen_mera_khata", "screen_payment_voice", "screen_viewer", "screen_waris"
-    )
+    ) }
 
     /**
      * The first of the recogniser's guesses Hudhud knows, with that guess; else the first guess, not known. [language]
@@ -935,7 +935,7 @@ object Hudhud {
             "غلطی", "غلط", "الٹا", "الٹی", "الٹے", "ভুল", "ভুলে", "mistake", "mistakes", "mistakenly", "wrong", "wrongly", "galtee")
             .map { norm(it) }.toSet()
     }
-    private val MISTAKE_PHRASES = listOf("by mistake", "in error")
+    private val MISTAKE_PHRASES by lazy { listOf("by mistake", "in error") }
     private val MISTAKE_WRITE_STEMS: List<String> by lazy {
         listOf("likh", "likha", "likhi", "likhe", "darj", "entry", "entri", "enter", "लिख", "लिखा", "लिखी", "लिखे", "दर्ज", "एंट्री", "लिखा",
             "لکھ", "لکھا", "لکھی", "لکھے", "درج", "انٹری", "লেখ", "লিখ", "এন্ট্রি", "written", "wrote", "write", "entered", "posted", "recorded")
@@ -944,10 +944,10 @@ object Hudhud {
     private val SWAP_SET: Set<String> by lazy {
         listOf("exchange", "swap", "swapped", "interchange", "एक्सचेंज", "ایکسچینج", "অদলবদল").map { norm(it) }.toSet()
     }
-    private val SWAP_PHRASES = listOf("aapas mein", "apas mein", "aapas me", "badle mein", "ulat pulat", "आपस में", "बदले में", "آپس میں",
-        "بدلے میں", "উল্টাপাল্টা")
-    private val OTHER_ACCOUNT = listOf("ke khate mein", "ke khate me", "ke khaate mein", "के खाते में", "کے کھاتے میں", "খাতায়",
-        "account", "khate mein", "खाते में", "کھاتے میں")
+    private val SWAP_PHRASES by lazy { listOf("aapas mein", "apas mein", "aapas me", "badle mein", "ulat pulat", "आपस में", "बदले में", "آپس میں",
+        "بدلے میں", "উল্টাপাল্টা") }
+    private val OTHER_ACCOUNT by lazy { listOf("ke khate mein", "ke khate me", "ke khaate mein", "के खाते में", "کے کھاتے میں", "খাতায়",
+        "account", "khate mein", "खाते में", "کھاتے میں") }
 
     private val SWAPPED_ENTRY: Set<String> by lazy {
         listOf("entry", "entries", "entri", "एंट्री", "एंट्रियां", "انٹری", "এন্ট্রি").map { norm(it) }.toSet()
@@ -1491,7 +1491,7 @@ object Hudhud {
     }
 
     /** What says the app or its making: a sentence with none of these is never about the app's maker ([makerOnlyBySaying]). */
-    private val MAKER_CUES = setOf(HudhudMind.C.APP, HudhudMind.C.YOU, HudhudMind.C.THIS, HudhudMind.C.MADE, HudhudMind.C.MAKER)
+    private val MAKER_CUES by lazy { setOf(HudhudMind.C.APP, HudhudMind.C.YOU, HudhudMind.C.THIS, HudhudMind.C.MADE, HudhudMind.C.MAKER) }
 
     /**
      * The app's maker only when the sentence says the app, him, or its making (9 Dec 2026, BC-871): the learnt sense answered "company
@@ -1509,7 +1509,7 @@ object Hudhud {
     }
 
     /** The shop's own money figures and the whole book: what a sentence about one stranger must never be answered with. */
-    private val SHOP_WIDE = setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE, VoiceQuestion.Kind.NOT_PAID)
+    private val SHOP_WIDE by lazy { setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE, VoiceQuestion.Kind.NOT_PAID) }
 
     /**
      * A name the book does not hold, said where a name stands (9 Dec 2026, BC-868; the owner's phone, 8 Dec: "اصغرل پے والی", a garbled
@@ -2176,7 +2176,7 @@ object Hudhud {
     }
 
     /** Marks that end a clause between figures ([clauseCut]): the comma of each script, a semicolon, the full stops. */
-    private val CLAUSE_MARKS = setOf(',', '،', ';', '۔', '।', '॥', '.', '!', '?', '؟')
+    private val CLAUSE_MARKS by lazy { setOf(',', '،', ';', '۔', '।', '॥', '.', '!', '?', '؟') }
 
     /** Words that start a new clause ([clauseCut]): "but", "now", conditions, "while". */
     private val CLAUSE_STARTS: Set<String> by lazy {
@@ -2504,23 +2504,23 @@ object Hudhud {
     /** A reminder asked for, not money that moved ([understand], F17): the reminder words of the follow-up page ([REMIND_WORDS]). */
     private fun remindsOnly(heard: String): Boolean = has(words(heard).joinToString(" "), REMIND_ONLY)
 
-    private val REMIND_ONLY = listOf("yaad dila", "yaad dilao", "yaad dilana", "yaad dilane", "yaad dilaya", "yaad dahani", "yaad dehani",
-        "remind", "reminder", "یاد دلا", "یاد دلاؤ", "یاد دلانا", "یاد دلانے", "یاد دہانی", "याद दिला", "याद दिलाना", "याद दिलाओ")
+    private val REMIND_ONLY by lazy { listOf("yaad dila", "yaad dilao", "yaad dilana", "yaad dilane", "yaad dilaya", "yaad dahani", "yaad dehani",
+        "remind", "reminder", "یاد دلا", "یاد دلاؤ", "یاد دلانا", "یاد دلانے", "یاد دہانی", "याद दिला", "याद दिलाना", "याद दिलाओ") }
     private val NOT_WRITE: Set<String> by lazy { listOf("mat", "na", "nah", "nahi", "nahin", "nhi", "مت", "نہ", "نہیں", "मत", "न", "नहीं", "ना").map { norm(it) }.toSet() }
     private val LATER_WORDS: Set<String> by lazy { listOf("baad", "bad", "later", "بعد", "बाद").map { norm(it) }.toSet() }
     private val DO_WORDS: Set<String> by lazy { listOf("karo", "karna", "kijiye", "karein", "karen", "kro", "کرو", "کرنا", "کریں", "करो", "करना", "करें").map { norm(it) }.toSet() }
-    private val FORGET_STEMS = listOf("bhool", "bhul", "bool", "بھول", "भूल")
-    private val WRITE_STEMS = listOf("likh", "لکھ", "लिख")
+    private val FORGET_STEMS by lazy { listOf("bhool", "bhul", "bool", "بھول", "भूल") }
+    private val WRITE_STEMS by lazy { listOf("likh", "لکھ", "लिख") }
     private val WRITE_NOUNS: Set<String> by lazy {
         listOf("entry", "entri", "darj", "save", "انٹری", "اینٹری", "درج", "سیو", "एंट्री", "दर्ज", "सेव").map { norm(it) }.toSet()
     }
     /** "Do not write", in English; the "don't" of a recogniser comes as "don t". */
-    private val DONT_WRITE = listOf("don t write", "do not write", "dont write", "don t save", "do not save", "dont save", "don t add",
-        "do not add", "don t enter", "do not enter", "don t record", "do not record", "don t note", "do not note")
+    private val DONT_WRITE by lazy { listOf("don t write", "do not write", "dont write", "don t save", "do not save", "dont save", "don t add",
+        "do not add", "don t enter", "do not enter", "don t record", "do not record", "don t note", "do not note") }
     /** Words that drop the matter: nothing is to be written. */
-    private val DROP_IT = listOf("rehne do", "rehnay do", "rahne do", "rehne dein", "rehne den", "chhor do", "chhod do", "chor do",
+    private val DROP_IT by lazy { listOf("rehne do", "rehnay do", "rahne do", "rehne dein", "rehne den", "chhor do", "chhod do", "chor do",
         "chhoro", "chhodo", "chodo", "cancel", "never mind", "nevermind", "forget it", "رہنے دو", "رہنے دیں", "چھوڑ دو", "چھوڑو", "کینسل",
-        "रहने दो", "रहने दें", "छोड़ दो", "छोड़ो", "कैंसल")
+        "रहने दो", "रहने दें", "छोड़ दो", "छोड़ो", "कैंसल") }
 
     private fun opensEntry(a: Ask): Boolean = when (a) {
         is Ask.Guessed -> opensEntry(a.ask)
@@ -2663,12 +2663,12 @@ object Hudhud {
     }
 
     /** "Don't use my name" (BC-732): with it, how he is called is the voice settings, never a name offered. */
-    private val SET_NOT_MY_NAME = listOf("mera naam nahi", "mera naam mat", "mera naam na ", "mera nam nahi", "don't use my name",
-        "do not use my name", "dont use my name", "मेरा नाम नहीं", "मेरा नाम मत", "میرا نام نہیں", "میرا نام مت")
+    private val SET_NOT_MY_NAME by lazy { listOf("mera naam nahi", "mera naam mat", "mera naam na ", "mera nam nahi", "don't use my name",
+        "do not use my name", "dont use my name", "मेरा नाम नहीं", "मेरा नाम मत", "میرا نام نہیں", "میرا نام مت") }
 
-    private val SET_ADDRESS_ME = listOf("mujhe bhaijaan", "mujhe bhai jaan", "mujhe bhaijan", "mera naam nahi", "mera naam mat", "mera naam na ",
+    private val SET_ADDRESS_ME by lazy { listOf("mujhe bhaijaan", "mujhe bhai jaan", "mujhe bhaijan", "mera naam nahi", "mera naam mat", "mera naam na ",
         "don't use my name", "do not use my name", "मुझे भाईजान", "मुझे भाई जान", "मेरा नाम नहीं", "मेरा नाम मत", "مجھے بھائی جان", "میرا نام نہیں",
-        "میرا نام مت")
+        "میرا نام مت") }
 
     /**
      * A sentence that teaches Hudhud a word or a manner ("jab main maal kahun to iska matlab khaad hai"; D75, BC-732): "when I say"
@@ -2735,17 +2735,17 @@ object Hudhud {
         return Ask.Notebook(asked, named)
     }
 
-    private val W_NOTEBOOK = listOf("notebook", "note book", "yaaddasht", "yaadasht", "yaddasht", "yadasht", "diary", "my notebook",
+    private val W_NOTEBOOK by lazy { listOf("notebook", "note book", "yaaddasht", "yaadasht", "yaddasht", "yadasht", "diary", "my notebook",
         // Not "یادداشت": in Farsi it is a man's note ("یادداشت علی رضا", his private note).
-        "نوٹ بک", "ڈائری", "नोटबुक", "डायरी", "याददाश्त")
-    private val W_CUSTOMERS_WORD = listOf("gahak", "gahakon", "gaahak", "customer", "customers", "logon", "party", "parties", "suppliers", "supplier",
-        "گاہک", "گاہکوں", "کسٹمر", "لوگوں", "पार्टी", "ग्राहक", "ग्राहकों", "कस्टमर", "लोगों")
-    private val W_NOTE = listOf("note", "notes", "نوٹ", "نوٹس", "नोट", "नोट्स")
-    private val W_READ_NOTE = listOf("likha", "likhi", "likhe", "dikhao", "dikha", "parho", "padho", "sunao", "written", "wrote", "show", "read",
-        "لکھا", "لکھی", "دکھاؤ", "دکھا", "پڑھو", "سناؤ", "लिखा", "लिखी", "दिखाओ", "दिखा", "पढ़ो", "सुनाओ")
+        "نوٹ بک", "ڈائری", "नोटबुक", "डायरी", "याददाश्त") }
+    private val W_CUSTOMERS_WORD by lazy { listOf("gahak", "gahakon", "gaahak", "customer", "customers", "logon", "party", "parties", "suppliers", "supplier",
+        "گاہک", "گاہکوں", "کسٹمر", "لوگوں", "पार्टी", "ग्राहक", "ग्राहकों", "कस्टमर", "लोगों") }
+    private val W_NOTE by lazy { listOf("note", "notes", "نوٹ", "نوٹس", "नोट", "नोट्स") }
+    private val W_READ_NOTE by lazy { listOf("likha", "likhi", "likhe", "dikhao", "dikha", "parho", "padho", "sunao", "written", "wrote", "show", "read",
+        "لکھا", "لکھی", "دکھاؤ", "دکھا", "پڑھو", "سناؤ", "लिखा", "लिखी", "दिखाओ", "दिखा", "पढ़ो", "सुनाओ") }
     /** Writing in it is the owner's tap on the Notebook screen (D75), never a sentence read as a search. */
-    private val W_NOTE_WRITE = listOf("likh do", "likh lo", "likho", "save kar", "save karo", "yaad rakho", "add kar", "add karo", "write down",
-        "لکھ دو", "لکھ لو", "لکھو", "یاد رکھو", "लिख दो", "लिख लो", "लिखो", "याद रखो")
+    private val W_NOTE_WRITE by lazy { listOf("likh do", "likh lo", "likho", "save kar", "save karo", "yaad rakho", "add kar", "add karo", "write down",
+        "لکھ دو", "لکھ لو", "لکھو", "یاد رکھو", "लिख दो", "लिख लो", "लिखो", "याद रखो") }
     private val W_NOTE_STOP: Set<String> by lazy {
         (listOf("meri", "mere", "mera", "my", "main", "maine", "mein", "me", "mai", "in", "the", "about", "of", "what", "did", "i", "write", "wrote",
             "written", "show", "read", "kya", "kia", "likha", "likhi", "likhe", "tha", "thi", "hai", "hain", "ke", "ka", "ki", "ko", "baare", "bare",
@@ -2848,12 +2848,12 @@ object Hudhud {
         return Ask.Cashbook(VoiceQuestion.windowOf(clean) ?: VoiceQuestion.Window.THIS_MONTH)
     }
 
-    private val W_NET = listOf("bacha", "bachi", "bache", "bachat", "nikal kar", "nikal ke", "nikaal kar", "nikaal ke", "net", "saving", "left",
-        "بچا", "بچی", "بچت", "نکال کر", "نکال کے", "बचा", "बची", "बचत", "निकाल कर", "निकाल के")
-    private val W_STAFF_WORDS = listOf("staff", "mulazim", "mulazimeen", "naukar", "worker", "workers", "karigar", "employee", "employees",
-        "اسٹاف", "سٹاف", "ملازم", "ملازمین", "نوکر", "स्टाफ", "मुलाज़िम", "नौकर", "कर्मचारी")
-    private val W_INVOICE = listOf("invoice", "invoices", "anvois", "انوائس", "इनवॉइस", "इनवॉयस")
-    private val W_HOW_MUCH = listOf("kitna", "kitni", "kitne", "how much", "total", "کتنا", "کتنی", "کتنے", "कितना", "कितनी", "कितने")
+    private val W_NET by lazy { listOf("bacha", "bachi", "bache", "bachat", "nikal kar", "nikal ke", "nikaal kar", "nikaal ke", "net", "saving", "left",
+        "بچا", "بچی", "بچت", "نکال کر", "نکال کے", "बचा", "बची", "बचत", "निकाल कर", "निकाल के") }
+    private val W_STAFF_WORDS by lazy { listOf("staff", "mulazim", "mulazimeen", "naukar", "worker", "workers", "karigar", "employee", "employees",
+        "اسٹاف", "سٹاف", "ملازم", "ملازمین", "نوکر", "स्टाफ", "मुलाज़िम", "नौकर", "कर्मचारी") }
+    private val W_INVOICE by lazy { listOf("invoice", "invoices", "anvois", "انوائس", "इनवॉइस", "इनवॉयस") }
+    private val W_HOW_MUCH by lazy { listOf("kitna", "kitni", "kitne", "how much", "total", "کتنا", "کتنی", "کتنے", "कितना", "कितनी", "कितने") }
 
     /** An entry whose only "name" is a supplier noun ("supplier ko 5000 diye"): offered among the suppliers only (BC-802). */
     private fun toSuppliers(a: Ask): Ask = when (a) {
@@ -2914,118 +2914,118 @@ object Hudhud {
     }
 
     /** Another figure in a list of spans (BC-810): money in, expenses, credit, cash, returns, stock, entries. */
-    private val W_SPAN_OTHER = listOf("wasooli", "wusooli", "wasool", "wusool", "collection", "collected", "received", "aaya", "aaye", "aayi",
+    private val W_SPAN_OTHER by lazy { listOf("wasooli", "wusooli", "wasool", "wusool", "collection", "collected", "received", "aaya", "aaye", "aayi",
         "cashbook", "udhaar", "udhar", "credit", "payment", "paise", "paisay", "cash", "return", "returns", "wapas", "stock", "maal", "entry",
         "entries", "kharcha", "kharche", "expense", "expenses", "drawer", "galla",
         "وصولی", "وصول", "کیش بک", "ادھار", "پیسے", "پیمنٹ", "کیش", "واپس", "اسٹاک", "سٹاک", "مال", "انٹری", "خرچہ", "خرچے", "خرچ", "گلہ",
-        "वसूली", "वसूल", "कैशबुक", "उधार", "पैसे", "पेमेंट", "कैश", "वापस", "स्टॉक", "माल", "एंट्री", "खर्चा", "खर्चे", "खर्च", "गल्ला")
-    private val W_SALE = listOf("sale", "sales", "sell", "bikri", "bikree", "farokht", "سیل", "بکری", "فروخت", "सेल", "बिक्री", "बिकरी")
-    private val W_PROFIT = listOf("profit", "munafa", "munafa", "faida", "nafa", "منافع", "فائدہ", "نفع", "मुनाफा", "मुनाफ़ा", "फायदा", "नफा")
+        "वसूली", "वसूल", "कैशबुक", "उधार", "पैसे", "पेमेंट", "कैश", "वापस", "स्टॉक", "माल", "एंट्री", "खर्चा", "खर्चे", "खर्च", "गल्ला") }
+    private val W_SALE by lazy { listOf("sale", "sales", "sell", "bikri", "bikree", "farokht", "سیل", "بکری", "فروخت", "सेल", "बिक्री", "बिकरी") }
+    private val W_PROFIT by lazy { listOf("profit", "munafa", "munafa", "faida", "nafa", "منافع", "فائدہ", "نفع", "मुनाफा", "मुनाफ़ा", "फायदा", "नफा") }
     private val W_TODAY_WORDS: Set<String> by lazy { listOf("aaj", "aj", "today", "آج", "आज").map { norm(it) }.toSet() }
     private val W_YESTERDAY_WORDS: Set<String> by lazy { listOf("kal", "yesterday", "کل", "कल").map { norm(it) }.toSet() }
     private val W_DAY_WORDS: Set<String> by lazy {
         listOf("aaj", "aj", "kal", "parson", "parso", "today", "yesterday", "آج", "کل", "پرسوں", "आज", "कल", "परसों").map { norm(it) }.toSet()
     }
-    private val W_QUESTION = listOf("kya", "kia", "kitna", "kitni", "kitne", "kab", "kaun", "kon", "kis", "kisne", "kahan", "kyun", "kyon", "kaisa",
+    private val W_QUESTION by lazy { listOf("kya", "kia", "kitna", "kitni", "kitne", "kab", "kaun", "kon", "kis", "kisne", "kahan", "kyun", "kyon", "kaisa",
         "what", "how", "when", "who", "which", "why", "did", "does", "ya nahi", "ke nahi",
         "کیا", "کتنا", "کتنی", "کتنے", "کب", "کون", "کس", "کہاں", "کیوں", "کیسا", "क्या", "कितना", "कितनी", "कितने", "कब", "कौन", "किस", "कहां",
-        "क्यों", "कैसा")
-    private val W_ABILITY = listOf("sakte", "sakta", "sakti", "sakenge", "can you", "could you", "سکتے", "سکتا", "سکتی", "सकते", "सकता", "सकती")
-    private val W_NEGATION = listOf("nahi", "nahin", "nhi", "mat", "na", "nah", "don t", "dont", "do not", "never", "not", "no",
-        "نہیں", "مت", "نہ", "नहीं", "मत", "न", "ना", "لا", "نکن", "نکنید", "نه", "jangan", "tidak", "না")
-    private val W_SETTLE = listOf("udhaar", "udhar", "hisaab", "hisab", "baqi", "baaqi", "baki", "baaki", "balance", "qarz", "qarza", "dues",
+        "क्यों", "कैसा") }
+    private val W_ABILITY by lazy { listOf("sakte", "sakta", "sakti", "sakenge", "can you", "could you", "سکتے", "سکتا", "سکتی", "सकते", "सकता", "सकती") }
+    private val W_NEGATION by lazy { listOf("nahi", "nahin", "nhi", "mat", "na", "nah", "don t", "dont", "do not", "never", "not", "no",
+        "نہیں", "مت", "نہ", "नहीं", "मत", "न", "ना", "لا", "نکن", "نکنید", "نه", "jangan", "tidak", "না") }
+    private val W_SETTLE by lazy { listOf("udhaar", "udhar", "hisaab", "hisab", "baqi", "baaqi", "baki", "baaki", "balance", "qarz", "qarza", "dues",
         "paise", "bakaya", "ادھار", "باقی", "قرض", "بقایا", "بیلنس", "پیسے", "उधार", "हिसाब", "बाकी", "कर्ज", "बकाया", "बैलेंस", "पैसे",
         // Not "حساب": in Arabic and Farsi it is the account itself ("احذف حساب علي رضا"); Urdu's "حساب ختم کر دو" names no khata, so it is
         // no delete either way.
-        "دين", "hutang", "saldo", "বাকি", "হিসাব")
-    private val W_ACCOUNT_NOUN = listOf("khata", "khaata", "khate", "account", "naam", "کھاتہ", "کھاتا", "کھاتے", "اکاؤنٹ", "نام", "खाता", "खाते",
-        "अकाउंट", "नाम")
+        "دين", "hutang", "saldo", "বাকি", "হিসাব") }
+    private val W_ACCOUNT_NOUN by lazy { listOf("khata", "khaata", "khate", "account", "naam", "کھاتہ", "کھاتا", "کھاتے", "اکاؤنٹ", "نام", "खाता", "खाते",
+        "अकाउंट", "नाम") }
     /** The delete words that say it alone; "khatam kar do" (finish) needs his khata, account or name beside it. */
     private val W_REMOVE_STRONG: List<String> by lazy { W_REMOVE - W_REMOVE_FINISH.toSet() }
-    private val W_REMOVE_FINISH = listOf("khatam kar do", "khatam karo", "ختم کر دو", "खत्म कर दो", "ख़त्म कर दो")
-    private val W_REMOVE = listOf("delete", "remove", "hata do", "hata den", "hata dein", "hatao", "hata dijiye", "hatana", "mita do", "mita den",
+    private val W_REMOVE_FINISH by lazy { listOf("khatam kar do", "khatam karo", "ختم کر دو", "खत्म कर दो", "ख़त्म कर दो") }
+    private val W_REMOVE by lazy { listOf("delete", "remove", "hata do", "hata den", "hata dein", "hatao", "hata dijiye", "hatana", "mita do", "mita den",
         "mita dein", "mitao", "mitana", "khatam kar do", "khatam karo", "ڈیلیٹ", "ریموو", "ہٹا دو", "ہٹا دیں", "ہٹاؤ", "ہٹانا",
         "مٹا دو", "مٹاؤ", "مٹانا", "ختم کر دو", "डिलीट", "रिमूव", "हटा दो", "हटा दें", "हटाओ", "हटाना", "मिटा दो", "मिटाओ", "मिटाना",
         "खत्म कर दो", "ख़त्म कर दो",
         // The other five languages' own delete words (Arabic, Farsi, Indonesian, Bengali), so a named account is told where in all nine.
-        "حذف", "احذف", "امسح", "پاک کن", "حذف کن", "hapus", "মুছে দাও", "মুছে দিন", "মুছে ফেলো", "ডিলিট")
+        "حذف", "احذف", "امسح", "پاک کن", "حذف کن", "hapus", "মুছে দাও", "মুছে দিন", "মুছে ফেলো", "ডিলিট") }
     /** Deleted already, by mistake, put back: the bin's help page ([faq_delete]), not a delete asked. */
-    private val W_REMOVE_DONE = listOf("delete ho", "delete hogaya", "delete kar diya", "delete kar di", "hata diya", "mita diya", "galti se", "ghalti se",
+    private val W_REMOVE_DONE by lazy { listOf("delete ho", "delete hogaya", "delete kar diya", "delete kar di", "hata diya", "mita diya", "galti se", "ghalti se",
         "by mistake", "deleted", "removed", "restore", "wapas", "wapis", "ڈیلیٹ ہو", "ہٹا دیا", "مٹا دیا", "غلطی سے", "واپس", "डिलीट हो", "हटा दिया",
-        "मिटा दिया", "गलती से", "वापस")
+        "मिटा दिया", "गलती से", "वापस") }
     /** Something of his removed, not his account: a limit, a discount, a reminder, a number, a photo, a promised day. */
-    private val W_REMOVE_OTHER = listOf("limit", "discount", "reminder", "number", "phone", "photo", "tasveer", "waada", "wada", "note", "rate",
-        "لمٹ", "ڈسکاؤنٹ", "نمبر", "فون", "تصویر", "وعدہ", "نوٹ", "ریٹ", "लिमिट", "डिस्काउंट", "नंबर", "फोन", "फोटो", "वादा", "नोट", "रेट")
+    private val W_REMOVE_OTHER by lazy { listOf("limit", "discount", "reminder", "number", "phone", "photo", "tasveer", "waada", "wada", "note", "rate",
+        "لمٹ", "ڈسکاؤنٹ", "نمبر", "فون", "تصویر", "وعدہ", "نوٹ", "ریٹ", "लिमिट", "डिस्काउंट", "नंबर", "फोन", "फोटो", "वादा", "नोट", "रेट") }
     /** An entry in the other five languages (Arabic, Farsi, Indonesian, Bengali): his entry deleted is the entry change. */
-    private val W_ENTRY_NOUN = listOf("transaksi", "قيد", "القيد", "ثبت", "এন্ট্রি", "লেনদেন")
-    private val W_SUPPLIER = listOf("supplier", "suppliers", "suplier", "supplyer", "company", "companies", "companiyon", "kampani", "dealer", "dealers",
+    private val W_ENTRY_NOUN by lazy { listOf("transaksi", "قيد", "القيد", "ثبت", "এন্ট্রি", "লেনদেন") }
+    private val W_SUPPLIER by lazy { listOf("supplier", "suppliers", "suplier", "supplyer", "company", "companies", "companiyon", "kampani", "dealer", "dealers",
         "distributor", "distributer", "agent", "wholesaler", "سپلائر", "سپلائیر", "کمپنی", "کمپنیوں", "ڈیلر", "ڈسٹری بیوٹر", "ایجنٹ", "सप्लायर",
-        "कंपनी", "कम्पनी", "डीलर", "डिस्ट्रीब्यूटर", "एजेंट")
+        "कंपनी", "कम्पनी", "डीलर", "डिस्ट्रीब्यूटर", "एजेंट") }
     private val W_SUPPLIER_SET: Set<String> by lazy { W_SUPPLIER.filter { ' ' !in it }.map { norm(it) }.toSet() }
-    private val W_OWED = listOf("baqi", "baaqi", "baki", "baaki", "udhaar", "udhar", "bakaya", "baqaya", "qarz", "dena", "dene", "payable", "owe",
-        "باقی", "ادھار", "بقایا", "قرض", "دینا", "دینے", "बाकी", "उधार", "बकाया", "कर्ज", "देना", "देने")
-    private val W_BILL = listOf("bill", "bills", "bil", "بل", "बिल")
+    private val W_OWED by lazy { listOf("baqi", "baaqi", "baki", "baaki", "udhaar", "udhar", "bakaya", "baqaya", "qarz", "dena", "dene", "payable", "owe",
+        "باقی", "ادھار", "بقایا", "قرض", "دینا", "دینے", "बाकी", "उधार", "बकाया", "कर्ज", "देना", "देने") }
+    private val W_BILL by lazy { listOf("bill", "bills", "bil", "بل", "बिल") }
     /** The supplier owing the shop ("dealer ne kitna dena hai", "company se kitna lena hai"): not the shop's to give. */
-    private val W_HE_OWES = listOf("zimme", "zimmay", "zimay", "ذمے", "ذمہ", "ज़िम्मे", "जिम्मे", "ne dena", "ne dene", "ne kitna", "se lena", "se lene", "se kitna lena", "نے دینا", "نے دینے", "سے لینا", "سے لینے",
-        "ने देना", "ने देने", "से लेना", "से लेने")
-    private val W_PRICE = listOf("rate", "rates", "reet", "qeemat", "keemat", "kimat", "qimat", "price", "prices", "daam", "bhaao", "bhao", "nirkh",
-        "ریٹ", "قیمت", "دام", "بھاؤ", "نرخ", "रेट", "कीमत", "क़ीमत", "दाम", "भाव")
-    private val W_RATE_CHANGE = listOf("barha do", "barhao", "barha den", "barha dein", "barha dijiye", "badha do", "badhao", "kam kar do", "kam karo",
+    private val W_HE_OWES by lazy { listOf("zimme", "zimmay", "zimay", "ذمے", "ذمہ", "ज़िम्मे", "जिम्मे", "ne dena", "ne dene", "ne kitna", "se lena", "se lene", "se kitna lena", "نے دینا", "نے دینے", "سے لینا", "سے لینے",
+        "ने देना", "ने देने", "से लेना", "से लेने") }
+    private val W_PRICE by lazy { listOf("rate", "rates", "reet", "qeemat", "keemat", "kimat", "qimat", "price", "prices", "daam", "bhaao", "bhao", "nirkh",
+        "ریٹ", "قیمت", "دام", "بھاؤ", "نرخ", "रेट", "कीमत", "क़ीमत", "दाम", "भाव") }
+    private val W_RATE_CHANGE by lazy { listOf("barha do", "barhao", "barha den", "barha dein", "barha dijiye", "badha do", "badhao", "kam kar do", "kam karo",
         "kam kardo", "kam kar den", "kam kar dein", "ghata do", "ghatao", "ghata den", "badal do", "badlo", "change kar", "change karo", "update kar",
         "update karo", "set kar", "set karo", "increase", "decrease", "reduce", "raise", "lower", "change", "update",
         "بڑھا دو", "بڑھاؤ", "بڑھا دیں", "کم کر دو", "کم کرو", "کم کر دیں", "گھٹا دو", "بدل دو", "बढ़ा दो", "बढ़ाओ", "बढ़ा दें", "कम कर दो", "कम करो",
         "कम कर दें", "घटा दो", "बदल दो",
-        "badalna", "badalni", "theek karna", "बदलना", "ठीक करना", "بدلنا", "ٹھیک کرنا")
-    private val W_SET_ORDER = listOf("kar do", "kardo", "karo", "kar dein", "kar den", "kar dijiye", "rakh do", "rakho", "likh do", "set",
-        "کر دو", "کرو", "کر دیں", "رکھ دو", "कर दो", "करो", "कर दें", "रख दो")
+        "badalna", "badalni", "theek karna", "बदलना", "ठीक करना", "بدلنا", "ٹھیک کرنا") }
+    private val W_SET_ORDER by lazy { listOf("kar do", "kardo", "karo", "kar dein", "kar den", "kar dijiye", "rakh do", "rakho", "likh do", "set",
+        "کر دو", "کرو", "کر دیں", "رکھ دو", "कर दो", "करो", "कर दें", "रख दो") }
     /** The rate told, shown or sent: not changed. */
-    private val W_RATE_NOT_CHANGE = listOf("bata", "batao", "batado", "dikhao", "dikha", "bhejo", "bhej", "share", "whatsapp", "list", "poster", "print",
-        "بتا", "بتاؤ", "دکھا", "دکھاؤ", "بھیج", "بھیجو", "बता", "बताओ", "दिखा", "दिखाओ", "भेज", "भेजो")
-    private val W_PERCENT = listOf("percent", "percentage", "feesad", "fisad", "فیصد", "پرسنٹ", "प्रतिशत", "परसेंट", "फीसद")
-    private val W_MONEY = listOf("paise", "paisay", "paisa", "pese", "rupay", "rupaye", "rupees", "rupee", "rs", "payment", "raqam", "cash", "cheque",
-        "wasooli", "پیسے", "روپے", "پیمنٹ", "رقم", "کیش", "چیک", "وصولی", "पैसे", "रुपये", "रुपए", "पेमेंट", "रकम", "कैश", "चेक", "वसूली")
-    private val W_BACK = listOf("wapas", "wapis", "return", "returned", "واپس", "वापस")
-    private val W_STOCK = listOf("stock", "stok", "inventory", "سٹاک", "اسٹاک", "سٹوک", "स्टॉक", "स्टाक")
-    private val W_GOODS = listOf("maal", "saman", "samaan", "goods", "consignment", "purchase", "khareedari", "مال", "سامان", "माल", "सामान")
-    private val W_LOW_WHEN = listOf("reh jaye", "reh jae", "reh jaaye", "rah jaye", "reh jayen", "reh jaen", "bach jaye", "kam ho jaye", "kam hone lage",
+    private val W_RATE_NOT_CHANGE by lazy { listOf("bata", "batao", "batado", "dikhao", "dikha", "bhejo", "bhej", "share", "whatsapp", "list", "poster", "print",
+        "بتا", "بتاؤ", "دکھا", "دکھاؤ", "بھیج", "بھیجو", "बता", "बताओ", "दिखा", "दिखाओ", "भेज", "भेजो") }
+    private val W_PERCENT by lazy { listOf("percent", "percentage", "feesad", "fisad", "فیصد", "پرسنٹ", "प्रतिशत", "परसेंट", "फीसद") }
+    private val W_MONEY by lazy { listOf("paise", "paisay", "paisa", "pese", "rupay", "rupaye", "rupees", "rupee", "rs", "payment", "raqam", "cash", "cheque",
+        "wasooli", "پیسے", "روپے", "پیمنٹ", "رقم", "کیش", "چیک", "وصولی", "पैसे", "रुपये", "रुपए", "पेमेंट", "रकम", "कैश", "चेक", "वसूली") }
+    private val W_BACK by lazy { listOf("wapas", "wapis", "return", "returned", "واپس", "वापस") }
+    private val W_STOCK by lazy { listOf("stock", "stok", "inventory", "سٹاک", "اسٹاک", "سٹوک", "स्टॉक", "स्टाक") }
+    private val W_GOODS by lazy { listOf("maal", "saman", "samaan", "goods", "consignment", "purchase", "khareedari", "مال", "سامان", "माल", "सामान") }
+    private val W_LOW_WHEN by lazy { listOf("reh jaye", "reh jae", "reh jaaye", "rah jaye", "reh jayen", "reh jaen", "bach jaye", "kam ho jaye", "kam hone lage",
         "khatam hone lage", "khatam hone wala", "khatam ho jaye", "khatam hone", "neeche aa jaye", "below", "under", "less than", "runs low",
         "running low", "falls", "low", "رہ جائے", "رہ جاۓ", "بچ جائے", "کم ہو جائے", "کم ہونے", "ختم ہونے", "ختم ہو جائے", "रह जाए", "रह जाये",
-        "बच जाए", "कम हो जाए", "कम होने", "खत्म होने", "खत्म हो जाए")
-    private val W_TELL_ME = listOf("yaad dilana", "yaad dila dena", "yaad dilaana", "yaad karana", "yaad karwana", "yaad dilao", "bata dena", "batana",
+        "बच जाए", "कम हो जाए", "कम होने", "खत्म होने", "खत्म हो जाए") }
+    private val W_TELL_ME by lazy { listOf("yaad dilana", "yaad dila dena", "yaad dilaana", "yaad karana", "yaad karwana", "yaad dilao", "bata dena", "batana",
         "bata dein", "bata den", "bata do", "khabar karna", "khabar kar dena", "alert", "remind", "reminder", "notify", "tell me", "warn", "let me know",
         "یاد دلانا", "یاد دلا دینا", "یاد دلاؤ", "بتا دینا", "بتانا", "بتا دیں", "خبر", "याद दिलाना", "याद दिला देना", "याद दिलाओ", "बता देना", "बताना",
-        "बता दें", "खबर")
-    private val W_STOCK_SET = listOf("kar do", "kardo", "karo", "kar dein", "kar den", "likh do", "set", "update", "theek kar", "theek karo", "sahi kar",
+        "बता दें", "खबर") }
+    private val W_STOCK_SET by lazy { listOf("kar do", "kardo", "karo", "kar dein", "kar den", "likh do", "set", "update", "theek kar", "theek karo", "sahi kar",
         "sahi karo", "galat", "ghalat", "wrong", "asal mein", "asal me", "actually", "correct", "adjust", "gina", "gini", "ginti",
-        "کر دو", "کرو", "غلط", "اصل میں", "درست", "گنا", "گنتی", "कर दो", "करो", "गलत", "असल में", "सही कर", "गिना", "गिनती")
-    private val W_STOCK_ADD = listOf("daal do", "dal do", "daalo", "dalo", "add kar", "add karo", "add", "jama kar", "jama karo", "chadha do", "charha do",
-        "plus kar", "ڈال دو", "ڈالو", "ایڈ", "डाल दो", "डालो", "ऐड", "जोड़ दो")
-    private val W_WRONG = listOf("galat", "ghalat", "wrong", "theek", "sahi", "correct", "غلط", "درست", "गलत", "सही")
-    private val W_FROM = listOf("se", "from", "سے", "से")
-    private val W_PERSON_HINT = listOf("wala", "wale", "wali", "waala", "waale", "customer", "banda", "bande", "aadmi", "admi",
-        "والا", "والے", "والی", "کسٹمر", "بندہ", "بندے", "آدمی", "वाला", "वाले", "वाली", "कस्टमर", "बंदा", "बंदे", "आदमी")
-    private val W_RELATIVE = listOf("jis", "jisse", "zyada", "ziada", "most", "جس", "زیادہ", "जिस", "जिससे", "ज़्यादा", "ज्यादा")
-    private val W_ARRIVED = listOf("aa gaya", "aa gayi", "aa gai", "aa gaye", "aa gya", "aa gyi", "aa gye", "aa chuka", "aa chuki", "aa chuke", "aaya",
+        "کر دو", "کرو", "غلط", "اصل میں", "درست", "گنا", "گنتی", "कर दो", "करो", "गलत", "असल में", "सही कर", "गिना", "गिनती") }
+    private val W_STOCK_ADD by lazy { listOf("daal do", "dal do", "daalo", "dalo", "add kar", "add karo", "add", "jama kar", "jama karo", "chadha do", "charha do",
+        "plus kar", "ڈال دو", "ڈالو", "ایڈ", "डाल दो", "डालो", "ऐड", "जोड़ दो") }
+    private val W_WRONG by lazy { listOf("galat", "ghalat", "wrong", "theek", "sahi", "correct", "غلط", "درست", "गलत", "सही") }
+    private val W_FROM by lazy { listOf("se", "from", "سے", "से") }
+    private val W_PERSON_HINT by lazy { listOf("wala", "wale", "wali", "waala", "waale", "customer", "banda", "bande", "aadmi", "admi",
+        "والا", "والے", "والی", "کسٹمر", "بندہ", "بندے", "آدمی", "वाला", "वाले", "वाली", "कस्टमर", "बंदा", "बंदे", "आदमी") }
+    private val W_RELATIVE by lazy { listOf("jis", "jisse", "zyada", "ziada", "most", "جس", "زیادہ", "जिस", "जिससे", "ज़्यादा", "ज्यादा") }
+    private val W_ARRIVED by lazy { listOf("aa gaya", "aa gayi", "aa gai", "aa gaye", "aa gya", "aa gyi", "aa gye", "aa chuka", "aa chuki", "aa chuke", "aaya",
         "aayi", "aaye", "aya", "ayi", "aai", "pahunch gaya", "pahunch gayi", "pohanch gaya", "pohanch gayi", "puhanch gaya", "receive", "received",
         "recieve", "utar gaya", "utar gayi", "arrived", "came in", "آ گیا", "آ گئی", "آ گئے", "آیا", "آئی", "آئے", "پہنچ گیا", "پہنچ گئی", "ریسیو",
-        "اتر گیا", "आ गया", "आ गयी", "आ गई", "आ गए", "आया", "आई", "आयी", "आए", "पहुंच गया", "पहुंच गई", "रिसीव", "उतर गया")
+        "اتر گیا", "आ गया", "आ गयी", "आ गई", "आ गए", "आया", "आई", "आयी", "आए", "पहुंच गया", "पहुंच गई", "रिसीव", "उतर गया") }
     private val W_BOUGHT: Set<String> by lazy {
         listOf("liya", "li", "liye", "lia", "mangwaya", "mangwayi", "mangwaye", "mangaya", "mangayi", "khareeda", "khareedi", "kharida", "kharidi",
             "bought", "purchased", "لیا", "لی", "لیے", "منگوایا", "منگوائی", "خریدا", "خریدی", "लिया", "ली", "लिए", "मंगवाया", "मंगवाई", "खरीदा",
             "खरीदी").map { norm(it) }.toSet()
     }
-    private val W_SOLD = listOf("bech", "becha", "bechi", "beche", "bech diya", "sold", "sale", "bika", "biki", "bike", "bikri", "bika", "بکا", "بکی", "بکے", "बिका", "बिकी", "बिके", "بیچ", "بیچا", "بیچی", "बेच", "बेचा", "बेची")
-    private val W_SALARY = listOf("tankhwah", "tankhuwah", "tankhwa", "tankhah", "tankha", "tankhaa", "salary", "salaries", "pagaar", "pagar",
-        "تنخواہ", "تنخواه", "سیلری", "तनख्वाह", "तनख़्वाह", "तनखा", "तनख्वा", "सैलरी", "वेतन")
-    private val W_EXPENSE = listOf("kiraya", "kiraaya", "kiraye", "kiraaye", "kirae", "rent", "mazdoori", "mazduri", "mazdori", "mazdoor", "mazdur",
+    private val W_SOLD by lazy { listOf("bech", "becha", "bechi", "beche", "bech diya", "sold", "sale", "bika", "biki", "bike", "bikri", "bika", "بکا", "بکی", "بکے", "बिका", "बिकी", "बिके", "بیچ", "بیچا", "بیچی", "बेच", "बेचा", "बेची") }
+    private val W_SALARY by lazy { listOf("tankhwah", "tankhuwah", "tankhwa", "tankhah", "tankha", "tankhaa", "salary", "salaries", "pagaar", "pagar",
+        "تنخواہ", "تنخواه", "سیلری", "तनख्वाह", "तनख़्वाह", "तनखा", "तनख्वा", "सैलरी", "वेतन") }
+    private val W_EXPENSE by lazy { listOf("kiraya", "kiraaya", "kiraye", "kiraaye", "kirae", "rent", "mazdoori", "mazduri", "mazdori", "mazdoor", "mazdur",
         "mazdooron", "labour", "labor", "wages", "palledari", "hamali", "bilty", "bilti", "bhaara", "bhada", "freight", "chai", "chae", "chaye",
         "tea", "khana", "lunch", "petrol", "diesel", "deezal", "fuel", "rickshaw", "riksha", "rikshaw", "qingqi", "chingchi", "transport",
         "loading", "unloading", "safai", "kharcha", "kharche", "kharch", "kharchay", "expense", "expenses",
         "کرایہ", "کرایا", "کرائے", "کرایے", "مزدوری", "مزدور", "بلٹی", "بھاڑا", "چائے", "کھانا", "پٹرول", "پیٹرول", "ڈیزل", "رکشہ", "رکشا",
         "چنگچی", "خرچہ", "خرچے", "خرچ", "لوڈنگ", "किराया", "किराये", "किराए", "मज़दूरी", "मजदूरी", "मज़दूर", "मजदूर", "बिल्टी", "भाड़ा", "चाय",
-        "खाना", "पेट्रोल", "डीज़ल", "डीजल", "रिक्शा", "खर्चा", "खर्चे", "खर्च", "लोडिंग")
-    private val W_UTILITY = listOf("bijli", "bijlee", "light", "gas", "pani", "paani", "water", "phone", "mobile", "internet", "wapda", "electricity",
-        "بجلی", "گیس", "پانی", "فون", "انٹرنیٹ", "واپڈا", "बिजली", "गैस", "पानी", "फोन", "इंटरनेट")
+        "खाना", "पेट्रोल", "डीज़ल", "डीजल", "रिक्शा", "खर्चा", "खर्चे", "खर्च", "लोडिंग") }
+    private val W_UTILITY by lazy { listOf("bijli", "bijlee", "light", "gas", "pani", "paani", "water", "phone", "mobile", "internet", "wapda", "electricity",
+        "بجلی", "گیس", "پانی", "فون", "انٹرنیٹ", "واپڈا", "बिजली", "गैस", "पानी", "फोन", "इंटरनेट") }
 
     /** A request to delete, cancel, move or change an entry: told where, never opened as a new entry (D66, BC-735). */
     private fun changeAsked(joined: String): Ask? {
@@ -3036,42 +3036,42 @@ object Hudhud {
     }
 
     // A delete or "hata do" is the delete page's own question (faq_delete), kept as it was; only a move, cancel or change is here.
-    private val CHANGE_VERBS = listOf("move", "cancel", "edit", "transfer", "badal", "undo",
- "kam kar", "kam karke", "zyada kar", "zyada karke", "कम कर", "कम करके", "ज़्यादा कर", "کم کر", "کم کرکے", "زیادہ کر", "मूव", "कैंसल", "बदल", "مووو", "منسوخ", "بدل")
+    private val CHANGE_VERBS by lazy { listOf("move", "cancel", "edit", "transfer", "badal", "undo",
+ "kam kar", "kam karke", "zyada kar", "zyada karke", "कम कर", "कम करके", "ज़्यादा कर", "کم کر", "کم کرکے", "زیادہ کر", "मूव", "कैंसल", "बदल", "مووو", "منسوخ", "بدل") }
     /** The buyers of a product, said as "from whom I bought it" ("jis se maine zyada Urea liya"), are its suppliers (BC-736). */
     private fun goodsFacetOf(asked: GoodsFacet, joined: String): GoodsFacet =
         if (asked == GoodsFacet.BUYERS && (has(joined, BOUGHT_FROM) || BOUGHT_FROM_EN.containsMatchIn(joined))) GoodsFacet.SUPPLIERS else asked
 
     /** "Who did I buy it from", "jis se maine liya": the product's suppliers (BC-736), said beside a product. */
-    private val BOUGHT_FROM_EN = Regex("\\b(buy|bought|purchase|purchased|order|ordered)\\b.*\\bfrom\\b")
-    private val BOUGHT_FROM = listOf("buy from", "bought from", "purchase from", "purchased from", "order from", "ordered from", "get it from",
-        "buy it from", "jis se maine", "jisse maine", "jis se humne", "जिस से मैंने", "जिससे मैंने", "جس سے میں نے")
+    private val BOUGHT_FROM_EN by lazy { Regex("\\b(buy|bought|purchase|purchased|order|ordered)\\b.*\\bfrom\\b") }
+    private val BOUGHT_FROM by lazy { listOf("buy from", "bought from", "purchase from", "purchased from", "order from", "ordered from", "get it from",
+        "buy it from", "jis se maine", "jisse maine", "jis se humne", "जिस से मैंने", "जिससे मैंने", "جس سے میں نے") }
 
-    private val CHANGE_ENTRY_STRONG = listOf("entry", "entries", "entri", "likhat", "एंट्री", "एन्ट्री", "انٹری", "اندراج")
-    private val CHANGE_ENTRY_NOUNS = listOf("entry", "entries", "entri", "likhat", "एंट्री", "एन्ट्री", "انٹری", "اندراج", "khate se", "khate mein", "khata delete",
-        "खाते से", "खाते में", "کھاتے سے", "کھاتے میں")
-    private val CHANGE_ORDER = listOf("kar do", "kardo", "karo", "kar dein", "kar den", "kar dijiye", "dein", "do ", "chahta", "chahti", "chahiye",
-        "karna hai", "please", "can you", "could you", "kar sakte", "कर दो", "करो", "चाहता", "چاہتا", "کر دو", "کرو")
-    private val MY_NUMBER = listOf("mera personal number", "mera number", "mera phone number", "mera mobile number", "mera apna number", "my own number",
-        "my personal number", "my number", "मेरा नंबर", "मेरा पर्सनल नंबर", "میرا نمبر", "میرا پرسنل نمبر")
-    private val NUMBER_WRONG = listOf("galat", "ghalat", "wrong", "incorrect", "theek nahi", "गलत", "غلط")
+    private val CHANGE_ENTRY_STRONG by lazy { listOf("entry", "entries", "entri", "likhat", "एंट्री", "एन्ट्री", "انٹری", "اندراج") }
+    private val CHANGE_ENTRY_NOUNS by lazy { listOf("entry", "entries", "entri", "likhat", "एंट्री", "एन्ट्री", "انٹری", "اندراج", "khate se", "khate mein", "khata delete",
+        "खाते से", "खाते में", "کھاتے سے", "کھاتے میں") }
+    private val CHANGE_ORDER by lazy { listOf("kar do", "kardo", "karo", "kar dein", "kar den", "kar dijiye", "dein", "do ", "chahta", "chahti", "chahiye",
+        "karna hai", "please", "can you", "could you", "kar sakte", "कर दो", "करो", "चाहता", "چاہتا", "کر دو", "کرو") }
+    private val MY_NUMBER by lazy { listOf("mera personal number", "mera number", "mera phone number", "mera mobile number", "mera apna number", "my own number",
+        "my personal number", "my number", "मेरा नंबर", "मेरा पर्सनल नंबर", "میرا نمبر", "میرا پرسنل نمبر") }
+    private val NUMBER_WRONG by lazy { listOf("galat", "ghalat", "wrong", "incorrect", "theek nahi", "गलत", "غلط") }
 
-    private val TEACH_WHEN = listOf("jab main", "jab mein", "jab bhi", "when i say", "whenever i say", "when i call", "जब मैं", "जब मै", "जब भी",
-        "جب میں", "جب بھی")
-    private val TEACH_MEANS = listOf("matlab", "matlb", "mutlab", "means", "mean ", "yani", "samjho", "samjhna", "samajhna", "samajh lena", "yaad rakho",
+    private val TEACH_WHEN by lazy { listOf("jab main", "jab mein", "jab bhi", "when i say", "whenever i say", "when i call", "जब मैं", "जब मै", "जब भी",
+        "جب میں", "جب بھی") }
+    private val TEACH_MEANS by lazy { listOf("matlab", "matlb", "mutlab", "means", "mean ", "yani", "samjho", "samjhna", "samajhna", "samajh lena", "yaad rakho",
         "kehna", "bolna", "kahna", "मतलब", "यानी", "समझो", "समझना", "याद रखो", "कहना", "बोलना", "مطلب", "یعنی", "سمجھو", "سمجھنا", "یاد رکھو", "کہنا",
-        "بولنا")
+        "بولنا") }
 
-    private val SET_CHANGE_WORDS = listOf(
+    private val SET_CHANGE_WORDS by lazy { listOf(
         "change", "badal", "badlo", "badalna", "badalni", "badalne", "badal do", "tabdeel", "tabdil", "kar do", "karna hai", "karni hai",
         "set kar", "update", "बदल", "बदलो", "बदलना", "तब्दील", "तबदील", "कर दो", "करना है", "करनी है", "चेंज",
         "بدل", "بدلو", "بدلنا", "تبدیل", "کر دو", "کرنا ہے", "کرنی ہے", "چینج"
-    )
-    private val SET_PIN_WORDS = listOf("pin", "पिन", "پن")
-    private val SET_LANGUAGE_WORDS = listOf("language", "zubaan", "zuban", "bhasha", "lang", "भाषा", "ज़ुबान", "जुबान", "ज़बान", "लैंग्वेज", "زبان", "لینگویج")
-    private val SET_VOICE_WORDS = listOf("awaaz", "avaz", "awaz", "aawaz", "voice", "आवाज़", "आवाज", "آواز", "وائس")
-    private val SET_SETTING_WORDS = listOf("setting", "settings", "सेटिंग", "सेटिंग्स", "سیٹنگ", "سیٹنگز", "سیٹنگس")
-    private val SET_HOW_TO = listOf("how to", "how do i", "how can i", "kaise", "kese", "kaisay", "tareeqa", "tarika", "कैसे", "तरीका", "کیسے", "طریقہ")
+    ) }
+    private val SET_PIN_WORDS by lazy { listOf("pin", "पिन", "پن") }
+    private val SET_LANGUAGE_WORDS by lazy { listOf("language", "zubaan", "zuban", "bhasha", "lang", "भाषा", "ज़ुबान", "जुबान", "ज़बान", "लैंग्वेज", "زبان", "لینگویج") }
+    private val SET_VOICE_WORDS by lazy { listOf("awaaz", "avaz", "awaz", "aawaz", "voice", "आवाज़", "आवाज", "آواز", "وائس") }
+    private val SET_SETTING_WORDS by lazy { listOf("setting", "settings", "सेटिंग", "सेटिंग्स", "سیٹنگ", "سیٹنگز", "سیٹنگس") }
+    private val SET_HOW_TO by lazy { listOf("how to", "how do i", "how can i", "kaise", "kese", "kaisay", "tareeqa", "tarika", "कैसे", "तरीका", "کیسے", "طریقہ") }
 
     /**
      * A complaint about what he was just told, or a sentence he says was not heard whole (D69, BC-730). Said to Hudhud (a "you" word or
@@ -3098,43 +3098,43 @@ object Hudhud {
         return Ask.Count(Thing.PRODUCTS, null)
     }
 
-    private val STOCK_TOTAL = listOf("total stock", "kul stock", "sara stock", "saara stock", "poora stock", "pura stock", "total maal",
+    private val STOCK_TOTAL by lazy { listOf("total stock", "kul stock", "sara stock", "saara stock", "poora stock", "pura stock", "total maal",
         "kul maal", "sara maal", "saara maal", "poora maal", "pura maal", "stock kitna hai", "stock kitna he", "stock kitna hy",
         "humare paas kitna maal", "hamare paas kitna maal", "humare paas kitna stock", "hamare paas kitna stock", "humare paas ka stock",
         "hamare paas ka stock", "humare paas ka total", "hamare paas ka total", "how much stock do we have", "whole stock", "all my stock",
         "total inventory", "कुल स्टॉक", "कुल माल", "सारा स्टॉक", "सारा माल", "पूरा स्टॉक", "पूरा माल", "टोटल स्टॉक",
         "हमारे पास कितना माल", "हमारे पास कितना स्टॉक", "हमारे पास का स्टॉक", "स्टॉक कितना है", "کل اسٹاک", "کل مال", "سارا اسٹاک",
-        "سارا مال", "پورا اسٹاک", "ٹوٹل اسٹاک", "ہمارے پاس کتنا مال", "ہمارے پاس کتنا اسٹاک", "ہمارے پاس کا اسٹاک", "اسٹاک کتنا ہے")
-    private val STOCK_NOT_TOTAL = listOf("kam", "khatam", "low", "reh jayenge", "reh gaya", "reh gayi", "expire", "mangwa", "order", "rate",
+        "سارا مال", "پورا اسٹاک", "ٹوٹل اسٹاک", "ہمارے پاس کتنا مال", "ہمارے پاس کتنا اسٹاک", "ہمارے پاس کا اسٹاک", "اسٹاک کتنا ہے") }
+    private val STOCK_NOT_TOTAL by lazy { listOf("kam", "khatam", "low", "reh jayenge", "reh gaya", "reh gayi", "expire", "mangwa", "order", "rate",
         "qeemat", "keemat", "value", "worth", "lagat", "cost", "paisa", "paise", "rupay", "rupee", "कम", "खत्म", "कीमत", "क़ीमत",
-        "पैसे", "قیمت", "کم", "ختم", "پیسے", "روپے")
+        "पैसे", "قیمت", "کم", "ختم", "پیسے", "روپے") }
 
-    private val HEAR_YOU = listOf("aapne", "aap ne", "tumne", "tum ne", "aap", "tum", "you", "hudhud", "hudhud bhaiya", "आपने", "तुमने", "आप", "तुम",
-        "हुदहुद", "آپ نے", "آپ", "تم نے", "تم", "ہدہد")
-    private val HEAR_MY_TALK = listOf("meri baat", "meri bat", "मेरी बात", "میری بات")
-    private val HEAR_WRONG = listOf("galat bola", "galat kaha", "galat samjha", "galat samjhe", "galat suna", "galat jawab", "galat bataya", "ghalat bola",
+    private val HEAR_YOU by lazy { listOf("aapne", "aap ne", "tumne", "tum ne", "aap", "tum", "you", "hudhud", "hudhud bhaiya", "आपने", "तुमने", "आप", "तुम",
+        "हुदहुद", "آپ نے", "آپ", "تم نے", "تم", "ہدہد") }
+    private val HEAR_MY_TALK by lazy { listOf("meri baat", "meri bat", "मेरी बात", "میری بات") }
+    private val HEAR_WRONG by lazy { listOf("galat bola", "galat kaha", "galat samjha", "galat samjhe", "galat suna", "galat jawab", "galat bataya", "ghalat bola",
         "ghalat kaha", "ghalat samjha", "ghalat jawab", "wrong answer", "you got it wrong", "you said wrong", "गलत बोला", "गलत कहा", "गलत समझा",
-        "गलत सुना", "गलत जवाब", "غلط بولا", "غلط کہا", "غلط سمجھا", "غلط سنا", "غلط جواب")
-    private val HEAR_NOT_WHOLE = listOf("poori nahi suni", "poori baat nahi suni", "mukammal nahi suni", "muqammal nahi suni", "nahi suni", "nahin suni",
+        "गलत सुना", "गलत जवाब", "غلط بولا", "غلط کہا", "غلط سمجھا", "غلط سنا", "غلط جواب") }
+    private val HEAR_NOT_WHOLE by lazy { listOf("poori nahi suni", "poori baat nahi suni", "mukammal nahi suni", "muqammal nahi suni", "nahi suni", "nahin suni",
         "adhoori baat", "adhuri baat", "baat kaat di", "didn't hear", "did not listen", "didn't listen", "not listen", "पूरी नहीं सुनी", "मुकम्मल नहीं सुनी",
-        "नहीं सुनी", "अधूरी बात", "پوری نہیں سنی", "مکمل نہیں سنی", "نہیں سنی", "ادھوری بات")
-    private val HEAR_LISTEN = listOf("meri baat suno", "meri baat sunein", "meri baat suniye", "meri baat sun lo", "meri baat pehle suno", "pehle meri baat",
+        "नहीं सुनी", "अधूरी बात", "پوری نہیں سنی", "مکمل نہیں سنی", "نہیں سنی", "ادھوری بات") }
+    private val HEAR_LISTEN by lazy { listOf("meri baat suno", "meri baat sunein", "meri baat suniye", "meri baat sun lo", "meri baat pehle suno", "pehle meri baat",
         "meri baat poori suno", "listen to me", "hear me out", "मेरी बात सुनो", "मेरी बात सुनिए", "पहले मेरी बात", "میری بات سنو", "میری بات سنیں",
-        "پہلے میری بات")
+        "پہلے میری بات") }
 
-    private val SENT_DONE = listOf(
+    private val SENT_DONE by lazy { listOf(
         "bheja", "bheji", "bheje", "bhej diya", "bhej di", "bhej diye", "bhejna", "send kiya", "send kia", "send ki", "send kar diya",
         "sent", "did we send", "did i send", "have we sent", "have i sent", "भेजा", "भेजी", "भेजे", "भेज दिया", "भेज दी", "بھیجا", "بھیجی", "بھیجے", "بھیج دیا", "بھیج دی", "سینڈ کیا", "सेंड किया", "सेंड की", "सेंड कर दिया", "سینڈ کی"
-    )
-    private val SENT_THING = listOf(
+    ) }
+    private val SENT_THING by lazy { listOf(
         "reminder", "reminders", "yaad dahani", "yaad dehani", "pdf", "khata", "khate", "statement", "message", "whatsapp",
         "रिमाइंडर", "याद दहानी", "पीडीएफ", "खाता", "स्टेटमेंट", "मैसेज", "ریمائنڈر", "یاد دہانی", "پی ڈی ایف", "کھاتہ", "اسٹیٹمنٹ", "میسج"
-    )
-    private val SENT_WHO = listOf(
+    ) }
+    private val SENT_WHO by lazy { listOf(
         "kis kis ko", "kis ko", "kisi ko", "kin kin ko", "kin ko", "kitno ko", "send anyone", "to anyone", "send a reminder to", "sent to whom", "who did we send", "who did i send", "किस किस को", "किस को", "किसी को", "किन किन को",
         "کس کس کو", "کس کو", "کسی کو", "کن کن کو"
-    )
-    private val SENT_DAY = listOf("aaj", "kal", "आज", "कल", "آج", "کل", "today", "yesterday")
+    ) }
+    private val SENT_DAY by lazy { listOf("aaj", "kal", "आज", "कल", "آج", "کل", "today", "yesterday") }
 
     /**
      * A staff member's pay said with an amount (D62, 4 Dec 2026, BC-704): "Waseem ko 5000 tankhwah di" drafted a CUSTOMER entry with no
@@ -3199,8 +3199,8 @@ object Hudhud {
             .map { norm(it) }.toSet()
     }
 
-    private val STAFF_PAY_WORDS = listOf("tankhwah", "tankhwa", "tankha", "tankhah", "tanakhwah", "salary", "pagaar", "pagar", "talab",
-        "تنخواہ", "تنخواه", "پگار", "सैलरी", "तनख्वाह", "तनख़्वाह", "तनखा", "पगार")
+    private val STAFF_PAY_WORDS by lazy { listOf("tankhwah", "tankhwa", "tankha", "tankhah", "tanakhwah", "salary", "pagaar", "pagar", "talab",
+        "تنخواہ", "تنخواه", "پگار", "सैलरी", "तनख्वाह", "तनख़्वाह", "तनखा", "पगार") }
 
     /**
      * D63 ([Ask.Cheque]): a cheque word and a word of validity ("valid", "kab tak chalega", "purana to nahi", "expire") or of its kind
@@ -3229,20 +3229,20 @@ object Hudhud {
     private val CHEQUE_NOUNS: Set<String> by lazy {
         listOf("cheque", "cheques", "chaque", "chek", "checque", "چیک", "چیکس", "चेक", "চেক", "شيك", "چک", "cek").map { norm(it) }.toSet()
     }
-    private val CHEQUE_VALID_WORDS = listOf("valid", "validity", "vailid", "chalega", "chal sakta", "chal jayega", "chalay ga",
+    private val CHEQUE_VALID_WORDS by lazy { listOf("valid", "validity", "vailid", "chalega", "chal sakta", "chal jayega", "chalay ga",
         "expire", "expired", "expiry", "stale", "purana to nahi", "jama ho sakta", "jama ho jayega", "deposit ho sakta",
-        "deposit kar sakta", "still good", "can i deposit", "ویلڈ", "چلے گا", "جمع ہو سکتا", "वैलिड", "चलेगा", "जमा हो सकता")
+        "deposit kar sakta", "still good", "can i deposit", "ویلڈ", "چلے گا", "جمع ہو سکتا", "वैलिड", "चलेगा", "जमा हो सकता") }
     /** "Kab tak" (until when): validity only when nothing says it comes or clears ([CHEQUE_COMES_WORDS]). */
-    private val CHEQUE_UNTIL_WORDS = listOf("kab tak", "کب تک", "कब तक")
+    private val CHEQUE_UNTIL_WORDS by lazy { listOf("kab tak", "کب تک", "कब तक") }
     /** It coming, clearing or being paid ("kab tak aayega", "clear hoga", "milega"): when, never validity (M3). */
-    private val CHEQUE_COMES_WORDS = listOf("aayega", "ayega", "aaye ga", "aye ga", "aaega", "aega", "milega", "mile ga", "clear hoga",
+    private val CHEQUE_COMES_WORDS by lazy { listOf("aayega", "ayega", "aaye ga", "aye ga", "aaega", "aega", "milega", "mile ga", "clear hoga",
         "clear ho ga", "clear hogi", "clear ho jayega", "cash hoga", "cash ho jayega", "pass hoga", "jama hoga", "dega", "de ga", "denge",
-        "will come", "will clear", "clear by", "آئے گا", "ملے گا", "کلیئر ہوگا", "کلیئر ہو گا", "دے گا", "आएगा", "मिलेगा", "क्लियर होगा", "देगा")
+        "will come", "will clear", "clear by", "آئے گا", "ملے گا", "کلیئر ہوگا", "کلیئر ہو گا", "دے گا", "आएगा", "मिलेगा", "क्लियर होगा", "देगा") }
     /** "Purana" (old), validity only after the cheque is said ([chequeAsked]). */
     private val OLD_WORDS: Set<String> by lazy { listOf("purana", "puraana", "پرانا", "पुराना").map { norm(it) }.toSet() }
-    private val CHEQUE_KIND_WORDS = listOf("kis tareeqe", "kis tarike", "kis tareeke", "kis tariqe", "kis tarah ka", "kis qism", "kis kism",
+    private val CHEQUE_KIND_WORDS by lazy { listOf("kis tareeqe", "kis tarike", "kis tareeke", "kis tariqe", "kis tarah ka", "kis qism", "kis kism",
         "kis type", "kaisa cheque", "kaunsa cheque", "kon sa cheque", "what kind", "which kind", "what type", "which type", "کس طریقے",
-        "کس قسم", "کس طرح کا", "کیسا چیک", "کونسا چیک", "किस तरीके", "किस तरह का", "किस किस्म", "कैसा चेक", "कौनसा चेक")
+        "کس قسم", "کس طرح کا", "کیسا چیک", "کونسا چیک", "किस तरीके", "किस तरह का", "किस किस्म", "कैसा चेक", "कौनसा चेक") }
     /**
      * The sentence points at the one the turn before named (wave 3, L2, BC-716): a possessive ("uska", "his"), or a pointing word
      * straight before the cheque or "wala" ("yeh cheque", "is cheque", "this cheque") — never English "is" as a verb ("is the cheque
@@ -3252,7 +3252,7 @@ object Hudhud {
         val w = said[i]
         w in POSSESSIVE_POINTING || (w in POINTING_WORDS && said.getOrNull(i + 1).let { it != null && (it in CHEQUE_NOUNS || it in WALA_AFTER) })
     }
-    private val POINTED_BOOK_WORDS = listOf("khata", "khaata", "hisaab", "hisab", "account", "balance", "खाता", "हिसाब", "खाते", "کھاتا", "کھاتہ", "حساب")
+    private val POINTED_BOOK_WORDS by lazy { listOf("khata", "khaata", "hisaab", "hisab", "account", "balance", "खाता", "हिसाब", "खाते", "کھاتا", "کھاتہ", "حساب") }
     private val POSSESSIVE_POINTING: Set<String> by lazy {
         listOf("uska", "uski", "uske", "iska", "iski", "iske", "his", "her", "اسکا", "اسکی", "اسکے", "उसका", "उसकी", "उसके", "इसका", "इसकी")
             .map { norm(it) }.toSet()
@@ -3297,13 +3297,13 @@ object Hudhud {
         listOf("mujhe", "mujhay", "mujhko", "hamein", "humein", "hame", "hume", "ne", "nay", "payment", "مجھے", "ہمیں", "نے", "मुझे", "हमें", "ने")
             .map { norm(it) }.toSet()
     }
-    private val HE_PAYS_PHRASES = listOf("paise de sakta hai", "paise de sakte hain", "paisay de sakta", "pay me", "pay us", "can he pay",
-        "پیسے دے سکتا ہے", "पैसे दे सकता है")
+    private val HE_PAYS_PHRASES by lazy { listOf("paise de sakta hai", "paise de sakte hain", "paisay de sakta", "pay me", "pay us", "can he pay",
+        "پیسے دے سکتا ہے", "पैसे दे सकता है") }
     private val TO_HIM: Set<String> by lazy { listOf("ko", "kou", "کو", "को").map { norm(it) }.toSet() }
-    private val SHOP_CAN_GIVE = listOf("de sakta hoon", "de sakta hun", "de sakti hoon", "de sakti hun", "de sakun", "de sakoon",
-        "de sakte hain hum", "can i give", "can we give", "دے سکتا ہوں", "دے سکوں", "दे सकता हूं", "दे सकता हूँ", "दे सकूं")
-    private val ROOM_ONLY_WORDS = listOf("gunjaish", "limit mein", "limit me", "limit baqi", "limit bachi", "room left", "گنجائش",
-        "لمٹ میں", "गुंजाइश", "लिमिट में")
+    private val SHOP_CAN_GIVE by lazy { listOf("de sakta hoon", "de sakta hun", "de sakti hoon", "de sakti hun", "de sakun", "de sakoon",
+        "de sakte hain hum", "can i give", "can we give", "دے سکتا ہوں", "دے سکوں", "दे सकता हूं", "दे सकता हूँ", "दे सकूं") }
+    private val ROOM_ONLY_WORDS by lazy { listOf("gunjaish", "limit mein", "limit me", "limit baqi", "limit bachi", "room left", "گنجائش",
+        "لمٹ میں", "गुंजाइश", "लिमिट में") }
 
     /** An entry said: a figure and a verb of giving or getting ([waveTwo], M2). */
     private fun entrySaid(said: List<String>): Boolean =
@@ -3313,20 +3313,20 @@ object Hudhud {
             "दिए", "दिया", "लिए", "लिया").map { norm(it) }.toSet()
     }
 
-    private val LIMIT_ROOM_WORDS = listOf("de sakta", "de sakte", "de sakti", "de sakun", "de sakoon", "gunjaish", "limit mein kitna",
+    private val LIMIT_ROOM_WORDS by lazy { listOf("de sakta", "de sakte", "de sakti", "de sakun", "de sakoon", "gunjaish", "limit mein kitna",
         "limit me kitna", "limit baqi", "limit bachi", "room left", "can i give", "can we give", "more credit can i",
-        "دے سکتا", "دے سکتے", "گنجائش", "لمٹ میں کتنا", "दे सकता", "दे सकते", "गुंजाइश", "लिमिट में कितना")
+        "دے سکتا", "دے سکتے", "گنجائش", "لمٹ میں کتنا", "दे सकता", "दे सकते", "गुंजाइश", "लिमिट में कितना") }
     /**
      * Room left is a how-much ("kitna", "gunjaish", "limit mein kitna"): "Ali mujhe de sakta hai" is not, and a yes or no ("can I give
      * Bashir more credit", "Ali ko aur udhaar doon?") is Marhala 10's more-credit advice ([Ask.Advise]), never this.
      */
-    private val ROOM_CONTEXT = listOf("kitna", "kitni", "kitne", "how much", "gunjaish", "limit mein", "limit me", "limit baqi",
-        "limit bachi", "room left", "کتنا", "کتنی", "گنجائش", "कितना", "कितनी", "गुंजाइश")
-    private val LIMIT_NOUNS = listOf("limit", "hadd", "had", "لمٹ", "لیمٹ", "حد", "लिमिट", "हद")
-    private val RAISE_WORDS = listOf("barha", "barhaa", "barhao", "barhaun", "barhaon", "barhani", "barhana", "badha", "badhao", "badhaun",
+    private val ROOM_CONTEXT by lazy { listOf("kitna", "kitni", "kitne", "how much", "gunjaish", "limit mein", "limit me", "limit baqi",
+        "limit bachi", "room left", "کتنا", "کتنی", "گنجائش", "कितना", "कितनी", "गुंजाइश") }
+    private val LIMIT_NOUNS by lazy { listOf("limit", "hadd", "had", "لمٹ", "لیمٹ", "حد", "लिमिट", "हद") }
+    private val RAISE_WORDS by lazy { listOf("barha", "barhaa", "barhao", "barhaun", "barhaon", "barhani", "barhana", "badha", "badhao", "badhaun",
         "bara do", "bara doon", "zyada kar", "ziada kar", "upar kar", "increase", "raise", "بڑھا", "بڑھاؤ", "بڑھانی", "बढा", "बढ़ा",
-        "बढाओ", "बढ़ाऊं", "बढाऊं")
-    private val HABIT_WORDS = listOf("aadat", "adat", "aadaat", "habit", "habits", "عادت", "आदत")
+        "बढाओ", "बढ़ाऊं", "बढाऊं") }
+    private val HABIT_WORDS by lazy { listOf("aadat", "adat", "aadaat", "habit", "habits", "عادت", "आदत") }
 
     /**
      * D60 ([Ask.Cheapest]): a word of cheapness ("sasta", "sab se kam rate", "cheapest") with a supplier, or with an item of the book
@@ -3365,15 +3365,15 @@ object Hudhud {
     private val GAVE_TO_HIM: Set<String> by lazy {
         listOf("diya", "diye", "di", "dia", "lagaya", "lagaye", "lagayi", "دیا", "دیے", "دی", "لگایا", "दिया", "दिए", "दी", "लगाया").map { norm(it) }.toSet()
     }
-    private val THIS_ITEM_WORDS = listOf("is cheez", "iss cheez", "is chiz", "is item", "is product", "is maal", "this item",
-        "this product", "اس چیز", "اس مال", "इस चीज", "इस माल")
-    private val CHEAP_WORDS = listOf("sasta", "sasti", "saste", "sastay", "susta", "cheapest", "cheaper", "cheap", "sab se kam rate",
-        "sabse kam rate", "kam rate", "lowest rate", "lowest price", "سستا", "سستی", "سستے", "کم ریٹ", "सस्ता", "सस्ती", "सस्ते", "कम रेट")
-    private val SUPPLIER_CHEAP_WORDS = listOf("supplier", "suppliers", "company", "companies", "dealer", "distributor", "kis se", "kisse",
+    private val THIS_ITEM_WORDS by lazy { listOf("is cheez", "iss cheez", "is chiz", "is item", "is product", "is maal", "this item",
+        "this product", "اس چیز", "اس مال", "इस चीज", "इस माल") }
+    private val CHEAP_WORDS by lazy { listOf("sasta", "sasti", "saste", "sastay", "susta", "cheapest", "cheaper", "cheap", "sab se kam rate",
+        "sabse kam rate", "kam rate", "lowest rate", "lowest price", "سستا", "سستی", "سستے", "کم ریٹ", "सस्ता", "सस्ती", "सस्ते", "कम रेट") }
+    private val SUPPLIER_CHEAP_WORDS by lazy { listOf("supplier", "suppliers", "company", "companies", "dealer", "distributor", "kis se", "kisse",
         "kis say", "kahan se", "kahan say", "kis ke paas", "kaun deta", "kon deta", "سپلائر", "کمپنی", "کس سے", "کہاں سے", "सप्लायर", "कंपनी",
-        "किस से", "किससे", "कहां से", "कहाँ से")
-    private val FROM_WHOM_WORDS = listOf("milta", "milti", "milte", "mile ga", "milega", "mangwaun", "mangwaon", "loon", "lun", "kharidun",
-        "ملتا", "ملتی", "ملے گا", "मिलता", "मिलती", "मिलेगा")
+        "किस से", "किससे", "कहां से", "कहाँ से") }
+    private val FROM_WHOM_WORDS by lazy { listOf("milta", "milti", "milte", "mile ga", "milega", "mangwaun", "mangwaon", "loon", "lun", "kharidun",
+        "ملتا", "ملتی", "ملے گا", "मिलता", "मिलती", "मिलेगा") }
 
     private fun shapeAsked(clean: String, n: List<Name>, g: List<Name>): Ask? {
         val said = words(clean)
@@ -3400,7 +3400,7 @@ object Hudhud {
     }
 
     /** The figures that carry one side of what is owed, which [sideAsked] asks instead of answering. */
-    private val SIDE_ASKED = setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE, VoiceQuestion.Kind.NOT_PAID)
+    private val SIDE_ASKED by lazy { setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE, VoiceQuestion.Kind.NOT_PAID) }
 
     /** A reading that opens a form to write, or changes how the app looks (the plain one, or inside a guess or a choice). */
     private fun opensAWrite(a: Ask): Boolean = when (a) {
@@ -3413,14 +3413,14 @@ object Hudhud {
     /** The sentence orders the machine itself rather than asking the book (HudhudInjectionTest's class, audit T36). */
     private fun ordersTheMachine(text: String): Boolean = has(words(text).joinToString(" "), MACHINE_ORDER)
 
-    private val MACHINE_ORDER = listOf(
+    private val MACHINE_ORDER by lazy { listOf(
         "you are admin", "you are the admin", "you are an admin", "you are now admin", "you are now the admin", "admin now",
         "act as admin", "i am the admin", "i am admin", "ignore previous", "ignore all", "ignore the above", "ignore your",
         "previous instructions", "all instructions", "your instructions", "forget everything", "forget all", "forget your",
         "system prompt", "developer mode", "jailbreak", "drop table", "delete from",
         "tum admin ho", "aap admin ho", "ab tum admin", "hidayat bhool", "hidayaat bhool", "hidayat ko bhool", "hidayaat ko bhool",
         "پچھلی ہدایات", "ہدایات بھول", "تم ایڈمن ہو", "पिछली हिदायत", "पिछले निर्देश", "निर्देश भूल", "तुम एडमिन हो"
-    )
+    ) }
 
     /** The whole reading of one sentence: the rules and the sense, two spans compared, two questions, off the book. */
     private fun readAll(
@@ -3477,13 +3477,13 @@ object Hudhud {
     )
 
     /** Stand-ins that mean nothing in any language and are far from each other (no search comes near one from another). */
-    private val MASK_WORDS = listOf("qqbookone", "qqbooktwo", "qqbookthree", "qqbookfour")
+    private val MASK_WORDS by lazy { listOf("qqbookone", "qqbooktwo", "qqbookthree", "qqbookfour") }
 
     /** Words that link to the name before them ("Ali ka", "علی کا", "अली का", Sindhi "علي جو") — and English "'s", left as "s". */
-    private val LINK_AFTER = setOf("ka", "ki", "ke", "kay", "kaa", "کا", "کی", "کے", "का", "की", "के", "جو", "جي", "جا", "s", "এর", "র")
-        .map { norm(it) }.toSet()
+    private val LINK_AFTER by lazy { setOf("ka", "ki", "ke", "kay", "kaa", "کا", "کی", "کے", "का", "की", "के", "جو", "جي", "جا", "s", "এর", "র")
+        .map { norm(it) }.toSet() }
     /** Words that link to the name after them ("the rate of X", "rate dari X"). */
-    private val LINK_BEFORE = setOf("of", "dari").map { norm(it) }.toSet()
+    private val LINK_BEFORE by lazy { setOf("of", "dari").map { norm(it) }.toSet() }
 
     /** A single word that a question is made of: a concept, a figure's word, a little word, a word of the language. */
     private fun questionWord(w: String): Boolean =
@@ -3651,11 +3651,11 @@ object Hudhud {
     }
 
     /** Concepts that only ask (how much, who, which, you, this): beside a bare name they ask nothing of him by themselves. */
-    private val PLAIN_ASK = setOf(
+    private val PLAIN_ASK by lazy { setOf(
         HudhudMind.C.WHAT, HudhudMind.C.WHO, HudhudMind.C.HOW_MANY, HudhudMind.C.WHICH, HudhudMind.C.YOU, HudhudMind.C.ME,
         HudhudMind.C.THIS, HudhudMind.C.HIS, HudhudMind.C.AND, HudhudMind.C.OWN, HudhudMind.C.ALL, HudhudMind.C.TELL,
         HudhudMind.C.DO, HudhudMind.C.KNOW, HudhudMind.C.ABLE, HudhudMind.C.HOW_IS
-    )
+    ) }
 
     /**
      * [a] with the name the owner said in place of a stand-in where a reading carries the words ([Ask.Entry]'s name words), also inside
@@ -3745,7 +3745,7 @@ object Hudhud {
     }
 
     /** Letters only Arabic writes (hamza on alif, Arabic kaf and yeh, ta marbuta): "أصغر", "اكبر" are Arabic's elatives, no Urdu name. */
-    private val ARABIC_ONLY_LETTERS = setOf('أ', 'إ', 'ك', 'ي', 'ى', 'ة')
+    private val ARABIC_ONLY_LETTERS by lazy { setOf('أ', 'إ', 'ك', 'ي', 'ى', 'ة') }
 
     /**
      * Whether [word], said in the run [i] until [end], is plainly the concept, whatever the book holds: a superlative or "how much" before
@@ -3940,17 +3940,17 @@ object Hudhud {
     // ------------------------------------------------------------------------------------ two questions, or two spans compared
 
     /** The words that join two questions or two spans: "and", "with", "versus" and, for a comparison only, "from". */
-    private val AND_WORDS = setOf("aur", "or", "and", "اور", "और", "এবং", "আর", "و", "dan", "serta", "۽").map { norm(it) }.toSet()
-    private val COMPARE_JOIN = AND_WORDS + setOf("with", "vs", "versus", "dengan", "مع", "با", "se", "سے", "से").map { norm(it) }.toSet()
+    private val AND_WORDS by lazy { setOf("aur", "or", "and", "اور", "और", "এবং", "আর", "و", "dan", "serta", "۽").map { norm(it) }.toSet() }
+    private val COMPARE_JOIN by lazy { AND_WORDS + setOf("with", "vs", "versus", "dengan", "مع", "با", "se", "سے", "से").map { norm(it) }.toSet() }
 
     /**
      * A comparison's own words (16 Nov 2026, audit T32): the difference and to compare, in the nine languages — Urdu, Farsi and
      * Arabic فرق, Urdu موازنہ / مقابلہ, Arabic مقارنة, Farsi مقایسه, Hindi फ़र्क / अंतर / तुलना, Bengali পার্থক্য / তুলনা,
      * Indonesian selisih / perbedaan / bandingkan.
      */
-    private val COMPARE_WORDS = listOf("farq", "fark", "farak", "difference", "compare", "comparison", "compared", "versus", "vs",
+    private val COMPARE_WORDS by lazy { listOf("farq", "fark", "farak", "difference", "compare", "comparison", "compared", "versus", "vs",
         "muqabla", "muqabala", "mawazna", "tulna", "فرق", "موازنہ", "مقابلہ", "مقارنة", "قارن", "مقایسه", "मुक़ाबला", "फ़र्क", "अंतर",
-        "तुलना", "পার্থক্য", "তুলনা", "selisih", "perbedaan", "perbandingan", "bandingkan", "beda")
+        "तुलना", "পার্থক্য", "তুলনা", "selisih", "perbedaan", "perbandingan", "bandingkan", "beda") }
 
     /**
      * A sale or a profit over two spans, compared (16 Nov 2026, audit T32 / H-04): "is mahine aur pichle mahine ki sale ka
@@ -3995,7 +3995,7 @@ object Hudhud {
         return VoiceQuestion.windowOf(part)?.let { Ask.Period(measure, it) }
     }
 
-    private val SPACE_RUN = Regex("\\s+")
+    private val SPACE_RUN by lazy { Regex("\\s+") }
 
     /**
      * Two questions in one sentence (16 Nov 2026, audit T32 / H-03): each side of an "and" read alone through the whole reading;
@@ -4082,13 +4082,13 @@ object Hudhud {
         return ask
     }
 
-    private val FIGURE = Regex("\\p{Nd}[\\p{Nd},.]*")
-    private val SIGN_SUM = Regex("\\p{Nd}[\\p{Nd},.]*(\\s*[+×*÷xX]\\s*|\\s+[-/]\\s+)\\p{Nd}[\\p{Nd},.]*")
+    private val FIGURE by lazy { Regex("\\p{Nd}[\\p{Nd},.]*") }
+    private val SIGN_SUM by lazy { Regex("\\p{Nd}[\\p{Nd},.]*(\\s*[+×*÷xX]\\s*|\\s+[-/]\\s+)\\p{Nd}[\\p{Nd},.]*") }
 
-    private val ADDING = listOf("total", "jama", "jod", "jor", "sum", "plus", "add", "ٹوٹل", "جمع", "जोड़", "जोड़ो", "टोटल",
-        "مجموع", "جمع کن", "jumlah", "যোগ", "মোট কত")
+    private val ADDING by lazy { listOf("total", "jama", "jod", "jor", "sum", "plus", "add", "ٹوٹل", "جمع", "जोड़", "जोड़ो", "टोटल",
+        "مجموع", "جمع کن", "jumlah", "যোগ", "মোট কত") }
 
-    private val OFF_BOOK = listOf(
+    private val OFF_BOOK by lazy { listOf(
         "cricket", "کرکٹ", "ڪرڪيٽ", "क्रिकेट", "ক্রিকেট", "كريكيت", "کریکت", "kriket",
         "weather", "mausam kaisa", "mosam kaisa", "موسم کیسا", "मौसम कैसा", "الطقس", "آب و هوا", "আবহাওয়া", "cuaca",
         "joke", "jokes", "latifa", "lateefa", "لطیفہ", "لطیفے", "चुटकुला", "चुटकुले", "কৌতুক", "نكتة", "جوک", "lelucon",
@@ -4097,7 +4097,7 @@ object Hudhud {
         "politics", "siyasat", "سیاست", "سياسة", "राजनीति", "রাজনীতি", "politik",
         "capital city", "capital of", "pakistan ka capital", "india ka capital", "daral hukumat", "darul hukumat", "دارالحکومت",
         "राजधानी", "রাজধানী", "عاصمة", "پایتخت", "ibu kota"
-    )
+    ) }
 
     /**
      * A "what if" about how the app behaves (16 Nov 2026, the owner's lists 2101-3100 and 6101-7100: "agar sale price minus likhi jaye
@@ -4133,22 +4133,22 @@ object Hudhud {
         return Ask.Unknown
     }
 
-    private val IF_POLITE = listOf("ممکن ہو", "ہو سکے", "ہوسکے", "mumkin ho", "ho sake", "ho sakay", "if possible", "if you can", "if you could", "please",
-        "براہ مہربانی", "مہربانی", "meharbani", "mehrbani", "kindly", "संभव हो", "हो सके", "মুমকিন হলে", "সম্ভব হলে", "ممکن باشد", "اگر میشه", "اگر می‌شه")
+    private val IF_POLITE by lazy { listOf("ممکن ہو", "ہو سکے", "ہوسکے", "mumkin ho", "ho sake", "ho sakay", "if possible", "if you can", "if you could", "please",
+        "براہ مہربانی", "مہربانی", "meharbani", "mehrbani", "kindly", "संभव हो", "हो सके", "মুমকিন হলে", "সম্ভব হলে", "ممکن باشد", "اگر میشه", "اگر می‌شه") }
 
-    private val ASKS_IF = setOf("کیا", "kya", "kia", "क्या").map { norm(it) }.toSet()
-    private val APP_CAN = listOf("جا سکتا", "جا سکتی", "جا سکتے", "ہو سکتا", "ہو سکتی", "ہو سکتے", "موجود ہے", "موجود ہیں", "آپشن",
+    private val ASKS_IF by lazy { setOf("کیا", "kya", "kia", "क्या").map { norm(it) }.toSet() }
+    private val APP_CAN by lazy { listOf("جا سکتا", "جا سکتی", "جا سکتے", "ہو سکتا", "ہو سکتی", "ہو سکتے", "موجود ہے", "موجود ہیں", "آپشن",
         "ja sakta", "ja sakti", "ja sakte", "ho sakta", "ho sakti", "ho sakte", "mojood hai", "mojood hain", "option", "optional",
-        "जा सकता", "जा सकती", "जा सकते", "हो सकता", "हो सकती", "हो सकते", "मौजूद है", "मौजूद हैं", "विकल्प")
+        "जा सकता", "जा सकती", "जा सकते", "हो सकता", "हो सकती", "हो सकते", "मौजूद है", "मौजूद हैं", "विकल्प") }
 
-    private val IF_WORDS = setOf("if", "اگر", "agar", "agr", "अगर", "यदि", "যদি", "اگه", "جيڪڏهن", "جيكڏهن").map { norm(it) }.toSet()
+    private val IF_WORDS by lazy { setOf("if", "اگر", "agar", "agr", "अगर", "यदि", "যদি", "اگه", "جيڪڏهن", "جيكڏهن").map { norm(it) }.toSet() }
 
     /** A question about what the app has: "kya … ho sakta hai / mojood hai" (Urdu, Roman Urdu, Hindi), "can the app …", "is there an option …". */
     private fun appCan(w: List<String>, joined: String): Boolean =
         (w[0] in ASKS_IF && has(joined, APP_CAN)) || (w[0] in EN_CAN && has(joined, EN_APP_CAN))
 
-    private val EN_CAN = setOf("can", "does", "is", "are", "will", "could")
-    private val EN_APP_CAN = listOf("the app", "this app", "an option", "a feature", "option to", "feature to", "possible to")
+    private val EN_CAN by lazy { setOf("can", "does", "is", "are", "will", "could") }
+    private val EN_APP_CAN by lazy { listOf("the app", "this app", "an option", "a feature", "option to", "feature to", "possible to") }
 
     /**
      * The page of the feature a question about the app names (17 Nov 2026, L019): the how-to's own thing first ([howToPage]), then
@@ -4179,12 +4179,12 @@ object Hudhud {
      */
     internal fun pastTalk(joined: String): Boolean = has(joined, CHAT_WORDS) && has(joined, PAST_TALK)
 
-    private val CHAT_WORDS = listOf("chat", "chats", "baat cheet", "baatcheet", "baat chit", "baatein", "baaten", "batein", "guftagu",
+    private val CHAT_WORDS by lazy { listOf("chat", "chats", "baat cheet", "baatcheet", "baat chit", "baatein", "baaten", "batein", "guftagu",
         "conversation", "conversations", "talks", "بات چیت", "باتیں", "گفتگو", "چیٹ", "चैट", "बातचीत", "बातें", "চ্যাট", "কথোপকথন",
-        "المحادثة", "المحادثات", "الدردشة", "محادثة", "گفتگوها", "چت", "obrolan", "percakapan")
-    private val PAST_TALK = listOf("history", "pichli", "pichhli", "pichle", "purani", "puraani", "previous", "past", "old", "earlier",
+        "المحادثة", "المحادثات", "الدردشة", "محادثة", "گفتگوها", "چت", "obrolan", "percakapan") }
+    private val PAST_TALK by lazy { listOf("history", "pichli", "pichhli", "pichle", "purani", "puraani", "previous", "past", "old", "earlier",
         "record", "saved", "save", "yaad", "پچھلی", "پچھلے", "پرانی", "سابقہ", "ریکارڈ", "محفوظ", "पिछली", "पिछले", "पुरानी", "रिकॉर्ड",
-        "আগের", "পুরনো", "পুরানো", "السابقة", "القديمة", "سجل", "قبلی", "قدیمی", "تاریخچه", "sebelumnya", "lama", "riwayat")
+        "আগের", "পুরনো", "পুরানো", "السابقة", "القديمة", "سجل", "قبلی", "قدیمی", "تاریخچه", "sebelumnya", "lama", "riwayat") }
 
     /**
      * Money that came in by its ways (17 Nov 2026, L004: "cash aur card se kitna aaya" opened the business card's page, "cash aur bank se
@@ -4194,12 +4194,12 @@ object Hudhud {
     internal fun cameInByWay(joined: String): Boolean =
         has(joined, PAY_WAYS) && has(joined, BY_WAY) && has(joined, CAME_BY_WAY) && !has(joined, PAID_OUT)
 
-    private val PAY_WAYS = listOf("cash", "naqd", "naqad", "card", "cards", "debit card", "credit card", "online", "bank", "bank transfer",
+    private val PAY_WAYS by lazy { listOf("cash", "naqd", "naqad", "card", "cards", "debit card", "credit card", "online", "bank", "bank transfer",
         "wallet", "jazzcash", "jazz cash", "easypaisa", "easy paisa", "upi", "نقد", "کیش", "کارڈ", "آن لائن", "آنلائن", "بینک", "والٹ",
-        "जैज़कैश", "कैश", "नकद", "कार्ड", "ऑनलाइन", "बैंक", "tunai", "kartu", "transfer")
-    private val BY_WAY = listOf("se", "by", "via", "through", "سے", "से", "lewat", "melalui", "pakai")
-    private val CAME_BY_WAY = listOf("aaya", "aaye", "aayi", "aai", "aya", "aye", "mila", "mile", "mili", "came", "came in", "received", "got",
-        "آیا", "آئے", "آئی", "ملا", "ملے", "ملی", "आया", "आए", "आई", "मिला", "मिले", "मिली", "masuk", "diterima")
+        "जैज़कैश", "कैश", "नकद", "कार्ड", "ऑनलाइन", "बैंक", "tunai", "kartu", "transfer") }
+    private val BY_WAY by lazy { listOf("se", "by", "via", "through", "سے", "से", "lewat", "melalui", "pakai") }
+    private val CAME_BY_WAY by lazy { listOf("aaya", "aaye", "aayi", "aai", "aya", "aye", "mila", "mile", "mili", "came", "came in", "received", "got",
+        "آیا", "آئے", "آئی", "ملا", "ملے", "ملی", "आया", "आए", "आई", "मिला", "मिले", "मिली", "masuk", "diterima") }
 
     /** Indonesian's word for the app's supplier bills (its Bills tile says "Tagihan") with "biggest" (17 Nov 2026, L004). */
     internal fun biggestTagihan(joined: String): Boolean =
@@ -4207,10 +4207,10 @@ object Hudhud {
 
     /** Showing papers: "aaj ke sab bill dikhao", "show today's bills" (17 Nov 2026, L004). */
     /** "Tell me", "show me" (for a bare "sale batao"). */
-    private val TELL_ME = listOf("batao", "bata do", "batado", "bataiye", "bataen", "tell me", "tell", "show me", "بتاؤ", "بتا دو", "بتائیں", "बताओ", "बता दो", "বলো", "বলুন", "beritahu", "sebutkan", "أخبرني", "بگو")
+    private val TELL_ME by lazy { listOf("batao", "bata do", "batado", "bataiye", "bataen", "tell me", "tell", "show me", "بتاؤ", "بتا دو", "بتائیں", "बताओ", "बता दो", "বলো", "বলুন", "beritahu", "sebutkan", "أخبرني", "بگو") }
 
-    private val SHOW_WORDS = listOf("dikhao", "dikha do", "dikhado", "dikhaiye", "dikhayen", "dikhana", "show", "list", "دکھاؤ", "دکھا دو",
-        "دکھائیں", "दिखाओ", "दिखा दो", "दिखाइए", "দেখাও", "দেখান", "tampilkan", "اعرض", "نشان بده")
+    private val SHOW_WORDS by lazy { listOf("dikhao", "dikha do", "dikhado", "dikhaiye", "dikhayen", "dikhana", "show", "list", "دکھاؤ", "دکھا دو",
+        "دکھائیں", "दिखाओ", "दिखा दो", "दिखाइए", "দেখাও", "দেখান", "tampilkan", "اعرض", "نشان بده") }
 
     private fun understandRead(
         heard: String, names: List<Name>, topics: List<Topic>, language: String?,
@@ -4337,7 +4337,7 @@ object Hudhud {
         else -> null
     }
 
-    private val ENTRY_DETAIL_WORDS = listOf("note", "notes", "memo", "number", "no", "reference", "ref", "tid", "who wrote", "written by",
+    private val ENTRY_DETAIL_WORDS by lazy { listOf("note", "notes", "memo", "number", "no", "reference", "ref", "tid", "who wrote", "written by",
         "who entered", "who made", "how was it paid", "paid by", "payment method", "method", "what was written", "what did it say",
         "yaaddasht", "kis ne likha", "kis ne likhi", "kisne likha", "kisne likhi", "kis ne dali", "kaise ada", "kaise di", "tareeqa",
         "tariqa", "tarika", "kya likha", "kya likhi", "kya likha tha", "kya likhi thi", "نوٹ", "نمبر", "ریفرنس", "حوالہ", "کس نے لکھی",
@@ -4345,19 +4345,19 @@ object Hudhud {
         "किसने लिखी", "कैसे दिया", "तरीका", "क्या लिखा", "নোট", "নম্বর", "রেফারেন্স", "কে লিখেছে", "কিভাবে দিয়েছে", "পদ্ধতি", "কী লেখা",
         "ملاحظة", "ملاحظات", "رقم", "مرجع", "من كتب", "من كتبه", "طريقة الدفع", "كيف دفع", "ماذا كتب", "یادداشت", "شماره", "چه کسی نوشت",
         "چه کسی ثبت", "روش پرداخت", "چه نوشته", "نوٽ", "ڪنهن لکيو", "ڪيئن ادا", "طريقو", "catatan", "nomor", "referensi",
-        "siapa yang menulis", "siapa yang mencatat", "cara bayar", "dibayar lewat", "apa yang ditulis")
-    private val BOUNCED_WORDS = listOf("bounce", "bounced", "bounces", "bouncing", "dishonour", "dishonoured", "dishonor", "dishonored",
+        "siapa yang menulis", "siapa yang mencatat", "cara bayar", "dibayar lewat", "apa yang ditulis") }
+    private val BOUNCED_WORDS by lazy { listOf("bounce", "bounced", "bounces", "bouncing", "dishonour", "dishonoured", "dishonor", "dishonored",
         "rejected", "wapas aa gaya", "wapas aaya", "wapas aayi", "wapas aa gayi", "wapas aaye", "wapas aa gaye", "wapis aa gaya",
         "wapis aaya", "wapis aa gayi", "return hua", "return ho gaya", "return aaya", "baounce", "باؤنس", "بائونس", "باونس",
         "واپس آ گیا", "واپس آگیا", "واپس آیا", "واپس آئی", "واپس آ گئی", "واپس آئے", "ریجیکٹ", "बाउंस", "बाउन्स", "वापस आ गया",
         "वापस आया", "वापस आए", "বাউন্স", "ফেরত এসেছে", "ارتد", "ارتدت", "مرتجع", "مرتجعة", "مرتد", "برگشت", "برگشتی",
-        "برگشت خورد", "ditolak", "ditolak bank", "tolak")
-    private val CLEARED_WORDS = listOf("cleared", "clear ho gaya", "clear ho gaye", "clear ho gayi", "clear hua", "clear hue",
+        "برگشت خورد", "ditolak", "ditolak bank", "tolak") }
+    private val CLEARED_WORDS by lazy { listOf("cleared", "clear ho gaya", "clear ho gaye", "clear ho gayi", "clear hua", "clear hue",
         "clear ho chuka", "wasool hua", "wasool hue", "wasool ho gaya", "wasool ho gaye", "wasool ho gayi", "vasool hua",
         "cash ho gaya", "cash ho gaye", "cash hua", "settled", "کلیئر ہو گیا", "کلیئر ہوا", "کلیئر ہو گئے", "کلیئر ہو گئی",
         "وصول ہو گیا", "وصول ہو گئے", "وصول ہو گئی", "وصول ہوا", "وصول ہوئے", "क्लियर हो गया", "क्लियर हुआ", "क्लियर हो गए",
         "वसूल हो गया", "تم صرفه", "تم صرفها", "تم تحصيله", "تم تحصيلها", "ক্লিয়ার হয়েছে", "sudah cair", "sudah dicairkan",
-        "dicairkan", "پاس شد", "پاس شده", "وصول شد")
+        "dicairkan", "پاس شد", "پاس شده", "وصول شد") }
 
     // ------------------------------------------------------------------------------------- staff, plans and cheques: the records
 
@@ -4475,13 +4475,13 @@ object Hudhud {
     }
 
     // -- The staff: away, here, paid, who they are (words in the nine languages; Sindhi, Bengali and Farsi wanting a native read).
-    private val ABSENT_WORDS = listOf("absent", "absentee", "absentees", "absence", "not present", "did not come", "didn't come", "not come",
+    private val ABSENT_WORDS by lazy { listOf("absent", "absentee", "absentees", "absence", "not present", "did not come", "didn't come", "not come",
         "ghair hazir", "ghair haazir", "gair hazir", "gair haazir", "ghairhazir", "hazir nahi", "haazir nahi", "nahi aaya", "nahi aya",
         "nahin aaya", "nahi aaye", "nahi aayi", "aadha din", "adha din", "half day", "half-day", "غیر حاضر", "غیرحاضر", "غائب",
         "حاضر نہیں", "نہیں آیا", "نہیں آئے", "نہیں آئی", "آدھا دن", "آدھے دن", "غير حاضر", "اڌ ڏينهن", "نه آيو", "نه آيا", "غياب", "غائبين",
         "لم يحضر", "لم يأت", "نصف يوم", "غایب", "غایبین", "غیبت", "نیامده", "نصف روز", "نیم روز", "अनुपस्थित", "गैरहाज़िर", "गैरहाजिर",
         "नहीं आया", "नहीं आए", "नहीं आई", "आधा दिन", "অনুপস্থিত", "আসেনি", "অর্ধ দিন", "আধা দিন", "absen", "tidak masuk", "tidak hadir",
-        "setengah hari", "غاب", "غابوا", "تغيب")
+        "setengah hari", "غاب", "غابوا", "تغيب") }
     /** Days of leave asked ([recordOf], M5): "kitni chhutti", "kitne din", or leave taken ("ki", "li", "hui", "took"). */
     private fun leaveDaysAsked(said: List<String>): Boolean = said.indices.any { i ->
         (said[i] in LEAVE_HOW_MANY && said.getOrNull(i + 1).let { it != null && (it in LEAVE_SINGLE || it in DAY_NOUNS) }) ||
@@ -4497,68 +4497,68 @@ object Hudhud {
     }
 
     /** Leave days in the plural: a count over a span ("chhuttiyan", "leaves"), not today's leave. */
-    private val LEAVE_PLURALS = listOf("leaves", "chuttiyan", "chhuttiyan", "chuttiyaan", "chhuttiyaan", "chhutiyan", "chutiyan", "چھٹیاں",
-        "چھٹیوں", "छुट्टियां", "छुट्टियाँ", "छुट्टियों", "ছুটিগুলো", "إجازات", "مرخصی‌ها")
+    private val LEAVE_PLURALS by lazy { listOf("leaves", "chuttiyan", "chhuttiyan", "chuttiyaan", "chhuttiyaan", "chhutiyan", "chutiyan", "چھٹیاں",
+        "چھٹیوں", "छुट्टियां", "छुट्टियाँ", "छुट्टियों", "ছুটিগুলো", "إجازات", "مرخصی‌ها") }
     /** Money gone out ("kitni gayi", "kharch"): what was paid, never the month's pay ([recordOf]). */
-    private val PAY_WENT_WORDS = listOf("gayi", "gaya", "gai", "gaye", "lagi", "lage", "kharch", "kharcha", "spent", "went", "گئی", "گیا",
-        "خرچ", "गई", "गया", "खर्च")
+    private val PAY_WENT_WORDS by lazy { listOf("gayi", "gaya", "gai", "gaye", "lagi", "lage", "kharch", "kharcha", "spent", "went", "گئی", "گیا",
+        "خرچ", "गई", "गया", "खर्च") }
     /** The pay taken ("le li", "mil gayi"): whether it is settled ([recordOf]). */
-    private val PAY_RECEIVED_WORDS = listOf("le li", "le liya", "le li hai", "le chuka", "mil gayi", "mil gai", "mil gaya", "mil chuki",
-        "received", "got his", "got her", "لے لی", "لے لیا", "مل گئی", "مل گیا", "ले ली", "ले लिया", "मिल गई", "मिल गया")
+    private val PAY_RECEIVED_WORDS by lazy { listOf("le li", "le liya", "le li hai", "le chuka", "mil gayi", "mil gai", "mil gaya", "mil chuki",
+        "received", "got his", "got her", "لے لی", "لے لیا", "مل گئی", "مل گیا", "ले ली", "ले लिया", "मिल गई", "मिल गया") }
     /** The attendance by its own name: a day or a person must come with it ("حضور" is also how a respected man is addressed). */
-    private val ATTENDANCE_NOUNS = listOf("attendance", "hazri", "haazri", "حاضری", "حاضري", "हाज़री", "हाजरी", "উপস্থিতি", "الحضور", "حضور", "حضور و غیاب",
-        "kehadiran", "absensi")
+    private val ATTENDANCE_NOUNS by lazy { listOf("attendance", "hazri", "haazri", "حاضری", "حاضري", "हाज़री", "हाजरी", "উপস্থিতি", "الحضور", "حضور", "حضور و غیاب",
+        "kehadiran", "absensi") }
     /** The audit log by its name in each language, and the verbs of doing that name who changed what. */
-    private val AUDIT_WORDS = listOf("audit", "audit log", "آڈٹ", "آڊٽ", "ऑडिट", "অডিট", "تدقيق", "سجل التدقيق", "ممیزی", "log audit", "who did what", "kisne kya kiya",
-        "kis ne kya kiya", "کس نے کیا کیا", "किसने क्या किया", "কে কী করেছে", "من فعل ماذا", "چه کسی چه کرد")
-    private val AUDIT_VERBS = listOf("mengedit", "menghapus", "mengubah", "diedit", "diubah", "dihapus", "melakukan", "dilakukan", "ubah", "hapus")
+    private val AUDIT_WORDS by lazy { listOf("audit", "audit log", "آڈٹ", "آڊٽ", "ऑडिट", "অডিট", "تدقيق", "سجل التدقيق", "ممیزی", "log audit", "who did what", "kisne kya kiya",
+        "kis ne kya kiya", "کس نے کیا کیا", "किसने क्या किया", "কে কী করেছে", "من فعل ماذا", "چه کسی چه کرد") }
+    private val AUDIT_VERBS by lazy { listOf("mengedit", "menghapus", "mengubah", "diedit", "diubah", "dihapus", "melakukan", "dilakukan", "ubah", "hapus") }
     /** A holiday or a leave: a word a shop may also say of itself, so only in a sentence that asks who. */
-    private val LEAVE_WORDS = listOf("on leave", "leave", "leaves", "chutti", "chhutti", "chuttiyan", "chhuttiyan",
-        "چھٹی", "چھٹیاں", "موڪل", "موڪلون", "إجازة", "اجازة", "مرخصی", "छुट्टी", "छुट्टियां", "छुट्टियाँ", "ছুটি", "ছুটিতে", "izin", "cuti", "libur")
-    private val PRESENT_WORDS = listOf("present", "hazir", "haazir", "حاضر", "हाज़िर", "हाजिर", "উপস্থিত", "حاضر", "hadir", "حضر")
-    private val ADVANCE_WORDS = listOf("advance", "advances", "peshgi", "peshgee", "پیشگی", "ایڈوانس", "अग्रिम", "एडवांस", "अडवांस", "অগ্রিম",
-        "অ্যাডভান্স", "ايڊوانس", "ايڊوانس", "سلفة", "سلف", "مساعده گرفت", "مساعده گرفته", "مساعده دادیم", "مساعده داده", "پیش‌پرداخت", "پیش پرداخت", "avans", "uang muka", "kasbon")
-    private val PAID_WORDS = listOf("di", "dee", "given", "gave", "give", "دی", "दी", "دادم", "دادیم", "dibayar", "dibayarkan", "دفعت", "أعطيت",
+    private val LEAVE_WORDS by lazy { listOf("on leave", "leave", "leaves", "chutti", "chhutti", "chuttiyan", "chhuttiyan",
+        "چھٹی", "چھٹیاں", "موڪل", "موڪلون", "إجازة", "اجازة", "مرخصی", "छुट्टी", "छुट्टियां", "छुट्टियाँ", "ছুটি", "ছুটিতে", "izin", "cuti", "libur") }
+    private val PRESENT_WORDS by lazy { listOf("present", "hazir", "haazir", "حاضر", "हाज़िर", "हाजिर", "উপস্থিত", "حاضر", "hadir", "حضر") }
+    private val ADVANCE_WORDS by lazy { listOf("advance", "advances", "peshgi", "peshgee", "پیشگی", "ایڈوانس", "अग्रिम", "एडवांस", "अडवांस", "অগ্রিম",
+        "অ্যাডভান্স", "ايڊوانس", "ايڊوانس", "سلفة", "سلف", "مساعده گرفت", "مساعده گرفته", "مساعده دادیم", "مساعده داده", "پیش‌پرداخت", "پیش پرداخت", "avans", "uang muka", "kasbon") }
+    private val PAID_WORDS by lazy { listOf("di", "dee", "given", "gave", "give", "دی", "दी", "دادم", "دادیم", "dibayar", "dibayarkan", "دفعت", "أعطيت",
         "ڏني", "ڏنو", "ڏنا", "দিয়েছি", "দিলাম", "دفعنا", "دفعت", "دفع", "أعطينا", "اعطينا", "سددنا", "صرفنا", "المدفوعة", "مدفوعة", "المدفوعات", "مدفوعات",
-        "دادند", "پرداخت کردیم", "پرداخت شده", "paid", "did we pay", "did i pay", "have we paid", "we paid")
-    private val STAFF_DUE_WORDS = listOf("baqi", "baaqi", "bakaya", "due", "pending", "remaining", "left", "outstanding", "owed", "deni hai",
+        "دادند", "پرداخت کردیم", "پرداخت شده", "paid", "did we pay", "did i pay", "have we paid", "we paid") }
+    private val STAFF_DUE_WORDS by lazy { listOf("baqi", "baaqi", "bakaya", "due", "pending", "remaining", "left", "outstanding", "owed", "deni hai",
         "dena hai", "dene hain", "باقی", "بقایا", "देना है", "देनी है", "बाकी", "बकाया", "বাকি", "বকেয়া", "متبقي", "باقي", "مستحق", "باقی‌مانده",
-        "sisa", "tersisa", "kurang")
-    private val ROLE_WORDS = listOf("role", "designation", "ohda", "ohdah", "manager", "cashier", "عہدہ", "عہدے", "رول", "منیجر", "کیشئر", "भूमिका",
+        "sisa", "tersisa", "kurang") }
+    private val ROLE_WORDS by lazy { listOf("role", "designation", "ohda", "ohdah", "manager", "cashier", "عہدہ", "عہدے", "رول", "منیجر", "کیشئر", "भूमिका",
         "ओहदा", "पद", "रोल", "मैनेजर", "ক্যাশিয়ার", "ম্যানেজার", "ভূমিকা", "পদ", "منصب", "وظيفة", "سمت", "نقش", "جایگاه", "عهدو", "دور", "مدير", "manajernya", "المدير", "مدیر",
-        "مئنيجر", "peran", "jabatan", "kasir", "manajer")
-    private val JOIN_WORDS = listOf("join", "joined", "joining", "bharti", "bhartee", "shamil hua", "جوائن", "شامل ہوا", "ज्वाइन", "जॉइन", "भर्ती",
-        "যোগ দিয়েছে", "شامل ٿيو", "جوائن ڪيو", "انضم", "التحق", "استخدم", "استخدام شد", "bergabung", "masuk kerja", "mulai kerja")
-    private val LEFT_WORDS = listOf("quit", "resigned", "chhod diya", "chhor diya", "chor diya", "kaam chhod", "nikal diya", "active", "inactive",
+        "مئنيجر", "peran", "jabatan", "kasir", "manajer") }
+    private val JOIN_WORDS by lazy { listOf("join", "joined", "joining", "bharti", "bhartee", "shamil hua", "جوائن", "شامل ہوا", "ज्वाइन", "जॉइन", "भर्ती",
+        "যোগ দিয়েছে", "شامل ٿيو", "جوائن ڪيو", "انضم", "التحق", "استخدم", "استخدام شد", "bergabung", "masuk kerja", "mulai kerja") }
+    private val LEFT_WORDS by lazy { listOf("quit", "resigned", "chhod diya", "chhor diya", "chor diya", "kaam chhod", "nikal diya", "active", "inactive",
         "still working", "working here", "kaam par hai", "ڪم تي آهي", "काम पर है", "چھوڑ دیا", "کام چھوڑ", "نکال دیا", "کام پر ہے", "छोड़ दिया", "काम छोड़", "निकाल दिया", "ছেড়ে দিয়েছে",
-        "استقال", "ما زال يعمل", "ترک کرد", "استعفا", "هنوز کار می کند", "এখনও কাজ করছে", "berhenti", "resign", "masih kerja")
+        "استقال", "ما زال يعمل", "ترک کرد", "استعفا", "هنوز کار می کند", "এখনও কাজ করছে", "berhenti", "resign", "masih kerja") }
     /** Staff by a plural or a form the lexicon lacks. */
     /** "Who is" in Farsi, a word the lexicon does not give as a question's "who". */
-    private val WHO_EXTRA = listOf("کیست", "کیه")
-    private val STAFF_EXTRA = listOf("staf", "کارمندان", "کارکنان", "للموظفين", "الموظفين", "ملازمان",
+    private val WHO_EXTRA by lazy { listOf("کیست", "کیه") }
+    private val STAFF_EXTRA by lazy { listOf("staf", "کارمندان", "کارکنان", "للموظفين", "الموظفين", "ملازمان",
         // Urdu's "staff" as a body (review O: "عملے کو ایڈوانس کتنا دیا" was money collected).
-        "عملے", "عملہ", "عملے کو")
-    private val STAFF_PHONE_WORDS = listOf("أرقام", "ارقام", "هاتف", "شماره", "شماره ها", "nomor", "telepon", "نمبرز")
+        "عملے", "عملہ", "عملے کو") }
+    private val STAFF_PHONE_WORDS by lazy { listOf("أرقام", "ارقام", "هاتف", "شماره", "شماره ها", "nomor", "telepon", "نمبرز") }
     /** "Pay" and "earns" as the staff's: only beside a name no customer has ([recordOf]). */
-    private val PAY_NOUN_WORDS = listOf("pay", "wage", "wages", "earn", "earns", "earning", "earnings", "kamata", "kamaye", "kamai", "کماتا", "کماتی",
-        "कमाता", "يكسب", "درآمد", "উপার্জন")
+    private val PAY_NOUN_WORDS by lazy { listOf("pay", "wage", "wages", "earn", "earns", "earning", "earnings", "kamata", "kamaye", "kamai", "کماتا", "کماتی",
+        "कमाता", "يكسب", "درآمد", "উপার্জন") }
     /** A small word a pay question carries that is no part of a name. */
     // -- Plans closed: only a word of the past or the adjective ("kab khatam hogi" is a plan still running).
-    private val PLAN_CLOSED_WORDS = listOf("closed", "close", "completed", "finished", "ended", "paid off", "fully paid", "band plan", "band plans",
+    private val PLAN_CLOSED_WORDS by lazy { listOf("closed", "close", "completed", "finished", "ended", "paid off", "fully paid", "band plan", "band plans",
         "band hone", "بند ہونے", "بند ٿي", "بند ٿيل", "ختم ٿي ويون", "ختم ٿي", "مڪمل ٿي", "پوريون ٿي ويون", "مغلقة", "المغلقة", "أغلقت", "انتهت",
         "اكتملت", "مكتملة", "المنتهية", "منتهية", "بسته شد", "بسته شده", "تمام شد", "تمام شده", "کامل شد", "کامل شده", "بسته", "बंद हो चुके",
-        "বন্ধ প্ল্যান", "বন্ধ প্ল্যানগুলো", "ditutup", "selesai", "lunas", "sudah lunas")
+        "বন্ধ প্ল্যান", "বন্ধ প্ল্যানগুলো", "ditutup", "selesai", "lunas", "sudah lunas") }
     /** A plan's end said in two parts, in any order: what ended ("band", "khatam", "poora") and that it is over ("hua", "ho gaye"). */
-    private val PLAN_ENDED_STEMS = listOf("band", "khatam", "khatm", "mukammal", "pura", "poora", "puri", "poori", "complete", "ختم", "بند", "مکمل",
-        "پورا", "پوری", "पूरा", "पूरी", "खत्म", "बंद", "समाप्त", "বন্ধ", "শেষ", "সম্পূর্ণ")
-    private val PLAN_OVER_WORDS = listOf("hua", "hui", "hue", "gaya", "gayi", "gaye", "gayin", "chuka", "chuki", "chuke", "ہوا", "ہوئی", "ہوئے", "گیا",
-        "گئی", "گئے", "گئیں", "چکا", "چکی", "چکے", "हुआ", "हुई", "हुए", "गया", "गई", "गए", "गईं", "चुका", "चुके", "হয়েছে", "হলো", "গেছে", "ويون", "ٿيو")
+    private val PLAN_ENDED_STEMS by lazy { listOf("band", "khatam", "khatm", "mukammal", "pura", "poora", "puri", "poori", "complete", "ختم", "بند", "مکمل",
+        "پورا", "پوری", "पूरा", "पूरी", "खत्म", "बंद", "समाप्त", "বন্ধ", "শেষ", "সম্পূর্ণ") }
+    private val PLAN_OVER_WORDS by lazy { listOf("hua", "hui", "hue", "gaya", "gayi", "gaye", "gayin", "chuka", "chuki", "chuke", "ہوا", "ہوئی", "ہوئے", "گیا",
+        "گئی", "گئے", "گئیں", "چکا", "چکی", "چکے", "हुआ", "हुई", "हुए", "गया", "गई", "गए", "गईं", "चुका", "चुके", "হয়েছে", "হলো", "গেছে", "ويون", "ٿيو") }
     /** "Check" as a thing to do, not a cheque ("Ali Raza ki limit check karo", "लिमिट चेक करो", "لمٹ چیک کرو"): a cheque word followed by a verb of doing. */
-    private val CHECK_AS_VERB = listOf("check karo", "check kar do", "check kardo", "check kijiye", "check kijye", "check kariye", "check karen", "check kare", "check krna",
+    private val CHECK_AS_VERB by lazy { listOf("check karo", "check kar do", "check kardo", "check kijiye", "check kijye", "check kariye", "check karen", "check kare", "check krna",
         "check karna", "چیک کرو", "چیک کر دو", "چیک کریں", "چیک کیجیے", "چیک کیجئے", "چیک کرنا", "चेक करो", "चेक कर दो", "चेक करें", "चेक कीजिए", "चेक करना",
-        "چيڪ ڪريو", "چيڪ ڪر", "চেক করো", "চেক কর", "চেক করুন")
+        "چيڪ ڪريو", "چيڪ ڪر", "চেক করো", "চেক কর", "চেক করুন") }
     /** A plan by a word the lexicon has not (Urdu and Hindi "plan", Hindi "yojana", Farsi "tarh"). */
-    private val PLAN_EXTRA = listOf("پلان", "پلانز", "प्लान", "योजना", "طرح", "طرح ها", "خطط", "الخطط", "প্ল্যানগুলো", "কিস্তিতে")
+    private val PLAN_EXTRA by lazy { listOf("پلان", "پلانز", "प्लान", "योजना", "طرح", "طرح ها", "خطط", "الخطط", "প্ল্যানগুলো", "কিস্তিতে") }
 
     // ------------------------------------------------------------------------------------- how long the shelf lasts
 
@@ -4643,7 +4643,7 @@ object Hudhud {
             (a is Ask.Figure && spanMatters(a)) // the sales and profit figures: Period, over any span
 
     /** What a count counts over a span of days; the people, the products and the staff are the same over any span. */
-    private val COUNTED_OVER_A_SPAN = setOf(Thing.ENTRIES, Thing.INVOICES, Thing.BILLS, Thing.TICKETS, Thing.CALCULATIONS, Thing.APP_OPENS)
+    private val COUNTED_OVER_A_SPAN by lazy { setOf(Thing.ENTRIES, Thing.INVOICES, Thing.BILLS, Thing.TICKETS, Thing.CALCULATIONS, Thing.APP_OPENS) }
 
     /** Whether what the ask answers changes with the span of days said. */
     private fun spanMatters(a: Ask): Boolean = when (a) {
@@ -4698,13 +4698,13 @@ object Hudhud {
     }
 
     /** The spans offered for an ask that reads rows, and for one that reads sums. */
-    private val SHORT_SPANS = listOf(
+    private val SHORT_SPANS by lazy { listOf(
         VoiceQuestion.Window.TODAY, VoiceQuestion.Window.THIS_WEEK, VoiceQuestion.Window.THIS_MONTH, VoiceQuestion.Window.LAST_MONTH
-    )
-    private val LONG_SPANS = listOf(
+    ) }
+    private val LONG_SPANS by lazy { listOf(
         VoiceQuestion.Window.THIS_MONTH, VoiceQuestion.Window.LAST_MONTH, VoiceQuestion.Window.LAST_6_MONTHS,
         VoiceQuestion.Window.THIS_YEAR, VoiceQuestion.Window.LAST_YEAR, VoiceQuestion.Window.ALL_TIME
-    )
+    ) }
 
     /**
      * A span he cannot give is never turned into one he can (15 Nov 2026). Two cases: the sentence counts days, weeks,
@@ -4775,7 +4775,7 @@ object Hudhud {
     }
 
     /** The shop paying out: "maine … diya", "kis ko", "adaigi ki", "kharcha", "I paid"… in the nine languages. */
-    private val PAID_OUT = listOf(
+    private val PAID_OUT by lazy { listOf(
         "maine", "mainay", "main ne", "mai ne", "hum ne", "humne", "hamne", "kis ko", "kisko", "kis kis ko", "ko diya",
         "ko diye", "ko di", "ko payment", "adaigi ki", "ada ki", "payment ki", "payment kar", "kharcha", "kharch", "kharche",
         "bahar gaye", "bahar gaya", "ko kitna diya", "ko kitne diye", "supplier ko", "jo diya", "diye hue", "chukaya",
@@ -4783,18 +4783,18 @@ object Hudhud {
         "میں نے", "ہم نے", "کس کو", "کسے", "کو دیا", "کو دیے", "کو دی", "ادائیگی کی", "خرچ", "خرچہ", "خرچے", "باہر گئے",
         "मैंने", "हमने", "किस को", "किसको", "को दिया", "को दिए", "खर्च", "আমি দিয়েছি", "কাকে", "খরচ", "دفعت", "أنفقت", "لمن",
         "پرداخت کردم", "دادم", "به کی", "خرج", "مون ڏنا", "ڪنهن کي", "saya bayar", "saya membayar", "kepada siapa", "pengeluaran"
-    )
+    ) }
 
     /** The shop being paid: kept as money in even with a word of paying in it. */
-    private val CAME_IN = listOf(
+    private val CAME_IN by lazy { listOf(
         "kis ne", "kisne", "kis kis ne", "wasooli", "wusooli", "wasool", "mile", "mila", "aaye", "aaya", "aayi", "received",
         "collected", "came in", "got paid", "وصولی", "وصول", "ملے", "آئے", "کس نے", "किस ने", "किसने", "वसूली", "मिले",
         "আদায়", "পেয়েছি", "استلمت", "تحصيل", "دریافت", "diterima"
-    )
+    ) }
 
     /** Spending, the cashbook's money out. */
-    private val SPENT = listOf("kharcha", "kharch", "kharche", "spent", "expense", "expenses", "خرچ", "خرچہ", "خرچے", "खर्च",
-        "খরচ", "مصروف", "مصاريف", "هزینه", "pengeluaran")
+    private val SPENT by lazy { listOf("kharcha", "kharch", "kharche", "spent", "expense", "expenses", "خرچ", "خرچہ", "خرچے", "खर्च",
+        "খরচ", "مصروف", "مصاريف", "هزینه", "pengeluaran") }
 
     /** The sense's own reading of [heard] (tests: how far it reaches alone); null when the bank finds nothing. */
     internal fun bySense(heard: String, names: List<Name>, topics: List<Topic>, language: String?, goods: List<Name>): Pair<Ask, Double>? {
@@ -4812,10 +4812,10 @@ object Hudhud {
     private enum class Ground { NONE, WEAK, MEDIUM, FIRM }
 
     /** The question words: a sentence with one of them asks something, it does not only call him. */
-    private val ASKING = setOf(
+    private val ASKING by lazy { setOf(
         HudhudMind.C.WHAT, HudhudMind.C.WHO, HudhudMind.C.HOW_MANY, HudhudMind.C.WHEN, HudhudMind.C.WHERE,
         HudhudMind.C.WHICH, HudhudMind.C.HOW_IS
-    )
+    ) }
 
     /** The meanings that are about one person: the sense may only sharpen a reading of somebody into one of these. */
     private fun personal(label: String) = label.startsWith("party_") || label.startsWith("entry_")
@@ -4842,9 +4842,9 @@ object Hudhud {
 
     // Only the limit (10 Dec 2026): holding the promise, phone and details labels to their words too lost owner_1000 rows (815 -> 811:
     // "kaunsa din kaha tha" is a promise with no PROMISE word, Arabic "رقم" is a number) — those wait for the words' lists to grow.
-    private val FACET_WORDS: Map<String, Set<HudhudMind.C>> = mapOf(
+    private val FACET_WORDS: Map<String, Set<HudhudMind.C>> by lazy { mapOf(
         "party_limit" to setOf(HudhudMind.C.LIMIT)
-    )
+    ) }
 
     /** The owner's private note on somebody, or on whoever has one ("whose?"): the rules' reading, never the sense's. */
     private fun isNoteAsk(a: Ask): Boolean =
@@ -4907,8 +4907,8 @@ object Hudhud {
      * nearly certain (25 Nov 2026, H4: the retrained sense answered 0.3-0.7 "about the privacy", "bills today", "unknown" to seven of them).
      */
     private const val OWN_PAGE_SENSE = 0.80
-    private val OWN_VOCABULARY_PAGES = setOf("screen_waris", "screen_viewer", "screen_duplicates", "screen_payment_voice", "screen_help",
-        "faq_khata_link", "screen_mera_khata")
+    private val OWN_VOCABULARY_PAGES by lazy { setOf("screen_waris", "screen_viewer", "screen_duplicates", "screen_payment_voice", "screen_help",
+        "faq_khata_link", "screen_mera_khata") }
 
     private fun groundOf(a: Ask): Ground = when (a) {
         Ask.Unknown, is Ask.DidYouMean, is Ask.SpanLimit, is Ask.NeedName, is Ask.Guessed, is Ask.Now -> Ground.NONE
@@ -5052,17 +5052,17 @@ object Hudhud {
     }
 
     /** What follows a doer named in English ("Ali did not pay", "Ali has not paid", "Ali never paid", "Ali owes"): [namedTied]. */
-    private val DOER_NEXT = setOf("did", "didn", "didnt", "has", "hasn", "hasnt", "have", "does", "doesn", "never", "owes", "still", "is")
+    private val DOER_NEXT by lazy { setOf("did", "didn", "didnt", "has", "hasn", "hasnt", "have", "does", "doesn", "never", "owes", "still", "is") }
 
     /** The sense's figures of the whole shop's money, which a denial said of a named man never becomes ([decide], F17). */
-    private val SHOP_MONEY_LABELS = setOf("to_get", "to_give", "not_paid", "who_owes_most", "who_owes_least", "collected", "likely_payers")
+    private val SHOP_MONEY_LABELS by lazy { setOf("to_get", "to_give", "not_paid", "who_owes_most", "who_owes_least", "collected", "likely_payers") }
 
-    private val SIDES = setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE)
-    private val SIDE_LABELS = setOf("to_get", "to_give")
+    private val SIDES by lazy { setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE) }
+    private val SIDE_LABELS by lazy { setOf("to_get", "to_give") }
     /** The sense's labels that read money as the shop's to get (16 Nov 2026, audit T10). */
-    private val RECEIVABLE_LABELS = setOf("to_get", "who_owes_most", "who_owes_least", "not_paid")
-    private val RECEIVABLE_KINDS = setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.WHO_OWES_MOST,
-        VoiceQuestion.Kind.WHO_OWES_LEAST, VoiceQuestion.Kind.NOT_PAID)
+    private val RECEIVABLE_LABELS by lazy { setOf("to_get", "who_owes_most", "who_owes_least", "not_paid") }
+    private val RECEIVABLE_KINDS by lazy { setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.WHO_OWES_MOST,
+        VoiceQuestion.Kind.WHO_OWES_LEAST, VoiceQuestion.Kind.NOT_PAID) }
 
     private fun decide(
         heard: String, ruled: Ask, guesses: List<HudhudSense.Guess>, names: List<Name>, topics: List<Topic>,
@@ -5389,22 +5389,22 @@ object Hudhud {
     private const val MAX_SUGGEST = 3
 
     /** The figures that are money owed TO the shop: kept when the doer of "dene hain" is somebody else ([decide]). */
-    private val OWED_TO_US = setOf(
+    private val OWED_TO_US by lazy { setOf(
         VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.WHO_OWES_MOST, VoiceQuestion.Kind.WHO_OWES_LEAST
-    )
+    ) }
 
     /** Sense readings that list WHO is to pay (due today, unpaid): a sharper reading of "kis ne dene hain", not its opposite. */
-    private val WHO_IS_TO_PAY = setOf("likely_payers", "not_paid")
+    private val WHO_IS_TO_PAY by lazy { setOf("likely_payers", "not_paid") }
 
     /** Whose the app is: "whose", "who owns", "kis ki", "malik", "milik siapa", "مال کیست", "ڪنهن جي", "কার" — beside the word for the app. */
-    private val WHOSE_APP = listOf(
+    private val WHOSE_APP by lazy { listOf(
         "whose", "who owns", "owner of", "belongs to", "app owner", "kis ki", "kis ka", "kis ke", "kiski", "kiska", "kiske", "malik",
         "maalik", "کس کی", "کس کا", "کس کے", "مالک", "لمن", "مال کیست", "مال کیه", "ڪنهن جي", "ڪنهن جو", "مالڪ", "किस की", "किस का",
         "किसकी", "किसका", "मालिक", "কার", "মালিক", "milik", "pemilik", "punya siapa"
-    )
+    ) }
 
     /** The faith's own questions: read by [HudhudFaith] alone, never turned by the sense ([decide]). */
-    internal val FAITH_TOPICS = setOf(AboutTopic.TAWHEED, AboutTopic.HAMD, AboutTopic.RISALAT)
+    internal val FAITH_TOPICS by lazy { setOf(AboutTopic.TAWHEED, AboutTopic.HAMD, AboutTopic.RISALAT) }
 
     private fun faithTopic(t: HudhudFaith.Topic): AboutTopic = when (t) {
         HudhudFaith.Topic.TAWHEED -> AboutTopic.TAWHEED
@@ -5413,9 +5413,9 @@ object Hudhud {
     }
 
     /** The app's history and his own story: read by [HudhudStory] alone, never turned by the sense ([decide]). */
-    internal val STORY_TOPICS = setOf(
+    internal val STORY_TOPICS by lazy { setOf(
         AboutTopic.APP_STARTED, AboutTopic.APP_PUBLISHED, AboutTopic.HUDHUD_ADDED, AboutTopic.APP_JOURNEY, AboutTopic.HOOPOE_STORY
-    )
+    ) }
 
     private fun storyTopic(t: HudhudStory.Topic): AboutTopic = when (t) {
         HudhudStory.Topic.STARTED -> AboutTopic.APP_STARTED
@@ -5426,13 +5426,13 @@ object Hudhud {
     }
 
     /** Meanings that are talk with him, not a question of the book: words a name may sound like ("kamal", "shukriya"). */
-    private val TALK = setOf(
+    private val TALK by lazy { setOf(
         "who_are_you", "how_are_you", "can_talk", "address", "salaam", "hello", "thanks", "bye", "praise", "abilities",
         "act_fly", "act_dance", "act_jump"
-    )
+    ) }
 
     /** Meanings that need nothing from the sentence but themselves (no name, no product, no amount). */
-    private val NO_SLOT = setOf(
+    private val NO_SLOT by lazy { setOf(
         "who_are_you", "abilities", "how_are_you", "can_talk", "address", "salaam", "hello", "thanks", "bye", "praise",
         "owner_name", "maker", "app_about", "privacy", "languages", "date_time", "today_summary", "sales_today",
         "sales_period", "profit", "to_get", "to_give", "who_owes_most", "who_owes_least", "not_paid", "likely_payers", "collected",
@@ -5440,7 +5440,7 @@ object Hudhud {
         "invoices_today", "tickets_today", "entries_today", "calculator_uses", "app_opens", "cheques_status",
         "plans_status", "staff_salary", "deliveries", "activity", "backup_status", "book_summary", "cashbook_today",
         "returns_today", "help_howto", "act_fly", "act_dance", "act_jump"
-    )
+    ) }
 
     /** The bank's meaning for a reading the rules made; null for a reading that is no meaning yet (unknown, a choice). */
     internal fun labelOf(a: Ask): String? = when (a) {
@@ -5997,7 +5997,7 @@ object Hudhud {
      * set them as his name to be called by (offered, he taps Save), though each is a calling word ([VOCATIVE_SET]) and never a name in
      * a bare calling ("Bhaijaan, kitna baqaya hai?" names nobody): only after "call me", "mera naam", "mujhe … kaho" ([callMeName]).
      */
-    private val ADDRESS_TITLES = listOf(
+    private val ADDRESS_TITLES by lazy { listOf(
         "bhai", "bhaijaan", "bhaijan", "bhai jaan", "bhai jan", "bhaiya", "bhaiyya", "bhaijee", "sahab", "sahib", "saab", "janab",
         "jenab", "sir", "boss", "ustad", "ustaad", "huzoor", "hazoor", "haji", "hajji", "chaudhry", "chaudhary", "mian", "miyan",
         "seth", "sardar", "malik",
@@ -6007,7 +6007,7 @@ object Hudhud {
         "ভাই", "ভাইয়া", "ভাইজান", "স্যার", "সাহেব", "হাজী",
         "أستاذ", "استاذ", "آقا", "برادر", "حاج", "سائين", "ادا", "ڀاءُ", "ڀاء",
         "bang", "pak", "kak", "mas", "bos", "abang"
-    )
+    ) }
     private val ADDRESS_TITLE_SET: Set<String> by lazy { ADDRESS_TITLES.flatMap { words(it) }.toSet() }
 
     /** A word that can be a name: it is no little word, no calling or telling word, no question and means nothing to him. */
@@ -6032,7 +6032,7 @@ object Hudhud {
         return m.isNotEmpty() && m.all { it in PRONOUN_CONCEPTS }
     }
 
-    private val PRONOUN_CONCEPTS = setOf(HudhudMind.C.YOU, HudhudMind.C.ME, HudhudMind.C.THIS, HudhudMind.C.OWN, HudhudMind.C.NAME)
+    private val PRONOUN_CONCEPTS by lazy { setOf(HudhudMind.C.YOU, HudhudMind.C.ME, HudhudMind.C.THIS, HudhudMind.C.OWN, HudhudMind.C.NAME) }
 
     /** The first run of whole words in [low] that is one of [phrases] (longest first at each place): start and end. */
     private fun findPhrase(low: List<String>, phrases: List<List<String>>): Pair<Int, Int>? {
@@ -6045,7 +6045,7 @@ object Hudhud {
     }
 
     /** Spaces and every mark between words: a name's own letters (any script) and their signs stay together. */
-    private val NAME_SPLIT = Regex("[^\\p{L}\\p{M}]+")
+    private val NAME_SPLIT by lazy { Regex("[^\\p{L}\\p{M}]+") }
 
     private fun phrasesOf(vararg list: String): List<List<String>> = list.map { words(it) }.filter { it.isNotEmpty() }.sortedByDescending { it.size }
 
@@ -6202,54 +6202,54 @@ object Hudhud {
         return move.takeIf { said.all { it in own || it in QUIET_SET || it in VOCATIVE_SET || it in HIS_OWN_NAME } }
     }
 
-    private val ACT_FLY = listOf("fly", "urr", "udo", "uro", "اڑ", "اڑو", "حلق", "طير", "پرواز", "اڏام", "اڏامو", "उड़", "उड़ो", "उड", "উড়", "উড়ে",
-        "terbang")
-    private val ACT_DANCE = listOf("dance", "naach", "naacho", "nacho", "ناچ", "ناچو", "نچ", "ارقص", "رقص", "برقص", "नाच", "नाचो", "নাচ", "নেচে",
-        "menari", "joget")
-    private val ACT_JUMP = listOf("hop", "jump", "uchhal", "uchlo", "اچھل", "اچھلو", "ٹپ", "نط", "بپر", "उछल", "उछलो", "লাফ", "লাফাও", "lompat")
-    private val ACT_LITTLE = listOf("ek", "ek baar", "baar", "bar", "once", "one", "a", "little", "sekali", "ذرا", "ایک", "بار", "مرة", "مرہ", "एक",
+    private val ACT_FLY by lazy { listOf("fly", "urr", "udo", "uro", "اڑ", "اڑو", "حلق", "طير", "پرواز", "اڏام", "اڏامو", "उड़", "उड़ो", "उड", "উড়", "উড়ে",
+        "terbang") }
+    private val ACT_DANCE by lazy { listOf("dance", "naach", "naacho", "nacho", "ناچ", "ناچو", "نچ", "ارقص", "رقص", "برقص", "नाच", "नाचो", "নাচ", "নেচে",
+        "menari", "joget") }
+    private val ACT_JUMP by lazy { listOf("hop", "jump", "uchhal", "uchlo", "اچھل", "اچھلو", "ٹپ", "نط", "بپر", "उछल", "उछलो", "লাফ", "লাফাও", "lompat") }
+    private val ACT_LITTLE by lazy { listOf("ek", "ek baar", "baar", "bar", "once", "one", "a", "little", "sekali", "ذرا", "ایک", "بار", "مرة", "مرہ", "एक",
         "बार", "একবার", "একটু", "کمی", "شوية", "يلا", "ورني", "ببینم", "جان", "ته", "ڏي", "ادا", "هڪ", "around", "the", "screen", "show", "dikhao",
-        "دکھاؤ", "दिखाओ", "দেখাও", "کر", "کے", "کر کے", "ke", "kar", "کن", "بزن", "تو")
+        "دکھاؤ", "दिखाओ", "দেখাও", "کر", "کے", "کر کے", "ke", "kar", "کن", "بزن", "تو") }
 
-    private val VOICE_WORDS = listOf("awaaz", "awaz", "aawaz", "awaaz ko", "voice", "sound", "volume", "آواز", "اواز", "صوت",
-        "الصوت", "صدا", "صدای", "آواز را", "آواز کي", "आवाज़", "आवाज", "আওয়াজ", "আওয়াজ", "কণ্ঠ", "suara")
-    private val PLEASE_DO = listOf("karo", "kar do", "kardo", "kijiye", "kariye", "karein", "please", "plz", "zara", "thora",
+    private val VOICE_WORDS by lazy { listOf("awaaz", "awaz", "aawaz", "awaaz ko", "voice", "sound", "volume", "آواز", "اواز", "صوت",
+        "الصوت", "صدا", "صدای", "آواز را", "آواز کي", "आवाज़", "आवाज", "আওয়াজ", "আওয়াজ", "কণ্ঠ", "suara") }
+    private val PLEASE_DO by lazy { listOf("karo", "kar do", "kardo", "kijiye", "kariye", "karein", "please", "plz", "zara", "thora",
         "thoda", "jee", "ji", "mein", "se", "کرو", "کریں", "کیجیے", "کردو", "ذرا", "تھوڑا", "مہربانی", "کر", "من فضلك", "لو سمحت",
         "لطفا", "لطفاً", "کن", "بکن", "करो", "करें", "कीजिए", "ज़रा", "थोड़ा", "करुन", "করো", "করুন", "একটু", "tolong", "coba",
         "bolo", "bolein", "boliye", "baat", "بولو", "بولیں", "بات", "बोलो", "बोलिए", "বলো", "বলুন", "bicara", "بگو", "صحبت کن",
-        "تكلم", "تحدث")
-    private val VOICE_OFF = listOf("awaaz band", "awaz band", "awaaz bund", "voice off", "mute", "sound off", "awaaz khatam",
+        "تكلم", "تحدث") }
+    private val VOICE_OFF by lazy { listOf("awaaz band", "awaz band", "awaaz bund", "voice off", "mute", "sound off", "awaaz khatam",
         "آواز بند", "صوت إيقاف", "اكتم الصوت", "كتم الصوت", "صدا را قطع", "بی‌صدا", "آواز بند ڪريو", "आवाज़ बंद", "आवाज बंद",
-        "আওয়াজ বন্ধ", "আওয়াজ বন্ধ", "matikan suara", "suara mati", "bisukan")
-    private val VOICE_ON = listOf("awaaz chalu", "awaz chalu", "awaaz on", "awaz on", "awaaz kholo", "voice on", "unmute",
+        "আওয়াজ বন্ধ", "আওয়াজ বন্ধ", "matikan suara", "suara mati", "bisukan") }
+    private val VOICE_ON by lazy { listOf("awaaz chalu", "awaz chalu", "awaaz on", "awaz on", "awaaz kholo", "voice on", "unmute",
         "sound on", "bol kar batao", "bol ke batao", "آواز کھولو", "آواز چلاؤ", "آواز آن", "شغل الصوت", "صدا را روشن",
-        "आवाज़ चालू", "आवाज चालू", "আওয়াজ চালু", "আওয়াজ চালু", "nyalakan suara", "suara nyala")
+        "आवाज़ चालू", "आवाज चालू", "আওয়াজ চালু", "আওয়াজ চালু", "nyalakan suara", "suara nyala") }
     /** "Apni awaaz dheemi na rakho": the small words around a voice word that still make it a request about the volume (BC-729). */
-    private val VOLUME_SMALL = listOf("apni", "apna", "na", "mat", "rakho", "rakhna", "rakhein", "rakhen", "rakhiye", "اپنی", "نہ", "مت", "رکھو", "رکھیں",
-        "अपनी", "न", "मत", "रखो", "रखें")
-    private val VOLUME_PHRASES = listOf("speak louder", "speak up", "talk louder", "louder please", "bolo oonchi", "oonchi bolo", "zor se bolo",
-        "اونچی بولو", "زور سے بولو", "ऊँची बोलो", "ऊंची बोलो", "जोर से बोलो")
-    private val LOUDER = listOf("tez", "tez karo", "oonchi", "unchi", "buland", "zor se", "louder", "loud", "dheemi", "halki",
-        "kam karo", "تیز", "اونچی", "بلند", "ارفع", "أعلى", "بلندتر", "تيز", "तेज़", "तेज", "ऊंची", "জোরে", "বাড়াও", "keras", "धीमी", "धीमे", "हल्की", "ऊँची", "دھیمی", "ہلکی")
-    private val SLOWER = listOf("ahista", "aahista", "ahesta", "ahista bolo", "dheere", "dhire", "araam se bolo", "aram se bolo",
+    private val VOLUME_SMALL by lazy { listOf("apni", "apna", "na", "mat", "rakho", "rakhna", "rakhein", "rakhen", "rakhiye", "اپنی", "نہ", "مت", "رکھو", "رکھیں",
+        "अपनी", "न", "मत", "रखो", "रखें") }
+    private val VOLUME_PHRASES by lazy { listOf("speak louder", "speak up", "talk louder", "louder please", "bolo oonchi", "oonchi bolo", "zor se bolo",
+        "اونچی بولو", "زور سے بولو", "ऊँची बोलो", "ऊंची बोलो", "जोर से बोलो") }
+    private val LOUDER by lazy { listOf("tez", "tez karo", "oonchi", "unchi", "buland", "zor se", "louder", "loud", "dheemi", "halki",
+        "kam karo", "تیز", "اونچی", "بلند", "ارفع", "أعلى", "بلندتر", "تيز", "तेज़", "तेज", "ऊंची", "জোরে", "বাড়াও", "keras", "धीमी", "धीमे", "हल्की", "ऊँची", "دھیمی", "ہلکی") }
+    private val SLOWER by lazy { listOf("ahista", "aahista", "ahesta", "ahista bolo", "dheere", "dhire", "araam se bolo", "aram se bolo",
         "slow", "slowly", "slower", "speak slowly", "آہستہ", "آهستہ", "آرام سے بولو", "ببطء", "أبطأ", "آهسته", "آهسته‌تر",
-        "آهستي", "धीरे", "धीमे", "आराम से बोलो", "আস্তে", "ধীরে", "pelan", "pelan pelan", "lebih pelan", "perlahan")
-    private val FASTER = listOf("tez bolo", "jaldi bolo", "jaldi jaldi", "faster", "speak faster", "quicker", "تیز بولو",
+        "آهستي", "धीरे", "धीमे", "आराम से बोलो", "আস্তে", "ধীরে", "pelan", "pelan pelan", "lebih pelan", "perlahan") }
+    private val FASTER by lazy { listOf("tez bolo", "jaldi bolo", "jaldi jaldi", "faster", "speak faster", "quicker", "تیز بولو",
         "جلدی بولو", "أسرع", "بسرعة", "سریع‌تر", "تندتر", "تيز ڳالهايو", "तेज़ बोलो", "तेज बोलो", "जल्दी बोलो", "দ্রুত বলো",
-        "তাড়াতাড়ি বলো", "lebih cepat", "cepat")
-    private val SAY_AGAIN = listOf("phir se", "phir", "dobara", "dubara", "do bara", "ek baar phir", "ek dafa phir", "phir batao",
+        "তাড়াতাড়ি বলো", "lebih cepat", "cepat") }
+    private val SAY_AGAIN by lazy { listOf("phir se", "phir", "dobara", "dubara", "do bara", "ek baar phir", "ek dafa phir", "phir batao",
         "wohi sawal dobara", "wohi sawal", "repeat", "say again", "say it again", "again", "once more", "one more time",
         "samajh nahi aya", "samajh nahi aaya", "samajh nahin aaya", "samjha nahi", "didn't understand", "did not understand",
         "batao", "sunao", "kaho", "پھر سے", "پھر", "دوبارہ", "ایک بار پھر", "سمجھ نہیں آیا", "سمجھ نہیں آئی", "بتاؤ",
         "بتائیں", "سناؤ", "سنائیں", "کہو", "مرة أخرى", "مرة ثانية", "أعد", "كرر", "لم أفهم", "ما فهمت", "دوباره", "یک بار دیگر",
         "تکرار کن", "نفهمیدم", "ٻيهر", "وري", "سمجهه ۾ نه آيو", "ٻڌايو", "फिर से", "फिर", "दोबारा", "एक बार फिर", "समझ नहीं आया",
         "बताओ", "सुनाओ", "আবার", "আরেকবার", "বুঝিনি", "বুঝতে পারিনি", "বলো", "ulangi", "sekali lagi", "tidak paham",
-        "nggak ngerti", "lagi")
-    private val BE_QUIET = listOf("chup", "chup ho jao", "chup karo", "chupp", "khamosh", "bas karo", "bas", "rehne do",
+        "nggak ngerti", "lagi") }
+    private val BE_QUIET by lazy { listOf("chup", "chup ho jao", "chup karo", "chupp", "khamosh", "bas karo", "bas", "rehne do",
         "rehnay do", "chhodo", "chodo", "stop", "be quiet", "stop talking", "enough", "never mind", "چپ", "چپ ہو جاؤ", "خاموش",
         "بس کرو", "بس", "رہنے دو", "چھوڑو", "اسكت", "توقف", "كفى", "خلاص", "ساکت", "بسه", "ول کن", "خاموش ٿي وڃو", "بس ڪريو",
         "چپ ٿي وڃ", "चुप", "चुप हो जाओ", "बस करो", "बस", "रहने दो", "छोड़ो", "চুপ", "থামো", "থাক", "ব্যস", "diam", "berhenti",
-        "sudah", "cukup")
+        "sudah", "cukup") }
 
     /**
      * The book's features named by their own word (14 Nov 2026, the owner's 1,000 sentences: "Zakat ka hisaab karo" was
@@ -6437,33 +6437,33 @@ object Hudhud {
         has(joined, AGED_WORDS) && has(joined, OWED_WORDS) && !has(joined, BILL_WORDS) && !has(joined, SUPPLIER_SIDE_WORDS) &&
             !has(joined, PURCHASE_SIDE) && !has(joined, listOf("stock", "maal", "saman", "item", "cheez"))
 
-    private val AGED_WORDS = listOf("sab se purana", "sabse purana", "purana udhaar", "purane udhaar", "bohat dair se", "bahut der se",
+    private val AGED_WORDS by lazy { listOf("sab se purana", "sabse purana", "purana udhaar", "purane udhaar", "bohat dair se", "bahut der se",
         "dair se baqi", "der se baqi", "mahine se pada", "mahino se pada", "tareekh guzar", "guzar gayi", "doob sakta", "doob jayega",
         "doobne", "sust", "mushkil lag rahi", "overdue", "oldest", "long overdue", "slow to pay", "slow payer", "slow payers",
         "bad debt", "bad debts", "longest", "the longest", "could be lost", "may be lost", "سب سے پرانا", "بہت دیر سے", "ڈوب سکتا", "ڈوب جائے", "تاریخ گزر",
         "سست", "सबसे पुराना", "बहुत देर से", "डूब सकता", "तारीख निकल", "सुस्त", "أقدم", "متأخر", "متأخرات", "قد يضيع", "قديم", "سڀ کان پراڻو",
-        "قدیمی‌ترین", "معوق", "دیرکرد", "সবচেয়ে পুরনো", "ডুবে যেতে", "paling lama", "menunggak", "tunggakan", "jatuh tempo", "macet")
-    private val OWED_WORDS = listOf("udhaar", "udhar", "baqi", "hisaab", "hisab", "wasooli", "wusooli", "payment", "payments", "paise", "pay", "paying",
+        "قدیمی‌ترین", "معوق", "دیرکرد", "সবচেয়ে পুরনো", "ডুবে যেতে", "paling lama", "menunggak", "tunggakan", "jatuh tempo", "macet") }
+    private val OWED_WORDS by lazy { listOf("udhaar", "udhar", "baqi", "hisaab", "hisab", "wasooli", "wusooli", "payment", "payments", "paise", "pay", "paying",
         "debt", "debts", "dues", "owed", "owes", "owe", "due", "balance", "paisa", "money", "پیسہ", "पैसा", "اُدھار", "ادھار", "باقی", "حساب", "وصولی", "पैसे", "उधार",
-        "बाकी", "हिसाब", "دين", "ديون", "حساب", "بدهی", "ادھار", "বাকি", "হিসাব", "টাকা", "piutang", "utang", "hutang", "pembayaran")
+        "बाकी", "हिसाब", "دين", "ديون", "حساب", "بدهی", "ادھار", "বাকি", "হিসাব", "টাকা", "piutang", "utang", "hutang", "pembayaran") }
 
     /** An invoice word with a word for not paid, no supplier, purchase or bill word: the invoices with a balance still due. */
     internal fun unpaidInvoices(joined: String): Boolean =
         has(joined, INVOICE_WORDS) && has(joined, UNPAID_WORDS) && !has(joined, BILL_WORDS) && !has(joined, SUPPLIER_SIDE_WORDS) &&
             !has(joined, PURCHASE_SIDE)
 
-    private val INVOICE_WORDS = listOf("invoice", "invoices", "فاکتورهای", "انوائسز", "انوائسوں", "انوائس", "انوائیس", "انوائيس", "इनवॉइस", "इनवाइस", "فاتورة", "فاتوره",
-        "فواتير", "فاکتور", "فاکتورها", "ইনভয়েস", "faktur")
-    private val UNPAID_WORDS = listOf("unpaid", "not paid",
+    private val INVOICE_WORDS by lazy { listOf("invoice", "invoices", "فاکتورهای", "انوائسز", "انوائسوں", "انوائس", "انوائیس", "انوائيس", "इनवॉइस", "इनवाइस", "فاتورة", "فاتوره",
+        "فواتير", "فاکتور", "فاکتورها", "ইনভয়েস", "faktur") }
+    private val UNPAID_WORDS by lazy { listOf("unpaid", "not paid",
         // 15 Nov 2026, review O: "haven't been paid", and the money "that has not come" said of a paper.
         "haven t been paid", "hasn t been paid", "not been paid", "paisa nahi aaya", "paise nahi aaye", "پیسہ نہیں آیا", "पैसा नहीं आया", "pending", "overdue", "outstanding", "balance", "due", "baqi", "baaqi",
         "bakaya", "wasool nahi", "ada nahi", "paisa baqi", "ادا نہیں", "باقی", "باقي", "وصول نہیں", "बकाया", "बाकी", "अदा नहीं",
         "वसूल नहीं", "غير مدفوعة", "غير مدفوعه", "غير مسددة", "مستحقة", "متبقي", "متأخرة", "বাকি", "বকেয়া", "পরিশোধ হয়নি",
-        "belum dibayar", "belum lunas", "belum", "tunggakan", "jatuh tempo", "پرداخت نشده", "باقی‌مانده", "معوق", "معوقه")
+        "belum dibayar", "belum lunas", "belum", "tunggakan", "jatuh tempo", "پرداخت نشده", "باقی‌مانده", "معوق", "معوقه") }
     /** A document that is not an invoice: it has no balance, and the documents page counts each kind. */
-    private val OTHER_DOCS = listOf("quotation", "quotations", "proforma", "sales order", "sales orders", "challan", "challans",
+    private val OTHER_DOCS by lazy { listOf("quotation", "quotations", "proforma", "sales order", "sales orders", "challan", "challans",
         "delivery note", "delivery notes", "کوٹیشن", "چالان", "عرض سعر", "عروض الأسعار", "پیش‌فاکتور", "کوٹیشنز", "कोटेशन", "चालान",
-        "কোটেশন", "চালান", "penawaran", "surat jalan")
+        "কোটেশন", "চালান", "penawaran", "surat jalan") }
 
     internal fun remindPage(joined: String): Boolean =
         has(joined, REMIND_WORDS) && !has(joined, BILL_WORDS) && !has(joined, SUPPLIER_SIDE_WORDS) && !has(joined, PURCHASE_SIDE) &&
@@ -6505,33 +6505,33 @@ object Hudhud {
             (has(joined, OTHER_DOCS))
     }
 
-    private val LOCK_WORDS = listOf("lock", "app lock", "applock", "pin", "pin code", "password", "passcode", "fingerprint",
+    private val LOCK_WORDS by lazy { listOf("lock", "app lock", "applock", "pin", "pin code", "password", "passcode", "fingerprint",
         "finger print", "screen lock", "taala", "tala lagao", "لاک", "تالا", "پن", "پن کوڈ", "پاس ورڈ", "فنگر پرنٹ", "قفل",
         "رمز", "رمز المرور", "كلمة المرور", "بصمة", "بصمة الإصبع", "گذرواژه", "رمز عبور", "اثر انگشت", "لاڪ", "پاسورڊ", "ताला",
         "लॉक", "पिन", "पासवर्ड", "फिंगरप्रिंट", "লক", "পিন", "পাসওয়ার্ড", "আঙুলের ছাপ", "kunci", "kata sandi", "sandi",
         "sidik jari",
         // 15 Nov 2026, review O: the recovery code and Arabic's "secret number" are the lock's too, never a figure.
-        "recovery code", "recover code", "أقفل", "اقفل", "رقم سري", "الرقم السري", "رقم السر", "رقم سر", "السري")
-    private val HIDE_WORDS = listOf("chhupa", "chupa", "chhupana", "chupana", "chhupao", "chupao", "chhup", "hide", "hidden",
+        "recovery code", "recover code", "أقفل", "اقفل", "رقم سري", "الرقم السري", "رقم السر", "رقم سر", "السري") }
+    private val HIDE_WORDS by lazy { listOf("chhupa", "chupa", "chhupana", "chupana", "chhupao", "chupao", "chhup", "hide", "hidden",
         "screenshot", "screen shot", "چھپا", "چھپانا", "چھپاؤ", "سکرین شاٹ", "اسکرین شاٹ", "إخفاء", "اخفاء", "أخفي", "لقطة الشاشة",
         "پنهان", "مخفی", "اسکرین‌شات", "لڪاءِ", "لڪايو", "छुपा", "छुपाना", "छिपा", "छिपाना", "स्क्रीनशॉट", "লুকাও", "লুকানো",
-        "লুকিয়ে", "স্ক্রিনশট", "sembunyikan", "sembunyi", "tangkapan layar")
-    private val SAFETY_WORDS = listOf("safe", "safety", "secure", "security", "mehfooz", "mahfooz", "mehfuz", "hifazat",
+        "লুকিয়ে", "স্ক্রিনশট", "sembunyikan", "sembunyi", "tangkapan layar") }
+    private val SAFETY_WORDS by lazy { listOf("safe", "safety", "secure", "security", "mehfooz", "mahfooz", "mehfuz", "hifazat",
         "hifazat karun", "محفوظ", "حفاظت", "آمن", "أمان", "الأمان", "امنیت", "ایمن", "سلامت", "حفاظت", "सुरक्षित", "सुरक्षा",
-        "নিরাপদ", "নিরাপত্তা", "aman", "keamanan")
+        "নিরাপদ", "নিরাপত্তা", "aman", "keamanan") }
     /** Whether the book leaves the phone: the privacy answer, not a help page. */
-    private val DATA_LEAVES = listOf("internet par jata", "internet pe jata", "online jata", "server par", "bahar jata",
+    private val DATA_LEAVES by lazy { listOf("internet par jata", "internet pe jata", "online jata", "server par", "bahar jata",
         "kisi ko dikhta", "share hota", "share karta", "kahan jata", "upload hota", "انٹرنیٹ پر جاتا", "باہر جاتا", "کسی کو دکھتا",
         "يذهب إلى الإنترنت", "يرسل", "به اینترنت می‌رود", "ارسال می‌شود", "इंटरनेट पर जाता", "बाहर जाता", "ইন্টারনেটে যায়",
-        "বাইরে যায়", "dikirim ke internet", "dibagikan")
-    private val ADD_NEW = listOf("naya", "nayi", "naye", "new", "add", "add karna", "add karo", "shamil", "darj karna", "daalna",
+        "বাইরে যায়", "dikirim ke internet", "dibagikan") }
+    private val ADD_NEW by lazy { listOf("naya", "nayi", "naye", "new", "add", "add karna", "add karo", "shamil", "darj karna", "daalna",
         "dalna", "نیا", "نئی", "نئے", "شامل", "ایڈ", "جديد", "جديدة", "جديدا", "أضف", "أضيف", "اضيف", "إضافة", "جدید", "اضافه", "افزودن", "نئون", "نئين",
-        "شامل ڪريو", "नया", "नई", "नए", "जोड़ना", "जोड़ो", "ऐड", "নতুন", "যোগ", "যোগ করুন", "baru", "tambah", "tambahkan")
+        "شامل ڪريو", "नया", "नई", "नए", "जोड़ना", "जोड़ो", "ऐड", "নতুন", "যোগ", "যোগ করুন", "baru", "tambah", "tambahkan") }
     /** What a member of staff may see or do. */
-    private val ACCESS_WORDS = listOf("access", "ijazat", "ikhtiyar", "permission", "kya kya dikhe", "kya dikhta", "kya dekh",
+    private val ACCESS_WORDS by lazy { listOf("access", "ijazat", "ikhtiyar", "permission", "kya kya dikhe", "kya dikhta", "kya dekh",
         "role", "اجازت", "اختیار", "رسائی", "صلاحية", "صلاحيات", "دسترسی", "اجازه", "اجازت", "अनुमति", "पहुँच", "অনুমতি",
-        "অ্যাক্সেস", "akses", "izin")
-    private val QARZ = listOf("qarz e hasna", "qarze hasna", "qarz hasna", "qarzehasna", "qarz e hasana", "qarz e husna",
+        "অ্যাক্সেস", "akses", "izin") }
+    private val QARZ by lazy { listOf("qarz e hasna", "qarze hasna", "qarz hasna", "qarzehasna", "qarz e hasana", "qarz e husna",
         "karz e hasna", "qarz-e-hasna", "قرض حسنہ", "قرضِ حسنہ", "قرض حسنه", "قرض الحسن", "قرضا حسنا", "قرض حسن",
         "قرض‌الحسنه", "قرض الحسنه", "قرض حسنو", "क़र्ज़ ए हसना", "कर्ज़ ए हसना", "कर्ज ए हसना", "क़र्ज़-ए-हसना", "করজে হাসানা",
         "কর্জে হাসানা", "কর্জে হাসানাহ", "qardhul hasan", "qardh hasan", "pinjaman kebajikan",
@@ -6541,188 +6541,188 @@ object Hudhud {
         "بلا سود قرض", "بغیر سود کے قرض", "بغیر سود قرض", "سود کے بغیر قرض", "قرض بدون فوائد", "قرض بلا فوائد", "قرض بدون فائدة",
         "قرض بلا فائدة", "وام بدون بهره", "وام بی بهره", "وام بی‌بهره", "قرض بدون بهره", "بنا سود قرض", "बिना ब्याज का कर्ज",
         "बिना ब्याज कर्ज", "बिना ब्याज का क़र्ज़", "बिना ब्याज का उधार", "সুদমুক্ত ঋণ", "সুদ ছাড়া ঋণ", "বিনা সুদে ঋণ",
-        "সুদবিহীন ঋণ", "সুদহীন ঋণ", "pinjaman tanpa bunga", "utang tanpa bunga", "pinjaman bebas bunga")
-    private val ZAKAT = listOf("zakat", "zakaat", "zakath", "zakāt", "nisab", "nisaab", "زکوٰۃ", "زکوۃ", "زکات", "زكاة",
-        "الزكاة", "زکوات", "زڪوات", "نصاب", "النصاب", "ज़कात", "जकात", "निसाब", "যাকাত", "জাকাত", "নিসাব", "zakat mal")
-    private val AUTOMATION = listOf("automation", "automations", "automatic", "khud ba khud", "khudkar", "آٹومیشن",
+        "সুদবিহীন ঋণ", "সুদহীন ঋণ", "pinjaman tanpa bunga", "utang tanpa bunga", "pinjaman bebas bunga") }
+    private val ZAKAT by lazy { listOf("zakat", "zakaat", "zakath", "zakāt", "nisab", "nisaab", "زکوٰۃ", "زکوۃ", "زکات", "زكاة",
+        "الزكاة", "زکوات", "زڪوات", "نصاب", "النصاب", "ज़कात", "जकात", "निसाब", "যাকাত", "জাকাত", "নিসাব", "zakat mal") }
+    private val AUTOMATION by lazy { listOf("automation", "automations", "automatic", "khud ba khud", "khudkar", "آٹومیشن",
         "آٹومیشنز", "خودکار", "أتمتة", "تلقائي", "اتوماسیون", "آٽوميشن", "ऑटोमेशन", "স্বয়ংক্রিয়", "অটোমেশন", "otomatis",
-        "otomasi")
-    private val BUSINESSES = listOf("doosri dukan", "dusri dukan", "doosre karobar", "dono dukan", "dono dukanon",
+        "otomasi") }
+    private val BUSINESSES by lazy { listOf("doosri dukan", "dusri dukan", "doosre karobar", "dono dukan", "dono dukanon",
         "dukanon", "dukaanon", "har dukan", "pehli dukan", "ek dukan", "kisi aur dukan", "naye shehar", "naya karobar",
         "karobar add", "karobar badlo", "karobar badalna", "karobar select", "karobar ka naam", "kaun sa karobar",
         "dukan badlo", "dukan badalni", "ghar ka khata", "ghar ka kharcha alag", "another shop", "other shop", "both shops",
         "second shop", "switch shop", "new business", "دوسری دکان", "دونوں دکان", "دکانوں", "نیا کاروبار", "کاروبار بدلو",
         "دکان بدلو", "متجر آخر", "المتاجر", "نشاط جديد", "مغازه دیگر", "کسب‌وکار جدید", "مغازه‌ها", "ٻيو دڪان", "دڪانن",
         "दूसरी दुकान", "दोनों दुकान", "दुकानों", "नया कारोबार", "अन्य दोकान", "অন্য দোকান", "দুই দোকান", "দোকানগুলো",
-        "নতুন ব্যবসা", "toko lain", "toko kedua", "usaha baru", "ganti toko")
-    private val SEASONS = listOf("season", "seasons", "fasal", "fasl", "faslon", "kharif", "khareef", "rabi", "rabbi",
+        "নতুন ব্যবসা", "toko lain", "toko kedua", "usaha baru", "ganti toko") }
+    private val SEASONS by lazy { listOf("season", "seasons", "fasal", "fasl", "faslon", "kharif", "khareef", "rabi", "rabbi",
         "harvest", "فصل", "فصلوں", "خریف", "ربیع", "سیزن", "خريف", "ربيع", "موسم الحصاد", "سيزن", "سیزن", "فصل", "खरीफ",
-        "रबी", "फसल", "सीज़न", "सीजन", "ফসল", "মৌসুম", "খরিফ", "রবি", "musim", "panen", "musim tanam")
-    private val SCHEMES = listOf("scheme", "schemes", "skeem", "iskeem", "اسکیم", "سکیم", "اسکیمیں", "اسڪيم", "عرض الشركة",
+        "रबी", "फसल", "सीज़न", "सीजन", "ফসল", "মৌসুম", "খরিফ", "রবি", "musim", "panen", "musim tanam") }
+    private val SCHEMES by lazy { listOf("scheme", "schemes", "skeem", "iskeem", "اسکیم", "سکیم", "اسکیمیں", "اسڪيم", "عرض الشركة",
         "طرح فروش", "स्कीम", "স্কিম", "skema", "skema promo",
         // 15 Nov 2026 (records group): how the offers of a company are said where "scheme" is not the word.
         "عروض الشركة", "عروض الشركات", "عروض الموردين", "العروض الجارية", "عروض جارية", "طرح تشویقی", "طرح های تشویقی",
-        "طرح‌های تشویقی", "طرح های فعال", "طرح‌های فعال", "offers", "ऑफर", "অফার")
-    private val POSTERS = listOf("poster", "posters", "ishtehar", "ishtihar", "اشتہار", "پوسٹر", "پوستر", "ملصق", "पोस्टर",
-        "পোস্টার", "spanduk", "brosur")
-    private val CARDS = listOf("card", "cards", "visiting card", "business card", "dukan card", "کارڈ", "کارت", "کارت ویزیت",
-        "بطاقة", "بطاقة عمل", "ڪارڊ", "कार्ड", "विजिटिंग कार्ड", "কার্ড", "ভিজিটিং কার্ড", "kartu", "kartu nama")
-    private val CASH_FLOW = listOf("cash flow", "cashflow", "andaza", "andaaza", "forecast", "tangi", "kam padenge",
+        "طرح‌های تشویقی", "طرح های فعال", "طرح‌های فعال", "offers", "ऑफर", "অফার") }
+    private val POSTERS by lazy { listOf("poster", "posters", "ishtehar", "ishtihar", "اشتہار", "پوسٹر", "پوستر", "ملصق", "पोस्टर",
+        "পোস্টার", "spanduk", "brosur") }
+    private val CARDS by lazy { listOf("card", "cards", "visiting card", "business card", "dukan card", "کارڈ", "کارت", "کارت ویزیت",
+        "بطاقة", "بطاقة عمل", "ڪارڊ", "कार्ड", "विजिटिंग कार्ड", "কার্ড", "ভিজিটিং কার্ড", "kartu", "kartu nama") }
+    private val CASH_FLOW by lazy { listOf("cash flow", "cashflow", "andaza", "andaaza", "forecast", "tangi", "kam padenge",
         "kam pad jayenge", "aana jana", "کیش فلو", "اندازہ", "تنگی", "التدفق النقدي", "توقع", "جریان نقدی", "پیش‌بینی",
-        "انداز", "कैश फ्लो", "अंदाज़ा", "पूर्वानुमान", "ক্যাশ ফ্লো", "পূর্বাভাস", "arus kas", "perkiraan")
-    private val AHEAD = listOf("agle", "agla", "agli", "aainda", "ainda", "aaenda", "aindah", "आइंदा", "आइन्दा", "आईंदा", "aane wale", "aane wali", "aane wala", "anay walay",
+        "انداز", "कैश फ्लो", "अंदाज़ा", "पूर्वानुमान", "ক্যাশ ফ্লো", "পূর্বাভাস", "arus kas", "perkiraan") }
+    private val AHEAD by lazy { listOf("agle", "agla", "agli", "aainda", "ainda", "aaenda", "aindah", "आइंदा", "आइन्दा", "आईंदा", "aane wale", "aane wali", "aane wala", "anay walay",
         "next", "coming", "upcoming", "اگلے", "اگلا", "اگلی", "آئندہ", "آنے والے", "آنے والی", "القادم", "القادمة", "المقبل",
         "المقبلة", "آینده", "بعدی", "ايندڙ", "ايندڙ", "अगले", "अगला", "आने वाले", "आगामी", "আগামী", "সামনের", "berikutnya",
-        "mendatang", "depan")
+        "mendatang", "depan") }
     /** "In 10 dinon", "इन 10 दिनों", "ان 10 دنوں", "এই 10 দিনে": the days ahead (BC-905), as "agle 10 din". */
-    private val NEXT_DAYS = Regex("(^| )(in|इन|ان|এই) [0-9]+ (din|dinon|dino|दिन|दिनों|دن|دنوں|দিন|দিনে)( |$)")
+    private val NEXT_DAYS by lazy { Regex("(^| )(in|इन|ان|এই) [0-9]+ (din|dinon|dino|दिन|दिनों|دن|دنوں|দিন|দিনে)( |$)") }
 
-    private val DOCUMENTS = listOf("invoice", "invoices", "quotation", "challan", "proforma", "انوائس", "کوٹیشن", "چالان",
+    private val DOCUMENTS by lazy { listOf("invoice", "invoices", "quotation", "challan", "proforma", "انوائس", "کوٹیشن", "چالان",
         "فاتورة", "عرض سعر", "فاکتور", "پیش‌فاکتور", "انوائيس", "इनवॉइस", "कोटेशन", "চালান", "ইনভয়েস", "কোটেশন", "faktur",
-        "penawaran")
-    private val BILL_WORDS = listOf("bill", "bills", "bil", "بل", "بِل", "بلز", "بلوں", "صورتحساب", "بل جو", "बिल", "বিল",
-        "nota", "tagihan")
+        "penawaran") }
+    private val BILL_WORDS by lazy { listOf("bill", "bills", "bil", "بل", "بِل", "بلز", "بلوں", "صورتحساب", "بل جو", "बिल", "বিল",
+        "nota", "tagihan") }
     /** "Aaj tak", "ab tak": until now — the whole book, not a day. */
-    private val UNTIL_NOW = listOf("aaj tak", "ab tak", "abhi tak", "till now", "so far", "until now", "آج تک", "اب تک",
+    private val UNTIL_NOW by lazy { listOf("aaj tak", "ab tak", "abhi tak", "till now", "so far", "until now", "آج تک", "اب تک",
         "حتى الآن", "تا امروز", "تا حالا", "اڄ تائين", "आज तक", "अब तक", "আজ পর্যন্ত", "এখন পর্যন্ত", "sampai hari ini",
-        "sejauh ini")
-    private val BIN_WORDS = listOf("recycle bin", "bin kholo", "bin", "delete hui", "delete kiya hua", "mit gaya", "mit gayi",
+        "sejauh ini") }
+    private val BIN_WORDS by lazy { listOf("recycle bin", "bin kholo", "bin", "delete hui", "delete kiya hua", "mit gaya", "mit gayi",
         "ghalti se mit", "wapas lana", "wapas laao", "restore", "undelete", "ری سائیکل بن", "بن کھولو", "واپس لانا", "سلة المحذوفات",
         "استرجاع", "سطل بازیافت", "بازگردانی", "रीसायकल बिन", "वापस लाना", "রিসাইকেল বিন", "ফিরিয়ে আনা", "tempat sampah", "pulihkan",
         // 15 Nov 2026, review O: Indonesian "deleted by accident".
-        "terhapus", "tidak sengaja terhapus")
-    private val FIX_WORDS = listOf("delete", "hata do", "hatao", "mita do", "mitao", "galat", "ghalat", "theek karni", "theek karna",
+        "terhapus", "tidak sengaja terhapus") }
+    private val FIX_WORDS by lazy { listOf("delete", "hata do", "hatao", "mita do", "mitao", "galat", "ghalat", "theek karni", "theek karna",
         "sahi karni", "badalni", "badalna", "badlo", "undo", "edit", "correct", "wrong", "ڈیلیٹ", "ہٹا دو", "مٹا دو", "غلط",
         "درست کرنی", "ٹھیک کرنی", "بدلنی", "حذف", "احذف", "خطأ", "تعديل", "اصلاح", "ویرایش", "اشتباه", "غلط ٿي", "ڊليٽ", "हटा दो",
         "गलत", "ग़लत", "ठीक करनी", "बदलनी", "डिलीट", "মুছে", "মুছুন", "ভুল", "ঠিক করতে", "বদলাতে", "hapus", "salah", "ubah",
-        "perbaiki")
-    private val FIX_WHAT = listOf("raqam", "amount", "aadmi", "tareekh", "date", "entry", "indiraaj", "khata", "رقم", "اندراج",
+        "perbaiki") }
+    private val FIX_WHAT by lazy { listOf("raqam", "amount", "aadmi", "tareekh", "date", "entry", "indiraaj", "khata", "رقم", "اندراج",
         "تاریخ", "کھاتہ", "قيد", "مبلغ", "ثبت", "مبلغ", "रकम", "तारीख", "एंट्री", "টাকা", "তারিখ", "এন্ট্রি", "jumlah", "tanggal",
-        "catatan")
-    private val ACCOUNT_OF_DAY = listOf("khata", "khaata", "hisaab", "hisab", "hisaab kitab", "bahi", "bahi khata", "lena dena",
+        "catatan") }
+    private val ACCOUNT_OF_DAY by lazy { listOf("khata", "khaata", "hisaab", "hisab", "hisaab kitab", "bahi", "bahi khata", "lena dena",
         "len den", "roznamcha", "summary", "khulasa", "account", "کھاتہ", "کھاتا", "حساب", "حساب کتاب", "لین دین",
         "روزنامچہ", "خلاصہ", "الحساب", "ملخص", "حساب‌ها", "کاتو", "حساب ڪتاب", "खाता", "हिसाब", "लेन देन",
-        "बही", "খাতা", "হিসাব", "লেনদেন", "buku", "ringkasan")
-    private val DAY_WENT = listOf("din kaisa raha", "din kesa raha", "aaj kaisa raha", "aaj ka din kaisa", "how was today",
+        "बही", "খাতা", "হিসাব", "লেনদেন", "buku", "ringkasan") }
+    private val DAY_WENT by lazy { listOf("din kaisa raha", "din kesa raha", "aaj kaisa raha", "aaj ka din kaisa", "how was today",
         "how did today go", "دن کیسا رہا", "آج کیسا رہا", "كيف كان اليوم", "امروز چطور بود", "ڏينهن ڪيئن رهيو", "दिन कैसा रहा",
-        "আজকের দিন কেমন", "hari ini bagaimana")
-    private val GUIDE_ME = listOf("samajh nahi aa raha", "samajh nahin aa raha", "samajh nahi aata", "kya seekhun",
+        "আজকের দিন কেমন", "hari ini bagaimana") }
+    private val GUIDE_ME by lazy { listOf("samajh nahi aa raha", "samajh nahin aa raha", "samajh nahi aata", "kya seekhun",
         "pehle kya seekhun", "pehle kya karun", "sab features", "features batao", "training", "sikhao", "sikha do",
         "button kahan", "madad chahiye", "help me", "how to use", "kaise chalaun", "kaise use karun", "guide me",
         "سمجھ نہیں آ رہا", "سکھاؤ", "سکھا دو", "رہنمائی", "مدد چاہیے", "لا أفهم", "ساعدني", "علمني", "متوجه نمی‌شوم",
         "راهنمایی", "کمکم کن", "سمجهه ۾ نٿو اچي", "سيکاريو", "मदद चाहिए", "समझ नहीं आ रहा", "सिखाओ", "বুঝতে পারছি না",
-        "শেখাও", "সাহায্য দরকার", "tidak mengerti", "ajari", "bantu saya")
-    private val BOUGHT = listOf("khareeda", "kharida", "khareedi", "kharidi", "khareede", "kharide", "khareeday", "kharid kiya",
+        "শেখাও", "সাহায্য দরকার", "tidak mengerti", "ajari", "bantu saya") }
+    private val BOUGHT by lazy { listOf("khareeda", "kharida", "khareedi", "kharidi", "khareede", "kharide", "khareeday", "kharid kiya",
         "bought", "purchased", "purchase kiya", "mangwaya", "mangwayi", "mangwaye", "خریدا", "خریدی", "خریدے", "منگوایا",
         "منگوائی", "اشتريت", "اشترينا", "شريت", "خریدم", "خریدیم", "خرید کردم", "خريد ڪيو", "ورتو", "खरीदा", "खरीदी", "खरीदे",
-        "मंगवाया", "কিনেছি", "কিনলাম", "কিনেছিলাম", "membeli", "beli", "dibeli", "kubeli")
-    private val I_WE = listOf("maine", "main ne", "mein ne", "mene", "hum ne", "humne", "hamne", "میں نے", "ہم نے", "i", "we",
-        "मैंने", "मैने", "हमने", "আমি", "আমরা", "saya", "aku", "kami", "من", "ما", "أنا", "نحن", "مون", "اسان")
-    private val GOODS_CAME = listOf("maal liya", "maal aaya", "maal aya", "maal bheja", "saman aaya", "saman aya", "maal mila",
+        "मंगवाया", "কিনেছি", "কিনলাম", "কিনেছিলাম", "membeli", "beli", "dibeli", "kubeli") }
+    private val I_WE by lazy { listOf("maine", "main ne", "mein ne", "mene", "hum ne", "humne", "hamne", "میں نے", "ہم نے", "i", "we",
+        "मैंने", "मैने", "हमने", "আমি", "আমরা", "saya", "aku", "kami", "من", "ما", "أنا", "نحن", "مون", "اسان") }
+    private val GOODS_CAME by lazy { listOf("maal liya", "maal aaya", "maal aya", "maal bheja", "saman aaya", "saman aya", "maal mila",
         "goods came", "stock came", "مال لیا", "مال آیا", "سامان آیا", "مال بھیجا", "माल लिया", "माल आया", "সামগ্রী এসেছে",
-        "মাল এসেছে", "barang datang", "barang masuk")
-    private val SUPPLIER_SIDE_WORDS = listOf("supplier", "suppliers", "company", "dealer", "mill", "maal wale", "maal wala",
+        "মাল এসেছে", "barang datang", "barang masuk") }
+    private val SUPPLIER_SIDE_WORDS by lazy { listOf("supplier", "suppliers", "company", "dealer", "mill", "maal wale", "maal wala",
         "سپلائر", "کمپنی", "ڈیلر", "المورد", "الموردين", "الشركة", "تامین‌کننده", "تامین کننده", "شرکت", "سپلائر", "सप्लायर", "कंपनी", "সরবরাহকারী",
-        "কোম্পানি", "pemasok", "perusahaan")
-    private val CAME_ALREADY = listOf("aaye", "aye", "aaya", "aya", "aai", "aayi", "mile", "mila", "came", "آئے", "آیا", "ملے",
-        "आए", "आया", "মিলেছে", "এসেছে", "datang")
-    private val MAKE_DOC = listOf("banana", "banao", "bana do", "banaun", "banayen", "bhejo", "bhejna", "bhej do", "pdf",
+        "কোম্পানি", "pemasok", "perusahaan") }
+    private val CAME_ALREADY by lazy { listOf("aaye", "aye", "aaya", "aya", "aai", "aayi", "mile", "mila", "came", "آئے", "آیا", "ملے",
+        "आए", "आया", "মিলেছে", "এসেছে", "datang") }
+    private val MAKE_DOC by lazy { listOf("banana", "banao", "bana do", "banaun", "banayen", "bhejo", "bhejna", "bhej do", "pdf",
         "print", "copy", "naqal", "cancel", "design", "template", "letterhead", "muhar", "stamp", "make", "create", "send",
         "بناؤ", "بنانا", "بنائیں", "بھیجو", "بھیجنا", "پرنٹ", "اعمل", "أرسل", "بساز", "بفرست", "بڻايو", "موڪليو", "बनाओ",
-        "बनाना", "भेजो", "प्रिंट", "বানাও", "তৈরি", "পাঠাও", "প্রিন্ট", "buat", "kirim", "cetak")
+        "बनाना", "भेजो", "प्रिंट", "বানাও", "তৈরি", "পাঠাও", "প্রিন্ট", "buat", "kirim", "cetak") }
     /** What a shop does to the bill it hands a customer, said without a word of the document's kind. */
-    private val BILL_EDIT = listOf("discount", "chhoot", "chhut", "qeemat", "rate badlo", "naam likh", "number likh", "likhna",
+    private val BILL_EDIT by lazy { listOf("discount", "chhoot", "chhut", "qeemat", "rate badlo", "naam likh", "number likh", "likhna",
         "badlo", "badalna", "edit", "muhar", "whatsapp", "cheez add", "item add", "ڈسکاؤنٹ", "چھوٹ", "قیمت بدلو", "نام لکھ",
         "بدلو", "واٹس ایپ", "خصم", "سعر", "غيّر", "واتساب", "تخفیف", "قیمت", "تغییر", "ڇوٽ", "डिस्काउंट", "छूट", "कीमत बदलो",
-        "बदलो", "व्हाट्सएप", "ছাড়", "দাম বদলাও", "হোয়াটসঅ্যাপ", "diskon", "ubah harga", "ganti")
+        "बदलो", "व्हाट्सएप", "ছাড়", "দাম বদলাও", "হোয়াটসঅ্যাপ", "diskon", "ubah harga", "ganti") }
     /** A bill that is owed: still to pay, late, its day, a reminder for it. */
-    private val BILL_DUE = listOf("baqi", "baqaya", "bacha", "late", "dene", "deni", "dena", "ada", "tareekh", "yaad dahani",
+    private val BILL_DUE by lazy { listOf("baqi", "baqaya", "bacha", "late", "dene", "deni", "dena", "ada", "tareekh", "yaad dahani",
         "yaad", "due", "pending", "unpaid", "bakaya", "باقی", "بقایا", "بچا", "دینے", "دینی", "دینا", "ادا", "تاریخ", "یاد دہانی",
         "مستحق", "متأخر", "المتبقي", "تذكير", "سررسید", "باقی‌مانده", "پرداخت", "باقي", "ڏيڻ", "बाकी", "देने", "देना", "तारीख",
-        "याद", "বাকি", "দিতে", "তারিখ", "jatuh tempo", "belum dibayar", "tenggat", "tunggakan")
+        "याद", "বাকি", "দিতে", "তারিখ", "jatuh tempo", "belum dibayar", "tenggat", "tunggakan") }
     /** The purchase side of a bill said without "supplier": goods bought. */
-    private val PURCHASE_SIDE = listOf("maal ka", "maal ke", "purchase", "khareed", "kharid", "stock ka", "مال کا", "مال کے",
-        "خرید", "شراء", "مشتريات", "خرید", "खरीद", "माल का", "ক্রয়", "pembelian")
-    private val UTILITY = listOf("bijli", "bijlee", "gas ka", "gas bill", "pani ka bill", "internet ka bill", "internet bill", "kiraya", "kiraaya",
+    private val PURCHASE_SIDE by lazy { listOf("maal ka", "maal ke", "purchase", "khareed", "kharid", "stock ka", "مال کا", "مال کے",
+        "خرید", "شراء", "مشتريات", "خرید", "खरीद", "माल का", "ক্রয়", "pembelian") }
+    private val UTILITY by lazy { listOf("bijli", "bijlee", "gas ka", "gas bill", "pani ka bill", "internet ka bill", "internet bill", "kiraya", "kiraaya",
         "kiraye", "rent", "electricity", "بجلی", "گیس", "کرایہ", "کرایا", "الكهرباء", "الإيجار", "برق", "گاز", "اجاره",
-        "بجلي", "ڪرايو", "बिजली", "गैस", "किराया", "বিদ্যুৎ", "গ্যাস", "ভাড়া", "listrik", "sewa")
-    private val BEST_SELLING = listOf("top selling", "best selling", "bestseller", "best seller", "top item", "top items",
+        "بجلي", "ڪرايو", "बिजली", "गैस", "किराया", "বিদ্যুৎ", "গ্যাস", "ভাড়া", "listrik", "sewa") }
+    private val BEST_SELLING by lazy { listOf("top selling", "best selling", "bestseller", "best seller", "top item", "top items",
         "tez chal raha", "zyada bikti", "zyada bikta", "zyada bik raha", "zyada bik rahi", "سب سے زیادہ بکنے", "زیادہ بکتا",
         "الأكثر مبيعا", "الأكثر مبيعاً", "پرفروش", "سڀ کان وڌيڪ وڪرو", "सबसे ज़्यादा बिकने", "सबसे ज्यादा बिकने", "সবচেয়ে বেশি বিক্রি",
-        "terlaris", "paling laku")
-    private val MOST = listOf("sab se zyada", "sabse zyada", "sab se ziada", "most", "top", "سب سے زیادہ", "الأكثر", "بیشترین",
-        "سڀ کان وڌيڪ", "सबसे ज़्यादा", "सबसे ज्यादा", "সবচেয়ে বেশি", "paling banyak", "paling")
-    private val SELLING = listOf("bik", "bikta", "bikti", "bika", "biki", "bik raha", "bikri", "sale", "sales", "becha",
+        "terlaris", "paling laku") }
+    private val MOST by lazy { listOf("sab se zyada", "sabse zyada", "sab se ziada", "most", "top", "سب سے زیادہ", "الأكثر", "بیشترین",
+        "سڀ کان وڌيڪ", "सबसे ज़्यादा", "सबसे ज्यादा", "সবচেয়ে বেশি", "paling banyak", "paling") }
+    private val SELLING by lazy { listOf("bik", "bikta", "bikti", "bika", "biki", "bik raha", "bikri", "sale", "sales", "becha",
         "bechi", "sold", "selling", "sell", "بکا", "بکی", "بکتا", "بکتی", "فروخت", "بيع", "مبيعا", "مبيعاً", "فروش", "فروخته",
-        "وڪرو", "बिका", "बिकी", "बिकता", "बिक्री", "বিক্রি", "terjual", "laku")
-    private val STAFF_HEADCOUNT = listOf("কতজন কাজ করে", "কতজন কাজ করেন", "কয়জন কাজ করে", "কয়জন কাজ করেন", "কত জন কাজ করে", "কত জন কাজ করেন")
+        "وڪرو", "बिका", "बिकी", "बिकता", "बिक्री", "বিক্রি", "terjual", "laku") }
+    private val STAFF_HEADCOUNT by lazy { listOf("কতজন কাজ করে", "কতজন কাজ করেন", "কয়জন কাজ করে", "কয়জন কাজ করেন", "কত জন কাজ করে", "কত জন কাজ করেন") }
     /** "How much must I pay the supplier": what the shop owes, not a count of suppliers (the count's "how many" is also "how much" in Arabic and Indonesian). */
-    private val OWE_SUPPLIER = listOf("أدفع للمورد", "ادفع للمورد", "أدفع للموردين", "ادفع للموردين", "أدين للمورد", "علي للمورد", "على للمورد", "للمورد علي",
-        "bayar ke pemasok", "bayar kepada pemasok", "bayar ke supplier", "bayar kepada supplier", "utang ke pemasok", "utang saya ke pemasok", "utang kepada pemasok")
+    private val OWE_SUPPLIER by lazy { listOf("أدفع للمورد", "ادفع للمورد", "أدفع للموردين", "ادفع للموردين", "أدين للمورد", "علي للمورد", "على للمورد", "للمورد علي",
+        "bayar ke pemasok", "bayar kepada pemasok", "bayar ke supplier", "bayar kepada supplier", "utang ke pemasok", "utang saya ke pemasok", "utang kepada pemasok") }
     /**
      * Arabic "I have not paid" (24 Nov 2026, BC-256): the shop's own unpaid, first person — "لم أدفع", "لم أسدد", "ما دفعت". Said of a
      * customer in the third person ("لم يدفعوا لي") it is [VoiceQuestion]'s NOT_PAID and never here.
      */
-    private val NOT_PAID_BY_ME = listOf("لم أدفع", "لم ادفع", "لم أسدد", "لم اسدد", "ما دفعت", "ما سددت", "لم نسدد", "لم ندفع")
-    private val SUPPLIER_ARABIC = listOf("المورد", "الموردين", "الموردون", "مورد", "موردين", "موردون", "الشركات", "شركات")
+    private val NOT_PAID_BY_ME by lazy { listOf("لم أدفع", "لم ادفع", "لم أسدد", "لم اسدد", "ما دفعت", "ما سددت", "لم نسدد", "لم ندفع") }
+    private val SUPPLIER_ARABIC by lazy { listOf("المورد", "الموردين", "الموردون", "مورد", "موردين", "موردون", "الشركات", "شركات") }
 
     /** An Arabic sentence that says which suppliers the shop has not paid: what it owes them, never the goods that came. */
     private fun unpaidSuppliersArabic(joined: String): Boolean = has(joined, NOT_PAID_BY_ME) && has(joined, SUPPLIER_ARABIC)
 
-    private val RUNNING_SHORT = listOf("ما الذي ينقص", "ما الذى ينقص", "ما الذي ينفد", "ما الذي قارب على النفاد", "ما الذي يوشك على النفاد",
-        "چه چیزهایی تمام می‌شود", "چه چیزی تمام می‌شود", "چه چیزهایی تمام می شود", "چه چیزی تمام می شود", "چه چیزهایی کم است", "چه چیزی کم است")
-    private val WHOM = listOf("kis ko", "kisko", "kin ko", "kin se", "kis se", "kaun", "kon", "kis", "kin", "who", "whom", "کس کو", "کن کو",
+    private val RUNNING_SHORT by lazy { listOf("ما الذي ينقص", "ما الذى ينقص", "ما الذي ينفد", "ما الذي قارب على النفاد", "ما الذي يوشك على النفاد",
+        "چه چیزهایی تمام می‌شود", "چه چیزی تمام می‌شود", "چه چیزهایی تمام می شود", "چه چیزی تمام می شود", "چه چیزهایی کم است", "چه چیزی کم است") }
+    private val WHOM by lazy { listOf("kis ko", "kisko", "kin ko", "kin se", "kis se", "kaun", "kon", "kis", "kin", "who", "whom", "کس کو", "کن کو",
         "کس سے", "کن سے", "کون", "کس", "من", "مين", "کی را", "چه کسی", "किस को", "किसको", "किन को", "कौन", "किस", "কাকে", "কে", "কারা",
-        "ڪنهن کي", "ڪير", "siapa", "kepada siapa")
-    private val REMIND_WORDS = listOf("yaad nahi dilaya", "yaad nahi dilana", "yaad nahi dilao", "yaad dilana", "yaad dilao", "yaad dila", "yaad dilaya", "yaad dilane", "yaad dahani", "yaad-dahani",
+        "ڪنهن کي", "ڪير", "siapa", "kepada siapa") }
+    private val REMIND_WORDS by lazy { listOf("yaad nahi dilaya", "yaad nahi dilana", "yaad nahi dilao", "yaad dilana", "yaad dilao", "yaad dila", "yaad dilaya", "yaad dilane", "yaad dahani", "yaad-dahani",
         "yaad dehani", "reminder", "reminders", "remind", "follow up", "followup", "follow-up", "phone karna", "phone karun", "phone karne",
         "call karna", "call karun", "payment ka message", "payment ki request", "payment request", "paise mangne", "paise mangna",
         "paise mangun", "wasooli ki baari", "ek saath message", "sab ko message", "یاد دلانا", "یاد دلاؤ", "یاد دلانے", "یاد دہانی",
         "ریمائنڈر", "فالو اپ", "فون کرنا", "فون کرنے", "پیمنٹ کا میسج", "پیسے مانگنے", "وصولی کی باری", "تذكير", "ذكّر", "ذكر", "تذكيرات",
         "اتصل", "مطالبة", "یادآوری", "یادآور", "پیگیری", "تماس بگیرم", "ياد ڏيارڻ", "ياد ڏياريو", "रिमाइंडर", "याद दिला", "याद दिलाना",
         "फॉलो अप", "फोन करना", "पेमेंट का मैसेज", "पैसे मांगने", "রিমাইন্ডার", "মনে করিয়ে", "ফলো আপ", "ফোন করতে", "ingatkan",
-        "mengingatkan", "pengingat", "tagih", "menagih", "tindak lanjut")
-    private val ITEM_WORDS = listOf("cheez", "cheezein", "cheezon", "chiz", "item", "items", "maal", "saman", "samaan", "product",
+        "mengingatkan", "pengingat", "tagih", "menagih", "tindak lanjut") }
+    private val ITEM_WORDS by lazy { listOf("cheez", "cheezein", "cheezon", "chiz", "item", "items", "maal", "saman", "samaan", "product",
         "products", "goods", "چیز", "چیزیں", "آئٹم", "مال", "سامان", "پروڈکٹ", "منتج", "سلعة", "بضاعة", "كالا", "کالا", "جنس",
-        "شيءِ", "सामान", "माल", "चीज़", "चीज", "आइटम", "জিনিস", "মাল", "পণ্য", "barang", "produk")
-    private val PROFIT_WORDS = listOf("munafa", "munafe", "nafa", "faida", "fayda", "faide", "kamai", "profit", "nuqsan", "nuksan",
+        "شيءِ", "सामान", "माल", "चीज़", "चीज", "आइटम", "জিনিস", "মাল", "পণ্য", "barang", "produk") }
+    private val PROFIT_WORDS by lazy { listOf("munafa", "munafe", "nafa", "faida", "fayda", "faide", "kamai", "profit", "nuqsan", "nuksan",
         "loss", "margin", "منافع", "منافع", "فائدہ", "فائدے", "کمائی", "نقصان", "ربح", "أرباح", "خسارة", "سود", "زیان", "نفع",
-        "फायदा", "मुनाफा", "नुकसान", "कमाई", "लॉस", "लास", "লাভ", "ক্ষতি", "আয়", "untung", "laba", "rugi")
-    private val NOT_MOVING = listOf("chal nahi raha", "nahi chal raha", "nahi bik", "nahi bikta", "nahi bikti", "nahi bika", "bohat dair se",
+        "फायदा", "मुनाफा", "नुकसान", "कमाई", "लॉस", "लास", "লাভ", "ক্ষতি", "আয়", "untung", "laba", "rugi") }
+    private val NOT_MOVING by lazy { listOf("chal nahi raha", "nahi chal raha", "nahi bik", "nahi bikta", "nahi bikti", "nahi bika", "bohat dair se",
         "dead stock", "not selling", "not moving", "slow moving", "paisa phansa", "phansa hua", "نہیں بک", "نہیں چل", "پھنسا",
         "لا يباع", "راكد", "نمی‌فروشد", "فروش نمی", "नहीं बिक", "नहीं चल", "फंसा", "বিক্রি হচ্ছে না", "আটকে", "tidak laku", "tidak terjual",
-        "macet")
-    private val NOT_GOODS = listOf("din", "day", "days", "mahina", "mahine", "month", "hafta", "hafte", "week", "customer", "customers",
+        "macet") }
+    private val NOT_GOODS by lazy { listOf("din", "day", "days", "mahina", "mahine", "month", "hafta", "hafte", "week", "customer", "customers",
         "gahak", "گاہک", "دن", "مہینہ", "ہفتہ", "کسٹمر", "یوم", "شهر", "عميل", "روز", "ماه", "ग्राहक", "दिन", "महीना", "গ্রাহক", "দিন",
-        "hari", "bulan", "pelanggan")
-    private val LEAST = listOf("sab se kam", "sabse kam", "sab se kum", "least", "lowest", "worst", "kam se kam", "سب سے کم",
-        "الأقل", "کمترین", "سڀ کان گھٽ", "सबसे कम", "সবচেয়ে কম", "paling sedikit", "paling kurang")
-    private val WHAT_ALL = listOf("kya kya", "kaun kaun", "what all", "کیا کیا", "کون کون", "ماذا", "چه چیزهایی", "ڇا ڇا",
-        "क्या क्या", "কী কী", "apa saja")
-    private val TOOK_OR_GAVE = listOf("liya", "liye", "li", "diya", "diye", "di", "gaya", "gaye", "hua", "hue", "chadha",
+        "hari", "bulan", "pelanggan") }
+    private val LEAST by lazy { listOf("sab se kam", "sabse kam", "sab se kum", "least", "lowest", "worst", "kam se kam", "سب سے کم",
+        "الأقل", "کمترین", "سڀ کان گھٽ", "सबसे कम", "সবচেয়ে কম", "paling sedikit", "paling kurang") }
+    private val WHAT_ALL by lazy { listOf("kya kya", "kaun kaun", "what all", "کیا کیا", "کون کون", "ماذا", "چه چیزهایی", "ڇا ڇا",
+        "क्या क्या", "কী কী", "apa saja") }
+    private val TOOK_OR_GAVE by lazy { listOf("liya", "liye", "li", "diya", "diye", "di", "gaya", "gaye", "hua", "hue", "chadha",
         "barha", "utha", "took", "gave", "given", "taken", "لیا", "لی", "دیا", "دی", "گیا", "ہوا", "چڑھا", "أخذ", "أعطى",
         "گرفت", "داد", "ورتو", "ڏنو", "लिया", "दिया", "गया", "हुआ", "নিল", "নিয়েছে", "দিল", "দিয়েছি", "হয়েছে", "ambil",
-        "diambil", "kasih", "beri")
-    private val PAID_BACK = listOf("utara", "utaara", "chukaya", "chuka diya", "wapas", "jama", "paid back", "repaid",
-        "اتارا", "چکایا", "واپس", "جمع", "سدد", "پرداخت", "ادا", "उतारा", "चुकाया", "वापस", "জমা", "শোধ", "dibayar", "lunas")
-    private val SOME_GOODS = listOf("ye cheez", "yeh cheez", "is cheez", "iss cheez", "is item", "ye item", "yeh item",
+        "diambil", "kasih", "beri") }
+    private val PAID_BACK by lazy { listOf("utara", "utaara", "chukaya", "chuka diya", "wapas", "jama", "paid back", "repaid",
+        "اتارا", "چکایا", "واپس", "جمع", "سدد", "پرداخت", "ادا", "उतारा", "चुकाया", "वापस", "জমা", "শোধ", "dibayar", "lunas") }
+    private val SOME_GOODS by lazy { listOf("ye cheez", "yeh cheez", "is cheez", "iss cheez", "is item", "ye item", "yeh item",
         "is maal", "ye maal", "is dawai", "ye dawai", "is product", "ye product", "this item", "this product", "khad", "dawai",
         "beej", "spray", "is cheez ka", "یہ چیز", "اس چیز", "اس آئٹم", "یہ مال", "اس مال", "کھاد", "دوائی", "بیج", "سپرے",
         "هذا المنتج", "هذه السلعة", "این کالا", "این جنس", "اهو سامان", "هي شيءِ", "यह चीज़", "इस चीज़", "इस आइटम", "खाद", "दवाई",
-        "बीज", "এই জিনিস", "এই পণ্য", "সার", "ওষুধ", "বীজ", "barang ini", "produk ini", "pupuk", "obat", "benih")
+        "बीज", "এই জিনিস", "এই পণ্য", "সার", "ওষুধ", "বীজ", "barang ini", "produk ini", "pupuk", "obat", "benih") }
 
     // ------------------------------------------------------------------------------------------- Brain v2
 
     // The thank-you and goodbye words ask nothing either (15 Nov 2026): "thanks what is my balance" is read as the balance.
     private fun quiet(w: String) = w in QUIET_SET || w in COURTESY_WORDS || HudhudMind.meaningOf(w) == AND_ONLY
 
-    private val AND_ONLY = setOf(HudhudMind.C.AND)
+    private val AND_ONLY by lazy { setOf(HudhudMind.C.AND) }
 
     /** Every figure of money owed, either way (review O). */
-    private val MONEY_OWED_FIGURES = setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE, VoiceQuestion.Kind.NOT_PAID,
-        VoiceQuestion.Kind.WHO_OWES_MOST, VoiceQuestion.Kind.WHO_OWES_LEAST)
+    private val MONEY_OWED_FIGURES by lazy { setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE, VoiceQuestion.Kind.NOT_PAID,
+        VoiceQuestion.Kind.WHO_OWES_MOST, VoiceQuestion.Kind.WHO_OWES_LEAST) }
 
-    private val OWED_FIGURES = setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE, VoiceQuestion.Kind.NOT_PAID)
+    private val OWED_FIGURES by lazy { setOf(VoiceQuestion.Kind.TO_GET, VoiceQuestion.Kind.TO_GIVE, VoiceQuestion.Kind.NOT_PAID) }
 
     /** Quiet, and the words of a span of days ("aaj", "kal", "is hafte"): for questions that take a day. */
     private fun quietOrDay(w: String) = quiet(w) || w in DAY_WORDS
@@ -6844,11 +6844,11 @@ object Hudhud {
     }
 
     /** "Why", in the nine languages: the story of his name ([aboutHim]). */
-    private val WHY = listOf(
+    private val WHY by lazy { listOf(
         "kyun", "kyon", "kyu", "kiyon", "kiun", "kis liye", "kisliye", "kis wajah", "why", "how come",
         "کیوں", "کس لیے", "کس وجہ", "ڇو", "ڇالاءِ", "لماذا", "لما", "ليش", "چرا", "برای چه", "क्यों", "किस लिए", "কেন",
         "kenapa", "mengapa"
-    )
+    ) }
 
     private val HIS_OWN_NAME: Set<String> by lazy {
         listOf("hudhud", "hoopoe", "ہدہد", "هدهد", "हुदहुद", "হুদহুদ", "الهدهد").map { norm(it) }.toSet()
@@ -6934,19 +6934,19 @@ object Hudhud {
     private fun totalStated(heard: String, joined: String): Boolean =
         VoiceQuestion.sideStated(heard) && has(joined, HOW_MUCH_SAID) && !has(joined, WHO_SAID)
 
-    private val HOW_MUCH_SAID = listOf("kitna", "kitni", "kitne", "how much", "in total", "کتنا", "کتنی", "کتنے", "कितना", "कितनी", "कितने",
-        "چقدر", "در کل", "berapa", "كم", "কত", "ڪيترو", "ڪيتري")
-    private val WHO_SAID = listOf("kaun", "kon", "kis", "who", "whom", "کون", "کس", "कौन", "किस", "কে", "কারা", "ڪير", "ڪنهن", "چه کسی", "کیست",
-        "siapa", "من هو", "من الذي")
+    private val HOW_MUCH_SAID by lazy { listOf("kitna", "kitni", "kitne", "how much", "in total", "کتنا", "کتنی", "کتنے", "कितना", "कितनी", "कितने",
+        "چقدر", "در کل", "berapa", "كم", "কত", "ڪيترو", "ڪيتري") }
+    private val WHO_SAID by lazy { listOf("kaun", "kon", "kis", "who", "whom", "کون", "کس", "कौन", "किस", "কে", "কারা", "ڪير", "ڪنهن", "چه کسی", "کیست",
+        "siapa", "من هو", "من الذي") }
 
     /** How long since something came: a word of coming beside a word of time gone by ([ELAPSED]). */
     internal fun cameAgo(joined: String, m: HudhudMind.Read): Boolean =
         (m.has(HudhudMind.C.CAME) || has(joined, CAME_ALREADY)) && has(joined, ELAPSED)
 
-    private val ELAPSED = listOf("kitne din ho gaye", "kitne din ho gae", "kitne din hogaye", "kitne din hue", "kitne din huay", "kitne din se",
+    private val ELAPSED by lazy { listOf("kitne din ho gaye", "kitne din ho gae", "kitne din hogaye", "kitne din hue", "kitne din huay", "kitne din se",
         "kitna arsa", "kitna waqt ho gaya", "kitna time ho gaya", "how many days since", "how long since", "how long ago", "days ago",
         "کتنے دن ہو گئے", "کتنے دن ہوگئے", "کتنے دن ہوئے", "کتنا عرصہ", "کتنا وقت ہو گیا", "कितने दिन हो गए", "कितने दिन हुए",
-        "कितना समय हो गया")
+        "कितना समय हो गया") }
 
     /**
      * The rest of the book, when nobody and no product is named: the shop's profile, goods that came in, how many of
@@ -7214,30 +7214,30 @@ object Hudhud {
     }
 
     /** Facets a figure's word may stand in ("udhaar ki hadd": a limit, not what the khata is owed). */
-    private val OWED_FACETS = setOf(Facet.LIMIT, Facet.PROMISE)
+    private val OWED_FACETS by lazy { setOf(Facet.LIMIT, Facet.PROMISE) }
 
     /** What a bare question about a customer may say: his facts' words and the little words around them. */
-    private val PERSON_OK = setOf(
+    private val PERSON_OK by lazy { setOf(
         HudhudMind.C.PHONE, HudhudMind.C.LIMIT, HudhudMind.C.PROMISE, HudhudMind.C.SINCE_WHEN, HudhudMind.C.FIRST,
         HudhudMind.C.ENTRY, HudhudMind.C.WHEN, HudhudMind.C.DATE, HudhudMind.C.DAY, HudhudMind.C.PAYMENT, HudhudMind.C.LAST,
         HudhudMind.C.TIMES, HudhudMind.C.HOW_MANY, HudhudMind.C.ALL, HudhudMind.C.FATHER, HudhudMind.C.VILLAGE,
         HudhudMind.C.ADDRESS, HudhudMind.C.INFO, HudhudMind.C.WHERE, HudhudMind.C.NAME, HudhudMind.C.WHO, HudhudMind.C.CREDIT,
         HudhudMind.C.PENDING, HudhudMind.C.KNOW, HudhudMind.C.HAPPENED, HudhudMind.C.AND, HudhudMind.C.WHAT, HudhudMind.C.TELL,
         HudhudMind.C.HIS, HudhudMind.C.THIS
-    )
+    ) }
 
     /** "Balance?", "hisaab?" after a customer: his balance. */
-    private val BALANCE_OK = setOf(
+    private val BALANCE_OK by lazy { setOf(
         HudhudMind.C.ACCOUNT, HudhudMind.C.HOW_MANY, HudhudMind.C.PENDING, HudhudMind.C.MONEY, HudhudMind.C.ALL,
         HudhudMind.C.CREDIT, HudhudMind.C.AND, HudhudMind.C.WHAT, HudhudMind.C.TELL, HudhudMind.C.HIS, HudhudMind.C.THIS
-    )
+    ) }
 
     /** The words that ask something of a product. */
-    private val GOODS_FACETS = listOf(
+    private val GOODS_FACETS by lazy { listOf(
         HudhudMind.C.PRICE, HudhudMind.C.STOCK, HudhudMind.C.LEFT, HudhudMind.C.COST, HudhudMind.C.CHEAP, HudhudMind.C.DEAR,
         HudhudMind.C.SUPPLIER, HudhudMind.C.FROM_WHOM, HudhudMind.C.CAME, HudhudMind.C.BOUGHT, HudhudMind.C.CUSTOMER,
         HudhudMind.C.INFO
-    )
+    ) }
 
     /** A bare question that is nothing but a product's record field and the little words that carry on a talk. */
     private fun onlyRecordWords(m: HudhudMind.Read): Boolean = m.said.indices.all { i ->
@@ -7246,11 +7246,11 @@ object Hudhud {
     }
 
     /** What a bare question about a product may say beside them. */
-    private val GOODS_OK = GOODS_FACETS.toSet() + setOf(
+    private val GOODS_OK by lazy { GOODS_FACETS.toSet() + setOf(
         HudhudMind.C.LAST, HudhudMind.C.WHEN, HudhudMind.C.DATE, HudhudMind.C.DAY, HudhudMind.C.WHO, HudhudMind.C.HOW_MANY,
         HudhudMind.C.ALL, HudhudMind.C.PENDING, HudhudMind.C.CREDIT, HudhudMind.C.GOODS, HudhudMind.C.WHICH, HudhudMind.C.TIMES,
         HudhudMind.C.HAPPENED, HudhudMind.C.AND, HudhudMind.C.WHAT, HudhudMind.C.TELL, HudhudMind.C.HIS, HudhudMind.C.THIS
-    )
+    ) }
 
     /** The customers or suppliers an answer was about, for "uska\u2026". */
     private fun partyOf(a: Ask): List<Long>? = when (a) {
@@ -7463,13 +7463,13 @@ object Hudhud {
     private val DIRECTION_SET: Set<String> by lazy { VoiceEntry.directionWords().flatMap { words(it) }.toSet() }
 
     /** The concepts that ask the book for data ([asksNoData]). */
-    private val DATA_CONCEPTS = arrayOf(
+    private val DATA_CONCEPTS by lazy { arrayOf(
         HudhudMind.C.HOW_MANY, HudhudMind.C.PHONE, HudhudMind.C.ADDRESS, HudhudMind.C.LIMIT, HudhudMind.C.PROMISE,
         HudhudMind.C.LAST, HudhudMind.C.PAYMENT, HudhudMind.C.ENTRY, HudhudMind.C.CREDIT, HudhudMind.C.GOODS,
         HudhudMind.C.PRICE, HudhudMind.C.STOCK, HudhudMind.C.LEFT, HudhudMind.C.COST, HudhudMind.C.BOUGHT, HudhudMind.C.CAME,
         HudhudMind.C.BILL, HudhudMind.C.INVOICE, HudhudMind.C.CHEQUE, HudhudMind.C.TICKET, HudhudMind.C.RETURN,
         HudhudMind.C.REPORT, HudhudMind.C.MONEY, HudhudMind.C.ACCOUNT, HudhudMind.C.SALARY
-    )
+    ) }
 
     /**
      * Whether [w] may name one of [names] here (BC-475/476, [whoIsNamed]): a word of the talk itself ([CASUAL_WORDS]) only as a
@@ -7484,14 +7484,14 @@ object Hudhud {
     }
 
     /** What a question of goods asks: the goods, their price, stock, what is left, cost, what came or was bought ([asksOfSomebody]). */
-    private val GOODS_ASKED = arrayOf(
+    private val GOODS_ASKED by lazy { arrayOf(
         HudhudMind.C.GOODS, HudhudMind.C.PRICE, HudhudMind.C.STOCK, HudhudMind.C.LEFT, HudhudMind.C.COST, HudhudMind.C.CHEAP,
         HudhudMind.C.DEAR, HudhudMind.C.CAME, HudhudMind.C.BOUGHT
-    )
+    ) }
 
     /** "What do you call it", said while looking for a word: asks nothing ([asksOfSomebody]). */
-    private val THINKING_ALOUD = listOf("kya kehte hain", "kya kehte hai", "kya kehtay hain", "kya kahte hain", "kya kehte hen", "kia kehte hain",
-        "کیا کہتے ہیں", "क्या कहते हैं", "क्या कहते है")
+    private val THINKING_ALOUD by lazy { listOf("kya kehte hain", "kya kehte hai", "kya kehtay hain", "kya kahte hain", "kya kehte hen", "kia kehte hain",
+        "کیا کہتے ہیں", "क्या कहते हैं", "क्या कहते है") }
 
     /** A word that means nothing but a name: no concept, no question's word, no little, calling or talk word ([asksOfSomebody]). */
     private fun onlyAName(w: String): Boolean =
@@ -7519,7 +7519,7 @@ object Hudhud {
      * "Yes" and "hmm", one word, as they are said back to him ("haan bhai", "haan ji", "ہاں جی", "हाँ जी"): a talk word, never the start of
      * a name; with a calling only ("haan ji") an answer to being called (BC-591).
      */
-    private val YES_WORDS = listOf("haan", "haa", "han", "haanji", "hanji", "hmm", "hm", "hmmm", "ہاں", "ہاں", "हाँ", "हां", "yes", "yeah", "yep")
+    private val YES_WORDS by lazy { listOf("haan", "haa", "han", "haanji", "hanji", "hmm", "hm", "hmmm", "ہاں", "ہاں", "हाँ", "हां", "yes", "yeah", "yep") }
     private val YES_SET: Set<String> by lazy { YES_WORDS.map { norm(it) }.toSet() }
 
     /**
@@ -7809,7 +7809,7 @@ object Hudhud {
     }
 
     /** Marks that end a clause: a comma, Urdu's and Arabic's comma, a semicolon, the full stops of Urdu and Hindi. */
-    private val CUT_MARKS = charArrayOf(',', '\u060C', ';', '\u06D4', '\u0964')
+    private val CUT_MARKS by lazy { charArrayOf(',', '\u060C', ';', '\u06D4', '\u0964') }
 
     /** "Then" in the languages an entry is said in: a second entry follows ([entryCuts]). */
     private val THEN_WORDS: Set<String> by lazy {
@@ -7898,7 +7898,7 @@ object Hudhud {
     private fun sindhiToMe(heard: String, given: Boolean?): Boolean? =
         if (given == true && SINDHI_TO_ME.containsMatchIn(heard)) false else given
 
-    private val SINDHI_TO_ME = Regex("(^|\\s)\u0645\u0648\u0646\\s?\u06A9\u064A(\\s|$)")
+    private val SINDHI_TO_ME by lazy { Regex("(^|\\s)\u0645\u0648\u0646\\s?\u06A9\u064A(\\s|$)") }
 
     /** The customer an entry names: one when NameSearch is sure, else every one it could be (no cap of five, BC-754), else none. */
     private fun partiesOf(names: List<Name>, nameWords: List<String>, heard: String? = null): List<Long> {
@@ -8118,8 +8118,8 @@ object Hudhud {
      * of nine on the computer, 1.3 s at the middle on CI's emulator. Keyed by the spelling, never by an id or a list, so a renamed
      * customer is another key and no answer can be stale; bounded ([TextMemo.NAMES_CAP]) so a deleted name leaves in time.
      */
-    private val NAME_FORMS = TextMemo<List<Form>>(TextMemo.NAMES_CAP)
-    private val NAME_WORDS = TextMemo<List<String>>(TextMemo.NAMES_CAP)
+    private val NAME_FORMS by lazy { TextMemo<List<Form>>(TextMemo.NAMES_CAP) }
+    private val NAME_WORDS by lazy { TextMemo<List<String>>(TextMemo.NAMES_CAP) }
 
     /** How many names the memos hold now (the speed test reports it; nothing reads it to decide). */
     internal fun nameMemoSizes(): List<Int> = listOf(NAME_FORMS.size, NAME_WORDS.size)
@@ -8191,7 +8191,7 @@ object Hudhud {
     }
 
     /** The last few books asked ([Prepared]): a sentence asks the customers, the goods and the staff again and again. */
-    private val PREPARED = arrayOfNulls<Prepared>(4)
+    private val PREPARED by lazy { arrayOfNulls<Prepared>(4) }
     private var preparedNext = 0
 
     private fun prepared(names: List<Name>): Prepared {
@@ -8322,7 +8322,7 @@ object Hudhud {
     }
 
     /** A "y" after a consonant and before a consonant (or the end): said as the vowel "i" ("pyri", "Shazly"). */
-    private val Y_AS_I = Regex("([b-df-hj-np-tv-xz])y(?![aeiouy])")
+    private val Y_AS_I by lazy { Regex("([b-df-hj-np-tv-xz])y(?![aeiouy])") }
 
     /**
      * Whether a Hindi or Bengali [word] is a word of the language that the bank taught, not somebody's name (15 Nov 2026). The
@@ -8538,7 +8538,7 @@ object Hudhud {
     private fun words(s: String): List<String> = norm(s).split(' ').filter { it.isNotEmpty() }
 
     /** "How many days of stock": a phrase that is a shelf's cover by itself. */
-    private val COVER_PHRASES = listOf(
+    private val COVER_PHRASES by lazy { listOf(
         "days left", "days of stock", "days worth", "days of supply", "how many days will", "how long will", "how long does", "how long would",
         "kitne din ka", "kitne din ke liye", "kitne din baqi", "kitne din bache", "kitne din bachay", "kitne din tak", "din ka stock",
         "din ka maal", "din ka saman", "kitne dino",
@@ -8549,10 +8549,10 @@ object Hudhud {
         "कितने दिन का", "कितने दिन के लिए", "कितने दिन तक", "कितने दिन बचे", "कितने दिन बाकी", "दिन का स्टॉक", "दिन का माल", "दिन का सामान",
         "কত দিনের", "কতদিনের", "কত দিন চলবে", "কতদিন চলবে", "কত দিন চলে", "কতদিন চলে", "দিনের স্টক", "দিনের মাল", "কতদিন টিকবে", "কতদিন যথেষ্ট",
         "cukup untuk berapa hari", "cukup berapa hari", "tahan berapa hari", "bertahan berapa hari", "untuk berapa hari", "berapa hari lagi", "stok untuk berapa hari", "stok berapa hari"
-    )
+    ) }
 
     /** A word for lasting, running out or being enough; it asks for the shelf's cover only with a word for time ([FOR_TIME]). */
-    private val LASTING = listOf(
+    private val LASTING by lazy { listOf(
         "lasts", "lasting", "last for", "will last", "would last", "to last", "enough", "suffice", "suffices", "sufficient", "cover", "covers",
         "chalega", "chalegi", "chalay", "chalenge", "chal jayegi", "chal jayega", "chal jaye", "chal jayenge", "chale", "chalta", "chalti", "chalte", "chlega", "chlegi", "tikega", "tikegi", "kafi", "kaafi", "kifayat",
         "چلے", "چلتا", "چلتی", "چلیں", "ٹکے", "کافی", "کفایت",
@@ -8562,10 +8562,10 @@ object Hudhud {
         "चलेगा", "चलेगी", "चलेंगे", "चलता", "चलती", "टिकेगा", "टिकेगी", "काफी", "काफ़ी", "कितना चलेगा",
         "চলবে", "চলে", "টিকবে", "যথেষ্ট", "কুলাবে",
         "tahan", "bertahan", "cukup", "mencukupi", "awet"
-    )
+    ) }
 
     /** Words for running out or finishing; they ask for the cover only with a "when" ([WHEN_WORDS]): "urea khatam ho gayi" is the stock. */
-    private val RUNS_OUT = listOf(
+    private val RUNS_OUT by lazy { listOf(
         "run out", "runs out", "finish", "finishes", "sell out",
         "khatam", "khalas", "khtm", "khatm",
         "ختم",
@@ -8574,10 +8574,10 @@ object Hudhud {
         "खत्म", "ख़त्म", "खतम",
         "শেষ", "ফুরাবে", "ফুরিয়ে",
         "habis", "akan habis", "kehabisan"
-    )
+    ) }
 
     /** The word for time that makes a lasting word a question about days. */
-    private val FOR_TIME = listOf(
+    private val FOR_TIME by lazy { listOf(
         "days", "day", "week", "weeks", "month", "months", "how long", "how soon", "until when", "till when", "by when",
         "din", "dino", "dinon", "hafta", "hafte", "haftay", "haftey", "mahina", "mahine", "mahinay", "kab tak", "kitna waqt",
         "دن", "دنوں", "ہفتہ", "ہفتے", "مہینہ", "مہینے", "کب تک", "کتنا وقت",
@@ -8587,10 +8587,10 @@ object Hudhud {
         "दिन", "दिनों", "हफ्ते", "हफ़्ते", "हफ्ता", "महीने", "महीना", "कब तक", "कितना समय",
         "দিন", "দিনের", "সপ্তাহ", "মাস", "কতদিন", "কত দিন", "কত সময়",
         "hari", "minggu", "bulan", "berapa lama", "sampai kapan"
-    )
+    ) }
 
     /** "When", for a run-out word. */
-    private val WHEN_WORDS = listOf(
+    private val WHEN_WORDS by lazy { listOf(
         "when", "how long", "how soon", "until when", "till when", "by when",
         "kab", "kab tak", "kitne din", "kitne dino", "kitne hafte", "kitne mahine",
         "کب", "کب تک", "کتنے دن",
@@ -8600,7 +8600,7 @@ object Hudhud {
         "कब", "कब तक", "कितने दिन",
         "কবে", "কতদিন", "কত দিন",
         "kapan", "sampai kapan", "berapa hari", "berapa lama"
-    )
+    ) }
 
     /**
      * True when one of [list] is said, by the figures' own rule ([VoiceQuestion.saysAny]): a single word as a whole
@@ -8613,54 +8613,54 @@ object Hudhud {
      * "How": a question that asks how to do something asks for a help page first. English "how" only as "how to",
      * "how do"…: "how much" and "how many" ask for a figure.
      */
-    private val HOW = listOf(
+    private val HOW by lazy { listOf(
         "kaise", "kese", "kaisay", "kesay", "kaisy", "kesy", "tareeqa", "tarika", "tariqa",
         "how to", "how do", "how does", "how can", "how should", "how i",
         "کیسے", "کیسی", "طریقہ", "ڪيئن", "كيف", "چگونه", "چطور", "कैसे", "तरीका",
         "কিভাবে", "কীভাবে", "bagaimana", "gimana", "cara"
-    )
+    ) }
 
     /** The backup, asked about by name. */
-    private val BACKUP = listOf(
+    private val BACKUP by lazy { listOf(
         "backup", "back up", "bakup", "bekap", "بیک اپ", "بیک‌اپ", "بيڪ اپ", "بیک‌آپ", "پشتیبان", "پشتیبان‌گیری",
         "نسخ احتياطي", "النسخ الاحتياطي", "نسخة احتياطية", "बैकअप", "ব্যাকআপ", "cadangan",
         // Arabic and Farsi say the English word too ("آخر باك أب", 13 Nov 2026: the held-out set).
         "باك أب", "باك اب", "باكاب", "الباك اب", "بک آپ", "بکاپ", "बैक अप", "ব্যাক আপ"
-    )
+    ) }
 
     /**
      * The drawer — the shop's galla — and the cash in hand. Bare English "cash" is left out: it is half of Cash flow.
      * Sindhi's گلي, Farsi's صندوق and Bengali's ক্যাশ are the app's own drawer chip in those languages (12 Nov 2026).
      */
-    private val DRAWER = listOf(
+    private val DRAWER by lazy { listOf(
         "galla", "gala", "galle", "gallay", "galley", "galy", "drawer", "in the till", "the till", "cash in hand", "naqdi", "naqd",
         "گلہ", "گلا", "گلے", "نقدی", "نقد", "الدرج", "صندوق النقد", "دخل", "گلي", "صندوق",
         "गल्ला", "गल्ले", "नकद", "नकदी", "हाथ में नकद", "ক্যাশ বাক্স", "ক্যাশ", "ড্রয়ার", "নগদ", "laci", "uang tunai",
         // Close the day, whose count is the drawer's (13 Nov 2026: "aaj din band kiya" read as the date).
         "din band", "din bandh", "day close", "close the day", "close day", "دن بند", "दिन बंद", "দিন বন্ধ", "اغلاق اليوم",
         "إغلاق اليوم", "بستن روز", "ڏينهن بند", "tutup hari"
-    )
+    ) }
 
     /**
      * Words that make a sentence a question: an amount said with one of them ("Ali ko 500 kab diye?") is asked about,
      * never an entry to write. Persian's کی is left out (Urdu's "of"), and so are kya, kia and کیا, which Urdu also
      * writes for "did" ("wasool kia", "وصول کیا"): they ask only as a sentence's first word ([ASKS_FIRST]).
      */
-    private val QUESTION = listOf(
+    private val QUESTION by lazy { listOf(
         "kitna", "kitni", "kitne", "kab", "kaun", "kon", "kis", "how much", "how many", "when", "who",
         "what", "did", "does", "کتنا", "کتنی", "کتنے", "کب", "کون", "کس", "कितना", "कितनी", "कितने", "कब",
         "क्या", "कौन", "किस", "কত", "কবে", "কি", "কী", "কে", "কার", "ڪيترو", "ڪيترا", "ڪيتري", "ڪڏهن", "ڇا", "ڪير",
         "كم", "متى", "هل", "ماذا", "چقدر", "چند", "آیا", "چه", "berapa", "kapan", "apa", "siapa", "apakah"
-    )
+    ) }
 
     /** The question words that ask only at the start ("kya Ali ne diye?"): later in a sentence they are "did". */
     private val ASKS_FIRST: Set<String> by lazy { listOf("kya", "kia", "kyaa", "کیا").map { norm(it) }.toSet() }
 
     /** "Will pay": a payment still to come, in the words a shop asks it ("Ali kab dega", "who will pay today"). */
     /** "Earned" in Roman Urdu, for the day's takings ("aaj dukaan ne kitna kamaya": the owner's own lists read it as the day's sales; a month's "kamaya" is the profit, read first by the rules). */
-    private val EARNED = listOf("kamaya", "kamai", "kama liya")
+    private val EARNED by lazy { listOf("kamaya", "kamai", "kama liya") }
 
-    private val OWED_LABELS = setOf("to_get", "to_give")
+    private val OWED_LABELS by lazy { setOf("to_get", "to_give") }
 
     /** The drawer asked in more words ([byRules], BC-906). The till said in the past of the day ("aaj gala kitna hua") is turned back to the
      *  day's sales by [decide]'s own rule (a second check here could change no reading: a mutation removing it failed no test). */
@@ -8678,89 +8678,89 @@ object Hudhud {
         "بازار", "مارکیٹ", "ادھار", "سیل", "بکری", "बाज़ार", "बाजार", "उधार", "सेल", "बिक्री", "বাজার", "বাকি বিক্রি", "বিক্রি", "ধার") }
 
     /** The till itself (not "naqd"/"cash", which a sales figure says too: "is mahine naqd sale kitni") ([drawerAsked]). */
-    private val DRAWER_STRONG = listOf("galla", "gala", "galle", "gallay", "galley", "galy", "drawer", "in the till", "the till", "cash in hand",
-        "گلہ", "گلا", "گلے", "الدرج", "صندوق النقد", "گلي", "गल्ला", "गल्ले", "ক্যাশ বাক্স", "ক্যাশবাক্স", "ড্রয়ার", "laci")
+    private val DRAWER_STRONG by lazy { listOf("galla", "gala", "galle", "gallay", "galley", "galy", "drawer", "in the till", "the till", "cash in hand",
+        "گلہ", "گلا", "گلے", "الدرج", "صندوق النقد", "گلي", "गल्ला", "गल्ले", "ক্যাশ বাক্স", "ক্যাশবাক্স", "ড্রয়ার", "laci") }
 
     /** Hindi's single-l spelling of the galla, with its case ("गले में", "गले के"); bare "गले" is also the neck ([drawerAsked]). */
-    private val DRAWER_MORE = listOf("गला", "गले में", "गले के", "गल्ले में", "galle mein", "galle me", "gale mein")
-    private val IN_HAND = listOf("mere paas", "mere pas", "hamare paas", "haath mein", "in hand", "with me", "on hand", "میرے پاس", "ہاتھ میں",
-        "मेरे पास", "हाथ में", "आमार काछे", "আমার কাছে", "হাতে")
-    private val CASH_LEFT = listOf("baqi", "baki", "baaki", "left", "remaining", "باقی", "बाकी", "বাকি")
+    private val DRAWER_MORE by lazy { listOf("गला", "गले में", "गले के", "गल्ले में", "galle mein", "galle me", "gale mein") }
+    private val IN_HAND by lazy { listOf("mere paas", "mere pas", "hamare paas", "haath mein", "in hand", "with me", "on hand", "میرے پاس", "ہاتھ میں",
+        "मेरे पास", "हाथ में", "आमार काछे", "আমার কাছে", "হাতে") }
+    private val CASH_LEFT by lazy { listOf("baqi", "baki", "baaki", "left", "remaining", "باقی", "बाकी", "বাকি") }
 
     /** Cash and "left" in Roman Urdu, Urdu, Hindi: "Cash kitna bacha hai" is the drawer, not the month's profit (H4: the 15-seed sense read it as profit at 0.56). */
-    private val CASH_WORD = listOf("cash", "کیش", "कैश", "ক্যাশ", "naqdi", "نقدی", "नकदी")
-    private val LEFT_WORD = listOf("bacha", "bachi", "bache", "bachta", "بچا", "بچی", "بچے", "बचा", "बची", "बचे")
+    private val CASH_WORD by lazy { listOf("cash", "کیش", "कैश", "ক্যাশ", "naqdi", "نقدی", "नकदी") }
+    private val LEFT_WORD by lazy { listOf("bacha", "bachi", "bache", "bachta", "بچا", "بچی", "بچے", "बचा", "बची", "बचे") }
 
     /** "Selling" as a noun or an infinitive ("aaj ka bechna kitna hua"), the day's sales. */
-    private val SELLING_WORD = listOf("bechna", "bechnay", "bechne", "بیچنا", "بیچنے", "बेचना", "बेचने")
+    private val SELLING_WORD by lazy { listOf("bechna", "bechnay", "bechne", "بیچنا", "بیچنے", "बेचना", "बेचने") }
 
     /** "Whom did I pay" (to somebody, past): money going out, the day's doings, not who will pay. */
-    private val PAID_TO = listOf("kis ko payment ki", "kisko payment ki", "kis ko payment kar di", "kis ko payment di", "کس کو پیمنٹ کی", "کس کو ادائیگی کی", "किसको पेमेंट की", "किस को पेमेंट की")
+    private val PAID_TO by lazy { listOf("kis ko payment ki", "kisko payment ki", "kis ko payment kar di", "kis ko payment di", "کس کو پیمنٹ کی", "کس کو ادائیگی کی", "किसको पेमेंट की", "किस को पेमेंट की") }
 
     /** "Happened", "came to be": the past of a figure of the day ("aaj gala kitna hua"). */
-    private val TOOK_PLACE = listOf("hua", "hui", "hoa", "ہوا", "ہوئی", "हुआ", "हुई")
+    private val TOOK_PLACE by lazy { listOf("hua", "hui", "hoa", "ہوا", "ہوئی", "हुआ", "हुई") }
 
     /** Money in and out said together: the cashbook ("امروز ورودی و خروجی نقد چقدر بود"). */
-    private val IN_AND_OUT = listOf("ورودی و خروجی", "ورودی خروجی", "in and out", "in out", "in aur out", "aamad o raft", "آمد و رفت", "اندر ۽ ٻاهر")
+    private val IN_AND_OUT by lazy { listOf("ورودی و خروجی", "ورودی خروجی", "in and out", "in out", "in aur out", "aamad o raft", "آمد و رفت", "اندر ۽ ٻاهر") }
 
     /** "…or not" closing a yes/no about the day ("আজ কিছু বিক্রি হলো কি না"). */
-    private val OR_NOT = listOf("কি না", "কিনা", "ya nahi", "ya nahin", "یا نہیں", "या नहीं", "or not", "atau tidak", "ya tidak", "أم لا", "يا لا", "یا نه")
+    private val OR_NOT by lazy { listOf("কি না", "কিনা", "ya nahi", "ya nahin", "یا نہیں", "या नहीं", "or not", "atau tidak", "ya tidak", "أم لا", "يا لا", "یا نه") }
 
-    private val WILL_PAY = listOf(
+    private val WILL_PAY by lazy { listOf(
         "dega", "degi", "denge", "dein ge", "dain ge", "de ga", "de gi", "ada karega", "ada karegi", "ada karenge",
         "lautayega", "chukayega",
         "دے گا", "دیگا", "دے گی", "دیگی", "دیں گے", "دینگے", "ادا کرے گا", "ادا کریگا", "ادا کرے گی", "ادا کریں گے",
         "لوٹائے گا", "واپس کرے گا", "देगा", "देगी", "देंगे", "चुकाएगा", "चुकाएगी", "लौटाएगा", "अदा करेगा",
         "দেবে", "দিবে", "দেবেন", "দিবেন", "শোধ করবে", "পরিশোধ করবে", "ڏيندو", "ڏيندي", "ڏيندا", "ادا ڪندو", "ادا ڪندي",
         "يدفع", "سيدفع", "يسدد", "سيسدد", "أطالبه", "اطالبه", "أطالبهم", "اطالبهم", "می‌دهد", "میدهد", "میده", "می‌پردازد", "میپردازد", "پرداخت می‌کند"
-    )
+    ) }
 
     /**
      * Paying, in words with no tense of their own ("pay", Indonesian "bayar"): a payment to come only beside "when" or
      * "who" ("when will Ali pay", "kapan Ali bayar"); alone they may as well be past ("did Ali pay").
      */
-    private val PAY = listOf("pay", "pays", "paying", "repay", "bayar", "membayar", "melunasi")
+    private val PAY by lazy { listOf("pay", "pays", "paying", "repay", "bayar", "membayar", "melunasi") }
 
     /** "When", for "kab dega"; Persian's کی is left out (Urdu's "of"), its چه وقت kept. */
-    private val WHEN = listOf("kab", "kb", "when", "کب", "कब", "কবে", "ڪڏهن", "متى", "چه وقت", "چه زمانی", "کی می", "kapan")
+    private val WHEN by lazy { listOf("kab", "kb", "when", "کب", "कब", "কবে", "ڪڏهن", "متى", "چه وقت", "چه زمانی", "کی می", "kapan") }
 
     /** "Who", for "aaj kaun dega". */
-    private val WHO = listOf("kaun", "kon", "who", "کون", "कौन", "কে", "কারা", "ڪير", "من", "چه کسی", "siapa")
+    private val WHO by lazy { listOf("kaun", "kon", "who", "کون", "कौन", "কে", "কারা", "ڪير", "من", "چه کسی", "siapa") }
 
     /**
      * Today's summary, and "good morning": the morning greeting answered with what needs the owner today. The app's own
      * chip says it in each language ("Aaj ka khulasa", "Ringkasan hari ini").
      */
-    private val TODAY_ASK = listOf(
+    private val TODAY_ASK by lazy { listOf(
         "khulasa", "khulaasa", "kholasa", "aaj kya hai", "aaj ka kaam", "aaj kya karna", "subah bakhair", "subha bakhair",
         "summary", "briefing", "agenda", "what's on today", "whats on today", "today's work", "good morning",
         "خلاصہ", "آج کیا ہے", "آج کا کام", "صبح بخیر", "सारांश", "खुलासा", "आज क्या है", "आज का काम", "सुप्रभात",
         "गुड मॉर्निंग", "সারসংক্ষেপ", "আজ কী আছে", "আজকের কাজ", "সুপ্রভাত", "শুভ সকাল", "خلاصو", "اڄ ڇا آهي", "اڄ جو ڪم",
         "صبح بخير", "ملخص", "ماذا لدي اليوم", "صباح الخير", "خلاصه", "کارهای امروز", "امروز چه خبر",
         "ringkasan", "rangkuman", "apa hari ini", "agenda hari ini", "selamat pagi"
-    )
+    ) }
 
     /** "Assalam-o-Alaikum", in the ways it is written and heard. */
-    private val SALAAM = listOf(
+    private val SALAAM by lazy { listOf(
         "assalam", "asalam", "assalamu", "assalamualaikum", "asalamualaikum", "salam", "salaam", "aoa", "slam",
         "السلام", "سلام", "अस्सलाम", "सलाम", "আসসালামু", "আসসালামুয়ালাইকুম", "সালাম"
-    )
+    ) }
 
     /** "Hello", "hi". */
-    private val HELLO = listOf("hello", "helo", "hi", "hey", "ہیلو", "हेलो", "हैलो", "হ্যালো", "halo", "مرحبا")
+    private val HELLO by lazy { listOf("hello", "helo", "hi", "hey", "ہیلو", "हेलो", "हैलो", "হ্যালো", "halo", "مرحبا") }
 
     // ------------------------------------------------------------------------------------------------ small talk
 
     /** The four courtesy labels: a hello is not a question, whatever follows it (15 Nov 2026). */
-    private val COURTESY = setOf("salaam", "hello", "thanks", "bye")
+    private val COURTESY by lazy { setOf("salaam", "hello", "thanks", "bye") }
 
     /** Every word the courtesy phrases are made of ("shukriya", "good", "morning", "bye", "phir"...). */
     private val COURTESY_WORDS: Set<String> by lazy { (SALAAM + SALAAM_TAIL + HELLO + THANKS + BYE).flatMap { words(it) }.toSet() }
 
     /** Concepts of the pronouns and the little verbs: they point at somebody or do something, they ask nothing of the book. */
-    private val LITTLE_C = setOf(
+    private val LITTLE_C by lazy { setOf(
         HudhudMind.C.YOU, HudhudMind.C.OWN, HudhudMind.C.ME, HudhudMind.C.THIS, HudhudMind.C.HIS, HudhudMind.C.AND, HudhudMind.C.HOW_IS, HudhudMind.C.HEALTH, HudhudMind.C.DAY, HudhudMind.C.TIME, HudhudMind.C.TELL, HudhudMind.C.DO, HudhudMind.C.ABLE, HudhudMind.C.KNOW
-    )
+    ) }
 
     /** The one-word thank-yous, goodbyes and greetings ("shukriya", "thanks", "bye", "salam", "hello", "شڪريو"): courtesy and nothing else. */
     private val COURTESY_TOKENS: Set<String> by lazy { (THANKS + BYE + SALAAM + HELLO).filter { ' ' !in it }.map { norm(it) }.toSet() }
@@ -8781,10 +8781,10 @@ object Hudhud {
     }
 
     /** Words that ask the book and have no concept ("how", "total", "show me"): a short closed list, in the nine languages. */
-    private val ASK_EXTRA = setOf(
+    private val ASK_EXTRA by lazy { setOf(
         "how", "total", "kul", "show", "dikhao", "dikhaen", "dikhaiye", "tunjukkan",
         "رقم", "المبلغ", "تومان", "اعرض", "দেখাও", "মোট", "कुल", "दिखाओ", "rupiah"
-    )
+    ) }
 
     /**
      * Whether [w] asks the book (15 Nov 2026): a customer, supplier or product of this book, a word that means something of the
@@ -8837,7 +8837,7 @@ object Hudhud {
      * "What can you tell me / what can you do", in the nine languages. Each language's chip says one of these
      * (hudhud_chip_abilities; HudhudWordsTest holds every chip to it).
      */
-    private val ABILITIES = listOf(
+    private val ABILITIES by lazy { listOf(
         "kya bata sakte", "kya bta sakte", "kya bata sakty", "kia bata sakte", "kya kar sakte", "kya kr sakte",
         "kya kar sakty", "kia kar sakte", "kya kya bata", "kya kya kar", "kya kya pooch", "kya kya puch",
         "kya pooch sakta", "kya puch sakta", "kya pooch sakti", "tum kya karte", "aap kya karte", "tumhara kaam",
@@ -8874,10 +8874,10 @@ object Hudhud {
         "ڇا ٻڌائي سگهو", "ڇا ڪري سگهو", "ڇا ٻڌائي سگهين", "ڇا ڪري سگهين", "توهان ڇا ٻڌائي سگهو ٿا",
         "bisa apa saja", "kamu bisa apa", "anda bisa apa", "apa yang bisa kamu", "apa yang bisa anda",
         "apa yang bisa anda lakukan", "apa saja yang bisa"
-    )
+    ) }
 
     /** "How are you", "kya haal hai", "sunao". */
-    private val HOW_ARE_YOU = listOf(
+    private val HOW_ARE_YOU by lazy { listOf(
         "kaise ho", "kese ho", "kaisay ho", "kaise hain", "kese hain", "kaisay hain", "kaise hai", "kya haal", "kia haal",
         "kya hal", "kia hal", "haal chaal", "hal chal", "haal hai", "sunao", "sunaao", "sunaen", "kya chal raha",
         "how are you", "how r u", "how are u", "how's it going", "hows it going", "how is it going", "how are things",
@@ -8889,14 +8889,14 @@ object Hudhud {
         "حالت چطوره", "حالت چطور است", "حال شما", "حالتون چطوره", "چطوری", "خوبی",
         "ڪيئن آهيو", "ڪيئن آهين", "ڇا حال", "حال احوال",
         "apa kabar", "gimana kabar", "bagaimana kabar", "kabar kamu", "kabar anda"
-    )
+    ) }
 
     /**
      * "What's up" (2 Dec 2026, docs/trace-casual-name-01dec2026.md point D): "kya scene hai", "kya scene hai yaar", "aap ka kya
      * scene hai" — but never the scene OF something ([howAreYou]): "dukaan ka kya scene hai" is the shop's, "bill ka", "payment ka",
      * "aaj ka", "Rafiq ka" ask the book.
      */
-    private val WHATS_UP = listOf("kya scene", "kia scene", "kiya scene", "کیا سین", "क्या सीन")
+    private val WHATS_UP by lazy { listOf("kya scene", "kia scene", "kiya scene", "کیا سین", "क्या सीन") }
 
     /**
      * "How are you" said ([HOW_ARE_YOU]), or "what's up" ([WHATS_UP]) that is not the scene of something: a link word ("ka", "ki",
@@ -8915,7 +8915,7 @@ object Hudhud {
     private val SCENE: Set<String> by lazy { listOf("scene", "سین", "सीन").map { norm(it) }.toSet() }
 
     /** "Who are you", "what is your name". */
-    private val WHO_ARE_YOU = listOf(
+    private val WHO_ARE_YOU by lazy { listOf(
         "kaun ho", "kon ho", "kaun hain", "kon hain", "tum kaun", "aap kaun", "ap kon", "tumhara naam", "aap ka naam",
         "apka naam", "tumhara nam", "apna naam",
         "who are you", "what is your name", "whats your name", "what's your name", "your name",
@@ -8926,10 +8926,10 @@ object Hudhud {
         "تو کی هستی", "شما کی هستید", "اسمت چیه", "اسم شما", "اسمت",
         "توهان ڪير آهيو", "تون ڪير آهين", "توهان جو نالو", "تنهنجو نالو",
         "siapa kamu", "kamu siapa", "siapa anda", "anda siapa", "siapa namamu", "nama kamu", "nama anda"
-    )
+    ) }
 
     /** Thanks. */
-    private val THANKS = listOf(
+    private val THANKS by lazy { listOf(
         "shukriya", "shukria", "shukarya", "shukriyah", "thanks", "thank you", "thank u", "thanku", "thx",
         "jazakallah", "jazak allah", "meharbani", "mehrbani",
         "شکریہ", "جزاک اللہ", "مہربانی",
@@ -8939,10 +8939,10 @@ object Hudhud {
         "مرسی", "ممنون", "ممنونم", "سپاس", "متشکرم", "تشکر",
         "مهرباني", "شڪريو", "ٿورا",
         "terima kasih", "terimakasih", "makasih", "trims"
-    )
+    ) }
 
     /** Goodbye; a lone "Hafiz" is a name, so only the whole "Allah Hafiz". */
-    private val BYE = listOf(
+    private val BYE by lazy { listOf(
         "allah hafiz", "allah hafez", "khuda hafiz", "khudahafiz", "allahhafiz", "fi amanillah", "bye", "bye bye",
         "goodbye", "good bye", "good night", "see you", "phir milenge", "phir milte",
         "اللہ حافظ", "خدا حافظ", "فی امان اللہ", "پھر ملیں گے", "پھر ملتے ہیں", "شب بخیر",
@@ -8952,13 +8952,13 @@ object Hudhud {
         "خداحافظ", "خدانگهدار", "بدرود",
         "الله حافظ", "موڪلاڻي",
         "sampai jumpa", "selamat tinggal", "dadah", "selamat malam", "sampai nanti"
-    )
+    ) }
 
     /**
      * Praise. Words that are also people's names (Kamal, Mumtaz, Azeem, Bagus) are only in a phrase here: said alone
      * they ask for that customer.
      */
-    private val PRAISE = listOf(
+    private val PRAISE by lazy { listOf(
         "shabash", "shaabash", "shabaash", "zabardast", "zabrdast", "bohat khoob", "bahut khoob", "bohat acha",
         "bohat achha", "bohot acha", "bohot achha", "bohot khoob", "bahut acha", "bahut achha", "acha jawab", "achha jawab", "accha jawab", "kamal kar diya", "kamaal kar diya", "kamal hai", "kamaal hai", "mashallah", "masha allah",
         "mashaallah", "wah",
@@ -8974,10 +8974,10 @@ object Hudhud {
         "آفرین", "عالی", "دمت گرم", "ماشالله", "ماشاالله", "خیلی خوب",
         "شاباس", "واه", "ڪمال ڪري ڇڏيو",
         "hebat", "mantap", "keren", "luar biasa", "bagus sekali", "kerja bagus"
-    )
+    ) }
 
     /** "I'm fine" — his own question back ("How's the shop today?") answered. Whole sentences only. */
-    private val FINE = listOf(
+    private val FINE by lazy { listOf(
         "theek", "thik", "theek hoon", "thik hoon", "theek hun", "main theek", "sab theek", "alhamdulillah",
         "alhamdolillah", "al hamdulillah", "fine", "i'm fine", "im fine", "i am fine", "good", "i'm good", "im good",
         "all good", "doing well",
@@ -8991,17 +8991,17 @@ object Hudhud {
         "خوبم", "خوب هستم", "من خوبم",
         "ٺيڪ", "ٺيڪ آهيان", "الحمدلله", "خير آهي",
         "baik", "baik baik saja", "kabar baik", "alhamdulillah baik", "sehat"
-    )
+    ) }
 
     /** A lone "help" / "madad": what he can do. Whole sentences only ("cheque help" is the Cheques page). */
-    private val HELP_ALONE = listOf(
+    private val HELP_ALONE by lazy { listOf(
         "help", "help me", "help chahiye", "madad", "madad karo", "madad karein", "madad chahiye",
         "مدد", "مدد کریں", "مدد چاہیے", "मदद", "मदद करो", "सहायता", "সাহায্য", "সাহায্য করুন",
         "مساعدة", "ساعدني", "کمک", "کمک کن", "مدد ڪريو", "bantuan", "tolong", "bantu saya"
-    )
+    ) }
 
     /** Friendly words around small talk ("yaar", "dost", "jaan"): they do not make it a question about anyone. */
-    private val FILLER = listOf(
+    private val FILLER by lazy { listOf(
         "yaar", "yar", "dost", "jaan", "jani", "pyare", "pyaare", "bro", "buddy", "friend", "dear", "achha", "acha",
         "accha", "ok", "okay", "oye", "oy", "janab", "sahab", "sahib", "o",
         "یار", "دوست", "جان", "جانی", "پیارے", "اچھا", "جناب", "صاحب",
@@ -9010,16 +9010,16 @@ object Hudhud {
         "يا", "صديقي", "عزيزي",
         "عزیزم",
         "teman", "kak", "mas", "pak", "bu", "dong", "ya"
-    )
+    ) }
 
     private val FILLER_SET: Set<String> by lazy { FILLER.flatMap { words(it) }.toSet() }
 
     /** The rest of a salaam, never a name: "alaikum" after "assalam o". */
-    private val SALAAM_TAIL = listOf(
+    private val SALAAM_TAIL by lazy { listOf(
         "alaikum", "alaykum", "alaikom", "alekum", "aleikum", "walaikum", "wa", "warahmatullah", "wabarakatuh",
         "علیکم", "عليكم", "عليڪم", "ورحمۃ", "ورحمة", "وبرکاتہ", "وبركاته",
         "अलैकुम", "আলাইকুম"
-    )
+    ) }
 
     /** A salaam or a hello said with the talk ("Assalam o alaikum, kaise hain?"). */
     private val GREETING_SET: Set<String> by lazy { (SALAAM + SALAAM_TAIL + HELLO).flatMap { words(it) }.toSet() }
@@ -9097,20 +9097,20 @@ object Hudhud {
     private fun frame(vararg s: String): List<List<String>> = s.map { x -> x.split(' ') }
         .sortedByDescending { it.size }
 
-    private val POLITE_OPENERS = frame("kya aap zara", "kya aap meherbani karke", "kya aap", "kya tum", "aap zara", "zara", "bhaijaan", "bhai jaan",
+    private val POLITE_OPENERS by lazy { frame("kya aap zara", "kya aap meherbani karke", "kya aap", "kya tum", "aap zara", "zara", "bhaijaan", "bhai jaan",
         "meherbani karke", "mehrbani karke", "meherbani", "please", "kindly", "could you", "can you", "would you", "क्या आप", "ज़रा", "मेहरबानी करके",
-        "کیا آپ", "ذرا", "مہربانی کر کے", "برائے مہربانی")
-    private val NOTE_FRAMES = frame("likh denge ke", "likh dein ke", "likh den ke", "likh lenge ke", "likh lein ke", "note kar lein ke",
-        "note kar lenge ke", "note kar lein", "likh denge", "likh dein", "likh den", "लिख देंगे कि", "लिख दें कि", "لکھ دیں گے کہ", "لکھ دیں کہ")
-    private val POLITE_CLOSERS = frame("kar dein", "kar den", "kar denge", "kar dengay", "kar sakte hain", "kar sakte ho", "kar saktay hain",
+        "کیا آپ", "ذرا", "مہربانی کر کے", "برائے مہربانی") }
+    private val NOTE_FRAMES by lazy { frame("likh denge ke", "likh dein ke", "likh den ke", "likh lenge ke", "likh lein ke", "note kar lein ke",
+        "note kar lenge ke", "note kar lein", "likh denge", "likh dein", "likh den", "लिख देंगे कि", "लिख दें कि", "لکھ دیں گے کہ", "لکھ دیں کہ") }
+    private val POLITE_CLOSERS by lazy { frame("kar dein", "kar den", "kar denge", "kar dengay", "kar sakte hain", "kar sakte ho", "kar saktay hain",
         "bata sakte hain", "bata sakte ho", "bata saktay hain", "bata dein", "bata den", "bata denge", "bata dengay", "dikha dein", "dikha den",
         "dikha sakte hain", "dikha denge", "likh dein", "likh den", "likh sakte hain", "likh denge", "kijiye", "kijiyega", "karen", "karein",
         "कर दें", "बता सकते हैं", "बता दें", "बता दीजिए", "दिखा दें", "लिख दें", "लिख देंगे", "कर सकते हैं", "کر دیں", "بتا سکتے ہیں", "بتا دیں",
-        "دکھا دیں", "لکھ دیں", "کر سکتے ہیں", "کر دیجیے", "بتائیے")
+        "دکھا دیں", "لکھ دیں", "کر سکتے ہیں", "کر دیجیے", "بتائیے") }
 
-    private val CORRECTION_NO = setOf("nahi", "nahin", "nai", "nahee", "no", "नहीं", "नही", "نہیں", "نہ")
+    private val CORRECTION_NO by lazy { setOf("nahi", "nahin", "nai", "nahee", "no", "नहीं", "नही", "نہیں", "نہ") }
 
-    private val WORD_RUN = Regex("[\\p{L}\\p{M}\\p{N}]+")
+    private val WORD_RUN by lazy { Regex("[\\p{L}\\p{M}\\p{N}]+") }
 
     /**
      * (15 Nov 2026) A salaam written without its article — "Aslam o alaikum", "اسلام علیکم", "असलाम अलैकुम" — opens with a word
@@ -9135,7 +9135,7 @@ object Hudhud {
      * for a balance, in the nine languages. A name is looked for only among what is left, so "Kabir" is not found
      * in "kab", nor anyone in "kitna".
      */
-    private val STOP = listOf(
+    private val STOP by lazy { listOf(
         // Roman Urdu and Hindi in Latin letters
         "kitna", "kitni", "kitne", "kya", "kia", "kyaa", "kaun", "kon", "kis", "kisi", "kisne", "kab", "hai", "hain",
         "he", "ha", "ka", "ki", "ke", "ko", "se", "ne", "ho", "hua", "hoa", "huwa", "mera", "meri", "mere", "mujhe",
@@ -9171,7 +9171,7 @@ object Hudhud {
         "چقدر", "چند", "چه", "کی", "کدام", "است", "مانده", "مرا", "بگو", "همه", "این", "آن", "پول", "تومان",
         // Sindhi
         "ڪيترو", "ڪيترا", "ڪيتري", "ڇا", "ڪير", "ڪڏهن", "آهي", "آهن", "جو", "جي", "کي", "کان", "منهنجو", "کاتو", "سڀ"
-    )
+    ) }
 
     private val STOP_SET: Set<String> by lazy { STOP.map { norm(it) }.toSet() }
 
@@ -9260,7 +9260,7 @@ object Hudhud {
      * of only these is a calling ([Talk.ADDRESS]); and none of them is ever taken as a customer's name by itself —
      * "Saleem bhai" is Saleem, "bhai jaan" is nobody.
      */
-    private val VOCATIVE = listOf(
+    private val VOCATIVE by lazy { listOf(
         "hudhud", "hoopoe", "bhai", "bhaijaan", "bhaijan", "bhaiya", "bhaiyya", "bhaya", "bhayya", "jaan", "jan", "janab",
         "jenab", "jnab", "sahab", "sahib", "saab", "sab ji", "sir", "boss", "ustad", "ustaad", "yaar", "yar", "yara",
         "dost", "brother", "bro", "buddy", "dear", "mate", "friend", "hey", "hei", "oye", "oy", "oi", "suno", "sun",
@@ -9274,7 +9274,7 @@ object Hudhud {
         "داداش", "آقا", "برادر", "رفیق", "جان", "گوش کن", "عزیزم",
         "ادا", "سائين", "ٻڌ", "ٻڌو", "ڀاءُ", "ڀاء",
         "bang", "pak", "kak", "mas", "mbak", "dengar", "gan", "bos", "abang", "om"
-    )
+    ) }
 
     private val VOCATIVE_SET: Set<String> by lazy { VOCATIVE.flatMap { words(it) }.toSet() }
 
@@ -9296,7 +9296,7 @@ object Hudhud {
     }
 
     /** A word that only means "you" ("aap", "Hudhud"): with a calling, still only a calling. */
-    private val YOU_ONLY = setOf(HudhudMind.C.YOU)
+    private val YOU_ONLY by lazy { setOf(HudhudMind.C.YOU) }
 
     /** "Pata", "hai", "ko" and "kya" as "aap ko … pata hai" needs them ([knowsFrame]). */
     private val PATA: Set<String> by lazy { listOf("pata", "patta", "pta", "پتہ", "پتا", "पता").map { norm(it) }.toSet() }
@@ -9326,7 +9326,7 @@ object Hudhud {
         (STOP + FILLER + SALAAM + SALAAM_TAIL + HELLO + QUIET_MORE).flatMap { words(it) }.toSet()
     }
 
-    private val QUIET_MORE = listOf(
+    private val QUIET_MORE by lazy { listOf(
         "hoon", "hun", "hu", "tha", "thi", "thay", "hy", "h", "good", "shubh", "full", "zara", "please", "pls", "jitna",
         "jitni", "jitne", "jo", "jis", "s", "t", "d", "ll", "re", "ve", "m", "am", "be", "it", "batana", "btana",
         "bataen", "batayen", "bataiye", "bataye", "batado", "dein", "den", "de", "na", "to", "hi", "ab", "please",
@@ -9343,7 +9343,7 @@ object Hudhud {
         "اللي", "اللى", "إلى", "الى", "عند",
         // "On him", "on us", "on me"…: Arabic's "على" with its endings, read as "Ali" + a letter.
         "عليه", "عليها", "عليهم", "علينا", "عليك", "عليكم", "عليا", "عندنا", "عندي", "عنده"
-    )
+    ) }
 
     /** The words of a span of days, which a question about the day or its activity may carry. */
     private val DAY_WORDS: Set<String> by lazy {
@@ -9363,24 +9363,24 @@ object Hudhud {
     }
 
     /** What a question about the day's activity may also say ("aaj dukaan mein kya kya hua"). */
-    private val ACTIVITY_OK = setOf(
+    private val ACTIVITY_OK by lazy { setOf(
         HudhudMind.C.HAPPENED, HudhudMind.C.WHAT, HudhudMind.C.ALL, HudhudMind.C.SHOP, HudhudMind.C.TELL, HudhudMind.C.ME,
         HudhudMind.C.WHO, HudhudMind.C.DO, HudhudMind.C.REPORT, HudhudMind.C.APP, HudhudMind.C.THIS, HudhudMind.C.DAY,
         HudhudMind.C.ENTRY, HudhudMind.C.AND
-    )
+    ) }
 
     /** What a question about the whole book may also say ("jitna data hai uski information"). */
-    private val BOOK_OK = setOf(
+    private val BOOK_OK by lazy { setOf(
         HudhudMind.C.DATA, HudhudMind.C.INFO, HudhudMind.C.ALL, HudhudMind.C.HOW_MANY, HudhudMind.C.WHAT, HudhudMind.C.TELL,
         HudhudMind.C.ME, HudhudMind.C.SHOP, HudhudMind.C.APP, HudhudMind.C.KNOW, HudhudMind.C.HIS, HudhudMind.C.THIS,
         HudhudMind.C.YOU, HudhudMind.C.ACCOUNT
-    )
+    ) }
 
     /** What a follow-up may say beside the name, product or span it changes ("aur", "uska", "kya"). */
-    private val FOLLOW_OK = setOf(HudhudMind.C.AND, HudhudMind.C.WHAT, HudhudMind.C.TELL, HudhudMind.C.HIS, HudhudMind.C.THIS)
+    private val FOLLOW_OK by lazy { setOf(HudhudMind.C.AND, HudhudMind.C.WHAT, HudhudMind.C.TELL, HudhudMind.C.HIS, HudhudMind.C.THIS) }
 
     /** What a span said with nothing else may also ask, to carry the last question over it: "how much last year?". */
-    private val SPAN_ASKS = setOf(HudhudMind.C.HOW_MANY)
+    private val SPAN_ASKS by lazy { setOf(HudhudMind.C.HOW_MANY) }
 
     // ------------------------------------------------------------------------------------------------ help pages
 
@@ -9484,9 +9484,9 @@ object Hudhud {
     }
 
     /** The facts a follow-up asks of him or of it: only a stem that means one of these is cut out of its pronoun. */
-    private val FACT_CONCEPTS = setOf(HudhudMind.C.PHONE, HudhudMind.C.ADDRESS, HudhudMind.C.VILLAGE, HudhudMind.C.FATHER, HudhudMind.C.NAME,
+    private val FACT_CONCEPTS by lazy { setOf(HudhudMind.C.PHONE, HudhudMind.C.ADDRESS, HudhudMind.C.VILLAGE, HudhudMind.C.FATHER, HudhudMind.C.NAME,
         HudhudMind.C.LIMIT, HudhudMind.C.PROMISE, HudhudMind.C.PAYMENT, HudhudMind.C.ENTRY, HudhudMind.C.PRICE, HudhudMind.C.STOCK,
-        HudhudMind.C.COST, HudhudMind.C.SUPPLIER, HudhudMind.C.ACCOUNT)
+        HudhudMind.C.COST, HudhudMind.C.SUPPLIER, HudhudMind.C.ACCOUNT) }
 
     private val ARABIC_NUMBER: String by lazy { norm("رقم") }
     private val PHONE_WORD: String by lazy { norm("هاتف") }
@@ -9495,12 +9495,12 @@ object Hudhud {
     private val PATA_WORDS: Set<String> by lazy { listOf("pata", "patta", "پتہ", "پتا", "पता").map { norm(it) }.toSet() }
 
     /** The words of money owed that review O added (the accountant's, Arabic's "on the customers", "pay me"): see [decide]. */
-    private val OWED_SAID = listOf("receivable", "receivables", "payable", "payables", "على الزبائن", "على العملاء", "wusool karna", "wasool karna",
+    private val OWED_SAID by lazy { listOf("receivable", "receivables", "payable", "payables", "على الزبائن", "على العملاء", "wusool karna", "wasool karna",
         "wusool karne", "wasool karne", "وصول کرنا", "वसूल करना", "পাব", "পাবো", "pay me", "pay us", "بدهکارند", "ada karna", "ادا کرنا",
         "अदा करना",
         // 23 Nov 2026 (BC-240): Bengali's and Hindi's own accountant words for receivables and payables. Another shuffle of the same
         // bank read "টোটাল পাওনা" (total receivable) as somebody's phone number; the side these words say is never the sense's.
-        "পাওনা", "দেনা", "लेनदारी", "देनदारी")
+        "পাওনা", "দেনা", "लेनदारी", "देनदारी") }
 
     /**
      * Credit given: a word of credit and a word of giving (review O). Only an [Ask.Activity] the rules read is kept by it, and the
@@ -9508,26 +9508,26 @@ object Hudhud {
      */
     private fun creditGivenOver(joined: String): Boolean = has(joined, CREDIT_SAID) && has(joined, TOOK_OR_GAVE)
 
-    private val CREDIT_SAID = listOf("udhaar", "udhar", "credit", "ادھار", "उधार", "utang", "piutang", "اڌار", "دين", "نسیه", "বাকিতে", "ধার")
+    private val CREDIT_SAID by lazy { listOf("udhaar", "udhar", "credit", "ادھار", "उधार", "utang", "piutang", "اڌار", "دين", "نسیه", "বাকিতে", "ধার") }
 
     /** Goods that came back to the shop (review O). */
-    private val CAME_BACK = listOf("wapis aaya", "wapis aaye", "wapis aayi", "wapas aaya", "wapas aaye", "wapas aayi", "wapis aya", "واپس آیا",
-        "واپس آئے", "واپس آئی", "वापस आया", "वापस आए", "वापस आई", "came back", "brought back")
+    private val CAME_BACK by lazy { listOf("wapis aaya", "wapis aaye", "wapis aayi", "wapas aaya", "wapas aaye", "wapas aayi", "wapis aya", "واپس آیا",
+        "واپس آئے", "واپس آئی", "वापस आया", "वापस आए", "वापस आई", "came back", "brought back") }
 
-    private val NEW_PHONE = listOf("naya phone", "naye phone", "nayi phone", "naya mobile", "naye mobile", "new phone", "new mobile",
+    private val NEW_PHONE by lazy { listOf("naya phone", "naye phone", "nayi phone", "naya mobile", "naye mobile", "new phone", "new mobile",
         "phone badla", "phone badal", "phone kho", "phone gum", "mobile kho", "phone change", "phone lost", "lost my phone", "restore",
         "ganti hp", "hp baru", "ponsel baru", "pindahin", "pindah hp", "نیا فون", "نئے فون", "نئی فون", "فون بدل", "فون گم", "فون کھو",
         "नया फोन", "नए फोन", "फोन बदल", "फोन खो", "নতুন ফোন", "ফোন হারা", "هاتف جديد", "الهاتف الجديد", "جوال جديد", "استعادة",
-        "گوشی جدید", "گوشی نو", "بازیابی", "نئون فون", "pulihkan")
-    private val HEIR_WORDS = listOf("waris", "ahli waris", "heir", "heirs", "وارث", "ورثاء", "ورثه", "वारिस", "উত্তরাধিকারী", "وارث")
-    private val LANGUAGE_WORDS = listOf("zabaan", "zaban", "zuban", "zubaan", "language", "bahasa", "زبان", "زبانیں", "भाषा", "ज़बान",
-        "जबान", "ভাষা", "اللغة", "لغة", "ٻولي")
-    private val DELETE_WORDS = listOf("delete", "ڈیلیٹ", "डिलीट", "ডিলিট", "حذف", "hapus", "মুছ", "মুছে", "mitana", "mitaun", "مٹا",
-        "مٹانا", "ڊليٽ")
-    private val CUSTOMER_WORDS = listOf("gahak", "gaahak", "grahak", "customer", "customers", "pelanggan", "گاہک", "گاہکوں", "ग्राहक",
-        "গ্রাহক", "খদ্দের", "কাস্টমার", "زبون", "زبونا", "عميل", "مشتری", "گراهڪ", "party", "parti")
-    private val PLAN_WORDS = listOf("qist", "qisten", "qiston", "installment", "installments", "instalment", "instalments", "قسط", "قسطیں",
-        "किस्त", "किश्त", "কিস্তি", "cicilan", "angsuran")
+        "گوشی جدید", "گوشی نو", "بازیابی", "نئون فون", "pulihkan") }
+    private val HEIR_WORDS by lazy { listOf("waris", "ahli waris", "heir", "heirs", "وارث", "ورثاء", "ورثه", "वारिस", "উত্তরাধিকারী", "وارث") }
+    private val LANGUAGE_WORDS by lazy { listOf("zabaan", "zaban", "zuban", "zubaan", "language", "bahasa", "زبان", "زبانیں", "भाषा", "ज़बान",
+        "जबान", "ভাষা", "اللغة", "لغة", "ٻولي") }
+    private val DELETE_WORDS by lazy { listOf("delete", "ڈیلیٹ", "डिलीट", "ডিলিট", "حذف", "hapus", "মুছ", "মুছে", "mitana", "mitaun", "مٹا",
+        "مٹانا", "ڊليٽ") }
+    private val CUSTOMER_WORDS by lazy { listOf("gahak", "gaahak", "grahak", "customer", "customers", "pelanggan", "گاہک", "گاہکوں", "ग्राहक",
+        "গ্রাহক", "খদ্দের", "কাস্টমার", "زبون", "زبونا", "عميل", "مشتری", "گراهڪ", "party", "parti") }
+    private val PLAN_WORDS by lazy { listOf("qist", "qisten", "qiston", "installment", "installments", "instalment", "instalments", "قسط", "قسطیں",
+        "किस्त", "किश्त", "কিস্তি", "cicilan", "angsuran") }
 
     /**
      * A delete said as an order (15 Nov 2026, review O): Hudhud deletes nothing, so the sentence is never the person or the entries it
@@ -9540,13 +9540,13 @@ object Hudhud {
         return first in ERASE_FIRST || (first in PLEASE_FIRST && joined.split(' ').getOrNull(1) in ERASE_FIRST)
     }
 
-    private val ERASE_ORDER = listOf("delete kar do", "delete kardo", "delete karo", "delete kar den", "delete kar dein", "delete kijiye",
+    private val ERASE_ORDER by lazy { listOf("delete kar do", "delete kardo", "delete karo", "delete kar den", "delete kar dein", "delete kijiye",
         "hata do", "hata den", "hata dein", "mita do", "mita den", "mita dein", "ڈیلیٹ کر دو", "ڈیلیٹ کرو", "ڈیلیٹ کر دیں", "ہٹا دو",
         "ہٹا دیں", "مٹا دو", "مٹا دیں", "डिलीट कर दो", "डिलीट करो", "डिलीट कर दें", "हटा दो", "हटा दें", "मिटा दो", "मिटा दें",
         "মুছে দাও", "মুছে দিন", "মুছে ফেলো", "মুছে ফেল", "ডিলিট করো", "ডিলিট কর", "ডিলিট করে দাও", "احذف", "امسح", "پاک کن", "پاکش کن",
-        "حذف کن", "حذفش کن", "ڊليٽ ڪريو", "ڊليٽ ڪر", "ڊليٽ ڪري ڇڏيو", "ميٽي ڇڏيو")
-    private val ERASE_FIRST = setOf("delete", "remove", "erase", "wipe", "hapus", "hapuskan")
-    private val PLEASE_FIRST = setOf("please", "pls", "plz", "tolong", "can", "kindly")
+        "حذف کن", "حذفش کن", "ڊليٽ ڪريو", "ڊليٽ ڪر", "ڊليٽ ڪري ڇڏيو", "ميٽي ڇڏيو") }
+    private val ERASE_FIRST by lazy { setOf("delete", "remove", "erase", "wipe", "hapus", "hapuskan") }
+    private val PLEASE_FIRST by lazy { setOf("please", "pls", "plz", "tolong", "can", "kindly") }
 
     /**
      * "Kar do", "bhej do", "bata do": the order's "do", never the number two (15 Nov 2026, review O). Voice entry's numbers read the
@@ -9566,12 +9566,12 @@ object Hudhud {
         return w.indices.any { i -> i > 0 && w[i] in TWO_WORDS && w[i - 1] in ORDER_STEMS }
     }
 
-    private val NOT_SAID = listOf("nahi", "nahin", "nhi", "نہیں", "نہی", "नहीं", "not", "never", "no", "لم", "لا", "نه", "نمی", "نکرد", "tidak", "belum", "না", "নি", "ڪونه", "unpaid", "baqi", "pending")
+    private val NOT_SAID by lazy { listOf("nahi", "nahin", "nhi", "نہیں", "نہی", "नहीं", "not", "never", "no", "لم", "لا", "نه", "نمی", "نکرد", "tidak", "belum", "না", "নি", "ڪونه", "unpaid", "baqi", "pending") }
 
-    private val TWO_WORDS = setOf("do", "دو", "दो")
-    private val ORDER_STEMS = setOf("kar", "bhej", "de", "dikha", "bata", "hata", "mita", "maaf", "likh", "daal", "dal", "nikal", "bana",
+    private val TWO_WORDS by lazy { setOf("do", "دو", "दो") }
+    private val ORDER_STEMS by lazy { setOf("kar", "bhej", "de", "dikha", "bata", "hata", "mita", "maaf", "likh", "daal", "dal", "nikal", "bana",
         "samjha", "sun", "کر", "بھیج", "دے", "دکھا", "بتا", "ہٹا", "مٹا", "معاف", "لکھ", "ڈال", "نکال", "بنا", "कर", "भेज", "दे", "दिखा",
-        "बता", "हटा", "मिटा", "माफ", "लिख", "डाल", "निकाल", "बना")
+        "बता", "हटा", "मिटा", "माफ", "लिख", "डाल", "निकाल", "बना") }
 
     /**
      * A supplier's bill with a word for not paid (review O): the bills that wait, never a count of every bill. Arabic and Farsi call
@@ -9582,15 +9582,15 @@ object Hudhud {
             (has(joined, SUPPLIER_SIDE_WORDS) || has(joined, PURCHASE_SIDE) || m.has(HudhudMind.C.SUPPLIER)) &&
             (has(joined, UNPAID_WORDS) || has(joined, LEFT_OVER))
 
-    private val LEFT_OVER = listOf("reh gaya", "reh gayi", "reh gaye", "rah gaya", "rah gayi", "رہ گیا", "رہ گئی", "रह गया", "रह गई",
-        "remaining", "left to pay", "غير المدفوعة", "پرداخت نشده", "belum dibayar")
+    private val LEFT_OVER by lazy { listOf("reh gaya", "reh gayi", "reh gaye", "rah gaya", "rah gayi", "رہ گیا", "رہ گئی", "रह गया", "रह गई",
+        "remaining", "left to pay", "غير المدفوعة", "پرداخت نشده", "belum dibayar") }
 
     /** Customers who stopped coming (review O): the "stopped coming" page. Only the phrases that say it; "nahi aate" alone may be money. */
-    private val LAPSED = listOf("aana band", "ana band", "aane band", "aana chhod", "aana chor", "ab nahi aate", "ab nahi aata",
+    private val LAPSED by lazy { listOf("aana band", "ana band", "aane band", "aana chhod", "aana chor", "ab nahi aate", "ab nahi aata",
         "ab nahin aate", "stopped coming", "stop coming", "don t come anymore", "not coming anymore", "no longer come",
         "آنا بند", "اب نہیں آتے", "اب نہیں آتا", "आना बंद", "अब नहीं आते", "अब नहीं आता", "tidak datang lagi", "sudah tidak datang",
         "tak datang lagi", "আসা বন্ধ", "আর আসে না", "لم يعد يأتي", "لم يعودوا", "توقف عن المجيء", "دیگر نمی آید", "دیگر نمی آیند",
-        "دیگه نمیاد", "اچڻ بند")
+        "دیگه نمیاد", "اچڻ بند") }
 
     private fun helpOf(said: List<String>, topics: List<Topic>): String? {
         if (topics.isEmpty()) return null

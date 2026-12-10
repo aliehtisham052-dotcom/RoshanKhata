@@ -70,6 +70,8 @@ java -Xmx3g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdli
   echo "COMPILE FAILED (whole log: $WORK/clog.txt)"
   exit 3
 }
+# No class's static initializer near the JVM's 64 KB method limit (BC-926): a word list too many and the engine no longer compiles.
+python3 "$HERE/../check_static_init.py" --classes "$WORK/classes" || { echo "STATIC INITIALIZER TOO LARGE"; exit 4; }
 
 # Every file ending in Test.kt is a class to run, named from its own package line.
 classes=""

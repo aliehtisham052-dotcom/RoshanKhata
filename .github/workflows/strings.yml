@@ -107,6 +107,7 @@ on:
       - 'docs/**'
       # The shared harness's file lists (scripts/shared_harness/run.sh --lists-only).
       - 'scripts/shared_harness/**'
+      - 'scripts/check_static_init.py'
       - 'scripts/check_phone_pack.py'
       - 'scripts/test_check_phone_pack.py'
       - 'app/src/devtools/**'
@@ -209,6 +210,7 @@ on:
       - 'docs/**'
       # The shared harness's file lists (scripts/shared_harness/run.sh --lists-only).
       - 'scripts/shared_harness/**'
+      - 'scripts/check_static_init.py'
       - 'scripts/check_phone_pack.py'
       - 'scripts/test_check_phone_pack.py'
       - 'app/src/devtools/**'
@@ -330,6 +332,10 @@ jobs:
       # caught on every push, not only on the emulator's run.
       - name: The ANR ratchet's counter catches each planted fault
         run: python3 -I scripts/anr_guards.py --self-test
+      # BC-926 (10 Dec 2026): no static initializer near the JVM's 64 KB method limit. The real check reads compiled classes
+      # (scripts/shared_harness/run.sh runs it on every compile); here, with no Java, its reader is proved on planted output.
+      - name: The static-initializer size check reads javap right
+        run: python3 -I scripts/check_static_init.py --self-test
       # The 24 Nov 2026 master plan (section 10): one line per item, five statuses only, no VERIFIED COMPLETE or PARTIAL
       # without evidence that exists, the duplicate register as its own column. Names only, not a run (lesson 125).
       - name: The work status register is honest (every plan item, allowed statuses, evidence for a done)
