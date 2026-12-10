@@ -260,6 +260,8 @@ class HudhudSafeDraftTest {
         for (s in listOf("Usman ko 500 diye, nahi nahi 700 diye", "Usman ne 500 diye, nahi 700 diye", "Usman ne 500 diye sorry 700 diye",
             "Usman ko 500 balke 700 diye", "Usman ko 500 matlab 700 diye", "Usman ko 500 ruko 700 diye", "उस्मान को 500 दिए, नहीं नहीं 700 दिए",
             "عثمان کو ۵۰۰ دیے، نہیں نہیں ۷۰۰ دیے", "Usman paid 500, no wait, 700", "উসমানকে 500 টাকা দিলাম, না না 700")) nothing(s)
+        // Words only the gate knows (the microphone's list is shorter): still nothing.
+        for (s in listOf("Usman ne 500 diye, correction 700 diye", "Usman paid 500, I mean 700", "Usman ne 500 diye nope 700 diye")) nothing(s)
         // The microphone's reading gives no amount either.
         assertTrue(VoiceEntry.parse("Usman ko 500 diye, nahi nahi 700 diye", listOf("Usman")).amount == null)
         assertTrue(VoiceEntry.parse("उस्मान को 500 दिए, नहीं 700 दिए", listOf("उस्मान")).amount == null)
@@ -277,6 +279,7 @@ class HudhudSafeDraftTest {
             assertTrue(s, VoiceEntry.parse(s, listOf("Usman")).amount == null)
             nothing(s)
         }
+        assertEquals(listOf(3000.0), VoiceEntry.figuresSaid("Usman ne 3000 diye, baqi 25,0000").figures.map { it.value })
         for ((s, v) in listOf("Usman ko 1,25,000 diye" to 125000.0, "Usman ko 25,000 diye" to 25000.0, "عثمان کو ۲۵،۰۰۰ دیے" to 25000.0,
             "عثمان کو ۲۵٬۰۰۰ دیے" to 25000.0, "Usman ne 3000, baqi 2000" to 3000.0)) {
             assertEquals(s, v, VoiceEntry.parse(s, listOf("Usman", "عثمان")).amount!!, 0.0)
@@ -303,8 +306,10 @@ class HudhudSafeDraftTest {
             val chips = Hudhud.suggest(s, book, emptyList(), null, emptyList())
             assertTrue("[$s] $chips", chips.none { it is Ask.Entry || it is Ask.Entries || (it is Ask.Guessed && (it.ask is Ask.Entry || it.ask is Ask.Entries)) })
         }
-        // A grouped figure of Urdu digits counts once toward the cap.
+        // A grouped figure of Urdu digits counts once toward the cap; figures of every script count.
         assertFalse(Hudhud.understand("عثمان کو ۱٬۲۵٬۰۰۰ دیے", book, emptyList()) == Ask.Unknown)
+        assertEquals(Ask.Unknown, Hudhud.understand("Usman ne " + (1..9).joinToString(" aur ") { "۱۰$it" } + " diye", book, emptyList()))
+        assertFalse(Hudhud.understand("Usman ne 1,25,000 aur 2 aur 3 aur 4 aur 5 aur 6 aur 7 aur 8 diye", book, emptyList()) == Ask.Unknown)
     }
 
     @Test fun `a man's kin doing it drafts nothing (BC-925)`() {
