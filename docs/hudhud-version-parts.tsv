@@ -76,6 +76,7 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Answer
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerWhy.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/StrictWords.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudMicDraft.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudNotebook.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSendLog.kt
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudConfirm.kt
