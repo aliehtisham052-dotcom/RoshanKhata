@@ -1079,8 +1079,8 @@ object Hudhud {
         if (inner is Ask.Entry && inner.isGiven && w.any { it in MIL_WORDS && !wholeNameWord(it, n) } && w.none { it in FROM_ME } &&
             VoiceEntry.parse(clean, emptyList(), language).isGiven != true)
             return held()
-        // A took or gave "gaya" compound whose side VoiceEntry does not read ("main Zeeshan se 1000 le gaya", "Zeeshan ko 1000 de gaya":
-        // the shop as the doer, or a man as the one handed it; 11 Dec 2026, BC-932): the learnt sense's label picked a side there
+        // A took, gave or came "gaya" compound whose side VoiceEntry does not read ("main Zeeshan se 1000 le gaya", "Asad ko 900 aa gaye":
+        // the shop as the doer, or a man as the one handed it; 11 Dec 2026, BC-932, BC-933): the learnt sense's label picked a side there
         // by the name and the script. No word says it: nothing drafted.
         if (inner is Ask.Entry && VoiceQuestion.saysCompound(clean) && VoiceEntry.parse(clean, emptyList(), language).isGiven == null)
             return held()
@@ -1149,7 +1149,10 @@ object Hudhud {
         if (back && !past && laterPronoun(w) && w.any { it in KO_MARKS }) return held()
         // A past-perfect figure beside a second figure ("रही को 200 दिए थे, अब 100 बाकी है"): background already written, not a new entry.
         if (past && maxOf(figures, digitGroups(w)) >= 2) return held()
-        if (figures == 1 && w.any { it in BALANCE_BEFORE } && !ownVerb(clean) && !has(j, WRITE_ORDERS)) return held()
+        // A balance said with "gaya" straight after its balance word ("Kamil ka 4000 baqi gaya", "बाकी गया", "باقی گیا", "bakaya gaya", 11 Dec
+        // 2026, BC-933): that "gaya" moves no money, so it is no verb of the figure's own; and an English balance ("4000 remained due").
+        if (figures == 1 && w.any { it in BALANCE_BEFORE || it in BALANCE_WORDS_EN } && !ownVerb(clean, balanceGone = true) &&
+            !has(j, WRITE_ORDERS)) return held()
         // Nobody named and the word before "ko"/"ne" a verb ("दिया को 500 दिए", "Diya ko 500 diye" with no Diya in the book): no man.
         if (ids.isEmpty() && w.indices.any { i -> w[i] in CARRIED_MARKS && i > 0 && w[i - 1] in DIRECTION_SET }) return held()
         // Money put in the drawer ("galle mein 5000 daal diye") is no man's entry.
@@ -2216,10 +2219,19 @@ object Hudhud {
     }
 
     /** A giving or getting verb in [post], not a "ho gaye"/"reh gaye" of a balance ([manyFigures]). */
-    private fun ownVerb(post: String): Boolean {
+    private fun ownVerb(post: String, balanceGone: Boolean = false): Boolean {
         val w = words(post)
-        return w.indices.any { i -> (w[i] in DIRECTION_SET || w[i] in MORE_VERBS) && w.getOrNull(i - 1) !in BE_BEFORE_GAYA && w[i] !in BALANCE_AFTER }
+        return w.indices.any { i -> (w[i] in DIRECTION_SET || w[i] in MORE_VERBS) && w.getOrNull(i - 1) !in BE_BEFORE_GAYA && w[i] !in BALANCE_AFTER &&
+            !(balanceGone && w[i] in GAYA_FORMS && w.getOrNull(i - 1) in BALANCE_BEFORE) }
     }
+
+    /** "Gaya" and its forms after a balance word ([ownVerb] for [safeDraft]'s balance rule, BC-933). */
+    private val GAYA_FORMS: Set<String> by lazy {
+        listOf("gaya", "gayi", "gai", "gaye", "gae", "gya", "गया", "गई", "गयी", "गए", "गये", "گیا", "گئی", "گئے").map { norm(it) }.toSet()
+    }
+
+    /** English words of a balance the balance list does not hold ([safeDraft], BC-933): "Kamil's 4000 remained due". */
+    private val BALANCE_WORDS_EN: Set<String> by lazy { listOf("remained", "remains", "due").map { norm(it) }.toSet() }
 
     /** Verbs of money or goods moving that VoiceEntry's side lists leave to the learnt sense ([ownVerb]): "le gaya", "bheje", "jama". */
     private val MORE_VERBS: Set<String> by lazy {

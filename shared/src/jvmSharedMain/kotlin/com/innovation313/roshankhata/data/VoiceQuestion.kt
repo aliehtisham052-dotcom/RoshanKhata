@@ -825,16 +825,17 @@ object VoiceQuestion {
     private val TOOK_BEFORE_GONE: Set<String> by lazy { listOf("le", "ले", "لے", "নিয়ে").map { normalise(it) }.toSet() }
 
     /**
-     * The side an ENTRY's "gaya" compound says (11 Dec 2026, BC-932; the independent review of cc88bd9): VoiceEntry's side words
+     * The side an ENTRY's "gaya" compound says (11 Dec 2026, BC-932, BC-933; the independent review of cc88bd9): VoiceEntry's side words
      * know "diye" and "liye" but no "le gaya", so the learnt sense's label picked the side and picked it by the name and the script:
      * "Asad 300 le gaya", "ذیشان 1000 لے گیا", "জিশান ১০০০ টাকা নিয়ে গেল", "Asad 300 lekar gaya" drafted the shop GETTING (he took it: the
-     * shop gave). Here, as [goneSide], with a joined or split "kar"/"ke" ("lekar", "le kar", "लेकर", "لے کر", "dekar") and "chala"
-     * between ("lekar chala gaya"):
+     * shop gave), and "Asad ke 900 aa gaye, baqi parson" the shop GIVING (his 900 came: the shop got). Here, as [goneSide], with a joined
+     * or split "kar"/"ke" ("lekar", "le kar", "लेकर", "لے کر", "dekar") and "chala" between ("lekar chala gaya"):
      *  - took ("le gaya", "ले गया", "لے گیا", "নিয়ে গেল", "lekar gaya"): true (the shop gave);
-     *  - gave ("de gaya", "दे गया", "دے گیا", "দিয়ে গেল", "dekar gaya"): false (the shop got).
+     *  - gave ("de gaya", "दे गया", "دے گیا", "দিয়ে গেল", "dekar gaya"): false (the shop got);
+     *  - came ("aa gaye", "आ गए", "آ گئے", "এসে গেছে"): false (the money came to the shop).
      * Null — no side, so the entry is held ([Hudhud]'s safeDraft) — when no such compound is said, two say different sides, the shop
-     * itself is the doer ("main … le gaya", "मैं", "میں", "আমি") or a man is marked as the one handed it ("Zeeshan ko 1000 de gaya",
-     * "को", "کو", Bengali "…কে"): whose hands the money went to, no word says.
+     * itself is the doer ("main … le gaya", "मैं", "میں", "আমি") or a man is marked as the one handed it ("Asad ko 900 aa gaye", "को", "کو",
+     * Bengali "…কে"): whose hands the money went to, no word says.
      */
     internal fun compoundSide(clause: String): Boolean? {
         val w = normalise(Digits.toLatin(clause)).split(' ')
@@ -846,6 +847,7 @@ object VoiceQuestion {
             val s = when (before) {
                 in GAVE_BEFORE_GONE, in GAVE_JOINED -> false
                 in TOOK_BEFORE_GONE, in TOOK_JOINED -> true
+                in CAME_BEFORE_GONE -> false
                 else -> continue
             }
             if (side != null && side != s) return null
@@ -856,13 +858,13 @@ object VoiceQuestion {
         return side
     }
 
-    /** Whether [clause] says a took or gave "gaya" compound at all ([compoundSide]'s words, whatever side it comes to). */
+    /** Whether [clause] says a took, gave or came "gaya" compound at all ([compoundSide]'s words, whatever side it comes to). */
     internal fun saysCompound(clause: String): Boolean {
         val w = normalise(Digits.toLatin(clause)).split(' ')
         return w.indices.any { i -> w[i] in GONE_AUX && run {
             var k = i - 1
             while (k >= 0 && w[k] in GONE_BETWEEN) k--
-            w.getOrNull(k)?.let { it in GAVE_BEFORE_GONE || it in GAVE_JOINED || it in TOOK_BEFORE_GONE || it in TOOK_JOINED } == true
+            w.getOrNull(k)?.let { it in GAVE_BEFORE_GONE || it in GAVE_JOINED || it in TOOK_BEFORE_GONE || it in TOOK_JOINED || it in CAME_BEFORE_GONE } == true
         } }
     }
 
@@ -872,6 +874,7 @@ object VoiceQuestion {
     }
     private val TOOK_JOINED: Set<String> by lazy { listOf("lekar", "leke", "laikar", "लेकर", "लेके", "لیکر", "لےکر").map { normalise(it) }.toSet() }
     private val GAVE_JOINED: Set<String> by lazy { listOf("dekar", "deke", "देकर", "देके", "دیکر", "دےکر").map { normalise(it) }.toSet() }
+    private val CAME_BEFORE_GONE: Set<String> by lazy { listOf("aa", "a", "आ", "آ", "এসে").map { normalise(it) }.toSet() }
     private val SHOP_DOER: Set<String> by lazy {
         listOf("main", "mai", "mein", "maine", "hum", "ham", "humne", "hamne", "i", "we", "मैं", "मै", "मैंने", "हम", "हमने", "میں", "ہم",
             "آمی", "আমি", "আমরা").map { normalise(it) }.toSet()

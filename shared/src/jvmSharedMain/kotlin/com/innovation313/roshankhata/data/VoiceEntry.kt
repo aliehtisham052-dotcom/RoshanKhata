@@ -1657,7 +1657,7 @@ object VoiceEntry {
         }
         val gave = spoken(GAVE)
         val got = spoken(GOT)
-        // "Le gaya", "de gaya" with no other side word (11 Dec 2026, BC-932): the compound's own side, never the
+        // "Le gaya", "de gaya", "aa gaye" with no other side word (11 Dec 2026, BC-932, BC-933): the compound's own side, never the
         // learnt sense's label ([VoiceQuestion.compoundSide]; null — no side — where the doer or the one handed it is unclear).
         if (!gave && !got) return VoiceQuestion.compoundSide(text)
         val said = when {
