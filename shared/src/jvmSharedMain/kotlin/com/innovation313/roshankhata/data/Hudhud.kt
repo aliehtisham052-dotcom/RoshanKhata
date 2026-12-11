@@ -1079,6 +1079,11 @@ object Hudhud {
         if (inner is Ask.Entry && inner.isGiven && w.any { it in MIL_WORDS && !wholeNameWord(it, n) } && w.none { it in FROM_ME } &&
             VoiceEntry.parse(clean, emptyList(), language).isGiven != true)
             return held()
+        // A took or gave "gaya" compound whose side VoiceEntry does not read ("main Zeeshan se 1000 le gaya", "Zeeshan ko 1000 de gaya":
+        // the shop as the doer, or a man as the one handed it; 11 Dec 2026, BC-932): the learnt sense's label picked a side there
+        // by the name and the script. No word says it: nothing drafted.
+        if (inner is Ask.Entry && VoiceQuestion.saysCompound(clean) && VoiceEntry.parse(clean, emptyList(), language).isGiven == null)
+            return held()
         // A figure split by a space ("Rafiq ko 12 00 diye") is held in VoiceEntry.parse (spaceSplitFigure); the copy that stood here changed
         // no test when removed (round 5d mutant), so it went.
         // A correction said between two figures ("Kamran ko 500 diye, nahi nahi 700 diye", "500 नहीं 700", "500 wait 700", 10 Dec 2026,
@@ -1119,7 +1124,10 @@ object Hudhud {
             // 10 Dec 2026, round 5, BC-920): a figure said again over the first, or a second payment — no word says which; "500 diye aur
             // 300 diye" (aur, phir, and, then, और, اور, আর) stays two.
             val repeated = repeatedUnjoined(inner.entries, w)
-            val unsafe = past || leftOver || emptyBeside || unmarked || billOnly || woGone || pronounToMan || englishThird || repeated
+            // A took or gave "gaya" compound beside a second figure ("Kamran 7000 ka maal le gaya 2000 de gaya", 11 Dec 2026, BC-932): each
+            // clause now reads its own side, but which figure is the goods' worth and which money moved, no word says — held as before.
+            val compound = VoiceQuestion.saysCompound(clean)
+            val unsafe = past || leftOver || emptyBeside || unmarked || billOnly || woGone || pronounToMan || englishThird || repeated || compound
             return if (unsafe) held() else made
         }
         // One entry (or the side asked of one figure).

@@ -824,6 +824,61 @@ object VoiceQuestion {
     private val GAVE_BEFORE_GONE: Set<String> by lazy { listOf("de", "दे", "دے", "দিয়ে").map { normalise(it) }.toSet() }
     private val TOOK_BEFORE_GONE: Set<String> by lazy { listOf("le", "ले", "لے", "নিয়ে").map { normalise(it) }.toSet() }
 
+    /**
+     * The side an ENTRY's "gaya" compound says (11 Dec 2026, BC-932; the independent review of cc88bd9): VoiceEntry's side words
+     * know "diye" and "liye" but no "le gaya", so the learnt sense's label picked the side and picked it by the name and the script:
+     * "Asad 300 le gaya", "ذیشان 1000 لے گیا", "জিশান ১০০০ টাকা নিয়ে গেল", "Asad 300 lekar gaya" drafted the shop GETTING (he took it: the
+     * shop gave). Here, as [goneSide], with a joined or split "kar"/"ke" ("lekar", "le kar", "लेकर", "لے کر", "dekar") and "chala"
+     * between ("lekar chala gaya"):
+     *  - took ("le gaya", "ले गया", "لے گیا", "নিয়ে গেল", "lekar gaya"): true (the shop gave);
+     *  - gave ("de gaya", "दे गया", "دے گیا", "দিয়ে গেল", "dekar gaya"): false (the shop got).
+     * Null — no side, so the entry is held ([Hudhud]'s safeDraft) — when no such compound is said, two say different sides, the shop
+     * itself is the doer ("main … le gaya", "मैं", "میں", "আমি") or a man is marked as the one handed it ("Zeeshan ko 1000 de gaya",
+     * "को", "کو", Bengali "…কে"): whose hands the money went to, no word says.
+     */
+    internal fun compoundSide(clause: String): Boolean? {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        var side: Boolean? = null
+        for (i in w.indices) if (w[i] in GONE_AUX) {
+            var k = i - 1
+            while (k >= 0 && w[k] in GONE_BETWEEN) k--
+            val before = w.getOrNull(k) ?: continue
+            val s = when (before) {
+                in GAVE_BEFORE_GONE, in GAVE_JOINED -> false
+                in TOOK_BEFORE_GONE, in TOOK_JOINED -> true
+                else -> continue
+            }
+            if (side != null && side != s) return null
+            side = s
+        }
+        if (side == null) return null
+        if (w.any { it in SHOP_DOER || it in HANDED_TO } || w.any { it.length > 2 && it.endsWith("কে") && it != BN_FROM }) return null
+        return side
+    }
+
+    /** Whether [clause] says a took or gave "gaya" compound at all ([compoundSide]'s words, whatever side it comes to). */
+    internal fun saysCompound(clause: String): Boolean {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        return w.indices.any { i -> w[i] in GONE_AUX && run {
+            var k = i - 1
+            while (k >= 0 && w[k] in GONE_BETWEEN) k--
+            w.getOrNull(k)?.let { it in GAVE_BEFORE_GONE || it in GAVE_JOINED || it in TOOK_BEFORE_GONE || it in TOOK_JOINED } == true
+        } }
+    }
+
+    /** Between the verb and "gaya": "kar", "ke", "chala" ("le kar gaya", "le ke gaya", "lekar chala gaya", "لے کر چلا گیا"). */
+    private val GONE_BETWEEN: Set<String> by lazy {
+        listOf("kar", "ke", "kay", "chala", "chali", "chale", "कर", "के", "चला", "चली", "चले", "کر", "کے", "چلا", "چلی", "چلے").map { normalise(it) }.toSet()
+    }
+    private val TOOK_JOINED: Set<String> by lazy { listOf("lekar", "leke", "laikar", "लेकर", "लेके", "لیکر", "لےکر").map { normalise(it) }.toSet() }
+    private val GAVE_JOINED: Set<String> by lazy { listOf("dekar", "deke", "देकर", "देके", "دیکر", "دےکر").map { normalise(it) }.toSet() }
+    private val SHOP_DOER: Set<String> by lazy {
+        listOf("main", "mai", "mein", "maine", "hum", "ham", "humne", "hamne", "i", "we", "मैं", "मै", "मैंने", "हम", "हमने", "میں", "ہم",
+            "آمی", "আমি", "আমরা").map { normalise(it) }.toSet()
+    }
+    private val HANDED_TO: Set<String> by lazy { listOf("ko", "को", "کو").map { normalise(it) }.toSet() }
+    private val BN_FROM: String by lazy { normalise("থেকে") }
+
     /** "Gaya" and its forms ([movesMoney], [balanceCompound]). */
     private val GONE_AUX: Set<String> by lazy {
         listOf("gaya", "gayi", "gai", "gaye", "gae", "gya", "gyi", "gye", "गया", "गई", "गयी", "गए", "गये", "گیا", "گئی", "گئے", "گیے",
