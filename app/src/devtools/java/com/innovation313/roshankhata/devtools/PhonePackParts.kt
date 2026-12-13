@@ -51,6 +51,9 @@ class PhoneProbe(
 
     override fun javaHeapBytes(): Long = Runtime.getRuntime().let { it.totalMemory() - it.freeMemory() }
 
+    /** The native (C/C++) heap the app has allocated, in bytes. */
+    override fun nativeHeapBytes(): Long? = runCatching { Debug.getNativeHeapAllocatedSize() }.getOrNull()
+
     /** The app uid's byte counters (UNSUPPORTED, -1, on a phone that cannot count them: then "not counted"). */
     override fun netBytes(): LongArray? {
         val uid = android.os.Process.myUid()

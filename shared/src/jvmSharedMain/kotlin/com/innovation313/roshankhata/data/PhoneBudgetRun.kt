@@ -55,7 +55,9 @@ class PhoneBudgetRun(
         /** A timed pass stops here and says so (a slow phone must not hold the owner for ever). */
         val passCapMs: Long = 120_000,
         /** Memory is sampled after every this many timed sentences. */
-        val sampleEvery: Int = 16
+        val sampleEvery: Int = 16,
+        /** The idle baseline for the network counters: how long the app sits untouched before the timed passes. */
+        val idleMs: Long = 10_000
     )
 
     /** What is timed. The phone's is the current engine; the e5 model will be another. */
@@ -95,6 +97,8 @@ class PhoneBudgetRun(
         /** The app's PSS in KB, or null where it cannot be read. */
         fun pssKb(): Long?
         fun javaHeapBytes(): Long
+        /** The app's native heap in bytes (Android: Debug.getNativeHeapAllocatedSize), or null where it cannot be read. */
+        fun nativeHeapBytes(): Long? = null
         /** Bytes [sent, received] by the app's uid since boot, or null where the phone cannot count them. */
         fun netBytes(): LongArray?
         fun battery(): Battery?
@@ -127,20 +131,28 @@ class PhoneBudgetRun(
         val device: Device,
         val pssBeforeKb: Long?,
         val heapBefore: Long,
+        val nativeBefore: Long?,
         val loadMs: Double,
         val loadFailed: String?,
+        /** The first question after the load, timed once before any warm-up (null when there is no sentence). */
+        val firstQuestionMs: Double?,
         val pssAfterLoadKb: Long?,
         val heapAfterLoad: Long,
+        val nativeAfterLoad: Long?,
         val allThreads: Timings,
         val oneThread: Timings?,
         val peakPssKb: Long?,
         val peakHeap: Long,
+        val peakNative: Long?,
         val drill: Drill,
         val mainGapMs: Long,
         val strict: Int?,
         val parity: Pair<Int, Int>?,
-        val sent: Long?,
-        val received: Long?,
+        /** [sent, received] bytes of the app's uid over the timed passes only, or null when the phone cannot count. */
+        val passNet: LongArray?,
+        /** [sent, received] bytes over the idle baseline of [idleMs], or null. */
+        val idleNet: LongArray?,
+        val idleMs: Long,
         val batteryBefore: Battery?,
         val batteryAfter: Battery?,
         val errors: Int,
@@ -148,12 +160,20 @@ class PhoneBudgetRun(
     ) {
         /** Java heap growth over the level after the load, while questions were read (G2: at most 20 MB). */
         val heapGrowth: Long get() = (peakHeap - heapAfterLoad).coerceAtLeast(0)
+
+        /** Bytes sent by the timed passes minus the idle baseline's, or null where either could not be counted. */
+        val sent: Long? get() = netMinusIdle(passNet, idleNet)?.get(0)
+
+        /** Bytes received by the timed passes minus the idle baseline's, or null where either could not be counted. */
+        val received: Long? get() = netMinusIdle(passNet, idleNet)?.get(1)
     }
 
     private var errors = 0
     private val firstErrors = ArrayList<String>()
     private var peakPss: Long? = null
     private var peakHeap = 0L
+    private var peakNative: Long? = null
+    private var passNet: LongArray? = longArrayOf(0, 0)
 
     /**
      * The whole pack, on the caller's thread (the phone calls it on a background thread; the main thread only draws).
@@ -163,14 +183,15 @@ class PhoneBudgetRun(
     fun run(modelFiles: Int = 0): Result {
         errors = 0
         firstErrors.clear()
+        passNet = longArrayOf(0, 0)
         probe.watchStart()
         probe.progress(1, STEPS)
         val device = probe.device()
-        val net0 = probe.netBytes()
         val battery0 = probe.battery()
         probe.progress(2, STEPS)
         val pss0 = probe.pssKb()
         val heap0 = probe.javaHeapBytes()
+        val native0 = probe.nativeHeapBytes()
         probe.progress(3, STEPS)
         val t0 = probe.nanos()
         var loadFailed: String? = null
@@ -181,29 +202,39 @@ class PhoneBudgetRun(
             "not loaded"
         }
         val loadMs = msSince(t0)
+        // The first question after the load: timed once, right here, before any warm-up.
+        val first = sentences.firstOrNull()?.let { s ->
+            val tq = probe.nanos()
+            readCounting(s, 0)
+            msSince(tq)
+        }
         val pss1 = probe.pssKb()
         val heap1 = probe.javaHeapBytes()
+        val native1 = probe.nativeHeapBytes()
         peakPss = pss1
         peakHeap = heap1
+        peakNative = native1
         probe.progress(4, STEPS)
-        val all = pass("all threads")
+        // The idle baseline: the app's uid counters over [Settings.idleMs] of doing nothing, before the timed passes.
+        val idleA = probe.netBytes()
+        if (settings.idleMs > 0) probe.sleep(settings.idleMs)
+        val idle = netDelta(idleA, probe.netBytes())
         probe.progress(5, STEPS)
-        val one = if (engine.useThreads(1)) pass("one thread").also { engine.useThreads(0) } else null
+        val all = pass("all threads")
         probe.progress(6, STEPS)
-        val drill = drill()
+        val one = if (engine.useThreads(1)) pass("one thread").also { engine.useThreads(0) } else null
         probe.progress(7, STEPS)
-        val parity = runCatching { engine.parity() }.getOrNull()
+        val drill = drill()
         probe.progress(8, STEPS)
-        val net1 = probe.netBytes()
+        val parity = runCatching { engine.parity() }.getOrNull()
+        probe.progress(9, STEPS)
         val battery1 = probe.battery()
-        val sent = if (net0 != null && net1 != null) net1[0] - net0[0] else null
-        val received = if (net0 != null && net1 != null) net1[1] - net0[1] else null
         return Result(
             engineLabel = engine.label, engineState = state, modelFiles = modelFiles, device = device,
-            pssBeforeKb = pss0, heapBefore = heap0, loadMs = loadMs, loadFailed = loadFailed,
-            pssAfterLoadKb = pss1, heapAfterLoad = heap1, allThreads = all, oneThread = one,
-            peakPssKb = peakPss, peakHeap = peakHeap, drill = drill, mainGapMs = probe.longestMainGapMs(),
-            strict = probe.strictViolations(), parity = parity, sent = sent, received = received,
+            pssBeforeKb = pss0, heapBefore = heap0, nativeBefore = native0, loadMs = loadMs, loadFailed = loadFailed,
+            firstQuestionMs = first, pssAfterLoadKb = pss1, heapAfterLoad = heap1, nativeAfterLoad = native1, allThreads = all, oneThread = one,
+            peakPssKb = peakPss, peakHeap = peakHeap, peakNative = peakNative, drill = drill, mainGapMs = probe.longestMainGapMs(),
+            strict = probe.strictViolations(), parity = parity, passNet = passNet, idleNet = idle, idleMs = settings.idleMs,
             batteryBefore = battery0, batteryAfter = battery1, errors = errors, firstErrors = firstErrors.toList()
         )
     }
@@ -213,6 +244,7 @@ class PhoneBudgetRun(
         sentences.take(settings.warmUp).forEachIndexed { i, s -> readCounting(s, i) }
         val times = DoubleArray(sentences.size)
         var n = 0
+        val net0 = probe.netBytes()
         val start = probe.nanos()
         for ((i, s) in sentences.withIndex()) {
             if (msSince(start) > settings.passCapMs) break
@@ -221,6 +253,8 @@ class PhoneBudgetRun(
             times[n++] = msSince(t)
             if (n % settings.sampleEvery == 0) sample()
         }
+        // The counters are read right after the last timed sentence; the warm-up and the samples are outside.
+        passNet = addNet(passNet, netDelta(net0, probe.netBytes()))
         sample()
         return timings(label, times.copyOf(n), sentences.size)
     }
@@ -241,6 +275,7 @@ class PhoneBudgetRun(
     private fun sample() {
         probe.pssKb()?.let { p -> peakPss = maxOf(peakPss ?: 0L, p) }
         peakHeap = maxOf(peakHeap, probe.javaHeapBytes())
+        probe.nativeHeapBytes()?.let { v -> peakNative = maxOf(peakNative ?: 0L, v) }
     }
 
     /**
@@ -313,7 +348,7 @@ class PhoneBudgetRun(
     companion object {
         /** The report's first words; scripts/check_phone_pack.py looks for them in the Play bundle (they must be absent). */
         const val MARK = "PHONE BUDGET RUN"
-        const val STEPS = 8
+        const val STEPS = 9
 
         /** Proposed G2 limits (spec s.3), applied to the engine measured as its baseline. */
         const val P50_MS = 60.0
@@ -323,6 +358,9 @@ class PhoneBudgetRun(
         const val HEAP_GROWTH_MB = 20.0
         const val PSS_TOTAL_MB = 450.0
         const val MAIN_GAP_MS = 700L
+
+        /** Said under the network figures: the counter is the whole app's, so only airplane mode settles it. */
+        const val NET_ADVICE = "network proof: run with airplane mode ON for the strongest proof; with it OFF this is only a counter of the app's uid"
 
         private const val MB = 1024.0 * 1024.0
 
@@ -353,6 +391,43 @@ class PhoneBudgetRun(
         private fun f1(x: Double): String = String.format(Locale.US, "%.1f", x)
         private fun mb(kb: Long?): String = if (kb == null) "n/a" else f1(kb / 1024.0)
         private fun mbBytes(b: Long): String = f1(b / MB)
+        private fun nativeMb(b: Long?): String = if (b == null) "n/a" else mbBytes(b)
+        private fun nativeGrowth(before: Long?, after: Long?): String =
+            if (before == null || after == null) "n/a" else "+" + mbBytes((after - before).coerceAtLeast(0))
+
+        /** Bytes between two [sent, received] readings; null when either is missing or a counter went backwards. */
+        internal fun netDelta(before: LongArray?, after: LongArray?): LongArray? {
+            if (before == null || after == null || before.size < 2 || after.size < 2) return null
+            val d = longArrayOf(after[0] - before[0], after[1] - before[1])
+            return if (d[0] < 0 || d[1] < 0) null else d
+        }
+
+        /** Sum of two deltas; null as soon as one of them is unknown. */
+        internal fun addNet(a: LongArray?, b: LongArray?): LongArray? =
+            if (a == null || b == null) null else longArrayOf(a[0] + b[0], a[1] + b[1])
+
+        /** The passes' delta minus the idle baseline's (may be negative); null where either is unknown. */
+        internal fun netMinusIdle(passes: LongArray?, idle: LongArray?): LongArray? =
+            if (passes == null || idle == null) null else longArrayOf(passes[0] - idle[0], passes[1] - idle[1])
+
+        /** The network limit: no bytes beyond the idle baseline; null (n/a) where the phone cannot count. */
+        internal fun netOk(r: Result): Boolean? {
+            val s = r.sent
+            val v = r.received
+            return if (s == null || v == null) null else s <= 0L && v <= 0L
+        }
+
+        /** The network lines: the passes, the idle baseline, the difference, and the plain word on airplane mode. */
+        internal fun netLines(r: Result): List<String> {
+            val p = r.passNet
+            val i = r.idleNet
+            if (p == null || i == null) return listOf("network bytes: not counted on this phone", NET_ADVICE)
+            return listOf(
+                "network bytes, timed passes only (the app's uid): sent ${p[0]}, received ${p[1]}; " +
+                    "idle ${r.idleMs / 1000} s: sent ${i[0]}, received ${i[1]}; passes minus idle: sent ${r.sent}, received ${r.received}",
+                NET_ADVICE
+            )
+        }
 
         /** One limit line: "name: pass" / "fail" / "n/a". */
         internal class Check(val name: String, val ok: Boolean?)
@@ -368,7 +443,7 @@ class PhoneBudgetRun(
                 Check("app PSS <= ${PSS_TOTAL_MB.toInt()} MB", pssPeakMb?.let { it <= PSS_TOTAL_MB }),
                 Check("main-thread gap <= $MAIN_GAP_MS ms", if (r.mainGapMs < 0) null else r.mainGapMs <= MAIN_GAP_MS),
                 Check("timeout fallback", r.drill.fallbackTaken && r.drill.lateDiscarded),
-                Check("network 0 / 0", if (r.sent == null || r.received == null) null else r.sent == 0L && r.received == 0L),
+                Check("network passes minus idle 0 / 0", netOk(r)),
                 Check("StrictMode 0", r.strict?.let { it == 0 }),
                 Check("errors 0", r.errors == 0 && r.drill.failures == 0)
             )
@@ -390,10 +465,15 @@ class PhoneBudgetRun(
                 if (r.modelFiles > 0) "e5 model files in this APK: ${r.modelFiles} (not read by this pack yet)"
                 else "e5 model in this APK: no; NOT measured. The figures are the current engine's (baseline)"
             )
-            appendLine("before load: PSS ${mb(r.pssBeforeKb)} MB, Java heap ${mbBytes(r.heapBefore)} MB")
+            appendLine("before load: PSS ${mb(r.pssBeforeKb)} MB, Java heap ${mbBytes(r.heapBefore)} MB, native heap ${nativeMb(r.nativeBefore)} MB")
             appendLine(
                 "cold load: ${f1(r.loadMs)} ms" + (r.loadFailed?.let { " FAILED ($it)" } ?: "") +
-                    "; PSS ${mb(r.pssAfterLoadKb)} MB; Java heap +${mbBytes((r.heapAfterLoad - r.heapBefore).coerceAtLeast(0))} MB"
+                    "; PSS ${mb(r.pssAfterLoadKb)} MB; Java heap +${mbBytes((r.heapAfterLoad - r.heapBefore).coerceAtLeast(0))} MB" +
+                    "; native heap " + nativeGrowth(r.nativeBefore, r.nativeAfterLoad) + " MB"
+            )
+            appendLine(
+                "first question after load: " + (r.firstQuestionMs?.let { "${f1(it)} ms" } ?: "n/a") +
+                    " (timed once, right after the load, before any warm-up)"
             )
             for (t in listOfNotNull(r.allThreads, r.oneThread)) {
                 appendLine(
@@ -402,7 +482,10 @@ class PhoneBudgetRun(
                 )
             }
             if (r.oneThread == null) appendLine("timed (one thread): n/a, this engine reads on one thread")
-            appendLine("peak PSS ${mb(r.peakPssKb)} MB; peak Java heap ${mbBytes(r.peakHeap)} MB; heap growth ${mbBytes(r.heapGrowth)} MB")
+            appendLine(
+                "peak PSS ${mb(r.peakPssKb)} MB; peak Java heap ${mbBytes(r.peakHeap)} MB; heap growth ${mbBytes(r.heapGrowth)} MB; " +
+                    "peak native heap ${nativeMb(r.peakNative)} MB"
+            )
             val dr = r.drill
             appendLine(
                 "timeout drill: ${dr.inTime}/${dr.calls} in time; late call: fallback taken ${yes(dr.fallbackTaken)}, " +
@@ -411,10 +494,7 @@ class PhoneBudgetRun(
             appendLine("main thread longest gap: " + if (r.mainGapMs < 0) "n/a" else "${r.mainGapMs} ms")
             appendLine("StrictMode (main thread): " + (r.strict?.let { "$it violations" } ?: "not counted on this Android"))
             appendLine("tokenizer parity: " + (r.parity?.let { "${it.first}/${it.second}" } ?: "n/a (no tokenizer in this APK)"))
-            appendLine(
-                "network bytes: " + if (r.sent == null || r.received == null) "not counted on this phone"
-                else "sent ${r.sent}, received ${r.received} (the app's whole uid)"
-            )
+            for (l in netLines(r)) appendLine(l)
             appendLine("battery: ${battery(r.batteryBefore)} -> ${battery(r.batteryAfter)}")
             appendLine("errors: ${r.errors + r.drill.failures}" + if (r.firstErrors.isEmpty()) "" else " (" + r.firstErrors.joinToString(", ") + ")")
             val list = checks(r)

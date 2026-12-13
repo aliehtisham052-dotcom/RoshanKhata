@@ -30,6 +30,7 @@ class PhoneBudgetRunTest {
         var net: LongArray? = longArrayOf(1_000, 2_000),
         val heap: () -> Long = { 50L * 1024 * 1024 },
         val pss: () -> Long? = { 200_000L },
+        val native: () -> Long? = { 30L * 1024 * 1024 },
         val gap: Long = 30,
         val strict: Int? = 0,
         val model: String = "Model X"
@@ -39,6 +40,7 @@ class PhoneBudgetRunTest {
         override fun nanos() = clock.nanos.get()
         override fun pssKb() = pss()
         override fun javaHeapBytes() = heap()
+        override fun nativeHeapBytes() = native()
         override fun netBytes(): LongArray? {
             netReads++
             return net?.copyOf()
@@ -63,7 +65,7 @@ class PhoneBudgetRunTest {
         }
     }
 
-    private val quick = PhoneBudgetRun.Settings(warmUp = 5, timeoutMs = 400, drillCalls = 5, drillDelayMs = 1_500)
+    private val quick = PhoneBudgetRun.Settings(warmUp = 5, timeoutMs = 400, drillCalls = 5, drillDelayMs = 1_500, idleMs = 0)
 
     @Test
     fun percentilesAreExactNearestRank() {
@@ -108,12 +110,18 @@ class PhoneBudgetRunTest {
         assertEquals(28L * 1024 * 1024, r.heapGrowth)
         assertEquals(0L, r.sent)
         assertEquals(0L, r.received)
-        assertEquals(2, probe.netReads)
+        // two reads for the idle baseline, two around the one timed pass
+        assertEquals(4, probe.netReads)
+        assertEquals(0L, r.passNet!![0])
         val report = PhoneBudgetRun.report(r)
         assertTrue(report, report.startsWith(PhoneBudgetRun.MARK))
         assertTrue(report, report.contains("timed: n=100/100 P50 50.0 ms, P95 95.0 ms, P99 99.0 ms, max 100.0 ms"))
         assertTrue(report, report.contains(" Java heap growth <= 20 MB: FAIL"))
         assertTrue(report, report.contains("e5 model in this APK: no; NOT measured"))
+        assertTrue(report, report.contains("first question after load: 1.0 ms (timed once, right after the load, before any warm-up)"))
+        assertTrue(report, report.contains("native heap 30.0 MB"))
+        assertTrue(report, report.contains("peak native heap 30.0 MB"))
+        assertTrue(report, report.contains("network proof: run with airplane mode ON for the strongest proof"))
         assertTrue(report, report.lines().size in 20..35)
     }
 
@@ -199,28 +207,104 @@ class PhoneBudgetRunTest {
     @Test
     fun limitsFailOnNetworkMainThreadAndStrictMode() {
         val clock = FakeClock()
-        var reads = 0
+        // reads: idle start, idle end (nothing moved), passes start, passes end (64 bytes received)
+        val readings = ArrayDeque(listOf(longArrayOf(100, 100), longArrayOf(100, 100), longArrayOf(100, 100), longArrayOf(100, 164)))
         val probe = object : PhoneBudgetRun.Probe by FakeProbe(clock, gap = 701, strict = 2) {
-            override fun netBytes(): LongArray = if (reads++ == 0) longArrayOf(100, 100) else longArrayOf(100, 164)
+            override fun netBytes(): LongArray = readings.removeFirst()
         }
         val r = PhoneBudgetRun(FakeEngine(clock) { 1.0 }, probe, PhoneBudgetRun.SENTENCES.take(40), quick).run()
         assertEquals(0L, r.sent)
         assertEquals(64L, r.received)
         val out = PhoneBudgetRun.report(r)
-        assertTrue(out, out.contains(" network 0 / 0: FAIL"))
+        assertTrue(out, out.contains(" network passes minus idle 0 / 0: FAIL"))
+        assertTrue(out, out.contains("passes minus idle: sent 0, received 64"))
         assertTrue(out, out.contains(" main-thread gap <= 700 ms: FAIL"))
         assertTrue(out, out.contains(" StrictMode 0: FAIL"))
         assertTrue(out, out.contains("VERDICT: FAIL (3 of 11)"))
         // A phone that cannot count is "n/a", never a pass.
         val none = PhoneBudgetRun(FakeEngine(clock) { 1.0 }, FakeProbe(clock, net = null, strict = null), PhoneBudgetRun.SENTENCES.take(40), quick).run()
         val noneOut = PhoneBudgetRun.report(none)
-        assertTrue(noneOut, noneOut.contains(" network 0 / 0: n/a"))
+        assertTrue(noneOut, noneOut.contains(" network passes minus idle 0 / 0: n/a"))
         assertTrue(noneOut, noneOut.contains("network bytes: not counted on this phone"))
         assertTrue(noneOut, noneOut.contains("VERDICT: PASS (9/9 counted)"))
         // Slow figures fail their lines.
         val slow = PhoneBudgetRun(FakeEngine(clock) { 300.0 }, FakeProbe(clock), PhoneBudgetRun.SENTENCES.take(40), quick).run()
         val slowOut = PhoneBudgetRun.report(slow)
         for (l in listOf(" P50 <= 60 ms: FAIL", " P95 <= 120 ms: FAIL", " P99 <= 250 ms: FAIL")) assertTrue(slowOut, slowOut.contains(l))
+    }
+
+    @Test
+    fun theFirstQuestionIsTimedOnceBeforeTheWarmUp() {
+        val clock = FakeClock()
+        val order = ArrayList<String>()
+        val engine = object : PhoneBudgetRun.Engine {
+            override val label = "fake engine"
+            override fun load(): String { order += "load"; clock.advanceMs(40.0); return "with sense" }
+            override fun read(s: PhoneBudgetRun.Sentence) {
+                order += "read"
+                clock.advanceMs(if (order.count { it == "read" } == 1) 77.0 else 2.0)
+            }
+        }
+        val r = PhoneBudgetRun(engine, FakeProbe(clock), PhoneBudgetRun.SENTENCES.take(40), quick).run()
+        assertEquals(listOf("load", "read", "read"), order.take(3))
+        assertEquals(77.0, r.firstQuestionMs!!, 1e-9)
+        assertEquals(40.0, r.loadMs, 0.0)
+        val out = PhoneBudgetRun.report(r)
+        assertTrue(out, out.contains("first question after load: 77.0 ms"))
+        // no sentence at all: n/a, not 0
+        val none = PhoneBudgetRun(engine, FakeProbe(clock), emptyList(), quick).run()
+        assertNull(none.firstQuestionMs)
+        assertTrue(PhoneBudgetRun.report(none).contains("first question after load: n/a"))
+    }
+
+    @Test
+    fun nativeHeapIsReportedAndNaWhereTheProbeCannotRead() {
+        val clock = FakeClock()
+        val values = ArrayDeque(listOf(10L, 25L, 90L).map { it * 1024 * 1024 })
+        val probe = FakeProbe(clock, native = { values.removeFirstOrNull() ?: (20L * 1024 * 1024) })
+        val r = PhoneBudgetRun(FakeEngine(clock) { 1.0 }, probe, PhoneBudgetRun.SENTENCES.take(40), quick).run()
+        assertEquals(10L * 1024 * 1024, r.nativeBefore)
+        assertEquals(25L * 1024 * 1024, r.nativeAfterLoad)
+        assertEquals(90L * 1024 * 1024, r.peakNative)
+        val out = PhoneBudgetRun.report(r)
+        assertTrue(out, out.contains("native heap 10.0 MB"))
+        assertTrue(out, out.contains("native heap +15.0 MB"))
+        assertTrue(out, out.contains("peak native heap 90.0 MB"))
+        val na = PhoneBudgetRun(FakeEngine(clock) { 1.0 }, FakeProbe(clock, native = { null }), PhoneBudgetRun.SENTENCES.take(40), quick).run()
+        val naOut = PhoneBudgetRun.report(na)
+        assertTrue(naOut, naOut.contains("native heap n/a MB") && naOut.contains("peak native heap n/a MB"))
+    }
+
+    @Test
+    fun networkIsPassesMinusIdleAndNaWhenUncountable() {
+        val d = PhoneBudgetRun.netDelta(longArrayOf(10, 20), longArrayOf(15, 50))!!
+        assertEquals(5L, d[0]); assertEquals(30L, d[1])
+        assertNull("-1 from TrafficStats (null) is n/a", PhoneBudgetRun.netDelta(null, longArrayOf(1, 1)))
+        assertNull(PhoneBudgetRun.netDelta(longArrayOf(1, 1), null))
+        assertNull("a counter that went backwards is not a figure", PhoneBudgetRun.netDelta(longArrayOf(9, 9), longArrayOf(8, 9)))
+        assertNull(PhoneBudgetRun.addNet(longArrayOf(1, 1), null))
+        assertEquals(7L, PhoneBudgetRun.addNet(longArrayOf(3, 0), longArrayOf(4, 0))!![0])
+        val m = PhoneBudgetRun.netMinusIdle(longArrayOf(500, 900), longArrayOf(120, 1_000))!!
+        assertEquals(380L, m[0]); assertEquals(-100L, m[1])
+        assertNull(PhoneBudgetRun.netMinusIdle(longArrayOf(1, 1), null))
+        // A whole run: idle moved 40 sent / 10 received, the passes 40 / 10 -> 0 / 0 = pass; passes 40 / 50 -> received 40 = FAIL.
+        for ((passRecv, expect) in listOf(10L to "pass", 50L to "FAIL")) {
+            val clock = FakeClock()
+            val readings = ArrayDeque(listOf(longArrayOf(0, 0), longArrayOf(40, 10), longArrayOf(40, 10), longArrayOf(80, 10 + passRecv)))
+            val probe = object : PhoneBudgetRun.Probe by FakeProbe(clock) {
+                override fun netBytes(): LongArray = readings.removeFirst()
+            }
+            val r = PhoneBudgetRun(FakeEngine(clock) { 1.0 }, probe, PhoneBudgetRun.SENTENCES.take(40), quick).run()
+            val out = PhoneBudgetRun.report(r)
+            assertTrue(out, out.contains(" network passes minus idle 0 / 0: $expect"))
+            assertTrue(out, out.contains("idle 0 s: sent 40, received 10"))
+            assertTrue(out, out.contains("network proof: run with airplane mode ON for the strongest proof"))
+        }
+        // The idle length is said in seconds.
+        val clock = FakeClock()
+        val ten = PhoneBudgetRun.Settings(warmUp = 5, timeoutMs = 400, drillCalls = 5, drillDelayMs = 1_500, idleMs = 10)
+        val probe = object : PhoneBudgetRun.Probe by FakeProbe(clock) { override fun sleep(ms: Long) { clock.advanceMs(ms.toDouble()) } }
+        assertEquals(10L, PhoneBudgetRun(FakeEngine(clock) { 1.0 }, probe, PhoneBudgetRun.SENTENCES.take(40), ten).run().idleMs)
     }
 
     @Test
@@ -285,6 +369,7 @@ class PhoneBudgetRunTest {
             Regex("""assets\.open\([^)]*\)""").findAll(phone).map { it.value }.toList())
         assertTrue(phone.contains("const val MODEL = \"hudhud/sense.bin\""))
         assertTrue("TrafficStats counts the bytes", phone.contains("TrafficStats.getUidTxBytes") && phone.contains("TrafficStats.getUidRxBytes"))
+        assertTrue("the native heap is read", phone.contains("Debug.getNativeHeapAllocatedSize()"))
     }
 
     private fun uninterruptibleWait(ms: Long) {

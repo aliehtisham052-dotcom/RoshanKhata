@@ -37,8 +37,9 @@ compiled here (the shared loop and its test were, with Gradle's own Kotlin compi
 4. Tap the line **Version 1.2.0** under the app's name **seven times**, quickly.
 5. A list titled **Debug tools** opens. Tap the first line: **Phone speed test** (Roman Urdu **Phone ki raftaar ka test**).
 6. Read the two lines at the top (Roman Urdu and English): the test uses only invented sentences, reads none of your files and sends nothing. Plug the charger OUT. Tap **Start test** (Roman Urdu **Test shuru karein**).
-7. Keep the screen open. The line under the button counts the steps (1/8 … 8/8). About 1 to 3 minutes; the timed pass stops itself at 2 minutes.
-8. When it says **Done** (Roman Urdu **Mukammal**), tap **Copy text** (Roman Urdu **Text copy karein**) and paste the text in the chat.
+7. Keep the screen open. The line under the button counts the steps (1/9 … 9/9). About 1 to 3 minutes (the first 10 seconds after the load are an idle wait on purpose: do not touch the phone); the timed pass stops itself at 2 minutes.
+8. When it says **Done** (Roman Urdu **Mukammal**), tap **Copy text** (Roman Urdu **Text copy karein**) and paste the WHOLE text in the chat, all lines. The lines to look at: **cold load**, **first question after load**, **native heap**, and the **network** lines.
+9. For the strongest network proof run the test twice if you can: once as usual, once with **airplane mode ON** (Wi-Fi and mobile data off), and paste both. With airplane mode ON nothing can leave the phone at all; with it OFF the figure is only a counter of the app's uid.
 
 ## 4. What it prints (shape only; the numbers below are placeholders, NOT results)
 
@@ -47,16 +48,18 @@ PHONE BUDGET RUN v1 (pack 2 Dec 2026)
 device: OPPO <model>, Android <api>, arm64-v8a, 8 cores, RAM <x> MB (free <y> MB), real device
 engine: current: rules + sense.bin (Hudhud.understand); with sense
 e5 model in this APK: no; NOT measured. The figures are the current engine's (baseline)
-before load: PSS 0.0 MB, Java heap 0.0 MB
-cold load: 0.0 ms; PSS 0.0 MB; Java heap +0.0 MB
+before load: PSS 0.0 MB, Java heap 0.0 MB, native heap 0.0 MB
+cold load: 0.0 ms; PSS 0.0 MB; Java heap +0.0 MB; native heap +0.0 MB
+first question after load: 0.0 ms (timed once, right after the load, before any warm-up)
 timed: n=300/300 P50 0.0 ms, P95 0.0 ms, P99 0.0 ms, max 0.0 ms, mean 0.0 ms (all threads)
 timed (one thread): n/a, this engine reads on one thread
-peak PSS 0.0 MB; peak Java heap 0.0 MB; heap growth 0.0 MB
+peak PSS 0.0 MB; peak Java heap 0.0 MB; heap growth 0.0 MB; peak native heap 0.0 MB
 timeout drill: 20/20 in time; late call: fallback taken yes, late result dropped yes, waited 0.0 ms
 main thread longest gap: 0 ms
 StrictMode (main thread): 0 violations
 tokenizer parity: n/a (no tokenizer in this APK)
-network bytes: sent 0, received 0 (the app's whole uid)
+network bytes, timed passes only (the app's uid): sent 0, received 0; idle 10 s: sent 0, received 0; passes minus idle: sent 0, received 0
+network proof: run with airplane mode ON for the strongest proof; with it OFF this is only a counter of the app's uid
 battery: 0.0 C 0% -> 0.0 C 0%
 errors: 0
 LIMITS (proposed G2, applied to this engine as its baseline):
@@ -68,15 +71,15 @@ LIMITS (proposed G2, applied to this engine as its baseline):
  app PSS <= 450 MB: pass
  main-thread gap <= 700 ms: pass
  timeout fallback: pass
- network 0 / 0: pass
+ network passes minus idle 0 / 0: pass
  StrictMode 0: pass
  errors 0: pass
 VERDICT: PASS (11/11 counted)
 ```
 
-Steps on the background thread: (1) device line, network and battery before; (2) PSS and Java heap before; (3) cold load: `sense.bin` re-read from the app's own asset exactly as `RoshanKhataApp` does, decoded, the help pages built; (4) 30 untimed warm-up sentences, then 300 timed one at a time (`SystemClock.elapsedRealtimeNanos`), PSS and heap sampled every 16; (5) the one-thread pass (n/a for this engine); (6) the drill: 20 sentences under 1,500 ms each, then one call that sleeps 2,000 ms on its worker first (it must time out, the fallback answers, the worker is replaced), then one more call that must be in time; (7) tokenizer parity (n/a); (8) network and battery after. The main thread only draws, beats every 16 ms (the longest gap between beats is printed) and runs under a StrictMode thread policy (disk reads/writes, network, custom slow calls) counted on Android 9+.
+Steps on the background thread: (1) device line and battery before; (2) PSS, Java heap and native heap (`Debug.getNativeHeapAllocatedSize`) before; (3) cold load: `sense.bin` re-read from the app's own asset exactly as `RoshanKhataApp` does, decoded, the help pages built; then the first question after the load, timed once, before any warm-up (its own line, next to the cold load); (4) the 10-second idle baseline: the app's uid byte counters read, 10 s of nothing, read again; (5) 30 untimed warm-up sentences, then 300 timed one at a time (`SystemClock.elapsedRealtimeNanos`), PSS, Java heap and native heap sampled every 16; the byte counters are read right before the first and right after the last TIMED sentence of each pass (warm-up and samples are outside) and the passes' deltas added; (6) the one-thread pass (n/a for this engine); (7) the drill: 20 sentences under 1,500 ms each, then one call that sleeps 2,000 ms on its worker first (it must time out, the fallback answers, the worker is replaced), then one more call that must be in time; (8) tokenizer parity (n/a); (9) battery after. The main thread only draws, beats every 16 ms (the longest gap between beats is printed) and runs under a StrictMode thread policy (disk reads/writes, network, custom slow calls) counted on Android 9+.
 
-A limit the phone cannot measure prints `n/a` and is not counted as a pass (network counters UNSUPPORTED, StrictMode count below Android 9). The limits are the spec's PROPOSED G2 numbers for the future model; on the current engine they are a baseline reading, not a gate.
+A limit the phone cannot measure prints `n/a` and is not counted as a pass (network counters UNSUPPORTED, native heap unreadable, StrictMode count below Android 9). The limits are the spec's PROPOSED G2 numbers for the future model; on the current engine they are a baseline reading, not a gate.
 
 The same block is saved as `phone-budget-run.txt` in the app's private cache (`cacheDir`), overwritten by each run. Nothing is sent: Copy text puts it on the clipboard only when tapped.
 
@@ -84,7 +87,7 @@ The same block is saved as `phone-budget-run.txt` in the app's private cache (`c
 
 - **Sentences:** 300 built into `PhoneBudgetRun.SENTENCES`: 12 frames per language written for this pack × 9 languages (en, ur-Latn, ur, sd, fa, ar, hi, bn, id) × 3 fillings, taken in turn so the warm-up spans every language. Names and goods are invented (`Zarnosh Mart`, `Chandni Atta`… in each script); the only phone numbers are `0300 0000001`-`3`. The engine's book is 1,000 invented names (the on-device speed test's pairs). Not read: the Khata database, contacts, SMS, photos, shared files, preferences, `speed_sample.tsv`, the held-out set, the sealed Test A file, reserve R, the 50-situation file. The help pages Hudhud matches against are the app's own strings (`HudhudBook.topics`), not the owner's data.
 - **What leaves the loop:** numbers, the device line and words written in code. A failure is "#N ClassName" (never the exception's message). `Sentence.toString()` shows the length, not the text. The device line is cut to letters, digits and `._-+()/`, one line, 40 characters; the `Device` type has no field for a serial, IMEI, account, number or place.
-- **Network:** the pack holds no network code (test below) and prints `TrafficStats.getUidTxBytes/RxBytes` for the app's uid before and after. Non-zero fails the line. Limit: the counter is the whole app's uid, so a live-sync round or update check running at the same time would show here; the pack itself sends nothing.
+- **Network:** the pack holds no network code (test below) and reads `TrafficStats.getUidTxBytes/RxBytes` for the app's uid: over a 10-second idle baseline, and over the timed passes only. The report prints both and the difference (passes minus idle); a difference above 0 fails the line, and `n/a` (TrafficStats returns -1) is never a pass. **Airplane mode ON is the strongest proof** (nothing can leave the phone); the counter alone, with the network on, can only show that the app's uid moved no more bytes than it does idle. Limit: the counter is the whole app's uid, so a live-sync round or update check running at the same time would show here; the pack itself sends nothing.
 - **Files:** exactly one write, `File(app.cacheDir, FILE_NAME)`; exactly one asset read, `hudhud/sense.bin`; `assets.list` reads names only (to say whether model files exist).
 - **Not in the Play build:** see section 7.
 
@@ -92,7 +95,7 @@ The same block is saved as `phone-budget-run.txt` in the app's private cache (`c
 
 | Test | What it holds | Result here |
 |---|---|---|
-| `PhoneBudgetRunTest` (shared/src/jvmSharedTest, 10 tests) | exact nearest-rank P50/P95/P99 on 1..100, 1..10, one value, none; a whole run on a made-up clock (P50 50, P95 95, P99 99, max 100, load 40 ms, heap growth 28 MB → FAIL line); no sentence, name, goods, exception message or phone number in the block when the engine throws with the sentence in its message; a model name with a newline and control characters stays one cleaned line; `Deadline`: an uninterruptible late call gives up at the timeout, the fallback answers, the next call is in time, a throwing call falls back; the drill inside a run; network/main-gap/StrictMode FAIL lines and `n/a` never a pass; a load that throws says only its class; 300 sentences, 9 languages ≥ 33 each, unique, no placeholder left, only `0300 000000x` numbers, no protected word; the pack's sources hold none of 40 refused names (book, contacts, SMS, storage, prefs, ids, location, network, sealed/held-out files) and only the one cache file and the one asset | **OK (10 tests)** with Gradle's own Kotlin 2.0.21 compiler; also through `scripts/shared_harness/run.sh` with the two files as extras: 93 classes, **OK (1054 tests)** |
+| `PhoneBudgetRunTest` (shared/src/jvmSharedTest, 13 tests) | exact nearest-rank P50/P95/P99 on 1..100, 1..10, one value, none; a whole run on a made-up clock (P50 50, P95 95, P99 99, max 100, load 40 ms, heap growth 28 MB → FAIL line); no sentence, name, goods, exception message or phone number in the block when the engine throws with the sentence in its message; a model name with a newline and control characters stays one cleaned line; `Deadline`: an uninterruptible late call gives up at the timeout, the fallback answers, the next call is in time, a throwing call falls back; the drill inside a run; network/main-gap/StrictMode FAIL lines and `n/a` never a pass; the first question timed once before the warm-up (77 ms on a made-up clock, `n/a` with no sentence); native heap before/after/peak and `n/a`; network passes minus idle (delta arithmetic, -1 as null, a pass and a FAIL run); a load that throws says only its class; 300 sentences, 9 languages ≥ 33 each, unique, no placeholder left, only `0300 000000x` numbers, no protected word; the pack's sources hold none of 40 refused names (book, contacts, SMS, storage, prefs, ids, location, network, sealed/held-out files) and only the one cache file and the one asset | **OK (10 tests)** with Gradle's own Kotlin 2.0.21 compiler; also through `scripts/shared_harness/run.sh` with the two files as extras: 93 classes, **OK (1054 tests)** |
 | `scripts/test_check_phone_pack.py` (14 tests) | the real tree is clean; plants in a copy: release or main in the loop, the folder added to main elsewhere, release turning DEV_TOOLS on, the main manifest declaring the screen, main code importing the pack, shared code naming a pack class, About opening the class directly, About's door without DEV_TOOLS, a pack file outside its folder, a permission or an exported screen in the pack manifest, the aab/build steps removed; bundle mode on made-up archives (UTF-8 and UTF-16 manifests, dex marks, the shared loop alone) | **OK (14 tests)** |
 
 Mutants (each planted in a mirror copy, never in the repository):
