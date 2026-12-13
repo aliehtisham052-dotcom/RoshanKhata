@@ -20,6 +20,15 @@ Only invented names appear in this file.
 | M1-05 | Catalog vs schema: `shared/hudhud/catalog/catalog.tsv` has 31 `table` rows, and the Room `@Entity` tableNames number 31. The two sets are identical (none missing on either side). The Master Document's "30 tables" was a counting slip. The catalog is right. **Closed.** |
 | M1-06 | The current Anthropic Usage Policy (https://www.anthropic.com/legal/aup, effective Dec 8, 2026), under "Do Not Abuse Our Platform", still lists: use outputs to train an AI model ("model scraping" or "model distillation") without prior authorization from Anthropic. The wording matches the row checked on 12 Nov 2026 in `docs/ai-terms-check-30nov2026.md`; only the effective date is new. No new support question is raised (owner's standing instruction); D25 and `docs/evidence-anthropic-fin-chat-02dec2026.md` stand as recorded. |
 
+## From the owner's other chat (file "Hudhud_4_items_for_kmp-desktop-16_13Dec2026.txt", 13 Dec 2026, 23:15)
+
+| ID | Finding or decision |
+|---|---|
+| M1-09 | **Support evidence (Marhala 0 gate item).** The written evidence exists: `docs/evidence-anthropic-fin-chat-02dec2026.md` (Fin AI Agent, conversation 215477121023973, 2 Dec 2026). Q1, a non-generative classifier with Claude-written INPUT sentences: yes. Q2, fine-tuning a generative assistant on Claude text: no. D45 records the owner's acceptance. The owner's 12 Dec statement (verbal, recorded in the Master Document section 6, not by Anthropic) is noted here as REPORTED: training this classifier is allowed because it is not a competing model, and he asked that the question not be raised again. Effect: classifier (V1) under D25 and D45; V2 generative model only on human-written or licensed data. **Marhala 0 gate item closed.** |
+| M1-10 | **D88 to D91** were drafts only (branch `train-hygiene`, commit 5a3e6b5, never pushed, not in this workspace). The owner never decided them. In summary they set a stricter "clean-set rule": no Claude-written text in the shipped student's training data without Anthropic's written permission. **Not adopted.** D25, D45 and M1-09 stand. The measured question behind the draft is kept as plan item #30: a human-only vs human + Claude-input comparison. |
+| M1-11 | **E5 evidence and a plan change.** The E0 to E3b pilot result (pack e5pack4, sent 10 Dec) is NOT FOUND anywhere written; whether it ran on the laptop is unconfirmed. Reported 10 Dec (run 1fa98303, 5 seeds, dev only): **frozen** e5 + linear head reached meaning 0.8634 against 0.9817 for the hash-feature run; student meaning 0.9509 mean, 0.9420 worst; status false-DONE failed on every seed. Measured 4 Dec: e5-small fine-tune on the laptop CPU at 0.535 s a step (29.9 sentences/s), projected 5.6 min an epoch for 10,000 rows, peak RAM 1013 MB. INT8 SHA-256 12EF2B9318C1B94827145149952100BD918315F79F3C43585340C127C71C0237. **Change:** a frozen e5 is dropped as a teacher, since it scored below the current features. e5 stays a candidate only as a fine-tuned teacher (E3 or E3b), and only if that result beats A0. |
+| M1-12 | Other local branches exist outside this workspace, never pushed: `bc930-933` (795745e, 203ffde), `train-hygiene`, `train-status`, `train-ft`. Whether `bc930-933` equals the applied commits 84e24c8 and d5ce23b is unproven. Nothing from them is redone here until their patches arrive (one-branch-one-chat rule). |
+
 ## Open faults: severity and disposition (Marhala 0 item #41)
 
 | Bug | Severity | Why | Disposition (proposed; owner decides where marked) |
@@ -31,6 +40,7 @@ Only invented names appear in this file.
 
 ## Still open
 
-- M1-08: The texts of D88 to D91 (training-data rule) are not on this branch (the highest D here is D87). Asked the owner for them.
-- Marhala 0 gate: the E5 pilot accuracy result and the support-decision evidence file.
+- M1-08: The texts of D88 to D91 are not on this branch; answered by M1-10 (drafts, not adopted).
+- Marhala 0 gate: the support evidence is closed (M1-09). Only the E0 to E3b pilot result remains (M1-11): ran or not, and its numbers.
+- Patches of the branches in M1-12.
 - Owner decisions still pending (plan section 12): H2 pass rule; human-only baseline before AI sentences; model gain threshold (+5 or +3); decision 15 (fix as found in development, weekly batches after release); 5B batch order; kinds 24 to 27 in the exam; SMEDA; repo private; sealed-test custodian; beta languages; training threshold; BC-877 schema change.
