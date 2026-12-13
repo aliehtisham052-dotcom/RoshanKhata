@@ -49,7 +49,7 @@ RUNTIME="$(jar 'kotlin-stdlib-[0-9]*.jar'):$(jar 'kotlinx-coroutines-core-jvm-*.
 
 # The engine with Hudhud.kt replaced by its gate copy; everything else as the harness compiles it.
 engine=$(ls "$MAIN"/Hudhud*.kt | grep -v '/Hudhud\.kt$'; echo "$WORK/patched/Hudhud.kt"; grep -v '^\s*#' "$H/deps.txt" | grep -v '^\s*$')
-helpers="$TESTS/HudhudRealPages.kt $TESTS/HudhudShown.kt $TESTS/HudhudEntities.kt $TESTS/HudhudModelTest.kt"
+helpers="$TESTS/HudhudStages.kt $TESTS/HudhudRealPages.kt $TESTS/HudhudShown.kt $TESTS/HudhudEntities.kt $TESTS/HudhudModelTest.kt"
 (
   flock 9
   rm -rf "$WORK/classes" "$WORK/gen"

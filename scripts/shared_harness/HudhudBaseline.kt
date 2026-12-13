@@ -115,7 +115,15 @@ object HudhudBaseline {
         val confusion = HashMap<Pair<String, String>, Int>()                       // expected -> read (owner and review sets)
         val heldConfusion = HashMap<Pair<String, String>, Int>()                   // held-out labels
         val millis = LinkedHashMap<String, ArrayList<Double>>()                    // set -> ms per question
+        val stages = LinkedHashMap<String, LinkedHashMap<HudhudStages.Stage, HashMap<String, Int>>>()   // set -> stage -> gold label -> misses
+        val slots = LinkedHashMap<String, LinkedHashMap<HudhudStages.Slot, HashMap<String, Int>>>()     // set -> slot -> gold label -> rows with the label right, the slot wrong
         val reviewOk = HashMap<String, IntArray>()                                 // set -> [ok rows, ok rows now read the same]
+        fun stage(set: String, st: HudhudStages.Stage, label: String) {
+            val m = stages.getOrPut(set) { LinkedHashMap() }.getOrPut(st) { HashMap() }; m[label] = (m[label] ?: 0) + 1
+        }
+        fun slot(set: String, sl: HudhudStages.Slot, label: String) {
+            val m = slots.getOrPut(set) { LinkedHashMap() }.getOrPut(sl) { HashMap() }; m[label] = (m[label] ?: 0) + 1
+        }
         fun rate(series: String, lang: String) = rates.getOrPut(series) { LinkedHashMap() }.getOrPut(lang) { Rate() }
         fun total(series: String): Pair<Int, Int> {
             val m = rates[series] ?: return 0 to 0
@@ -130,11 +138,24 @@ object HudhudBaseline {
         val people: Set<Long> = emptySet(), val goods: Set<Long> = emptySet(), val window: VoiceQuestion.Window? = null,
     )
 
+    private fun slotOf(e: Ent) = when (e) {
+        Ent.SIDE -> HudhudStages.Slot.SIDE; Ent.AMOUNT -> HudhudStages.Slot.AMOUNT; Ent.PERSON -> HudhudStages.Slot.PERSON
+        Ent.PRODUCT -> HudhudStages.Slot.PRODUCT; Ent.DAYS -> HudhudStages.Slot.DAYS
+    }
+
+    /** Report only: the stage of a miss, or (label right) the slots that are wrong, tallied by the row's gold label (never its sentence). */
+    private fun tag(f: Figures, collect: Boolean, set: String, label: String, stage: HudhudStages.Stage?, scored: List<Pair<Ent, Out>>) {
+        if (!collect) return
+        if (stage != null) f.stage(set, stage, label)
+        else HudhudStages.wrongSlots(scored.filter { it.second == Out.WRONG }.map { slotOf(it.first) }).forEach { f.slot(set, it, label) }
+    }
+
     /** HudhudEntityMetricsTest.score, copied: each entity compared alone. */
-    private fun score(f: Figures, set: String, lang: String, got: Hudhud.Ask, accepted: Boolean, x: Expect) {
+    private fun score(f: Figures, set: String, lang: String, got: Hudhud.Ask, accepted: Boolean, x: Expect): List<Pair<Ent, Out>> {
+        val seen = ArrayList<Pair<Ent, Out>>()
         val c = HudhudEntities.of(got)
         fun none() = if (accepted) Out.OTHERWISE else Out.MISSING
-        fun add(e: Ent, o: Out) { f.ent.getOrPut(Triple(set, disp(lang), e)) { IntArray(Out.values().size) }[o.ordinal]++ }
+        fun add(e: Ent, o: Out) { f.ent.getOrPut(Triple(set, disp(lang), e)) { IntArray(Out.values().size) }[o.ordinal]++; seen += e to o }
         if (x.sides.isNotEmpty()) add(Ent.SIDE, when {
             c.sideAsked -> Out.CHOICE
             x.sides.any { it.opposite in c.sides } -> Out.WRONG
@@ -166,6 +187,7 @@ object HudhudBaseline {
                 else -> Out.WRONG
             })
         }
+        return seen
     }
 
     private fun expectWritten(said: String, sides: Set<HudhudEntities.Side>, amount: Double?, window: VoiceQuestion.Window?) = Expect(
@@ -209,12 +231,14 @@ object HudhudBaseline {
                 val k = h.label to (label ?: "(none)")
                 f.heldConfusion[k] = (f.heldConfusion[k] ?: 0) + 1
             }
-            score(f, "heldout", h.lang, got, label == h.label, Expect(
+            val scored = score(f, "heldout", h.lang, got, label == h.label, Expect(
                 sides = setOfNotNull(heldSide[h.label]),
                 amount = if (h.label.startsWith("entry_")) HudhudEntities.digitAmount(said) else null,
                 people = if ("{NAME}" in h.text) (1L..5L).toSet() else emptySet(),
                 goods = if ("{ITEM}" in h.text) (101L..105L).toSet() else emptySet(),
             ))
+            tag(f, collectConfusion, "heldout", h.label,
+                HudhudStages.classify(listOf(h.label), label ?: "(none)", true, { heldSide[it] }, { null }), scored)
         }
         // the owner's lists (no language column)
         for (o in ownerRows) {
@@ -227,7 +251,8 @@ object HudhudBaseline {
                 val k = o.ok.joinToString("|") to shown
                 f.confusion[k] = (f.confusion[k] ?: 0) + 1
             }
-            score(f, o.set, "owner", got, right, expectWritten(o.said, sidesOf(o.ok), null, windowOf(o.ok)))
+            val scored = score(f, o.set, "owner", got, right, expectWritten(o.said, sidesOf(o.ok), null, windowOf(o.ok)))
+            tag(f, collectConfusion, o.set, o.ok.joinToString("|"), HudhudStages.classify(o.ok, shown), scored)
         }
         // the review sets: right = judged OK and still read exactly as held
         for (r in reviewRows) {
@@ -245,12 +270,14 @@ object HudhudBaseline {
                 val k = r.held to shown
                 f.confusion[k] = (f.confusion[k] ?: 0) + 1
             }
-            score(f, r.set, r.lang, got, same, expectWritten(
+            val scored = score(f, r.set, r.lang, got, same, expectWritten(
                 r.said,
                 sides = if (ok) sidesOf(listOf(r.held)) else emptySet(),
                 amount = if (ok && r.held == "Entry") HudhudEntities.digitAmount(r.said) else null,
                 window = if (ok) windowOf(listOf(r.held)) else null,
             ))
+            if (!ok) { if (collectConfusion) f.stage(r.set, HudhudStages.Stage.NO_GOLD, "status " + r.status) }
+            else tag(f, collectConfusion, r.set, r.held, HudhudStages.classify(listOf(r.held), shown, true), scored)
         }
         return f
     }
@@ -311,6 +338,41 @@ object HudhudBaseline {
                 if (a.sum() == 0) "-" else a.joinToString("/")
             }
             println("| $l | $row |")
+        }
+    }
+
+    private fun top5(m: Map<String, Int>) = m.entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+        .take(5).joinToString("; ") { "${it.key.replace("|", "/")} ${it.value}" }
+
+    private fun printStages(f: Figures) {
+        println("### Stage of every miss (report only; labels and counts, never a sentence)")
+        println()
+        println("Stages the gold data can tell apart: HELD = asked back / unknown / none where a reading was expected; KIND_OR_MEANING = another meaning; " +
+            "SAME_FAMILY = same kind, another facet (e.g. Figure:SALES vs Figure:SALES_TODAY); SLOT_SIDE = the other side of the money; SPAN = another named span; " +
+            "NO_GOLD = review row not judged OK (no gold reading); OTHER = no reading. Not separable from today's data (no row stores the cleaned sentence, the turn, the query or the answer text, " +
+            "only the final reading): normalization, dialogue, query contract, formula, renderer.")
+        println()
+        for (s in listOf("heldout", "owner_set", "owner_1000", "review_d", "review_o")) {
+            val series = if (s == "heldout") "heldout strict" else s
+            val (r, t) = f.total(series)
+            val byStage = f.stages[s].orEmpty()
+            println("**$s**: ${t - r} not right of $t; tagged ${byStage.values.sumOf { it.values.sum() }}")
+            println()
+            println("| stage | misses | top 5 gold labels (label n) |")
+            println("|---|---|---|")
+            for (st in HudhudStages.Stage.values()) {
+                val m = byStage[st] ?: continue
+                println("| $st | ${m.values.sum()} | ${top5(m)} |")
+            }
+            println()
+            val sl = f.slots[s].orEmpty()
+            println("Label right but a slot wrong (rows counted right, not in the misses above; a row can have more than one):")
+            println()
+            println("| slot | rows | top 5 gold labels (label n) |")
+            println("|---|---|---|")
+            if (sl.isEmpty()) println("| - | 0 | |")
+            for (k in HudhudStages.Slot.values()) { val m = sl[k] ?: continue; println("| $k | ${m.values.sum()} | ${top5(m)} |") }
+            println()
         }
     }
 
@@ -398,6 +460,8 @@ object HudhudBaseline {
         printEntities(shippedFigures)
         println()
         printConfusion(shippedFigures)
+        println()
+        printStages(shippedFigures)
         println()
         printSpeed(shippedFigures)
         println()
