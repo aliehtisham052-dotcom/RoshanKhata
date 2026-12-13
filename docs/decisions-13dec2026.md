@@ -29,6 +29,22 @@ Only invented names appear in this file.
 | M1-11 | **E5 evidence and a plan change.** The E0 to E3b pilot result (pack e5pack4, sent 10 Dec) is NOT FOUND anywhere written; whether it ran on the laptop is unconfirmed. Reported 10 Dec (run 1fa98303, 5 seeds, dev only): **frozen** e5 + linear head reached meaning 0.8634 against 0.9817 for the hash-feature run; student meaning 0.9509 mean, 0.9420 worst; status false-DONE failed on every seed. Measured 4 Dec: e5-small fine-tune on the laptop CPU at 0.535 s a step (29.9 sentences/s), projected 5.6 min an epoch for 10,000 rows, peak RAM 1013 MB. INT8 SHA-256 12EF2B9318C1B94827145149952100BD918315F79F3C43585340C127C71C0237. **Change:** a frozen e5 is dropped as a teacher, since it scored below the current features. e5 stays a candidate only as a fine-tuned teacher (E3 or E3b), and only if that result beats A0. |
 | M1-12 | Other local branches exist outside this workspace, never pushed: `bc930-933` (795745e, 203ffde), `train-hygiene`, `train-status`, `train-ft`. Whether `bc930-933` equals the applied commits 84e24c8 and d5ce23b is unproven. Nothing from them is redone here until their patches arrive (one-branch-one-chat rule). |
 
+## Owner decisions (14 Dec 2026, about 00:00, in chat, tapped yes)
+
+| ID | Decision |
+|---|---|
+| M1-13 | Marhala 2 starts: tests only and local commits; no engine change, no push. The owner also asked (00:05) that the work go on step by step without stopping, with parallel agents where useful (Sonnet or Opus by task), under the same hard rules. |
+| M1-14 | **H2 pass rule:** macro accuracy at least 95% **and** every kind at least 90%, each with its Wilson 95% interval; false-allow and false-block are reported apart. The sample size per kind is set before the sealed exam is opened. |
+| M1-15 | **Training data order:** first measure on human-written sentences only, then add the Claude-input sentences (D25, D45) and compare; keep whichever is better on the frozen dev slice with no hard-zero regression. |
+| M1-16 | **Fix policy (decision 15):** during development a fault is fixed as soon as it is found (as a class, with its test); after release, field faults are batched weekly. |
+
+## Marhala 2 findings (14 Dec 2026)
+
+| ID | Finding |
+|---|---|
+| M1-17 | Measured with `HudhudBlockedKindTest` (BC-936): **16 of 29** sentences whose kind forbids any account open one today (all 11 meaning questions; 2 business-knowledge, 1 talk and 2 off-book sentences whose words are also customer names). Five false-block controls (plain ledger requests, the polite "kya tum X ka khata dekh sakte ho" included) open the right account. "cash flow kya hota hai" is read as the cash drawer. |
+| M1-18 | The phone budget pack already exists (`PhoneBudgetRun.kt`, `PhoneBudgetActivity`, `docs/phone-pack-02dec2026.md`, 2 Dec) and has never been run on a phone. It reports cold model load, P50/P95/P99, PSS and Java heap, a timeout drill, the longest main-thread gap and a TrafficStats network count. Gaps: no separate "first question after load" line, no native heap, and the network count covers the whole app, not only the text passes. Running it needs the kmp-test APK, so it waits on the owner's separate yes to push. This sandbox has no Android SDK, so Android code compiles only on CI. |
+
 ## Open faults: severity and disposition (Marhala 0 item #41)
 
 | Bug | Severity | Why | Disposition (proposed; owner decides where marked) |
