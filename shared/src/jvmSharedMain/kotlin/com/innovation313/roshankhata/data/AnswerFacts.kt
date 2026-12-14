@@ -2191,7 +2191,13 @@ object AnswerFacts {
         // cannot say whose an invoice is: keep only the invoices whose printed phone is his and nobody else's (HudhudPaperOwner),
         // and say so plainly when none can be told, never showing the other man's invoice, lines or rates as his.
         val twins = if (chosen.size == 1) parties.filter { it.id !in ids && HudhudPaperOwner.nameKey(it.name) in named } else emptyList()
-        val invoices = if (twins.isEmpty()) byName else byName.take(SHARED_NAME_SCAN).filter { s ->
+        val invoices = if (twins.isEmpty()) {
+            // No same-name man in the book, but the other may be deleted or a walk-in (review M2): drop a paper whose phone is
+            // provably another number. Only read when the man keeps a phone, and only as far as the card shows.
+            val mine = chosen.singleOrNull()?.phone
+            if (HudhudPaperOwner.phoneKey(mine) == null) byName
+            else byName.take(SHARED_NAME_SCAN).filter { s -> !HudhudPaperOwner.provablyNotHis(dao.getInvoice(s.id)?.customerPhone, mine) }
+        } else byName.take(SHARED_NAME_SCAN).filter { s ->
             HudhudPaperOwner.ownerOf(dao.getInvoice(s.id)?.customerPhone, chosen.single().phone, twins.map { it.phone }) ==
                 HudhudPaperOwner.Owner.MINE
         }

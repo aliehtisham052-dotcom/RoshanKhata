@@ -771,6 +771,7 @@ object VoiceQuestion {
      * paid", "shayad", "शायद"), denial or debt there is no entry. A sentence with no digits is read whole, as before.
      */
     fun promiseOnly(heard: String): Boolean {
+        if (saysNotReceived(heard)) return true
         val clauses = moneyClauses(heard)
         val withFigure = clauses.filter { c -> c.any { it.isDigit() } }
         if (withFigure.isEmpty()) return notAMove(heard)
@@ -902,7 +903,44 @@ object VoiceQuestion {
 
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
     internal fun notAMove(clause: String): Boolean =
-        saysCondition(clause) || saysFuture(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause)
+        saysCondition(clause) || saysFuture(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause) ||
+            sentADocument(clause)
+
+    /**
+     * Money said NOT to have arrived (14 Dec 2026, the independent review of BC-938, H1): "Kamran sent 500 but I did not receive it",
+     * "he says he transferred 500, not received", "500 bheje par nahi mile". Read over the whole sentence by [promiseOnly]: the claim of
+     * a sending is no entry while the shop says it never came.
+     */
+    fun saysNotReceived(heard: String): Boolean {
+        val t = normalise(Digits.toLatin(heard))
+        return t.isNotEmpty() && saysAny(t, NOT_RECEIVED_PHRASES)
+    }
+
+    private val NOT_RECEIVED_PHRASES = listOf("did not receive", "didn t receive", "didnt receive", "not received", "have not received",
+        "haven t received", "never received", "not yet received", "did not get it", "didn t get it", "not reached", "has not reached",
+        "nahi mile", "nahi mila", "nahi mili", "nahin mile", "nahin mila", "nahi pohanche", "nahi pohancha", "nahi pahunche",
+        "abhi tak nahi aaye", "نہیں ملے", "نہیں ملا", "नहीं मिले", "नहीं मिला")
+
+    /**
+     * A paper sent, not money (the review of BC-938, H2): "I sent Kamran an invoice of 500", "invoice sent to Kamran 500", "Kamran ko
+     * 12000 ki quotation sent ki", "statement bheja". With a verb of sending and a word for a document in the same clause, the figure is
+     * the paper's, so no entry is drafted.
+     */
+    internal fun sentADocument(clause: String): Boolean {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        return w.any { it in SEND_WORDS } && w.any { it in DOCUMENT_WORDS }
+    }
+
+    private val SEND_WORDS: Set<String> by lazy {
+        listOf("sent", "send", "sends", "sending", "transferred", "bheja", "bheji", "bheje", "bhej", "bhejo", "share", "shared", "بھیجا",
+            "بھیجی", "بھیجے", "भेजा", "भेजी", "भेजे").map { normalise(it) }.toSet()
+    }
+
+    private val DOCUMENT_WORDS: Set<String> by lazy {
+        listOf("invoice", "invoices", "bill", "bills", "quotation", "quote", "statement", "message", "msg", "sms", "reminder", "receipt",
+            "whatsapp", "pdf", "challan", "parchi", "ledger", "report", "انوائس", "بل", "رسید", "میسج", "इनवॉइस", "बिल", "रसीद",
+            "मैसेज").map { normalise(it) }.toSet()
+    }
 
     /**
      * Money asked for, not handed over (14 Dec 2026, BC-939): "Tahir ne 500 manga", "Tahir ne 500 maange", "طاہر نے 500 مانگے",
@@ -917,11 +955,15 @@ object VoiceQuestion {
 
     private val REQUEST_SET: Set<String> by lazy {
         listOf("manga", "maanga", "mangay", "mange", "maange", "mangi", "maangi", "mangey", "maangay", "requested",
+            "chahiye", "chahie", "chahye", "chaiye", "chahiyen", "چاہیے", "چاہئے", "चाहिए", "चाहिये",
+            "mangta", "maangta", "mangti", "maangti", "mangte", "maangte", "mangne", "maangne", "mutalba", "talab", "demand", "demanded",
+            "demands", "wants", "needs", "مانگتا", "مانگتی", "مانگتے", "مطالبہ", "मांगता", "माँगता", "मांगती", "माँगती", "मांगते",
             "مانگا", "مانگے", "مانگی", "مانگیں", "माँगा", "मांगा", "माँगे", "मांगे", "माँगी", "मांगी",
             "চাইল", "চেয়েছে", "চাইলো", "minta", "meminta").map { normalise(it) }.toSet()
     }
 
     private val REQUEST_PHRASES = listOf("asked for", "asking for", "asks for", "mang raha", "mang rahi", "mang rahe", "maang raha",
+        "mang rha", "mang rhi", "mang rhe", "asked me for", "asked us for",
         "maang rahe", "mang ke gaya", "مانگ رہا", "मांग रहा", "माँग रहा")
 
     /**

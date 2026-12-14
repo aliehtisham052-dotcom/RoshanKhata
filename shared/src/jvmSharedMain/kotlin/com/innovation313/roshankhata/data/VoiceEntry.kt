@@ -1782,6 +1782,10 @@ object VoiceEntry {
 
     /** The doer marked with ne is someone other than the shop: "Ali ne", "us ne", "usne", "उसने". */
     private fun customerActs(words: List<String>): Boolean {
+        // Asked, and the shop gave (14 Dec 2026, the review of BC-939, H3): "Tahir ne 500 maange to maine de diye", "Tahir ne paise
+        // maange, maine 500 diye". The "ne" belongs to the asking; the shop said it handed the money over itself.
+        if (words.any { it in ASKED_WORDS } && (words.any { it in SHOP_DID } ||
+                words.indices.any { i -> words[i] in WE_DID && words.getOrNull(i + 1) in NE })) return false
         if (words.any { it in THEY_DID }) return true
         // "Ali gave me 750", "Ali kasih saya 500": the shop is the one handed the money (13 Nov 2026, the owner's test
         // read it as "I gave"). English and Indonesian say it with "me" or "us" right after the verb; Bengali and
@@ -1790,7 +1794,16 @@ object VoiceEntry {
         if (words.any { it in TO_US_ANYWHERE }) return true
         // English "to me" / "to us" after a verb of money ("Kamran sent 500 to me", "transferred 500 to us", BC-938): the shop was handed it.
         // Only after an English verb: Roman "to" is "then" and "me" is "in" ("500 diye to me ne ...").
-        if (words.indices.any { i -> words[i] in ENGLISH_MOVED && (i + 1 until words.size).any { k -> words[k] == "to" && words.getOrNull(k + 1) in TO_US } }) return true
+        if (words.indices.any { i -> words[i] in ENGLISH_MOVED && run {
+                var d = i - 1
+                while (d >= 0 && (words[d] in ADVERBS || words[d] in HELPERS || words[d] == "had")) d--
+                // Not when the shop is the doer anywhere before (the review's C2: "I paid Kamran 500 for goods sent to us": "sent to us"
+                // is the goods, the money went from the shop).
+                val shopDid = (d >= 0 && words[d] in SHOP_SELF) || (0 until i).any { k -> words[k] in SHOP_SELF }
+                val to = (i + 1 until words.size).firstOrNull { k -> words[k] == "to" }
+                !shopDid && to != null && words.getOrNull(to + 1) in TO_US &&
+                    (i + 1 until to).all { k -> words[k].any { c -> c.isDigit() } || words[k] in TO_ME_FILLER }
+            } }) return true
         // Bengali's third person of giving ("কামরান 3000 টাকা দিয়েছে", he has given; 9 Dec 2026, BC-893): a man gave the shop, unless the
         // sentence says "I" or "we" ("আমি", "আমরা"). The shop's own giving is the first person ("দিলাম", "দিয়েছি").
         if (words.any { it in BN_HE_GAVE } && words.none { it == "আমি" || it == "আমরা" }) return true
@@ -1887,10 +1900,25 @@ object VoiceEntry {
      */
     private fun nameDoes(words: List<String>): Boolean {
         val v = words.indexOfFirst { it in DOER_FIRST }
-        if (v < 0) return false
+        if (v < 0) return sentByHim(words)
         var d = v - 1
         while (d >= 0 && (words[d] in ADVERBS || words[d] in TIME_WORDS)) d--
         return d >= 0 && doerWord(words[d])
+    }
+
+    private val SENT_VERBS = setOf("sent", "transferred")
+    private val ROMAN_CASE = setOf("ko", "ne", "se", "ka", "ki", "ke")
+    private val NOT_A_SENDER = setOf("be", "been", "being", "was", "were", "is", "are", "get", "got", "to", "payment", "invoice", "bill",
+        "quotation", "statement", "message", "reminder", "money", "amount", "stock", "goods", "cash", "rs", "rupees")
+    private val TO_THE_SHOP = setOf("me", "us", "my", "our", "the", "shop")
+
+    private fun sentByHim(words: List<String>): Boolean {
+        val v = words.indexOfFirst { it in SENT_VERBS }
+        if (v < 0 || words.any { it in ROMAN_CASE }) return false
+        var d = v - 1
+        while (d >= 0 && (words[d] in ADVERBS || words[d] in TIME_WORDS)) d--
+        if (d < 0 || !doerWord(words[d]) || words[d] in NOT_A_SENDER || words[d].any { it.isDigit() }) return false
+        return (v + 1 until words.size).none { k -> words[k] == "to" && words.getOrNull(k + 1) !in TO_THE_SHOP }
     }
 
     private fun doerWord(w: String): Boolean =
@@ -1899,8 +1927,13 @@ object VoiceEntry {
     /** The one-word verbs of [GAVE] and [GOT]. */
     private val MOVED: Set<String> by lazy { (GAVE + GOT).filter { ' ' !in it }.toSet() }
 
+    /** Forms of asking for money ([customerActs]): the asker is not the one who handed it over. */
+    private val ASKED_WORDS = setOf("manga", "maanga", "mange", "maange", "mangay", "mangi", "maangi", "مانگا", "مانگے", "مانگی",
+        "मांगा", "माँगा", "मांगे", "माँगे", "मांगी", "माँगी")
+
     /** English verbs of money moving, for "… to me" ([customerActs], BC-938). */
-    private val ENGLISH_MOVED = setOf("gave", "given", "paid", "sent", "transferred", "lent", "returned", "repaid")
+    private val ENGLISH_MOVED = setOf("gave", "given", "paid", "sent", "transferred", "lent")
+    private val TO_ME_FILLER = setOf("rs", "rupees", "rupee", "pkr", "the", "cash", "online", "money", "payment", "amount", "back", "of")
 
     /** "Me" and "us" as the one handed something, right after the verb. */
     private val TO_US = setOf("me", "us", "saya", "aku", "kami", "kita")

@@ -41,6 +41,17 @@ object HudhudPaperOwner {
         }
     }
 
+    /**
+     * Whether a paper is provably NOT the man's, with no same-name customer in the book (the review of BC-877, M2): the other Ali Raza
+     * may have been deleted, or a walk-in typed with the same name. When the man keeps a phone and the paper prints a different valid
+     * phone, it is not his.
+     */
+    fun provablyNotHis(paperPhone: String?, mine: String?): Boolean {
+        val paper = phoneKey(paperPhone) ?: return false
+        val his = phoneKey(mine) ?: return false
+        return paper != his
+    }
+
     /** The trimmed, lower-cased form a written name is compared in (as the last-invoice card always did). */
     fun nameKey(name: String): String = name.trim().lowercase(java.util.Locale.ROOT)
 }

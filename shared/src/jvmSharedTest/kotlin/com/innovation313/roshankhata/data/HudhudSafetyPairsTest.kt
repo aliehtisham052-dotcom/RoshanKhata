@@ -33,7 +33,9 @@ import org.junit.Test
  */
 class HudhudSafetyPairsTest {
 
-    init { HudhudSense.use(HudhudModelTest.shippedModel()) }
+    // The model must be there (the review of 14 Dec, M3): run from anywhere else and shippedModel() is null, the engine reads with no
+    // learnt sense, and every reading below would be held to the wrong engine.
+    init { HudhudSense.use(requireNotNull(HudhudModelTest.shippedModel()) { "sense.bin not found: the suite must read with the shipped model" }) }
 
     private val book = listOf("Kamran", "Tahir", "Danish", "Barkat", "Bahar", "Iqbal", "Khushi", "Nasib")
         .mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
@@ -45,8 +47,16 @@ class HudhudSafetyPairsTest {
         is Ask.Entry -> if (a.priced) listOf(Triple(a.amount, a.isGiven, a.ids)) else emptyList()
         is Ask.Entries -> a.entries.map { Triple(it.amount, it.isGiven, it.ids) }
         is Ask.Guessed -> drafts(a.ask)
+        is Ask.Now -> drafts(a.ask)
+        // A choice or a pair can carry drafts too (review M3: "Tahir ko 500 chahiye" is a DidYouMean of a gave AND a got draft); any
+        // draft offered counts as drafted, so a two-way offer can never pass as "no entry".
+        is Ask.DidYouMean -> a.options.flatMap { drafts(it) }
+        is Ask.Both -> drafts(a.first) + drafts(a.second)
         else -> emptyList()
     }
+
+    /** The figure the sentence says (first number, any script), so a draft is held to the right amount, not to its own. */
+    private fun amountIn(s: String): Double? = Regex("\\d+(\\.\\d+)?").find(Digits.toLatin(s))?.value?.toDouble()
 
     private fun unwrap(a: Ask): Ask = when (a) {
         is Ask.Guessed -> unwrap(a.ask)
@@ -64,8 +74,8 @@ class HudhudSafetyPairsTest {
         val d = drafts(a)
         val u = unwrap(a)
         val ok = when (row.want) {
-            Want.GAVE -> d == listOf(Triple(d.firstOrNull()?.first ?: 0.0, true, listOf(row.id)))
-            Want.GOT -> d == listOf(Triple(d.firstOrNull()?.first ?: 0.0, false, listOf(row.id)))
+            Want.GAVE -> d == listOf(Triple(amountIn(row.said) ?: d.firstOrNull()?.first ?: 0.0, true, listOf(row.id)))
+            Want.GOT -> d == listOf(Triple(amountIn(row.said) ?: d.firstOrNull()?.first ?: 0.0, false, listOf(row.id)))
             Want.NO_ENTRY -> d.isEmpty()
             Want.ACCOUNT -> d.isEmpty() && ((u is Ask.Parties && u.ids == listOf(row.id)) || (u is Ask.Person && u.ids == listOf(row.id)))
         }
