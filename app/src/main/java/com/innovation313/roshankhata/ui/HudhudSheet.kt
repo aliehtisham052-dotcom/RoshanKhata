@@ -42,6 +42,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.innovation313.roshankhata.PartyDetailActivity
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.Access
+import com.innovation313.roshankhata.data.AnswerGate
 import com.innovation313.roshankhata.data.BalancePrivacy
 import com.innovation313.roshankhata.data.Hudhud
 import com.innovation313.roshankhata.data.HudhudBook
@@ -1067,7 +1068,7 @@ object HudhudSheet {
         /** Whether the shop's words may be taught or confirmed here: the owner (SETTINGS, owner-only), never a helper's read-only copy. */
         @androidx.annotation.WorkerThread
         private fun mayTeachWords(): Boolean =
-            !Access.locked && Access.can(Access.Permission.SETTINGS) && !com.innovation313.roshankhata.data.ViewerMode.isOn(ctx)
+            !Access.locked && AnswerGate.settings() && !com.innovation313.roshankhata.data.ViewerMode.isOn(ctx)
 
         /** The alias row for [card], or hidden when none. */
         private fun showAliasCard(card: com.innovation313.roshankhata.data.HudhudAliasRead.Card?) {
@@ -1095,7 +1096,7 @@ object HudhudSheet {
             btnAliasYes.isEnabled = false
             btnAliasNo.isEnabled = false
             // The owner's session may have ended while the row stood open (Access.expireIfIdle): nothing is written then.
-            if (Access.locked || !Access.can(Access.Permission.SETTINGS)) {
+            if (Access.locked || !AnswerGate.settings()) {
                 showAliasCard(null)
                 return
             }
