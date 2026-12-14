@@ -1109,7 +1109,8 @@ object VoiceQuestion {
         val t = normalise(Digits.toLatin(heard))
         if (saysAny(t, HABIT_MOVES)) return true
         val w = t.split(' ')
-        return w.any { it in BAYAR_BARE } && w.none { it in BAYAR_DONE } && !saysAny(t, BAYAR_DONE_PHRASES)
+        // "Catat …" (write it down) is the owner recording a payment made: its side is [debtNoteUnclear]'s and the reviews' (C6-7, P-8).
+        return w.any { it in BAYAR_BARE } && w.none { it in BAYAR_DONE || it in BAYAR_RECORD } && !saysAny(t, BAYAR_DONE_PHRASES)
     }
 
     /** The present habit of giving, paying or taking, in each script ([paysAsHabit]). */
@@ -1128,6 +1129,8 @@ object VoiceQuestion {
     /** What makes that "bayar" done: "sudah", "telah", "tadi", a past day. */
     private val BAYAR_DONE = setOf("sudah", "udah", "sdh", "telah", "tadi", "barusan", "kemarin", "kemaren", "lalu", "sempat", "pernah")
     private val BAYAR_DONE_PHRASES = listOf("baru saja", "baru aja")
+    /** "Write it down": the payment is being recorded, so it was made ([paysAsHabit]). */
+    private val BAYAR_RECORD = setOf("catat", "catatkan", "mencatat", "dicatat", "tulis", "tuliskan", "menulis", "ditulis")
 
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
     internal fun notAMove(clause: String): Boolean =
