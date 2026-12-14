@@ -19,7 +19,7 @@ import org.junit.Test
  */
 class HudhudScriptNameTest {
 
-    init { HudhudSense.use(HudhudModelTest.shippedModel()) }
+    init { HudhudSense.use(requireNotNull(HudhudModelTest.shippedModel()) { "sense.bin not found" }) }
 
     private val pairs = listOf(
         "Barkat", "Bahar", "Sana", "Shahana", "Jahan", "Janbaz", "Bahadur", "Badruddin", "Rehan", "Rehman",
@@ -38,6 +38,8 @@ class HudhudScriptNameTest {
         is Ask.Person -> a.ids
         is Ask.Guessed -> men(a.ask)
         is Ask.Now -> men(a.ask)
+        // Which man asked (BC-930, merged after this test was written): every man the question offers.
+        is Ask.DidYouMean -> if (a.unsure == Hudhud.Unsure.PERSON) a.men else emptyList()
         else -> emptyList()
     }
 
