@@ -408,10 +408,10 @@ class HudhudCasualNameTest {
         ), names = blessings)
         // "allah ka shukar" is a phrase of the talk itself since 2 Dec 2026 (BC-592, Hudhud.FINE): thanks to God, no Allahyar.
         assertEquals(Ask.Chat(Talk.FINE, salaam = true), readV("salaam, allah ka shukar hai", blessings))
-        // KNOWN GAP (measured 2 Dec 2026, as HEAD): a word no list knows tied by "ka"/"ki" is read as a name asked of
-        // (Hudhud.asksOfSomebody, onlyAName), so the small-talk rule does not apply: "shukriya, insaf ki baat hai" opens
-        // Insafullah. Pinned so a fix shows here; then turn it into the list above.
-        assertEquals(listOf(94L), idsOf(readV("shukriya, insaf ki baat hai", blessings)))
+        // Was a KNOWN GAP (measured 2 Dec 2026): a word no list knows tied by "ka"/"ki" was read as a name asked of, so "shukriya, insaf
+        // ki baat hai" opened Insafullah. Fixed 14 Dec 2026 by the kind gate (Marhala 3, HudhudKind, the owner's O1): "... ki baat hai"
+        // with no ledger word is TALK, read with no book. Turned into the list, as this pin asked.
+        assertEquals(emptyList<Long>(), idsOf(readV("shukriya, insaf ki baat hai", blessings)))
     }
 
     @Test

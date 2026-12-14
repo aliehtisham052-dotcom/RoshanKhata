@@ -13,7 +13,8 @@ import java.lang.reflect.Modifier
  * read that man's book. The book's names are invented words that are also Urdu words (Danish, Barkat, Bahar...), the very
  * collision the root cause describes: understandOne runs the name readers before any kind is decided.
  *
- * A RATCHET, not a wish list. Measured on 13 Dec 2026 (head 27d9f0a): 16 of the 29 blocked sentences open an account.
+ * A RATCHET, not a wish list. Measured on 13 Dec 2026 (head 27d9f0a): 16 of the 29 blocked sentences open an account; on
+ * 14 Dec 2026 the kind gate (HudhudKind, Marhala 3) closed all 16, so [KNOWN_OPEN] is empty.
  * They are listed in [KNOWN_OPEN] with what they read today. The suite then holds three things:
  *   1. no blocked sentence outside [KNOWN_OPEN] carries an id (a new leak fails at once);
  *   2. every [KNOWN_OPEN] sentence still carries one (when the gate fixes it, this fails until it is taken off the list,
@@ -78,25 +79,11 @@ class HudhudBlockedKindTest {
         )
     )
 
-    /** Open today (13 Dec 2026), with the ids each reads. Take a line off when the gate fixes it; never add one. */
-    private val KNOWN_OPEN = mapOf(
-        "danish ka matlab kya hai" to setOf(1L),
-        "barkat ka matlab kya hota hai" to setOf(2L),
-        "rehmat ka kya matlab hai" to setOf(3L),
-        "iqbal ka matlab batao" to setOf(5L),
-        "nasib ka meaning kya hai" to setOf(7L),
-        "insaf kise kehte hain" to setOf(6L),
-        "khushi ka matlab kya hai" to setOf(10L),
-        "bahar ka matlab kya hai" to setOf(4L),
-        "raja ka matlab batao" to setOf(9L),
-        "what does danish mean" to setOf(1L),
-        "دانش کا مطلب کیا ہے" to setOf(1L),
-        "karobar mein barkat kaise hoti hai" to setOf(2L),
-        "insaf se karobar kaise karein" to setOf(6L),
-        "khushi hui baat kar ke" to setOf(10L),
-        "ye sab nasib ki baat hai" to setOf(7L),
-        "iqbal ka shair sunao" to setOf(5L)
-    )
+    /**
+     * Open today, with the ids each reads. Take a line off when the gate fixes it; never add one. 13 Dec 2026: 16 sentences.
+     * 14 Dec 2026 (Marhala 3, the stop-only kind gate, HudhudKind): all 16 fixed — the list is empty and must stay so.
+     */
+    private val KNOWN_OPEN = emptyMap<String, Set<Long>>()
 
     /** Plain ledger requests that MUST still open the named man's account (false-block controls). */
     private val controls = mapOf(
@@ -133,11 +120,22 @@ class HudhudBlockedKindTest {
         assertTrue("False block on a valid request:\n" + wrong.joinToString("\n"), wrong.isEmpty())
     }
 
+    /**
+     * The owner's O1 (14 Dec 2026): the gate stops ledger reads too, not only the name search — "cash flow kya hota hai" read the
+     * drawer with no name in it. No blocked sentence may produce a reading that reads the book (HudhudKind.needs).
+     */
+    @Test fun `no blocked sentence reads the ledger or drafts`() {
+        val forbidden = setOf(HudhudKind.Cap.NAME_SEARCH, HudhudKind.Cap.PRODUCT_SEARCH, HudhudKind.Cap.LEDGER_READ,
+            HudhudKind.Cap.AMOUNT_READ, HudhudKind.Cap.DRAFT)
+        val bad = blocked.values.flatten().mapNotNull { s -> read(s).let { a -> (HudhudKind.needs(a) intersect forbidden).takeIf { it.isNotEmpty() }?.let { "[$s] -> $a needs $it" } } }
+        assertTrue("Blocked sentences that still read the book:\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
     @Test fun `the measured leak count is recorded`() {
-        // The figure reported on 13 Dec 2026: 16 of 29. It may only go down; when it does, update this line with the date.
+        // The figure reported on 13 Dec 2026: 16 of 29; 14 Dec 2026 (Marhala 3, the kind gate): 0 of 29. It may only go down.
         val total = blocked.values.sumOf { it.size }
         val open = blocked.values.flatten().count { ids(read(it)).isNotEmpty() }
         assertEquals(29, total)
-        assertTrue("open $open of $total, above the recorded 16", open <= 16)
+        assertTrue("open $open of $total, above the recorded 0", open <= 0)
     }
 }

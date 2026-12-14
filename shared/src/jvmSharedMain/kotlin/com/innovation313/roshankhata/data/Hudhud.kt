@@ -412,8 +412,11 @@ object Hudhud {
      * What a sentence left uncertain, asked before anything is answered (D15, the owner's decision of 25 Nov 2026; Marhala 1):
      * [SIDE] — which way the money runs, the shop's to get or its to give ("Kitna qarz baqi hai", "Kis ki payment late ho gayi").
      * Only the rules say so ([VoiceQuestion.sideUnsure]); the learnt sense never decides a side the words do not state.
+     * [KIND] (Marhala 3, 14 Dec 2026, [HudhudKind]): what kind of sentence it is could not be told (a question of the book and a
+     * question of meaning or talk at once, or the gate failed): "Hisaab dekhna hai, mashwara chahiye, ya baat kar rahe hain?",
+     * each reading a tap, nothing answered.
      */
-    enum class Unsure { SIDE }
+    enum class Unsure { SIDE, KIND }
 
     /** What a day or a month named outright is asked of ([Ask.OnDays]). */
     enum class DatedOf { SALES, PROFIT, COLLECTED, ACTIVITY, PAID, TOOK }
@@ -602,15 +605,24 @@ object Hudhud {
         goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList()
     ): Pair<String, Ask> {
         var choice: Pair<String, Ask>? = null
-        for (c in candidates) {
-            val ask = understand(c, names, topics, language, goods, before, staff)
+        // The first guess's kind was not a data kind, or was asked back (Marhala 3, contract 1.2 item 3): a later guess may open a
+        // name or the ledger only when a hard rule proves it a data kind; else the first guess's own answer stands.
+        var held: Pair<String, Ask>? = null
+        for ((i, c) in candidates.withIndex()) {
+            val (ask, kd) = gated(c, names, topics, language, goods, before, staff)
+            if (held != null && !kd.hardData && !(kd.data && HudhudKind.provesData(c, names, goods, staff))) continue
+            val asksKind = ask is Ask.DidYouMean && ask.unsure == Unsure.KIND
+            if (i == 0 && (asksKind || (!kd.data && (ask == Ask.Unknown || ask is Ask.DidYouMean)))) {
+                held = c to ask
+                continue
+            }
             if (ask is Ask.DidYouMean || ask is Ask.Guessed) {
                 if (choice == null) choice = c to ask
                 continue
             }
             if (ask != Ask.Unknown) return c to ask
         }
-        return choice ?: ((candidates.firstOrNull() ?: "") to Ask.Unknown)
+        return held ?: choice ?: ((candidates.firstOrNull() ?: "") to Ask.Unknown)
     }
 
     /**
@@ -622,6 +634,71 @@ object Hudhud {
      * answered as [Ask.Guessed], and the card says what it was taken as.
      */
     fun understand(
+        heard: String, names: List<Name>, topics: List<Topic>, language: String? = null,
+        goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList()
+    ): Ask = gated(heard, names, topics, language, goods, before, staff).first
+
+    /**
+     * [understand] behind the kind gate (Marhala 3, 14 Dec 2026, [HudhudKind]; docs/turnframe-state-contract.md section 1): the
+     * kind is decided ONCE, on the whole sentence the owner said, before any reader looks a name up. A data kind (or no rule: today's
+     * path) is read as it always was, then passed through the one admission door ([HudhudKind.admit]) — after [withMan] has put a
+     * plain-word man back, so nothing gets round it. A kind that may not touch the book (a meaning, business knowledge, talk, off the
+     * book, what he can do, about himself) is read with an EMPTY book — no customer, product or staff is handed to any reader — and
+     * admitted against its capabilities: a reading that would still read the ledger is replaced by the kind's fallback. A sentence
+     * that is both, or a gate that failed, is asked back ([Unsure.KIND]), never read. The decision comes back beside the reading.
+     */
+    internal fun gated(
+        heard: String, names: List<Name>, topics: List<Topic>, language: String? = null,
+        goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList()
+    ): Pair<Ask, HudhudKind.KindDecision> {
+        if (tooLong(heard)) return Ask.Unknown to HudhudKind.tooLong()
+        val said = VoiceEntry.withoutApology(heard)
+        val kd = HudhudKind.decide(said, names, goods, staff)
+        if (kd.reasonCode == HudhudKind.Reason.A_GATE_ERROR) return HudhudKind.askKind(emptyList()) to kd
+        if (kd.reasonCode == HudhudKind.Reason.A_MIXED) {
+            // Both a question of the book and of meaning or talk: each a tap, the book's reading only when tapped.
+            val read = understandInternal(said, names, topics, language, goods, before, staff)
+            val inner = (read as? Ask.Guessed)?.ask ?: read
+            return HudhudKind.askKind(listOfNotNull(inner.takeIf { it != Ask.Unknown && it !is Ask.DidYouMean })) to kd
+        }
+        if (!kd.data) {
+            val read = understandInternal(said, emptyList(), topics, language, emptyList(), null, emptyList())
+            return HudhudKind.admit(kd, read) to kd
+        }
+        return HudhudKind.admit(kd, understandInternal(said, names, topics, language, goods, before, staff)) to kd
+    }
+
+    /**
+     * The kind gate's decision for [heard] as [gated] makes it (null: past the length guard), for the readers that come after the
+     * reading and would read the raw sentence again: the chips ([AnswerBook.chipsFor]) and the certainty's sense score.
+     */
+    fun kindOf(heard: String, names: List<Name>, goods: List<Name> = emptyList(), staff: List<Name> = emptyList()): HudhudKind.KindDecision? {
+        if (tooLong(heard)) return null
+        return HudhudKind.decide(VoiceEntry.withoutApology(heard), names, goods, staff)
+    }
+
+    /**
+     * The one offer a blocked turn may carry (the owner's O2, 14 Dec 2026; contract 1.5 note a): when a meaning, business knowledge or
+     * talk sentence held a book name the gate kept from the readers ("danish ka matlab kya hai"), the account those words would have
+     * opened, as a chip ([Ask.Parties]) — opened only when the owner taps it, a turn of its own. Null when nobody was masked.
+     */
+    fun offerOf(heard: String, names: List<Name>, goods: List<Name>, kd: HudhudKind.KindDecision): Ask? {
+        if (kd.maskedNames == 0 || kd.kind !in HudhudKind.OFFER_KINDS || tooLong(heard)) return null
+        val read = runCatching { understandInternal(VoiceEntry.withoutApology(heard), names, emptyList(), null, goods, null) }.getOrNull()
+            ?: return null
+        val ids = HudhudDialogue.peopleOf(read)?.distinct() ?: return null
+        return Ask.Parties(ids)
+    }
+
+    /** Whether a said word (normalised) is one of [names] by the name search's own rule ([knownName]): the kind gate's look. */
+    internal fun bookWord(w: String, names: List<Name>): Boolean = names.isNotEmpty() && knownName(w, asRead(names))
+
+    /**
+     * The reading with no kind decided (Marhala 3): the engine's own parts read with it — a part of a sentence held out ([readsInOrder]),
+     * a name stood in ([conceptNamed]), and the talk's fragments (a name given to "whose?", a correction's name; [HudhudDialogue]).
+     * A fragment decided afresh would be asked back on every bare name; the turn's kind was decided once, by [gated].
+     */
+    internal fun understandInternal(
         heard: String, names: List<Name>, topics: List<Topic>, language: String? = null,
         goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList()
     ): Ask {
@@ -687,7 +764,7 @@ object Hudhud {
         // takes the word for its concept.
         conceptNamed(clean, names, n, topics, language, goods, before, staff)?.let { return it }
         // The same word straight after a superlative ("sab se awal kaun hai", BC-779): the concept, read as a book without that man reads it.
-        framedConcept(clean, n)?.let { held -> return understand(heard, names.filter { it.id !in held }, topics, language, goods, before, staff) }
+        framedConcept(clean, n)?.let { held -> return understandInternal(heard, names.filter { it.id !in held }, topics, language, goods, before, staff) }
         // A write Hudhud never makes, said as a statement or an order (7 Dec 2026, BC-800..BC-805): stock that came in, a stock
         // count or reminder, a shop expense, a rate change, an account to delete — understood and told where, before any reader
         // takes a word of it for a customer, a product's figure or an entry.
@@ -696,7 +773,7 @@ object Hudhud {
         shapeAsked(clean, n, g)?.let { return it }
         ranksOrCounts(clean, n, g)?.let { return it }
         waveTwo(clean, n, g, before)?.let { return it }
-        staffPayOtherHalf(clean, n, st)?.let { return understand(it, names, topics, language, goods, before, staff) }
+        staffPayOtherHalf(clean, n, st)?.let { return understandInternal(it, names, topics, language, goods, before, staff) }
         staffPayStatement(clean, n, st)?.let { return it }
         val plain = readAll(heard, clean, n, topics, language, g, before, st)
         val read = sideAsked(clean, byWholeName(clean, plain, n, topics, language, g, before, st) ?: plain)
@@ -3919,7 +3996,7 @@ object Hudhud {
             val text = withStandIn(raw, flat, from, a, b, token) + if (asks) " ?" else ""
             val idSet = ids.toSet()
             val renamed = names.map { if (it.id in idSet) it.copy(name = token) else it }
-            val read = understand(text, renamed, topics, language, goods, before, staff)
+            val read = understandInternal(text, renamed, topics, language, goods, before, staff)
             // "X par" is his account as "X ka" is (BC-867: "اصغر علی پر کتنی رقم ہے", "اکبر پہ کتنے پیسے ہیں").
             val linked = flat.getOrNull(b).let { it in LINK_AFTER || (it in ON_A_NAME && onKeepsName(flat, a, b, w)) } ||
                 flat.getOrNull(a - 1) in LINK_BEFORE

@@ -67,7 +67,7 @@ object HudhudDialogue {
         val taken = (asked as? Hudhud.Ask.Guessed)?.ask ?: asked
         if (taken is Hudhud.Ask.Voice || taken is Hudhud.Ask.Look || taken is Hudhud.Ask.LookDone) return s.copy(at = now)
         if (ends(taken)) return State(s.book, s.who, now)
-        if (reverent) return s.copy(at = now, pending = null)
+        if (reverent || detour(taken)) return s.copy(at = now, pending = null)
         return s.copy(
             at = now,
             about = if (carries(taken, reverent)) taken else s.about,
@@ -86,6 +86,18 @@ object HudhudDialogue {
             taken !is Hudhud.Ask.NeedName && taken !is Hudhud.Ask.Voice && taken !is Hudhud.Ask.NeedGoods &&
             taken !is Hudhud.Ask.CallMe && taken !is Hudhud.Ask.Look && taken !is Hudhud.Ask.LookDone &&
             taken !is Hudhud.Ask.SpanLimit
+
+    /**
+     * A detour (Marhala 3, the owner's O5, 14 Dec 2026; contract rule S3): a meaning, business knowledge, what he can do, a help page,
+     * small talk, about himself or the app, a question off the book — the shop's talk goes on from where it was, as after a matter of
+     * faith: "Danish ka balance?" — "barkat ka matlab?" — "aur us ka number?" is still Danish's number. The question back is dropped.
+     */
+    internal fun detour(a: Hudhud.Ask): Boolean = when (a) {
+        is Hudhud.Ask.Knowledge, Hudhud.Ask.Abilities, is Hudhud.Ask.Help, is Hudhud.Ask.About, is Hudhud.Ask.OffTopic,
+        Hudhud.Ask.NoHistory -> true
+        is Hudhud.Ask.Chat -> !ends(a)
+        else -> false
+    }
 
     /** A greeting or a goodbye: the talk before is over. */
     private fun ends(a: Hudhud.Ask): Boolean =
@@ -240,7 +252,7 @@ object HudhudDialogue {
             return null
         }
         // Marked: the rest read on its own, from the talk. A bare name or product puts itself in the last question's place.
-        val read = Hudhud.understand(rest.joinToString(" "), names, topics, language, goods, s.about, staff)
+        val read = Hudhud.understandInternal(rest.joinToString(" "), names, topics, language, goods, s.about, staff)
         val inner = (read as? Hudhud.Ask.Guessed)?.ask ?: read
         if (people != null && onlyName(rest, names, language)) {
             peopleOf(inner)?.let { return withPeople(last, it) }
@@ -261,7 +273,7 @@ object HudhudDialogue {
         heard: String, p: Hudhud.Ask, names: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String?,
         goods: List<Hudhud.Name>, staff: List<Hudhud.Name>
     ): Hudhud.Ask? {
-        val read = Hudhud.understand(heard, names, topics, language, goods, null, staff)
+        val read = Hudhud.understandInternal(heard, names, topics, language, goods, null, staff)
         if (p is Hudhud.Ask.NeedGoods) {
             return (read as? Hudhud.Ask.Goods)?.takeIf { it.facet == Hudhud.GoodsFacet.OVERVIEW && it.window == null && it.ids.isNotEmpty() }
                 ?.let { Hudhud.Ask.Goods(it.ids, p.facet) }
@@ -292,7 +304,7 @@ object HudhudDialogue {
         val local = words(text)
         val byWords = if (local.isEmpty()) emptyList() else names.filter { n -> local.all { it in words(n.name) } }.map { it.id }
         if (byWords.isNotEmpty()) return byWords
-        val read = Hudhud.understand(text, names, emptyList(), language, emptyList(), null)
+        val read = Hudhud.understandInternal(text, names, emptyList(), language, emptyList(), null)
         return peopleOf((read as? Hudhud.Ask.Guessed)?.ask ?: read).orEmpty()
     }
 
@@ -300,7 +312,7 @@ object HudhudDialogue {
         val local = words(text)
         val byWords = if (local.isEmpty()) emptyList() else goods.filter { n -> local.all { it in words(n.name) } }.map { it.id }
         if (byWords.isNotEmpty()) return byWords
-        val read = Hudhud.understand(text, emptyList(), emptyList(), language, goods, null)
+        val read = Hudhud.understandInternal(text, emptyList(), emptyList(), language, goods, null)
         return ((read as? Hudhud.Ask.Guessed)?.ask ?: read).let { goodsOf(it) }.orEmpty()
     }
 

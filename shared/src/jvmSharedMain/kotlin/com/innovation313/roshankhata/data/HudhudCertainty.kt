@@ -57,7 +57,9 @@ object HudhudCertainty {
         levels[Part.SIDE] = sideOf(heard, ask, inner, language)
         levels[Part.LANGUAGE] = if (language.isNullOrBlank()) Level.DEFAULT else Level.SURE
         val score = if (withSense) {
-            runCatching { Hudhud.bySense(heard, names, topics, language, goods)?.second }.getOrNull()
+            // The kind gate (Marhala 3): a sentence of a kind that may not open a name is scored with no name of the book either.
+            val open = Hudhud.kindOf(heard, names, goods)?.data != false
+            runCatching { Hudhud.bySense(heard, if (open) names else emptyList(), topics, language, if (open) goods else emptyList())?.second }.getOrNull()
         } else null
         return Vector(levels, score, language)
     }
