@@ -195,3 +195,80 @@ N03-nbest-greeting		salaam || Tahir ka balance	ask=Salaam about=-
 N03-nbest-greeting		aur number?	ask=NeedName people=-
 N04-nbest-side		Kamran ke khate mein 700 likho || Salman ko 700 diye	entry=700:?:Kamran
 N04-nbest-side		liye || lie	entry=700:GOT:Kamran
+#
+# ---- the independent review of Marhala 6 (14 Dec 2026, BC-1031..BC-1036): invented names and amounts only
+# BC-1031: Roman Urdu's "he" is "hai", never the English pronoun; an English "he" never makes a question of the whole shop one man's
+V01-he-hai		Kamran ka balance	ask=Parties people=Kamran
+V01-he-hai		kul udhaar kitna he	people=- entry=-	"he" = hai: the money to collect, not Kamran's
+V02-he-cash		Kamran ka balance	ask=Parties people=Kamran
+V02-he-cash		cash kitna he	people=- entry=-
+V03-he-count		Kamran ka balance	ask=Parties people=Kamran
+V03-he-count		kitne gahak he	people=- entry=-
+V04-he-who		Kamran ka balance	ask=Parties people=Kamran
+V04-he-who		sab se bara udhaar kis ka he	people=- entry=-
+V05-he-bank		Kamran ka balance	ask=Parties people=Kamran
+V05-he-bank		bank mein kitna he	people=- entry=-
+V06-he-supplier		Kamran ka balance	ask=Parties people=Kamran
+V06-he-supplier		supplier ko kitna dena he	people=- entry=-
+V07-he-english	lang=en	what is Kamran's balance	ask=Parties people=Kamran
+V07-he-english	lang=en	how much did he pay last week	people=Kamran	the English pronoun is still the talk's man
+V08-ilawa		Kamran ne is mahine kitna diya	ask=Moved people=Kamran
+V08-ilawa		us ke ilawa kis kis ne diya	people=- entry=-	"us ke ilawa": besides him, no man
+# BC-1032: a spoken correction whose case word runs against the entry's way asks which way, for the new man; it drafts nothing
+V09-nahi-se		Iqbal ko 500 diye	entry=500:GAVE:Iqbal
+V09-nahi-se		nahi, Tahir se	unsure=SIDE entry=500:?:Tahir	"se" against GAVE: asked, never 500 GAVE Tahir
+V10-nahi-ne		Iqbal ko 500 diye	entry=500:GAVE:Iqbal
+V10-nahi-ne		nahi, Iqbal ne	unsure=SIDE entry=500:?:Iqbal
+V11-got-ko		Iqbal se 2000 mile	entry=2000:GOT:Iqbal
+V11-got-ko		nahi, Tahir ko	unsure=SIDE entry=2000:?:Tahir
+V12-got-se		Iqbal se 2000 mile	entry=2000:GOT:Iqbal
+V12-got-se		nahi, Tahir se	entry=2000:GOT:Tahir	the case word agrees: only the man changes (as C07)
+V13-which-se		Saleem ko 500 diye	unsure=PERSON
+V13-which-se		Raza se	unsure=SIDE entry=500:?:Saleem_Raza	"se" against the entry asked: which way, for him
+V14-which-ko		Saleem ko 500 diye	unsure=PERSON
+V14-which-ko		Raza ko	entry=500:GAVE:Saleem_Raza	the case word agrees: his entry
+V15-nahi-butt		Saleem ko 500 diye	unsure=PERSON
+V15-nahi-butt		nahi Butt	entry=500:GAVE:Saleem_Butt	"nahi" in front of the man's name is the answer's own
+V16-two-saleems		Iqbal ko 500 diye	entry=500:GAVE:Iqbal
+V16-two-saleems		nahi, Saleem ko	unsure=PERSON entry=-	two men fit: which one, nothing drafted
+V16-two-saleems		Butt	entry=500:GAVE:Saleem_Butt	the question asked back is answered
+# BC-1033: a read-only follow-up takes its way from the case word said
+V17-and-ko		Kamran ne is mahine kitna diya	ask=Moved people=Kamran has=got=true
+V17-and-ko		aur Faisal ko?	ask=Moved people=Faisal has=got=false	what the shop gave Faisal
+V18-and-se		Kamran ko is mahine kitna diya	ask=Moved people=Kamran has=got=false
+V18-and-se		aur Faisal se?	ask=Moved people=Faisal has=got=true
+V19-and-ne		Kamran ko is mahine kitna diya	ask=Moved people=Kamran has=got=false
+V19-and-ne		aur Faisal ne?	ask=Moved people=Faisal has=got=true
+V20-nahi-ko		Kamran ne is mahine kitna diya	ask=Moved people=Kamran has=got=true
+V20-nahi-ko		nahi, Kamran ko	ask=Moved people=Kamran has=got=false	a correction of the way alone
+V21-and-ka		Kamran ne is mahine kitna diya	ask=Moved people=Kamran has=got=true
+V21-and-ka		aur Faisal ka?	ask=Moved people=Faisal has=got=true	no case word of a way: the way kept
+V22-en-to	lang=en	how much did Kamran pay this month	ask=Moved has=got=true
+V22-en-to	lang=en	and to Faisal?	people=Faisal not=got=true
+V23-ur-ko		کامران نے اس مہینے کتنا دیا	ask=Moved has=got=true
+V23-ur-ko		اور فیصل کو؟	people=Faisal not=got=true
+V24-hi-ko		कामरान ने इस महीने कितना दिया	ask=Moved has=got=true
+V24-hi-ko		और फैसल को?	people=Faisal not=got=true
+# BC-1034: only a question of the shop moves the talk's clock; a change to his voice or the look, a detour, never
+V25-stale-voice		Kamran ke khate mein 700 likho	entry=700:?:Kamran
+V25-stale-voice	+9m	dobara bolo	entry=-
+V25-stale-voice	+9m	dobara bolo	entry=-
+V25-stale-voice		diye	entry=-	eighteen minutes after the question: stale, nothing drafted
+V26-look-drops		Kamran ke khate mein 700 likho	entry=700:?:Kamran
+V26-look-drops		dark mode kar do	entry=-
+V26-look-drops		liye	entry=-	a change to the look drops the question back
+V27-voice-keeps		Kamran ke khate mein 700 likho	entry=700:?:Kamran
+V27-voice-keeps	+2m	dobara bolo	entry=-
+V27-voice-keeps		liye	entry=700:GOT:Kamran	a question asked again a moment ago is still answered
+V28-detour-ages		Kamran ka balance	ask=Parties people=Kamran
+V28-detour-ages	+9m	udhaar ka matlab kya hai	entry=-
+V28-detour-ages	+9m	usne is mahine kitna diya	people=-	the man does not outlive ten minutes of detours
+# BC-1035: "got it" is no answer to "diye ya liye?", nor a question asked back
+V29-got-it	lang=en	Kamran 700	entry=700:?:Kamran
+V29-got-it	lang=en	got it	entry=-
+V30-mila-q		Kamran ke khate mein 700 likho	entry=700:?:Kamran
+V30-mila-q		mila?	entry=-	a question, not "I got it"
+V31-diya-q		Kamran ke khate mein 700 likho	entry=700:?:Kamran
+V31-diya-q		diya?	entry=-
+V32-mila		Kamran ke khate mein 700 likho	entry=700:?:Kamran
+V32-mila		mila	entry=700:GOT:Kamran	said as an answer, it still answers
