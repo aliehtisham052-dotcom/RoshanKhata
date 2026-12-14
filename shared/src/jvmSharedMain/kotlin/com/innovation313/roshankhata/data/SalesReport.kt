@@ -455,7 +455,7 @@ class SalesReport(
             // The same expenses Insights' profit takes (Profit.between): the cashbook's, and the staff's pay, which lives in
             // its own table (reports-agree, 24 Nov 2026: the net here ignored it and read higher than Insights' by that pay).
             val expenses = dao.cashbookExpensesBetween(from - 1, to - 1) + dao.staffPaidBetween(from - 1, to - 1)
-            val returns = dao.returnsBetween(from, to).filter { it.status == SaleStatus.DONE }.sumOf { it.total }
+            val returns = dao.countedReturnsBetween(from, to).filter { it.status == SaleStatus.DONE }.sumOf { it.total }
             // Dead stock: on the shelf, and not sold over the counter or the khata in DEAD_DAYS.
             val since = to - DEAD_DAYS * 24L * 60 * 60 * 1000
             val recent = dao.productsSoldSince(since).toSet()

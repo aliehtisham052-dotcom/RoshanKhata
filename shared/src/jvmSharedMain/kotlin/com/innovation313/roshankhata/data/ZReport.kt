@@ -59,7 +59,7 @@ data class ZReport(
 
     companion object {
         suspend fun compute(dao: KhataDao, from: Long, to: Long): ZReport {
-            val sales = dao.salesBetween(from, to)
+            val sales = dao.countedSalesBetween(from, to)
             val done = sales.filter { it.status == SaleStatus.DONE }
             val voided = sales.filter { it.status == SaleStatus.VOID }
             val byMethod = LinkedHashMap<String, Double>()
@@ -77,7 +77,7 @@ data class ZReport(
                     if (c == null) costKnown = false else cost += c * i.quantity
                 }
             }
-            val returns = dao.returnsBetween(from, to)
+            val returns = dao.countedReturnsBetween(from, to)
             val doneReturns = returns.filter { it.status == SaleStatus.DONE }
             val refunds = LinkedHashMap<String, Double>()
             for (r in doneReturns) if (r.refundAmount > 0.0) refunds[r.refundMethod] = (refunds[r.refundMethod] ?: 0.0) + r.refundAmount

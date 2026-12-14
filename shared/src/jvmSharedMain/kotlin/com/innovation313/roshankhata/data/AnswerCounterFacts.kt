@@ -205,7 +205,7 @@ internal object AnswerCounterFacts {
         if (!reports()) return ownerOnly(c, title)
         val open = ScreenId.DAY_BOOK
         val (from, to) = Hudhud.span(w, c.now())
-        if (dao.salesBetween(from, to).size > MAX_TICKETS) return tooMany(c, title, open)
+        if (dao.countedSalesBetween(from, to).size > MAX_TICKETS) return tooMany(c, title, open)
         val z = ZReport.compute(dao, from, to)
         if (z.saleCount == 0) return none(c, title, open)
         val bills = line(c, W.hudhud_l_bills, n(z.saleCount))

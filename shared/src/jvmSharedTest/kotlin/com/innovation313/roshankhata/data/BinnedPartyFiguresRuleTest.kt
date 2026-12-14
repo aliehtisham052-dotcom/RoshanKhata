@@ -100,4 +100,81 @@ class BinnedPartyFiguresRuleTest {
             assertTrue("$name: goods that left are not taken back by the bin (M45)", !binClause.containsMatchIn(q.getValue(name)))
         }
     }
+
+    // ---- BC-1041 (14 Dec 2026, money): the counter's tickets and returns, the sibling BC-981 left out. A ticket of a customer
+    // binned in the same sync race stayed in the ticket count, the payments, the cashiers' figures and the shift's drawer
+    // while BC-981 took its khata row out of the sales total: the Z report's ticket count and payments came from
+    // salesBetween and its "Sales" from salesTotalBetween, so one report disagreed with itself by the ticket. A walk-in's
+    // ticket has no customer (partyId NULL), so the clause must keep NULL in: `partyId NOT IN (...)` alone is NULL for it
+    // in SQL, and would drop every walk-in sale.
+
+    private val readsTickets = Regex("""\b(FROM|JOIN) (sales|sale_returns)\b""")
+    private val ticketBin = Regex("""\((\w+\.)?partyId IS NULL OR (\w+\.)?partyId NOT IN \(SELECT id FROM parties WHERE isDeleted = 1\)\)""")
+    private val anyBinNotIn = Regex("""partyId NOT IN \(SELECT id FROM parties WHERE isDeleted = 1\)""")
+
+    /** Figures over the counter's own tables (the Z report, the sales report, the shift, Hudhud's counter answers). */
+    private val ticketFigures = listOf(
+        "countedSalesBetween", "countedReturnsBetween", "biggestSalesBetween", "salesByCashierBetween", "doneSaleCount",
+        "roundOffBetween", "voidedSalesBetween", "voidedReturnsBetween", "returnsWhyBetween", "returnedGoodsBetween",
+        "soldLinesBetween", "returnedLinesBetween", "cashTakenBy", "cashRefundedBy", "salesTotalByUser", "salesCountByUser"
+    )
+
+    /** Queries over sales / sale_returns that rightly count a binned customer's tickets, by reason. */
+    private val ticketExempt = mapOf(
+        // one ticket's, one return's or one customer's own rows (postedTicketsOf is the guard that keeps him out of the bin)
+        "postedTicketsOf" to "own", "getSale" to "own", "getReturn" to "own", "liveReturnsOfSale" to "own",
+        "returnedOfSale" to "own", "returnedTotalOfSale" to "own", "returnsOfSale" to "own", "doneSaleFromHeld" to "own",
+        // the counter's LISTS: a printed ticket stays findable, to open, reprint, return or void (no sum is read off them)
+        "observeSales" to "list", "observeRecentSales" to "list", "salesBetween" to "list", "newestSaleId" to "list",
+        "observeReturns" to "list", "observeRecentReturns" to "list", "returnsBetween" to "list",
+        // parked tickets: nothing posted yet
+        "observeHeldSales" to "held", "observeHeldCount" to "held", "heldSalesOnce" to "held",
+        // the book's housekeeping: numbering, backup, sync, the bin's own view, which row a ticket or return owns
+        "highestSaleNumber" to "book", "highestReturnNumber" to "book", "allSalesForBackup" to "book",
+        "salesPageForBackup" to "book", "allReturnsForBackup" to "book", "saleUids" to "book", "returnUids" to "book",
+        "saleNumberUsed" to "book", "returnNumberUsed" to "book", "observeDeletedCash" to "book", "entryOwner" to "book",
+        "cashOwner" to "book", "cashbookCashBy" to "book",
+        // walk-in tickets only (no customer, so never a binned one)
+        "walkInSalesRegister" to "walkin", "walkInSalesAdjustments" to "walkin", "walkInSoldLinesBetween" to "walkin",
+        "walkInReturnedLinesBetween" to "walkin", "walkInSoldPerProduct" to "walkin", "walkInReturnedPerProduct" to "walkin",
+        "walkInSoldPerProductUnit" to "walkin", "walkInReturnedPerProductUnit" to "walkin"
+    )
+
+    @Test fun `every figure over the counter's tickets leaves a customer in the bin out and keeps every walk-in`() {
+        val q = queries(dao())
+        for (name in ticketFigures) {
+            val sql = q[name] ?: error("no @Query for $name")
+            assertTrue("$name reads sales or sale_returns", readsTickets.containsMatchIn(sql))
+            assertTrue("$name must ask the customer's bin flag, keeping a walk-in (partyId IS NULL OR ...): $sql", ticketBin.containsMatchIn(sql))
+            assertEquals("$name: every bin clause keeps partyId NULL (a walk-in) in: $sql",
+                anyBinNotIn.findAll(sql).count(), ticketBin.findAll(sql).count())
+        }
+    }
+
+    @Test fun `a query over sales or sale_returns asks the bin flag or is named with its reason`() {
+        val q = queries(dao())
+        val unnamed = q.filter { (name, sql) ->
+            readsTickets.containsMatchIn(sql) && Regex("""^\s*(SELECT|WITH)\b""", RegexOption.IGNORE_CASE).containsMatchIn(sql) &&
+                !binClause.containsMatchIn(sql) && !ticketBin.containsMatchIn(sql) && name !in ticketExempt && name !in exempt
+        }.keys
+        assertEquals("queries over sales/sale_returns that neither ask the bin flag nor are named in the exemptions", emptySet<String>(), unnamed)
+        assertEquals(emptySet<String>(), ticketFigures.toSet() intersect ticketExempt.keys)
+        assertEquals("exemptions with no such query", emptySet<String>(), ticketExempt.keys - q.keys)
+        // A walk-in exemption reads walk-in tickets only.
+        for ((name, why) in ticketExempt) if (why == "walkin") {
+            assertTrue("$name: walk-in tickets only", Regex("""\b(partyId|ledgerEntryId) IS NULL\b""").containsMatchIn(q.getValue(name)))
+        }
+    }
+
+    @Test fun `a figure reads the counted tickets, never the counter's list`() {
+        val rel = "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data"
+        val dir = generateSequence(File(".").absoluteFile) { it.parentFile }.map { File(it, rel) }.first { it.isDirectory }
+        for (file in listOf("ZReport.kt", "SalesReport.kt", "AnswerFacts.kt", "AnswerCounterFacts.kt", "Shift.kt", "AnswerBook.kt")) {
+            val src = File(dir, file).readText()
+            assertTrue("$file reads salesBetween/returnsBetween (the list, with a binned customer's tickets) for a figure",
+                !Regex("""\.(salesBetween|returnsBetween)\(""").containsMatchIn(src))
+        }
+        val z = File(dir, "ZReport.kt").readText()
+        assertTrue(z.contains("dao.countedSalesBetween(from, to)") && z.contains("dao.countedReturnsBetween(from, to)"))
+    }
 }

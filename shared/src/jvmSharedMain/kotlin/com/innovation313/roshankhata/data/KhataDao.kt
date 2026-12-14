@@ -4201,6 +4201,10 @@ interface KhataDao {
     )
     fun observeRecentSales(limit: Int): Flow<List<SaleSummary>>
 
+    /**
+     * Every ticket of a span, done and voided, newest first: the counter's ticket LIST (a binned customer's ticket stays
+     * findable, to open, reprint or void). A figure reads [countedSalesBetween] (BC-1041).
+     */
     @Query(
         """
         SELECT s.id, s.saleNumber, s.customerName, s.timestamp, s.grandTotal, s.paidTotal, s.status,
@@ -4211,6 +4215,23 @@ interface KhataDao {
     )
     suspend fun salesBetween(from: Long, to: Long): List<SaleSummary>
 
+    /**
+     * The tickets a span's figures count (the Z report, Hudhud's tickets): [salesBetween] less a customer in the recycle
+     * bin (BC-1041, 14 Dec 2026). BC-981 took his live khata rows out of the sales total, while the Z report took its
+     * ticket count, payments and on-account from here and its sales from [salesTotalBetween]: one report, two figures.
+     * A walk-in's ticket (no customer) always counts.
+     */
+    @Query(
+        """
+        SELECT s.id, s.saleNumber, s.customerName, s.timestamp, s.grandTotal, s.paidTotal, s.status,
+               (SELECT COUNT(*) FROM sale_items i WHERE i.saleId = s.id AND i.isDeleted = 0) AS itemCount
+        FROM sales s WHERE s.isDeleted = 0 AND s.status != 'held' AND s.timestamp >= :from AND s.timestamp < :to
+          AND (s.partyId IS NULL OR s.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
+        ORDER BY s.timestamp DESC, s.id DESC
+        """
+    )
+    suspend fun countedSalesBetween(from: Long, to: Long): List<SaleSummary>
+
     // ---- Hudhud's reads of the counter's books (15 Nov 2026, the catalog's counter group). Read only, a short span at a time
     // (lesson 70): every list is cut at its own limit and the sums are one aggregate each.
 
@@ -4220,6 +4241,7 @@ interface KhataDao {
         SELECT s.id, s.saleNumber, s.customerName, s.timestamp, s.grandTotal, s.paidTotal, s.status,
                (SELECT COUNT(*) FROM sale_items i WHERE i.saleId = s.id AND i.isDeleted = 0) AS itemCount
         FROM sales s WHERE s.isDeleted = 0 AND s.status = 'done' AND s.timestamp >= :from AND s.timestamp < :to
+          AND (s.partyId IS NULL OR s.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
         ORDER BY s.grandTotal DESC, s.id DESC LIMIT :limit
         """
     )
@@ -4232,7 +4254,8 @@ interface KhataDao {
     /** What each cashier rang up over a span: the tickets and their total (a null name is the owner). */
     @Query(
         "SELECT createdBy AS cashier, COUNT(*) AS tickets, COALESCE(SUM(grandTotal), 0) AS total FROM sales " +
-        "WHERE isDeleted = 0 AND status = 'done' AND timestamp >= :from AND timestamp < :to GROUP BY createdBy ORDER BY total DESC"
+        "WHERE isDeleted = 0 AND status = 'done' AND timestamp >= :from AND timestamp < :to " +
+        "AND (partyId IS NULL OR partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1)) GROUP BY createdBy ORDER BY total DESC"
     )
     suspend fun salesByCashierBetween(from: Long, to: Long): List<CashierTotal>
 
@@ -4244,7 +4267,7 @@ interface KhataDao {
                (SELECT a.user FROM audit_log a WHERE a.action = 'sale_voided' AND a.refTable = 'sales' AND a.refId = s.id
                 ORDER BY a.id DESC LIMIT 1) AS voidedBy,
                0 AS isReturn
-        FROM sales s WHERE s.isDeleted = 0 AND s.status = 'void'
+        FROM sales s WHERE s.isDeleted = 0 AND s.status = 'void' AND (s.partyId IS NULL OR s.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
           AND COALESCE(s.voidedAt, s.timestamp) >= :from AND COALESCE(s.voidedAt, s.timestamp) < :to
         ORDER BY whenAt DESC, s.id DESC LIMIT :limit
         """
@@ -4259,7 +4282,7 @@ interface KhataDao {
                (SELECT a.user FROM audit_log a WHERE a.action = 'return_voided' AND a.refTable = 'sale_returns' AND a.refId = r.id
                 ORDER BY a.id DESC LIMIT 1) AS voidedBy,
                1 AS isReturn
-        FROM sale_returns r WHERE r.isDeleted = 0 AND r.status = 'void'
+        FROM sale_returns r WHERE r.isDeleted = 0 AND r.status = 'void' AND (r.partyId IS NULL OR r.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
           AND COALESCE(r.voidedAt, r.timestamp) >= :from AND COALESCE(r.voidedAt, r.timestamp) < :to
         ORDER BY whenAt DESC, r.id DESC LIMIT :limit
         """
@@ -4272,6 +4295,7 @@ interface KhataDao {
         SELECT r.id AS id, r.returnNumber AS docNumber, r.customerName AS customerName, r.timestamp AS whenAt, r.total AS amount,
                r.refundMethod AS refundMethod, r.refundAmount AS refundAmount, r.reason AS reason, r.note AS note, r.createdBy AS rungBy
         FROM sale_returns r WHERE r.isDeleted = 0 AND r.status = 'done' AND r.timestamp >= :from AND r.timestamp < :to
+          AND (r.partyId IS NULL OR r.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
         ORDER BY r.timestamp DESC, r.id DESC LIMIT :limit
         """
     )
@@ -4283,6 +4307,7 @@ interface KhataDao {
         SELECT i.itemName AS itemName, i.quantity AS quantity, i.unit AS unit, i.rate AS rate
         FROM sale_return_items i JOIN sale_returns r ON r.id = i.returnId
         WHERE i.isDeleted = 0 AND r.isDeleted = 0 AND r.status = 'done' AND r.timestamp >= :from AND r.timestamp < :to
+          AND (r.partyId IS NULL OR r.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
         LIMIT :limit
         """
     )
@@ -4297,7 +4322,8 @@ interface KhataDao {
     suspend fun pointRowsBetween(from: Long, to: Long, limit: Int): List<PointRow>
 
     /** The round-off the finished tickets of a span carried (down is negative), as the day report's tickets add up. */
-    @Query("SELECT COALESCE(SUM(roundOff), 0) FROM sales WHERE isDeleted = 0 AND status = 'done' AND timestamp >= :from AND timestamp < :to")
+    @Query("SELECT COALESCE(SUM(roundOff), 0) FROM sales WHERE isDeleted = 0 AND status = 'done' AND timestamp >= :from AND timestamp < :to " +
+           "AND (partyId IS NULL OR partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))")
     suspend fun roundOffBetween(from: Long, to: Long): Double
 
     /** The rows of the newest stock count: every difference the count wrote, all with its one moment. */
@@ -4336,8 +4362,9 @@ interface KhataDao {
     )
     suspend fun heldSalesOnce(): List<SaleSummary>
 
-    /** Today's posted tickets: how many and what they came to, for the counter's head. */
-    @Query("SELECT COUNT(*) FROM sales WHERE isDeleted = 0 AND status = 'done' AND timestamp >= :from AND timestamp < :to")
+    /** Today's posted tickets: how many and what they came to, for the counter's head (a binned customer's not: BC-1041). */
+    @Query("SELECT COUNT(*) FROM sales WHERE isDeleted = 0 AND status = 'done' AND timestamp >= :from AND timestamp < :to " +
+           "AND (partyId IS NULL OR partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))")
     suspend fun doneSaleCount(from: Long, to: Long): Int
 
     /** A live product by the code on its pack; null when none carries it. */
@@ -4847,6 +4874,7 @@ interface KhataDao {
     )
     suspend fun returnsOfSale(saleId: Long): List<ReturnSummary>
 
+    /** Every return of a span, done and voided: the counter's LIST. A figure reads [countedReturnsBetween] (BC-1041). */
     @Query(
         """
         SELECT r.id, r.returnNumber, s.saleNumber AS saleNumber, r.customerName, r.timestamp, r.total, r.refundMethod, r.refundAmount, r.status
@@ -4855,6 +4883,18 @@ interface KhataDao {
         """
     )
     suspend fun returnsBetween(from: Long, to: Long): List<ReturnSummary>
+
+    /** The returns a span's figures count (the Z report, the sales report, Hudhud): [returnsBetween] less a binned customer's (BC-1041). */
+    @Query(
+        """
+        SELECT r.id, r.returnNumber, s.saleNumber AS saleNumber, r.customerName, r.timestamp, r.total, r.refundMethod, r.refundAmount, r.status
+        FROM sale_returns r LEFT JOIN sales s ON s.id = r.saleId
+        WHERE r.isDeleted = 0 AND r.timestamp >= :from AND r.timestamp < :to
+          AND (r.partyId IS NULL OR r.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
+        ORDER BY r.timestamp DESC, r.id DESC
+        """
+    )
+    suspend fun countedReturnsBetween(from: Long, to: Long): List<ReturnSummary>
 
     /** Goods that came back from WALK-INS on counter returns, per product (a customer's are on the khata "I got"). */
     @Query(
@@ -5244,6 +5284,7 @@ interface KhataDao {
                s.subtotal AS saleSubtotal, s.discountAmount AS saleDiscount, NULL AS spread
         FROM sale_items i JOIN sales s ON s.id = i.saleId LEFT JOIN products p ON p.id = i.productId
         WHERE s.isDeleted = 0 AND s.status = 'done' AND i.isDeleted = 0 AND s.timestamp >= :from AND s.timestamp < :to
+          AND (s.partyId IS NULL OR s.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
         ORDER BY s.timestamp ASC, i.lineNo ASC
         """
     )
@@ -5288,6 +5329,7 @@ interface KhataDao {
         FROM sale_return_items ri JOIN sale_returns r ON r.id = ri.returnId JOIN sale_items si ON si.id = ri.saleItemId
              JOIN sales s ON s.id = si.saleId
         WHERE r.isDeleted = 0 AND r.status = 'done' AND ri.isDeleted = 0 AND r.timestamp >= :from AND r.timestamp < :to
+          AND (r.partyId IS NULL OR r.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
         """
     )
     suspend fun returnedLinesBetween(from: Long, to: Long): List<ReturnedLine>
@@ -5744,6 +5786,7 @@ interface KhataDao {
     @Query(
         "SELECT COALESCE(SUM(p.amount), 0) FROM sale_payments p JOIN sales s ON s.id = p.saleId " +
         "WHERE s.isDeleted = 0 AND s.status = 'done' AND p.method = 'cash' AND s.timestamp >= :from AND s.timestamp < :to " +
+        "AND (s.partyId IS NULL OR s.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1)) " +
         "AND ((:user IS NULL AND s.createdBy IS NULL) OR s.createdBy = :user) " +
         "AND (:mark = '' OR s.saleNumber LIKE '%' || :mark OR s.saleNumber NOT LIKE '%-%-%')"
     )
@@ -5753,6 +5796,7 @@ interface KhataDao {
     @Query(
         "SELECT COALESCE(SUM(refundAmount), 0) FROM sale_returns WHERE isDeleted = 0 AND status = 'done' AND refundMethod = 'cash' " +
         "AND timestamp >= :from AND timestamp < :to AND ((:user IS NULL AND createdBy IS NULL) OR createdBy = :user) " +
+        "AND (partyId IS NULL OR partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1)) " +
         "AND (:mark = '' OR returnNumber LIKE '%' || :mark OR returnNumber NOT LIKE '%-%-%')"
     )
     suspend fun cashRefundedBy(user: String?, from: Long, to: Long, mark: String = ""): Double
@@ -5793,14 +5837,14 @@ interface KhataDao {
      */
     @Query(
         "SELECT COALESCE(SUM(grandTotal), 0) FROM sales WHERE isDeleted = 0 AND status = 'done' " +
-        "AND timestamp >= :from AND timestamp < :to AND createdBy = :user"
+        "AND timestamp >= :from AND timestamp < :to AND createdBy = :user AND (partyId IS NULL OR partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))"
     )
     suspend fun salesTotalByUser(user: String, from: Long, to: Long): Double
 
     /** How many done tickets [user] rang up in [from, to) ([salesTotalByUser]'s count). */
     @Query(
         "SELECT COUNT(*) FROM sales WHERE isDeleted = 0 AND status = 'done' " +
-        "AND timestamp >= :from AND timestamp < :to AND createdBy = :user"
+        "AND timestamp >= :from AND timestamp < :to AND createdBy = :user AND (partyId IS NULL OR partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))"
     )
     suspend fun salesCountByUser(user: String, from: Long, to: Long): Int
 

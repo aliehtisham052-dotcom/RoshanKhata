@@ -23,3 +23,4 @@ AnswerFiguresSalesTest.kt	Room DAO: CI only
 AnswerFiguresStockTest.kt	Room DAO: CI only
 BinnedPartyFiguresDesktopTest.kt	Room DAO: CI only
 BinnedPartyLiveSyncTest.kt	Room DAO: CI only
+BinnedPartyTicketsDesktopTest.kt	Room DAO: CI only

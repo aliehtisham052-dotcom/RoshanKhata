@@ -1037,7 +1037,7 @@ object AnswerFacts {
                     listOfNotNull(sum, if (window == null) line(c, W.range_all, n(bills.size)) else null), ScreenId.BILLS, rows)
             }
             Hudhud.Thing.TICKETS -> {
-                val sales = dao.salesBetween(from, to).filter { it.status == "done" }
+                val sales = dao.countedSalesBetween(from, to).filter { it.status == "done" }
                 val money = reports()
                 val sum = if (money && sales.isNotEmpty()) line(c, W.hudhud_l_total, AnswerBook.money(sales.sumOf { it.grandTotal })) else null
                 val rows = sales.take(TOP).map { t ->
@@ -1960,7 +1960,7 @@ object AnswerFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         val label = heading(c, W.hudhud_t_returns, w)
         val (from, to) = Hudhud.span(w, c.now())
-        val all = dao.returnsBetween(from, to).filter { it.status == "done" }
+        val all = dao.countedReturnsBetween(from, to).filter { it.status == "done" }
         val open = ScreenId.COUNTER_SALE
         if (all.isEmpty()) {
             return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_returns_none)), open = open)
