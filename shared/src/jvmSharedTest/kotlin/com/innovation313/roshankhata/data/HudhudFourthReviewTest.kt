@@ -32,7 +32,10 @@ class HudhudFourthReviewTest {
     private fun gave(n: Double, id: Long) = Triple(n, true, listOf(id))
 
     private fun holds(rows: List<Pair<String, Triple<Double, Boolean, List<Long>>>>) {
-        val bad = rows.mapNotNull { (s, want) -> drafts(read(s)).let { if (it == listOf(want)) null else "[$s] want $want, got $it ${read(s)}" } }
+        // A sentence with both the shop's and another man's doer is never drafted as one entry (the sixth review, BC-950): nothing, or
+        // exactly the right entry; a sentence with one doer must draft exactly [want].
+        val bad = rows.mapNotNull { (s, want) -> drafts(read(s)).let {
+            if (it == listOf(want) || (it.isEmpty() && VoiceEntry.bothDoers(s))) null else "[$s] want $want, got $it ${read(s)}" } }
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }
 
@@ -54,7 +57,7 @@ class HudhudFourthReviewTest {
     )
 
     @Test fun `asked, then the shop gave, is the shop giving`() = holds(listOf(
-        "Kamran ne bola paise do maine 500 de diye" to gave(500.0, 1), "Kamran ne 1000 mange aur maine 300 diye" to gave(300.0, 1)
+        "Kamran ne bola paise do maine 500 de diye" to gave(500.0, 1), "Kamran ne 1000 mange aur maine 300 diye" to Triple(300.0, true, emptyList()) /* BC-950: no word points back to him: asked whose */
     ))
 
     @Test fun `the asker is never lent to a half that names somebody else`() {

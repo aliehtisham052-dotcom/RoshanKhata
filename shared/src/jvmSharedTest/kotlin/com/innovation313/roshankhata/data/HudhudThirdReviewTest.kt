@@ -32,7 +32,10 @@ class HudhudThirdReviewTest {
     private fun gave(n: Double, id: Long) = Triple(n, true, listOf(id))
 
     private fun holds(rows: List<Pair<String, Triple<Double, Boolean, List<Long>>>>) {
-        val bad = rows.mapNotNull { (s, want) -> drafts(read(s)).let { if (it == listOf(want)) null else "[$s] want $want, got $it ${read(s)}" } }
+        // A sentence with both the shop's and another man's doer is never drafted as one entry (the sixth review, BC-950): nothing, or
+        // exactly the right entry; a sentence with one doer must draft exactly [want].
+        val bad = rows.mapNotNull { (s, want) -> drafts(read(s)).let {
+            if (it == listOf(want) || (it.isEmpty() && VoiceEntry.bothDoers(s))) null else "[$s] want $want, got $it ${read(s)}" } }
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }
 
@@ -84,8 +87,10 @@ class HudhudThirdReviewTest {
         "I sent Kamran 500 for the bill" to gave(500.0, 1)
     ))
 
-    @Test fun `the man of the asking half stays with the half that moved money`() = holds(listOf(
-        "Kamran demanded 500 and I paid 500" to gave(500.0, 1), "Kamran ne 1000 mange, maine 500 diye" to gave(500.0, 1)
+    // BC-950 (the sixth review): the asker is lent only when the clause that moved money points back to him; else the owner is asked whose.
+    @Test fun `the man of the asking half stays with the half that moved money only when it points back to him`() = holds(listOf(
+        "Kamran demanded 500 and I paid 500" to Triple(500.0, true, emptyList()), "Kamran ne 1000 mange, maine 500 diye" to Triple(500.0, true, emptyList()),
+        "Kamran demanded 500 and I paid him 500" to gave(500.0, 1), "Kamran ne 1000 mange, maine usko 500 diye" to gave(500.0, 1)
     ))
 
     @Test fun `milne as a time clause beside a giving is the shop's to give`() {

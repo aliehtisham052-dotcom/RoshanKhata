@@ -30,7 +30,10 @@ class HudhudSentToMeTest {
     }
 
     private fun holds(rows: List<Pair<String, Triple<Double, Boolean, List<Long>>>>) {
-        val bad = rows.mapNotNull { (s, want) -> drafts(read(s)).let { if (it == listOf(want)) null else "[$s] want $want, got $it ${read(s)}" } }
+        // A sentence with both the shop's and another man's doer is never drafted as one entry (the sixth review, BC-950): nothing, or
+        // exactly the right entry; a sentence with one doer must draft exactly [want].
+        val bad = rows.mapNotNull { (s, want) -> drafts(read(s)).let {
+            if (it == listOf(want) || (it.isEmpty() && VoiceEntry.bothDoers(s))) null else "[$s] want $want, got $it ${read(s)}" } }
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }
 

@@ -1692,13 +1692,6 @@ object VoiceEntry {
     private fun findDirection(text: String): Boolean? {
         val words = tokenise(text)
         backSide(words)?.let { return it }
-        // The shop and another man both said as doers (the fifth review, 14 Dec 2026): the doer of the money figure's own clause decides,
-        // or nothing is drafted ([mixedDoers]).
-        when (val m = mixedDoers(words.map { it.lowercase() })) {
-            MIXED_GAVE -> return true
-            MIXED_GOT -> return false
-            MIXED_UNCLEAR -> return null
-        }
         fun spoken(terms: List<String>) = terms.any { term ->
             if (term.contains(' ')) text.contains(term) else words.contains(term)
         }
@@ -1990,101 +1983,21 @@ object VoiceEntry {
 
     private val MONEY_VERB_WORDS: Set<String> by lazy { (GAVE + GOT).filter { ' ' !in it }.toSet() }
 
-    private const val NOT_MIXED = -1
-    private const val MIXED_UNCLEAR = 0
-    private const val MIXED_GAVE = 1
-    private const val MIXED_GOT = 2
-
-    /** Whether the shop and another man are both said as doers and the words cannot tell whose the money figure's move is: no entry. */
-    fun mixedDoersUnclear(text: String): Boolean = mixedDoers(tokenise(Digits.toLatin(text)).map { it.lowercase() }) == MIXED_UNCLEAR
-
     /**
-     * A sentence with two doers, the shop's ("maine", "main ne", "humne") and another man's ("Kamran ne", "usne") — the fifth review of
-     * 14 Dec 2026, after four rounds of word-anywhere rules (BC-940, BC-942, BC-947, BC-948) each flipped a right reading:
-     * - the money figure is the one figure that is not a count, a time, a price label or a phone ("2 bori", "3 baje", "500 ka bill",
-     *   "0300"); with no such figure or more than one, this rule says nothing (two entries are [Hudhud]'s halves);
-     * - its clause's doer is the nearest doer before it, skipping a doer inside a "jo / jab / jaise / jitne …" clause ("Kamran ne jo
-     *   maine mange the 500 de diye" is Kamran's) and a shop word glued to the other's ("Kamran ne maine 500 diye": unclear);
-     * - its verb is the first verb of money after it before the next doer ("diye", "liye", "wasool"), or a paying verb ("ada", "jama",
-     *   "transfer", "bheje", "chukaye": the doer paid);
-     * - a figure only asked for ("500 maange to maine de diye", "500 de do maine de diye") takes the next doer's verb.
-     * The side is the verb's side for the shop, turned round for the other man. Anything else is unclear and drafts nothing.
+     * Whether the shop and another man are both said as doers ("maine … Kamran ne …", "Kamran ne … main ne …", "usne … humne …"; the sixth
+     * review of 14 Dec 2026). Five rounds of rules that tried to tell whose move the money was (BC-940, BC-942, BC-947, BC-948, BC-949)
+     * each flipped readings that were right: such a sentence is never drafted as one entry — [Hudhud] opens the account and the owner
+     * writes it, or two clauses each with one doer stay two entries.
      */
-    private fun mixedDoers(w: List<String>): Int {
+    fun bothDoers(text: String): Boolean {
+        val w = tokenise(Digits.toLatin(text)).map { it.lowercase() }
         fun shopAt(k: Int) = w[k] in SHOP_DOERS || (w[k] in WE_DID && w.getOrNull(k + 1) in NE) ||
-            (w[k] == "logon" && w.getOrNull(k - 1) in WE_DID && w.getOrNull(k + 1) in NE)
-        fun otherAt(k: Int) = (w[k] in NE && k > 0 && w[k - 1] !in WE_DID && w[k - 1] != "logon") || w[k] in THEY_DID
-        val doers = w.indices.filter { shopAt(it) || otherAt(it) }
-        if (doers.none { shopAt(it) } || doers.none { otherAt(it) }) return NOT_MIXED
-        val figs = w.indices.filter { k ->
-            w[k].any { it.isDigit() } && w.getOrNull(k + 1) !in NOT_A_SUM_AFTER_FIG &&
-                !(w[k].startsWith("0") && w[k].length >= 4)
-        }
-        // A figure only asked for ("Kamran ne 1000 mange maine 500 diye") is set aside when another figure moves: its clause, to the next
-        // doer, holds an asking and no verb of money.
-        fun nextDoerAfter(at: Int) = doers.firstOrNull { it > at } ?: w.size
-        fun onlyAsked(k: Int) = (k + 1 until nextDoerAfter(k)).let { r ->
-            r.any { w[it] in ASKING } && r.none { w[it] in GAVE_ONE || w[it] in GOT_ONE || w[it] in PAYING }
-        }
-        // Three or more figures with an asking ("Kamran ne 1000 mange, Tahir ne 500 mange, maine 800 diye"): whose sum went where is not
-        // a reading to draft.
-        if (figs.size > 2 && w.any { it in ASKING }) return MIXED_UNCLEAR
-        val moving = if (figs.size > 1) figs.filterNot { onlyAsked(it) } else figs
-        // None at all with an asking said ("500 ka maal manga maine de diya": a price label): nothing drafted. Several that move are
-        // two entries ([Hudhud]'s halves).
-        if (moving.isEmpty()) return if (w.any { it in ASKING }) MIXED_UNCLEAR else NOT_MIXED
-        if (moving.size != 1) return NOT_MIXED
-        val f = moving[0]
-        // Glued doers ("Kamran ne maine 500 diye"): a recogniser slip, never a guess.
-        if (doers.zipWithNext().any { (a, b) -> b - a <= 2 && shopAt(a) != shopAt(b) && (a until b).all { k -> w[k] in NE || w[k] in WE_DID || k == a } }) return MIXED_UNCLEAR
-        fun clauseDoer(at: Int): Int? {
-            var d = doers.lastOrNull { it < at } ?: return null
-            while (true) {
-                val prev = doers.lastOrNull { it < d } ?: -1
-                val sub = (prev + 1 until d).any { k -> w[k] in SUBORDINATORS }
-                if (!sub || prev < 0) return d
-                d = prev
-            }
-        }
-        fun nextDoer(at: Int) = doers.firstOrNull { it > at } ?: w.size
-        fun sideOf(doer: Int, verbAt: Int): Int {
-            val v = w[verbAt]
-            val given = when {
-                v in PAYING -> true
-                v in GAVE_ONE -> true
-                v in GOT_ONE -> false
-                else -> return MIXED_UNCLEAR
-            }
-            val shop = shopAt(doer)
-            return if (given == shop) MIXED_GAVE else MIXED_GOT
-        }
-        val d = clauseDoer(f) ?: return MIXED_UNCLEAR
-        val end = nextDoer(f)
-        val verb = (f + 1 until end).firstOrNull { k -> w[k] in GAVE_ONE || w[k] in GOT_ONE || w[k] in PAYING }
-        if (verb != null) return sideOf(d, verb)
-        // Only asked for: the next doer's own verb, with no figure of its own.
-        if ((f + 1 until end).any { k -> w[k] in ASKING }) {
-            if (end >= w.size) return MIXED_UNCLEAR
-            val end2 = nextDoer(end)
-            val v2 = (end + 1 until end2).firstOrNull { k -> w[k] in GAVE_ONE || w[k] in GOT_ONE || w[k] in PAYING } ?: return MIXED_UNCLEAR
-            return sideOf(end, v2)
-        }
-        return MIXED_UNCLEAR
+            (w[k] in setOf("logon", "sab", "dono") && w.getOrNull(k - 1) in WE_DID && w.getOrNull(k + 1) in NE)
+        fun otherAt(k: Int) = (w[k] in NE && k > 0 && w[k - 1] !in WE_DID && w[k - 1] !in setOf("logon", "sab", "dono")) || w[k] in THEY_DID
+        return w.indices.any { shopAt(it) } && w.indices.any { otherAt(it) }
     }
 
-    private val SHOP_DOERS = setOf("maine", "mainne", "mene", "maene", "mainay", "meine", "humne", "hamne", "مینے", "ہمنے", "मैंने", "मैने", "हमने")
-    private val SUBORDINATORS = setOf("jo", "jab", "jaise", "jaisay", "jitne", "jitna", "jahan", "jis", "jin", "jinhone", "جو", "جب", "جیسے", "جتنے",
-        "जो", "जब", "जैसे", "जितने")
-    private val NOT_A_SUM_AFTER_FIG = setOf("bori", "boriyan", "boriyaan", "kilo", "kg", "din", "baje", "dafa", "bar", "baar", "tareekh", "tarikh",
-        "mahine", "mahina", "hafte", "hafta", "saal", "ka", "ki", "bag", "bags", "packet", "liter", "litre", "botal", "bottle", "carton",
-        "بوری", "کلو", "دن", "بجے", "دفعہ", "تاریخ", "مہینے", "کا", "کی", "बोरी", "किलो", "दिन", "बजे", "बार", "तारीख", "महीने", "का", "की")
-    private val GAVE_ONE: Set<String> by lazy { GAVE.filter { ' ' !in it }.toSet() - setOf("dena", "dene", "देना", "دینا") }
-    private val GOT_ONE: Set<String> by lazy { GOT.filter { ' ' !in it }.toSet() }
-    private val PAYING = setOf("ada", "jama", "transfer", "transferred", "bheje", "bheja", "bheji", "chukaye", "chukaya", "chukai", "easypaisa",
-        "jazzcash", "online", "wapas", "wapis", "lautaye", "lautaya", "lautai", "lauta", "ادا", "جمع", "بھیجے", "واپس", "अदा", "जमा", "भेजे", "भेजा", "वापस")
-    private val ASKING = setOf("manga", "maanga", "mange", "maange", "mangay", "mangi", "maangi", "talab", "chahiye", "chahie", "chaiye", "do", "dedo",
-        "مانگے", "مانگا", "چاہیے", "माँगे", "मांगे", "चाहिए")
-
+    private val SHOP_DOERS = setOf("maine", "mainne", "mene", "maene", "mainay", "meine", "meny", "mainey", "mne", "humne", "hamne", "مینے", "ہمنے", "मैंने", "मैने", "हमने")
     /** Forms of asking for money ([customerActs]): the asker is not the one who handed it over. */
     private val ASKED_WORDS = setOf("manga", "maanga", "mange", "maange", "mangay", "mangi", "maangi", "talab", "mutalba", "مانگا", "مانگے", "مانگی",
         "मांगा", "माँगा", "मांगे", "माँगे", "मांगी", "माँगी")

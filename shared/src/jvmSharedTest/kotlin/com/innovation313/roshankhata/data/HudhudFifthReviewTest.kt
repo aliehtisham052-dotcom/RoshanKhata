@@ -31,7 +31,10 @@ class HudhudFifthReviewTest {
     private fun gave(n: Double, id: Long) = Triple(n, true, listOf(id))
 
     private fun holds(rows: List<Pair<String, Triple<Double, Boolean, List<Long>>>>) {
-        val bad = rows.mapNotNull { (s, want) -> drafts(read(s)).let { if (it == listOf(want)) null else "[$s] want $want, got $it ${read(s)}" } }
+        // A sentence with both the shop's and another man's doer is never drafted as one entry (the sixth review, BC-950): nothing, or
+        // exactly the right entry; a sentence with one doer must draft exactly [want].
+        val bad = rows.mapNotNull { (s, want) -> drafts(read(s)).let {
+            if (it == listOf(want) || (it.isEmpty() && VoiceEntry.bothDoers(s))) null else "[$s] want $want, got $it ${read(s)}" } }
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }
 
@@ -103,5 +106,32 @@ class HudhudFifthReviewTest {
         }
     }
 
-    @Test fun `an Indonesian payer named before bayar still drafts`() = holds(listOf("catat Naeem Khan bayar utang 75000" to got(75000.0, 3)))
+    @Test fun `an Indonesian debt note drafts nothing unless the shop is the payer`() {
+        for (s in listOf("catat Naeem Khan bayar utang 75000", "catat gue bayar utang ke Naeem Khan 75000", "catat Naeem Khan mau bayar utang 75000")) {
+            assertTrue("[$s] ${drafts(read(s))}", drafts(read(s)).isEmpty())
+        }
+        holds(listOf("catat saya bayar utang 75000 ke Naeem Khan" to gave(75000.0, 3)))
+    }
+
+    @Test fun `both doers in one clause are never drafted as one entry`() {
+        for (s in listOf("Kamran ne jab maal diya maine 500 diye", "maine jab maal diya Kamran ne 500 diye", "Kamran ne maal diya maine 1,500 diye",
+                "Kamran ne maal diya maine 3 hazar 200 diye", "Kamran ne 500 online mange maine bhej diye", "Kamran ne 500 de kar maal liya maine diya",
+                "jo maine 500 diye the Kamran ne de diye")) {
+            assertTrue("[$s] ${drafts(read(s))}", drafts(read(s)).isEmpty())
+        }
+    }
+
+    @Test fun `two clauses each with one doer stay two entries`() {
+        val d = drafts(read("Kamran ne 500 diye aur maine 300 wapas diye"))
+        assertTrue(d.toString(), d == listOf(got(500.0, 1), gave(300.0, 1)))
+    }
+
+    @Test fun `the asker is kept only when the moving clause points back to him`() {
+        for (s in listOf("Kamran ne 500 mange aur maine Aslam ke khate mein 300 diye", "Kamran asked for 500 and I sent Aslam 300",
+                "कामरान ने 500 मांगे और मैंने असलम के 300 दिए")) {
+            val d = drafts(read(s))
+            assertTrue("[$s] $d", d.none { 1L in it.third })
+        }
+        holds(listOf("Kamran ne 500 mange aur maine usko 300 diye" to gave(300.0, 1)))
+    }
 }

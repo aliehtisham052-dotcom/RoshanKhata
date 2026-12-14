@@ -692,8 +692,8 @@ object Hudhud {
             return HudhudKind.admit(kd, read) to kd
         }
         // A data kind: what the entry leaves to ask (BC-931's one sum or two, BC-930's which man) is asked before the admission door.
-        return HudhudKind.admit(kd, askedFirst(said, unlendAsker(said, understandInternal(said, names, topics, language, goods, before, staff), names),
-            language)) to kd
+        return HudhudKind.admit(kd, askedFirst(said, noMixedDraft(said, unlendAsker(said, understandInternal(said, names, topics, language, goods, before, staff),
+            names)), language)) to kd
     }
 
     /**
@@ -8031,6 +8031,38 @@ object Hudhud {
         return urdu || english
     }
     /**
+     * A sentence with both the shop's doer and another man's ([VoiceEntry.bothDoers]; the sixth review, 14 Dec 2026) is never drafted
+     * as one entry: five rounds of rules each flipped a right reading ("maine 2 bori di Kamran ne 500 diye", "Kamran ne maal diya maine
+     * 500 diye", "Kamran ne jab maal diya maine 500 diye"). His account opens and the owner writes it. Two clauses each with one doer
+     * and its own figure ("Kamran ne 500 diye aur maine 300 wapas diye") stay two entries.
+     */
+    private fun noMixedDraft(said: String, read: Ask): Ask {
+        if (!VoiceEntry.bothDoers(said)) return read
+        val inner = (read as? Ask.Guessed)?.ask ?: (read as? Ask.Now)?.ask ?: read
+        // An asking in a clause of its own and one clause, with one doer, that moves the money ("Kamran ne 500 mange, aur maine usko 300
+        // diye"): that clause is the entry, as [unlendAsker] reads its man.
+        val clauses = VoiceQuestion.moneyClauses(said)
+        val moving = clauses.filter { c -> c.any { it.isDigit() } && !VoiceQuestion.requestOnly(c) }
+        if (inner is Ask.Entry && clauses.size >= 2 && moving.size == 1 && !VoiceEntry.bothDoers(moving[0]) &&
+            clauses.any { VoiceQuestion.requestOnly(it) } && clauses.filter { VoiceQuestion.requestOnly(it) }.none { VoiceEntry.bothDoers(it) } &&
+            clauses.all { c -> c == moving[0] || VoiceQuestion.requestOnly(c) || c.none { it.isDigit() } && !VoiceQuestion.movesMoney(c) } &&
+            // The entry is that clause's own: its figure and the side it says alone.
+            VoiceEntry.parse(moving[0], emptyList(), null).let { own -> own.amount == inner.amount && own.isGiven == inner.isGiven }) return read
+        val men: List<Long> = when (inner) {
+            is Ask.Entry -> inner.ids
+            is Ask.DidYouMean -> if (inner.options.any { it is Ask.Entry || it is Ask.Entries }) inner.options.flatMap { o ->
+                (o as? Ask.Entry)?.ids ?: (o as? Ask.Entries)?.entries?.flatMap { it.ids } ?: emptyList() }.distinct() else return read
+            is Ask.Entries -> {
+                val withFigure = VoiceQuestion.moneyClauses(said).filter { c -> c.any { it.isDigit() } }
+                if (withFigure.size == inner.entries.size && withFigure.none { VoiceEntry.bothDoers(it) }) return read
+                inner.entries.flatMap { it.ids }.distinct()
+            }
+            else -> return read
+        }
+        return if (men.isEmpty()) Ask.Unknown else Ask.Parties(men)
+    }
+
+    /**
      * The asker is never the man of money that went to somebody else (the fifth review, H-4): "Kamran ne 500 mange lekin maine Aslam ko
      * 300 diye" drafted 300 for Kamran, the one book name in the sentence. When a clause only asks and another clause marks a man the book
      * does not hold, the entry names nobody and the owner is asked whose.
@@ -8041,8 +8073,14 @@ object Hudhud {
         val clauses = VoiceQuestion.moneyClauses(said)
         if (clauses.size < 2 || clauses.none { VoiceQuestion.requestOnly(it) }) return read
         val others = clauses.filterNot { VoiceQuestion.requestOnly(it) }
-        return if (others.any { c -> marksOwnMan(c) && words(c).none { knownName(it, names) } }) e.copy(ids = emptyList()) else read
+        // Kept only when the clause that moved money names him or points back to him ("usko 300 diye", "paid him 300"): any other
+        // shape ("Aslam ke khate mein", "sent Aslam 300", "আসলামকে") may be somebody else's money (the sixth review, C6-6).
+        val pointsBack = others.any { c -> words(c).any { it in HIM_WORDS || it in BACK_TO_HIM || knownName(it, names) } }
+        return if (pointsBack) read else e.copy(ids = emptyList())
     }
+
+    private val BACK_TO_HIM = setOf("usko", "usay", "use", "usey", "unko", "unhe", "unhein", "isko", "ise", "him", "her", "he", "she", "usne", "unhone",
+        "اسے", "اس", "انہیں", "उसे", "उसको", "उन्हें")
 
     private val WE_SAID = setOf("main", "mein", "hum", "ham", "mujh", "mujhe", "ap", "aap", "logon")
 

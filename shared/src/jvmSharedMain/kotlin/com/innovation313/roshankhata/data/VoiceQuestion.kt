@@ -777,7 +777,7 @@ object VoiceQuestion {
         if (notReceivedOfTheMoney(heard)) return true
         // Two doers whose figure's clause cannot be told, and his words reported with the shop's "maine" (the fifth review): over the
         // whole sentence, commas included.
-        if (VoiceEntry.mixedDoersUnclear(heard) || reportedSpeech(heard)) return true
+        if (reportedSpeech(heard)) return true
         val clauses = moneyClauses(heard)
         val withFigure = clauses.filter { c -> c.any { it.isDigit() } }
         if (withFigure.isEmpty()) return notAMove(heard)
@@ -957,8 +957,10 @@ object VoiceQuestion {
      */
     internal fun debtNoteUnclear(clause: String): Boolean {
         val w = normalise(clause).split(' ')
+        // Only the shop said as the payer ("catat saya bayar utang …") keeps a side; any other word before "bayar" (a name the book may
+        // hold, "gue", "toko", "mau", "janji", "minta", "sudah") is a side the words do not give (the sixth review, C6-7).
         val b = w.indexOf("bayar")
-        if (b > 0 && w[b - 1] !in setOf("catat", "catatkan", "mencatat", "tulis", "tuliskan", "utang", "hutang")) return false
+        if (b > 0 && w[b - 1] in setOf("saya", "aku", "kami", "kita")) return false
         return w.any { it in setOf("catat", "catatkan", "mencatat", "tulis", "tuliskan") } && w.any { it in setOf("utang", "hutang") } &&
             w.any { it in setOf("bayar", "pembayaran", "pelunasan", "lunas", "dilunasi", "cicilan", "angsuran", "gue", "toko", "dibayar") }
     }
@@ -1803,7 +1805,7 @@ object VoiceQuestion {
         val m = w.indexOfFirst { it in MILNA_WORDS }
         if (m < 0) return false
         return (0 until m).any { k ->
-            w[k] in GIVE_WORDS && w.getOrNull(k - 1) != "lena" && w.getOrNull(k + 1) !in setOf("band", "nahi", "nahin") &&
+            w[k] in GIVE_WORDS && w.getOrNull(k - 1) != "lena" && w.getOrNull(k + 1) !in setOf("band", "nahi", "nahin", "par", "pe", "ke", "se", "wale", "walon", "ka") &&
                 (maxOf(0, k - 3) until k).none { w[it] in setOf("jo", "jinhone", "jin", "jinho", "jinko", "jis") }
         }
     }
