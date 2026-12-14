@@ -87,6 +87,34 @@ class HudhudPaperTwinTest {
         }
     }
 
+    /**
+     * BC-877 (14 Dec 2026; written in the sandbox with no Gradle, so CI's :shared:desktopTest is its first run): after the choice,
+     * the last invoice of ONE of two same-name customers is told only when its printed phone is his. The other man's newer invoice
+     * is never his; an invoice with no phone cannot be told, and the card says so instead of showing it.
+     */
+    @Test
+    fun theLastInvoiceOfOneOfTwoSameNameCustomersIsHisByThePhoneOrNone() = runBlocking {
+        val db = book("bc877")
+        val dao = db.khataDao()
+        val (a, b) = twins(dao, customers = true)
+        val env = HudhudRolesEnv(now, viewer = false)
+        Access.resetForTest()
+        dao.insertInvoice(Invoice(invoiceNumber = "INV-877-A", customerName = "Twin Ali Raza", customerPhone = "0300-0000005", invoiceDate = now - 5 * DAY))
+        dao.insertInvoice(Invoice(invoiceNumber = "INV-877-B", customerName = "Twin Ali Raza", customerPhone = "+92 300 0000006", invoiceDate = now - 1 * DAY))
+        val his = ask(env, dao, Hudhud.Ask.Paper(Hudhud.PaperOf.INVOICE, listOf(a)))
+        assertEquals("his own invoice, not the other man's newer one", "INV-877-A", his.figure?.filter { it.isLetterOrDigit() || it == '-' })
+        val other = ask(env, dao, Hudhud.Ask.Paper(Hudhud.PaperOf.INVOICE, listOf(b)))
+        assertEquals("INV-877-B", other.figure?.filter { it.isLetterOrDigit() || it == '-' })
+
+        val db2 = book("bc877-nophone")
+        val dao2 = db2.khataDao()
+        val (c) = twins(dao2, customers = true)
+        dao2.insertInvoice(Invoice(invoiceNumber = "INV-877-X", customerName = "Twin Ali Raza", customerPhone = null, invoiceDate = now - DAY))
+        val unsure = ask(env, dao2, Hudhud.Ask.Paper(Hudhud.PaperOf.INVOICE, listOf(c)))
+        assertTrue("an invoice no phone tells apart is not shown as his", unsure.figure == null && unsure.lines.none { it.contains("INV-877-X") })
+        assertTrue("the card says why", unsure.lines.contains(env.getString(W.hudhud_invoice_name_shared)))
+    }
+
     @Test
     fun theChoiceShowsACashierNeitherBalance() = runBlocking {
         val db = book("cashier")

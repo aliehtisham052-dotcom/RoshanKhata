@@ -2182,10 +2182,22 @@ object AnswerFacts {
 
     private suspend fun lastInvoice(c: AnswerEnv, dao: KhataDao, ids: List<Long>, parties: List<PartyWithBalance>): AnswerCard {
         val label = c.getString(W.hudhud_t_last_invoice)
-        val named = parties.filter { it.id in ids }.map { it.name.trim().lowercase(Locale.ROOT) }.toSet()
-        val invoices = dao.observeInvoices().first()
-            .filter { it.kind == DocKind.INVOICE && (named.isEmpty() || it.customerName.trim().lowercase(Locale.ROOT) in named) }
+        val chosen = parties.filter { it.id in ids }
+        val named = chosen.map { HudhudPaperOwner.nameKey(it.name) }.toSet()
+        val byName = dao.observeInvoices().first()
+            .filter { it.kind == DocKind.INVOICE && (named.isEmpty() || HudhudPaperOwner.nameKey(it.customerName) in named) }
             .sortedWith(compareByDescending<InvoiceSummary> { it.invoiceDate }.thenByDescending { it.id })
+        // BC-877: an invoice keeps only the name it was written to. When another customer shares the chosen man's name, the name
+        // cannot say whose an invoice is: keep only the invoices whose printed phone is his and nobody else's (HudhudPaperOwner),
+        // and say so plainly when none can be told, never showing the other man's invoice, lines or rates as his.
+        val twins = if (chosen.size == 1) parties.filter { it.id !in ids && HudhudPaperOwner.nameKey(it.name) in named } else emptyList()
+        val invoices = if (twins.isEmpty()) byName else byName.take(SHARED_NAME_SCAN).filter { s ->
+            HudhudPaperOwner.ownerOf(dao.getInvoice(s.id)?.customerPhone, chosen.single().phone, twins.map { it.phone }) ==
+                HudhudPaperOwner.Owner.MINE
+        }
+        if (invoices.isEmpty() && byName.isNotEmpty() && twins.isNotEmpty())
+            return AnswerCard(Mood.CARE, label = label + " · " + chosen.single().name,
+                lines = listOf(c.getString(W.hudhud_invoice_name_shared)), open = ScreenId.INVOICES)
         val inv = invoices.firstOrNull()
             ?: return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_none_yet)), open = ScreenId.INVOICES)
         val lines = dao.invoiceItems(inv.id).filter { !it.isDeleted }
@@ -2284,6 +2296,8 @@ object AnswerFacts {
     internal const val TOP = 5
     /** The lines of a paper told on its card: more are on its screen. */
     private const val ITEM_LINES = 8
+    /** BC-877: how many of a shared name's newest invoices are opened to read their printed phone (each is one row read). */
+    private const val SHARED_NAME_SCAN = 50
     /** Every product's sales in the span (the product asked for is found among them by its name). */
     private const val ALL_PRODUCTS = 100_000
     /** The newest audit rows read for a span's edits and deletes: far more than any shop writes in a day. */

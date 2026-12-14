@@ -4718,6 +4718,7 @@
     <string name="hudhud_t_last_bill">آخري سپلائر بل</string>
     <string name="hudhud_t_last_order">آخري پرچيز آرڊر</string>
     <string name="hudhud_t_last_invoice">آخري انوائس</string>
+    <string name="hudhud_invoice_name_shared">هن نالي جا هڪ کان وڌيڪ گراهڪ آهن، ۽ انوائس تي رڳو نالو لکيل هوندو آهي، تنهن ڪري مان پڪ سان نٿو چئي سگهان ته ڪهڙي انوائس هن گراهڪ جي آهي. انوائس واري اسڪرين تي سڀ موجود آهن.</string>
     <string name="hudhud_l_last_in">آخري ڀيرو آيو</string>
     <string name="hudhud_rates_none">اڃا تائين ڪنهن سپلائر بل ۾ هن شيءِ جو ريٽ ناهي.</string>
     <string name="hudhud_l_cheapest">سڀ کان سستو</string>

@@ -4690,6 +4690,7 @@
     <string name="hudhud_t_last_bill">آخری سپلائر بل</string>
     <string name="hudhud_t_last_order">آخری پرچیز آرڈر</string>
     <string name="hudhud_t_last_invoice">آخری انوائس</string>
+    <string name="hudhud_invoice_name_shared">اس نام کے ایک سے زیادہ گاہک ہیں، اور انوائس پر صرف نام لکھا ہوتا ہے، اس لیے میں یقین سے نہیں کہہ سکتا کہ کون سی انوائس اس گاہک کی ہے۔ انوائس والی اسکرین پر سب موجود ہیں۔</string>
     <string name="hudhud_l_last_in">آخری بار آیا</string>
     <string name="hudhud_rates_none">ابھی تک کسی سپلائر بل میں اس آئٹم کا ریٹ نہیں۔</string>
     <string name="hudhud_l_cheapest">سب سے سستا</string>

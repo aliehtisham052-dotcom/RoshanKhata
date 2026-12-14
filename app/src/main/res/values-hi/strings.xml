@@ -4738,6 +4738,7 @@
     <string name="hudhud_t_last_bill">आखिरी सप्लायर बिल</string>
     <string name="hudhud_t_last_order">आखिरी परचेज़ ऑर्डर</string>
     <string name="hudhud_t_last_invoice">आखिरी इनवॉइस</string>
+    <string name="hudhud_invoice_name_shared">इस नाम के एक से ज़्यादा ग्राहक हैं, और इनवॉइस पर सिर्फ़ नाम लिखा होता है, इसलिए मैं पक्का नहीं कह सकता कि कौन सी इनवॉइस इस ग्राहक की है। इनवॉइस वाली स्क्रीन पर सब मौजूद हैं।</string>
     <string name="hudhud_l_last_in">आखिरी बार आया</string>
     <string name="hudhud_rates_none">अभी तक किसी सप्लायर बिल में इस आइटम का रेट नहीं है।</string>
     <string name="hudhud_l_cheapest">सबसे सस्ता</string>

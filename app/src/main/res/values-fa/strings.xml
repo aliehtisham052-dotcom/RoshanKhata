@@ -4718,6 +4718,7 @@
     <string name="hudhud_t_last_bill">آخرین فاکتور تأمین‌کننده</string>
     <string name="hudhud_t_last_order">آخرین سفارش خرید</string>
     <string name="hudhud_t_last_invoice">آخرین فاکتور</string>
+    <string name="hudhud_invoice_name_shared">بیش از یک مشتری این نام را دارد و روی فاکتور فقط نام نوشته می‌شود، پس نمی‌توانم با اطمینان بگویم کدام فاکتور مال این مشتری است. همه در صفحهٔ فاکتورها هستند.</string>
     <string name="hudhud_l_last_in">آخرین ورود</string>
     <string name="hudhud_rates_none">هنوز هیچ فاکتور تأمین‌کننده‌ای نرخی برای این کالا ندارد.</string>
     <string name="hudhud_l_cheapest">ارزان‌ترین</string>

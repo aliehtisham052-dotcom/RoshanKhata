@@ -4664,6 +4664,7 @@
     <string name="hudhud_t_last_bill">Tagihan pemasok terakhir</string>
     <string name="hudhud_t_last_order">Pesanan pembelian terakhir</string>
     <string name="hudhud_t_last_invoice">Faktur terakhir</string>
+    <string name="hudhud_invoice_name_shared">Ada lebih dari satu pelanggan dengan nama ini, dan faktur hanya menyimpan nama, jadi saya tidak bisa memastikan faktur mana milik pelanggan ini. Semuanya ada di layar Faktur.</string>
     <string name="hudhud_l_last_in">Terakhir masuk</string>
     <string name="hudhud_rates_none">Belum ada tagihan pemasok dengan harga untuk barang ini.</string>
     <string name="hudhud_l_cheapest">Termurah</string>
