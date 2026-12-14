@@ -116,10 +116,10 @@ class HudhudHeldOutClassesTest {
         each("من به Kamran 500 پرداخت می‌کنم", "من به Kamran 500 می‌دهم") { s, a -> assertTrue("$s -> $a", a !is Hudhud.Ask.Entry && a !is Hudhud.Ask.DidYouMean) }
         // Their past still drafts what was received, and the shop's own past what it gave.
         each("من به Kamran 500 دادم", "من به Kamran 500 پرداخت کردم", "Kamran 500 پرداخت کردیم") { s, a ->
-            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && a.given && a.amount == 500.0)
+            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && a.isGiven && a.amount == 500.0)
         }
         each("Kamran 500 پرداخت کرد", "Kamran 500 পেমেন্ট করেছে", "Kamran 500 পরিশোধ করেছে", "Kamran 500 داد") { s, a ->
-            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && !a.given && a.amount == 500.0)
+            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && !a.isGiven && a.amount == 500.0)
         }
     }
 
