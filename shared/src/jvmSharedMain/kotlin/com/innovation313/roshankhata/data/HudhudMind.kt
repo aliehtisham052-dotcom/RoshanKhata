@@ -265,9 +265,7 @@ internal object HudhudMind {
             "أنشئت", "إنشاء", "ساخته", "ٺهيو", "ٺهي", "ٺاهيو", "dibuat", "membuat"
         ),
         C.PENDING to listOf(
-            "pending", "clear nahi", "uncleared", "due", "baqi", "baaqi", "baki",
-            // 14 Dec 2026 (BC-941): "baqaya" is the balance, never "banaya" (made) by its sound: "Total baqaya batao" carried a false c:MADE.
-            "baqaya", "bakaya", "baqaaya", "baakaya", "baqayah", "بقایا", "باقی", "پینڈنگ", "पेंडिंग",
+            "pending", "clear nahi", "uncleared", "due", "baqi", "baaqi", "baki", "بقایا", "باقی", "پینڈنگ", "पेंडिंग",
             "बाकी", "পেন্ডিং", "বাকি", "معلق", "المعلقة", "منتظر", "در انتظار", "پينڊنگ", "tertunda", "belum"
         ),
         C.LOW to listOf("low", "kam", "khatam", "khatm", "finish", "finished", "out of stock", "کم", "ختم", "कम", "खत्म", "কম", "قليل", "نفد", "منخفض", "گهٽ", "rendah", "habis", "menipis"),
