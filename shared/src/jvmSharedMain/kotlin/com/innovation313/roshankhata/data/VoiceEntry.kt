@@ -63,6 +63,9 @@ object VoiceEntry {
         // here for the reason "paid" is: the shop paid.
         "أعطيت", "اعطيت", "أعطينا", "دفعت", "سلمت", "سلّمت", "أقرضت",
         "دادم", "دادیم", "داده", "پرداختم", "قرض دادم",
+        // Farsi's "I / we paid" as two words (15 Dec 2026, BC-1133): "من به Kamran 500 پرداخت کردم" drafted "I got 500". The third
+        // person ("Kamran 500 پرداخت کرد") is his paying and stays the shop getting.
+        "پرداخت کردم", "پرداخت کردیم",
         "ڏنا", "ڏنو", "ڏني", "ڏنيون", "ڏنم", "ڏيڻا",
         "kasih", "beri", "memberi", "berikan", "bayar", "membayar", "pinjamkan", "meminjamkan"
     )

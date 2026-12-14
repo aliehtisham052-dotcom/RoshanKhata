@@ -997,9 +997,8 @@ object Hudhud {
 
     /** The app, or Hudhud himself, or "you" said to him: "app", "application", "ایپ", "ऐप", "Hudhud", "aap", "your" ([ownerOfAsked]). */
     private val APP_OR_YOU_SET: Set<String> by lazy {
-        listOf("app", "apps", "aplikasi", "application", "ap", "aap", "aapki", "aapka", "apki", "apka", "tum", "tumhari", "tumhara",
-            "you", "your", "yours", "ایپ", "ایپلیکیشن", "اپلیکیشن", "آپ", "اپ", "آپکی", "آپکا", "تمہاری", "تمہارا", "تم", "ऐप", "एप",
-            "एप्प", "आप", "आपकी", "आपका", "तुम्हारी", "तुम्हारा", "तुम", "অ্যাপ", "আপনার", "তোমার", "تطبيق", "التطبيق", "برنامه")
+        (APP_WORDS + listOf("ap", "aap", "aapki", "aapka", "apki", "apka", "tum", "tumhari", "tumhara", "you", "your", "yours", "آپ", "اپ",
+            "آپکی", "آپکا", "تمہاری", "تمہارا", "تم", "आप", "आपकी", "आपका", "तुम्हारी", "तुम्हारा", "तुम", "আপনার", "তোমার"))
             .map { norm(it) }.toSet() + HIS_OWN_NAME
     }
 
@@ -1799,8 +1798,6 @@ object Hudhud {
 
     // ------------------------------------------------------------------ held-out classes (14 Dec 2026, BC-1101..BC-1103)
 
-    private fun wordSet(vararg s: String): Set<String> = s.flatMap { words(it) }.toSet()
-
     /** "What for": "kis liye", "kis kaam ke", "good at", "used for", "কিসের জন্য", "untuk apa" ([whatForAsked]). */
     private val WHAT_FOR by lazy { listOf(
         "kis liye", "kis liay", "kis lie", "kis kaam", "kis kam", "kis maqsad", "what for", "good at", "best at", "useful for", "used for",
@@ -1809,18 +1806,21 @@ object Hudhud {
         "چه کاربردی", "ڇا لاءِ", "ڪهڙي ڪم", "untuk apa", "buat apa", "apa gunanya", "gunanya apa", "kegunaan"
     ) }
     private val WHAT_FOR_WORDS: Set<String> by lazy { WHAT_FOR.flatMap { words(it) }.toSet() }
-    private val WHAT_FOR_LITTLE: Set<String> by lazy { wordSet(
+    /** The English phrases with no question word of their own: "you are good at this" is praise, "what are you good at" asks. */
+    private val WHAT_FOR_EN by lazy { setOf("good at", "best at", "useful for", "used for", "meant for", "purpose of") }
+    private val WHAT_FOR_LITTLE: Set<String> by lazy { wordsOf(
         "what", "whats", "is", "are", "it", "this", "the", "so", "exactly", "actually", "really", "for", "kya", "kia", "hai", "hain", "ho", "hy",
         "hen", "he", "ke", "ki", "ka", "k", "ye", "yeh", "yah", "akhir", "aakhir", "bani", "bana", "banaya", "banai", "banayi",
         "کیا", "ہے", "ہیں", "ہو", "کے", "کی", "کا", "یہ", "آخر", "بنی", "بنا", "بنائی", "क्या", "है", "हैं", "हो", "के", "की", "का", "यह", "ये",
         "आखिर", "बनी", "बना", "बनाई", "কি", "কী", "আছো", "আছ", "আছেন", "এটা", "এই", "তৈরি", "ما", "هذا", "هو", "چه", "است", "هستی",
         "این", "می‌خوری", "میخوری", "می‌خورد", "میخورد", "ڇا", "آهين", "آهي", "آهيو", "هي", "apa", "itu", "ini", "sih", "sebenarnya"
     ) }
-    /** The app by its word, apart from "you" ([whatForAsked], [builderAsked]). */
-    private val APP_WORD_SET: Set<String> by lazy { wordSet(
+    /** The app by its word, apart from "you" ([whatForAsked], [builderAsked]); [APP_OR_YOU_SET] holds these and "you". */
+    private val APP_WORDS by lazy { listOf(
         "app", "apps", "application", "aplikasi", "aplikasinya", "ایپ", "ایپلیکیشن", "اپلیکیشن", "ऐप", "एप", "एप्प", "অ্যাপ", "অ্যাপটা", "অ্যাপটি",
         "تطبيق", "التطبيق", "برنامه", "ايپ"
     ) }
+    private val APP_WORD_SET: Set<String> by lazy { APP_WORDS.flatMap { words(it) }.toSet() }
 
     /**
      * What he, or the app, is FOR (14 Dec 2026, BC-1101): "tum kis liye ho", "aap kis kaam ke hain", "what are you best at",
@@ -1832,6 +1832,8 @@ object Hudhud {
     private fun whatForAsked(clean: String): Ask? {
         val w = words(clean)
         if (w.isEmpty() || w.size > 9 || !has(w.joinToString(" "), WHAT_FOR)) return null
+        // Only "good at", "used for" and the like: asked only with "what" (review of BC-1101, 15 Dec 2026).
+        if (!has(w.joinToString(" "), WHAT_FOR.filter { it !in WHAT_FOR_EN }) && w.none { it == "what" || it == "whats" }) return null
         fun you(x: String) = x in APP_OR_YOU_SET || HudhudMind.C.YOU in HudhudMind.meaningOf(x)
         if (!w.all { it in WHAT_FOR_WORDS || it in WHAT_FOR_LITTLE || you(it) || it in APP_WORD_SET || it in FILLER_SET ||
                 it in VOCATIVE_SET || it in GREETING_SET }) return null
@@ -1842,28 +1844,44 @@ object Hudhud {
         }
     }
 
-    /** Speaking and hearing as a verb said of him ([canTalkAsked]). Never an order's form ("bolo", "suno", "batao"). */
-    private val TALK_VERB_SET: Set<String> by lazy { wordSet(
+    /**
+     * Speaking and hearing as a verb said of him ([canTalkAsked]). Never an order's form ("bolo", "suno", "batao"): the bare stems
+     * "bol", "sun" are the order too ("bol do", "abhi bol"), so they are [TALK_STEM_SET], a verb only beside [TALK_ASKER_SET]'s
+     * "sakte"/"rahe" (review of BC-1102, 15 Dec 2026).
+     */
+    private val TALK_VERB_SET: Set<String> by lazy { wordsOf(
         "speak", "speaks", "speaking", "talk", "talks", "talking", "hear", "hears", "hearing", "listening",
-        "bol", "bolte", "bolti", "bolta", "bolty", "sun", "sunte", "sunti", "sunta", "sunty", "sunai",
-        "بول", "بولتے", "بولتی", "بولتا", "سن", "سنتے", "سنتی", "سنتا", "سنائی", "बोल", "बोलते", "बोलती", "बोलता", "सुन", "सुनते", "सुनती",
-        "सुनता", "सुनाई", "শুনছ", "শুনছো", "শুনছেন", "শুনতে", "শুনছিস", "تتكلم", "تتحدث", "تحكي", "بتحكي", "تسمع", "تسمعني", "بتسمع",
-        "بتسمعني", "سامعني", "می‌شنوی", "میشنوی", "می‌شنوید", "ڳالهائي", "ڳالهايو", "ٻڌين", "ٻڌو", "ٻڌي",
+        "bolte", "bolti", "bolta", "bolty", "sunte", "sunti", "sunta", "sunty", "sunai",
+        "بولتے", "بولتی", "بولتا", "سنتے", "سنتی", "سنتا", "سنائی", "बोलते", "बोलती", "बोलता", "सुनते", "सुनती",
+        "सुनता", "सुनाई", "শুনতে", "ڳالهائي", "ڳالهايو", "ٻڌين", "ٻڌو", "ٻڌي",
         "bicara", "berbicara", "ngomong", "ngobrol", "dengar", "denger", "mendengar", "mendengarkan", "dengerin"
-    ) }
+    ) + TALK_YOU_VERB_SET }
+    /** The bare stems, which are also the order: a verb only with a "can"/"-ing" word of [TALK_ASKER_SET] ("bol sakte ho", "sun rahe ho"). */
+    private val TALK_STEM_SET: Set<String> by lazy { wordsOf("bol", "sun", "بول", "سن", "बोल", "सुन") }
     /** "Talk" as a noun, a verb only with [TALK_DO] beside it ("baat karte ho"; "kya baat hai" is praise). */
-    private val TALK_NOUN_SET: Set<String> by lazy { wordSet("baat", "بات", "बात", "কথা", "حرف", "صحبت", "صدای", "صدا", "صدامو", "گوش") }
+    private val TALK_NOUN_SET: Set<String> by lazy { wordsOf("baat", "بات", "बात", "কথা", "حرف", "صحبت", "صدای", "صدا", "صدامو", "گوش") }
     /** The verb in a form that already says "you" (Arabic, Farsi, Bengali): it needs no other word to be asked of him. */
-    private val TALK_YOU_VERB_SET: Set<String> by lazy { wordSet(
+    private val TALK_YOU_VERB_SET: Set<String> by lazy { wordsOf(
         "تتكلم", "تتحدث", "تحكي", "بتحكي", "تسمع", "تسمعني", "بتسمع", "بتسمعني", "سامعني", "می‌شنوی", "میشنوی", "می‌شنوید", "শুনছ", "শুনছো",
         "শুনছেন", "শুনছিস"
     ) }
-    private val TALK_DO_SET: Set<String> by lazy { wordSet(
+    private val TALK_DO_SET: Set<String> by lazy { wordsOf(
         "karte", "karti", "karta", "karty", "kar", "kr", "کرتے", "کرتی", "کرتا", "کر", "करते", "करती", "करता", "कर", "বলতে", "বলো", "বলেন",
-        "বলছ", "بزنی", "میزنی", "می‌زنی", "کنی", "می‌کنی", "میکنی", "می‌دهی", "میدی", "می‌شنوی", "میشنوی"
+        "বলছ", "بزنی", "میزنی", "می‌زنی", "کنی", "می‌کنی", "میکنی", "می‌دهی", "میدی"
     ) }
-    /** "You", "can", "do", "are", the question's little word: one of these makes it asked OF him. */
-    private val TALK_AUX_SET: Set<String> by lazy { wordSet(
+    /**
+     * The words that make it asked OF him: "you" ([APP_OR_YOU_SET] or the concept YOU), "can", "-ing", "ho". Never "do" (Urdu's
+     * "give": "bol do"), "to", "abhi", "meri": they may stand in the sentence ([TALK_AUX_SET]) but ask nothing of him.
+     */
+    private val TALK_ASKER_SET: Set<String> by lazy { wordsOf(
+        "can", "could", "able", "u", "you", "ho", "sakte", "sakti", "sakta", "sakty", "rahe", "rahi", "raha", "rhe", "lete", "leti", "pate",
+        "aap", "ap", "tum", "ہو", "سکتے", "سکتی", "سکتا", "رہے", "رہی", "رہا", "لیتے", "آپ", "اپ", "تم", "हो", "सकते", "सकती", "सकता", "रहे",
+        "रही", "रहा", "लेते", "आप", "तुम", "পারো", "পারেন", "পারিস", "পাচ্ছ", "পাচ্ছো", "পাচ্ছেন", "তুমি", "আপনি", "هل", "تقدر", "تستطيع", "ممكن",
+        "يمكنك", "بتقدر", "انت", "أنت", "می‌توانی", "میتوانی", "می‌تونی", "میتونی", "آیا", "تو", "شما", "سگهين", "سگهو", "تون", "توهان", "bisa",
+        "apakah", "dapat", "kamu", "anda"
+    ) }
+    /** The little words that may stand beside the verb ([canTalkAsked]); [TALK_ASKER_SET] and these, nothing else. */
+    private val TALK_AUX_SET: Set<String> by lazy { wordsOf(
         "can", "could", "do", "does", "are", "r", "u", "you", "able", "to", "me", "there", "still", "kya", "kia", "kiya", "ky", "ho", "hain",
         "hai", "hy", "hen", "sakte", "sakti", "sakta", "sakty", "rahe", "rahi", "raha", "rhe", "lete", "leti", "pate", "bhi", "na", "meri",
         "mujhe", "mujhko", "abhi", "aap", "ap", "tum", "کیا", "ہو", "ہیں", "ہے", "سکتے", "سکتی", "سکتا", "رہے", "رہی", "رہا", "لیتے", "بھی", "نا",
@@ -1884,9 +1902,12 @@ object Hudhud {
     private fun canTalkAsked(clean: String): Ask? {
         val w = words(clean)
         if (w.isEmpty() || w.size > 8) return null
-        val verb = w.any { it in TALK_VERB_SET } || (w.any { it in TALK_NOUN_SET } && w.any { it in TALK_DO_SET })
-        if (!verb || w.none { it in TALK_AUX_SET || it in TALK_YOU_VERB_SET }) return null
-        return if (w.all { it in TALK_VERB_SET || it in TALK_NOUN_SET || it in TALK_DO_SET || it in TALK_AUX_SET || it in FILLER_SET ||
+        fun asker(x: String) = x in TALK_ASKER_SET || x in TALK_YOU_VERB_SET || x in APP_OR_YOU_SET || HudhudMind.C.YOU in HudhudMind.meaningOf(x)
+        val verb = w.any { it in TALK_VERB_SET } || (w.any { it in TALK_STEM_SET } && w.any { it in TALK_ASKER_SET }) ||
+            (w.any { it in TALK_NOUN_SET } && w.any { it in TALK_DO_SET })
+        if (!verb || w.none(::asker)) return null
+        return if (w.all { it in TALK_VERB_SET || it in TALK_STEM_SET || it in TALK_NOUN_SET || it in TALK_DO_SET || it in TALK_AUX_SET ||
+                it in TALK_ASKER_SET || it in FILLER_SET ||
                 it in VOCATIVE_SET || it in HIS_OWN_NAME }) Ask.Chat(Talk.CAN_TALK) else null
     }
 
@@ -1897,7 +1918,7 @@ object Hudhud {
         "ٺاهيندڙ", "bikin", "bikinin", "ciptain", "menciptakan", "pencipta", "penciptamu"
     ) }
     private val BUILDER_WORDS: Set<String> by lazy { BUILDER.flatMap { words(it) }.toSet() }
-    private val BUILDER_LITTLE: Set<String> by lazy { wordSet(
+    private val BUILDER_LITTLE: Set<String> by lazy { wordsOf(
         "kaun", "kon", "who", "is", "was", "the", "hai", "hain", "tha", "ka", "ke", "ki", "naam", "name", "batao", "tell", "me", "ye", "yeh",
         "this", "کون", "ہے", "ہیں", "کا", "کے", "کی", "نام", "بتاؤ", "یہ", "कौन", "है", "हैं", "का", "के", "की", "नाम", "बताओ", "यह", "কে", "কারা",
         "এই", "নাম", "বলো", "من", "هو", "کیست", "کیه", "ڪير", "آهي", "siapa", "yang", "sih", "ini", "itu", "nama", "namanya", "orang", "mana"
@@ -1917,7 +1938,7 @@ object Hudhud {
     }
 
     private val NUMBER_OF by lazy { listOf("number of", "no of", "count of", "numbers of") }
-    private val NUMBER_OF_LITTLE: Set<String> by lazy { wordSet(
+    private val NUMBER_OF_LITTLE: Set<String> by lazy { wordsOf(
         "number", "numbers", "no", "count", "of", "total", "the", "in", "my", "our", "book", "shop", "all", "what", "whats", "is", "tell", "me",
         "show", "give", "we", "have", "i", "do", "that", "how", "many", "active", "registered", "saved"
     ) }
@@ -9717,12 +9738,11 @@ object Hudhud {
         "lautayega", "chukayega",
         "دے گا", "دیگا", "دے گی", "دیگی", "دیں گے", "دینگے", "ادا کرے گا", "ادا کریگا", "ادا کرے گی", "ادا کریں گے",
         "لوٹائے گا", "واپس کرے گا", "देगा", "देगी", "देंगे", "चुकाएगा", "चुकाएगी", "लौटाएगा", "अदा करेगा",
-        "দেবে", "দিবে", "দেবেন", "দিবেন", "শোধ করবে", "পরিশোধ করবে", "ڏيندو", "ڏيندي", "ڏيندا", "ادا ڪندو", "ادا ڪندي",
-        "يدفع", "سيدفع", "يسدد", "سيسدد", "أطالبه", "اطالبه", "أطالبهم", "اطالبهم", "می‌دهد", "میدهد", "میده", "می‌پردازد", "میپردازد", "پرداخت می‌کند",
-        // A payment expected, in the plural and the "may pay" forms (14 Dec 2026, BC-1110): they were read as money already collected.
-        "پرداخت می‌کنند", "پرداخت میکنند", "پرداخت خواهند", "پرداخت خواهد", "انتظار پرداخت", "می‌دهند", "میدهند", "পেমেন্ট করতে পারে", "পেমেন্ট দিতে পারে",
-        "পরিশোধ করতে পারে", "পেমেন্ট করবে", "ڏيڻ وارو", "ڏيڻ وارا", "ڏيڻ واري"
-    ) }
+        "দেবে", "দিবে", "দেবেন", "দিবেন", "ڏيندو", "ڏيندي", "ڏيندا", "ادا ڪندو", "ادا ڪندي",
+        "يدفع", "سيدفع", "يسدد", "سيسدد", "أطالبه", "اطالبه", "أطالبهم", "اطالبهم"
+        // Farsi's present, Bengali's "will / may pay" and Sindhi's "is to give" (BC-1110): one list with the entry reader, which reads
+        // them as no money moved (BC-1133).
+    ) + VoiceQuestion.PAYS_AHEAD }
 
     /**
      * Paying, in words with no tense of their own ("pay", Indonesian "bayar"): a payment to come only beside "when" or

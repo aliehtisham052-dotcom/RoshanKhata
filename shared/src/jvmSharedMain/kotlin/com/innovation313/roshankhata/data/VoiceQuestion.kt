@@ -1074,9 +1074,34 @@ object VoiceQuestion {
             "वसूल").map { normalise(it) }.toSet()
     }
 
+    /**
+     * A payment still to come in the forms the future's words do not hold (15 Dec 2026, BC-1133): Farsi's present, which also says
+     * "will pay" ("Kamran 500 پرداخت می‌کند", "می‌پردازد", "می‌دهند"), Bengali's "will pay / may pay" with "করবে" or "পারে" ("Kamran 500
+     * পেমেন্ট করবে", "পরিশোধ করবে"), Sindhi's "is to give" ("ڏيڻ وارو"). They drafted "I got 500": money that has not moved. Their past
+     * ("پرداخت کرد", "পেমেন্ট করেছে", "ڏنا") is not here and still drafts. [Hudhud]'s WILL_PAY reads the same words as "when will he pay".
+     */
+    internal val PAYS_AHEAD: List<String> = listOf(
+        "می‌دهد", "میدهد", "میده", "می‌دهند", "میدهند", "می‌پردازد", "میپردازد", "می‌پردازند", "میپردازند", "پرداخت می‌کند", "پرداخت میکند",
+        "پرداخت می‌کنند", "پرداخت میکنند", "پرداخت خواهند", "پرداخت خواهد", "انتظار پرداخت",
+        "পেমেন্ট করবে", "পেমেন্ট করবেন", "পেমেন্ট করতে পারে", "পেমেন্ট দিতে পারে", "পরিশোধ করবে", "পরিশোধ করবেন", "পরিশোধ করতে পারে", "শোধ করবে",
+        "ڏيڻ وارو", "ڏيڻ وارا", "ڏيڻ واري"
+    )
+
+    /**
+     * The shop's own "I / we pay" in the same tenses (BC-1133, BC-323's rule: the shop's "I will pay" is never an entry): "من به Kamran
+     * 500 پرداخت می‌کنم" drafted "I got 500", the wrong side as well as money not moved. Not in [PAYS_AHEAD]: it is no "when will HE pay".
+     */
+    internal val SHOP_PAYS_AHEAD: List<String> = listOf(
+        "پرداخت می‌کنم", "پرداخت میکنم", "پرداخت می‌کنیم", "پرداخت میکنیم", "می‌پردازم", "میپردازم", "می‌پردازیم", "میپردازیم", "می‌دهم", "میدهم",
+        "می‌دهیم", "میدهیم", "পেমেন্ট করব", "পেমেন্ট করবো", "পরিশোধ করব", "পরিশোধ করবো"
+    )
+
+    /** A payment still to come, said in a [PAYS_AHEAD] or [SHOP_PAYS_AHEAD] form (BC-1133): never an entry. */
+    fun paysAhead(heard: String): Boolean = normalise(Digits.toLatin(heard)).let { saysAny(it, PAYS_AHEAD) || saysAny(it, SHOP_PAYS_AHEAD) }
+
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
     internal fun notAMove(clause: String): Boolean =
-        saysCondition(clause) || saysFuture(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause) ||
+        saysCondition(clause) || saysFuture(clause) || paysAhead(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause) ||
             sentADocument(clause) || debtNoteUnclear(clause) || reportedSpeech(clause) || (saysFor(clause) && !movesMoney(clause))
 
     /**

@@ -30,6 +30,8 @@ class HudhudHeldOutClassesTest {
         each("ye paisa kis liye hai", "Kamran kis kaam ka hai", "Cement kis kaam aata hai") { s, a ->
             assertNotEquals(s, Hudhud.Ask.Abilities, a); assertNotEquals(s, Hudhud.Ask.About(Hudhud.AboutTopic.APP), a)
         }
+        // "Good at", "best at" with no "what" are praise, never the question (review, 15 Dec 2026).
+        each("you are good at this", "you are the best at this", "you are really good at it") { s, a -> assertNotEquals(s, Hudhud.Ask.Abilities, a) }
     }
 
     @Test fun `whether he can speak or is listening is asked of him (BC-1102)`() {
@@ -38,7 +40,8 @@ class HudhudHeldOutClassesTest {
             assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.CAN_TALK), a)
         }
         // Praise, the volume, a customer's own talking and a complaint are not this.
-        each("kya baat hai", "speak louder", "Kamran baat karta hai", "meri baat nahi suni") { s, a ->
+        // The bare stem is the order, and "do" (Urdu's "give") asks nothing of him (review, 15 Dec 2026).
+        each("kya baat hai", "speak louder", "Kamran baat karta hai", "meri baat nahi suni", "bol do", "abhi bol", "sun to") { s, a ->
             assertNotEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.CAN_TALK), a)
         }
     }
@@ -101,6 +104,23 @@ class HudhudHeldOutClassesTest {
         each("کدام مشتریان این هفته پرداخت می‌کنند", "فردا از چه کسی انتظار پرداخت داریم", "এই সপ্তাহে কোন গ্রাহক পেমেন্ট করতে পারে", "কাল কোন কাস্টমার পেমেন্ট করবে",
             "سڀاڻي ڪير رقم ڏيڻ وارو آهي") { s, a -> assertEquals(s, Hudhud.Ask.WhenPays(emptyList()), a) }
         each("این هفته کدام مشتریان پرداخت کردند") { s, a -> assertTrue("$s -> $a", a !is Hudhud.Ask.WhenPays) }
+    }
+
+    @Test fun `a payment still to come in Farsi's present or Bengali's will-pay is never money received (BC-1133)`() {
+        each("Kamran 500 پرداخت می‌کند", "Kamran 500 پرداخت میکند", "Kamran 500 پرداخت می‌کنند", "Kamran 500 পেমেন্ট করবে",
+            "Kamran 500 পরিশোধ করবে", "Kamran 500 পেমেন্ট করতে পারে", "کامران 500 ڏيڻ وارو آهي") { s, a ->
+            assertTrue("$s -> $a", a !is Hudhud.Ask.Entry && a !is Hudhud.Ask.DidYouMean)
+            assertEquals(s, Hudhud.Ask.WhenPays(listOf(1L)), a)
+        }
+        // The shop's own "I pay" in the same tense is no entry either (it drafted "I got 500", the wrong side too).
+        each("من به Kamran 500 پرداخت می‌کنم", "من به Kamran 500 می‌دهم") { s, a -> assertTrue("$s -> $a", a !is Hudhud.Ask.Entry && a !is Hudhud.Ask.DidYouMean) }
+        // Their past still drafts what was received, and the shop's own past what it gave.
+        each("من به Kamran 500 دادم", "من به Kamran 500 پرداخت کردم", "Kamran 500 پرداخت کردیم") { s, a ->
+            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && a.given && a.amount == 500.0)
+        }
+        each("Kamran 500 پرداخت کرد", "Kamran 500 পেমেন্ট করেছে", "Kamran 500 পরিশোধ করেছে", "Kamran 500 داد") { s, a ->
+            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && !a.given && a.amount == 500.0)
+        }
     }
 
     @Test fun `hi, are you okay, tell me about yourself and well done in more of their ways (BC-1112)`() {
