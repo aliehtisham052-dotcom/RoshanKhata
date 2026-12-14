@@ -2212,6 +2212,9 @@ object Hudhud {
         val dropped = ArrayList<Int>()
         val balance = BooleanArray(figs.size)
         val droppedVerb = BooleanArray(figs.size)
+        // A figure set aside as only asked for (the third review): its "X ne" is the asker's, never the doer of a later figure that
+        // names none ("Kamran ne 500 mange the kal, aaj 500 diye": who gave is not said).
+        var askedDropped = false
         for (i in figs.indices) {
             val pre = parts[i].first
             val post = parts[i].second
@@ -2231,6 +2234,7 @@ object Hudhud {
                 else -> FigureRole.MOVED
             }
             if (role == FigureRole.MOVED) kept += i else dropped += i
+            if (role == FigureRole.PROMISE && VoiceQuestion.requestOnly(own)) askedDropped = true
             balance[i] = role == FigureRole.BALANCE
             droppedVerb[i] = verb
         }
@@ -2248,6 +2252,7 @@ object Hudhud {
         fun sideOf(i: Int): Boolean? = textOf(i).let { t -> sindhiToMe(t, VoiceEntry.parse(t, emptyList(), language).isGiven) }
         if (kept.size == 1) {
             val i = kept[0]
+            if (askedDropped && !hasDoer(parts[i].first, n)) return unclear
             // VoiceEntry reads no way in some verbs ("de gaya", "jama karaye"): the reading's own way stands when a word says the doer.
             // Only when no set-aside figure had a verb of its own: else the reading's way may be that figure's.
             val side = sideOf(i) ?: (if (sideMarked(textOf(i), n) && dropped.none { droppedVerb[it] }) one.isGiven else return unclear)
@@ -8011,6 +8016,9 @@ object Hudhud {
      * names nobody takes the doer of the half before it ([carriedDoer]). Nothing is merged: each amount stays its own entry, shown one
      * at a time and written only by the owner's tap ([AnswerBook]'s entries card).
      */
+    /** A man marked in a half of his own ([twoEntries]): "Kamran ko", "Kamran se", even one the book does not hold. */
+    private val OWN_MAN_MARKS = setOf("ko", "se", "کو", "سے", "को", "से")
+
     private fun twoEntries(heard: String, names: List<Name>, goods: List<Name>, language: String?): Ask? {
         val raw = heard.trim().split(SPACE_RUN)
         if (raw.size < 4) return null
@@ -8022,6 +8030,9 @@ object Hudhud {
             // Which half only asks for money, read before any verb or doer is lent across (C-3: "Tahir ne 500 maange aur Kamran ne 300
             // diye" lent "diye" to Tahir's half and drafted his asking as a payment).
             val asked = listOf(left, right).map { VoiceQuestion.requestOnly(it) }
+            // Whether each half says its own doer or man, before anything is lent: a half that stands beside an asking only on the asker's
+            // lent "ne" ("Kamran ne 500 mange the kal, aaj 500 diye") does not say who gave.
+            val ownDoer = listOf(left, right).map { h -> hasDoer(h, names) || words(h).any { knownName(it, names) || it in OWN_MAN_MARKS } }
             // One thing is borrowed at most, and only by a half that has the other: a half with no name of its own carries the doer only
             // when it says its own verb; a half with no verb borrows one only when it names its own man ("Ali Raza ko 500 diye, 300 kal"
             // is no second entry: "300 kal" has neither, and may be a promise).
@@ -8042,7 +8053,7 @@ object Hudhud {
             val sameMark = markOf(left) != null && markOf(left) == markOf(right)
             if (l == null && r != null && sameMark) sharedVerb(right)?.let { left = "$left $it" }
             if (r == null && l != null && sameMark && rightNamed) sharedVerb(left)?.let { right = "$right $it" }
-            val entries = listOf(left, right).map { half ->
+            val entries = listOf(left, right).mapIndexed { k, half ->
                 val noDate = VoiceQuestion.withoutDate(half) { w -> knownName(w, names) || knownName(w, goods) }
                 val e = VoiceEntry.parse(noDate, emptyList(), language)
                 val amount = e.amount?.takeUnless { it in VoiceQuestion.spanFigures(half) || orderDo(half, it) }
@@ -8052,7 +8063,7 @@ object Hudhud {
                 // A half of goods with a count and no price (BC-808: "Ali ko 1 bori di aur Bashir ko 2 bori di") is its own entry with no
                 // amount, never folded into one man's entry with both halves' goods.
                 if (given == null || VoiceQuestion.saysFuture(half) || VoiceQuestion.moneyNotMoved(half) || VoiceQuestion.saysCondition(half) ||
-                    VoiceQuestion.requestOnly(half)) null
+                    asked[k]) null
                 else if (e.amount == null) unpricedGoods(half, names, goods, e.isGiven)?.let { u -> u.copy(day = u.day ?: whole) }
                 else if (amount == null || amount <= 0.0) null
                 else VoiceEntry.nameWords(half, names.map { it.name }).let { w ->
@@ -8061,7 +8072,13 @@ object Hudhud {
             }
             // A half that only asks for money (the second review of 14 Dec, C-3: "Tahir ne 500 maange aur Kamran ne 300 diye") is no entry;
             // the other half, a move of its own, stands alone.
-            if (asked.count { it } == 1) entries[asked.indexOf(false)]?.let { return it }
+            if (asked.count { it } == 1 && ownDoer[asked.indexOf(false)]) entries[asked.indexOf(false)]?.let { e ->
+                // A half that names nobody ("…aur maine 300 diye") is the asking half's man (the third review, H-B).
+                if (e.ids.isNotEmpty()) return e
+                val half = if (asked[0]) left else right
+                val man = partiesOf(names, VoiceEntry.nameWords(half, names.map { it.name }), half)
+                return if (man.isNotEmpty()) e.copy(ids = man) else e
+            }
             if (entries.any { it == null }) continue
             val made = entries.filterNotNull()
             // A half that names nobody ("and he paid 300", "সে 300 টাকা দিল") is the man the other half names (BC-899).

@@ -1,0 +1,11 @@
+# Review sweep (14 Dec 2026, BC-947)
+
+A no-flip guard for engine changes. `corpus.txt` holds ~1960 invented sentences from three independent reviews (lines `@book A,B` set the
+book; `a || b` lines are recogniser n-best guesses). Run the engine of two builds over it and read every changed reading; a changed
+money DRAFT (side, amount or man) must be intended before a commit.
+
+1. Build the engine-only classes of a commit (about 2 minutes): the engine files of `scripts/shared_harness/run.sh`, its stubs, the generated
+   `W.kt`, `HudhudModelTest.kt` and `Probe2.kt`, compiled with K2JVMCompiler into a classes folder.
+2. Run with the working directory `shared/` (so `sense.bin` is found; Probe2 refuses to run without it):
+   `java -cp <classes>:shared/src/jvmSharedTest/resources:<kotlin runtime> com.innovation313.roshankhata.data.Probe2 "<default book>" corpus.txt > out.txt`
+3. `python3 cmp.py base.txt new.txt` lists every changed reading; `DRAFT` lines are changed money drafts.

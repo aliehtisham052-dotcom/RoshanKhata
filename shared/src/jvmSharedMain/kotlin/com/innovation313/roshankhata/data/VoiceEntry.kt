@@ -1721,7 +1721,12 @@ object VoiceEntry {
         val debt = words.any { it in setOf("utang", "hutang") }
         val forHim = words.any { it == "untuk" }
         val mine = words.any { it in setOf("saya", "aku", "kami", "kita", "ku") }
-        return if (noting && debt && forHim && !mine) true else null
+        // A payment or an instalment noted is no new credit (the third review, M-F): "catat pembayaran utang 75000 untuk …",
+        // "catat cicilan utang …", "… sudah lunas", "… dari Naeem Khan".
+        val paid = words.any { it in setOf("dari", "bayar", "pembayaran", "pelunasan", "lunas", "dilunasi", "terima", "cicilan", "angsuran",
+            // The shop's own debt ("utang gue", "utang toko", "untuk dibayar ke Naeem"): the shop owes him, it gave him nothing.
+            "gue", "toko", "dibayar", "ke") }
+        return if (noting && debt && forHim && !mine && !paid) true else null
     }
 
     private val NOTE_WORDS = setOf("catat", "catatkan", "mencatat", "tulis", "tuliskan")
@@ -1835,7 +1840,7 @@ object VoiceEntry {
     private fun customerActs(words: List<String>): Boolean {
         // Asked, and the shop gave (14 Dec 2026, the review of BC-939, H3): "Tahir ne 500 maange to maine de diye", "Tahir ne paise
         // maange, maine 500 diye". The "ne" belongs to the asking; the shop said it handed the money over itself.
-        if (askedThenShopGave(words) || shopNearerTheVerb(words)) return false
+        if (askedThenShopGave(words)) return false
         if (words.any { it in THEY_DID }) return true
         // "Ali gave me 750", "Ali kasih saya 500": the shop is the one handed the money (13 Nov 2026, the owner's test
         // read it as "I gave"). English and Indonesian say it with "me" or "us" right after the verb; Bengali and
@@ -1993,24 +1998,6 @@ object VoiceEntry {
         val from = if (words[s] in WE_DID) s + 2 else s + 1
         return (from until words.size).none { k -> words[k] in NE || words[k] in THEY_DID }
     }
-
-    /**
-     * The nearest doer before the money's verb is the shop ([customerActs]; the second review, C-3): "Kamran ne 1000 mange maine 500
-     * diye", and the clause a reader builds from it, "Kamran ne maine 500 diye". A man marked with "ne", then the shop's own "maine" /
-     * "main ne", then a verb of money with no other doer between: the shop did it. A verb before the shop's word is not its own
-     * ("Kamran ne 500 diye jo maine mange the" stays the man's payment).
-     */
-    private fun shopNearerTheVerb(words: List<String>): Boolean {
-        fun shopAt(k: Int) = words[k] in SHOP_DID || (words[k] in WE_DID && words.getOrNull(k + 1) in NE)
-        val s = words.indices.lastOrNull { shopAt(it) } ?: return false
-        val other = (0 until s).any { k -> (words[k] in NE && !(k > 0 && words[k - 1] in WE_DID)) || words[k] in THEY_DID }
-        if (!other) return false
-        val from = if (words[s] in WE_DID) s + 2 else s + 1
-        val v = (from until words.size).firstOrNull { k -> words[k] in MONEY_VERB_WORDS } ?: return false
-        return (from until v).none { k -> words[k] in NE || words[k] in THEY_DID }
-    }
-
-    private val MONEY_VERB_WORDS: Set<String> by lazy { (GAVE + GOT).filter { ' ' !in it }.toSet() }
 
     /** Forms of asking for money ([customerActs]): the asker is not the one who handed it over. */
     private val ASKED_WORDS = setOf("manga", "maanga", "mange", "maange", "mangay", "mangi", "maangi", "talab", "mutalba", "مانگا", "مانگے", "مانگی",

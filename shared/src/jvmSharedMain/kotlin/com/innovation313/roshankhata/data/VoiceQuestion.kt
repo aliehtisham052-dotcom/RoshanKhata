@@ -774,18 +774,18 @@ object VoiceQuestion {
      * paid", "shayad", "शायद"), denial or debt there is no entry. A sentence with no digits is read whole, as before.
      */
     fun promiseOnly(heard: String): Boolean {
-        if (notReceivedSending(heard)) return true
+        if (notReceivedOfTheMoney(heard)) return true
         val clauses = moneyClauses(heard)
         val withFigure = clauses.filter { c -> c.any { it.isDigit() } }
         if (withFigure.isEmpty()) return notAMove(heard)
-        if (withFigure.all { notAMove(it) }) {
-            // Asked, then handed over in a clause of its own (the second review of 14 Dec, M-1): "Kamran ko 500 chahiye the, maine diye",
-            // "Kamran demanded 500 and I paid". Only a request, and only a later figure-less clause that moves money and says nothing
-            // of its own against it.
-            val fulfilled = withFigure.all { requestOnly(it) && !saysFuture(it) && !moneyNotMoved(it) && !saysCondition(it) } &&
-                clauses.any { c -> c.none { it.isDigit() } && movesMoney(c) && !notAMove(c) }
-            if (!fulfilled) return true
-        }
+        // (A request whose figure clause is answered by a later clause — "Kamran ko 500 chahiye the, maine diye" — was drafted for a
+        // while on 14 Dec; the third review found "maine mana kar diya", "taal diya", "phone kaat diya" drafted as money given. A figure
+        // only asked for is no entry; the owner types the rare fulfilled one.)
+        if (withFigure.all { notAMove(it) }) return true
+        // A paper sent in one clause and its bare figure in the next (the third review, C-D): "Kamran ko bill bheja, 500 ka", "I sent
+        // Kamran an invoice, 500", "message bheja, 500 baqi hain". Not when the figure's own clause sends or moves money.
+        if (clauses.any { c -> c.none { it.isDigit() } && paperSent(c) } &&
+            withFigure.all { c -> !movesMoney(c) && normalise(Digits.toLatin(c)).split(' ').none { it in SEND_WORDS } }) return true
         // A figure whose own clause has no verb of money moving, beside a clause that promises, denies, guesses or puts a condition
         // (10 Dec 2026, BC-929, the round-5c review): "Zubair ka 1000 hai, wo nahi dega", "Noman has 1500 due, will pay tomorrow",
         // "Waqas ke 700, abhi nahi diye", "ज़ुबैर का 1000 है, वो नहीं देगा", "زبیر کا 1000 ہے، وہ نہیں دے گا". The figure is a balance and
@@ -922,24 +922,38 @@ object VoiceQuestion {
      * a sending is no entry while the shop says it never came.
      */
     /**
-     * A claimed sending the shop says never arrived ([promiseOnly]; narrowed by the second review of 14 Dec, H-1): the sentence sends
-     * or claims ("sent", "transferred", "bheje", "says he paid") and says not received, with no other thing that did not come (goods,
-     * a receipt, the rest, money back): "Kamran ne 500 diye, maal nahi mila" is still his payment.
+     * Money the shop says never arrived ([promiseOnly]; the third review, C-D): "Kamran paid 500 but I have not received it", "Kamran
+     * sent 500 but I did not receive it", "500 bheje par nahi mile". Not when the thing not received is named right before it and is
+     * not the money ("maal nahi mila", "receipt not received", "baqi nahi mile", "wapas nahi mile"): the payment said stands.
      */
-    internal fun notReceivedSending(heard: String): Boolean {
+    internal fun notReceivedOfTheMoney(heard: String): Boolean {
         if (!saysNotReceived(heard)) return false
-        val w = normalise(Digits.toLatin(heard)).split(' ')
-        return w.any { it in SEND_WORDS || it in CLAIM_WORDS } && w.none { it in NOT_RECEIVED_OTHER }
+        val t = normalise(Digits.toLatin(heard))
+        val w = t.split(' ')
+        val phrases = NOT_RECEIVED_PHRASES.map { normalise(it) }.filter { it.isNotEmpty() }
+        for (i in w.indices) {
+            val p = phrases.firstOrNull { ph -> ph.split(' ').let { q -> w.subList(i, minOf(w.size, i + q.size)) == q } } ?: continue
+            val before = w.getOrNull(i - 1)
+            if (before != null && (before in NOT_RECEIVED_OBJECT || w.getOrNull(i - 2) in NOT_RECEIVED_OBJECT && before in OBJECT_FILLERS)) return false
+            return true
+        }
+        return false
     }
 
-    private val CLAIM_WORDS: Set<String> by lazy {
-        listOf("says", "said", "claims", "claimed", "keh", "kehta", "kehtay", "kaha", "کہتا", "کہا", "कहता", "कहा").map { normalise(it) }.toSet()
+    private val NOT_RECEIVED_OBJECT: Set<String> by lazy {
+        listOf("maal", "mal", "saman", "samaan", "goods", "stock", "receipt", "raseed", "rasid", "baqi", "baaki", "baki", "wapas", "wapis",
+            "delivery", "parcel", "bori", "boriyan", "مال", "سامان", "رسید", "باقی", "واپس", "माल", "सामान", "रसीद", "बाकी", "बाक़ी", "वापस")
+            .map { normalise(it) }.toSet()
     }
 
-    private val NOT_RECEIVED_OTHER: Set<String> by lazy {
-        listOf("maal", "mal", "saman", "samaan", "goods", "stock", "receipt", "raseed", "rasid", "baqi", "baaki", "baki", "rest", "remaining",
-            "wapas", "back", "cheque", "check", "order", "delivery", "parcel", "مال", "سامان", "رسید", "باقی", "واپس", "माल", "सामान",
-            "रसीद", "बाकी", "बाक़ी", "वापस").map { normalise(it) }.toSet()
+    private val OBJECT_FILLERS = setOf("abhi", "tak", "bhi", "to", "yet", "still")
+
+    /** A paper is what was sent, with no figure in its clause ("bill bheja", "sent the invoice"); [promiseOnly]'s paper across clauses. */
+    private fun paperSent(clause: String): Boolean {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        return w.any { it in SEND_WORDS } && w.indices.any { j ->
+            w[j] in DOCUMENT_WORDS && w.getOrNull(j + 1) !in FOR_A_PAPER_AFTER && (maxOf(0, j - 3) until j).none { k -> w[k] in FOR_A_PAPER_BEFORE }
+        }
     }
 
     fun saysNotReceived(heard: String): Boolean {
@@ -994,9 +1008,19 @@ object VoiceQuestion {
      */
     internal fun requestOnly(clause: String): Boolean {
         val t = normalise(Digits.toLatin(clause))
-        if (t.isEmpty() || movesMoney(clause)) return false
-        return t.split(' ').any { it in REQUEST_SET } || saysAny(t, REQUEST_PHRASES)
+        if (t.isEmpty()) return false
+        val asks = t.split(' ').any { it in REQUEST_SET } || saysAny(t, REQUEST_PHRASES)
+        // Asked and refused (the third review, C-B): "Kamran ne 500 mange maine mana kar diya", "maine taal diya": the "diya" of a
+        // refusal moves no money.
+        if (asks && saysAny(t, REFUSALS)) return true
+        if (movesMoney(clause)) return false
+        return asks
     }
+
+    private val REFUSALS = listOf("mana kar", "mana kiya", "mana kardiya", "inkar", "inkaar", "taal diya", "taal di", "tal diya", "taal gaya",
+        "refused", "declined", "said no", "nahi diye", "nahi diya", "nahin diye", "nahi de", "gave him nothing", "gave nothing", "kuch nahi",
+        "phone kaat", "bhaga diya", "jawab de diya", "time diya", "time de diya", "منع کر", "انکار", "ٹال دیا", "नहीं दिए", "मना कर", "इनकार",
+        "टाल दिया")
 
     private val REQUEST_SET: Set<String> by lazy {
         listOf("manga", "maanga", "mangay", "mange", "maange", "mangi", "maangi", "mangey", "maangay", "requested",
@@ -1315,6 +1339,8 @@ object VoiceQuestion {
             owedToMe(t) -> Kind.TO_GET
             // 14 Dec 2026 (BC-941): "mujhe kitne paise milne hain" (money still to come to the shop), "maine ... ka paisa dabaya hua hai".
             getsMoney(t) -> Kind.TO_GET
+            // "udhaar chukane wale kaun hain" (the third review, M-C): those who pay back are the shop's debtors.
+            saysAny(t, CHUKANE_WALE) -> Kind.TO_GET
             shopHolds(t) -> Kind.TO_GIVE
             payDue(t) -> Kind.TO_GIVE
             saysAny(t, TO_GIVE) -> if (owedToTheShop(t)) Kind.TO_GET else Kind.TO_GIVE
@@ -1350,7 +1376,9 @@ object VoiceQuestion {
         (saysAny(t, OTHERS_HOLD) || saysAny(t, DETAINED) || stuckBn(t)) && saysAny(t, MINE) && (saysAny(t, MONEY_WORDS) || saysAny(t, BN_MONEY)) && !saysAny(t, MY_DEBT)
 
     /** Bengali "lying / stuck out there": "বাজারে আমার কত টাকা পড়ে আছে" (14 Dec 2026, BC-941; the bank held "আটকে আছে" but not this). */
-    private fun stuckBn(t: String): Boolean = saysAny(t, listOf("পড়ে আছে", "পরে আছে", "পড়ে রয়েছে", "আটকে আছে"))
+    private fun stuckBn(t: String): Boolean = saysAny(t, listOf("পড়ে আছে", "পরে আছে", "পড়ে রয়েছে", "আটকে আছে")) &&
+        // Not money lying WITH the shop or in its own till (the third review, M-E): "আমার কাছে লোকের কত টাকা পড়ে আছে", "আমার ক্যাশে".
+        !saysAny(t, listOf("আমার কাছে", "আমাদের কাছে", "ক্যাশে", "দোকানে", "ড্রয়ারে", "ড্রয়ারে"))
     private val BN_MONEY = listOf("টাকা", "পয়সা")
 
     /**
@@ -1696,7 +1724,16 @@ object VoiceQuestion {
      */
     internal fun getsMoney(t: String): Boolean =
         saysAny(t, MILNA) && (saysAny(t, MONEY_THING) || saysAny(t, MONEY_WORDS) || t.split(' ').any { w -> w.isNotEmpty() && w.all { it.isDigit() } }) &&
-            !saysAny(t, MEETING) && (saysAny(t, TO_ME) || !saysAny(t, KO_WORDS))
+            !saysAny(t, MEETING) && (saysAny(t, TO_ME) || !saysAny(t, KO_WORDS)) &&
+            // "maal milne par 500 dene hain" (the third review, H-A): a time clause, and the shop gives.
+            !saysAny(t, MILNE_WHEN) && !saysAny(t, GIVE_STILL)
+
+    private val CHUKANE_WALE = listOf("chukane wale", "chukane walay", "chukane waale", "chukane walon", "chukane waalon", "chukane wali",
+        "چکانے والے", "چکانے والوں", "चुकाने वाले", "चुकाने वालों")
+
+    private val MILNE_WHEN = listOf("milne par", "milne pe", "milne ke baad", "milne se pehle", "milne se pahle", "ملنے پر", "ملنے کے بعد",
+        "ملنے سے پہلے", "मिलने पर", "मिलने के बाद", "मिलने से पहले")
+    private val GIVE_STILL = listOf("dene", "dena", "deni", "chukana", "chukane", "chukani", "دینے", "دینا", "دینی", "देने", "देना", "देनी")
 
     private val MILNA = listOf("milna", "milne", "milni", "ملنا", "ملنے", "ملنی", "मिलना", "मिलने", "मिलनी")
     private val MEETING = listOf("umeed", "ummeed", "umid", "ja raha", "ja rahi", "ja rha", "ja rhi", "jaana", "jana", "jaunga", "jaungi",
@@ -1708,7 +1745,15 @@ object VoiceQuestion {
      * mirror, "logon ne mera paisa dabaya hua hai", is [othersHoldMine].
      */
     internal fun shopHolds(t: String): Boolean =
-        saysAny(t, DETAINED) && saysAny(t, SHOP_HOLDERS) && (saysAny(t, MONEY_WORDS) || saysAny(t, MONEY_THING)) && !saysAny(t, MINE)
+        saysAny(t, DETAINED.filter { it != "dabaya hai" && it != "دبایا ہے" && it != "दबाया है" }) && saysAny(t, SHOP_HOLDERS) &&
+            (saysAny(t, MONEY_WORDS) || saysAny(t, MONEY_THING)) && !saysAny(t, MINE) && !otherNeBeforeHeld(t)
+
+    /** "maine dekha logon ne … dabaya hua hai" (the third review, M-D): another doer with "ne" after the shop's word holds it. */
+    private fun otherNeBeforeHeld(t: String): Boolean {
+        val w = t.split(' ')
+        val s = w.indexOfFirst { it in setOf("maine", "mene", "humne", "hamne") || it == "ne" && w.getOrNull(w.indexOf(it) - 1) in setOf("main", "mein", "hum", "ham") }
+        return s >= 0 && (s + 1 until w.size).any { k -> w[k] in setOf("ne", "نے", "ने") && w.getOrNull(k - 1) !in setOf("main", "mein", "hum", "ham") }
+    }
 
     /** Money kept back, "dabaya hua" (BC-941); only with the "hua/hai" that makes it a state ("maine dabaya" alone may be a lid pressed down). */
     private val DETAINED = listOf("dabaya hua", "dabaya hoa", "dabaya hwa", "dabaya hui", "dabaye hue", "dabaya hai", "dabayi hui", "dabai hui",
