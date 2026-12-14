@@ -56,3 +56,30 @@ Leak check (`python3 -I scripts/hudhud_cycle.py gate --leak-only --additions F -
 
 Native check most needed: sd (Sindhi: spelling, "اڌار/نفعو/وڪرو/وصولي", HC-03/08/13), bn (HC-14 book_summary/today_summary), ar dialect cells (HC-14 Egyptian, HC-10 Gulf), fa colloquial rows (HC-16 owner_name), id lowest risk. Decisive-word share: 5-7 of 10 per positive cell, as the spec says; wording of rewritten rows is simpler-frame-lost in places, Opus review (step 4) should check.
 Next: step 3 is folded in (leak clean), step 4 Opus data review, then merge/label per O1.
+
+## CHECKPOINT 3 (15 Dec 2026) - Opus data review of additions w1 (plan step 4 review, folded with step 3 leak checks)
+
+Reviewer: Opus. Read: plan, checkpoint, the additions file, bank rows (training data) of the target kinds to fix kind boundaries. NOT read: probe P, held-out/owner/review rows, owner-dev, sealed folder (tool prints file:line only).
+File after review: `scripts/experiments/class_bank/additions-w1.tsv` = `build/tw/additions.tsv`, SHA-256 d0188c966b3a028b80104c73c5b695eaadffd2476709fb47711e83391c11e122.
+385 rows kept, every cell count kept (21 positive cells x10; 34 neighbour cells x5 + today_summary ar 10+5), 385 distinct sentences, no digits, {NAME} only in HC-03/HC-17 (15 each).
+
+Rows changed: 56 distinct (of 385), kind and class unchanged on each:
+- 6 already in the bank word for word (full gate, not the leak-only one: 25, 92, 96, 179, 238, 296): would teach nothing.
+- 28 wrong or ambiguous kind / money side:
+  - 14 HC-09 rows (ar 201,202,205,206,208,210; fa 221,223,224,226,227,228,229,230): positives asked for counts of "fatura bay' / faktor-e forush" (sales INVOICES), which the bank teaches as invoices_today; tickets_today in the bank is receipts / counter sales (isal, wasl, rasid, fish). Rewritten with receipt / counter words (ar 6 of 10 receipt words, fa 5 of 10 "rasid").
+  - 2 money-side ambiguity: 34 fa "tasviye-hesab" (settling could be OUR payment) -> customers settled; 65 id "tagihan jatuh tempo" (could be bills WE owe) -> customer receivables.
+  - 12 kind boundary: 256 ar Gulf "what happened today in the shop" as today_summary contradicts the bank (ar "ish sar al-yom" = activity); 104 ar "who dealt with us today" and 378 sd "how was today's business", 379 sd "who came" were not activity (= app log of edits/deletes); 89, 100 ar read as activity / sales total; 82 ar asked the Hijri date; 186, 189 id "dapat berapa" (revenue or profit); 264 id direction of "dikirim"; 302 ar "invoices we bought"; 324 fa "what do you do" is abilities, not who_are_you.
+- 18 unnatural, stiff, grammar or wrong dialect: 76, 209 ("tickets" for receipts), 247, 255 (statements, not questions), 260 (Maghrebi "hawsala" in a Gulf cell), 126, 139, 149, 163, 170 (one-word swap of a bank row), 283, 290, 380 (sd grammar), 311, 313, 314, 320 (fa stiff long frames), 351.
+- 4 decisive-word share: 269 (id dikirim 4 -> 5), 330, 334 (ar noun sadaad/daf'a 9 -> 7 of 10), 344 (id informasi 8 -> 7 of 10).
+- 4 of my own rewrites hit the checks and were rewritten again in new frames (221 exact held-out, 76 near probe, 186 REPORT review_o other label, 302 REPORT probe other label).
+
+Checks on the final file (outputs in build/tw/):
+- full gate `gate --sealed /tmp/tw-probe/sealed`: rc 0, candidate bank 13759 (base 13374), held-out identical, 0 REPORT (gate-final.txt)
+- `gate --leak-only` measured sets: clean (leak-a-final.txt); with `--sealed /tmp/tw-probe/sealed`: clean (leak-b-final.txt); 0 REPORT lines
+- ledger `hudhud_claude_input_ledger.py --check --sealed /tmp/tw-probe/sealed`: OK (reserve, generative NOT CHECKED: none exist yet)
+- g0-check: NOT SIGNED (unchanged; no tag made). No learning run.
+- Not run: owner-dev (O3), Test A (O4), cycle.
+
+O1 list for the owner: docs/training-window-o1-list.md (21 lines, Roman Urdu).
+Native check still needed (D17, not native-verified): sd (163 "bachiyo" for net profit, 170/179 verb forms, 283, 290 "gunjaish", 378/379 "badlayo/meti", the nafo/kamai rows); bn HC-14 (khata vs boi, "halchal"); ar Egyptian HC-14 (76 "an-natiga", 82, 85, 92, 96, 100, 104) and HC-17 330; ar Gulf HC-10 (mixes Kuwaiti shinu, Emirati shu, Saudi wesh/aish; 248 "tawseelat" may read as outgoing deliveries); ar HC-09 208 "wasl" (receipt vs arrived); fa colloquial HC-16 (311, 313, 314, 320) and HC-09 "fish zadim", "qabz"; id lowest risk (189 "hasil bersih").
+Next: owner answers O1 (label), O3 (owner-dev leak check), O2 (G0 tag); then step 5 merge/label and step 6 cycle 1.
