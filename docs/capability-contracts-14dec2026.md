@@ -1,0 +1,94 @@
+# Capability contracts, draft 1 (14 Dec 2026)
+
+Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F69) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 679 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (27 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
+
+## How a row is mapped and scored
+
+- Field rows: domain by table name (plan list). `supplier_bills` is in both A and C in the plan; it is put in C. The 24 business-profile fields go to M.
+- Formula rows: domain by the first function whose file is single-domain (e.g. Stock.kt is D, Zakat.kt is P; KhataDao.kt and LedgerAlerts.kt are mixed and not listed), else by the first table named in `tables_columns` (a "same as F01" reference is followed). One named override: F07 and F08 are put in B (they read `sales.grandTotal`; their function sits in the shared KhataDao.kt whose first table is transactions). The other domains a formula touches are written in `domain_basis`.
+- Capability rows: explicit map from subject to domain; a tile takes the domain of the screen it opens. No rule means UNMAPPED.
+- A formula links to a capability row only when its `shown_on` names that row's source file or Activity. Prose such as "Expiry page" is not matched (that would be a guess). A field links to its screen through the catalog's `screen=`. Phone tile and More rows never count as proof (their UNIT label is the open test), and no nav row is linked to a formula.
+- A field is linked to a formula only when the formula names that column in `table(col,...)`. A formula that only names the table is written in `source_rows` as "table-level only, not counted".
+- Status: VERIFIED only with a formula plus a matrix row with basis VERIFIED and a UNIT proof that is not an open/fit test (EveryScreenOpensTest, MoreEntriesOpenTest, HomeTilesFitTest, DeviceSmokeTest are excluded even where the matrix calls them UNIT). PARTIAL: one side only, or both but the proof is only a screen-open or a picture. INFERRED: no formula and only INFERRED matrix rows. NOT_AVAILABLE: neither.
+
+## Counts per domain and status
+
+| Domain | Rows | Formulas | Fields | Capabilities | VERIFIED | PARTIAL | INFERRED | NOT_AVAILABLE |
+|---|---|---|---|---|---|---|---|---|
+| A customer/supplier | 81 | 16 | 42 | 23 | 0 | 61 | 7 | 13 |
+| B sales/counter | 59 | 6 | 47 | 6 | 0 | 35 | 3 | 21 |
+| C purchases | 55 | 1 | 46 | 8 | 0 | 32 | 0 | 23 |
+| D product/stock/expiry | 70 | 12 | 41 | 17 | 0 | 53 | 4 | 13 |
+| E returns | 35 | 1 | 33 | 1 | 0 | 17 | 1 | 17 |
+| F cashbook/day book | 39 | 10 | 23 | 6 | 0 | 31 | 1 | 7 |
+| G cheques | 20 | 1 | 16 | 3 | 0 | 13 | 0 | 7 |
+| H instalments | 23 | 0 | 20 | 3 | 0 | 13 | 0 | 10 |
+| I staff/shifts | 39 | 1 | 33 | 5 | 0 | 24 | 1 | 14 |
+| J loyalty/schemes | 32 | 1 | 29 | 2 | 0 | 21 | 0 | 11 |
+| K invoices | 39 | 2 | 30 | 7 | 0 | 26 | 2 | 11 |
+| L reports/insights | 27 | 8 | 0 | 19 | 0 | 21 | 6 | 0 |
+| M settings/multi-business | 46 | 0 | 26 | 20 | 0 | 37 | 5 | 4 |
+| N backup/sync | 24 | 0 | 10 | 14 | 0 | 13 | 3 | 8 |
+| O deleted/audit | 18 | 0 | 10 | 8 | 0 | 13 | 0 | 5 |
+| P zakat | 7 | 4 | 0 | 3 | 0 | 7 | 0 | 0 |
+| Q trade-wise | 6 | 1 | 0 | 5 | 0 | 6 | 0 | 0 |
+| UNMAPPED unmapped | 59 | 5 | 14 | 40 | 0 | 40 | 13 | 6 |
+| Total | 679 | 69 | 420 | 190 | 0 | 463 | 46 | 170 |
+
+Zero rows are VERIFIED. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
+
+## WITHHELD columns per domain (never answerable)
+
+13 catalog columns and 2 profile fields. Hudhud may not say these.
+
+- A: parties.photoPath, parties.qrToken, transactions.billPhotoPath
+- B: sale_items.costRate
+- C: supplier_bills.photoPath
+- F: cashbook.photoPath
+- G: cheques.photoPath
+- I: staff.pinHash, staff.pinSalt
+- M: book_settings.key, book_settings.value, profile.logoDesign, profile.receiptHeader
+- N: book_seals.tokens
+- O: audit_log.hash
+
+## Domains with no formula: C, H, N, O
+
+Checked against `tables_columns` of all 69 formulas (explicit column lists and table-level mentions).
+
+- H instalments: confirmed, no formula. No formula names `payment_plans` or `installments`. The only mentions are the word "plans" in the prose of F49 and F62 (cash-flow outlook, homed in L).
+- N backup/sync: confirmed, no formula. Nothing in the book touches `book_seals`, backup or sync.
+- O deleted records/audit: confirmed, no formula. Nothing touches `audit_log` or `dismissed_duplicates`. ("isDeleted" appears in F01, F04, F19 only as a filter, which is not a figure about deleted records.)
+- C purchases: corrected. C has one formula homed in it, F22 "Bills and staff paid in cash" (`supplier_bills` paid cash). Nine more formulas read `bill_items` at table level (F10, F11, F14, F31, F53, F54, F56, F59, F60) but are homed in L and D. No formula reads `purchase_orders` or `purchase_order_items` by name (F34, reorder quantity, mentions "open purchase orders" in prose only). There is no figure for what the shop owes a supplier, bills outstanding or purchase totals.
+
+Other domains with a single formula: E (F46), G (F58), I (F48), J (F47), Q (F64).
+
+## UNMAPPED (59 rows)
+
+Reason in `domain_basis`; none was guessed.
+
+- Formulas without a table or a single-domain function (5): F52 (money rounding contract, cross-cutting), F66 margin %, F67 markup %, F68 contribution per unit, F69 break-even units (the PriceMath sentences, "no book figure").
+- Table not in the plan's domain list (14 rows): `entry_items` and its 14 columns (the khata sale lines: crop, dose, pest, quantity, rate, unit, isBonus, itemName and 6 STRUCT ids). Recommendation: assign it to A (entry belongs to a transactions row) or D (it feeds stock sold, F31); the owner should decide because both are defensible.
+- Capability rows with no single plan domain (40): Home (MainActivity, HOME), Front door (GateActivity), Bell (AlertsActivity, a cross-domain list of F58-F62), About, Help, Calculator, Business card, Poster and Status, Logo maker, Picture crop, PDF preview, Report a problem, Notebook, Automations (More menu, both platforms), Morning greeting, Hudhud's voice, Share app, Hudhud typed panel, Tour, and the card, poster and PDF-file documents; three Home tiles (calculator, poster, card) follow their screens.
+
+## Top gaps to close first for the owner's shop
+
+Shared cause: the formula-book `shown_on` column is prose, so no figure can be tied to its screen or to a unit proof. Fix that first (add a `screens` column with Activity or Pane names, one per figure), then add a unit test per figure that reads the same function the screen reads.
+
+D product/stock/expiry (the shop's seed, spray and feed stock; 70 rows, 12 formulas, 0 VERIFIED):
+1. F31 stock on hand, F53 lot left, F54 soonest batch, F59 expiry bell: no matrix row names Products, Expiring or Inspector (stock register) as proof of the figure; their rows are OPENS or PICTURE only. These four are the expiry and stock-on-hand answers Hudhud will give.
+2. F33 cover days: the formula-book itself says its sold basis differs from F31 (note D11); decide one basis before it becomes a contract.
+3. F15 against F14: two different cost rules for one khata sale (note D1); F57 is meant to be the single rule. Close that before any profit answer is contracted.
+4. All 13 NOT_AVAILABLE D fields are STRUCT ids and flags; every READ column in D is covered at least by a screen.
+
+A customer/supplier party (81 rows, 16 formulas, 0 VERIFIED):
+1. F01 to F03 (Home hero net, to get, to give) are on screens that open (Home, HOME) but have no unit proof of the number shown. F01's exact SQL filter is marked INFERRED in the formula-book.
+2. F04, F06, F18, F21, F30, F39 to F42, F63, F65: no matrix row at all.
+3. F29 dues by age: formula-book records an epsilon mismatch (D4); only a REFERENCED parity test covers it.
+4. 3 WITHHELD fields (photoPath, qrToken, billPhotoPath) must stay out of answers; keep the guard test.
+
+B sales/counter (59 rows, 6 formulas, 0 VERIFIED):
+1. F07 and F08 (sales total and count): F07's party filter is INFERRED and F08 is INFERRED from its sibling in the formula-book; no matrix row.
+2. F44 counter ticket totals, F45 discount spread, F16 counter cost, F50 top products: no matrix row.
+3. 21 NOT_AVAILABLE B fields (all STRUCT ids) and `sale_items.costRate` WITHHELD, while F15 and F16 use a cost rate: say plainly in the contract that Hudhud gives the profit figure, never the rate itself.
+
+Also essential for the owner: E (returns), J (loyalty/schemes), G (cheques), C (purchases, H, N, O) have at most one formula, so most of their answerable READ fields have no contracted figure.
