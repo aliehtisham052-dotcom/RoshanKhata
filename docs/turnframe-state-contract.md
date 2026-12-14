@@ -1,6 +1,11 @@
 # KindDecision, TurnFrame and ConversationState: the contract (Marhala 3 design)
 
-Status: PROPOSED (a design document; no Kotlin changed). Written 14 Dec 2026 on branch `m3-contract` (from `kmp-desktop-16` at
+Status: section 1 (KindDecision, the gate) and rule S3 (detours keep `about`) IMPLEMENTED 14 Dec 2026 on branch `m3-gate`
+(`HudhudKind.kt`; owner decisions O1, O2 (chip only), O3, O4, O5, O8 in force). Deviations, each deliberate: no kind model, so
+no rule fired = today's path (FC2's ABSTAIN-on-no-model deferred, it would block the verified path); data kinds proved by a rule
+pass every reading unchanged (stop-only 1.8; the LOOKUP/ENTRY narrowing waits for the model); MEANING also takes a help page;
+FC4 (a name alone -> ABSTAIN), FC10 (a grant through `AnswerBook.answer`), the `offers` state field (S6), the TurnFrame (section
+2) and the rest of section 3 are NOT built. Was: PROPOSED (a design document; no Kotlin changed). Written 14 Dec 2026 on branch `m3-contract` (from `kmp-desktop-16` at
 27d9f0a). It extends `docs/frontdoor-kind-spec.md` (WS1, PROPOSED) and builds on the dialogue work of Marhala 6/7
 (`HudhudDialogue.kt`) in place. No new engine.
 

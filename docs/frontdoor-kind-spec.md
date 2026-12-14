@@ -1,6 +1,12 @@
 # Front-door KIND decision: specification (WS1, 1 Dec 2026)
 
-Status: PROPOSED (docs only; nothing in the engine changed). Workstream WS1 of `docs/parallel-plan-all-meanings-01dec2026.md`
+Status: IMPLEMENTED (gate only), 14 Dec 2026 — the stop-only kind gate of Marhala 3 (`HudhudKind.kt`, wired in `Hudhud.gated`;
+design in `docs/turnframe-state-contract.md` section 1). Hard rules only: no kind classifier ships, so a sentence no rule decides
+runs today's verified path (the "model" and calibrated ABSTAIN floor of section 4 are not built). Implemented: the
+MEANING / BUSINESS_KNOWLEDGE / TALK / OFF_BOOK / CAPABILITY / ABOUT_SELF frames read with an empty book and admitted against the
+kind's capabilities (owner O1), the ABSTAIN ask-back `DidYouMean(unsure = KIND)` with the section 4 wording (O8), the calculator
+exception (O4), `Shop` under TEMPLATE and `CallMe` under ABOUT_SELF (O3). APP_HELP has its row but no rule yet. Was: PROPOSED (docs
+only; nothing in the engine changed). Workstream WS1 of `docs/parallel-plan-all-meanings-01dec2026.md`
 section 2. Built from the audit `docs/frontdoor-audit-01dec2026.md` (its section 4 design) and the trace
 `docs/trace-casual-name-01dec2026.md`. Paths below without a folder are under
 `shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/` (H = `Hudhud.kt`, HC = `HudhudCoordinator.kt`).
