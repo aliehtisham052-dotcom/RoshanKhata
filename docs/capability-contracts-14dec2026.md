@@ -1,6 +1,6 @@
-# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D added the same day)
+# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D and, in batch B4, F, G, H added the same day)
 
-Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F69) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 679 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
+Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F78; F70-F78 were written in batch B4) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 688 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
 
 ## How a row is mapped and scored
 
@@ -20,9 +20,9 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 | C purchases | 55 | 1 | 46 | 8 | 0 | 32 | 0 | 23 |
 | D product/stock/expiry | 70 | 12 | 41 | 17 | 5 | 48 | 4 | 13 |
 | E returns | 35 | 1 | 33 | 1 | 0 | 17 | 1 | 17 |
-| F cashbook/day book | 39 | 10 | 23 | 6 | 0 | 31 | 1 | 7 |
-| G cheques | 20 | 1 | 16 | 3 | 0 | 13 | 0 | 7 |
-| H instalments | 23 | 0 | 20 | 3 | 0 | 13 | 0 | 10 |
+| F cashbook/day book | 41 | 12 | 23 | 6 | 9 | 24 | 1 | 7 |
+| G cheques | 23 | 4 | 16 | 3 | 4 | 15 | 0 | 4 |
+| H instalments | 27 | 4 | 20 | 3 | 4 | 18 | 0 | 5 |
 | I staff/shifts | 39 | 1 | 33 | 5 | 0 | 24 | 1 | 14 |
 | J loyalty/schemes | 32 | 1 | 29 | 2 | 0 | 21 | 0 | 11 |
 | K invoices | 39 | 2 | 30 | 7 | 0 | 26 | 2 | 11 |
@@ -33,9 +33,9 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 | P zakat | 7 | 4 | 0 | 3 | 0 | 7 | 0 | 0 |
 | Q trade-wise | 6 | 1 | 0 | 5 | 0 | 6 | 0 | 0 |
 | UNMAPPED unmapped | 59 | 5 | 14 | 40 | 0 | 40 | 13 | 6 |
-| Total | 679 | 69 | 420 | 190 | 15 | 448 | 46 | 170 |
+| Total | 688 | 78 | 420 | 190 | 32 | 448 | 46 | 162 |
 
-15 rows are VERIFIED (5B figure tests, 14 Dec 2026, below); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
+32 rows are VERIFIED (5B figure tests, 14 Dec 2026, below: 15 in domains A, B, D and 17 in batch B4's F, G, H); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the first 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
 
 ## WITHHELD columns per domain (never answerable)
 
@@ -51,16 +51,16 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 - N: book_seals.tokens
 - O: audit_log.hash
 
-## Domains with no formula: C, H, N, O
+## Domains with no formula: C, N, O (H had none until batch B4)
 
-Checked against `tables_columns` of all 69 formulas (explicit column lists and table-level mentions).
+Checked against `tables_columns` of the first 69 formulas (explicit column lists and table-level mentions).
 
-- H instalments: confirmed, no formula. No formula names `payment_plans` or `installments`. The only mentions are the word "plans" in the prose of F49 and F62 (cash-flow outlook, homed in L).
+- H instalments: had no formula on the first read; batch B4 wrote F73 to F76 from the schema and the Plans screen (below). Before that no formula named `payment_plans` or `installments`. The only mentions are the word "plans" in the prose of F49 and F62 (cash-flow outlook, homed in L).
 - N backup/sync: confirmed, no formula. Nothing in the book touches `book_seals`, backup or sync.
 - O deleted records/audit: confirmed, no formula. Nothing touches `audit_log` or `dismissed_duplicates`. ("isDeleted" appears in F01, F04, F19 only as a filter, which is not a figure about deleted records.)
 - C purchases: corrected. C has one formula homed in it, F22 "Bills and staff paid in cash" (`supplier_bills` paid cash). Nine more formulas read `bill_items` at table level (F10, F11, F14, F31, F53, F54, F56, F59, F60) but are homed in L and D. No formula reads `purchase_orders` or `purchase_order_items` by name (F34, reorder quantity, mentions "open purchase orders" in prose only). There is no figure for what the shop owes a supplier, bills outstanding or purchase totals.
 
-Other domains with a single formula: E (F46), G (F58), I (F48), J (F47), Q (F64).
+Other domains with a single formula: E (F46), I (F48), J (F47), Q (F64). G had only F58 until batch B4 added F70 to F72.
 
 ## UNMAPPED (59 rows)
 
@@ -100,3 +100,22 @@ Register: `docs/figure-tests.tsv` (formula_id, test, checked), read by `scripts/
 VERIFIED now: A: F01, F02, F03, F04, F18, F65. B: F07, F08, F44, F50. D: F31, F32, F33, F53, F60.
 
 Not tested yet (no answer card shows them, or they need a larger book than a figure test): A: F05, F06 (receipt and delete-forever, no card), F21 (drawer card, part of F23), F29, F30, F39 to F42, F63 (the radar and habit figures need a repayment history over weeks). B: F16, F45 (cost rate and discount spread, no card reads them alone). D: F15, F34, F54, F55 (only its pack case is touched, through F31 and F32), F56, F57, F59.
+
+## Figure tests, domains F, G and H (plan item 5B, batch B4, 14 Dec 2026)
+
+Same method and register as above. Three more desktopTest files on `AnswerFigureBase` (two helpers added to it: `nums`, `lineNums`, for a line that carries a count and an amount): `AnswerFiguresCashTest` (6 tests), `AnswerFiguresChequeTest` (4 tests and 1 written but `@Ignore`'d, the repro of BC-1051), `AnswerFiguresPlanTest` (5 tests). They are Room tests, so CI's `:shared:desktopTest` is their first run (listed in `desktop_tests_excluded.txt`); where they were written they were type-checked only, against the real sources with stub Room annotations (no error and no warning in any `AnswerFigures*` file).
+
+Formulas written in this batch (`docs/formula-book.tsv` and `.md`), each from the schema and the screen that shows it: G: F70 pending cheques (count, sums received and given, due), F71 cheques by state and a customer's own, F72 a cleared cheque is one khata payment, once. H (no formula before): F73 a plan's progress (paid so far, left), F74 open plans (count, due, total still to come), F75 an instalment is one khata payment and closes the plan when paid up, F76 plans completed over a span. F: F77 the cashbook over a span (Hudhud's card), F78 a closed day's count. No new reader or query was needed: each of these figures already has its card (`AnswerFacts.cashbook / cheques / chequesIn / cheque / plans`, `AnswerRecordFacts.plan / plansClosed / cheques`, `AnswerBook.drawer`, `AnswerCounterFacts.dayCount`), so no answer changed.
+
+VERIFIED now: F: F19, F20, F23, F24, F25, F26, F61, F77, F78. G: F58, F70, F71, F72. H: F73, F74, F75, F76.
+
+Counts (rows, VERIFIED) before and after: F 39, 0 to 41, 9. G 20, 0 to 23, 4 (NOT_AVAILABLE 7 to 4). H 23, 0 to 27, 4 (NOT_AVAILABLE 10 to 5). The field rows keep their own rule (PARTIAL); they now carry the formula that reads them, since F70 to F78 name their columns.
+
+Not tested in this batch: F17 (expenses in profit) and F28 (Z report profit) belong with the profit figures of L; F27 (the day report's lines) has unit tests of its own (ZReportLinesTest, ReportsAgreeTest, BinnedPartyTicketsDesktopTest) but no figure test against a card here; F22 (bills and staff paid in cash, domain C) is the one part of the drawer (F23) the drawer test does not write.
+
+Found and NOT changed (the owner's rule: no existing figure moves without a failing-then-passing test, and Room tests do not run here):
+
+1. BC-1051, OPEN FAULT, money. A pending cheque of a customer in the recycle bin is still counted by Hudhud's cheques card, the bell (a row with no name) and the two notices, while the Cheques screen and the Home chip leave it out. Binning a customer bins his khata entries, never his cheques, so no race is needed. Invented repro, the two queries run on SQLite: Imran 1,500.50 and Bilal 2,500.25 pending, Bilal binned: `pendingChequesOnce` 2 cheques 4,000.75; `observeCheques` 1 cheque 1,500.50. Proposed fix: `pendingChequesOnce` joins `parties` with `p.isDeleted = 0`; its test is written (`aBinnedCustomersPendingChequeIsOnNoCardAsItIsOnNoScreen`) and `@Ignore`'d until then.
+2. BC-1052, OPEN FAULT, ui (cosmetic). The Plans row's progress bar can stand one percent low (`percentPaid` truncates a binary quotient: 29 of 100 shows 28). No printed figure, and Hudhud does not read it.
+
+Gaps for the owner (no code written): Hudhud does not say the Cashbook screen's whole-book Money in / out / Net (a span of months or more is turned into a choice of shorter spans by `Hudhud.keepWithinReach`, and Hudhud.kt is not to be edited in this batch); `cashbook.paymentMethod` is read only by the drawer (F20), so "how much came by bank" has no card; Hudhud's due count of plans (F74) does not ask that something is left to pay, as the bell's does, which differs only for an open plan already paid up.

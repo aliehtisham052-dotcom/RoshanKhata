@@ -144,6 +144,10 @@ class AnswerFiguresCashTest : AnswerFigureBase() {
         assertEquals("khata cash in", dec("300.30", "40.40"), f.kIn, 0.0001)
         assertEquals("khata cash out", dec("120.25", "150.15"), f.kOut, 0.0001)
         assertEquals(before, f.expected, 0.0001)
+        // F26: the khata's two cash sums through their wrappers are the same rows over [from, to); the rule itself is one step back at each end.
+        assertEquals(dec("300.30", "40.40"), dao.khataCashOver(false, dayStart, dayEnd), 0.0001)
+        assertEquals(dec("120.25", "150.15"), dao.khataCashOver(true, dayStart, dayEnd), 0.0001)
+        assertEquals((dayStart - 1) to (dayEnd - 1), DaySpans.leftOpen(dayStart, dayEnd))
         assertEquals("the card says the drawer of Close the day", before, num(ask(dao, Hudhud.Ask.Drawer).figure), 0.0001)
 
         // A count an hour ago: 900.00 in the drawer. From then on only what moved after it counts, on top of the count.
