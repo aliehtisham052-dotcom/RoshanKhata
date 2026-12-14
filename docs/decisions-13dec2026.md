@@ -107,6 +107,19 @@ Only invented names appear below.
 5. **The row must still be itself.** Used only while the id is in the book under the name it was confirmed with.
 6. Two aliases in one sentence, or one said twice, are not resolved (plain reading).
 
+### Measured (14 Dec 2026, commit f5e5029 against abe1db2, this computer)
+
+| Check | Result |
+|---|---|
+| Review sweep, no alias given (`scripts/experiments/review_sweep`, 4505 lines) | 0 readings changed, 0 draft changes; the two outputs are byte-identical |
+| Shared harness | 197 test classes, 1825 tests, all pass (1800 before; 25 new in `HudhudAliasTest` and `HudhudAliasGateTest`) |
+| Baseline (`--no-seeds`) | held-out 1076/1170, owner_set 160/200, owner_1000 816/1000, review_d 1047, review_o 1074; the "wrong" column of every entity table is 0 |
+| Alias probe (`AliasProbe.kt`: 1531 corpus sentences that say "Kamran", said again with a confirmed "Pappu") | 1348 read exactly as the real name reads; 183 kept their plain reading (115 of them because the real name would draft different money than the plain reading, so rule 4 held them); 0 read as anything else |
+| Golden gate, all 217 rows | 1.7 to 4.3 s a word on this computer over three runs (machine load varied); only the rows that say the word: 0.3 to 0.6 s. No phone figure exists. |
+
+Rule 4 is strict on purpose: of the sentences the real name would draft, the alias resolves only those whose money the plain
+reading already drafted the same way. The 115 held ones cost the owner a tap in the form, never a wrong entry.
+
 ### Proposals for the owner (each needs a yes before any screen uses it)
 
 | ID | Proposal | Why it needs a decision |

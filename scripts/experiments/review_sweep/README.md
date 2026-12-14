@@ -9,3 +9,6 @@ money DRAFT (side, amount or man) must be intended before a commit.
 2. Run with the working directory `shared/` (so `sense.bin` is found; Probe2 refuses to run without it):
    `java -cp <classes>:shared/src/jvmSharedTest/resources:<kotlin runtime> com.innovation313.roshankhata.data.Probe2 "<default book>" corpus.txt > out.txt`
 3. `python3 cmp.py base.txt new.txt` lists every changed reading; `DRAFT` lines are changed money drafts.
+
+`AliasProbe.kt` (14 Dec 2026, plan section 15.5) is run the same way (`... AliasProbe "<default book>" corpus.txt`): every sentence that
+says "Kamran" is said again with a confirmed alias and must read either as the real name reads or as it read with no alias.
