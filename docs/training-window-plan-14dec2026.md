@@ -1,217 +1,251 @@
-# Training window plan (Marhala 7) - 14 Dec 2026
+# Training window plan (Marhala 7) - 14 Dec 2026, reviewed 15 Dec 2026
 
-Read-only study; nothing here changes code, data or the sealed sets. Sources: `docs/hudhud-training-cycle.md`, the headers of
-`scripts/hudhud_cycle.sh`, `hudhud_cycle.py`, `hudhud_learners.sh`, `docs/engine-map.md`, `docs/seed-instability-14dec2026.md`,
-`docs/decisions-13dec2026.md`, the class bank (`/tmp/wt-ho/scripts/experiments/class_bank/`, 20 rows HC-01..HC-20, README of 14 Dec 2026),
-and counts made with scripts on the repository at `1b8fc98` (branch `kmp-desktop-16`).
-"Not measured" is said where it is so. No held-out, owner, review or sealed sentence is printed or copied here; every example
-sentence below is invented by this study, with invented names only (`{NAME}` slots).
+Draft 14 Dec 2026 (Sonnet, read-only study at `1b8fc98`). **Reviewed and corrected 15 Dec 2026 (Opus) at `e2117cd`** (branch `kmp-desktop-16`), against the
+real scripts and with fresh measurements (listed in part 2, each with its command). Nothing here changes code, data or a protected set; no training was run
+for this review. No held-out, owner, review or sealed sentence is printed here. The owner-dev folder (`/home/claude/work/owner-dev`) was NOT opened.
 
-## 1. Ek training cycle aaj kaise chalta hai
+What the review changed (details in each part):
+1. **G0 blocks the cycle in this checkout.** `hudhud_cycle.sh` runs `hudhud_cycle.py g0-check` before it compiles and learns; `--apply` checks it again.
+   G0 IS signed (D87, 8 Dec 2026), but the proof the scripts read, the annotated tag `hudhud-g0-30nov2026` at the signing commit `a1b1065`, is not in this
+   checkout and not on `origin` (it was made locally and "pushing it needs the owner's yes", D87). Measured today: `g0-check` says `G0 NOT SIGNED: the rollback
+   tag ... is not in this checkout`. The draft did not mention this. Owner item O2 (part 7); steps 0-5 do not need it.
+2. **Held-out is 1118/1170, not 1119; none of the 20 classes was fixed** by the rules of `2fb2adc..e2117cd`. Re-measured row by row (part 3): the 51 rows of
+   HC-01..HC-20 are all still missed, each in its class and language, plus ONE new miss (Bengali "ta-ta" as bye), which the BC-1104 review took out on purpose
+   (it opened the goodbye for the product Tata Salt). BC-1133 and BC-1136 are money-entry classes, not held-out kinds. New class HC-21 (guard, no data).
+3. **The draft's own example sentences leaked.** The cycle's leak check (`gate --leak-only`) on its 64 class-language examples refused 6 (2 exact review_o
+   sentences, 2 near review sentences, 1 near a held-out row at 0.83, 1 a same-label held-out row by the D37 edit rule) and reported 3 more. The class bank's
+   own invented examples of HC-17 and HC-18 are same-label held-out hits by D37 too. All in-language example sentences are removed from this plan (part 4).
+4. **`scripts/hudhud_pairs.py` cannot make these negatives:** it writes partners for Roman Urdu, Urdu script and English only; ar, fa, sd, id, bn, hi
+   "wait for a native speaker's rule (D17), and are left out, not guessed" (its header). Every row of this window is written by hand (`source synthetic`).
+5. **HC-14 is Arabic AND Bengali** (Arabic date_time and today_summary, Bengali book_summary), not Arabic only.
+6. **The draft's data subtotals were wrong** (positives 266, not 256; negatives 192, not 202; the 458 total was right). The spec is re-sized (part 5): 355
+   rows for the 11 pure data classes, 385 with the two partial ones.
+7. **Seed instability today is 6 of 15 seeds, not 11.** Re-measured: 7 wrong-side hits on 3 rows, all in owner_1000 (part 2). The "11 of 15" figure is from
+   the morning of 14 Dec, before BC-941.
+8. **The review sets cannot show a gain:** they score only their OK rows, and today every OK row is held (1047 of 1047, 1074 of 1074; the "/1115" and
+   "/1167" are the files' row counts). Owner lists have no rows of the target languages that this plan could count. So the cycle's gain rule can only pass
+   through held-out, which is no longer clean evidence. The window needs its own clean gain measure: a class probe set written before the data (part 6).
+9. **Floors:** the cycle's rule 5 reads the tests' floors, `SHORT_FLOOR = 159`, `THOUSAND_FLOOR = 813`, held-out `FLOOR = 88` %, all looser than today's
+   160 / 816 / 1118. The window holds today's figures instead (part 6).
 
-One command: `scripts/hudhud_cycle.sh --additions FILE [--sealed DIR] [--reserve DIR] [--generative DIR] [--next-key] [--others 1000,2000] [--no-calibrate] [--allow-word W] [--out DIR] [--apply]`.
+## 1. Ek training cycle aaj kaise chalta hai (checked against the scripts)
+
+One command: `scripts/hudhud_cycle.sh --additions FILE [--sealed DIR] [--reserve DIR] [--generative DIR] [--allow-no-protected] [--next-key]
+[--others 1000,2000] [--no-calibrate] [--allow-word W] [--out DIR] [--apply]`; `--self-test` alone runs the tooling's own tests (no Java, no training).
 
 **Inputs**
-- The bank: `shared/src/jvmSharedTest/resources/hudhud/bank.tsv` (`label<TAB>sentence`, 13,374 rows), built by `scripts/gen_hudhud_bank.py`
-  (recipe 2, the default) from the first-round files `shared/hudhud/<lang>.tsv` plus the second round `shared/hudhud/more/<lang>.tsv`
-  (nine files, 975 lines each, 980 for fa; they go into the bank whole). The held-out set `.../hudhud/heldout.tsv` (1,170 rows, `lang<TAB>label<TAB>sentence`,
-  18 per kind, 130 per language) is every fifth sentence of the first round, kept back, byte for byte.
-- The additions file (one sentence a line, `#` lines skipped): `language<TAB>meaning<TAB>sentence<TAB>source<TAB>class`.
-  Languages: en ur ur-Latn hi bn ar fa sd id (`in` is read as `id`). `meaning` is a label of the meaning table. Sentence in small
-  letters, names and goods only as `{NAME}` and `{ITEM}`, no capital word (not in the allow list). `source` is one of
-  `claude-input`, `checklog-class`, `synthetic`, `pair`; a class is required for the first, second and last.
-- D25 consequence for this window: every source above counts as Claude-input (fail-safe, `VERIFIED_NON_CLAUDE_SOURCES` is empty). Each row's
-  `class` must carry `label=rule|human|owner|annotation` (`label=claude` is refused), and the run is refused unless the ledger check
-  passes against the sealed, reserve and generative folders given. Which `label=` value is true for new class sentences is a
-  DECISION for the owner (proposal: `label=annotation`, the kind being the held-out gold's own kind); not decided here.
-- `--sealed DIR` / `--reserve DIR`: folders OUTSIDE the repository (Test A, reserve R). The gate and the ledger check refuse an exact or
-  near (3-gram Jaccard >= 0.80) copy and say only file and line, never the sentence. At least one is needed; with neither the run
-  prints "NOT CHECKED" and stops (exit 2) unless `--allow-no-protected` is given, which says plainly the firewall was not checked.
-  `--generative DIR` alone does not count.
+- The bank: `shared/src/jvmSharedTest/resources/hudhud/bank.tsv` (`label<TAB>sentence`, 13,374 rows, 65 labels; per label min 198, max 212), built by
+  `scripts/gen_hudhud_bank.py` (recipe 2, the default) from the first-round files `shared/hudhud/<lang>.tsv` (10 sentences per label per language, every
+  fifth kept back) plus `shared/hudhud/more/<lang>.tsv` (975 lines each, 980 for fa). So a (language x label) cell holds 8 + 15 = 23 bank rows (fa activity 28)
+  and 2 held-out rows. The held-out set `.../hudhud/heldout.tsv` (1,170 rows, `lang<TAB>label<TAB>sentence`, 18 per label, 130 per language).
+- The additions file (`#` lines skipped): `language<TAB>meaning<TAB>sentence<TAB>source<TAB>class`. Languages en ur ur-Latn hi bn ar fa sd id (`in` read as
+  `id`); `meaning` a label of Hudhud.kt's meaning table; names and goods only as `{NAME}`/`{ITEM}`; no capital Latin word of 3+ letters outside the allow
+  list; at least one letter of the language's own script. `source` one of `claude-input`, `checklog-class`, `synthetic`, `pair` (class required for all but
+  `synthetic`; this plan requires it for every row).
+- D25: every source counts as Claude-input (`VERIFIED_NON_CLAUDE_SOURCES` is empty). The ledger check refuses a Claude-input row whose class has no
+  `label=` or `label=claude|ai|model|llm|assistant`; allowed: `label=rule|human|owner|annotation`. Which value is TRUE for this window is owner item O1 (part 7).
+- `--sealed DIR` / `--reserve DIR`: folders OUTSIDE the repository (a folder inside it is refused). Discovery fails closed: only `.tsv/.csv/.txt` (and
+  `.log`, skipped) may be in it, all UTF-8, else exit 2. A hit is said by file:line only. With neither flag the run prints "NOT CHECKED" and stops (exit 2)
+  unless `--allow-no-protected`; `--generative` alone does not count. The ledger check also refuses a protected file that carries a Claude source tag in any column.
+- G0: `hudhud_cycle.py g0-check` must say `G0 SIGNED` (annotated tag `hudhud-g0-30nov2026` at `a1b1065` or an ancestor of HEAD), else the cycle stops
+  before learning (the gate and leak checks still run) and `apply` refuses.
 
-**Steps** (the plan's ten; ~40 min on 2 cores end to end)
-1. Gate (`hudhud_cycle.py gate`, steps 3-4): columns, language, meaning, source, class; script letters; phone-shaped numbers; capital/name words
-   and the test books' names; a sentence already in the bank (or there with another meaning); duplicates inside the file; leakage against
-   held-out, owner_set, owner_1000, review_d, review_o (and sealed/reserve): exact key, 3-gram Jaccard >= 0.80, and (same meaning only) word Jaccard >= 0.80 /
-   edit similarity >= 0.85. Then the candidate tree and bank in `DIR/src`, `DIR/res/hudhud/`; `hudhud_sets.py`'s whole gate on it.
-2. Learn (`HudhudCycle.kt`): `HudhudSense.trainShipped` (seeds 313..327, 15-seed averaged perceptron, prune 200) on the candidate; base and
-   candidate bank both again under ensembles 1000.. and 2000.. (shuffle noise, lesson 163).
-3. Measure (`HudhudBaseline.pass`): every labelled set with each of six senses; `figures.tsv`, `rows-*.tsv`, `compare/<ens>-lost.tsv`/`-gained.tsv`.
-4. Guards: `junit.txt` = `HudhudModelTest`, `HudhudSeedSafeTest`, `HudhudSeedSafeMoneyTest` on the candidate. Calibration (`calibration.md`) = a REPORT only.
-5. Verdict (`verdict.md`): SHIP or NO-SHIP with every reason; exit 0 / 1 (refused) / 2 usage / 3 a step failed.
+**Steps** (~40 min on 2 cores end to end: the script header's figure, not re-measured here)
+1. Gate (`hudhud_cycle.py gate`): columns, language, meaning, source, class; script letters; phone-shaped numbers; capital/name words and the test books'
+   names; already in the bank (or there with another meaning); duplicates; LEAKAGE against held-out, owner_set, owner_1000, review_d, review_o (and
+   `--sealed`/`--reserve`): exact folded key, 3-gram Jaccard >= 0.80 (refused whatever the label), D37 word Jaccard >= 0.80 / edit similarity >= 0.85 (refused
+   only against a held-out row of the SAME label, else REPORTED for a person). Then the candidate tree and bank in `DIR/src`, `DIR/res/hudhud/`.
+2. D25 ledger check (`hudhud_claude_input_ledger.py --check`) against the protected folders given.
+3. `g0-check`, compile, learn (`HudhudCycle.kt`): candidate by `HudhudSense.trainShipped` (seeds 313..327, prune 200); base and candidate banks again under
+   ensembles 1000.. and 2000.. (15 seeds each). Base at 313 = the shipped `sense.bin`.
+4. Measure (`HudhudBaseline.pass`): `figures.tsv`, `rows-<base|candidate>-<ens>.tsv` (`set, key, right 1/0, reading`; held-out key = `lang, label, sentence`),
+   `compare/<ens>-lost.tsv` / `-gained.tsv`.
+5. Guards (`junit.txt`: `HudhudModelTest`, `HudhudSeedSafeTest`, `HudhudSeedSafeMoneyTest` on the candidate); calibration (`calibration.md`, a report only).
+6. Verdict (`verdict.md`): exit 0 SHIP, 1 NO-SHIP/refused, 2 usage (or G0 not signed), 3 a step failed.
 
-**The SHIP rule** (all must hold): (1) gate passed and the bank really differs; (2) hard zeros (wrong money side, amount, person, product) = 0 on every
-set under all three ensembles; (3) gain above noise under EVERY ensemble: owner lists together +12, or held-out strict +6; (4) no loss past noise:
-held-out -6, each owner list -12, each review set -12 (each lost row listed); (5) the floors held by `HudhudOwnerSetTest` / `HudhudSenseTest`
-under the shipped ensemble; (6) seed-safe guards and the model test pass; (7) thresholds derived again (no `--no-calibrate`; that mode can never SHIP).
+**The cycle's SHIP rule** (`hudhud_cycle.py decide`; the draft described it correctly): (1) gate passed and the bank differs; (2) wrong side, amount, person,
+product = 0 on all five sets under all three ensembles; (3) gain above noise under EVERY ensemble: owner lists together +12 OR held-out strict +6;
+(4) no loss past noise under any ensemble: held-out -6, each owner list -12, each review set -12; (5) the test floors under 313 (159, 813, 88 %);
+(6) `junit.txt` OK; (7) calibrated (no `--no-calibrate`). The window adds its own rule on top (part 6).
 
-**`--apply`** (only after SHIP, and only if the repository bank and the additions file are the ones measured): appends the rows to
-`shared/hudhud/more/<lang>.tsv`, provenance to `docs/hudhud-bank-additions.tsv` (today 1 data row), rewrites `bank.tsv` (compared with the measured one),
-writes `app/src/main/assets/hudhud/sense.bin` via `HudhudModelTest.main` (434,933 bytes today; compared byte for byte with `DIR/sense-candidate.bin`),
-rewrites the overlap list `scripts/hudhud_sets_overlap.tsv` (it only shrinks), regenerates `docs/hudhud-data-manifest.tsv`, runs the checks and fills `DIR/model-card.md`.
-By hand afterwards: harness, floors from `verdict.md`, row-by-row decision on `compare/313-lost.tsv`, the card's `[[MEASURED]]` fields, the commit.
-Everything before `--apply` writes only `DIR` (default `build/hudhud-cycle`, git-ignored; `DIR` must be under `build/`).
+**`--apply`** (only after SHIP; refused unless the repository bank and the additions file are the measured ones AND G0 is signed): appends to
+`shared/hudhud/more/<lang>.tsv`, the ledger `docs/hudhud-bank-additions.tsv` (1 data row today), rewrites `bank.tsv`, writes `sense.bin` (434,933 bytes today)
+byte-compared with `DIR/sense-candidate.bin`, shrinks `scripts/hudhud_sets_overlap.tsv`, regenerates `docs/hudhud-data-manifest.tsv`, fills `DIR/model-card.md`.
 
-**Where the learnt sense is used** (`docs/engine-map.md`, `understandRead`): `byRules` -> `sideShaped` -> `HudhudSense.rank` -> `decide`
-(rules keep firm ground; the sense speaks otherwise, wrapped as `Ask.Guessed`; `SENSE_FIRM_TURN = 0.99` in `Hudhud.kt:5259`) -> post-passes
-`byWay`, `withCover`, `withCheque`, `withDate`, `limitSpan`, `partOfDay`, `goodsShape`. So a retrain moves only the "sense" step, but through `decide` it can
-override a rule reading wherever the rule is not on firm ground (this is how the guards below get moved).
+**Where the learnt sense acts** (`docs/engine-map.md`): `byRules` -> `sideShaped` -> `HudhudSense.rank` -> `decide` (rules keep firm ground; the sense answers
+where they do not; `SENSE_FIRM_TURN = 0.99`) -> post-passes. A retrain can therefore move readings the rules do not hold firmly (BC-941: 13 unrelated readings).
 
-## 2. Facts table
+Not part of this window: `scripts/hudhud_learners.sh` (the learner comparison; M1-19 decided A0 stays), recipe 3 (`--next-key`, a separate cycle if ever).
 
-Counted by script on 14 Dec 2026 (bank.tsv, heldout.tsv, class bank; the harness itself was NOT re-run for this study).
+## 2. Facts table (measured 15 Dec 2026 at `e2117cd` unless said)
 
-| Fact | Value |
-|---|---|
-| Bank rows / kinds | 13,374 rows, 65 kinds (labels) |
-| Bank rows per kind | min 198 (hello, salaam, address), median 207, max 212 (activity) |
-| Bank rows per kind by script (typical kind) | Latin 69 (en, ur-Latn, id ~23 each), Arabic script 92 (ur, ar, fa, sd ~23 each), Devanagari 23 (hi), Bengali 23 (bn) |
-| Held-out | 1,170 rows = 65 kinds x 18, 130 per language |
-| Held-out now (class bank README, after BC-1101..1112) | 1,119 right, 51 not right, in 20 classes HC-01..HC-20 (routes below) |
-| Floors in the task brief | 1076 / 160 / 816 / 1047 / 1074 (held-out, owner_set, owner_1000, review_d, review_o), wrong = 0. NOT reconciled with 1,119: floors are the gate's minimum, 1,119 is the class bank's own count; re-measure both at step 0 of the window |
-| Seeds | shipped ensemble 313..327 (15 seeds); the cycle adds 1000.. and 2000.. |
-| Sets the cycle measures | held-out, owner_set (200), owner_1000 (1,000), review_d, review_o; NOT the review sweep corpus, NOT dialogue scenarios |
-| Additions ledger | `docs/hudhud-bank-additions.tsv`: 1 data row; so no past retrain has used the cycle at scale |
+| Fact | Value | How |
+|---|---|---|
+| Bank | 13,374 rows, 65 labels; cell (language x label) 23 rows | `wc`, `cut` |
+| Held-out | 1,170 = 65 x 18, 130 per language, 2 per cell | `cut` |
+| Shipped sense, today | held-out 1118/1170; owner_set 160/200; owner_1000 816/1000; review_d 1047 (all 1047 OK rows held, file 1,115 rows); review_o 1074 (all 1074 OK rows held, file 1,167 rows); wrong side/amount/person/product 0 | `HudhudBaseline.pass` with a row sink (part 3) |
+| Held-out misses by language | ar 11, fa 9, id 7, bn 7, sd 5, ur-Latn 4, ur 4, hi 4, en 1 (52) | same run |
+| Single seeds 313..327 (wrong money side, 717 gold-side rows) | **6 of 15 seeds, 7 hits on 3 rows**, all owner_1000 (lines 108 x4: seeds 313, 316, 318, 324; 251: 317; 309: 316); 4 of the 7 are Guessed cards; ensemble 0 | `scripts/experiments/hudhud_seed_side.sh 313 ... 327` (~9 min) |
+| Dialogue | 94 scenarios, 246/246 turns, wrong money 0 | `scripts/hudhud_dialogue_metrics.sh` (8 min 40 s on a busy machine) |
+| Harness | 1909 tests OK | `e2117cd` commit message (not re-run here) |
+| Review sweep corpus | 10,266 lines | `wc -l` |
+| G0 tag in checkout | absent (`g0-check`: NOT SIGNED); signing commit `a1b1065` is an ancestor of HEAD | `hudhud_cycle.py g0-check`, `git merge-base` |
+| Test floors read by the cycle | owner_set 159, owner_1000 813, held-out 88 % | `HudhudOwnerSetTest.kt`, `HudhudSenseTest.kt` |
+| Additions ledger | 1 data row | `docs/hudhud-bank-additions.tsv` |
 
-Held-out misses by fix route (class bank, rows, total 51): data for retrain, pure = 19 rows in 11 classes (HC-03, 05, 06, 07, 08, 09, 10, 14, 16, 17, 18);
-Kotlin contract = 23 rows (HC-01 16, HC-04 3, HC-13 2, HC-20 2); existing guard = 9 rows (HC-02 3, HC-11 2, HC-12 2, HC-15 1, HC-19 1; HC-15 is correct behaviour).
-HC-11 and HC-13 also name a data half (Farsi "date running out", Sindhi "what work was done in the app"); their rows are counted once, under the route named first.
+## 3. Held-out misses at `e2117cd` (52 rows) and their routes
 
-Weakest kinds on held-out, from the class bank counts ONLY (a kind is "weak" by its missed rows out of its 18 held-out rows):
+Re-derived row by row (a throw-away runner outside the repository calling `HudhudBaseline.pass` with a `RowSink`). Every class of the bank
+(`scripts/experiments/class_bank/heldout_classes.tsv`) still has exactly its rows and languages; nothing is FIXED. One row is new:
 
-| Kind | Missed rows | Of 18 | Main class |
-|---|---|---|---|
-| help_howto | 16 | 89% | HC-01 (Kotlin contract: 3 stub help pages in the harness; not a data fault) |
-| today_summary / date_time / book_summary (read-as, group) | 3 | - | HC-14 |
-| party_limit | 4 | 22% | HC-02 (guard, 3) + HC-03 (data, 1) |
-| bills_today | 4 | 22% | HC-04 (3) + HC-05 (1) |
-| collected | 3 | 17% | HC-06 |
-| cashbook_today, profit, tickets_today, deliveries, expiring, returns_today / cheques_status, activity, thanks / hello | 2 each | 11% | HC-07, 08, 09, 10, 11, 12, 13, 20 |
-| not_paid, owner_name, party_when_pays, privacy, who_owes_most | 1 each | 6% | HC-15, 16, 17, 18, 19 |
+| Route | Rows | Classes |
+|---|---|---|
+| Data for retrain (pure) | 19 | HC-03 sd, HC-05 ar, HC-06 ar fa id, HC-07 fa id, HC-08 sd id, HC-09 ar fa, HC-10 ar id, HC-14 ar ar bn, HC-16 fa, HC-17 ar, HC-18 id |
+| Kotlin contract | 23 | HC-01 16 (all nine languages), HC-04 3 (ur, ur-Latn, hi), HC-13 2 (ur-Latn; sd half is data), HC-20 2 (bn, fa) |
+| Existing guard | 10 | HC-02 3, HC-11 2 (bn; fa half is data), HC-12 2 (ar), HC-15 1 (bn, correct to ask), HC-19 1 (fa), **HC-21 1 (bn, new)** |
 
-The other ~40 kinds have no miss in the class bank. A caution: the misses cluster by LANGUAGE more than by kind: ar, fa, id and sd are named in
-almost every data class below (Arabic-script is 92 of 207 rows of a typical kind in the bank, but only ~23 per language). Per-language miss counts are
-NOT measured here (the class bank has no per-row language column; the held-out harness output has, and reading it is the first job of step 1).
+HC-21 (new, for the class bank and register at step 9): `bye` in Bengali "ta-ta" read as nothing, by decision of the BC-1104 review (15 Dec): "tata" alone
+opened the goodbye instead of the product Tata Salt; a courtesy word is never read over the book's own. Route: existing guard, NO data (a bank row teaching
+"ta-ta" = bye would bring the Tata collision back through the sense).
 
-## 3. Classes whose route is "data for retrain"
+Data-route ceiling: 19 rows, plus the 2 partial halves (HC-11 fa, HC-13 sd) = 21 of 1,170 (1.8 %). Two of the 19 (HC-06 ar and fa) are HELD by the rules
+("stage held"), so the sense may never be asked; expect the data to move the HC-06 id row and maybe not the other two (the "+ lexicon" half of HC-06 is a
+rule change, outside this window). HC-01 (16 rows) is the largest single item and costs no data: decide its harness contract separately.
 
-Sizing rule (my proposal, not a measured optimum): a pattern needs about 14 positive sentences per target kind per affected language (the bank holds ~23
-per kind per language, so this is +60% in that cell: the biggest single risk of the window, see part 4), and about 6 hard negatives per
-neighbouring kind per affected language, so that the nearby right reading keeps its place. Languages are those the class bank names (from its fix-route
-text and invented example); other languages of a class: not measured. Hard negatives are bank rows too (label = the neighbour kind), written in the same
-frame with the one decisive word changed (the `hudhud_pairs.py` idea: one word changed, own label); a partner where no label exists goes to a RULES file, not the bank (lesson 166).
-The gate refuses a near copy of any held-out/owner/review row, so a new sentence must differ in frame from the missed one (the point: it must generalise).
+## 4. Leak findings and the leak rules for this window
 
-| Class | Kind to teach | Language(s) | Positives | Hard negatives (neighbour kinds) | Total |
-|---|---|---|---|---|---|
-| HC-06 | collected | ar, fa, id | 3 x 14 = 42 | count_customers, to_get, sales_today: 3 x 3 x 6 = 54 | 96 |
-| HC-14 | date_time, today_summary, book_summary | ar (Egyptian / dialect) | 3 x 14 = 42 | activity, sales_today: 2 x 6 = 12 | 54 |
-| HC-07 | cashbook_today | fa, id | 2 x 14 = 28 | sales_today, sales_period: 2 x 2 x 6 = 24 | 52 |
-| HC-08 | profit | id, sd | 28 | collected, sales_period: 24 | 52 |
-| HC-09 | tickets_today | ar, fa | 28 | sales_period, sales_today: 24 | 52 |
-| HC-10 | deliveries | ar (Gulf), id | 28 | returns_today, today_summary: 24 | 52 |
-| HC-03 | party_limit | sd | 14 | party_balance: 6 | 20 |
-| HC-05 | bills_today | ar | 14 | invoices_today: 6 | 20 |
-| HC-16 | owner_name | fa | 14 | who_are_you: 6 | 20 |
-| HC-17 | party_when_pays | ar | 14 | party_last_payment: 6 | 20 |
-| HC-18 | privacy | id | 14 | shop_info: 6 | 20 |
-| **Pure data subtotal** | | | **256** | **202** | **458** |
-| HC-11 (Farsi half) | expiring | fa | 14 | low_stock: 6 | 20 |
-| HC-13 (Sindhi half) | activity | sd | 14 | collected: 6 | 20 |
-| **With the two partial** | | | **284** | **214** | **498** |
+Measured with the cycle's own tool (`python3 -I scripts/hudhud_cycle.py gate --leak-only --additions F --out build/...`; it prints ids and file:line only):
+- The draft's 64 in-language example sentences: 6 refused, 3 reported. They are removed; part 5 gives English glosses only, which are never rows.
+- The class bank's 20 `example_invented` sentences: HC-17 and HC-18 are D37 same-label hits on held-out rows. Never use the class bank's examples as seeds.
 
-Not in the count: HC-04 (`bills_today`, supplier-bill SUM; needs the contract decision first: is a sum of today's supplier bills Status BILLS; then about
-20 more rows), HC-15 (only if the owner rules "whose payment is late" receivable), HC-01/02/12/19/20 and the rest of HC-11/13 (contract or guard work in Kotlin, not data).
-HC-06 also says "+ lexicon": which lexicon file and rows are NOT decided here (candidates in `docs/`: `hudhud-glossary.tsv`, `hudhud-k2-lexicon.tsv`); a lexicon change is
-a rule-side change and goes through its own test, not through this cycle.
+Rules for every row this window writes (data AND probe):
+1. Written from part 5's gloss and decisive word only. The writer never reads `heldout.tsv`, the owner/review sets, the class bank's example column, or the
+   other file (probe writers never see additions, additions writers never see the probe).
+2. `gate --leak-only` clean against the measured sets for each file, AND additions checked against the probe (a copy outside the repo with a header
+   line, since a sealed file with columns is read by its `sentence` column: `mkdir -p /tmp/tw-probe && { printf 'lang\tkind\tsentence\n'; cat
+   scripts/experiments/class_bank/probe.tsv; } > /tmp/tw-probe/probe.tsv`, then `--sealed /tmp/tw-probe`), AND (owner item O3) against the owner-dev folder through `--sealed /home/claude/work/owner-dev`, run by the integrator after the
+   owner's yes; no agent opens that folder, the tool prints file:line only.
+3. Every REPORT line is decided by Opus at step 4 (drop unless the frame is clearly different); a refused row is rewritten in a NEW frame, never edited a word at a time towards the protected row.
+4. Before `--apply` (owner item O4): the sealed Test A lives only on the owner's laptop (D12, D32), so its leak check is a one-click pack the owner runs
+   there (`gate --leak-only --additions F --out build/x --sealed <his Test A folder>`; it says "leak check clean" or file:line counts, nothing else).
 
-Patterns, with two invented sentences each (invented names; Roman letters used for readability; the additions file must hold each sentence in the language's own script as the bank does):
+## 5. Data spec per class (cells, counts, hard negatives)
 
-- HC-06 collected (money received said as "customers settled / we received / penagihan"): the verb of settling or receiving, plus a span (today, this week, this month),
-  with no customer-count word and no "to-get" word. ar: `كم استلمنا من الزبائن اليوم`, `كم دفع لنا الزبائن في الشهر الماضي`. fa: `امروز از مشتری‌ها چقدر گرفتیم`, `این هفته چقدر وصول شد`. id: `berapa uang yang sudah diterima dari pelanggan minggu ini`, `total penagihan hari ini berapa`.
-  Negatives: count (`كم عدد العملاء الذين دفعوا`, `how many customers paid` frame -> count_customers); to_get (`كم بقي علينا نستلم`); sales (`كم بعنا اليوم`).
-- HC-14 date / today / book neighbours (ar, dialect): three nearby frames. date_time: `النهارده كام في الشهر`, `التاريخ كام دلوقتي`. today_summary: `ايه الاخبار النهارده في المحل`, `لخصلي يومنا`.
-  book_summary: `لخصلي الدفتر كله`, `ايه حال الدفتر بالكامل`. Negatives: activity (`مين دخل حاجة النهارده`), sales_today (`بعنا بكام النهارده`).
-- HC-07 cashbook_today (expense nouns absent from the bank: fa `مخارج`/`هزینه‌ها`, id `biaya`/`pengeluaran`): `هزینه‌های امروز مغازه چقدر شد`, `خرج این هفته چقدر بود`;
-  id: `pengeluaran toko hari ini berapa`, `biaya bulan ini sudah berapa`. Negatives: the same frame with a sales noun (`فروش امروز چقدر شد`, `penjualan hari ini berapa`).
-- HC-08 profit (suffix or "earned" form): id: `laba toko minggu ini berapa`, `keuntungannya bulan kemarin berapa`; sd: `هن هفتي ڪيترو فائدو ٿيو`, `اڄ جي ڪمائي ڪيتري آهي`.
-  Negatives: collected (`minggu ini yang masuk dari pelanggan berapa`), sales_period (`penjualan minggu ini berapa`).
-- HC-09 tickets_today (a COUNT of sale receipts over a week/month): ar: `كم فاتورة بيع طلعت هذا الأسبوع`, `عدد ايصالات البيع في الشهر`; fa: `این هفته چند رسید فروش زدیم`, `تعداد فاکتورهای فروش ماه چند تا است`.
-  Negatives: amount frames of the same span (`مبيعات هذا الأسبوع كم`, `فروش این ماه چقدر است`).
-- HC-10 deliveries (goods that arrived; Gulf Arabic and Indonesian passive): ar: `وش البضاعة اللي وصلت المحل امس`, `ايش جاء من الموردين اليوم`; id: `barang apa yang masuk ke toko kemarin`, `apa saja kiriman yang datang hari ini`.
-  Negatives: returns_today (`barang apa yang dikembalikan hari ini`), today_summary (`ringkasan toko hari ini`).
-- HC-03 party_limit (sd, how far can credit go): `{NAME} جي ادھار جي حد ڪيتري آهي`, `{NAME} کي وڌ ۾ وڌ ڪيترو مال اڌار تي ڏئجي`.
-  Negatives: party_balance (`{NAME} جو حساب ڪيترو بقايا آهي`).
-- HC-05 bills_today (ar, purchase invoices = supplier bills): `فواتير الموردين اليوم`, `كم فاتورة شراء وصلتنا هذا الأسبوع`. Negatives: invoices_today (`فواتير المبيعات اليوم`).
-- HC-16 owner_name (fa, "what do you call me"): `منو چی صدا می‌کنی`, `اسم من رو یادته`. Negatives: who_are_you (`تو کی هستی`, `اسم تو چیه`).
-- HC-17 party_when_pays (ar, "expect payment from"): `موعد سداد {NAME} المتوقع متى`, `متى ننتظر دفعة {NAME} القادمة`. Negatives: party_last_payment (`آخر مرة سدد {NAME} متى`).
-- HC-18 privacy (id, "informasi" = data privacy): `apakah data pelanggan saya aman dan rahasia`, `siapa yang bisa melihat catatan saya`. Negatives: shop_info (`informasi toko saya apa saja`, `alamat dan nomor toko`).
-- HC-11 Farsi half (expiring): `کدوم جنس‌ها زود تاریخ مصرفشون تموم می‌شه`, `چه کالاهایی انقضا دارند`. Negatives: low_stock (`کدوم جنس‌ها کم شده`).
-- HC-13 Sindhi half (activity): `اڄ ايپ ۾ ڪهڙي انٽري ڪئي وئي`, `هن مهيني ڪهڙا حساب بدلايا ويا`. Negatives: collected (`هن مهيني ڪيترو وصول ٿيو`).
+Sizing (decided, not measured): **10 positives per (language x kind) cell** (+43 % on a 23-row cell; the draft's 14 was +61 %), spread over at least
+5 frames (at most 2 rows per frame); the class's decisive word in 5 to 7 of the 10, the rest the same meaning in other words so the sense does not learn
+"new word = new kind". **5 hard negatives per neighbour cell**: the same frames as the positives with the decisive meaning swapped for the neighbour's
+(label = the neighbour kind). A sentence that would need a label the bank does not have goes to a RULES list, not the bank (lesson 166).
+If cycle 1 shows a cell not learnt (part 6, W6) and no loss, cycle 2 may raise only that cell to 14.
 
-Note for step 2 reviewers: the invented sentences above are illustrations of FRAME, written by this study without a native check; fa, ar, sd and id wording is
-NOT verified by a native speaker (D17: other languages wait for a native speaker's rule). Treat them as shapes to regenerate, not as rows to ship.
+| Class | Positive cell(s) (kind, language) | Gloss of the frame (English, never a row) | Neighbour cells (hard negatives) | Pos | Neg | Total |
+|---|---|---|---|---|---|---|
+| HC-06 | collected: ar, fa, id | money customers settled / we received / "penagihan", over a span | to_get, count_customers, sales_today in each of the 3 languages | 30 | 45 | 75 |
+| HC-14 | date_time ar; today_summary ar; book_summary bn | Egyptian "what is today" = the date; "what should I do today" = the day's summary; Bengali "summary of the whole book" | today_summary ar; activity ar; today_summary bn | 30 | 15 | 45 |
+| HC-07 | cashbook_today: fa, id | expense nouns (fa "makharej", id "biaya") for today/yesterday | sales_period, sales_today in fa and id | 20 | 20 | 40 |
+| HC-08 | profit: sd, id | profit with a suffix or as "earned" (id "untungnya", sd "kamaayosin") | collected, sales_period in sd and id | 20 | 20 | 40 |
+| HC-09 | tickets_today: ar, fa | a COUNT of sale receipts over a week/month | sales_period, sales_today in ar and fa | 20 | 20 | 40 |
+| HC-10 | deliveries: ar, id | goods that arrived (Gulf Arabic; Indonesian passive "dikirim") | returns_today, today_summary in ar and id | 20 | 20 | 40 |
+| HC-03 | party_limit: sd | how far credit can go for {NAME} | party_balance sd | 10 | 5 | 15 |
+| HC-05 | bills_today: ar | "purchase invoices" = supplier bills | invoices_today ar | 10 | 5 | 15 |
+| HC-16 | owner_name: fa | "what do you call me" | who_are_you fa | 10 | 5 | 15 |
+| HC-17 | party_when_pays: ar | expect a payment from {NAME}, with the noun (sadaad/daf') | party_last_payment ar | 10 | 5 | 15 |
+| HC-18 | privacy: id | "informasi" meaning my data's privacy | shop_info id | 10 | 5 | 15 |
+| **Pure data** | 19 cells | | 33 neighbour cells | **190** | **165** | **355** |
+| HC-11 (fa half) | expiring: fa | goods whose date is running out | low_stock fa | 10 | 5 | 15 |
+| HC-13 (sd half) | activity: sd | what work was done in the app today | collected sd | 10 | 5 | 15 |
+| **Window total** | 21 cells | | 35 neighbour cells | **210** | **175** | **385** |
 
-Expected benefit ceiling: at most 19 + 2 held-out rows of 1,170 (1.8%). The SHIP rule needs held-out strict +6 under every ensemble, or +12 on the owner's two lists; the
-held-out route can reach +6 only if about a third of these rows turn right under all three ensembles. NO-SHIP on "gain inside the noise" is a plausible outcome and not a failure.
+Row format: `<lang>\t<kind>\t<sentence>\tsynthetic\tHC-xx;label=owner` (the `label=` value only after O1; until then write `HC-xx` and add it at merge).
+Not in the window: HC-01, HC-04 (contract first), HC-02/12/19/21 (guards), HC-15 (owner ruling), HC-20, the HC-06 lexicon, the Kotlin halves of HC-11/13.
+Language check: ar, fa, sd, bn, id rows are reviewed by Opus and marked "not native-verified" (D17, D82); a native read is a release item, not a window gate.
 
-## 4. Risks: what the cycle guards, what it does not
+**Class probe P (the clean gain measure, written BEFORE the data):** 6 rows per positive cell (126) + 3 per neighbour cell (105) = **231 rows**,
+`lang<TAB>kind<TAB>sentence` (the held-out layout), committed at `scripts/experiments/class_bank/probe.tsv` with its SHA-256 in the checkpoint file before any
+additions file exists; never learnt, never edited after the first cycle.
 
-**Guarded by the cycle** (code-checked, with the guard named)
-- Leak into sealed/reserve/held-out/owner/review sets: gate exact + 3-gram + word/edit checks; ledger check D25; `--sealed`/`--reserve` mandatory or loud "NOT CHECKED".
-- Quality of rows: name/capital/phone/script/duplicate/label-conflict refusals; candidate bank must contain every addition and keep held-out byte for byte.
-- Shuffle noise: three 15-seed ensembles; a gain must clear +6 / +12 under each.
-- Hard zeros (money side, amount, person, product) = 0 on every set under all three ensembles: a candidate with one wrong side anywhere is NO-SHIP.
-- Losses: held-out -6, owner lists -12, review sets -12, with every lost row listed in `compare/`.
-- A model that does not match its bank: `HudhudModelTest` holds `sense.bin` to the bank byte for byte; `--apply` compares bank and sense with the measured ones.
-- Claude-written labels: D25 `label=` rule; a Claude-input row cannot be learnt without a ledger pass.
+## 6. The window's decision rule (SHIP only when ALL hold; Opus decides)
 
-**Not guarded** (the window must cover these by hand)
-- Rules and guards moved by a retrain. Lesson from BC-941 (14 Dec 2026; commits `bb6676f`, `2eda25c`): relearning `sense.bin` so that "baqaya" reads
-  `c:PENDING` instead of `c:MADE` moved 13 unrelated readings, so the retrain was kept out on branch `fix-side-gaps-retrain` and the rules were fixed instead.
-  The cycle's own sets did not catch this class; a diff of readings did. So the window needs the review sweep (below) as a gate the cycle does not run.
-- Seed instability (`docs/seed-instability-14dec2026.md`): 11 of the 15 single seeds give a wrong side on at least one row; the shipped ensemble's 0 is an average,
-  and "a retrain can re-roll it" (ensemble 2000x15 and 1000x5 give 1 wrong side on one row, 313x5 and 1000x15, 3000x15, 4000x15 give 0). So the hard-zero
-  rule can NO-SHIP a candidate for a reason that existed before the additions: read `compare/` before blaming the new rows. Fixed since by rules (BC-941 `HudhudSideWordGapsTest`), re-measure.
-- Cell skew: +14 rows in a cell of ~23 (language x kind) changes class priors for the whole kind in that script; across-language leakage through shared Latin
-  features (Roman Urdu, English, Indonesian share word features) is NOT measured by the cycle.
-- Per-kind loss: the loss gates are set-level (-6 / -12); one kind can lose a lot and stay inside them. Per-kind regression (65 kinds) is not computed by the cycle.
-- Thresholds in `Hudhud.decide` (`SENSE_FIRM_TURN` .99 etc.) are not retuned by the cycle (lesson 167); a shifted sense confidence can flip a firm/not-firm decision silently. `calibration.md` only reports.
-- Recipe 3 (the measured sets' 240 sentences leave the bank) is NOT applied; floors are partly memory. If recipe 3 is applied in the same window the owner floors fall by design, so do not mix the two in one cycle.
-- Dialogue (multi-turn) and the 10,000-sentence review sweep: not run by the cycle. Entity tests (names/goods) only through the harness.
-- Contract faults: 23 of 51 held-out misses (HC-01 above all: 16 rows) are not data-fixable. A retrain cannot move them; do not count them in any gain forecast.
+Held-out shaped the rules of BC-1101..1136 and chose these classes, so it is no longer clean evidence: it is a guard here, not the proof.
+Proof rests on sets the rules were not tuned on (owner_set, owner_1000, review_d, review_o), the hard zeros, and the probe P; the owner's sealed Test A comes later (G1, H2 of M1-14).
 
-**Gates to run after every candidate** (commands exist; none was re-run for this study, "not measured")
-1. `scripts/shared_harness/run.sh` (all harness tests; 197 classes, 1,825 tests, all pass on 14 Dec 2026 per `docs/decisions-13dec2026.md`).
-2. `scripts/hudhud_baseline.sh --no-seeds`: floors held-out >= 1076, owner_set >= 160, owner_1000 >= 816, review_d >= 1047, review_o >= 1074, and every entity "wrong" column 0. (Held-out should go UP, class bank says 1,119 today.)
-3. Review sweep (`scripts/experiments/review_sweep`, ~10,000 invented sentences, base build vs candidate build, `cmp.py`): 0 new wrong DRAFTS; every changed reading read and
-   either intended or sent back (a changed money draft needs a reason before any commit, BC-947).
-4. Dialogue: `scripts/hudhud_dialogue_metrics.sh` (scenario file `scripts/experiments/dialogue/scenarios.tsv`) 246/246 turns right and 0 wrong-money; plus `HudhudDialogueScenarioTest`.
-5. `scripts/hudhud_cycle.sh --self-test`, and `docs/hudhud-model-card-template.md` fields filled from `verdict.md`.
+| # | Gate | Threshold |
+|---|---|---|
+| W1 | Cycle verdict | `verdict.md` says SHIP (its 7 rules), run with a protected folder (`--sealed`), never `--allow-no-protected` |
+| W2 | Hard zeros | wrong side/amount/person/product 0: five sets x three ensembles (cycle), probe P under 313, dialogue metrics, and 0 new wrong DRAFTS in the review sweep |
+| W3 | Seed stability | single seeds 313..327 trained on the CANDIDATE bank: wrong-side hits <= 7 (today's base) AND every hit row is one of today's 3 (owner_1000 lines 108, 251, 309); no new row |
+| W4 | Untuned sets under 313 (the model that ships) | owner_set >= 160, owner_1000 >= 816 (today, not the test floors); review_d >= 1045, review_o >= 1072 (at most 2 lost each); EVERY row of `compare/313-lost.tsv` read and judged; any lost row that becomes a money reading or a wrong money side = NO-SHIP. Under 1000/2000: the cycle's noise limits |
+| W5 | Per kind / per language (held-out rows files) | under 313: no kind loses more than 1 row net, no language more than 2, no neighbour cell of part 5 loses any; under 1000 and 2000: no kind loses more than 2 |
+| W6 | Gain (the reason to ship) | probe P under 313: positive rows net >= +20 of 126 AND at least 12 of the 21 cells gain >= 1; negative rows net >= -2 of 105. Held-out: cycle rule 3 (+6 under every ensemble) must also pass, reported as in-sample |
+| W7 | Gates on the candidate before `--apply` | harness all OK (>= 1909 tests); `hudhud_baseline.sh --no-seeds` equals the cycle's 313 figures; sweep: every changed reading read; dialogue every turn right (246/246 today), wrong money 0 |
+| W8 | Provenance | every row `label=` as O1 decides; ledger check passes with owner-dev (O3); Test A pack clean (O4) |
 
-## 5. Step list for the window (model per step, checkpoints)
+Cells that gain nothing on P stay OPEN in the class bank with the reason; a NO-SHIP on W6 or on the cycle's rule 3 is a valid result, not a failure.
+At most 3 cycles; between cycles change the DATA only, never a threshold.
 
-Model policy (owner's standing permission, 4 Dec 2026): Sonnet for bulk and mechanical work; Opus for review of the data and the SHIP decision; offline-chatbot
-training lets Claude pick model/effort per task without asking. Every step ends with a commit of work in progress and a checkpoint line in
-`docs/training-window-checkpoint.md` (what is done, what is next) so a usage limit restarts from the last checkpoint, not from the start.
+Per-kind check (W5; prints kind names and counts only):
+
+    D=build/tw/cycle1
+    for e in 313 1000 2000; do
+      k() { awk -F'\t' '$1=="heldout"{r[$3]+=$5} END{for(x in r) print x"\t"r[x]}' "$1" | sort; }
+      join -t$'\t' <(k $D/rows-base-$e.tsv) <(k $D/rows-candidate-$e.tsv) | awk -F'\t' -v e=$e '$3-$2<0{print "ens "e" kind "$1": "$2" -> "$3}'
+    done
+    # per language: the same with $2 in place of $3; per cell: with $2"/"$3
+
+## 7. Risks the cycle does not guard (kept from the draft, updated)
+
+- Rules and guards moved by a retrain (BC-941: 13 unrelated readings) -> W2 sweep, W4 row-by-row reading.
+- Cross-language pull through shared Latin features: Indonesian rows (HC-06/07/08/10/18: 90 of the 385) share word features with Roman Urdu and English,
+  the owner lists' languages -> W4 on owner lists, W5 per language.
+- Cell skew (+10 rows in a 23-row cell) -> 10 not 14, negatives in the same frames, W5 per cell.
+- `Hudhud.decide` thresholds are not retuned by the cycle (lesson 167); `calibration.md` is read at step 8 and any shift reported, never applied.
+- The owner lists hold no target-language rows: the window cannot prove a gain to the owner's own sentences; P and later Test A do.
+
+## 8. Step list (model per step, checkpoints)
+
+Every step ends with a WIP commit on branch `train-window` and a line in `docs/training-window-checkpoint.md` (done, next, file hashes), so a usage limit
+resumes from the last checkpoint. One message to the owner at step 0 (Roman Urdu, items O1-O4); work goes on with what does not depend on the answers.
+
+Owner items: **O1** label: proposal `label=owner`: he approves the 21 class -> kind statements of part 5 in one list (Roman Urdu gloss each); his yes sets
+the label, the sentences stay input examples (D25). **O2** his yes to bring the G0 tag into the training checkout (push `hudhud-g0-30nov2026` from where
+it was made, or the integrator re-creates it as an annotated tag on `a1b1065`); blocks step 6 only. **O3** his yes that the cycle reads the owner-dev
+folder through `--sealed` (file:line only); blocks steps 5-6. **O4** he runs the Test A leak pack on his laptop; blocks `--apply` only.
 
 | # | Step | Model | Output / checkpoint |
 |---|---|---|---|
-| 0 | Fetch, branch from `origin/kmp-desktop-16`; `hudhud_baseline.sh --no-seeds`; sweep and dialogue base builds; record the numbers next to the floors; reconcile 1,119 vs 1076 | Sonnet | `build/` baselines, hashes (`--hashes`); CHECKPOINT 0 |
-| 1 | Read per-row language of the 20 classes from the held-out harness output (names, not sentences, in the plan); confirm the languages and add them to part 3 | Sonnet | updated table; CHECKPOINT 1 |
-| 2 | Owner decisions needed before data: HC-04 contract, HC-15 ruling, `label=` source, lexicon file for HC-06. Ask in one message, keep working on the classes that do not depend on them (no waiting) | Opus (writes the one question message) | decisions file; CHECKPOINT 2 |
-| 3 | Generate additions class by class with `scripts/hudhud_pairs.py` for the one-word-changed negatives and hand-written frames for positives; sentences differ in frame from held-out; names as `{NAME}` | Sonnet | `build/train/additions-<HC>.tsv` (one file per class; small, cheap to rerun) |
-| 4 | Leak check per file: `hudhud_cycle.py gate --leak-only --additions F --out DIR --sealed S --reserve R`, then the ledger check; fix refused rows | Sonnet | `gate-leak-only.txt` clean for every file; CHECKPOINT 3 |
-| 5 | Native-language review of ar, fa, sd, id rows (D17): list the rows that need a native reader, mark `[[NATIVE]]` | Opus review, owner or a native speaker for ar/sd/fa/id wording | reviewed files; CHECKPOINT 4 |
-| 6 | Independent data review: label correctness, frame diversity, negatives really next to the positives, cell skew per (language x kind), no row that only restates a held-out frame | Opus | review note; fixes committed |
-| 7 | Merge into ONE additions file (one cycle at a time; ~40 min) first WITHOUT `--apply`: `hudhud_cycle.sh --additions F --sealed S --reserve R` | Sonnet runs, Opus reads | `verdict.md`, `compare/*`; CHECKPOINT 5 |
-| 8 | Read `compare/313-lost.tsv` and `-gained.tsv` row by row; read every non-held-out change; if NO-SHIP on noise, change the data (not the thresholds) and cycle again; at most 3 cycles in the window | Opus | decision per lost row; CHECKPOINT 6 |
-| 9 | SHIP decision (Opus): verdict + gates 1..5 of part 4 on the candidate bank/sense BEFORE `--apply`; only then `--apply`, commit with the ledger | Opus | SHIP or NO-SHIP note; commit; CHECKPOINT 7 |
-| 10 | After `--apply`: rerun part 4 gates on the repository, fill the model card, update the class bank (status FIXED-<commit>, or OPEN with the reason) and `docs/bug-classes.tsv` rows BC-1113..1132 | Sonnet (run), Opus (sign-off) | final report; CHECKPOINT 8 |
+| 0 | Worktree, `g0-check`, self-test, hashes, baseline, seed-side, dialogue and sweep base outputs; the owner message | Sonnet (runs); Opus writes the owner message | `build/tw/*-base.*`; CHECKPOINT 0 |
+| 1 | Probe P written from part 5 only (separate agent), `gate --leak-only` clean, committed with SHA-256; runner `scripts/experiments/class_bank/probe_rows.sh` (below); base probe figures | Sonnet | `probe.tsv`, `build/tw/probe-base.txt`; CHECKPOINT 1 |
+| 2 | Additions per class, `build/tw/additions-HC-xx.tsv`, order: HC-06, HC-14, the 2-cell classes, the 1-cell ones, then the halves; finished classes wound up at once | Sonnet | files; CHECKPOINT 2 |
+| 3 | Leak checks per file: measured sets, probe (`--sealed /tmp/tw-probe`); rewrite refused rows in new frames | Sonnet | `gate-leak-only.txt` clean per file; CHECKPOINT 3 |
+| 4 | Data review: labels, frames, decisive-word share, negatives beside positives, counts per cell, REPORT lines, wording of ar/fa/sd/bn/id (not native-verified, said so) | Opus | review note, fixes; CHECKPOINT 4 |
+| 5 | Merge to `build/tw/additions.tsv` with `label=` per O1; leak check and ledger check with owner-dev (after O3, run by the integrator) | Sonnet | clean; CHECKPOINT 5 |
+| 6 | Cycle 1 without `--apply` (after O2): `scripts/hudhud_cycle.sh --additions build/tw/additions.tsv --sealed /home/claude/work/owner-dev --out build/tw/cycle1` | Sonnet runs | `verdict.md`, `compare/`; CHECKPOINT 6 |
+| 7 | Candidate worktree (`git worktree add --detach /tmp/wt-cand HEAD`; copy `cycle1/sense-candidate.bin` to `app/src/main/assets/hudhud/sense.bin` and `cycle1/res/hudhud/bank.tsv` to `shared/src/jvmSharedTest/resources/hudhud/bank.tsv`; never commit there): W3 seed-side, W5 awk, probe, harness, baseline, sweep, dialogue | Sonnet runs | outputs only; CHECKPOINT 7 |
+| 8 | Decision W1-W8: every lost row, every changed sweep reading, calibration shifts; SHIP, NO-SHIP, or data change and cycle 2 (max 3) | Opus | decision note; CHECKPOINT 8 |
+| 9 | After O4: same cycle command with `--apply`; W7 gates again on the repository; floors in tests set to the new figures; class bank and register (HC statuses, HC-21, BC rows); commit, no push without his yes | Sonnet runs, Opus signs | CHECKPOINT 9 |
 
-Order inside step 3: HC-06 first (largest, 3 held rows, three languages), then HC-14, then the 2-row classes, then the 1-row classes; classes that finish early are
-wound up at once (owner's rule of 9 Dec). Do not mix a Kotlin contract fix and a retrain in one cycle (the harness numbers would not say which moved).
+Probe runner (step 1; measurement only, outside engine code): `HudhudProbeRows.kt` calls `HudhudBaseline.pass(false, false) { set, key, shown, right ->
+if (set == "heldout") println("$key\t${if (right) 1 else 0}\t$shown") }` after `HudhudSense.use(HudhudModelTest.shippedModel()!!)`; compiled with
+`hudhud_baseline.sh`'s compile line (plus this file) and run from `<tree>/shared` with the probe FIRST on the class path:
+`java -cp /tmp/tw-probe-cp:<classes>:<tree>/shared/src/jvmSharedTest/resources:<runtime>` where `/tmp/tw-probe-cp/hudhud/heldout.tsv` is P. The held-out
+pass then reads P (checked 15 Dec with a 3-row invented file: `heldout 3/3`). Base = the repository tree; candidate = `/tmp/wt-cand`.
 
-Recommendations (own, from this study): (1) decide the HC-01 harness contract (3 stub help pages) first; it is 16 of 51 rows and costs no data; (2) apply recipe 3 in a
-SEPARATE cycle before or after, never together; (3) write each class's negatives at the same time as its positives, otherwise the sense learns "the new word = the new
-kind" and the neighbours start to flip; (4) keep a per-kind before/after table for the 65 kinds in `verdict` review, because the cycle only has set-level loss gates.
+Sweep runner (step 0 and 7; checked 15 Dec on a 60-line slice, compile 1 min 47 s): compile the engine as `hudhud_baseline.sh` does with
+`HudhudModelTest.kt` and `scripts/experiments/review_sweep/Probe2.kt` (no other helper), then from `<tree>/shared`:
+`java -cp <classes>:<tree>/shared/src/jvmSharedTest/resources:<runtime> com.innovation313.roshankhata.data.Probe2 "Kamran,Saleem Raza,Ali,Tahir,Aslam"
+../scripts/experiments/review_sweep/corpus.txt > out.txt`; the same book on both builds; `python3 scripts/experiments/review_sweep/cmp.py base.txt cand.txt`.
+
+## 9. The first step (Sonnet, step 0)
+
+    cd /home/claude/aliehtisham052-dotcom/roshankhata && git fetch origin
+    git worktree add -b train-window /tmp/wt-tw train-plan-r
+    cd /tmp/wt-tw && mkdir -p build/tw
+    python3 -I scripts/hudhud_cycle.py g0-check | tee build/tw/g0.txt            # expected today: NOT SIGNED -> O2; do not make the tag; go on
+    scripts/hudhud_cycle.sh --self-test 2>&1 | tail -3 | tee build/tw/selftest.txt
+    scripts/hudhud_baseline.sh --hashes > build/tw/hashes-base.txt
+    scripts/hudhud_baseline.sh --no-seeds > build/tw/baseline-base.md 2> build/tw/baseline-base.err
+    BASELINE_WORK=$PWD/build/tw/seedside scripts/experiments/hudhud_seed_side.sh $(seq 313 327) > build/tw/seedside-base.txt 2> build/tw/seedside-base.err
+    DIALOGUE_WORK=$PWD/build/tw/dialogue scripts/hudhud_dialogue_metrics.sh > build/tw/dialogue-base.md 2> build/tw/dialogue-base.err
+
+Expected (part 2): held-out 1118, owner_set 160, owner_1000 816, review_d 1047, review_o 1074, wrong 0; seed-side 7 hits on 3 rows; dialogue 246/246, 0.
+Then the sweep base output (section 8 runner) into `build/tw/sweep-base.txt`, write `docs/training-window-checkpoint.md` (CHECKPOINT 0 with the
+figures and `hashes-base.txt`'s SHA-256), WIP commit. Any figure that differs from part 2 stops the step and is reported before step 1.
