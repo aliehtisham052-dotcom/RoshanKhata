@@ -299,7 +299,10 @@ object VoiceQuestion {
         "deni", "دینی", "देनी",
         // 25 Nov 2026 (BC-336, Marhala 1, from Agent B's out-of-fold measure): Arabic's "we / I pay, settle, owe" — "كم باقي ندفع" was the shop's
         // to GET by the bare "باقي", and the sense read "كم باقي علينا ندفع" as to get at 0.9966; only "علينا" held it. Native read.
-        "ندفع", "ندفعه", "ندفعها", "ندفعهم", "نسدد", "نسدده", "نسددها", "أدفع", "أدفعه", "أسدد", "أسدده", "ندين")
+        "ندفع", "ندفعه", "ندفعها", "ندفعهم", "نسدد", "نسدده", "نسددها", "أدفع", "أدفعه", "أسدد", "أسدده", "ندين",
+        // 14 Dec 2026 (BC-941, seed instability): "chukana" is the shop paying off what it owes ("Mujhe kitna chukana hai", "main ne aage kitna
+        // chukana hai"); no list held it, so a single learnt shuffle decided the side. Urdu and Hindi script with it.
+        "chukana", "chukane", "chukani", "چکانا", "چکانے", "چکانی", "चुकाना", "चुकाने", "चुकानी")
     private val TO_GET = listOf("lena", "lene", "to get",
         // Marhala 1 (25 Nov 2026, BC-322): the feminine of "lena", as "deni" is of "dena" ("Ali se 500 leni hai": he owes the shop).
         "leni", "لینی", "लेनी", "receive", "collect", "piutang", "tagih", "لینا", "لینے", "وٺڻا",
@@ -1310,6 +1313,9 @@ object VoiceQuestion {
             // Said by its whole shape (17 Nov 2026): somebody will give "to me" ("log mujhe kitna denge"), the shop's own payment still
             // to make ("kul adaigi kitni baqi hai"). Before the words of giving, which "denge" and "adaigi" are not.
             owedToMe(t) -> Kind.TO_GET
+            // 14 Dec 2026 (BC-941): "mujhe kitne paise milne hain" (money still to come to the shop), "maine ... ka paisa dabaya hua hai".
+            getsMoney(t) -> Kind.TO_GET
+            shopHolds(t) -> Kind.TO_GIVE
             payDue(t) -> Kind.TO_GIVE
             saysAny(t, TO_GIVE) -> if (owedToTheShop(t)) Kind.TO_GET else Kind.TO_GIVE
             saysAny(t, TO_GET) || saysAny(t, DEBT) -> if (owedByTheShop(t)) Kind.TO_GIVE else Kind.TO_GET
@@ -1341,7 +1347,11 @@ object VoiceQuestion {
      * holder somebody else; "mere paas logon ke paise" (theirs with me) is the shop's own debt ([MY_DEBT]) and is never this.
      */
     private fun othersHoldMine(t: String): Boolean =
-        saysAny(t, OTHERS_HOLD) && saysAny(t, MINE) && saysAny(t, MONEY_WORDS) && !saysAny(t, MY_DEBT)
+        (saysAny(t, OTHERS_HOLD) || saysAny(t, DETAINED) || stuckBn(t)) && saysAny(t, MINE) && (saysAny(t, MONEY_WORDS) || saysAny(t, BN_MONEY)) && !saysAny(t, MY_DEBT)
+
+    /** Bengali "lying / stuck out there": "বাজারে আমার কত টাকা পড়ে আছে" (14 Dec 2026, BC-941; the bank held "আটকে আছে" but not this). */
+    private fun stuckBn(t: String): Boolean = saysAny(t, listOf("পড়ে আছে", "পরে আছে", "পড়ে রয়েছে", "আটকে আছে"))
+    private val BN_MONEY = listOf("টাকা", "পয়সা")
 
     /**
      * "Mere hisse ka kitna baqi hai": what is left of my share is money owed to the shop (25 Nov 2026, H4: a retrained sense put it on the
@@ -1363,7 +1373,7 @@ object VoiceQuestion {
         // 25 Nov 2026: "my money is stuck outside" — the holder is "outside", somebody else.
         "bahar phansa", "bahar phansi", "bahar laga", "bahar lagi", "باہر پھنسا", "باہر پھنسی", "باہر لگا", "باہر لگی", "बाहर फंसा", "बाहर फंसी", "बाहर लगा", "बाहर लगी"
     )
-    private val MINE = listOf("mera", "mere", "meri", "میرا", "میرے", "میری", "मेरा", "मेरे", "मेरी")
+    private val MINE = listOf("mera", "mere", "meri", "میرا", "میرے", "میری", "मेरा", "मेरे", "मेरी", "আমার", "আমাদের")
     private val MONEY_WORDS = listOf("paisa", "paise", "pese", "paisay", "raqam", "rakam", "پیسہ", "پیسے", "رقم", "पैसा", "पैसे", "रकम", "रक़म")
 
     private val TO_ME = listOf("mujhe", "mujhay", "mjhe", "mujhko", "hamein", "hamen", "humein", "humen", "hume", "مجھے", "ہمیں", "আমাকে", "আমাদের", "मुझे",
@@ -1639,7 +1649,7 @@ object VoiceQuestion {
     fun payableSaid(heard: String): Boolean {
         val t = normalise(heard)
         if (t.isEmpty() || saidOwes(t) == Owes.OTHERS) return false
-        return supplierOwed(t) || grammarOwes(t) == Owes.SHOP || (saysAny(t, MY_DEBT) && !owedToTheShop(t)) ||
+        return supplierOwed(t) || grammarOwes(t) == Owes.SHOP || (saysAny(t, MY_DEBT) && !owedToTheShop(t)) || shopHolds(t) ||
             (saysAny(t, NOT_PAID) && unpaidByTheShop(t))
     }
 
@@ -1674,8 +1684,36 @@ object VoiceQuestion {
      */
     fun sideSaid(heard: String): Boolean {
         val t = normalise(heard)
-        return saysAny(t, TO_GIVE) || saysAny(t, TO_GET) || saysAny(t, MY_DEBT) || owedToTheShop(t) || payDue(t) || grammarOwes(t) != null
+        return saysAny(t, TO_GIVE) || saysAny(t, TO_GET) || saysAny(t, MY_DEBT) || owedToTheShop(t) || payDue(t) || grammarOwes(t) != null ||
+            getsMoney(t) || shopHolds(t)
     }
+
+    /**
+     * Money still to COME to the shop, said with "milna" (14 Dec 2026, BC-941; found by the seed probe: one learnt shuffle read "Mujhe
+     * kitne paise milne hain" as what the shop owes): "mujhe kitne paise milne hain", "mujhe Kamran se 500 milne hain", Urdu and Hindi
+     * script too. "Milna" is also "to meet", so it needs a word of money (or a figure) and no word of meeting or hope ("Kamran se milne ki
+     * umeed", "milne ja raha hoon"); and "X ko 500 milne chahiye" (X is to receive: the shop gives) is never read here — a "ko" with no "to me".
+     */
+    internal fun getsMoney(t: String): Boolean =
+        saysAny(t, MILNA) && (saysAny(t, MONEY_THING) || saysAny(t, MONEY_WORDS) || t.split(' ').any { w -> w.isNotEmpty() && w.all { it.isDigit() } }) &&
+            !saysAny(t, MEETING) && (saysAny(t, TO_ME) || !saysAny(t, KO_WORDS))
+
+    private val MILNA = listOf("milna", "milne", "milni", "ملنا", "ملنے", "ملنی", "मिलना", "मिलने", "मिलनी")
+    private val MEETING = listOf("umeed", "ummeed", "umid", "ja raha", "ja rahi", "ja rha", "ja rhi", "jaana", "jana", "jaunga", "jaungi",
+        "mulaqat", "mulaqaat", "ملاقات", "امید", "اميد", "उम्मीद", "मुलाकात", "meet", "meeting")
+    private val KO_WORDS = listOf("ko", "کو", "को")
+
+    /**
+     * The money is held by the shop: "maine Bashir Ahmad ka paisa dabaya hua hai" ([DETAINED] with the shop as the doer, and no "mera"). Its
+     * mirror, "logon ne mera paisa dabaya hua hai", is [othersHoldMine].
+     */
+    internal fun shopHolds(t: String): Boolean =
+        saysAny(t, DETAINED) && saysAny(t, SHOP_HOLDERS) && (saysAny(t, MONEY_WORDS) || saysAny(t, MONEY_THING)) && !saysAny(t, MINE)
+
+    /** Money kept back, "dabaya hua" (BC-941); only with the "hua/hai" that makes it a state ("maine dabaya" alone may be a lid pressed down). */
+    private val DETAINED = listOf("dabaya hua", "dabaya hoa", "dabaya hwa", "dabaya hui", "dabaye hue", "dabaya hai", "dabayi hui", "dabai hui",
+        "dabaya hua hai", "دبایا ہوا", "دبایا ہے", "دبائی ہوئی", "دبائے ہوئے", "दबाया हुआ", "दबाया है")
+    private val SHOP_HOLDERS = listOf("maine", "mene", "main ne", "mein ne", "humne", "hamne", "hum ne", "ham ne", "میں نے", "ہم نے", "मैंने", "हमने")
 
     /**
      * Which way the money runs is not said (D15, Marhala 1, 25 Nov 2026; BC-318, BC-319): Hudhud asks "lene hain ya dene?" first.
@@ -1779,7 +1817,7 @@ object VoiceQuestion {
         "my debt", "i owe", "we owe",
         // 16 Nov 2026 (audit T10): "kis kis ka paisa mere paas hai", whose money the shop holds.
         "paisa mere paas", "paise mere paas", "raqam mere paas", "پیسے میرے پاس", "پیسہ میرے پاس", "पैसा मेरे पास", "पैसे मेरे पास", "میرا قرض", "میرے ذمے", "مجھ پر", "ہمارا قرض", "मेरा कर्ज", "मेरा क़र्ज़", "मेरे जिम्मे",
-        "मुझ पर", "আমার ঋণ", "আমার দেনা", "ديني", "علي دين", "بدهی من", "منهنجو قرض", "utang saya", "hutang saya",
+        "मुझ पर", "আমার ঋণ", "আমার দেনা", "ديني", "علي دين", "علي ديون", "علي من ديون", "بدهی من", "منهنجو قرض", "utang saya", "hutang saya",
         // 16 Nov 2026 (audit T11): Indonesian's other "I/we" and the joined "my"; Arabic "on us".
         "utang aku", "hutang aku", "utangku", "hutangku", "utang kami", "hutang kami", "علينا",
         // 24 Nov 2026 (A1): Arabic "I owe" (أدين / ادين) and Indonesian "to whom do I owe" (the payable side).

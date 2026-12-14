@@ -1699,7 +1699,7 @@ object VoiceEntry {
         val got = spoken(GOT)
         // "Le gaya", "de gaya", "aa gaye" with no other side word (11 Dec 2026, BC-932, BC-933): the compound's own side, never the
         // learnt sense's label ([VoiceQuestion.compoundSide]; null — no side — where the doer or the one handed it is unclear).
-        if (!gave && !got) return VoiceQuestion.compoundSide(text)
+        if (!gave && !got) return VoiceQuestion.compoundSide(text) ?: creditNotedFor(words)
         val said = when {
             gave && !got -> true
             got && !gave -> false
@@ -1710,6 +1710,21 @@ object VoiceEntry {
         // shop, any other doer the customer. It read as "I gave" before, the wrong side of the book.
         return if (customerActs(words)) !said else said
     }
+
+    /**
+     * Indonesian "catat utang 75000 untuk Naeem Khan" (14 Dec 2026, BC-941): note a debt FOR somebody is credit the shop gave him, with no verb
+     * of money in the sentence. Only with a word of noting, a word of debt and "untuk" ("for"), and nobody's "mine": "catat utang saya ..."
+     * (my debt) and "... dari Naeem Khan" (from him) say no side here. Null when the shape is not that one.
+     */
+    private fun creditNotedFor(words: List<String>): Boolean? {
+        val noting = words.any { it in NOTE_WORDS }
+        val debt = words.any { it in setOf("utang", "hutang") }
+        val forHim = words.any { it == "untuk" }
+        val mine = words.any { it in setOf("saya", "aku", "kami", "kita", "ku") }
+        return if (noting && debt && forHim && !mine) true else null
+    }
+
+    private val NOTE_WORDS = setOf("catat", "catatkan", "mencatat", "tulis", "tuliskan")
 
     /**
      * Money given BACK (9 Dec 2026, BC-893): "back" says only that money returned, never to whom — "wapis", "واپس", "वापस", "ফেরত" were
