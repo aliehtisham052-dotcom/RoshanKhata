@@ -91,3 +91,9 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKind.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKind.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPaperOwner.kt
+# 14 Dec 2026 (plan section 15.5): HudhudAlias.kt reads a confirmed shop word as its row (parser) and holds the rules that keep it to WHO only
+# (guards); HudhudAliasGate.kt and HudhudGolden.kt are the golden gate that refuses a harmful word: guards.
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAlias.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAlias.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAliasGate.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudGolden.kt

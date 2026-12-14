@@ -1304,6 +1304,11 @@
     <string name="hudhud_chip_backup">آخرین پشتیبان کی گرفته شد؟</string>
     <string name="hudhud_chip_drawer">چقدر باید در صندوق باشد؟</string>
     <string name="hudhud_pick_party">منظورتان کدام است؟</string>
+    <string name="hudhud_alias_offer">به خاطر بسپارم: «%1$s» = %2$s؟</string>
+    <string name="hudhud_alias_saved">به خاطر سپردم: «%1$s» = %2$s</string>
+    <string name="hudhud_alias_refused">نمی‌توانم «%1$s» را به خاطر بسپارم: یک واژهٔ معمولی است، یا نامی که در دفتر هست.</string>
+    <string name="hudhud_alias_reconfirm">آیا «%1$s» هنوز %2$s است؟</string>
+    <string name="hudhud_alias_taken_as">«%1$s» را %2$s برداشت کردم</string>
     <string name="hudhud_you_asked">پرسیدید: «%1$s»</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">فروش دیروز</string>

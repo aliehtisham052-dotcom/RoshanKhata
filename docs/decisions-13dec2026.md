@@ -66,3 +66,64 @@ Only invented names appear in this file.
 - Marhala 0 gate: the support evidence is closed (M1-09). Only the E0 to E3b pilot result remains (M1-11): ran or not, and its numbers.
 - Patches of the branches in M1-12.
 - Owner decisions still pending (plan section 12): H2 pass rule; human-only baseline before AI sentences; model gain threshold (+5 or +3); decision 15 (fix as found in development, weekly batches after release); 5B batch order; kinds 24 to 27 in the exam; SMEDA; repo private; sealed-test custodian; beta languages; training threshold; BC-877 schema change.
+
+## Plan section 15.5: the shop's own words (aliases) — PROPOSALS, not decisions (14 Dec 2026, branch `alias-155`, local only)
+
+Built as shared code with tests; **not wired to any screen**, so no shop reads differently today: with no alias given the engine
+takes its old path and nothing else (the review sweep and the harness hold this; figures in the commit message).
+The owner's binding decisions it rests on: M1-03 (counts only on the phone), M1-04 (six months), no model training or model
+update on the phone, no bundled model, the engine never writes the ledger, learning only from an explicit confirmation.
+Only invented names appear below.
+
+### What was found first (measured on abe1db2)
+
+- The notebook keeps a WORD note as free text (100 notes, 300 characters, in the owner's backup); it is not tied to a customer or
+  product id, and the reader of a sentence does not look at it (only the notebook's own answer does).
+- A word the book does not hold is not lost today: "Pappu ko 500 diye" already drafts 500 given with **no man** (the form asks
+  whose). So an alias has only one thing to add: who.
+- "Saleem ko 500 diye" with a Saleem Raza and a Saleem Butt asks which man (BC-930); the tapped row carries the entry for that man.
+  That tap is the natural moment for the offer.
+
+### What was built
+
+| Part | File | What it does |
+|---|---|---|
+| The list and its rules | `HudhudAlias.kt` (`Alias`, `AliasBook`) | One row = the words as said (normalised), the row's id (customer or product), the row's name when confirmed, created / confirmed / last used, a confirmed flag. At most 200 aliases, 4 words, 40 characters; no digit; no PIN or card number; never the whole of a book name; never one plain word of the language; never a word the golden set reads differently with. |
+| Storage | `AliasStorage`, `AliasStore` (shared); `AliasPrefs.kt` (phone: SharedPreferences `hudhud_aliases` + shop suffix); `FileAliasStorage.kt` (computer: one file) | Read, change by the rules, write back, under one lock; every failure caught. Rides in the owner's own backup under `hudhudAliases` exactly as the notebook does (not in a helper's copy, not kept by a read-only phone, deleted with its shop). |
+| Engine use | `HudhudAlias.resolve`, `Hudhud.understand(..., aliases = emptyList())`, `HudhudDialogue.read(..., aliases = emptyList())` | The sentence is read as always first. Then at most one alias, said as an exact run of whole words, may say who was meant. |
+| The golden gate | `HudhudAliasGate.kt`, `HudhudGolden.kt` (217 invented sentences with their kept readings) | A word becomes an alias only if every golden sentence still reads as kept with it. |
+| The offer | `HudhudAlias.offerAfterTap`, `HudhudAliasWords`, five strings in all nine languages | After a which-man tap: "Yaad rakhun: 'Saleem' = Saleem Butt?" Nothing is kept unless he taps yes and the gate agrees. |
+
+### The engine's rules (each has a test in `HudhudAliasTest`)
+
+1. **Exact only.** The said words equal the alias's words, whole and in order. "Pappo", "Papu", "Pappus", "Pappuko" are not "Pappu".
+2. **Blocked kinds ignore it.** A meaning, business-knowledge, talk, off-book, capability or about-self sentence, a sentence asked
+   back for its kind, and one past the length guard keep their plain reading ("Pappu ka matlab kya hai" opens nobody).
+3. **The book wins.** The whole of a book name is that name. A book name's word right beside the alias ("Pappu Butt", "Saleem
+   Raza") is the book's reading. Words the book does not hold are read as if the row's own name had been said. Words several men
+   share only choose among the men the reading already held, and only the confirmed one.
+4. **Who, never how much.** The entries drafted with the alias must be the plain reading's entries exactly (amount, way, day,
+   goods), only the man filled in; otherwise the plain reading stands. An alias alone never makes a draft.
+5. **The row must still be itself.** Used only while the id is in the book under the name it was confirmed with.
+6. Two aliases in one sentence, or one said twice, are not resolved (plain reading).
+
+### Proposals for the owner (each needs a yes before any screen uses it)
+
+| ID | Proposal | Why it needs a decision |
+|---|---|---|
+| P155-1 | Wire the aliases into the phone's and the computer's assistant screens (pass `AliasStore.usable(...)` into `HudhudDialogue.read`, show "'X' taken as NAME" under the answer, mark the alias used). | It changes what a sentence reads for a shop that has confirmed a word. |
+| P155-2 | With a confirmed "Saleem = Saleem Butt", "Saleem ko 500 diye" drafts for Saleem Butt **without** the which-man question. | BC-930 (12 Dec) says two men who fit are always asked. This is an exception the owner makes by his own tap; the card would always say whom it was taken as, and Save is still his. The other choice: keep asking, with the confirmed man first. |
+| P155-3 | The golden gate reads all 217 sentences on every confirmation (measured on this computer: about 3 to 4 seconds; a phone will be slower and is unmeasured). It must run off the screen's thread. A quicker mode exists (only the rows that say the word; same verdict in the tests). | Which mode the phone uses, after a phone measurement. |
+| P155-4 | A screen listing the aliases (see, remove one, clear all) and the six-month question ("Kya 'Pappu' ab bhi Kamran Ali hai?"). | New screen; owner-only like the notebook. |
+| P155-5 | Offer an alias also when the owner picks a man for an entry whose word the book did not hold ("Pappu ko 500 diye" → he picks Kamran Ali in the form). | The form is outside the assistant; needs its own small design. |
+| P155-6 | When a restore brings a copy without an alias list, keep the device's list (as the notebook is kept). Each alias is still held to the row's name at every use. | The other choice is to clear the list on every restore. |
+
+### Not built (kept out on purpose)
+
+- **Confirmed-example retrieval** (a confirmed whole sentence answering a later, similar one): it needs a similarity measure, and a
+  similar sentence is not the same sentence; it must not be built without its own golden set and the owner's rule for what counts
+  as "the same". Proposed as the next step after P155-1.
+- **The error counts of M1-03** (counts only, 30 days, clearable): a separate store; nothing of it is in this change. The alias list
+  keeps no count and no sentence.
+- Aliases for staff; an alias inside a turn of the talk ("the other one", a name given to "whose?"); Bengali case endings joined to
+  an alias ("Pappuke"): all read plainly today.

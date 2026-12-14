@@ -620,7 +620,8 @@ object Hudhud {
      */
     fun understand(
         candidates: List<String>, names: List<Name>, topics: List<Topic>, language: String? = null,
-        goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList()
+        goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList(),
+        aliases: List<Alias> = emptyList()
     ): Pair<String, Ask> {
         var choice: Pair<String, Ask>? = null
         // The first guess's kind was not a data kind, or was asked back (Marhala 3, contract 1.2 item 3): a later guess may open a
@@ -630,7 +631,7 @@ object Hudhud {
         // seventh review, P-2, BC-992): no guess of this utterance drafts money.
         val mixed = candidates.any { VoiceEntry.bothDoers(it) }
         for ((i, c) in candidates.withIndex()) {
-            val (read, kd) = gated(c, names, topics, language, goods, before, staff)
+            val (read, kd) = gated(c, names, topics, language, goods, before, staff, aliases)
             val ask = if (mixed) undrafted(read) else read
             if (held != null && !kd.hardData && !(kd.data && HudhudKind.provesData(c, names, goods, staff))) continue
             val asksKind = ask is Ask.DidYouMean && ask.unsure == Unsure.KIND
@@ -665,8 +666,33 @@ object Hudhud {
      */
     fun understand(
         heard: String, names: List<Name>, topics: List<Topic>, language: String? = null,
-        goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList()
-    ): Ask = gated(heard, names, topics, language, goods, before, staff).first
+        goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList(),
+        aliases: List<Alias> = emptyList()
+    ): Ask = gated(heard, names, topics, language, goods, before, staff, aliases).first
+
+    /**
+     * [gatedPlain] with the shop's own confirmed words ([aliases], plan section 15.5, [HudhudAlias]). With none — every caller before
+     * 14 Dec 2026, and every shop that has confirmed nothing — this is [gatedPlain] and nothing else. With some, the sentence is read
+     * as it always was FIRST; only then may one alias, said exactly, say WHO was meant ([HudhudAlias.resolve]): never in a kind that
+     * may not open a name, never over a name the book holds, and never changing what money the sentence drafts.
+     */
+    internal fun gated(
+        heard: String, names: List<Name>, topics: List<Topic>, language: String? = null,
+        goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList(),
+        aliases: List<Alias> = emptyList()
+    ): Pair<Ask, HudhudKind.KindDecision> {
+        val plain = gatedPlain(heard, names, topics, language, goods, before, staff)
+        if (aliases.isEmpty()) return plain
+        return HudhudAlias.resolve(heard, names, goods, staff, aliases, plain) { s ->
+            gatedPlain(s, names, topics, language, goods, before, staff)
+        }?.let { it.ask to it.kind } ?: plain
+    }
+
+    /** Whether [w] (as [norm] writes it) is a whole word of one of [names], by the name search's own rule ([wholeNameWord]). */
+    internal fun wholeWordOf(w: String, names: List<Name>): Boolean = names.isNotEmpty() && wholeNameWord(w, asRead(names))
+
+    /** Whether [w] (as [norm] writes it) is a word of the language the bank taught, not somebody's name ([ordinaryWord]). */
+    internal fun ordinaryWordOf(w: String): Boolean = ordinaryWord(Form(w))
 
     /**
      * [understand] behind the kind gate (Marhala 3, 14 Dec 2026, [HudhudKind]; docs/turnframe-state-contract.md section 1): the
@@ -677,7 +703,7 @@ object Hudhud {
      * admitted against its capabilities: a reading that would still read the ledger is replaced by the kind's fallback. A sentence
      * that is both, or a gate that failed, is asked back ([Unsure.KIND]), never read. The decision comes back beside the reading.
      */
-    internal fun gated(
+    private fun gatedPlain(
         heard: String, names: List<Name>, topics: List<Topic>, language: String? = null,
         goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList()
     ): Pair<Ask, HudhudKind.KindDecision> {

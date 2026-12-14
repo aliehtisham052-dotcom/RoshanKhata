@@ -1316,6 +1316,11 @@
     <string name="hudhud_chip_backup">आखिरी बैकअप कब हुआ?</string>
     <string name="hudhud_chip_drawer">गल्ले में कितना होना चाहिए?</string>
     <string name="hudhud_pick_party">आप किसकी बात कर रहे हैं?</string>
+    <string name="hudhud_alias_offer">याद रखूं: “%1$s” = %2$s?</string>
+    <string name="hudhud_alias_saved">याद रख लिया: “%1$s” = %2$s</string>
+    <string name="hudhud_alias_refused">“%1$s” याद नहीं रख सकता: यह आम शब्द है, या खाते में पहले से एक नाम है।</string>
+    <string name="hudhud_alias_reconfirm">क्या “%1$s” अब भी %2$s है?</string>
+    <string name="hudhud_alias_taken_as">“%1$s” को %2$s समझा</string>
     <string name="hudhud_you_asked">आपने पूछा: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">कल की बिक्री</string>

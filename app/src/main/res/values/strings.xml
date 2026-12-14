@@ -1318,6 +1318,12 @@
     <string name="hudhud_chip_backup">When was the last backup?</string>
     <string name="hudhud_chip_drawer">How much should be in the drawer?</string>
     <string name="hudhud_pick_party">Which one do you mean?</string>
+    <!-- Plan section 15.5 (14 Dec 2026): a word of the shop's own, remembered only when the owner says yes. -->
+    <string name="hudhud_alias_offer">Remember: “%1$s” = %2$s?</string>
+    <string name="hudhud_alias_saved">Remembered: “%1$s” = %2$s</string>
+    <string name="hudhud_alias_refused">I can\'t remember “%1$s”: it is an everyday word, or a name already in your book.</string>
+    <string name="hudhud_alias_reconfirm">Is “%1$s” still %2$s?</string>
+    <string name="hudhud_alias_taken_as">“%1$s” taken as %2$s</string>
     <string name="hudhud_you_asked">You asked: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">Yesterday\'s sale</string>

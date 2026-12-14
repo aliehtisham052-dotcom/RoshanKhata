@@ -1294,6 +1294,11 @@
     <string name="hudhud_chip_backup">Kapan cadangan terakhir?</string>
     <string name="hudhud_chip_drawer">Berapa seharusnya di laci?</string>
     <string name="hudhud_pick_party">Yang mana maksud Anda?</string>
+    <string name="hudhud_alias_offer">Ingat: “%1$s” = %2$s?</string>
+    <string name="hudhud_alias_saved">Diingat: “%1$s” = %2$s</string>
+    <string name="hudhud_alias_refused">Tidak bisa mengingat “%1$s”: itu kata sehari-hari, atau nama yang sudah ada di buku.</string>
+    <string name="hudhud_alias_reconfirm">Apakah “%1$s” masih %2$s?</string>
+    <string name="hudhud_alias_taken_as">“%1$s” dipahami sebagai %2$s</string>
     <string name="hudhud_you_asked">Anda bertanya: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">Penjualan kemarin</string>

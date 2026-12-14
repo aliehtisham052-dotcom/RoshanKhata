@@ -119,13 +119,18 @@ object HudhudDialogue {
      */
     fun read(
         candidates: List<String>, names: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String?,
-        goods: List<Hudhud.Name> = emptyList(), staff: List<Hudhud.Name> = emptyList(), s: State
+        goods: List<Hudhud.Name> = emptyList(), staff: List<Hudhud.Name> = emptyList(), s: State,
+        /**
+         * The shop's confirmed words usable now ([AliasStore.usable], plan section 15.5); none: read as always. Used only for a
+         * sentence read on its own — a turn of the talk (yes, no, "the other one", a name given to "whose?") is answered without them.
+         */
+        aliases: List<Alias> = emptyList()
     ): Pair<String, Hudhud.Ask> {
         val first = candidates.firstOrNull() ?: return "" to Hudhud.Ask.Unknown
         turn(first, names, topics, language, goods, staff, s)?.let { return first to it }
         // "Us ke baad kya hua", "us se pehle" (BC-953): "after that", "before that" — the talk's man is not carried into it.
         val before = if (thatTime(words(first))) null else s.about
-        val (said, ask) = Hudhud.understand(candidates, names, topics, language, goods, before, staff)
+        val (said, ask) = Hudhud.understand(candidates, names, topics, language, goods, before, staff, aliases)
         return said to (pointedBack(said, ask, names, topics, language, goods, staff, s) ?: ask)
     }
 
@@ -208,8 +213,9 @@ object HudhudDialogue {
     /** [read] for one sentence. */
     fun read(
         heard: String, names: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String?,
-        goods: List<Hudhud.Name> = emptyList(), staff: List<Hudhud.Name> = emptyList(), s: State
-    ): Hudhud.Ask = read(listOf(heard), names, topics, language, goods, staff, s).second
+        goods: List<Hudhud.Name> = emptyList(), staff: List<Hudhud.Name> = emptyList(), s: State,
+        aliases: List<Alias> = emptyList()
+    ): Hudhud.Ask = read(listOf(heard), names, topics, language, goods, staff, s, aliases).second
 
     /** A turn that belongs to the talk, or null for a sentence to be read on its own. */
     private fun turn(

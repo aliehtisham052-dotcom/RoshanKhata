@@ -1364,6 +1364,11 @@
     <string name="hudhud_chip_backup">متى كانت آخر نسخة احتياطية؟</string>
     <string name="hudhud_chip_drawer">كم يجب أن يكون في الدرج؟</string>
     <string name="hudhud_pick_party">من تقصد؟</string>
+    <string name="hudhud_alias_offer">هل أتذكّر: «%1$s» = %2$s؟</string>
+    <string name="hudhud_alias_saved">تذكّرتُ: «%1$s» = %2$s</string>
+    <string name="hudhud_alias_refused">لا أستطيع تذكّر «%1$s»: هي كلمة عادية، أو اسم موجود في الدفتر.</string>
+    <string name="hudhud_alias_reconfirm">هل ما زال «%1$s» يعني %2$s؟</string>
+    <string name="hudhud_alias_taken_as">فهمتُ «%1$s» على أنه %2$s</string>
     <string name="hudhud_you_asked">سألت: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">مبيعات أمس</string>

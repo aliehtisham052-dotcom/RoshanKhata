@@ -89,7 +89,9 @@ object Backup {
         dao, BusinessProfile.businessName(context), businessProfileToJson(context), out, secrets, progress,
         // The shop's notebook for Hudhud (D75), kept in SharedPreferences like the profile; null (unreadable) writes no key.
         // Not in a copy that leaves the owner's hands (secrets = false; BC-813), whatever the codec does with it.
-        notebook = if (secrets) NotebookStore.backupText(context) else null
+        notebook = if (secrets) NotebookStore.backupText(context) else null,
+        // The shop's confirmed words (plan section 15.5): the notebook's rule.
+        aliases = if (secrets) AliasPrefs.backupText(context) else null
     )
 
     /**
@@ -234,7 +236,8 @@ object Backup {
                 BusinessProfile.nameOf(context, businessId),
                 BackupCodec.profileToJson(BusinessProfile.settingsOf(context, businessId)),
                 it,
-                notebook = NotebookStore.backupTextFor(context, businessId)
+                notebook = NotebookStore.backupTextFor(context, businessId),
+                aliases = AliasPrefs.backupTextFor(context, businessId)
             )
         }
         sweepCache(dir, file)
@@ -533,9 +536,12 @@ object Backup {
         // (NotebookStore catches all), so it goes first and a profile that fails cannot keep it from being written.
         // A helper's read-only phone never keeps the owner's notebook, even from an older copy that carried it (BC-813).
         val notebook = if (ViewerMode.isOn(context)) null else data.hudhudNotebook
-        val writeProfile: (suspend () -> Unit)? = if (profile != null || notebook != null) {
+        // The shop's confirmed words (plan section 15.5) ride the same way, and a helper's phone keeps none either.
+        val aliases = if (ViewerMode.isOn(context)) null else data.hudhudAliases
+        val writeProfile: (suspend () -> Unit)? = if (profile != null || notebook != null || aliases != null) {
             suspend {
                 if (notebook != null) NotebookStore.restoreFrom(context, notebook)
+                if (aliases != null) AliasPrefs.restoreFrom(context, aliases)
                 if (profile != null) restoreBusinessProfile(context, profile)
             }
         } else null
