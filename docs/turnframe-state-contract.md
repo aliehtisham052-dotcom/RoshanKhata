@@ -5,7 +5,12 @@ Status: section 1 (KindDecision, the gate) and rule S3 (detours keep `about`) IM
 no rule fired = today's path (FC2's ABSTAIN-on-no-model deferred, it would block the verified path); data kinds proved by a rule
 pass every reading unchanged (stop-only 1.8; the LOOKUP/ENTRY narrowing waits for the model); MEANING also takes a help page;
 FC4 (a name alone -> ABSTAIN), FC10 (a grant through `AnswerBook.answer`), the `offers` state field (S6), the TurnFrame (section
-2) and the rest of section 3 are NOT built. Was: PROPOSED (a design document; no Kotlin changed). Written 14 Dec 2026 on branch `m3-contract` (from `kmp-desktop-16` at
+2) and the rest of section 3 are NOT built. Marhala 6 (14 Dec 2026, branch `m6-dialogue`): the multi-turn tests of 4.2 that the built
+state can hold are scenario data (`scripts/experiments/dialogue/scenarios.tsv`, `variants.tsv`; T/HudhudDialogueScenarioTest.kt;
+report `scripts/hudhud_dialogue_metrics.sh`): E1 (a day or a month after "nahi" changes only the span, BC-952), E2's counter-case
+("nahi, bank" with no method asked touches no draft), E4-E7, E8-E10's state half, and the answers to a firm question asked back
+(which man, one sum or two, which way, which kind; BC-951). NOT built, so not tested: `offers` (E3, E8's "haan", tests 35, 45),
+`evidence` (44), slot origins (43), the draft's METHOD slot (E2's fill, O6). Was: PROPOSED (a design document; no Kotlin changed). Written 14 Dec 2026 on branch `m3-contract` (from `kmp-desktop-16` at
 27d9f0a). It extends `docs/frontdoor-kind-spec.md` (WS1, PROPOSED) and builds on the dialogue work of Marhala 6/7
 (`HudhudDialogue.kt`) in place. No new engine.
 

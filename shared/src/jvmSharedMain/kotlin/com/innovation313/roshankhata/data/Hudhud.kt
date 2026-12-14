@@ -4559,7 +4559,7 @@ object Hudhud {
     }
 
     /** [a] over a day or a month named outright, when it is a question asked over a span of days that can be. */
-    private fun datedAsk(a: Ask, d: VoiceQuestion.Dated): Ask? = when (a) {
+    internal fun datedAsk(a: Ask, d: VoiceQuestion.Dated): Ask? = when (a) {
         is Ask.Figure -> when (a.kind) {
             VoiceQuestion.Kind.SALES_TODAY, VoiceQuestion.Kind.SALES_MONTH -> Ask.OnDays(DatedOf.SALES, d)
             VoiceQuestion.Kind.PROFIT_MONTH -> Ask.OnDays(DatedOf.PROFIT, d)

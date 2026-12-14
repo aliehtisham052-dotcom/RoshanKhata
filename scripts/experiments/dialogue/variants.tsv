@@ -1,0 +1,58 @@
+# Marhala 6 dialogue variants, 14 Dec 2026: written AFTER the fixes of BC-951..954 and run once before any further change, as a check
+# that the fixes were not fitted to scenarios.tsv (its first run is reported in the commit). Invented names, amounts and sentences only.
+# Same format as scenarios.tsv.
+@people Danish,Barkat,Rehmat,Bahar,Iqbal,Insaf,Nasib,Khushi,Raja,Rashid Ahmad,Rashid Mehmood,Tahir,Saleem Raza,Saleem Butt,Kamran,Faisal
+@goods Urea,DAP,Sugar
+V01		Bahar ka hisaab dikhao	ask=Parties people=Bahar
+V01		iska phone number	ask=Person people=Bahar facet=PHONE
+V01		aur Insaf ka	ask=Person people=Insaf facet=PHONE
+V02		Faisal ne pichle mahine kitna diya	ask=Moved people=Faisal has=LAST_MONTH has=got=true
+V02		aur is mahine?	ask=Moved people=Faisal has=THIS_MONTH
+V02		nahi, October	ask=OnDays people=Faisal has=month=10 has=of=PAID
+V03		pichle mahine ki bikri	has=SALES has=LAST_MONTH
+V03		nahi, September ki	ask=OnDays has=of=SALES has=month=9 not=NOT_PAID
+V03		aur 10 tareekh?	ask=OnDays has=of=SALES has=day=10
+V04		Rashid ko 250 diye	unsure=PERSON entry=-
+V04		pehla wala	entry=250:GAVE:Rashid_Ahmad
+V05		Rashid se 800 mile	unsure=PERSON entry=-
+V05		Mehmood	entry=800:GOT:Rashid_Mehmood
+V06		Saleem ko 1,200 diye	unsure=PERSON entry=-	a thousands comma that is one sum
+V06		Saleem Butt	entry=1200:GAVE:Saleem_Butt
+V07		Tahir ke khate mein 450 likh do	entry=450:?:Tahir
+V07		maine diye	entry=450:GAVE:Tahir
+V08		Tahir ke khate mein 450 likh do	entry=450:?:Tahir
+V08		mujhe mile	entry=450:GOT:Tahir
+V09		Tahir ke khate mein 450 likh do	entry=450:?:Tahir
+V09		doosra	entry=450:GOT:Tahir	the second chip, "Main ne liya"
+V10		Insaf ko 300,400 diye	unsure=AMOUNT entry=-
+V10		alag	entry=300:GAVE:Insaf;400:GAVE:Insaf
+V11		Insaf ko 300,400 diye	unsure=AMOUNT entry=-
+V11		300400	entry=300400:GAVE:Insaf	the one sum said again
+V12	lang=ur	دانش کا نمبر	ask=Person people=Danish facet=PHONE
+V12	lang=ur	نہیں، بہار کا	ask=Person people=Bahar facet=PHONE
+V12	lang=ur	اس کا بیلنس	ask=Parties people=Bahar
+V13		Iqbal ka balance	ask=Parties people=Iqbal
+V13		uski pichle hafte ki payment	ask=Moved people=Iqbal has=LAST_WEEK
+V13		us ko is hafte kitna diya	ask=Moved people=Iqbal has=THIS_WEEK has=got=false
+V14	lang=en	show Raja's account	ask=Parties people=Raja
+V14	lang=en	how much did he pay this month	ask=Moved people=Raja has=THIS_MONTH has=got=true
+V14	lang=en	and Kamran?	ask=Moved people=Kamran has=THIS_MONTH
+V15		Kamran ka balance	ask=Parties
+V15		cheque kya hota hai	people=- about=Kamran entry=-
+V15		aur uska number	ask=Person people=Kamran facet=PHONE
+V16		Iqbal ka balance	ask=Parties
+V16	+10m	uska number	ask=Person people=Iqbal	ten minutes exactly still the talk
+V16	+11m	uska number	ask=NeedName people=-
+V17		Iqbal ko 600 diye	entry=600:GAVE:Iqbal
+V17		aur Tahir ko?	entry=-	"and to Tahir?" after an entry drafts nothing in his name
+V18		Danish ka number	ask=Person people=Danish
+V18		shukriya	about=Danish	thanks is a detour
+V18		aur kab dega?	ask=WhenPays people=Danish
+V19		Rashid ka balance	pending=Parties
+V19		Rashid Ahmad wala	ask=Parties people=Rashid_Ahmad
+V20		Saleem ko 500 diye	unsure=PERSON
+V20		teesra	entry=-	no third man: nothing
+V21		Faisal ka balance	ask=Parties
+V21		nahi, online	not=NOT_PAID entry=-	a way of paying after "nahi" is never "not paid"
+V22		aaj ki sale kitni hai	ask=Figure
+V22		nahi, 12 November ki	ask=OnDays has=day=12 has=month=11

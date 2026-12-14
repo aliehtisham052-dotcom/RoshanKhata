@@ -1,0 +1,197 @@
+# Marhala 6 (multi-turn dialogue) scenarios, 14 Dec 2026. Every name, amount and sentence is invented (claude-input); none was
+# copied from or checked against a protected set (none was opened). Read by HudhudDialogueScenarios (jvmSharedTest), played by
+# HudhudDialogueScenarioTest (every turn must pass, wrong money 0) and by scripts/hudhud_dialogue_metrics.sh (report only).
+# Columns: scenario <TAB> ctx <TAB> said <TAB> expect <TAB> why. The format is in HudhudDialogueScenarios' own comment.
+# A turn without entry= expects no draft: any draft there counts as wrong money.
+@people Danish,Barkat,Rehmat,Bahar,Iqbal,Insaf,Nasib,Khushi,Raja,Rashid Ahmad,Rashid Mehmood,Tahir,Saleem Raza,Saleem Butt,Kamran,Faisal
+@goods Urea,DAP,Sugar
+#
+# ---- follow-ups: "aur us ka number?", "aur Tahir ka?", "pichle mahine ka?"
+F01-number		Danish ka balance	ask=Parties people=Danish about=Danish pending=-
+F01-number		aur us ka number?	ask=Person people=Danish facet=PHONE about=Danish	the talk's man
+F01-number		aur Tahir ka?	ask=Person people=Tahir facet=PHONE about=Tahir	the same question of another man
+F01-number		Kamran ka?	ask=Person people=Kamran facet=PHONE about=Kamran	"and" left out
+F02-span		Kamran ne is mahine kitna diya	ask=Moved people=Kamran has=THIS_MONTH has=got=true
+F02-span		pichle mahine ka?	ask=Moved people=Kamran has=LAST_MONTH has=got=true	the same figure over the span said
+F02-span		aur Faisal ka?	ask=Moved people=Faisal has=LAST_MONTH has=got=true	another man, the span kept
+F02-span		nahi, Danish ka	ask=Moved people=Danish has=LAST_MONTH has=got=true	a correction changes only the man
+F03-when		Tahir kab dega	ask=WhenPays people=Tahir
+F03-when		aur Kamran?	ask=WhenPays people=Kamran about=Kamran
+F03-when		aur Tahir ka kya?	ask=WhenPays people=Tahir	"ka kya" is the same "and"
+F04-product		Urea ka rate	ask=Goods goods=Urea facet=PRICE
+F04-product		aur DAP ka?	ask=Goods goods=DAP facet=PRICE
+F04-product		stock?	ask=Goods goods=DAP facet=STOCK	a bare facet is the product's
+F04-product		nahi, Sugar	ask=Goods goods=Sugar facet=STOCK
+F05-sales		aaj ki sale kitni hai	ask=Figure has=SALES_TODAY about=-
+F05-sales		aur kal ki?	ask=Period has=YESTERDAY
+F05-sales		pichle hafte ki?	ask=Period has=LAST_WEEK
+F05-sales		November ki?	ask=OnDays has=of=SALES has=month=11	a month alone carries the figure (BC-952)
+F06-english	lang=en	what is Danish's balance	ask=Parties people=Danish
+F06-english	lang=en	and his number?	ask=Person people=Danish facet=PHONE
+F06-english	lang=en	what about Tahir?	ask=Person people=Tahir facet=PHONE	"what about" is "and" (BC-954)
+F06-english	lang=en	how about Kamran?	ask=Person people=Kamran facet=PHONE
+F06-english	lang=en	no, Faisal	ask=Person people=Faisal facet=PHONE
+F07-urdu	lang=ur	دانش کا بیلنس	ask=Parties people=Danish
+F07-urdu	lang=ur	اور اس کا نمبر؟	ask=Person people=Danish facet=PHONE
+F07-urdu	lang=ur	اور طاہر کا؟	ask=Person people=Tahir facet=PHONE
+F07-urdu	lang=ur	اور کامران کا کیا؟	ask=Person people=Kamran facet=PHONE
+F08-hindi	lang=hi	दानिश का बैलेंस	ask=Parties people=Danish
+F08-hindi	lang=hi	और नंबर?	ask=Person people=Danish facet=PHONE
+F08-hindi	lang=hi	और ताहिर का?	ask=Person people=Tahir facet=PHONE
+#
+# ---- corrections: "nahi, Danish ka", "nahi, November" (E1), "nahi, bank" (E2)
+C01-man		Iqbal ka number	ask=Person people=Iqbal facet=PHONE
+C01-man		nahi, Danish ka	ask=Person people=Danish facet=PHONE about=Danish
+C01-man		nahi Bahar	ask=Person people=Bahar facet=PHONE
+C01-man		Tahir?	ask=Person people=Tahir facet=PHONE
+C02-month	+30s	Kamran ne is mahine kitna diya	ask=Moved people=Kamran has=THIS_MONTH
+C02-month		nahi, November	ask=OnDays people=Kamran has=of=PAID has=month=11	E1: only the span changes (BC-952)
+C02-month		aur pichle hafte?	ask=Moved people=Kamran has=LAST_WEEK has=got=true	the corrected question carries on
+C02-month		nahi, 15 tareekh	ask=OnDays people=Kamran has=day=15 has=of=PAID	a day of the month, the man kept
+C03-sales-month		is mahine ki sale	ask=Figure has=SALES_MONTH
+C03-sales-month		nahi November	ask=OnDays people=- has=of=SALES has=month=11 not=NOT_PAID	never the list of who has not paid
+C03-sales-month		nahi, pichle hafte	ask=Period has=LAST_WEEK
+C04-balance-month		Danish ka balance	ask=Parties people=Danish
+C04-balance-month		nahi, November	not=NOT_PAID people=- about=Danish	a balance has no days: read on its own, never "not paid"
+C04-balance-month		uska number	ask=Person people=Danish facet=PHONE
+C05-bank-figure		aaj ki sale kitni hai	ask=Figure
+C05-bank-figure		nahi, bank	ask=Shop not=NOT_PAID	E2 counter-case: no method asked, read on its own
+C06-bank-entry		Iqbal se 2000 mile	entry=2000:GOT:Iqbal
+C06-bank-entry		nahi, bank	entry=- not=NOT_PAID	E2: the draft is not touched (no method slot built)
+C07-entry-man		Iqbal ko 500 diye	entry=500:GAVE:Iqbal
+C07-entry-man		nahi, Tahir ko	entry=500:GAVE:Tahir	S4: a correction changes only the man of the draft
+C08-no-nothing		Danish ka balance	ask=Parties people=Danish
+C08-no-nothing		nahi	ask=Chat not=NOT_PAID about=Danish	a bare no drops nothing but the question back
+C08-no-nothing		uska number	ask=Person people=Danish facet=PHONE
+C09-cash		Danish ka balance	ask=Parties
+C09-cash		nahi, cash	ask=Drawer not=NOT_PAID
+#
+# ---- answers to a question asked back: which man, which side, one sum or two, which kind
+A01-two-rashid		Rashid ka balance	ask=Parties people=Rashid_Ahmad,Rashid_Mehmood pending=Parties	E7
+A01-two-rashid		haan	ask=Parties people=Rashid_Ahmad,Rashid_Mehmood pending=Parties	yes picks none
+A01-two-rashid		doosra	ask=Parties people=Rashid_Mehmood pending=-
+A01-two-rashid		aur us ka number	ask=Person people=Rashid_Mehmood facet=PHONE
+A02-rashid-name		Rashid ka number	ask=Person people=Rashid_Ahmad,Rashid_Mehmood
+A02-rashid-name		Rashid Mehmood	ask=Person people=Rashid_Mehmood facet=PHONE	a fuller name picks
+A02-rashid-name		aur kab dega?	ask=WhenPays people=Rashid_Mehmood
+A03-saleem-ordinal		Saleem ko 500 diye	unsure=PERSON people=Saleem_Butt,Saleem_Raza entry=- pending=DidYouMean	BC-930
+A03-saleem-ordinal		haan	unsure=PERSON entry=-	yes picks none
+A03-saleem-ordinal		doosra	entry=500:GAVE:Saleem_Raza pending=-	the second row, as its tap (BC-951)
+A04-saleem-name		Saleem ne 900 diye	unsure=PERSON entry=-
+A04-saleem-name		Saleem Raza	entry=900:GOT:Saleem_Raza	the man named among those offered (BC-951)
+A05-saleem-part		Saleem ko 300 diye	unsure=PERSON entry=-
+A05-saleem-part		Saleem	unsure=PERSON entry=-	a name of both asks again
+A05-saleem-part		Butt wala	entry=300:GAVE:Saleem_Butt	his own other name
+A06-saleem-other		Saleem ko 300 diye	unsure=PERSON entry=-
+A06-saleem-other		Tahir	ask=Parties people=Tahir entry=-	a man not offered: no draft in his name
+A07-side-gave		Kamran ke khate mein 700 likho	entry=700:?:Kamran	D44.1 which way
+A07-side-gave		haan	entry=700:?:Kamran	yes picks none
+A07-side-gave		diye	entry=700:GAVE:Kamran	the question's own word (BC-951)
+A08-side-got		Kamran ke khate mein 700 likho	entry=700:?:Kamran
+A08-side-got		main ne liya	entry=700:GOT:Kamran	the chip's own words
+A09-side-other		Kamran ke khate mein 700 likho	entry=700:?:Kamran
+A09-side-other		us ne diye	entry=-	another doer is no answer to "diye ya liye": no draft
+A10-side-en	lang=en	Kamran 700	entry=700:?:Kamran
+A10-side-en	lang=en	I got	entry=700:GOT:Kamran
+A11-two-sums		Faisal ko 500,600 diye	unsure=AMOUNT entry=-	BC-931
+A11-two-sums		do	entry=500:GAVE:Faisal;600:GAVE:Faisal	"two" in answer to "ek raqam ya do"
+A12-one-sum		Faisal ko 500,600 diye	unsure=AMOUNT entry=-
+A12-one-sum		ek raqam	entry=500600:GAVE:Faisal
+A13-sums-said		Faisal ko 500,600 diye	unsure=AMOUNT entry=-
+A13-sums-said		500 aur 600	entry=500:GAVE:Faisal;600:GAVE:Faisal	the sums said again
+A14-sum-then-man		Saleem ko 500,600 diye	unsure=AMOUNT entry=-
+A14-sum-then-man		alag alag	unsure=PERSON entry=- pending=DidYouMean	the next question still asked
+A14-sum-then-man		Saleem Raza	entry=500:GAVE:Saleem_Raza;600:GAVE:Saleem_Raza
+A15-kind		danish ka balance kya hota hai	unsure=KIND entry=-	Marhala 3 A_MIXED
+A15-kind		haan	unsure=KIND	yes picks none
+A15-kind		pehla	ask=Parties people=Danish
+A16-whose		uska number	ask=NeedName facet=PHONE pending=NeedName
+A16-whose		Kamran	ask=Person people=Kamran facet=PHONE	a name given to "whose?"
+#
+# ---- detours and returns (O5); a blocked kind mid-talk keeps `about`
+D01-meaning		Danish ka balance	ask=Parties people=Danish
+D01-meaning		barkat ka matlab?	people=- about=Danish	opens nobody
+D01-meaning		aur us ka number?	ask=Person people=Danish facet=PHONE
+D02-own-name		Danish ka balance	ask=Parties
+D02-own-name		danish ka matlab kya hai	people=- about=Danish	E8
+D02-own-name		haan	people=- entry=-	no offer state: yes opens nobody and writes nothing
+D02-own-name		uska number	ask=Person people=Danish facet=PHONE
+D03-capability		kya tum danish ka khata dekh sakte ho	ask=Parties people=Danish	E9
+D03-capability		tum kya kar sakte ho	ask=Abilities about=Danish
+D03-capability		kya tum udhaar likh sakte ho	people=- entry=- about=Danish
+D03-capability		uska number	ask=Person people=Danish facet=PHONE
+D04-faith		Danish ka balance	ask=Parties
+D04-faith	reverent	Allah ek hai	ask=About about=Danish
+D04-faith		aur uska number	ask=Person people=Danish facet=PHONE
+D05-talk		Nasib ka balance	ask=Parties people=Nasib	E10
+D05-talk		ye sab nasib ki baat hai	people=- about=Nasib pending=-
+D05-talk		khushi hui baat kar ke	people=- about=Nasib
+D05-talk		cash flow kya hota hai	people=- not=Drawer about=Nasib
+D05-talk		uska number	ask=Person people=Nasib facet=PHONE
+D06-return-other		Danish ka number	ask=Person people=Danish
+D06-return-other		karobar mein barkat kaise hoti hai	people=- about=Danish
+D06-return-other		aur Bahar ka?	ask=Person people=Bahar facet=PHONE	B6: a follow-up after a detour
+D07-whose-detour		uska number	ask=NeedName pending=NeedName
+D07-whose-detour		tum kya kar sakte ho	ask=Abilities pending=-	a detour drops the question back
+D07-whose-detour		Kamran	ask=Parties people=Kamran	so a name is his balance again
+#
+# ---- the clock, a new man, the topic, the book, the person signed in
+T01-timeout		Nasib ka balance	ask=Parties people=Nasib
+T01-timeout	+11m	uska number	ask=NeedName people=-	ten quiet minutes end the talk
+T02-not-timeout		Nasib ka balance	ask=Parties people=Nasib
+T02-not-timeout	+9m	uska number	ask=Person people=Nasib
+T02-not-timeout	+9m	aur kab dega	ask=WhenPays people=Nasib	every turn moves the clock
+T03-timeout-pending		Rashid ka balance	pending=Parties
+T03-timeout-pending	+11m	doosra	people=- entry=-	a stale choice is never answered
+T04-timeout-entry		Saleem ko 500 diye	unsure=PERSON
+T04-timeout-entry	+11m	doosra	entry=-	a stale which-man question drafts nothing
+T05-new-man		Danish ka balance	about=Danish
+T05-new-man		Bahar ka number	ask=Person people=Bahar about=Bahar	a new man replaces who
+T05-new-man		uska balance	ask=Parties people=Bahar
+T06-topic		Bahar ka number	ask=Person people=Bahar	E4
+T06-topic		aaj ki sale kitni hai	ask=Figure about=-
+T06-topic		uska number	ask=NeedName people=-
+T07-book		Insaf ka balance	ask=Parties people=Insaf	E5
+T07-book	book=2	aur number?	ask=NeedName people=-	another book: nothing carries
+T08-cashier		is mahine ka profit	ask=Figure has=PROFIT_MONTH	E6
+T08-cashier	who=cashier	haan	not=PROFIT entry=-
+T08-cashier	who=cashier	aur pichle mahine?	not=PROFIT
+T09-greeting		Danish ka balance	about=Danish
+T09-greeting		assalam o alaikum	about=-	a greeting ends the talk
+T09-greeting		aur number?	ask=NeedName people=-
+#
+# ---- pronouns after an entry and after a question (BC-953)
+P01-entry-pronoun		Iqbal ko 500 diye	entry=500:GAVE:Iqbal
+P01-entry-pronoun		uska number	ask=Person people=Iqbal facet=PHONE
+P01-entry-pronoun		us ne 300 wapas kiye	entry=300:GOT:-	a pronoun never puts a man into a draft: the form asks whose
+P02-balance-pronoun		Iqbal ka balance	ask=Parties people=Iqbal
+P02-balance-pronoun		usko 500 diye	entry=500:GAVE:-
+P03-paid-span		Kamran ka balance	ask=Parties people=Kamran
+P03-paid-span		us ne pichle hafte kitna diya	ask=Moved people=Kamran has=LAST_WEEK has=got=true	as "Kamran ne pichle hafte kitna diya"
+P04-given-span		Kamran ka balance	ask=Parties people=Kamran
+P04-given-span		usko pichle mahine kitna diya	ask=Moved people=Kamran has=LAST_MONTH has=got=false	what the shop gave him, never what he paid
+P05-jama		Kamran ka balance	ask=Parties people=Kamran
+P05-jama		usne is mahine kitna jama karaya	ask=Moved people=Kamran has=THIS_MONTH has=got=true	his, never the whole shop's
+P06-english-he	lang=en	what is Kamran's balance	ask=Parties people=Kamran
+P06-english-he	lang=en	what did he pay last week	ask=Moved people=Kamran has=LAST_WEEK has=got=true
+P07-when-chain		Tahir kab dega	ask=WhenPays people=Tahir
+P07-when-chain		aur Kamran?	ask=WhenPays people=Kamran
+P07-when-chain		is mahine us ne kitne diye	ask=Moved people=Kamran has=THIS_MONTH has=got=true
+P08-last-payment		Kamran ka balance	ask=Parties
+P08-last-payment		uski aakhri payment	ask=Person people=Kamran facet=LAST_PAYMENT
+P08-last-payment		kab dega	ask=WhenPays people=Kamran
+P09-after-that		Kamran ka balance	ask=Parties
+P09-after-that		us ke baad kya hua	not=Kamran entry=-	"after that" is no man
+#
+# ---- the recogniser's guesses inside a talk (n-best)
+N01-nbest		Danish ka balance || Danish ka bill	ask=Parties people=Danish
+N01-nbest		uska number || us ka number	ask=Person people=Danish facet=PHONE
+N01-nbest		aur Tahir ka || aur tahir kaa	ask=Person people=Tahir facet=PHONE
+N02-nbest-pending		Saleem ko 500 diye || Salman ko 500 diye	unsure=PERSON entry=-	BC-943 holds in a talk
+N02-nbest-pending		doosra || dusra	entry=500:GAVE:Saleem_Raza
+N03-nbest-greeting		Danish ka balance	ask=Parties
+N03-nbest-greeting		aur us ka number || salaam	ask=Person people=Danish facet=PHONE	the first guess, a turn of the talk, stands
+N03-nbest-greeting		salaam || Tahir ka balance	ask=Salaam about=-
+N03-nbest-greeting		aur number?	ask=NeedName people=-
+N04-nbest-side		Kamran ke khate mein 700 likho || Salman ko 700 diye	entry=700:?:Kamran
+N04-nbest-side		liye || lie	entry=700:GOT:Kamran
