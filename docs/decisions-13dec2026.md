@@ -45,6 +45,12 @@ Only invented names appear in this file.
 | M1-17 | Measured with `HudhudBlockedKindTest` (BC-936): **16 of 29** sentences whose kind forbids any account open one today (all 11 meaning questions; 2 business-knowledge, 1 talk and 2 off-book sentences whose words are also customer names). Five false-block controls (plain ledger requests, the polite "kya tum X ka khata dekh sakte ho" included) open the right account. "cash flow kya hota hai" is read as the cash drawer. |
 | M1-18 | The phone budget pack already exists (`PhoneBudgetRun.kt`, `PhoneBudgetActivity`, `docs/phone-pack-02dec2026.md`, 2 Dec) and has never been run on a phone. It reports cold model load, P50/P95/P99, PSS and Java heap, a timeout drill, the longest main-thread gap and a TrafficStats network count. Gaps: no separate "first question after load" line, no native heap, and the network count covers the whole app, not only the text passes. Running it needs the kmp-test APK, so it waits on the owner's separate yes to push. This sandbox has no Android SDK, so Android code compiles only on CI. |
 
+## Training decision
+
+| ID | Decision |
+|---|---|
+| M1-19 | **Compact-model bake-off (14 Dec 2026, docs/bakeoff-14dec2026.md): A0 stays.** Against A0's own classifier on the same inputs (held-out 1099/1170), a char n-gram linear SVM read +21 held-out rows (exact McNemar p=0.0125) but showed no gain on the owner lists and is 5x larger (2.32 MB against 0.43 MB); logistic regression +9 (p=0.33); fastText about +4 held-out and worse on owner_1000 (3.1 MB quantised). Every raw classifier flips a few to_get/to_give rows; the pipeline's 0 wrong money sides comes from the Kotlin rules. **Decision:** no A1/A2 switch; training effort goes to rules, the gate and human data; the next model experiment is only a fine-tuned teacher (E3/E3b), and only if a measured semantic gap remains. |
+
 ## Open faults: severity and disposition (Marhala 0 item #41)
 
 | Bug | Severity | Why | Disposition (proposed; owner decides where marked) |
