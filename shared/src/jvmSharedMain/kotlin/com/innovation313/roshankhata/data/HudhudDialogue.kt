@@ -24,7 +24,8 @@ object HudhudDialogue {
     const val TIME_OUT_MS = 10 * 60_000L
 
     /**
-     * The talk: [book] and [who] it belongs to, when it last moved ([at]), what it is about ([about]: the question the next
+     * The talk: [book] and [who] it belongs to, when it last moved ([at]: a question of the shop asked and answered — never a change
+     * to his voice or the look, nor a detour, BC-1034), what it is about ([about]: the question the next
      * one carries on from — its person, product, figure and span), the question he asked back ([pending]: a choice offered,
      * whose, which way the money runs, a guess) and the last question answered ([last], whatever it was: a correction mends
      * only the turn just before it).
@@ -62,12 +63,21 @@ object HudhudDialogue {
      * The talk after [asked] was answered ([reverent]: a matter of faith or his story, which is a detour — the shop's talk goes on
      * from where it was). A greeting or a goodbye starts it again; a change to his voice ("dobara bolo") leaves it as it was, so a
      * question he asked back can still be answered after it is said again.
+     *
+     * BC-1034 (14 Dec 2026, the independent review of Marhala 6): a change to his voice or the look, and a detour, no longer move the
+     * talk's clock ([State.at]). They did, so a question he asked back never went stale: "Kamran ke khate mein 700 likho" (which
+     * way?), "dobara bolo" every nine minutes, and "diye" 27 minutes later still drafted 700 GAVE; and the talk's man outlived ten
+     * minutes of meanings and small talk. Now ten minutes after the last question of the shop the talk is over, whatever was said
+     * between (words he could not place included). A change to the look also drops the question back: the screen it stood on is rebuilt.
      */
     fun after(s: State, asked: Hudhud.Ask, reverent: Boolean, now: Long): State {
         val taken = (asked as? Hudhud.Ask.Guessed)?.ask ?: asked
-        if (taken is Hudhud.Ask.Voice || taken is Hudhud.Ask.Look || taken is Hudhud.Ask.LookDone) return s.copy(at = now)
+        if (taken is Hudhud.Ask.Voice) return s
+        if (taken is Hudhud.Ask.Look || taken is Hudhud.Ask.LookDone) return s.copy(pending = null)
         if (ends(taken)) return State(s.book, s.who, now)
-        if (reverent || detour(taken)) return s.copy(at = now, pending = null)
+        if (reverent || detour(taken)) return s.copy(pending = null)
+        // Words he could not place are no question of the shop either: the clock stays; the turn is still the last one said.
+        if (taken == Hudhud.Ask.Unknown) return s.copy(pending = null, last = taken)
         return s.copy(
             at = now,
             about = if (carries(taken, reverent)) taken else s.about,
@@ -169,12 +179,23 @@ object HudhudDialogue {
         if (peopleOf(inner)?.let { it != listOf(man) } == true || goodsOf(inner) != null) return null
         // The cheap look first: most sentences have no such pronoun, and pay for no second reading.
         val named = withMan(heard, name) ?: return null
+        // BC-1031: an English "he/him/his" never turns a complete question of the whole shop into one man's ("cash kitna he" is the
+        // drawer, "kul udhaar kitna he" the money to collect — Roman Urdu's "he" is "hai"); only an Urdu or Hindi pronoun may.
+        if (shopWide(inner) && withMan(heard, name, english = false) == null) return null
         if (Hudhud.kindOf(heard, names, goods, staff)?.data != true) return null
         val again = Hudhud.understand(named, names, topics, language, goods, s.about, staff)
         val taken = (again as? Hudhud.Ask.Guessed)?.ask ?: again
         if (again == read || writes(again) || taken is Hudhud.Ask.DidYouMean || taken == Hudhud.Ask.Unknown || !safe(again)) return null
         if (peopleOf(taken) != listOf(man) || goodsOf(taken) != null) return null
         return again
+    }
+
+    /** A complete question of the whole shop: a figure, the drawer, a count, the cashbook, the status, the rankings (BC-1031). */
+    private fun shopWide(a: Hudhud.Ask): Boolean = when (a) {
+        is Hudhud.Ask.Figure, is Hudhud.Ask.Drawer, is Hudhud.Ask.Count, is Hudhud.Ask.Cashbook, is Hudhud.Ask.Status,
+        is Hudhud.Ask.Qarz, is Hudhud.Ask.Rank, is Hudhud.Ask.Tally, is Hudhud.Ask.TopGoods -> true
+        is Hudhud.Ask.Now -> shopWide(a.ask)
+        else -> false
     }
 
     /** Whether a reading opens a form to save, anywhere in it (an entry, a choice of entries). */
@@ -192,8 +213,10 @@ object HudhudDialogue {
      * "Kamran's"), in Roman Urdu, Urdu, Hindi and English; null when it has no such word. "Is" and "us" are a man only before a case
      * word ("is mahine" is this month).
      */
-    internal fun withMan(heard: String, name: String): String? {
+    internal fun withMan(heard: String, name: String, english: Boolean = true): String? {
         val ws = words(heard)
+        // BC-1031: "he" is Roman Urdu's "hai" in a sentence of Roman Urdu ("kitne gahak he"): the English pronouns only in English.
+        val en = english && ws.none { it in URDU_MARK }
         val out = ArrayList<String>()
         var hit = false
         for ((i, w) in ws.withIndex()) {
@@ -206,8 +229,8 @@ object HudhudDialogue {
                 fused != null -> { out += name; out += fused; hit = true }
                 w in BARE_PRONOUN && next != null && next in CASE_AFTER -> { out += name; hit = true }
                 w in IS_THIS && next != null && next in IS_CASE -> { out += name; hit = true }
-                w in EN_HE -> { out += name; hit = true }
-                w in EN_HIS -> { out += "$name's"; hit = true }
+                en && w in EN_HE -> { out += name; hit = true }
+                en && w in EN_HIS -> { out += "$name's"; hit = true }
                 else -> out += w
             }
         }
@@ -230,6 +253,8 @@ object HudhudDialogue {
     ): Hudhud.Ask? {
         val said = words(heard).filter { it !in FILLERS }
         if (said.isEmpty()) return null
+        // The way the money ran as the case word after a name says it ("Tahir ko", "Tahir se", "to Tahir"), BC-1032/BC-1033.
+        val side by lazy { caseSide(words(heard), names, language) }
         val pending = s.pending
         val talking = pending != null || s.last != null
         val alone = said.joinToString(" ")
@@ -237,21 +262,21 @@ object HudhudDialogue {
             if (alone in YES) return yes(pending)
             if (alone in NO) return no(pending)
             // Which man, one sum or two, which way (BC-951): the answer is the option he names, as his tap would be.
-            firmAnswer(said, pending, names, language)?.let { return it }
+            firmAnswer(heard, said, pending, names, language) { side }?.let { return it }
             ordinal(said)?.let { n -> nth(pending, n)?.let { return it } }
         }
         if (talking && (alone in NO || alone in CANCEL)) return CANCELLED
         // "Nahi, doosra Ali", "no, the other Ali", "nahi, Ali Hassan", "doosra Ali": only the part corrected changes.
         val last = s.last
         if (last != null) {
-            corrected(said, last, names, topics, language, goods, staff, s)?.let { return it }
+            corrected(said, last, names, topics, language, goods, staff, s) { side }?.let { return it }
         }
         // A name, or a product, given to the question he asked back: "Ali Raza" after "whose number?".
         if (pending != null) answered(heard, pending, names, topics, language, goods, staff)?.let { return it }
         // "Nahi, November", "aur 15 tareekh ki?", "nahi, bank" (BC-952): a day or a month, or a way of paying, said alone in a talk.
         if (talking || s.about != null) slotAlone(said, s, names, topics, language, goods, staff)?.let { return it }
         // "Aur Bashir ka?", "اور بشیر کا؟", "وبشير؟", "Bashir?": the same question asked of another man.
-        return andAnother(said, s.about, names, language)
+        return andAnother(said, s.about, names, language) { side }
     }
 
     /**
@@ -260,7 +285,9 @@ object HudhudDialogue {
      * Arabic's joined "و" nothing at all). Only "and", the name and the little words that link it: anything else is a question of its
      * own. Never after an entry or another kind of question: "aur Bashir?" after "Ali ko 500 diye" opens no form in his name.
      */
-    private fun andAnother(said: List<String>, about: Hudhud.Ask?, names: List<Hudhud.Name>, language: String?): Hudhud.Ask? {
+    private fun andAnother(
+        said: List<String>, about: Hudhud.Ask?, names: List<Hudhud.Name>, language: String?, side: () -> Boolean?
+    ): Hudhud.Ask? {
         about ?: return null
         if (about !is Hudhud.Ask.Person && about !is Hudhud.Ask.WhenPays && about !is Hudhud.Ask.Moved) return null
         val before = peopleOf(about)?.takeIf { it.size == 1 } ?: return null
@@ -268,10 +295,11 @@ object HudhudDialogue {
         if (ws.firstOrNull() in AND) ws = ws.drop(1)
         // English's "what about Tahir?", "how about Tahir?" (BC-954): the same "and Tahir?", as Indonesian's "bagaimana" already was.
         if (ws.size > 2 && ws[0] in WHAT_HOW && ws[1] == "about") ws = ws.drop(2)
-        val rest = ws.filter { it !in LINKS && it !in ONE_WORDS }
+        val rest = ws.filter { it !in LINKS && it !in ONE_WORDS && it !in EN_CASE }
         if (rest.isEmpty() || !onlyName(rest, names, language)) return null
         val ids = peopleIn(rest.joinToString(" "), names, language).takeIf { it.isNotEmpty() && it != before } ?: return null
-        return withPeople(about, ids)
+        // BC-1033: "aur Faisal ko?" after what Kamran paid is what the shop gave Faisal — the case word said, not the one before.
+        return sided(withPeople(about, ids), side())
     }
 
     /**
@@ -285,7 +313,9 @@ object HudhudDialogue {
      * the tap opens, the form still waiting for Save (D7); "haan" still picks none ([yes]). A name of none of the men, or of more than one,
      * picks nothing; a figure answer of another sum picks nothing.
      */
-    private fun firmAnswer(said: List<String>, p: Hudhud.Ask, names: List<Hudhud.Name>, language: String?): Hudhud.Ask? {
+    private fun firmAnswer(
+        heard: String, said: List<String>, p: Hudhud.Ask, names: List<Hudhud.Name>, language: String?, side: () -> Boolean?
+    ): Hudhud.Ask? {
         val d = p as? Hudhud.Ask.DidYouMean ?: return null
         val rest = said.filter { it !in ONE_WORDS }
         if (rest.isEmpty()) return null
@@ -294,11 +324,15 @@ object HudhudDialogue {
         return when (d.unsure) {
             Hudhud.Unsure.PERSON -> {
                 if (place != null) return d.options.getOrNull(place - 1)
-                if (d.men.size != d.options.size || !onlyName(said, names, language)) return null
-                val content = said.filter { it !in LINKS && it !in ONE_WORDS }
+                // "Nahi, Butt" (BC-1036): the "no" in front of the man's name is the answer's own, never a name.
+                val named = said.dropWhile { it in NO_FRONT }
+                if (d.men.size != d.options.size || !onlyName(named, names, language)) return null
+                val content = named.filter { it !in LINKS && it !in ONE_WORDS && it !in EN_CASE }
                 val hit = peopleIn(content.joinToString(" "), names, language).filter { it in d.men }.distinct()
                 // A name of two of the men ("Saleem") asks the same question again; of none, it is no answer to it.
-                when (hit.size) { 0 -> null; 1 -> d.options[d.men.indexOf(hit.single())]; else -> d }
+                // BC-1032: the man's case word against the entry's way ("Raza se" to "which Saleem did you give 500?") drafts nothing:
+                // which way the money ran is asked of him.
+                when (hit.size) { 0 -> null; 1 -> against(d.options[d.men.indexOf(hit.single())], side()) ?: d; else -> d }
             }
             Hudhud.Unsure.AMOUNT -> {
                 if (d.options.size < 2) return null
@@ -316,6 +350,8 @@ object HudhudDialogue {
                 }
             }
             Hudhud.Unsure.SIDE -> {
+                // "Mila?", "diya?" (BC-1035): a question asked back is no answer to "diye ya liye?" — read on its own, nothing drafted.
+                if (heard.any { it == '?' || it == '؟' }) return null
                 // Only the entry's own question (each option the same entry, given or got); the D15 figure question reads its own words.
                 val sides = d.options.map { o -> ((o as? Hudhud.Ask.Entry) ?: (o as? Hudhud.Ask.Entries)?.entries?.firstOrNull())?.isGiven }
                 if (sides.any { it == null } || sides.toSet().size != 2) return null
@@ -417,7 +453,7 @@ object HudhudDialogue {
      */
     private fun corrected(
         said: List<String>, last: Hudhud.Ask, names: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String?,
-        goods: List<Hudhud.Name>, staff: List<Hudhud.Name>, s: State
+        goods: List<Hudhud.Name>, staff: List<Hudhud.Name>, s: State, side: () -> Boolean?
     ): Hudhud.Ask? {
         var i = 0
         while (i < said.size && said[i] in NO_FRONT) i++
@@ -436,7 +472,7 @@ object HudhudDialogue {
                 val words = nameWords.ifEmpty { firstNameOf(people, names)?.let { listOf(it) } ?: return askWhose(last) }
                 val all = peopleIn(words.joinToString(" "), names, language)
                 val left = all.filter { it !in people }
-                return if (left.isEmpty()) askWhose(last) else withPeople(last, left)
+                return if (left.isEmpty()) askWhose(last) else retarget(last, left, emptyList(), side())
             }
             if (things != null) {
                 val words = nameWords.ifEmpty { firstNameOf(things, goods)?.let { listOf(it) } ?: return null }
@@ -450,7 +486,7 @@ object HudhudDialogue {
         val read = Hudhud.understandInternal(rest.joinToString(" "), names, topics, language, goods, s.about, staff)
         val inner = (read as? Hudhud.Ask.Guessed)?.ask ?: read
         if (people != null && onlyName(rest, names, language)) {
-            peopleOf(inner)?.let { return withPeople(last, it) }
+            peopleOf(inner)?.let { ids -> return retarget(last, ids, rest.filter { it !in LINKS && it !in ONE_WORDS && it !in EN_CASE }, side()) }
         }
         if (things != null && inner is Hudhud.Ask.Goods && inner.facet == Hudhud.GoodsFacet.OVERVIEW && inner.window == null) {
             return withGoods(last, inner.ids)
@@ -487,12 +523,67 @@ object HudhudDialogue {
         }
     }
 
+    /**
+     * The question just answered asked of [ids] instead (a correction): the same question, with the case word said ([side]) where
+     * it says which way. An entry (BC-1032): drafted only when its way agrees with the case word — "nahi, Tahir ko" after "Iqbal ko
+     * 500 diye" is 500 given to Tahir, but "nahi, Tahir se" and "nahi, Iqbal ne" ask which way the 500 ran, for him, and draft
+     * nothing (it was 500 GIVEN to Tahir); two or more men ("nahi, Saleem ko" with two Saleems, BC-1036) ask which man first, as a
+     * sentence that names them does ([Hudhud.personFirst]). The name words the entry keeps are the correction's own [nameWords]
+     * ("tahir", never "iqbal" or "nahi"). Anything else: [withPeople], its way set by [sided].
+     */
+    private fun retarget(last: Hudhud.Ask, ids: List<Long>, nameWords: List<String>, side: Boolean?): Hudhud.Ask {
+        val e = last as? Hudhud.Ask.Entry ?: return sided(withPeople(last, ids), side)
+        val moved = e.copy(ids = ids, nameWords = nameWords.ifEmpty { e.nameWords })
+        if (side != null && side != moved.isGiven) {
+            return Hudhud.Ask.DidYouMean(listOf(moved.copy(isGiven = true), moved.copy(isGiven = false)), Hudhud.Unsure.SIDE)
+        }
+        return if (ids.distinct().size > 1) Hudhud.personFirst(moved) else moved
+    }
+
+    /** [option] of a which-man question, or the way asked of its man when the case word said runs the other way (BC-1032). */
+    private fun against(option: Hudhud.Ask, side: Boolean?): Hudhud.Ask? {
+        if (side == null) return option
+        val e = option as? Hudhud.Ask.Entry ?: return if (option is Hudhud.Ask.Entries) null else option
+        return if (e.isGiven == side) e
+        else Hudhud.Ask.DidYouMean(listOf(e.copy(isGiven = true), e.copy(isGiven = false)), Hudhud.Unsure.SIDE)
+    }
+
+    /** A read-only question of money moved, its way set by the case word said ([side]: true = the shop gave, BC-1033); else as it is. */
+    private fun sided(a: Hudhud.Ask, side: Boolean?): Hudhud.Ask = when {
+        side == null -> a
+        a is Hudhud.Ask.Moved -> a.copy(got = !side)
+        a is Hudhud.Ask.Now -> Hudhud.Ask.Now(sided(a.ask, side))
+        else -> a
+    }
+
+    /**
+     * Which way the money ran, as the case word beside a name says it: "Tahir ko", "تاہر کو", "ताहिर को", "to Tahir" — the shop gave
+     * (true); "Tahir se", "Tahir ne", "from Tahir" — the shop got (false); null when none is said, or both. A word is a case word
+     * only right after a name (Roman Urdu, Urdu, Hindi) or right before one (English "to", "from"): Roman Urdu's "to" after a name
+     * ("Faisal to?") is "what about", never "to".
+     */
+    private fun caseSide(ws: List<String>, names: List<Hudhud.Name>, language: String?): Boolean? {
+        fun isName(w: String?) = w != null && w !in LINKS && w !in FILLERS && w !in NO_FRONT && w !in AND &&
+            (namePart(w, names) || peopleIn(w, names, language).isNotEmpty())
+        var gave = false
+        var got = false
+        for ((i, w) in ws.withIndex()) {
+            when {
+                w in TO_CASE && isName(ws.getOrNull(i - 1)) -> gave = true
+                w in FROM_CASE && isName(ws.getOrNull(i - 1)) -> got = true
+                w in EN_TO && isName(ws.getOrNull(i + 1)) -> gave = true
+                w in EN_FROM && isName(ws.getOrNull(i + 1)) -> got = true
+            }
+        }
+        return if (gave == got) null else gave
+    }
+
     /** "Whose?" for a correction that left nobody: the question's own fact, or the balance. */
     private fun askWhose(last: Hudhud.Ask): Hudhud.Ask = Hudhud.Ask.NeedName((last as? Hudhud.Ask.Person)?.facet)
 
     /** True when [said] is a name and the little words around a name, nothing that asks a thing of its own. */
     private fun onlyName(said: List<String>, names: List<Hudhud.Name>, language: String?): Boolean {
-        val content = said.filter { it !in LINKS && it !in FILLERS && it !in ONE_WORDS }
+        val content = said.filter { it !in LINKS && it !in FILLERS && it !in ONE_WORDS && it !in EN_CASE }
         if (content.isEmpty()) return false
         return content.all { w -> peopleIn(w, names, language).isNotEmpty() || namePart(w, names) }
     }
@@ -702,8 +793,31 @@ object HudhudDialogue {
     private val EN_HE = set("he", "him")
     private val EN_HIS = set("his")
 
+    /**
+     * Words of Roman Urdu that no English sentence says (BC-1031): one of them in the sentence and "he" is "hai". Words English also
+     * has ("me", "is", "the", "do", "to") are left out.
+     */
+    private val URDU_MARK = set(
+        "ka", "ki", "ke", "ko", "ne", "se", "hai", "hain", "tha", "thi", "mein", "kya", "kitna", "kitni", "kitne", "kis", "kaun", "kab",
+        "kahan", "kaise", "aaj", "kal", "nahi", "nahin", "diya", "diye", "liya", "liye", "mila", "mile", "dena", "lena", "dene", "lene",
+        "hua", "hui", "hue", "sab", "kul", "aur", "bhi", "abhi", "wala", "wali", "wale", "mera", "meri", "mere", "aap", "tum", "batao",
+        "bata", "dikhao", "karo", "kiya", "udhaar", "udhar", "paise", "raqam", "gahak", "graahak", "bara", "mahine", "hafte", "pari",
+        "pada", "padi", "baqi", "baki", "wasooli", "jama"
+    )
+
+    /** Case words after a name: "ko" (the shop gave him); "se", "ne" (the shop got from him) — BC-1032/BC-1033. */
+    private val TO_CASE = set("ko", "کو", "को")
+    private val FROM_CASE = set("se", "ne", "سے", "نے", "से", "ने")
+    /** English case words before a name. */
+    private val EN_TO = set("to")
+    private val EN_FROM = set("from")
+    /** Case words around a name that name nothing, beside [LINKS] (left out where a name alone is looked for): "Faisal ne", "from Faisal". */
+    private val EN_CASE = set("ne", "نے", "ने", "from")
+
     /** "Us ke baad", "اس سے پہلے": "after that", "before that" — no man. */
-    private val NOT_A_MAN_AFTER = set("baad", "bad", "pehle", "pahle", "alawa", "elawa", "بعد", "پہلے", "علاوہ", "बाद", "पहले", "अलावा")
+    private val NOT_A_MAN_AFTER = set(
+        "baad", "bad", "pehle", "pahle", "alawa", "elawa", "ilawa", "ilaawa", "alaawa", "بعد", "پہلے", "علاوہ", "बाद", "पहले", "अलावा"
+    )
 
     /** "And" between the sums said again ("500 aur 600"). */
     private val AND_LINKS = set("aur", "and", "اور", "और", "আর", "و", "۽", "dan", "+")
@@ -716,7 +830,7 @@ object HudhudDialogue {
     private val GAVE = set(
         "diye", "diya", "diye the", "de diye", "de diya", "maine diye", "maine diya", "main ne diye", "main ne diya", "mainay diye",
         "mene diye", "mene diya", "hum ne diye", "humne diye",
-        "gave", "i gave", "i gave it", "gave it", "given", "i have given", "i paid",
+        "gave", "i gave", "given", "i have given", "i paid",
         "دیے", "دیئے", "دیا", "میں نے دیا", "میں نے دیے", "میں نے دیئے", "ہم نے دیے",
         "दिए", "दिये", "दिया", "मैंने दिए", "मैंने दिया", "मैंने दिये",
         "দিয়েছি", "আমি দিয়েছি", "দিয়েছেন",
@@ -730,7 +844,7 @@ object HudhudDialogue {
     private val GOT = set(
         "liye", "liya", "liye the", "le liye", "le liya", "maine liye", "maine liya", "main ne liye", "main ne liya", "mainay liye",
         "mene liye", "mene liya", "mile", "mila", "mujhe mile", "mujhe mila", "hum ne liye", "humne liye",
-        "got", "i got", "i got it", "got it", "received", "i received", "i have received",
+        "got", "i got", "received", "i received", "i have received",
         "لیے", "لئے", "لیا", "میں نے لیا", "میں نے لیے", "میں نے لئے", "مجھے ملے", "ملے", "ہم نے لیے",
         "लिए", "लिये", "लिया", "मैंने लिए", "मैंने लिया", "मुझे मिले", "मिले",
         "পেয়েছি", "আমি পেয়েছি", "পেয়েছেন",
