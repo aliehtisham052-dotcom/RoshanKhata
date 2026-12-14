@@ -342,7 +342,9 @@ object SpokenParties {
             acrossName = { w, n -> scriptsDiffer(w, n.name) && n.id in acrossIds(w) },
             acrossText = { w, t -> scriptsDiffer(w, t) && Hudhud.acrossScriptsOf(w, listOf(Hudhud.Name(-1L, t))).isNotEmpty() }
         )
-        val onlyNear = confident == null && near.isNotEmpty() && ids == found && ids.size == 1
+        // One name near the best and nothing else said of him. Several near the best that a word of another script's letters narrowed
+        // to one ([Hudhud.exactOverNearOf], BC-946: "ফারহান" with Farhan and Farhana) is the man Hudhud's entry drafts: sure.
+        val onlyNear = confident == null && near.size == 1 && ids == found && ids.size == 1
         return Met(ids, ids.size == 1 && !onlyNear)
     }
 

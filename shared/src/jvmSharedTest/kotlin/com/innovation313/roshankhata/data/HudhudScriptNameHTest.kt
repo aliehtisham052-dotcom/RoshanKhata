@@ -15,8 +15,8 @@ import org.junit.Test
  *    both sides;
  *  - a nukta letter ("ज़") is the "z" of the Latin spelling ("मज़हर" is Mazhar, "शहज़ाद" Shahzad: these were lost even before);
  *  - an Urdu "شہانہ" names a customer saved in Hindi as "शहाना" (the letters wrote "श" and "ह" as one "sh");
- *  - BC-937's guards hold: with only the look-alike in the book (Barkat, Sana, Faran) nobody is named; letters two names share
- *    stay a choice (Farhan/Farhana).
+ *  - BC-937's guards hold: with only the look-alike in the book (Barkat, Sana, Faran) nobody is named; "फरहान" is Farhan's
+ *    whole name and only a part of Farhana's, so Farhan is named (BC-946; it was a choice of both).
  * Invented names only; the Hindi, Bengali and Urdu-script sentences were written by Claude and want a native speaker's eye.
  */
 class HudhudScriptNameHTest {
@@ -95,9 +95,13 @@ class HudhudScriptNameHTest {
         names(listOf("Sana"), latin, "सना को 300 दिए", "ثنا کو 300 دیے")
     }
 
-    @Test fun `letters two names share stay a choice`() {
+    // BC-946 (14 Dec 2026): this was "letters two names share stay a choice", Farhan and Farhana both offered for "फरहान". Hindi and
+    // Bengali write Farhana's last long "a" ("फरहाना", "ফারহানা"); a word without it is Farhan's whole name and only a part of
+    // Farhana's, so Farhan is named outright (HudhudScriptDigraphTest). Urdu-script and plain-fold choices (Nasir/Nasira,
+    // HudhudScriptNameTest) are another rule and stay choices.
+    @Test fun `a medial-h name is the man whose whole name it spells`() {
         val book = listOf(Hudhud.Name(1L, "Farhan"), Hudhud.Name(2L, "Farhana"), Hudhud.Name(3L, "Bilal"))
-        names(listOf("Farhan", "Farhana"), book, "फरहान को 500 दिए", "ফারহান কে 500 টাকা দিলাম")
+        names(listOf("Farhan"), book, "फरहान को 500 दिए", "ফারহান কে 500 টাকা দিলাম")
         names(listOf("Farhana"), book, "फरहाना को 500 दिए")
     }
 

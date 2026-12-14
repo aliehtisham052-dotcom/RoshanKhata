@@ -8317,14 +8317,19 @@ object Hudhud {
      * folded the same (the owner typed the name so), or a part of another script met letter for letter ([bridges]) with a written "ह"
      * kept ([lostH]). Letters two names share stay a choice ("امن" is Aman and Aamna, "ناصر" Nasir and Nasira: HudhudNameWordsTest),
      * never a guess.
+     *
+     * A written nukta ("ज़", read "z") is the "z" of a Latin spelling, and its "j" only when no name of the book has the "z" (14 Dec
+     * 2026, BC-946): BC-945 read the nukta "z" as "j" everywhere, so with a Zain and a Jain in the book "ज़ैन को 500 दिए" asked which
+     * of them, and "ज़ाहिद" Zahid or Jahid. A plain "ज" stays the "j" and the "z" alike (Hindi writes "जैन" for Zain as often).
      */
     private fun exactNames(forms: List<Form>, book: Prepared): Set<Int> {
         val out = HashSet<Int>()
+        val zAsJ = HashSet<Int>()
         for (i in book.forms.indices) for (p in book.forms[i]) for (f in forms) {
             if (f.script == p.script) { if (f.folded.isNotEmpty() && f.folded == p.folded) out += i }
-            else if (bridges(f, p) && !lostH(f, p)) out += i
+            else if (bridges(f, p)) { if (!lostH(f, p, nukta = true)) out += i else if (!lostH(f, p, nukta = false)) zAsJ += i }
         }
-        return out
+        return out.ifEmpty { zAsJ }
     }
 
     /**
@@ -8346,15 +8351,23 @@ object Hudhud {
      * Whether a Hindi or Bengali word with a written "ह"/"হ" after a consonant met a Latin spelling only as the fold reads it, the "h"
      * dropped ([indicMeetsLatin] tries both): "शहाना" (Shahana) folds to "sana" and so met Sana as well as Shahana. The script wrote
      * the "h"; the spelling that keeps it is the exact one. A Latin spelling that writes the "h" too ([Form.hKept]: "Farhan", whose
-     * own fold is "faran") is met with both kept (BC-945: "फरहान" was exact for nobody, and Farhan's entry asked whose).
+     * own fold is "faran") is met with both kept (BC-945: "फरहान" was exact for nobody, and Farhan's entry asked whose), and only
+     * as a whole word (BC-946): "फरहान" ("farhan") begins "Farhana" ("farhana"), whose last "a" Hindi and Bengali would write
+     * ("फरहाना"), so with both in the book it asked which; "ज़हीर" ("zhir") lies inside "Azhar" ("azhar"), whose first "a" they would
+     * write ("अज़हर"), so it was Azhar or Zaheer. With [nukta] a written "ज़" meets only a Latin "z" ([exactNames]); without, it is
+     * the "j" it is one letter with, as a word with no "ह" is read too.
      */
-    private fun lostH(f: Form, p: Form): Boolean {
+    private fun lostH(f: Form, p: Form, nukta: Boolean = false): Boolean {
         if (f.script != Script.INDIC || p.script != Script.LATIN) return false
-        val k = f.keptH ?: return false
-        return !(indicMeets(k, p.folded) || p.hKept?.let { indicMeets(k, it) } == true || p.sounds.any { indicMeets(k, it) } ||
-            p.eaApart?.let { indicMeets(k, it) } == true ||
-            ("ay" in p.letters && indicMeets(k, p.letters)))
+        val k = f.keptH ?: return nukta && 'z' in f.folded && !writtenMeets(f.folded, p, true)
+        return !writtenMeets(k, p, nukta)
     }
+
+    /** [lostH]'s reading: a Hindi or Bengali word as written ([k]) against a Latin spelling's own readings. */
+    private fun writtenMeets(k: String, p: Form, nukta: Boolean): Boolean =
+        indicMeets(k, p.folded, nukta) || p.hKept?.let { indicMeets(k, it, nukta, whole = true) } == true ||
+            p.sounds.any { indicMeets(k, it, nukta) } || p.eaApart?.let { indicMeets(k, it, nukta) } == true ||
+            ("ay" in p.letters && indicMeets(k, p.letters, nukta))
 
     /**
      * The words beside a first name as what tells same-name customers apart (D68, 4 Dec 2026, BC-746; the owner's video: "Adnan
@@ -8668,11 +8681,18 @@ object Hudhud {
          * Latin side too, so "Farhan" is "faran", "Mazhar" "mazar", "Subhan" "suban", and a Hindi "फरहान" with its "ह" kept ([keptH],
          * "frhan") met neither the one nor the other — the man was exact for nobody and named nobody. Null when it reads as the fold
          * does, and for a spelling with an "x" of its own (the stand-in the "h" is kept by).
+         *
+         * Never the "h" of a word's first two letters after a consonant (14 Dec 2026, BC-946): "Sh", "Gh", "Kh", "Bh", "Dh", "Ph",
+         * "Th", "Ch" begin a word as one sound, and a Hindi or Bengali word that begins with a consonant and "ह" says a vowel between
+         * them ("सहर" is Sahar, s-a-h-r). Kept, "Sher" read "sher" and met "सहर" ("shr"), so with Sher Khan alone in the book "सहर को
+         * 500 दिए" was drafted for him; "गहना" was Ghani, "बहार" Bhura, "कहर" Kher, "सहज" Shuja, "पहर" Phir, "दहन" Dhan.
          */
         val hKept: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
             val low = raw.lowercase()
             if (script != Script.LATIN || 'h' !in low || 'x' in low) null
-            else NameSearch.fold(low.replace('h', 'x')).replace('x', 'h').takeIf { it != folded }
+            else NameSearch.fold(buildString {
+                for ((i, c) in low.withIndex()) append(if (c == 'h' && !(i == 1 && low[0] !in "aeiou")) 'x' else c)
+            }).replace('x', 'h').takeIf { it != folded }
         }
         /**
          * A Hindi or Bengali word's letters ([letters]) with a written "ह"/"হ" kept apart from the letter before it (BC-945): the
@@ -8883,14 +8903,18 @@ object Hudhud {
      * them apart) and w the letter these scripts write it with — Hindi's v ("b" once folded), Bengali's "ওয়" ("oy"). A
      * consonant must be the same: "Bushra" ("busra") is not "बशीर" ("bsir"), however its vowels fall. The bare word is folded
      * from Hindi or Bengali, so it never holds a w; it holds a z where a nukta is written ("ज़", BC-945: "मज़हर" folded "mzr" and
-     * never met "Mazhar", read "majar", so "मज़हर को 500 दिए" had nobody), read as the j it is one letter with.
+     * never met "Mazhar", read "majar", so "मज़हर को 500 दिए" had nobody), read as the j it is one letter with — or, with [nukta]
+     * (BC-946, [lostH]), as a "z" only: a Latin "z" is met by a written "ज" or "ज़", a Latin "j" by "ज" alone. [whole]: the Latin
+     * spelling has no vowel before or after the word's own letters that the word would have written ("Farhana" is not "फरहान",
+     * "Azhar" not "ज़हीर").
      */
-    private fun indicMeets(bare0: String, latin: String): Boolean {
+    private fun indicMeets(bare0: String, latin: String, nukta: Boolean = false, whole: Boolean = false): Boolean {
         if (bare0.length < 3) return false
-        val bare = bare0.replace('z', 'j')
-        val l = latin.replace('z', 'j')
-        return indicGlides(bare, l).any { b ->
-            b.length >= 3 && (indicRun(b, l.replace('w', 'b')) || ('w' in l && indicRun(b, l.replace("w", "oy"))))
+        val bare = if (nukta) bare0 else bare0.replace('z', 'j')
+        fun meets(b: String, l: String) = indicRun(b, l) && (!whole || ((l.first() !in "aeiou" || b.first() in "aeiou") &&
+            (l.last() !in "aeiou" || b.last() in "aeiou")))
+        return indicGlides(bare, latin).any { b ->
+            b.length >= 3 && (meets(b, latin.replace('w', 'b')) || ('w' in latin && meets(b, latin.replace("w", "oy"))))
         }
     }
 
@@ -8946,7 +8970,8 @@ object Hudhud {
         var i = 0
         for (c in latin) {
             when {
-                i < bare.length && c == bare[i] -> i++
+                // A Latin "z" is the "j" Hindi and Bengali write it with (the scripts do not tell them apart without a nukta).
+                i < bare.length && (c == bare[i] || (c == 'z' && bare[i] == 'j')) -> i++
                 c in "aeiou" -> if (i < bare.length && bare[i] in "aeiou") i++
                 else -> return false
             }
