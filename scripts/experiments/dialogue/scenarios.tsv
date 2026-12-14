@@ -59,7 +59,7 @@ C05-bank-figure		nahi, bank	ask=Shop not=NOT_PAID	E2 counter-case: no method ask
 C06-bank-entry		Iqbal se 2000 mile	entry=2000:GOT:Iqbal
 C06-bank-entry		nahi, bank	entry=- not=NOT_PAID	E2: the draft is not touched (no method slot built)
 C07-entry-man		Iqbal ko 500 diye	entry=500:GAVE:Iqbal
-C07-entry-man		nahi, Tahir ko	entry=500:GAVE:Tahir	S4: a correction changes only the man of the draft
+C07-entry-man		nahi, Tahir ko	entry=500:GAVE:Tahir	S4: a correction changes only the man of the draft when its case word agrees ("ko" = gave); "se" or "ne" asks which way (V09, BC-1032)
 C08-no-nothing		Danish ka balance	ask=Parties people=Danish
 C08-no-nothing		nahi	ask=Chat not=NOT_PAID about=Danish	a bare no drops nothing but the question back
 C08-no-nothing		uska number	ask=Person people=Danish facet=PHONE
