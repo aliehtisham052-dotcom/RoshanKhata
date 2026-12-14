@@ -1,6 +1,6 @@
-# Capability contracts, draft 1 (14 Dec 2026)
+# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D added the same day)
 
-Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F69) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 679 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (27 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
+Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F69) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 679 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
 
 ## How a row is mapped and scored
 
@@ -15,10 +15,10 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 
 | Domain | Rows | Formulas | Fields | Capabilities | VERIFIED | PARTIAL | INFERRED | NOT_AVAILABLE |
 |---|---|---|---|---|---|---|---|---|
-| A customer/supplier | 81 | 16 | 42 | 23 | 0 | 61 | 7 | 13 |
-| B sales/counter | 59 | 6 | 47 | 6 | 0 | 35 | 3 | 21 |
+| A customer/supplier | 81 | 16 | 42 | 23 | 6 | 55 | 7 | 13 |
+| B sales/counter | 59 | 6 | 47 | 6 | 4 | 31 | 3 | 21 |
 | C purchases | 55 | 1 | 46 | 8 | 0 | 32 | 0 | 23 |
-| D product/stock/expiry | 70 | 12 | 41 | 17 | 0 | 53 | 4 | 13 |
+| D product/stock/expiry | 70 | 12 | 41 | 17 | 5 | 48 | 4 | 13 |
 | E returns | 35 | 1 | 33 | 1 | 0 | 17 | 1 | 17 |
 | F cashbook/day book | 39 | 10 | 23 | 6 | 0 | 31 | 1 | 7 |
 | G cheques | 20 | 1 | 16 | 3 | 0 | 13 | 0 | 7 |
@@ -33,9 +33,9 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 | P zakat | 7 | 4 | 0 | 3 | 0 | 7 | 0 | 0 |
 | Q trade-wise | 6 | 1 | 0 | 5 | 0 | 6 | 0 | 0 |
 | UNMAPPED unmapped | 59 | 5 | 14 | 40 | 0 | 40 | 13 | 6 |
-| Total | 679 | 69 | 420 | 190 | 0 | 463 | 46 | 170 |
+| Total | 679 | 69 | 420 | 190 | 15 | 448 | 46 | 170 |
 
-Zero rows are VERIFIED. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
+15 rows are VERIFIED (5B figure tests, 14 Dec 2026, below); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
 
 ## WITHHELD columns per domain (never answerable)
 
@@ -92,3 +92,11 @@ B sales/counter (59 rows, 6 formulas, 0 VERIFIED):
 3. 21 NOT_AVAILABLE B fields (all STRUCT ids) and `sale_items.costRate` WITHHELD, while F15 and F16 use a cost rate: say plainly in the contract that Hudhud gives the profit figure, never the rate itself.
 
 Also essential for the owner: E (returns), J (loyalty/schemes), G (cheques), C (purchases, H, N, O) have at most one formula, so most of their answerable READ fields have no contracted figure.
+
+## Figure tests, domains A, B and D (plan item 5B, 14 Dec 2026)
+
+Register: `docs/figure-tests.tsv` (formula_id, test, checked), read by `scripts/join_capability_contracts.py`; a formula named there is VERIFIED on its own formula row (field rows keep the old rule). The tests are desktopTest files that write an invented ledger by the DAO calls the screens make, ask the answer card through `AnswerBook.answer`, and compare the number on the card (read back as a number, not as text) with a figure the test works out by plain arithmetic from the rows it wrote. Base class `AnswerFigureBase`; files `AnswerFiguresPartyTest` (A), `AnswerFiguresSalesTest` (B), `AnswerFiguresStockTest` (D). They need Room, so the local harness cannot compile them (`desktop_tests_excluded.txt`, "Room DAO: CI only"); CI's `:shared:desktopTest` is their first run.
+
+VERIFIED now: A: F01, F02, F03, F04, F18, F65. B: F07, F08, F44, F50. D: F31, F32, F33, F53, F60.
+
+Not tested yet (no answer card shows them, or they need a larger book than a figure test): A: F05, F06 (receipt and delete-forever, no card), F21 (drawer card, part of F23), F29, F30, F39 to F42, F63 (the radar and habit figures need a repayment history over weeks). B: F16, F45 (cost rate and discount spread, no card reads them alone). D: F15, F34, F54, F55 (only its pack case is touched, through F31 and F32), F56, F57, F59.

@@ -17,3 +17,7 @@ HudhudLoyaltyManyNamedTest.kt	desktop book (Room, DesktopDatabase)
 HudhudBothManyNamedTest.kt	desktop book (Room, DesktopDatabase)
 HudhudCashierChoiceGateTest.kt	desktop book (Room, DesktopDatabase)
 HudhudPaperTwinTest.kt	desktop book (Room, DesktopDatabase)
+AnswerFigureBase.kt	Room DAO: CI only
+AnswerFiguresPartyTest.kt	Room DAO: CI only
+AnswerFiguresSalesTest.kt	Room DAO: CI only
+AnswerFiguresStockTest.kt	Room DAO: CI only

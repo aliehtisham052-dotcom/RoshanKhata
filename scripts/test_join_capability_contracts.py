@@ -112,6 +112,28 @@ class StatusRule(unittest.TestCase):
         self.assertEqual(j.status_of([], []), "NOT_AVAILABLE")
 
 
+class FigureTests(unittest.TestCase):
+    """docs/figure-tests.tsv (Marhala 5B): a formula with a figure test is VERIFIED; no file, no change."""
+
+    def test_a_formula_with_a_figure_test_is_verified_only_on_its_own_row(self):
+        plain = build()
+        marked = j.build_rows(CATALOG, FORMULAS, MATRIX, cap_map=CAP_MAP, figure_tests={"F01": ["FooTest#bar"]})
+        a = by_field(marked, "(F01)")
+        self.assertEqual(a["status"], "VERIFIED")
+        self.assertIn("figure test: FooTest#bar", a["screen_or_proof"])
+        self.assertEqual([r["status"] for r in plain if "(F01)" not in r["figure_or_field"]],
+                         [r["status"] for r in marked if "(F01)" not in r["figure_or_field"]])
+
+    def test_the_register_is_read_and_a_missing_file_is_empty(self):
+        import tempfile
+        self.assertEqual(j.parse_figure_tests("/nonexistent/figure-tests.tsv"), {})
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "figure-tests.tsv")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("formula_id\ttest\tchecked\nF07\tAFigureTest#one\tread\nF07\tAFigureTest#two\tread\n")
+            self.assertEqual(j.parse_figure_tests(path), {"F07": ["AFigureTest#one", "AFigureTest#two"]})
+
+
 class Mapping(unittest.TestCase):
     def setUp(self):
         self.rows = build()

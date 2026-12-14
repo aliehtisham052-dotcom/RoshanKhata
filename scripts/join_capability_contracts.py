@@ -19,6 +19,11 @@ Status rule (per row):
   INFERRED       no formula, and every covering matrix row has basis INFERRED.
   NOT_AVAILABLE  no formula and no matrix row.
 
+A formula named in docs/figure-tests.tsv (formula_id, test, checked; optional, Marhala 5B) is VERIFIED: a figure test
+(a desktopTest that writes an invented ledger, asks the answer card and compares its number with plain arithmetic worked
+out in the test) exists AND the formula was checked by reading the code. Only formula rows are marked; the field rows
+keep their own rule.
+
 Usage: python3 scripts/join_capability_contracts.py [--check]
 """
 import csv
@@ -31,6 +36,7 @@ CATALOG = os.path.join(ROOT, "shared", "hudhud", "catalog", "catalog.tsv")
 FORMULAS = os.path.join(ROOT, "docs", "formula-book.tsv")
 MATRIX = os.path.join(ROOT, "docs", "capability-matrix.tsv")
 OUT = os.path.join(ROOT, "docs", "capability-contracts.tsv")
+FIGURE_TESTS = os.path.join(ROOT, "docs", "figure-tests.tsv")
 
 DOMAINS = "ABCDEFGHIJKLMNOPQ"
 UNMAPPED = "UNMAPPED"
@@ -192,6 +198,19 @@ def parse_formulas(path=FORMULAS):
     return _dict_rows(path)
 
 
+def parse_figure_tests(path=FIGURE_TESTS):
+    """formula id -> [test names], from docs/figure-tests.tsv (columns formula_id, test, checked). Absent file: none."""
+    if not os.path.exists(path):
+        return {}
+    out = {}
+    for r in _dict_rows(path):
+        fid = (r.get("formula_id") or "").strip()
+        test = (r.get("test") or "").strip()
+        if fid and test:
+            out.setdefault(fid, []).append(test)
+    return out
+
+
 def parse_matrix(path=MATRIX):
     return _dict_rows(path)
 
@@ -315,7 +334,8 @@ def caps_for_formula(frow, matrix):
 
 
 # ---------------------------------------------------------------- build
-def build_rows(catalog, formulas, matrix, table_domain=None, cap_map=None, file_domain=None):
+def build_rows(catalog, formulas, matrix, table_domain=None, cap_map=None, file_domain=None, figure_tests=None):
+    figure_tests = {} if figure_tests is None else figure_tests
     table_domain = TABLE_DOMAIN if table_domain is None else table_domain
     cap_map = CAP_DOMAIN if cap_map is None else cap_map
     file_domain = FUNCTION_FILE_DOMAIN if file_domain is None else file_domain
@@ -362,8 +382,9 @@ def build_rows(catalog, formulas, matrix, table_domain=None, cap_map=None, file_
             "dao_or_function": f["function"], "role_gate": role, "window": f["window"],
             "left_out": f["left_out"],
             "screen_or_proof": "shown_on: %s | proof: %s" % (
-                f["shown_on"], "; ".join(sorted({"%s %s %s" % (r["subject"], r["strength"], r["basis"]) for r in caps})) or "none"),
-            "status": status_of([f["id"]], caps), "source_rows": ";".join(src),
+                f["shown_on"], "; ".join(sorted({"%s %s %s" % (r["subject"], r["strength"], r["basis"]) for r in caps})) or "none")
+                + ((" | figure test: " + "; ".join(figure_tests[f["id"]])) if f["id"] in figure_tests else ""),
+            "status": "VERIFIED" if f["id"] in figure_tests else status_of([f["id"]], caps), "source_rows": ";".join(src),
             "domain_basis": basis}))
 
     # 2. catalog column rows (+ business-profile fields)
@@ -471,7 +492,7 @@ def write_tsv(rows, path=OUT):
 
 
 def main(argv):
-    rows = build_rows(parse_catalog(), parse_formulas(), parse_matrix())
+    rows = build_rows(parse_catalog(), parse_formulas(), parse_matrix(), figure_tests=parse_figure_tests())
     write_tsv(rows)
     tally = {}
     for r in rows:
