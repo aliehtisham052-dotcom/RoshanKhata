@@ -17,7 +17,7 @@ import org.junit.Test
  * The invented shop (all names and figures made up):
  *  - Urea (bag, cost price 4,200): bills of 30 and 10 bags (and a third bill of 100 that is binned); sold 20 bags 45 days ago, 4 bags
  *    two days ago (and 2 more on an entry that is binned); 1 bag came back; 3 bags over the counter; 1 bag broken (adjustment -1).
- *    On the shelf: 40 + 1 - (20 + 4 + 3) - 1 = 12.
+ *    On the shelf: 40 + 1 - (20 + 4 + 3) - 1 = 13 (first written as 12, a slip in the sum: 41 - 27 - 1 is 13; CI run 49262106671).
  *  - Oil (bottle, a carton is 12 bottles): 2 cartons bought at 480 a carton, 5 bottles sold -> 24 - 5 = 19 bottles, 40 a bottle.
  *  - Seed (kg, no cost price): 100 bought at 10, 100 at 12, 50 sold -> 150 kg at the weighted 11 a kg.
  *  - Oversold (bag, cost 7): 2 bought, 5 sold -> -3, worth nothing (never a negative value).
@@ -86,7 +86,7 @@ class AnswerFiguresStockTest : AnswerFigureBase() {
     fun theShelfIsWhatCameInLessWhatLeftWithPacksAndNoiseHandled() = blocking {
         val dao = book("stock-shelf")
         val ids = seed(dao)
-        assertEquals("Urea: 40 + 1 - (20 + 4 + 3) - 1", 12.0, num(stockCard(dao, ids.urea).figure), 0.0)
+        assertEquals("Urea: 40 + 1 - (20 + 4 + 3) - 1", 13.0, num(stockCard(dao, ids.urea).figure), 0.0)
         assertEquals("Oil: 2 cartons of 12 less 5 bottles", 2 * 12 - 5.0, num(stockCard(dao, ids.oil).figure), 0.0)
         assertEquals("Seed: 200 - 50", 150.0, num(stockCard(dao, ids.seed).figure), 0.0)
         assertEquals("Oversold: 2 - 5 is shown as it is", -3.0, num(stockCard(dao, ids.oversold).figure), 0.0)
@@ -96,7 +96,7 @@ class AnswerFiguresStockTest : AnswerFigureBase() {
         assertEquals("Idle: never traded", 0.0, num(stockCard(dao, ids.idle).figure), 0.0)
         // The same shelf as the stock screen's own list.
         val shelf = Stock.of(dao).associate { it.productId to it.onHand }
-        assertEquals(12.0, shelf[ids.urea]!!, 0.0)
+        assertEquals(13.0, shelf[ids.urea]!!, 0.0)
         assertEquals(19.0, shelf[ids.oil]!!, 0.0)
         assertEquals(0.0, shelf[ids.drip]!!, 0.0)
         // Bags bought and kilos sold with no pack: the two cannot be subtracted, so there is no figure (never a guess).
@@ -113,13 +113,13 @@ class AnswerFiguresStockTest : AnswerFigureBase() {
         val ids = seed(dao)
         val value = Valuation.compute(dao)
         val byId = value.rows.associateBy { it.productId }
-        assertEquals("Urea: 12 x 4,200 cost price", 12 * 4_200.0, byId[ids.urea]!!.value!!, 0.0001)
+        assertEquals("Urea: 13 x 4,200 cost price", 13 * 4_200.0, byId[ids.urea]!!.value!!, 0.0001)
         assertEquals("Seed: 150 x the average of 100 at 10 and 100 at 12 = 11", 150 * 11.0, byId[ids.seed]!!.value!!, 0.0001)
         assertEquals("Oil: 19 x (2 cartons at 480 = 40 a bottle)", 19 * 40.0, byId[ids.oil]!!.value!!, 0.0001)
         assertEquals("Oversold: a shelf below nothing is worth nothing", 0.0, byId[ids.oversold]!!.value!!, 0.0)
         assertNull("no cost known: no value, never a guess", byId[ids.zinc]!!.value)
         assertEquals(4, value.known)
-        assertEquals(50_400.0 + 1_650.0 + 760.0 + 0.0, value.total, 0.0001)
+        assertEquals(54_600.0 + 1_650.0 + 760.0 + 0.0, value.total, 0.0001)
     }
 
     /** F60: low is at or under the level the owner set, on a known shelf. */
@@ -143,9 +143,9 @@ class AnswerFiguresStockTest : AnswerFigureBase() {
     fun coverDaysFollowTheLastThirtyDaysPace() = blocking {
         val dao = book("stock-cover")
         val ids = seed(dao)
-        // Urea: on hand 12; sold in the last 30 days 4 (khata, the binned 2 left out) + 3 (counter) = 7; the book is older than 30 days.
-        val days = (12 * 30) / 7                                  // floor(12 / (7 / 30)) = 51
-        assertEquals(51, days)
+        // Urea: on hand 13; sold in the last 30 days 4 (khata, the binned 2 left out) + 3 (counter) = 7; the book is older than 30 days.
+        val days = (13 * 30) / 7                                  // floor(13 / (7 / 30)) = 55
+        assertEquals(55, days)
         val card = ask(dao, Hudhud.Ask.Goods(listOf(ids.urea), Hudhud.GoodsFacet.COVER))
         assertEquals("Urea cover", days.toDouble(), num(card.figure), 0.0)
         // Brix: a shelf and no sale in 30 days: no pace, so no figure.
