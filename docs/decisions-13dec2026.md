@@ -140,3 +140,37 @@ reading already drafted the same way. The 115 held ones cost the owner a tap in 
   keeps no count and no sentence.
 - Aliases for staff; an alias inside a turn of the talk ("the other one", a name given to "whose?"); Bengali case endings joined to
   an alias ("Pappuke"): all read plainly today.
+
+### P155-1 wired to the two screens (14 Dec 2026, branch `alias-ui`, local only)
+
+The owner's P155-2 is **not decided**, so BC-930 is unchanged: two or more men the words fit are always asked, and nothing is
+drafted until he taps one. Both screens read through one shared rule, `HudhudAliasRead.read` (HudhudAlias.kt), held by
+`HudhudAliasReadTest` and BC-975:
+
+- an alias is **taken** only where it chose nobody: the words are not the book's, and the row's own name said in their place reads
+  to exactly the same thing ("Pappu ko 500 diye" drafts for the confirmed customer; the card says "'Pappu' taken as NAME");
+- where it would choose among men the reading held ("Saleem ko 500 diye" with two Saleems), the which-man question stays, with
+  the confirmed man as its **first row**; "Saleem ka balance" (a list of both) stays as read;
+- twins of one full name are asked as before; a sentence that says no alias is read once, exactly as before.
+
+| Item | Phone (app/) | Computer (desktop/) |
+|---|---|---|
+| Reading with the list | `HudhudSheet.question`: `AliasStore.usable` and `HudhudAliasRead.read` inside the answer's `Dispatchers.Default` work | `HudhudPanel.ask`: `usable` on IO, the reading on Default |
+| "Taken as" line | `tvHudAlias` over the card | a line under "You asked" |
+| Marked used | `AliasStore.touch` on `AppScope` (IO), at most one write a day | the same |
+| Offer after a which-man tap | `hudAliasRow` (question over No / Yes) | `AliasAskRow` under the card |
+| Golden gate on yes | `HudhudAliasGate.quick` (one full self-check per run of the app, then only the rows that say the word; same verdict as the full gate in the tests), on `AppScope` + `Dispatchers.Default` | the full gate (the default), on `AppScope` + `Dispatchers.Default` |
+| Six-month question (M1-04) | the same row, when a sentence says a word that is due; yes confirms again, no deletes the word | the same |
+| The list (P155-4) | in the notebook screen (owner-only, `NotebookActivity`), under the notes: tap to delete one (or confirm again one that is due), Clear all | a section at the foot of the panel, owner only: Delete on each, Yes on a due one, Delete all; each delete asked first |
+| Who may teach | the owner only (SETTINGS), never a helper's read-only copy | the owner only (SETTINGS) |
+
+**The computer's file:** one per business, `aliases_b<id>.txt` in the app's home folder (`DesktopDatabase.home()`: `%APPDATA%\Roshan
+Khata`, else `~/.roshankhata`), beside `shop.properties` / `shop_b<id>.properties` and named as the reminders file is (`_b<id>`
+for every business, Business 1 included). It is deleted with its business (`Businesses.delete`) and counted by `leftoverMax`, so a
+deleted shop's number is never given out again with its words. The computer's backup does not carry it (it carries no notebook
+either); a restore leaves it as it is (P155-6's "keep the device's list"), and every word is still held to its row's name at use.
+
+**Also changed in the shared code:** `AliasStore.confirm` reads the golden set outside the store's lock (BC-977) and takes the
+gate as a parameter; the card after a yes says when the list could not be written, is full, or the words already stand for
+another customer (BC-976, three strings in nine languages). Still open: P155-2, P155-3 (a phone measurement of the quick gate),
+P155-5, P155-6, and the computer's backup of the list.

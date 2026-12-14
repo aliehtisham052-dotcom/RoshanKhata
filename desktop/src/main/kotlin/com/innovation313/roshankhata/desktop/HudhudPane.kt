@@ -26,17 +26,21 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.Access
+import com.innovation313.roshankhata.data.AliasStore
 import com.innovation313.roshankhata.data.AnswerAlert
 import com.innovation313.roshankhata.data.AnswerBook
 import com.innovation313.roshankhata.data.AnswerCard
 import com.innovation313.roshankhata.data.AnswerEnv
 import com.innovation313.roshankhata.data.AnswerGate
 import com.innovation313.roshankhata.data.AnswerProfile
+import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.Automations
 import com.innovation313.roshankhata.data.DayCloseMath
 import com.innovation313.roshankhata.data.DesktopDatabase
 import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.Hudhud
+import com.innovation313.roshankhata.data.HudhudAliasRead
+import com.innovation313.roshankhata.data.HudhudAliasWords
 import com.innovation313.roshankhata.data.HudhudDialogue
 import com.innovation313.roshankhata.data.HudhudLook
 import com.innovation313.roshankhata.data.HudhudReadFailure
@@ -62,6 +66,7 @@ import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.desktopWords
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -380,12 +385,24 @@ fun HudhudPanel(
     onOpen: (Section, DeskStart?) -> Unit,
     onParty: (Long, OpenWith.EntryForm?) -> Unit,
     onAutomations: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    /**
+     * The open business's own words (plan 15.5, wired 14 Dec 2026; [DeskAliases.store]): read with each typed question, offered
+     * after a which-man tap, asked again after six months, listed under the panel. Null: none read and none offered.
+     */
+    aliases: AliasStore? = null
 ) {
     val c = LocalRoshanColors.current
     val scope = rememberCoroutineScope()
     var input by remember { mutableStateOf("") }
     var asked by remember { mutableStateOf<String?>(null) }
+    // The reading on show, so a tap on a which-man row knows its question (the offer to remember the word).
+    var shownAsk by remember { mutableStateOf<Hudhud.Ask?>(null) }
+    // "'X' taken as NAME" for an answer a shop's word named the man in, and the shop's-words question under the card.
+    var takenLine by remember { mutableStateOf<String?>(null) }
+    var aliasCard by remember { mutableStateOf<HudhudAliasRead.Card?>(null) }
+    var aliasReply by remember { mutableStateOf<String?>(null) }
+    var aliasBusy by remember { mutableStateOf(false) }
     var card by remember(env) { mutableStateOf(HudhudDeskEnv.opening(env)) }
     var chips by remember { mutableStateOf<List<Pair<Hudhud.Ask, String>>>(emptyList()) }
     // The talk (Marhala 7, the phone's own rule): ended by another business, another person signed in, ten quiet minutes, a greeting.
@@ -434,11 +451,17 @@ fun HudhudPanel(
         chips = HudhudDeskEnv.labelled(env, day + AnswerBook.usualChips(env), null)
     }
 
-    /** One question: its words, and how it was read (typed: read now; a chip or a row: known already). */
-    fun ask(words: String, known: Hudhud.Ask?) {
+    /**
+     * One question: its words, and how it was read (typed: read now, with the shop's words; a chip or a row: known already).
+     * [tap]: the which-man question and the man tapped in it, when this is that tap (the answer may offer to remember the word).
+     */
+    fun ask(words: String, known: Hudhud.Ask?, tap: Pair<Hudhud.Ask, Long>? = null) {
         if (busy || words.isBlank()) return
         busy = true
         asked = words
+        takenLine = null
+        aliasCard = null
+        aliasReply = null
         val state = talkNow()
         scope.launch {
             if (!bookRead) bookRead = readBook()
@@ -447,19 +470,33 @@ fun HudhudPanel(
                 busy = false
                 return@launch
             }
-            val result: Pair<AnswerCard, List<Hudhud.Ask>>? = try {
-                val q = known ?: withContext(Dispatchers.Default) {
-                    HudhudDialogue.read(listOf(words), names, topics, language, products, staff, state).second
+            val result: PanelAnswer? = try {
+                val now = System.currentTimeMillis()
+                val read = if (known != null) HudhudAliasRead.Result(words, known) else {
+                    // The list is read from its file on IO; the sentence is read on Default (never the window's thread).
+                    val usable = aliases?.let { s -> withContext(Dispatchers.IO) { s.usable(now, names, products) } }.orEmpty()
+                    withContext(Dispatchers.Default) {
+                        HudhudAliasRead.read(listOf(words), names, topics, language, products, staff, state, usable)
+                    }
                 }
+                val q = read.ask
+                // A word that named the man, or put him first in a which-man question: marked used (at most one write a day) on the
+                // app's own scope, so closing the panel does not lose it.
+                val used = read.taken ?: read.first
+                if (used != null && aliases != null) AppScope.launch(Dispatchers.IO) { aliases.touch(used.id, now) }
                 val again = (q as? Hudhud.Ask.Voice)?.change == Hudhud.VoiceChange.AGAIN
                 val answer = lastReal.takeIf { again } ?: withContext(Dispatchers.IO) { AnswerBook.answer(env, dao, q, parties) }
                 val next = withContext(Dispatchers.Default) {
                     AnswerBook.chipsFor(env, words, q, answer.options, answer.tookAs != null, names, products, topics, language)
                 }
+                // The shop's-words question under the card: the owner's alone; the list read on IO.
+                val question = if (aliases == null || !DeskAliases.mayTeach()) null else withContext(Dispatchers.IO) {
+                    runCatching { HudhudAliasRead.cardAfter(tap, read.heard, names, products, staff, aliases, now) }.getOrNull()
+                }
                 // What the talk is about now, so "uska number?" carries on (the phone's own rule).
                 talk = HudhudDialogue.after(state, q, answer.reverent, System.currentTimeMillis())
                 if (answer.voice == null) lastReal = answer
-                HudhudDeskEnv.forDesk(answer, env.words) to next
+                PanelAnswer(HudhudDeskEnv.forDesk(answer, env.words), next, q, read.taken, question)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -468,12 +505,45 @@ fun HudhudPanel(
             if (result == null) {
                 card = AnswerBook.failed(env)
                 chips = HudhudDeskEnv.labelled(env, AnswerBook.usualChips(env), null)
+                shownAsk = null
             } else {
-                card = result.first
-                chips = HudhudDeskEnv.labelled(env, result.second + AnswerBook.usualChips(env), result.first)
+                card = result.card
+                chips = HudhudDeskEnv.labelled(env, result.next + AnswerBook.usualChips(env), result.card)
+                shownAsk = (result.ask as? Hudhud.Ask.Guessed)?.ask ?: result.ask
+                takenLine = result.taken?.let { HudhudAliasWords.takenAs(env.words, it, Format::isolate) }
+                aliasCard = result.aliasCard
             }
             busy = false
         }
+    }
+
+    /** A row of the card tapped: in a which-man question (BC-930), the man it names is this answer's tap. */
+    fun row(a: Hudhud.Ask, words: String, party: Long) {
+        val q = shownAsk
+        val tap = if (q is Hudhud.Ask.DidYouMean && q.unsure == Hudhud.Unsure.PERSON && party in q.men) q to party else null
+        ask(words, a, tap)
+    }
+
+    /** Yes under the card: the golden set (seconds, the full set on the computer) on the app's own scope, off the window's thread. */
+    fun aliasYes(q: HudhudAliasRead.Card) {
+        val store = aliases ?: return
+        if (aliasBusy || aliasCard !== q) return
+        if (!DeskAliases.mayTeach()) { aliasCard = null; return }
+        aliasBusy = true
+        val work = AppScope.async(Dispatchers.Default) { HudhudAliasRead.yes(store, q, System.currentTimeMillis()) }
+        scope.launch {
+            val r = work.await()
+            aliasBusy = false
+            if (aliasCard === q) aliasReply = HudhudAliasRead.yesText(env.words, q, r, Format::isolate)
+        }
+    }
+
+    /** No under the card: an offer keeps nothing; "is 'X' still NAME?" answered no deletes the word, off the window's thread. */
+    fun aliasNo(q: HudhudAliasRead.Card) {
+        val store = aliases ?: return
+        if (aliasBusy || aliasCard !== q) return
+        aliasCard = null
+        if (q is HudhudAliasRead.Card.Again && DeskAliases.mayTeach()) AppScope.launch(Dispatchers.IO) { HudhudAliasRead.no(store, q) }
     }
 
     fun send() {
@@ -499,14 +569,26 @@ fun HudhudPanel(
         footer = { FluentButton(word(W.hudhud_send), { send() }, kind = ButtonKind.ACCENT, enabled = !busy && input.isNotBlank()) }
     ) {
         asked?.let { Text(word(W.hudhud_you_asked, Format.isolate(it)), color = c.inkSoft, fontSize = 13.sp) }
-        AnswerCardView(card, onOpen, onParty, onAutomations) { a, words -> ask(words, a) }
+        takenLine?.let { Text(it, color = c.brandGreenText, fontSize = 12.sp) }
+        AnswerCardView(card, onOpen, onParty, onAutomations) { a, words, party -> row(a, words, party) }
+        aliasCard?.let { q ->
+            AliasAskRow(HudhudAliasRead.text(env.words, q, Format::isolate), aliasReply, aliasBusy, { aliasYes(q) }, { aliasNo(q) })
+        }
         if (chips.isNotEmpty()) {
             PillRow(Modifier.fillMaxWidth()) {
                 chips.forEach { (a, label) -> FluentPill(label, false) { ask(label, a) } }
             }
         }
+        // The shop's words (P155-4): the owner's own list, under the panel.
+        if (aliases != null && DeskAliases.mayTeach()) AliasListSection(aliases, env.words, names, products, staff)
     }
 }
+
+/** A question answered: the card, the chips after it, what it was read as, the word that named the man, the question under it. */
+private class PanelAnswer(
+    val card: AnswerCard, val next: List<Hudhud.Ask>, val ask: Hudhud.Ask,
+    val taken: com.innovation313.roshankhata.data.Alias?, val aliasCard: HudhudAliasRead.Card?
+)
 
 /** The card: what it was taken as, the heading and figure, its lines, verses and rows, and its one button. */
 @Composable
@@ -515,7 +597,8 @@ private fun AnswerCardView(
     onOpen: (Section, DeskStart?) -> Unit,
     onParty: (Long, OpenWith.EntryForm?) -> Unit,
     onAutomations: () -> Unit,
-    onAsk: (Hudhud.Ask, String) -> Unit
+    /** A row that answers a question when clicked: its question, its words, and the customer it names (0: none). */
+    onAsk: (Hudhud.Ask, String, Long) -> Unit
 ) {
     val c = LocalRoshanColors.current
     val figureColour = when (card.mood) {
@@ -550,7 +633,7 @@ private fun AnswerCardView(
             val screen = r.open?.let { HudhudDeskEnv.sectionOf(it) }
             val entry = r.amount?.let { OpenWith.EntryForm(it, r.isGiven, r.time, r.note) }
             val go: (() -> Unit)? = when {
-                rowAsk != null -> { -> onAsk(rowAsk, r.name) }
+                rowAsk != null -> { -> onAsk(rowAsk, r.name, r.partyId) }
                 r.partyId > 0 -> { -> onParty(r.partyId, entry) }
                 screen != null -> { -> onOpen(screen, null) }
                 else -> null

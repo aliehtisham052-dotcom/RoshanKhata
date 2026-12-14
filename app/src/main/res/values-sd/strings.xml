@@ -1309,6 +1309,23 @@
     <string name="hudhud_alias_refused">“%1$s” ياد نٿو رکي سگهان: هي عام لفظ آهي، يا کاتي ۾ اڳ ئي هڪ نالو آهي.</string>
     <string name="hudhud_alias_reconfirm">ڇا “%1$s” اڃا به %2$s آهي؟</string>
     <string name="hudhud_alias_taken_as">“%1$s” کي %2$s سمجهيو</string>
+    <string name="hudhud_alias_failed">“%1$s” هاڻي محفوظ نه ٿي سگهيو. ٻيهر ڪوشش ڪريو.</string>
+    <string name="hudhud_alias_full">%1$s لفظ حد آهي. نئون لفظ رکڻ لاءِ لسٽ مان هڪ هٽايو.</string>
+    <string name="hudhud_alias_clash">“%1$s” اڳ ئي %2$s لاءِ آهي. پهرين ان کي لسٽ مان هٽايو.</string>
+    <string name="hudhud_alias_yes">ها</string>
+    <string name="hudhud_alias_no">نه</string>
+    <string name="alias_list_title">توهان جي دڪان جا لفظ</string>
+    <string name="alias_list_note">اهي لفظ جيڪي توهان ڪنهن گراهڪ لاءِ پڪا ڪيا. اهي رڳو ٻڌائين ٿا ته ڪير مراد آهي، رقم ڪڏهن به نه. جيڪو لفظ ڇهه مهينا استعمال نه ٿئي، ان کان اڳ ٻيهر پڇيو ويندو آهي.</string>
+    <string name="alias_list_empty">اڃا ڪو لفظ ناهي. جڏهن هڪ نالو ٻن گراهڪن تي اچي ۽ توهان هڪ چونڊيو، ته پڇيو ويندو آهي ته لفظ ياد رکجي يا نه.</string>
+    <string name="alias_list_count">%2$s مان %1$s لفظ</string>
+    <string name="alias_state_ask_again">استعمال کان اڳ ٻيهر پڇيو ويندو</string>
+    <string name="alias_state_gone">هي گراهڪ هاڻي کاتي ۾ ناهي</string>
+    <string name="alias_delete_title">هي لفظ هٽايو؟</string>
+    <string name="alias_deleted">لفظ هٽايو ويو.</string>
+    <string name="alias_delete_failed">لفظ هٽائي نه سگهيو. ٻيهر ڪوشش ڪريو.</string>
+    <string name="alias_clear_title">سڀ لفظ هٽايو؟</string>
+    <string name="alias_clear_body">هن لسٽ جو هر لفظ وساريو ويندو. توهان جا گراهڪ ۽ داخلائون ائين ئي رهنديون.</string>
+    <string name="alias_cleared">سڀ لفظ هٽايا ويا.</string>
     <string name="hudhud_you_asked">توهان پڇيو: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">ڪالهه جو وڪرو</string>

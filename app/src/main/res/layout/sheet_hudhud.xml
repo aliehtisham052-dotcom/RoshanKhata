@@ -225,6 +225,18 @@
                     android:textSize="13sp"
                     android:visibility="gone" />
 
+                <!-- The shop's own word that named the man (plan 15.5, P155-1, 14 Dec 2026): "'X' taken as NAME", so whom a word
+                     was read as is always seen with the answer (HudhudAliasWords.takenAs). -->
+                <TextView
+                    android:id="@+id/tvHudAlias"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/brand_green_text"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
                 <TextView
                     android:id="@+id/tvHudLabel"
                     android:layout_width="match_parent"
@@ -327,6 +339,56 @@
                         android:scaleType="center"
                         android:src="@drawable/ic_volume_on"
                         app:tint="@color/brand_green_text" />
+                </LinearLayout>
+
+                <!-- The shop's own words (plan 15.5, 14 Dec 2026): after a which-man tap, "remember: 'X' = NAME?"; for a word not
+                     used for six months, "is 'X' still NAME?" (M1-04). Nothing is kept until the owner taps yes. The question
+                     stands over its buttons, so a long Urdu line at the largest text size wraps instead of squeezing. -->
+                <LinearLayout
+                    android:id="@+id/hudAliasRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvHudAliasAsk"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/ink"
+                        android:textSize="14sp" />
+
+                    <LinearLayout
+                        android:id="@+id/hudAliasButtons"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="end|center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHudAliasNo"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="44dp"
+                            android:text="@string/hudhud_alias_no"
+                            android:textAllCaps="false"
+                            android:textColor="@color/brand_green_text" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnHudAliasYes"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:minHeight="44dp"
+                            android:text="@string/hudhud_alias_yes"
+                            android:textAllCaps="false"
+                            android:textColor="@color/brand_green_text" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- The owner's check of a test build (14 Nov 2026, HudhudCheck): while it is on, each answer is

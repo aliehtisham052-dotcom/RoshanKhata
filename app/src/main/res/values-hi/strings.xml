@@ -1321,6 +1321,23 @@
     <string name="hudhud_alias_refused">“%1$s” याद नहीं रख सकता: यह आम शब्द है, या खाते में पहले से एक नाम है।</string>
     <string name="hudhud_alias_reconfirm">क्या “%1$s” अब भी %2$s है?</string>
     <string name="hudhud_alias_taken_as">“%1$s” को %2$s समझा</string>
+    <string name="hudhud_alias_failed">“%1$s” अभी सहेजा नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="hudhud_alias_full">%1$s शब्द सीमा है। नया शब्द रखने के लिए सूची से एक हटाएं।</string>
+    <string name="hudhud_alias_clash">“%1$s” पहले से %2$s के लिए है। पहले उसे सूची से हटाएं।</string>
+    <string name="hudhud_alias_yes">हाँ</string>
+    <string name="hudhud_alias_no">नहीं</string>
+    <string name="alias_list_title">आपकी दुकान के शब्द</string>
+    <string name="alias_list_note">वे शब्द जो आपने किसी ग्राहक के लिए पक्के किए। ये सिर्फ बताते हैं कि कौन मतलब है, रकम कभी नहीं। जो शब्द छह महीने इस्तेमाल न हो, उससे पहले दोबारा पूछा जाता है।</string>
+    <string name="alias_list_empty">अभी कोई शब्द नहीं। जब एक नाम दो ग्राहकों पर आए और आप एक चुनें, तो पूछा जाता है कि शब्द याद रखना है या नहीं।</string>
+    <string name="alias_list_count">%2$s में से %1$s शब्द</string>
+    <string name="alias_state_ask_again">इस्तेमाल से पहले दोबारा पूछा जाएगा</string>
+    <string name="alias_state_gone">यह ग्राहक अब खाते में नहीं है</string>
+    <string name="alias_delete_title">यह शब्द हटा दें?</string>
+    <string name="alias_deleted">शब्द हटा दिया गया।</string>
+    <string name="alias_delete_failed">शब्द हटाया नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="alias_clear_title">सारे शब्द हटा दें?</string>
+    <string name="alias_clear_body">इस सूची का हर शब्द भुला दिया जाएगा। आपके ग्राहक और एंट्री वैसे ही रहेंगे।</string>
+    <string name="alias_cleared">सारे शब्द हटा दिए गए।</string>
     <string name="hudhud_you_asked">आपने पूछा: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">कल की बिक्री</string>

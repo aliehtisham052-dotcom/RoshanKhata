@@ -2648,6 +2648,8 @@ private fun Book(
             HudhudDeskEnv(words, Locale.getDefault(), settings, appPrefs, activeBusiness, reminders, DeskUsage.counts,
                 bell = { if (alertsReady) alerts else null })
         }
+        // The open business's own words (plan 15.5): its own file beside its settings (Businesses.aliasFile); nothing is read here.
+        val hudhudAliases = remember(activeBusiness) { DeskAliases.store(businesses, activeBusiness) }
         AppDialog(
             onCloseRequest = closeHudhud,
             onPreviewKeyEvent = escCloses(closeHudhud),
@@ -2673,7 +2675,8 @@ private fun Book(
                     }
                 },
                 onAutomations = { showHudhud = false; showAutomations = true },
-                onClose = closeHudhud
+                onClose = closeHudhud,
+                aliases = hudhudAliases
             )
         }
     }

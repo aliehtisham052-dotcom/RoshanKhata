@@ -128,11 +128,17 @@ object HudhudDialogue {
     ): Pair<String, Hudhud.Ask> {
         val first = candidates.firstOrNull() ?: return "" to Hudhud.Ask.Unknown
         turn(first, names, topics, language, goods, staff, s)?.let { return first to it }
-        // "Us ke baad kya hua", "us se pehle" (BC-953): "after that", "before that" — the talk's man is not carried into it.
-        val before = if (thatTime(words(first))) null else s.about
+        val before = before(first, s)
         val (said, ask) = Hudhud.understand(candidates, names, topics, language, goods, before, staff, aliases)
         return said to (pointedBack(said, ask, names, topics, language, goods, staff, s) ?: ask)
     }
+
+    /**
+     * What a sentence read on its own carries on from, one rule for [read] and for the screens' alias reading ([HudhudAliasRead]):
+     * the talk's [State.about], except "us ke baad kya hua", "us se pehle" (BC-953): "after that", "before that" — the talk's man
+     * is not carried into it. [first]: the recogniser's first guess.
+     */
+    internal fun before(first: String, s: State): Hudhud.Ask? = if (thatTime(words(first))) null else s.about
 
     /** "Us ke baad", "uske pehle", "اس کے بعد", "उसके बाद": a pronoun of a time, not of a man. */
     private fun thatTime(ws: List<String>): Boolean = ws.indices.any { i ->

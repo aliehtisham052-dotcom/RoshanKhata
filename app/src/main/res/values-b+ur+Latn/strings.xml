@@ -1281,6 +1281,23 @@
     <string name="hudhud_alias_refused">“%1$s” yaad nahi rakh sakta: ye aam lafz hai, ya khate mein pehle se ek naam hai.</string>
     <string name="hudhud_alias_reconfirm">Kya “%1$s” ab bhi %2$s hai?</string>
     <string name="hudhud_alias_taken_as">“%1$s” ko %2$s samjha</string>
+    <string name="hudhud_alias_failed">“%1$s” abhi save nahi ho saka. Dobara koshish karein.</string>
+    <string name="hudhud_alias_full">%1$s lafz had hai. Naya lafz rakhne ke liye list se ek delete karein.</string>
+    <string name="hudhud_alias_clash">“%1$s” pehle se %2$s ke liye hai. Pehle use list se delete karein.</string>
+    <string name="hudhud_alias_yes">Haan</string>
+    <string name="hudhud_alias_no">Nahi</string>
+    <string name="alias_list_title">Aap ki dukaan ke lafz</string>
+    <string name="alias_list_note">Woh lafz jo aap ne kisi customer ke liye pakke kiye. Ye sirf batate hain kaun murad hai, raqam kabhi nahi. Jo lafz chhe mahine istemal na ho, us se pehle dobara poocha jata hai.</string>
+    <string name="alias_list_empty">Abhi koi lafz nahi. Jab ek naam do customers par aaye aur aap ek chunein, to poocha jata hai ke lafz yaad rakhna hai ya nahi.</string>
+    <string name="alias_list_count">%2$s mein se %1$s lafz</string>
+    <string name="alias_state_ask_again">Istemal se pehle dobara poocha jayega</string>
+    <string name="alias_state_gone">Ye customer ab khate mein nahi</string>
+    <string name="alias_delete_title">Ye lafz delete karein?</string>
+    <string name="alias_deleted">Lafz delete ho gaya.</string>
+    <string name="alias_delete_failed">Lafz delete nahi ho saka. Dobara koshish karein.</string>
+    <string name="alias_clear_title">Saare lafz delete karein?</string>
+    <string name="alias_clear_body">Is list ka har lafz bhula diya jayega. Aap ke customers aur entries waise hi rahenge.</string>
+    <string name="alias_cleared">Saare lafz delete ho gaye.</string>
     <string name="hudhud_you_asked">Aap ne poocha: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">Kal ki bikri</string>

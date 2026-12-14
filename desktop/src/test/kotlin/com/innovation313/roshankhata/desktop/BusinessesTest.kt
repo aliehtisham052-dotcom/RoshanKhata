@@ -81,6 +81,36 @@ class BusinessesTest {
         }
     }
 
+    /**
+     * Plan 15.5 (14 Dec 2026): each business keeps its own words in its own file beside its settings (aliases_b<id>.txt, Business
+     * 1 included); a word kept for one shop is never read by another, the file goes when its shop is deleted, and a file left
+     * behind still moves the next number past it. Invented names only.
+     */
+    @Test
+    fun `each business keeps its own words, deleted with it`() {
+        val home = Files.createTempDirectory("rk-biz-words").toFile()
+        try {
+            val b = Businesses(home)
+            assertEquals(java.io.File(home, "aliases_b1.txt"), b.aliasFile(1))
+            assertEquals(java.io.File(home, "aliases_b2.txt"), b.aliasFile(2))
+            assertEquals(2L, b.create("Shop Two").id)
+            val names = listOf(com.innovation313.roshankhata.data.Hudhud.Name(7L, "Kamran Ali"))
+            val safe = com.innovation313.roshankhata.data.HudhudAliasGate.Verdict(true, 0, 0, null)
+            val two = DeskAliases.store(b, 2)
+            val r = two.confirm(com.innovation313.roshankhata.data.AliasKind.PARTY, 7L, "Pappu", 1L, names) { _, _ -> safe }
+            assertTrue(r.toString(), r is com.innovation313.roshankhata.data.AliasBook.Result.Added)
+            assertTrue(b.aliasFile(2).isFile)
+            assertTrue("another shop reads none", DeskAliases.store(b, 1).all().isEmpty())
+            assertEquals(1, DeskAliases.store(b, 2).all().size)
+            b.delete(2)
+            assertFalse("deleted with its shop", b.aliasFile(2).exists())
+            java.io.File(home, "aliases_b9.txt").writeText("x")
+            assertEquals(9L, Businesses(home).leftoverMax())
+        } finally {
+            home.deleteRecursively()
+        }
+    }
+
     /** R26: party ids start at 1 in every book, so each business has its own folder of faces. */
     @Test
     fun `customer photos are kept per business`() {

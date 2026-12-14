@@ -1299,6 +1299,23 @@
     <string name="hudhud_alias_refused">Tidak bisa mengingat “%1$s”: itu kata sehari-hari, atau nama yang sudah ada di buku.</string>
     <string name="hudhud_alias_reconfirm">Apakah “%1$s” masih %2$s?</string>
     <string name="hudhud_alias_taken_as">“%1$s” dipahami sebagai %2$s</string>
+    <string name="hudhud_alias_failed">“%1$s” belum bisa disimpan. Coba lagi.</string>
+    <string name="hudhud_alias_full">Batasnya %1$s kata. Hapus satu dari daftar untuk menambah yang lain.</string>
+    <string name="hudhud_alias_clash">“%1$s” sudah berarti %2$s. Hapus dulu dari daftar.</string>
+    <string name="hudhud_alias_yes">Ya</string>
+    <string name="hudhud_alias_no">Tidak</string>
+    <string name="alias_list_title">Kata-kata toko Anda</string>
+    <string name="alias_list_note">Kata yang Anda pastikan untuk seorang pelanggan. Kata ini hanya menyebut siapa yang dimaksud, tidak pernah jumlah uang. Kata yang tidak dipakai enam bulan ditanyakan lagi sebelum dipakai.</string>
+    <string name="alias_list_empty">Belum ada kata. Jika satu nama cocok untuk dua pelanggan dan Anda memilih satu, Anda ditanya apakah kata itu diingat.</string>
+    <string name="alias_list_count">%1$s dari %2$s kata</string>
+    <string name="alias_state_ask_again">Ditanyakan lagi sebelum dipakai</string>
+    <string name="alias_state_gone">Pelanggan ini sudah tidak ada di buku</string>
+    <string name="alias_delete_title">Hapus kata ini?</string>
+    <string name="alias_deleted">Kata dihapus.</string>
+    <string name="alias_delete_failed">Kata tidak dapat dihapus. Coba lagi.</string>
+    <string name="alias_clear_title">Hapus semua kata?</string>
+    <string name="alias_clear_body">Setiap kata di daftar ini dilupakan. Pelanggan dan catatan Anda tetap seperti semula.</string>
+    <string name="alias_cleared">Semua kata dihapus.</string>
     <string name="hudhud_you_asked">Anda bertanya: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">Penjualan kemarin</string>

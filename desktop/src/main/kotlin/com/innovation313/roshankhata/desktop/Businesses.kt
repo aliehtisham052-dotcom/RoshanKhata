@@ -67,6 +67,13 @@ class Businesses(private val home: File) {
     fun dbFile(id: Long) = File(home, if (id == 1L) "khata.db" else "khata_b$id.db")
     fun settingsFile(id: Long) = File(home, if (id == 1L) "shop.properties" else "shop_b$id.properties")
 
+    /**
+     * The shop's own confirmed words (plan 15.5, wired 14 Dec 2026; FileAliasStorage, AliasBook.encode's text): one small file per
+     * business beside its settings, named as the reminders are ("_b<id>" for every business, Business 1 included), so no two shops
+     * ever share one and the leftover and delete rules below find it by its number. Never leaves this computer.
+     */
+    fun aliasFile(id: Long) = File(home, "aliases_b$id.txt")
+
     /** Every business, Business 1 first; Business 1 is always there. */
     fun list(): List<Business> {
         val ids = (props.getProperty(KEY_IDS)?.split(',')?.mapNotNull { it.trim().toLongOrNull() } ?: emptyList())
@@ -109,7 +116,7 @@ class Businesses(private val home: File) {
      * business before KEY_HIGHEST was kept still has that shop's copies, pictures or settings lying there.
      */
     fun leftoverMax(): Long {
-        val top = Regex("""^(?:khata_b(\d+)\.db.*|shop_b(\d+)\.properties.*|card_b(\d+)\.properties.*|poster_b(\d+)\.properties.*|party_photos_b(\d+)|entry_signatures_b(\d+)|reminders_b(\d+)\.properties.*)$""")
+        val top = Regex("""^(?:khata_b(\d+)\.db.*|shop_b(\d+)\.properties.*|card_b(\d+)\.properties.*|poster_b(\d+)\.properties.*|party_photos_b(\d+)|entry_signatures_b(\d+)|reminders_b(\d+)\.properties.*|aliases_b(\d+)\.txt.*)$""")
         val inHome = home.listFiles()?.mapNotNull { f -> top.find(f.name)?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() }?.toLongOrNull() }.orEmpty()
         val folder = Regex("""^b(\d+)$""")
         val inDirs = listOf("daily", "profile").flatMap { d ->
@@ -172,7 +179,8 @@ class Businesses(private val home: File) {
         val sameName = { f: File -> f.name.startsWith(db.name + ".corrupt-") || f.name.startsWith(db.name + ".recovering") }
         home.listFiles()?.filter(sameName)?.forEach { it.delete() }
         listOf(settingsFile(id), File(settingsFile(id).path + ".tmp"), File(home, "card_b$id.properties"), File(home, "poster_b$id.properties"),
-            File(home, "reminders_b$id.properties"), File(home, "reminders_b$id.properties.tmp"))
+            File(home, "reminders_b$id.properties"), File(home, "reminders_b$id.properties.tmp"),
+            aliasFile(id), File(aliasFile(id).path + ".tmp"))
             .forEach { it.delete() }
         listOf(DailyCopies.dir(home, id), File(home, "profile/b$id"), Photos.partyDir(home, id), EntrySignatures.dir(home, id)).forEach { it.deleteRecursively() }
         // The highest id stays remembered, so this one is never given out again.

@@ -41,6 +41,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.innovation313.roshankhata.PartyDetailActivity
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.data.BalancePrivacy
 import com.innovation313.roshankhata.data.Hudhud
 import com.innovation313.roshankhata.data.HudhudBook
@@ -184,6 +185,14 @@ object HudhudSheet {
         val tvCheck: TextView = view.findViewById(R.id.tvHudCheck)
         val btnRight: View = view.findViewById(R.id.btnHudRight)
         val btnWrong: View = view.findViewById(R.id.btnHudWrong)
+        /** "'X' taken as NAME" under an answer a shop's word named the man in (plan 15.5, P155-1). */
+        val tvAlias: TextView = view.findViewById(R.id.tvHudAlias)
+        /** The shop's-words question under an answer: the offer after a which-man tap, or "is 'X' still NAME?" (M1-04). */
+        val aliasRow: View = view.findViewById(R.id.hudAliasRow)
+        val tvAliasAsk: TextView = view.findViewById(R.id.tvHudAliasAsk)
+        val aliasButtons: View = view.findViewById(R.id.hudAliasButtons)
+        val btnAliasYes: View = view.findViewById(R.id.btnHudAliasYes)
+        val btnAliasNo: View = view.findViewById(R.id.btnHudAliasNo)
         val chips: LinearLayout = view.findViewById(R.id.hudChips)
         val etAsk: EditText = view.findViewById(R.id.etHudAsk)
         val btnMic: ImageButton = view.findViewById(R.id.btnHudMic)
@@ -374,6 +383,17 @@ object HudhudSheet {
             // Not allowed to see staff is an empty list by the gate's rule; a read that FAILED is no such thing and goes up.
             if (HudhudGate.staff()) dao.staffCardsOnce().filter { it.isActive }.map { Hudhud.Name(it.id, it.name) } else emptyList()
         }
+
+        /**
+         * The open shop's own words (plan 15.5, wired 14 Dec 2026): read, used and changed only off the main thread (its prefs, its
+         * lock, and the golden set's seconds on a yes). Made here without touching the disk; the shop is looked up at each read.
+         */
+        val aliasStore: com.innovation313.roshankhata.data.AliasStore = com.innovation313.roshankhata.data.AliasPrefs.store(host.applicationContext)
+        val aliasWords: com.innovation313.roshankhata.words.Words by lazy { com.innovation313.roshankhata.data.AndroidWords(host) }
+        /** A which-man row just tapped: the question and the man, picked up by the answer that tap starts ([answer]). */
+        var tappedMan: Pair<Hudhud.Ask, Long>? = null
+        /** The question on show in the alias row, or null. */
+        var aliasCard: com.innovation313.roshankhata.data.HudhudAliasRead.Card? = null
 
         /** After a failed answer: the three reads again, so the next question meets the book as it is, not the failure. */
         private fun rereadBook() {
@@ -847,8 +867,10 @@ object HudhudSheet {
             val language = Locale.getDefault().toLanguageTag()
             val input = if (spoken) CheckLog.Input.VOICE else CheckLog.Input.TYPED
             val state = talkNow()
+            // Run by [answer] on Dispatchers.Default: the shop's words are read from the disk there, never on the main thread.
             answer(candidates.first(), spoken, input) { names, products, staff ->
-                com.innovation313.roshankhata.data.HudhudDialogue.read(candidates, names, topics, language, products, staff, state)
+                val aliases = aliasStore.usable(System.currentTimeMillis(), names, products)
+                com.innovation313.roshankhata.data.HudhudAliasRead.read(candidates, names, topics, language, products, staff, state, aliases)
             }
         }
 
@@ -859,7 +881,7 @@ object HudhudSheet {
          */
         private fun chip(words: String, ask: Hudhud.Ask, input: CheckLog.Input? = CheckLog.Input.CHIP) {
             endConversation()
-            answer(words, spoken = false, input = input) { _, _, _ -> words to ask }
+            answer(words, spoken = false, input = input) { _, _, _ -> com.innovation313.roshankhata.data.HudhudAliasRead.Result(words, ask) }
         }
 
         /**
@@ -873,8 +895,11 @@ object HudhudSheet {
         /** [input]: how the question came in, for the check log ([offerCheck]); null when it is not known. */
         private fun answer(
             heardFirst: String, spoken: Boolean, input: CheckLog.Input?,
-            understand: (List<Hudhud.Name>, List<Hudhud.Name>, List<Hudhud.Name>) -> Pair<String, Hudhud.Ask>
+            understand: (List<Hudhud.Name>, List<Hudhud.Name>, List<Hudhud.Name>) -> com.innovation313.roshankhata.data.HudhudAliasRead.Result
         ) {
+            // A which-man row's tap is this answer's own; any other answer has none (a stale one is never carried to it).
+            val tap = tappedMan
+            tappedMan = null
             stopJob(LOST_NEW_QUESTION)
             if (ears.listening) {
                 ears.cancel(HudhudEars.CANCEL_NEW_QUESTION)
@@ -904,12 +929,28 @@ object HudhudSheet {
                     val names = known.map { Hudhud.Name(it.id, it.name, it.phone) }
                     val products = goods.await()
                     val staff = staffNames.await()
-                    val (heard, ask) = withContext(Dispatchers.Default) { understand(names, products, staff) }
+                    val read = withContext(Dispatchers.Default) { understand(names, products, staff) }
+                    val heard = read.heard
+                    val ask = read.ask
+                    // A shop's word that named the man, or put him first in a which-man question: marked used (at most one write a
+                    // day, AliasBook.touch) on the app's own scope, off the main thread; a lost mark only brings M1-04's question sooner.
+                    (read.taken ?: read.first)?.let { used ->
+                        val now = System.currentTimeMillis()
+                        com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) { aliasStore.touch(used.id, now) }
+                    }
                     // "Phir se batao", "samajh nahi aya": the last answer again, as it was (14 Nov 2026).
                     val again = (ask as? Hudhud.Ask.Voice)?.change == Hudhud.VoiceChange.AGAIN
                     val answer = lastReal.takeIf { again } ?: withContext(Dispatchers.IO) { HudhudBook.answer(ctx, dao, ask, known) }
                     val next = withContext(Dispatchers.Default) { chipsFor(heard, ask, answer, names, products) }
-                    Answered(heard, ask, answer, next)
+                    // The shop's-words question under it (the offer after a which-man tap, or M1-04's question for a word due): the
+                    // owner's alone (SETTINGS, as the notebook), never on a helper's read-only copy; read from the disk on IO.
+                    val card = withContext(Dispatchers.IO) {
+                        if (!mayTeachWords()) null
+                        else runCatching {
+                            com.innovation313.roshankhata.data.HudhudAliasRead.cardAfter(tap, heard, names, products, staff, aliasStore, System.currentTimeMillis())
+                        }.getOrNull()
+                    }
+                    Answered(heard, ask, answer, next, read.taken, card)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -938,6 +979,8 @@ object HudhudSheet {
                 // Words he could not place are said once; the microphone does not open again by itself after them.
                 lastNotUnderstood = result.ask == Hudhud.Ask.Unknown
                 show(result.answer, speak = true)
+                tvAlias.textOrGone(result.taken?.let { com.innovation313.roshankhata.data.HudhudAliasWords.takenAs(aliasWords, it, Format::isolate) })
+                showAliasCard(result.aliasCard)
                 offerCheck(result.heard, result.ask, result.answer, input)
                 // What the talk is about now, so "uska number?" or "aur kal?" carry on: a guess counts as what it was
                 // taken for; a list of names offered ("whose?") keeps the one before. A matter of faith or his own story
@@ -1011,8 +1054,74 @@ object HudhudSheet {
             com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) { runCatching { HudhudCheck.mark(app, row, right) } }
         }
 
-        /** A question answered: what was heard, what it was taken for, the answer, and the chips that follow it. */
-        private class Answered(val heard: String, val ask: Hudhud.Ask?, val answer: HudhudBook.Answer, val next: List<Hudhud.Ask>)
+        /**
+         * A question answered: what was heard, what it was taken for, the answer, and the chips that follow it; [taken], the shop's
+         * word that named the man; [aliasCard], the shop's-words question to show under it.
+         */
+        private class Answered(
+            val heard: String, val ask: Hudhud.Ask?, val answer: HudhudBook.Answer, val next: List<Hudhud.Ask>,
+            val taken: com.innovation313.roshankhata.data.Alias? = null,
+            val aliasCard: com.innovation313.roshankhata.data.HudhudAliasRead.Card? = null
+        )
+
+        /** Whether the shop's words may be taught or confirmed here: the owner (SETTINGS, owner-only), never a helper's read-only copy. */
+        @androidx.annotation.WorkerThread
+        private fun mayTeachWords(): Boolean =
+            !Access.locked && Access.can(Access.Permission.SETTINGS) && !com.innovation313.roshankhata.data.ViewerMode.isOn(ctx)
+
+        /** The alias row for [card], or hidden when none. */
+        private fun showAliasCard(card: com.innovation313.roshankhata.data.HudhudAliasRead.Card?) {
+            aliasCard = card
+            if (card == null) {
+                aliasRow.visibility = View.GONE
+                return
+            }
+            tvAliasAsk.text = com.innovation313.roshankhata.data.HudhudAliasRead.text(aliasWords, card, Format::isolate)
+            btnAliasYes.isEnabled = true
+            btnAliasNo.isEnabled = true
+            aliasButtons.visibility = View.VISIBLE
+            btnAliasYes.setOnClickListener { aliasYes(card) }
+            btnAliasNo.setOnClickListener { aliasNo(card) }
+            aliasRow.visibility = View.VISIBLE
+        }
+
+        /**
+         * Yes on the alias row. The offer's golden set takes seconds (P155-3): it runs on the app's own scope on Dispatchers.Default,
+         * so Back or a new question never cuts a save in half, and the main thread only waits for the answer by suspending. The quick
+         * gate (only the rows that say the word, after one full self-check per run) is the phone's until a phone measurement.
+         */
+        private fun aliasYes(card: com.innovation313.roshankhata.data.HudhudAliasRead.Card) {
+            if (aliasCard !== card) return
+            btnAliasYes.isEnabled = false
+            btnAliasNo.isEnabled = false
+            // The owner's session may have ended while the row stood open (Access.expireIfIdle): nothing is written then.
+            if (Access.locked || !Access.can(Access.Permission.SETTINGS)) {
+                showAliasCard(null)
+                return
+            }
+            val store = aliasStore
+            val work = com.innovation313.roshankhata.data.AppScope.async(Dispatchers.Default) {
+                com.innovation313.roshankhata.data.HudhudAliasRead.yes(
+                    store, card, System.currentTimeMillis(), com.innovation313.roshankhata.data.HudhudAliasGate::quick
+                )
+            }
+            host.lifecycleScope.launch {
+                val r = work.await()
+                if (closed || aliasCard !== card) return@launch
+                tvAliasAsk.text = com.innovation313.roshankhata.data.HudhudAliasRead.yesText(aliasWords, card, r, Format::isolate)
+                aliasButtons.visibility = View.GONE
+            }
+        }
+
+        /** No on the alias row: an offer keeps nothing; "is 'X' still NAME?" answered no deletes the word (off the main thread). */
+        private fun aliasNo(card: com.innovation313.roshankhata.data.HudhudAliasRead.Card) {
+            if (aliasCard !== card) return
+            showAliasCard(null)
+            if (card is com.innovation313.roshankhata.data.HudhudAliasRead.Card.Again && !Access.locked) {
+                val store = aliasStore
+                com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) { com.innovation313.roshankhata.data.HudhudAliasRead.no(store, card) }
+            }
+        }
 
         /**
          * The chips under an answer (13 Nov 2026, the owner: "kehne wala jo keyword de raha hai, us hisaab se suggestion
@@ -1067,6 +1176,9 @@ object HudhudSheet {
             if (a.voice == null) lastReal = a
             // A check row belongs to the answer it was offered under; any other card shows none (offerCheck brings it back).
             checkRow.visibility = View.GONE
+            // So do the shop's-words line and question ([answer] brings them back for its own card).
+            tvAlias.visibility = View.GONE
+            showAliasCard(null)
             last = a
             tvTook.textOrGone(a.tookAs)
             tvLabel.textOrGone(a.label)
@@ -1085,7 +1197,12 @@ object HudhudSheet {
                     val amount = r.amount
                     val rowAsk = r.ask
                     when {
-                        rowAsk != null -> chip(r.name, rowAsk)
+                        rowAsk != null -> {
+                            // A man tapped in a which-man question (BC-930): the answer it starts may offer to remember the word.
+                            val asked = shownAsk
+                            tappedMan = if (asked is Hudhud.Ask.DidYouMean && asked.unsure == Hudhud.Unsure.PERSON && r.partyId in asked.men) asked to r.partyId else null
+                            chip(r.name, rowAsk)
+                        }
                         screen != null -> {
                             sheet.dismiss()
                             host.startActivity(Intent(host, screen))

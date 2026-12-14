@@ -1321,6 +1321,23 @@
     <string name="hudhud_alias_refused">“%1$s” মনে রাখতে পারছি না: এটি সাধারণ শব্দ, বা খাতায় আগে থেকেই একটি নাম আছে।</string>
     <string name="hudhud_alias_reconfirm">“%1$s” কি এখনও %2$s?</string>
     <string name="hudhud_alias_taken_as">“%1$s”-কে %2$s ধরে নিয়েছি</string>
+    <string name="hudhud_alias_failed">“%1$s” এখন সংরক্ষণ করা গেল না। আবার চেষ্টা করুন।</string>
+    <string name="hudhud_alias_full">সীমা %1$sটি শব্দ। নতুন শব্দ রাখতে তালিকা থেকে একটি মুছুন।</string>
+    <string name="hudhud_alias_clash">“%1$s” আগে থেকেই %2$s-এর জন্য। আগে তালিকা থেকে সেটি মুছুন।</string>
+    <string name="hudhud_alias_yes">হ্যাঁ</string>
+    <string name="hudhud_alias_no">না</string>
+    <string name="alias_list_title">আপনার দোকানের শব্দ</string>
+    <string name="alias_list_note">যে শব্দগুলো আপনি কোনো গ্রাহকের জন্য নিশ্চিত করেছেন। এগুলো শুধু বলে কাকে বোঝানো হয়েছে, টাকার পরিমাণ কখনো নয়। যে শব্দ ছয় মাস ব্যবহার হয়নি, ব্যবহারের আগে আবার জিজ্ঞেস করা হয়।</string>
+    <string name="alias_list_empty">এখনো কোনো শব্দ নেই। একটি নাম দুজন গ্রাহকের সাথে মিললে এবং আপনি একজনকে বেছে নিলে, শব্দটি মনে রাখা হবে কিনা জিজ্ঞেস করা হয়।</string>
+    <string name="alias_list_count">%2$sটির মধ্যে %1$sটি শব্দ</string>
+    <string name="alias_state_ask_again">ব্যবহারের আগে আবার জিজ্ঞেস করা হবে</string>
+    <string name="alias_state_gone">এই গ্রাহক আর খাতায় নেই</string>
+    <string name="alias_delete_title">এই শব্দটি মুছবেন?</string>
+    <string name="alias_deleted">শব্দ মুছে ফেলা হয়েছে।</string>
+    <string name="alias_delete_failed">শব্দটি মোছা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="alias_clear_title">সব শব্দ মুছবেন?</string>
+    <string name="alias_clear_body">এই তালিকার প্রতিটি শব্দ ভুলে যাওয়া হবে। আপনার গ্রাহক ও এন্ট্রি যেমন আছে তেমনই থাকবে।</string>
+    <string name="alias_cleared">সব শব্দ মুছে ফেলা হয়েছে।</string>
     <string name="hudhud_you_asked">আপনি জিজ্ঞেস করেছেন: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">গতকালের বিক্রি</string>

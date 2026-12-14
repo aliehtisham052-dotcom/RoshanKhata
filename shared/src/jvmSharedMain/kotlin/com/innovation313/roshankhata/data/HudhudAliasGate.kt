@@ -42,6 +42,24 @@ object HudhudAliasGate {
         return Verdict(changed == 0, checked, changed, example)
     }
 
+    /** [selfCheck] came back empty once in this run of the app ([quick]); never set back, never set by a failed check. */
+    @Volatile
+    private var sound = false
+
+    /**
+     * [check] in its quick mode, kept to [full]'s precondition (wired 14 Dec 2026 for the phone, P155-3 pending a phone measurement):
+     * the first call of a run of the app reads the whole set with no alias ([selfCheck]); once that reads as kept, only the rows
+     * that say the word are read. An engine whose set does not read as kept (a model not loaded) is checked in full every time, so
+     * it refuses rather than passes. Seconds the first time: never on a screen's own thread.
+     */
+    fun quick(said: String, kind: AliasKind): Verdict {
+        if (!sound) {
+            if (selfCheck().isNotEmpty()) return check(said, kind, full = true)
+            sound = true
+        }
+        return check(said, kind, full = false)
+    }
+
     /** The golden set read with no alias: the rows that do not read as kept (none on a sound engine with its model loaded). */
     fun selfCheck(): List<String> = HudhudGolden.rows.filter { (sentence, kept) ->
         val got = try {

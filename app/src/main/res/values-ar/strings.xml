@@ -1369,6 +1369,23 @@
     <string name="hudhud_alias_refused">لا أستطيع تذكّر «%1$s»: هي كلمة عادية، أو اسم موجود في الدفتر.</string>
     <string name="hudhud_alias_reconfirm">هل ما زال «%1$s» يعني %2$s؟</string>
     <string name="hudhud_alias_taken_as">فهمتُ «%1$s» على أنه %2$s</string>
+    <string name="hudhud_alias_failed">تعذّر حفظ «%1$s» الآن. حاول مرة أخرى.</string>
+    <string name="hudhud_alias_full">الحدّ %1$s كلمة. احذف واحدة من القائمة لإضافة أخرى.</string>
+    <string name="hudhud_alias_clash">«%1$s» تعني %2$s من قبل. احذفها من القائمة أولًا.</string>
+    <string name="hudhud_alias_yes">نعم</string>
+    <string name="hudhud_alias_no">لا</string>
+    <string name="alias_list_title">كلمات متجرك</string>
+    <string name="alias_list_note">كلمات أكّدتها لعميل. تقول فقط من المقصود، ولا تقول مبلغًا أبدًا. الكلمة التي لم تُستعمل ستة أشهر يُسأل عنها مرة أخرى قبل استعمالها.</string>
+    <string name="alias_list_empty">لا كلمات بعد. عندما ينطبق اسم على عميلين وتختار أحدهما، تُسأل هل تُحفظ الكلمة.</string>
+    <string name="alias_list_count">%1$s من %2$s كلمة</string>
+    <string name="alias_state_ask_again">يُسأل عنها مرة أخرى قبل استعمالها</string>
+    <string name="alias_state_gone">هذا العميل لم يعد في الدفتر</string>
+    <string name="alias_delete_title">حذف هذه الكلمة؟</string>
+    <string name="alias_deleted">حُذفت الكلمة.</string>
+    <string name="alias_delete_failed">تعذّر حذف الكلمة. حاول مرة أخرى.</string>
+    <string name="alias_clear_title">حذف كل الكلمات؟</string>
+    <string name="alias_clear_body">تُنسى كل كلمة في هذه القائمة. يبقى عملاؤك وقيودك كما هي.</string>
+    <string name="alias_cleared">حُذفت كل الكلمات.</string>
     <string name="hudhud_you_asked">سألت: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">مبيعات أمس</string>

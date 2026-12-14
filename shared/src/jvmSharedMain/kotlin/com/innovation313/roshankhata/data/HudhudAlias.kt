@@ -310,11 +310,29 @@ class AliasStore(private val storage: AliasStorage, private val lock: Any = Any(
     fun due(now: Long, names: List<Hudhud.Name>, goods: List<Hudhud.Name> = emptyList()): List<Pair<Alias, AliasBook.State>> =
         synchronized(lock) { try { AliasBook.due(load(), now, names, goods) } catch (e: Exception) { emptyList() } }
 
-    /** The owner said yes to "[said] = this row": kept, or why not. Reads the golden set: never on a screen's own thread. */
+    /**
+     * The owner said yes to "[said] = this row": kept, or why not. Reads the golden set ([gate]: the full set unless the caller
+     * names [HudhudAliasGate.quick]): never on a screen's own thread.
+     *
+     * The golden set takes seconds, so it is read OUTSIDE the lock (14 Dec 2026, wiring P155-1): a question asked meanwhile reads
+     * the list at once instead of waiting for it. The list's own rules are asked first under the lock with the gate's yes assumed
+     * (an everyday word, a book name, a full list is refused without reading the set at all); then the set is read; then the
+     * whole add runs again under the lock on the list as it is by then, with that verdict (the gate depends only on the words and
+     * the kind, never on the list).
+     */
     fun confirm(
         kind: AliasKind, targetId: Long, said: String, now: Long,
-        names: List<Hudhud.Name>, goods: List<Hudhud.Name> = emptyList(), staff: List<Hudhud.Name> = emptyList()
-    ): AliasBook.Result = change { AliasBook.add(it, kind, targetId, said, now, names, goods, staff) }
+        names: List<Hudhud.Name>, goods: List<Hudhud.Name> = emptyList(), staff: List<Hudhud.Name> = emptyList(),
+        gate: (String, AliasKind) -> HudhudAliasGate.Verdict = { s, k -> HudhudAliasGate.check(s, k) }
+    ): AliasBook.Result {
+        val assumed = HudhudAliasGate.Verdict(true, 0, 0, null)
+        val first = synchronized(lock) {
+            try { AliasBook.add(load(), kind, targetId, said, now, names, goods, staff) { _, _ -> assumed }.second } catch (e: Exception) { AliasBook.Result.Failed }
+        }
+        if (first !is AliasBook.Result.Added && first !is AliasBook.Result.Reconfirmed) return first
+        val verdict = try { gate(AliasBook.normalise(HudhudNotebook.clean(said)), kind) } catch (e: Exception) { return AliasBook.Result.Failed }
+        return change { AliasBook.add(it, kind, targetId, said, now, names, goods, staff) { _, _ -> verdict } }
+    }
 
     /** The owner said yes again to alias [id] (M1-04). */
     fun reconfirm(
@@ -634,9 +652,15 @@ object HudhudAliasWords {
     fun offer(w: Words, o: HudhudAlias.Offer, isolate: (String) -> String = { it }): String =
         w.text(W.hudhud_alias_offer, isolate(o.said), isolate(o.targetName))
 
-    /** What the card says after the owner's yes: kept, asked again and kept, or why not. */
+    /**
+     * What the card says after the owner's yes: kept, asked again and kept, or why not. A list that could not be written, a full
+     * list and words that already stand for another row say so (14 Dec 2026): "an everyday word" was said for all three.
+     */
     fun result(w: Words, said: String, targetName: String, r: AliasBook.Result, isolate: (String) -> String = { it }): String = when (r) {
         is AliasBook.Result.Added, is AliasBook.Result.Reconfirmed -> w.text(W.hudhud_alias_saved, isolate(said), isolate(targetName))
+        is AliasBook.Result.Failed -> w.text(W.hudhud_alias_failed, isolate(said))
+        is AliasBook.Result.Full -> w.text(W.hudhud_alias_full, AliasBook.MAX_ALIASES.toString())
+        is AliasBook.Result.Clash -> w.text(W.hudhud_alias_clash, isolate(said), isolate(r.other.targetName))
         else -> w.text(W.hudhud_alias_refused, isolate(said))
     }
 
@@ -647,4 +671,143 @@ object HudhudAliasWords {
     /** The line under an answer an alias resolved ([HudhudAlias.used]): "'X' taken as name" — he always sees whom it was read as. */
     fun takenAs(w: Words, a: Alias, isolate: (String) -> String = { it }): String =
         w.text(W.hudhud_alias_taken_as, isolate(a.shown), isolate(a.targetName))
+}
+
+/**
+ * How the assistant screens (the phone's sheet, the computer's panel) read a sentence with the shop's confirmed words (plan
+ * section 15.5, P155-1, wired 14 Dec 2026): one rule for both, so the two cannot drift.
+ *
+ * The owner's P155-2 (may a confirmed word skip the which-man question?) is NOT decided, so BC-930 stands unchanged: two or more
+ * men the words fit are always asked, and nothing is drafted until he taps one. Until his yes:
+ *  - an alias is TAKEN ([Result.taken]) only where it chose nobody: the words are not the book's ([HudhudAlias.Mode.NAMED]) and the
+ *    row's own name said in their place reads to exactly the same thing (the alias put one man's name in; the reading itself
+ *    narrowed to him). Twins of one full name: the plain reading.
+ *  - where the alias would choose among men the reading held ([HudhudAlias.Mode.CHOSEN], "Saleem" with a Saleem Raza and a Saleem
+ *    Butt), the which-man question is kept whole, with the confirmed man as its FIRST row ([Result.first]); any other choice
+ *    ("Saleem ka balance" listing both) keeps the plain reading.
+ * With no alias said, the plain reading, read once: a shop with no list reads exactly as before.
+ */
+object HudhudAliasRead {
+
+    /**
+     * What to answer: [heard] and [ask]. [taken]: the alias that named the man (the screen shows "'X' taken as NAME" and marks it
+     * used). [first]: the alias whose man was put first in a which-man question (marked used; the question is still asked).
+     */
+    class Result(val heard: String, val ask: Hudhud.Ask, val taken: Alias? = null, val first: Alias? = null)
+
+    /** [HudhudDialogue.read] of [candidates] in the talk [s], with [aliases] ([AliasStore.usable]) by the rule above. */
+    fun read(
+        candidates: List<String>, names: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String?,
+        goods: List<Hudhud.Name>, staff: List<Hudhud.Name>, s: HudhudDialogue.State, aliases: List<Alias>
+    ): Result {
+        val plain = HudhudDialogue.read(candidates, names, topics, language, goods, staff, s)
+        val kept = Result(plain.first, plain.second)
+        // The cheap look first: a sentence that says no alias pays for no second reading.
+        if (aliases.isEmpty() || candidates.none { HudhudAlias.said(it, aliases) }) return kept
+        val with = HudhudDialogue.read(candidates, names, topics, language, goods, staff, s, aliases)
+        // A turn of the talk (yes, no, "the other one") is answered without aliases: the same reading.
+        if (with == plain) return kept
+        val before = HudhudDialogue.before(candidates.first(), s)
+        val used = HudhudAlias.used(with.first, names, topics, language, goods, before, staff, aliases) ?: return kept
+        return when (used.mode) {
+            HudhudAlias.Mode.NAMED -> {
+                val asNamed = Hudhud.understand(used.readAs, names, topics, language, goods, before, staff)
+                if (asNamed == used.ask && with.second == used.ask) Result(with.first, with.second, taken = used.alias) else kept
+            }
+            HudhudAlias.Mode.CHOSEN ->
+                if (plain.first == with.first) firstIn(plain.second, used.alias.targetId)?.let { Result(plain.first, it, first = used.alias) } ?: kept
+                else kept
+        }
+    }
+
+    /** [a], a which-man question ([Hudhud.Unsure.PERSON]) whose men hold [man], with [man] first and the rest in their order; else null. */
+    internal fun firstIn(a: Hudhud.Ask, man: Long): Hudhud.Ask? {
+        val q = a as? Hudhud.Ask.DidYouMean ?: return null
+        if (q.unsure != Hudhud.Unsure.PERSON || q.men.size != q.options.size || q.men.distinct().size < 2) return null
+        val at = q.men.indexOf(man)
+        if (at < 0) return null
+        val order = listOf(at) + q.men.indices.filter { it != at }
+        return q.copy(options = order.map { q.options[it] }, men = order.map { q.men[it] })
+    }
+
+    /**
+     * M1-04's question for [heard]: the first alias it says that must be confirmed again before it is used (six months unused, its
+     * row renamed, or marked so), with the row's name as the book writes it NOW; null when none. A row gone from the book is not
+     * asked (only removing it is offered, on the list). [due]: [AliasStore.due]'s list.
+     */
+    fun askAgain(heard: String, due: List<Pair<Alias, AliasBook.State>>, names: List<Hudhud.Name>, goods: List<Hudhud.Name>): Pair<Alias, String>? {
+        for ((a, state) in due) {
+            if (state == AliasBook.State.ACTIVE || state == AliasBook.State.GONE) continue
+            val row = (if (a.kind == AliasKind.PARTY) names else goods).firstOrNull { it.id == a.targetId } ?: continue
+            // Marked unconfirmed by the sweep, it is still the owner's word: looked for as if confirmed, only to ask.
+            if (HudhudAlias.said(heard, listOf(a.copy(confirmed = true)))) return a to row.name
+        }
+        return null
+    }
+
+    /**
+     * The question of the alias row under an answer, the same on the phone and the computer: [Offer] after a which-man tap
+     * ("remember: 'X' = NAME?", plan 15.5 item 4) or [Again], M1-04's question for a word due ("is 'X' still NAME?"). [names],
+     * [goods], [staff]: the open book when it was asked, which the yes is checked against.
+     */
+    sealed class Card(val names: List<Hudhud.Name>, val goods: List<Hudhud.Name>, val staff: List<Hudhud.Name>) {
+        class Offer(val offer: HudhudAlias.Offer, names: List<Hudhud.Name>, goods: List<Hudhud.Name>, staff: List<Hudhud.Name>) : Card(names, goods, staff)
+        class Again(val alias: Alias, val nameNow: String, names: List<Hudhud.Name>, goods: List<Hudhud.Name>, staff: List<Hudhud.Name>) : Card(names, goods, staff)
+    }
+
+    /**
+     * The row's question after an answer, or null. [tap]: the which-man question and the man the owner tapped in it (the answer is
+     * that tap's); else [heard] is a sentence he asked, and a word of it that is due is asked about again. Reads [store] (the
+     * device's disk): never on a screen's own thread. Whether this person may teach the shop's words at all (the owner, not a
+     * helper's read-only copy) is the screen's to decide before calling.
+     */
+    fun cardAfter(
+        tap: Pair<Hudhud.Ask, Long>?, heard: String, names: List<Hudhud.Name>, goods: List<Hudhud.Name>, staff: List<Hudhud.Name>,
+        store: AliasStore, now: Long
+    ): Card? {
+        if (tap != null) {
+            val offer = HudhudAlias.offerAfterTap(tap.first, tap.second, names, goods, staff, store.all()) ?: return null
+            return Card.Offer(offer, names, goods, staff)
+        }
+        val (alias, nameNow) = askAgain(heard, store.due(now, names, goods), names, goods) ?: return null
+        return Card.Again(alias, nameNow, names, goods, staff)
+    }
+
+    /** The row's words for [card]. */
+    fun text(w: Words, card: Card, isolate: (String) -> String = { it }): String = when (card) {
+        is Card.Offer -> HudhudAliasWords.offer(w, card.offer, isolate)
+        is Card.Again -> HudhudAliasWords.reconfirm(w, card.alias, card.nameNow, isolate)
+    }
+
+    /**
+     * The owner tapped yes on [card]: the offer kept through [gate] (the golden set: seconds), or the word confirmed again. Never on
+     * a screen's own thread; never throws.
+     */
+    fun yes(
+        store: AliasStore, card: Card, now: Long,
+        gate: (String, AliasKind) -> HudhudAliasGate.Verdict = { s, k -> HudhudAliasGate.check(s, k) }
+    ): AliasBook.Result = try {
+        when (card) {
+            is Card.Offer -> store.confirm(card.offer.kind, card.offer.targetId, card.offer.said, now, card.names, card.goods, card.staff, gate)
+            is Card.Again -> store.reconfirm(card.alias.id, now, card.names, card.goods, card.staff)
+        }
+    } catch (e: Exception) {
+        AliasBook.Result.Failed
+    }
+
+    /** The row's words after the yes: kept, or why not. */
+    fun yesText(w: Words, card: Card, r: AliasBook.Result, isolate: (String) -> String = { it }): String = when (card) {
+        is Card.Offer -> HudhudAliasWords.result(w, card.offer.said, card.offer.targetName, r, isolate)
+        is Card.Again -> HudhudAliasWords.result(w, card.alias.shown, card.nameNow, r, isolate)
+    }
+
+    /**
+     * The owner tapped no on [card]. An offer: nothing is kept (nothing was). M1-04's question answered no: the word no longer means
+     * that row, so it is deleted (else it would be asked again at every use); true when the list changed. Never on a screen's own
+     * thread.
+     */
+    fun no(store: AliasStore, card: Card): Boolean = when (card) {
+        is Card.Offer -> false
+        is Card.Again -> store.delete(card.alias.id)
+    }
 }

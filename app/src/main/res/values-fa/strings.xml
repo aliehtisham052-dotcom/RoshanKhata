@@ -1309,6 +1309,23 @@
     <string name="hudhud_alias_refused">نمی‌توانم «%1$s» را به خاطر بسپارم: یک واژهٔ معمولی است، یا نامی که در دفتر هست.</string>
     <string name="hudhud_alias_reconfirm">آیا «%1$s» هنوز %2$s است؟</string>
     <string name="hudhud_alias_taken_as">«%1$s» را %2$s برداشت کردم</string>
+    <string name="hudhud_alias_failed">اکنون نتوانستم «%1$s» را ذخیره کنم. دوباره تلاش کنید.</string>
+    <string name="hudhud_alias_full">حداکثر %1$s واژه. برای افزودن واژهٔ تازه، یکی را از فهرست پاک کنید.</string>
+    <string name="hudhud_alias_clash">«%1$s» پیش‌تر برای %2$s است. نخست آن را از فهرست پاک کنید.</string>
+    <string name="hudhud_alias_yes">بله</string>
+    <string name="hudhud_alias_no">نه</string>
+    <string name="alias_list_title">واژه‌های فروشگاه شما</string>
+    <string name="alias_list_note">واژه‌هایی که برای یک مشتری تأیید کرده‌اید. فقط می‌گویند منظور کیست، هرگز مبلغ را نه. واژه‌ای که شش ماه به کار نرفته، پیش از به‌کارگیری دوباره پرسیده می‌شود.</string>
+    <string name="alias_list_empty">هنوز واژه‌ای نیست. وقتی یک نام به دو مشتری بخورد و شما یکی را برگزینید، پرسیده می‌شود که واژه به خاطر سپرده شود یا نه.</string>
+    <string name="alias_list_count">%1$s از %2$s واژه</string>
+    <string name="alias_state_ask_again">پیش از به‌کارگیری دوباره پرسیده می‌شود</string>
+    <string name="alias_state_gone">این مشتری دیگر در دفتر نیست</string>
+    <string name="alias_delete_title">این واژه پاک شود؟</string>
+    <string name="alias_deleted">واژه پاک شد.</string>
+    <string name="alias_delete_failed">واژه پاک نشد. دوباره تلاش کنید.</string>
+    <string name="alias_clear_title">همهٔ واژه‌ها پاک شوند؟</string>
+    <string name="alias_clear_body">همهٔ واژه‌های این فهرست فراموش می‌شوند. مشتریان و ثبت‌های شما همان‌گونه می‌مانند.</string>
+    <string name="alias_cleared">همهٔ واژه‌ها پاک شدند.</string>
     <string name="hudhud_you_asked">پرسیدید: «%1$s»</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">فروش دیروز</string>

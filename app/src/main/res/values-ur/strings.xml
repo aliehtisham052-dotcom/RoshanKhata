@@ -1281,6 +1281,23 @@
     <string name="hudhud_alias_refused">“%1$s” یاد نہیں رکھ سکتا: یہ عام لفظ ہے، یا کھاتے میں پہلے سے ایک نام ہے۔</string>
     <string name="hudhud_alias_reconfirm">کیا “%1$s” اب بھی %2$s ہے؟</string>
     <string name="hudhud_alias_taken_as">“%1$s” کو %2$s سمجھا</string>
+    <string name="hudhud_alias_failed">“%1$s” ابھی محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="hudhud_alias_full">%1$s الفاظ حد ہے۔ نیا لفظ رکھنے کے لیے فہرست سے ایک حذف کریں۔</string>
+    <string name="hudhud_alias_clash">“%1$s” پہلے سے %2$s کے لیے ہے۔ پہلے اسے فہرست سے حذف کریں۔</string>
+    <string name="hudhud_alias_yes">ہاں</string>
+    <string name="hudhud_alias_no">نہیں</string>
+    <string name="alias_list_title">آپ کی دکان کے الفاظ</string>
+    <string name="alias_list_note">وہ الفاظ جو آپ نے کسی گاہک کے لیے پکے کیے۔ یہ صرف بتاتے ہیں کہ کون مراد ہے، رقم کبھی نہیں۔ جو لفظ چھ مہینے استعمال نہ ہو، اس سے پہلے دوبارہ پوچھا جاتا ہے۔</string>
+    <string name="alias_list_empty">ابھی کوئی لفظ نہیں۔ جب ایک نام دو گاہکوں پر آئے اور آپ ایک چنیں، تو پوچھا جاتا ہے کہ لفظ یاد رکھنا ہے یا نہیں۔</string>
+    <string name="alias_list_count">%2$s میں سے %1$s الفاظ</string>
+    <string name="alias_state_ask_again">استعمال سے پہلے دوبارہ پوچھا جائے گا</string>
+    <string name="alias_state_gone">یہ گاہک اب کھاتے میں نہیں</string>
+    <string name="alias_delete_title">یہ لفظ حذف کریں؟</string>
+    <string name="alias_deleted">لفظ حذف ہو گیا۔</string>
+    <string name="alias_delete_failed">لفظ حذف نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="alias_clear_title">سارے الفاظ حذف کریں؟</string>
+    <string name="alias_clear_body">اس فہرست کا ہر لفظ بھلا دیا جائے گا۔ آپ کے گاہک اور اندراجات ویسے ہی رہیں گے۔</string>
+    <string name="alias_cleared">سارے الفاظ حذف ہو گئے۔</string>
     <string name="hudhud_you_asked">آپ نے پوچھا: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">کل کی بکری</string>

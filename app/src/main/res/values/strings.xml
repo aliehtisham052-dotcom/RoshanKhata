@@ -1324,6 +1324,23 @@
     <string name="hudhud_alias_refused">I can\'t remember “%1$s”: it is an everyday word, or a name already in your book.</string>
     <string name="hudhud_alias_reconfirm">Is “%1$s” still %2$s?</string>
     <string name="hudhud_alias_taken_as">“%1$s” taken as %2$s</string>
+    <string name="hudhud_alias_failed">I could not save “%1$s” right now. Please try again.</string>
+    <string name="hudhud_alias_full">%1$s words is the limit. Delete one from the list to add another.</string>
+    <string name="hudhud_alias_clash">“%1$s” already stands for %2$s. Delete it from the list first.</string>
+    <string name="hudhud_alias_yes">Yes</string>
+    <string name="hudhud_alias_no">No</string>
+    <string name="alias_list_title">Your shop\'s words</string>
+    <string name="alias_list_note">Words you confirmed for a customer. They only say who is meant, never an amount. A word not used for six months is asked about again before it is used.</string>
+    <string name="alias_list_empty">No words yet. When a name fits two customers and you choose one, you are asked whether to remember the word.</string>
+    <string name="alias_list_count">%1$s of %2$s words</string>
+    <string name="alias_state_ask_again">Asked again before it is used</string>
+    <string name="alias_state_gone">This customer is no longer in the book</string>
+    <string name="alias_delete_title">Delete this word?</string>
+    <string name="alias_deleted">Word deleted.</string>
+    <string name="alias_delete_failed">The word could not be deleted. Please try again.</string>
+    <string name="alias_clear_title">Delete all words?</string>
+    <string name="alias_clear_body">Every word on this list is forgotten. Your customers and entries stay as they are.</string>
+    <string name="alias_cleared">All words deleted.</string>
     <string name="hudhud_you_asked">You asked: “%1$s”</string>
     <!-- Hudhud, Marhala 2 (12 Nov 2026): spans of days, entries, the Payment Radar, today and the morning greeting. -->
     <string name="hudhud_sales_yesterday">Yesterday\'s sale</string>

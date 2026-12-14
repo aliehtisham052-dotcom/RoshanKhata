@@ -15,6 +15,14 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.data.Access
+import com.innovation313.roshankhata.data.Alias
+import com.innovation313.roshankhata.data.AliasBook
+import com.innovation313.roshankhata.data.AliasKind
+import com.innovation313.roshankhata.data.AliasPrefs
+import com.innovation313.roshankhata.data.AliasStore
+import com.innovation313.roshankhata.data.AndroidWords
+import com.innovation313.roshankhata.data.Hudhud
+import com.innovation313.roshankhata.data.HudhudAliasWords
 import com.innovation313.roshankhata.data.HudhudNotebook
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.Note
@@ -23,6 +31,7 @@ import com.innovation313.roshankhata.data.NotebookStore
 import com.innovation313.roshankhata.data.ViewerMode
 import com.innovation313.roshankhata.data.get
 import com.innovation313.roshankhata.ui.AccessUi
+import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.ScreenInsets
 import com.innovation313.roshankhata.ui.TextFit
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +46,11 @@ import kotlinx.coroutines.withContext
  * The owner's alone: a cashier or a manager meets the owner's PIN first (SETTINGS is owner-only, Access.OWNER_ONLY), the way
  * BaseActivity's gate hides a settings screen; a read-only helper's phone does not open it. The notes are read and written off
  * the main thread. An open dialog (its text, kind and which note) and a delete question come back after a rotation.
+ *
+ * Under the notes, the shop's own words (plan 15.5, P155-4, 14 Dec 2026): each word the owner confirmed for a customer, with
+ * the row it stands for and whether it may be used now ([AliasBook.stateOf] against the open book); a tap deletes one, or
+ * confirms again one that is due (M1-04), and Clear all forgets them all. Read and changed only off the main thread; a question
+ * about a word is not brought back after a rotation (it is asked again by a tap).
  */
 class NotebookActivity : BaseActivity() {
 
@@ -57,6 +71,12 @@ class NotebookActivity : BaseActivity() {
     /** What a rebuilt screen must open again once the notes are read. */
     private var restoreState: Bundle? = null
 
+    /** The shop's own words, each with whether it may be used now, and the open book they were checked against (read on IO). */
+    private var words: AliasView = AliasView.NONE
+    /** The question open about one word, or Clear all's. */
+    private var aliasDialog: AlertDialog? = null
+    private var aliasBusy = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (isFinishing) return
@@ -76,6 +96,7 @@ class NotebookActivity : BaseActivity() {
         findViewById<View>(R.id.btnNotebookAdd).setOnClickListener {
             if (loaded && editor == null) openEditor(NEW, "", NoteKind.WORD)
         }
+        findViewById<View>(R.id.btnAliasClear).setOnClickListener { if (loaded) askClearWords() }
         reload()
     }
 
@@ -129,6 +150,9 @@ class NotebookActivity : BaseActivity() {
         editor?.dismiss()
         confirm?.setOnDismissListener(null)
         confirm?.dismiss()
+        aliasDialog?.setOnDismissListener(null)
+        aliasDialog?.dismiss()
+        aliasDialog = null
         editor = null
         confirm = null
         super.onDestroy()
@@ -139,10 +163,13 @@ class NotebookActivity : BaseActivity() {
         val app = applicationContext
         lifecycleScope.launch {
             val read = withContext(Dispatchers.IO) { NotebookStore.all(app) }
+            val kept = readWords(app)
             if (isFinishing || isDestroyed) return@launch
             notes = read
+            words = kept
             loaded = true
             render()
+            renderWords()
             restoreDialogs()
         }
     }
@@ -329,6 +356,126 @@ class NotebookActivity : BaseActivity() {
                 Toast.LENGTH_SHORT
             ).show()
             if (gone && editingId == id) editor?.dismiss()
+            reload()
+        }
+    }
+
+    /** The shop's own words as this screen shows them: each with its state, and the open book's names they were checked against. */
+    private class AliasView(
+        val rows: List<Pair<Alias, AliasBook.State>>, val names: List<Hudhud.Name>, val goods: List<Hudhud.Name>, val staff: List<Hudhud.Name>
+    ) {
+        /** The name the book writes for [a]'s row now, or null when the row is gone. */
+        fun nameNow(a: Alias): String? = (if (a.kind == AliasKind.PARTY) names else goods).firstOrNull { it.id == a.targetId }?.name
+
+        companion object { val NONE = AliasView(emptyList(), emptyList(), emptyList(), emptyList()) }
+    }
+
+    /**
+     * The open shop's words and the book's names (customers, products by every name, active staff), read on IO the way the
+     * assistant's sheet reads them, so a word's state here is the state it is used by. Nothing on a failed read.
+     */
+    private suspend fun readWords(app: android.content.Context): AliasView = withContext(Dispatchers.IO) {
+        runCatching {
+            val dao = KhataDatabase.get(app).khataDao()
+            val names = dao.partiesWithBalanceOnce().map { Hudhud.Name(it.id, it.name, it.phone) }
+            val goods = dao.productsOnce().flatMap { p ->
+                listOf(Hudhud.Name(p.id, p.name)) + com.innovation313.roshankhata.data.ProductFind.otherNamesOf(p.otherNames).map { Hudhud.Name(p.id, it) }
+            }
+            val staff = dao.staffCardsOnce().filter { it.isActive }.map { Hudhud.Name(it.id, it.name) }
+            val now = System.currentTimeMillis()
+            AliasView(AliasPrefs.store(app).all().map { it to AliasBook.stateOf(it, now, names, goods) }, names, goods, staff)
+        }.getOrDefault(AliasView.NONE)
+    }
+
+    private fun renderWords() {
+        val list = findViewById<LinearLayout>(R.id.aliasList)
+        list.removeAllViews()
+        val rows = words.rows
+        findViewById<TextView>(R.id.tvAliasEmpty).visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.btnAliasClear).visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
+        // Digits 0-9 in every language (the app's rule): Int.toString, never a localised format.
+        findViewById<TextView>(R.id.tvAliasCount).text =
+            getString(R.string.alias_list_count, rows.size.toString(), AliasBook.MAX_ALIASES.toString())
+        for ((a, state) in rows) {
+            val row = layoutInflater.inflate(R.layout.item_note, list, false)
+            row.findViewById<TextView>(R.id.tvNoteKind).text = a.shown
+            val name = words.nameNow(a) ?: a.targetName
+            row.findViewById<TextView>(R.id.tvNoteText).text = when (state) {
+                AliasBook.State.ACTIVE -> name
+                AliasBook.State.GONE -> name + "\n" + getString(R.string.alias_state_gone)
+                else -> name + "\n" + getString(R.string.alias_state_ask_again)
+            }
+            row.setOnClickListener { askWord(a, state) }
+            list.addView(row)
+        }
+        TextFit.relax(list)
+    }
+
+    /** A tap on a word: delete it, asked first; a word that is due is asked "is 'X' still NAME?" with Yes, Delete and Cancel. */
+    private fun askWord(a: Alias, state: AliasBook.State) {
+        if (aliasDialog != null || aliasBusy) return
+        val name = words.nameNow(a) ?: a.targetName
+        val builder = MaterialAlertDialogBuilder(this)
+        if (state != AliasBook.State.ACTIVE && state != AliasBook.State.GONE) {
+            builder.setTitle(R.string.alias_list_title)
+                .setMessage(HudhudAliasWords.reconfirm(AndroidWords(this), a, name, Format::isolate))
+                .setPositiveButton(R.string.hudhud_alias_yes) { _, _ -> confirmWord(a, name) }
+                .setNeutralButton(R.string.delete) { _, _ -> deleteWord(a.id) }
+                .setNegativeButton(R.string.cancel, null)
+        } else {
+            builder.setTitle(R.string.alias_delete_title)
+                .setMessage(Format.isolate(a.shown) + " = " + Format.isolate(name))
+                .setPositiveButton(R.string.delete) { _, _ -> deleteWord(a.id) }
+                .setNegativeButton(R.string.cancel, null)
+        }
+        showWordDialog(builder.create())
+    }
+
+    private fun askClearWords() {
+        if (aliasDialog != null || aliasBusy || words.rows.isEmpty()) return
+        showWordDialog(
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.alias_clear_title)
+                .setMessage(R.string.alias_clear_body)
+                .setPositiveButton(R.string.delete) { _, _ ->
+                    changeWords { store -> getString(if (store.clearAll()) R.string.alias_cleared else R.string.alias_delete_failed) }
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .create()
+        )
+    }
+
+    private fun showWordDialog(dialog: AlertDialog) {
+        dialog.setOnDismissListener { if (aliasDialog === dialog) aliasDialog = null }
+        aliasDialog = dialog
+        dialog.show()
+    }
+
+    private fun deleteWord(id: Long) =
+        changeWords { store -> getString(if (store.delete(id)) R.string.alias_deleted else R.string.alias_delete_failed) }
+
+    private fun confirmWord(a: Alias, name: String) {
+        val book = words
+        val w = AndroidWords(this)
+        changeWords { store ->
+            val r = store.reconfirm(a.id, System.currentTimeMillis(), book.names, book.goods, book.staff)
+            HudhudAliasWords.result(w, a.shown, name, r, Format::isolate)
+        }
+    }
+
+    /**
+     * A change to the shop's words made by [work] on IO (the list's prefs and lock), its line shown, then the screen read again.
+     * Nothing is written once the owner's session has ended (Access.expireIfIdle).
+     */
+    private fun changeWords(work: (AliasStore) -> String) {
+        if (Access.locked || aliasBusy) return
+        aliasBusy = true
+        val app = applicationContext
+        lifecycleScope.launch {
+            val line = withContext(Dispatchers.IO) { work(AliasPrefs.store(app)) }
+            aliasBusy = false
+            if (isFinishing || isDestroyed) return@launch
+            Toast.makeText(this@NotebookActivity, line, Toast.LENGTH_SHORT).show()
             reload()
         }
     }
