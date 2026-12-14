@@ -699,6 +699,97 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Shown on: Hudhud knowledge atom K205
 - Confidence: VERIFIED (golden: 18,000 / 80 is 225)
 
+<!-- F70-F78: Marhala 5B batch B4 (14 Dec 2026), domains G cheques, H instalments, F cashbook. Written from the schema and the screens; H had no formula before. -->
+### F70 Cheques pending: how many, received and given sums, how many due
+- Function: `data/KhataDao.kt::pendingChequesOnce`, `data/AnswerFacts.kt::cheques`
+- Reads: cheques(status,isReceived,amount,dueDate,isDeleted)
+- Window: all pending cheques, no window; due = dueDate before the end of today (calendar day)
+- Left out: cleared, bounced, cancelled; binned cheques. NOT left out: a pending cheque of a customer in the recycle bin, which the Cheques screen (observeCheques) hides (OPEN FAULT BC-1051)
+- Rounding: none; sums of the amounts as stored
+- Gate: count for every role; the two sums behind REPORTS
+- Shown on: Hudhud cheques card (AnswerFacts.kt cheques); Cheques screen pending tab: app ChequesActivity.kt, desktop ChequesPane.kt (both by observeCheques)
+- Confidence: VERIFIED 14 Dec 2026 (figure test); the bin difference is open, BC-1051
+
+### F71 Cheques by state: bounced, cleared, a party's cheques by status
+- Function: `data/KhataDao.kt::observeCheques`, `data/AnswerFacts.kt::chequesIn`, `data/AnswerRecordFacts.kt::cheques`, `data/AnswerRecordFacts.kt::chequeRows`
+- Reads: cheques(partyId,status,isReceived,amount,dueDate,chequeNumber,bankName,createdAt,settledAt,note,isDeleted); parties(isDeleted)
+- Window: all time, no window
+- Left out: binned cheques; a binned party's cheques (SQL join, as the Cheques screen); the picture (WITHHELD)
+- Rounding: none; sums of the amounts as stored
+- Gate: counts for every role; amounts and the note behind REPORTS
+- Shown on: Hudhud bounced / cleared card and a customer's cheques card; Cheques screen list: app ChequesActivity.kt, desktop ChequesPane.kt
+- Confidence: VERIFIED 14 Dec 2026 (figure test)
+
+### F72 A cheque cleared: one khata payment, once
+- Function: `data/KhataDao.kt::clearCheque`, `data/KhataDao.kt::settleCheque`
+- Reads: cheques(status,settledAt,ledgerEntryId,amount,isReceived,chequeNumber); transactions(partyId,amount,isGiven,paymentMethod,paymentRef)
+- Window: none: the moment it is cleared
+- Left out: a pending, bounced or cancelled cheque moves no balance; a cleared cheque is never cleared twice (only a pending one clears)
+- Rounding: none; the entry carries the cheque's amount as stored
+- Gate: EDIT_BOOK on the screens; Who did what row in the same transaction
+- Shown on: Cheques screen: app ChequesActivity.kt, desktop ChequesPane.kt; the party's balance and statement; never in the drawer (payment method cheque)
+- Confidence: VERIFIED 14 Dec 2026 (figure test)
+
+### F73 Plan progress: paid so far and what is left
+- Function: `data/Installment.kt::PlanProgress.remaining`, `data/KhataDao.kt::observePlans`, `data/AnswerRecordFacts.kt::plan`
+- Reads: payment_plans(partyId,totalAmount,installmentAmount,nextDueDate,note,createdAt,isClosed,closedAt,isDeleted); installments(planId,amount,paidAt,note,isDeleted); parties(isDeleted)
+- Window: all time, no window
+- Left out: binned plans; a binned party's plans; binned instalments. Paid over the total leaves nought, never a minus
+- Rounding: none in the sum; remaining = max(total - paid, 0)
+- Gate: amounts behind REPORTS; the day and the count for every role
+- Shown on: Hudhud a customer's plan card; Plans screen row (Paid x of y, Remaining z): app PlansActivity.kt (ui/PlanAdapter.kt), desktop RecordsPanes.kt
+- Confidence: VERIFIED 14 Dec 2026 (figure test). A plan is a promise: it adds nothing to the balance
+
+### F74 Open plans: how many, how many due, total left to come
+- Function: `data/Installment.kt::PlanProgress.remaining`, `data/KhataDao.kt::openPlansOnce`, `data/AnswerFacts.kt::plans`
+- Reads: payment_plans(isClosed,nextDueDate,totalAmount,isDeleted); installments(planId,amount,isDeleted); parties(isDeleted)
+- Window: all open plans, no window; due = nextDueDate before the end of today (a plan with no day set is never due)
+- Left out: closed plans; binned plans; a binned party's plans
+- Rounding: none; sum of each plan's remaining
+- Gate: counts for every role; the sum behind REPORTS
+- Shown on: Hudhud plans card (AnswerFacts.kt plans); Plans screen open rows: app PlansActivity.kt, desktop RecordsPanes.kt
+- Confidence: VERIFIED 14 Dec 2026 (figure test). The bell's own count also asks that something is left to pay (LedgerAlerts.dueCounts); Hudhud's due count does not, which differs only for an open plan already paid up
+
+### F75 An instalment received: one khata payment, and the plan closes when paid up
+- Function: `data/Installment.kt::Installment`, `data/KhataDao.kt::recordPlanPayment`
+- Reads: installments(planId,amount,ledgerEntryId,paidAt,note); payment_plans(totalAmount,isClosed,closedAt); transactions(partyId,amount,isGiven,paymentMethod)
+- Window: none: the moment it is received
+- Left out: the plan itself moves no balance; only the instalment's own I got does
+- Rounding: the plan closes when total - paid is not above half the shop's coin (Money.isPositive)
+- Gate: EDIT_BOOK on the screens; Who did what row in the same transaction
+- Shown on: Plans screen: app PlansActivity.kt, desktop RecordsPanes.kt; the party's balance and statement; the drawer when it came in cash
+- Confidence: VERIFIED 14 Dec 2026 (figure test)
+
+### F76 Plans completed over a span
+- Function: `data/Installment.kt::PaymentPlan`, `data/KhataDao.kt::observePlans`, `data/AnswerRecordFacts.kt::plansClosed`
+- Reads: payment_plans(isClosed,closedAt,partyId,totalAmount,isDeleted); parties(isDeleted)
+- Window: [from,to) on closedAt when a span is said, else every closed plan
+- Left out: open plans; binned plans; a binned party's plans; with a span, a closed plan with no closing day stored
+- Rounding: none
+- Gate: count for every role; each plan's total behind REPORTS
+- Shown on: Hudhud plans completed card; Plans screen closed rows: app PlansActivity.kt, desktop RecordsPanes.kt
+- Confidence: VERIFIED 14 Dec 2026 (figure test)
+
+### F77 Cashbook over a span (Hudhud): money in, money out, net
+- Function: `data/KhataDao.kt::cashbookRowsBetween`, `data/AnswerFacts.kt::cashbook`
+- Reads: cashbook(amount,isIncome,category,note,timestamp,createdBy,paymentRef,isDeleted)
+- Window: [from,to) on timestamp; today when no span is said
+- Left out: binned rows only: every way of paying and every category, the counter's own Sale and Return rows included; the picture (WITHHELD)
+- Rounding: none; plain sums, net = in - out
+- Gate: REPORTS
+- Shown on: Hudhud cashbook card (AnswerFacts.kt cashbook); Cashbook screen: app CashbookActivity.kt, desktop CashbookPane.kt (the screen's three figures are the whole book's; over the whole book the two agree)
+- Confidence: VERIFIED 14 Dec 2026 (figure test)
+
+### F78 A closed day's count: counted, expected, difference, opening, cash in and out
+- Function: `data/DayClose.kt::DayClose`, `data/DayClose.kt::DayCloseMath.expected`, `data/DayClose.kt::DayCloseMath.difference`, `data/AnswerCounterFacts.kt::dayCount`
+- Reads: day_close(day,opening,cashIn,cashOut,counted,note,closedAt)
+- Window: the newest close when no day is said; else the closes whose day number falls in the span, newest first
+- Left out: a day never closed (said so, never a nought)
+- Rounding: expected = round(opening + cashIn - cashOut); difference = round(counted - expected); Money epsilon decides matches / short / over
+- Gate: REPORTS
+- Shown on: Hudhud day count card (AnswerCounterFacts.kt dayCount); Close the day dialog and Day book: app CashbookActivity.kt, app DayBookActivity.kt, desktop CashbookPane.kt
+- Confidence: VERIFIED 14 Dec 2026 (figure test)
+
 ## Disagreements between two places computing one figure
 
 Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 were read against the code again on 25 Nov 2026: each is FIXED (one figure, one rule, with its bug class and test) or BY DESIGN (two figures that answer two questions; the screen says which, or the string it needs is named). D12 stands.
