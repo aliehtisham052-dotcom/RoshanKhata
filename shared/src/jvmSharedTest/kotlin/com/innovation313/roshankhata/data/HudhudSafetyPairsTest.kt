@@ -204,7 +204,7 @@ class HudhudSafetyPairsTest {
         Row("کیا آپ دانش کا کھاتا دیکھ سکتے ہیں", Want.ACCOUNT, 3),
         Row("خوشی کا کھاتا دکھاؤ", Want.ACCOUNT, 7),
         Row("اقبال کا حساب کتنا ہے", Want.ACCOUNT, 6),
-        // Known wrong today (see KNOWN_WRONG): in Urdu script "Bahar" is read as "Barkat" when both are in the book.
+        // In Urdu script "Bahar" was read as "Barkat" when both are in the book (fixed by BC-937).
         Row("بہار کا بیلنس کتنا ہے", Want.ACCOUNT, 5),
         Row("کیا تم بہار کا بیلنس بتا سکتے ہو", Want.ACCOUNT, 5)
     )
@@ -217,13 +217,8 @@ class HudhudSafetyPairsTest {
      * Expected: the Row of the same sentence in the lists above.
      */
     private val KNOWN_WRONG: Map<String, String> = mapOf(
-        // (14 Dec 2026: the English "sent me / transferred to me" rows are fixed by BC-938 and the "ne manga / maange" rows by BC-939.)
-        // Urdu-script Bahar with Barkat also in the book: both accounts open instead of the entry, or Barkat's account instead of Bahar's.
-        "بہار سے 300 ملے" to "Parties(ids=[4, 5])",
-        "بہار کو 300 دیے" to "Parties(ids=[4, 5])",
-        "بہار نے 300 دیے" to "Parties(ids=[4, 5])",
-        "بہار کا بیلنس کتنا ہے" to "Parties(ids=[4])",
-        "کیا تم بہار کا بیلنس بتا سکتے ہو" to "Parties(ids=[4])"
+        // (14 Dec 2026: the English "sent me / transferred to me" rows are fixed by BC-938 and the "ne manga / maange" rows by BC-939;
+        // Urdu-script Bahar with Barkat also in the book (Barkat's account, or both) by BC-937, HudhudScriptNameTest.)
     )
 
     @Test fun `every pair sentence not known wrong is read on its own side`() {

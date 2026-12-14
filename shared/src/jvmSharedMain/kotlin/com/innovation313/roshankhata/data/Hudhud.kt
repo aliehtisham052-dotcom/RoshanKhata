@@ -8203,9 +8203,116 @@ object Hudhud {
     private fun searched(names: List<Name>, stemmed: List<String>, plain: List<String>): List<Long> {
         NameSearch.confidentMatch(names, stemmed) { it.name }?.let { sure ->
             val across = acrossScripts(names, plain)
-            return if (across.size > 1 && sure.id in across) across else listOf(sure.id)
+            return exactOverNear(names, plain, if (across.size > 1 && sure.id in across) across else listOf(sure.id))
         }
-        return nearBest(names, stemmed).ifEmpty { acrossScripts(names, plain) }
+        return exactOverNear(names, plain, nearBest(names, stemmed).ifEmpty { acrossScripts(names, plain) })
+    }
+
+    /** [exactOverNear] for the Khata microphone's own search ([SpokenParties.met]): one rule for every reader of a name. */
+    internal fun exactOverNearOf(names: List<Name>, said: List<String>, found: List<Long>): List<Long> = exactOverNear(names, said, found)
+
+    /**
+     * A word written in Urdu, Hindi or Bengali script names a man of the book by its letters, never by the fold's sound alone (14 Dec
+     * 2026, BC-937; the safety pairs' KNOWN_WRONG). The fold ([NameSearch.fold]) drops what these scripts write and Latin does not:
+     * an "h" after a consonant is taken for silent, so "بہار" and "बहार" (Bahar) fold to "bar", the START of the folded "Barkat" — the
+     * search was sure of Barkat, and with Bahar also in the book "بہار کا بیلنس" opened Barkat's account and "بہار سے 300 ملے" both;
+     * with Barkat alone the entry was drafted for Barkat. "शहाना" (Shahana) folds to "sana", the whole of Sana; "جہان" (Jahan) to
+     * "jan", the start of Janbaz; "بہادر" (Bahadur) to "badr", the start of Badruddin.
+     * So, for every word of another script than Latin, the names it meets EXACTLY ([exactNames]: its own script's word as the book
+     * writes it, or letter for letter across scripts, [bridges]) outrank the names it only sounds like (a whole fold across scripts)
+     * or only begins (a fold's prefix across scripts, never enough by itself). When the search's pick ([found]) rests on such a
+     * near link while the word exactly meets another man, or on nothing better than a prefix, the men are weighed again: each by
+     * how many said words support him, the exact ones of every such word put in; the most supported stay (two or more: a choice,
+     * never a guess), and none when nothing supports anyone — nobody named, the owner is asked whose. A sentence of Latin words
+     * only, and a pick every word supports, are returned unchanged.
+     */
+    private fun exactOverNear(names: List<Name>, said: List<String>, found: List<Long>): List<Long> {
+        if (found.isEmpty() || names.isEmpty()) return found
+        val words = said.filter { w -> w.any { it.isLetter() } }.distinct()
+        val foreign = words.filter { scriptOf(it) != Script.LATIN }
+        if (foreign.isEmpty()) return found
+        val book = prepared(names)
+        val at = HashMap<Long, MutableList<Int>>()
+        names.forEachIndexed { i, n -> at.getOrPut(n.id) { ArrayList() }.add(i) }
+        val forms = words.associateWith { saidForms(it) }
+        val exact = foreign.associateWith { exactNames(forms.getValue(it), book) }
+        fun spokenOf(i: Int) = NameSearch.spokenParts(book.spelled[i])
+        // What a word says of name [i]: supports him (as the search would, for a Latin word; exactly, or by its sound when it meets
+        // nobody exactly, for another script's), or only links him (a fold's prefix or sound the word's exact men outrank).
+        fun supports(w: String, i: Int): Boolean {
+            val fs = forms.getValue(w)
+            if (scriptOf(w) == Script.LATIN) return fs.any { f -> f.folded.isNotEmpty() && spokenOf(i).any { NameSearch.strongWord(it, f.folded) } } ||
+                fs.any { f -> book.forms[i].any { p -> bridges(f, p) } }
+            val e = exact.getValue(w)
+            if (e.isNotEmpty()) return i in e
+            // Met exactly by nobody: a name of the word's own script as the search reads it; one of another script by the whole of its
+            // sound, unless the fold dropped an "h" the word writes ([foldLostH]); never by the start of its fold alone.
+            return fs.any { f -> f.folded.isNotEmpty() && (if (scriptOf(book.spelled[i]) == f.script) spokenOf(i).any { NameSearch.strongWord(it, f.folded) }
+                else !foldLostH(f) && spokenOf(i).any { it == f.folded }) }
+        }
+        fun links(w: String, i: Int): Boolean = forms.getValue(w).any { f ->
+            f.folded.isNotEmpty() && spokenOf(i).any { NameSearch.strongWord(it, f.folded) } || book.forms[i].any { p -> bridges(f, p) }
+        }
+        // Two said words run together ("Tallay Wali" said "talewali"): the whole of a name's part, or for two Latin words its start.
+        val joins = said.zipWithNext().map { (a, b) -> Triple(NameSearch.fold(a + b), scriptOf(a) == Script.LATIN && scriptOf(b) == Script.LATIN, a + b) }
+            .filter { it.first.isNotEmpty() }.distinctBy { it.third }
+        fun joinSupports(j: Triple<String, Boolean, String>, i: Int) =
+            spokenOf(i).any { it == j.first || (j.second && NameSearch.strongWord(it, j.first)) }
+        fun count(id: Long): Int {
+            val ix = at[id].orEmpty()
+            return words.count { w -> ix.any { supports(w, it) } } + joins.count { j -> ix.any { joinSupports(j, it) } }
+        }
+        val contradicted = found.any { id -> at[id].orEmpty().let { ix -> foreign.any { w -> ix.any { links(w, it) } && ix.none { supports(w, it) } } } }
+        if (!contradicted && found.all { count(it) > 0 }) return found
+        val pool = (found + foreign.flatMap { w -> exact.getValue(w).map { names[it].id } }).distinct()
+        val counts = pool.associateWith { count(it) }
+        val best = counts.values.maxOrNull() ?: 0
+        if (best == 0) return emptyList()
+        val keep = pool.filter { counts.getValue(it) == best }
+        val added = names.filter { it.id in keep && it.id !in found }.sortedWith(inBookOrder).map { it.id }.distinct()
+        return found.filter { it in keep } + added
+    }
+
+    /**
+     * The names (by index of [book]) a said word ([forms]: it and its stems) meets exactly ([exactOverNear]): a part in its own script
+     * folded the same (the owner typed the name so), or a part of another script met letter for letter ([bridges]) with a written "ह"
+     * kept ([lostH]). Letters two names share stay a choice ("امن" is Aman and Aamna, "ناصر" Nasir and Nasira: HudhudNameWordsTest),
+     * never a guess.
+     */
+    private fun exactNames(forms: List<Form>, book: Prepared): Set<Int> {
+        val out = HashSet<Int>()
+        for (i in book.forms.indices) for (p in book.forms[i]) for (f in forms) {
+            if (f.script == p.script) { if (f.folded.isNotEmpty() && f.folded == p.folded) out += i }
+            else if (bridges(f, p) && !lostH(f, p)) out += i
+        }
+        return out
+    }
+
+    /**
+     * Whether the fold of a word of Arabic or Indic script dropped an "h" the script writes after a consonant ([exactOverNear]): "بہار"
+     * and "बहार" fold to "bar", "رحمان" to "rman", "शहाना" to "sana". Its sound is then no evidence of a name of another script: only
+     * its letters are. A final "ہ" (a vowel ending, "شہانہ") and the aspirate "ھ" ("بھٹی", folded as a Latin "bh" is) are not counted.
+     */
+    private fun foldLostH(f: Form): Boolean = when (f.script) {
+        Script.INDIC -> f.keptH != null
+        Script.ARABIC -> {
+            val raw = f.raw
+            val marked = buildString { for ((i, c) in raw.withIndex()) append(if (((c == 'ہ' || c == 'ه') && i < raw.length - 1) || c == 'ح') 'x' else c) }
+            marked != raw && NameSearch.fold(marked).replace('x', 'h') != f.folded
+        }
+        Script.LATIN -> false
+    }
+
+    /**
+     * Whether a Hindi or Bengali word with a written "ह"/"হ" after a consonant met a Latin spelling only as the fold reads it, the "h"
+     * dropped ([indicMeetsLatin] tries both): "शहाना" (Shahana) folds to "sana" and so met Sana as well as Shahana. The script wrote
+     * the "h"; the spelling that keeps it is the exact one.
+     */
+    private fun lostH(f: Form, p: Form): Boolean {
+        if (f.script != Script.INDIC || p.script != Script.LATIN) return false
+        val k = f.keptH ?: return false
+        return !(indicMeets(k, p.folded) || p.sounds.any { indicMeets(k, it) } || p.eaApart?.let { indicMeets(k, it) } == true ||
+            ("ay" in p.letters && indicMeets(k, p.letters)))
     }
 
     /**

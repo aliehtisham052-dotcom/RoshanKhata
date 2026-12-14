@@ -327,9 +327,10 @@ object SpokenParties {
         if (words.isEmpty()) return Met(across, across.size == 1)
         val confident = NameSearch.confidentMatch(names, words) { it.name }
         val near = if (confident == null) nearBest(names, words) else emptyList()
+        // A word of another script names a man by its letters before the fold's sound or start (BC-937: "بہار" was Barkat).
         val found = confident?.let { sure ->
-            if (across.size > 1 && sure.id in across) across else listOf(sure.id)
-        } ?: near.ifEmpty { across }
+            Hudhud.exactOverNearOf(names, words, if (across.size > 1 && sure.id in across) across else listOf(sure.id))
+        } ?: near.takeIf { it.isNotEmpty() }?.let { Hudhud.exactOverNearOf(names, words, it) } ?: across
         // A word met across scripts, asked once per word over the whole book (the book's prepared forms are kept by Hudhud).
         val byWord = HashMap<String, Set<Long>>()
         fun acrossIds(w: String): Set<Long> = byWord.getOrPut(w) { Hudhud.acrossScriptsOf(w, names).toSet() }
