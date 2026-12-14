@@ -457,6 +457,7 @@ object AnswerBook {
      * and [pick]'s question: a question only the owner or a manager may see is offered to nobody else, and says so.
      */
     private fun unsure(context: AnswerEnv, ask: Hudhud.Ask.DidYouMean, parties: List<PartyWithBalance>): AnswerCard {
+        if (ask.unsure == Hudhud.Unsure.KIND) return askKind(context, ask)
         if (ask.options.isNotEmpty() && ask.options.all { it is Hudhud.Ask.Entry }) return entrySide(context, ask, parties)
         val question = context.getString(W.hudhud_ask_side)
         if (!AnswerGate.reports() && ask.options.any { needsReports(it) }) {
@@ -468,6 +469,22 @@ object AnswerBook {
             Mood.CALM, label = question,
             options = ask.options.filter { it in labels }, optionLabels = labels,
             spoken = { w -> w.getString(W.hudhud_ask_side) }
+        )
+    }
+
+    /**
+     * The kind gate's question back (Marhala 3, 14 Dec 2026, [HudhudKind], the owner's O8): "Hisaab dekhna hai, mashwara chahiye, ya
+     * baat kar rahe hain?" — nothing answered, nothing of the book read; each reading the words could be is a chip, opened only when
+     * tapped (a new turn). A chip with no words of its own is left out.
+     */
+    private fun askKind(context: AnswerEnv, ask: Hudhud.Ask.DidYouMean): AnswerCard {
+        val question = context.getString(W.hudhud_ask_kind)
+        val labels = LinkedHashMap<Hudhud.Ask, String>()
+        for (a in ask.options) chipLabel(context, a)?.let { labels[a] = it }
+        return AnswerCard(
+            Mood.CALM, label = question,
+            options = ask.options.filter { it in labels }, optionLabels = labels,
+            spoken = { w -> w.getString(W.hudhud_ask_kind) }
         )
     }
 
@@ -1577,11 +1594,26 @@ object AnswerBook {
     fun chipsFor(
         c: AnswerEnv, heard: String, ask: Hudhud.Ask?, options: List<Hudhud.Ask>, guessed: Boolean,
         names: List<Hudhud.Name>, products: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String
-    ): List<Hudhud.Ask> = when {
-        ask == null -> emptyList()
-        ask == Hudhud.Ask.Unknown -> Hudhud.suggest(heard, names, topics, language, products)
-        guessed -> options + Hudhud.suggest(heard, names, topics, language, products, skip = ask) + next(c, ask)
-        else -> options + next(c, ask)
+    ): List<Hudhud.Ask> {
+        if (ask == null) return emptyList()
+        // The kind gate (Marhala 3): on a turn of a kind that may not open a name (a meaning, talk...), the chips read no name either —
+        // the sentence is never read again with the whole book — but ONE chip may offer the account its words named ("Danish ka
+        // khata?", the owner's O2), opened only when tapped.
+        val kd = Hudhud.kindOf(heard, names, products)
+        if (kd != null && !kd.data) {
+            val offer = Hudhud.offerOf(heard, names, products, kd)
+            val rest = when {
+                ask == Hudhud.Ask.Unknown -> Hudhud.suggest(heard, emptyList(), topics, language, emptyList())
+                guessed -> options + Hudhud.suggest(heard, emptyList(), topics, language, emptyList(), skip = ask) + next(c, ask)
+                else -> options + next(c, ask)
+            }
+            return (listOfNotNull(offer) + rest).distinct()
+        }
+        return when {
+            ask == Hudhud.Ask.Unknown -> Hudhud.suggest(heard, names, topics, language, products)
+            guessed -> options + Hudhud.suggest(heard, names, topics, language, products, skip = ask) + next(c, ask)
+            else -> options + next(c, ask)
+        }
     }
 
     /**
