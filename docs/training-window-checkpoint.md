@@ -31,3 +31,5 @@ SHA-256 of the output files:
 - 9600fb220c1ba684249c9f21b2913aece73a105c266451b5ddc0c4c8125d7943 seedside-base.txt
 - 7b97c29503b3d5f5370042422e90b1509d849a030d9aa60e4bbd031a634c34be dialogue-base.md
 - 6f0c5afddd12d24ef2df122bcbc6a9eeece68922eb6d8774092230d45aabb51b sweep-base.txt
+
+- Step 1: probe P written (Sonnet, from glosses only): 231 rows (126 positive in 21 cells x6, 105 negative in 35 neighbour cells x3); leak check clean after rewriting 15 rows; scripts/experiments/class_bank/probe.tsv sha256 e08f5660..., sealed copy /tmp/tw-probe/sealed/P.tsv (dc452224...). Languages needing native check: sd, bn, ar dialect per cell.

@@ -1,0 +1,231 @@
+ar	collected	كم حصّلنا من العملاء هذا الأسبوع؟
+ar	collected	كم المبلغ اللي استلمناه من الزبائن خلال الشهر؟
+ar	collected	أعطني إجمالي التحصيلات من أول الشهر
+ar	collected	كم دفع لنا الزبائن منذ يوم السبت؟
+ar	collected	إيش المبلغ اللي انسدد من الديون هالأسبوع؟
+ar	collected	قولي كم وصلنا من الناس بدل الآجل في آخر ثلاثة أيام
+fa	collected	این هفته چقدر از مشتری‌ها وصول کردیم؟
+fa	collected	مجموع پولی که از مشتری‌ها گرفتیم از اول ماه تا الان چقدره؟
+fa	collected	تسویه‌حساب‌های این ماه روی هم چند می‌شود؟
+fa	collected	در ده روز گذشته مشتری‌ها چقدر پرداخت کرده‌اند؟
+fa	collected	وصولی‌های هفته‌ی پیش رو بگو
+fa	collected	چقدر از طلب‌هامون این ماه برگشته؟
+id	collected	berapa penagihan minggu ini?
+id	collected	total uang yang masuk dari pelanggan bulan ini berapa?
+id	collected	sejak awal bulan pelanggan sudah bayar berapa totalnya?
+id	collected	tolong hitung tagihan yang berhasil ditagih dalam tiga hari terakhir
+id	collected	piutang yang sudah dilunasi pelanggan minggu lalu berapa ya?
+id	collected	hasil penagihan dari tanggal satu sampai sekarang
+ar	to_get	كم باقي لنا عند الزبائن؟
+ar	to_get	كم المبلغ اللي لازم نستلمه من الناس؟
+ar	to_get	إجمالي المطلوب لنا من العملاء كم؟
+ar	count_customers	كم عدد الزبائن عندي؟
+ar	count_customers	كم زبون سجلت في الدفتر؟
+ar	count_customers	عدد العملاء الكلي كم؟
+ar	sales_today	قولي إجمالي اللي بعناه من الصبح لين الحين
+ar	sales_today	إيش رقم المبيعات لهذا اليوم يا معلم؟
+ar	sales_today	إيش إجمالي البيع هالنهار؟
+fa	to_get	از مشتری‌ها چقدر طلب داریم؟
+fa	to_get	هنوز چقدر باید بگیریم؟
+fa	to_get	جمع پول‌هایی که مشتری‌ها بدهکارند چنده؟
+fa	count_customers	چند تا مشتری دارم؟
+fa	count_customers	تعداد مشتری‌های دفتر چندتاست؟
+fa	count_customers	چند نفر تو لیست مشتری‌هام هستند؟
+fa	sales_today	تا حالا امروز چند تومان جنس به مشتری‌ها فروخته‌ایم؟
+fa	sales_today	فروش امروز چند شد؟
+fa	sales_today	جمع فروش امروزمون رو بگو
+id	to_get	piutang pelanggan sekarang berapa?
+id	to_get	berapa lagi yang harus saya tagih dari semua pelanggan?
+id	to_get	total utang pelanggan ke saya berapa?
+id	count_customers	pelanggan saya ada berapa orang?
+id	count_customers	jumlah pelanggan di buku ada berapa?
+id	count_customers	sudah berapa pelanggan yang tercatat?
+id	sales_today	hari ini jualan berapa?
+id	sales_today	omzet hari ini berapa ya?
+id	sales_today	total penjualan hari ini tolong
+ar	date_time	النهارده كام في الشهر؟
+ar	date_time	النهاردة إيه التاريخ؟
+ar	date_time	النهارده تاريخ كام؟
+ar	date_time	قولي النهارده كام وإيه اليوم
+ar	date_time	النهارده أنهي يوم وتاريخه كام؟
+ar	date_time	إيه تاريخ اليوم بالظبط؟
+ar	today_summary	أعمل إيه النهارده في المحل؟
+ar	today_summary	إيه المطلوب مني النهارده؟
+ar	today_summary	قولي إيه اللي لازم أخلصه اليوم
+ar	today_summary	عندي إيه النهارده؟
+ar	today_summary	إيه أهم الحاجات اللي ورايا النهارده؟
+ar	today_summary	لخّص لي شغل اليوم
+bn	book_summary	পুরো খাতার সারসংক্ষেপ বলো
+bn	book_summary	আমার সম্পূর্ণ খাতার একটা হিসাব দাও
+bn	book_summary	খাতাটা মোট কেমন আছে, সবকিছু মিলিয়ে বলো
+bn	book_summary	পুরো বইয়ের সারাংশ দেখাও
+bn	book_summary	পুরো হিসাবের খাতার মোটামুটি অবস্থা কী?
+bn	book_summary	শুরু থেকে এখন পর্যন্ত খাতার সামগ্রিক চিত্র বলো
+ar	today_summary	عايز ملخص اليوم
+ar	today_summary	هات لي صورة سريعة عن حال النهارده
+ar	today_summary	إيه الحصيلة العامة لليوم؟
+ar	activity	إيه اللي اتسجل النهارده؟
+ar	activity	إيه الشغل اللي اتعمل في التطبيق النهارده؟
+ar	activity	إيه العمليات اللي عملتها اليوم؟
+bn	today_summary	আজকের সারসংক্ষেপ দাও
+bn	today_summary	আজকের দিনটা কেমন গেল, সংক্ষেপে বলো
+bn	today_summary	আজকের হিসাবের সারাংশ
+fa	cashbook_today	مخارج امروز چقدر شد؟
+fa	cashbook_today	هزینه‌های دیروز رو بگو
+fa	cashbook_today	از صبح تا حالا چه مقدار پول بابت هزینه‌ها از صندوق رفته؟
+fa	cashbook_today	خرجی‌های امروز مغازه چند شد؟
+fa	cashbook_today	مخارج دیروز و امروز با هم چقدره؟
+fa	cashbook_today	امروز چه مبلغی برای هزینه‌ها پرداخت شد؟
+id	cashbook_today	rincian biaya toko untuk hari ini ada berapa?
+id	cashbook_today	biaya kemarin berapa ya?
+id	cashbook_today	pengeluaran toko hari ini totalnya berapa?
+id	cashbook_today	dari kas hari ini sudah terpakai buat biaya berapa?
+id	cashbook_today	tolong tunjukkan biaya-biaya hari ini
+id	cashbook_today	biaya operasional kemarin berapa, dari kas
+fa	sales_period	فروش این هفته چقدر شد؟
+fa	sales_period	فروش ماه گذشته رو بگو
+fa	sales_period	جمع فروش ده روز اخیر چند شد؟
+fa	sales_today	فروش امروز مغازه چقدره؟
+fa	sales_today	امروز از فروش چقدر پول درآمد؟
+fa	sales_today	جمع فروش امروز تا این ساعت چنده؟
+id	sales_period	penjualan minggu ini berapa?
+id	sales_period	total jualan bulan lalu berapa?
+id	sales_period	omzet tujuh hari terakhir berapa?
+id	sales_today	jualan hari ini sudah berapa?
+id	sales_today	penjualan hari ini sampai sekarang berapa?
+id	sales_today	pemasukan dari jualan hari ini berapa?
+sd	profit	هن هفتي اسان ڪيترو ڪمايو؟
+sd	profit	هن مهيني ۾ ڪيترو فائدو ٿيو؟
+sd	profit	گذريل ٽن ڏينهن ۾ اسان ڪيترو ڪمايوسين؟
+sd	profit	هن مهيني جو نفعو ٻڌاءِ
+sd	profit	هن هفتي دڪان مان ڪيتري ڪمائي ٿي؟
+sd	profit	پوري مهيني ۾ ڪيترو منافعو ملي ويو؟
+id	profit	untungnya bulan ini berapa?
+id	profit	minggu ini kita dapat untung berapa?
+id	profit	berapa laba bersih sebulan terakhir?
+id	profit	dari jualan seminggu ini untungnya berapa ya?
+id	profit	keuntungan tiga hari terakhir tolong
+id	profit	untung bulan kemarin kira-kira berapa buat toko ini?
+sd	collected	هن هفتي گراهڪن کان ڪيترا پئسا وصول ٿيا؟
+sd	collected	هن مهيني ۾ ڪيترو ادائيگي ٿي؟
+sd	collected	ٽن ڏينهن ۾ گراهڪن ڪيترو ڏنو؟
+sd	sales_period	پوري هفتي ۾ جيڪو مال وڪرو ٿيو ان جو ڪل ڪيترو ٿيو؟
+sd	sales_period	گذريل مهيني ڪل وڪرو ڪيترو ٿيو؟
+sd	sales_period	ڏهن ڏينهن جو وڪرو ٻڌاءِ
+id	collected	sudah ditagih berapa minggu ini?
+id	collected	pembayaran dari pelanggan bulan ini berapa?
+id	collected	uang piutang yang masuk tiga hari terakhir berapa?
+id	sales_period	omzet seminggu ini berapa?
+id	sales_period	penjualan sepanjang bulan lalu totalnya berapa?
+id	sales_period	jualan tujuh hari kemarin berapa?
+ar	tickets_today	كم فاتورة بيع قطعنا هذا الأسبوع؟
+ar	tickets_today	عدد فواتير المبيعات هذا الشهر كم؟
+ar	tickets_today	كم إيصال بيع صدر منذ بداية الشهر؟
+ar	tickets_today	كم عملية بيع سجلنا في الأسبوع الماضي؟
+ar	tickets_today	قولي كم فاتورة طلعت من السبت لين اليوم
+ar	tickets_today	كم عدد الفواتير الصادرة آخر عشرة أيام؟
+fa	tickets_today	این هفته چند تا فاکتور فروش صادر کردیم؟
+fa	tickets_today	تعداد رسیدهای فروش این ماه چندتاست؟
+fa	tickets_today	از اول ماه تا حالا چند فاکتور زدیم؟
+fa	tickets_today	هفته‌ی گذشته چند بار فروش ثبت شد؟
+fa	tickets_today	شمار فاکتورهای ده روز اخیر رو بگو
+fa	tickets_today	چندتا رسید فروش داریم توی این ماه؟
+ar	sales_period	جمّع لي كل اللي بعناه خلال الأسبوع هذا
+ar	sales_period	إجمالي المبيعات للشهر الماضي
+ar	sales_period	كم بعنا في آخر عشرة أيام؟
+ar	sales_today	كم بعت اليوم؟
+ar	sales_today	مبيعات هالنهار كم صارت؟
+ar	sales_today	إجمالي بيع اليوم حتى الآن
+fa	sales_period	مجموع فروش این هفته چقدر بود؟
+fa	sales_period	فروش یک ماه اخیر چنده؟
+fa	sales_period	چقدر فروش داشتیم از اول ماه؟
+fa	sales_today	امروز تا الان چقدر فروش داشتیم؟
+fa	sales_today	مبلغ فروش امروز رو بده
+fa	sales_today	فروش همین امروز چقدر شده؟
+ar	deliveries	وش وصل من البضاعة اليوم؟
+ar	deliveries	جاء لنا شي من الموردين؟
+ar	deliveries	وصلت أي شحنة اليوم؟
+ar	deliveries	إيش اللي وصلنا من الجملة هالأسبوع؟
+ar	deliveries	البضاعة اللي جت أمس كم صنف؟
+ar	deliveries	قل لي وش اللي نزل عندنا من بضاعة
+id	deliveries	barang apa saja yang dikirim hari ini?
+id	deliveries	ada kiriman dari supplier yang sampai hari ini?
+id	deliveries	barang yang baru dikirim ke toko apa saja?
+id	deliveries	kemarin ada yang dikirim ke sini nggak?
+id	deliveries	tolong lihat barang masuk yang sudah diantar minggu ini
+id	deliveries	apa yang datang dari gudang tadi pagi?
+ar	returns_today	وش اللي رجّعوه الزباين اليوم؟
+ar	returns_today	كم قطعة مرتجعة اليوم؟
+ar	returns_today	في أحد رجع بضاعة اليوم؟
+ar	today_summary	ملخص اليوم عندي؟
+ar	today_summary	كيف كان يومنا اليوم بشكل عام؟
+ar	today_summary	أعطني نظرة عامة على اليوم
+id	returns_today	barang apa yang diretur hari ini?
+id	returns_today	pelanggan mana yang bawa balik barangnya hari ini?
+id	returns_today	jumlah barang yang dibalikin pembeli hari ini berapa?
+id	today_summary	ringkasan hari ini bagaimana?
+id	today_summary	bagaimana kondisi toko hari ini secara umum?
+id	today_summary	tolong rangkum hari ini
+sd	party_limit	{NAME} کي ڪيترو اڌارو ڏئي سگهجي ٿو؟
+sd	party_limit	{NAME} کي اڌاري تي ڪيتري رقم تائين سامان ڏيڻ ٺيڪ آهي؟
+sd	party_limit	{NAME} کي وڌ ۾ وڌ ڪيترو ڏيون؟
+sd	party_limit	{NAME} تائين ڪيترو قرض ڏيڻ ٺيڪ آهي؟
+sd	party_limit	{NAME} جي اڌار جي حد ٻڌاءِ
+sd	party_limit	ڪيتري رقم تائين {NAME} کي ادھار ڏيان؟
+sd	party_balance	{NAME} جو حساب ڪيترو آهي؟
+sd	party_balance	{NAME} وٽ منهنجا ڪيترا پئسا بقايا آهن؟
+sd	party_balance	{NAME} جو بيلنس ڏيکار
+ar	bills_today	كم فاتورة شراء جتنا اليوم؟
+ar	bills_today	فواتير الموردين اللي وصلت اليوم؟
+ar	bills_today	هات لي فواتير المشتريات اليوم
+ar	bills_today	إيش فواتير الشراء اللي سجلتها اليوم؟
+ar	bills_today	اليوم كم فاتورة جات من المورد؟
+ar	bills_today	أبي أشوف فواتير الشراء حق اليوم
+ar	invoices_today	فواتير البيع اليوم؟
+ar	invoices_today	كم فاتورة بعتها اليوم للزباين؟
+ar	invoices_today	أرني الفواتير اللي طلعتها اليوم لعملائي
+fa	owner_name	تو دفترت من با چه اسمی ثبت شدم؟
+fa	owner_name	تو به من چی می‌گی؟
+fa	owner_name	می‌دونی اسم من چیه؟
+fa	owner_name	اسمم رو یادته؟
+fa	owner_name	من رو با چه اسمی می‌شناسی؟
+fa	owner_name	چه اسمی برای من ثبت کردی؟
+fa	who_are_you	ببینم تو دقیقاً چه کسی یا چه چیزی هستی؟
+fa	who_are_you	اسم تو چیه؟
+fa	who_are_you	خودت رو معرفی کن
+ar	party_when_pays	متى نتوقع سداد {NAME}؟
+ar	party_when_pays	متى موعد دفع {NAME}؟
+ar	party_when_pays	متى أتوقع دفعة من {NAME}؟
+ar	party_when_pays	إيش موعد سداد {NAME} المتوقع؟
+ar	party_when_pays	{NAME} متى بيسدد لي؟
+ar	party_when_pays	امتى هنستلم دفعة {NAME}؟
+ar	party_last_payment	متى آخر سداد من {NAME}؟
+ar	party_last_payment	آخر دفعة دفعها {NAME} كانت متى؟
+ar	party_last_payment	آخر مرة {NAME} حوّل لنا فلوس كانت إمتى؟
+id	privacy	apakah informasi saya aman di aplikasi ini?
+id	privacy	informasi saya dilihat orang lain tidak?
+id	privacy	siapa yang bisa melihat informasi di buku saya?
+id	privacy	informasi pelanggan saya dikirim ke mana-mana nggak?
+id	privacy	data dan informasi usaha saya dijamin rahasia?
+id	privacy	apakah informasi toko saya disimpan di server?
+id	shop_info	informasi toko saya apa saja?
+id	shop_info	tampilkan informasi tentang toko
+id	shop_info	nama dan alamat toko saya apa?
+fa	expiring	کدوم اجناس تاریخشون داره تموم می‌شه؟
+fa	expiring	چه کالاهایی تاریخ انقضاشون نزدیکه؟
+fa	expiring	جنس‌هایی که این ماه منقضی می‌شن رو بگو
+fa	expiring	چی داریم که مهلت مصرفش رو به پایانه؟
+fa	expiring	تاریخ مصرف کدوم کالاها تا یه ماه دیگه تموم می‌شه؟
+fa	expiring	هفته‌ی آینده چه چیزهایی منقضی می‌شن؟
+fa	low_stock	کدوم اجناس داره کم می‌شه؟
+fa	low_stock	موجودی چه کالاهایی تموم شده یا کمه؟
+fa	low_stock	چی رو باید دوباره بخرم چون ته کشیده؟
+sd	activity	اڄ ايپ ۾ ڪهڙو ڪم ٿيو؟
+sd	activity	اڄ ڪهڙيون انٽريون ڪيون ويون؟
+sd	activity	اڄ مون ڇا ڇا ڪيو، ٻڌاءِ
+sd	activity	اڄ جي ڪم جي لسٽ ڏيکار جيڪي ٿي چڪا
+sd	activity	اڄ ڪهڙا ڪم ٿيا دڪان تي؟
+sd	activity	اڄ ڇا لکيو ويو کاتي ۾؟
+sd	collected	اڄ گراهڪن کان ڪيترو وصول ٿيو؟
+sd	collected	اڄ ڪنهن کاتي ۾ پئسا ڏنا؟
+sd	collected	اڄ ڪيترو وصول ڪيو سين؟
