@@ -12,3 +12,8 @@ money DRAFT (side, amount or man) must be intended before a commit.
 
 `AliasProbe.kt` (14 Dec 2026, plan section 15.5) is run the same way (`... AliasProbe "<default book>" corpus.txt`): every sentence that
 says "Kamran" is said again with a confirmed alias and must read either as the real name reads or as it read with no alias.
+
+`MicProbe.kt` (14 Dec 2026, BC-1003) is compiled and run the same way (`... MicProbe "<default book>" corpus.txt`): each sentence (the
+first guess of an `a || b` line) as the Khata screen's microphone reads it — `VoiceEntry.parse`, `SpokenParties.met` and
+`KhataMicDraft.agreed` — printed `MIC(amount,side,man)`. Compare it line by line with Probe2's output of the same build: a line where
+the microphone fills an amount or a side and Hudhud drafts nothing is a path round Hudhud's guards.

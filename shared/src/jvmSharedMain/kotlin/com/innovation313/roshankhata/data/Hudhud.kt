@@ -722,8 +722,8 @@ object Hudhud {
             return HudhudKind.admit(kd, read) to kd
         }
         // A data kind: what the entry leaves to ask (BC-931's one sum or two, BC-930's which man) is asked before the admission door.
-        return HudhudKind.admit(kd, askedFirst(said, noMixedDraft(said, unlendAsker(said, understandInternal(said, names, topics, language, goods, before, staff),
-            names)), language)) to kd
+        return HudhudKind.admit(kd, askedFirst(said, notMovedAsSaid(said, noMixedDraft(said, unlendAsker(said, understandInternal(said, names, topics,
+            language, goods, before, staff), names)), names), language)) to kd
     }
 
     /**
@@ -8130,6 +8130,48 @@ object Hudhud {
             "kaha theek hai", "likh liya", "likh liye", "confirm kiya", "confirm kar diya").map { norm(it) }.toSet()
     }
 
+    /**
+     * Shapes whose figure is not money that moved the way the verb alone says (14 Dec 2026; a safe miss, never a guess):
+     *  - a figure said as a difference or held back ([VoiceQuestion.differenceSaid], BC-1001): "Kamran ne 500 kam diye" drafted 500 GOT
+     *    (he paid 500 LESS), "500 rok liye" / "500 kaat liye" 500 GAVE; also beside a second clause ("… aur maine 300 aur liye");
+     *  - an "aaya" compound ([VoiceQuestion.aayaSide], BC-1002): the speaker went and gave ("de aaya": the shop GAVE) or fetched ("le
+     *    aaya": the shop GOT). "Kamran ke ghar 500 de aaya" drafted 500 GOT. Kept only when every entry is that side and no man stands
+     *    bare before it as its possible subject ("Kamran 500 de aaya": he, or the shop to him?), nor "wo" (he).
+     * The entry's men open; nothing is drafted.
+     */
+    private fun notMovedAsSaid(said: String, read: Ask, names: List<Name>): Ask {
+        val inner = (read as? Ask.Guessed)?.ask ?: (read as? Ask.Now)?.ask ?: read
+        val entries: List<Ask.Entry> = when (inner) {
+            is Ask.Entry -> listOf(inner)
+            is Ask.Entries -> inner.entries
+            is Ask.DidYouMean -> inner.options.flatMap { o -> (o as? Ask.Entry)?.let { listOf(it) } ?: (o as? Ask.Entries)?.entries ?: emptyList() }
+            else -> emptyList()
+        }
+        if (entries.isEmpty()) return read
+        if (VoiceQuestion.differenceSaid(said)) return undrafted(read)
+        if (!VoiceQuestion.saysAaya(said)) return read
+        val side = VoiceQuestion.aayaSide(said) ?: return undrafted(read)
+        if (entries.any { it.isGiven != side }) return undrafted(read)
+        for (c in VoiceQuestion.moneyClauses(said)) {
+            if (!VoiceQuestion.saysAaya(c)) continue
+            val w = words(c)
+            if (w.any { it in WO_SET }) return undrafted(read)
+            for (j in w.indices) {
+                if (!knownName(w[j], names)) continue
+                var m = j + 1
+                while (m < w.size && (knownName(w[m], names) || w[m] in VOCATIVE_SET)) m++
+                if (w.getOrNull(m) !in AAYA_CASE_MARKS) return undrafted(read)
+            }
+        }
+        return read
+    }
+
+    /** A case mark after a man's name: he is not the subject of an "aaya" compound ([notMovedAsSaid]). */
+    private val AAYA_CASE_MARKS: Set<String> by lazy {
+        listOf("ko", "se", "say", "ke", "kay", "k", "ka", "ki", "kee", "kaa", "ne", "nay", "ny", "کو", "سے", "کے", "کا", "کی", "نے", "को", "से", "के",
+            "का", "की", "ने").map { norm(it) }.toSet()
+    }
+
     /** [read] with any money draft withheld ([noMixedDraft]'s answer): the men's accounts open, or nothing is known. */
     private fun undrafted(read: Ask): Ask {
         val inner = (read as? Ask.Guessed)?.ask ?: (read as? Ask.Now)?.ask ?: read
@@ -8195,8 +8237,48 @@ object Hudhud {
                     if (toStranger) return undrafted(read)
                 }
             }
+            // A third person as the doer, handing the money to or taking it from somebody who is not the shop (BC-1004; review 7,
+            // LOW): "Kamran ne 500 mange, usne Aslam ko 300 diye" drafted 300 GOT with no man: Kamran ("usne") paid Aslam, the shop got
+            // nothing. Also "us ne / unhon ne / उसने / اس نے … Aslam ko / se", any man of the book or not, and English "he paid Aslam
+            // 300", "he gave 300 to Aslam". The shop's own ("mujhe", "mujh ko", "dukan pe", "mere bete ko") and a day ("kal ko") stay.
+            for (i in w.indices) {
+                val third = w[i] in THIRD_DOERS || (i > 0 && w[i] in BY_HIM_SET && w[i - 1] in THIRD_BEFORE_NE)
+                if (!third) continue
+                val end = (i + 1 until w.size).firstOrNull { k -> w[k] in DOER_WORDS || w[k] in BY_HIM_SET || w[k] in THIRD_DOERS } ?: w.size
+                // Only his own figure ("I gave Kamran 500 for the stock he sent to us": "he" moved no figure).
+                val reach = w.subList(i + 1, end)
+                if (reach.none { x -> x.any { it.isDigit() } } && VoiceEntry.parse(reach.joinToString(" "), emptyList(), null).amount == null) continue
+                val marked = (i + 2 until end).any { k -> (w[k] in TO_MARKS || w[k] in OWN_MAN_MARKS) && run {
+                    var x = k - 1
+                    while (x > i && w[x] in VOCATIVE_SET) x--
+                    x > i && w[x].let { y -> !shopOrPronoun(y) && y !in HIM_WORDS && y !in TIME_BEFORE_KO && y.none { it.isDigit() } &&
+                        !VoiceEntry.shopPeopleWord(y) }
+                } }
+                val english = (i + 1 until end).any { k -> w[k] in ENGLISH_HANDED && w.getOrNull(k + 1)?.takeIf { k + 1 < end }?.let { n ->
+                    n.none { it.isDigit() } && n !in ENGLISH_TO_SHOP } == true }
+                // (The asker's account opens when the draft named nobody: "Kamran ne 500 mange, usne Aslam ko 300 diye".)
+                if (marked || english) return undrafted(read).takeUnless { it == Ask.Unknown }
+                    ?: partiesOf(names, VoiceEntry.nameWords(said, names.map { it.name }), said).let { men -> if (men.isEmpty()) Ask.Unknown else Ask.Parties(men) }
+            }
         }
         return read
+    }
+
+    /** A third person said as the doer in one word ([strangerDoer], BC-1004): "usne", "unhone", "उसने", "اسنے", "he", "she", "they". */
+    private val THIRD_DOERS: Set<String> by lazy {
+        listOf("usne", "usnay", "usny", "isne", "isny", "unhone", "inhone", "unhone", "unhon", "اسنے", "انہوںنے", "उसने", "इसने", "उन्होंने", "इन्होंने",
+            "he", "she", "they").map { norm(it) }.toSet() - setOf(norm("unhon"))
+    }
+    /** A third person before a separate "ne" ([strangerDoer], BC-1004): "us ne", "unhon ne", "wo ne", "اس نے", "उस ने". */
+    private val THIRD_BEFORE_NE: Set<String> by lazy {
+        listOf("us", "is", "un", "unhon", "inhon", "unho", "wo", "woh", "vo", "voh", "اس", "ان", "انہوں", "وہ", "उस", "इस", "उन", "उन्हों", "वो", "वह")
+            .map { norm(it) }.toSet()
+    }
+    private val ENGLISH_HANDED: Set<String> by lazy { listOf("paid", "gave", "sent", "handed", "lent", "transferred", "to", "from").map { norm(it) }.toSet() }
+    /** After an English verb of handing, the shop or no man ([strangerDoer]'s English, BC-1004). */
+    private val ENGLISH_TO_SHOP: Set<String> by lazy {
+        listOf("me", "us", "back", "the", "a", "an", "only", "rs", "rupees", "rupee", "my", "our", "shop", "store", "cash", "in", "off", "up", "it",
+            "full", "all", "some", "half", "advance", "today", "yesterday", "online", "to", "from", "for", "on", "by", "through", "via", "at", "as", "and", "but", "so", "his", "her", "their", "its").map { norm(it) }.toSet()
     }
 
     private val TO_HIM_POINTERS: Set<String> by lazy {

@@ -18,16 +18,29 @@ object KhataMicDraft {
 
     /**
      * The microphone's [amount] (null or 0: none said), [isGiven] and the one man it chose ([partyId]; null when the owner will pick
-     * from a list), checked against Hudhud's own reading of [heard] over [names]. With no amount said there is nothing to check and the
-     * reading is returned as it was (goods with no price ask for the amount anyway).
+     * from a list), checked against Hudhud's own reading of [heard] over [names]. With no amount said (goods with no price: the form asks
+     * for the amount) only the side is checked: it is kept when Hudhud's reading is one entry of that side for that man (14 Dec 2026,
+     * BC-1003). The side used to be kept unchecked, so a sentence Hudhud withholds — two doers ("Kamran ne maal diya main 2 bori de
+     * aaya"), a stranger's goods ("Aslam ne Kamran ko 2 bori urea di", "Kamran ne Aslam ko 2 bori di"), the doubtful lone "n" ("Kamran n
+     * 2 bori li"), a third person's goods ("Kamran ne 2 bori mangi, usne Aslam ko 2 bori di") — opened the form on a side.
      */
     fun agreed(heard: String, names: List<Hudhud.Name>, amount: Double?, isGiven: Boolean?, partyId: Long?, language: String?): Draft {
-        if (amount == null || amount <= 0.0) return Draft(amount, isGiven, agreed = true)
+        if ((amount == null || amount <= 0.0) && isGiven == null) return Draft(amount, null, agreed = true)
         val read = try {
             Hudhud.understand(heard, names, emptyList(), language)
         } catch (e: Exception) {
             // A reader that fails decides nothing: the safe default.
             return Draft(null, null, agreed = false)
+        }
+        if (amount == null || amount <= 0.0) {
+            // No figure said: the side only, and only Hudhud's own one entry with no amount of his either (a figure he read and the
+            // screen did not is a disagreement).
+            val goods = read as? Hudhud.Ask.Entry
+            val sameSide = goods != null && !goods.priced && goods.isGiven == isGiven && (partyId == null || goods.ids == listOf(partyId))
+            val askedGoods = read as? Hudhud.Ask.DidYouMean
+            val sameAskedSide = askedGoods != null && askedGoods.unsure == Hudhud.Unsure.PERSON && partyId == null && askedGoods.options.isNotEmpty() &&
+                askedGoods.options.all { o -> o is Hudhud.Ask.Entry && !o.priced && o.isGiven == isGiven }
+            return if (sameSide || sameAskedSide) Draft(amount, isGiven, agreed = true) else Draft(amount, null, agreed = false)
         }
         val one = read as? Hudhud.Ask.Entry
         val same = one != null && one.priced && Money.same(one.amount, amount) &&

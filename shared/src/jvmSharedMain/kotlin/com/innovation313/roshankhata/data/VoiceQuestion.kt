@@ -951,6 +951,129 @@ object VoiceQuestion {
             "থেকে", "হয়ে", "রয়ে", "বেঁচে", "উঠে").map { normalise(it) }.toSet()
     }
 
+    /**
+     * Whether a figure of [text] is said as a DIFFERENCE or as money held back, not as money that moved (14 Dec 2026, BC-1001): "Kamran
+     * ne 500 kam diye" (he paid 500 LESS), "500 zyada / extra diye" (500 over), "500 se kam diye", "500 rok liye" (withheld), "500 kaat
+     * liye", "500 kaat ke diye" (deducted), "500 daba liye", "500 katoti ki"; Urdu "500 کم دیے", "500 روک لیے", Hindi "500 कम दिए", "500
+     * काटे"; English "paid 500 less / short / extra", "deducted 500", "withheld 500", "kept back 500". Read from the figure itself — its
+     * next word (after a word of currency or a unit of goods, never across a comma) or, in English, the verb straight before it — never a
+     * word anywhere: "kam se kam 500 diye" (at least 500), "500 diye, 200 kam hain" (a balance short, no move) are not this. "Kam" and
+     * "zyada" count only with a verb of money after them ("500 kam diye", not "200 kam the"); the held-back words always.
+     */
+    internal fun differenceSaid(text: String): Boolean {
+        val raw = Digits.toLatin(text).trim().split(SPACES).filter { it.isNotEmpty() }
+        fun n(k: Int) = normalise(raw[k])
+        fun cut(k: Int) = raw[k].trimEnd().lastOrNull()?.let { it == ',' || it == '،' || it == ';' || it == '۔' || it == '।' || it == '.' } == true
+        for (i in raw.indices) {
+            val figure = raw[i].any { it.isDigit() } || n(i) in FIGURE_SCALES
+            if (!figure) continue
+            // English: the verb before the figure holds it back ("deducted 500", "kept back 500", "withheld Rs 500").
+            var b = i - 1
+            while (b >= 0 && n(b) in DIFF_CURRENCY && !cut(b)) b--
+            if (b >= 0 && !cut(b) && (n(b) in HELD_BEFORE || (b > 0 && "${n(b - 1)} ${n(b)}" in HELD_BEFORE))) return true
+            var k = i
+            while (!cut(k) && k + 1 < raw.size && n(k + 1) in DIFF_CURRENCY) k++
+            if (cut(k) || k + 1 >= raw.size) continue
+            var d = k + 1
+            // "500 se kam / zyada" (less or more than 500).
+            if (n(d) in THAN_SE && d + 1 < raw.size && !cut(d)) d++
+            val w = n(d)
+            if (w in HELD_AFTER) return true
+            if (w in DIFF_ENGLISH) return true
+            if (w in DIFF_AFTER && !cut(d)) {
+                // Up to the clause's end: a verb of money must follow ("500 kam diye", "500 zyada de gaya").
+                val rest = ArrayList<String>()
+                var r = d + 1
+                while (r < raw.size) { rest += raw[r]; if (cut(r)) break; r++ }
+                val tail = rest.joinToString(" ")
+                if (movesMoney(tail) || saysCompound(tail)) return true
+            }
+        }
+        return false
+    }
+
+    /** Ends of a figure said in words ("paanch sau", "do hazar", "दो हज़ार", "پانچ سو"), as [differenceSaid] reads a figure. */
+    private val FIGURE_SCALES: Set<String> by lazy {
+        listOf("sau", "so", "hazar", "hazaar", "hajar", "hazr", "lakh", "lac", "hundred", "thousand", "سو", "ہزار", "لاکھ", "सौ", "हज़ार", "हजार",
+            "लाख").map { normalise(it) }.toSet() - setOf("so")
+    }
+    /** Between a figure and the word that says what it is: currency, a unit of goods ([differenceSaid]). */
+    private val DIFF_CURRENCY: Set<String> by lazy {
+        listOf("rs", "rupay", "rupaye", "rupee", "rupees", "rupe", "rupya", "rupiya", "pkr", "روپے", "روپیہ", "रुपये", "रुपए", "रूपये", "रुपया",
+            "bori", "boriyan", "bag", "bags", "kg", "kilo", "maund", "mann", "botal", "bottle", "packet", "carton", "dabba", "بوری", "बोरी")
+            .map { normalise(it) }.toSet()
+    }
+    private val THAN_SE: Set<String> by lazy { listOf("se", "say", "سے", "से").map { normalise(it) }.toSet() }
+    /** Less or more than said ("500 kam diye", "500 zyada diye"): a difference only with a verb of money after it. */
+    private val DIFF_AFTER: Set<String> by lazy {
+        listOf("kam", "kum", "zyada", "ziada", "zyaada", "ziyada", "zayada", "jyada", "jiada", "zeyada", "extra", "ekstra", "adhik", "کم", "زیادہ",
+            "زائد", "اضافی", "कम", "ज्यादा", "ज़्यादा", "अधिक", "एक्स्ट्रा").map { normalise(it) }.toSet()
+    }
+    /** English: a difference whatever follows ("paid 500 less / short / extra"). */
+    private val DIFF_ENGLISH: Set<String> by lazy { listOf("less", "short", "extra", "excess", "over", "overpaid", "underpaid").map { normalise(it) }.toSet() }
+    /** Money held back or deducted, after its figure ("500 rok liye", "500 kaat ke diye", "500 daba liye", "500 katoti ki"). */
+    private val HELD_AFTER: Set<String> by lazy {
+        listOf("rok", "rook", "roke", "rokay", "roka", "roki", "rokey", "roky", "rokh", "kaat", "kaate", "kaata", "kaati", "kaatay", "kaatke",
+            "kaatkar", "kat", "katt", "kaatt", "kate", "katay", "katwa", "katwaye", "katwae", "katwaaye", "katoti", "kataoti", "katauti", "cut",
+            "deduct", "daba", "dabaa", "dabaye", "dabaya", "dabae", "dabai",
+            "روک", "روکے", "روکا", "روکی", "کاٹ", "کاٹے", "کاٹا", "کاٹی", "کٹوا", "کٹوائے", "کٹوتی", "دبا", "دبائے", "دبایا",
+            "रोक", "रोके", "रोका", "रोकी", "काट", "काटे", "काटा", "काटी", "काटकर", "कटवा", "कटवाए", "कटौती", "दबा", "दबाए", "दबाया")
+            .map { normalise(it) }.toSet()
+    }
+    /** English verbs that hold back the figure after them ("deducted 500", "kept back 500", "withheld 500"). */
+    private val HELD_BEFORE: Set<String> by lazy {
+        listOf("deducted", "deduct", "deducts", "withheld", "withhold", "withholds", "kept back", "held back", "keeps back", "cut", "underpaid",
+            "overpaid", "short paid", "shortpaid").map { normalise(it) }.toSet()
+    }
+
+    /**
+     * The side an "aaya" compound says (14 Dec 2026, BC-1002): "de aaya" / "دے آیا" / "दे आया" (went and GAVE: the shop gave, true), "le
+     * aaya" / "لے آیا" / "ले आया" (went and fetched: the shop got, false), with "kar"/"ke" between and the joined forms ("dekar aaya").
+     * Said without a doer the subject is the speaker (the shop): "Kamran ke ghar 500 de aaya" is the shop paying at his house. Null when
+     * no such compound is said or two say different sides. Who the subject is when a man stands bare before it is [Hudhud]'s to read.
+     */
+    internal fun aayaSide(clause: String): Boolean? {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        var side: Boolean? = null
+        for (i in w.indices) if (w[i] in AAYA) {
+            var k = i - 1
+            while (k >= 0 && w[k] in GONE_BETWEEN) k--
+            val before = w.getOrNull(k) ?: continue
+            val s = when (before) {
+                in AAYA_GAVE -> true
+                in AAYA_GOT -> false
+                else -> continue
+            }
+            if (side != null && side != s) return null
+            side = s
+        }
+        return side
+    }
+
+    /** Whether [clause] says an "aaya" compound of giving or fetching at all ([aayaSide]'s words, even two that disagree). */
+    internal fun saysAaya(clause: String): Boolean {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        return w.indices.any { i -> w[i] in AAYA && run {
+            var k = i - 1
+            while (k >= 0 && w[k] in GONE_BETWEEN) k--
+            w.getOrNull(k)?.let { it in AAYA_GAVE || it in AAYA_GOT } == true
+        } }
+    }
+
+    private val AAYA: Set<String> by lazy {
+        listOf("aaya", "aya", "aaye", "aye", "aayi", "ayi", "aai", "aae", "aaya", "ayaa", "aaiya", "آیا", "آئے", "آئی", "آیے", "आया", "आए", "आये",
+            "आई", "आयी").map { normalise(it) }.toSet()
+    }
+    private val AAYA_GAVE: Set<String> by lazy {
+        listOf("de", "dy", "dey", "dee", "dekar", "deke", "dekr", "chhor", "chhod", "chod", "thama", "pakra", "pakda", "pohncha", "pahuncha",
+            "pohnchaa", "دے", "دیکر", "دےکر", "دیکے", "چھوڑ", "تھما", "پکڑا", "پہنچا", "दे", "देकर", "देके", "छोड़", "छोड", "थमा", "पकड़ा", "पकडा",
+            "पहुंचा", "पहुँचा").map { normalise(it) }.toSet()
+    }
+    private val AAYA_GOT: Set<String> by lazy {
+        listOf("le", "ly", "lay", "lekar", "leke", "lekr", "wasool", "wusool", "vasool", "لے", "لیکر", "لےکر", "لیکے", "وصول", "ले", "लेकर", "लेके",
+            "वसूल").map { normalise(it) }.toSet()
+    }
+
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
     internal fun notAMove(clause: String): Boolean =
         saysCondition(clause) || saysFuture(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause) ||
