@@ -25,10 +25,10 @@ quiet: true
 
 === Entry(amount=500.0, isGiven=true, ids=[1, 2], nameWords=[a], day=null)
 mood: CALM
-label: Rs 500 — which customer?
-line: I Gave
-row: party=1 | Ali Raza | Rs 17,000 | You will get | amount=500.0 | gave
-row: party=2 | Bashir Ahmad | Rs 3,000 | You will get | amount=500.0 | gave
+label: Which one do you mean?
+line: I Gave · Rs 500
+row: party=1 | Ali Raza | Rs 17,000 | You will get | ask=Entry(amount=500.0, isGiven=true, ids=[1], nameWords=[a], day=null)
+row: party=2 | Bashir Ahmad | Rs 3,000 | You will get | ask=Entry(amount=500.0, isGiven=true, ids=[2], nameWords=[a], day=null)
 money: true
 ask: Entry(amount=500.0, isGiven=true, ids=[1, 2], nameWords=[a], day=null)
 quiet: true

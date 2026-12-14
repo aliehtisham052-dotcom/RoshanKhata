@@ -30,7 +30,8 @@ class HudhudNameConceptTest {
         is Ask.Person -> a.ids
         is Ask.Entry -> a.ids
         is Ask.Guessed -> idsOf(a.ask)
-        is Ask.DidYouMean -> (a.options.firstOrNull() as? Ask.Entry)?.ids
+        // The side asked first, or which man asked (BC-930): the men it offers.
+        is Ask.DidYouMean -> HudhudOffered.entry(a)?.ids
         else -> null
     }
 

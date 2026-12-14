@@ -57,6 +57,8 @@ class HudhudGroupGuardsTest {
         is Ask.WhenPays -> "WhenPays" + a.ids.sorted()
         is Ask.Goods -> "Goods:" + a.facet + ":" + a.window + a.ids.sorted()
         is Ask.Entry -> "Entry:" + a.amount + ":" + (if (a.isGiven) "gave" else "got") + a.ids.sorted()
+        // Which man asked (BC-930): the one entry, offered to its men.
+        is Ask.DidYouMean -> if (a.unsure == Hudhud.Unsure.PERSON) "Which:" + shape((a.options.first() as Ask.Entry).copy(ids = a.men)) else a.toString()
         else -> a.toString()
     }
 
@@ -140,8 +142,13 @@ class HudhudGroupGuardsTest {
     // ------------------------------------------------------------------------------------------------ AMOUNT (and side)
 
     @Test
-    fun `amount - a shared first name in an entry keeps both men in the draft, never one picked`() {
-        expectShapes(listOf("Ali ko 500 diye" to "Entry:500.0:gave[6, 7]"))
+    fun `amount - a shared first name in an entry asks which man before any draft, never one picked`() {
+        // BC-930 (the owner's decision of 12 Dec 2026; until 14 Dec this was ONE entry offering both): both men offered, nothing drafted
+        // until one is tapped, and the Coordinator calls it a question back.
+        expectShapes(listOf("Ali ko 500 diye" to "Which:Entry:500.0:gave[6, 7]"))
+        val v = verdict(read("Ali ko 500 diye"))
+        assertEquals(Outcome.CLARIFY, v.outcome)
+        assertEquals("person", v.why)
         // No side said: the side is asked first (D44.1), each way still offering both men.
         val a = read("Ali 500")
         assertTrue("\"Ali 500\" asks the side: $a", a is Ask.DidYouMean && a.unsure == Hudhud.Unsure.SIDE)

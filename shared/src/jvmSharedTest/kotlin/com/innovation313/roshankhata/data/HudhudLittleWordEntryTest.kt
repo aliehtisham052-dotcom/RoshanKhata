@@ -8,7 +8,8 @@ import org.junit.Test
 /**
  * BC-890 (9 Dec 2026, the independent review of f86223f): BC-883 narrowed "Kuch Bibi ka number" to Kuch Bibi, but an entry did not:
  * "Kuch Bibi ko 500 diye", "Kuch Bibi ne 500 diye" offered all three Bibis. Now an entry's people are narrowed the same way, to the one
- * whose whole name (a set-aside word in it) is said; "Bibi ko 500 diye" is still the choice, and side and amount are unchanged.
+ * whose whole name (a set-aside word in it) is said; "Bibi ko 500 diye" is still the choice (asked first, BC-930), and side and
+ * amount are unchanged.
  * Invented names.
  */
 class HudhudLittleWordEntryTest {
@@ -27,8 +28,14 @@ class HudhudLittleWordEntryTest {
     }
 
     @Test fun `a part of a name is still the choice`() {
-        assertEquals(3, (read("Bibi ko 500 diye") as Ask.Entry).ids.size)
-        val ali = read("Ali ne 500 diye") as Ask.Entry
-        assertEquals(setOf(4L, 5L), ali.ids.toSet()); assertTrue(!ali.isGiven)
+        // The choice is asked before anything is drafted (BC-930, the owner's decision of 12 Dec 2026; until 14 Dec this was ONE
+        // entry offering every man): each option the same entry for one of them.
+        val bibi = read("Bibi ko 500 diye") as Ask.DidYouMean
+        assertEquals(Hudhud.Unsure.PERSON, bibi.unsure)
+        assertEquals(setOf(1L, 2L, 3L), bibi.men.toSet())
+        val ali = read("Ali ne 500 diye") as Ask.DidYouMean
+        assertEquals(Hudhud.Unsure.PERSON, ali.unsure)
+        assertEquals(setOf(4L, 5L), ali.men.toSet())
+        assertTrue(ali.options.zip(ali.men).all { (o, man) -> o is Ask.Entry && o.ids == listOf(man) && !o.isGiven && o.amount == 500.0 })
     }
 }

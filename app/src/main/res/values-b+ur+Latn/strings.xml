@@ -4801,6 +4801,8 @@
     <string name="hudhud_ask_side">Paise lene hain ya dene?</string>
     <string name="hudhud_ask_kind">Hisaab dekhna hai, mashwara chahiye, ya baat kar rahe hain?</string>
     <string name="hudhud_ask_entry_side">%1$s — diye ya liye?</string>
+    <string name="hudhud_ask_one_or_two">Ek raqam (%1$s) ya do (%2$s aur %3$s)?</string>
+    <string name="hudhud_ask_one_or_parts">Ek raqam (%1$s) ya alag alag (%2$s)?</string>
     <string name="hudhud_act_fly">Dekhiye, main udta hoon.</string>
     <string name="hudhud_act_dance">Dekhiye, mera raqs.</string>
     <string name="hudhud_act_jump">Dekhiye, main phudakta hoon.</string>

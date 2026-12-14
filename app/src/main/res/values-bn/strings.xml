@@ -4849,6 +4849,8 @@
     <string name="hudhud_ask_side">টাকা পাবেন, না দেবেন?</string>
     <string name="hudhud_ask_kind">হিসাব দেখতে চান, পরামর্শ চান, নাকি শুধু কথা বলছেন?</string>
     <string name="hudhud_ask_entry_side">%1$s — দিয়েছেন, না পেয়েছেন?</string>
+    <string name="hudhud_ask_one_or_two">একটা অঙ্ক (%1$s), নাকি দুটো (%2$s আর %3$s)?</string>
+    <string name="hudhud_ask_one_or_parts">একটা অঙ্ক (%1$s), নাকি আলাদা আলাদা (%2$s)?</string>
     <string name="hudhud_act_fly">দেখুন, আমি উড়ছি।</string>
     <string name="hudhud_act_dance">দেখুন, আমার নাচ।</string>
     <string name="hudhud_act_jump">দেখুন, আমি লাফাচ্ছি।</string>

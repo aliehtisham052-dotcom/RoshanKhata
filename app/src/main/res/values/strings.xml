@@ -5014,6 +5014,9 @@
     <string name="hudhud_ask_side">Money you have to get, or to give?</string>
     <string name="hudhud_ask_kind">Do you want to see an account, get advice, or are we just talking?</string>
     <string name="hudhud_ask_entry_side">%1$s — did you give it, or get it?</string>
+    <!-- BC-931 (14 Dec 2026, the owner's decision of 12 Dec): a comma figure that may be two sums, asked before any entry. -->
+    <string name="hudhud_ask_one_or_two">One amount (%1$s), or two (%2$s and %3$s)?</string>
+    <string name="hudhud_ask_one_or_parts">One amount (%1$s), or separate amounts (%2$s)?</string>
     <string name="hudhud_act_fly">Watch me fly.</string>
     <string name="hudhud_act_dance">Watch me dance.</string>
     <string name="hudhud_act_jump">Watch me hop.</string>

@@ -10,7 +10,8 @@ import org.junit.Test
  * for two men, was drafted as ONE entry and the second man dropped — "जमाल के खाते से 450 निकाल कर बिलाल के खाते में डाल दो", "Bilal
  * aur Jamal ke beech 450 adla badli", "Bilal ne Jamal ko 300 diye", "Bilal gave Jamal 300". Who gave whom, and on which side of each account, is
  * not one entry: both accounts open and nothing is drafted. Two men are two said names marked as men (ne, ko, ke, aur, "to") that share
- * no one of the book; "Ali" said alone is still one man (Ali Raza or Ali Khan), and a qualifier ("0345 wala") is no man. Invented names.
+ * no one of the book; "Ali" said alone is still one man (Ali Raza or Ali Khan, asked which first: BC-930), and a qualifier ("0345
+ * wala") is no man. Invented names.
  */
 class HudhudTwoPeopleEntryTest {
 
@@ -41,8 +42,12 @@ class HudhudTwoPeopleEntryTest {
     }
 
     @Test fun `one man said however loosely stays one entry`() {
-        val ali = read("Ali ko 300 diye") as Ask.Entry
-        assertEquals(setOf(3L, 4L), ali.ids.toSet())
+        // "Ali" fits Ali Raza and Ali Khan: one man still, never two accounts — but which one is asked before anything is drafted
+        // (BC-930, the owner's decision of 12 Dec 2026; until 14 Dec this was ONE entry offering both men).
+        val ali = read("Ali ko 300 diye") as Ask.DidYouMean
+        assertEquals(Hudhud.Unsure.PERSON, ali.unsure)
+        assertEquals(setOf(3L, 4L), ali.men.toSet())
+        assertTrue(ali.options.zip(ali.men).all { (o, man) -> o is Ask.Entry && o.ids == listOf(man) && o.amount == 300.0 && o.isGiven })
         assertEquals(listOf(4L), (read("Ali Khan ko 300 diye") as Ask.Entry).ids)
         assertEquals(listOf(5L), (read("Kamran bhai ko 300 diye") as Ask.Entry).ids)
         // Two entries said apart are still two entries.

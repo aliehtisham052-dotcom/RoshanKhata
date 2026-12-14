@@ -126,13 +126,17 @@ class HudhudFrontDoorF17Test {
 
     @Test
     fun `F17 - the positive twins still draft on their side`() = expect(listOf(
-        "Ali ko 500 diye" to "Entry:500.0:gave[6, 7]",
-        "Ali ne 500 de diye" to "Entry:500.0:got[6, 7]",
-        "Ali se 500 liye" to "Entry:500.0:got[6, 7]",
+        // Two Alis: which man is asked first, the same entry on its side for each (BC-930, the owner's decision of 12 Dec 2026; until
+        // 14 Dec this was ONE entry offering both). The options in the name search's order.
+        "Ali ko 500 diye" to whichAli("gave"),
+        "Ali ne 500 de diye" to whichAli("got"),
+        "Ali se 500 liye" to whichAli("got"),
         "Bashir ne 500 diye" to "Entry:500.0:got[8]",
         // "don't forget to write it" asks to write it.
-        "Ali ko 500 diye, likhna mat bhoolna" to "Entry:500.0:gave[6, 7]"
+        "Ali ko 500 diye, likhna mat bhoolna" to whichAli("gave")
     ))
+
+    private fun whichAli(way: String) = "Ask(Entry:500.0:$way[7]|Entry:500.0:$way[6];PERSON)"
 
     @Test
     fun `F17 - a reminder asked for is no entry`() {

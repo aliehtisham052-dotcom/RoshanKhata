@@ -424,7 +424,9 @@ object VoiceEntry {
 
     /**
      * [s] with a figure's grouping commas taken out where the figure groups as money ([wellGrouped]: "1,500", "1,25,000", "۱٬۵۰۰"), so a
-     * reader that splits at punctuation sees one figure; a malformed grouping ("1,20,00") is left as it was.
+     * reader that splits at punctuation sees one figure; a malformed grouping ("1,20,00") is left as it was. A run that may as well be a
+     * list of sums ("500,600": [listLike], BC-931) is joined here too, as every reader reads it; Hudhud asks which was meant before an
+     * entry is drafted from it (Hudhud.amountFirst), so this joining is never the last word on such a figure.
      */
     internal fun groupsJoined(s: String): String = COMMA_RUN.replace(s) { m ->
         val v = m.value
@@ -433,6 +435,40 @@ object VoiceEntry {
     }
 
     private val COMMA_RUN = Regex("(?<![\\p{Nd}])\\p{Nd}+(?:[,\u066C\u060C]\\p{Nd}+)+(?![\\p{Nd}])")
+
+    /**
+     * A run of digits and commas as written ([text]), its digits as one sum ([joined], written [joinedText]), each group as a sum of
+     * its own ([parts]) and, for a language whose comma marks decimals, its value read so ([decimal]) \u2014 [listLike].
+     */
+    internal class ListLike(val text: String, val joinedText: String, val joined: Double, val parts: List<Double>, val decimal: Double?)
+
+    /**
+     * The figures of [s] that may be one grouped sum or a list of sums (14 Dec 2026, BC-931, the owner's decision of 12 Dec): written
+     * with "," or the Urdu "\u060C" between groups, the first group three digits not starting with 0 and every group after it three digits not
+     * starting with 0 \u2014 "500,600", "120,500", "500,600,700", "\u06F5\u06F0\u06F0\u060C\u06F6\u06F0\u06F0", "\u096B\u0966\u0966,\u096C\u0966\u0966". [groupsJoined] makes each one sum ("Rafiq ko 500,600
+     * diye" read 500600); only the shape is read here, and the entry asks which was meant. NOT listed, as no list is written so:
+     *  - a first group of one or two digits ("1,500", "25,600", "1,25,000"): a sum of one or two figures before a three-figure one is
+     *    not how two sums are written, and those are the shop's everyday amounts;
+     *  - a group of "000" or starting with 0 ("500,000", "250,050"): no sum is written "000" or "050";
+     *  - a group of two digits ("1,25,000", the lakh grouping) or a malformed one ("25,0000": no amount at all, BC-923);
+     *  - the Arabic thousands mark "\u066C" (U+066C): a thousands mark only, never a list's comma;
+     *  - paise after the run ("500,600.50") belong to its last group: still listed (500,600.50, or 500 and 600.50).
+     */
+    internal fun listLike(s: String): List<ListLike> = COMMA_RUN.findAll(s).mapNotNull { m ->
+        val v = m.value
+        if ('\u066C' in v) return@mapNotNull null
+        val groups = Digits.toLatin(v).split(',', '\u060C')
+        if (groups.size < 2 || groups.any { it.length != 3 || it[0] == '0' || it.any { c -> c !in '0'..'9' } }) return@mapNotNull null
+        val paise = PAISE_AFTER.find(s.substring(m.range.last + 1))?.value?.let { Digits.toLatin(it).replace('\u066B', '.') }
+            ?.let { "0$it".toDoubleOrNull() } ?: 0.0
+        val parts = groups.map { it.toDouble() }.let { p -> p.dropLast(1) + (p.last() + paise) }
+        // An Indonesian comma marks decimals: "500,600" is 500.6 there (only a run of two groups reads so).
+        val decimal = if (groups.size == 2 && paise == 0.0) "${groups[0]}.${groups[1]}".toDoubleOrNull() else null
+        ListLike(v, v.filter { it.isDigit() }, groups.joinToString("").toDouble() + paise, parts, decimal)
+    }.toList()
+
+    /** Paise written straight after a figure ([listLike]): ".50", "\u066B50". */
+    private val PAISE_AFTER = Regex("^[.\u066B]\\p{Nd}{1,2}(?![\\p{Nd}])")
 
     /**
      * [s] with an apology said as a frame taken out ("Pardon me, gave Noman 300", "Excuse me, …", round 5c): its "me" is no side.

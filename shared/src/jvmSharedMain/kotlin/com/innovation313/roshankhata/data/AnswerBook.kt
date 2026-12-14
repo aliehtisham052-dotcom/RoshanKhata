@@ -458,7 +458,10 @@ object AnswerBook {
      */
     private fun unsure(context: AnswerEnv, ask: Hudhud.Ask.DidYouMean, parties: List<PartyWithBalance>): AnswerCard {
         if (ask.unsure == Hudhud.Unsure.KIND) return askKind(context, ask)
-        if (ask.options.isNotEmpty() && ask.options.all { it is Hudhud.Ask.Entry }) return entrySide(context, ask, parties)
+        if (ask.unsure == Hudhud.Unsure.PERSON) return whichMan(context, ask, parties)
+        if (ask.unsure == Hudhud.Unsure.AMOUNT) return oneOrMore(context, ask)
+        // A side asked of one entry, or of the entries one figure splits into (BC-931: "Rafiq 500,600" answered "two sums").
+        if (ask.options.isNotEmpty() && ask.options.all { it is Hudhud.Ask.Entry || it is Hudhud.Ask.Entries }) return entrySide(context, ask, parties)
         val question = context.getString(W.hudhud_ask_side)
         if (!AnswerGate.reports() && ask.options.any { needsReports(it) }) {
             return AnswerCard(Mood.CALM, label = question, lines = listOf(context.getString(W.hudhud_owner_only)))
@@ -496,19 +499,74 @@ object AnswerBook {
      * it cannot write, as [entry] tells it, and offered no chip.
      */
     private fun entrySide(context: AnswerEnv, ask: Hudhud.Ask.DidYouMean, parties: List<PartyWithBalance>): AnswerCard {
-        val entries = ask.options.filterIsInstance<Hudhud.Ask.Entry>()
-        val amount = Format.moneyLtr(entries.first().amount)
+        // Each option's entry: one entry, or the first of the entries one figure split into (BC-931), whose sums are said together.
+        val firsts = ask.options.map { o -> (o as? Hudhud.Ask.Entry) ?: (o as Hudhud.Ask.Entries).entries.first() }
+        val amount = (ask.options.first() as? Hudhud.Ask.Entries)?.entries?.joinToString(" + ") { Format.moneyLtr(it.amount) }
+            ?: Format.moneyLtr(firsts.first().amount)
         val question = context.getString(W.hudhud_ask_entry_side, amount)
         if (context.viewer()) return AnswerCard(Mood.CALM, label = question, lines = listOf(context.getString(W.viewer_refused)))
         val labels = LinkedHashMap<Hudhud.Ask, String>()
-        for (e in entries) labels[e] = context.getString(if (e.isGiven) W.i_gave else W.i_got)
-        // The man it names, when the words name one of the book; several are chosen after the tap, by [entry]'s picker.
-        val named = entries.first().ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }.singleOrNull()
+        for ((o, e) in ask.options.zip(firsts)) labels[o] = context.getString(if (e.isGiven) W.i_gave else W.i_got)
+        // The man it names, when the words name one of the book; several are asked after the tap, by [entry]'s question (BC-930).
+        val named = firsts.first().ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }.singleOrNull()
         return AnswerCard(
             Mood.CALM, label = question, lines = listOfNotNull(named?.name),
             // No words of its own to say: the amount is money, so the voice reads the card by [speech]'s rule (hidden balances hide it).
-            options = entries, optionLabels = labels
+            options = ask.options, optionLabels = labels
         )
+    }
+
+    /**
+     * BC-930 (the owner, 12 Dec 2026): an entry whose words fit two or more men of the book ("Saleem ko 500 diye" with a Saleem Raza and
+     * a Saleem Butt) asks which man first, as a name asked of a paper does (BC-876): the men, each a row, and what was said under the
+     * question (the way and the amount, or the goods). Nothing is drafted: a row's tap answers that man's own entry ([entry], one man:
+     * its form filled in, still waiting for Save). A cashier sees no balance in the rows (D46, BC-815, [pick]'s rule); a helper's
+     * read-only phone is told it cannot write, as [entry] tells it.
+     */
+    private fun whichMan(context: AnswerEnv, ask: Hudhud.Ask.DidYouMean, parties: List<PartyWithBalance>): AnswerCard {
+        val label = context.getString(W.hudhud_pick_party)
+        if (context.viewer()) return AnswerCard(Mood.CALM, label = label, lines = listOf(context.getString(W.viewer_refused)))
+        val asked = ask.men.firstOrNull()?.let { man -> ask.options.firstOrNull()?.let { askedEntry(it, man) } }
+        val said = asked?.let { e ->
+            listOf(context.getString(if (e.isGiven) W.i_gave else W.i_got), if (e.priced) money(e.amount) else Format.isolate(e.goods.orEmpty()))
+                .filter { it.isNotBlank() }.joinToString(" · ")
+        }
+        val figures = AnswerGate.reports()
+        val rows = ask.men.zip(ask.options).mapNotNull { (id, option) ->
+            parties.firstOrNull { it.id == id }?.let { p ->
+                Row(p.id, p.name, if (figures) money(abs(p.balance)) else "", if (figures) side(context, p.balance) else null, ask = option)
+            }
+        }
+        if (rows.isEmpty()) return unknown(context)
+        return AnswerCard(Mood.CALM, label = label, lines = listOfNotNull(said), rows = rows, money = true, quiet = true, choice = true)
+    }
+
+    /** The entry [man] is asked for in a "which man" option ([whichMan]): the entry itself, or the one of several narrowed to him. */
+    private fun askedEntry(a: Hudhud.Ask, man: Long): Hudhud.Ask.Entry? = when (a) {
+        is Hudhud.Ask.Entry -> a.takeIf { it.ids == listOf(man) }
+        is Hudhud.Ask.Entries -> a.entries.firstOrNull { it.ids == listOf(man) }
+        is Hudhud.Ask.DidYouMean -> a.options.firstNotNullOfOrNull { askedEntry(it, man) }
+        else -> null
+    }
+
+    /**
+     * BC-931 (the owner, 12 Dec 2026): a figure written with a thousands comma that may be two sums ("Rafiq ko 500,600 diye") is asked
+     * first — "ek raqam (Rs 500,600) ya do (Rs 500 aur Rs 600)?" — with the two readings as chips: the one sum, and the sums apart (each
+     * its own entry). Nothing is drafted until he taps one; either tap may still ask which man ([whichMan]) or which way ([entrySide]).
+     */
+    private fun oneOrMore(context: AnswerEnv, ask: Hudhud.Ask.DidYouMean): AnswerCard {
+        val one = ask.figures.firstOrNull()
+        val parts = ask.figures.drop(1)
+        if (one == null || parts.size < 2 || ask.options.size < 2) return unknown(context)
+        val apart = parts.map { Format.moneyLtr(it) }
+        val question = if (apart.size == 2) context.getString(W.hudhud_ask_one_or_two, Format.moneyLtr(one), apart[0], apart[1])
+            else context.getString(W.hudhud_ask_one_or_parts, Format.moneyLtr(one), apart.joinToString(" + "))
+        if (context.viewer()) return AnswerCard(Mood.CALM, label = question, lines = listOf(context.getString(W.viewer_refused)))
+        val labels = LinkedHashMap<Hudhud.Ask, String>()
+        labels[ask.options[0]] = Format.moneyLtr(one)
+        labels[ask.options[1]] = apart.joinToString(" + ")
+        // No words of its own to say: the figures are money, so the voice reads the card by [speech]'s rule, as [entrySide].
+        return AnswerCard(Mood.CALM, label = question, options = ask.options.take(2), optionLabels = labels)
     }
 
     /** A side's chip in the shop's words: the shop's to get (or who has not paid), its to give; null for anything else. */
@@ -1012,6 +1070,9 @@ object AnswerBook {
                 lines = listOf(context.getString(W.voice_no_party)), open = ScreenId.KHATA)
         }
         val found = ask.ids.mapNotNull { id -> parties.firstOrNull { it.id == id } }
+        // Two or more men the words fit (BC-930, the owner's decision of 12 Dec 2026): which one is asked first, nothing pre-filled —
+        // the same question Hudhud asks ([Hudhud.personFirst]), here for an entry that reached the card another way (the side's tap).
+        if (found.size > 1) (Hudhud.personFirst(ask.copy(ids = found.map { it.id })) as? Hudhud.Ask.DidYouMean)?.let { return whichMan(context, it, parties) }
         if (found.size == 1) {
             val p = found.first()
             return AnswerCard(

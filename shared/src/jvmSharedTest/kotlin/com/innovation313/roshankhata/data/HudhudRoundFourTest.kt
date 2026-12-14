@@ -130,7 +130,9 @@ class HudhudRoundFourTest {
     }
 
     @Test fun `a statement still drafts its entry`() {
-        assertEquals("Entry:500.0:got[1, 6]", shape(read("Ali ne 500 diye")))
+        // Two Alis: which man is asked first, the same entry for each (BC-930, the owner's decision of 12 Dec 2026; until 14 Dec this
+        // was ONE entry offering both).
+        assertEquals("Ask(Entry:500.0:got[6]|Entry:500.0:got[1];PERSON)", shape(read("Ali ne 500 diye")))
         assertEquals("Entry:500.0:got[2]", shape(read("Ahmad ne 500 jama kya")))
         assertEquals("Entry:500.0:got[1]", shape(read("علی رضا نے 500 جمع کیا")))
         assertEquals("Entry:500.0:gave[1]", shape(read("Ali Raza ko 500 diye 5 bori")))

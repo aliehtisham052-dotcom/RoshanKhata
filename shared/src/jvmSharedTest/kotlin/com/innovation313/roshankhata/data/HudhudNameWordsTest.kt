@@ -164,8 +164,13 @@ class HudhudNameWordsTest {
             assertEquals(said, Facet.PHONE, (ask as Ask.Person).facet)
             assertEquals(said, setOf(1L, 3L), ask.ids.toSet())
         }
-        for ((said, language) in listOf("امن کو 300 دیے" to "ur", "अमन को 500 दिए" to "hi"))
-            assertEquals(said, setOf(1L, 3L), (read(said, language, shop) as Ask.Entry).ids.toSet())
+        // An entry asks which of them before anything is drafted (BC-930, the owner's decision of 12 Dec 2026; until 14 Dec it was
+        // ONE entry offering both).
+        for ((said, language) in listOf("امن کو 300 دیے" to "ur", "अमन को 500 दिए" to "hi")) {
+            val ask = read(said, language, shop) as Ask.DidYouMean
+            assertEquals(said, Hudhud.Unsure.PERSON, ask.unsure)
+            assertEquals(said, setOf(1L, 3L), ask.men.toSet())
+        }
         check(phone(1), shop, "ur", "امن خان کا نمبر")
         check(phone(1), shop, "hi", "अमन खान का नंबर")
     }

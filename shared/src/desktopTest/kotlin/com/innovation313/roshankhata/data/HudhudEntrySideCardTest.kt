@@ -27,7 +27,7 @@ import java.util.TimeZone
 /**
  * D44.1 on the card: a name and an amount with no way said ("Ali Raza 500") is asked "500 — diye ya liye?" with the khata's two ways
  * as chips ("Main Ne Diya" / "Main Ne Liya"), the man named under the question, nothing drafted before a tap; each chip, tapped,
- * opens his entry form filled in on that way with the same amount (two men of one name: the picker of both, on that way). A
+ * opens his entry form filled in on that way with the same amount (two men of one name: which man is asked next, BC-930). A
  * helper's read-only copy is told it cannot write and offered no chip. Nothing is written to the book by any of it.
  *
  * Invented names only (lesson 80).
@@ -118,7 +118,9 @@ class HudhudEntrySideCardTest {
     }
 
     @Test
-    fun `two men of one name - each chip offers both, on its own way`() = runBlocking {
+    fun `two men of one name - each chip asks which man, and only the man tapped gets the entry`() = runBlocking {
+        // BC-930 (the owner's decision of 12 Dec 2026; until 14 Dec each chip opened a picker with the amount on every row): the way
+        // is asked first, then which man, nothing pre-filled; the man tapped gets the entry on that way with the same amount.
         val shop = shop()
         val env = HudhudRolesEnv(now, viewer = false)
         val parties = shop.dao.partiesWithBalanceOnce()
@@ -127,10 +129,23 @@ class HudhudEntrySideCardTest {
         assertEquals(2, card.options.size)
         for ((chip, given) in card.options.zip(listOf(true, false))) {
             val tapped = AnswerBook.answer(env, shop.dao, chip, parties)
-            val offered = tapped.rows.filter { it.amount != null }
-            assertEquals(setOf(shop.raza, shop.khan), offered.map { it.partyId }.toSet())
-            assertTrue(offered.all { it.isGiven == given && it.amount == 500.0 })
+            assertTrue("a choice of the men", tapped.choice)
+            assertTrue("nothing pre-filled before the man is chosen", tapped.rows.none { it.amount != null })
+            assertNull(tapped.openWith)
+            assertEquals(setOf(shop.raza, shop.khan), tapped.rows.map { it.partyId }.toSet())
+            for (r in tapped.rows) {
+                val e = r.ask as Hudhud.Ask.Entry
+                assertEquals(listOf(r.partyId), e.ids)
+                assertEquals(given, e.isGiven)
+                assertEquals(500.0, e.amount, 0.0)
+                val drafted = AnswerBook.answer(env, shop.dao, e, parties)
+                assertEquals(r.partyId, drafted.openParty)
+                val form = drafted.openWith as OpenWith.EntryForm
+                assertEquals(500.0, form.amount, 0.0)
+                assertEquals(given, form.isGiven)
+            }
         }
+        assertTrue(shop.dao.partiesWithBalanceOnce().all { it.balance == 0.0 })
     }
 
     @Test

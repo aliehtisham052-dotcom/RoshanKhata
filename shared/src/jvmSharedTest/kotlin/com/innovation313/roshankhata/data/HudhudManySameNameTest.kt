@@ -48,8 +48,8 @@ class HudhudManySameNameTest {
     private fun idsOf(a: Ask): List<Long>? = when (a) {
         is Ask.Parties -> a.ids
         is Ask.Person -> a.ids
-        is Ask.Entry -> a.ids
-        is Ask.DidYouMean -> (a.options.firstOrNull() as? Ask.Entry)?.ids
+        // An entry, the side asked first, or which man asked (BC-930): the men it offers.
+        is Ask.Entry, is Ask.DidYouMean -> HudhudOffered.entry(a)?.ids
         else -> null
     }
 

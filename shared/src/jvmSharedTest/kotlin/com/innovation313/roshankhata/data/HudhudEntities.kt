@@ -45,7 +45,19 @@ object HudhudEntities {
         when (a) {
             is Hudhud.Ask.Guessed -> add(a.ask, c)
             is Hudhud.Ask.Now -> add(a.ask, c)
-            is Hudhud.Ask.DidYouMean -> if (a.unsure == Hudhud.Unsure.SIDE) c.sideAsked = true else a.options.firstOrNull()?.let { add(it, c) }
+            is Hudhud.Ask.DidYouMean -> when (a.unsure) {
+                Hudhud.Unsure.SIDE -> c.sideAsked = true
+                // Which man asked (BC-930): the side and amount every option carries, and every man offered — a choice, none taken.
+                Hudhud.Unsure.PERSON -> a.options.forEach { add(it, c) }
+                // Which sum asked (BC-931): the side and man of its first answer, and no amount taken (the amount is the question).
+                Hudhud.Unsure.AMOUNT -> a.options.firstOrNull()?.let { o ->
+                    val k = of(o)
+                    c.sides += k.sides; c.people += k.people; c.sideAsked = c.sideAsked || k.sideAsked
+                }
+                // The kind asked back (Marhala 3): its options are offers a tap opens, nothing carried.
+                Hudhud.Unsure.KIND -> Unit
+                null -> a.options.firstOrNull()?.let { add(it, c) }
+            }
             is Hudhud.Ask.Both -> { add(a.first, c); add(a.second, c) }
             is Hudhud.Ask.Compare -> { add(a.first, c); add(a.second, c) }
             is Hudhud.Ask.Figure -> {

@@ -4801,6 +4801,8 @@
     <string name="hudhud_ask_side">پیسے لینے ہیں یا دینے؟</string>
     <string name="hudhud_ask_kind">حساب دیکھنا ہے، مشورہ چاہیے، یا بات کر رہے ہیں؟</string>
     <string name="hudhud_ask_entry_side">%1$s — دیے یا لیے؟</string>
+    <string name="hudhud_ask_one_or_two">ایک رقم (%1$s) یا دو (%2$s اور %3$s)؟</string>
+    <string name="hudhud_ask_one_or_parts">ایک رقم (%1$s) یا الگ الگ (%2$s)؟</string>
     <string name="hudhud_act_fly">دیکھیے، میں اڑتا ہوں۔</string>
     <string name="hudhud_act_dance">دیکھیے، میرا رقص۔</string>
     <string name="hudhud_act_jump">دیکھیے، میں پھدکتا ہوں۔</string>

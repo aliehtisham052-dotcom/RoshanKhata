@@ -32,6 +32,14 @@ object KhataMicDraft {
         val one = read as? Hudhud.Ask.Entry
         val same = one != null && one.priced && Money.same(one.amount, amount) &&
             (partyId == null || one.ids == listOf(partyId)) && (isGiven == null || one.isGiven == isGiven)
-        return if (same) Draft(amount, isGiven, agreed = true) else Draft(null, null, agreed = false)
+        // Two men the word fits (14 Dec 2026, BC-930, the owner's decision of 12 Dec): Hudhud asks which one ([Hudhud.Unsure.PERSON]);
+        // the screen's picker is that question — nothing is drafted until he taps a man, and the entry is then made for that one. So
+        // the amount and side are kept for after the tap only when the screen chose nobody itself (its picker shows), and the asked
+        // entry is the same amount and side for every man. A man the screen chose where Hudhud asks which: the safe default.
+        val asked = read as? Hudhud.Ask.DidYouMean
+        val sameAsked = asked != null && asked.unsure == Hudhud.Unsure.PERSON && partyId == null && asked.options.isNotEmpty() &&
+            asked.options.all { o -> o is Hudhud.Ask.Entry && o.priced && Money.same(o.amount, amount) && (isGiven == null || o.isGiven == isGiven) }
+        // "Rafiq ko 500,600 diye" ([Hudhud.Unsure.AMOUNT], BC-931) is no Entry: the amount is left empty for the owner to type.
+        return if (same || sameAsked) Draft(amount, isGiven, agreed = true) else Draft(null, null, agreed = false)
     }
 }

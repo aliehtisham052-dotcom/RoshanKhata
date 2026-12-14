@@ -164,6 +164,7 @@ object HudhudRolesTable {
     val LISTS: List<Listing> = listOf(
         Listing("AnswerBook.kt", "entry", what = "the picker of an entry whose words name nobody surely (customers and suppliers)"),
         Listing("AnswerBook.kt", "pick", what = "\"which one do you mean?\" when a name is said that several share"),
+        Listing("AnswerBook.kt", "whichMan", what = "which man an entry is for, when its words fit several (BC-930), asked before any draft"),
         Listing("AnswerBook.kt", "today", what = "whom to remind today, under the greeting"),
         Listing("AnswerFacts.kt", "needName", what = "a fact asked with nobody named: the customers dealt with last"),
         Listing("AnswerFacts.kt", "goods", "Hudhud.GoodsFacet.BUYERS ->", "a product's buyers")

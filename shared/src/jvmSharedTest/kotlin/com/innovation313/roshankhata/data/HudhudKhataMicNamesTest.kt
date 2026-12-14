@@ -42,7 +42,8 @@ class HudhudKhataMicNamesTest {
 
     private fun hudhud(s: String, names: List<Hudhud.Name> = book): List<Long> {
         val a = Hudhud.understand(s, names, emptyList(), null, emptyList(), null, emptyList())
-        val e = (a as? Ask.Entry) ?: ((a as? Ask.DidYouMean)?.options?.firstOrNull() as? Ask.Entry)
+        // An entry, the side asked first, or which man asked (BC-930): the men it offers.
+        val e = if (a is Ask.Entry || a is Ask.DidYouMean) HudhudOffered.entry(a) else null
         assertTrue("$s read as $a", e != null)
         return e!!.ids
     }

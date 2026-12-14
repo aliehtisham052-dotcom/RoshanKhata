@@ -34,7 +34,8 @@ class HudhudSafeDraftTest {
         is Ask.Entry -> if (a.priced) listOf(Triple(a.amount, a.isGiven, a.ids)) else emptyList()
         is Ask.Entries -> a.entries.map { Triple(it.amount, it.isGiven, it.ids) }
         is Ask.Guessed -> drafts(a.ask)
-        is Ask.DidYouMean -> a.options.filterIsInstance<Ask.Entry>().filter { it.priced }.map { Triple(it.amount, it.isGiven, it.ids) }
+        // Which man asked (BC-930): the one entry it waits to draft, for every man offered; a side asked: each way.
+        is Ask.DidYouMean -> HudhudOffered.drafts(a)
         else -> emptyList()
     }
 

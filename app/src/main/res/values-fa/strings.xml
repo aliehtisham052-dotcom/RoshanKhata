@@ -4829,6 +4829,8 @@
     <string name="hudhud_ask_side">پول را باید بگیرید یا بدهید؟</string>
     <string name="hudhud_ask_kind">می‌خواهید حسابی را ببینید، مشورت بگیرید، یا فقط صحبت می‌کنیم؟</string>
     <string name="hudhud_ask_entry_side">%1$s — دادید یا گرفتید؟</string>
+    <string name="hudhud_ask_one_or_two">یک مبلغ (%1$s) یا دو مبلغ (%2$s و %3$s)؟</string>
+    <string name="hudhud_ask_one_or_parts">یک مبلغ (%1$s) یا چند مبلغ جدا (%2$s)؟</string>
     <string name="hudhud_act_fly">نگاه کنید، پرواز می‌کنم.</string>
     <string name="hudhud_act_dance">نگاه کنید، می‌رقصم.</string>
     <string name="hudhud_act_jump">نگاه کنید، می‌پرم.</string>

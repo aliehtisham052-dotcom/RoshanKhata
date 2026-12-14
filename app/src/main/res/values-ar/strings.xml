@@ -5098,6 +5098,8 @@
     <string name="hudhud_ask_side">هل المال لك عند الناس أم عليك للناس؟</string>
     <string name="hudhud_ask_kind">هل تريد أن ترى حسابًا، أم تريد نصيحة، أم نتحدث فقط؟</string>
     <string name="hudhud_ask_entry_side">%1$s — هل أعطيت أم استلمت؟</string>
+    <string name="hudhud_ask_one_or_two">مبلغ واحد (%1$s) أم مبلغان (%2$s و%3$s)؟</string>
+    <string name="hudhud_ask_one_or_parts">مبلغ واحد (%1$s) أم مبالغ منفصلة (%2$s)؟</string>
     <string name="hudhud_act_fly">شاهدني أطير.</string>
     <string name="hudhud_act_dance">شاهدني أرقص.</string>
     <string name="hudhud_act_jump">شاهدني أقفز.</string>

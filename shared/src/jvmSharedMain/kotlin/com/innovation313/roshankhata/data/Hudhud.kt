@@ -172,7 +172,16 @@ object Hudhud {
          * and the others are chips (D1, "Taken as"). With [unsure] set (D15, 25 Nov 2026) nothing is answered: what the sentence left
          * uncertain — which way the money runs — is asked first ("lene hain ya dene?"), each answer a chip ([Unsure]).
          */
-        data class DidYouMean(val options: List<Ask>, val unsure: Unsure? = null) : Ask()
+        data class DidYouMean(
+            val options: List<Ask>, val unsure: Unsure? = null,
+            /** With [Unsure.PERSON]: the man each option is for, in the options' order (BC-930). */
+            val men: List<Long> = emptyList(),
+            /** With [Unsure.AMOUNT]: the one sum as written first, then the sums it splits into (BC-931: 500600.0, 500.0, 600.0). */
+            val figures: List<Double> = emptyList()
+        ) : Ask() {
+            override fun toString(): String = "DidYouMean(options=$options, unsure=$unsure" +
+                (if (men.isNotEmpty()) ", men=$men" else "") + (if (figures.isNotEmpty()) ", figures=$figures" else "") + ")"
+        }
 
         /**
          * A span of days he cannot give for this question (15 Nov 2026, the owner: "pichle 3 mahine ki bikri", a whole
@@ -415,8 +424,13 @@ object Hudhud {
      * [KIND] (Marhala 3, 14 Dec 2026, [HudhudKind]): what kind of sentence it is could not be told (a question of the book and a
      * question of meaning or talk at once, or the gate failed): "Hisaab dekhna hai, mashwara chahiye, ya baat kar rahe hain?",
      * each reading a tap, nothing answered.
+     * [PERSON] — which man an entry is for, when the words fit two or more of the book ("Saleem ko 500 diye" with a Saleem Raza and a
+     * Saleem Butt; 14 Dec 2026, BC-930, the owner's decision of 12 Dec): each option is the same entry for one of them
+     * ([Ask.DidYouMean.men], in order), and nothing is drafted until he taps one.
+     * [AMOUNT] — whether a figure written with a thousands comma is one sum or a list ("Rafiq ko 500,600 diye": 500,600 or 500 and 600;
+     * BC-931, the owner's decision of 12 Dec): the first option is the one sum, the second the sums apart ([Ask.DidYouMean.figures]).
      */
-    enum class Unsure { SIDE, KIND }
+    enum class Unsure { SIDE, KIND, PERSON, AMOUNT }
 
     /** What a day or a month named outright is asked of ([Ask.OnDays]). */
     enum class DatedOf { SALES, PROFIT, COLLECTED, ACTIVITY, PAID, TOOK }
@@ -665,7 +679,8 @@ object Hudhud {
             val read = understandInternal(said, emptyList(), topics, language, emptyList(), null, emptyList())
             return HudhudKind.admit(kd, read) to kd
         }
-        return HudhudKind.admit(kd, understandInternal(said, names, topics, language, goods, before, staff)) to kd
+        // A data kind: what the entry leaves to ask (BC-931's one sum or two, BC-930's which man) is asked before the admission door.
+        return HudhudKind.admit(kd, askedFirst(said, understandInternal(said, names, topics, language, goods, before, staff), language)) to kd
     }
 
     /**
@@ -692,6 +707,95 @@ object Hudhud {
 
     /** Whether a said word (normalised) is one of [names] by the name search's own rule ([knownName]): the kind gate's look. */
     internal fun bookWord(w: String, names: List<Name>): Boolean = names.isNotEmpty() && knownName(w, asRead(names))
+
+
+    /**
+     * What is asked before any entry is drafted (14 Dec 2026, the owner's decisions of 12 Dec), over whatever the readers made:
+     * a figure written with a thousands comma that could be two sums ([amountFirst], BC-931), then a man the words fit two or more
+     * of the book ([personFirst], BC-930). Applied once, to the whole reading; the readers inside never see these questions.
+     */
+    private fun askedFirst(heard: String, read: Ask, language: String?): Ask = amountFirst(heard, read, language) ?: personFirst(read)
+
+    /**
+     * BC-930 (the owner, 12 Dec 2026): two customers fit the one word said ("Saleem ko 500 diye" with a Saleem Raza and a Saleem Butt;
+     * "Ali ne 500 diye"; "Bibi ko 500 diye"; the same name in two scripts) — nothing is drafted until he chooses. The entry becomes a
+     * question ([Unsure.PERSON]) whose options are the same entry for each man; the tap answers that one entry, drafted for that man
+     * only. Two entries said at once ([Ask.Entries]) ask the same of their first entry with several men, and of the next after it. The
+     * side asked first ([Unsure.SIDE]) stays first: its tap answers an entry whose card asks which man ([AnswerBook]). A guessed
+     * reading is asked the same way: a question answers nothing, so there is nothing for "taken as" to stand beside.
+     */
+    internal fun personFirst(read: Ask): Ask = when (read) {
+        is Ask.Entry -> if (read.ids.distinct().size < 2) read else read.ids.distinct().let { men ->
+            Ask.DidYouMean(men.map { read.copy(ids = listOf(it)) }, Unsure.PERSON, men = men)
+        }
+        is Ask.Entries -> {
+            val k = read.entries.indexOfFirst { it.ids.distinct().size >= 2 }
+            // The same men offered for another entry are the same word said again (or one figure said as sums apart, BC-931): one
+            // choice answers both, never a second question of the same men.
+            if (k < 0) read else read.entries[k].ids.distinct().let { men ->
+                Ask.DidYouMean(men.map { id ->
+                    personFirst(read.copy(entries = read.entries.map { e -> if (e.ids.toSet() == men.toSet()) e.copy(ids = listOf(id)) else e }))
+                }, Unsure.PERSON, men = men)
+            }
+        }
+        is Ask.Guessed -> personFirst(read.ask).let { if (it is Ask.DidYouMean && it.unsure == Unsure.PERSON) it else read }
+        is Ask.DidYouMean -> if (read.unsure == Unsure.AMOUNT) read.copy(options = read.options.map(::personFirst)) else read
+        else -> read
+    }
+
+    /**
+     * BC-931 (the owner, 12 Dec 2026): "Rafiq ko 500,600 diye" read 500600 — a list of two sums looks like a grouped figure. A figure
+     * of an entry that could be two sums ([VoiceEntry.listLike]: a first group of three digits and every group after it three digits
+     * not starting with 0, joined by "," or "،") is asked first: "ek raqam (500,600) ya do (500 aur 600)?" ([Unsure.AMOUNT]). The
+     * first option is the reading as it was (one sum), the second the same reading with that figure's entry split into one entry per
+     * sum; either may still ask which man ([personFirst]). "1,500", "25,000", "25,600", "1,25,000", "500,000" and "۱٬۵۰۰" (the Arabic
+     * thousands mark is never a list) are single figures and read as before. Null: nothing to ask.
+     */
+    private fun amountFirst(heard: String, read: Ask, language: String?): Ask? {
+        val inner = (read as? Ask.Guessed)?.ask ?: read
+        val entryLike = inner is Ask.Entry && inner.priced || inner is Ask.Entries ||
+            (inner is Ask.DidYouMean && inner.unsure == Unsure.SIDE && inner.options.any { it is Ask.Entry })
+        if (!entryLike) return null
+        val lang = language?.lowercase().orEmpty()
+        val decimalComma = lang.startsWith("id") || lang.startsWith("in")
+        for (run in VoiceEntry.listLike(heard)) {
+            // The figure as the readers took it: one grouped sum; an Indonesian comma is a decimal mark (500,600 is 500.6 there).
+            val asRead = setOfNotNull(run.joined, if (decimalComma) run.decimal else null)
+            val split = splitFigure(inner, asRead, run.parts) ?: continue
+            // A second such figure is asked of each answer in turn: the sentence is read on with this one written as one sum.
+            val rest = heard.replaceFirst(run.text, run.joinedText)
+            val one = personFirst(amountFirst(rest, read, language) ?: read)
+            val two = personFirst(amountFirst(rest, split, language) ?: split)
+            return Ask.DidYouMean(listOf(one, two), Unsure.AMOUNT, figures = listOf(firstOf(inner, asRead) ?: run.joined) + run.parts)
+        }
+        return null
+    }
+
+    /** The amount of [a]'s entry that is one of [asRead], as the readers drafted it. */
+    private fun firstOf(a: Ask, asRead: Set<Double>): Double? = when (a) {
+        is Ask.Entry -> a.amount.takeIf { v -> asRead.any { Money.same(it, v) } }
+        is Ask.Entries -> a.entries.firstNotNullOfOrNull { firstOf(it, asRead) }
+        is Ask.DidYouMean -> a.options.firstNotNullOfOrNull { firstOf(it, asRead) }
+        else -> null
+    }
+
+    /**
+     * [a] with the first entry whose amount is one of [asRead] split into one entry per sum of [parts], the same man, side and day
+     * (BC-931); the side asked first stays asked, of the entries split. Null: no entry was drafted from that figure.
+     */
+    private fun splitFigure(a: Ask, asRead: Set<Double>, parts: List<Double>): Ask? {
+        fun hit(e: Ask.Entry) = e.priced && asRead.any { Money.same(it, e.amount) }
+        return when (a) {
+            is Ask.Entry -> if (hit(a)) Ask.Entries(parts.map { a.copy(amount = it) }) else null
+            is Ask.Entries -> {
+                val k = a.entries.indexOfFirst(::hit)
+                if (k < 0) null else Ask.Entries(a.entries.flatMapIndexed { i, e -> if (i == k) parts.map { e.copy(amount = it) } else listOf(e) })
+            }
+            is Ask.DidYouMean -> if (a.unsure != Unsure.SIDE) null else a.options.map { o -> splitFigure(o, asRead, parts) ?: return null }
+                .let { a.copy(options = it) }
+            else -> null
+        }
+    }
 
     /**
      * The reading with no kind decided (Marhala 3): the engine's own parts read with it — a part of a sentence held out ([readsInOrder]),
@@ -5607,6 +5711,8 @@ object Hudhud {
 
     /** The bank's meaning for a reading the rules made; null for a reading that is no meaning yet (unknown, a choice). */
     internal fun labelOf(a: Ask): String? = when (a) {
+        // Which man asked (BC-930): the meaning is decided — the same entry for each man — only the man is not; its options' one meaning.
+        is Ask.DidYouMean -> if (a.unsure == Unsure.PERSON) a.options.map { labelOf(it) }.distinct().singleOrNull() else null
         is Ask.Chat -> when (a.talk) {
             Talk.WHO_ARE_YOU -> "who_are_you"
             Talk.HOW_ARE_YOU, Talk.FINE -> "how_are_you"
@@ -5712,7 +5818,7 @@ object Hudhud {
             Move.JUMP -> "act_jump"
         }
         is Ask.OnDays, is Ask.Both, is Ask.Compare,
-        Ask.Unknown, is Ask.DidYouMean, is Ask.SpanLimit, is Ask.NeedName, is Ask.Guessed, is Ask.Now, is Ask.Voice, is Ask.TopGoods, Ask.Qarz,
+        Ask.Unknown, is Ask.SpanLimit, is Ask.NeedName, is Ask.Guessed, is Ask.Now, is Ask.Voice, is Ask.TopGoods, Ask.Qarz,
         Ask.Automations, is Ask.NeedGoods, is Ask.CallMe, is Ask.Look, is Ask.LookDone, is Ask.Paper, is Ask.Record, is Ask.OffTopic, is Ask.Why, is Ask.Entries,
         is Ask.Took, Ask.NoHistory, is Ask.Trend, is Ask.Advise, is Ask.Knowledge -> null
         // 7 Dec 2026: the rules' own readings (BC-805, BC-807), no meaning in the bank.

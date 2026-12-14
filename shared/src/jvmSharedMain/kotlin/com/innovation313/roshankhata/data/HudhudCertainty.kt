@@ -97,6 +97,12 @@ object HudhudCertainty {
         is Hudhud.Ask.Took -> count(a.ids)
         is Hudhud.Ask.Entry -> count(a.ids)
         is Hudhud.Ask.Entries -> worst(a.entries.map { count(it.ids) })
+        // Which man asked (BC-930): asked, never a choice taken; which sum asked (BC-931): the man as its first answer has him.
+        is Hudhud.Ask.DidYouMean -> when (a.unsure) {
+            Hudhud.Unsure.PERSON -> Level.ASKED
+            Hudhud.Unsure.AMOUNT -> a.options.firstOrNull()?.let { personOf(it) } ?: Level.NOT_ASKED
+            else -> Level.NOT_ASKED
+        }
         // Nobody named is the list of likely payers, a question of its own: no person was asked.
         is Hudhud.Ask.WhenPays -> if (a.ids.isEmpty()) Level.NOT_ASKED else count(a.ids)
         is Hudhud.Ask.NeedName -> Level.MISSING
@@ -114,6 +120,12 @@ object HudhudCertainty {
         // An entry is made only from an amount the sentence said (Hudhud.askFor refuses one with none).
         is Hudhud.Ask.Entry -> if (a.amount > 0.0) Level.SURE else Level.MISSING
         is Hudhud.Ask.Entries -> if (a.entries.all { it.amount > 0.0 }) Level.SURE else Level.MISSING
+        // Which sum asked (BC-931): asked; which man asked (BC-930): the amount every answer carries.
+        is Hudhud.Ask.DidYouMean -> when (a.unsure) {
+            Hudhud.Unsure.AMOUNT -> Level.ASKED
+            Hudhud.Unsure.PERSON -> a.options.firstOrNull()?.let { amountOf(it) } ?: Level.NOT_ASKED
+            else -> Level.NOT_ASKED
+        }
         else -> Level.NOT_ASKED
     }
 
@@ -140,6 +152,8 @@ object HudhudCertainty {
 
     private fun sideOf(heard: String, ask: Hudhud.Ask, inner: Hudhud.Ask, language: String?): Level {
         if (ask is Hudhud.Ask.DidYouMean && ask.unsure == Hudhud.Unsure.SIDE) return Level.ASKED
+        // Which man or which sum asked (BC-930, BC-931): every answer carries the same side; its first answer's.
+        if (inner is Hudhud.Ask.DidYouMean && inner.unsure != null) inner.options.firstOrNull()?.let { return sideOf(heard, it, innerOf(it), language) }
         return when (inner) {
             is Hudhud.Ask.Figure -> if (inner.kind !in SIDED) Level.NOT_ASKED
                 else if (VoiceQuestion.sideSaid(heard) || VoiceQuestion.payableSaid(heard)) Level.SURE else Level.DEFAULT

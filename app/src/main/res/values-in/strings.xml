@@ -4775,6 +4775,8 @@
     <string name="hudhud_ask_side">Uang yang harus diterima atau dibayar?</string>
     <string name="hudhud_ask_kind">Mau lihat catatan, minta saran, atau hanya mengobrol?</string>
     <string name="hudhud_ask_entry_side">%1$s — Anda beri atau terima?</string>
+    <string name="hudhud_ask_one_or_two">Satu jumlah (%1$s) atau dua (%2$s dan %3$s)?</string>
+    <string name="hudhud_ask_one_or_parts">Satu jumlah (%1$s) atau terpisah (%2$s)?</string>
     <string name="hudhud_act_fly">Lihat, saya terbang.</string>
     <string name="hudhud_act_dance">Lihat, saya menari.</string>
     <string name="hudhud_act_jump">Lihat, saya melompat.</string>

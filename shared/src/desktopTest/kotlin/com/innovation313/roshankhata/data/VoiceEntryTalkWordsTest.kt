@@ -46,8 +46,10 @@ class VoiceEntryTalkWordsTest {
     /** The customers Hudhud's entry opens on (one pre-filled, several offered, none: the whole book offered). */
     private fun hudhud(heard: String, book: List<Hudhud.Name>, language: String = "ur-Latn"): List<String> {
         val a = Hudhud.understand(heard, book, emptyList(), language)
-        assertTrue("$heard -> $a", a is Hudhud.Ask.Entry)
-        return (a as Hudhud.Ask.Entry).ids.map { id -> book.first { it.id == id }.name }
+        // One entry, or which man asked first when the words fit several (BC-930): the men it offers.
+        val e = if (a is Hudhud.Ask.Entry || a is Hudhud.Ask.DidYouMean) HudhudOffered.entry(a) else null
+        assertTrue("$heard -> $a", e != null)
+        return e!!.ids.map { id -> book.first { it.id == id }.name }
     }
 
     @Test fun `the reported sentences pre-fill nobody on the Khata microphone`() {
