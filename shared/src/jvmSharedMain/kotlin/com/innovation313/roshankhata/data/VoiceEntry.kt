@@ -2034,9 +2034,18 @@ object VoiceEntry {
         val v = words.indexOfFirst { it in DOER_FIRST }
         if (v < 0) return sentByHim(words)
         var d = v - 1
-        while (d >= 0 && (words[d] in ADVERBS || words[d] in TIME_WORDS)) d--
+        // Indonesian puts the sum between him and the verb as well ("Kamran 500 bayar", "Kamran 500 ribu bayar"; 15 Dec 2026, BC-1136):
+        // the sum is no doer, the name before it is. It read "500" as the doer, no man, and drafted the shop paying.
+        val indonesian = words[v] in INDONESIAN_DOER_FIRST
+        while (d >= 0 && (words[d] in ADVERBS || words[d] in TIME_WORDS ||
+                (indonesian && (words[d].all { it.isDigit() || it == '.' || it == ',' } || words[d] in INDONESIAN_SUM_WORDS)))) d--
         return d >= 0 && doerWord(words[d])
     }
+
+    /** Only paying: a sum before "kasih" or "terima" may be the owner's own shorthand ("Kamran 500 terima": received from him). */
+    private val INDONESIAN_DOER_FIRST = setOf("bayar", "membayar")
+    private val INDONESIAN_SUM_WORDS = setOf("rp", "rupiah", "ribu", "rb", "juta", "jt", "ratus", "puluh", "belas", "satu", "dua", "tiga", "empat",
+        "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "seratus", "seribu", "sejuta")
 
     private val SENT_VERBS = setOf("sent", "transferred")
     private val ROMAN_CASE = setOf("ko", "ne", "se", "ka", "ki", "ke")

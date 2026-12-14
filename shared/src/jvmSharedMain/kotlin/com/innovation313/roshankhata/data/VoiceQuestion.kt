@@ -1100,18 +1100,13 @@ object VoiceQuestion {
     fun paysAhead(heard: String): Boolean = normalise(Digits.toLatin(heard)).let { saysAny(it, PAYS_AHEAD) || saysAny(it, SHOP_PAYS_AHEAD) }
 
     /**
-     * Giving or taking as a habit, and Indonesian's tenseless "bayar" with nothing that says it is done (15 Dec 2026, BC-1136):
-     * "Kamran 500 deta hai", "Kamran roz 500 deta hai", "कामरान 500 देता है", "کامران 500 دیتا ہے", "Kamran usually pays 500",
-     * "Kamran 500 bayar" opened "I gave 500" — money that has not moved (and, had it moved, Kamran's giving). The past and the done
-     * still draft: "Kamran ne 500 diye", "500 de diye", "Kamran paid 500", "Kamran sudah bayar 500", "kemarin Kamran bayar 500".
+     * Giving or taking as a habit (15 Dec 2026, BC-1136): "Kamran 500 deta hai", "Kamran roz 500 deta hai", "कामरान 500 देता है",
+     * "کامران 500 دیتا ہے", "Kamran usually pays 500", "Kamran 500 diya karta tha" opened "I gave" or "I got" 500 — money that has not
+     * moved. The past and the done still draft: "Kamran ne 500 diye", "500 de diye", "Kamran paid 500".
+     * Not Indonesian's tenseless "bayar": the reviewed set holds "Ali Raza bayar lima ratus" as the entry it is (review_d, judged OK),
+     * so "Kamran bayar 500" stays his payment; "Kamran 500 bayar" was only on the wrong side ([VoiceEntry]'s nameDoes).
      */
-    fun paysAsHabit(heard: String): Boolean {
-        val t = normalise(Digits.toLatin(heard))
-        if (saysAny(t, HABIT_MOVES)) return true
-        val w = t.split(' ')
-        // "Catat …" (write it down) is the owner recording a payment made: its side is [debtNoteUnclear]'s and the reviews' (C6-7, P-8).
-        return w.any { it in BAYAR_BARE } && w.none { it in BAYAR_DONE || it in BAYAR_RECORD } && !saysAny(t, BAYAR_DONE_PHRASES)
-    }
+    fun paysAsHabit(heard: String): Boolean = saysAny(normalise(Digits.toLatin(heard)), HABIT_MOVES)
 
     /** The present habit of giving, paying or taking, in each script ([paysAsHabit]). */
     private val HABIT_MOVES = listOf(
@@ -1124,13 +1119,6 @@ object VoiceQuestion {
         "diya karta", "diya karti", "diya karte", "liya karta", "liya karti", "liya karte", "دیا کرتا", "دیا کرتی", "دیا کرتے", "لیا کرتا",
         "لیا کرتے", "दिया करता", "दिया करती", "दिया करते", "लिया करता", "लिया करते", "used to pay", "used to give"
     )
-    /** Indonesian's "pay" with no tense of its own ([paysAsHabit]). */
-    private val BAYAR_BARE = setOf("bayar", "membayar", "melunasi", "lunasi", "bayarin")
-    /** What makes that "bayar" done: "sudah", "telah", "tadi", a past day. */
-    private val BAYAR_DONE = setOf("sudah", "udah", "sdh", "telah", "tadi", "barusan", "kemarin", "kemaren", "lalu", "sempat", "pernah")
-    private val BAYAR_DONE_PHRASES = listOf("baru saja", "baru aja")
-    /** "Write it down": the payment is being recorded, so it was made ([paysAsHabit]). */
-    private val BAYAR_RECORD = setOf("catat", "catatkan", "mencatat", "dicatat", "tulis", "tuliskan", "menulis", "ditulis")
 
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
     internal fun notAMove(clause: String): Boolean =
