@@ -80,8 +80,8 @@ def check(rows):
             if not r[c]:
                 failures.append(f"{where}: column '{c}' is empty")
         if r["id"]:
-            if not re.fullmatch(r"BC-\d{3}", r["id"]):
-                failures.append(f"{where}: id must be BC-nnn")
+            if not re.fullmatch(r"BC-\d{3,4}", r["id"]):
+                failures.append(f"{where}: id must be BC-nnn or BC-nnnn")
             if r["id"] in seen:
                 failures.append(f"{where}: id {r['id']} is used twice")
             seen.add(r["id"])
