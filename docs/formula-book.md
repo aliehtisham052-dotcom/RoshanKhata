@@ -773,11 +773,11 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 ### F77 Cashbook over a span (Hudhud): money in, money out, net
 - Function: `data/KhataDao.kt::cashbookRowsBetween`, `data/AnswerFacts.kt::cashbook`
 - Reads: cashbook(amount,isIncome,category,note,timestamp,createdBy,paymentRef,isDeleted)
-- Window: [from,to) on timestamp; today when no span is said
+- Window: [from,to) on timestamp; today when no span is said; a day, a week or a month only (a span of months or more is not added up: the card offers the shorter spans)
 - Left out: binned rows only: every way of paying and every category, the counter's own Sale and Return rows included; the picture (WITHHELD)
 - Rounding: none; plain sums, net = in - out
 - Gate: REPORTS
-- Shown on: Hudhud cashbook card (AnswerFacts.kt cashbook); Cashbook screen: app CashbookActivity.kt, desktop CashbookPane.kt (the screen's three figures are the whole book's; over the whole book the two agree)
+- Shown on: Hudhud cashbook card (AnswerFacts.kt cashbook); Cashbook screen: app CashbookActivity.kt, desktop CashbookPane.kt (the screen's three figures are the whole book's, which Hudhud does not say)
 - Confidence: VERIFIED 14 Dec 2026 (figure test)
 
 ### F78 A closed day's count: counted, expected, difference, opening, cash in and out

@@ -92,6 +92,15 @@ abstract class AnswerFigureBase {
     /** The figure of a line written as "label: value". */
     protected fun lineNum(card: AnswerCard, index: Int): Double = num(card.lines[index].substringAfterLast(": "))
 
+    /** Every figure of a text in its order, format marks dropped: "Paid Rs 3,000.30 of Rs 6,000.60" is 3000.30 and 6000.60 (batch B4). */
+    protected fun nums(text: String?): List<Double> {
+        val clean = text.orEmpty().filter { Character.getType(it) != Character.FORMAT.toInt() }
+        return Regex("[0-9][0-9,]*(\\.[0-9]+)?").findAll(clean).map { it.value.replace(",", "").toDouble() }.toList()
+    }
+
+    /** The figures of a line written as "label: count \u00B7 amount", in their order. */
+    protected fun lineNums(card: AnswerCard, index: Int): List<Double> = nums(card.lines[index].substringAfterLast(": "))
+
     // ------------------------------------------------------------------------------------------ the rows of the invented ledgers
 
     protected fun party(name: String, phone: String? = null, customer: Boolean = true, binned: Boolean = false) =
