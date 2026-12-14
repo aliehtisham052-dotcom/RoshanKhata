@@ -3517,6 +3517,13 @@ object Hudhud {
     private fun goodsFacetOf(asked: GoodsFacet, joined: String): GoodsFacet =
         if (asked == GoodsFacet.BUYERS && (has(joined, BOUGHT_FROM) || BOUGHT_FROM_EN.containsMatchIn(joined))) GoodsFacet.SUPPLIERS else asked
 
+    /** A product said to be finished or running out ([goodsAsk], BC-1106): not "kam"/"کم"/"कम" ("less"), which says much else. */
+    private val FINISHED by lazy { listOf("khatam", "khatm", "khtm", "finish", "finished", "out of stock", "ran out", "running out", "low",
+        "running low", "ختم", "खत्म", "खतम", "نفد", "نفذ", "habis", "menipis") }
+    /** An order said beside the finished word: "khatam karo", "delete karo", "kam do" — something to do, not what is left. */
+    private val FINISHED_NOT_ORDER by lazy { listOf("karo", "kro", "kar do", "kardo", "kr do", "krdo", "kar dein", "kar den", "do", "dedo",
+        "de do", "delete", "remove", "hatao", "کرو", "کر دو", "کردو", "ہٹاؤ", "करो", "कर दो", "हटाओ") }
+
     /** Those who buy, as a noun ([goodsAsk]). */
     private val BUYER_NOUNS by lazy { listOf("buyer", "buyers", "kharidar", "khareedar", "kharidaron", "khareedaron", "خریدار", "خریداران", "خریدارها",
         "خریداروں", "خريدار", "خريدارن", "خريد ڪندڙ", "خريد ڪندڙن", "खरीदार", "खरीदारों", "ক্রেতা", "ক্রেতারা", "ক্রেতাদের", "المشترين", "المشترون",
@@ -7416,7 +7423,11 @@ object Hudhud {
                 figure == VoiceQuestion.Kind.TO_GIVE -> GoodsFacet.STOCK
             // "Urea hai ya khatam", "DAP khatam ho gayi kya", "is Sugar finished" (14 Dec 2026, BC-1106): a product said to be finished or
             // running low asks what is left of it — it was the product's whole card. A price or a cost beside it keeps its own facet.
-            m.has(HudhudMind.C.LOW) && !m.any(HudhudMind.C.PRICE, HudhudMind.C.COST) -> GoodsFacet.STOCK
+            // Only the words that say FINISHED, never "kam" ("less": "Urea pe munafa kam hai" is the profit, "Urea kam bik raha hai"
+            // the sales), only with no figure of its own, and never an order ("Urea ka khata khatam karo", "discount kam karo")
+            // (review of BC-1106, 15 Dec 2026).
+            figure == null && m.said.joinToString(" ").let { has(it, FINISHED) && !has(it, FINISHED_NOT_ORDER) } &&
+                !m.any(HudhudMind.C.PRICE, HudhudMind.C.COST) -> GoodsFacet.STOCK
             m.has(HudhudMind.C.PRICE) -> GoodsFacet.PRICE
             figure == null -> GoodsFacet.OVERVIEW
             else -> return null
@@ -9816,7 +9827,7 @@ object Hudhud {
         val found: Pair<Ask, List<String>> = when {
             has(joined, ABILITIES) -> Ask.Abilities to ABILITIES
             howAreYou(said, joined) -> Ask.Chat(Talk.HOW_ARE_YOU, salaam) to HOW_ARE_YOU + WHATS_UP
-            has(joined, WHO_ARE_YOU) -> Ask.Chat(Talk.WHO_ARE_YOU, salaam) to WHO_ARE_YOU
+            has(joined, WHO_ARE_YOU) && !aboutMyself(joined) -> Ask.Chat(Talk.WHO_ARE_YOU, salaam) to WHO_ARE_YOU
             has(joined, THANKS) -> Ask.Chat(Talk.THANKS, salaam) to THANKS
             has(joined, BYE) -> Ask.Chat(Talk.BYE, salaam) to BYE
             has(joined, PRAISE) -> Ask.Chat(Talk.PRAISE, salaam) to PRAISE
@@ -9940,6 +9951,24 @@ object Hudhud {
         "tentang kamu", "saya bicara dengan siapa"
     ) }
 
+    /** The reflexive "apne baare mein" ("about one's own self"): about HIM only when the owner is not its subject. */
+    private val ABOUT_SELF by lazy { listOf("apne baare mein", "apne bare mein", "apne bare me", "apne baray mein", "اپنے بارے میں", "अपने बारे में") }
+    /** The owner as the one speaking: "main", "hum", "I", the first person's "hoon" ([aboutMyself]). */
+    private val FIRST_PERSON_SET: Set<String> by lazy { wordsOf(
+        "main", "mai", "mein", "hum", "ham", "i", "hoon", "hun", "hu", "hoo", "ہوں", "ہم", "میں", "मैं", "मै", "हम", "हूं", "हूँ", "हुँ"
+    ) }
+
+    /**
+     * "Main apne baare mein batata hoon", "میں اپنے بارے میں بتاتا ہوں" (review of BC-1112, 15 Dec 2026): the reflexive with the owner
+     * as its subject is about the owner, never "who are you". Roman "mein" and Urdu "میں" are also "in", which the phrase itself
+     * holds: they count only outside the phrase.
+     */
+    private fun aboutMyself(joined: String): Boolean {
+        if (!has(joined, ABOUT_SELF)) return false
+        val rest = words(ABOUT_SELF.fold(" $joined ") { s, p -> s.replace(" ${norm(p)} ", " ") })
+        return rest.any { it in FIRST_PERSON_SET }
+    }
+
     /** Thanks. */
     private val THANKS by lazy { listOf(
         "shukriya", "shukria", "shukarya", "shukriyah", "thanks", "thank you", "thank u", "thanku", "thx",
@@ -9964,8 +9993,10 @@ object Hudhud {
         "خداحافظ", "خدانگهدار", "بدرود",
         "الله حافظ", "موڪلاڻي",
         "sampai jumpa", "selamat tinggal", "dadah", "selamat malam", "sampai nanti",
-        // The English "bye" and "ta-ta" as each script writes them (14 Dec 2026, BC-1104): said alone they were nothing at all.
-        "باي", "بای", "باءِ", "بائے", "বাই", "টা টা", "টাটা", "ta ta", "tata", "टाटा", "टा टा"
+        // The English "bye" as each script writes it (14 Dec 2026, BC-1104): said alone it was nothing at all. Not "ta-ta" in any
+        // script ("tata", "टाटा", "টাটা"): it is also Tata, a brand on the shelf, and a courtesy word is never read as the book's
+        // ("tata" alone opened the goodbye, not Tata Salt; review, 15 Dec 2026).
+        "باي", "بای", "باءِ", "بائے", "বাই"
     ) }
 
     /**
@@ -9984,7 +10015,9 @@ object Hudhud {
         "شاباش", "زبردست", "بہت خوب", "بہت اچھا", "کمال کر دیا", "کمال ہے", "ماشاءاللہ", "ماشااللہ", "ماشا اللہ", "واہ",
         "शाबाश", "बहुत बढ़िया", "बढ़िया", "जबरदस्त", "कमाल कर दिया", "कमाल है", "बहुत खूब", "वाह",
         "সাবাশ", "দারুণ", "খুব ভালো", "চমৎকার", "অসাধারণ",
-        "أحسنت", "رائع", "ما شاء الله", "ماشاء الله", "جيد جدا", "جيد جداً", "ممتاز", "عمل جيد", "جميل جدا",
+        "أحسنت", "رائع", "ما شاء الله", "ماشاء الله", "جيد جدا", "جيد جداً", "عمل جيد", "جميل جدا",
+        // "Excellent" only in a phrase: alone "ممتاز" is also Mumtaz, a name written the same in Urdu ("ممتاز کا بیلنس"; review, 15 Dec 2026).
+        "ممتاز جدا", "عمل ممتاز", "شغل ممتاز",
         "آفرین", "عالی", "دمت گرم", "ماشالله", "ماشاالله", "خیلی خوب",
         "شاباس", "واه", "ڪمال ڪري ڇڏيو",
         "hebat", "mantap", "keren", "luar biasa", "bagus sekali", "kerja bagus"

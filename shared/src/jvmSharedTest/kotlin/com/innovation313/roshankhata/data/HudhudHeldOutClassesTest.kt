@@ -15,7 +15,8 @@ class HudhudHeldOutClassesTest {
     init { HudhudSense.use(requireNotNull(HudhudModelTest.shippedModel()) { "sense.bin not found" }) }
 
     private val names = listOf(Hudhud.Name(1, "Kamran"), Hudhud.Name(2, "Rafiq Dar"), Hudhud.Name(3, "Naveed Traders"))
-    private val goods = listOf(Hudhud.Name(101, "Cement"), Hudhud.Name(102, "سیمنٹ"), Hudhud.Name(103, "सीमेंट"), Hudhud.Name(104, "Basmati"))
+    private val goods = listOf(Hudhud.Name(101, "Cement"), Hudhud.Name(102, "سیمنٹ"), Hudhud.Name(103, "सीमेंट"), Hudhud.Name(104, "Basmati"),
+        Hudhud.Name(105, "Tata Salt"))
 
     private fun ask(s: String): Hudhud.Ask = Hudhud.understand(s, names, emptyList(), null, goods).let { (it as? Hudhud.Ask.Guessed)?.ask ?: it }
     private fun each(vararg s: String, check: (String, Hudhud.Ask) -> Unit) = s.forEach { check(it, ask(it)) }
@@ -51,7 +52,10 @@ class HudhudHeldOutClassesTest {
     }
 
     @Test fun `bye as each script writes it is a goodbye (BC-1104)`() {
-        each("باي باي", "بای", "বাই", "টাটা", "بائے", "ta ta") { s, a -> assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.BYE), a) }
+        each("باي باي", "بای", "বাই", "بائے") { s, a -> assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.BYE), a) }
+        // "Ta-ta" is also Tata, a brand on the shelf: never the goodbye's word (review, 15 Dec 2026).
+        each("tata", "টাটা") { s, a -> assertNotEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.BYE), a) }
+        assertTrue(ask("tata").let { it is Hudhud.Ask.Goods && it.ids == listOf(105L) })
         // A sentence that asks the book is never a goodbye.
         each("باي سعر Cement", "tata Kamran ka hisaab") { s, a -> assertNotEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.BYE), a) }
     }
@@ -67,8 +71,12 @@ class HudhudHeldOutClassesTest {
         each("Cement hai ya khatam", "Basmati khatam ho gayi kya", "سیمنٹ ختم ہو گیا کیا", "सीमेंट खत्म हो गया क्या", "is Cement finished") { s, a ->
             assertTrue("$s -> $a", a is Hudhud.Ask.Goods && a.facet == Hudhud.GoodsFacet.STOCK)
         }
-        // A price beside the word keeps the price.
-        each("Cement ka rate kam hua kya") { s, a -> assertTrue("$s -> $a", !(a is Hudhud.Ask.Goods && a.facet == Hudhud.GoodsFacet.STOCK)) }
+        // A price beside the word keeps the price; "kam" ("less"), a figure of its own or an order is not "finished" (review, 15 Dec 2026).
+        each("Cement ka rate kam hua kya", "Cement pe munafa kam hai", "Cement kam bik raha hai", "Cement ka discount kam karo", "Cement kam do",
+            "Cement ka khata khatam karo", "Cement delete karo khatam") { s, a ->
+            assertTrue("$s -> $a", !(a is Hudhud.Ask.Goods && a.facet == Hudhud.GoodsFacet.STOCK))
+        }
+        assertTrue(ask("Cement pe munafa kam hai").let { it !is Hudhud.Ask.Goods })
     }
 
     @Test fun `number of a thing of the book is a count, never a phone number (BC-1107)`() {
@@ -103,7 +111,16 @@ class HudhudHeldOutClassesTest {
         each("tell me about yourself", "zara apne bare mein batao", "اپنے بارے میں بتاؤ", "who am I speaking to", "so who am I talking to here", "main kis se baat kar raha hun") { s, a ->
             assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.WHO_ARE_YOU), a)
         }
-        each("ممتاز", "عمل جيد") { s, a -> assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.PRAISE), a) }
+        each("عمل جيد", "عمل ممتاز") { s, a -> assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.PRAISE), a) }
+        // "ممتاز" alone is also Mumtaz, a name written the same in Urdu: a question about him is never praise (review, 15 Dec 2026).
+        each("ممتاز کا بیلنس", "ممتاز کا حساب دکھاؤ", "ممتاز صاحب کا بیلنس") { s, a ->
+            assertNotEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.PRAISE), a)
+        }
+        // The reflexive with the owner as its subject is about the owner, never "who are you".
+        // (The Urdu-script "میں اپنے بارے میں بتاتا ہوں" is read so by the learnt sense on main too: not this rule's.)
+        each("main apne baare mein batata hoon") { s, a ->
+            assertNotEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.WHO_ARE_YOU), a)
+        }
         // The owner's own name and a customer told about are not these. (A customer's health, "Kamran theek hai kya", was small talk
         // before this change and still is: a fault found here, not this class's.)
         each("mera naam kya hai", "who am I") { s, a -> assertEquals(s, Hudhud.Ask.About(Hudhud.AboutTopic.OWNER_NAME), a) }
