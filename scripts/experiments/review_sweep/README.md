@@ -1,6 +1,6 @@
 # Review sweep (14 Dec 2026, BC-947)
 
-A no-flip guard for engine changes. `corpus.txt` holds ~1960 invented sentences from three independent reviews (lines `@book A,B` set the
+A no-flip guard for engine changes. `corpus.txt` holds ~10,000 invented sentences from seven independent reviews (the seventh review's probe sets and a sample of its typed-spelling variants were added on 14 Dec 2026) (lines `@book A,B` set the
 book; `a || b` lines are recogniser n-best guesses). Run the engine of two builds over it and read every changed reading; a changed
 money DRAFT (side, amount or man) must be intended before a commit.
 

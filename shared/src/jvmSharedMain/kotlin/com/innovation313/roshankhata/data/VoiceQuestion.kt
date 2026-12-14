@@ -806,7 +806,44 @@ object VoiceQuestion {
      */
     internal fun movesMoney(clause: String): Boolean {
         val w = normalise(Digits.toLatin(clause)).split(' ')
-        return w.indices.any { i -> w[i] in MOVE_VERBS || (w[i] in GONE_AUX && i > 0 && w[i - 1] in MOVE_BEFORE_GONE) }
+        return w.indices.any { i -> (w[i] in MOVE_VERBS && !forNotTook(w, i)) || (w[i] in GONE_AUX && i > 0 && w[i - 1] in MOVE_BEFORE_GONE) }
+    }
+
+    /**
+     * Whether the "liye" at [i] is "for", not "took" (the seventh review, P-3, BC-993): after "ke" ("khad ke liye", "Aslam ke liye", "2
+     * din ke liye"), "is", "us", "kis", "apne", "mere", "uske" — "Kamran ne khad ke liye 500 mange" was drafted as money he took. After
+     * a verb's stem "ke" joins two verbs and "liye" is the taking ("500 mang ke liye", "le ke liye"): that stays a move.
+     */
+    internal fun forNotTook(w: List<String>, i: Int): Boolean {
+        if (i <= 0 || normalise(w[i]) !in FOR_LIYE) return false
+        val before = normalise(w[i - 1])
+        if (before in FOR_BEFORE_OWN) return true
+        if (before !in FOR_KE) return false
+        return w.getOrNull(i - 2)?.let { normalise(it) in STEM_BEFORE_KE } != true
+    }
+
+    private val FOR_LIYE: Set<String> by lazy { listOf("liye", "liay", "lye", "liey", "lie", "لیے", "لئے", "लिए", "लिये").map { normalise(it) }.toSet() }
+    private val FOR_KE: Set<String> by lazy { listOf("ke", "kay", "k", "kai", "کے", "के").map { normalise(it) }.toSet() }
+    private val FOR_BEFORE_OWN: Set<String> by lazy {
+        listOf("is", "us", "isi", "usi", "kis", "jis", "apne", "mere", "tere", "hamare", "humare", "tumhare", "aapke", "uske", "iske", "unke",
+            "inke", "kiske", "jiske", "sabke", "اس", "اسی", "کس", "جس", "اپنے", "میرے", "ہمارے", "इस", "उस", "इसी", "किस", "जिस", "अपने", "मेरे",
+            "हमारे", "उसके", "इसके", "उनके").map { normalise(it) }.toSet()
+    }
+    private val STEM_BEFORE_KE: Set<String> by lazy {
+        listOf("mang", "maang", "le", "de", "kar", "ja", "aa", "bol", "keh", "gin", "rakh", "utha", "pakar", "pakad", "cheen", "chheen", "nikal",
+            "kaat", "maar", "lar", "lad", "bhej", "مانگ", "لے", "دے", "کر", "मांग", "माँग", "ले", "दे", "कर").map { normalise(it) }.toSet()
+    }
+
+    /** Whether [clause] says "ke liye" (for somebody or something: [forNotTook] after "ke"); with no verb of money it moved nothing ("Kamran ke liye 500 rakhe hain"). */
+    internal fun saysFor(clause: String): Boolean {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        return w.indices.any { i -> forNotTook(w, i) }
+    }
+
+    /** Whether [clause] holds a word of asking for money at all ([requestOnly]'s words), whatever else it says (the seventh review, H7-1). */
+    internal fun saysRequest(clause: String): Boolean {
+        val t = normalise(Digits.toLatin(clause))
+        return t.isNotEmpty() && (t.split(' ').any { it in REQUEST_SET } || saysAny(t, REQUEST_PHRASES))
     }
 
     /** Whether [clause] says a balance left, become or grown ("reh gaya", "ho gaya", "chadh gaya", "रह गया", "رہ گیا", round 5d). */
@@ -835,8 +872,8 @@ object VoiceQuestion {
         return null
     }
 
-    private val GAVE_BEFORE_GONE: Set<String> by lazy { listOf("de", "दे", "دے", "দিয়ে").map { normalise(it) }.toSet() }
-    private val TOOK_BEFORE_GONE: Set<String> by lazy { listOf("le", "ले", "لے", "নিয়ে").map { normalise(it) }.toSet() }
+    private val GAVE_BEFORE_GONE: Set<String> by lazy { listOf("de", "dy", "dey", "दे", "دے", "দিয়ে").map { normalise(it) }.toSet() }
+    private val TOOK_BEFORE_GONE: Set<String> by lazy { listOf("le", "ly", "lay", "ले", "لے", "নিয়ে").map { normalise(it) }.toSet() }
 
     /**
      * The side an ENTRY's "gaya" compound says (11 Dec 2026, BC-932, BC-933; the independent review of cc88bd9): VoiceEntry's side words
@@ -904,7 +941,7 @@ object VoiceQuestion {
 
     /** Before "gaya": money taken, given, come or got ([movesMoney]). */
     private val MOVE_BEFORE_GONE: Set<String> by lazy {
-        listOf("le", "de", "aa", "a", "mil", "ले", "दे", "आ", "मिल", "لے", "دے", "آ", "مل", "নিয়ে", "দিয়ে", "এসে").map { normalise(it) }.toSet()
+        listOf("le", "de", "aa", "a", "mil", "ly", "dy", "dey", "lay", "ले", "दे", "आ", "मिल", "لے", "دے", "آ", "مل", "নিয়ে", "দিয়ে", "এসে").map { normalise(it) }.toSet()
     }
 
     /** Before "gaya": a balance left, become, grown, saved, gone out or cut ([balanceCompound]). */
@@ -917,7 +954,7 @@ object VoiceQuestion {
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
     internal fun notAMove(clause: String): Boolean =
         saysCondition(clause) || saysFuture(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause) ||
-            sentADocument(clause) || debtNoteUnclear(clause) || reportedSpeech(clause)
+            sentADocument(clause) || debtNoteUnclear(clause) || reportedSpeech(clause) || (saysFor(clause) && !movesMoney(clause))
 
     /**
      * A man's words reported, with the shop's "maine" straight after his "kaha / bola / bataya" (the fourth review): "Kamran ne kaha
@@ -944,9 +981,10 @@ object VoiceQuestion {
     }
     /** "Kamran kehta hai maine 500 diye", "Kamran bola maine …": said without "ne". */
     private val SPEECH_NO_NE: Set<String> by lazy { listOf("kehta", "keh", "kahta", "bola", "bolta", "کہتا", "بولا", "कहता", "बोला").map { normalise(it) }.toSet() }
-    private val NE_MARKS: Set<String> by lazy { listOf("ne", "nay", "نے", "ने").map { normalise(it) }.toSet() }
+    private val NE_MARKS: Set<String> by lazy { listOf("ne", "nay", "ney", "ny", "nei", "nee", "نے", "ने").map { normalise(it) }.toSet() }
     private val SHOP_SELF_DOERS: Set<String> by lazy {
-        listOf("maine", "mainne", "mene", "humne", "hamne", "مینے", "ہمنے", "मैंने", "मैने", "हमने").map { normalise(it) }.toSet()
+        listOf("maine", "mainne", "mene", "humne", "hamne", "مینے", "ہمنے", "मैंने", "मैने", "हमने", "maene", "mainay", "meine", "meny", "mainey",
+            "mne", "mainy", "menay", "meney", "mayne", "mny", "hmne", "humny", "hamny", "humnay", "hamnay", "मेने").map { normalise(it) }.toSet()
     }
     private val SHOP_SELF_PRONOUNS: Set<String> by lazy { listOf("main", "mein", "hum", "ham", "میں", "ہم", "मैं", "हम").map { normalise(it) }.toSet() }
 
@@ -959,11 +997,17 @@ object VoiceQuestion {
         val w = normalise(clause).split(' ')
         // Only the shop said as the payer ("catat saya bayar utang …") keeps a side; any other word before "bayar" (a name the book may
         // hold, "gue", "toko", "mau", "janji", "minta", "sudah") is a side the words do not give (the sixth review, C6-7).
+        // And only when nothing stands before that "saya" that turns it round (the seventh review, P-8, BC-998): "Kamran minta / suruh /
+        // bilang saya bayar" (he asks, tells, says), "jangan saya bayar" (do not), "kalau saya bayar" (if), "ke saya bayar" (to me).
         val b = w.indexOf("bayar")
-        if (b > 0 && w[b - 1] in setOf("saya", "aku", "kami", "kita")) return false
+        if (b > 0 && w[b - 1] in setOf("saya", "aku", "kami", "kita") && w.getOrNull(b - 2) !in BEFORE_SAYA_UNCLEAR &&
+            w.none { it in setOf("belum", "jangan", "kalau", "jika", "besok", "nanti", "akan", "mau") }) return false
         return w.any { it in setOf("catat", "catatkan", "mencatat", "tulis", "tuliskan") } && w.any { it in setOf("utang", "hutang") } &&
             w.any { it in setOf("bayar", "pembayaran", "pelunasan", "lunas", "dilunasi", "cicilan", "angsuran", "gue", "toko", "dibayar") }
     }
+
+    private val BEFORE_SAYA_UNCLEAR = setOf("minta", "meminta", "suruh", "menyuruh", "disuruh", "bilang", "kata", "jangan", "kalau", "jika", "mau",
+        "belum", "ke", "kepada", "sama", "dari", "supaya", "agar", "biar", "harus", "tolong")
 
     /**
      * Money said NOT to have arrived (14 Dec 2026, the independent review of BC-938, H1): "Kamran sent 500 but I did not receive it",

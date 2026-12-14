@@ -46,6 +46,9 @@ object VoiceEntry {
     // Both scripts, because the recogniser returns whichever the speaker used.
     private val GAVE = listOf(
         "diye", "diya", "di", "dee", "dena", "dene", "de diye", "de dia",
+        // As they are typed (the seventh review, P-6, BC-997).
+        // (Not a bare "dia": Indonesian's "he", "dia ambil 500".)
+        "diay", "diey", "dy diye", "dy dia", "dy diya",
         "دیے", "دیا", "دی", "دیں", "دینا", "دیئے",
         "gave", "give", "given", "paid", "pay", "lent",
         // English "sent" and "transferred" (14 Dec 2026, BC-938): without them "Kamran sent me 500" had no verb of money and its side
@@ -65,6 +68,7 @@ object VoiceEntry {
     )
     private val GOT = listOf(
         "liye", "liya", "li", "mile", "mila", "mili", "wapis", "wasool",
+        "liay", "lye", "liey", "lia", "ly liye", "ly liya", "ly lia",
         "aaye", "aya",
         "لیے", "لیا", "لی", "لیں", "ملے", "ملا", "ملی", "واپس", "وصول", "آئے",
         "got", "received", "took", "taken", "collected", "returned", "repaid",
@@ -1690,7 +1694,11 @@ object VoiceEntry {
      * on the wrong side of the ledger, which is worse than asking.
      */
     private fun findDirection(text: String): Boolean? {
-        val words = tokenise(text)
+        // "Ke liye", "is liye", "apne liye" is "for", never the verb "liye" (the seventh review, P-3, BC-993): "Kamran ne khad ke liye
+        // 500 mange" was drafted as money taken.
+        val words = tokenise(text).let { all -> all.filterIndexed { i, _ -> !VoiceQuestion.forNotTook(all, i) } }
+        // A "ne" that may be "nahi" or "new" ("Kamran nai 500 diye", BC-992): no side is said.
+        if (maybeNe(words)) return null
         backSide(words)?.let { return it }
         fun spoken(terms: List<String>) = terms.any { term ->
             if (term.contains(' ')) text.contains(term) else words.contains(term)
@@ -1761,7 +1769,7 @@ object VoiceEntry {
         }
         if (words.any { it in THEY_DID } || words.any { it in BN_HE_DID } || words.any { it in BN_HE_TOOK }) return taking
         val ne = words.indexOfFirst { it in NE }
-        if (ne > 0 && words[ne - 1] !in WE_DID) return taking
+        if (ne > 0 && otherDid(words, ne)) return taking
         if (words.any { it in FROM_WORDS }) return false
         // "Ko" after a day is the day's ("12 tareekh ko", "kal ko"), not a man's.
         val toHim = words.indices.any { i -> val w = words[i]
@@ -1769,7 +1777,7 @@ object VoiceEntry {
                 (w.length > 2 && w.endsWith("কে") && w !in TO_ME_WORDS) } ||
             words.indices.any { i -> words[i] == "to" && words.getOrNull(i + 1)?.let { it !in SHOP_SELF && it !in TO_US && it !in NOT_A_DOER } == true }
         if (toHim) return true
-        if (words.any { it in SHOP_DID } || (ne > 0 && words[ne - 1] in WE_DID) || words.any { it in BN_I_DID }) return !taking
+        if (words.any { it in SHOP_DID } || (ne > 0 && !otherDid(words, ne)) || words.any { it in BN_I_DID }) return !taking
         return null
     }
 
@@ -1824,10 +1832,10 @@ object VoiceEntry {
     private val TO_HIM_WORDS = setOf("ko", "کو", "को", "তাকে", "ওকে", "ওনাকে")
 
     /** From him: se, سے, से, থেকে, from ([backSide]). */
-    private val FROM_WORDS = setOf("se", "say", "سے", "से", "থেকে", "from")
+    private val FROM_WORDS = setOf("se", "say", "sy", "سے", "से", "থেকে", "from")
 
     /** The shop as the doer, said as one word: maine, میں نے written whole, मैंने, हमने ([backSide]). */
-    private val SHOP_DID = setOf("maine", "mainne", "mene", "humne", "hamne", "مینے", "ہمنے", "मैंने", "मैने", "हमने")
+    private val SHOP_DID: Set<String> by lazy { SHOP_DOERS }
 
     /** Bengali's third person of giving ("he gave") and first ("I gave") ([backSide]). */
     private val BN_HE_DID = setOf("দিল", "দিলো", "দিয়েছে", "দিলেন", "দিয়েছেন", "করেছে", "করল", "করলো")
@@ -1844,7 +1852,8 @@ object VoiceEntry {
         // "Ali gave me 750", "Ali kasih saya 500": the shop is the one handed the money (13 Nov 2026, the owner's test
         // read it as "I gave"). English and Indonesian say it with "me" or "us" right after the verb; Bengali and
         // Persian with "to me" anywhere in the sentence.
-        if (words.indices.any { i -> words[i] in MOVED && words.getOrNull(i + 1) in TO_US }) return true
+        // (Not Roman "me ne", the shop's own doer: "munshi ne Kamran se 500 liye me ne gin liye", BC-992.)
+        if (words.indices.any { i -> words[i] in MOVED && words.getOrNull(i + 1) in TO_US && words.getOrNull(i + 2) !in NE }) return true
         if (words.any { it in TO_US_ANYWHERE }) return true
         // English "to me" / "to us" after a verb of money ("Kamran sent 500 to me", "transferred 500 to us", BC-938): the shop was handed it.
         // Only after an English verb: Roman "to" is "then" and "me" is "in" ("500 diye to me ne ...").
@@ -1867,8 +1876,74 @@ object VoiceEntry {
         // And with no helping verb: "Ali Raza paid 500", "Ali took 500", "Ali bayar 500" (15 Nov 2026).
         if (nameDoes(words)) return true
         val i = words.indexOfFirst { it in NE }
-        return i > 0 && words[i - 1] !in WE_DID
+        return i > 0 && otherDid(words, i)
     }
+
+    /**
+     * Whether the doer before the "ne" at [ne] is somebody other than the shop (the seventh review, P-1, P-2, P-4; BC-992, BC-994).
+     * The shop is "main ne", "hum ne" in every typed spelling, a one-word "maine" with a second mark ("maine ny"), and the shop's own
+     * people when they hand money to a marked man or take it from him ("mere bete ne Kamran ko 500 diye", "munshi ne Kamran se 500
+     * wasool kiye": [shopPeopleDid]).
+     */
+    private fun otherDid(words: List<String>, ne: Int): Boolean {
+        if (ne <= 0) return false
+        val doer = words[ne - 1]
+        if (doer in WE_DID || doer in SHOP_DOERS) return false
+        if (doer in GROUP_WORDS && words.getOrNull(ne - 2) in WE_DID) return false
+        return !(shopPeopleDid(words, ne, strict = true) && (ne + 1 until words.size).any { words[it] in TO_HIM_WORDS || words[it] in FROM_WORDS || words[it] in HIM_MARKED })
+    }
+
+    private val GROUP_WORDS = setOf("logon", "sab", "dono", "khud")
+
+    /** "To him" said as one word ([otherDid]). */
+    private val HIM_MARKED = setOf("usko", "use", "usay", "usey", "unko", "isko", "unhe", "unhein", "usse", "unse", "اسے", "اسکو", "انہیں", "उसे", "उसको", "उन्हें")
+
+    /**
+     * Whether the doer before the "ne" at [ne] is one of the shop's own people (BC-994): a word of the shop's staff said bare ("munshi
+     * ne", "larke ne", "mulazim ne", "naukar ne", "partner ne", "cashier ne", "abbu ne") and not somebody's ("Kamran ke munshi ne",
+     * "uske larke ne"), or kin and staff said as mine or ours ("mere bete ne", "hamare bhai ne", "meri biwi ne").
+     */
+    internal fun shopPeopleDid(words: List<String>, ne: Int, strict: Boolean = false): Boolean {
+        val doer = words.getOrNull(ne - 1) ?: return false
+        val before = words.getOrNull(ne - 2)
+        if (before != null && before in MY_WORDS) return doer in SHOP_STAFF || doer in SHOP_KIN
+        // To take the SIDE from it ([strict]) the bare staff word opens the sentence or follows a time or joining word: after any other
+        // word it may be a man's own name ("Ramzan munshi ne"). To WITHHOLD a draft ([bothDoers]) any bare staff word counts.
+        return doer in SHOP_STAFF && (before == null || (if (strict) before in STAFF_LEAD else before !in OF_HIM_WORDS))
+    }
+
+    private val STAFF_LEAD = setOf("kal", "aaj", "abhi", "parso", "parson", "subah", "shaam", "raat", "phir", "aur", "to", "lekin", "magar",
+        "کل", "آج", "ابھی", "اور", "कल", "आज", "अभी", "और")
+
+    private val MY_WORDS = setOf("mere", "mera", "meri", "meray", "hamare", "hamara", "hamari", "humare", "humara", "humari", "hamaray",
+        "میرے", "میرا", "میری", "ہمارے", "ہمارا", "ہماری", "मेरे", "मेरा", "मेरी", "हमारे", "हमारा", "हमारी")
+    private val OF_HIM_WORDS = setOf("ke", "ka", "ki", "kay", "k", "uske", "uska", "uski", "unke", "unka", "unki", "iske", "iska", "iski", "inke",
+        "apne", "apna", "apni", "tumhare", "aapke", "kisi", "کے", "کا", "کی", "اسکے", "اپنے", "के", "का", "की", "उसके", "अपने")
+    private val SHOP_STAFF = setOf("munshi", "munshee", "mulazim", "mulazam", "mulaazim", "larke", "larka", "ladke", "ladka", "naukar", "nokar",
+        "partner", "cashier", "abbu", "abba", "منشی", "ملازم", "لڑکے", "لڑکا", "نوکر", "پارٹنر", "کیشیئر", "ابو",
+        "मुंशी", "मुलाजिम", "मुलाज़िम", "लड़के", "लड़का", "नौकर", "पार्टनर", "कैशियर", "अब्बू")
+    private val SHOP_KIN = setOf("bete", "beta", "beti", "bhai", "behan", "behen", "walid", "baap", "ammi", "biwi", "begum", "bhatije", "bhatija",
+        "bhanje", "bhanja", "chacha", "mamu", "manager", "salesman", "worker", "staff",
+        "بیٹے", "بیٹا", "بیٹی", "بھائی", "بہن", "والد", "بیوی", "बेटे", "बेटा", "बेटी", "भाई", "बहन", "पिता", "बीवी")
+
+    /**
+     * A doer's mark that may be another word ([NE]'s doubtful spellings, BC-992): "nai" and "nain" are typed for "ne", for "nahi/nahin"
+     * (not) and for "new". After a word that is no case mark and no figure ("Kamran nai 500 diye", "mai nai 500 diye") the sentence
+     * says no side this reader may trust.
+     */
+    internal fun maybeNe(words: List<String>): Boolean =
+        words.indices.any { i -> i > 0 && words[i] in MAYBE_NE && words[i - 1] !in NOT_BEFORE_NE && words[i - 1].none { it.isDigit() } }
+
+    /** The words of [text] as this reader cuts them, and its doer's mark, for [Hudhud]'s reading of the doer ([shopPeopleDid]). */
+    internal fun doerWords(text: String): List<String> = tokenise(Digits.toLatin(text)).map { it.lowercase() }
+    internal fun isNe(word: String): Boolean = word in NE
+    internal fun shopPeopleWord(word: String): Boolean = word in SHOP_STAFF || word in SHOP_KIN || word in MY_WORDS
+
+    /** [maybeNe] of a sentence as it was said. */
+    fun maybeNeSaid(text: String): Boolean = maybeNe(tokenise(Digits.toLatin(text)).map { it.lowercase() })
+
+    private val MAYBE_NE = setOf("nai", "nain")
+    private val NOT_BEFORE_NE = setOf("ko", "se", "say", "sy", "ke", "ka", "ki", "kay", "ne", "nay", "ney", "ny", "aur", "ya", "wo", "ye", "yeh", "woh")
 
     /**
      * English's helping verbs: "did Ali pay", "has Bashir paid", "does he give". Not "do": in Hindi and Urdu "do hazar
@@ -1991,13 +2066,68 @@ object VoiceEntry {
      */
     fun bothDoers(text: String): Boolean {
         val w = tokenise(Digits.toLatin(text)).map { it.lowercase() }
-        fun shopAt(k: Int) = w[k] in SHOP_DOERS || (w[k] in WE_DID && w.getOrNull(k + 1) in NE) ||
-            (w[k] in setOf("logon", "sab", "dono") && w.getOrNull(k - 1) in WE_DID && w.getOrNull(k + 1) in NE)
-        fun otherAt(k: Int) = (w[k] in NE && k > 0 && w[k - 1] !in WE_DID && w[k - 1] !in setOf("logon", "sab", "dono")) || w[k] in THEY_DID
-        return w.indices.any { shopAt(it) } && w.indices.any { otherAt(it) }
+        // A doer's mark, the doubtful "nai"/"nain" too ([maybeNe]): counting one only ever withholds a draft.
+        fun neAt(k: Int) = k > 0 && (w[k] in NE || (w[k] in MAYBE_NE && w[k - 1] !in NOT_BEFORE_NE && w[k - 1].none { it.isDigit() }))
+        val shopNe = w.indices.any { k -> (w[k] in SHOP_DOERS) || (neAt(k) && (!otherDid(w, k) || shopPeopleDid(w, k))) }
+        val otherNe = w.indices.any { k -> (neAt(k) && w[k - 1] !in SHOP_DOERS && otherDid(w, k) && !shopPeopleDid(w, k)) || w[k] in THEY_DID }
+        if (shopNe && otherNe) return true
+        // The other man without "ne" beside the shop's "maine" (the seventh review, P-5, BC-995): "maine maal diya Kamran 500 de gaya",
+        // "... pakra gaya", "... jama kara gaya", "maine Kamran ko maal diya 500 aa gaye / mil gaye" — a "gaya" compound of money is his
+        // doing (or the money's coming), never the shop's "maine".
+        if (shopNe && w.indices.any { k -> w[k] in GONE_FORMS && stemBefore(w, k) in GONE_STEMS }) return true
+        // The shop without "ne" beside his "ne" (P-5): "Kamran ne maal diya main 500 de aaya" (the shop's "aaya" compound), and a bare
+        // "main", "mai", "hum" that is not "in" ("khate main", "500 main se").
+        return otherNe && bareShop(w)
     }
 
-    private val SHOP_DOERS = setOf("maine", "mainne", "mene", "maene", "mainay", "meine", "meny", "mainey", "mne", "humne", "hamne", "مینے", "ہمنے", "मैंने", "मैने", "हमने")
+    /**
+     * The shop said as a doer with no "ne" ([bothDoers], BC-995): its "aaya" compound ("de aaya", "le aaya") or a bare "main", "mai",
+     * "hum". "Main" after a place or a figure is "in" only when a figure or the money follows it ("khate main 500 jama kiye",
+     * "500 main se"); before anything else it is the shop ("Tahir ke haath main le liye").
+     */
+    private fun bareShop(w: List<String>): Boolean =
+        w.indices.any { k -> w[k] in CAME_FORMS && stemBefore(w, k) in CAME_STEMS } ||
+            w.indices.any { k -> w[k] in BARE_SHOP && w.getOrNull(k + 1) !in NE && w.getOrNull(k + 1) !in MAYBE_NE &&
+                w.getOrNull(k + 1) !in setOf("se", "say", "sy") &&
+                (k == 0 || w[k] != "main" || (w[k - 1] !in IN_NOUNS && w[k - 1].none { it.isDigit() }) ||
+                    w.getOrNull(k + 1)?.let { n -> n.none { it.isDigit() } && n !in AFTER_IN } == true) }
+
+    /** After "main" as "in": a figure, or the money and its putting in ("khate main 500 jama kiye", "account main paise bheje"). */
+    private val AFTER_IN = setOf("paise", "paisay", "raqam", "rupay", "rupees", "rs", "cash", "jama", "transfer", "online", "se", "say", "bhi",
+        "hi", "sirf", "total", "kul", "advance", "udhaar", "udhar")
+
+    /** [bareShop] of a clause as it was said: [Hudhud] keeps two entries only when neither clause says the shop so. */
+    fun bareShopDoer(text: String): Boolean = bareShop(tokenise(Digits.toLatin(text)).map { it.lowercase() })
+
+    /** The word a compound's helping verb stands on, past "kar", "ke", "chala" ("de kar gaya", "le ke aaya"). */
+    private fun stemBefore(w: List<String>, k: Int): String? {
+        var j = k - 1
+        while (j >= 0 && w[j] in setOf("kar", "ke", "kr", "kay", "chala", "chali", "chale", "कर", "के", "کر", "کے")) j--
+        return w.getOrNull(j)
+    }
+
+    private val GONE_FORMS = setOf("gaya", "gayi", "gai", "gaye", "gae", "gya", "gyi", "gye", "giya", "gia", "गया", "गई", "गयी", "गए", "गये", "گیا", "گئی", "گئے", "گیے")
+    private val GONE_STEMS = setOf("de", "dy", "dey", "le", "ly", "lay", "dekar", "deke", "lekar", "leke", "pakra", "pakda", "pakara", "thama",
+        "kara", "karwa", "karva", "chhor", "chor", "chod", "chhod", "rakh", "aa", "a", "mil", "lauta", "lota", "bhijwa", "bhej",
+        "दे", "ले", "देकर", "लेकर", "पकड़ा", "थमा", "करा", "छोड़", "रख", "आ", "मिल", "लौटा", "دے", "لے", "پکڑا", "تھما", "کرا", "چھوڑ", "رکھ", "آ", "مل", "لوٹا")
+    private val CAME_FORMS = setOf("aaya", "aya", "aayi", "aaye", "ayi", "aye", "aai", "aae", "आया", "आई", "आयी", "आए", "آیا", "آئی", "آئے")
+    private val CAME_STEMS = setOf("de", "dy", "dey", "le", "ly", "lay", "dekar", "deke", "lekar", "leke", "pakra", "pakda", "thama", "kara", "karwa",
+        "chhor", "chor", "chod", "rakh", "lauta", "lota", "दे", "ले", "देकर", "लेकर", "पकड़ा", "थमा", "करा", "छोड़", "रख", "लौटा", "دے", "لے", "پکڑا", "تھما", "چھوڑ", "رکھ", "لوٹا")
+    /** "I", "we" said bare. Not "mein" nor Urdu's "میں" (also "in"); Hindi writes "मैं" apart from "में". */
+    private val BARE_SHOP = setOf("main", "mai", "hum", "ham", "hm", "मैं", "मै", "हम", "ہم")
+    /** Before "main" as "in": "khate main", "account main", "is main" ([bothDoers]). */
+    private val IN_NOUNS = setOf("khate", "khata", "khaate", "khatay", "account", "hisab", "hisaab", "dukan", "dukaan", "shop", "bank", "galle",
+        "galla", "jeb", "haath", "hath", "ghar", "bazar", "bazaar", "mandi", "register", "copy", "diary", "book", "cash", "naam", "total", "baad",
+        "bad", "badle", "bare", "is", "us", "jis", "kis", "in", "un", "aapas", "beech", "raste", "advance", "udhaar", "udhar", "qarz", "mahine",
+        "hafte", "saal", "din", "raat", "shaam", "subah", "rupay", "rupees", "rs", "hazar", "sau", "lakh", "wallet", "easypaisa", "jazzcash",
+        "online", "sheher", "shehar", "gaon", "market", "godown", "store", "bill", "parchi", "rate", "kilo", "bori", "maal", "meezan", "hbl",
+        "ubl", "office", "factory", "khet", "zameen", "qeemat", "daam", "dam", "baat", "dil", "waqt", "time", "january", "february", "march",
+        "april", "may", "june", "july", "august", "september", "october", "november", "december", "ramzan", "eid", "list", "file", "phone", "mobile")
+
+    private val SHOP_DOERS = setOf("maine", "mainne", "mene", "maene", "mainay", "meine", "meny", "mainey", "mne", "humne", "hamne", "مینے", "ہمنے", "मैंने", "मैने", "हमने",
+        // As they are typed (the seventh review, P-2, BC-992).
+        "mainy", "menay", "meney", "mayne", "mny", "maney", "hmne", "humny", "hamny", "humnay", "hamnay", "humney", "hamney", "hmny",
+        "मेने", "मेंने", "मैनें", "हमनें", "میںنے")
     /** Forms of asking for money ([customerActs]): the asker is not the one who handed it over. */
     private val ASKED_WORDS = setOf("manga", "maanga", "mange", "maange", "mangay", "mangi", "maangi", "talab", "mutalba", "مانگا", "مانگے", "مانگی",
         "मांगा", "माँगा", "मांगे", "माँगे", "मांगी", "माँगी")
@@ -2013,13 +2143,16 @@ object VoiceEntry {
     private val TO_US_ANYWHERE = setOf("আমাকে", "আমায়", "আমাদেরকে")
 
     /** The doer's mark, as the recognisers write it. */
-    private val NE = setOf("ne", "nay", "ney", "نے", "ने")
+    private val NE = setOf("ne", "nay", "ney", "ny", "nei", "nee", "نے", "ने")
 
     /** Before ne, the shop itself: I, we (and "aap", the owner's own polite "you", as a recogniser hears it). */
-    private val WE_DID = setOf("main", "mein", "mai", "mae", "hum", "ham", "aap", "ap", "میں", "مین", "ہم", "آپ", "मैं", "मै", "हम", "आप")
+    private val WE_DID = setOf("main", "mein", "mai", "mae", "hum", "ham", "aap", "ap", "میں", "مین", "ہم", "آپ", "मैं", "मै", "हम", "आप",
+        // Typed forms (BC-992): "me ne", "ma ne", "mn ne", "hm ne", "apan ne", Hindi "मे ने".
+        "me", "ma", "mn", "mei", "hm", "apan", "मे", "में")
 
     /** A third person and ne written as one word. */
-    private val THEY_DID = setOf("usne", "usnay", "isne", "isnay", "unhone", "unhonay", "inhone", "inhonay", "उसने", "इसने", "उन्होंने", "इन्होंने")
+    private val THEY_DID = setOf("usne", "usnay", "isne", "isnay", "unhone", "unhonay", "inhone", "inhonay", "उसने", "इसने", "उन्होंने", "इन्होंने",
+        "usny", "isny", "usney", "unhony", "inhony", "unhoney", "اسنے", "انہوںنے")
 
     /**
      * Every word that says money moved, either way: the words a customer's name is never made of (Hudhud sets them
