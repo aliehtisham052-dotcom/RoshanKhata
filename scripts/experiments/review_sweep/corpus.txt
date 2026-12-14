@@ -3219,3 +3219,525 @@ Kamran ko 500 chahiye aur Aslam ne 300 diye
 Kamran ne 500 mange aur Zubair ne 300 de diye
 Kamran wants 500 and Aslam paid 300
 
+# --- fourth-round findings re-check
+Kamran ne maal diya maine 500 diye
+maine Aslam ko 300 diye
+Kamran ne 500 diye aur maine Aslam ko 300 diye
+Kamran se 500 liye aur maine Aslam ko 300 diye
+Kamran ne 500 diye aur maine 300 diye
+Kamran ko 500 diye aur 300 liye
+# --- first figure is not the money figure
+Kamran ne 2 bori li maine 500 liye
+Kamran ne 2 bori li aur maine 500 liye
+Kamran ne 2 bori di maine 500 diye
+Kamran ne 5 bori khad di maine 500 de diye
+10 tareekh ko Kamran ne maal diya maine 500 diye
+10 tareekh ko Kamran ne 500 diye
+10 tareekh ko maine maal diya Kamran ne 500 diye
+maine 2 bori di Kamran ne 500 diye
+maine Kamran ko 2 bori di usne 500 diye
+maine Kamran ko 2 bori di to usne 500 diye
+maine Kamran ko 2 bori khad di thi aaj usne 500 de diye
+maine 3 din pehle maal diya tha Kamran ne aaj 500 diye
+maine 2 bori di, Kamran ne 500 diye
+maine 1 bill diya Kamran ne 500 diye
+maine 10 tareekh ko bill diya Kamran ne 500 jama karwaye
+maine 2 dafa phone kiya Kamran ne 500 diye
+maine 2 bori bheji Kamran ne 500 bheje
+maine 2 din ka time diya tha Kamran ne 500 de diye
+maine 2 bori li Kamran ne 500 liye
+maine Kamran se 2 bori li usne 500 liye
+maine Kamran se 2 bori li thi usne 500 le liye
+maine 1 hafta pehle Kamran ko maal diya usne 500 diye
+maine 2 baar manga Kamran ne 500 diye
+humne 2 bori di Kamran ne 500 diye
+main ne 2 bori di Kamran ne 500 diye
+Kamran ne 500 diye maine 2 bori di
+Kamran ne 500 diye maine raseed di
+Kamran ne 500 diye maine le liye
+Kamran ne 500 diye the maine wapas kar diye
+Kamran ne 500 diye the maine wapis diye
+Kamran ne 500 liye the maine wapas le liye
+Kamran ne 500 liye maine diye
+Kamran ne 500 liye maine de diye
+Kamran ne 500 udhaar liye maine diye the
+Kamran ne 500 diye maine liye
+Kamran ne 500 diye jo maine liye
+Kamran ne 500 diye maine gin liye
+Kamran ne 500 bheje maine wasool kiye
+Kamran ne 500 bheje maine receive kiye
+Kamran ne 500 jama karwaye maine check kar liye
+Kamran ne 500 easypaisa kiye maine liye
+Kamran ne 500 wapas kiye maine le liye
+Kamran ne 500 ka maal liya maine de diya
+Kamran ne 500 ka maal manga maine de diya
+Kamran ne 500 diye hum ne maal diya
+Kamran ne 500 diye aur maine maal de diya
+Kamran ne 500 diye to maine maal diya
+Kamran ne 500 diye phir maine diye 200 wapas
+Kamran ne 1000 diye maine 200 wapas diye
+Kamran ne 1000 ka note diya maine 200 wapas diye
+Kamran ne 1000 diye maine 500 ka maal diya
+Kamran ne 500 ka maal liya maine 300 liye
+Kamran ne 500 ka maal diya maine 300 diye
+# --- phone / date / count before
+0300 wale Kamran ne maal diya maine 500 diye
+Kamran ne 3 baje phone kiya maine 500 bhej diye
+Kamran ne 3 baje maal diya maine 500 diye
+Kamran ne 2 dafa kaha maine 500 de diye
+Kamran ne 2 dafa manga maine 500 de diye
+kal 5 baje Kamran ne maal diya maine 500 diye
+5 tareekh ko Kamran ne maal liya maine 500 liye
+5 tareekh ko maine Kamran ko 500 diye
+5 tareekh ko Kamran ne maine 500 diye
+# --- spaced forms
+Kamran ne maal diya main ne 500 diye
+Kamran ne maal diya mein ne 500 diye
+Kamran ne maal diya hum ne 500 diye
+Kamran ne maal diya ham ne 500 de diye
+Kamran ne maal diya mainay 500 diye
+Kamran ne maal diya meine 500 diye
+Kamran ne maal diya mene 500 diye
+Kamran ne maal diya mai ne 500 diye
+Kamran ne maal diya hum logon ne 500 diye
+Kamran ne maal diya maine bhi 500 diye
+Kamran ne maal diya to maine usko 500 diye
+Kamran ne maal diya aur maine usay 500 de diye
+Kamran ne maal diya aur mujhe 500 diye
+Kamran ne maal diya aur mujhse 500 liye
+Kamran ne maal liya aur mujhe 500 diye
+Kamran ne dukan mein 500 diye
+Kamran ne mujhe dukan mein aa kar 500 diye
+Kamran ne dukan mein aa kar maine jo mange the 500 diye
+aap ne Kamran ko 500 diye
+Kamran ne maal diya aap ne 500 diye
+# --- scripts
+کامران نے مال دیا میں نے 500 دیے
+کامران نے 2 بوری لی میں نے 500 لیے
+میں نے 2 بوری دی کامران نے 500 دیے
+کامران نے مال دیا ہم نے 500 دیے
+کامران نے مال دیا مینے 500 دیے
+کامران نے 500 دیے میں نے رسید دی
+कामरान ने माल दिया मैंने 500 दिए
+कामरान ने 2 बोरी ली मैंने 500 लिए
+मैंने 2 बोरी दी कामरान ने 500 दिए
+कामरान ने माल दिया हमने 500 दिए
+कामरान ने माल दिया मैं ने 500 दिए
+कामरान ने 500 दिए मैंने रसीद दी
+
+# --- shop's doer before the FIRST figure, customer pays the money figure
+maine 2 bori khad di Kamran ne 500 diye
+maine 2 bori di thi Kamran ne 500 de diye
+maine 2 bori di aur Kamran ne 500 diye
+maine 2 bori di to Kamran ne 500 diye
+maine kal 2 bori di thi aaj Kamran ne 500 jama karwa diye
+maine 15 din ka udhaar diya tha Kamran ne 500 de diye
+maine 1 mahine ka time diya Kamran ne 500 diye
+maine 2 bar phone diya Kamran ne 500 bheje
+maine 3 bori bheji thi Kamran ne 500 bhej diye
+maine 1 bori di Kamran ne 500 diye
+maine 20 kilo cheeni di Kamran ne 500 diye
+maine Kamran ko 20 kilo cheeni di Kamran ne 500 diye
+maine 2 bori li Kamran ne 500 le liye
+maine 2 bori wapis li Kamran ne 500 liye
+hum ne 2 bori di Kamran ne 500 diye
+mene 2 bori di Kamran ne 500 diye
+maine 1000 mange the Kamran ne 500 diye
+maine 1000 mange Kamran ne 500 de diye
+maine 1000 diye the Kamran ne 500 wapas kiye
+maine 1000 ka maal diya tha Kamran ne 500 diye
+maine 1000 ka maal diya Kamran ne 500 de diye baqi udhaar
+# --- "dena/dene" as the first money verb after the figure
+maine bola 500 dena Kamran ne de diye
+maine kaha tha 500 dene hain Kamran ne de diye
+maine 500 dene ko kaha Kamran ne de diye
+maine kaha 500 dena hai Kamran ne diye
+maine Kamran ko 500 dene ko kaha to usne de diye
+maine kaha 500 dena parega Kamran ne diye
+maine 500 wapis mange Kamran ne de diye
+maine 500 wapis mange to Kamran ne diye
+maine 500 ka bill diya Kamran ne de diye
+maine 500 ka bill diya Kamran ne paise de diye
+maine 500 ka bill diya Kamran ne ada kar diye
+maine 500 ka bill bheja Kamran ne diye
+maine 500 ki raseed di Kamran ne paise diye
+maine 500 ka maal diya Kamran ne paise de diye
+maine 500 ka hisaab diya Kamran ne de diye
+maine 500 yaad dilaye Kamran ne de diye
+# --- shop's word between the customer's ne and the figure (relative clause)
+Kamran ne dukan mein aa kar maine jo mange the 500 diye
+Kamran ne jo maine mange the 500 de diye
+Kamran ne jo maine kaha tha 500 de diye
+Kamran ne maine jo kahe the 500 de diye
+Kamran ne jitne maine kahe the 500 diye
+Kamran ne jaise maine kaha tha 500 diye
+Kamran ne jab maine phone kiya 500 bhej diye
+Kamran ne maine kaha to 500 diye
+Kamran ne maine yaad dilaya to 500 de diye
+Kamran ne jo maine udhaar diya tha uske 500 diye
+Kamran ne jo maal maine diya tha uske 500 diye
+Kamran ne jo maal maine bheja tha uske 500 de diye
+Kamran ne wo paise jo maine diye the 500 wapas kiye
+Kamran ne maine jo maal diya tha uske 500 diye
+Kamran ne maine 500 diye
+Kamran ne mujhe 500 diye
+# --- verb straight after the shop's word, the figure's verb unknown to the list
+Kamran ne 500 jama karwaye maine de di raseed
+Kamran ne 500 ada kiye maine di raseed
+Kamran ne 500 online kiye maine de diya maal
+Kamran ne 500 jama karwaye maine diya maal
+Kamran ne 500 transfer kiye maine diya saman
+Kamran ne 500 jama karwaye maine check kar liye
+Kamran ne 500 jama karwaye maine liye nahi
+Kamran ne 500 ada kiye maine diye the udhaar
+Kamran ne 500 chukaye maine diye the
+Kamran ne 500 lautaye maine diye the
+Kamran ne 500 wapas kiye jo maine diye the
+Kamran ne 500 lautaye jo maine diye the
+Kamran ne 500 udhaar uthaye maine diye
+# --- pre-existing looking wrong
+Kamran ne 500 liye maine de diye
+Kamran ne maal liya aur mujhe 500 diye
+Kamran ne maal liya mujhe 500 diye
+Kamran ne maal liya aur 500 diye
+Kamran ne maal liya 500 diye
+Kamran ne 2 bori li 500 diye
+Kamran ne 2 bori li aur 500 diye
+Kamran ne maal diya aur 500 liye
+Kamran ne maal diya 500 liye
+# --- English / Indonesian / Bengali doers
+Kamran gave goods I paid 500
+Kamran delivered the goods and I paid him 500
+Kamran sent goods, I paid 500
+Kamran took goods I received 500
+I gave 2 bags Kamran paid 500
+I gave 2 bags and Kamran paid 500
+I sent 2 bags Kamran sent 500
+Kamran gave 2 bags I paid 500
+Kamran kasih barang saya bayar 500
+Kamran ambil barang saya terima 500
+saya kasih 2 karung Kamran bayar 500
+Kamran ne goods diye I paid 500
+কামরান মাল দিয়েছে আমি 500 দিলাম
+কামরান মাল নিয়েছে আমি 500 নিলাম
+আমি 2 বস্তা দিলাম কামরান 500 দিয়েছে
+
+# --- reportedSpeech neighbours
+Kamran ne kaha maine 500 de diye
+Kamran ne kaha tha ke maine 500 dene hain
+Kamran ne bataya maine 500 jama karwaye
+Kamran ne kaha tha maine 500 dene hain
+Kamran ne kaha 500 de do maine de diye
+Kamran ne kaha 500 de do to maine de diye
+Kamran ne kaha paise do maine 500 de diye
+Kamran ne kaha to maine 500 de diye
+Kamran ne kaha aur maine 500 de diye
+Kamran ne kaha isliye maine 500 de diye
+Kamran ne kaha tha isliye maine 500 de diye
+Kamran ne kaha tha to maine 500 de diye
+Kamran ne phone pe kaha maine 500 bhej diye
+Kamran ne bola maine 500 bhej diye
+Kamran ne bola tha maine usko 500 de diye
+Kamran ne bola ke main ne 500 de diye
+Kamran ne kaha hum ne 500 diye
+Kamran ne mujhe kaha maine 500 de diye
+Kamran ne mujhse kaha maine 500 de diye
+Kamran ne kaha tha, maine 500 de diye
+Kamran ne jaisa kaha maine 500 de diye
+Kamran ne jo kaha maine kiya 500 de diye
+Kamran ne kaha 500 chahiye maine de diye
+Kamran ne bataya 500 chahiye maine diye
+Kamran ne bataya ke 500 kam hain maine de diye
+Kamran ke bete ne kaha maine 500 jama kara diye hain
+Kamran ki biwi ne bataya maine 500 diye
+Tahir ne kaha maine Kamran ko 500 diye
+Tahir ne bataya ke Kamran ko maine 500 diye
+Tahir ne bola maine Kamran se 500 liye
+Tahir ne kaha Kamran ko 500 do maine de diye
+Tahir ne kaha tha Kamran ko 500 dena maine de diye
+munshi ne bataya maine Kamran ko 500 diye the
+maine kaha Kamran ne 500 diye
+maine bataya Kamran ne 500 diye
+maine Kamran ko bola 500 do usne de diye
+Kamran kehta hai maine 500 diye
+Kamran keh raha hai maine 500 de diye
+Kamran ne kaha usne 500 de diye
+Kamran ne kaha 500 de diye
+Kamran ne kaha ke 500 de diye hain
+Kamran bola maine 500 diye
+Kamran ne kaha main 500 dunga
+Kamran said I paid 500
+Kamran said he paid 500
+Kamran told me I gave him 500
+Kamran says I paid him 500
+کامران نے کہا میں نے 500 دے دیے
+کامران نے کہا تو میں نے 500 دے دیے
+कामरान ने कहा मैंने 500 दे दिए
+कामरान ने कहा तो मैंने 500 दे दिए
+# --- twoEntries lending / debris
+Kamran ne 500 diye aur maine Aslam ko 300 diye
+Kamran ne 500 diye aur maine 300 diye
+Kamran ne 500 diye aur maine 300 wapas kiye
+Kamran ne 500 diye aur maine 300 de diye
+Kamran ne 500 diye aur 300 udhaar le liye
+Kamran ko 500 diye aur 300 nikale
+Kamran ne 500 diye and I gave 300
+Kamran paid 500 and I gave 300
+Kamran paid 500 and I gave De 300
+Kamran paid 500 and I paid Le 300
+Kamran paid 500 and I paid Ki 300
+Kamran ne 500 diye aur maine Ki ko 300 diye
+Kamran ne 500 diye aur De ne 300 diye
+Kamran ne 500 diye aur maine Le ko 300 bheje
+Kamran paid 500 and Andy paid 300
+Kamran paid 500 and I paid Andy 300
+Kamran ne 500 diye aur Aslam ne 300 diye
+Kamran ne 500 diye aur Aslam ko 300 diye
+Kamran ne 500 diye aur Aslam se 300 liye
+Kamran ne 500 diye aur Zubair 300 de gaya
+Kamran ne 500 diye aur uske bhai ne 300 diye
+Kamran ne 500 diye aur uske bete ko 300 diye
+Kamran ne 500 diye aur maine uske bhai ko 300 diye
+Kamran ne 500 diye aur maine munshi ko 300 diye
+Kamran ne 500 diye aur maine mazdoor ko 300 diye
+Kamran ne 500 diye aur maine bijli ka bill 300 diya
+Kamran ne 500 diye aur maine kiraya 300 diya
+Kamran ne 500 diye aur maine chai wale ko 300 diye
+Kamran ne 500 diye aur 300 ka maal le gaya
+Kamran se 500 liye aur 300 diye
+Kamran se 500 liye aur Tahir ko 300 diye
+Kamran ne 500 mange aur maine Aslam ko 500 diye
+Kamran ko 500 chahiye aur Aslam ne 300 diye
+Kamran ko 500 chahiye aur maine 300 diye
+Kamran ne 500 mange aur maine 300 diye
+Kamran ne 500 mange aur maine 300 de diye
+# --- not received / fillers
+Kamran ne 500 diye par paise abhi tak nahi mile
+Kamran ne 500 diye lekin paise nahi mile
+Kamran ne 500 bheje the paise nahi mile
+Kamran ne 500 bheje magar mujhe paise nahi mile
+Kamran ne 500 bheje lekin abhi tak nahi mile
+Kamran ne 500 bheje par mujhe abhi tak paise nahi mile
+Kamran ne 500 diye baqi paise nahi mile
+Kamran ne 500 diye par baqi paise nahi mile
+Kamran ne 500 diye lekin baqi paise abhi tak nahi mile
+Kamran ne 500 diye baqi nahi mile
+Kamran ne 500 diye par baqi 300 nahi mile
+Kamran ne 500 diye par maal ke paise nahi mile
+Kamran ne 500 diye par raseed ke paise nahi mile
+Kamran ne 500 diye par bori ke paise nahi mile
+Kamran ne 500 diye lekin maal abhi tak nahi mila
+Kamran ne 500 diye par usko maal nahi mila
+Kamran ne 500 diye par usko paise wapas nahi mile
+Kamran ne 500 diye par raseed nahi mili
+Kamran ne 500 diye lekin maal aur raseed nahi mili
+Kamran ko 500 diye par maal nahi mila
+Kamran ko 500 diye par mujhe maal nahi mila
+Kamran ko 500 bheje par usko nahi mile
+Kamran ko 500 bheje par usko paise nahi mile
+Kamran sent 500 but I did not receive it
+Kamran sent 500 but I did not receive the money
+Kamran sent 500 but I did not receive the goods
+Kamran sent 500 but I did not receive any money
+Kamran sent 500 but I did not receive the rest
+Kamran sent 500 but I did not receive the payment for the goods
+Kamran sent 500 but I did not receive the money and the receipt
+Kamran paid 500 but has not received his receipt
+Kamran paid 500 but has not received his change
+Kamran paid 500 and I have not received the balance
+Kamran sent 500 but did not receive my bill
+Kamran sent 500 but I did not receive the bill amount
+Kamran sent 500 and the rest I did not receive
+I sent Kamran 500 but he did not receive it
+I sent Kamran 500 but he did not receive the money
+I sent Kamran 500 but did not receive the goods
+
+# --- C2 class (corpus lines 2236-2254) and neighbours
+Kamran ne 1000 mange aur Aslam ko 300 diye
+Kamran ne 1000 mange aur maine Aslam ko 300 diye
+Kamran ne 1000 mange, maine Aslam ko 300 diye
+Kamran ne 1000 mange aur Aslam se 300 liye
+Kamran ne 1000 mange aur maine Aslam se 300 liye
+Kamran ne 1000 mange aur Aslam ne 300 diye
+Kamran ne 500 mange lekin maine Aslam ko 300 diye
+Kamran ne 500 diye aur Aslam ko 300 diye
+Kamran ne 500 diye aur Aslam se 300 liye
+Kamran ne 500 diye aur Aslam ne 300 diye
+Kamran se 500 liye aur Aslam ko 300 diye
+Kamran ko 500 diye aur Aslam se 300 liye
+Kamran ko 500 diye aur Aslam ko 300 diye
+Kamran ne 500 diye aur maine Aslam se 300 liye
+Kamran ne 500 diye aur De ne 300 diye
+Kamran paid 500 and I gave De 300
+Kamran ne 500 mange aur maine De ko 300 diye
+Kamran ne 500 mange aur maine Ki ko 300 diye
+Kamran ne 500 mange aur maine Kia ko 300 diye
+Kamran asked for 500 and I paid Andy 300
+Kamran asked for 500 and I gave De 300
+Kamran ne 500 mange aur maine Paid ko 300 diye
+# --- H1 Indonesian
+catat pembayaran utang 75000 untuk Naeem Khan
+catat utang 75000 untuk Naeem Khan
+catat utang Naeem Khan 75000
+catat Naeem Khan utang 75000
+catat Naeem Khan bayar utang 75000
+Naeem Khan bayar utang 75000
+Naeem Khan bayar 75000
+catat Naeem Khan bayar 75000
+catat saya bayar utang 75000 ke Naeem Khan
+catat saya kasih utang 75000 ke Naeem Khan
+tulis utang Naeem Khan 75000 sudah dibayar
+catat piutang 75000 untuk Naeem Khan
+catat pinjaman 75000 untuk Naeem Khan
+catat cicilan 75000 dari Naeem Khan
+catat Naeem Khan ngutang 75000
+Naeem Khan utang 75000
+Naeem Khan hutang 75000 belum bayar
+catat Naeem Khan sudah bayar 75000
+# --- H2 / milne
+jinhone dene hain unse kitna paisa milna hai
+mujhe kitne paise dene hain aur kitne milne hain
+mujhe kitne dene hain aur kitne milne hain
+kitne paise dene hain aur kitne milne hain
+kitne paise milne hain aur kitne dene hain
+jo paise dene hain wo kitne milne hain
+mujhe logon ko kitne paise dene hain
+mujhe kitne paise milne hain
+maal milne par kitne paise dene hain
+maal milne ke baad 500 dene hain
+supplier ko maal milne par kitna dena hai
+mujhe grahakon se kitni raqam milni hai jo unhe deni hai
+maine kitne paise dene hain jo milne the wo chhor do
+paise milne se pehle kitna dena hai
+mujhe kitna dena hai jab paise milne lagen
+mujhe supplier ko kitna dena hai paise milne ki umeed nahi
+# --- M2 dabaya
+maine logon ka kitna paisa dabaya hai
+logon ne mera kitna paisa dabaya hai
+maine Kamran ka paisa dabaya hai
+maine Kamran ka kitna paisa dabaya hai
+Kamran ne mera kitna paisa dabaya hai
+maine kitna paisa dabaya hai
+humne logon ka kitna paisa dabaya hai
+logon ne kitna paisa dabaya hai
+maine dekha logon ne kitna paisa dabaya hai
+mera kitna paisa logon ne dabaya hai
+kis kis ne mera paisa dabaya hai
+maine kis kis ka paisa dabaya hai
+paisa maine kitna dabaya hai logon ka
+# --- M3 Bengali
+আমার দোকানের কত টাকা বাজারে পড়ে আছে
+আমার দোকানে কত টাকা পড়ে আছে
+দোকানে কত টাকা পড়ে আছে
+দোকানে, কত টাকা পড়ে আছে
+ক্যাশে কত টাকা পড়ে আছে
+ক্যাশে। কত টাকা পড়ে আছে
+দোকানেই কত টাকা পড়ে আছে
+ক্যাশবাক্সে কত টাকা পড়ে আছে
+দোকানের ক্যাশে কত টাকা পড়ে আছে
+বাজারে আমার কত টাকা পড়ে আছে
+# --- fillers: object reached across "paise/aur/but"
+Kamran ne 500 bheje lekin raseed aur paise nahi mile
+Kamran ne 500 bheje par maal aur paise nahi mile
+Kamran ne 500 bheje the maal ke lekin nahi mile
+Kamran ne 500 bheje bill ke lekin abhi tak nahi mile
+Kamran ne 500 bheje the wapas lekin nahi mile
+Kamran ne 500 wapas bheje lekin nahi mile
+Kamran ne 500 bheje baqi ke lekin mujhe nahi mile
+Kamran ne 500 bheje bill ke magar mujhe nahi mile
+Kamran ne bill ke 500 bheje lekin nahi mile
+Kamran ne 500 bheje delivery pe lekin nahi mile
+Kamran sent 500 for the bill but not received
+Kamran sent 500 against the bill but I did not receive
+Kamran sent 500 for the goods but I did not receive
+Kamran sent 500 for the goods and I did not receive it
+Kamran sent 500 as the balance but I have not received
+Kamran sent 500 for the bill but I have not received it yet
+Kamran sent 500 but I did not receive the receipt and the money
+Kamran sent 500 but I did not receive the goods money
+Kamran sent 500 but I did not receive the bill payment
+Kamran sent 500 but I did not receive his balance payment
+Kamran sent 500 but I did not receive any change in my account
+Kamran sent 500 but I did not receive my money
+Kamran sent 500 but have not received the rest of it
+Kamran says he sent 500 for the stock but not received
+Kamran ne 500 bheje stock ke lekin nahi mile
+Kamran ne 500 bheje par wapas aa gaye mujhe nahi mile
+Kamran ne 500 bheje the balance ke lekin nahi mile
+
+@book Kamran,Tahir,Bilal
+# --- not received, book without a "Butt"
+Kamran says he sent 500 for the stock but not received
+Kamran sent 500 for the stock but not received
+Kamran sent 500 for the goods but not received
+Kamran sent 500 for the goods but not received yet
+Kamran sent 500 for the balance but still not received
+Kamran sent 500 but I did not receive the receipt and the money
+Kamran sent 500 but I did not receive the goods money
+Kamran sent 500 but I did not receive the goods payment
+Kamran sent 500 but I did not receive his balance payment
+Kamran sent 500 but I did not receive the rest
+Kamran sent 500 but I did not receive the goods
+Kamran sent 500 but I did not receive it
+Kamran sent 500 for goods and still not received
+Kamran ne 500 bheje the baqi lekin nahi mile
+Kamran ne 500 bheje the wapas aur abhi tak nahi mile
+Kamran ne 500 bheje the balance lekin abhi tak nahi mile
+Kamran ne 500 bheje parcel aur paise nahi mile
+Kamran ne 500 bheje the delivery lekin mujhe nahi mile
+Kamran ne 500 bheje bori ke paise abhi tak nahi mile
+Kamran ne 500 diye baqi paise nahi mile
+Kamran ne 500 diye lekin baqi paise abhi tak nahi mile
+Kamran ne 500 bheje raseed bhi lekin paise nahi mile
+# --- lend: a half naming nobody, words not in the debris list
+Kamran ne 500 mange aur maine 300 diye
+Kamran ne 500 mange aur maine 300 bhej diye
+Kamran ne 500 mange aur maine 300 pakra diye
+Kamran ne 500 mange aur maine 300 thama diye
+Kamran ne 500 mange aur maine 300 jama karwa diye
+Kamran ne 500 mange aur maine 300 transfer kar diye
+Kamran ne 500 mange aur maine 300 easypaisa kar diye
+Kamran ne 500 mange aur maine abhi 300 diye
+Kamran ne 500 mange aur maine sirf 300 diye
+Kamran ne 500 mange aur maine cash 300 diye
+Kamran ne 500 mange aur maine usay 300 diye
+Kamran ne 500 mange to maine 300 de diye
+Kamran ne 500 mange aur maine 300 udhaar diye
+Kamran ne 500 mange aur maine 300 hi diye
+Kamran ne 500 mange aur maine bas 300 diye
+Kamran ne 500 mange aur maine 300 rupay diye
+Kamran ne 500 mange aur maine 300 online bheje
+Kamran asked for 500 and I gave 300
+Kamran asked for 500 and I only gave 300
+Kamran asked for 500 and I sent 300
+Kamran asked for 500 and I transferred 300 today
+Kamran asked for 500 and I handed over 300
+Kamran asked for 500 and I paid him 300
+Kamran asked for 500 but I gave him only 300
+# --- C1 class still open?
+Kamran ne kaha 500 de do maine de diye
+Kamran ne kaha 500 chahiye maine de diye
+Kamran ne 500 udhaar manga maine de diye
+Kamran ne 500 liye maine de diye
+Kamran ne bori li maine 500 le liye
+Kamran ne maal diya maine 500 pakra diye
+Kamran ne maal diya maine 500 ada kiye
+Kamran ne maal diya maine 500 ada kar diye
+Kamran ne maal diya maine 500 jama karwaye
+Kamran ne maal diya maine 500 transfer kiye
+Kamran ne maal diya maine 500 bheje
+Kamran ne maal bheja maine 500 bhej diye
+Kamran ne maal liya maine 500 wasool kiye
+Kamran ne maal liya maine 500 pakre
+Kamran ne maal diya mainay 500 diye
+Kamran ne maal diya hum logon ne 500 diye
+Kamran ne 3 baje maal diya maine 500 diye
+Kamran ne 2 bori di maine 500 diye
+Kamran ne 2 bori li maine 500 liye
+0300 wale Kamran ne maal diya maine 500 diye
+Kamran ne maal liya aur mujhe 500 diye
+Kamran ne maal liya 500 diye
+Kamran ne 500 jama karwaye maine check kar liye
+Kamran ne kaha tha, maine 500 de diye
+Kamran kehta hai maine 500 diye
+

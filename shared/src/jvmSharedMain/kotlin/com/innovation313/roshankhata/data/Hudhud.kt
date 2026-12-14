@@ -692,7 +692,8 @@ object Hudhud {
             return HudhudKind.admit(kd, read) to kd
         }
         // A data kind: what the entry leaves to ask (BC-931's one sum or two, BC-930's which man) is asked before the admission door.
-        return HudhudKind.admit(kd, askedFirst(said, understandInternal(said, names, topics, language, goods, before, staff), language)) to kd
+        return HudhudKind.admit(kd, askedFirst(said, unlendAsker(said, understandInternal(said, names, topics, language, goods, before, staff), names),
+            language)) to kd
     }
 
     /**
@@ -8016,8 +8017,34 @@ object Hudhud {
      * names nobody takes the doer of the half before it ([carriedDoer]). Nothing is merged: each amount stays its own entry, shown one
      * at a time and written only by the owner's tap ([AnswerBook]'s entries card).
      */
-    /** Verb words a half's name words can carry ([twoEntries]): "kiye", "nikale", "bhej". */
-    private val LENT_VERB_DEBRIS = setOf("kiye", "kiya", "ki", "kia", "nikale", "nikala", "bhej", "bheje", "bheja", "de", "le", "diye", "paid", "gave", "i", "and")
+    /**
+     * Whether a half names a man of its own (the fifth review, C2/M-1/M-2): a word before "ko / se / ne" that is not a pronoun or the
+     * shop ("Aslam ko", "mazdoor ko", "De ko"), or an English name after "paid / gave / to" ("I paid Aslam 300"). "maine sirf 300 diye",
+     * "I paid him 300" name nobody.
+     */
+    private fun marksOwnMan(half: String): Boolean {
+        val w = words(half)
+        val urdu = w.indices.any { i -> i > 0 && (w[i] in OWN_MAN_MARKS || w[i] in BY_HIM_SET) && w[i - 1] !in HIM_WORDS && w[i - 1] !in DOER_PRONOUNS &&
+            w[i - 1] !in DOER_WORDS && w[i - 1] !in WE_SAID && w[i - 1].none { it.isDigit() } }
+        val english = w.indices.any { i -> w[i] in setOf("paid", "gave", "to", "from") && w.getOrNull(i + 1)?.let { n ->
+            n.none { it.isDigit() } && n !in HIM_WORDS && n !in DOER_PRONOUNS && n !in setOf("him", "her", "them", "me", "us", "back", "the", "a", "only", "rs", "rupees") } == true }
+        return urdu || english
+    }
+    /**
+     * The asker is never the man of money that went to somebody else (the fifth review, H-4): "Kamran ne 500 mange lekin maine Aslam ko
+     * 300 diye" drafted 300 for Kamran, the one book name in the sentence. When a clause only asks and another clause marks a man the book
+     * does not hold, the entry names nobody and the owner is asked whose.
+     */
+    private fun unlendAsker(said: String, read: Ask, names: List<Name>): Ask {
+        val e = ((read as? Ask.Guessed)?.ask ?: read) as? Ask.Entry ?: return read
+        if (e.ids.isEmpty()) return read
+        val clauses = VoiceQuestion.moneyClauses(said)
+        if (clauses.size < 2 || clauses.none { VoiceQuestion.requestOnly(it) }) return read
+        val others = clauses.filterNot { VoiceQuestion.requestOnly(it) }
+        return if (others.any { c -> marksOwnMan(c) && words(c).none { knownName(it, names) } }) e.copy(ids = emptyList()) else read
+    }
+
+    private val WE_SAID = setOf("main", "mein", "hum", "ham", "mujh", "mujhe", "ap", "aap", "logon")
 
     /** A man marked in a half of his own ([twoEntries]): "Kamran ko", "Kamran se", even one the book does not hold. */
     private val OWN_MAN_MARKS = setOf("ko", "se", "کو", "سے", "को", "से")
@@ -8048,7 +8075,9 @@ object Hudhud {
             // put in from the first half below.
             // (10 Dec 2026, BC-908, the review's C1) The LAST mark of the carried words must be "ne" ("maine Kamran ko" ends in "ko": the
             // shop's own "maine" passed the old first-mark check), and a half that gives back ("wo 300 lauta gaya") carries no doer.
-            if (!rightNamed && r != null && !hasDoer(right, names) && !(VoiceEntry.saysBack(right) && words(right).any { it in HIM_WORDS }))
+            if (!rightNamed && r != null && !hasDoer(right, names) && !(VoiceEntry.saysBack(right) && words(right).any { it in HIM_WORDS }) &&
+                // A half that marks a man of its own ("…aur Aslam ko 300 diye", the fifth review H-4) takes no doer from the first.
+                !marksOwnMan(right))
                 carriedDoer(left, names)?.takeIf { lastMarkIsNe(it) }
                 ?.let { right = "$it $right"; r = VoiceEntry.parse(right, emptyList(), language).isGiven }
             // A verb is lent only between halves that mark their man alike ("ko … ko", "se … se", "ne … ne"): "Ahmad se 500 liye aur
@@ -8081,11 +8110,7 @@ object Hudhud {
                 // Only a half that names nobody (the fourth review, C2): "…aur maine Aslam ko 300 diye" names Aslam, who is not in the
                 // book; he is asked for, never Kamran lent in.
                 val standing = if (asked[0]) right else left
-                val named = VoiceEntry.nameWords(standing, names.map { it.name }).map { norm(it) }.filter { w ->
-                    w !in HIM_WORDS && w !in DOER_WORDS && w !in DOER_PRONOUNS && w !in BY_HIM_SET && w !in DIRECTION_SET && w !in HALF_FILLERS &&
-                        w !in OWN_MAN_MARKS && w !in LENT_VERB_DEBRIS
-                }
-                if (named.isNotEmpty()) return e
+                if (marksOwnMan(standing)) return e
                 val half = if (asked[0]) left else right
                 val man = partiesOf(names, VoiceEntry.nameWords(half, names.map { it.name }), half)
                 return if (man.isNotEmpty()) e.copy(ids = man) else e
