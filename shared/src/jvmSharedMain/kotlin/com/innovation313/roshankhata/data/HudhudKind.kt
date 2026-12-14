@@ -125,7 +125,7 @@ object HudhudKind {
         val ws = all.filter { it !in FILLERS }.ifEmpty { all }
         // The book is looked at only when a frame needs it (ANR: most sentences meet no frame and cost nothing here).
         fun isBook(w: String) = Hudhud.bookWord(w, names) || Hudhud.bookWord(w, staff) || Hudhud.bookWord(w, goods)
-        val digit = ws.any { w -> w.any { it.isDigit() } }
+        val digit = figureSaid(said, ws)
         val frame = nonDataFrame(ws, digit)
         if (frame != null) {
             val bookAt = ws.indices.filter { isBook(ws[it]) }
@@ -147,9 +147,25 @@ object HudhudKind {
     fun provesData(said: String, names: List<Hudhud.Name>, goods: List<Hudhud.Name>, staff: List<Hudhud.Name>): Boolean = try {
         val ws = words(VoiceEntry.withoutApology(said)).filter { it !in FILLERS }
         val bookAt = ws.indices.filter { Hudhud.bookWord(ws[it], names) || Hudhud.bookWord(ws[it], staff) || Hudhud.bookWord(ws[it], goods) }
-        nonDataFrame(ws, ws.any { w -> w.any { it.isDigit() } }) == null && dataProof(ws, bookAt, ws.any { w -> w.any { it.isDigit() } }) != null
+        val digit = figureSaid(said, ws)
+        nonDataFrame(ws, digit) == null && dataProof(ws, bookAt, digit) != null
     } catch (e: Exception) {
         false
+    }
+
+    /**
+     * Whether [said] says a figure (BC-944, 14 Dec 2026): digits, or a sum the amount reader ([VoiceEntry.parse], the one the entry is
+     * drafted with) reads in number words — "paanch sau", "ek hazar". An entry said in words with a feeling or a "sunao" after it
+     * ("Rafiq ne paanch sau diye khushi hui") was small talk, as only digits counted. A sum in words counts from a hundred up, with a
+     * number word and its scale said together ("paanch sau", "sawa sau", "do lakh"): "ek baat", "bata do", "do din" are grammar as
+     * often as a sum (the reader reads them as 1, 2), and a bare scale is an idiom as often as a thousand ("hazaar shukriya", "hazaar
+     * baatein"). A question about money gives the reader no amount, so it is no figure here either. The reader runs only when two
+     * number words stand together (ANR: most sentences have none).
+     */
+    private fun figureSaid(said: String, ws: List<String>): Boolean {
+        if (ws.any { w -> w.any { it.isDigit() } }) return true
+        if (ws.zipWithNext().none { (a, b) -> VoiceEntry.isNumberWord(a) && VoiceEntry.isNumberWord(b) }) return false
+        return (VoiceEntry.parse(said, emptyList()).amount ?: 0.0) >= 100.0
     }
 
     /** A hard proof that the sentence asks the book (contract 1.4, `R_DATA_PROOF_*`), or null. */

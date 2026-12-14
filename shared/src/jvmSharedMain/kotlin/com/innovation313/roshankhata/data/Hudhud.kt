@@ -612,7 +612,11 @@ object Hudhud {
     /**
      * [goods]: the shop's products by name, so "Urea ka rate" is the product's. [before]: what the last question on
      * the sheet was taken for, so "uska number?" or "aur kal?" carry on from it (13 Nov 2026). A guess that is only a
-     * choice ([Ask.DidYouMean]) gives way to a later guess Hudhud knows outright.
+     * choice ([Ask.DidYouMean] with no [Ask.DidYouMean.unsure], or a sense's [Ask.Guessed]) gives way to a later guess Hudhud
+     * knows outright. A question of which man, which sum or which way ([firmQuestion], BC-943, 14 Dec 2026) is no such choice:
+     * the sentence was read whole and one thing in it waits for his tap, so it is answered like a reading known outright — a
+     * later guess of the recogniser ("Salman ko 500 diye" after "Saleem ko 500 diye", "salaam") never drafts in its place.
+     * The kind gate's hold on a first guess that was asked back or blocked (Marhala 3) stands before this, unchanged.
      */
     fun understand(
         candidates: List<String>, names: List<Name>, topics: List<Topic>, language: String? = null,
@@ -630,7 +634,7 @@ object Hudhud {
                 held = c to ask
                 continue
             }
-            if (ask is Ask.DidYouMean || ask is Ask.Guessed) {
+            if ((ask is Ask.DidYouMean && !firmQuestion(ask)) || ask is Ask.Guessed) {
                 if (choice == null) choice = c to ask
                 continue
             }
@@ -638,6 +642,14 @@ object Hudhud {
         }
         return held ?: choice ?: ((candidates.firstOrNull() ?: "") to Ask.Unknown)
     }
+
+    /**
+     * A question back that is a firm reading awaiting a tap (BC-943): which man of a shared first name ([Unsure.PERSON], BC-930),
+     * one sum or two ([Unsure.AMOUNT], BC-931), which way the money ran ([Unsure.SIDE], D15). Never [Unsure.KIND] (the kind gate's
+     * own question, held by [understand]'s first-guess rule) and never a plain "did you mean" ([Ask.DidYouMean.unsure] null).
+     */
+    private fun firmQuestion(a: Ask.DidYouMean): Boolean =
+        a.unsure == Unsure.PERSON || a.unsure == Unsure.AMOUNT || a.unsure == Unsure.SIDE
 
     /**
      * What one sentence asks (13 Nov 2026, the second brain): the rules read it word by word ([byRules]) and

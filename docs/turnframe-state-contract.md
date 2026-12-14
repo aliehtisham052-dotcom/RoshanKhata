@@ -47,7 +47,7 @@ Conventions.
 | F17 | "haan" picks a guess or the first safe meaning; to a choice of people, a side or "whose?" it asks the same question again; never a write | HD:174-179, HD:187-194 |
 | F18 | A correction ("nahi, …") changes only a person or a product; anything else after "nahi" is not a correction and the whole sentence is read on its own with `about` as `before` | HD:211-254 (comment HD:251-253) |
 | F19 | The dialogue helpers call the public `Hudhud.understand` on FRAGMENTS to find people or goods | HD:243, HD:264, HD:295, HD:303 |
-| F20 | The ASR n-best loop skips a `DidYouMean` or `Guessed` reading and takes the first later candidate that is neither | H:600-614 (skip at H:607-610) |
+| F20 | The ASR n-best loop skips a `DidYouMean` or `Guessed` reading and takes the first later candidate that is neither (since BC-943, 14 Dec 2026: a `DidYouMean` whose `unsure` is `PERSON`, `AMOUNT` or `SIDE` is a firm reading and is taken like one read outright; only a plain choice, `unsure` null, or a `Guessed` is skipped; `KIND` is held as in 1.2 item 3) | H:600-614 (skip at H:607-610) |
 | F21 | `AnswerBook.answer` takes only the typed `Ask` (no raw text) and passes it through one door, `Hudhud.keepWithinReach`, before reading the book | AB:171-176 |
 | F22 | `AnswerBook.chipsFor` takes the raw `heard` and, for `Unknown` or a guess, calls `Hudhud.suggest(heard, names, …)` again with the whole book | AB:1577-1585, H:5454 |
 | F23 | `HudhudCertainty.of(…, withSense = true)` re-reads the raw `heard` through `Hudhud.bySense(heard, names, …)` (read-only score) | HCe:59-61 |
