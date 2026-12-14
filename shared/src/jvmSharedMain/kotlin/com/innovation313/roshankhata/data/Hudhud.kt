@@ -1265,6 +1265,44 @@ object Hudhud {
      *      paid 500 for Kamran"), not for money given back with a past background or no doer at all ("Kamran ko 500 diye the, aaj wapas
      *      kar diye"), not a balance said with no verb ("Kamran ka balance 2000 hai"), and with two figures only on a side a doer says.
      */
+    /** A word that gives a clause its own doer or the one handed it ([habitDoerSide], BC-1137). */
+    private val OWN_DOER_SET: Set<String> by lazy { wordsOf(
+        "ne", "ny", "nay", "ko", "kw", "se", "sy", "main", "mai", "maine", "mainay", "hum", "humne", "ham", "hamne", "tum", "aap", "wo", "woh",
+        "usne", "us", "unhon", "unhone", "i", "we", "he", "she", "they", "me", "نے", "کو", "سے", "میں", "میں نے", "ہم", "وہ", "اس", "انہوں",
+        "ने", "को", "से", "मैं", "मैंने", "हम", "वो", "वह", "उसने", "उन्होंने"
+    ) }
+
+    private enum class HabitSide { GOT, UNCLEAR }
+    private val HANDED_GOODS_SET: Set<String> by lazy { wordsOf("maal", "mal", "saman", "samaan", "goods", "مال", "سامان", "माल", "सामान", "barang") }
+
+    /**
+     * The side of a figure clause with no doer of its own after a habit clause whose subject is the entry's man ([safeDraft], BC-1137):
+     * GOT when he gives as a habit and the figure says given, UNCLEAR when both say taking or the habit says both; null when the
+     * sentence is not this shape.
+     */
+    private fun habitDoerSide(clean: String, figure: String, inner: Ask.Entry, n: List<Name>, language: String?): HabitSide? {
+        val fw = words(figure)
+        // Goods handed ("500 ka maal diya") are the shop's selling, whatever his habit of paying: not this shape.
+        if (fw.any { it in OWN_DOER_SET || it in HANDED_GOODS_SET } || namedSets(figure, n).isNotEmpty()) return null
+        val habit = VoiceQuestion.moneyClauses(clean).filter { c -> c.none { it.isDigit() } && VoiceQuestion.paysAsHabit(c) }
+        val h = habit.singleOrNull() ?: return null
+        val hw = words(h)
+        // The man is the habit's subject: named, with no mark that makes him the one handed it ("Kamran ko … deta hoon") and no "I".
+        val man = namedSets(h, n).flatten().distinct()
+        if (man.isEmpty() || man.toSet() != inner.ids.toSet() || hw.any { it in OWN_DOER_SET }) return null
+        val gives = VoiceQuestion.habitGives(h) ?: return HabitSide.UNCLEAR
+        // A figure clause whose own words give no side ("aaj 500 de gaya"): the readers' own side stands.
+        val figureGave = VoiceEntry.parse(figure, emptyList(), language).isGiven ?: return null
+        // He gives as a habit and "500 diye" (gave): he gave, the shop GOT. He takes and "500 liye": he took, or the shop took from him —
+        // both are said so ("leta" is also buying on credit): nothing drafted. The other way round the shop is the doer the figure clause
+        // reads: not this shape.
+        return when {
+            gives != figureGave -> null
+            gives -> HabitSide.GOT
+            else -> HabitSide.UNCLEAR
+        }
+    }
+
     private fun safeDraft(clean: String, made: Ask, n: List<Name>, g: List<Name>, language: String?, st: List<Name> = emptyList()): Ask {
         val inner = (made as? Ask.Guessed)?.ask ?: made
         val drafts: List<Ask.Entry> = when (inner) {
@@ -1303,6 +1341,15 @@ object Hudhud {
         if (inner is Ask.Entry && moneyClauses.size == 1 && VoiceQuestion.moneyClauses(clean).any { c -> c.none { it.isDigit() } &&
                 VoiceQuestion.notAMove(c) } &&
             (VoiceEntry.parse(moneyClauses[0], emptyList(), language).isGiven ?: VoiceQuestion.goneSide(moneyClauses[0])) != inner.isGiven) return held()
+        // A habit clause that names the man, then a figure clause with no doer of its own (15 Dec 2026, BC-1137): "Kamran har mahine deta
+        // hai, aaj 500 diye" is Kamran giving today as every month — the shop GOT; it drafted "I gave 500". When the habit and the figure
+        // give the same way ("deta … diye") the man is the figure's doer too; the other way round ("Kamran har mahine leta hai, aaj 500
+        // diye") the shop is, as the figure clause alone reads. Taking both ways ("leta … liye"), or a habit of both: nothing drafted.
+        if (inner is Ask.Entry && moneyClauses.size == 1) when (habitDoerSide(clean, moneyClauses[0], inner, n, language)) {
+            HabitSide.GOT -> if (inner.isGiven) inner.copy(isGiven = false).let { return if (made is Ask.Guessed) Ask.Guessed(it) else it }
+            HabitSide.UNCLEAR -> return held()
+            null -> {}
+        }
         // "Kamran ke 1000 mil gaye" (his 1000 were received: the shop GOT) was drafted as the shop giving (round 5d): "mil" is getting;
         // a giving the clause's own words do not say is no draft.
         if (inner is Ask.Entry && inner.isGiven && w.any { it in MIL_WORDS && !wholeNameWord(it, n) } && w.none { it in FROM_ME } &&

@@ -1108,6 +1108,19 @@ object VoiceQuestion {
      */
     fun paysAsHabit(heard: String): Boolean = saysAny(normalise(Digits.toLatin(heard)), HABIT_MOVES)
 
+    /**
+     * The way a habit clause moves money, said of its doer (15 Dec 2026, BC-1137): true when he GIVES as a habit ("Kamran har mahine
+     * deta hai", "देता है", "دیتا ہے", "pays", "diya karta tha"), false when he TAKES ("leta hai", "لیتا", "takes"), null for neither or both.
+     */
+    fun habitGives(clause: String): Boolean? {
+        val t = normalise(Digits.toLatin(clause))
+        val takes = saysAny(t, HABIT_TAKES)
+        val gives = saysAny(t, HABIT_MOVES.filter { it !in HABIT_TAKES })
+        return if (gives == takes) null else gives
+    }
+    private val HABIT_TAKES = listOf("leta", "leti", "lete", "letay", "لیتا", "لیتی", "لیتے", "लेता", "लेती", "लेते", "takes", "liya karta",
+        "liya karti", "liya karte", "لیا کرتا", "لیا کرتے", "लिया करता", "लिया करते")
+
     /** The present habit of giving, paying or taking, in each script ([paysAsHabit]). */
     private val HABIT_MOVES = listOf(
         "deta", "deti", "dete", "detay", "dety", "leta", "leti", "lete", "letay", "chukata", "chukati", "chukate", "lautata", "lautati",

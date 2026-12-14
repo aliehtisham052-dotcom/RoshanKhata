@@ -143,6 +143,23 @@ class HudhudHeldOutClassesTest {
         }
     }
 
+    @Test fun `a doerless figure after his habit of giving is his giving (BC-1137)`() {
+        each("Kamran har mahine deta hai, aaj 500 diye", "Kamran roz deta hai, aaj 500 diye", "कामरान हर महीने देता है, आज 500 दिए",
+            "کامران ہر مہینے دیتا ہے، آج 500 دیے", "Kamran usually pays, today 500 paid") { s, a ->
+            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && !a.isGiven && a.ids == listOf(1L) && a.amount == 500.0)
+        }
+        // Taking both ways is said of either: nothing drafted.
+        each("Kamran har mahine leta hai, aaj 500 liye") { s, a -> assertTrue("$s -> $a", a !is Hudhud.Ask.Entry && a !is Hudhud.Ask.DidYouMean) }
+        // The figure clause's own doer, mark or goods, or the habit the other way round, keep the clause's own side.
+        each("maine aaj 500 diye", "Kamran ko aaj 500 diye", "Kamran har mahine deta hai, maine aaj 500 diye", "Kamran ko har mahine deta hoon, aaj 500 diye",
+            "Kamran har mahine leta hai, aaj 500 diye", "Kamran har mahine deta hai, aaj 500 ka maal diya") { s, a ->
+            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && a.isGiven)
+        }
+        each("Kamran har mahine deta hai, aaj usne 500 diye", "Kamran har mahine deta hai, aaj 500 de gaya", "Kamran har mahine deta hai, aaj 500 liye") { s, a ->
+            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && !a.isGiven)
+        }
+    }
+
     @Test fun `hi, are you okay, tell me about yourself and well done in more of their ways (BC-1112)`() {
         each("হাই", "हाय हुदहुद", "هاي") { s, a -> assertEquals(s, Hudhud.Ask.Hello, a) }
         each("are you okay", "are you fine", "چطور هستی", "kamu sehat") { s, a ->
