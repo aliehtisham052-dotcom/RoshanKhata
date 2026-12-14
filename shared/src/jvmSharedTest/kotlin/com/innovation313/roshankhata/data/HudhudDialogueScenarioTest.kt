@@ -63,9 +63,16 @@ class HudhudDialogueScenarioTest {
 
     @Test fun `the recogniser's guesses inside a talk`() = play(*family("N"))
 
+    /**
+     * The independent review of Marhala 6 (14 Dec 2026, BC-1031..BC-1036): Roman Urdu's "he" is "hai"; a case word against the way
+     * of a corrected entry asks which way and drafts nothing; a follow-up takes its way from its own case word; only a question of
+     * the shop moves the talk's clock; "got it" and "mila?" answer nothing; two men of a correction are asked about.
+     */
+    @Test fun `the review of the talk - he is hai, case words set the way, the clock, got it`() = play(*family("V"))
+
     @Test fun `every scenario belongs to a family above, and the whole file holds wrong money 0`() {
         assertTrue(talks.size >= 60)
-        assertTrue(talks.keys.filter { it.first() !in "FCATDPN" }.toString(), talks.keys.all { it.first() in "FCATDPN" })
+        assertTrue(talks.keys.filter { it.first() !in "FCATDPNV" }.toString(), talks.keys.all { it.first() in "FCATDPNV" })
         val money = talks.values.flatMap { HudhudDialogueScenarios.play(book, it) }.flatMap { it.wrongMoney }
         assertEquals(emptyList<String>(), money)
     }
