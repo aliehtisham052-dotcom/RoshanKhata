@@ -165,7 +165,7 @@ object HudhudSense {
      * shuffle, so the same bank always learns the same weights, on any computer. The weights are then made whole numbers
      * (a sixteen-bit share of the largest), as the phone keeps them.
      *
-     * [seed] is the shuffle's: the app's sense is learnt with [SEED] alone. Another seed is only for tests that check a reading
+     * [seed] is the shuffle's: the app ships the ensemble of [SHIPPED_SEEDS] (trainShipped), not one seed; a single seed is only for tests that check a reading
      * does not hang on one shuffle (23 Nov 2026, BC-240: with the same bank, seeds 314 and 315 read two money sentences on
      * the other side and an order to a machine as an entry).
      */

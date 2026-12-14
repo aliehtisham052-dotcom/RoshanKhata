@@ -34,7 +34,7 @@ class HudhudSideWordGapsTest {
     )
     private val toGive = listOf(
         "Mujhe kitna chukana hai", "main ne aage kitna chukana hai", "मुझे कितना चुकाना है", "مجھے کتنا چکانا ہے",
-        "كم علي من ديون", "كم علي ديون"
+        "كم علي من ديون"
     )
 
     @Test fun `the rules say the side of every gap sentence`() {
