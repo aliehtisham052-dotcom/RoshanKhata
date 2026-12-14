@@ -1,0 +1,103 @@
+package com.innovation313.roshankhata.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * BC-981 (14 Dec 2026, money): a customer in the recycle bin with a LIVE entry was counted in the sales, the money in, the
+ * drawer and the profit, while the day book, Home's balances and the whole-ledger report (which ask `p.isDeleted = 0`) left
+ * him out. The figures leaned on "binning a customer bins his entries" ([KhataDao.softDeleteParties]), and live sync breaks
+ * it: it is row by row, so an entry written for him on the other device before the bin arrived stays live on both
+ * (LiveSync rule 4 only settles a row changed on both sides; a new row has no conflict). The rule now: every query that reads
+ * `transactions` across the book asks the party's own flag, or is named below with the reason it does not.
+ *
+ * This holds the TEXT of KhataDao's queries (plain Kotlin, no database); the real-database tests are
+ * BinnedPartyFiguresDesktopTest (CI only).
+ */
+class BinnedPartyFiguresRuleTest {
+
+    private fun dao(): String {
+        val rel = "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/KhataDao.kt"
+        val f = generateSequence(File(".").absoluteFile) { it.parentFile }.map { File(it, rel) }.first { it.isFile }
+        return f.readText().replace("\r\n", "\n")
+    }
+
+    /** Every @Query of the DAO: the function's name and its SQL, string pieces joined, spaces folded. */
+    private fun queries(src: String): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        var at = src.indexOf("@Query(")
+        while (at >= 0) {
+            val fn = Regex("""fun\s+(\w+)\(""").find(src, at) ?: break
+            val body = src.substring(at + "@Query(".length, fn.range.first)
+            val sql = Regex("\"\"\"(.*?)\"\"\"|\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOption.DOT_MATCHES_ALL).findAll(body)
+                .joinToString(" ") { it.groupValues[1].ifEmpty { it.groupValues[2] } }.replace(Regex("\\s+"), " ").trim()
+            out[fn.groupValues[1]] = sql
+            at = src.indexOf("@Query(", fn.range.last)
+        }
+        return out
+    }
+
+    private val readsEntries = Regex("""\b(FROM|JOIN) transactions\b""")
+    private val binClause = Regex("""\b(p|pt)\.isDeleted = 0\b|partyId NOT IN \(SELECT id FROM parties WHERE isDeleted = 1\)""")
+
+    /** The money figures read across the book (the screens' and Hudhud's): each must leave a binned party out. */
+    private val moneyFigures = listOf(
+        "salesTotalBetween", "salesCountBetween", "firstSaleAt", "topProductsBetween", "topCustomersBetween",
+        "profitSaleLinesBetween", "customerReceivedBetween", "customerReceivedByPartyBetween", "khataSaleRowsBetween",
+        "salesRegister", "salesAdjustments", "productsSoldSince", "givenBetween", "receivedBetween", "entryCountBetween",
+        "khataCashBetween", "khataCashBy",
+        // already asked it before BC-981
+        "customerSaleLinesBetween", "customerBalanceMovesBetween", "dayBookEntries", "entriesInRange", "entriesInRangeTotals",
+        "partiesWithBalanceOnce", "observePartiesWithBalance", "buyingHabits", "recentEntries"
+    )
+
+    /** Queries over transactions that rightly do not ask it, by reason. A new query over transactions goes in one or the other. */
+    private val exempt = mapOf(
+        // one party's or one entry's own rows: a binned party's page is not open, the bin reads his worth on purpose (F06)
+        "ledgerPointsOf" to "own", "seasonLinesOf" to "own", "observeEntries" to "own", "sameDayTwin" to "own",
+        "newestGaveNumber" to "own", "getEntry" to "own", "lastSaleRate" to "own", "lastSaleWithItems" to "own",
+        "netGoodsWithParty" to "own", "observeEntriesWithItems" to "own", "latestEntriesWithItems" to "own",
+        "liveBalance" to "own", "balanceThrough" to "own", "agingMovesOf" to "own", "sealLineOf" to "own",
+        "sealEntryOf" to "own", "binnedPartyBalance" to "own", "binnedPartyEntryCount" to "own",
+        // the book's housekeeping: numbering, backup, sync, seals, photos, a payment reference already used, change signals
+        "totalEntryCount" to "book", "lastEntryActivity" to "book", "allEntriesForBackup" to "book",
+        "entriesPageForBackup" to "book", "backupStreamedRows" to "book", "highestEntryNumber" to "book",
+        "entryUids" to "book", "entryNumberUsed" to "book", "maxEntryId" to "book", "sealEntriesPage" to "book",
+        "entriesWithBillPhoto" to "book", "entryWithPaymentRef" to "book", "observeBatchMoves" to "book",
+        "observeBellSources" to "book",
+        // goods that left the shelf: a binned party's goods still left it (M45, the owner's rule; formula book D11)
+        "soldPerProduct" to "stock", "soldPerProductUnit" to "stock", "returnedPerProductUnit" to "stock",
+        "batchMovesOfProduct" to "stock", "allBatchMoves" to "stock", "buyersOfBatch" to "stock",
+        "untaggedSalesOfProduct" to "stock"
+    )
+
+    @Test fun `every money figure over the khata leaves a customer in the bin out`() {
+        val q = queries(dao())
+        for (name in moneyFigures) {
+            val sql = q[name] ?: error("no @Query for $name")
+            assertTrue("$name reads transactions", readsEntries.containsMatchIn(sql))
+            assertTrue("$name must ask the party's bin flag: $sql", binClause.containsMatchIn(sql))
+        }
+    }
+
+    @Test fun `a query over transactions asks the bin flag or is named with its reason`() {
+        val q = queries(dao())
+        val unnamed = q.filter { (name, sql) ->
+            readsEntries.containsMatchIn(sql) && Regex("""^\s*(SELECT|WITH)\b""", RegexOption.IGNORE_CASE).containsMatchIn(sql) &&
+                !binClause.containsMatchIn(sql) && name !in exempt
+        }.keys
+        assertEquals("queries over transactions that neither ask the bin flag nor are named in the exemptions", emptySet<String>(), unnamed)
+        // A money figure is never exempt, and an exemption names a real query (none left behind by a rename).
+        assertEquals(emptySet<String>(), moneyFigures.toSet() intersect exempt.keys)
+        assertEquals("exemptions with no such query", emptySet<String>(), exempt.keys - q.keys)
+    }
+
+    @Test fun `stock keeps a binned party's goods, as the owner decided`() {
+        val q = queries(dao())
+        for ((name, why) in exempt) if (why == "stock") {
+            assertTrue("$name: goods that left are not taken back by the bin (M45)", !binClause.containsMatchIn(q.getValue(name)))
+        }
+    }
+}

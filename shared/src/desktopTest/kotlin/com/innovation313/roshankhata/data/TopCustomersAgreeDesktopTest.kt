@@ -6,8 +6,9 @@ import org.junit.Test
 import java.nio.file.Files
 
 /**
- * BC-265 (24 Nov 2026), on a real book (CI only): a customer flagged deleted whose entries are still live is in the sales
- * total AND in the top customers; binning him with his entries takes him out of both. Invented names and figures.
+ * BC-265 (24 Nov 2026), on a real book (CI only): the top customers always add up to the sales total. A customer flagged
+ * deleted whose entries are still live (what live sync leaves, BC-981, 14 Dec 2026) is out of both; binning his entries too
+ * changes neither. Invented names and figures.
  */
 class TopCustomersAgreeDesktopTest {
 
@@ -30,13 +31,13 @@ class TopCustomersAgreeDesktopTest {
             assertEquals(1_000.0, total(), 0.0)
             assertEquals(total(), top().sumOf { it.total }, 0.0)
 
-            // the party's flag alone (the entries stay live): both figures keep him
+            // the party's flag alone (the entries stay live, as live sync can leave them): out of both (BC-981)
             dao.softDeleteParty(b)
-            assertEquals(1_000.0, total(), 0.0)
-            assertEquals(listOf("Top Test Alpha", "Top Test Beta"), top().map { it.name })
+            assertEquals(700.0, total(), 0.0)
+            assertEquals(listOf("Top Test Alpha"), top().map { it.name })
             assertEquals(total(), top().sumOf { it.total }, 0.0)
 
-            // binned with his entries: out of both
+            // binned with his entries as well: the same
             dao.softDeleteEntriesOfParty(b)
             assertEquals(700.0, total(), 0.0)
             assertEquals(listOf("Top Test Alpha"), top().map { it.name })

@@ -9,9 +9,11 @@ import java.io.File
 /**
  * BC-265 (24 Nov 2026, money): Insights' "top customers" and its sales total must be one set of rows. Top customers asked
  * `p.isDeleted = 0` of the party, the total did not (nor do six other sales queries): a customer flagged deleted whose
- * entries were still live dropped out of the ranking while his sales stayed in the total. The rule chosen: the party's own
- * flag is not asked by any sales figure (binning a customer bins his entries, so his sales leave them all together). This
- * test holds the TEXT of the two queries to the same filters; the real-database test is TopCustomersAgreeDesktopTest.
+ * entries were still live dropped out of the ranking while his sales stayed in the total. The rule first chosen (not asking
+ * the party's flag anywhere) leaned on "binning a customer bins his entries", which live sync breaks (BC-981, 14 Dec 2026: an
+ * entry written on the other device before the bin arrived stays live). The rule now: both ask it, as every money figure
+ * does (BinnedPartyFiguresRuleTest). This test holds the TEXT of the two queries to the same filters; the real-database test
+ * is TopCustomersAgreeDesktopTest.
  */
 class TopCustomersRuleTest {
 
@@ -32,7 +34,7 @@ class TopCustomersRuleTest {
 
     private val filters = listOf(
         "t.isGiven = 1", "t.isDeleted = 0", "p.isCustomer = 1", "t.isQarzeHasna = 0", "t.entryKind = 'NORMAL'",
-        "t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL)"
+        "t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL)", "p.isDeleted = 0"
     )
 
     @Test fun `top customers and the sales total keep the same filters`() {
@@ -45,10 +47,11 @@ class TopCustomersRuleTest {
         }
     }
 
-    @Test fun `neither asks the party's own deleted flag`() {
+    @Test fun `both ask the party's own deleted flag`() {
         val src = dao()
         for (name in listOf("topCustomersBetween", "salesTotalBetween")) {
-            assertFalse("$name asks p.isDeleted", queryOf(src, name).contains("p.isDeleted"))
+            assertTrue("$name asks p.isDeleted = 0", queryOf(src, name).contains("p.isDeleted = 0"))
+            assertFalse("$name asks p.isDeleted = 1", queryOf(src, name).contains("p.isDeleted = 1"))
         }
         assertEquals(1, Regex("""JOIN parties p ON p\.id = t\.partyId""").findAll(queryOf(src, "topCustomersBetween")).count())
     }

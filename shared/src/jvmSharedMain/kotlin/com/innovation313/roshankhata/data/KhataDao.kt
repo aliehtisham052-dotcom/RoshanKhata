@@ -2454,7 +2454,7 @@ interface KhataDao {
      * no change to the rows themselves — plus a supplier's "I got" the owner called Money on the form (17 Nov 2026, T43:
      * [EntryKind.MONEY], which no row written before carries), so cash a supplier handed back is in the drawer.
      */
-    @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE isDeleted = 0 AND isGiven = :given AND paymentMethod = 'cash' " +
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE isDeleted = 0 AND partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1) AND isGiven = :given AND paymentMethod = 'cash' " +
         "AND (:given = 1 OR entryKind = 'MONEY' OR partyId IN (SELECT id FROM parties WHERE isCustomer = 1)) AND timestamp > :from AND timestamp <= :to")
     suspend fun khataCashBetween(given: Boolean, from: Long, to: Long): Double
 
@@ -2566,7 +2566,7 @@ interface KhataDao {
         JOIN parties p ON p.id = t.partyId
         LEFT JOIN products pr ON pr.id = ei.productId
         LEFT JOIN bill_items bi ON bi.id = ei.billItemId
-        WHERE t.isDeleted = 0 AND t.isGiven = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+        WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND t.isGiven = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
           AND (ei.quantity IS NOT NULL OR ei.productId IS NOT NULL)
           AND t.timestamp >= :from AND t.timestamp <= :to
         ORDER BY t.timestamp ASC, t.id ASC, ei.lineNo ASC, ei.id ASC
@@ -3278,11 +3278,18 @@ interface KhataDao {
     // t.entryKind = 'NORMAL' on every sale figure — money owed from before the book was not sold on the
     // day it was brought in. Balances, statements and dues by age read every kind. And the counter's walk-in tickets ARE sales, though
     // they never touch a customer's khata: they are added from the sales table.
+    //
+    // Nor a customer in the recycle bin (BC-981, 14 Dec 2026): every money figure read across the book asks the party's own
+    // flag (p.isDeleted = 0, or partyId NOT IN the binned parties where nothing joins them), as the balances, the day book and
+    // the whole-ledger report always did. Binning a customer bins his entries here, but live sync is row by row: an entry
+    // written for him on the other device before the bin arrived stays live, and the sales, the money in and the drawer
+    // counted it while the day book and Home did not. On a book where the bin did cascade the clause changes nothing.
+    // Stock is not a money figure: its sums keep a binned party's goods (M45, the owner's rule).
 
     /** Total value of sales between two timestamps: khata sales and the counter's walk-in tickets. */
     @Query("SELECT (SELECT COALESCE(SUM(t.amount), 0) FROM transactions t " +
            "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
            "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
            "AND t.timestamp >= :from AND t.timestamp < :to) + " +
            "(SELECT COALESCE(SUM(grandTotal), 0) FROM sales WHERE isDeleted = 0 AND status = 'done' AND partyId IS NULL " +
@@ -3292,7 +3299,7 @@ interface KhataDao {
     /** How many sales (entry count, and walk-in tickets) between two timestamps. */
     @Query("SELECT (SELECT COUNT(*) FROM transactions t " +
            "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
            "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
            "AND t.timestamp >= :from AND t.timestamp < :to) + " +
            "(SELECT COUNT(*) FROM sales WHERE isDeleted = 0 AND status = 'done' AND partyId IS NULL " +
@@ -3307,7 +3314,7 @@ interface KhataDao {
     @Query("SELECT MIN(firstAt) FROM (" +
            "SELECT MIN(t.timestamp) AS firstAt FROM transactions t " +
            "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
            "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
            "UNION ALL " +
            "SELECT MIN(timestamp) AS firstAt FROM sales WHERE isDeleted = 0 AND status = 'done' AND partyId IS NULL)")
@@ -3324,7 +3331,7 @@ interface KhataDao {
            "SELECT ei.itemName AS name, ei.quantity AS qty, ei.unit AS unit, 1 AS lines " +
            "FROM entry_items ei JOIN transactions t ON t.id = ei.entryId " +
            "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
            "AND t.timestamp >= :from AND t.timestamp < :to " +
            "AND ei.itemName IS NOT NULL AND ei.itemName != '' AND ei.quantity IS NOT NULL " +
            "UNION ALL " +
@@ -3356,7 +3363,7 @@ interface KhataDao {
            "(SELECT pr.packSize FROM products pr WHERE pr.id = ei.productId) AS packSize " +
            "FROM entry_items ei JOIN transactions t ON t.id = ei.entryId " +
            "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
            "AND t.timestamp >= :from AND t.timestamp < :to " +
            "AND ei.quantity IS NOT NULL ORDER BY t.timestamp")
     suspend fun profitSaleLinesBetween(from: Long, to: Long): List<Profit.SaleLine>
@@ -3393,12 +3400,12 @@ interface KhataDao {
 
     /**
      * Top customers by total purchases in a period. The rows are [salesTotalBetween]'s own (BC-265): a customer in the bin is
-     * not left out here while his live sales stay in the total — the party's own flag is not asked, as in every other sales
-     * figure; binning a customer bins his entries, so his sales leave both together.
+     * never left out here while his sales stay in the total. Both ask the party's own flag, as every money figure does
+     * (BC-981, 14 Dec 2026): an entry live sync wrote for him after he was binned leaves both together.
      */
     @Query("SELECT p.name AS name, SUM(t.amount) AS total " +
            "FROM transactions t JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
            "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
            "AND t.timestamp >= :from AND t.timestamp < :to " +
            "GROUP BY t.partyId ORDER BY total DESC LIMIT :limit")
@@ -3432,12 +3439,12 @@ interface KhataDao {
 
     /** Total GIVEN (goods/money out to parties) in a time range. */
     @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions " +
-           "WHERE isGiven = 1 AND isDeleted = 0 AND timestamp >= :from AND timestamp < :to")
+           "WHERE isGiven = 1 AND isDeleted = 0 AND partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1) AND timestamp >= :from AND timestamp < :to")
     suspend fun givenBetween(from: Long, to: Long): Double
 
     /** Total RECEIVED (payments in) in a time range. */
     @Query("SELECT COALESCE(SUM(amount), 0) FROM transactions " +
-           "WHERE isGiven = 0 AND isDeleted = 0 AND timestamp >= :from AND timestamp < :to")
+           "WHERE isGiven = 0 AND isDeleted = 0 AND partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1) AND timestamp >= :from AND timestamp < :to")
     suspend fun receivedBetween(from: Long, to: Long): Double
 
     /**
@@ -3449,7 +3456,7 @@ interface KhataDao {
      */
     @Query(
         "SELECT COALESCE((SELECT SUM(t.amount) FROM transactions t JOIN parties p ON p.id = t.partyId " +
-            "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
+            "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
             "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
             "AND t.timestamp >= :from AND t.timestamp < :to), 0) + " +
         "COALESCE((SELECT SUM(amount) FROM cashbook WHERE isIncome = 1 AND isDeleted = 0 AND category = 'Sale' " +
@@ -3459,7 +3466,7 @@ interface KhataDao {
 
     /** How many ledger entries in a time range. */
     @Query("SELECT COUNT(*) FROM transactions " +
-           "WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to")
+           "WHERE isDeleted = 0 AND partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1) AND timestamp >= :from AND timestamp < :to")
     suspend fun entryCountBetween(from: Long, to: Long): Int
 
 
@@ -3594,7 +3601,7 @@ interface KhataDao {
         FROM entry_items ei
         JOIN transactions t ON t.id = ei.entryId
         JOIN parties p ON p.id = t.partyId
-        WHERE t.isDeleted = 0 AND t.isGiven = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+        WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND t.isGiven = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
           AND t.timestamp >= :from AND t.timestamp <= :to
         GROUP BY t.id
         HAVING COUNT(*) > 1
@@ -5257,7 +5264,7 @@ interface KhataDao {
         FROM transactions t JOIN parties p ON p.id = t.partyId
         LEFT JOIN entry_items ei ON ei.entryId = t.id
         LEFT JOIN products pr ON pr.id = ei.productId
-        WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+        WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
           AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL)
           AND t.id NOT IN (SELECT ledgerEntryId FROM sales WHERE ledgerEntryId IS NOT NULL AND isDeleted = 0 AND status = 'done')
           AND t.timestamp >= :from AND t.timestamp < :to
@@ -5345,7 +5352,7 @@ interface KhataDao {
      * opening balance) in [from, to). The walk-in half is the rest of that figure (the counter's Sale income).
      */
     @Query("SELECT p.name AS name, COALESCE(SUM(t.amount), 0) AS total FROM transactions t JOIN parties p ON p.id = t.partyId " +
-        "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
+        "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
         "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
         "AND t.timestamp >= :from AND t.timestamp < :to GROUP BY t.partyId")
     suspend fun customerReceivedByPartyBetween(from: Long, to: Long): List<CustomerStat>
@@ -5370,7 +5377,7 @@ interface KhataDao {
             UNION
             SELECT ei.productId AS productId FROM entry_items ei JOIN transactions t ON t.id = ei.entryId
             JOIN parties pt ON pt.id = t.partyId
-            WHERE t.isDeleted = 0 AND t.isGiven = 1 AND pt.isCustomer = 1 AND ei.productId IS NOT NULL AND t.timestamp >= :since
+            WHERE t.isDeleted = 0 AND t.isGiven = 1 AND pt.isDeleted = 0 AND pt.isCustomer = 1 AND ei.productId IS NOT NULL AND t.timestamp >= :since
         )
         """
     )
@@ -5758,7 +5765,7 @@ interface KhataDao {
      * with no writer is nobody's: [ShiftMath.byHand] never asks for one.
      */
     @Query(
-        "SELECT COALESCE(SUM(t.amount), 0) FROM transactions t WHERE t.isDeleted = 0 AND t.isGiven = :given AND t.paymentMethod = 'cash' " +
+        "SELECT COALESCE(SUM(t.amount), 0) FROM transactions t WHERE t.isDeleted = 0 AND t.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1) AND t.isGiven = :given AND t.paymentMethod = 'cash' " +
         "AND (:given = 1 OR t.entryKind = 'MONEY' OR t.partyId IN (SELECT id FROM parties WHERE isCustomer = 1)) " +
         "AND t.createdBy = :user AND t.saleId IS NULL " +
         "AND NOT EXISTS (SELECT 1 FROM sale_returns r WHERE r.refundEntryId = t.id OR r.ledgerEntryId = t.id) " +
