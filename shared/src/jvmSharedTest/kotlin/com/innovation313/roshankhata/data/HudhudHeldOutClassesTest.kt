@@ -123,6 +123,22 @@ class HudhudHeldOutClassesTest {
         }
     }
 
+    @Test fun `a payment as a habit, or Indonesian bayar with nothing that says done, is never an entry (BC-1136)`() {
+        each("Kamran 500 deta hai", "Kamran roz 500 deta hai", "Kamran har mahine 500 deta hai", "Kamran 500 leta hai", "کامران 500 دیتا ہے",
+            "कामरान 500 देता है", "Kamran usually pays 500", "Kamran pays 500", "Kamran 500 ada karta hai", "Kamran 500 diya karta tha",
+            "Kamran 500 bayar", "Kamran bayar 500", "saya bayar Kamran 500") { s, a ->
+            assertTrue("$s -> $a", a !is Hudhud.Ask.Entry && a !is Hudhud.Ask.DidYouMean)
+        }
+        // The past and the done still draft, each on its side.
+        each("Kamran ne 500 diye", "Kamran ne 500 de diye", "کامران نے 500 دیے", "कामरान ने 500 दिए", "Kamran paid 500", "Kamran sudah bayar 500",
+            "Kamran udah bayar 500", "Kamran telah membayar 500", "kemarin Kamran bayar 500", "Kamran ne 500 diye, wo har mahine deta hai") { s, a ->
+            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && !a.isGiven && a.amount == 500.0)
+        }
+        each("Kamran ko 500 diya", "maine Kamran ko 500 diye", "I gave Kamran 500") { s, a ->
+            assertTrue("$s -> $a", a is Hudhud.Ask.Entry && a.isGiven && a.amount == 500.0)
+        }
+    }
+
     @Test fun `hi, are you okay, tell me about yourself and well done in more of their ways (BC-1112)`() {
         each("হাই", "हाय हुदहुद", "هاي") { s, a -> assertEquals(s, Hudhud.Ask.Hello, a) }
         each("are you okay", "are you fine", "چطور هستی", "kamu sehat") { s, a ->

@@ -1099,9 +1099,39 @@ object VoiceQuestion {
     /** A payment still to come, said in a [PAYS_AHEAD] or [SHOP_PAYS_AHEAD] form (BC-1133): never an entry. */
     fun paysAhead(heard: String): Boolean = normalise(Digits.toLatin(heard)).let { saysAny(it, PAYS_AHEAD) || saysAny(it, SHOP_PAYS_AHEAD) }
 
+    /**
+     * Giving or taking as a habit, and Indonesian's tenseless "bayar" with nothing that says it is done (15 Dec 2026, BC-1136):
+     * "Kamran 500 deta hai", "Kamran roz 500 deta hai", "कामरान 500 देता है", "کامران 500 دیتا ہے", "Kamran usually pays 500",
+     * "Kamran 500 bayar" opened "I gave 500" — money that has not moved (and, had it moved, Kamran's giving). The past and the done
+     * still draft: "Kamran ne 500 diye", "500 de diye", "Kamran paid 500", "Kamran sudah bayar 500", "kemarin Kamran bayar 500".
+     */
+    fun paysAsHabit(heard: String): Boolean {
+        val t = normalise(Digits.toLatin(heard))
+        if (saysAny(t, HABIT_MOVES)) return true
+        val w = t.split(' ')
+        return w.any { it in BAYAR_BARE } && w.none { it in BAYAR_DONE } && !saysAny(t, BAYAR_DONE_PHRASES)
+    }
+
+    /** The present habit of giving, paying or taking, in each script ([paysAsHabit]). */
+    private val HABIT_MOVES = listOf(
+        "deta", "deti", "dete", "detay", "dety", "leta", "leti", "lete", "letay", "chukata", "chukati", "chukate", "lautata", "lautati",
+        "lautate", "ada karta", "ada karti", "ada karte", "pay karta", "pay karti", "pay karte", "payment karta", "payment karti",
+        "payment karte", "دیتا", "دیتی", "دیتے", "لیتا", "لیتی", "لیتے", "چکاتا", "چکاتی", "چکاتے", "ادا کرتا", "ادا کرتی", "ادا کرتے",
+        "देता", "देती", "देते", "लेता", "लेती", "लेते", "चुकाता", "चुकाती", "चुकाते", "अदा करता", "अदा करती", "अदा करते",
+        "pays", "gives", "takes", "usually pay", "always pay", "usually give", "always give",
+        // The habit in the past ("used to give"): "Kamran 500 diya karta tha" drafted "I gave 500".
+        "diya karta", "diya karti", "diya karte", "liya karta", "liya karti", "liya karte", "دیا کرتا", "دیا کرتی", "دیا کرتے", "لیا کرتا",
+        "لیا کرتے", "दिया करता", "दिया करती", "दिया करते", "लिया करता", "लिया करते", "used to pay", "used to give"
+    )
+    /** Indonesian's "pay" with no tense of its own ([paysAsHabit]). */
+    private val BAYAR_BARE = setOf("bayar", "membayar", "melunasi", "lunasi", "bayarin")
+    /** What makes that "bayar" done: "sudah", "telah", "tadi", a past day. */
+    private val BAYAR_DONE = setOf("sudah", "udah", "sdh", "telah", "tadi", "barusan", "kemarin", "kemaren", "lalu", "sempat", "pernah")
+    private val BAYAR_DONE_PHRASES = listOf("baru saja", "baru aja")
+
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
     internal fun notAMove(clause: String): Boolean =
-        saysCondition(clause) || saysFuture(clause) || paysAhead(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause) ||
+        saysCondition(clause) || saysFuture(clause) || paysAhead(clause) || paysAsHabit(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause) ||
             sentADocument(clause) || debtNoteUnclear(clause) || reportedSpeech(clause) || (saysFor(clause) && !movesMoney(clause))
 
     /**
