@@ -10,7 +10,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 /**
@@ -178,12 +177,11 @@ class AnswerFiguresChequeTest : AnswerFigureBase() {
     }
 
     /**
-     * OPEN FAULT BC-1051 (found 14 Dec 2026, not fixed: an existing figure is not changed without the owner's yes). A customer sent to
-     * the recycle bin keeps his pending cheque as a live row; the Cheques screen and the Home chip leave it out (their queries ask the
-     * party's bin flag) while pendingChequesOnce does not, so Hudhud's cheques card, the bell and the 9:00 notice still count it. This
-     * is the assertion that holds once pendingChequesOnce asks the flag too; remove @Ignore with that fix.
+     * BC-1051 (fixed 14 Dec 2026). A customer sent to the recycle bin keeps his pending cheque as a live row; the Cheques screen and
+     * the Home chip leave it out (their queries ask the party's bin flag) and pendingChequesOnce did not, so Hudhud's cheques card, the
+     * bell and the notices still counted it: 2 cheques 4,000.75 against the screen's 1 cheque 1,500.50. With nobody in the bin the card
+     * reads as it always did.
      */
-    @Ignore("OPEN FAULT BC-1051: pendingChequesOnce counts a binned customer's pending cheque; the Cheques screen does not")
     @Test
     fun aBinnedCustomersPendingChequeIsOnNoCardAsItIsOnNoScreen() = blocking {
         val dao = book("cheques-binned-party")
@@ -191,10 +189,27 @@ class AnswerFiguresChequeTest : AnswerFigureBase() {
         val bilal = dao.insertParty(party("Bilal Traders", "0300 0000005"))
         dao.insertCheque(Cheque(partyId = imran, amount = 1500.50, isReceived = true, dueDate = now))
         dao.insertCheque(Cheque(partyId = bilal, amount = 2500.25, isReceived = true, dueDate = now))
+        // Nobody binned: both cheques, on the card as on the screen.
+        val both = ask(dao, Hudhud.Ask.Status(Hudhud.StatusOf.CHEQUES))
+        assertEquals(listOf(2.0, 4000.75), lineNums(both, 0))
+        assertEquals(2, dao.observeCheques().first().count { it.status == ChequeStatus.PENDING })
+
         assertTrue(dao.softDeleteParties(listOf(bilal), now).isEmpty())
         assertEquals("the screen lists Imran's alone", 1, dao.observeCheques().first().count { it.status == ChequeStatus.PENDING })
         val card = ask(dao, Hudhud.Ask.Status(Hudhud.StatusOf.CHEQUES))
-        assertEquals("today the card says 2", 1.0, num(card.figure), 0.0)
-        assertEquals("today the card says 2 and 4,000.75", listOf(1.0, 1500.50), lineNums(card, 0))
+        assertEquals("the card said 2", 1.0, num(card.figure), 0.0)
+        assertEquals("the card said 2 and 4,000.75", listOf(1.0, 1500.50), lineNums(card, 0))
+        assertEquals("due: Imran's alone", 1.0, lineNum(card, 2), 0.0)
+        assertEquals(listOf(imran), dao.pendingChequesOnce().map { it.partyId })
+        // The bell's daily count and the 9:00 notice read the same query (the real clock: skipped if midnight passed meanwhile).
+        if (DayMath.startOfDay(System.currentTimeMillis()) == dayStart) {
+            assertEquals(1, LedgerAlerts.dueCounts(dao).cheques)
+            val notice = Automations.cheques(dao, System.currentTimeMillis())
+            assertEquals(1, notice.count)
+            assertEquals(1500.50, notice.receivedTotal, 0.0001)
+        }
+        // Back from the bin, his cheque counts again: nothing was lost.
+        dao.restoreParty(bilal)
+        assertEquals(listOf(2.0, 4000.75), lineNums(ask(dao, Hudhud.Ask.Status(Hudhud.StatusOf.CHEQUES)), 0))
     }
 }

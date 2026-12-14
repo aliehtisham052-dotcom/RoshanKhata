@@ -24,7 +24,7 @@ F61	AnswerFiguresCashTest#yesterdaysDrawerIsAskedForOnlyWhenCashMovedAndNoCountW
 F77	AnswerFiguresCashTest#theCashbooksInOutAndNetAreItsLiveRowsOfTheSpan; aCashbookWithNoRowInTheSpanGivesNoFigure	KhataDao.cashbookRowsBetween, AnswerFacts.cashbook and Hudhud.keepWithinReach read
 F78	AnswerFiguresCashTest#aClosedDaysCountSaysWhatWasCountedAndTheDifference	AnswerCounterFacts.dayCount, KhataDao.lastDayClose and dayClosesBetween read
 F58	AnswerFiguresChequeTest#thePendingChequesAreCountedOnceWithTheirSumsAndThoseDue	ChequesDue.isDue, endOfToday, isLate and summarise read
-F70	AnswerFiguresChequeTest#thePendingChequesAreCountedOnceWithTheirSumsAndThoseDue; aBookWithNoPendingChequeGivesNoFigure	KhataDao.pendingChequesOnce, observeCheques and AnswerFacts.cheques read; a binned customer's pending cheque is the open fault BC-1051 (its test is written and @Ignore'd)
+F70	AnswerFiguresChequeTest#thePendingChequesAreCountedOnceWithTheirSumsAndThoseDue; aBookWithNoPendingChequeGivesNoFigure; aBinnedCustomersPendingChequeIsOnNoCardAsItIsOnNoScreen	KhataDao.pendingChequesOnce, observeCheques and AnswerFacts.cheques read; a binned customer's pending cheque is left out as on the screen (BC-1051)
 F71	AnswerFiguresChequeTest#theBouncedTheClearedAndACustomersOwnChequesAreTheScreensRows	KhataDao.observeCheques, AnswerFacts.chequesIn, AnswerFacts.cheque, AnswerRecordFacts.cheques and chequeRows read
 F72	AnswerFiguresChequeTest#aChequeMovesTheBalanceOnlyWhenItClearsAndOnlyOnce	KhataDao.clearCheque and settleCheque read
 F73	AnswerFiguresPlanTest#aCustomersPlanSaysWhatIsPaidAndWhatIsLeft	KhataDao.observePlans, PlanProgress.remaining and AnswerRecordFacts.plan read; the Plans row read in ui/PlanAdapter.kt and RecordsPanes.kt

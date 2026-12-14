@@ -177,4 +177,60 @@ class BinnedPartyFiguresRuleTest {
         val z = File(dir, "ZReport.kt").readText()
         assertTrue(z.contains("dao.countedSalesBetween(from, to)") && z.contains("dao.countedReturnsBetween(from, to)"))
     }
+
+    // ---- BC-1051 (14 Dec 2026, money): the cheques, the next sibling. Binning a customer bins his khata entries, never his
+    // cheques (softDeleteParties), so no sync race is needed: his pending cheque stayed a live row. The Cheques screen and the
+    // Home chip left it out (observeCheques and observeDueChequeCount join the live parties) while pendingChequesOnce did not,
+    // so Hudhud's cheques card, the bell (a row with no name), the 9:00 cheque notice and the daily notice still counted it.
+    // The clause is the NULL-safe one of BC-1042: a cheque row with no partyId must never be dropped by the bin rule.
+
+    private val readsCheques = Regex("""\b(FROM|JOIN) cheques\b""")
+
+    /** The cheque queries a figure, the bell or a notice reads: each must leave a binned customer's cheques out. */
+    private val chequeFigures = listOf("pendingChequesOnce", "observeCheques", "observeDueChequeCount")
+
+    /** Queries over cheques that rightly do not ask it, by reason. A new query over cheques goes in one list or the other. */
+    private val chequeExempt = mapOf(
+        // one cheque's own row, read by its id
+        "getCheque" to "own",
+        // the book's housekeeping: backup, sync, photos, which record owns a khata entry, which binned parties may be purged
+        "allChequesForBackup" to "book", "backupStreamedRows" to "book", "chequeUids" to "book", "chequesWithPhoto" to "book",
+        "entryOwner" to "book",
+        // the bell's change signal: it only says that a table changed, no cheque is counted off it
+        "observeBellSources" to "book"
+    )
+
+    @Test fun `every cheque figure leaves a customer in the bin out and never drops a cheque with no party`() {
+        val q = queries(dao())
+        for (name in chequeFigures) {
+            val sql = q[name] ?: error("no @Query for $name")
+            assertTrue("$name reads cheques", readsCheques.containsMatchIn(sql))
+            assertTrue("$name must ask the customer's bin flag: $sql", binClause.containsMatchIn(sql) || ticketBin.containsMatchIn(sql))
+            // A NOT IN clause is always the NULL-safe one (BC-1042); a join on the live parties is the screens' own form.
+            assertEquals("$name: every bin clause keeps partyId NULL in: $sql", anyBinNotIn.findAll(sql).count(), ticketBin.findAll(sql).count())
+        }
+        // The one query Hudhud, the bell and the notices read is the NULL-safe form itself.
+        assertTrue(ticketBin.containsMatchIn(q.getValue("pendingChequesOnce")))
+    }
+
+    @Test fun `a query over cheques asks the bin flag or is named with its reason`() {
+        val q = queries(dao())
+        val unnamed = q.filter { (name, sql) ->
+            readsCheques.containsMatchIn(sql) && Regex("""^\s*(SELECT|WITH)\b""", RegexOption.IGNORE_CASE).containsMatchIn(sql) &&
+                !binClause.containsMatchIn(sql) && !ticketBin.containsMatchIn(sql) && name !in chequeExempt
+        }.keys
+        assertEquals("queries over cheques that neither ask the bin flag nor are named in the exemptions", emptySet<String>(), unnamed)
+        assertEquals(emptySet<String>(), chequeFigures.toSet() intersect chequeExempt.keys)
+        assertEquals("exemptions with no such query", emptySet<String>(), chequeExempt.keys - q.keys)
+    }
+
+    @Test fun `the bell, the notices and Hudhud read the pending cheques by the one counted query`() {
+        val rel = "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data"
+        val dir = generateSequence(File(".").absoluteFile) { it.parentFile }.map { File(it, rel) }.first { it.isDirectory }
+        for (file in listOf("LedgerAlerts.kt", "Automations.kt", "CashFlow.kt", "AnswerFacts.kt")) {
+            val src = File(dir, file).readText()
+            assertTrue("$file reads the pending cheques by pendingChequesOnce", src.contains("dao.pendingChequesOnce()"))
+            assertTrue("$file sums cheques off the backup's whole table", !Regex("""allChequesForBackup\(\)[^\n]*\.(sumOf|count)\b""").containsMatchIn(src))
+        }
+    }
 }

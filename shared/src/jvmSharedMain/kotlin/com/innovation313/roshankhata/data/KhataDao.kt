@@ -2932,10 +2932,18 @@ interface KhataDao {
     @Query("SELECT COALESCE(SUM(amount), 0) FROM cashbook WHERE isDeleted = 0 AND isIncome = 0")
     suspend fun cashExpenseOnce(): Double
 
+    /**
+     * The pending cheques a figure counts: Hudhud's cheques card, the bell, the 9:00 cheque notice, the daily notice and the
+     * cash-flow page. A customer in the recycle bin keeps his cheques as live rows (binning him bins his khata entries only),
+     * so his are left out here as the Cheques screen and the Home chip leave them out (14 Dec 2026, BC-1051: Imran 1,500.50
+     * and Bilal 2,500.25 pending, Bilal binned, read 2 cheques 4,000.75 here against 1 cheque 1,500.50 on the screen). The
+     * clause is the NULL-safe one (BC-1042): a row with no partyId is never dropped by the bin rule.
+     */
     @Query(
         """
         SELECT * FROM cheques
         WHERE isDeleted = 0 AND status = ${ChequeStatus.PENDING}
+          AND (partyId IS NULL OR partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
         ORDER BY dueDate ASC
         """
     )

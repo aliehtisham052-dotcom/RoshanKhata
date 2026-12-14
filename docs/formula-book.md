@@ -704,11 +704,11 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Function: `data/KhataDao.kt::pendingChequesOnce`, `data/AnswerFacts.kt::cheques`
 - Reads: cheques(status,isReceived,amount,dueDate,isDeleted)
 - Window: all pending cheques, no window; due = dueDate before the end of today (calendar day)
-- Left out: cleared, bounced, cancelled; binned cheques. NOT left out: a pending cheque of a customer in the recycle bin, which the Cheques screen (observeCheques) hides (OPEN FAULT BC-1051)
+- Left out: cleared, bounced, cancelled; binned cheques; a binned customer's cheques, as the Cheques screen (BC-1051, fixed 14 Dec 2026: the NULL-safe bin clause, so a row with no party is never dropped)
 - Rounding: none; sums of the amounts as stored
 - Gate: count for every role; the two sums behind REPORTS
 - Shown on: Hudhud cheques card (AnswerFacts.kt cheques); Cheques screen pending tab: app ChequesActivity.kt, desktop ChequesPane.kt (both by observeCheques)
-- Confidence: VERIFIED 14 Dec 2026 (figure test); the bin difference is open, BC-1051
+- Confidence: VERIFIED 14 Dec 2026 (figure test, a binned customer's cheque included: BC-1051)
 
 ### F71 Cheques by state: bounced, cleared, a party's cheques by status
 - Function: `data/KhataDao.kt::observeCheques`, `data/AnswerFacts.kt::chequesIn`, `data/AnswerRecordFacts.kt::cheques`, `data/AnswerRecordFacts.kt::chequeRows`
