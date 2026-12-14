@@ -337,8 +337,9 @@ CASHBOOK	ur|sd|fa|ar	کیش بک | کیشبک | دفتر النقد | سجل ا�
 CASHBOOK	hi	कैशबुक | कैश बुक	
 CASHBOOK	bn	ক্যাশবুক | ক্যাশ বুক	
 RETURN	en|ur-Latn|in	wapsi | wapasi | return | returns | returned | retur	
+RETURN	ur	واپسیاں	
 RETURN	ur|sd|fa|ar	واپسی | مرتجع | مرتجعات | المرتجعات | مرجوعی | برگشتی | واپسي	
-RETURN	hi	वापसी	
+RETURN	hi	वापसी | वापसियां | वापसियाँ	
 RETURN	bn	ফেরত	
 HAPPENED	en|ur-Latn|in	hua | hui | hue | hoa | huwa | happened | happen | going on | terjadi	
 HAPPENED	ur	ہوا | ہوئی | ہوئے	
