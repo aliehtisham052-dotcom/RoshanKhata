@@ -4988,6 +4988,7 @@
     <string name="hudhud_t_last_order">آخر أمر شراء</string>
     <string name="hudhud_t_last_invoice">آخر فاتورة</string>
     <string name="hudhud_invoice_name_shared">يوجد أكثر من عميل بهذا الاسم، والفاتورة تحفظ الاسم فقط، لذلك لا أستطيع الجزم بأي فاتورة تخص هذا العميل. جميعها في شاشة الفواتير.</string>
+    <string name="hudhud_invoice_phone_other">الفواتير بهذا الاسم مطبوع عليها رقم هاتف غير رقم هذا العميل، لذلك لا أستطيع الجزم بأنها له. كلها موجودة في شاشة الفواتير.</string>
     <string name="hudhud_l_last_in">آخر توريد</string>
     <string name="hudhud_rates_none">لا توجد فاتورة مورّد بسعر لهذا الصنف بعد.</string>
     <string name="hudhud_l_cheapest">الأرخص</string>

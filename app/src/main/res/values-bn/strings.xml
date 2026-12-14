@@ -4739,6 +4739,7 @@
     <string name="hudhud_t_last_order">সর্বশেষ ক্রয় অর্ডার</string>
     <string name="hudhud_t_last_invoice">সর্বশেষ ইনভয়েস</string>
     <string name="hudhud_invoice_name_shared">এই নামে একাধিক গ্রাহক আছেন, আর ইনভয়েসে শুধু নাম লেখা থাকে, তাই কোন ইনভয়েসটি এই গ্রাহকের তা নিশ্চিত করে বলতে পারছি না। ইনভয়েস স্ক্রিনে সব আছে।</string>
+    <string name="hudhud_invoice_phone_other">এই নামের ইনভয়েসে এই গ্রাহকের নম্বরের বদলে অন্য একটি ফোন নম্বর ছাপা আছে, তাই আমি নিশ্চিত বলতে পারছি না যে এগুলো তাঁর। সবগুলো ইনভয়েস স্ক্রিনে আছে।</string>
     <string name="hudhud_l_last_in">শেষ এসেছে</string>
     <string name="hudhud_rates_none">এখনো কোনো সরবরাহকারীর বিলে এই আইটেমের দর নেই।</string>
     <string name="hudhud_l_cheapest">সবচেয়ে সস্তা</string>

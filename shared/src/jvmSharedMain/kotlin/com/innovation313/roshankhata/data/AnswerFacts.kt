@@ -2204,6 +2204,11 @@ object AnswerFacts {
         if (invoices.isEmpty() && byName.isNotEmpty() && twins.isNotEmpty())
             return AnswerCard(Mood.CARE, label = label + " · " + chosen.single().name,
                 lines = listOf(c.getString(W.hudhud_invoice_name_shared)), open = ScreenId.INVOICES)
+        // Every paper on his name prints another phone (the review of 14 Dec, M-2): he may have changed his number or it was mistyped,
+        // so the card says it cannot tell, never "none yet" while his invoices may be there.
+        if (invoices.isEmpty() && byName.isNotEmpty() && chosen.size == 1)
+            return AnswerCard(Mood.CARE, label = label + " · " + chosen.single().name,
+                lines = listOf(c.getString(W.hudhud_invoice_phone_other)), open = ScreenId.INVOICES)
         val inv = invoices.firstOrNull()
             ?: return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_none_yet)), open = ScreenId.INVOICES)
         val lines = dao.invoiceItems(inv.id).filter { !it.isDeleted }

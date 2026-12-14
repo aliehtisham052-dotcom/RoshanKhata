@@ -2336,7 +2336,10 @@ object Hudhud {
             }
             // A new doer starts the next clause only once the earlier figure has its verb ("…diya usne 300 diye"); before it, the doer is
             // the earlier figure's own ("300 ka maal usne liya, 500 diye").
-            val verbBefore = ownVerb(raw.subList(0, k).joinToString(" "))
+            // An asking is an earlier figure's verb too (the second review, C-3): "Kamran ne 1000 mange maine 500 diye" — "maine" starts
+            // the 500's clause, never carrying Kamran's "ne" onto the shop's own giving.
+            val before = raw.subList(0, k).joinToString(" ")
+            val verbBefore = ownVerb(before) || VoiceQuestion.requestOnly(before)
             if (!verbBefore) continue
             if (w in DOER_WORDS) return k
             val next = raw.getOrNull(k + 1)?.let { norm(it) }
@@ -7996,7 +7999,7 @@ object Hudhud {
      * names nobody takes the doer of the half before it ([carriedDoer]). Nothing is merged: each amount stays its own entry, shown one
      * at a time and written only by the owner's tap ([AnswerBook]'s entries card).
      */
-    private fun twoEntries(heard: String, names: List<Name>, goods: List<Name>, language: String?): Ask.Entries? {
+    private fun twoEntries(heard: String, names: List<Name>, goods: List<Name>, language: String?): Ask? {
         val raw = heard.trim().split(SPACE_RUN)
         if (raw.size < 4) return null
         val whole = entryDayOf(heard, names, goods)
@@ -8004,6 +8007,9 @@ object Hudhud {
             if (leftEnd < 2 || raw.size - rightStart < 2) continue
             var left = raw.subList(0, leftEnd).joinToString(" ").trimEnd(*CUT_MARKS)
             var right = raw.subList(rightStart, raw.size).joinToString(" ")
+            // Which half only asks for money, read before any verb or doer is lent across (C-3: "Tahir ne 500 maange aur Kamran ne 300
+            // diye" lent "diye" to Tahir's half and drafted his asking as a payment).
+            val asked = listOf(left, right).map { VoiceQuestion.requestOnly(it) }
             // One thing is borrowed at most, and only by a half that has the other: a half with no name of its own carries the doer only
             // when it says its own verb; a half with no verb borrows one only when it names its own man ("Ali Raza ko 500 diye, 300 kal"
             // is no second entry: "300 kal" has neither, and may be a promise).
@@ -8033,13 +8039,17 @@ object Hudhud {
                 // so — BC-113, BC-321, BC-322 — and a half of its own is refused here, 4 Dec 2026.)
                 // A half of goods with a count and no price (BC-808: "Ali ko 1 bori di aur Bashir ko 2 bori di") is its own entry with no
                 // amount, never folded into one man's entry with both halves' goods.
-                if (given == null || VoiceQuestion.saysFuture(half) || VoiceQuestion.moneyNotMoved(half) || VoiceQuestion.saysCondition(half)) null
+                if (given == null || VoiceQuestion.saysFuture(half) || VoiceQuestion.moneyNotMoved(half) || VoiceQuestion.saysCondition(half) ||
+                    VoiceQuestion.requestOnly(half)) null
                 else if (e.amount == null) unpricedGoods(half, names, goods, e.isGiven)?.let { u -> u.copy(day = u.day ?: whole) }
                 else if (amount == null || amount <= 0.0) null
                 else VoiceEntry.nameWords(half, names.map { it.name }).let { w ->
                     Ask.Entry(amount, given, partiesOf(names, w, half), w, entryDayOf(half, names, goods) ?: whole, goods = goodsSaid(half, goods))
                 }
             }
+            // A half that only asks for money (the second review of 14 Dec, C-3: "Tahir ne 500 maange aur Kamran ne 300 diye") is no entry;
+            // the other half, a move of its own, stands alone.
+            if (asked.count { it } == 1) entries[asked.indexOf(false)]?.let { return it }
             if (entries.any { it == null }) continue
             val made = entries.filterNotNull()
             // A half that names nobody ("and he paid 300", "সে 300 টাকা দিল") is the man the other half names (BC-899).

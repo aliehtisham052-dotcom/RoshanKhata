@@ -4904,6 +4904,7 @@
     <string name="hudhud_t_last_order">Last purchase order</string>
     <string name="hudhud_t_last_invoice">Last invoice</string>
     <string name="hudhud_invoice_name_shared">More than one customer has this name, and an invoice keeps only the name it was written to, so I can\'t tell for sure which invoice is this customer\'s. The Invoices screen lists them all.</string>
+    <string name="hudhud_invoice_phone_other">Invoices on this name print a different phone number from this customer\'s, so I can\'t be sure they are his. All of them are on the Invoices screen.</string>
     <string name="hudhud_l_last_in">Last came in</string>
     <string name="hudhud_rates_none">No supplier bill has a rate for this item yet.</string>
     <string name="hudhud_l_cheapest">Cheapest</string>

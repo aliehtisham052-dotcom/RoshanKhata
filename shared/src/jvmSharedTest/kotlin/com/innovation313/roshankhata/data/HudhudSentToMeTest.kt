@@ -90,6 +90,46 @@ class HudhudSentToMeTest {
         }
     }
 
+    // The second review (14 Dec, C-1): the shop asked and the man paid is the shop GETTING — the first BC-940 rule flipped all of these.
+    @Test fun `the shop asked and the man paid is the shop getting`() = holds(listOf(
+        "Kamran ne 500 diye jo maine mange the" to got(500.0, 1), "Kamran ne 500 diye maine mange the" to got(500.0, 1),
+        "Kamran ne wo 500 de diye jo maine mange the" to got(500.0, 1), "maine Kamran se 500 mange usne de diye" to got(500.0, 1),
+        "maine 500 mange Kamran ne de diye" to got(500.0, 1), "maine mange to Kamran ne 500 diye" to got(500.0, 1),
+        "humne mange to Kamran ne 500 diye" to got(500.0, 1), "maine apne 500 mange to Kamran ne de diye" to got(500.0, 1),
+        "maine Kamran se paise mange the usne 500 diye" to got(500.0, 1)
+    ))
+
+    @Test fun `the man asked and the shop gave is never the shop getting`() {
+        for (s in listOf("Kamran ne 1000 mange maine 500 diye", "Kamran ne 1000 mange the maine 500 diye", "Kamran ne 1000 mange, maine 500 diye",
+                "Kamran ko 500 chahiye the, maine diye", "Kamran ko 500 chahiye the maine de diye", "Tahir ne 500 maange to maine de diye")) {
+            val d = drafts(read(s))
+            assertTrue("[$s] $d", d.none { !it.second })
+        }
+    }
+
+    // C-3: a clause that only asks is never drafted; the clause beside it may stand alone or be left for the owner to type (no wrong money).
+    @Test fun `a request beside a real entry never drafts the request`() {
+        for ((s, ok) in listOf("Tahir ne 500 maange aur Kamran ne 300 diye" to got(300.0, 1), "Kamran ne 300 diye aur Tahir ne 500 maange" to got(300.0, 1),
+                "Kamran ko 300 diye aur Tahir ko 500 chahiye" to gave(300.0, 1))) {
+            val d = drafts(read(s))
+            assertTrue("[$s] $d", d.isEmpty() || d == listOf(ok))
+        }
+    }
+
+    // H-1: "not received" about goods, a receipt, the rest or money back leaves the payment a payment.
+    @Test fun `something else not received keeps the payment`() = holds(listOf(
+        "Kamran ne 500 diye, maal nahi mila" to got(500.0, 1), "Kamran paid 500 but goods not received" to got(500.0, 1),
+        "Kamran paid 500, receipt not received" to got(500.0, 1), "Kamran ne 500 diye, baqi abhi tak nahi aaye" to got(500.0, 1),
+        "Kamran ne 500 diye baqi nahi mile" to got(500.0, 1), "Kamran ko 500 diye, wapas nahi mile" to gave(500.0, 1)
+    ))
+
+    // H-2: money sent FOR a bill is money.
+    @Test fun `money sent for a bill is money`() = holds(listOf(
+        "Kamran ne bill ke 500 bhej diye" to got(500.0, 1), "Kamran ne pichle bill ke 2000 bhej diye" to got(2000.0, 1),
+        "Kamran ne 500 bheje aur receipt bhi bheji" to got(500.0, 1), "Kamran ko 500 bheje bill ke" to gave(500.0, 1),
+        "I sent Kamran 500 for the bill" to gave(500.0, 1), "I sent 500 to Kamran for his bill" to gave(500.0, 1)
+    ))
+
     @Test fun `the shipped model is loaded`() {
         assertEquals(true, HudhudModelTest.shippedModel() != null)
     }

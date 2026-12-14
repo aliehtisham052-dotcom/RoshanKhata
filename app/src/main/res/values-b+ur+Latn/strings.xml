@@ -4691,6 +4691,7 @@
     <string name="hudhud_t_last_order">Aakhri purchase order</string>
     <string name="hudhud_t_last_invoice">Aakhri invoice</string>
     <string name="hudhud_invoice_name_shared">Is naam ke ek se zyada customer hain, aur invoice par sirf naam likha hota hai, is liye main pakka nahi keh sakta ke kaun si invoice is customer ki hai. Invoices wali screen par sab maujood hain.</string>
+    <string name="hudhud_invoice_phone_other">Is naam ki invoices par is customer ke number ke bajaye koi aur phone number likha hai, is liye main pakka nahi keh sakta ke yeh is ki hain. Invoices wali screen par sab maujood hain.</string>
     <string name="hudhud_l_last_in">Aakhri baar aaya</string>
     <string name="hudhud_rates_none">Abhi tak kisi supplier bill mein is item ka rate nahi.</string>
     <string name="hudhud_l_cheapest">Sab se sasta</string>

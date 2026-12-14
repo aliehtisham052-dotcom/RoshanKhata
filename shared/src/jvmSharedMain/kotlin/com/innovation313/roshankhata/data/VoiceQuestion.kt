@@ -771,11 +771,18 @@ object VoiceQuestion {
      * paid", "shayad", "शायद"), denial or debt there is no entry. A sentence with no digits is read whole, as before.
      */
     fun promiseOnly(heard: String): Boolean {
-        if (saysNotReceived(heard)) return true
+        if (notReceivedSending(heard)) return true
         val clauses = moneyClauses(heard)
         val withFigure = clauses.filter { c -> c.any { it.isDigit() } }
         if (withFigure.isEmpty()) return notAMove(heard)
-        if (withFigure.all { notAMove(it) }) return true
+        if (withFigure.all { notAMove(it) }) {
+            // Asked, then handed over in a clause of its own (the second review of 14 Dec, M-1): "Kamran ko 500 chahiye the, maine diye",
+            // "Kamran demanded 500 and I paid". Only a request, and only a later figure-less clause that moves money and says nothing
+            // of its own against it.
+            val fulfilled = withFigure.all { requestOnly(it) && !saysFuture(it) && !moneyNotMoved(it) && !saysCondition(it) } &&
+                clauses.any { c -> c.none { it.isDigit() } && movesMoney(c) && !notAMove(c) }
+            if (!fulfilled) return true
+        }
         // A figure whose own clause has no verb of money moving, beside a clause that promises, denies, guesses or puts a condition
         // (10 Dec 2026, BC-929, the round-5c review): "Zubair ka 1000 hai, wo nahi dega", "Noman has 1500 due, will pay tomorrow",
         // "Waqas ke 700, abhi nahi diye", "ज़ुबैर का 1000 है, वो नहीं देगा", "زبیر کا 1000 ہے، وہ نہیں دے گا". The figure is a balance and
@@ -911,6 +918,27 @@ object VoiceQuestion {
      * "he says he transferred 500, not received", "500 bheje par nahi mile". Read over the whole sentence by [promiseOnly]: the claim of
      * a sending is no entry while the shop says it never came.
      */
+    /**
+     * A claimed sending the shop says never arrived ([promiseOnly]; narrowed by the second review of 14 Dec, H-1): the sentence sends
+     * or claims ("sent", "transferred", "bheje", "says he paid") and says not received, with no other thing that did not come (goods,
+     * a receipt, the rest, money back): "Kamran ne 500 diye, maal nahi mila" is still his payment.
+     */
+    internal fun notReceivedSending(heard: String): Boolean {
+        if (!saysNotReceived(heard)) return false
+        val w = normalise(Digits.toLatin(heard)).split(' ')
+        return w.any { it in SEND_WORDS || it in CLAIM_WORDS } && w.none { it in NOT_RECEIVED_OTHER }
+    }
+
+    private val CLAIM_WORDS: Set<String> by lazy {
+        listOf("says", "said", "claims", "claimed", "keh", "kehta", "kehtay", "kaha", "کہتا", "کہا", "कहता", "कहा").map { normalise(it) }.toSet()
+    }
+
+    private val NOT_RECEIVED_OTHER: Set<String> by lazy {
+        listOf("maal", "mal", "saman", "samaan", "goods", "stock", "receipt", "raseed", "rasid", "baqi", "baaki", "baki", "rest", "remaining",
+            "wapas", "back", "cheque", "check", "order", "delivery", "parcel", "مال", "سامان", "رسید", "باقی", "واپس", "माल", "सामान",
+            "रसीद", "बाकी", "बाक़ी", "वापस").map { normalise(it) }.toSet()
+    }
+
     fun saysNotReceived(heard: String): Boolean {
         val t = normalise(Digits.toLatin(heard))
         return t.isNotEmpty() && saysAny(t, NOT_RECEIVED_PHRASES)
@@ -928,8 +956,22 @@ object VoiceQuestion {
      */
     internal fun sentADocument(clause: String): Boolean {
         val w = normalise(Digits.toLatin(clause)).split(' ')
-        return w.any { it in SEND_WORDS } && w.any { it in DOCUMENT_WORDS }
+        // Only with the figure in the same clause (the paper's figure), and only when the paper is what was sent, not what money was
+        // sent FOR (the second review, H-2): "bill ke 500 bheje", "500 bheje bill ke", "500 for the bill" are money.
+        if (w.none { t -> t.any { it.isDigit() } } || w.none { it in SEND_WORDS }) return false
+        return w.indices.any { j ->
+            w[j] in DOCUMENT_WORDS && w.getOrNull(j + 1) !in FOR_A_PAPER_AFTER &&
+                (maxOf(0, j - 3) until j).none { k -> w[k] in FOR_A_PAPER_BEFORE }
+        }
     }
+
+    /** "bill ke 500", "bill ka", "invoice wale": the figure is paid against the paper. */
+    private val FOR_A_PAPER_AFTER: Set<String> by lazy {
+        listOf("ke", "ka", "wale", "walay", "wali", "کے", "کا", "والے", "के", "का", "वाले").map { normalise(it) }.toSet()
+    }
+
+    /** "for the bill", "against invoice", "for his bill". */
+    private val FOR_A_PAPER_BEFORE: Set<String> by lazy { setOf("for", "against", "towards", "untuk") }
 
     private val SEND_WORDS: Set<String> by lazy {
         listOf("sent", "send", "sends", "sending", "transferred", "bheja", "bheji", "bheje", "bhej", "bhejo", "share", "shared", "بھیجا",

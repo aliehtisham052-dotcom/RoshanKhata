@@ -47,4 +47,13 @@ class HudhudPaperOwnerTest {
     @Test fun `names compare trimmed and in one case`() {
         assertEquals(HudhudPaperOwner.nameKey("Twin Ali Raza"), HudhudPaperOwner.nameKey("  twin ali raza "))
     }
+
+    @Test fun `a paper is provably not his only when both phones are whole and differ`() {
+        assertEquals(true, HudhudPaperOwner.provablyNotHis("0300-1112223", "0321 4445556"))
+        assertEquals(false, HudhudPaperOwner.provablyNotHis("+92 300 1112223", "03001112223"))
+        assertEquals(false, HudhudPaperOwner.provablyNotHis(null, "03001112223"))
+        assertEquals(false, HudhudPaperOwner.provablyNotHis("03001112223", null))
+        assertEquals(false, HudhudPaperOwner.provablyNotHis("123", "03001112223"))
+        assertEquals(false, HudhudPaperOwner.provablyNotHis("", ""))
+    }
 }
