@@ -260,7 +260,7 @@ class HudhudAliasTest {
         assertTrue(add("Pappu", one, target = 2L).second is AliasBook.Result.Clash)
         // Full: the next is refused, nothing is dropped.
         var full: List<Alias> = emptyList()
-        for (i in 0 until AliasBook.MAX_ALIASES) full = added(AliasBook.add(full, AliasKind.PARTY, 1L, "laqab " + letters(i), T0 + i, book, goods) { _, _ -> SAFE })
+        for (i in 0 until AliasBook.MAX_ALIASES) full = added(AliasBook.add(full, AliasKind.PARTY, 1L, "laqab" + letters(i), T0 + i, book, goods) { _, _ -> SAFE })
         assertEquals(AliasBook.MAX_ALIASES, full.size)
         val (same, r) = add("Pappu", full)
         assertEquals(AliasBook.Result.Full, r); assertTrue(same === full)
@@ -310,7 +310,8 @@ class HudhudAliasTest {
         // A backup's text comes back as it went.
         val copy = requireNotNull(store.backupText())
         val other = AliasStore(Memory())
-        assertTrue(other.restoreFrom(copy)); assertEquals(store.all(), other.all())
+        // BC-1062: every word of it comes back to be asked again, never confirmed.
+        assertTrue(other.restoreFrom(copy)); assertEquals(store.all().map { it.copy(confirmed = false) }, other.all())
         // Clear all: nothing is kept, nothing is used.
         assertTrue(store.clearAll())
         assertTrue(store.all().isEmpty()); assertEquals("", disk.text)

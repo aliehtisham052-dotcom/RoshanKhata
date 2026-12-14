@@ -23,6 +23,9 @@ object HudhudAliasGate {
     fun check(said: String, kind: AliasKind, full: Boolean = true): Verdict {
         val norm = AliasBook.normalise(said)
         if (norm.isEmpty()) return Verdict(false, 0, 0, null)
+        // BC-1061: a word of the language is never read as a man at all ([HudhudAlias.resolve] refuses it at every use), so the rows
+        // could not show its harm any more; the gate says its no outright, with the word as the example.
+        if (AliasBook.plainWords(norm)) return Verdict(false, 0, 1, norm)
         val target = if (kind == AliasKind.PARTY) HudhudGolden.SPARE_PARTY else HudhudGolden.SPARE_GOODS
         val alias = Alias(1L, kind, target.id, norm, norm, target.name, 0L, 0L, 0L, true)
         val aliases = listOf(alias)
@@ -58,6 +61,80 @@ object HudhudAliasGate {
             sound = true
         }
         return check(said, kind, full = false)
+    }
+
+    /**
+     * BC-1061 (14 Dec 2026, the independent review's C1): the golden rows only catch a word they happen to say. "bank", "khad",
+     * "qarz", "kul udhaar", "kal ka" are said by none of them and passed, and then turned "bank mein kitna hai" or "kul udhaar kitna
+     * hai" into one customer's balance. So the word is first read ALONE, in a book with nobody and nothing in it, in the frames a
+     * name is said in: whose balance, money given to, money got from (aaye, mile), when he pays, how much (a product: its stock,
+     * its price). A word that
+     * is free to be somebody's reads there as a name nobody holds — "whose?" is asked, the draft has nobody and exactly these words
+     * as its name. A word that MEANS something reads otherwise (the drawer, the shop's total, a product asked for, a day's figure)
+     * and is refused. The frames are in the word's own script. Returns the first frame that read as something, or null.
+     * Asked by [AliasBook.add] before the golden rows, on the words that are not the row's own name.
+     */
+    internal fun means(norm: String, kind: AliasKind): String? {
+        val span = norm.split(' ').filter { it.isNotEmpty() }
+        val all = frames(norm, kind)
+        for ((i, frame) in all.withIndex()) {
+            val read = try {
+                Hudhud.understand(frame, emptyList(), emptyList(), null, emptyList(), null, emptyList())
+            } catch (e: Exception) {
+                return frame
+            }
+            val sure = (read as? Hudhud.Ask.Guessed)?.ask ?: read
+            val rule = if (kind == AliasKind.PARTY) PARTY_RULES[i] else Rule.WHOSE
+            when (rule) {
+                // "<word> ka stock" of a man: refused only when the word is read as goods asked for ("khad ka stock": which
+                // fertiliser?). A nickname is not understood there at all, or falls to the shelf; neither is a meaning.
+                Rule.GOODS -> if (read !is Hudhud.Ask.Guessed && (sure is Hudhud.Ask.NeedGoods || sure is Hudhud.Ask.Goods)) return frame
+                // "X kitna hai" says no only on a reading it is sure of: a nickname with a describing word ("kala seth kitna hai")
+                // is only guessed to be the shop's figure, and such a nickname is kept today; "kul udhaar kitna hai" is the figure.
+                Rule.SURE -> if (read !is Hudhud.Ask.Guessed && !asksWhichOrAddress(sure, read, kind, span, frame)) return frame
+                Rule.WHOSE -> if (!asksWhichOrAddress(sure, read, kind, span, frame)) return frame
+            }
+        }
+        return null
+    }
+
+    /**
+     * The frame's reading asked whose, or took the word for one Hudhud is called by ("dost ka balance", "ustad ka balance", "master ji
+     * ka balance": a friend, a master addressed). An address is no meaning of the ledger, and a kept word never speaks over it
+     * ([HudhudAlias.asksWhich] is false there), so "ustad ko 500 diye" may still name the mechanic the shop calls Ustad.
+     */
+    private fun asksWhichOrAddress(sure: Hudhud.Ask, read: Hudhud.Ask, kind: AliasKind, span: List<String>, frame: String): Boolean {
+        if (kind == AliasKind.PARTY && sure is Hudhud.Ask.Chat && sure.talk == Hudhud.Talk.ADDRESS) return true
+        val owned = frame.split(' ').getOrNull(span.size)?.let { Hudhud.norm(it) in HudhudAlias.OF } == true
+        return HudhudAlias.asksWhich(read, kind, span, owned)
+    }
+
+    private enum class Rule { WHOSE, SURE, GOODS }
+
+    /** By position in each script's party frames: whose balance, given to, came from (aaye, mile), when he pays, how much, his "stock". */
+    private val PARTY_RULES = listOf(Rule.WHOSE, Rule.WHOSE, Rule.WHOSE, Rule.WHOSE, Rule.WHOSE, Rule.SURE, Rule.GOODS)
+
+    /**
+     * The sentences a candidate is read in, in its own script ([means]): a man's, then a product's. The brief of the review's C1:
+     * "X ka balance", "X ko 500 diye", "X se 500 aaye", "X kitna hai", "X ka stock" (and "se 500 mile", "kab dega"; a product's
+     * stock and rate).
+     */
+    internal fun frames(norm: String, kind: AliasKind): List<String> {
+        val c = norm.firstOrNull { it.isLetter() } ?: return emptyList()
+        val block = Character.UnicodeBlock.of(c)
+        val forms = when {
+            block == Character.UnicodeBlock.DEVANAGARI ->
+                if (kind == AliasKind.PARTY) listOf("%s का बैलेंस", "%s को 500 दिए", "%s से 500 आए", "%s से 500 मिले", "%s कब देगा", "%s कितना है", "%s का स्टॉक")
+                else listOf("%s का स्टॉक", "%s का रेट")
+            block == Character.UnicodeBlock.ARABIC || block == Character.UnicodeBlock.ARABIC_PRESENTATION_FORMS_A ||
+                block == Character.UnicodeBlock.ARABIC_PRESENTATION_FORMS_B ->
+                if (kind == AliasKind.PARTY) listOf("%s کا بیلنس", "%s کو 500 دیے", "%s سے 500 آئے", "%s سے 500 ملے", "%s کب دے گا", "%s کتنا ہے", "%s کا اسٹاک")
+                else listOf("%s کا اسٹاک", "%s کا ریٹ")
+            else ->
+                if (kind == AliasKind.PARTY) listOf("%s ka balance", "%s ko 500 diye", "%s se 500 aaye", "%s se 500 mile", "%s kab dega", "%s kitna hai", "%s ka stock")
+                else listOf("%s ka stock", "%s ka rate")
+        }
+        return forms.map { it.replace("%s", norm) }
     }
 
     /** The golden set read with no alias: the rows that do not read as kept (none on a sound engine with its model loaded). */

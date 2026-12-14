@@ -37,7 +37,8 @@ class HudhudAliasGateTest {
             val v = HudhudAliasGate.check(w, AliasKind.PARTY)
             assertFalse("$w was let in: $v", v.safe)
             assertTrue(w, v.changed > 0 && v.example != null)
-            assertEquals(w, HudhudGolden.rows.size, v.checked)
+            // Since BC-1061 a word of the language is refused before a row is read (no reading can show it: it never names a man).
+            assertTrue(w, v.checked == HudhudGolden.rows.size || (v.checked == 0 && AliasBook.plainWords(AliasBook.normalise(w))))
         }
         for (w in listOf("bori", "wali bori", "maal", "stock", "rate")) assertFalse(w, HudhudAliasGate.check(w, AliasKind.GOODS).safe)
     }
@@ -61,7 +62,8 @@ class HudhudAliasGateTest {
 
     @Test fun `the gate's no keeps the word out of the list`() {
         val (list, r) = AliasBook.add(emptyList(), AliasKind.PARTY, 1L, "ek aadmi", 1L, HudhudGolden.names, HudhudGolden.goods)
-        assertTrue(r.toString(), r is AliasBook.Result.Harmful); assertTrue(list.isEmpty())
+        // Refused before the golden rows are read since BC-1061 (a phrase of the language's own words), or by them.
+        assertTrue(r.toString(), r is AliasBook.Result.Harmful || r is AliasBook.Result.OrdinaryWord); assertTrue(list.isEmpty())
         val (kept, ok) = AliasBook.add(emptyList(), AliasKind.PARTY, 1L, "Pappu", 1L, HudhudGolden.names, HudhudGolden.goods)
         assertTrue(ok.toString(), ok is AliasBook.Result.Added); assertEquals(1, kept.size)
     }

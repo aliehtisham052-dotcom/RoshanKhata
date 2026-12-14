@@ -538,10 +538,14 @@ object Backup {
         val notebook = if (ViewerMode.isOn(context)) null else data.hudhudNotebook
         // The shop's confirmed words (plan section 15.5) ride the same way, and a helper's phone keeps none either.
         val aliases = if (ViewerMode.isOn(context)) null else data.hudhudAliases
-        val writeProfile: (suspend () -> Unit)? = if (profile != null || notebook != null || aliases != null) {
+        // BC-1062: a copy that carried no list of its own (an older copy, the computer's, a helper's) still replaced the book under
+        // the phone's list, so every kept word is asked again before it names anybody (never on a helper's phone, which keeps none).
+        val askAliasesAgain = aliases == null && !ViewerMode.isOn(context)
+        val writeProfile: (suspend () -> Unit)? = if (profile != null || notebook != null || aliases != null || askAliasesAgain) {
             suspend {
                 if (notebook != null) NotebookStore.restoreFrom(context, notebook)
                 if (aliases != null) AliasPrefs.restoreFrom(context, aliases)
+                if (askAliasesAgain) AliasPrefs.unconfirmAll(context)
                 if (profile != null) restoreBusinessProfile(context, profile)
             }
         } else null

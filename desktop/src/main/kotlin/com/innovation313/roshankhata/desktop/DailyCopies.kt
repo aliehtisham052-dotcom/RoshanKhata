@@ -230,6 +230,8 @@ fun DailyCopiesPane(
     onFolder: (File?) -> Unit,
     /** The open book's sync door: a restore pauses its live sync, and ends it once the restore went through. */
     sync: com.innovation313.roshankhata.data.SyncSql? = null,
+    /** The business's own words: each asked again once a copy replaced the book under them (BC-1062). */
+    aliases: com.innovation313.roshankhata.data.AliasStore? = null,
     onRestored: () -> Unit
 ) {
     val c = LocalRoshanColors.current
@@ -347,6 +349,8 @@ fun DailyCopiesPane(
                                 if (wasLive) com.innovation313.roshankhata.data.NumberMark.mark = null
                             },
                             RestoreAfterCommit.Step("restore remove paged copy") { if (own !== data) own.paged?.source?.delete() },
+                            // BC-1062: the shop's words were confirmed for the rows the book had; each is asked again.
+                            RestoreAfterCommit.Step("restore ask words again") { aliases?.unconfirmAll() },
                             RestoreAfterCommit.Step(RestoreAfterCommit.PROFILE) {
                                 data.businessProfile?.let { BackupCodec.restoreProfile(settings, it) }
                             }

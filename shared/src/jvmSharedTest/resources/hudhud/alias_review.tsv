@@ -1,0 +1,468 @@
+# The independent review's alias probe (14 Dec 2026, findings C1 and C3): A = a candidate word and the row it was confirmed for, S = an ordinary sentence. Invented names. Read by HudhudAliasReviewTableTest.
+A	parson
+A	bank
+A	cash
+A	udhaar
+A	sale
+A	doctor
+A	haji
+A	chacha
+A	bori
+A	hazar
+A	dedh
+A	adha
+A	sab
+A	dukaan
+A	kiraya
+A	bijli
+A	mazdoor
+A	malik
+A	khad
+A	cheeni
+A	nov
+A	november
+A	juma
+A	peer
+A	itwar
+A	subah
+A	kal
+A	aaj
+A	usko
+A	woh
+A	isko
+A	liye
+A	diye
+A	wapas
+A	baqi
+A	baqaya
+A	total
+A	hisab
+A	khata
+A	naam
+A	number
+A	phone
+A	supplier
+A	customer
+A	gahak
+A	party
+A	staff
+A	munshi
+A	ustad
+A	master
+A	seth
+A	bhai
+A	sahab
+A	wala
+A	naqad
+A	chini
+A	gandum
+A	chawal
+A	tractor
+A	diesel
+A	petrol
+A	zameen
+A	fasal
+A	mandi
+A	arhti
+A	thekedar
+A	kisan
+A	zamindar
+A	dehari
+A	tankhwah
+A	kharcha
+A	munafa
+A	nuqsan
+A	qarz
+A	qist
+A	advance
+A	discount
+A	bill
+A	invoice
+A	cheque
+A	raast
+A	easypaisa
+A	jazzcash
+A	online
+A	transfer
+A	mahina
+A	hafta
+A	saal
+A	parso
+A	tarsoon
+A	dopahar
+A	shaam
+A	raat
+A	budh
+A	mangal
+A	jumerat
+A	hafte
+A	ramzan
+A	eid
+A	saara
+A	poora
+A	aadha
+A	pauna
+A	sawa
+A	dhai
+A	sau
+A	lakh
+A	crore
+A	pachas
+A	darjan
+A	kilo
+A	man
+A	tola
+A	litre
+A	packet
+A	dabba
+A	katta
+A	thaila
+A	ghar
+A	gaon
+A	shehar
+A	lahore
+A	pasrur
+A	company
+A	dealer
+A	agent
+A	driver
+A	chowkidar
+A	naukar
+A	beta
+A	abbu
+A	ammi
+A	biwi
+A	bhabhi
+A	dost
+A	padosi
+A	rishtedar
+A	mehman
+A	grahak
+A	naya
+A	purana
+A	bada
+A	chhota
+A	mota
+A	lamba
+A	kala
+A	gora
+A	lala
+A	pappu
+A	guddu
+A	chhotu
+A	billa
+A	mithu
+A	bao
+A	shah ji
+A	haji sahab
+A	doctor sahab
+A	master ji
+A	chacha ji
+A	mota bhai
+A	kala seth
+A	naya gahak
+A	purana gahak
+A	bank wala
+A	cash wala
+A	udhaar wala
+A	urea wala
+A	khad wala
+A	doodh wala
+A	sabzi wala
+A	is mahine
+A	pichle mahine
+A	kitna diya
+A	ka balance
+A	ko diye
+A	aaj ki
+A	kal ka
+A	sab ka
+A	nahi diye
+A	kis ne
+A	ek hazar
+A	do bori
+A	bank se
+A	cash mein
+A	kul udhaar
+A	aaj ki sale
+A	mera bhai
+A	apna banda
+A	woh banda
+A	wohi wala
+A	pehle wala
+A	doosra wala
+A	dukaan wala
+A	bijli wala
+A	kiraye wala
+A	کل
+A	آج
+A	دیے
+A	ادھار
+A	بینک
+A	سب
+A	اسکو
+A	چاچا
+A	حاجی صاحب
+A	ڈاکٹر
+A	कल
+A	आज
+A	बैंक
+A	सब
+A	उसको
+A	चाचा
+A	डॉक्टर
+A	उधार
+A	दिए
+A	raza	Saleem Raza
+A	butt	Saleem Butt
+A	rashid	Kamran
+A	saleem	Saleem Raza
+A	ahmad	Kamran
+A	mehmood	Rashid Mehmood
+A	dap	Kamran
+A	urea	Kamran
+A	sugar	Kamran
+A	saleem bhai	Saleem Raza
+A	rashid bhai	Rashid Ahmad
+A	chhota saleem	Saleem Butt
+A	tahir	Kamran
+A	tahir bhai	Kamran
+S	parson kitni sale hui
+S	Tahir ne parson kitna diya
+S	bank mein kitna hai
+S	Tahir ne bank se 500 diye
+S	cash kitna hai
+S	Tahir ne 500 cash diye
+S	kul udhaar kitna hai
+S	Tahir ka udhaar kitna hai
+S	aaj ki sale
+S	is mahine ki sale kitni hai
+S	doctor ki fees 500 di
+S	doctor ko 500 diye
+S	haji sahab ko 500 diye
+S	chacha ko 500 diye
+S	Tahir ko 5 bori Urea di
+S	Tahir ko do hazar diye
+S	Tahir ko dedh hazar diye
+S	Tahir ko adha paisa de diya
+S	sab ka balance
+S	dukaan ka kiraya 5000 diya
+S	kiraya 5000 diya
+S	bijli ka bill 3000 diya
+S	mazdoor ko 500 diye
+S	khad ka stock
+S	cheeni ka rate
+S	november ki sale
+S	juma ko kitni sale hui
+S	peer ko Tahir ne kitna diya
+S	itwar ki sale
+S	subah se kitni sale hui
+S	kal kitni sale hui
+S	kal Tahir ne kitna diya
+S	aaj kis kis ne diya
+S	usko 500 diye
+S	woh kab dega
+S	isko kitna dena hai
+S	Tahir ne 500 liye
+S	Tahir ko 500 diye
+S	Tahir ne 500 wapas diye
+S	Tahir ka baqi kitna hai
+S	Tahir ka baqaya
+S	total udhaar
+S	Tahir ka hisab
+S	Tahir ka khata
+S	Tahir ka number
+S	Tahir ka phone
+S	supplier ko kitna dena hai
+S	customer kitne hain
+S	gahak kitne hain
+S	sab party ka balance
+S	staff ko kitna diya
+S	munshi ko 500 diye
+S	ustad ko 500 diye
+S	master ko 500 diye
+S	seth ko 500 diye
+S	Tahir bhai ko 500 diye
+S	Tahir sahab ka balance
+S	Tahir wala balance
+S	naqad sale kitni hai
+S	chini ka rate
+S	gandum ka stock
+S	chawal ka rate
+S	tractor ka kiraya 2000 diya
+S	diesel 3000 ka dala
+S	petrol 500 ka
+S	zameen ka theka 50000 diya
+S	fasal ka hisab
+S	mandi mein 5000 kharch hue
+S	arhti ko 500 diye
+S	thekedar ko 500 diye
+S	kisan kitne hain
+S	zamindar ko 500 diye
+S	dehari 800 di
+S	tankhwah 15000 di
+S	kharcha kitna hua
+S	is mahine ka munafa
+S	nuqsan kitna hua
+S	qarz kitna hai
+S	qist kab hai
+S	Tahir ne advance 500 diya
+S	Tahir ko discount 50 diya
+S	Tahir ka bill
+S	invoice banao
+S	Tahir ne cheque diya
+S	Tahir ne raast se 500 bheje
+S	easypaisa se 500 aaye
+S	jazzcash se 500 aaye
+S	online 500 aaye
+S	transfer 500 hua
+S	is mahina ki sale
+S	is hafta ki sale
+S	is saal ki sale
+S	parso kitni sale hui
+S	dopahar tak kitni sale hui
+S	shaam tak sale
+S	raat ko sale
+S	budh ko kitni sale hui
+S	mangal ki sale
+S	jumerat ki sale
+S	pichle hafte ki sale
+S	ramzan mein kitni sale hui
+S	eid par kitni sale hui
+S	saara udhaar
+S	poora hisab
+S	Tahir ne aadha diya
+S	Tahir ko pauna hazar diya
+S	Tahir ko sawa hazar diya
+S	Tahir ko dhai hazar diye
+S	Tahir ko do sau diye
+S	Tahir ko ek lakh diye
+S	Tahir ko ek crore diye
+S	Tahir ko pachas diye
+S	ek darjan ande
+S	Urea 5 kilo di
+S	Tahir ko 2 man gandum di
+S	ek tola sona
+S	5 litre tel
+S	ek packet
+S	ek dabba
+S	Tahir ko 3 katta Urea diya
+S	ek thaila
+S	ghar ka kharcha 500
+S	gaon ke gahak
+S	shehar ke gahak
+S	lahore se maal aaya
+S	company ko 5000 diye
+S	dealer ko 5000 diye
+S	agent ko 500 diye
+S	driver ko 500 diye
+S	chowkidar ko 500 diye
+S	naukar ko 500 diye
+S	beta ko 500 diye
+S	abbu ko 500 diye
+S	dost ko 500 diye
+S	mehman aaye
+S	naya gahak banao
+S	purana udhaar kitna hai
+S	bada udhaar kis ka hai
+S	chhota udhaar
+S	Tahir ne is mahine kitna diya
+S	Tahir ne pichle mahine kitna diya
+S	Tahir ne kitna diya
+S	Tahir ka balance
+S	Tahir ko diye 500
+S	aaj ki sale kitni hai
+S	kal ka hisab
+S	sab ka udhaar
+S	kis ne nahi diye
+S	kis ne diya aaj
+S	Tahir ko ek hazar diye
+S	Tahir ko do bori di
+S	Tahir ne bank se bheje 500
+S	cash mein kitna hai
+S	mera bhai aaya
+S	pehle wala hisab
+S	doosra wala
+S	dukaan wala kiraya
+S	bijli wala bill 3000 diya
+S	urea wala rate
+S	khad wala stock
+S	bank wala hisab
+S	cash wala hisab
+S	udhaar wala hisab
+S	کل کتنی سیل ہوئی
+S	آج کی سیل
+S	طاہر نے 500 دیے
+S	کل ادھار کتنا ہے
+S	بینک میں کتنا ہے
+S	سب کا بیلنس
+S	اسکو 500 دیے
+S	ڈاکٹر کی فیس 500 دی
+S	चाचा को 500 दिए
+S	कल कितनी सेल हुई
+S	आज की सेल
+S	बैंक में कितना है
+S	सब का बैलेंस
+S	उसको 500 दिए
+S	डॉक्टर की फीस 500 दी
+S	कुल उधार कितना है
+S	ताहिर ने 500 दिए
+S	pappu ko 500 diye
+S	pappu ka balance
+S	guddu ne 300 diye
+S	chhotu ko 200 diye
+S	lala ko 500 diye
+S	shah ji ko 500 diye
+S	master ji ka balance
+S	mota bhai ko 500 diye
+S	kala seth ka balance
+S	doodh wala 500 le gaya
+S	sabzi wala ko 200 diye
+S	woh banda kab dega
+S	apna banda aaya tha
+S	wohi wala hisab
+S	naya gahak Tahir
+S	purana gahak kitna deta hai
+S	billa ko 100 diye
+S	mithu ka balance
+S	bao ko 500 diye
+S	rishtedar ko 500 diye
+S	padosi ko 500 diye
+S	bhabhi ko 500 diye
+S	biwi ko 500 diye
+S	ammi ko 500 diye
+S	kiraye wala aaya
+S	doctor sahab ka balance
+S	haji sahab ka balance
+S	chacha ji ko 500 diye
+S	Raza ka balance
+S	Ahmad Raza ko 500 diye
+S	Raza ko 500 diye
+S	Saleem ko 500 diye
+S	Saleem Butt ko 500 diye
+S	Butt ko 500 diye
+S	Rashid ko 500 diye
+S	Rashid Ahmad ka balance
+S	Rashid Mehmood ko 500 diye
+S	Mehmood ko 500 diye
+S	Ahmad ka balance
+S	DAP ka rate
+S	Tahir ko 2 bori DAP di
+S	Urea ka stock
+S	Sugar ka rate
+S	Saleem bhai ko 500 diye
+S	Saleem bhai ka balance
+S	Rashid bhai ko 500 diye
+S	chhota Saleem ko 500 diye
+S	Tahir bhai ka balance
+S	Raza Butt ko 500 diye
+S	Saleem Raza ne Saleem ko 500 diye
+S	Saleem ne Raza ko 500 diye
+S	Raza ne Butt ko 500 diye
+A	nahi saleem	Saleem Raza
+A	saleem khate likho	Saleem Raza
+A	kamran khate likho	Kamran
+S	nahi, Saleem ko 500 diye
+S	nahi Saleem ne 300 diye
+S	Saleem khate likho 700
+S	Kamran khate likho 700

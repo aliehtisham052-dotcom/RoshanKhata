@@ -255,6 +255,8 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val o = BookHealth.open(businesses.dbFile(active), settings, listOfNotNull(dailyDir, outside))
+                // BC-1062: a book rebuilt from a copy may hold other rows under the ids its words were confirmed for: each is asked again.
+                if (o.recoveredFrom != null) DeskAliases.store(businesses, active).unconfirmAll()
                 // An empty book beside one set aside earlier: said once, so no work goes into the wrong one.
                 val empty = o.corruptKept == null && o.setAside.isNotEmpty() && o.db.khataDao().partiesWithBalanceOnce().isEmpty()
                 o to empty
@@ -303,7 +305,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
             LiveDesk.takePending()?.let { (offer, data) ->
                 runCatching {
                     LiveSync.disable(db.syncSql())
-                    restore(data, db, settings, keepAccess = false)
+                    restore(data, db, settings, keepAccess = false, aliases = DeskAliases.store(businesses, active))
                     LiveDesk.join(db, home, file, offer)
                 }.onFailure { e ->
                     // Said, never passed over (22 Oct 2026, the review): the phone waits for a yes that is not coming.
@@ -449,7 +451,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
                         load = { db.khataDao().partiesWithBalanceOnce() },
                         shopName = { settings.businessName() },
                         settings = settings,
-                        restore = { data, keepAccess -> restore(data, db, settings, keepAccess) },
+                        restore = { data, keepAccess -> restore(data, db, settings, keepAccess, DeskAliases.store(businesses, active)) },
                         backup = { file, progress -> backup(file, db, settings, progress) },
                         onLanguage = { tag -> appPrefs.setLanguage(tag); language = tag },
                         theme = theme,
@@ -569,9 +571,14 @@ private suspend fun restore(
     db: com.innovation313.roshankhata.data.KhataDatabase,
     settings: FileShopSettings,
     /** False for a live pairing: the phone's book exactly, its PINs and counter keys too. */
-    keepAccess: Boolean = true
+    keepAccess: Boolean = true,
+    /** The business's own words (plan 15.5): each asked again once the book under them was replaced (BC-1062). */
+    aliases: com.innovation313.roshankhata.data.AliasStore? = null
 ) : Unit = withContext(Dispatchers.IO) {
     BackupCodec.restoreLedger(db.khataDao(), data, keepAccess)
+    // BC-1062 (the review's C2): the ids the shop's words were confirmed for may now be other rows, and the computer keeps its
+    // own list (the copy's is not read here): every word names nobody until the owner says yes to it again. Never throws.
+    aliases?.unconfirmAll()
     val profile = data.businessProfile
     if (profile != null) {
         try {
@@ -1328,7 +1335,7 @@ private fun Book(
                     Section.HELP -> Box(Modifier.fillMaxSize()) { HelpPane(words) { reporting = true } }
                     Section.REGISTER -> Box(Modifier.fillMaxSize()) { RegisterPane(dao, words, rtl, shop, reload, settings) }
                     Section.STOCK -> Box(Modifier.fillMaxSize()) { StockPane(dao, words, rtl, shop, reload, designs = { com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl) }) }
-                    Section.DAILY -> Box(Modifier.fillMaxSize()) { DailyCopiesPane(dao, settings, dailyDir, outsideFolder, outsideDir, onFolder = onBackupFolder, sync = db.syncSql()) { shop = shopName(); reload++ } }
+                    Section.DAILY -> Box(Modifier.fillMaxSize()) { DailyCopiesPane(dao, settings, dailyDir, outsideFolder, outsideDir, onFolder = onBackupFolder, sync = db.syncSql(), aliases = DeskAliases.store(businesses, activeBusiness)) { shop = shopName(); reload++ } }
                     Section.REPORT -> Box(Modifier.fillMaxSize()) { ReportPane(dao, words, rtl, shop, reload, parties, startWindow = reportWindowAsked, onStartedWindow = { reportWindowAsked = null }) }
                     Section.SHOP -> Box(Modifier.fillMaxSize()) { ShopDetailsPane(settings, images) { shop = shopName() } }
                     Section.CARD -> Box(Modifier.fillMaxSize()) { BusinessCardPane(settings, images, home, activeBusiness, words) { shop = shopName() } }

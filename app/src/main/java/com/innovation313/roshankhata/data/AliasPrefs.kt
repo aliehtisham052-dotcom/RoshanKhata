@@ -43,4 +43,7 @@ object AliasPrefs {
 
     /** The open shop's list replaced by a backup's (checked again by [AliasBook.decode]); called by Backup.restore only. */
     fun restoreFrom(context: Context, text: String): Boolean = store(context).restoreFrom(text)
+
+    /** The open shop's words all marked to be asked again (BC-1062): the book was replaced by a copy that carried no list. Never throws. */
+    fun unconfirmAll(context: Context): Boolean = store(context).unconfirmAll()
 }

@@ -115,6 +115,11 @@ ORIGINS = [
      "Review set O, 15 Nov 2026: everyday sentences in nine languages written fresh by Claude Opus as the final reviewer, "
      "none from set D, the owner's lists, photos or check logs (file header; CLAUDE.md 'the Opus review'). OK rows are "
      "held exactly by HudhudReviewOpusSetTest. Names and goods invented."),
+    ("*/src/*/resources/hudhud/alias_review.tsv", "regression", "ur-Latn;ur;hi", "yes", "RS-02",
+     "The independent review's alias probe, 14 Dec 2026 (BC-1061, BC-1063): 231 candidate shop words with the row each was "
+     "confirmed for and the ordinary sentences they were tried in, written by an AI reviewer (a Claude helper session; model "
+     "not recorded), none from the owner's lists, photos or check logs. Read only by HudhudAliasReviewTableTest. Names and "
+     "goods invented."),
     ("*/src/*/resources/hudhud/pages.tsv", "pages", "n/a", "n/a", "RS-03",
      "The help pages Hudhud opens: HudhudBook.PAGES keys with the names of their title and body strings, kept by hand and "
      "held to HudhudBook.PAGES by the catalog check; the words come from the app's own strings.xml in each language "

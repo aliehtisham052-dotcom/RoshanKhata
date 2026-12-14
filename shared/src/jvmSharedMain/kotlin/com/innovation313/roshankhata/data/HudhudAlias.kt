@@ -94,6 +94,144 @@ object AliasBook {
     private fun lengthOf(text: String) = text.codePointCount(0, text.length)
 
     /**
+     * BC-1061 (14 Dec 2026, the independent review's C1): words that are never a shop's own word for a man or a product, whatever the
+     * golden set says of them. The golden gate only compares the sentences it holds, so a word none of them says passed it: "usko" (and
+     * "اسکو") confirmed for a customer put him into "usko 500 diye", "easypaisa" into "easypaisa se 500 aaye", "bank" (in three scripts)
+     * turned "bank mein kitna hai" into his balance, "kul udhaar" the whole shop's figure into his. Refused, in Roman Urdu, Urdu and
+     * Hindi script and English: a phrase made only of the language's own words ([Hudhud.ordinaryWordOf], every word, not only a single
+     * one), and any phrase holding a word that points (he, him, that one), a way of paying, a day, a weekday or a month, a number or a
+     * measure. Asked when a word is kept ([add]), when it is confirmed again ([reconfirm]) and at every use ([HudhudAlias.resolve]), so
+     * a list restored from a file or kept by an older build is held to it too.
+     */
+    fun plainWords(norm: String, own: Hudhud.Name? = null): Boolean {
+        // A word of the row's own name is his to be called by, whatever else it means ("Ramzan" of Ramzan Ali, "Peer" of Peer Bakhsh).
+        val all = norm.split(' ').filter { it.isNotEmpty() }
+        if (all.isEmpty()) return true
+        val ws = if (own == null) all else all.filter { !Hudhud.wholeWordOf(it, listOf(own)) }
+        if (ws.isEmpty()) return false
+        // His own name with the words a man is called by ("saleem bhai" of Saleem Raza, "rashid sahab"): his, not the language's.
+        if (ws.size < all.size && ws.all { it in HudhudAlias.CALLED_BY }) return false
+        if (ws.all { Hudhud.ordinaryWordOf(it) || it in HudhudAlias.CALLED_BY || it in PLAIN_TOO || it in NEVER }) return !framed(norm)
+        // ... or a no, a verb of writing or of money, the book, a linking word ("saleem khate likho", "nahi saleem": BC-1063).
+        return ws.any { w -> w in NEVER || w in HudhudAlias.NOT_A_CALL || (try { VoiceQuestion.datedOf(w) != null } catch (e: Exception) { true }) }
+    }
+
+    /**
+     * BC-1063 (C3): a word of ANOTHER row's name inside the alias ("tahir bhai" kept for Kamran, "rashid" for Kamran while two Rashids
+     * are in the book). A word the target's own name holds is his to be called by ("saleem" for Saleem Raza: the choice among the
+     * Saleems, [HudhudAlias.Mode.CHOSEN]); a word only other rows hold would name them, and the alias could never be used.
+     */
+    fun namesAnother(norm: String, target: Hudhud.Name, all: List<Hudhud.Name>): Boolean =
+        norm.split(' ').filter { it.isNotEmpty() }.any { w ->
+            !Hudhud.wholeWordOf(w, listOf(target)) && Hudhud.wholeWordOf(w, all.filter { it.id != target.id || it.name != target.name })
+        }
+
+    /** Pointing, paying and time: a phrase that holds one of these is never kept. */
+    /**
+     * A phrase of two or more plain words that still reads, alone in an empty book, as a name nobody holds ("chhote wale", "the small
+     * one": [HudhudAliasGate.means]) and holds no word that points, pays or tells time. One plain word alone is never kept.
+     */
+    private fun framed(norm: String): Boolean {
+        val ws = norm.split(' ').filter { it.isNotEmpty() }
+        // ... nor one that counts, measures, links or acts.
+        if (ws.size < 2 || ws.any { it in NEVER || it in PLAIN_TOO || it in HudhudAlias.NOT_A_CALL }) return false
+        return try { HudhudAliasGate.means(norm, AliasKind.PARTY) == null } catch (e: Exception) { false }
+    }
+
+    private val NEVER: Set<String> by lazy { wordSet(NEVER_POINT_PAY + NEVER_TIME) }
+
+    /** What money is spent on, numbers and measures: plain words, refused when the phrase is nothing else ("ek hazar", "do bori"). */
+    private val PLAIN_TOO: Set<String> by lazy { wordSet(PLAIN_SPENT_COUNTED) }
+
+    private fun wordSet(l: List<String>): Set<String> = l.flatMap { normalise(it).split(' ') }.filter { it.isNotEmpty() }.toSet()
+
+    private val NEVER_POINT_PAY: List<String> by lazy {
+        listOf(
+            // he, him, his, that one, this one, they — Roman Urdu, Urdu, Hindi, English
+            "woh", "wo", "voh", "vo", "yeh", "ye", "yah", "us", "is", "un", "in", "usko", "usse", "usne", "uska", "uski", "uske", "use",
+            "isko", "isse", "isne", "iska", "iski", "iske", "ise", "unko", "unse", "unka", "unki", "unke", "unhone", "unhon", "unhen", "inko",
+            "inka", "inki", "inke", "inhone", "wohi", "wahi", "yehi", "yahi", "main", "mein", "mera", "meri", "mere", "mujhe", "mujhko",
+            "hum", "ham", "hamara", "humara", "tum", "tumhara", "aap", "aapka", "apna", "apni", "apne", "khud", "kaun", "kon", "kis", "kisi",
+            "koi", "sab", "sabko", "sabka", "saara", "sara", "saari", "sare", "saare", "poora", "pura", "poori", "puri", "poore", "kul", "tamam",
+            "he", "him", "his", "she", "her", "they", "them", "their", "it", "this", "that", "these", "those", "i", "me", "my", "we", "our",
+            "you", "your", "who", "whom", "whose", "all", "everyone", "everybody", "someone", "anyone", "nobody",
+            "وہ", "یہ", "اس", "ان", "اسے", "انہیں", "اسکو", "اسکا", "اسکی", "اسکے", "اسنے", "انکو", "انکا", "انکی", "انکے", "انہوں", "وہی",
+            "یہی", "میں", "میرا", "میری", "میرے", "مجھے", "ہم", "ہمارا", "تم", "آپ", "اپنا", "اپنی", "اپنے", "کون", "کس", "کسی", "کوئی", "سب",
+            "سارا", "ساری", "سارے", "پورا", "پوری", "پورے", "کل", "تمام",
+            "वह", "वो", "यह", "ये", "उस", "इस", "उन", "इन", "उसको", "उसे", "उसने", "उसका", "उसकी", "उसके", "उससे", "इसको", "इसे", "इसने",
+            "इसका", "इसकी", "इसके", "उनको", "उन्हें", "उनका", "उनकी", "उनके", "उन्होंने", "वही", "यही", "मैं", "मेरा", "मेरी", "मेरे", "मुझे",
+            "हम", "हमारा", "तुम", "आप", "अपना", "अपनी", "अपने", "कौन", "किस", "किसी", "कोई", "सब", "सारा", "सारी", "सारे", "पूरा", "पूरी", "पूरे",
+            "कुल", "तमाम",
+            // anybody: a man, a customer, people
+            "aadmi", "admi", "banda", "bande", "bandi", "log", "shakhs", "insaan", "insan", "customer", "customers", "gahak", "gaahak",
+            "grahak", "graahak", "party", "supplier", "person", "people", "guy", "آدمی", "بندہ", "بندے", "لوگ", "شخص", "گاہک", "کسٹمر", "پارٹی",
+            "سپلائر", "आदमी", "बंदा", "बंदे", "लोग", "शख्स", "ग्राहक", "गाहक", "कस्टमर", "पार्टी", "सप्लायर",
+            // a way of paying, the drawer, the bank
+            "cash", "naqd", "naqad", "nakad", "nagad", "bank", "online", "cheque", "check", "chek", "wallet", "jazzcash", "jazz", "easypaisa",
+            "easypesa", "raast", "rast", "card", "transfer", "account", "udhaar", "udhar", "qarz", "qarza", "karz", "karza", "loan", "advance",
+            "discount", "balance", "baqi", "baqaya", "bill", "munafa", "nuqsan", "nuksan", "profit", "loss", "sale", "stock", "rate",
+            "کیش", "نقد", "بینک", "آن لائن", "آنلائن", "چیک", "والٹ", "جاز کیش", "جازکیش", "ایزی پیسہ", "ایزیپیسہ", "راست", "کارڈ", "ٹرانسفر",
+            "اکاؤنٹ", "ادھار", "قرض", "قرضہ", "ایڈوانس", "ڈسکاؤنٹ", "بیلنس", "باقی", "بقایا", "بل", "منافع", "نقصان", "سیل", "اسٹاک", "ریٹ",
+            "कैश", "नकद", "नक़द", "नगद", "बैंक", "ऑनलाइन", "चेक", "वॉलेट", "जैज़कैश", "ईज़ीपैसा", "रास्त", "कार्ड", "ट्रांसफर", "अकाउंट", "उधार",
+            "क़र्ज़", "कर्ज", "कर्ज़", "एडवांस", "डिस्काउंट", "बैलेंस", "बाकी", "बाक़ी", "बकाया", "बिल", "मुनाफा", "मुनाफ़ा", "नुकसान", "नुक़सान",
+            "सेल", "स्टॉक", "रेट"
+        )
+    }
+
+    private val PLAIN_SPENT_COUNTED: List<String> by lazy {
+        listOf(
+            // what money is spent on or called: a draft "dehari 800 di" has the word where a name would be
+            "kiraya", "kiraye", "bhara", "bijli", "gas", "pani", "dehari", "dihari", "mazdoori", "tankhwah", "tankhah", "salary", "fees",
+            "fee", "kharcha", "kharch", "kharche", "theka", "theke", "petrol", "diesel", "chai", "khana", "kameti", "committee", "zakat",
+            "sadqa", "tax", "commission", "rent", "wages", "expense", "qist", "kist", "installment", "wasooli", "vasooli", "payment",
+            // the home its spending is for ("ghar ka kharcha"): refused by the golden rows before BC-1061, held here since they no longer can
+            "ghar", "گھر", "घर",
+            "کرایہ", "کرائے", "بھاڑا", "بجلی", "گیس", "پانی", "دیہاڑی", "مزدوری", "تنخواہ", "فیس", "خرچہ", "خرچ", "ٹھیکہ", "پٹرول", "ڈیزل",
+            "چائے", "کھانا", "کمیٹی", "زکوٰۃ", "زکوة", "صدقہ", "ٹیکس", "کمیشن", "قسط", "وصولی",
+            "किराया", "किराये", "भाड़ा", "बिजली", "गैस", "पानी", "दिहाड़ी", "मजदूरी", "मज़दूरी", "तनख्वाह", "तनख़्वाह", "फीस", "फ़ीस", "खर्चा",
+            "खर्च", "ठेका", "पेट्रोल", "डीजल", "डीज़ल", "चाय", "खाना", "कमेटी", "ज़कात", "सदका", "टैक्स", "कमीशन", "किस्त", "क़िस्त", "वसूली",
+            // a number, a part, a measure
+            "ek", "aik", "do", "teen", "char", "chaar", "panch", "paanch", "chhe", "cheh", "saat", "aath", "nau", "das", "gyarah", "barah",
+            "bees", "tees", "chalis", "chalees", "pachas", "pachaas", "saath", "sattar", "assi", "nabbe", "sau", "so", "hazar", "hazaar",
+            "lakh", "lac", "crore", "karor", "arab", "adha", "aadha", "adhi", "aadhi", "pauna", "paune", "pona", "pone", "sawa", "sava",
+            "dedh", "derh", "dhai", "dhaai", "sadhe", "saadhe", "dugna", "dozen", "darjan", "darzan", "kilo", "kg", "gram", "man", "mann",
+            "maund", "ser", "tola", "litre", "liter", "ml", "bori", "bora", "bag", "katta", "katte", "thaila", "thaile", "packet", "pack",
+            "dabba", "dabbe", "peti", "carton", "piece", "pcs", "adad", "meter", "gaz", "foot", "feet", "inch", "acre", "kanal", "marla",
+            "rupay", "rupaye", "rupees", "rupee", "rs", "paisa", "paise", "paisay", "raqam", "one", "two", "three", "four", "five", "six",
+            "seven", "eight", "nine", "ten", "twenty", "thirty", "forty", "fifty", "hundred", "thousand", "million", "half", "quarter",
+            "double", "ایک", "دو", "تین", "چار", "پانچ", "چھ", "سات", "آٹھ", "نو", "دس", "بیس", "تیس", "چالیس", "پچاس", "ساٹھ", "ستر", "اسی",
+            "نوے", "سو", "ہزار", "لاکھ", "کروڑ", "ارب", "آدھا", "آدھی", "پونا", "پونے", "سوا", "ڈیڑھ", "ڈھائی", "ساڑھے", "درجن", "کلو", "گرام",
+            "من", "سیر", "تولہ", "لیٹر", "بوری", "بورا", "کٹا", "تھیلا", "پیکٹ", "ڈبہ", "پیٹی", "عدد", "میٹر", "گز", "فٹ", "ایکڑ", "کنال", "مرلہ",
+            "روپے", "روپیہ", "پیسہ", "پیسے", "رقم",
+            "एक", "दो", "तीन", "चार", "पांच", "पाँच", "छह", "छः", "सात", "आठ", "नौ", "दस", "बीस", "तीस", "चालीस", "पचास", "साठ", "सत्तर",
+            "अस्सी", "नब्बे", "सौ", "हजार", "हज़ार", "लाख", "करोड़", "अरब", "आधा", "आधी", "पौना", "पौने", "सवा", "डेढ़", "ढाई", "साढ़े", "दर्जन",
+            "किलो", "ग्राम", "मन", "सेर", "तोला", "लीटर", "बोरी", "बोरा", "कट्टा", "थैला", "पैकेट", "डिब्बा", "पेटी", "अदद", "मीटर", "गज",
+            "फुट", "एकड़", "कनाल", "मरला", "रुपये", "रुपए", "रुपया", "पैसा", "पैसे", "रकम", "रक़म"
+        )
+    }
+
+    private val NEVER_TIME: List<String> by lazy {
+        listOf(
+            // a day, a weekday, a month, a span
+            "aaj", "aj", "kal", "parson", "parso", "tarson", "tarsoon", "narson", "abhi", "ab", "subah", "dopahar", "dopehar", "shaam",
+            "sham", "raat", "din", "hafta", "hafte", "mahina", "mahine", "maheena", "maheene", "saal", "sal", "baras", "pichla", "pichle",
+            "pichli", "agla", "agle", "agli", "guzishta", "peer", "pir", "somwar", "mangal", "mangalwar", "budh", "budhwar", "jumerat",
+            "jumeraat", "juma", "jumma", "hafta", "sanichar", "shanivar", "itwar", "itwaar", "ravivar", "today", "yesterday", "tomorrow",
+            "day", "week", "month", "year", "morning", "evening", "night", "last", "next", "previous", "ago", "monday", "tuesday",
+            "wednesday", "thursday", "friday", "saturday", "sunday", "mon", "tue", "wed", "thu", "fri", "sat", "sun", "january", "february",
+            "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "jan", "feb", "mar", "apr",
+            "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec", "ramzan", "ramadan", "eid", "muharram",
+            "آج", "کل", "پرسوں", "ابھی", "اب", "صبح", "دوپہر", "شام", "رات", "دن", "ہفتہ", "ہفتے", "مہینہ", "مہینے", "سال", "پچھلا", "پچھلے",
+            "پچھلی", "اگلا", "اگلے", "اگلی", "گزشتہ", "پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "اتوار", "جنوری", "فروری", "مارچ", "اپریل", "مئی",
+            "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر", "رمضان", "عید",
+            "आज", "कल", "परसों", "अभी", "अब", "सुबह", "दोपहर", "शाम", "रात", "दिन", "हफ्ता", "हफ़्ता", "हफ्ते", "हफ़्ते", "महीना", "महीने",
+            "साल", "पिछला", "पिछले", "पिछली", "अगला", "अगले", "अगली", "सोमवार", "मंगलवार", "मंगल", "बुधवार", "बुध", "गुरुवार", "शुक्रवार",
+            "शनिवार", "रविवार", "इतवार", "जनवरी", "फरवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर",
+            "नवंबर", "दिसंबर", "रमज़ान", "ईद"
+        )
+    }
+
+    /**
      * [list] with [said] standing for row [targetId] of [kind], or [list] unchanged and why not. [names] and [goods] are the open
      * book (the row's name is read from them, never from the caller). [gate] is the golden set ([HudhudAliasGate.check]); it reads
      * about two hundred sentences, so this is never called on a screen's own thread.
@@ -112,7 +250,12 @@ object AliasBook {
         if (HudhudNotebook.refuses(shown)) return list to Result.Refused
         val target = (if (kind == AliasKind.PARTY) names else goods).firstOrNull { it.id == targetId } ?: return list to Result.NoTarget
         if ((names + goods + staff).any { normalise(it.name) == norm }) return list to Result.BookName
-        if (words.size == 1 && Hudhud.ordinaryWordOf(words[0])) return list to Result.OrdinaryWord
+        // BC-1061: the language's own words, a word that points, a way of paying, a day, a number or a measure — never a shop word.
+        if (plainWords(norm, target)) return list to Result.OrdinaryWord
+        // BC-1063: a word of another row's name would name that row.
+        if (namesAnother(norm, target, names + goods + staff)) return list to Result.BookName
+        // BC-1061: the word alone, in a book with nobody in it, must read as a name nobody holds (the row's own name words are his).
+        framesSay(norm, target, kind)?.let { return list to it }
         val same = list.firstOrNull { it.said == norm }
         if (same != null && (same.kind != kind || same.targetId != targetId)) return list to Result.Clash(same)
         if (same == null && list.size >= MAX_ALIASES) return list to Result.Full
@@ -138,8 +281,26 @@ object AliasBook {
         val old = list.firstOrNull { it.id == id } ?: return list to Result.Missing
         val target = (if (old.kind == AliasKind.PARTY) names else goods).firstOrNull { it.id == old.targetId } ?: return list to Result.NoTarget
         if ((names + goods + staff).any { normalise(it.name) == old.said }) return list to Result.BookName
+        // BC-1061, BC-1062: a word kept by an older build or brought back by a file is held to today's rules before it speaks again.
+        if (plainWords(old.said, target)) return list to Result.OrdinaryWord
+        if (namesAnother(old.said, target, names + goods + staff)) return list to Result.BookName
+        framesSay(old.said, target, old.kind)?.let { return list to it }
         val again = old.copy(targetName = target.name, confirmedAt = now, lastUsedAt = now, confirmed = true)
         return list.map { if (it.id == id) again else it } to Result.Reconfirmed(again)
+    }
+
+    /**
+     * The words of [norm] that are not [target]'s own name, read alone in an empty book ([HudhudAliasGate.means]): [Result.Harmful]
+     * with the frame that read as something, [Result.Failed] when the reader failed, null when every frame asked whose.
+     */
+    private fun framesSay(norm: String, target: Hudhud.Name, kind: AliasKind): Result? {
+        val ws = norm.split(' ').filter { it.isNotEmpty() }
+        val others = ws.filter { !Hudhud.wholeWordOf(it, listOf(target)) }
+        // Beside his own name, the words a man is called by say nothing of their own ("saleem bhai" of Saleem Raza).
+        val foreign = (if (others.size < ws.size) others.filter { it !in HudhudAlias.CALLED_BY } else others).joinToString(" ")
+        if (foreign.isEmpty()) return null
+        val frame = try { HudhudAliasGate.means(foreign, kind) } catch (e: Exception) { return Result.Failed }
+        return frame?.let { Result.Harmful(1, HudhudAliasGate.frames(foreign, kind).size, it) }
     }
 
     /** [list] without alias [id]. */
@@ -376,10 +537,29 @@ class AliasStore(private val storage: AliasStorage, private val lock: Any = Any(
     /** The list as a backup carries it; null when it cannot be read (the backup then carries none). */
     fun backupText(): String? = synchronized(lock) { try { AliasBook.encode(load()) } catch (e: Exception) { null } }
 
-    /** The list replaced by a backup's ([text], checked again by [AliasBook.decode]). */
+    /**
+     * The list replaced by a backup's ([text], checked again by [AliasBook.decode]). BC-1062 (14 Dec 2026, the review's C2): every
+     * word comes back NOT confirmed. A file is text anybody can edit, and a copy made by an older build was kept under older rules;
+     * [AliasBook.decode] checks only the form. A restored word therefore names nobody until the owner is asked "X = this man, still?"
+     * and says yes ([HudhudAliasRead.askAgain], [reconfirm], which holds it to today's rules).
+     */
     fun restoreFrom(text: String): Boolean = synchronized(lock) {
         try {
-            storage.write(AliasBook.encode(AliasBook.decode(text)))
+            storage.write(AliasBook.encode(AliasBook.decode(text).map { it.copy(confirmed = false) }))
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Every kept word marked to be asked again (BC-1062): the book under the list was replaced by a file that carried no list of its
+     * own (an older copy, a helper's, the computer's), so the ids the words were confirmed for may now be other rows.
+     */
+    fun unconfirmAll(): Boolean = synchronized(lock) {
+        try {
+            val list = load()
+            if (list.any { it.confirmed }) storage.write(AliasBook.encode(list.map { it.copy(confirmed = false) }))
             true
         } catch (e: Exception) {
             false
@@ -476,9 +656,12 @@ object HudhudAlias {
         // Rule 2: the kind was decided on the sentence he said.
         if (!mayName(plain.second)) return null
         val a = m.alias
+        // BC-1061: a word that could never be kept today (a list from a file, an older build) names nobody.
         val own = if (a.kind == AliasKind.PARTY) names else goods
         // Rule 5.
         val target = own.firstOrNull { it.id == a.targetId } ?: return null
+        // BC-1061: a word that could never be kept today (a list from a file, an older build) names nobody.
+        if (AliasBook.plainWords(a.said, target)) return null
         if (AliasBook.normalise(target.name) != AliasBook.normalise(a.targetName)) return null
         val canon = AliasBook.normalise(target.name).split(' ').filter { it.isNotEmpty() }
         if (canon.isEmpty() || canon.any { w -> w.any { it.isDigit() } }) return null
@@ -498,6 +681,12 @@ object HudhudAlias {
         val mode: Mode
         val readAs: String
         if (!touches) {
+            // BC-1061 (the review's C1): only where the plain reading asked "whose?" (or "which product?"). A reading that already
+            // answers — the shop's total, the drawer, a count, a list, another man's balance — is never replaced by a word.
+            if (!asksWhich(plain.first, a.kind, span, nt.getOrNull(m.from + m.size) in OF)) return null
+            // A word beside it that the language does not know is more of a name ("kala seth" where only "seth" was confirmed):
+            // somebody else may be meant, and the question "whose?" stands.
+            if (beside.any { w -> w.any { it.isLetter() } && w !in CALLED_BY && !Hudhud.ordinaryWordOf(w) }) return null
             // The book does not hold these words: read as if he had said the row's own name.
             val tail = raw[m.from + m.size - 1].takeLastWhile { !it.isLetterOrDigit() && !isMark(it) }
             readAs = (raw.subList(0, m.from) + listOf(target.name.trim() + tail) + raw.subList(m.from + m.size, raw.size)).joinToString(" ")
@@ -526,6 +715,47 @@ object HudhudAlias {
         // Rule 4: who, never how much.
         if (money(made) != money(plain.first)) return null
         return Resolved(made, kind, a, mode, readAs)
+    }
+
+    /**
+     * BC-1061: whether the plain reading [p] is still waiting for a row to be named — the only place an alias the book does not hold
+     * may speak ([Mode.NAMED]). "Pappu ka balance" asks whose ([Hudhud.Ask.NeedName]); "Pappu ko 500 diye" is a draft with nobody in
+     * it, whose name words are the alias (and the words one calls a man by: "Pappu bhai"); "Pappu kab dega" a promise of nobody.
+     * Not waiting: "kul udhaar kitna hai" (the shop's figure), "bank mein kitna hai" (the drawer), "peer ko Tahir ne kitna diya"
+     * (Tahir's), "khad ka stock" (which product?) — there the word, even confirmed, stays a word.
+     */
+    internal fun asksWhich(p: Hudhud.Ask, kind: AliasKind, span: List<String>, owned: Boolean): Boolean = when (p) {
+        is Hudhud.Ask.Guessed -> asksWhich(p.ask, kind, span, owned)
+        is Hudhud.Ask.Now -> asksWhich(p.ask, kind, span, owned)
+        is Hudhud.Ask.DidYouMean ->
+            (p.unsure == Hudhud.Unsure.SIDE || p.unsure == Hudhud.Unsure.AMOUNT) && p.options.isNotEmpty() && p.options.all { asksWhich(it, kind, span, owned) }
+        is Hudhud.Ask.Entries -> kind == AliasKind.PARTY && p.entries.isNotEmpty() && p.entries.all { asksWhich(it, kind, span, owned) }
+        // A draft with nobody in it, whose name words hold the alias: it is still asking whose (the money is held as said, rule 4).
+        is Hudhud.Ask.Entry -> kind == AliasKind.PARTY && p.ids.isEmpty() && p.nameWords.map { Hudhud.norm(it) }.containsAll(span)
+        // "<word> ka khata dikhao", "<word> ka balance": a name the reader did not know falls to the whole book (a product's to the
+        // shelf) — only straight before "ka/ki/ke", where a name stands; "poora hisab", "bank wala hisab" are not that.
+        is Hudhud.Ask.Status -> owned && p.cheques == null &&
+            (if (kind == AliasKind.PARTY) p.of == Hudhud.StatusOf.BOOK else p.of == Hudhud.StatusOf.LOW_STOCK)
+        is Hudhud.Ask.NeedName -> kind == AliasKind.PARTY
+        // "<word> kaun hai": a name the reader did not know was taken for "who are you".
+        is Hudhud.Ask.Chat -> kind == AliasKind.PARTY && p.talk == Hudhud.Talk.WHO_ARE_YOU && !p.salaam
+        is Hudhud.Ask.WhenPays -> kind == AliasKind.PARTY && p.ids.isEmpty()
+        is Hudhud.Ask.NeedGoods -> kind == AliasKind.GOODS
+        is Hudhud.Ask.Goods -> kind == AliasKind.GOODS && p.ids.isEmpty()
+        // A product's word the book does not hold is not understood at all ("sunehri bori ka rate"): nothing is answered yet.
+        Hudhud.Ask.Unknown -> kind == AliasKind.GOODS
+        else -> false
+    }
+
+    /** "Of": the word after a name in "X ka balance", in three scripts. */
+    internal val OF: Set<String> by lazy { listOf("ka", "ki", "ke", "کا", "کی", "کے", "का", "की", "के").map { Hudhud.norm(it) }.toSet() }
+
+    /** Words a man is called by beside his name or his alias ("Pappu bhai", "Pappu sahab"): they say nothing of their own in a draft. */
+    internal val CALLED_BY: Set<String> by lazy {
+        listOf(
+            "bhai", "bhaijan", "bhaijaan", "bhaiya", "bhayya", "sahab", "sahib", "saab", "sb", "ji", "jee", "janab", "sir", "mian", "miyan",
+            "بھائی", "صاحب", "جی", "جناب", "میاں", "भाई", "साहब", "साहिब", "जी", "जनाब", "मियां"
+        ).map { Hudhud.norm(it) }.toSet()
     }
 
     private fun isMark(c: Char): Boolean {
@@ -618,15 +848,36 @@ object HudhudAlias {
         val q = question as? Hudhud.Ask.DidYouMean ?: return null
         if (q.unsure != Hudhud.Unsure.PERSON || chosen !in q.men || q.men.distinct().size < 2) return null
         val target = names.firstOrNull { it.id == chosen } ?: return null
-        val words = saidFor(q.options.getOrNull(q.men.indexOf(chosen)) ?: return null) ?: return null
-        val said = AliasBook.normalise(words.joinToString(" "))
-        val w = said.split(' ').filter { it.isNotEmpty() }
+        val heardWords = saidFor(q.options.getOrNull(q.men.indexOf(chosen)) ?: return null) ?: return null
+        // BC-1063 (the review's C3): the entry's name words also hold what was said AROUND the name — the "nahi" of a correction
+        // ("nahi, Saleem ne 300 diye" offered "nahi saleem"), the command and its book ("Saleem ke khate mein 700 likho" offered
+        // "saleem khate likho"). Only the words that could call a man are offered: not a no, a verb, the book, the language's own words.
+        val w = AliasBook.normalise(heardWords.joinToString(" ")).split(' ')
+            .filter { it.isNotEmpty() && (Hudhud.wholeWordOf(it, listOf(target)) || (it !in NOT_A_CALL && !Hudhud.ordinaryWordOf(it))) }
+        val said = w.joinToString(" ")
         if (w.isEmpty() || w.size > AliasBook.MAX_WORDS || said.length > AliasBook.MAX_CHARS || said.any { it.isDigit() }) return null
         if ((names + goods + staff).any { AliasBook.normalise(it.name) == said }) return null
-        if (w.size == 1 && Hudhud.ordinaryWordOf(w[0])) return null
+        if (AliasBook.plainWords(said, target)) return null
+        if (AliasBook.namesAnother(said, target, names + goods + staff)) return null
         if (kept.any { it.said == said }) return null
         if (kept.size >= AliasBook.MAX_ALIASES) return null
         return Offer(said, AliasKind.PARTY, chosen, target.name)
+    }
+
+    /** A no, a verb of writing or of money, the book: said around a name, never part of what a man is called (BC-1063). */
+    internal val NOT_A_CALL: Set<String> by lazy {
+        listOf(
+            "nahi", "nahin", "nai", "na", "no", "not", "nope", "galat", "ghalat", "wrong", "haan", "han", "yes", "likho", "likh", "likhna",
+            "likhdo", "likhen", "likhein", "likhiye", "karo", "kar", "kardo", "karen", "karna", "daalo", "dalo", "daal", "dal", "darj",
+            "chadhao", "charhao", "add", "write", "enter", "note", "save", "banao", "bana", "de", "do", "dena", "diya", "diye", "di", "le",
+            "lo", "lena", "liya", "liye", "li", "mila", "mile", "mili", "aaya", "aaye", "aayi", "bheja", "bheje", "wapas", "batao", "bata",
+            "dikhao", "dikha", "khata", "khate", "khaata", "khaate", "khatay", "khaatay", "account", "hisab", "hisaab", "ledger", "entry",
+            "mein", "me", "main", "par", "pe", "ko", "ka", "ki", "ke", "se", "ne", "aur", "or", "and",
+            "نہیں", "نہ", "غلط", "ہاں", "لکھو", "لکھ", "لکھیں", "کرو", "کر", "ڈالو", "درج", "دیا", "دیے", "دیئے", "دی", "لیا", "لیے", "لئے",
+            "ملا", "ملے", "آیا", "آئے", "بتاؤ", "کھاتہ", "کھاتے", "حساب", "میں", "پر", "کو", "کا", "کی", "کے", "سے", "نے", "اور",
+            "नहीं", "नही", "ना", "गलत", "हाँ", "हां", "लिखो", "लिख", "लिखें", "करो", "कर", "डालो", "दर्ज", "दिया", "दिए", "दिये", "दी", "लिया",
+            "लिए", "लिये", "मिला", "मिले", "आया", "आए", "बताओ", "खाता", "खाते", "हिसाब", "में", "पर", "को", "का", "की", "के", "से", "ने", "और"
+        ).map { Hudhud.norm(it) }.filter { it.isNotEmpty() }.toSet()
     }
 
     /** The name words an option's entry was said with ([Hudhud.Ask.Entry.nameWords]); null when it has none. */
