@@ -323,14 +323,17 @@ object SpokenParties {
     fun met(heard: String, names: List<Hudhud.Name>, words: List<String>): Met {
         if (names.isEmpty()) return Met(emptyList(), false)
         // Last, a listed name word that is also a word of the language ("اول", "رفیق"), by the book alone (BC-776).
-        val across: List<Long> by lazy { Hudhud.acrossScriptsOf(heard, names).ifEmpty { Hudhud.conceptNamedIds(heard, names) } }
+        val lettersMet: List<Long> by lazy { Hudhud.acrossScriptsOf(heard, names) }
+        val across: List<Long> by lazy { lettersMet.ifEmpty { Hudhud.conceptNamedIds(heard, names) } }
         if (words.isEmpty()) return Met(across, across.size == 1)
         val confident = NameSearch.confidentMatch(names, words) { it.name }
         val near = if (confident == null) nearBest(names, words) else emptyList()
         // A word of another script names a man by its letters before the fold's sound or start (BC-937: "بہار" was Barkat).
         val found = confident?.let { sure ->
             Hudhud.exactOverNearOf(names, words, if (across.size > 1 && sure.id in across) across else listOf(sure.id))
-        } ?: near.takeIf { it.isNotEmpty() }?.let { Hudhud.exactOverNearOf(names, words, it) } ?: across
+        } ?: near.takeIf { it.isNotEmpty() }?.let { Hudhud.exactOverNearOf(names, words, it) }
+            // The names met across scripts as Hudhud's entry weighs them (BC-945: "फरहान" was Faran here and nobody there).
+            ?: lettersMet.takeIf { it.isNotEmpty() }?.let { Hudhud.exactOverNearOf(names, words, it) } ?: across
         // A word met across scripts, asked once per word over the whole book (the book's prepared forms are kept by Hudhud).
         val byWord = HashMap<String, Set<Long>>()
         fun acrossIds(w: String): Set<Long> = byWord.getOrPut(w) { Hudhud.acrossScriptsOf(w, names).toSet() }

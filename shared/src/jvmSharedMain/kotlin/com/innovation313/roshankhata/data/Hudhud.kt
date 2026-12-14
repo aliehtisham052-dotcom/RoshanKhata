@@ -8328,12 +8328,14 @@ object Hudhud {
     /**
      * Whether a Hindi or Bengali word with a written "ह"/"হ" after a consonant met a Latin spelling only as the fold reads it, the "h"
      * dropped ([indicMeetsLatin] tries both): "शहाना" (Shahana) folds to "sana" and so met Sana as well as Shahana. The script wrote
-     * the "h"; the spelling that keeps it is the exact one.
+     * the "h"; the spelling that keeps it is the exact one. A Latin spelling that writes the "h" too ([Form.hKept]: "Farhan", whose
+     * own fold is "faran") is met with both kept (BC-945: "फरहान" was exact for nobody, and Farhan's entry asked whose).
      */
     private fun lostH(f: Form, p: Form): Boolean {
         if (f.script != Script.INDIC || p.script != Script.LATIN) return false
         val k = f.keptH ?: return false
-        return !(indicMeets(k, p.folded) || p.sounds.any { indicMeets(k, it) } || p.eaApart?.let { indicMeets(k, it) } == true ||
+        return !(indicMeets(k, p.folded) || p.hKept?.let { indicMeets(k, it) } == true || p.sounds.any { indicMeets(k, it) } ||
+            p.eaApart?.let { indicMeets(k, it) } == true ||
             ("ay" in p.letters && indicMeets(k, p.letters)))
     }
 
@@ -8644,6 +8646,27 @@ object Hudhud {
             if (script != Script.INDIC || ('ह' !in raw && 'হ' !in raw)) null
             else NameSearch.fold(raw.replace('ह', 'x').replace('হ', 'x')).replace('x', 'h').takeIf { it != folded }
         }
+        /**
+         * A Latin spelling folded with every "h" it writes kept (14 Dec 2026, BC-945): the fold drops an "h" after a consonant on the
+         * Latin side too, so "Farhan" is "faran", "Mazhar" "mazar", "Subhan" "suban", and a Hindi "फरहान" with its "ह" kept ([keptH],
+         * "frhan") met neither the one nor the other — the man was exact for nobody and named nobody. Null when it reads as the fold
+         * does, and for a spelling with an "x" of its own (the stand-in the "h" is kept by).
+         */
+        val hKept: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+            val low = raw.lowercase()
+            if (script != Script.LATIN || 'h' !in low || 'x' in low) null
+            else NameSearch.fold(low.replace('h', 'x')).replace('x', 'h').takeIf { it != folded }
+        }
+        /**
+         * A Hindi or Bengali word's letters ([letters]) with a written "ह"/"হ" kept apart from the letter before it (BC-945): the
+         * letters write "श" as "sh", and a doubled letter is read once, so "शहाना" ("sh" + "h" + "ana") was "shana" and never met
+         * "شہانہ" (ش ہ ا ن ہ). Null when it reads as [letters] does.
+         */
+        val lettersH: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+            if (script != Script.INDIC || ('ह' !in raw && 'হ' !in raw)) null
+            else raw.split('ह', 'হ').joinToString("h") { HudhudNameBridge.latinLetters(HudhudNameBridge.indicLatin(it)) }
+                .takeIf { it != letters }
+        }
         /** A Latin spelling's "ea" read as two sounds ("Urea" folded "uria", not "uri"); null when it has none ([indicMeetsLatin]). */
         val eaApart: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
             val low = raw.lowercase()
@@ -8705,7 +8728,9 @@ object Hudhud {
 
     /** A Hindi or Bengali word against an Arabic-script one (BC-777), both read as written: [HudhudNameBridge.meetsLetters]. */
     private fun indicMeetsArabic(indic: Form, arabic: Form): Boolean =
-        HudhudNameBridge.meetsLetters(arabic.letters, indic.letters) || HudhudNameBridge.meetsYouGlide(arabic.letters, indic.letters)
+        HudhudNameBridge.meetsLetters(arabic.letters, indic.letters) || HudhudNameBridge.meetsYouGlide(arabic.letters, indic.letters) ||
+            // Its "ह" kept apart from a letter that ends in "h" (BC-945): "शहाना" is "شہانہ".
+            indic.lettersH?.let { HudhudNameBridge.meetsLetters(arabic.letters, it) || HudhudNameBridge.meetsYouGlide(arabic.letters, it) } == true
 
     /**
      * The spellings a Latin word is said as ([Form.sounds], BC-652), besides itself: "ph" as "f", a "y" with no vowel after it as "i",
@@ -8839,11 +8864,13 @@ object Hudhud {
      * as the search folds it. They are one name when the Latin spelling is the other with its missing vowels put in, a vowel
      * standing for another where the scripts write both ("mohmd" and "muhamad"), z and j one letter (the scripts do not tell
      * them apart) and w the letter these scripts write it with — Hindi's v ("b" once folded), Bengali's "ওয়" ("oy"). A
-     * consonant must be the same: "Bushra" ("busra") is not "बशीर" ("bsir"), however its vowels fall. The bare word is already
-     * folded from Hindi or Bengali, so it never holds a z or a w: only the Latin name is read so.
+     * consonant must be the same: "Bushra" ("busra") is not "बशीर" ("bsir"), however its vowels fall. The bare word is folded
+     * from Hindi or Bengali, so it never holds a w; it holds a z where a nukta is written ("ज़", BC-945: "मज़हर" folded "mzr" and
+     * never met "Mazhar", read "majar", so "मज़हर को 500 दिए" had nobody), read as the j it is one letter with.
      */
-    private fun indicMeets(bare: String, latin: String): Boolean {
-        if (bare.length < 3) return false
+    private fun indicMeets(bare0: String, latin: String): Boolean {
+        if (bare0.length < 3) return false
+        val bare = bare0.replace('z', 'j')
         val l = latin.replace('z', 'j')
         return indicGlides(bare, l).any { b ->
             b.length >= 3 && (indicRun(b, l.replace('w', 'b')) || ('w' in l && indicRun(b, l.replace("w", "oy"))))
@@ -8860,6 +8887,8 @@ object Hudhud {
             latin.sounds.any { indicMeets(indic.folded, it) } ||
             // Its "ह" kept (BC-777): "बहार" is Bahar, "रहीम" Rahim.
             indic.keptH?.let { k -> indicMeets(k, latin.folded) } == true ||
+            // Both "h"s kept (BC-945): "फरहान" ("frhan") is "Farhan" ("farhan"), whose fold dropped its "h" as the word's did.
+            indic.keptH?.let { k -> latin.hKept?.let { indicMeets(k, it) } } == true ||
             // The Latin spelling's own letters (BC-865): the fold reads "ay" as one "e", so "Hayat" folds to "heat" and "हयात" ("hyat")
             // never met it; Hindi writes the "y".
             (latin.script == Script.LATIN && "ay" in latin.letters &&

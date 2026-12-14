@@ -219,8 +219,9 @@ class HudhudFrontDoorF17Test {
             "Ali Raza ke khate mein 500 add karo" to sideAsked(500.0, listOf(6)),
             "Ali Raza ke khate mein 500 daalo" to sideAsked(500.0, listOf(6)),
             // The same order in Hindi and Urdu letters (BC-636; the owner's own voice sentence came as Devanagari).
-            // In Devanagari the second name word is not matched as surely, so both Alis are offered on each side (never pre-filled).
-            "अली रज़ा के खाते में 500 ऐड करने हैं" to sideAsked(500.0, listOf(6, 7)),
+            // In Devanagari the nukta "ज़" of "रज़ा" meets Raza's "z" (BC-945; until then the second name word was not matched as
+            // surely and both Alis were offered on each side).
+            "अली रज़ा के खाते में 500 ऐड करने हैं" to sideAsked(500.0, listOf(6)),
             "علی رضا کے کھاتے میں 500 ایڈ کرنے ہیں" to sideAsked(500.0, listOf(6)),
             // "jama" (got) and "udhaar" (gave) say the way: drafted on it.
             "Ali Raza ke khate mein 500 jama karo" to "Entry:500.0:got[6]",
