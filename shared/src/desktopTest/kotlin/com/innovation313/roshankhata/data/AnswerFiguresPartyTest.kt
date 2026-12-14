@@ -31,8 +31,8 @@ class AnswerFiguresPartyTest : AnswerFigureBase() {
 
     private suspend fun seed(dao: KhataDao): Ids {
         val ali = dao.insertParty(party("Ali Raza", "0300 0000001"))
-        val sana1 = dao.insertParty(party("Sana Bibi", "0300 0000011"))
-        val sana2 = dao.insertParty(party("Sana Bibi", "0300 0000012"))
+        val sana1 = dao.insertParty(party("Sana Bibi", "0300 0000001"))
+        val sana2 = dao.insertParty(party("Sana Bibi", "0300 0000002"))
         val zero = dao.insertParty(party("Zero Stores", "0300 0000003"))
         val ahead = dao.insertParty(party("Ahead Mart", "0300 0000004"))
         val gone = dao.insertParty(party("Gone Trader", "0300 0000005", binned = true))
@@ -160,10 +160,10 @@ class AnswerFiguresPartyTest : AnswerFigureBase() {
     @Test
     fun theMoneyReceivedCountsExactlyTheMoneyRowsOfTheSpan() = blocking {
         val dao = book("party-received")
-        val bashir = dao.insertParty(party("Bashir Ahmad", "0300 0000021"))
-        val twin1 = dao.insertParty(party("Raza Khan", "0300 0000022"))
-        val twin2 = dao.insertParty(party("Raza Khan", "0300 0000023"))
-        val nasir = dao.insertParty(party("Nasir Agro", "0300 0000024", customer = false))
+        val bashir = dao.insertParty(party("Bashir Ahmad", "0300 0000001"))
+        val twin1 = dao.insertParty(party("Raza Khan", "0300 0000002"))
+        val twin2 = dao.insertParty(party("Raza Khan", "0300 0000003"))
+        val nasir = dao.insertParty(party("Nasir Agro", "0300 0000004", customer = false))
         val counted = ArrayList<Rec>()
         suspend fun money(who: Long, amount: Double, at: Long) { entry(dao, who, amount, false, at); counted += Rec(at, amount, false) }
 
@@ -214,7 +214,7 @@ class AnswerFiguresPartyTest : AnswerFigureBase() {
     @Test
     fun paiseAreSummedThenRoundedOnce() = blocking {
         val dao = book("party-paise")
-        val who = dao.insertParty(party("Paisa Test", "0300 0000031"))
+        val who = dao.insertParty(party("Paisa Test", "0300 0000001"))
         entry(dao, who, 10.10, false, dayStart + hour)
         entry(dao, who, 20.20, false, dayStart + 2 * hour)
         entry(dao, who, 30.30, false, dayStart + 3 * hour)

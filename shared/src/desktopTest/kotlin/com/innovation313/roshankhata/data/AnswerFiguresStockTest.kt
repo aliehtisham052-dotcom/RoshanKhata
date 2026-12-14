@@ -44,7 +44,7 @@ class AnswerFiguresStockTest : AnswerFigureBase() {
 
     private suspend fun seed(dao: KhataDao): Ids {
         val seeds = dao.insertParty(party("Seeds Co.", customer = false))
-        val ali = dao.insertParty(party("Ali Raza", "0300 0000061"))
+        val ali = dao.insertParty(party("Ali Raza", "0300 0000001"))
         val urea = dao.insertProduct(product("Urea", "bag", cost = 4_200.0))
         val oil = dao.insertProduct(product("Oil", "bottle", packUnit = "carton", packSize = 12.0))
         val seed = dao.insertProduct(product("Seed", "kg"))
@@ -159,7 +159,7 @@ class AnswerFiguresStockTest : AnswerFigureBase() {
         // A young book: first sale 10 days ago, 5 bags sold since, 20 on the shelf -> the pace is 5 / 10 a day -> 20 / 0.5 = 40 days.
         val young = book("stock-cover-young")
         val seeds = young.insertParty(party("Seeds Co.", customer = false))
-        val ali = young.insertParty(party("Ali Raza", "0300 0000062"))
+        val ali = young.insertParty(party("Ali Raza", "0300 0000002"))
         val urea = young.insertProduct(product("Urea", "bag"))
         bill(young, seeds, now - 12 * day, listOf(bought(urea, "Urea", 25.0, "bag")))
         entry(young, ali, 500.0, true, now - 10 * day, items = listOf(line(urea, "Urea", 5.0, "bag", 100.0)))
@@ -178,7 +178,7 @@ class AnswerFiguresStockTest : AnswerFigureBase() {
     fun whatIsLeftOfABatchNeverExceedsTheShelfAndTakesTheSoonestFirst() = blocking {
         val dao = book("stock-batches")
         val seeds = dao.insertParty(party("Seeds Co.", customer = false))
-        val ali = dao.insertParty(party("Ali Raza", "0300 0000063"))
+        val ali = dao.insertParty(party("Ali Raza", "0300 0000003"))
         val spray = dao.insertProduct(product("Spray", "bottle"))
         val sooner = dayStart + 20 * day
         val later = dayStart + 90 * day

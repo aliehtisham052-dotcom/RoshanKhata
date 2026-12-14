@@ -25,10 +25,10 @@ class AnswerFiguresSalesTest : AnswerFigureBase() {
     @Test
     fun theSalesTotalAndCountAreTheCountedRowsOfTheSpan() = blocking {
         val dao = book("sales-spans")
-        val imran = dao.insertParty(party("Imran Seeds", "0300 0000041"))
-        val twin1 = dao.insertParty(party("Twin Khan", "0300 0000042"))
-        val twin2 = dao.insertParty(party("Twin Khan", "0300 0000043"))
-        val nasir = dao.insertParty(party("Nasir Agro", "0300 0000044", customer = false))
+        val imran = dao.insertParty(party("Imran Seeds", "0300 0000001"))
+        val twin1 = dao.insertParty(party("Twin Khan", "0300 0000002"))
+        val twin2 = dao.insertParty(party("Twin Khan", "0300 0000003"))
+        val nasir = dao.insertParty(party("Nasir Agro", "0300 0000004", customer = false))
         val seed = dao.insertProduct(product("Seed", "kg"))
         val sales = ArrayList<Rec>()
         suspend fun sale(who: Long, amount: Double, at: Long) { entry(dao, who, amount, true, at); sales += Rec(at, amount) }
@@ -94,7 +94,7 @@ class AnswerFiguresSalesTest : AnswerFigureBase() {
         assertTrue(none.lines.isNotEmpty())
 
         val zero = book("sales-zero")
-        val who = zero.insertParty(party("Free Goods Customer", "0300 0000045"))
+        val who = zero.insertParty(party("Free Goods Customer", "0300 0000005"))
         entry(zero, who, 0.0, true, now)
         val card = ask(zero, Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_TODAY))
         assertNotNull("a sale of nought is a record", card.figure)
@@ -148,10 +148,10 @@ class AnswerFiguresSalesTest : AnswerFigureBase() {
     @Test
     fun theTopGoodsAndTopCustomersAreTheDaysCountedRows() = blocking {
         val dao = book("sales-top")
-        val imran = dao.insertParty(party("Imran Seeds", "0300 0000051"))
-        val twin1 = dao.insertParty(party("Twin Khan", "0300 0000052"))
-        val twin2 = dao.insertParty(party("Twin Khan", "0300 0000053"))
-        val nasir = dao.insertParty(party("Nasir Agro", "0300 0000054", customer = false))
+        val imran = dao.insertParty(party("Imran Seeds", "0300 0000001"))
+        val twin1 = dao.insertParty(party("Twin Khan", "0300 0000002"))
+        val twin2 = dao.insertParty(party("Twin Khan", "0300 0000003"))
+        val nasir = dao.insertParty(party("Nasir Agro", "0300 0000004", customer = false))
         val urea = dao.insertProduct(product("Urea", "bag"))
         val zinc = dao.insertProduct(product("Zinc", "kg"))
 
