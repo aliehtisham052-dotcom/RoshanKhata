@@ -84,7 +84,8 @@ class AnswerFiguresCashTest : AnswerFigureBase() {
         // Hudhud gives the cashbook over a day, a week or a month only: a span of months or more is never added up on a card
         // (Hudhud.keepWithinReach offers the shorter spans), so the screen's whole-book figures are checked on its own queries above.
         // No row is in two spans: today's and yesterday's rows together are the two days' rows.
-        assertEquals(less(moneyIn(dayStart - day, dayEnd), moneyIn(dayStart, dayEnd)), moneyIn(dayStart - day, dayStart), 0.0001)
+        val twoDays = lineNum(ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.TODAY)), 1) + lineNum(ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.YESTERDAY)), 1)
+        assertEquals(dao.cashbookTotalOver(true, dayStart - day, dayEnd), twoDays, 0.0001)
 
         // F26: the (from, to] sums read through their wrappers are the same [from, to) rows; F20 keeps only cash (no way said is cash).
         assertEquals(moneyIn(dayStart, dayEnd), dao.cashbookTotalOver(true, dayStart, dayEnd), 0.0001)
