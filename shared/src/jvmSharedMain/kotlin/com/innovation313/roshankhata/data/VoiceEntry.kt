@@ -1840,7 +1840,7 @@ object VoiceEntry {
     private fun customerActs(words: List<String>): Boolean {
         // Asked, and the shop gave (14 Dec 2026, the review of BC-939, H3): "Tahir ne 500 maange to maine de diye", "Tahir ne paise
         // maange, maine 500 diye". The "ne" belongs to the asking; the shop said it handed the money over itself.
-        if (askedThenShopGave(words)) return false
+        if (askedThenShopGave(words) || shopDidTheFiguresVerb(words)) return false
         if (words.any { it in THEY_DID }) return true
         // "Ali gave me 750", "Ali kasih saya 500": the shop is the one handed the money (13 Nov 2026, the owner's test
         // read it as "I gave"). English and Indonesian say it with "me" or "us" right after the verb; Bengali and
@@ -1998,6 +1998,38 @@ object VoiceEntry {
         val from = if (words[s] in WE_DID) s + 2 else s + 1
         return (from until words.size).none { k -> words[k] in NE || words[k] in THEY_DID }
     }
+
+    /**
+     * The doer nearest the figure's own verb is the shop ([customerActs]; the fourth review, C1): "Kamran ne maal diya maine 500 diye",
+     * "Kamran ne maal liya maine 500 liye", "Kamran ne 500 bheje maine wasool kiye". The figure's verb is the first verb of money after
+     * the figure; walking back from it, the first doer met decides. "Kamran ne 500 diye maine raseed di" stays his payment: the verb
+     * after 500 is "diye", and the doer before it is Kamran's "ne" (the third review's C-A).
+     */
+    private fun shopDidTheFiguresVerb(words: List<String>): Boolean {
+        val f = words.indexOfFirst { w -> w.any { it.isDigit() } }
+        if (f < 0) return false
+        // The figure's own verb stands before any next doer: "Kamran ne 500 ada kiye maine bill de diya" has its verb ("ada kiye") in
+        // words this list does not hold, and the "diya" after "maine" is the bill's.
+        val v = (f + 1 until words.size).firstOrNull { k -> words[k] in MONEY_VERB_WORDS } ?: return false
+        // A doer between the figure and that verb: the verb is the shop's own taking only when it follows the shop's word straight
+        // ("Kamran ne 500 bheje maine wasool kiye": the shop collected it); with a thing between ("maine bill de diya", "maine raseed
+        // di", "maine 2 bori di", "maine confirm kar diya") the verb is that thing's, and the figure's own verb was not this list's.
+        val between = (f + 1 until v).filter { k -> words[k] in SHOP_DID || words[k] in NE || words[k] in THEY_DID }
+        if (between.isNotEmpty()) {
+            val d = between.last()
+            val shop = words[d] in SHOP_DID || (words[d] in NE && d > 0 && words[d - 1] in WE_DID)
+            return shop && d + 1 == v
+        }
+        for (k in v - 1 downTo 0) {
+            val w = words[k]
+            if (w in SHOP_DID) return true
+            if (w in NE) return k > 0 && words[k - 1] in WE_DID
+            if (w in THEY_DID) return false
+        }
+        return false
+    }
+
+    private val MONEY_VERB_WORDS: Set<String> by lazy { (GAVE + GOT).filter { ' ' !in it }.toSet() }
 
     /** Forms of asking for money ([customerActs]): the asker is not the one who handed it over. */
     private val ASKED_WORDS = setOf("manga", "maanga", "mange", "maange", "mangay", "mangi", "maangi", "talab", "mutalba", "مانگا", "مانگے", "مانگی",

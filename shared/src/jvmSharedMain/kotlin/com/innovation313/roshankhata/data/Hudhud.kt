@@ -8016,6 +8016,9 @@ object Hudhud {
      * names nobody takes the doer of the half before it ([carriedDoer]). Nothing is merged: each amount stays its own entry, shown one
      * at a time and written only by the owner's tap ([AnswerBook]'s entries card).
      */
+    /** Verb words a half's name words can carry ([twoEntries]): "kiye", "nikale", "bhej". */
+    private val LENT_VERB_DEBRIS = setOf("kiye", "kiya", "ki", "kia", "nikale", "nikala", "bhej", "bheje", "bheja", "de", "le", "diye", "paid", "gave", "i", "and")
+
     /** A man marked in a half of his own ([twoEntries]): "Kamran ko", "Kamran se", even one the book does not hold. */
     private val OWN_MAN_MARKS = setOf("ko", "se", "کو", "سے", "को", "से")
 
@@ -8075,6 +8078,14 @@ object Hudhud {
             if (asked.count { it } == 1 && ownDoer[asked.indexOf(false)]) entries[asked.indexOf(false)]?.let { e ->
                 // A half that names nobody ("…aur maine 300 diye") is the asking half's man (the third review, H-B).
                 if (e.ids.isNotEmpty()) return e
+                // Only a half that names nobody (the fourth review, C2): "…aur maine Aslam ko 300 diye" names Aslam, who is not in the
+                // book; he is asked for, never Kamran lent in.
+                val standing = if (asked[0]) right else left
+                val named = VoiceEntry.nameWords(standing, names.map { it.name }).map { norm(it) }.filter { w ->
+                    w !in HIM_WORDS && w !in DOER_WORDS && w !in DOER_PRONOUNS && w !in BY_HIM_SET && w !in DIRECTION_SET && w !in HALF_FILLERS &&
+                        w !in OWN_MAN_MARKS && w !in LENT_VERB_DEBRIS
+                }
+                if (named.isNotEmpty()) return e
                 val half = if (asked[0]) left else right
                 val man = partiesOf(names, VoiceEntry.nameWords(half, names.map { it.name }), half)
                 return if (man.isNotEmpty()) e.copy(ids = man) else e

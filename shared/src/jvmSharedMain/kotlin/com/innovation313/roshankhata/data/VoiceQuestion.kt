@@ -914,7 +914,44 @@ object VoiceQuestion {
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
     internal fun notAMove(clause: String): Boolean =
         saysCondition(clause) || saysFuture(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause) ||
-            sentADocument(clause)
+            sentADocument(clause) || debtNoteUnclear(clause) || reportedSpeech(clause)
+
+    /**
+     * A man's words reported, with the shop's "maine" straight after his "kaha / bola / bataya" (the fourth review): "Kamran ne kaha
+     * maine 500 de diye" is he says he paid, or the owner says he told him the shop paid — the words cannot tell. No entry; "Kamran ne
+     * bola paise do, maine 500 de diye" (asked, then the shop gave) is not this shape.
+     */
+    internal fun reportedSpeech(clause: String): Boolean {
+        val w = normalise(Digits.toLatin(clause)).split(' ')
+        return w.indices.any { i ->
+            w[i] in SPEECH_WORDS && (0 until i).any { w[it] in NE_MARKS } && run {
+                var k = i + 1
+                while (k < w.size && w[k] in SPEECH_LINKS) k++
+                k < w.size && (w[k] in SHOP_SELF_DOERS || (w[k] in SHOP_SELF_PRONOUNS && w.getOrNull(k + 1) in NE_MARKS))
+            }
+        }
+    }
+
+    private val SPEECH_WORDS: Set<String> by lazy {
+        listOf("kaha", "kahaa", "bola", "bataya", "batlaya", "kehta", "kaha tha", "کہا", "بولا", "بتایا", "कहा", "बोला", "बताया").map { normalise(it) }.toSet()
+    }
+    private val SPEECH_LINKS: Set<String> by lazy { listOf("ke", "ki", "tha", "thi", "hai", "کہ", "تھا", "कि", "था").map { normalise(it) }.toSet() }
+    private val NE_MARKS: Set<String> by lazy { listOf("ne", "nay", "نے", "ने").map { normalise(it) }.toSet() }
+    private val SHOP_SELF_DOERS: Set<String> by lazy {
+        listOf("maine", "mainne", "mene", "humne", "hamne", "مینے", "ہمنے", "मैंने", "मैने", "हमने").map { normalise(it) }.toSet()
+    }
+    private val SHOP_SELF_PRONOUNS: Set<String> by lazy { listOf("main", "mein", "hum", "ham", "میں", "ہم", "मैं", "हम").map { normalise(it) }.toSet() }
+
+    /**
+     * An Indonesian note of a debt whose side the words do not give (the fourth review, H1): "catat pembayaran utang 75000 untuk Naeem
+     * Khan" (a payment of a debt, by whom?), "catat utang toko …" (the shop's own debt), "… untuk dibayar ke …", "… sudah lunas", an
+     * instalment. No entry; the owner types it.
+     */
+    internal fun debtNoteUnclear(clause: String): Boolean {
+        val w = normalise(clause).split(' ')
+        return w.any { it in setOf("catat", "catatkan", "mencatat", "tulis", "tuliskan") } && w.any { it in setOf("utang", "hutang") } &&
+            w.any { it in setOf("bayar", "pembayaran", "pelunasan", "lunas", "dilunasi", "cicilan", "angsuran", "gue", "toko", "dibayar") }
+    }
 
     /**
      * Money said NOT to have arrived (14 Dec 2026, the independent review of BC-938, H1): "Kamran sent 500 but I did not receive it",
@@ -933,8 +970,14 @@ object VoiceQuestion {
         val phrases = NOT_RECEIVED_PHRASES.map { normalise(it) }.filter { it.isNotEmpty() }
         for (i in w.indices) {
             val p = phrases.firstOrNull { ph -> ph.split(' ').let { q -> w.subList(i, minOf(w.size, i + q.size)) == q } } ?: continue
-            val before = w.getOrNull(i - 1)
-            if (before != null && (before in NOT_RECEIVED_OBJECT || w.getOrNull(i - 2) in NOT_RECEIVED_OBJECT && before in OBJECT_FILLERS)) return false
+            // Back over fillers ("abhi tak", "usko", "paise") to the thing named; a figure right before it is the money itself.
+            var k = i - 1
+            while (k >= 0 && w[k] in OBJECT_FILLERS) k--
+            if (k >= 0 && w[k] in NOT_RECEIVED_OBJECT) return false
+            // English names it after the verb: "did not receive the goods", "has not received his receipt" (the fourth review, M1).
+            var j = i + p.split(' ').size
+            while (j < w.size && j < i + p.split(' ').size + 3 && w[j] in OBJECT_FILLERS) j++
+            if (j < w.size && w[j] in NOT_RECEIVED_OBJECT) return false
             return true
         }
         return false
@@ -942,11 +985,12 @@ object VoiceQuestion {
 
     private val NOT_RECEIVED_OBJECT: Set<String> by lazy {
         listOf("maal", "mal", "saman", "samaan", "goods", "stock", "receipt", "raseed", "rasid", "baqi", "baaki", "baki", "wapas", "wapis",
-            "delivery", "parcel", "bori", "boriyan", "مال", "سامان", "رسید", "باقی", "واپس", "माल", "सामान", "रसीद", "बाकी", "बाक़ी", "वापस")
+            "delivery", "parcel", "bori", "boriyan", "rest", "remaining", "balance", "change", "bill", "receipts", "مال", "سامان", "رسید", "باقی", "واپس", "माल", "सामान", "रसीद", "बाकी", "बाक़ी", "वापस")
             .map { normalise(it) }.toSet()
     }
 
-    private val OBJECT_FILLERS = setOf("abhi", "tak", "bhi", "to", "yet", "still")
+    private val OBJECT_FILLERS = setOf("abhi", "tak", "bhi", "to", "yet", "still", "usko", "usay", "use", "unko", "mujhe", "paise", "paisay",
+        "the", "his", "her", "my", "any", "lekin", "magar", "but", "and", "aur")
 
     /** A paper is what was sent, with no figure in its clause ("bill bheja", "sent the invoice"); [promiseOnly]'s paper across clauses. */
     private fun paperSent(clause: String): Boolean {
@@ -1378,7 +1422,11 @@ object VoiceQuestion {
     /** Bengali "lying / stuck out there": "বাজারে আমার কত টাকা পড়ে আছে" (14 Dec 2026, BC-941; the bank held "আটকে আছে" but not this). */
     private fun stuckBn(t: String): Boolean = saysAny(t, listOf("পড়ে আছে", "পরে আছে", "পড়ে রয়েছে", "আটকে আছে")) &&
         // Not money lying WITH the shop or in its own till (the third review, M-E): "আমার কাছে লোকের কত টাকা পড়ে আছে", "আমার ক্যাশে".
-        !saysAny(t, listOf("আমার কাছে", "আমাদের কাছে", "ক্যাশে", "দোকানে", "ড্রয়ারে", "ড্রয়ারে"))
+        !saysAny(t, listOf("আমার কাছে", "আমাদের কাছে")) &&
+        // Whole words only (the fourth review, M3): "দোকানের" (the shop's) is not "দোকানে" (in the shop).
+        t.split(' ').none { it in BN_TILL }
+
+    private val BN_TILL: Set<String> by lazy { listOf("ক্যাশে", "দোকানে", "ড্রয়ারে", "ড্রয়ারে").map { normalise(it) }.toSet() }
     private val BN_MONEY = listOf("টাকা", "পয়সা")
 
     /**
@@ -1726,14 +1774,15 @@ object VoiceQuestion {
         saysAny(t, MILNA) && (saysAny(t, MONEY_THING) || saysAny(t, MONEY_WORDS) || t.split(' ').any { w -> w.isNotEmpty() && w.all { it.isDigit() } }) &&
             !saysAny(t, MEETING) && (saysAny(t, TO_ME) || !saysAny(t, KO_WORDS)) &&
             // "maal milne par 500 dene hain" (the third review, H-A): a time clause, and the shop gives.
-            !saysAny(t, MILNE_WHEN) && !saysAny(t, GIVE_STILL)
+            // (Only the time-clause shape; a bare "dene" beside "milne" is not enough — the fourth review, H2: "jinhone dene hain unse
+            // kitna paisa milna hai" is the shop's to get.)
+            !saysAny(t, MILNE_WHEN)
 
     private val CHUKANE_WALE = listOf("chukane wale", "chukane walay", "chukane waale", "chukane walon", "chukane waalon", "chukane wali",
         "چکانے والے", "چکانے والوں", "चुकाने वाले", "चुकाने वालों")
 
     private val MILNE_WHEN = listOf("milne par", "milne pe", "milne ke baad", "milne se pehle", "milne se pahle", "ملنے پر", "ملنے کے بعد",
         "ملنے سے پہلے", "मिलने पर", "मिलने के बाद", "मिलने से पहले")
-    private val GIVE_STILL = listOf("dene", "dena", "deni", "chukana", "chukane", "chukani", "دینے", "دینا", "دینی", "देने", "देना", "देनी")
 
     private val MILNA = listOf("milna", "milne", "milni", "ملنا", "ملنے", "ملنی", "मिलना", "मिलने", "मिलनी")
     private val MEETING = listOf("umeed", "ummeed", "umid", "ja raha", "ja rahi", "ja rha", "ja rhi", "jaana", "jana", "jaunga", "jaungi",
@@ -1745,8 +1794,16 @@ object VoiceQuestion {
      * mirror, "logon ne mera paisa dabaya hua hai", is [othersHoldMine].
      */
     internal fun shopHolds(t: String): Boolean =
-        saysAny(t, DETAINED.filter { it != "dabaya hai" && it != "دبایا ہے" && it != "दबाया है" }) && saysAny(t, SHOP_HOLDERS) &&
+        (saysAny(t, DETAINED.filter { it != "dabaya hai" && it != "دبایا ہے" && it != "दबाया है" }) || moneyBeforeHeld(t)) && saysAny(t, SHOP_HOLDERS) &&
             (saysAny(t, MONEY_WORDS) || saysAny(t, MONEY_THING)) && !saysAny(t, MINE) && !otherNeBeforeHeld(t)
+
+    /** "maine logon ka kitna paisa dabaya hai" (the fourth review, M2): a bare "dabaya hai" only with the money said before it. */
+    private fun moneyBeforeHeld(t: String): Boolean {
+        val w = t.split(' ')
+        val d = (0 until w.size - 1).firstOrNull { k -> w[k] in setOf("dabaya", "دبایا", "दबाया") && w[k + 1] in setOf("hai", "ہے", "है") } ?: return false
+        val before = w.subList(0, d).joinToString(" ")
+        return saysAny(before, MONEY_WORDS) || saysAny(before, MONEY_THING)
+    }
 
     /** "maine dekha logon ne … dabaya hua hai" (the third review, M-D): another doer with "ne" after the shop's word holds it. */
     private fun otherNeBeforeHeld(t: String): Boolean {

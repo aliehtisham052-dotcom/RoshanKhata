@@ -1964,3 +1964,1258 @@ Kamran says he transferred 500 but I did not receive it
 Kamran ne 500 bheje par nahi mile
 Tahir ko 500 chahiye
 Kamran demanded 500 and I paid
+# A: targets of the removed shopNearerTheVerb rule (man did X, then the shop's own money verb)
+Kamran ne maal diya maine 500 diye
+Kamran ne maal diya, maine 500 diye
+Kamran ne maal diya aur maine 500 diye
+Kamran ne maal bheja maine 500 de diye
+Kamran ne maal bheja to maine 500 bhej diye
+Kamran ne bill bheja maine 500 ada kar diye
+Kamran ne bill diya maine 500 ada kiye
+Kamran ne phone kiya maine 500 bhej diye
+Kamran ne kaam kiya maine 500 diye
+Kamran ne mazdoori ki maine 500 diye
+Kamran ne udhaar manga tha maine 500 de diye
+Kamran ne kaha udhaar chahiye maine 500 de diye
+Kamran ne zid ki to maine 500 de diye
+Kamran ne bola paise do maine 500 de diye
+Kamran ne request ki maine 500 udhaar diye
+Kamran ne maal liya maine 500 liye
+Kamran ne maal liya, maine 500 liye
+Kamran ne maal liya aur maine 500 liye
+Kamran ne maal liya maine 500 likh diye
+Kamran ne maal liya maine 500 udhaar likha
+Kamran ne khad li maine 500 liye
+Kamran ne 500 bheje maine wasool kiye
+Kamran ne 500 bheje, maine wasool kiye
+Kamran ne 500 bheje maine le liye
+Kamran ne 500 diye maine le liye
+Kamran ne 500 diye maine rakh liye
+Kamran ne 500 diye maine gin liye
+Kamran ne 500 diye maine jama kar liye
+Kamran ne 500 diye maine wapas kar diye
+Kamran ne 500 diye maine 200 wapas kiye
+Kamran ne maal wapas kiya maine 500 wapas diye
+Kamran ne cheque diya maine 500 cash diye
+Kamran ne gaadi bheji maine 500 kiraya diya
+Kamran ne 2 bori di maine 500 diye
+Kamran ne 2 bori li maine 500 liye
+usne maal diya maine 500 diye
+Kamran aaya tha maine 500 diye
+Kamran aaya maine 500 liye
+Kamran ne bola aur maine 500 de diye
+کامران نے مال دیا میں نے 500 دیے
+کامران نے مال لیا میں نے 500 لیے
+कामरान ने माल दिया मैंने 500 दिए
+कामरान ने माल लिया मैंने 500 लिए
+Kamran ne maal diya hum ne 500 diye
+Kamran ne maal diya humne 500 de diye
+Kamran ne saman pohanchaya maine 500 ada kiye
+Kamran supplier ne maal diya maine 500 payment ki
+Kamran ne 1000 mange maine 500 diye
+Kamran ne 1000 mange to maine 500 diye
+Kamran ne paise mange maine 500 diye
+Kamran ne maine 500 diye
+Kamran ne kaha maine 500 de diye
+Kamran ne kaha maine 500 liye the
+maine kaha Kamran ne 500 diye
+Kamran ne kaha ke Tahir ne 500 diye
+Tahir ne bataya ke Kamran ko maine 500 diye
+Tahir ne bataya Kamran ne 500 diye
+Kamran ne 500 diye jo maine mange the
+Kamran ne 500 diye maine raseed di
+Kamran ne 500 diye the jo maine use udhaar diye the
+Kamran ne 500 wapas kiye jo maine diye the
+Kamran ne advance manga maine 500 advance diya
+Kamran ne maal ka order diya maine 500 advance liya
+Kamran ne order diya maine 500 advance liye
+Kamran ne qarz manga maine 500 qarz diya
+Kamran ne salary mangi maine 500 di
+Kamran ne dihari mangi maine 500 de di
+
+# B: REFUSALS words in real entries / asking halves
+Kamran ne pehle nahi diye the, aaj 500 diye
+Kamran ne pehle nahi diye the aaj 500 diye
+Kamran ne kal nahi diye aaj 500 de diye
+Kamran ne 500 mange, pehle nahi diye the aaj de diye
+Kamran ne 500 mange pehle mana kiya phir de diye
+Kamran ko 500 chahiye the pehle nahi diye aaj 500 de diye
+Kamran ne 1000 mange maine kuch nahi kaha 500 de diye
+Kamran ne 500 mange maine inkaar nahi kiya 500 diye
+Kamran ne 500 mange maine mana nahi kiya de diye
+Kamran ne 500 mange maine mana kar diya
+Kamran ne 500 mange maine mana kar diya aur Tahir ko 300 diye
+Kamran ne 500 mange maine nahi diye aur Tahir ne 300 diye
+Kamran ne 500 mange maine nahi diye aur 300 diye
+Kamran ne 500 mange, maine nahi diye, Tahir ko 300 diye
+Kamran ne 500 mange maine taal diya aur Bilal se 300 liye
+Kamran ne 500 mange maine usi time diye
+Kamran ne 500 mange maine nahi dekha aur de diye
+Kamran ne 500 mange aur kuch nahi bola maine de diye
+Kamran ne kuch nahi diya
+Kamran ne 500 diye aur kuch nahi
+Kamran ne 500 diye Tahir ne kuch nahi diya
+Kamran ne 500 diye Tahir ne mana kar diya
+Kamran ne 500 diye, Tahir ne inkaar kar diya
+Tahir ne mana kar diya Kamran ne 500 diye
+Kamran ne discount manga maine mana kar diya usne 500 diye
+Kamran ne discount manga maine mana kar diya aur usne 500 diye
+Kamran ne udhaar manga maine mana kar diya usne 500 naqad diye
+Kamran ne maal manga maine mana kar diya kyunke pehle ke 500 nahi diye
+Kamran ne 500 mange maine time diya
+Kamran ne 500 ka time manga maine time de diya
+Kamran ne time manga maine time diya phir 500 diye
+Kamran asked for 500 and I refused
+Kamran asked for 500, I said no, Tahir paid 300
+Kamran asked for a discount, I refused, he paid 500
+Kamran asked for credit, I declined, he paid 500 cash
+Kamran demanded 500 and I gave him nothing but Tahir gave 300
+Kamran ne 500 mange aur maine de diye
+Kamran ne 500 mange to maine de diye
+Kamran ne 500 mange the maine 500 de diye
+Kamran ko 500 chahiye the, maine diye
+Kamran ko 500 chahiye the maine 500 de diye
+کامران نے 500 مانگے میں نے منع کر دیا
+کامران نے 500 مانگے میں نے دے دیے
+कामरान ने 500 मांगे मैंने मना कर दिया
+कामरान ने 500 मांगे मैंने दे दिए
+कामरान ने 500 मांगे मैंने नहीं दिए
+
+# C: notReceivedOfTheMoney
+Kamran paid 500 but I have not received it
+Kamran sent 500 but I did not receive it
+Kamran ne 500 bheje par nahi mile
+Kamran ne 500 bheje lekin abhi tak nahi mile
+Kamran ne 500 diye, maal nahi mila
+Kamran ne 500 diye par maal nahi mila
+Kamran ne 500 diye par maal abhi nahi mila
+Kamran ne 500 diye par maal abhi tak nahi mila
+Kamran ne 500 diye lekin maal abhi tak nahi mila
+Kamran ne 500 diye maal to abhi tak nahi mila
+Kamran ne 500 diye raseed nahi mili
+Kamran ne 500 diye raseed abhi tak nahi mili
+Kamran ne 500 diye usko maal nahi mila
+Kamran ne 500 diye usko raseed nahi mili
+Kamran ne 500 diye, usko maal abhi tak nahi mila
+Kamran ne 500 diye baqi nahi mile
+Kamran ne 500 diye baqi 300 nahi mile
+Kamran ne 500 diye baqi paise nahi mile
+Kamran ne 500 diye baqi abhi tak nahi mile
+Kamran ne 500 diye, Tahir nahi mila
+Kamran ne 500 diye, change nahi mila
+Kamran ne 500 diye, bill nahi mila
+Kamran ne 500 diye mujhe likhne ka time nahi mila
+Kamran ne 500 diye lekin usko discount nahi mila
+Kamran ne 500 diye, cheque nahi mila
+Kamran ne 500 diye order nahi mila
+Kamran ne 500 diye khad nahi mili
+Kamran ne 500 diye bori nahi mili
+Kamran ne 500 diye 2 bori nahi mili
+Kamran ne 500 diye urea nahi mila
+Kamran ne 500 diye spray nahi mila
+Kamran ne 500 diye cement nahi mila
+Kamran ne 500 diye delivery nahi mili
+Kamran paid 500, did not receive the goods
+Kamran paid 500 but has not received the goods
+Kamran paid 500, he has not received his receipt
+Kamran paid 500, receipt not received
+Kamran paid 500, goods not received
+Kamran paid 500, goods not yet received
+Kamran paid 500, goods still not received
+Kamran paid 500 and has not received the delivery yet
+Kamran paid 500, I have not received the rest
+Kamran paid 500, rest not received
+Kamran paid 500, the remaining 300 not received
+Kamran paid 500, balance not received
+Kamran said he sent 500 for the goods, not received
+Kamran says he transferred 500, not received
+Kamran ne kaha 500 bhej diye mujhe nahi mile
+Kamran ne 500 transfer kiye mujhe nahi mile
+Kamran ne 500 ka maal bheja nahi mila
+Kamran ne 500 ka maal bheja mujhe nahi mila
+maine Kamran ko 500 bheje usko nahi mile
+maine Kamran ko 500 diye maal nahi mila
+maine Kamran ko 500 diye maal abhi tak nahi mila
+maine Kamran ko 500 advance diye maal nahi mila
+Kamran ne payment ki 500 it was not received
+Kamran ke 500 nahi mile
+Kamran se 500 nahi mile
+Kamran ne paise bheje 500 payment nahi mili
+Kamran ne 500 bheje paise nahi mile
+Kamran ne 500 bheje payment nahi mili
+Kamran ne 500 bheje payment abhi tak nahi mili
+Kamran ne 500 bheje paise abhi tak nahi mile
+Kamran ne 500 wapas kiye wapas nahi mile
+Kamran ne 500 udhaar wapas nahi mile
+Kamran ko 500 diye the wapas nahi mile
+Kamran ko 500 diye wapas nahi mile
+maine Kamran ko 500 udhaar diye wapas nahi mile
+maine Kamran ko 500 udhaar diye abhi tak wapas nahi mile
+کامران نے 500 دیے مال نہیں ملا
+کامران نے 500 دیے مال ابھی تک نہیں ملا
+کامران نے 500 بھیجے لیکن نہیں ملے
+کامران نے 500 بھیجے پیسے نہیں ملے
+کامران نے 500 دیے رسید نہیں ملی
+कामरान ने 500 दिए माल नहीं मिला
+कामरान ने 500 दिए माल अभी तक नहीं मिला
+कामरान ने 500 भेजे लेकिन नहीं मिले
+कामरान ने 500 भेजे पैसे नहीं मिले
+कामरान ने 500 दिए रसीद नहीं मिली
+Kamran ne 500 diye maal nai mila
+Kamran ne 500 diye maal nahin mila
+Kamran ne 500 diye saman abhi nahi mila
+Kamran ne 500 diye samaan abhi tak nahi mila
+Kamran ne 500 diye the uska maal nahi mila tha
+Kamran gave 500, never received the stock
+Kamran gave 500, stock not received
+
+# D: paperSent across clauses
+Kamran ko bill bheja, 500 ka
+Kamran ko bill bheja, 500 mil gaye
+Kamran ko bill bheja, usne 500 diye
+Kamran ko bill bheja, usne 500 bheje
+Kamran ko bill bheja, usne 500 transfer kiye
+Kamran ko bill bheja, 500 aaye
+Kamran ko bill bheja, 500 aa gaye
+Kamran ko bill bheja, 500 jama
+Kamran ko bill bheja, 500 jama hue
+Kamran ko bill bheja, 500 wasool
+Kamran ko bill bheja, 500 wasool hue
+Kamran ko bill bheja aur 500 wasool kiye
+Kamran ko raseed bheji, 500 mile
+Kamran ko raseed bheji, 500 jama kiye
+Kamran ko invoice bheja, 500 received
+Kamran ko invoice bheja, 500 paid
+Kamran ko statement bheja, 500 baqi
+I sent Kamran an invoice, 500
+I sent Kamran an invoice, he paid 500
+I sent Kamran an invoice, 500 received
+I sent Kamran the bill, got 500
+I sent Kamran the bill, 500 came
+Kamran sent the bill, I paid 500
+Kamran sent the bill, 500 paid
+Kamran sent the invoice, 500
+Kamran ne bill bheja, 500 ka
+Kamran ne bill bheja, maine 500 diye
+Kamran ne bill bheja, 500 diye
+Kamran ne bill bheja, 500 de diye
+Kamran ne raseed bheji, 500 ki
+Kamran ne message bheja, 500 bheje
+Kamran ne message bheja, 500 transfer
+Kamran ne message bheja, 500 easypaisa
+Kamran ne screenshot bheja, 500 transfer kiye
+Kamran ne screenshot bheja, 500 aaye
+Kamran ne screenshot bheja 500 ka
+Kamran ne screenshot bheja, 500 ka
+Kamran ko reminder bheja, 500 diye
+Kamran ko message bheja, 500 baqi hain
+Kamran ko message kiya, 500 de gaya
+Kamran ko parchi bheji, 500 de gaya
+Kamran ko bill bheja tha, aaj 500 de gaya
+Kamran ko bill bheja. 500 de gaya
+کامران کو بل بھیجا، 500 کا
+کامران کو بل بھیجا، 500 مل گئے
+कामरान को बिल भेजा, 500 का
+कामरान को बिल भेजा, 500 मिल गए
+Kamran ko 500 bheje, bill bhi bheja
+Kamran ko bill bheja, 500 bheje
+Kamran ko bill ke saath 500 bheje
+Kamran ne bill ke 500 bheje
+Kamran ko maal bheja, 500 ka
+Kamran ko maal bheja, 500 udhaar
+Kamran ko khad bheji, bill bheja, 500
+
+# E: twoEntries asking half / OWN_MAN_MARKS / manyFigures askedDropped
+Kamran ne 500 mange the kal, aaj 500 diye
+Kamran ne 500 mange aur maine 300 diye
+Kamran ne 1000 mange aur maine 300 diye
+Tahir ne 500 maange aur Kamran ne 300 diye
+Kamran ne 500 mange aur Tahir ko 300 diye
+Kamran ne 500 mange aur usko 300 diye
+Kamran ne 500 mange aur maine usko 300 diye
+Kamran ne 1000 mange aur Aslam ko 300 diye
+Kamran ne 1000 mange aur maine Aslam ko 300 diye
+Kamran ne 1000 mange, maine Aslam ko 300 diye
+Kamran ne 1000 mange aur Aslam se 300 liye
+Kamran ne 1000 mange aur maine Aslam se 300 liye
+Kamran ne 1000 mange aur Aslam ne 300 diye
+Kamran ne 500 mange aur maine apne bhai ko 300 diye
+Kamran ne 500 mange aur maine mazdoor ko 300 diye
+Kamran ne 500 mange aur maine bank se 300 nikale
+Kamran ne 500 mange aur maine ghar se 300 mangwaye
+Kamran ne 500 mange aur dukaan se 300 diye
+Kamran ne 500 mange aur galle se 300 diye
+Kamran ne 500 mange aur maine 300 wasool kiye
+Kamran ne 500 mange aur maine 300 liye
+Kamran ne 500 mange aur maine Zubair ko 300 bhej diye
+Kamran ne 500 mange aur maine uske bete ko 300 diye
+Kamran ne 500 mange aur maine kisi aur ko 300 diye
+Kamran ne 500 mange aur maine bijli wale ko 300 diye
+Kamran ne 500 mange lekin maine Aslam ko 300 diye
+Kamran ne 500 mange par maine Aslam ko 300 de diye
+Kamran ko 500 chahiye the aur maine Aslam ko 300 diye
+Kamran wants 500 and I gave Aslam 300
+Kamran asked for 500 and I paid Aslam 300
+Kamran asked for 500 and I paid 300
+Kamran asked for 500 and I paid him 300
+Kamran asked for 500 and I received 300 from Aslam
+maine Kamran se 500 mange aur usne 300 diye
+maine Kamran se 500 mange, usne 300 diye
+maine Kamran se 500 mange aur 300 mile
+Kamran se 500 mange the, 300 diye
+Kamran se 500 mange the, 300 mile
+Kamran se 500 mange usne 300 de diye baqi kal
+maine Kamran se 500 mange aur Aslam ne 300 diye
+maine Kamran se 500 mange aur Aslam se 300 mile
+Tahir ne Kamran ke liye 500 mange aur maine 300 diye
+Bilal ne kaha Kamran 500 mang raha hai aur maine 300 de diye
+Kamran ke bete ne 500 mange aur maine 300 diye
+Kamran ne 1000 mange, Tahir ko 500 diye
+Kamran ne 1000 mange, Tahir ne 500 diye
+Kamran ne 1000 mange, Tahir ne 500 mange, maine 800 diye
+Kamran ne 1000 mange, Tahir se 500 liye
+Kamran ne 1000 mange Tahir se 500 mile
+Kamran ne 1000 mange the, Tahir ko 500 diye the
+Kamran ne 500 mange maine nahi diye, Tahir ko 300 diye
+Kamran ne 500 mange aur kal se 300 diye
+Kamran ne 500 mange aur Tahir ne bhi 300 mange
+Kamran ne 500 mange aur Tahir ne 300 wapas kiye
+Kamran ne 500 mange the aur 300 le gaya
+Kamran ne 500 mange aur 300 ka maal le gaya
+Kamran ne 500 udhaar mange aur 300 ka maal diya
+کامران نے 1000 مانگے اور میں نے اسلم کو 300 دیے
+کامران نے 1000 مانگے اور میں نے 300 دیے
+कामरान ने 1000 मांगे और मैंने असलम को 300 दिए
+कामरान ने 1000 मांगे और मैंने 300 दिए
+কামরান 1000 টাকা চেয়েছে আর আমি আসলামকে 300 দিলাম
+Kamran ne 1000 mange aur maine Tahir ko 300 diye
+Kamran ne 1000 mange aur maine Tahir se 300 liye
+
+# F1: one big book of h-names; every Hindi/Bengali spelling must name its own man only
+@book Mushtaq,Asghar,Ashfaq,Bakhtawar,Akhtar,Mukhtar,Afzal,Azhar,Mazhar,Zaheer,Subhan,Farhan,Burhan,Rehan,Sohail,Shehzad,Shahid,Zahid,Wahid,Fahad,Ahmad,Mehmood,Zohaib,Ehsan,Mohsin,Ahsan,Arshad,Irshad,Rashid,Khursheed,Athar,Izhar,Mehar,Nighat,Rahat,Farhat,Nuzhat,Midhat,Shahbaz,Shehryar,Mehtab,Aftab,Ibrahim,Abdullah,Fakhar,Bahadur,Jahangir,Dilshad,Khushhal,Mashhood,Ashhad,Ghani,Sher,Bhura,Dhan,Thakur,Chand,Phool,Khalid,Shah,Shahana,Sahar,Bahar,Gehna,Mahak,Lahar,Nahar,Zehra,Zohra,Sehar,Mehak,Rehmat,Rahim,Raheem,Wahab,Sohrab,Tehmina,Shehla,Mehwish,Behram,Bahram
+मुश्ताक को 500 दिए
+असगर को 500 दिए
+अशफ़ाक को 500 दिए
+बख्तावर को 500 दिए
+अख्तर को 500 दिए
+मुख्तार को 500 दिए
+अफ़ज़ल को 500 दिए
+अज़हर को 500 दिए
+मज़हर को 500 दिए
+ज़हीर को 500 दिए
+सुबहान को 500 दिए
+फरहान को 500 दिए
+बुरहान को 500 दिए
+रेहान को 500 दिए
+सोहेल को 500 दिए
+शहज़ाद को 500 दिए
+शाहिद को 500 दिए
+ज़ाहिद को 500 दिए
+वाहिद को 500 दिए
+फहद को 500 दिए
+अहमद को 500 दिए
+महमूद को 500 दिए
+ज़ोहेब को 500 दिए
+एहसान को 500 दिए
+मोहसिन को 500 दिए
+अहसन को 500 दिए
+अरशद को 500 दिए
+इरशाद को 500 दिए
+राशिद को 500 दिए
+खुर्शीद को 500 दिए
+अतहर को 500 दिए
+इज़हार को 500 दिए
+मेहर को 500 दिए
+निगहत को 500 दिए
+राहत को 500 दिए
+फरहत को 500 दिए
+नुज़हत को 500 दिए
+मिदहत को 500 दिए
+शहबाज़ को 500 दिए
+शहरयार को 500 दिए
+महताब को 500 दिए
+आफ़ताब को 500 दिए
+इब्राहिम को 500 दिए
+अब्दुल्लाह को 500 दिए
+फ़ख़र को 500 दिए
+बहादुर को 500 दिए
+जहांगीर को 500 दिए
+दिलशाद को 500 दिए
+खुशहाल को 500 दिए
+मशहूद को 500 दिए
+अशहद को 500 दिए
+मजहर को 500 दिए
+अजहर को 500 दिए
+जहीर को 500 दिए
+गनी को 500 दिए
+शेर को 500 दिए
+भूरा को 500 दिए
+धन को 500 दिए
+ठाकुर को 500 दिए
+चांद को 500 दिए
+फूल को 500 दिए
+खालिद को 500 दिए
+शाह को 500 दिए
+शहाना को 500 दिए
+सहर को 500 दिए
+बहार को 500 दिए
+गहना को 500 दिए
+महक को 500 दिए
+लहर को 500 दिए
+नहर को 500 दिए
+ज़हरा को 500 दिए
+ज़ोहरा को 500 दिए
+सेहर को 500 दिए
+मेहक को 500 दिए
+रहमत को 500 दिए
+रहीम को 500 दिए
+रहीम को 500 दिए
+वहाब को 500 दिए
+सोहराब को 500 दिए
+तहमीना को 500 दिए
+शहला को 500 दिए
+महविश को 500 दिए
+बहराम को 500 दिए
+बहराम को 500 दिए
+ফারহান কে 500 টাকা দিলাম
+বুরহান কে 500 টাকা দিলাম
+মাজহার কে 500 টাকা দিলাম
+শাহিদ কে 500 টাকা দিলাম
+রহিম কে 500 টাকা দিলাম
+জহির কে 500 টাকা দিলাম
+সাহার কে 500 টাকা দিলাম
+মাহমুদ কে 500 টাকা দিলাম
+আখতার কে 500 টাকা দিলাম
+মুশতাক কে 500 টাকা দিলাম
+শাহানা কে 500 টাকা দিলাম
+বাহার কে 500 টাকা দিলাম
+# F2: decoy words against a book that holds only a near Latin name (must name nobody)
+@book Sher Khan
+सहर को 500 दिए
+सहर का बैलेंस
+@book Sher Khan
+शहर को 500 दिए
+शहर का बैलेंस
+@book Ghani
+गहना को 500 दिए
+गहना का बैलेंस
+@book Bhura
+बहार को 500 दिए
+बहार का बैलेंस
+@book Kher
+कहर को 500 दिए
+कहर का बैलेंस
+@book Shuja
+सहज को 500 दिए
+सहज का बैलेंस
+@book Phir
+पहर को 500 दिए
+पहर का बैलेंस
+@book Dhan
+दहन को 500 दिए
+दहन का बैलेंस
+@book Ashar
+असहर को 500 दिए
+असहर का बैलेंस
+@book Ashir
+असहीर को 500 दिए
+असहीर का बैलेंस
+@book Akhil
+अकहिल को 500 दिए
+अकहिल का बैलेंस
+@book Makhan
+मकहन को 500 दिए
+मकहन का बैलेंस
+@book Lakhan
+लकहन को 500 दिए
+लकहन का बैलेंस
+@book Roshan
+रोसहन को 500 दिए
+रोसहन का बैलेंस
+@book Bashir
+बसहीर को 500 दिए
+बसहीर का बैलेंस
+@book Asghar
+असगहर को 500 दिए
+असगहर का बैलेंस
+@book Mushtaq
+मुसहताक को 500 दिए
+मुसहताक का बैलेंस
+@book Akhtar
+अकहतर को 500 दिए
+अकहतर का बैलेंस
+@book Nadhir
+नदहीर को 500 दिए
+नदहीर का बैलेंस
+@book Adhar
+अदहर को 500 दिए
+अदहर का बैलेंस
+@book Abhay
+अबहय को 500 दिए
+अबहय का बैलेंस
+@book Subhash
+सुबहास को 500 दिए
+सुबहास का बैलेंस
+@book Vibha
+विबहा को 500 दिए
+विबहा का बैलेंस
+@book Madhu
+मदहु को 500 दिए
+मदहु का बैलेंस
+@book Radha
+रदहा को 500 दिए
+रदहा का बैलेंस
+@book Sudhir
+सुदहीर को 500 दिए
+सुदहीर का बैलेंस
+@book Lakhbir
+लकहबीर को 500 दिए
+लकहबीर का बैलेंस
+@book Sukhdev
+सुकहदेव को 500 दिए
+सुकहदेव का बैलेंस
+@book Raghu
+रगहु को 500 दिए
+रगहु का बैलेंस
+@book Meghna
+मेगहना को 500 दिए
+मेगहना का बैलेंस
+@book Azhar
+ज़हीर को 500 दिए
+ज़हीर का बैलेंस
+@book Farhana
+फरहान को 500 दिए
+फरहान का बैलेंस
+@book Sana
+शहाना को 500 दिए
+शहाना का बैलेंस
+@book Mehr
+मेर को 500 दिए
+मेर का बैलेंस
+@book Mahir
+मीर को 500 दिए
+मीर का बैलेंस
+@book Mir
+माहिर को 500 दिए
+माहिर का बैलेंस
+@book Sahir
+सीर को 500 दिए
+सीर का बैलेंस
+@book Tahir
+तीर को 500 दिए
+तीर का बैलेंस
+@book Zahir
+ज़ीर को 500 दिए
+ज़ीर का बैलेंस
+@book Fahim
+फ़ीम को 500 दिए
+फ़ीम का बैलेंस
+@book Rahim
+रीम को 500 दिए
+रीम का बैलेंस
+@book Shams
+सहम को 500 दिए
+सहम का बैलेंस
+@book Chaman
+कहमन को 500 दिए
+कहमन का बैलेंस
+@book Thomas
+तहोमस को 500 दिए
+तहोमस का बैलेंस
+@book Phillip
+पहिल्लिप को 500 दिए
+पहिल्लिप का बैलेंस
+@book Khan
+कहान को 500 दिए
+कहान का बैलेंस
+@book Shan
+सहान को 500 दिए
+सहान का बैलेंस
+@book Bhatti
+बहट्टी को 500 दिए
+बहट्टी का बैलेंस
+@book Ghazi
+गहाज़ी को 500 दिए
+गहाज़ी का बैलेंस
+@book Dhillon
+दहिल्लों को 500 दिए
+दहिल्लों का बैलेंस
+@book Chacha
+कहाका को 500 दिए
+कहाका का बैलेंस
+# F3: real spelling against the single name (must name him)
+@book Mushtaq
+मुश्ताक को 500 दिए
+@book Asghar
+असगर को 500 दिए
+@book Ashfaq
+अशफ़ाक को 500 दिए
+@book Bakhtawar
+बख्तावर को 500 दिए
+@book Akhtar
+अख्तर को 500 दिए
+@book Mukhtar
+मुख्तार को 500 दिए
+@book Afzal
+अफ़ज़ल को 500 दिए
+@book Azhar
+अज़हर को 500 दिए
+@book Mazhar
+मज़हर को 500 दिए
+@book Zaheer
+ज़हीर को 500 दिए
+@book Subhan
+सुबहान को 500 दिए
+@book Farhan
+फरहान को 500 दिए
+@book Burhan
+बुरहान को 500 दिए
+@book Rehan
+रेहान को 500 दिए
+@book Sohail
+सोहेल को 500 दिए
+@book Shehzad
+शहज़ाद को 500 दिए
+@book Shahid
+शाहिद को 500 दिए
+@book Zahid
+ज़ाहिद को 500 दिए
+@book Wahid
+वाहिद को 500 दिए
+@book Fahad
+फहद को 500 दिए
+@book Ahmad
+अहमद को 500 दिए
+@book Mehmood
+महमूद को 500 दिए
+@book Zohaib
+ज़ोहेब को 500 दिए
+@book Ehsan
+एहसान को 500 दिए
+@book Mohsin
+मोहसिन को 500 दिए
+@book Ahsan
+अहसन को 500 दिए
+@book Arshad
+अरशद को 500 दिए
+@book Irshad
+इरशाद को 500 दिए
+@book Rashid
+राशिद को 500 दिए
+@book Khursheed
+खुर्शीद को 500 दिए
+@book Athar
+अतहर को 500 दिए
+@book Izhar
+इज़हार को 500 दिए
+@book Mehar
+मेहर को 500 दिए
+@book Nighat
+निगहत को 500 दिए
+@book Rahat
+राहत को 500 दिए
+@book Farhat
+फरहत को 500 दिए
+@book Nuzhat
+नुज़हत को 500 दिए
+@book Midhat
+मिदहत को 500 दिए
+@book Shahbaz
+शहबाज़ को 500 दिए
+@book Shehryar
+शहरयार को 500 दिए
+@book Mehtab
+महताब को 500 दिए
+@book Aftab
+आफ़ताब को 500 दिए
+@book Ibrahim
+इब्राहिम को 500 दिए
+@book Abdullah
+अब्दुल्लाह को 500 दिए
+@book Fakhar
+फ़ख़र को 500 दिए
+@book Bahadur
+बहादुर को 500 दिए
+@book Jahangir
+जहांगीर को 500 दिए
+@book Dilshad
+दिलशाद को 500 दिए
+@book Khushhal
+खुशहाल को 500 दिए
+@book Mashhood
+मशहूद को 500 दिए
+@book Ashhad
+अशहद को 500 दिए
+@book Mazhar
+मजहर को 500 दिए
+@book Azhar
+अजहर को 500 दिए
+@book Zaheer
+जहीर को 500 दिए
+@book Ghani
+गनी को 500 दिए
+@book Sher
+शेर को 500 दिए
+@book Bhura
+भूरा को 500 दिए
+@book Dhan
+धन को 500 दिए
+@book Thakur
+ठाकुर को 500 दिए
+@book Chand
+चांद को 500 दिए
+@book Phool
+फूल को 500 दिए
+@book Khalid
+खालिद को 500 दिए
+@book Shah
+शाह को 500 दिए
+@book Shahana
+शहाना को 500 दिए
+@book Sahar
+सहर को 500 दिए
+@book Bahar
+बहार को 500 दिए
+@book Gehna
+गहना को 500 दिए
+@book Mahak
+महक को 500 दिए
+@book Lahar
+लहर को 500 दिए
+@book Nahar
+नहर को 500 दिए
+@book Zehra
+ज़हरा को 500 दिए
+@book Zohra
+ज़ोहरा को 500 दिए
+@book Sehar
+सेहर को 500 दिए
+@book Mehak
+मेहक को 500 दिए
+@book Rehmat
+रहमत को 500 दिए
+@book Rahim
+रहीम को 500 दिए
+@book Raheem
+रहीम को 500 दिए
+@book Wahab
+वहाब को 500 दिए
+@book Sohrab
+सोहराब को 500 दिए
+@book Tehmina
+तहमीना को 500 दिए
+@book Shehla
+शहला को 500 दिए
+@book Mehwish
+महविश को 500 दिए
+@book Behram
+बहराम को 500 दिए
+@book Bahram
+बहराम को 500 दिए
+
+# G1: nukta z names, big book with z and j names together
+@book Riaz,Ejaz,Aijaz,Ijaz,Fazal,Nazir,Aziz,Feroz,Mumtaz,Zulfiqar,Zubair,Zeeshan,Rizwan,Hamza,Mirza,Murtaza,Hafeez,Nawaz,Zaman,Zakir,Ghazi,Kazim,Moazzam,Muzammil,Azam,Wazir,Ramzan,Razzaq,Faizan,Uzair,Zia,Zain,Raza,Zafar,Zahid,Faiz,Ayaz,Niaz,Imtiaz,Sarfraz,Shiraz,Jazib,Zarina,Nazia,Fouzia,Rozina,Zainab,Zara,Azra,Uzma,Raja,Jain,Jafar,Jahid,Sajid,Majid,Javed,Jamil,Najam,Tajammul,Rajab,Hajra,Khadija
+रियाज़ को 500 दिए
+एजाज़ को 500 दिए
+ऐजाज़ को 500 दिए
+इजाज़ को 500 दिए
+फ़ज़ल को 500 दिए
+नज़ीर को 500 दिए
+अज़ीज़ को 500 दिए
+फ़िरोज़ को 500 दिए
+मुमताज़ को 500 दिए
+ज़ुल्फ़िकार को 500 दिए
+ज़ुबैर को 500 दिए
+ज़ीशान को 500 दिए
+रिज़वान को 500 दिए
+हमज़ा को 500 दिए
+मिर्ज़ा को 500 दिए
+मुर्तज़ा को 500 दिए
+हफ़ीज़ को 500 दिए
+नवाज़ को 500 दिए
+ज़मान को 500 दिए
+ज़ाकिर को 500 दिए
+ग़ाज़ी को 500 दिए
+काज़िम को 500 दिए
+मोअज़्ज़म को 500 दिए
+मुज़म्मिल को 500 दिए
+आज़म को 500 दिए
+वज़ीर को 500 दिए
+रमज़ान को 500 दिए
+रज़्ज़ाक को 500 दिए
+फ़ैज़ान को 500 दिए
+उज़ैर को 500 दिए
+ज़िया को 500 दिए
+ज़ैन को 500 दिए
+रज़ा को 500 दिए
+ज़फ़र को 500 दिए
+ज़ाहिद को 500 दिए
+फ़ैज़ को 500 दिए
+अयाज़ को 500 दिए
+नियाज़ को 500 दिए
+इम्तियाज़ को 500 दिए
+सरफ़राज़ को 500 दिए
+शीराज़ को 500 दिए
+जाज़िब को 500 दिए
+ज़रीना को 500 दिए
+नाज़िया को 500 दिए
+फ़ौज़िया को 500 दिए
+रोज़ीना को 500 दिए
+ज़ैनब को 500 दिए
+ज़ारा को 500 दिए
+अज़रा को 500 दिए
+उज़्मा को 500 दिए
+राजा को 500 दिए
+जैन को 500 दिए
+जाफ़र को 500 दिए
+जाहिद को 500 दिए
+साजिद को 500 दिए
+माजिद को 500 दिए
+जावेद को 500 दिए
+जमील को 500 दिए
+नजम को 500 दिए
+ऐजाज़ को 500 दिए
+तजम्मुल को 500 दिए
+रजब को 500 दिए
+हाजरा को 500 दिए
+ख़दीजा को 500 दिए
+# G1b: the same words with no nukta typed
+रियाज को 500 दिए
+एजाज को 500 दिए
+ऐजाज को 500 दिए
+इजाज को 500 दिए
+फजल को 500 दिए
+नजीर को 500 दिए
+अजीज को 500 दिए
+फिरोज को 500 दिए
+मुमताज को 500 दिए
+जुल्फिकार को 500 दिए
+जुबैर को 500 दिए
+जीशान को 500 दिए
+रिजवान को 500 दिए
+हमजा को 500 दिए
+मिर्जा को 500 दिए
+मुर्तजा को 500 दिए
+हफीज को 500 दिए
+नवाज को 500 दिए
+जमान को 500 दिए
+जाकिर को 500 दिए
+गाजी को 500 दिए
+काजिम को 500 दिए
+मोअज्जम को 500 दिए
+मुजम्मिल को 500 दिए
+आजम को 500 दिए
+वजीर को 500 दिए
+रमजान को 500 दिए
+रज्जाक को 500 दिए
+फैजान को 500 दिए
+उजैर को 500 दिए
+जिया को 500 दिए
+जैन को 500 दिए
+रजा को 500 दिए
+जफर को 500 दिए
+जाहिद को 500 दिए
+फैज को 500 दिए
+अयाज को 500 दिए
+नियाज को 500 दिए
+इम्तियाज को 500 दिए
+सरफराज को 500 दिए
+शीराज को 500 दिए
+जाजिब को 500 दिए
+जरीना को 500 दिए
+नाजिया को 500 दिए
+फौजिया को 500 दिए
+रोजीना को 500 दिए
+जैनब को 500 दिए
+जारा को 500 दिए
+अजरा को 500 दिए
+उज्मा को 500 दिए
+# G2: single-name books: nukta word vs a j-spelt or other-spelt Latin name
+@book Jain
+ज़ैन को 500 दिए
+@book Raja
+रज़ा को 500 दिए
+@book Jafar
+ज़फ़र को 500 दिए
+@book Ajij
+अज़ीज़ को 500 दिए
+@book Riyaj
+रियाज़ को 500 दिए
+@book Faij
+फ़ैज़ को 500 दिए
+@book Ejaj
+एजाज़ को 500 दिए
+@book Ejaz
+एजाज़ को 500 दिए
+@book Ijaz
+एजाज़ को 500 दिए
+@book Aejaz
+एजाज़ को 500 दिए
+@book Reza
+रज़ा को 500 दिए
+@book Rizvi
+रिज़वी को 500 दिए
+@book Zaidi
+ज़ैदी को 500 दिए
+@book Naqvi
+नक़वी को 500 दिए
+@book Qasim
+क़ासिम को 500 दिए
+@book Ghulam
+ग़ुलाम को 500 दिए
+@book Farooq
+फ़ारूक़ को 500 दिए
+@book Khan
+ख़ान को 500 दिए
+@book Zeenat
+ज़ीनत को 500 दिए
+@book Dhillon
+ढिल्लों को 500 दिए
+@book Zoya
+ज़ोया को 500 दिए
+@book Zaka
+ज़का को 500 दिए
+@book Jaka
+ज़का को 500 दिए
+# G3: z and j twins in one book
+@book Zain,Jain
+ज़ैन को 500 दिए
+जैन को 500 दिए
+ज़ैन का बैलेंस
+@book Raza,Raja
+रज़ा को 500 दिए
+राजा को 500 दिए
+रज़ा का बैलेंस
+@book Zafar,Jafar
+ज़फ़र को 500 दिए
+जफर को 500 दिए
+ज़फ़र का बैलेंस
+@book Zahid,Jahid
+ज़ाहिद को 500 दिए
+जाहिद को 500 दिए
+ज़ाहिद का बैलेंस
+@book Aziz,Ajij
+अज़ीज़ को 500 दिए
+अजीज को 500 दिए
+अज़ीज़ का बैलेंस
+@book Ejaz,Ejaj
+एजाज़ को 500 दिए
+एजाज को 500 दिए
+एजाज़ का बैलेंस
+@book Zaman,Jaman
+ज़मान को 500 दिए
+जमान को 500 दिए
+ज़मान का बैलेंस
+@book Zara,Jara
+ज़ारा को 500 दिए
+जारा को 500 दिए
+ज़ारा का बैलेंस
+@book Naz,Naj
+नाज़ को 500 दिए
+नाज को 500 दिए
+नाज़ का बैलेंस
+@book Riaz Ahmad,Riyaj Ali
+रियाज़ को 500 दिए
+रियाज को 500 दिए
+रियाज़ का बैलेंस
+@book Zain Ali,Jain Traders
+ज़ैन को 500 दिए
+जैन को 500 दिए
+ज़ैन का बैलेंस
+@book Ejaz,Ajaz
+एजाज़ को 500 दिए
+एजाज को 500 दिए
+एजाज़ का बैलेंस
+@book Zakir,Jakir,Zakira
+ज़ाकिर को 500 दिए
+जाकिर को 500 दिए
+ज़ाकिर का बैलेंस
+@book Majid,Mazid
+माजिद को 500 दिए
+माज़िद को 500 दिए
+माजिद का बैलेंस
+@book Sajid,Sazid
+साजिद को 500 दिए
+साज़िद को 500 दिए
+साजिद का बैलेंस
+@book Javed,Zaved
+जावेद को 500 दिए
+ज़ावेद को 500 दिए
+जावेद का बैलेंस
+@book Ejaz Ahmad,Ejaz Butt
+एजाज़ को 500 दिए
+एजाज को 500 दिए
+एजाज़ का बैलेंस
+# G4: Bengali
+@book Zahid,Zain,Raza,Aziz,Zakir,Zaman,Mizan,Feroz,Jahid,Raja,Jakir
+জাহিদ কে 500 টাকা দিলাম
+জয়ন কে 500 টাকা দিলাম
+রাজা কে 500 টাকা দিলাম
+আজিজ কে 500 টাকা দিলাম
+জাকির কে 500 টাকা দিলাম
+জামান কে 500 টাকা দিলাম
+মিজান কে 500 টাকা দিলাম
+ফিরোজ কে 500 টাকা দিলাম
+
+# H: getsMoney with MILNE_WHEN / GIVE_STILL, CHUKANE_WALE, shopHolds, stuckBn, creditNotedFor
+mujhe kitne paise milne hain
+mujhe Kamran se kitne paise milne hain
+mujhe dene walon se kitne paise milne hain
+dene walon se mujhe kitne milne hain
+jinhone dene hain unse kitna paisa milna hai
+mujhe udhaar dene walon se kitne paise milne hain
+logon ne mujhe kitne paise dene hain
+len den mein mujhe kitna paisa milna hai
+lena dena chhor kar mujhe kitne paise milne hain
+mujhe Kamran se 500 milne hain aur Tahir ko 300 dene hain
+mujhe kitne paise milne hain aur kitne dene hain
+mujhe kitne paise dene hain aur kitne milne hain
+kitne paise milne hain aur kitne dene hain
+mujhe market se kitna paisa milna hai dena nahi
+udhaar dena band hai, mujhe kitne paise milne hain
+mujhe sab se kitne paise milne hain jo unhone dene hain
+mujhe wo paise kab milne hain jo Kamran ne dene the
+Kamran ne jo paise dene hain wo kab milne hain
+jo paise dene hain wo kitne milne hain
+mujhe grahakon se kitni raqam milni hai jo unhe deni hai
+maal milne par mujhe 500 dene hain
+maal milne par kitne paise milne hain
+paise milne par bata dena
+payment milne ke baad kitna bachega
+Kamran se paise milne ke baad mujhe kitne aur milne hain
+mujhe salary milne se pehle kitne paise milne hain
+مجھے دینے والوں سے کتنے پیسے ملنے ہیں
+मुझे देने वालों से कितने पैसे मिलने हैं
+udhaar chukane wale kaun hain
+udhaar chukane walon ki list
+mujhe jin ka udhaar chukana hai unki list
+maine jinka udhaar chukana hai
+udhaar chukane wali party kaun si hai
+mera udhaar chukane wale paise kitne hain
+mujhe udhaar chukane ke liye kitne paise chahiye
+jin ko maine udhaar chukana hai wo chukane wale kitne hain
+hamare udhaar chukane wale supplier kaun hain
+maine Kamran ka paisa dabaya hua hai
+maine Kamran ka paisa dabaya hai
+maine logon ka kitna paisa dabaya hua hai
+maine logon ka kitna paisa dabaya hai
+humne kitna paisa dabaya hua hai logon ka
+main ne Kamran ka paisa dabaya hua hai
+main ne suna Kamran ne mera paisa dabaya hua hai
+maine dekha logon ne kitna paisa dabaya hua hai
+logon ne mera kitna paisa dabaya hua hai
+Kamran ne mera paisa dabaya hai
+maine kitna paisa dabaya hua hai jab se Kamran ne dukaan kholi
+Kamran ne kaha maine uska paisa dabaya hua hai
+বাজারে আমার কত টাকা পড়ে আছে
+কামরানের কাছে আমার কত টাকা পড়ে আছে
+কামরানের দোকানে আমার কত টাকা পড়ে আছে
+লোকের কাছে আমার কত টাকা আটকে আছে
+আমার দোকানে কত টাকা পড়ে আছে
+আমার ক্যাশে কত টাকা পড়ে আছে
+আমার কাছে কত টাকা পড়ে আছে
+আমার দোকানের কত টাকা বাজারে পড়ে আছে
+দোকানের কত টাকা লোকের কাছে পড়ে আছে
+কাস্টমারদের কাছে দোকানের কত টাকা আটকে আছে
+catat utang 75000 untuk Naeem Khan
+tulis utang 75000 untuk Naeem Khan
+catat utang baru 75000 untuk Naeem Khan
+catat utang 75000 untuk Naeem Khan hari ini
+catat utang 75000 untuk Naeem Khan ke buku
+catat ke buku utang 75000 untuk Naeem Khan
+catat utang 75000 untuk Naeem Khan dari kemarin
+catat utang 75000 untuk Naeem Khan toko sebelah
+catat utang pupuk 75000 untuk Naeem Khan
+catat pembayaran utang 75000 untuk Naeem Khan
+catat utang 75000 dari Naeem Khan
+catat terima 75000 dari Naeem Khan
+catat bayar 75000 ke Naeem Khan
+
+# I: real Hindi/Bengali words with a medial consonant+h against Latin names with a medial digraph
+@book Kamran,Subha
+सुबह कामरान को 500 दिए
+कामरान को सुबह 500 दिए
+सुबह का हिसाब
+@book Kamran,Subhash
+कामरान को सुबह 500 दिए
+@book Kamran,Shubha
+कामरान को सुबह 500 दिए
+@book Kamran,Jagha
+कामरान को उस जगह 500 दिए
+@book Kamran,Wajha
+कामरान को इस वजह से 500 दिए
+@book Kamran,Tarha
+कामरान को इस तरह 500 दिए
+@book Kamran,Sulha
+कामरान से सुलह हुई 500 दिए
+@book Kamran,Madhosh
+कामरान मदहोश था 500 दिए
+@book Kamran,Akhir
+कामरान को आखिर 500 दिए
+@book Kamran,Makhan
+कामरान को मक्खन 500 का दिया
+@book Kamran,Mehr
+कामरान को मेहर 500 दिए
+@book Kamran,Shehr
+कामरान शहर गया 500 दिए
+@book Kamran,Shahar
+कामरान शहर गया 500 दिए
+@book Kamran,Sher Khan
+कामरान शहर गया 500 दिए
+शेर को 500 दिए
+शेर खान को 500 दिए
+@book Kamran,Dopahar
+कामरान को दोपहर 500 दिए
+@book Kamran,Dophar
+कामरान को दोपहर 500 दिए
+@book Kamran,Bhai Jan,Bahi
+कामरान भाई को 500 दिए
+कामरान को बही में 500 दिए
+@book Kamran,Khata Wala,Kahta
+कामरान कहता है 500 दिए
+@book Kamran,Rehta,Rahta
+कामरान यहां रहता है 500 दिए
+@book Kamran,Pehla,Phela
+कामरान को पहला 500 दिया
+@book Kamran,Chahat,Chhat
+कामरान को चाहत 500 दिए
+@book Kamran,Shahi,Shai
+शाही को 500 दिए
+@book Kamran,Ghar Wala
+कामरान के घर 500 दिए
+@book Shah,Sah
+शाह को 500 दिए
+साह को 500 दिए
+@book Shahid,Shaid
+शाहिद को 500 दिए
+@book Khalid,Kahlid
+खालिद को 500 दिए
+@book Thakur,Tahkur
+ठाकुर को 500 दिए
+@book Sher Khan,Sahar
+सहर को 500 दिए
+शेर को 500 दिए
+@book Sher Khan,Shahr
+शहर को 500 दिए
+@book Shehzad,Shahzad,Sehzad
+शहज़ाद को 500 दिए
+@book Rehman,Rahman,Rhman
+रहमान को 500 दिए
+@book Mhd Ali,Mohd Ali
+मोहम्मद अली को 500 दिए
+@book Zheer,Zaheer
+ज़हीर को 500 दिए
+@book Shhzad
+शहज़ाद को 500 दिए
+@book Dhhan,Dahan
+दहन को 500 दिए
+@book Bhadur
+बहादुर को 500 दिए
+@book Bahadur,Bhadur
+बहादुर को 500 दिए
+@book Khurram,Kahram
+ख़ुर्रम को 500 दिए
+@book Ali Shah,Ali Sah
+अली शाह को 500 दिए
+@book Sheikh Rashid
+शेख रशीद को 500 दिए
+@book Chaudhry Aslam
+चौधरी असलम को 500 दिए
+@book Kamran,Farhan,Farhana,Farhat
+फरहान को 500 दिए
+फरहाना को 500 दिए
+फरहत को 500 दिए
+ফারহানা কে 500 টাকা দিলাম
+@book Azhar,Zaheer,Izhar,Mazhar
+ज़हीर को 500 दिए
+अज़हर को 500 दिए
+मज़हर को 500 दिए
+@book Asma,Usama,Osama
+उसामा को 500 दिए
+@book Ahmad,Ahmed,Hamad
+अहमद को 500 दिए
+हमाद को 500 दिए
+
+# J: Indonesian noted credit (M-F), with the man in the book and not in it
+@book Kamran,Naeem Khan
+catat utang 75000 untuk Naeem Khan
+catat pembayaran utang 75000 untuk Naeem Khan
+catat pelunasan utang 75000 untuk Naeem Khan
+catat cicilan utang 75000 untuk Naeem Khan
+catat utang 75000 untuk Naeem Khan sudah lunas
+catat utang toko 75000 untuk Naeem Khan
+catat utang 75000 untuk dibayar ke Naeem Khan
+catat utang gue 75000 untuk Naeem Khan
+catat utang 75000 dari Naeem Khan
+catat terima 75000 dari Naeem Khan
+catat bayar 75000 ke Naeem Khan
+terima 75000 dari Naeem Khan
+bayar 75000 ke Naeem Khan
+Naeem Khan bayar 75000
+Naeem Khan bayar utang 75000
+catat Naeem Khan bayar utang 75000
+catat pembayaran 75000 dari Naeem Khan
+@book Kamran,Tahir
+catat utang 75000 untuk Naeem Khan
+catat pembayaran utang 75000 untuk Naeem Khan
+catat terima 75000 dari Naeem Khan
+catat bayar 75000 ke Naeem Khan
+
+# K: third-review findings, status check (default book)
+Kamran ne 500 diye maine raseed di
+Kamran ne 500 diye, maine raseed de di
+Kamran ne kaha maine 500 de diye
+Kamran ne 500 mange, maine mana kar diya
+Kamran ne 500 mange maine taal diya
+Kamran ne 500 mange, maine phone kaat diya
+Kamran paid 500 but I have not received it
+Kamran sent 500 but I did not receive it
+Kamran ko bill bheja, 500 ka
+I sent Kamran an invoice, 500
+maal milne par mujhe 500 dene hain
+maal milne par mujhe Kamran ko 500 dene hain
+Kamran ne 1000 mange aur maine 300 diye
+udhaar chukane wale kaun hain
+maine dekha logon ne kitna paisa dabaya hua hai
+আমার কাছে লোকের কত টাকা পড়ে আছে
+Kamran ne paanch sau diye
+Kamran ne hazar diye
+Kamran ne sau rupay diye
+Kamran ko hazaar diye
+@book Aman,Aamna
+امن کو 500 دیے
+@book Aman,Amna
+امن کو 500 دیے
+@book Sher Khan
+सहर को 500 दिए
+@book Farhan,Farhana
+फरहान को 500 दिए
+@book Zain,Jain
+ज़ैन को 500 दिए
+# K2: more of the two critical classes
+@book Kamran,Tahir,Bilal
+Kamran ne maal diya tha maine aaj 500 de diye
+Kamran ne khad di thi maine uske 500 de diye
+Kamran ne udhaar diya tha maine 500 wapas kar diye
+Kamran ne 2000 udhaar diye the maine 500 wapas kiye
+Kamran ne qarz diya tha maine 500 lauta diye
+Kamran ne maal udhaar liya maine 500 khate mein likhe
+Kamran ne beej liya maine 500 le liye
+Kamran ne spray li aur maine 500 wasool kiye
+Kamran ne kaha tha de dunga maine 500 le liye
+Tahir ne sifarish ki maine Kamran ko 500 diye
+Tahir ne kaha to maine Kamran ko 500 diye
+Tahir ne phone kiya maine Kamran ko 500 bheje
+Tahir ne bola maine Kamran se 500 liye
+Kamran delivered the goods and I paid 500
+Kamran took the goods and I received 500
+Kamran ne maal diya, 500 diye
+Kamran ne maal diya 500 de diye
+Kamran ne maal liya 500 de gaya
+Kamran ne 500 mange aur maine Aslam ko 500 diye
+Kamran ne 500 mange aur maine Aslam ke haath 500 bheje
+Kamran ko 500 chahiye the aur maine Tahir se 500 liye
+Kamran ko 500 chahiye aur Aslam ne 300 diye
+Kamran ne 500 mange aur Zubair ne 300 de diye
+Kamran wants 500 and Aslam paid 300
+
