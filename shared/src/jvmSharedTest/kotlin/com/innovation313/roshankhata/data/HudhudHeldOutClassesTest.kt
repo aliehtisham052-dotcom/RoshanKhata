@@ -1,0 +1,118 @@
+package com.innovation313.roshankhata.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The classes behind the held-out set's misses (14 Dec 2026, BC-1101..BC-1111). Each class is held here by INVENTED sentences of
+ * the same kind — never the held-out set's own (that would leak the exam) — over a small made-up book, with the sense the app
+ * ships. Every class has the sentences it must now read and the neighbours it must leave alone.
+ */
+class HudhudHeldOutClassesTest {
+
+    init { HudhudSense.use(requireNotNull(HudhudModelTest.shippedModel()) { "sense.bin not found" }) }
+
+    private val names = listOf(Hudhud.Name(1, "Kamran"), Hudhud.Name(2, "Rafiq Dar"), Hudhud.Name(3, "Naveed Traders"))
+    private val goods = listOf(Hudhud.Name(101, "Cement"), Hudhud.Name(102, "سیمنٹ"), Hudhud.Name(103, "सीमेंट"), Hudhud.Name(104, "Basmati"))
+
+    private fun ask(s: String): Hudhud.Ask = Hudhud.understand(s, names, emptyList(), null, goods).let { (it as? Hudhud.Ask.Guessed)?.ask ?: it }
+    private fun each(vararg s: String, check: (String, Hudhud.Ask) -> Unit) = s.forEach { check(it, ask(it)) }
+
+    @Test fun `what he is for is his abilities and what the app is for is the app (BC-1101)`() {
+        each("tum kis liye ho", "aap kis kaam ke hain", "تم کس لیے ہو", "तुम किस काम के हो", "আপনি কিসের জন্য", "so what are you best at",
+            "yaar tum kis maqsad ke liye ho") { s, a -> assertEquals(s, Hudhud.Ask.Abilities, a) }
+        each("ye app kis liye bani hai", "یہ ایپ کس مقصد کی ہے", "यह ऐप किस लिए है", "এই অ্যাপ কোন কাজে", "what is this app used for",
+            "aplikasi ini untuk apa") { s, a -> assertEquals(s, Hudhud.Ask.About(Hudhud.AboutTopic.APP), a) }
+        // Any other word leaves it to the readers: never his abilities or the app's page.
+        each("ye paisa kis liye hai", "Kamran kis kaam ka hai", "Cement kis kaam aata hai") { s, a ->
+            assertNotEquals(s, Hudhud.Ask.Abilities, a); assertNotEquals(s, Hudhud.Ask.About(Hudhud.AboutTopic.APP), a)
+        }
+    }
+
+    @Test fun `whether he can speak or is listening is asked of him (BC-1102)`() {
+        each("could you talk", "are you hearing me", "tum baat karte ho", "آپ بول سکتے ہیں کیا", "तुम सुन रहे हो क्या", "আপনি কি শুনছেন",
+            "هل تتكلم", "می‌توانی حرف بزنی", "توهان ٻڌو ٿا", "kamu denger gak", "bhai tum bolte ho kya", "سامعني يا هدهد") { s, a ->
+            assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.CAN_TALK), a)
+        }
+        // Praise, the volume, a customer's own talking and a complaint are not this.
+        each("kya baat hai", "speak louder", "Kamran baat karta hai", "meri baat nahi suni") { s, a ->
+            assertNotEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.CAN_TALK), a)
+        }
+    }
+
+    @Test fun `who built him is the maker, by the builder's own noun or verb (BC-1103)`() {
+        each("tumhara banane wala kaun hai", "আপনার নির্মাতা কে", "siapa yang bikin aplikasi ini", "who built you",
+            "is app ka banane wala kaun hai") { s, a -> assertEquals(s, Hudhud.Ask.About(Hudhud.AboutTopic.MAKER), a) }
+        each("Kamran ka banane wala kaun hai", "Cement banane wala kaun hai") { s, a ->
+            assertNotEquals(s, Hudhud.Ask.About(Hudhud.AboutTopic.MAKER), a)
+        }
+    }
+
+    @Test fun `bye as each script writes it is a goodbye (BC-1104)`() {
+        each("باي باي", "بای", "বাই", "টাটা", "بائے", "ta ta") { s, a -> assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.BYE), a) }
+        // A sentence that asks the book is never a goodbye.
+        each("باي سعر Cement", "tata Kamran ka hisaab") { s, a -> assertNotEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.BYE), a) }
+    }
+
+    @Test fun `an act asked politely or as a question is that act (BC-1105)`() {
+        each("ur ke dikhao", "zara ur jao", "Hudhud ur kar dikha na") { s, a -> assertEquals(s, Hudhud.Ask.Act(Hudhud.Move.FLY), a) }
+        each("একটু নাচবে", "مهرباني ڪري نچ", "tum nacho to") { s, a -> assertEquals(s, Hudhud.Ask.Act(Hudhud.Move.DANCE), a) }
+        each("هل تستطيع ان تقفز", "can you jump", "zara koodo", "ممكن تقفز") { s, a -> assertEquals(s, Hudhud.Ask.Act(Hudhud.Move.JUMP), a) }
+        each("tum kya kar sakte ho", "can you tell me Kamran's balance") { s, a -> assertTrue(s, a !is Hudhud.Ask.Act) }
+    }
+
+    @Test fun `a product said to be finished asks what is left of it (BC-1106)`() {
+        each("Cement hai ya khatam", "Basmati khatam ho gayi kya", "سیمنٹ ختم ہو گیا کیا", "सीमेंट खत्म हो गया क्या", "is Cement finished") { s, a ->
+            assertTrue("$s -> $a", a is Hudhud.Ask.Goods && a.facet == Hudhud.GoodsFacet.STOCK)
+        }
+        // A price beside the word keeps the price.
+        each("Cement ka rate kam hua kya") { s, a -> assertTrue("$s -> $a", !(a is Hudhud.Ask.Goods && a.facet == Hudhud.GoodsFacet.STOCK)) }
+    }
+
+    @Test fun `number of a thing of the book is a count, never a phone number (BC-1107)`() {
+        assertEquals(Hudhud.Ask.Count(Hudhud.Thing.CUSTOMERS), ask("number of customers"))
+        assertEquals(Hudhud.Ask.Count(Hudhud.Thing.SUPPLIERS), ask("total number of suppliers in my book"))
+        assertEquals(Hudhud.Ask.Count(Hudhud.Thing.PRODUCTS), ask("what is the number of products we have"))
+        each("number of Kamran", "phone number of Rafiq Dar") { s, a -> assertTrue("$s -> $a", a !is Hudhud.Ask.Count) }
+    }
+
+    @Test fun `asking his own name is never telling it (BC-1108)`() {
+        each("اسم من چیه", "منهنجو نالو ٻڌاءِ", "ادا منهنجو نالو ته ٻڌايو", "আমার নাম বলো") { s, a -> assertTrue("$s -> $a", a !is Hudhud.Ask.CallMe) }
+        assertEquals("Kashif", (ask("mera naam Kashif hai") as? Hudhud.Ask.CallMe)?.name)
+    }
+
+    @Test fun `a product's buyers by their own noun (BC-1109)`() {
+        each("فهرست خریداران سیمنٹ", "Cement ke khareedaron ki list dikhao", "daftar pembeli Cement", "सीमेंट के खरीदार") { s, a ->
+            assertTrue("$s -> $a", a is Hudhud.Ask.Goods && a.facet == Hudhud.GoodsFacet.BUYERS)
+        }
+    }
+
+    @Test fun `a payment expected is the day they may pay, never money collected (BC-1110)`() {
+        each("کدام مشتریان این هفته پرداخت می‌کنند", "فردا از چه کسی انتظار پرداخت داریم", "এই সপ্তাহে কোন গ্রাহক পেমেন্ট করতে পারে", "কাল কোন কাস্টমার পেমেন্ট করবে",
+            "سڀاڻي ڪير رقم ڏيڻ وارو آهي") { s, a -> assertEquals(s, Hudhud.Ask.WhenPays(emptyList()), a) }
+        each("این هفته کدام مشتریان پرداخت کردند") { s, a -> assertTrue("$s -> $a", a !is Hudhud.Ask.WhenPays) }
+    }
+
+    @Test fun `hi, are you okay, tell me about yourself and well done in more of their ways (BC-1112)`() {
+        each("হাই", "हाय हुदहुद", "هاي") { s, a -> assertEquals(s, Hudhud.Ask.Hello, a) }
+        each("are you okay", "are you fine", "چطور هستی", "kamu sehat") { s, a ->
+            assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.HOW_ARE_YOU), a)
+        }
+        each("tell me about yourself", "zara apne bare mein batao", "اپنے بارے میں بتاؤ", "who am I speaking to", "so who am I talking to here", "main kis se baat kar raha hun") { s, a ->
+            assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.WHO_ARE_YOU), a)
+        }
+        each("ممتاز", "عمل جيد") { s, a -> assertEquals(s, Hudhud.Ask.Chat(Hudhud.Talk.PRAISE), a) }
+        // The owner's own name and a customer told about are not these. (A customer's health, "Kamran theek hai kya", was small talk
+        // before this change and still is: a fault found here, not this class's.)
+        each("mera naam kya hai", "who am I") { s, a -> assertEquals(s, Hudhud.Ask.About(Hudhud.AboutTopic.OWNER_NAME), a) }
+        each("Kamran ke baare mein batao") { s, a -> assertTrue("$s -> $a", a !is Hudhud.Ask.Chat) }
+    }
+
+    @Test fun `the day's returns in the plural (BC-1111)`() {
+        each("kal ki wapsiyan kitni hain", "is hafte ki wapsiyan dikhao", "कल की वापसियां दिखाओ", "اس ہفتے کی واپسیاں دکھاؤ") { s, a ->
+            assertTrue("$s -> $a", a is Hudhud.Ask.Returns)
+        }
+    }
+}

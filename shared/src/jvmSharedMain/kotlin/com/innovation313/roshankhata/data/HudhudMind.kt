@@ -247,7 +247,11 @@ internal object HudhudMind {
         ),
         C.RETURN to listOf(
             "wapsi", "wapasi", "return", "returns", "returned", "واپسی", "वापसी", "ফেরত", "مرتجع", "مرتجعات", "المرتجعات",
-            "مرجوعی", "برگشتی", "واپسي", "retur"
+            "مرجوعی", "برگشتی", "واپسي", "retur",
+            // The plural the owner says of a day's returns (14 Dec 2026, BC-1111). Only the Urdu and Hindi letters: none is in the bank and
+            // a word in these scripts is never matched by sound, so the learnt sense is the same. The Roman plural is in Hudhud.CAME_BACK
+            // (here it met the bank's "wapas" by sound and changed the sense's features: HudhudModelTest refused it).
+            "واپسیاں", "वापसियां", "वापसियाँ"
         ),
         C.CALCULATOR to listOf(
             "calculator", "calculater", "calcolator", "kalkulator", "calc", "calculation", "calculations", "کیلکولیٹر",
