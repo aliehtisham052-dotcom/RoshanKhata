@@ -48,6 +48,10 @@ object VoiceEntry {
         "diye", "diya", "di", "dee", "dena", "dene", "de diye", "de dia",
         "دیے", "دیا", "دی", "دیں", "دینا", "دیئے",
         "gave", "give", "given", "paid", "pay", "lent",
+        // English "sent" and "transferred" (14 Dec 2026, BC-938): without them "Kamran sent me 500" had no verb of money and its side
+        // fell to the learnt sense (read as the shop giving); now "I sent Kamran 500" is the shop giving and "Kamran sent me 500",
+        // "sent 500 to me" the shop getting ([customerActs]).
+        "sent", "transferred",
         // Hindi and Bengali, as their recognisers write them.
         "दिए", "दिये", "दिया", "दी", "दीं", "देना", "दे दिए", "दे दिया",
         "দিলাম", "দিয়েছি", "দিল", "দিলো", "দিয়েছে", "দেওয়া",
@@ -1784,6 +1788,9 @@ object VoiceEntry {
         // Persian with "to me" anywhere in the sentence.
         if (words.indices.any { i -> words[i] in MOVED && words.getOrNull(i + 1) in TO_US }) return true
         if (words.any { it in TO_US_ANYWHERE }) return true
+        // English "to me" / "to us" after a verb of money ("Kamran sent 500 to me", "transferred 500 to us", BC-938): the shop was handed it.
+        // Only after an English verb: Roman "to" is "then" and "me" is "in" ("500 diye to me ne ...").
+        if (words.indices.any { i -> words[i] in ENGLISH_MOVED && (i + 1 until words.size).any { k -> words[k] == "to" && words.getOrNull(k + 1) in TO_US } }) return true
         // Bengali's third person of giving ("কামরান 3000 টাকা দিয়েছে", he has given; 9 Dec 2026, BC-893): a man gave the shop, unless the
         // sentence says "I" or "we" ("আমি", "আমরা"). The shop's own giving is the first person ("দিলাম", "দিয়েছি").
         if (words.any { it in BN_HE_GAVE } && words.none { it == "আমি" || it == "আমরা" }) return true
@@ -1891,6 +1898,9 @@ object VoiceEntry {
 
     /** The one-word verbs of [GAVE] and [GOT]. */
     private val MOVED: Set<String> by lazy { (GAVE + GOT).filter { ' ' !in it }.toSet() }
+
+    /** English verbs of money moving, for "… to me" ([customerActs], BC-938). */
+    private val ENGLISH_MOVED = setOf("gave", "given", "paid", "sent", "transferred", "lent", "returned", "repaid")
 
     /** "Me" and "us" as the one handed something, right after the verb. */
     private val TO_US = setOf("me", "us", "saya", "aku", "kami", "kita")

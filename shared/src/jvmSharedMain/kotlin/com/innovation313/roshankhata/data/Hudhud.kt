@@ -2204,7 +2204,7 @@ object Hudhud {
 
     private val ENGLISH_ME: Set<String> by lazy { setOf("me", "us") }
     private val ENGLISH_TAKE: Set<String> by lazy { setOf("got", "received", "took", "borrowed", "lent", "brought", "the") }
-    private val ENGLISH_GIVE_VERBS: Set<String> by lazy { setOf("paid", "gave", "sent", "lent", "returned", "refunded", "give", "pay", "owes", "owe") }
+    private val ENGLISH_GIVE_VERBS: Set<String> by lazy { setOf("paid", "gave", "sent", "transferred", "lent", "returned", "refunded", "give", "pay", "owes", "owe") }
 
     /** "Gaya", "gayi", "gaye" in each script ([sideMarked]). */
     private val GONE_WORDS: Set<String> by lazy {

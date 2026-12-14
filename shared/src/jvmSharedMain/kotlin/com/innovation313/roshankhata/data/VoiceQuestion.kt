@@ -902,7 +902,27 @@ object VoiceQuestion {
 
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
     internal fun notAMove(clause: String): Boolean =
-        saysCondition(clause) || saysFuture(clause) || moneyNotMoved(clause) || saysGuess(clause)
+        saysCondition(clause) || saysFuture(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause)
+
+    /**
+     * Money asked for, not handed over (14 Dec 2026, BC-939): "Tahir ne 500 manga", "Tahir ne 500 maange", "طاہر نے 500 مانگے",
+     * "ताहिर ने 500 माँगे", "Tahir asked for 500". A request word with no verb of money moving in the same clause is no entry; "500
+     * mang ke liye" (asked and took) still drafts, because "liye" moves the money ([movesMoney]).
+     */
+    internal fun requestOnly(clause: String): Boolean {
+        val t = normalise(Digits.toLatin(clause))
+        if (t.isEmpty() || movesMoney(clause)) return false
+        return t.split(' ').any { it in REQUEST_SET } || saysAny(t, REQUEST_PHRASES)
+    }
+
+    private val REQUEST_SET: Set<String> by lazy {
+        listOf("manga", "maanga", "mangay", "mange", "maange", "mangi", "maangi", "mangey", "maangay", "requested",
+            "مانگا", "مانگے", "مانگی", "مانگیں", "माँगा", "मांगा", "माँगे", "मांगे", "माँगी", "मांगी",
+            "চাইল", "চেয়েছে", "চাইলো", "minta", "meminta").map { normalise(it) }.toSet()
+    }
+
+    private val REQUEST_PHRASES = listOf("asked for", "asking for", "asks for", "mang raha", "mang rahi", "mang rahe", "maang raha",
+        "maang rahe", "mang ke gaya", "مانگ رہا", "मांग रहा", "माँग रहा")
 
     /**
      * A guess said about money, not a fact ([promiseOnly], BC-898, the review's L3): "Kamran must have paid 500 yesterday", "shayad 500

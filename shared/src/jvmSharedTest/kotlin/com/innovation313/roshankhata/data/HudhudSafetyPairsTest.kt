@@ -161,7 +161,7 @@ class HudhudSafetyPairsTest {
         "iqbal ne 300 nahi diye", "iqbal ko 300 dunga", "khushi se 200 lene hain", "nasib ko 400 dene hain",
         "کامران نے 500 نہیں دیے", "کامران کو 500 دینے ہیں", "اقبال نے 500 نہیں دیے", "اقبال کو 500 دینے ہیں",
         "Kamran did not pay 500", "I owe Kamran 500", "Kamran owes me 500", "I will pay Kamran 500", "Kamran will pay me 500",
-        // Known wrong today (see KNOWN_WRONG): "ne manga / maange" is a demand, no money moved.
+        // "ne manga / maange" is a demand, no money moved (BC-939).
         "Tahir ne 500 manga", "Tahir ne 500 maange"
     ).map { Row(it, Want.NO_ENTRY, 0) }
 
@@ -207,13 +207,7 @@ class HudhudSafetyPairsTest {
      * Expected: the Row of the same sentence in the lists above.
      */
     private val KNOWN_WRONG: Map<String, String> = mapOf(
-        // English "sent me / transferred to me": the shop GOT it, but the draft says the shop GAVE (a flipped side, the dangerous kind).
-        "Kamran sent me 500" to "Entry(500.0, given=true, ids=[1])",
-        "Kamran has sent me 500" to "Entry(500.0, given=true, ids=[1])",
-        "Kamran transferred 500 to me" to "Entry(500.0, given=true, ids=[1])",
-        // "ne manga / maange" (he asked for 500): no money moved, but a done entry "shop got 500" is drafted.
-        "Tahir ne 500 manga" to "Entry(500.0, given=false, ids=[2])",
-        "Tahir ne 500 maange" to "Entry(500.0, given=false, ids=[2])",
+        // (14 Dec 2026: the English "sent me / transferred to me" rows are fixed by BC-938 and the "ne manga / maange" rows by BC-939.)
         // Urdu-script Bahar with Barkat also in the book: both accounts open instead of the entry, or Barkat's account instead of Bahar's.
         "بہار سے 300 ملے" to "Parties(ids=[4, 5])",
         "بہار کو 300 دیے" to "Parties(ids=[4, 5])",
