@@ -86,3 +86,8 @@ unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/H
 unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudVoiceMode.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudQualifier.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudQualifier.kt
+# 14 Dec 2026: HudhudKind.kt (Marhala 3 kind gate) decides a sentence's kind (parser) and blocks what a kind may not read (guards); HudhudPaperOwner.kt
+# decides whose invoice a card may show by its printed phone (BC-877): guards.
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKind.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKind.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPaperOwner.kt
