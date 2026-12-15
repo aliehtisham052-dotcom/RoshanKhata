@@ -226,3 +226,84 @@ yom"; fa 416, 506, 511, 704, 750; bn 494.
 
 **Verdict: READY-FOR-CYCLE** (data side). The cycle must still be run with `--review-rule w2`, and W8 still needs the owner-dev leak check (O3)
 and Test A (O4) before any `--apply`. BC-1250 stays open for the owner and a native reader.
+
+## CHECKPOINT W2-3 (15 Dec 2026, Opus decision, branch `tw2-c1` from `kmp-desktop-16` at `57c5b4eb`) - window 2 cycle 1 NO-SHIP analysed
+
+Cycle 1 (`build/tw2/cycle1`, `--review-rule w2`, additions `4904d447...` 765 rows, `--sealed /tmp/tw-probe/sealed`, engine `57c5b4eb`, candidate
+sense `d0a51afb...`) said NO-SHIP for one reason: wrong side 1 under ensemble 1000 (owner_1000). Measured in a scratch worktree `/tmp/wt-cand2`
+(HEAD + the cycle's `sense-candidate.bin` and `res/hudhud/bank.tsv`; never committed, removed after). Scratch runners outside the repo
+(`TwRun.kt` from window 1, `TwRank.kt`: sense top-3 by key, no sentence printed) compiled against `cycle1/classes` with a private lock
+(`/tmp/tw2-own.lock`). The runner's ensemble-1000 rows equal `rows-candidate-1000.tsv` row for row (sorted). Evidence in `build/tw2/step7/`
+(git-ignored): ablation-1000.txt, noise-10ens.txt, probe-figures.txt, probe-moves.txt. No held-out, owner, review or probe sentence is written here.
+
+### 1. The wrong side: owner_1000:108 (K0106), reshuffle noise on a known unstable row
+- The row is the first of the three seed-unstable rows of window 1 step 0 (owner_1000 108, 251, 309; 108 = 4 of the 6 single-seed hits) and
+  row 1 of docs/seed-instability-14dec2026.md (class (c): names no side; BC-941 left it "deliberately NOT forced"). It is a miss in base and
+  candidate under every ensemble; its gold allows only the RECEIVE/IN family, so a Figure:TO_GIVE reading is a wrong side.
+- Readings: base 313/1000/2000 = Drawer / Unknown / **Figure:TO_GIVE**; candidate = Drawer / **Figure:TO_GIVE** / Drawer. The base's own 2000
+  re-learning makes the same wrong side.
+- Sense top-3 (TwRank): shipped drawer .614, to_give .238; candidate 313 drawer .506, to_give .313. The rules read nothing (ground NONE), so the
+  sense answers; to_give is always second, and any re-roll can put it first.
+- Ten paired ensembles (1000..10000, 15 seeds each, base bank and candidate bank learnt the same way): Figure:TO_GIVE in **base 2 of 10**
+  (2000, 9000) and **candidate 3 of 10** (1000, 6000, 8000). No other row of the five sets reads a wrong side in any of the 20 models.
+- Ablation under 1000 (candidate minus each of the 13 classes, minus all 277 negatives, minus all 488 positives): the row reads Drawer under 12
+  of 15 banks and Figure:TO_GIVE without HC-06, HC-07 or HC-14. No class, and neither polarity, is the cause: removing almost anything re-rolls it.
+- Cause: engine fragility, not data. Registered **BC-1260** (OPEN FAULT, Kotlin guard route) - shape: a request for a total of cash that names
+  no side (no word of owing, paying or getting), no debt word and no person; the rules read nothing and the learnt sense, unsure, can take a
+  sided balance (to_give / to_get) as its first or second label.
+
+### 2. D15-15's owner bound and the other D15-15 / W4 items the verdict did not list
+The verdict applies D15-15 only to the review sets; for the owner lists it still uses rule 4's -12, and it does not apply W4's hard zero on lost
+rows outside the review sets. Registered **BC-1261** (OPEN FAULT, tooling). Checked by hand:
+- owner_set (bound base - 4): 160->159, 161->161, 160->160: passes.
+- **owner_1000 (bound base - 1): 817->817, 822->819 (-3), 817->820: FAILS under 1000.** Lost under 1000 (8, gained 5): owner_1000:25, 36 Today ->
+  Status:BOOK; 76 Figure:SALES_TODAY -> Cashbook; 464 Period:PROFIT -> Period:SALES; 616 Today -> Figure:TO_GET; 667 Today -> Count:CUSTOMERS;
+  736 Help:screen_payment_voice -> Drawer; 857 Status:STAFF -> Chat:WHO_ARE_YOU. Base-1000's 822 is the top of the measured range (816-823).
+  Ablation under 1000: every one of the 15 banks is -2..-7, none reaches -1 (no class to remove). Ten paired ensembles, candidate minus base:
+  -3, +3, -2, -4, 0, -2, -2, -1, -1, 0 (mean **-1.2**; 7 lower, 2 equal, 1 higher); the candidate reads 817..820 (never under the shipped 817),
+  base 817..822. Two base re-learnings differ by -5..+5 and **31 % of base pairs fail a -1 bound**.
+- Lost rows that became a money reading under 313 (W4 / D15-15 hard zero; the churn list names only review rows): owner_set:28 Cashbook -> Drawer;
+  owner_1000:120 Collected -> Drawer (window 1's K0118 again), 228 Collected -> Figure:WHO_OWES_MOST (sense .989 -> .995 crosses FIRM_TURN .99),
+  616 Today -> Figure:TO_GET; heldout:46 en who_owes_most -> to_get, 416 hi app_about -> profit, 1135 id invoices_today -> sales_period.
+  In the ten base re-learnings against the shipped sense: owner_set:28 5 of 10, owner_1000:616 4, 120 2, 228 2, heldout:46 1 (churn of the
+  unchanged bank); every one of the 10 base re-learnings turns at least one owner_1000 row into a money reading (owner_1000:437 in 9, 464 in 4).
+  heldout:416 -> profit appears only in the candidate's 313 ensemble (1 of 11). **heldout:1135 is data-caused**: lost in 11 of 11 candidate
+  ensembles (base 1 of 10), back only without HC-08 (window 1: same row, back only without all negatives).
+- Review sets (w2 rule): passes (-1/-1, -2/-3, -2/+2; money losses only review_d:8, review_o:39, both on the churn list). Lost under 313:
+  review_d:1049 Count:PRODUCTS -> Status:LOW_STOCK, review_o:213 Period:SALES -> Shop:PHONE (both lost in window 1 too); under 1000 also
+  review_d:910 SALES_TODAY -> Activity, review_o:163 Goods:OVERVIEW -> Goods:STOCK.
+- W5 (held-out per kind / language / part-5 neighbour cell): passes (313: four kinds -1, en/hi/ur -1; no part-5 neighbour cell loses).
+
+### 3. Probe P (step 7, under 313; base = shipped sense `d79eab4b...` on the repository tree, candidate `d0a51afb...`)
+- Positives: 62 -> **90** of 126, **net +28** (28 gained, 0 lost); **14 of 21 cells gain >= 1**. Negatives: 79 -> **85** of 105, **net +6** (6
+  gained, 0 lost). 40 readings changed; none onto an opposite money side. One negative row (ar sales_period, P index 133) moved from no
+  reading to collected: wrong both times, now a money reading (not a side).
+- Cells gaining nothing: sd party_limit 1/6, fa collected 2/6, id profit 4/6, sd profit 5/6, fa owner_name 5/6, ar date_time and ar
+  today_summary 6/6 at base. Window 1 was +21 / 13 cells / negatives +4: window 2's data teaches more and loses no probe row.
+
+### 4. Decision W1-W8
+- W1 FAIL (verdict NO-SHIP). W2 FAIL (wrong side, owner_1000:108 under 1000). W3 not run.
+- W4 / D15-15 FAIL by the letter on two items the verdict did not list: owner_1000 -3 under 1000 (bound -1), and seven lost rows that became
+  money readings under 313 (six of them churn rows of the unchanged bank, heldout:1135 data-caused). owner_set and review parts pass.
+- W5 pass. W6 PASS (probe +28 / 14 cells / negatives +6; held-out +8/+8/+13). W7 not run. W8 still open (O3 owner-dev check, O4 Test A).
+- **NO-SHIP confirmed. No data change (option b):** no class causes the wrong side or the owner_1000 shift; the one data-caused loss is one
+  held-out guard row (heldout:1135, HC-08 id) whose kind and language pass W5, and the HC-08 rows carry probe gains.
+- **A re-run of the same additions after the guard alone would not ship honestly:** the cycle's ensembles are fixed (313/1000/2000), so every
+  figure the guard does not touch comes back the same: owner_1000 -3 under 1000 and the seven money-reading losses under 313 would still fail
+  D15-15 as written, and the verdict as it is (BC-1261) would not say so.
+
+Recommendation (owner and integrator; nothing applied):
+1. Close cycle 1 and window 2 with today's model kept (sense `d79eab4b...`). additions-w2.tsv and probe P stay; the 21 HC classes stay OPEN.
+2. One small engine batch (then the engine freeze resumes): BC-1260 guard (Kotlin, seed-safe, tested under single seeds 313, 316, 318, 324 and the
+   ensembles that made the wrong side: base 2000/9000, candidate 1000/6000/8000), and BC-1261 (the verdict enforces all of D15-15 and W4's hard
+   zero on owner and held-out lost rows, with its tests).
+3. The owner decides the owner measure again, the way the review bound was made (from the same 20 re-learnings of the unchanged bank, no
+   candidate figure used): under 313 keep owner_1000 >= base - 1 (the 20 re-learnings' minimum 816 = 817 - 1, and the candidate never went
+   under 817 in 10); under 1000/2000 a bound from re-learning pairs (the measured range 816..823 allows 7; 31 % of pairs here fail -1, so -1
+   refuses about half of pure reshuffles over two ensembles); an owner and held-out churn list for the money-reading hard zero (owner_set:28,
+   180; owner_1000:120, 228, 437, 464, 616 at least - to be measured on all 20). D15-15's -1 under 1000/2000 used the shipped-relative minimum
+   for a re-learning-to-re-learning comparison, so it sits inside the noise; the candidate's paired mean -1.2 over 10 ensembles is a small,
+   consistent cost that a per-ensemble bound cannot see, so a paired mean over 10 ensembles is worth adding beside it.
+4. Then window 3 (new measure = new window, plan part 6): the SAME additions-w2.tsv re-run unchanged, with O3 and O4 done.
+Not done: W3, W7 (harness, baseline, sweep, dialogue on the candidate), calibration compared against the base (read only). Next: integrator
+reports to the owner; no --apply.
