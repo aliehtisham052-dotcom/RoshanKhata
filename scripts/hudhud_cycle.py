@@ -74,6 +74,12 @@ THE SHIP RULE (verdict): every one of these, or NO-SHIP with each failed one sai
   6. the seed-safe guard tests and the byte-for-byte model test pass against the candidate bank and sense (DIR/junit.txt);
   7. the certainty table and the thresholds were derived again on the candidate (DIR/calibration.md, lesson 165). They are
      a REPORT: a changed threshold in Hudhud.decide is a code change for a person, never made by this cycle (lesson 167).
+The review sets' part of rule 4 is chosen with `verdict --review-rule w1|w2` (hudhud_cycle.sh --review-rule; default w1):
+  w1 (the rule above, since 26 Nov 2026): each review set's held rows -12 under any ensemble;
+  w2 (training window 2, D15-14, 15 Dec 2026; docs/training-window-plan-14dec2026.md "Window 2 rules"): under EVERY ensemble
+     the candidate's gold-scored count of each review set is not below its base's minus the noise bound measured on today's
+     own bank (hudhud_review_gold.NOISE_W2), and no lost review row reads a wrong money side or becomes a money reading.
+  Either way the verdict REPORTS the gold-scored figures (scripts/hudhud_review_gold.py) beside the cycle's own.
 """
 import hashlib
 import importlib.util
@@ -116,6 +122,8 @@ GAIN_OWNER, GAIN_HELD = 12, 6
 LOSS = {"heldout strict": 6, "owner_set": 12, "owner_1000": 12, "review_d": 12, "review_o": 12}
 HARD = ("wrong side", "wrong amount", "wrong person", "wrong product")
 SETS = ("heldout", "owner_set", "owner_1000", "review_d", "review_o")
+# The review sets' part of rule 4 (verdict --review-rule): w1 the -12 above (default), w2 training window 2's measured rule.
+REVIEW_RULES = ("w1", "w2")
 
 
 def _load(name):
@@ -490,8 +498,11 @@ def floors():
     return f
 
 
-def decide(fig, gate_state, junit_ok, calibrated, compare=None):
-    """(ship, reasons, table lines). Pure: the self-test drives it with made-up figures."""
+def decide(fig, gate_state, junit_ok, calibrated, compare=None, review_rule="w1", review_w2=None):
+    """(ship, reasons, table lines). Pure: the self-test drives it with made-up figures. [review_rule] "w2" replaces rule 4's -12
+    on the review sets with [review_w2], the reasons hudhud_review_gold.window2_for_cycle gave (None = not judged: no SHIP)."""
+    if review_rule not in REVIEW_RULES:
+        raise ValueError(f"review rule {review_rule!r} is not one of {REVIEW_RULES}")
     reasons, table = [], []
     if gate_state is None:
         return False, ["the gate did not pass (DIR/gate.txt)"], table
@@ -520,6 +531,8 @@ def decide(fig, gate_state, junit_ok, calibrated, compare=None):
             reasons.append(f"gain inside the noise under ensemble {e}: owner lists {d_owner:+d} (needs +{GAIN_OWNER}), "
                            f"held-out strict {d_held:+d} (needs +{GAIN_HELD})")
         for s, n in LOSS.items():
+            if review_rule == "w2" and s in ("review_d", "review_o"):
+                continue    # judged by the window 2 rule below, against the measured noise of today's bank
             d = v("candidate", s) - v("base", s)
             if d < -n:
                 reasons.append(f"loss past the noise under ensemble {e}: {s} {d:+d} (allowed -{n}; rows in compare/)")
@@ -531,6 +544,11 @@ def decide(fig, gate_state, junit_ok, calibrated, compare=None):
         r, t = fig.get(("candidate", "313", "heldout strict"), 0), fig.get(("candidate", "313", "heldout strict total"), 0)
         if t and r * 100 < fl["heldout_pct"] * t:
             reasons.append(f"floor: held-out {r}/{t} under {fl['heldout_pct']}%")
+    if review_rule == "w2":
+        if review_w2 is None:
+            reasons.append("window 2 review rule: not judged (no rows files to score against gold)")
+        else:
+            reasons += [f"window 2 review rule: {r}" for r in review_w2]
     if not junit_ok:
         reasons.append("the seed-safe guard tests or the byte-for-byte model test failed against the candidate (DIR/junit.txt)")
     if not calibrated:
@@ -548,8 +566,22 @@ def verdict(argv):
     calib = out / "calibration.md"
     calibrated = calib.exists() and "Reliability" in calib.read_text(encoding="utf-8") and \
         "equals sense.bin byte for byte" in calib.read_text(encoding="utf-8")
-    ship, reasons, table = decide(fig, gate_state, junit_ok, calibrated)
+    rule = _arg(argv, "--review-rule", "w1")
+    if rule not in REVIEW_RULES:
+        print(f"--review-rule must be one of {', '.join(REVIEW_RULES)}")
+        return 2
+    gold_reasons, gold_report, gold_problem = None, [], None
+    if any(out.glob("rows-candidate-*.tsv")):
+        try:
+            gold_reasons, gold_report = _load("hudhud_review_gold").window2_for_cycle(out)
+        except SystemExit as exc:    # the rows and the review files do not join: said, never guessed
+            gold_problem = str(exc)
+    ship, reasons, table = decide(fig, gate_state, junit_ok, calibrated, review_rule=rule,
+                                  review_w2=None if gold_problem else gold_reasons)
     lines = [f"# Hudhud training cycle: {'SHIP' if ship else 'NO-SHIP'}", ""]
+    lines.append("Review rule: " + ("w2 (training window 2, D15-14: gold-scored, measured noise bound, hard zero on lost rows)"
+                                    if rule == "w2" else "w1 (rule 4: each review set's held rows -12)") + ".")
+    lines.append("")
     if gate_state:
         lines.append(f"Additions: {gate_state['additions']} ({gate_state['additions_file']}, sha256 {gate_state['additions_sha'][:16]}); "
                      f"recipe {gate_state['recipe']} (shipped {gate_state['base_recipe']}); bank {gate_state['base_lines']} -> "
@@ -564,6 +596,16 @@ def verdict(argv):
         for f in sorted(comp.glob("*.tsv")):
             n = sum(1 for l in f.read_text(encoding="utf-8").splitlines() if l.strip())
             lines.append(f"- {f.name}: {n}")
+        lines.append("")
+    if gold_report or gold_problem:
+        lines.append("Review sets scored against each row's gold reading (scripts/hudhud_review_gold.py; "
+                     + ("enforced: --review-rule w2" if rule == "w2" else "a report under w1") + "):")
+        lines.append("")
+        if gold_problem:
+            lines.append(f"- not scored: {gold_problem}")
+        else:
+            lines += ["| ensemble | set | gold-scored base -> candidate | lost/gained | hard lost | noise bound |", "|---|---|---|---|---|---|"]
+            lines += gold_report
         lines.append("")
     calib_note = out / "calibration-summary.txt"
     if calib_note.exists():

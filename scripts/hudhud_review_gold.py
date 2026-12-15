@@ -254,11 +254,11 @@ def cmd_noise(argv):
     return 0
 
 
-def window2_for_cycle(out, noise=None):
+def window2_for_cycle(out, noise=None, res=RES):
     """(reasons, report lines) of the window 2 review rule on a cycle's DIR: every ensemble with both rows files."""
     noise = NOISE_W2 if noise is None else noise
     out = Path(out)
-    gold, _ = load_gold()
+    gold, _ = load_gold(res)
     reasons, report = [], []
     ens = sorted({f.stem.split("-")[-1] for f in out.glob("rows-candidate-*.tsv")}, key=lambda e: (e != "313", int(e)))
     if not ens:
