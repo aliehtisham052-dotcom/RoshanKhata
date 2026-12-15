@@ -98,7 +98,11 @@ FUNCTION_FILE_DOMAIN = {
 # Batch B7 (15 Dec 2026): F104 (the shop profile card) reads the business profile, which is no table, so the join found no home; it is
 # the settings domain's (M). F105 (the backup's state) reads times kept on the device, no table either; it is the backup's (N). F107 (what
 # the Recycle Bin holds) names parties first, a customer-domain table, but it is the bin's figure and has no other home than O.
-FORMULA_DOMAIN_OVERRIDE = {"F07": "B", "F08": "B", "F83": "C", "F84": "C", "F85": "C", "F91": "L", "F104": "M", "F105": "N", "F107": "O"}
+# Batch B8 (15 Dec 2026): F123 (the season word on a customer's entry), F124 (the trade-only features: seasons, spray advice, inspector)
+# and F125 (the season the assistant ranks over) are the trade-wise domain's (Q): their first function sits in AnswerFacts.kt, the
+# phone's TradeFeatures.kt or HudhudRanks.kt, none of which is a single-domain file, and F124 reads no table at all.
+FORMULA_DOMAIN_OVERRIDE = {"F07": "B", "F08": "B", "F83": "C", "F84": "C", "F85": "C", "F91": "L", "F104": "M", "F105": "N", "F107": "O",
+                           "F123": "Q", "F124": "Q", "F125": "Q"}
 
 UI = "no single plan domain (UI, infra or cross-domain)"
 # subject -> domain letter, or None with the reason that it has no plan domain.

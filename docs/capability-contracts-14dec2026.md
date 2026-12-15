@@ -1,6 +1,6 @@
-# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D and, in batch B4, F, G, H added the same day; batch B5, domain C, batch B6, domains P and L, and batch B7, domains I, J, M, N and O, 15 Dec 2026)
+# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D and, in batch B4, F, G, H added the same day; batch B5, domain C, batch B6, domains P and L, batch B7, domains I, J, M, N and O, and batch B8, domains E, K and Q, 15 Dec 2026)
 
-Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F108; F70-F78 were written in batch B4, F79-F86 in batch B5, F87-F94 in batch B6, F95-F108 in batch B7) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 718 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
+Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F125; F70-F78 were written in batch B4, F79-F86 in batch B5, F87-F94 in batch B6, F95-F108 in batch B7, F109-F125 in batch B8) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 735 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
 
 ## How a row is mapped and scored
 
@@ -19,23 +19,23 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 | B sales/counter | 59 | 6 | 47 | 6 | 4 | 31 | 3 | 21 |
 | C purchases | 63 | 9 | 46 | 8 | 9 | 44 | 0 | 10 |
 | D product/stock/expiry | 70 | 12 | 41 | 17 | 5 | 48 | 4 | 13 |
-| E returns | 35 | 1 | 33 | 1 | 0 | 17 | 1 | 17 |
+| E returns | 41 | 7 | 33 | 1 | 7 | 21 | 1 | 12 |
 | F cashbook/day book | 41 | 12 | 23 | 6 | 9 | 25 | 0 | 7 |
 | G cheques | 23 | 4 | 16 | 3 | 4 | 15 | 0 | 4 |
 | H instalments | 27 | 4 | 20 | 3 | 4 | 18 | 0 | 5 |
 | I staff/shifts | 45 | 7 | 33 | 5 | 7 | 26 | 1 | 11 |
 | J loyalty/schemes | 35 | 4 | 29 | 2 | 4 | 24 | 0 | 7 |
-| K invoices | 39 | 2 | 30 | 7 | 0 | 26 | 2 | 11 |
+| K invoices | 45 | 8 | 30 | 7 | 8 | 27 | 2 | 8 |
 | L reports/insights | 31 | 12 | 0 | 19 | 12 | 15 | 4 | 0 |
 | M settings/multi-business | 47 | 1 | 26 | 20 | 1 | 37 | 5 | 4 |
 | N backup/sync | 26 | 2 | 10 | 14 | 2 | 13 | 3 | 8 |
 | O deleted/audit | 20 | 2 | 10 | 8 | 2 | 14 | 0 | 4 |
 | P zakat | 11 | 8 | 0 | 3 | 8 | 3 | 0 | 0 |
-| Q trade-wise | 6 | 1 | 0 | 5 | 0 | 6 | 0 | 0 |
+| Q trade-wise | 11 | 6 | 0 | 5 | 6 | 5 | 0 | 0 |
 | UNMAPPED unmapped | 59 | 5 | 14 | 40 | 0 | 40 | 13 | 6 |
-| Total | 718 | 108 | 420 | 190 | 77 | 458 | 43 | 140 |
+| Total | 735 | 125 | 420 | 190 | 98 | 461 | 43 | 133 |
 
-77 rows are VERIFIED (5B figure tests, below: 15 in domains A, B, D and 17 in batch B4's F, G, H on 14 Dec 2026; 9 in batch B5's C on 15 Dec 2026; 20 in batch B6's P and L on 15 Dec 2026; 16 in batch B7's I, J, M, N and O on 15 Dec 2026); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the first 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
+98 rows are VERIFIED (5B figure tests, below: 15 in domains A, B, D and 17 in batch B4's F, G, H on 14 Dec 2026; 9 in batch B5's C on 15 Dec 2026; 20 in batch B6's P and L on 15 Dec 2026; 16 in batch B7's I, J, M, N and O on 15 Dec 2026; 21 in batch B8's E, K and Q on 15 Dec 2026); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the first 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
 
 ## WITHHELD columns per domain (never answerable)
 
@@ -60,7 +60,7 @@ Checked against `tables_columns` of the first 69 formulas (explicit column lists
 - O deleted records/audit: confirmed on that first read, no formula. Batch B7 wrote F107 (the Recycle Bin) and F108 (the audit counts); `dismissed_duplicates` still has no figure. ("isDeleted" appears in F01, F04, F19 only as a filter, which is not a figure about deleted records.)
 - C purchases: corrected. C has one formula homed in it, F22 "Bills and staff paid in cash" (`supplier_bills` paid cash). Nine more formulas read `bill_items` at table level (F10, F11, F14, F31, F53, F54, F56, F59, F60) but are homed in L and D. No formula reads `purchase_orders` or `purchase_order_items` by name (F34, reorder quantity, mentions "open purchase orders" in prose only). There is no figure for what the shop owes a supplier, bills outstanding or purchase totals. (Batch B5, 15 Dec 2026, wrote them: F79 to F86, below.)
 
-Other domains with a single formula: E (F46), I (F48), J (F47), Q (F64). G had only F58 until batch B4 added F70 to F72.
+Other domains that had a single formula: E (F46), I (F48), J (F47), Q (F64). G had only F58 until batch B4 added F70 to F72; batch B8 wrote F109 to F114 for E, F115 to F120 for K and F121 to F125 for Q.
 
 ## UNMAPPED (59 rows)
 
@@ -224,3 +224,47 @@ Faults found (all OPEN, repro kept as an ignored test; no money figure on a card
 5. BC-1274, OPEN (low, nothing shown). `latestSealHead` reads `book_seals.tokens` and `latestAudit` reads `audit_log.hash` into memory; no card prints either (swept).
 
 Differences written down and NOT changed: the "paid to the staff" card counts a removed person's payments while the Staff screen's cards list active people only (D16; 12,000 against 9,000 in the invented book); the staff card lists in id order, the screen by name; the cards for a named removed person say "No staff yet" (`leaves` handles him); the backup card is told to every role while the Backup screen is the owner's (D18, the earlier decision), and says "No backup yet" even on an empty book where the bell waits for a first customer; a scheme's purchases keep a binned supplier's goods (M45); the shop card tells the shop's own name, address and phone to everyone; the loyalty and shift cards are REPORTS, the Staff cards STAFF.
+
+## Domains E, K and Q (returns, invoices, trade-wise) (plan item 5B, batch B8, 15 Dec 2026)
+
+Plan note: "read only; role limits; WITHHELD columns never". Same method and register as batches B1 to B7. Before the batch: E 35 rows, K 39, Q 6, none VERIFIED; F46 (a return's total), F43 (invoice totals), F51 (an invoice from a ticket) and F64 (the season book) were the only formulas and had no figure test.
+
+Rows (before, after): E 35 rows with 0 VERIFIED, then 41 with 7 (F46, F109 to F114); K 39 with 0, then 45 with 8 (F43, F51, F115 to F120); Q 6 with 0, then 11 with 6 (F64, F121 to F125). Total 718 rows with 77 VERIFIED, then 735 with 98. F123, F124 and F125 are homed in Q by a named override in `join_capability_contracts.py` (their first function sits in AnswerFacts.kt, the phone's TradeFeatures.kt and HudhudRanks.kt, none a single-domain file; F124 reads no table). The screen, tile and document rows stay PARTIAL or INFERRED; the field rows stay PARTIAL (a field is linked to a figure test only through its formula, as before).
+
+Formulas written (`docs/formula-book.tsv` and `.md`), each from the schema and the screens: F109 the returns card (count, worth, refunded), F110 what a returned unit was paid for and the return's total, F111 a return's effect on the balance and the cash, F112 the goods that came back, F113 the reasons and the ways, F114 the voided bills and returns, F115 a document's total on the list against on paper, F116 the invoices made over a span, F117 the invoices with money due, F118 the last invoice, F119 the Documents page's counts and this month's invoice money, F120 money received carried up a document chain, F121 the two seasons the Seasons page shows and where it starts reading, F122 who still owes for a season, F123 the season on an entry as the assistant tells it, F124 the features only a trade shows (seasons, spray advice, inspector's details), F125 the season the assistant ranks over. Seven disagreements are written as D21 to D27 in the formula book.
+
+Role limits, as tested. Returns (F109, F112 to F114): the count is told to every role; the worth, the refunded sum, the row amounts, the goods' worth and the voided worth are REPORTS (owner and manager); a cashier is told how many and no money, and for the goods card that it is not for the role. Invoices (F116, F117): the count and the number due are told to every role; the sums are REPORTS. The last-invoice card (F118) tells the earlier totals to every role, as the Documents screen, which no role gate closes (D25: a difference, not changed, not an owner-only figure). The Seasons page and the season on an entry (F121 to F123) are open to every signed-in role, as their screens. No owner-only figure was told to a cashier or a manager. No role leak was found.
+
+WITHHELD columns. None of the catalog's 13 withheld columns and 2 profile fields belongs to E, K or Q (the list above has no E, K or Q line), so no test sweeps for one. The tests read every card's lines, rows, figure and sub-lines.
+
+### Query contracts: fields with no safe query (written, not built; Hudhud does not answer these)
+
+Gate H6: none of these may answer until it is built with its own figure test and its formula row is VERIFIED.
+
+1. Invoice totals from one rule (BC-1310): `suspend fun invoiceTotalsBetween(from: Long, to: Long): List<InvoiceTotal>` that reads the invoice and its live lines and returns the `InvoiceMath.totals` grand total (rounded step by step) with the status, so the list, the card and the due card read the same number; the three SQL copies in `observeDocPage`, `observeInvoicesFrom` and `observeInvoices` would call it. Not built (it edits three existing readers).
+2. Invoices made over a span without the cancelled (BC-1311): the same reader with `status <> 'CANCELLED'` and `kind = 'INVOICE'`, and a count beside it; the card's count, the page's 'this month' and the due card then agree. Not built.
+3. Return tallies in SQL (BC-1313): `suspend fun returnTalliesBetween(from: Long, to: Long): List<ReturnTally>` = `SELECT reason, refundMethod, COUNT(*), SUM(total), SUM(refundAmount) FROM sale_returns WHERE status = 'done' AND timestamp >= :from AND timestamp < :to AND (partyId IS NULL OR partyId IN (SELECT id FROM parties WHERE isDeleted = 0)) GROUP BY reason, refundMethod`, with no row limit, so the reasons and ways cards have no 500 cap. The same for voided documents by kind. Not built (it edits `returnReasons`, `returnWays`, `voided`).
+4. Goods' worth that agrees with the returns (BC-1312): `returnedGoodsBetween` summing the rounded `lineTotal` of each return line instead of quantity x the stored paid rate; to be checked in its figure test that the lines of a return add to the return's total, the last line taking the remainder. Not built.
+5. A customer's returns: "what did Bilal bring back" has no card; a reader `returnsOfParty(partyId, from, to)` with the same bin and voided rules as F109, REPORTS-gated for amounts. Not built.
+6. The Seasons page as a card: "who owes for this Kharif" has no card (the assistant tells only the season on an entry and ranks over a season); contract: `suspend fun seasonOwing(season: SeasonBook.Season): List<PartySeason>` built on `SeasonBook.book` over the page's own three readers, agri shops in a country with seasons only (F124), open as the Seasons screen is. Not built.
+7. Not answerable by design: an invoice's note, the sale's template id, the document's uid and the other structure columns (ids and flags) of `invoices`, `invoice_items`, `sale_returns`, `sale_return_items`; the screens show them, no figure needs them.
+
+### Figure tests, counts and faults (batch B8)
+
+Tests (desktopTest, Room: CI is their first run; listed in `desktop_tests_excluded.txt` as "Room DAO: CI only"; each was type-checked against the real sources with the stub-Room method of batches B6 and B7, and a file with three deliberate errors was type-checked beside them to show the check does report errors in test files): `AnswerFiguresReturnsTest` (F46, F109 to F114 and the role check: Ali, Bilal and Shazia with tickets of 3 x 100.00 less 20.00, a tax ticket of 110.00 and 55.00, a round-off ticket of 100.50 and 100.50, a return at the first moment of the day and one at the last millisecond of the day before, a voided return of 60.00, a binned customer's return; today 3 returns worth 530.25 and 350.25 refunded; the last return takes the remainder, 93.33 and 186.67 = 280.00; over-sold refused), `AnswerFiguresInvoiceTest` (F43, F51, F115 to F120 and the role check: four invoices of 14,128.22 in the span and 7 in 'All', the due card's 2,725.47 with one late and one unrecorded, an invoice from four tickets of 294.00, 201.00, 117.00 and 118.00, a voided ticket giving none, a sales order's 5,500.55 through the challan to the invoice with 4,500.55 left), `AnswerFiguresSeasonTest` (F64, F121 to F123: Hamid, Bilal, Zubair, Rashid with a Qarz-e-Hasna loan of 5,000.00, Qasim with an untagged credit, a supplier, a binned customer and a deleted entry; this Kharif 4 customers owing 9,400.00; the Rabi before 2 customers given 12,501.25, cleared 8,501.00, 4,000.25 out; the page read as the two screens read it; the season word told only where the shop keeps seasons).
+
+Plain tests (jvmSharedTest; run in the harness here with `SeasonBook.kt`, `PaymentRadar.kt` and `EntryItem.kt` passed as extra sources, which `deps.txt` does not list): `SeasonRuleFiguresTest` (F121, F124, F125: the first moment of each season, the page's window, the ranking's season against the book's in every month of two years, only Pakistan and India keep seasons) and `TradeGateSourceTest` (F124: the phone's and the computer's gates for seasons, spray advice and the inspector's details held equal as source text, since the screens are not callable from the shared tests).
+
+Counts: 29 tests written (7 returns, 11 invoices, 4 seasons, 4 season rules, 3 trade gate), 24 running and 5 ignored repros; of the running ones 18 are Room tests that run first in CI and 6 are plain tests run here. 21 new VERIFIED rows (F46, F109 to F114; F43, F51, F115 to F120; F64, F121 to F125). F124 is VERIFIED on a source-text test only: the Seasons section, the season row and the spray advice cannot be called from the shared tests.
+
+Faults found (all OPEN, repro kept as an ignored test, none fixed here: faults are registered as classes, not repaired one by one):
+
+1. BC-1310, OPEN (money, one paisa). A document's total on the Documents list, the invoices card and the last-invoice rows is unrounded SQL; the paper and the due card use `InvoiceMath.totals`. Invented: 84.25 with 18% tax is 99.42 on paper and 99.41 on the list; paid 99.41, the due card says due 0.01 and the page says nothing is due. Two more measured: 324.67 against 324.68; 217.23 against 217.22.
+2. BC-1311, OPEN (money). The invoices card counts and adds a cancelled invoice, and 'All N' counts it; the page's 'this month' and the due card leave it out. Invented: Ali 2,000.00 and Noor 5,000.50 cancelled: the card says 2 and 7,000.50, the page's rule gives 1 and 2,000.00.
+3. BC-1312, OPEN (money, one paisa). The goods-returned card's worth is unrounded quantity x rate, the returns' totals are rounded per return. Invented: two single-bag returns of a 3 x 100.00 less 20.00 ticket: the returns card adds 186.66, the goods card says 186.67.
+4. BC-1313, OPEN (silent undercount, money on the ways card). The reasons and ways cards read the newest 500 returns and the voided card the newest 200 of each kind, and do not say so. Invented: 501 returns of 1.00: the ways card says 500 and 500.00.
+5. BC-1314, OPEN (low). A book with no chosen trade is read as agri on the computer and as no trade on the phone (the owner's decision of 10 Nov 2026 was applied to the phone only). The computer asks for the trade at the first opening, so the gap is short.
+
+Differences written down and NOT changed: the last-invoice card shows earlier totals to every role as the open Documents screen does (D25); the computer's 'this month' invoice money has no upper bound, so an invoice dated after the month's end is in it and in no card for the month (D26, no class registered: the owner has not said which side is right); the counter's returns list stays whole for a binned customer so his return can still be opened, while every card leaves it out (BC-1041, the earlier rule); the returns card lists the newest five rows only; the goods card says so when a span has more than 3,000 lines and the other cards do not (BC-1313).
+
+Left for a later batch: the query contracts above are written, not built; the phone and computer screens for these figures are not callable from the shared tests (the figure tests replay what each screen reads); the trade gate is held by source text only; the Seasons and Documents screens' own text is not compared with the cards' words.
