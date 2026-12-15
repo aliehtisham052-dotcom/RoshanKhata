@@ -897,6 +897,9 @@ object Hudhud {
         // customer called Malik or the app's maker can take it.
         // "app ka malik kaun hai", "aap ki company ka malik", "dukan ka malik" (9 Dec 2026, BC-874): whose the app is, or who owns the
         // shop, before "malik" meets a customer called Malik or "company" one called Company Wala.
+        // "Madad ke liye shukriya", "मदद के लिए धन्यवाद", "aap ki madad ka shukriya" (15 Dec 2026, BC-1221): a thanks with only what it is
+        // for before it is the thanks, never the day's work, the help page or the app.
+        thanksFor(clean, n, g)?.let { return it }
         ownerOfAsked(clean, n + g)?.let { return it }
         companyOwners(clean, n + g)?.let { return it }
         // "اپ میرے لیے کیا کچھ نہیں کر سکتے" (9 Dec 2026, BC-872): what he can or cannot do, before "کچھ" meets a customer called Kuchi.
@@ -917,9 +920,6 @@ object Hudhud {
         // "Phir ghalat", "nahi yaar phir ghalat", "phir se galat bata diya", "wrong again" (15 Dec 2026, BC-1203): the last answer was
         // wrong — not understood here (the talk's correction, HudhudDialogue.corrects), never the goodbye that ends the talk.
         if (wrongOnly(clean)) return Ask.Unknown
-        // "Madad ke liye shukriya", "मदद के लिए धन्यवाद", "aap ki madad ka shukriya" (15 Dec 2026, BC-1221): a thanks with only what it is
-        // for before it is the thanks, never the day's work, the help page or the app.
-        thanksFor(clean, n, g)?.let { return it }
         // "Dar ki screen", "ڈار کی سکرین", "डार की स्क्रीन" (9 Dec 2026, BC-881): his page in every script, as the Roman already was.
         namedScreen(clean, n)?.let { return it }
         // "Dar ka mode", "Dar ki mode", "ڈار کا موڈ", "dar ka mood" (9 Dec 2026, BC-887): one reading whatever "ka/ki", and only the men
