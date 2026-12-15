@@ -1839,6 +1839,46 @@ object VoiceQuestion {
     private val DUES_NOT_CUSTOMER = listOf("bank", "loan", "staff", "salary", "tankhwah", "mulazim", "بینک", "تنخواہ", "ملازم", "बैंक",
         "तनख्वाह", "कर्मचारी", "بنک", "وام", "pinjaman", "gaji", "karyawan")
 
+    /**
+     * A word of money, of debt, of a money side or of a money figure said as itself (engine batch E, BC-1348): "paise", "udhaar", "baqaya",
+     * "dene", "lene", "sale", "munafa", "not paid", "balance", "payment". A money figure of the sense over a help page, or for a list of
+     * people, needs one.
+     */
+    fun moneyWordSaid(heard: String): Boolean {
+        val t = normalise(heard)
+        return saysAny(t, PROFIT) || saysAny(t, NOT_PAID) || saysAny(t, DEBT) || saysAny(t, SALES) || saysAny(t, TO_GIVE) || saysAny(t, TO_GET) ||
+            saysAny(t, MONEY_WORDS) || saysAny(t, LEFT_MONEY) || saysAny(t, DUES_NOUNS)
+    }
+
+    /** Which party group's list is asked ([partyListOf]). */
+    enum class PartyList { CUSTOMERS, SUPPLIERS }
+
+    /**
+     * BC-1348 (16 Dec 2026, engine batch E): a request for the LIST of a party group with no word of money — "show the customers list",
+     * "gahakon ki list dikhao", "تمام گاہکوں کی فہرست دکھاؤ", "daftar pelanggan" — is the people list, never a money figure (the shipped
+     * sense put NOT_PAID or TO_GET there over a help page). With a word of money or debt ("jinhon ne paise nahi diye un ki list") it is
+     * not this.
+     */
+    fun partyListOf(heard: String): PartyList? {
+        val t = normalise(heard)
+        if (!saysAny(t, LIST_WORDS) || moneyWordSaid(heard)) return null
+        val customers = saysAny(t, CUSTOMER_GROUP)
+        val suppliers = saysAny(t, SUPPLIER_GROUP)
+        return when {
+            customers && !suppliers -> PartyList.CUSTOMERS
+            suppliers && !customers -> PartyList.SUPPLIERS
+            else -> null
+        }
+    }
+
+    private val LIST_WORDS = listOf("list", "lists", "listing", "fehrist", "fehrast", "farhist", "فہرست", "لسٹ", "लिस्ट", "सूची", "फेहरिस्त",
+        "তালিকা", "লিস্ট", "قائمة", "قائمه", "لیست", "فهرست", "daftar", "senarai", "لسٽ", "فهرست")
+    private val CUSTOMER_GROUP = listOf("customers", "customer", "gahak", "gahakon", "gaahak", "grahak", "grahakon", "clients", "client",
+        "buyers", "گاہک", "گاہکوں", "گراہک", "ग्राहक", "ग्राहकों", "গ্রাহক", "গ্রাহকদের", "কাস্টমার", "কাস্টমারদের", "الزبائن", "زبائن",
+        "العملاء", "عملاء", "مشتریان", "مشتری", "pelanggan", "گراهڪ", "گراهڪن", "کسٹمر", "کسٹمرز", "कस्टमर")
+    private val SUPPLIER_GROUP = listOf("suppliers", "supplier", "dealers", "dealer", "vendors", "vendor", "سپلائر", "سپلائرز", "ڈیلر",
+        "सप्लायर", "डीलर", "সাপ্লায়ার", "সরবরাহকারী", "الموردين", "موردين", "مورد", "تامین کنندگان", "تامین کننده", "pemasok", "سپلائر")
+
     /** What is "left" when it is not money ([leftNotMoney]): work still to do, or goods still in stock. */
     enum class LeftOf { WORK, GOODS }
 

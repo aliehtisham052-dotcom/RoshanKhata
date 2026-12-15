@@ -5808,7 +5808,9 @@ object Hudhud {
         // shuffle). (A side the rules read from a word of giving or getting needs no guard: the sense must be 0.95 sure to turn it.)
         if (ruled == Ask.Figure(VoiceQuestion.Kind.TO_GIVE) && VoiceQuestion.payableAsked(heard)) return ruled
         if (ruled is Ask.Entry) return ruled
-        val first = guesses.firstOrNull() ?: return ruled
+        // BC-1347 (16 Dec 2026, engine batch E): a count of people or products is the sense's to give only where the sentence says a word of
+        // counting ("kitne", "how many", "count", "تعداد", "كم", "berapa"); otherwise its best other meaning, or the rules' reading.
+        val first = countsHeard(heard, ruled, guesses).firstOrNull() ?: return ruled
         if (first.label in RECEIVABLE_LABELS && VoiceQuestion.payableSaid(heard) &&
             namedBy(ruled).isEmpty() && ruled !is Ask.Goods && !askedWhoSupplies(ruled, first, heard)
         ) return Ask.Figure(VoiceQuestion.Kind.TO_GIVE)
@@ -6062,6 +6064,25 @@ object Hudhud {
 
     private val KAM_ARABIC by lazy { norm("كم") }
 
+    /** The sense's counts of the book's people and products (BC-1347). */
+    private val COUNT_LABELS by lazy { setOf("count_customers", "count_products") }
+
+    /**
+     * BC-1347: the sense's guesses with its counts of people and products set aside where no word of counting is said and the rules read
+     * no count ("make a report of my customers" was a count of customers under a re-learning; "kitne gahak hain" stays the count).
+     */
+    private fun countsHeard(heard: String, ruled: Ask, guesses: List<HudhudSense.Guess>): List<HudhudSense.Guess> {
+        if (ruled is Ask.Count || guesses.none { it.label in COUNT_LABELS }) return guesses
+        val said = words(heard)
+        if (HudhudMind.read(said).has(HudhudMind.C.HOW_MANY) || has(said.joinToString(" "), COUNTING_WORDS)) return guesses
+        return guesses.filter { it.label !in COUNT_LABELS }
+    }
+
+    /** Words of counting beside HudhudMind's how-many: "number of", "total", "tadaad", "ginti", "sankhya" (BC-1347). */
+    private val COUNTING_WORDS by lazy { listOf("number of", "numbers of", "total", "kul", "tadaad", "tadad", "ginti", "ginati", "sankhya",
+        "tally", "count", "counting", "how many", "تعداد", "گنتی", "کل", "ٹوٹل", "गिनती", "संख्या", "कुल", "टोटल", "সংখ্যা", "গুনতি", "মোট", "عدد",
+        "مجموع", "إجمالي", "شمار", "تعدادشان", "jumlah", "banyaknya", "ڳڻپ", "تعداد") }
+
     /** BC-1345: a count of TIMES asked ("kitni baar", "kitni dafa", "how many times", "berapa kali", "كم مرة", "چند بار", "ڪيترا ڀيرا", "কতবার"). */
     private fun timesFrame(m: HudhudMind.Read): Boolean = m.has(HudhudMind.C.TIMES) && m.has(HudhudMind.C.HOW_MANY)
 
@@ -6087,11 +6108,16 @@ object Hudhud {
      * - BC-1343: work or goods still left ([VoiceQuestion.leftNotMoney]) is no money figure.
      * - BC-1344: who owes the most read from a superlative, dues and which customer ([VoiceQuestion.duesMostAsked]) stands.
      * - BC-1345: adding and taking away ([arithmeticSaid]) is no money figure.
+     * - BC-1348: a list of a party group, or a help page, is no money figure for a sentence with no word of money or debt.
      */
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
         if (VoiceQuestion.benefitOf(heard) != null && (ruled == Ask.Unknown || label in MONEY_FIGURE_LABELS)) return true
         if (VoiceQuestion.salesDocumentOf(heard) != null && ruled is Ask.Count && (ruled.thing == Thing.INVOICES || ruled.thing == Thing.TICKETS)) return true
         if (VoiceQuestion.leftNotMoney(heard) != null && label in MONEY_FIGURE_LABELS) return true
+        // BC-1348: a list of people, or a help page the rules found, is never a money figure the sense alone gives a sentence with no
+        // word of money or debt (as BC-1150's moneyNotStock keeps the shelf from a money question).
+        if (label in MONEY_FIGURE_LABELS && !VoiceQuestion.moneyWordSaid(heard) && !saysMoney(heard) &&
+            (VoiceQuestion.partyListOf(heard) != null || ruled is Ask.Help)) return true
         // BC-1345: adding and taking away is arithmetic: no money figure of the sense either.
         if (arithmeticSaid(words(heard).joinToString(" ")) && label in MONEY_FIGURE_LABELS) return true
         // BC-1344: who owes the most, read from a superlative, a noun of dues and which customer, is never the to-get total or a ranking.
@@ -6806,6 +6832,12 @@ object Hudhud {
         if (product.isEmpty()) when (VoiceQuestion.salesDocumentOf(heard)) {
             VoiceQuestion.SalesDocument.INVOICES -> return Ask.Count(Thing.INVOICES, window)
             VoiceQuestion.SalesDocument.RECEIPTS -> return Ask.Count(Thing.TICKETS, window)
+            null -> {}
+        }
+        // BC-1348: the list of a party group with no word of money is that group's people (the count, with the list a tap away).
+        when (VoiceQuestion.partyListOf(heard)) {
+            VoiceQuestion.PartyList.CUSTOMERS -> return Ask.Count(Thing.CUSTOMERS)
+            VoiceQuestion.PartyList.SUPPLIERS -> return Ask.Count(Thing.SUPPLIERS)
             null -> {}
         }
         return when (VoiceQuestion.leftNotMoney(heard)) {
