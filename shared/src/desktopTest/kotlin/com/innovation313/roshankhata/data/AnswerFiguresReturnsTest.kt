@@ -64,7 +64,7 @@ class AnswerFiguresReturnsTest : AnswerFigureBase() {
     )
 
     /** None of the day's money figures is written in [text]. */
-    private fun noAmount(text: String): Boolean = listOf("530.25", "350.25", "250.25", "186.67", "93.33", "280.00", "100.00", "60.00").none { text.contains(it) }
+    private fun noAmount(text: String): Boolean = listOf("530.25", "350.25", "250.25", "186.67", "93.33", "Rs 280", "Rs 100", "Rs 60").none { text.contains(it) }
 
     private suspend fun shop(name: String): Shop {
         val dao = book(name)
