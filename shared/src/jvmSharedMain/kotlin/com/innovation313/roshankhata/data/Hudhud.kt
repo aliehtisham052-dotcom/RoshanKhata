@@ -6048,6 +6048,20 @@ object Hudhud {
         }
     }
 
+    /**
+     * BC-1346 (16 Dec 2026, engine batch E): a word of "low" said. [VoiceQuestion.normalise] writes Arabic "كم" (how much, how many) as Urdu
+     * "کم" (low), which [HudhudMind] lists under LOW: in an Arabic sentence ([HudhudMind.arabicOnly]) that word is the question word, and
+     * the low stock needs an Arabic word of low or finished ("قليل", "نفد", "منخفض"). Rules only: [HudhudMind.read]'s concepts, which the
+     * learnt sense reads as its features, are unchanged.
+     */
+    private fun lowSaid(m: HudhudMind.Read): Boolean {
+        if (!m.has(HudhudMind.C.LOW)) return false
+        if (!HudhudMind.arabicOnly(m.said)) return true
+        return m.said.indices.any { i -> HudhudMind.C.LOW in m.at(i) && m.said[i] != KAM_ARABIC }
+    }
+
+    private val KAM_ARABIC by lazy { norm("كم") }
+
     /** BC-1345: a count of TIMES asked ("kitni baar", "kitni dafa", "how many times", "berapa kali", "كم مرة", "چند بار", "ڪيترا ڀيرا", "কতবার"). */
     private fun timesFrame(m: HudhudMind.Read): Boolean = m.has(HudhudMind.C.TIMES) && m.has(HudhudMind.C.HOW_MANY)
 
@@ -7915,7 +7929,7 @@ object Hudhud {
             m.has(HudhudMind.C.CUSTOMER) && m.has(HudhudMind.C.HOW_MANY) -> return Ask.Count(Thing.CUSTOMERS)
             m.has(HudhudMind.C.SUPPLIER) && m.has(HudhudMind.C.HOW_MANY) -> return Ask.Count(Thing.SUPPLIERS)
             m.has(HudhudMind.C.STAFF) && m.has(HudhudMind.C.HOW_MANY) -> return Ask.Count(Thing.STAFF)
-            m.any(HudhudMind.C.GOODS, HudhudMind.C.STOCK) && m.has(HudhudMind.C.LOW) -> return Ask.Status(StatusOf.LOW_STOCK)
+            m.any(HudhudMind.C.GOODS, HudhudMind.C.STOCK) && lowSaid(m) -> return Ask.Status(StatusOf.LOW_STOCK)
             m.has(HudhudMind.C.GOODS) && m.has(HudhudMind.C.HOW_MANY) -> return Ask.Count(Thing.PRODUCTS)
         }
         val asks = m.any(HudhudMind.C.PENDING, HudhudMind.C.HOW_MANY, HudhudMind.C.WHEN, HudhudMind.C.ALL, HudhudMind.C.WHICH, HudhudMind.C.WHO) ||
