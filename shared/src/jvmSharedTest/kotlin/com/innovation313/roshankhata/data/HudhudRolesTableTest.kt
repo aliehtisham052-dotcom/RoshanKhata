@@ -478,6 +478,7 @@ class HudhudRolesTableTest {
         for ((kind, row) in HudhudRolesTable.ASK) {
             if (row.held != Held.OPEN) continue
             for ((file, fn) in answerersOf(kind)) {
+                if (fns(file).none { it.name == fn }) continue       // a card built in the dispatch line itself (AnswerCard(...)): no gate to read
                 val top = body(file, fn).split("\n").take(6)
                 val hit = top.firstNotNullOfOrNull { refusal.find(it) }
                 assertTrue("$kind is OPEN in the table, but $file:$fn refuses the whole card without ${hit?.groupValues?.get(1)}(): make the row GATED",
