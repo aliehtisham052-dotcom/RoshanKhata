@@ -49,6 +49,7 @@ parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudMind.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudNameBridge.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudNote.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudQuiet.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudRecords.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudStory.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudWhyAsk.kt
