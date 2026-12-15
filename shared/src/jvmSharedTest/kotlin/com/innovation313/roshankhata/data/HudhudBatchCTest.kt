@@ -103,11 +103,12 @@ class HudhudBatchCTest {
         assertEquals(Ask.Hello, read("shukriya, hello"))
         assertEquals(Ask.Abilities, read("thanks, PIN kaise badlun"))
         assertEquals(Ask.Abilities, read("shukriya, backup kaise lete hain"))
+        assertEquals(Ask.Parties(listOf(1L)), read("Faisal ka balance batao, shukriya"))
     }
 
     @Test fun `a thanks with nothing of a question after it is still the thanks`() {
         for (s in listOf("shukriya", "thanks", "thank you", "thanks bhai", "shukriya Hudhud", "thank you Hudhud", "shukriya, kuch nahi",
-            "thanks, kuch nahi", "shukriya tafseel se", "bohat shukriya")) {
+            "thanks, kuch nahi", "shukriya tafseel se", "bohat shukriya", "theek hai, shukriya", "okay so thank you", "hello shukriya")) {
             val a = read(s)
             assertTrue("$s -> $a", a is Ask.Chat && a.talk == Hudhud.Talk.THANKS)
         }

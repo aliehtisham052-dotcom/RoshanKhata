@@ -64,6 +64,7 @@ internal object HudhudQuiet {
         // Back: the same, and the "in detail" phrases.
         var end = raw.size
         var detail = false
+        var thanksBehind = false
         run {
             var k = raw.size - 1
             while (k >= start) {
@@ -73,7 +74,7 @@ internal object HudhudQuiet {
                 val len = maxOf(quiet, asked)
                 if (len == 0 || k - len + 1 < start) break
                 if (asked > 0) detail = true
-                if (((k - len + 1)..k).joinToString(" ") { said[it] } in THANKS_SET) thanks = true
+                if (((k - len + 1)..k).joinToString(" ") { said[it] } in THANKS_SET) { thanks = true; thanksBehind = true }
                 k -= len
                 end = k + 1
             }
@@ -88,6 +89,9 @@ internal object HudhudQuiet {
         // One word left is no question of its own unless it greets ("shukriya, hello"): "jaldi bolo" is the voice's speed, "jaldi batao"
         // and "haha sunao" ask again, "thanks Kamran" is his account as before — read whole, as they always were.
         if (left.size == 1 && said[left[0]] !in GREET_ONE) return Core(heard, false, false)
+        // A thanks behind talk alone ("theek hai, shukriya", "okay so thank you", "hello shukriya"): the thanks closes the talk and is
+        // what was said, as before; behind a question ("Kamran ka balance batao, shukriya") it is set aside.
+        if (thanksBehind && left.all { k -> said[k].split(' ').all { it in EMPTY_REST || it in TALK_REST } }) return Core(heard, false, false)
         // "Shukriya, kuch nahi" (thanks, nothing more): the thanks is what was said.
         if (thanks && left.all { k -> said[k].split(' ').all { it in EMPTY_REST || it in NOTHING_MORE } }) return Core(heard, false, false)
         return Core(raw.subList(start, end).joinToString(" "), detail, thanks)
@@ -163,6 +167,16 @@ internal object HudhudQuiet {
     private val GREET_ONE: Set<String> by lazy {
         listOf("hello", "hi", "hallo", "helo", "salam", "salaam", "slam", "namaste", "namaskar", "سلام", "ہیلو", "नमस्ते", "नमस्कार", "हेलो",
             "हैलो", "হ্যালো", "নমস্কার", "সালাম", "مرحبا", "درود", "halo").map { VoiceQuestion.normalise(it) }.toSet()
+    }
+
+    /** The words of talk alone, before a closing thanks: ok, fine, hello, a salaam, goodbye. */
+    private val TALK_REST: Set<String> by lazy {
+        listOf("ok", "okay", "okk", "so", "acha", "achha", "accha", "theek", "thik", "hai", "haan", "han", "ji", "jee", "hello", "hi", "hey",
+            "salam", "salaam", "assalam", "assalamu", "alaikum", "walaikum", "o", "bye", "allah", "hafiz", "khuda", "good", "morning",
+            "night", "evening", "well", "sure", "yes", "yeah", "right", "alright", "fine", "great", "nice", "done", "bas",
+            "ٹھیک", "ہے", "ہاں", "جی", "اچھا", "سلام", "السلام", "علیکم", "اللہ", "حافظ", "خدا", "بس",
+            "ठीक", "है", "हाँ", "हां", "जी", "अच्छा", "नमस्ते", "बस", "ঠিক", "আছে", "হ্যাঁ", "আচ্ছা", "oke", "baik", "ya")
+            .map { VoiceQuestion.normalise(it) }.toSet()
     }
 
     /** "Nothing more" after a thanks: kuch nahi, bas, that's all. */
