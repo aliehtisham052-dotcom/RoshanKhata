@@ -12,7 +12,7 @@ import org.junit.Test
  * batch, never in the reply layer, which only reads these words beside the engine.
  *
  * A RATCHET, not the goal: more changes than measured fail (a new class), and each number is lowered when an engine batch fixes
- * its part. The goal is 0.
+ * its part. The goal is 0 in meaning beyond the two kept on purpose (below); entry sides are held at 0 (money).
  */
 class HudhudReplyMoodWrapTest {
 
@@ -26,13 +26,29 @@ class HudhudReplyMoodWrapTest {
         val report = meaning.joinToString("\n") { "${it.wrap} ${it.sentence}\n   kept ${it.kept}\n   got  ${it.got}" }
         assertTrue("entry sides flipped by a mood word: ${side.size} > $SIDE\n$report", side.size <= SIDE)
         assertTrue("readings changed in meaning: ${meaning.size} > $MEANING\n$report", meaning.size <= MEANING)
+        assertTrue("accounts asked in detail: ${all.count { it.asked }} > $ASKED", all.count { it.asked } <= ASKED)
         assertTrue("readings changed at all: ${all.size} > $ALL", all.size <= ALL)
     }
 
+    /**
+     * The two meaning changes left are kept on purpose (Batch C): "shukriya, kuch nahi" / "thanks, kuch nahi" (thanks, nothing more) is
+     * the thanks, as it was before the batch, where "kuch nahi" alone asks nothing. Any other change of meaning is a new class.
+     */
+    @Test fun `the meaning changes left are only the thanks over nothing more`() {
+        val left = HudhudMoodWrap.changes().filter { it.meaning }
+        assertTrue(left.joinToString("\n") { "${it.wrap} ${it.sentence} -> ${it.got}" },
+            left.all { it.sentence == "kuch nahi" && it.got.startsWith("Chat(talk=THANKS") })
+    }
+
     private companion object {
-        /** Measured 15 Dec 2026 (reply plan build step 2); lower each when its class is fixed. */
-        const val ALL = 368
-        const val MEANING = 140
-        const val SIDE = 28
+        /**
+         * Measured 15 Dec 2026 (reply plan build step 2): 368 changed, 140 in meaning, 28 entry sides. After Batch C ([HudhudQuiet], the
+         * English doer rule; BC-1201, BC-1204, BC-1205, BC-1206) the same day: 20 changed — 18 accounts asked in detail
+         * ([HudhudMoodWrap.Change.asked]) and the 2 thanks over "kuch nahi" — 0 entry sides. Lower each when its class is fixed.
+         */
+        const val ALL = 20
+        const val MEANING = 2
+        const val ASKED = 18
+        const val SIDE = 0
     }
 }

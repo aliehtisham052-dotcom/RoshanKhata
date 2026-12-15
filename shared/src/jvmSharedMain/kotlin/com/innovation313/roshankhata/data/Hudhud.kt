@@ -708,7 +708,25 @@ object Hudhud {
         goods: List<Name> = emptyList(), before: Ask? = null, staff: List<Name> = emptyList()
     ): Pair<Ask, HudhudKind.KindDecision> {
         if (tooLong(heard)) return Ask.Unknown to HudhudKind.tooLong()
-        val said = VoiceEntry.withoutApology(heard)
+        // The quiet words at the sentence's edges (Batch C, 15 Dec 2026, BC-1201/1204/1205/1206, [HudhudQuiet]): a laugh, a hurry, a thanks,
+        // a friend's calling, an "in detail" behind — set aside before the kind is decided and before any reader, so "haha gave Kamran 500"
+        // is "gave Kamran 500" and "shukriya, aaj ka kharcha" today's expenses. The reply plan still reads them in the sentence as said.
+        val quiet = HudhudQuiet.core(VoiceEntry.withoutApology(heard), names + goods + staff)
+        val (ask, kd) = gatedCore(quiet.text, names, topics, language, goods, before, staff)
+        return detailed(quiet, ask) to kd
+    }
+
+    /**
+     * An account asked "in detail" (the phrase set aside by [HudhudQuiet]): "Kamran Ali ka balance tafseel se" is his account's details,
+     * as it was read before the phrase was set aside; any other reading ("Kamran ne kal kitna diya tafseel se") is the question's own.
+     */
+    private fun detailed(quiet: HudhudQuiet.Core, ask: Ask): Ask =
+        if (quiet.detail && ask is Ask.Parties && ask.ids.isNotEmpty()) Ask.Person(ask.ids, Facet.DETAILS) else ask
+
+    private fun gatedCore(
+        said: String, names: List<Name>, topics: List<Topic>, language: String?,
+        goods: List<Name>, before: Ask?, staff: List<Name>
+    ): Pair<Ask, HudhudKind.KindDecision> {
         val kd = HudhudKind.decide(said, names, goods, staff)
         if (kd.reasonCode == HudhudKind.Reason.A_GATE_ERROR) return HudhudKind.askKind(emptyList()) to kd
         if (kd.reasonCode == HudhudKind.Reason.A_MIXED) {
@@ -732,7 +750,7 @@ object Hudhud {
      */
     fun kindOf(heard: String, names: List<Name>, goods: List<Name> = emptyList(), staff: List<Name> = emptyList()): HudhudKind.KindDecision? {
         if (tooLong(heard)) return null
-        return HudhudKind.decide(VoiceEntry.withoutApology(heard), names, goods, staff)
+        return HudhudKind.decide(HudhudQuiet.core(VoiceEntry.withoutApology(heard), names + goods + staff).text, names, goods, staff)
     }
 
     /**
@@ -742,7 +760,8 @@ object Hudhud {
      */
     fun offerOf(heard: String, names: List<Name>, goods: List<Name>, kd: HudhudKind.KindDecision): Ask? {
         if (kd.maskedNames == 0 || kd.kind !in HudhudKind.OFFER_KINDS || tooLong(heard)) return null
-        val read = runCatching { understandInternal(VoiceEntry.withoutApology(heard), names, emptyList(), null, goods, null) }.getOrNull()
+        val said = HudhudQuiet.core(VoiceEntry.withoutApology(heard), names + goods).text
+        val read = runCatching { understandInternal(said, names, emptyList(), null, goods, null) }.getOrNull()
             ?: return null
         val ids = HudhudDialogue.peopleOf(read)?.distinct() ?: return null
         return Ask.Parties(ids)
@@ -2984,8 +3003,20 @@ object Hudhud {
                 (scriptOf(w) == Script.LATIN && (w in QUIET_SET || w in VOCATIVE_SET || w in STOP_SET || w in CASUAL_WORDS || w in PUT_IN)) ||
                 // The same order to write in Devanagari or Urdu letters (3 Dec 2026, BC-636): "अहमद के खाते में 500 ऐड करने हैं".
                 w in PUT_IN_SCRIPTS ||
+                // A bare "de"/"dein" ending the sentence in Urdu or Hindi letters, with no ko/se/ne (Batch C, 15 Dec 2026, BC-1191, money):
+                // "کامران 500 دے", "कामरान 500 दे" (let Kamran give 500 / give 500) say no side, as "Kamran 500 de" does not; the sense's
+                // label drafted "I got 500". Asked, each way a tap, as the Roman form is.
+                (w in BARE_GIVE_SCRIPTS && i == said.size - 1 && said.none { it in CASE_MARKS }) ||
                 VoiceQuestion.windowOf(w) != null || writeWord(w)
         }
+    }
+
+    /** The bare "give" of an order or a wish in Urdu and Hindi letters ([nameAndAmountOnly]); never "دو"/"दो", which are also "two". */
+    private val BARE_GIVE_SCRIPTS: Set<String> by lazy { listOf("دے", "دیں", "दे", "दें").map { norm(it) }.toSet() }
+
+    /** Ko, se, ne in every script: a man marked as the one given to, taken from or who did it ([nameAndAmountOnly]). */
+    private val CASE_MARKS: Set<String> by lazy {
+        listOf("ko", "se", "ne", "کو", "سے", "نے", "को", "से", "ने").map { norm(it) }.toSet()
     }
 
     /**

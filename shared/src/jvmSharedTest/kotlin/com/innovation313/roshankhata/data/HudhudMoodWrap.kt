@@ -38,8 +38,18 @@ object HudhudMoodWrap {
     }
 
     data class Change(val sentence: String, val wrap: Wrap, val kept: String, val got: String) {
-        val meaning: Boolean get() = HudhudMoodWrap.meaning(kept) != HudhudMoodWrap.meaning(got)
+        /** The account asked "in detail" ([asked]) is the question's own answer, counted apart: no change of meaning. */
+        val meaning: Boolean get() = HudhudMoodWrap.meaning(kept) != HudhudMoodWrap.meaning(got) && !asked
+        /**
+         * An account's reading with "in detail" said behind it read as that account's details (Batch C, 15 Dec 2026, [HudhudQuiet.Core.detail]):
+         * "Kamran Ali ka balance tafseel se" is Person(the same men, DETAILS) where the sentence alone is Parties(them) — what was asked.
+         */
+        val asked: Boolean get() = wrap in DETAIL_WRAPS && kept.startsWith("Parties(ids=") &&
+            got == "Person(ids=" + kept.removePrefix("Parties(ids=").removeSuffix(")") + ", facet=DETAILS)"
     }
+
+    /** The wrappers that ask "in detail". */
+    val DETAIL_WRAPS: Set<Wrap> = setOf(b("tafseel se"), b("تفصیل سے"), b("विस्तार से"), b("বিস্তারিত"))
 
     /** A reading without the words an entry keeps of its sentence. */
     fun meaning(shown: String): String = shown.replace(Regex("nameWords=\\[[^\\]]*\\]"), "nameWords=[]")
@@ -68,7 +78,9 @@ object HudhudMoodWrap {
         val all = changes()
         val total = HudhudGolden.rows.sumOf { WRAPS.getValue(script(it.first)).size }
         val meaning = all.filter { it.meaning }
-        println("R8 mood wrap: $total wrapped sentences, ${all.size} read differently, ${meaning.size} of them in meaning (the rest only an entry's kept words)")
+        val asked = all.count { it.asked }
+        println("R8 mood wrap: $total wrapped sentences, ${all.size} read differently, ${meaning.size} of them in meaning, $asked an account asked " +
+            "in detail (the rest only an entry's kept words)")
         for ((w, n) in all.groupingBy { it.wrap.toString() }.eachCount().toList().sortedByDescending { it.second }) println("  $w: $n")
         for (c in meaning) println("MEANING\t${c.wrap}\t${c.sentence}\n\tkept ${c.kept}\n\tgot  ${c.got}")
         if (args.contains("--all")) for (c in all.filter { !it.meaning }) println("WORDS\t${c.wrap}\t${c.sentence}\t${c.got}")

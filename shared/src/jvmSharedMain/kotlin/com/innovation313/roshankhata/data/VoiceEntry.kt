@@ -2063,7 +2063,20 @@ object VoiceEntry {
     }
 
     private fun doerWord(w: String): Boolean =
-        w in THIRD_PERSON || (w !in SHOP_SELF && w !in NOT_A_DOER && w !in NO_DOER && !isNoise(w))
+        w in THIRD_PERSON || (w !in SHOP_SELF && w !in NOT_A_DOER && w !in NO_DOER && w !in SAID_BESIDE && !isNoise(w))
+
+    /**
+     * Words said in front of a sentence that are nobody (Batch C, 15 Dec 2026, BC-1204, money): an answer, a laugh, a hurry, a thanks, a
+     * friend's calling. "ok gave Kamran Ali 500", "right, gave Faisal 700", "haha paid Nadeem 5000" took the word for the man who gave
+     * and drafted the OTHER side ("I got 500"); "ok received 200 from Bilal" drafted "I gave". A name the owner says is never one of these.
+     */
+    private val SAID_BESIDE = setOf(
+        "ok", "okay", "okk", "okey", "k", "right", "alright", "allright", "yes", "yeah", "yep", "yup", "sure", "well", "oh", "ohh", "hmm", "hm",
+        "um", "umm", "uh", "ah", "aha", "wow", "haan", "han", "haa", "ji", "jee", "acha", "achha", "accha", "theek", "thik", "sahi", "hello",
+        "hi", "hey", "salam", "haha", "hahaha", "hehe", "lol", "lmao", "jaldi", "quick", "quickly", "asap", "hurry", "foran", "thanks",
+        "thank", "thx", "shukriya", "shukria", "meherbani", "mehrbani", "cheers", "yaar", "yar", "bro", "buddy", "mate", "dude", "pal",
+        "oye", "oy", "abe", "abey", "bhai", "sir", "boss", "hudhud", "wkwk", "oke", "nah"
+    )
 
     /** The one-word verbs of [GAVE] and [GOT]. */
     private val MOVED: Set<String> by lazy { (GAVE + GOT).filter { ' ' !in it }.toSet() }
