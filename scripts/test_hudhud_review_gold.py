@@ -581,6 +581,15 @@ class Window3(Fixture):
         self.assertIn("window 3 rule: owner_1000 under ensemble 1000", text)
 
 
+class ShellW3(unittest.TestCase):
+    def test_w3_is_accepted_and_measures_the_ten_ensembles_unless_told(self):
+        sh = (ROOT / "scripts/hudhud_cycle.sh").read_text(encoding="utf-8")
+        self.assertIn("w1|w2|w3) review_rule=", sh)
+        self.assertIn('[ "$review_rule" = w3 ] && [ $others_given = 0 ] && others=$(seq -s, 1000 1000 10000)', sh)
+        self.assertIn("others_given=1", sh)
+        self.assertEqual(list(G.MEAN_ENSEMBLES), list(range(1000, 10001, 1000)))
+
+
 class Pairs(unittest.TestCase):
     """The noise as pairs of re-learnings (the derivation of the window 3 numbers), on made-up models."""
 
