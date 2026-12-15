@@ -1,0 +1,83 @@
+# Reply plan (jawab ka andaz) scenarios, step 1, 15 Dec 2026 (docs/reply-plan-design-15dec2026.md section 8). Every name, amount and sentence is invented
+# (claude-input, Sonnet); none was copied from or checked against a protected set. Not yet read by any test: HudhudReplyScenarioTest
+# (build step 3) will read it; scripts/check_reply_plan.py checks its shape today.
+# Format: the dialogue file's (scripts/experiments/dialogue/scenarios.tsv): scenario <TAB> ctx <TAB> said <TAB> expect <TAB> why.
+# A scenario is one talk: its rows are turns in order; a row that only builds the talk (setup) carries no plan= check.
+# ctx (space-separated): +Nm|+Ns, who=owner|cashier, lang=xx, reverent (as the dialogue file), plus NEW: typed (typed text, so ?? !! ALL CAPS count),
+#   call=Name (the owner's callMe), nodata (the book has nothing for the question, outcome NO_DATA).
+# expect: the dialogue checks (ask= people= goods= facet= unsure= entry=) plus NEW: plan=PLAIN|BRIEF|WARM|LIGHT|CALM|SAME_AGAIN|GUIDE|DETAIL|-,
+#   lead=key|-, tail=key|-, lead-arg=Name, speak=FULL|FIRST|FIGURE|LEAD_ONLY, chips<=N, chip=key, chips=whichman|last+help,
+#   why=y|n (Why? chip present), same=y (R1: card byte-identical to PLAIN), engine=FASTER|THANKS|AGAIN (the engine's own path, plan=-),
+#   not-echo=word (the word is not in lead/tail), secret-spoken=n (R9), miss=y (setup turn is a miss: Unknown, a guess, a correction),
+#   corrected=y (a setup correction). Keys are the app's strings (hudhud_reply_*, hudhud_chat_thanks).
+# Book: people Danish, Tahir, Kamran, Faisal, Saleem Raza, Saleem Butt; goods Urea, DAP.
+# R-G1..R-G3 are the BC-1170 rows (samajh nahi aya after a miss must GUIDE, after an ACCEPT stays AGAIN).
+@people Danish,Tahir,Kamran,Faisal,Saleem Raza,Saleem Butt
+@goods Urea,DAP
+R-P1		Danish ka balance	ask=Parties people=Danish plan=PLAIN lead=- tail=- speak=FULL same=y	default: no signal
+R-P2	lang=en	what is Danish's balance	ask=Parties people=Danish plan=PLAIN lead=- tail=- speak=FULL same=y	English default (the 51st row: section 8 lists 50)
+R-B1		jaldi batao Danish ka balance	people=Danish plan=BRIEF lead=- tail=- speak=FIGURE chips<=2 same=y	says label + figure only
+R-B2		sirf raqam batao, Tahir ne kitne dene hain	people=Tahir plan=BRIEF speak=FIGURE same=y	figure spoken only
+R-B3	lang=en	quick, what's Kamran's balance?	people=Kamran plan=BRIEF speak=FIGURE same=y	
+R-B4	lang=hi	जल्दी बताओ आज की सेल कितनी है	plan=BRIEF speak=FIGURE same=y	
+R-B5	lang=sd	جلدي ٻڌايو اڄ جو وڪرو	plan=BRIEF speak=FIGURE same=y	
+R-B6	lang=in	cepat, berapa penjualan hari ini?	plan=BRIEF speak=FIGURE same=y	
+R-B7	lang=ar	بسرعة، كم رصيد دانش؟	plan=BRIEF speak=FIGURE same=y	
+R-B8	lang=en typed	Danish balance???	people=Danish plan=BRIEF speak=FIGURE same=y	?? typed only
+R-B9		Kamran ka number, jaldi	people=Kamran facet=PHONE plan=BRIEF speak=FIGURE secret-spoken=n same=y	R9: the number is masked in speech
+R-B10		jaldi bolo	engine=FASTER plan=-	the engine's voice pace, no plan
+R-W1		yaar Danish ka hisaab dikhao	people=Danish plan=WARM lead=hudhud_reply_ji tail=- speak=FULL same=y	
+R-W2	call=Nadir	yaar Danish ka hisaab dikhao	people=Danish plan=WARM lead=hudhud_reply_ji_named lead-arg=Nadir speak=FULL same=y	callMe is the owner's own name
+R-W3		tum Tahir ka number batao	people=Tahir plan=WARM lead=hudhud_reply_ji speak=FULL same=y	reply stays in aap-form
+R-W4		oye bata Danish ne kitna diya	people=Danish plan=WARM lead=hudhud_reply_ji not-echo=oye same=y	oye never echoed
+R-W5	lang=bn	তুমি আজকের বিক্রি বলো	plan=WARM lead=hudhud_reply_ji speak=FULL same=y	Bengali ack, card in apni-form
+R-W6	lang=fa	تو بگو موجودی اوره چقدره	goods=Urea plan=WARM lead=hudhud_reply_ji speak=FULL same=y	Farsi ack, card in shoma-form
+R-T1		Danish ka balance	ask=Parties people=Danish	setup turn
+R-T1		shukriya, aur Kamran ka?	people=Kamran plan=PLAIN lead=- tail=hudhud_chat_thanks same=y	THANKS add-on
+R-T2	lang=en	thanks! and today's sales?	plan=PLAIN lead=- tail=hudhud_chat_thanks same=y	
+R-T3	lang=ar	شكرا، وكم مبيعات اليوم؟	plan=PLAIN lead=- tail=hudhud_chat_thanks same=y	
+R-T4	lang=bn	ধন্যবাদ, আজকের বিক্রি কত?	plan=PLAIN lead=- tail=hudhud_chat_thanks same=y	
+R-T5	lang=in	terima kasih, stok Urea berapa?	goods=Urea plan=PLAIN lead=- tail=hudhud_chat_thanks same=y	
+R-T6	lang=fa	ممنون، موجودی دانش چقدر است؟	people=Danish plan=PLAIN lead=- tail=hudhud_chat_thanks same=y	
+R-T7		bas, shukriya	engine=THANKS plan=-	Talk.THANKS/BYE today, no plan
+R-S1		Danish ka balance	ask=Parties people=Danish	setup turn
+R-S1	+1m	Danish ka balance	people=Danish plan=SAME_AGAIN lead=hudhud_reply_same speak=FIGURE same=y	
+R-S2		Danish ka balance	ask=Parties people=Danish	setup turn
+R-S2	+1m	Danish ka balance	plan=SAME_AGAIN lead=hudhud_reply_same same=y	setup turn: first repeat
+R-S2	+1m	Danish ka balance	people=Danish plan=SAME_AGAIN lead=hudhud_reply_same speak=FIGURE chip=hudhud_reply_other_way same=y	2nd repeat adds the other-way chip row
+R-S3		Danish ka balance	ask=Parties people=Danish	setup turn
+R-S3	+12m	Danish ka balance	people=Danish plan=PLAIN lead=- tail=- speak=FULL same=y	talk timed out: a new talk
+R-S4		Danish ka balance	ask=Parties people=Danish	setup turn
+R-S4	+1m typed	Danish ka balance??	people=Danish plan=SAME_AGAIN lead=hudhud_reply_same same=y	repeat wins over hurry
+R-C1		Tahir kab aaega?	miss=y	setup turn: a guess (BC-1170's example)
+R-C1		phir ghalat! Danish ka balance	people=Danish plan=CALM lead=hudhud_reply_sorry speak=FIRST same=y	apology: the turn before was a miss
+R-C2		Kamran ka balance	ask=Parties people=Kamran	setup turn: an ACCEPT
+R-C2		kitni baar poochun!! Kamran ka balance batao	people=Kamran plan=CALM lead=hudhud_reply_ji speak=FIRST same=y	no apology: no miss before
+R-C3	lang=en	blorp wiggle zonk	miss=y	setup turn: not understood
+R-C3	lang=en typed	THIS IS WRONG, Faisal's balance	people=Faisal plan=CALM lead=hudhud_reply_sorry speak=FIRST same=y	ALL CAPS typed
+R-C4		bakwas band karo, Tahir ka balance	people=Tahir plan=CALM lead=hudhud_reply_ji not-echo=bakwas same=y	insult never echoed
+R-C5	lang=ur	Tahir kab aaega؟	miss=y	setup turn: a guess
+R-C5	lang=ur	پھر غلط! دانش کا بیلنس	people=Danish plan=CALM lead=hudhud_reply_sorry speak=FIRST same=y	
+R-C6		Saleem ka balance	unsure=PERSON	setup turn: which Saleem
+R-C6		nahi, Saleem Butt nahi	corrected=y	setup turn: first correction
+R-C6		nahi yaar phir ghalat	plan=CALM lead=hudhud_reply_sorry chips=whichman entry=- same=y	second correction: which-man chips again, nothing drafted
+R-L1		haha acha, aaj ki sale kitni hui	plan=LIGHT lead=hudhud_reply_light speak=FULL same=y	
+R-L2	lang=en	lol ok, how much Urea stock?	goods=Urea plan=LIGHT lead=hudhud_reply_light same=y	
+R-L3	reverent	haha Hazrat Suleman ka qissa sunao	plan=PLAIN lead=- tail=- same=y	reverent clamp: today's quiet card
+R-L4		haha Kamran ko 500 diye	people=Kamran entry=500:GAVE:Kamran plan=PLAIN lead=- tail=- same=y	DRAFT clamp: nothing added (R2)
+R-L5	nodata	haha kal ki sale?	plan=PLAIN lead=- tail=- same=y	NO_DATA clamp: a no-record card
+R-L6		Hudhud jadoo kar ke udhaar wapas la do	plan=PLAIN lead=- tail=- same=y	today's magic card keeps its own words
+R-L7		haha acha, aaj ki sale kitni hui	plan=LIGHT lead=hudhud_reply_light same=y	setup turn: LIGHT used
+R-L7	+3m	hahaha DAP ka rate	goods=DAP plan=PLAIN lead=- same=y	LIGHT once per talk
+R-G1		Tahir kab aaega?	miss=y	setup turn (BC-1170): taken as his payment days, a guess
+R-G1		samajh nahi aya	plan=GUIDE lead=hudhud_reply_guide speak=LEAD_ONLY chips=last+help same=y	BC-1170: not the same guess again
+R-G2	lang=hi	blorp wiggle zonk	miss=y	setup turn: Unknown
+R-G2	lang=hi	समझ नहीं आया	plan=GUIDE lead=hudhud_reply_guide speak=LEAD_ONLY chips=last+help same=y	Hindi guide lead
+R-G3		Danish ka balance	ask=Parties people=Danish	setup turn: an ACCEPT
+R-G3		samajh nahi aya	engine=AGAIN plan=-	BC-1170 control: the last card again, as today
+R-G4		mujhe samajh nahi aa raha kya poochun	plan=PLAIN lead=- same=y	today's guide-me card
+R-D1	who=owner	Danish ka poora hisaab tafseel se batao	people=Danish plan=DETAIL lead=- tail=hudhud_reply_detail_open speak=FULL same=y	
+R-D2	lang=en who=owner	explain this month's profit in detail	plan=DETAIL lead=- speak=FULL why=y same=y	
+R-D3	lang=fa who=owner	فروش امروز را با جزئیات بگو	plan=DETAIL speak=FULL same=y	
+R-D4	who=cashier	is mahine ka munafa tafseel se	plan=PLAIN lead=- tail=- why=n same=y	REFUSE clamp: role refusal, no Why chip (R6)
+R-D5	who=owner	jaldi se poori tafseel batao Tahir ki	people=Tahir plan=DETAIL speak=FULL same=y	detail beats hurry

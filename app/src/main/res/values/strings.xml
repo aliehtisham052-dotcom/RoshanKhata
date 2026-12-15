@@ -4852,6 +4852,14 @@
     <string name="hudhud_chat_bye">Goodbye. Your book stays safe on this phone.</string>
     <string name="hudhud_chat_praise">Thank you.</string>
     <string name="hudhud_chat_fine">Good to hear. Ask whatever you need to check.</string>
+    <string name="hudhud_reply_ji">Sure.</string>
+    <string name="hudhud_reply_ji_named">Sure, %1$s.</string>
+    <string name="hudhud_reply_light">Haha, okay.</string>
+    <string name="hudhud_reply_sorry">Sorry.</string>
+    <string name="hudhud_reply_same">Same answer:</string>
+    <string name="hudhud_reply_other_way">Anything else you wanted to ask?</string>
+    <string name="hudhud_reply_guide">I may not have understood correctly. Choose from below, or ask again in other words.</string>
+    <string name="hudhud_reply_detail_open">The full detail is on this screen.</string>
     <string name="hudhud_can_intro">Here\'s what I can tell you from your book:</string>
     <string name="hudhud_can_dues">Who owes you, whom you owe, and anyone\'s balance: just say the name</string>
     <string name="hudhud_can_sales">Sales and profit: today, yesterday, this week, this month or last month</string>

@@ -1,0 +1,560 @@
+# Reply plan signal words (design: docs/reply-plan-design-15dec2026.md section 4), step 1, 15 Dec 2026.
+# Columns: lang <TAB> signal <TAB> word. One word or short phrase per row, lower case; the engine matches whole words/phrases in the raw
+# sentence and never removes them. These are INPUT words (what the owner may say): they are never copied into a reply (R5, R3).
+# CASUAL rows may hold tum/tu/oye: they are read, never spoken. fa 'تو' counts as a pronoun only (whole token, not ur 'then').
+# 'jaldi bolo' alone stays the engine's FASTER, 'phir se' / 'samajh nahi aya' alone after an ACCEPT stays AGAIN, a bare thanks stays Talk.THANKS.
+# Invented by Claude (Sonnet), AI-written, synthetic. sd, bn, ar, fa are beta (D17); in/hi/ur/en/ur-Latn have no native sign-off recorded.
+en	HURRY	quick
+en	HURRY	quickly
+en	HURRY	fast
+en	HURRY	hurry
+en	HURRY	asap
+en	HURRY	right now
+en	HURRY	just the number
+en	HURRY	only the number
+en	HURRY	just the figure
+en	HURRY	briefly
+en	HURRY	in short
+en	HURRY	short answer
+ur	HURRY	جلدی
+ur	HURRY	جلدی سے
+ur	HURRY	فوراً
+ur	HURRY	فورا
+ur	HURRY	ابھی بتاؤ
+ur	HURRY	صرف رقم
+ur	HURRY	بس رقم
+ur	HURRY	مختصر
+ur	HURRY	سیدھا بتاؤ
+ur-Latn	HURRY	jaldi
+ur-Latn	HURRY	jaldi se
+ur-Latn	HURRY	foran
+ur-Latn	HURRY	abhi batao
+ur-Latn	HURRY	sirf raqam
+ur-Latn	HURRY	bas raqam
+ur-Latn	HURRY	sirf figure
+ur-Latn	HURRY	bas figure
+ur-Latn	HURRY	mukhtasar
+ur-Latn	HURRY	mukhtasir
+ur-Latn	HURRY	do lafzon mein
+ur-Latn	HURRY	seedha batao
+hi	HURRY	जल्दी
+hi	HURRY	जल्दी से
+hi	HURRY	फौरन
+hi	HURRY	अभी बताओ
+hi	HURRY	सिर्फ रकम
+hi	HURRY	बस रकम
+hi	HURRY	सिर्फ नंबर
+hi	HURRY	संक्षेप में
+hi	HURRY	सीधा बताओ
+sd	HURRY	جلدي
+sd	HURRY	جلدي سان
+sd	HURRY	هاڻي ٻڌايو
+sd	HURRY	رڳو انگ
+sd	HURRY	رڳو رقم
+sd	HURRY	مختصر
+sd	HURRY	سڌو ٻڌايو
+bn	HURRY	তাড়াতাড়ি
+bn	HURRY	জলদি
+bn	HURRY	এখনই বলো
+bn	HURRY	শুধু অঙ্ক
+bn	HURRY	শুধু টাকা
+bn	HURRY	সংক্ষেপে
+bn	HURRY	সোজা বলো
+ar	HURRY	بسرعة
+ar	HURRY	بسرعه
+ar	HURRY	بسرعة من فضلك
+ar	HURRY	فورا
+ar	HURRY	فورًا
+ar	HURRY	الرقم فقط
+ar	HURRY	المبلغ فقط
+ar	HURRY	باختصار
+ar	HURRY	مختصر
+fa	HURRY	زود
+fa	HURRY	سریع
+fa	HURRY	فوری
+fa	HURRY	عجله دارم
+fa	HURRY	فقط عدد
+fa	HURRY	فقط مبلغ
+fa	HURRY	خلاصه
+fa	HURRY	کوتاه بگو
+in	HURRY	cepat
+in	HURRY	buruan
+in	HURRY	segera
+in	HURRY	sekarang juga
+in	HURRY	angkanya saja
+in	HURRY	jumlahnya saja
+in	HURRY	singkat
+in	HURRY	singkatnya
+en	CASUAL	mate
+en	CASUAL	buddy
+en	CASUAL	dude
+en	CASUAL	bro
+en	CASUAL	pal
+en	CASUAL	hey man
+ur	CASUAL	یار
+ur	CASUAL	تم
+ur	CASUAL	تو
+ur	CASUAL	تیرا
+ur	CASUAL	تمہارا
+ur	CASUAL	اوئے
+ur	CASUAL	بھائی
+ur	CASUAL	ابے
+ur-Latn	CASUAL	yaar
+ur-Latn	CASUAL	yar
+ur-Latn	CASUAL	tum
+ur-Latn	CASUAL	tu
+ur-Latn	CASUAL	tera
+ur-Latn	CASUAL	tumhara
+ur-Latn	CASUAL	oye
+ur-Latn	CASUAL	oy
+ur-Latn	CASUAL	bhai
+ur-Latn	CASUAL	abe
+ur-Latn	CASUAL	abey
+hi	CASUAL	यार
+hi	CASUAL	तुम
+hi	CASUAL	तू
+hi	CASUAL	तेरा
+hi	CASUAL	तुम्हारा
+hi	CASUAL	ओए
+hi	CASUAL	भाई
+hi	CASUAL	अबे
+sd	CASUAL	يار
+sd	CASUAL	تون
+sd	CASUAL	تو
+sd	CASUAL	تنهنجو
+sd	CASUAL	اڙي
+sd	CASUAL	ادا
+sd	CASUAL	ڀاءُ
+bn	CASUAL	তুমি
+bn	CASUAL	তুই
+bn	CASUAL	তোমার
+bn	CASUAL	তোর
+bn	CASUAL	দোস্ত
+bn	CASUAL	ভাই
+bn	CASUAL	ওই
+ar	CASUAL	يا صاحبي
+ar	CASUAL	يا صديقي
+ar	CASUAL	يا أخي
+ar	CASUAL	يا اخي
+ar	CASUAL	يا زلمة
+ar	CASUAL	يا رجل
+ar	CASUAL	يا حبيبي
+fa	CASUAL	تو
+fa	CASUAL	داداش
+fa	CASUAL	رفیق
+fa	CASUAL	ای بابا
+fa	CASUAL	عزیزم
+fa	CASUAL	اوی
+in	CASUAL	kamu
+in	CASUAL	lu
+in	CASUAL	loe
+in	CASUAL	elo
+in	CASUAL	bro
+in	CASUAL	bang
+in	CASUAL	bos
+in	CASUAL	woi
+en	ANNOYED	wrong again
+en	ANNOYED	useless
+en	ANNOYED	stupid
+en	ANNOYED	how many times
+en	ANNOYED	again and again
+en	ANNOYED	that is wrong
+en	ANNOYED	this is wrong
+en	ANNOYED	you are wrong
+en	ANNOYED	rubbish
+en	ANNOYED	nonsense
+en	ANNOYED	pointless
+en	ANNOYED	fed up
+ur	ANNOYED	کتنی بار
+ur	ANNOYED	پھر غلط
+ur	ANNOYED	غلط بتا رہے ہو
+ur	ANNOYED	غلط بتا رہے ہیں
+ur	ANNOYED	بکواس
+ur	ANNOYED	دماغ خراب
+ur	ANNOYED	صحیح بتاؤ
+ur	ANNOYED	صحیح جواب دو
+ur	ANNOYED	تنگ آ گیا
+ur	ANNOYED	بیکار
+ur	ANNOYED	فضول
+ur	ANNOYED	کتنی دفعہ
+ur-Latn	ANNOYED	kitni baar
+ur-Latn	ANNOYED	phir ghalat
+ur-Latn	ANNOYED	phir se ghalat
+ur-Latn	ANNOYED	ghalat bata rahe ho
+ur-Latn	ANNOYED	ghalat bata rahe hain
+ur-Latn	ANNOYED	bakwas
+ur-Latn	ANNOYED	dimagh kharab
+ur-Latn	ANNOYED	sahi batao
+ur-Latn	ANNOYED	sahi jawab do
+ur-Latn	ANNOYED	tang aa gaya
+ur-Latn	ANNOYED	tang aa gayi
+ur-Latn	ANNOYED	bekar
+ur-Latn	ANNOYED	fazool
+ur-Latn	ANNOYED	kitni dafa
+hi	ANNOYED	कितनी बार
+hi	ANNOYED	फिर गलत
+hi	ANNOYED	फिर से गलत
+hi	ANNOYED	गलत बता रहे हो
+hi	ANNOYED	बकवास
+hi	ANNOYED	दिमाग खराब
+hi	ANNOYED	सही बताओ
+hi	ANNOYED	सही जवाब दो
+hi	ANNOYED	तंग आ गया
+hi	ANNOYED	बेकार
+hi	ANNOYED	फालतू
+sd	ANNOYED	ڪيتري ڀيري
+sd	ANNOYED	وري غلط
+sd	ANNOYED	غلط ٻڌائي رهيا آهيو
+sd	ANNOYED	بڪواس
+sd	ANNOYED	دماغ خراب
+sd	ANNOYED	صحيح ٻڌايو
+sd	ANNOYED	صحيح جواب ڏيو
+sd	ANNOYED	بيڪار
+sd	ANNOYED	فضول
+bn	ANNOYED	কতবার
+bn	ANNOYED	আবার ভুল
+bn	ANNOYED	ভুল বলছ
+bn	ANNOYED	ভুল বলছেন
+bn	ANNOYED	বাজে কথা
+bn	ANNOYED	ফালতু
+bn	ANNOYED	সঠিক বলো
+bn	ANNOYED	সঠিক উত্তর দাও
+bn	ANNOYED	বিরক্ত
+bn	ANNOYED	অকেজো
+ar	ANNOYED	مرة أخرى خطأ
+ar	ANNOYED	خطأ مرة أخرى
+ar	ANNOYED	كم مرة
+ar	ANNOYED	غلط مرة ثانية
+ar	ANNOYED	هذا غلط
+ar	ANNOYED	هذا خطأ
+ar	ANNOYED	كلام فارغ
+ar	ANNOYED	عديم الفائدة
+ar	ANNOYED	تعبت
+ar	ANNOYED	بلا فائدة
+fa	ANNOYED	باز غلط
+fa	ANNOYED	دوباره اشتباه
+fa	ANNOYED	چند بار
+fa	ANNOYED	اشتباه می‌گویی
+fa	ANNOYED	اشتباه می‌گویید
+fa	ANNOYED	مزخرف
+fa	ANNOYED	بی‌فایده
+fa	ANNOYED	خسته شدم
+fa	ANNOYED	درست بگو
+fa	ANNOYED	جواب درست بده
+in	ANNOYED	salah lagi
+in	ANNOYED	berapa kali
+in	ANNOYED	sudah berapa kali
+in	ANNOYED	ngawur
+in	ANNOYED	tidak berguna
+in	ANNOYED	sampah
+in	ANNOYED	salah terus
+in	ANNOYED	jawab yang benar
+in	ANNOYED	bikin kesal
+in	ANNOYED	capek
+en	JOKE	haha
+en	JOKE	hahaha
+en	JOKE	hehe
+en	JOKE	lol
+en	JOKE	lmao
+en	JOKE	joke
+en	JOKE	joking
+en	JOKE	kidding
+en	JOKE	funny
+en	JOKE	😂
+en	JOKE	😄
+en	JOKE	🤣
+ur	JOKE	ہاہا
+ur	JOKE	ہاہاہا
+ur	JOKE	ہی ہی
+ur	JOKE	مذاق
+ur	JOKE	ہنسی
+ur	JOKE	😂
+ur	JOKE	😄
+ur	JOKE	🤣
+ur-Latn	JOKE	haha
+ur-Latn	JOKE	hahaha
+ur-Latn	JOKE	hehe
+ur-Latn	JOKE	lol
+ur-Latn	JOKE	mazaak
+ur-Latn	JOKE	mazak
+ur-Latn	JOKE	mazaq
+ur-Latn	JOKE	hasi
+ur-Latn	JOKE	hansi
+ur-Latn	JOKE	😂
+ur-Latn	JOKE	😄
+ur-Latn	JOKE	🤣
+hi	JOKE	हाहा
+hi	JOKE	हाहाहा
+hi	JOKE	हेहे
+hi	JOKE	मज़ाक
+hi	JOKE	मजाक
+hi	JOKE	हंसी
+hi	JOKE	😂
+hi	JOKE	😄
+hi	JOKE	🤣
+sd	JOKE	هاها
+sd	JOKE	هاهاها
+sd	JOKE	مذاق
+sd	JOKE	کل
+sd	JOKE	کلڻ
+sd	JOKE	😂
+sd	JOKE	😄
+sd	JOKE	🤣
+bn	JOKE	হাহা
+bn	JOKE	হাহাহা
+bn	JOKE	হেহে
+bn	JOKE	মজা
+bn	JOKE	ঠাট্টা
+bn	JOKE	হাসি
+bn	JOKE	😂
+bn	JOKE	😄
+bn	JOKE	🤣
+ar	JOKE	هههه
+ar	JOKE	ههههه
+ar	JOKE	هاها
+ar	JOKE	مزحة
+ar	JOKE	امزح
+ar	JOKE	أمزح
+ar	JOKE	مضحك
+ar	JOKE	😂
+ar	JOKE	😄
+ar	JOKE	🤣
+fa	JOKE	هاها
+fa	JOKE	هههه
+fa	JOKE	شوخی
+fa	JOKE	شوخی کردم
+fa	JOKE	خنده
+fa	JOKE	خنده‌دار
+fa	JOKE	😂
+fa	JOKE	😄
+fa	JOKE	🤣
+in	JOKE	haha
+in	JOKE	hahaha
+in	JOKE	hehe
+in	JOKE	wkwk
+in	JOKE	wkwkwk
+in	JOKE	lol
+in	JOKE	bercanda
+in	JOKE	becanda
+in	JOKE	lucu
+in	JOKE	😂
+in	JOKE	😄
+in	JOKE	🤣
+en	THANKS	thanks
+en	THANKS	thank you
+en	THANKS	thanks a lot
+en	THANKS	thank you so much
+en	THANKS	much obliged
+en	THANKS	cheers
+ur	THANKS	شکریہ
+ur	THANKS	شکریا
+ur	THANKS	مہربانی
+ur	THANKS	جزاک اللہ
+ur	THANKS	بہت شکریہ
+ur-Latn	THANKS	shukriya
+ur-Latn	THANKS	shukria
+ur-Latn	THANKS	shukriyah
+ur-Latn	THANKS	meherbani
+ur-Latn	THANKS	mehrbani
+ur-Latn	THANKS	jazakallah
+ur-Latn	THANKS	jazak allah
+ur-Latn	THANKS	bohat shukriya
+ur-Latn	THANKS	bahut shukriya
+hi	THANKS	धन्यवाद
+hi	THANKS	शुक्रिया
+hi	THANKS	मेहरबानी
+hi	THANKS	जज़ाकल्लाह
+hi	THANKS	बहुत शुक्रिया
+sd	THANKS	مهرباني
+sd	THANKS	مھرباني
+sd	THANKS	شڪريو
+sd	THANKS	جزاڪ الله
+sd	THANKS	گهڻو شڪريو
+bn	THANKS	ধন্যবাদ
+bn	THANKS	শুকরিয়া
+bn	THANKS	মেহেরবানি
+bn	THANKS	জাজাকাল্লাহ
+bn	THANKS	অনেক ধন্যবাদ
+ar	THANKS	شكرا
+ar	THANKS	شكرًا
+ar	THANKS	شكرا جزيلا
+ar	THANKS	جزاك الله
+ar	THANKS	بارك الله فيك
+ar	THANKS	مشكور
+ar	THANKS	ممتن
+fa	THANKS	ممنون
+fa	THANKS	مرسی
+fa	THANKS	متشکرم
+fa	THANKS	تشکر
+fa	THANKS	سپاس
+fa	THANKS	خیلی ممنون
+fa	THANKS	مهربانی
+in	THANKS	terima kasih
+in	THANKS	makasih
+in	THANKS	trims
+in	THANKS	thanks
+in	THANKS	terima kasih banyak
+in	THANKS	makasih banyak
+en	CONFUSED	i don't understand
+en	CONFUSED	i did not understand
+en	CONFUSED	i do not understand
+en	CONFUSED	didn't get it
+en	CONFUSED	what do you mean
+en	CONFUSED	what does that mean
+en	CONFUSED	huh
+en	CONFUSED	what?
+en	CONFUSED	confused
+ur	CONFUSED	سمجھ نہیں آیا
+ur	CONFUSED	سمجھ نہیں آ رہا
+ur	CONFUSED	سمجھ نہیں آئی
+ur	CONFUSED	سمجھا نہیں
+ur	CONFUSED	کیا مطلب
+ur	CONFUSED	مطلب؟
+ur	CONFUSED	یہ کیا ہے
+ur	CONFUSED	کچھ سمجھ نہیں
+ur-Latn	CONFUSED	samajh nahi aya
+ur-Latn	CONFUSED	samajh nahi aaya
+ur-Latn	CONFUSED	samajh nahi aa raha
+ur-Latn	CONFUSED	samjha nahi
+ur-Latn	CONFUSED	samajh nahi ayi
+ur-Latn	CONFUSED	kya matlab
+ur-Latn	CONFUSED	matlab?
+ur-Latn	CONFUSED	yeh kya hai
+ur-Latn	CONFUSED	ye kya hai
+ur-Latn	CONFUSED	kuch samajh nahi
+hi	CONFUSED	समझ नहीं आया
+hi	CONFUSED	समझ नहीं आ रहा
+hi	CONFUSED	समझ नहीं आई
+hi	CONFUSED	समझा नहीं
+hi	CONFUSED	क्या मतलब
+hi	CONFUSED	मतलब?
+hi	CONFUSED	ये क्या है
+hi	CONFUSED	कुछ समझ नहीं
+sd	CONFUSED	سمجهه ۾ نه آيو
+sd	CONFUSED	سمجهه ۾ نه آيو آهي
+sd	CONFUSED	سمجهيم نه
+sd	CONFUSED	ڇا مطلب
+sd	CONFUSED	مطلب؟
+sd	CONFUSED	هي ڇا آهي
+sd	CONFUSED	ڪجهه سمجهه ۾ نه آيو
+bn	CONFUSED	বুঝিনি
+bn	CONFUSED	বুঝতে পারিনি
+bn	CONFUSED	বুঝতে পারছি না
+bn	CONFUSED	মানে কী
+bn	CONFUSED	মানে কি
+bn	CONFUSED	এর মানে কী
+bn	CONFUSED	কিছু বুঝলাম না
+ar	CONFUSED	لم أفهم
+ar	CONFUSED	لم افهم
+ar	CONFUSED	ما فهمت
+ar	CONFUSED	مش فاهم
+ar	CONFUSED	ماذا تقصد
+ar	CONFUSED	ما معنى هذا
+ar	CONFUSED	ماذا يعني
+ar	CONFUSED	ما المقصود
+fa	CONFUSED	نفهمیدم
+fa	CONFUSED	متوجه نشدم
+fa	CONFUSED	نمی‌فهمم
+fa	CONFUSED	یعنی چی
+fa	CONFUSED	منظورت چیه
+fa	CONFUSED	منظورتان چیست
+fa	CONFUSED	چی گفتی
+fa	CONFUSED	این یعنی چه
+in	CONFUSED	saya tidak mengerti
+in	CONFUSED	tidak paham
+in	CONFUSED	nggak ngerti
+in	CONFUSED	tidak mengerti
+in	CONFUSED	belum paham
+in	CONFUSED	maksudnya apa
+in	CONFUSED	apa maksudnya
+in	CONFUSED	maksud kamu
+in	CONFUSED	hah
+en	DETAIL	in detail
+en	DETAIL	detailed
+en	DETAIL	detail
+en	DETAIL	details
+en	DETAIL	full detail
+en	DETAIL	explain
+en	DETAIL	explain it
+en	DETAIL	breakdown
+en	DETAIL	break it down
+en	DETAIL	everything
+en	DETAIL	full account
+en	DETAIL	step by step
+ur	DETAIL	تفصیل
+ur	DETAIL	تفصیل سے
+ur	DETAIL	تفصیلی
+ur	DETAIL	پورا حساب
+ur	DETAIL	سب کچھ
+ur	DETAIL	کھول کے
+ur	DETAIL	کھول کر
+ur	DETAIL	سمجھا کر
+ur	DETAIL	ایک ایک کر کے
+ur-Latn	DETAIL	tafseel
+ur-Latn	DETAIL	tafseel se
+ur-Latn	DETAIL	tafsil
+ur-Latn	DETAIL	tafseeli
+ur-Latn	DETAIL	detail
+ur-Latn	DETAIL	detail se
+ur-Latn	DETAIL	poora hisaab
+ur-Latn	DETAIL	poora hisab
+ur-Latn	DETAIL	sab kuch
+ur-Latn	DETAIL	khol ke
+ur-Latn	DETAIL	khol kar
+ur-Latn	DETAIL	samjha ke
+ur-Latn	DETAIL	samjha kar
+ur-Latn	DETAIL	ek ek karke
+ur-Latn	DETAIL	breakdown
+hi	DETAIL	विस्तार से
+hi	DETAIL	तफ़सील
+hi	DETAIL	तफसील
+hi	DETAIL	पूरा हिसाब
+hi	DETAIL	सब कुछ
+hi	DETAIL	खोल के
+hi	DETAIL	खोलकर
+hi	DETAIL	समझाकर
+hi	DETAIL	एक एक करके
+hi	DETAIL	ब्रेकडाउन
+sd	DETAIL	تفصيل
+sd	DETAIL	تفصيل سان
+sd	DETAIL	تفصيلي
+sd	DETAIL	پورو حساب
+sd	DETAIL	سڀ ڪجهه
+sd	DETAIL	کولي
+sd	DETAIL	سمجهائي
+sd	DETAIL	هڪ هڪ ڪري
+bn	DETAIL	বিস্তারিত
+bn	DETAIL	বিস্তারিতভাবে
+bn	DETAIL	পুরো হিসাব
+bn	DETAIL	সব কিছু
+bn	DETAIL	খুলে
+bn	DETAIL	বুঝিয়ে
+bn	DETAIL	এক এক করে
+ar	DETAIL	بالتفصيل
+ar	DETAIL	تفصيل
+ar	DETAIL	تفاصيل
+ar	DETAIL	الحساب كاملا
+ar	DETAIL	الحساب كاملاً
+ar	DETAIL	كل شيء
+ar	DETAIL	اشرح
+ar	DETAIL	وضح
+ar	DETAIL	خطوة بخطوة
+fa	DETAIL	با جزئیات
+fa	DETAIL	جزئیات
+fa	DETAIL	تفصیل
+fa	DETAIL	حساب کامل
+fa	DETAIL	همه چیز
+fa	DETAIL	توضیح بده
+fa	DETAIL	توضیح بدهید
+fa	DETAIL	قدم به قدم
+fa	DETAIL	به تفصیل
+in	DETAIL	secara rinci
+in	DETAIL	rinci
+in	DETAIL	rincian
+in	DETAIL	detail
+in	DETAIL	detailnya
+in	DETAIL	lengkap
+in	DETAIL	selengkapnya
+in	DETAIL	semuanya
+in	DETAIL	jelaskan
+in	DETAIL	langkah demi langkah

@@ -4686,6 +4686,14 @@
     <string name="hudhud_chat_bye">বিদায়। আপনার খাতা এই ফোনেই নিরাপদ।</string>
     <string name="hudhud_chat_praise">ধন্যবাদ।</string>
     <string name="hudhud_chat_fine">শুনে ভালো লাগল। যা দেখতে চান, জিজ্ঞাসা করুন।</string>
+    <string name="hudhud_reply_ji">জি।</string>
+    <string name="hudhud_reply_ji_named">জি, %1$s।</string>
+    <string name="hudhud_reply_light">হাহা, ঠিক আছে।</string>
+    <string name="hudhud_reply_sorry">দুঃখিত।</string>
+    <string name="hudhud_reply_same">একই উত্তর:</string>
+    <string name="hudhud_reply_other_way">আর কিছু জানতে চান?</string>
+    <string name="hudhud_reply_guide">হয়তো আমি ঠিক বুঝিনি। নিচ থেকে বেছে নিন, অথবা অন্য কথায় জিজ্ঞাসা করুন।</string>
+    <string name="hudhud_reply_detail_open">পূর্ণ বিবরণ এই পাতায় আছে।</string>
     <string name="hudhud_can_intro">আপনার খাতা থেকে আমি এসব বলতে পারি:</string>
     <string name="hudhud_can_dues">কে আপনাকে দেবে, আপনি কাকে দেবেন, আর যে কারও বাকি: শুধু নাম বলুন</string>
     <string name="hudhud_can_sales">বিক্রি আর লাভ: আজ, গতকাল, এই সপ্তাহ, এই মাস বা গত মাস</string>

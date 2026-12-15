@@ -4638,6 +4638,14 @@
     <string name="hudhud_chat_bye">خدا حافظ۔ آپ کا کھاتہ اسی فون پر محفوظ ہے۔</string>
     <string name="hudhud_chat_praise">شکریہ۔</string>
     <string name="hudhud_chat_fine">سن کر خوشی ہوئی۔ جو دیکھنا ہو، پوچھیں۔</string>
+    <string name="hudhud_reply_ji">جی۔</string>
+    <string name="hudhud_reply_ji_named">جی، %1$s۔</string>
+    <string name="hudhud_reply_light">ہاہا، ٹھیک ہے۔</string>
+    <string name="hudhud_reply_sorry">معذرت۔</string>
+    <string name="hudhud_reply_same">وہی جواب:</string>
+    <string name="hudhud_reply_other_way">کچھ اور پوچھنا تھا؟</string>
+    <string name="hudhud_reply_guide">شاید میں ٹھیک سے سمجھ نہیں سکا۔ نیچے سے چنیں، یا الفاظ بدل کر پوچھیں۔</string>
+    <string name="hudhud_reply_detail_open">پوری تفصیل اس صفحے پر ہے۔</string>
     <string name="hudhud_can_intro">آپ کے کھاتے سے میں یہ سب بتا سکتا ہوں:</string>
     <string name="hudhud_can_dues">کس نے آپ کو دینا ہے، آپ نے کس کو دینا ہے، اور کسی کا بھی بقایا: بس نام بولیں</string>
     <string name="hudhud_can_sales">بکری اور منافع: آج، کل، اس ہفتے، اس مہینے یا پچھلے مہینے</string>

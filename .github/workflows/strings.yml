@@ -225,6 +225,8 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: String parity across 9 locales
         run: python3 scripts/check_strings.py
+      - name: Reply plan data (signals, strings, scenarios)
+        run: python3 scripts/check_reply_plan.py
       - name: Dark-mode colours keep one job (text or fill)
         run: python3 scripts/check_dark_colours.py
       - name: No text that vanishes on a fixed-white background at night

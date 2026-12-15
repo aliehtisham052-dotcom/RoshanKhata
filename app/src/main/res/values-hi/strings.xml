@@ -4686,6 +4686,14 @@
     <string name="hudhud_chat_bye">अलविदा। आपका खाता इसी मोबाइल पर सुरक्षित है।</string>
     <string name="hudhud_chat_praise">शुक्रिया।</string>
     <string name="hudhud_chat_fine">सुनकर अच्छा लगा। जो देखना हो, पूछें।</string>
+    <string name="hudhud_reply_ji">जी।</string>
+    <string name="hudhud_reply_ji_named">जी, %1$s।</string>
+    <string name="hudhud_reply_light">हाहा, ठीक है।</string>
+    <string name="hudhud_reply_sorry">माफ़ कीजिए।</string>
+    <string name="hudhud_reply_same">वही जवाब:</string>
+    <string name="hudhud_reply_other_way">कुछ और पूछना था?</string>
+    <string name="hudhud_reply_guide">शायद मैं ठीक से समझ नहीं पाया। नीचे से चुनें, या शब्द बदलकर पूछें।</string>
+    <string name="hudhud_reply_detail_open">पूरी तफ़सील इस पन्ने पर है।</string>
     <string name="hudhud_can_intro">आपके खाते से मैं यह सब बता सकता हूँ:</string>
     <string name="hudhud_can_dues">किसने आपको देना है, आपने किसको देना है, और किसी का भी बकाया: बस नाम बोलें</string>
     <string name="hudhud_can_sales">बिक्री और मुनाफा: आज, कल, इस हफ्ते, इस महीने या पिछले महीने</string>

@@ -4666,6 +4666,14 @@
     <string name="hudhud_chat_bye">خدانگهدار. دفترتان در همین گوشی امن است.</string>
     <string name="hudhud_chat_praise">سپاسگزارم.</string>
     <string name="hudhud_chat_fine">خوشحالم. هر چه لازم دارید بپرسید.</string>
+    <string name="hudhud_reply_ji">بله.</string>
+    <string name="hudhud_reply_ji_named">بله، %1$s.</string>
+    <string name="hudhud_reply_light">هاها، باشه.</string>
+    <string name="hudhud_reply_sorry">ببخشید.</string>
+    <string name="hudhud_reply_same">همان پاسخ:</string>
+    <string name="hudhud_reply_other_way">چیز دیگری می‌خواستید بپرسید؟</string>
+    <string name="hudhud_reply_guide">شاید درست متوجه نشدم. از پایین انتخاب کنید یا با کلمات دیگر بپرسید.</string>
+    <string name="hudhud_reply_detail_open">جزئیات کامل در همین صفحه است.</string>
     <string name="hudhud_can_intro">از دفترتان این‌ها را می‌توانم بگویم:</string>
     <string name="hudhud_can_dues">چه کسی به شما بدهکار است، شما به چه کسی بدهکارید، و مانده هر کس: فقط نامش را بگویید</string>
     <string name="hudhud_can_sales">فروش و سود: امروز، دیروز، این هفته، این ماه یا ماه گذشته</string>

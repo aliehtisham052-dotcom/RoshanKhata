@@ -4935,6 +4935,14 @@
     <string name="hudhud_chat_bye">مع السلامة. دفترك محفوظ على هذا الهاتف.</string>
     <string name="hudhud_chat_praise">شكرًا لك.</string>
     <string name="hudhud_chat_fine">يسعدني ذلك. اسأل عما تريد معرفته.</string>
+    <string name="hudhud_reply_ji">حاضر.</string>
+    <string name="hudhud_reply_ji_named">حاضر، %1$s.</string>
+    <string name="hudhud_reply_light">هاها، حسنًا.</string>
+    <string name="hudhud_reply_sorry">عذرًا.</string>
+    <string name="hudhud_reply_same">الإجابة نفسها:</string>
+    <string name="hudhud_reply_other_way">هل تريد أن تسأل عن شيء آخر؟</string>
+    <string name="hudhud_reply_guide">ربما لم أفهم كلامك جيدًا. اختر من الأسفل، أو أعد السؤال بكلمات أخرى.</string>
+    <string name="hudhud_reply_detail_open">التفاصيل الكاملة على هذه الصفحة.</string>
     <string name="hudhud_can_intro">هذا ما أستطيع أن أخبرك به من دفترك:</string>
     <string name="hudhud_can_dues">من عليه لك، ولمن عليك، ورصيد أي شخص: قل الاسم فقط</string>
     <string name="hudhud_can_sales">المبيعات والربح: اليوم، أمس، هذا الأسبوع، هذا الشهر أو الشهر الماضي</string>

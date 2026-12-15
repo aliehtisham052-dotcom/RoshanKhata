@@ -4638,6 +4638,14 @@
     <string name="hudhud_chat_bye">Khuda hafiz. Aap ka khata isi phone par mehfooz hai.</string>
     <string name="hudhud_chat_praise">Shukriya.</string>
     <string name="hudhud_chat_fine">Sun kar khushi hui. Jo dekhna ho, poochein.</string>
+    <string name="hudhud_reply_ji">Ji.</string>
+    <string name="hudhud_reply_ji_named">Ji, %1$s.</string>
+    <string name="hudhud_reply_light">Haha, theek hai.</string>
+    <string name="hudhud_reply_sorry">Maazrat.</string>
+    <string name="hudhud_reply_same">Wohi jawab:</string>
+    <string name="hudhud_reply_other_way">Kuch aur poochna tha?</string>
+    <string name="hudhud_reply_guide">Shayad main theek nahi samjha. Neeche se chunein, ya alfaaz badal kar poochein.</string>
+    <string name="hudhud_reply_detail_open">Poori tafseel is safhe par hai.</string>
     <string name="hudhud_can_intro">Aap ke khate se main yeh sab bata sakta hoon:</string>
     <string name="hudhud_can_dues">Kis ne aap ko dena hai, aap ne kis ko dena hai, aur kisi ka bhi baqaya: bas naam bolein</string>
     <string name="hudhud_can_sales">Bikri aur munafa: aaj, kal, is hafte, is mahine ya pichhle mahine</string>

@@ -4666,6 +4666,14 @@
     <string name="hudhud_chat_bye">خدا حافظ. توهان جو کاتو هن ئي فون تي محفوظ آهي.</string>
     <string name="hudhud_chat_praise">مهرباني.</string>
     <string name="hudhud_chat_fine">ٻڌي خوشي ٿي. جيڪو ڏسڻو هجي، پڇو.</string>
+    <string name="hudhud_reply_ji">جي.</string>
+    <string name="hudhud_reply_ji_named">جي، %1$s.</string>
+    <string name="hudhud_reply_light">هاها، ٺيڪ آهي.</string>
+    <string name="hudhud_reply_sorry">معذرت.</string>
+    <string name="hudhud_reply_same">ساڳيو جواب:</string>
+    <string name="hudhud_reply_other_way">ڪجهه ٻيو پڇڻو هو؟</string>
+    <string name="hudhud_reply_guide">شايد مون چڱيءَ طرح نه سمجهيو. هيٺ مان چونڊيو، يا لفظ بدلائي پڇو.</string>
+    <string name="hudhud_reply_detail_open">پوري تفصيل هن صفحي تي آهي.</string>
     <string name="hudhud_can_intro">توهان جي کاتي مان هي سڀ ٻڌائي سگهان ٿو:</string>
     <string name="hudhud_can_dues">ڪنهن توهان کي ڏيڻو آهي، توهان ڪنهن کي ڏيڻو آهي، ۽ ڪنهن جو به بقايا: رڳو نالو چئو</string>
     <string name="hudhud_can_sales">وڪرو ۽ نفعو: اڄ، ڪالهه، هن هفتي، هن مهيني يا گذريل مهيني</string>
