@@ -1093,6 +1093,178 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Shown on: Audit screen: app AuditActivity.kt
 - Confidence: VERIFIED 15 Dec 2026 (figure test). See D20
 
+<!-- F109-F125: Marhala 5B batch B8 (15 Dec 2026), domains E, K, Q (returns, invoices, trade-wise seasons). Written from the schema and the screens. -->
+
+### F109 Returns: how many came back over a span, what they were worth and what was refunded
+- Function: `data/AnswerFacts.kt::AnswerFacts.returns`, `data/KhataDao.kt::countedReturnsBetween`, `data/KhataDao.kt::returnsBetween`
+- Reads: sale_returns(timestamp,status,total,refundAmount,partyId,isDeleted); parties(isDeleted)
+- Window: [from, to) on the return's own time (today when no span is said); a return at the first moment of the day is in, one at the last millisecond of the day before is out
+- Left out: A voided return (status not done) is in no count and no sum. A binned customer's live return is counted by no card (BC-1041, the same sync race as for tickets); a walk-in's return always counts. The counter's own list (returnsBetween) stays whole so a binned customer's return can still be opened. The card lists the newest five
+- Rounding: none: the card adds the total stored on each return and the refund stored on each return; the amounts are rounded once, when the return was posted (F110)
+- Gate: REPORTS for the worth, the refunded sum and the row amounts (the owner and a manager); a cashier is told only how many returns and the rows without amounts
+- Shown on: Counter's returns list: app CounterSaleActivity.kt, desktop RecordsPanes.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F110 A return's credit: what one returned unit was paid for, and the return's total
+- Function: `data/SaleReturn.kt::ReturnMath.paidRate`, `data/SaleReturn.kt::ReturnMath.totalFor`, `data/SaleReturn.kt::ReturnMath.check`
+- Reads: sale_return_items(quantity,rate,saleItemId); sale_items(rate,quantity,taxRate,taxIncluded); sales(subtotal,discountAmount,taxPercent,roundOff)
+- Window: the return's day; the ticket it came from
+- Left out: A line with no ticket line (no receipt) is not held to any figure. Quantity above what is left of the sold line is refused (over-sold). A return that brings back the last of the ticket credits exactly what is left of it, so the parts add up to the ticket
+- Rounding: the paid rate is worked unrounded (the line's own discount, then the ticket's discount, then the line's own tax or the ticket's tax, plus the round-off in the line's share of the ticket); each return's total is rounded once to the shop's coin (LineMath.round); the return that brings back the last of the ticket takes the remainder. Example: a ticket of 3 x 100.00 less 20.00: one bag back credits 93.33, the other two bags 186.67, together 280.00 = the ticket's worth
+- Gate: none in the figure; the refund checks use the half-coin zero test (D4)
+- Shown on: Return form, credit note and receipt, both platforms
+- Confidence: VERIFIED 15 Dec 2026 (figure test). Also proves F46
+
+### F111 A return's effect on the customer's balance and on the cash
+- Function: `data/KhataDao.kt::postReturn`, `data/KhataDao.kt::voidReturn`, `data/ReturnReceiptText.kt::ReturnReceiptText.lines`, `data/ReturnReceiptText.kt::ReturnReceiptText.cashOut`
+- Reads: sale_returns(refundMethod,refundAmount,total,ledgerEntryId,refundEntryId); transactions(partyId,amount,isGiven); cashbook(amount,category)
+- Window: the moment the return is posted (and the moment it is voided)
+- Left out: Credited to the account = total less the refund paid out; a refund in cash or by a method writes one cashbook row (category RETURN) for exactly the refund amount; a walk-in must be refunded in full. Voiding the return takes both rows back
+- Rounding: none: the two rows hold the stored amounts. Example: Shazia owed 250.25 and returns goods worth 250.25 on account: her balance is 0.00 and the cashbook has no row; refunded in cash instead: the cashbook has one row of 250.25
+- Gate: the return's own gate on the form (sales and returns); no card reads this figure on its own
+- Shown on: Customer balance (Home, khata), Cashbook, the return's slip
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F112 Goods that came back: quantity and worth per product
+- Function: `data/AnswerCounterFacts.kt::AnswerCounterFacts.returnGoods`, `data/KhataDao.kt::returnedGoodsBetween`
+- Reads: sale_returns(timestamp,status,partyId); sale_return_items(itemName,quantity,rate)
+- Window: [from, to) on the return's time; read newest first up to 3,000 lines, and the card says so when there are more
+- Left out: A voided return's lines and a binned customer's return lines are left out; a deleted line is left out
+- Rounding: worth = quantity x the paid rate stored on the line, summed per product, NOT rounded per return, so it can differ by a paisa from the sum of the returns' own totals (BC-1312, open). Example: two single-bag returns of a 3 x 100.00 less 20.00 ticket: the returns' totals add to 186.66 and the goods card says 186.67
+- Gate: REPORTS (the owner and a manager); a cashier is told it is not for their role, with no figure
+- Shown on: no screen: Hudhud's goods-returned card only
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D21
+
+### F113 Why goods came back, and how they were paid back
+- Function: `data/AnswerCounterFacts.kt::AnswerCounterFacts.returnReasons`, `data/AnswerCounterFacts.kt::AnswerCounterFacts.returnWays`, `data/KhataDao.kt::returnsWhyBetween`
+- Reads: sale_returns(reason,refundMethod,total,refundAmount,timestamp,status)
+- Window: [from, to) on the return's time; the newest 500 returns only (RETURN_READ)
+- Left out: Voided returns and a binned customer's returns are left out. A span with more than 500 returns is read short and the card does not say so (BC-1313, open: the goods card has a too-many guard, these two have none)
+- Rounding: none; counts and the stored amounts. A reason is counted as the cashier wrote it, trimmed
+- Gate: REPORTS for the amounts of the ways; the counts of the reasons are open to a cashier as a count
+- Shown on: no screen: Hudhud's returns reasons and ways cards only
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D22
+
+### F114 Voided bills and returns: how many and what they were worth
+- Function: `data/AnswerCounterFacts.kt::AnswerCounterFacts.voided`, `data/KhataDao.kt::voidedReturnsBetween`, `data/KhataDao.kt::voidedSalesBetween`
+- Reads: sale_returns(status,total,timestamp); sales(status,grandTotal,timestamp)
+- Window: [from, to) on the document's own time; the newest 200 of each kind
+- Left out: Only voided documents; a binned customer's voided return is left out. A span with more than 200 voided of one kind is read short (the same class as BC-1313)
+- Rounding: none; counts and stored totals
+- Gate: REPORTS for the worth and the rows (the owner and a manager); a cashier is told the count only
+- Shown on: no screen: Hudhud's voided card; the Z report counts them in its own way
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F115 A document's total as the list shows it, against the total on the paper
+- Function: `data/KhataDao.kt::observeDocPage`, `data/KhataDao.kt::observeInvoicesFrom`, `data/KhataDao.kt::observeInvoices`, `data/Invoice.kt::InvoiceMath.totals`
+- Reads: invoices(discountPercent,discountAmount,taxPercent,additionalChargeAmount,isDeleted); invoice_items(quantity,rate,isDeleted)
+- Window: the document; the lists read the newest rows of their page
+- Left out: A deleted line is left out
+- Rounding: InvoiceMath.totals (editor, PDF and the due card) rounds each step to the shop's coin; the list's SQL multiplies unrounded and shows the product, so a total can differ by one paisa from the paper (BC-1310, open). Example: 84.25 with 18% tax: paper 99.42 (rounded half up), the list sums 99.41499999999999 and shows 99.41
+- Gate: none: the list is open to any signed-in role, as the Documents screen
+- Shown on: Documents list, both platforms; the paper: invoice form and PDF
+- Confidence: VERIFIED 15 Dec 2026 (figure test). Also proves F43. See D23
+
+### F116 Invoices made over a span: how many and what they add up to
+- Function: `data/AnswerFacts.kt::AnswerFacts.count`, `data/KhataDao.kt::observeInvoicesFrom`
+- Reads: invoices(invoiceDate,kind,status,isDeleted); invoice_items(quantity,rate)
+- Window: [from, to) on the invoice's date; kind INVOICE only (a quotation, order or challan is not an invoice); the newest rows of the page
+- Left out: A deleted document is left out. A cancelled invoice is counted and added by the card, though the due card leaves it out and the computer page's 'this month' leaves it out (BC-1311, open). A sum is told only when it is whole (no cut-off by the page limit)
+- Rounding: the sum of the list's own per-invoice totals (F115), shown by Format.money; whole sums print without decimals
+- Gate: REPORTS for the sum (the owner and a manager); a cashier is told only how many invoices
+- Shown on: Documents list: app InvoicesActivity.kt, desktop RecordsPanes.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D23, D24
+
+### F117 Invoices with money due: how many and how much is still to be received
+- Function: `data/AnswerFacts.kt::AnswerFacts.invoicesDue`, `data/KhataDao.kt::invoicesWithPaymentOnce`
+- Reads: invoices(receivedAmount,dueDate,status,kind,isDeleted); invoice_items(quantity,rate)
+- Window: now (every open invoice, whatever its date); 'late' = a due date before today
+- Left out: A cancelled invoice and a deleted one are left out. An invoice with no amount received recorded is counted separately as unrecorded, not as fully due. Documents other than invoices are left out
+- Rounding: due = InvoiceMath total (rounded, F43) less the amount received; shown by Format.money. Example: totals 4,000.00 and 3,500.47 with 3,000.00 and 1,774.00 received: 2 invoices, 2,725.47 due
+- Gate: REPORTS for the sum (the owner and a manager); a cashier is told only how many are due
+- Shown on: Documents list (the unpaid chips), both platforms
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D23
+
+### F118 The last invoice: its customer and total, with the earlier totals beside
+- Function: `data/AnswerFacts.kt::AnswerFacts.lastInvoice`, `data/KhataDao.kt::observeInvoices`
+- Reads: invoices(invoiceDate,customerName,kind,isDeleted); invoice_items(quantity,rate)
+- Window: the newest invoice by date then id; the list of earlier ones is the newest few
+- Left out: A deleted document is left out; a quotation or order is not an invoice. The customer is named only when the asker's question named him
+- Rounding: the list's per-invoice total (F115, unrounded SQL); shown by Format.money
+- Gate: the Documents screen is open to every signed-in role, so the card shows the totals to a cashier too; this is the screen's own rule, not a leak (D25)
+- Shown on: Documents list, both platforms
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D23, D25
+
+### F119 Documents page: how many of each kind, and this month's invoice money
+- Function: `data/KhataDao.kt::observeDocCount`, `data/KhataDao.kt::observeDocPage`, `data/KhataDao.kt::observeInvoicesFrom`
+- Reads: invoices(kind,status,isDeleted,invoiceDate)
+- Window: the count: every live document; the money: from the first day of this month on (the computer page has no upper bound)
+- Left out: A deleted document is in neither. 'All N' counts every kind and every status, a cancelled one too; the computer page's 'this month' money leaves a cancelled invoice out. An invoice dated after the month's end is in the computer page's money (not changed, written in the contracts note)
+- Rounding: the sum of the list's totals (F115)
+- Gate: none: Documents screen is open to any signed-in role
+- Shown on: Documents page: app InvoicesActivity.kt, desktop RecordsPanes.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D24, D26
+
+### F120 Money received on a document made from another (a sales order's advance reaching its invoice)
+- Function: `data/KhataDao.kt::convertDocument`, `data/KhataDao.kt::receivedUpChain`
+- Reads: invoices(receivedAmount,sourceDocId,kind,status)
+- Window: the moment of the conversion
+- Left out: A converted document stays in the list as CONVERTED; only the newest in the chain carries the money. A chain is followed to its start
+- Rounding: none: the stored amount is carried as typed. Example: a sales order with 5,500.55 received becomes a challan, then an invoice of 10,001.10: received 5,500.55, balance 4,500.55
+- Gate: none: the Documents screen is open to any signed-in role
+- Shown on: Document form and list, both platforms
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F121 Seasons page: which two seasons it shows, where it starts reading, and when each ends
+- Function: `data/SeasonBook.kt::SeasonBook.window`, `data/SeasonBook.kt::SeasonBook.seasonStart`, `data/SeasonBook.kt::SeasonBook.harvestEnd`, `data/SeasonBook.kt::SeasonBook.readFrom`, `data/KhataDao.kt::seasonTagStarts`, `data/KhataDao.kt::observeSeasonLinesSince`, `data/KhataDao.kt::observeSeasonCarriedIn`
+- Reads: transactions(partyId,amount,isGiven,season,timestamp,isDeleted); parties(isDeleted)
+- Window: this season and the one before it; the first moment of a season is 1 October (Rabi) or 1 April (Kharif); the harvest window ends 31 May (Rabi) or 30 November (Kharif); reading starts at the window's first day, or earlier at the first credit tagged to a shown season
+- Left out: A binned customer and his entries; a deleted entry; a supplier. Everything before the reading starts reaches the book only as each customer's balance carried in
+- Rounding: none; whole days for the median (F64)
+- Gate: open to any signed-in role (the Seasons screen is not gated); shown only to an agri shop in Pakistan or India (F124)
+- Shown on: Seasons screen: app SeasonsActivity.kt, desktop SeasonsPane.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F122 Seasons page: who still owes for a season, biggest first
+- Function: `data/SeasonBook.kt::SeasonBook.book`, `data/SeasonBook.kt::SeasonBook.PartySeason`, `data/SeasonBook.kt::SeasonBook.summaries`
+- Reads: transactions(partyId,amount,isGiven,season,timestamp,isDeleted); parties(name,isDeleted)
+- Window: the shown seasons; credit is cleared by the customer's payments oldest season first
+- Left out: A customer with nothing left is not on the owing list. An interest-free loan (Qarz-e-Hasna) is not a season's credit (D6). A customer who owes 0.00 after payments is out
+- Rounding: none beyond the stored amounts: given, cleared and still-owed sums are added then shown by Format.money
+- Gate: open to any signed-in role
+- Shown on: Seasons screen: app SeasonsActivity.kt, desktop SeasonsPane.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F123 The season written on a customer's entry, told by the assistant only in a shop that keeps seasons
+- Function: `data/AnswerFacts.kt::AnswerFacts.person`, `data/AnswerEnv.kt::AnswerEnv.seasons`, `data/AnswerEnv.kt::AnswerEnv.seasonName`, `data/SeasonBook.kt::SeasonBook.Season`
+- Reads: transactions(season,timestamp); parties(isDeleted)
+- Window: the entry's own tag
+- Left out: A shop that keeps no seasons (a non-agri shop, or a country without Rabi and Kharif) is never told one; an entry with no tag is told none
+- Rounding: none
+- Gate: the assistant's own gate: seasons() from the shop's trade and country (F124)
+- Shown on: Hudhud customer card, last entry line (computer and phone)
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F124 Features only a trade shows: crop seasons, spray advice and the inspector's details
+- Function: `app/src/main/java/com/innovation313/roshankhata/data/TradeFeatures.kt::TradeFeatures.seasons`, `app/src/main/java/com/innovation313/roshankhata/data/TradeFeatures.kt::TradeFeatures.inspectorReports`, `desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/TradeKit.kt::TradeKit.seasons`, `desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/TradeKit.kt::TradeKit.inspector`, `data/ShopCountry.kt::ShopCountry.seasons`
+- Reads: business settings: trade, country (not a table in the ledger)
+- Window: now
+- Left out: Crop seasons and spray advice belong to the agri shop only; seasons also need a country that farms by Rabi and Kharif (Pakistan and India only); the inspector's details belong to the agri and medical shops. The phone reads a trade that was never chosen as no trade; the computer reads it as agri until it is chosen (BC-1314, open, low)
+- Rounding: none: yes or no
+- Gate: settings (the trade is chosen by the owner)
+- Shown on: Seasons section, season row on a sale, spray advice, inspector's registers: phone and computer
+- Confidence: VERIFIED 15 Dec 2026 (figure test) (the two platforms' gates are held equal by a source test; the screens cannot be called from the shared tests). See D27
+
+### F125 The season the assistant ranks over: Rabi or Kharif, from its first day to the end of today
+- Function: `data/HudhudRanks.kt::HudhudRanks.season`, `data/SeasonBook.kt::SeasonBook.seasonOf`
+- Reads: transactions(timestamp); sales(timestamp)
+- Window: from 1 October (Oct-Mar, Rabi) or 1 April (Apr-Sep, Kharif) to the end of today
+- Left out: January to March belong to the Rabi that began the October before
+- Rounding: none
+- Gate: as the card that uses it (best customers over the season)
+- Shown on: Hudhud ranking cards (best customers and slowest payers over a season)
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
 ## Disagreements between two places computing one figure
 
 Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 were read against the code again on 25 Nov 2026: each is FIXED (one figure, one rule, with its bug class and test) or BY DESIGN (two figures that answer two questions; the screen says which, or the string it needs is named). D12 stands.
@@ -1117,6 +1289,13 @@ Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 we
 - **D18 Backup told to every role (BY DESIGN, 15 Dec 2026, batch B7, finding F1 of the roles table).** The backup card (F105) and the book card's last-backup line are told to a cashier and a manager; the Backup screen is the owner's. The bell shows the same line on Home. The seal line (F106) is owner only. Not changed; the owner may choose to make the card owner only.
 - **D19 What a binned account is worth (OPEN, 15 Dec 2026, BC-1273).** The bin's 'owes Rs X, N entries' (F107) sums every entry of the account, including one deleted on its own before the account was binned; restoring puts back only the entries swept with him. Invented: 5,000.50 given, 1,000.00 got, a 250.00 given deleted earlier: the bin says 4,250.50 and 3 entries, the account holds 4,000.50 after the restore. The repro is an ignored test.
 - **D20 Audit counts, 5,000 against 500 (OPEN, 15 Dec 2026, BC-1272).** The activity card (F108) reads the newest 5,000 audit rows and then keeps those of the span; the Audit screen reads the newest 500. Every ticket and every sign-in writes a row, so on a busy counter a month's edits and deletes are not all read. Invented: 5,100 ticket rows today and three deletes 40 days ago: 'all time' counts none of the three. The repro is an ignored test.
+- **D21 Goods worth, one paisa (OPEN, 15 Dec 2026, batch B8, BC-1312).** The goods-returned card (F112) works its worth as quantity x the paid rate stored on each line, unrounded; each return's own total (F110, F109) is rounded once, and the last return of a ticket takes the remainder. Invented: a ticket of 3 bags at 100.00 less 20.00, two single-bag returns of the same ticket: the returns card adds 186.66, the goods card says 186.67. The repro is an ignored test.
+- **D22 Returns read short, without saying so (OPEN, 15 Dec 2026, BC-1313).** The reasons and ways cards (F113) read the newest 500 returns and the voided card (F114) the newest 200 of each kind; the goods card has a too-many guard and these have none. Invented: 501 returns of 1.00 in a span: the ways card says 500 and 500.00. The repro is an ignored test.
+- **D23 A total on the list against the total on paper, one paisa (OPEN, 15 Dec 2026, BC-1310).** The Documents list, the invoices card and the last-invoice rows (F115, F116, F118) take a total from the list's SQL, unrounded; the editor, the PDF and the due card (F117) take it from `InvoiceMath.totals`, rounded step by step. Measured on a copy of the SQL: 84.25 with 18% tax is 99.41499999999999 on the list (shown 99.41) and 99.42 on paper; 3 x 100.00 less 7.5% with 17% tax: 324.67 and 324.68. An invoice paid 99.41 is 'due 0.01' on the due card and not due on the page. The repro is an ignored test.
+- **D24 A cancelled invoice (OPEN, 15 Dec 2026, BC-1311).** The invoices card (F116) counts and adds a cancelled invoice and the page's 'All N' counts every status (F119); the computer page's 'this month' money and the due card (F117) leave a cancelled invoice out. Invented: Ali 2,000.00 and Noor 5,000.50 (cancelled): the card says 2 invoices and 7,000.50, the page's rule gives 1 and 2,000.00. The repro is an ignored test.
+- **D25 Totals of earlier invoices told to a cashier (BY DESIGN, 15 Dec 2026, batch B8).** The last-invoice card (F118) lists earlier invoices with their totals to every signed-in role, because the Documents screen is open to every role (no gate in `AccessUi.SCREENS`); the invoices count card hides the money from a cashier. Two places, one rule each: the card follows its screen. Not a leak of an owner-only figure; if the owner wants the Documents totals gated, both the screen and this card change together. Not changed.
+- **D26 This month's invoice money on the computer (NOT DECIDED, 15 Dec 2026, batch B8).** The computer's Documents page reads invoices from the first day of the month with no upper bound (F119), so an invoice dated after the month's end is in 'this month'; the assistant's cards read `[from, to)`. Invented: an invoice of 1,000.00 dated 3 days into next month is in the page's money and in no card for this month. No class registered: the owner has not said which side is right. Not changed.
+- **D27 A trade never chosen (OPEN, low, 15 Dec 2026, batch B8, BC-1314).** The phone shows seasons, spray advice and the inspector's details only when the owner chose the trade (10 Nov 2026); the computer's `TradeKit` and its assistant (`HudhudPane`) read a book with no trade as agri, so the crop seasons show until the trade is chosen (F124). The computer asks for the trade at the first opening, so the window is short. The repro is an ignored source test.
 
 ## Not done
 

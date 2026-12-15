@@ -38,3 +38,6 @@ AnswerFiguresShiftTest.kt	Room DAO: CI only
 AnswerFiguresLoyaltyTest.kt	Room DAO: CI only
 AnswerFiguresSettingsTest.kt	Room DAO: CI only
 AnswerFiguresBinAuditTest.kt	Room DAO: CI only
+AnswerFiguresReturnsTest.kt	Room DAO: CI only
+AnswerFiguresInvoiceTest.kt	Room DAO: CI only
+AnswerFiguresSeasonTest.kt	Room DAO: CI only
