@@ -218,25 +218,37 @@ class AnswerFiguresBinAuditTest : AnswerFigureBase() {
 
     /**
      * BC-1272 (fixed 15 Dec 2026, batch F1). The activity card read the newest 5,000 audit rows and then kept those of the span; a busy counter writes
-     * a row for every ticket and every sign-in, so for a long span the older edits and deletes were not read. Here 5,100 ticket rows of today push
-     * three deletes of 40 days ago (by Bilal) out of the newest 5,000: "all time" must say 3 deleted and name Bilal; before the fix it said none.
+     * a row for every ticket and every sign-in, so for a long span the older edits and deletes were not read. Here, last month: three deletes and
+     * an edit by Bilal on its first day, then 5,100 ticket rows by Imran at its end push them out of the newest 5,000: the card must say 1 edited,
+     * 3 deleted and name Bilal; before the fix it said none.
+     *
+     * The span is LAST_MONTH, not ALL_TIME (first CI run, ce9a4657): the activity card lists rows, so the one door every ask passes
+     * (Hudhud.keepWithinReach) never lets it be asked over a long span; ALL_TIME is answered with a choice of spans (Ask.SpanLimit), a card with
+     * no Edited line. A month is the longest span the card is asked over, and the one where a busy counter passes 5,000 rows.
      * The counts are now made by span in SQL (KhataDao.auditActionCountsBetween); the Audit screen's own list keeps its newest 500.
      */
     @Test
     fun theActivityCardCountsEveryAuditRowOfALongSpan() = blocking {
         val dao = book("audit-cap")
-        repeat(3) { audit(dao, AuditAction.ENTRY_DELETED, now - 40 * day + it, "Bilal") }
-        audit(dao, AuditAction.ENTRY_EDITED, now - 41 * day, "Bilal")
-        repeat(5_100) { audit(dao, AuditAction.SALE_POSTED, dayStart + it, "Imran") }
-        val card = ask(dao, Hudhud.Ask.Activity(VoiceQuestion.Window.ALL_TIME))
+        val from = monthEdge(-1)
+        val to = monthEdge(0)
+        audit(dao, AuditAction.ENTRY_EDITED, from, "Bilal")                               // the first moment of last month: counted
+        repeat(3) { audit(dao, AuditAction.ENTRY_DELETED, from + hour + it, "Bilal") }
+        repeat(5_100) { audit(dao, AuditAction.SALE_POSTED, to - 1 - it, "Imran") }        // the newest 5,100 rows, all of last month
+        audit(dao, AuditAction.ENTRY_DELETED, from - 1, "Bilal")                          // the last millisecond before: not counted
+        audit(dao, AuditAction.ENTRY_EDITED, to, "Bilal")                                 // the first moment of this month: not counted
+        assertTrue("the three deletes are older than the newest 5,000 rows",
+            dao.latestAudit(5_000).none { it.action == AuditAction.ENTRY_DELETED && it.timestamp in from until to })
+        val card = ask(dao, Hudhud.Ask.Activity(VoiceQuestion.Window.LAST_MONTH))
         val line = valueOf(card, env().getString(W.hudhud_l_edited))
         assertTrue("one edit and three deletes in the log: $line", line != null && nums(line).take(2) == listOf(1.0, 3.0))
         val by = valueOf(card, env().getString(W.hudhud_l_by))!!
         assertTrue("Bilal wrote the old rows: $by", by.contains("Bilal") && by.contains("Imran"))
         assertEquals("the card still lists the five newest rows", 5, card.rows.size)
-        // The span's own counts, by hand: 3 deletes, 1 edit, 5,100 tickets (5,104 rows in the log).
-        val counts = dao.auditActionCountsBetween(0L, Long.MAX_VALUE).associate { it.action to it.n }
+        // The span's own counts, by hand: 3 deletes, 1 edit, 5,100 tickets (5,104 rows of last month, 5,106 in the log).
+        val counts = dao.auditActionCountsBetween(from, to).associate { it.action to it.n }
         assertEquals(mapOf(AuditAction.ENTRY_DELETED to 3, AuditAction.ENTRY_EDITED to 1, AuditAction.SALE_POSTED to 5_100), counts)
+        assertEquals(5_106, dao.auditActionCountsBetween(0L, Long.MAX_VALUE).sumOf { it.n })
         assertEquals("the Audit screen's own list is unchanged: the newest 500", 500, dao.observeAudit(500).first().size)
     }
 

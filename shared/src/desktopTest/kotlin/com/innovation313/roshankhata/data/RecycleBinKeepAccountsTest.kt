@@ -70,15 +70,22 @@ class RecycleBinKeepAccountsTest {
         for (id in all) assertEquals("entry $id kept as the rule says", expected.getValue(id), dao.getEntry(id) != null)
         assertNotNull("the account stays in the bin", dao.getParty(gone))
         assertTrue(dao.getParty(gone)!!.isDeleted)
-        assertEquals(3, dao.binnedPartyEntryCount(gone))
-        assertEquals(5_000.0 - 1_500.0 + 700.0, dao.binnedPartyBalance(gone), 0.001)
+        // The sweep keeps all three of his entries, the one deleted on its own 410 days ago included (D54).
+        for (id in listOf(a1, a2, earlier)) assertNotNull("entry $id of the binned account outlives the sweep", dao.getEntry(id))
+        // What the bin SHOWS for him is what a restore gives (BC-1273, 15 Dec 2026, batch F1): the two entries binned with him. The 700.00
+        // deleted on its own earlier stays in the bin when he is restored (restoreEntriesOfParty matches his deletedAt), so it is kept, not
+        // counted. Before BC-1273 this test read 3 and 4,200.00 (the old rule that summed every entry).
+        assertEquals(2, dao.binnedPartyEntryCount(gone))
+        assertEquals(5_000.0 - 1_500.0, dao.binnedPartyBalance(gone), 0.001)
         assertNull("a single entry past its 30 days goes", dao.getEntry(old))
         assertNotNull("a single entry inside its 30 days stays", dao.getEntry(young))
         assertEquals(listOf(gone), dao.observeDeletedParties().first().map { it.id })
 
         // A sweep years later, many times over, still takes nothing of the account.
         repeat(3) { dao.binSweep(RecycleBinRule.cutoff(now + 3_650 * day), kindsDue = true) }
-        assertEquals(3, dao.binnedPartyEntryCount(gone))
+        for (id in listOf(a1, a2, earlier)) assertNotNull("entry $id still kept ten years on", dao.getEntry(id))
+        assertEquals(2, dao.binnedPartyEntryCount(gone))
+        assertEquals(5_000.0 - 1_500.0, dao.binnedPartyBalance(gone), 0.001)
     }
 
     @Test
