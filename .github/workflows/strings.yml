@@ -87,6 +87,7 @@ on:
       # Gates only tighten; release jobs hold no secrets; nothing ignored is tracked; CSV reads are decoded (BC-192..195, 223, 225).
       - 'scripts/check_dao_gates.py'
       - 'scripts/check_repo_guards.py'
+      - 'scripts/merge_bug_classes.py'
       - 'scripts/check_main_thread.py'
       - 'scripts/test_check_main_thread.py'
       - 'scripts/check_capability_matrix.py'
@@ -190,6 +191,7 @@ on:
       # Gates only tighten; release jobs hold no secrets; nothing ignored is tracked; CSV reads are decoded (BC-192..195, 223, 225).
       - 'scripts/check_dao_gates.py'
       - 'scripts/check_repo_guards.py'
+      - 'scripts/merge_bug_classes.py'
       - 'scripts/check_main_thread.py'
       - 'scripts/test_check_main_thread.py'
       - 'scripts/check_capability_matrix.py'
@@ -320,6 +322,9 @@ jobs:
       # is still tracked, and every CSV import reads its text through CsvImport.decode (Excel's encodings).
       - name: Release jobs hold no secrets, nothing ignored is tracked, CSV reads are decoded
         run: python3 scripts/check_repo_guards.py
+      # BC-1301: a late merge of an older branch must not reopen a closed bug class.
+      - name: Bug-class merge keeps closed rows closed
+        run: python3 scripts/merge_bug_classes.py --self-test
       # BC-243 (24 Nov 2026, plan B5): no runBlocking or Thread.sleep in app/src/main outside an allow-list of waits known
       # to run off the main thread (Play Console's ANR is 5 s of unanswered input). BC-493 (2 Dec 2026): every speech engine
       # call on its speech line; the self-test plants each kind of fault in a copy and proves it is caught.
