@@ -116,6 +116,8 @@ class BinnedPartyFiguresRuleTest {
     private val ticketFigures = listOf(
         "countedSalesBetween", "countedReturnsBetween", "biggestSalesBetween", "salesByCashierBetween", "doneSaleCount",
         "roundOffBetween", "voidedSalesBetween", "voidedReturnsBetween", "returnsWhyBetween", "returnedGoodsBetween",
+        // the returns and voided cards' counts over the whole span (BC-1313, 15 Dec 2026, batch F2)
+        "voidedSalesCount", "voidedReturnsCount", "returnReasonsBetween", "returnWaysBetween",
         "soldLinesBetween", "returnedLinesBetween", "cashTakenBy", "cashRefundedBy", "salesTotalByUser", "salesCountByUser"
     )
 
@@ -125,9 +127,10 @@ class BinnedPartyFiguresRuleTest {
         "postedTicketsOf" to "own", "getSale" to "own", "getReturn" to "own", "liveReturnsOfSale" to "own",
         "returnedOfSale" to "own", "returnedTotalOfSale" to "own", "returnsOfSale" to "own", "doneSaleFromHeld" to "own",
         "ownLoyaltyOfSale" to "own",
-        // a loyalty row's kind (BC-1271, 15 Dec 2026): sale_returns is asked only whether a return wrote the row, never summed; the
-        // customer's bin flag on the points cards is its own open class (BC-1270)
-        "pointMovesBetween" to "kind",
+        // a loyalty row's kind (BC-1271, 15 Dec 2026; a void's row, BC-1321, batch F2): sale_returns and sales are asked only whether a return or
+        // a void wrote the row, never summed. The points cards' own bin rule is on the loyalty row's customer (BC-1270, fixed in batch F2:
+        // pointMovesBetween asks it; one customer's own rows, pointMovesOfPartyBetween, are read for a live customer named by livePartyName)
+        "pointMovesBetween" to "kind", "pointMovesOfPartyBetween" to "own",
         // the counter's LISTS: a printed ticket stays findable, to open, reprint, return or void (no sum is read off them)
         "observeSales" to "list", "observeRecentSales" to "list", "salesBetween" to "list", "newestSaleId" to "list",
         "observeReturns" to "list", "observeRecentReturns" to "list", "returnsBetween" to "list",

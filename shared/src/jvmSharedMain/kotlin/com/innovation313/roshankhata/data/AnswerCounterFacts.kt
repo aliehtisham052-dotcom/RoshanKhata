@@ -228,7 +228,9 @@ internal object AnswerCounterFacts {
     /**
      * Bills and returns that were voided over a span (today when none was said), newest first: its number, the amount,
      * who rang it up, who voided it (from the Who did what row), and the reason written. The sales' voidReason/voidedAt
-     * and the returns' are read by [KhataDao.voidedSalesBetween] and [KhataDao.voidedReturnsBetween].
+     * and the returns' are read by [KhataDao.voidedSalesBetween] and [KhataDao.voidedReturnsBetween] (the newest few, as rows); how many and what
+     * they came to are counted in SQL over the whole span (BC-1313, 15 Dec 2026, batch F2: the card counted the newest 200 of each kind and said
+     * nothing of the rest), [KhataDao.voidedSalesCount] and [KhataDao.voidedReturnsCount].
      */
     suspend fun voided(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
         val w = window ?: VoiceQuestion.Window.TODAY
@@ -236,14 +238,14 @@ internal object AnswerCounterFacts {
         if (!reports()) return ownerOnly(c, title)
         val (from, to) = Hudhud.span(w, c.now())
         val open = ScreenId.COUNTER_SALE
-        val sales = dao.voidedSalesBetween(from, to, 200)
-        val returns = dao.voidedReturnsBetween(from, to, 200)
-        val all = (sales + returns).sortedByDescending { it.whenAt }
-        if (all.isEmpty()) return none(c, title, open)
-        return AnswerCard(Mood.CALM, label = title, figure = n(all.size),
+        val sales = dao.voidedSalesCount(from, to)
+        val returns = dao.voidedReturnsCount(from, to)
+        if (sales.n + returns.n == 0) return none(c, title, open)
+        val all = (dao.voidedSalesBetween(from, to, TOP) + dao.voidedReturnsBetween(from, to, TOP)).sortedByDescending { it.whenAt }
+        return AnswerCard(Mood.CALM, label = title, figure = n(sales.n + returns.n),
             lines = listOf(
-                line(c.getString(W.pos_voided) + " · " + c.getString(W.hudhud_l_bills), n(sales.size) + " · " + money(sales.sumOf { it.amount })),
-                line(c.getString(W.pos_voided) + " · " + c.getString(W.pos_returns), n(returns.size) + " · " + money(returns.sumOf { it.amount }))
+                line(c.getString(W.pos_voided) + " · " + c.getString(W.hudhud_l_bills), n(sales.n) + " · " + money(sales.worth)),
+                line(c.getString(W.pos_voided) + " · " + c.getString(W.pos_returns), n(returns.n) + " · " + money(returns.worth))
             ),
             rows = all.take(TOP).map { d ->
                 val reason = d.reason?.trim()?.takeIf { it.isNotEmpty() } ?: c.getString(W.hudhud_l_no_reason)
@@ -260,7 +262,9 @@ internal object AnswerCounterFacts {
     /**
      * Why goods came back over a span (today when none was said): the reasons the cashiers wrote, the commonest first
      * ("Damaged" and "damaged " are one), and the newest returns with their number, who took them and the note.
-     * [KhataDao.returnsWhyBetween] gives each return's reason, note and createdBy.
+     * [KhataDao.returnsWhyBetween] gives the newest returns' reason, note and createdBy (the rows); the reasons are counted in SQL over the whole
+     * span (BC-1313, 15 Dec 2026, batch F2: the card counted the newest 500 and said nothing of the rest), [KhataDao.returnReasonsBetween],
+     * joined by [ReturnTallies.reasons].
      */
     suspend fun returnReasons(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
         val w = window ?: VoiceQuestion.Window.TODAY
@@ -268,10 +272,10 @@ internal object AnswerCounterFacts {
         if (!reports()) return ownerOnly(c, title)
         val (from, to) = Hudhud.span(w, c.now())
         val open = ScreenId.COUNTER_SALE
-        val rows = dao.returnsWhyBetween(from, to, RETURN_READ)
-        if (rows.isEmpty()) return none(c, title, open)
-        val tally = HudhudCounter.tallyReasons(rows.map { it.reason to it.amount })
-        return AnswerCard(Mood.CALM, label = title, figure = n(rows.size),
+        val tally = ReturnTallies.reasons(dao.returnReasonsBetween(from, to))
+        if (tally.isEmpty()) return none(c, title, open)
+        val rows = dao.returnsWhyBetween(from, to, TOP)
+        return AnswerCard(Mood.CALM, label = title, figure = n(tally.sumOf { it.count }),
             lines = tally.take(TOP).map { t ->
                 line(t.reason.ifEmpty { c.getString(W.hudhud_l_no_reason) }, n(t.count) + " · " + money(t.worth))
             },
@@ -285,7 +289,8 @@ internal object AnswerCounterFacts {
 
     /**
      * How the money went back over a span (today when none was said): cash, bank, wallet or kept on the customer's
-     * account, each with what it came to, by the return's own refundMethod and refundAmount.
+     * account, each with what it came to, by the return's own refundMethod and refundAmount. Counted in SQL over the whole span (BC-1313, 15 Dec
+     * 2026, batch F2: the card read the newest 500 returns and told them as the whole), [KhataDao.returnWaysBetween].
      */
     suspend fun returnWays(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
         val w = window ?: VoiceQuestion.Window.TODAY
@@ -293,13 +298,11 @@ internal object AnswerCounterFacts {
         if (!reports()) return ownerOnly(c, title)
         val (from, to) = Hudhud.span(w, c.now())
         val open = ScreenId.COUNTER_SALE
-        val rows = dao.returnsWhyBetween(from, to, RETURN_READ)
-        if (rows.isEmpty()) return none(c, title, open)
-        val byWay = rows.groupBy { it.refundMethod }.map { (m, g) -> Triple(m, g.size, g.sumOf { it.refundAmount }) }
-            .sortedByDescending { it.third }
-        return AnswerCard(Mood.CALM, label = title, figure = money(rows.sumOf { it.refundAmount }),
-            lines = listOf(line(c, W.pos_returns, n(rows.size) + " · " + money(rows.sumOf { it.amount }))) +
-                byWay.map { (m, count, sum) -> line(wayWord(c, m), n(count) + " · " + money(sum)) },
+        val byWay = ReturnTallies.ways(dao.returnWaysBetween(from, to))
+        if (byWay.isEmpty()) return none(c, title, open)
+        return AnswerCard(Mood.CALM, label = title, figure = money(byWay.sumOf { it.refunded }),
+            lines = listOf(line(c, W.pos_returns, n(byWay.sumOf { it.n }) + " · " + money(byWay.sumOf { it.worth }))) +
+                byWay.map { way -> line(wayWord(c, way.refundMethod), n(way.n) + " · " + money(way.refunded)) },
             open = open, money = true)
     }
 
@@ -313,8 +316,10 @@ internal object AnswerCounterFacts {
         val lines = dao.returnedGoodsBetween(from, to, GOODS_READ)
         if (lines.isEmpty()) return none(c, title, open)
         if (lines.size >= GOODS_READ) return tooMany(c, title, open)
-        val tally = HudhudCounter.tallyGoods(lines.map { HudhudCounter.GoodsLine(it.itemName, it.unit, it.quantity, it.quantity * it.rate) }, TOP)
-        return AnswerCard(Mood.CALM, label = title, figure = n(HudhudCounter.tallyGoods(lines.map { HudhudCounter.GoodsLine(it.itemName, it.unit, it.quantity, it.quantity * it.rate) }).size),
+        // Each line priced so a return's lines add to its own total (BC-1312, 15 Dec 2026, batch F2): the goods card adds to the returns card.
+        val goods = ReturnTallies.goods(lines.map { it.priced() })
+        val tally = HudhudCounter.tallyGoods(goods, TOP)
+        return AnswerCard(Mood.CALM, label = title, figure = n(HudhudCounter.tallyGoods(goods).size),
             rows = tally.map { t -> Row(0, t.name, Format.qty(t.qty, t.unit), money(t.worth), open = open) },
             open = open, money = true)
     }
@@ -408,6 +413,10 @@ internal object AnswerCounterFacts {
      *
      * A return's rows are told apart (BC-1271, 15 Dec 2026, batch F1): the earned points it takes back are "taken back by returns", never points
      * spent, and the spent points it gives back are "given back by returns", never points earned ([LoyaltyTally]). Each line only when not nought.
+     *
+     * Batch F2 (15 Dec 2026): one customer's rows are read by his id over the span, every one of them (BC-1320: the card read at most 5,000 rows
+     * of the whole shop in no order and kept his); the row a void writes to keep him from going below nought is told in its own words, never as
+     * earned (BC-1321); and a customer in the Recycle Bin is named on no points card and is in no figure (BC-1270).
      */
     suspend fun loyalty(c: AnswerEnv, dao: KhataDao, ids: List<Long>, window: VoiceQuestion.Window?): AnswerCard {
         val w = window ?: if (ids.isEmpty()) VoiceQuestion.Window.THIS_MONTH else VoiceQuestion.Window.ALL_TIME
@@ -417,37 +426,43 @@ internal object AnswerCounterFacts {
         val (from, to) = Hudhud.span(w, c.now())
         if (ids.size == 1) {
             val id = ids.first()
-            val name = dao.getPartyName(id) ?: return none(c, title, open)
-            val t = LoyaltyTally.ofOne(id, dao.pointMovesBetween(from, to, POINT_READ))
+            val name = dao.livePartyName(id) ?: return none(c, title, open)
+            val t = LoyaltyTally.ofOne(id, dao.pointMovesOfPartyBetween(id, from, to))
             return AnswerCard(Mood.CALM, label = name, figure = Format.qty(dao.loyaltyBalance(id), null),
                 lines = listOf(c.getString(W.hudhud_l_points_left), line(c, W.hudhud_l_earned, Format.qty(t.earned, null)),
-                    line(c, W.hudhud_l_spent, Format.qty(t.spent, null))) + returnLines(c, t.takenBack, t.givenBack), openParty = id)
+                    line(c, W.hudhud_l_spent, Format.qty(t.spent, null))) + kindLines(c, t), openParty = id)
         }
-        // Several customers named: every one of them, never the first five (7 Dec 2026, BC-756) — the card's rows scroll.
+        // Several customers named: every one of them, never the first five (7 Dec 2026, BC-756) — the card's rows scroll. A binned one is
+        // not named (BC-1270).
         if (ids.size > 1) {
-            return AnswerCard(Mood.CALM, label = title, rows = ids.map { id ->
-                Row(id, dao.getPartyName(id) ?: "", "", null, ask = Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, window, listOf(id)))
+            return AnswerCard(Mood.CALM, label = title, rows = ids.mapNotNull { id ->
+                dao.livePartyName(id)?.let { name -> Row(id, name, "", null, ask = Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, window, listOf(id))) }
             }, open = open)
         }
         val rows = dao.pointMovesBetween(from, to, POINT_READ)
         if (rows.isEmpty()) return none(c, title, open)
         if (rows.size >= POINT_READ) return tooMany(c, title, open)
         val tally = LoyaltyTally.of(rows)
-        val takenBack = LoyaltyTally.sum(tally.map { it.takenBack })
-        val givenBack = LoyaltyTally.sum(tally.map { it.givenBack })
+        val all = LoyaltyTally.Tally(0L, earned = 0.0, spent = 0.0, rows = rows.size,
+            takenBack = LoyaltyTally.sum(tally.map { it.takenBack }), givenBack = LoyaltyTally.sum(tally.map { it.givenBack }),
+            keptByVoid = LoyaltyTally.sum(tally.map { it.keptByVoid }))
         return AnswerCard(Mood.CALM, label = title, figure = Format.qty(LoyaltyTally.sum(tally.map { it.earned }), null),
-            lines = listOf(line(c, W.hudhud_l_spent, Format.qty(LoyaltyTally.sum(tally.map { it.spent }), null))) + returnLines(c, takenBack, givenBack),
+            lines = listOf(line(c, W.hudhud_l_spent, Format.qty(LoyaltyTally.sum(tally.map { it.spent }), null))) + kindLines(c, all),
             rows = tally.take(TOP).map { t ->
-                Row(t.partyId, dao.getPartyName(t.partyId) ?: "", Format.qty(t.earned, null),
-                    (listOf(line(c, W.hudhud_l_spent, Format.qty(t.spent, null))) + returnLines(c, t.takenBack, t.givenBack)).joinToString(" · "))
+                Row(t.partyId, dao.livePartyName(t.partyId) ?: "", Format.qty(t.earned, null),
+                    (listOf(line(c, W.hudhud_l_spent, Format.qty(t.spent, null))) + kindLines(c, t)).joinToString(" · "))
             },
             open = open)
     }
 
-    /** What returns did to the points (BC-1271): taken back, given back, each only when not nought. */
-    private fun returnLines(c: AnswerEnv, takenBack: Double, givenBack: Double): List<String> = listOfNotNull(
-        if (takenBack > 0.0) line(c, W.hudhud_l_points_taken_back, Format.qty(takenBack, null)) else null,
-        if (givenBack > 0.0) line(c, W.hudhud_l_points_given_back, Format.qty(givenBack, null)) else null
+    /**
+     * What returns and voids did to the points: taken back and given back by returns (BC-1271), kept from going below nought by a void
+     * (BC-1321), each only when not nought.
+     */
+    private fun kindLines(c: AnswerEnv, t: LoyaltyTally.Tally): List<String> = listOfNotNull(
+        if (t.takenBack > 0.0) line(c, W.hudhud_l_points_taken_back, Format.qty(t.takenBack, null)) else null,
+        if (t.givenBack > 0.0) line(c, W.hudhud_l_points_given_back, Format.qty(t.givenBack, null)) else null,
+        if (t.keptByVoid > 0.0) line(c, W.hudhud_l_points_kept_by_void, Format.qty(t.keptByVoid, null)) else null
     )
 
     /**
@@ -518,7 +533,6 @@ internal object AnswerCounterFacts {
     private const val TOP = 5
     /** A span with more finished bills than this is not added up on the phone ([ZReport] reads each bill's lines). */
     private const val MAX_TICKETS = 400
-    private const val RETURN_READ = 500
     private const val GOODS_READ = 3_000
     private const val POINT_READ = 5_000
     private const val ADJUST_READ = 2_000

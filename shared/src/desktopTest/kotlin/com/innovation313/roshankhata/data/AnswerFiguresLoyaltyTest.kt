@@ -12,7 +12,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 /**
@@ -195,21 +194,96 @@ class AnswerFiguresLoyaltyTest : AnswerFigureBase() {
     }
 
     /**
-     * OPEN FAULT (BC-1270, low, kept as a repro): the points read ([KhataDao.pointMovesBetween], [KhataDao.getPartyName]) does not ask the
-     * customer's bin flag, so a customer sent to the recycle bin with live points is still named in "who earned most" and his points are
-     * in its figure. The rows exist only by live sync or a merge (a customer with a posted ticket is never binned): invented, Imtiaz Cloth
-     * with 40.00 points written by a merge, then binned.
+     * BC-1270 (fixed 15 Dec 2026, batch F2): the points read ([KhataDao.pointMovesBetween], [KhataDao.getPartyName]) did not ask the customer's bin flag,
+     * so a customer sent to the recycle bin with live points was still named in "who earned most" and his points were in its figure. The rows exist only
+     * by live sync or a merge (a customer with a posted ticket is never binned): invented, Imtiaz Cloth with 40.00 points written by a merge, then binned.
+     * Before: Imtiaz first with 40.00 and the figure 125.91. Now the ranking reads live customers' rows only (the NULL-safe bin clause of BC-1041; a
+     * loyalty row always has a customer) and names by [KhataDao.livePartyName]; the one-customer card for him says nothing and names nobody.
      */
-    @Ignore("BC-1270: a binned customer's points are in the ranking")
     @Test
     fun aBinnedCustomerIsNotInTheRankingOfPoints() = blocking {
         val p = points("loyalty-binned")
         val imtiaz = p.dao.insertParty(party("Imtiaz Cloth", "0300 0000004"))
         p.dao.insertLoyalty(LoyaltyEntry(partyId = imtiaz, points = 40.0, timestamp = dayStart + 5 * hour, note = "Merged"))
+        val before = ask(p.dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, VoiceQuestion.Window.TODAY))
+        assertEquals("the control: while he is live he is ranked", dec("30.01", "15.90", "40", "40"), num(before.figure), 0.0001)
+        assertTrue(text(before).contains("Imtiaz Cloth"))
         p.dao.softDeleteParties(listOf(imtiaz), now)
         val card = ask(p.dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, VoiceQuestion.Window.TODAY))
         assertEquals(listOf("Tariq Store", "Zubair Mart"), card.rows.map { it.name })
-        assertEquals(dec("30.01", "15.90", "40"), num(card.figure), 0.0001)
+        assertEquals("Tariq 45.91 and Zubair 40.00, not Imtiaz's 40.00", dec("30.01", "15.90", "40"), num(card.figure), 0.0001)
+        assertFalse(text(card).contains("Imtiaz"))
+        val his = ask(p.dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, null, listOf(imtiaz)))
+        assertNull("no figure for a binned customer", his.figure)
+        assertFalse("and no name", text(his).contains("Imtiaz"))
+        val two = ask(p.dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, null, listOf(p.tariq, imtiaz)))
+        assertEquals("several named: the binned one is left out", listOf("Tariq Store"), two.rows.map { it.name })
+    }
+
+    /**
+     * BC-1320 (fixed 15 Dec 2026, batch F2): the one-customer card read at most 5,000 points rows of the span in no order (the whole book when no span is
+     * said) and then kept his, so in a big book his earned and spent could be short or nought. Invented: 6,000 rows of 1.00 for Zubair Mart, then Bilal
+     * Traders' three: 10.00 and 20.01 earned, 5.50 spent. By hand: earned 30.01, spent 5.50, left 24.51. Before: "Earned 0" (his rows were past the first
+     * 5,000 read). Now his rows are read by his id ([KhataDao.pointMovesOfPartyBetween]), every one of them.
+     */
+    @Test
+    fun oneCustomersPointsAreHisWholeRowsWhateverTheBookHolds() = blocking {
+        val dao = book("loyalty-bc1320")
+        val zubair = dao.insertParty(party("Zubair Mart", "0300 0000002"))
+        val bilal = dao.insertParty(party("Bilal Traders", "0300 0000005"))
+        dao.restoreLoyalty((0 until 6_000).map { i -> LoyaltyEntry(partyId = zubair, points = 1.0, timestamp = now - 30 * day + i * 1_000L, note = "Z$i") })
+        dao.insertLoyalty(LoyaltyEntry(partyId = bilal, points = 10.0, timestamp = now - 3 * day, note = "B1"))
+        dao.insertLoyalty(LoyaltyEntry(partyId = bilal, points = 20.01, timestamp = now - 2 * day, note = "B2"))
+        dao.insertLoyalty(LoyaltyEntry(partyId = bilal, points = -5.5, timestamp = now - day, note = "B3"))
+        val card = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, null, listOf(bilal)))
+        assertEquals("Bilal Traders", card.label)
+        assertEquals("left: 10.00 + 20.01 - 5.50", dec("10.00", "20.01", "-5.50"), num(card.figure), 0.0001)
+        assertEquals(24.51, dec("10.00", "20.01", "-5.50"), 0.0)
+        assertEquals("earned", dec("10.00", "20.01"), lineNum(card, 1), 0.0001)
+        assertEquals("spent", 5.5, lineNum(card, 2), 0.0)
+        assertEquals("no other kind", 3, card.lines.size)
+        // Zubair's own card is his 6,000 rows, whole.
+        assertEquals(6_000.0, lineNum(ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, null, listOf(zubair))), 1), 0.0)
+    }
+
+    /**
+     * BC-1321 (fixed 15 Dec 2026, batch F2): voiding a ticket whose points the customer already spent writes a positive row with no ticket (its note the
+     * voided ticket's number) so his balance does not go below nought ([KhataDao.voidSale]); the cards told it as points EARNED. Bilal Traders (2 points a
+     * 100): ticket A of 1,000.00 earns 20.00; ticket B of 110.00 less 10.00, paid with his 20 points (worth 10.00), earns 2.00 on its 100.00; A is voided:
+     * its 20.00 goes, his balance would be 2.00 - 20.00 = -18.00, and a row of +18.00 keeps him at nought. Before: "Earned 20.00" (2.00 + 18.00). Now:
+     * earned 2.00, spent 20.00, kept from going below nought by a void 18.00, left 0.00; who earned most says the same.
+     */
+    @Test
+    fun aVoidsFloorRowIsNotPointsEarned() = blocking {
+        val dao = book("loyalty-bc1321")
+        dao.setSetting(BookSettings.LOYALTY_POINTS_PER_100, "2")
+        dao.setSetting(BookSettings.LOYALTY_POINT_VALUE, "0.5")
+        val bilal = dao.insertParty(party("Bilal Traders", "0300 0000005"))
+        val a = ticket(dao, bilal, dayStart + hour, 1_000.0)
+        val b = ticket(dao, bilal, dayStart + 2 * hour, 110.0, discount = 10.0, points = 20.0)
+        assertEquals("by hand: 1,000.00 x 2 / 100", listOf(20.0), dao.loyaltyOfSale(a).map { it.points })
+        assertEquals("20 spent, then 100.00 x 2 / 100 earned", listOf(-20.0, 2.0), dao.loyaltyOfSale(b).map { it.points })
+        assertTrue(dao.voidSale(a, "Wrong customer"))
+        assertEquals("kept at nought", 0.0, dao.loyaltyBalance(bilal), 0.0001)
+        assertEquals("by hand: 2.00 - 20.00 = -18.00, so +18.00", 18.0, dec("20.00", "-2.00"), 0.0)
+        val e = env()
+        val card = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, VoiceQuestion.Window.TODAY, listOf(bilal)))
+        assertEquals("left", 0.0, num(card.figure), 0.0)
+        assertEquals("earned on ticket B only", 2.0, lineNum(card, 1), 0.0)
+        assertEquals("spent on ticket B", 20.0, lineNum(card, 2), 0.0)
+        assertTrue("the void's row has its own words: ${card.lines}", card.lines[3].startsWith(e.getString(W.hudhud_l_points_kept_by_void) + ":"))
+        assertEquals(18.0, lineNum(card, 3), 0.0)
+        assertEquals(4, card.lines.size)
+        assertEquals("the parts add to what is left: 2.00 - 20.00 + 18.00", 0.0,
+            dec(lineNum(card, 1).toString(), (-lineNum(card, 2)).toString(), lineNum(card, 3).toString()), 0.0)
+        val rank = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, VoiceQuestion.Window.TODAY))
+        assertEquals("earned in all", 2.0, num(rank.figure), 0.0)
+        assertEquals("spent in all", 20.0, lineNum(rank, 0), 0.0)
+        assertTrue(rank.lines[1].startsWith(e.getString(W.hudhud_l_points_kept_by_void) + ":"))
+        assertEquals(18.0, lineNum(rank, 1), 0.0)
+        assertEquals(listOf("Bilal Traders"), rank.rows.map { it.name })
+        assertEquals(2.0, num(rank.rows[0].figure), 0.0)
+        assertTrue(rank.rows[0].sub!!.contains(e.getString(W.hudhud_l_points_kept_by_void)))
     }
 
     // ------------------------------------------------------------------------------------------------ the roles

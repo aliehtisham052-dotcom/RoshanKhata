@@ -2,7 +2,8 @@
 // list), F110 what one returned unit is worth (the paid rate), F111 what a return does to the customer's balance and the cash, F112 the goods that came back,
 // F113 why they came back and how the money went back, F114 the voided bills and returns. NOT RUN where it was written (Room needs Gradle): CI's
 // :shared:desktopTest is its first run; a failure names the figure, so read AnswerFacts.returns, AnswerCounterFacts (returnGoods, returnReasons, returnWays,
-// voided) and KhataDao.postReturn first. Two repros are @Ignore'd (BC-1312 the goods' worth, BC-1313 the 500-row cap): they fail today and say why.
+// voided) and KhataDao.postReturn first. The two repros of batch B8 (BC-1312 the goods' worth, BC-1313 the 500-row cap) run since batch F2 (15 Dec 2026): the
+// goods are priced so a return's lines add to its total, and the reasons, ways and voided cards count in SQL over the whole span.
 package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.words.W
@@ -11,7 +12,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -253,11 +253,14 @@ class AnswerFiguresReturnsTest : AnswerFigureBase() {
     }
 
     /**
-     * BC-1312. The goods card's worth is quantity x the stored paid rate (93.3333 a bag), added and rounded once; a return's total is rounded at its own end. Bilal
-     * brings back one bag of a 3-bag ticket (3 x 100.00 with 20.00 off, 280.00) twice: the two returns are 93.33 + 93.33 = 186.66 and the returns card says so;
-     * the goods card says 2 bags worth 186.67. One paisa between two cards on the same day.
+     * BC-1312 (fixed 15 Dec 2026, batch F2). The goods card's worth was quantity x the stored paid rate (93.3333 a bag), added and rounded once; a return's
+     * total is rounded at its own end. Bilal brings back one bag of a 3-bag ticket (3 x 100.00 with 20.00 off, 280.00) twice: the two returns are
+     * 93.33 + 93.33 = 186.66 and the returns card says so; the goods card said 2 bags worth 186.67. Now each line is worth its own quantity x rate rounded
+     * to the paisa and the last line of a return takes what is left of the return's total ([ReturnTallies.goods]). The third bag finishes the ticket and
+     * credits the remainder, 280.00 - 186.66 = 93.34: the goods card says 3 bags worth 280.00, the returns card 280.00.
+     * Then Shazia's ticket of three goods at 100.00 each less 100.00 (200.00, each paid 66.6667) comes back whole in one return of 200.00: each line alone
+     * rounds to 66.67 (200.01 for the three); the last line takes 200.00 - 133.34 = 66.66, so the goods add to 200.00 as the return does.
      */
-    @Ignore("BC-1312: the goods card's worth is unrounded quantity x rate; fails today (returns card 186.66, goods card 186.67)")
     @Test
     fun theGoodsWorthIsTheWorthOfTheReturnsThatBroughtThemBack() = blocking {
         val dao = book("returns-bc1312")
@@ -265,27 +268,71 @@ class AnswerFiguresReturnsTest : AnswerFigureBase() {
         val urea = dao.insertProduct(product("Urea", "bag"))
         val t = ticket(dao, bilal, "Bilal", now - 5 * hour, listOf(soldLine(urea, "Urea", 3.0, "bag", 100.0)), paid = 280.0, discount = 20.0)
         val bag = dao.saleItems(t).single().id
+        back(dao, bilal, "Bilal", t, listOf(retLine(bag, "Urea", 1.0, "bag", 0.0)), SaleReturn.ACCOUNT, 0.0, "Damaged", now - 4 * hour)
         back(dao, bilal, "Bilal", t, listOf(retLine(bag, "Urea", 1.0, "bag", 0.0)), SaleReturn.ACCOUNT, 0.0, "Damaged", now - 3 * hour)
-        back(dao, bilal, "Bilal", t, listOf(retLine(bag, "Urea", 1.0, "bag", 0.0)), SaleReturn.ACCOUNT, 0.0, "Damaged", now - 2 * hour)
         val returns = ask(dao, Hudhud.Ask.Returns())
         val goods = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.RETURN_GOODS))
         assertEquals("two returns of 93.33", 186.66, lineNum(returns, 0), 0.0001)
-        assertEquals("the goods card must say what the returns say", lineNum(returns, 0), num(goods.rows.single().sub), 0.0001)
+        assertEquals("by hand", 186.66, dec("93.33", "93.33"), 0.0)
+        assertEquals("the goods card says what the returns say", lineNum(returns, 0), num(goods.rows.single().sub), 0.0001)
+        assertEquals(2.0, num(goods.rows.single().figure), 0.0)
+
+        back(dao, bilal, "Bilal", t, listOf(retLine(bag, "Urea", 1.0, "bag", 0.0)), SaleReturn.ACCOUNT, 0.0, "Damaged", now - 2 * hour)
+        val third = dao.countedReturnsBetween(dayStart, dayEnd).maxByOrNull { it.timestamp }!!
+        assertEquals("the last bag credits what is left: 280.00 - 186.66", dec("280.00", "-186.66"), third.total, 0.0)
+        assertEquals(93.34, third.total, 0.0)
+        val whole = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.RETURN_GOODS))
+        assertEquals(280.0, lineNum(ask(dao, Hudhud.Ask.Returns()), 0), 0.0001)
+        assertEquals("3 bags worth the ticket", listOf(3.0, 280.0), listOf(num(whole.rows.single().figure), num(whole.rows.single().sub)))
+
+        // One return of three lines that finishes a ticket: the lines add to the return's total.
+        val shazia = dao.insertParty(party("Shazia", "0300 0000004"))
+        val seed = dao.insertProduct(product("Seed", "bag"))
+        val spray = dao.insertProduct(product("Spray", "bottle"))
+        val t2 = ticket(dao, shazia, "Shazia", now - 90 * 60_000L, listOf(soldLine(urea, "Urea", 1.0, "bag", 100.0), soldLine(seed, "Seed", 1.0, "bag", 100.0),
+            soldLine(spray, "Spray", 1.0, "bottle", 100.0)), paid = 200.0, discount = 100.0)
+        assertEquals(200.0, dao.getSale(t2)!!.grandTotal, 0.0)
+        val sold = dao.saleItems(t2).sortedBy { it.id }
+        back(dao, shazia, "Shazia", t2, sold.map { retLine(it.id, it.itemName, 1.0, it.unit, 0.0) }, SaleReturn.ACCOUNT, 0.0, "Wrong order", now - hour)
+        val all = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.RETURN_GOODS))
+        val worth = all.rows.associate { it.name to num(it.sub) }
+        assertEquals("Urea: 280.00 from Bilal and one line of Shazia's", 3, all.rows.size)
+        assertEquals("the three lines of Shazia's return: 66.67, 66.67 and the remainder 66.66", dec("200.00"),
+            dec(dec(worth.getValue("Urea").toString(), "-280.00").toString(), worth.getValue("Seed").toString(), worth.getValue("Spray").toString()), 0.0)
+        assertEquals("the goods card adds to the returns card: 280.00 + 200.00", dec("280.00", "200.00"),
+            dec(*all.rows.map { num(it.sub).toString() }.toTypedArray()), 0.0)
+        assertEquals(480.0, lineNum(ask(dao, Hudhud.Ask.Returns()), 0), 0.0001)
+        assertEquals(listOf(66.66, 66.67, 66.67), listOf(dec(worth.getValue("Urea").toString(), "-280.00"), worth.getValue("Seed"), worth.getValue("Spray")).sorted())
     }
 
     /**
-     * BC-1313. The reasons and the ways cards read the newest 500 returns of the span and the voided card 200 of each kind, and say nothing of it (the goods card
-     * has a "too many" rule). 501 walk-in returns of 1.00 today: the returns card counts 501; the ways card says 500 returns and 500.00 handed back.
+     * BC-1313 (fixed 15 Dec 2026, batch F2). The reasons and the ways cards read the newest 500 returns of the span and the voided card 200 of each kind, and
+     * said nothing of it. 702 walk-in returns of 1.00 today, 201 of them voided: 501 finished returns and 201 voided ones. Before: the ways card said 500
+     * returns and 500.00 handed back, the voided card 200. Now every count and sum is the SQL's over the whole span; the rows are the newest five.
      */
-    @Ignore("BC-1313: returnReasons, returnWays read at most 500 rows (voided 200 each) with no too-many guard; fails today (ways card says 500 and 500.00)")
     @Test
-    fun aSpanOfMoreThanFiveHundredReturnsIsCountedWholeOrSaidToBeTooMany() = blocking {
+    fun aSpanOfMoreThanFiveHundredReturnsIsCountedWhole() = blocking {
         val dao = book("returns-bc1313")
-        repeat(501) { i ->
-            back(dao, null, null, null, listOf(retLine(null, "Pin", 1.0, null, 1.0)), PaymentMethod.CASH, 1.0, "Small", now - 2 * hour + i * 1_000L)
+        val ids = (0 until 702).map { i ->
+            back(dao, null, null, null, listOf(retLine(null, "Pin", 1.0, null, 1.0)), PaymentMethod.CASH, 1.0, if (i % 2 == 0) "Small" else " small", now - 2 * hour + i * 1_000L)
         }
+        for (id in ids.take(201)) assertTrue(dao.voidReturn(id, "Entered twice"))
         assertEquals(501.0, num(ask(dao, Hudhud.Ask.Returns()).figure), 0.0)
         val ways = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.RETURN_WAYS))
-        assertEquals("501.00 handed back, or a word that the span is too long to add", 501.0, num(ways.figure), 0.0001)
+        assertEquals("501.00 handed back", 501.0, num(ways.figure), 0.0001)
+        assertEquals("501 returns worth 501.00", listOf(501.0, 501.0), lineNums(ways, 0))
+        assertEquals("all in cash", listOf(501.0, 501.0), lineNums(ways, 1))
+        assertEquals(2, ways.lines.size)
+        val why = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.RETURN_REASONS))
+        assertEquals(501.0, num(why.figure), 0.0)
+        assertEquals("one reason however it was spaced", 1, why.lines.size)
+        assertEquals(listOf(501.0, 501.0), lineNums(why, 0))
+        assertEquals("the newest spelling is shown: the last of 702 is i = 701, odd", "small", why.lines[0].substringBefore(":"))
+        assertEquals("the rows are the newest five", 5, why.rows.size)
+        val voided = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.VOIDED))
+        assertEquals(201.0, num(voided.figure), 0.0)
+        assertEquals("no bill voided", listOf(0.0, 0.0), lineNums(voided, 0))
+        assertEquals("201 returns voided, 201.00", listOf(201.0, 201.0), lineNums(voided, 1))
+        assertEquals(5, voided.rows.size)
     }
 }

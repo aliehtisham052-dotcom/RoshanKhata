@@ -2,15 +2,14 @@
 // the list against its total on paper, F116 the invoices made over a span (the card), F117 the invoices with money still due, F118 the last invoice, F119 the
 // Documents page's counts and this month's invoice money, F120 what was received on a document stepped on to an invoice. NOT RUN where it was written
 // (Room needs Gradle): CI's :shared:desktopTest is its first run; a failure names the figure, so read AnswerFacts.count (INVOICES), invoicesDue, lastInvoice,
-// InvoiceMath and the observeDocPage SQL first. Two repros are @Ignore'd (BC-1310 the list's total, BC-1311 the cancelled invoice): they fail today and say why.
+// InvoiceMath and observeDocPage first. The two repros of batch B8 (BC-1310 the list's total, BC-1311 the cancelled invoice) run since batch F2 (15 Dec 2026),
+// which made InvoiceMath the one rule for a document's total on every list and left a cancelled invoice out of every count and total of invoices.
 package com.innovation313.roshankhata.data
 
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -128,7 +127,7 @@ class AnswerFiguresInvoiceTest : AnswerFigureBase() {
         assertEquals("I1 to I4", 4.0, num(card.figure), 0.0)
         assertEquals("by hand: 4,725.47 + 3,151.50 + 5,000.50 + 1,250.75", 14_128.22, dec("4725.47", "3151.50", "5000.50", "1250.75"), 0.0)
         assertEquals("the total line", 14_128.22, lineNum(card, 0), 0.0001)
-        assertEquals("all the live invoices of the book: the two edges and the old cancelled one count here", 7.0, lineNum(card, 1), 0.0)
+        assertEquals("all the invoices made: the two edges count here, the old cancelled one does not (BC-1311)", 6.0, lineNum(card, 1), 0.0)
         assertEquals(listOf("Hamid Traders", "Shazia Stores", "Bilal Cloth", "Ali Traders"), card.rows.map { it.name })
         assertEquals(listOf(1_250.75, 5_000.50, 3_151.50, 4_725.47), card.rows.map { num(it.figure) })
         // Each row is the document's row on the page and its total on paper.
@@ -212,13 +211,15 @@ class AnswerFiguresInvoiceTest : AnswerFigureBase() {
     @Test
     fun theDocumentsPageCountsEveryKindAndTotalsThisMonthsInvoices() = blocking {
         val p = papers("invoice-page")
-        assertEquals("all kinds, the bin out: 4 invoices, the quotation, the two edges, the old cancelled one", 8, p.dao.observeDocCount(null).first())
-        assertEquals(7, p.dao.observeDocCount(DocKind.INVOICE).first())
+        assertEquals("all kinds, the bin and the cancelled out (BC-1311): 4 invoices, the quotation, the two edges", 7, p.dao.observeDocCount(null).first())
+        assertEquals(6, p.dao.observeDocCount(DocKind.INVOICE).first())
+        assertEquals("the list itself still shows the cancelled one, marked so", 1,
+            p.dao.observeDocPage(null, 50).first().count { it.status == DocStatus.CANCELLED })
         assertEquals(1, p.dao.observeDocCount(DocKind.QUOTATION).first())
         assertEquals(0, p.dao.observeDocCount(DocKind.CHALLAN).first())
         // The page's "this month" money, written out as the computer's page writes it.
         val fromMonth = p.dao.observeInvoicesFrom(monthEdge(0)).first()
-        val shown = fromMonth.filter { it.kind == DocKind.INVOICE && it.status != DocStatus.CANCELLED }.sumOf { it.grandTotal }
+        val shown = fromMonth.filter { it.isInvoiceMade() }.sumOf { it.grandTotal }
         val byHand = sum(p.recs.filter { it.kind == DocKind.INVOICE && !it.cancelled && it.at >= monthEdge(0) }.map { it.total })
         assertEquals(byHand, BigDecimal.valueOf(shown).setScale(2, RoundingMode.HALF_UP).toDouble(), 0.0001)
         assertTrue("the money is at least today's 14,128.22", byHand >= 14_128.22 - 0.0001)
@@ -316,36 +317,83 @@ class AnswerFiguresInvoiceTest : AnswerFigureBase() {
     }
 
     /**
-     * BC-1310. The list, the card's rows and its total add the SQL's own arithmetic, unrounded; the editor, the PDF and the due card use [InvoiceMath], which rounds
-     * each step. Ali's invoice: 1 x 84.25 with 18% tax. On paper the tax is 15.17 (15.165 to the paisa) and the total 99.42; the list's 84.25 x 1.18 is
-     * 99.41499999999999, which reads 99.41. Received 99.41: the due card says 0.01 is left, and the page's own sum (list total less received) says nothing.
+     * BC-1310 (fixed 15 Dec 2026, batch F2). The list, the card's rows and its total added the SQL's own arithmetic, unrounded; the editor, the PDF and the due
+     * card use [InvoiceMath], which rounds each step. Ali's invoice: 1 x 84.25 with 18% tax. On paper the tax is 15.17 (15.165 to the paisa) and the total
+     * 99.42; the list's 84.25 x 1.18 was 99.41499999999999, which read 99.41. Received 99.41: the due card said 0.01 was left and the page said nothing.
+     * Now every list reads the document with its lines and asks [InvoiceMath]. Two more, worked by hand and checked in python's decimal: Bilal's 3 x 100.00
+     * less 7.5% (22.50) is 277.50, 17% tax 47.175 to 47.18, paper 324.68 (the SQL gave 324.67499999999995, read 324.67); Shazia's 3 x 19.99 = 59.97 less 5%
+     * (2.9985 to 3.00) is 56.97, 18% tax 10.2546 to 10.25, and 150.00 freight: paper 217.22 (the SQL gave 217.22636999999997, read 217.23).
      */
-    @Ignore("BC-1310: the list's total is unrounded SQL; fails today (list 99.41, paper 99.42)")
     @Test
     fun theListsTotalIsTheTotalOnPaper() = blocking {
         val dao = book("invoice-bc1310")
         val id = doc(dao, "Ali Traders", now - hour, listOf(L("Pesticide", 1.0, 84.25)), tax = 18.0, received = 99.41, due = dayStart - hour)
         assertEquals(99.42, paper(dao, id).grandTotal, 0.0)
-        assertEquals("the page's row", paper(dao, id).grandTotal, dao.observeDocPage(DocKind.INVOICE, 10).first().single().grandTotal, 0.0001)
+        assertEquals("the page's row", paper(dao, id).grandTotal, dao.observeDocPage(DocKind.INVOICE, 10).first().single().grandTotal, 0.0)
         assertEquals("the card's total", paper(dao, id).grandTotal, lineNum(ask(dao, Hudhud.Ask.Count(Hudhud.Thing.INVOICES)), 0), 0.0001)
         assertEquals("the due card's 0.01 and the page's grand total less received agree", 0.01,
             dao.observeDocPage(DocKind.INVOICE, 10).first().single().grandTotal - 99.41, 0.0001)
+        assertEquals("the due card", 0.01, lineNum(ask(dao, Hudhud.Ask.Status(Hudhud.StatusOf.INVOICES)), 0), 0.0001)
+
+        val bilal = doc(dao, "Bilal Cloth", now - 2 * hour, listOf(L("Seed", 3.0, 100.0)), tax = 17.0, discountPercent = 7.5)
+        val shazia = doc(dao, "Shazia Stores", now - 3 * hour, listOf(L("Seed", 3.0, 19.99)), tax = 18.0, discountPercent = 5.0,
+            chargeLabel = "Freight", charge = 150.0)
+        assertEquals("by hand: 300.00 - 22.50 + 47.18", 324.68, dec("300.00", "-22.50", "47.18"), 0.0)
+        assertEquals("by hand: 59.97 - 3.00 + 10.25 + 150.00", 217.22, dec("59.97", "-3.00", "10.25", "150.00"), 0.0)
+        assertEquals(324.68, paper(dao, bilal).grandTotal, 0.0)
+        assertEquals(217.22, paper(dao, shazia).grandTotal, 0.0)
+        // Every list reads the one rule: the page, the page of one kind, the whole list and this month's.
+        val lists = listOf(dao.observeDocPage(null, 10).first(), dao.observeDocPage(DocKind.INVOICE, 10).first(), dao.observeInvoicePage(10).first(),
+            dao.observeInvoices().first(), dao.observeInvoicesFrom(dayStart).first())
+        for (list in lists) {
+            assertEquals(3, list.size)
+            assertEquals(listOf(99.42, 324.68, 217.22), list.map { it.grandTotal })
+            assertEquals("each counts its live line", listOf(1, 1, 1), list.map { it.itemCount })
+        }
+        assertEquals("the card adds the papers: 99.42 + 324.68 + 217.22", dec("99.42", "324.68", "217.22"),
+            lineNum(ask(dao, Hudhud.Ask.Count(Hudhud.Thing.INVOICES)), 0), 0.0001)
+        assertEquals(641.32, dec("99.42", "324.68", "217.22"), 0.0)
+        // An edit bins the old lines and writes new ones: the list counts and prices only the live ones, as the paper does.
+        val edited = dao.getInvoice(bilal)!!
+        dao.updateInvoiceWithItems(edited, listOf(InvoiceItem(invoiceId = bilal, itemName = "Seed", quantity = 2.0, unit = "bag", rate = 100.0)))
+        val row = dao.observeDocPage(null, 10).first().first { it.id == bilal }
+        assertEquals("2 x 100.00 less 15.00, 17% of 185.00 is 31.45: 216.45", dec("200.00", "-15.00", "31.45"), row.grandTotal, 0.0)
+        assertEquals(paper(dao, bilal).grandTotal, row.grandTotal, 0.0)
+        assertEquals(1, row.itemCount)
     }
 
     /**
-     * BC-1311. The card counts a cancelled invoice and adds its total; the computer's page says "this month" is the invoices' alone and "a cancelled invoice was
-     * never one", and the due card leaves it out. Today: Ali's invoice of 2,000.00 and Noor's of 5,000.50, which was cancelled. The card says 2 and 7,000.50.
+     * BC-1311 (fixed 15 Dec 2026, batch F2). The card counted a cancelled invoice and added its total; the computer's page says "this month" is the invoices'
+     * alone and "a cancelled invoice was never one", and the due card leaves it out. Today: Ali's invoice of 2,000.00 and Noor's of 5,000.50, which was
+     * cancelled. The card said 2 and 7,000.50. Now one rule ([InvoiceSummary.isInvoiceMade]) everywhere a count or total of invoices is shown: the card,
+     * its 'all N', the Documents page's 'All N', the activity card, the month's money, and the last-invoice card (a cancelled one is not the last
+     * invoice, nor among the earlier totals). The list itself still shows it, marked cancelled.
      */
-    @Ignore("BC-1311: the invoices card counts and adds a cancelled invoice; fails today (2 invoices, 7,000.50; the page's rule gives 1 and 2,000.00)")
     @Test
     fun aCancelledInvoiceIsInNoCountOrTotal() = blocking {
         val dao = book("invoice-bc1311")
-        doc(dao, "Ali Traders", now - 2 * hour, listOf(L("Urea", 1.0, 2_000.0)))
-        val noor = doc(dao, "Noor Seeds", now - hour, listOf(L("Seed", 1.0, 5_000.50)))
+        val ali = dao.insertParty(party("Ali Traders"))
+        val first = doc(dao, "Ali Traders", now - 3 * hour, listOf(L("Urea", 1.0, 2_000.0)))
+        val noor = doc(dao, "Noor Seeds", now - 2 * hour, listOf(L("Seed", 1.0, 5_000.50)))
         dao.cancelDocument(noor)
+        val later = doc(dao, "Ali Traders", now - hour, listOf(L("Urea", 1.0, 3_000.30)))
+        dao.cancelDocument(later)
         val card = ask(dao, Hudhud.Ask.Count(Hudhud.Thing.INVOICES))
         assertEquals(1.0, num(card.figure), 0.0)
         assertEquals(2_000.0, lineNum(card, 0), 0.0001)
-        assertNotEquals("the page's money for the month", 7_000.50, lineNum(card, 0), 0.0001)
+        assertEquals("all the invoices made in the book", 1.0, lineNum(card, 1), 0.0)
+        assertEquals(listOf("Ali Traders"), card.rows.map { it.name })
+        assertEquals("the page's All", 1, dao.observeDocCount(null).first())
+        assertEquals(1, dao.observeDocCount(DocKind.INVOICE).first())
+        val month = dao.observeInvoicesFrom(monthEdge(0)).first()
+        assertEquals("the month's money, the computer's own sum", 2_000.0, month.filter { it.isInvoiceMade() }.sumOf { it.grandTotal }, 0.0)
+        val listed = dao.observeDocPage(DocKind.INVOICE, 10).first()
+        assertEquals("the list still shows all three", 3, listed.size)
+        assertEquals(setOf(noor, later), listed.filter { it.status == DocStatus.CANCELLED }.map { it.id }.toSet())
+        // The last invoice of Ali is the one made, not the newer cancelled one, and no earlier total is told beside it.
+        val last = ask(dao, Hudhud.Ask.Paper(Hudhud.PaperOf.INVOICE, listOf(ali)))
+        assertEquals(dao.getInvoice(first)!!.invoiceNumber, plain(last.figure))
+        assertTrue("no cancelled invoice among the earlier ones", last.rows.isEmpty())
+        assertFalse(everything(last).contains("3,000.30"))
     }
 }

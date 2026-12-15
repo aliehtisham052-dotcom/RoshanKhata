@@ -1010,7 +1010,9 @@ object AnswerFacts {
                 counted(c, W.hudhud_l_entries, w, shown, listOfNotNull(total?.let { line(c, W.range_all, n(it)) }), ScreenId.KHATA, rows)
             }
             Hudhud.Thing.INVOICES -> {
-                val made = dao.observeInvoicesFrom(from).first().filter { it.invoiceDate < to && it.kind == DocKind.INVOICE }
+                // Invoices made: a cancelled invoice is in no count and no total (BC-1311, 15 Dec 2026, batch F2), and each total is the paper's
+                // (InvoiceMath, BC-1310); the book's 'all N' (observeDocCount) leaves the cancelled out by the same rule.
+                val made = dao.observeInvoicesFrom(from).first().filter { it.invoiceDate < to && it.isInvoiceMade() }
                     .sortedByDescending { it.invoiceDate }
                 val total = if (window == null) dao.observeDocCount(DocKind.INVOICE).first() else null
                 val money = reports()
@@ -1772,7 +1774,7 @@ object AnswerFacts {
         // Money in by the one rule (16 Nov 2026, audit T3 / D-01): what Insights and [collected] say came in.
         val moneyIn = dao.customerReceivedBetween(from, to)
         val moneyOut = rows.filter { it.kind == DayBook.Kind.CASH_OUT || it.kind == DayBook.Kind.BILL_PAID || it.kind == DayBook.Kind.STAFF_PAID }.sumOf { it.amount }
-        val invoices = dao.observeInvoicesFrom(from).first().count { it.invoiceDate < to && it.kind == DocKind.INVOICE }
+        val invoices = dao.observeInvoicesFrom(from).first().count { it.invoiceDate < to && it.isInvoiceMade() }
         val bills = dao.observeBills().first().count { it.billDate >= from && it.billDate < to }
         val tickets = dao.doneSaleCount(from, to)
         // The log of the span, counted in SQL over the whole span (BC-1272, 15 Dec 2026, batch F1): the card read the newest 5,000 rows and then
@@ -2217,8 +2219,9 @@ object AnswerFacts {
         val label = c.getString(W.hudhud_t_last_invoice)
         val chosen = parties.filter { it.id in ids }
         val named = chosen.map { HudhudPaperOwner.nameKey(it.name) }.toSet()
+        // A cancelled invoice is no invoice made (BC-1311): it is neither the last invoice nor among the earlier totals beside it.
         val byName = dao.observeInvoices().first()
-            .filter { it.kind == DocKind.INVOICE && (named.isEmpty() || HudhudPaperOwner.nameKey(it.customerName) in named) }
+            .filter { it.isInvoiceMade() && (named.isEmpty() || HudhudPaperOwner.nameKey(it.customerName) in named) }
             .sortedWith(compareByDescending<InvoiceSummary> { it.invoiceDate }.thenByDescending { it.id })
         // BC-877: an invoice keeps only the name it was written to. When another customer shares the chosen man's name, the name
         // cannot say whose an invoice is: keep only the invoices whose printed phone is his and nobody else's (HudhudPaperOwner),

@@ -102,7 +102,7 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
     ).joinToString(" · ")
 
     val has = sales.isNotEmpty() || purchases.isNotEmpty()
-    val style = com.innovation313.roshankhata.data.RegisterStyle.of(LocalTrade.current.key)
+    val style = com.innovation313.roshankhata.data.RegisterStyle.of(LocalTrade.current.chosen)
     FluentPage(word(W.register_title), windowLabel, scroll = false, actions = {
         FluentButton(word(W.pdf_preview), {
             val to = till ?: System.currentTimeMillis()

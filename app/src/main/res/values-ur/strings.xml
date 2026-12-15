@@ -4888,6 +4888,7 @@
     <string name="hudhud_l_spent">خرچ ہوئے</string>
     <string name="hudhud_l_points_taken_back">واپسی پر کاٹے گئے</string>
     <string name="hudhud_l_points_given_back">واپسی پر لوٹائے گئے</string>
+    <string name="hudhud_l_points_kept_by_void">بل منسوخ ہونے پر منفی سے بچانے کو جوڑے گئے</string>
     <string name="hudhud_l_points_left">باقی پوائنٹس</string>
     <string name="hudhud_l_book_counted">کھاتہ %1$s، گنتی %2$s</string>
     <string name="hudhud_l_refunded">واپس کی گئی رقم</string>

@@ -4936,6 +4936,7 @@
     <string name="hudhud_l_spent">খরচ</string>
     <string name="hudhud_l_points_taken_back">ফেরতে কেটে নেওয়া</string>
     <string name="hudhud_l_points_given_back">ফেরতে ফিরিয়ে দেওয়া</string>
+    <string name="hudhud_l_points_kept_by_void">বিল বাতিলে ঋণাত্মক না হতে যোগ করা</string>
     <string name="hudhud_l_points_left">বাকি পয়েন্ট</string>
     <string name="hudhud_l_book_counted">খাতা %1$s, গণনা %2$s</string>
     <string name="hudhud_l_refunded">ফেরত দেওয়া টাকা</string>

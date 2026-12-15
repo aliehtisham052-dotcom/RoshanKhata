@@ -5185,6 +5185,7 @@
     <string name="hudhud_l_spent">المصروفة</string>
     <string name="hudhud_l_points_taken_back">المخصومة بسبب المرتجعات</string>
     <string name="hudhud_l_points_given_back">المُعادة بسبب المرتجعات</string>
+    <string name="hudhud_l_points_kept_by_void">أُضيفت كي لا يصبح الرصيد سالبًا بعد إلغاء فاتورة</string>
     <string name="hudhud_l_points_left">النقاط المتبقية</string>
     <string name="hudhud_l_book_counted">الدفتر %1$s، المعدود %2$s</string>
     <string name="hudhud_l_refunded">المبلغ المسترد</string>

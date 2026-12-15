@@ -4888,6 +4888,7 @@
     <string name="hudhud_l_spent">Kharch hue</string>
     <string name="hudhud_l_points_taken_back">Wapsi par kaate gaye</string>
     <string name="hudhud_l_points_given_back">Wapsi par lautaye gaye</string>
+    <string name="hudhud_l_points_kept_by_void">Bill mansookh hone par minus se bachane ko jode gaye</string>
     <string name="hudhud_l_points_left">Baqi points</string>
     <string name="hudhud_l_book_counted">Khata %1$s, ginti %2$s</string>
     <string name="hudhud_l_refunded">Wapas ki gayi raqam</string>

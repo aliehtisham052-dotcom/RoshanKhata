@@ -4916,6 +4916,7 @@
     <string name="hudhud_l_spent">خرج‌شده</string>
     <string name="hudhud_l_points_taken_back">کسرشده با مرجوعی</string>
     <string name="hudhud_l_points_given_back">بازگردانده با مرجوعی</string>
+    <string name="hudhud_l_points_kept_by_void">افزوده تا پس از ابطال فاکتور منفی نشود</string>
     <string name="hudhud_l_points_left">امتیاز باقی‌مانده</string>
     <string name="hudhud_l_book_counted">دفتر %1$s، شمارش %2$s</string>
     <string name="hudhud_l_refunded">مبلغ بازپرداخت‌شده</string>

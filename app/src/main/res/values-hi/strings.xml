@@ -4936,6 +4936,7 @@
     <string name="hudhud_l_spent">खर्च हुए</string>
     <string name="hudhud_l_points_taken_back">वापसी पर काटे गए</string>
     <string name="hudhud_l_points_given_back">वापसी पर लौटाए गए</string>
+    <string name="hudhud_l_points_kept_by_void">बिल रद्द होने पर माइनस से बचाने को जोड़े गए</string>
     <string name="hudhud_l_points_left">बचे पॉइंट</string>
     <string name="hudhud_l_book_counted">खाता %1$s, गिनती %2$s</string>
     <string name="hudhud_l_refunded">लौटाई गई रकम</string>

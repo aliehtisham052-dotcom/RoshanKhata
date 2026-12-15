@@ -1,10 +1,12 @@
 package com.innovation313.roshankhata.data
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import androidx.room.Relation
 
 /**
  * A printable bill handed to a customer — deliberately NOT the khata ledger.
@@ -182,8 +184,8 @@ val InvoiceItem.lineTotal: Double
 
 /**
  * Subtotal, discount, tax, additional charge, and the final figure — one
- * place, so the PDF, the list screen's SQL, and the plain-text view all
- * agree on what "the total" means. Discount applies to the item subtotal;
+ * place, so the PDF, the list screens (through [InvoiceWithLines], BC-1310) and the plain-text view
+ * all agree on what "the total" means. Discount applies to the item subtotal;
  * tax applies after discount; the additional charge (freight, labour) is
  * added last, after tax, the ordinary invoicing convention for a charge
  * that is not itself part of what was sold.
@@ -214,7 +216,7 @@ object InvoiceMath {
     ): InvoiceTotals {
         // L68 (8 Nov 2026 review): each step to the shop's smallest coin, so the parts add up to the total and a
         // balance due never reads -0.01 (84.25 + 18% = 15.17 tax, 99.42 total).
-        val subtotal = LineMath.round(items.sumOf { it.lineTotal })
+        val subtotal = subtotalOf(items)
         val discountAmount = if (discountAmount != null) {
             discountAmount.coerceIn(0.0, subtotal.coerceAtLeast(0.0))
         } else {
@@ -231,6 +233,19 @@ object InvoiceMath {
             received, LineMath.round(grandTotal - received)
         )
     }
+
+    /**
+     * The lines' sum, rounded once to the shop's coin (BC-1310, 15 Dec 2026, batch F2). Each line's quantity x rate is added as the decimal it
+     * prints as, so the sum does not hang on the order the lines are read in: the editor holds them as typed, the paper reads them by id and
+     * the list reads them through a relation in no promised order, and a binary sum of the same lines in two orders can fall either side of a
+     * half paisa. Invented: 2.5 kg at 10.01 (25.025) and 1 at 0.10 are 25.13 in any order.
+     */
+    fun subtotalOf(items: List<InvoiceItem>): Double {
+        val totals = items.map { it.lineTotal }
+        if (totals.any { !it.isFinite() }) return LineMath.round(totals.sum())
+        return totals.fold(java.math.BigDecimal.ZERO) { sum, t -> sum.add(java.math.BigDecimal.valueOf(t)) }
+            .setScale(LineMath.scale(), java.math.RoundingMode.HALF_UP).toDouble()
+    }
 }
 
 /** This invoice's totals over [items], with every pricing field it carries. */
@@ -240,6 +255,26 @@ fun Invoice.totals(items: List<InvoiceItem>): InvoiceTotals = InvoiceMath.totals
 
 // Invoice.discountLabel() formats with the app's Format, so it lives in the
 // app (data/InvoiceLabels.kt), KMP Phase 3.
+
+/**
+ * A document and every line it ever had, as the list screens read it (BC-1310, 15 Dec 2026, batch F2): the row's total is made from the live lines
+ * by [InvoiceMath], the editor's and the PDF's own rule, never by a second copy of the arithmetic in SQL. A relation cannot be filtered, so
+ * the binned lines of earlier edits come too; [summary] keeps the live ones, as [KhataDao.invoiceItems] does.
+ */
+data class InvoiceWithLines(
+    @Embedded val invoice: Invoice,
+    @Relation(parentColumn = "id", entityColumn = "invoiceId")
+    val items: List<InvoiceItem>
+) {
+    /** The list's row: the live lines counted and the total on paper. A function, not a property, so Room never takes it for a column. */
+    fun summary(): InvoiceSummary {
+        val live = items.filter { !it.isDeleted }
+        return InvoiceSummary(
+            invoice.id, invoice.invoiceNumber, invoice.customerName, invoice.invoiceDate, live.size,
+            invoice.totals(live).grandTotal, invoice.kind, invoice.status
+        )
+    }
+}
 
 /** An invoice with enough of its items rolled up to show in a list without loading them all. */
 data class InvoiceSummary(
@@ -252,7 +287,14 @@ data class InvoiceSummary(
     /** Which document and where it stands (schema 40) — the list says "Quotation · Accepted", not only a number. */
     val kind: String = DocKind.INVOICE,
     val status: String = DocStatus.OPEN
-)
+) {
+    /**
+     * Whether this row is an invoice made: an invoice that was not cancelled (BC-1311, 15 Dec 2026, batch F2). A quotation, an order or a challan
+     * is not a sale, and a cancelled invoice was never one: every count and total of invoices made reads this one rule (the assistant's
+     * invoices, activity and last-invoice cards, the computer's 'this month' money). The list itself still shows a cancelled one, marked so.
+     */
+    fun isInvoiceMade(): Boolean = kind == DocKind.INVOICE && status != DocStatus.CANCELLED
+}
 
 /**
  * The one place an invoice number is built, the same shape as [EntryNumber].

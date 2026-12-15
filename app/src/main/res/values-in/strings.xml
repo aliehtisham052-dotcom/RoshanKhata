@@ -4862,6 +4862,7 @@
     <string name="hudhud_l_spent">Dipakai</string>
     <string name="hudhud_l_points_taken_back">Ditarik karena retur</string>
     <string name="hudhud_l_points_given_back">Dikembalikan karena retur</string>
+    <string name="hudhud_l_points_kept_by_void">Ditambah agar tidak minus setelah nota dibatalkan</string>
     <string name="hudhud_l_points_left">Sisa poin</string>
     <string name="hudhud_l_book_counted">Buku %1$s, terhitung %2$s</string>
     <string name="hudhud_l_refunded">Uang dikembalikan</string>

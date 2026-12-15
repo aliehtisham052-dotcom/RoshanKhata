@@ -104,6 +104,19 @@ data class SaleReturnItem(
     val lineTotal: Double get() = SaleMath.lineTotal(quantity, rate)
 }
 
+/**
+ * One line of goods that came back, with the return it is on and that return's own total (BC-1312, 15 Dec 2026, batch F2: [KhataDao.returnedGoodsBetween]),
+ * so the goods card can price the lines the way the return was priced ([ReturnTallies.goods]).
+ */
+data class ReturnGoodsLine(
+    val returnId: Long, val lineId: Long, val lineNo: Int, val itemName: String, val quantity: Double, val unit: String?, val rate: Double,
+    val returnTotal: Double
+) {
+    /** The line for [ReturnTallies.goods]: its total by the return's own rule ([SaleMath.lineTotal], as [SaleReturnItem.lineTotal] and [ReturnMath.total]). */
+    fun priced(): ReturnTallies.Priced =
+        ReturnTallies.Priced(returnId, lineId, lineNo, itemName, unit, quantity, SaleMath.lineTotal(quantity, rate), returnTotal)
+}
+
 /** A return as the list shows it. */
 data class ReturnSummary(
     val id: Long,

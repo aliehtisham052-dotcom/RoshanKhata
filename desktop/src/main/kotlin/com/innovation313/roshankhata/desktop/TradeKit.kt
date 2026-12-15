@@ -54,21 +54,26 @@ object Trades {
     fun of(stored: String?): String? = stored?.trim()?.uppercase()?.takeIf { it in KEYS }
 }
 
-/** The open shop's trade and, for an Other shop, the goods the owner wrote. */
-data class TradeKit(val key: String = "AGRI", val ownItems: List<String> = emptyList()) {
+/**
+ * The open shop's trade and, for an Other shop, the goods the owner wrote. [key] is the trade the words are taken from (a book that never chose
+ * reads the agri words, as the phone's Trade.current); [chosen] is the trade the owner actually chose, or null (BC-1314, 15 Dec 2026, batch F2):
+ * the features that speak one trade (seasons, spray advice, the inspector's details, the register's style) need it chosen, as the phone's
+ * TradeFeatures (10 Nov 2026: a friend's phone showed Rabi and Kharif on a shop that is not agri).
+ */
+data class TradeKit(val key: String = "AGRI", val ownItems: List<String> = emptyList(), val chosen: String? = key) {
     private val low get() = key.lowercase()
 
     /** Crop seasons, the season row on a sale, the season choices for a promised day (TradeFeatures.seasons). */
-    val seasons: Boolean get() = key == "AGRI" && com.innovation313.roshankhata.data.ShopCountry.current.seasons
+    val seasons: Boolean get() = chosen == "AGRI" && com.innovation313.roshankhata.data.ShopCountry.current.seasons
 
     /** The dealer's spray advice on a sale's items (crop, pest, dose): an agri shop's, as on the phone (TradeFeatures.sprayAdvice). */
-    val sprayAdvice: Boolean get() = key == "AGRI"
+    val sprayAdvice: Boolean get() = chosen == "AGRI"
 
     /**
      * The inspector's label details on products and on the registers (TradeFeatures.inspectorReports). The
      * registers themselves are every shop's (31 Oct 2026); this decides only their compliance columns.
      */
-    val inspector: Boolean get() = key == "AGRI" || key == "MEDICAL"
+    val inspector: Boolean get() = chosen == "AGRI" || chosen == "MEDICAL"
 
     /** Whether a section belongs in this trade's rail and Home. */
     fun shows(s: Section): Boolean = when (s) {
@@ -123,9 +128,13 @@ data class TradeKit(val key: String = "AGRI", val ownItems: List<String> = empty
     }
 
     companion object {
-        /** From the shop's settings; a book that never chose is AGRI, as on the phone. */
+        /**
+         * From the shop's settings. A book that never chose takes the agri words (the phone's Trade.current) and NO trade's features (the
+         * phone's TradeFeatures.chosen, BC-1314): [chosen] is null until the owner picks one.
+         */
         fun of(stored: String?, otherItems: String?): TradeKit = TradeKit(
             key = Trades.of(stored) ?: "AGRI",
+            chosen = Trades.of(stored),
             ownItems = if (Trades.of(stored) == "OTHER") otherItems.orEmpty()
                 .split(',', '،', ';', '\n', '·').map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(3)
             else emptyList()

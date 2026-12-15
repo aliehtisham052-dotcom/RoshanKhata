@@ -58,6 +58,25 @@ class LoyaltyTallyTest {
         assertTrue(LoyaltyTally.of(emptyList()).isEmpty())
     }
 
+    /**
+     * BC-1321 (15 Dec 2026, batch F2). Bilal (id 5): ticket A earned 20.00; he spent all 20 on ticket B, which earned 2.00; A is voided, its rows go, and a
+     * row of +18.00 (no ticket, written by the void) keeps him at nought. Before: earned 20.00 (2.00 + 18.00). Now: earned 2.00, spent 20.00, kept 18.00.
+     */
+    @Test fun `a void's floor row is kept from going below nought, not earned`() {
+        val rows = listOf(PointMove(5, -20.0, false), PointMove(5, 2.0, false), PointMove(5, 18.0, false, byVoid = true))
+        val t = LoyaltyTally.ofOne(5, rows)
+        assertEquals(2.0, t.earned, 0.0)
+        assertEquals(20.0, t.spent, 0.0)
+        assertEquals(18.0, t.keptByVoid, 0.0)
+        assertEquals(0.0, t.takenBack, 0.0)
+        assertEquals(0.0, t.givenBack, 0.0)
+        assertEquals("2.00 - 20.00 + 18.00: nothing left, as his balance", 0.0, t.net, 0.0)
+        assertEquals(LoyaltyTally.sum(rows.map { it.points }), t.net, 0.0)
+        val rank = LoyaltyTally.of(rows + listOf(PointMove(6, 18.0, false, byVoid = true)))
+        assertEquals("a customer with only a floor row is still listed, with nothing earned", listOf(5L, 6L), rank.map { it.partyId })
+        assertEquals(listOf(2.0, 0.0), rank.map { it.earned })
+    }
+
     // ------------------------------------------------------------------------------------- the readers, held on their text
 
     private fun file(rel: String): String {
@@ -88,7 +107,32 @@ class LoyaltyTallyTest {
         assertTrue(card.contains("LoyaltyTally."))
         assertFalse("the card no longer adds every negative row as spent", card.contains("tallyPoints") || card.contains("pointRowsBetween"))
         assertTrue(card.contains("W.hudhud_l_points_taken_back") && card.contains("W.hudhud_l_points_given_back"))
+        assertTrue("BC-1321: the void's row has its own words", card.contains("W.hudhud_l_points_kept_by_void"))
         val receipt = file("$data/Loyalty.kt").substringAfter("suspend fun onReceipt(")
         assertTrue("a reprinted ticket shows its own points, not its returns': $receipt", receipt.contains("dao.ownLoyaltyOfSale(sale.id)"))
+    }
+
+    /**
+     * Batch F2 (15 Dec 2026). BC-1320: one customer's card reads his rows by his id, all of them (the read of the whole shop stopped at 5,000 in no order).
+     * BC-1321: a row is a void's floor row when it has no ticket, adds points and bears the number of a voided ticket of the same customer. BC-1270: the
+     * points cards read no row of a customer in the Recycle Bin and name nobody there.
+     */
+    @Test fun `one customer's rows by his id, a void's row by its note, and no binned customer`() {
+        val dao = file("$data/KhataDao.kt")
+        val void = "(loyalty.saleId IS NULL AND loyalty.points > 0 AND EXISTS (SELECT 1 FROM sales s WHERE s.saleNumber = loyalty.note " +
+            "AND s.status = 'void' AND s.partyId = loyalty.partyId)) AS byVoid"
+        val moves = sql(dao, "pointMovesBetween")
+        assertTrue(moves, moves.contains(void))
+        assertTrue("BC-1270: a binned customer's rows are out", moves.contains("partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1)"))
+        val his = sql(dao, "pointMovesOfPartyBetween")
+        assertTrue(his, his.contains(void))
+        assertTrue(his.contains("partyId = :partyId"))
+        assertFalse("no row limit for one customer", his.contains("LIMIT"))
+        assertTrue(sql(dao, "livePartyName").contains("isDeleted = 0"))
+        val card = file("$data/AnswerCounterFacts.kt").substringAfter("suspend fun loyalty(").substringBefore("suspend fun writtenOff(")
+        assertTrue(card.contains("LoyaltyTally.ofOne(id, dao.pointMovesOfPartyBetween(id, from, to))"))
+        assertFalse("BC-1320: no one-customer read of the whole shop", card.contains("ofOne(id, dao.pointMovesBetween("))
+        assertFalse("BC-1270: every name on a points card asks the bin", card.contains("getPartyName("))
+        assertTrue(card.contains("livePartyName("))
     }
 }

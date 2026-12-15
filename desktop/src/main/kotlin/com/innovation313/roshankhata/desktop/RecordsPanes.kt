@@ -635,9 +635,10 @@ fun InvoicesPane(
         }.timeInMillis
     }
     // This month's money is the invoices' alone — a quotation, an order or a challan is not a sale, and a
-    // cancelled invoice was never one.
+    // cancelled invoice was never one: the one rule (InvoiceSummary.isInvoiceMade, BC-1311) the assistant's cards read too.
+    // Each total is the paper's (InvoiceMath through observeInvoicesFrom, BC-1310).
     val thisMonth by remember(monthStart) { dao.observeInvoicesFrom(monthStart) }.collectAsState(emptyList())
-    val monthMoney = thisMonth.filter { it.kind == com.innovation313.roshankhata.data.DocKind.INVOICE && it.status != com.innovation313.roshankhata.data.DocStatus.CANCELLED }.sumOf { it.grandTotal }
+    val monthMoney = thisMonth.filter { it.isInvoiceMade() }.sumOf { it.grandTotal }
     val shown = invoices
     val invoiceListState = androidx.compose.foundation.lazy.rememberLazyListState()
     LaunchedEffect(invoiceListState, invoices.size, kind) {
@@ -784,7 +785,8 @@ fun InvoicesPane(
                                 // recorded is not the same as nothing paid (Invoice.receivedAmount).
                                 full?.receivedAmount?.let { got ->
                                     Text(word(W.invoice_received_line, Format.money(got)), color = c.iOwe, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                                    val due = open.grandTotal - got
+                                    // The paper's balance (InvoiceMath: total less received, rounded once; BC-1310).
+                                    val due = com.innovation313.roshankhata.data.LineMath.round(open.grandTotal - got)
                                     if (Money.isPositive(due)) Text(word(W.invoice_balance_due_line, Format.money(due)), color = c.owedToMe, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                 }
                             }

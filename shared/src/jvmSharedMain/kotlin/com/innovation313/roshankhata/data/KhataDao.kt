@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 @Dao
 interface KhataDao {
@@ -390,6 +391,14 @@ interface KhataDao {
 
     @Query("SELECT name FROM parties WHERE id = :id")
     suspend fun getPartyName(id: Long): String?
+
+    /**
+     * A party's name only while he is not in the Recycle Bin (BC-1270, 15 Dec 2026, batch F2): the figures that name a customer by his id
+     * (the points cards) never name one the owner has binned, as every other customer figure asks his bin flag (BC-981). [getPartyName]
+     * stays for the records that must name him whatever (the Audit screen).
+     */
+    @Query("SELECT name FROM parties WHERE id = :id AND isDeleted = 0")
+    suspend fun livePartyName(id: Long): String?
 
     /**
      * What a binned party is worth, and how much of it there is.
@@ -2023,132 +2032,62 @@ interface KhataDao {
     @Query("SELECT * FROM invoice_items WHERE invoiceId = :invoiceId AND isDeleted = 0 ORDER BY id ASC")
     suspend fun invoiceItems(invoiceId: Long): List<InvoiceItem>
 
-    @Query(
-        """
-        SELECT i.id, i.invoiceNumber, i.customerName, i.invoiceDate, i.kind, i.status,
-               (SELECT COUNT(*) FROM invoice_items li
-                WHERE li.invoiceId = i.id AND li.isDeleted = 0) AS itemCount,
-               (
-                 (CASE WHEN i.discountAmount IS NOT NULL THEN
-                    MAX(0, (SELECT COALESCE(SUM(li.quantity * li.rate), 0) FROM invoice_items li
-                            WHERE li.invoiceId = i.id AND li.isDeleted = 0) - MAX(0, i.discountAmount))
-                  ELSE
-                    (SELECT COALESCE(SUM(li.quantity * li.rate), 0) FROM invoice_items li
-                     WHERE li.invoiceId = i.id AND li.isDeleted = 0)
-                    * (1 - COALESCE(i.discountPercent, 0) / 100.0)
-                  END)
-                 * (1 + COALESCE(i.taxPercent, 0) / 100.0)
-                 + COALESCE(i.additionalChargeAmount, 0)
-               ) AS grandTotal
-        FROM invoices i
-        WHERE i.isDeleted = 0
-        ORDER BY i.invoiceDate DESC
-        """
-    )
-    fun observeInvoices(): Flow<List<InvoiceSummary>>
+    // ---- The documents' lists (BC-1310, 15 Dec 2026, batch F2). A document's total is worked by ONE rule, InvoiceMath.totals over its live
+    // lines, the editor's and the PDF's own arithmetic: the four lists below read each document with its lines (InvoiceWithLines) and make
+    // the row from them (InvoiceWithLines.summary). Before, each list worked the total in SQL by a second copy of the rule that never rounded,
+    // so 84.25 with 18% tax was 99.41 on the list and 99.42 on paper. The lines include binned ones (a relation cannot be filtered);
+    // summary() keeps the live ones, as invoiceItems does.
+
+    /** Every live document, newest first, each with its lines: the last-invoice card's read. */
+    @Transaction
+    @Query("SELECT * FROM invoices WHERE isDeleted = 0 ORDER BY invoiceDate DESC, id DESC")
+    fun observeInvoicesWithLines(): Flow<List<InvoiceWithLines>>
+
+    /** [observeInvoicesWithLines] as list rows, each total by [InvoiceMath] (BC-1310). */
+    fun observeInvoices(): Flow<List<InvoiceSummary>> = observeInvoicesWithLines().map { rows -> rows.map { it.summary() } }
 
     /**
-     * The newest [limit] invoices for the list screens (23 Oct 2026, the
-     * review): the window grows as the owner scrolls ([ListWindow]). Each
-     * invoice's lines are summed once (the gross) and the total is the same
-     * arithmetic as [observeInvoices]; PerfReviewTest holds the two equal.
+     * The newest [limit] documents for the list screens (23 Oct 2026, the review): the window grows as the owner scrolls ([ListWindow]),
+     * each with its lines; the rows are [observeInvoices]'s, so PerfReviewTest holds the two equal.
      */
-    @Query(
-        """
-        SELECT s.id, s.invoiceNumber, s.customerName, s.invoiceDate, s.itemCount, s.kind, s.status,
-               (
-                 (CASE WHEN s.discountAmount IS NOT NULL THEN
-                    MAX(0, s.gross - MAX(0, s.discountAmount))
-                  ELSE
-                    s.gross * (1 - COALESCE(s.discountPercent, 0) / 100.0)
-                  END)
-                 * (1 + COALESCE(s.taxPercent, 0) / 100.0)
-                 + COALESCE(s.additionalChargeAmount, 0)
-               ) AS grandTotal
-        FROM (
-          SELECT i.id, i.invoiceNumber, i.customerName, i.invoiceDate, i.kind, i.status,
-                 i.discountAmount, i.discountPercent, i.taxPercent, i.additionalChargeAmount,
-                 (SELECT COUNT(*) FROM invoice_items li
-                  WHERE li.invoiceId = i.id AND li.isDeleted = 0) AS itemCount,
-                 (SELECT COALESCE(SUM(li.quantity * li.rate), 0) FROM invoice_items li
-                  WHERE li.invoiceId = i.id AND li.isDeleted = 0) AS gross
-          FROM invoices i
-          WHERE i.isDeleted = 0
-          ORDER BY i.invoiceDate DESC, i.id DESC
-          LIMIT :limit
-        ) s
-        ORDER BY s.invoiceDate DESC, s.id DESC
-        """
-    )
-    fun observeInvoicePage(limit: Int): Flow<List<InvoiceSummary>>
+    @Transaction
+    @Query("SELECT * FROM invoices WHERE isDeleted = 0 ORDER BY invoiceDate DESC, id DESC LIMIT :limit")
+    fun observeInvoicePageWithLines(limit: Int): Flow<List<InvoiceWithLines>>
+
+    /** [observeInvoicePageWithLines] as list rows (BC-1310: the total by [InvoiceMath]). */
+    fun observeInvoicePage(limit: Int): Flow<List<InvoiceSummary>> = observeInvoicePageWithLines(limit).map { rows -> rows.map { it.summary() } }
 
     /**
-     * [observeInvoicePage] for one [kind] of document (schema 40, the Documents
-     * page's kind pills), or every kind when [kind] is null — the same rows and
-     * the same arithmetic, so the two lists never disagree.
+     * [observeInvoicePage] for one [kind] of document (schema 40, the Documents page's kind pills), or every kind when [kind] is null — the
+     * same rows and the same total, so the two lists never disagree.
      */
+    @Transaction
     @Query(
-        """
-        SELECT s.id, s.invoiceNumber, s.customerName, s.invoiceDate, s.itemCount, s.kind, s.status,
-               (
-                 (CASE WHEN s.discountAmount IS NOT NULL THEN
-                    MAX(0, s.gross - MAX(0, s.discountAmount))
-                  ELSE
-                    s.gross * (1 - COALESCE(s.discountPercent, 0) / 100.0)
-                  END)
-                 * (1 + COALESCE(s.taxPercent, 0) / 100.0)
-                 + COALESCE(s.additionalChargeAmount, 0)
-               ) AS grandTotal
-        FROM (
-          SELECT i.id, i.invoiceNumber, i.customerName, i.invoiceDate, i.kind, i.status,
-                 i.discountAmount, i.discountPercent, i.taxPercent, i.additionalChargeAmount,
-                 (SELECT COUNT(*) FROM invoice_items li
-                  WHERE li.invoiceId = i.id AND li.isDeleted = 0) AS itemCount,
-                 (SELECT COALESCE(SUM(li.quantity * li.rate), 0) FROM invoice_items li
-                  WHERE li.invoiceId = i.id AND li.isDeleted = 0) AS gross
-          FROM invoices i
-          WHERE i.isDeleted = 0 AND (:kind IS NULL OR i.kind = :kind)
-          ORDER BY i.invoiceDate DESC, i.id DESC
-          LIMIT :limit
-        ) s
-        ORDER BY s.invoiceDate DESC, s.id DESC
-        """
+        "SELECT * FROM invoices WHERE isDeleted = 0 AND (:kind IS NULL OR kind = :kind) " +
+            "ORDER BY invoiceDate DESC, id DESC LIMIT :limit"
     )
-    fun observeDocPage(kind: String?, limit: Int): Flow<List<InvoiceSummary>>
+    fun observeDocPageWithLines(kind: String?, limit: Int): Flow<List<InvoiceWithLines>>
 
-    /** How many live documents of [kind] the book has (every kind when null) — the Documents page's "All · N". */
-    @Query("SELECT COUNT(*) FROM invoices WHERE isDeleted = 0 AND (:kind IS NULL OR kind = :kind)")
+    /** [observeDocPageWithLines] as list rows (BC-1310: the total by [InvoiceMath]). Both platforms' Documents lists read this. */
+    fun observeDocPage(kind: String?, limit: Int): Flow<List<InvoiceSummary>> =
+        observeDocPageWithLines(kind, limit).map { rows -> rows.map { it.summary() } }
+
+    /**
+     * How many live documents of [kind] the book has (every kind when null) — the Documents page's "All · N" and the assistant's
+     * "all N invoices". A cancelled document is counted nowhere a count is shown (BC-1311, 15 Dec 2026, batch F2): it was never a sale.
+     * The list itself still shows it, marked cancelled.
+     */
+    @Query("SELECT COUNT(*) FROM invoices WHERE isDeleted = 0 AND status <> 'CANCELLED' AND (:kind IS NULL OR kind = :kind)")
     fun observeDocCount(kind: String?): Flow<Int>
 
-    /** Every invoice dated on or after [from], summed the same way — this month's figure on Windows. */
-    @Query(
-        """
-        SELECT s.id, s.invoiceNumber, s.customerName, s.invoiceDate, s.itemCount, s.kind, s.status,
-               (
-                 (CASE WHEN s.discountAmount IS NOT NULL THEN
-                    MAX(0, s.gross - MAX(0, s.discountAmount))
-                  ELSE
-                    s.gross * (1 - COALESCE(s.discountPercent, 0) / 100.0)
-                  END)
-                 * (1 + COALESCE(s.taxPercent, 0) / 100.0)
-                 + COALESCE(s.additionalChargeAmount, 0)
-               ) AS grandTotal
-        FROM (
-          SELECT i.id, i.invoiceNumber, i.customerName, i.invoiceDate, i.kind, i.status,
-                 i.discountAmount, i.discountPercent, i.taxPercent, i.additionalChargeAmount,
-                 (SELECT COUNT(*) FROM invoice_items li
-                  WHERE li.invoiceId = i.id AND li.isDeleted = 0) AS itemCount,
-                 (SELECT COALESCE(SUM(li.quantity * li.rate), 0) FROM invoice_items li
-                  WHERE li.invoiceId = i.id AND li.isDeleted = 0) AS gross
-          FROM invoices i
-          WHERE i.isDeleted = 0
-            AND i.invoiceDate >= :from
-          ORDER BY i.invoiceDate DESC, i.id DESC
-        ) s
-        ORDER BY s.invoiceDate DESC, s.id DESC
-        """
-    )
-    fun observeInvoicesFrom(from: Long): Flow<List<InvoiceSummary>>
+    /** Every document dated on or after [from], each with its lines — this month's figure on Windows. */
+    @Transaction
+    @Query("SELECT * FROM invoices WHERE isDeleted = 0 AND invoiceDate >= :from ORDER BY invoiceDate DESC, id DESC")
+    fun observeInvoicesFromWithLines(from: Long): Flow<List<InvoiceWithLines>>
+
+    /** [observeInvoicesFromWithLines] as list rows (BC-1310: the total by [InvoiceMath]); this month's money keeps [InvoiceSummary.isInvoiceMade] only. */
+    fun observeInvoicesFrom(from: Long): Flow<List<InvoiceSummary>> =
+        observeInvoicesFromWithLines(from).map { rows -> rows.map { it.summary() } }
 
     @Query("SELECT COUNT(*) FROM invoices WHERE isDeleted = 0")
     fun observeInvoiceCount(): Flow<Int>
@@ -4323,6 +4262,25 @@ interface KhataDao {
     )
     suspend fun voidedReturnsBetween(from: Long, to: Long, limit: Int): List<VoidedDoc>
 
+    /**
+     * How many tickets were voided over a span and what they came to, counted in SQL with no row limit (BC-1313, 15 Dec 2026, batch F2): the
+     * voided card read the newest 200 and counted those, so a long span was told short. The same rows as [voidedSalesBetween].
+     */
+    @Query(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(s.grandTotal), 0) AS worth FROM sales s WHERE s.isDeleted = 0 AND s.status = 'void' " +
+            "AND (s.partyId IS NULL OR s.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1)) " +
+            "AND COALESCE(s.voidedAt, s.timestamp) >= :from AND COALESCE(s.voidedAt, s.timestamp) < :to"
+    )
+    suspend fun voidedSalesCount(from: Long, to: Long): DocCount
+
+    /** [voidedSalesCount] for returns: the same rows as [voidedReturnsBetween], counted with no row limit (BC-1313). */
+    @Query(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(r.total), 0) AS worth FROM sale_returns r WHERE r.isDeleted = 0 AND r.status = 'void' " +
+            "AND (r.partyId IS NULL OR r.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1)) " +
+            "AND COALESCE(r.voidedAt, r.timestamp) >= :from AND COALESCE(r.voidedAt, r.timestamp) < :to"
+    )
+    suspend fun voidedReturnsCount(from: Long, to: Long): DocCount
+
     /** Finished returns over a span with the reason, the way the refund was made and who took it. */
     @Query(
         """
@@ -4335,17 +4293,49 @@ interface KhataDao {
     )
     suspend fun returnsWhyBetween(from: Long, to: Long, limit: Int): List<ReturnWhy>
 
-    /** The lines of the finished returns of a span: what came back. */
+    /**
+     * The finished returns of a span counted by the reason as it was typed, with no row limit (BC-1313, 15 Dec 2026, batch F2): the reasons card
+     * read the newest 500 returns and counted those, and said nothing of the rest. The same rows as [returnsWhyBetween]; the spellings are joined
+     * by [ReturnTallies.reasons].
+     */
     @Query(
         """
-        SELECT i.itemName AS itemName, i.quantity AS quantity, i.unit AS unit, i.rate AS rate
+        SELECT r.reason AS reason, COUNT(*) AS n, COALESCE(SUM(r.total), 0) AS worth, MAX(r.timestamp) AS newestAt, MAX(r.id) AS newestId
+        FROM sale_returns r WHERE r.isDeleted = 0 AND r.status = 'done' AND r.timestamp >= :from AND r.timestamp < :to
+          AND (r.partyId IS NULL OR r.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
+        GROUP BY r.reason
+        """
+    )
+    suspend fun returnReasonsBetween(from: Long, to: Long): List<ReasonCount>
+
+    /** The finished returns of a span counted by the way the money went back, with no row limit (BC-1313): the ways card. */
+    @Query(
+        """
+        SELECT r.refundMethod AS refundMethod, COUNT(*) AS n, COALESCE(SUM(r.total), 0) AS worth, COALESCE(SUM(r.refundAmount), 0) AS refunded
+        FROM sale_returns r WHERE r.isDeleted = 0 AND r.status = 'done' AND r.timestamp >= :from AND r.timestamp < :to
+          AND (r.partyId IS NULL OR r.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
+        GROUP BY r.refundMethod
+        """
+    )
+    suspend fun returnWaysBetween(from: Long, to: Long): List<WayCount>
+
+    /**
+     * The lines of the finished returns of a span: what came back, each with its return and that return's own total (BC-1312, 15 Dec 2026, batch
+     * F2: the goods card prices the lines so that a return's lines add to its total, [ReturnTallies.goods]). Newest return first, its lines in
+     * their order, so a read cut at [limit] (the card then says the span is too long) cuts between returns.
+     */
+    @Query(
+        """
+        SELECT i.returnId AS returnId, i.id AS lineId, i.lineNo AS lineNo, i.itemName AS itemName, i.quantity AS quantity, i.unit AS unit,
+               i.rate AS rate, r.total AS returnTotal
         FROM sale_return_items i JOIN sale_returns r ON r.id = i.returnId
         WHERE i.isDeleted = 0 AND r.isDeleted = 0 AND r.status = 'done' AND r.timestamp >= :from AND r.timestamp < :to
           AND (r.partyId IS NULL OR r.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
+        ORDER BY r.timestamp DESC, r.id DESC, i.lineNo, i.id
         LIMIT :limit
         """
     )
-    suspend fun returnedGoodsBetween(from: Long, to: Long, limit: Int): List<ReturnedGoods>
+    suspend fun returnedGoodsBetween(from: Long, to: Long, limit: Int): List<ReturnGoodsLine>
 
     /** The stock's own corrections over a span, newest first (a count, damage, expiry, theft, other, a transfer). */
     @Query("SELECT * FROM stock_adjustments WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to ORDER BY timestamp DESC, id DESC LIMIT :limit")
@@ -4355,13 +4345,34 @@ interface KhataDao {
      * Loyalty points written over a span, one signed figure a row, and whether a RETURN wrote it (BC-1271, 15 Dec 2026, batch F1): a return's rows
      * bear its own number as their note and its ticket's id ([postReturn]), so a return of the same ticket with that number marks them. Without the
      * mark, the points a return took back read as points spent, and the points it gave back as points earned. No schema change.
+     *
+     * Batch F2 (15 Dec 2026): whether a VOID wrote it (BC-1321): voiding a ticket whose points were already spent writes a positive row with no
+     * ticket id and the voided ticket's number as its note, so the customer's balance does not go below nought ([voidSale]); it was told as points
+     * earned. And a customer in the Recycle Bin is in no row (BC-1270): his rows (only from live sync or a merge) were in the figure and he was named.
      */
     @Query(
         "SELECT partyId AS partyId, points AS points, " +
-            "EXISTS (SELECT 1 FROM sale_returns r WHERE r.saleId = loyalty.saleId AND r.returnNumber = loyalty.note) AS byReturn " +
-            "FROM loyalty WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to LIMIT :limit"
+            "EXISTS (SELECT 1 FROM sale_returns r WHERE r.saleId = loyalty.saleId AND r.returnNumber = loyalty.note) AS byReturn, " +
+            "(loyalty.saleId IS NULL AND loyalty.points > 0 AND EXISTS (SELECT 1 FROM sales s WHERE s.saleNumber = loyalty.note " +
+            "AND s.status = 'void' AND s.partyId = loyalty.partyId)) AS byVoid " +
+            "FROM loyalty WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to " +
+            "AND partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1) LIMIT :limit"
     )
     suspend fun pointMovesBetween(from: Long, to: Long, limit: Int): List<PointMove>
+
+    /**
+     * One customer's loyalty rows over a span, every one of them (BC-1320, 15 Dec 2026, batch F2): the one-customer card read at most 5,000 rows of
+     * the whole shop in no order and then kept his, so in a big book his earned and spent could be short or nought. Told by kind as
+     * [pointMovesBetween] tells them.
+     */
+    @Query(
+        "SELECT partyId AS partyId, points AS points, " +
+            "EXISTS (SELECT 1 FROM sale_returns r WHERE r.saleId = loyalty.saleId AND r.returnNumber = loyalty.note) AS byReturn, " +
+            "(loyalty.saleId IS NULL AND loyalty.points > 0 AND EXISTS (SELECT 1 FROM sales s WHERE s.saleNumber = loyalty.note " +
+            "AND s.status = 'void' AND s.partyId = loyalty.partyId)) AS byVoid " +
+            "FROM loyalty WHERE isDeleted = 0 AND partyId = :partyId AND timestamp >= :from AND timestamp < :to"
+    )
+    suspend fun pointMovesOfPartyBetween(partyId: Long, from: Long, to: Long): List<PointMove>
 
     /** The round-off the finished tickets of a span carried (down is negative), as the day report's tickets add up. */
     @Query("SELECT COALESCE(SUM(roundOff), 0) FROM sales WHERE isDeleted = 0 AND status = 'done' AND timestamp >= :from AND timestamp < :to " +
