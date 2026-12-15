@@ -1394,15 +1394,10 @@ object HudhudSheet {
                     settle(a.mood)
                     return@launch
                 }
-                // The guide (BC-1170): its own line only, in the voice's words; nothing of a card is asked again.
-                if (frame.speak == HudhudReply.Speak.LEAD_ONLY) {
-                    val lead = HudhudReply.speech(frame, null, HudhudBook.say(plan.words))
-                    if (lead == null) { notSaying(); settle(a.mood); return@launch }
-                    speakNow(a, lead, plan)
-                    return@launch
-                }
                 val ask = a.ask
-                val card = if (sameWords(plan) || ask == null || a.spoken != null) a else try {
+                // The guide (BC-1170, the plan's lead only): nothing of a card is said, so none is asked again in the voice's language.
+                val leadOnly = frame.speak == HudhudReply.Speak.LEAD_ONLY
+                val card = if (leadOnly || sameWords(plan) || ask == null || a.spoken != null) a else try {
                     withContext(Dispatchers.IO) { HudhudBook.answer(plan.words, dao, ask, parties.await()) }
                 } catch (e: CancellationException) {
                     throw e
@@ -1412,20 +1407,21 @@ object HudhudSheet {
                 if (closed || last !== a) { notSaying(); return@launch }
                 val hidden = BalancePrivacy.isHidden(ctx)
                 // Only what the plan says of the card (BRIEF: the figure; CALM: the first line); the secrets filter is the speech's own.
-                val speech = card?.let { HudhudBook.speech(plan.words, HudhudBook.spokenPart(it, frame), hidden) }
+                val said = card?.let { HudhudBook.speech(plan.words, HudhudBook.spokenPart(it, frame), hidden) }
                 when {
                     plan.fallback -> fallbackNote(plan)
-                    speech == null && a.money && hidden -> note(R.string.hudhud_quiet)
-                    speech?.leftOutMoney == true -> note(R.string.hudhud_quiet)
+                    said == null && a.money && hidden && !leadOnly -> note(R.string.hudhud_quiet)
+                    said?.leftOutMoney == true -> note(R.string.hudhud_quiet)
                 }
-                // The plan's lead and tail around it, in the voice's words; with nothing of the card to say, nothing is said.
-                val text = HudhudReply.speech(frame, speech?.text, HudhudBook.say(plan.words))
-                if (text == null) {
+                // The plan's lead and tail around it, in the voice's words; with nothing of the card to say, nothing is said (the
+                // guide says its lead alone).
+                val speech = HudhudReply.speech(frame, said?.text, HudhudBook.say(plan.words))?.let { HudhudBook.Speech(it, said?.leftOutMoney == true) }
+                if (speech == null) {
                     notSaying()
                     settle(a.mood)
                     return@launch
                 }
-                speakNow(a, text, plan)
+                speakNow(a, speech.text, plan)
             }
         }
 

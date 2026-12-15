@@ -122,7 +122,7 @@ class HudhudReplyScenarioTest {
 
     @Test fun `what is said under a plan, and the chips`() {
         val card = AnswerCard(AnswerCard.Mood.CALM, label = "Danish", figure = "Rs 1,200", lines = listOf("a", "b"),
-            rows = listOf(AnswerCard.Row(1L, "r", "Rs 1", null)), secrets = listOf("0300 0000017"))
+            rows = listOf(AnswerCard.Row(1L, "r", "Rs 1", null)), secrets = listOf("0300 0000007"))
         fun frame(s: HudhudReply.Speak) = HudhudReply.Frame(HudhudReply.Plan.PLAIN, speak = s)
         assertTrue(HudhudReply.spoken(card, frame(HudhudReply.Speak.FULL)) === card)
         assertEquals(emptyList<String>(), HudhudReply.spoken(card, frame(HudhudReply.Speak.FIGURE))!!.lines)

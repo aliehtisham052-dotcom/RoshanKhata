@@ -261,6 +261,6 @@ object HudhudReplyScenarios {
         }
 
         /** An invented number (lesson 80). */
-        const val PHONE = "0300 0000017"
+        const val PHONE = "0300 0000007"
     }
 }

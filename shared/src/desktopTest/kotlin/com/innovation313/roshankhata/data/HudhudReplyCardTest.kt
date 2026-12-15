@@ -63,7 +63,7 @@ class HudhudReplyCardTest {
         val base = DesktopDatabase.open(dir.resolve("reply.db")).also { db = it }
         val dao = base.ledgerDao()
         val people = listOf("Danish", "Tahir", "Kamran", "Faisal", "Saleem Raza", "Saleem Butt").mapIndexed { i, n ->
-            val id = dao.insertParty(Party(name = n, phone = "0300 00001" + (10 + i), createdAt = now - 90 * DAY))
+            val id = dao.insertParty(Party(name = n, phone = "0300 000000" + (i + 1), createdAt = now - 90 * DAY))
             // A sale on credit twenty days ago and a payment today: a balance, a last payment and today's money in.
             dao.insertEntryWithItems(LedgerEntry(partyId = id, amount = 1_000.0 + 100 * i, isGiven = true, entryNumber = "", timestamp = now - 20 * DAY), emptyList())
             dao.insertEntryWithItems(
