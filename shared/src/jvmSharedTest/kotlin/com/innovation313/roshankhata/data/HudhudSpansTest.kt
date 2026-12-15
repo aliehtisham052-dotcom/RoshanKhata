@@ -259,7 +259,8 @@ class HudhudSpansTest {
     }
 
     @Test fun `rows are never listed for a longer span, only a day, a week or a month at a time`() {
-        assertEquals(Ask.SpanLimit(shortWindows.map { Ask.Cashbook(it) }, long = false), read("cashbook this year"))
+        // The cashbook over a year is its three sums, no rows (the owner's D15-06, 15 Dec 2026).
+        assertEquals(Ask.Cashbook(Window.THIS_YEAR), read("cashbook this year"))
         // "Money in" is the payments received (the rules' reading; the retrained sense is 0.50 against 0.46 for the cashbook and no longer turns it): told with the spans he has either way.
         assertEquals(Ask.SpanLimit(shortWindows.map { Ask.Collected(it) }, long = false), read("money in this year"))
         assertEquals(Ask.SpanLimit(shortWindows.map { Ask.Count(Thing.INVOICES, it) }, long = false), read("how many invoices this year"))
@@ -271,7 +272,7 @@ class HudhudSpansTest {
         val inner = if (a is Ask.Guessed) a.ask else a
         val w = when (inner) {
             is Ask.Collected -> inner.window
-            is Ask.Cashbook -> inner.window
+            // The cashbook over a long span lists no rows (D15-06): its card adds up the money in, out and net.
             is Ask.Returns -> inner.window
             is Ask.Deliveries -> inner.window
             is Ask.Activity -> inner.window
@@ -300,7 +301,7 @@ class HudhudSpansTest {
     @Test fun `keepWithinReach holds every ask to the spans its reader can give`() {
         // rows: a longer span becomes the offer of the short ones
         val rows = listOf<(Window) -> Ask>(
-            { Ask.Collected(it) }, { Ask.Cashbook(it) }, { Ask.Returns(it) }, { Ask.Deliveries(it) }, { Ask.Activity(it) },
+            { Ask.Collected(it) }, { Ask.Returns(it) }, { Ask.Deliveries(it) }, { Ask.Activity(it) },
             { Ask.Count(Thing.ENTRIES, it) }, { Ask.Count(Thing.INVOICES, it) }, { Ask.Count(Thing.BILLS, it) },
             { Ask.Count(Thing.TICKETS, it) }, { Ask.Count(Thing.CALCULATIONS, it) }, { Ask.Count(Thing.APP_OPENS, it) }
         )
@@ -314,6 +315,7 @@ class HudhudSpansTest {
         for (w in Window.values()) {
             assertEquals(Ask.Period(Measure.SALES, w), Hudhud.keepWithinReach(Ask.Period(Measure.SALES, w)))
             assertEquals(Ask.Period(Measure.PROFIT, w), Hudhud.keepWithinReach(Ask.Period(Measure.PROFIT, w)))
+            assertEquals(Ask.Cashbook(w), Hudhud.keepWithinReach(Ask.Cashbook(w)))
             assertEquals(Ask.Moved(listOf(2L), w, true), Hudhud.keepWithinReach(Ask.Moved(listOf(2L), w, true)))
             assertEquals(Ask.TopGoods(w), Hudhud.keepWithinReach(Ask.TopGoods(w)))
             assertEquals(Ask.Goods(listOf(100L), GoodsFacet.SOLD, w), Hudhud.keepWithinReach(Ask.Goods(listOf(100L), GoodsFacet.SOLD, w)))
@@ -381,7 +383,7 @@ class HudhudSpansTest {
         try {
             assertFalse(HudhudSense.ready)
             assertEquals(salesLimit, read("sales last 3 months"))
-            assertEquals(Ask.SpanLimit(shortWindows.map { Ask.Cashbook(it) }, long = false), read("cashbook this year"))
+            assertEquals(Ask.Cashbook(Window.THIS_YEAR), read("cashbook this year"))
             assertEquals(Ask.Period(Measure.SALES, Window.THIS_YEAR), read("sales this year"))
         } finally {
             HudhudSense.use(HudhudModelTest.shippedModel())
@@ -451,7 +453,7 @@ class HudhudSpansTest {
             assertEquals(q, if (w == Window.ALL_TIME) customers else Ask.Now(customers),
                 read(q, f.lang, before = Ask.Count(Thing.CUSTOMERS, Window.THIS_MONTH)))
             val cash = read(q, f.lang, before = Ask.Cashbook(Window.TODAY))
-            assertEquals(q, if (w.isLong) Ask.SpanLimit(shortWindows.map { Ask.Cashbook(it) }, long = false) else Ask.Cashbook(w), cash)
+            assertEquals(q, Ask.Cashbook(w), cash)
         }
     }
 

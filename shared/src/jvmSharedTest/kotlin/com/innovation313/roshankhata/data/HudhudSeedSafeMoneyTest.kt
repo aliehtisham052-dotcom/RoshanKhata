@@ -72,7 +72,13 @@ class HudhudSeedSafeMoneyTest {
             Triple("ur", "سپلائر پے ایبل کتنا ہے", "SUPP"), Triple("fa", "چقدر باید بگیرم", "CUST"),
             Triple("ur-Latn", "Ali Raza ne dhai hazaar diye", "GOT"), Triple("ur-Latn", "Ali Raza ne paanch sau diye", "GOT"),
             Triple("ur-Latn", "mera kitna paisa bahar phansa hua hai", "CUST"), Triple("ur", "میرا کتنا پیسہ باہر پھنسا ہوا ہے", "CUST"),
-            Triple("hi", "मेरा कितना पैसा बाहर फंसा हुआ है", "CUST")
+            Triple("hi", "मेरा कितना पैसा बाहर फंसा हुआ है", "CUST"),
+            // BC-1134 (15 Dec 2026): a man's return or recovery said as a noun after his "ki" is money got, in Urdu letters too.
+            Triple("ur", "علی رضا کی 500 کی واپسی", "GOT"), Triple("ur", "بشیر احمد کی 700 کی واپسیاں", "GOT"),
+            Triple("ur", "علی رضا کی 500 کی وصولی", "GOT"), Triple("ur-Latn", "Ali Raza ki 500 ki wapsi", "GOT"),
+            Triple("ur-Latn", "Bashir Ahmad ki 700 ki wasooli", "GOT"),
+            // BC-1150 (15 Dec 2026): the money held up outside, never the low stock (review_d:770 and its class).
+            Triple("en", "how much money is stuck", "CUST"), Triple("en", "how much of my money is held up outside", "CUST")
         )) out += Item(l, s, null, e, "classes")
         for (f in listOf("review_d", "review_o")) {
             val lines = javaClass.getResourceAsStream("/hudhud/$f.tsv")?.bufferedReader(Charsets.UTF_8)?.readLines().orEmpty()

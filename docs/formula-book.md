@@ -771,13 +771,13 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Confidence: VERIFIED 14 Dec 2026 (figure test)
 
 ### F77 Cashbook over a span (Hudhud): money in, money out, net
-- Function: `data/KhataDao.kt::cashbookRowsBetween`, `data/AnswerFacts.kt::cashbook`
+- Function: `data/KhataDao.kt::cashbookRowsBetween`, `data/AnswerFacts.kt::cashbook`, `data/DaySpans.kt::cashbookTotalOver`, `data/KhataDao.kt::cashIncomeOnce`, `data/KhataDao.kt::cashExpenseOnce`
 - Reads: cashbook(amount,isIncome,category,note,timestamp,createdBy,paymentRef,isDeleted)
-- Window: [from,to) on timestamp; today when no span is said; a day, a week or a month only (a span of months or more is not added up: the card offers the shorter spans)
+- Window: [from,to) on timestamp; today when no span is said; a day, a week or a month with its rows; six months, a year or the whole book as the three sums only, no rows (D15-06, 15 Dec 2026: [from,to) sums of F26; the whole book is F19's own sums, rows dated ahead included)
 - Left out: binned rows only: every way of paying and every category, the counter's own Sale and Return rows included; the picture (WITHHELD)
 - Rounding: none; plain sums, net = in - out
 - Gate: REPORTS
-- Shown on: Hudhud cashbook card (AnswerFacts.kt cashbook); Cashbook screen: app CashbookActivity.kt, desktop CashbookPane.kt (the screen's three figures are the whole book's, which Hudhud does not say)
+- Shown on: Hudhud cashbook card (AnswerFacts.kt cashbook); Cashbook screen: app CashbookActivity.kt, desktop CashbookPane.kt (the screen's three figures are the whole book's, which Hudhud now says over the whole book, D15-06)
 - Confidence: VERIFIED 14 Dec 2026 (figure test)
 
 ### F78 A closed day's count: counted, expected, difference, opening, cash in and out

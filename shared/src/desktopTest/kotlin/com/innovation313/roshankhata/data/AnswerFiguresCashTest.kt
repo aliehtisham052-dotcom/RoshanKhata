@@ -81,8 +81,23 @@ class AnswerFiguresCashTest : AnswerFigureBase() {
         assertEquals(allOut, dao.observeCashExpense().first(), 0.0001)
         assertEquals(allIn, dao.cashIncomeOnce(), 0.0001)
         assertEquals(allOut, dao.cashExpenseOnce(), 0.0001)
-        // Hudhud gives the cashbook over a day, a week or a month only: a span of months or more is never added up on a card
-        // (Hudhud.keepWithinReach offers the shorter spans), so the screen's whole-book figures are checked on its own queries above.
+        // D15-06 (15 Dec 2026): over a year or the whole book the card adds up the money in, out and net and lists no rows; the whole
+        // book's figures are the screen's own (F19, rows dated ahead included), a year's are its [from, to) rows (F26).
+        fun yearEdge(offset: Int): Long = java.util.Calendar.getInstance().apply {
+            timeInMillis = dayStart
+            set(java.util.Calendar.DAY_OF_YEAR, 1)
+            add(java.util.Calendar.YEAR, offset)
+        }.timeInMillis
+        val year = ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.THIS_YEAR))
+        assertEquals("money in, this year", moneyIn(yearEdge(0), yearEdge(1)), lineNum(year, 1), 0.0001)
+        assertEquals("money out, this year", moneyOut(yearEdge(0), yearEdge(1)), lineNum(year, 2), 0.0001)
+        assertEquals("net, this year", less(moneyIn(yearEdge(0), yearEdge(1)), moneyOut(yearEdge(0), yearEdge(1))), num(year.figure), 0.0001)
+        assertTrue("no rows over a year", year.rows.isEmpty())
+        val whole = ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.ALL_TIME))
+        assertEquals("money in, whole book", allIn, lineNum(whole, 1), 0.0001)
+        assertEquals("money out, whole book", allOut, lineNum(whole, 2), 0.0001)
+        assertEquals("net, whole book", less(allIn, allOut), num(whole.figure), 0.0001)
+        assertTrue("no rows over the whole book", whole.rows.isEmpty())
         // No row is in two spans: today's and yesterday's rows together are the two days' rows.
         val twoDays = lineNum(ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.TODAY)), 1) + lineNum(ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.YESTERDAY)), 1)
         assertEquals(dao.cashbookTotalOver(true, dayStart - day, dayEnd), twoDays, 0.0001)
@@ -101,6 +116,7 @@ class AnswerFiguresCashTest : AnswerFigureBase() {
     fun aCashbookWithNoRowInTheSpanGivesNoFigure() = blocking {
         val dao = book("cash-empty")
         assertNull(ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.TODAY)).figure)
+        assertNull("an empty book over the whole book (D15-06)", ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.ALL_TIME)).figure)
         dao.insertCashEntry(CashEntry(amount = 125.25, isIncome = true, category = "Sale", timestamp = dayStart - 1))
         assertNull("yesterday's row is not today's", ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.TODAY)).figure)
         assertEquals(125.25, num(ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.YESTERDAY)).figure), 0.0001)
