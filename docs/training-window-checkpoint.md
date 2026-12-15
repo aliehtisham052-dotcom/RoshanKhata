@@ -83,8 +83,6 @@ Checks on the final file (outputs in build/tw/):
 O1 list for the owner: docs/training-window-o1-list.md (21 lines, Roman Urdu).
 Native check still needed (D17, not native-verified): sd (163 "bachiyo" for net profit, 170/179 verb forms, 283, 290 "gunjaish", 378/379 "badlayo/meti", the nafo/kamai rows); bn HC-14 (khata vs boi, "halchal"); ar Egyptian HC-14 (76 "an-natiga", 82, 85, 92, 96, 100, 104) and HC-17 330; ar Gulf HC-10 (mixes Kuwaiti shinu, Emirati shu, Saudi wesh/aish; 248 "tawseelat" may read as outgoing deliveries); ar HC-09 208 "wasl" (receipt vs arrived); fa colloquial HC-16 (311, 313, 314, 320) and HC-09 "fish zadim", "qabz"; id lowest risk (189 "hasil bersih").
 Next: owner answers O1 (label), O3 (owner-dev leak check), O2 (G0 tag); then step 5 merge/label and step 6 cycle 1.
-<<<<<<< HEAD
-=======
 
 ## CHECKPOINT 5 (15 Dec 2026 ~08:50, integrator)
 - Owner said yes (15 Dec, tapped) to O1 label=owner, O2 G0 tag, O3 owner-dev leak check.
@@ -146,4 +144,3 @@ What is kept: additions-w1.tsv (committed) and probe P untouched (unlearnt) for 
 Recommendation for a later window (owner decision, not this window): first fix BC-1150 and the review-set measure (score review rows against the churn
 of the base bank under the other ensembles, decided BEFORE any data), then re-run cycle 1's file unchanged.
 Not done: W3, harness, baseline, sweep and dialogue on the candidate (moot). /tmp/wt-cand removed. Next: integrator reports to the owner; no --apply.
->>>>>>> 8c34dfe6 (WIP: training window steps 6-8: cycle 1 NO-SHIP analysis)

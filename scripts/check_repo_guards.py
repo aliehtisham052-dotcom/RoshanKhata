@@ -204,6 +204,28 @@ def windows_cancel_asks_first(root=ROOT):
     return faults
 
 
+# BC-1210 (15 Dec 2026): a merge left conflict markers in a tracked document (docs/training-window-checkpoint.md) and
+# nothing caught it. No tracked text file may hold a line that starts with a conflict marker.
+CONFLICT = re.compile(r"^(<{7}|>{7}) |^={7}$")
+
+
+def no_conflict_markers(root=ROOT):
+    faults = []
+    out = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True).stdout.split()
+    for rel in out:
+        p = root / rel
+        if p.suffix not in (".kt", ".kts", ".md", ".tsv", ".txt", ".py", ".sh", ".yml", ".xml", ".json", ".csv"):
+            continue
+        try:
+            lines = p.read_text(encoding="utf-8").splitlines()
+        except (UnicodeDecodeError, FileNotFoundError):
+            continue
+        for i, l in enumerate(lines):
+            if CONFLICT.match(l):
+                faults.append("%s:%d a merge conflict marker is left in the file" % (rel, i + 1))
+    return faults
+
+
 # BC-306 (25 Nov 2026): grouping or matching the whole book for duplicates is work in proportion to the book; on a
 # screen's thread it stalls the window (an ANR on the phone). The whole-book calls run inside a withContext on a
 # background dispatcher (an enclosing block, braces matched); matchExisting (per keystroke) is replaced by DuplicateDetector.Index.
@@ -374,13 +396,13 @@ def main():
               + payment_voice_asks_off_main() + day_ends_by_the_calendar()
               + zero_tests_by_the_money_contract()
               + robolectric_jars_cached()
-              + no_real_shop_names())
+              + no_real_shop_names() + no_conflict_markers())
     for f in faults:
         print("FAIL " + f)
     if faults:
         sys.exit(1)
     print("repo guards: release jobs hold no secrets, nothing ignored is tracked, every CSV read is decoded, "
-          "no bitmap a view was given is recycled, every left margin names its side, every test name is a JVM name, the Gradle cache is on except for the Play bundle, every Windows Cancel asks first, the duplicate scan and the payment-voice screen's system questions run off the main thread, every day ends by the calendar, every zero test asks the money contract, Robolectric's jars are cached, no real shop name is written")
+          "no bitmap a view was given is recycled, every left margin names its side, every test name is a JVM name, the Gradle cache is on except for the Play bundle, every Windows Cancel asks first, the duplicate scan and the payment-voice screen's system questions run off the main thread, every day ends by the calendar, every zero test asks the money contract, Robolectric's jars are cached, no real shop name is written, no merge conflict marker is left")
 
 
 if __name__ == "__main__":
