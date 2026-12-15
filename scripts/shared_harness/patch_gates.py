@@ -2,6 +2,7 @@
 """A MEASUREMENT copy of Hudhud.kt whose certainty gates can be set per meaning (calibration, plan Marhala 3, 25 Nov 2026).
 
     python3 -I scripts/shared_harness/patch_gates.py <Hudhud.kt> <out/Hudhud.kt>
+    python3 -I scripts/shared_harness/patch_gates.py --check     (CI: the repository's decide still has the expected gates)
 
 Reads Hudhud.kt and writes a copy (into the build folder, never over the repository's file) in which every comparison of the
 sense's certainty `p` inside `decide` — `p >= SENSE_FIRM_TURN`, `SENSE_OVERRULE`, `SENSE_CERTAIN`, `SENSE_SURE`, `SENSE_MAYBE`,
@@ -17,7 +18,9 @@ import re
 import sys
 from pathlib import Path
 
-EXPECTED = {"FIRM_TURN": 1, "OVERRULE": 3, "CERTAIN": 2, "SURE": 3, "MAYBE": 4, "REFINE": 1, "HALF": 1}  # 15, at c870984
+# 16, read at engine batch D (15 Dec 2026): the fifth MAYBE is BC-1260's side-free reading (a cash total with no side, no debt and
+# nobody, which the rules read nothing of, takes the sense's best side-free meaning only when p clears SENSE_MAYBE). BC-1340.
+EXPECTED = {"FIRM_TURN": 1, "OVERRULE": 3, "CERTAIN": 2, "SURE": 3, "MAYBE": 5, "REFINE": 1, "HALF": 1}
 START = "    private fun decide("
 END = "    /** Whether the sense's best meaning has a runner-up"
 CMP = re.compile(r"\bp >= (SENSE_FIRM_TURN|SENSE_OVERRULE|SENSE_CERTAIN|SENSE_SURE|SENSE_MAYBE|refine|0\.5)\b")
@@ -48,6 +51,11 @@ def patch(text):
 
 
 def main(argv):
+    if argv == ["--check"]:
+        src = Path(__file__).resolve().parents[2] / "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt"
+        _, seen = patch(src.read_text(encoding="utf-8"))
+        print(f"patch_gates: decide has the {sum(seen.values())} expected certainty gates (BC-1340)")
+        return 0
     if len(argv) != 2:
         print(__doc__)
         return 2
