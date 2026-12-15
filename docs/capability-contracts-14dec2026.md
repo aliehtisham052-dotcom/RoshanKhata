@@ -1,6 +1,6 @@
-# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D and, in batch B4, F, G, H added the same day)
+# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D and, in batch B4, F, G, H added the same day; batch B5, domain C, 15 Dec 2026)
 
-Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F78; F70-F78 were written in batch B4) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 688 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
+Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F86; F70-F78 were written in batch B4, F79-F86 in batch B5) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 696 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
 
 ## How a row is mapped and scored
 
@@ -17,25 +17,25 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 |---|---|---|---|---|---|---|---|---|
 | A customer/supplier | 81 | 16 | 42 | 23 | 6 | 55 | 7 | 13 |
 | B sales/counter | 59 | 6 | 47 | 6 | 4 | 31 | 3 | 21 |
-| C purchases | 55 | 1 | 46 | 8 | 0 | 32 | 0 | 23 |
+| C purchases | 63 | 9 | 46 | 8 | 9 | 43 | 0 | 11 |
 | D product/stock/expiry | 70 | 12 | 41 | 17 | 5 | 48 | 4 | 13 |
 | E returns | 35 | 1 | 33 | 1 | 0 | 17 | 1 | 17 |
-| F cashbook/day book | 41 | 12 | 23 | 6 | 9 | 24 | 1 | 7 |
+| F cashbook/day book | 41 | 12 | 23 | 6 | 9 | 25 | 0 | 7 |
 | G cheques | 23 | 4 | 16 | 3 | 4 | 15 | 0 | 4 |
 | H instalments | 27 | 4 | 20 | 3 | 4 | 18 | 0 | 5 |
 | I staff/shifts | 39 | 1 | 33 | 5 | 0 | 24 | 1 | 14 |
 | J loyalty/schemes | 32 | 1 | 29 | 2 | 0 | 21 | 0 | 11 |
 | K invoices | 39 | 2 | 30 | 7 | 0 | 26 | 2 | 11 |
-| L reports/insights | 27 | 8 | 0 | 19 | 0 | 21 | 6 | 0 |
+| L reports/insights | 27 | 8 | 0 | 19 | 0 | 22 | 5 | 0 |
 | M settings/multi-business | 46 | 0 | 26 | 20 | 0 | 37 | 5 | 4 |
 | N backup/sync | 24 | 0 | 10 | 14 | 0 | 13 | 3 | 8 |
 | O deleted/audit | 18 | 0 | 10 | 8 | 0 | 13 | 0 | 5 |
 | P zakat | 7 | 4 | 0 | 3 | 0 | 7 | 0 | 0 |
 | Q trade-wise | 6 | 1 | 0 | 5 | 0 | 6 | 0 | 0 |
 | UNMAPPED unmapped | 59 | 5 | 14 | 40 | 0 | 40 | 13 | 6 |
-| Total | 688 | 78 | 420 | 190 | 32 | 448 | 46 | 162 |
+| Total | 696 | 86 | 420 | 190 | 41 | 461 | 44 | 150 |
 
-32 rows are VERIFIED (5B figure tests, 14 Dec 2026, below: 15 in domains A, B, D and 17 in batch B4's F, G, H); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the first 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
+41 rows are VERIFIED (5B figure tests, below: 15 in domains A, B, D and 17 in batch B4's F, G, H on 14 Dec 2026; 9 in batch B5's C on 15 Dec 2026); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the first 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
 
 ## WITHHELD columns per domain (never answerable)
 
@@ -58,7 +58,7 @@ Checked against `tables_columns` of the first 69 formulas (explicit column lists
 - H instalments: had no formula on the first read; batch B4 wrote F73 to F76 from the schema and the Plans screen (below). Before that no formula named `payment_plans` or `installments`. The only mentions are the word "plans" in the prose of F49 and F62 (cash-flow outlook, homed in L).
 - N backup/sync: confirmed, no formula. Nothing in the book touches `book_seals`, backup or sync.
 - O deleted records/audit: confirmed, no formula. Nothing touches `audit_log` or `dismissed_duplicates`. ("isDeleted" appears in F01, F04, F19 only as a filter, which is not a figure about deleted records.)
-- C purchases: corrected. C has one formula homed in it, F22 "Bills and staff paid in cash" (`supplier_bills` paid cash). Nine more formulas read `bill_items` at table level (F10, F11, F14, F31, F53, F54, F56, F59, F60) but are homed in L and D. No formula reads `purchase_orders` or `purchase_order_items` by name (F34, reorder quantity, mentions "open purchase orders" in prose only). There is no figure for what the shop owes a supplier, bills outstanding or purchase totals.
+- C purchases: corrected. C has one formula homed in it, F22 "Bills and staff paid in cash" (`supplier_bills` paid cash). Nine more formulas read `bill_items` at table level (F10, F11, F14, F31, F53, F54, F56, F59, F60) but are homed in L and D. No formula reads `purchase_orders` or `purchase_order_items` by name (F34, reorder quantity, mentions "open purchase orders" in prose only). There is no figure for what the shop owes a supplier, bills outstanding or purchase totals. (Batch B5, 15 Dec 2026, wrote them: F79 to F86, below.)
 
 Other domains with a single formula: E (F46), I (F48), J (F47), Q (F64). G had only F58 until batch B4 added F70 to F72.
 
@@ -143,3 +143,17 @@ Gate H6: none of these may answer until it is built with its own figure test and
    A cash bill is paid when it was written (the drawer's day, F22); a bank bill's payment is its paired khata "I gave" (counted once, in the first sum); goods sent back are not a payment (the `NOT EXISTS` on the entry's goods).
 4. Goods sent back to suppliers over a span: no query (the debit note is drawn one entry at a time). Contract: `suspend fun supplierReturnsBetween(from: Long, to: Long): List<SupplierReturn>` = the khata "I gave" rows of live suppliers in `[from, to)` that carry goods (`EXISTS (SELECT 1 FROM entry_items ei WHERE ei.entryId = t.id)`), with their lines; the figure is the entries' amounts (what the supplier's khata was lowered by), never the lines re-priced.
 5. What is still owed on each bill: no stored field (a bill keeps no balance; D14). Contract: one pure function `BillOwed.allocate(bills: List<BillSummary>, owed: Map<Long, Double>): Map<Long, Double>` (bill id to what is left on it), laying each supplier's debt on his credit bills newest first as `CashFlow.items` does, so the bell, the Bills screen and Hudhud's card can read one rule once the owner chooses it.
+
+### Figure tests, counts and faults (batch B5)
+
+One more desktopTest file on `AnswerFigureBase`: `AnswerFiguresPurchaseTest` (7 tests). It writes an invented book by the DAO calls the screens make (a credit bill part paid in cash and part sent back, a cash bill, a bank bill with an unpriced line, a bill on the last millisecond of last month, an old bill paid in full, a binned supplier's cash and credit bills, a bill binned by itself, two suppliers named alike, a supplier owed only from his opening balance, an order received once) and compares each card's number with the test's own arithmetic and with the screen's rows (the Bills screen's `observeBills`, its row status and "You owe", the register's lines, the drawer's `otherOut`, the day book's bills paid). Room test, so CI's `:shared:desktopTest` is its first run (listed in `desktop_tests_excluded.txt`); where it was written it was type-checked against the real sources with stub Room annotations (no error in it). The rule tests (`BinnedPartyFiguresRuleTest`, two more tests; `BillOwedTest`, five) are plain Kotlin and ran here: 16 OK, after failing first on the unfixed code.
+
+VERIFIED now: C: F22, F79, F80, F81, F82, F83, F84, F85, F86. Counts (rows, VERIFIED) before and after: C 55, 0 to 63, 9 (NOT_AVAILABLE 23 to 11: the field rows now carry the formulas that name their columns; they keep their own rule, PARTIAL). Two capability rows elsewhere moved INFERRED to PARTIAL because a new formula names their file (one in F, the day book; one in L, the register). Total 688 rows, 32 VERIFIED to 696 rows, 41 VERIFIED.
+
+Faults found and fixed in this batch (each a wrong money figure: failing rule test first, then the fix, as BC-1051):
+
+1. BC-1141, FIXED. A binned supplier's bills (binning him never bins them) were in the purchase register (lines and total), the day book's bills paid in cash and the drawer's cash out, while the Bills screen and Hudhud's bill cards left them out. Measured on SQLite with the old and the new queries: Rashid 3,000.30 and Nadeem 2,000.20, Nadeem binned: 5,000.50 before, 3,000.30 after (each of the three); nobody binned: 5,000.50 both ways. `cashBillsBetween`, `billsAndStaffCashBetween`, `purchaseRegister` carry the NULL-safe clause; the rule test now covers every SELECT over `supplier_bills`. Note for the owner: a supplier binned on a day his cash bill was paid now leaves that cash in the drawer's expected figure, as a binned customer's cash payment already did (BC-981).
+2. BC-1142, FIXED. Hudhud's bills card counted every credit bill ever written as unpaid (and due) after the supplier was paid in full; it now reads the Bills screen's rule (`BillOwed`: not paid at once, supplier's balance below nought). Invented: 10,000.50 on credit due yesterday, then paid in full in the khata: "1 bill, due: 1" before, "Every supplier bill is paid." after.
+
+Not changed, written down: D13 (the card's "You owe suppliers" is every supplier, the screen's only those with a bill), D14 (which bill is still unpaid: the screen and the card by the supplier's balance, the bell newest first), F79 (a binned supplier's order is still listed, on the Orders screen and the card alike), F82 (a bill dated ahead of now is left out of the ranking until its day, while the count card's month includes it), F85 (goods sent back are in what was "given" to a supplier, as his page shows them; contract 3 above is the money-only figure).
+

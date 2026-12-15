@@ -27,3 +27,4 @@ BinnedPartyTicketsDesktopTest.kt	Room DAO: CI only
 AnswerFiguresCashTest.kt	Room DAO: CI only
 AnswerFiguresChequeTest.kt	Room DAO: CI only
 AnswerFiguresPlanTest.kt	Room DAO: CI only
+AnswerFiguresPurchaseTest.kt	Room DAO: CI only

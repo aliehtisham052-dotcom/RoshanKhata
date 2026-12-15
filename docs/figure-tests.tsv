@@ -31,3 +31,12 @@ F73	AnswerFiguresPlanTest#aCustomersPlanSaysWhatIsPaidAndWhatIsLeft	KhataDao.obs
 F74	AnswerFiguresPlanTest#theOpenPlansAreCountedOnceWithWhatIsLeftAndThoseDue; aBookWithNoOpenPlanGivesNoFigure	KhataDao.openPlansOnce, AnswerFacts.plans and LedgerAlerts.dueCounts read
 F75	AnswerFiguresPlanTest#anInstalmentIsOneKhataPaymentAndThePlanClosesWhenPaidUp	KhataDao.recordPlanPayment read
 F76	AnswerFiguresPlanTest#thePlansCompletedAreCountedByTheDayTheyClosed	AnswerRecordFacts.plansClosed read
+F22	AnswerFiguresPurchaseTest#aCashBillLeavesTheDrawerOnceAndABinnedSuppliersDoesNot	KhataDao.billsAndStaffCashBetween, cashBillsBetween, DayCloseMath.drawerByTheBooks (otherOut) and DayBook.rows read; BC-1141's clause
+F79	AnswerFiguresPurchaseTest#anOrderIsNoBillUntilReceivedAndIsReceivedOnce	KhataDao.observeOrders, orderWithLines, saveOrder and AnswerFacts.lastOrder read; the Orders screen in OrdersScreen.kt and desktop OrdersPane.kt
+F80	AnswerFiguresPurchaseTest#anOrderIsNoBillUntilReceivedAndIsReceivedOnce	KhataDao.receiveOrder and insertSupplierBill read
+F81	AnswerFiguresPurchaseTest#theBillsOfASpanAreCountedOnceByTheirOwnDay; thePurchaseRegisterTotalsThePricedLinesOfTheLiveSuppliers	KhataDao.observeBills, AnswerFacts.count (Thing.BILLS) and AnswerFacts.deliveries read
+F82	AnswerFiguresPurchaseTest#theTopSuppliersAreTheirOwnBillsOfTheSpan	AnswerFacts.topSuppliers, rankDays and HudhudRanks.suppliers read
+F83	AnswerFiguresPurchaseTest#whatIsOwedAndTheUnpaidBillsAreTheSuppliersBalances	KhataDao.liveBalance, partiesWithBalanceOnce, PartyTotals.of, AnswerFacts.bills and the Bills screen's renderStats (both platforms) read
+F84	AnswerFiguresPurchaseTest#whatIsOwedAndTheUnpaidBillsAreTheSuppliersBalances	AnswerFacts.bills, BillOwed and the Bills screen's row status (ui/BillAdapter.kt, desktop RecordsPanes.kt BillState) read; BC-1142
+F85	AnswerFiguresPurchaseTest#whatWasPaidToASupplierIsHisOwnKhataRowsOfTheSpan	AnswerBook.movedOver, LedgerLines.of, KhataDao.ledgerPointsOf, insertSupplierBill (paidBy, onBillDay) and deleteSupplierBill read
+F86	AnswerFiguresPurchaseTest#thePurchaseRegisterTotalsThePricedLinesOfTheLiveSuppliers	KhataDao.purchaseRegister, PurchaseRegisterRow.lineAmount, RegisterPane.kt and data/RegisterReport.kt read; BC-1141's clause
