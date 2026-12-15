@@ -1764,11 +1764,13 @@ object VoiceEntry {
         if (words.any { it in TO_ME_WORDS }) return false
         val english = words.indexOfFirst { it == "returned" || it == "refunded" }
         if (english >= 0) {
-            val doer = words.getOrNull(english - 1)
+            // A word said in front ("ok returned 500 to Kamran", BC-1204) is nobody: the verb stands first, as it would without it.
+            val first = english == 0 || besideInFront(words, english - 1)
+            val doer = if (first) null else words.getOrNull(english - 1)
             if (words.getOrNull(english + 1)?.let { it in TO_US } == true) return false
             if (doer != null && doer in SHOP_SELF) return true
             if (doer != null && doerWord(doer) && doer !in TO_HIM_WORDS) return false
-            if (english == 0 && words.getOrNull(1)?.let { it !in TO_US } == true) return true
+            if (first && words.getOrNull(english + 1)?.let { it !in TO_US } == true) return true
         }
         if (words.any { it in THEY_DID } || words.any { it in BN_HE_DID } || words.any { it in BN_HE_TOOK }) return taking
         val ne = words.indexOfFirst { it in NE }
@@ -2039,7 +2041,7 @@ object VoiceEntry {
         val indonesian = words[v] in INDONESIAN_DOER_FIRST
         while (d >= 0 && (words[d] in ADVERBS || words[d] in TIME_WORDS ||
                 (indonesian && (words[d].all { it.isDigit() || it == '.' || it == ',' } || words[d] in INDONESIAN_SUM_WORDS)))) d--
-        return d >= 0 && doerWord(words[d])
+        return d >= 0 && doerAt(words, d)
     }
 
     /** Only paying: a sum before "kasih" or "terima" may be the owner's own shorthand ("Kamran 500 terima": received from him). */
@@ -2058,24 +2060,32 @@ object VoiceEntry {
         if (v < 0 || words.any { it in ROMAN_CASE }) return false
         var d = v - 1
         while (d >= 0 && (words[d] in ADVERBS || words[d] in TIME_WORDS)) d--
-        if (d < 0 || !doerWord(words[d]) || words[d] in NOT_A_SENDER || words[d].any { it.isDigit() }) return false
+        if (d < 0 || !doerAt(words, d) || words[d] in NOT_A_SENDER || words[d].any { it.isDigit() }) return false
         return (v + 1 until words.size).none { k -> words[k] == "to" && words.getOrNull(k + 1) !in TO_THE_SHOP }
     }
 
     private fun doerWord(w: String): Boolean =
-        w in THIRD_PERSON || (w !in SHOP_SELF && w !in NOT_A_DOER && w !in NO_DOER && w !in SAID_BESIDE && !isNoise(w))
+        w in THIRD_PERSON || (w !in SHOP_SELF && w !in NOT_A_DOER && w !in NO_DOER && !isNoise(w))
+
+    /** [doerWord] for the word at [d]: never a word of the sentence's leading run of [SAID_BESIDE] words (BC-1204). */
+    private fun doerAt(words: List<String>, d: Int): Boolean = doerWord(words[d]) && !besideInFront(words, d)
+
+    /** Whether the word at [d] and every word before it are [SAID_BESIDE] words: said in front of the sentence, nobody (BC-1204). */
+    private fun besideInFront(words: List<String>, d: Int): Boolean = (0..d).all { words[it] in SAID_BESIDE }
 
     /**
      * Words said in front of a sentence that are nobody (Batch C, 15 Dec 2026, BC-1204, money): an answer, a laugh, a hurry, a thanks, a
      * friend's calling. "ok gave Kamran Ali 500", "right, gave Faisal 700", "haha paid Nadeem 5000" took the word for the man who gave
-     * and drafted the OTHER side ("I got 500"); "ok received 200 from Bilal" drafted "I gave". A name the owner says is never one of these.
+     * and drafted the OTHER side ("I got 500"); "ok received 200 from Bilal" drafted "I gave". Only in the sentence's leading run
+     * ([besideInFront]): after a name they may be his ("Kamran bhai sent 500" is Kamran's, so the honorifics bhai, ji, sir, sahab are not
+     * here at all). A name the owner says is never one of these.
      */
     private val SAID_BESIDE = setOf(
         "ok", "okay", "okk", "okey", "k", "right", "alright", "allright", "yes", "yeah", "yep", "yup", "sure", "well", "oh", "ohh", "hmm", "hm",
-        "um", "umm", "uh", "ah", "aha", "wow", "haan", "han", "haa", "ji", "jee", "acha", "achha", "accha", "theek", "thik", "sahi", "hello",
+        "um", "umm", "uh", "ah", "aha", "wow", "haan", "han", "haa", "acha", "achha", "accha", "theek", "thik", "sahi", "hello",
         "hi", "hey", "salam", "haha", "hahaha", "hehe", "lol", "lmao", "jaldi", "quick", "quickly", "asap", "hurry", "foran", "thanks",
         "thank", "thx", "shukriya", "shukria", "meherbani", "mehrbani", "cheers", "yaar", "yar", "bro", "buddy", "mate", "dude", "pal",
-        "oye", "oy", "abe", "abey", "bhai", "sir", "boss", "hudhud", "wkwk", "oke", "nah"
+        "oye", "oy", "abe", "abey", "hudhud", "wkwk", "oke", "nah"
     )
 
     /** The one-word verbs of [GAVE] and [GOT]. */
