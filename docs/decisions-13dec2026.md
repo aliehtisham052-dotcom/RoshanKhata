@@ -174,3 +174,23 @@ either); a restore leaves it as it is (P155-6's "keep the device's list"), and e
 gate as a parameter; the card after a yes says when the list could not be written, is full, or the words already stand for
 another customer (BC-976, three strings in nine languages). Still open: P155-2, P155-3 (a phone measurement of the quick gate),
 P155-5, P155-6, and the computer's backup of the list.
+
+## Owner decisions, 15 Dec 2026 (~09:32): "what Claude professionally recommends, I agree to"
+
+The owner accepted every pending recommendation as written in the reports of 14-15 Dec. Recorded here as decisions; each is built
+in its own commit with its test. Items that touch the chatbot engine (Hudhud*.kt, Voice*.kt, the knowledge atoms) wait until the
+training window closes, because the engine is frozen while a retrain is measured.
+
+| ID | Decision | When |
+|---|---|---|
+| D15-01 | Plan bar (BC-1052): the payment-plan progress bar rounds, never truncates (29 of 100 shows 29%) | now |
+| D15-02 | Plans due (F74): the chatbot counts a plan as due only when something is left to pay, as the bell does | now |
+| D15-03 | Supplier bills still unpaid (D14): one rule on the Bills screen, the chatbot card and the bell: what a supplier owes is laid on his newest bills first; an older bill already covered is not unpaid or due | now |
+| D15-04 | Binned supplier and the drawer: kept as built (BC-1141), consistent with binned customers (BC-981) | done |
+| D15-05 | "How much did I pay X" (F85) keeps goods sent back, as the supplier's page; a money-only figure only if asked later | done |
+| D15-06 | Cashbook over long spans: the chatbot may give the whole book's money in / out / net | after window |
+| D15-07 | Money by bank or online (cashbook.paymentMethod): a card for it in a later 5B batch | after window |
+| D15-08 | Alias: "fasal" (and the trade's crop words) is refused as a customer's alias | after window |
+| D15-09 | Knowledge cards: apply the review's wording for K104, K502, K601 (add Sales Tax Act 1990 s.7(1)), K703, K803; K803's cash/credit price example removed until a qualified Hanafi scholar answers; scholar flags stay on K504, K701, K702, K703, K803 | after window |
+| D15-10 | Training data label: label=owner for the 21 class-to-kind statements (docs/training-window-o1-list.md) | done |
+| D15-11 | G0 rollback tag hudhud-g0-30nov2026 on a1b10657: made in the checkout; pushing it was refused by the session's network policy (HTTP 403), so the owner pushes it from his own computer if he wants it on GitHub | done (local) |
