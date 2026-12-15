@@ -212,8 +212,9 @@ shipped recipe, 15 seeds, prune 200, under 20 other ensembles 1000..20000; rows 
 | review_d | 1 (7), 2 (8), 3 (2), 4 (2), 5 (1) | 2.10 | 5 | 6 of 20 ensembles; rows 8 (x3), 433 (x2), 478 (x2), 885 (x1) | 0 |
 | review_o | 0 (1), 1 (2), 2 (4), 3 (4), 4 (7), 5 (2) | 3.00 | 5 | 7 of 20 ensembles; rows 39 (x6), 151 (x2) | 0 |
 
-Single seeds 313..327 (unpruned, one shuffle each): reported in the checkpoint only, NOT used for the bound: the shipped model and every
-candidate are 15-seed ensembles, so a single seed measures a noisier model than the one that ships.
+Single seeds 313..327 (unpruned, one shuffle each), NOT used for the bound: review_d lost 5..15 (mean 9.7), review_o 8..17 (mean 11.5), a
+money-reading loss in 15 of 15, wrong side 0. The shipped model and every candidate are 15-seed ensembles, so a single seed measures a much
+noisier model than the one that ships. Ensemble 313 learnt again equals sense.bin byte for byte (the base is today's bank learnt the shipped way).
 
 Two facts follow. (1) W4's "at most 2 lost" is below the median churn of review_o (3) and is passed by only 15 of 20 re-learnings of the
 UNCHANGED bank for review_d and 7 of 20 for review_o. (2) W4's "any lost row that becomes a money reading = NO-SHIP" is ALSO inside the noise:
