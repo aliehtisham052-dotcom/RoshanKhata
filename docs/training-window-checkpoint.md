@@ -167,3 +167,62 @@ Leak and gate results (`python3 -I scripts/hudhud_cycle.py ...`, all at the SHA 
 Rows rewritten in new frames after a leak or gate hit: 49 of the 386 new rows (18 + 23 + 1 + 1 + 6 hits across passes, no row edited towards a protected row; matched sentences never opened). Most hits fell on the simplest frames ("today's sales how much", "who are you"): the simple frames of this domain are already in the measured sets, so the new variety sits in longer and colloquial frames.
 Native read needed (D17, not native-verified): sd (all 109 rows; the nafo / faido / bachat rows, "ادھار" spelling variants, "مال وڪڻيوسين", HC-03 party_limit frames, the kamai rows above); ar Egyptian cells HC-14 (date_time, today_summary, activity) and HC-05 / HC-17 rows that use Egyptian "امتى / ميعاد" next to formal ones; ar Gulf HC-10 (mixed Kuwaiti / Emirati / Saudi words); ar HC-06 collected dialect mix (Levantine "شو قبضنا", "قديش"); bn HC-14 (loan words "সামারি", "ওভারঅল" in Bengali script); fa colloquial HC-16 / HC-11 (spoken forms "منو", "ذخیره کردی", "داره ... میشه"); id lowest risk (abbreviations "brp", "yg", "hr", "udh").
 Next: Opus data review of w2 (labels, decisive-word share, the sd kamai decision), then cycle 2 under `--review-rule w2` with the owner-dev folder when available.
+
+## CHECKPOINT W2-2 (15 Dec 2026, Opus data review of additions w2, branch `tw2-data`, reviewed at `be077f7f`)
+
+Reviewer: Opus. Read: plan (D15-14 Window 2 rules, part 4 glosses), CHECKPOINT 3 and W2-1, the 386 new rows of the file, bank rows (training data) of the
+target and neighbour kinds, and `AnswerFacts.returns` for what the returns answer shows. NOT read: probe P, held-out / owner / review rows, owner-dev,
+sealed folder (tools print counts and file:line only). The 381 window-1 rows were not reviewed again.
+File after review: `scripts/experiments/class_bank/additions-w2.tsv` = `build/tw2/additions.tsv`, SHA-256
+`4904d447d6b524f2f66cf29409230fef18dba1ca5ba1d30f5f32f3a0bf009426` (both copies identical). 765 rows (381 w1 + 384 new), 765 distinct, no digits,
+`{NAME}` only in HC-03 (36) and HC-17 (27). By language: ar 248, fa 192, id 190, sd 107, bn 28.
+
+Dropped 2 (integrator's decision on the Sindhi conflict): the two sd sales rows with "kamayosin" (w2 lines 547 sales_period, 551 sales_today, both the
+w1 profit rows moved in W2-1). The file now holds no kamai / kamayosin row; the "wikro" rows carry the sales meaning. Not replaced (no new sentence, so
+no new leak risk). Cell counts after: HC-08 sd sales_period 9 -> 8, sd sales_today 6 -> 5; every other cell unchanged (positive cells 20, the six
+cells 30; neighbour cells 8; ar today_summary 28).
+Registered: **BC-1250** (OPEN FAULT, NONE / NONE) for the shipped bank's sd "earned" rows labelled profit (`shared/hudhud/sd.tsv:196,198,199`,
+`shared/hudhud/more/sd.tsv:290,298`) against review_d's gold, which reads that frame as sales; to be decided with the owner and a native Sindhi
+reader, not fixed here. `scripts/check_bug_classes.py`: register OK (900 classes).
+
+Rows rewritten: 61 distinct of the 386 new (kind and class unchanged on each; numbers are w2 lines at `be077f7f`):
+- 5 money side / direction (the most serious):
+  - 615 ar, 631 id: goods WE returned to the supplier were labelled returns_today, but that answer lists counter-sale returns by customers with
+    their refunds (`AnswerFacts.returns`: countedReturnsBetween, refundAmount, walk-in name): opposite direction. Rewritten as customer returns.
+  - 416 fa "pul dar-avardim" (= earned money): the HC-08 lesson, reads as profit/takings, not collected. Now customers paid from their credit.
+  - 656 sd "deno aahe" can read as what WE still owe {NAME}; 712 ar "shkthar baqi 'ala sadad" reads as the amount still owed (party_balance).
+- 22 wrong or ambiguous kind:
+  - entries_today exists as its own kind: 482 ar "what was recorded in the book today", 756 / 757 / 759 sd "what was written / show all today's
+    entries / what was entered" read as entries, not activity (edits and deletes). Rewritten with edit / delete / log words.
+  - 406 ar, 454 id "how many customers bought this month" is not count_customers (customers in the book); 765 sd asked how MANY customers paid (count),
+    not the amount collected.
+  - 511 fa "what things did we sell today" leans to items sold, not the sales total; 521 id "catat" (= record) is an entry command, not a question.
+  - 469 ar "today's work" (could be the day's business) and 480 ar "barnamig" (also = the app, an activity cue) in today_summary.
+  - 582 ar "shkthar wasl bai'" reads as "how far did sales reach" (sales_period); now an explicit count of receipt slips.
+  - 613 ar "tawseelat" (outgoing deliveries, the CHECKPOINT 3 note), 614 ar Levantine "shu" in a Gulf cell plus "orders", 623 id "pesanan ... masuk"
+    (customer orders): rewritten as goods from the supplier.
+  - 669 ar "fatura ... wasalat" (deliveries cue), 677 ar "invoices we bought" (window 1 lesson 302): rewritten as purchase invoices recorded / received.
+  - 704 fa "who you are AND what you do" (window 1 lesson 324: what you do = abilities): now who you are only.
+  - 393 ar "raja' lana" (returns cue) -> customers paid their debts; 420 fa "pas dadand" anchored to their debt.
+  - 710, 715 ar: "maw'id" is a party_promise cue in the bank; its share in HC-17 party_when_pays cut from 6 to 4 of 20.
+- 24 template / one-word swap of a bank row or a file row (teaches nothing): 460, 465, 476, 506, 533, 541, 558, 569, 570, 572, 573, 599, 601, 642,
+  658, 660, 681, 708, 711, 713, 716 (same tokens as a bank row, reordered), 719, 730, 750. Two of my own rewrites (558, 631) hit window 1 rows 183 / 269
+  in my second check pass and were rewritten again. Cross-kind minimal pairs (profit vs cashbook, laba vs penjualan) were KEPT: they are the
+  contrast the cells want.
+- 10 language / stiffness: 391 (Gulf "warni" in an Egyptian row), 396 ("hasilat at-tahsil"), 468 ("kam ash-shahr"), 494 bn, 513 fa, 519 id
+  ("harian hari ini"), 576 ar ("sold in a receipt"), 611 ar and 629 id (statements, now questions), 755 sd ("dauran").
+
+Checks on the final file (outputs in build/, git-ignored), all on the first run after the edits:
+- `gate --leak-only` measured sets (`build/tw2r-leak-a`): clean, 0 near-duplicates, 0 REPORT.
+- `gate --leak-only --sealed /tmp/tw-probe/sealed` (`build/tw2r-leak-b`): clean, 0 REPORT.
+- full `gate --additions F --sealed /tmp/tw-probe/sealed` (`build/tw2r-gate`): rc 0, candidate bank 14139 lines (base 13374), held-out identical,
+  hudhud_sets gate clean, 0 REPORT, Claude-input rows 765 of 765 synthetic.
+- ledger `hudhud_claude_input_ledger.py --check --additions F --sealed /tmp/tw-probe/sealed`: OK (reserve, generative NOT CHECKED: none exist).
+- Not run: owner-dev leak check (folder absent, O3), Test A pack (O4), the cycle, any training.
+
+Native read still needed (D17, not native-verified), in addition to W2-1's list: sd rewrites 533, 541, 642 ("ketran rupyan ji"), 656 ("gunjaish"),
+658, 755-759 (ferfar / tarmeem / lag / meti), 765; ar Egyptian 460, 465, 468, 476, 482, 708, 710; ar Gulf 611, 613, 614, 615; ar 712 "ba'd kam
+yom"; fa 416, 506, 511, 704, 750; bn 494.
+
+**Verdict: READY-FOR-CYCLE** (data side). The cycle must still be run with `--review-rule w2`, and W8 still needs the owner-dev leak check (O3)
+and Test A (O4) before any `--apply`. BC-1250 stays open for the owner and a native reader.
