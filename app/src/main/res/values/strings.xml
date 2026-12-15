@@ -1138,7 +1138,7 @@
     <string name="hudhud_kn_k103_def">What you have to get minus what you have to give: where the whole book stands with everyone together. Above nought, more is owed to you than you owe.</string>
     <string name="hudhud_kn_k103_ex">5,000 to get and 3,000 to give: the net balance is 2,000.</string>
     <string name="hudhud_kn_k104_title">Credit concentration</string>
-    <string name="hudhud_kn_k104_def">How much of all the money owed to you is held by the one customer who owes the most: his balance divided by the total to get. A big share means one late payer can hold up much of your cash.</string>
+    <string name="hudhud_kn_k104_def">A big share of what customers owe may sit with one or two customers. This app shows the biggest customer\'s share of all dues, so you see how much depends on him.</string>
     <string name="hudhud_kn_k104_ex">10,000 to get in all, and the biggest customer owes 6,000: the concentration is 60 percent.</string>
     <string name="hudhud_kn_k104_exc">When nobody owes you anything, there is no concentration.</string>
     <string name="hudhud_kn_k201_title">Margin</string>
@@ -1188,7 +1188,7 @@
     <string name="hudhud_kn_k501_def">A credit limit is the most a customer may owe the shop at one time. Set it before giving credit, tell the customer, and do not let his balance pass it. In this app a sale that would take a customer past his limit is asked about first.</string>
     <string name="hudhud_kn_k501_ex">Limit 20,000 and he already owes 18,000: a new credit sale of 5,000 would pass the limit.</string>
     <string name="hudhud_kn_k502_title">Dues by age</string>
-    <string name="hudhud_kn_k502_def">An ageing list sorts what customers owe by how old it is: 0 to 30 days, 31 to 60, 61 to 90 and over 90. The older a debt, the harder it usually is to collect, so the oldest and largest are followed up first. This app\'s Dues by age page counts each payment against the oldest debt first.</string>
+    <string name="hudhud_kn_k502_def">An ageing list sorts what customers owe by how old it is: 0 to 30 days, 31 to 60, 61 to 90 and over 90. The oldest and largest are followed up first. This app\'s own rule: the Dues by age page counts each payment against the oldest debt first.</string>
     <string name="hudhud_kn_k502_ex">Of 10,000 owed, 6,000 is under 30 days old and 4,000 is over 90: the 4,000 needs a call first.</string>
     <string name="hudhud_kn_k503_title">Tone of a payment reminder</string>
     <string name="hudhud_kn_k503_def">Start friendly: the customer may simply have forgotten. Say the amount, what it is for and how to pay. If no payment comes, the next reminder is plainer, then a final notice, each one polite and never threatening, so the customer stays a customer. This app\'s reminders go from gentle to plain to serious.</string>
@@ -1216,7 +1216,7 @@
     <string name="hudhud_kn_k702_ex">You lent 10,000 as Qarz-e-Hasna and expect it back: the page adds 10,000 to the wealth it counts.</string>
     <string name="hudhud_kn_zakat_scholar">Whether, when and how Zakat is due on a particular loan or debt is a question for a qualified Hanafi scholar.</string>
     <string name="hudhud_kn_k703_title">Doubtful debts on the Zakat page</string>
-    <string name="hudhud_kn_k703_def">The app\'s Zakat page counts the money you are sure to get, and by default leaves out money marked as doubtful to recover; you may switch it in if you prefer to count it.</string>
+    <string name="hudhud_kn_k703_def">The app\'s Zakat page counts the money you are sure to get. By default it leaves out money you have marked doubtful, as a design choice of the app; you may switch it in. Whether doubtful money counts is for a qualified Hanafi scholar.</string>
     <string name="hudhud_kn_k703_ex">8,000 to get, of which 2,000 is marked doubtful: the page counts 6,000 unless you switch the doubtful part in.</string>
     <string name="hudhud_kn_k801_title">Packs and units</string>
     <string name="hudhud_kn_k801_def">A pack (a carton, a bag, a box) holds a set number of a smaller unit. Keep one unit for each product and say how many go in a pack, so stock and prices agree whichever way you sell. A price per unit (per kilo, per litre, per piece) lets you compare pack sizes fairly. This app turns packs into the product\'s own unit.</string>
@@ -1225,8 +1225,7 @@
     <string name="hudhud_kn_k802_def">A batch (lot) number names goods made together; the expiry date is the last day they may be sold or used. Write both down when goods come in, so you can sell the soonest-expiring batch first, find who bought a batch, and take expired goods off the shelf.</string>
     <string name="hudhud_kn_k802_ex">Two batches of one product: B-07 expires before B-09, so B-07 is sold first.</string>
     <string name="hudhud_kn_k803_title">Price list</string>
-    <string name="hudhud_kn_k803_def">A price list names each item with its unit and price. Many shops keep two prices: a cash price and a credit (udhaar) price, which is higher because the money comes later. Keep the list dated and up to date, and give the unit with every price.</string>
-    <string name="hudhud_kn_k803_ex">Per bag: cash 3,000, credit 3,200.</string>
+    <string name="hudhud_kn_k803_def">A price list names each item with its unit and price. Some shops keep a cash price and a credit (udhaar) price; whether the two may differ is a question for a qualified Hanafi scholar. Keep the list dated and up to date, and give the unit with every price.</string>
     <string name="hudhud_kn_guidance">General guidance written from the source below; not yet checked by a person.</string>
     <string name="hudhud_kn_verified">Checked by a person against the source below.</string>
     <string name="hudhud_kn_example">Example: %1$s</string>

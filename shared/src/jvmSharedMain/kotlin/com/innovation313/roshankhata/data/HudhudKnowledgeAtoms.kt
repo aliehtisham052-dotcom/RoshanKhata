@@ -35,7 +35,7 @@ internal object HudhudKnowledgeAtoms {
             id = "K104", module = 1, concept = "credit concentration",
             title = W.hudhud_kn_k104_title, definition = W.hudhud_kn_k104_def, example = W.hudhud_kn_k104_ex, exception = W.hudhud_kn_k104_exc,
             formulas = listOf("F65"),
-            sources = listOf("OCC Comptroller's Handbook, Concentrations of Credit, v3.0 (Sep 2026)"),
+            sources = listOf("OCC Comptroller's Handbook, Concentrations of Credit, v3.0 (Sep 2026) (supports the idea only; the share shown is the app's own figure)"),
             tiers = listOf(1), dateRead = "2026-11-26",
             reviewedBy = "pending"
         ),
@@ -155,7 +155,7 @@ internal object HudhudKnowledgeAtoms {
             id = "K502", module = 5, concept = "ageing of dues",
             title = W.hudhud_kn_k502_title, definition = W.hudhud_kn_k502_def, example = W.hudhud_kn_k502_ex, exception = null,
             formulas = listOf("F29"),
-            sources = listOf("Office of the Washington State Auditor, Accounts receivable help: red flags in your aging report (2025)"),
+            sources = listOf("Office of the Washington State Auditor, Accounts receivable help: red flags in your aging report (2025) (supports the 30-day buckets only; paying the oldest first is the app's own rule)"),
             tiers = listOf(2), dateRead = "2026-11-26",
             reviewedBy = "pending"
         ),
@@ -179,8 +179,8 @@ internal object HudhudKnowledgeAtoms {
             id = "K601", module = 6, concept = "sales tax (no rate)",
             title = W.hudhud_kn_k601_title, definition = W.hudhud_kn_k601_def, example = W.hudhud_kn_k601_ex, exception = W.hudhud_kn_tax_verify,
             formulas = emptyList(),
-            sources = listOf("Federal Board of Revenue (FBR), Sales Tax Basics"),
-            tiers = listOf(2), dateRead = "2026-11-26",
+            sources = listOf("Federal Board of Revenue (FBR), Sales Tax Basics", "Sales Tax Act 1990 (updated to 30 Jun 2026), s.7(1), FBR"),
+            tiers = listOf(2, 1), dateRead = "2026-12-15",
             reviewedBy = "pending"
         ),
         KnowledgeAtom(
@@ -241,7 +241,7 @@ internal object HudhudKnowledgeAtoms {
         ),
         KnowledgeAtom(
             id = "K803", module = 8, concept = "price list, cash and credit price",
-            title = W.hudhud_kn_k803_title, definition = W.hudhud_kn_k803_def, example = W.hudhud_kn_k803_ex, exception = null,
+            title = W.hudhud_kn_k803_title, definition = W.hudhud_kn_k803_def, example = null, exception = null,
             formulas = emptyList(),
             sources = listOf("Competition and Markets Authority (GOV.UK), Unit pricing: information for consumers (2015)"),
             tiers = listOf(2), dateRead = "2026-11-26",

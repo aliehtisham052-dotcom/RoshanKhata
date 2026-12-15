@@ -1114,7 +1114,7 @@
     <string name="hudhud_kn_k103_def">Yang harus diterima dikurangi yang harus dibayar: posisi seluruh buku dengan semua orang sekaligus. Di atas nol, piutang Anda lebih besar dari utang Anda.</string>
     <string name="hudhud_kn_k103_ex">Harus diterima 5.000 dan harus dibayar 3.000: saldo bersih 2.000.</string>
     <string name="hudhud_kn_k104_title">Konsentrasi piutang</string>
-    <string name="hudhud_kn_k104_def">Berapa bagian dari semua uang yang harus Anda terima dipegang oleh satu pelanggan dengan utang terbesar: saldonya dibagi total yang harus diterima. Bagian yang besar berarti satu pembayar yang terlambat bisa menahan banyak uang tunai Anda.</string>
+    <string name="hudhud_kn_k104_def">Sebagian besar piutang Anda mungkin ada pada satu atau dua pelanggan. Aplikasi ini menampilkan bagian pelanggan terbesar dari seluruh piutang, agar Anda melihat seberapa besar Anda bergantung padanya.</string>
     <string name="hudhud_kn_k104_ex">Total yang harus diterima 10.000, dan pelanggan terbesar berutang 6.000: konsentrasinya 60 persen.</string>
     <string name="hudhud_kn_k104_exc">Jika tidak ada yang berutang kepada Anda, tidak ada konsentrasi.</string>
     <string name="hudhud_kn_k201_title">Margin</string>
@@ -1164,7 +1164,7 @@
     <string name="hudhud_kn_k501_def">Batas kredit adalah jumlah terbesar yang boleh diutang seorang pelanggan kepada toko pada satu waktu. Tetapkan sebelum memberi kredit, beri tahu pelanggan, dan jangan biarkan saldonya melewatinya. Di aplikasi ini, penjualan yang membuat pelanggan melewati batasnya ditanyakan lebih dulu.</string>
     <string name="hudhud_kn_k501_ex">Batas 20.000 dan ia sudah berutang 18.000: penjualan kredit baru 5.000 akan melewati batas.</string>
     <string name="hudhud_kn_k502_title">Piutang menurut umur</string>
-    <string name="hudhud_kn_k502_def">Daftar umur piutang mengurutkan utang pelanggan menurut lamanya: 0 sampai 30 hari, 31 sampai 60, 61 sampai 90, dan lebih dari 90. Makin lama utang, biasanya makin sulit ditagih, jadi yang paling lama dan paling besar ditindaklanjuti lebih dulu. Halaman piutang menurut umur di aplikasi ini memotong tiap pembayaran dari utang yang paling lama lebih dulu.</string>
+    <string name="hudhud_kn_k502_def">Daftar umur piutang mengurutkan utang pelanggan menurut lamanya: 0 sampai 30 hari, 31 sampai 60, 61 sampai 90, dan lebih dari 90. Yang paling lama dan paling besar ditindaklanjuti lebih dulu. Aturan khusus aplikasi ini: halaman piutang menurut umur memotong tiap pembayaran dari utang yang paling lama lebih dulu.</string>
     <string name="hudhud_kn_k502_ex">Dari piutang 10.000, 6.000 berumur kurang dari 30 hari dan 4.000 lebih dari 90: telepon dulu untuk yang 4.000.</string>
     <string name="hudhud_kn_k503_title">Nada pengingat pembayaran</string>
     <string name="hudhud_kn_k503_def">Mulailah dengan ramah: mungkin pelanggan hanya lupa. Sebutkan jumlahnya, untuk apa, dan cara membayar. Jika pembayaran tidak datang, pengingat berikutnya lebih tegas, lalu pemberitahuan terakhir; masing-masing sopan dan tidak pernah mengancam, agar pelanggan tetap menjadi pelanggan. Pengingat aplikasi ini bergerak dari lembut ke tegas lalu serius.</string>
@@ -1192,7 +1192,7 @@
     <string name="hudhud_kn_k702_ex">Anda meminjamkan 10.000 sebagai qardhul hasan dan mengharapkannya kembali: halaman itu menambahkan 10.000 ke harta yang dihitungnya.</string>
     <string name="hudhud_kn_zakat_scholar">Apakah zakat wajib atas suatu pinjaman atau piutang tertentu, kapan dan bagaimana, adalah pertanyaan untuk ulama Hanafi yang berkompeten.</string>
     <string name="hudhud_kn_k703_title">Piutang ragu-ragu di halaman zakat</string>
-    <string name="hudhud_kn_k703_def">Halaman zakat aplikasi menghitung uang yang pasti Anda terima, dan secara bawaan tidak menghitung uang yang ditandai ragu-ragu tertagih; Anda boleh memasukkannya jika ingin menghitungnya.</string>
+    <string name="hudhud_kn_k703_def">Halaman zakat aplikasi menghitung uang yang pasti Anda terima. Secara bawaan, sebagai pilihan desain aplikasi, uang yang ditandai ragu-ragu tertagih tidak dihitung; Anda boleh memasukkannya. Apakah uang yang ragu-ragu dihitung atau tidak, itu pertanyaan untuk ulama Hanafi yang berkompeten.</string>
     <string name="hudhud_kn_k703_ex">Piutang 8.000, dan 2.000 di antaranya ditandai ragu-ragu: halaman itu menghitung 6.000 kecuali Anda memasukkan bagian yang ragu-ragu.</string>
     <string name="hudhud_kn_k801_title">Kemasan dan satuan</string>
     <string name="hudhud_kn_k801_def">Kemasan (karton, karung, kotak) berisi sejumlah tetap satuan yang lebih kecil. Simpan satu satuan untuk tiap produk dan sebutkan berapa isi satu kemasan, agar stok dan harga cocok dengan cara apa pun Anda menjual. Harga per satuan (per kilo, per liter, per buah) membantu membandingkan ukuran kemasan dengan adil. Aplikasi ini mengubah kemasan ke satuan produk itu sendiri.</string>
@@ -1201,8 +1201,7 @@
     <string name="hudhud_kn_k802_def">Nomor batch (lot) menandai barang yang dibuat bersama; tanggal kedaluwarsa adalah hari terakhir barang boleh dijual atau dipakai. Catat keduanya saat barang datang, agar batch yang paling cepat kedaluwarsa dijual lebih dulu, Anda tahu siapa yang membeli suatu batch, dan barang kedaluwarsa bisa diturunkan dari rak.</string>
     <string name="hudhud_kn_k802_ex">Dua batch dari satu produk: B-07 kedaluwarsa sebelum B-09, jadi B-07 dijual lebih dulu.</string>
     <string name="hudhud_kn_k803_title">Daftar harga</string>
-    <string name="hudhud_kn_k803_def">Daftar harga menyebutkan setiap barang dengan satuan dan harganya. Banyak toko memakai dua harga: harga tunai dan harga kredit, yang lebih tinggi karena uangnya datang belakangan. Beri tanggal pada daftar, perbarui terus, dan sebutkan satuan pada setiap harga.</string>
-    <string name="hudhud_kn_k803_ex">Per karung: tunai 3.000, kredit 3.200.</string>
+    <string name="hudhud_kn_k803_def">Daftar harga menyebutkan setiap barang dengan satuan dan harganya. Sebagian toko memakai harga tunai dan harga kredit yang terpisah; apakah keduanya boleh berbeda adalah pertanyaan untuk ulama Hanafi yang berkompeten. Beri tanggal pada daftar, perbarui terus, dan sebutkan satuan pada setiap harga.</string>
     <string name="hudhud_kn_guidance">Panduan umum yang ditulis dari sumber di bawah; belum diperiksa oleh orang.</string>
     <string name="hudhud_kn_verified">Sudah diperiksa oleh orang terhadap sumber di bawah.</string>
     <string name="hudhud_kn_example">Contoh: %1$s</string>

@@ -1096,7 +1096,7 @@
     <string name="hudhud_kn_k103_def">Kul lena minus kul dena: sab ke saath mila kar poora khata kahan khara hai. Sifar se upar ho to aap ko zyada milna hai, dena kam hai.</string>
     <string name="hudhud_kn_k103_ex">Lena 5,000 aur dena 3,000: khalis balance 2,000.</string>
     <string name="hudhud_kn_k104_title">Udhaar ka ek jagah jama hona</string>
-    <string name="hudhud_kn_k104_def">Aap ki kul lene wali raqam mein se kitna hissa us ek gahak ke paas hai jis par sab se zyada baqaya hai: us ka baqaya taqseem kul lena. Bara hissa ho to ek der se dene wala aap ka bohat sa paisa rok sakta hai.</string>
+    <string name="hudhud_kn_k104_def">Kul lene wali raqam ka ek bara hissa ek ya do gahakon ke paas ho sakta hai. Ye app sab se bare gahak ka hissa kul baqaye mein se dikhati hai, taake aap dekh saken ke kitna kuch us par tika hai.</string>
     <string name="hudhud_kn_k104_ex">Kul lena 10,000, aur sab se bare gahak par 6,000: ye 60 fisad hai.</string>
     <string name="hudhud_kn_k104_exc">Jab kisi ne kuch nahi dena to ye nahi banta.</string>
     <string name="hudhud_kn_k201_title">Margin</string>
@@ -1146,7 +1146,7 @@
     <string name="hudhud_kn_k501_def">Credit limit wo zyada se zyada raqam hai jo ek customer ek waqt mein dukaan ki dene wala ho sakta hai. Udhaar dene se pehle ise rakhein, customer ko batayein, aur us ka baqaya is se aage na jane dein. Is app mein jo sale customer ko us ki limit se aage le jaye, us se pehle poocha jata hai.</string>
     <string name="hudhud_kn_k501_ex">Limit 20,000 aur wo pehle hi 18,000 ka dene wala hai: 5,000 ki nayi udhaar sale limit se aage chali jayegi.</string>
     <string name="hudhud_kn_k502_title">Udhaar umar ke hisaab se</string>
-    <string name="hudhud_kn_k502_def">Ageing list customers ka baqaya is hisaab se rakhti hai ke wo kitna purana hai: 0 se 30 din, 31 se 60, 61 se 90 aur 90 se zyada. Jitna purana qarz, utni mushkil se wusool hota hai, is liye sab se purane aur bade baqaye ka pehle peechha kiya jata hai. Is app ka Dues by age page har adaigi ko sab se purane qarz mein ginta hai.</string>
+    <string name="hudhud_kn_k502_def">Ageing list customers ka baqaya is hisaab se rakhti hai ke wo kitna purana hai: 0 se 30 din, 31 se 60, 61 se 90 aur 90 se zyada. Sab se purane aur bade baqaye ka pehle peechha kiya jata hai. Is app ka apna usool: Dues by age page har adaigi ko pehle sab se purane qarz mein ginta hai.</string>
     <string name="hudhud_kn_k502_ex">10,000 baqaye mein se 6,000 30 din se kam purana hai aur 4,000 90 din se zyada: pehle 4,000 ke liye call karein.</string>
     <string name="hudhud_kn_k503_title">Adaigi ki yaad-dehani ka lehja</string>
     <string name="hudhud_kn_k503_def">Shuru narmi se karein: ho sakta hai customer bas bhool gaya ho. Raqam, kis cheez ki hai aur adaigi kaise karni hai, ye batayein. Adaigi na aaye to agli yaad-dehani zara seedhi ho, phir aakhri notice; har ek adab se, kabhi dhamki ke saath nahi, taake customer customer hi rahe. Is app ki yaad-dehaniyan narm se seedhi aur phir sanjeeda tak jati hain.</string>
@@ -1174,7 +1174,7 @@
     <string name="hudhud_kn_k702_ex">Aap ne 10,000 Qarz-e-Hasna diya aur wapas aane ki umeed hai: page ginti ke maal mein 10,000 jod deta hai.</string>
     <string name="hudhud_kn_zakat_scholar">Kisi khaas qarz ya baqaye par Zakat hai ya nahi, kab aur kaise, ye sawal kisi mustanad Hanafi aalim se poochein.</string>
     <string name="hudhud_kn_k703_title">Zakat page par mashkook baqaya</string>
-    <string name="hudhud_kn_k703_def">App ka Zakat page wo paisa ginta hai jo yaqeeni taur par milna hai, aur jis wusooli ko mashkook likha gaya ho use pehle se bahar rakhta hai; aap chahein to use shamil kar sakte hain.</string>
+    <string name="hudhud_kn_k703_def">App ka Zakat page wo paisa ginta hai jo yaqeeni taur par milna hai. Jis wusooli ko mashkook likha gaya ho use app ke design ke faisle ke taur par pehle se bahar rakhta hai; aap chahein to use shamil kar sakte hain. Mashkook raqam ginni chahiye ya nahi, ye kisi mustanad Hanafi aalim se poochne ki baat hai.</string>
     <string name="hudhud_kn_k703_ex">8,000 lene hain, jin mein se 2,000 mashkook likhe hain: page 6,000 ginta hai jab tak aap mashkook hissa shamil na karein.</string>
     <string name="hudhud_kn_k801_title">Pack aur unit</string>
     <string name="hudhud_kn_k801_def">Pack (carton, bori, dabba) mein chhoti unit ki ek muqarrar tadaad hoti hai. Har product ki ek unit rakhein aur batayein ke ek pack mein kitni hain, taake aap jaise bhi bechein, stock aur qeemat mel khayen. Fi unit qeemat (fi kilo, fi litre, fi adad) se mukhtalif pack ka sahi muqabla hota hai. Ye app pack ko product ki apni unit mein badal deti hai.</string>
@@ -1183,8 +1183,7 @@
     <string name="hudhud_kn_k802_def">Batch (lot) number ek saath bane maal ki pehchan hai; expiry date wo aakhri din hai jab tak use becha ya istemal kiya ja sakta hai. Maal aate waqt dono likhein, taake jaldi expire hone wala batch pehle bechein, pata chale kis ne kaun sa batch liya, aur expire maal shelf se hata sakein.</string>
     <string name="hudhud_kn_k802_ex">Ek product ke do batch: B-07 ki expiry B-09 se pehle hai, is liye B-07 pehle bikega.</string>
     <string name="hudhud_kn_k803_title">Price list</string>
-    <string name="hudhud_kn_k803_def">Price list har cheez ko us ki unit aur qeemat ke saath batati hai. Bahut si dukaanen do qeematen rakhti hain: naqd qeemat aur udhaar qeemat, jo zyada hoti hai kyun ke paisa baad mein aata hai. List par tareekh likhein, use taaza rakhein, aur har qeemat ke saath unit batayein.</string>
-    <string name="hudhud_kn_k803_ex">Fi bori: naqd 3,000, udhaar 3,200.</string>
+    <string name="hudhud_kn_k803_def">Price list har cheez ko us ki unit aur qeemat ke saath batati hai. Kuch dukaanen naqd qeemat aur udhaar qeemat alag rakhti hain; dono mein farq ho sakta hai ya nahi, ye kisi mustanad Hanafi aalim se poochne ka sawal hai. List par tareekh likhein, use taaza rakhein, aur har qeemat ke saath unit batayein.</string>
     <string name="hudhud_kn_guidance">Aam rehnumai, neeche diye gaye source se likhi gayi; abhi kisi insaan ne check nahi ki.</string>
     <string name="hudhud_kn_verified">Kisi insaan ne neeche diye gaye source se check ki hai.</string>
     <string name="hudhud_kn_example">Misaal: %1$s</string>
