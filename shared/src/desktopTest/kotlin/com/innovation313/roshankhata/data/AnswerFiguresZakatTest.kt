@@ -60,7 +60,7 @@ class AnswerFiguresZakatTest : AnswerFigureBase() {
         val rafiq = dao.insertParty(party("Rafiq Store", "0300 0000007"))
         val zahid = dao.insertParty(party("Zahid Kisan", "0300 0000008"))
         val faisal = dao.insertParty(party("Faisal Dairy", "0300 0000009"))
-        val kamran = dao.insertParty(party("Kamran Agro", "0300 0000010"))
+        val kamran = dao.insertParty(party("Kamran Agro", "0300 1234567"))
         entry(dao, imran, 500.0, true, now - 60 * day, kind = EntryKind.OPENING)
         entry(dao, imran, 5_000.50, true, now - 50 * day)
         entry(dao, imran, 1_000.10, false, now - 20 * day)
@@ -195,7 +195,7 @@ class AnswerFiguresZakatTest : AnswerFigureBase() {
         assertNull("no figure on the card when nothing is lent without profit", ask(empty, Hudhud.Ask.Qarz).figure)
 
         val plain = book("zakat-no-loan")
-        val ali = plain.insertParty(party("Ali Raza", "0300 0000011"))
+        val ali = plain.insertParty(party("Ali Raza", "0300 7654321"))
         entry(plain, ali, 1_000.10, true, now - 3 * day)
         assertEquals(1_000.10, Zakat.fromParties(plain.observeZakatBalancesByParty().first()).certainReceivables, 0.0001)
         assertNull(ask(plain, Hudhud.Ask.Qarz).figure)

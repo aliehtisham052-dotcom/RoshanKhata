@@ -91,7 +91,11 @@ FUNCTION_FILE_DOMAIN = {
 # in the shared KhataDao.kt, whose first table is transactions.
 # Batch B5 (15 Dec 2026): F83 (still owed to suppliers) and F85 (one supplier over a span) read only suppliers' balances and
 # khata rows, through PartyTotals.kt and LedgerLines.kt (homed in A); they are the purchases domain's "paid" and "still owed".
-FORMULA_DOMAIN_OVERRIDE = {"F07": "B", "F08": "B", "F83": "C", "F85": "C"}
+# Batch B6 (15 Dec 2026): F91 (the Khata Report's four figures over a window) reads KhataDao.entriesInRangeTotals, a khata-table query, but it
+# is the report's figure and has no other home than the reports (L). F84 (supplier bills still unpaid) is a purchases figure, homed in C by
+# batch B5; D15-03 then put BillOwed.kt first in its function list; BillOwed.kt is in no domain list, so the join took the first
+# listed file it does know, CashFlow.kt (L): named here so it stays in C.
+FORMULA_DOMAIN_OVERRIDE = {"F07": "B", "F08": "B", "F83": "C", "F84": "C", "F85": "C", "F91": "L"}
 
 UI = "no single plan domain (UI, infra or cross-domain)"
 # subject -> domain letter, or None with the reason that it has no plan domain.

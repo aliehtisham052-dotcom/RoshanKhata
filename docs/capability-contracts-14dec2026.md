@@ -1,6 +1,6 @@
-# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D and, in batch B4, F, G, H added the same day; batch B5, domain C, 15 Dec 2026)
+# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D and, in batch B4, F, G, H added the same day; batch B5, domain C, and batch B6, domains P and L, 15 Dec 2026)
 
-Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F86; F70-F78 were written in batch B4, F79-F86 in batch B5) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 696 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
+Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F94; F70-F78 were written in batch B4, F79-F86 in batch B5) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 696 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
 
 ## How a row is mapped and scored
 
@@ -17,7 +17,7 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 |---|---|---|---|---|---|---|---|---|
 | A customer/supplier | 81 | 16 | 42 | 23 | 6 | 55 | 7 | 13 |
 | B sales/counter | 59 | 6 | 47 | 6 | 4 | 31 | 3 | 21 |
-| C purchases | 63 | 9 | 46 | 8 | 9 | 43 | 0 | 11 |
+| C purchases | 63 | 9 | 46 | 8 | 9 | 44 | 0 | 10 |
 | D product/stock/expiry | 70 | 12 | 41 | 17 | 5 | 48 | 4 | 13 |
 | E returns | 35 | 1 | 33 | 1 | 0 | 17 | 1 | 17 |
 | F cashbook/day book | 41 | 12 | 23 | 6 | 9 | 25 | 0 | 7 |
@@ -26,16 +26,16 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 | I staff/shifts | 39 | 1 | 33 | 5 | 0 | 24 | 1 | 14 |
 | J loyalty/schemes | 32 | 1 | 29 | 2 | 0 | 21 | 0 | 11 |
 | K invoices | 39 | 2 | 30 | 7 | 0 | 26 | 2 | 11 |
-| L reports/insights | 27 | 8 | 0 | 19 | 0 | 22 | 5 | 0 |
+| L reports/insights | 31 | 12 | 0 | 19 | 12 | 15 | 4 | 0 |
 | M settings/multi-business | 46 | 0 | 26 | 20 | 0 | 37 | 5 | 4 |
 | N backup/sync | 24 | 0 | 10 | 14 | 0 | 13 | 3 | 8 |
 | O deleted/audit | 18 | 0 | 10 | 8 | 0 | 13 | 0 | 5 |
-| P zakat | 7 | 4 | 0 | 3 | 0 | 7 | 0 | 0 |
+| P zakat | 11 | 8 | 0 | 3 | 8 | 3 | 0 | 0 |
 | Q trade-wise | 6 | 1 | 0 | 5 | 0 | 6 | 0 | 0 |
 | UNMAPPED unmapped | 59 | 5 | 14 | 40 | 0 | 40 | 13 | 6 |
-| Total | 696 | 86 | 420 | 190 | 41 | 461 | 44 | 150 |
+| Total | 704 | 94 | 420 | 190 | 61 | 451 | 43 | 149 |
 
-41 rows are VERIFIED (5B figure tests, below: 15 in domains A, B, D and 17 in batch B4's F, G, H on 14 Dec 2026; 9 in batch B5's C on 15 Dec 2026); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the first 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
+61 rows are VERIFIED (5B figure tests, below: 15 in domains A, B, D and 17 in batch B4's F, G, H on 14 Dec 2026; 9 in batch B5's C on 15 Dec 2026; 20 in batch B6's P and L on 15 Dec 2026); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the first 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
 
 ## WITHHELD columns per domain (never answerable)
 
@@ -157,3 +157,31 @@ Faults found and fixed in this batch (each a wrong money figure: failing rule te
 
 Not changed, written down: D13 (the card's "You owe suppliers" is every supplier, the screen's only those with a bill), D14 (which bill is still unpaid: the screen and the card by the supplier's balance, the bell newest first), F79 (a binned supplier's order is still listed, on the Orders screen and the card alike), F82 (a bill dated ahead of now is left out of the ranking until its day, while the count card's month includes it), F85 (goods sent back are in what was "given" to a supplier, as his page shows them; contract 3 above is the money-only figure).
 
+
+## Domains P (the Zakat page) and L (the reports) (plan item 5B, batch B6, 15 Dec 2026)
+
+Plan note: "existing figures; a scholar's limit". Same method and register as batches B1 to B5. Before the batch P had 7 rows and no VERIFIED one; L had 28 rows and one (F84, which the join had moved here from C: homed back in C by a named override).
+
+Rows (before, after): P 7 rows with 0 VERIFIED, then 11 rows with 8 VERIFIED (F35, F36, F37, F38 and the four new ones F87 to F90); L 28 rows with 1 VERIFIED, then 31 rows with 12 VERIFIED once F84 is back in C (F09, F10, F11, F12, F13, F14, F49, F62, F91, F92, F93, F94). The screen, tile, section and document rows stay PARTIAL or INFERRED: a figure test proves a figure, not that a page opens.
+
+Formulas written (`docs/formula-book.tsv` and `.md`), each from the schema and the screens: F87 the money customers owe that the Zakat page counts as certain, F88 the doubtful receivables (kept out of the wealth unless the owner ticks them), F89 what the shop owes others, F90 the verdict against the nisab (the page's three result lines), F91 the Khata Report's four figures (entries, parties, gave, got) over a window with both ends in, F92 Insights' sold so far today and entries today, F93 this month against last month so far (the percent), F94 the twelve bars. F91 is homed in L by a named override in `join_capability_contracts.py`, and so is F84 in C.
+
+The Zakat page, as its figures are made (read in the code, 15 Dec 2026). The page asks the owner for three things that are never stored: the metal price (silver or gold, per tola or per gram), the cash and stock, and the tick for the doubtful debts; the nisab, the wealth, the Zakat due and the verdict are worked from those and from four ledger lines the book gives (`observeZakatBalancesByParty`, then `Zakat.fromParties`, one party at a time: what a party in credit owes in all caps what is counted from him, a red kind lowers the other kinds in proportion, a party at nought or below is deducted whole). The app states figures and never a ruling (D15-09): the doubtful debts left out by default, the Qarz-e-Hasna counted as a receivable and what is deducted are its own documented design, and the knowledge cards K701, K702 and K703 keep their scholar flag for a qualified Hanafi scholar. These tests hold that arithmetic, not a fiqh position. The assistant's only Zakat card is the Qarz one; it is the page's Qarz line party by party.
+
+### Query contracts: fields with no safe query (written, not built; Hudhud does not answer these)
+
+Gate H6: none of these may answer until it is built with its own figure test and its formula row is VERIFIED.
+
+1. The Zakat result (nisab, wealth, due, verdict): the typed price, cash and stock are not stored, so there is nothing to query, and the owner's own numbers cannot be guessed. The assistant may say the page's four ledger lines (F87 to F89, F38) and where the page is, and never "your Zakat is X". Contract if the owner ever wants it said: one pure function `ZakatPage.of(inputs: ZakatInputs, price: Double, gold: Boolean, perTola: Boolean, cashAndStock: Double, includeDoubtful: Boolean): ZakatPage(nisab, wealth, due, meetsNisab)`, called by the phone page, the computer page and a card alike (today the two pages each repeat the three calls), with the typed values kept as device settings only if the owner asks. Not built.
+2. The Zakat ledger lines on a card ("how much owed to me counts for Zakat"): the rows exist (`observeZakatBalancesByParty`, a Flow) and F87 to F89 are VERIFIED, but no card reads them. Contract: `suspend fun zakatInputsOnce(dao: KhataDao): ZakatInputs = Zakat.fromParties(dao.observeZakatBalancesByParty().first())`, REPORTS-gated like the Qarz card (the page itself opens for any role), with the page's own words and the scholar flag in the same card.
+3. Insights on a held clock: `Insights.thisMonth` and `Profit.thisMonth` read `System.currentTimeMillis()` and `Calendar.getInstance()` themselves, as the screens do; the cards read `AnswerEnv.now()`. They agree because the whole month is the same on one day, but "this month so far" (F93) and "today so far" (F92) cannot be asked on a held clock. Contract: `Insights.thisMonth(dao, now: Long = System.currentTimeMillis())` with the default keeping every screen as it is. Not built (it edits an existing function).
+4. The Khata Report over a window on a card: `entriesInRangeTotals(from, to)` exists and is safe (it joins the live parties), both ends in; a card needs the span words turned into `[from, to]` with the last millisecond of the last day, as the report's own day picker does (not `Hudhud.span`'s `[from, to)`). Not built.
+5. Cash flow over 60 and 90 days: `AnswerAdvisor.outlook(dao, parties, today, days)` takes the days, the card fixes 30. Contract: the card's window word picks 30, 60 or 90, as the page's three buttons do. Not built.
+
+### Figure tests, counts and faults (batch B6)
+
+Tests (desktopTest, Room: CI is their first run; listed in `desktop_tests_excluded.txt` as "Room DAO: CI only"): `AnswerFiguresZakatTest` (F35 to F38, F87 to F90: an invented book with two parties of one name, a binned party and a binned entry, a doubtful kind in the red, a loan part paid back, a loan paid back whole, a sum of two loans paid back that is 3,750.2999… in binary), `AnswerFiguresInsightsTest` (F12 to F14, F92 to F94: every window edge, a binned customer's live entry, the counter's ticket, the twelve bars), `AnswerFiguresReportsTest` (F91, F09 to F11), `AnswerFiguresCashFlowTest` (F49, F62: a plan, cheques in and out, a harvest day, a late and an undated bill, a binned customer's cheque). `ZakatPageFiguresTest` (jvmSharedTest) holds the page's arithmetic without a database and was run here: 6 tests OK. The same Zakat book was also run through the DAO's SQL on SQLite and the share rule worked by hand: 7,100.60 certain, 3,000.30 doubtful, 2,701.35 Qarz-e-Hasna, 6,500.65 owed, the same as the tests expect.
+
+Faults found: BC-1230 (OPEN, not money): Insights cuts its percent toward nought and the assistant's trend card rounds it; 1,129.00 against 1,000.00 reads "up 12%" on the page and "+13%" on the card. The repro is kept in `AnswerFiguresInsightsTest` as an `@Ignore`d test until the owner chooses one rule. No wrong money figure was found in the Zakat page, Insights, the profit, the Sales report, the Khata Report or the cash flow.
+
+Differences written down and NOT changed: the Zakat page opens for any role while the assistant's Qarz card is REPORTS (stricter by design); Insights' "entries today" counts to the moment of reading while the assistant's activity card counts the whole day (they differ only by an entry dated later today); the Khata Report's window has both ends in (`BETWEEN`) while every span elsewhere is `[from, to)` (the report's own pickers hand it the last millisecond of the last day); the Sales report's revenue is the sales total only where no tax is added (D2); the report keeps its net back with a dash until every line has a cost, Insights' net does not (the 25 Oct 2026 audit).

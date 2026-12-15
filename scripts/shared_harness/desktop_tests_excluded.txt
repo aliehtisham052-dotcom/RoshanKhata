@@ -29,3 +29,7 @@ AnswerFiguresChequeTest.kt	Room DAO: CI only
 AnswerFiguresPlanTest.kt	Room DAO: CI only
 AnswerFiguresPurchaseTest.kt	Room DAO: CI only
 HudhudReplyCardTest.kt	the reply plan over a real book: AnswerBook and Room (DesktopDatabase), CI only
+AnswerFiguresZakatTest.kt	Room DAO: CI only
+AnswerFiguresInsightsTest.kt	Room DAO: CI only
+AnswerFiguresReportsTest.kt	Room DAO: CI only
+AnswerFiguresCashFlowTest.kt	Room DAO: CI only
