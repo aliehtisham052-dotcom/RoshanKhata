@@ -76,7 +76,9 @@ class PlanAdapter(
                 holder.tvDue.setText(R.string.plan_next_due_none)
                 holder.tvDue.setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
             } else {
-                val overdue = due < System.currentTimeMillis()
+                // Overdue only with something left to pay (BC-1160): a paid-up open plan is never red. One rule with the bell and the
+                // computer's row ([PlanProgress.isDueBefore]).
+                val overdue = p.isDueBefore(System.currentTimeMillis())
                 holder.tvDue.text = ctx.getString(
                     if (overdue) R.string.plan_overdue else R.string.plan_next_due,
                     Format.dateOnly(due)

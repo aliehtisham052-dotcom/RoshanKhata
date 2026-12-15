@@ -1169,7 +1169,8 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
                 )
                 if (!p.isClosed) {
                     val due = p.nextDueDate
-                    val overdue = due != null && due < System.currentTimeMillis()
+                    // Overdue only with something left to pay (BC-1160): one rule with the bell and the phone's row.
+                    val overdue = due != null && p.isDueBefore(System.currentTimeMillis())
                     Text(
                         when {
                             due == null -> word(W.plan_next_due_none)

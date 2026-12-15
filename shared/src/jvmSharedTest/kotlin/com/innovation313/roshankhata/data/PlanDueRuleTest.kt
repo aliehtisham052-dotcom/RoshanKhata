@@ -51,4 +51,24 @@ class PlanDueRuleTest {
             assertFalse(name, text.contains("(it.nextDueDate ?: Long.MAX_VALUE) <"))
         }
     }
+
+    private fun file(rel: String): String =
+        generateSequence(File(".").absoluteFile) { it.parentFile }.map { File(it, rel) }.first { it.isFile }.readText()
+
+    /**
+     * BC-1160 (15 Dec 2026): the Plans screen's row on the phone (PlanAdapter) and on the computer (RecordsPanes) said "Overdue" in red
+     * by the day alone, for Kashif Dairy's open plan already paid up (0.00 left). Both rows now ask the one rule, and neither keeps
+     * its own day test.
+     */
+    @Test fun `both Plans rows read the one rule, a paid-up open plan is never overdue`() {
+        val phone = file("app/src/main/java/com/innovation313/roshankhata/ui/PlanAdapter.kt")
+        val desk = file("desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/RecordsPanes.kt")
+        for ((name, text) in listOf("phone row" to phone, "computer row" to desk)) {
+            assertTrue(name, text.contains("p.isDueBefore(System.currentTimeMillis())"))
+            assertFalse(name, Regex("""due\s*<\s*System\.currentTimeMillis\(\)""").containsMatchIn(text))
+        }
+        val now = 2_000_000L
+        assertFalse("paid up, due yesterday", plan(1_200.40, 1_200.40, now - 86_400_000L).isDueBefore(now))
+        assertTrue("still owed, due yesterday", plan(1_200.40, 600.20, now - 86_400_000L).isDueBefore(now))
+    }
 }
