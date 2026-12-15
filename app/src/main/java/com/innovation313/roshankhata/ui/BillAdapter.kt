@@ -20,8 +20,13 @@ class BillAdapter(
 
     private var items: List<BillSummary> = emptyList()
 
+    /** Bill id to what is still owed on it: the one rule of the screen, the assistant's card and the bell (BillOwed, D15-03). */
+    private var onBill: Map<Long, Double> = emptyMap()
+
     fun submit(newItems: List<BillSummary>) {
         items = newItems
+        // Arithmetic over the list already in hand (no database read): which bill the supplier's debt sits on, newest first.
+        onBill = com.innovation313.roshankhata.data.BillOwed.onList(newItems)
         notifyDataSetChanged()
     }
 
@@ -59,9 +64,10 @@ class BillAdapter(
         }
 
         // Status, truest first, in plain words (4 Nov 2026: "Complete" did not say the bill was paid, or how).
-        // Paid at once: how (cash came from the drawer; bank, wallet… did not). Otherwise the LEDGER decides: if
-        // the supplier's account is clear (balance >= 0) it is settled — a payment entered in the khata shows here
-        // with nothing more to do. Only when money is still owed do we fall back to the due-date reminder.
+        // Paid at once: how (cash came from the drawer; bank, wallet… did not). Otherwise the LEDGER decides, by the
+        // one rule (BillOwed, D15-03): the supplier's debt is laid on his credit bills newest first, so a payment
+        // entered in the khata settles the oldest bills first, with nothing more to do. A bill the debt does not
+        // reach is settled; one it reaches says what is still owed on it, and its due-date reminder.
         if (b.isPaidInFull) {
             // A bill paid in cash on delivery has no khata entry; one paid another way has its payment's method.
             val how = if (b.ledgerEntryId == null) com.innovation313.roshankhata.data.PaymentMethod.CASH else b.paidBy
@@ -70,16 +76,16 @@ class BillAdapter(
             } ?: ctx.getString(R.string.bill_state_paid)
             holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.green_got_text))
             holder.tvStatus.visibility = View.VISIBLE
-        } else if (!com.innovation313.roshankhata.data.Money.isNegative(b.supplierBalance)) {
-            // Owe them nothing right now — the account is clear.
+        } else if (!com.innovation313.roshankhata.data.BillOwed.stillOwed(onBill[b.id])) {
+            // Nothing of the supplier's debt sits on this bill: paid off (an older bill, or the account is clear).
             holder.tvStatus.setText(R.string.bill_account_settled)
             holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, R.color.green_got_text))
             holder.tvStatus.visibility = View.VISIBLE
         } else {
-            // Still owed. Show how much is outstanding to this supplier, and the
+            // Still owed. Show how much is outstanding on this bill, and the
             // due date if the bill carried one.
             holder.tvStatus.visibility = View.VISIBLE
-            val owed = Format.money(-b.supplierBalance)
+            val owed = Format.money(onBill.getValue(b.id))
             val due = b.dueDate
             if (due != null && due < System.currentTimeMillis()) {
                 holder.tvStatus.text = ctx.getString(R.string.bill_owe_overdue, owed)

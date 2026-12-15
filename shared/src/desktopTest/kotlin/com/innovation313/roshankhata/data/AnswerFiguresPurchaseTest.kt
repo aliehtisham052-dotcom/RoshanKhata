@@ -8,6 +8,7 @@ package com.innovation313.roshankhata.data
 import com.innovation313.roshankhata.words.W
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -152,13 +153,16 @@ class AnswerFiguresPurchaseTest : AnswerFigureBase() {
         assertEquals("You owe suppliers: every live supplier, Kamal's opening too (D13)", dec("5000.25", "1500.75", "7000.70"), lineNum(card, 0), 0.0001)
         assertEquals("due: Rashid's (yesterday); the second Twin's falls due at the first moment of tomorrow", 1.0, lineNum(card, 1), 0.0)
         assertEquals("soonest due first", listOf(b.rashid, b.twin2), card.rows.map { it.partyId })
-        assertEquals(listOf(10_000.50, 1_500.75), card.rows.map { num(it.figure) })
+        // D15-03: each row says what is still owed on that bill (Rashid's 5,000.25 sits on his one credit bill), not its total.
+        assertEquals(listOf(rashidOwed, 1_500.75), card.rows.map { num(it.figure) })
 
-        // The Bills screen: each row Settled or owed by its supplier's balance; "You owe" over the suppliers on its list (D13).
+        // The Bills screen: each row Settled or owed by the one rule (BillOwed.onList); "You owe" over the suppliers on its list (D13).
         val screen = b.dao.observeBills().first()
-        val owedRows = screen.filter { !it.isPaidInFull && Money.isNegative(it.supplierBalance) }
+        val onBill = BillOwed.onList(screen)
+        val owedRows = screen.filter { BillOwed.stillOwed(onBill[it.id]) }
         assertEquals(card.rows.map { it.partyId }.toSet(), owedRows.map { it.partyId }.toSet())
         assertEquals(num(card.figure), owedRows.size.toDouble(), 0.0)
+        assertEquals("the screen's rows say the card's figures", card.rows.map { num(it.figure) }.sorted(), owedRows.map { onBill.getValue(it.id) }.sorted())
         val screenOwe = screen.distinctBy { it.partyId }.sumOf { (-it.supplierBalance).coerceAtLeast(0.0) }
         assertEquals(dec("5000.25", "1500.75"), screenOwe, 0.0001)
         assertEquals("Kamal has no bill on the screen's list", 7_000.70, lineNum(card, 0) - screenOwe, 0.0001)
@@ -176,6 +180,50 @@ class AnswerFiguresPurchaseTest : AnswerFigureBase() {
         val paid = ask(dao, Hudhud.Ask.Status(Hudhud.StatusOf.BILLS))
         assertNull("paid in full in the khata: no unpaid bill, nothing due", paid.figure)
         assertEquals(env().getString(W.hudhud_bills_none), paid.lines.first())
+    }
+
+    /**
+     * F84, D14 and D15-03 (BC-1144): what a supplier owes is laid on his newest bills first, on the screen, the card and the bell
+     * alike. Rashid Traders: a credit bill of 10,000 (dated last week, due yesterday) and one of 5,000 (dated two days ago, due next
+     * week), then 14,000 paid to him in cash: he owes 1,000. Before: the screen and the card said both bills owed, one due (and each
+     * row "You owe 1,000"); the bell said none due. After: all three say one bill owed (the 5,000 one, 1,000 on it) and none due.
+     */
+    @Test
+    fun whatASupplierOwesSitsOnHisNewestBillsOnTheScreenTheCardAndTheBell() = blocking {
+        val dao = book("purchases-newest-first")
+        val rashid = dao.insertParty(party("Rashid Traders", "0300 0000001", customer = false))
+        suspend fun credit(total: Double, billDate: Long, due: Long) = dao.insertSupplierBill(
+            LedgerEntry(partyId = rashid, amount = total, isGiven = false, entryNumber = "", timestamp = billDate),
+            SupplierBill(partyId = rashid, totalAmount = total, billDate = billDate, dueDate = due, isPaidInFull = false, createdAt = billDate),
+            listOf(bill("Urea", 1.0, "bag", total))
+        )
+        credit(10_000.0, dayStart - 7 * day, dayStart - 1)
+        credit(5_000.0, dayStart - 2 * day, dayStart + 7 * day)
+        dao.insertEntry(LedgerEntry(partyId = rashid, amount = 14_000.0, isGiven = true, entryNumber = "PAY-1", timestamp = now - hour, paymentMethod = PaymentMethod.CASH))
+        val owes = dec("10000", "5000", "-14000")
+        assertEquals(-owes, dao.liveBalance(rashid), 0.0001)
+
+        // The screen (both platforms): the old bill is covered and says Settled; the new one carries the 1,000.
+        val screen = dao.observeBills().first()
+        val onBill = BillOwed.onList(screen)
+        val old = screen.single { it.totalAmount == 10_000.0 }
+        val new = screen.single { it.totalAmount == 5_000.0 }
+        assertFalse("the old bill is covered", BillOwed.stillOwed(onBill[old.id]))
+        assertEquals(owes, onBill.getValue(new.id), 0.0001)
+        assertEquals("no bill is due on the screen", 0, screen.count { BillOwed.isDue(onBill[it.id], it.dueDate, dayEnd) })
+
+        // The card: one bill, the 1,000 on it, none due (no due line).
+        val card = ask(dao, Hudhud.Ask.Status(Hudhud.StatusOf.BILLS))
+        assertEquals(1.0, num(card.figure), 0.0)
+        assertEquals("only the owed line: no due line", 1, card.lines.size)
+        assertEquals(owes, lineNum(card, 0), 0.0001)
+        assertEquals(listOf(owes), card.rows.map { num(it.figure) })
+
+        // The bell's own read: the bill rows of CashFlow.items over the same book, none within three days.
+        val owed = dao.partiesWithBalanceOnce().filter { it.balance < 0 }.associate { it.id to -it.balance }
+        val (items, _) = CashFlow.items(emptyList(), emptyList(), emptyList(), dao.cashFlowBillsOnce(), owed)
+        assertEquals("one bill row: the 1,000 on next week's bill", listOf(dayStart + 7 * day to owes), items.map { it.date to it.amount })
+        assertEquals(0, items.count { it.date < DaySpans.dayStartAfter(dayStart, 3) })
     }
 
     /** F85: one supplier over a span, what the shop paid him and what it took from him: his khata rows, each once. */

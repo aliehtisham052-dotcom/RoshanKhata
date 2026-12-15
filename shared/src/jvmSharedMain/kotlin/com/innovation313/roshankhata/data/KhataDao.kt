@@ -3397,7 +3397,7 @@ interface KhataDao {
 
     /** Credit bills, live suppliers only. What is still owed comes from the ledger (see CashFlow). */
     @Query("SELECT b.partyId AS partyId, p.name AS partyName, b.totalAmount AS totalAmount, b.billDate AS billDate, " +
-           "b.dueDate AS dueDate, b.isPaidInFull AS isPaidInFull " +
+           "b.dueDate AS dueDate, b.isPaidInFull AS isPaidInFull, b.id AS id " +
            "FROM supplier_bills b JOIN parties p ON p.id = b.partyId " +
            "WHERE b.isDeleted = 0 AND p.isDeleted = 0 AND b.isPaidInFull = 0")
     suspend fun cashFlowBillsOnce(): List<CashFlow.Bill>

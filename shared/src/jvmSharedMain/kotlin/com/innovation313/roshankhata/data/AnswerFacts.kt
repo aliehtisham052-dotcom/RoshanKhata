@@ -1642,26 +1642,28 @@ object AnswerFacts {
     }
 
     /**
-     * Supplier bills still owed, what is owed to suppliers (Home's sum over them), and the next due. A bill is still owed by the
-     * Bills screen's own rule ([BillOwed], BC-1142): not paid at once, and its supplier's balance below nought. `isPaidInFull` alone
-     * only says "paid at once", so a credit bill whose supplier was paid in full in the khata was counted unpaid (and due) for ever.
+     * Supplier bills still owed, what is owed to suppliers (Home's sum over them), and the next due. Which bill is still owed, and
+     * how much of the debt sits on it, is the one rule of the Bills screen and the bell ([BillOwed.onList], D15-03): a supplier's
+     * debt laid on his credit bills newest first; an older bill it does not reach is covered, neither unpaid nor due. Each row says
+     * what is still owed on that bill (the screen row's "You owe"), not the bill's whole total.
      */
     private suspend fun bills(c: AnswerEnv, dao: KhataDao, parties: List<PartyWithBalance>): AnswerCard {
         val label = c.getString(W.supplier_bills)
-        val unpaid = dao.observeBills().first().filter { BillOwed.stillOwed(it.isPaidInFull, it.supplierBalance) }
-            .sortedBy { it.dueDate ?: Long.MAX_VALUE }
+        val list = dao.observeBills().first()
+        val onBill = BillOwed.onList(list)
+        val unpaid = list.filter { BillOwed.stillOwed(onBill[it.id]) }.sortedBy { it.dueDate ?: Long.MAX_VALUE }
         if (unpaid.isEmpty()) {
             return AnswerCard(Mood.GOOD, label = label, lines = listOf(c.getString(W.hudhud_bills_none)), open = ScreenId.BILLS)
         }
         val owed = PartyTotals.of(parties.filter { !it.isCustomer }.map { it.balance }).give
         val endOfToday = Hudhud.span(VoiceQuestion.Window.TODAY, c.now()).second
-        val due = unpaid.count { BillOwed.isDue(it.isPaidInFull, it.supplierBalance, it.dueDate, endOfToday) }
+        val due = unpaid.count { BillOwed.isDue(onBill[it.id], it.dueDate, endOfToday) }
         return AnswerCard(if (due > 0) Mood.CARE else Mood.CALM, label = label, figure = n(unpaid.size),
             lines = listOfNotNull(
                 if (reports()) line(c, W.hudhud_l_owed_suppliers, AnswerBook.money(owed)) else null,
                 if (due > 0) line(c, W.hudhud_l_due, n(due)) else null
             ),
-            rows = unpaid.take(TOP).map { Row(it.partyId, it.partyName, if (reports()) AnswerBook.money(it.totalAmount) else "", it.dueDate?.let { d -> Format.dateOnly(d) }) },
+            rows = unpaid.take(TOP).map { Row(it.partyId, it.partyName, if (reports()) AnswerBook.money(onBill.getValue(it.id)) else "", it.dueDate?.let { d -> Format.dateOnly(d) }) },
             open = ScreenId.BILLS)
     }
 

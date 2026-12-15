@@ -169,6 +169,9 @@ fun BillsPane(
             }
         }
     }
+    // Which bill the supplier's debt sits on, newest first: the one rule of the phone's list, the assistant's card and the bell
+    // (BillOwed, D15-03). Arithmetic over the list in hand, no database read.
+    val onBill = remember(bills) { com.innovation313.roshankhata.data.BillOwed.onList(bills) }
     RecordList(word(W.supplier_bills), word(W.bill_ledger_note), bills.isEmpty(), word(W.no_bills), action = word(W.add_bill) to { adding = true }, emptyIcon = "ic_tile_bills",
         head = {
             val owed = bills.distinctBy { it.partyId }.sumOf { (-it.supplierBalance).coerceAtLeast(0.0) }
@@ -191,7 +194,7 @@ fun BillsPane(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(Format.money(b.totalAmount), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        BillState(b)
+                        BillState(b, onBill[b.id])
                     }
                 }
                 if (open == b.id) {
@@ -236,9 +239,12 @@ fun BillsPane(
     }
 }
 
-/** The supplier's live balance, not a stored flag: a payment in the khata shows here at once. */
+/**
+ * The supplier's live balance, not a stored flag: a payment in the khata shows here at once. [onBill] is what is still owed on
+ * this bill by the one rule (BillOwed.onList, D15-03: the debt laid on his credit bills newest first); null when none of it is.
+ */
 @Composable
-private fun BillState(b: BillSummary) {
+private fun BillState(b: BillSummary, onBill: Double?) {
     val c = LocalRoshanColors.current
     // Paid at once, and how (4 Nov 2026, the phone's list): a cash bill came from the drawer, another way did not.
     if (b.isPaidInFull) {
@@ -249,10 +255,10 @@ private fun BillState(b: BillSummary) {
         )
         return
     }
-    if (Money.isNegative(b.supplierBalance)) {
+    if (onBill != null && com.innovation313.roshankhata.data.BillOwed.stillOwed(onBill)) {
         val overdue = b.dueDate?.let { it < System.currentTimeMillis() } == true
         Text(
-            word(if (overdue) W.bill_owe_overdue else W.bill_owe_amount, Format.money(-b.supplierBalance)),
+            word(if (overdue) W.bill_owe_overdue else W.bill_owe_amount, Format.money(onBill)),
             color = c.owedToMe, fontSize = 13.sp
         )
     } else {

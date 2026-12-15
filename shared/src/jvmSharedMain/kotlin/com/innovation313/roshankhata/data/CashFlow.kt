@@ -11,10 +11,11 @@ package com.innovation313.roshankhata.data
  *        customer is already on a plan (the plan is the more exact promise).
  *  OUT · a pending cheque the shop wrote; a credit bill's due date. A supplier
  *        bill keeps no balance of its own, so what the shop still owes that
- *        supplier is laid over the bills NEWEST FIRST: payments clear the
- *        oldest bills, so the owed money sits on the latest ones. A cheque
- *        already written to that supplier is taken off first, so the same
- *        debt is not counted as both a bill and a cheque.
+ *        supplier is laid over the bills NEWEST FIRST ([BillOwed.lay], the one
+ *        rule the Bills screen and the assistant's card also read): payments
+ *        clear the oldest bills, so the owed money sits on the latest ones. A
+ *        cheque already written to that supplier is taken off first, so the
+ *        same debt is not counted as both a bill and a cheque.
  *
  * In and out are kept apart throughout. The one place they meet is the warning
  * for the first week where, counting from today, more is due out than has been
@@ -33,7 +34,8 @@ object CashFlow {
     data class Plan(val partyId: Long, val name: String, val left: Double, val instalment: Double?, val due: Long?)
     data class Cheque(val partyId: Long, val name: String, val amount: Double, val due: Long, val toReceive: Boolean)
     data class Harvest(val partyId: Long, val name: String, val at: Long, val balance: Double)
-    data class Bill(val partyId: Long, val partyName: String, val totalAmount: Double, val billDate: Long, val dueDate: Long?, val isPaidInFull: Boolean)
+    /** [id] is the bill's own: it breaks a tie of one bill day in [BillOwed.lay] (0 where a caller has none: the list's order then). */
+    data class Bill(val partyId: Long, val partyName: String, val totalAmount: Double, val billDate: Long, val dueDate: Long?, val isPaidInFull: Boolean, val id: Long = 0)
 
     data class Week(val from: Long, val to: Long, val coming: Double, val going: Double)
 
@@ -99,15 +101,16 @@ object CashFlow {
             if (pos(amount)) out += Item(h.at, h.partyId, h.name, amount, Kind.HARVEST)
         }
         var undated = 0
-        bills.filter { !it.isPaidInFull }.groupBy { it.partyId }.forEach { (pid, own) ->
-            var owed = (owedToSupplier[pid] ?: 0.0) - (chequeOut[pid] ?: 0.0)
-            for (b in own.sortedByDescending { it.billDate }) {
-                if (!pos(owed)) break
-                val take = minOf(b.totalAmount, owed)
-                owed -= take
-                if (b.dueDate == null) { undated++; continue }
-                if (pos(take)) out += Item(b.dueDate, pid, b.partyName, take, Kind.BILL)
-            }
+        // Which bill the debt sits on is BillOwed's one rule (D15-03), the Bills screen's and the assistant's card's too. What is
+        // laid here is the debt less the cheques already written to that supplier: those are this page's own CHEQUE_OUT rows.
+        val credit = bills.filter { !it.isPaidInFull }
+        val laid = BillOwed.lay(credit.map { BillOwed.Credit(it.id, it.partyId, it.billDate, it.totalAmount) }) { pid ->
+            (owedToSupplier[pid] ?: 0.0) - (chequeOut[pid] ?: 0.0)
+        }
+        for (l in laid) {
+            val b = credit[l.index]
+            if (b.dueDate == null) { undated++; continue }
+            if (pos(l.amount)) out += Item(b.dueDate, b.partyId, b.partyName, l.amount, Kind.BILL)
         }
         return out.sortedBy { it.date } to undated
     }
