@@ -232,7 +232,10 @@ class HudhudKnowledgeModulesTest {
         assertEquals(reach.keys.sorted(), shipped.sorted())
         for ((id, said) in reach) {
             val a = HudhudKnowledge.atom(id)!!
-            assertEquals(id, KnowledgeAtom.PENDING, a.reviewedBy)
+            // Marhala 5, step 2: ACTIVE with an AI's checked-sources review, which is never a person's: the card still says guidance.
+            assertEquals(id, KnowStatus.ACTIVE, a.status)
+            assertEquals(id, KnowKind.GENERAL_GUIDANCE, a.kind)
+            assertFalse(id, a.reviewed)
             assertEquals(said, atom(id), HudhudKnowledge.read(said))
             assertTrue(id, a.sources.size == a.tiers.size && a.tiers.all { it in 1..4 })
         }

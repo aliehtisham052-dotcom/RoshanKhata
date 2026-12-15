@@ -362,6 +362,10 @@ jobs:
       # HudhudKnowledgeAtoms.kt is the table atoms.tsv writes.
       - name: Every knowledge atom has its source, tier and day, and the table the app ships is current
         run: python3 scripts/check_knowledge_atoms.py
+      # Marhala 5, step 2 (15 Dec 2026): the lifecycle rule (no source, no status, ACTIVE with reviewed_by pending, no review day
+      # fail) is proven by planting each fault in a copy of a row.
+      - name: The knowledge lifecycle check catches each planted fault
+        run: python3 scripts/check_knowledge_atoms.py --self-test
       # Plan B4 (25 Nov 2026): the pairwise array of language, trade, platform, text size and theme is current.
       - name: The language and trade covering array is current
         run: python3 scripts/gen_covering_array.py --check

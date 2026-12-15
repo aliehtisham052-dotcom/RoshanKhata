@@ -35,6 +35,18 @@ enum class KnowKind {
     UNSUPPORTED
 }
 
+/**
+ * The life of a knowledge atom (Marhala 5, step 2; plan gate "only an ACTIVE card answers; every card has its source"): [DRAFT]
+ * is written and not reviewed, [REVIEWED] is read against its source and not yet released, [ACTIVE] answers, [RETIRED] was
+ * withdrawn. Only [ACTIVE] answers ([answers]); the others stay in the table, so their history is kept.
+ */
+enum class KnowStatus {
+    DRAFT, REVIEWED, ACTIVE, RETIRED;
+
+    /** Only an ACTIVE atom answers a question, is named by a chip or sits beside another atom. */
+    val answers: Boolean get() = this == ACTIVE
+}
+
 /** Which limit a refused sentence met ([KnowKind.UNSUPPORTED]). */
 enum class KnowLimit { PESTICIDE, MEDICINE, DOSE, TAX_RATE, RULING }
 
@@ -47,6 +59,9 @@ enum class KnowMeasure { MARGIN, MARKUP, PROFIT }
  * none), the Formula Book ids it rests on ([formulas]), its [sources] (by name, with a tier 1–5 each: the addresses stay in
  * atoms.tsv, where scripts/check_knowledge_atoms.py holds them, so the app holds no address it could be thought to contact) and
  * the day they were read, and who reviewed it ("pending" until a person has: then the card says "general guidance", never "verified").
+ * [status] is its life ([KnowStatus]: only ACTIVE answers), [reviewDate] the day of the review (YYYY-MM-DD, "" before one) and [flag]
+ * "scholar" when a qualified Hanafi scholar is to answer its Shariah part (null: none). An AI's review ([AI_REVIEW]) lets an atom
+ * be ACTIVE but is never a person's: [reviewed] stays false and the card says "general guidance".
  */
 data class KnowledgeAtom(
     val id: String,
@@ -60,10 +75,19 @@ data class KnowledgeAtom(
     val sources: List<String>,
     val tiers: List<Int>,
     val dateRead: String,
-    val reviewedBy: String
+    val reviewedBy: String,
+    val status: KnowStatus,
+    val reviewDate: String,
+    val flag: String?
 ) {
-    /** A person has read it against its source ("pending" is nobody yet). */
-    val reviewed: Boolean get() = reviewedBy != PENDING
+    /** The review is an AI's ("claude-review <day> (sources checked)"): sources were checked, no person has read the atom. */
+    val aiReviewed: Boolean get() = reviewedBy.startsWith(AI_REVIEW)
+
+    /** A person has read it against its source ("pending" is nobody yet, and an AI's review is not a person). */
+    val reviewed: Boolean get() = reviewedBy != PENDING && !aiReviewed
+
+    /** Only an ACTIVE atom answers. */
+    val answers: Boolean get() = status.answers
 
     /** The card's kind for this atom. */
     val kind: KnowKind get() = if (reviewed) KnowKind.VERIFIED else KnowKind.GENERAL_GUIDANCE
@@ -71,10 +95,13 @@ data class KnowledgeAtom(
     companion object {
         const val PENDING = "pending"
 
+        /** What an AI's review begins with in reviewed_by; it is never a person's review ([reviewed]). */
+        const val AI_REVIEW = "claude-review "
+
         /** The columns of atoms.tsv, in order. */
         val COLUMNS = listOf(
             "id", "module", "concept", "title", "definition", "example", "exception", "formula_id", "source", "source_url",
-            "source_tier", "date_read", "reviewed_by"
+            "source_tier", "date_read", "reviewed_by", "status", "review_date", "flag"
         )
 
         /**
@@ -94,7 +121,9 @@ data class KnowledgeAtom(
                     id = c[0], module = c[1].toInt(), concept = c[2], title = c[3], definition = c[4], example = opt(c[5]),
                     exception = opt(c[6]), formulas = opt(c[7])?.split(';')?.map { it.trim() } ?: emptyList(),
                     sources = many(c[8]), tiers = many(c[10]).map { it.toInt() }, dateRead = c[11],
-                    reviewedBy = c[12]
+                    reviewedBy = c[12],
+                    status = KnowStatus.values().firstOrNull { it.name == c[13] } ?: throw IllegalArgumentException("atoms.tsv: status ${c[13]} in: $line"),
+                    reviewDate = opt(c[14]) ?: "", flag = opt(c[15])
                 )
             }
         }
@@ -103,8 +132,25 @@ data class KnowledgeAtom(
 
 object HudhudKnowledge {
 
-    /** The atom of [id], from the table the app ships ([HudhudKnowledgeAtoms.ALL]). */
-    fun atom(id: String?): KnowledgeAtom? = id?.let { k -> HudhudKnowledgeAtoms.ALL.firstOrNull { it.id == k } }
+    /**
+     * The table the reader and the cards use: the table the app ships ([HudhudKnowledgeAtoms.ALL]), or the one a test of this
+     * thread put in its place ([withTable]) to try a DRAFT or a RETIRED atom. Nothing else changes it.
+     */
+    private val tableOfTest = ThreadLocal<List<KnowledgeAtom>?>()
+    private val table: List<KnowledgeAtom> get() = tableOfTest.get() ?: HudhudKnowledgeAtoms.ALL
+
+    /** Runs [block] with [atoms] as the table on this thread, then puts the shipped table back (tests only). */
+    internal fun <T> withTable(atoms: List<KnowledgeAtom>, block: () -> T): T {
+        val before = tableOfTest.get()
+        tableOfTest.set(atoms)
+        try { return block() } finally { tableOfTest.set(before) }
+    }
+
+    /**
+     * The atom of [id] that may answer: from the table the app ships, and only when it is ACTIVE (plan gate: only an ACTIVE card
+     * answers). A DRAFT, REVIEWED or RETIRED atom is none here, so no sentence reads it, no card tells it and no chip names it.
+     */
+    fun atom(id: String?): KnowledgeAtom? = id?.let { k -> table.firstOrNull { it.id == k && it.answers } }
 
     /** More words than this is a sentence about something else. */
     private const val MAX_WORDS = 20
@@ -761,6 +807,8 @@ object HudhudKnowledge {
             return Hudhud.Ask.Knowledge(KnowKind.NEEDS_CLARIFICATION, asked = asked)
         }
         val atom = if (asked == KnowMeasure.MARKUP) "K202" else "K201"
+        // A worked figure is told with its atom's source: an atom that does not answer (not ACTIVE) leaves the sentence read as before.
+        if (atom(atom) == null) return null
         return Hudhud.Ask.Knowledge(KnowKind.CALCULATED, atom = atom, cost = values[cost], sale = values[sale], asked = asked)
     }
 }

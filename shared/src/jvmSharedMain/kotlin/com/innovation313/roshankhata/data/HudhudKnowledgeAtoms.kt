@@ -13,7 +13,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F02"),
             sources = listOf("Business Development Bank of Canada (BDC), Glossary: Accounts receivable"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K102", module = 1, concept = "payable (to give)",
@@ -21,7 +22,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F03"),
             sources = listOf("Business Development Bank of Canada (BDC), Glossary: Accounts payable"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K103", module = 1, concept = "net balance",
@@ -29,7 +31,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F01"),
             sources = listOf("Business Development Bank of Canada (BDC), Glossary: Accounts receivable", "Business Development Bank of Canada (BDC), Glossary: Accounts payable"),
             tiers = listOf(2, 2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K104", module = 1, concept = "credit concentration",
@@ -37,7 +40,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F65"),
             sources = listOf("OCC Comptroller's Handbook, Concentrations of Credit, v3.0 (Sep 2026) (supports the idea only; the share shown is the app's own figure)"),
             tiers = listOf(1), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K201", module = 2, concept = "margin",
@@ -45,7 +49,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F66"),
             sources = listOf("eCampusOntario, Business and Financial Math, 1.3 Markup"),
             tiers = listOf(3), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K202", module = 2, concept = "markup",
@@ -53,7 +58,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F67"),
             sources = listOf("eCampusOntario, Business and Financial Math, 1.3 Markup"),
             tiers = listOf(3), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K203", module = 2, concept = "margin and markup",
@@ -61,7 +67,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F66", "F67"),
             sources = listOf("eCampusOntario, Business and Financial Math, 1.3 Markup"),
             tiers = listOf(3), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K204", module = 2, concept = "contribution per unit",
@@ -69,7 +76,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F68"),
             sources = listOf("University of Missouri Extension, Break-even Pricing, Revenue and Units (G648, Rahe and Milhollin, revised 2026)", "University of Maryland Extension, Determine Your Contributive Margin Before Setting Your Price (G. S. Myers)"),
             tiers = listOf(3, 3), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K205", module = 2, concept = "break-even units",
@@ -77,7 +85,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F69"),
             sources = listOf("University of Missouri Extension, Break-even Pricing, Revenue and Units (G648, Rahe and Milhollin, revised 2026)"),
             tiers = listOf(3), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K206", module = 2, concept = "discount and markup",
@@ -85,7 +94,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F67", "F66"),
             sources = listOf("eCampusOntario, Business and Financial Math, 1.5 Discounts, markup and markdown", "eCampusOntario, Business and Financial Math, 1.3 Markup"),
             tiers = listOf(3, 3), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K301", module = 3, concept = "cash and profit",
@@ -93,7 +103,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F13", "F23"),
             sources = listOf("Nebraska SBDC, University of Nebraska Omaha, Why Cash Flow is More Important than Profit (A. Boex, 2020)", "U.S. Small Business Administration, Manage your finances (accrual and cash method)"),
             tiers = listOf(3, 2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K302", module = 3, concept = "cash cycle",
@@ -101,7 +112,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = emptyList(),
             sources = listOf("K. S. Bigel, Corporate Finance (Touro University open textbook, CC BY 4.0), the cash conversion cycle"),
             tiers = listOf(3), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K303", module = 3, concept = "credit sales and cash",
@@ -109,7 +121,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F02"),
             sources = listOf("Nebraska SBDC, University of Nebraska Omaha, Why Cash Flow is More Important than Profit (A. Boex, 2020)", "Small Business Development Corporation, Western Australia, Providing credit to customers"),
             tiers = listOf(3, 2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K401", module = 4, concept = "stock cover",
@@ -117,7 +130,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F33"),
             sources = listOf("K. S. Bigel, Corporate Finance (Touro University open textbook, CC BY 4.0), the cash conversion cycle", "NC State University, Supply Chain Resource Cooperative, Safety stock"),
             tiers = listOf(3, 3), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K402", module = 4, concept = "reorder point",
@@ -125,7 +139,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F34", "F60"),
             sources = listOf("NC State University, Supply Chain Resource Cooperative, Safety stock"),
             tiers = listOf(3), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K403", module = 4, concept = "dead stock",
@@ -133,7 +148,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = emptyList(),
             sources = listOf("Business Development Bank of Canada (BDC), Inventory management: tactics to reduce costs and recover cash"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K404", module = 4, concept = "FIFO and FEFO",
@@ -141,7 +157,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F53", "F54"),
             sources = listOf("World Health Organization, e-Manual, warehousing and inventory management policy (FEFO and FIFO, batch and expiry)"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K501", module = 5, concept = "credit limit",
@@ -149,7 +166,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F04"),
             sources = listOf("Small Business Development Corporation, Western Australia, Providing credit to customers"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K502", module = 5, concept = "ageing of dues",
@@ -157,7 +175,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F29"),
             sources = listOf("Office of the Washington State Auditor, Accounts receivable help: red flags in your aging report (2025) (supports the 30-day buckets only; paying the oldest first is the app's own rule)"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K503", module = 5, concept = "tone of a payment reminder",
@@ -165,7 +184,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = emptyList(),
             sources = listOf("Business Victoria (Victorian Government), Manage overdue payments and debt recovery"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K504", module = 5, concept = "Qarz-e-Hasna as a loan, not a sale",
@@ -173,7 +193,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F07", "F38"),
             sources = listOf("State Bank of Pakistan, Glossary on Islamic Banking (Qard)"),
             tiers = listOf(1), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = "scholar"
         ),
         KnowledgeAtom(
             id = "K601", module = 6, concept = "sales tax (no rate)",
@@ -181,7 +202,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = emptyList(),
             sources = listOf("Federal Board of Revenue (FBR), Sales Tax Basics", "Sales Tax Act 1990 (updated to 30 Jun 2026), s.7(1), FBR"),
             tiers = listOf(2, 1), dateRead = "2026-12-15",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K602", module = 6, concept = "withholding tax (no rate)",
@@ -189,7 +211,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = emptyList(),
             sources = listOf("Federal Board of Revenue (FBR), Withholding Taxes"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K603", module = 6, concept = "tax inclusive and exclusive prices (no rate)",
@@ -197,7 +220,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F44"),
             sources = listOf("GOV.UK, Charge, reclaim and record VAT: VAT-inclusive and exclusive prices", "Federal Board of Revenue (FBR), Sales Tax Basics"),
             tiers = listOf(2, 2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K701", module = 7, concept = "nisab on the Zakat page",
@@ -205,7 +229,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F35", "F37"),
             sources = listOf("Darul Ifta, Darul Uloom Deoband, fatwa 1758/B=399/TB=1433 (nisab and rate)"),
             tiers = listOf(4), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = "scholar"
         ),
         KnowledgeAtom(
             id = "K702", module = 7, concept = "Qarz-e-Hasna on the Zakat page",
@@ -213,7 +238,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F36", "F38"),
             sources = listOf("State Bank of Pakistan, Glossary on Islamic Banking (Qard)", "Darul Iftaa Mahmudiyyah (Zambia), Is Zakaat due on debts receivable?"),
             tiers = listOf(1, 4), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = "scholar"
         ),
         KnowledgeAtom(
             id = "K703", module = 7, concept = "doubtful debts on the Zakat page",
@@ -221,7 +247,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F36"),
             sources = listOf("Darul Iftaa Mahmudiyyah (Zambia), Is Zakaat due on debts receivable?"),
             tiers = listOf(4), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = "scholar"
         ),
         KnowledgeAtom(
             id = "K801", module = 8, concept = "packs and units",
@@ -229,7 +256,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F55"),
             sources = listOf("Competition and Markets Authority (GOV.UK), Unit pricing: information for consumers (2015)"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K802", module = 8, concept = "batch and expiry",
@@ -237,7 +265,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = listOf("F53", "F54"),
             sources = listOf("World Health Organization, e-Manual, warehousing and inventory management policy (FEFO and FIFO, batch and expiry)"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
             id = "K803", module = 8, concept = "price list, cash and credit price",
@@ -245,7 +274,8 @@ internal object HudhudKnowledgeAtoms {
             formulas = emptyList(),
             sources = listOf("Competition and Markets Authority (GOV.UK), Unit pricing: information for consumers (2015)"),
             tiers = listOf(2), dateRead = "2026-11-26",
-            reviewedBy = "pending"
+            reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-14", flag = "scholar"
         )
     )
 }

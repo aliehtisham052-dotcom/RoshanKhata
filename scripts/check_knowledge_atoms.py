@@ -4,6 +4,7 @@ ships written from it.
 
     python3 scripts/check_knowledge_atoms.py           # check (Strings CI, run_release_checks.sh); exit 1 on any problem
     python3 scripts/check_knowledge_atoms.py --write   # write HudhudKnowledgeAtoms.kt from atoms.tsv, then check
+    python3 scripts/check_knowledge_atoms.py --self-test   # plant each lifecycle fault in a copy of a row and prove it is caught
 
 Fails when
   1. the header is not the loader's (KnowledgeAtom.COLUMNS), an id is malformed or repeated, or its module is not its hundreds;
@@ -15,9 +16,15 @@ Fails when
   6. the day read is not a real day (YYYY-MM-DD) or is after today;
   7. HudhudKnowledgeAtoms.kt is not exactly what this script writes from atoms.tsv (the file moved without its table);
   8. a source's address is on a host whose own terms forbid ingestion into AI offerings (REFUSED_HOSTS: OpenStax, the owner's
-     decision of 26 Nov 2026), so no atom may cite it.
+     decision of 26 Nov 2026), so no atom may cite it;
+  9. the lifecycle (Marhala 5, step 2; plan gate "only an ACTIVE card answers; every card has its source"): an atom has no source,
+     or no status (STATUSES: DRAFT, REVIEWED, ACTIVE, RETIRED), or is REVIEWED or ACTIVE with reviewed_by "pending", or is REVIEWED or
+     ACTIVE with no review_date (a real day, not after today); a flag is not "-" or "scholar". The one AI review a table may name is
+     exactly "claude-review <d Mon yyyy> (sources checked)", on the day review_date says; it lets an atom be ACTIVE and is never a
+     person's review (the card still says "general guidance": the count printed at the end).
 Drift protection, not proof (lesson 125): it cannot say that a definition is TRUE to its source; a person reviews each atom and
-writes their name in reviewed_by ("pending" until then, and the card says "general guidance").
+writes their name in reviewed_by ("pending" until then, and the card says "general guidance"; an AI's checked-sources note never
+makes the card "verified").
 """
 import csv
 import datetime
@@ -32,7 +39,11 @@ FORMULAS = ROOT / "docs/formula-book.tsv"
 RES = ROOT / "app/src/main/res"
 LOCALES = ["values", "values-b+ur+Latn", "values-ur", "values-sd", "values-fa", "values-ar", "values-in", "values-hi", "values-bn"]
 COLUMNS = ["id", "module", "concept", "title", "definition", "example", "exception", "formula_id", "source", "source_url",
-           "source_tier", "date_read", "reviewed_by"]
+           "source_tier", "date_read", "reviewed_by", "status", "review_date", "flag"]
+STATUSES = ["DRAFT", "REVIEWED", "ACTIVE", "RETIRED"]
+FLAGS = ["-", "scholar"]
+# The only words an AI may have in reviewed_by: "the sources were checked on that day". Never a person's review.
+AI_REVIEW = re.compile(r"claude-review (\d{1,2}) ([A-Z][a-z]{2}) (\d{4}) \(sources checked\)")
 # Hosts whose pages say their content may not be used to train or be ingested into AI offerings without permission: never a
 # source of an atom (the owner, 26 Nov 2026; rights register RS-15, rejected).
 REFUSED_HOSTS = {"openstax.org": "its pages forbid ingestion into AI offerings without OpenStax's permission (RS-15, rejected)"}
@@ -82,12 +93,46 @@ def render(data):
             f"            formulas = {formulas},\n"
             f"            sources = {many(d['source'])},\n"
             f"            tiers = listOf({', '.join(str(int(t)) for t in d['source_tier'].split(' | '))}), dateRead = {kt_string(d['date_read'])},\n"
-            f"            reviewedBy = {kt_string(d['reviewed_by'])}\n"
+            f"            reviewedBy = {kt_string(d['reviewed_by'])}, status = KnowStatus.{d['status']},\n"
+            f"            reviewDate = {kt_string('' if d['review_date'] == '-' else d['review_date'])}, flag = {'null' if d['flag'] == '-' else kt_string(d['flag'])}\n"
             "        )"
         )
     out.append(",\n".join(items))
     out += ["    )", "}", ""]
     return "\n".join(out)
+
+
+def lifecycle(aid, d, today):
+    """The lifecycle of one atom (rule 9): source, status, reviewer and day agree with the status."""
+    out = []
+    status = d["status"].strip()
+    if not d["source"].strip() or d["source"].strip() == "-" or not d["source_url"].strip() or d["source_url"].strip() == "-":
+        out.append(f"{aid}: no source (every card has its source)")
+    if status not in STATUSES:
+        out.append(f"{aid}: status {status!r} is not one of {'/'.join(STATUSES)} (an atom with no status never answers)")
+    if d["flag"] not in FLAGS:
+        out.append(f"{aid}: flag {d['flag']!r} is not one of {' / '.join(FLAGS)}")
+    reviewed_by = d["reviewed_by"].strip()
+    review_date = d["review_date"].strip()
+    day = None
+    if review_date != "-":
+        try:
+            day = datetime.date.fromisoformat(review_date)
+            if day > today:
+                out.append(f"{aid}: review date {day} is after today")
+        except ValueError:
+            out.append(f"{aid}: review date {review_date!r} is not YYYY-MM-DD (or '-' before a review)")
+    if status in ("REVIEWED", "ACTIVE"):
+        if reviewed_by in ("", "pending"):
+            out.append(f"{aid}: {status} with reviewed_by {reviewed_by!r}: an atom nobody has reviewed cannot be {status}")
+        if day is None:
+            out.append(f"{aid}: {status} with no review date")
+    m = AI_REVIEW.fullmatch(reviewed_by)
+    if m and day is not None:
+        said = f"{int(m.group(1))} {m.group(2)} {m.group(3)}"
+        if said != f"{day.day} {day.strftime('%b')} {day.year}":
+            out.append(f"{aid}: reviewed_by names {said} but review_date is {day}")
+    return out
 
 
 def check(head, data):
@@ -140,6 +185,8 @@ def check(head, data):
         elif all(t == "5" for t in tiers):
             problems.append(f"{aid}: every source is tier 5 (a blog or a forum never stands alone)")
         for col in ("source", "source_url", "reviewed_by"):
+            if col == "reviewed_by" and AI_REVIEW.fullmatch(d[col]):
+                continue
             if AI_WORDS.search(d[col]):
                 problems.append(f"{aid}: an AI named in {col} ({d[col]!r}); an AI is never a source or a reviewer")
         try:
@@ -150,20 +197,69 @@ def check(head, data):
             problems.append(f"{aid}: date read {d['date_read']!r} is not YYYY-MM-DD")
         if not d["reviewed_by"].strip():
             problems.append(f"{aid}: reviewed_by is empty (write 'pending' until a person has reviewed it)")
+        problems += lifecycle(aid, d, today)
     if not KT.exists() or KT.read_text(encoding="utf-8") != render(data):
         problems.append(f"{KT.relative_to(ROOT)} differs from what the script writes from atoms.tsv: run --write")
     return problems
 
 
+def self_test():
+    """Rule 9 proven by planting: each fault in a copy of a good row is caught with its own words; the good states are not."""
+    head, data = rows()
+    good = dict(zip(COLUMNS, data[0]))
+    today = datetime.date.today()
+    cases = [  # (what is planted, the words the problem must carry, or None when no lifecycle problem may be raised)
+        ("no source", {"source": "-"}, "no source"),
+        ("no source address", {"source_url": ""}, "no source"),
+        ("no status", {"status": ""}, "status ''"),
+        ("a status that is none of the four", {"status": "LIVE"}, "status 'LIVE'"),
+        ("ACTIVE with reviewed_by pending", {"reviewed_by": "pending"}, "ACTIVE with reviewed_by 'pending'"),
+        ("REVIEWED with reviewed_by pending", {"status": "REVIEWED", "reviewed_by": "pending"}, "REVIEWED with reviewed_by 'pending'"),
+        ("ACTIVE with no review date", {"review_date": "-"}, "ACTIVE with no review date"),
+        ("a review date after today", {"review_date": str(today + datetime.timedelta(days=3))}, "is after today"),
+        ("a review date that is no day", {"review_date": "14 Dec"}, "not YYYY-MM-DD"),
+        ("an AI review naming another day than review_date", {"review_date": "2026-12-13"}, "reviewed_by names"),
+        ("a flag that is not scholar", {"flag": "mufti"}, "flag 'mufti'"),
+        ("an AI named as reviewer outside the one allowed form", {"reviewed_by": "claude opus"}, None),
+        ("DRAFT, pending, no review date", {"status": "DRAFT", "reviewed_by": "pending", "review_date": "-"}, None),
+        ("RETIRED, pending", {"status": "RETIRED", "reviewed_by": "pending", "review_date": "-"}, None),
+        ("ACTIVE reviewed by a person", {"reviewed_by": "owner:2026-12-14"}, None),
+    ]
+    bad = 0
+    for what, change, words in cases:
+        d = dict(good, **change)
+        found = lifecycle(good["id"], d, today)
+        if what.startswith("an AI named"):
+            found = [p for p in check(head, [[d[c] for c in COLUMNS]]) if "an AI named" in p]
+            words = "an AI named in reviewed_by"
+        if words is None:
+            ok = not found
+        else:
+            ok = any(words in p for p in found)
+        if not ok:
+            bad += 1
+        print(("ok   " if ok else "FAIL ") + what + ("" if ok else f" -> {found}"))
+    if lifecycle(good["id"], good, today):
+        bad += 1
+        print("FAIL the shipped first row raises a lifecycle problem:", lifecycle(good["id"], good, today))
+    print(f"{len(cases)} planted cases, {bad} not caught")
+    return 1 if bad else 0
+
+
 def main():
+    if "--self-test" in sys.argv[1:]:
+        return self_test()
     head, data = rows()
     if "--write" in sys.argv[1:]:
         KT.write_text(render(data), encoding="utf-8")
     problems = check(head, data)
     for p in problems:
         print("FAIL", p)
-    pending = sum(1 for r in data if len(r) == len(COLUMNS) and r[COLUMNS.index("reviewed_by")] == "pending")
-    print(f"{len(data)} atoms checked, {len(problems)} problems; {pending} still waiting for a person's review")
+    full = [dict(zip(COLUMNS, r)) for r in data if len(r) == len(COLUMNS)]
+    waiting = sum(1 for d in full if d["reviewed_by"] == "pending" or AI_REVIEW.fullmatch(d["reviewed_by"]))
+    by = {s: sum(1 for d in full if d["status"] == s) for s in STATUSES}
+    print(f"{len(data)} atoms checked, {len(problems)} problems; {waiting} still waiting for a person's review; "
+          + ", ".join(f"{n} {s}" for s, n in by.items()) + f"; {sum(1 for d in full if d['flag'] == 'scholar')} flagged for a scholar")
     return 1 if problems else 0
 
 
