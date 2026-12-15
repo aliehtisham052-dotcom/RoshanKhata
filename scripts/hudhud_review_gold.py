@@ -21,6 +21,7 @@ positions as file:line only, never a sentence.
 The window 2 rule (docs/training-window-plan-14dec2026.md, "Window 2 rules", D15-14) is enforced by hudhud_cycle.py verdict
 --review-rule w2; this module holds its numbers (NOISE_W2) and its pure check (window2_check).
 """
+import hashlib
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -33,6 +34,12 @@ REVIEW_SETS = ("review_d", "review_o")
 # "Window 2 rules"): the most gold-scored OK rows any re-learning of the unchanged bank lost against the shipped sense, per set,
 # over 20 other 15-seed ensembles. A candidate may sit this many rows under its base, never more. Set BEFORE any window 2 data.
 NOISE_W2 = {"review_d": None, "review_o": None}
+# The review rows that became a money reading under at least one of those re-learnings of the UNCHANGED bank (file line numbers):
+# a money reading there is the shuffle's, not the data's, so such a row lost by a candidate is counted inside the bound and listed
+# for a person, never a hard zero by itself. Any OTHER lost row that becomes a money reading, and every wrong side, stays a hard zero.
+CHURN_MONEY_W2 = {"review_d": frozenset(), "review_o": frozenset()}
+# The review files those line numbers belong to (sha256): another file means the list no longer names the same rows (not judged).
+REVIEW_SHA_W2 = {"review_d": None, "review_o": None}
 
 # Readings that put a money figure in front of the owner (HudhudShown spelling). A lost row that now reads one of these (and not
 # its gold) is a hard zero under the window 2 rule: a wrong figure shown is worse than a page not found. Prefixes end in ':'.
@@ -156,10 +163,12 @@ def compare(base, cand):
     return out
 
 
-def window2_check(base_score, cand_score, lost, noise, ensemble):
+def window2_check(base_score, cand_score, lost, noise, ensemble, churn=None):
     """Reasons the window 2 review rule fails under one ensemble ([] = passes). Pure (the tests drive it with made-up rows).
-    Rule: the candidate's gold-scored count is not below its base's minus the measured noise bound of the set, and no lost row
-    reads a wrong money side or becomes a money reading (hard zero, any ensemble)."""
+    Rule: the candidate's gold-scored count is not below its base's minus the measured noise bound of the set; no lost row reads
+    a wrong money side; no lost row becomes a money reading unless it is one of [churn] (set -> lines that became a money reading
+    when today's unchanged bank was learnt again): those count inside the bound and are listed for a person (hard zero otherwise)."""
+    churn = churn or {}
     reasons = []
     for s in REVIEW_SETS:
         n = noise.get(s)
@@ -169,7 +178,7 @@ def window2_check(base_score, cand_score, lost, noise, ensemble):
         b, c = base_score[s]["gold"], cand_score[s]["gold"]
         if c < b - n:
             reasons.append(f"{s} under ensemble {ensemble}: gold-scored {b} -> {c} ({c - b:+d}), more than the noise bound -{n}")
-        hard = [x for x in lost[s][0] if x[3] in HARD]
+        hard = [x for x in lost[s][0] if x[3] == "wrong side" or (x[3] == "money" and x[0] not in churn.get(s, ()))]
         for line, g, sh, cls in hard:
             reasons.append(f"{s}.tsv:{line} under ensemble {ensemble}: a lost row is now a {cls} reading ({g} -> {sh}; hard zero)")
     return reasons
@@ -223,6 +232,9 @@ def noise_table(gold, rows_dir):
 def cmd_noise(argv):
     gold, _ = load_gold()
     base, models = noise_table(gold, _arg(argv, "--rows"))
+    for s in REVIEW_SETS:
+        print(f"{s}.tsv sha256 {file_sha(RES / f'{s}.tsv')}")
+    print()
     print("# Review sets: today's bank learnt again, scored against gold (lost/gained against the shipped sense)\n")
     print("| model | " + " | ".join(f"{s} gold (lost/gained) | {s} lost by class" for s in REVIEW_SETS) + " |")
     print("|---|" + "---|---|" * len(REVIEW_SETS))
@@ -247,19 +259,30 @@ def cmd_noise(argv):
             hard = [sum(1 for x in m[3][s][0] if x[3] in HARD) for m in ms]
             pair = max(abs(a[2][s]["gold"] - b[2][s]["gold"]) for a in ms for b in ms) if len(ms) > 1 else 0
             rows_ever = sorted({x[0] for m in ms for x in m[3][s][0]})
+            money_rows = sorted({x[0] for m in ms for x in m[3][s][0] if x[3] == "money"})
             print(f"- {s}: lost min {min(lost)} max {max(lost)} mean {sum(lost) / len(lost):.2f}; models with a hard lost row "
                   f"{sum(1 for h in hard if h)} of {len(ms)} (rows {sum(hard)}); largest gap between two re-learnings {pair}; "
-                  f"{len(rows_ever)} distinct rows ever lost")
+                  f"{len(rows_ever)} distinct rows ever lost; became a money reading: lines {money_rows or '-'}; "
+                  f"wrong side {sum(1 for m in ms for x in m[3][s][0] if x[3] == 'wrong side')}")
         print()
     return 0
 
 
-def window2_for_cycle(out, noise=None, res=RES):
+def file_sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def window2_for_cycle(out, noise=None, res=RES, churn=None, shas=None):
     """(reasons, report lines) of the window 2 review rule on a cycle's DIR: every ensemble with both rows files."""
     noise = NOISE_W2 if noise is None else noise
+    churn = CHURN_MONEY_W2 if churn is None else churn
+    shas = REVIEW_SHA_W2 if shas is None else shas
     out = Path(out)
     gold, _ = load_gold(res)
     reasons, report = [], []
+    for s in REVIEW_SETS:
+        if shas.get(s) != file_sha(Path(res) / f"{s}.tsv"):
+            reasons.append(f"{s}.tsv is not the file the noise was measured on (REVIEW_SHA_W2): measure the noise again first")
     ens = sorted({f.stem.split("-")[-1] for f in out.glob("rows-candidate-*.tsv")}, key=lambda e: (e != "313", int(e)))
     if not ens:
         return ["no rows-candidate-*.tsv in the run: the window 2 review rule cannot be judged"], report
@@ -272,15 +295,16 @@ def window2_for_cycle(out, noise=None, res=RES):
         bs, cs, cmp_ = score(b), score(c), compare(b, c)
         for s in REVIEW_SETS:
             hard = sum(1 for x in cmp_[s][0] if x[3] in HARD)
+            known = sum(1 for x in cmp_[s][0] if x[3] == "money" and x[0] in churn.get(s, ()))
             report.append(f"| {e} | {s} | {bs[s]['gold']} -> {cs[s]['gold']} ({cs[s]['gold'] - bs[s]['gold']:+d}) | "
-                          f"-{len(cmp_[s][0])}/+{len(cmp_[s][1])} | {hard} | {noise.get(s)} |")
-        reasons += window2_check(bs, cs, cmp_, noise, e)
+                          f"-{len(cmp_[s][0])}/+{len(cmp_[s][1])} | {hard} ({known} on the churn list) | {noise.get(s)} |")
+        reasons += window2_check(bs, cs, cmp_, noise, e, churn)
     return reasons, report
 
 
 def cmd_window2(argv):
     reasons, report = window2_for_cycle(_arg(argv, "--out"))
-    print("| ensemble | set | gold-scored base -> candidate | lost/gained | hard lost | noise bound |")
+    print("| ensemble | set | gold-scored base -> candidate | lost/gained | money/wrong-side lost | noise bound |")
     print("|---|---|---|---|---|---|")
     print("\n".join(report))
     print("window 2 review rule: " + ("PASS" if not reasons else "FAIL"))

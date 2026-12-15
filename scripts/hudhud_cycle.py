@@ -78,7 +78,9 @@ The review sets' part of rule 4 is chosen with `verdict --review-rule w1|w2` (hu
   w1 (the rule above, since 26 Nov 2026): each review set's held rows -12 under any ensemble;
   w2 (training window 2, D15-14, 15 Dec 2026; docs/training-window-plan-14dec2026.md "Window 2 rules"): under EVERY ensemble
      the candidate's gold-scored count of each review set is not below its base's minus the noise bound measured on today's
-     own bank (hudhud_review_gold.NOISE_W2), and no lost review row reads a wrong money side or becomes a money reading.
+     own bank (hudhud_review_gold.NOISE_W2); no lost review row reads a wrong money side; and no lost review row becomes a
+     money reading unless today's unchanged bank, learnt again, already turned that row into one (CHURN_MONEY_W2: counted in
+     the bound, listed for a person). The review files must be the measured ones (REVIEW_SHA_W2), else not judged.
   Either way the verdict REPORTS the gold-scored figures (scripts/hudhud_review_gold.py) beside the cycle's own.
 """
 import hashlib
@@ -604,7 +606,7 @@ def verdict(argv):
         if gold_problem:
             lines.append(f"- not scored: {gold_problem}")
         else:
-            lines += ["| ensemble | set | gold-scored base -> candidate | lost/gained | hard lost | noise bound |", "|---|---|---|---|---|---|"]
+            lines += ["| ensemble | set | gold-scored base -> candidate | lost/gained | money/wrong-side lost | noise bound |", "|---|---|---|---|---|---|"]
             lines += gold_report
         lines.append("")
     calib_note = out / "calibration-summary.txt"

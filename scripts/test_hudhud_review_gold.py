@@ -159,9 +159,12 @@ class Compare(Fixture):
 class Window2(Fixture):
     NOISE = {"review_d": 2, "review_o": 2}
 
-    def check(self, base_changes, cand_changes, noise=None):
+    def check(self, base_changes, cand_changes, noise=None, churn=None):
         b, c = self.joined("b.tsv", base_changes), self.joined("c.tsv", cand_changes)
-        return G.window2_check(G.score(b), G.score(c), G.compare(b, c), self.NOISE if noise is None else noise, "313")
+        return G.window2_check(G.score(b), G.score(c), G.compare(b, c), self.NOISE if noise is None else noise, "313", churn)
+
+    def shas(self):
+        return {s: G.file_sha(self.res / f"{s}.tsv") for s in G.REVIEW_SETS}
 
     def test_a_loss_inside_the_bound_with_no_hard_row_passes(self):
         self.assertEqual(self.check({}, {("review_d", 6): "Status:LOW_STOCK", ("review_d", 7): "Person:DETAILS"}), [])
@@ -177,6 +180,15 @@ class Window2(Fixture):
     def test_a_wrong_side_fails(self):
         r = self.check({}, {("review_d", 3): "Figure:TO_GIVE"})
         self.assertTrue(any("review_d.tsv:3" in x and "wrong side" in x for x in r), r)
+
+    def test_a_churn_row_that_becomes_a_money_reading_counts_inside_the_bound(self):
+        churn = {"review_d": frozenset({4}), "review_o": frozenset()}
+        self.assertEqual(self.check({}, {("review_d", 4): "Period:PROFIT"}, churn=churn), [])
+        # the churn list never excuses a wrong side, another row, or a loss past the bound
+        r = self.check({}, {("review_d", 3): "Figure:TO_GIVE"}, churn={"review_d": frozenset({3})})
+        self.assertTrue(any("wrong side" in x for x in r), r)
+        r = self.check({}, {("review_d", 4): "Period:PROFIT", ("review_d", 6): "Today", ("review_d", 7): "Today"}, churn=churn)
+        self.assertTrue(any("noise bound -2" in x for x in r), r)
 
     def test_a_money_reading_lost_is_reported_not_hard(self):
         self.assertEqual(self.check({}, {("review_d", 3): "Status:LOW_STOCK"}), [])
@@ -195,7 +207,7 @@ class Window2(Fixture):
         for e in ("313", "1000", "2000"):
             (out / f"rows-base-{e}.tsv").write_text(rows_text(), encoding="utf-8")
             (out / f"rows-candidate-{e}.tsv").write_text(rows_text({("review_d", 4): "Period:PROFIT"} if e == "2000" else {}), encoding="utf-8")
-        reasons, report = G.window2_for_cycle(out, self.NOISE, self.res)
+        reasons, report = G.window2_for_cycle(out, self.NOISE, self.res, {}, self.shas())
         self.assertEqual(len(report), 6)
         self.assertTrue(report[0].startswith("| 313 |"))
         self.assertEqual(len(reasons), 1)
@@ -205,8 +217,19 @@ class Window2(Fixture):
         out = self.dir / "cycle"
         out.mkdir()
         (out / "rows-candidate-313.tsv").write_text(rows_text(), encoding="utf-8")
-        reasons, _ = G.window2_for_cycle(out, self.NOISE, self.res)
+        reasons, _ = G.window2_for_cycle(out, self.NOISE, self.res, {}, self.shas())
         self.assertTrue(any("rows-base-313.tsv is missing" in r for r in reasons), reasons)
+
+    def test_another_review_file_is_not_judged(self):
+        out = self.dir / "cycle"
+        out.mkdir()
+        for e in ("313",):
+            (out / f"rows-base-{e}.tsv").write_text(rows_text(), encoding="utf-8")
+            (out / f"rows-candidate-{e}.tsv").write_text(rows_text(), encoding="utf-8")
+        shas = self.shas()
+        shas["review_o"] = "0" * 64
+        reasons, _ = G.window2_for_cycle(out, self.NOISE, self.res, {}, shas)
+        self.assertTrue(any("review_o.tsv is not the file the noise was measured on" in r for r in reasons), reasons)
 
 
 class Noise(Fixture):
@@ -283,7 +306,11 @@ class CycleVerdict(unittest.TestCase):
 
 class Bound(unittest.TestCase):
     def test_the_window2_bound_is_set_and_small(self):
+        gold, _ = G.load_gold()
         for s in G.REVIEW_SETS:
+            self.assertEqual(G.REVIEW_SHA_W2[s], G.file_sha(G.RES / f"{s}.tsv"), f"{s}.tsv moved since the noise was measured")
+            lines = {l for v in gold[s].values() for l, _ in v}
+            self.assertTrue(G.CHURN_MONEY_W2[s] <= lines, f"{s}: a churn line is not an OK row")
             n = G.NOISE_W2[s]
             self.assertIsInstance(n, int, f"{s}: NOISE_W2 not set (it is measured before any window 2 data)")
             self.assertTrue(0 <= n < 12, f"{s}: {n} is not tighter than the cycle's old -12")
