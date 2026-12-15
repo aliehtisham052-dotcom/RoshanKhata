@@ -300,6 +300,13 @@ object AnswerBook {
     private fun daysWords(d: VoiceQuestion.Dated, from: Long): String =
         DateWords.format(if (oneDay(d)) "d MMM yyyy" else "MMMM yyyy", from)
 
+    /**
+     * The sales of a month named outright that is THIS month are this month so far (MonthWindow, D15-19, BC-1300), as "this
+     * month's sale" reads them; any other day or month is its own whole span.
+     */
+    private fun soFar(span: Pair<Long, Long>, now: Long): Pair<Long, Long> =
+        if (span == Hudhud.span(VoiceQuestion.Window.THIS_MONTH, now)) MonthWindow.thisMonth(now) else span
+
     /** A day, not a whole month: a day of the month, the day before yesterday, the last such weekday. */
     private fun oneDay(d: VoiceQuestion.Dated): Boolean = d.month == null || d.day != null
 
@@ -319,8 +326,9 @@ object AnswerBook {
             Hudhud.DatedOf.SALES -> {
                 val label = context.getString(W.hudhud_sales_on, words)
                 if (!AnswerGate.reports()) return AnswerCard(Mood.CALM, label = label, lines = listOf(context.getString(W.hudhud_owner_only)))
-                saleSum(context, dao, W.hudhud_sales_on, label, from, to, ScreenId.SALES_REPORT)
-                    .copy(openWith = OpenWith.SalesDays(from, DayMath.startOfDay(to - 1)))
+                val (sf, st) = soFar(span, context.now())
+                saleSum(context, dao, W.hudhud_sales_on, label, sf, st, ScreenId.SALES_REPORT)
+                    .copy(openWith = OpenWith.SalesDays(sf, DayMath.startOfDay(st - 1)))
             }
             Hudhud.DatedOf.PROFIT -> {
                 val label = context.getString(W.hudhud_profit_on, words)
@@ -414,7 +422,8 @@ object AnswerBook {
             val label = context.getString(periodLabel(a.measure, a.window))
             val (from, to) = Hudhud.span(a.window, context.now())
             label to when (a.measure) {
-                Hudhud.Measure.SALES -> dao.salesTotalBetween(from, to)
+                // this month's sales: the month so far (MonthWindow, D15-19), the figure [period]'s card says
+                Hudhud.Measure.SALES -> MonthWindow.done(a.window, context.now()).let { (f, t) -> dao.salesTotalBetween(f, t) }
                 Hudhud.Measure.PROFIT -> when (a.window) {
                     VoiceQuestion.Window.THIS_MONTH -> monthProfit(context, dao, VoiceQuestion.Window.THIS_MONTH)
                     VoiceQuestion.Window.LAST_MONTH -> monthProfit(context, dao, VoiceQuestion.Window.LAST_MONTH)
@@ -430,7 +439,7 @@ object AnswerBook {
             } else {
                 val (from, to) = span
                 val label = context.getString(if (sales) W.hudhud_sales_on else W.hudhud_profit_on, daysWords(a.days, from))
-                label to if (sales) dao.salesTotalBetween(from, to) else Profit.between(dao, from, to).let { r -> if (r.isEmpty) null else r.grossProfit }
+                label to if (sales) soFar(span, context.now()).let { (f, t) -> dao.salesTotalBetween(f, t) } else Profit.between(dao, from, to).let { r -> if (r.isEmpty) null else r.grossProfit }
             }
         }
         else -> null
@@ -847,13 +856,12 @@ object AnswerBook {
         if (!AnswerGate.reports()) {
             return AnswerCard(Mood.CALM, label = label, lines = listOf(context.getString(W.hudhud_owner_only)))
         }
-        // The day and the month exactly as Insights' own voice answers took them.
+        // The day as Insights' own voice answers took it; the month by the one month rule (MonthWindow, D15-19, BC-1300): the
+        // month start up to now, as the Insights page it opens on reads it.
         val c = Calendar.getInstance().apply { timeInMillis = DayMath.startOfDay(context.now()) }
         val dayStart = c.timeInMillis
         val dayEnd = (c.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }.timeInMillis
-        c.set(Calendar.DAY_OF_MONTH, 1)
-        val monthStart = c.timeInMillis
-        val monthEnd = (c.clone() as Calendar).apply { add(Calendar.MONTH, 1) }.timeInMillis
+        val (monthStart, monthEnd) = MonthWindow.thisMonth(context.now())
         return when (kind) {
             // Opened on Insights, where today's sale and this month's stand by the same sum and windows; the sales
             // report opens on a period of its own and could show another figure.
@@ -936,7 +944,8 @@ object AnswerBook {
         if (!AnswerGate.reports()) {
             return AnswerCard(Mood.CALM, label = label, lines = listOf(context.getString(W.hudhud_owner_only)))
         }
-        val (from, to) = Hudhud.span(window, context.now())
+        // The sales of this month are the month so far (MonthWindow, D15-19), as the sales report's Month period and Insights read them.
+        val (from, to) = if (measure == Hudhud.Measure.SALES) MonthWindow.done(window, context.now()) else Hudhud.span(window, context.now())
         return when (measure) {
             Hudhud.Measure.SALES -> saleSum(context, dao, labelRes, label, from, to, ScreenId.SALES_REPORT)
                 .copy(openWith = salesReportDays(window, from, to, if (window == VoiceQuestion.Window.ALL_TIME) dao.firstSaleAt() else null))

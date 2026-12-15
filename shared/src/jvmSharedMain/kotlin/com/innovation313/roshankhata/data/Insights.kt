@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * One month's sales, ready to draw as a bar.
@@ -27,6 +28,7 @@ data class MonthSale(
  * same sums a shopkeeper would do by hand at month's end, done instantly.
  */
 data class SaleInsights(
+    /** This month so far ([MonthWindow.thisMonth], D15-19): the month start up to the moment of reading. */
     val thisMonthTotal: Double,
     val lastMonthTotal: Double,
     /** Last month up to the same moment of the month as now (8 Nov 2026 review, M13): the fair figure to compare with. */
@@ -37,7 +39,7 @@ data class SaleInsights(
     val todayGiven: Double = 0.0,
     val todayReceived: Double = 0.0,
     val todayCount: Int = 0,
-    /** The last 12 months, oldest first — the month just gone at the end. */
+    /** The last 12 months, oldest first; the month in progress, so far (MonthWindow), at the end. */
     val monthlySales: List<MonthSale> = emptyList()
 ) {
     /**
@@ -67,36 +69,10 @@ object Insights {
         return if (percent < 0) -whole else whole
     }
 
-    /**
-     * Start-of-month timestamp for [monthsAgo] months back from now. monthsAgo=0
-     * is the first instant of the current month, 1 is the start of last month.
-     */
-    /** Start-of-today timestamp (local midnight). */
-    private fun todayStart(): Long {
-        val c = Calendar.getInstance()
-        c.set(Calendar.HOUR_OF_DAY, 0)
-        c.set(Calendar.MINUTE, 0)
-        c.set(Calendar.SECOND, 0)
-        c.set(Calendar.MILLISECOND, 0)
-        return c.timeInMillis
-    }
-
-    private fun monthStart(monthsAgo: Int): Long {
-        val c = Calendar.getInstance()
-        c.add(Calendar.MONTH, -monthsAgo)
-        c.set(Calendar.DAY_OF_MONTH, 1)
-        c.set(Calendar.HOUR_OF_DAY, 0)
-        c.set(Calendar.MINUTE, 0)
-        c.set(Calendar.SECOND, 0)
-        c.set(Calendar.MILLISECOND, 0)
-        return c.timeInMillis
-    }
-
-    /** First instant of next month — the exclusive upper bound for "this month". */
-    private fun nextMonthStart(): Long {
-        val c = Calendar.getInstance()
-        c.add(Calendar.MONTH, 1)
-        c.set(Calendar.DAY_OF_MONTH, 1)
+    /** Start-of-today timestamp (local midnight) of the day [now] is in. */
+    private fun todayStart(now: Long, tz: TimeZone): Long {
+        val c = Calendar.getInstance(tz)
+        c.timeInMillis = now
         c.set(Calendar.HOUR_OF_DAY, 0)
         c.set(Calendar.MINUTE, 0)
         c.set(Calendar.SECOND, 0)
@@ -106,18 +82,18 @@ object Insights {
 
     /**
      * The last 12 months of sales, oldest first, ending with the month in
-     * progress.
+     * progress, which is this month SO FAR ([MonthWindow.thisMonth], D15-19): its bar is the page's month figure.
      *
      * Twelve small indexed sums, not one big scan: the same query the month
      * total already uses, asked twelve times. A year is the shortest window in
      * which a seasonal trade can see its own season, which is the whole point
      * of drawing it.
      */
-    private suspend fun lastTwelveMonths(dao: KhataDao): List<MonthSale> {
+    private suspend fun lastTwelveMonths(dao: KhataDao, now: Long, tz: TimeZone): List<MonthSale> {
 
         return (11 downTo 0).map { monthsAgo ->
-            val from = monthStart(monthsAgo)
-            val to = if (monthsAgo == 0) nextMonthStart() else monthStart(monthsAgo - 1)
+            val from = MonthWindow.startOf(now, tz, monthsAgo)
+            val to = if (monthsAgo == 0) MonthWindow.thisMonth(now, tz).second else MonthWindow.startOf(now, tz, monthsAgo - 1)
             MonthSale(
                 shortLabel = DateWords.format("MMM", from),
                 fullLabel = DateWords.format("MMM yyyy", from),
@@ -128,28 +104,30 @@ object Insights {
 
     /**
      * Gather this month's insights. A single suspend call the UI can await; each
-     * query is small and indexed on timestamp.
+     * query is small and indexed on timestamp. "This month" is the one rule [MonthWindow.thisMonth] (D15-19, BC-1300): the month
+     * start up to now, the same as last month so far, so a sale dated later this month is in no figure here until its day, and
+     * the page says what the assistant's trend card says. [now] and [tz] are the clock's (a test gives its own).
      */
-    suspend fun thisMonth(dao: KhataDao): SaleInsights {
-        val thisStart = monthStart(0)
-        val thisEnd = nextMonthStart()
-        val lastStart = monthStart(1)
-        val now = System.currentTimeMillis()
+    suspend fun thisMonth(dao: KhataDao, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): SaleInsights {
+        val (thisStart, thisEnd) = MonthWindow.thisMonth(now, tz)
+        val (lastStart, lastEnd) = MonthWindow.lastMonth(now, tz)
+        val (_, soFarEnd) = MonthWindow.lastMonthSoFar(now, tz)
+        val today = todayStart(now, tz)
 
         return SaleInsights(
             thisMonthTotal = dao.salesTotalBetween(thisStart, thisEnd),
-            lastMonthTotal = dao.salesTotalBetween(lastStart, thisStart),
+            lastMonthTotal = dao.salesTotalBetween(lastStart, lastEnd),
             // Ten days into this month against all thirty of the last read "67% less" every month (M13).
-            lastMonthSoFar = dao.salesTotalBetween(lastStart, minOf(lastStart + (now - thisStart), thisStart)),
+            lastMonthSoFar = dao.salesTotalBetween(lastStart, soFarEnd),
             salesCount = dao.salesCountBetween(thisStart, thisEnd),
             topProducts = dao.topProductsBetween(thisStart, thisEnd, 5),
             topCustomers = dao.topCustomersBetween(thisStart, thisEnd, 3),
             // L80 (8 Nov 2026 review): the sales rule, so a walk-in ticket and a khata sale both count, as Received does.
-            todayGiven = dao.salesTotalBetween(todayStart(), now + 1),
+            todayGiven = dao.salesTotalBetween(today, now + 1),
             // Money from customers and walk-ins, not a supplier's credit bill (3 Nov 2026 audit, M15).
-            todayReceived = dao.customerReceivedBetween(todayStart(), now),
-            todayCount = dao.entryCountBetween(todayStart(), now),
-            monthlySales = lastTwelveMonths(dao)
+            todayReceived = dao.customerReceivedBetween(today, now),
+            todayCount = dao.entryCountBetween(today, now),
+            monthlySales = lastTwelveMonths(dao, now, tz)
         )
     }
 }

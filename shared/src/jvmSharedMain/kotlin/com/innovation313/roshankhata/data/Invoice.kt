@@ -294,6 +294,23 @@ data class InvoiceSummary(
      * invoices, activity and last-invoice cards, the computer's 'this month' money). The list itself still shows a cancelled one, marked so.
      */
     fun isInvoiceMade(): Boolean = kind == DocKind.INVOICE && status != DocStatus.CANCELLED
+
+    companion object {
+        /**
+         * The money of [rows], each total as the list shows it (InvoiceMath's, BC-1310), added as decimals so the order the rows are
+         * read in cannot move a paisa. Read by the computer's Documents page and the assistant's invoices card alike.
+         */
+        fun moneyOf(rows: List<InvoiceSummary>): Double =
+            rows.fold(java.math.BigDecimal.ZERO) { s, r -> s.add(java.math.BigDecimal.valueOf(r.grandTotal)) }.toDouble()
+
+        /**
+         * This month's invoice money (D15-19, BC-1302, 16 Dec 2026): the invoices made ([isInvoiceMade]) dated in this month so far
+         * ([MonthWindow.thisMonth], the month start up to now). An invoice post-dated past now, this month or the next, is in no month's
+         * figure until its day; the assistant's invoices card for this month reads the same rows.
+         */
+        fun monthMoney(rows: List<InvoiceSummary>, now: Long = System.currentTimeMillis(), tz: java.util.TimeZone = java.util.TimeZone.getDefault()): Double =
+            moneyOf(rows.filter { it.isInvoiceMade() && MonthWindow.inThisMonth(it.invoiceDate, now, tz) })
+    }
 }
 
 /**

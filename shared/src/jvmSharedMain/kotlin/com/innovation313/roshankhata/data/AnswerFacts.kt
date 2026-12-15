@@ -457,7 +457,7 @@ object AnswerFacts {
                 val w = window ?: VoiceQuestion.Window.THIS_MONTH
                 val label = name + " · " + c.getString(AnswerBook.windowWord(w))
                 if (!reports()) return ownerOnly(c, label)
-                val (from, to) = Hudhud.span(w, c.now())
+                val (from, to) = MonthWindow.done(w, c.now())     // this month so far (D15-19), as Insights' best goods
                 val sold = dao.topProductsBetween(from, to, ALL_PRODUCTS).firstOrNull { it.name.trim().equals(name.trim(), ignoreCase = true) }
                 if (sold == null || sold.qty <= 0.0) {
                     AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_sold_none)))
@@ -1012,11 +1012,13 @@ object AnswerFacts {
             Hudhud.Thing.INVOICES -> {
                 // Invoices made: a cancelled invoice is in no count and no total (BC-1311, 15 Dec 2026, batch F2), and each total is the paper's
                 // (InvoiceMath, BC-1310); the book's 'all N' (observeDocCount) leaves the cancelled out by the same rule.
-                val made = dao.observeInvoicesFrom(from).first().filter { it.invoiceDate < to && it.isInvoiceMade() }
+                // This month's invoices are the month so far (MonthWindow, D15-19, BC-1302), as the computer's Documents page reads them.
+                val (mFrom, mTo) = if (window == null) from to to else MonthWindow.done(window, c.now())
+                val made = dao.observeInvoicesFrom(mFrom).first().filter { it.invoiceDate < mTo && it.isInvoiceMade() }
                     .sortedByDescending { it.invoiceDate }
                 val total = if (window == null) dao.observeDocCount(DocKind.INVOICE).first() else null
                 val money = reports()
-                val sum = if (money && made.isNotEmpty()) line(c, W.hudhud_l_total, AnswerBook.money(made.sumOf { it.grandTotal })) else null
+                val sum = if (money && made.isNotEmpty()) line(c, W.hudhud_l_total, AnswerBook.money(InvoiceSummary.moneyOf(made))) else null
                 val rows = made.take(TOP).map { i ->
                     Row(0, i.customerName, if (money) AnswerBook.money(i.grandTotal) else "", i.invoiceNumber + " \u00B7 " + dayOf(c, i.invoiceDate),
                         open = ScreenId.INVOICES)
@@ -2022,7 +2024,8 @@ object AnswerFacts {
      */
     suspend fun topGoods(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
         val w = window ?: VoiceQuestion.Window.THIS_MONTH
-        val (from, to) = Hudhud.span(w, c.now())
+        // this month so far (MonthWindow, D15-19), as the Insights page's best goods
+        val (from, to) = MonthWindow.done(w, c.now())
         val top = dao.topProductsBetween(from, to, TOP)
         val label = heading(c, W.hudhud_t_top_goods, w)
         if (!reports()) return ownerOnly(c, label)

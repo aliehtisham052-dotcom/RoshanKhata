@@ -251,6 +251,8 @@ object HudhudWhyAsk {
 
     fun spans(window: VoiceQuestion.Window, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Spans? {
         if (window == VoiceQuestion.Window.ALL_TIME) return null
+        // This month and last month so far are the one month rule (MonthWindow, D15-19, BC-1300): the Sale Insights page reads it too.
+        if (window == VoiceQuestion.Window.THIS_MONTH) return Spans(MonthWindow.thisMonth(now, tz), MonthWindow.lastMonthSoFar(now, tz), soFar = true)
         val cur = Hudhud.span(window, now, tz)
         val start = cur.first
         fun back(field: Int, by: Int): Long = Calendar.getInstance(tz).apply { timeInMillis = start; add(field, -by) }.timeInMillis

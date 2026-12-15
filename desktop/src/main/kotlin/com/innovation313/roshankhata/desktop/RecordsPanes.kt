@@ -628,17 +628,13 @@ fun InvoicesPane(
     }
     // List and page side by side (20 Oct redesign): a click opens the document in
     // its own design beside the list, with its actions; it no longer prints at once.
-    val monthStart = remember {
-        java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.DAY_OF_MONTH, 1); set(java.util.Calendar.HOUR_OF_DAY, 0)
-            set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
-        }.timeInMillis
-    }
+    val monthStart = remember { com.innovation313.roshankhata.data.MonthWindow.thisMonth().first }
     // This month's money is the invoices' alone — a quotation, an order or a challan is not a sale, and a
     // cancelled invoice was never one: the one rule (InvoiceSummary.isInvoiceMade, BC-1311) the assistant's cards read too.
-    // Each total is the paper's (InvoiceMath through observeInvoicesFrom, BC-1310).
+    // Each total is the paper's (InvoiceMath through observeInvoicesFrom, BC-1310). The month is the one month rule, the month start
+    // up to now (InvoiceSummary.monthMoney, MonthWindow, D15-19, BC-1302): an invoice dated after now is in no month's figure yet.
     val thisMonth by remember(monthStart) { dao.observeInvoicesFrom(monthStart) }.collectAsState(emptyList())
-    val monthMoney = thisMonth.filter { it.isInvoiceMade() }.sumOf { it.grandTotal }
+    val monthMoney = com.innovation313.roshankhata.data.InvoiceSummary.monthMoney(thisMonth)
     val shown = invoices
     val invoiceListState = androidx.compose.foundation.lazy.rememberLazyListState()
     LaunchedEffect(invoiceListState, invoices.size, kind) {

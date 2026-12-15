@@ -69,10 +69,8 @@ fun periodWindow(p: ReportPeriod, now: Long = System.currentTimeMillis(), custom
         ReportPeriod.TODAY, ReportPeriod.CUSTOM -> DayCloseMath.startOf(day)
         // The week of the shop's country, as every other report counts it (8 Nov review M53: this was the last 7 days).
         ReportPeriod.WEEK -> PartyWhen.THIS_WEEK.window(now)?.first ?: DayCloseMath.startOf(day - 6)
-        ReportPeriod.MONTH -> java.util.Calendar.getInstance().apply {
-            timeInMillis = now; set(java.util.Calendar.DAY_OF_MONTH, 1)
-            set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
-        }.timeInMillis
+        // The one month rule (D15-19, BC-1300): this month so far, the window Insights and the assistant's cards read.
+        ReportPeriod.MONTH -> com.innovation313.roshankhata.data.MonthWindow.thisMonth(now).first
     }
     return start to now + 1
 }
