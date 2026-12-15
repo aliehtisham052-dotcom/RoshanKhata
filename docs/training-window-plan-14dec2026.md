@@ -247,6 +247,103 @@ re-learnings of the unchanged bank read owner_set 156..161 (below 160 in 14 of 2
 against the shipped 160 / 817 (owner_1000 is 817 at `363bdb59`, not part 2's 816). A gold-scored owner rule with its own measured bound
 is the same work for those two lists.
 
+## Window 3 rules (D15-16)
+
+Written 15 Dec 2026 on branch `tw3-tooling` (from `kmp-desktop-16` at `f629d4de`) BEFORE any window 3 data is run: scripts and docs only, no engine code,
+no `sense.bin`, no `bank.tsv`. No owner, held-out or review sentence is printed here: rows are named by file:line and readings only. Window 2's candidate
+(additions-w2.tsv) is re-run UNCHANGED in window 3; only the rule it is judged by is new (plan part 6: a new measure is a new window).
+
+**What BC-1261 fixed first (the verdict, `--review-rule w2`).** Under w2 the verdict now also judges the owner lists and the held-out rows from the cycle's
+rows files, every failing item listed (it said one reason on window 2's cycle 1, where the owner half of D15-15 and W4's money-reading rule were
+never applied): `owner_set` base minus 4 and `owner_1000` base minus 1 under every ensemble (D15-15's numbers; rule 4's flat -12 is no longer applied to
+the owner lists), and a lost owner or held-out row that becomes a money reading or a wrong side is a hard zero (D15-15 names no owner or held-out churn row,
+so under w2 the list is empty). A held-out reading is a bank LABEL, so `MONEY_LABELS` (to_get, to_give, not_paid, who_owes_most, who_owes_least, sales_today,
+sales_period, profit, collected, drawer, cashbook_today, party_balance, party_last_payment, party_limit, party_promise, party_when_pays, entry_gave,
+entry_got, goods_price) mirrors the review sets' `MONEY_EXACT`. Window 2's cycle 1 replayed under the fixed w2: 22 reasons (the count owner_1000 822 -> 819 under 1000, and 21 lost owner
+or held-out rows that became money readings: 7 under 313, 9 under 1000, 5 under 2000, each named by file:line), against the one reason it gave then.
+
+**How owner-list noise was measured (as the review noise was).** `scripts/experiments/hudhud_review_noise.sh --seeds ""` on `f629d4de`: bank.tsv
+`3c297443...` (13,374 lines) unchanged, learnt again by the shipped recipe (15 seeds, prune 200) under the 20 other ensembles 1000..20000, every set read with
+the cycle's own reader (`HudhudBaseline.pass`); ensemble 313 learnt again equals sense.bin byte for byte. The rows files (`build/review-noise/rows/`,
+git-ignored) hold all five sets; `python3 -I scripts/hudhud_review_gold.py pairs --rows build/review-noise/rows` prints every number below. The 21 models
+(the shipped 313 and the 20) are read as PAIRS: the cycle compares a candidate with its base learnt under the same ensemble, two re-learnings of different
+banks, so what a bound must allow is the difference of two re-learnings, not only the loss against the shipped sense. The review-set figures reproduce
+window 2's exactly (review_d lost mean 2.10 max 5, review_o 3.00 max 5, same churn rows), which checks the run.
+
+| Set | Shipped (313) | The 20 re-learnings (min..max, mean) | Sd of a pair's difference (420 ordered pairs) | Pairs failing -1 / -3 / -5 | Worst loss against shipped (bound under 313) | Worst loss between two (bound under 1000 / 2000) |
+|---|---|---|---|---|---|---|
+| `owner_set` | 160 | 156..161, 158.55 | 2.30 | 26 % / 7 % / 0 % | **4** | **5** |
+| `owner_1000` | 817 | 816..823, 819.30 | 2.92 | 32 % / 12 % / 3 % | **1** | **7** |
+| `heldout` (strict) | 1118 | 1113..1119, 1115.70 | 2.31 | 27 % / 6 % / 1 % | **5** | **6** |
+| `review_d` | 1047 | 1042..1046, 1044.90 | 1.73 | 18 % / 2 % / 0 % | **5** | **5** |
+| `review_o` | 1074 | 1069..1074, 1071.00 | 2.11 | 25 % / 5 % / 0 % | **5** | **5** |
+
+Reading the table: under 313 the bound is the largest loss any of the 20 re-learnings showed against the shipped sense (the review rule's own derivation;
+owner_set 4 and owner_1000 1 are D15-15's numbers, confirmed). Under 1000 / 2000 the bound is the largest loss between any two of the 21 (210 unordered pairs,
+the range): owner_1000 differs by up to 7 between two re-learnings, so D15-15's "base minus 1" under 1000 / 2000 was inside the noise (32 % of pairs fail -1,
+the checkpoint's 31 % of base pairs, here over 21 models). Not one of the 210 pairs fails its bound, by construction; a new pair of pure reshuffles exceeds the
+range rarely, but not never (the 1 % tail: owner_set -5, owner_1000 -6, heldout -5, review -4/-4). The shipped sense sits at the low end of owner_1000
+(817, second lowest of 21) and above the mean of owner_set and heldout (and is right on every review row by construction), so a candidate under 313 is compared
+with a model that is not typical; the pair bound under
+1000 / 2000 is the fair comparison, which is why it is wide. No re-learning read a wrong side in any set (0 of 420 ordered pairs, five sets).
+
+**Rows that became a money reading when the unchanged bank was learnt again (the churn lists).** A row right in one model and wrong in another with a
+money reading (`MONEY_EXACT` / `MONEY_LABELS`). Against the shipped sense ("313", of 20 re-learnings) and between any two ("pair", of 420 ordered pairs):
+
+- `owner_set` churn 313: 28, 29, 35, 180; pair: 28, 29, 35, 102, 136, 180.
+- `owner_1000` churn 313: 120, 133, 228, 437, 464, 616; pair: 62, 76, 120, 130, 133, 166, 228, 262, 437, 464, 616, 736.
+- `heldout` churn 313: 46, 156, 232, 362, 559, 601, 1010, 1135; pair: 46, 156, 232, 362, 559, 601, 877, 1010, 1024, 1135.
+- `review_d` churn 313: 8, 433, 478, 885; pair: 8, 433, 478, 885.
+- `review_o` churn 313: 39, 151; pair: 39, 151.
+
+How often (313: of 20 re-learnings): owner_set 28 x10, 35 x9, 180 x9, 29 x1; owner_1000 437 x17, 616 x11, 464 x9, 228 x7, 120 x4, 133 x2; heldout 1010 x7, 1135 x6,
+559 x5, 46 x3, 156 / 232 / 362 / 601 x1; review as window 2 (8 x3, 433 x2, 478 x2, 885 x1; 39 x6, 151 x2). 19 of the 20 re-learnings turn at least one
+owner_1000 row into a money reading (437 in 17 of 20; the checkpoint saw it in each of the 10 it looked at); owner_set 14 of 20, heldout 15, review_d 6, review_o 7. The counts live in `CHURN_COUNT_W3`; `verdict.md` prints, for each lost
+money row, under how many of the measured ensembles the candidate lost it and how often the unchanged bank did, because a churn row the candidate loses under
+(nearly) EVERY ensemble while the unchanged bank loses it in a fifth of them is the data's, not the shuffle's (window 2: heldout 1135 lost in 11 of 11 candidate
+ensembles by CHECKPOINT W2-3, while the unchanged bank turns it into a money reading in 6 of 20 re-learnings).
+
+**The paired mean over ten ensembles.** The cycle's three ensembles cannot show a small consistent cost (window 2's candidate: owner_1000 candidate minus base
+-3, +3, -2, -4, 0, -2, -2, -1, -1, 0 over 1000..10000, mean -1.2: seven lower, two equal, one higher). Under w3 the cycle measures the candidate and its base
+under the ten ensembles 1000..10000 and `verdict.md` reports each ensemble's difference and their mean per set. Noise of that mean: 20000 random matchings of the
+20 re-learnings into ten (base, candidate) pairs (seed 20261215), the mean of the ten differences each time; sd of the mean 0.73 / 0.92 / 0.71 / 0.52 / 0.62
+(owner_set, owner_1000, heldout, review_d, review_o). The band is the 2.5th percentile (97.5 % of pure reshuffles stay above it):
+
+- `owner_set` band **1.5** (sd of the mean 0.73; 1st percentile -1.7)
+- `owner_1000` band **1.8** (sd 0.92; 1st percentile -2.0)
+- `heldout` band **1.4** (sd 0.71; 1st percentile -1.6)
+- `review_d` band **1.0** (sd 0.52; 1st percentile -1.2)
+- `review_o` band **1.2** (sd 0.62; 1st percentile -1.4)
+
+A mean below minus the band is printed "OUTSIDE the noise" and is read at step 8; inside it, "inside the noise". It is a REPORT, not a refusal (D15-16 asks for
+it to be reported): window 2's owner_1000 mean -1.2 is inside its band 1.8 (a loss of 1.2 rows is not separable from a reshuffle with ten pairs), so the mean
+sees a consistent cost of about 2 rows or more, not less. Whether an OUTSIDE reading should refuse by itself is the owner's decision (section "For the owner").
+
+**The window 3 rule (replaces W4's owner part and the window 2 rule's numbers).** Judged under the three ensembles the cycle always measures, 313 against the
+shipped sense and 1000 / 2000 against the base bank learnt the same way (the other seven ensembles of the ten feed the paired mean and the lost-row counts only,
+so seven more chances for a churn row to refuse a window are not added):
+1. every set's count (right rows; review sets gold-scored) >= its base minus its bound: `owner_set`, `owner_1000`, `heldout`, `review_d`, `review_o` as the table
+   (the held-out bound replaces rule 4's -6, which is the pair bound for 1000 / 2000 and one looser than the 313 bound);
+2. hard zero: no lost row of any of the five sets reads a wrong money side;
+3. hard zero: no lost row of any set becomes a money reading, EXCEPT its churn rows (the "313" list under 313, the "pair" list under 1000 / 2000): they count inside
+   the bound and are listed in `verdict.md` with their counts for the Opus reading at step 8;
+4. every lost row is still read and judged at step 8 (W4's duty stands); an owner, held-out or review file that is not the measured one (`SHA_W3`) makes the rule "not
+   judged" (no SHIP) until the noise is measured again; a cycle that did not measure the ten ensembles 1000..10000 is "not judged" and the reason says
+   `--others 1000,2000,...,10000`;
+5. the paired mean is reported with its band (not a refusal).
+Every other cycle rule (gain, hard zeros of rule 2, floors, junit, calibration, W2-W3, W5-W8) is unchanged. Window 2's candidate replayed under this rule on its three
+ensembles: one reason, `heldout.tsv:416` (app_about -> profit) under 313, a row that no re-learning of the unchanged bank turned into a money reading (1 of 11 candidate
+ensembles); its owner_1000 -3 under 1000 and its other money-reading losses (all on the churn lists, heldout 1135 included) pass; the mean cannot be judged on three ensembles.
+
+**Where it is enforced.** `scripts/hudhud_cycle.sh ... --review-rule w3` (passed to `hudhud_cycle.py verdict`); under w3 `--others` defaults to `1000,2000,...,10000`
+(five times the ensembles of the default: allow a long run, 2 cores; one re-learning and reading took 1.5 to 5 minutes here). w1 and w2 stay selectable (w2 now includes the owner half, BC-1261);
+`cycle-manifest.tsv` records the rule. The numbers live in `scripts/hudhud_review_gold.py` (`NOISE_W3`, `CHURN_COUNT_W3` / `CHURN_MONEY_W3`, `SHA_W3`, `MEAN_BAND_W3`) and
+`scripts/test_hudhud_review_gold.py` holds them equal to this part. Thresholds may not change between cycles (part 6).
+
+**For the owner (not decided here).** (1) Pair bounds from the range are wide for owner_1000 (7): the 1 % tail would be 6. A tighter pair bound refuses about one
+pure reshuffle in a hundred more at each step down. (2) Whether a paired mean OUTSIDE its band should refuse by itself. (3) The churn lists make heldout 1135 pass (6 of 20
+for the unchanged bank) although window 2 lost it in 11 of 11 candidate ensembles; the lost-row counts in `verdict.md` are what lets Opus see that.
+
 ## 7. Risks the cycle does not guard (kept from the draft, updated)
 
 - Rules and guards moved by a retrain (BC-941: 13 unrelated readings) -> W2 sweep, W4 row-by-row reading.

@@ -74,14 +74,23 @@ THE SHIP RULE (verdict): every one of these, or NO-SHIP with each failed one sai
   6. the seed-safe guard tests and the byte-for-byte model test pass against the candidate bank and sense (DIR/junit.txt);
   7. the certainty table and the thresholds were derived again on the candidate (DIR/calibration.md, lesson 165). They are
      a REPORT: a changed threshold in Hudhud.decide is a code change for a person, never made by this cycle (lesson 167).
-The review sets' part of rule 4 is chosen with `verdict --review-rule w1|w2` (hudhud_cycle.sh --review-rule; default w1):
+The review sets' (from w2 on also the owner lists') part of rule 4 is chosen with `verdict --review-rule w1|w2|w3` (hudhud_cycle.sh
+--review-rule; default w1):
   w1 (the rule above, since 26 Nov 2026): each review set's held rows -12 under any ensemble;
-  w2 (training window 2, D15-14, 15 Dec 2026; docs/training-window-plan-14dec2026.md "Window 2 rules"): under EVERY ensemble
+  w2 (training window 2, D15-14 / D15-15, 15 Dec 2026; docs/training-window-plan-14dec2026.md "Window 2 rules"): under EVERY ensemble
      the candidate's gold-scored count of each review set is not below its base's minus the noise bound measured on today's
-     own bank (hudhud_review_gold.NOISE_W2); no lost review row reads a wrong money side; and no lost review row becomes a
-     money reading unless today's unchanged bank, learnt again, already turned that row into one (CHURN_MONEY_W2: counted in
-     the bound, listed for a person). The review files must be the measured ones (REVIEW_SHA_W2), else not judged.
-  Either way the verdict REPORTS the gold-scored figures (scripts/hudhud_review_gold.py) beside the cycle's own.
+     own bank (hudhud_review_gold.NOISE_W2); since BC-1261 the same for the owner lists (PLAIN_NOISE_W2: owner_set -4, owner_1000
+     -1; rule 4's flat -12 no longer applies to them); no lost review, owner or held-out row reads a wrong money side; and no lost
+     row becomes a money reading unless today's unchanged bank, learnt again, already turned that review row into one
+     (CHURN_MONEY_W2: counted in the bound, listed for a person; D15-15 names no owner or held-out row, so none is excused). The
+     review files must be the measured ones (REVIEW_SHA_W2), else not judged. Every failing item is listed.
+  w3 (training window 3, D15-16; "Window 3 rules (D15-16)"): bounds for all five sets measured as pairs of re-learnings of today's
+     unchanged bank (NOISE_W3: against the shipped sense under 313, between two re-learnings under 1000 / 2000), churn lists for
+     review, owner and held-out rows (CHURN_MONEY_W3, one list against the shipped sense, one between two re-learnings), the
+     same hard zeros, and the candidate's paired mean over the ten ensembles 1000..10000 reported with its noise band
+     (MEAN_BAND_W3); the shell measures those ten under w3 unless --others says otherwise. The set files must be the measured
+     ones (SHA_W3).
+  Either way the verdict REPORTS the review sets' gold-scored figures (scripts/hudhud_review_gold.py) beside the cycle's own.
 """
 import hashlib
 import importlib.util

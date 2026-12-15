@@ -306,6 +306,12 @@ def compare_plain(base, cand):
     return out
 
 
+def _short(gold_text):
+    """An owner row's answer list for a reason line: the first two answers and how many more (file:line is what names the row)."""
+    parts = gold_text.split("|")
+    return "|".join(parts[:2]) + (f"|+{len(parts) - 2} more" if len(parts) > 2 else "")
+
+
 def plain_check(base_n, cand_n, lost, bounds, ensemble, churn):
     """Reasons the owner / held-out part of a rule fails under one ensemble ([] = passes). Pure. [bounds] set -> rows the candidate
     may sit under its base (a set without a bound has no count rule here); no lost row reads a wrong side; no lost row becomes a
@@ -318,7 +324,7 @@ def plain_check(base_n, cand_n, lost, bounds, ensemble, churn):
             reasons.append(f"{s} under ensemble {ensemble}: right {b} -> {c} ({c - b:+d}), more than the measured bound -{n}")
         for line, g, sh, cls in lost[s][0]:
             if cls == "wrong side" or (cls == "money" and line not in churn.get(s, ())):
-                reasons.append(f"{s}.tsv:{line} under ensemble {ensemble}: a lost row is now a {cls} reading ({g} -> {sh}; hard zero)")
+                reasons.append(f"{s}.tsv:{line} under ensemble {ensemble}: a lost row is now a {cls} reading ({_short(g)} -> {sh}; hard zero)")
     return reasons
 
 
@@ -475,17 +481,42 @@ def window2_for_cycle(out, noise=None, res=RES, churn=None, shas=None, plain_noi
 # The window 3 numbers (D15-16): derived in docs/training-window-plan-14dec2026.md, "Window 3 rules (D15-16)"; filled below from
 # `hudhud_review_gold.py pairs` run on the measured re-learnings. Thresholds may not change between cycles (plan part 6).
 W3_JUDGED = ("313", "1000", "2000")      # the ensembles whose per-ensemble rules are enforced; the others feed the paired mean only
-NOISE_W3 = None        # {"313": {set: bound}, "pair": {set: bound}}, filled below
-CHURN_MONEY_W3 = None  # {set: frozenset(file lines)}
-SHA_W3 = None          # {set: sha256 of the set's file the numbers were measured on}
-MEAN_BAND_W3 = None    # {set: x}: a paired mean below -x lies outside the band 97.5 % of pure reshuffles stay in
+# Measured 15 Dec 2026 on today's unchanged bank (bank.tsv 3c297443..., 13374 lines) learnt again under the 20 other 15-seed
+# ensembles 1000..20000 and read with the shipped reader (scripts/experiments/hudhud_review_noise.sh, then
+# `hudhud_review_gold.py pairs`). "313" = a candidate under the shipped ensemble against the shipped sense: the largest loss any of the
+# 20 re-learnings showed against it (D15-15's 4 and 1, review 5 and 5, held-out 5). "pair" = a candidate against its base learnt the
+# same way (ensembles 1000 / 2000): the largest loss between any two of the 21 re-learnings (210 unordered pairs; the range).
+NOISE_W3 = {"313": {"owner_set": 4, "owner_1000": 1, "heldout": 5, "review_d": 5, "review_o": 5},
+            "pair": {"owner_set": 5, "owner_1000": 7, "heldout": 6, "review_d": 5, "review_o": 5}}
+# The rows (file lines) that became a money reading in a re-learning of the unchanged bank, with how often: "313" = against the
+# shipped sense, over the 20 re-learnings (for a candidate under the shipped ensemble); "pair" = between any two of the 21
+# re-learnings, over the 420 ordered pairs (for 1000 / 2000). A lost row on the list counts inside the bound and is listed for a
+# person; any other lost row that becomes a money reading is a hard zero.
+CHURN_COUNT_W3 = {
+    "313": {"owner_set": {28: 10, 29: 1, 35: 9, 180: 9}, "owner_1000": {120: 4, 133: 2, 228: 7, 437: 17, 464: 9, 616: 11},
+            "heldout": {46: 3, 156: 1, 232: 1, 362: 1, 559: 5, 601: 1, 1010: 7, 1135: 6},
+            "review_d": {8: 3, 433: 2, 478: 2, 885: 1}, "review_o": {39: 6, 151: 2}},
+    "pair": {"owner_set": {28: 110, 29: 20, 35: 108, 102: 91, 136: 108, 180: 72},
+             "owner_1000": {62: 68, 76: 84, 120: 56, 130: 90, 133: 38, 166: 108, 228: 98, 262: 20, 437: 68, 464: 90, 616: 110, 736: 68},
+             "heldout": {46: 54, 156: 20, 232: 20, 362: 20, 559: 80, 601: 20, 877: 68, 1010: 98, 1024: 98, 1135: 90},
+             "review_d": {8: 54, 433: 38, 478: 38, 885: 20}, "review_o": {39: 90, 151: 30}},
+}
+CHURN_MONEY_W3 = {k: {s: frozenset(v) for s, v in d.items()} for k, d in CHURN_COUNT_W3.items()}
+# The files those line numbers and counts belong to (sha256): another file means they no longer name the same rows (not judged).
+SHA_W3 = {"owner_set": "69d516471d1693aa7f9b6c6f5d03403f1d2c509f2e6648a1b0afcfcbdd0bbaac",
+          "owner_1000": "d7eec6e762f17a2c7a676bee24de59bef92f7a6a22aa231079a575ade8551b32",
+          "heldout": "907a9e7f51a54c14b2b2ab69b2db44bf938ff4d67a0c1813ed3f49fbe74a7dc8",
+          "review_d": REVIEW_SHA_W2["review_d"], "review_o": REVIEW_SHA_W2["review_o"]}
+# The paired mean of ten (candidate minus base) differences: a mean below -x lies outside the band 97.5 % of pure reshuffles stay in
+# (the 2.5th percentile of 20000 random matchings of the 20 re-learnings into ten pairs; sd of the mean 0.73 / 0.92 / 0.71 / 0.52 / 0.62).
+MEAN_BAND_W3 = {"owner_set": 1.5, "owner_1000": 1.8, "heldout": 1.4, "review_d": 1.0, "review_o": 1.2}
 
 
 def window3_for_cycle(out, res=RES, noise=None, churn=None, shas=None, mean_band=None):
     """(reasons, per-ensemble report lines, paired-mean report lines) of the window 3 rule (D15-16) on a cycle's DIR.
     Judged under 313 (against the shipped sense: bound of the loss of a re-learning against the shipped model) and under 1000 / 2000
     (against the base bank learnt the same way: bound of the difference of two re-learnings): every set's count bound, no lost row a
-    wrong side, no lost row a money reading unless on the churn list. The candidate's paired mean over the ten ensembles 1000..10000
+    wrong side, no lost row a money reading unless on the churn list of that kind (CHURN_MONEY_W3["313"] or ["pair"]). The candidate's paired mean over the ten ensembles 1000..10000
     (candidate minus base) is REPORTED beside its noise band, with each ensemble's difference; a cycle that measured fewer than ten
     cannot be judged. Every failing item is listed."""
     noise = NOISE_W3 if noise is None else noise
@@ -512,23 +543,35 @@ def window3_for_cycle(out, res=RES, noise=None, churn=None, shas=None, mean_band
         if pair is None:
             continue
         (b, pb), (c, pc) = pair
-        bset = noise["313" if e == "313" else "pair"]
+        kind = "313" if e == "313" else "pair"
+        bset, churn_e = noise[kind], churn[kind]
         rbounds = {s: bset[s] for s in REVIEW_SETS}
         pbounds = {s: bset[s] for s in PLAIN_SETS if bset.get(s) is not None}
         bs, cs, cmp_ = score(b), score(c), compare(b, c)
         pbs, pcs, pcmp = score_plain(pb), score_plain(pc), compare_plain(pb, pc)
-        report += _report_lines(e, bs, cs, cmp_, pbs, pcs, pcmp, rbounds, pbounds, churn, churn)
-        reasons += window2_check(bs, cs, cmp_, rbounds, e, churn)
-        reasons += plain_check(pbs, pcs, pcmp, pbounds, e, churn)
-    # the paired mean over ten ensembles: candidate minus base, per set, counted the way each set is scored
+        report += _report_lines(e, bs, cs, cmp_, pbs, pcs, pcmp, rbounds, pbounds, churn_e, churn_e)
+        reasons += window2_check(bs, cs, cmp_, rbounds, e, churn_e)
+        reasons += plain_check(pbs, pcs, pcmp, pbounds, e, churn_e)
+    # the paired mean over ten ensembles: candidate minus base, per set, counted the way each set is scored; and how often a lost row
+    # became a money reading across every ensemble the cycle measured (a churn row that does it under nearly all of them is the data's)
     deltas = {s: [] for s in ALL_SETS}
-    missing = []
-    for k in MEAN_ENSEMBLES:
-        e = str(k)
-        if e not in ens or not (out / f"rows-base-{e}.tsv").exists():
-            missing.append(e)
+    seen = defaultdict(int)
+    measured = 0
+    missing = [str(k) for k in MEAN_ENSEMBLES if not ((out / f"rows-base-{k}.tsv").exists() and (out / f"rows-candidate-{k}.tsv").exists())]
+    for e in ens:
+        if e != "313" and int(e) not in MEAN_ENSEMBLES and e not in W3_JUDGED:
             continue
-        (b, pb), (c, pc) = _load_pair(out, e, gold, pgold, reasons, "window 3")
+        pair = _load_pair(out, e, gold, pgold, [], "window 3")
+        if pair is None:
+            continue
+        (b, pb), (c, pc) = pair
+        measured += 1
+        for s, (lost_rows, _) in {**compare(b, c), **compare_plain(pb, pc)}.items():
+            for line, _, _, cls in lost_rows:
+                if cls == "money":
+                    seen[(s, line)] += 1
+        if e == "313" or int(e) not in MEAN_ENSEMBLES:
+            continue
         bs, cs, pbs, pcs = score(b), score(c), score_plain(pb), score_plain(pc)
         for s in REVIEW_SETS:
             deltas[s].append(cs[s]["gold"] - bs[s]["gold"])
@@ -545,7 +588,16 @@ def window3_for_cycle(out, res=RES, noise=None, churn=None, shas=None, mean_band
             m = sum(d) / len(d)
             x = band.get(s)
             reading = "no band" if x is None else ("OUTSIDE the noise (a consistent cost: read at step 8)" if m < -x else "inside the noise")
-            mean_rows.append(f"| {s} | " + " | ".join(f"{v:+d}" for v in d) + f" | {m:+.1f} | -{x} | {reading} |")
+            mean_rows.append(f"| {s} | " + " | ".join(f"{v:+d}" for v in d) + f" | {m:+.1f} | -{x if x is not None else '-'} | {reading} |")
+        for (s, line), n in sorted(seen.items(), key=lambda kv: (-kv[1], kv[0])):
+            n313, npair = CHURN_COUNT_W3["313"].get(s, {}).get(line), CHURN_COUNT_W3["pair"].get(s, {}).get(line)
+            if line in churn["313"].get(s, ()):
+                note = "on the churn list" + (f": the unchanged bank did it in {n313} of 20 re-learnings" if n313 else "")
+            elif line in churn["pair"].get(s, ()):
+                note = "on the pair churn list" + (f": the unchanged bank did it in {npair} of 420 pairs of re-learnings" if npair else "")
+            else:
+                note = "NOT on the churn list"
+            mean_rows.append(f"- {s}.tsv:{line} was lost as a money reading under {n} of {measured} measured ensembles ({note})")
     return reasons, report, mean_rows
 
 
@@ -668,6 +720,7 @@ def mean_distribution(models, sets=ALL_SETS, draws=MEAN_DRAWS, seed=MEAN_SEED, n
     difference is second minus first, and the mean over the [n] pairs is taken [draws] times. Returns set -> sorted list of means."""
     import random
     tags = sorted((t for t in models if t != "313"), key=int)
+    n = min(n, len(tags) // 2)          # fewer than 20 re-learnings measured (a preview): fewer pairs
     rnd = random.Random(seed)
     out = {}
     for s in sets:

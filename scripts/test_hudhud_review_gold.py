@@ -440,6 +440,8 @@ class Window3(Fixture):
     def judge(self, cand, churn=None, noise=None, band=None, shas=None, **kw):
         shas = shas or {s: G.file_sha(self.res / f"{s}.tsv") for s in G.ALL_SETS}
         churn = churn or {s: frozenset() for s in G.ALL_SETS}
+        if "313" not in churn:      # one list for both kinds unless the test gives {"313": ..., "pair": ...}
+            churn = {"313": churn, "pair": churn}
         return G.window3_for_cycle(self.folder(cand, **kw), self.res, noise or self.NOISE, churn, shas, band or self.BAND)
 
     def test_an_unchanged_candidate_passes_and_the_paired_mean_is_zero(self):
@@ -507,9 +509,34 @@ class Window3(Fixture):
         self.assertIn("owner_1000.tsv is not the file the window 3 noise was measured on", r[0])
 
     def test_numbers_that_are_not_set_are_not_judged(self):
-        r, report, mean = G.window3_for_cycle(self.folder({}), self.res, None, None, None, None) if G.NOISE_W3 is None else (["x"], [], [])
+        old = G.NOISE_W3
+        G.NOISE_W3 = None
+        try:
+            r, report, mean = G.window3_for_cycle(self.folder({}), self.res)
+        finally:
+            G.NOISE_W3 = old
         self.assertEqual((len(r), report, mean), (1, [], []))
         self.assertIn("not set", r[0])
+
+    def test_313_and_the_pair_ensembles_have_their_own_churn_lists(self):
+        churn = {"313": {s: frozenset() for s in G.ALL_SETS}, "pair": {s: frozenset() for s in G.ALL_SETS}}
+        churn["pair"]["owner_set"] = frozenset({5})
+        row = {("owner_set", 5): "Figure:TO_GET"}
+        self.assertEqual(self.judge({"1000": row}, churn=churn)[0], [])
+        r, _, _ = self.judge({"313": row}, churn=churn)
+        self.assertEqual(len(r), 1, r)
+        self.assertIn("owner_set.tsv:5 under ensemble 313", r[0])
+
+    def test_a_lost_money_row_is_counted_across_the_measured_ensembles(self):
+        each = {e: {("heldout", 3): "profit"} for e in ("313",) + self.ALL}
+        churn = {s: frozenset() for s in G.ALL_SETS}
+        churn["heldout"] = frozenset({3})
+        r, _, mean = self.judge(each, churn=churn)
+        self.assertEqual(r, [])
+        self.assertIn("- heldout.tsv:3 was lost as a money reading under 11 of 11 measured ensembles (on the churn list)", mean)
+        r, _, mean = self.judge({"4000": {("heldout", 3): "profit"}})
+        self.assertEqual(r, [])
+        self.assertIn("- heldout.tsv:3 was lost as a money reading under 1 of 11 measured ensembles (NOT on the churn list)", mean)
 
     def test_every_failing_item_is_listed(self):
         two = {("owner_1000", 5): "Today", ("owner_1000", 6): "Status:BOOK", ("owner_1000", 3): "Figure:TO_GET"}
@@ -690,6 +717,55 @@ class Bound(unittest.TestCase):
         self.assertTrue("## Window 2 rules (set before any data, D15-14)" in plan, "the plan has no Window 2 rules part")
         for s in G.REVIEW_SETS:
             self.assertTrue(f"`{s}` bound **{G.NOISE_W2[s]}**" in plan, f"the plan does not state {s}'s bound {G.NOISE_W2[s]}")
+
+
+class BoundW3(unittest.TestCase):
+    """The window 3 numbers: set, tight, the files they were measured on unchanged, and equal to the plan's text."""
+    PLAN = (ROOT / "docs/training-window-plan-14dec2026.md").read_text(encoding="utf-8")
+
+    def test_the_bounds_are_set_for_every_set_and_tighter_than_the_old_minus_12(self):
+        for kind in ("313", "pair"):
+            self.assertEqual(set(G.NOISE_W3[kind]), set(G.ALL_SETS))
+            for s, n in G.NOISE_W3[kind].items():
+                self.assertTrue(isinstance(n, int) and 0 <= n < 12, f"{kind} {s}: {n}")
+        for s in G.ALL_SETS:       # two re-learnings differ at least as much as one against the shipped sense
+            self.assertGreaterEqual(G.NOISE_W3["pair"][s], G.NOISE_W3["313"][s] if s != "owner_1000" else 1, s)
+        self.assertEqual(G.NOISE_W3["313"]["owner_set"], G.PLAIN_NOISE_W2["owner_set"])        # D15-15's two numbers stay
+        self.assertEqual(G.NOISE_W3["313"]["owner_1000"], G.PLAIN_NOISE_W2["owner_1000"])
+        self.assertEqual(G.NOISE_W3["313"]["review_d"], G.NOISE_W2["review_d"])
+        self.assertEqual(G.NOISE_W3["pair"]["review_o"], G.NOISE_W2["review_o"])
+
+    def test_the_set_files_are_the_ones_measured_and_the_churn_lines_are_rows_of_them(self):
+        gold, _ = G.load_gold()
+        pgold = G.load_plain()
+        for s in G.ALL_SETS:
+            self.assertEqual(G.SHA_W3[s], G.file_sha(G.RES / f"{s}.tsv"), f"{s}.tsv moved since the window 3 noise was measured")
+            lines = {l for v in (pgold[s] if s in G.PLAIN_SETS else gold[s]).values() for l, _ in v}
+            for kind in ("313", "pair"):
+                self.assertTrue(G.CHURN_MONEY_W3[kind][s] <= lines, f"{kind} {s}: a churn line is not a row of the set")
+            self.assertTrue(G.CHURN_MONEY_W3["313"][s] <= G.CHURN_MONEY_W3["pair"][s], f"{s}: the shipped list is inside the pair list")
+        for s in G.REVIEW_SETS:
+            self.assertEqual(G.CHURN_MONEY_W3["313"][s], G.CHURN_MONEY_W2[s])
+
+    def test_the_plan_states_the_same_numbers(self):
+        self.assertIn("## Window 3 rules (D15-16)", self.PLAN)
+        part = self.PLAN[self.PLAN.index("## Window 3 rules (D15-16)"):]
+        part = part[:part.index("\n## 7.")]
+        lines = part.splitlines()
+        for s in G.ALL_SETS:
+            row = [l for l in lines if l.startswith(f"| `{s}`")]
+            self.assertEqual(len(row), 1, f"the plan has no single table row for {s}")
+            self.assertIn(f"| **{G.NOISE_W3['313'][s]}** | **{G.NOISE_W3['pair'][s]}** |", row[0], f"{s}: the plan's bounds differ from NOISE_W3")
+            c313 = ", ".join(str(n) for n in sorted(G.CHURN_MONEY_W3["313"][s]))
+            cpair = ", ".join(str(n) for n in sorted(G.CHURN_MONEY_W3["pair"][s]))
+            self.assertIn(f"- `{s}` churn 313: {c313}; pair: {cpair}.", lines, f"{s}: the plan's churn lists differ")
+            self.assertTrue(any(l.startswith(f"- `{s}` band **{G.MEAN_BAND_W3[s]}**") for l in lines), f"{s}: the plan's mean band differs")
+
+    def test_the_decision_names_the_work(self):
+        dec = (ROOT / "docs/decisions-13dec2026.md").read_text(encoding="utf-8")
+        row = [l for l in dec.splitlines() if l.startswith("| D15-16 |")][0]
+        for part in ("BC-1261", "paired mean over 10 ensembles", "churn list"):
+            self.assertIn(part, row)
 
 
 class TodaysFiles(unittest.TestCase):
