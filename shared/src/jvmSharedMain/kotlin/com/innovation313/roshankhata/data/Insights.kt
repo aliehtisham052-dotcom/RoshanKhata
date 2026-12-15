@@ -41,16 +41,31 @@ data class SaleInsights(
     val monthlySales: List<MonthSale> = emptyList()
 ) {
     /**
-     * The month-on-month change as a percentage, or null when there is nothing
+     * The month-on-month change as a whole percentage, or null when there is nothing
      * to compare against (no sales last month). Showing "+∞%" against a zero
-     * base would be noise, not insight.
+     * base would be noise, not insight. The rounding is [Insights.wholePercent], the one rule the
+     * assistant's trend card reads too (BC-1230).
      */
     val changePercent: Int?
         get() = if (lastMonthSoFar <= 0.0) null
-        else (((thisMonthTotal - lastMonthSoFar) / lastMonthSoFar) * 100).toInt()
+        else Insights.wholePercent(((thisMonthTotal - lastMonthSoFar) / lastMonthSoFar) * 100.0)
 }
 
 object Insights {
+
+    /**
+     * THE one rule for a change shown as a whole percent (BC-1230, owner's decision 15 Dec 2026): rounded to the nearest whole
+     * percent, a half away from nought (12.5 reads 13, -12.5 reads -13, 12.9 reads 13, -12.9 reads -13). The Sale Insights page
+     * (phone and computer, [SaleInsights.changePercent]) and the assistant's trend card (AnswerAdvisor) both read it, so the same
+     * two spans never say 12% on one and 13% on the other. The double is first cut to nine decimals so that arithmetic noise
+     * (12.499999999999998 for a true 12.5) cannot tip a half the wrong way.
+     */
+    fun wholePercent(percent: Double): Int {
+        if (percent.isNaN() || percent.isInfinite()) return 0
+        val whole = java.math.BigDecimal.valueOf(Math.abs(percent)).setScale(9, java.math.RoundingMode.HALF_UP)
+            .setScale(0, java.math.RoundingMode.HALF_UP).toInt()
+        return if (percent < 0) -whole else whole
+    }
 
     /**
      * Start-of-month timestamp for [monthsAgo] months back from now. monthsAgo=0

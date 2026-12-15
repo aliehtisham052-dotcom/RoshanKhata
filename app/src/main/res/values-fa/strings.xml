@@ -4682,7 +4682,7 @@
     <string name="hudhud_can_entry">یک ثبت، همان‌طور که شد («500 به علی دادم»): فرم را پر می‌کنم، ذخیره را شما می‌زنید</string>
     <string name="hudhud_can_more">آخرین پشتیبان‌گیری، و طرز کار هر بخش برنامه</string>
     <string name="hudhud_can_chat">سلام و احوال‌پرسی و گفت‌وگوی کوتاه</string>
-    <string name="hudhud_chip_abilities">چه کارهایی می‌توانی بکنی؟</string>
+    <string name="hudhud_chip_abilities">چه کارهایی می‌توانید بکنید؟</string>
     <string name="hudhud_greet_named">%1$s، %2$s!</string>
     <string name="hudhud_more_on_screen">بقیه روی صفحه نوشته شده.</string>
 
@@ -4836,7 +4836,7 @@
     <string name="hudhud_chip_when_pays">کی می‌پردازد؟</string>
     <string name="hudhud_chip_who">اسم شما چیست؟</string>
     <string name="hudhud_chip_my_name">اسم من</string>
-    <string name="hudhud_chip_maker">چه کسی تو را ساخت؟</string>
+    <string name="hudhud_chip_maker">چه کسی شما را ساخت؟</string>
     <string name="hudhud_chip_privacy">آیا اطلاعات من امن است؟</string>
     <string name="hudhud_chip_shop_phone">شماره مغازه</string>
     <string name="hudhud_chip_someone">شماره یک مشتری</string>

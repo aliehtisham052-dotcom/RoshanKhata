@@ -149,12 +149,21 @@ object AnswerKnowledge {
                 "K204" -> listOf("K205", "K201")
                 "K205" -> listOf("K204", "K201")
                 "K206" -> listOf("K203", "K202", "K201")
-                // Modules 3-8 (K2, 26 Nov 2026): the other atoms of the same module, at most three.
-                else -> HudhudKnowledge.atom(ask.atom)?.let { a ->
-                    HudhudKnowledgeAtoms.ALL.filter { it.module == a.module && it.id != a.id }.map { it.id }.take(3)
-                } ?: emptyList()
+                // Modules 3-8 (K2, 26 Nov 2026): the other atoms of the same module, at most three ([beside]).
+                else -> HudhudKnowledge.atom(ask.atom)?.let { a -> beside(a) } ?: emptyList()
             }
         }
         return ids.mapNotNull { id -> HudhudKnowledge.atom(id)?.let { Hudhud.Ask.Knowledge(it.kind, atom = id) } }
     }
+
+    /**
+     * The ids of at most three other atoms of [a]'s module that ANSWER ([answers], by default [HudhudKnowledge.atom]: only ACTIVE).
+     * Those that do not answer are dropped BEFORE the three are taken (BC-1242), so a DRAFT, REVIEWED or RETIRED atom early in a
+     * module never uses up a place and leaves a card with fewer chips than the module can give.
+     */
+    internal fun beside(
+        a: KnowledgeAtom,
+        atoms: List<KnowledgeAtom> = HudhudKnowledgeAtoms.ALL,
+        answers: (KnowledgeAtom) -> Boolean = { HudhudKnowledge.atom(it.id) != null }
+    ): List<String> = atoms.filter { it.module == a.module && it.id != a.id && answers(it) }.map { it.id }.take(3)
 }

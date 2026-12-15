@@ -48,7 +48,7 @@ TUM = {
 }
 errs = []
 warns = []
-KNOWN_OLD_SLIPS = {("fa", "hudhud_chip_maker")}  # R5 finding on a string older than the reply plan: reported, a later batch fixes the class
+KNOWN_OLD_SLIPS = set()  # (locale, key) pairs of an R5 finding on a string older than the reply plan: reported as a warning, never an error. Empty since BC-1207 was fixed (15 Dec 2026).
 def bad(msg): errs.append(msg)
 def toks(s): return re.findall(r"[^\W\d_]+(?:[’'][^\W\d_]+)?", s, re.UNICODE)
 

@@ -12,7 +12,6 @@ package com.innovation313.roshankhata.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -83,10 +82,10 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
             sum(sales, lastStart, soFarEnd), page.lastMonthSoFar, 0.0001)
         assertEquals("F08 the count of the month: three khata sales and the ticket", 4, page.salesCount)
 
-        // F93: the percent of this month over last month so far, cut toward nought.
+        // F93: the percent of this month over last month so far, rounded to the nearest whole percent (BC-1230: one rule, Insights.wholePercent).
         val soFar = sum(sales, lastStart, soFarEnd)
         val expectedPercent = BigDecimal.valueOf(sum(sales, m0, m1) - soFar).multiply(BigDecimal(100))
-            .divide(BigDecimal.valueOf(soFar), 6, RoundingMode.HALF_UP).setScale(0, RoundingMode.DOWN).toInt()
+            .divide(BigDecimal.valueOf(soFar), 9, RoundingMode.HALF_UP).setScale(0, RoundingMode.HALF_UP).toInt()
         assertEquals("F93", expectedPercent, page.changePercent)
 
         // F92: sold so far today and entries today; received today is F18 (a customer's payment and the ticket's cash).
@@ -211,11 +210,11 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
     }
 
     /**
-     * BC-1230 (15 Dec 2026, found in batch B6), kept as a repro and NOT run until the owner chooses the one rule: Insights cuts the
-     * percent toward nought (1,129 against 1,000 so far reads "up 12%"), the assistant's trend card rounds it ("+13%"). Invented
-     * example of the class: this month 1,129.00, last month 1,000.00, both ask the same two spans.
+     * BC-1230 (15 Dec 2026, found in batch B6; closed by the owner's one rule, rounded to the nearest whole percent): the Insights page
+     * (phone and computer read [SaleInsights.changePercent]) and the assistant's trend card say ONE percent for the same two spans.
+     * Invented example of the class: this month 1,129.00, last month 1,000.00 (12.9%): the page said "up 12%" (cut), the card "+13%".
+     * Both now say 13; a fall of the same size says 13 on both too.
      */
-    @Ignore("BC-1230: open fault, the owner chooses cut or rounded; both screens must then say one percent")
     @Test
     fun theTrendCardAndInsightsSayOnePercent() = blocking {
         val dao = book("insights-percent")
@@ -226,6 +225,23 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
         val card = ask(dao, Hudhud.Ask.Trend(VoiceQuestion.Window.THIS_MONTH))
         val said = nums(card.lines.first { it.contains("%") }).last()
         assertEquals("both read the same 129.00 change on 1,000.00", 12.9, 129.0 / 1_000.0 * 100.0, 0.0001)
+        assertEquals("the page rounds 12.9 to 13, it no longer cuts it to 12", 13, page.changePercent)
         assertEquals(page.changePercent!!.toDouble(), said, 0.0)
+    }
+
+    /** BC-1230, the other way: this month 871.00 against 1,000.00 is a fall of 12.9%; the page (-13) and the card (13, with its minus) agree. */
+    @Test
+    fun aFallIsTheSamePercentOnTheCardAndOnInsights() = blocking {
+        val dao = book("insights-percent-fall")
+        val ali = dao.insertParty(party("Ali Raza", "0300 0000001"))
+        entry(dao, ali, 871.0, true, dayStart + 1)
+        entry(dao, ali, 1_000.0, true, monthEdge(-1) + 1)
+        val page = Insights.thisMonth(dao)
+        val card = ask(dao, Hudhud.Ask.Trend(VoiceQuestion.Window.THIS_MONTH))
+        val line = card.lines.first { it.contains("%") }
+        assertEquals(-13, page.changePercent)
+        assertEquals(-page.changePercent!!.toDouble(), nums(line).last(), 0.0)
+        val plain = line.filter { Character.getType(it) != Character.FORMAT.toInt() }
+        assertTrue("the card's percent carries its minus: $line", plain.contains("(−13%)"))
     }
 }

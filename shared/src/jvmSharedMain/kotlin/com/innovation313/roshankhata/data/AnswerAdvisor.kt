@@ -71,10 +71,12 @@ object AnswerAdvisor {
         )
     }
 
-    /** "+12%" or "−8%" as one left-to-right run, whole percents. */
+    /** "+12%" or "−8%" as one left-to-right run, whole percents: [Insights.wholePercent], the rule the Insights page reads too (BC-1230). */
     private fun percentWords(p: Double): String {
-        val whole = Math.round(abs(p)).toDouble()
-        return Format.ltr((if (p > 0) "+" else "−") + Format.percent(whole) + "%")
+        val signed = Insights.wholePercent(p)
+        // A whole 0 (no change, or under half a percent) carries no sign: never "−0%" (found with BC-1230).
+        val sign = if (signed > 0) "+" else if (signed < 0) "−" else ""
+        return Format.ltr(sign + Format.percent(abs(signed).toDouble()) + "%")
     }
 
     // ------------------------------------------------------------------------------------------------ the two advice cards
