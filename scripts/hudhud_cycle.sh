@@ -12,8 +12,11 @@
 # and stops (exit 2) unless --allow-no-protected says plainly that the firewall was not checked (passed to the ledger check too).
 # An unknown option is said by its position only, never echoed (it may be a mistyped path or a pasted sentence). --next-key (recipe 3: the measured sets' sentences leave the bank, scripts/gen_hudhud_bank.py), --others
 # 1000,2000 (the two other 15-seed ensembles, lesson 163), --no-calibrate (fast; can never SHIP), --allow-word W, --out DIR (under build/),
-# --review-rule w1|w2 (the review sets' part of rule 4, scripts/hudhud_cycle.py header: w1 the -12, the default; w2 training
-# window 2's gold-scored rule with the measured noise bound, D15-14 - give it explicitly for every window 2 run).
+# --review-rule w1|w2|w3 (the review sets' and, from w2, the owner lists' part of rule 4, scripts/hudhud_cycle.py header: w1 the -12,
+# the default; w2 training window 2's gold-scored rule with the measured noise bound, D15-14/15, now also on the owner lists and the
+# money-reading rule on owner and held-out rows, BC-1261; w3 training window 3's rule, D15-16, bounds measured as pairs of
+# re-learnings, churn lists, and the paired mean over ten ensembles - give it explicitly for every window 3 run). Under w3 --others
+# defaults to the ten ensembles 1000,2000,...,10000 (the paired mean needs all ten; the per-ensemble rules judge 313, 1000, 2000).
 #
 # Writes only DIR (default build/hudhud-cycle, git-ignored) until --apply; --apply writes nothing unless the verdict is SHIP.
 # The run's record is DIR/cycle-manifest.tsv (the data manifest v3 of a cycle: every input and output with its SHA-256).
@@ -57,7 +60,7 @@ if [ "${1:-}" = "--self-test" ]; then
   exit $rc
 fi
 
-additions="" out="$ROOT/build/hudhud-cycle" others="1000,2000" calibrate=1 apply=0 gateargs=() ledgerargs=() protected=0 allow_none=0
+additions="" out="$ROOT/build/hudhud-cycle" others="1000,2000" others_given=0 calibrate=1 apply=0 gateargs=() ledgerargs=() protected=0 allow_none=0
 verdictargs=() review_rule=w1
 pos=0 nargs=$#
 while [ $# -gt 0 ]; do
@@ -65,7 +68,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --additions) additions=$(realpath -m "$2"); shift 2 ;;
     --out) out=$(realpath -m "$2"); shift 2 ;;
-    --others) others="$2"; shift 2 ;;
+    --others) others="$2"; others_given=1; shift 2 ;;
     --no-calibrate) calibrate=0; shift ;;
     --apply) apply=1; shift ;;
     --next-key) gateargs+=(--next-key); shift ;;
@@ -78,11 +81,13 @@ while [ $# -gt 0 ]; do
     --allow-no-protected) allow_none=1; ledgerargs+=(--allow-no-protected); shift ;;
     --allow-word) gateargs+=(--allow-word "$2"); shift 2 ;;
     --review-rule)
-      case "${2:-}" in w1|w2) review_rule="$2"; verdictargs=(--review-rule "$2"); shift 2 ;; *) echo "--review-rule needs w1 or w2"; exit 2 ;; esac ;;
+      case "${2:-}" in w1|w2|w3) review_rule="$2"; verdictargs=(--review-rule "$2"); shift 2 ;; *) echo "--review-rule needs w1, w2 or w3"; exit 2 ;; esac ;;
     *) echo "unknown option at argument $pos (not shown; see the header of scripts/hudhud_cycle.sh)"; exit 2 ;;
   esac
 done
 [ -n "$additions" ] && [ -f "$additions" ] || { echo "--additions FILE is needed (an empty file means: no change)"; exit 2; }
+# D15-16: the window 3 paired mean is taken over the ten ensembles 1000..10000 (candidate and base each); w3 measures them unless told.
+[ "$review_rule" = w3 ] && [ $others_given = 0 ] && others=$(seq -s, 1000 1000 10000)
 # Fix 2 (1 Dec 2026): a run against no protected set is said, never silent.
 if [ $protected = 0 ]; then
   echo "NOT CHECKED: no --sealed or --reserve folder was given (--generative alone is not enough): the additions were NOT"

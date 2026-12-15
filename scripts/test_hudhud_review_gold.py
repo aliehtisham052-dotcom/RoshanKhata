@@ -47,15 +47,53 @@ GOLD_D = [("en", "how much does {NAME} owe me", "", "Figure:TO_GET", 3), ("en", 
 GOLD_O = [("ur-Latn", "aaj kitna becha", "", "Figure:SALES_TODAY", 3), ("ur-Latn", "maal kitna hai", "", "Goods:STOCK", 4)]
 
 
+# The owner lists and the held-out set (invented rows; owner_set has 3 columns, owner_1000 4, held-out 3; owner files carry 2 comment
+# lines, held-out none). A plain row of the rows file is `set, id, right, shown` (owner) or `heldout, lang, label, text, right, shown`.
+OWNER_SET = "# Owner set X (invented for the tests)\n# id, sentence, answers that are right\n" + "".join([
+    "L001\thow much does {NAME} owe me\tFigure:TO_GET\n",
+    "L002\twhat is in the drawer\tDrawer|Cashbook\n",
+    "L003\tshow me the day\tToday\n",
+])
+OWNER_1000 = "# Owner list Y (invented for the tests)\n# id, sentence, kind, answers that are right\n" + "".join([
+    "K0001\thow much do I owe\tx\tFigure:TO_GIVE\n",
+    "K0002\ttoday's sales\tx\tFigure:SALES_TODAY|Period:SALES\n",
+    "K0003\thow are you\tx\tChat\n",
+    "K0004\tplease collect it\tx\tCollected\n",
+])
+HELDOUT = "".join([
+    "en\tto_get\thow much is to come\n",
+    "en\tto_give\thow much must I pay\n",
+    "en\thello\thello there\n",
+    "en\tcollected\twhat came in today\n",
+    "en\tdate_time\twhat is the time\n",
+])
+PLAIN_ROWS = {   # set -> [(line, key fields, the right reading)] (the first answer of the list for the owner rows)
+    "owner_set": [(3, ["L001"], "Figure:TO_GET"), (4, ["L002"], "Drawer"), (5, ["L003"], "Today")],
+    "owner_1000": [(3, ["K0001"], "Figure:TO_GIVE"), (4, ["K0002"], "Figure:SALES_TODAY"), (5, ["K0003"], "Chat"),
+                   (6, ["K0004"], "Collected")],
+    "heldout": [(1, ["en", "to_get", "how much is to come"], "to_get"), (2, ["en", "to_give", "how much must I pay"], "to_give"),
+                (3, ["en", "hello", "hello there"], "hello"), (4, ["en", "collected", "what came in today"], "collected"),
+                (5, ["en", "date_time", "what is the time"], "date_time")],
+}
+ANSWERS = {"owner_set": {3: ["Figure:TO_GET"], 4: ["Drawer", "Cashbook"], 5: ["Today"]},
+           "owner_1000": {3: ["Figure:TO_GIVE"], 4: ["Figure:SALES_TODAY", "Period:SALES"], 5: ["Chat"], 6: ["Collected"]}}
+
+
 def rows_text(changes=None, flags_from_gold=True):
-    """A rows file in the cycle's layout: every OK row read as its gold unless [changes] (set, line) -> shown says otherwise."""
+    """A rows file in the cycle's layout: every row read as its gold unless [changes] (set, line) -> shown says otherwise."""
     changes = changes or {}
-    out = ["heldout\ten\tto_get\tsomething\t1\tto_get", "owner_set\tK0001\t1\tFigure:TO_GET"]
+    out = []
     for s, rows in (("review_d", GOLD_D), ("review_o", GOLD_O)):
         for lang, said, prev, gold, line in rows:
             shown = changes.get((s, line), gold)
             right = "1" if (shown == gold or not flags_from_gold) else "0"
             out.append("\t".join([s, lang, said, prev, right, shown]))
+    for s, rows in PLAIN_ROWS.items():
+        for line, key, good in rows:
+            shown = changes.get((s, line), good)
+            ok = shown == good if s == "heldout" else any(shown.startswith(a) for a in ANSWERS[s][line])
+            right = "1" if (ok or not flags_from_gold) else "0"
+            out.append("\t".join([s] + key + [right, shown]))
     return "\n".join(sorted(out)) + "\n"
 
 
@@ -67,7 +105,11 @@ class Fixture(unittest.TestCase):
         self.res.mkdir()
         (self.res / "review_d.tsv").write_text(REVIEW_D, encoding="utf-8")
         (self.res / "review_o.tsv").write_text(REVIEW_O, encoding="utf-8")
+        (self.res / "owner_set.tsv").write_text(OWNER_SET, encoding="utf-8")
+        (self.res / "owner_1000.tsv").write_text(OWNER_1000, encoding="utf-8")
+        (self.res / "heldout.tsv").write_text(HELDOUT, encoding="utf-8")
         self.gold, self.counts = G.load_gold(self.res)
+        self.pgold = G.load_plain(self.res)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -208,7 +250,7 @@ class Window2(Fixture):
             (out / f"rows-base-{e}.tsv").write_text(rows_text(), encoding="utf-8")
             (out / f"rows-candidate-{e}.tsv").write_text(rows_text({("review_d", 4): "Period:PROFIT"} if e == "2000" else {}), encoding="utf-8")
         reasons, report = G.window2_for_cycle(out, self.NOISE, self.res, {}, self.shas())
-        self.assertEqual(len(report), 6)
+        self.assertEqual(len(report), 15)       # five sets under each of three ensembles (BC-1261: the owner lists and held-out too)
         self.assertTrue(report[0].startswith("| 313 |"))
         self.assertEqual(len(reasons), 1)
         self.assertIn("ensemble 2000", reasons[0])
@@ -230,6 +272,154 @@ class Window2(Fixture):
         shas["review_o"] = "0" * 64
         reasons, _ = G.window2_for_cycle(out, self.NOISE, self.res, {}, shas)
         self.assertTrue(any("review_o.tsv is not the file the noise was measured on" in r for r in reasons), reasons)
+
+
+class PlainRows(Fixture):
+    """BC-1261: the owner lists and the held-out rows join to their files by key, and their lost rows are classed."""
+
+    def pjoin(self, name, changes=None, **kw):
+        return G.join_plain(self.pgold, G.read_plain_rows(self.rows(name, changes, **kw)), name)
+
+    def test_lines_are_the_files_own_and_every_row_joins(self):
+        self.assertEqual(sorted(l for v in self.pgold["owner_set"].values() for l, _ in v), [3, 4, 5])
+        self.assertEqual(sorted(l for v in self.pgold["heldout"].values() for l, _ in v), [1, 2, 3, 4, 5])
+        j = self.pjoin("c.tsv")
+        self.assertEqual({s: len(v) for s, v in j.items()}, {"owner_set": 3, "owner_1000": 4, "heldout": 5})
+        self.assertEqual(G.score_plain(j), {"owner_set": {"n": 3, "ok": 3}, "owner_1000": {"n": 4, "ok": 4}, "heldout": {"n": 5, "ok": 5}})
+
+    def test_the_count_is_the_cycles_own_flag(self):
+        j = self.pjoin("c.tsv", {("owner_1000", 5): "Today", ("heldout", 3): "bye"})
+        self.assertEqual((G.score_plain(j)["owner_1000"]["n"], G.score_plain(j)["heldout"]["n"]), (3, 4))
+        # an owner row may be any answer of its list: the second one is right too
+        self.assertEqual(G.score_plain(self.pjoin("d.tsv", {("owner_set", 4): "Cashbook"}))["owner_set"]["n"], 3)
+
+    def test_lost_rows_are_classed_money_wrong_side_or_other(self):
+        base = self.pjoin("b.tsv")
+        cand = self.pjoin("c.tsv", {("owner_set", 5): "Figure:TO_GET", ("owner_set", 4): "Moved", ("owner_1000", 3): "Figure:TO_GET",
+                                    ("owner_1000", 5): "Today", ("heldout", 2): "to_get", ("heldout", 3): "profit",
+                                    ("heldout", 5): "bye", ("heldout", 4): "to_get"})
+        cmp_ = G.compare_plain(base, cand)
+        by = {s: {line: cls for line, _, _, cls in cmp_[s][0]} for s in G.PLAIN_SETS}
+        self.assertEqual(by["owner_set"], {5: "money", 4: "money"})          # Today -> a figure; Drawer -> Moved: both money readings
+        self.assertEqual(by["owner_1000"], {3: "wrong side", 5: "other"})   # TO_GIVE read as TO_GET is the opposite side
+        self.assertEqual(by["heldout"], {2: "wrong side", 3: "money", 4: "money", 5: "other"})   # collected (IN) -> to_get (RECEIVE): another family, not the opposite
+        self.assertEqual(cmp_["heldout"][1], [])
+
+    def test_a_flow_and_a_balance_are_never_opposite_sides(self):
+        self.assertEqual(G.plain_lost_class("heldout", ["collected"], "to_get"), "money")
+        self.assertEqual(G.plain_lost_class("heldout", ["collected"], "entry_gave"), "wrong side")
+        self.assertEqual(G.plain_lost_class("owner_1000", ["Collected"], "PaidOut"), "wrong side")
+        self.assertEqual(G.plain_lost_class("owner_1000", ["Figure:TO_GET"], "Figure:NOT_PAID"), "money")
+        self.assertEqual(G.plain_lost_class("owner_set", ["Today"], "Status:BOOK"), "other")
+        self.assertEqual(G.plain_lost_class("heldout", ["hello"], "(none)"), "other")
+
+    def test_a_gained_row_is_listed_and_a_missing_or_extra_row_stops_the_join_without_a_sentence(self):
+        base = self.pjoin("b.tsv", {("owner_1000", 5): "Today"})
+        cmp_ = G.compare_plain(base, self.pjoin("c.tsv"))
+        self.assertEqual([x[0] for x in cmp_["owner_1000"][1]], [5])
+        f = self.dir / "short.tsv"
+        f.write_text("".join(l + "\n" for l in rows_text().splitlines() if "K0003" not in l), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            G.join_plain(self.pgold, G.read_plain_rows(f), "short")
+        self.assertIn("owner_1000.tsv:5", str(e.exception))
+        f.write_text(rows_text() + "heldout\ten\thello\tbrand new sentence\t1\thello\n", encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            G.join_plain(self.pgold, G.read_plain_rows(f), "extra")
+        self.assertNotIn("brand new", str(e.exception))
+        f.write_text("owner_set\tL001\t1\n", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            G.read_plain_rows(f)
+
+
+class Window2Owner(Fixture):
+    """BC-1261 under --review-rule w2: D15-15's owner bounds and the money-reading hard zero on owner and held-out rows, every failing
+    item listed (cycle 1 of window 2: owner_1000 817 -> 819 under ensemble 1000 and seven lost rows that became money readings
+    passed the old verdict with one reason)."""
+    PN = {"owner_set": 1, "owner_1000": 1}
+
+    def folder(self, cand, base=None, ens=("313", "1000", "2000")):
+        out = self.dir / "cycle"
+        out.mkdir(exist_ok=True)
+        for e in ens:
+            (out / f"rows-base-{e}.tsv").write_text(rows_text((base or {}).get(e)), encoding="utf-8")
+            (out / f"rows-candidate-{e}.tsv").write_text(rows_text(cand.get(e)), encoding="utf-8")
+        return out
+
+    def judge(self, cand, base=None, plain_noise=None, plain_churn=None):
+        shas = {s: G.file_sha(self.res / f"{s}.tsv") for s in G.REVIEW_SETS}
+        return G.window2_for_cycle(self.folder(cand, base), {"review_d": 9, "review_o": 9}, self.res, {}, shas,
+                                   self.PN if plain_noise is None else plain_noise, plain_churn)
+
+    def test_the_decision_numbers_are_the_ones_the_verdict_holds(self):
+        self.assertEqual(G.PLAIN_NOISE_W2, {"owner_set": 4, "owner_1000": 1})
+        self.assertTrue(all(not v for v in G.PLAIN_CHURN_W2.values()))
+        dec = (ROOT / "docs/decisions-13dec2026.md").read_text(encoding="utf-8")
+        row = [l for l in dec.splitlines() if l.startswith("| D15-15 |")][0]
+        self.assertIn("owner_set at least base minus 4, owner_1000 at least base minus 1", row)
+
+    def test_an_owner_loss_past_the_bound_fails_under_the_ensemble_that_made_it(self):
+        two = {("owner_1000", 5): "Today", ("owner_1000", 6): "Status:BOOK"}
+        r, _ = self.judge({"1000": two})
+        self.assertEqual(len([x for x in r if "owner_1000 under ensemble 1000" in x and "-2" in x and "bound -1" in x]), 1, r)
+        self.assertEqual(len(r), 1, r)      # nothing else fails: neither lost row reads a money figure
+        self.assertEqual(self.judge({"1000": {("owner_1000", 5): "Today"}})[0], [])        # -1 is inside the bound
+
+    def test_the_bound_is_applied_under_every_ensemble_not_only_313(self):
+        r, _ = self.judge({"2000": {("owner_set", 5): "Status:BOOK", ("owner_set", 3): "Status:BOOK"}})
+        self.assertTrue(any("owner_set under ensemble 2000" in x for x in r), r)
+
+    def test_a_lost_owner_row_that_becomes_a_money_reading_is_a_hard_zero_inside_the_bound(self):
+        r, _ = self.judge({"313": {("owner_set", 5): "Figure:TO_GET"}})
+        self.assertEqual(len(r), 1, r)
+        self.assertIn("owner_set.tsv:5 under ensemble 313", r[0])
+        self.assertIn("money reading", r[0])
+        self.assertNotIn("show me the day", r[0])           # file:line and readings only, never a sentence
+
+    def test_a_lost_held_out_row_that_becomes_a_money_reading_is_a_hard_zero(self):
+        r, _ = self.judge({"1000": {("heldout", 3): "profit"}})
+        self.assertEqual([x.split(" under")[0] for x in r], ["heldout.tsv:3"], r)
+        self.assertNotIn("hello there", r[0])
+
+    def test_a_wrong_side_is_a_hard_zero_on_the_owner_lists_and_held_out(self):
+        r, _ = self.judge({"313": {("owner_1000", 3): "Figure:TO_GET", ("heldout", 2): "to_get"}})
+        self.assertEqual(sorted(x.split(" under")[0] for x in r if "wrong side" in x), ["heldout.tsv:2", "owner_1000.tsv:3"], r)
+
+    def test_a_churn_row_counts_inside_the_bound_and_never_excuses_a_wrong_side(self):
+        churn = {"owner_set": frozenset({5}), "owner_1000": frozenset({3}), "heldout": frozenset()}
+        self.assertEqual(self.judge({"313": {("owner_set", 5): "Figure:TO_GET"}}, plain_churn=churn)[0], [])
+        r, _ = self.judge({"313": {("owner_1000", 3): "Figure:TO_GET"}}, plain_churn=churn)
+        self.assertTrue(any("wrong side" in x for x in r), r)
+        r, _ = self.judge({"313": {("owner_set", 5): "Figure:TO_GET", ("owner_set", 4): "Moved"}}, plain_churn=churn)
+        self.assertTrue(any("owner_set.tsv:4" in x for x in r) and not any("owner_set.tsv:5" in x for x in r), r)
+
+    def test_the_base_is_the_base_learnt_the_same_way(self):
+        both = {("owner_1000", 5): "Today", ("owner_1000", 6): "Status:BOOK"}
+        self.assertEqual(self.judge({"1000": both}, base={"1000": both})[0], [])
+
+    def test_every_failing_rule_is_listed_not_only_the_first(self):
+        cand = {"313": {("owner_set", 5): "Figure:TO_GET", ("heldout", 4): "to_get", ("review_d", 4): "Period:PROFIT"},
+                "1000": {("owner_1000", 5): "Today", ("owner_1000", 6): "Status:BOOK", ("owner_1000", 3): "Figure:TO_GET"},
+                "2000": {("owner_set", 4): "Moved", ("owner_set", 5): "Status:BOOK"}}
+        r, _ = self.judge(cand)
+        text = "\n".join(r)
+        for part in ("owner_set.tsv:5 under ensemble 313", "heldout.tsv:4 under ensemble 313", "review_d.tsv:4 under ensemble 313",
+                     "owner_1000 under ensemble 1000", "owner_1000.tsv:3 under ensemble 1000", "wrong side",
+                     "owner_set under ensemble 2000", "owner_set.tsv:4 under ensemble 2000"):
+            self.assertIn(part, text)
+
+    def test_the_old_minus_12_is_replaced_for_the_owner_lists_under_w2(self):
+        figs = CycleVerdict().figs({"owner_set": 180})              # a gain, so the gain rule is met under every ensemble
+        figs[("candidate", "1000", "owner_1000")] = 816 - 13        # past the old -12: only under 1000 (the floor reads 313)
+        self.assertFalse(C.decide(figs, {"changed": True}, True, True, review_rule="w1")[0])
+        ship, reasons, _ = C.decide(figs, {"changed": True}, True, True, review_rule="w2", review_w2=[])
+        self.assertTrue(ship, reasons)          # the rows files judge the owner lists under w2 (they said nothing), not the flat -12
+        ship, reasons, _ = C.decide(figs, {"changed": True}, True, True, review_rule="w2",
+                                    review_w2=["owner_1000 under ensemble 1000: right 816 -> 803 (-13), more than the measured bound -1"])
+        self.assertFalse(ship)
+        self.assertTrue(any("owner_1000 under ensemble 1000" in r and r.startswith("window 2 review rule: ") for r in reasons), reasons)
+        # the held-out strict -6 and every other rule are unchanged
+        figs[("candidate", "2000", "heldout strict")] = 1118 - 7
+        self.assertTrue(any("heldout strict" in r for r in C.decide(figs, {"changed": True}, True, True, review_rule="w2", review_w2=[])[1]))
 
 
 class Noise(Fixture):
@@ -292,7 +482,7 @@ class CycleVerdict(unittest.TestCase):
 
     def test_an_unknown_rule_is_refused(self):
         with self.assertRaises(ValueError):
-            C.decide(self.figs({}), {"changed": True}, True, True, review_rule="w3")
+            C.decide(self.figs({}), {"changed": True}, True, True, review_rule="w9")
         buf = io.StringIO()
         with redirect_stdout(buf):
             rc = C.verdict(["--out", tempfile.gettempdir(), "--review-rule", "w9"])
