@@ -871,6 +871,87 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Shown on: Register: app RegisterReportActivity.kt (data/RegisterReport.kt), desktop RegisterPane.kt and RegisterPrint.kt
 - Confidence: VERIFIED 15 Dec 2026 (figure test). Hudhud does not read it; the bills' sum (F81) is the bill totals
 
+<!-- F87-F94: Marhala 5B batch B6 (15 Dec 2026), domains P (Zakat page) and L (Insights, Khata Report). Written from the schema and the screens. -->
+### F87 Zakat page: money customers owe, counted as certain
+- Function: `data/Zakat.kt::Zakat.fromParties`, `data/KhataDao.kt::observeZakatBalancesByParty`
+- Reads: transactions(partyId,isGiven,amount,isQarzeHasna,recovery,isDeleted); parties(isDeleted)
+- Window: now (the whole book, no window)
+- Left out: binned entries; binned parties (SQL join on the live party); Qarz-e-Hasna rows (F38) and doubtful rows (F88) are kept apart; a party whose three kinds come out nought or below is owed by the shop, not owing (F89); where a party in credit has one kind in the red, that red lowers every kind in proportion (never more is counted from him than he owes in all). Opening balances and every other kind of row are ordinary rows and count. Suppliers and customers are read alike
+- Rounding: none in the sum; the screen rounds when it prints (Format.money)
+- Gate: none found on the page (the phone and computer pages open for any role); Hudhud has no card for it
+- Shown on: Zakat page 'Money owed to you that you expect' line: app ZakatActivity.kt (tvCertain), desktop ZakatPane.kt (certain_receivables)
+- Confidence: VERIFIED 15 Dec 2026 (figure test). The app's own figure: it states no ruling (D15-09; K701-K703 stay flagged for a qualified Hanafi scholar)
+
+### F88 Zakat page: doubtful receivables (kept out of the wealth unless the owner ticks it)
+- Function: `data/Zakat.kt::Zakat.fromParties`, `data/Zakat.kt::Zakat.zakatableWealth`, `data/KhataDao.kt::observeZakatBalancesByParty`
+- Reads: transactions(partyId,isGiven,amount,isQarzeHasna,recovery,isDeleted); parties(isDeleted)
+- Window: now
+- Left out: the rows the owner marked doubtful (recovery = 1) that are not a Qarz-e-Hasna; counted in the wealth only when 'include doubtful' is ticked (the page's own switch, off at each opening). Same per-party rule and same binned rows left out as F87
+- Rounding: none in the sum; the screen rounds when it prints
+- Gate: none found on the page; Hudhud has no card for it
+- Shown on: Zakat page 'Doubtful' line and its tick box: app ZakatActivity.kt (tvDoubtful), desktop ZakatPane.kt (doubtful_receivables, include_doubtful)
+- Confidence: VERIFIED 15 Dec 2026 (figure test). The app's own figure: it states no ruling (D15-09; K701-K703 stay flagged for a qualified Hanafi scholar): excluded by default, as the design note in Zakat.kt says
+
+### F89 Zakat page: what the shop owes others (deducted from the wealth)
+- Function: `data/Zakat.kt::Zakat.fromParties`, `data/KhataDao.kt::observeZakatBalancesByParty`
+- Reads: transactions(partyId,isGiven,amount,isQarzeHasna,recovery,isDeleted); parties(isDeleted)
+- Window: now
+- Left out: binned entries; binned parties. A party whose three kinds add to nought or below is read as owed by the shop for the whole amount: a supplier on credit, a customer who paid ahead (his advance). A party in credit is never netted against another party's debt
+- Rounding: none in the sum; the screen rounds when it prints
+- Gate: none found on the page; Hudhud has no card for it
+- Shown on: Zakat page 'You owe others' line: app ZakatActivity.kt (tvPayables), desktop ZakatPane.kt (you_owe_others)
+- Confidence: VERIFIED 15 Dec 2026 (figure test). The app's own figure: it states no ruling (D15-09; K701-K703 stay flagged for a qualified Hanafi scholar): what counts as a deductible liability is a scholar's question
+
+### F90 Zakat page: does the wealth reach the nisab (the verdict line)
+- Function: `data/Zakat.kt::Zakat.meetsNisab`, `data/Zakat.kt::Zakat.zakatDue`, `data/Zakat.kt::Zakat.nisab`
+- Reads: typed metal price and unit (not stored); F36 wealth
+- Window: now
+- Left out: no price typed (nisab 0) gives no verdict: 'enter the price first', and no Zakat due; wealth exactly equal to the nisab is above it; below it the due is 0. The due is 2.5% of the WHOLE wealth, not of the part above the nisab
+- Rounding: none; the screen rounds when it prints
+- Gate: none found on the page; the typed price, cash and stock are not stored anywhere, so Hudhud cannot say this figure from the book (a worked sum only with numbers the owner says himself)
+- Shown on: Zakat result card, last line (above / below the nisab / enter the price): app ZakatActivity.kt, desktop ZakatPane.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). The app's own figure: it states no ruling (D15-09; K701-K703 stay flagged for a qualified Hanafi scholar)
+
+### F91 Khata Report: entries, parties, gave and got over a window
+- Function: `data/KhataDao.kt::entriesInRangeTotals`, `data/KhataDao.kt::entriesInRange`, `data/KhataDao.kt::entriesInRangeNewest`, `app/src/main/java/com/innovation313/roshankhata/LedgerReportActivity.kt::LedgerReportActivity`, `desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/ReportPane.kt::ReportPane`
+- Reads: transactions(partyId,isGiven,amount,timestamp,isDeleted); parties(isDeleted)
+- Window: [from, to] on the entry's timestamp, BOTH ends in (the last millisecond of the last day is in); an open side is 0 or Long.MAX_VALUE; 'this month' on the phone has no end
+- Left out: binned entries; binned parties' entries. Nothing else: every kind of live khata row counts, an opening balance, a Qarz-e-Hasna, a sale, a payment, a supplier's bill, goods sent back. So 'gave' is NOT the sales (F07) and 'got' is NOT the money received (F18)
+- Rounding: none; SQL sums on the phone, the same rows added in Kotlin on the computer (equal to the paisa)
+- Gate: REPORTS (the report); EXPORT for the PDF and the Excel file
+- Shown on: Khata Report summary card (entries, parties, I gave, I got, the share bar): app LedgerReportActivity.kt, desktop ReportPane.kt; the PDF data/LedgerReport.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). Hudhud has no card for these four figures
+
+### F92 Insights: sold so far today, and entries written today
+- Function: `data/Insights.kt::Insights.thisMonth`, `data/KhataDao.kt::salesTotalBetween`, `data/KhataDao.kt::entryCountBetween`
+- Reads: same rows as F07 for the sold figure; transactions(timestamp,isDeleted); parties(isDeleted) for the count
+- Window: from today's local midnight to the moment of reading: sold [midnight, now + 1), entries [midnight, now). An entry dated later today is in neither until its time comes. 'Received today' on the same card is F18
+- Left out: as F07 for the sold figure; the count is every live entry of a live party (sales, payments, loans, opening balances and supplier rows alike), so it is not the number of sales
+- Rounding: none; plain sums and a count
+- Gate: none found (the page); Hudhud REPORTS
+- Shown on: Insights page 'Given today' and 'Entries today': app InsightsActivity.kt, desktop InsightsPane.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). Hudhud's activity card counts the day's entries by the whole day [midnight, midnight), so an entry dated later today is in its count and not in this page's
+
+### F93 Insights: this month against last month so far (the percent)
+- Function: `data/Insights.kt::Insights.thisMonth`, `data/Insights.kt::SaleInsights.changePercent`
+- Reads: same rows as F07 (sales total) for three windows
+- Window: this month = the whole calendar month [first, first of next); last month so far = last month from its first moment for as long as this month has run, never past the end of last month; no percent when last month so far is nought or less
+- Left out: future-dated entries of this month are in this month's whole total; no percent when nothing was sold last month so far (it is not shown as 'up forever')
+- Rounding: as F07; the percent is cut to a whole number toward nought (12.9 reads 12, -12.9 reads -12), not rounded
+- Gate: none found (the page); Hudhud REPORTS
+- Shown on: Insights page 'up / down N% against last month so far': app InsightsActivity.kt, desktop InsightsPane.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). Hudhud's trend card reads the same two spans (HudhudWhyAsk.spans) but ROUNDS the percent: 12.9 reads +13% there (BC-1230)
+
+### F94 Insights: the twelve months of sales (the bars)
+- Function: `data/Insights.kt::Insights.thisMonth`, `data/KhataDao.kt::salesTotalBetween`
+- Reads: same rows as F07, twelve windows
+- Window: the twelve calendar months ending with the month in progress, oldest first; each [first, first of next); the month in progress is the whole month
+- Left out: as F07: binned entries and parties, Qarz-e-Hasna, opening balances, supplier rows, voided tickets
+- Rounding: none; one sales sum per month
+- Gate: none found (the page); Hudhud has no card for the bars (its month cards are F07)
+- Shown on: Insights page bar chart: app InsightsActivity.kt, desktop InsightsPane.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). SaleInsights' doc says the month just gone is last; the code ends with the month in progress
+
 ## Disagreements between two places computing one figure
 
 Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 were read against the code again on 25 Nov 2026: each is FIXED (one figure, one rule, with its bug class and test) or BY DESIGN (two figures that answer two questions; the screen says which, or the string it needs is named). D12 stands.
