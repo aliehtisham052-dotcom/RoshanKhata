@@ -6048,6 +6048,18 @@ object Hudhud {
         }
     }
 
+    /** BC-1345: a count of TIMES asked ("kitni baar", "kitni dafa", "how many times", "berapa kali", "كم مرة", "چند بار", "ڪيترا ڀيرا", "কতবার"). */
+    private fun timesFrame(m: HudhudMind.Read): Boolean = m.has(HudhudMind.C.TIMES) && m.has(HudhudMind.C.HOW_MANY)
+
+    /** BC-1345: adding and taking away said together ("jama tafreeq", "jama ghatao", "add and subtract"): arithmetic, never money in. */
+    internal fun arithmeticSaid(joined: String): Boolean = has(joined, ARITHMETIC)
+
+    private val ARITHMETIC by lazy { listOf("jama tafreeq", "jama tafriq", "jama tafreek", "jama tafrik", "jama ghatao", "jama ghataao",
+        "jama aur tafreeq", "jama aur ghatao", "jama manfi", "jod ghatao", "jor ghatao", "jod ghatana", "جمع تفریق", "جمع اور تفریق",
+        "جمع گھٹاؤ", "جمع منفی", "جمع تفريق", "जमा तफरीक", "जमा तफ़रीक़", "जमा घटाओ", "जोड़ घटाव", "जोड़ घटाना", "जोड़ बाकी", "add and subtract",
+        "addition and subtraction", "adding and subtracting", "plus minus", "جمع ۽ ڪٽوتي", "جمع ڪٽوتي", "جمع و تفریق", "جمع و تفريق",
+        "الجمع والطرح", "جمع وطرح", "tambah kurang", "penjumlahan dan pengurangan", "যোগ বিয়োগ") }
+
     /** The sense's figures of money: a sum, a side, who owes, money in or out (engine batch E). */
     private val MONEY_FIGURE_LABELS by lazy { setOf("sales_today", "sales_period", "profit", "to_get", "to_give", "who_owes_most",
         "who_owes_least", "not_paid", "likely_payers", "collected", "drawer", "cashbook_today", "party_balance") }
@@ -6060,11 +6072,14 @@ object Hudhud {
      * - BC-1342: the count of the sales documents the rules read ([VoiceQuestion.salesDocumentOf]) is never the sales figure.
      * - BC-1343: work or goods still left ([VoiceQuestion.leftNotMoney]) is no money figure.
      * - BC-1344: who owes the most read from a superlative, dues and which customer ([VoiceQuestion.duesMostAsked]) stands.
+     * - BC-1345: adding and taking away ([arithmeticSaid]) is no money figure.
      */
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
         if (VoiceQuestion.benefitOf(heard) != null && (ruled == Ask.Unknown || label in MONEY_FIGURE_LABELS)) return true
         if (VoiceQuestion.salesDocumentOf(heard) != null && ruled is Ask.Count && (ruled.thing == Thing.INVOICES || ruled.thing == Thing.TICKETS)) return true
         if (VoiceQuestion.leftNotMoney(heard) != null && label in MONEY_FIGURE_LABELS) return true
+        // BC-1345: adding and taking away is arithmetic: no money figure of the sense either.
+        if (arithmeticSaid(words(heard).joinToString(" ")) && label in MONEY_FIGURE_LABELS) return true
         // BC-1344: who owes the most, read from a superlative, a noun of dues and which customer, is never the to-get total or a ranking.
         if (ruled == Ask.Figure(VoiceQuestion.Kind.WHO_OWES_MOST) && VoiceQuestion.duesMostAsked(heard)) return true
         return false
@@ -7838,7 +7853,11 @@ object Hudhud {
         if (!page && m.has(HudhudMind.C.CAME) && m.has(HudhudMind.C.MONEY) && HudhudEveryday.negated(m.said.joinToString(" "))) {
             return Ask.Figure(VoiceQuestion.Kind.NOT_PAID)
         }
-        if (!page && (m.has(HudhudMind.C.CAME) && m.has(HudhudMind.C.MONEY) ||
+        // BC-1345 (16 Dec 2026, engine batch E): "jama tafreeq" (add and subtract) is the calculator's sums, never money that came in; in
+        // a frame of how many TIMES ("kitni baar", "berapa kali", "كم مرة") the rules make no money amount (the counts or the sense decide).
+        val arithmetic = arithmeticSaid(m.said.joinToString(" "))
+        if (arithmetic && (m.any(HudhudMind.C.HOW_MANY, HudhudMind.C.TIMES) || window != null)) return Ask.Count(Thing.CALCULATIONS, window)
+        if (!page && !arithmetic && !timesFrame(m) && (m.has(HudhudMind.C.CAME) && m.has(HudhudMind.C.MONEY) ||
                 m.has(HudhudMind.C.PAYMENT) && (m.any(HudhudMind.C.HOW_MANY, HudhudMind.C.ALL) || window != null) && !m.has(HudhudMind.C.LAST))
         ) return Ask.Collected(window)
         // A customer's or a supplier's number, address, limit or promise with no name: whose? ("kisi gahak ka number").
