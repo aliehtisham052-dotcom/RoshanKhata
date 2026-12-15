@@ -33,3 +33,8 @@ AnswerFiguresZakatTest.kt	Room DAO: CI only
 AnswerFiguresInsightsTest.kt	Room DAO: CI only
 AnswerFiguresReportsTest.kt	Room DAO: CI only
 AnswerFiguresCashFlowTest.kt	Room DAO: CI only
+AnswerFiguresStaffTest.kt	Room DAO: CI only
+AnswerFiguresShiftTest.kt	Room DAO: CI only
+AnswerFiguresLoyaltyTest.kt	Room DAO: CI only
+AnswerFiguresSettingsTest.kt	Room DAO: CI only
+AnswerFiguresBinAuditTest.kt	Room DAO: CI only

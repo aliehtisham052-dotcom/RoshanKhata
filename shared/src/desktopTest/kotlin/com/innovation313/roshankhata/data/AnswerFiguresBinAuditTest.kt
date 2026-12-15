@@ -83,9 +83,11 @@ class AnswerFiguresBinAuditTest : AnswerFigureBase() {
             b.dao.observeDeletedSchemes().first().size
         assertEquals("2 + 1 + 1 + 1 + 1 + 1 + 1", 8, total)
         assertEquals("the number the empty-bin count keeps for customers", 2, b.dao.binnedPartyCount())
-        // Binned things count in no live figure: Saeed's 900.00 only, the two customers and the supplier's debt are gone from the list of balances.
-        assertEquals(listOf("Saeed Mart"), b.dao.partiesWithBalanceOnce().map { it.name })
-        assertEquals(900.0, b.dao.partiesWithBalanceOnce().single().balance, 0.0001)
+        // Binned things count in no live figure: Saeed's 900.00 (his own deleted 300.00 is out), the supplier's deleted debt is nought, the two binned customers are not listed.
+        val live = b.dao.partiesWithBalanceOnce()
+        assertEquals(setOf("Saeed Mart", "Noor Mills"), live.map { it.name }.toSet())
+        assertEquals(900.0, live.first { it.name == "Saeed Mart" }.balance, 0.0001)
+        assertEquals(0.0, live.first { it.name == "Noor Mills" }.balance, 0.0001)
     }
 
     /** F107: what a binned account is worth is what it is worth once restored, for an account with nothing binned on its own beforehand. */

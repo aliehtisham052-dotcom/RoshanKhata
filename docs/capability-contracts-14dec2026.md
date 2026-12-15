@@ -1,6 +1,6 @@
-# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D and, in batch B4, F, G, H added the same day; batch B5, domain C, and batch B6, domains P and L, 15 Dec 2026)
+# Capability contracts, draft 1 (14 Dec 2026; figure tests for domains A, B, D and, in batch B4, F, G, H added the same day; batch B5, domain C, batch B6, domains P and L, and batch B7, domains I, J, M, N and O, 15 Dec 2026)
 
-Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F94; F70-F78 were written in batch B4, F79-F86 in batch B5) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 696 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
+Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` from the three registers (read-only): `shared/hudhud/catalog/catalog.tsv` (31 tables, 396 columns, 24 profile fields), `docs/formula-book.tsv` (F01-F108; F70-F78 were written in batch B4, F79-F86 in batch B5, F87-F94 in batch B6, F95-F108 in batch B7) and `docs/capability-matrix.tsv` (190 rows). Output: `docs/capability-contracts.tsv`, 718 rows, one per figure, per catalog field and per capability row. Test: `python3 -m unittest scripts/test_join_capability_contracts.py` (29 tests, OK). This is a draft; nothing in it was invented, and every row carries its source line numbers and a `domain_basis`.
 
 ## How a row is mapped and scored
 
@@ -23,19 +23,19 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 | F cashbook/day book | 41 | 12 | 23 | 6 | 9 | 25 | 0 | 7 |
 | G cheques | 23 | 4 | 16 | 3 | 4 | 15 | 0 | 4 |
 | H instalments | 27 | 4 | 20 | 3 | 4 | 18 | 0 | 5 |
-| I staff/shifts | 39 | 1 | 33 | 5 | 0 | 24 | 1 | 14 |
-| J loyalty/schemes | 32 | 1 | 29 | 2 | 0 | 21 | 0 | 11 |
+| I staff/shifts | 45 | 7 | 33 | 5 | 7 | 26 | 1 | 11 |
+| J loyalty/schemes | 35 | 4 | 29 | 2 | 4 | 24 | 0 | 7 |
 | K invoices | 39 | 2 | 30 | 7 | 0 | 26 | 2 | 11 |
 | L reports/insights | 31 | 12 | 0 | 19 | 12 | 15 | 4 | 0 |
-| M settings/multi-business | 46 | 0 | 26 | 20 | 0 | 37 | 5 | 4 |
-| N backup/sync | 24 | 0 | 10 | 14 | 0 | 13 | 3 | 8 |
-| O deleted/audit | 18 | 0 | 10 | 8 | 0 | 13 | 0 | 5 |
+| M settings/multi-business | 47 | 1 | 26 | 20 | 1 | 37 | 5 | 4 |
+| N backup/sync | 26 | 2 | 10 | 14 | 2 | 13 | 3 | 8 |
+| O deleted/audit | 20 | 2 | 10 | 8 | 2 | 14 | 0 | 4 |
 | P zakat | 11 | 8 | 0 | 3 | 8 | 3 | 0 | 0 |
 | Q trade-wise | 6 | 1 | 0 | 5 | 0 | 6 | 0 | 0 |
 | UNMAPPED unmapped | 59 | 5 | 14 | 40 | 0 | 40 | 13 | 6 |
-| Total | 704 | 94 | 420 | 190 | 61 | 451 | 43 | 149 |
+| Total | 718 | 108 | 420 | 190 | 77 | 458 | 43 | 140 |
 
-61 rows are VERIFIED (5B figure tests, below: 15 in domains A, B, D and 17 in batch B4's F, G, H on 14 Dec 2026; 9 in batch B5's C on 15 Dec 2026; 20 in batch B6's P and L on 15 Dec 2026); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the first 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
+77 rows are VERIFIED (5B figure tests, below: 15 in domains A, B, D and 17 in batch B4's F, G, H on 14 Dec 2026; 9 in batch B5's C on 15 Dec 2026; 20 in batch B6's P and L on 15 Dec 2026; 16 in batch B7's I, J, M, N and O on 15 Dec 2026); before them zero were. The matrix proves that screens open and look right; the only screen row with a real UNIT proof and basis VERIFIED is the App Lock screen (LockScreenRulesTest), plus a few desktop More-menu rows (restore, recycle bin, businesses, app lock, print digits); none of them is linked to a figure in the formula-book. 63 of the first 69 formulas name no screen or file that matches a matrix row (their `shown_on` is prose); the other 6 (F01, F02, F05, F19, F29, F35) match only OPENS, PICTURE or REFERENCED rows. So every figure is PARTIAL at best.
 
 ## WITHHELD columns per domain (never answerable)
 
@@ -51,13 +51,13 @@ Plan step 17 (Marhala 5B prep). Built by `scripts/join_capability_contracts.py` 
 - N: book_seals.tokens
 - O: audit_log.hash
 
-## Domains with no formula: C, N, O (H had none until batch B4)
+## Domains with no formula: C, N, O (H had none until batch B4; N and O got theirs in batch B7)
 
 Checked against `tables_columns` of the first 69 formulas (explicit column lists and table-level mentions).
 
 - H instalments: had no formula on the first read; batch B4 wrote F73 to F76 from the schema and the Plans screen (below). Before that no formula named `payment_plans` or `installments`. The only mentions are the word "plans" in the prose of F49 and F62 (cash-flow outlook, homed in L).
-- N backup/sync: confirmed, no formula. Nothing in the book touches `book_seals`, backup or sync.
-- O deleted records/audit: confirmed, no formula. Nothing touches `audit_log` or `dismissed_duplicates`. ("isDeleted" appears in F01, F04, F19 only as a filter, which is not a figure about deleted records.)
+- N backup/sync: confirmed on that first read, no formula. Batch B7 wrote F105 (the backup's state) and F106 (the book seal's newest day).
+- O deleted records/audit: confirmed on that first read, no formula. Batch B7 wrote F107 (the Recycle Bin) and F108 (the audit counts); `dismissed_duplicates` still has no figure. ("isDeleted" appears in F01, F04, F19 only as a filter, which is not a figure about deleted records.)
 - C purchases: corrected. C has one formula homed in it, F22 "Bills and staff paid in cash" (`supplier_bills` paid cash). Nine more formulas read `bill_items` at table level (F10, F11, F14, F31, F53, F54, F56, F59, F60) but are homed in L and D. No formula reads `purchase_orders` or `purchase_order_items` by name (F34, reorder quantity, mentions "open purchase orders" in prose only). There is no figure for what the shop owes a supplier, bills outstanding or purchase totals. (Batch B5, 15 Dec 2026, wrote them: F79 to F86, below.)
 
 Other domains with a single formula: E (F46), I (F48), J (F47), Q (F64). G had only F58 until batch B4 added F70 to F72.
@@ -185,3 +185,42 @@ Tests (desktopTest, Room: CI is their first run; listed in `desktop_tests_exclud
 Faults found: BC-1230 (OPEN, not money): Insights cuts its percent toward nought and the assistant's trend card rounds it; 1,129.00 against 1,000.00 reads "up 12%" on the page and "+13%" on the card. The repro is kept in `AnswerFiguresInsightsTest` as an `@Ignore`d test until the owner chooses one rule. No wrong money figure was found in the Zakat page, Insights, the profit, the Sales report, the Khata Report or the cash flow.
 
 Differences written down and NOT changed: the Zakat page opens for any role while the assistant's Qarz card is REPORTS (stricter by design); Insights' "entries today" counts to the moment of reading while the assistant's activity card counts the whole day (they differ only by an entry dated later today); the Khata Report's window has both ends in (`BETWEEN`) while every span elsewhere is `[from, to)` (the report's own pickers hand it the last millisecond of the last day); the Sales report's revenue is the sales total only where no tax is added (D2); the report keeps its net back with a dash until every line has a cost, Insights' net does not (the 25 Oct 2026 audit).
+
+
+## Domains I, J, M, N and O (staff, loyalty, settings, backup, bin, audit) (plan item 5B, batch B7, 15 Dec 2026)
+
+Plan note: "read only; role limits; WITHHELD columns never". Same method and register as batches B1 to B6. Before the batch: I 39 rows, J 32, M 46, N 24, O 18, none VERIFIED; F47 (points earned) and F48 (the shift drawer) were the only formulas and had no figure test.
+
+Rows (before, after): I 39 rows with 0 VERIFIED, then 45 with 7 (F48, F95 to F100); J 32 with 0, then 35 with 4 (F47, F101, F102, F103); M 46 with 0, then 47 with 1 (F104); N 24 with 0, then 26 with 2 (F105, F106); O 18 with 0, then 20 with 2 (F107, F108). Total 704 rows with 61 VERIFIED, then 718 with 77. F104, F105 and F107 read no table (the profile, times kept on the device) or name a customer table first, so they are homed by a named override in `join_capability_contracts.py` (M, N, O). The screen, tile and document rows stay PARTIAL or INFERRED.
+
+Formulas written (`docs/formula-book.tsv` and `.md`), each from the schema and the screens: F95 the staff list (count, role, phone, salary), F96 one person's month, F97 the month's salaries still to pay, F98 what was paid over a span, F99 the days away, F100 the shifts of a span, F101 one customer's points, F102 who earned most, F103 a company scheme's purchases and slab, F104 the shop profile card by role, F105 the backup's state, F106 the book seal's newest day, F107 what the bin holds and an account's worth, F108 the activity card's audit counts. F47's rounding line said "whole points"; the code rounds to two places (1,500.50 at 2 per 100 earns 30.01): the line is corrected.
+
+Role limits, as tested. Staff cards (F95 to F99): the owner only (STAFF); a manager and a cashier are told "only the owner can see this" with no figure, no name and no secret. The shift, loyalty, scheme-amount and activity cards (F100 to F103, F108): REPORTS, the owner and a manager; a cashier is refused (schemes: names, dates and the running count are told to all). The shop card (F104): name, address, phone, currency, trade and the Urdu name to everyone; email, tax number, country, bank, terms and the paper settings to the owner only, and the whole-profile card leaves them out for the others. The backup line (F105) is told to every role (the earlier decision, D18); the seal line (F106) is the owner's.
+
+WITHHELD columns. No figure counts, sums or shows any of them: the staff PIN's hash and salt, `book_settings` key and value, the profile's receipt header and logo design, `book_seals.tokens`, `audit_log.hash`. The tests write invented marker words into the staff PIN's fields, the settings table and the seal's tokens and read every role's cards back (none is on a card); the profile type the shop card reads has no receipt header, logo, PIN or hash member (a test holds that); the audit chain's seals are on no card. Two readers still pull a withheld column into memory without showing it (BC-1274, below).
+
+### Query contracts: fields with no safe query (written, not built; Hudhud does not answer these)
+
+Gate H6: none of these may answer until it is built with its own figure test and its formula row is VERIFIED.
+
+1. A bin card ("what is in the bin"): no Hudhud card reads the bin. Contract: `suspend fun binHoldings(): BinHoldings(parties, entries, cash, cheques, bills, documents, schemes)`, each a COUNT with the filters of the `observeDeleted*` lists (the party's bin flag, the swept entries and a bill's own row left out); EDIT_BOOK-gated like the bin screen, the count only, never a name or an amount for a role below it.
+2. What a binned account is worth, as a restore gives it (BC-1273): `suspend fun binnedPartyWorth(partyId: Long): Double` = `SELECT COALESCE(SUM(CASE WHEN t.isGiven = 1 THEN t.amount ELSE -t.amount END), 0) FROM transactions t JOIN parties p ON p.id = t.partyId WHERE t.partyId = :partyId AND p.isDeleted = 1 AND t.isDeleted = 1 AND t.deletedAt = p.deletedAt` and the matching count, so the bin's "owes Rs X, N entries" equals the balance after the restore. Not built: it replaces the two readers the bin screen calls.
+3. Audit counts by span in SQL (BC-1272): `suspend fun auditCountsBetween(from: Long, to: Long): List<ActionCount>` = `SELECT action, COUNT(*) AS n FROM audit_log WHERE timestamp >= :from AND timestamp < :to GROUP BY action`, and `suspend fun auditUsersBetween(from, to): List<String>` for "by whom", so the activity card has no 5,000 cap. Not built (it edits `AnswerFacts.activity`).
+4. A narrow seal reader (BC-1274): `SELECT sealedAt, leafCount FROM book_seals ORDER BY id DESC LIMIT 1` (a two-field type) for the note, in place of `latestSealHead` (which selects the signed tokens), and an audit read for the card without the hash. Not built.
+5. The loyalty rows by kind (BC-1271): a stored kind (EARNED, SPENT, CLAWED_BACK) on each row, or a reader that pairs a return's negative row with its ticket, so "spent" is what the customer paid in points. Needs a schema change or a join on `loyalty.saleId`; the owner's choice. Not built.
+6. A customer-keyed loyalty reader that asks the bin flag (BC-1270): `pointRowsBetween` and `getPartyName` joined to `parties` with `p.isDeleted = 0` (the NULL-safe clause of BC-1042). Not built (it edits two existing readers).
+7. The payroll of a chosen month on a card, a removed person's month, daily copies, live devices, the heir's access, the viewer and the duplicate customers: the screens show them; no reader exists and none is needed to answer the plan's questions. A removed person's month cannot be priced (the app keeps no leaving date): the cards say so in one line and never guess.
+
+### Figure tests, counts and faults (batch B7)
+
+Tests (desktopTest, Room: CI is their first run; listed in `desktop_tests_excluded.txt` as "Room DAO: CI only"; each was type-checked against the real sources, as batch B6): `AnswerFiguresStaffTest` (F95 to F99 and the role refusal: an invented staff of four with a PIN hash and salt marker, an overpaid man, a removed man whose payment is in the span), `AnswerFiguresShiftTest` (F48, F100: float, tickets, a return, a customer's cash, the cashbook and a supplier's payment, a shift short by 50.00, a shift that opened in the last millisecond of yesterday), `AnswerFiguresLoyaltyTest` (F47, F101, F102, F103: a rule of 2 points per 100 and 0.50 a point, a voided ticket, an old row, a scheme with bills on both edges, a binned supplier's goods, a claimed scheme and a missed one), `AnswerFiguresSettingsTest` (F104, F105, F106: every shop facet for the owner, a manager and a cashier; the backup's seven-day edge and failed and other-phone order on a held clock; the seal note; the sweep with invented markers; the profile type has no withheld member), `AnswerFiguresBinAuditTest` (F107, F108: the seven bin kinds counted by hand, an account's worth against its balance after restore, the activity card's edges, the audit chain, the cashier refusal). Counts: 7, 3, 8, 8 and 7 tests (33); 4 of them are `@Ignore`d repros of open faults and are not named as proof: BC-1270 and BC-1271 in the loyalty file, BC-1273 and BC-1272 in the bin and audit file. Nothing in the engine, the readers or the words was changed.
+
+Faults found (all OPEN, repro kept as an ignored test; no money figure on a card was found wrong, no role or privacy leak found):
+
+1. BC-1273, OPEN (a decision figure, money). The bin's worth for an account includes an entry that was deleted on its own before the account was binned, and a restore leaves that entry in the bin. Invented: 5,000.50 given, 1,000.00 got, 250.00 given and deleted earlier: the bin says 4,250.50 and 3 entries, the account holds 4,000.50 after the restore.
+2. BC-1272, OPEN (silent undercount). The activity card reads the newest 5,000 audit rows, the Audit screen 500. Invented: 5,100 ticket rows today and three deletes 40 days ago; "all time" counts none of the three.
+3. BC-1271, OPEN (wrong words). A return's claw-back of earned points is told as points spent. Invented: 20.00 earned on 1,000.00, the ticket returned, "Spent 20.00"; the balance 0.00 is right.
+4. BC-1270, OPEN (low). A customer in the bin with live loyalty rows (only from live sync or a merge) is named in "who earned most".
+5. BC-1274, OPEN (low, nothing shown). `latestSealHead` reads `book_seals.tokens` and `latestAudit` reads `audit_log.hash` into memory; no card prints either (swept).
+
+Differences written down and NOT changed: the "paid to the staff" card counts a removed person's payments while the Staff screen's cards list active people only (D16; 12,000 against 9,000 in the invented book); the staff card lists in id order, the screen by name; the cards for a named removed person say "No staff yet" (`leaves` handles him); the backup card is told to every role while the Backup screen is the owner's (D18, the earlier decision), and says "No backup yet" even on an empty book where the bell waits for a first customer; a scheme's purchases keep a binned supplier's goods (M45); the shop card tells the shop's own name, address and phone to everyone; the loyalty and shift cards are REPORTS, the Staff cards STAFF.

@@ -95,7 +95,10 @@ FUNCTION_FILE_DOMAIN = {
 # is the report's figure and has no other home than the reports (L). F84 (supplier bills still unpaid) is a purchases figure, homed in C by
 # batch B5; D15-03 then put BillOwed.kt first in its function list; BillOwed.kt is in no domain list, so the join took the first
 # listed file it does know, CashFlow.kt (L): named here so it stays in C.
-FORMULA_DOMAIN_OVERRIDE = {"F07": "B", "F08": "B", "F83": "C", "F84": "C", "F85": "C", "F91": "L"}
+# Batch B7 (15 Dec 2026): F104 (the shop profile card) reads the business profile, which is no table, so the join found no home; it is
+# the settings domain's (M). F105 (the backup's state) reads times kept on the device, no table either; it is the backup's (N). F107 (what
+# the Recycle Bin holds) names parties first, a customer-domain table, but it is the bin's figure and has no other home than O.
+FORMULA_DOMAIN_OVERRIDE = {"F07": "B", "F08": "B", "F83": "C", "F84": "C", "F85": "C", "F91": "L", "F104": "M", "F105": "N", "F107": "O"}
 
 UI = "no single plan domain (UI, infra or cross-domain)"
 # subject -> domain letter, or None with the reason that it has no plan domain.

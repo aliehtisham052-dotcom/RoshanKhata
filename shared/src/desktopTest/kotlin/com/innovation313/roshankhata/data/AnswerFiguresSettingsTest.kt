@@ -5,6 +5,7 @@
 // AnswerFacts.shop and AnswerBook.backup / sealNote first.
 package com.innovation313.roshankhata.data
 
+import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -84,7 +85,7 @@ class AnswerFiguresSettingsTest : AnswerFigureBase() {
     fun theOwnerIsToldEveryFieldOfTheShop() = blocking {
         val dao = book("shop-owner")
         val e = shopEnv()
-        fun card(f: Hudhud.ShopFacet) = runBlockingCard(dao, e, f)
+        suspend fun card(f: Hudhud.ShopFacet) = runBlockingCard(dao, e, f)
         assertEquals("Sunrise Traders", card(Hudhud.ShopFacet.NAME).figure)
         assertEquals("12 Mill Road, Testville", card(Hudhud.ShopFacet.ADDRESS).figure)
         val p = card(Hudhud.ShopFacet.PHONE)
@@ -173,7 +174,7 @@ class AnswerFiguresSettingsTest : AnswerFigureBase() {
         val dao = book("backup-never")
         val e = shopEnv(last = 0L)
         val card = askWith(dao, e, Hudhud.Ask.BackupStatus)
-        assertEquals(Mood.CARE, card.mood)
+        assertEquals(AnswerCard.Mood.CARE, card.mood)
         assertEquals(listOf(e.getString(W.na_backup_never), e.getString(W.na_backup_sub)), card.lines)
         assertEquals(ScreenId.BACKUP, card.open)
     }
@@ -185,13 +186,13 @@ class AnswerFiguresSettingsTest : AnswerFigureBase() {
         val week = 7 * day
         val good = shopEnv(last = now - 3 * day)
         val g = askWith(dao, good, Hudhud.Ask.BackupStatus)
-        assertEquals(Mood.GOOD, g.mood)
+        assertEquals(AnswerCard.Mood.GOOD, g.mood)
         assertEquals(listOf(good.getString(W.business_last_backup, Format.dateOnly(now - 3 * day))), g.lines)
         val edge = askWith(dao, shopEnv(last = now - week + 1), Hudhud.Ask.BackupStatus)
-        assertEquals("one millisecond short of seven days", Mood.GOOD, edge.mood)
+        assertEquals("one millisecond short of seven days", AnswerCard.Mood.GOOD, edge.mood)
         val seven = shopEnv(last = now - week)
         val s = askWith(dao, seven, Hudhud.Ask.BackupStatus)
-        assertEquals("exactly seven days", Mood.CARE, s.mood)
+        assertEquals("exactly seven days", AnswerCard.Mood.CARE, s.mood)
         assertEquals(seven.getString(W.na_backup, "7"), s.lines.first())
         val nine = shopEnv(last = now - 9 * day - hour)
         assertEquals("nine whole days and an hour", nine.getString(W.na_backup, "9"), askWith(dao, nine, Hudhud.Ask.BackupStatus).lines.first())
@@ -206,10 +207,10 @@ class AnswerFiguresSettingsTest : AnswerFigureBase() {
         val otherTitle = shopEnv().getString(W.notif_backup_other_phone_title)
         suspend fun first(e: AnswerEnv) = askWith(dao, e, Hudhud.Ask.BackupStatus).lines.first()
         assertEquals("failed a millisecond after the good one", failedTitle, first(shopEnv(last = last, failed = last + 1)))
-        assertEquals("failed at the same moment is not later", Mood.GOOD, askWith(dao, shopEnv(last = last, failed = last), Hudhud.Ask.BackupStatus).mood)
-        assertEquals("failed before the good one", Mood.GOOD, askWith(dao, shopEnv(last = last, failed = last - 1), Hudhud.Ask.BackupStatus).mood)
+        assertEquals("failed at the same moment is not later", AnswerCard.Mood.GOOD, askWith(dao, shopEnv(last = last, failed = last), Hudhud.Ask.BackupStatus).mood)
+        assertEquals("failed before the good one", AnswerCard.Mood.GOOD, askWith(dao, shopEnv(last = last, failed = last - 1), Hudhud.Ask.BackupStatus).mood)
         assertEquals("another phone's is judged first", otherTitle, first(shopEnv(last = last, other = last + 1, failed = last + 2)))
-        assertEquals("another phone's at the same moment is not later", Mood.GOOD, askWith(dao, shopEnv(last = last, other = last), Hudhud.Ask.BackupStatus).mood)
+        assertEquals("another phone's at the same moment is not later", AnswerCard.Mood.GOOD, askWith(dao, shopEnv(last = last, other = last), Hudhud.Ask.BackupStatus).mood)
         assertEquals("a failed copy of a book that never had one", failedTitle, first(shopEnv(last = 0L, failed = now - hour)))
     }
 

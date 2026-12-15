@@ -473,7 +473,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Reads: sales, loyalty
 - Window: ticket
 - Left out: points spent subtracted (pointsSpent)
-- Rounding: whole points
+- Rounding: points to two places (LineMath.round), not whole: 1,500.50 at 2 per 100 earns 30.01
 - Gate: none
 - Shown on: counter
 - Confidence: VERIFIED
@@ -952,6 +952,147 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Shown on: Insights page bar chart: app InsightsActivity.kt, desktop InsightsPane.kt
 - Confidence: VERIFIED 15 Dec 2026 (figure test). SaleInsights' doc says the month just gone is last; the code ends with the month in progress
 
+<!-- F95-F108: Marhala 5B batch B7 (15 Dec 2026), domains I, J, M, N, O (staff, loyalty, settings, backup, bin, audit). Written from the schema and the screens. -->
+### F95 Staff list: how many people, and each one's role, phone and salary
+- Function: `data/AnswerRecordFacts.kt::AnswerRecordFacts.staffPerson`, `data/KhataDao.kt::staffCardsOnce`, `data/KhataDao.kt::observeStaff`, `desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/StaffPane.kt::StaffPane`
+- Reads: staff(name,role,phone,monthlySalary,isActive,createdAt)
+- Window: now (the list as it stands)
+- Left out: a removed person (isActive = 0) is off the list and the count unless he is named. The PIN's hash and salt are never selected: the reader behind the card is a narrow query that has no such column (audit T25). The card lists the first six names; the count is everyone on the list
+- Rounding: none in the count; the salary is printed by Format.money
+- Gate: STAFF (owner only: a manager and a cashier are told 'only the owner can see this', with no figure, no name and no secret)
+- Shown on: Staff screen list: app StaffActivity.kt, desktop StaffPane.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). The card lists people in id order, the screen by name (not changed)
+
+### F96 Staff: one person's month (earned after days away, advances, salary paid, still to pay)
+- Function: `data/AnswerRecordFacts.kt::AnswerRecordFacts.staffPay`, `data/Staff.kt::Payroll.month`, `data/Staff.kt::Payroll.monthRange`, `data/KhataDao.kt::observeAttendanceBetween`, `data/KhataDao.kt::observeStaffPaymentsBetween`
+- Reads: staff(name,monthlySalary,isActive); staff_attendance(staffId,status,day); staff_payments(staffId,amount,kind,timestamp,isDeleted)
+- Window: the calendar month [first, first of next): this month, or last month when asked (Payroll.monthRange)
+- Left out: deleted payments; marks and payments of other months; a day with no mark is a day present. Earned = salary x (days in month - absent - half of the half days) / days in month; paid leave counts as worked. Advances and salary are counted in the month they were handed over, not the month they were for. A removed person named gets 'No staff yet' (not his month: nothing prices a month without a leaving date)
+- Rounding: earned rounded to the paisa (Math.round of x100, half up); advances and paid are plain sums; still to pay = earned - advances - paid, below nought is 'overpaid'
+- Gate: STAFF (owner only: a manager and a cashier are told 'only the owner can see this', with no figure, no name and no secret)
+- Shown on: Staff screen person card (earned / advances / paid / due): app StaffActivity.kt, desktop StaffPane.kt, both through Payroll.month
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F97 Staff: the month's salaries still to pay, all the staff
+- Function: `data/AnswerFacts.kt::AnswerFacts.salaries`, `data/AnswerFacts.kt::AnswerFacts.staffMonth`, `data/Staff.kt::Payroll.month`
+- Reads: staff(name,monthlySalary,isActive); staff_attendance(staffId,status,day); staff_payments(staffId,amount,kind,timestamp,isDeleted)
+- Window: the calendar month: this month for 'still to pay' (salaries), this or last month for the month's list (staffMonth)
+- Left out: 'still to pay' adds only the people owed more than half a coin: an overpaid person is a row and adds nothing, nobody owed is said so with no figure of nought; the month's list shows everyone, owed or not. A removed person is counted in one line ('N removed people had marks or payments'), never priced (the app keeps no leaving date)
+- Rounding: each person's month by F96; the total is a plain sum of the amounts owed
+- Gate: STAFF (owner only: a manager and a cashier are told 'only the owner can see this', with no figure, no name and no secret)
+- Shown on: no single screen total: the sum of the due figures on the Staff screen's person cards (app StaffActivity.kt, desktop StaffPane.kt)
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F98 Staff: what was paid to the staff over a span (advances and salary)
+- Function: `data/AnswerRecordFacts.kt::AnswerRecordFacts.staffPaid`, `data/KhataDao.kt::observeStaffPaymentsBetween`, `data/Staff.kt::Payroll.month`
+- Reads: staff_payments(staffId,amount,kind,timestamp,isDeleted,note); staff(name)
+- Window: [from, to) on the payment's own time (Hudhud.span); this month when no span is said
+- Left out: deleted payments. A removed person's payments are counted (the card sums every live payment of the span; the Staff screen's person cards list active people only: D16). The day book and the drawer count every live staff payment the same way
+- Rounding: none; a plain sum, advances and salary shown apart
+- Gate: STAFF (owner only: a manager and a cashier are told 'only the owner can see this', with no figure, no name and no secret)
+- Shown on: Staff screen payments list: app StaffActivity.kt, desktop StaffPane.kt; the day book's staff rows (F26)
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D16
+
+### F99 Staff: who was away over a span (absent, half day, paid leave)
+- Function: `data/AnswerRecordFacts.kt::AnswerRecordFacts.attendance`, `data/KhataDao.kt::observeAttendanceBetween`, `data/AnswerFacts.kt::AnswerFacts.leaves`
+- Reads: staff_attendance(staffId,status,day); staff(name,isActive)
+- Window: [from, to) on the marked day (the local midnight Payroll.dayOf); today when no span is said
+- Left out: a day with no mark is a day present (present = people on the list - absent - half - leave); a removed person is not in the count and a named removed person gets 'No staff yet' (leaves() handles him for the leave question); one person's marked days are listed newest first
+- Rounding: none; counts of marks
+- Gate: STAFF (owner only: a manager and a cashier are told 'only the owner can see this', with no figure, no name and no secret)
+- Shown on: Staff screen attendance marks: app StaffActivity.kt, desktop StaffPane.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F100 Shifts: the shifts opened over a span, who, hours, counted against the books, the difference
+- Function: `data/AnswerCounterFacts.kt::AnswerCounterFacts.shifts`, `data/KhataDao.kt::shiftsBetween`, `data/Shift.kt::ShiftMath.hours`
+- Reads: shifts(user,openedAt,closedAt,openingFloat,counted,expected,note)
+- Window: shifts OPENED in [from, to) (Hudhud.span; this week when none is said): one opened in the last millisecond of yesterday is yesterday's
+- Left out: an open shift has no count and no difference ('still open'); the owner's own shift has no writer name and is shown as the owner; 'short' lists only closed shifts whose difference is not nought, the biggest first; the card lists the first five rows, the figure is the whole count
+- Rounding: the difference is the closed shift's counted - expected, kept at the close (F48); hours = closed - opened
+- Gate: REPORTS (the owner and a manager; a cashier is told only the owner or a manager can see this, with no figure and no name)
+- Shown on: Shift screen list: app ShiftActivity.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F101 Loyalty: one customer's points left, and what he earned and spent over a span
+- Function: `data/AnswerCounterFacts.kt::AnswerCounterFacts.loyalty`, `data/KhataDao.kt::loyaltyBalance`, `data/KhataDao.kt::pointRowsBetween`
+- Reads: loyalty(partyId,points,timestamp,isDeleted); parties(name)
+- Window: points left = every live row of his, whatever the span; earned and spent over [from, to) (the whole book when no span is said)
+- Left out: deleted rows (a voided ticket takes its earned and spent rows back). 'Spent' adds every negative row, so a return's claw-back of earned points reads as points spent (BC-1271, open: the balance is right, the words are wrong). The name lookup does not ask the customer's bin flag (BC-1270, open)
+- Rounding: points to two places (LineMath.round per row); shown by Format.qty (two places unless whole)
+- Gate: REPORTS (the owner and a manager; a cashier is told only the owner or a manager can see this, with no figure and no name)
+- Shown on: counter screen's points line for a customer (the balance): app and desktop counter, through KhataDao.loyaltyBalance; no screen lists earned and spent over a span
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D17
+
+### F102 Loyalty: who earned the most points over a span
+- Function: `data/AnswerCounterFacts.kt::AnswerCounterFacts.loyalty`, `data/KhataDao.kt::pointRowsBetween`, `data/HudhudCounter.kt::HudhudCounter.tallyPoints`
+- Reads: loyalty(partyId,points,timestamp,isDeleted); parties(name)
+- Window: [from, to) on the row's time; this month when no span is said
+- Left out: deleted rows. More than 5,000 rows in the span is said as 'too many' rather than a partial ranking. A customer in the bin who still has live rows is named (BC-1270, open; such rows arise only from live sync or a merge, because a customer with posted tickets cannot be binned)
+- Rounding: points to two places; the rows are the earned total, the line beside each is what he spent
+- Gate: REPORTS (the owner and a manager; a cashier is told only the owner or a manager can see this, with no figure and no name)
+- Shown on: no screen ranks the points; each customer's balance is F101
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D17
+
+### F103 Schemes: what was bought towards a company scheme and the slab reached
+- Function: `data/AnswerFacts.kt::AnswerFacts.schemeAnswer`, `data/KhataDao.kt::schemePurchased`, `data/Scheme.kt::SchemeMath.progress`, `data/Scheme.kt::SchemeMath.status`, `data/Scheme.kt::SchemeMath.slabs`
+- Reads: schemes(name,partyId,company,startDate,endDate,measure,unit,target1,target2,target3,reward1,reward2,reward3,rewardKind,claimedAmount,claimedAt,isDeleted); supplier_bills(partyId,billDate,isDeleted); bill_items(billId,productId,quantity,rate,unit,isDeleted); products(company)
+- Window: the scheme's own days [startDate, endDate], BOTH ends in
+- Left out: deleted bills and deleted lines; goods of another company; a line with no rate adds nothing by value. A binned supplier's goods ARE counted (the owner's rule M45: binning a supplier does not undo the goods that came). By value: quantity x rate; by quantity: the units of the scheme's unit
+- Rounding: none in the sum; the reward is the slab's percent of the value (SchemeMath) or the slab's amount
+- Gate: REPORTS for targets, rewards, progress and claims; the names, the dates and the running count are told to everyone
+- Shown on: Schemes screen: app SchemesActivity.kt, desktop SchemesPane.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F104 Shop profile card: the shop's name, address, phone, currency, trade, and the private lines by role
+- Function: `data/AnswerFacts.kt::AnswerFacts.shop`
+- Reads: the Business Profile fields (not a table): name, Urdu name, address, phone, currency, trade, email, tax number, country, bank, terms, the Other shop's words, photo on statement, seal, payment on reminder, ask to share
+- Window: now (the profile as it stands)
+- Left out: for a manager and a cashier: the email, the tax number, the country and the bank are refused ('only the owner can see this'), and the whole-profile card leaves out those lines, the terms, the Other shop's words and the four settings, so no private number is in a line or among the secrets. The receipt header and the logo design are not members of the profile the card reads and are never told
+- Rounding: none
+- Gate: name, address, phone, currency, trade, the Urdu name: told to everyone (on every receipt and poster); email, tax, country, bank, terms and the four paper settings: SETTINGS (owner only)
+- Shown on: Business Profile screen: app BusinessSettingsActivity.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). book_settings (the PIN hash, access keys) is never read by any card (swept with invented markers, every role)
+
+### F105 Backup: the state of the last copy as the bell judges it
+- Function: `data/AnswerBook.kt::AnswerBook.backup`, `data/AnswerBook.kt::AnswerBook.answer`
+- Reads: no table: the times of the last copy, of another phone's copy and of a failed copy are kept on the device, not in the book
+- Window: now. The order is: another phone's copy later than the last good one; a failed copy later than the last good one; no copy yet; seven whole days or more since the last copy ('N days ago', the days cut down); otherwise the last copy's day
+- Left out: a failed or another phone's copy at the very moment of the last good copy is not later and is not said; an empty book is still told 'No backup yet' (the bell waits for a first customer)
+- Rounding: whole days cut down ((now - last) / one day, 6 days 23 hours is 6)
+- Gate: told to every role (a recorded owner decision: the bell shows it on Home); the seal note below it is owner only (F106)
+- Shown on: Backup screen and Home's bell: app BackupActivity.kt, HomeAlerts
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D18
+
+### F106 Book seal: the newest seal's day and how many entries it sealed
+- Function: `data/AnswerBook.kt::AnswerBook.sealNote`, `data/KhataDao.kt::latestSealHead`
+- Reads: book_seals(sealedAt,leafCount)
+- Window: the newest seal (by id), whatever its day
+- Left out: said only to the owner, and only when the book has a seal; it says what was written and when, never that anything is proved. The seal's signed tokens, its digests and its leaves are not on the card (swept with invented markers). The reader behind it, latestSealHead, selects the tokens column into memory with the rest of the head, though no card uses it (BC-1274, low); a narrow reader is written as a query contract
+- Rounding: none; a count
+- Gate: SETTINGS (owner only), as the Backup screen the seal hangs off
+- Shown on: Seals screen: app SealsActivity.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F107 Recycle Bin: what the bin holds, per kind, and what a binned account is worth
+- Function: `data/KhataDao.kt::observeDeletedParties`, `data/KhataDao.kt::observeDeletedEntries`, `data/KhataDao.kt::observeDeletedCash`, `data/KhataDao.kt::observeDeletedCheques`, `data/KhataDao.kt::observeDeletedBills`, `data/KhataDao.kt::observeDeletedInvoices`, `data/KhataDao.kt::observeDeletedSchemes`, `data/KhataDao.kt::binnedPartyBalance`, `data/KhataDao.kt::binnedPartyEntryCount`, `data/KhataDao.kt::restoreFromBin`, `app/src/main/java/com/innovation313/roshankhata/RecycleBinActivity.kt::RecycleBinActivity`
+- Reads: parties(name,isDeleted); transactions(partyId,amount,isGiven,isDeleted); cashbook(isDeleted); cheques(partyId,isDeleted); supplier_bills(partyId,isDeleted); invoices(isDeleted); schemes(isDeleted)
+- Window: now (everything in the bin; the 30-day purge is not a figure)
+- Left out: customers' entries swept down with him (listed with him, not apart); a bill's own 'I owe them' row; the cheques and bills of a binned customer (they come back with him); a document that is not open or accepted cannot be binned. A scheme keeps no deletion day and never ages out
+- Rounding: none; counts and a plain sum
+- Gate: EDIT_BOOK (the bin screen's own gate); no Hudhud card reads the bin (written, not built)
+- Shown on: Recycle Bin screen: app RecycleBinActivity.kt, desktop BinKinds.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). The worth of an account whose entry was deleted on its own before he was binned is shown too high (BC-1273, open: the repro is an ignored test). See D19
+
+### F108 Audit: what the activity card counts from the log (edited, deleted, voided, by whom)
+- Function: `data/AnswerFacts.kt::AnswerFacts.activity`, `data/AnswerRecordFacts.kt::AnswerRecordFacts.auditRows`, `data/KhataDao.kt::latestAudit`, `data/KhataDao.kt::observeAudit`, `data/AuditChain.kt::AuditChain.verifyAll`
+- Reads: audit_log(timestamp,user,action,refTable,refId,detail)
+- Window: [from, to) on the row's time (one day for today and yesterday), read from the newest 5,000 rows only
+- Left out: sign-in, sign-out and PIN-wait rows are in no list; the card lists the five newest others. Edited = entry edited, cash edited, price changed, stock adjusted; Deleted = entry, cash and customer deleted; Voided = sale and return voided. Older rows past the newest 5,000 are not read, so for a long span on a busy counter the counts are short (BC-1272, open: the Audit screen reads 500)
+- Rounding: none; counts. The seal on each row (the hash) is never on a card; the chain is verified by AuditChain.verifyAll
+- Gate: REPORTS (the owner and a manager; a cashier is told only the owner or a manager can see this, with no figure and no name)
+- Shown on: Audit screen: app AuditActivity.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). See D20
+
 ## Disagreements between two places computing one figure
 
 Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 were read against the code again on 25 Nov 2026: each is FIXED (one figure, one rule, with its bug class and test) or BY DESIGN (two figures that answer two questions; the screen says which, or the string it needs is named). D12 stands.
@@ -971,6 +1112,11 @@ Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 we
 - **D13 What is owed to suppliers (BY DESIGN, 15 Dec 2026, batch B5).** Hudhud's bills card says 'You owe suppliers' over every live supplier (`PartyTotals.of` of the suppliers' balances, F83); the Bills screen's 'You owe' (`BillsActivity.renderStats`, desktop `RecordsPanes.kt`) adds only the suppliers that have a live bill on its list. A supplier owed from an opening balance or a plain khata 'I got', with no bill, is in the first and not the second (invented: Nadeem Traders owed 7,000.70 by opening balance, no bill: card 7,000.70 more than the screen). Two questions: what the shop owes its suppliers, and what it owes the suppliers whose bills are listed. The card's number is the whole debt; no code changed.
 - **D14 Which bill is still unpaid (FIXED 15 Dec 2026, D15-03, BC-1144).** A bill keeps no balance of its own (a payment in the khata is tied to no bill). The Bills screen's row and, since BC-1142, Hudhud's bills card read a credit bill as still owed while its supplier's balance was below nought; the bell (`LedgerAlerts`, through `CashFlow.items`) laid the supplier's balance on his credit bills newest first. The owner chose the bell's rule for all three (15 Dec 2026): `BillOwed.lay` lays a supplier's debt on his credit bills newest first (bill day, then id), each taking at most its total; a bill it does not reach is covered, neither unpaid nor due. The screen (phone `BillAdapter`, computer `BillState`) and the card read it through `BillOwed.onList`; `CashFlow.items` (the bell, the cash-flow page) through `BillOwed.lay` with the debt less the cheques already written to that supplier, because those are their own cheque rows there (a pending cheque is not yet in the khata, so the screen's header and rows still count it as owed). Each owed row now says what is still owed on that bill (the screen's "You owe x", the card's row figure), not the supplier's whole debt or the bill's total. Invented: Rashid owes 1,000.00 with bills of 10,000.00 (due yesterday) and 5,000.00 (due next week): before, the screen and the card said both owed and one due (rows "You owe 1,000.00" twice; the card's rows 10,000.00 and 5,000.00); the bell none due. After, all three: one bill owed (the 5,000.00 one, 1,000.00 on it), none due; the old bill says Settled. BillOwedTest, AnswerFiguresPurchaseTest, CashFlowTest.
 - **D15 One percent, two readings (OPEN, 15 Dec 2026, BC-1230).** Insights says this month against last month so far as a whole percent cut toward nought (`SaleInsights.changePercent`); the assistant's trend card says the same two spans' change rounded to the nearest whole percent (`AnswerAdvisor.percentWords`). 1,129.00 against 1,000.00: "up 12%" and "+13%". The money figures beside them agree. Not changed: the owner chooses one rule. Repro kept as an ignored test.
+- **D16 Staff paid, one total and the person cards (BY DESIGN, 15 Dec 2026, batch B7).** The assistant's 'paid to the staff' card (F98) adds every live staff payment of the span, a removed person's too; the Staff screen's person cards list active people only, and the day book and the drawer count every live staff payment. Invented: Aslam 5,000 and Dilawar 4,000 on the list, Chaman (removed) 3,000: the card says 12,000, the screen's cards show 9,000. The money that left the drawer is the card's figure. Not changed.
+- **D17 Points spent after a return (OPEN, 15 Dec 2026, BC-1271).** A return writes a negative row that takes back the points the ticket earned. The loyalty card's 'Spent' adds every negative row, so the claw-back reads as points the customer spent (F101). Invented: Hamid earns 20.00 on a ticket of 1,000; the whole ticket is returned; the card says 'Spent 20.00' though he spent no point. The balance (0.00) is right. Also BC-1270: a customer in the bin who still has live rows is named in 'who earned most' (F102). The repros are ignored tests.
+- **D18 Backup told to every role (BY DESIGN, 15 Dec 2026, batch B7, finding F1 of the roles table).** The backup card (F105) and the book card's last-backup line are told to a cashier and a manager; the Backup screen is the owner's. The bell shows the same line on Home. The seal line (F106) is owner only. Not changed; the owner may choose to make the card owner only.
+- **D19 What a binned account is worth (OPEN, 15 Dec 2026, BC-1273).** The bin's 'owes Rs X, N entries' (F107) sums every entry of the account, including one deleted on its own before the account was binned; restoring puts back only the entries swept with him. Invented: 5,000.50 given, 1,000.00 got, a 250.00 given deleted earlier: the bin says 4,250.50 and 3 entries, the account holds 4,000.50 after the restore. The repro is an ignored test.
+- **D20 Audit counts, 5,000 against 500 (OPEN, 15 Dec 2026, BC-1272).** The activity card (F108) reads the newest 5,000 audit rows and then keeps those of the span; the Audit screen reads the newest 500. Every ticket and every sign-in writes a row, so on a busy counter a month's edits and deletes are not all read. Invented: 5,100 ticket rows today and three deletes 40 days ago: 'all time' counts none of the three. The repro is an ignored test.
 
 ## Not done
 
