@@ -243,12 +243,12 @@ object HudhudStory {
 
     /** "of", "is", "the": the joining words, in every language, that carry nothing. */
     private val GLUE = StrictWords(
-        "ka ki ke ko se ne mein me par per pe hai hain hay hy hun hoon ho hue hui hua tha thi the hona hone hota hoti hote raha rahi rahe gaya gayi gaye gai " +
+        "wala wali wale ka ki ke ko se ne mein me par per pe hai hain hay hy hun hoon ho hue hui hua tha thi the hona hone hota hoti hote raha rahi rahe gaya gayi gaye gai " +
             "aur or o ye yeh woh wo is us iss uss bhi hi to na ab abhi liye taraf baare bare baray baaray " +
             "a an of to in on for are was were be been did does do can could please pls plz my and it its this that there here from by with us go went goes what which kis " +
             "ini itu yang dan di ke dari untuk adalah ialah pada dengan oleh kah",
-        "کا کی کے کو سے نے میں پر ہے ہیں ہوں ہو ہوا ہوئی ہوئے تھا تھی تھے اور یہ وہ اس ایک بھی ہی تو نہ",
-        "का की के को से ने में पर है हैं हूँ हो हुआ हुई हुए था थी थे और यह ये वह वो इस उस एक भी ही तो ना",
+        "والا والی والے کا کی کے کو سے نے میں پر ہے ہیں ہوں ہو ہوا ہوئی ہوئے تھا تھی تھے اور یہ وہ اس ایک بھی ہی تو نہ",
+        "वाला वाली वाले का की के को से ने में पर है हैं हूँ हो हुआ हुई हुए था थी थे और यह ये वह वो इस उस एक भी ही तो ना",
         "এর ও এবং এই সেই একটি হয় হলো হল হয়েছে হয়েছিল ছিল আছে",
         "في من على إلى عن هذا هذه ذلك هو هي كان كانت تم أن هل ما لي لنا يا",
         "این آن از به در که را است بود شد شده می", "جو جي جا کي ۾ تي مان آهي آهن هو هئي ۽ ٿيو ٿي ٿيا"
@@ -271,6 +271,7 @@ object HudhudStory {
         var story = false; var autobio = false; var hist = false; var dateWord = false; var age = false
         var whenAsked = false; var made = false; var begin = false; var publish = false; var store = false
         var added = false
+        var sulaiman = false; var honor = false
         var hudTokens = 0
         var anyKnown = false
         for (w in said) {
@@ -293,7 +294,8 @@ object HudhudStory {
                 ok = true
             }
             if (OWN.has(w)) { own = true; ok = true }
-            if (SULAIMAN.has(w) || HONOR.has(w)) ok = true
+            if (SULAIMAN.has(w)) { sulaiman = true; ok = true }
+            if (HONOR.has(w)) { honor = true; ok = true }
             if (STORY.has(w)) { story = true; ok = true }
             if (STORY_YOURS.has(w)) { story = true; you = true; ok = true }
             if (AUTOBIO.has(w)) { autobio = true; ok = true }
@@ -314,7 +316,8 @@ object HudhudStory {
         }
         if (hudTokens >= 2) hud = true
         // A name found in this book that is not Hudhud's or the app's: the sentence is somebody's, not a history.
-        if (anyKnown && !hud && !app && !roshanKhata) return null
+        // "Hazrat Sulaiman ka qissa" names the prophet, whatever customer of the book is called Sulaiman (BC-1202).
+        if (anyKnown && !hud && !app && !roshanKhata && !(sulaiman && honor)) return null
 
         val him = hud || you
         val asksStory = story || autobio
@@ -326,6 +329,10 @@ object HudhudStory {
         if (asksStory) {
             if (hud) return Topic.HOOPOE
             if (app) return Topic.JOURNEY
+            // The story of Sulaiman (peace be upon him) asked by the prophet's name alone ("Hazrat Sulaiman ka qissa sunao", "حضرت سلیمان کا
+            // قصہ سناؤ", "हज़रत सुलैमान का क़िस्सा सुनाओ"; 15 Dec 2026, BC-1202, D15 "what Claude recommends"): the Quran's story of Sulaiman
+            // and the hoopoe (An-Naml 20-44), the one card his own story tells — never small talk. Without a word of story it is not asked.
+            if (sulaiman) return Topic.HOOPOE
             if (autobio || you || own || ambiguous) return Topic.HOOPOE
             return null
         }

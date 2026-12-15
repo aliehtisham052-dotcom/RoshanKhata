@@ -115,8 +115,13 @@ object HudhudDialogue {
     fun corrects(heard: String, s: State): Boolean {
         if (s.last == null) return false
         val said = words(heard).filter { it !in FILLERS }
-        return said.size > 1 && said.first() in NO_FRONT || said.size == 1 && said.first() in NO
+        // "phir ghalat", "phir se galat bata diya", "wrong again" (BC-1203): an "again" in front of the "wrong" is a correction too.
+        return said.size > 1 && said.first() in NO_FRONT || said.size == 1 && said.first() in NO ||
+            said.size > 1 && said.first() in AGAIN && said.any { it in NO_FRONT }
     }
+
+    /** "Again" in front of a "wrong" ([corrects], BC-1203). */
+    private val AGAIN = set("phir", "fir", "dobara", "dubara", "again", "پھر", "دوبارہ", "फिर", "दोबारा", "আবার", "دوباره", "lagi")
 
     /**
      * Whether a question is what the next one carries on from (16 Nov 2026, the phone's and the computer's one rule, moved here

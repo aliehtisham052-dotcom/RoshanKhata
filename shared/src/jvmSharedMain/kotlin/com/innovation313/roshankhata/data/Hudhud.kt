@@ -914,6 +914,12 @@ object Hudhud {
         words(clean).let { w -> if (w.isNotEmpty() && w.any { it in SOME_SET } && w.all { it in SOME_SET || it in SOME_WITH_SET ||
             it in FILLER_SET || it in VOCATIVE_SET || it in GREETING_SET || it in HIS_OWN_NAME ||
             (it in SOME_VERB_SET && w.any { x -> x in SOME_WITH_SET || x in NOTHING_SET }) }) return Ask.Unknown }
+        // "Phir ghalat", "nahi yaar phir ghalat", "phir se galat bata diya", "wrong again" (15 Dec 2026, BC-1203): the last answer was
+        // wrong — not understood here (the talk's correction, HudhudDialogue.corrects), never the goodbye that ends the talk.
+        if (wrongOnly(clean)) return Ask.Unknown
+        // "Madad ke liye shukriya", "मदद के लिए धन्यवाद", "aap ki madad ka shukriya" (15 Dec 2026, BC-1221): a thanks with only what it is
+        // for before it is the thanks, never the day's work, the help page or the app.
+        thanksFor(clean, n, g)?.let { return it }
         // "Dar ki screen", "ڈار کی سکرین", "डार की स्क्रीन" (9 Dec 2026, BC-881): his page in every script, as the Roman already was.
         namedScreen(clean, n)?.let { return it }
         // "Dar ka mode", "Dar ki mode", "ڈار کا موڈ", "dar ka mood" (9 Dec 2026, BC-887): one reading whatever "ka/ki", and only the men
@@ -924,6 +930,7 @@ object Hudhud {
         if (mistakeReported(clean, n)) return Ask.About(AboutTopic.ENTRY_CHANGE)
         val made = readsInOrder(heard, clean, names, n, g, st, topics, language, goods, before, staff).let { paidByNamed(clean, it, n) ?: it }
             .let { futureNotPast(clean, it, n) }.let { daysAhead(clean, it, topics) }.let { safeDraft(clean, it, n, g, language, st) }
+            .let { wishGiveAsked(clean, it, n) }.let { twoWayAsked(clean, it, n, g, language) }
         return makerOnlyBySaying(clean, made) { byRules(heard, names, topics, language, goods, before, staff) }
     }
 
@@ -3010,6 +3017,111 @@ object Hudhud {
                 VoiceQuestion.windowOf(w) != null || writeWord(w)
         }
     }
+
+    /**
+     * BC-1190 (15 Dec 2026): the BC-1183 rule in every script, whichever reader took the sentence first. A man's two-way payment or purchase
+     * said as a noun with a figure and nothing else ([twoWayOnly]: "कामरान की 500 की अदायगी", "Kamran ki 500 ki adaigi", "کامران کی 500 کی
+     * ادائیگی") is asked which way, each way a tap — the Hindi "अदायगी" was read as his account by a reader before the sense, so the side was
+     * never asked. A choice already put is left as it is.
+     */
+    private fun twoWayAsked(clean: String, read: Ask, n: List<Name>, g: List<Name>, language: String?): Ask {
+        if (read is Ask.DidYouMean || !twoWayOnly(clean, n)) return read
+        val amount = VoiceEntry.parse(VoiceQuestion.withoutDate(clean) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language).amount ?: return read
+        if (amount <= 0.0) return read
+        val nameWords = VoiceEntry.nameWords(clean, n.map { it.name })
+        val ids = partiesOf(n, nameWords, clean)
+        if (ids.isEmpty()) return read
+        val day = entryDayOf(clean, n, g)
+        return Ask.DidYouMean(listOf(Ask.Entry(amount, true, ids, nameWords, day), Ask.Entry(amount, false, ids, nameWords, day)), Unsure.SIDE)
+    }
+
+    /**
+     * BC-1203 (15 Dec 2026): a sentence that only says the last answer was wrong — a word of "wrong" with nothing but "again", "no",
+     * "yaar", "told", "is" and the like beside it ("phir ghalat", "nahi yaar phir ghalat", "phir se galat bata diya", "wrong again",
+     * "پھر غلط", "फिर गलत"). The sense took "phir" (of "phir milenge") for the goodbye and ended the talk; nothing is asked of the book.
+     * Any other word ("galat entry", "Ali ka hisaab galat hai") leaves the sentence to the readers.
+     */
+    private fun wrongOnly(clean: String): Boolean {
+        val said = words(clean)
+        return said.any { it in WRONG_WORDS } && said.all { it in WRONG_WORDS || it in WRONG_TALK || it in FILLER_SET || it in VOCATIVE_SET || it in HIS_OWN_NAME }
+    }
+
+    private val WRONG_WORDS: Set<String> by lazy {
+        listOf("galat", "ghalat", "galt", "ghalt", "wrong", "incorrect", "غلط", "गलत", "ग़लत", "ভুল", "خطأ", "اشتباه").map { norm(it) }.toSet()
+    }
+
+    /** What may stand beside "wrong" in [wrongOnly]: again, no, mate, told, is, the answer — no word of the book. */
+    private val WRONG_TALK: Set<String> by lazy {
+        listOf("phir", "fir", "phr", "pher", "dobara", "dubara", "dobaara", "again", "still", "se", "nahi", "nahin", "nai", "no", "yaar", "yar",
+            "hai", "hay", "hy", "he", "ho", "hua", "hui", "gaya", "gya", "gayi", "bata", "btaya", "bataya", "batadiya", "diya", "dia", "kar",
+            "kiya", "kardiya", "jawab", "jawaab", "answer", "bilkul", "sab", "is", "it", "its", "you", "are", "that", "the", "told", "me", "said",
+            "پھر", "دوبارہ", "نہیں", "یار", "ہے", "ہو", "گیا", "بتا", "بتایا", "دیا", "کیا", "جواب", "بالکل", "سے",
+            "फिर", "दोबारा", "नहीं", "यार", "है", "हो", "गया", "बता", "बताया", "दिया", "किया", "जवाब", "बिल्कुल", "से",
+            "আবার", "না", "دوباره", "مجددا", "lagi").map { norm(it) }.toSet()
+    }
+
+    /**
+     * BC-1221 (15 Dec 2026): a thanks that ends the sentence with only what it is for before it — one or two words, then "ke liye" /
+     * "ka" / "کے لیے" / "के लिए" — is the thanks ([Talk.THANKS]): "madad ke liye shukriya", "aap ki madad ka shukriya", "kaam ke liye
+     * shukriya", "مدد کے لیے شکریہ", "मदद के लिए धन्यवाद". The sense was sure of the thanks (0.9 and more) but the rules read "madad" as the
+     * help page, "kaam" as the day's work, "hisaab" as the app. Never with a name of the book, a product or a figure in it.
+     */
+    private fun thanksFor(clean: String, n: List<Name>, g: List<Name>): Ask? {
+        val said = words(clean)
+        if (said.size < 3) return null
+        val end = THANKS_END.firstOrNull { t -> said.size > t.size && said.takeLast(t.size) == t } ?: return null
+        val rest = said.dropLast(end.size)
+        if (rest.last() !in THANKS_LINK) return null
+        val content = rest.filter { it !in THANKS_LINK && it !in THANKS_FILLER && it !in VOCATIVE_SET && it !in HIS_OWN_NAME }
+        if (content.size !in 1..2) return null
+        if (content.any { w -> w.any { it.isDigit() } || knownName(w, n) || knownName(w, g) }) return null
+        return Ask.Chat(Talk.THANKS)
+    }
+
+    private val THANKS_END: List<List<String>> by lazy {
+        listOf("shukriya", "shukria", "shukarya", "shukriyah", "thanks", "thank you", "meharbani", "mehrbani", "dhanyavaad", "dhanyawad",
+            "dhanyavad", "شکریہ", "مہربانی", "शुक्रिया", "धन्यवाद", "मेहरबानी").map { words(it) }
+    }
+
+    /** "for" between what is thanked and the thanks ([thanksFor]). */
+    private val THANKS_LINK: Set<String> by lazy {
+        listOf("ke", "kay", "liye", "liay", "lie", "liya", "ka", "ki", "کے", "لیے", "لئے", "کا", "کی", "के", "लिए", "लिये", "का", "की").map { norm(it) }.toSet()
+    }
+
+    /** "your", "so much", "this": no thing thanked for ([thanksFor]). */
+    private val THANKS_FILLER: Set<String> by lazy {
+        listOf("aap", "ap", "aapki", "apki", "aapka", "apka", "aapke", "apke", "tumhari", "tumhara", "tumhare", "teri", "tera", "bohat", "bahut",
+            "bohot", "boht", "bht", "bahot", "is", "iss", "es", "sab", "itni", "itna", "aapki", "آپ", "آپکی", "آپکا", "آپکے", "بہت", "اس", "سب", "اتنی",
+            "आप", "आपकी", "आपका", "आपके", "बहुत", "इस", "सब", "इतनी").map { norm(it) }.toSet()
+    }
+
+    /**
+     * BC-1220 (15 Dec 2026, money): the polite or plural "give" of an order or a wish ending the sentence, with only a man of the book (or
+     * a name) and an amount before it and no ko/se/ne or "maine" — "کامران 500 دیں", "Kamran 500 dain", "کامران 500 دیجیے", "Kamran 500
+     * dijiye", "कामरान 500 दीजिए" — says no side ("let Kamran give 500" or "give Kamran 500"), as "Kamran 500 dein" already did not: the
+     * rules took "دیں" for the past "gave" and the sense's label drafted the rest either way. Asked, each way a tap (D44.1, BC-1191's rule).
+     * The past with a doer ("میں نے کتابیں دیں", "کامران نے 500 دیں") and with "ko" ("کامران کو 500 دیں") are not touched.
+     */
+    private fun wishGiveAsked(clean: String, read: Ask, n: List<Name>): Ask {
+        val e = (if (read is Ask.Guessed) read.ask else read) as? Ask.Entry ?: return read
+        val said = words(clean)
+        if (said.size < 3 || said.last() !in WISH_GIVE || said.any { it in CASE_MARKS || it in SHOP_SELF_DOERS }) return read
+        val rest = said.dropLast(1)
+        // A name the book does not hold ("ساجد 700 دیں" drafted "I gave 700" with nobody): one or two words no reader knows, and a figure.
+        val unknownName = e.ids.isEmpty() && rest.count { w -> w.none { it.isDigit() } } in 1..2 && rest.any { w -> w.any { it.isDigit() } } &&
+            rest.all { w -> w.any { it.isDigit() } || !HudhudSense.knowsWord(w) }
+        if (!unknownName && !nameAndAmountOnly(rest.joinToString(" "), n)) return read
+        return Ask.DidYouMean(listOf(e.copy(isGiven = true), e.copy(isGiven = false)), Unsure.SIDE)
+    }
+
+    /** The polite or plural "give" of an order or a wish, every script and spelling ([wishGiveAsked]); never "دو"/"दो" ("two"). */
+    private val WISH_GIVE: Set<String> by lazy {
+        listOf("dain", "dein", "den", "dijiye", "dijie", "dijye", "dijiay", "dijiey", "deejiye", "dijiyega", "دیں", "دیجیے", "دیجئے", "دیجیئے",
+            "دیجیو", "दें", "दीजिए", "दीजिये", "दीजियेगा", "दीजिएगा").map { norm(it) }.toSet()
+    }
+
+    /** "Maine", "humne" said as one word: the shop is the doer, the side is said ([wishGiveAsked]). */
+    private val SHOP_SELF_DOERS: Set<String> by lazy { listOf("maine", "mainey", "humne", "hamne", "مینے", "ہمنے", "मैंने", "हमने").map { norm(it) }.toSet() }
 
     /** The bare "give" of an order or a wish in Urdu and Hindi letters ([nameAndAmountOnly]); never "دو"/"दो", which are also "two". */
     private val BARE_GIVE_SCRIPTS: Set<String> by lazy { listOf("دے", "دیں", "दे", "दें").map { norm(it) }.toSet() }
@@ -5906,6 +6018,13 @@ object Hudhud {
         }
         return when (groundOf(ruled)) {
             Ground.NONE -> {
+                // BC-1200 (15 Dec 2026): no word of the sentence is a word of any language Hudhud knows ("blorp wiggle zonk", "क्ष ज्ञ ठठठ"):
+                // not understood, never the drawer's figure the sense makes of letters alone.
+                if (ruled == Ask.Unknown && noWordKnown(heard)) return ruled
+                // BC-1260 (15 Dec 2026): the rules read nothing, the sentence says no side, and the sense alone gives a money side.
+                if (ruled == Ask.Unknown && top.label in SENSE_SIDES && p >= SENSE_MAYBE && sideFreeSaid(heard)) {
+                    return sideFreeReading(heard, guesses, names, topics, language, goods, ruled)
+                }
                 val ask = theirs()?.takeUnless { questionMadeName(it, heard, names, goods, ruled) } ?: return ruled
                 when {
                     // "Whose?" with a list of the latest customers says more than a guess at somebody's fact.
@@ -5922,6 +6041,56 @@ object Hudhud {
             } else ruled
             Ground.FIRM -> if (p >= SENSE_FIRM_TURN) (theirs()?.takeUnless { questionMadeName(it, heard, names, goods, ruled) } ?: ruled) else ruled
         }
+    }
+
+    /**
+     * BC-1200 (15 Dec 2026): whether no word of [heard] is a word Hudhud knows — none the bank taught ([HudhudSense.knowsWord]), none of
+     * the rules' concepts ([HudhudMind.meaningOf]) or question words ([VoiceQuestion.keywordsIn]), no figure. The sense, which reads
+     * pieces of letters too, made the drawer of "blorp wiggle zonk" at 0.99; nothing is asked there that Hudhud could answer.
+     */
+    private fun noWordKnown(heard: String): Boolean {
+        val said = words(heard).filter { w -> w.any { it.isLetterOrDigit() } }
+        return said.isNotEmpty() && said.none { w ->
+            w.any { it.isDigit() } || HudhudSense.knowsWord(w) || HudhudMind.meaningOf(w).isNotEmpty() || VoiceQuestion.keywordsIn(w).isNotEmpty()
+        }
+    }
+
+    /**
+     * The sense's money sides (BC-1260): a balance on the shop's to get or its to give, or the lists of who owes it. Never shown for a
+     * sentence that says no side ([sideFreeSaid]) when the rules read nothing.
+     */
+    private val SENSE_SIDES by lazy { setOf("to_give", "to_get", "who_owes_most", "not_paid") }
+
+    /** Concepts that say the sentence is about owing or paying (credit, a payment, pending, an account, a customer or a supplier, a promise). */
+    private val OWING_CONCEPTS by lazy { setOf(HudhudMind.C.CREDIT, HudhudMind.C.PAYMENT, HudhudMind.C.PENDING, HudhudMind.C.ACCOUNT,
+        HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER, HudhudMind.C.PROMISE) }
+
+    /**
+     * A sentence with no word of a money side, of debt or of paying (BC-1260): [VoiceQuestion.sideFree] and no word whose meaning is credit,
+     * a payment, pending, an account, a customer, a supplier or a promise. "Naqad ka total batao" is one; "total udhaar", "kitna baqi hai",
+     * "customers ka hisaab", "payment kitni hai" are not (the sense keeps the side it reads there).
+     */
+    private fun sideFreeSaid(heard: String): Boolean =
+        VoiceQuestion.sideFree(heard) && words(heard).none { w -> HudhudMind.meaningOf(w).any { it in OWING_CONCEPTS } }
+
+    /**
+     * BC-1260 (15 Dec 2026, CHECKPOINT W2-3; owner_1000:108's class): a request that names no side, no debt and nobody, which the rules
+     * read nothing of, is never shown a money side the learnt sense alone gives it — the sense ranks the drawer and the shop's to give
+     * within a hair of each other there, and any re-learning swaps them (5 of 20 ensembles showed the payables for a total of cash). The
+     * sense's best meaning that is no side is taken if it clears [SENSE_MAYBE] (a guess under [SENSE_SURE]); else "lene hain ya dene?"
+     * is asked (the D15 question, [SIDE_QUESTION]). Never an entry and never a name question.
+     */
+    private fun sideFreeReading(
+        heard: String, guesses: List<HudhudSense.Guess>, names: List<Name>, topics: List<Topic>, language: String?, goods: List<Name>, ruled: Ask
+    ): Ask {
+        for (g in guesses) {
+            if (g.score < SENSE_MAYBE) break
+            if (g.label in SENSE_SIDES || g.label in COURTESY) continue
+            val a = askFor(g.label, heard, names, topics, language, goods) ?: continue
+            if (a is Ask.NeedName || opensEntry(a) || questionMadeName(a, heard, names, goods, ruled)) continue
+            return if (g.score >= SENSE_SURE) a else Ask.Guessed(a)
+        }
+        return SIDE_QUESTION
     }
 
     /** Whether the sense's best meaning has a runner-up within [TIE_MARGIN] of it: it does not know which of two things is asked. */

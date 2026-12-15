@@ -2053,6 +2053,20 @@ object VoiceQuestion {
     private val SHOP_DOERS = setOf("main", "mai", "mein", "me", "mujh", "hum", "ham", "میں", "ہم", "मैं", "मै", "हम")
 
     /**
+     * BC-1260 (15 Dec 2026): the sentence says nothing of a money side — no word of giving or getting ([sideSaid]), nothing payable
+     * ([payableSaid]), no word of debt, credit, loan, balance, pending, late or unpaid, no customer's or supplier's side, nobody else
+     * holding or giving, no share. "Naqad ka total batao" (the total of cash) is such a sentence: a side the learnt sense alone gives it
+     * is no side the owner said ([Hudhud]'s `decide`). Narrow on purpose: any word of the debt family keeps the sense's side, which it
+     * reads right on some 250 balance rows (the census of 14 Dec 2026).
+     */
+    fun sideFree(heard: String): Boolean {
+        val t = normalise(heard)
+        if (t.isEmpty() || sideSaid(heard) || payableSaid(heard) || moveDenied(t)) return false
+        return listOf(DEBT, LEAST_DEBT, SIDE_CUES, LOAN, OWES_ME, PENDING, LATE, SUPPLIER_SIDE, OTHERS_HOLD, OTHERS_GIVE, MY_SHARE, DETAINED,
+            WILL_GIVE, OWED_TO_ME, TO_ME).none { saysAny(t, it) }
+    }
+
+    /**
      * The sentence says outright which side owes (16 Nov 2026, audit T11): a word of giving or getting, the shop's own debt, or
      * somebody else who gives. A bare word of debt ("ديون", "baqaya") does not: its side is the default, and Hudhud's sense may
      * still turn it ("كم علي من ديون" is the shop's debt).
