@@ -388,6 +388,14 @@ def no_real_shop_names(root=ROOT):
     return faults
 
 
+def kotlin_daemon_has_its_heap(root=ROOT):
+    """BC-1304: the Kotlin compile daemon has a heap of its own (CI ran out of memory in :desktop:compileKotlin)."""
+    text = (root / "gradle.properties").read_text(encoding="utf-8")
+    if not re.search(r"(?m)^kotlin\.daemon\.jvmargs=.*-Xmx\d+[mg]", text):
+        return ["gradle.properties: kotlin.daemon.jvmargs with an -Xmx is missing (BC-1304)"]
+    return []
+
+
 def main():
     faults = (publish_jobs_hold_no_secrets() + no_tracked_ignored_files() + csv_reads_are_decoded()
               + shown_bitmaps_never_recycled() + left_margins_name_their_side() + test_names_are_jvm_names()
@@ -396,13 +404,13 @@ def main():
               + payment_voice_asks_off_main() + day_ends_by_the_calendar()
               + zero_tests_by_the_money_contract()
               + robolectric_jars_cached()
-              + no_real_shop_names() + no_conflict_markers())
+              + no_real_shop_names() + no_conflict_markers() + kotlin_daemon_has_its_heap())
     for f in faults:
         print("FAIL " + f)
     if faults:
         sys.exit(1)
     print("repo guards: release jobs hold no secrets, nothing ignored is tracked, every CSV read is decoded, "
-          "no bitmap a view was given is recycled, every left margin names its side, every test name is a JVM name, the Gradle cache is on except for the Play bundle, every Windows Cancel asks first, the duplicate scan and the payment-voice screen's system questions run off the main thread, every day ends by the calendar, every zero test asks the money contract, Robolectric's jars are cached, no real shop name is written, no merge conflict marker is left")
+          "no bitmap a view was given is recycled, every left margin names its side, every test name is a JVM name, the Gradle cache is on except for the Play bundle, every Windows Cancel asks first, the duplicate scan and the payment-voice screen's system questions run off the main thread, every day ends by the calendar, every zero test asks the money contract, Robolectric's jars are cached, no real shop name is written, no merge conflict marker is left, the Kotlin daemon has its own heap")
 
 
 if __name__ == "__main__":

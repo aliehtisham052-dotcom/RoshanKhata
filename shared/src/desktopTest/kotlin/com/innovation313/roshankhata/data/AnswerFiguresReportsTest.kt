@@ -137,6 +137,6 @@ class AnswerFiguresReportsTest : AnswerFigureBase() {
         assertEquals(report.netProfit, profit.netAfterExpenses, 0.0001)
         val card = ask(s.dao, Hudhud.Ask.Period(Hudhud.Measure.PROFIT, VoiceQuestion.Window.THIS_MONTH))
         assertEquals(report.grossProfit, num(card.figure), 0.0001)
-        assertEquals("69,402 of 70,102 is 98.99%, cut to 98", 98.0, nums(card.lines.first()).first(), 0.0)
+        assertEquals("69,402 of 70,102 is 99.001%, cut to 99 (BC-1303: the hand sum once said 98.99)", 99.0, nums(card.lines.first()).first(), 0.0)
     }
 }
