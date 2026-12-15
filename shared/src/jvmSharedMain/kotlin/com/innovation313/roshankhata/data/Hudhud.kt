@@ -6016,15 +6016,18 @@ object Hudhud {
         if (ruled is Ask.Help && asksTheWay(heard)) {
             return if (p >= SENSE_OVERRULE) theirs() ?: ruled else ruled
         }
+        // BC-1260 (15 Dec 2026, money hard zero): a total of cash that says no side, no debt and nobody is never shown a money side the
+        // sense alone gives it. The rules read nothing: the sense's best side-free meaning, else "lene hain ya dene?". The rules read a
+        // side-free figure ("cash ka total kitna hai" is the drawer): it stands — a single re-learning was 0.99 sure of the payables there.
+        if (top.label in SENSE_SIDES && sideFreeSaid(heard)) {
+            if (ruled == Ask.Unknown) { if (p >= SENSE_MAYBE) return sideFreeReading(heard, guesses, names, topics, language, goods, ruled) }
+            else if (labelOf(ruled) !in SENSE_SIDES) return ruled
+        }
         return when (groundOf(ruled)) {
             Ground.NONE -> {
                 // BC-1200 (15 Dec 2026): no word of the sentence is a word of any language Hudhud knows ("blorp wiggle zonk", "क्ष ज्ञ ठठठ"):
                 // not understood, never the drawer's figure the sense makes of letters alone.
                 if (ruled == Ask.Unknown && top.label == "drawer" && noWordKnown(heard)) return ruled
-                // BC-1260 (15 Dec 2026): the rules read nothing, the sentence says no side, and the sense alone gives a money side.
-                if (ruled == Ask.Unknown && top.label in SENSE_SIDES && p >= SENSE_MAYBE && sideFreeSaid(heard)) {
-                    return sideFreeReading(heard, guesses, names, topics, language, goods, ruled)
-                }
                 val ask = theirs()?.takeUnless { questionMadeName(it, heard, names, goods, ruled) } ?: return ruled
                 when {
                     // "Whose?" with a list of the latest customers says more than a guess at somebody's fact.

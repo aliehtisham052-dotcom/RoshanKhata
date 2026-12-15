@@ -15,7 +15,7 @@ import org.junit.Test
  * 480 such readings found ten that moved: a supplier's money read as a count of suppliers or a help page (Persian, Indonesian,
  * Bengali, Urdu "payable"), Persian "how much must I get" as a name question, an entry "Ali Raza ne paanch sau diye" as a promised day,
  * and "my money stuck outside" as the cashbook; the rules now say each (VoiceQuestion.payableAsked, TO_GET, OTHERS_HOLD; Hudhud's
- * sideShaped and the guards in decide). Invented names only; the wording of sd, bn, fa, ar, in, hi rows wants a native read.
+ * sideShaped and the guards in decide). BC-1260 (15 Dec 2026): a total of cash that names no side shows none under any shuffle. Invented names only; the wording of sd, bn, fa, ar, in, hi rows wants a native read.
  */
 class HudhudSeedSafeMoneyTest {
 
@@ -80,6 +80,8 @@ class HudhudSeedSafeMoneyTest {
             // BC-1150 (15 Dec 2026): the money held up outside, never the low stock (review_d:770 and its class).
             Triple("en", "how much money is stuck", "CUST"), Triple("en", "how much of my money is held up outside", "CUST")
         )) out += Item(l, s, null, e, "classes")
+        // BC-1260 (15 Dec 2026): a total of cash names no side, so no shuffle shows one ("-": the drawer, the day's sales, or the side asked).
+        for ((l, s) in HudhudBatchDTest.CASH_TOTALS) out += Item(l, s, null, "-", "classes")
         for (f in listOf("review_d", "review_o")) {
             val lines = javaClass.getResourceAsStream("/hudhud/$f.tsv")?.bufferedReader(Charsets.UTF_8)?.readLines().orEmpty()
             for (r in lines.filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }.filter { it.size >= 5 && it[1] == "OK" }) {
