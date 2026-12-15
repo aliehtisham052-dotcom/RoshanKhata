@@ -124,6 +124,10 @@ class BinnedPartyFiguresRuleTest {
         // one ticket's, one return's or one customer's own rows (postedTicketsOf is the guard that keeps him out of the bin)
         "postedTicketsOf" to "own", "getSale" to "own", "getReturn" to "own", "liveReturnsOfSale" to "own",
         "returnedOfSale" to "own", "returnedTotalOfSale" to "own", "returnsOfSale" to "own", "doneSaleFromHeld" to "own",
+        "ownLoyaltyOfSale" to "own",
+        // a loyalty row's kind (BC-1271, 15 Dec 2026): sale_returns is asked only whether a return wrote the row, never summed; the
+        // customer's bin flag on the points cards is its own open class (BC-1270)
+        "pointMovesBetween" to "kind",
         // the counter's LISTS: a printed ticket stays findable, to open, reprint, return or void (no sum is read off them)
         "observeSales" to "list", "observeRecentSales" to "list", "salesBetween" to "list", "newestSaleId" to "list",
         "observeReturns" to "list", "observeRecentReturns" to "list", "returnsBetween" to "list",

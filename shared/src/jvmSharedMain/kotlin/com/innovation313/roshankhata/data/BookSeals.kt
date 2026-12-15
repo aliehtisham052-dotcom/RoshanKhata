@@ -67,6 +67,12 @@ data class SealHead(
 )
 
 /**
+ * The newest seal as the backup card's seal line tells it: its day and how many entries it sealed, and no digest or signed token
+ * ([KhataDao.latestSealHead], BC-1274: the card read the whole head into memory though it never shows the rest).
+ */
+data class SealStamp(val sealedAt: Long, val leafCount: Int)
+
+/**
  * Kitab ki Muhar, the book's seal (4 Nov 2026, the owner's approved plan). Purpose: to show a customer in a dispute ("you
  * wrote this entry afterwards") that an entry was already in the book on a day, and that the book was not rewritten
  * since. Once a calendar day, while the owner keeps it on, the entries written since the last seal and the audit log's
@@ -213,7 +219,7 @@ object BookSeals {
     suspend fun turnOn(dao: KhataDao, now: Long = System.currentTimeMillis(), user: String? = Access.OWNER): BookSeal? =
         locksOf(dao).sealing.withLock {
             dao.setSealSwitch(true, user)
-            dao.sealAsOne { if (dao.latestSealHead() == null) makeFirst(dao, now) else null }
+            dao.sealAsOne { if (dao.latestSealToId() == null) makeFirst(dao, now) else null }
         }
 
     /** The switch off, with its audit row: no more seals or requests; the seals made stay (they are the proofs). */
@@ -252,7 +258,7 @@ object BookSeals {
 
     /** The next seal, written; null when none is due. [continuing]: the next part of a catch-up, made the same day. */
     private suspend fun nextSeal(dao: KhataDao, now: Long, continuing: Boolean, alive: () -> Boolean): BookSeal? {
-        val last = dao.latestSealHead() ?: return if (!continuing && alive()) makeFirst(dao, now) else null
+        val last = dao.latestSealHeadWithTokens() ?: return if (!continuing && alive()) makeFirst(dao, now) else null
         // Once a calendar day; a clock put back behind the last seal waits for it.
         if (!continuing && (now < last.sealedAt || DayMath.dayNumber(last.sealedAt) == DayMath.dayNumber(now))) return null
         val max = dao.maxEntryId()
@@ -349,7 +355,7 @@ object BookSeals {
     class Status(val on: Boolean, val last: SealHead?, val answered: Int, val of: Int = WITNESSES.size)
 
     suspend fun status(dao: KhataDao): Status {
-        val last = dao.latestSealHead()
+        val last = dao.latestSealHeadWithTokens()
         val held = last?.let { answers(it).keys }.orEmpty()
         return Status(isOn(dao), last, WITNESSES.count { it.name in held })
     }

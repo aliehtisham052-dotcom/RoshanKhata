@@ -312,7 +312,7 @@ internal object AnswerRecordFacts {
     // ------------------------------------------------------------------------------------------------ who did what
 
     /** Actions the Who did what screen lists that say nothing about the book's records (a sign-in, a PIN wait). */
-    private val QUIET = setOf(AuditAction.SIGN_IN, AuditAction.SIGN_OUT, AuditAction.PIN_WAIT)
+    internal val QUIET = setOf(AuditAction.SIGN_IN, AuditAction.SIGN_OUT, AuditAction.PIN_WAIT)
 
     /** The actions whose detail is an amount (what [com.innovation313.roshankhata.screens.auditDetail] writes as money). */
     private val AMOUNT = setOf(AuditAction.ENTRY_ADDED, AuditAction.CASH_ADDED, AuditAction.CASH_EDITED, AuditAction.CASH_DELETED)

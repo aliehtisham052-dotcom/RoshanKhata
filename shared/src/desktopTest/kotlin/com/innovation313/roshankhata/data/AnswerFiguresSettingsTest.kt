@@ -230,10 +230,47 @@ class AnswerFiguresSettingsTest : AnswerFigureBase() {
         for (who in listOf("manager", "cashier")) {
             if (who == "manager") asManager() else asCashier()
             val card = askWith(dao, e, Hudhud.Ask.BackupStatus)
-            assertEquals("$who: only the backup's own line", 1, card.lines.size)
+            assertEquals("$who: the owner-only refusal and nothing else (D18)", listOf(e.getString(W.hudhud_owner_only_exact)), card.lines)
             assertFalse("$who: no seal line", linesText(card).contains(e.getString(W.muhar_title)))
         }
         Access.signOut()
         assertEquals("a book never sealed adds nothing", 1, askWith(book("seal-none"), e, Hudhud.Ask.BackupStatus).lines.size)
+    }
+
+    /**
+     * D18 (decided 13 Dec 2026, built 15 Dec 2026, batch F1): the backup card and the book card's last-backup line are the owner's, as the Backup screen
+     * is (Access.OWNER_ONLY holds BACKUP). Before, a cashier and a manager were told the backup's day. Now the owner is told it; a manager and a cashier
+     * get the owner-only refusal with no day, the book card without its last-backup line, and no chip that would ask for it.
+     */
+    @Test
+    fun theBackupIsToldToTheOwnerAlone() = blocking {
+        val dao = book("backup-owner")
+        val last = now - 3 * day
+        val e = shopEnv(last = last)
+        val copyDay = Format.dateOnly(last)
+        val backupLabel = e.getString(W.hudhud_l_last_backup)
+        val owner = askWith(dao, e, Hudhud.Ask.BackupStatus)
+        assertEquals("the owner: the last copy's day", listOf(e.getString(W.business_last_backup, copyDay)), owner.lines)
+        val ownerBook = askWith(dao, e, Hudhud.Ask.Status(Hudhud.StatusOf.BOOK))
+        assertTrue("the owner's book card has the last-backup line", ownerBook.lines.any { plain(it).startsWith("$backupLabel:") })
+        assertTrue(AnswerBook.usualChips(e).contains(Hudhud.Ask.BackupStatus))
+        assertTrue(AnswerBook.next(e, Hudhud.Ask.Status(Hudhud.StatusOf.BOOK)).contains(Hudhud.Ask.BackupStatus))
+        for (who in listOf("manager", "cashier")) {
+            Access.signOut()
+            if (who == "manager") asManager() else asCashier()
+            val card = askWith(dao, e, Hudhud.Ask.BackupStatus)
+            assertEquals("$who: the owner-only refusal", listOf(e.getString(W.hudhud_owner_only_exact)), card.lines)
+            assertNull("$who: no figure", card.figure)
+            assertFalse("$who: no day of a copy", everything(card).contains(copyDay))
+            for (state in listOf(shopEnv(last = 0L), shopEnv(last = last, failed = last + 1), shopEnv(last = last, other = last + 1), shopEnv(last = now - 9 * day))) {
+                assertEquals("$who: every backup state is refused alike", listOf(e.getString(W.hudhud_owner_only_exact)), askWith(dao, state, Hudhud.Ask.BackupStatus).lines)
+            }
+            val bookCard = askWith(dao, e, Hudhud.Ask.Status(Hudhud.StatusOf.BOOK))
+            assertFalse("$who: the book card has no last-backup line: ${bookCard.lines}", bookCard.lines.any { plain(it).startsWith("$backupLabel:") })
+            assertFalse("$who: no day of a copy on the book card", everything(bookCard).contains(copyDay))
+            assertFalse("$who: no backup chip", AnswerBook.usualChips(e).contains(Hudhud.Ask.BackupStatus))
+            assertFalse("$who: no backup chip after the book card", AnswerBook.next(e, Hudhud.Ask.Status(Hudhud.StatusOf.BOOK)).contains(Hudhud.Ask.BackupStatus))
+        }
+        Access.signOut()
     }
 }

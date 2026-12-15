@@ -1683,7 +1683,7 @@ object AnswerFacts {
 
     /**
      * The whole book in a few lines ("jitna data hai uski information"): its people, goods, entries and documents, its
-     * last entry and last backup, and — for the owner — what is to get and to give.
+     * last entry, for the owner its last backup (D18), and — for the owner and a manager — what is to get and to give.
      */
     private suspend fun book(c: AnswerEnv, dao: KhataDao, parties: List<PartyWithBalance>): AnswerCard {
         val customers = parties.count { it.isCustomer }
@@ -1692,7 +1692,8 @@ object AnswerFacts {
         val products = dao.productsOnce().size
         val invoices = dao.observeDocCount(DocKind.INVOICE).first()
         val last = parties.maxOfOrNull { it.lastActivity }?.takeIf { it > 0L }
-        val backup = c.lastBackupAt().takeIf { it > 0L }
+        // The last copy's day is the owner's (D18, 15 Dec 2026): the Backup screen is owner only, so the line is left out for anyone else.
+        val backup = if (AnswerGate.backup()) c.lastBackupAt().takeIf { it > 0L } else null
         val totals = PartyTotals.of(parties.map { it.balance })
         val lines = listOfNotNull(
             line(c, W.hudhud_t_customers, n(customers)),
@@ -1701,7 +1702,7 @@ object AnswerFacts {
             line(c, W.tile_products, n(products)),
             line(c, W.invoices, n(invoices)),
             last?.let { line(c, W.hudhud_l_last_entry, whenOf(c, it)) },
-            line(c, W.hudhud_l_last_backup, backup?.let { whenOf(c, it) } ?: c.getString(W.na_backup_never)),
+            if (AnswerGate.backup()) line(c, W.hudhud_l_last_backup, backup?.let { whenOf(c, it) } ?: c.getString(W.na_backup_never)) else null,
             if (reports()) line(c, W.you_will_get, AnswerBook.money(totals.get)) else null,
             if (reports()) line(c, W.you_will_give, AnswerBook.money(totals.give)) else null
         )
@@ -1774,11 +1775,17 @@ object AnswerFacts {
         val invoices = dao.observeInvoicesFrom(from).first().count { it.invoiceDate < to && it.kind == DocKind.INVOICE }
         val bills = dao.observeBills().first().count { it.billDate >= from && it.billDate < to }
         val tickets = dao.doneSaleCount(from, to)
-        val audit = dao.latestAudit(AUDIT_READ).filter { it.timestamp >= from && it.timestamp < to }
-        val edited = audit.count { it.action in EDITS }
-        val deleted = audit.count { it.action in DELETES }
-        val voided = audit.count { it.action == AuditAction.SALE_VOIDED || it.action == AuditAction.RETURN_VOIDED }
-        val by = audit.mapNotNull { it.user?.takeIf { u -> u.isNotBlank() } }.distinct()
+        // The log of the span, counted in SQL over the whole span (BC-1272, 15 Dec 2026, batch F1): the card read the newest 5,000 rows and then
+        // kept the span's, so on a busy counter a long span's older edits and deletes went uncounted. The rows listed are read by span too, without
+        // their seal (BC-1274).
+        val counts = dao.auditActionCountsBetween(from, to)
+        fun countOf(actions: Set<String>) = counts.filter { it.action in actions }.sumOf { it.n }
+        val logged = counts.sumOf { it.n }
+        val edited = countOf(EDITS)
+        val deleted = countOf(DELETES)
+        val voided = countOf(setOf(AuditAction.SALE_VOIDED, AuditAction.RETURN_VOIDED))
+        val by = dao.auditUsersBetween(from, to).filter { it.isNotBlank() }.distinct()
+        val audit = dao.auditLinesBetween(from, to, AnswerRecordFacts.QUIET.toList(), TOP)
         val sums = c.usageCount(Hudhud.Thing.CALCULATIONS, from, to)
         val opens = c.usageCount(Hudhud.Thing.APP_OPENS, from, to)
         val lines = listOfNotNull(
@@ -1794,7 +1801,7 @@ object AnswerFacts {
             if (sums > 0) line(c, W.hudhud_t_calculations, n(sums)) else null,
             if (opens > 0) line(c, W.hudhud_t_app_opens, n(opens)) else null
         )
-        val nothing = entries == 0 && rows.isEmpty() && invoices == 0 && bills == 0 && tickets == 0 && audit.isEmpty()
+        val nothing = entries == 0 && rows.isEmpty() && invoices == 0 && bills == 0 && tickets == 0 && logged == 0
         val open = if (oneDay) ScreenId.DAY_BOOK else ScreenId.AUDIT
         val extras = if (open == ScreenId.DAY_BOOK) OpenWith.Day(from) else null
         return AnswerCard(Mood.CALM, label = label,
@@ -2338,5 +2345,4 @@ object AnswerFacts {
     /** Every product's sales in the span (the product asked for is found among them by its name). */
     private const val ALL_PRODUCTS = 100_000
     /** The newest audit rows read for a span's edits and deletes: far more than any shop writes in a day. */
-    private const val AUDIT_READ = 5_000
 }

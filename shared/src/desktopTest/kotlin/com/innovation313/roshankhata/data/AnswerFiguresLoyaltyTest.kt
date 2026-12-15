@@ -115,12 +115,19 @@ class AnswerFiguresLoyaltyTest : AnswerFigureBase() {
         assertNull("nothing earned is no figure, never a nought", empty.figure)
     }
 
+    private suspend fun returnWhole(dao: KhataDao, who: Long, sale: Long, at: Long, rate: Double) {
+        val line = dao.saleItems(sale).first()
+        dao.postReturn(
+            SaleReturn(saleId = sale, partyId = who, total = 0.0, reason = "Torn", timestamp = at),
+            listOf(SaleReturnItem(returnId = 0, saleItemId = line.id, itemName = "Soap", quantity = 1.0, rate = rate))
+        )
+    }
+
     /**
-     * OPEN FAULT (BC-1271, kept as a repro until the owner chooses the words): a return takes back the points its ticket earned as a NEGATIVE
-     * row, and the card's "Spent" adds every negative row. Hamid Bakers earns 20.00 on 1,000.00 and the whole ticket comes back: the card says
-     * earned 20.00, spent 20.00, though he never spent a point; the balance (nought) is right.
+     * BC-1271 (fixed 15 Dec 2026, batch F1): a return takes back the points its ticket earned as a NEGATIVE row, and the card's "Spent" added every
+     * negative row. Hamid Bakers earns 20.00 on 1,000.00 and the whole ticket comes back: before the fix the card said earned 20.00, spent 20.00,
+     * though he never spent a point. Now: earned 20.00, spent nought, taken back by the return 20.00; the balance (nought) was always right.
      */
-    @Ignore("BC-1271: a return's claw-back is read as points spent")
     @Test
     fun aReturnsClawBackIsNotPointsTheCustomerSpent() = blocking {
         val dao = book("loyalty-return")
@@ -128,18 +135,67 @@ class AnswerFiguresLoyaltyTest : AnswerFigureBase() {
         dao.setSetting(BookSettings.LOYALTY_POINT_VALUE, "0.5")
         val hamid = dao.insertParty(party("Hamid Bakers", "0300 0000003"))
         val sale = ticket(dao, hamid, dayStart + hour, 1_000.0)
-        val line = dao.saleItems(sale).first()
-        dao.postReturn(
-            SaleReturn(saleId = sale, partyId = hamid, total = 0.0, reason = "Torn", timestamp = dayStart + 2 * hour),
-            listOf(SaleReturnItem(returnId = 0, saleItemId = line.id, itemName = "Soap", quantity = 1.0, rate = 1_000.0))
-        )
+        returnWhole(dao, hamid, sale, dayStart + 2 * hour, 1_000.0)
         assertEquals(0.0, dao.loyaltyBalance(hamid), 0.0001)
         val card = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, VoiceQuestion.Window.TODAY, listOf(hamid)))
+        val e = env()
+        assertEquals("points left", 0.0, num(card.figure), 0.0)
+        assertEquals("earned: 1,000.00 x 2 / 100", 20.0, lineNum(card, 1), 0.0)
         assertEquals("he never spent a point", 0.0, lineNum(card, 2), 0.0)
+        assertTrue("the claw-back has its own words: ${card.lines}", card.lines[3].startsWith(e.getString(W.hudhud_l_points_taken_back) + ":"))
+        assertEquals("taken back by the return", 20.0, lineNum(card, 3), 0.0)
+        assertEquals("nothing given back: no line for it", 4, card.lines.size)
     }
 
     /**
-     * OPEN FAULT (BC-1270, low, kept as a repro): the points read ([KhataDao.pointRowsBetween], [KhataDao.getPartyName]) does not ask the
+     * BC-1271, the other half of a return: points SPENT on a ticket come back to the customer when it is returned, as a POSITIVE row that the card
+     * read as points earned. Ali Store has 12.5 old points, buys 1,000.00 less 5.00 paid with 10 points (earns 995.00 x 2 / 100 = 19.90) and returns
+     * the whole ticket: 19.90 is taken back, 10.00 given back. By hand: earned 12.5 + 19.90 = 32.40 (before the fix 42.40), spent 10.00 (before:
+     * 29.90), taken back 19.90, given back 10.00; left 32.40 - 10.00 - 19.90 + 10.00 = 12.50. Who earned most shows the same split.
+     */
+    @Test
+    fun pointsGivenBackByAReturnAreNotPointsEarned() = blocking {
+        val dao = book("loyalty-return-spent")
+        dao.setSetting(BookSettings.LOYALTY_POINTS_PER_100, "2")
+        dao.setSetting(BookSettings.LOYALTY_POINT_VALUE, "0.5")
+        val ali = dao.insertParty(party("Ali Store", "0300 0000006"))
+        dao.insertLoyalty(LoyaltyEntry(partyId = ali, points = 12.5, timestamp = dayStart + 10, note = "Old ticket"))
+        val sale = ticket(dao, ali, dayStart + hour, 1_000.0, discount = 5.0, points = 10.0)
+        returnWhole(dao, ali, sale, dayStart + 2 * hour, 1_000.0)
+        val left = dec("12.5", "-10", "19.90", "-19.90", "10")
+        assertEquals("by hand: 12.50", 12.5, left, 0.0001)
+        assertEquals(left, dao.loyaltyBalance(ali), 0.0001)
+        val e = env()
+        val card = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, VoiceQuestion.Window.TODAY, listOf(ali)))
+        assertEquals(left, num(card.figure), 0.0001)
+        assertEquals("earned: the old 12.5 and the ticket's 19.90", dec("12.5", "19.90"), lineNum(card, 1), 0.0001)
+        assertEquals("spent on the ticket", 10.0, lineNum(card, 2), 0.0)
+        assertTrue(card.lines[3].startsWith(e.getString(W.hudhud_l_points_taken_back) + ":"))
+        assertEquals("taken back by the return", 19.9, lineNum(card, 3), 0.0001)
+        assertTrue(card.lines[4].startsWith(e.getString(W.hudhud_l_points_given_back) + ":"))
+        assertEquals("given back by the return", 10.0, lineNum(card, 4), 0.0)
+        assertEquals("the four parts add to what is left", left,
+            dec(lineNum(card, 1).toString(), (-lineNum(card, 2)).toString(), (-lineNum(card, 3)).toString(), lineNum(card, 4).toString()), 0.0001)
+
+        // The reprinted receipt of the ticket (both counters print through Loyalty.onReceipt): its own points, not its return's.
+        val receipt = Loyalty.onReceipt(dao, dao.getSale(sale)!!)!!
+        assertEquals("points used on the ticket (before the fix: 29.90, the claw-back added)", 10.0, receipt.used, 0.0)
+        assertEquals("worth 10 x 0.50 (before: 14.95, a wrong discount split)", 5.0, receipt.usedValue, 0.0)
+        assertEquals("earned on it (before: 29.90, the given-back added)", 19.9, receipt.earned, 0.0001)
+        assertEquals("his points now", left, receipt.balance, 0.0001)
+
+        val rank = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, VoiceQuestion.Window.TODAY))
+        assertEquals("earned in all", dec("12.5", "19.90"), num(rank.figure), 0.0001)
+        assertEquals("spent in all", 10.0, lineNum(rank, 0), 0.0)
+        assertEquals("taken back in all", 19.9, lineNum(rank, 1), 0.0001)
+        assertEquals("given back in all", 10.0, lineNum(rank, 2), 0.0)
+        assertEquals(listOf("Ali Store"), rank.rows.map { it.name })
+        assertEquals(dec("12.5", "19.90"), num(rank.rows[0].figure), 0.0001)
+        assertTrue("his row says what a return took back: ${rank.rows[0].sub}", rank.rows[0].sub!!.contains(e.getString(W.hudhud_l_points_taken_back)))
+    }
+
+    /**
+     * OPEN FAULT (BC-1270, low, kept as a repro): the points read ([KhataDao.pointMovesBetween], [KhataDao.getPartyName]) does not ask the
      * customer's bin flag, so a customer sent to the recycle bin with live points is still named in "who earned most" and his points are
      * in its figure. The rows exist only by live sync or a merge (a customer with a posted ticket is never binned): invented, Imtiaz Cloth
      * with 40.00 points written by a merge, then binned.

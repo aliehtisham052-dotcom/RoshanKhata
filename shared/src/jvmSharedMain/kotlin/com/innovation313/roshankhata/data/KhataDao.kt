@@ -398,20 +398,37 @@ interface KhataDao {
      * restore or destroy a book without being told whether it holds nothing or
      * twenty thousand rupees. This answers that before the choice is made.
      *
-     * isDeleted is NOT filtered on the entries here, and that is deliberate:
-     * deleting a party sweeps its entries down with it, so filtering them out
-     * would report every binned customer as worth zero — the one answer that
-     * is never useful.
+     * isDeleted = 0 alone would be wrong: deleting a party sweeps its entries down with it, so that would report every binned customer as worth
+     * zero. Every entry would be wrong too (BC-1273, 15 Dec 2026, batch F1): an entry deleted on its own BEFORE he was binned stays in the bin
+     * when he is restored ([restoreEntriesOfParty] brings back only the entries with his deletedAt, and never a row a voided ticket or return
+     * took back). Invented: 5,000.50 given, 1,000.00 got and a 250.00 given deleted earlier showed 4,250.50 and 3 entries, and the restored
+     * account held 4,000.50 and 2. The figure is the one the owner restores or destroys on, so it reads exactly the entries a restore leaves on
+     * his page: the live ones, and the ones of his deletedAt that the restore's own three guards let back (word for word: BinnedPartyWorthRuleTest).
+     * Read by the phone's RecycleBinActivity and the computer's bin (Main.kt), the list and the delete-forever question alike.
      */
     @Query(
         """
-        SELECT COALESCE(SUM(CASE WHEN t.isGiven = 1 THEN t.amount ELSE -t.amount END), 0)
-        FROM transactions t WHERE t.partyId = :partyId
+        SELECT COALESCE(SUM(CASE WHEN transactions.isGiven = 1 THEN transactions.amount ELSE -transactions.amount END), 0)
+        FROM transactions JOIN parties p ON p.id = transactions.partyId
+        WHERE transactions.partyId = :partyId AND (transactions.isDeleted = 0 OR (transactions.deletedAt = p.deletedAt
+        AND NOT EXISTS (SELECT 1 FROM sales s WHERE s.status = 'void' AND s.ledgerEntryId = transactions.id)
+        AND NOT EXISTS (SELECT 1 FROM sale_payments sp JOIN sales s2 ON s2.id = sp.saleId WHERE s2.status = 'void' AND sp.ledgerEntryId = transactions.id)
+        AND NOT EXISTS (SELECT 1 FROM sale_returns r WHERE r.status = 'void' AND (r.ledgerEntryId = transactions.id OR r.refundEntryId = transactions.id))))
         """
     )
     suspend fun binnedPartyBalance(partyId: Long): Double
 
-    @Query("SELECT COUNT(*) FROM transactions WHERE partyId = :partyId")
+    /** How many entries [binnedPartyBalance] adds: the ones a restore puts back on his page (BC-1273). */
+    @Query(
+        """
+        SELECT COUNT(*)
+        FROM transactions JOIN parties p ON p.id = transactions.partyId
+        WHERE transactions.partyId = :partyId AND (transactions.isDeleted = 0 OR (transactions.deletedAt = p.deletedAt
+        AND NOT EXISTS (SELECT 1 FROM sales s WHERE s.status = 'void' AND s.ledgerEntryId = transactions.id)
+        AND NOT EXISTS (SELECT 1 FROM sale_payments sp JOIN sales s2 ON s2.id = sp.saleId WHERE s2.status = 'void' AND sp.ledgerEntryId = transactions.id)
+        AND NOT EXISTS (SELECT 1 FROM sale_returns r WHERE r.status = 'void' AND (r.ledgerEntryId = transactions.id OR r.refundEntryId = transactions.id))))
+        """
+    )
     suspend fun binnedPartyEntryCount(partyId: Long): Int
 
     // ---------- Recycle Bin: permanent purge ----------
@@ -4334,9 +4351,17 @@ interface KhataDao {
     @Query("SELECT * FROM stock_adjustments WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to ORDER BY timestamp DESC, id DESC LIMIT :limit")
     suspend fun adjustmentsBetween(from: Long, to: Long, limit: Int): List<StockAdjustment>
 
-    /** Loyalty points written over a span, one signed figure a row (earned positive, spent negative). */
-    @Query("SELECT partyId AS partyId, points AS points FROM loyalty WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to LIMIT :limit")
-    suspend fun pointRowsBetween(from: Long, to: Long, limit: Int): List<PointRow>
+    /**
+     * Loyalty points written over a span, one signed figure a row, and whether a RETURN wrote it (BC-1271, 15 Dec 2026, batch F1): a return's rows
+     * bear its own number as their note and its ticket's id ([postReturn]), so a return of the same ticket with that number marks them. Without the
+     * mark, the points a return took back read as points spent, and the points it gave back as points earned. No schema change.
+     */
+    @Query(
+        "SELECT partyId AS partyId, points AS points, " +
+            "EXISTS (SELECT 1 FROM sale_returns r WHERE r.saleId = loyalty.saleId AND r.returnNumber = loyalty.note) AS byReturn " +
+            "FROM loyalty WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to LIMIT :limit"
+    )
+    suspend fun pointMovesBetween(from: Long, to: Long, limit: Int): List<PointMove>
 
     /** The round-off the finished tickets of a span carried (down is negative), as the day report's tickets add up. */
     @Query("SELECT COALESCE(SUM(roundOff), 0) FROM sales WHERE isDeleted = 0 AND status = 'done' AND timestamp >= :from AND timestamp < :to " +
@@ -4791,8 +4816,33 @@ interface KhataDao {
     @Query("SELECT * FROM cashbook WHERE id > :after ORDER BY id LIMIT :limit")
     suspend fun cashPageForBackup(after: Long, limit: Int): List<CashEntry>
 
+    /** The newest [limit] rows, every column (the hash too): tests and tools. No card reads it (BC-1272: a capped read, then a span, undercounts). */
     @Query("SELECT * FROM audit_log ORDER BY timestamp DESC, id DESC LIMIT :limit")
     suspend fun latestAudit(limit: Int): List<AuditLog>
+
+    /**
+     * How many rows of each action the log holds over [from, to), counted in SQL (BC-1272, 15 Dec 2026, batch F1): the activity card read the
+     * newest 5,000 rows and then kept the span's, so a busy counter's older edits and deletes went uncounted. A handful of rows, one per action.
+     */
+    @Query("SELECT action, COUNT(*) AS n FROM audit_log WHERE timestamp >= :from AND timestamp < :to GROUP BY action")
+    suspend fun auditActionCountsBetween(from: Long, to: Long): List<AuditActionCount>
+
+    /** Who wrote rows over [from, to), the latest writer first (BC-1272): the activity card's "By" line, from the whole span. */
+    @Query(
+        "SELECT user FROM audit_log WHERE timestamp >= :from AND timestamp < :to AND user IS NOT NULL AND TRIM(user) != '' " +
+            "GROUP BY user ORDER BY MAX(timestamp) DESC, MAX(id) DESC"
+    )
+    suspend fun auditUsersBetween(from: Long, to: Long): List<String>
+
+    /**
+     * The newest [limit] rows of [from, to) whose action is not one of [quiet], every column the card shows and NO seal (BC-1274, 15 Dec 2026,
+     * batch F1: the card never shows a row's hash, so it is not read into memory; the chain is AuditChain's, over [auditSliceAfter]).
+     */
+    @Query(
+        "SELECT id, timestamp, user, action, refTable, refId, detail, NULL AS hash FROM audit_log " +
+            "WHERE timestamp >= :from AND timestamp < :to AND action NOT IN (:quiet) ORDER BY timestamp DESC, id DESC LIMIT :limit"
+    )
+    suspend fun auditLinesBetween(from: Long, to: Long, quiet: List<String>, limit: Int): List<AuditLog>
 
     @Query("SELECT * FROM audit_log ORDER BY timestamp DESC, id DESC LIMIT :limit")
     fun observeAudit(limit: Int): Flow<List<AuditLog>>
@@ -5487,6 +5537,17 @@ interface KhataDao {
     @Query("SELECT * FROM loyalty WHERE saleId = :saleId AND isDeleted = 0 ORDER BY id")
     suspend fun loyaltyOfSale(saleId: Long): List<LoyaltyEntry>
 
+    /**
+     * A ticket's OWN points rows: what it earned and spent, without what a later return of it took back or gave back (BC-1271, 15 Dec 2026, batch
+     * F1: a reprinted receipt read a return's claw-back as points used on the ticket, and its points used as a discount). The return's rows are
+     * told by the same rule as [pointMovesBetween].
+     */
+    @Query(
+        "SELECT * FROM loyalty WHERE saleId = :saleId AND isDeleted = 0 " +
+            "AND NOT EXISTS (SELECT 1 FROM sale_returns r WHERE r.saleId = loyalty.saleId AND r.returnNumber = loyalty.note) ORDER BY id"
+    )
+    suspend fun ownLoyaltyOfSale(saleId: Long): List<LoyaltyEntry>
+
     /** The points a ticket spent, even after a void binned the rows (what "Void and correct" must not count twice). */
     @Query("SELECT COALESCE(-SUM(points), 0) FROM loyalty WHERE saleId = :saleId AND note = :saleNumber AND points < 0")
     suspend fun pointsSpentOn(saleId: Long, saleNumber: String): Double
@@ -5971,9 +6032,20 @@ interface KhataDao {
     @Query("SELECT * FROM book_seals ORDER BY id DESC LIMIT 1")
     suspend fun latestSeal(): BookSeal?
 
-    /** The newest seal without its leaves: what sealing and the Backup screen read. */
+    /** The newest seal without its leaves, its digests and signed tokens included: what sealing chains the next seal on. */
     @Query("SELECT id, sealedAt, fromId, toId, leafCount, auditHead, prevDigest, digest, tokens FROM book_seals ORDER BY id DESC LIMIT 1")
-    suspend fun latestSealHead(): SealHead?
+    suspend fun latestSealHeadWithTokens(): SealHead?
+
+    /**
+     * The newest seal's day and how many entries it sealed, and nothing else: what the backup card's seal line shows (BC-1274, 15 Dec 2026,
+     * batch F1: the card read the whole head, the signed tokens too, into memory though it never shows them).
+     */
+    @Query("SELECT sealedAt, leafCount FROM book_seals ORDER BY id DESC LIMIT 1")
+    suspend fun latestSealHead(): SealStamp?
+
+    /** The newest seal's toId, or null for a book never sealed: what the cover check of a receipt needs (BC-1274). */
+    @Query("SELECT toId FROM book_seals ORDER BY id DESC LIMIT 1")
+    suspend fun latestSealToId(): Long?
 
     /** The first seal's toId: entries at or below it predate sealing (SealCover). Null for a book with no seal. */
     @Query("SELECT toId FROM book_seals ORDER BY id LIMIT 1")

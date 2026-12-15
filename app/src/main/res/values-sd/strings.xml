@@ -4914,6 +4914,8 @@
     <string name="hudhud_l_still_open">اڃا کليل آهي</string>
     <string name="hudhud_l_earned">مليا</string>
     <string name="hudhud_l_spent">خرچ ٿيا</string>
+    <string name="hudhud_l_points_taken_back">واپسي تي ڪٽيا ويا</string>
+    <string name="hudhud_l_points_given_back">واپسي تي موٽايا ويا</string>
     <string name="hudhud_l_points_left">باقي پوائنٽس</string>
     <string name="hudhud_l_book_counted">کاتو %1$s، ڳڻپ %2$s</string>
     <string name="hudhud_l_refunded">واپس ڏنل رقم</string>

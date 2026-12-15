@@ -465,6 +465,9 @@ data class AuditLog(
     val hash: String? = null
 )
 
+/** How many rows of one action the log holds over a span ([KhataDao.auditActionCountsBetween], BC-1272). */
+data class AuditActionCount(val action: String, val n: Int)
+
 object AuditAction {
     const val SALE_POSTED = "sale_posted"
     const val SALE_VOIDED = "sale_voided"

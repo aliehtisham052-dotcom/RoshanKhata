@@ -17,7 +17,7 @@ class SealCover(val firstTo: Long, val lastTo: Long) {
         /** The book's two figures with two cheap reads; null while the book has no seal. */
         suspend fun read(dao: KhataDao): SealCover? {
             val first = dao.firstSealTo() ?: return null
-            val last = dao.latestSealHead()?.toId ?: return null
+            val last = dao.latestSealToId() ?: return null
             return SealCover(first, last)
         }
     }

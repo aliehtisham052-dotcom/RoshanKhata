@@ -52,10 +52,14 @@ object Loyalty {
     /** A ticket's points as its receipt says them: spent (and their worth), earned, and the customer's points now. */
     data class OnReceipt(val used: Double, val usedValue: Double, val earned: Double, val balance: Double)
 
-    /** Null when the ticket touched no points (loyalty off, a walk-in, nothing earned or spent). */
+    /**
+     * Null when the ticket touched no points (loyalty off, a walk-in, nothing earned or spent). The ticket's OWN rows only (BC-1271, 15 Dec 2026,
+     * batch F1): a later return of it writes rows under the same ticket, and a reprint read its claw-back as points used (and their worth as part of
+     * the discount) and the points it gave back as points earned. Both counters (phone and computer) print through here.
+     */
     suspend fun onReceipt(dao: KhataDao, sale: Sale): OnReceipt? {
         val partyId = sale.partyId ?: return null
-        val rows = dao.loyaltyOfSale(sale.id)
+        val rows = dao.ownLoyaltyOfSale(sale.id)
         if (rows.isEmpty()) return null
         val (used, earned) = ofSale(rows)
         val value = rule(dao)?.value(used) ?: 0.0

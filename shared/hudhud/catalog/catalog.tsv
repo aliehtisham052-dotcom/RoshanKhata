@@ -31,14 +31,14 @@ table	staff_payments	class=StaffPayment;file=shared/src/jvmSharedMain/kotlin/com
 table	stock_adjustments	class=StockAdjustment;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Inventory.kt;columns=13	-	
 table	supplier_bills	class=SupplierBill;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/SupplierBill.kt;columns=14	-	
 table	transactions	class=LedgerEntry;file=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Entities.kt;columns=26	-	
-column	audit_log.action	String	READ	reader=AnswerFacts.activity;gate=REPORTS;screen=AuditActivity
+column	audit_log.action	String	READ	reader=AnswerFacts.activity;via=KhataDao.auditUsersBetween;gate=REPORTS;screen=AuditActivity;why=counted and named over the span in SQL (BC-1272: auditActionCountsBetween, auditUsersBetween), the rows listed read by span without their hash (auditLinesBetween)
 column	audit_log.detail	String?	READ	reader=AnswerFacts.activity;via=AnswerRecordFacts.auditRows;gate=REPORTS;screen=AuditActivity;why=the day's answer lists the newest rows in the Who did what screen's own words (auditActionName), what they touched and, for an amount row, the amount, free text in a detail stays the screen's
 column	audit_log.hash	String?	WITHHELD	why=the seal chain of the log: proof material for the Who did what screen, never a thing to say
 column	audit_log.id	Long	STRUCT	pattern
 column	audit_log.refId	Long?	STRUCT	pattern
 column	audit_log.refTable	String?	READ	reader=AnswerFacts.activity;via=AnswerRecordFacts.auditRows;gate=REPORTS;screen=AuditActivity;why=the day's answer lists the newest rows in the Who did what screen's own words (auditActionName), what they touched and, for an amount row, the amount, free text in a detail stays the screen's
-column	audit_log.timestamp	Long	READ	reader=AnswerFacts.activity;gate=REPORTS;screen=AuditActivity
-column	audit_log.user	String?	READ	reader=AnswerFacts.activity;gate=REPORTS;screen=AuditActivity
+column	audit_log.timestamp	Long	READ	reader=AnswerFacts.activity;via=KhataDao.auditUsersBetween;gate=REPORTS;screen=AuditActivity;why=counted and named over the span in SQL (BC-1272: auditActionCountsBetween, auditUsersBetween), the rows listed read by span without their hash (auditLinesBetween)
+column	audit_log.user	String?	READ	reader=AnswerFacts.activity;via=KhataDao.auditUsersBetween;gate=REPORTS;screen=AuditActivity;why=counted and named over the span in SQL (BC-1272: auditActionCountsBetween, auditUsersBetween), the rows listed read by span without their hash (auditLinesBetween)
 column	bill_items.batchNumber	String?	READ	reader=AnswerFacts.lastBill;also=AnswerFacts.goods;gate=NONE;screen=BillsActivity
 column	bill_items.billId	Long	STRUCT	pattern
 column	bill_items.expiryDate	Long?	READ	reader=AnswerFacts.lastBill;also=AnswerFacts.goods;gate=NONE;screen=BillsActivity
@@ -158,11 +158,11 @@ column	invoices.templateId	Int	STRUCT	pattern
 column	invoices.uid	String?	STRUCT	pattern
 column	loyalty.id	Long	STRUCT	pattern
 column	loyalty.isDeleted	Boolean	STRUCT	pattern
-column	loyalty.note	String?	STRUCT	why=every writer of a point row puts the sale's or the return's own number in it (KhataDao.postSale, voidSale, postReturn: saleNumber, returnNumber), so it is a copy of a number the ticket's card already tells through saleId, never words of the owner's, it is the key dropLoyaltyNoted uses to take a return's points back
+column	loyalty.note	String?	STRUCT	why=every writer of a point row puts the sale's or the return's own number in it (KhataDao.postSale, voidSale, postReturn: saleNumber, returnNumber), so it is a copy of a number the ticket's card already tells through saleId, never words of the owner's, it is the key dropLoyaltyNoted uses to take a return's points back, and the key that tells a return's rows from a ticket's on the points card and the receipt (BC-1271: KhataDao.pointMovesBetween, ownLoyaltyOfSale), never said
 column	loyalty.partyId	Long	STRUCT	pattern
-column	loyalty.points	Double	READ	reader=AnswerCounterFacts.loyalty;via=KhataDao.pointRowsBetween;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
+column	loyalty.points	Double	READ	reader=AnswerCounterFacts.loyalty;via=KhataDao.pointMovesBetween;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	loyalty.saleId	Long?	STRUCT	pattern
-column	loyalty.timestamp	Long	READ	reader=AnswerCounterFacts.loyalty;via=KhataDao.pointRowsBetween;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
+column	loyalty.timestamp	Long	READ	reader=AnswerCounterFacts.loyalty;via=KhataDao.pointMovesBetween;gate=REPORTS;screen=CounterSaleActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	loyalty.uid	String?	STRUCT	pattern
 column	parties.createdAt	Long	READ	reader=AnswerFacts.person;gate=NONE;screen=PartyDetailActivity;why=the since card says the day the customer was added beside the day of his first entry
 column	parties.creditLimit	Double?	READ	reader=AnswerFacts.person;gate=NONE;screen=PartyDetailActivity

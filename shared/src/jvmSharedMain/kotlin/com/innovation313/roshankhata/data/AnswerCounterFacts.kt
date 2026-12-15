@@ -404,7 +404,10 @@ internal object AnswerCounterFacts {
     /**
      * Loyalty points. A customer named: what he has left now, and what he earned and spent over the span (the whole
      * book when none was said). Nobody named: who earned most over the span (this month when none was said), by the
-     * rows of [KhataDao.pointRowsBetween] (points, timestamp); each a tap that opens him.
+     * rows of [KhataDao.pointMovesBetween] (points, and whether a return wrote them); each a tap that opens him.
+     *
+     * A return's rows are told apart (BC-1271, 15 Dec 2026, batch F1): the earned points it takes back are "taken back by returns", never points
+     * spent, and the spent points it gives back are "given back by returns", never points earned ([LoyaltyTally]). Each line only when not nought.
      */
     suspend fun loyalty(c: AnswerEnv, dao: KhataDao, ids: List<Long>, window: VoiceQuestion.Window?): AnswerCard {
         val w = window ?: if (ids.isEmpty()) VoiceQuestion.Window.THIS_MONTH else VoiceQuestion.Window.ALL_TIME
@@ -415,12 +418,10 @@ internal object AnswerCounterFacts {
         if (ids.size == 1) {
             val id = ids.first()
             val name = dao.getPartyName(id) ?: return none(c, title, open)
-            val mine = dao.pointRowsBetween(from, to, POINT_READ).filter { it.partyId == id }
-            val earned = mine.filter { it.points > 0.0 }.sumOf { it.points }
-            val spent = -mine.filter { it.points < 0.0 }.sumOf { it.points }
+            val t = LoyaltyTally.ofOne(id, dao.pointMovesBetween(from, to, POINT_READ))
             return AnswerCard(Mood.CALM, label = name, figure = Format.qty(dao.loyaltyBalance(id), null),
-                lines = listOf(c.getString(W.hudhud_l_points_left), line(c, W.hudhud_l_earned, Format.qty(earned, null)),
-                    line(c, W.hudhud_l_spent, Format.qty(spent, null))), openParty = id)
+                lines = listOf(c.getString(W.hudhud_l_points_left), line(c, W.hudhud_l_earned, Format.qty(t.earned, null)),
+                    line(c, W.hudhud_l_spent, Format.qty(t.spent, null))) + returnLines(c, t.takenBack, t.givenBack), openParty = id)
         }
         // Several customers named: every one of them, never the first five (7 Dec 2026, BC-756) — the card's rows scroll.
         if (ids.size > 1) {
@@ -428,17 +429,26 @@ internal object AnswerCounterFacts {
                 Row(id, dao.getPartyName(id) ?: "", "", null, ask = Hudhud.Ask.Counter(Hudhud.CounterFacet.LOYALTY, window, listOf(id)))
             }, open = open)
         }
-        val rows = dao.pointRowsBetween(from, to, POINT_READ)
+        val rows = dao.pointMovesBetween(from, to, POINT_READ)
         if (rows.isEmpty()) return none(c, title, open)
         if (rows.size >= POINT_READ) return tooMany(c, title, open)
-        val tally = HudhudCounter.tallyPoints(rows.map { it.partyId to it.points })
-        return AnswerCard(Mood.CALM, label = title, figure = Format.qty(tally.sumOf { it.earned }, null),
-            lines = listOf(line(c, W.hudhud_l_spent, Format.qty(tally.sumOf { it.spent }, null))),
+        val tally = LoyaltyTally.of(rows)
+        val takenBack = LoyaltyTally.sum(tally.map { it.takenBack })
+        val givenBack = LoyaltyTally.sum(tally.map { it.givenBack })
+        return AnswerCard(Mood.CALM, label = title, figure = Format.qty(LoyaltyTally.sum(tally.map { it.earned }), null),
+            lines = listOf(line(c, W.hudhud_l_spent, Format.qty(LoyaltyTally.sum(tally.map { it.spent }), null))) + returnLines(c, takenBack, givenBack),
             rows = tally.take(TOP).map { t ->
-                Row(t.partyId, dao.getPartyName(t.partyId) ?: "", Format.qty(t.earned, null), line(c, W.hudhud_l_spent, Format.qty(t.spent, null)))
+                Row(t.partyId, dao.getPartyName(t.partyId) ?: "", Format.qty(t.earned, null),
+                    (listOf(line(c, W.hudhud_l_spent, Format.qty(t.spent, null))) + returnLines(c, t.takenBack, t.givenBack)).joinToString(" · "))
             },
             open = open)
     }
+
+    /** What returns did to the points (BC-1271): taken back, given back, each only when not nought. */
+    private fun returnLines(c: AnswerEnv, takenBack: Double, givenBack: Double): List<String> = listOfNotNull(
+        if (takenBack > 0.0) line(c, W.hudhud_l_points_taken_back, Format.qty(takenBack, null)) else null,
+        if (givenBack > 0.0) line(c, W.hudhud_l_points_given_back, Format.qty(givenBack, null)) else null
+    )
 
     /**
      * Goods written off over a span (this month when none was said): damaged, expired or thrown out, theft or lost —

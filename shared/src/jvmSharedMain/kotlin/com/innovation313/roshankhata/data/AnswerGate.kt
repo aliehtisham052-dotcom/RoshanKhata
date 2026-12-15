@@ -27,6 +27,9 @@ object AnswerGate {
 
     fun settings() = Access.can(Access.Permission.SETTINGS)
 
+    /** The Backup screen's own gate (D18, 15 Dec 2026): the owner's alone (Access.OWNER_ONLY), so a manager is refused it too. */
+    fun backup() = Access.can(Access.Permission.BACKUP)
+
     /**
      * The owner or a manager: changing or removing what is written (entries, parties, the bin) — Access's EDIT_BOOK, the Khata
      * list's own Delete gate (8 Dec 2026, BC-821). Hudhud changes nothing; it only words where the change is for who may make it.

@@ -2,7 +2,8 @@
 // (the bin screen's lists), F108 what the activity card counts from the audit log (edited, deleted, voided, by whom). No Hudhud card reads the bin
 // (a bin card is written, not built: docs/capability-contracts-14dec2026.md); the activity card is REPORTS (the owner and a manager). NOT RUN where
 // it was written (Room needs Gradle): CI's :shared:desktopTest is its first run; a failure names the figure, so read KhataDao's observeDeleted* and
-// AnswerFacts.activity first. Two repros are @Ignore'd (BC-1272 the audit cap, BC-1273 the binned account's worth): they fail today and say why.
+// AnswerFacts.activity first. BC-1272 (the audit cap), BC-1273 (the binned account's worth) and BC-1274 (the card's rows without their seal) were fixed
+// in batch F1 (15 Dec 2026); their tests run.
 package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.words.W
@@ -11,7 +12,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 /**
@@ -106,11 +106,11 @@ class AnswerFiguresBinAuditTest : AnswerFigureBase() {
     }
 
     /**
-     * BC-1273. The worth the bin shows for an account counts an entry that was binned on its own before the account was: Hamid has 5,000.50 given, 1,000.00
-     * got and a 250.00 given that was deleted earlier; the bin says 4,250.50 and 3 entries, and once restored his account holds 4,000.50 (the 250.00 stays in
-     * the bin). The shown figure is a decision figure ("restore or destroy"), so it must be the one restore gives.
+     * BC-1273 (fixed 15 Dec 2026, batch F1). The worth the bin shows for an account must be what a restore gives: Hamid has 5,000.50 given, 1,000.00
+     * got and a 250.00 given that was deleted on its own earlier; before the fix the bin said 4,250.50 and 3 entries while the restored account held
+     * 4,000.50 and 2 (the 250.00 stays in the bin, binned on its own). The shown figure is a decision figure ("restore or destroy"). Both screens (the
+     * phone's RecycleBinActivity and the computer's bin pane) read these two queries.
      */
-    @Ignore("BC-1273: binnedPartyBalance and binnedPartyEntryCount do not filter an entry deleted on its own; fails today (4,250.50 shown, 4,000.50 after restore)")
     @Test
     fun aBinnedAccountsWorthIgnoresWhatWasDeletedOnItsOwnBeforehand() = blocking {
         val dao = book("bin-bc1273")
@@ -122,10 +122,13 @@ class AnswerFiguresBinAuditTest : AnswerFigureBase() {
         dao.softDeleteParties(listOf(hamid), now - 2 * day)
         val shown = dao.binnedPartyBalance(hamid)
         val entries = dao.binnedPartyEntryCount(hamid)
+        assertEquals("by hand: 5,000.50 given less 1,000.00 got; the 250.00 deleted on its own is not his worth", 4_000.50, shown, 0.0001)
+        assertEquals("two entries come back with him", 2, entries)
         assertTrue(dao.restoreFromBin(BinTable.PARTIES, hamid, dao.getParty(hamid)!!.deletedAt))
         val live = dao.partiesWithBalanceOnce().first { it.id == hamid }.balance
         assertEquals("the bin's worth is the balance after restore", live, shown, 0.0001)
-        assertEquals("two entries come back", 2, entries)
+        assertEquals("the bin's count is the entries back on his page", entries, dao.observeEntries(hamid).first().size)
+        assertEquals("the 250.00 is still in the bin, on its own", listOf(early), dao.observeDeletedEntries().first().map { it.id })
     }
 
     // ---------- the audit log ----------
@@ -214,18 +217,42 @@ class AnswerFiguresBinAuditTest : AnswerFigureBase() {
     }
 
     /**
-     * BC-1272. The activity card reads the newest 5,000 audit rows and then keeps those of the span; a busy counter writes a row for every ticket and every
-     * sign-in, so for a long span the older edits and deletes are not read and the card says fewer than the log holds. Here 5,100 ticket rows of today push
-     * three deletes of 40 days ago out of reach: "all time" must say 3 deleted and says nothing.
+     * BC-1272 (fixed 15 Dec 2026, batch F1). The activity card read the newest 5,000 audit rows and then kept those of the span; a busy counter writes
+     * a row for every ticket and every sign-in, so for a long span the older edits and deletes were not read. Here 5,100 ticket rows of today push
+     * three deletes of 40 days ago (by Bilal) out of the newest 5,000: "all time" must say 3 deleted and name Bilal; before the fix it said none.
+     * The counts are now made by span in SQL (KhataDao.auditActionCountsBetween); the Audit screen's own list keeps its newest 500.
      */
-    @Ignore("BC-1272: AnswerFacts.activity reads latestAudit(5_000) before the span filter; fails today (the three old deletes are not counted)")
     @Test
     fun theActivityCardCountsEveryAuditRowOfALongSpan() = blocking {
         val dao = book("audit-cap")
         repeat(3) { audit(dao, AuditAction.ENTRY_DELETED, now - 40 * day + it, "Bilal") }
+        audit(dao, AuditAction.ENTRY_EDITED, now - 41 * day, "Bilal")
         repeat(5_100) { audit(dao, AuditAction.SALE_POSTED, dayStart + it, "Imran") }
         val card = ask(dao, Hudhud.Ask.Activity(VoiceQuestion.Window.ALL_TIME))
         val line = valueOf(card, env().getString(W.hudhud_l_edited))
-        assertTrue("three deletes in the log: $line", line != null && nums(line).drop(1).firstOrNull() == 3.0)
+        assertTrue("one edit and three deletes in the log: $line", line != null && nums(line).take(2) == listOf(1.0, 3.0))
+        val by = valueOf(card, env().getString(W.hudhud_l_by))!!
+        assertTrue("Bilal wrote the old rows: $by", by.contains("Bilal") && by.contains("Imran"))
+        assertEquals("the card still lists the five newest rows", 5, card.rows.size)
+        // The span's own counts, by hand: 3 deletes, 1 edit, 5,100 tickets (5,104 rows in the log).
+        val counts = dao.auditActionCountsBetween(0L, Long.MAX_VALUE).associate { it.action to it.n }
+        assertEquals(mapOf(AuditAction.ENTRY_DELETED to 3, AuditAction.ENTRY_EDITED to 1, AuditAction.SALE_POSTED to 5_100), counts)
+        assertEquals("the Audit screen's own list is unchanged: the newest 500", 500, dao.observeAudit(500).first().size)
+    }
+
+    /**
+     * BC-1274 (fixed 15 Dec 2026, batch F1). The activity card's rows are read without the seal of each row: the narrow read gives every column the
+     * card shows and a null hash, though the log holds one for every row.
+     */
+    @Test
+    fun theActivityCardsRowsAreReadWithoutTheirSeal() = blocking {
+        val dao = trail("audit-narrow")
+        val (from, to) = dayStart to dayEnd
+        val rows = dao.auditLinesBetween(from, to, AnswerRecordFacts.QUIET.toList(), 5)
+        assertEquals(5, rows.size)
+        assertTrue("no hash is read into memory", rows.all { it.hash == null })
+        val full = dao.observeAudit(500).first().filter { it.timestamp >= from && it.timestamp < to && it.action !in AnswerRecordFacts.QUIET }.take(5)
+        assertTrue("the full rows carry their seal", full.all { !it.hash.isNullOrBlank() })
+        assertEquals("the same rows, newest first, every shown column", full.map { it.copy(hash = null) }, rows)
     }
 }

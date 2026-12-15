@@ -1413,9 +1413,14 @@ object AnswerBook {
 
     // ------------------------------------------------------------------------------------- backup and drawer
 
-    /** The backup as the bell judges it: another phone's, a failed one, none, a week old, or in order. */
+    /**
+     * The backup as the bell judges it: another phone's, a failed one, none, a week old, or in order. The owner's alone (D18, decided 13 Dec 2026,
+     * built 15 Dec 2026, batch F1), as the Backup screen is (Access.OWNER_ONLY holds BACKUP): a manager and a cashier are told only the owner
+     * can see it, with no day and no state of a copy.
+     */
     private fun backup(context: AnswerEnv): AnswerCard {
         val label = context.getString(W.coach_title_backup)
+        if (!AnswerGate.backup()) return AnswerFacts.ownerExact(context, label)
         val last = context.lastBackupAt()
         val other = context.otherPhoneAt()
         val failed = context.backupFailedAt()
@@ -1440,15 +1445,16 @@ object AnswerBook {
 
     /**
      * The book seal's newest day under the backup's own answer (24 Nov 2026, the catalog's last book_seals columns): "Book
-     * seal: <when> · N entries sealed", read from the newest seal's head ([KhataDao.latestSealHead], never its leaves or
-     * its signed tokens). Told to who may open the Seal screen (the owner: it hangs off Backup, which only the owner opens;
-     * [AnswerGate] has no backup() of its own, so settings(), the same owner-only level, asks), and only when the book has a
+     * seal: <when> · N entries sealed", read from the newest seal's day and count alone ([KhataDao.latestSealHead], a [SealStamp]: never its
+     * leaves, its digests or its signed tokens, which are not even read into memory, BC-1274). Told to who may open the Seal screen (the
+     * owner: it hangs off Backup, which only the owner opens; settings() asks, the same owner-only level as [AnswerGate.backup] that the
+     * backup's own answer asks since D18), and only when the book has a
      * seal. It says what was written and when, never that anything is proved: the phone's clock dates it, the time services'
      * answers are the Seal screen's to show. Nothing is added for a cashier, a manager or a book that was never sealed.
      */
     private suspend fun sealNote(context: AnswerEnv, dao: KhataDao, card: AnswerCard): AnswerCard {
         if (!AnswerGate.settings()) return card
-        val head = HudhudReadFailure.bestEffort<SealHead?>(null) { dao.latestSealHead() } ?: return card
+        val head = HudhudReadFailure.bestEffort<SealStamp?>(null) { dao.latestSealHead() } ?: return card
         val line = AnswerFacts.line(context, W.muhar_title, AnswerFacts.whenOf(context, head.sealedAt)) +
             " \u00B7 " + context.quantity(WP.muhar_entries, head.leafCount, head.leafCount)
         return card.copy(lines = card.lines + line)
@@ -1690,7 +1696,7 @@ object AnswerBook {
             if (reports && c.radarOn()) add(Hudhud.Ask.WhenPays(emptyList()))
             if (reports) add(Hudhud.Ask.Figure(VoiceQuestion.Kind.WHO_OWES_MOST))
             if (reports) add(Hudhud.Ask.Activity(VoiceQuestion.Window.TODAY))
-            add(Hudhud.Ask.BackupStatus)
+            if (AnswerGate.backup()) add(Hudhud.Ask.BackupStatus)
             if (reports) {
                 add(Hudhud.Ask.Drawer)
                 add(Hudhud.Ask.Figure(VoiceQuestion.Kind.PROFIT_MONTH))
@@ -1840,8 +1846,12 @@ object AnswerBook {
         return out.filter { a -> a != ask && (reports || !needsReports(a)) && (owner || !needsOwner(a)) }.distinct().take(MAX_NEXT)
     }
 
-    /** A question whose answer only the owner may see: who works here and what each is owed (Staff is the owner's screen). */
+    /**
+     * A question whose answer only the owner may see: who works here and what each is owed (Staff is the owner's screen), and the backup's
+     * state (D18: the Backup screen is the owner's).
+     */
     private fun needsOwner(a: Hudhud.Ask): Boolean = when (a) {
+        Hudhud.Ask.BackupStatus -> true
         is Hudhud.Ask.Status -> a.of == Hudhud.StatusOf.STAFF
         is Hudhud.Ask.Count -> a.thing == Hudhud.Thing.STAFF
         is Hudhud.Ask.Record -> a.facet in STAFF_FACETS
@@ -1885,7 +1895,7 @@ object AnswerBook {
                 AnswerAlert.Kind.STOCK -> Hudhud.Ask.Status(Hudhud.StatusOf.LOW_STOCK)
                 AnswerAlert.Kind.EXPIRING -> if (reports) Hudhud.Ask.Figure(VoiceQuestion.Kind.EXPIRING) else null
                 AnswerAlert.Kind.DRAWER -> if (reports) Hudhud.Ask.Drawer else null
-                AnswerAlert.Kind.BACKUP, AnswerAlert.Kind.BACKUP_FAILED, AnswerAlert.Kind.BACKUP_OTHER_PHONE -> Hudhud.Ask.BackupStatus
+                AnswerAlert.Kind.BACKUP, AnswerAlert.Kind.BACKUP_FAILED, AnswerAlert.Kind.BACKUP_OTHER_PHONE -> if (AnswerGate.backup()) Hudhud.Ask.BackupStatus else null
                 AnswerAlert.Kind.LATE -> if (reports && c.radarOn()) Hudhud.Ask.WhenPays(emptyList()) else null
                 else -> null
             }
