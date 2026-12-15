@@ -163,6 +163,26 @@ internal object HudhudNameBridge {
         return sb.toString()
     }
 
+    /**
+     * [indicLatin] with a "ज" or "জ" written with no nukta read as "z" (15 Dec 2026, BC-1182), or null when the word writes none. A
+     * sentence loses Hindi's nukta before the name search ([VoiceQuestion.normalise]: "ज़" and "ज" are one word to a listener), so
+     * "मुमताज़ का बैलेंस" reached the bridge as "मुमताज" ("mumtaj") and never met "ممتاز"; Bengali has no letter for z and writes it
+     * "জ" ("আজিজ" is Aziz). Asked beside [indicLatin], never instead of it: a bare "ज" is j or z, as it is against a Latin spelling
+     * (BC-946); a "ज़" written with its nukta stays the z alone.
+     */
+    fun indicLatinZ(raw: String): String? {
+        val text = Normalizer.normalize(raw, Normalizer.Form.NFC)
+        var any = false
+        val sb = StringBuilder(text.length + 4)
+        for ((i, c) in text.withIndex()) {
+            val nukta = i + 1 < text.length && (text[i + 1] == '\u093C' || text[i + 1] == '\u09BC')
+            if (!nukta && (c == '\u091C' || c == '\u099C')) { sb.append('z'); any = true; continue }
+            val s = (if (nukta) INDIC_NUKTA[c] else null) ?: INDIC[c] ?: continue
+            sb.append(s)
+        }
+        return if (any) sb.toString() else null
+    }
+
     private val INDIC: Map<Char, String> = HashMap<Char, String>().apply {
         fun add(letters: String, vararg latin: String) {
             for ((i, c) in letters.withIndex()) put(c, latin[i])

@@ -1136,7 +1136,62 @@ object VoiceQuestion {
     /** A promise, a condition, a guess or money that has not moved, read in one clause ([promiseOnly]). */
     internal fun notAMove(clause: String): Boolean =
         saysCondition(clause) || saysFuture(clause) || paysAhead(clause) || paysAsHabit(clause) || moneyNotMoved(clause) || saysGuess(clause) || requestOnly(clause) ||
-            sentADocument(clause) || debtNoteUnclear(clause) || reportedSpeech(clause) || (saysFor(clause) && !movesMoney(clause))
+            sentADocument(clause) || debtNoteUnclear(clause) || reportedSpeech(clause) || (saysFor(clause) && !movesMoney(clause)) ||
+            mayCome(clause) || maybeBefore(clause)
+
+    /**
+     * A payment that MAY come, said with the bare subjunctive (15 Dec 2026, BC-1184): "کامران کل 500 دے", "कामरान कल 500 दे", "ho sakta
+     * hai Kamran kal 500 de", "ممکن ہے کامران کل 500 دے", "کامران کل 500 دیں", "Kamran parson 500 de" — no "ga" ([saysFuture]) and no
+     * "shayad" ([saysGuess]), so the learnt sense's entry label stood and drafted "I got 500". The clause ends on the bare verb of
+     * giving, taking or sending ("de", "dein", "le", "lein", "bheje", "ada kare"; [MAY_VERBS]) and says a day ahead ("kal", "parson",
+     * "agle", [DAY_AHEAD]) or a word of maybe ([MAYBE_PHRASES]): never an entry. A done payment has its own verb after the "de" ("Kamran
+     * ne kal 500 de diye", "de gaya"), so the clause does not end on it. An order to the owner with the man marked ("Kamran ko kal 500
+     * de", "Kamran se kal 500 le") is read as before.
+     */
+    internal fun mayCome(clause: String): Boolean {
+        val t = normalise(Digits.toLatin(clause))
+        val w = t.split(' ').filter { it.isNotEmpty() }
+        val n = w.size
+        if (n < 2) return false
+        val ends = w[n - 1] in MAY_VERBS || (w[n - 1] in MAY_KARE && w[n - 2] in MAY_BEFORE_KARE)
+        if (!ends || w.any { it in MAY_MARKED }) return false
+        return w.any { it in DAY_AHEAD } || saysAny(t, MAYBE_PHRASES)
+    }
+
+    /**
+     * A word of maybe said before the figure (15 Dec 2026, BC-1184, as "shayad" is read by [saysGuess]): "ho sakta hai Kamran ne kal
+     * 500 diye", "ممکن ہے کامران نے 500 دیے", "हो सकता है कामरान ने 500 दिए" — a guess, never an entry. After the figure ("500 diye, ho
+     * sakta hai …") it is its own clause, and the figure's clause drafts as before.
+     */
+    internal fun maybeBefore(clause: String): Boolean {
+        val t = normalise(Digits.toLatin(clause))
+        val figure = t.split(' ').indexOfFirst { x -> x.any { it.isDigit() } }
+        if (figure < 0) return false
+        val before = t.split(' ').take(figure).joinToString(" ")
+        return before.isNotEmpty() && saysAny(before, MAYBE_PHRASES)
+    }
+
+    private val MAY_VERBS: Set<String> by lazy {
+        listOf("de", "dey", "dy", "dein", "dain", "dain", "le", "ley", "lein", "lain", "bheje", "bhejay", "bhejey", "bhejen", "bhejein",
+            "دے", "دیں", "لے", "لیں", "بھیجے", "بھیجیں", "दे", "दें", "ले", "लें", "भेजे", "भेजें").map { normalise(it) }.toSet()
+    }
+    private val MAY_KARE: Set<String> by lazy {
+        listOf("kare", "karay", "karey", "karen", "karein", "کرے", "کریں", "करे", "करें").map { normalise(it) }.toSet()
+    }
+    private val MAY_BEFORE_KARE: Set<String> by lazy {
+        listOf("ada", "payment", "jama", "wapas", "wapis", "ادا", "پیمنٹ", "جمع", "واپس", "अदा", "पेमेंट", "जमा", "वापस").map { normalise(it) }.toSet()
+    }
+    /** The man marked as the one given to or taken from: an order to the owner ("Kamran ko kal 500 de"), read as before. */
+    private val MAY_MARKED: Set<String> by lazy {
+        listOf("ko", "se", "کو", "سے", "को", "से", "ne", "نے", "ने").map { normalise(it) }.toSet()
+    }
+    private val DAY_AHEAD: Set<String> by lazy {
+        listOf("kal", "kl", "parson", "parso", "parsoon", "parsun", "parsun", "agle", "aglay", "agli", "agla", "tomorrow", "کل", "پرسوں",
+            "پرسو", "اگلے", "اگلی", "اگلا", "कल", "परसों", "परसो", "अगले", "अगली", "अगला").map { normalise(it) }.toSet()
+    }
+    private val MAYBE_PHRASES = listOf("ho sakta hai", "ho sakta he", "ho sakta h", "hosakta hai", "ho sakti hai", "ho sakte hain",
+        "mumkin hai", "mumkin he", "ممکن ہے", "ہو سکتا ہے", "ہوسکتا ہے", "ہو سکتی ہے", "ہو سکتے ہیں", "हो सकता है", "हो सकती है",
+        "हो सकते हैं", "मुमकिन है", "संभव है", "sambhav hai")
 
     /**
      * A man's words reported, with the shop's "maine" straight after his "kaha / bola / bataya" (the fourth review): "Kamran ne kaha

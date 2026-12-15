@@ -6216,7 +6216,7 @@ object Hudhud {
                     val ids = partiesOf(names, nameWords, heard)
                     val day = entryDayOf(heard, names, goods)
                     twoEntries(heard, names, goods, language)
-                        ?: if (side != null || !nameAndAmountOnly(heard, names)) {
+                        ?: if (side != null || !(nameAndAmountOnly(heard, names) || twoWayOnly(heard, names))) {
                             Ask.Entry(amount, side ?: (label == "entry_gave"), ids, nameWords, day, goods = goodsSaid(heard, goods))
                         }
                         // A name and an amount and nothing else ("Ali Raza 500", "bas ghafoor 900", "500 Ali Raza"): which way is asked
@@ -8843,6 +8843,40 @@ object Hudhud {
             .map { norm(it) }.toSet()
     }
 
+    /**
+     * A payment or purchase said as a two-way noun with no side said (15 Dec 2026, BC-1183; the owner's decision: ask the side, never
+     * guess): "کامران کی 500 کی ادائیگی", "Kamran ki 500 ki adaigi", "कामरान की 500 की खरीदारी", "Kamran ki 500 ki payment", "Kamran ka
+     * 500 ka bhugtan", "Kamran 500 adaigi". His "adaigi" is a payment by him or to him, his "kharidari" goods given on credit or money
+     * he paid: no rule can give the side, and the learnt sense's label gave it by the script (the Urdu script "I gave", the Roman "I
+     * got"). Only a sentence of nothing else — the man's name, "ki/ka/ke", the figure, a two-way noun ([TWO_WAY_NOUN_SET], "len den"
+     * as a pair), "rupay", "hui/hai" — is asked; a doer or a receiver said ("ne", "ko", "se") or a word of the money's way ("aa gayi",
+     * "kar di", "ki") keeps the reading it had. A return or recovery ([possessiveReturn]) is one-way and read before this.
+     */
+    private fun twoWayOnly(heard: String, names: List<Name>): Boolean {
+        val w = words(heard)
+        val lenDen = w.any { it in LEN_SET } && w.any { it in DEN_SET }
+        if (w.none { it in TWO_WAY_NOUN_SET } && !lenDen) return false
+        var man = false
+        var figure = false
+        for (x in w) {
+            when {
+                x in TWO_WAY_NOUN_SET || x in POSSESSIVE_SET || x in RETURN_TAIL_SET || (lenDen && (x in LEN_SET || x in DEN_SET)) -> {}
+                x.any { it.isDigit() } -> figure = true
+                knownName(x, names) -> man = true
+                else -> return false
+            }
+        }
+        return man && figure
+    }
+
+    private val TWO_WAY_NOUN_SET: Set<String> by lazy {
+        listOf("adaigi", "adaygi", "adayegi", "adaigee", "adaygee", "\u0627\u062F\u0627\u0626\u06CC\u06AF\u06CC", "\u0627\u062F\u0627\u0626\u064A\u06AF\u064A", "\u0905\u0926\u093E\u092F\u0917\u0940",
+            "kharidari", "khareedari", "kharedari", "khareed", "kharid", "\u062E\u0631\u06CC\u062F\u0627\u0631\u06CC", "\u062E\u0631\u06CC\u062F", "\u0916\u0930\u0940\u0926\u093E\u0930\u0940", "\u0916\u0930\u0940\u0926",
+            "payment", "paymant", "pyment", "\u067E\u06CC\u0645\u0646\u0679", "\u092A\u0947\u092E\u0947\u0902\u091F", "bhugtan", "\u092D\u0941\u0917\u0924\u093E\u0928").map { norm(it) }.toSet()
+    }
+    private val LEN_SET: Set<String> by lazy { listOf("len", "lain", "\u0644\u06CC\u0646", "\u0932\u0947\u0928").map { norm(it) }.toSet() }
+    private val DEN_SET: Set<String> by lazy { listOf("den", "dain", "\u062F\u06CC\u0646", "\u0926\u0947\u0928").map { norm(it) }.toSet() }
+
     /** The customer an entry names: one when NameSearch is sure, else every one it could be (no cap of five, BC-754), else none. */
     private fun partiesOf(names: List<Name>, nameWords: List<String>, heard: String? = null): List<Long> {
         if (names.isEmpty() || nameWords.isEmpty()) return emptyList()
@@ -8981,6 +9015,9 @@ object Hudhud {
         val zAsJ = HashSet<Int>()
         for (i in book.forms.indices) for (p in book.forms[i]) for (f in forms) {
             if (f.script == p.script) { if (f.folded.isNotEmpty() && f.folded == p.folded) out += i }
+            // A bare "ज" met only as a "z" (BC-1182) is exact only when no name meets it as the "j" it is written: "जमील" with a
+            // جمیل and a زمیل in the book is Jamil; with only the زمیل, Zamil.
+            else if (f.script == Script.INDIC && p.script == Script.ARABIC && bridges(f, p) && !indicMeetsArabic(f, p, zToo = false)) zAsJ += i
             else if (bridges(f, p)) { if (!lostH(f, p, nukta = true)) out += i else if (!lostH(f, p, nukta = false)) zAsJ += i }
         }
         return out.ifEmpty { zAsJ }
@@ -9325,6 +9362,10 @@ object Hudhud {
         val lettersTwice: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
             if (script != Script.ARABIC) null else HudhudNameBridge.arabicLettersTwice(raw)
         }
+        /** A Hindi or Bengali word's letters with a "ज"/"জ" that has no nukta read as "z" (BC-1182: "मुमताज" is "ممتاز"); null when none. */
+        val lettersZ: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+            if (script != Script.INDIC) null else HudhudNameBridge.indicLatinZ(raw)?.let { HudhudNameBridge.latinLetters(it) }
+        }
         /**
          * A Hindi or Bengali word folded with its "ह"/"হ" kept after a consonant (BC-777): the fold takes any "h" after a consonant
          * for silent, as in a Latin "Bhatti", so "बहार" (b-h-a-r) was "bar" and never Bahar; "रहीम" "rim", never Rahim. Null when
@@ -9424,12 +9465,17 @@ object Hudhud {
             arabic.lettersTwice?.let { t -> HudhudNameBridge.meetsLetters(t, latin.letters) || latin.soundLetters.any { HudhudNameBridge.meetsLetters(t, it) } } == true
 
     /** A Hindi or Bengali word against an Arabic-script one (BC-777), both read as written: [HudhudNameBridge.meetsLetters]. */
-    private fun indicMeetsArabic(indic: Form, arabic: Form): Boolean =
+    private fun indicMeetsArabic(indic: Form, arabic: Form, zToo: Boolean = true): Boolean =
         HudhudNameBridge.meetsLetters(arabic.letters, indic.letters) || HudhudNameBridge.meetsYouGlide(arabic.letters, indic.letters) ||
             // Its "ह" kept apart from a letter that ends in "h" (BC-945): "शहाना" is "شہانہ".
             indic.lettersH?.let { HudhudNameBridge.meetsLetters(arabic.letters, it) || HudhudNameBridge.meetsYouGlide(arabic.letters, it) } == true ||
             // A letter written twice read twice (BC-1135): "मुमताज़" is "ممتاز".
-            arabic.lettersTwice?.let { HudhudNameBridge.meetsLetters(it, indic.letters) } == true
+            arabic.lettersTwice?.let { HudhudNameBridge.meetsLetters(it, indic.letters) } == true ||
+            // A "ज" whose nukta the sentence lost read as the "z" it may be (15 Dec 2026, BC-1182): "मुमताज" is "ممتاز", "अजीज" "عزیز".
+            (zToo && indic.lettersZ?.let { z ->
+                HudhudNameBridge.meetsLetters(arabic.letters, z) || HudhudNameBridge.meetsYouGlide(arabic.letters, z) ||
+                    arabic.lettersTwice?.let { HudhudNameBridge.meetsLetters(it, z) } == true
+            } == true)
 
     /**
      * The spellings a Latin word is said as ([Form.sounds], BC-652), besides itself: "ph" as "f", a "y" with no vowel after it as "i",
