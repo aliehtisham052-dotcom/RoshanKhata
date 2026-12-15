@@ -130,17 +130,20 @@ object AliasBook {
         return ws.all { it in CROPS || Hudhud.ordinaryWordOf(it) || it in HudhudAlias.CALLED_BY || it in PLAIN_TOO || it in NEVER }
     }
 
-    /** The trade's crop words (D15-08), Roman Urdu, Urdu and Hindi script and English. */
+    /**
+     * The trade's crop words (D15-08), Roman Urdu, Urdu and Hindi script and English. Not the vegetables: "sabzi wala" is the man who
+     * sells them, a nickname a shop keeps (HudhudAliasReviewTableTest).
+     */
     private val CROPS: Set<String> by lazy {
         wordSet(listOf(
             "fasal", "fasl", "fasle", "faslen", "faslon", "fasalen", "crop", "crops", "harvest", "kheti", "khet", "khait", "gandum", "kanak",
             "wheat", "chawal", "chaawal", "dhan", "dhaan", "munji", "monji", "rice", "paddy", "makai", "makki", "maize", "corn", "kapas",
             "phutti", "cotton", "ganna", "ganne", "kamad", "sugarcane", "sarson", "mustard", "chana", "chane", "bajra", "jowar", "aloo",
-            "alu", "potato", "sabzi", "sabziyan", "chara", "bhoosa", "bhusa", "toori", "moong", "mash", "masoor",
+            "alu", "potato", "chara", "bhoosa", "bhusa", "toori", "moong", "mash", "masoor",
             "فصل", "فصلیں", "فصلوں", "کھیتی", "کھیت", "گندم", "کنک", "چاول", "دھان", "مونجی", "مکئی", "کپاس", "پھٹی", "گنا", "گنے",
-            "کماد", "سرسوں", "چنا", "چنے", "باجرہ", "جوار", "آلو", "سبزی", "سبزیاں", "چارہ", "بھوسہ", "توڑی", "مونگ", "ماش", "مسور",
+            "کماد", "سرسوں", "چنا", "چنے", "باجرہ", "جوار", "آلو", "چارہ", "بھوسہ", "توڑی", "مونگ", "ماش", "مسور",
             "फसल", "फ़सल", "फसलें", "फ़सलें", "खेती", "खेत", "गेहूं", "गेहूँ", "चावल", "धान", "मक्का", "मक्की", "कपास", "गन्ना", "गन्ने",
-            "सरसों", "चना", "चने", "बाजरा", "ज्वार", "आलू", "सब्ज़ी", "सब्जी", "चारा", "भूसा", "मूंग", "मसूर"
+            "सरसों", "चना", "चने", "बाजरा", "ज्वार", "आलू", "चारा", "भूसा", "मूंग", "मसूर"
         ))
     }
 
