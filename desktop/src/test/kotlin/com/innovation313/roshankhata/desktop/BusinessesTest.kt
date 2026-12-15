@@ -89,6 +89,9 @@ class BusinessesTest {
     @Test
     fun `each business keeps its own words, deleted with it`() {
         val home = Files.createTempDirectory("rk-biz-words").toFile()
+        // The gate reads a kept word in an empty book with the model the app loads (BC-1061): load it as the panel does, or the
+        // rules alone read "pappu ka balance" otherwise than the app and the word is refused.
+        HudhudDeskEnv.useSense()
         try {
             val b = Businesses(home)
             assertEquals(java.io.File(home, "aliases_b1.txt"), b.aliasFile(1))
