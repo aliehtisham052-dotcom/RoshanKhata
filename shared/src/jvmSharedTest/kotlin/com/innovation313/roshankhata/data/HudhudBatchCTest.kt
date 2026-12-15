@@ -65,6 +65,11 @@ class HudhudBatchCTest {
         assertTrue(entry("today gave Faisal 700").isGiven)
         assertTrue(entry("please gave Faisal 700").isGiven)
         assertTrue(entry("gave Faisal 700 haha").isGiven)
+        // After a name the honorific is his (the review sweep's "Kamran bhai sent 500"); the front words are nobody only in front.
+        assertFalse(entry("Faisal bhai sent 500").isGiven)
+        assertFalse(entry("Faisal ji paid 500").isGiven)
+        assertFalse(entry("Faisal returned 500").isGiven)
+        assertTrue(entry("ok returned 500 to Faisal").isGiven)
     }
 
     @Test fun `a thanks in front of an Urdu entry keeps its side`() {
