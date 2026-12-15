@@ -19,7 +19,7 @@ class HudhudReplyMoodWrapTest {
     init { HudhudSense.use(requireNotNull(HudhudModelTest.shippedModel()) { "the shipped sense model (app/src/main/assets/hudhud/sense.bin)" }) }
 
     @Test fun `mood words change no more golden readings than measured, and no more entry sides`() {
-        val all = HudhudMoodWrap.changes()
+        val all = measured
         val meaning = all.filter { it.meaning }
         // An entry drafted on the other side because of a mood word: BC-1204 (money), the class to fix first.
         val side = meaning.filter { it.kept.startsWith("Entry(") && it.got.startsWith("Entry(") }
@@ -35,12 +35,15 @@ class HudhudReplyMoodWrapTest {
      * the thanks, as it was before the batch, where "kuch nahi" alone asks nothing. Any other change of meaning is a new class.
      */
     @Test fun `the meaning changes left are only the thanks over nothing more`() {
-        val left = HudhudMoodWrap.changes().filter { it.meaning }
+        val left = measured.filter { it.meaning }
         assertTrue(left.joinToString("\n") { "${it.wrap} ${it.sentence} -> ${it.got}" },
             left.all { it.sentence == "kuch nahi" && it.got.startsWith("Chat(talk=THANKS") })
     }
 
     private companion object {
+        /** Read once for both tests (2,170 sentences). */
+        val measured: List<HudhudMoodWrap.Change> by lazy { HudhudMoodWrap.changes() }
+
         /**
          * Measured 15 Dec 2026 (reply plan build step 2): 368 changed, 140 in meaning, 28 entry sides. After Batch C ([HudhudQuiet], the
          * English doer rule; BC-1201, BC-1204, BC-1205, BC-1206) the same day: 20 changed — 18 accounts asked in detail
