@@ -83,6 +83,30 @@ class AnswerFiguresPlanTest : AnswerFigureBase() {
         if (DayMath.startOfDay(System.currentTimeMillis()) == dayStart) assertEquals(2, LedgerAlerts.dueCounts(b.dao).plans)
     }
 
+    /**
+     * F74 and D15-02 (15 Dec 2026): an open plan already paid up is not due. Kashif Dairy's plan of 1,200.40 (due yesterday) took its
+     * one instalment by live sync, which writes the khata entry and the instalment row and closes nothing; Rehan Agro's 800.80 (due
+     * yesterday) has nothing paid. Before: the card said 2 due, the bell 1. After: both say 1 (Rehan's). Still open, both.
+     */
+    @Test
+    fun anOpenPlanAlreadyPaidUpIsNotDueOnTheCardAsOnTheBell() = blocking {
+        val dao = book("plans-paid-up-open")
+        val kashif = dao.insertParty(party("Kashif Dairy", "0300 0000001"))
+        val rehan = dao.insertParty(party("Rehan Agro", "0300 0000002"))
+        val paidUp = dao.insertPlan(PaymentPlan(partyId = kashif, totalAmount = 1_200.40, nextDueDate = dayStart - 1, createdAt = now - 30 * day))
+        val e = entry(dao, kashif, 1_200.40, false, now - 2 * hour)
+        dao.insertInstallment(Installment(planId = paidUp, amount = 1_200.40, ledgerEntryId = e, paidAt = now - 2 * hour))
+        dao.insertPlan(PaymentPlan(partyId = rehan, totalAmount = 800.80, nextDueDate = dayStart - 1, createdAt = now - 30 * day))
+        assertFalse("live sync closed nothing", dao.getPlan(paidUp)!!.isClosed)
+
+        val card = ask(dao, Hudhud.Ask.Status(Hudhud.StatusOf.PLANS))
+        assertEquals("two open plans", 2.0, num(card.figure), 0.0)
+        assertEquals("due: Rehan's only; Kashif's has nothing left to pay", 1.0, lineNum(card, 0), 0.0)
+        assertEquals("still to come: Rehan's 800.80 and Kashif's nought", dec("800.80", "1200.40", "-1200.40"), lineNum(card, 1), 0.0001)
+        // The bell's daily count reads the real clock; it is the same one unless midnight passed while the test ran.
+        if (DayMath.startOfDay(System.currentTimeMillis()) == dayStart) assertEquals(1, LedgerAlerts.dueCounts(dao).plans)
+    }
+
     /** F74: no open plan is no figure, never a nought. */
     @Test
     fun aBookWithNoOpenPlanGivesNoFigure() = blocking {

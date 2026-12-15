@@ -103,6 +103,19 @@ data class PlanProgress(
 ) {
     val remaining: Double get() = (totalAmount - paidSoFar).coerceAtLeast(0.0)
 
+    /**
+     * Something is still to be paid on it: more than half the shop's coin left (the bell's own test since 3 Nov 2026, M14). An
+     * open plan can be paid up and not yet closed (an instalment that came in by live sync, a total edited down).
+     */
+    val leftToPay: Boolean get() = totalAmount - paidSoFar > Money.halfCoin
+
+    /**
+     * Due by [end] (D15-02, 15 Dec 2026, F74): its next day is before [end] AND something is left to pay. ONE rule for the bell's
+     * rows, the daily notice's count and the assistant's plans card; the card counted a paid-up open plan as due, the bell did
+     * not. A plan with no day set is never due. Each caller keeps its own [end] (the bell's is tomorrow's first moment).
+     */
+    fun isDueBefore(end: Long): Boolean = (nextDueDate ?: Long.MAX_VALUE) < end && leftToPay
+
     /** The Plans row's bar, 0 to 100 ([percentOf]); the same on the phone (PlanAdapter) and the computer (RecordsPanes). */
     val percentPaid: Int get() = percentOf(paidSoFar, totalAmount)
 

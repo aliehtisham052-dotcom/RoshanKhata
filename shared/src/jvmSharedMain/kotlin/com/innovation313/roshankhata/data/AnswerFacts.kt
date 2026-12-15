@@ -1622,7 +1622,7 @@ object AnswerFacts {
             open = ScreenId.INVOICES)
     }
 
-    /** Open payment plans: how many, how many are due today or late, and the soonest few. */
+    /** Open payment plans: how many, how many are due today or late (with something left to pay), and the soonest few. */
     private suspend fun plans(c: AnswerEnv, dao: KhataDao): AnswerCard {
         val label = c.getString(W.nav_plans)
         val open = dao.openPlansOnce()
@@ -1630,7 +1630,8 @@ object AnswerFacts {
             return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_plans_none)), open = ScreenId.PLANS)
         }
         val endOfToday = Hudhud.span(VoiceQuestion.Window.TODAY, c.now()).second
-        val due = open.filter { (it.nextDueDate ?: Long.MAX_VALUE) < endOfToday }
+        // The bell's rule (D15-02, F74): due by today AND something left to pay; an open plan already paid up is not due.
+        val due = open.filter { it.isDueBefore(endOfToday) }
         return AnswerCard(if (due.isNotEmpty()) Mood.CARE else Mood.CALM, label = label, figure = n(open.size),
             lines = listOfNotNull(
                 if (due.isNotEmpty()) line(c, W.hudhud_l_due, n(due.size)) else null,
