@@ -1076,13 +1076,17 @@ interface KhataDao {
     @Query("SELECT * FROM cashbook WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to ORDER BY timestamp ASC, id ASC")
     suspend fun cashbookRowsBetween(from: Long, to: Long): List<CashEntry>
 
-    /** Bills paid in cash on delivery with no khata entry of their own (the drawer's rule, [billsAndStaffCashBetween]). */
+    /**
+     * Bills paid in cash on delivery with no khata entry of their own (the drawer's rule, [billsAndStaffCashBetween]). A binned
+     * supplier's are not (BC-1141, 15 Dec 2026: binning him never bins his bills; the drawer reads the same clause).
+     */
     @Query(
         """
         SELECT b.id, b.billNumber, b.totalAmount, b.createdAt, p.name AS partyName
         FROM supplier_bills b
         JOIN parties p ON p.id = b.partyId
         WHERE b.isDeleted = 0 AND b.isPaidInFull = 1 AND b.ledgerEntryId IS NULL
+          AND (b.partyId IS NULL OR b.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
           AND b.createdAt >= :from AND b.createdAt < :to
         ORDER BY b.createdAt ASC
         """
@@ -2461,11 +2465,13 @@ interface KhataDao {
     /**
      * Cash that left the drawer with no cashbook or khata row of its own (3 Nov 2026 audit, M03): supplier bills
      * paid in cash on the spot (a cash bill writes no khata entry) and staff advances and salary. Left out, every
-     * day the shop paid from the drawer read as a shortage at Close the day. By when each was written.
+     * day the shop paid from the drawer read as a shortage at Close the day. By when each was written. A binned supplier's
+     * cash bill is not counted, as the day book's bills paid ([cashBillsBetween]) and his binned khata payments are not (BC-1141).
      */
     @Query(
-        "SELECT COALESCE((SELECT SUM(totalAmount) FROM supplier_bills WHERE isDeleted = 0 AND isPaidInFull = 1 AND ledgerEntryId IS NULL " +
-            "AND createdAt > :from AND createdAt <= :to), 0) + " +
+        "SELECT COALESCE((SELECT SUM(b.totalAmount) FROM supplier_bills b WHERE b.isDeleted = 0 AND b.isPaidInFull = 1 AND b.ledgerEntryId IS NULL " +
+            "AND (b.partyId IS NULL OR b.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1)) " +
+            "AND b.createdAt > :from AND b.createdAt <= :to), 0) + " +
         "COALESCE((SELECT SUM(amount) FROM staff_payments WHERE isDeleted = 0 AND timestamp > :from AND timestamp <= :to), 0)"
     )
     suspend fun billsAndStaffCashBetween(from: Long, to: Long): Double
@@ -2585,7 +2591,9 @@ interface KhataDao {
      *
      * Dated by the bill's own [SupplierBill.billDate], the date the goods came
      * in, not the day the row was typed — a dealer entering last week's bill
-     * today expects it under last week.
+     * today expects it under last week. A binned supplier's bills are not
+     * listed, as the Bills screen and the sales register leave a binned
+     * party out (BC-1141, 15 Dec 2026).
      */
     @Query(
         """
@@ -2600,6 +2608,7 @@ interface KhataDao {
         JOIN parties p ON p.id = b.partyId
         LEFT JOIN products pr ON pr.id = i.productId
         WHERE i.isDeleted = 0 AND b.isDeleted = 0
+          AND (b.partyId IS NULL OR b.partyId NOT IN (SELECT id FROM parties WHERE isDeleted = 1))
           AND b.billDate >= :from AND b.billDate <= :to
         ORDER BY b.billDate ASC, b.id ASC, i.id ASC
         """

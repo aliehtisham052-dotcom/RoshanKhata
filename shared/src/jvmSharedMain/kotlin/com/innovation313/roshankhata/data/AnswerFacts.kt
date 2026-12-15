@@ -1640,16 +1640,21 @@ object AnswerFacts {
             open = ScreenId.PLANS)
     }
 
-    /** Supplier bills not paid in full, what is owed to suppliers (Home's sum over them), and the next due. */
+    /**
+     * Supplier bills still owed, what is owed to suppliers (Home's sum over them), and the next due. A bill is still owed by the
+     * Bills screen's own rule ([BillOwed], BC-1142): not paid at once, and its supplier's balance below nought. `isPaidInFull` alone
+     * only says "paid at once", so a credit bill whose supplier was paid in full in the khata was counted unpaid (and due) for ever.
+     */
     private suspend fun bills(c: AnswerEnv, dao: KhataDao, parties: List<PartyWithBalance>): AnswerCard {
         val label = c.getString(W.supplier_bills)
-        val unpaid = dao.observeBills().first().filter { !it.isPaidInFull }.sortedBy { it.dueDate ?: Long.MAX_VALUE }
+        val unpaid = dao.observeBills().first().filter { BillOwed.stillOwed(it.isPaidInFull, it.supplierBalance) }
+            .sortedBy { it.dueDate ?: Long.MAX_VALUE }
         if (unpaid.isEmpty()) {
             return AnswerCard(Mood.GOOD, label = label, lines = listOf(c.getString(W.hudhud_bills_none)), open = ScreenId.BILLS)
         }
         val owed = PartyTotals.of(parties.filter { !it.isCustomer }.map { it.balance }).give
         val endOfToday = Hudhud.span(VoiceQuestion.Window.TODAY, c.now()).second
-        val due = unpaid.count { (it.dueDate ?: Long.MAX_VALUE) < endOfToday }
+        val due = unpaid.count { BillOwed.isDue(it.isPaidInFull, it.supplierBalance, it.dueDate, endOfToday) }
         return AnswerCard(if (due > 0) Mood.CARE else Mood.CALM, label = label, figure = n(unpaid.size),
             lines = listOfNotNull(
                 if (reports()) line(c, W.hudhud_l_owed_suppliers, AnswerBook.money(owed)) else null,

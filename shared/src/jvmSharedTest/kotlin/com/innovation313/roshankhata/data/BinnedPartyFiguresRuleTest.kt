@@ -233,4 +233,63 @@ class BinnedPartyFiguresRuleTest {
             assertTrue("$file sums cheques off the backup's whole table", !Regex("""allChequesForBackup\(\)[^\n]*\.(sumOf|count)\b""").containsMatchIn(src))
         }
     }
+
+    // ---- BC-1141 (15 Dec 2026, money): the supplier bills, the next sibling. Binning a supplier bins his khata entries, never his
+    // bills (softDeleteParties), so no race is needed: they stay live rows. The Bills screen, the cash-flow page, Purchase rates and
+    // Hudhud's bill cards left them out (observeBills, cashFlowBillsOnce and supplierRateLinesOnce join the live parties) while the
+    // purchase register (its lines and its total), the day book's bills paid in cash and the drawer's cash bills (and so the Z report's
+    // other cash out) still counted them: binned Nadeem's cash bill of 2,000.20 was cash out of the drawer, and his bill lines were in
+    // the register's total, while his khata payments were in neither. The clause is the NULL-safe one (BC-1042, BC-1051).
+
+    private val readsBills = Regex("""\b(FROM|JOIN) supplier_bills\b""")
+
+    /** The supplier-bill queries a figure, a screen's list or Hudhud reads: each must leave a binned supplier's bills out. */
+    private val billFigures = listOf(
+        "observeBills", "cashFlowBillsOnce", "supplierRateLinesOnce", "purchaseRegister", "cashBillsBetween", "billsAndStaffCashBetween"
+    )
+
+    /** Queries over supplier_bills that rightly count a binned supplier's bills, by reason. A new one goes in one list or the other. */
+    private val billExempt = mapOf(
+        // one bill's own row, or the bill just written
+        "getBill" to "own", "latestBillId" to "own",
+        // goods that came in: a binned supplier's goods are still on the shelf, in its batches and its expiry list, and still cost
+        // what was paid for them (M45, formula book D11); a company scheme's purchases are goods bought toward its target
+        "batchRowsOnce" to "stock", "findByBatch" to "stock", "expiringBatchesOnce" to "stock", "boughtPerProductUnit" to "stock",
+        "batchesOfProduct" to "stock", "purchasesOfProduct" to "stock", "datedPurchasesOfProduct" to "stock",
+        "purchaseRatesNewestFirst" to "stock", "lastPurchaseRate" to "stock", "profitPurchaseLinesBefore" to "stock",
+        "schemePurchased" to "stock", "schemeUnpricedLines" to "stock",
+        // the book's housekeeping: backup, sync, photos, which record owns a khata entry, change signals
+        "allBillsForBackup" to "book", "billUids" to "book", "supplierBillsWithPhoto" to "book", "entryOwner" to "book",
+        "observeBellSources" to "book", "observeBatchMoves" to "book"
+    )
+
+    @Test fun `every supplier bill figure leaves a binned supplier's bills out`() {
+        val q = queries(dao())
+        for (name in billFigures) {
+            val sql = q[name] ?: error("no @Query for $name")
+            assertTrue("$name reads supplier_bills", readsBills.containsMatchIn(sql))
+            assertTrue("$name must ask the supplier's bin flag: $sql", binClause.containsMatchIn(sql) || ticketBin.containsMatchIn(sql))
+            // A NOT IN clause is always the NULL-safe one (BC-1042); a join on the live parties is the screens' own form.
+            assertEquals("$name: every bin clause keeps partyId NULL in: $sql", anyBinNotIn.findAll(sql).count(), ticketBin.findAll(sql).count())
+        }
+        // The drawer, the day book and the register: the NULL-safe form itself (they read the bills, not the parties).
+        for (name in listOf("cashBillsBetween", "billsAndStaffCashBetween", "purchaseRegister")) {
+            assertTrue("$name carries the NULL-safe clause", ticketBin.containsMatchIn(q.getValue(name)))
+        }
+    }
+
+    @Test fun `a query over supplier_bills asks the bin flag or is named with its reason`() {
+        val q = queries(dao())
+        val unnamed = q.filter { (name, sql) ->
+            readsBills.containsMatchIn(sql) && Regex("""^\s*(SELECT|WITH)\b""", RegexOption.IGNORE_CASE).containsMatchIn(sql) &&
+                !binClause.containsMatchIn(sql) && !ticketBin.containsMatchIn(sql) && name !in billExempt
+        }.keys
+        assertEquals("queries over supplier_bills that neither ask the bin flag nor are named in the exemptions", emptySet<String>(), unnamed)
+        assertEquals(emptySet<String>(), billFigures.toSet() intersect billExempt.keys)
+        assertEquals("exemptions with no such query", emptySet<String>(), billExempt.keys - q.keys)
+        // Goods that came in keep a binned supplier's goods: a stock exemption never asks the flag.
+        for ((name, why) in billExempt) if (why == "stock") {
+            assertTrue("$name: goods that came in are not taken back by the bin (M45)", !binClause.containsMatchIn(q.getValue(name)))
+        }
+    }
 }
