@@ -712,9 +712,44 @@ object Hudhud {
         // a friend's calling, an "in detail" behind — set aside before the kind is decided and before any reader, so "haha gave Kamran 500"
         // is "gave Kamran 500" and "shukriya, aaj ka kharcha" today's expenses. The reply plan still reads them in the sentence as said.
         val quiet = HudhudQuiet.core(VoiceEntry.withoutApology(heard), names + goods + staff)
-        val (ask, kd) = gatedCore(quiet.text, names, topics, language, goods, before, staff)
+        val (ask, kd) = gatedCore(meaningHead(quiet.text, names + goods + staff), names, topics, language, goods, before, staff)
         return detailed(quiet, ask) to kd
     }
+
+    /**
+     * BC-974 (16 Dec 2026, engine batch E): an English "what is X" whose X is a business term and nothing else — "what is udhaar", "what is
+     * profit", "what is a ledger", "what's an invoice" — asks what the word means: it is given to the kind gate as the gate's own meaning
+     * head ("what is the meaning of X", [HudhudKind]), so it is read as a meaning, never the book's figure ("what is a ledger" answered the
+     * book's status, "what is udhaar" the money to collect). With "the", "my", a span, a figure or a name of the book it is the book's
+     * question as before ("what is the profit", "what is my balance", "what is Kamran's balance"). Without an article X must be a word of
+     * the ledger, a figure or a term of trade; after "a"/"an", one or two words that name nobody of the book.
+     */
+    private fun meaningHead(said: String, book: List<Name>): String {
+        val ws = words(said)
+        if (ws.size !in 3..5 || ws[0] != "what" || ws[1] !in WHAT_IS_BE || ws.any { w -> w.any { it.isDigit() } }) return said
+        val rest = ws.drop(2)
+        val article = rest.first() in EN_ARTICLES
+        val subj = if (article) rest.drop(1) else rest
+        if (subj.isEmpty() || subj.size > (if (article) 2 else 1)) return said
+        if (subj.any { w -> w.length < 3 || w in NOT_A_TERM || VoiceQuestion.spanWordsIn(w).isNotEmpty() || bookWord(w, book) }) return said
+        if (!article && subj.single() !in BUSINESS_TERMS) return said
+        return "what is the meaning of " + subj.joinToString(" ")
+    }
+
+    private val WHAT_IS_BE by lazy { setOf("is", "s", "are") }
+    private val EN_ARTICLES by lazy { setOf("a", "an") }
+    /** Words after "what is" that make it the book's question, or no term at all (BC-974). */
+    private val NOT_A_TERM by lazy { setOf("my", "your", "his", "her", "our", "their", "the", "this", "that", "these", "those", "it", "its",
+        "there", "here", "today", "total", "time", "date", "day", "name", "new", "next", "left", "wrong", "happening", "up", "going", "mine",
+        "yours", "due", "pending", "remaining", "owed", "status", "latest", "last", "first", "current", "now", "hudhud") }
+    /** The ledger's, the figures' and trade's own terms a shopkeeper may ask the meaning of (BC-974). */
+    private val BUSINESS_TERMS by lazy { listOf("khata", "khaata", "hisaab", "hisab", "balance", "udhaar", "udhar", "baqaya", "qarz", "ledger",
+        "cashbook", "invoice", "invoices", "bill", "cheque", "check", "receipt", "stock", "inventory", "profit", "loss", "margin", "markup",
+        "sale", "sales", "expense", "expenses", "revenue", "turnover", "credit", "debit", "debt", "dues", "receivable", "receivables",
+        "payable", "payables", "discount", "interest", "capital", "asset", "assets", "liability", "liabilities", "overdraft", "zakat", "gst",
+        "vat", "tax", "commission", "wholesale", "retail", "breakeven", "depreciation", "dividend", "wasooli", "kharcha", "munafa", "bikri",
+        "entry", "entries", "statement", "cash", "drawer", "galla", "advance", "installment", "instalment", "deposit", "refund", "return",
+        "returns", "voucher", "challan").map { norm(it) }.toSet() }
 
     /**
      * An account asked "in detail" (the phrase set aside by [HudhudQuiet]): "Kamran Ali ka balance tafseel se" is his account's details,
@@ -750,7 +785,8 @@ object Hudhud {
      */
     fun kindOf(heard: String, names: List<Name>, goods: List<Name> = emptyList(), staff: List<Name> = emptyList()): HudhudKind.KindDecision? {
         if (tooLong(heard)) return null
-        return HudhudKind.decide(HudhudQuiet.core(VoiceEntry.withoutApology(heard), names + goods + staff).text, names, goods, staff)
+        return HudhudKind.decide(meaningHead(HudhudQuiet.core(VoiceEntry.withoutApology(heard), names + goods + staff).text, names + goods + staff),
+            names, goods, staff)
     }
 
     /**
@@ -930,7 +966,7 @@ object Hudhud {
         if (mistakeReported(clean, n)) return Ask.About(AboutTopic.ENTRY_CHANGE)
         val made = readsInOrder(heard, clean, names, n, g, st, topics, language, goods, before, staff).let { paidByNamed(clean, it, n) ?: it }
             .let { futureNotPast(clean, it, n) }.let { daysAhead(clean, it, topics) }.let { safeDraft(clean, it, n, g, language, st) }
-            .let { wishGiveAsked(clean, it, n) }.let { twoWayAsked(clean, it, n, g, language) }
+            .let { giveDoAsked(clean, it, n, g, language) }.let { wishGiveAsked(clean, it, n) }.let { twoWayAsked(clean, it, n, g, language) }
         return makerOnlyBySaying(clean, made) { byRules(heard, names, topics, language, goods, before, staff) }
     }
 
@@ -3112,6 +3148,37 @@ object Hudhud {
             rest.all { w -> w.any { it.isDigit() } || !HudhudSense.knowsWord(w) }
         if (!unknownName && !nameAndAmountOnly(rest.joinToString(" "), n)) return read
         return Ask.DidYouMean(listOf(e.copy(isGiven = true), e.copy(isGiven = false)), Unsure.SIDE)
+    }
+
+    /**
+     * BC-1282 (16 Dec 2026, engine batch E, money): the Roman "de do" (and "de dijiye", "دے دو", "दे दो") ending a sentence that is only a man
+     * of the book (or one or two words no reader knows) and an amount — "Kamran 500 de do", "Tahir 700 de do" — says no side ("let him give
+     * 500" or "give him 500"), as BC-1220's "Kamran 500 dein" does not. It opened his account and the 500 the owner said was lost: [orderDo]
+     * takes the "do" for the order's helper. Asked, each way a tap. With ko/se/ne or "maine" ("Kamran ko 500 de do") it is not touched.
+     */
+    private fun giveDoAsked(clean: String, read: Ask, n: List<Name>, g: List<Name>, language: String?): Ask {
+        if (read is Ask.DidYouMean || read is Ask.Entry || read is Ask.Entries) return read
+        val said = words(clean)
+        val tail = GIVE_DO_TAILS.firstOrNull { t -> said.size > t.size + 1 && said.takeLast(t.size) == t } ?: return read
+        val rest = said.dropLast(tail.size)
+        if (rest.any { it in CASE_MARKS || it in SHOP_SELF_DOERS }) return read
+        val restJoined = rest.joinToString(" ")
+        val unknownName = rest.count { w -> w.none { it.isDigit() } } in 1..2 && rest.count { w -> w.any { it.isDigit() } } == 1 &&
+            rest.all { w -> w.any { it.isDigit() } || (HudhudMind.meaningOf(w).isEmpty() && w !in QUIET_SET && w !in VOCATIVE_SET && w !in STOP_SET) }
+        if (!unknownName && !nameAndAmountOnly(restJoined, n)) return read
+        val amount = VoiceEntry.parse(VoiceQuestion.withoutDate(restJoined) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language)
+            .amount ?: return read
+        if (amount <= 0.0) return read
+        val nameWords = VoiceEntry.nameWords(restJoined, n.map { it.name })
+        val ids = partiesOf(n, nameWords, restJoined)
+        val day = entryDayOf(restJoined, n, g)
+        return Ask.DidYouMean(listOf(Ask.Entry(amount, true, ids, nameWords, day), Ask.Entry(amount, false, ids, nameWords, day)), Unsure.SIDE)
+    }
+
+    /** "De do" and its polite forms, as words ([giveDoAsked]). */
+    private val GIVE_DO_TAILS: List<List<String>> by lazy {
+        listOf("de do", "de dijiye", "de dijie", "de dijye", "de den", "de dein", "de dain", "de dena", "dede", "de doo", "دے دو", "دے دیں",
+            "دے دیجیے", "دے دیجئے", "دیدو", "दे दो", "दे दें", "दे दीजिए", "दे दीजिये", "देदो").map { words(it) }
     }
 
     /** The polite or plural "give" of an order or a wish, every script and spelling ([wishGiveAsked]); never "دو"/"दो" ("two"). */
@@ -6064,6 +6131,24 @@ object Hudhud {
 
     private val KAM_ARABIC by lazy { norm("كم") }
 
+    /**
+     * BC-1280 (16 Dec 2026, engine batch E): the shop's own past giving said with no figure, no word of money and nothing but goods besides —
+     * "میں نے بوریاں دیں" (I gave the sacks), "maine boriyan di", "मैंने किताबें दीं". The feminine plural "دیں" is also the polite "give"
+     * (BC-1220); the sense learnt "میں نے ... دیں" from "mujhe dene hain"-like rows and showed the shop's payables (0.93).
+     */
+    private fun goodsGivenSaid(heard: String): Boolean {
+        val said = words(heard)
+        if (said.any { w -> w.any { it.isDigit() } } || VoiceQuestion.moneyWordSaid(heard) || saysMoney(heard)) return false
+        if (said.any { it in CASE_MARKS && it !in DOER_NE }) return false
+        val doer = said.any { it in SHOP_SELF_DOERS } || said.zipWithNext().any { (a, b) -> a in SHOP_SELF && b in DOER_NE }
+        return doer && said.any { it in PAST_GAVE } && !VoiceQuestion.promiseOnly(heard) && '?' !in heard && '\u061F' !in heard
+    }
+
+    private val DOER_NE by lazy { listOf("ne", "نے", "ने").map { norm(it) }.toSet() }
+    private val SHOP_SELF by lazy { listOf("main", "mein", "maine", "hum", "ham", "میں", "ہم", "मैं", "मैंने", "हम").map { norm(it) }.toSet() }
+    private val PAST_GAVE by lazy { listOf("diye", "diya", "di", "dien", "dein", "dain", "diyen", "دیں", "دیے", "دیئے", "دی", "دیا", "दिए", "दिये",
+        "दी", "दीं", "दिया").map { norm(it) }.toSet() }
+
     /** The sense's counts of the book's people and products (BC-1347). */
     private val COUNT_LABELS by lazy { setOf("count_customers", "count_products") }
 
@@ -6109,6 +6194,7 @@ object Hudhud {
      * - BC-1344: who owes the most read from a superlative, dues and which customer ([VoiceQuestion.duesMostAsked]) stands.
      * - BC-1345: adding and taking away ([arithmeticSaid]) is no money figure.
      * - BC-1348: a list of a party group, or a help page, is no money figure for a sentence with no word of money or debt.
+     * - BC-1280: goods the shop gave, said in the past with no amount, person or money word ([goodsGivenSaid]), is no money figure.
      */
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
         if (VoiceQuestion.benefitOf(heard) != null && (ruled == Ask.Unknown || label in MONEY_FIGURE_LABELS)) return true
@@ -6118,6 +6204,11 @@ object Hudhud {
         // word of money or debt (as BC-1150's moneyNotStock keeps the shelf from a money question).
         if (label in MONEY_FIGURE_LABELS && !VoiceQuestion.moneyWordSaid(heard) && !saysMoney(heard) &&
             (VoiceQuestion.partyListOf(heard) != null || ruled is Ask.Help)) return true
+        // BC-1281: a prophet asked by name is never turned into talk ("who are you") by the sense.
+        if (ruled is Ask.OffTopic && HudhudStory.prophetAsked(heard) != null) return true
+        // BC-1280: goods the shop gave, said in the past with no amount, no person and no word of money ("میں نے بوریاں دیں"), are never the
+        // shop's payables (or any money figure) by the sense alone.
+        if (label in MONEY_FIGURE_LABELS && namedBy(ruled).isEmpty() && goodsGivenSaid(heard)) return true
         // BC-1345: adding and taking away is arithmetic: no money figure of the sense either.
         if (arithmeticSaid(words(heard).joinToString(" ")) && label in MONEY_FIGURE_LABELS) return true
         // BC-1344: who owes the most, read from a superlative, a noun of dues and which customer, is never the to-get total or a ranking.
@@ -6595,6 +6686,9 @@ object Hudhud {
         // old is the app" holds a "how"). "Ali ki kahani" and "Roshan ka khata kab bana" are never read here: a word of the book
         // or of somebody's name is never a history's.
         HudhudStory.read(heard, language) { w -> knownName(w, names) || knownName(w, goods) }?.let { return Ask.About(storyTopic(it)) }
+        // Who a prophet (peace be upon them) was, asked by name (16 Dec 2026, BC-1281, D15-21): no religious fact of his own and never "who
+        // are you". Until the answer's own card (scholars and books, Sulaiman's story chip) is wired, the polite "only the shop's book".
+        if (HudhudStory.prophetAsked(heard) != null) return Ask.OffTopic(OffTopicWhy.GENERAL)
         // Past talks asked for (17 Nov 2026, L019): he shows none, and says so, where the day's activity was told before.
         if (pastTalk(joined) && said.none { knownName(it, names) || knownName(it, goods) }) return Ask.NoHistory
         // "Why" about a figure of the book (16 Nov 2026, audit T8): "is mahine sale kam kyun hui", "profit kyun gira". A strict reader

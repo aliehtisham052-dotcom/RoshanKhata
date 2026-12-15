@@ -254,6 +254,52 @@ object HudhudStory {
         "این آن از به در که را است بود شد شده می", "جو جي جا کي ۾ تي مان آهي آهن هو هئي ۽ ٿيو ٿي ٿيا"
     )
 
+    /** The prophets (peace be upon them) named in the Quran, as a shopkeeper may say them, in the app's scripts (BC-1281). Not Muhammad ﷺ:
+     * his risalat is [HudhudFaith]'s own card. Each is read only beside an honour ([HONOR]) and a "who". */
+    private val PROPHETS = StrictWords(
+        "adam aadam nuh nooh noah ibrahim ibraheem ebrahim abraham ismail ismaeel ismael ishmael ishaq ishaaq isaac yaqub yaqoob yakub " +
+            "jacob yusuf yousuf yousaf yoosuf joseph musa moosa moses haroon harun haroun aaron dawood dawud daud david yunus " +
+            "younus younis jonah ayyub ayub ayoub zakariya zakariyya zakaria zakriya yahya yahiya isa eesa esa jesus idrees idris enoch " +
+            "salih saleh shuaib shoaib shuayb lut loot ilyas elias elijah alyasa elisha zulkifl hud hood",
+        "آدم نوح ابراہیم ابراهیم إبراهيم ابراهيم اسماعیل إسماعيل اسحاق إسحاق یعقوب يعقوب یوسف يوسف موسی موسى ہارون هارون داؤد داود یونس يونس " +
+            "ایوب أيوب ايوب زکریا زكريا یحیی يحيى عیسی عيسى ادریس إدريس صالح شعیب شعيب لوط الیاس إلياس الياس الیسع اليسع ذوالکفل ہود هود",
+        "आदम नूह इब्राहिम इब्राहीम इस्माइल इस्माईल इसहाक याकूब यूसुफ मूसा हारून दाऊद यूनुस अय्यूब ज़करिया जकरिया यह्या यहया ईसा इदरीस सालेह शुऐब लूत इलियास हूद",
+        "আদম নূহ ইব্রাহিম ইবরাহিম ইসমাইল ইসহাক ইয়াকুব ইউসুফ মূসা মুসা হারুন দাউদ ইউনুস আইয়ুব যাকারিয়া জাকারিয়া ইয়াহিয়া ঈসা ইদরিস সালেহ শোয়াইব লূত ইলিয়াস হুদ"
+    )
+
+    /** "Who", "who was": a person asked about (BC-1281). */
+    private val WHO_WAS = StrictWords("kaun kon koun kaon who siapa", "کون کیست ڪير من", "कौन", "কে কারা ছিলেন", "بود بودند")
+
+    /** "Was", "were" as they are typed in Roman Urdu ("kon thay"), beside [GLUE]'s "tha", "the", "thi" (BC-1281). */
+    private val WAS_ROMAN = StrictWords("thay thai thy thae thhe hn hy")
+
+    /** What a prophet's question names ([prophetAsked]). */
+    enum class Prophet { ANY, SULAIMAN }
+
+    /**
+     * BC-1281 (16 Dec 2026, engine batch E, D15-21): who a prophet (peace be upon them) was, asked by his name with an honour and a "who" and
+     * nothing else — "Hazrat Yusuf kaun the", "حضرت موسیٰ کون تھے", "हज़रत यूसुफ़ कौन थे", "who was Prophet Yunus". Hudhud is a business
+     * assistant and gives no religious facts of his own. It was read as "who are you" (the sense, 0.95). With a word of a story it is the
+     * story ([read], BC-1202); with a word of the shop's book it is never this; a name of the book with the honour is still the prophet.
+     */
+    fun prophetAsked(heard: String): Prophet? {
+        val said = VoiceQuestion.normalise(heard).split(' ').filter { it.isNotEmpty() }
+        if (said.isEmpty() || said.size > 12) return null
+        var honor = false; var prophet = false; var sulaiman = false; var who = false
+        for (w in said) {
+            if (StrictWords.BOOK.has(w) || STORY.has(w) || AUTOBIO.has(w)) return null
+            var ok = false
+            if (HONOR.has(w)) { honor = true; ok = true }
+            if (SULAIMAN.has(w)) { sulaiman = true; prophet = true; ok = true }
+            if (PROPHETS.has(w)) { prophet = true; ok = true }
+            if (WHO_WAS.has(w)) { who = true; ok = true }
+            if (ASK.has(w) || GLUE.has(w) || WAS_ROMAN.has(w)) ok = true
+            if (!ok) return null
+        }
+        if (!honor || !prophet || !who) return null
+        return if (sulaiman) Prophet.SULAIMAN else Prophet.ANY
+    }
+
     /**
      * What [heard] asks about the app's history or Hudhud's own story, or null — nothing here is guessed. [language]: the app's
      * language tag; Persian's "تو" and "کی" count only in a Persian app. [known]: whether a word is, in this book, somebody's
