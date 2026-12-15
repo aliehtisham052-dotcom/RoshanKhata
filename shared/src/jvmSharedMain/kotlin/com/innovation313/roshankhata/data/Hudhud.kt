@@ -6020,7 +6020,7 @@ object Hudhud {
             Ground.NONE -> {
                 // BC-1200 (15 Dec 2026): no word of the sentence is a word of any language Hudhud knows ("blorp wiggle zonk", "क्ष ज्ञ ठठठ"):
                 // not understood, never the drawer's figure the sense makes of letters alone.
-                if (ruled == Ask.Unknown && noWordKnown(heard)) return ruled
+                if (ruled == Ask.Unknown && top.label == "drawer" && noWordKnown(heard)) return ruled
                 // BC-1260 (15 Dec 2026): the rules read nothing, the sentence says no side, and the sense alone gives a money side.
                 if (ruled == Ask.Unknown && top.label in SENSE_SIDES && p >= SENSE_MAYBE && sideFreeSaid(heard)) {
                     return sideFreeReading(heard, guesses, names, topics, language, goods, ruled)
@@ -6070,8 +6070,34 @@ object Hudhud {
      * a payment, pending, an account, a customer, a supplier or a promise. "Naqad ka total batao" is one; "total udhaar", "kitna baqi hai",
      * "customers ka hisaab", "payment kitni hai" are not (the sense keeps the side it reads there).
      */
-    private fun sideFreeSaid(heard: String): Boolean =
-        VoiceQuestion.sideFree(heard) && words(heard).none { w -> HudhudMind.meaningOf(w).any { it in OWING_CONCEPTS } }
+    private fun sideFreeSaid(heard: String): Boolean {
+        if (!VoiceQuestion.sideFree(heard) || words(heard).any { w -> HudhudMind.meaningOf(w).any { it in OWING_CONCEPTS } }) return false
+        // Only the shape of the class: money or cash, a total, a word that asks, and the little words between ("Naqad ka total batao",
+        // "paison ka total batao", "cash ka total kitna hai", "नकद का टोटल बताओ"). Measured 15 Dec 2026: the sense alone reads words it
+        // learnt as a side right ("receivable", "qarzdar", "pengutang", "مدیون"), so no list of what is NOT said can be narrow enough.
+        val said = words(heard)
+        return said.any { it in CASH_WORDS } && said.all { it in CASH_WORDS || it in TOTAL_WORDS || it in ASK_LITTLE }
+    }
+
+    /** Cash or money as itself ([sideFreeSaid], BC-1260). */
+    private val CASH_WORDS: Set<String> by lazy {
+        listOf("naqad", "naqd", "naqdi", "nakad", "nakd", "nakdi", "cash", "paisa", "paise", "paison", "paisay", "pese", "raqam", "rakam",
+            "rupay", "rupaye", "rupees", "money", "نقد", "نقدی", "کیش", "پیسے", "پیسہ", "پیسوں", "رقم", "روپے", "नकद", "नक़द", "नकदी", "कैश",
+            "पैसे", "पैसा", "पैसों", "रकम", "रक़म", "रुपये", "रुपए").map { norm(it) }.toSet()
+    }
+
+    /** A total or a sum ([sideFreeSaid]). */
+    private val TOTAL_WORDS: Set<String> by lazy {
+        listOf("total", "totl", "kul", "sum", "majmui", "majmooi", "ٹوٹل", "کل", "مجموعی", "टोटल", "कुल").map { norm(it) }.toSet()
+    }
+
+    /** The words that ask and the little words between ([sideFreeSaid]): no side, nobody, no span. */
+    private val ASK_LITTLE: Set<String> by lazy {
+        listOf("batao", "btao", "bataen", "batain", "bataiye", "bataye", "bata", "dikhao", "kitna", "kitni", "kitne", "kya", "hai", "hain",
+            "ka", "ki", "ke", "zara", "plz", "please", "how", "much", "what", "is", "the", "of", "tell", "me", "show",
+            "بتاؤ", "بتائیں", "بتائیے", "بتا", "دکھاؤ", "کتنا", "کتنی", "کتنے", "کیا", "ہے", "ہیں", "کا", "کی", "کے", "ذرا",
+            "बताओ", "बताएं", "बताइए", "बता", "दिखाओ", "कितना", "कितनी", "कितने", "क्या", "है", "हैं", "का", "की", "के", "ज़रा", "जरा").map { norm(it) }.toSet()
+    }
 
     /**
      * BC-1260 (15 Dec 2026, CHECKPOINT W2-3; owner_1000:108's class): a request that names no side, no debt and nobody, which the rules
