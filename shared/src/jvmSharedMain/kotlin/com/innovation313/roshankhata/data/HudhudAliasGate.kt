@@ -26,6 +26,8 @@ object HudhudAliasGate {
         // BC-1061: a word of the language is never read as a man at all ([HudhudAlias.resolve] refuses it at every use), so the rows
         // could not show its harm any more; the gate says its no outright, with the word as the example.
         if (AliasBook.plainWords(norm)) return Verdict(false, 0, 1, norm)
+        // D15-08: a crop word is never a customer's alias.
+        if (kind == AliasKind.PARTY && AliasBook.cropWords(norm)) return Verdict(false, 0, 1, norm)
         val target = if (kind == AliasKind.PARTY) HudhudGolden.SPARE_PARTY else HudhudGolden.SPARE_GOODS
         val alias = Alias(1L, kind, target.id, norm, norm, target.name, 0L, 0L, 0L, true)
         val aliases = listOf(alias)

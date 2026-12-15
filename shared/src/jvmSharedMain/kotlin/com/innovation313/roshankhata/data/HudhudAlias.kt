@@ -117,6 +117,34 @@ object AliasBook {
     }
 
     /**
+     * D15-08 (the owner, 15 Dec 2026): a crop or the field ("fasal", "gandum", "کپاس", "धान") is never a customer's alias. A farmer is
+     * called by his crop in passing ("fasal achi hui to 6000 de dega"), so the word would put him into every sentence about the crop.
+     * Refused for a customer or supplier ([AliasKind.PARTY]) when the words beside his own name are crop words and the language's
+     * own words only ("fasal", "kapas wala", "گندم والا"); a phrase with a word of its own ("kapas wala Bashir" of Bashir Ahmad is
+     * his own name) is read as before. Asked where [plainWords] is: when a word is kept, confirmed again, offered and used.
+     */
+    fun cropWords(norm: String, own: Hudhud.Name? = null): Boolean {
+        val all = norm.split(' ').filter { it.isNotEmpty() }
+        val ws = if (own == null) all else all.filter { !Hudhud.wholeWordOf(it, listOf(own)) }
+        if (ws.none { it in CROPS }) return false
+        return ws.all { it in CROPS || Hudhud.ordinaryWordOf(it) || it in HudhudAlias.CALLED_BY || it in PLAIN_TOO || it in NEVER }
+    }
+
+    /** The trade's crop words (D15-08), Roman Urdu, Urdu and Hindi script and English. */
+    private val CROPS: Set<String> by lazy {
+        wordSet(listOf(
+            "fasal", "fasl", "fasle", "faslen", "faslon", "fasalen", "crop", "crops", "harvest", "kheti", "khet", "khait", "gandum", "kanak",
+            "wheat", "chawal", "chaawal", "dhan", "dhaan", "munji", "monji", "rice", "paddy", "makai", "makki", "maize", "corn", "kapas",
+            "phutti", "cotton", "ganna", "ganne", "kamad", "sugarcane", "sarson", "mustard", "chana", "chane", "bajra", "jowar", "aloo",
+            "alu", "potato", "sabzi", "sabziyan", "chara", "bhoosa", "bhusa", "toori", "moong", "mash", "masoor",
+            "فصل", "فصلیں", "فصلوں", "کھیتی", "کھیت", "گندم", "کنک", "چاول", "دھان", "مونجی", "مکئی", "کپاس", "پھٹی", "گنا", "گنے",
+            "کماد", "سرسوں", "چنا", "چنے", "باجرہ", "جوار", "آلو", "سبزی", "سبزیاں", "چارہ", "بھوسہ", "توڑی", "مونگ", "ماش", "مسور",
+            "फसल", "फ़सल", "फसलें", "फ़सलें", "खेती", "खेत", "गेहूं", "गेहूँ", "चावल", "धान", "मक्का", "मक्की", "कपास", "गन्ना", "गन्ने",
+            "सरसों", "चना", "चने", "बाजरा", "ज्वार", "आलू", "सब्ज़ी", "सब्जी", "चारा", "भूसा", "मूंग", "मसूर"
+        ))
+    }
+
+    /**
      * BC-1063 (C3): a word of ANOTHER row's name inside the alias ("tahir bhai" kept for Kamran, "rashid" for Kamran while two Rashids
      * are in the book). A word the target's own name holds is his to be called by ("saleem" for Saleem Raza: the choice among the
      * Saleems, [HudhudAlias.Mode.CHOSEN]); a word only other rows hold would name them, and the alias could never be used.
@@ -252,6 +280,8 @@ object AliasBook {
         if ((names + goods + staff).any { normalise(it.name) == norm }) return list to Result.BookName
         // BC-1061: the language's own words, a word that points, a way of paying, a day, a number or a measure — never a shop word.
         if (plainWords(norm, target)) return list to Result.OrdinaryWord
+        // D15-08: a crop word is never a customer's.
+        if (kind == AliasKind.PARTY && cropWords(norm, target)) return list to Result.OrdinaryWord
         // BC-1063: a word of another row's name would name that row.
         if (namesAnother(norm, target, names + goods + staff)) return list to Result.BookName
         // BC-1061: the word alone, in a book with nobody in it, must read as a name nobody holds (the row's own name words are his).
@@ -283,6 +313,7 @@ object AliasBook {
         if ((names + goods + staff).any { normalise(it.name) == old.said }) return list to Result.BookName
         // BC-1061, BC-1062: a word kept by an older build or brought back by a file is held to today's rules before it speaks again.
         if (plainWords(old.said, target)) return list to Result.OrdinaryWord
+        if (old.kind == AliasKind.PARTY && cropWords(old.said, target)) return list to Result.OrdinaryWord
         if (namesAnother(old.said, target, names + goods + staff)) return list to Result.BookName
         framesSay(old.said, target, old.kind)?.let { return list to it }
         val again = old.copy(targetName = target.name, confirmedAt = now, lastUsedAt = now, confirmed = true)
@@ -662,6 +693,7 @@ object HudhudAlias {
         val target = own.firstOrNull { it.id == a.targetId } ?: return null
         // BC-1061: a word that could never be kept today (a list from a file, an older build) names nobody.
         if (AliasBook.plainWords(a.said, target)) return null
+        if (a.kind == AliasKind.PARTY && AliasBook.cropWords(a.said, target)) return null
         if (AliasBook.normalise(target.name) != AliasBook.normalise(a.targetName)) return null
         val canon = AliasBook.normalise(target.name).split(' ').filter { it.isNotEmpty() }
         if (canon.isEmpty() || canon.any { w -> w.any { it.isDigit() } }) return null
@@ -858,6 +890,7 @@ object HudhudAlias {
         if (w.isEmpty() || w.size > AliasBook.MAX_WORDS || said.length > AliasBook.MAX_CHARS || said.any { it.isDigit() }) return null
         if ((names + goods + staff).any { AliasBook.normalise(it.name) == said }) return null
         if (AliasBook.plainWords(said, target)) return null
+        if (AliasBook.cropWords(said, target)) return null
         if (AliasBook.namesAnother(said, target, names + goods + staff)) return null
         if (kept.any { it.said == said }) return null
         if (kept.size >= AliasBook.MAX_ALIASES) return null

@@ -4793,7 +4793,12 @@ object Hudhud {
      * denge") is the shop's figure where the other readers found nothing or only the privacy page (23 Nov 2026, BC-240: the rules took
      * "bazaar mein mera kitna paisa hai" for the privacy page and only the app's one shuffle of the sense set it right).
      */
-    private fun sideShaped(heard: String, ruled: Ask): Ask {
+    private fun sideShaped(heard: String, said: Ask): Ask {
+        // A low stock the rules read by sound alone in a sentence that says money (15 Dec 2026, BC-1150): "how much money is stuck outside"
+        // ("stuck" is one letter from "stock") is no reading — the money question goes on as if the rules had found nothing, so the side
+        // read here or the sense's money meaning answers it, never the shelf. Only kept a low stock when a word of goods, stock, low or
+        // left is said as itself.
+        val ruled = if (said == Ask.Status(StatusOf.LOW_STOCK) && moneyNotStock(heard)) Ask.Unknown else said
         // A supplier's money asked outright (25 Nov 2026, BC-240): where the rules found a count of suppliers, a help page or nothing.
         val paying = ruled == Ask.Unknown || ruled == Ask.About(AboutTopic.PRIVACY) || ruled == Ask.Count(Thing.SUPPLIERS) ||
             (ruled is Ask.Help && !asksTheWay(heard))
@@ -4803,6 +4808,12 @@ object Hudhud {
         val k = VoiceQuestion.classify(heard) ?: return ruled
         return if (k == VoiceQuestion.Kind.TO_GET || k == VoiceQuestion.Kind.TO_GIVE) Ask.Figure(k) else ruled
     }
+
+    /** A word of money said as itself ([saysMoney]) and no word of goods, stock, low or left (BC-1150): the shelf is not asked. */
+    private fun moneyNotStock(heard: String): Boolean =
+        saysMoney(heard) && words(heard).none { w -> HudhudMind.meaningOf(w).any { it in SHELF_CONCEPTS } }
+
+    private val SHELF_CONCEPTS by lazy { setOf(HudhudMind.C.STOCK, HudhudMind.C.GOODS, HudhudMind.C.LOW, HudhudMind.C.LEFT) }
 
     /**
      * A day or a month named outright (16 Nov 2026, audit T31): the sale, the profit, the money in, the day's dealings or a
@@ -5194,7 +5205,8 @@ object Hudhud {
      * answer 2 MB at a time, running the query again for each).
      */
     private fun longOk(a: Ask): Boolean =
-        a is Ask.Period || a is Ask.Moved || a is Ask.TopGoods || a is Ask.Took || a is Ask.Trend || (a is Ask.Goods && (a.facet == GoodsFacet.SOLD || a.facet == GoodsFacet.BUYERS)) ||
+        // The cashbook too (15 Dec 2026, the owner's D15-06): over a long span its card adds up the money in, out and net, lists no rows.
+        a is Ask.Cashbook || a is Ask.Period || a is Ask.Moved || a is Ask.TopGoods || a is Ask.Took || a is Ask.Trend || (a is Ask.Goods && (a.facet == GoodsFacet.SOLD || a.facet == GoodsFacet.BUYERS)) ||
             (a is Ask.Figure && spanMatters(a)) // the sales and profit figures: Period, over any span
 
     /** What a count counts over a span of days; the people, the products and the staff are the same over any span. */
@@ -5661,6 +5673,8 @@ object Hudhud {
             guesses.firstOrNull { it.label !in COURTESY } ?: return ruled
         } else first
         if (labelOf(ruled) == top.label) return ruled
+        // A money question is never the shelf by the sense either (BC-1150): the low stock only with a word of goods or stock said.
+        if (top.label == "low_stock" && moneyNotStock(heard)) return ruled
         // The shop's own "I will pay Ali" (Marhala 1, BC-323): the sense, which learnt "will pay" as the customer's promised day, may not
         // turn the shop's payment into the day the customer pays it.
         if ((top.label == "party_when_pays" || top.label == "likely_payers") && VoiceQuestion.shopWillPay(heard)) return ruled
@@ -6198,7 +6212,7 @@ object Hudhud {
                     if (named.isEmpty()) Ask.NeedName(null) else Ask.Parties(named)
                 } else {
                     val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
-                    val side = sindhiToMe(heard, entry.isGiven)
+                    val side = sindhiToMe(heard, entry.isGiven) ?: possessiveReturn(heard, names)
                     val ids = partiesOf(names, nameWords, heard)
                     val day = entryDayOf(heard, names, goods)
                     twoEntries(heard, names, goods, language)
@@ -8794,6 +8808,41 @@ object Hudhud {
 
     private val SINDHI_TO_ME by lazy { Regex("(^|\\s)\u0645\u0648\u0646\\s?\u06A9\u064A(\\s|$)") }
 
+    /**
+     * A man's return or recovery said as a bare noun after his "ki" (15 Dec 2026, BC-1134): "\u06A9\u0627\u0645\u0631\u0627\u0646 \u06A9\u06CC 500 \u06A9\u06CC \u0648\u0627\u067E\u0633\u06CC", "Kamran ki 500
+     * ki wapsi", "\u0915\u093E\u092E\u0930\u093E\u0928 \u0915\u0940 500 \u0915\u0940 \u0935\u093E\u092A\u0938\u0940", "\u06A9\u0627\u0645\u0631\u0627\u0646 \u06A9\u06CC 500 \u06A9\u06CC \u0648\u0635\u0648\u0644\u06CC" \u2014 the goods he brought back or the money taken from him: I got.
+     * No word of the sentence says a side ([VoiceEntry.parse] reads none), so the learnt sense's label chose it, and the label is
+     * script-bound: the Roman and Hindi sentences read "got", the Urdu-script one "gave". Only a sentence of nothing else \u2014 the man's
+     * name, "ki/ka/ke", the figure, a return or recovery noun, "rupay", "hui/hai" \u2014 is read so; a doer or a receiver said ("ne",
+     * "ko", "se") or any other word leaves the reading as it was (the earlier try that put the nouns in VoiceEntry.GOT flipped
+     * "Kamran ne 500 ki wapsi ki" and "Kamran ko 500 wapsi kiye"). A noun that can run either way ("adaigi", "kharidari") is not here.
+     */
+    private fun possessiveReturn(heard: String, names: List<Name>): Boolean? {
+        val w = words(heard)
+        if (w.none { it in RETURN_NOUN_SET } || w.none { it in POSSESSIVE_SET }) return null
+        var man = false
+        var figure = false
+        for (x in w) {
+            when {
+                x in RETURN_NOUN_SET || x in POSSESSIVE_SET || x in RETURN_TAIL_SET -> {}
+                x.any { it.isDigit() } -> figure = true
+                knownName(x, names) -> man = true
+                else -> return null
+            }
+        }
+        return if (man && figure) false else null
+    }
+
+    private val RETURN_NOUN_SET: Set<String> by lazy {
+        listOf("wapsi", "wapsiyan", "wapsian", "wapsiyaan", "wapasi", "vapsi", "vapasi", "\u0648\u0627\u067E\u0633\u06CC", "\u0648\u0627\u067E\u0633\u06CC\u0627\u06BA", "\u0648\u0627\u067E\u0633\u06CC\u0648\u06BA", "\u0935\u093E\u092A\u0938\u0940", "\u0935\u093E\u092A\u0938\u093F\u092F\u093E\u0902",
+            "\u0935\u093E\u092A\u0938\u093F\u092F\u093E\u0901", "wasooli", "wasoli", "wusooli", "vasooli", "vasuli", "\u0648\u0635\u0648\u0644\u06CC", "\u0648\u0635\u0648\u0644\u06CC\u0627\u06BA", "\u0935\u0938\u0942\u0932\u0940").map { norm(it) }.toSet()
+    }
+    private val POSSESSIVE_SET: Set<String> by lazy { listOf("ki", "ka", "ke", "\u06A9\u06CC", "\u06A9\u0627", "\u06A9\u06D2", "\u0915\u0940", "\u0915\u093E", "\u0915\u0947").map { norm(it) }.toSet() }
+    private val RETURN_TAIL_SET: Set<String> by lazy {
+        listOf("rs", "rupay", "rupaye", "rupees", "rupee", "\u0631\u0648\u067E\u06D2", "\u0631\u0648\u067E\u06CC\u06C1", "\u0930\u0941\u092A\u092F\u0947", "\u0930\u0941\u092A\u090F", "hui", "hoi", "hai", "\u06C1\u0648\u0626\u06CC", "\u06C1\u06D2", "\u0939\u0941\u0908", "\u0939\u0948")
+            .map { norm(it) }.toSet()
+    }
+
     /** The customer an entry names: one when NameSearch is sure, else every one it could be (no cap of five, BC-754), else none. */
     private fun partiesOf(names: List<Name>, nameWords: List<String>, heard: String? = null): List<Long> {
         if (names.isEmpty() || nameWords.isEmpty()) return emptyList()
@@ -9272,6 +9321,10 @@ object Hudhud {
                 Script.LATIN -> HudhudNameBridge.latinLetters(raw)
             }
         }
+        /** An Arabic-script word's letters with a letter written twice kept twice (BC-1135: "ممتاز" is Mumtaz); null when none is. */
+        val lettersTwice: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+            if (script != Script.ARABIC) null else HudhudNameBridge.arabicLettersTwice(raw)
+        }
         /**
          * A Hindi or Bengali word folded with its "ह"/"হ" kept after a consonant (BC-777): the fold takes any "h" after a consonant
          * for silent, as in a Latin "Bhatti", so "बहार" (b-h-a-r) was "bar" and never Bahar; "रहीम" "rim", never Rahim. Null when
@@ -9366,13 +9419,17 @@ object Hudhud {
         HudhudNameBridge.meetsLetters(arabic.letters, latin.letters) || HudhudNameBridge.meetsYouGlide(arabic.letters, latin.letters) ||
             latin.soundLetters.any { HudhudNameBridge.meetsLetters(arabic.letters, it) || HudhudNameBridge.meetsYouGlide(arabic.letters, it) } ||
             // A two-letter name ("گل" Gul, "حق" Haq; BC-777), never a two-letter word the bank taught ("کل", "سب", "کم").
-            (arabic.letters.length == 2 && (taughtToo || !HudhudSense.knowsWord(arabic.norm)) && HudhudNameBridge.meetsTwoLetters(arabic.letters, latin.letters))
+            (arabic.letters.length == 2 && (taughtToo || !HudhudSense.knowsWord(arabic.norm)) && HudhudNameBridge.meetsTwoLetters(arabic.letters, latin.letters)) ||
+            // A letter written twice read twice (15 Dec 2026, BC-1135): "ممتاز" is "Mumtaz", which its letters read once ("متاز") never met.
+            arabic.lettersTwice?.let { t -> HudhudNameBridge.meetsLetters(t, latin.letters) || latin.soundLetters.any { HudhudNameBridge.meetsLetters(t, it) } } == true
 
     /** A Hindi or Bengali word against an Arabic-script one (BC-777), both read as written: [HudhudNameBridge.meetsLetters]. */
     private fun indicMeetsArabic(indic: Form, arabic: Form): Boolean =
         HudhudNameBridge.meetsLetters(arabic.letters, indic.letters) || HudhudNameBridge.meetsYouGlide(arabic.letters, indic.letters) ||
             // Its "ह" kept apart from a letter that ends in "h" (BC-945): "शहाना" is "شہانہ".
-            indic.lettersH?.let { HudhudNameBridge.meetsLetters(arabic.letters, it) || HudhudNameBridge.meetsYouGlide(arabic.letters, it) } == true
+            indic.lettersH?.let { HudhudNameBridge.meetsLetters(arabic.letters, it) || HudhudNameBridge.meetsYouGlide(arabic.letters, it) } == true ||
+            // A letter written twice read twice (BC-1135): "मुमताज़" is "ممتاز".
+            arabic.lettersTwice?.let { HudhudNameBridge.meetsLetters(it, indic.letters) } == true
 
     /**
      * The spellings a Latin word is said as ([Form.sounds], BC-652), besides itself: "ph" as "f", a "y" with no vowel after it as "i",

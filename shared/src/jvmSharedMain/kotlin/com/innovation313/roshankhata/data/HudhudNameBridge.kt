@@ -218,6 +218,23 @@ internal object HudhudNameBridge {
         return sb.toString()
     }
 
+    /**
+     * [arabicLetters] with a letter written twice kept twice (15 Dec 2026, BC-1135), or null when the word writes none: "ممتاز" is
+     * "Mum-taz", two "م" with a short vowel between them that the script leaves unwritten, and read once ("متاز") it never met
+     * "Mumtaz". A doubling the script marks with a shadda is one written letter and is not kept. Asked beside [arabicLetters], never
+     * instead of it: "اللہ" is still the one "l" of "Abdullah".
+     */
+    fun arabicLettersTwice(raw: String): String? {
+        val sb = StringBuilder(raw.length)
+        var twice = false
+        for (ch in raw) {
+            val c = canonical(ch) ?: continue
+            if (sb.isNotEmpty() && sb[sb.length - 1] == c) twice = true
+            sb.append(c)
+        }
+        return if (twice) sb.toString() else null
+    }
+
     /** The letters of a Latin spelling as the matcher reads them: a to z only (accents dropped), lower case, a doubled letter one. */
     fun latinLetters(raw: String): String {
         val sb = StringBuilder(raw.length)

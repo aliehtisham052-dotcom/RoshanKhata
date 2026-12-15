@@ -1930,15 +1930,33 @@ object AnswerFacts {
 
     /**
      * What the cashbook took in and paid out over a span (today when none was said): the two sums, the difference, and
-     * its own rows, newest first (13 Nov 2026, the owner: "cashbook mein kya aaya, kya gaya"). Money, behind REPORTS.
+     * its own rows, newest first (13 Nov 2026, the owner: "cashbook mein kya aaya, kya gaya"); over six months or more the three
+     * figures only (D15-06). Money, behind REPORTS.
      */
     suspend fun cashbook(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
         val w = window ?: VoiceQuestion.Window.TODAY
         val label = heading(c, W.hudhud_t_cashbook, w)
         if (!reports()) return ownerOnly(c, label)
         val (from, to) = Hudhud.span(w, c.now())
-        val rows = dao.cashbookRowsBetween(from, to)
         val open = ScreenId.CASHBOOK
+        // Six months, a year or the whole book (15 Dec 2026, the owner's D15-06): the money in, the money out and the net, added up
+        // by the database (F19 for the whole book: the Cashbook screen's own three figures, rows dated ahead included; F26's [from, to)
+        // sums for the others), and no rows: a span that long is never read row by row onto the phone.
+        if (w.isLong) {
+            val moneyIn = if (w == VoiceQuestion.Window.ALL_TIME) dao.cashIncomeOnce() else dao.cashbookTotalOver(true, from, to)
+            val moneyOut = if (w == VoiceQuestion.Window.ALL_TIME) dao.cashExpenseOnce() else dao.cashbookTotalOver(false, from, to)
+            if (moneyIn == 0.0 && moneyOut == 0.0) {
+                return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_cashbook_none)), open = open)
+            }
+            return AnswerCard(Mood.CALM, label = label, figure = AnswerBook.money(moneyIn - moneyOut),
+                lines = listOf(
+                    c.getString(W.hudhud_l_net),
+                    line(c, W.hudhud_l_money_in, AnswerBook.money(moneyIn)),
+                    line(c, W.hudhud_l_money_out, AnswerBook.money(moneyOut))
+                ),
+                open = open, money = true)
+        }
+        val rows = dao.cashbookRowsBetween(from, to)
         if (rows.isEmpty()) {
             return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_cashbook_none)), open = open)
         }
