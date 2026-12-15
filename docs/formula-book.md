@@ -790,6 +790,87 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Shown on: Hudhud day count card (AnswerCounterFacts.kt dayCount); Close the day dialog and Day book: app CashbookActivity.kt, app DayBookActivity.kt, desktop CashbookPane.kt
 - Confidence: VERIFIED 14 Dec 2026 (figure test)
 
+<!-- F79-F86: Marhala 5B batch B5 (15 Dec 2026), domain C purchases (had only F22). Written from the schema and the screens: ordered, received, billed, paid, still owed. -->
+### F79 Purchase orders: an order's status and lines (what was ordered)
+- Function: `data/KhataDao.kt::observeOrders`, `data/KhataDao.kt::orderWithLines`, `data/AnswerFacts.kt::lastOrder`
+- Reads: purchase_orders(orderNumber,partyId,timestamp,status,note,billId,createdBy,isDeleted); purchase_order_items(orderId,lineNo,itemName,quantity,unit,rate,isDeleted); parties(name)
+- Window: no window: the newest order first (a named supplier's newest when he is named)
+- Left out: binned orders and binned lines; an order is a request: it adds nothing to a bill, a balance, the drawer or the stock (only the bill it becomes does, F80). A binned supplier's order is still listed, as the Orders screen lists it (observeOrders asks no bin flag)
+- Rounding: none; quantities and rates as stored
+- Gate: status, number, day and goods for every role; the rates and who wrote it behind REPORTS
+- Shown on: Hudhud last order card (AnswerFacts.kt lastOrder); Orders screen: app OrdersActivity.kt, desktop OrdersPane.kt, shared OrdersScreen.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F80 An order received: one supplier bill, once
+- Function: `data/KhataDao.kt::receiveOrder`, `data/KhataDao.kt::insertSupplierBill`
+- Reads: purchase_orders(status,billId); supplier_bills(partyId,totalAmount,billDate,isPaidInFull,ledgerEntryId); bill_items(billId,productName,quantity,unit,rate,productId); transactions(partyId,amount,isGiven)
+- Window: none: the moment the goods are received
+- Left out: what was ordered and did not come (the bill holds what came; the order's own lines stay as ordered); an order already received or closed is never received again
+- Rounding: none; the bill's total as typed
+- Gate: EDIT_BOOK on the screens; Who did what row in the same transaction
+- Shown on: Orders screen (Received): app OrdersActivity.kt, desktop OrdersPane.kt; Bills screen; the supplier's khata when on credit
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F81 Supplier bills over a span: how many and what they came to
+- Function: `data/KhataDao.kt::observeBills`, `data/AnswerFacts.kt::count`, `data/AnswerFacts.kt::deliveries`
+- Reads: supplier_bills(partyId,billNumber,totalAmount,billDate,isPaidInFull,isDeleted); parties(name,isDeleted); bill_items(productName,isDeleted)
+- Window: [from,to) on billDate (the bill's own day, not the day it was typed); the count card: today when no span is said; the deliveries card: the last few bills when no span is said
+- Left out: binned bills; a binned supplier's bills, as the Bills screen (SQL join on the live parties). Cash, credit or bank: every bill counts once, by its total
+- Rounding: none; plain sum of the bill totals
+- Gate: count for every role; the sum and each bill's total behind REPORTS
+- Shown on: Hudhud bills count card and deliveries card (AnswerFacts.kt count, deliveries); Bills screen rows: app BillsActivity.kt (ui/BillAdapter.kt), desktop RecordsPanes.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). Not the purchase register's total (F86), which adds the priced lines
+
+### F82 Top suppliers by their bills over a span
+- Function: `data/AnswerFacts.kt::topSuppliers`, `data/HudhudRanks.kt::HudhudRanks.suppliers`, `data/KhataDao.kt::observeBills`
+- Reads: supplier_bills(partyId,totalAmount,billDate,isPaidInFull,isDeleted); parties(name,isDeleted)
+- Window: [from, min(to, now + 1)) on billDate (a bill dated ahead of now is not yet bought from); this season (rabi or kharif) when no span is said
+- Left out: binned bills; a binned supplier's bills; a bill of no amount; on credit only ('udhaar'): the bills paid at once (cash or bank)
+- Rounding: none; sum per supplier; ties by fewer bills, then by id
+- Gate: REPORTS
+- Shown on: Hudhud top suppliers card (AnswerFacts.kt topSuppliers); per supplier the Bills screen's rows: app BillsActivity.kt, desktop RecordsPanes.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). Two suppliers of one name are two rows, by id
+
+### F83 Still owed to suppliers: one supplier's and all suppliers'
+- Function: `data/KhataDao.kt::liveBalance`, `data/KhataDao.kt::partiesWithBalanceOnce`, `data/PartyTotals.kt::PartyTotals.of`, `data/AnswerFacts.kt::bills`
+- Reads: transactions(partyId,isGiven,amount,isDeleted); parties(isCustomer=0,isDeleted)
+- Window: all time
+- Left out: binned entries; binned suppliers; a cash bill (paid at once, never owed: it writes no khata row); a bank bill nets to nought (its payment is paired); a supplier paid ahead owes nothing and is not added
+- Rounding: none (raw sums); a balance within half the shop's coin of nought is nought (Money)
+- Gate: REPORTS (a supplier's balance, BC-828)
+- Shown on: Hudhud a supplier's balance (F04) and the bills card line 'You owe suppliers' (every live supplier); Bills screen 'You owe': app BillsActivity.kt, desktop RecordsPanes.kt (only the suppliers with a live bill: D13)
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F84 Supplier bills still unpaid: how many, how many due
+- Function: `data/AnswerFacts.kt::bills`, `data/KhataDao.kt::observeBills`
+- Reads: supplier_bills(isPaidInFull,ledgerEntryId,dueDate,totalAmount,isDeleted); transactions(partyId,isGiven,amount,isDeleted) as the supplier's balance; parties(isDeleted)
+- Window: no window; due = dueDate before the end of today (calendar day); a bill with no due day is never due
+- Left out: bills paid at once (cash or bank); a credit bill whose supplier is owed nothing now (BC-1142: the Bills screen's row says Settled); binned bills; a binned supplier's bills
+- Rounding: none; the supplier's balance below nought by Money.isNegative (half the shop's coin)
+- Gate: count and due count for every role; each bill's total and the owed line behind REPORTS
+- Shown on: Hudhud bills card (AnswerFacts.kt bills); Bills screen row status (You owe / overdue / Settled): app BillsActivity.kt (ui/BillAdapter.kt), desktop RecordsPanes.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). The bell lays a supplier's balance on his bills newest first (CashFlow.kt, D14); the card and the screen do not
+
+### F85 One supplier over a span: what the shop paid him and what it took from him
+- Function: `data/AnswerBook.kt::movedOver`, `data/LedgerLines.kt::LedgerLines.of`, `data/KhataDao.kt::ledgerPointsOf`
+- Reads: transactions(partyId,isGiven,amount,timestamp,entryKind,isDeleted)
+- Window: [from,to) on the entry's timestamp (a bill's khata row sits on the bill's day: onBillDay)
+- Left out: the opening balance; binned entries; a cash bill (it writes no khata row; it is in the drawer, F22). INCLUDED in 'I gave': money paid by any way, goods sent back (an I gave with goods), a bank bill's paired payment; in 'I got': credit bills, a bank bill's debt, money he gave
+- Rounding: none; plain sum of his rows
+- Gate: REPORTS for a supplier's sums (BC-864); a cashier is told how many rows
+- Shown on: Hudhud moved card (AnswerBook.kt movedOver); the supplier's page rows: app PartyDetailActivity.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test)
+
+### F86 Purchase register over a span: the bill lines and the total of the priced ones
+- Function: `data/KhataDao.kt::purchaseRegister`, `data/SupplierBill.kt::PurchaseRegisterRow`
+- Reads: bill_items(productName,batchNumber,expiryDate,quantity,unit,rate,isDeleted); supplier_bills(billDate,billNumber,partyId,isDeleted); parties(name,isDeleted); products(name,company,registrationNumber)
+- Window: billDate in [from, to] (each caller hands the last millisecond of its window)
+- Left out: binned lines; binned bills; a binned supplier's bills (BC-1141, fixed 15 Dec 2026: the NULL-safe bin clause, as the Bills screen); a line with no rate is counted apart, never totalled
+- Rounding: none; quantity x rate per line, summed
+- Gate: REPORTS (the register)
+- Shown on: Register: app RegisterReportActivity.kt (data/RegisterReport.kt), desktop RegisterPane.kt and RegisterPrint.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). Hudhud does not read it; the bills' sum (F81) is the bill totals
+
 ## Disagreements between two places computing one figure
 
 Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 were read against the code again on 25 Nov 2026: each is FIXED (one figure, one rule, with its bug class and test) or BY DESIGN (two figures that answer two questions; the screen says which, or the string it needs is named). D12 stands.
@@ -806,6 +887,8 @@ Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 we
 - **D10 Z report profit (BY DESIGN, BC-298 for its place).** The profit is the counter tickets' (`counterSales` less tax and cost; khata sales have no cost on the counter's day). It now stands with the counter's lines, before "All sales (counter + khata)" (it read as the profit of every sale under that line). Its label "Profit (sales − cost)" would say "counter" only with a new string; not made here. FormulaDisagreementsTest.
 - **D11 Stock sold basis (BY DESIGN, 25 Nov 2026).** Stock on hand counts every way goods left: a supplier's "I gave" (goods sent back) and a binned party's goods (M45, the owner's rule). `productsSoldSince` (the sales report's "Not selling") and the cover days / reorder (`StockCover.soldBase`) count customers only, because they ask how fast goods SELL; goods sent back to a supplier are no sale. Different questions; no code change.
 - **D12 Zakat.** Cash and stock are typed, not read from Valuation or the drawer. VERIFIED.
+- **D13 What is owed to suppliers (BY DESIGN, 15 Dec 2026, batch B5).** Hudhud's bills card says 'You owe suppliers' over every live supplier (`PartyTotals.of` of the suppliers' balances, F83); the Bills screen's 'You owe' (`BillsActivity.renderStats`, desktop `RecordsPanes.kt`) adds only the suppliers that have a live bill on its list. A supplier owed from an opening balance or a plain khata 'I got', with no bill, is in the first and not the second (invented: Nadeem Traders owed 7,000.70 by opening balance, no bill: card 7,000.70 more than the screen). Two questions: what the shop owes its suppliers, and what it owes the suppliers whose bills are listed. The card's number is the whole debt; no code changed.
+- **D14 Which bill is still unpaid (OPEN, 15 Dec 2026, batch B5).** A bill keeps no balance of its own (a payment in the khata is tied to no bill). The Bills screen's row and, since BC-1142, Hudhud's bills card read a credit bill as still owed while its supplier's balance is below nought; the bell (`LedgerAlerts`, through `CashFlow.items`) lays the supplier's balance, less his pending cheques given, on his credit bills newest first, so an old bill already covered is not due there. Invented: Rashid owes 1,000.00 with bills of 10,000.00 (due yesterday) and 5,000.00 (due next week): the screen and the card say both are owed and one is due; the bell says the new one carries the 1,000.00 and none is due now. One rule for all three is the owner's choice (recommended: CashFlow's, as it says which bill the debt is on); it moves the screen too, so it is not made here.
 
 ## Not done
 

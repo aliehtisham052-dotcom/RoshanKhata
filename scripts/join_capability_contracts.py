@@ -89,7 +89,9 @@ FUNCTION_FILE_DOMAIN = {
 }
 # One-off: the figure is named a sales figure and reads sales.grandTotal, but its function sits
 # in the shared KhataDao.kt, whose first table is transactions.
-FORMULA_DOMAIN_OVERRIDE = {"F07": "B", "F08": "B"}
+# Batch B5 (15 Dec 2026): F83 (still owed to suppliers) and F85 (one supplier over a span) read only suppliers' balances and
+# khata rows, through PartyTotals.kt and LedgerLines.kt (homed in A); they are the purchases domain's "paid" and "still owed".
+FORMULA_DOMAIN_OVERRIDE = {"F07": "B", "F08": "B", "F83": "C", "F85": "C"}
 
 UI = "no single plan domain (UI, infra or cross-domain)"
 # subject -> domain letter, or None with the reason that it has no plan domain.
