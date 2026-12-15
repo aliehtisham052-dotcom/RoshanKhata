@@ -18,7 +18,10 @@ positions as file:line only, never a sentence.
                                            of gold-scored rows lost/gained against rows-base-shipped.tsv, per set
   window2 --out CYCLE_DIR                  the window 2 rule on a cycle's rows files (exit 0 pass, 1 fail): the review sets AND (BC-1261)
                                            the owner lists and held-out rows
-  window3 --out CYCLE_DIR                  the window 3 rule (D15-16) on a cycle's rows files, with the paired mean over 10 ensembles
+  window3 --out CYCLE_DIR                  the window 3 rule (D15-16) on a cycle's rows files, with the paired mean over 10 ensembles,
+                                           and E9 beside it
+  e9 --out CYCLE_DIR                       E9 alone (D15-20, BC-1349): the rules-only masked money count and every consistent loss over
+                                           the 11 ensembles (a money one refuses)
   pairs --rows DIR                         owner-list, held-out and review noise of today's bank learnt again, as PAIRS of re-learnings
                                            (window 3 derivation: docs/training-window-plan-14dec2026.md, "Window 3 rules")
 
@@ -611,7 +614,14 @@ def cmd_window3(argv):
     print("window 3 rule: " + ("PASS" if not reasons else "FAIL"))
     for r in reasons:
         print(f"- {r}")
-    return 0 if not reasons else 1
+    # E9 (D15-20): printed beside the w3 rule; its money consistent losses refuse too.
+    e9_reasons, e9_lines = e9_for_cycle(_arg(argv, "--out"))
+    print()
+    print("E9 (D15-20, BC-1349):")
+    print("\n".join(e9_lines))
+    for r in e9_reasons:
+        print(f"- consistent loss: {r}")
+    return 0 if not (reasons or e9_reasons) else 1
 
 
 def cmd_window2(argv):
@@ -786,12 +796,139 @@ def cmd_pairs(argv):
     return 0
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# E9 (D15-20, BC-1349; 16 Dec 2026, engine batch E side): what the w3 rule does not see, printed beside it (training window 3 analysis,
+# docs/training-window-3-analysis.md, Fact 1 and section 6.5):
+#   (a) the RULES-ONLY masked money count: the rows the shipped model reads right that the rules alone (no sense, rows-rules.tsv written by
+#       HudhudCycle) read as a DIFFERENT money reading; only a sense at >= 0.99 hides each of them, so every retrain re-rolls them. A REPORT
+#       (window 3: 94; D15-20's acceptance 4 wants it below 94 after batch E, judged at step 8). Each row goes to DIR/masked-money.tsv
+#       (file:line and readings only).
+#   (b) every CONSISTENT LOSS: a row whose right count over the 11 base models (313 and 1000..10000) exceeds the 11 candidate models' by
+#       CONSISTENT_DROP or more (a pure reshuffle gives 0.21 such rows). D15-20: a money one (a lost money reading or a wrong side under some
+#       candidate model) is NO-SHIP, a reason of the verdict; a non-money one is listed for step 8 (NO-SHIP unless per-class ablation shows no
+#       single class brings it back). --review-rule w3 keeps its own meaning: E9's one refusal is added beside it.
+
+CONSISTENT_DROP = 6
+E9_ENSEMBLES = ("313",) + tuple(str(k) for k in MEAN_ENSEMBLES)
+MASKED_W3 = 94
+RULES_ROWS = "rows-rules.tsv"
+
+
+def row_states(path, gold, pgold, what="rows"):
+    """(set, line) -> (right, reading shown, gold readings) for every row of a rows file: a review row is right when it reads its gold, an
+    owner or held-out row by the cycle's own flag (the way each set is scored)."""
+    st = {}
+    for s, rows in join_plain(pgold, read_plain_rows(path), what).items():
+        for line, g, sh, flag in rows:
+            st[(s, line)] = (bool(flag), sh, list(g))
+    for s, rows in join(gold, read_rows(path), what).items():
+        for line, g, sh, _ in rows:
+            st[(s, line)] = (sh == g, sh, [g])
+    return st
+
+
+def money_reading(s, shown):
+    """A reading that puts a money figure in front of the owner: a bank label for the held-out set, a HudhudShown spelling elsewhere."""
+    return shown in MONEY_LABELS if s == "heldout" else is_money(shown)
+
+
+def wrong_class(s, gold, shown):
+    """The class of a wrong reading of a row of set [s] (its gold readings [gold]): 'wrong side', 'money', 'money lost' or 'other'."""
+    return lost_class(gold[0], shown) if s in REVIEW_SETS else plain_lost_class(s, gold, shown)
+
+
+def masked_money(shipped, rules):
+    """The rows the shipped model reads right that the rules alone read as a DIFFERENT money reading, sorted: (set, line, rules reading,
+    shipped reading). Pure."""
+    out = []
+    for k in sorted(shipped):
+        right, sh, _ = shipped[k]
+        r = rules.get(k)
+        if r is None:
+            raise SystemExit(f"{RULES_ROWS}: {k[0]}.tsv:{k[1]} has no rules-only reading (the files do not match)")
+        if right and not r[0] and money_reading(k[0], r[1]) and r[1] != sh:
+            out.append((k[0], k[1], r[1], sh))
+    return out
+
+
+def consistent_losses(bases, cands, drop=CONSISTENT_DROP):
+    """Rows whose right count over the base models exceeds the candidate models' by [drop] or more, sorted: (set, line, base right, candidate
+    right, money, the candidate's wrong readings). money: under some candidate model the row is read wrong as a money reading or a wrong side
+    (D15-20: NO-SHIP). [bases] and [cands] are row_states of the same ensembles. Pure."""
+    out = []
+    for k in sorted(bases[0]):
+        b = sum(1 for m in bases if m[k][0])
+        c = sum(1 for m in cands if m[k][0])
+        if b - c < drop:
+            continue
+        wrong = [m[k][1] for m in cands if not m[k][0]]
+        classes = {wrong_class(k[0], cands[0][k][2], sh) for sh in wrong}
+        out.append((k[0], k[1], b, c, bool(classes & set(HARD)), sorted(set(wrong))))
+    return out
+
+
+def e9_for_cycle(out, res=RES, drop=CONSISTENT_DROP, masked_before=MASKED_W3):
+    """(reasons, report lines) of E9 on a cycle's DIR: (a) the rules-only masked money count (rows-rules.tsv against rows-base-313.tsv; every
+    row written to DIR/masked-money.tsv), (b) every consistent loss over the 11 ensembles. The reasons are the money consistent losses only
+    (D15-20: NO-SHIP); everything else is a report for step 8."""
+    out = Path(out)
+    gold, _ = load_gold(res)
+    pgold = load_plain(res)
+    reasons, lines = [], []
+    ship = out / "rows-base-313.tsv"
+    rules = out / RULES_ROWS
+    if ship.exists() and rules.exists():
+        masked = masked_money(row_states(ship, gold, pgold, "base 313"), row_states(rules, gold, pgold, "rules"))
+        by_set = {s: sum(1 for m in masked if m[0] == s) for s in ALL_SETS}
+        readings = defaultdict(int)
+        for m in masked:
+            readings[m[2]] += 1
+        top = ", ".join(f"{r} {n}" for r, n in sorted(readings.items(), key=lambda kv: (-kv[1], kv[0]))[:8])
+        reading = "below it" if len(masked) < masked_before else "NOT below it: D15-20 acceptance 4, read at step 8"
+        lines.append(f"- (a) rules-only masked money count: {len(masked)} (window 3: {masked_before}; {reading}); by set "
+                     + ", ".join(f"{s} {n}" for s, n in by_set.items()) + (f"; the rules' readings: {top}" if top else "")
+                     + "; rows in masked-money.tsv")
+        (out / "masked-money.tsv").write_text("row\trules reading\tshipped reading\n" + "".join(
+            f"{s}.tsv:{line}\t{r}\t{sh}\n" for s, line, r, sh in masked), encoding="utf-8")
+    else:
+        missing = ", ".join(f.name for f in (ship, rules) if not f.exists())
+        lines.append(f"- (a) rules-only masked money count: not measured ({missing} missing; HudhudCycle writes {RULES_ROWS})")
+    have = [e for e in E9_ENSEMBLES if (out / f"rows-base-{e}.tsv").exists() and (out / f"rows-candidate-{e}.tsv").exists()]
+    if len(have) != len(E9_ENSEMBLES):
+        gone = [e for e in E9_ENSEMBLES if e not in have]
+        lines.append(f"- (b) consistent loss over the {len(E9_ENSEMBLES)} ensembles: not judged ({', '.join(gone)} missing; "
+                     f"give --others {','.join(str(k) for k in MEAN_ENSEMBLES)})")
+        return reasons, lines
+    bases = [row_states(out / f"rows-base-{e}.tsv", gold, pgold, f"base {e}") for e in have]
+    cands = [row_states(out / f"rows-candidate-{e}.tsv", gold, pgold, f"candidate {e}") for e in have]
+    found = consistent_losses(bases, cands, drop)
+    if not found:
+        lines.append(f"- (b) consistent loss (base right of {len(have)} minus candidate right of {len(have)} >= {drop}): none")
+    for s, line, b, c, money, wrong in found:
+        said = f"{s}.tsv:{line}: right under {b} of {len(have)} base models and {c} of {len(have)} candidate models; read now as {', '.join(wrong)}"
+        if money:
+            lines.append(f"- (b) {said}: MONEY, NO-SHIP (D15-20)")
+            reasons.append(f"{said}: a money reading or a wrong side lost under {b - c} more ensembles than the base (hard zero)")
+        else:
+            lines.append(f"- (b) {said}: not money, read at step 8 (NO-SHIP unless per-class ablation shows no single class brings it back)")
+    return reasons, lines
+
+
+def cmd_e9(argv):
+    reasons, lines = e9_for_cycle(_arg(argv, "--out"))
+    print("\n".join(lines))
+    print("E9 consistent-loss rule: " + ("PASS" if not reasons else "FAIL"))
+    for r in reasons:
+        print(f"- {r}")
+    return 0 if not reasons else 1
+
+
 def main(argv):
     if not argv:
         print(__doc__)
         return 2
     cmd = {"score": cmd_score, "compare": cmd_compare, "noise": cmd_noise, "window2": cmd_window2, "window3": cmd_window3,
-           "pairs": cmd_pairs}.get(argv[0])
+           "e9": cmd_e9, "pairs": cmd_pairs}.get(argv[0])
     if cmd is None:
         print("unknown command (see the header)")
         return 2

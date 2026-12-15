@@ -13,6 +13,9 @@ import java.io.File
  *   figures.tsv          model, ensemble, metric, value  (right counts per set, totals, the entity WRONG counts per set)
  *   rows-M-E.tsv         set, row key, right (1/0), reading shown — every row, sorted (the miss lists are taken from these)
  *   sense-candidate.bin  the candidate sense, byte for byte what HudhudModelTest.main writes from the same bank
+ *   rows-rules.tsv       every row read by the RULES ALONE (no sense, HudhudSense.use(null)), the rows-M-E layout: the engine's own
+ *                        readings, the same for the base and the candidate; scripts/hudhud_review_gold.py e9 counts from it the rows the
+ *                        shipped model reads right that the rules read as a different money figure (E9, D15-20, BC-1349)
  *
  * It never writes the repository: the shipped sense.bin is only read (--base-sense), the banks are files in build/.
  *
@@ -74,6 +77,14 @@ object HudhudCycle {
                 measure("base", "$first", HudhudSense.trainEnsemble(baseLines, ensemble(first), HudhudSense.SHIPPED_PRUNE))
                 measure("candidate", "$first", HudhudSense.trainEnsemble(candLines, ensemble(first), HudhudSense.SHIPPED_PRUNE))
             }
+            // E9 (D15-20, BC-1349): the rules alone, no sense. Not a model: no figures, only the rows (the masked money count's source).
+            System.err.println("[${took()}] reading every set by the rules alone (no sense)")
+            HudhudSense.use(null)
+            val rules = ArrayList<String>()
+            HudhudBaseline.pass(timing = false, collectConfusion = false) { set, key, shown, right ->
+                rules += "$set\t$key\t${if (right) 1 else 0}\t$shown"
+            }
+            File(out, "rows-rules.tsv").writeText(rules.sorted().joinToString("\n", postfix = "\n"), Charsets.UTF_8)
         } finally {
             HudhudSense.use(shipped)
         }

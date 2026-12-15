@@ -194,7 +194,7 @@ step "the run's record: $out/cycle-manifest.tsv (data manifest v3 of this cycle)
   python3 -I scripts/hudhud_version_parts.py | while IFS=$'\t' read -r g h n; do printf 'version-%s\t%s files\t%s\n' "$g" "$n" "$h"; done
   for f in "$additions" "$ROOT/shared/src/jvmSharedTest/resources/hudhud/bank.tsv" "$out/res/hudhud/bank.tsv" \
            "$out/res/hudhud/heldout.tsv" "$ROOT/app/src/main/assets/hudhud/sense.bin" "$out/sense-candidate.bin" \
-           "$out/figures.tsv" "$out/junit.txt" "$out/calibration.md"; do
+           "$out/figures.tsv" "$out/rows-rules.tsv" "$out/junit.txt" "$out/calibration.md"; do
     [ -f "$f" ] && printf '%s\t%s\t%s\n' "$(basename "$f")" "${f#"$ROOT/"}" "$(sha256sum "$f" | cut -d' ' -f1)"
   done
 } > "$out/cycle-manifest.tsv"

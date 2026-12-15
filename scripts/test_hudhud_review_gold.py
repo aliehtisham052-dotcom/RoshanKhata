@@ -566,6 +566,12 @@ class Window3(Fixture):
                 return ["owner_1000 under ensemble 1000: right 817 -> 819 (-3), more than the measured bound -2"], ["| 313 | owner_set | 1 -> 1 (+0) | -0/+0 | 0 (0 on the churn list) | 1 |"], \
                     ["| set | 1000 |", "|---|---|", "| owner_1000 | -3 |"]
 
+            @staticmethod
+            def e9_for_cycle(o):
+                calls.append(o)
+                return ["heldout.tsv:7: right under 10 of 11 base models and 0 of 11 candidate models; read now as profit: a money reading"], \
+                    ["- (a) rules-only masked money count: 12 (window 3: 94; below it)", "- (b) heldout.tsv:7: ... MONEY, NO-SHIP (D15-20)"]
+
         old = C._load
         C._load = lambda name: Stub
         try:
@@ -575,10 +581,129 @@ class Window3(Fixture):
         finally:
             C._load = old
         text = (out / "verdict.md").read_text(encoding="utf-8")
-        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(calls), 2)          # the w3 rule and E9 beside it (D15-20)
         self.assertIn("Review rule: w3", text)
         self.assertIn("Paired mean over ten ensembles", text)
         self.assertIn("window 3 rule: owner_1000 under ensemble 1000", text)
+        self.assertIn("E9 (D15-20, BC-1349)", text)
+        self.assertIn("- (a) rules-only masked money count: 12 (window 3: 94; below it)", text)
+        self.assertIn("- consistent loss (E9, D15-20): heldout.tsv:7", text)
+
+
+class E9(Fixture):
+    """E9 (D15-20, BC-1349; 16 Dec 2026): the rules-only masked money count and the consistent loss over the 11 ensembles, on made-up rows."""
+    ALL = ("313",) + tuple(str(k) for k in range(1000, 10001, 1000))
+
+    def folder(self, cand=None, base=None, rules=None, ens=ALL, write_rules=True):
+        out = self.dir / "cycle-e9"
+        out.mkdir(exist_ok=True)
+        for f in out.glob("*"):
+            f.unlink()
+        for e in ens:
+            (out / f"rows-base-{e}.tsv").write_text(rows_text((base or {}).get(e)), encoding="utf-8")
+            (out / f"rows-candidate-{e}.tsv").write_text(rows_text((cand or {}).get(e)), encoding="utf-8")
+        if write_rules:
+            (out / "rows-rules.tsv").write_text(rows_text(rules), encoding="utf-8")
+        return out
+
+    def e9(self, **kw):
+        drop = kw.pop("drop", G.CONSISTENT_DROP)
+        return G.e9_for_cycle(self.folder(**kw), self.res, drop=drop)
+
+    def test_the_numbers_are_the_decisions(self):
+        self.assertEqual(G.CONSISTENT_DROP, 6)
+        self.assertEqual(G.MASKED_W3, 94)
+        self.assertEqual(G.E9_ENSEMBLES, ("313",) + tuple(str(k) for k in range(1000, 10001, 1000)))
+        dec = (ROOT / "docs/decisions-13dec2026.md").read_text(encoding="utf-8")
+        row = [l for l in dec.splitlines() if l.startswith("| D15-20 |")][0]
+        for part in ("E9", "rules-only masked money count", "drops by 6 or more over the 11 ensembles", "money = NO-SHIP", "masked count below 94"):
+            self.assertIn(part, row)
+
+    def test_the_masked_count_is_the_shipped_right_rows_the_rules_read_as_another_money_figure(self):
+        rules = {("heldout", 3): "profit",                   # hello read as profit: masked
+                 ("owner_set", 5): "Figure:TO_GET",          # Today read as money: masked
+                 ("review_d", 4): "Period:PROFIT",           # the day's sales read as a profit period: another money figure, masked
+                 ("heldout", 5): "hello",                    # wrong but no money: not masked
+                 ("owner_1000", 5): "Today",                 # wrong, no money: not masked
+                 ("owner_1000", 4): "Period:SALES"}          # another right answer of the row: right, not masked
+        base313 = {("owner_set", 3): "Today"}                # the shipped model is wrong here, so the rules' reading of it is not masked
+        rules[("owner_set", 3)] = "Figure:TO_GIVE"
+        r, lines = self.e9(rules=rules, base={"313": base313})
+        self.assertEqual(r, [])
+        self.assertTrue(lines[0].startswith("- (a) rules-only masked money count: 3 (window 3: 94; below it); by set owner_set 1, owner_1000 0, heldout 1, review_d 1, review_o 0"), lines[0])
+        masked = (self.dir / "cycle-e9" / "masked-money.tsv").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(masked, ["row\trules reading\tshipped reading", "heldout.tsv:3\tprofit\thello",
+                                  "owner_set.tsv:5\tFigure:TO_GET\tToday", "review_d.tsv:4\tPeriod:PROFIT\tFigure:SALES_TODAY"])
+        self.assertFalse(any("hello there" in l or "what did I sell" in l for l in masked), "file:line and readings only, never a sentence")
+
+    def test_a_masked_count_not_below_window_3_is_said(self):
+        _, lines = G.e9_for_cycle(self.folder(rules={("heldout", 3): "profit"}), self.res, masked_before=1)
+        self.assertIn("1 (window 3: 1; NOT below it: D15-20 acceptance 4, read at step 8)", lines[0])
+
+    def test_no_rules_rows_is_not_measured_never_nought(self):
+        r, lines = self.e9(write_rules=False)
+        self.assertEqual(r, [])
+        self.assertEqual(lines[0], "- (a) rules-only masked money count: not measured (rows-rules.tsv missing; HudhudCycle writes rows-rules.tsv)")
+
+    def test_a_money_row_lost_under_six_more_ensembles_refuses(self):
+        cand = {e: {("heldout", 3): "profit"} for e in self.ALL[:6]}          # right 11 -> 5 of 11
+        r, lines = self.e9(cand=cand)
+        self.assertEqual(len(r), 1, r)
+        self.assertIn("heldout.tsv:3: right under 11 of 11 base models and 5 of 11 candidate models; read now as profit", r[0])
+        self.assertTrue(any(l.endswith("MONEY, NO-SHIP (D15-20)") for l in lines), lines)
+        # five is inside the reshuffle: nothing listed
+        r, lines = self.e9(cand={e: {("heldout", 3): "profit"} for e in self.ALL[:5]})
+        self.assertEqual(r, [])
+        self.assertIn(">= 6): none", lines[-1])
+
+    def test_the_count_is_base_minus_candidate_not_the_candidate_alone(self):
+        base = {e: {("heldout", 3): "hello there"} for e in self.ALL[:6]}      # the base is right under 5 of 11 only
+        cand = {e: {("heldout", 3): "profit"} for e in self.ALL}               # the candidate under none: 5 - 0 < 6
+        r, lines = self.e9(cand=cand, base=base)
+        self.assertEqual(r, [])
+        base = {e: {("heldout", 3): "hello there"} for e in self.ALL[:5]}      # right under 6: 6 - 0 = 6
+        r, _ = self.e9(cand=cand, base=base)
+        self.assertEqual(len(r), 1, r)
+
+    def test_a_non_money_consistent_loss_is_listed_for_step_8_not_refused(self):
+        cand = {e: {("owner_1000", 5): "Today", ("review_d", 7): "Status:LOW_STOCK"} for e in self.ALL}
+        r, lines = self.e9(cand=cand)
+        self.assertEqual(r, [])
+        text = "\n".join(lines)
+        self.assertIn("owner_1000.tsv:5: right under 11 of 11 base models and 0 of 11 candidate models; read now as Today: not money, read at step 8", text)
+        self.assertIn("review_d.tsv:7: right under 11 of 11 base models and 0 of 11 candidate models", text)
+
+    def test_a_wrong_side_and_a_review_money_reading_are_money(self):
+        cand = {e: {("owner_1000", 3): "Figure:TO_GET", ("review_o", 4): "Period:PROFIT"} for e in self.ALL}
+        r, _ = self.e9(cand=cand)
+        self.assertEqual(len(r), 2, r)
+        # money under one candidate model is enough: the row read as a money figure once and as no figure ten times
+        cand = {e: {("heldout", 5): ("profit" if e == "313" else "hello")} for e in self.ALL}
+        r, _ = self.e9(cand=cand)
+        self.assertEqual(len(r), 1, r)
+        self.assertIn("read now as hello, profit", r[0])
+
+    def test_fewer_than_eleven_ensembles_is_not_judged(self):
+        r, lines = self.e9(cand={e: {("heldout", 3): "profit"} for e in ("313", "1000", "2000")}, ens=("313", "1000", "2000"))
+        self.assertEqual(r, [])
+        self.assertIn("- (b) consistent loss over the 11 ensembles: not judged (3000, 4000", lines[-1])
+
+    def test_the_decision_lists_a_consistent_loss_as_a_reason(self):
+        figs = CycleVerdict().figs({"owner_set": 195})
+        ship, reasons, _ = C.decide(figs, {"changed": True}, True, True, review_rule="w3", review_w2=[], consistent=[])
+        self.assertTrue(ship, reasons)
+        ship, reasons, _ = C.decide(figs, {"changed": True}, True, True, review_rule="w3", review_w2=[], consistent=["heldout.tsv:3: x"])
+        self.assertFalse(ship)
+        self.assertIn("consistent loss (E9, D15-20): heldout.tsv:3: x", reasons)
+        # w1 / w2 are unchanged: E9 is not given there
+        self.assertTrue(C.decide(figs, {"changed": True}, True, True, review_rule="w2", review_w2=[])[0])
+
+    def test_the_cycle_reads_every_set_by_the_rules_alone_and_records_it(self):
+        kt = (ROOT / "scripts/shared_harness/HudhudCycle.kt").read_text(encoding="utf-8")
+        self.assertIn("HudhudSense.use(null)", kt)
+        self.assertIn('File(out, "rows-rules.tsv")', kt)
+        self.assertIn('"$out/rows-rules.tsv"', (ROOT / "scripts/hudhud_cycle.sh").read_text(encoding="utf-8"))
+        self.assertIn("e9_for_cycle(out)", (ROOT / "scripts/hudhud_cycle.py").read_text(encoding="utf-8"))
 
 
 class ShellW3(unittest.TestCase):

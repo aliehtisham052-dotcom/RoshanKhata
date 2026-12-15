@@ -84,7 +84,9 @@ The review sets' (from w2 on also the owner lists') part of rule 4 is chosen wit
      row becomes a money reading unless today's unchanged bank, learnt again, already turned that review row into one
      (CHURN_MONEY_W2: counted in the bound, listed for a person; D15-15 names no owner or held-out row, so none is excused). The
      review files must be the measured ones (REVIEW_SHA_W2), else not judged. Every failing item is listed.
-  w3 (training window 3, D15-16; "Window 3 rules (D15-16)"): bounds for all five sets measured as pairs of re-learnings of today's
+  w3 (training window 3, D15-16; "Window 3 rules (D15-16)", and from window 4 E9 of D15-20 beside it: the rules-only masked money count
+     printed, and every row whose right count over the 11 base models exceeds the 11 candidate models' by 6 or more listed, a money one a
+     NO-SHIP reason): bounds for all five sets measured as pairs of re-learnings of today's
      unchanged bank (NOISE_W3: against the shipped sense under 313, between two re-learnings under 1000 / 2000), churn lists for
      review, owner and held-out rows (CHURN_MONEY_W3, one list against the shipped sense, one between two re-learnings), the
      same hard zeros, and the candidate's paired mean over the ten ensembles 1000..10000 reported with its noise band
@@ -514,10 +516,12 @@ def floors():
     return f
 
 
-def decide(fig, gate_state, junit_ok, calibrated, compare=None, review_rule="w1", review_w2=None):
+def decide(fig, gate_state, junit_ok, calibrated, compare=None, review_rule="w1", review_w2=None, consistent=None):
     """(ship, reasons, table lines). Pure: the self-test drives it with made-up figures. [review_rule] "w2" or "w3" replaces rule 4's
     -12 on the review sets AND the owner lists (BC-1261) with [review_w2], the reasons hudhud_review_gold.window2_for_cycle /
-    window3_for_cycle gave (None = not judged: no SHIP). Every failing rule is listed, none stops the others."""
+    window3_for_cycle gave (None = not judged: no SHIP). [consistent]: E9's reasons (hudhud_review_gold.e9_for_cycle, D15-20: a money
+    row lost under 6 or more ensembles more than the base), each a NO-SHIP reason; None = E9 was not run (w1, w2).
+    Every failing rule is listed, none stops the others."""
     if review_rule not in REVIEW_RULES:
         raise ValueError(f"review rule {review_rule!r} is not one of {REVIEW_RULES}")
     reasons, table = [], []
@@ -567,6 +571,8 @@ def decide(fig, gate_state, junit_ok, calibrated, compare=None, review_rule="w1"
             reasons.append(f"{label}: not judged (no rows files to score against gold)")
         else:
             reasons += [f"{label}: {r}" for r in review_w2]
+    if consistent:
+        reasons += [f"consistent loss (E9, D15-20): {r}" for r in consistent]
     if not junit_ok:
         reasons.append("the seed-safe guard tests or the byte-for-byte model test failed against the candidate (DIR/junit.txt)")
     if not calibrated:
@@ -589,17 +595,21 @@ def verdict(argv):
         print(f"--review-rule must be one of {', '.join(REVIEW_RULES)}")
         return 2
     gold_reasons, gold_report, gold_problem, mean_report = None, [], None, []
+    e9_reasons, e9_report = None, []
     if any(out.glob("rows-candidate-*.tsv")):
         try:
             gold = _load("hudhud_review_gold")
             if rule == "w3":
                 gold_reasons, gold_report, mean_report = gold.window3_for_cycle(out)
+                # E9 (D15-20, BC-1349): the rules-only masked money count and the consistent losses, printed beside the w3 rule
+                e9_reasons, e9_report = gold.e9_for_cycle(out)
             else:
                 gold_reasons, gold_report = gold.window2_for_cycle(out)
         except SystemExit as exc:    # the rows and the set files do not join: said, never guessed
             gold_problem = str(exc)
     ship, reasons, table = decide(fig, gate_state, junit_ok, calibrated, review_rule=rule,
-                                  review_w2=None if gold_problem else gold_reasons)
+                                  review_w2=None if gold_problem else gold_reasons,
+                                  consistent=None if gold_problem else e9_reasons)
     lines = [f"# Hudhud training cycle: {'SHIP' if ship else 'NO-SHIP'}", ""]
     lines.append("Review rule: " + {
         "w1": "w1 (rule 4: each review set's held rows -12)",
@@ -636,6 +646,9 @@ def verdict(argv):
         lines.append("")
         if mean_report:
             lines += ["Paired mean over ten ensembles, candidate minus base (D15-16; reported, read at step 8):", ""] + mean_report + [""]
+        if e9_report:
+            lines += ["E9 (D15-20, BC-1349): the rules-only masked money count (a report) and every consistent loss over the 11 ensembles "
+                      "(a money one is NO-SHIP; any other is read at step 8):", ""] + e9_report + [""]
     calib_note = out / "calibration-summary.txt"
     if calib_note.exists():
         lines += ["Thresholds (report only, lesson 167):", "", calib_note.read_text(encoding="utf-8").strip(), ""]
