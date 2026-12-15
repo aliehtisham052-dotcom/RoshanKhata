@@ -41,7 +41,9 @@ The engine's front door: object Hudhud holds the Ask types, the rule readers (by
 | `gated` | 679 | Entry with the shop aliases: gatedPlain first, then at most one alias via HudhudAlias.resolve. Returns (Ask, KindDecision). |  |
 | `wholeWordOf` | 692 | Whether w (as norm writes it) is a whole word of one of names, by the name search's own rule (wholeNameWord). |  |
 | `ordinaryWordOf` | 695 | Whether w (as norm writes it) is a word of the language the bank taught, not somebody's name (ordinaryWord). |  |
-| `gatedPlain` | 706 | THE gate: length guard, HudhudKind.decide, then understandInternal wrapped in unlendAsker/noMixedDraft/notMovedAsSaid/askedFirst and HudhudKind.admit. |  |
+| `gatedPlain` | 706 | THE gate: length guard, the quiet edge words set aside (HudhudQuiet.core), then gatedCore; an account asked "in detail" made its details (detailed). | BC-1201, BC-1204, BC-1205, BC-1206 |
+| `detailed` | 723 | Parties read where an "in detail" phrase was set aside behind it: that account's Person(DETAILS), as it read before. | BC-1206 |
+| `gatedCore` | 726 | HudhudKind.decide, then understandInternal wrapped in unlendAsker/noMixedDraft/notMovedAsSaid/askedFirst and HudhudKind.admit. |  |
 | `kindOf` | 733 | The kind decision for a sentence as gated makes it (for chips and certainty, which read the raw sentence again). |  |
 | `offerOf` | 743 | The one offer a blocked turn may carry |  |
 | `bookWord` | 752 | Whether a said word (normalised) is one of names by the name search's own rule (knownName) |  |
@@ -399,6 +401,13 @@ The golden gate: before an alias is kept, ~200 invented sentences are read WITH 
 | `check` | 23 | Whether said (as AliasBook.normalise writes it) may stand for a row of kind. |  |
 | `quick` | 55 | check in its quick mode, kept to full's precondition:the first call of a run of the app reads the whole set with no alias... |  |
 | `selfCheck` | 64 | The golden set read with no alias |  |
+
+### HudhudQuiet.kt (173 lines)
+
+| name | line | what | classes |
+|---|---|---|---|
+| `HudhudQuiet` | 22 | The quiet words at a sentence's edges (thanks, hurry, laughs, friend's callings of signals.tsv; an "in detail" behind), set aside before the kind gate and every reader; never a book name's word, never when nothing of a question or only one non-greeting word is left. | BC-1201, BC-1204, BC-1205, BC-1206 |
+| `core` | 32 | The sentence to read, whether an "in detail" was set aside, whether a thanks was. | BC-1204 |
 
 ### HudhudMicDraft.kt (59 lines)
 
