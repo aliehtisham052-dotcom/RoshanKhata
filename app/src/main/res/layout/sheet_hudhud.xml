@@ -213,6 +213,18 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
+                <!-- The reply plan's lead line (HudhudReply, 15 Dec 2026): "Ji.", "Maazrat.", "Wohi jawab:" over the answer, or the
+                     guide's own line. A line of the plan, never a word of the answer: the card below is the book's own. -->
+                <TextView
+                    android:id="@+id/tvHudLead"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/ink"
+                    android:textSize="15sp"
+                    android:visibility="gone" />
+
                 <!-- What a sentence nothing fitted exactly was taken as (13 Nov 2026): over the answer, so a wrong
                      reading is seen at once. -->
                 <TextView
@@ -297,6 +309,17 @@
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_muted"
                     android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <!-- The reply plan's tail line (HudhudReply): "Koi baat nahi.", "Poori tafseel is safhe par hai.", "Kuch aur poochna tha?". -->
+                <TextView
+                    android:id="@+id/tvHudTail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/text_muted"
+                    android:textSize="13sp"
                     android:visibility="gone" />
 
                 <TextView

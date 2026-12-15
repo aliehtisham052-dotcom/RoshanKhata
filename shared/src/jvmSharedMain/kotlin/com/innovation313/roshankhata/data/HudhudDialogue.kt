@@ -36,7 +36,16 @@ object HudhudDialogue {
         val at: Long = 0L,
         val about: Hudhud.Ask? = null,
         val pending: Hudhud.Ask? = null,
-        val last: Hudhud.Ask? = null
+        val last: Hudhud.Ask? = null,
+        /**
+         * The reply plan's counts (15 Dec 2026, D15-12, [HudhudReply]): how many answers in a row asked the reading before ([last])
+         * again ([same]); the misses in a row just before the next turn ([misses]: words he could not place, a guess, a choice of
+         * meanings, a correction; 0 after an answer not corrected); whether a light reply was given in this talk ([laughed], once
+         * per talk). Only counts: no word of his is kept. All three start again with the talk.
+         */
+        val same: Int = 0,
+        val misses: Int = 0,
+        val laughed: Boolean = false
     ) {
         /** The customers or suppliers the talk is about. */
         val person: List<Long>? get() = about?.let { peopleOf(it) }
@@ -70,20 +79,43 @@ object HudhudDialogue {
      * minutes of meanings and small talk. Now ten minutes after the last question of the shop the talk is over, whatever was said
      * between (words he could not place included). A change to the look also drops the question back: the screen it stood on is rebuilt.
      */
-    fun after(s: State, asked: Hudhud.Ask, reverent: Boolean, now: Long): State {
+    fun after(s: State, asked: Hudhud.Ask, reverent: Boolean, now: Long, corrected: Boolean = false): State {
         val taken = (asked as? Hudhud.Ask.Guessed)?.ask ?: asked
         if (taken is Hudhud.Ask.Voice) return s
         if (taken is Hudhud.Ask.Look || taken is Hudhud.Ask.LookDone) return s.copy(pending = null)
         if (ends(taken)) return State(s.book, s.who, now)
-        if (reverent || detour(taken)) return s.copy(pending = null)
+        // The reply plan's counts ([State.same], [State.misses]): a detour was answered, so no miss is owed after it.
+        if (reverent || detour(taken)) return s.copy(pending = null, same = 0, misses = 0)
+        val same = if (s.last != null && taken == s.last) s.same + 1 else 0
+        val misses = if (corrected || missed(asked)) s.misses + 1 else 0
         // Words he could not place are no question of the shop either: the clock stays; the turn is still the last one said.
-        if (taken == Hudhud.Ask.Unknown) return s.copy(pending = null, last = taken)
+        if (taken == Hudhud.Ask.Unknown) return s.copy(pending = null, last = taken, same = same, misses = misses)
         return s.copy(
             at = now,
             about = if (carries(taken, reverent)) taken else s.about,
             pending = asksBack(asked),
-            last = taken
+            last = taken,
+            same = same,
+            misses = misses
         )
+    }
+
+    /**
+     * A miss (the reply plan, BC-1170): words he could not place, a guess ("taken as"), a choice of meanings nothing decided. A
+     * choice of men, a side or a sum asked back is a question, not a miss: the sentence was understood.
+     */
+    internal fun missed(asked: Hudhud.Ask): Boolean = asked == Hudhud.Ask.Unknown || asked is Hudhud.Ask.Guessed ||
+        (asked is Hudhud.Ask.DidYouMean && asked.unsure == null)
+
+    /**
+     * Whether [heard] corrects the turn before it in the talk [s] (the reply plan's "a correction"): a "no" or "wrong" in front
+     * ("nahi, doosra", "galat, Tahir ka", "no, the other one") while the talk has a last turn. Read beside the engine for the
+     * plan's apology only; it changes no reading.
+     */
+    fun corrects(heard: String, s: State): Boolean {
+        if (s.last == null) return false
+        val said = words(heard).filter { it !in FILLERS }
+        return said.size > 1 && said.first() in NO_FRONT || said.size == 1 && said.first() in NO
     }
 
     /**

@@ -48,6 +48,7 @@ import com.innovation313.roshankhata.data.Hudhud
 import com.innovation313.roshankhata.data.HudhudBook
 import com.innovation313.roshankhata.data.HudhudChirp
 import com.innovation313.roshankhata.data.HudhudGate
+import com.innovation313.roshankhata.data.HudhudReply
 import com.innovation313.roshankhata.data.HudhudListen
 import com.innovation313.roshankhata.data.HudhudVoiceMode
 import com.innovation313.roshankhata.data.HudhudLook
@@ -174,6 +175,9 @@ object HudhudSheet {
         val scroll: NestedScrollView = view.findViewById(R.id.hudScroll)
         val tvHeard: TextView = view.findViewById(R.id.tvHudHeard)
         val tvTook: TextView = view.findViewById(R.id.tvHudTook)
+        /** The reply plan's lead line over the card and tail line under it (HudhudReply, 15 Dec 2026): never inside the card. */
+        val tvLead: TextView = view.findViewById(R.id.tvHudLead)
+        val tvTail: TextView = view.findViewById(R.id.tvHudTail)
         val tvLabel: TextView = view.findViewById(R.id.tvHudLabel)
         val tvFigure: TextView = view.findViewById(R.id.tvHudFigure)
         val tvLines: TextView = view.findViewById(R.id.tvHudLines)
@@ -900,6 +904,12 @@ object HudhudSheet {
         ) {
             // A which-man row's tap is this answer's own; any other answer has none (a stale one is never carried to it).
             val tap = tappedMan
+            // The talk as it stands for this turn, before the answer moves it: what the reply plan reads (the same question again,
+            // a miss before), as question() reads the sentence in it.
+            val here = talkNow()
+            // Mood words are read from what he said or typed; a chip or a row tapped says none.
+            val moodWords = if (input == CheckLog.Input.VOICE || input == CheckLog.Input.TYPED) heardFirst else ""
+            val typed = input == CheckLog.Input.TYPED
             tappedMan = null
             stopJob(LOST_NEW_QUESTION)
             if (ears.listening) {
@@ -939,10 +949,23 @@ object HudhudSheet {
                         val now = System.currentTimeMillis()
                         com.innovation313.roshankhata.data.AppScope.launch(Dispatchers.IO) { aliasStore.touch(used.id, now) }
                     }
-                    // "Phir se batao", "samajh nahi aya": the last answer again, as it was (14 Nov 2026).
+                    // "Phir se batao", "samajh nahi aya": the last answer again, as it was (14 Nov 2026) — unless it was a miss: then the
+                    // reply plan's guide (BC-1170, HudhudReply.GUIDE), the computer's panel by the same rule.
                     val again = (ask as? Hudhud.Ask.Voice)?.change == Hudhud.VoiceChange.AGAIN
-                    val answer = lastReal.takeIf { again } ?: withContext(Dispatchers.IO) { HudhudBook.answer(ctx, dao, ask, known) }
-                    val next = withContext(Dispatchers.Default) { chipsFor(heard, ask, answer, names, products) }
+                    val kept = lastReal.takeIf { again }
+                    val book = if (kept != null) null else withContext(Dispatchers.IO) { HudhudBook.answerCard(ctx, dao, ask, known) }
+                    val before = nextChips
+                    val reply = withContext(Dispatchers.Default) {
+                        replyFor(if (moodWords.isEmpty()) "" else heard, typed, ask, book, here, before)
+                    }
+                    val answer = when {
+                        reply.frame.replaces -> HudhudBook.card(reply.shown.card)
+                        kept != null -> kept
+                        else -> HudhudBook.card(requireNotNull(book))
+                    }
+                    val next = withContext(Dispatchers.Default) {
+                        HudhudReply.chips(reply.frame, chipsFor(heard, ask, answer, names, products, reply.frame.otherWay), answer.options)
+                    }
                     // The shop's-words question under it (the offer after a which-man tap, or M1-04's question for a word due): the
                     // owner's alone (SETTINGS, as the notebook), never on a helper's read-only copy; read from the disk on IO.
                     val card = withContext(Dispatchers.IO) {
@@ -951,7 +974,7 @@ object HudhudSheet {
                             com.innovation313.roshankhata.data.HudhudAliasRead.cardAfter(tap, heard, names, products, staff, aliasStore, System.currentTimeMillis())
                         }.getOrNull()
                     }
-                    Answered(heard, ask, answer, next, read.taken, card)
+                    Answered(heard, ask, answer, next, read.taken, card, reply)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -979,7 +1002,7 @@ object HudhudSheet {
                 if (stops) endConversation()
                 // Words he could not place are said once; the microphone does not open again by itself after them.
                 lastNotUnderstood = result.ask == Hudhud.Ask.Unknown
-                show(result.answer, speak = true)
+                show(result.answer, speak = true, reply = result.reply)
                 tvAlias.textOrGone(result.taken?.let { com.innovation313.roshankhata.data.HudhudAliasWords.takenAs(aliasWords, it, Format::isolate) })
                 showAliasCard(result.aliasCard)
                 offerCheck(result.heard, result.ask, result.answer, input)
@@ -989,7 +1012,9 @@ object HudhudSheet {
                 val taken = (result.ask as? Hudhud.Ask.Guessed)?.ask ?: result.ask
                 // The rule is shared with the computer's panel (HudhudDialogue.after, 26 Nov 2026).
                 result.ask?.let {
-                    talk = com.innovation313.roshankhata.data.HudhudDialogue.after(talkNow(), it, result.answer.reverent, System.currentTimeMillis())
+                    val r = result.reply
+                    talk = if (r == null) com.innovation313.roshankhata.data.HudhudDialogue.after(talkNow(), it, result.answer.reverent, System.currentTimeMillis())
+                    else HudhudReply.after(talkNow(), it, result.answer.reverent, System.currentTimeMillis(), r.sig, r.frame)
                 }
                 // The tab follows the answer: Personal for a matter of faith or his story, the shop's for the rest.
                 shownAsk = taken
@@ -1062,8 +1087,32 @@ object HudhudSheet {
         private class Answered(
             val heard: String, val ask: Hudhud.Ask?, val answer: HudhudBook.Answer, val next: List<Hudhud.Ask>,
             val taken: com.innovation313.roshankhata.data.Alias? = null,
-            val aliasCard: com.innovation313.roshankhata.data.HudhudAliasRead.Card? = null
+            val aliasCard: com.innovation313.roshankhata.data.HudhudAliasRead.Card? = null,
+            /** How the answer is given (the reply plan); null: as always (a failed read). */
+            val reply: Reply? = null
         )
+
+        /** The reply plan of one answer: what it read, its frame, and what the sheet draws (HudhudReply, shared with the computer). */
+        private class Reply(val sig: HudhudReply.Signals, val frame: HudhudReply.Frame, val shown: HudhudReply.Shown)
+
+        /**
+         * The reply plan for [ask] answered with [card] (null: "say it again", answered with the last card) in the talk [here] — the
+         * computer's panel calls the same shared functions. [said]: the words to read the mood of ("" for a chip). Runs on
+         * Dispatchers.Default: the owner's name for himself is read from the preferences.
+         */
+        @androidx.annotation.WorkerThread
+        private fun replyFor(
+            said: String, typed: Boolean, ask: Hudhud.Ask, card: com.innovation313.roshankhata.data.AnswerCard?,
+            here: com.innovation313.roshankhata.data.HudhudDialogue.State, before: List<Hudhud.Ask>
+        ): Reply {
+            val env = com.innovation313.roshankhata.data.HudhudPhoneEnv(ctx)
+            // "Say it again" has no card of its own (the last one is shown again): the plan only decides whether that was a miss.
+            val c = card ?: com.innovation313.roshankhata.data.AnswerCard(com.innovation313.roshankhata.data.AnswerCard.Mood.CALM)
+            val outcome = com.innovation313.roshankhata.data.HudhudCoordinator.outcomeOf(ask, c, { env.getString(it) }).outcome
+            val sig = HudhudReply.signals(said, ask, here, typed, Locale.getDefault().toLanguageTag())
+            val frame = HudhudReply.frame(sig, ask, c, outcome, env.callMe(), AnswerGate.reports(), before)
+            return Reply(sig, frame, HudhudReply.shown(frame, c, HudhudBook.say(ctx)))
+        }
 
         /** Whether the shop's words may be taught or confirmed here: the owner (SETTINGS, owner-only), never a helper's read-only copy. */
         @androidx.annotation.WorkerThread
@@ -1130,11 +1179,13 @@ object HudhudSheet {
          * not place, the nearest meanings he knows; else what follows the answer.
          */
         private fun chipsFor(
-            heard: String, ask: Hudhud.Ask?, answer: HudhudBook.Answer, names: List<Hudhud.Name>, products: List<Hudhud.Name>
+            heard: String, ask: Hudhud.Ask?, answer: HudhudBook.Answer, names: List<Hudhud.Name>, products: List<Hudhud.Name>,
+            /** The same question asked a third time (the reply plan's "anything else?"): the other readings of its words. */
+            otherWay: Boolean = false
         ): List<Hudhud.Ask> {
             // One rule with the computer's panel (AnswerBook.chipsFor, shared since 16 Nov 2026).
             return com.innovation313.roshankhata.data.AnswerBook.chipsFor(
-                com.innovation313.roshankhata.data.HudhudPhoneEnv(ctx), heard, ask, answer.options, answer.tookAs != null,
+                com.innovation313.roshankhata.data.HudhudPhoneEnv(ctx), heard, ask, answer.options, answer.tookAs != null || otherWay,
                 names, products, topics, Locale.getDefault().toLanguageTag()
             )
         }
@@ -1144,8 +1195,11 @@ object HudhudSheet {
         /** The last spoken question was words he could not place ([HudhudListen.listensAgain]). */
         private var lastNotUnderstood = false
 
-        /** The last answer that was an answer (not a change to his voice): what "phir se batao" shows again. */
+        /** The last answer that was an answer (not a change to his voice, nor the reply plan's guide): what "phir se batao" shows again. */
         private var lastReal: HudhudBook.Answer? = null
+
+        /** The reply plan of the card on show ([last]): its lead and tail are drawn, and [say] says what it chose. */
+        private var shownFrame: HudhudReply.Frame = HudhudReply.PLAIN
 
         /**
          * A change to how he speaks, asked of him (14 Nov 2026, the owner's list: "ahista bolo", "chup ho jao", "awaaz
@@ -1173,8 +1227,12 @@ object HudhudSheet {
             HudhudLookDoor.apply(host, made, heard, speakAllowed) { if (!closed) chip(heard, Hudhud.Ask.LookDone(made), input) }
         }
 
-        private fun show(a: HudhudBook.Answer, speak: Boolean) {
-            if (a.voice == null) lastReal = a
+        private fun show(a: HudhudBook.Answer, speak: Boolean, reply: Reply? = null) {
+            // The guide (BC-1170) is no answer to show again: "phir se" after it is still the guide, never the guide as an answer.
+            if (a.voice == null && reply?.frame?.replaces != true) lastReal = a
+            shownFrame = reply?.frame ?: HudhudReply.PLAIN
+            tvLead.textOrGone(reply?.shown?.lead)
+            tvTail.textOrGone(reply?.shown?.tail)
             // A check row belongs to the answer it was offered under; any other card shows none (offerCheck brings it back).
             checkRow.visibility = View.GONE
             // So do the shop's-words line and question ([answer] brings them back for its own card).
@@ -1325,6 +1383,8 @@ object HudhudSheet {
             fun notSaying() { if (sayTurn == turn) { talking = false; refresh() } }
             showPose(Pose.TALKING)
             refresh()
+            // What the reply plan chose to say of the card on show (all of it for any other card).
+            val frame = if (last === a) shownFrame else HudhudReply.PLAIN
             voiceJob = host.lifecycleScope.launch {
                 val plan = voice.plan()
                 if (closed || last !== a) { notSaying(); return@launch }
@@ -1332,6 +1392,13 @@ object HudhudSheet {
                     notSaying()
                     note(R.string.hudhud_no_voice)
                     settle(a.mood)
+                    return@launch
+                }
+                // The guide (BC-1170): its own line only, in the voice's words; nothing of a card is asked again.
+                if (frame.speak == HudhudReply.Speak.LEAD_ONLY) {
+                    val lead = HudhudReply.speech(frame, null, HudhudBook.say(plan.words))
+                    if (lead == null) { notSaying(); settle(a.mood); return@launch }
+                    speakNow(a, lead, plan)
                     return@launch
                 }
                 val ask = a.ask
@@ -1344,18 +1411,21 @@ object HudhudSheet {
                 }
                 if (closed || last !== a) { notSaying(); return@launch }
                 val hidden = BalancePrivacy.isHidden(ctx)
-                val speech = card?.let { HudhudBook.speech(plan.words, it, hidden) }
+                // Only what the plan says of the card (BRIEF: the figure; CALM: the first line); the secrets filter is the speech's own.
+                val speech = card?.let { HudhudBook.speech(plan.words, HudhudBook.spokenPart(it, frame), hidden) }
                 when {
                     plan.fallback -> fallbackNote(plan)
                     speech == null && a.money && hidden -> note(R.string.hudhud_quiet)
                     speech?.leftOutMoney == true -> note(R.string.hudhud_quiet)
                 }
-                if (speech == null) {
+                // The plan's lead and tail around it, in the voice's words; with nothing of the card to say, nothing is said.
+                val text = HudhudReply.speech(frame, speech?.text, HudhudBook.say(plan.words))
+                if (text == null) {
                     notSaying()
                     settle(a.mood)
                     return@launch
                 }
-                speakNow(a, speech.text, plan)
+                speakNow(a, text, plan)
             }
         }
 

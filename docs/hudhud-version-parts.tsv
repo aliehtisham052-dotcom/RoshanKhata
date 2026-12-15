@@ -22,6 +22,9 @@
 #  - HudhudDialogue.kt reads follow-up turns ("no, the other Ali") AND keeps the stale-memory rule; listed as guards.
 #  - HudhudKnowledge.kt / HudhudKnowledgeAtoms.kt: answers from atoms, but limitOf() refuses doses, medical, tax and religious rulings; listed as guards.
 #  - HudhudCounter.kt, HudhudEveryday.kt, HudhudRecords.kt are readers that carry gate notes in comments only; listed as parser.
+#  - HudhudReply.kt / HudhudReplyWords.kt (15 Dec 2026, the reply plan, D15-12): read no sentence into a question (the reading is made
+#    before them and never changed), but hold the clamps that keep a draft, a refusal, a faith or a quiet card untouched and BC-1170's
+#    guide; listed as guards, so a change to what a plan may add moves the guards' id.
 part_group	path
 model	app/src/main/assets/hudhud/sense.bin
 model	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSense.kt
@@ -33,6 +36,8 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudReadFailure.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKnowledge.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKnowledgeAtoms.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudReply.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudReplyWords.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAdviceAsk.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudBareAmount.kt

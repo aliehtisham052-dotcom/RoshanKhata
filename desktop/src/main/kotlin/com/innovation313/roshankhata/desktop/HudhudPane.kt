@@ -41,9 +41,11 @@ import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.Hudhud
 import com.innovation313.roshankhata.data.HudhudAliasRead
 import com.innovation313.roshankhata.data.HudhudAliasWords
+import com.innovation313.roshankhata.data.HudhudCoordinator
 import com.innovation313.roshankhata.data.HudhudDialogue
 import com.innovation313.roshankhata.data.HudhudLook
 import com.innovation313.roshankhata.data.HudhudReadFailure
+import com.innovation313.roshankhata.data.HudhudReply
 import com.innovation313.roshankhata.data.HudhudSense
 import com.innovation313.roshankhata.data.HudhudSenseState
 import com.innovation313.roshankhata.data.KhataDao
@@ -408,8 +410,14 @@ fun HudhudPanel(
     // The talk (Marhala 7, the phone's own rule): ended by another business, another person signed in, ten quiet minutes, a greeting.
     // The panel is handed the open business's own DAO: another business is another DAO, so the talk is filed by it.
     var talk by remember(dao) { mutableStateOf(HudhudDialogue.State()) }
-    // The last answer that was an answer, for "dobara bolo" (the phone's lastReal): the card again, as it was.
+    // The last answer that was an answer, for "dobara bolo" (the phone's lastReal): the card again, as it was — unless it was a miss
+    // (BC-1170: then the reply plan's guide, HudhudReply.GUIDE, the phone's rule).
     var lastReal by remember { mutableStateOf<AnswerCard?>(null) }
+    // The reply plan (HudhudReply, 15 Dec 2026, the phone's own): its lead line over the card and tail line under it, and the
+    // answer's chips before this one (the last sentence's choices, which CALM and GUIDE offer again).
+    var lead by remember { mutableStateOf<String?>(null) }
+    var tail by remember { mutableStateOf<String?>(null) }
+    var lastNext by remember { mutableStateOf<List<Hudhud.Ask>>(emptyList()) }
     fun talkNow() = HudhudDialogue.current(
         talk, System.identityHashCode(dao).toLong(),
         HudhudDialogue.who(Access.account(Access.current), AnswerGate.reports(), AnswerGate.staff()),
@@ -485,18 +493,41 @@ fun HudhudPanel(
                 val used = read.taken ?: read.first
                 if (used != null && aliases != null) AppScope.launch(Dispatchers.IO) { aliases.touch(used.id, now) }
                 val again = (q as? Hudhud.Ask.Voice)?.change == Hudhud.VoiceChange.AGAIN
-                val answer = lastReal.takeIf { again } ?: withContext(Dispatchers.IO) { AnswerBook.answer(env, dao, q, parties) }
+                val kept = lastReal.takeIf { again }
+                val book = if (kept != null) null else withContext(Dispatchers.IO) { AnswerBook.answer(env, dao, q, parties) }
+                val before = lastNext
+                // The reply plan (shared with the phone's sheet): read beside the reading, never fed back; the card is the book's own.
+                val reply = withContext(Dispatchers.Default) {
+                    // "Say it again" has no card of its own (the last one is shown again): the plan only decides whether that was a miss.
+                    val c = book ?: AnswerCard(AnswerCard.Mood.CALM)
+                    val outcome = HudhudCoordinator.outcomeOf(q, c, { env.getString(it) }).outcome
+                    // Mood words are read from what he typed; a chip or a row clicked says none.
+                    val sig = HudhudReply.signals(if (known == null) words else "", q, state, typed = known == null, language = language)
+                    val frame = HudhudReply.frame(sig, q, c, outcome, env.callMe(), AnswerGate.reports(), before)
+                    Triple(sig, frame, HudhudReply.shown(frame, c) { k, a -> if (a == null) env.getString(k) else env.getString(k, a) })
+                }
+                val (sig, frame, shown) = reply
+                val answer = when {
+                    frame.replaces -> shown.card
+                    kept != null -> kept
+                    else -> requireNotNull(book)
+                }
                 val next = withContext(Dispatchers.Default) {
-                    AnswerBook.chipsFor(env, words, q, answer.options, answer.tookAs != null, names, products, topics, language)
+                    HudhudReply.chips(
+                        frame,
+                        AnswerBook.chipsFor(env, words, q, answer.options, answer.tookAs != null || frame.otherWay, names, products, topics, language),
+                        answer.options
+                    )
                 }
                 // The shop's-words question under the card: the owner's alone; the list read on IO.
                 val question = if (aliases == null || !DeskAliases.mayTeach()) null else withContext(Dispatchers.IO) {
                     runCatching { HudhudAliasRead.cardAfter(tap, read.heard, names, products, staff, aliases, now) }.getOrNull()
                 }
                 // What the talk is about now, so "uska number?" carries on (the phone's own rule).
-                talk = HudhudDialogue.after(state, q, answer.reverent, System.currentTimeMillis())
-                if (answer.voice == null) lastReal = answer
-                PanelAnswer(HudhudDeskEnv.forDesk(answer, env.words), next, q, read.taken, question)
+                talk = HudhudReply.after(state, q, answer.reverent, System.currentTimeMillis(), sig, frame)
+                // The guide is no answer to show again: "dobara" after it is still the guide.
+                if (answer.voice == null && !frame.replaces) lastReal = answer
+                PanelAnswer(HudhudDeskEnv.forDesk(answer, env.words), next, q, read.taken, question, shown.lead, shown.tail)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -506,8 +537,14 @@ fun HudhudPanel(
                 card = AnswerBook.failed(env)
                 chips = HudhudDeskEnv.labelled(env, AnswerBook.usualChips(env), null)
                 shownAsk = null
+                lead = null
+                tail = null
+                lastNext = emptyList()
             } else {
                 card = result.card
+                lead = result.lead
+                tail = result.tail
+                lastNext = result.next
                 chips = HudhudDeskEnv.labelled(env, result.next + AnswerBook.usualChips(env), result.card)
                 shownAsk = (result.ask as? Hudhud.Ask.Guessed)?.ask ?: result.ask
                 takenLine = result.taken?.let { HudhudAliasWords.takenAs(env.words, it, Format::isolate) }
@@ -570,7 +607,10 @@ fun HudhudPanel(
     ) {
         asked?.let { Text(word(W.hudhud_you_asked, Format.isolate(it)), color = c.inkSoft, fontSize = 13.sp) }
         takenLine?.let { Text(it, color = c.brandGreenText, fontSize = 12.sp) }
+        // The reply plan's lines (HudhudReply): over and under the card, never inside it.
+        lead?.let { Text(it, color = c.ink, fontSize = 14.sp) }
         AnswerCardView(card, onOpen, onParty, onAutomations) { a, words, party -> row(a, words, party) }
+        tail?.let { Text(it, color = c.textMuted, fontSize = 13.sp) }
         aliasCard?.let { q ->
             AliasAskRow(HudhudAliasRead.text(env.words, q, Format::isolate), aliasReply, aliasBusy, { aliasYes(q) }, { aliasNo(q) })
         }
@@ -587,7 +627,9 @@ fun HudhudPanel(
 /** A question answered: the card, the chips after it, what it was read as, the word that named the man, the question under it. */
 private class PanelAnswer(
     val card: AnswerCard, val next: List<Hudhud.Ask>, val ask: Hudhud.Ask,
-    val taken: com.innovation313.roshankhata.data.Alias?, val aliasCard: HudhudAliasRead.Card?
+    val taken: com.innovation313.roshankhata.data.Alias?, val aliasCard: HudhudAliasRead.Card?,
+    /** The reply plan's lead and tail lines, in the app's language (null: none). */
+    val lead: String? = null, val tail: String? = null
 )
 
 /** The card: what it was taken as, the heading and figure, its lines, verses and rows, and its one button. */

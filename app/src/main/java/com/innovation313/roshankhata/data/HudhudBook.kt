@@ -136,7 +136,34 @@ object HudhudBook {
     fun failed(context: Context): Answer = card(AnswerBook.failed(env(context)))
 
     suspend fun answer(context: Context, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>): Answer =
-        card(AnswerBook.answer(env(context), dao, ask, parties))
+        card(answerCard(context, dao, ask, parties))
+
+    /**
+     * The shared card itself ([AnswerBook.answer]), for what reads the card before the sheet draws it — the Coordinator's outcome
+     * and the reply plan ([HudhudReply], 15 Dec 2026); [card] turns it into the sheet's card, field by field. Reads the book: off
+     * the main thread.
+     */
+    suspend fun answerCard(context: Context, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>): AnswerCard =
+        AnswerBook.answer(env(context), dao, ask, parties)
+
+    /** The reply plan's words in the language of [w] (the app's, or the voice's): a word by its key, with its one argument. */
+    fun say(w: Context): (String, String?) -> String {
+        val e = env(w)
+        return { key, arg -> if (arg == null) e.getString(key) else e.getString(key, arg) }
+    }
+
+    /**
+     * [a] cut to what [frame] says of it ([HudhudReply.said]: the heading and figure, the first line…), for its SPEECH only — the
+     * sheet always draws [a] whole. Every other field (the secrets, the money flag, its own spoken words) is kept, so [speech] masks
+     * and hides as it always does.
+     */
+    fun spokenPart(a: Answer, frame: HudhudReply.Frame): Answer {
+        if (frame.speak == HudhudReply.Speak.FULL) return a
+        // The plan's lead alone (GUIDE): nothing of the card is said.
+        if (frame.speak == HudhudReply.Speak.LEAD_ONLY) return a.copy(label = null, figure = null, lines = emptyList(), rows = emptyList(), spoken = null)
+        val said = HudhudReply.said(frame.speak, a.figure, a.lines, a.rows.size)
+        return a.copy(lines = said.lines, rows = a.rows.take(said.rows))
+    }
 
     /** The morning bubble's line on Home (counts only, never an amount). */
     suspend fun greetingLine(context: Context, dao: KhataDao, bell: Int): String = AnswerBook.greetingLine(env(context), dao, bell)

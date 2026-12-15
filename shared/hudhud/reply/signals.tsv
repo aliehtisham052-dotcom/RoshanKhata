@@ -4,12 +4,14 @@
 # CASUAL rows may hold tum/tu/oye: they are read, never spoken. fa 'تو' counts as a pronoun only (whole token, not ur 'then').
 # 'jaldi bolo' alone stays the engine's FASTER, 'phir se' / 'samajh nahi aya' alone after an ACCEPT stays AGAIN, a bare thanks stays Talk.THANKS.
 # Invented by Claude (Sonnet), AI-written, synthetic. sd, bn, ar, fa are beta (D17); in/hi/ur/en/ur-Latn have no native sign-off recorded.
+# Markers (Opus review, 15 Dec 2026): '=word' counts only when the sentence's language is the row's (fa/sd 'تو' is Urdu's 'to', sd 'کل'
+# laugh is Urdu's 'kal'); '^word' counts only as the sentence's first word (a vocative 'bhai, ...', never 'Danish bhai ka'). ur 'تو' and en
+# 'right now' were taken out: Urdu's particle 'to' and 'as it stands now' are no mood. A word ending in '?' counts only as the whole sentence.
 en	HURRY	quick
 en	HURRY	quickly
 en	HURRY	fast
 en	HURRY	hurry
 en	HURRY	asap
-en	HURRY	right now
 en	HURRY	just the number
 en	HURRY	only the number
 en	HURRY	just the figure
@@ -93,11 +95,10 @@ en	CASUAL	pal
 en	CASUAL	hey man
 ur	CASUAL	یار
 ur	CASUAL	تم
-ur	CASUAL	تو
 ur	CASUAL	تیرا
 ur	CASUAL	تمہارا
 ur	CASUAL	اوئے
-ur	CASUAL	بھائی
+ur	CASUAL	^بھائی
 ur	CASUAL	ابے
 ur-Latn	CASUAL	yaar
 ur-Latn	CASUAL	yar
@@ -107,7 +108,7 @@ ur-Latn	CASUAL	tera
 ur-Latn	CASUAL	tumhara
 ur-Latn	CASUAL	oye
 ur-Latn	CASUAL	oy
-ur-Latn	CASUAL	bhai
+ur-Latn	CASUAL	^bhai
 ur-Latn	CASUAL	abe
 ur-Latn	CASUAL	abey
 hi	CASUAL	यार
@@ -116,21 +117,21 @@ hi	CASUAL	तू
 hi	CASUAL	तेरा
 hi	CASUAL	तुम्हारा
 hi	CASUAL	ओए
-hi	CASUAL	भाई
+hi	CASUAL	^भाई
 hi	CASUAL	अबे
 sd	CASUAL	يار
 sd	CASUAL	تون
-sd	CASUAL	تو
+sd	CASUAL	=تو
 sd	CASUAL	تنهنجو
 sd	CASUAL	اڙي
-sd	CASUAL	ادا
-sd	CASUAL	ڀاءُ
+sd	CASUAL	^ادا
+sd	CASUAL	^ڀاءُ
 bn	CASUAL	তুমি
 bn	CASUAL	তুই
 bn	CASUAL	তোমার
 bn	CASUAL	তোর
 bn	CASUAL	দোস্ত
-bn	CASUAL	ভাই
+bn	CASUAL	^ভাই
 bn	CASUAL	ওই
 ar	CASUAL	يا صاحبي
 ar	CASUAL	يا صديقي
@@ -139,7 +140,7 @@ ar	CASUAL	يا اخي
 ar	CASUAL	يا زلمة
 ar	CASUAL	يا رجل
 ar	CASUAL	يا حبيبي
-fa	CASUAL	تو
+fa	CASUAL	=تو
 fa	CASUAL	داداش
 fa	CASUAL	رفیق
 fa	CASUAL	ای بابا
@@ -295,7 +296,7 @@ hi	JOKE	🤣
 sd	JOKE	هاها
 sd	JOKE	هاهاها
 sd	JOKE	مذاق
-sd	JOKE	کل
+sd	JOKE	=کل
 sd	JOKE	کلڻ
 sd	JOKE	😂
 sd	JOKE	😄

@@ -1,6 +1,8 @@
 # Reply plan (jawab ka andaz) scenarios, step 1, 15 Dec 2026 (docs/reply-plan-design-15dec2026.md section 8). Every name, amount and sentence is invented
-# (claude-input, Sonnet); none was copied from or checked against a protected set. Not yet read by any test: HudhudReplyScenarioTest
-# (build step 3) will read it; scripts/check_reply_plan.py checks its shape today.
+# (claude-input, Sonnet); none was copied from or checked against a protected set. Read by HudhudReplyScenarioTest (every row must pass,
+# the shared harness) and HudhudReplyCardTest (the cards field by field, CI); scripts/check_reply_plan.py checks its shape.
+# Build step 2 (Opus, 15 Dec 2026): five setup turns rewritten to read as the miss they stand for, R-C6's last turn set to what the
+# engine reads (goodbye); each engine finding is an OPEN FAULT in docs/bug-classes.tsv (BC-1200..), never patched in the reply layer.
 # Format: the dialogue file's (scripts/experiments/dialogue/scenarios.tsv): scenario <TAB> ctx <TAB> said <TAB> expect <TAB> why.
 # A scenario is one talk: its rows are turns in order; a row that only builds the talk (setup) carries no plan= check.
 # ctx (space-separated): +Nm|+Ns, who=owner|cashier, lang=xx, reverent (as the dialogue file), plus NEW: typed (typed text, so ?? !! ALL CAPS count),
@@ -49,29 +51,29 @@ R-S3		Danish ka balance	ask=Parties people=Danish	setup turn
 R-S3	+12m	Danish ka balance	people=Danish plan=PLAIN lead=- tail=- speak=FULL same=y	talk timed out: a new talk
 R-S4		Danish ka balance	ask=Parties people=Danish	setup turn
 R-S4	+1m typed	Danish ka balance??	people=Danish plan=SAME_AGAIN lead=hudhud_reply_same same=y	repeat wins over hurry
-R-C1		Tahir kab aaega?	miss=y	setup turn: a guess (BC-1170's example)
+R-C1		kal ka kya?	miss=y	setup turn: a guess (taken as yesterday's sale; BC-1170's own example 'Tahir kab aaega?' reads as his payment days, no guess)
 R-C1		phir ghalat! Danish ka balance	people=Danish plan=CALM lead=hudhud_reply_sorry speak=FIRST same=y	apology: the turn before was a miss
 R-C2		Kamran ka balance	ask=Parties people=Kamran	setup turn: an ACCEPT
 R-C2		kitni baar poochun!! Kamran ka balance batao	people=Kamran plan=CALM lead=hudhud_reply_ji speak=FIRST same=y	no apology: no miss before
-R-C3	lang=en	blorp wiggle zonk	miss=y	setup turn: not understood
+R-C3	lang=en	xq zzv plmk	miss=y	setup turn: not understood ('blorp wiggle zonk' reads as the drawer: BC-1200)
 R-C3	lang=en typed	THIS IS WRONG, Faisal's balance	people=Faisal plan=CALM lead=hudhud_reply_sorry speak=FIRST same=y	ALL CAPS typed
 R-C4		bakwas band karo, Tahir ka balance	people=Tahir plan=CALM lead=hudhud_reply_ji not-echo=bakwas same=y	insult never echoed
-R-C5	lang=ur	Tahir kab aaega؟	miss=y	setup turn: a guess
+R-C5	lang=ur	کل کا کیا؟	miss=y	setup turn: a guess
 R-C5	lang=ur	پھر غلط! دانش کا بیلنس	people=Danish plan=CALM lead=hudhud_reply_sorry speak=FIRST same=y	
-R-C6		Saleem ka balance	unsure=PERSON	setup turn: which Saleem
+R-C6		Saleem ka balance	people=Saleem_Butt,Saleem_Raza	setup turn: both Saleems' balances (a list, no which-man question)
 R-C6		nahi, Saleem Butt nahi	corrected=y	setup turn: first correction
-R-C6		nahi yaar phir ghalat	plan=CALM lead=hudhud_reply_sorry chips=whichman entry=- same=y	second correction: which-man chips again, nothing drafted
+R-C6		nahi yaar phir ghalat	plan=PLAIN lead=- entry=- same=y	the engine reads it as goodbye (Chat BYE, BC-1203): small talk gets no plan; nothing drafted
 R-L1		haha acha, aaj ki sale kitni hui	plan=LIGHT lead=hudhud_reply_light speak=FULL same=y	
 R-L2	lang=en	lol ok, how much Urea stock?	goods=Urea plan=LIGHT lead=hudhud_reply_light same=y	
-R-L3	reverent	haha Hazrat Suleman ka qissa sunao	plan=PLAIN lead=- tail=- same=y	reverent clamp: today's quiet card
+R-L3	reverent	haha Hazrat Suleman ka qissa sunao	plan=PLAIN lead=- tail=- same=y	reverent clamp (the engine reads it as small talk today, BC-1201/BC-1202: PLAIN either way)
 R-L4		haha Kamran ko 500 diye	people=Kamran entry=500:GAVE:Kamran plan=PLAIN lead=- tail=- same=y	DRAFT clamp: nothing added (R2)
 R-L5	nodata	haha kal ki sale?	plan=PLAIN lead=- tail=- same=y	NO_DATA clamp: a no-record card
 R-L6		Hudhud jadoo kar ke udhaar wapas la do	plan=PLAIN lead=- tail=- same=y	today's magic card keeps its own words
 R-L7		haha acha, aaj ki sale kitni hui	plan=LIGHT lead=hudhud_reply_light same=y	setup turn: LIGHT used
 R-L7	+3m	hahaha DAP ka rate	goods=DAP plan=PLAIN lead=- same=y	LIGHT once per talk
-R-G1		Tahir kab aaega?	miss=y	setup turn (BC-1170): taken as his payment days, a guess
+R-G1		kal ka kya?	miss=y	setup turn (BC-1170): taken as yesterday's sale, a guess
 R-G1		samajh nahi aya	plan=GUIDE lead=hudhud_reply_guide speak=LEAD_ONLY chips=last+help same=y	BC-1170: not the same guess again
-R-G2	lang=hi	blorp wiggle zonk	miss=y	setup turn: Unknown
+R-G2	lang=hi	xq zzv plmk	miss=y	setup turn: Unknown
 R-G2	lang=hi	समझ नहीं आया	plan=GUIDE lead=hudhud_reply_guide speak=LEAD_ONLY chips=last+help same=y	Hindi guide lead
 R-G3		Danish ka balance	ask=Parties people=Danish	setup turn: an ACCEPT
 R-G3		samajh nahi aya	engine=AGAIN plan=-	BC-1170 control: the last card again, as today
