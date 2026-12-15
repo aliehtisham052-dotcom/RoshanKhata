@@ -731,24 +731,24 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Confidence: VERIFIED 14 Dec 2026 (figure test)
 
 ### F73 Plan progress: paid so far and what is left
-- Function: `data/Installment.kt::PlanProgress.remaining`, `data/KhataDao.kt::observePlans`, `data/AnswerRecordFacts.kt::plan`
+- Function: `data/Installment.kt::PlanProgress.remaining`, `data/KhataDao.kt::observePlans`, `data/AnswerRecordFacts.kt::plan`, `data/Installment.kt::PlanProgress.percentOf`
 - Reads: payment_plans(partyId,totalAmount,installmentAmount,nextDueDate,note,createdAt,isClosed,closedAt,isDeleted); installments(planId,amount,paidAt,note,isDeleted); parties(isDeleted)
 - Window: all time, no window
 - Left out: binned plans; a binned party's plans; binned instalments. Paid over the total leaves nought, never a minus
-- Rounding: none in the sum; remaining = max(total - paid, 0)
+- Rounding: none in the sum; remaining = max(total - paid, 0). The row's bar (D15-01, BC-1052): PlanProgress.percentOf, paid x 100 / total in exact decimals rounded half up; 100 only when nothing is left (Money), 0 only when nothing is paid
 - Gate: amounts behind REPORTS; the day and the count for every role
-- Shown on: Hudhud a customer's plan card; Plans screen row (Paid x of y, Remaining z): app PlansActivity.kt (ui/PlanAdapter.kt), desktop RecordsPanes.kt
-- Confidence: VERIFIED 14 Dec 2026 (figure test). A plan is a promise: it adds nothing to the balance
+- Shown on: Hudhud a customer's plan card; Plans screen row (Paid x of y, Remaining z, the progress bar): app PlansActivity.kt (ui/PlanAdapter.kt), desktop RecordsPanes.kt
+- Confidence: VERIFIED 14 Dec 2026 (figure test); the bar 15 Dec 2026 (PlanPercentTest: 29 of 100 shows 29, was 28). A plan is a promise: it adds nothing to the balance
 
 ### F74 Open plans: how many, how many due, total left to come
-- Function: `data/Installment.kt::PlanProgress.remaining`, `data/KhataDao.kt::openPlansOnce`, `data/AnswerFacts.kt::plans`
+- Function: `data/Installment.kt::PlanProgress.remaining`, `data/Installment.kt::PlanProgress.isDueBefore`, `data/KhataDao.kt::openPlansOnce`, `data/AnswerFacts.kt::plans`, `data/LedgerAlerts.kt::dueCounts`
 - Reads: payment_plans(isClosed,nextDueDate,totalAmount,isDeleted); installments(planId,amount,isDeleted); parties(isDeleted)
-- Window: all open plans, no window; due = nextDueDate before the end of today (a plan with no day set is never due)
-- Left out: closed plans; binned plans; a binned party's plans
+- Window: all open plans, no window; due = nextDueDate before the end of today AND something left to pay (more than half the shop's coin), the bell's rule (D15-02); a plan with no day set is never due
+- Left out: closed plans; binned plans; a binned party's plans; from the due count, an open plan already paid up (D15-02)
 - Rounding: none; sum of each plan's remaining
 - Gate: counts for every role; the sum behind REPORTS
-- Shown on: Hudhud plans card (AnswerFacts.kt plans); Plans screen open rows: app PlansActivity.kt, desktop RecordsPanes.kt
-- Confidence: VERIFIED 14 Dec 2026 (figure test). The bell's own count also asks that something is left to pay (LedgerAlerts.dueCounts); Hudhud's due count does not, which differs only for an open plan already paid up
+- Shown on: Hudhud plans card (AnswerFacts.kt plans); the bell's plan rows and the daily notice's count (LedgerAlerts.kt); Plans screen open rows: app PlansActivity.kt, desktop RecordsPanes.kt
+- Confidence: VERIFIED 15 Dec 2026 (figure test). One due rule, PlanProgress.isDueBefore, for the card, the bell's rows and the daily count (D15-02, BC-1143): the card had counted an open plan already paid up as due; the bell never did. The Plans screen row's own 'overdue' label does not ask it yet (BC-1160, OPEN)
 
 ### F75 An instalment received: one khata payment, and the plan closes when paid up
 - Function: `data/Installment.kt::Installment`, `data/KhataDao.kt::recordPlanPayment`
@@ -839,17 +839,17 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Rounding: none (raw sums); a balance within half the shop's coin of nought is nought (Money)
 - Gate: REPORTS (a supplier's balance, BC-828)
 - Shown on: Hudhud a supplier's balance (F04) and the bills card line 'You owe suppliers' (every live supplier); Bills screen 'You owe': app BillsActivity.kt, desktop RecordsPanes.kt (only the suppliers with a live bill: D13)
-- Confidence: VERIFIED 15 Dec 2026 (figure test)
+- Confidence: VERIFIED 15 Dec 2026 (figure test). The figure is the balance and did not change with D15-03; the Bills screen's rows now say what is still owed on each bill (F84), not this figure
 
 ### F84 Supplier bills still unpaid: how many, how many due
-- Function: `data/AnswerFacts.kt::bills`, `data/KhataDao.kt::observeBills`
-- Reads: supplier_bills(isPaidInFull,ledgerEntryId,dueDate,totalAmount,isDeleted); transactions(partyId,isGiven,amount,isDeleted) as the supplier's balance; parties(isDeleted)
-- Window: no window; due = dueDate before the end of today (calendar day); a bill with no due day is never due
-- Left out: bills paid at once (cash or bank); a credit bill whose supplier is owed nothing now (BC-1142: the Bills screen's row says Settled); binned bills; a binned supplier's bills
-- Rounding: none; the supplier's balance below nought by Money.isNegative (half the shop's coin)
-- Gate: count and due count for every role; each bill's total and the owed line behind REPORTS
-- Shown on: Hudhud bills card (AnswerFacts.kt bills); Bills screen row status (You owe / overdue / Settled): app BillsActivity.kt (ui/BillAdapter.kt), desktop RecordsPanes.kt
-- Confidence: VERIFIED 15 Dec 2026 (figure test). The bell lays a supplier's balance on his bills newest first (CashFlow.kt, D14); the card and the screen do not
+- Function: `data/BillOwed.kt::BillOwed.lay`, `data/BillOwed.kt::BillOwed.onList`, `data/AnswerFacts.kt::bills`, `data/KhataDao.kt::observeBills`, `data/CashFlow.kt::CashFlow.items`
+- Reads: supplier_bills(id,isPaidInFull,ledgerEntryId,billDate,dueDate,totalAmount,isDeleted); transactions(partyId,isGiven,amount,isDeleted) as the supplier's balance; parties(isDeleted)
+- Window: no window; the supplier's debt (balance below nought) laid on his credit bills newest first (bill day, then id), each taking at most its total (D15-03, D14); a bill it reaches is unpaid; due = such a bill with its dueDate before the end of today (calendar day); a bill with no due day is never due
+- Left out: bills paid at once (cash or bank); an older credit bill the debt does not reach (covered: the row says Settled); a credit bill whose supplier is owed nothing now (BC-1142); binned bills; a binned supplier's bills
+- Rounding: none; what is left of the debt below half the shop's coin (Money.isPositive) is nought; each bill's share is min(its total, what is left)
+- Gate: count and due count for every role; each bill's share and the owed line behind REPORTS
+- Shown on: Hudhud bills card (AnswerFacts.kt bills: count, due count, each row what is still owed on that bill); Bills screen row status (You owe x on this bill / overdue / Settled): app BillsActivity.kt (ui/BillAdapter.kt), desktop RecordsPanes.kt; the bell's bill rows and the cash-flow page (CashFlow.items, the debt less pending cheques written to him: those are their own cheque rows)
+- Confidence: VERIFIED 15 Dec 2026 (figure test). One rule, BillOwed.lay, for the screen (both platforms), the card and the bell (D15-03, BC-1144, D14 FIXED)
 
 ### F85 One supplier over a span: what the shop paid him and what it took from him
 - Function: `data/AnswerBook.kt::movedOver`, `data/LedgerLines.kt::LedgerLines.of`, `data/KhataDao.kt::ledgerPointsOf`
@@ -888,7 +888,7 @@ Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 we
 - **D11 Stock sold basis (BY DESIGN, 25 Nov 2026).** Stock on hand counts every way goods left: a supplier's "I gave" (goods sent back) and a binned party's goods (M45, the owner's rule). `productsSoldSince` (the sales report's "Not selling") and the cover days / reorder (`StockCover.soldBase`) count customers only, because they ask how fast goods SELL; goods sent back to a supplier are no sale. Different questions; no code change.
 - **D12 Zakat.** Cash and stock are typed, not read from Valuation or the drawer. VERIFIED.
 - **D13 What is owed to suppliers (BY DESIGN, 15 Dec 2026, batch B5).** Hudhud's bills card says 'You owe suppliers' over every live supplier (`PartyTotals.of` of the suppliers' balances, F83); the Bills screen's 'You owe' (`BillsActivity.renderStats`, desktop `RecordsPanes.kt`) adds only the suppliers that have a live bill on its list. A supplier owed from an opening balance or a plain khata 'I got', with no bill, is in the first and not the second (invented: Nadeem Traders owed 7,000.70 by opening balance, no bill: card 7,000.70 more than the screen). Two questions: what the shop owes its suppliers, and what it owes the suppliers whose bills are listed. The card's number is the whole debt; no code changed.
-- **D14 Which bill is still unpaid (OPEN, 15 Dec 2026, batch B5).** A bill keeps no balance of its own (a payment in the khata is tied to no bill). The Bills screen's row and, since BC-1142, Hudhud's bills card read a credit bill as still owed while its supplier's balance is below nought; the bell (`LedgerAlerts`, through `CashFlow.items`) lays the supplier's balance, less his pending cheques given, on his credit bills newest first, so an old bill already covered is not due there. Invented: Rashid owes 1,000.00 with bills of 10,000.00 (due yesterday) and 5,000.00 (due next week): the screen and the card say both are owed and one is due; the bell says the new one carries the 1,000.00 and none is due now. One rule for all three is the owner's choice (recommended: CashFlow's, as it says which bill the debt is on); it moves the screen too, so it is not made here.
+- **D14 Which bill is still unpaid (FIXED 15 Dec 2026, D15-03, BC-1144).** A bill keeps no balance of its own (a payment in the khata is tied to no bill). The Bills screen's row and, since BC-1142, Hudhud's bills card read a credit bill as still owed while its supplier's balance was below nought; the bell (`LedgerAlerts`, through `CashFlow.items`) laid the supplier's balance on his credit bills newest first. The owner chose the bell's rule for all three (15 Dec 2026): `BillOwed.lay` lays a supplier's debt on his credit bills newest first (bill day, then id), each taking at most its total; a bill it does not reach is covered, neither unpaid nor due. The screen (phone `BillAdapter`, computer `BillState`) and the card read it through `BillOwed.onList`; `CashFlow.items` (the bell, the cash-flow page) through `BillOwed.lay` with the debt less the cheques already written to that supplier, because those are their own cheque rows there (a pending cheque is not yet in the khata, so the screen's header and rows still count it as owed). Each owed row now says what is still owed on that bill (the screen's "You owe x", the card's row figure), not the supplier's whole debt or the bill's total. Invented: Rashid owes 1,000.00 with bills of 10,000.00 (due yesterday) and 5,000.00 (due next week): before, the screen and the card said both owed and one due (rows "You owe 1,000.00" twice; the card's rows 10,000.00 and 5,000.00); the bell none due. After, all three: one bill owed (the 5,000.00 one, 1,000.00 on it), none due; the old bill says Settled. BillOwedTest, AnswerFiguresPurchaseTest, CashFlowTest.
 
 ## Not done
 

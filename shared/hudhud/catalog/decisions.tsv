@@ -87,9 +87,9 @@ column	staff	READ	cols=phone,monthlySalary,isActive,createdAt,role	reader=Answer
 column	staff	WITHHELD	cols=pinHash,pinSalt	why=a PIN's hash and salt: a secret
 column	staff_attendance	READ	cols=day,status	reader=AnswerRecordFacts.attendance	gate=STAFF	screen=StaffActivity	also=AnswerRecordFacts.staffPay
 column	staff_payments	READ	cols=amount,kind,timestamp,note	reader=AnswerRecordFacts.staffPaid	gate=STAFF	screen=StaffActivity	also=AnswerRecordFacts.staffPay
-column	supplier_bills	READ	cols=isPaidInFull,dueDate	reader=AnswerFacts.bills	gate=NONE	screen=BillsActivity
+column	supplier_bills	READ	cols=isPaidInFull,dueDate	reader=AnswerFacts.bills	gate=NONE	screen=BillsActivity	via=BillOwed.onList
 column	supplier_bills	READ	cols=billDate	reader=AnswerFacts.deliveries	gate=NONE	screen=BillsActivity
-column	supplier_bills	READ	cols=totalAmount	reader=AnswerFacts.bills	gate=REPORTS	screen=BillsActivity	also=AnswerFacts.deliveries+AnswerFacts.count	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
+column	supplier_bills	READ	cols=totalAmount	reader=AnswerFacts.bills	gate=REPORTS	screen=BillsActivity	via=BillOwed.onList	also=AnswerFacts.deliveries+AnswerFacts.count	stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	supplier_bills	READ	cols=billNumber,note,createdAt	reader=AnswerFacts.lastBill	gate=NONE	screen=BillsActivity
 column	supplier_bills	WITHHELD	cols=photoPath	why=a picture's file path on this phone
 column	transactions	READ	cols=amount,isGiven,timestamp	reader=AnswerFacts.person	gate=NONE	screen=PartyDetailActivity

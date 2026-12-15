@@ -391,15 +391,15 @@ column	supplier_bills.billDate	Long	READ	reader=AnswerFacts.deliveries;gate=NONE
 column	supplier_bills.billNumber	String?	READ	reader=AnswerFacts.lastBill;gate=NONE;screen=BillsActivity
 column	supplier_bills.createdAt	Long	READ	reader=AnswerFacts.lastBill;gate=NONE;screen=BillsActivity
 column	supplier_bills.deletedAt	Long?	STRUCT	pattern
-column	supplier_bills.dueDate	Long?	READ	reader=AnswerFacts.bills;gate=NONE;screen=BillsActivity
+column	supplier_bills.dueDate	Long?	READ	reader=AnswerFacts.bills;via=BillOwed.onList;gate=NONE;screen=BillsActivity
 column	supplier_bills.id	Long	STRUCT	pattern
 column	supplier_bills.isDeleted	Boolean	STRUCT	pattern
-column	supplier_bills.isPaidInFull	Boolean	READ	reader=AnswerFacts.bills;gate=NONE;screen=BillsActivity
+column	supplier_bills.isPaidInFull	Boolean	READ	reader=AnswerFacts.bills;via=BillOwed.onList;gate=NONE;screen=BillsActivity
 column	supplier_bills.ledgerEntryId	Long?	STRUCT	pattern
 column	supplier_bills.note	String?	READ	reader=AnswerFacts.lastBill;gate=NONE;screen=BillsActivity
 column	supplier_bills.partyId	Long	STRUCT	pattern
 column	supplier_bills.photoPath	String?	WITHHELD	why=a picture's file path on this phone
-column	supplier_bills.totalAmount	Double	READ	reader=AnswerFacts.bills;also=AnswerFacts.deliveries+AnswerFacts.count;gate=REPORTS;screen=BillsActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
+column	supplier_bills.totalAmount	Double	READ	reader=AnswerFacts.bills;via=BillOwed.onList;also=AnswerFacts.deliveries+AnswerFacts.count;gate=REPORTS;screen=BillsActivity;stricter=the screen lists the rows to anyone who opens it, but Hudhud adds them into one figure and that stays with REPORTS (owner and manager) until the owner decides a cashier may hear it
 column	supplier_bills.uid	String?	STRUCT	pattern
 column	transactions.amount	Double	READ	reader=AnswerFacts.person;gate=NONE;screen=PartyDetailActivity
 column	transactions.billItemId	Long?	STRUCT	pattern

@@ -183,9 +183,9 @@ training window closes, because the engine is frozen while a retrain is measured
 
 | ID | Decision | When |
 |---|---|---|
-| D15-01 | Plan bar (BC-1052): the payment-plan progress bar rounds, never truncates (29 of 100 shows 29%) | now |
-| D15-02 | Plans due (F74): the chatbot counts a plan as due only when something is left to pay, as the bell does | now |
-| D15-03 | Supplier bills still unpaid (D14): one rule on the Bills screen, the chatbot card and the bell: what a supplier owes is laid on his newest bills first; an older bill already covered is not unpaid or due | now |
+| D15-01 | Plan bar (BC-1052): the payment-plan progress bar rounds, never truncates (29 of 100 shows 29%) | done 15 Dec 2026 (branch d15-figures) |
+| D15-02 | Plans due (F74): the chatbot counts a plan as due only when something is left to pay, as the bell does | done 15 Dec 2026 (branch d15-figures) |
+| D15-03 | Supplier bills still unpaid (D14): one rule on the Bills screen, the chatbot card and the bell: what a supplier owes is laid on his newest bills first; an older bill already covered is not unpaid or due | done 15 Dec 2026 (branch d15-figures) |
 | D15-04 | Binned supplier and the drawer: kept as built (BC-1141), consistent with binned customers (BC-981) | done |
 | D15-05 | "How much did I pay X" (F85) keeps goods sent back, as the supplier's page; a money-only figure only if asked later | done |
 | D15-06 | Cashbook over long spans: the chatbot may give the whole book's money in / out / net | after window |
