@@ -1202,6 +1202,8 @@
     <string name="hudhud_kn_refuse_dose">میں کسی پروڈکٹ کی مقدار نہیں بتاتا۔ اس کا منظور شدہ لیبل پڑھیں؛ فصل کے لیے محکمہ زراعت، انسان یا جانور کے لیے ڈاکٹر، ویٹ یا فارماسسٹ سے پوچھیں۔</string>
     <string name="hudhud_kn_refuse_tax">میں ٹیکس کے ریٹ نہیں بتاتا: یہ قانون اور بجٹ کے ساتھ بدلتے ہیں۔ براہ کرم موجودہ ریٹ پاکستان میں FBR (fbr.gov.pk) سے، یا اپنے ملک کے ٹیکس دفتر یا ٹیکس مشیر سے تصدیق کریں۔</string>
     <string name="hudhud_kn_refuse_ruling">میں دینی فتویٰ نہیں دیتا۔ زکوٰۃ، قرض یا کیا جائز ہے، اس کے لیے کسی مستند حنفی عالم سے پوچھیں۔</string>
+    <!-- BC-1281 (16 Dec 2026, D15-21): who a prophet was; for scholars and books. Non-English: needs a native reader. -->
+    <string name="hudhud_about_prophet">انبیائے کرام علیہم السلام کا مقام بہت بلند ہے۔ میں آپ کی دکان کا کاروباری مددگار ہوں، اس لیے اپنی طرف سے دینی معلومات نہیں دیتا، تاکہ کوئی غلط بات نہ ہو جائے۔ ان کی زندگی اور تعلیمات کے لیے کسی مستند عالم سے پوچھیں اور معتبر کتابیں پڑھیں۔</string>
     <string name="hudhud_took_none">کھاتے میں %1$s کے ساتھ %2$s کا کوئی لین دین نہیں۔</string>
     <string name="hudhud_took_none_span">اس مدت میں کھاتے میں %1$s کے ساتھ %2$s کا کوئی لین دین نہیں۔</string>
     <string name="hudhud_l_took_last">آخری بار لیا</string>

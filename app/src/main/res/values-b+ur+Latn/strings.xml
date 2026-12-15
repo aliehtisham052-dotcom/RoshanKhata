@@ -1202,6 +1202,8 @@
     <string name="hudhud_kn_refuse_dose">Main kisi product ki miqdar nahi batata. Us ka manzoor shuda label parhein; fasal ke liye mahkama zaraat, insaan ya janwar ke liye doctor, vet ya pharmacist se poochein.</string>
     <string name="hudhud_kn_refuse_tax">Main tax ke rate nahi batata: ye qanoon aur budget ke saath badalte hain. Barah-e-karam maujooda rate Pakistan mein FBR (fbr.gov.pk) se, ya apne mulk ke tax daftar ya tax adviser se tasdeeq karein.</string>
     <string name="hudhud_kn_refuse_ruling">Main deeni fatwa nahi deta. Zakat, qarz ya kya jaiz hai, is ke liye kisi mustanad Hanafi aalim se poochein.</string>
+    <!-- BC-1281 (16 Dec 2026, D15-21): who a prophet was; for scholars and books. Non-English: needs a native reader. -->
+    <string name="hudhud_about_prophet">Ambiya-e-kiraam (alaihimus salam) ka maqam bohat buland hai. Main aap ki dukaan ka karobari madadgar hoon, is liye apni taraf se deeni maloomat nahi deta, taake koi ghalat baat na ho jaye. Un ki zindagi aur taleemat ke liye kisi mustanad aalim se poochein aur motabar kitaabein parhein.</string>
     <string name="hudhud_took_none">Khate mein %1$s ke saath %2$s ka koi len den nahi.</string>
     <string name="hudhud_took_none_span">Is muddat mein khate mein %1$s ke saath %2$s ka koi len den nahi.</string>
     <string name="hudhud_l_took_last">Aakhri baar liya</string>
