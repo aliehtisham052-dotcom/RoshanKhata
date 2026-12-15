@@ -5815,6 +5815,8 @@ object Hudhud {
         val top = if (first.label in COURTESY && !courtesyOnly(words(heard), names, goods)) {
             guesses.firstOrNull { it.label !in COURTESY } ?: return ruled
         } else first
+        // Engine batch E (16 Dec 2026): what batch E's rules read is never turned into a money figure by the sense alone ([batchEKept]).
+        if (batchEKept(heard, ruled, top.label)) return ruled
         if (labelOf(ruled) == top.label) return ruled
         // A money question is never the shelf by the sense either (BC-1150): the low stock only with a word of goods or stock said.
         if (top.label == "low_stock" && moneyNotStock(heard)) return ruled
@@ -6044,6 +6046,25 @@ object Hudhud {
             } else ruled
             Ground.FIRM -> if (p >= SENSE_FIRM_TURN) (theirs()?.takeUnless { questionMadeName(it, heard, names, goods, ruled) } ?: ruled) else ruled
         }
+    }
+
+    /** The sense's figures of money: a sum, a side, who owes, money in or out (engine batch E). */
+    private val MONEY_FIGURE_LABELS by lazy { setOf("sales_today", "sales_period", "profit", "to_get", "to_give", "who_owes_most",
+        "who_owes_least", "not_paid", "likely_payers", "collected", "drawer", "cashbook_today", "party_balance") }
+
+    /**
+     * Engine batch E (16 Dec 2026): the rules' reading stands against the sense where the words say no money is asked — each class with
+     * the shipped sense AND with none (lesson 163: a guard held only by a sense at 0.99 is re-rolled by every retrain).
+     * - BC-1341: a benefit of the app, the assistant, a screen or a thing ([VoiceQuestion.benefitOf]): no money figure, and where the
+     *   rules found nothing, nothing (D15-20: "anything else = no figure, never profit").
+     * - BC-1342: the count of the sales documents the rules read ([VoiceQuestion.salesDocumentOf]) is never the sales figure.
+     * - BC-1343: work or goods still left ([VoiceQuestion.leftNotMoney]) is no money figure.
+     */
+    private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
+        if (VoiceQuestion.benefitOf(heard) != null && (ruled == Ask.Unknown || label in MONEY_FIGURE_LABELS)) return true
+        if (VoiceQuestion.salesDocumentOf(heard) != null && ruled is Ask.Count && (ruled.thing == Thing.INVOICES || ruled.thing == Thing.TICKETS)) return true
+        if (VoiceQuestion.leftNotMoney(heard) != null && label in MONEY_FIGURE_LABELS) return true
+        return false
     }
 
     /**
@@ -6603,6 +6624,8 @@ object Hudhud {
         val kind = SentenceKind(said, mind)
         val named = whoIsNamed(said, names, topics, mind, window, kind)
         val product = if (named.isEmpty()) whoIsNamed(said, goods, topics, mind, window, kind) else emptyList()
+        // Engine batch E (16 Dec 2026): a benefit, a sales document, what is left — each read by its own words before any money figure.
+        batchE(heard, said, topics, named, product, window)?.let { return it }
         // "When did he last pay" is the past: only a payment still to come is the Radar's.
         // The shop's own "I will pay" ("I will pay Ali tomorrow", "main Ali ko kal dunga") is the shop paying, never the day the customer
         // pays it (Marhala 1, BC-323: it was Ali's promised day, the other side's money).
@@ -6726,6 +6749,38 @@ object Hudhud {
         if (greetingOnly && has(joined, HELLO)) return Ask.Hello
         guess(mind)?.let { return it }
         return Ask.Unknown
+    }
+
+    // ------------------------------------------------------------------------------------------- engine batch E, 16 Dec 2026
+
+    /**
+     * The rules' own readings of engine batch E (16 Dec 2026), read before the money figures ([byRules]):
+     * - BC-1341 (D15-20): the benefit of the app is about the app, of the assistant what he can do ([VoiceQuestion.benefitOf]); the
+     *   benefit of a screen, a feature or a thing reads on with no profit ([decide] then keeps it from any money figure).
+     * - BC-1342: a sales document with no word of an amount is the count of those documents ([VoiceQuestion.salesDocumentOf]).
+     * - BC-1343: work still left is the day's summary; goods still left are that product's stock, or "which product?"
+     *   ([VoiceQuestion.leftNotMoney]).
+     */
+    private fun batchE(heard: String, said: List<String>, topics: List<Topic>, named: List<Long>, product: List<Long>,
+                       window: VoiceQuestion.Window?): Ask? {
+        when (VoiceQuestion.benefitOf(heard)) {
+            VoiceQuestion.BenefitOf.APP -> return Ask.About(AboutTopic.APP)
+            VoiceQuestion.BenefitOf.ASSISTANT -> return Ask.Abilities
+            // A screen, a feature or a thing: read on by its own words with no profit ("backup rakhne ka faida" is the backup's reader),
+            // and [batchEKept] keeps any money figure of the sense from it.
+            else -> {}
+        }
+        if (named.isNotEmpty()) return null
+        if (product.isEmpty()) when (VoiceQuestion.salesDocumentOf(heard)) {
+            VoiceQuestion.SalesDocument.INVOICES -> return Ask.Count(Thing.INVOICES, window)
+            VoiceQuestion.SalesDocument.RECEIPTS -> return Ask.Count(Thing.TICKETS, window)
+            null -> {}
+        }
+        return when (VoiceQuestion.leftNotMoney(heard)) {
+            VoiceQuestion.LeftOf.WORK -> if (product.isEmpty()) Ask.Today else null
+            VoiceQuestion.LeftOf.GOODS -> if (product.isNotEmpty()) Ask.Goods(product, GoodsFacet.STOCK) else Ask.NeedGoods(GoodsFacet.STOCK)
+            null -> null
+        }
     }
 
     // ------------------------------------------------------------------------------------------- "Call me …", 14 Nov

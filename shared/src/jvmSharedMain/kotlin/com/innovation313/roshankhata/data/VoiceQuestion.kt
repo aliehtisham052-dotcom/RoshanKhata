@@ -1639,7 +1639,8 @@ object VoiceQuestion {
         val t = normalise(heard)
         if (t.isEmpty()) return null
         return when {
-            saysAny(t, PROFIT) -> Kind.PROFIT_MONTH
+            // BC-1341 (16 Dec 2026, engine batch E): the benefit word of a thing ("is report ka kya faida hai") is no profit ([benefitOf]).
+            saysAny(t, PROFIT) && benefitOf(heard) == null -> Kind.PROFIT_MONTH
             saysAny(t, EXPIRING) -> Kind.EXPIRING
             // The shop owner's own late payment said of himself (4 Dec 2026, BC-661): "maine der se paise diye" is no figure — never
             // who pays the shop late, never what anybody owes.
@@ -1673,7 +1674,9 @@ object VoiceQuestion {
             saysAny(t, MOST) && owedToUs(t) && !supplierOwed(t) -> Kind.WHO_OWES_MOST
             // "Whose money is with me" (16 Nov 2026, audit T10): the shop's own debt said without a word of giving.
             saysAny(t, MY_DEBT) && !owedToTheShop(t) && !saysAny(t, TO_GET) -> Kind.TO_GIVE
-            saysAny(t, SALES) -> if (saysAny(t, TODAY) || windowOf(heard) == Window.TODAY) Kind.SALES_TODAY else Kind.SALES_MONTH
+            // BC-1342 (16 Dec 2026): a sales DOCUMENT with no word of an amount is the documents, never the sales figure ([salesDocumentOf]).
+            saysAny(t, SALES) && salesDocumentOf(heard) == null ->
+                if (saysAny(t, TODAY) || windowOf(heard) == Window.TODAY) Kind.SALES_TODAY else Kind.SALES_MONTH
             // Which way the money is owed, by who gives (14 Nov 2026, the owner's sentences): "kis kis ne mera paisa dena
             // hai" says "dena" but somebody else gives — the shop's to get; "mera qarz", "supplier ka baqaya" are what the
             // shop owes — its to give.
@@ -1687,10 +1690,162 @@ object VoiceQuestion {
             shopHolds(t) -> Kind.TO_GIVE
             payDue(t) -> Kind.TO_GIVE
             saysAny(t, TO_GIVE) -> if (owedToTheShop(t)) Kind.TO_GET else Kind.TO_GIVE
-            saysAny(t, TO_GET) || saysAny(t, DEBT) -> if (owedByTheShop(t)) Kind.TO_GIVE else Kind.TO_GET
+            // BC-1343 (16 Dec 2026): what is "left" is money only with a word of money or debt or a person ([leftNotMoney]).
+            (saysAny(t, TO_GET) || saysAny(t, DEBT)) && leftNotMoney(heard) == null -> if (owedByTheShop(t)) Kind.TO_GIVE else Kind.TO_GET
             else -> null
         }
     }
+
+    // ------------------------------------------------------------------------------------------------ engine batch E, 16 Dec 2026
+
+    /** What a benefit word is said of ([benefitOf]): the app, the assistant, or another thing. */
+    enum class BenefitOf { APP, ASSISTANT, THING }
+
+    /**
+     * BC-1341 (16 Dec 2026, engine batch E, D15-20): the benefit / use word ("faida", "fayda", "فائدہ", "फायदा") said OF something that
+     * is not the shop's own money: "is app ka kya faida hai" (the app), "tumhara kya faida hai" (the assistant), "is report ka kya faida
+     * hai", "backup lene ka faida kya hai", "yeh khaad ka kya fayda hai" (a thing). The rules read every one as the month's profit, and
+     * only a sense at 0.99 or more hid it. Null — the profit, as before — when the shop's money is asked: a word of how much ("kitna"),
+     * the past of making it ("hua", "mila"), a span ("is mahine"), a figure, or the owner of the benefit is the shop, the owner himself
+     * or a span ("dukaan ka faida", "mera faida", "is mahine ka faida"); and when another profit word is said ("munafa", "profit").
+     * A sentence with no owner of the benefit at all ("faida batao") is the profit, as before.
+     */
+    fun benefitOf(heard: String): BenefitOf? {
+        val t = normalise(heard)
+        if (!saysAny(t, BENEFIT) || saysAny(t, PROFIT.filter { it !in BENEFIT })) return null
+        if (saysAny(t, BENEFIT_MONEY_FRAME) || windowOf(heard) != null || unsupportedSpan(heard) || spanWordsIn(t).isNotEmpty() ||
+            t.any { it.isDigit() }) return null
+        val said = t.split(' ')
+        val at = said.indexOfFirst { w -> BENEFIT_KEYS.any { k -> w == k } }
+        if (at < 0) return null
+        // "the faida of this app": the owner after an English "of".
+        if (said.getOrNull(at + 1) == "of") return ownerKind(said.drop(at + 2).filter { it !in OF_SKIP })
+        var j = at - 1
+        while (j >= 0 && said[j] in BENEFIT_SKIP) j--
+        val before = said.getOrNull(j) ?: return null
+        if (before in YOUR_OWN) return BenefitOf.ASSISTANT
+        if (before in THIS_OWN) return BenefitOf.THING
+        if (before !in GENITIVE) return null
+        return ownerKind(said.subList(0, j).reversed())
+    }
+
+    /** The owner of a benefit, its nearest word first: the shop, the owner or a span (null: the profit), the app, the assistant, a thing. */
+    private fun ownerKind(nearestFirst: List<String>): BenefitOf? {
+        val near = nearestFirst.firstOrNull() ?: return null
+        if (near in SHOP_OWNERS || spanWordsIn(near).isNotEmpty()) return null
+        // "Roshan Khata app ka", "is application ka": the app said within the owner's last two words.
+        if (nearestFirst.take(2).any { it in APP_WORDS } || (near in KHATA_WORD && nearestFirst.getOrNull(1) in ROSHAN_WORD)) return BenefitOf.APP
+        if (near in YOU_OWNERS) return BenefitOf.ASSISTANT
+        return BenefitOf.THING
+    }
+
+    private val BENEFIT = listOf("faida", "fayda", "faaida", "faidah", "faydah", "faaidah", "faide", "fayde", "faaide", "faiday", "faidey",
+        "fayday", "فائدہ", "فائدے", "फायदा", "फायदे")
+    private val BENEFIT_KEYS: Set<String> by lazy { BENEFIT.map { normalise(it) }.toSet() }
+
+    /** Whether [w] (a word as Hudhud splits it) is a benefit word (BC-1341). */
+    internal fun isBenefitWord(w: String): Boolean = normalise(w) in BENEFIT_KEYS
+
+    /** The shop's money asked beside a benefit word: how much, made or got, a total (BC-1341). */
+    private val BENEFIT_MONEY_FRAME = listOf("kitna", "kitni", "kitne", "kitnay", "ktna", "how much", "کتنا", "کتنی", "کتنے", "कितना", "कितनी",
+        "कितने", "hua", "hui", "hue", "huwa", "hoa", "howa", "huya", "ہوا", "ہوئی", "ہوئے", "हुआ", "हुई", "हुए", "mila", "mili", "mile", "ملا",
+        "ملی", "ملے", "मिला", "मिली", "मिले", "kamaya", "kamai", "کمایا", "कमाया", "total", "kul", "ٹوٹل", "کل", "टोटल", "कुल")
+
+    /** Little words between the owner and the benefit word ("is app ka KYA faida hai"). */
+    private val BENEFIT_SKIP: Set<String> by lazy { listOf("kya", "kia", "kiya", "koi", "asal", "asli",
+        "کیا", "کوئی", "اصل", "क्या", "कोई", "असल", "असली").map { normalise(it) }.toSet() }
+    private val OF_SKIP: Set<String> by lazy { setOf("the", "this", "that", "a", "an", "your", "my") }
+    private val GENITIVE: Set<String> by lazy { listOf("ka", "ki", "ke", "kay", "se", "say", "par", "pe", "per", "کا", "کی", "کے", "سے",
+        "پر", "پہ", "का", "की", "के", "से", "पर", "पे", "جو", "جي", "جا").map { normalise(it) }.toSet() }
+    /** "Your" — the assistant's own ("tumhara kya faida hai"). */
+    private val YOUR_OWN: Set<String> by lazy { listOf("tumhara", "tumhari", "tumhare", "tera", "teri", "tere", "aapka", "aapki", "aapke",
+        "apka", "apki", "your", "تمہارا", "تمہاری", "تمہارے", "تیرا", "تیری", "آپکا", "آپکی", "तुम्हारा", "तुम्हारी", "तुम्हारे", "तेरा",
+        "तेरी", "आपका", "आपकी", "आपके").map { normalise(it) }.toSet() }
+    /** "Its", "of this": a thing just named ("iska kya faida hai"). */
+    private val THIS_OWN: Set<String> by lazy { listOf("iska", "iski", "iske", "uska", "uski", "uske", "isska", "esska", "jiska",
+        "اسکا", "اسکی", "اسکے", "اُسکا", "इसका", "इसकी", "इसके", "उसका", "उसकी", "उसके", "जिसका").map { normalise(it) }.toSet() }
+    /** The shop, the owner himself, his trade or goods: their benefit is the shop's profit ("dukaan ka faida", "mera faida"). */
+    private val SHOP_OWNERS: Set<String> by lazy { listOf("mera", "meri", "mere", "hamara", "hamari", "hamare", "apna", "apni", "apne",
+        "dukaan", "dukan", "dokan", "shop", "store", "business", "karobar", "kaarobar", "karobaar", "biznes", "sale", "sales", "bikri",
+        "maal", "mal", "saude", "sauda", "kaam", "dhanda", "dhandha",
+        "میرا", "میری", "میرے", "ہمارا", "ہماری", "ہمارے", "اپنا", "اپنی", "اپنے", "دکان", "دوکان", "کاروبار", "بزنس", "سیل", "مال", "سودے", "دھندا",
+        "मेरा", "मेरी", "मेरे", "हमारा", "हमारी", "हमारे", "अपना", "अपनी", "अपने", "दुकान", "कारोबार", "बिजनेस", "बिज़नेस", "सेल", "माल",
+        "धंधा", "धंधे").map { normalise(it) }.toSet() }
+    private val APP_WORDS: Set<String> by lazy { listOf("app", "apps", "application", "aplikasi", "apk", "software", "roshankhata", "ایپ",
+        "ایپلیکیشن", "اپلیکیشن", "ऐप", "एप", "ऐप्प", "एप्प", "एप्लिकेशन", "ऐप्लिकेशन", "एप्लीकेशन", "অ্যাপ").map { normalise(it) }.toSet() }
+    private val KHATA_WORD: Set<String> by lazy { listOf("khata", "khaata", "کھاتہ", "کھاتا", "खाता").map { normalise(it) }.toSet() }
+    private val ROSHAN_WORD: Set<String> by lazy { listOf("roshan", "روشن", "रोशन").map { normalise(it) }.toSet() }
+    /** The assistant named as the owner: "aap ka", "tum se", "Hudhud ka". */
+    private val YOU_OWNERS: Set<String> by lazy { listOf("aap", "ap", "tum", "tu", "hudhud", "hudhad", "you", "آپ", "تم", "تو", "ہدہد",
+        "आप", "तुम", "तू", "हुदहुद").map { normalise(it) }.toSet() }
+
+    /** What a sales document asks ([salesDocumentOf]): invoices made, or receipts (the counter's tickets). */
+    enum class SalesDocument { INVOICES, RECEIPTS }
+
+    /**
+     * BC-1342 (16 Dec 2026, engine batch E): a document noun with a word of sales ("faktur penjualan", "sales invoices", "فواتير المبيعات",
+     * "sale bill", "nota penjualan") asks for the documents — how many were made — not the sales figure, unless a word of an amount is
+     * said ("nilai faktur penjualan", "total of the sales invoices", "مبلغ فواتير المبيعات", "kitne paise"), which keeps the sales amount.
+     * The rules read the sales total on firm ground, and only a sense at 0.99 or more turned it (heardout-type rows lost under 10 of 11
+     * re-learnings in window 3).
+     */
+    fun salesDocumentOf(heard: String): SalesDocument? {
+        val t = normalise(heard)
+        if (!saysAny(t, SALES) || saysAny(t, DOC_AMOUNT)) return null
+        return when {
+            saysAny(t, DOC_INVOICES) -> SalesDocument.INVOICES
+            saysAny(t, DOC_RECEIPTS) -> SalesDocument.RECEIPTS
+            else -> null
+        }
+    }
+
+    private val DOC_INVOICES = listOf("invoice", "invoices", "faktur", "fatura", "factor", "bill", "bills", "challan", "chalan", "فاتورة",
+        "فواتير", "فاتوره", "فاکتور", "فاکتورها", "انوائس", "انوائسز", "بل", "بلز", "چالان", "बिल", "बिलों", "इनवॉइस", "इनवॉयस", "चालान",
+        "বিল", "ইনভয়েস", "চালান")
+    private val DOC_RECEIPTS = listOf("nota", "struk", "kwitansi", "receipt", "receipts", "rasid", "raseed", "raseedein", "رسید", "رسیدیں",
+        "إيصال", "ايصال", "إيصالات", "ايصالات", "رسيد", "رسیدها", "रसीद", "रसीदें", "রসিদ")
+    /** Words of an amount beside a sales document: the money of the documents, the sales figure. */
+    private val DOC_AMOUNT = listOf("nilai", "jumlah uang", "total", "totalnya", "amount", "value", "worth", "how much", "kitna", "kitne paise",
+        "kitni raqam", "paise", "paisa", "raqam", "rupay", "rupees", "rupaye", "kul", "مبلغ", "مجموع", "إجمالي", "اجمالي", "قيمة", "قیمت", "مبلغ کل",
+        "جمع", "رقم", "پیسے", "کتنا", "ٹوٹل", "کل", "روپے", "रकम", "पैसे", "कितना", "कुल", "टोटल", "रुपये", "টাকা", "মোট", "পরিমাণ")
+
+    /** What is "left" when it is not money ([leftNotMoney]): work still to do, or goods still in stock. */
+    enum class LeftOf { WORK, GOODS }
+
+    /**
+     * BC-1343 (16 Dec 2026, engine batch E): "baqi / bacha / left / remaining" is money still due only with a word of money or debt or a
+     * person; said of work ("kitne kaam baqi hain", "what tasks are left") or of goods and their units ("كم كرتون شاي باقي", "kitni
+     * boriyan baqi hain") it is that work or that stock. Null: the money, as before (a bare "kitna baqi hai" still asks it).
+     */
+    fun leftNotMoney(heard: String): LeftOf? {
+        val t = normalise(heard)
+        if (!saysAny(t, LEFT_WORDS)) return null
+        if (saysAny(t, DEBT.filter { it !in LEFT_WORDS }) || saysAny(t, TO_GET) || saysAny(t, TO_GIVE) || saysAny(t, LEFT_MONEY) ||
+            saysAny(t, LEFT_PERSON) || otherDoer(t)) return null
+        return when {
+            saysAny(t, LEFT_WORK) -> LeftOf.WORK
+            saysAny(t, LEFT_GOODS) -> LeftOf.GOODS
+            else -> null
+        }
+    }
+
+    private val LEFT_WORDS = listOf("baqi", "baaqi", "baki", "baaki", "باقی", "बाकी", "बाक़ी", "bacha", "bachi", "bache", "bachay", "بچا",
+        "بچی", "بچے", "बचा", "बची", "बचे", "left", "remaining", "remain", "remains", "sisa", "tersisa", "متبقي", "تبقى", "متبقیہ", "مانده",
+        "باقیمانده", "রয়ে গেছে")
+    private val LEFT_MONEY = listOf("paisa", "paise", "pese", "paisay", "raqam", "rakam", "rupay", "rupaye", "rupees", "rs", "money", "cash",
+        "amount", "balance", "payment", "adaigi", "hisaab", "hisab", "khata", "پیسہ", "پیسے", "رقم", "روپے", "کیش", "بیلنس", "حساب", "کھاتہ",
+        "ادائیگی", "पैसा", "पैसे", "रकम", "रुपये", "कैश", "बैलेंस", "हिसाब", "खाता", "টাকা", "পয়সা", "مبلغ", "دين", "uang",
+        "duit", "pul", "پول", "پیسا", "ٽڪا", "پئسا", "پيسا", "فلوس")
+    private val LEFT_PERSON = listOf("customer", "customers", "gahak", "gahakon", "grahak", "supplier", "suppliers", "kis", "kis ka", "kis ki",
+        "kaun", "who", "whose", "گاہک", "گاہکوں", "سپلائر", "کس", "کون", "ग्राहक", "सप्लायर", "किस", "कौन", "زبون", "عميل", "عملاء", "مورد",
+        "pelanggan", "siapa", "مشتری")
+    private val LEFT_WORK = listOf("kaam", "kam kaaj", "task", "tasks", "work", "job", "jobs", "chores", "todo", "to do", "کام", "काम",
+        "কাজ", "عمل", "مهام", "مهمة", "کار", "kerja", "pekerjaan", "tugas")
+    private val LEFT_GOODS = listOf("maal", "stock", "stok", "goods", "items", "item", "bori", "boriyan", "bag", "bags", "bori", "carton",
+        "cartons", "packet", "packets", "kilo", "kg", "unit", "units", "piece", "pieces", "dabba", "dabbay", "tin", "bottle", "bottles",
+        "اسٹاک", "سٹاک", "بوری", "بوریاں", "کارٹن", "پیکٹ", "کلو", "ڈبے", "बोरी", "बोरियां", "माल", "स्टॉक", "पैकेट", "किलो",
+        "كرتون", "كراتين", "كيس", "أكياس", "اكياس", "شوال", "علبة", "علب", "قطعة", "مخزون", "بضاعة", "kardus", "karung", "barang", "stok",
+        "بسته", "کارتن", "کیسه", "جنس", "মাল", "বস্তা", "প্যাকেট", "স্টক")
 
     /**
      * Somebody else is the one who gives: "kis ne dena hai", "logon ne dene hain", "who owes me", and a name before "ne"
