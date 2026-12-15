@@ -9362,9 +9362,18 @@ object Hudhud {
         val lettersTwice: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
             if (script != Script.ARABIC) null else HudhudNameBridge.arabicLettersTwice(raw)
         }
-        /** A Hindi or Bengali word's letters with a "ज"/"জ" that has no nukta read as "z" (BC-1182: "मुमताज" is "ممتاز"); null when none. */
-        val lettersZ: String? by lazy(LazyThreadSafetyMode.PUBLICATION) {
-            if (script != Script.INDIC) null else HudhudNameBridge.indicLatinZ(raw)?.let { HudhudNameBridge.latinLetters(it) }
+        /**
+         * A Hindi or Bengali word's letters with a "ज"/"জ" that has no nukta read as "z" (BC-1182: "मुमताज" is "ممتاز"), and with its
+         * "ह"/"হ" kept apart too, as [lettersH] ("शहजाद" is "شہزاد"); empty when it writes no bare "ज".
+         */
+        val lettersZ: List<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+            val z = if (script != Script.INDIC) null else HudhudNameBridge.indicLatinZ(raw)
+            if (z == null) emptyList()
+            else listOfNotNull(
+                HudhudNameBridge.latinLetters(z),
+                if ('ह' !in raw && 'হ' !in raw) null
+                else raw.split('ह', 'হ').joinToString("h") { p -> HudhudNameBridge.latinLetters(HudhudNameBridge.indicLatinZ(p) ?: HudhudNameBridge.indicLatin(p)) }
+            ).distinct()
         }
         /**
          * A Hindi or Bengali word folded with its "ह"/"হ" kept after a consonant (BC-777): the fold takes any "h" after a consonant
@@ -9472,10 +9481,10 @@ object Hudhud {
             // A letter written twice read twice (BC-1135): "मुमताज़" is "ممتاز".
             arabic.lettersTwice?.let { HudhudNameBridge.meetsLetters(it, indic.letters) } == true ||
             // A "ज" whose nukta the sentence lost read as the "z" it may be (15 Dec 2026, BC-1182): "मुमताज" is "ممتاز", "अजीज" "عزیز".
-            (zToo && indic.lettersZ?.let { z ->
+            (zToo && indic.lettersZ.any { z ->
                 HudhudNameBridge.meetsLetters(arabic.letters, z) || HudhudNameBridge.meetsYouGlide(arabic.letters, z) ||
                     arabic.lettersTwice?.let { HudhudNameBridge.meetsLetters(it, z) } == true
-            } == true)
+            })
 
     /**
      * The spellings a Latin word is said as ([Form.sounds], BC-652), besides itself: "ph" as "f", a "y" with no vowel after it as "i",

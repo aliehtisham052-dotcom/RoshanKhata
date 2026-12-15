@@ -127,6 +127,13 @@ class HudhudBatchBTest {
         assertEquals(listOf(12L), entry("अज़ीज़ को 500 दिए", urdu).ids)
         assertEquals(Ask.Parties(listOf(13L)), read("नाज़ का बैलेंस", urdu))
         assertEquals(listOf(12L), entry("আজিজ কে 500 দিলাম", urdu).ids)
+        // With its "ह" kept apart as well (the review sweep's Shahzad): both ways across the two scripts.
+        val hindi = book + Hudhud.Name(14L, "शहज़ाद")
+        assertEquals(Ask.Parties(listOf(14L)), read("شہزاد کا بیلنس", hindi))
+        assertEquals(listOf(14L), entry("شہزاد کو 500 دیے", hindi).ids)
+        val shahzad = book + Hudhud.Name(14L, "شہزاد")
+        assertEquals(Ask.Parties(listOf(14L)), read("शहज़ाद का बैलेंस", shahzad))
+        assertEquals(listOf(14L), entry("शहजाद को 500 दिए", shahzad).ids)
         // The j a word is written with outranks the z it may be: a Jamil and a Zamil, a Raja and a Raza, a Raj and a Raz.
         // (Each pair in a book of its own: "राजा" also begins "راج", a reading older than this batch.)
         fun two(a: String, b: String) = listOf(Hudhud.Name(21L, a), Hudhud.Name(22L, b), Hudhud.Name(1L, "Kamran"))
