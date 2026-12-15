@@ -83,3 +83,67 @@ Checks on the final file (outputs in build/tw/):
 O1 list for the owner: docs/training-window-o1-list.md (21 lines, Roman Urdu).
 Native check still needed (D17, not native-verified): sd (163 "bachiyo" for net profit, 170/179 verb forms, 283, 290 "gunjaish", 378/379 "badlayo/meti", the nafo/kamai rows); bn HC-14 (khata vs boi, "halchal"); ar Egyptian HC-14 (76 "an-natiga", 82, 85, 92, 96, 100, 104) and HC-17 330; ar Gulf HC-10 (mixes Kuwaiti shinu, Emirati shu, Saudi wesh/aish; 248 "tawseelat" may read as outgoing deliveries); ar HC-09 208 "wasl" (receipt vs arrived); fa colloquial HC-16 (311, 313, 314, 320) and HC-09 "fish zadim", "qabz"; id lowest risk (189 "hasil bersih").
 Next: owner answers O1 (label), O3 (owner-dev leak check), O2 (G0 tag); then step 5 merge/label and step 6 cycle 1.
+<<<<<<< HEAD
+=======
+
+## CHECKPOINT 5 (15 Dec 2026 ~08:50, integrator)
+- Owner said yes (15 Dec, tapped) to O1 label=owner, O2 G0 tag, O3 owner-dev leak check.
+- O2: annotated tag hudhud-g0-30nov2026 made locally on a1b10657 -> g0-check: G0 SIGNED. Pushing the tag to GitHub was refused by the session proxy (HTTP 403 policy); not retried. The tag exists in this checkout only.
+- O3: /home/claude/work/owner-dev does not exist in this workspace (the whole /home/claude/work is absent after the restart): the owner-dev leak check could not run. Protected folder for the cycle: /tmp/tw-probe/sealed (probe P).
+- additions sha256 d0188c96... (= additions-w1.tsv); ledger --check with --sealed /tmp/tw-probe/sealed: OK (reserve, generative NOT CHECKED: none exist).
+- Next: cycle 1 without --apply: scripts/hudhud_cycle.sh --additions build/tw/additions.tsv --sealed /tmp/tw-probe/sealed --out build/tw/cycle1
+
+## CHECKPOINT 6-8 (15 Dec 2026, Opus decision) - cycle 1 NO-SHIP analysed; decision: STOP the window, keep today's model
+
+Cycle 1 (`build/tw/cycle1`, additions d0188c96..., protected folder /tmp/tw-probe/sealed; owner-dev absent so O3 not run) said NO-SHIP.
+Step 7 measured in a scratch worktree /tmp/wt-cand (train-window + cycle1 sense-candidate.bin and bank.tsv; never committed, removed after).
+Scratch runner (outside the repo, compiled against cycle1/classes): build/tw/step7/src/TwRun.kt; its full-bank rows equal `rows-candidate-313.tsv` byte for byte.
+Evidence in build/tw/step7/ (git-ignored): probe-figures.txt, ablation-table.txt, probe-base/cand.txt. No held-out/owner/review/probe sentence is written here.
+
+### 1. Seed-safe money failure (hard-zero guard)
+- Row: review_d.tsv:770 (en, Figure:TO_GET). Expected CUST under all five shuffles; candidate: 313/1000/2000/4000 = CUST, **3000 = no money side**
+  (re-run: reading Status:LOW_STOCK; sense top still to_get 0.942, base bank under 3000 gives 0.990). Not an opposite side (never SUPP), but a lost money reading.
+- Cause: shuffle churn, NOT a data row. Re-learnt 22 near-candidate banks (candidate minus one class, minus all negatives, minus all positives, minus 8
+  single neighbour cells): the row reads TO_GET under 3000 in **all 22**. No additions row of any class/cell is the cause; the candidate's own shuffle put
+  to_get under the overrule line (0.95) and a stock rule took the frame. Engine fragility registered as **BC-1150** (OPEN FAULT, Kotlin guard route).
+
+### 2. Lost rows under 313 (19), by group and cause (ablation = which removal brings the row back)
+| Group | Rows (file:line, lang, kind -> now) | Cause |
+|---|---|---|
+| Data, convention conflict | review_d:433 sd SALES_TODAY -> Period:PROFIT (lost in all 3 ensembles) | HC-08 sd profit positives ("earned" = profit; the bank's 17 "earned" rows are all profit). Back only without HC-08 or without all positives. Structural: review_d's gold disagrees with the bank's convention |
+| Data, negatives together | heldout:1135 id invoices_today -> sales_period (all 3 ensembles) | the 165 hard negatives as a whole (back only under ALLNEG; not under the id sales_period cell alone): "sales + span" frames pull "sales invoice + span" |
+| Data, marginal | review_d:1049 ar count_products -> Status:LOW_STOCK (all 3 ensembles; sense 0.996 -> 0.974) | positives broadly (back under ALLPOS, HC-07/08/09/10/17/18); no single cell |
+| Became a money reading (W4) | heldout:1010 sd entries_today -> collected; owner_1000:120 (K0118) Collected -> Drawer; review_d:433 above | churn (1010 back under 14 of 22 banks incl. NEG sd.collected; K0118 under 9) |
+| Churn of this shuffle | heldout:521 bn who_are_you, 126 en act_fly, 5 en how_are_you, 788 fa can_talk, 238 ur plans_status, 158 ur privacy; owner_1000:464 + owner_set:180 (same frame, PROFIT -> SALES); review_d:483 in (NOT_PAID -> WhenPays, same CUST side), 665 ur-Latn; review_o:767 en, 859 in, 163 ur-Latn, 213 ur-Latn | come back under most single-class removals; none of these kinds or languages is in the additions (en/ur/ur-Latn have no rows); review_o:767 and 213 lean to shop_info but removing the id shop_info cell does not bring them back |
+Held-out per kind/language (W5): under 313 no kind loses >1 net, no language >2 (en -2, ur -2), no part-5 neighbour cell loses; under 1000/2000 no kind >1. W5 passes.
+
+### 3. Probe P (step 7, under 313, base = shipped sense.bin d79eab4b..., candidate = sense-candidate 9203b2db...)
+- Positives: 62 -> 83 of 126, **net +21** (22 gained, 1 lost); **13 of 21 cells gain >= 1** (12 with net gain). Negatives: 79 -> 83 of 105, **net +4** (5 gained, 1 lost: ar invoices_today -> sales_today).
+- Cells gaining nothing (stay OPEN): sd party_limit (1/6), ar bills_today (4/6), ar collected (3/6), id collected (2/6), fa expiring (2/6), fa owner_name (5/6),
+  ar date_time and ar today_summary (6/6 already at base); id privacy +1/-1.
+- 35 probe readings changed; none moved onto an opposite money side.
+- So the data DOES teach (W6's probe part passes); the window fails on the guards and the noise, not on learning.
+
+### 4. Decision W1-W8
+- W1 FAIL: cycle NO-SHIP (rule 3 under 313: held-out +4 < +6, owner +7 < +12; rule 6: HudhudSeedSafeMoneyTest).
+- W2 FAIL: the seed-safe money guard (a money reading lost under one shuffle). Five sets x three ensembles 0 wrong side/amount/person/product; probe 0.
+- W3 not run (moot after W1/W2/W4).
+- W4 FAIL: review_d 1043 < 1045, review_o 1070 < 1072; three lost rows became money readings (heldout:1010, owner_1000:120, review_d:433). owner_set 163, owner_1000 820 pass.
+- W5 pass. W6: probe part PASSES (+21, 13 cells, negatives +4); held-out part FAILS under 313 (+4). W7 not run.
+- W8 FAIL/OPEN: owner-dev folder absent in this workspace (O3 could not run); O4 Test A pack not run.
+- **NO-SHIP confirmed.**
+
+Cycle 2 or stop: **STOP the window and keep today's model** (sense.bin d79eab4b..., held-out 1118, owner 160/816, review 1047/1074). Reasons:
+1. Measured, not guessed: of 22 near-candidate banks (each a plausible cycle-2 data change: a class or a cell removed), **none** passes even the
+   313-only gates together (held-out >= +6, review_d >= -2, review_o >= -2, owner_set >= 160). Review_d moved -5..-1, review_o -6..0, held-out -5..+8, owner_set -3..+3.
+2. The review losses are structural: review sets count a row only if it reads EXACTLY as the shipped 313 sense read it, so any re-learning re-rolls
+   readings (today's own bank under ensembles 1000/2000 already loses 1/1 and 1/3). W4's "at most 2" sits inside that churn; a data change cannot remove churn.
+3. The seed-safe failure is churn too (back under all 22 banks), i.e. any new bank is a new roll of the same dice for that guard (now BC-1150, a Kotlin fix).
+4. The data-caused losses are few and two are conventions, not mistakes (sd "earned" = profit vs review_d's gold; "sales invoice + span" vs "sales + span"); fixing them
+   costs the gains they share frames with (HC-08 sd held-out/probe gains need exactly those rows).
+5. W8 cannot pass in this workspace (owner-dev absent), so even a lucky cycle 2 could not ship today. Thresholds may not change between cycles (plan part 6).
+What is kept: additions-w1.tsv (committed) and probe P untouched (unlearnt) for a later window; the 21 HC classes stay OPEN (none FIXED: nothing shipped).
+Recommendation for a later window (owner decision, not this window): first fix BC-1150 and the review-set measure (score review rows against the churn
+of the base bank under the other ensembles, decided BEFORE any data), then re-run cycle 1's file unchanged.
+Not done: W3, harness, baseline, sweep and dialogue on the candidate (moot). /tmp/wt-cand removed. Next: integrator reports to the owner; no --apply.
+>>>>>>> 8c34dfe6 (WIP: training window steps 6-8: cycle 1 NO-SHIP analysis)
