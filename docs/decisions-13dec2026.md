@@ -188,9 +188,9 @@ training window closes, because the engine is frozen while a retrain is measured
 | D15-03 | Supplier bills still unpaid (D14): one rule on the Bills screen, the chatbot card and the bell: what a supplier owes is laid on his newest bills first; an older bill already covered is not unpaid or due | done 15 Dec 2026 (branch d15-figures) |
 | D15-04 | Binned supplier and the drawer: kept as built (BC-1141), consistent with binned customers (BC-981) | done |
 | D15-05 | "How much did I pay X" (F85) keeps goods sent back, as the supplier's page; a money-only figure only if asked later | done |
-| D15-06 | Cashbook over long spans: the chatbot may give the whole book's money in / out / net | after window |
+| D15-06 | Cashbook over long spans: the chatbot may give the whole book's money in / out / net | done 15 Dec 2026 (batch A, BC-1180: sums only, no rows; F77) |
 | D15-07 | Money by bank or online (cashbook.paymentMethod): a card for it in a later 5B batch | after window |
-| D15-08 | Alias: "fasal" (and the trade's crop words) is refused as a customer's alias | after window |
+| D15-08 | Alias: "fasal" (and the trade's crop words) is refused as a customer's alias | done 15 Dec 2026 (batch A, BC-1181: AliasBook.cropWords, three scripts) |
 | D15-09 | Knowledge cards: apply the review's wording for K104, K502, K601 (add Sales Tax Act 1990 s.7(1)), K703, K803; K803's cash/credit price example removed until a qualified Hanafi scholar answers; scholar flags stay on K504, K701, K702, K703, K803 | after window |
 | D15-10 | Training data label: label=owner for the 21 class-to-kind statements (docs/training-window-o1-list.md) | done |
 | D15-11 | G0 rollback tag hudhud-g0-30nov2026 on a1b10657: made in the checkout; pushing it was refused by the session's network policy (HTTP 403), so the owner pushes it from his own computer if he wants it on GitHub | done (local) |
