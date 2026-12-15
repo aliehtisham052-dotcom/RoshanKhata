@@ -6059,11 +6059,14 @@ object Hudhud {
      *   rules found nothing, nothing (D15-20: "anything else = no figure, never profit").
      * - BC-1342: the count of the sales documents the rules read ([VoiceQuestion.salesDocumentOf]) is never the sales figure.
      * - BC-1343: work or goods still left ([VoiceQuestion.leftNotMoney]) is no money figure.
+     * - BC-1344: who owes the most read from a superlative, dues and which customer ([VoiceQuestion.duesMostAsked]) stands.
      */
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
         if (VoiceQuestion.benefitOf(heard) != null && (ruled == Ask.Unknown || label in MONEY_FIGURE_LABELS)) return true
         if (VoiceQuestion.salesDocumentOf(heard) != null && ruled is Ask.Count && (ruled.thing == Thing.INVOICES || ruled.thing == Thing.TICKETS)) return true
         if (VoiceQuestion.leftNotMoney(heard) != null && label in MONEY_FIGURE_LABELS) return true
+        // BC-1344: who owes the most, read from a superlative, a noun of dues and which customer, is never the to-get total or a ranking.
+        if (ruled == Ask.Figure(VoiceQuestion.Kind.WHO_OWES_MOST) && VoiceQuestion.duesMostAsked(heard)) return true
         return false
     }
 

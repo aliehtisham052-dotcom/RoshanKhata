@@ -1665,6 +1665,9 @@ object VoiceQuestion {
                 else -> Kind.TO_GET
             }
             grammarOwes(t) == Owes.SHOP -> Kind.TO_GIVE
+            // BC-1344 (16 Dec 2026): the largest dues and which customer holds them ("sab se bara bakaya kis gahak ka hai", "which customer
+            // carries the largest dues") is who owes the most — never the to-get total and never the biggest buyer ([duesMostAsked]).
+            duesMostAsked(heard) -> Kind.WHO_OWES_MOST
             // The smallest first (15 Nov 2026): Indonesian's "paling sedikit" holds the word "paling" of "most", and the balance, the debtor
             // and "-nya" are the debt's own words beside a least.
             saysAny(t, LEAST) && (owedToUs(t) || saysAny(t, LEAST_DEBT)) && !owedByTheShop(t) -> Kind.WHO_OWES_LEAST
@@ -1800,7 +1803,7 @@ object VoiceQuestion {
     }
 
     private val DOC_INVOICES = listOf("invoice", "invoices", "faktur", "fatura", "factor", "bill", "bills", "challan", "chalan", "فاتورة",
-        "فواتير", "فاتوره", "فاکتور", "فاکتورها", "انوائس", "انوائسز", "بل", "بلز", "چالان", "बिल", "बिलों", "इनवॉइस", "इनवॉयस", "चालान",
+        "فواتير", "فاتوره", "فاکتور", "فاکتورها", "فاکتورهای", "فاکتوری", "انوائس", "انوائسز", "بل", "بلز", "چالان", "बिल", "बिलों", "इनवॉइस", "इनवॉयस", "चालान",
         "বিল", "ইনভয়েস", "চালান")
     private val DOC_RECEIPTS = listOf("nota", "struk", "kwitansi", "receipt", "receipts", "rasid", "raseed", "raseedein", "رسید", "رسیدیں",
         "إيصال", "ايصال", "إيصالات", "ايصالات", "رسيد", "رسیدها", "रसीद", "रसीदें", "রসিদ")
@@ -1808,6 +1811,33 @@ object VoiceQuestion {
     private val DOC_AMOUNT = listOf("nilai", "jumlah uang", "total", "totalnya", "amount", "value", "worth", "how much", "kitna", "kitne paise",
         "kitni raqam", "paise", "paisa", "raqam", "rupay", "rupees", "rupaye", "kul", "مبلغ", "مجموع", "إجمالي", "اجمالي", "قيمة", "قیمت", "مبلغ کل",
         "جمع", "رقم", "پیسے", "کتنا", "ٹوٹل", "کل", "روپے", "रकम", "पैसे", "कितना", "कुल", "टोटल", "रुपये", "টাকা", "মোট", "পরিমাণ")
+
+    /**
+     * BC-1344 (16 Dec 2026, engine batch E): a superlative, a noun of dues and which / who — "sab se bara bakaya kis gahak ka hai",
+     * "gahakon mein se kis ka udhaar sab se bhaari hai", "which customer carries the largest dues", "who has the biggest outstanding
+     * balance", "সবচেয়ে বড় বাকি কোন গ্রাহকের": who owes the shop the most. The rules read the to-get total (by the dues word) or the
+     * biggest buyer (by "sab se bara" and the customer), and only a sense at 0.99 or more hid it. Never with a supplier, the shop's own
+     * debt, a word of giving by the shop or a least.
+     */
+    fun duesMostAsked(heard: String): Boolean {
+        val t = normalise(heard)
+        if (!saysAny(t, DUES_NOUNS) || !(saysAny(t, MOST) || saysAny(t, DUES_SUPER)) || !saysAny(t, DUES_WHO)) return false
+        if (saysAny(t, LEAST) || saysAny(t, SUPPLIER_SIDE) || saysAny(t, MY_DEBT) || saysAny(t, DUES_NOT_CUSTOMER)) return false
+        if (saysAny(t, TO_GIVE) && !owedToTheShop(t)) return false
+        return grammarOwes(t) != Owes.SHOP
+    }
+
+    private val DUES_NOUNS = listOf("baqaya", "bakaya", "baqaaya", "udhaar", "udhar", "udhaar", "qarz", "karz", "dues", "debt", "debts",
+        "outstanding", "owed", "owes", "owing", "utang", "utangnya", "piutang", "piutangnya", "tunggakan", "بقایا", "بقایہ", "ادھار", "قرض",
+        "बकाया", "उधार", "कर्ज", "क़र्ज़", "বাকি", "পাওনা", "ধার", "دين", "ديون", "مديونية", "بدهی", "بدهکاری", "اڌار", "بقايا")
+    private val DUES_SUPER = listOf("largest", "heaviest", "greatest", "maximum", "highest", "biggest", "bara", "bada", "bari", "badi", "baray",
+        "bhaari", "bhari", "bhaary", "زیادہ", "بڑا", "بڑی", "بڑے", "بھاری", "बड़ा", "बड़ी", "बड़े", "भारी", "সবচেয়ে বড়", "বড়", "أكبر", "اكبر",
+        "أعلى", "بزرگترین", "بیشترین", "paling besar", "terbesar", "paling banyak", "وڏو", "وڏي")
+    private val DUES_WHO = listOf("kis", "kiska", "kiski", "kiske", "kaun", "kon", "konsa", "kaunsa", "which", "who", "whose", "کس", "کون",
+        "کسکا", "किस", "किसका", "कौन", "কোন", "কার", "কে", "أي", "اي", "من", "siapa", "mana", "کدام", "چه کسی", "ڪنهن", "ڪير")
+    /** Dues that are not a customer's to the shop: a bank's, a loan taken, the staff's. */
+    private val DUES_NOT_CUSTOMER = listOf("bank", "loan", "staff", "salary", "tankhwah", "mulazim", "بینک", "تنخواہ", "ملازم", "बैंक",
+        "तनख्वाह", "कर्मचारी", "بنک", "وام", "pinjaman", "gaji", "karyawan")
 
     /** What is "left" when it is not money ([leftNotMoney]): work still to do, or goods still in stock. */
     enum class LeftOf { WORK, GOODS }
@@ -2488,6 +2518,8 @@ object VoiceQuestion {
     fun rankOf(heard: String, itemNamed: Boolean = false): Rank? {
         val t = normalise(heard)
         if (t.isEmpty() || ownLatePay(t)) return null
+        // BC-1344 (16 Dec 2026): the largest dues of a customer is who owes the most, never a ranking of what was bought.
+        if (duesMostAsked(heard)) return null
         val w = t.split(' ')
         val credit = w.any { it in UDHAAR }
         // A period said is that period ("aaj sab se zyada udhaar kis ne liya" is today's); none, or "is season", is this season (D51).
