@@ -422,6 +422,186 @@ class Window2Owner(Fixture):
         self.assertTrue(any("heldout strict" in r for r in C.decide(figs, {"changed": True}, True, True, review_rule="w2", review_w2=[])[1]))
 
 
+class Window3(Fixture):
+    """D15-16: the window 3 rule on a cycle folder (made-up rows; the numbers come in as arguments, the real ones are held equal to the
+    plan by the Bound tests)."""
+    ALL = tuple(str(k) for k in range(1000, 10001, 1000))
+    NOISE = {"313": {s: 1 for s in G.ALL_SETS}, "pair": {s: 2 for s in G.ALL_SETS}}
+    BAND = {s: 0.8 for s in G.ALL_SETS}
+
+    def folder(self, cand, ens=("313",) + ALL, base=None):
+        out = self.dir / "cycle3"
+        out.mkdir(exist_ok=True)
+        for e in ens:
+            (out / f"rows-base-{e}.tsv").write_text(rows_text((base or {}).get(e)), encoding="utf-8")
+            (out / f"rows-candidate-{e}.tsv").write_text(rows_text(cand.get(e)), encoding="utf-8")
+        return out
+
+    def judge(self, cand, churn=None, noise=None, band=None, shas=None, **kw):
+        shas = shas or {s: G.file_sha(self.res / f"{s}.tsv") for s in G.ALL_SETS}
+        churn = churn or {s: frozenset() for s in G.ALL_SETS}
+        return G.window3_for_cycle(self.folder(cand, **kw), self.res, noise or self.NOISE, churn, shas, band or self.BAND)
+
+    def test_an_unchanged_candidate_passes_and_the_paired_mean_is_zero(self):
+        r, report, mean = self.judge({})
+        self.assertEqual(r, [])
+        self.assertEqual(len(report), 15)                     # five sets under 313, 1000, 2000 only
+        self.assertEqual(len(mean), 2 + 5)
+        self.assertTrue(all(" +0.0 " in row and "inside the noise" in row for row in mean[2:]), mean)
+
+    def test_313_uses_its_bound_and_1000_2000_use_the_pair_bound(self):
+        two = {("owner_1000", 5): "Today", ("owner_1000", 6): "Status:BOOK"}
+        r, _, _ = self.judge({"313": two, "1000": two})
+        self.assertEqual([x.split(",")[0] for x in r], ["owner_1000 under ensemble 313: right 4 -> 2 (-2)"], r)   # 313 bound -1; 1000 bound -2
+        three = {**two, ("owner_1000", 3): "Status:BOOK"}
+        r, _, _ = self.judge({"2000": three})
+        self.assertEqual(len(r), 1, r)
+        self.assertIn("owner_1000 under ensemble 2000", r[0])
+
+    def test_the_other_ensembles_only_feed_the_mean(self):
+        bad = {("owner_set", 5): "Figure:TO_GET", ("heldout", 2): "to_get", ("owner_1000", 5): "Today"}
+        r, _, mean = self.judge({"3000": bad})
+        self.assertEqual(r, [])
+        self.assertTrue(any(row.startswith("| owner_1000 |") and " -1 " in row for row in mean), mean)
+
+    def test_a_money_reading_is_a_hard_zero_unless_on_the_churn_list(self):
+        r, _, _ = self.judge({"1000": {("owner_set", 5): "Figure:TO_GET"}})
+        self.assertEqual(len(r), 1, r)
+        self.assertIn("owner_set.tsv:5 under ensemble 1000", r[0])
+        churn = {s: frozenset() for s in G.ALL_SETS}
+        churn["owner_set"] = frozenset({5})
+        self.assertEqual(self.judge({"1000": {("owner_set", 5): "Figure:TO_GET"}}, churn=churn)[0], [])
+        churn["review_d"] = frozenset({4})
+        self.assertEqual(self.judge({"313": {("review_d", 4): "Period:PROFIT"}}, churn=churn)[0], [])
+        # the list never excuses a wrong side
+        r, _, _ = self.judge({"313": {("owner_1000", 3): "Figure:TO_GET"}}, churn={s: frozenset({3, 4, 5}) for s in G.ALL_SETS})
+        self.assertTrue(any("wrong side" in x for x in r), r)
+
+    def test_the_paired_mean_is_reported_with_its_band_and_flagged_when_outside(self):
+        each = {e: {("owner_1000", 5): "Today"} for e in self.ALL}      # -1 under every one of the ten ensembles
+        r, _, mean = self.judge(each, noise={"313": {s: 9 for s in G.ALL_SETS}, "pair": {s: 9 for s in G.ALL_SETS}})
+        row = [m for m in mean if m.startswith("| owner_1000 |")][0]
+        self.assertIn("| -1.0 |", row)
+        self.assertIn("OUTSIDE the noise", row)
+        self.assertEqual(r, [])                 # the mean is a report: it is read at step 8, it does not refuse by itself
+        row = [m for m in self.judge(each, band={s: 2 for s in G.ALL_SETS}, noise={"313": {s: 9 for s in G.ALL_SETS}, "pair": {s: 9 for s in G.ALL_SETS}})[2]
+               if m.startswith("| owner_1000 |")][0]
+        self.assertIn("inside the noise", row)
+
+    def test_fewer_than_ten_ensembles_is_not_judged_and_says_what_to_give(self):
+        r, _, mean = self.judge({}, ens=("313", "1000", "2000"))
+        self.assertEqual(len(r), 1, r)
+        self.assertIn("paired mean needs the ten ensembles 1000..10000", r[0])
+        self.assertIn("--others 1000,2000,3000", r[0])
+        self.assertEqual(mean, [])
+
+    def test_a_judged_ensemble_that_was_not_measured_is_said(self):
+        r, _, _ = self.judge({}, ens=("313", "1000") + self.ALL[2:])
+        self.assertTrue(any("ensemble 2000 was not measured" in x for x in r), r)
+
+    def test_a_moved_set_file_is_not_judged(self):
+        shas = {s: G.file_sha(self.res / f"{s}.tsv") for s in G.ALL_SETS}
+        shas["owner_1000"] = "0" * 64
+        r, _, _ = self.judge({}, shas=shas)
+        self.assertEqual(len(r), 1, r)
+        self.assertIn("owner_1000.tsv is not the file the window 3 noise was measured on", r[0])
+
+    def test_numbers_that_are_not_set_are_not_judged(self):
+        r, report, mean = G.window3_for_cycle(self.folder({}), self.res, None, None, None, None) if G.NOISE_W3 is None else (["x"], [], [])
+        self.assertEqual((len(r), report, mean), (1, [], []))
+        self.assertIn("not set", r[0])
+
+    def test_every_failing_item_is_listed(self):
+        two = {("owner_1000", 5): "Today", ("owner_1000", 6): "Status:BOOK", ("owner_1000", 3): "Figure:TO_GET"}
+        cand = {"313": {("owner_set", 5): "Figure:TO_GET", ("heldout", 4): "to_get", ("review_o", 3): "Period:PROFIT"},
+                "1000": two, "2000": {("heldout", 3): "profit", ("review_d", 6): "Today", ("review_d", 7): "Today", ("review_d", 8): "Today"}}
+        r, _, _ = self.judge(cand)
+        text = "\n".join(r)
+        for part in ("owner_set.tsv:5 under ensemble 313", "heldout.tsv:4 under ensemble 313", "review_o.tsv:3 under ensemble 313",
+                     "owner_1000 under ensemble 1000", "owner_1000.tsv:3 under ensemble 1000", "wrong side",
+                     "heldout.tsv:3 under ensemble 2000", "review_d under ensemble 2000"):
+            self.assertIn(part, text)
+
+    def test_the_cycle_verdict_wires_w3_and_lists_the_mean(self):
+        out = self.dir / "v"
+        out.mkdir()
+        (out / "rows-candidate-313.tsv").write_text("x\n", encoding="utf-8")
+        (out / "gate.txt").write_text("gate passed\n", encoding="utf-8")
+        (out / "gate.json").write_text('{"changed": true, "additions": 1, "additions_file": "a.tsv", "additions_sha": "0" * 64, "recipe": 2, '
+                                       '"base_recipe": 2, "base_lines": 10, "candidate_lines": 11, "claude_input": {}}'.replace('"0" * 64', '"' + "0" * 64 + '"'),
+                                       encoding="utf-8")
+        calls = []
+
+        class Stub:
+            @staticmethod
+            def window3_for_cycle(o):
+                calls.append(o)
+                return ["owner_1000 under ensemble 1000: right 817 -> 819 (-3), more than the measured bound -2"], ["| 313 | owner_set | 1 -> 1 (+0) | -0/+0 | 0 (0 on the churn list) | 1 |"], \
+                    ["| set | 1000 |", "|---|---|", "| owner_1000 | -3 |"]
+
+        old = C._load
+        C._load = lambda name: Stub
+        try:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                C.verdict(["--out", str(out), "--review-rule", "w3"])
+        finally:
+            C._load = old
+        text = (out / "verdict.md").read_text(encoding="utf-8")
+        self.assertEqual(len(calls), 1)
+        self.assertIn("Review rule: w3", text)
+        self.assertIn("Paired mean over ten ensembles", text)
+        self.assertIn("window 3 rule: owner_1000 under ensemble 1000", text)
+
+
+class Pairs(unittest.TestCase):
+    """The noise as pairs of re-learnings (the derivation of the window 3 numbers), on made-up models."""
+
+    @staticmethod
+    def model(owner_right, money_lines=(), n=6):
+        m = {"owner_1000": {}, "owner_set": {}, "heldout": {}, "review_d": {}, "review_o": {}}
+        for line in range(1, n + 1):
+            right = line in owner_right
+            m["owner_1000"][line] = (right, "Figure:TO_GET" if line in money_lines and not right else "Chat", "Chat", ["Chat"])
+        return m
+
+    def models(self):
+        return {"313": self.model({1, 2, 3, 4, 5, 6}), "1000": self.model({1, 2, 3, 4, 5}), "2000": self.model({1, 2, 3, 4}, money_lines={5}),
+                "3000": self.model({2, 3, 4, 5, 6})}
+
+    def test_differences_run_over_all_ordered_pairs_and_are_symmetric(self):
+        st = G.pair_stats(self.models(), sets=("owner_1000",))["owner_1000"]
+        self.assertEqual(st["counts"], {"313": 6, "1000": 5, "2000": 4, "3000": 5})
+        self.assertEqual(len(st["diffs"]), 12)
+        self.assertEqual(sorted(st["diffs"]), sorted(-d for d in st["diffs"]))
+        self.assertEqual(min(st["diffs"]), -2)
+        self.assertEqual(sorted(st["vs_ship"]), [-2, -1, -1])
+        self.assertEqual(st["d1000_2000"], -1)
+
+    def test_failure_share_of_a_bound(self):
+        st = G.pair_stats(self.models(), sets=("owner_1000",))["owner_1000"]
+        # ordered pairs with a loss: 313->1000 -1, 313->2000 -2, 313->3000 -1, 1000->2000 -1, 3000->2000 -1: 5 of 12 lose at least 1
+        self.assertAlmostEqual(st["fail"][0], 5 / 12)
+        self.assertAlmostEqual(st["fail"][1], 1 / 12)       # only 313 -> 2000 loses more than 1
+        self.assertEqual(st["fail"][2], 0)
+
+    def test_rows_that_became_a_money_reading_are_counted_per_pair_and_against_the_shipped_sense(self):
+        st = G.pair_stats(self.models(), sets=("owner_1000",))["owner_1000"]
+        # line 5 is right in 313, 1000 and 3000 and read as a money figure in 2000: three ordered pairs, one against the shipped sense
+        self.assertEqual(st["pair_money"], {5: 3})
+        self.assertEqual(st["ship_money"], {5: 1})
+        self.assertEqual(st["wrong_side"], 0)
+
+    def test_the_paired_mean_distribution_is_reproducible_and_centred(self):
+        models = {str(1000 * (i + 1)): self.model(set(range(1, 7 - (i % 3)))) for i in range(20)}
+        models["313"] = self.model(set(range(1, 7)))
+        a = G.mean_distribution(models, sets=("owner_1000",), draws=300)["owner_1000"]
+        b = G.mean_distribution(models, sets=("owner_1000",), draws=300)["owner_1000"]
+        self.assertEqual(a, b)
+        self.assertLess(abs(sum(a) / len(a)), 0.2)
+        self.assertEqual(len(a), 300)
+
+
 class Noise(Fixture):
     def test_the_noise_table_counts_each_re_learning_against_the_shipped_sense(self):
         d = self.dir / "noise"
