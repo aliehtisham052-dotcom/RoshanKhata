@@ -125,8 +125,9 @@ abstract class AnswerFigureBase {
     protected fun line(productId: Long?, name: String, qty: Double, unit: String, rate: Double) =
         EntryItem(entryId = 0, itemName = name, quantity = qty, unit = unit, rate = rate, productId = productId)
 
-    protected fun soldLine(productId: Long?, name: String, qty: Double, unit: String, rate: Double, discount: Double = 0.0) =
-        SaleItem(saleId = 0, productId = productId, itemName = name, quantity = qty, unit = unit, rate = rate, discount = discount)
+    /** [costRate] is what the counter wrote on the line when it was rung up (batch B6: the profit of a walk-in ticket reads it). */
+    protected fun soldLine(productId: Long?, name: String, qty: Double, unit: String, rate: Double, discount: Double = 0.0, costRate: Double? = null) =
+        SaleItem(saleId = 0, productId = productId, itemName = name, quantity = qty, unit = unit, rate = rate, discount = discount, costRate = costRate)
 
     /** A walk-in counter ticket paid in full in cash (a walk-in must be): the sale's id. */
     protected suspend fun walkIn(
