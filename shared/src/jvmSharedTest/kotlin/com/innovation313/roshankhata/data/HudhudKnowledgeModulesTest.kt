@@ -102,7 +102,8 @@ class HudhudKnowledgeModulesTest {
             val a = HudhudKnowledge.atom(id)!!
             assertEquals(id, W.hudhud_kn_tax_verify, a.exception)
         }
-        assertTrue(HudhudKnowledge.atom("K601")!!.sources.single().startsWith("Federal Board of Revenue"))
+        assertTrue(HudhudKnowledge.atom("K601")!!.sources.first().startsWith("Federal Board of Revenue"))
+        assertTrue(HudhudKnowledge.atom("K601")!!.sources.any { it.startsWith("Sales Tax Act 1990") })
         assertTrue(HudhudKnowledge.atom("K603")!!.sources.any { it.startsWith("Federal Board of Revenue") })
     }
 
