@@ -95,27 +95,27 @@ ask: Cashbook(window=LAST_MONTH)
 
 === Cashbook(window=LAST_6_MONTHS)
 mood: CALM
-label: Time span
-line: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-spoken: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speech: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speechHidden: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-option: Cashbook(window=TODAY) = Cashbook · Today
-option: Cashbook(window=THIS_WEEK) = Cashbook · This week
-option: Cashbook(window=THIS_MONTH) = Cashbook · This month
-option: Cashbook(window=LAST_MONTH) = Cashbook · Last month
-ask: SpanLimit(options=[Cashbook(window=TODAY), Cashbook(window=THIS_WEEK), Cashbook(window=THIS_MONTH), Cashbook(window=LAST_MONTH)], long=false)
+label: Cashbook · Last 6 months
+figure: Rs 1,650
+line: Net
+line: Money in: Rs 2,200
+line: Money out: Rs 550
+open: CashbookActivity
+money: true
+speech: Cashbook, Last 6 months: Rs 1,650. Net. Money in: Rs 2,200. Money out: Rs 550.
+speechHidden: Cashbook, Last 6 months. Net. [an amount left out]
+ask: Cashbook(window=LAST_6_MONTHS)
 
 === Cashbook(window=ALL_TIME)
 mood: CALM
-label: Time span
-line: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-spoken: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speech: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speechHidden: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-option: Cashbook(window=TODAY) = Cashbook · Today
-option: Cashbook(window=THIS_WEEK) = Cashbook · This week
-option: Cashbook(window=THIS_MONTH) = Cashbook · This month
-option: Cashbook(window=LAST_MONTH) = Cashbook · Last month
-ask: SpanLimit(options=[Cashbook(window=TODAY), Cashbook(window=THIS_WEEK), Cashbook(window=THIS_MONTH), Cashbook(window=LAST_MONTH)], long=false)
+label: Cashbook · All time
+figure: Rs 1,650
+line: Net
+line: Money in: Rs 2,200
+line: Money out: Rs 550
+open: CashbookActivity
+money: true
+speech: Cashbook, All time: Rs 1,650. Net. Money in: Rs 2,200. Money out: Rs 550.
+speechHidden: Cashbook, All time. Net. [an amount left out]
+ask: Cashbook(window=ALL_TIME)
 

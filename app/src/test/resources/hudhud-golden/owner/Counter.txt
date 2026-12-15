@@ -620,9 +620,9 @@ label: Ali Raza
 figure: 0
 line: Points left
 line: Earned: 0
-line: Spent: -0
+line: Spent: 0
 openParty: 1
-speech: Ali Raza: 0. Points left. Earned: 0. Spent: -0.
-speechHidden: Ali Raza: 0. Points left. Earned: 0. Spent: -0.
+speech: Ali Raza: 0. Points left. Earned: 0. Spent: 0.
+speechHidden: Ali Raza: 0. Points left. Earned: 0. Spent: 0.
 ask: Counter(facet=LOYALTY, window=null, ids=[1])
 

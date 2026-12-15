@@ -56,17 +56,17 @@ ask: Cashbook(window=LAST_MONTH)
 
 === Cashbook(window=LAST_6_MONTHS)
 mood: CALM
-label: Time span
+label: Cashbook · Last 6 months
 line: I'm sorry, only the owner or a manager can see this figure.
-speech: Time span. I'm sorry, only the owner or a manager can see this figure.
-speechHidden: Time span. I'm sorry, only the owner or a manager can see this figure.
-ask: SpanLimit(options=[Cashbook(window=TODAY), Cashbook(window=THIS_WEEK), Cashbook(window=THIS_MONTH), Cashbook(window=LAST_MONTH)], long=false)
+speech: Cashbook, Last 6 months. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Cashbook, Last 6 months. I'm sorry, only the owner or a manager can see this figure.
+ask: Cashbook(window=LAST_6_MONTHS)
 
 === Cashbook(window=ALL_TIME)
 mood: CALM
-label: Time span
+label: Cashbook · All time
 line: I'm sorry, only the owner or a manager can see this figure.
-speech: Time span. I'm sorry, only the owner or a manager can see this figure.
-speechHidden: Time span. I'm sorry, only the owner or a manager can see this figure.
-ask: SpanLimit(options=[Cashbook(window=TODAY), Cashbook(window=THIS_WEEK), Cashbook(window=THIS_MONTH), Cashbook(window=LAST_MONTH)], long=false)
+speech: Cashbook, All time. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Cashbook, All time. I'm sorry, only the owner or a manager can see this figure.
+ask: Cashbook(window=ALL_TIME)
 

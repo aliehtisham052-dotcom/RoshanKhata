@@ -49,10 +49,9 @@ line: Entries: 10
 line: Products: 3
 line: Invoices: 1
 line: Last entry: Today <time>
-line: Last backup: No backup yet
 open: KhataActivity
-speech: Your book. Customers: 2. Suppliers: 1. Entries: 10. Products: 3. Invoices: 1. Last entry: Today <time> Last backup: No backup yet.
-speechHidden: Your book. Customers: 2. Suppliers: 1. Entries: 10. Products: 3. Invoices: 1. Last entry: Today <time> Last backup: No backup yet.
+speech: Your book. Customers: 2. Suppliers: 1. Entries: 10. Products: 3. Invoices: 1. Last entry: Today <time>
+speechHidden: Your book. Customers: 2. Suppliers: 1. Entries: 10. Products: 3. Invoices: 1. Last entry: Today <time>
 ask: Status(of=BOOK, cheques=null)
 
 === Status(of=STAFF, cheques=null)
