@@ -408,7 +408,7 @@ class Window2Owner(Fixture):
             self.assertIn(part, text)
 
     def test_the_old_minus_12_is_replaced_for_the_owner_lists_under_w2(self):
-        figs = CycleVerdict().figs({"owner_set": 180})              # a gain, so the gain rule is met under every ensemble
+        figs = CycleVerdict().figs({"owner_set": 195})              # a gain, so the gain rule is met under every ensemble
         figs[("candidate", "1000", "owner_1000")] = 816 - 13        # past the old -12: only under 1000 (the floor reads 313)
         self.assertFalse(C.decide(figs, {"changed": True}, True, True, review_rule="w1")[0])
         ship, reasons, _ = C.decide(figs, {"changed": True}, True, True, review_rule="w2", review_w2=[])
