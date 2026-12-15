@@ -186,7 +186,9 @@ internal object HudhudQuiet {
 
     /** "For" closing what a thanks behind it is for: … ke liye shukriya, … کے لیے شکریہ, … के लिए धन्यवाद, … জন্য ধন্যবাদ. */
     private val FOR_BEFORE: Set<String> by lazy {
-        listOf("liye", "liay", "lie", "liya", "لیے", "لئے", "لیئے", "लिए", "লিয়ে", "জন্য", "জন্যে", "jonno").map { VoiceQuestion.normalise(it) }.toSet()
+        listOf("liye", "liay", "lie", "liya", "لیے", "لئے", "لیئے", "लिए", "লিয়ে", "জন্য", "জন্যে", "jonno",
+            // "aap ki madad ka shukriya", "مدد کا شکریہ", "मदद का शुक्रिया" (15 Dec 2026, BC-1221): the thanks OF something, read whole as "ke liye" is.
+            "ka", "ki", "کا", "کی", "का", "की").map { VoiceQuestion.normalise(it) }.toSet()
     }
 
     /** The words of talk alone, before a closing thanks: ok, fine, hello, a salaam, goodbye. */
