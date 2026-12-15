@@ -103,7 +103,25 @@ data class PlanProgress(
 ) {
     val remaining: Double get() = (totalAmount - paidSoFar).coerceAtLeast(0.0)
 
-    val percentPaid: Int
-        get() = if (totalAmount <= 0) 0
-        else ((paidSoFar / totalAmount) * 100).toInt().coerceIn(0, 100)
+    /** The Plans row's bar, 0 to 100 ([percentOf]); the same on the phone (PlanAdapter) and the computer (RecordsPanes). */
+    val percentPaid: Int get() = percentOf(paidSoFar, totalAmount)
+
+    companion object {
+        private val HUNDRED = java.math.BigDecimal(100)
+
+        /**
+         * Paid of total as a whole percent, ROUNDED half up in exact decimal arithmetic (D15-01, BC-1052, 15 Dec 2026). The bar cut
+         * a binary quotient with toInt: 29 of 100 is 0.28999… x 100 in binary and showed 28. Two guards keep the bar honest at
+         * its ends: it reads 100 only when nothing is left (by [Money]: half the shop's coin), and 0 only when nothing is paid,
+         * so 99.6% paid shows 99 (no full bar on a plan with money left) and 0.1% shows 1. No total (0 or less): 0, as before.
+         */
+        fun percentOf(paid: Double, total: Double): Int {
+            if (!(total > 0.0) || paid.isNaN()) return 0
+            if (!Money.isPositive(total - paid)) return 100
+            if (!Money.isPositive(paid)) return 0
+            val p = java.math.BigDecimal.valueOf(paid).multiply(HUNDRED)
+                .divide(java.math.BigDecimal.valueOf(total), 0, java.math.RoundingMode.HALF_UP).toInt()
+            return p.coerceIn(1, 99)
+        }
+    }
 }
