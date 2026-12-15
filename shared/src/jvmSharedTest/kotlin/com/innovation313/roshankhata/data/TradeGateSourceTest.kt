@@ -2,12 +2,11 @@
 // say the same: crop seasons, the spray advice and the inspector's details belong to the agri shop (the inspector's also to the medical one); seasons only where the
 // country farms by Rabi and Kharif. The app and desktop files are not in this module, so this reads their sources, as PlatformsFailLoudSourceTest does.
 // BC-1314 (fixed 15 Dec 2026, batch F2): the computer's screens read a trade that was never chosen as no trade, as the phone does (the owner's decision of
-// 10 Nov 2026). One repro is @Ignore'd (BC-1330): the computer's assistant (HudhudPane, frozen for a training run) still reads it as agri.
+// 10 Nov 2026). BC-1330 (fixed 16 Dec 2026, engine batch E side): the computer's assistant (HudhudPane) reads it as no trade too.
 package com.innovation313.roshankhata.data
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 
@@ -58,13 +57,19 @@ class TradeGateSourceTest {
     }
 
     /**
-     * BC-1330 (OPEN, found 15 Dec 2026 in batch F2). The computer's assistant asks its own copy of the gate (HudhudPane.seasons and tradeLabel), which still
-     * reads a trade never chosen as agri; HudhudPane is frozen for a training run, so the fix waits: `Trades.of(settings.tradeKey()) == "AGRI"` without
-     * the `?: "AGRI"`. Invented: a new book, trade not yet chosen: the computer's screens show no season, its assistant tells the season on an entry.
+     * BC-1330 (fixed 16 Dec 2026, engine batch E side; found 15 Dec 2026 in batch F2). The computer's assistant asked its own copy of the gate
+     * (HudhudPane.seasons), which read a trade never chosen as agri. Now it asks the chosen trade (`Trades.of(settings.tradeKey()) == "AGRI"`,
+     * null when never chosen), as TradeKit.chosen and the phone's TradeFeatures.chosen. Invented: a new book, trade not yet chosen: the
+     * computer's screens show no season and its assistant tells no season on an entry; the shop card says the trade is not set (profile.trade()
+     * is null, so tradeLabel is never asked).
      */
-    @Ignore("BC-1330: HudhudPane.seasons() still reads a trade never chosen as agri; the engine is frozen for a training run")
     @Test
     fun `the computer's assistant reads a trade never chosen as no trade`() {
-        assertFalse(text(pane).contains("(Trades.of(settings.tradeKey()) ?: \"AGRI\") == \"AGRI\""))
+        val src = text(pane)
+        assertFalse(src.contains("(Trades.of(settings.tradeKey()) ?: \"AGRI\") == \"AGRI\""))
+        assertTrue(src.contains("override fun seasons(): Boolean = Trades.of(settings.tradeKey()) == \"AGRI\" && ShopCountry.current.seasons"))
+        // The shop card asks the label only of a stored trade: profile.trade() is the stored key or null, as the phone's BusinessProfile.trade.
+        assertTrue(src.contains("override fun trade() = settings.tradeKey().kept()"))
+        assertTrue(text(phone).contains("private fun chosen(context: Context): Trade? = BusinessProfile.trade(context)"))
     }
 }

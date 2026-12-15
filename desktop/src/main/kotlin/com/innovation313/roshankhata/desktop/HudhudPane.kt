@@ -184,15 +184,22 @@ class HudhudDeskEnv(
         override fun paymentOnReminder(): Boolean = settings.paymentOnReminder()
     }
 
-    /** The phone's Trade.label: the trade's own word, an Other shop's own name. */
+    /**
+     * The phone's Trade.label: the trade's own word, an Other shop's own name. Asked only for a trade the book stores (the shop card's
+     * profile.trade() is null until one is chosen, BC-1330, as the phone's BusinessProfile.trade); a stored key it cannot read takes the words'
+     * trade (agri), as the phone's Trade.of does, and is never called chosen anywhere (seasons() below asks the chosen trade).
+     */
     override fun tradeLabel(key: String): String {
         val k = Trades.of(key) ?: "AGRI"
         if (k == "OTHER") settings.otherTradeName()?.takeIf { it.isNotBlank() }?.let { return it }
         return runCatching { words.text("trade_" + k.lowercase()) }.getOrDefault(k)
     }
 
-    /** TradeKit.seasons: an agri shop in a country that has crop seasons (a book with no trade reads as agri, as on the phone). */
-    override fun seasons(): Boolean = (Trades.of(settings.tradeKey()) ?: "AGRI") == "AGRI" && ShopCountry.current.seasons
+    /**
+     * TradeKit.seasons: an agri shop in a country that has crop seasons. A book whose owner never chose a trade is NO trade (BC-1330, 16 Dec
+     * 2026; BC-1314's rule, the owner's decision of 10 Nov 2026): no season on an entry, as the computer's screens (TradeKit.chosen) and the phone.
+     */
+    override fun seasons(): Boolean = Trades.of(settings.tradeKey()) == "AGRI" && ShopCountry.current.seasons
 
     /** SeasonsPane.seasonName's words. */
     override fun seasonName(season: SeasonBook.Season): String =

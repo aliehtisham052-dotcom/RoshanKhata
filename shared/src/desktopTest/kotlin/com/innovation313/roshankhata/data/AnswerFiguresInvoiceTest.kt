@@ -143,8 +143,9 @@ class AnswerFiguresInvoiceTest : AnswerFigureBase() {
         assertEquals(1.0, num(yesterday.figure), 0.0)
         assertEquals(1_234.50, lineNum(yesterday, 0), 0.0001)
         assertEquals("only the total line", 1, yesterday.lines.size)
-        // The month: what the book holds by hand from the same rows (a month-edge invoice falls in when today is the first or the last of the month).
-        val inMonth = p.recs.filter { it.kind == DocKind.INVOICE && it.at >= monthEdge(0) && it.at < monthEdge(1) }
+        // The month: what the book holds by hand from the same rows, by the one month rule (MonthWindow, D15-19, BC-1302): the month start up
+        // to now, so the invoice dated tomorrow is not in it yet (a month-edge invoice falls in when today is the first of the month).
+        val inMonth = p.recs.filter { it.kind == DocKind.INVOICE && it.at >= monthEdge(0) && it.at < now + 1 }
         val month = ask(p.dao, Hudhud.Ask.Count(Hudhud.Thing.INVOICES, VoiceQuestion.Window.THIS_MONTH))
         assertEquals(inMonth.size.toDouble(), num(month.figure), 0.0)
         assertEquals(sum(inMonth.map { it.total }), lineNum(month, 0), 0.0001)
@@ -217,10 +218,11 @@ class AnswerFiguresInvoiceTest : AnswerFigureBase() {
             p.dao.observeDocPage(null, 50).first().count { it.status == DocStatus.CANCELLED })
         assertEquals(1, p.dao.observeDocCount(DocKind.QUOTATION).first())
         assertEquals(0, p.dao.observeDocCount(DocKind.CHALLAN).first())
-        // The page's "this month" money, written out as the computer's page writes it.
+        // The page's "this month" money, as the computer's page reads it (InvoiceSummary.monthMoney): the month start up to now (D15-19,
+        // BC-1302), so the invoice dated the first moment of tomorrow is in no figure of today's month yet.
         val fromMonth = p.dao.observeInvoicesFrom(monthEdge(0)).first()
-        val shown = fromMonth.filter { it.isInvoiceMade() }.sumOf { it.grandTotal }
-        val byHand = sum(p.recs.filter { it.kind == DocKind.INVOICE && !it.cancelled && it.at >= monthEdge(0) }.map { it.total })
+        val shown = InvoiceSummary.monthMoney(fromMonth, now)
+        val byHand = sum(p.recs.filter { it.kind == DocKind.INVOICE && !it.cancelled && it.at >= monthEdge(0) && it.at < now + 1 }.map { it.total })
         assertEquals(byHand, BigDecimal.valueOf(shown).setScale(2, RoundingMode.HALF_UP).toDouble(), 0.0001)
         assertTrue("the money is at least today's 14,128.22", byHand >= 14_128.22 - 0.0001)
     }
@@ -386,7 +388,7 @@ class AnswerFiguresInvoiceTest : AnswerFigureBase() {
         assertEquals("the page's All", 1, dao.observeDocCount(null).first())
         assertEquals(1, dao.observeDocCount(DocKind.INVOICE).first())
         val month = dao.observeInvoicesFrom(monthEdge(0)).first()
-        assertEquals("the month's money, the computer's own sum", 2_000.0, month.filter { it.isInvoiceMade() }.sumOf { it.grandTotal }, 0.0)
+        assertEquals("the month's money, the computer's own sum", 2_000.0, InvoiceSummary.monthMoney(month, now), 0.0)
         val listed = dao.observeDocPage(DocKind.INVOICE, 10).first()
         assertEquals("the list still shows all three", 3, listed.size)
         assertEquals(setOf(noor, later), listed.filter { it.status == DocStatus.CANCELLED }.map { it.id }.toSet())

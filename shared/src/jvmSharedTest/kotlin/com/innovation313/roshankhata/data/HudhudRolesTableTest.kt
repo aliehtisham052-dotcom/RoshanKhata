@@ -64,6 +64,7 @@ class HudhudRolesTableTest {
         Gate.REPORTS -> "reports()"
         Gate.STAFF -> "staff()"
         Gate.SETTINGS -> "settings()"
+        Gate.BACKUP -> "backup()"
         Gate.OPEN -> error("no token for OPEN")
     }
 
@@ -109,15 +110,30 @@ class HudhudRolesTableTest {
 
     // ------------------------------------------------------------------------------------------------ the dispatch
 
+    /** The text after `->` of [AnswerBook]'s answerOf line for a kind of question. */
+    private fun dispatchLine(kind: String): String? = lines("AnswerBook.kt").firstOrNull {
+        !isComment(it) && ("Hudhud.Ask.$kind ->" in it || Regex("""Hudhud\.Ask\.$kind\s*->""").containsMatchIn(it))
+    }?.substringAfter("->")?.replace("if (ask.save)", "")
+
+    private val CALL = Regex("""(?:(Answer\w+)\.)?(\w+)\(""")
+
+    private fun callOf(m: MatchResult): Pair<String, String> = (m.groupValues[1].ifEmpty { "AnswerBook" } + ".kt") to m.groupValues[2]
+
     /** The call a kind of question is answered by, from [AnswerBook]'s answerOf: the file and the function. */
-    private fun dispatchOf(kind: String): Pair<String, String>? {
-        val line = lines("AnswerBook.kt").firstOrNull {
-            !isComment(it) && ("Hudhud.Ask.$kind ->" in it || Regex("""Hudhud\.Ask\.$kind\s*->""").containsMatchIn(it))
-        } ?: return null
-        val after = line.substringAfter("->")
-        val m = Regex("""(?:(Answer\w+)\.)?(\w+)\(""").find(after.replace("if (ask.save)", "")) ?: return null
-        val file = (m.groupValues[1].ifEmpty { "AnswerBook" }) + ".kt"
-        return file to m.groupValues[2]
+    private fun dispatchOf(kind: String): Pair<String, String>? = dispatchLine(kind)?.let { CALL.find(it) }?.let { callOf(it) }
+
+    /**
+     * Dispatch targets that only add a line to the card another call made (the seal line for the owner, BC-1322): the card's gate is the
+     * inner call's, so the table's gate is looked for there.
+     */
+    private val WRAPPERS = setOf("sealNote")
+
+    /** The functions that make a kind's card: the dispatch target, or for a [WRAPPERS] target the calls inside its arguments. */
+    private fun answerersOf(kind: String): List<Pair<String, String>> {
+        val target = dispatchOf(kind) ?: return emptyList()
+        if (target.second !in WRAPPERS) return listOf(target)
+        val args = dispatchLine(kind)!!.substringAfter(target.second + "(")
+        return CALL.findAll(args).map { callOf(it) }.toList().ifEmpty { error("$kind: the wrapper ${target.second} wraps no call") }
     }
 
     @Test
@@ -125,9 +141,9 @@ class HudhudRolesTableTest {
         var checked = 0
         for ((kind, row) in HudhudRolesTable.ASK) {
             if (row.held != Held.GATED) continue
-            val (file, fn) = dispatchOf(kind) ?: error("$kind has no dispatch line in AnswerBook.answerOf")
-            val b = body(file, fn)
-            assertTrue("$kind -> $file:$fn does not ask ${token(row.gate)}", token(row.gate) in b)
+            val answerers = answerersOf(kind).ifEmpty { error("$kind has no dispatch line in AnswerBook.answerOf") }
+            val b = answerers.joinToString("\n") { (file, fn) -> body(file, fn) }
+            assertTrue("$kind -> $answerers does not ask ${token(row.gate)}", token(row.gate) in b)
             checked++
         }
         // 12 since 24 Nov 2026: Deliveries, Took and OnDays follow their open screens (supplier bills, a customer's page).
@@ -386,6 +402,7 @@ class HudhudRolesTableTest {
         assertTrue("reports()", "fun reports() = Access.can(Access.Permission.REPORTS)" in gate)
         assertTrue("staff()", "fun staff() = Access.can(Access.Permission.STAFF)" in gate)
         assertTrue("settings()", "fun settings() = Access.can(Access.Permission.SETTINGS)" in gate)
+        assertTrue("backup()", "fun backup() = Access.can(Access.Permission.BACKUP)" in gate)
         // Every Answer file asks the gates only through AnswerGate, never Access itself (the catalog's check_gates).
         for (f in listOf("AnswerBook.kt", "AnswerFacts.kt", "AnswerCounterFacts.kt", "AnswerRecordFacts.kt", "AnswerWhy.kt", "AnswerQ.kt")) {
             val bad = lines(f).filterNot { isComment(it) }.filter { "Access.can(" in it }
@@ -449,6 +466,38 @@ class HudhudRolesTableTest {
         assertTrue("the shop's card must list what it shows as secrets", "secrets" in shop)
     }
 
+    /**
+     * BC-1322 (fixed 16 Dec 2026, engine batch E side): the table said the backup question was told to everyone (OPEN) while since D18 the
+     * card refuses a manager and a cashier, and an OPEN row was never checked for a gate, so the tests passed. The reverse check: a card the
+     * table calls OPEN refuses no role the WHOLE card (no `if (!gate()) return` at its top); such a card is GATED with its gate.
+     */
+    @Test
+    fun aCardTheTableCallsOpenRefusesNoRoleTheWholeCard() {
+        val refusal = Regex("""if \(!(?:AnswerGate\.)?(reports|staff|settings|backup)\(\)\)\s*(return|\{)""")
+        var checked = 0
+        for ((kind, row) in HudhudRolesTable.ASK) {
+            if (row.held != Held.OPEN) continue
+            for ((file, fn) in answerersOf(kind)) {
+                val top = body(file, fn).split("\n").take(6)
+                val hit = top.firstNotNullOfOrNull { refusal.find(it) }
+                assertTrue("$kind is OPEN in the table, but $file:$fn refuses the whole card without ${hit?.groupValues?.get(1)}(): make the row GATED",
+                    hit == null)
+                checked++
+            }
+        }
+        assertTrue("too few open kinds were checked: $checked", checked >= 15)
+    }
+
+    /** BC-1322: the backup question is GATED behind AnswerGate.backup() (D18), and the dispatch reaches the card through the seal wrapper. */
+    @Test
+    fun theBackupCardIsTheOwnersAsD18Says() {
+        assertEquals(HudhudRolesTable.Row(Held.GATED, Gate.BACKUP, HudhudRolesTable.ASK.getValue("BackupStatus").why), HudhudRolesTable.ASK.getValue("BackupStatus"))
+        assertEquals(listOf("AnswerBook.kt" to "backup"), answerersOf("BackupStatus"))
+        assertTrue("if (!AnswerGate.backup()) return AnswerFacts.ownerExact(context, label)" in body("AnswerBook.kt", "backup"))
+        // No chip offers it to whom it refuses.
+        assertTrue("if (AnswerGate.backup()) add(Hudhud.Ask.BackupStatus)" in lines("AnswerBook.kt").joinToString("\n"))
+    }
+
     // ------------------------------------------------------------------------------------------------ the roles
 
     @Test
@@ -457,10 +506,12 @@ class HudhudRolesTableTest {
         assertTrue(HudhudRolesTable.may(Role.MANAGER, Gate.REPORTS))
         assertFalse(HudhudRolesTable.may(Role.MANAGER, Gate.STAFF))
         assertFalse(HudhudRolesTable.may(Role.MANAGER, Gate.SETTINGS))
+        assertFalse("the Backup screen is the owner's (D18)", HudhudRolesTable.may(Role.MANAGER, Gate.BACKUP))
         for (r in listOf(Role.CASHIER, Role.LOCKED, Role.DESK_CASHIER)) {
             assertTrue(HudhudRolesTable.may(r, Gate.OPEN))
-            for (g in listOf(Gate.REPORTS, Gate.STAFF, Gate.SETTINGS)) assertFalse("$r holds $g", HudhudRolesTable.may(r, g))
+            for (g in listOf(Gate.REPORTS, Gate.STAFF, Gate.SETTINGS, Gate.BACKUP)) assertFalse("$r holds $g", HudhudRolesTable.may(r, g))
         }
+        assertTrue("the helper's copy is the owner of its book", HudhudRolesTable.may(Role.HELPER, Gate.BACKUP))
         // Access.can, read from the source: the owner or a device with counter mode off holds all; a manager all but the owner's three.
         val access = File(dir, "Access.kt").readText().replace("\r\n", "\n")
         assertTrue("Access.can changed shape: re-read the roles", "isOwner -> true" in access && "p !in OWNER_ONLY" in access)

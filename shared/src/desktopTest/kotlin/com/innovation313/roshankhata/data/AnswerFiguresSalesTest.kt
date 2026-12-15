@@ -74,9 +74,11 @@ class AnswerFiguresSalesTest : AnswerFigureBase() {
             assertEquals("four sales today, the zero one included", 4, count(dayStart, dayEnd))
         }
 
+        // The month's cards: this month so far, the month start up to now (the one month rule, MonthWindow, D15-19, BC-1300): the sale
+        // dated the last millisecond of the month and the one dated tomorrow are not in it yet; the DAO's own sum over the calendar month is.
         val month = ask(dao, Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_MONTH))
-        assertEquals(total(monthEdge(0), monthEdge(1)), num(month.figure), 0.0001)
-        assertEquals(total(monthEdge(0), monthEdge(1)),
+        assertEquals(total(monthEdge(0), now + 1), num(month.figure), 0.0001)
+        assertEquals(total(monthEdge(0), now + 1),
             num(ask(dao, Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.THIS_MONTH)).figure), 0.0001)
         assertEquals(total(monthEdge(0), monthEdge(1)), dao.salesTotalBetween(monthEdge(0), monthEdge(1)), 0.0001)
         assertEquals(count(monthEdge(0), monthEdge(1)), dao.salesCountBetween(monthEdge(0), monthEdge(1)))

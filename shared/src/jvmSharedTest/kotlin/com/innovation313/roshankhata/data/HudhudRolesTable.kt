@@ -18,8 +18,12 @@ object HudhudRolesTable {
     /** Who is asking. [HELPER] is a read-only copy of the book (ViewerMode, a secrets = false export). */
     enum class Role { OWNER, MANAGER, CASHIER, LOCKED, HELPER, DESK_CASHIER }
 
-    /** What a card needs before it tells a fact: the gate's own name ([AnswerGate]). */
-    enum class Gate { OPEN, REPORTS, STAFF, SETTINGS }
+    /**
+     * What a card needs before it tells a fact: the gate's own name ([AnswerGate]). [BACKUP] is AnswerGate.backup(), Access's
+     * BACKUP permission (owner only, D18; BC-1322, 16 Dec 2026): held by the same roles as [SETTINGS], kept apart so the table names the
+     * gate the card really asks.
+     */
+    enum class Gate { OPEN, REPORTS, STAFF, SETTINGS, BACKUP }
 
     /**
      * How a kind of question is held:
@@ -37,7 +41,7 @@ object HudhudRolesTable {
     val ASK: Map<String, Row> = mapOf(
         "Figure" to Row(Held.GATED, Gate.REPORTS, "every sum; a cashier is told only his own sales today"),
         "Parties" to Row(Held.OPEN, why = "a customer's balance: the Khata list is every signed-in user's; a supplier's (the shop's payable) only with REPORTS (BC-828, as BC-814)"),
-        "BackupStatus" to Row(Held.OPEN, why = "told to everyone; the Backup screen is the owner's (finding F1)"),
+        "BackupStatus" to Row(Held.GATED, Gate.BACKUP, "the Backup screen is the owner's: since D18 (batch F1) the card is told to the owner alone, a manager and a cashier get the owner-only refusal (AnswerGate.backup; BC-1322)"),
         "Drawer" to Row(Held.GATED, Gate.REPORTS, "the cash expected would say how much could go missing unseen"),
         "Help" to Row(Held.OPEN, why = "a how-to page; its last line names who may open the screen"),
         "Salaam" to Row(Held.OPEN), "Hello" to Row(Held.OPEN), "Chat" to Row(Held.OPEN), "Unknown" to Row(Held.OPEN),
@@ -193,7 +197,7 @@ object HudhudRolesTable {
     fun may(role: Role, gate: Gate): Boolean = when (gate) {
         Gate.OPEN -> true
         Gate.REPORTS -> role == Role.OWNER || role == Role.MANAGER || role == Role.HELPER
-        Gate.STAFF, Gate.SETTINGS -> role == Role.OWNER || role == Role.HELPER
+        Gate.STAFF, Gate.SETTINGS, Gate.BACKUP -> role == Role.OWNER || role == Role.HELPER
     }
 
     /** True for the role whose book is a read-only copy: it refuses [Held.FORM] cards. */

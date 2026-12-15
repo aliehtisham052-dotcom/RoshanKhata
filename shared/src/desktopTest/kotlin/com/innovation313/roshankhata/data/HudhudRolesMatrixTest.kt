@@ -370,6 +370,9 @@ class HudhudRolesMatrixTest {
                 if (role == HudhudRolesTable.Role.CASHIER && ask == Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)) continue
                 val card = AnswerBook.answer(env, dao, ask, dao.partiesWithBalanceOnce())
                 if (card.figure != null || card.rows.isNotEmpty() || card.money) told += "$role / $gate / ${describe(ask)}"
+                // BC-1322: the backup card has no figure to hide (its fact is a day in words), so its refusal is checked as words: the
+                // owner-only refusal and nothing else (D18), never the day of the last copy.
+                if (gate == Gate.BACKUP && card.lines != listOf(env.getString(W.hudhud_owner_only_exact))) told += "$role / $gate / ${describe(ask)}: ${card.lines}"
             }
         }
         assertEquals("a gated kind told a figure or a list to a role without its gate", emptyList<String>(), told)

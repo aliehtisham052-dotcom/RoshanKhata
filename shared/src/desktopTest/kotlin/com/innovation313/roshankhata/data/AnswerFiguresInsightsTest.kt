@@ -3,9 +3,10 @@
 // written (Room needs Gradle): CI's :shared:desktopTest is its first run; a failure names the card or the page figure, so read the answer
 // code first (Insights.thisMonth, Profit.between, AnswerBook.period, AnswerFacts.collected and activity).
 //
-// The page reads the real clock (Insights and Profit use Calendar.getInstance and System.currentTimeMillis, as the screens do); the book's
-// days are the real days of the test run, set by AnswerFigureBase, and every "today" row is written a few milliseconds after midnight so
-// it is in the past whenever the test runs. The expected figures are worked out in the test from the rows it wrote (BigDecimal sums and
+// The page is read at the cards' own clock (Insights.thisMonth(dao, now): midday today, AnswerFigureBase's `now`; the screens pass the real
+// clock); Profit still reads the real clock. The book's days are the real days of the test run, set by AnswerFigureBase, and every "today"
+// row is written a few milliseconds after midnight so it is in the past whenever the test runs. "This month" is the one month rule
+// (MonthWindow, D15-19, BC-1300, 16 Dec 2026): the month start up to now, on the page, its bars and every card. The expected figures are worked out in the test from the rows it wrote (BigDecimal sums and
 // the page's own windows), never read from the code under test.
 package com.innovation313.roshankhata.data
 
@@ -15,6 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlinx.coroutines.flow.first
 
 class AnswerFiguresInsightsTest : AnswerFigureBase() {
 
@@ -47,7 +49,8 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
         val m1 = monthEdge(1)
         val lastStart = monthEdge(-1)
 
-        // This month, the first moment, a few milliseconds after midnight today, and the last millisecond of the month:
+        // This month, the first moment, a few milliseconds after midnight today, and the last millisecond of the month (after now: in no
+        // figure of this month until its time comes, D15-19):
         sale(imran, 1000.10, dayStart + 1)
         sale(twin1, 2000.20, m0)
         sale(twin2, 500.05, m1 - 1)
@@ -70,21 +73,22 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
         entry(dao, kamran, 1_111.11, true, dayStart + 2)
         dao.softDeleteParty(kamran, now)                                                 // a binned customer with a live entry
 
-        val page = Insights.thisMonth(dao)
-        val clock = System.currentTimeMillis()
-        val soFarEnd = minOf(lastStart + (clock - m0), m0)
+        val page = Insights.thisMonth(dao, now)
+        val clock = now
+        val soFarEnd = minOf(lastStart + (clock + 1 - m0), m0)
 
-        assertEquals("F12 by hand: 1,000.10 + 2,000.20 + 500.05 + 100.01", 3_600.36, sum(sales, m0, m1), 0.0001)
-        assertEquals("F12", 3_600.36, page.thisMonthTotal, 0.0001)
+        assertEquals("F12 (python sqlite3 replay): 1,000.10 + 2,000.20 + 100.01; the 500.05 dated the month's last millisecond is after now",
+            3_100.31, sum(sales, m0, clock + 1), 0.0001)
+        assertEquals("F12", 3_100.31, page.thisMonthTotal, 0.0001)
         assertEquals("F12 last month by hand: 400.04 + 600.06 + 700.07", 1_700.17, sum(sales, lastStart, m0), 0.0001)
         assertEquals("F12", 1_700.17, page.lastMonthTotal, 0.0001)
         assertEquals("F93: last month so far is last month cut at the same moment of the month (from its first moment, never past its end)",
             sum(sales, lastStart, soFarEnd), page.lastMonthSoFar, 0.0001)
-        assertEquals("F08 the count of the month: three khata sales and the ticket", 4, page.salesCount)
+        assertEquals("F08 the count of the month so far: two khata sales and the ticket (the post-dated one not yet)", 3, page.salesCount)
 
         // F93: the percent of this month over last month so far, rounded to the nearest whole percent (BC-1230: one rule, Insights.wholePercent).
         val soFar = sum(sales, lastStart, soFarEnd)
-        val expectedPercent = BigDecimal.valueOf(sum(sales, m0, m1) - soFar).multiply(BigDecimal(100))
+        val expectedPercent = BigDecimal.valueOf(sum(sales, m0, clock + 1) - soFar).multiply(BigDecimal(100))
             .divide(BigDecimal.valueOf(soFar), 9, RoundingMode.HALF_UP).setScale(0, RoundingMode.HALF_UP).toInt()
         assertEquals("F93", expectedPercent, page.changePercent)
 
@@ -94,11 +98,12 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
         assertEquals("F92 entries today: every live entry of a live party up to now, sales and loans and bills alike",
             entries.count { it >= dayStart && it < clock }, page.todayCount)
 
-        // F94: twelve bars, oldest first, the month in progress last, each one the sales of its calendar month.
+        // F94: twelve bars, oldest first, the month in progress last (so far, MonthWindow), each other one the sales of its calendar month.
         assertEquals(12, page.monthlySales.size)
         for (i in 0..11) {
             val from = monthEdge(i - 11)
-            assertEquals("bar ${i + 1}", sum(sales, from, monthEdge(i - 10)), page.monthlySales[i].total, 0.0001)
+            val to = if (i == 11) clock + 1 else monthEdge(i - 10)
+            assertEquals("bar ${i + 1}", sum(sales, from, to), page.monthlySales[i].total, 0.0001)
             assertEquals(DateWords.format("MMM yyyy", from), page.monthlySales[i].fullLabel)
         }
         assertEquals("the year-old sale is on no bar", 12, page.monthlySales.size)
@@ -221,7 +226,7 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
         val ali = dao.insertParty(party("Ali Raza", "0300 0000001"))
         entry(dao, ali, 1_129.0, true, dayStart + 1)
         entry(dao, ali, 1_000.0, true, monthEdge(-1) + 1)
-        val page = Insights.thisMonth(dao)
+        val page = Insights.thisMonth(dao, now)
         val card = ask(dao, Hudhud.Ask.Trend(VoiceQuestion.Window.THIS_MONTH))
         val said = nums(card.lines.first { it.contains("%") }).last()
         assertEquals("both read the same 129.00 change on 1,000.00", 12.9, 129.0 / 1_000.0 * 100.0, 0.0001)
@@ -236,12 +241,88 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
         val ali = dao.insertParty(party("Ali Raza", "0300 0000001"))
         entry(dao, ali, 871.0, true, dayStart + 1)
         entry(dao, ali, 1_000.0, true, monthEdge(-1) + 1)
-        val page = Insights.thisMonth(dao)
+        val page = Insights.thisMonth(dao, now)
         val card = ask(dao, Hudhud.Ask.Trend(VoiceQuestion.Window.THIS_MONTH))
         val line = card.lines.first { it.contains("%") }
         assertEquals(-13, page.changePercent)
         assertEquals(-page.changePercent!!.toDouble(), nums(line).last(), 0.0)
         val plain = line.filter { Character.getType(it) != Character.FORMAT.toInt() }
         assertTrue("the card's percent carries its minus: $line", plain.contains("(−13%)"))
+    }
+
+    /**
+     * BC-1300 and BC-1302 (D15-19, fixed 16 Dec 2026, engine batch E side): ONE rule for "this month", the month start up to now
+     * (MonthWindow), the same as last month so far. Invented book read at a fixed clock, 10 March 2027 12:00 (UTC, the tests' zone): Ali
+     * Raza bought 1,500.25 on 2 March and 10.10 at the very moment of reading, a walk-in ticket of 249.75 this morning; Bilal Khan's sale of
+     * 2,000.00 is dated 20 March (post-dated) and his 20.20 a millisecond after now; 5,000.00 is dated 2 April. February: 1,000.00 on the 3rd,
+     * 30.30 at 10 Feb 12:00:00.000 (the last moment of last month so far), 40.40 a millisecond later and 700.00 on the 25th. Invoices: 1,200.50
+     * on 4 March and 333.33 at the first moment of March are this month's; 800.00 dated 25 March, 3,000.00 dated 5 April, a cancelled
+     * 999.99, a quotation of 450.00 and 444.44 at the last millisecond of February are not.
+     * Expected (python sqlite3 replay of salesTotalBetween / salesCountBetween with these rows, /tmp/be2/py/month_replay.py): this month
+     * 1,760.10 (3 sales), last month so far 1,030.30, last month 1,770.70, +729.80 = 71% (70.83); the invoices 1,533.83 (2).
+     * Before: the page read 3,780.30 and 278% (the whole calendar month) while the trend card read 1,760.10 and 71%; the computer's
+     * Documents page read 5,333.83 (no upper bound) and the invoices card 2,333.83 (the whole month).
+     */
+    @Test
+    fun theMonthIsTheMonthStartUpToNowOnThePageTheCardsAndTheDocumentsPage() = blocking {
+        fun at(y: Int, m: Int, d: Int, h: Int = 0, ms: Long = 0L): Long = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+            clear(); set(y, m - 1, d, h, 0, 0)
+        }.timeInMillis + ms
+        dayStart = at(2027, 3, 10)
+        now = at(2027, 3, 10, 12)
+        val dao = book("insights-month-rule")
+        val ali = dao.insertParty(party("Ali Raza", "0300 0000001"))
+        val bilal = dao.insertParty(party("Bilal Khan", "0300 0000002"))
+        val seed = dao.insertProduct(product("Seed", "kg"))
+        entry(dao, ali, 1_500.25, true, at(2027, 3, 2, 9))
+        entry(dao, bilal, 2_000.0, true, at(2027, 3, 20, 10))          // post-dated this month: not yet
+        entry(dao, ali, 5_000.0, true, at(2027, 4, 2, 10))             // next month
+        entry(dao, ali, 10.10, true, now)                              // the moment of reading: in
+        entry(dao, bilal, 20.20, true, now + 1)                        // a millisecond after: not yet
+        walkIn(dao, at(2027, 3, 10, 8), listOf(soldLine(seed, "Seed", 1.0, "kg", 249.75)), paid = 249.75)
+        entry(dao, bilal, 1_000.0, true, at(2027, 2, 3, 10))
+        entry(dao, ali, 30.30, true, at(2027, 2, 10, 12))              // the last moment of last month so far
+        entry(dao, bilal, 40.40, true, at(2027, 2, 10, 12, 1L))        // a millisecond past it
+        entry(dao, ali, 700.0, true, at(2027, 2, 25, 10))
+
+        val window = MonthWindow.thisMonth(now)
+        assertEquals("the month start", at(2027, 3, 1), window.first)
+        assertEquals("up to now", now + 1, window.second)
+        assertEquals("last month so far ends a millisecond after 10 Feb 12:00", at(2027, 2, 10, 12, 1L), MonthWindow.lastMonthSoFar(now).second)
+
+        val page = Insights.thisMonth(dao, now)
+        assertEquals("this month so far (python replay)", 1_760.10, page.thisMonthTotal, 0.0001)
+        assertEquals(3, page.salesCount)
+        assertEquals("last month so far", 1_030.30, page.lastMonthSoFar, 0.0001)
+        assertEquals("last month", 1_770.70, page.lastMonthTotal, 0.0001)
+        assertEquals("70.83% rounds to 71", 71, page.changePercent)
+        assertEquals("the bar of the month in progress is the page's figure", 1_760.10, page.monthlySales[11].total, 0.0001)
+
+        // The cards say the page's figures and percent.
+        val trend = ask(dao, Hudhud.Ask.Trend(VoiceQuestion.Window.THIS_MONTH))
+        assertEquals("the card's now", page.thisMonthTotal, lineNum(trend, 1), 0.0001)
+        assertEquals("the card's same days before", page.lastMonthSoFar, lineNum(trend, 2), 0.0001)
+        assertEquals("the change", 729.80, num(trend.figure), 0.0001)
+        assertEquals("one percent", page.changePercent!!.toDouble(), nums(trend.lines.first { it.contains("%") }).last(), 0.0)
+        assertEquals("this month's sale card", page.thisMonthTotal, num(ask(dao, Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.THIS_MONTH)).figure), 0.0001)
+        assertEquals("the month's sale figure", page.thisMonthTotal, num(ask(dao, Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_MONTH)).figure), 0.0001)
+        assertEquals("last month's card", page.lastMonthTotal, num(ask(dao, Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.LAST_MONTH)).figure), 0.0001)
+
+        // The invoices: the computer's Documents page (InvoiceSummary.monthMoney over observeInvoicesFrom the month start) and the card.
+        suspend fun doc(name: String, at: Long, total: Double, kind: String = DocKind.INVOICE): Long = dao.saveInvoiceWithItems(
+            Invoice(customerName = name, invoiceDate = at, createdAt = at, kind = kind),
+            listOf(InvoiceItem(invoiceId = 0, itemName = "Seed", quantity = 1.0, unit = "bag", rate = total)))
+        doc("Ali Raza", at(2027, 3, 4, 10), 1_200.50)
+        doc("Bilal Khan", at(2027, 3, 25, 10), 800.0)                  // post-dated this month
+        doc("Ali Raza", at(2027, 4, 5, 10), 3_000.0)                   // post-dated into April
+        dao.cancelDocument(doc("Noor Seeds", at(2027, 3, 9, 10), 999.99))
+        doc("Ali Raza", at(2027, 3, 9, 11), 450.0, DocKind.QUOTATION)
+        doc("Hamid Traders", at(2027, 3, 1), 333.33)                   // the first moment of the month
+        doc("Hamid Traders", at(2027, 3, 1) - 1, 444.44)               // the last millisecond of February
+        val fromMonth = dao.observeInvoicesFrom(window.first).first()
+        assertEquals("the Documents page's month money (python replay)", 1_533.83, InvoiceSummary.monthMoney(fromMonth, now), 0.0001)
+        val card = ask(dao, Hudhud.Ask.Count(Hudhud.Thing.INVOICES, VoiceQuestion.Window.THIS_MONTH))
+        assertEquals("the invoices card: two", 2.0, num(card.figure), 0.0)
+        assertEquals("and the page's money", InvoiceSummary.monthMoney(fromMonth, now), lineNum(card, 0), 0.0001)
     }
 }

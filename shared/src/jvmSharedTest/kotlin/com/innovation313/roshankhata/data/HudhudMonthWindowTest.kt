@@ -1,0 +1,101 @@
+// BC-1300 and BC-1302 (D15-19, fixed 16 Dec 2026, engine batch E side): ONE rule for "this month" of what was done (the sales, the invoices
+// made), the month start up to now, the same as last month so far: MonthWindow. Plain Kotlin, no Room: it runs in the shared harness. The
+// readers' sums over a book are AnswerFiguresInsightsTest#theMonthIsTheMonthStartUpToNowOnThePageTheCardsAndTheDocumentsPage (Room, CI).
+package com.innovation313.roshankhata.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.util.Calendar
+import java.util.TimeZone
+
+class HudhudMonthWindowTest {
+
+    private val utc: TimeZone = TimeZone.getTimeZone("UTC")
+    private val karachi: TimeZone = TimeZone.getTimeZone("Asia/Karachi")
+
+    private fun at(y: Int, m: Int, d: Int, h: Int = 0, tz: TimeZone = utc, ms: Long = 0L): Long =
+        Calendar.getInstance(tz).apply { clear(); set(y, m - 1, d, h, 0, 0) }.timeInMillis + ms
+
+    /** Invented: on 10 March 2027 at noon a sale dated 20 March and an invoice dated 5 April are in no "this month" figure. */
+    @Test
+    fun thisMonthIsTheMonthStartUpToNow() {
+        val now = at(2027, 3, 10, 12)
+        assertEquals(at(2027, 3, 1) to now + 1, MonthWindow.thisMonth(now, utc))
+        assertFalse("a sale dated 20 March is not in it yet", MonthWindow.inThisMonth(at(2027, 3, 20, 10), now, utc))
+        assertFalse("an invoice dated 5 April is not", MonthWindow.inThisMonth(at(2027, 4, 5, 10), now, utc))
+        assertTrue("the moment of reading is in it", MonthWindow.inThisMonth(now, now, utc))
+        assertFalse("a millisecond after is not", MonthWindow.inThisMonth(now + 1, now, utc))
+        assertTrue("the first moment of the month is", MonthWindow.inThisMonth(at(2027, 3, 1), now, utc))
+        assertFalse("the last millisecond of February is not", MonthWindow.inThisMonth(at(2027, 3, 1) - 1, now, utc))
+        // On 20 March the sale comes in.
+        assertTrue(MonthWindow.inThisMonth(at(2027, 3, 20, 10), at(2027, 3, 20, 10), utc))
+    }
+
+    @Test
+    fun lastMonthSoFarIsCutAtTheSameMomentAndNeverPastItsEnd() {
+        val now = at(2027, 3, 10, 12)
+        assertEquals(at(2027, 2, 1) to at(2027, 3, 1), MonthWindow.lastMonth(now, utc))
+        assertEquals("as long as this month has run, the moment of reading included", at(2027, 2, 1) to at(2027, 2, 10, 12, ms = 1L),
+            MonthWindow.lastMonthSoFar(now, utc))
+        // 31 March is longer than February: the whole of February, never into March.
+        assertEquals(at(2027, 2, 1) to at(2027, 3, 1), MonthWindow.lastMonthSoFar(at(2027, 3, 31, 23), utc))
+        // The first moment of a month: one millisecond of each.
+        assertEquals(at(2027, 2, 1) to at(2027, 2, 1, ms = 1L), MonthWindow.lastMonthSoFar(at(2027, 3, 1), utc))
+        // January's last month is December of the year before.
+        assertEquals(at(2026, 12, 1), MonthWindow.lastMonth(at(2027, 1, 15), utc).first)
+        // The shop's own zone: Karachi's month starts at its own midnight.
+        assertEquals(at(2027, 3, 1, tz = karachi), MonthWindow.thisMonth(at(2027, 3, 10, 12, karachi), karachi).first)
+    }
+
+    /** The trend card's two spans ARE the month rule (it read them before the fix too; now from the one place). */
+    @Test
+    fun theTrendCardsSpansAreTheMonthRule() {
+        val now = at(2027, 3, 10, 12)
+        val s = HudhudWhyAsk.spans(VoiceQuestion.Window.THIS_MONTH, now, utc)!!
+        assertEquals(MonthWindow.thisMonth(now, utc), s.now)
+        assertEquals(MonthWindow.lastMonthSoFar(now, utc), s.before)
+        assertTrue(s.soFar)
+        assertEquals(MonthWindow.thisMonth(now, utc), MonthWindow.done(VoiceQuestion.Window.THIS_MONTH, now, utc))
+        // Every other window is the assistant's own span: a month that is over is the whole month.
+        for (w in VoiceQuestion.Window.values()) if (w != VoiceQuestion.Window.THIS_MONTH) {
+            assertEquals(w.name, Hudhud.span(w, now, utc), MonthWindow.done(w, now, utc))
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ every reader asks the rule
+
+    private val root: File = generateSequence(File("").absoluteFile) { it.parentFile }
+        .first { File(it, "shared/src/jvmSharedMain").isDirectory && File(it, "desktop/src/main/kotlin").isDirectory }
+
+    private fun text(rel: String) = File(root, rel).readText().replace("\r\n", "\n")
+    private val data = "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/"
+
+    @Test
+    fun everyReaderOfThisMonthsSalesAndInvoicesAsksTheRule() {
+        val insights = text(data + "Insights.kt")
+        assertTrue(insights.contains("val (thisStart, thisEnd) = MonthWindow.thisMonth(now, tz)"))
+        assertTrue(insights.contains("MonthWindow.lastMonthSoFar(now, tz)"))
+        assertTrue("the bar of the month in progress", insights.contains("if (monthsAgo == 0) MonthWindow.thisMonth(now, tz).second"))
+        assertFalse("no calendar month of its own", insights.contains("nextMonthStart"))
+        assertTrue(text(data + "HudhudWhyAsk.kt").contains("MonthWindow.thisMonth(now, tz), MonthWindow.lastMonthSoFar(now, tz)"))
+        val book = text(data + "AnswerBook.kt")
+        assertTrue("this month's sale figure", book.contains("val (monthStart, monthEnd) = MonthWindow.thisMonth(context.now())"))
+        assertTrue("this month's sale card", book.contains("if (measure == Hudhud.Measure.SALES) MonthWindow.done(window, context.now())"))
+        assertTrue("a comparison's sales", book.contains("Hudhud.Measure.SALES -> MonthWindow.done(a.window, context.now())"))
+        val facts = text(data + "AnswerFacts.kt")
+        assertTrue("the invoices card", facts.contains("if (window == null) from to to else MonthWindow.done(window, c.now())"))
+        assertEquals("the best goods and a product's sold quantity", 2, Regex("""val \(from, to\) = MonthWindow\.done\(w, c\.now\(\)\)""").findAll(facts).count())
+        assertTrue("the Documents page's money", text(data + "Invoice.kt").contains("it.isInvoiceMade() && MonthWindow.inThisMonth(it.invoiceDate, now, tz)"))
+        val desk = text("desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/RecordsPanes.kt")
+        assertTrue(desk.contains("InvoiceSummary.monthMoney(thisMonth)"))
+        assertFalse("no sum of its own with no upper bound", desk.contains("thisMonth.filter { it.isInvoiceMade() }.sumOf"))
+        assertTrue("the sales report's Month", text("shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/screens/SalesReportScreen.kt")
+            .contains("ReportPeriod.MONTH -> com.innovation313.roshankhata.data.MonthWindow.thisMonth(now).first"))
+        // The page on both platforms reads Insights.thisMonth.
+        assertTrue(text("app/src/main/java/com/innovation313/roshankhata/InsightsActivity.kt").contains("Insights.thisMonth(dao)"))
+        assertTrue(text("desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/InsightsPane.kt").contains("Insights.thisMonth(dao)"))
+    }
+}
