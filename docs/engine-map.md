@@ -402,7 +402,7 @@ The golden gate: before an alias is kept, ~200 invented sentences are read WITH 
 | `quick` | 55 | check in its quick mode, kept to full's precondition:the first call of a run of the app reads the whole set with no alias... |  |
 | `selfCheck` | 64 | The golden set read with no alias |  |
 
-### HudhudQuiet.kt (173 lines)
+### HudhudQuiet.kt (222 lines)
 
 | name | line | what | classes |
 |---|---|---|---|

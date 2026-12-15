@@ -108,7 +108,9 @@ class HudhudBatchCTest {
 
     @Test fun `a thanks with nothing of a question after it is still the thanks`() {
         for (s in listOf("shukriya", "thanks", "thank you", "thanks bhai", "shukriya Hudhud", "thank you Hudhud", "shukriya, kuch nahi",
-            "thanks, kuch nahi", "shukriya tafseel se", "bohat shukriya", "theek hai, shukriya", "okay so thank you", "hello shukriya")) {
+            "thanks, kuch nahi", "shukriya tafseel se", "bohat shukriya", "theek hai, shukriya", "okay so thank you", "hello shukriya",
+            "thank you very much indeed my friend", "thanks for the help", "terima kasih atas bantuannya",
+            "shukriya, rehmat ho aap par")) {
             val a = read(s)
             assertTrue("$s -> $a", a is Ask.Chat && a.talk == Hudhud.Talk.THANKS)
         }

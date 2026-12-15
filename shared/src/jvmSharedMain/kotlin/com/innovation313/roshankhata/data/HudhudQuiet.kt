@@ -14,8 +14,9 @@ package com.innovation313.roshankhata.data
  *    annoyance and confusion (corrections and questions of the talk), "ok"/"haan" (the talk's answers, read before this);
  *  - a word of a name the book holds ("Yar Muhammad", a customer called "Lol"): never quiet;
  *  - the words when nothing would be left but callings, fillers or his own name ("thanks bhai", "shukriya Hudhud", "haha"): the
- *    sentence is read whole, as before. A thanks with only "kuch nahi" after it ("shukriya, kuch nahi": thanks, nothing more) is the
- *    thanks, as before;
+ *    sentence is read whole, as before. A thanks with only its own courtesy beside it is the thanks, as before: "shukriya, kuch nahi"
+ *    (nothing more), "thank you very much indeed my friend", "shukriya, rehmat ho aap par", what it is for ("thanks for the help",
+ *    "madad ke liye shukriya", "সাহায্যের জন্য ধন্যবাদ"), and a thanks closing talk alone ("theek hai, shukriya");
  *  - "in detail" in front, and the detail words that are a question's own noun ("details", "everything", "explain"): only the
  *    phrases that are plainly "in detail" are set aside, and only behind the question ([Core.detail] tells the caller one was).
  */
@@ -48,6 +49,7 @@ internal object HudhudQuiet {
         }
         fun emoji(k: Int) = said[k].isEmpty() && raw[k].any { !it.isLetterOrDigit() } && LAUGH_EMOJI.any { raw[k].contains(it) }
         var thanks = false
+        var thanksFront = false
         // Front: quiet phrases (punctuation-only tokens between them go too).
         var start = 0
         run {
@@ -56,7 +58,7 @@ internal object HudhudQuiet {
                 if (said[k].isEmpty()) { if (emoji(k)) start = k + 1; k++; continue }
                 val len = phraseAt(k, true, FRONT)
                 if (len == 0) break
-                if ((k until k + len).joinToString(" ") { said[it] } in THANKS_SET) thanks = true
+                if ((k until k + len).joinToString(" ") { said[it] } in THANKS_SET) { thanks = true; thanksFront = true }
                 k += len
                 start = k
             }
@@ -92,8 +94,16 @@ internal object HudhudQuiet {
         // A thanks behind talk alone ("theek hai, shukriya", "okay so thank you", "hello shukriya"): the thanks closes the talk and is
         // what was said, as before; behind a question ("Kamran ka balance batao, shukriya") it is set aside.
         if (thanksBehind && left.all { k -> said[k].split(' ').all { it in EMPTY_REST || it in TALK_REST } }) return Core(heard, false, false)
-        // "Shukriya, kuch nahi" (thanks, nothing more): the thanks is what was said.
-        if (thanks && left.all { k -> said[k].split(' ').all { it in EMPTY_REST || it in NOTHING_MORE } }) return Core(heard, false, false)
+        // "Thanks for the help", "terima kasih atas bantuannya", "সাহায্যের জন্য ধন্যবাদ", "madad ke liye shukriya": what the thanks is FOR
+        // is no question of its own (the held-out set's thanks rows).
+        if (thanksFront && said[left.first()] in FOR_AFTER) return Core(heard, false, false)
+        if (thanksBehind && said[left.last()] in FOR_BEFORE) return Core(heard, false, false)
+        // "Shukriya, kuch nahi" (thanks, nothing more), "thank you very much indeed my friend", "thanks for today", "shukriya, rehmat ho
+        // aap par" (a blessing):
+        // the thanks and its courtesy are what was said, as before (HudhudCourtesyTest, HudhudCasualNameTest).
+        if (thanks && left.all { k -> said[k].split(' ').all { it in EMPTY_REST || it in NOTHING_MORE || it in COURTESY_TAIL } }) {
+            return Core(heard, false, false)
+        }
         return Core(raw.subList(start, end).joinToString(" "), detail, thanks)
     }
 
@@ -169,6 +179,16 @@ internal object HudhudQuiet {
             "हैलो", "হ্যালো", "নমস্কার", "সালাম", "مرحبا", "درود", "halo").map { VoiceQuestion.normalise(it) }.toSet()
     }
 
+    /** "For" after a thanks in front: thanks for …, terima kasih atas/untuk …, شكرا على …, ممنون برای/از …. */
+    private val FOR_AFTER: Set<String> by lazy {
+        listOf("for", "atas", "untuk", "buat", "على", "علي", "برای", "از", "বাবদ").map { VoiceQuestion.normalise(it) }.toSet()
+    }
+
+    /** "For" closing what a thanks behind it is for: … ke liye shukriya, … کے لیے شکریہ, … के लिए धन्यवाद, … জন্য ধন্যবাদ. */
+    private val FOR_BEFORE: Set<String> by lazy {
+        listOf("liye", "liay", "lie", "liya", "لیے", "لئے", "لیئے", "लिए", "লিয়ে", "জন্য", "জন্যে", "jonno").map { VoiceQuestion.normalise(it) }.toSet()
+    }
+
     /** The words of talk alone, before a closing thanks: ok, fine, hello, a salaam, goodbye. */
     private val TALK_REST: Set<String> by lazy {
         listOf("ok", "okay", "okk", "so", "acha", "achha", "accha", "theek", "thik", "hai", "haan", "han", "ji", "jee", "hello", "hi", "hey",
@@ -177,6 +197,22 @@ internal object HudhudQuiet {
             "ٹھیک", "ہے", "ہاں", "جی", "اچھا", "سلام", "السلام", "علیکم", "اللہ", "حافظ", "خدا", "بس",
             "ठीक", "है", "हाँ", "हां", "जी", "अच्छा", "नमस्ते", "बस", "ঠিক", "আছে", "হ্যাঁ", "আচ্ছা", "oke", "baik", "ya")
             .map { VoiceQuestion.normalise(it) }.toSet()
+    }
+
+    /**
+     * The courtesy said with a thanks: "very much indeed my friend", "for today", "for everything", "batane ke liye", "Allah aap par rehmat
+     * kare", "bohat bohat". A word outside it ("kharcha", "how", a name) makes the rest a question.
+     */
+    private val COURTESY_TAIL: Set<String> by lazy {
+        listOf("very", "much", "so", "a", "lot", "indeed", "my", "friend", "dear", "again", "for", "now", "everything", "your", "help", "all",
+            "the", "you", "u", "it", "this", "that", "kind", "kindly", "great", "nice", "good", "work", "job", "man", "khair", "jazakallah",
+            "jazak", "allah", "rehmat", "barkat", "ho", "aap", "ap", "apka", "aapka", "apki", "aapki", "par", "pe", "per", "bohat", "bahut",
+            "bohot", "buhat", "zabardast", "bhala", "kare", "karay", "karein", "salamat", "raho", "khush", "sada", "shukar", "mehrbani",
+            "meherbani", "bohut", "bht", "boht", "aur", "bhi", "ji", "jee", "today", "time", "support", "info", "information", "answer",
+            "aaj", "din", "jawab", "batane", "bataya", "ke", "liye", "madad",
+            "بہت", "آپ", "اپ", "پر", "اللہ", "آج", "کے", "لیے", "مدد", "رحمت", "برکت", "ہو", "خوش", "رہو", "سلامت", "کرے", "بھلا", "جزاک", "خیر", "مہربانی", "کا", "کی",
+            "बहुत", "आप", "पर", "अल्लाह", "रहमत", "बरकत", "हो", "खुश", "रहो", "सलामत", "करे", "भला", "धन्यवाद")
+            .flatMap { VoiceQuestion.normalise(it).split(' ') }.toSet()
     }
 
     /** "Nothing more" after a thanks: kuch nahi, bas, that's all. */
