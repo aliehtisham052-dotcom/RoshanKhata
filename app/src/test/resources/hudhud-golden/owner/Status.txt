@@ -26,9 +26,9 @@ label: Supplier Bills
 figure: 1
 line: You owe suppliers: Rs 164,000
 line: Due today or passed: 1
-row: party=3 | Tariq Butt | Rs 264,000 | <date>
+row: party=3 | Tariq Butt | Rs 164,000 | <date>
 open: BillsActivity
-speech: Supplier Bills: 1. You owe suppliers: Rs 164,000. Due today or passed: 1. Tariq Butt, Rs 264,000, <date>.
+speech: Supplier Bills: 1. You owe suppliers: Rs 164,000. Due today or passed: 1. Tariq Butt, Rs 164,000, <date>.
 speechHidden: Supplier Bills: 1. Due today or passed: 1. Tariq Butt, <date>. [an amount left out]
 ask: Status(of=BILLS, cheques=null)
 
