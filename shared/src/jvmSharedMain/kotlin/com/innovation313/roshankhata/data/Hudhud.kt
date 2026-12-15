@@ -6180,6 +6180,9 @@ object Hudhud {
         "addition and subtraction", "adding and subtracting", "plus minus", "جمع ۽ ڪٽوتي", "جمع ڪٽوتي", "جمع و تفریق", "جمع و تفريق",
         "الجمع والطرح", "جمع وطرح", "tambah kurang", "penjumlahan dan pengurangan", "যোগ বিয়োগ") }
 
+    /** The sense's money sides of the people of the book (BC-1348): who owes, who has not paid, who will pay, the totals to get or give. */
+    private val PARTY_MONEY_LABELS by lazy { setOf("to_get", "to_give", "who_owes_most", "who_owes_least", "not_paid", "likely_payers") }
+
     /** The sense's figures of money: a sum, a side, who owes, money in or out (engine batch E). */
     private val MONEY_FIGURE_LABELS by lazy { setOf("sales_today", "sales_period", "profit", "to_get", "to_give", "who_owes_most",
         "who_owes_least", "not_paid", "likely_payers", "collected", "drawer", "cashbook_today", "party_balance") }
@@ -6193,7 +6196,8 @@ object Hudhud {
      * - BC-1343: work or goods still left ([VoiceQuestion.leftNotMoney]) is no money figure.
      * - BC-1344: who owes the most read from a superlative, dues and which customer ([VoiceQuestion.duesMostAsked]) stands.
      * - BC-1345: adding and taking away ([arithmeticSaid]) is no money figure.
-     * - BC-1348: a list of a party group, or a help page, is no money figure for a sentence with no word of money or debt.
+     * - BC-1348: a list of a party group is no money figure; nor is a help page found for a sentence that names the customers or the
+     *   suppliers and says no word of money, debt or paying (the sense's side of the people: who owes, who has not paid).
      * - BC-1280: goods the shop gave, said in the past with no amount, person or money word ([goodsGivenSaid]), is no money figure.
      */
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
@@ -6202,8 +6206,10 @@ object Hudhud {
         if (VoiceQuestion.leftNotMoney(heard) != null && label in MONEY_FIGURE_LABELS) return true
         // BC-1348: a list of people, or a help page the rules found, is never a money figure the sense alone gives a sentence with no
         // word of money or debt (as BC-1150's moneyNotStock keeps the shelf from a money question).
-        if (label in MONEY_FIGURE_LABELS && !VoiceQuestion.moneyWordSaid(heard) && !saysMoney(heard) &&
-            (VoiceQuestion.partyListOf(heard) != null || ruled is Ask.Help)) return true
+        if (label in MONEY_FIGURE_LABELS && VoiceQuestion.partyListOf(heard) != null) return true
+        if (ruled is Ask.Help && label in PARTY_MONEY_LABELS && VoiceQuestion.partyGroupSaid(heard) && !VoiceQuestion.moneyWordSaid(heard) &&
+            !saysMoney(heard) && words(heard).none { w -> HudhudMind.meaningOf(w).any { it in OWING_CONCEPTS && it != HudhudMind.C.CUSTOMER &&
+                it != HudhudMind.C.SUPPLIER } }) return true
         // BC-1281: a prophet asked by name is never turned into talk ("who are you") by the sense.
         if (ruled is Ask.OffTopic && HudhudStory.prophetAsked(heard) != null) return true
         // BC-1280: goods the shop gave, said in the past with no amount, no person and no word of money ("میں نے بوریاں دیں"), are never the

@@ -1723,11 +1723,15 @@ object VoiceQuestion {
         if (at < 0) return null
         // "the faida of this app": the owner after an English "of".
         if (said.getOrNull(at + 1) == "of") return ownerKind(said.drop(at + 2).filter { it !in OF_SKIP })
+        // Persian: "فایده این گزارش" (the benefit of this report), the owner after the benefit and its "this".
+        if (said.getOrNull(at + 1) in FA_THIS) return ownerKind(said.drop(at + 2))
         var j = at - 1
         while (j >= 0 && said[j] in BENEFIT_SKIP) j--
         val before = said.getOrNull(j) ?: return null
         if (before in YOUR_OWN) return BenefitOf.ASSISTANT
         if (before in THIS_OWN) return BenefitOf.THING
+        // Persian: "این برنامه چه فایده‌ای دارد" (what benefit does this program have): the owner straight before, the verb "has" after.
+        if (said.drop(at + 1).any { it in FA_HAS }) return ownerKind(said.subList(0, j + 1).reversed())
         if (before !in GENITIVE) return null
         return ownerKind(said.subList(0, j).reversed())
     }
@@ -1756,8 +1760,10 @@ object VoiceQuestion {
 
     /** Little words between the owner and the benefit word ("is app ka KYA faida hai"). */
     private val BENEFIT_SKIP: Set<String> by lazy { listOf("kya", "kia", "kiya", "koi", "asal", "asli",
-        "کیا", "کوئی", "اصل", "क्या", "कोई", "असल", "असली").map { normalise(it) }.toSet() }
+        "کیا", "کوئی", "اصل", "क्या", "कोई", "असल", "असली", "چه", "چی").map { normalise(it) }.toSet() }
     private val OF_SKIP: Set<String> by lazy { setOf("the", "this", "that", "a", "an", "your", "my") }
+    private val FA_THIS: Set<String> by lazy { listOf("این", "آن", "اين").map { normalise(it) }.toSet() }
+    private val FA_HAS: Set<String> by lazy { listOf("دارد", "داره", "دارند").map { normalise(it) }.toSet() }
     private val GENITIVE: Set<String> by lazy { listOf("ka", "ki", "ke", "kay", "se", "say", "par", "pe", "per", "کا", "کی", "کے", "سے",
         "پر", "پہ", "का", "की", "के", "से", "पर", "पे", "جو", "جي", "جا").map { normalise(it) }.toSet() }
     /** "Your" — the assistant's own ("tumhara kya faida hai"). */
@@ -1775,7 +1781,7 @@ object VoiceQuestion {
         "मेरा", "मेरी", "मेरे", "हमारा", "हमारी", "हमारे", "अपना", "अपनी", "अपने", "दुकान", "कारोबार", "बिजनेस", "बिज़नेस", "सेल", "माल",
         "धंधा", "धंधे").map { normalise(it) }.toSet() }
     private val APP_WORDS: Set<String> by lazy { listOf("app", "apps", "application", "aplikasi", "apk", "software", "roshankhata", "ایپ",
-        "ایپلیکیشن", "اپلیکیشن", "ऐप", "एप", "ऐप्प", "एप्प", "एप्लिकेशन", "ऐप्लिकेशन", "एप्लीकेशन", "অ্যাপ").map { normalise(it) }.toSet() }
+        "ایپلیکیشن", "اپلیکیشن", "ऐप", "एप", "ऐप्प", "एप्प", "एप्लिकेशन", "ऐप्लिकेशन", "एप्लीकेशन", "অ্যাপ", "برنامه", "اپلیکیشن", "اپ", "نرم‌افزار", "تطبيق").map { normalise(it) }.toSet() }
     private val KHATA_WORD: Set<String> by lazy { listOf("khata", "khaata", "کھاتہ", "کھاتا", "खाता").map { normalise(it) }.toSet() }
     private val ROSHAN_WORD: Set<String> by lazy { listOf("roshan", "روشن", "रोशन").map { normalise(it) }.toSet() }
     /** The assistant named as the owner: "aap ka", "tum se", "Hudhud ka". */
@@ -1849,6 +1855,9 @@ object VoiceQuestion {
         return saysAny(t, PROFIT) || saysAny(t, NOT_PAID) || saysAny(t, DEBT) || saysAny(t, SALES) || saysAny(t, TO_GIVE) || saysAny(t, TO_GET) ||
             saysAny(t, MONEY_WORDS) || saysAny(t, LEFT_MONEY) || saysAny(t, DUES_NOUNS)
     }
+
+    /** Whether the customers or the suppliers are named as a group ("customers", "gahakon", "الزبائن", "pelanggan"; BC-1348). */
+    fun partyGroupSaid(heard: String): Boolean = normalise(heard).let { t -> saysAny(t, CUSTOMER_GROUP) || saysAny(t, SUPPLIER_GROUP) }
 
     /** Which party group's list is asked ([partyListOf]). */
     enum class PartyList { CUSTOMERS, SUPPLIERS }
