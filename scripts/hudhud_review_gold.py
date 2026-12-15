@@ -33,13 +33,14 @@ REVIEW_SETS = ("review_d", "review_o")
 # The measured reshuffle noise of TODAY's bank (15 Dec 2026, scripts/experiments/hudhud_review_noise.sh; derivation in the plan's
 # "Window 2 rules"): the most gold-scored OK rows any re-learning of the unchanged bank lost against the shipped sense, per set,
 # over 20 other 15-seed ensembles. A candidate may sit this many rows under its base, never more. Set BEFORE any window 2 data.
-NOISE_W2 = {"review_d": None, "review_o": None}
+NOISE_W2 = {"review_d": 5, "review_o": 5}
 # The review rows that became a money reading under at least one of those re-learnings of the UNCHANGED bank (file line numbers):
 # a money reading there is the shuffle's, not the data's, so such a row lost by a candidate is counted inside the bound and listed
 # for a person, never a hard zero by itself. Any OTHER lost row that becomes a money reading, and every wrong side, stays a hard zero.
-CHURN_MONEY_W2 = {"review_d": frozenset(), "review_o": frozenset()}
+CHURN_MONEY_W2 = {"review_d": frozenset({8, 433, 478, 885}), "review_o": frozenset({39, 151})}
 # The review files those line numbers belong to (sha256): another file means the list no longer names the same rows (not judged).
-REVIEW_SHA_W2 = {"review_d": None, "review_o": None}
+REVIEW_SHA_W2 = {"review_d": "4e3ab5fc73cc3720a36b1eb21d5c947bc4df43ef8107162f811722997d0f129e",
+                 "review_o": "a6ce64095315add03013ce301706640389494847f34adcfb2881f10c74daadcd"}
 
 # Readings that put a money figure in front of the owner (HudhudShown spelling). A lost row that now reads one of these (and not
 # its gold) is a hard zero under the window 2 rule: a wrong figure shown is worse than a page not found. Prefixes end in ':'.

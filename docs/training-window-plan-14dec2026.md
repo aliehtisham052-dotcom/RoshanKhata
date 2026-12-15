@@ -173,7 +173,7 @@ Proof rests on sets the rules were not tuned on (owner_set, owner_1000, review_d
 | W1 | Cycle verdict | `verdict.md` says SHIP (its 7 rules), run with a protected folder (`--sealed`), never `--allow-no-protected` |
 | W2 | Hard zeros | wrong side/amount/person/product 0: five sets x three ensembles (cycle), probe P under 313, dialogue metrics, and 0 new wrong DRAFTS in the review sweep |
 | W3 | Seed stability | single seeds 313..327 trained on the CANDIDATE bank: wrong-side hits <= 7 (today's base) AND every hit row is one of today's 3 (owner_1000 lines 108, 251, 309); no new row |
-| W4 | Untuned sets under 313 (the model that ships) | owner_set >= 160, owner_1000 >= 816 (today, not the test floors); review_d >= 1045, review_o >= 1072 (at most 2 lost each); EVERY row of `compare/313-lost.tsv` read and judged; any lost row that becomes a money reading or a wrong money side = NO-SHIP. Under 1000/2000: the cycle's noise limits |
+| W4 | Untuned sets under 313 (the model that ships) | owner_set >= 160, owner_1000 >= 816 (today, not the test floors); review_d >= 1045, review_o >= 1072 (at most 2 lost each); EVERY row of `compare/313-lost.tsv` read and judged; any lost row that becomes a money reading or a wrong money side = NO-SHIP. Under 1000/2000: the cycle's noise limits **Window 2: the review part is replaced by "Window 2 rules" below (`--review-rule w2`).** |
 | W5 | Per kind / per language (held-out rows files) | under 313: no kind loses more than 1 row net, no language more than 2, no neighbour cell of part 5 loses any; under 1000 and 2000: no kind loses more than 2 |
 | W6 | Gain (the reason to ship) | probe P under 313: positive rows net >= +20 of 126 AND at least 12 of the 21 cells gain >= 1; negative rows net >= -2 of 105. Held-out: cycle rule 3 (+6 under every ensemble) must also pass, reported as in-sample |
 | W7 | Gates on the candidate before `--apply` | harness all OK (>= 1909 tests); `hudhud_baseline.sh --no-seeds` equals the cycle's 313 figures; sweep: every changed reading read; dialogue every turn right (246/246 today), wrong money 0 |
@@ -190,6 +190,61 @@ Per-kind check (W5; prints kind names and counts only):
       join -t$'\t' <(k $D/rows-base-$e.tsv) <(k $D/rows-candidate-$e.tsv) | awk -F'\t' -v e=$e '$3-$2<0{print "ens "e" kind "$1": "$2" -> "$3}'
     done
     # per language: the same with $2 in place of $3; per cell: with $2"/"$3
+
+## Window 2 rules (set before any data, D15-14)
+
+Written 15 Dec 2026 on branch `tw2-scoring` (from `kmp-desktop-16` at `363bdb59`) BEFORE any window 2 data exists. No training data was written and
+no cycle with additions was run for it. No review sentence is printed here: rows are named by file:line and readings only.
+
+**How the review sets were scored (window 1), checked in the code.** `review_d.tsv` / `review_o.tsv` have ONE reading column. On an OK row
+(1047 / 1074) it is the reading the reviewer judged right, i.e. the gold; a MISS row (68 / 93) has no gold and is never scored.
+`HudhudBaseline.pass` counts an OK row right when the reading shown equals that column, and the cycle compares candidate-E with base-E row by
+row (rule 4: -12). Every OK row's gold is the shipped reading today (1047/1047, 1074/1074), so "same as shipped" and "against gold" are the same
+number for every model: `scripts/hudhud_review_gold.py score` gives identical figures on all six rows files of window 1's cycle. Scoring
+against gold changes nothing by itself; what W4 lacked is an allowance for the reshuffle.
+
+**Measured noise of today's own bank** (`scripts/experiments/hudhud_review_noise.sh`: bank.tsv `3c297443...` unchanged, learnt again by the
+shipped recipe, 15 seeds, prune 200, under 20 other ensembles 1000..20000; rows in `build/review-noise/`, git-ignored; review files sha256
+`4e3ab5fc...` / `a6ce6409...`). Gold-scored rows lost against the shipped sense (none can be gained: every OK row is right there):
+
+| Set | Lost per re-learning (count of ensembles) | Mean | Max | Lost rows that became a money reading | Wrong side |
+|---|---|---|---|---|---|
+| review_d | 1 (7), 2 (8), 3 (2), 4 (2), 5 (1) | 2.10 | 5 | 6 of 20 ensembles; rows 8 (x3), 433 (x2), 478 (x2), 885 (x1) | 0 |
+| review_o | 0 (1), 1 (2), 2 (4), 3 (4), 4 (7), 5 (2) | 3.00 | 5 | 7 of 20 ensembles; rows 39 (x6), 151 (x2) | 0 |
+
+Single seeds 313..327 (unpruned, one shuffle each): reported in the checkpoint only, NOT used for the bound: the shipped model and every
+candidate are 15-seed ensembles, so a single seed measures a noisier model than the one that ships.
+
+Two facts follow. (1) W4's "at most 2 lost" is below the median churn of review_o (3) and is passed by only 15 of 20 re-learnings of the
+UNCHANGED bank for review_d and 7 of 20 for review_o. (2) W4's "any lost row that becomes a money reading = NO-SHIP" is ALSO inside the noise:
+the unchanged bank turns a review row into a money reading in 6 (review_d) and 7 (review_o) of 20 re-learnings, always on the same 6 rows. One of
+them is review_d:433 (SALES_TODAY -> Period:PROFIT), which window 1 put down to the HC-08 data: today's bank does it alone under 2 ensembles,
+so its cause in window 1 was data AND churn, not data alone. A wrong money side never appeared (0 of 40 set x ensemble readings).
+
+**The window 2 review rule (replaces W4's review part; W4's owner part is unchanged).** Under EVERY ensemble the cycle measures (313 against the
+shipped sense; 1000 and 2000 against the base bank learnt the same way), for each review set:
+1. the candidate's gold-scored count >= its base's minus the noise bound: `review_d` bound **5**, `review_o` bound **5** (the largest loss
+   any of the 20 re-learnings of today's unchanged bank showed; a pure reshuffle passes about 20 times in 21). Under 313 that is review_d >= 1042,
+   review_o >= 1069. The same bound holds under 1000/2000: two re-learnings differ by at most 4 (review_d) and 5 (review_o) in the same runs;
+2. hard zero: no lost row reads a wrong money side (never seen in churn);
+3. hard zero: no lost row becomes a money reading, EXCEPT the 6 churn rows (`CHURN_MONEY_W2`: review_d 8, 433, 478, 885; review_o 39, 151),
+   which count inside the bound and are listed in `verdict.md` for the Opus reading at step 8;
+4. every lost row is still read and judged at step 8 (W4's reading duty stands), and a review file that is not the measured one
+   (`REVIEW_SHA_W2`) makes the rule "not judged" (no SHIP) until the noise is measured again.
+Window 1's candidate replayed under this rule (its own rows files): review_d -4/-4/-2, review_o -4/-4/+1 under 313/1000/2000, all its
+money-reading losses on the churn list: the review part PASSES; it still fails W1 (gain, junit), W2 (BC-1150) and W8.
+
+**Where it is enforced.** `scripts/hudhud_cycle.sh ... --review-rule w2` (passed to `hudhud_cycle.py verdict`) applies points 1-4 in place of
+rule 4's -12 on the review sets; every other cycle rule is unchanged. The default stays `w1` (today's -12), so window 1 and older runs read as
+before; **every window 2 run gives `--review-rule w2` explicitly**, and `cycle-manifest.tsv` records which rule ran. Both rules print the
+gold-scored table in `verdict.md`. The numbers live in `scripts/hudhud_review_gold.py` (`NOISE_W2`, `CHURN_MONEY_W2`, `REVIEW_SHA_W2`);
+`scripts/test_hudhud_review_gold.py` holds them equal to this part and refuses a moved review file. Thresholds may not change between cycles
+(part 6): a new measure is a new window, decided before its data.
+
+**Not changed here, for the owner's decision:** W4's owner thresholds (owner_set >= 160, owner_1000 >= 816) have the same weakness. The same 20
+re-learnings of the unchanged bank read owner_set 156..161 (below 160 in 14 of 20) and owner_1000 816..823 (below 817 in 3 of 20)
+against the shipped 160 / 817 (owner_1000 is 817 at `363bdb59`, not part 2's 816). A gold-scored owner rule with its own measured bound
+is the same work for those two lists.
 
 ## 7. Risks the cycle does not guard (kept from the draft, updated)
 
