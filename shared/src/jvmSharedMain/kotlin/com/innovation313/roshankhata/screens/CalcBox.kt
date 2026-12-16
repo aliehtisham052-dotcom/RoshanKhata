@@ -59,7 +59,11 @@ import com.innovation313.roshankhata.words.word
  * A lone "10%" is left as typed: in a discount box it is a share of the line,
  * in a tax box it is the rate, and the box's own reader knows which.
  */
-enum class CalcKind { MONEY, QUANTITY, PERCENT }
+enum class CalcKind {
+    MONEY, QUANTITY, PERCENT,
+    /** A box that may honestly hold a minus (a stock correction, an invoice's round-off charge): read and shown as typed (BC-1412). */
+    SIGNED
+}
 
 object CalcText {
 
@@ -74,11 +78,18 @@ object CalcText {
         return OPERATOR.containsMatchIn(core) || core.indexOf('-', startIndex = 1) > 0
     }
 
+    /**
+     * Whether the box holds a figure typed below nought where only a magnitude is read (money and quantity boxes, BC-1392/1411/1412):
+     * the box then says why under it ([calcLine]) instead of a total, on every calc box of both platforms.
+     */
+    fun refused(text: String, kind: CalcKind): Boolean =
+        (kind == CalcKind.MONEY || kind == CalcKind.QUANTITY) && Calc.typedBelowZero(text)
+
     private fun value(text: String, kind: CalcKind): Double? =
         if (kind == CalcKind.PERCENT) Calc.evalPercent(text) else Calc.evalPad(text)
 
     private fun rounded(v: Double, kind: CalcKind): Double =
-        if (kind == CalcKind.QUANTITY) Math.round(v * 1000) / 1000.0 else Math.round(v * 100) / 100.0
+        if (kind == CalcKind.QUANTITY || kind == CalcKind.SIGNED) Math.round(v * 1000) / 1000.0 else Math.round(v * 100) / 100.0
 
     /** The line under the box while it holds a sum: "= Rs 800", "= 12.5", "= 17%"; null otherwise. */
     fun line(text: String, kind: CalcKind): String? {
@@ -87,7 +98,7 @@ object CalcText {
         val r = rounded(v, kind)
         return "= " + when (kind) {
             CalcKind.MONEY -> Format.signedIfNegative(r)
-            CalcKind.QUANTITY -> Calc.trim(r)
+            CalcKind.QUANTITY, CalcKind.SIGNED -> Calc.trim(r)
             CalcKind.PERCENT -> Calc.trim(r) + "%"
         }
     }
@@ -99,6 +110,15 @@ object CalcText {
         return Calc.trim(rounded(v, kind))
     }
 }
+
+/**
+ * The words under a calc box (BC-1412, 16 Dec 2026): the reason when it refuses a figure typed below nought ("Write the amount without
+ * a minus: 500, not −500."), else the running total ([CalcText.line]). One place for every calc box: the computer's FluentField and
+ * Outlined and the shared CalcField and pad.
+ */
+@Composable
+fun calcLine(text: String, kind: CalcKind): String? =
+    if (CalcText.refused(text, kind)) word(W.amount_no_minus) else CalcText.line(text, kind)
 
 /**
  * Enter or "=" works the sum out, and so does leaving the box. Enter is only
@@ -136,7 +156,8 @@ fun CalcField(
 ) {
     val c = LocalRoshanColors.current
     var pad by remember { mutableStateOf(false) }
-    val line = CalcText.line(value, kind)
+    val line = calcLine(value, kind)
+    val refused = CalcText.refused(value, kind)
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -147,7 +168,7 @@ fun CalcField(
         singleLine = true,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = if (kind == CalcKind.MONEY) KeyboardType.Decimal else KeyboardType.Number),
-        supportingText = line?.let { { Text(it, color = c.brandGreenText, fontWeight = FontWeight.SemiBold, maxLines = 1) } },
+        supportingText = line?.let { { Text(it, color = if (refused) c.owedToMe else c.brandGreenText, fontWeight = FontWeight.SemiBold, maxLines = if (refused) 2 else 1) } },
         trailingIcon = if (!enabled) null else {
             {
                 // Small, so three boxes still fit a row on a phone (qty, rate, discount).
@@ -189,7 +210,7 @@ fun CalcPadDialog(start: String, kind: CalcKind, onDone: (String) -> Unit, onDis
                 textAlign = TextAlign.End, maxLines = 2, modifier = Modifier.fillMaxWidth()
             )
             Text(
-                CalcText.line(text, kind) ?: " ", color = c.brandGreenText, fontSize = 15.sp,
+                calcLine(text, kind) ?: " ", color = if (CalcText.refused(text, kind)) c.owedToMe else c.brandGreenText, fontSize = 15.sp,
                 textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.fillMaxWidth()
             )
             for (row in keys) {

@@ -94,8 +94,9 @@ suspend fun homeFigures(dao: KhataDao): HomeFigures = withContext(Dispatchers.IO
     // all-time net in every method, so it never matched the drawer. The rule is shared with the phone.
     val drawer = runCatching { DayCloseMath.drawerByTheBooks(dao) }.getOrNull()
     HomeFigures(
-        cashIn = runCatching { dao.cashIncomeOnce() }.getOrDefault(0.0),
-        cashOut = runCatching { dao.cashExpenseOnce() }.getOrDefault(0.0),
+        // The Cashbook screen's two figures, up to now (CashTotals, BC-1414).
+        cashIn = runCatching { com.innovation313.roshankhata.data.CashTotals.soFar(dao).first }.getOrDefault(0.0),
+        cashOut = runCatching { com.innovation313.roshankhata.data.CashTotals.soFar(dao).second }.getOrDefault(0.0),
         today = runCatching { dao.entriesInRange(start, end) }.getOrDefault(emptyList()).sortedByDescending { it.timestamp },
         drawer = drawer?.expected,
         lastCount = drawer?.last,

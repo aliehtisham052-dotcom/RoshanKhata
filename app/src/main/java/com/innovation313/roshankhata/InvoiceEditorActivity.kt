@@ -843,7 +843,9 @@ class InvoiceEditorActivity : BaseActivity() {
                 etChargeAmount to view.findViewById<TextView>(R.id.tvChargeResult),
                 etReceived to view.findViewById<TextView>(R.id.tvReceivedResult)
             ),
-            usesPad = { it !== etDiscount || inMoney() }
+            usesPad = { it !== etDiscount || inMoney() },
+            // The round-off charge may be a minus (M71): shown as typed, never refused (BC-1412).
+            signed = setOf(etChargeAmount)
         )
         // In % the phone's keyboard comes back for the discount: its number
         // pad with the decimal point, as before. setRawInputType keeps the

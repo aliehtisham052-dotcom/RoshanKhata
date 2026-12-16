@@ -40,4 +40,24 @@ class CalcTextTest {
         assertNull(CalcText.settled("500+", CalcKind.MONEY))
         assertNull(CalcText.settled("5++", CalcKind.MONEY))
     }
+
+    /**
+     * BC-1412 (16 Dec 2026): a money or quantity box that holds a figure typed below nought says why under itself (calcLine shows
+     * amount_no_minus in red) on every calc box; a SIGNED box (a stock correction, an invoice's round-off charge) and a percent box do not.
+     * Invented: "-5" bags in a bill line: the line said nothing and the line was not taken.
+     */
+    @Test
+    fun `a box that reads a magnitude refuses a typed minus and a signed box keeps it`() {
+        assertTrue(CalcText.refused("-5", CalcKind.QUANTITY))
+        assertTrue(CalcText.refused("\u2212500", CalcKind.MONEY))
+        assertTrue(CalcText.refused("-500-200", CalcKind.MONEY))
+        assertFalse(CalcText.refused("-500+800", CalcKind.MONEY))          // a sum that comes out above nought
+        assertFalse(CalcText.refused("7926-35554", CalcKind.MONEY))        // a sum typed backwards: its difference, as before
+        assertFalse(CalcText.refused("-5", CalcKind.SIGNED))
+        assertFalse(CalcText.refused("-10", CalcKind.PERCENT))
+        assertFalse(CalcText.refused("500", CalcKind.MONEY))
+        // A signed box shows its worked-out sum with its sign.
+        assertEquals("= -2", CalcText.line("3-5", CalcKind.SIGNED))
+        assertEquals("-2", CalcText.settled("3-5", CalcKind.SIGNED))
+    }
 }

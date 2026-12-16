@@ -76,7 +76,7 @@ class AnswerFiguresCashTest : AnswerFigureBase() {
             assertEquals("net today so far by hand: 1,050.15 - 60.06", 990.09, num(today.figure), 0.0001)
         }
 
-        // F19: the Cashbook screen's Money in and Money out are the whole table's, the rows dated ahead included.
+        // F19's DAO flows still add the whole table (rows dated ahead included); the screens read CashTotals (BC-1414).
         val allIn = sum(live.filter { it.income })
         val allOut = sum(live.filter { !it.income })
         assertEquals(allIn, dao.observeCashIncome().first(), 0.0001)
@@ -96,10 +96,17 @@ class AnswerFiguresCashTest : AnswerFigureBase() {
         assertEquals("money out, this year so far", moneyOut(yearEdge(0), now + 1), lineNum(year, 2), 0.0001)
         assertEquals("net, this year so far", less(moneyIn(yearEdge(0), now + 1), moneyOut(yearEdge(0), now + 1)), num(year.figure), 0.0001)
         assertTrue("no rows over a year", year.rows.isEmpty())
+        // The whole book up to now (D15-25, BC-1414): the Cashbook screen's two figures (CashTotals) and the card are one, and a row dated
+        // ahead (tonight's rent, tomorrow's tea, the month's last-millisecond scrap and next month's tea) is in neither until its time.
         val whole = ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.ALL_TIME))
-        assertEquals("money in, whole book", allIn, lineNum(whole, 1), 0.0001)
-        assertEquals("money out, whole book", allOut, lineNum(whole, 2), 0.0001)
-        assertEquals("net, whole book", less(allIn, allOut), num(whole.figure), 0.0001)
+        assertEquals("money in, whole book so far", moneyIn(0L, now + 1), lineNum(whole, 1), 0.0001)
+        assertEquals("money out, whole book so far", moneyOut(0L, now + 1), lineNum(whole, 2), 0.0001)
+        assertEquals("net, whole book so far", less(moneyIn(0L, now + 1), moneyOut(0L, now + 1)), num(whole.figure), 0.0001)
+        val screen = CashTotals.soFar(dao, now)
+        assertEquals("the screen's Money in is the card's", lineNum(whole, 1), screen.first, 0.0001)
+        assertEquals("the screen's Money out is the card's", lineNum(whole, 2), screen.second, 0.0001)
+        assertEquals("the screen's flow says the same at the held clock", screen, CashTotals.observe(dao, clock = { now }).first())
+        assertTrue("rows dated ahead exist and are left out", allOut > moneyOut(0L, now + 1))
         assertTrue("no rows over the whole book", whole.rows.isEmpty())
         // No row is in two spans: today's and yesterday's rows together are the two days' rows.
         val twoDays = lineNum(ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.TODAY)), 1) + lineNum(ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.YESTERDAY)), 1)

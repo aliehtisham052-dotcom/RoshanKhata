@@ -115,8 +115,10 @@ fun CashbookPane(
         androidx.compose.runtime.snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
             .collect { last -> limit = com.innovation313.roshankhata.data.ListWindow.grown(limit, entries.size, last) }
     }
-    val income by remember { dao.observeCashIncome() }.collectAsState(0.0)
-    val expense by remember { dao.observeCashExpense() }.collectAsState(0.0)
+    // Every live row up to now, re-read on a change and each minute (CashTotals, D15-25, BC-1414), as the phone's screen.
+    val totals by remember { com.innovation313.roshankhata.data.CashTotals.observe(dao) }.collectAsState(0.0 to 0.0)
+    val income = totals.first
+    val expense = totals.second
     var adding by remember { mutableStateOf<Boolean?>(null) }
     var deleting by remember { mutableStateOf<CashEntry?>(null) }
     // A line a counter ticket or a return wrote: said where to change it (22 Oct 2026, the review).
@@ -402,6 +404,7 @@ fun DayCloseDialog(dao: KhataDao, onClose: () -> Unit) {
     var counted by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     val needCount = word(W.dayclose_need_count)
+    val noMinus = word(W.amount_no_minus)
     val needReason = word(W.z_variance_reason)
     var problem by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
@@ -423,9 +426,10 @@ fun DayCloseDialog(dao: KhataDao, onClose: () -> Unit) {
                 Text("…", color = c.textMuted)
             }
         } else {
-            val open = Calc.evalPad(opening) ?: 0.0
+            // A count or an opening typed below nought is refused and said (BC-1411/1412), as on the phone (Calc.figure).
+            val open = Calc.figure(opening) ?: 0.0
             val expected = f.expectedFrom(open)
-            val count = Calc.evalPad(counted)
+            val count = Calc.figure(counted)
             DialogFrame(
                 word(W.dayclose_title),
                 onClose = close,
@@ -433,6 +437,7 @@ fun DayCloseDialog(dao: KhataDao, onClose: () -> Unit) {
                 footer = {
                     CancelButton(close, kind = ButtonKind.STANDARD, enabled = !saving)
                     FluentButton(word(W.save), {
+                        if (Calc.typedBelowZero(opening) || Calc.typedBelowZero(counted)) { problem = noMinus; return@FluentButton }
                         val n = count ?: run { problem = needCount; return@FluentButton }
                         // A drawer that does not match the books needs its reason written down (POS Phase 4).
                         if (kotlin.math.abs(com.innovation313.roshankhata.data.DayCloseMath.difference(n, expected)) >= com.innovation313.roshankhata.data.Money.halfCoin && note.isBlank()) {
@@ -553,7 +558,7 @@ fun CorrectCountDialog(dao: KhataDao, close: com.innovation313.roshankhata.data.
             footer = {
                 CancelButton({ if (!saving) onClose() }, kind = ButtonKind.STANDARD, enabled = !saving)
                 FluentButton(word(W.save), {
-                    val n = Calc.evalPad(figure) ?: run { problem = needCount; return@FluentButton }
+                    val n = Calc.figure(figure) ?: run { problem = words.text(if (Calc.typedBelowZero(figure)) W.amount_no_minus else W.dayclose_need_count); return@FluentButton }
                     if (why.isBlank()) { problem = needReason; return@FluentButton }
                     val note = listOfNotNull(why.trim(), close.note?.takeIf { it.isNotBlank() }).joinToString(" \u00b7 ")
                     saving = true

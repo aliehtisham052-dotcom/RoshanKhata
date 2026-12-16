@@ -1956,11 +1956,13 @@ object AnswerFacts {
         val (from, to) = MonthWindow.done(w, c.now())
         val open = ScreenId.CASHBOOK
         // Six months, a year or the whole book (15 Dec 2026, the owner's D15-06): the money in, the money out and the net, added up
-        // by the database (F19 for the whole book: the Cashbook screen's own three figures, rows dated ahead included; F26's [from, to)
+        // by the database (F19 for the whole book: the Cashbook screen's own three figures, up to now; F26's [from, to)
         // sums for the others), and no rows: a span that long is never read row by row onto the phone.
         if (w.isLong) {
-            val moneyIn = if (w == VoiceQuestion.Window.ALL_TIME) dao.cashIncomeOnce() else dao.cashbookTotalOver(true, from, to)
-            val moneyOut = if (w == VoiceQuestion.Window.ALL_TIME) dao.cashExpenseOnce() else dao.cashbookTotalOver(false, from, to)
+            // The whole book is [0, now + 1), the Cashbook screen's own figures (CashTotals, D15-25, BC-1414): a row dated ahead is in
+            // neither until its time comes.
+            val moneyIn = dao.cashbookTotalOver(true, from, to)
+            val moneyOut = dao.cashbookTotalOver(false, from, to)
             if (moneyIn == 0.0 && moneyOut == 0.0) {
                 return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_cashbook_none)), open = open)
             }

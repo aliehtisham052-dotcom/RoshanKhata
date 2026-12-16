@@ -294,8 +294,10 @@ fun FluentField(
         }
         // While the box holds a sum, its total takes the help line's place (a box whose help is
         // already its figure would otherwise say it twice).
-        val sumLine = calc?.let { com.innovation313.roshankhata.screens.CalcText.line(value, it) }
-        if (sumLine != null) Text(sumLine, color = Look.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        // A figure typed below nought in a box that reads a magnitude says why in its place (BC-1412, calcLine).
+        val sumLine = calc?.let { com.innovation313.roshankhata.screens.calcLine(value, it) }
+        val refusedLine = calc?.let { com.innovation313.roshankhata.screens.CalcText.refused(value, it) } == true
+        if (sumLine != null) Text(sumLine, color = if (refusedLine) c.owedToMe else Look.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = if (refusedLine) 2 else 1)
         else help?.let { Text(it, color = c.textMuted, fontSize = 12.sp) }
     }
 }
@@ -684,13 +686,14 @@ fun Outlined(
     calc: com.innovation313.roshankhata.screens.CalcKind? = null
 ) {
     val c = LocalRoshanColors.current
-    val sumLine = calc?.let { com.innovation313.roshankhata.screens.CalcText.line(value, it) }
+    val sumLine = calc?.let { com.innovation313.roshankhata.screens.calcLine(value, it) }
+    val refusedLine = calc?.let { com.innovation313.roshankhata.screens.CalcText.refused(value, it) } == true
     androidx.compose.material3.OutlinedTextField(
         value = value, onValueChange = onValueChange,
         modifier = if (calc != null) modifier.calcKeys({ value }, calc, onValueChange) else modifier,
         enabled = enabled, readOnly = readOnly,
         textStyle = textStyle, label = label, placeholder = placeholder, leadingIcon = leadingIcon, trailingIcon = trailingIcon,
-        supportingText = supportingText ?: sumLine?.let { line -> { Text(line, color = Look.accent, fontWeight = FontWeight.SemiBold, maxLines = 1) } },
+        supportingText = supportingText ?: sumLine?.let { line -> { Text(line, color = if (refusedLine) c.owedToMe else Look.accent, fontWeight = FontWeight.SemiBold, maxLines = if (refusedLine) 2 else 1) } },
         isError = isError, visualTransformation = visualTransformation,
         keyboardOptions = keyboardOptions, keyboardActions = keyboardActions, singleLine = singleLine, maxLines = maxLines, minLines = minLines,
         shape = Look.ctl,

@@ -96,6 +96,9 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
         W.product_low_stock_hint to lowStock, W.product_pack_size to packSize, W.product_pack_price to packPrice
     )
     fun save() {
+        // A price, a cost, a level or a pack typed below nought is refused with its reason, never saved as a minus (BC-1412).
+        val minus = unreadableWords.entries.firstOrNull { (_, v) -> Calc.typedBelowZero(v.trim()) }?.key
+        if (minus != null) { problem = words.text(W.amount_no_minus) + " — " + words.text(minus); return }
         val bad = unreadableWords.entries.firstOrNull { (_, v) -> v.isNotBlank() && Calc.evalPad(v.trim()) == null }?.key
             ?: W.product_tax_rate.takeIf { taxRate.isNotBlank() && Calc.evalPercent(taxRate.trim()) == null }
         if (bad != null) { problem = words.text(W.enter_valid_amount) + " — " + words.text(bad); return }

@@ -514,10 +514,9 @@ class CashbookActivity : BaseActivity() {
         }
 
         lifecycleScope.launch {
-            combine(
-                dao.observeCashIncome(),
-                dao.observeCashExpense()
-            ) { income, expense -> income to expense }
+            // Every live row up to now, re-read on a change and each minute (CashTotals, D15-25, BC-1414): a row dated ahead counts
+            // once its time comes.
+            com.innovation313.roshankhata.data.CashTotals.observe(dao)
                 .collectLatest { (income, expense) ->
                     tvIn.text = Format.money(income)
                     tvOut.text = Format.money(expense)

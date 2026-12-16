@@ -138,8 +138,18 @@ object CalcPad {
      * as you go. Only once there is arithmetic in the box: a plain "3500"
      * repeated underneath as "Rs 3,500" is noise.
      */
-    fun showTotal(field: EditText, result: TextView) {
+    fun showTotal(field: EditText, result: TextView, signed: Boolean = false) {
         val text = field.text.toString()
+        if (result.tag == null) result.tag = result.currentTextColor     // the line's own colour, put back after a refusal
+        // A figure typed below nought in a box that reads a magnitude says why, in red (BC-1412, the computer's calcLine); a box that
+        // may hold a minus ([signed]: the invoice's round-off charge) shows its total as before.
+        if (!signed && Calc.typedBelowZero(text)) {
+            result.setText(R.string.amount_no_minus)
+            result.setTextColor(androidx.core.content.ContextCompat.getColor(result.context, R.color.red_gave_text))
+            result.visibility = View.VISIBLE
+            return
+        }
+        result.tag?.let { if (it is Int) result.setTextColor(it) }
         val isSum = text.any { it in "+-\u2212*\u00d7/\u00f7%" }
         val value = if (isSum) Calc.evalPad(text) else null
         if (value == null) {
@@ -322,7 +332,8 @@ object CalcPad {
         pad: View,
         fields: List<EditText>,
         results: Map<EditText, TextView> = emptyMap(),
-        usesPad: (EditText) -> Boolean = { true }
+        usesPad: (EditText) -> Boolean = { true },
+        signed: Set<EditText> = emptySet()
     ): Binding {
         var last: EditText? = fields.firstOrNull()
         val target: () -> EditText? = {
@@ -345,11 +356,11 @@ object CalcPad {
         fields.forEach { field ->
             results[field]?.let { result ->
                 field.addTextChangedListener(object : TextWatcher {
-                    override fun afterTextChanged(s: Editable?) = showTotal(field, result)
+                    override fun afterTextChanged(s: Editable?) = showTotal(field, result, field in signed)
                     override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                     override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 })
-                showTotal(field, result)
+                showTotal(field, result, field in signed)
             }
             field.setOnClickListener { if (usesPad(field)) showPad(field) }
         }
