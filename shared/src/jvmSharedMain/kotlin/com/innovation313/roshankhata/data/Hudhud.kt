@@ -9575,7 +9575,11 @@ object Hudhud {
         fun compound(verbs: Set<String>) = w.indices.any { i -> w[i] in verbs && w.drop(i + 1).any { it in SHAPE_CAME } }
         if (!ne && ko && !se && compound(SHAPE_GIVE_V)) return true
         if (!ne && !ko && compound(SHAPE_TAKE_V) && (se || has(joined, SHAPE_HOUSE))) return false
-        if (ne && !ko && !se && w.any { it in SHAPE_SENT }) return false
+        // Money he sent, never a paper of that sum ("Kamran ne bill ke 500 bheje" sent a bill of 500): no word of a bill, an invoice or a cheque,
+        // and no "ke" of a thing straight before the figure.
+        val fig = w.indexOfFirst { x -> x.any { it.isDigit() } }
+        val paper = w.any { x -> HudhudMind.meaningOf(x).any { it == HudhudMind.C.BILL || it == HudhudMind.C.INVOICE || it == HudhudMind.C.CHEQUE } }
+        if (ne && !ko && !se && w.any { it in SHAPE_SENT } && !paper && w.getOrNull(fig - 1) !in SHAPE_KE) return false
         // Done, never an order to write ("… jama likh do" asks the side, BC-651).
         if (has(joined, SHAPE_INTO_KHATA) && w.any { it in SHAPE_JAMA } && !ko && !se && w.any { it in SHAPE_DONE } && w.none { writeWord(it) }) return false
         return null

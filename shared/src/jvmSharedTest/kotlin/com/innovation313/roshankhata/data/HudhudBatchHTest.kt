@@ -66,7 +66,8 @@ class HudhudBatchHTest {
 
     @Test fun `neighbours of the shapes draft nothing`() {
         for ((l, s) in listOf("ur-Latn" to "Javed ke 650 mil gaye", "ur-Latn" to "Javed ke ghar gaya, 650 de aaya",
-            "ur-Latn" to "Javed ke khate mein 650 jama likh do", "ur-Latn" to "supplier ko 650 ki wapsi")) bothWays { mode ->
+            "ur-Latn" to "Javed ke khate mein 650 jama likh do", "ur-Latn" to "supplier ko 650 ki wapsi",
+            "ur-Latn" to "Javed ne bill ke 650 bheje", "ur" to "جاوید نے بل کے 650 بھیجے")) bothWays { mode ->
             val a = read(l, s)
             assertTrue("$mode [$l] $s -> $a", a !is Ask.Entry)
         }
