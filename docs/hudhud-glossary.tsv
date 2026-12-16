@@ -85,7 +85,7 @@ NAME	hi	नाम
 NAME	bn	নাম	
 PHONE	en|ur-Latn|in	phone | fone | number | nambar | numbar | nmbr | mobile | mobail | contact | rabta | raabta | telepon | nomor | nomornya | ponsel	
 PHONE	ur	رابطہ	
-PHONE	ur|sd|fa|ar	فون | نمبر | موبائل | هاتف | الهاتف | جوال | تلفن | شماره | موبایل	
+PHONE	ur|sd|fa|ar	فون | نمبر | موبائل | هاتف | الهاتف | جوال | تلفن | شماره | شمارش | موبایل	
 PHONE	hi	फोन | नंबर | नम्बर | मोबाइल	
 PHONE	bn	ফোন | নম্বর | নাম্বার | মোবাইল	
 ADDRESS	en|ur-Latn|in	address | adress | ka pata | ki pata | ke pata | alamat | rehta | rehte | rehti	
@@ -97,7 +97,7 @@ VILLAGE	en|ur-Latn|in	gaon | gaun | gaoon | village | goth | desa | kampung
 VILLAGE	ur	گاؤں	
 VILLAGE	sd	ڳوٺ	
 VILLAGE	ar	قرية | القرية	
-VILLAGE	ur|sd|fa|ar	گاؤ | روستا	
+VILLAGE	ur|sd|fa|ar	گاؤ | روستا | روستاست	
 VILLAGE	hi	गाँव | गांव	
 VILLAGE	bn	গ্রাম	
 FATHER	en|ur-Latn|in	walid | waalid | wald | father | baap | abba | abbu | son of | s o | ayah | bapak	
@@ -106,7 +106,7 @@ FATHER	hi	पिता | वालिद | बाप
 FATHER	bn	বাবা | পিতা	
 LIMIT	en|ur-Latn|in	limit | hadd | batas	
 LIMIT	ur	لمٹ	
-LIMIT	ur|sd|fa|ar	حد | سقف	
+LIMIT	ur|sd|fa|ar	حد | سقف | لیمیت	
 LIMIT	hi	सीमा | लिमिट	
 LIMIT	bn	সীমা | লিমিট	
 PROMISE	en|ur-Latn|in	wada | waada | wadah | waadah | wade | waade | promise | promised | due date | payment day | janji	
@@ -200,13 +200,13 @@ PRICE	bn	দাম | দর | মূল্য | রেট
 STOCK	en|ur-Latn|in	stock | stok | maujood | mojood | majood | available | inventory | persediaan	
 STOCK	ur	اسٹاک | سٹاک	
 STOCK	sd	اسٽاڪ	
-STOCK	ur|sd|fa|ar	موجود | مخزون | المخزون | موجودی | انبار	
+STOCK	ur|sd|fa|ar	موجود | مخزون | المخزون | موجودی | انبار | گودام	
 STOCK	hi	स्टॉक | मौजूद	
 STOCK	bn	স্টক | মজুদ	
 LEFT	en|ur-Latn|in	bacha | bachi | bache | remaining | left | sisa | tersisa	
 LEFT	ur	بچے	
 LEFT	ar	تبقى	
-LEFT	ur|sd|fa|ar	بچا | بچی | متبقي	
+LEFT	ur|sd|fa|ar	بچا | بچی | متبقي | فاضل منه	
 LEFT	hi	बचा | बची | बचे	
 LEFT	bn	অবশিষ্ট	
 COST	en|ur-Latn|in	cost | khareed | kharid | purchase | lagat | laagat | beli | modal	
@@ -214,7 +214,7 @@ COST	ar	تكلفة
 COST	ur|sd|fa|ar	خرید | لاگت | شراء | الشراء | هزینه | خريد	
 COST	hi	खरीद | लागत	
 COST	bn	কেনা | কেনার | ক্রয় | ক্রয়মূল্য	
-CHEAP	en|ur-Latn|in	sasta | sasti | saste | sastaa | cheap | cheaper | cheapest | lowest | murah | termurah	
+CHEAP	en|ur-Latn|in	sasta | sasti | saste | sastaa | cheap | cheaper | cheapest | lowest | murah | termurah | harga terbaik	
 CHEAP	ur	سستے	
 CHEAP	ur|sd|fa|ar	سستا | سستی | رخيص | أرخص | ارخص | ارزان | ارزانتر | سستو	
 CHEAP	hi	सस्ता | सस्ती | सस्ते	
@@ -231,7 +231,7 @@ SUPPLIER	sd	ڪمپني
 SUPPLIER	ar	شركة	
 SUPPLIER	ur|sd|fa|ar	سپلائر | کمپنی | مورد | المورد | الموردين | موردين | تامین کننده | تأمین کننده | شرکت | سپلائرز | سپلائرن | تأمین کنندگان | تامین کنندگان | الموردون	
 SUPPLIER	hi	सप्लायर | कंपनी | डीलर | सप्लायरों	
-SUPPLIER	bn	সাপ্লায়ার | সরবরাহকারী | সরবরাহকারীর | কোম্পানি	
+SUPPLIER	bn	সাপ্লায়ার | সরবরাহকারী | সরবরাহকারীর | কোম্পানি | সাপ্লাই দেয়	
 CUSTOMER	en|ur-Latn|in	customer | customers | gahak | gaahak | grahak | client | clients | khareedar | pelanggan	
 CUSTOMER	ur	گاہک | گاہکوں | کسٹمر | کسٹمرز	
 CUSTOMER	sd	گراهڪ	
