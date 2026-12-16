@@ -1288,11 +1288,15 @@ object Hudhud {
      */
     private fun daysAhead(clean: String, made: Ask, topics: List<Topic>): Ask {
         val inner = ((made as? Ask.Guessed)?.ask ?: made).let { (it as? Ask.Now)?.ask ?: it }
-        if (inner != Ask.Figure(VoiceQuestion.Kind.TO_GET) && inner != Ask.Figure(VoiceQuestion.Kind.TO_GIVE)) return made
         val j = words(clean).joinToString(" ")
+        // BC-1397: money still to come over the days ahead read as the drawer or money in ("in 10 dinon mein kitne paise aane hain") too.
+        val toCome = (inner == Ask.Drawer || inner is Ask.Collected) && has(j, TO_COME)
+        if (inner != Ask.Figure(VoiceQuestion.Kind.TO_GET) && inner != Ask.Figure(VoiceQuestion.Kind.TO_GIVE) && !toCome) return made
         if (!NEXT_DAYS.containsMatchIn(j) && !has(j, AHEAD)) return made
         return if (topics.any { it.key == "screen_cashflow" }) Ask.Help("screen_cashflow") else made
     }
+
+    private val TO_COME by lazy { listOf("aane", "aana", "aani", "aayenge", "aaenge", "آنے", "آنا", "آنی", "آئیں گے", "आने", "आना", "आनी", "आएंगे") }
 
     /** The most words a sentence may have for the full readers (BC-915): past it, nothing is read and nothing drafted. */
     internal const val MOST_WORDS = 40
@@ -2316,7 +2320,8 @@ object Hudhud {
         val rest = said.filterIndexed { i, w -> i != at && i != at + 1 && !knownName(w, n) && w !in VOCATIVE_SET && w !in KIN_CALLS &&
                 // A word of the book ("hisaab", "balance", "number") asks something of him; the little words and talk do not.
                 (HudhudMind.meaningOf(w).isNotEmpty() || (w !in QUIET_SET && w !in CASUAL_WORDS)) }
-        return if (rest.isEmpty()) Ask.DidYouMean(listOf(read)) else null
+        // BC-1397: the question asked is the man's details (what the shipped sense read), whatever reader opened him.
+        return if (rest.isEmpty()) Ask.DidYouMean(listOf(if (read is Ask.Parties) Ask.Person(read.ids, Facet.DETAILS) else read)) else null
     }
 
     /** Words of kin and respect said after a name ("Nadeem chacha", "Ahmad sahab"): calling, not asking ([rememberOrder]). */
@@ -3864,6 +3869,11 @@ object Hudhud {
     private val FINISHED by lazy { listOf("khatam", "khatm", "khtm", "finish", "finished", "out of stock", "ran out", "running out", "low",
         "running low", "ختم", "खत्म", "खतम", "نفد", "نفذ", "habis", "menipis") }
     /** An order said beside the finished word: "khatam karo", "delete karo", "kam do" — something to do, not what is left. */
+    private fun soldWord(said: List<String>): Boolean = said.any { w -> SOLD_WORDS.any { w == it } }
+    private val SOLD_WORDS by lazy { listOf("bika", "bike", "biki", "bikey", "bikay", "bikin", "becha", "beche", "bechi", "بکا", "بکے", "بکی", "بیچا",
+        "بیچے", "बिका", "बिके", "बिकी", "बेचा", "बेचे", "sold").map { norm(it) } }
+    private val HOW_MUCH_IS by lazy { listOf("kitna", "kitni", "kitne", "ktna", "کتنا", "کتنی", "کتنے", "कितना", "कितनी", "कितने", "hai", "hain",
+        "ہے", "ہیں", "है", "हैं").map { norm(it) }.toSet() }
     private val FINISHED_NOT_ORDER by lazy { listOf("karo", "kro", "kar do", "kardo", "kr do", "krdo", "kar dein", "kar den", "do", "dedo",
         "de do", "delete", "remove", "hatao", "کرو", "کر دو", "کردو", "ہٹاؤ", "करो", "कर दो", "हटाओ") }
 
@@ -5951,6 +5961,7 @@ object Hudhud {
         } else first
         // Engine batch E (16 Dec 2026): what batch E's rules read is never turned into a money figure by the sense alone ([batchEKept]).
         if (batchEKept(heard, ruled, top.label)) return ruled
+        if (batchHKept(heard, ruled, top.label, names, topics)) return ruled
         if (labelOf(ruled) == top.label) return ruled
         // A money question is never the shelf by the sense either (BC-1150): the low stock only with a word of goods or stock said.
         if (top.label == "low_stock" && moneyNotStock(heard)) return ruled
@@ -6289,6 +6300,36 @@ object Hudhud {
      *   the rules found was measured and dropped: Sindhi's and Indonesian's own words of paying late are not in the rules' lists.)
      * - BC-1280: goods the shop gave, said in the past with no amount, person or money word ([goodsGivenSaid]), is no money figure.
      */
+    /**
+     * BC-1397 (16 Dec 2026, engine batch H): readings the rules make on firm ground that a re-learnt sense turned (window 4's candidate),
+     * kept whatever the sense says so no retrain re-rolls them:
+     * - a help page the rules found for a how / what question with a rare word of the page's own title ("کلید وارث چیست", "what happens to
+     *   the ledger and bills when I merge");
+     * - a man of the book asked for his balance or account, even said to Hudhud ("کیا تم بہار کا بیلنس بتا سکتے ہو"): never his abilities;
+     * - a fact of the shop asked in two or three words ("nahi, bank");
+     * - a product with an order to end it ("Cement ka khata khatam karo"): never its stock;
+     * - the app's page only with a word of the app ("ye paisa kis liye hai" is no question of the app).
+     */
+    private fun batchHKept(heard: String, ruled: Ask, label: String, names: List<Name>, topics: List<Topic>): Boolean {
+        val said = words(heard)
+        if (ruled is Ask.Help && strongPage(said, topics, ruled.key)) return true
+        if (ruled is Ask.Parties && label == "abilities" && said.any { HudhudMind.C.ACCOUNT in HudhudMind.meaningOf(it) }) return true
+        if (ruled is Ask.Shop && said.size <= 3) return true
+        if (ruled is Ask.Goods && has(said.joinToString(" "), FINISHED) && has(said.joinToString(" "), FINISHED_NOT_ORDER)) return true
+        if (label == "app_about" && said.none { it in APP_WORD_SET || HudhudMind.C.APP in HudhudMind.meaningOf(it) }) return true
+        return false
+    }
+
+    /** BC-1397: the page [key] holds in its title a rare word (found on at most two pages) of a how / what / where sentence. */
+    private fun strongPage(said: List<String>, topics: List<Topic>, key: String): Boolean {
+        if (topics.isEmpty() || !(has(said.joinToString(" "), WAY) || said.any { HudhudMind.C.WHAT in HudhudMind.meaningOf(it) })) return false
+        val page = topics.firstOrNull { it.key == key } ?: return false
+        val title = words(page.title).toSet()
+        return said.filter { it.length >= 4 && it !in STOP_SET && it !in HELP_FILLER }.any { w ->
+            w in title && topics.count { t -> w in words(t.title).toSet() || w in words(t.text).toSet() } <= 2
+        }
+    }
+
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
         if (VoiceQuestion.benefitOf(heard) != null && (ruled == Ask.Unknown || label in MONEY_FIGURE_LABELS)) return true
         // BC-1354 (D15-20): the benefit of a screen or feature named is that screen's help page, whatever the sense makes of its words.
@@ -6699,6 +6740,9 @@ object Hudhud {
                 // Bilal 400 de to likh dena", BC-892), a guess, a giving denied or a sum still owed (Marhala 1, BC-321, BC-322): the rules'
                 // reading stands. Read per clause (BC-898): "500 diye, baqi kal dega" is the 500 paid.
                 if (VoiceQuestion.promiseOnly(heard)) return null
+                // BC-1397: "Tahir ke 500 mil gaye" (his 500 were got — by whom is not said) is no entry the sense may draft.
+                if (entry.isGiven == null && words(heard).let { w -> w.any { it in SHAPE_KE } && w.indices.any { i -> w[i] in SHAPE_GOT_V &&
+                        w.getOrNull(i + 1) in SHAPE_GONE } }) return null
                 // Goods with a count and no price (BC-808) are the rules' entry ([unpricedGoods]), which decide() always keeps.
                 if (amount == null || amount <= 0.0) {
                     if (named.isEmpty()) Ask.NeedName(null) else Ask.Parties(named)
@@ -8106,6 +8150,9 @@ object Hudhud {
             figure == null && m.said.joinToString(" ").let { has(it, FINISHED) && !has(it, FINISHED_NOT_ORDER) } &&
                 !m.any(HudhudMind.C.PRICE, HudhudMind.C.COST) -> GoodsFacet.STOCK
             m.has(HudhudMind.C.PRICE) -> GoodsFacet.PRICE
+            // BC-1397: "Sulphur kitna hai", "सल्फर कितना है", "سلفر کتنا ہے": how much of it there is — its stock (the shipped sense's reading).
+            figure == null && m.has(HudhudMind.C.HOW_MANY) && m.said.all { w -> w in HOW_MUCH_IS || HudhudMind.meaningOf(w).isEmpty() } &&
+                m.said.count { it in HOW_MUCH_IS } >= 1 -> GoodsFacet.STOCK
             figure == null -> GoodsFacet.OVERVIEW
             else -> return null
         }
@@ -8172,6 +8219,8 @@ object Hudhud {
             m.has(HudhudMind.C.NAME) && m.has(HudhudMind.C.ME) && !m.any(HudhudMind.C.SHOP, HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER,
                 HudhudMind.C.GOODS, HudhudMind.C.STAFF) -> return Ask.About(AboutTopic.OWNER_NAME)
             mine && m.has(HudhudMind.C.NAME) -> return Ask.Shop(ShopFacet.NAME)
+            // BC-1397: "mobile ki dukaan par kitne set bike is hafte" is the sales (the "mobile" a trade), never the shop's phone.
+            m.has(HudhudMind.C.PHONE) && mine && !his && soldWord(m.said) && window != null -> return figureOver(VoiceQuestion.Kind.SALES_TODAY, window)
             m.has(HudhudMind.C.PHONE) && mine && !his -> return Ask.Shop(ShopFacet.PHONE)
             // "Number" alone: the shop's, or somebody's whose name was not said.
             // "Number kis ka hai" asks whose (25 Nov 2026, H4: the retrained sense took the "kis" for who owes most): a person's number.
@@ -9456,6 +9505,7 @@ object Hudhud {
     private val SHAPE_SE by lazy { listOf("se", "سے", "से").map { norm(it) }.toSet() }
     private val SHAPE_NE by lazy { listOf("ne", "نے", "ने").map { norm(it) }.toSet() }
     private val SHAPE_DID by lazy { listOf("kiye", "kiya", "ki", "kia", "کیے", "کیا", "کی", "किए", "किया", "की").map { norm(it) }.toSet() }
+    private val SHAPE_GOT_V by lazy { listOf("mil", "مل", "मिल").map { norm(it) }.toSet() }
     private val SHAPE_GIVE_V by lazy { listOf("de", "dekar", "deke", "دے", "دیکر", "دےکر", "दे", "देकर").map { norm(it) }.toSet() }
     private val SHAPE_TAKE_V by lazy { listOf("le", "lekar", "leke", "لے", "لیکر", "لےکر", "ले", "लेकर").map { norm(it) }.toSet() }
     private val SHAPE_CAME by lazy { listOf("aaya", "aya", "aai", "aayi", "aaye", "آیا", "آئی", "آئے", "आया", "आई", "आए").map { norm(it) }.toSet() }
