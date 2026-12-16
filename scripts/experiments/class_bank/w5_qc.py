@@ -482,7 +482,8 @@ def write_checked(rows, path):
 
 
 def run_gate(checked, out, sealed, reserve):
-    gate_out = ROOT / "build" / "w5qc-leak"
+    # one gate folder per QC folder, so jobs that check at the same time never share one
+    gate_out = ROOT / "build" / f"w5qc-leak-{hashlib.sha256(str(out).encode()).hexdigest()[:12]}"
     cmd = [sys.executable, "-I", str(ROOT / "scripts/hudhud_cycle.py"), "gate", "--leak-only", "--additions", str(checked),
            "--out", str(gate_out)]
     if sealed:

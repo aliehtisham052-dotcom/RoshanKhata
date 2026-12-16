@@ -1,0 +1,80 @@
+# W5 hard-negative families (docs/w5-scale-up-spec-16dec2026.md section 4): English GLOSSES of each side, never rows. A pool row
+# within 3-gram Jaccard 0.80 of a gloss is refused by w5_qc.py (copying the spec teaches nothing). Checked with
+# `hudhud_cycle.py gate --leak-only` (clean) when written. Columns: family, label of that side, gloss.
+family	label	gloss
+HN-01	app_about	(gloss) the asker wants to know what good this ledger application does for a shop like theirs
+HN-01	abilities	(gloss) the asker wants to know what use the assistant itself is and what it can do for them
+HN-01	profit	(gloss) the asker wants the gain the shop made over its costs in a span, said with the benefit or gain word
+HN-02	invoices_today	(gloss) a count of sale invoice documents made in a span, the document noun with a sales qualifier
+HN-02	tickets_today	(gloss) a count of counter receipts or tickets cut in a span
+HN-02	sales_period	(gloss) the money value of the sales of a past span, an amount word said beside the document noun
+HN-03	goods_stock	(gloss) how many units or cartons of one named item are still left on the shelf
+HN-03	low_stock	(gloss) which items are nearly finished or need ordering, no item named
+HN-03	to_get	(gloss) how much money in all is still left to come from customers
+HN-03	party_balance	(gloss) how much money is still left on one named person's account
+HN-03	today_summary	(gloss) what work or tasks are still left to do today
+HN-04	who_owes_most	(gloss) which single customer carries the largest or heaviest unpaid amount
+HN-04	to_get	(gloss) the total that all customers together still owe the shop
+HN-04	not_paid	(gloss) which customers are late or have not paid at all, a list of people
+HN-05	app_opens	(gloss) a count of how many times the application was opened in a span
+HN-05	calculator_uses	(gloss) a count of how many times the calculator was used, or adding and subtracting sums done on it
+HN-05	entries_today	(gloss) a count of how many ledger entries were written in a span
+HN-05	collected	(gloss) the money amount customers paid in during a span
+HN-06	count_products	(gloss) Arabic how-many word asking the number of products registered
+HN-06	low_stock	(gloss) Arabic question naming a low, finished or running-out word about the goods
+HN-07	today_summary	(gloss) a request for a report or briefing of the current day
+HN-07	book_summary	(gloss) a request for a report of the whole ledger in totals
+HN-07	count_customers	(gloss) a counting word asking the number of customers or suppliers
+HN-08	not_paid	(gloss) a list of the people who still owe or have not paid, a debt word said
+HN-08	count_customers	(gloss) the number of people on the customer list, no debt word
+HN-08	to_get	(gloss) the money total owed by the people on the list
+HN-09	sales_today	(gloss) the value of goods sold today
+HN-09	profit	(gloss) the earning over cost, today or in a span
+HN-09	collected	(gloss) payments received from customers against their dues
+HN-09	cashbook_today	(gloss) the cash book of the day, money in and money out and the expenses
+HN-09	drawer	(gloss) the cash physically in the drawer or cash box right now, or closing the day
+HN-10	sales_today	(gloss) the sale of the present day only
+HN-10	sales_period	(gloss) the sale of yesterday, a week, a month or any past span
+HN-11	entry_gave	(gloss) a statement that the shop handed money or goods on credit to a named person
+HN-11	entry_got	(gloss) a statement that a named person paid or returned money to the shop
+HN-11	party_balance	(gloss) a question about how much one named person owes or is owed
+HN-12	to_get	(gloss) the total the market owes the shop, receivables
+HN-12	to_give	(gloss) the total the shop owes to suppliers and others, payables
+HN-13	party_last_payment	(gloss) when a named person last paid, in the past
+HN-13	party_when_pays	(gloss) when a named person is expected to pay, in the future
+HN-13	party_promise	(gloss) the day a named person promised to pay
+HN-13	likely_payers	(gloss) who in general may pay today, no person named
+HN-14	goods_price	(gloss) the selling rate of one item
+HN-14	goods_suppliers	(gloss) the buying rate of one item or which supplier sells it cheapest
+HN-14	goods_sold	(gloss) how much of one item went out in sales
+HN-14	goods_buyers	(gloss) which customers bought one item
+HN-15	bills_today	(gloss) a count of supplier or purchase bills entered in a span
+HN-15	deliveries	(gloss) which goods arrived from suppliers in a span
+HN-15	returns_today	(gloss) goods that came back from customers in a span
+HN-16	maker	(gloss) who built or made the application
+HN-16	privacy	(gloss) whether the shop's data stays private and where it goes
+HN-16	languages	(gloss) which languages the assistant understands
+HN-16	backup_status	(gloss) when the last copy of the data was made
+HN-16	help_howto	(gloss) the steps to do a task in the application, such as making a copy of the data
+HN-17	who_are_you	(gloss) the assistant's own name or identity
+HN-17	owner_name	(gloss) the name the assistant knows the shop owner by
+HN-17	shop_info	(gloss) the shop's own saved name, address or phone
+HN-17	address	(gloss) only calling the assistant by a word of address, nothing asked
+HN-18	today_summary	(gloss) what needs attention today, pending things of the day
+HN-18	activity	(gloss) what was done, changed or deleted in the ledger today and by whom
+HN-18	date_time	(gloss) the calendar date, the weekday or the clock time
+HN-18	book_summary	(gloss) the overall position of the whole ledger
+HN-19	abilities	(gloss) the full range of things the assistant can do
+HN-19	help_howto	(gloss) how to carry out one named task in the application
+HN-20	goods_stock	(gloss) the quantity of one named item
+HN-20	count_products	(gloss) how many different products are listed
+HN-20	expiring	(gloss) which batches are close to their expiry date
+HN-21	staff_salary	(gloss) wages or advances still due to the shop's workers
+HN-21	cheques_status	(gloss) cheques pending, due or bounced
+HN-21	plans_status	(gloss) instalment plans running or due
+HN-21	to_give	(gloss) the total the shop owes to its suppliers
+HN-22	returns_today	(gloss) goods customers brought back
+HN-22	goods_sold	(gloss) quantity of one item that was sold
+HN-22	sales_today	(gloss) the money value of today's selling
+HN-03	goods_stock	how many cartons of {ITEM} are still left
+HN-03	to_get	how much money is still left with my customers
