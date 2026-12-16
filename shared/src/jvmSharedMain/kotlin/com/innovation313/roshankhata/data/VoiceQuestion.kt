@@ -1829,6 +1829,8 @@ object VoiceQuestion {
         val t = normalise(heard)
         if (!saysAny(t, DUES_NOUNS) || !(saysAny(t, MOST) || saysAny(t, DUES_SUPER)) || !saysAny(t, DUES_WHO)) return false
         if (saysAny(t, LEAST) || saysAny(t, SUPPLIER_SIDE) || saysAny(t, MY_DEBT) || saysAny(t, DUES_NOT_CUSTOMER)) return false
+        // A verb of taking ("sab se zyada udhaar kis ne liya"): who TOOK the most credit, the ranking's own (MOST_CREDIT), not the balance.
+        if (t.split(' ').any { it in TOOK } || saysAny(t, BUYS)) return false
         if (saysAny(t, TO_GIVE) && !owedToTheShop(t)) return false
         return grammarOwes(t) != Owes.SHOP
     }
@@ -1856,9 +1858,6 @@ object VoiceQuestion {
             saysAny(t, MONEY_WORDS) || saysAny(t, LEFT_MONEY) || saysAny(t, DUES_NOUNS)
     }
 
-    /** Whether the customers or the suppliers are named as a group ("customers", "gahakon", "الزبائن", "pelanggan"; BC-1348). */
-    fun partyGroupSaid(heard: String): Boolean = normalise(heard).let { t -> saysAny(t, CUSTOMER_GROUP) || saysAny(t, SUPPLIER_GROUP) }
-
     /** Which party group's list is asked ([partyListOf]). */
     enum class PartyList { CUSTOMERS, SUPPLIERS }
 
@@ -1870,7 +1869,7 @@ object VoiceQuestion {
      */
     fun partyListOf(heard: String): PartyList? {
         val t = normalise(heard)
-        if (!saysAny(t, LIST_WORDS) || moneyWordSaid(heard)) return null
+        if (!saysAny(t, LIST_WORDS) || moneyWordSaid(heard) || saysAny(t, LIST_QUALIFIER)) return null
         val customers = saysAny(t, CUSTOMER_GROUP)
         val suppliers = saysAny(t, SUPPLIER_GROUP)
         return when {
@@ -1880,6 +1879,10 @@ object VoiceQuestion {
         }
     }
 
+    /** A relative clause or a "not": the list of SOME of them ("jo gahak ab nahi aate un ki list" is the lapsed customers' page). */
+    private val LIST_QUALIFIER = listOf("jo", "jin", "jinhon", "jinho", "jis", "jinke", "jinki", "jinka", "who", "whom", "which", "that", "nahi",
+        "nahin", "not", "جو", "جن", "جنہوں", "جس", "نہیں", "जो", "जिन", "जिन्होंने", "जिस", "नहीं", "যারা", "যে", "না", "الذين", "التي", "الذي", "لا", "لم",
+        "که", "yang", "tidak", "belum", "جيڪي", "جن", "نه")
     private val LIST_WORDS = listOf("list", "lists", "listing", "fehrist", "fehrast", "farhist", "فہرست", "لسٹ", "लिस्ट", "सूची", "फेहरिस्त",
         "তালিকা", "লিস্ট", "قائمة", "قائمه", "لیست", "فهرست", "daftar", "senarai", "لسٽ", "فهرست")
     private val CUSTOMER_GROUP = listOf("customers", "customer", "gahak", "gahakon", "gaahak", "grahak", "grahakon", "clients", "client",

@@ -6132,10 +6132,12 @@ object Hudhud {
     private fun lowSaid(m: HudhudMind.Read): Boolean {
         if (!m.has(HudhudMind.C.LOW)) return false
         if (!HudhudMind.arabicOnly(m.said)) return true
-        return m.said.indices.any { i -> HudhudMind.C.LOW in m.at(i) && m.said[i] != KAM_ARABIC }
+        // "كم بقي من البضاعة" (how much of the goods is left): the shelf's standing, as it read before (review rows held it).
+        return m.said.indices.any { i -> HudhudMind.C.LOW in m.at(i) && m.said[i] != KAM_ARABIC } || has(m.said.joinToString(" "), ARABIC_LEFT)
     }
 
     private val KAM_ARABIC by lazy { norm("كم") }
+    private val ARABIC_LEFT by lazy { listOf("بقي", "بقى", "باقي", "الباقي", "تبقى", "يتبقى", "متبقي", "المتبقي") }
 
     /**
      * BC-1280 (16 Dec 2026, engine batch E): the shop's own past giving said with no figure, no word of money and nothing but goods besides —
@@ -6172,7 +6174,8 @@ object Hudhud {
     /** Words of counting beside HudhudMind's how-many: "number of", "total", "tadaad", "ginti", "sankhya" (BC-1347). */
     private val COUNTING_WORDS by lazy { listOf("number of", "numbers of", "total", "kul", "tadaad", "tadad", "ginti", "ginati", "sankhya",
         "tally", "count", "counting", "how many", "تعداد", "گنتی", "کل", "ٹوٹل", "गिनती", "संख्या", "कुल", "टोटल", "সংখ্যা", "গুনতি", "মোট", "عدد",
-        "مجموع", "إجمالي", "شمار", "تعدادشان", "jumlah", "banyaknya", "ڳڻپ", "تعداد") }
+        "مجموع", "إجمالي", "شمار", "تعدادشان", "jumlah", "banyaknya", "ڳڻپ", "تعداد", "কয়টা", "কয়টি", "কয়জন", "কতজন", "কটা", "কতগুলো", "كم",
+        "चंद", "कितनी", "ڪيترا", "ڪيترو") }
 
     /** BC-1345: a count of TIMES asked ("kitni baar", "kitni dafa", "how many times", "berapa kali", "كم مرة", "چند بار", "ڪيترا ڀيرا", "কতবার"). */
     private fun timesFrame(m: HudhudMind.Read): Boolean = m.has(HudhudMind.C.TIMES) && m.has(HudhudMind.C.HOW_MANY)
@@ -6185,9 +6188,6 @@ object Hudhud {
         "جمع گھٹاؤ", "جمع منفی", "جمع تفريق", "जमा तफरीक", "जमा तफ़रीक़", "जमा घटाओ", "जोड़ घटाव", "जोड़ घटाना", "जोड़ बाकी", "add and subtract",
         "addition and subtraction", "adding and subtracting", "plus minus", "جمع ۽ ڪٽوتي", "جمع ڪٽوتي", "جمع و تفریق", "جمع و تفريق",
         "الجمع والطرح", "جمع وطرح", "tambah kurang", "penjumlahan dan pengurangan", "যোগ বিয়োগ") }
-
-    /** The sense's money sides of the people of the book (BC-1348): who owes, who has not paid, who will pay, the totals to get or give. */
-    private val PARTY_MONEY_LABELS by lazy { setOf("to_get", "to_give", "who_owes_most", "who_owes_least", "not_paid", "likely_payers") }
 
     /** The sense's figures of money: a sum, a side, who owes, money in or out (engine batch E). */
     private val MONEY_FIGURE_LABELS by lazy { setOf("sales_today", "sales_period", "profit", "to_get", "to_give", "who_owes_most",
@@ -6202,8 +6202,8 @@ object Hudhud {
      * - BC-1343: work or goods still left ([VoiceQuestion.leftNotMoney]) is no money figure.
      * - BC-1344: who owes the most read from a superlative, dues and which customer ([VoiceQuestion.duesMostAsked]) stands.
      * - BC-1345: adding and taking away ([arithmeticSaid]) is no money figure.
-     * - BC-1348: a list of a party group is no money figure; nor is a help page found for a sentence that names the customers or the
-     *   suppliers and says no word of money, debt or paying (the sense's side of the people: who owes, who has not paid).
+     * - BC-1348: a plain list of a party group ([VoiceQuestion.partyListOf]) is no money figure. (A wider guard over every help page
+     *   the rules found was measured and dropped: Sindhi's and Indonesian's own words of paying late are not in the rules' lists.)
      * - BC-1280: goods the shop gave, said in the past with no amount, person or money word ([goodsGivenSaid]), is no money figure.
      */
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
@@ -6213,9 +6213,6 @@ object Hudhud {
         // BC-1348: a list of people, or a help page the rules found, is never a money figure the sense alone gives a sentence with no
         // word of money or debt (as BC-1150's moneyNotStock keeps the shelf from a money question).
         if (label in MONEY_FIGURE_LABELS && VoiceQuestion.partyListOf(heard) != null) return true
-        if (ruled is Ask.Help && label in PARTY_MONEY_LABELS && VoiceQuestion.partyGroupSaid(heard) && !VoiceQuestion.moneyWordSaid(heard) &&
-            !saysMoney(heard) && words(heard).none { w -> HudhudMind.meaningOf(w).any { it in OWING_CONCEPTS && it != HudhudMind.C.CUSTOMER &&
-                it != HudhudMind.C.SUPPLIER } }) return true
         // BC-1280: goods the shop gave, said in the past with no amount, no person and no word of money ("میں نے بوریاں دیں"), are never the
         // shop's payables (or any money figure) by the sense alone.
         if (label in MONEY_FIGURE_LABELS && namedBy(ruled).isEmpty() && goodsGivenSaid(heard)) return true
@@ -6903,7 +6900,10 @@ object Hudhud {
         if (willPay && (has(joined, WHEN) || has(joined, WHO))) return Ask.WhenPays(emptyList())
         if (has(joined, BACKUP)) return Ask.BackupStatus
         if (has(joined, DRAWER)) return Ask.Drawer
-        book(mind, window)?.let { return it }
+        // BC-1343: goods left with no product named: the book's own stock reading, never money (then "which product?").
+        val goodsLeft = named.isEmpty() && product.isEmpty() && VoiceQuestion.leftNotMoney(heard) == VoiceQuestion.LeftOf.GOODS
+        book(mind, window)?.let { return if (goodsLeft && (it is Ask.Collected || it is Ask.Figure || it is Ask.Period)) Ask.NeedGoods(GoodsFacet.STOCK) else it }
+        if (goodsLeft) return Ask.NeedGoods(GoodsFacet.STOCK)
         if (has(joined, TODAY_ASK)) return Ask.Today
         helpOf(said, topics)?.let { return Ask.Help(it) }
         // Small talk inside a longer sentence ("thanks a lot", "kaise ho yaar sab theek"): only when nothing else fits.
@@ -6949,7 +6949,8 @@ object Hudhud {
         }
         return when (VoiceQuestion.leftNotMoney(heard)) {
             VoiceQuestion.LeftOf.WORK -> if (product.isEmpty()) Ask.Today else null
-            VoiceQuestion.LeftOf.GOODS -> if (product.isNotEmpty()) Ask.Goods(product, GoodsFacet.STOCK) else Ask.NeedGoods(GoodsFacet.STOCK)
+            // Goods left with no product named: the book's own stock readings first ([byRules] asks "which product?" after them).
+            VoiceQuestion.LeftOf.GOODS -> if (product.isNotEmpty()) Ask.Goods(product, GoodsFacet.STOCK) else null
             null -> null
         }
     }
