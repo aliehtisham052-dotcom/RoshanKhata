@@ -3906,6 +3906,7 @@ object Hudhud {
     private fun soldWord(said: List<String>): Boolean = said.any { w -> SOLD_WORDS.any { w == it } }
     private val SOLD_WORDS by lazy { listOf("bika", "bike", "biki", "bikey", "bikay", "bikin", "becha", "beche", "bechi", "بکا", "بکے", "بکی", "بیچا",
         "بیچے", "बिका", "बिके", "बिकी", "बेचा", "बेचे", "sold").map { norm(it) } }
+    private val IS_WORDS_H by lazy { listOf("hai", "hain", "ہے", "ہیں", "है", "हैं").map { norm(it) }.toSet() }
     private val HOW_MUCH_IS by lazy { listOf("kitna", "kitni", "kitne", "ktna", "کتنا", "کتنی", "کتنے", "कितना", "कितनी", "कितने", "hai", "hain",
         "ہے", "ہیں", "है", "हैं").map { norm(it) }.toSet() }
     private val FINISHED_NOT_ORDER by lazy { listOf("karo", "kro", "kar do", "kardo", "kr do", "krdo", "kar dein", "kar den", "do", "dedo",
@@ -6351,7 +6352,8 @@ object Hudhud {
         // its page, never its figures — no day, no figure, nobody named, a word of the page's title said.
         if (ruled is Ask.Help && featureAsked(said, heard, topics, ruled.key)) return true
         if (ruled is Ask.Parties && label == "abilities" && said.any { HudhudMind.C.ACCOUNT in HudhudMind.meaningOf(it) }) return true
-        if (ruled is Ask.Shop && said.size <= 3 && said.any { it in NOT_SET_H }) return true
+        // ("bank" alone too: a talk's "nahi, bank" is read without its "nahi".)
+        if (ruled is Ask.Shop && said.size <= 3 && (said.any { it in NOT_SET_H } || ruled.facet == ShopFacet.BANK && said.size <= 2)) return true
         if (ruled is Ask.Goods && has(said.joinToString(" "), FINISHED) && has(said.joinToString(" "), FINISHED_NOT_ORDER)) return true
         if (label == "app_about" && said.none { it in APP_WORD_SET || HudhudMind.C.APP in HudhudMind.meaningOf(it) }) return true
         return false
@@ -6378,7 +6380,8 @@ object Hudhud {
         val body = title + words(page.text)
         // Met as [helpOf] meets a word: whole, or one the start of the other ("merge" and "merging").
         fun hit(w: String, set: Collection<String>) = set.any { d -> d == w || (minOf(d.length, w.length) >= 4 && (d.startsWith(w) || w.startsWith(d))) }
-        val counted = said.filter { it.length >= 4 && it !in STOP_SET && it !in HELP_FILLER }.distinct().filter { hit(it, body) }
+        // A word of the talk's own phrases ("pooch" of "kya kya pooch sakta hun") names no page.
+        val counted = said.filter { it.length >= 4 && it !in STOP_SET && it !in HELP_FILLER && it !in ABILITIES_WORDS }.distinct().filter { hit(it, body) }
             .associateWith { w -> topics.count { t -> hit(w, words(t.title)) || hit(w, words(t.text)) } }
         val rare = counted.filterValues { it <= 2 }.keys
         // A word no other page holds ("merge": the duplicates page alone) names the page as well as its title would.
@@ -8215,7 +8218,7 @@ object Hudhud {
                 !m.any(HudhudMind.C.PRICE, HudhudMind.C.COST) -> GoodsFacet.STOCK
             m.has(HudhudMind.C.PRICE) -> GoodsFacet.PRICE
             // BC-1397: "Sulphur kitna hai", "सल्फर कितना है", "سلفر کتنا ہے": how much of it there is — its stock (the shipped sense's reading).
-            figure == null && m.has(HudhudMind.C.HOW_MANY) && m.said.size <= 4 && m.said.none { it in POSSESSIVE_SET } &&
+            figure == null && m.has(HudhudMind.C.HOW_MANY) && m.said.size <= 4 && m.said.none { it in POSSESSIVE_SET } && m.said.any { it in IS_WORDS_H } &&
                 m.said.all { w -> w in HOW_MUCH_IS || HudhudMind.meaningOf(w).isEmpty() } -> GoodsFacet.STOCK
             figure == null -> GoodsFacet.OVERVIEW
             else -> return null

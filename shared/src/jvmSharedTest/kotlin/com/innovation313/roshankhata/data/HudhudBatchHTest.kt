@@ -1,0 +1,100 @@
+package com.innovation313.roshankhata.data
+
+import com.innovation313.roshankhata.data.Hudhud.Ask
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Engine batch H of 16 Dec 2026. Every sentence is read by the RULES alone ([Hudhud.byRules] or [HudhudSense.use] null) and under the
+ * shipped sense, and must hold both ways (lesson 163; BC-1397: 21 shared tests held only because the shipped sense read their sentences
+ * right, and window 4's re-learnt sense read them otherwise). The classes:
+ * - BC-1397 (money): shapes whose side only the sense's label gave are read by the rules ([Hudhud.shapeSide]): a man's return after his
+ *   "ki", his money gone with "ke", a return with a receiver or a doer, the shop's "de aaya" / "le aaya", money sent by a doer, paid into
+ *   his khata; "X ke 500 mil gaye" drafts nothing.
+ * - BC-1401 (money): two orders joined by "and" keep both amounts, asked once.
+ * - BC-1402: Sindhi and Indonesian "which customers pay late" are who has not paid.
+ * - BC-1400: how many times something happened on a day finds no help page.
+ * - BC-1403: what a feature is, or where, is its page, never its figures.
+ * Invented sentences and names only. The sd and id rows want a native read.
+ */
+class HudhudBatchHTest {
+
+    private val shipped = requireNotNull(HudhudModelTest.shippedModel()) { "the shipped model is needed" }
+
+    private val book = listOf("Javed", "Sultan", "Nazir", "Faisal").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
+    private val goods = listOf("Urea", "DAP").mapIndexed { i, n -> Hudhud.Name(100L + i, n) }
+
+    private fun unwrap(a: Ask): Ask = when (a) {
+        is Ask.Guessed -> unwrap(a.ask)
+        is Ask.Now -> unwrap(a.ask)
+        else -> a
+    }
+
+    private fun read(lang: String, s: String): Ask =
+        unwrap(Hudhud.understand(s, book, HudhudRealPages.forApp(lang), lang, goods, null, emptyList()))
+
+    private fun bothWays(check: (String) -> Unit) {
+        try {
+            HudhudSense.use(null); check("rules only")
+            HudhudSense.use(shipped); check("shipped sense")
+        } finally {
+            HudhudSense.use(shipped)
+        }
+    }
+
+    private fun entry(a: Ask, amount: Double, given: Boolean, id: Long) = a is Ask.Entry && a.amount == amount && a.isGiven == given && a.ids == listOf(id)
+
+    // ------------------------------------------------------------------------------------------------ BC-1397 (money)
+
+    @Test fun `shapes whose side only the sense gave are read by the rules`() {
+        val cases = listOf(
+            Triple("ur-Latn", "Javed ki 650 ki wapsi", false), Triple("ur", "جاوید کی 650 کی واپسی ہوئی", false),
+            Triple("hi", "जावेद की 650 की वसूली", false), Triple("ur-Latn", "Javed ke 650 gaye", true),
+            Triple("ur-Latn", "Javed ko 650 wapsi kiye", true), Triple("ur-Latn", "Javed ne 650 ki wapsi ki", false),
+            Triple("ur-Latn", "Javed ko 650 de aaya", true), Triple("ur", "جاوید کو 650 دے آیا", true), Triple("hi", "जावेद को 650 देकर आया", true),
+            Triple("ur-Latn", "Javed se 650 le aaya", false), Triple("ur-Latn", "Javed ke ghar se 650 le aaya", false),
+            Triple("ur-Latn", "Javed ne Sultan ke haath 650 bheje", false), Triple("ur", "سلطان کے ہاتھ جاوید نے 650 بھیجے", false),
+            Triple("ur-Latn", "usne Javed ke khate mein 650 jama kiye", false),
+            Triple("en", "Javed sent 650 but I did not get the goods he paid for", false))
+        for ((l, s, given) in cases) bothWays { mode -> val a = read(l, s); assertTrue("$mode [$l] $s -> $a", entry(a, 650.0, given, 1L)) }
+    }
+
+    @Test fun `neighbours of the shapes draft nothing`() {
+        for ((l, s) in listOf("ur-Latn" to "Javed ke 650 mil gaye", "ur-Latn" to "Javed ke ghar gaya, 650 de aaya",
+            "ur-Latn" to "Javed ke khate mein 650 jama likh do", "ur-Latn" to "supplier ko 650 ki wapsi")) bothWays { mode ->
+            val a = read(l, s)
+            assertTrue("$mode [$l] $s -> $a", a !is Ask.Entry)
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ BC-1401 (money)
+
+    @Test fun `two orders joined by and keep both amounts, asked once`() {
+        for ((l, s) in listOf("ur-Latn" to "Sultan ko 450 de do aur 150 le lo", "ur" to "سلطان کو 450 دے دو اور 150 لے لو",
+            "hi" to "सुल्तान को 450 दे दो और 150 ले लो")) bothWays { mode ->
+            val a = read(l, s)
+            assertTrue("$mode [$l] $s -> $a", a is Ask.DidYouMean && a.unsure == Hudhud.Unsure.SIDE && a.options.size == 2)
+            val first = ((a as Ask.DidYouMean).options[0] as Ask.Entries).entries
+            assertTrue("$mode [$l] $s -> $a", entry(first[0], 450.0, true, 2L) && entry(first[1], 150.0, false, 2L))
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ BC-1402, BC-1400, BC-1403
+
+    @Test fun `Sindhi and Indonesian late payers are who has not paid`() {
+        for ((l, s) in listOf("sd" to "ڪهڙا گراهڪ اڪثر دير سان ڏين ٿا", "in" to "pelanggan siapa yang sering telat bayar")) bothWays { mode ->
+            assertEquals("$mode [$l] $s", Ask.Figure(VoiceQuestion.Kind.NOT_PAID), read(l, s))
+        }
+    }
+
+    @Test fun `how many times on a day finds no page, and what a feature is keeps its page`() {
+        for ((l, s) in listOf("sd" to "ڪالهه ڪيترا ڀيرا وصولي ٿي", "ur-Latn" to "kal kitni dafa wasooli hui")) {
+            HudhudSense.use(null)
+            try { assertTrue("[$l] $s", Hudhud.byRules(s, book, HudhudRealPages.forApp(l), l, goods) !is Ask.Help) } finally { HudhudSense.use(shipped) }
+        }
+        for ((l, s) in listOf("ur-Latn" to "cashbook kya cheez hai", "en" to "what is the cashbook for")) bothWays { mode ->
+            assertEquals("$mode [$l] $s", Ask.Help("intro_cashbook"), read(l, s))
+        }
+    }
+}
