@@ -1788,6 +1788,10 @@ object VoiceQuestion {
         listOf("staff", "عملہ", "اسٹاف", "स्टाफ", "اسٽاف") to "intro_staff",
         listOf("app lock", "lock", "لاک", "लॉक") to "faq_lock",
         listOf("recycle bin", "bin", "ری سائیکل") to "screen_bin",
+        listOf("duplicate", "duplicates", "merge", "ڈپلیکیٹ", "مرج", "डुप्लीकेट", "मर्ज", "ڊپليڪيٽ") to "screen_duplicates",
+        listOf("radar", "ریڈار", "रडार", "ريڊار") to "intro_radar",
+        listOf("rate list", "rates list", "ریٹ لسٹ", "रेट लिस्ट") to "screen_rates",
+        listOf("qr", "qr code", "کیو آر") to "intro_customer_qr",
     )
 
     /** The shop's money asked beside a benefit word: how much, made or got, a total (BC-1341). */

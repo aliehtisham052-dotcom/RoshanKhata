@@ -11435,8 +11435,8 @@ object Hudhud {
         // The least a page must score: one word found on at most two pages, or a word in its title.
         val floor = ln(1.0 + n / 2.0)
         if (scores[best] < floor) return null
-        // BC-1353 (16 Dec 2026, engine batch G): a sentence of the book (a word of money, the shop as the doer, a customer or supplier, a
-        // count of times — [bookSaid]) that asks no way or place ("kaise", "kahan", "how", "where") gets a page only for a word of the
+        // BC-1353 (16 Dec 2026, engine batch G): a sentence of the book (a word of money, the shop as the doer, a total —
+        // [bookSaid]) that asks no way or place ("kaise", "kahan", "how", "where") gets a page only for a word of the
         // page's own feature — a word of its title. Words of a page's text alone ("kitaabein" found faq_khata_link for
         // "میں نے کتابیں دیں") never give one, nor a day, the speaker himself or a party in a title written as a question ("aaj" found
         // faq_snapshot for "aaj kitni baar paise jama kiye", "मैंने" faq_restore for "मैंने किताबें दीं", "customers" faq_delete).
@@ -11452,15 +11452,20 @@ object Hudhud {
             HudhudMind.meaningOf(w).none { it in NOT_A_FEATURE } && !w.startsWith("gahak") && !w.startsWith("customer")
 
     /**
-     * BC-1353: a sentence about the book rather than the app — money or a payment, "maine"/"میں نے", a customer, how many times, a total.
+     * BC-1353: a sentence about the book rather than the app — money or a payment over a day or as a count, the shop's own giving ("maine ... di"), a total. A customer
+     * alone is not one: "customer galti se mit gaya"-like questions ask the app's pages.
      * (Not VoiceQuestion.moneyWordSaid: its debt words hold "khata", and "merge karne par khata aur bills ka kya hota hai" asks the app.)
      */
     private fun bookSaid(said: List<String>): Boolean =
-        said.any { it in SHOP_SELF_DOERS || it in BOOK_TOTAL || it.startsWith("gahak") } ||
-            said.zipWithNext().any { (a, b) -> a in SHOP_SELF && b in DOER_NE } ||
-            said.any { w -> HudhudMind.meaningOf(w).any { it in BOOK_CONCEPTS } }
+        said.any { it in BOOK_TOTAL } ||
+            // The shop's own giving ("maine ... di", "میں نے ... دیں"); "maine ek gahak do baar bana diya" asks the duplicates page.
+            (said.any { it in PAST_GAVE } && (said.any { it in SHOP_SELF_DOERS } || said.zipWithNext().any { (a, b) -> a in SHOP_SELF && b in DOER_NE })) ||
+            // Money asked over a day or as a count ("aaj kitni baar paise jama kiye"); money alone may be a feature's question.
+            (said.any { w -> HudhudMind.meaningOf(w).any { it in BOOK_CONCEPTS } } &&
+                (VoiceQuestion.windowOf(said.joinToString(" ")) != null || said.any { w -> HudhudMind.C.HOW_MANY in HudhudMind.meaningOf(w) }))
 
-    private val BOOK_CONCEPTS by lazy { setOf(HudhudMind.C.CUSTOMER, HudhudMind.C.TIMES, HudhudMind.C.MONEY, HudhudMind.C.PAYMENT) }
+    // Not "times" ("ek gahak do baar ban gaya" asks the duplicates page).
+    private val BOOK_CONCEPTS by lazy { setOf(HudhudMind.C.MONEY, HudhudMind.C.PAYMENT) }
     private val BOOK_TOTAL by lazy { listOf("total", "kul", "ٹوٹل", "टोटल", "कुल").map { norm(it) }.toSet() }
 
     private val NOT_A_FEATURE by lazy { setOf(HudhudMind.C.ME, HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER) }
