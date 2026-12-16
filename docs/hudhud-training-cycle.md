@@ -56,8 +56,10 @@ Roman Urdu and Urdu script) are not seen by letters; the calibration's folds kee
 - Every labelled set is read with each of the six senses; `figures.tsv` holds the counts and the entity WRONG counts per
   set; `rows-<model>-<ensemble>.tsv` every row's reading.
 - `compare/<ensemble>-lost.tsv` and `-gained.tsv`: the old and new miss lists, sentence by sentence (`comm`).
-- `junit.txt`: `HudhudModelTest`, `HudhudSeedSafeTest` and `HudhudSeedSafeMoneyTest` run against the candidate bank and
-  sense (a folder `DIR/root` that looks like the repository to them; nothing of the repository is written).
+- `junit.txt` (BC-1396): the whole sense-dependent suite, every test class `scripts/shared_harness/run.sh` runs (`HudhudModelTest`,
+  `HudhudSeedSafeTest` and `HudhudSeedSafeMoneyTest` among them), run against the candidate bank and sense by
+  `shared_harness/sense_suite.sh` (a folder `DIR/root` that looks like the repository to them; nothing of the repository is written).
+  It reuses the cycle's one compile (same file lists as the harness).
 - `calibration.md`: `hudhud_calibrate.sh` on the candidate (its folds by paraphrase family, out-of-fold certainty table,
   per-meaning thresholds, what they would change). A REPORT: a threshold in `Hudhud.decide` is changed only by a person,
   judged on the owner's lists (lessons 165, 167).
@@ -72,6 +74,7 @@ SHIP only when every one holds; otherwise NO-SHIP with each reason:
 4. no loss past the noise under any ensemble (held-out -6, each owner list and each review set -12);
 5. the floors the tests hold (HudhudOwnerSetTest, HudhudSenseTest) under the shipped ensemble;
 6. the seed-safe guards and the model test pass against the candidate;
+6b. (BC-1396) every other sense-dependent shared test passes against the candidate too; each failure is a reason, by class and method name;
 7. the thresholds were derived again (no `--no-calibrate`).
 
 Rule 2 is the plan's hard-zero gate as written: while the shipped sense itself reads a wrong side on the owner's lists

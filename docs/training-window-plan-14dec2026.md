@@ -60,13 +60,19 @@ One command: `scripts/hudhud_cycle.sh --additions FILE [--sealed DIR] [--reserve
    ensembles 1000.. and 2000.. (15 seeds each). Base at 313 = the shipped `sense.bin`.
 4. Measure (`HudhudBaseline.pass`): `figures.tsv`, `rows-<base|candidate>-<ens>.tsv` (`set, key, right 1/0, reading`; held-out key = `lang, label, sentence`),
    `compare/<ens>-lost.tsv` / `-gained.tsv`.
-5. Guards (`junit.txt`: `HudhudModelTest`, `HudhudSeedSafeTest`, `HudhudSeedSafeMoneyTest` on the candidate); calibration (`calibration.md`, a report only).
+5. Guards (`junit.txt`: since BC-1396, 16 Dec 2026, the WHOLE sense-dependent suite, every class `scripts/shared_harness/run.sh` runs, on the candidate; it holds `HudhudModelTest`, `HudhudSeedSafeTest`, `HudhudSeedSafeMoneyTest`); calibration (`calibration.md`, a report only).
 6. Verdict (`verdict.md`): exit 0 SHIP, 1 NO-SHIP/refused, 2 usage (or G0 not signed), 3 a step failed.
 
 **The cycle's SHIP rule** (`hudhud_cycle.py decide`; the draft described it correctly): (1) gate passed and the bank differs; (2) wrong side, amount, person,
 product = 0 on all five sets under all three ensembles; (3) gain above noise under EVERY ensemble: owner lists together +12 OR held-out strict +6;
 (4) no loss past noise under any ensemble: held-out -6, each owner list -12, each review set -12; (5) the test floors under 313 (159, 813, 88 %);
 (6) `junit.txt` OK; (7) calibrated (no `--no-calibrate`). The window adds its own rule on top (part 6).
+
+**The whole sense-dependent suite is part of the verdict (BC-1396, 16 Dec 2026).** Window 4's cycle said SHIP on 11 seed-safe tests while 21 of the 1,999
+shared tests failed with the new sense (D15-24). Step 9b now runs every test class the shared harness runs (`shared_harness/sense_suite.sh`, on the cycle's own
+compile; the compile lists come from `run.sh --print-tests`) with the candidate's `sense.bin` and bank, and each failing test is a NO-SHIP reason in `verdict.md`
+(class and method name only; a suite that did not finish is one too). `--apply` refuses to write anything unless that run is clean. From window 5 on, a SHIP
+therefore already means the harness is green with the candidate; the harness after `--apply` stays as the last check.
 
 **`--apply`** (only after SHIP; refused unless the repository bank and the additions file are the measured ones AND G0 is signed): appends to
 `shared/hudhud/more/<lang>.tsv`, the ledger `docs/hudhud-bank-additions.tsv` (1 data row today), rewrites `bank.tsv`, writes `sense.bin` (434,933 bytes today)
