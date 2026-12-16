@@ -5196,11 +5196,11 @@
     <string name="hudhud_kn_k109_ex">90,000 ka freezer, jo 5 saal baad 15,000 mein bikne ki umeed ho: (90,000 - 15,000) / 5 = 15,000 saal ka, 1,250 mahine ka.</string>
     <string name="hudhud_kn_k109_exc">Saal wo hain jin mein aap use chalana chahte hain, wo nahi jitna wo chal sakta hai; jo maal bechne ke liye khareeda jaye wo stock hai, us par depreciation nahi lagti.</string>
     <string name="hudhud_kn_k110_title">Aap ki kitab aur bank ki kitab</string>
-    <string name="hudhud_kn_k110_def">Aap ke apne bank ke indraj aur bank ka statement aksar ek hi din alag hote hain, kyun ke aap aur bank cheezein alag waqt par likhte hain. Dono ko milana aur har farq ki wajah samajhna reconciliation kehlata hai.</string>
+    <string name="hudhud_kn_k110_def">Aap ke apne bank ke indiraaj aur bank ka statement aksar ek hi din alag hote hain, kyun ke aap aur bank cheezein alag waqt par likhte hain. Dono ko milana aur har farq ki wajah samajhna reconciliation kehlata hai.</string>
     <string name="hudhud_kn_k110_ex">Aap ki kitab mein 150,000 hai; aap ka diya 20,000 ka cheque abhi cash nahi hua; statement mein 170,000 hain: 150,000 + 20,000 = 170,000, yani kuch gum nahi hai.</string>
     <string name="hudhud_kn_k110_exc">Wo farq jo waqt se samajh na aaye, jaise bank ka charge ya koi ghalti, bank se poochh kar dekhna chahiye.</string>
-    <string name="hudhud_kn_k111_title">Indraj ke peechhe kaghaz rakhein</string>
-    <string name="hudhud_kn_k111_def">Jis indraj ke peechhe kaghaz ho wo zyada mazboot hota hai: bill, rasid, bank ki parchi. Kaghazat tareekh ke hisaab se ek saath rakhein, taake kisi raqam ke bare mein koi sawal ho to kaghaz se jawab diya ja sake.</string>
+    <string name="hudhud_kn_k111_title">Indiraaj ke peechhe kaghaz rakhein</string>
+    <string name="hudhud_kn_k111_def">Jis indiraaj ke peechhe kaghaz ho wo zyada mazboot hota hai: bill, rasid, bank ki parchi. Kaghazat tareekh ke hisaab se ek saath rakhein, taake kisi raqam ke bare mein koi sawal ho to kaghaz se jawab diya ja sake.</string>
     <string name="hudhud_kn_k111_ex">Kitab mein 12 March ko supplier ko 45,000 ada karna likha hai; 12 March ki 45,000 ki bank parchi baad ke har sawal ka faisla kar deti hai.</string>
     <string name="hudhud_kn_k111_exc">Kaghazat kitni muddat rakhne hain, ye aap ke ilaqe ke qanoon par hai.</string>
     <string name="hudhud_kn_k112_title">Sale munafa nahi hoti</string>

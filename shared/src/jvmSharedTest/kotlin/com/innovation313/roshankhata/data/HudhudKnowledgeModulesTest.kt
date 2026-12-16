@@ -229,7 +229,8 @@ class HudhudKnowledgeModulesTest {
             "K802" to "batch number kya hota hai", "K803" to "price list kya hoti hai"
         )
         val shipped = HudhudKnowledgeAtoms.ALL.map { it.id }.filter { it[1] in '3'..'8' }
-        assertEquals(reach.keys.sorted(), shipped.sorted())
+        // The 20 cards of modules 3-8 shipped on 14 Dec 2026 are all still there; the K5 cards (16 Dec 2026) have HudhudKnowledgeK5Test.
+        assertEquals(emptyList<String>(), reach.keys.filter { it !in shipped }.sorted())
         for ((id, said) in reach) {
             val a = HudhudKnowledge.atom(id)!!
             // Marhala 5, step 2: ACTIVE with an AI's checked-sources review, which is never a person's: the card still says guidance.

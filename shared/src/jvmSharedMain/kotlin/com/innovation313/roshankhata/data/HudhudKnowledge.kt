@@ -601,7 +601,7 @@ object HudhudKnowledge {
             "credit price", "udhaar qeemat", "udhar qeemat", "udhaar rate", "udhar rate", "ادھار قیمت", "ادھار ریٹ", "اڌار قيمت",
             "سعر الآجل", "السعر الآجل", "قیمت نسیہ", "قیمت نسیه", "उधार दाम", "उधार मूल्य", "বাকির দাম", "harga kredit"
         )
-    )
+    ) + HudhudKnowledgeCardWords.VOCAB
 
     /** Each phrase as normalised words, with its token, longest first. */
     private val PHRASES: List<Pair<List<String>, String>> = VOCAB.flatMap { (token, list) ->
@@ -654,13 +654,13 @@ object HudhudKnowledge {
         FEFO to "K404", LIMIT to "K501", AGING to "K502", TONE to "K503", QARZ to "K504", SALES_TAX to "K601", WHT to "K602",
         TAX_IN to "K603", TAX_OUT to "K603", NISAB to "K701", PACK to "K801", UNIT_PRICE to "K801", BATCH to "K802", EXPIRY to "K802",
         PRICE_LIST to "K803", CASH_PRICE to "K803", CREDIT_PRICE to "K803"
-    )
+    ) + HudhudKnowledgeCardWords.ATOM_OF
 
     private val TOPICS = setOf(
         MARGIN, MARKUP, CONTRIB, BREAK_EVEN, DISCOUNT, RECEIVABLE, PAYABLE, NET, CONC, CASH_CYCLE, CREDIT_SALE, STOCK_COVER, REORDER,
         DEAD, FIFO, FEFO, LIMIT, AGING, TONE, QARZ, SALES_TAX, WHT, TAX_IN, TAX_OUT, NISAB, PACK, UNIT_PRICE, BATCH, EXPIRY,
         PRICE_LIST, CASH_PRICE, CREDIT_PRICE
-    )
+    ) + HudhudKnowledgeCardWords.ATOM_OF.keys
 
     /**
      * Two words that together name one atom (K2, 26 Nov 2026), and what else the sentence must say. Cash with profit is K301 only
@@ -755,6 +755,8 @@ object HudhudKnowledge {
         val atom: String = when {
             diff && topics == setOf(MARGIN, MARKUP) -> "K203"
             diff && (topics == setOf(DISCOUNT, MARKUP) || topics == setOf(DISCOUNT, MARGIN)) -> "K206"
+            // A K5 card whose name is itself a pair ("invoice aur receipt mein farq") answers its difference.
+            diff && topics.size == 1 && topics.first() in HudhudKnowledgeCardWords.PAIR -> ATOM_OF[topics.first()] ?: return null
             diff -> return null
             topics.size != 1 -> return null
             else -> ATOM_OF[topics.first()] ?: return null

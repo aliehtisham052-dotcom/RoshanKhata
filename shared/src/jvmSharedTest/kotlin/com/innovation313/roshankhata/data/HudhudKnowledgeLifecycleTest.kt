@@ -32,6 +32,9 @@ class HudhudKnowledgeLifecycleTest {
         "K802" to "batch number kya hota hai", "K803" to "price list kya hoti hai"
     )
 
+    /** The 30 cards of 14 Dec 2026; the 60 K5 cards of 16 Dec 2026 have their own test ([HudhudKnowledgeK5Test]). */
+    private val first30 get() = HudhudKnowledgeAtoms.ALL.filter { it.id in own.keys }
+
     private val worked = "800 ki cheez 1000 mein bechi margin kitna"
     private val review = "claude-review 14 Dec 2026 (sources checked)"
     private val scholar = setOf("K504", "K701", "K702", "K703", "K803")
@@ -43,8 +46,8 @@ class HudhudKnowledgeLifecycleTest {
     // ------------------------------------------------------------------------------------------------ today's 30, unchanged
 
     @Test fun `today's 30 cards are ACTIVE, checked by the review of 14 Dec, none verified by a person`() {
-        assertEquals(30, HudhudKnowledgeAtoms.ALL.size)
-        for (a in HudhudKnowledgeAtoms.ALL) {
+        assertEquals(30, first30.size)
+        for (a in first30) {
             assertEquals(a.id, KnowStatus.ACTIVE, a.status)
             assertEquals(a.id, review, a.reviewedBy)
             assertEquals(a.id, "2026-12-14", a.reviewDate)
@@ -58,12 +61,12 @@ class HudhudKnowledgeLifecycleTest {
 
     @Test fun `the five scholar flags stay on their cards and the five reworded cards are among the active`() {
         assertEquals(scholar, HudhudKnowledgeAtoms.ALL.filter { it.flag == "scholar" }.map { it.id }.toSet())
-        assertTrue(HudhudKnowledgeAtoms.ALL.filter { it.flag != "scholar" }.all { it.flag == null })
+        assertTrue(first30.filter { it.flag != "scholar" }.all { it.flag == null })
         for (id in reworded) assertEquals(id, KnowStatus.ACTIVE, HudhudKnowledge.atom(id)?.status)
     }
 
     @Test fun `every active card answers its own question exactly as before`() {
-        assertEquals(own.keys, HudhudKnowledgeAtoms.ALL.map { it.id }.toSet())
+        assertEquals(own.keys, first30.map { it.id }.toSet())
         for ((id, said) in own) {
             assertEquals("$id: $said", Hudhud.Ask.Knowledge(KnowKind.GENERAL_GUIDANCE, atom = id), HudhudKnowledge.read(said))
         }

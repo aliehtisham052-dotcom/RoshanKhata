@@ -86,7 +86,8 @@ ORIGINS = [
      "Hudhud's knowledge atoms (Marhala 9, lane B, D16; 26 Nov 2026): what a shop word means, each with its source (an address, a "
      "tier 1-5) and the day it was read; the meanings are written in the app's own words in its nine strings.xml (RS-02: a Claude "
      "session), no source's text copied. Not training data: the table the app ships (HudhudKnowledgeAtoms.kt, written from it by "
-     "scripts/check_knowledge_atoms.py --write). reviewed_by is 'pending' until a person reads each atom against its source; since 15 Dec 2026 each atom has a status (only ACTIVE answers), a review day and a flag, and the 30 shipped atoms carry the 'claude-review 14 Dec 2026 (sources checked)' note, which is never a person's review."),
+     "scripts/check_knowledge_atoms.py --write). reviewed_by is 'pending' until a person reads each atom against its source; since 15 Dec 2026 each atom has a status (only ACTIVE answers), a review day and a flag, and the first 30 atoms carry the 'claude-review 14 Dec 2026 (sources checked)' note, which is never a person's review. "
+     "K5 (D15-22, 16 Dec 2026): 60 more cards from docs/knowledge-candidates-16dec2026.tsv, written by Claude (Sonnet) in session k5-insert, the same note dated 16 Dec 2026 (K611 stays DRAFT until FBR's current notice is re-checked); flag 'tax' = tax words, never a rate; their 48 source pages are listed per card in the table, not yet in the rights register."),
     ("shared/hudhud/more/*.tsv", "train", "stem", "yes", "RS-02",
      "Second round of the bank (meaning<TAB>sentence), written by Claude in a project session on the owner's yes (CLAUDE.md, "
      "'The sense'); date and model not recorded in this clone. Goes into bank.tsv whole (gen_hudhud_bank.py), minus a "
