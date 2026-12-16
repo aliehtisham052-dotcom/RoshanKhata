@@ -42,7 +42,7 @@ class AnswerFiguresLedgerTest : AnswerFigureBase() {
         val e4 = entry(dao, ali, 99.99, true, now - 3 * day)
         val binned = entry(dao, ali, 5_000.0, true, now - 5 * day)
         dao.softDeleteEntry(binned, now)
-        fun through(id: Long, at: Long) = dao.balanceThrough(ali, at, id)
+        suspend fun through(id: Long, at: Long) = dao.balanceThrough(ali, at, id)
         assertEquals(1_000.10, through(e1, now - 40 * day), 0.0001)
         assertEquals(600.05, through(e2, now - 10 * day), 0.0001)
         assertEquals("the same moment: the later entry adds its own", 850.05, through(e3, now - 10 * day), 0.0001)
