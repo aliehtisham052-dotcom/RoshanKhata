@@ -41,7 +41,7 @@ object Hudhud {
         object Drawer : Ask()
 
         /** A help page, by the key the screen gave it ([Topic.key]). */
-        data class Help(val key: String) : Ask() { init { if (System.getenv("TRACE") != null) Thread.dumpStack() } } // TRACE-TEMP
+        data class Help(val key: String) : Ask()
 
         /** "Assalam-o-Alaikum": answered with its reply. */
         object Salaam : Ask()
@@ -142,7 +142,7 @@ object Hudhud {
         object Clock : Ask()
 
         /** How many of something there are, or were made over a span of days ([window]; none: all of them). */
-        data class Count(val thing: Thing, val window: VoiceQuestion.Window? = null) : Ask() { init { if (thing == Thing.TICKETS && System.getenv("TRACE") != null) Thread.dumpStack() } } // TRACE-TEMP
+        data class Count(val thing: Thing, val window: VoiceQuestion.Window? = null) : Ask()
 
         /**
          * Where one of the book's pages stands: cheques, plans, supplier bills, low stock, the whole book, the invoices not paid in
@@ -6235,9 +6235,12 @@ object Hudhud {
         has(joined, SD_OPEN) && has(joined, SD_HOW_MANY) && (has(joined, SD_TIMES) || has(joined, SD_APP))
 
     private val SD_HOW_MANY by lazy { listOf("ڪيترا", "ڪيترو", "ڪيتري", "ڪيترن", "ڪيترين") }
-    private val SD_TIMES by lazy { listOf("ڀيرا", "ڀيرو", "ڀيرن", "ڀيري", "دفعا", "دفعو", "دفعن", "دفعي", "مرتبا", "مرتبو", "مرتبن") }
+    // BC-1395 (16 Dec 2026, engine batch G): "وار" (times: "ڪيترا وار") and the Urdu-letter "دفعه"/"مرتبه" Sindhi keyboards write.
+    private val SD_TIMES by lazy { listOf("ڀيرا", "ڀيرو", "ڀيرن", "ڀيري", "دفعا", "دفعو", "دفعن", "دفعي", "مرتبا", "مرتبو", "مرتبن", "وار", "وارا",
+        "دفعه", "مرتبه") }
+    // BC-1395: the borrowed "اوپن" (open) and "لاگ ان" (log in) are opening the app as much as "کولي" is: "اڄ ڪيترا ڀيرا لاگ ان ٿيو".
     private val SD_OPEN by lazy { listOf("کليو", "کُليو", "کلي", "کُلي", "کليا", "کُليا", "کليون", "کُليون", "کلئي", "کولي", "کوليو", "کوليا",
-        "کوليم", "کوليون", "کوليائين", "کوليوسين", "کولياسين") }
+        "کوليم", "کوليون", "کوليائين", "کوليوسين", "کولياسين", "کلي وئي", "اوپن", "لاگ ان", "لاگان", "لاگ اِن") }
     private val SD_APP by lazy { listOf("ايپ", "اپ", "ايپليڪيشن", "اپليڪيشن", "روشن کاتو") }
 
     /** BC-1345: adding and taking away said together ("jama tafreeq", "jama ghatao", "add and subtract"): arithmetic, never money in. */
@@ -6778,6 +6781,12 @@ object Hudhud {
         // what left the drawer, what sells best. Words alone, only when no name of the book is in the sentence; [decide] keeps it.
         // A total stated by the sentence's shape ("مردم در کل چقدر به من می‌دهند": how much in all will people give me) is that total,
         // not the everyday "who owes most" its words also hold (17 Nov 2026, the lead's retrain check; [VoiceQuestion.sideStated]).
+        // BC-1395 (16 Dec 2026, engine batch G): the app's opens asked in Sindhi, before the everyday readers and the khata's words: "اڄ
+        // ڪيترا ڀيرا روشن کاتو کليو" (how many times did Roshan Khata open today) read the day's summary by "کاتو". Only a word of opening,
+        // a Sindhi how many and a Sindhi word of times (or the app) — [sindhiAppOpens]; no name of the book or product said.
+        if (sindhiAppOpens(joined) && said.none { knownName(it, names) || knownName(it, goods) }) {
+            return Ask.Count(Thing.APP_OPENS, VoiceQuestion.windowOf(heard))
+        }
         if (!totalStated(heard, joined)) {
             HudhudEveryday.read(heard, VoiceQuestion.windowOf(heard)) { w -> knownName(w, names) || knownName(w, goods) }?.let {
                 // BC-1352: "how many sales invoices this week" counts the invoices, never the counter's tickets the everyday "how many
