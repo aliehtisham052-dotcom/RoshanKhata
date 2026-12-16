@@ -167,6 +167,8 @@ class BookMergeTest {
     @Test
     fun aRenumberedTicketsAndReturnsPointsRowsBearTheirNewNumbers() = runBlocking {
         val bilal = pc.insertParty(Party(name = "Bilal Khan", phone = "03000000002"))
+        // One row both copies hold, so the merge sees the same book (BookMerge.plan refuses two unrelated books; BC-1394).
+        pc.insertCashEntry(CashEntry(amount = 50.0, isIncome = false, category = "Tea", timestamp = 1_000L))
         BackupCodec.restoreLedger(phone, copyOf(pc))
         for (dao in listOf(pc, phone)) {
             dao.setSetting(BookSettings.LOYALTY_POINTS_PER_100, "2")

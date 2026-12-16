@@ -270,3 +270,17 @@ verse: النمل 27:44 قَالَتْ رَبِّ إِنِّى ظَلَمْتُ 
 verseNote: A brief telling of Surah An-Naml (27:16–44), not a translation — for more, ask a qualified scholar.
 reverent: true
 
+=== About(topic=PROPHET_ASKED)
+mood: CALM
+line: The prophets (peace be upon them) are deeply honoured. I am your shop's business assistant, so I do not tell religious facts myself, so that nothing wrong is said. For their lives and teachings, please ask a qualified scholar and read trusted books.
+speech: The prophets (peace be upon them) are deeply honoured. I am your shop's business assistant, so I do not tell religious facts myself, so that nothing wrong is said. For their lives and teachings, please ask a qualified scholar and read trusted books.
+speechHidden: The prophets (peace be upon them) are deeply honoured. I am your shop's business assistant, so I do not tell religious facts myself, so that nothing wrong is said. For their lives and teachings, please ask a qualified scholar and read trusted books.
+ask: About(topic=PROPHET_ASKED)
+
+=== About(topic=PROPHET_SULAIMAN)
+mood: CALM
+line: The prophets (peace be upon them) are deeply honoured. I am your shop's business assistant, so I do not tell religious facts myself, so that nothing wrong is said. For their lives and teachings, please ask a qualified scholar and read trusted books.
+speech: The prophets (peace be upon them) are deeply honoured. I am your shop's business assistant, so I do not tell religious facts myself, so that nothing wrong is said. For their lives and teachings, please ask a qualified scholar and read trusted books.
+speechHidden: The prophets (peace be upon them) are deeply honoured. I am your shop's business assistant, so I do not tell religious facts myself, so that nothing wrong is said. For their lives and teachings, please ask a qualified scholar and read trusted books.
+ask: About(topic=PROPHET_SULAIMAN)
+

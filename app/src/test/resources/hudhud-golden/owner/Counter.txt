@@ -97,37 +97,40 @@ ask: Counter(facet=LAST_TICKET, window=THIS_MONTH, ids=[])
 === Counter(facet=BY_CASHIER, window=null, ids=[])
 mood: CALM
 label: Sales by cashier · Today
-figure: Rs 200
-line: Bills: 1
+figure: Rs 13,200
+line: Bills: 3
+row: party=0 | Owner | Rs 13,000 | Bills: 2 | open=CounterSaleActivity
 row: party=0 | Hamid Khan | Rs 200 | Bills: 1 | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
-speech: Sales by cashier, Today: Rs 200. Bills: 1. Hamid Khan, Rs 200, Bills: 1.
-speechHidden: Sales by cashier, Today. Bills: 1. Hamid Khan, Bills: 1. [an amount left out]
+speech: Sales by cashier, Today: Rs 13,200. Bills: 3. Owner, Rs 13,000, Bills: 2. Hamid Khan, Rs 200, Bills: 1.
+speechHidden: Sales by cashier, Today. Bills: 3. Owner, Bills: 2. Hamid Khan, Bills: 1. [an amount left out]
 ask: Counter(facet=BY_CASHIER, window=null, ids=[])
 
 === Counter(facet=BY_CASHIER, window=TODAY, ids=[])
 mood: CALM
 label: Sales by cashier · Today
-figure: Rs 200
-line: Bills: 1
+figure: Rs 13,200
+line: Bills: 3
+row: party=0 | Owner | Rs 13,000 | Bills: 2 | open=CounterSaleActivity
 row: party=0 | Hamid Khan | Rs 200 | Bills: 1 | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
-speech: Sales by cashier, Today: Rs 200. Bills: 1. Hamid Khan, Rs 200, Bills: 1.
-speechHidden: Sales by cashier, Today. Bills: 1. Hamid Khan, Bills: 1. [an amount left out]
+speech: Sales by cashier, Today: Rs 13,200. Bills: 3. Owner, Rs 13,000, Bills: 2. Hamid Khan, Rs 200, Bills: 1.
+speechHidden: Sales by cashier, Today. Bills: 3. Owner, Bills: 2. Hamid Khan, Bills: 1. [an amount left out]
 ask: Counter(facet=BY_CASHIER, window=TODAY, ids=[])
 
 === Counter(facet=BY_CASHIER, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Sales by cashier · This month
-figure: Rs 200
-line: Bills: 1
+figure: Rs 13,200
+line: Bills: 3
+row: party=0 | Owner | Rs 13,000 | Bills: 2 | open=CounterSaleActivity
 row: party=0 | Hamid Khan | Rs 200 | Bills: 1 | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
-speech: Sales by cashier, This month: Rs 200. Bills: 1. Hamid Khan, Rs 200, Bills: 1.
-speechHidden: Sales by cashier, This month. Bills: 1. Hamid Khan, Bills: 1. [an amount left out]
+speech: Sales by cashier, This month: Rs 13,200. Bills: 3. Owner, Rs 13,000, Bills: 2. Hamid Khan, Rs 200, Bills: 1.
+speechHidden: Sales by cashier, This month. Bills: 3. Owner, Bills: 2. Hamid Khan, Bills: 1. [an amount left out]
 ask: Counter(facet=BY_CASHIER, window=THIS_MONTH, ids=[])
 
 === Counter(facet=DISCOUNTS, window=null, ids=[])
