@@ -6322,17 +6322,21 @@ object Hudhud {
     }
 
     /**
-     * BC-1397: a how / what / where sentence whose page [key] holds a rare word of it (found on at most two pages) in its title, or two
-     * such words anywhere ("what happens to the ledger and bills when I merge": its body).
+     * BC-1397: a how / what / where sentence whose page [key] holds a rare word of it (found on at most two pages) in its title, two such
+     * words anywhere, or a word no other page holds ("what happens to the ledger and bills when I merge": "merge", its body).
      */
     private fun strongPage(said: List<String>, topics: List<Topic>, key: String): Boolean {
         if (topics.isEmpty() || !(has(said.joinToString(" "), WAY) || said.any { HudhudMind.C.WHAT in HudhudMind.meaningOf(it) })) return false
         val page = topics.firstOrNull { it.key == key } ?: return false
         val title = words(page.title).toSet()
         val body = title + words(page.text)
-        val rare = said.filter { it.length >= 4 && it !in STOP_SET && it !in HELP_FILLER }.distinct()
-            .filter { w -> w in body && topics.count { t -> w in words(t.title).toSet() || w in words(t.text).toSet() } <= 2 }
-        return rare.any { it in title } || rare.size >= 2
+        // Met as [helpOf] meets a word: whole, or one the start of the other ("merge" and "merging").
+        fun hit(w: String, set: Collection<String>) = set.any { d -> d == w || (minOf(d.length, w.length) >= 4 && (d.startsWith(w) || w.startsWith(d))) }
+        val counted = said.filter { it.length >= 4 && it !in STOP_SET && it !in HELP_FILLER }.distinct().filter { hit(it, body) }
+            .associateWith { w -> topics.count { t -> hit(w, words(t.title)) || hit(w, words(t.text)) } }
+        val rare = counted.filterValues { it <= 2 }.keys
+        // A word no other page holds ("merge": the duplicates page alone) names the page as well as its title would.
+        return rare.any { hit(it, title) } || rare.size >= 2 || counted.values.any { it == 1 }
     }
 
     private val NOT_SET_H by lazy { listOf("nahi", "nahin", "nhi", "no", "نہیں", "नहीं", "না", "لا", "نه", "tidak", "bukan", "ڪونه").map { norm(it) }.toSet() }
@@ -6895,7 +6899,11 @@ object Hudhud {
         // A greeting with his name ("hello Hudhud", "salaam bhai") stays a greeting, and "Hudhud kya hai" a question.
         if (said.any { it in VOCATIVE_SET } && said.none { it in GREETING_SET } && '?' !in heard && '\u061F' !in heard &&
             said.none { w -> HudhudMind.meaningOf(w).any { it in ASKING } } &&
-            said.all { it in VOCATIVE_SET || it in QUIET_SET || it in YES_SET || HudhudMind.meaningOf(it) == YOU_ONLY }
+            said.all { it in VOCATIVE_SET || it in QUIET_SET || it in YES_SET || HudhudMind.meaningOf(it) == YOU_ONLY } ||
+            // BC-1397: a calling with "I'm fine" and nothing else ("yaar bas theek hoon") is the same calling — the shipped sense's reading,
+            // which window 4's candidate read as "whose?".
+            said.any { it in VOCATIVE_SET } && said.none { it in GREETING_SET } && '?' !in heard && '\u061F' !in heard && has(joined, FINE) &&
+            said.all { it in VOCATIVE_SET || it in QUIET_SET || it in FINE_WORDS || it in FILLER_SET || it in CASUAL_WORDS }
         ) return Ask.Chat(Talk.ADDRESS)
         // Tawheed, hamd and sana, the Prophet's ﷺ risalat (14 Nov 2026, the owner): answered only to a sentence that is nothing
         // but those words — "Allah kaun hai", "hamd o sana", "Nabi kareem kaun hain"; "Allah Ditta ka hisaab" is a customer's.
@@ -10936,6 +10944,8 @@ object Hudhud {
     ) }
 
     /** "I'm fine" — his own question back ("How's the shop today?") answered. Whole sentences only. */
+    private val FINE_WORDS: Set<String> by lazy { FINE.flatMap { words(it) }.toSet() }
+
     private val FINE by lazy { listOf(
         "theek", "thik", "theek hoon", "thik hoon", "theek hun", "main theek", "sab theek", "alhamdulillah",
         "alhamdolillah", "al hamdulillah", "fine", "i'm fine", "im fine", "i am fine", "good", "i'm good", "im good",
