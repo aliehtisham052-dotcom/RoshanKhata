@@ -11408,26 +11408,31 @@ object Hudhud {
         // The least a page must score: one word found on at most two pages, or a word in its title.
         val floor = ln(1.0 + n / 2.0)
         if (scores[best] < floor) return null
-        // BC-1353 (16 Dec 2026, engine batch G): a sentence that asks no way or place ("kaise", "kahan", "how", "where") gets a page only
-        // for a word of the page's own feature — in its title and found on at most two pages. Words every page's text holds ("jama",
-        // "kitaabein", "total", "customers") found faq_snapshot for "aaj kitni baar paise jama kiye" and faq_restore for "मैंने किताबें दीं";
-        // a day or the speaker himself ("aaj", "kal", "मैंने") in a title written as a question is no feature of the page.
+        // BC-1353 (16 Dec 2026, engine batch G): a sentence of the book (a word of money, the shop as the doer, a customer or supplier, a
+        // count of times — [bookSaid]) that asks no way or place ("kaise", "kahan", "how", "where") gets a page only for a word of the
+        // page's own feature — a word of its title. Words of a page's text alone ("kitaabein" found faq_khata_link for
+        // "میں نے کتابیں دیں") never give one, nor a day, the speaker himself or a party in a title written as a question ("aaj" found
+        // faq_snapshot for "aaj kitni baar paise jama kiye", "मैंने" faq_restore for "मैंने किताबें दीं", "customers" faq_delete).
         // Matched as phrases: WAY_SET's single words hold "di" of "di mana" and "se" of "kahan se".
         val asksWay = has(said.joinToString(" "), WAY)
-        val asksWhat = said.any { norm(it) in WHAT_IS_SET }
-        if (!asksWay && q.none { w -> hit(w, docs[best].first) && featureWord(w) && (worth.getValue(w) >= floor || asksWhat) }) return null
+        if (!asksWay && bookSaid(said) && q.none { w -> hit(w, docs[best].first) && featureWord(w) }) return null
         return topics[best].key
     }
 
-    /** BC-1353: "what" in the nine languages — "cashbook kya hai" asks what a feature is, so a word of its title is enough ([helpOf]). */
-    private val WHAT_IS_SET: Set<String> by lazy {
-        listOf("kya", "kia", "what", "whats", "کیا", "क्या", "ڇا", "ما", "ماذا", "چیست", "چه", "apa", "apakah", "কী", "কি").map { norm(it) }.toSet()
-    }
-
-    /** BC-1353: a word that can name a page's feature — no day, no "I"/"we", no little or calling word ([helpOf]). */
+    /** BC-1353: a word that can name a page's feature — no day, no "I"/"we", no customer or supplier, no little or calling word ([helpOf]). */
     private fun featureWord(w: String): Boolean =
         VoiceQuestion.windowOf(w) == null && w !in SHOP_SELF && w !in SHOP_SELF_DOERS && w !in QUIET_SET && w !in VOCATIVE_SET &&
-            HudhudMind.C.ME !in HudhudMind.meaningOf(w)
+            HudhudMind.meaningOf(w).none { it in NOT_A_FEATURE }
+
+    /** BC-1353: a sentence about the book rather than the app — a word of money, "maine"/"میں نے", a customer or supplier, how many times. */
+    private fun bookSaid(said: List<String>): Boolean =
+        VoiceQuestion.moneyWordSaid(said.joinToString(" ")) || said.any { it in SHOP_SELF_DOERS } ||
+            said.zipWithNext().any { (a, b) -> a in SHOP_SELF && b in DOER_NE } ||
+            said.any { w -> HudhudMind.meaningOf(w).any { it in BOOK_CONCEPTS } }
+
+    private val BOOK_CONCEPTS by lazy { setOf(HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER, HudhudMind.C.TIMES, HudhudMind.C.MONEY) }
+
+    private val NOT_A_FEATURE by lazy { setOf(HudhudMind.C.ME, HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER) }
 
     /**
      * Little words of a sentence that name no page (16 Nov 2026, the owner's lists: "ایک", "میں", "اگر", "بعد", "جائے" found the heir's-key
