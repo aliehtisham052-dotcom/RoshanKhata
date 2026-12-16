@@ -90,7 +90,7 @@ fun BillForm(
             note.isNotBlank() || items.isNotEmpty()
     }
     val needSupplier = word(W.enter_supplier)
-    val needAmount = word(W.enter_valid_amount)
+    val needAmount = word(Calc.amountWord(totalText))     // a figure typed below nought says so (BC-1392)
     val needLine = word(W.line_editor_busy)
 
     val chosen = parties.firstOrNull { it.id == supplierId }

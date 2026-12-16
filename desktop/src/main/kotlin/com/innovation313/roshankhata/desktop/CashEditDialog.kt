@@ -74,7 +74,7 @@ fun CashEditDialog(
     val focus = rememberFocusFirstEmpty(amountText.isNotBlank(), category.isNotBlank())
     LaunchedEffect(Unit) { used = withContext(Dispatchers.IO) { runCatching { dao.cashCategories() }.getOrDefault(emptyList()) } }
     val amount = Calc.evalAmount(amountText)
-    val needAmount = word(W.enter_valid_amount)
+    val needAmount = word(Calc.amountWord(amountText))     // a figure typed below nought says so (BC-1392)
     val needCategory = word(W.enter_category)
     val notSaved = word(W.save_failed_not_saved)
 
@@ -118,7 +118,7 @@ fun CashEditDialog(
                     })
                 }
             ) {
-                FluentField(amountText, { amountText = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true, help = amount?.let { Format.money(it) } ?: " ", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY, focusRequester = focus[0])
+                FluentField(amountText, { amountText = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true, help = amount?.let { Format.money(it) } ?: (if (Calc.typedBelowZero(amountText)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY, focusRequester = focus[0])
                 FluentField(category, { category = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.cash_category_hint), focusRequester = focus[1])
                 // The owner's own earlier categories, one click each.
                 if (used.isNotEmpty()) {

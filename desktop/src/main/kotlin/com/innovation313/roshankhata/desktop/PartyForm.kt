@@ -111,8 +111,14 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
             if (photoFailed) Text(word(W.photo_save_failed), color = c.owedToMe, fontSize = 12.sp)
             Text(word(W.photo_privacy_note), color = c.textMuted, fontSize = 11.sp)
         }
+        // The limit box by the one rule the phone's limit dialog reads (BC-1392): a figure typed below nought, or words that are no
+        // figure, are refused with the reason under the box and Save waits; they were made 500 or "no limit" without a word.
+        val limitRead = Calc.limit(limit)
+        val limitRefused = existing != null && (limitRead is Calc.Limit.BelowZero || limitRead is Calc.Limit.Unreadable)
         if (existing != null) {
-            FluentField(limit, { limit = it }, Modifier.fillMaxWidth(), label = word(W.credit_limit), placeholder = word(W.credit_limit_hint), help = word(W.credit_limit_help), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+            FluentField(limit, { limit = it }, Modifier.fillMaxWidth(), label = word(W.credit_limit), placeholder = word(W.credit_limit_hint),
+                help = word(when (limitRead) { is Calc.Limit.BelowZero -> W.amount_no_minus; is Calc.Limit.Unreadable -> W.enter_valid_amount; else -> W.credit_limit_help }),
+                calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
             FluentField(
                 note, { note = it.take(com.innovation313.roshankhata.data.PartyNote.MAX) }, Modifier.fillMaxWidth(),
                 label = word(W.party_note_label), help = word(W.party_note_help), singleLine = false
@@ -120,7 +126,7 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
             CancelButton(onCancel)
-            FluentButton(word(W.save), kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = name.isNotBlank(), onClick = {
+            FluentButton(word(W.save), kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = name.isNotBlank() && !limitRefused, onClick = {
                 fun typed(v: String) = v.trim().ifEmpty { null }
                 val base = existing ?: Party(name = name.trim(), isCustomer = customer)
                 onSave(
@@ -129,7 +135,7 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
                         isCustomer = customer,
                         photoPath = if (existing == null) null else photo,
                         // A cleared limit is "no limit", never zero.
-                        creditLimit = if (existing == null) null else Calc.evalAmount(limit),
+                        creditLimit = if (existing == null) null else (limitRead as? Calc.Limit.Set)?.value,
                         note = if (existing == null) null else com.innovation313.roshankhata.data.PartyNote.clean(note)
                     )
                 )

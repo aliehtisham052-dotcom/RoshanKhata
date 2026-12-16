@@ -45,9 +45,66 @@ object Calc {
      *
      * Returns null for unparseable input OR a result of exactly zero —
      * zero is still not an amount to save.
+     *
+     * A figure TYPED below nought ("-500", "−500", "Rs -500", "-500-200") is
+     * refused too, null (BC-1392, 16 Dec 2026, batch G figures): it was made
+     * 500 without a word, so an owner who typed −500 meaning a correction
+     * had 500 written the other way. No box that reads this takes a sign
+     * (the boxes that do, the stock correction and the invoice's round-off,
+     * read [evalPad] themselves); the caller says why with [amountWord].
+     * A sum that only comes out backwards ("7926-35554") is still the
+     * difference, as above: its total is shown under the box before Save.
      */
     fun evalAmount(input: String): Double? =
-        evalPad(input)?.let { kotlin.math.abs(it) }?.takeIf { it > 0.0 } // L69 undone 8 Nov: quantities (0.125 kg) go through here too; money is rounded when written
+        if (typedBelowZero(input)) null
+        else evalPad(input)?.let { kotlin.math.abs(it) }?.takeIf { it > 0.0 } // L69 undone 8 Nov: quantities (0.125 kg) go through here too; money is rounded when written
+
+    /**
+     * Whether the box holds a figure typed below nought: it starts with a
+     * minus and comes out below nought (BC-1392). "-500+800" is a sum that
+     * comes to 300 and is not; "7926-35554" does not start with a minus.
+     */
+    fun typedBelowZero(input: String): Boolean {
+        val n = normalize(input)
+        if (!n.startsWith("-")) return false
+        val v = eval(resolvePercent(n)) ?: return false
+        return v < 0.0
+    }
+
+    /**
+     * The words an amount box shows when [evalAmount] refused it: "write it
+     * without a minus" for a figure typed below nought, else "enter a valid
+     * amount" (string names, as words.W holds them).
+     */
+    fun amountWord(input: String): String =
+        if (typedBelowZero(input)) "amount_no_minus" else "enter_valid_amount"
+
+    /** What a credit-limit box holds (BC-1392): no limit, a limit, or a figure refused and why. */
+    sealed class Limit {
+        object None : Limit()
+        data class Set(val value: Double) : Limit()
+        object BelowZero : Limit()
+        object Unreadable : Limit()
+    }
+
+    /**
+     * The credit-limit box, read by one rule on the phone (the limit dialog)
+     * and the computer (the party form), BC-1392: an empty box, nought or
+     * less than half a coin is no limit (a real choice that undoes a limit);
+     * a figure typed below nought, or a sum that comes out below it, is
+     * refused (the computer made "-500" 500; the phone silently REMOVED the
+     * limit, as it did for words it could not read); anything else is the
+     * limit as [CreditLimit.of] keeps it.
+     */
+    fun limit(input: String?): Limit {
+        val t = input?.trim().orEmpty()
+        if (t.isEmpty()) return Limit.None
+        if (typedBelowZero(t)) return Limit.BelowZero
+        val v = evalPad(t) ?: return Limit.Unreadable
+        if (v.isNaN() || v.isInfinite()) return Limit.Unreadable
+        if (v < 0.0) return Limit.BelowZero
+        return com.innovation313.roshankhata.data.CreditLimit.of(v)?.let { Limit.Set(it) } ?: Limit.None
+    }
 
 
     /**

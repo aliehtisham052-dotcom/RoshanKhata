@@ -2107,7 +2107,7 @@ class PartyDetailActivity : BaseActivity() {
             // Kept to the shop's coin (3 Nov 2026 audit, M08): a typed 1000/3 was saved as 333.3333333333333.
             val amount = Calc.evalAmount(etAmount.text.toString())?.let { com.innovation313.roshankhata.data.LineMath.round(it) }
             if (amount == null) {
-                Toast.makeText(this, R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etAmount.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                 return false
             }
             val note = etNote.text.toString().trim().ifEmpty { null }
@@ -3996,8 +3996,17 @@ class PartyDetailActivity : BaseActivity() {
             .setPositiveButton(R.string.save) { _, _ ->
                 // A blank field means "no limit" — that is a real choice, not
                 // an error, and it must be able to undo a limit set earlier.
-                val newLimit = Digits.parse(etLimit.text)
-                    ?.takeIf { it > 0 }
+                // One rule with the computer's party form (BC-1392, Calc.limit):
+                // "-500" or words that are no figure are refused and said, never
+                // taken as "no limit" (they silently removed the limit).
+                val newLimit = when (val read = Calc.limit(etLimit.text.toString())) {
+                    is Calc.Limit.Set -> read.value
+                    Calc.Limit.None -> null
+                    Calc.Limit.BelowZero, Calc.Limit.Unreadable -> {
+                        Toast.makeText(this@PartyDetailActivity, if (read == Calc.Limit.BelowZero) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_LONG).show()
+                        return@setPositiveButton
+                    }
+                }
 
                 // The read-then-write runs on AppScope — see AppScope's own
                 // comment. The limit is a figure the owner typed; losing it to

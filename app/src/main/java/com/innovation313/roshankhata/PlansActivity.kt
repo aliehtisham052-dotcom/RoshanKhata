@@ -213,7 +213,7 @@ class PlansActivity : BaseActivity() {
 
                     val total = Calc.evalAmount(etTotal.text.toString())
                     if (total == null || total <= 0.0) {
-                        Toast.makeText(this@PlansActivity, R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@PlansActivity, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etTotal.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                         etTotal.requestFocus()
                         return@onSaveWrite
                     }
@@ -379,7 +379,7 @@ class PlansActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form, planDraft) { commit ->
                     val amount = Calc.evalAmount(etAmount.text.toString())
                     if (amount == null) {
-                        Toast.makeText(this@PlansActivity, R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@PlansActivity, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etAmount.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                         etAmount.requestFocus()
                         return@onSaveWrite
                     }

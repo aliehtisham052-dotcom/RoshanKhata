@@ -1126,7 +1126,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
             }) {
                 Text(word(W.record_payment_help, p.partyName), color = c.textMuted, fontSize = 13.sp)
                 FluentField(amountText, { amountText = it }, Modifier.fillMaxWidth(), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true,
-                    help = amount?.let { Format.money(it) } ?: " ", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                    help = amount?.let { Format.money(it) } ?: (if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(amountText)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                 FluentField(note, { note = it }, Modifier.fillMaxWidth(), label = word(W.note_optional))
                 // More than is left: said before Save, still posted in full if the owner goes ahead.
                 if (over) Text(word(W.plan_overpay_warning, Format.money(p.remaining)), color = c.owedToMe, fontSize = 13.sp)
@@ -1327,7 +1327,8 @@ private fun PlanAddDialog(parties: List<PartyWithBalance>, onSave: (com.innovati
     var picking by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     val needParty = word(W.select_party_first)
-    val needAmount = word(W.enter_valid_amount)
+    val needAmount = word(com.innovation313.roshankhata.ui.Calc.amountWord(total))
+    val noMinus = word(W.amount_no_minus)
     val notSaved = word(W.save_failed_not_saved)
     var saving by remember { mutableStateOf(false) }
     fun save() {
@@ -1337,6 +1338,8 @@ private fun PlanAddDialog(parties: List<PartyWithBalance>, onSave: (com.innovati
         when {
             pid == null -> problem = needParty
             t == null -> problem = needAmount
+            // An instalment typed below nought is refused, never saved as no instalment (BC-1392).
+            com.innovation313.roshankhata.ui.Calc.typedBelowZero(each) -> problem = noMinus
             else -> {
                 saving = true
                 onSave(
@@ -1362,9 +1365,9 @@ private fun PlanAddDialog(parties: List<PartyWithBalance>, onSave: (com.innovati
             PartyPicker(parties, partyId, { partyId = it; problem = null }, word(W.cheque_party_hint), word(W.cheque_party_hint), Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FluentField(total, { total = it; problem = null }, Modifier.weight(1f), label = word(W.plan_total_hint), prefix = com.innovation313.roshankhata.data.Currency.symbol,
-                    help = com.innovation313.roshankhata.ui.Calc.evalAmount(total)?.let { Format.money(it) } ?: " ", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                    help = com.innovation313.roshankhata.ui.Calc.evalAmount(total)?.let { Format.money(it) } ?: (if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(total)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                 FluentField(each, { each = it }, Modifier.weight(1f), label = word(W.plan_installment_hint), prefix = com.innovation313.roshankhata.data.Currency.symbol,
-                    help = com.innovation313.roshankhata.ui.Calc.evalAmount(each)?.let { Format.money(it) } ?: " ", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                    help = com.innovation313.roshankhata.ui.Calc.evalAmount(each)?.let { Format.money(it) } ?: (if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(each)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
             }
             DateBox(word(W.plan_pick_next_due), due?.let { Format.dateOnly(it) }, word(W.pick_date), { picking = true }, Modifier.fillMaxWidth())
             FluentField(note, { note = it }, Modifier.fillMaxWidth(), label = word(W.note_optional), singleLine = false)

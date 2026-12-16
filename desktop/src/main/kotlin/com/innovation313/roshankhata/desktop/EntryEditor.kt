@@ -417,7 +417,7 @@ fun EntryEditor(
                         amountOwn = it.isNotBlank() && all.isNotEmpty()
                     },
                     Modifier.weight(1.3f), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true,
-                    help = amount?.let { Format.money(it) } ?: " ", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                    help = amount?.let { Format.money(it) } ?: (if (Calc.typedBelowZero(amountText)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                 DateBox(word(W.date_label), Format.dateOnly(at), word(W.pick_date), { picking = true }, Modifier.weight(1f), tall = true)
                 DateBox(word(W.home_col_time), remember(at) { com.innovation313.roshankhata.data.DateWords.formatter("h:mm a").format(java.util.Date(at)) }, word(W.pick_time), { pickingTime = true }, Modifier.weight(0.75f), tall = true)
             }

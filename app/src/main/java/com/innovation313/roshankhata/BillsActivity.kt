@@ -1267,7 +1267,7 @@ class BillsActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(editForm) { commit ->
                     val total = com.innovation313.roshankhata.ui.Calc.evalAmount(etTotal.text.toString())
                     if (total == null || total <= 0.0) {
-                        Toast.makeText(this, R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etTotal.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                         etTotal.requestFocus()
                         return@onSaveWrite
                     }

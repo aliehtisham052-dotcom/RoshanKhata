@@ -334,7 +334,7 @@ private fun CashForm(dao: KhataDao, income: Boolean, typed: androidx.compose.run
     var problem by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { used = withContext(Dispatchers.IO) { dao.cashCategories() } }
     val amount = Calc.evalAmount(amountText)
-    val needAmount = word(W.enter_valid_amount)
+    val needAmount = word(Calc.amountWord(amountText))     // a figure typed below nought says so (BC-1392)
     val needCategory = word(W.enter_category)
 
     DialogFrame(
@@ -363,7 +363,7 @@ private fun CashForm(dao: KhataDao, income: Boolean, typed: androidx.compose.run
         }
     ) {
         TwoWay(word(W.cash_income), word(W.cash_expense), isIncome) { isIncome = it }
-        FluentField(amountText, { amountText = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true, help = amount?.let { Format.money(it) } ?: " ", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY, focusRequester = focus[0])
+        FluentField(amountText, { amountText = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true, help = amount?.let { Format.money(it) } ?: (if (Calc.typedBelowZero(amountText)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY, focusRequester = focus[0])
         FluentField(category, { category = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.cash_category_hint), focusRequester = focus[1])
         // The owner's own earlier categories, one click each, so they need not retype them.
         if (used.isNotEmpty()) {

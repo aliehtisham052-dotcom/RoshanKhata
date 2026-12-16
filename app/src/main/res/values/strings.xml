@@ -5620,4 +5620,5 @@
     <string name="hudhud_kn_k809_def">A barcode carries a product number (GTIN) that is unique to one product. Give each size and pack its own number, so a scan finds the right item and price.</string>
     <string name="hudhud_kn_k809_ex">A 1-litre and a 5-litre bottle of the same oil have two different numbers; scanning the 5-litre bottle charges its own price of 2,400, not the litre\'s.</string>
     <string name="hudhud_kn_k809_exc">Loose goods and the shop\'s own packs have no GS1 number: give them your own code.</string>
+    <string name="amount_no_minus">Write the amount without a minus: 500, not −500.</string>
 </resources>

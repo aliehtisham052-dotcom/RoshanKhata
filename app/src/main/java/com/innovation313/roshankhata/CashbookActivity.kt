@@ -690,7 +690,7 @@ class CashbookActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form, busy = { cashFormWriting = it }) { commit ->
                     val amount = Calc.evalAmount(etAmount.text.toString())
                     if (amount == null) {
-                        Toast.makeText(this@CashbookActivity, R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@CashbookActivity, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etAmount.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                         etAmount.requestFocus()
                         return@onSaveWrite
                     }

@@ -469,7 +469,7 @@ private fun ChequeEditor(
     var problem by remember { mutableStateOf<String?>(null) }
     val amount = Calc.evalAmount(amountText)
     val needParty = word(W.select_party_first)
-    val needAmount = word(W.enter_valid_amount)
+    val needAmount = word(Calc.amountWord(amountText))     // a figure typed below nought says so (BC-1392)
     val needDate = word(W.pick_date_first)
 
     // Esc and the ✕ ask first once anything differs from how the form opened (17 Nov 2026, audit L005); the party search
@@ -512,7 +512,7 @@ private fun ChequeEditor(
         // Who: picked from the book, so the cheque lands on a real party.
         PartyPicker(parties, partyId, { partyId = it; problem = null }, word(W.customer), word(W.cheque_party_hint), Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-            FluentField(amountText, { amountText = it; problem = null }, Modifier.weight(1f), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true, help = amount?.let { Format.money(it) } ?: " ", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY, focusRequester = focus[0])
+            FluentField(amountText, { amountText = it; problem = null }, Modifier.weight(1f), label = word(W.amount), prefix = com.innovation313.roshankhata.data.Currency.symbol, big = true, help = amount?.let { Format.money(it) } ?: (if (Calc.typedBelowZero(amountText)) word(W.amount_no_minus) else " "), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY, focusRequester = focus[0])
             DateBox(word(W.pick_due_date), due?.let { Format.dateOnly(it) }, word(W.pick_due_date), { picking = true }, Modifier.weight(1f), tall = true)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

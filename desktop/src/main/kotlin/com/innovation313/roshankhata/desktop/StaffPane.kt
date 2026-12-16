@@ -203,7 +203,7 @@ fun StaffPane(dao: KhataDao) {
                     if (nameTaken) Text(word(W.staff_name_taken), color = c.owedToMe, fontSize = 13.sp)
                     FluentField(phone, { phone = it }, Modifier.fillMaxWidth(), label = word(W.staff_phone), ltr = true, focusRequester = focus[1])
                     Outlined(salary, { salary = it }, label = { Text(word(W.staff_salary)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
-                    if (bad) Text(word(W.staff_invalid), color = c.owedToMe, fontSize = 13.sp)
+                    if (bad) Text(word(if (Calc.typedBelowZero(salary)) W.amount_no_minus else W.staff_invalid), color = c.owedToMe, fontSize = 13.sp)
                     if (mayEditLogin) {
                         Text(word(W.staff_role), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         PillRow(Modifier.fillMaxWidth()) {
@@ -253,7 +253,7 @@ fun StaffPane(dao: KhataDao) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Outlined(amount, { amount = it; bad = false }, label = { Text(word(W.staff_amount)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                     FluentField(note, { note = it }, Modifier.fillMaxWidth(), label = word(W.staff_note))
-                    if (bad) Text(word(W.staff_invalid), color = c.owedToMe, fontSize = 13.sp)
+                    if (bad) Text(word(if (Calc.typedBelowZero(amount)) W.amount_no_minus else W.staff_invalid), color = c.owedToMe, fontSize = 13.sp)
                     if (failed) Text(word(W.save_failed_not_saved), color = c.owedToMe, fontSize = 13.sp)
                 }
             }

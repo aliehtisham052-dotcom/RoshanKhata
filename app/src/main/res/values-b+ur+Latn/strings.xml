@@ -5405,4 +5405,5 @@
     <string name="hudhud_kn_k809_def">Barcode mein product ka number (GTIN) hota hai jo ek hi product ka hota hai. Har size aur pack ko apna number dein, taake scan karne par sahi item aur sahi qeemat mile.</string>
     <string name="hudhud_kn_k809_ex">Ek hi tel ki 1 litre aur 5 litre ki botal ke do alag number hain; 5 litre ki botal scan karne par us ki apni qeemat 2,400 lagti hai, litre wali ki nahi.</string>
     <string name="hudhud_kn_k809_exc">Khula maal aur dukaan ke apne pack par GS1 number nahi hota: unhein apna code dein.</string>
+    <string name="amount_no_minus">Raqam minus ke baghair likhein: 500, −500 nahi.</string>
 </resources>
