@@ -72,6 +72,10 @@ THE SHIP RULE (verdict): every one of these, or NO-SHIP with each failed one sai
      (every row lost is listed in DIR/compare for a row-by-row decision before the floors move);
   5. the floors the tests hold today (HudhudOwnerSetTest, HudhudSenseTest), for the candidate under the shipped ensemble;
   6. the seed-safe guard tests and the byte-for-byte model test pass against the candidate bank and sense (DIR/junit.txt);
+  6b. (BC-1396, 16 Dec 2026) EVERY sense-dependent shared test passes against the candidate: the whole test suite scripts/shared_harness/run.sh
+     runs (jvmShared and the listed desktop Hudhud/Voice tests, ~2,000 tests), run by shared_harness/sense_suite.sh with the candidate's
+     sense.bin and bank (DIR/junit.txt, which holds rule 6's three classes too). Each failing test is a NO-SHIP reason, said as class and
+     method name only (never the failure message); a suite that did not run is a NO-SHIP reason; --apply writes nothing without it;
   7. the certainty table and the thresholds were derived again on the candidate (DIR/calibration.md, lesson 165). They are
      a REPORT: a changed threshold in Hudhud.decide is a code change for a person, never made by this cycle (lesson 167).
 The review sets' (from w2 on also the owner lists') part of rule 4 is chosen with `verdict --review-rule w1|w2|w3` (hudhud_cycle.sh
@@ -516,11 +520,48 @@ def floors():
     return f
 
 
-def decide(fig, gate_state, junit_ok, calibrated, compare=None, review_rule="w1", review_w2=None, consistent=None):
+SEED_SAFE_CLASSES = ("HudhudModelTest", "HudhudSeedSafeTest", "HudhudSeedSafeMoneyTest")
+_JUNIT_FAIL = re.compile(r"^\d+\) (.*)\(([\w.$]+)\)\s*$")
+_JUNIT_SUMMARY = re.compile(r"^(OK \(\d+ tests?\)|Tests run: \d+,\s+Failures: \d+)")
+
+
+def parse_junit(text):
+    """(ran, failures) of a JUnitCore output. ran = the summary line is there (a crashed or cut-off run has none); failures = [(class
+    simple name, method name)] from the "N) method(class)" lines only: the failure messages under them (which can hold sentences) are
+    never read (BC-1396)."""
+    lines = text.splitlines()
+    ran = any(_JUNIT_SUMMARY.match(l) for l in lines)
+    failures = []
+    for l in lines:
+        m = _JUNIT_FAIL.match(l)
+        if m:
+            failures.append((m.group(2).rsplit(".", 1)[-1], m.group(1)))
+    return ran, failures
+
+
+def sense_suite_reasons(junit_text):
+    """BC-1396: (junit_ok for rule 6, NO-SHIP reasons of rule 6b) from DIR/junit.txt's text (None = the file is not there). A suite that
+    did not run, or ran with any failure, is never SHIP; each failure is named by class and method only."""
+    if junit_text is None:
+        return False, ["the sense-dependent test suite did not run against the candidate (no DIR/junit.txt; BC-1396)"]
+    ran, failures = parse_junit(junit_text)
+    if not ran:
+        return False, ["the sense-dependent test suite did not finish against the candidate (no JUnit summary in DIR/junit.txt; BC-1396)"]
+    junit_ok = not any(c in SEED_SAFE_CLASSES for c, _ in failures)
+    ok_line = any(l.startswith("OK") for l in junit_text.splitlines())
+    reasons = [f"sense-dependent test failed with the candidate sense: {c}.{m}" for c, m in failures]
+    if not ok_line and not failures:
+        reasons.append("the sense-dependent test run reports failures but none could be read (DIR/junit.txt; BC-1396)")
+    return junit_ok, reasons
+
+
+def decide(fig, gate_state, junit_ok, calibrated, compare=None, review_rule="w1", review_w2=None, consistent=None, sense_suite=None):
     """(ship, reasons, table lines). Pure: the self-test drives it with made-up figures. [review_rule] "w2" or "w3" replaces rule 4's
     -12 on the review sets AND the owner lists (BC-1261) with [review_w2], the reasons hudhud_review_gold.window2_for_cycle /
     window3_for_cycle gave (None = not judged: no SHIP). [consistent]: E9's reasons (hudhud_review_gold.e9_for_cycle, D15-20: a money
     row lost under 6 or more ensembles more than the base), each a NO-SHIP reason; None = E9 was not run (w1, w2).
+    [sense_suite]: rule 6b's reasons (sense_suite_reasons, BC-1396), one per failing sense-dependent test or one for a suite that did not run;
+    verdict always gives it (an empty list is a suite that ran clean).
     Every failing rule is listed, none stops the others."""
     if review_rule not in REVIEW_RULES:
         raise ValueError(f"review rule {review_rule!r} is not one of {REVIEW_RULES}")
@@ -575,6 +616,8 @@ def decide(fig, gate_state, junit_ok, calibrated, compare=None, review_rule="w1"
         reasons += [f"consistent loss (E9, D15-20): {r}" for r in consistent]
     if not junit_ok:
         reasons.append("the seed-safe guard tests or the byte-for-byte model test failed against the candidate (DIR/junit.txt)")
+    if sense_suite:
+        reasons += sense_suite
     if not calibrated:
         reasons.append("the certainty table and thresholds were not derived again on the candidate (lesson 165; run without --no-calibrate)")
     return not reasons, reasons, table
@@ -586,7 +629,7 @@ def verdict(argv):
         (out / "gate.txt").exists() and "GATE REFUSED" not in (out / "gate.txt").read_text(encoding="utf-8") else None
     fig = read_figures(out / "figures.tsv")
     junit = out / "junit.txt"
-    junit_ok = junit.exists() and any(l.startswith("OK") for l in junit.read_text(encoding="utf-8").splitlines())
+    junit_ok, sense_reasons = sense_suite_reasons(junit.read_text(encoding="utf-8", errors="replace") if junit.exists() else None)
     calib = out / "calibration.md"
     calibrated = calib.exists() and "Reliability" in calib.read_text(encoding="utf-8") and \
         "equals sense.bin byte for byte" in calib.read_text(encoding="utf-8")
@@ -609,7 +652,7 @@ def verdict(argv):
             gold_problem = str(exc)
     ship, reasons, table = decide(fig, gate_state, junit_ok, calibrated, review_rule=rule,
                                   review_w2=None if gold_problem else gold_reasons,
-                                  consistent=None if gold_problem else e9_reasons)
+                                  consistent=None if gold_problem else e9_reasons, sense_suite=sense_reasons)
     lines = [f"# Hudhud training cycle: {'SHIP' if ship else 'NO-SHIP'}", ""]
     lines.append("Review rule: " + {
         "w1": "w1 (rule 4: each review set's held rows -12)",
@@ -716,6 +759,12 @@ def apply(argv):
     v = out / "verdict.md"
     if not v.exists() or not v.read_text(encoding="utf-8").startswith("# Hudhud training cycle: SHIP"):
         print("apply: refused: the run's verdict is not SHIP (DIR/verdict.md)")
+        return 1
+    # BC-1396: nothing is written unless the sense-dependent suite ran clean against the candidate (read again here, not only via the verdict)
+    j = out / "junit.txt"
+    j_ok, j_reasons = sense_suite_reasons(j.read_text(encoding="utf-8", errors="replace") if j.exists() else None)
+    if j_reasons or not j_ok:
+        print("apply: refused: the sense-dependent test suite did not pass against the candidate (DIR/junit.txt, BC-1396); nothing was written")
         return 1
     state = json.loads((out / "gate.json").read_text(encoding="utf-8"))
     bankmod = _load("gen_hudhud_bank")

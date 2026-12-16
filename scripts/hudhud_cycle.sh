@@ -18,7 +18,9 @@
 # re-learnings, churn lists, and the paired mean over ten ensembles - give it explicitly for every window 3 run). Under w3 --others
 # defaults to the ten ensembles 1000,2000,...,10000 (the paired mean needs all ten; the per-ensemble rules judge 313, 1000, 2000).
 #
-# Writes only DIR (default build/hudhud-cycle, git-ignored) until --apply; --apply writes nothing unless the verdict is SHIP.
+# Writes only DIR (default build/hudhud-cycle, git-ignored) until --apply; --apply writes nothing unless the verdict is SHIP, and
+# the verdict is never SHIP unless the whole sense-dependent test suite (every test class the shared harness runs, ~2,000 tests)
+# passed against the candidate sense (BC-1396; step 9b, DIR/junit.txt; each failing test is a NO-SHIP reason, class and method only).
 # The run's record is DIR/cycle-manifest.tsv (the data manifest v3 of a cycle: every input and output with its SHA-256).
 # Exit: 0 SHIP, 1 NO-SHIP (or a gate refused), 2 usage, 3 a compile or a step failed.
 set -u -o pipefail
@@ -125,8 +127,9 @@ fi
 jar() { local j; j=$(ls "$LIB"/$1 2>/dev/null | head -1); [ -n "$j" ] || { echo "No $1 in $LIB" >&2; exit 2; }; echo "$j"; }
 COMPILER="$(jar 'kotlin-compiler-embeddable-*.jar'):$(jar 'kotlin-stdlib-[0-9]*.jar'):$(jar 'kotlin-reflect-*.jar'):$(jar 'kotlin-script-runtime-*.jar'):$(jar 'trove4j-*.jar'):$(jar 'annotations-*.jar'):$(jar 'kotlinx-coroutines-core-jvm-*.jar')"
 RUNTIME="$(jar 'kotlin-stdlib-[0-9]*.jar'):$(jar 'kotlinx-coroutines-core-jvm-*.jar'):$(jar 'junit-4*.jar'):$(jar 'hamcrest-core-*.jar')"
-engine=$(ls "$MAIN"/Hudhud*.kt; grep -v '^\s*#' "$H/deps.txt" | grep -v '^\s*$')
-tests=$(ls "$TESTS"/Hudhud*.kt "$TESTS"/Voice*.kt)
+# BC-1396: the SAME file lists the shared harness compiles and runs (jvmShared Hudhud/Voice tests and the listed desktop ones), so the
+# one compile below also serves the full sense-dependent test suite of step 9b (no second compile).
+engine=$(bash "$H/run.sh" --print-engine) && tests=$(bash "$H/run.sh" --print-tests) || { echo "the harness lists are wrong (scripts/shared_harness/run.sh --lists-only)"; exit 2; }
 
 python3 -I scripts/hudhud_cycle.py g0-check || { echo "stopped before learning; the repository was not touched"; exit 2; }
 step "compiling the engine, its tests and the cycle's runner (shared harness, lesson 93)"
@@ -139,19 +142,15 @@ step "compiling the engine, its tests and the cycle's runner (shared harness, le
     $engine "$H"/stubs/*.kt "$out/gen/W.kt" $tests "$H/HudhudBaseline.kt" "$H/HudhudCycle.kt" > "$out/clog.txt" 2>&1
 ) 9>"$LOCK" || { grep -E "error:" "$out/clog.txt" | head -20; echo "COMPILE FAILED (whole log: $out/clog.txt)"; exit 3; }
 
-# A folder that looks like the repository to the tests (HudhudModelTest.root, HudhudRealPages): the candidate's sense.bin as the
-# app's asset, the app's own strings; the candidate bank comes first on the class path. Nothing of the repository is written.
+# The tests of step 9b see a folder that looks like the repository (shared_harness/sense_suite.sh builds it in DIR/root: the
+# candidate's sense.bin as the app's asset, everything else the repository's); the candidate bank comes first on the class path.
 fake="$out/root"
-rm -rf "$fake"; mkdir -p "$fake/shared" "$fake/app/src/main/assets/hudhud"
-: > "$fake/settings.gradle.kts"
-ln -s "$ROOT/app/src/main/res" "$fake/app/src/main/res"
 CP="$out/classes:$out/res:$ROOT/shared/src/jvmSharedTest/resources:$RUNTIME"
 
 step "steps 6-7: learn the candidate (seeds 313..327) and both banks under the ensembles $others; read every set with each"
 (cd "$ROOT/shared" && java -Xmx3g -Dstdout.encoding=UTF-8 -cp "$CP" com.innovation313.roshankhata.data.HudhudCycle \
   --base-bank "$ROOT/shared/src/jvmSharedTest/resources/hudhud/bank.tsv" --cand-bank "$out/res/hudhud/bank.tsv" \
   --base-sense "$ROOT/app/src/main/assets/hudhud/sense.bin" --out "$out" --others "$others") || { echo "the measuring step failed"; exit 3; }
-cp "$out/sense-candidate.bin" "$fake/app/src/main/assets/hudhud/sense.bin"
 
 step "step 9a: the old and new miss lists, sentence by sentence (comm)"
 mkdir -p "$out/compare"
@@ -167,11 +166,10 @@ for rows in "$out"/rows-candidate-*.tsv; do
 done
 rm -f "$out/compare/.base-miss" "$out/compare/.cand-miss"
 
-step "step 9b: the seed-safe guards and the byte-for-byte model test against the candidate bank and sense"
-(cd "$fake/shared" && java -Xmx3g -Dstdout.encoding=UTF-8 -cp "$CP" org.junit.runner.JUnitCore \
-  com.innovation313.roshankhata.data.HudhudModelTest com.innovation313.roshankhata.data.HudhudSeedSafeTest \
-  com.innovation313.roshankhata.data.HudhudSeedSafeMoneyTest > "$out/junit.txt" 2>&1)
-grep -E "^OK|^Tests run|^FAILURES" "$out/junit.txt" | sed 's/^/  /'
+step "step 9b: EVERY sense-dependent shared test (the harness's whole suite) against the candidate bank and sense (BC-1396)"
+# The whole suite scripts/shared_harness/run.sh runs, with the candidate sense.bin and bank; it includes the seed-safe guards and the
+# byte-for-byte model test. Any failure is a NO-SHIP reason in verdict.md (class and method names only); --apply needs it clean.
+bash "$H/sense_suite.sh" --classes "$out/classes" --sense "$out/sense-candidate.bin" --res "$out/res" --out "$out" --junit "$out/junit.txt"
 
 rm -f "$out/calibration-summary.txt"
 if [ $calibrate = 1 ]; then

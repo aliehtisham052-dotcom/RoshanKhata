@@ -902,6 +902,86 @@ class BoundW3(unittest.TestCase):
             self.assertIn(part, row)
 
 
+class SenseSuiteGate(unittest.TestCase):
+    """BC-1396 (16 Dec 2026): the cycle's verdict runs the whole sense-dependent shared suite against the candidate, so a candidate that
+    breaks one of those tests is NO-SHIP (window 4 said SHIP with 21 of 1,999 failing). A made-up JUnit result stands for the run."""
+
+    PKG = "com.innovation313.roshankhata.data."
+    CLEAN = "JUnit version 4.13\n....\n\nOK (1999 tests)\n"
+    FAILING = ("JUnit version 4.13\n..E.E\nTime: 9\nThere were 2 failures:\n"
+               "1) the two sides of a pair never give the same side(" + PKG + "HudhudSafetyPairsTest)\n"
+               "java.lang.AssertionError: Kamran ke 500 gaye is read on the money-got side\n\tat org.junit.Assert.fail(Assert.java:89)\n"
+               "2) the stuck money stays the shop's to get under every shuffle of the same bank(" + PKG + "HudhudBatchATest)\n"
+               "java.lang.AssertionError: x\n\nFAILURES!!!\nTests run: 1999,  Failures: 2\n")
+    STATE = {"changed": True}
+
+    def test_parse_reads_names_only(self):
+        ran, failures = C.parse_junit(self.FAILING)
+        self.assertTrue(ran)
+        self.assertEqual(failures, [("HudhudSafetyPairsTest", "the two sides of a pair never give the same side"),
+                                    ("HudhudBatchATest", "the stuck money stays the shop's to get under every shuffle of the same bank")])
+        ok, reasons = C.sense_suite_reasons(self.FAILING)
+        self.assertEqual(len(reasons), 2)
+        self.assertFalse(any("Kamran" in r or "money-got" in r for r in reasons), reasons)   # the failure message is never copied
+        self.assertTrue(ok)     # neither is one of rule 6's three classes
+
+    def test_a_failing_sense_dependent_test_is_a_no_ship_reason(self):
+        fig = {}
+        _, sense = C.sense_suite_reasons(self.FAILING)
+        base = C.decide(fig, self.STATE, True, True)[1]
+        ship, reasons, _ = C.decide(fig, self.STATE, True, True, sense_suite=sense)
+        self.assertFalse(ship)
+        self.assertEqual(len(reasons), len(base) + 2)
+        self.assertTrue(any("HudhudSafetyPairsTest.the two sides of a pair" in r for r in reasons), reasons)
+        self.assertTrue(any("HudhudBatchATest." in r for r in reasons), reasons)
+
+    def test_a_clean_run_adds_no_reason_and_a_missing_or_cut_off_run_is_no_ship(self):
+        ok, sense = C.sense_suite_reasons(self.CLEAN)
+        self.assertEqual((ok, sense), (True, []))
+        self.assertEqual(C.decide({}, self.STATE, ok, True, sense_suite=sense)[1], C.decide({}, self.STATE, True, True)[1])
+        for text in (None, "JUnit version 4.13\n...\n"):
+            ok, sense = C.sense_suite_reasons(text)
+            ship, reasons, _ = C.decide({}, self.STATE, True, True, sense_suite=sense)
+            self.assertFalse(ship)
+            self.assertTrue(sense and any("sense-dependent test suite did not" in r for r in reasons), reasons)
+
+    def test_a_seed_safe_class_failing_also_fails_rule_6(self):
+        text = self.FAILING.replace("HudhudBatchATest", "HudhudSeedSafeMoneyTest")
+        ok, sense = C.sense_suite_reasons(text)
+        self.assertFalse(ok)
+        self.assertFalse(C.decide({}, self.STATE, ok, True, sense_suite=sense)[0])
+
+    def test_apply_writes_nothing_unless_the_suite_passed(self):
+        import contextlib
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "verdict.md").write_text("# Hudhud training cycle: SHIP\n", encoding="utf-8")   # even a verdict that says SHIP
+            for junit in (None, self.FAILING, "...\n"):
+                if junit is not None:
+                    (out / "junit.txt").write_text(junit, encoding="utf-8")
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    rc = C.apply(["--out", str(out)])
+                self.assertEqual(rc, 1)
+                self.assertIn("sense-dependent test suite did not pass", buf.getvalue())
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["junit.txt", "verdict.md"])
+
+    def test_the_suite_covers_every_class_of_the_window_4_failures_and_the_cycle_runs_it(self):
+        import subprocess
+        classes = subprocess.run(["bash", str(ROOT / "scripts/shared_harness/run.sh"), "--print-classes"], capture_output=True, text=True,
+                                 cwd=ROOT).stdout.split()
+        self.assertGreater(len(classes), 150)
+        failed = (ROOT / "docs/w4-retrain-failures-16dec2026.txt").read_text(encoding="utf-8").splitlines()
+        for line in failed:
+            if line.strip().endswith(")"):
+                self.assertIn(line.rsplit("(", 1)[1].rstrip(")"), classes, line)
+        sh = (ROOT / "scripts/hudhud_cycle.sh").read_text(encoding="utf-8")
+        self.assertIn('run.sh" --print-tests', sh)                       # the cycle compiles the harness's own test list
+        call = sh.index('bash "$H/sense_suite.sh"')
+        self.assertLess(call, sh.rindex('step "step 10: the verdict"'))
+        self.assertLess(call, sh.index('python3 -I scripts/hudhud_cycle.py apply'))
+
+
 class TodaysFiles(unittest.TestCase):
     def test_todays_review_files_load(self):
         gold, counts = G.load_gold()
