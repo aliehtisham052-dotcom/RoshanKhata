@@ -149,7 +149,7 @@ class AnswerFiguresBinAuditTest : AnswerFigureBase() {
         audit(dao, AuditAction.SALE_VOIDED, dayStart + 7 * hour, "Bilal")
         audit(dao, AuditAction.RETURN_VOIDED, dayStart + 8 * hour, "Bilal")
         audit(dao, AuditAction.SIGN_IN, dayStart + 9 * hour, "Bilal")               // a quiet row: in no row of the card
-        audit(dao, AuditAction.ENTRY_EDITED, dayEnd - 1, "Imran")                   // the last millisecond of today: counted
+        audit(dao, AuditAction.ENTRY_EDITED, dayEnd - 1, "Imran")                   // the last millisecond of today: on the screen's day, not yet on the card's (so far)
         audit(dao, AuditAction.ENTRY_EDITED, dayEnd, "Imran")                       // the first moment of tomorrow: not today
         audit(dao, AuditAction.ENTRY_DELETED, dayStart - day, "Imran")              // yesterday's: not today
         return dao
@@ -164,7 +164,9 @@ class AnswerFiguresBinAuditTest : AnswerFigureBase() {
         val card = ask(dao, Hudhud.Ask.Activity(VoiceQuestion.Window.TODAY))
         val words = env()
         val editedDeleted = valueOf(card, words.getString(W.hudhud_l_edited))
-        assertTrue("the two edges, a cash edit, a price change and a stock adjustment: $editedDeleted", editedDeleted != null && nums(editedDeleted).take(2) == listOf(5.0, 3.0))
+        // Today so far (BC-1361, fixed 16 Dec 2026): the edit dated tonight is not yet done at noon, so the card counts 4 where the screen's
+        // whole day lists 5.
+        assertTrue("the first edge, a cash edit, a price change and a stock adjustment: $editedDeleted", editedDeleted != null && nums(editedDeleted).take(2) == listOf(4.0, 3.0))
         assertTrue("Deleted: three (entry, cash, customer)", editedDeleted!!.contains(words.getString(W.hudhud_l_deleted)))
         val voided = valueOf(card, words.getString(W.hudhud_l_voided))
         assertEquals("a sale and a return voided", 2.0, num(voided), 0.0)

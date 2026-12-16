@@ -169,7 +169,7 @@ class AnswerFiguresPartyTest : AnswerFigureBase() {
 
         money(bashir, 100.10, dayStart)                   // the first moment of today: in today
         money(bashir, 20.20, dayStart - 1)                // the last millisecond of yesterday: not in today
-        money(twin1, 30.30, dayEnd - 1)                   // the last millisecond of today: in today
+        money(twin1, 30.30, dayEnd - 1)                   // the last millisecond of today: dated tonight, not yet in today so far
         money(twin2, 40.40, dayEnd)                       // the first moment of tomorrow: not in today
         money(twin1, 0.0, now)                            // a zero: counted, adds nothing
         money(bashir, 11.11, monthEdge(0))                // the first moment of the month
@@ -192,19 +192,21 @@ class AnswerFiguresPartyTest : AnswerFigureBase() {
             counted.filter { it.at >= from && it.at < to && (walk == null || it.walkIn == walk) }
                 .fold(BigDecimal.ZERO) { s, r -> s.add(BigDecimal.valueOf(r.amount)) }.setScale(2, RoundingMode.HALF_UP).toDouble()
 
+        // Today and this month are so far (MonthWindow; BC-1360/BC-1361 fixed 16 Dec 2026): money dated tonight or later this month
+        // is in neither until its time comes.
         val today = ask(dao, Hudhud.Ask.Collected(VoiceQuestion.Window.TODAY))
-        assertEquals(expected(dayStart, dayEnd, null), num(today.figure), 0.0001)
-        // The hand figures hold unless today is the first or the last day of the month (then a month-edge row falls in today too).
+        assertEquals(expected(dayStart, now + 1, null), num(today.figure), 0.0001)
+        // The hand figures hold unless today is the first day of the month (then a month-edge row falls in today too).
         if (monthEdge(0) < dayStart && monthEdge(1) > dayEnd) {
-            assertEquals("today by hand: 100.10 + 30.30 + 0 + 250.05", dec("100.10", "30.30", "0", "250.05"), num(today.figure), 0.0001)
-            assertEquals("from customers", dec("100.10", "30.30"), lineNum(today, 0), 0.0001)
+            assertEquals("today so far by hand: 100.10 + 0 + 250.05", dec("100.10", "0", "250.05"), num(today.figure), 0.0001)
+            assertEquals("from customers", 100.10, lineNum(today, 0), 0.0001)
             assertEquals("walk-in", 250.05, lineNum(today, 1), 0.0001)
         }
 
         val month = ask(dao, Hudhud.Ask.Collected(VoiceQuestion.Window.THIS_MONTH))
-        assertEquals(expected(monthEdge(0), monthEdge(1), null), num(month.figure), 0.0001)
-        assertEquals(expected(monthEdge(0), monthEdge(1), false), lineNum(month, 0), 0.0001)
-        assertEquals(expected(monthEdge(0), monthEdge(1), true), lineNum(month, 1), 0.0001)
+        assertEquals(expected(monthEdge(0), now + 1, null), num(month.figure), 0.0001)
+        assertEquals(expected(monthEdge(0), now + 1, false), lineNum(month, 0), 0.0001)
+        assertEquals(expected(monthEdge(0), now + 1, true), lineNum(month, 1), 0.0001)
 
         val yesterday = ask(dao, Hudhud.Ask.Collected(VoiceQuestion.Window.YESTERDAY))
         assertEquals(expected(dayStart - day, dayStart, null), num(yesterday.figure), 0.0001)

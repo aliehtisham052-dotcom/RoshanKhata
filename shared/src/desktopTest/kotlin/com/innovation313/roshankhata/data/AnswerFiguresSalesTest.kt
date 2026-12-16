@@ -66,11 +66,14 @@ class AnswerFiguresSalesTest : AnswerFigureBase() {
         assertEquals(count(dayStart, dayEnd), dao.salesCountBetween(dayStart, dayEnd))      // F08
         val today = ask(dao, Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_TODAY))
         val todayPeriod = ask(dao, Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.TODAY))
-        assertEquals(total(dayStart, dayEnd), num(today.figure), 0.0001)
-        assertEquals(total(dayStart, dayEnd), num(todayPeriod.figure), 0.0001)
-        // The hand figure holds unless today is the first or the last day of the month (then a month-edge row falls in today too).
+        // Today's cards are the day so far, [midnight, now + 1), as Insights' 'Given today' (F92; BC-1361 fixed 16 Dec 2026): the sale
+        // dated the last millisecond of today is not in them yet; the DAO's own sum over the whole day is.
+        assertEquals(total(dayStart, now + 1), num(today.figure), 0.0001)
+        assertEquals(total(dayStart, now + 1), num(todayPeriod.figure), 0.0001)
+        assertEquals(Insights.thisMonth(dao, now).todayGiven, num(today.figure), 0.0001)
+        // The hand figure holds unless today is the first day of the month (then a month-edge row falls in today too).
         if (monthEdge(0) < dayStart && monthEdge(1) > dayEnd) {
-            assertEquals("today by hand: 1,000.10 + 300.30 + 0 + 100.01", dec("1000.10", "300.30", "0", "100.01"), num(today.figure), 0.0001)
+            assertEquals("today so far by hand: 1,000.10 + 0 + 100.01", dec("1000.10", "0", "100.01"), num(today.figure), 0.0001)
             assertEquals("four sales today, the zero one included", 4, count(dayStart, dayEnd))
         }
 

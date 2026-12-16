@@ -61,17 +61,19 @@ class AnswerFiguresCashTest : AnswerFigureBase() {
             assertEquals("money out, $window", moneyOut(from, to), lineNum(card, 2), 0.0001)
             assertEquals("net, $window", less(moneyIn(from, to), moneyOut(from, to)), num(card.figure), 0.0001)
         }
-        checkSpan(null, dayStart, dayEnd)                                           // no span said: today
-        checkSpan(VoiceQuestion.Window.TODAY, dayStart, dayEnd)
+        // Today and this month are so far (MonthWindow, BC-1360/BC-1361 fixed 16 Dec 2026): a row dated later today or later this month
+        // is in neither until its time comes; yesterday and last month are whole.
+        checkSpan(null, dayStart, now + 1)                                          // no span said: today so far
+        checkSpan(VoiceQuestion.Window.TODAY, dayStart, now + 1)
         checkSpan(VoiceQuestion.Window.YESTERDAY, dayStart - day, dayStart)
-        checkSpan(VoiceQuestion.Window.THIS_MONTH, monthEdge(0), monthEdge(1))
+        checkSpan(VoiceQuestion.Window.THIS_MONTH, monthEdge(0), now + 1)
         checkSpan(VoiceQuestion.Window.LAST_MONTH, monthEdge(-1), monthEdge(0))
         // The hand figures hold unless today is the first or the last day of the month (then a month-edge row falls in today too).
         if (monthEdge(0) < dayStart && monthEdge(1) > dayEnd) {
             val today = ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.TODAY))
             assertEquals("in today by hand: 1,000.10 + 50.05", dec("1000.10", "50.05"), lineNum(today, 1), 0.0001)
-            assertEquals("out today by hand: 300.30 + 60.06", dec("300.30", "60.06"), lineNum(today, 2), 0.0001)
-            assertEquals("net today by hand: 1,050.15 - 360.36", 689.79, num(today.figure), 0.0001)
+            assertEquals("out today so far by hand: 60.06 (the rent dated tonight is not yet)", dec("60.06"), lineNum(today, 2), 0.0001)
+            assertEquals("net today so far by hand: 1,050.15 - 60.06", 990.09, num(today.figure), 0.0001)
         }
 
         // F19: the Cashbook screen's Money in and Money out are the whole table's, the rows dated ahead included.

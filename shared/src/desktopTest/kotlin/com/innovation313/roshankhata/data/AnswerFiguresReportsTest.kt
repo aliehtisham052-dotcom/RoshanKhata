@@ -132,7 +132,7 @@ class AnswerFiguresReportsTest : AnswerFigureBase() {
         assertEquals(report.revenue, num(sales.figure), 0.0001)
         // The profit card is Insights' rule, which reads the same gross here (ReportsAgreeTest holds the pair on a larger book), and its net
         // after the same expenses; the report keeps its net back for the dash.
-        val profit = Profit.thisMonth(s.dao)
+        val profit = Profit.thisMonth(s.dao, now)
         assertEquals(report.grossProfit, profit.grossProfit, 0.0001)
         assertEquals(report.netProfit, profit.netAfterExpenses, 0.0001)
         val card = ask(s.dao, Hudhud.Ask.Period(Hudhud.Measure.PROFIT, VoiceQuestion.Window.THIS_MONTH))
