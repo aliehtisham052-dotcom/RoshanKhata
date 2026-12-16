@@ -240,15 +240,17 @@ object AnswerFacts {
                     openParty = p.id)
             }
             Hudhud.Facet.LIMIT -> {
-                val limit = party?.creditLimit?.takeIf { it > 0.0 }
+                // One rule for "a limit is set" and "over it" (D28, 16 Dec 2026, batch F3): CreditLimit, as the room card and the party list.
+                val limit = CreditLimit.of(party?.creditLimit)
                 if (limit == null) {
                     AnswerCard(Mood.CALM, label = name, lines = listOfNotNull(c.getString(W.hudhud_limit_none), balance), openParty = p.id)
                 } else if (!amounts) {
                     // The limit and how much of it is used would tell the shop's payable (BC-864): only with REPORTS.
                     AnswerCard(Mood.CALM, label = name, lines = listOf(c.getString(W.hudhud_owner_only)), openParty = p.id)
                 } else {
-                    val used = if (p.balance > 0) Format.percent(p.balance / limit * 100.0) + "%" else "0%"
-                    val over = p.balance > limit
+                    // Two decimals, half up, never contradicting at / over (BC-1370: the raw quotient was printed, "36.66833333333333%").
+                    val used = Format.percent(CreditLimit.usedPercent(p.balance, limit) ?: 0.0) + "%"
+                    val over = CreditLimit.isOver(p.balance, limit)
                     AnswerCard(if (over) Mood.CARE else Mood.CALM, label = name, figure = AnswerBook.money(limit),
                         lines = listOfNotNull(c.getString(W.credit_limit), balance, line(c, W.hudhud_l_limit_used, used)),
                         openParty = p.id, money = true)
@@ -1437,14 +1439,15 @@ object AnswerFacts {
             return AnswerCard(Mood.CALM, label = label, figure = AnswerBook.money(abs(p.balance)),
                 lines = listOf(balance, c.getString(W.hudhud_radar_customers)), openParty = p.id, money = true)
         }
-        val limit = dao.getParty(p.id)?.creditLimit?.takeIf { it > Money.halfCoin }
+        val limit = CreditLimit.of(dao.getParty(p.id)?.creditLimit)
         val room = HudhudRanks.room(limit, p.balance)
         val limitLines = if (limit == null) listOf(c.getString(W.hudhud_limit_none), c.getString(W.hudhud_limit_set_offer)) else listOf(
             line(c, W.credit_limit, AnswerBook.money(limit)),
-            if (room != null && room < -Money.halfCoin) c.getString(W.hudhud_limit_over, AnswerBook.money(-room))
+            // Over only past the limit (D28): at it the room is nought and nothing is over, by CreditLimit's one rule.
+            if (room != null && CreditLimit.isOver(p.balance, limit)) c.getString(W.hudhud_limit_over, AnswerBook.money(-room))
             else c.getString(W.hudhud_limit_room, AnswerBook.money(maxOf(room ?: 0.0, 0.0))))
         if (ask.of == Hudhud.LimitAsk.ROOM) {
-            return AnswerCard(if (room != null && room < -Money.halfCoin) Mood.CARE else Mood.CALM, label = label,
+            return AnswerCard(if (CreditLimit.isOver(p.balance, limit)) Mood.CARE else Mood.CALM, label = label,
                 figure = room?.let { AnswerBook.money(maxOf(it, 0.0)) }, lines = limitLines + balance, openParty = p.id, money = true)
         }
         // His habit: the Radar's own reading (only where the owner has it on), his promises, late now, the highest he owed.
@@ -1900,7 +1903,7 @@ object AnswerFacts {
                     else Row(p.id, p.name, if (figures) AnswerBook.money(last.amount) else "", whenOf(c, last.timestamp))
                 }
                 Hudhud.Facet.LIMIT -> {
-                    val limit = dao.getParty(p.id)?.creditLimit?.takeIf { it > 0.0 }
+                    val limit = CreditLimit.of(dao.getParty(p.id)?.creditLimit)
                     if (limit == null) Row(p.id, p.name, "", c.getString(W.hudhud_limit_none))
                     else Row(p.id, p.name, if (figures) AnswerBook.money(limit) else "",
                         if (figures) AnswerBook.money(abs(p.balance)) + " \u00B7 " + AnswerBook.side(c, p.balance) else null)

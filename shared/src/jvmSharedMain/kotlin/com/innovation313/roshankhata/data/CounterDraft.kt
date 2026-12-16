@@ -233,9 +233,11 @@ class CounterDraft {
      * would reach, or null when there is no limit or it is kept.
      */
     fun creditOver(balanceNow: Double?, creditLimit: Double?): Pair<Double, Double>? {
-        if (!hasParty || creditLimit == null || balanceNow == null) return null
+        if (!hasParty || balanceNow == null) return null
+        val limit = CreditLimit.of(creditLimit) ?: return null
         val after = LineMath.round(balanceNow + remaining)
-        return if (after > creditLimit + Money.halfCoin) creditLimit to after else null
+        // Past the limit by more than half a coin: CreditLimit's one rule (D28), the party list's and the cards'.
+        return if (CreditLimit.isOver(after, limit)) limit to after else null
     }
 
     /** The ticket's lines that would sell more than the shelf holds. */

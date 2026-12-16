@@ -5220,4 +5220,5 @@
     <string name="notebook_deleted">নোট মুছে ফেলা হয়েছে।</string>
     <string name="notebook_delete_title">এই নোটটি মুছবেন?</string>
     <string name="notebook_delete_failed">নোটটি মোছা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="at_limit_badge">সীমায় পৌঁছেছে</string>
 </resources>

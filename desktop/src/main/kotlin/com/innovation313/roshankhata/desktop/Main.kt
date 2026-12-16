@@ -1941,7 +1941,9 @@ private fun Book(
                                 twin?.let {
                                     words.text(W.twin_entry_body, Format.money(it.amount), words.text(if (e.isGiven) W.i_gave else W.i_got), Format.dateTime(it.timestamp))
                                 },
-                                if (e.isGiven && !paidNowSale && limit != null && limit > 0 && projected > limit && forParty.balance <= limit)
+                                // Past the limit from at or under it: CreditLimit's one rule (D28), the phone's and the cards'.
+                                if (e.isGiven && !paidNowSale && limit != null && com.innovation313.roshankhata.data.CreditLimit.isOver(projected, limit) &&
+                                    !com.innovation313.roshankhata.data.CreditLimit.isOver(forParty.balance, limit))
                                     words.text(W.limit_warning_message, forParty.name, Format.money(forParty.balance), Format.money(e.amount), Format.money(projected), Format.money(limit))
                                 else null
                             )

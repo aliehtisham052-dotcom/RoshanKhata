@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.data.CreditLimit
 import com.innovation313.roshankhata.data.Money
 import com.innovation313.roshankhata.data.WordIds
 import com.innovation313.roshankhata.screens.balanceSideWord
@@ -142,27 +143,21 @@ class PartyAdapter(
         else holder.tvBalanceLabel.setText(WordIds.string(balanceSideWord(item.balance)))
 
         // The badge only speaks when a limit was actually set and the party
-        // is at or beyond it. Below the line it stays quiet — a warning that
-        // fires all the time stops being a warning.
-        val limit = item.creditLimit
-        if (limit != null && limit > 0 && Money.isPositive(item.balance)) {
-            when {
-                item.balance >= limit -> {
-                    holder.tvLimitWarning.visibility = View.VISIBLE
-                    holder.tvLimitWarning.setText(R.string.over_limit_badge)
-                    holder.tvLimitWarning.setTextColor(
-                        ContextCompat.getColor(ctx, R.color.red_gave_text)
-                    )
-                }
-                item.balance >= limit * 0.9 -> {
-                    holder.tvLimitWarning.visibility = View.VISIBLE
-                    holder.tvLimitWarning.setText(R.string.near_limit_badge)
-                    holder.tvLimitWarning.setTextColor(
-                        ContextCompat.getColor(ctx, R.color.gold_accent)
-                    )
-                }
-                else -> holder.tvLimitWarning.visibility = View.GONE
-            }
+        // is near it, at it or beyond it. Below the line it stays quiet — a
+        // warning that fires all the time stops being a warning. One rule with
+        // the assistant's cards and the counter (D28, 16 Dec 2026, batch F3):
+        // at exactly the limit is "at the limit", not over; over is more than
+        // half a coin beyond it (CreditLimit.state).
+        val badge = if (Money.isPositive(item.balance)) when (CreditLimit.state(item.balance, item.creditLimit)) {
+            CreditLimit.State.OVER -> R.string.over_limit_badge to R.color.red_gave_text
+            CreditLimit.State.AT -> R.string.at_limit_badge to R.color.gold_accent
+            CreditLimit.State.NEAR -> R.string.near_limit_badge to R.color.gold_accent
+            else -> null
+        } else null
+        if (badge != null) {
+            holder.tvLimitWarning.visibility = View.VISIBLE
+            holder.tvLimitWarning.setText(badge.first)
+            holder.tvLimitWarning.setTextColor(ContextCompat.getColor(ctx, badge.second))
         } else {
             holder.tvLimitWarning.visibility = View.GONE
         }

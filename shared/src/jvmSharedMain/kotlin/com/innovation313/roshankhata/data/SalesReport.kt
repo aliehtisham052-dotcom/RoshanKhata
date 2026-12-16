@@ -358,7 +358,8 @@ class SalesReport(
         }
     val byCategory: List<Row> get() = group { it.category ?: "" }
     val byCustomer: List<Row> get() = group { it.customerName ?: "" }
-    val byCashier: List<Row> get() = group { it.createdBy ?: "" }
+    /** Who sold what: each person's sales by [CashierSales.key] (the owner is ""), the counter's tickets and the khata sales alike (BC-1371). */
+    val byCashier: List<Row> get() = group { CashierSales.key(it.createdBy) }
     val byDay: List<Row> get() = group { DateWords.format("yyyy-MM-dd", it.timestamp) }.sortedBy { it.key }
     val byHour: List<Row> get() = group { "%02d".format(Digits.FIGURES, Calendar.getInstance().apply { timeInMillis = it.timestamp }.get(Calendar.HOUR_OF_DAY)) }.sortedBy { it.key }
 
@@ -447,6 +448,15 @@ class SalesReport(
         const val DEAD_DAYS = 90
         /** Up to this many days the chart has a bar a day; past it, a bar a month. */
         const val DAILY_BARS = 62
+
+        /**
+         * Each person's sales over [from, to) as a count and a sum, by the report's own rule (BC-1371, 16 Dec 2026, batch F3): the counter's
+         * finished tickets he rang up ([KhataDao.salesByCashierBetween], at their total) and the khata sales he wrote that no finished ticket stands
+         * for (the rows [compute] reads, [KhataSales.rowsBetween], each sale once at its amount), merged by [CashierSales.merge]. The assistant's
+         * "Sales by cashier" card reads this, so it names the same people with the same sales as [byCashier], and its total is Sales today's.
+         */
+        suspend fun cashierTotals(dao: KhataDao, from: Long, to: Long): List<CashierTotal> =
+            CashierSales.merge(dao.salesByCashierBetween(from, to), KhataSales.rowsBetween(dao, from, to).distinctBy { it.entryId }.map { it.createdBy to it.amount })
 
         suspend fun compute(dao: KhataDao, from: Long, to: Long): SalesReport {
             // The counter's tickets and the khata's own sales (Marhala 3): what Sale Insights counts, line by line.

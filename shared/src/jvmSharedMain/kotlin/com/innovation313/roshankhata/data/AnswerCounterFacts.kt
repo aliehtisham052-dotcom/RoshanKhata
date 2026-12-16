@@ -174,14 +174,17 @@ internal object AnswerCounterFacts {
             open = open, money = true, secrets = secrets)
     }
 
-    /** What each cashier rang up over a span (today when none was said): his bills and their total; a null name is the owner. */
+    /**
+     * What each cashier sold over a span (today when none was said): his sales and their total; a null name is the owner. The Sales report's rule
+     * ([SalesReport.cashierTotals], BC-1371): the counter's tickets AND the khata sales he wrote, so the rows add up to Sales today.
+     */
     suspend fun byCashier(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
         val w = window ?: VoiceQuestion.Window.TODAY
         val title = heading(c, W.hudhud_t_by_cashier, w)
         if (!reports()) return ownerOnly(c, title)
         val (from, to) = Hudhud.span(w, c.now())
         val open = ScreenId.COUNTER_SALE
-        val all = dao.salesByCashierBetween(from, to)
+        val all = SalesReport.cashierTotals(dao, from, to)
         if (all.isEmpty()) return none(c, title, open)
         return AnswerCard(Mood.CALM, label = title, figure = money(all.sumOf { it.total }),
             lines = listOf(line(c, W.hudhud_l_bills, n(all.sumOf { it.tickets }))),

@@ -75,6 +75,7 @@ import com.innovation313.roshankhata.data.LineDraft
 import com.innovation313.roshankhata.data.EntryLines
 import com.innovation313.roshankhata.data.LastRate
 import com.innovation313.roshankhata.data.EntryWithItems
+import com.innovation313.roshankhata.data.CreditLimit
 import com.innovation313.roshankhata.data.Money
 import com.innovation313.roshankhata.data.WordIds
 import com.innovation313.roshankhata.screens.balanceSideWord
@@ -3481,9 +3482,8 @@ class PartyDetailActivity : BaseActivity() {
         val limit = creditLimit
         val projected = currentBalance + (if (entry.isGiven) entry.amount else -entry.amount)
 
-        if (entry.isGiven && limit != null && limit > 0 &&
-            projected > limit && currentBalance <= limit
-        ) {
+        // The entry takes him past the limit from at or under it: CreditLimit's one rule (D28), the party list's and the cards'.
+        if (entry.isGiven && limit != null && CreditLimit.isOver(projected, limit) && !CreditLimit.isOver(currentBalance, limit)) {
             warnOverLimit(entry, items, limit, projected, paidNow)
         } else {
             saveEntry(entry, items, paidNow)

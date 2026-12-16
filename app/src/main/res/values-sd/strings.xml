@@ -5200,4 +5200,5 @@
     <string name="notebook_deleted">نوٽ هٽايو ويو.</string>
     <string name="notebook_delete_title">هي نوٽ هٽايو؟</string>
     <string name="notebook_delete_failed">نوٽ هٽائي نه سگهيو. ٻيهر ڪوشش ڪريو.</string>
+    <string name="at_limit_badge">حد تي</string>
 </resources>

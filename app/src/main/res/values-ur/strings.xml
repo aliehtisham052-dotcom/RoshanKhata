@@ -5172,4 +5172,5 @@
     <string name="notebook_deleted">نوٹ ہٹا دیا گیا۔</string>
     <string name="notebook_delete_title">یہ نوٹ ہٹا دیں؟</string>
     <string name="notebook_delete_failed">نوٹ ہٹایا نہیں جا سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="at_limit_badge">حد پر</string>
 </resources>
