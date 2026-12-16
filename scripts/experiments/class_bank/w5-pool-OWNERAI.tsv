@@ -1,0 +1,220 @@
+ur-Latn	app_about	ye app kis kaam aati hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	ye app dukandar ke liye kaise useful hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	is mein kya kya features hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	business ka hisaab rakhne ke liye ye app kaisi hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	ye software kis purpose ke liye bana hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	app samjha do zara, kya karti hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	is se dukaan ka record manage ho sakta hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	ye app use karne se kya asani hogi?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	is mein customer aur supplier ka record rakh sakte hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	yar ye app asal mein hai kya?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	iska basic kaam batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	app_about	ye khata app kin logon ke liye hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	kya is mein cashbook aur ledger dono milte hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	is app ke main functions kya hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	mujhe samajh nahi aa raha ye app kis liye hai.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	app_about	ye dukaan ka digital khata hai ya kuch aur?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	app ki working explain karo.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	app_about	is software se business manage karne mein kya help milti hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_about	bhai ye app kis kaam ki cheez hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	is mahine mera kitna faida hua?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	mera total	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	aaj kal business se kitni kamai ho rahi hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	november ka munafa check karo.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	is saal ab tak kitna	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	bana?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	meri dukaan ka net faida kitna nikla?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	profit report dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	yar kamai kitni hui?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	pichlay mahine ka munafa kitna tha?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	sales aur kharchay ke baad mera faida kitna bacha?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	abhi tak ka business	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	bata dein.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	mujhe apni earning ka hisaab chahiye.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	is week kitna munafa kamaya?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	kal ka	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	kitna tha?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	mera faida barh raha hai ya kam ho raha hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	total munafa nikal ke batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	bhai is month ki	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	summary do.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	dukaan se asal mein kitna kama raha hun?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	profit	jaldi batao	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	kitna bana.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	profit	mere business ka overall faida check karna hai.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	goods_stock	{ITEM} kitna baqi para hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	{ITEM} ka current stock batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	goods_stock	kitne {ITEM} reh gaye hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	{ITEM} khatam hone wala hai ya abhi mojood hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	stock mein {ITEM} kitna hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	{ITEM} ki remaining quantity dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	goods_stock	abhi godown mein kitna {ITEM} para hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	{ITEM} ke kitne pieces available hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	mujhe {ITEM} ka baki maal bata dein.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	goods_stock	{ITEM} stock kitna reh gaya?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	fatafat {ITEM} ki quantity batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	goods_stock	{ITEM} ka inventory balance kya hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	kitna maal bacha hai {ITEM} ka?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	{ITEM} ki available quantity check karni hai.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	goods_stock	ye {ITEM} abhi kitne dabbe hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	{ITEM} ka closing stock batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	goods_stock	stock mein se {ITEM} kitna nikla aur kitna bacha?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	{ITEM} ki mojooda tadaad kya hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	goods_stock	yar {ITEM} ka bacha hua stock dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	to_get	logon se total kitne paise lene hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	customers par meri kul kitni raqam baqi hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	market mein kitna paisa phansa hua hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	total receivable amount batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	to_get	mujhe sab customers se kitna wasool karna hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	udhar ki total raqam kitni banti hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	kitne paise abhi customers se lene hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	customer side ka total baki dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	to_get	meri partyon se kul kitni recovery pending hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	jaldi batao kitni payment leni baqi hai.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	to_get	saray customers ka mila kar udhar kitna hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	abhi market se kitni amount aani hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	total lena kitna ban raha hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	customers ke zimay meri kitni raqam hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	kitna paisa abhi receive hona baqi hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	khata mein total udhar kitna chal raha hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	recovery ka overall balance bata dein.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	to_get	mere customers se kitne rupay wapas aane hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	to_get	total pending customer payments check karo.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	to_get	bhai sab se mil kar kitna paisa lena hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	sab se zyada kis customer ne dene hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	mera sab se bara udhar kis ke paas hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	top baki daar customer kaun hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	kis party par sab se heavy balance hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	kaun sab se zyada qarzdar hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	jis se sab se zyada recovery leni hai wo kaun hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	highest outstanding kis customer ka hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	batao sab se bara lena kis se hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	top 5 udhar walay customers dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	who_owes_most	kis bande ke zimay meri sab se zyada raqam hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	sab se zyada baki kis ki chal rahi hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	mera number one defaulter kaun hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	customer list mein highest baki wala kaun hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	kis se sab se bari payment leni hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	ranking do, sab se zyada udhar kis par hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	bhai sab se bara khata kis ka hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	highest amount pending kis party ki hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	kaun sa customer sab se zyada paisay rok ke betha hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	who_owes_most	mujhe top baki walon ke naam batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	who_owes_most	sab customers mein sab se zyada dene wala kaun hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	count_customers	mere customers ki list dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	kitne grahak register hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	count_customers	saray customers show karo.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	customer count bata dein.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	meri dukaan ke kul customer kitne hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	count_customers	registered customers ki tadaad kya hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	count_customers	customer list open karo.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	yar mere kitne customer bane hue hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	count_customers	saray grahakon ke naam dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	active customers kitne hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	count_customers	customer record ki puri list chahiye.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	kitni parties customer ke taur par save hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	count_customers	mujhe tamam customers dikha do.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	total grahak count karo.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	customer directory dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	ab tak kitne customers add kiye hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	count_customers	bhai customer list bhejo.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	customers ki tadaad aur list dono batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	count_customers	mere tamam registered customer kon kon hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	aaj app kitni dafa khuli?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	aaj ye app kitni baar open hui?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	app opening count batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	app_opens	aaj kitni martaba app start ki?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	kal app kitni dafa kholi gayi thi?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	is week app kitni baar open hui?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	app opens ka record dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	app_opens	aaj ke total launches kitne hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	maine aaj kitni baar app chalai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	app kitni martaba launch hui hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	monthly app opening count kya hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	ab tak app kitni dafa open ki hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	yar aj app kitni bar khuli?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	app usage mein open count check karo.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	app_opens	pichlay haftay kitni dafa app kholi thi?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	aaj ke app starts gin kar batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	app_opens	total app launch history dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	app_opens	is mahine kitni baar app start hui?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	app_opens	quick batao app aaj kitni dafa open ki.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	app_opens	app open hone ki tadaad kya hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	aaj ki total sales amount batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	sales_today	aj ka sale total kya bana?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	today's sale kitni hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	aaj dukaan ki bikri kitni rahi?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	subah se ab tak kitni sales hui hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	aaj ka sales report dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	sales_today	abhi tak ki aaj ki sale kitni bani?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	yar aj kitne ki sale kar li?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	aaj ka total business sale batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	sales_today	today sale amount check karo.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	sales_today	aaj kitni raqam ka maal sell hua?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	aaj ki bikri ka total nikal do.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	sales_today	closing se pehle aaj ki sales batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	sales_today	aaj ab tak kitne rupay ki sale hui?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	aj ki sale kitni bani bhai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	aaj ka sales figure kya hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	sales_today	total sale today dikha do.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	sales_today	aaj ki tamam sales ka amount batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	sales_today	aaj kitna maal becha total amount mein?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	aaj kitne bill bane hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	today's invoices count batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	invoices_today	aaj kitni invoices generate ki?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	aj ke banay huay bills dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	invoices_today	total kitne invoice aaj create huay?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	aaj ki bill list khol do.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	invoices_today	kitni receipts nahi, invoices banayi hain aaj?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	aaj invoice count kya hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	yar aj kitne parchi bill banay?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	aaj kitne sales bills issue huay?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	today's bill records dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	invoices_today	subah se ab tak kitne bill print kiye?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	aaj banne wali invoices ki tadaad batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	invoices_today	aj ke total bills kitne hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	invoice register mein aaj kitni entries hain?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	aaj ke bills ka count chahiye, amount nahi.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	invoices_today	kitne customer invoices aaj tayar huay?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	aaj kitni billing hui?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	invoices_today	bhai aaj ke invoice gin ke batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	invoices_today	aaj issue kiye gaye bills ki list dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	{NAME} ka hisaab batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	{NAME} ka current balance kya hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	party_balance	{NAME} ke khatay mein kitna baki hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	party_balance	{NAME} ki ledger details dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	{NAME} ka account check karna hai.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	{NAME} se mera kitna lena dena hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	party_balance	{NAME} ka total udhar kitna chal raha hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	party_balance	please {NAME} ka balance show kar dein.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	{NAME} ka pura khata khol do.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	abhi {NAME} ki position kya hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	party_balance	{NAME} ke account ka remaining balance batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	{NAME} ka ledger bhejo zara.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	yar {NAME} ka hisaab check karo.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	{NAME} ke naam par kitni raqam baki hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	party_balance	{NAME} ki account statement dikhao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	{NAME} ka debit credit balance kya bana?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	party_balance	{NAME} ka khata kitne pe hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	party_balance	jaldi {NAME} ka baki batao.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	party_balance	{NAME} ke sath ab tak ka total hisaab kya hai?	synthetic	W5;g=G1;reg=plain;form=q
+ur-Latn	party_balance	mujhe sirf {NAME} ka account balance chahiye.	synthetic	W5;g=G1;reg=plain;form=c
+ur-Latn	entry_got	{NAME} se 500 rupay mile.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} ne 2000 cash diye hain.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} se 1500 receive huay, entry kar do.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} ne purana baki ada kar diya.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} se 3000 ki payment wasool hui.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} ne 5 hazar bhej diye.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} se 700 transfer receive kiye.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	abhi {NAME} se 1000 mile hain, note kar lo.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} se 250 cash milay.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} ke account mein 1200 credit karo, us se mile hain.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} ne 10 hazar udhar mein se jama karwaye.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	payment in: {NAME} se 900 receive huay.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} ne 4000 rupay ada kar diye.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} se pending amount wasool kar li.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} ne 600 bhejay hain, receive entry lagao.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} se 350 ki payment mil gayi.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} ne cash diya tha 800, ab entry karni hai.	synthetic	W5;g=G1;reg=plain;form=s
+ur-Latn	entry_got	{NAME} se 1500 mil gaye bhai, khata update karo.	synthetic	W5;g=G1;reg=plain;form=s
