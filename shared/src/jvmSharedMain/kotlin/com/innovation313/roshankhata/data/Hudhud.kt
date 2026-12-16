@@ -7016,7 +7016,8 @@ object Hudhud {
             VoiceQuestion.SalesDocument.INVOICES -> return Ask.Count(Thing.INVOICES, window)
             else -> {}
         }
-        if (read == null && window != null && VoiceQuestion.salesDocumentMoney(heard)) return Ask.Period(Measure.SALES, window)
+        // The span's sales figure as every sales question has it: today's and this month's figures, a sum over any other span.
+        if (read == null && window != null && VoiceQuestion.salesDocumentMoney(heard)) return figureOver(VoiceQuestion.Kind.SALES_TODAY, window)
         return null
     }
 
