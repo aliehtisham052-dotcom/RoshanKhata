@@ -112,7 +112,9 @@ class HudhudBatchHTest {
         for ((l, s) in listOf("ur-Latn" to "Sultan Nazir 500 de do", "ur-Latn" to "Sultan Nazir ko 500 de do", "ur-Latn" to "Javed Faisal se 300 le lo",
             "ur" to "سلطان نذیر 500 دے دو")) bothWays { mode ->
             val a = read(l, s)
-            assertTrue("$mode [$l] $s -> $a", entries(a).isEmpty())
+            // Withheld, or the man asked (each man a tap): never one of them guessed.
+            val asked = a is Ask.DidYouMean && a.unsure == Hudhud.Unsure.PERSON && entries(a).flatMap { it.ids }.distinct().size >= 2
+            assertTrue("$mode [$l] $s -> $a", entries(a).isEmpty() || asked)
         }
         // BC-1444: a whole name holding a word of the money's way ("mila") gives no side of its own: asked both ways, as "Sultan 500 de do".
         val bibi = book + Hudhud.Name(9L, "Mila Bibi")
