@@ -743,6 +743,18 @@ object VoiceQuestion {
     }
 
     /**
+     * The Khata microphone's "money still to come" (16 Dec 2026, BC-934), read per clause as Hudhud reads it (BC-898): [saysFuture], unless
+     * every clause that carries a figure moves money now and says no future of its own — "Owais ne 700 diye, baqi kal dega" is the 700 paid
+     * today (the rest is his promise), where the whole sentence's "dega" refused it as a promise. "Owais kal 700 dega" and "700 dega, baqi
+     * diye" stay later money.
+     */
+    fun laterMoneyOnly(heard: String): Boolean {
+        if (!saysFuture(heard)) return false
+        val withFigure = moneyClauses(heard).filter { c -> c.any { it.isDigit() } }
+        return withFigure.isEmpty() || withFigure.any { c -> saysFuture(c) || !movesMoney(c) }
+    }
+
+    /**
      * Money that has NOT moved, though the sentence carries an amount (Marhala 1, 25 Nov 2026): never an entry of money that came
      * or went, whoever reads it.
      *
@@ -1050,6 +1062,19 @@ object VoiceQuestion {
             side = s
         }
         return side
+    }
+
+    /**
+     * Whether word [i] of [w] is the "aaya" of a GIVING compound (16 Dec 2026, BC-1420): "दे आया", "de aya", "de ke aaye", "دے کر آئے" — the
+     * helping verb of going to give, never money that came. "आया", "aya", "aaye", "आए", "آئے" are also words of getting ([VoiceEntry]'s
+     * GOT list), so "जावेद को 650 दे आया" and "Javed ko 650 de aya" read "I got 650" (then held, as the compound says "gave"), while "de
+     * aaya" (a spelling not in that list) read right. The fetching compound's "aaya" ("le aaye") stays a word of getting: it says the same.
+     */
+    internal fun gaveAayaAt(w: List<String>, i: Int): Boolean {
+        if (normalise(w[i]) !in AAYA) return false
+        var k = i - 1
+        while (k >= 0 && normalise(w[k]) in GONE_BETWEEN) k--
+        return k >= 0 && normalise(w[k]) in AAYA_GAVE
     }
 
     /** Whether [clause] says an "aaya" compound of giving or fetching at all ([aayaSide]'s words, even two that disagree). */

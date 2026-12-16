@@ -1930,7 +1930,8 @@ class KhataActivity : BaseActivity() {
         val amount = spokenAmount?.takeIf { it > 0.0 } ?: 0.0
         // A promise is no entry (16 Nov 2026, BC-113 on the Khata microphone too): "Ali kal 500 dega" is money he will pay,
         // not money that came, and it opened "I got 500" on today's page. Hudhud reads the same sentence by the same rule.
-        if (com.innovation313.roshankhata.data.VoiceQuestion.saysFuture(heard)) {
+        // Read per clause (BC-934): "Owais ne 700 diye, baqi kal dega" is the 700 paid today; only its rest is the promise.
+        if (com.innovation313.roshankhata.data.VoiceQuestion.laterMoneyOnly(heard)) {
             // The shop's own payment still to make ("Kal Ali ko 500 dunga", "I will pay Ali tomorrow") is not the
             // customer's promise: no promised day to set on his page, only an entry to write when the shop pays (BC-361).
             val shopPays = com.innovation313.roshankhata.data.VoiceQuestion.shopWillPay(heard)

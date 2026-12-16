@@ -17,12 +17,26 @@ internal object HudhudEveryday {
     /** "Not", "never", "no": a negation turns every payment word round (a payment that was not made, or will not be). */
     private val NEGATION = listOf(
         "nahi", "nahin", "nhi", "nai", "never", "not", "no one", "nobody", "don t", "doesn t", "hasn t", "haven t", "didn t", "won t",
-        "نہیں", "نہی", "نا کیا", "لا", "لم", "لن", "هیچوقت", "هرگز", "نمی", "نه", "نہ", "नहीं", "नही", "না", "নি", "tidak", "tak", "bukan",
+        "نہیں", "نہی", "نا کیا", "لا", "لم", "لن", "هیچوقت", "هرگز", "نمی", "نه", "نہ", "नहीं", "नही", "না", "নি", "tidak", "bukan",
         "belum", "gak", "nggak", "enggak", "tdk", "ڪڏهن نه", "ڪڏهن به نه"
     )
 
+    /** Indonesian "tak" (not): also Roman Urdu's "until" ([negated], BC-1421). */
+    private val TAK = listOf("tak")
+
+    /**
+     * Roman Urdu words that never stand in an Indonesian sentence (16 Dec 2026, BC-1421): with one of them "tak" is "until" — "Javed kab tak
+     * paise dega" (by when will he pay), "aaj tak kitne paise aaye", "abhi tak kis ne diye" — never "not". "tak" denied every such sentence:
+     * the man's promised day read as his balance, the money that came in as the unpaid list.
+     */
+    private val UNTIL_SAID = listOf(
+        "kab", "ab", "abhi", "aaj", "kal", "jab", "tab", "parson", "ka", "ki", "ko", "ne", "se", "mein", "hain", "tha", "thi", "the",
+        "paise", "paisay", "dega", "degi", "denge", "dene", "dena", "karega", "karegi", "karenge", "diye", "diya", "liye", "liya", "aaye",
+        "aaya", "kitne", "kitna", "kitni", "kis", "kisne", "kaun", "kon"
+    )
+
     /** True when the sentence denies what it says. */
-    fun negated(joined: String): Boolean = has(joined, NEGATION)
+    fun negated(joined: String): Boolean = has(joined, NEGATION) || (has(joined, TAK) && !has(joined, UNTIL_SAID))
 
     /** Who: the person who gives, in a question. */
     private val WHO = listOf(
@@ -293,8 +307,11 @@ internal object HudhudEveryday {
     )
 
     private val DEAD = listOf(
-        "nahi", "nahin", "kam", "least", "worst", "slow", "dead", "نہیں", "کم", "नहीं", "कम", "না", "كم", "لا", "نمی", "tidak", "tak", "belum"
+        "nahi", "nahin", "kam", "least", "worst", "slow", "dead", "نہیں", "کم", "नहीं", "कम", "না", "كم", "لا", "نمی", "tidak", "belum"
     )
+
+    /** A word of goods that do not sell ([DEAD]), Indonesian "tak" only where it is no Roman Urdu "until" (BC-1421: "abhi tak ..."). */
+    private fun dead(joined: String) = has(joined, DEAD) || (has(joined, TAK) && !has(joined, UNTIL_SAID))
 
     // --------------------------------------------------------------------------------------------------- reading
 
@@ -398,15 +415,15 @@ internal object HudhudEveryday {
 
         // The goods that sell best, said as a shop says it ("kaun sa maal zyada chalta hai", "which item sells best", "barang apa
         // yang lagi laris"): a goods word, a word of selling, a which-word; nothing that denies or asks the slowest.
-        if (has(joined, GOODS) && has(joined, SELLS) && has(joined, WHICH) && !has(joined, DEAD) && !negated) {
+        if (has(joined, GOODS) && has(joined, SELLS) && has(joined, WHICH) && !dead(joined) && !negated) {
             return Hudhud.Ask.TopGoods(window)
         }
         // "Sab se zyada bikne wali cheez": the goods word, the selling and the best said, with no figure asked.
-        if (has(joined, GOODS) && has(joined, SELLS) && has(joined, BEST) && !has(joined, DEAD) && !negated && !money && !has(joined, HOW_MUCH)) {
+        if (has(joined, GOODS) && has(joined, SELLS) && has(joined, BEST) && !dead(joined) && !negated && !money && !has(joined, HOW_MUCH)) {
             return Hudhud.Ask.TopGoods(window)
         }
         // Without a goods word, "what sells best" with the best said ("kya zyada bik raha hai", "الان چه چیزی خوب می‌فروشد").
-        if (has(joined, SELLS) && has(joined, BEST) && has(joined, WHICH) && !has(joined, DEAD) && !negated && !money &&
+        if (has(joined, SELLS) && has(joined, BEST) && has(joined, WHICH) && !dead(joined) && !negated && !money &&
             !has(joined, SALES_FIGURE)
         ) return Hudhud.Ask.TopGoods(window)
         return null

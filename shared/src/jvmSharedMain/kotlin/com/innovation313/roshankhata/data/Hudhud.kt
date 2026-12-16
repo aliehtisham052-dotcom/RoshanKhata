@@ -1520,12 +1520,23 @@ object Hudhud {
         if (maxOf(figures, digitGroups(w)) >= 2 && !sideMarked(clean, n)) return held()
         // "Kamran ko 500 mile" (Kamran GOT 500: the shop gave) and "Kamran aaya aur 500 diye" (he came and gave) carry no side the
         // readers can trust.
+        // (A word of the man's own name is no "got": "Mila Bibi ko 700 diye" is not "… mila", BC-934.)
         if (!back && w.indices.any { i -> w[i] in KO_MARKS && i > 0 && wholeNameWord(w[i - 1], n) } &&
-            w.indices.any { i -> w[i] in GOT_WORDS && w.getOrNull(i + 1) !in CARRIED_MARKS } && w.none { it in FROM_MARKS || it in ME_WORDS })
+            w.indices.any { i -> w[i] in GOT_WORDS && w.getOrNull(i + 1) !in CARRIED_MARKS && !inNameRun(w, i, n) } &&
+            w.none { it in FROM_MARKS || it in ME_WORDS })
             return held()
         if (w.indices.any { i -> w[i] in CAME_WORDS && w.drop(i + 1).any { it in AND_WORDS } } && w.none { it in CARRIED_MARKS || it in DOER_WORDS })
             return held()
         return made
+    }
+
+    /**
+     * Whether word [i] of [w] is a word of one book name said with a neighbouring word of the SAME name (BC-934): "mila" of "Mila Bibi ko 700
+     * diye" is his name, not "got"; a lone "mila" ("Mila Bibi ko 700 mila", "Kamran ko 500 mila") is still the verb.
+     */
+    private fun inNameRun(w: List<String>, i: Int, n: List<Name>): Boolean = n.any { nm ->
+        wholeNameWord(w[i], listOf(nm)) && (w.getOrNull(i + 1)?.let { wholeNameWord(it, listOf(nm)) } == true ||
+            w.getOrNull(i - 1)?.let { wholeNameWord(it, listOf(nm)) } == true)
     }
 
     /** Digit groups that may be money ([safeDraft]): not a count or day ("5 tareekh"), not a phone's start, not part of a date. */
@@ -1698,7 +1709,20 @@ object Hudhud {
         if (entries.map { it.isGiven }.distinct().size != 1 && entries.drop(1).none { it.nameWords.isEmpty() }) return false
         val figs = w.indices.filter { i -> w[i].any { it.isDigit() } && w.getOrNull(i + 1) !in NOT_A_SUM_AFTER }
         if (figs.size < 2) return false
-        return (figs.first() + 1 until figs.last()).none { i -> w[i] in JOINING_WORDS }
+        return (figs.first() + 1 until figs.last()).none { i -> w[i] in JOINING_WORDS || orJoins(w, i) }
+    }
+
+    /**
+     * Roman Urdu's "or" spelling of "aur" (and) between two clauses that each end on their own Urdu verb (16 Dec 2026, BC-934): "Kashif ko
+     * 500 diye or 300 diye" is two payments. Not English's "or" (either): after a figure ("500 or 300 diye") or an English verb ("paid 500 or
+     * paid 300") it stays no joiner, and the sentence is held as before.
+     */
+    private fun orJoins(w: List<String>, i: Int): Boolean {
+        if (w[i] != "or" || i == 0) return false
+        val before = w[i - 1]
+        if (before !in DIRECTION_SET || before in ENGLISH_GIVE_VERBS || before in ENGLISH_TAKE) return false
+        val next = (i + 1 until w.size).firstOrNull { k -> w[k].any { it.isDigit() } } ?: return false
+        return (next + 1 until w.size).any { k -> w[k] in DIRECTION_SET && w[k] !in ENGLISH_GIVE_VERBS && w[k] !in ENGLISH_TAKE }
     }
 
     /** Pauses and take-backs said in more than one word between two figures ([correctedBetween], BC-920, round 5). */
@@ -9674,15 +9698,20 @@ object Hudhud {
      * BC-934 (16 Dec 2026, batch H): a man's whole name holding a word of the money's way ("Mila Bibi ko 700 diye": "mila" is "got")
      * left voice entry with two sides and none read. The side is read again with his whole name taken out ("ko 700 diye": gave), the same
      * figure; only a name of two words or more said whole.
+     * BC-1430 (16 Dec 2026): the name is stood in by one plain word of a man ([NAME_STAND_IN]), never taken out — "Mila Bibi ne 700 diye" read
+     * as "ne 700 diye", a "ne" with no doer before it, which voice entry reads as the shop's own giving: "I gave 700", the wrong side.
      */
     private fun nameMaskedSide(heard: String, names: List<Name>, language: String?, amount: Double?): Boolean? {
         if (amount == null) return null
         val w = words(heard)
         val man = names.map { words(it.name) }.filter { it.size >= 2 }.firstOrNull { nw -> w.windowed(nw.size).any { it == nw } } ?: return null
         val at = w.windowed(man.size).indexOfFirst { it == man }
-        val masked = (w.subList(0, at) + w.subList(at + man.size, w.size)).joinToString(" ")
+        val masked = (w.subList(0, at) + NAME_STAND_IN + w.subList(at + man.size, w.size)).joinToString(" ")
         return VoiceEntry.parse(masked, emptyList(), language).takeIf { it.amount == amount }?.isGiven
     }
+
+    /** "Falan" (so-and-so): a man with no word of money in him, standing in for a name ([nameMaskedSide], BC-1430). */
+    private val NAME_STAND_IN = "falan"
 
     private val TWO_WAY_NOUN_SET: Set<String> by lazy {
         listOf("adaigi", "adaygi", "adayegi", "adaigee", "adaygee", "\u0627\u062F\u0627\u0626\u06CC\u06AF\u06CC", "\u0627\u062F\u0627\u0626\u064A\u06AF\u064A", "\u0905\u0926\u093E\u092F\u0917\u0940",

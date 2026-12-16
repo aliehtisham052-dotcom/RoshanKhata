@@ -13,7 +13,7 @@ object MicProbe {
                 val parsed = VoiceEntry.parse(s, book.map { it.name }, null)
                 val goods = if (parsed.question) null else VoiceEntry.goodsSaid(s)
                 if ((parsed.amount == null || parsed.amount!! <= 0.0) && (goods == null || parsed.isGiven == null)) "NOAMOUNT"
-                else if (VoiceQuestion.saysFuture(s)) "FUTURE"
+                else if (VoiceQuestion.laterMoneyOnly(s)) "FUTURE"
                 else if (VoiceQuestion.moneyNotMoved(s)) "NOTMOVED"
                 else {
                     val met = SpokenParties.met(s, book, VoiceEntry.nameWords(s, book.map { it.name }))

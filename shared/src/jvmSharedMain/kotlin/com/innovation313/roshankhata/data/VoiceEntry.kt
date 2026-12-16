@@ -1699,7 +1699,8 @@ object VoiceEntry {
     private fun findDirection(text: String): Boolean? {
         // "Ke liye", "is liye", "apne liye" is "for", never the verb "liye" (the seventh review, P-3, BC-993): "Kamran ne khad ke liye
         // 500 mange" was drafted as money taken.
-        val words = tokenise(text).let { all -> all.filterIndexed { i, _ -> !VoiceQuestion.forNotTook(all, i) } }
+        // The "aaya" of the shop's giving compound ("दे आया", "de aya", BC-1420) is no word of getting either.
+        val words = tokenise(text).let { all -> all.filterIndexed { i, _ -> !VoiceQuestion.forNotTook(all, i) && !VoiceQuestion.gaveAayaAt(all, i) } }
         // A "ne" that may be "nahi" or "new" ("Kamran nai 500 diye", BC-992): no side is said.
         if (maybeNe(words)) return null
         backSide(words)?.let { return it }
