@@ -41,7 +41,7 @@ object Hudhud {
         object Drawer : Ask()
 
         /** A help page, by the key the screen gave it ([Topic.key]). */
-        data class Help(val key: String) : Ask()
+        data class Help(val key: String) : Ask() { init { if (System.getenv("TRACE") != null) Thread.dumpStack() } } // TRACE-TEMP
 
         /** "Assalam-o-Alaikum": answered with its reply. */
         object Salaam : Ask()
@@ -6268,6 +6268,8 @@ object Hudhud {
      */
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
         if (VoiceQuestion.benefitOf(heard) != null && (ruled == Ask.Unknown || label in MONEY_FIGURE_LABELS)) return true
+        // BC-1354 (D15-20): the benefit of a screen or feature named is that screen's help page, whatever the sense makes of its words.
+        if (ruled is Ask.Help && VoiceQuestion.benefitPageOf(heard) == ruled.key) return true
         if (VoiceQuestion.salesDocumentOf(heard) != null && ruled is Ask.Count && (ruled.thing == Thing.INVOICES || ruled.thing == Thing.TICKETS)) return true
         if (VoiceQuestion.leftNotMoney(heard) != null && label in MONEY_FIGURE_LABELS) return true
         // BC-1348: a list of people, or a help page the rules found, is never a money figure the sense alone gives a sentence with no
@@ -6824,14 +6826,16 @@ object Hudhud {
         // The count of a span ("3" of "pichle 3 mahine") is no amount of money.
         val amount = entry.amount?.takeUnless { it in VoiceQuestion.spanFigures(heard) || orderDo(heard, it) }
         // BC-1350: an order to give with the receiver marked ("Kamran ko 500 de do") or to take from him ("se ... le lo") says the side.
-        val given = sindhiToMe(heard, entry.isGiven) ?: orderSide(heard, names)
+        val ordered = orderSide(heard, names)
+        val given = ordered ?: sindhiToMe(heard, entry.isGiven)
         // Two entries joined by "and": each offered on its own, never one wrong entry made of both. Before the single entry, which
         // needs one way for the whole sentence: "gave" and "got" together left it none, and the sentence was read as a person.
         // A verb in the future ("Ali kal 500 dega", "will pay") is a promise, never money that moved (BC-113): no entry. Nor is a giving
         // denied or a sum still owed ("Ali ne 500 nahi diye", "Ali se 500 lene hain": Marhala 1, BC-321, BC-322) — the rules read on, and
         // a named person is his account, with the balance on its own side.
         // Read per clause (10 Dec 2026, BC-898): only the clauses that carry a figure decide ("500 diye, baqi kal dega" is the 500 paid).
-        val promise = VoiceQuestion.promiseOnly(heard)
+        // An order of nothing but a man, ko/se, a figure and "de dena" / "le lena" ([orderSide]) is the order, not a promise of his.
+        val promise = VoiceQuestion.promiseOnly(heard) && ordered == null
         if (!asking && !promise) twoEntries(heard, names, goods, language)?.let { return it }
         if (!asking && !promise && amount != null && amount > 0.0 && given != null) {
             val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
@@ -7012,9 +7016,12 @@ object Hudhud {
         when (VoiceQuestion.benefitOf(heard)) {
             VoiceQuestion.BenefitOf.APP -> return Ask.About(AboutTopic.APP)
             VoiceQuestion.BenefitOf.ASSISTANT -> return Ask.Abilities
-            // A screen, a feature or a thing: read on by its own words with no profit ("backup rakhne ka faida" is the backup's reader),
-            // and [batchEKept] keeps any money figure of the sense from it.
-            else -> {}
+            // BC-1354 (D15-20): a screen or a feature of the app named is that screen's help page ("cashbook ka kya faida hai"). A thing
+            // that is not the app ("yeh khaad ka kya fayda hai") reads on by its own words with no profit, and [batchEKept] keeps any
+            // money figure of the sense from it.
+            VoiceQuestion.BenefitOf.THING ->
+                VoiceQuestion.benefitPageOf(heard)?.takeIf { k -> topics.any { it.key == k } }?.let { return Ask.Help(it) }
+            null -> {}
         }
         if (named.isNotEmpty()) return null
         if (product.isEmpty()) salesDocumentAsked(heard, null)?.let { return it }
@@ -11389,9 +11396,28 @@ object Hudhud {
         }
         val best = scores.indices.maxByOrNull { scores[it] } ?: return null
         // The least a page must score: one word found on at most two pages, or a word in its title.
-        if (scores[best] < ln(1.0 + n / 2.0)) return null
+        val floor = ln(1.0 + n / 2.0)
+        if (scores[best] < floor) return null
+        // BC-1353 (16 Dec 2026, engine batch G): a sentence that asks no way or place ("kaise", "kahan", "how", "where") gets a page only
+        // for a word of the page's own feature — in its title and found on at most two pages. Words every page's text holds ("jama",
+        // "kitaabein", "total", "customers") found faq_snapshot for "aaj kitni baar paise jama kiye" and faq_restore for "मैंने किताबें दीं";
+        // a day or the speaker himself ("aaj", "kal", "मैंने") in a title written as a question is no feature of the page.
+        // Matched as phrases: WAY_SET's single words hold "di" of "di mana" and "se" of "kahan se".
+        val asksWay = has(said.joinToString(" "), WAY)
+        val asksWhat = said.any { norm(it) in WHAT_IS_SET }
+        if (!asksWay && q.none { w -> hit(w, docs[best].first) && featureWord(w) && (worth.getValue(w) >= floor || asksWhat) }) return null
         return topics[best].key
     }
+
+    /** BC-1353: "what" in the nine languages — "cashbook kya hai" asks what a feature is, so a word of its title is enough ([helpOf]). */
+    private val WHAT_IS_SET: Set<String> by lazy {
+        listOf("kya", "kia", "what", "whats", "کیا", "क्या", "ڇا", "ما", "ماذا", "چیست", "چه", "apa", "apakah", "কী", "কি").map { norm(it) }.toSet()
+    }
+
+    /** BC-1353: a word that can name a page's feature — no day, no "I"/"we", no little or calling word ([helpOf]). */
+    private fun featureWord(w: String): Boolean =
+        VoiceQuestion.windowOf(w) == null && w !in SHOP_SELF && w !in SHOP_SELF_DOERS && w !in QUIET_SET && w !in VOCATIVE_SET &&
+            HudhudMind.C.ME !in HudhudMind.meaningOf(w)
 
     /**
      * Little words of a sentence that name no page (16 Nov 2026, the owner's lists: "ایک", "میں", "اگر", "بعد", "جائے" found the heir's-key

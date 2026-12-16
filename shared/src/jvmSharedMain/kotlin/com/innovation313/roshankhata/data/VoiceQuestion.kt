@@ -38,6 +38,8 @@ object VoiceQuestion {
         "سود", "मुनाफ़ा", "मुनाफा", "लाभ", "লাভ", "মুনাফা",
         // 12 Nov 2026 (Hudhud): "is mahine kitna faida hua", as most owners say it.
         "faida", "fayda", "faaida", "فائدہ", "फायदा",
+        // 16 Dec 2026 (BC-1354): Sindhi's "فائدو" (and its plural and oblique), as "faida".
+        "فائدو", "فائدا", "فائدي",
         // 16 Nov 2026 (audit T32): the oblique of munafa, as "is mahine ke munafe ka farq" says it.
         "munafe", "munafay", "munafey", "मुनाफे")
     private val EXPIRING = listOf("expire", "expiry", "mudat", "kedaluwarsa", "kadaluarsa", "ایکسپائر", "میعاد", "مدت",
@@ -1741,17 +1743,52 @@ object VoiceQuestion {
         val near = nearestFirst.firstOrNull() ?: return null
         if (near in SHOP_OWNERS || spanWordsIn(near).isNotEmpty()) return null
         // "Roshan Khata app ka", "is application ka": the app said within the owner's last two words.
-        if (nearestFirst.take(2).any { it in APP_WORDS } || (near in KHATA_WORD && nearestFirst.getOrNull(1) in ROSHAN_WORD)) return BenefitOf.APP
+        // Sindhi's "اپ" is the app (and reads as "آپ", you), but "بيڪ اپ" is the backup, a feature (BC-1354).
+        if (near in APP_WORDS && nearestFirst.getOrNull(1) in BACK_WORDS) return BenefitOf.THING
+        val app = nearestFirst.take(2).indices.any { i -> nearestFirst[i] in APP_WORDS && nearestFirst.getOrNull(i + 1) !in BACK_WORDS }
+        if (app || (near in KHATA_WORD && nearestFirst.getOrNull(1) in ROSHAN_WORD)) return BenefitOf.APP
         if (near in YOU_OWNERS) return BenefitOf.ASSISTANT
         return BenefitOf.THING
     }
 
     private val BENEFIT = listOf("faida", "fayda", "faaida", "faidah", "faydah", "faaidah", "faide", "fayde", "faaide", "faiday", "faidey",
-        "fayday", "فائدہ", "فائدے", "फायदा", "फायदे")
+        "fayday", "فائدہ", "فائدے", "फायदा", "फायदे", "فائدو", "فائدا", "فائدي")
     private val BENEFIT_KEYS: Set<String> by lazy { BENEFIT.map { normalise(it) }.toSet() }
 
     /** Whether [w] (a word as Hudhud splits it) is a benefit word (BC-1341). */
     internal fun isBenefitWord(w: String): Boolean = normalise(w) in BENEFIT_KEYS
+
+    /**
+     * BC-1354 (16 Dec 2026, engine batch G, D15-20): the benefit of a screen or a feature of the app is that screen's help page — "cashbook ka
+     * kya faida hai", "is report ka kya faida hai", "backup rakhne ka faida kya hai", "ڪيش بڪ جو ڪهڙو فائدو آهي". The page's key, or null
+     * when the benefit is not a THING's ([benefitOf]) or no word of a feature is said ("yeh khaad ka kya fayda hai": no page, no figure).
+     * The first feature word of the table found in the sentence decides; the owner confirms the answers (D15-20).
+     */
+    fun benefitPageOf(heard: String): String? {
+        if (benefitOf(heard) != BenefitOf.THING) return null
+        val t = normalise(heard)
+        return FEATURE_PAGES.firstOrNull { (words, _) -> saysAny(t, words) }?.second
+    }
+
+    private val FEATURE_PAGES: List<Pair<List<String>, String>> = listOf(
+        listOf("cashbook", "cash book", "کیش بک", "کیشبک", "कैशबुक", "कैश बुक", "ڪيش بڪ", "ڪيشبڪ") to "intro_cashbook",
+        listOf("backup", "back up", "بیک اپ", "بیکاپ", "बैकअप", "बैक अप", "بيڪ اپ", "بيڪاپ") to "intro_backup",
+        listOf("report", "reports", "riport", "رپورٹ", "رپورٹس", "रिपोर्ट", "ريپورٽ", "رپورٽ") to "screen_sales_report",
+        listOf("counter", "pos", "کاؤنٹر", "काउंटर", "ڪائونٽر") to "intro_counter",
+        listOf("invoice", "invoices", "انوائس", "इनवॉइस", "انوائيس") to "intro_documents",
+        listOf("cheque", "cheques", "check book", "چیک", "चेक", "چيڪ") to "intro_cheques",
+        listOf("qist", "aqsaat", "installment", "installments", "قسط", "اقساط", "किस्त", "قسطون") to "intro_plans",
+        listOf("follow up", "followup", "reminder", "reminders", "یاد دہانی", "फॉलो अप", "रिमाइंडर") to "intro_followup",
+        listOf("calculator", "کیلکولیٹر", "कैलकुलेटर", "ڪيلڪيوليٽر") to "screen_calc",
+        listOf("zakat", "zakaat", "زکوۃ", "زکوٰۃ", "ज़कात", "जकात", "زڪوات") to "screen_zakat",
+        listOf("poster", "posters", "پوسٹر", "पोस्टर", "پوسٽر") to "screen_posters",
+        listOf("insights", "insight") to "screen_insights",
+        listOf("cash flow", "cashflow", "کیش فلو", "कैश फ्लो") to "screen_cashflow",
+        listOf("expiry", "ایکسپائری", "एक्सपायरी") to "intro_expiry",
+        listOf("staff", "عملہ", "اسٹاف", "स्टाफ", "اسٽاف") to "intro_staff",
+        listOf("app lock", "lock", "لاک", "लॉक") to "faq_lock",
+        listOf("recycle bin", "bin", "ری سائیکل") to "screen_bin",
+    )
 
     /** The shop's money asked beside a benefit word: how much, made or got, a total (BC-1341). */
     private val BENEFIT_MONEY_FRAME = listOf("kitna", "kitni", "kitne", "kitnay", "ktna", "how much", "کتنا", "کتنی", "کتنے", "कितना", "कितनी",
@@ -1759,11 +1796,13 @@ object VoiceQuestion {
         "ملی", "ملے", "मिला", "मिली", "मिले", "kamaya", "kamai", "کمایا", "कमाया", "total", "kul", "ٹوٹل", "کل", "टोटल", "कुल",
         // More or less, and which: "kis cheez par faida zyada hai" ranks the goods by profit.
         "zyada", "ziada", "zyaada", "jyada", "kam", "more", "most", "less", "least", "kis", "kaunsi", "konsi", "kaunsa", "which", "زیادہ", "کم",
-        "کس", "कौनसी", "ज्यादा", "कम", "किस", "बेशी")
+        "کس", "कौनसी", "ज्यादा", "कम", "किस", "बेशी",
+        // Sindhi (BC-1354): how much, made or got, more, which.
+        "ڪيترو", "ڪيترا", "ڪيتري", "ٿيو", "مليو", "ڪمايو", "وڌيڪ", "گهٽ", "ڪهڙي", "ڪهڙين")
 
     /** Little words between the owner and the benefit word ("is app ka KYA faida hai"). */
     private val BENEFIT_SKIP: Set<String> by lazy { listOf("kya", "kia", "kiya", "koi", "asal", "asli",
-        "کیا", "کوئی", "اصل", "क्या", "कोई", "असल", "असली", "چه", "چی").map { normalise(it) }.toSet() }
+        "کیا", "کوئی", "اصل", "क्या", "कोई", "असल", "असली", "چه", "چی", "ڪهڙو", "ڪهڙا", "ڪو", "ڪا").map { normalise(it) }.toSet() }
     private val OF_SKIP: Set<String> by lazy { setOf("the", "this", "that", "a", "an", "your", "my") }
     private val FA_THIS: Set<String> by lazy { listOf("این", "آن", "اين").map { normalise(it) }.toSet() }
     private val FA_HAS: Set<String> by lazy { listOf("دارد", "داره", "دارند").map { normalise(it) }.toSet() }
@@ -1782,9 +1821,10 @@ object VoiceQuestion {
         "maal", "mal", "saude", "sauda", "kaam", "dhanda", "dhandha",
         "میرا", "میری", "میرے", "ہمارا", "ہماری", "ہمارے", "اپنا", "اپنی", "اپنے", "دکان", "دوکان", "کاروبار", "بزنس", "سیل", "مال", "سودے", "دھندا",
         "मेरा", "मेरी", "मेरे", "हमारा", "हमारी", "हमारे", "अपना", "अपनी", "अपने", "दुकान", "कारोबार", "बिजनेस", "बिज़नेस", "सेल", "माल",
-        "धंधा", "धंधे").map { normalise(it) }.toSet() }
+        "धंधा", "धंधे", "منهنجو", "منهنجي", "منهنجا", "اسان", "اسانجو", "دڪان", "ڪاروبار", "وڪرو").map { normalise(it) }.toSet() }
     private val APP_WORDS: Set<String> by lazy { listOf("app", "apps", "application", "aplikasi", "apk", "software", "roshankhata", "ایپ",
         "ایپلیکیشن", "اپلیکیشن", "ऐप", "एप", "ऐप्प", "एप्प", "एप्लिकेशन", "ऐप्लिकेशन", "एप्लीकेशन", "অ্যাপ", "برنامه", "اپلیکیشن", "اپ", "نرم‌افزار", "تطبيق").map { normalise(it) }.toSet() }
+    private val BACK_WORDS: Set<String> by lazy { listOf("back", "بيڪ", "بیک", "بک", "बैक").map { normalise(it) }.toSet() }
     private val KHATA_WORD: Set<String> by lazy { listOf("khata", "khaata", "کھاتہ", "کھاتا", "खाता").map { normalise(it) }.toSet() }
     private val ROSHAN_WORD: Set<String> by lazy { listOf("roshan", "روشن", "रोशन").map { normalise(it) }.toSet() }
     /** The assistant named as the owner: "aap ka", "tum se", "Hudhud ka". */
