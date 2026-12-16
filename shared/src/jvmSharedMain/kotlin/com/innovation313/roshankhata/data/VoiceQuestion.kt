@@ -1756,7 +1756,10 @@ object VoiceQuestion {
     /** The shop's money asked beside a benefit word: how much, made or got, a total (BC-1341). */
     private val BENEFIT_MONEY_FRAME = listOf("kitna", "kitni", "kitne", "kitnay", "ktna", "how much", "کتنا", "کتنی", "کتنے", "कितना", "कितनी",
         "कितने", "hua", "hui", "hue", "huwa", "hoa", "howa", "huya", "ہوا", "ہوئی", "ہوئے", "हुआ", "हुई", "हुए", "mila", "mili", "mile", "ملا",
-        "ملی", "ملے", "मिला", "मिली", "मिले", "kamaya", "kamai", "کمایا", "कमाया", "total", "kul", "ٹوٹل", "کل", "टोटल", "कुल")
+        "ملی", "ملے", "मिला", "मिली", "मिले", "kamaya", "kamai", "کمایا", "कमाया", "total", "kul", "ٹوٹل", "کل", "टोटल", "कुल",
+        // More or less, and which: "kis cheez par faida zyada hai" ranks the goods by profit.
+        "zyada", "ziada", "zyaada", "jyada", "kam", "more", "most", "less", "least", "kis", "kaunsi", "konsi", "kaunsa", "which", "زیادہ", "کم",
+        "کس", "कौनसी", "ज्यादा", "कम", "किस", "बेशी")
 
     /** Little words between the owner and the benefit word ("is app ka KYA faida hai"). */
     private val BENEFIT_SKIP: Set<String> by lazy { listOf("kya", "kia", "kiya", "koi", "asal", "asli",
