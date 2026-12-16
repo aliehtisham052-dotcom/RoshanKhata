@@ -1071,10 +1071,16 @@ object VoiceQuestion {
      * aaya" (a spelling not in that list) read right. The fetching compound's "aaya" ("le aaye") stays a word of getting: it says the same.
      */
     internal fun gaveAayaAt(w: List<String>, i: Int): Boolean {
-        if (normalise(w[i]) !in AAYA) return false
+        // BC-1431 (16 Dec 2026): only the singular "aaya"/"aayi" is the shop's own act. The plural or respectful "aaye" ("Kamran ko 500 de
+        // aaye") may be "they went and gave", so it stays a word of getting, the sides disagree, and nothing is drafted (BC-1002).
+        if (normalise(w[i]) !in AAYA_ONE) return false
         var k = i - 1
         while (k >= 0 && normalise(w[k]) in GONE_BETWEEN) k--
         return k >= 0 && normalise(w[k]) in AAYA_GAVE
+    }
+
+    private val AAYA_ONE: Set<String> by lazy {
+        listOf("aaya", "aya", "ayaa", "aaiya", "aayi", "ayi", "aai", "آیا", "آئی", "आया", "आई", "आयी").map { normalise(it) }.toSet()
     }
 
     /** Whether [clause] says an "aaya" compound of giving or fetching at all ([aayaSide]'s words, even two that disagree). */

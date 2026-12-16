@@ -97,7 +97,7 @@ class HudhudRemainingShapesTest {
         "bank se 500 nikal ke Kamran ko de aaya",
         // A man bare before the compound may be its subject ("he went and gave", or the shop to him): no draft.
         "Kamran 500 de aaya", "Kamran 500 le aaya",
-        "کامران کے گھر 500 دے آیا", "कामरान के घर 500 दे आया", "रफ़ीक़ के घर 700 दे आया", "रफ़ीक़ को 700 दे आया"
+        "کامران کے گھر 500 دے آیا", "कामरान के घर 500 दे आया", "रफ़ीक़ के घर 700 दे आया"
     )
 
     @Test fun `an aaya compound never drafts the other side`() = nothing(aayaWrong)
@@ -108,7 +108,9 @@ class HudhudRemainingShapesTest {
         "Kamran ko 500 de aaya" to gave(500.0, 1), "main Kamran ko 500 de aaya" to gave(500.0, 1), "Kamran ko 500 de ke aaya" to gave(500.0, 1),
         "Kamran ko 500 dekar aaya" to gave(500.0, 1), "Kamran ko 500 de aaya hun" to gave(500.0, 1), "Kamran se 500 le aaya" to got(500.0, 1),
         "Kamran ke ghar se 500 le aaya" to got(500.0, 1), "main Kamran se 500 le aaya" to got(500.0, 1), "Rafiq ke ghar gaya 700 le aaya" to got(700.0, 3),
-        "رفیق کو 700 دے آیا" to gave(700.0, 3)
+        "رفیق کو 700 دے آیا" to gave(700.0, 3),
+        // BC-1420 (16 Dec 2026): the Hindi says what the Urdu says.
+        "रफ़ीक़ को 700 दे आया" to gave(700.0, 3)
     ))
 
     // BC-1003: the microphone's side with no figure (goods with no price) is checked against Hudhud's reading.

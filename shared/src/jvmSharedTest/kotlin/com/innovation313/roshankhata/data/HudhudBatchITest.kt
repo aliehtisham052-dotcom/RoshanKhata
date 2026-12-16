@@ -49,7 +49,7 @@ class HudhudBatchITest {
     @Test fun `the shop's went-and-gave compound is given in every spelling`() {
         val cases = listOf(
             Triple("hi", "जावेद को 650 दे आया", 1L), Triple("hi", "सुल्तान को 400 दे आया", 2L), Triple("hi", "जावेद को 650 दे कर आया", 1L),
-            Triple("ur-Latn", "Javed ko 650 de aya", 1L), Triple("ur-Latn", "Sultan ko 400 de ke aaye", 2L), Triple("ur", "جاوید کو 650 دے آئے", 1L)
+            Triple("ur-Latn", "Javed ko 650 de aya", 1L), Triple("ur-Latn", "Sultan ko 400 de ke aaya", 2L), Triple("ur", "جاوید کو 650 دے آیا", 1L)
         )
         bothWays { how -> for ((lang, s, id) in cases) { val a = read(lang, s); assertTrue("$how: '$s' read as $a", entry(a, if (id == 1L) 650.0 else 400.0, true, id)) } }
     }
@@ -61,10 +61,11 @@ class HudhudBatchITest {
         assertEquals(false, VoiceEntry.parse("Javed se 650 aaye", emptyList(), null).isGiven)
         assertTrue(VoiceQuestion.gaveAayaAt(listOf("de", "kar", "aaya"), 2))
         assertFalse(VoiceQuestion.gaveAayaAt(listOf("le", "aaya"), 1))
+        assertFalse("BC-1431: the plural may be someone else's act", VoiceQuestion.gaveAayaAt(listOf("de", "aaye"), 1))
     }
 
     @Test fun `a man said bare before the giving compound drafts nothing`() {
-        bothWays { how -> for (s in listOf("Javed 650 de aaye", "Javed ne 650 de aaye")) {
+        bothWays { how -> for (s in listOf("Javed 650 de aaye", "Javed ne 650 de aaye", "Sultan ko 400 de ke aaye", "Javed ko 650 de aaye")) {
             val a = read("ur-Latn", s); assertTrue("$how: '$s' read as $a", a !is Ask.Entry && a !is Ask.Entries)
         } }
     }

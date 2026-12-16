@@ -109,14 +109,14 @@ internal object HudhudMind {
         C.PHONE to listOf(
             "phone", "fone", "number", "nambar", "numbar", "nmbr", "mobile", "mobail", "contact", "rabta", "raabta",
             "فون", "نمبر", "موبائل", "رابطہ", "फोन", "नंबर", "नम्बर", "मोबाइल", "ফোন", "নম্বর", "নাম্বার", "মোবাইল",
-            "هاتف", "الهاتف", "جوال", "تلفن", "شماره", "شمارش", "موبایل", "telepon", "nomor", "nomornya", "ponsel"
+            "هاتف", "الهاتف", "جوال", "تلفن", "شماره", "موبایل", "telepon", "nomor", "nomornya", "ponsel"
         ),
         C.ADDRESS to listOf(
             "address", "adress", "ka pata", "ki pata", "ke pata", "کا پتہ", "کا پتا", "ایڈریس", "का पता", "एड्रेस", "ঠিকানা",
             "عنوان", "العنوان", "آدرس", "پتو", "alamat", "rehta", "rehte", "rehti", "رہتا", "रहता"
         ),
         C.VILLAGE to listOf(
-            "gaon", "gaun", "gaoon", "village", "goth", "گاؤں", "گاؤ", "गाँव", "गांव", "গ্রাম", "قرية", "القرية", "روستا", "روستاست",
+            "gaon", "gaun", "gaoon", "village", "goth", "گاؤں", "گاؤ", "गाँव", "गांव", "গ্রাম", "قرية", "القرية", "روستا",
             "ڳوٺ", "desa", "kampung"
         ),
         C.FATHER to listOf(
@@ -124,7 +124,7 @@ internal object HudhudMind {
             "वालिद", "बाप", "বাবা", "পিতা", "أب", "الأب", "الاب", "پدر", "پيءُ", "ayah", "bapak"
         ),
         C.LIMIT to listOf(
-            "limit", "hadd", "حد", "لمٹ", "सीमा", "लिमिट", "সীমা", "লিমিট", "سقف", "لیمیت", "batas"
+            "limit", "hadd", "حد", "لمٹ", "सीमा", "लिमिट", "সীমা", "লিমিট", "سقف", "batas"
         ),
         // Credit ("udhaar ki hadd", "ادھار قیمت"): beside a limit or a price; alone it stays the figure it always was.
         C.CREDIT to listOf(
@@ -181,11 +181,11 @@ internal object HudhudMind {
         ),
         C.STOCK to listOf(
             "stock", "stok", "maujood", "mojood", "majood", "available", "inventory", "اسٹاک", "سٹاک", "موجود", "स्टॉक",
-            "मौजूद", "স্টক", "মজুদ", "مخزون", "المخزون", "موجودی", "انبار", "اسٽاڪ", "گودام", "persediaan"
+            "मौजूद", "স্টক", "মজুদ", "مخزون", "المخزون", "موجودی", "انبار", "اسٽاڪ", "persediaan"
         ),
         C.LEFT to listOf(
             "bacha", "bachi", "bache", "remaining", "left", "بچا", "بچی", "بچے", "बचा", "बची", "बचे", "অবশিষ্ট", "تبقى",
-            "متبقي", "فاضل منه", "sisa", "tersisa"
+            "متبقي", "sisa", "tersisa"
         ),
         C.COST to listOf(
             "cost", "khareed", "kharid", "purchase", "lagat", "laagat", "خرید", "لاگت", "खरीद", "लागत", "কেনা", "কেনার",
@@ -193,7 +193,7 @@ internal object HudhudMind {
         ),
         C.CHEAP to listOf(
             "sasta", "sasti", "saste", "sastaa", "cheap", "cheaper", "cheapest", "lowest", "سستا", "سستی", "سستے", "सस्ता",
-            "सस्ती", "सस्ते", "সস্তা", "رخيص", "أرخص", "ارخص", "ارزان", "ارزانتر", "سستو", "murah", "termurah", "harga terbaik"
+            "सस्ती", "सस्ते", "সস্তা", "رخيص", "أرخص", "ارخص", "ارزان", "ارزانتر", "سستو", "murah", "termurah"
         ),
         C.DEAR to listOf(
             "mehnga", "mehenga", "mahenga", "mahanga", "mehngi", "mehange", "mehnge", "expensive", "costly", "dearest",
@@ -204,7 +204,7 @@ internal object HudhudMind {
             "supplier", "suplier", "supplyer", "suppliers", "vendor", "dealer", "company", "kampani", "distributor",
             "سپلائر", "کمپنی", "ڈیلر", "सप्लायर", "कंपनी", "डीलर", "সাপ্লায়ার", "সরবরাহকারী", "সরবরাহকারীর", "কোম্পানি",
             "مورد", "المورد", "الموردين", "موردين", "شركة", "تامین کننده", "تأمین کننده", "شرکت", "ڪمپني", "pemasok",
-            "سپلائرز", "سپلائرن", "सप्लायरों", "সাপ্লাই দেয়", "تأمین کنندگان", "تامین کنندگان", "الموردون"
+            "سپلائرز", "سپلائرن", "सप्लायरों", "تأمین کنندگان", "تامین کنندگان", "الموردون"
         ),
         C.CUSTOMER to listOf(
             "customer", "customers", "gahak", "gaahak", "grahak", "client", "clients", "khareedar", "گاہک", "گاہکوں",
