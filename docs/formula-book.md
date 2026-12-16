@@ -191,7 +191,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 ### F19 Cashbook in / out (net)
 - Function: `data/KhataDao.kt::observeCashIncome; data/KhataDao.kt::observeCashExpense` (the screens); `cashbookTotalBetween` is the same sum over a window, `(from,to]`
 - Reads: cashbook(isIncome,amount,isDeleted)
-- Window: all time (the whole cashbook)
+- Window: the whole cashbook up to now, [0, now + 1) (`data/CashTotals.kt::CashTotals.soFar`, read again on a change and once a minute by `CashTotals.observe`; D15-25, BC-1414 fixed 16 Dec 2026: it added the rows dated ahead too); the assistant's whole-book card reads the same span
 - Left out: binned rows only: every way of paying and every category, a walk-in's refund (category Return) included as money out
 - Rounding: none
 - Gate: none (own screen)
@@ -773,7 +773,7 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 ### F77 Cashbook over a span (Hudhud): money in, money out, net
 - Function: `data/KhataDao.kt::cashbookRowsBetween`, `data/AnswerFacts.kt::cashbook`, `data/DaySpans.kt::cashbookTotalOver`, `data/KhataDao.kt::cashIncomeOnce`, `data/KhataDao.kt::cashExpenseOnce`
 - Reads: cashbook(amount,isIncome,category,note,timestamp,createdBy,paymentRef,isDeleted)
-- Window: [from,to) on timestamp; today when no span is said; a day, a week or a month with its rows; six months, a year or the whole book as the three sums only, no rows (D15-06, 15 Dec 2026: [from,to) sums of F26; the whole book is F19's own sums, rows dated ahead included, BC-1414 open); a running span ends at now [first, now + 1) (today, this week, this month, six months, this year: D15-19, D15-25, BC-1360/1361/1410)
+- Window: [from,to) on timestamp; today when no span is said; a day, a week or a month with its rows; six months, a year or the whole book as the three sums only, no rows (D15-06, 15 Dec 2026: [from,to) sums of F26; the whole book is F19's own sums up to now, CashTotals, BC-1414 fixed 16 Dec 2026); a running span ends at now [first, now + 1) (today, this week, this month, six months, this year: D15-19, D15-25, BC-1360/1361/1410)
 - Left out: binned rows only: every way of paying and every category, the counter's own Sale and Return rows included; the picture (WITHHELD)
 - Rounding: none; plain sums, net = in - out
 - Gate: REPORTS
