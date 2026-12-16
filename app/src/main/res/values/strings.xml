@@ -5621,4 +5621,5 @@
     <string name="hudhud_kn_k809_ex">A 1-litre and a 5-litre bottle of the same oil have two different numbers; scanning the 5-litre bottle charges its own price of 2,400, not the litre\'s.</string>
     <string name="hudhud_kn_k809_exc">Loose goods and the shop\'s own packs have no GS1 number: give them your own code.</string>
     <string name="amount_no_minus">Write the amount without a minus: 500, not −500.</string>
+    <string name="zakat_debts_scholar_note">Which debts may be subtracted (for example, only those due now) is a question for a qualified Hanafi scholar; the figure here subtracts everything you owe.</string>
 </resources>

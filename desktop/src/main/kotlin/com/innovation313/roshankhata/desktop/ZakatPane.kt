@@ -103,6 +103,8 @@ fun ZakatPane(dao: KhataDao) {
                 Text(word(W.qarze_hasna_given, Format.money(inputs.qarzeHasnaGiven)), color = c.ink, fontSize = 14.sp)
                 Text(word(W.doubtful_receivables, Format.money(inputs.doubtfulReceivables)), color = c.ink, fontSize = 14.sp)
                 Text(word(W.you_owe_others, Format.money(inputs.payables)), color = c.ink, fontSize = 14.sp)
+                // BC-1390 (mitigated 16 Dec 2026): which debts come off is for a qualified Hanafi scholar; the figure takes all.
+                Text(word(W.zakat_debts_scholar_note), color = c.textMuted, fontSize = 12.sp)
                 Row(Modifier.clip(Look.ctl).press(Look.ctl) { doubtful = !doubtful }, verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = doubtful, onCheckedChange = { doubtful = it })
                     Text(word(W.include_doubtful), Modifier.padding(end = 8.dp), color = c.ink, fontSize = 14.sp)

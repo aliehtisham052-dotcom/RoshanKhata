@@ -5379,4 +5379,5 @@
     <string name="hudhud_kn_k809_ex">Botol minyak 1 liter dan 5 liter dari merek yang sama punya dua nomor berbeda; memindai botol 5 liter menagih harganya sendiri 2.400. bukan harga satu liter.</string>
     <string name="hudhud_kn_k809_exc">Barang curah dan kemasan buatan toko sendiri tidak punya nomor GS1: beri kode Anda sendiri.</string>
     <string name="amount_no_minus">Tulis jumlahnya tanpa tanda minus: 500, bukan −500.</string>
+    <string name="zakat_debts_scholar_note">Utang mana yang boleh dikurangkan (misalnya hanya yang sudah jatuh tempo) adalah pertanyaan untuk ulama Hanafi yang berwenang; angka ini mengurangkan semua utang Anda.</string>
 </resources>

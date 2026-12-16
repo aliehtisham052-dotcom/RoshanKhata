@@ -5406,4 +5406,5 @@
     <string name="hudhud_kn_k809_ex">Ek hi tel ki 1 litre aur 5 litre ki botal ke do alag number hain; 5 litre ki botal scan karne par us ki apni qeemat 2,400 lagti hai, litre wali ki nahi.</string>
     <string name="hudhud_kn_k809_exc">Khula maal aur dukaan ke apne pack par GS1 number nahi hota: unhein apna code dein.</string>
     <string name="amount_no_minus">Raqam minus ke baghair likhein: 500, −500 nahi.</string>
+    <string name="zakat_debts_scholar_note">Kaun se qarz minha ho sakte hain (maslan sirf woh jo ab wajib-ul-ada hain), ye kisi mustanad Hanafi alim se poochein; yahan ki raqam aap ka saara dena minha karti hai.</string>
 </resources>

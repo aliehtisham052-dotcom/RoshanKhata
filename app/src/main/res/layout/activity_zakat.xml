@@ -313,6 +313,17 @@
                 android:textColor="@color/red_gave_text"
                 android:textSize="14sp" />
 
+            <!-- BC-1390 (mitigated 16 Dec 2026): which debts come off is for a qualified Hanafi scholar; the figure takes all. -->
+            <TextView
+                android:textAlignment="viewStart"
+                android:id="@+id/tvPayablesScholarNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/zakat_debts_scholar_note"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp" />
+
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/cbIncludeDoubtful"
                 android:layout_width="match_parent"
