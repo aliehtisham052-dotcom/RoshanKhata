@@ -1289,8 +1289,8 @@ object Hudhud {
     private fun daysAhead(clean: String, made: Ask, topics: List<Topic>): Ask {
         val inner = ((made as? Ask.Guessed)?.ask ?: made).let { (it as? Ask.Now)?.ask ?: it }
         val j = words(clean).joinToString(" ")
-        // BC-1397: money still to come over the days ahead read as the drawer or money in ("in 10 dinon mein kitne paise aane hain") too.
-        val toCome = (inner == Ask.Drawer || inner is Ask.Collected) && has(j, TO_COME)
+        // BC-1397: money still to come over the days ahead read as the drawer ("in 10 dinon mein kitne paise aane hain") too.
+        val toCome = inner == Ask.Drawer && has(j, TO_COME)
         if (inner != Ask.Figure(VoiceQuestion.Kind.TO_GET) && inner != Ask.Figure(VoiceQuestion.Kind.TO_GIVE) && !toCome) return made
         if (!NEXT_DAYS.containsMatchIn(j) && !has(j, AHEAD)) return made
         return if (topics.any { it.key == "screen_cashflow" }) Ask.Help("screen_cashflow") else made
@@ -6343,19 +6343,19 @@ object Hudhud {
      * - a man of the book asked for his balance or account, even said to Hudhud ("کیا تم بہار کا بیلنس بتا سکتے ہو"): never his abilities;
      * - a fact of the shop asked in two or three words ("nahi, bank");
      * - a product with an order to end it ("Cement ka khata khatam karo"): never its stock;
-     * - the app's page only with a word of the app ("ye paisa kis liye hai" is no question of the app).
+     * - the app's page only with a word of the app where money is said ("ye paisa kis liye hai" is no question of the app).
      */
     private fun batchHKept(heard: String, ruled: Ask, label: String, names: List<Name>, topics: List<Topic>): Boolean {
         val said = words(heard)
-        if (ruled is Ask.Help && label !in MONEY_FIGURE_LABELS && label != "expiring" && strongPage(said, topics, ruled.key)) return true
+        if (ruled is Ask.Help && label in PAGE_OVER_LABELS && strongPage(said, topics, ruled.key)) return true
         // BC-1403: what a feature is or where it is, asked of it alone ("cashbook kya hai", "what is the cashbook", "where is the cashbook"):
         // its page, never its figures — no day, no figure, nobody named, a word of the page's title said.
-        if (ruled is Ask.Help && featureAsked(said, heard, topics, ruled.key)) return true
+        if (ruled is Ask.Help && (label in MONEY_FIGURE_LABELS || label == "cashbook_today" || label == "drawer") && featureAsked(said, heard, topics, ruled.key)) return true
         if (ruled is Ask.Parties && label == "abilities" && said.any { HudhudMind.C.ACCOUNT in HudhudMind.meaningOf(it) }) return true
         // ("bank" alone too: a talk's "nahi, bank" is read without its "nahi".)
         if (ruled is Ask.Shop && said.size <= 3 && (said.any { it in NOT_SET_H } || ruled.facet == ShopFacet.BANK && said.size <= 2)) return true
         if (ruled is Ask.Goods && has(said.joinToString(" "), FINISHED) && has(said.joinToString(" "), FINISHED_NOT_ORDER)) return true
-        if (label == "app_about" && said.none { it in APP_WORD_SET || HudhudMind.C.APP in HudhudMind.meaningOf(it) }) return true
+        if (label == "app_about" && VoiceQuestion.moneyWordSaid(heard) && said.none { it in APP_WORD_SET || HudhudMind.C.APP in HudhudMind.meaningOf(it) }) return true
         return false
     }
 
@@ -6389,6 +6389,9 @@ object Hudhud {
     }
 
     private val THING_WORDS_H by lazy { listOf("cheez", "chiz", "چیز", "चीज़", "चीज", "thing", "for", "used", "kaam", "کام", "काम").map { norm(it) }.toSet() }
+    /** The sense's readings a strong page of the rules stands over ([batchHKept]): his abilities, or a count or the day's dealings read from
+     * a page's own words — never a talk, a fact of the app or the shelf, which the reviewed sets hold over such pages. */
+    private val PAGE_OVER_LABELS by lazy { setOf("abilities", "activity", "bills_today", "invoices_today", "tickets_today", "entries_today") }
     private val NOT_SET_H by lazy { listOf("nahi", "nahin", "nhi", "no", "نہیں", "नहीं", "না", "لا", "نه", "tidak", "bukan", "ڪونه").map { norm(it) }.toSet() }
 
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
@@ -6964,6 +6967,7 @@ object Hudhud {
         aboutHim(mind, joined) { w -> knownName(w, names) || knownName(w, goods) }?.let { return it }
         // The figures of a date are no amount ("Ali ko 12 November ko 500 diye" is 500, never 12).
         val entry = VoiceEntry.parse(VoiceQuestion.withoutDate(heard) { w -> knownName(w, names) || knownName(w, goods) }, emptyList(), language)
+            .let { e -> if (e.isGiven != null) e else nameMaskedSide(heard, names, language, e.amount)?.let { e.copy(isGiven = it) } ?: e }
         // "did" / "does" and Urdu-Persian "آیا" ask only where they open the sentence (BC-1397): "Kamran sent 500 but I did not receive the
         // stock" and "رفیق کو 700 دے آیا" (came) are statements.
         val asking = heard.any { it == '?' || it == '\u061F' } || has(joined, QUESTION_INNER) || said.first() in ASKS_FIRST ||
@@ -9645,7 +9649,7 @@ object Hudhud {
         var figure = false
         for (x in w) {
             when {
-                x in TWO_WAY_NOUN_SET || x in POSSESSIVE_SET || x in RETURN_TAIL_SET || (lenDen && (x in LEN_SET || x in DEN_SET)) -> {}
+                x in TWO_WAY_NOUN_SET || x in POSSESSIVE_SET || x in RETURN_TAIL_SET || x in TWO_WAY_DONE || (lenDen && (x in LEN_SET || x in DEN_SET)) -> {}
                 x.any { it.isDigit() } -> figure = true
                 knownName(x, names) -> man = true
                 else -> return false
@@ -9654,11 +9658,30 @@ object Hudhud {
         return man && figure
     }
 
+    /**
+     * BC-934 (16 Dec 2026, batch H): a man's whole name holding a word of the money's way ("Mila Bibi ko 700 diye": "mila" is "got")
+     * left voice entry with two sides and none read. The side is read again with his whole name taken out ("ko 700 diye": gave), the same
+     * figure; only a name of two words or more said whole.
+     */
+    private fun nameMaskedSide(heard: String, names: List<Name>, language: String?, amount: Double?): Boolean? {
+        if (amount == null) return null
+        val w = words(heard)
+        val man = names.map { words(it.name) }.filter { it.size >= 2 }.firstOrNull { nw -> w.windowed(nw.size).any { it == nw } } ?: return null
+        val at = w.windowed(man.size).indexOfFirst { it == man }
+        val masked = (w.subList(0, at) + w.subList(at + man.size, w.size)).joinToString(" ")
+        return VoiceEntry.parse(masked, emptyList(), language).takeIf { it.amount == amount }?.isGiven
+    }
+
     private val TWO_WAY_NOUN_SET: Set<String> by lazy {
         listOf("adaigi", "adaygi", "adayegi", "adaigee", "adaygee", "\u0627\u062F\u0627\u0626\u06CC\u06AF\u06CC", "\u0627\u062F\u0627\u0626\u064A\u06AF\u064A", "\u0905\u0926\u093E\u092F\u0917\u0940",
             "kharidari", "khareedari", "kharedari", "khareed", "kharid", "\u062E\u0631\u06CC\u062F\u0627\u0631\u06CC", "\u062E\u0631\u06CC\u062F", "\u0916\u0930\u0940\u0926\u093E\u0930\u0940", "\u0916\u0930\u0940\u0926",
-            "payment", "paymant", "pyment", "\u067E\u06CC\u0645\u0646\u0679", "\u092A\u0947\u092E\u0947\u0902\u091F", "bhugtan", "\u092D\u0941\u0917\u0924\u093E\u0928").map { norm(it) }.toSet()
+            "payment", "paymant", "pyment", "\u067E\u06CC\u0645\u0646\u0679", "\u092A\u0947\u092E\u0947\u0902\u091F", "bhugtan", "\u092D\u0941\u0917\u0924\u093E\u0928",
+            // BC-934: a transfer runs either way too ("Zeeshan ke 600 transfer ho gaye").
+            "transfer", "ٹرانسفر", "ट्रांसफर").map { norm(it) }.toSet()
     }
+    /** BC-934: "ho gayi", "ho gaye", "hua": the two-way noun's happening, still no side ("Kamil ki 600 ki payment ho gayi" is asked). */
+    private val TWO_WAY_DONE: Set<String> by lazy { listOf("ho", "gayi", "gaya", "gaye", "hua", "huwa", "hue", "ہو", "گئی", "گیا", "گئے", "ہوا", "ہوئے",
+        "हो", "गई", "गया", "गए", "हुआ", "हुए").map { norm(it) }.toSet() }
     private val LEN_SET: Set<String> by lazy { listOf("len", "lain", "\u0644\u06CC\u0646", "\u0932\u0947\u0928").map { norm(it) }.toSet() }
     private val DEN_SET: Set<String> by lazy { listOf("den", "dain", "\u062F\u06CC\u0646", "\u0926\u0947\u0928").map { norm(it) }.toSet() }
 
