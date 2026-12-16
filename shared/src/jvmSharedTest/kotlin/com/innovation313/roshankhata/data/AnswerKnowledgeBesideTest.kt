@@ -51,7 +51,8 @@ class AnswerKnowledgeBesideTest {
         val retired = HudhudKnowledgeAtoms.ALL.map { if (it.id == "K401") it.copy(status = KnowStatus.RETIRED) else it }
         HudhudKnowledge.withTable(retired) {
             val k402 = HudhudKnowledgeAtoms.ALL.first { it.id == "K402" }
-            assertEquals(listOf("K403", "K404"), AnswerKnowledge.beside(k402))
+            // Module 4 now holds K401..K413 (K5 cards): the two after K402 and the next one, K401 left out (BC-1398).
+            assertEquals(listOf("K403", "K404", "K405"), AnswerKnowledge.beside(k402))
         }
     }
 }

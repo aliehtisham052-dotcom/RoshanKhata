@@ -36,6 +36,7 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudReadFailure.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKnowledge.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKnowledgeAtoms.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKnowledgeCardWords.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudReply.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudReplyWords.kt
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt
