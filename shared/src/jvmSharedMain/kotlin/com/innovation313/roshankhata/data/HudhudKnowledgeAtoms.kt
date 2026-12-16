@@ -44,6 +44,87 @@ internal object HudhudKnowledgeAtoms {
             reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
+            id = "K105", module = 1, concept = "assets and liabilities (own and owe)",
+            title = W.hudhud_kn_k105_title, definition = W.hudhud_kn_k105_def, example = W.hudhud_kn_k105_ex, exception = W.hudhud_kn_k105_exc,
+            formulas = emptyList(),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K106", module = 1, concept = "owner's equity (net worth of the shop)",
+            title = W.hudhud_kn_k106_title, definition = W.hudhud_kn_k106_def, example = W.hudhud_kn_k106_ex, exception = W.hudhud_kn_k106_exc,
+            formulas = emptyList(),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K107", module = 1, concept = "owner's capital and drawings",
+            title = W.hudhud_kn_k107_title, definition = W.hudhud_kn_k107_def, example = W.hudhud_kn_k107_ex, exception = W.hudhud_kn_k107_exc,
+            formulas = emptyList(),
+            sources = listOf("AccountingCoach, What is meant by owner's draws", "Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(4, 2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K108", module = 1, concept = "cash basis and accrual basis",
+            title = W.hudhud_kn_k108_title, definition = W.hudhud_kn_k108_def, example = W.hudhud_kn_k108_ex, exception = W.hudhud_kn_k108_exc,
+            formulas = listOf("F13", "F23"),
+            sources = listOf("business.gov.au (Australian Government), Choose between cash and accrual accounting"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K109", module = 1, concept = "depreciation (simple)",
+            title = W.hudhud_kn_k109_title, definition = W.hudhud_kn_k109_def, example = W.hudhud_kn_k109_ex, exception = W.hudhud_kn_k109_exc,
+            formulas = emptyList(),
+            sources = listOf("Business Development Bank of Canada (BDC), Glossary: depreciation", "eCampusOntario, Intermediate Financial Accounting, 10.2 Depreciation calculations"),
+            tiers = listOf(2, 3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K110", module = 1, concept = "bank book and bank statement (reconciliation)",
+            title = W.hudhud_kn_k110_title, definition = W.hudhud_kn_k110_def, example = W.hudhud_kn_k110_ex, exception = W.hudhud_kn_k110_exc,
+            formulas = emptyList(),
+            sources = listOf("National Institute of Open Schooling (India), Accountancy, chapter 8 Bank Reconciliation Statement"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K111", module = 1, concept = "supporting papers for an entry",
+            title = W.hudhud_kn_k111_title, definition = W.hudhud_kn_k111_def, example = W.hudhud_kn_k111_ex, exception = W.hudhud_kn_k111_exc,
+            formulas = emptyList(),
+            sources = listOf("Canada Revenue Agency, Business records"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K112", module = 1, concept = "sales (revenue) and profit",
+            title = W.hudhud_kn_k112_title, definition = W.hudhud_kn_k112_def, example = W.hudhud_kn_k112_ex, exception = W.hudhud_kn_k112_exc,
+            formulas = listOf("F07", "F13"),
+            sources = listOf("Business Development Bank of Canada (BDC), Glossary: revenue", "Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2, 2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K113", module = 1, concept = "profit report and balance sheet",
+            title = W.hudhud_kn_k113_title, definition = W.hudhud_kn_k113_def, example = W.hudhud_kn_k113_ex, exception = W.hudhud_kn_k113_exc,
+            formulas = emptyList(),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
             id = "K201", module = 2, concept = "margin",
             title = W.hudhud_kn_k201_title, definition = W.hudhud_kn_k201_def, example = W.hudhud_kn_k201_ex, exception = W.hudhud_kn_k201_exc,
             formulas = listOf("F66"),
@@ -98,6 +179,105 @@ internal object HudhudKnowledgeAtoms {
             reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
+            id = "K207", module = 2, concept = "gross profit",
+            title = W.hudhud_kn_k207_title, definition = W.hudhud_kn_k207_def, example = W.hudhud_kn_k207_ex, exception = W.hudhud_kn_k207_exc,
+            formulas = listOf("F10"),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K208", module = 2, concept = "net profit",
+            title = W.hudhud_kn_k208_title, definition = W.hudhud_kn_k208_def, example = W.hudhud_kn_k208_ex, exception = W.hudhud_kn_k208_exc,
+            formulas = listOf("F11"),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K209", module = 2, concept = "cost of goods sold",
+            title = W.hudhud_kn_k209_title, definition = W.hudhud_kn_k209_def, example = W.hudhud_kn_k209_ex, exception = W.hudhud_kn_k209_exc,
+            formulas = listOf("F56", "F57"),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K210", module = 2, concept = "landed cost (carriage in)",
+            title = W.hudhud_kn_k210_title, definition = W.hudhud_kn_k210_def, example = W.hudhud_kn_k210_ex, exception = W.hudhud_kn_k210_exc,
+            formulas = listOf("F56"),
+            sources = listOf("Penn State open textbook (Accounting 211), 2.5 Shipping terms"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K211", module = 2, concept = "fixed cost",
+            title = W.hudhud_kn_k211_title, definition = W.hudhud_kn_k211_def, example = W.hudhud_kn_k211_ex, exception = W.hudhud_kn_k211_exc,
+            formulas = listOf("F69"),
+            sources = listOf("University of Missouri Extension, Break-even Pricing, Revenue and Units (G648)", "Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(3, 2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K212", module = 2, concept = "variable cost",
+            title = W.hudhud_kn_k212_title, definition = W.hudhud_kn_k212_def, example = W.hudhud_kn_k212_ex, exception = W.hudhud_kn_k212_exc,
+            formulas = listOf("F68"),
+            sources = listOf("University of Missouri Extension, Break-even Pricing, Revenue and Units (G648)"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K213", module = 2, concept = "break-even sales (amount)",
+            title = W.hudhud_kn_k213_title, definition = W.hudhud_kn_k213_def, example = W.hudhud_kn_k213_ex, exception = W.hudhud_kn_k213_exc,
+            formulas = listOf("F69"),
+            sources = listOf("University of Missouri Extension, Break-even Pricing, Revenue and Units (G648)"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K214", module = 2, concept = "trade discount (from the supplier)",
+            title = W.hudhud_kn_k214_title, definition = W.hudhud_kn_k214_def, example = W.hudhud_kn_k214_ex, exception = W.hudhud_kn_k214_exc,
+            formulas = listOf("F56"),
+            sources = listOf("eCampusOntario, Finance Math, 7.1 Trade discounts"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K216", module = 2, concept = "selling price from a wanted margin",
+            title = W.hudhud_kn_k216_title, definition = W.hudhud_kn_k216_def, example = W.hudhud_kn_k216_ex, exception = W.hudhud_kn_k216_exc,
+            formulas = listOf("F66", "F67"),
+            sources = listOf("eCampusOntario, Business and Financial Math, 1.3 Markup"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K217", module = 2, concept = "net sales (after discounts and returns)",
+            title = W.hudhud_kn_k217_title, definition = W.hudhud_kn_k217_def, example = W.hudhud_kn_k217_ex, exception = W.hudhud_kn_k217_exc,
+            formulas = listOf("F109"),
+            sources = listOf("Business Development Bank of Canada (BDC), Glossary: revenue"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K218", module = 2, concept = "rounding a bill's total",
+            title = W.hudhud_kn_k218_title, definition = W.hudhud_kn_k218_def, example = W.hudhud_kn_k218_ex, exception = W.hudhud_kn_k218_exc,
+            formulas = listOf("F52", "F45"),
+            sources = listOf("Canada Revenue Agency, GI-131 Phasing out of the penny (rounding of cash totals)"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
             id = "K301", module = 3, concept = "cash and profit",
             title = W.hudhud_kn_k301_title, definition = W.hudhud_kn_k301_def, example = W.hudhud_kn_k301_ex, exception = null,
             formulas = listOf("F13", "F23"),
@@ -123,6 +303,96 @@ internal object HudhudKnowledgeAtoms {
             tiers = listOf(3, 2), dateRead = "2026-11-26",
             reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
             reviewDate = "2026-12-14", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K304", module = 3, concept = "working capital",
+            title = W.hudhud_kn_k304_title, definition = W.hudhud_kn_k304_def, example = W.hudhud_kn_k304_ex, exception = W.hudhud_kn_k304_exc,
+            formulas = emptyList(),
+            sources = listOf("Business Development Bank of Canada (BDC), Glossary: working capital", "Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2, 2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K305", module = 3, concept = "liquidity (quick money)",
+            title = W.hudhud_kn_k305_title, definition = W.hudhud_kn_k305_def, example = W.hudhud_kn_k305_ex, exception = W.hudhud_kn_k305_exc,
+            formulas = listOf("F49"),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K306", module = 3, concept = "cash flow",
+            title = W.hudhud_kn_k306_title, definition = W.hudhud_kn_k306_def, example = W.hudhud_kn_k306_ex, exception = W.hudhud_kn_k306_exc,
+            formulas = listOf("F19"),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K307", module = 3, concept = "cash flow plan",
+            title = W.hudhud_kn_k307_title, definition = W.hudhud_kn_k307_def, example = W.hudhud_kn_k307_ex, exception = W.hudhud_kn_k307_exc,
+            formulas = listOf("F49", "F62"),
+            sources = listOf("business.gov.au (Australian Government), Plan your cash flow"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K308", module = 3, concept = "average collection period",
+            title = W.hudhud_kn_k308_title, definition = W.hudhud_kn_k308_def, example = W.hudhud_kn_k308_ex, exception = W.hudhud_kn_k308_exc,
+            formulas = emptyList(),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K309", module = 3, concept = "average days payable",
+            title = W.hudhud_kn_k309_title, definition = W.hudhud_kn_k309_def, example = W.hudhud_kn_k309_ex, exception = W.hudhud_kn_k309_exc,
+            formulas = emptyList(),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K310", module = 3, concept = "supplier payment terms (net 30)",
+            title = W.hudhud_kn_k310_title, definition = W.hudhud_kn_k310_def, example = W.hudhud_kn_k310_ex, exception = W.hudhud_kn_k310_exc,
+            formulas = emptyList(),
+            sources = listOf("eCampusOntario, Business and Financial Math, 1.2 Invoices, terms of payment and cash discounts", "eCampusOntario, Finance Math, 7.2 Cash discounts"),
+            tiers = listOf(3, 3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K311", module = 3, concept = "seasonal cash planning",
+            title = W.hudhud_kn_k311_title, definition = W.hudhud_kn_k311_def, example = W.hudhud_kn_k311_ex, exception = W.hudhud_kn_k311_exc,
+            formulas = listOf("F49", "F64"),
+            sources = listOf("business.gov.au (Australian Government), Plan your cash flow", "Oklahoma State University Extension, Inventory Control for Farm Supply Cooperatives"),
+            tiers = listOf(2, 3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K312", module = 3, concept = "setting money aside",
+            title = W.hudhud_kn_k312_title, definition = W.hudhud_kn_k312_def, example = W.hudhud_kn_k312_ex, exception = W.hudhud_kn_k312_exc,
+            formulas = emptyList(),
+            sources = listOf("business.gov.au (Australian Government), Plan your cash flow"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K313", module = 3, concept = "capital spending and running costs",
+            title = W.hudhud_kn_k313_title, definition = W.hudhud_kn_k313_def, example = W.hudhud_kn_k313_ex, exception = W.hudhud_kn_k313_exc,
+            formulas = emptyList(),
+            sources = listOf("Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
         ),
         KnowledgeAtom(
             id = "K401", module = 4, concept = "stock cover",
@@ -161,6 +431,87 @@ internal object HudhudKnowledgeAtoms {
             reviewDate = "2026-12-14", flag = null
         ),
         KnowledgeAtom(
+            id = "K405", module = 4, concept = "stock turnover",
+            title = W.hudhud_kn_k405_title, definition = W.hudhud_kn_k405_def, example = W.hudhud_kn_k405_ex, exception = W.hudhud_kn_k405_exc,
+            formulas = emptyList(),
+            sources = listOf("Oklahoma State University Extension, Inventory Control for Farm Supply Cooperatives", "Business Development Bank of Canada (BDC), Financial glossary for entrepreneurs"),
+            tiers = listOf(3, 2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K406", module = 4, concept = "safety stock (the cushion)",
+            title = W.hudhud_kn_k406_title, definition = W.hudhud_kn_k406_def, example = W.hudhud_kn_k406_ex, exception = W.hudhud_kn_k406_exc,
+            formulas = listOf("F34", "F60"),
+            sources = listOf("NC State University, Supply Chain Resource Cooperative, Safety stock"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K407", module = 4, concept = "counting a few items often",
+            title = W.hudhud_kn_k407_title, definition = W.hudhud_kn_k407_def, example = W.hudhud_kn_k407_ex, exception = W.hudhud_kn_k407_exc,
+            formulas = listOf("F31"),
+            sources = listOf("World Health Organization, e-Manual, warehousing and inventory management policy", "Oklahoma State University Extension, Inventory Control for Farm Supply Cooperatives"),
+            tiers = listOf(2, 3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K408", module = 4, concept = "shrinkage (stock lost between book and shelf)",
+            title = W.hudhud_kn_k408_title, definition = W.hudhud_kn_k408_def, example = W.hudhud_kn_k408_ex, exception = W.hudhud_kn_k408_exc,
+            formulas = listOf("F31", "F32"),
+            sources = listOf("Oklahoma State University Extension, Inventory Control for Farm Supply Cooperatives", "business.gov.au (Australian Government), Prepare for a stocktake"),
+            tiers = listOf(3, 2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K409", module = 4, concept = "FIFO cost and average cost",
+            title = W.hudhud_kn_k409_title, definition = W.hudhud_kn_k409_def, example = W.hudhud_kn_k409_ex, exception = W.hudhud_kn_k409_exc,
+            formulas = listOf("F56", "F57"),
+            sources = listOf("University of Regina open textbook, Introduction to Financial Accounting, inventory cost flow (FIFO and weighted average)", "University of Colorado Controller, Valuing inventory"),
+            tiers = listOf(3, 3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K410", module = 4, concept = "ABC grouping of items",
+            title = W.hudhud_kn_k410_title, definition = W.hudhud_kn_k410_def, example = W.hudhud_kn_k410_ex, exception = W.hudhud_kn_k410_exc,
+            formulas = listOf("F50"),
+            sources = listOf("Oklahoma State University Extension, Inventory Control for Farm Supply Cooperatives"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K411", module = 4, concept = "carrying cost of stock",
+            title = W.hudhud_kn_k411_title, definition = W.hudhud_kn_k411_def, example = W.hudhud_kn_k411_ex, exception = W.hudhud_kn_k411_exc,
+            formulas = listOf("F32"),
+            sources = listOf("Oklahoma State University Extension, Inventory Control for Farm Supply Cooperatives"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K412", module = 4, concept = "seasonal stock",
+            title = W.hudhud_kn_k412_title, definition = W.hudhud_kn_k412_def, example = W.hudhud_kn_k412_ex, exception = W.hudhud_kn_k412_exc,
+            formulas = listOf("F64"),
+            sources = listOf("Oklahoma State University Extension, Inventory Control for Farm Supply Cooperatives"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K413", module = 4, concept = "near-expiry and expired stock",
+            title = W.hudhud_kn_k413_title, definition = W.hudhud_kn_k413_def, example = W.hudhud_kn_k413_ex, exception = W.hudhud_kn_k413_exc,
+            formulas = listOf("F54", "F59"),
+            sources = listOf("World Health Organization, e-Manual, warehousing and inventory management policy"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
             id = "K501", module = 5, concept = "credit limit",
             title = W.hudhud_kn_k501_title, definition = W.hudhud_kn_k501_def, example = W.hudhud_kn_k501_ex, exception = null,
             formulas = listOf("F04"),
@@ -197,6 +548,51 @@ internal object HudhudKnowledgeAtoms {
             reviewDate = "2026-12-14", flag = "scholar"
         ),
         KnowledgeAtom(
+            id = "K507", module = 5, concept = "advance from a customer",
+            title = W.hudhud_kn_k507_title, definition = W.hudhud_kn_k507_def, example = W.hudhud_kn_k507_ex, exception = W.hudhud_kn_k507_exc,
+            formulas = listOf("F120"),
+            sources = listOf("University of Regina open textbook, Introduction to Financial Accounting, revenue recognition and accruals"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K508", module = 5, concept = "part payment",
+            title = W.hudhud_kn_k508_title, definition = W.hudhud_kn_k508_def, example = W.hudhud_kn_k508_ex, exception = W.hudhud_kn_k508_exc,
+            formulas = listOf("F04"),
+            sources = listOf("eCampusOntario, Business and Financial Math, 1.2 Invoices, terms of payment and cash discounts"),
+            tiers = listOf(3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K509", module = 5, concept = "credit terms in writing",
+            title = W.hudhud_kn_k509_title, definition = W.hudhud_kn_k509_def, example = W.hudhud_kn_k509_ex, exception = W.hudhud_kn_k509_exc,
+            formulas = listOf("F04"),
+            sources = listOf("Small Business Development Corporation, Western Australia, Providing credit to customers"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K510", module = 5, concept = "post-dated cheque",
+            title = W.hudhud_kn_k510_title, definition = W.hudhud_kn_k510_def, example = W.hudhud_kn_k510_ex, exception = W.hudhud_kn_k510_exc,
+            formulas = listOf("F58", "F72", "F70"),
+            sources = listOf("Negotiable Instruments Act 1881 (text on the State Bank of Pakistan site)"),
+            tiers = listOf(1), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K511", module = 5, concept = "bounced (dishonoured) cheque",
+            title = W.hudhud_kn_k511_title, definition = W.hudhud_kn_k511_def, example = W.hudhud_kn_k511_ex, exception = W.hudhud_kn_k511_exc,
+            formulas = listOf("F71"),
+            sources = listOf("Negotiable Instruments Act 1881 (text on the State Bank of Pakistan site)", "State Bank of Pakistan, BPD Circular Letter No. 22 of 2005 (reasons for returning cheques)"),
+            tiers = listOf(1, 1), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
             id = "K601", module = 6, concept = "sales tax (no rate)",
             title = W.hudhud_kn_k601_title, definition = W.hudhud_kn_k601_def, example = W.hudhud_kn_k601_ex, exception = W.hudhud_kn_tax_verify,
             formulas = emptyList(),
@@ -222,6 +618,96 @@ internal object HudhudKnowledgeAtoms {
             tiers = listOf(2, 2), dateRead = "2026-11-26",
             reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
             reviewDate = "2026-12-14", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K604", module = 6, concept = "NTN",
+            title = W.hudhud_kn_k604_title, definition = W.hudhud_kn_k604_def, example = W.hudhud_kn_k604_ex, exception = W.hudhud_kn_tax_verify,
+            formulas = emptyList(),
+            sources = listOf("Federal Board of Revenue (FBR), Apply for NTN"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = "tax"
+        ),
+        KnowledgeAtom(
+            id = "K605", module = 6, concept = "STRN (sales tax registration number)",
+            title = W.hudhud_kn_k605_title, definition = W.hudhud_kn_k605_def, example = W.hudhud_kn_k605_ex, exception = W.hudhud_kn_tax_verify,
+            formulas = emptyList(),
+            sources = listOf("Federal Board of Revenue (FBR), Register for Sales Tax (registration number)", "Federal Board of Revenue (FBR), Sales Tax Circular No. 03 of 2019 (STRN on invoices)"),
+            tiers = listOf(2, 1), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = "tax"
+        ),
+        KnowledgeAtom(
+            id = "K606", module = 6, concept = "who must register for sales tax",
+            title = W.hudhud_kn_k606_title, definition = W.hudhud_kn_k606_def, example = W.hudhud_kn_k606_ex, exception = W.hudhud_kn_tax_verify,
+            formulas = emptyList(),
+            sources = listOf("Federal Board of Revenue (FBR), Register for Sales Tax (persons to be registered)"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = "tax"
+        ),
+        KnowledgeAtom(
+            id = "K607", module = 6, concept = "tax invoice",
+            title = W.hudhud_kn_k607_title, definition = W.hudhud_kn_k607_def, example = W.hudhud_kn_k607_ex, exception = W.hudhud_kn_tax_verify,
+            formulas = listOf("F43", "F44", "F51"),
+            sources = listOf("Sales Tax Act 1990 (updated to 30 Jun 2026), FBR"),
+            tiers = listOf(1), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = "tax"
+        ),
+        KnowledgeAtom(
+            id = "K608", module = 6, concept = "credit note and debit note",
+            title = W.hudhud_kn_k608_title, definition = W.hudhud_kn_k608_def, example = W.hudhud_kn_k608_ex, exception = W.hudhud_kn_tax_verify,
+            formulas = listOf("F46", "F110"),
+            sources = listOf("Sales Tax Act 1990 (updated to 30 Jun 2026), FBR"),
+            tiers = listOf(1), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = "tax"
+        ),
+        KnowledgeAtom(
+            id = "K609", module = 6, concept = "keeping tax records",
+            title = W.hudhud_kn_k609_title, definition = W.hudhud_kn_k609_def, example = W.hudhud_kn_k609_ex, exception = W.hudhud_kn_tax_verify,
+            formulas = listOf("F119"),
+            sources = listOf("Sales Tax Act 1990 (updated to 30 Jun 2026), FBR"),
+            tiers = listOf(1), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = "tax"
+        ),
+        KnowledgeAtom(
+            id = "K610", module = 6, concept = "sales tax return and tax period",
+            title = W.hudhud_kn_k610_title, definition = W.hudhud_kn_k610_def, example = W.hudhud_kn_k610_ex, exception = W.hudhud_kn_tax_verify,
+            formulas = emptyList(),
+            sources = listOf("Sales Tax Act 1990 (updated to 30 Jun 2026), FBR"),
+            tiers = listOf(1), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = "tax"
+        ),
+        KnowledgeAtom(
+            id = "K611", module = 6, concept = "Tier-1 retailer and the FBR-linked till",
+            title = W.hudhud_kn_k611_title, definition = W.hudhud_kn_k611_def, example = W.hudhud_kn_k611_ex, exception = W.hudhud_kn_tax_verify,
+            formulas = listOf("F44", "F51"),
+            sources = listOf("Federal Board of Revenue (FBR), POS Integration, Frequently Asked Questions"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "pending", status = KnowStatus.DRAFT,
+            reviewDate = "", flag = "tax"
+        ),
+        KnowledgeAtom(
+            id = "K612", module = 6, concept = "Active Taxpayer List (filer)",
+            title = W.hudhud_kn_k612_title, definition = W.hudhud_kn_k612_def, example = W.hudhud_kn_k612_ex, exception = W.hudhud_kn_tax_verify,
+            formulas = emptyList(),
+            sources = listOf("Federal Board of Revenue (FBR), Active Taxpayer List (sales tax)", "Federal Board of Revenue (FBR), Clarification: taxpayer status (Active Taxpayers List 2025)"),
+            tiers = listOf(2, 2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = "tax"
+        ),
+        KnowledgeAtom(
+            id = "K613", module = 6, concept = "no sales tax on a bill without registration",
+            title = W.hudhud_kn_k613_title, definition = W.hudhud_kn_k613_def, example = W.hudhud_kn_k613_ex, exception = W.hudhud_kn_tax_verify,
+            formulas = emptyList(),
+            sources = listOf("Federal Board of Revenue (FBR), Sales Tax Circular No. 03 of 2019 (STRN on invoices)"),
+            tiers = listOf(1), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = "tax"
         ),
         KnowledgeAtom(
             id = "K701", module = 7, concept = "nisab on the Zakat page",
@@ -276,6 +762,60 @@ internal object HudhudKnowledgeAtoms {
             tiers = listOf(2), dateRead = "2026-11-26",
             reviewedBy = "claude-review 14 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
             reviewDate = "2026-12-14", flag = "scholar"
+        ),
+        KnowledgeAtom(
+            id = "K804", module = 8, concept = "invoice and receipt",
+            title = W.hudhud_kn_k804_title, definition = W.hudhud_kn_k804_def, example = W.hudhud_kn_k804_ex, exception = W.hudhud_kn_k804_exc,
+            formulas = listOf("F43", "F51"),
+            sources = listOf("business.gov.au (Australian Government), Receipts and proof of purchase", "business.gov.au (Australian Government), How to invoice"),
+            tiers = listOf(2, 2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K805", module = 8, concept = "quotation",
+            title = W.hudhud_kn_k805_title, definition = W.hudhud_kn_k805_def, example = W.hudhud_kn_k805_ex, exception = W.hudhud_kn_k805_exc,
+            formulas = listOf("F120"),
+            sources = listOf("business.gov.au (Australian Government), Prepare quotes"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K806", module = 8, concept = "checking a delivery",
+            title = W.hudhud_kn_k806_title, definition = W.hudhud_kn_k806_def, example = W.hudhud_kn_k806_ex, exception = W.hudhud_kn_k806_exc,
+            formulas = listOf("F79", "F80", "F81"),
+            sources = listOf("World Health Organization, e-Manual, warehousing and inventory management policy"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K807", module = 8, concept = "faulty goods and change of mind",
+            title = W.hudhud_kn_k807_title, definition = W.hudhud_kn_k807_def, example = W.hudhud_kn_k807_ex, exception = W.hudhud_kn_k807_exc,
+            formulas = listOf("F109", "F113"),
+            sources = listOf("Australian Competition and Consumer Commission, Repair, replace, refund, cancel"),
+            tiers = listOf(2), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K808", module = 8, concept = "loyalty points cost",
+            title = W.hudhud_kn_k808_title, definition = W.hudhud_kn_k808_def, example = W.hudhud_kn_k808_ex, exception = W.hudhud_kn_k808_exc,
+            formulas = listOf("F47", "F101"),
+            sources = listOf("Penn State Extension, Using loyalty programs to attract consumers to value-added businesses", "University of Maryland Extension, Retain more customers using loyalty programs"),
+            tiers = listOf(3, 3), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
+        ),
+        KnowledgeAtom(
+            id = "K809", module = 8, concept = "product code and barcode (GTIN)",
+            title = W.hudhud_kn_k809_title, definition = W.hudhud_kn_k809_def, example = W.hudhud_kn_k809_ex, exception = W.hudhud_kn_k809_exc,
+            formulas = listOf("F55"),
+            sources = listOf("GS1, What is a GS1 GTIN"),
+            tiers = listOf(1), dateRead = "2026-12-16",
+            reviewedBy = "claude-review 16 Dec 2026 (sources checked)", status = KnowStatus.ACTIVE,
+            reviewDate = "2026-12-16", flag = null
         )
     )
 }
