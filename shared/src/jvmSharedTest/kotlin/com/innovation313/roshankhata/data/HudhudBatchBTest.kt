@@ -73,10 +73,14 @@ class HudhudBatchBTest {
         }
         assertTrue(entry("Kamran ne kal 500 liye").isGiven)
         assertTrue(entry("Kamran kal 500 le gaya").isGiven)
-        // An order to the owner, the man marked: never drafted as money got, as before.
-        for (s in listOf("Kamran ko 500 de do", "کامران کو 500 دے دو", "कामरान को 500 दे दो", "Kamran ko kal 500 de do")) {
-            assertFalse("$s -> ${read(s)}", drafts(read(s)))
+        // An order to the owner, the man marked: never drafted by itself. Since BC-1350 (16 Dec 2026, batch G) the amount is kept and the side
+        // asked, the shop giving first (before, the 500 was lost); with a day said it reads as before.
+        for (s in listOf("Kamran ko 500 de do", "کامران کو 500 دے دو", "कामरान को 500 दे दो")) {
+            val a = read(s)
+            assertTrue("$s -> $a", a is Ask.DidYouMean && a.unsure == Hudhud.Unsure.SIDE && (a.options[0] as Ask.Entry).isGiven &&
+                a.options.all { (it as Ask.Entry).amount == 500.0 })
         }
+        assertFalse(drafts(read("Kamran ko kal 500 de do")))
         val marked = read("Kamran ko kal 500 de")
         assertTrue("an order with the man marked is asked as before: $marked", marked is Ask.DidYouMean && marked.unsure == Hudhud.Unsure.SIDE)
         // A condition and the future with "ga" were held already.

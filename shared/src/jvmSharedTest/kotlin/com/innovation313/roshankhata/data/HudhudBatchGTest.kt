@@ -10,8 +10,9 @@ import org.junit.Test
  * Engine batch G of 16 Dec 2026 (the last engine batch before the release APK): six classes found in batch E and training window 4b, each
  * with its neighbours and a control. Every sentence is read twice — by the rules alone ([HudhudSense.use] null) and under the shipped
  * sense — and must hold both ways (lesson 163). The classes:
- * - BC-1350 (money): an order to give with the receiver marked ("Kamran ko 500 de do") drafts the shop giving the amount; to take from
- *   him ("Kamran se 500 le lo") the shop getting it. The amount is never lost; anything else in the sentence leaves it as before.
+ * - BC-1350 (money): an order to give with the receiver marked ("Kamran ko 500 de do") keeps the amount and asks the side, the shop giving
+ *   first; to take from him ("Kamran se 500 le lo") the shop getting first. An order is never drafted by itself (BatchB); the amount is
+ *   never lost; "de dena" stays a promise; anything else in the sentence leaves it as before.
  * - BC-1351: Sindhi's and Indonesian's everyday words of paying ("ڏين", "ڏنا", "bayar", "telat bayar") are words of money for the guards.
  * - BC-1352: English "how many sales invoices this week" counts the invoices; "total of sales invoices this week" is the sales figure.
  * - BC-1353: a help page only for a word of the page's own feature, or a how / where; never for a day, "I" or a word every page holds.
@@ -62,22 +63,27 @@ class HudhudBatchGTest {
 
     // ------------------------------------------------------------------------------------------------ BC-1350 (money)
 
-    @Test fun `an order to give with ko drafts the shop giving the amount`() {
+    private fun askedFirst(a: Ask, given: Boolean, id: Long, amount: Double): Boolean =
+        a is Ask.DidYouMean && a.unsure == Hudhud.Unsure.SIDE && a.options.size == 2 &&
+            a.options.all { it is Ask.Entry && it.amount == amount && it.ids == listOf(id) } &&
+            (a.options[0] as Ask.Entry).isGiven == given && (a.options[1] as Ask.Entry).isGiven == !given
+
+    @Test fun `an order to give with ko keeps the amount and asks, the shop giving first`() {
         val cases = listOf(
             Triple("ur-Latn", "Tahir ko 800 de do", 2L), Triple("ur-Latn", "Kamran ko 650 rupay de dein", 1L),
-            Triple("ur-Latn", "Tahir ko 1200 de dena", 2L), Triple("ur-Latn", "Bilal Ahmad ko 450 de dijiye", 4L),
-            Triple("ur", "طاہر کو 875 روپے دے دو", 2L), Triple("ur", "کامران کو 650 روپے دے دیں", 1L),
+            Triple("ur-Latn", "Bilal Ahmad ko 450 de dijiye", 4L),
+            Triple("ur", "طاہر کو 875 روپے دے دو", 2L),
             Triple("hi", "ताहिर को 800 दे दो", 2L), Triple("hi", "कामरान को 650 रुपये दे दीजिए", 1L))
         for ((l, s, id) in cases) bothWays { mode ->
             val a = read(l, s)
-            assertTrue("$mode [$l] $s -> $a", a is Ask.Entry && a.isGiven && a.ids == listOf(id) && a.amount == s.filter { it.isDigit() }.toDouble())
+            assertTrue("$mode [$l] $s -> $a", askedFirst(a, true, id, s.filter { it.isDigit() }.toDouble()))
         }
     }
 
-    @Test fun `an order to take with se drafts the shop getting the amount`() {
+    @Test fun `an order to take with se keeps the amount and asks, the shop getting first`() {
         for ((l, s) in listOf("ur-Latn" to "Tahir se 900 le lo", "ur" to "طاہر سے 900 لے لو", "hi" to "ताहिर से 900 ले लो")) bothWays { mode ->
             val a = read(l, s)
-            assertTrue("$mode [$l] $s -> $a", a is Ask.Entry && !a.isGiven && a.ids == listOf(2L) && a.amount == 900.0)
+            assertTrue("$mode [$l] $s -> $a", askedFirst(a, false, 2L, 900.0))
         }
     }
 
@@ -87,7 +93,7 @@ class HudhudBatchGTest {
         assertEquals(false, Hudhud.orderSide("Tahir se 800 le lo", n))
         // Controls: no mark (BC-1282 asks), the doer said, two figures, goods, a mark that does not fit the order, a long sentence.
         for (s in listOf("Tahir 800 de do", "Tahir ne 800 de diye", "Tahir ko 800 de do aur 300 le lo", "Tahir ko 5 bori Urea de do",
-            "Tahir se 800 de do", "Tahir ko 800 le lo", "maine Tahir ko 800 de do", "Tahir ko kal subah 800 de do")) {
+            "Tahir se 800 de do", "Tahir ko 800 le lo", "maine Tahir ko 800 de do", "Tahir ko kal subah 800 de do", "Tahir ko 800 de dena")) {
             assertEquals(s, null, Hudhud.orderSide(s, n))
         }
     }

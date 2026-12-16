@@ -972,7 +972,7 @@ object Hudhud {
         if (mistakeReported(clean, n)) return Ask.About(AboutTopic.ENTRY_CHANGE)
         val made = readsInOrder(heard, clean, names, n, g, st, topics, language, goods, before, staff).let { paidByNamed(clean, it, n) ?: it }
             .let { futureNotPast(clean, it, n) }.let { daysAhead(clean, it, topics) }.let { safeDraft(clean, it, n, g, language, st) }
-            .let { giveDoAsked(clean, it, n, g, language) }.let { wishGiveAsked(clean, it, n) }.let { twoWayAsked(clean, it, n, g, language) }
+            .let { giveDoAsked(clean, it, n, g, language) }.let { orderAsked(clean, it, n, g, language) }.let { wishGiveAsked(clean, it, n) }.let { twoWayAsked(clean, it, n, g, language) }
         return makerOnlyBySaying(clean, made) { byRules(heard, names, topics, language, goods, before, staff) }
     }
 
@@ -3183,9 +3183,9 @@ object Hudhud {
 
     /**
      * BC-1350 (16 Dec 2026, engine batch G, money): an order to give with the receiver marked — "Kamran ko 500 de do", "کامران کو 500 دے دو",
-     * "कामरान को 500 दे दो" — says the side (the shop gives), as "Kamran ko 500 diye" and "طاہر کو 800 روپے دے دیں" already did; voice entry
-     * reads no side from the order's "de do", so the 500 was lost and only his account opened. The neighbour "Kamran se 500 le lo" (take
-     * from him) is the shop getting. The draft opens for the owner to save, never saved by itself. Only a sentence of nothing else: a man's
+     * "कामरान को 500 दे दो" — says the side (the shop gives); voice entry reads no side from the order's "de do", so the 500 was lost and
+     * only his account opened. The amount is kept and the side asked, the said side first (an order is never drafted by itself). The neighbour "Kamran se 500 le lo" (take
+     * from him) is the shop getting. Only a sentence of nothing else: a man's
      * name (of the book, or one or two words no reader knows), the one mark (ko / se), one figure, "rupay", the order's tail. A doer
      * ("ne", "maine"), a second mark, a second figure or any other word leaves the reading as it was.
      */
@@ -3193,6 +3193,8 @@ object Hudhud {
         val said = words(heard)
         val figures = said.indices.filter { i -> said[i].any { it.isDigit() } }
         if (figures.size != 1) return null
+        // "de dena" / "le lena" (you are to give / take) stay a promise, never an order's amount (HudhudSafetyPairsTest).
+        if (said.lastOrNull() in DENA_LENA) return null
         val giveTail = GIVE_DO_TAILS.firstOrNull { t -> said.size > t.size + 2 && said.takeLast(t.size) == t }?.size
             ?: if (said.size > 3 && said.last() in TWO_WORDS && said[said.size - 2].any { it.isDigit() }) 1 else null
         val takeTail = TAKE_LO_TAILS.firstOrNull { t -> said.size > t.size + 2 && said.takeLast(t.size) == t }?.size
@@ -3210,6 +3212,8 @@ object Hudhud {
         return give.takeIf { between.isNotEmpty() && between.all { w -> w.any { it.isDigit() } || w in ORDER_CURRENCY } }
     }
 
+    private val DENA_LENA by lazy { listOf("dena", "lena", "دینا", "لینا", "देना", "लेना").map { norm(it) }.toSet() }
+
     private val ORDER_CURRENCY by lazy {
         listOf("rupay", "rupaye", "rupee", "rupees", "rs", "روپے", "روپیہ", "रुपये", "रुपए", "रुपया").map { norm(it) }.toSet()
     }
@@ -3218,6 +3222,22 @@ object Hudhud {
     private val TAKE_LO_TAILS: List<List<String>> by lazy {
         listOf("le lo", "le lein", "le len", "le lain", "le lijiye", "le lena", "lelo", "لے لو", "لے لیں", "لے لیجیے", "لے لیجئے", "لیلو",
             "ले लो", "ले लें", "ले लीजिए", "ले लीजिये", "लेलो").map { words(it) }
+    }
+
+    /**
+     * BC-1350: the order with the man marked ([orderSide]) asked whatever reader made the reading — the learnt sense drafted one side of
+     * "Bilal Ahmad ko 450 de dijiye" and "Tahir se 900 le lo". Only where voice entry reads no side of its own ("طاہر کو 800 روپے دے دیں"
+     * is drafted as before, BC-1220).
+     */
+    private fun orderAsked(clean: String, read: Ask, n: List<Name>, g: List<Name>, language: String?): Ask {
+        if (read is Ask.DidYouMean) return read
+        val side = orderSide(clean, n) ?: return read
+        val parsed = VoiceEntry.parse(VoiceQuestion.withoutDate(clean) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language)
+        if (parsed.isGiven != null) return read
+        val amount = parsed.amount?.takeIf { it > 0.0 } ?: return read
+        val nameWords = VoiceEntry.nameWords(clean, n.map { it.name })
+        val e = Ask.Entry(amount, side, partiesOf(n, nameWords, clean), nameWords, entryDayOf(clean, n, g))
+        return Ask.DidYouMean(listOf(e, e.copy(isGiven = !side)), Unsure.SIDE)
     }
 
     /** "De do" and its polite forms, as words ([giveDoAsked]). */
@@ -6835,17 +6855,23 @@ object Hudhud {
         // The count of a span ("3" of "pichle 3 mahine") is no amount of money.
         val amount = entry.amount?.takeUnless { it in VoiceQuestion.spanFigures(heard) || orderDo(heard, it) }
         // BC-1350: an order to give with the receiver marked ("Kamran ko 500 de do") or to take from him ("se ... le lo") says the side.
-        val ordered = orderSide(heard, names)
-        val given = ordered ?: sindhiToMe(heard, entry.isGiven)
+        val given = sindhiToMe(heard, entry.isGiven)
         // Two entries joined by "and": each offered on its own, never one wrong entry made of both. Before the single entry, which
         // needs one way for the whole sentence: "gave" and "got" together left it none, and the sentence was read as a person.
         // A verb in the future ("Ali kal 500 dega", "will pay") is a promise, never money that moved (BC-113): no entry. Nor is a giving
         // denied or a sum still owed ("Ali ne 500 nahi diye", "Ali se 500 lene hain": Marhala 1, BC-321, BC-322) — the rules read on, and
         // a named person is his account, with the balance on its own side.
         // Read per clause (10 Dec 2026, BC-898): only the clauses that carry a figure decide ("500 diye, baqi kal dega" is the 500 paid).
-        // An order of nothing but a man, ko/se, a figure and "de dena" / "le lena" ([orderSide]) is the order, not a promise of his.
-        val promise = VoiceQuestion.promiseOnly(heard) && ordered == null
+        val promise = VoiceQuestion.promiseOnly(heard)
         if (!asking && !promise) twoEntries(heard, names, goods, language)?.let { return it }
+        // BC-1350: an order with the man marked ("Kamran ko 500 de do", "Kamran se 500 le lo") keeps its amount: asked, the side the order
+        // says first (the shop gives / gets), each way a tap. An order is never drafted by itself (BatchB: "an order to the owner, the man
+        // marked, is asked"); before this the 500 was lost and only his account opened.
+        if (!asking && !promise && amount != null && amount > 0.0 && entry.isGiven == null) orderSide(heard, names)?.let { side ->
+            val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
+            val e = Ask.Entry(amount, side, partiesOf(names, nameWords, heard), nameWords, entryDayOf(heard, names, goods))
+            return Ask.DidYouMean(listOf(e, e.copy(isGiven = !side)), Unsure.SIDE)
+        }
         if (!asking && !promise && amount != null && amount > 0.0 && given != null) {
             val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
             return Ask.Entry(amount, given, partiesOf(names, nameWords, heard), nameWords, entryDayOf(heard, names, goods),
@@ -6983,7 +7009,8 @@ object Hudhud {
         book(mind, window)?.let { return if (goodsLeft && (it is Ask.Collected || it is Ask.Figure || it is Ask.Period)) Ask.NeedGoods(GoodsFacet.STOCK) else it }
         if (goodsLeft) return Ask.NeedGoods(GoodsFacet.STOCK)
         if (has(joined, TODAY_ASK)) return Ask.Today
-        helpOf(said, topics)?.let { return Ask.Help(it) }
+        // BC-1354: the benefit of a thing that is not a feature of the app ("هن ٻج جو ڪهڙو فائدو آهي", the seed's) gets no page by its little words.
+        if (VoiceQuestion.benefitOf(heard) != VoiceQuestion.BenefitOf.THING) helpOf(said, topics)?.let { return Ask.Help(it) }
         // Small talk inside a longer sentence ("thanks a lot", "kaise ho yaar sab theek"): only when nothing else fits.
         talk(said, whole = false, names, goods)?.let { return it }
         // A greeting is the whole answer only when nothing else in the sentence asks the book (15 Nov 2026).
@@ -11422,15 +11449,19 @@ object Hudhud {
     /** BC-1353: a word that can name a page's feature — no day, no "I"/"we", no customer or supplier, no little or calling word ([helpOf]). */
     private fun featureWord(w: String): Boolean =
         VoiceQuestion.windowOf(w) == null && w !in SHOP_SELF && w !in SHOP_SELF_DOERS && w !in QUIET_SET && w !in VOCATIVE_SET &&
-            HudhudMind.meaningOf(w).none { it in NOT_A_FEATURE }
+            HudhudMind.meaningOf(w).none { it in NOT_A_FEATURE } && !w.startsWith("gahak") && !w.startsWith("customer")
 
-    /** BC-1353: a sentence about the book rather than the app — a word of money, "maine"/"میں نے", a customer or supplier, how many times. */
+    /**
+     * BC-1353: a sentence about the book rather than the app — money or a payment, "maine"/"میں نے", a customer, how many times, a total.
+     * (Not VoiceQuestion.moneyWordSaid: its debt words hold "khata", and "merge karne par khata aur bills ka kya hota hai" asks the app.)
+     */
     private fun bookSaid(said: List<String>): Boolean =
-        VoiceQuestion.moneyWordSaid(said.joinToString(" ")) || said.any { it in SHOP_SELF_DOERS } ||
+        said.any { it in SHOP_SELF_DOERS || it in BOOK_TOTAL || it.startsWith("gahak") } ||
             said.zipWithNext().any { (a, b) -> a in SHOP_SELF && b in DOER_NE } ||
             said.any { w -> HudhudMind.meaningOf(w).any { it in BOOK_CONCEPTS } }
 
-    private val BOOK_CONCEPTS by lazy { setOf(HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER, HudhudMind.C.TIMES, HudhudMind.C.MONEY) }
+    private val BOOK_CONCEPTS by lazy { setOf(HudhudMind.C.CUSTOMER, HudhudMind.C.TIMES, HudhudMind.C.MONEY, HudhudMind.C.PAYMENT) }
+    private val BOOK_TOTAL by lazy { listOf("total", "kul", "ٹوٹل", "टोटल", "कुल").map { norm(it) }.toSet() }
 
     private val NOT_A_FEATURE by lazy { setOf(HudhudMind.C.ME, HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER) }
 
