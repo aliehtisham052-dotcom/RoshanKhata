@@ -136,4 +136,85 @@ class BookMergeTest {
         BackupCodec.restoreLedger(phone, copyOf(pc))
         assertEquals("Al-Noor Agri", BookMerge.plan(pc, copyOf(phone, "Al-Noor Agri"), "Al-Noor").otherShop)
     }
+
+    private suspend fun ticket(dao: KhataDao, who: Long, at: Long, rate: Double, discount: Double = 0.0, points: Double = 0.0): Long = dao.postSale(
+        Sale(partyId = who, customerName = "Bilal Khan", timestamp = at, subtotal = 0.0, grandTotal = 0.0, paidTotal = 0.0, discountAmount = discount),
+        listOf(SaleItem(saleId = 0, itemName = "Soap", quantity = 1.0, rate = rate)), emptyList(), pointsUsed = points
+    )
+
+    private suspend fun returnWhole(dao: KhataDao, who: Long, sale: Long, at: Long, rate: Double): Long {
+        val line = dao.saleItems(sale).first()
+        return dao.postReturn(
+            SaleReturn(saleId = sale, partyId = who, total = 0.0, reason = "Torn", timestamp = at),
+            listOf(SaleReturnItem(returnId = 0, saleItemId = line.id, itemName = "Soap", quantity = 1.0, rate = rate))
+        )
+    }
+
+    /**
+     * BC-1331 (fixed 16 Dec 2026, batch F3): a merge that renumbers a clashing ticket or return wrote that book's points rows with the OLD number
+     * in their note, and the rows' kinds are read from the note. Two invented books of one shop, rule 2 points a 100 and a point worth 0.50, both
+     * selling to Bilal Khan after the morning's copy:
+     *  - here: S-000001 500.00 (+10.00), S-000002 300.00 (+6.00), return R-000001 of S-000001 whole (-10.00): 6.00 left;
+     *  - there: S-000001 1,000.00 (+20.00), S-000002 800.00 less 5.00 paid with 10 points (-10.00, +15.90), S-000003 400.00 (+8.00), return
+     *    R-000001 of S-000003 whole (-8.00), S-000004 100.00 less 12.50 paid with 25 points (-25.00, +1.75), then S-000001 voided after its
+     *    points were spent (its +20.00 binned, a floor row of +17.35 keeps him at nought).
+     * Merged here the copy's tickets become S-000003 to S-000006 (a chain: its S-000003 is now S-000005) and its return R-000002. Python (the
+     * rows replayed in sqlite with the kind queries, sums in decimals): with the notes rewritten, earned 41.65, spent 35.00, taken back by
+     * returns 18.00, kept by a void 17.35, left 6.00; S-000006 spent 25.00; S-000005's receipt used 0.00, earned 8.00; voiding R-000001 here
+     * gives back 10.00 only (16.00), voiding the merged R-000002 gives back 8.00 (24.00). Before: earned 59.00, spent 43.00, taken back 10.00,
+     * kept 0.00; S-000006 spent 0.00; the receipt said 8.00 used; voiding R-000001 gave back 18.00 (24.00) and voiding R-000002 nothing.
+     */
+    @Test
+    fun aRenumberedTicketsAndReturnsPointsRowsBearTheirNewNumbers() = runBlocking {
+        val bilal = pc.insertParty(Party(name = "Bilal Khan", phone = "03000000002"))
+        BackupCodec.restoreLedger(phone, copyOf(pc))
+        for (dao in listOf(pc, phone)) {
+            dao.setSetting(BookSettings.LOYALTY_POINTS_PER_100, "2")
+            dao.setSetting(BookSettings.LOYALTY_POINT_VALUE, "0.5")
+        }
+        val bilalThere = phone.partiesWithBalanceOnce().single { it.name == "Bilal Khan" }.id
+
+        val a1 = ticket(pc, bilal, 10_000L, 500.0)
+        ticket(pc, bilal, 11_000L, 300.0)
+        val ra = returnWhole(pc, bilal, a1, 12_000L, 500.0)
+
+        val b1 = ticket(phone, bilalThere, 20_000L, 1_000.0)
+        ticket(phone, bilalThere, 21_000L, 800.0, discount = 5.0, points = 10.0)
+        val b3 = ticket(phone, bilalThere, 22_000L, 400.0)
+        returnWhole(phone, bilalThere, b3, 23_000L, 400.0)
+        ticket(phone, bilalThere, 24_000L, 100.0, discount = 12.5, points = 25.0)
+        assertTrue(phone.voidSale(b1, "Wrong customer"))
+        assertEquals(0.0, LineMath.round(phone.loyaltyBalance(bilalThere)), 0.0)
+
+        pc.mergeBook(copyOf(phone), "Al-Noor")
+        val sales = pc.allSalesForBackup().sortedBy { it.id }
+        assertEquals(listOf("S-000001", "S-000002", "S-000003", "S-000004", "S-000005", "S-000006"), sales.map { it.saleNumber })
+        val merged = sales.drop(2)
+        val mergedReturn = pc.allReturnsForBackup().single { it.id != ra }
+        assertEquals("R-000002", mergedReturn.returnNumber)
+        assertEquals(merged[2].id, mergedReturn.saleId)
+
+        // The rows' notes bear the numbers here: the return's, each ticket's, the void's floor row the voided ticket's.
+        val rows = pc.allLoyaltyForBackup().filter { !it.isDeleted && it.saleId !in listOf<Long?>(a1, sales[1].id) && it.note != "R-000001" }
+        assertEquals(listOf("S-000004", "S-000004", "S-000005", "R-000002", "S-000006", "S-000006", "S-000003"), rows.sortedBy { it.timestamp }.map { it.note })
+
+        val tally = LoyaltyTally.ofOne(bilal, pc.pointMovesOfPartyBetween(bilal, 0L, Long.MAX_VALUE))
+        assertEquals(41.65, tally.earned, 0.0)
+        assertEquals(35.00, tally.spent, 0.0)
+        assertEquals(18.00, tally.takenBack, 0.0)
+        assertEquals(0.00, tally.givenBack, 0.0)
+        assertEquals(17.35, tally.keptByVoid, 0.0)
+        assertEquals(6.00, tally.net, 0.0)
+        assertEquals(6.00, LineMath.round(pc.loyaltyBalance(bilal)), 0.0)
+        assertEquals("what the merged S-000006 spent", 25.00, pc.pointsSpentOn(merged[3].id, "S-000006"), 0.0)
+        val receipt = Loyalty.onReceipt(pc, merged[2])!!
+        assertEquals("the merged S-000005's reprint: its return's row is no point used", 0.0, receipt.used, 0.0)
+        assertEquals(8.00, receipt.earned, 0.0)
+
+        // Voiding this book's own R-000001 gives back its own 10.00 only; voiding the merged R-000002 gives back its 8.00.
+        assertTrue(pc.voidReturn(ra, "Counted twice"))
+        assertEquals(16.00, LineMath.round(pc.loyaltyBalance(bilal)), 0.0)
+        assertTrue(pc.voidReturn(mergedReturn.id, "Counted twice"))
+        assertEquals(24.00, LineMath.round(pc.loyaltyBalance(bilal)), 0.0)
+    }
 }

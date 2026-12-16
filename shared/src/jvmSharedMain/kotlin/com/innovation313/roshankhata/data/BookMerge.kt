@@ -309,9 +309,12 @@ object BookMerge {
         val saleMap = HashMap<Long, Long>()
         val saleItemMap = HashMap<Long, Long>()
         val itemsBySale = there.saleItems.groupBy { it.saleId }
+        // Each of the copy's tickets by the number it bears HERE (BC-1331): a new one's, renumbered or not, and one both books have, as it is here.
+        val saleNumberHere = HashMap<Long, String>()
         for (s in there.sales) {
             val sharedId = s.uid?.let { h.sales[it] } ?: continue
             saleMap[s.id] = sharedId
+            dao.getSale(sharedId)?.let { saleNumberHere[s.id] = it.saleNumber }
             val mine = dao.saleItems(sharedId).associateBy { it.lineNo }
             itemsBySale[s.id].orEmpty().forEach { t -> mine[t.lineNo]?.let { saleItemMap[t.id] = it.id } }
         }
@@ -325,6 +328,7 @@ object BookMerge {
             }
             val id = dao.insertSale(s.copy(id = 0, saleNumber = number, note = note, partyId = s.partyId?.let { partyMap[it] }, ledgerEntryId = null, invoiceId = null))
             saleMap[s.id] = id
+            saleNumberHere[s.id] = number
             newSales += s to id
             for (i in itemsBySale[s.id].orEmpty().sortedBy { it.lineNo }) {
                 saleItemMap[i.id] = dao.insertSaleItem(i.copy(id = 0, saleId = id, productId = i.productId?.let { productMap[it] }, billItemId = i.billItemId?.let { billItemMap[it] }))
@@ -432,6 +436,12 @@ object BookMerge {
 
         // ---- Returns and their lines ----
         val returnLines = there.returnItems.groupBy { it.returnId }
+        // Each of the copy's returns by the number it bears HERE (BC-1331), as the tickets above.
+        val returnNumberHere = HashMap<Long, String>()
+        for (r in there.returns) {
+            val sharedId = r.uid?.let { h.returns[it] } ?: continue
+            dao.getReturn(sharedId)?.let { returnNumberHere[r.id] = it.returnNumber }
+        }
         for (r in n.returns.sortedBy { it.id }) {
             var number = r.returnNumber
             var note = r.note
@@ -444,6 +454,7 @@ object BookMerge {
                 ledgerEntryId = r.ledgerEntryId?.let { entryMap[it] }, refundEntryId = r.refundEntryId?.let { entryMap[it] },
                 refundCashId = r.refundCashId?.let { cashMap[it] }
             ))
+            returnNumberHere[r.id] = number
             val items = returnLines[r.id].orEmpty().map { i ->
                 i.copy(id = 0, returnId = id, saleItemId = i.saleItemId?.let { saleItemMap[it] }, productId = i.productId?.let { productMap[it] },
                     billItemId = i.billItemId?.let { billItemMap[it] })
@@ -473,13 +484,43 @@ object BookMerge {
             val staffId = staffMap[p.staffId] ?: continue
             dao.insertStaffPayment(p.copy(id = 0, staffId = staffId))
         }
+        // A points row's kind is read from its note, which bears its ticket's or its return's number (BC-1271, BC-1321): written with the number
+        // that ticket or return bears HERE (BC-1331, 16 Dec 2026, batch F3), or a renumbered one's rows kept the old number, the points cards
+        // misread them, voiding the merged return gave nothing back and the ticket's spent points were not found. In this same transaction.
+        val notes = LoyaltyNotes(there, saleNumberHere, returnNumberHere)
         for (l in n.loyalty) {
             val partyId = partyMap[l.partyId] ?: continue
-            dao.insertLoyalty(l.copy(id = 0, partyId = partyId, saleId = l.saleId?.let { saleMap[it] }))
+            dao.insertLoyalty(l.copy(id = 0, partyId = partyId, saleId = l.saleId?.let { saleMap[it] }, note = notes.here(l)))
         }
         for (s in n.shifts) dao.insertShift(s.copy(id = 0))
 
         return plan.copy(renumbered = renumbered)
+    }
+
+    /**
+     * The note a copy's points row bears here (BC-1331). The rows' kinds live in their notes (no schema change): a ticket's own rows bear its
+     * number and its id; a return's rows its return number and its ticket's id ([KhataDao.postReturn]); a void's floor row the voided ticket's
+     * number and no id ([KhataDao.voidSale]). When the merge gave that ticket or return another number here, the row takes it; any other note
+     * (the owner's own words) is kept as it is. Each row is matched to its own ticket or return by the copy's ids, never by the text alone, so a
+     * chain of renumbers (the copy's S-000001 became S-000003 while its own S-000003 became S-000005) cannot map a row twice.
+     */
+    internal class LoyaltyNotes(there: BackupCodec.ParsedBackup, private val saleNumberHere: Map<Long, String>, private val returnNumberHere: Map<Long, String>) {
+        private val sales = there.sales.associateBy { it.id }
+        private val returnsByTicket = there.returns.filter { it.saleId != null }.associateBy { it.saleId!! to it.returnNumber }
+        private val salesByPartyNumber = there.sales.filter { it.partyId != null }.associateBy { it.partyId!! to it.saleNumber }
+
+        fun here(l: LoyaltyEntry): String? {
+            val note = l.note ?: return null
+            if (note.isBlank()) return note
+            val saleId = l.saleId
+            if (saleId != null) {
+                returnsByTicket[saleId to note]?.let { r -> return returnNumberHere[r.id] ?: note }
+                val s = sales[saleId] ?: return note
+                return if (s.saleNumber == note) saleNumberHere[s.id] ?: note else note
+            }
+            val voided = salesByPartyNumber[l.partyId to note] ?: return note
+            return saleNumberHere[voided.id] ?: note
+        }
     }
 
     /** The audit row's detail: what came in. */
