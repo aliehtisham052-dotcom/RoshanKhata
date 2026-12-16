@@ -675,7 +675,7 @@ card(7, "value of goods for Zakat", "Which price for the goods",
 card(7, "shop fittings and tools on the Zakat page", "Shelves and tools are not goods for sale",
      "In the fatwa read for this card, shelves, scales, machines, the shop building and a vehicle used in the business are not counted for Zakat. Goods bought for resale are counted.",
      f"Shelves {n(80000)} and a scale {n(5000)} are not entered; goods for sale {n(340000)} are entered.",
-     "A thing bought to be resold is counted even if it looks like equipment; " + SCHOLAR_LINE.lower(),
+     "A thing bought to be resold is counted even if it looks like equipment; whether yours is one is for a qualified Hanafi scholar.",
      "F36", ["ZLEIC"], "SCHOLAR",
      "Fatwa: furniture, machinery, buildings and business cars for use are not zakatable; items bought for resale are.")
 
@@ -783,18 +783,61 @@ def write(rows):
     by = {}
     for r in rows:
         by[r["module"]] = by.get(r["module"], 0) + 1
+    urls = {u for r in rows for u in r["source_url"].split(" | ")}
     md = ["# Knowledge card candidates K5 (Marhala 5), 16 Dec 2026", "",
-          f"{len(rows)} new draft cards for the 8 modules (the 30 existing cards K101..K803 are untouched). Nothing here is in `atoms.tsv` or "
-          "`strings.xml`: the cards enter the app only after a training run. Every source page was opened with WebFetch on 16 Dec 2026 "
-          "(some answers came from the tool's stored copy of the page). The wording is the app's own; no source text is copied. Every "
-          "example figure is computed and asserted in `scripts/k5_build_candidates.py` and the fields pass `scripts/check_knowledge_candidates.py`.",
+          f"{len(rows)} new draft cards for the 8 modules (the 30 existing cards K101..K803 are untouched, so the set would grow from 30 to {30 + len(rows)}). "
+          "Nothing here is in `atoms.tsv` or `strings.xml`: the cards enter the app only after a training run. "
+          f"{len(urls)} different source pages were opened with WebFetch on 16 Dec 2026 and each card's line below says what the page backs "
+          "(a few answers came from the tool's stored copy of the page; the Sales Tax Act was read in its first 200,000 characters, which hold every section used). "
+          "The wording is the app's own; no source text is copied. Every example figure is computed and asserted in "
+          "`scripts/k5_build_candidates.py`; the fields pass `scripts/check_knowledge_candidates.py` (with `--self-test`, 18 planted faults).",
           "", "Per module: " + ", ".join(f"module {m}: {by[m]}" for m in sorted(by)) + ".", "",
-          "Columns of the TSV are those of `atoms.tsv`, with the words themselves in `title`, `definition`, `example`, `exception` (the "
-          "string keys are made when a card goes in). `flag`: SCHOLAR (riba, Zakat, a Shariah ruling), TAX (tax words, never a rate), `-` none.", "",
+          "The TSV has the columns of `atoms.tsv`, but `title`, `definition`, `example`, `exception` hold the words (the string keys are made "
+          "when a card goes in). `flag`: SCHOLAR (riba, Zakat, a Shariah ruling), TAX (tax words, never a rate), `-` none. "
+          "Tiers: 1 law or regulator, 2 government or public body, 3 university, 4 professional or fatwa site.", "",
           "| id | title | source | tier | what the source page supports | flag |", "|---|---|---|---|---|---|"]
     for r in rows:
-        src = " + ".join(x.split(",")[0] if x.startswith(("Federal", "State Bank")) else x for x in r["source"].split(" | "))
-        md.append(f"| {r['id']} | {r['title']} | {src} | {r['source_tier'].replace(' | ', '/')} | {r['supports']} | {r['flag']} |")
+        md.append(f"| {r['id']} | {r['title']} | {r['source']} | {r['source_tier'].replace(' | ', '/')} | {r['supports']} | {r['flag']} |")
+    sch = [r for r in rows if r["flag"] == "SCHOLAR"]
+    tax = [r for r in rows if r["flag"] == "TAX"]
+    md += ["", "## Cards needing the owner's or a scholar's look", "",
+           "### Scholar (a qualified Hanafi scholar answers the Shariah part; the card's own line says so)", ""]
+    for r in sch:
+        md.append(f"- {r['id']} {r['title']}")
+    md += ["", "### Tax words (words only, never a rate; each card tells the reader to verify with the FBR)", ""]
+    for r in tax:
+        md.append(f"- {r['id']} {r['title']}")
+    md += ["",
+           "### Owner decisions and honest limits",
+           "",
+           "1. The flag value TAX is new. `check_knowledge_atoms.py` knows only `-` and lowercase `scholar` (FLAGS), so before any card goes into "
+           "`atoms.tsv` the checker must learn TAX (and the card's own tax line key), or these cards use `-` and carry the line in the exception.",
+           "2. Foreign sources for general business ideas. Pakistani sources exist only for the tax words (FBR, Sales Tax Act, circular), cheques "
+           "(Negotiable Instruments Act, SBP circular) and Islamic terms (SBP glossary). For gross profit, cash flow, stock, credit and similar ideas I "
+           "found no Pakistani public page that explains them: SMEDA's public guides are five unrelated ones, SECP and SBP have none on these. The "
+           "cards use BDC (Canada), business.gov.au and ATO (Australia), universities and extension services, WHO. Same standing as the 30 existing cards.",
+           "3. Card parts that are the app's own, not the source's: K308/K309 days formulas (source defines the idea only), K313 and K406 (idea only), "
+           "K808 (source says rewards are discounts and cost something; the margin arithmetic is the app's), K213 break-even in rupees (the source gives the formula).",
+           "4. K512 says this app adds no charge to a due however long it is late. I found no such code in the shared and app Kotlin (only the Qarz-e-Hasna "
+           "comment in Entities.kt that says none may be applied to it). The owner should confirm this promise before the card goes in.",
+           "5. K215 (discount for paying early) and K515 (credit sale price) are flagged SCHOLAR because the existing K803 was: a price that differs with the time of payment.",
+           "6. K611 (Tier-1 retailer): the FBR FAQ page shows no date and these criteria changed more than once; check against the FBR's current notice before release.",
+           "7. K505 and K506 use an Australian tax page for the principle (genuinely bad, not merely doubtful; recorded in writing). Pakistan's tax treatment was not checked, so both carry TAX and say it is the tax office's rule.",
+           "8. K411 (carrying cost) uses a 10 to 30 percent range from a farm-supply extension paper and the words 'money held up in stock'; it says nothing of interest or the cost of borrowing.",
+           "9. K707 (debts on the Zakat page): the app subtracts everything the shop owes, the fatwa subtracts only loans used for zakatable goods; the card says so and sends the question to the scholar. This is a gap in the Zakat page worth the owner's thought.",
+           "10. Tier 4 only: the Zakat cards K704-K708 (fatwa sites) and none other; all are SCHOLAR. K107 mixes AccountingCoach (tier 4) with BDC (tier 2).",
+           "",
+           "### Dropped, and why",
+           "",
+           "- Dispute on a due: the Business Victoria page only points to outside dispute bodies; no support for a card.",
+           "- Credit until harvest (season credit): the World Bank input-finance paper names supplier credit and the harvest lag only in passing, without how repayment works.",
+           "- Operating profit / operating expenses as a separate card: overlaps gross profit, net profit and fixed cost.",
+           "- Quote against estimate: the page does not discuss estimates, so only the quote card was kept.",
+           "- Invoice against bill, receipt: the first search hits were commercial blogs (tier 5); the government pages of business.gov.au were used instead.",
+           "- Loyalty points: the first hits were Shopify blog pages (tier 5); two extension pages were used instead.",
+           "- Price endings (.99 and the like), volume rebate or scheme slab, opening balance, withholding agent's certificate: no usable tier 1-3 page found, or the page did not say it (the FBR withholding page does not mention a certificate).",
+           "- Drawer count over or short as its own card: the app's day close and the existing cards already cover it.",
+           ""]
     OUT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
 
 
