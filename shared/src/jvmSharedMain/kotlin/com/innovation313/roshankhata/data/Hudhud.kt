@@ -3284,7 +3284,10 @@ object Hudhud {
         val left = said.subList(0, at).joinToString(" ")
         val right = said.subList(at + 1, said.size)
         val leftSide = orderSide(left, n) ?: return null
-        val rightSide = orderSide(right.joinToString(" "), n) ?: run {
+        val rightJoined = right.joinToString(" ")
+        // BC-1440: a second clause that names its own man ("… aur Nazir se 150 le lo") is HIS entry, never the first man's.
+        val rightOwn = orderSide(rightJoined, n)
+        val rightSide = rightOwn ?: run {
             // "200 le lo", "200 rupay de do": a figure, "rupay", the order's tail and nothing else.
             val give = GIVE_DO_TAILS.firstOrNull { t -> right.size > t.size && right.takeLast(t.size) == t }?.size
             val take = TAKE_LO_TAILS.firstOrNull { t -> right.size > t.size && right.takeLast(t.size) == t }?.size
@@ -3298,8 +3301,11 @@ object Hudhud {
         val a2 = amountOf(right)?.takeIf { it > 0.0 } ?: return null
         val nameWords = VoiceEntry.nameWords(left, n.map { it.name })
         val ids = partiesOf(n, nameWords, left)
+        // The second clause's man: its own when it names one (BC-1440), else the first clause's ("aur 200 le lo").
+        val nameWords2 = if (rightOwn != null) VoiceEntry.nameWords(rightJoined, n.map { it.name }) else nameWords
+        val ids2 = if (rightOwn != null) partiesOf(n, nameWords2, rightJoined) else ids
         val day = entryDayOf(clean, n, g)
-        fun pair(flip: Boolean) = Ask.Entries(listOf(Ask.Entry(a1, leftSide != flip, ids, nameWords, day), Ask.Entry(a2, rightSide != flip, ids, nameWords, day)))
+        fun pair(flip: Boolean) = Ask.Entries(listOf(Ask.Entry(a1, leftSide != flip, ids, nameWords, day), Ask.Entry(a2, rightSide != flip, ids2, nameWords2, day)))
         return Ask.DidYouMean(listOf(pair(false), pair(true)), Unsure.SIDE)
     }
 

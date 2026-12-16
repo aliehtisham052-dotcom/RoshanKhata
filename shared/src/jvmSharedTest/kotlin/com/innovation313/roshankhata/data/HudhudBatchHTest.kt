@@ -85,6 +85,22 @@ class HudhudBatchHTest {
         }
     }
 
+    // BC-1440 (16 Dec 2026, final review): the second order names its own man; his amount is his, never the first man's.
+    @Test fun `two orders to two men keep each man's own amount`() {
+        for ((l, s) in listOf("ur-Latn" to "Sultan ko 450 de do aur Nazir se 150 le lo", "ur" to "سلطان کو 450 دے دو اور نذیر سے 150 لے لو",
+            "hi" to "सुल्तान को 450 दे दो और नज़ीर से 150 ले लो", "ur-Latn" to "Sultan ko 450 de do aur Nazir ko 150 de do")) bothWays { mode ->
+            val a = read(l, s)
+            assertTrue("$mode [$l] $s -> $a", a !is Ask.DidYouMean || a.options.all { o ->
+                o !is Ask.Entries || (o.entries[0] as Ask.Entry).ids == listOf(2L) && (o.entries[1] as Ask.Entry).ids != listOf(2L) })
+        }
+        // The second clause with no man of its own is still the first man's.
+        HudhudSense.use(null)
+        try {
+            val a = read("ur-Latn", "Sultan ko 450 de do aur 150 le lo") as Ask.DidYouMean
+            assertTrue("$a", ((a.options[0] as Ask.Entries).entries[1] as Ask.Entry).ids == listOf(2L))
+        } finally { HudhudSense.use(shipped) }
+    }
+
     // ------------------------------------------------------------------------------------------------ BC-1402, BC-1400, BC-1403
 
     @Test fun `Sindhi and Indonesian late payers are who has not paid`() {
