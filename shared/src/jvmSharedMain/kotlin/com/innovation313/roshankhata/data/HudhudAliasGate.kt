@@ -93,7 +93,9 @@ object HudhudAliasGate {
                 Rule.GOODS -> if (read !is Hudhud.Ask.Guessed && (sure is Hudhud.Ask.NeedGoods || sure is Hudhud.Ask.Goods)) return frame
                 // "X kitna hai" says no only on a reading it is sure of: a nickname with a describing word ("kala seth kitna hai")
                 // is only guessed to be the shop's figure, and such a nickname is kept today; "kul udhaar kitna hai" is the figure.
-                Rule.SURE -> if (read !is Hudhud.Ask.Guessed && !asksWhichOrAddress(sure, read, kind, span, frame)) return frame
+                // BC-1397 (16 Dec 2026, batch H): "sure" by the rules too — a sense's certainty alone is re-rolled by every retrain (window 4's
+                // candidate was sure "kala seth kitna hai" and "mithu kitna hai" were the shop's figure and refused the shop's own nicknames).
+                Rule.SURE -> if (read !is Hudhud.Ask.Guessed && rulesMean(frame) && !asksWhichOrAddress(sure, read, kind, span, frame)) return frame
                 Rule.WHOSE -> if (!asksWhichOrAddress(sure, read, kind, span, frame)) return frame
             }
         }
@@ -109,6 +111,12 @@ object HudhudAliasGate {
         if (kind == AliasKind.PARTY && sure is Hudhud.Ask.Chat && sure.talk == Hudhud.Talk.ADDRESS) return true
         val owned = frame.split(' ').getOrNull(span.size)?.let { Hudhud.norm(it) in HudhudAlias.OF } == true
         return HudhudAlias.asksWhich(read, kind, span, owned)
+    }
+
+    /** The rules alone read [frame] as something asked (no unknown, no "whose?", no talk): the word means something there. */
+    private fun rulesMean(frame: String): Boolean {
+        val r = Hudhud.byRules(frame, emptyList(), emptyList(), null, emptyList())
+        return r != Hudhud.Ask.Unknown && r !is Hudhud.Ask.NeedName && r !is Hudhud.Ask.Chat && r !is Hudhud.Ask.NeedGoods
     }
 
     private enum class Rule { WHOSE, SURE, GOODS }
