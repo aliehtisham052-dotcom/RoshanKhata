@@ -16,6 +16,10 @@ import org.junit.Test
  * - BC-1402: Sindhi and Indonesian "which customers pay late" are who has not paid.
  * - BC-1400: how many times something happened on a day finds no help page.
  * - BC-1403: what a feature is, or where, is its page, never its figures.
+ * - BC-1349 (money, umbrella): the rules' biggest masked money shapes read their own meaning — who took a product (its buyers, not its
+ *   price), what a man said about when he pays (his promise, not his balance), who is to pay over a span (likely payers, not the shop's
+ *   payables).
+ * - BC-934: safe misses narrowed — a two-way noun or a transfer that happened is asked, never left with no draft.
  * Invented sentences and names only. The sd and id rows want a native read.
  */
 class HudhudBatchHTest {
@@ -95,6 +99,25 @@ class HudhudBatchHTest {
         }
         for ((l, s) in listOf("ur-Latn" to "cashbook kya cheez hai", "en" to "what is the cashbook for")) bothWays { mode ->
             assertEquals("$mode [$l] $s", Ask.Help("intro_cashbook"), read(l, s))
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ BC-1349 (money), BC-934
+
+    @Test fun `the biggest masked money shapes read their own meaning by the rules`() {
+        for ((l, s) in listOf("ur-Latn" to "DAP kaun kaun le gaya", "ur-Latn" to "DAP kis kis ko di")) bothWays { mode ->
+            assertEquals("$mode [$l] $s", Ask.Goods(listOf(101L), Hudhud.GoodsFacet.BUYERS), read(l, s))
+        }
+        bothWays { mode -> assertEquals(mode, Ask.Person(listOf(2L), Hudhud.Facet.PROMISE), read("ur-Latn", "Sultan ne kab dene ka kaha tha")) }
+        for ((l, s) in listOf("ur-Latn" to "is mahine kaun paise dene wala hai", "ur-Latn" to "kaun kaun dene wale hain is hafte")) bothWays { mode ->
+            assertEquals("$mode [$l] $s", Ask.WhenPays(emptyList()), read(l, s))
+        }
+    }
+
+    @Test fun `a two-way noun or a transfer that happened is asked, its amount kept`() {
+        for ((l, s) in listOf("ur-Latn" to "Nazir ki 750 ki payment ho gayi", "ur-Latn" to "Nazir ke 750 transfer ho gaye")) bothWays { mode ->
+            val a = read(l, s)
+            assertTrue("$mode [$l] $s -> $a", a is Ask.DidYouMean && a.unsure == Hudhud.Unsure.SIDE && a.options.all { it is Ask.Entry && it.amount == 750.0 })
         }
     }
 }

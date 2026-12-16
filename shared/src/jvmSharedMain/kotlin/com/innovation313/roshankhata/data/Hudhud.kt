@@ -6920,6 +6920,10 @@ object Hudhud {
         if (has(joined, CASHBOOK_NAMES) && said.none { w -> w.any { it.isDigit() } || knownName(w, names) || knownName(w, goods) }) {
             return Ask.Cashbook(VoiceQuestion.windowOf(heard))
         }
+        // BC-1349 (16 Dec 2026, batch H, money): who is to pay over a span ("kaun paise dene wala hai is hafte", "is hafte kaun dene wale
+        // hain"): those likely to pay the shop, never the shop's own payables (the rules read "dene" as the shop's to give).
+        if (VoiceQuestion.windowOf(heard) != null && has(joined, WHO_ASK) && has(joined, GIVER_FORMS) && !has(joined, NOT_SAID) &&
+            said.none { w -> w.any { it.isDigit() } || knownName(w, names) } && !VoiceQuestion.shopWillPay(heard)) return Ask.WhenPays(emptyList())
         if (!totalStated(heard, joined)) {
             HudhudEveryday.read(heard, VoiceQuestion.windowOf(heard)) { w -> knownName(w, names) || knownName(w, goods) }?.let {
                 // BC-1352: "how many sales invoices this week" counts the invoices, never the counter's tickets the everyday "how many
@@ -7022,7 +7026,7 @@ object Hudhud {
         // The shop's own "I will pay" ("I will pay Ali tomorrow", "main Ali ko kal dunga") is the shop paying, never the day the customer
         // pays it (Marhala 1, BC-323: it was Ali's promised day, the other side's money).
         val willPay = (has(joined, WILL_PAY) || ((has(joined, WHEN) || has(joined, WHO)) && has(joined, PAY))) &&
-            !mind.has(HudhudMind.C.LAST) && "did" !in said && !HudhudEveryday.negated(joined) && !VoiceQuestion.shopWillPay(heard)
+            (!mind.has(HudhudMind.C.LAST) || has(joined, BY_WHEN)) && "did" !in said && !HudhudEveryday.negated(joined) && !VoiceQuestion.shopWillPay(heard)
         // The owner's private note on somebody (14 Nov 2026): "Ali ka note", "Ali's private note", "uska niji note", "kis ka note
         // hai". Only a sentence of nothing but the note's words, a name and little words ([HudhudNote]); any other is read as
         // before. Taken before the features and the follow-ups: a carried "uska note" is the note, not the balance.
@@ -7066,6 +7070,8 @@ object Hudhud {
         ) return Ask.NeedName(facetOf(mind))
         if (named.isNotEmpty()) {
             tookOf(said, mind, named, names, goods, topics, window)?.let { return it }
+            // BC-1349 (16 Dec 2026, batch H): what he said about when he will pay ("Javed ne kab dene ka kaha") is his promise, never his balance.
+            if (has(joined, SAID_WHEN_GIVE) && !has(joined, NOT_SAID)) return Ask.Person(named, Facet.PROMISE)
             if (willPay) return Ask.WhenPays(named)
             // "How much did Bashir pay last month": the "last" is the span's, not his last payment (the same words in English).
             // A span he cannot give is the span's too ("2 din pehle", "the last fiscal year", "pehle 6 mahine"): its words hold
@@ -8199,7 +8205,9 @@ object Hudhud {
         HudhudRecords.facet(m.said.joinToString(" "), m, figure)?.let { return Ask.Goods(ids, it) }
         val sold = figure == VoiceQuestion.Kind.SALES_TODAY || figure == VoiceQuestion.Kind.SALES_MONTH
         // "Buyers" by their own noun (14 Dec 2026, BC-1109): "لیست خریداران …", "… جي خريدارن جي لسٽ", "daftar pembeli …", "… के खरीदार".
+        // BC-1349: who took it or to whom it was given ("Urea kaun kaun le gaya", "Urea kis kis ko di") are its buyers too.
         val buyers = (m.has(HudhudMind.C.WHO) && m.has(HudhudMind.C.BOUGHT) && !m.has(HudhudMind.C.PRICE)) || m.has(HudhudMind.C.CUSTOMER) ||
+            (m.has(HudhudMind.C.WHO) && !m.has(HudhudMind.C.PRICE) && has(m.said.joinToString(" "), TOOK_IT)) ||
             has(m.said.joinToString(" "), BUYER_NOUNS)
         val facet = when {
             sold -> GoodsFacet.SOLD
@@ -10702,6 +10710,16 @@ object Hudhud {
 
     /** "…or not" closing a yes/no about the day ("আজ কিছু বিক্রি হলো কি না"). */
     private val OR_NOT by lazy { listOf("কি না", "কিনা", "ya nahi", "ya nahin", "یا نہیں", "या नहीं", "or not", "atau tidak", "ya tidak", "أم لا", "يا لا", "یا نه") }
+
+    /** BC-1349: "by when" — "Javed kab tak paise dega" asks his promised day, though "tak" alone may be a span's last. */
+    private val WHO_ASK by lazy { listOf("kaun", "kon", "koun", "kaunse", "who", "کون", "कौन") }
+    private val GIVER_FORMS by lazy { listOf("dene wala", "dene wale", "dene waala", "dene waale", "dene walay", "دینے والا", "دینے والے", "देने वाला", "देने वाले") }
+    private val TOOK_IT by lazy { listOf("le gaya", "le gaye", "le gayi", "le gae", "ko di", "ko diya", "ko diye", "ko bechi", "ko becha", "ko beche",
+        "لے گیا", "لے گئے", "لے گئی", "کو دی", "کو دیا", "کو دیے", "کو بیچی", "کو بیچا", "ले गया", "ले गए", "ले गई", "को दी", "को दिया", "को बेची", "को बेचा", "took it") }
+    private val BY_WHEN by lazy { listOf("kab tak", "kab talak", "کب تک", "कब तक", "by when") }
+    /** BC-1349: his word of when he will pay ([byRules]: his promise). */
+    private val SAID_WHEN_GIVE by lazy { listOf("kab dene ka kaha", "kab dene ka bola", "kab dene ka keh", "kab dene ki baat", "dene ka wada",
+        "کب دینے کا کہا", "کب دینے کا بولا", "कब देने का कहा", "कब देने का बोला", "said he would pay", "said he will pay", "when he said he would pay") }
 
     private val WILL_PAY by lazy { listOf(
         "dega", "degi", "denge", "dein ge", "dain ge", "de ga", "de gi", "ada karega", "ada karegi", "ada karenge",
