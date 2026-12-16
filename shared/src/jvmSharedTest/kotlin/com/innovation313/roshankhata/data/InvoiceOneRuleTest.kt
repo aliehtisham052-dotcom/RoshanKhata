@@ -51,6 +51,9 @@ class InvoiceOneRuleTest {
         assertTrue("the last-invoice card", facts.substringAfter("private suspend fun lastInvoice(").substringBefore("val twins").contains("it.isInvoiceMade()"))
         assertFalse("no reader of invoices made filters on the kind alone", facts.contains("it.kind == DocKind.INVOICE"))
         val page = file("desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/RecordsPanes.kt")
-        assertTrue("the computer's month money", page.contains("thisMonth.filter { it.isInvoiceMade() }.sumOf { it.grandTotal }"))
+        // The computer's month money reads the one shared rule (BC-1302 moved it there): invoices made, inside the month so far.
+        assertTrue("the computer's month money", page.contains("InvoiceSummary.monthMoney(thisMonth)"))
+        val invoiceKt = file("$data/Invoice.kt")
+        assertTrue("monthMoney counts invoices made only", invoiceKt.substringAfter("fun monthMoney(").substringBefore("\n    }").contains("it.isInvoiceMade() && MonthWindow.inThisMonth("))
     }
 }
