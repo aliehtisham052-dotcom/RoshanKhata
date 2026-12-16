@@ -72,6 +72,17 @@ object Calc {
     }
 
     /**
+     * Whether any of a form's boxes holds a figure typed below nought (BC-1443): the one check every Save
+     * that reads magnitudes asks before it writes, on the phone and the computer alike, so a refused box
+     * stops the Save with amount_no_minus instead of being skipped (a dropped line, a line with no rate,
+     * an emptied total). A null or blank box is no minus.
+     */
+    fun anyBelowZero(vararg boxes: String?): Boolean = boxes.any { it != null && typedBelowZero(it) }
+
+    /** [anyBelowZero] over a list of boxes (each line's quantity and rate). */
+    fun anyBelowZero(boxes: Iterable<String?>): Boolean = boxes.any { it != null && typedBelowZero(it) }
+
+    /**
      * The words an amount box shows when [evalAmount] refused it: "write it
      * without a minus" for a figure typed below nought, else "enter a valid
      * amount" (string names, as words.W holds them).

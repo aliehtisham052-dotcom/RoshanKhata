@@ -101,6 +101,34 @@ class HudhudBatchHTest {
         } finally { HudhudSense.use(shipped) }
     }
 
+    // BC-1441 (16 Dec 2026, final review): two men of the book and an order: no entry is drafted for a guessed one of them.
+    @Test fun `an order naming two men drafts no entry for either`() {
+        fun entries(a: Ask): List<Ask.Entry> = when (a) {
+            is Ask.Entry -> listOf(a)
+            is Ask.Entries -> a.entries.filterIsInstance<Ask.Entry>()
+            is Ask.DidYouMean -> a.options.flatMap { entries(unwrap(it)) }
+            else -> emptyList()
+        }
+        for ((l, s) in listOf("ur-Latn" to "Sultan Nazir 500 de do", "ur-Latn" to "Sultan Nazir ko 500 de do", "ur-Latn" to "Javed Faisal se 300 le lo",
+            "ur" to "سلطان نذیر 500 دے دو")) bothWays { mode ->
+            val a = read(l, s)
+            assertTrue("$mode [$l] $s -> $a", entries(a).isEmpty())
+        }
+        // BC-1444: a whole name holding a word of the money's way ("mila") gives no side of its own: asked both ways, as "Sultan 500 de do".
+        val bibi = book + Hudhud.Name(9L, "Mila Bibi")
+        bothWays { mode ->
+            val s = "Mila Bibi 500 de do"
+            val a = unwrap(Hudhud.understand(s, bibi, HudhudRealPages.forApp("ur-Latn"), "ur-Latn", goods, null, emptyList()))
+            assertTrue("$mode $s -> $a", a is Ask.DidYouMean && entries(a).map { it.isGiven }.toSet() == setOf(true, false) &&
+                entries(a).all { it.amount == 500.0 && it.ids == listOf(9L) })
+        }
+        // One man: unchanged, his amount asked both ways.
+        bothWays { mode ->
+            val a = read("ur-Latn", "Sultan 500 de do")
+            assertTrue("$mode Sultan 500 de do -> $a", entries(a).size == 2 && entries(a).all { it.amount == 500.0 && it.ids == listOf(2L) })
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ BC-1402, BC-1400, BC-1403
 
     @Test fun `Sindhi and Indonesian late payers are who has not paid`() {

@@ -3198,6 +3198,8 @@ object Hudhud {
         val tail = GIVE_DO_TAILS.firstOrNull { t -> said.size > t.size + 1 && said.takeLast(t.size) == t } ?: return read
         val rest = said.dropLast(tail.size)
         if (rest.any { it in CASE_MARKS || it in SHOP_SELF_DOERS }) return read
+        // BC-1441: two men of the book said ("Sultan Nazir 500 de do": who gives whom?) is no one man's entry: the reading as it was.
+        if (twoMenSaid(rest, n)) return read
         val restJoined = rest.joinToString(" ")
         val unknownName = rest.count { w -> w.none { it.isDigit() } } in 1..2 && rest.count { w -> w.any { it.isDigit() } } == 1 &&
             rest.all { w -> w.any { it.isDigit() } || (HudhudMind.meaningOf(w).isEmpty() && w !in QUIET_SET && w !in VOCATIVE_SET && w !in STOP_SET) }
@@ -3237,9 +3239,22 @@ object Hudhud {
         if (said[at] !in (if (give) TO_MARKS else FROM_MARKS) || at < 1 || at > 3) return null
         val man = said.subList(0, at)
         val known = man.any { knownName(it, names) }
+        // BC-1441: two men of the book before the mark ("Sultan Nazir ko 500 de do": Sultan, give Nazir?) is no order of one man.
+        if (twoMenSaid(man, names)) return null
         if (!man.all { w -> knownName(w, names) || (!known && w.none { it.isDigit() } && HudhudMind.meaningOf(w).isEmpty() && w !in QUIET_SET && w !in STOP_SET) }) return null
         val between = said.subList(at + 1, said.size - tail)
         return give.takeIf { between.isNotEmpty() && between.all { w -> w.any { it.isDigit() } || w in ORDER_CURRENCY } }
+    }
+
+    /**
+     * BC-1441 (16 Dec 2026, final review): whether [ws] holds words of two different men of the book — words of a name that no ONE
+     * name of the book holds all of ("Sultan Nazir": two men; "Mila Bibi" or "Ali Raza": one man's whole name). Such an order is never
+     * drafted for a guessed one of them.
+     */
+    private fun twoMenSaid(ws: List<String>, n: List<Name>): Boolean {
+        val known = ws.filter { w -> w.none { it.isDigit() } && knownName(w, n) }.distinct()
+        if (known.size < 2) return false
+        return n.none { nm -> known.all { w -> knownName(w, listOf(nm)) } }
     }
 
     private val DENA_LENA by lazy { listOf("dena", "lena", "دینا", "لینا", "देना", "लेना").map { norm(it) }.toSet() }
@@ -7015,7 +7030,9 @@ object Hudhud {
         aboutHim(mind, joined) { w -> knownName(w, names) || knownName(w, goods) }?.let { return it }
         // The figures of a date are no amount ("Ali ko 12 November ko 500 diye" is 500, never 12).
         val entry = VoiceEntry.parse(VoiceQuestion.withoutDate(heard) { w -> knownName(w, names) || knownName(w, goods) }, emptyList(), language)
-            .let { e -> if (e.isGiven != null) e else nameMaskedSide(heard, names, language, e.amount)?.let { e.copy(isGiven = it) } ?: e }
+            // BC-1444: with a man's whole name said, the side is the one read with his name stood in, even where the name's own word
+            // gave a side ("Mila Bibi 500 de do" was "I got 500" by the "mila" of his name).
+            .let { e -> nameMaskedRead(heard, names, language, e.amount)?.let { m -> e.copy(isGiven = m.side) } ?: e }
         // "did" / "does" and Urdu-Persian "آیا" ask only where they open the sentence (BC-1397): "Kamran sent 500 but I did not receive the
         // stock" and "رفیق کو 700 دے آیا" (came) are statements.
         val asking = heard.any { it == '?' || it == '\u061F' } || has(joined, QUESTION_INNER) || said.first() in ASKS_FIRST ||
@@ -9725,16 +9742,23 @@ object Hudhud {
      * BC-1430 (16 Dec 2026): the name is stood in by one plain word of a man ([NAME_STAND_IN]), never taken out — "Mila Bibi ne 700 diye" read
      * as "ne 700 diye", a "ne" with no doer before it, which voice entry reads as the shop's own giving: "I gave 700", the wrong side.
      */
-    private fun nameMaskedSide(heard: String, names: List<Name>, language: String?, amount: Double?): Boolean? {
+    private class NameMaskedSide(val side: Boolean?)
+
+    /**
+     * BC-1444 (16 Dec 2026, final review): the BC-934 reading above for every sentence with a man's whole name of two words or more, not
+     * only where voice entry read no side: a word of his name ("mila" of "Mila Bibi") read as the money's way gave "Mila Bibi 500 de do" the
+     * side "I got 500", drafted by itself. Null where no such name is said or the stood-in reading finds another amount.
+     */
+    private fun nameMaskedRead(heard: String, names: List<Name>, language: String?, amount: Double?): NameMaskedSide? {
         if (amount == null) return null
         val w = words(heard)
         val man = names.map { words(it.name) }.filter { it.size >= 2 }.firstOrNull { nw -> w.windowed(nw.size).any { it == nw } } ?: return null
         val at = w.windowed(man.size).indexOfFirst { it == man }
         val masked = (w.subList(0, at) + NAME_STAND_IN + w.subList(at + man.size, w.size)).joinToString(" ")
-        return VoiceEntry.parse(masked, emptyList(), language).takeIf { it.amount == amount }?.isGiven
+        return VoiceEntry.parse(masked, emptyList(), language).takeIf { it.amount == amount }?.let { NameMaskedSide(it.isGiven) }
     }
 
-    /** "Falan" (so-and-so): a man with no word of money in him, standing in for a name ([nameMaskedSide], BC-1430). */
+    /** "Falan" (so-and-so): a man with no word of money in him, standing in for a name ([nameMaskedRead], BC-1430). */
     private val NAME_STAND_IN = "falan"
 
     private val TWO_WAY_NOUN_SET: Set<String> by lazy {

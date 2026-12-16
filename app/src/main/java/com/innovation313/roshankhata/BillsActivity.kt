@@ -305,7 +305,9 @@ class BillsActivity : BaseActivity() {
         val dueDate: Long?,
         /** How it was paid now: null on credit (udhaar), else a PaymentMethod key ("cash" takes it from the drawer). */
         val paidWith: String?,
-        val note: String?
+        val note: String?,
+        /** The total box as typed (BC-1443): a refused figure ("-5000") comes back as typed, never an emptied box. */
+        val totalText: String? = null
     )
 
     /**
@@ -347,7 +349,8 @@ class BillsActivity : BaseActivity() {
         )
         (restore?.supplierName ?: prefillSupplier)?.let { etSupplier.setText(it, false) }
         restore?.billNumber?.let { etNumber.setText(it) }
-        restore?.total?.let { etTotal.setText(com.innovation313.roshankhata.ui.Calc.trim(it)) }
+        restore?.totalText?.takeIf { it.isNotBlank() }?.let { etTotal.setText(it) }
+            ?: restore?.total?.let { etTotal.setText(com.innovation313.roshankhata.ui.Calc.trim(it)) }
         restore?.note?.let { etNote.setText(it) }
         // How it was settled (4 Nov 2026): On credit first and chosen, as most supplier bills are; paid now in cash
         // (the drawer), or by bank, wallet, cheque or online (not the drawer). The old single "paid in cash" tick was
@@ -444,7 +447,8 @@ class BillsActivity : BaseActivity() {
                     billDate = billDate,
                     dueDate = dueToSave(),
                     paidWith = paidWith(),
-                    note = etNote.text.toString().trim().ifEmpty { null }
+                    note = etNote.text.toString().trim().ifEmpty { null },
+                    totalText = etTotal.text.toString()
                 )
             }
             .setPositiveButton(R.string.save) { _, _ ->
@@ -455,7 +459,8 @@ class BillsActivity : BaseActivity() {
                     billDate = billDate,
                     dueDate = dueToSave(),
                     paidWith = paidWith(),
-                    note = etNote.text.toString().trim().ifEmpty { null }
+                    note = etNote.text.toString().trim().ifEmpty { null },
+                    totalText = etTotal.text.toString()
                 )
             }
             .show().also { com.innovation313.roshankhata.ui.CalcPad.dock(it, view, view.findViewById(R.id.billKeypad)); com.innovation313.roshankhata.ui.KeyboardFollow.dialog(it)
@@ -645,11 +650,12 @@ class BillsActivity : BaseActivity() {
         billDate: Long,
         dueDate: Long?,
         paidWith: String?,
-        note: String?
+        note: String?,
+        totalText: String? = null
     ) {
         // The bill typed so far: leaving the item form or the "item added" box
         // goes back to it rather than losing it (4 Nov 2026).
-        val draft = BillDraft(supplierName, billNumber, total, billDate, dueDate, paidWith, note)
+        val draft = BillDraft(supplierName, billNumber, total, billDate, dueDate, paidWith, note, totalText)
         showAddItemDialog(onClosed = { startNewBill(restore = draft) }) { item ->
             pendingItems.add(item)
 
@@ -660,10 +666,10 @@ class BillsActivity : BaseActivity() {
                     R.plurals.items_count, pendingItems.size, pendingItems.size
                 ))
                 .setNeutralButton(R.string.add_item) { _, _ ->
-                    collectItems(supplierName, billNumber, total, billDate, dueDate, paidWith, note)
+                    collectItems(supplierName, billNumber, total, billDate, dueDate, paidWith, note, totalText)
                 }
                 .setPositiveButton(R.string.save) { _, _ ->
-                    saveBill(supplierName, billNumber, total, billDate, dueDate, paidWith, note)
+                    saveBill(supplierName, billNumber, total, billDate, dueDate, paidWith, note, totalText)
                 }
                 .show()
         }
@@ -789,11 +795,12 @@ class BillsActivity : BaseActivity() {
         billDate: Long,
         dueDate: Long?,
         paidWith: String?,
-        note: String?
+        note: String?,
+        totalText: String? = null
     ) {
         // The dialog has already closed by the time this runs, so every stop
         // below reopens the form as it was rather than losing the bill.
-        val draft = BillDraft(supplierName, billNumber, total, billDate, dueDate, paidWith, note)
+        val draft = BillDraft(supplierName, billNumber, total, billDate, dueDate, paidWith, note, totalText)
 
         if (supplierName.isEmpty()) {
             Toast.makeText(this, R.string.enter_supplier, Toast.LENGTH_LONG).show()
@@ -804,7 +811,8 @@ class BillsActivity : BaseActivity() {
         // Checked before a new supplier is offered, so a supplier is never
         // created for a bill that then cannot be saved.
         if (total == null || total <= 0.0) {
-            Toast.makeText(this, R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
+            // A total typed below nought says why, and comes back as typed (BC-1443), never an emptied box.
+            Toast.makeText(this, if (com.innovation313.roshankhata.ui.Calc.anyBelowZero(totalText)) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
             startNewBill(restore = draft)
             return
         }

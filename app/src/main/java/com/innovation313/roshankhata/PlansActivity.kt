@@ -217,6 +217,12 @@ class PlansActivity : BaseActivity() {
                         etTotal.requestFocus()
                         return@onSaveWrite
                     }
+                    // An instalment typed below nought is refused and said, never saved as no instalment (BC-1442; the computer's form, BC-1392).
+                    if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etInstallment.text.toString())) {
+                        Toast.makeText(this@PlansActivity, R.string.amount_no_minus, Toast.LENGTH_LONG).show()
+                        etInstallment.requestFocus()
+                        return@onSaveWrite
+                    }
 
                     // AppScope, not lifecycleScope — a quick Back press right
                     // after Save must not be able to cancel this plan before it

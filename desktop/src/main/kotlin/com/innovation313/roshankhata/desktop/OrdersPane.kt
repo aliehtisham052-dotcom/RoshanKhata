@@ -253,6 +253,9 @@ private fun ReceiveDialog(dao: KhataDao, o: PurchaseOrderWithLines, words: Words
     val got = remember { o.items.map { Got(it) } }
     var pickingFor by remember { mutableStateOf<Got?>(null) }
     var billNumber by remember { mutableStateOf("") }
+    // A quantity or rate typed below nought stops Save with its reason (BC-1443): never a line dropped or saved with no rate.
+    var problem by remember { mutableStateOf<String?>(null) }
+    val noMinus = word(W.amount_no_minus)
     val total = got.sumOf { (Calc.evalAmount(it.qty) ?: 0.0) * (Calc.evalAmount(it.rate) ?: 0.0) }
     val title = word(W.po_receive)
     // What arrived is typed here (quantities, rates, batches, expiry, the bill's number): Esc and the ✕ ask first once any
@@ -260,9 +263,12 @@ private fun ReceiveDialog(dao: KhataDao, o: PurchaseOrderWithLines, words: Words
     fun formNow(): List<Any?> = listOf(billNumber) + got.map { listOf(it.qty, it.rate, it.batch, it.expiry) }
     val opened = remember { formNow() }
     AppDialog(onCloseRequest = onClose, dirty = { formNow() != opened }, title = title, state = rememberDialogState(width = fitW(720.dp), height = fitH(640.dp))) {
-        DialogFrame(title, subtitle = o.order.orderNumber, onClose = onClose, footer = {
+        DialogFrame(title, subtitle = o.order.orderNumber, onClose = onClose,
+            footerStart = { problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) } }, footer = {
             CancelButton(onClose, kind = ButtonKind.STANDARD)
             FluentButton(word(W.save), {
+                if (Calc.anyBelowZero(got.flatMap { listOf(it.qty, it.rate) })) { problem = noMinus; return@FluentButton }
+                problem = null
                 scope.launch {
                     val items = got.mapNotNull { g ->
                         val q = Calc.evalAmount(g.qty) ?: return@mapNotNull null

@@ -247,6 +247,7 @@ internal fun ItemForm(existing: BillItem? = null, onBusy: (Boolean) -> Unit = {}
     var problem by remember { mutableStateOf<String?>(null) }
     val needProduct = word(W.enter_product)
     val needQty = word(W.enter_valid_amount)
+    val noMinus = word(W.amount_no_minus)
     Column(Modifier.fillMaxWidth().background(Look.subtle, Look.ctl).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // The shop's products as the name is typed (the phone's bill form suggests them): a pick fills the name,
         // and the product's own unit when none is typed.
@@ -271,6 +272,8 @@ internal fun ItemForm(existing: BillItem? = null, onBusy: (Boolean) -> Unit = {}
             val q = Calc.evalAmount(qty)
             when {
                 name.isBlank() -> problem = needProduct
+                // A quantity or rate typed below nought stops the line with its reason (BC-1443): never added with no rate.
+                Calc.anyBelowZero(qty, rate) -> problem = noMinus
                 q == null -> problem = needQty
                 else -> {
                     val line = BillItem(
