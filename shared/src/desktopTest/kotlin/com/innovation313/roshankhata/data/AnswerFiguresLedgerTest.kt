@@ -14,7 +14,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import kotlinx.coroutines.flow.first
 
@@ -267,7 +266,8 @@ class AnswerFiguresLedgerTest : AnswerFigureBase() {
         assertEquals("over the limit there is no room", 0.0, num(bilalRoom.figure), 0.0)
         assertEquals("over by 200.50", 200.50, nums(bilalRoom.lines[1]).single(), 0.0)
         assertNull(ask(dao, Hudhud.Ask.Limit(Hudhud.LimitAsk.ROOM, listOf(free))).figure)
-        // At exactly the limit there is no room and no excess: the card is calm (D28: the party list's badge already says "over" at this point).
+        // At exactly the limit there is no room and no excess: the card is calm (D28, decided 16 Dec 2026: at the limit is not over; the party
+        // list's badge says "at the limit" by the same rule, CreditLimit.state).
         val noor = dao.insertParty(party("Noor Bibi", "0300 0000004").copy(creditLimit = 600.00))
         entry(dao, noor, 600.00, true, now - day)
         val atLimit = ask(dao, Hudhud.Ask.Limit(Hudhud.LimitAsk.ROOM, listOf(noor)))
@@ -280,18 +280,39 @@ class AnswerFiguresLedgerTest : AnswerFigureBase() {
     }
 
     /**
-     * OPEN FAULT (16 Dec 2026, found in batch B9), BC-1370: the account card's "Limit used" is the unrounded quotient, printed with every digit the
-     * division has. Invented: Ali owes 1,100.05 against a limit of 3,000.00; 1,100.05 / 3,000.00 x 100 is 36.66833333333333 and the card says
-     * "Limit used: 36.66833333333333%"; every other percent on a card is rounded to two places first. Not fixed (the owner's rule).
+     * BC-1370 (fixed 16 Dec 2026, batch F3; found in batch B9): the account card's "Limit used" was the unrounded quotient, printed with every digit
+     * the division has. Invented: Ali owes 1,100.05 against a limit of 3,000.00; 1,100.05 / 3,000.00 x 100 is 36.66833333333333 and the card said
+     * "Limit used: 36.66833333333333%". The rule chosen is two decimals, half up, worked in decimals ([CreditLimit.usedPercent]), not the whole
+     * percent of Insights: the line sits beside the limit and its "at" and "over" (D28), and a whole percent says 100% for every balance from
+     * 2,985.00 to 3,014.99 of a 3,000.00 limit, 15.00 of room or 14.99 over alike. Python (decimals, half up): 36.67; Hamid owes 2,999.85 of
+     * 3,000.00 (99.995 would print 100.00: the card says 99.99, he is under), Noor 600.00 of 600.00 says 100%, Bilal 500.01 of 500.00 100.01%
+     * (100.002 would print 100.00: he is over), a customer who is owed money 0%.
      */
-    @Ignore("BC-1370: Person LIMIT card prints the unrounded percent (AnswerFacts.kt line 250 passes balance / limit * 100 to Format.percent)")
     @Test
-    fun theLimitUsedPercentIsAtMostTwoDecimals() = blocking {
+    fun theLimitUsedPercentIsTwoDecimalsHalfUpAndNeverContradictsTheLimit() = blocking {
         val dao = book("ledger-limit-percent")
         val ali = dao.insertParty(party("Ali Raza", "0300 0000001").copy(creditLimit = 3_000.00))
         entry(dao, ali, 1_100.05, true, now - day)
-        val card = ask(dao, Hudhud.Ask.Person(listOf(ali), Hudhud.Facet.LIMIT))
-        val used = card.lines.last().substringAfterLast(": ")
-        assertTrue("two decimals at most, was [$used]", Regex("^[0-9]+(\\.[0-9]{1,2})?%$").matches(used))
+        val hamid = dao.insertParty(party("Hamid Bakers", "0300 0000002").copy(creditLimit = 3_000.00))
+        entry(dao, hamid, 2_999.85, true, now - day)
+        val noor = dao.insertParty(party("Noor Bibi", "0300 0000003").copy(creditLimit = 600.00))
+        entry(dao, noor, 600.00, true, now - day)
+        val bilal = dao.insertParty(party("Bilal Khan", "0300 0000004").copy(creditLimit = 500.00))
+        entry(dao, bilal, 500.01, true, now - day)
+        val zubair = dao.insertParty(party("Zubair Mart", "0300 0000005").copy(creditLimit = 800.00))
+        entry(dao, zubair, 45.50, false, now - day)
+        fun used(id: Long) = ask(dao, Hudhud.Ask.Person(listOf(id), Hudhud.Facet.LIMIT)).lines.last().substringAfterLast(": ")
+        assertEquals("36.67%", used(ali))
+        assertEquals("just under the limit is under it", "99.99%", used(hamid))
+        assertEquals("at the limit", "100%", used(noor))
+        assertEquals("just over the limit is over it", "100.01%", used(bilal))
+        assertEquals("owed money uses none of it", "0%", used(zubair))
+        // D28: at the limit the account card is calm, over it is care; the room card says the same.
+        assertEquals(AnswerCard.Mood.CALM, ask(dao, Hudhud.Ask.Person(listOf(noor), Hudhud.Facet.LIMIT)).mood)
+        assertEquals(AnswerCard.Mood.CARE, ask(dao, Hudhud.Ask.Person(listOf(bilal), Hudhud.Facet.LIMIT)).mood)
+        assertEquals(AnswerCard.Mood.CARE, ask(dao, Hudhud.Ask.Limit(Hudhud.LimitAsk.ROOM, listOf(bilal))).mood)
+        assertEquals("over by 0.01", 0.01, nums(ask(dao, Hudhud.Ask.Limit(Hudhud.LimitAsk.ROOM, listOf(bilal))).lines[1]).single(), 0.0)
+        assertEquals(CreditLimit.State.AT, CreditLimit.state(600.00, 600.00))
+        assertEquals(CreditLimit.State.OVER, CreditLimit.state(500.01, 500.00))
     }
 }

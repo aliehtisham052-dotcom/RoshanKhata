@@ -16,7 +16,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 class AnswerFiguresStockCostTest : AnswerFigureBase() {
@@ -227,12 +226,13 @@ class AnswerFiguresStockCostTest : AnswerFigureBase() {
     }
 
     /**
-     * OPEN FAULT (16 Dec 2026, found in batch B9), BC-1371: the card "Sales by cashier" adds up only the counter's own tickets (the sales table),
-     * while "Sales today" and the Sales report's cashier rows also count the khata sales a cashier wrote (an "I gave" entry of a customer's
-     * goods). Invented: Sana rang one walk-in ticket of 570.75 and wrote a khata sale of 1,200.00 for Ali Raza. Python (the queries replayed): sales
-     * today are 1,770.75, the report's row for Sana is 1,770.75, and the card says Sana 570.75 and a day of 570.75. Not fixed (the owner's rule).
+     * BC-1371 (fixed 16 Dec 2026, batch F3; found in batch B9): the card "Sales by cashier" added up only the counter's own tickets (the sales table),
+     * while "Sales today" and the Sales report's cashier rows also count the khata sales a cashier wrote (an "I gave" entry of a customer's goods).
+     * Invented: Sana rang one walk-in ticket of 570.75 and wrote a khata sale of 1,200.00 for Ali Raza; the owner wrote a khata sale of 333.33 for
+     * him. Python (salesByCashierBetween, khataSaleRowsBetween and salesTotalBetween replayed in sqlite with these rows): sales today are 2,104.08;
+     * the report's and the card's row for Sana are 2 sales of 1,770.75, the owner's 1 of 333.33. Before, the card said Sana 570.75 and a day of
+     * 570.75. Now the card reads [SalesReport.cashierTotals] and the report groups by [CashierSales.key]: one rule, phone and computer.
      */
-    @Ignore("BC-1371: Sales by cashier (AnswerCounterFacts.byCashier, KhataDao.salesByCashierBetween) leaves out khata sales a cashier wrote")
     @Test
     fun theSalesByCashierCardAddsUpToTheDaysSales() = blocking {
         val dao = book("stockcost-cashier-khata")
@@ -244,11 +244,26 @@ class AnswerFiguresStockCostTest : AnswerFigureBase() {
             LedgerEntry(partyId = ali, amount = 1_200.00, isGiven = true, entryNumber = "", timestamp = dayStart + 5 * hour, createdBy = "Sana"),
             emptyList()
         )
+        dao.insertEntryWithItems(
+            LedgerEntry(partyId = ali, amount = 333.33, isGiven = true, entryNumber = "", timestamp = dayStart + 6 * hour, createdBy = null),
+            emptyList()
+        )
         val today = num(ask(dao, Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)).figure)
-        assertEquals(1_770.75, today, 0.0)
+        assertEquals(2_104.08, today, 0.0)
         val card = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.BY_CASHIER))
         assertEquals("the cashiers' rows add up to the day's sales", today, num(card.figure), 0.0)
-        assertEquals("Sana's row: her ticket and her khata sale", 1_770.75, num(card.rows.single().figure), 0.0)
+        assertEquals("Sana's row (her ticket and her khata sale), then the owner's", listOf(1_770.75, 333.33), card.rows.map { num(it.figure) })
+        assertEquals("Sana 2 sales, the owner 1", listOf(listOf(2.0), listOf(1.0)), card.rows.map { nums(it.sub) })
+        assertEquals("the owner has no name on his sale", env().getString(W.access_owner), card.rows[1].name)
+        assertEquals("three sales in all", 3.0, lineNum(card, 0), 0.0)
+        // The Sales report's cashier rows: the same people, the same counts and sums (one rule).
+        val report = SalesReport.compute(dao, dayStart, dayEnd).byCashier
+        assertEquals(listOf("Sana", ""), report.map { it.key })
+        assertEquals(listOf(2, 1), report.map { it.count })
+        assertEquals(listOf(1_770.75, 333.33), report.map { it.revenue })
+        assertEquals("the card reads the report's rule", SalesReport.cashierTotals(dao, dayStart, dayEnd), dao.let {
+            CashierSales.merge(it.salesByCashierBetween(dayStart, dayEnd), KhataSales.rowsBetween(it, dayStart, dayEnd).distinctBy { r -> r.entryId }.map { r -> r.createdBy to r.amount })
+        })
     }
 
     // ------------------------------------------------------------------------------------------------ F130
