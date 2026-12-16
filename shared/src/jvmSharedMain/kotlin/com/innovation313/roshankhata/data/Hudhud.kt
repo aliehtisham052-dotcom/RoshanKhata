@@ -6807,6 +6807,11 @@ object Hudhud {
         if (sindhiAppOpens(joined) && said.none { knownName(it, names) || knownName(it, goods) }) {
             return Ask.Count(Thing.APP_OPENS, VoiceQuestion.windowOf(heard))
         }
+        // BC-1416 (16 Dec 2026): the cashbook named by its book's own name in Arabic, Farsi and Indonesian ("دفتر النقد اليوم", "دفتر صندوق
+        // امروز", "Buku Kas hari ini": the app's chip), never the drawer or the day; with no figure, man or product said.
+        if (has(joined, CASHBOOK_NAMES) && said.none { w -> w.any { it.isDigit() } || knownName(w, names) || knownName(w, goods) }) {
+            return Ask.Cashbook(VoiceQuestion.windowOf(heard))
+        }
         if (!totalStated(heard, joined)) {
             HudhudEveryday.read(heard, VoiceQuestion.windowOf(heard)) { w -> knownName(w, names) || knownName(w, goods) }?.let {
                 // BC-1352: "how many sales invoices this week" counts the invoices, never the counter's tickets the everyday "how many
@@ -10508,6 +10513,8 @@ object Hudhud {
      * Today's summary, and "good morning": the morning greeting answered with what needs the owner today. The app's own
      * chip says it in each language ("Aaj ka khulasa", "Ringkasan hari ini").
      */
+    private val CASHBOOK_NAMES by lazy { listOf("دفتر النقد", "دفتر الصندوق", "دفتر صندوق", "دفتر نقدی", "buku kas") }
+
     private val TODAY_ASK by lazy { listOf(
         "khulasa", "khulaasa", "kholasa", "aaj kya hai", "aaj ka kaam", "aaj kya karna", "subah bakhair", "subha bakhair",
         "summary", "briefing", "agenda", "what's on today", "whats on today", "today's work", "good morning",
@@ -10650,6 +10657,10 @@ object Hudhud {
         "ماذا يمكنك", "ماذا تستطيع", "ماذا تعرف", "بماذا تساعد", "بماذا يمكنك", "ماذا يمكنك أن تخبرني",
         "چه کارهایی", "چه کارهایی می‌توانی بکنی", "چه کاری می‌توانی", "چه کار می‌توانی", "چه چیزهایی",
         "چی می‌تونی", "چه می‌توانی", "چه کمکی",
+        // BC-1416 (16 Dec 2026): the polite plural, as the app's own Farsi chip says it ("چه کارهایی می‌توانید بکنید؟"), with and without the
+        // joiner.
+        "چه کارهایی می‌توانید بکنید", "چه کارهایی میتوانید بکنید", "چه کاری می‌توانید", "چه کاری میتوانید", "چه کار می‌توانید", "چه کار میتوانید",
+        "چه می‌توانید", "چه میتوانید", "چی می‌تونید", "چی میتونید", "چه کمکی می‌توانید", "چه کمکی میتوانید",
         "ڇا ٻڌائي سگهو", "ڇا ڪري سگهو", "ڇا ٻڌائي سگهين", "ڇا ڪري سگهين", "توهان ڇا ٻڌائي سگهو ٿا",
         "bisa apa saja", "kamu bisa apa", "anda bisa apa", "apa yang bisa kamu", "apa yang bisa anda",
         "apa yang bisa anda lakukan", "apa saja yang bisa"
