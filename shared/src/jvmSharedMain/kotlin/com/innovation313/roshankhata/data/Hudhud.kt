@@ -2321,7 +2321,8 @@ object Hudhud {
                 // A word of the book ("hisaab", "balance", "number") asks something of him; the little words and talk do not.
                 (HudhudMind.meaningOf(w).isNotEmpty() || (w !in QUIET_SET && w !in CASUAL_WORDS)) }
         // BC-1397: the question asked is the man's details (what the shipped sense read), whatever reader opened him.
-        return if (rest.isEmpty()) Ask.DidYouMean(listOf(if (read is Ask.Parties) Ask.Person(read.ids, Facet.DETAILS) else read)) else null
+        // ("Ahmad bhai ko yaad karo", the man first, stays his account as asked.)
+        return if (rest.isEmpty()) Ask.DidYouMean(listOf(if (read is Ask.Parties && at == 0) Ask.Person(read.ids, Facet.DETAILS) else read)) else null
     }
 
     /** Words of kin and respect said after a name ("Nadeem chacha", "Ahmad sahab"): calling, not asking ([rememberOrder]). */
@@ -6312,23 +6313,29 @@ object Hudhud {
      */
     private fun batchHKept(heard: String, ruled: Ask, label: String, names: List<Name>, topics: List<Topic>): Boolean {
         val said = words(heard)
-        if (ruled is Ask.Help && strongPage(said, topics, ruled.key)) return true
+        if (ruled is Ask.Help && label !in MONEY_FIGURE_LABELS && label != "expiring" && strongPage(said, topics, ruled.key)) return true
         if (ruled is Ask.Parties && label == "abilities" && said.any { HudhudMind.C.ACCOUNT in HudhudMind.meaningOf(it) }) return true
-        if (ruled is Ask.Shop && said.size <= 3) return true
+        if (ruled is Ask.Shop && said.size <= 3 && said.any { it in NOT_SET_H }) return true
         if (ruled is Ask.Goods && has(said.joinToString(" "), FINISHED) && has(said.joinToString(" "), FINISHED_NOT_ORDER)) return true
         if (label == "app_about" && said.none { it in APP_WORD_SET || HudhudMind.C.APP in HudhudMind.meaningOf(it) }) return true
         return false
     }
 
-    /** BC-1397: the page [key] holds in its title a rare word (found on at most two pages) of a how / what / where sentence. */
+    /**
+     * BC-1397: a how / what / where sentence whose page [key] holds a rare word of it (found on at most two pages) in its title, or two
+     * such words anywhere ("what happens to the ledger and bills when I merge": its body).
+     */
     private fun strongPage(said: List<String>, topics: List<Topic>, key: String): Boolean {
         if (topics.isEmpty() || !(has(said.joinToString(" "), WAY) || said.any { HudhudMind.C.WHAT in HudhudMind.meaningOf(it) })) return false
         val page = topics.firstOrNull { it.key == key } ?: return false
         val title = words(page.title).toSet()
-        return said.filter { it.length >= 4 && it !in STOP_SET && it !in HELP_FILLER }.any { w ->
-            w in title && topics.count { t -> w in words(t.title).toSet() || w in words(t.text).toSet() } <= 2
-        }
+        val body = title + words(page.text)
+        val rare = said.filter { it.length >= 4 && it !in STOP_SET && it !in HELP_FILLER }.distinct()
+            .filter { w -> w in body && topics.count { t -> w in words(t.title).toSet() || w in words(t.text).toSet() } <= 2 }
+        return rare.any { it in title } || rare.size >= 2
     }
+
+    private val NOT_SET_H by lazy { listOf("nahi", "nahin", "nhi", "no", "نہیں", "नहीं", "না", "لا", "نه", "tidak", "bukan", "ڪونه").map { norm(it) }.toSet() }
 
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
         if (VoiceQuestion.benefitOf(heard) != null && (ruled == Ask.Unknown || label in MONEY_FIGURE_LABELS)) return true
@@ -8151,8 +8158,8 @@ object Hudhud {
                 !m.any(HudhudMind.C.PRICE, HudhudMind.C.COST) -> GoodsFacet.STOCK
             m.has(HudhudMind.C.PRICE) -> GoodsFacet.PRICE
             // BC-1397: "Sulphur kitna hai", "सल्फर कितना है", "سلفر کتنا ہے": how much of it there is — its stock (the shipped sense's reading).
-            figure == null && m.has(HudhudMind.C.HOW_MANY) && m.said.all { w -> w in HOW_MUCH_IS || HudhudMind.meaningOf(w).isEmpty() } &&
-                m.said.count { it in HOW_MUCH_IS } >= 1 -> GoodsFacet.STOCK
+            figure == null && m.has(HudhudMind.C.HOW_MANY) && m.said.size <= 4 && m.said.none { it in POSSESSIVE_SET } &&
+                m.said.all { w -> w in HOW_MUCH_IS || HudhudMind.meaningOf(w).isEmpty() } -> GoodsFacet.STOCK
             figure == null -> GoodsFacet.OVERVIEW
             else -> return null
         }
@@ -9476,7 +9483,9 @@ object Hudhud {
         val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
         if (partiesOf(names, nameWords, heard).isEmpty()) return null
         val nameSet = nameWords.map { norm(it) }.toSet()
-        fun isName(x: String) = knownName(x, names) || (x in nameSet && x !in SHAPE_ALL_FRAME)
+        // A word of the man's name: known as it is, or found by the name search in its own script ("رفیق" for "Rafiq").
+        fun isName(x: String) = knownName(x, names) || (x in nameSet && x !in SHAPE_ALL_FRAME && HudhudMind.meaningOf(x).isEmpty() &&
+            partiesOf(names, listOf(x), x).isNotEmpty())
         possessiveReturn(heard, names)?.let { return it }
         fun only(allowed: Set<String>) = w.all { x -> x.any { it.isDigit() } || x in allowed || x in RETURN_TAIL_SET || isName(x) }
         if (w.any { it in POSSESSIVE_SET } && w.any { it in SHAPE_GOODS } && only(POSSESSIVE_SET + SHAPE_GOODS)) return true
@@ -9494,7 +9503,8 @@ object Hudhud {
         if (!ne && ko && !se && compound(SHAPE_GIVE_V)) return true
         if (!ne && !ko && compound(SHAPE_TAKE_V) && (se || has(joined, SHAPE_HOUSE))) return false
         if (ne && !ko && !se && w.any { it in SHAPE_SENT }) return false
-        if (has(joined, SHAPE_INTO_KHATA) && w.any { it in SHAPE_JAMA } && !ko && !se) return false
+        // Done, never an order to write ("… jama likh do" asks the side, BC-651).
+        if (has(joined, SHAPE_INTO_KHATA) && w.any { it in SHAPE_JAMA } && !ko && !se && w.any { it in SHAPE_DONE } && w.none { writeWord(it) }) return false
         return null
     }
 
@@ -9505,6 +9515,7 @@ object Hudhud {
     private val SHAPE_SE by lazy { listOf("se", "سے", "से").map { norm(it) }.toSet() }
     private val SHAPE_NE by lazy { listOf("ne", "نے", "ने").map { norm(it) }.toSet() }
     private val SHAPE_DID by lazy { listOf("kiye", "kiya", "ki", "kia", "کیے", "کیا", "کی", "किए", "किया", "की").map { norm(it) }.toSet() }
+    private val SHAPE_DONE by lazy { listOf("kiye", "kiya", "kie", "hue", "hua", "huye", "کیے", "کیا", "ہوئے", "ہوا", "किए", "किया", "हुए", "हुआ").map { norm(it) }.toSet() }
     private val SHAPE_GOT_V by lazy { listOf("mil", "مل", "मिल").map { norm(it) }.toSet() }
     private val SHAPE_GIVE_V by lazy { listOf("de", "dekar", "deke", "دے", "دیکر", "دےکر", "दे", "देकर").map { norm(it) }.toSet() }
     private val SHAPE_TAKE_V by lazy { listOf("le", "lekar", "leke", "لے", "لیکر", "لےکر", "ले", "लेकर").map { norm(it) }.toSet() }
