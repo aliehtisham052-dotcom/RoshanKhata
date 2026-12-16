@@ -3237,6 +3237,7 @@ object Hudhud {
      */
     private fun orderAsked(clean: String, read: Ask, n: List<Name>, g: List<Name>, language: String?): Ask {
         if (read is Ask.DidYouMean) return read
+        orderPair(clean, n, g)?.let { return it }
         val side = orderSide(clean, n) ?: return read
         val parsed = VoiceEntry.parse(VoiceQuestion.withoutDate(clean) { w -> knownName(w, n) || knownName(w, g) }, emptyList(), language)
         if (parsed.isGiven != null) return read
@@ -3244,6 +3245,38 @@ object Hudhud {
         val nameWords = VoiceEntry.nameWords(clean, n.map { it.name })
         val e = Ask.Entry(amount, side, partiesOf(n, nameWords, clean), nameWords, entryDayOf(clean, n, g))
         return Ask.DidYouMean(listOf(e, e.copy(isGiven = !side)), Unsure.SIDE)
+    }
+
+    /**
+     * BC-1401 (16 Dec 2026, engine batch H, money): two orders joined by "and" — "Kamran ko 500 de do aur 200 le lo", "کامران کو 500 دے دو
+     * اور 200 لے لو" — lost both amounts. Each clause is an order ([orderSide]; the second may leave the man and his mark unsaid: "aur 200 le
+     * lo"); both are kept and asked once, the sides as said first ("I gave 500 + I got 200"), the other way the second option, as any order
+     * is asked (BC-1350). Anything else in a clause leaves the reading as it was.
+     */
+    private fun orderPair(clean: String, n: List<Name>, g: List<Name>): Ask? {
+        val said = words(clean)
+        val at = said.indices.filter { said[it] in AND_WORDS }.singleOrNull() ?: return null
+        if (at < 4 || at > said.size - 3) return null
+        val left = said.subList(0, at).joinToString(" ")
+        val right = said.subList(at + 1, said.size)
+        val leftSide = orderSide(left, n) ?: return null
+        val rightSide = orderSide(right.joinToString(" "), n) ?: run {
+            // "200 le lo", "200 rupay de do": a figure, "rupay", the order's tail and nothing else.
+            val give = GIVE_DO_TAILS.firstOrNull { t -> right.size > t.size && right.takeLast(t.size) == t }?.size
+            val take = TAKE_LO_TAILS.firstOrNull { t -> right.size > t.size && right.takeLast(t.size) == t }?.size
+            val tail = give ?: take ?: return null
+            val rest = right.dropLast(tail)
+            if (rest.count { w -> w.any { it.isDigit() } } != 1 || !rest.all { w -> w.any { it.isDigit() } || w in ORDER_CURRENCY }) return null
+            give != null
+        }
+        fun amountOf(ws: List<String>) = ws.firstOrNull { w -> w.any { it.isDigit() } }?.filter { it.isDigit() }?.toDoubleOrNull()
+        val a1 = amountOf(said.subList(0, at))?.takeIf { it > 0.0 } ?: return null
+        val a2 = amountOf(right)?.takeIf { it > 0.0 } ?: return null
+        val nameWords = VoiceEntry.nameWords(left, n.map { it.name })
+        val ids = partiesOf(n, nameWords, left)
+        val day = entryDayOf(clean, n, g)
+        fun pair(flip: Boolean) = Ask.Entries(listOf(Ask.Entry(a1, leftSide != flip, ids, nameWords, day), Ask.Entry(a2, rightSide != flip, ids, nameWords, day)))
+        return Ask.DidYouMean(listOf(pair(false), pair(true)), Unsure.SIDE)
     }
 
     /** "De do" and its polite forms, as words ([giveDoAsked]). */
@@ -6314,11 +6347,24 @@ object Hudhud {
     private fun batchHKept(heard: String, ruled: Ask, label: String, names: List<Name>, topics: List<Topic>): Boolean {
         val said = words(heard)
         if (ruled is Ask.Help && label !in MONEY_FIGURE_LABELS && label != "expiring" && strongPage(said, topics, ruled.key)) return true
+        // BC-1403: what a feature is or where it is, asked of it alone ("cashbook kya hai", "what is the cashbook", "where is the cashbook"):
+        // its page, never its figures — no day, no figure, nobody named, a word of the page's title said.
+        if (ruled is Ask.Help && featureAsked(said, heard, topics, ruled.key)) return true
         if (ruled is Ask.Parties && label == "abilities" && said.any { HudhudMind.C.ACCOUNT in HudhudMind.meaningOf(it) }) return true
         if (ruled is Ask.Shop && said.size <= 3 && said.any { it in NOT_SET_H }) return true
         if (ruled is Ask.Goods && has(said.joinToString(" "), FINISHED) && has(said.joinToString(" "), FINISHED_NOT_ORDER)) return true
         if (label == "app_about" && said.none { it in APP_WORD_SET || HudhudMind.C.APP in HudhudMind.meaningOf(it) }) return true
         return false
+    }
+
+    /** BC-1403: a what / where question of nothing but a feature named in the page [key]'s title ([batchHKept]). */
+    private fun featureAsked(said: List<String>, heard: String, topics: List<Topic>, key: String): Boolean {
+        if (VoiceQuestion.windowOf(heard) != null || said.any { w -> w.any { it.isDigit() } }) return false
+        if (!(has(said.joinToString(" "), WAY) || said.any { HudhudMind.C.WHAT in HudhudMind.meaningOf(it) })) return false
+        val title = words(topics.firstOrNull { it.key == key }?.title ?: return false)
+        val content = said.filter { it !in STOP_SET && it !in QUIET_SET && it !in HELP_FILLER && HudhudMind.C.WHAT !in HudhudMind.meaningOf(it) &&
+            !has(it, WAY) }
+        return content.size in 1..2 && content.all { w -> featureWord(w) && title.any { d -> d == w || (minOf(d.length, w.length) >= 4 && (d.startsWith(w) || w.startsWith(d))) } }
     }
 
     /**
@@ -7082,7 +7128,10 @@ object Hudhud {
         if (goodsLeft) return Ask.NeedGoods(GoodsFacet.STOCK)
         if (has(joined, TODAY_ASK)) return Ask.Today
         // BC-1354: the benefit of a thing that is not a feature of the app ("هن ٻج جو ڪهڙو فائدو آهي", the seed's) gets no page by its little words.
-        if (VoiceQuestion.benefitOf(heard) != VoiceQuestion.BenefitOf.THING) helpOf(said, topics)?.let { return Ask.Help(it) }
+        // BC-1400 (16 Dec 2026, batch H): how many times something happened on a day ("اڄ ڪيترا ڀيرا وصولي ٿي", "aaj kitni baar wasooli hui")
+        // asks the book, never a page by a word of its title; the rules make no money amount in a frame of times (BC-1345): nothing.
+        val timesOnADay = timesFrame(mind) && window != null && !has(joined, WAY)
+        if (VoiceQuestion.benefitOf(heard) != VoiceQuestion.BenefitOf.THING && !timesOnADay) helpOf(said, topics)?.let { return Ask.Help(it) }
         // Small talk inside a longer sentence ("thanks a lot", "kaise ho yaar sab theek"): only when nothing else fits.
         talk(said, whole = false, names, goods)?.let { return it }
         // A greeting is the whole answer only when nothing else in the sentence asks the book (15 Nov 2026).

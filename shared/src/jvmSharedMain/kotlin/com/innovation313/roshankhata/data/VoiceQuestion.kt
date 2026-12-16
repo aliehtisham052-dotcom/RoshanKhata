@@ -2125,9 +2125,11 @@ object VoiceQuestion {
 
     private val LATE_PAYER = listOf("dene wale", "dene wala", "dene wali", "dene waale", "dene walon", "dene walay", "dete hain", "dete hai",
         "dete", "deta", "deti", "pay", "pays", "payer", "payers", "paying", "to pay", "دینے والے", "دینے والا", "دیتے", "دیتا", "देने वाले",
-        "देने वाला", "देते", "देता")
+        "देने वाला", "देते", "देता",
+        // BC-1402 (16 Dec 2026, batch H): Sindhi and Indonesian payers ("ڪهڙا گراهڪ دير سان ڏين ٿا", "pelanggan mana yang telat bayar").
+        "ڏين", "ڏيندا", "ڏيندو", "ڏيندڙ", "ڏيڻ وارا", "ڏيڻ وارو", "bayar", "membayar", "pembayar")
     private val SHOP_AS_PAYER = listOf("i", "we", "maine", "mainey", "humne", "hamne", "main ne", "hum ne", "mujhe", "hamein", "humein",
-        "میں نے", "ہم نے", "مجھے", "ہمیں", "मैंने", "हमने", "मुझे", "हमें")
+        "میں نے", "ہم نے", "مجھے", "ہمیں", "मैंने", "हमने", "मुझे", "हमें", "مون", "اسان", "مون کي", "اسان کي", "saya", "aku", "kami", "kita")
 
     /** Who owes, as the grammar of the sentence says it ([grammarOwes]). */
     internal enum class Owes { SHOP, OTHERS }
