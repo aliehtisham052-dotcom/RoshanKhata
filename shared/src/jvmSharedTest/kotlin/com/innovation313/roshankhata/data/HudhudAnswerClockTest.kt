@@ -69,6 +69,8 @@ class HudhudAnswerClockTest {
             Regex("""HudhudWhyAsk\.spans\((?![^)]*now\(\))"""),
             Regex("""drawerByTheBooks\(\s*dao\s*\)"""),
             Regex("""Profit\.(?:thisMonth|lastMonth)\("""),
+            // The one day and month rule (BC-1360, BC-1361): given the env's clock on the call line, as Hudhud.span is.
+            Regex("""MonthWindow\.(?:thisMonth|lastMonth|lastMonthSoFar|today|done|soFar|inThisMonth)\((?![^\n]*\w+\.now\(\))"""),
         )
         val bad = code().filter { (_, _, line) -> defaulting.any { it.containsMatchIn(line) } }
         assertEquals("calls left on the system clock", emptyList<String>(), bad.map { "${it.first}:${it.second}: ${it.third.trim()}" })

@@ -59,10 +59,58 @@ class HudhudMonthWindowTest {
         assertEquals(MonthWindow.lastMonthSoFar(now, utc), s.before)
         assertTrue(s.soFar)
         assertEquals(MonthWindow.thisMonth(now, utc), MonthWindow.done(VoiceQuestion.Window.THIS_MONTH, now, utc))
+        assertEquals("today is the day so far (BC-1361)", MonthWindow.today(now, utc), MonthWindow.done(VoiceQuestion.Window.TODAY, now, utc))
         // Every other window is the assistant's own span: a month that is over is the whole month.
-        for (w in VoiceQuestion.Window.values()) if (w != VoiceQuestion.Window.THIS_MONTH) {
+        for (w in VoiceQuestion.Window.values()) if (w != VoiceQuestion.Window.THIS_MONTH && w != VoiceQuestion.Window.TODAY) {
             assertEquals(w.name, Hudhud.span(w, now, utc), MonthWindow.done(w, now, utc))
         }
+    }
+
+    /**
+     * BC-1361 (16 Dec 2026, batch G figures): "today" of what was done is the day so far, [midnight, now + 1), as Insights' 'Given today'
+     * (F92). Invented: at 10:00 on 10 March 2027 a sale of 700.00 dated 18:00 today is in no "today" figure until 18:00. A day or a month
+     * named outright that is today or this month reads the same ([MonthWindow.soFar]); any other is whole.
+     */
+    @Test
+    fun todayIsTheDaySoFarAndANamedTodayOrThisMonthReadsSo() {
+        val now = at(2027, 3, 10, 10)
+        assertEquals(at(2027, 3, 10) to now + 1, MonthWindow.today(now, utc))
+        val (from, to) = MonthWindow.today(now, utc)
+        val at18 = at(2027, 3, 10, 18)
+        assertFalse("a sale dated 18:00 is not in today at 10:00", at18 >= from && at18 < to)
+        assertTrue("the moment of reading is", now >= from && now < to)
+        assertEquals(at(2027, 3, 10, tz = karachi), MonthWindow.today(at(2027, 3, 10, 10, karachi), karachi).first)
+        // Named outright: today's whole day and this whole month are read so far; yesterday and last month stay whole.
+        assertEquals(MonthWindow.today(now, utc), MonthWindow.soFar(Hudhud.span(VoiceQuestion.Window.TODAY, now, utc), now, utc))
+        assertEquals(MonthWindow.thisMonth(now, utc), MonthWindow.soFar(Hudhud.span(VoiceQuestion.Window.THIS_MONTH, now, utc), now, utc))
+        val yesterday = Hudhud.span(VoiceQuestion.Window.YESTERDAY, now, utc)
+        assertEquals(yesterday, MonthWindow.soFar(yesterday, now, utc))
+        val lastMonth = Hudhud.span(VoiceQuestion.Window.LAST_MONTH, now, utc)
+        assertEquals(lastMonth, MonthWindow.soFar(lastMonth, now, utc))
+    }
+
+    /**
+     * BC-1360 and BC-1361: every assistant card of what was DONE today or this month asks the rule, never Hudhud.span(TODAY / THIS_MONTH)
+     * whole; the readers of what is DUE keep the whole day (the bell's rule). Read from the source, as the readers below.
+     */
+    @Test
+    fun everyReaderOfWhatWasDoneAsksTheRuleAndTheDueReadersKeepTheWholeDay() {
+        val facts = text(data + "AnswerFacts.kt")
+        val counter = text(data + "AnswerCounterFacts.kt")
+        val book = text(data + "AnswerBook.kt")
+        val profit = text(data + "Profit.kt")
+        fun count(hay: String, needle: String) = Regex(Regex.escape(needle)).findAll(hay).count()
+        assertTrue("the month's profit (Insights, both platforms)", profit.contains("MonthWindow.thisMonth(now, tz).let { (from, to) -> between(dao, from, to) }"))
+        assertTrue("the assistant's month profit", book.contains("MonthWindow.done(window, context.now()).let { (from, to) -> Profit.between(dao, from, to) }"))
+        assertTrue("today's sale card", book.contains("val (dayStart, dayEnd) = MonthWindow.today(context.now())"))
+        assertTrue("a day or a month named", book.contains("private fun soFar(span: Pair<Long, Long>, context: AnswerEnv): Pair<Long, Long> = MonthWindow.soFar(span, context.now())"))
+        assertEquals("no whole calendar month in a book card", 0, count(facts + counter, "Hudhud.span(VoiceQuestion.Window.THIS_MONTH"))
+        assertEquals("money in and the activity card", 2, count(facts, "over?.span?.let { MonthWindow.soFar(it, c.now()) } ?: MonthWindow.done(w, c.now())"))
+        assertTrue("the cashbook and expenses", facts.contains("if (!reports()) return ownerOnly(c, label)\n        val (from, to) = MonthWindow.done(w, c.now())\n        val open = ScreenId.CASHBOOK"))
+        assertTrue("entries counted", facts.contains("= MonthWindow.done(window ?: VoiceQuestion.Window.TODAY, c.now())"))
+        assertEquals("the counter cards", 0, count(counter, "Hudhud.span(w, c.now())"))
+        // What is due today keeps the whole day: a cheque, an invoice, a plan or a bill due at 18:00 is due today at 10:00.
+        assertEquals(4, count(facts, "val endOfToday = Hudhud.span(VoiceQuestion.Window.TODAY, c.now()).second"))
     }
 
     // ------------------------------------------------------------------------------------------------ every reader asks the rule
@@ -83,7 +131,7 @@ class HudhudMonthWindowTest {
         assertTrue(text(data + "HudhudWhyAsk.kt").contains("MonthWindow.thisMonth(now, tz), MonthWindow.lastMonthSoFar(now, tz)"))
         val book = text(data + "AnswerBook.kt")
         assertTrue("this month's sale figure", book.contains("val (monthStart, monthEnd) = MonthWindow.thisMonth(context.now())"))
-        assertTrue("this month's sale card", book.contains("if (measure == Hudhud.Measure.SALES) MonthWindow.done(window, context.now())"))
+        assertTrue("this month's sale and profit card", book.contains("val (from, to) = MonthWindow.done(window, context.now())\n        return when (measure)"))
         assertTrue("a comparison's sales", book.contains("Hudhud.Measure.SALES -> MonthWindow.done(a.window, context.now())"))
         val facts = text(data + "AnswerFacts.kt")
         assertTrue("the invoices card", facts.contains("if (window == null) from to to else MonthWindow.done(window, c.now())"))

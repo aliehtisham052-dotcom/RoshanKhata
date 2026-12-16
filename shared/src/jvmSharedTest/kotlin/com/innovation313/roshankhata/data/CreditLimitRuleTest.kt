@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.innovation313.roshankhata.ui.Calc
 
 /**
  * D28 (decided 16 Dec 2026, batch F3, on the owner's delegation) and BC-1370: the ONE rule for a customer's credit limit, [CreditLimit], read by
@@ -46,5 +47,47 @@ class CreditLimitRuleTest {
         assertEquals(120.0, CreditLimit.usedPercent(600.00, 500.00)!!, 0.0)
         assertEquals(0.0, CreditLimit.usedPercent(-45.50, 800.00)!!, 0.0)
         assertEquals(0.0, CreditLimit.usedPercent(0.0, 800.00)!!, 0.0)
+    }
+
+    /**
+     * BC-1392 (16 Dec 2026, batch G figures): a figure typed below nought is refused and said, never silently made positive. The computer's
+     * amount reader made "-500" 500 (the limit box and every other amount box on both platforms read it); the phone's limit dialog took
+     * "-500" and words that are no figure as "no limit" and removed the limit. Invented: Noor Bibi's limit 600.00, the owner types -500.
+     */
+    @Test fun `a figure typed below nought is refused and said, never flipped`() {
+        assertNull(Calc.evalAmount("-500"))
+        assertNull(Calc.evalAmount("\u2212500"))          // the pad's own minus
+        assertNull(Calc.evalAmount("Rs -500"))
+        assertNull(Calc.evalAmount("-500-200"))
+        assertNull(Calc.evalAmount("-1,500.50"))
+        assertTrue(Calc.typedBelowZero("-500"))
+        assertEquals("amount_no_minus", Calc.amountWord("-500"))
+        assertEquals("enter_valid_amount", Calc.amountWord("abc"))
+        // Still read: a plain figure, a sum, a sum that starts with a minus but comes out above nought, and a sum typed backwards
+        // (its difference is shown under the box before Save, as it always was).
+        assertEquals(500.0, Calc.evalAmount("500")!!, 0.0)
+        assertEquals(1_500.5, Calc.evalAmount("1,500.50")!!, 0.0)
+        assertEquals(300.0, Calc.evalAmount("-500+800")!!, 0.0)
+        assertFalse(Calc.typedBelowZero("-500+800"))
+        assertEquals(27_628.0, Calc.evalAmount("7926-35554")!!, 0.0)
+        assertFalse(Calc.typedBelowZero("7926-35554"))
+        assertNull(Calc.evalAmount("0"))
+        assertNull(Calc.evalAmount("abc"))
+    }
+
+    @Test fun `the limit box is one rule on both platforms`() {
+        assertEquals(Calc.Limit.BelowZero, Calc.limit("-500"))
+        assertEquals(Calc.Limit.BelowZero, Calc.limit("500-700"))           // a sum that comes out below nought is no limit either
+        assertEquals(Calc.Limit.Unreadable, Calc.limit("abc"))
+        assertEquals(Calc.Limit.None, Calc.limit(""))
+        assertEquals(Calc.Limit.None, Calc.limit("   "))
+        assertEquals(Calc.Limit.None, Calc.limit(null))
+        assertEquals(Calc.Limit.None, Calc.limit("0"))
+        assertEquals(Calc.Limit.None, Calc.limit("0.004"))                 // under half a coin: no limit (CreditLimit.of)
+        assertEquals(Calc.Limit.Set(600.0), Calc.limit("600"))
+        assertEquals(Calc.Limit.Set(1_500.5), Calc.limit("1,500.50"))
+        assertEquals(Calc.Limit.Set(800.0), Calc.limit("500+300"))
+        // The limit kept is the one the rule reads: Noor Bibi at 600.00 of 600.00 is at it.
+        assertEquals(CreditLimit.State.AT, CreditLimit.state(600.00, (Calc.limit("600") as Calc.Limit.Set).value))
     }
 }

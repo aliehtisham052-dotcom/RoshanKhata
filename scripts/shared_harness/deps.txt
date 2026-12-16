@@ -18,3 +18,4 @@ shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerCard.kt
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/PriceMath.kt
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Median.kt
 shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/MonthWindow.kt
+shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/CreditLimit.kt
