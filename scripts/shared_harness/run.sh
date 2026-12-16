@@ -5,6 +5,9 @@
 #   scripts/shared_harness/run.sh [extra test files...]   compile and run; prints the JUnit verdict; exits 1 when a test
 #                                                         fails, 3 when the code does not compile
 #   scripts/shared_harness/run.sh --lists-only            only check that every listed file exists (no Java needed)
+#   scripts/shared_harness/run.sh --print-engine          the engine files, one per line (the cycle compiles the same lists, BC-1396)
+#   scripts/shared_harness/run.sh --print-tests           the test files (jvmSharedTest and the listed desktopTest ones), one per line
+#   scripts/shared_harness/run.sh --print-classes         the test classes it would run, one per line (every file ending in Test.kt)
 #
 # Environment: KOTLIN_LIB  folder with kotlin-compiler-embeddable, kotlin-stdlib, kotlin-reflect, kotlin-script-runtime,
 #                          trove4j, annotations, kotlinx-coroutines-core-jvm, junit 4 and hamcrest-core (default /opt/gradle/lib)
@@ -21,7 +24,7 @@ TESTS=shared/src/jvmSharedTest/kotlin/com/innovation313/roshankhata/data
 
 # Extra test files may be given from anywhere: made absolute before the work moves to the repository root.
 extras=()
-for a in "$@"; do [ "$a" = "--lists-only" ] && extras+=("$a") || extras+=("$(realpath -m "$a")"); done
+for a in "$@"; do case "$a" in --lists-only|--print-engine|--print-tests|--print-classes) extras+=("$a") ;; *) extras+=("$(realpath -m "$a")") ;; esac; done
 set -- "${extras[@]+"${extras[@]}"}"
 cd "$ROOT" || exit 2
 
@@ -42,12 +45,26 @@ for f in $(ls "$DESK"/Hudhud*.kt "$DESK"/Voice*.kt 2>/dev/null); do
 done
 missing=0
 for f in $engine $tests; do [ -f "$f" ] || { echo "MISSING: $f"; missing=1; }; done
-for f in "$@"; do [ "$f" = "--lists-only" ] || [ -f "$f" ] || { echo "MISSING: $f"; missing=1; }; done
+for f in "$@"; do case "$f" in --lists-only|--print-*) ;; *) [ -f "$f" ] || { echo "MISSING: $f"; missing=1; } ;; esac; done
 [ $missing = 0 ] || exit 2
 if [ "${1:-}" = "--lists-only" ]; then
   echo "lists OK: $(echo "$engine" | wc -l) engine files, $(echo "$tests" | wc -l) test files"
   exit 0
 fi
+# Every file ending in Test.kt is a class to run, named from its own package line.
+test_classes() {
+  local f pkg
+  for f in $tests "$@"; do
+    case "$(basename "$f")" in *Test.kt) ;; *) continue ;; esac
+    pkg=$(grep -m1 '^package ' "$f" | awk '{print $2}')
+    echo "$pkg.$(basename "$f" .kt)"
+  done
+}
+case "${1:-}" in
+  --print-engine) echo "$engine"; exit 0 ;;
+  --print-tests) echo "$tests"; exit 0 ;;
+  --print-classes) test_classes; exit 0 ;;
+esac
 
 jar() {  # the first jar in $LIB matching $1, or a clear stop
   local j
@@ -73,15 +90,8 @@ java -Xmx3g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdli
 # No class's static initializer near the JVM's 64 KB method limit (BC-926): a word list too many and the engine no longer compiles.
 python3 "$HERE/../check_static_init.py" --classes "$WORK/classes" || { echo "STATIC INITIALIZER TOO LARGE"; exit 4; }
 
-# Every file ending in Test.kt is a class to run, named from its own package line.
-classes=""
-count=0
-for f in $tests "$@"; do
-  case "$(basename "$f")" in *Test.kt) ;; *) continue ;; esac
-  pkg=$(grep -m1 '^package ' "$f" | awk '{print $2}')
-  classes="$classes $pkg.$(basename "$f" .kt)"
-  count=$((count + 1))
-done
+classes=" $(test_classes "$@" | tr '\n' ' ')"
+count=$(test_classes "$@" | wc -l)
 cd "$ROOT/shared" || exit 2
 java -Xmx2g -Dstdout.encoding=UTF-8 -cp "$WORK/classes:$ROOT/shared/src/jvmSharedTest/resources:$RUNTIME:$(jar 'hamcrest-core-*.jar')" \
   org.junit.runner.JUnitCore $classes > "$WORK/tout.txt" 2>&1
