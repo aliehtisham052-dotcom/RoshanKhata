@@ -16,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Ignore
 import org.junit.Test
 
 class AnswerFiguresStockCostTest : AnswerFigureBase() {
@@ -223,6 +224,31 @@ class AnswerFiguresStockCostTest : AnswerFigureBase() {
         } finally {
             Access.signOut()
         }
+    }
+
+    /**
+     * OPEN FAULT (16 Dec 2026, found in batch B9), BC-1371: the card "Sales by cashier" adds up only the counter's own tickets (the sales table),
+     * while "Sales today" and the Sales report's cashier rows also count the khata sales a cashier wrote (an "I gave" entry of a customer's
+     * goods). Invented: Sana rang one walk-in ticket of 570.75 and wrote a khata sale of 1,200.00 for Ali Raza. Python (the queries replayed): sales
+     * today are 1,770.75, the report's row for Sana is 1,770.75, and the card says Sana 570.75 and a day of 570.75. Not fixed (the owner's rule).
+     */
+    @Ignore("BC-1371: Sales by cashier (AnswerCounterFacts.byCashier, KhataDao.salesByCashierBetween) leaves out khata sales a cashier wrote")
+    @Test
+    fun theSalesByCashierCardAddsUpToTheDaysSales() = blocking {
+        val dao = book("stockcost-cashier-khata")
+        val ali = dao.insertParty(party("Ali Raza", "0300 0000001"))
+        val seed = dao.insertProduct(product("Seed", "kg"))
+        ticket(dao, dayStart + 4 * hour, null, "Sana", soldLine(seed, "Seed", 3.0, "kg", 190.25),
+            listOf(SalePayment(saleId = 0, method = PaymentMethod.CASH, amount = 570.75)))
+        dao.insertEntryWithItems(
+            LedgerEntry(partyId = ali, amount = 1_200.00, isGiven = true, entryNumber = "", timestamp = dayStart + 5 * hour, createdBy = "Sana"),
+            emptyList()
+        )
+        val today = num(ask(dao, Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)).figure)
+        assertEquals(1_770.75, today, 0.0)
+        val card = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.BY_CASHIER))
+        assertEquals("the cashiers' rows add up to the day's sales", today, num(card.figure), 0.0)
+        assertEquals("Sana's row: her ticket and her khata sale", 1_770.75, num(card.rows.single().figure), 0.0)
     }
 
     // ------------------------------------------------------------------------------------------------ F130

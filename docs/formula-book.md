@@ -62,11 +62,11 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Function: `data/KhataDao.kt::binnedPartyBalance`
 - Reads: transactions(partyId)
 - Window: all time
-- Left out: isDeleted NOT filtered on purpose
+- Left out: entries are read as the Recycle Bin keeps them: the live ones, and the ones deleted with the customer at the same moment (BC-1273); an entry deleted before him, or cancelled with a voided ticket, is not part of what a restore gives back
 - Rounding: none
 - Gate: none
 - Shown on: delete-forever question, delete business
-- Confidence: VERIFIED
+- Confidence: VERIFIED 16 Dec 2026 (figure test)
 
 ### F07 Sales total
 - Function: `data/KhataDao.kt::salesTotalBetween`
@@ -151,12 +151,12 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 ### F15 Cost of a khata sale (sales report)
 - Function: `data/Cost.kt::Cost.perUnit; data/SalesReport.kt::KhataSales.costRate`
 - Reads: products.costPrice; weighted average of ALL purchases; last rate
-- Window: whole book average (not dated to the sale)
+- Window: each sale at its own day: only purchases dated on or before the sale count (Cost.forSale, BC-261/BC-279)
 - Left out: none
 - Rounding: 6 decimals per unit (L21)
 - Gate: REPORTS
 - Shown on: Sales report, Z report profit
-- Confidence: VERIFIED; since 25 Nov 2026 one rule with F14 (F57, BC-279)
+- Confidence: VERIFIED 16 Dec 2026 (figure test); one rule with F14 and F57 since 25 Nov 2026
 
 ### F16 Cost of a counter ticket line
 - Function: `data/CounterDraft.kt::Counter.costOf`
@@ -302,8 +302,8 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Function: `data/LedgerLines.kt::LedgerLines.owing`
 - Reads: transactions grouped by party, 400 ids a read
 - Window: all time
-- Left out: balance < 0.005 left out (hard-coded)
-- Rounding: literal 0.005
+- Left out: a balance under half the shop's smallest coin is left out (Money.isPositive, BC-263: it was a fixed 0.005)
+- Rounding: half the shop's coin (Money.halfCoin: 0.005 for Rs, 0.0005 for KWD)
 - Gate: none
 - Shown on: Aging, Follow-up, Radar inputs
 - Confidence: VERIFIED
@@ -1265,6 +1265,68 @@ Conventions: isGiven=1 is +amount, isGiven=0 is -amount. Windows: [from,to) for 
 - Shown on: Hudhud ranking cards (best customers and slowest payers over a season)
 - Confidence: VERIFIED 15 Dec 2026 (figure test)
 
+<!-- F126-F131: Marhala 5B batch B9 (16 Dec 2026), domains A, B and D (the customer's account and limit, the counter's day and cashiers, a product's price and cost, the stock's corrections). Written from the schema and the screens. -->
+
+### F126 A customer's account on the assistant's card: his live entries counted by direction with their sums, his last payment and his last entry
+- Function: `data/AnswerFacts.kt::AnswerFacts.person`, `data/KhataDao.kt::observeEntriesWithItems`
+- Reads: transactions(partyId,amount,isGiven,timestamp,isDeleted)
+- Window: all time (the page lists every live entry)
+- Left out: entries in the Recycle Bin; a customer who has no payment has no last-payment figure; a supplier's sums are told only with REPORTS (the counts stay)
+- Rounding: sums to the coin (the page's own list adds the same rows)
+- Gate: a customer's account: everyone who may open his page; a supplier's sums: REPORTS (BC-864)
+- Shown on: Customer page entry list (phone and computer); the assistant's customer card (entries, last payment, last entry)
+- Confidence: VERIFIED 16 Dec 2026 (figure test)
+
+### F127 A customer's credit limit: the limit, how much of it his balance uses, and the room left (nought when over, with the excess said)
+- Function: `data/AnswerFacts.kt::AnswerFacts.limit`, `data/AnswerFacts.kt::AnswerFacts.person`
+- Reads: parties(creditLimit,isDeleted); transactions(amount,isGiven,isDeleted)
+- Window: now (his balance as it stands)
+- Left out: a customer with no limit (0 or none) has no room figure; a supplier has no limit; a balance owed to the customer (negative) uses 0%
+- Rounding: room = limit - balance to the coin; the percent used is printed unrounded on the account card (open fault BC-1370)
+- Gate: the limit and balance of a customer: everyone who may open his page
+- Shown on: Customer page limit line, party list over-limit badge; the assistant's limit-room and account (limit) cards
+- Confidence: VERIFIED 16 Dec 2026 (figure test); open fault BC-1370 (percent unrounded)
+
+### F128 What each cashier rang up over a span: his tickets and their total (a ticket with no name is the owner's)
+- Function: `data/AnswerCounterFacts.kt::AnswerCounterFacts.byCashier`, `data/KhataDao.kt::salesByCashierBetween`
+- Reads: sales(createdBy,grandTotal,status,timestamp,isDeleted,partyId); parties(isDeleted)
+- Window: the span asked (today when none was said); [from, to)
+- Left out: voided and held tickets (status is not done); deleted tickets; tickets of a customer in the Recycle Bin
+- Rounding: the sum to the coin
+- Gate: REPORTS (a cashier is told only the owner or a manager can see it, with no figure, row or name)
+- Shown on: Counter sales report by cashier; the assistant's by-cashier card
+- Confidence: VERIFIED 16 Dec 2026 (figure test)
+
+### F129 The day's counter money by way of paying, what stayed on account and the day's counter total
+- Function: `data/AnswerCounterFacts.kt::AnswerCounterFacts.dayFigures`, `data/ZReport.kt::ZReport.compute`
+- Reads: sale_payments(method,amount); sales(grandTotal,paidTotal,status,timestamp,isDeleted)
+- Window: the span asked (today when none was said); a span of more than 400 tickets is not added up on the phone
+- Left out: voided and held tickets; deleted tickets; refunds (told by their own card); khata payments (they are the khata's cash, F21)
+- Rounding: each sum to the coin (LineMath.round once)
+- Gate: REPORTS (a cashier is told only the owner or a manager can see it)
+- Shown on: Z report (day report) lines; the assistant's pay-ways, on-account, discounts and tax cards
+- Confidence: VERIFIED 16 Dec 2026 (figure test)
+
+### F130 A product's price on the card (cash, credit) beside the counter's own rate for it, and its cost on the card beside the one cost rule
+- Function: `data/AnswerFacts.kt::AnswerFacts.goods`, `data/CounterDraft.kt::CounterDraft.unitRate`, `data/Inventory.kt::Valuation.compute`
+- Reads: products(salePrice,creditPrice,costPrice,defaultUnit); bill_items(rate,quantity,unit,productId)
+- Window: now (the product's own columns; the cost is the weighted average of every priced bill line)
+- Left out: a product with no price set has no price figure; a credit price alone is shown as the price; the cost is the owner's costPrice before any bill
+- Rounding: money to the coin on the card (the counter's line keeps the cost to 6 decimals)
+- Gate: price: everyone; cost: REPORTS (a cashier is told only the owner or a manager can see it)
+- Shown on: Product list and page (prices), the counter's line rate, the assistant's price and cost cards
+- Confidence: VERIFIED 16 Dec 2026 (figure test)
+
+### F131 The stock's own corrections of a span (live rows, newest first) and the newest stock count with its differences
+- Function: `data/AnswerCounterFacts.kt::AnswerCounterFacts.stockChanges`, `data/AnswerCounterFacts.kt::AnswerCounterFacts.lastCount`, `data/KhataDao.kt::adjustmentsBetween`, `data/KhataDao.kt::lastCountRows`
+- Reads: stock_adjustments(productId,timestamp,quantity,unit,reason,bookQty,countedQty,isDeleted)
+- Window: this month when none was said; the newest count is all time (the rows with the newest count timestamp)
+- Left out: deleted adjustments; a correction before the span is in no list but is still in the shelf (F31); a product with no difference is no row of the count
+- Rounding: quantities to 6 places (Units.roundQty); no money
+- Gate: REPORTS (a cashier is told only the owner or a manager can see it)
+- Shown on: Products stock history, count result; the assistant's stock-changes and last-count cards
+- Confidence: VERIFIED 16 Dec 2026 (figure test)
+
 ## Disagreements between two places computing one figure
 
 Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 were read against the code again on 25 Nov 2026: each is FIXED (one figure, one rule, with its bug class and test) or BY DESIGN (two figures that answer two questions; the screen says which, or the string it needs is named). D12 stands.
@@ -1294,8 +1356,10 @@ Line numbers are as read on 24 Nov 2026. Examples use made-up figures. D1-D12 we
 - **D23 A total on the list against the total on paper, one paisa (FIXED 15 Dec 2026, batch F2, BC-1310).** The Documents list, the invoices card and the last-invoice rows (F115, F116, F118) took a total from the list's SQL, unrounded; the editor, the PDF and the due card (F117) take it from `InvoiceMath.totals`, rounded step by step. Measured on a copy of the SQL: 84.25 with 18% tax was 99.41499999999999 on the list (shown 99.41) and 99.42 on paper; 3 x 100.00 less 7.5% with 17% tax: 324.67 and 324.68. The owner's rule (D15-19): InvoiceMath everywhere. Every list now reads each document with its lines (`InvoiceWithLines`) and makes its row by InvoiceMath; the lines' sum is added as decimals so the order they are read in cannot move it (`InvoiceMath.subtotalOf`). Phone and computer read the same readers. AnswerFiguresInvoiceTest (Room, CI), InvoiceOneRuleDesktopTest (CI), InvoiceOneRuleTest (plain).
 - **D24 A cancelled invoice (FIXED 15 Dec 2026, batch F2, BC-1311).** The invoices card (F116) counted and added a cancelled invoice and the page's 'All N' counted every status (F119); the computer page's 'this month' money and the due card (F117) left a cancelled invoice out. Invented: Ali 2,000.00 and Noor 5,000.50 (cancelled): the card said 2 invoices and 7,000.50, the page's rule 1 and 2,000.00. The owner's rule (D15-19): a cancelled invoice is counted nowhere a count or total of invoices is shown. One rule now, `InvoiceSummary.isInvoiceMade` (the card, its 'all N', the activity card, the last-invoice card, the computer's month money) and `observeDocCount` leaving a cancelled document out ('All N'); the list itself still shows it, marked cancelled. AnswerFiguresInvoiceTest (Room, CI), InvoiceOneRuleTest (plain).
 - **D25 Totals of earlier invoices told to a cashier (BY DESIGN, 15 Dec 2026, batch B8).** The last-invoice card (F118) lists earlier invoices with their totals to every signed-in role, because the Documents screen is open to every role (no gate in `AccessUi.SCREENS`); the invoices count card hides the money from a cashier. Two places, one rule each: the card follows its screen. Not a leak of an owner-only figure; if the owner wants the Documents totals gated, both the screen and this card change together. Not changed.
-- **D26 This month's invoice money on the computer (FIXED 16 Dec 2026, engine batch E side, BC-1302; the owner's decision D15-19).** The computer's Documents page read invoices from the first day of the month with no upper bound (F119), so an invoice post-dated into the next month was in 'this month'; the assistant's invoices card read the whole calendar month. Both now read the one month rule, the month start up to now (`MonthWindow`): the page through `InvoiceSummary.monthMoney`, the card through `MonthWindow.done`, each sum added as decimals (`InvoiceSummary.moneyOf`). Invented, on 10 March 2027 at noon: 1,200.50 (4 March) and 333.33 (1 March 00:00) are the month's 1,533.83; 800.00 dated 25 March and 3,000.00 dated 5 April are in no month's money until their day (before: page 5,333.83, card 2,333.83). The phone's Documents page shows no month money. InvoiceMonthMoneyTest (plain), AnswerFiguresInsightsTest#theMonthIsTheMonthStartUpToNowOnThePageTheCardsAndTheDocumentsPage, AnswerFiguresInvoiceTest (Room, CI).
-- **D27 A trade never chosen (FIXED 15 Dec 2026 for the screens, batch F2, BC-1314; FIXED 16 Dec 2026 for the computer's assistant, engine batch E side, BC-1330).** The phone shows seasons, spray advice and the inspector's details only when the owner chose the trade (10 Nov 2026); the computer's `TradeKit` read a book with no trade as agri. The owner's rule (D15-19): no trade on both. `TradeKit` now keeps the words' trade (`key`, agri as the phone's Trade.current) apart from the chosen one (`chosen`, null until picked), every gate and the register's style ask `chosen`. The computer's assistant asks the chosen trade too (`HudhudDeskEnv.seasons` in HudhudPane.kt: `Trades.of(settings.tradeKey()) == "AGRI"`, no `?: AGRI`): a new book tells no season on an entry; its shop card says the trade is not set (the label is asked only of a stored trade, as on the phone). TradeGateSourceTest (plain; the BC-1330 repro runs).
+- **D26 This month's invoice money on the computer (NOT DECIDED, 15 Dec 2026, batch B8).** The computer's Documents page reads invoices from the first day of the month with no upper bound (F119), so an invoice dated after the month's end is in 'this month'; the assistant's cards read `[from, to)`. Invented: an invoice of 1,000.00 dated 3 days into next month is in the page's money and in no card for this month. No class registered: the owner has not said which side is right. Not changed.
+- **D27 A trade never chosen (FIXED for the screens 15 Dec 2026, batch F2, BC-1314; the assistant's part open as BC-1330).** The phone shows seasons, spray advice and the inspector's details only when the owner chose the trade (10 Nov 2026); the computer's `TradeKit` read a book with no trade as agri. The owner's rule (D15-19): no trade on both. `TradeKit` now keeps the words' trade (`key`, agri as the phone's Trade.current) apart from the chosen one (`chosen`, null until picked), every gate and the register's style ask `chosen`. The computer's assistant (`HudhudPane.seasons`, `tradeLabel`) still reads it as agri: HudhudPane is frozen for a training run, so the fix waits (BC-1330). TradeGateSourceTest (plain; the BC-1330 repro is ignored).
+- **D28 A customer at exactly his credit limit (NOT DECIDED, 16 Dec 2026, batch B9; no class registered).** The party list's badge says "over the limit" when the balance is at or beyond the limit (`PartyAdapter`: `balance >= limit`); the assistant's limit card says room 0 and no excess until the balance is more than half a coin beyond (`room < -Money.halfCoin`, F127), and the counter asks for a manager's PIN only when the account after the ticket would pass the limit by more than half a coin (`CounterDraft.creditOver`). Invented: Noor Bibi, limit 600.00, owes 600.00: the list says over the limit, the card says room 0.00 (calm), a ticket for goods paid in cash goes through without a PIN. Also: the account card treats a limit above 0 as a limit, the room card a limit above half a coin. The owner has not said which side is right. Held by the F127 test on the card's side.
+- **D29 Sales by cashier (OPEN, 16 Dec 2026, batch B9, BC-1371).** The assistant's "Sales by cashier" card (F128) reads the counter's tickets only; Sales today (F07) and the Sales report's cashier rows add the khata sales a cashier wrote. Invented: Sana's walk-in ticket 570.75 and her khata sale 1,200.00: the card says 570.75, the other two say 1,770.75. Not fixed.
 
 ## Not done
 

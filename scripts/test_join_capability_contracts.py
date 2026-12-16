@@ -32,11 +32,11 @@ def cap(kind, subject, strength, basis, proof="app/src/test/FooTest.kt", source=
 
 CATALOG = [
     cat("table", "parties"), cat("table", "sales"), cat("table", "products"),
-    cat("table", "entry_items"), cat("table", "audit_log"),
+    cat("table", "ghost_items"), cat("table", "audit_log"),
     cat("column", "parties.name", "String", "READ", "gate=NONE;screen=KhataActivity", 5),
     cat("column", "parties.qrToken", "String", "WITHHELD", "why=secret", 6),
     cat("column", "sales.grandTotal", "Long", "READ", "gate=REPORTS", 7),
-    cat("column", "entry_items.dose", "String", "READ", "screen=GhostActivity", 8),
+    cat("column", "ghost_items.dose", "String", "READ", "screen=GhostActivity", 8),
     cat("column", "audit_log.action", "String", "READ", "screen=AuditActivity", 9),
     cat("profile", "currency", "String", "READ", "screen=BusinessSettingsActivity", 10),
     cat("tile", "nav_khata", "KhataActivity", "OPEN", "", 11),
@@ -51,7 +51,7 @@ FORMULAS = [
     formula("F05", "Nothing named", "x/Odd.kt::odd", "typed by the user", ""),
 ]
 MATRIX = [
-    cap("phone-screen", "MainActivity", "OPENS+PICTURE", "VERIFIED", source="app/MainActivity.kt"),
+    cap("phone-screen", "AboutActivity", "OPENS+PICTURE", "VERIFIED", source="app/MainActivity.kt"),
     cap("phone-screen", "KhataActivity", "OPENS", "VERIFIED"),
     cap("phone-screen", "AuditActivity", "UNIT", "INFERRED"),
     cap("phone-screen", "UnitScreenActivity", "UNIT", "VERIFIED", source="app/UnitScreenActivity.kt"),
@@ -144,7 +144,7 @@ class Mapping(unittest.TestCase):
         self.assertEqual(by_field(self.rows, "audit_log.action")["domain"], "O")
 
     def test_table_without_plan_domain_is_unmapped_not_guessed(self):
-        r = by_field(self.rows, "entry_items.dose")
+        r = by_field(self.rows, "ghost_items.dose")
         self.assertEqual(r["domain"], j.UNMAPPED)
         self.assertTrue(r["contract_id"].startswith("UNMAPPED-"))
         self.assertIn("no domain in the plan", r["domain_basis"])
@@ -168,8 +168,8 @@ class Mapping(unittest.TestCase):
     def test_capability_domain_and_unknown_subject(self):
         self.assertEqual(by_field(self.rows, "(AuditActivity)")["domain"], "O")
         self.assertEqual(by_field(self.rows, "(MysteryActivity)")["domain"], j.UNMAPPED)
-        self.assertEqual(by_field(self.rows, "(MainActivity)")["domain"], j.UNMAPPED)  # infra
-        self.assertIn("no single plan domain", by_field(self.rows, "(MainActivity)")["domain_basis"])
+        self.assertEqual(by_field(self.rows, "(AboutActivity)")["domain"], j.UNMAPPED)  # infra
+        self.assertIn("no single plan domain", by_field(self.rows, "(AboutActivity)")["domain_basis"])
 
     def test_tile_takes_its_targets_domain(self):
         r = by_field(self.rows, "(nav_khata)")

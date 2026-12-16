@@ -48,9 +48,10 @@ COLUMNS = ["domain", "contract_id", "figure_or_field", "formula_id", "tables_col
 # ---------------------------------------------------------------- mapping tables
 # Table -> domain, from the plan. supplier_bills is listed under both A and C in the plan;
 # it is put in C (purchases) and is only ever answered as a bill. entry_items is not in
-# the plan's list, so it is left to UNMAPPED on purpose.
+# the plan's list; batch B9 (16 Dec 2026) homes it in A: its rows are the goods written on a khata entry
+# (transactions, A), reached only through that entry, and each is deleted and restored with it.
 TABLE_DOMAIN = {
-    "parties": "A", "transactions": "A",
+    "parties": "A", "transactions": "A", "entry_items": "A",
     "sales": "B", "sale_items": "B", "sale_payments": "B",
     "purchase_orders": "C", "purchase_order_items": "C", "supplier_bills": "C", "bill_items": "C",
     "products": "D", "stock_adjustments": "D",
@@ -101,15 +102,34 @@ FUNCTION_FILE_DOMAIN = {
 # Batch B8 (15 Dec 2026): F123 (the season word on a customer's entry), F124 (the trade-only features: seasons, spray advice, inspector)
 # and F125 (the season the assistant ranks over) are the trade-wise domain's (Q): their first function sits in AnswerFacts.kt, the
 # phone's TradeFeatures.kt or HudhudRanks.kt, none of which is a single-domain file, and F124 reads no table at all.
+# Batch B9 (16 Dec 2026): F52 (the money rounding contract) reads no table; every figure of the ledger is held to it and its
+# first user is the khata balance, so it is the customers' domain (A). F66 to F69 (margin, markup, contribution, break-even: PriceMath.kt)
+# read no table either; they are the price-and-profit figures of the products (D), the price a product is sold at. F129 (the day's ways
+# of paying and what stayed on account) lists ZReport.kt first (the day report, F), but its figures are the counter's tickets and payments
+# (sales, sale_payments: B) and the card is the counter's; F130 (a product's price and cost) lists CounterDraft.unitRate (B) beside the
+# products' own columns, and the price is the product's (D). F50 (best-selling goods and top customers) names entry_items first; entry_items
+# is now A, which would have moved this sales figure out of B, where it stood before, so it is named here.
 FORMULA_DOMAIN_OVERRIDE = {"F07": "B", "F08": "B", "F83": "C", "F84": "C", "F85": "C", "F91": "L", "F104": "M", "F105": "N", "F107": "O",
-                           "F123": "Q", "F124": "Q", "F125": "Q"}
+                           "F123": "Q", "F124": "Q", "F125": "Q",
+                           "F50": "B", "F52": "A", "F66": "D", "F67": "D", "F68": "D", "F69": "D", "F129": "B", "F130": "D"}
+# The reason for an override, where it is not the sales-figure one the first overrides were written for.
+FORMULA_OVERRIDE_BASIS = {
+    "F50": "override: the day's best sellers are a sales figure; entry_items (now A) is named first and would have moved it out of B",
+    "F52": "override: the ledger's own rounding contract, first used by the khata balance",
+    "F66": "override: price-and-profit figure of a product (PriceMath.kt reads no table)",
+    "F67": "override: price-and-profit figure of a product (PriceMath.kt reads no table)",
+    "F68": "override: price-and-profit figure of a product (PriceMath.kt reads no table)",
+    "F69": "override: price-and-profit figure of a product (PriceMath.kt reads no table)",
+    "F129": "override: the counter's tickets and payments (the day report's file is listed first)",
+    "F130": "override: a product's own price and cost (the counter's draft is listed beside it)",
+}
 
 UI = "no single plan domain (UI, infra or cross-domain)"
 # subject -> domain letter, or None with the reason that it has no plan domain.
 CAP_DOMAIN = {
     # phone screens
     "AboutActivity": None, "AgingActivity": "A", "AlertsActivity": None, "AuditActivity": "O",
-    "BackupActivity": "N", "BillsActivity": "C", "BusinessCardActivity": None,
+    "BackupActivity": "N", "BillsActivity": "C", "BusinessCardActivity": "M",
     "BusinessSettingsActivity": "M", "BusinessSwitchActivity": "M", "CalculatorActivity": None,
     "CashFlowActivity": "L", "CashbookActivity": "F", "ChequesActivity": "G",
     "CounterSaleActivity": "B", "DayBookActivity": "F", "DuplicateCustomersActivity": "O",
@@ -119,7 +139,7 @@ CAP_DOMAIN = {
     "InvoiceEditorActivity": "K", "InvoiceSettingsActivity": "K", "InvoicesActivity": "K",
     "KhataActivity": "A", "LanguageActivity": "M", "LapsedActivity": "A",
     "LedgerReportActivity": "L", "LiveDevicesActivity": "N", "LockActivity": "M",
-    "LogoMakerActivity": None, "MainActivity": None, "MeraKhataActivity": "A",
+    "LogoMakerActivity": "M", "MainActivity": "A", "MeraKhataActivity": "A",
     "NotebookActivity": None, "OrdersActivity": "C", "PartyDetailActivity": "A",
     "PaymentVoiceActivity": "M", "PdfPreviewActivity": None, "PlansActivity": "H",
     "PosterActivity": None, "ProductCustomersActivity": "D", "ProductsActivity": "D",
@@ -130,8 +150,8 @@ CAP_DOMAIN = {
     "StaffActivity": "I", "SupplierRatesActivity": "C", "ViewerActivity": "N",
     "WarisActivity": "N", "ZakatActivity": "P",
     # more-menu entries (phone and desktop share these keys)
-    "about_us": None, "app_lock": "M", "auto_title": None, "duplicate_customers": "O",
-    "help_support": None, "hudhud_greet_title": None, "hudhud_voice_title": None,
+    "about_us": None, "app_lock": "M", "auto_title": "M", "duplicate_customers": "O",
+    "help_support": None, "hudhud_greet_title": "M", "hudhud_voice_title": "M",
     "language": "M", "mera_khata_title": "A", "notebook_title": None, "paisa_title": "M",
     "radar_title": "A", "screen_privacy": "M", "share_app": None, "shop_settings_row": "M",
     "text_size": "M", "theme": "M", "viewer_menu": "N", "waris_title": "N",
@@ -139,11 +159,11 @@ CAP_DOMAIN = {
     "trade_kicker_change": "Q", "report_problem": None, "print_native_digits": "M",
     "access_who": "I",
     # desktop sections
-    "HOME": None, "KHATA": "A", "CASHBOOK": "F", "CHEQUES": "G", "BILLS": "C", "FOLLOWUP": "A",
+    "HOME": "A", "KHATA": "A", "CASHBOOK": "F", "CHEQUES": "G", "BILLS": "C", "FOLLOWUP": "A",
     "PLANS": "H", "COUNTER": "B", "PRODUCTS": "D", "RATES": "D", "BUY_RATES": "C",
     "INVENTORY": "D", "EXPIRY": "D", "STOCK": "D", "ORDERS": "C", "INVOICES": "K",
     "REPORT": "L", "REGISTER": "L", "SALES": "L", "INSIGHTS": "L", "AGING": "A",
-    "CASHFLOW": "L", "CALC": None, "ZAKAT": "P", "CARD": None, "POSTER": None, "STAFF": "I",
+    "CASHFLOW": "L", "CALC": None, "ZAKAT": "P", "CARD": "M", "POSTER": None, "STAFF": "I",
     "SCHEMES": "J", "SEASONS": "Q", "DUPLICATES": "O", "DAILY": "N", "AUDIT": "O",
     "HELP": None, "SHOP": "M",
     # desktop windows
@@ -153,11 +173,11 @@ CAP_DOMAIN = {
     # documents
     "doc-statement-phone": "A", "doc-ledger-report-phone": "L", "doc-invoice-phone": "K",
     "doc-stock-register-phone": "D", "doc-sales-register-phone": "L",
-    "doc-business-card-phone": None, "doc-rate-list-phone": "D", "doc-poster-phone": None,
+    "doc-business-card-phone": "M", "doc-rate-list-phone": "D", "doc-poster-phone": None,
     "doc-receipt-text-phone": "B", "doc-return-slip": "E", "doc-day-report": "F",
     "doc-statement-windows": "A", "doc-khata-report-windows": "L", "doc-tables-windows": "L",
     "doc-invoice-windows": "K", "doc-inspector-windows": "D",
-    "doc-business-card-windows": None, "doc-poster-windows": None, "doc-thermal-windows": "B",
+    "doc-business-card-windows": "M", "doc-poster-windows": None, "doc-thermal-windows": "B",
     "doc-labels-windows": "D", "doc-pdf-files-windows": None, "doc-excel-windows": "L",
     "doc-cashbook-print-windows": "F", "doc-csv-phone": "L", "doc-khata-page": "A",
 }
@@ -277,7 +297,8 @@ def function_files(func_text):
 def formula_domain(frow, by_id, table_domain, tables, file_domain):
     """-> (domain, basis, other_domains)."""
     if frow["id"] in FORMULA_DOMAIN_OVERRIDE:
-        return FORMULA_DOMAIN_OVERRIDE[frow["id"]], "named sales figure over sales.grandTotal (override)", []
+        return (FORMULA_DOMAIN_OVERRIDE[frow["id"]],
+                FORMULA_OVERRIDE_BASIS.get(frow["id"], "named sales figure over sales.grandTotal (override)"), [])
     for fl in function_files(frow["function"]):
         if fl in file_domain:
             return file_domain[fl], "function file " + fl, []

@@ -11,6 +11,7 @@ package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.words.W
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Ignore
@@ -222,6 +223,24 @@ class AnswerFiguresLedgerTest : AnswerFigureBase() {
 
         val nobody = dao.insertParty(party("Fresh Face", "0300 0000009"))
         assertNull("no entry, no payment", ask(dao, Hudhud.Ask.Person(listOf(nobody), Hudhud.Facet.LAST_PAYMENT)).figure)
+
+        // A supplier's sums are what the shop owes or paid: told to the owner and a manager, to a cashier the counts only (BC-864).
+        val nasir = dao.insertParty(party("Nasir Agro", "0300 0000008", customer = false))
+        entry(dao, nasir, 7_500.25, true, now - 4 * day)
+        entry(dao, nasir, 2_000.00, false, now - 2 * day)
+        val owner = ask(dao, Hudhud.Ask.Person(listOf(nasir), Hudhud.Facet.ENTRIES))
+        assertEquals(listOf(1.0, 7_500.25), lineNums(owner, 1))
+        Access.signIn(Staff(id = 94, name = "Guest Cashier", monthlySalary = 1.0, role = Role.CASHIER))
+        try {
+            val told = ask(dao, Hudhud.Ask.Person(listOf(nasir), Hudhud.Facet.ENTRIES))
+            assertEquals("the counts stay", 2.0, num(told.figure), 0.0)
+            assertEquals(listOf(1.0), lineNums(told, 1))
+            assertEquals(listOf(1.0), lineNums(told, 2))
+            assertFalse("no sum on a supplier's card for a cashier: ${told.lines}", told.lines.any { it.contains("7,500") || it.contains("2,000") })
+            assertEquals("a customer's own sums are his page's, shown", listOf(3.0, 1_350.09), lineNums(ask(dao, Hudhud.Ask.Person(listOf(ali), Hudhud.Facet.ENTRIES)), 1))
+        } finally {
+            Access.signOut()
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ F127
@@ -248,6 +267,13 @@ class AnswerFiguresLedgerTest : AnswerFigureBase() {
         assertEquals("over the limit there is no room", 0.0, num(bilalRoom.figure), 0.0)
         assertEquals("over by 200.50", 200.50, nums(bilalRoom.lines[1]).single(), 0.0)
         assertNull(ask(dao, Hudhud.Ask.Limit(Hudhud.LimitAsk.ROOM, listOf(free))).figure)
+        // At exactly the limit there is no room and no excess: the card is calm (D28: the party list's badge already says "over" at this point).
+        val noor = dao.insertParty(party("Noor Bibi", "0300 0000004").copy(creditLimit = 600.00))
+        entry(dao, noor, 600.00, true, now - day)
+        val atLimit = ask(dao, Hudhud.Ask.Limit(Hudhud.LimitAsk.ROOM, listOf(noor)))
+        assertEquals(0.0, num(atLimit.figure), 0.0)
+        assertEquals(AnswerCard.Mood.CALM, atLimit.mood)
+        assertEquals(AnswerCard.Mood.CARE, bilalRoom.mood)
         // His own card says the limit and the balance too.
         val limitCard = ask(dao, Hudhud.Ask.Person(listOf(ali), Hudhud.Facet.LIMIT))
         assertEquals(2_000.0, num(limitCard.figure), 0.0)
