@@ -180,9 +180,6 @@ class HudhudBatchITest {
         assertEquals("Javed ne 500 روپے ادا", HudhudQuiet.core("Javed ne 500 روپے ادا", book).text)
     }
 
-    @Test fun `the facet words of five languages`() {
-        bothWays { how ->
-            assertEquals(how, Ask.Person(listOf(1L), Hudhud.Facet.LIMIT), read("fa", "لیمیت Javed چنده"))
-        }
-    }
+    // The facet words of five languages (Farsi "لیمیت", "شمارش", "روستاست", "گودام", Bengali "সাপ্লাই দেয়", Indonesian "harga terbaik"): their
+    // mind words were reverted the same day (D15-26) rather than relearning the sense; they stay in BC-1349 for the next window.
 }
