@@ -6855,12 +6855,20 @@ object Hudhud {
         aboutHim(mind, joined) { w -> knownName(w, names) || knownName(w, goods) }?.let { return it }
         // The figures of a date are no amount ("Ali ko 12 November ko 500 diye" is 500, never 12).
         val entry = VoiceEntry.parse(VoiceQuestion.withoutDate(heard) { w -> knownName(w, names) || knownName(w, goods) }, emptyList(), language)
-        val asking = heard.any { it == '?' || it == '\u061F' } || has(joined, QUESTION) || said.first() in ASKS_FIRST
+        // "did" / "does" and Urdu-Persian "آیا" ask only where they open the sentence (BC-1397): "Kamran sent 500 but I did not receive the
+        // stock" and "رفیق کو 700 دے آیا" (came) are statements.
+        val asking = heard.any { it == '?' || it == '\u061F' } || has(joined, QUESTION_INNER) || said.first() in ASKS_FIRST ||
+            said.first() in OPENING_ONLY_ASK
         // An entry said as a fact: the form opens filled in, the owner saves it (voice entry's own reading).
         // The count of a span ("3" of "pichle 3 mahine") is no amount of money.
         val amount = entry.amount?.takeUnless { it in VoiceQuestion.spanFigures(heard) || orderDo(heard, it) }
         // BC-1350: an order to give with the receiver marked ("Kamran ko 500 de do") or to take from him ("se ... le lo") says the side.
-        val given = sindhiToMe(heard, entry.isGiven)
+        // BC-1397 (16 Dec 2026, batch H): shapes whose side only the learnt sense's label gave, read by the rules so no retrain re-rolls them
+        // ([shapeSide]): "Kamran ki 500 ki wapsi", "Tahir ke 500 gaye", "Kamran ko 500 de aaya", "Kamran ne Usman ke haath 500 bheje".
+        val shaped = if (entry.isGiven == null) shapeSide(heard, names) else null
+        val given = sindhiToMe(heard, entry.isGiven) ?: shaped
+        // A shape's side read with Urdu "آیا" (came) is no question: "آیا" opens a question only in Persian, at the sentence's start.
+        val askingHere = asking && !(shaped != null && '?' !in heard && '\u061F' !in heard && said.first() !in ASKS_FIRST)
         // Two entries joined by "and": each offered on its own, never one wrong entry made of both. Before the single entry, which
         // needs one way for the whole sentence: "gave" and "got" together left it none, and the sentence was read as a person.
         // A verb in the future ("Ali kal 500 dega", "will pay") is a promise, never money that moved (BC-113): no entry. Nor is a giving
@@ -6877,7 +6885,7 @@ object Hudhud {
             val e = Ask.Entry(amount, side, partiesOf(names, nameWords, heard), nameWords, entryDayOf(heard, names, goods))
             return Ask.DidYouMean(listOf(e, e.copy(isGiven = !side)), Unsure.SIDE)
         }
-        if (!asking && !promise && amount != null && amount > 0.0 && given != null) {
+        if (!askingHere && !promise && amount != null && amount > 0.0 && given != null) {
             val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
             return Ask.Entry(amount, given, partiesOf(names, nameWords, heard), nameWords, entryDayOf(heard, names, goods),
                 goods = goodsSaid(heard, goods))
@@ -9399,6 +9407,68 @@ object Hudhud {
     private fun sindhiToMe(heard: String, given: Boolean?): Boolean? =
         if (given == true && SINDHI_TO_ME.containsMatchIn(heard)) false else given
 
+    /**
+     * BC-1397 (16 Dec 2026, engine batch H, money): the side of shapes VoiceEntry reads none of, which only the shipped sense's label drafted
+     * (a re-learnt sense read them otherwise or not at all). Each is a strict frame around one man of the book and one figure:
+     * - his return or recovery after his "ki" ([possessiveReturn]): got; his goods ("Kamran ki 500 ki cheez"): gave;
+     * - his money gone or come with "ke" and nothing else: "Tahir ke 500 gaye" gave ("aaye" got is voice entry's own);
+     * - a return with a receiver or a doer: "Kamran ko 500 wapsi kiye" gave, "Kamran ne 500 ki wapsi ki" got;
+     * - the shop's own compound with "aaya": "Kamran ko 500 de aaya" / "رفیق کو 700 دے آیا" gave, "Kamran se 500 le aaya" / "Rafiq ke ghar
+     *   gaya 700 le aaya" got;
+     * - money sent by a doer with no receiver: "Kamran ne Usman ke haath 500 bheje", "कामरान ने 500 उस्मान के हाथ भेजे": got;
+     * - paid into his khata: "usne Kamran ke khate mein 500 jama kiye": got.
+     * "Tahir ke 500 mil gaye" (a word more) is not a frame here: no side.
+     */
+    private fun shapeSide(heard: String, names: List<Name>): Boolean? {
+        val w = words(heard)
+        val figures = w.count { x -> x.any { it.isDigit() } }
+        if (figures != 1) return null
+        // The man in any script ("رفیق" for a book's "Rafiq"): the name search's own words, as the entry's parties are found.
+        val nameWords = VoiceEntry.nameWords(heard, names.map { it.name })
+        if (partiesOf(names, nameWords, heard).isEmpty()) return null
+        val nameSet = nameWords.map { norm(it) }.toSet()
+        fun isName(x: String) = knownName(x, names) || (x in nameSet && x !in SHAPE_ALL_FRAME)
+        possessiveReturn(heard, names)?.let { return it }
+        fun only(allowed: Set<String>) = w.all { x -> x.any { it.isDigit() } || x in allowed || x in RETURN_TAIL_SET || isName(x) }
+        if (w.any { it in POSSESSIVE_SET } && w.any { it in SHAPE_GOODS } && only(POSSESSIVE_SET + SHAPE_GOODS)) return true
+        if (w.any { it in SHAPE_KE } && w.any { it in SHAPE_GONE } && only(SHAPE_KE + SHAPE_GONE)) return true
+        val ko = w.any { it in SHAPE_KO }
+        val se = w.any { it in SHAPE_SE }
+        val ne = w.any { it in SHAPE_NE }
+        if (w.any { it in RETURN_NOUN_SET } && w.any { it in SHAPE_DID } && only(RETURN_NOUN_SET + SHAPE_DID + SHAPE_KO + SHAPE_NE + POSSESSIVE_SET)) {
+            if (ko && !ne) return true
+            if (ne && !ko) return false
+        }
+        val joined = w.joinToString(" ")
+        // "de aaya", "de ke aaya", "dekar aaya", "دے آیا", "दे आया": the giving verb, then "aaya" after it (words, any spelling).
+        fun compound(verbs: Set<String>) = w.indices.any { i -> w[i] in verbs && w.drop(i + 1).any { it in SHAPE_CAME } }
+        if (!ne && ko && !se && compound(SHAPE_GIVE_V)) return true
+        if (!ne && !ko && compound(SHAPE_TAKE_V) && (se || has(joined, SHAPE_HOUSE))) return false
+        if (ne && !ko && !se && w.any { it in SHAPE_SENT }) return false
+        if (has(joined, SHAPE_INTO_KHATA) && w.any { it in SHAPE_JAMA } && !ko && !se) return false
+        return null
+    }
+
+    private val SHAPE_GOODS by lazy { listOf("cheez", "chiz", "cheezen", "maal", "saman", "samaan", "چیز", "چیزیں", "مال", "سامان", "चीज़", "चीज", "सामान", "माल").map { norm(it) }.toSet() }
+    private val SHAPE_KE by lazy { listOf("ke", "کے", "के").map { norm(it) }.toSet() }
+    private val SHAPE_GONE by lazy { listOf("gaye", "gaya", "gayi", "gae", "گئے", "گیا", "گئی", "गए", "गये", "गया", "गई").map { norm(it) }.toSet() }
+    private val SHAPE_KO by lazy { listOf("ko", "کو", "को").map { norm(it) }.toSet() }
+    private val SHAPE_SE by lazy { listOf("se", "سے", "से").map { norm(it) }.toSet() }
+    private val SHAPE_NE by lazy { listOf("ne", "نے", "ने").map { norm(it) }.toSet() }
+    private val SHAPE_DID by lazy { listOf("kiye", "kiya", "ki", "kia", "کیے", "کیا", "کی", "किए", "किया", "की").map { norm(it) }.toSet() }
+    private val SHAPE_GIVE_V by lazy { listOf("de", "dekar", "deke", "دے", "دیکر", "دےکر", "दे", "देकर").map { norm(it) }.toSet() }
+    private val SHAPE_TAKE_V by lazy { listOf("le", "lekar", "leke", "لے", "لیکر", "لےکر", "ले", "लेकर").map { norm(it) }.toSet() }
+    private val SHAPE_CAME by lazy { listOf("aaya", "aya", "aai", "aayi", "aaye", "آیا", "آئی", "آئے", "आया", "आई", "आए").map { norm(it) }.toSet() }
+    private val SHAPE_GAVE_CAME by lazy { listOf("de aaya", "de aya", "de ke aaya", "de kar aaya", "dekar aaya", "deke aaya", "de aai", "de aayi",
+        "دے آیا", "دے کے آیا", "دے کر آیا", "دیکر آیا", "दे आया", "दे के आया", "दे कर आया", "देकर आया") }
+    private val SHAPE_TOOK_CAME by lazy { listOf("le aaya", "le aya", "le ke aaya", "le kar aaya", "lekar aaya", "le aayi", "لے آیا", "لے کے آیا",
+        "لے کر آیا", "لیکر آیا", "ले आया", "ले के आया", "ले कर आया", "लेकर आया") }
+    private val SHAPE_HOUSE by lazy { listOf("ke ghar", "کے گھر", "के घर") }
+    private val SHAPE_SENT by lazy { listOf("bheje", "bheja", "bhejay", "bhijwaye", "bhijwaya", "بھیجے", "بھیجا", "بھجوائے", "भेजे", "भेजा", "भिजवाए").map { norm(it) }.toSet() }
+    private val SHAPE_INTO_KHATA by lazy { listOf("ke khate mein", "ke khate me", "ke khaate mein", "ke khata mein", "کے کھاتے میں", "के खाते में") }
+    private val SHAPE_ALL_FRAME by lazy { SHAPE_GOODS + SHAPE_KE + SHAPE_GONE + SHAPE_KO + SHAPE_SE + SHAPE_NE + SHAPE_DID + RETURN_NOUN_SET + POSSESSIVE_SET }
+    private val SHAPE_JAMA by lazy { listOf("jama", "جمع", "जमा").map { norm(it) }.toSet() }
+
     private val SINDHI_TO_ME by lazy { Regex("(^|\\s)\u0645\u0648\u0646\\s?\u06A9\u064A(\\s|$)") }
 
     /**
@@ -10425,6 +10495,9 @@ object Hudhud {
      * never an entry to write. Persian's کی is left out (Urdu's "of"), and so are kya, kia and کیا, which Urdu also
      * writes for "did" ("wasool kia", "وصول کیا"): they ask only as a sentence's first word ([ASKS_FIRST]).
      */
+    private val OPENING_ONLY_ASK by lazy { listOf("did", "does", "آیا").map { norm(it) }.toSet() }
+    private val QUESTION_INNER by lazy { QUESTION.filter { norm(it) !in OPENING_ONLY_ASK } }
+
     private val QUESTION by lazy { listOf(
         "kitna", "kitni", "kitne", "kab", "kaun", "kon", "kis", "how much", "how many", "when", "who",
         "what", "did", "does", "کتنا", "کتنی", "کتنے", "کب", "کون", "کس", "कितना", "कितनी", "कितने", "कब",
