@@ -125,7 +125,7 @@ internal object AnswerCounterFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         val title = heading(c, W.hudhud_t_biggest, w)
         if (!reports()) return ownerOnly(c, title)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val top = dao.biggestSalesBetween(from, to, TOP + 1)
         return ticket(c, dao, top.firstOrNull()?.id, title, top.drop(1))
     }
@@ -182,7 +182,7 @@ internal object AnswerCounterFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         val title = heading(c, W.hudhud_t_by_cashier, w)
         if (!reports()) return ownerOnly(c, title)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val open = ScreenId.COUNTER_SALE
         val all = SalesReport.cashierTotals(dao, from, to)
         if (all.isEmpty()) return none(c, title, open)
@@ -207,7 +207,7 @@ internal object AnswerCounterFacts {
         }, w)
         if (!reports()) return ownerOnly(c, title)
         val open = ScreenId.DAY_BOOK
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         if (dao.countedSalesBetween(from, to).size > MAX_TICKETS) return tooMany(c, title, open)
         val z = ZReport.compute(dao, from, to)
         if (z.saleCount == 0) return none(c, title, open)
@@ -239,7 +239,7 @@ internal object AnswerCounterFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         val title = heading(c, W.hudhud_t_voided, w)
         if (!reports()) return ownerOnly(c, title)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val open = ScreenId.COUNTER_SALE
         val sales = dao.voidedSalesCount(from, to)
         val returns = dao.voidedReturnsCount(from, to)
@@ -273,7 +273,7 @@ internal object AnswerCounterFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         val title = heading(c, W.hudhud_t_return_reasons, w)
         if (!reports()) return ownerOnly(c, title)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val open = ScreenId.COUNTER_SALE
         val tally = ReturnTallies.reasons(dao.returnReasonsBetween(from, to))
         if (tally.isEmpty()) return none(c, title, open)
@@ -299,7 +299,7 @@ internal object AnswerCounterFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         val title = heading(c, W.hudhud_t_return_ways, w)
         if (!reports()) return ownerOnly(c, title)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val open = ScreenId.COUNTER_SALE
         val byWay = ReturnTallies.ways(dao.returnWaysBetween(from, to))
         if (byWay.isEmpty()) return none(c, title, open)
@@ -314,7 +314,7 @@ internal object AnswerCounterFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         val title = heading(c, W.hudhud_t_return_goods, w)
         if (!reports()) return ownerOnly(c, title)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val open = ScreenId.COUNTER_SALE
         val lines = dao.returnedGoodsBetween(from, to, GOODS_READ)
         if (lines.isEmpty()) return none(c, title, open)
@@ -338,7 +338,7 @@ internal object AnswerCounterFacts {
         val w = window ?: VoiceQuestion.Window.THIS_WEEK
         val title = heading(c, W.shift_title, w)
         if (!reports()) return ownerOnly(c, title)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val open = ScreenId.SHIFT
         val all = dao.shiftsBetween(from, to).let { list -> if (onlyShort) list.filter { s -> s.difference?.let { Money.isNotZero(it) } == true } else list }
         if (all.isEmpty()) return none(c, title, open)
@@ -426,7 +426,7 @@ internal object AnswerCounterFacts {
         val title = heading(c, W.loyalty_section, w)
         if (!reports()) return ownerOnly(c, title)
         val open = ScreenId.KHATA
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         if (ids.size == 1) {
             val id = ids.first()
             val name = dao.livePartyName(id) ?: return none(c, title, open)
@@ -477,7 +477,7 @@ internal object AnswerCounterFacts {
         val w = window ?: VoiceQuestion.Window.THIS_MONTH
         val title = heading(c, W.hudhud_t_written_off, w)
         if (!reports()) return ownerOnly(c, title)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val open = ScreenId.PRODUCTS
         val rows = dao.adjustmentsBetween(from, to, ADJUST_READ)
         if (rows.size >= ADJUST_READ) return tooMany(c, title, open)
@@ -498,7 +498,7 @@ internal object AnswerCounterFacts {
         val w = window ?: VoiceQuestion.Window.THIS_MONTH
         val title = heading(c, W.hudhud_t_stock_changes, w)
         if (!reports()) return ownerOnly(c, title)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val open = ScreenId.PRODUCTS
         val rows = dao.adjustmentsBetween(from, to, ADJUST_READ)
         if (rows.isEmpty()) return none(c, title, open)

@@ -82,7 +82,7 @@ object AnswerFacts {
     class Over(val label: String, val span: Pair<Long, Long>, val oneDay: Boolean)
 
     /** The span asked, or today when none was. */
-    private fun spanOf(c: AnswerEnv, window: VoiceQuestion.Window?): Pair<Long, Long> = Hudhud.span(window ?: VoiceQuestion.Window.TODAY, c.now())
+    private fun spanOf(c: AnswerEnv, window: VoiceQuestion.Window?): Pair<Long, Long> = MonthWindow.done(window ?: VoiceQuestion.Window.TODAY, c.now())   // what was made: so far (BC-1360/1361)
 
     internal fun heading(c: AnswerEnv, title: String, window: VoiceQuestion.Window?): String =
         if (window == null) c.getString(title) else c.getString(title) + " · " + c.getString(AnswerBook.windowWord(window))
@@ -433,7 +433,7 @@ object AnswerFacts {
             }
             Hudhud.GoodsFacet.BUYERS -> {
                 // The days asked, when a span was said ("aaj Urea kis ne li"); else every sale of it.
-                val (from, to) = if (window == null) 0L to Long.MAX_VALUE else Hudhud.span(window, c.now())
+                val (from, to) = if (window == null) 0L to Long.MAX_VALUE else MonthWindow.done(window, c.now())
                 val who = dao.customersWhoBought(p.id, from, to)
                 val shown = if (window == null) name else name + " · " + c.getString(AnswerBook.windowWord(window))
                 // The screen opens on the same days (17 Nov 2026, audit L020); with no span, or the whole book, on its own windows.
@@ -1099,7 +1099,7 @@ object AnswerFacts {
      */
     private fun rankDays(c: AnswerEnv, window: VoiceQuestion.Window?): Pair<Pair<Long, Long>, String> {
         if (window != null) {
-            val (from, to) = Hudhud.span(window, c.now())
+            val (from, to) = MonthWindow.done(window, c.now())
             val last = minOf(to, c.now()) - 1
             return (from to to) to (c.getString(AnswerBook.windowWord(window)) + ": " +
                 Format.isolate(Format.dateOnly(from)) + " – " + Format.isolate(Format.dateOnly(maxOf(from, last))))
@@ -1752,7 +1752,7 @@ object AnswerFacts {
     suspend fun deliveries(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
         val label = heading(c, W.hudhud_t_deliveries, window)
         val all = dao.observeBills().first().sortedByDescending { it.billDate }
-        val bills = if (window == null) all.take(TOP) else Hudhud.span(window, c.now()).let { (from, to) -> all.filter { it.billDate >= from && it.billDate < to } }
+        val bills = if (window == null) all.take(TOP) else MonthWindow.done(window, c.now()).let { (from, to) -> all.filter { it.billDate >= from && it.billDate < to } }
         if (bills.isEmpty()) {
             return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_deliveries_none)), open = ScreenId.BILLS)
         }
@@ -1774,7 +1774,7 @@ object AnswerFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         val label = over?.label ?: heading(c, W.hudhud_t_activity, w)
         if (!reports()) return ownerOnly(c, label)
-        val (from, to) = over?.span ?: Hudhud.span(w, c.now())
+        val (from, to) = over?.span?.let { MonthWindow.soFar(it, c.now()) } ?: MonthWindow.done(w, c.now())
         val oneDay = over?.oneDay ?: (w == VoiceQuestion.Window.TODAY || w == VoiceQuestion.Window.YESTERDAY)
         val entries = dao.entryCountBetween(from, to)
         val rows = DayBook.rows(dao, from, to)
@@ -1834,7 +1834,7 @@ object AnswerFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         val label = over?.label ?: heading(c, W.hudhud_t_collected, w)
         if (!reports()) return ownerOnly(c, label)
-        val (from, to) = over?.span ?: Hudhud.span(w, c.now())
+        val (from, to) = over?.span?.let { MonthWindow.soFar(it, c.now()) } ?: MonthWindow.done(w, c.now())
         val oneDay = over?.oneDay ?: (w == VoiceQuestion.Window.TODAY || w == VoiceQuestion.Window.YESTERDAY)
         val total = dao.customerReceivedBetween(from, to)
         val all = DayBook.rows(dao, from, to)
@@ -1953,7 +1953,7 @@ object AnswerFacts {
         val w = window ?: VoiceQuestion.Window.TODAY
         val label = heading(c, W.hudhud_t_cashbook, w)
         if (!reports()) return ownerOnly(c, label)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val open = ScreenId.CASHBOOK
         // Six months, a year or the whole book (15 Dec 2026, the owner's D15-06): the money in, the money out and the net, added up
         // by the database (F19 for the whole book: the Cashbook screen's own three figures, rows dated ahead included; F26's [from, to)
@@ -2001,7 +2001,7 @@ object AnswerFacts {
     suspend fun returns(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
         val w = window ?: VoiceQuestion.Window.TODAY
         val label = heading(c, W.hudhud_t_returns, w)
-        val (from, to) = Hudhud.span(w, c.now())
+        val (from, to) = MonthWindow.done(w, c.now())
         val all = dao.countedReturnsBetween(from, to).filter { it.status == "done" }
         val open = ScreenId.COUNTER_SALE
         if (all.isEmpty()) {
@@ -2106,7 +2106,7 @@ object AnswerFacts {
         if (products.isEmpty()) {
             return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.no_products)), open = ScreenId.PRODUCTS)
         }
-        val (from, to) = Hudhud.span(VoiceQuestion.Window.THIS_MONTH, c.now())
+        val (from, to) = MonthWindow.done(VoiceQuestion.Window.THIS_MONTH, c.now())
         val best = dao.topProductsBetween(from, to, TOP).map { it.name.lowercase(Locale.ROOT) }
         val ordered = products.sortedWith(compareBy({ best.indexOf(it.name.lowercase(Locale.ROOT)).let { i -> if (i < 0) Int.MAX_VALUE else i } }, { it.name }))
         val rows = ordered.take(TOP).map { p -> Row(0, p.name, "", null, ask = Hudhud.Ask.Goods(listOf(p.id), facet)) }

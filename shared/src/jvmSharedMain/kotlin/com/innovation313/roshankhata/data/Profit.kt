@@ -1,6 +1,5 @@
 package com.innovation313.roshankhata.data
 
-import java.util.Calendar
 
 /**
  * What the shop actually earned on what it sold.
@@ -249,17 +248,6 @@ object Profit {
         )
     }
 
-    private fun monthStart(monthsAgo: Int): Long {
-        val c = Calendar.getInstance()
-        c.add(Calendar.MONTH, -monthsAgo)
-        c.set(Calendar.DAY_OF_MONTH, 1)
-        c.set(Calendar.HOUR_OF_DAY, 0)
-        c.set(Calendar.MINUTE, 0)
-        c.set(Calendar.SECOND, 0)
-        c.set(Calendar.MILLISECOND, 0)
-        return c.timeInMillis
-    }
-
     /** The report for [from, to). Four small reads, all indexed on time. */
     suspend fun between(dao: KhataDao, from: Long, to: Long): ProfitReport {
         val sales = dao.profitSaleLinesBetween(from, to)
@@ -280,11 +268,15 @@ object Profit {
         )
     }
 
-    /** The month in progress. */
-    suspend fun thisMonth(dao: KhataDao): ProfitReport =
-        between(dao, monthStart(0), monthStart(-1))
+    /**
+     * The month in progress so far: [its first moment, now + 1), THE one month rule (MonthWindow, D15-19; BC-1360, 16 Dec 2026),
+     * the same span as the Insights page's sales beside it. It took the whole calendar month: on 10 March a sale of 2,000.00 at a
+     * cost of 1,500.00 dated 20 March was in this profit (500.00) and in none of the page's sales. A month that is over is whole.
+     */
+    suspend fun thisMonth(dao: KhataDao, now: Long = System.currentTimeMillis(), tz: java.util.TimeZone = java.util.TimeZone.getDefault()): ProfitReport =
+        MonthWindow.thisMonth(now, tz).let { (from, to) -> between(dao, from, to) }
 
     /** The month just gone. */
-    suspend fun lastMonth(dao: KhataDao): ProfitReport =
-        between(dao, monthStart(1), monthStart(0))
+    suspend fun lastMonth(dao: KhataDao, now: Long = System.currentTimeMillis(), tz: java.util.TimeZone = java.util.TimeZone.getDefault()): ProfitReport =
+        MonthWindow.lastMonth(now, tz).let { (from, to) -> between(dao, from, to) }
 }

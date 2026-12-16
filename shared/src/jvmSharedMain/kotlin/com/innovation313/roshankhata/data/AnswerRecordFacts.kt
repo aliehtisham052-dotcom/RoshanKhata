@@ -251,7 +251,7 @@ internal object AnswerRecordFacts {
         val label = AnswerFacts.heading(c, W.hudhud_t_plans_closed, window)
         val money = reports()
         val made = dao.allPlansForBackup().associateBy { it.id }
-        val span = window?.let { Hudhud.span(it, c.now()) }
+        val span = window?.let { MonthWindow.done(it, c.now()) }
         val closed = dao.observePlans().first().filter { it.isClosed && (ids.isEmpty() || it.partyId in ids) }
             .map { it to made[it.id]?.closedAt }
             .filter { (_, at) -> span == null || (at != null && at >= span.first && at < span.second) }

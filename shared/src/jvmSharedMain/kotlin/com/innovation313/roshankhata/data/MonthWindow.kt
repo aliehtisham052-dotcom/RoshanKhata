@@ -18,8 +18,13 @@ import java.util.TimeZone
  * Invented example: on 10 March a sale of 2,000.00 dated 20 March and an invoice of 3,000.00 dated 5 April are in no "this month"
  * figure; on 20 March the sale comes in, on 5 April the invoice is April's.
  *
- * Not here (BC-1360): the month's profit (Profit.thisMonth and its card) and the other cards that read the calendar month through
- * Hudhud.span still take the whole month; a month that is over is always the whole month.
+ * Since 16 Dec 2026 (batch G figures, BC-1360) also the month's profit ([Profit.thisMonth]: the Insights page on the phone and the
+ * computer, and the assistant's profit card) and every assistant card of what was DONE this month (money in, the cashbook and
+ * expenses, the activity card's entries and invoices, the counter cards, returns, bills that came in, entries counted): they ask
+ * [done] or [soFar], never Hudhud.span(THIS_MONTH) whole. A month that is over is always the whole month.
+ *
+ * "Today" has the same rule (BC-1361, F92): the day so far, [midnight, now + 1), as the Insights page's 'Given today' reads it; a
+ * sale dated 18:00 today is in no "today" figure at 10:00. What is DUE today (cheques, plans, bills, dues) keeps the whole day.
  */
 object MonthWindow {
 
@@ -50,15 +55,35 @@ object MonthWindow {
         return lastStart to minOf(lastStart + (end - start), lastEnd)
     }
 
+    /** Today so far: [local midnight, now + 1) (BC-1361, F92), the day's own rule beside the month's. */
+    fun today(now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Pair<Long, Long> =
+        Calendar.getInstance(tz).apply {
+            timeInMillis = now
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis to now + 1
+
+    /**
+     * A span given as days ([Hudhud.span] of a window, or of a day or a month named outright) read as what was DONE in it: when it
+     * is exactly today's whole day or this whole month, the day so far or the month so far; any other span is its own.
+     */
+    fun soFar(span: Pair<Long, Long>, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Pair<Long, Long> = when (span) {
+        Hudhud.span(VoiceQuestion.Window.THIS_MONTH, now, tz) -> thisMonth(now, tz)
+        Hudhud.span(VoiceQuestion.Window.TODAY, now, tz) -> today(now, tz)
+        else -> span
+    }
+
     /** Whether a moment [at] is in this month as the rule reads it. */
     fun inThisMonth(at: Long, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Boolean =
         thisMonth(now, tz).let { (from, to) -> at >= from && at < to }
 
     /**
-     * The span of what was DONE over [window], as the assistant reads it: this month is [thisMonth]; every other window is
-     * [Hudhud.span]'s own. For a span of sales or invoices only: a due date or a promise later this month is not done, but it is
-     * due this month, so a reader of what is DUE keeps Hudhud.span.
+     * The span of what was DONE over [window], as the assistant reads it: this month is [thisMonth], today is [today]; every other
+     * window is [Hudhud.span]'s own. For a span of what was done (sales, money in, the cashbook, entries, invoices, bills, returns):
+     * a due date or a promise later this month is not done, but it is due this month, so a reader of what is DUE keeps Hudhud.span.
      */
-    fun done(window: VoiceQuestion.Window, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Pair<Long, Long> =
-        if (window == VoiceQuestion.Window.THIS_MONTH) thisMonth(now, tz) else Hudhud.span(window, now, tz)
+    fun done(window: VoiceQuestion.Window, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Pair<Long, Long> = when (window) {
+        VoiceQuestion.Window.THIS_MONTH -> thisMonth(now, tz)
+        VoiceQuestion.Window.TODAY -> today(now, tz)
+        else -> Hudhud.span(window, now, tz)
+    }
 }
