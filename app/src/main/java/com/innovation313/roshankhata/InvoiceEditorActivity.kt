@@ -927,6 +927,14 @@ class InvoiceEditorActivity : BaseActivity() {
 
         view.findViewById<View>(R.id.btnMoreClose).setOnClickListener { sheet.dismiss() }
         view.findViewById<View>(R.id.btnMoreApply).setOnClickListener {
+            // A discount or a received amount typed below nought is refused and said, never made positive (BC-1411).
+            val minusBox = listOfNotNull(etDiscount.takeIf { useDiscount && inMoney() }, etReceived.takeIf { useReceived })
+                .firstOrNull { com.innovation313.roshankhata.ui.Calc.typedBelowZero(it.text.toString()) }
+            if (minusBox != null) {
+                Toast.makeText(this@InvoiceEditorActivity, R.string.amount_no_minus, Toast.LENGTH_LONG).show()
+                minusBox.requestFocus()
+                return@setOnClickListener
+            }
             // A field hidden by a switch keeps whatever it already held rather
             // than being read (and possibly cleared) from a view that was never
             // shown: turning Tax off should not erase a tax figure already set.

@@ -111,8 +111,12 @@ fun ReportPane(
     LaunchedEffect(startWindow) {
         startWindow?.let { (s, e) -> period = ReportWindow.CUSTOM; from = s; till = e; onStartedWindow() }
     }
-    LaunchedEffect(from, till, reload) {
-        entries = withContext(Dispatchers.IO) { dao.entriesInRange(from ?: 0L, till ?: Long.MAX_VALUE) }
+    LaunchedEffect(from, till, period, reload) {
+        // A running window (today, this week, this month, all) reads up to the moment it is read (D15-25, BC-1410): an entry dated
+        // later is on the page once its time comes; the owner's own days are whole.
+        val readTo = if (period == ReportWindow.CUSTOM || period == ReportWindow.YESTERDAY) till ?: Long.MAX_VALUE
+            else com.innovation313.roshankhata.data.MonthWindow.doneUpTo(till, System.currentTimeMillis())
+        entries = withContext(Dispatchers.IO) { dao.entriesInRange(from ?: 0L, readTo) }
     }
     fun choose(p: ReportWindow) {
         when (p) {

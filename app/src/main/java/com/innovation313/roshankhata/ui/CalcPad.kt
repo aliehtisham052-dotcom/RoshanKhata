@@ -159,8 +159,7 @@ object CalcPad {
      * invoice. Null only for a blank or unreadable box — the same contract
      * as the Digits.parse these boxes were read with before they had the pad.
      */
-    fun figure(text: CharSequence?): Double? =
-        text?.toString()?.let { Calc.evalPad(it) }?.let { kotlin.math.abs(it) }
+    fun figure(text: CharSequence?): Double? = Calc.figure(text)     // a figure typed below nought: null (BC-1411)
 
     /**
      * The same, keeping the sign (M71, 8 Nov 2026): an invoice made from a ticket carries the ticket's round-off as its

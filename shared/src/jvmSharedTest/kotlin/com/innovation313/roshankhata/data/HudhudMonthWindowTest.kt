@@ -60,10 +60,43 @@ class HudhudMonthWindowTest {
         assertTrue(s.soFar)
         assertEquals(MonthWindow.thisMonth(now, utc), MonthWindow.done(VoiceQuestion.Window.THIS_MONTH, now, utc))
         assertEquals("today is the day so far (BC-1361)", MonthWindow.today(now, utc), MonthWindow.done(VoiceQuestion.Window.TODAY, now, utc))
-        // Every other window is the assistant's own span: a month that is over is the whole month.
-        for (w in VoiceQuestion.Window.values()) if (w != VoiceQuestion.Window.THIS_MONTH && w != VoiceQuestion.Window.TODAY) {
-            assertEquals(w.name, Hudhud.span(w, now, utc), MonthWindow.done(w, now, utc))
+        // A span that is over is the assistant's own whole span; a running one (this week, the last six months, this year, the whole
+        // book) ends at now, as today and this month do (D15-25, BC-1410).
+        for (w in VoiceQuestion.Window.values()) {
+            val span = Hudhud.span(w, now, utc)
+            val running = span.first <= now && now < span.second
+            assertEquals(w.name, if (running) span.first to now + 1 else span, MonthWindow.done(w, now, utc))
         }
+        for (w in listOf(VoiceQuestion.Window.YESTERDAY, VoiceQuestion.Window.LAST_WEEK, VoiceQuestion.Window.LAST_MONTH, VoiceQuestion.Window.LAST_YEAR)) {
+            assertEquals("over: whole, ${w.name}", Hudhud.span(w, now, utc), MonthWindow.done(w, now, utc))
+        }
+    }
+
+    /**
+     * BC-1410 (money; D15-25, 16 Dec 2026): every RUNNING span of what was done ends at now. Invented: at noon on 10 March 2027 a sale of
+     * 2,000.00 dated 20 March and one of 700.00 dated tonight are in no figure of this week, this year, the last six months or the whole
+     * book until their time comes; what is DUE keeps Hudhud.span. The pages' running windows (the Khata Report's today, week, month and all)
+     * end at the moment they are read ([MonthWindow.doneUpTo]); the owner's own days are whole.
+     */
+    @Test
+    fun everyRunningSpanOfWhatWasDoneEndsAtNow() {
+        val now = at(2027, 3, 10, 12)
+        val at20 = at(2027, 3, 20, 10)
+        val tonight = at(2027, 3, 10, 18)
+        for (w in listOf(VoiceQuestion.Window.THIS_WEEK, VoiceQuestion.Window.LAST_6_MONTHS, VoiceQuestion.Window.THIS_YEAR, VoiceQuestion.Window.ALL_TIME)) {
+            val (from, to) = MonthWindow.done(w, now, utc)
+            assertEquals(w.name, now + 1, to)
+            assertFalse("${w.name}: tonight's sale is not done yet", tonight >= from && tonight < to)
+            assertFalse("${w.name}: the 20th's sale is not done yet", at20 >= from && at20 < to)
+        }
+        assertEquals("this year from 1 January", at(2027, 1, 1), MonthWindow.done(VoiceQuestion.Window.THIS_YEAR, now, utc).first)
+        assertEquals("the whole book from the first moment", 0L, MonthWindow.done(VoiceQuestion.Window.ALL_TIME, now, utc).first)
+        // A span named outright that is running (this year's March, said as "March") is so far too.
+        assertEquals(at(2027, 3, 1) to now + 1, MonthWindow.soFar(at(2027, 3, 1) to at(2027, 4, 1), now, utc))
+        // The pages: an open end or one past now is read up to now, inclusive (the Khata Report's both-ends-in window).
+        assertEquals(now, MonthWindow.doneUpTo(null, now))
+        assertEquals(now, MonthWindow.doneUpTo(at(2027, 3, 10, 23), now))
+        assertEquals(at(2027, 3, 9, 23), MonthWindow.doneUpTo(at(2027, 3, 9, 23), now))
     }
 
     /**

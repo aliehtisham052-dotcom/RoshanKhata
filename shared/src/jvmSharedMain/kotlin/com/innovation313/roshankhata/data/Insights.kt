@@ -125,8 +125,9 @@ object Insights {
             // L80 (8 Nov 2026 review): the sales rule, so a walk-in ticket and a khata sale both count, as Received does.
             todayGiven = dao.salesTotalBetween(today, now + 1),
             // Money from customers and walk-ins, not a supplier's credit bill (3 Nov 2026 audit, M15).
-            todayReceived = dao.customerReceivedBetween(today, now),
-            todayCount = dao.entryCountBetween(today, now),
+            // The day so far with the moment of reading, as 'Given today' and the assistant's cards (BC-1413, 16 Dec 2026).
+            todayReceived = dao.customerReceivedBetween(today, now + 1),
+            todayCount = dao.entryCountBetween(today, now + 1),
             monthlySales = lastTwelveMonths(dao, now, tz)
         )
     }

@@ -90,4 +90,22 @@ class CreditLimitRuleTest {
         // The limit kept is the one the rule reads: Noor Bibi at 600.00 of 600.00 is at it.
         assertEquals(CreditLimit.State.AT, CreditLimit.state(600.00, (Calc.limit("600") as Calc.Limit.Set).value))
     }
+
+    /**
+     * BC-1411 (money, 16 Dec 2026): the discount reader and the phone's figure reader (CalcPad.figure, same rule as [Calc.figure]) refuse a
+     * figure typed below nought instead of making it positive. Invented: the counter's discount box holds -50 meaning "no discount": before,
+     * the ticket was 50.00 less; now the ticket waits with the reason. A percent of the lines is still read ("10%" of 2,500.00 is 250.00).
+     */
+    @Test fun `a discount or a drawer figure typed below nought is refused`() {
+        assertNull(Calc.evalDiscount("-50", 2_500.0))
+        assertNull(Calc.evalDiscount("\u221250", 2_500.0))
+        assertEquals(250.0, Calc.evalDiscount("10%", 2_500.0)!!, 0.0)
+        assertEquals(50.0, Calc.evalDiscount("50", 2_500.0)!!, 0.0)
+        assertEquals(0.0, Calc.evalDiscount("0", 2_500.0)!!, 0.0)
+        assertNull(Calc.figure("-500"))
+        assertEquals(0.0, Calc.figure("0")!!, 0.0)                      // an empty drawer is a true nought
+        assertEquals(1_250.5, Calc.figure("1,250.50")!!, 0.0)
+        assertEquals(27_628.0, Calc.figure("7926-35554")!!, 0.0)         // a sum typed backwards is its difference, as evalAmount reads it
+        assertNull(Calc.figure("abc"))
+    }
 }

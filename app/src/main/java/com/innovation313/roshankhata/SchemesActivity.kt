@@ -201,7 +201,7 @@ class SchemesActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form) { commit ->
                     val amount = com.innovation313.roshankhata.ui.CalcPad.figure(et.text)
                     if (amount == null || amount < 0) {
-                        Toast.makeText(this@SchemesActivity, R.string.scheme_claim_hint, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@SchemesActivity, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(et.text.toString())) R.string.amount_no_minus else R.string.scheme_claim_hint, Toast.LENGTH_SHORT).show()
                         et.requestFocus()
                         return@onSaveWrite
                     }

@@ -132,6 +132,7 @@ fun InvoiceForm(
     var problem by remember { mutableStateOf<String?>(null) }
     val needCustomer = word(W.invoice_customer_required)
     val needItem = word(W.invoice_needs_item)
+    val noMinus = word(W.amount_no_minus)
     val needLine = word(W.line_editor_busy)
     var lineBusy by remember { mutableStateOf(false) }
     val (discPercent, discMoney) = invoiceDiscount(discount, discountInMoney, lines.sumOf { it.lineTotal })
@@ -162,6 +163,8 @@ fun InvoiceForm(
             customer.isBlank() -> problem = needCustomer
             lineBusy -> problem = needLine
             lines.isEmpty() -> problem = needItem
+            // A money discount or a received amount typed below nought is refused and said, never made positive (BC-1411).
+            (discountInMoney && Calc.typedBelowZero(discount)) || Calc.typedBelowZero(received) -> problem = noMinus
             else -> onSave(built(forPicture = false), lines)
         }
     }

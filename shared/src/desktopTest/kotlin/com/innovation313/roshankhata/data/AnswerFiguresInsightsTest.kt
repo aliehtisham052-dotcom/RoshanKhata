@@ -96,7 +96,7 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
         assertEquals("F92 sold so far today", sum(sales, dayStart, clock + 1), page.todayGiven, 0.0001)
         assertEquals("F92 received today by hand: the payment 300.30 and the ticket's cash 100.01", 400.31, page.todayReceived, 0.0001)
         assertEquals("F92 entries today: every live entry of a live party up to now, sales and loans and bills alike",
-            entries.count { it >= dayStart && it < clock }, page.todayCount)
+            entries.count { it >= dayStart && it < clock + 1 }, page.todayCount)
 
         // F94: twelve bars, oldest first, the month in progress last (so far, MonthWindow), each other one the sales of its calendar month.
         assertEquals(12, page.monthlySales.size)
@@ -120,7 +120,7 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
         // an entry dated later today is in neither until its time comes.
         val activity = ask(dao, Hudhud.Ask.Activity(VoiceQuestion.Window.TODAY))
         assertEquals("entries today on the activity card", entries.count { it >= dayStart && it < clock + 1 }.toDouble(), lineNum(activity, 0), 0.0)
-        assertEquals("the page's entries today (no entry at the very moment of reading)", page.todayCount.toDouble(), lineNum(activity, 0), 0.0)
+        assertEquals("the page's entries today", page.todayCount.toDouble(), lineNum(activity, 0), 0.0)
         val todaySale = ask(dao, Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_TODAY))
         assertEquals("today's sale card is the page's 'Given today' (BC-1361)", page.todayGiven, num(todaySale.figure), 0.0001)
     }
@@ -332,7 +332,8 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
      * BC-1360 (money; fixed 16 Dec 2026, batch G figures; D15-19): the month's profit and the assistant's other this-month cards read the
      * month start up to now, as the page's sales beside them. Invented, read at noon today: Ali Raza bought 1 Urea (cost 600.00) for
      * 1,000.00 this morning; a sale of 1 DAP (cost 1,500.00) for 2,000.00, an expense of 300.30 and a payment of 700.70 are dated tonight
-     * (post-dated). Python sqlite3 replay over [first of the month, now + 1): profit 400.00, expenses 100.10, net 299.90, money in 250.25,
+     * (post-dated); a payment of 10.01 is stamped at the very moment of reading. Python sqlite3 replay over [first of the month, now + 1):
+     * profit 400.00, expenses 100.10, net 299.90, money in 260.26,
      * sales 1,000.00; over the whole calendar month (what the profit read before) 900.00, 400.40, 499.60, 950.95 and 3,000.00.
      */
     @Test
@@ -348,6 +349,7 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
         dao.insertCashEntry(CashEntry(amount = 300.30, isIncome = false, category = "Tea", timestamp = tonight))
         entry(dao, ali, 250.25, false, dayStart + 3)                                 // a payment received this morning
         entry(dao, ali, 700.70, false, tonight)                                      // one dated tonight
+        entry(dao, ali, 10.01, false, now)                                           // one at the very moment of reading (BC-1413)
 
         val page = Profit.thisMonth(dao, now)
         assertEquals("the page's profit: the morning's sale only", 400.0, page.grossProfit, 0.0001)
@@ -362,7 +364,13 @@ class AnswerFiguresInsightsTest : AnswerFigureBase() {
         val figure = ask(dao, Hudhud.Ask.Figure(VoiceQuestion.Kind.PROFIT_MONTH))
         assertEquals(page.grossProfit, num(figure.figure), 0.0001)
         val got = ask(dao, Hudhud.Ask.Collected(VoiceQuestion.Window.THIS_MONTH))
-        assertEquals("money in this month: the morning's payment only", 250.25, num(got.figure), 0.0001)
+        assertEquals("money in this month: the morning's payment and the one at the moment of reading", 260.26, num(got.figure), 0.0001)
+        // BC-1413: the page's 'Received today' and 'Entries today' read the day so far up to and with the moment of reading, as the cards.
+        val day = Insights.thisMonth(dao, now)
+        assertEquals("received today, page = card", num(ask(dao, Hudhud.Ask.Collected(VoiceQuestion.Window.TODAY)).figure), day.todayReceived, 0.0001)
+        assertEquals(260.26, day.todayReceived, 0.0001)
+        assertEquals("entries today, page = card", lineNum(ask(dao, Hudhud.Ask.Activity(VoiceQuestion.Window.TODAY)), 0), day.todayCount.toDouble(), 0.0)
+        assertEquals("the morning's sale, two payments: 3 entries so far", 3, day.todayCount)
         val cash = ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.THIS_MONTH))
         assertEquals("the cashbook's money out this month: the rent only", 100.10, lineNum(cash, 2), 0.0001)
         // Today's profit card (a day's profit is on no screen) reads the day so far by the same rule (BC-1361).

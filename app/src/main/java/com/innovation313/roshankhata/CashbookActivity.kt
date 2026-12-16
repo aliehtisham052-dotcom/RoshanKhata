@@ -390,6 +390,13 @@ class CashbookActivity : BaseActivity() {
                     if (last != null) etCounted.requestFocus() else etOpening.requestFocus()
                     // Closed once the count is in the book (17 Nov 2026, L003): a failed write keeps both figures.
                     com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(dialog, closeDraft) { commit ->
+                        // A count or an opening typed below nought is refused and said, never made positive or nought (BC-1411).
+                        val minusBox = listOf(etOpening, etCounted).firstOrNull { com.innovation313.roshankhata.ui.Calc.typedBelowZero(it.text.toString()) }
+                        if (minusBox != null) {
+                            Toast.makeText(this@CashbookActivity, R.string.amount_no_minus, Toast.LENGTH_LONG).show()
+                            minusBox.requestFocus()
+                            return@onSaveWrite
+                        }
                         val counted = com.innovation313.roshankhata.ui.CalcPad.figure(etCounted.text)
                         if (counted == null) {
                             Toast.makeText(this@CashbookActivity, R.string.dayclose_need_count, Toast.LENGTH_SHORT).show()

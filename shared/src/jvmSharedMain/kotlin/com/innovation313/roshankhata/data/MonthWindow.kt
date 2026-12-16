@@ -63,27 +63,31 @@ object MonthWindow {
         }.timeInMillis to now + 1
 
     /**
-     * A span given as days ([Hudhud.span] of a window, or of a day or a month named outright) read as what was DONE in it: when it
-     * is exactly today's whole day or this whole month, the day so far or the month so far; any other span is its own.
+     * A span given as days ([Hudhud.span] of a window, or of a day or a month named outright) read as what was DONE in it: a span that
+     * is still running (it holds [now]) ends at now, [first, now + 1); a span that is over is its own whole span (D15-19 for the month,
+     * BC-1361 for the day, D15-25 and BC-1410 for this week, the last six months, this year and the whole book).
      */
-    fun soFar(span: Pair<Long, Long>, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Pair<Long, Long> = when (span) {
-        Hudhud.span(VoiceQuestion.Window.THIS_MONTH, now, tz) -> thisMonth(now, tz)
-        Hudhud.span(VoiceQuestion.Window.TODAY, now, tz) -> today(now, tz)
-        else -> span
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun soFar(span: Pair<Long, Long>, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Pair<Long, Long> =
+        if (span.first <= now && now < span.second) span.first to now + 1 else span
+
+    /**
+     * The last moment a page's running window reads (the Khata Report on the phone and the computer: today, this week, this month and
+     * all, both ends in): the window's own end, or now when it is open or reaches past now (D15-25, BC-1410). An entry dated later is
+     * on the page once its time comes; the end is worked out each time the page reads, so an entry written while it is open is in it.
+     */
+    fun doneUpTo(end: Long?, now: Long = System.currentTimeMillis()): Long = minOf(end ?: Long.MAX_VALUE, now)
 
     /** Whether a moment [at] is in this month as the rule reads it. */
     fun inThisMonth(at: Long, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Boolean =
         thisMonth(now, tz).let { (from, to) -> at >= from && at < to }
 
     /**
-     * The span of what was DONE over [window], as the assistant reads it: this month is [thisMonth], today is [today]; every other
-     * window is [Hudhud.span]'s own. For a span of what was done (sales, money in, the cashbook, entries, invoices, bills, returns):
+     * The span of what was DONE over [window], as the assistant reads it: a running window ends at now ([soFar]: this month is
+     * [thisMonth], today is [today], this week, the last six months, this year and the whole book likewise, D15-25); a window that is
+     * over is [Hudhud.span]'s own. For a span of what was done (sales, money in, the cashbook, entries, invoices, bills, returns):
      * a due date or a promise later this month is not done, but it is due this month, so a reader of what is DUE keeps Hudhud.span.
      */
-    fun done(window: VoiceQuestion.Window, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Pair<Long, Long> = when (window) {
-        VoiceQuestion.Window.THIS_MONTH -> thisMonth(now, tz)
-        VoiceQuestion.Window.TODAY -> today(now, tz)
-        else -> Hudhud.span(window, now, tz)
-    }
+    fun done(window: VoiceQuestion.Window, now: Long = System.currentTimeMillis(), tz: TimeZone = TimeZone.getDefault()): Pair<Long, Long> =
+        soFar(Hudhud.span(window, now, tz), now, tz)
 }

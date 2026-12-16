@@ -90,10 +90,11 @@ class AnswerFiguresCashTest : AnswerFigureBase() {
             set(java.util.Calendar.DAY_OF_YEAR, 1)
             add(java.util.Calendar.YEAR, offset)
         }.timeInMillis
+        // This year runs: up to now (D15-25, BC-1410), so the rows dated tonight and later this month are not in it yet.
         val year = ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.THIS_YEAR))
-        assertEquals("money in, this year", moneyIn(yearEdge(0), yearEdge(1)), lineNum(year, 1), 0.0001)
-        assertEquals("money out, this year", moneyOut(yearEdge(0), yearEdge(1)), lineNum(year, 2), 0.0001)
-        assertEquals("net, this year", less(moneyIn(yearEdge(0), yearEdge(1)), moneyOut(yearEdge(0), yearEdge(1))), num(year.figure), 0.0001)
+        assertEquals("money in, this year so far", moneyIn(yearEdge(0), now + 1), lineNum(year, 1), 0.0001)
+        assertEquals("money out, this year so far", moneyOut(yearEdge(0), now + 1), lineNum(year, 2), 0.0001)
+        assertEquals("net, this year so far", less(moneyIn(yearEdge(0), now + 1), moneyOut(yearEdge(0), now + 1)), num(year.figure), 0.0001)
         assertTrue("no rows over a year", year.rows.isEmpty())
         val whole = ask(dao, Hudhud.Ask.Cashbook(VoiceQuestion.Window.ALL_TIME))
         assertEquals("money in, whole book", allIn, lineNum(whole, 1), 0.0001)

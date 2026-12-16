@@ -288,6 +288,14 @@ class LedgerReportActivity : BaseActivity() {
         load()
     }
 
+    /**
+     * The last moment the report reads (D15-25, BC-1410): a running window (today, this week, this month, all) up to the moment it is
+     * read, worked out on each read so an entry written while the screen is open is in it; the owner's own days are whole.
+     */
+    private fun readTo(): Long =
+        if (period == Period.CUSTOM) endMs ?: Long.MAX_VALUE
+        else com.innovation313.roshankhata.data.MonthWindow.doneUpTo(endMs, System.currentTimeMillis())
+
     /** The pill's words: the window's two days, an open end read as today. */
     private fun windowLabel(): String {
         val s = startMs
@@ -318,7 +326,7 @@ class LedgerReportActivity : BaseActivity() {
      */
     private fun load(figures: Boolean = true) {
         val from = startMs ?: 0L
-        val to = endMs ?: Long.MAX_VALUE
+        val to = readTo()
         val asked = limit
         val read = ++reads
         lifecycleScope.launch {
@@ -443,7 +451,7 @@ class LedgerReportActivity : BaseActivity() {
     private fun buildPdf(then: (File) -> Unit) {
         Toast.makeText(this, R.string.ledger_report_generating, Toast.LENGTH_SHORT).show()
         val from = startMs ?: 0L
-        val to = endMs ?: Long.MAX_VALUE
+        val to = readTo()
         val label = rangeLabel()
         lifecycleScope.launch {
             val file = withContext(Dispatchers.IO) {
@@ -460,7 +468,7 @@ class LedgerReportActivity : BaseActivity() {
     private fun buildCsv(then: (File) -> Unit) {
         Toast.makeText(this, R.string.ledger_report_generating, Toast.LENGTH_SHORT).show()
         val from = startMs ?: 0L
-        val to = endMs ?: Long.MAX_VALUE
+        val to = readTo()
         lifecycleScope.launch {
             val file = withContext(Dispatchers.IO) {
                 // The whole window, newest first as on screen — never only the page the list holds (L026).

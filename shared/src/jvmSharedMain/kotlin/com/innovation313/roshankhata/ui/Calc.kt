@@ -172,7 +172,20 @@ object Calc {
             // kotlin.math.round(base * p) / 100: banker's rounding to a whole cent, so KWD lost its third decimal.
             return com.innovation313.roshankhata.data.Money.percentOf(base, p)
         }
+        // A discount typed below nought is refused, never made positive (BC-1411): the box says why (amountWord).
+        if (typedBelowZero(input)) return null
         return evalPad(input)?.let { kotlin.math.abs(it) }
+    }
+
+    /**
+     * What a box that may hold a sum is worth, as a magnitude, nought kept (an empty drawer counted at closing, "received: 0"), the
+     * phone's CalcPad.figure: null for a blank or unreadable box and for a figure typed below nought (BC-1411: "-500" in the day close's
+     * count or an invoice's received box was made 500 without a word). A sum typed backwards is its difference, as [evalAmount] reads it.
+     */
+    fun figure(text: CharSequence?): Double? {
+        val t = text?.toString() ?: return null
+        if (typedBelowZero(t)) return null
+        return evalPad(t)?.let { kotlin.math.abs(it) }
     }
 
     /**
