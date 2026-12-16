@@ -6364,7 +6364,7 @@ object Hudhud {
         if (VoiceQuestion.windowOf(heard) != null || said.any { w -> w.any { it.isDigit() } }) return false
         if (!(has(said.joinToString(" "), WAY) || said.any { HudhudMind.C.WHAT in HudhudMind.meaningOf(it) })) return false
         val title = words(topics.firstOrNull { it.key == key }?.title ?: return false)
-        val content = said.filter { it !in STOP_SET && it !in QUIET_SET && it !in HELP_FILLER && HudhudMind.C.WHAT !in HudhudMind.meaningOf(it) &&
+        val content = said.filter { it !in STOP_SET && it !in QUIET_SET && it !in HELP_FILLER && it !in THING_WORDS_H && HudhudMind.C.WHAT !in HudhudMind.meaningOf(it) &&
             !has(it, WAY) }
         return content.size in 1..2 && content.all { w -> featureWord(w) && title.any { d -> d == w || (minOf(d.length, w.length) >= 4 && (d.startsWith(w) || w.startsWith(d))) } }
     }
@@ -6388,6 +6388,7 @@ object Hudhud {
         return rare.any { hit(it, title) } || rare.size >= 2 || counted.values.any { it == 1 }
     }
 
+    private val THING_WORDS_H by lazy { listOf("cheez", "chiz", "چیز", "चीज़", "चीज", "thing", "for", "used", "kaam", "کام", "काम").map { norm(it) }.toSet() }
     private val NOT_SET_H by lazy { listOf("nahi", "nahin", "nhi", "no", "نہیں", "नहीं", "না", "لا", "نه", "tidak", "bukan", "ڪونه").map { norm(it) }.toSet() }
 
     private fun batchEKept(heard: String, ruled: Ask, label: String): Boolean {
