@@ -264,6 +264,7 @@ class AnswerFiguresLoyaltyTest : AnswerFigureBase() {
         assertEquals("by hand: 1,000.00 x 2 / 100", listOf(20.0), dao.loyaltyOfSale(a).map { it.points })
         assertEquals("20 spent, then 100.00 x 2 / 100 earned", listOf(-20.0, 2.0), dao.loyaltyOfSale(b).map { it.points })
         assertTrue(dao.voidSale(a, "Wrong customer"))
+        pastTheClock()
         assertEquals("kept at nought", 0.0, dao.loyaltyBalance(bilal), 0.0001)
         assertEquals("by hand: 2.00 - 20.00 = -18.00, so +18.00", 18.0, dec("20.00", "-2.00"), 0.0)
         val e = env()

@@ -37,6 +37,15 @@ abstract class AnswerFigureBase {
     /** Midnight at the end of today (the first moment of tomorrow). */
     protected val dayEnd: Long get() = dayStart + day
 
+    /**
+     * BC-1422 (16 Dec 2026). The DAO stamps a void (the sale's or the return's voidedAt, and the loyalty floor row) by the real clock, as the
+     * app must: a void happens now. A card asked after such a write is asked no earlier than that clock, or a run after midday UTC finds the
+     * void after `now` and outside the span. Still today: never past the day's last millisecond.
+     */
+    protected fun pastTheClock() {
+        now = maxOf(now, minOf(System.currentTimeMillis() + 1, dayEnd - 1))
+    }
+
     @Before
     fun openFigureBooks() {
         keptZone = TimeZone.getDefault()

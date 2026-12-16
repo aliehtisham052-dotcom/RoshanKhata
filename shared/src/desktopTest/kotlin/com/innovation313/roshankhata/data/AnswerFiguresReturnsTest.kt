@@ -81,6 +81,7 @@ class AnswerFiguresReturnsTest : AnswerFigureBase() {
         val r3 = back(dao, null, null, t2, listOf(retLine(seed1, "Seed", 1.0, "kg", 0.0)), PaymentMethod.CASH, 250.25, "Wrong item", now - 90 * 60_000L)
         val r4 = back(dao, null, null, null, listOf(retLine(null, "Seed", 2.0, "kg", 30.0)), PaymentMethod.CASH, 60.0, "Torn", now - hour)
         assertTrue("R4 is voided at once", dao.voidReturn(r4, "Entered twice"))
+        pastTheClock()
         val r5 = back(dao, null, null, null, listOf(retLine(null, "Seed", 1.0, "kg", 11.11)), PaymentMethod.CASH, 11.11, "Old", dayStart - 1)
         val r6 = back(dao, null, null, null, listOf(retLine(null, "Seed", 1.0, "kg", 22.22)), PaymentMethod.CASH, 22.22, "Early", dayEnd)
         val r7 = back(dao, irfan, "Irfan Stores", null, listOf(retLine(null, "Seed", 1.0, "kg", 33.33)), SaleReturn.ACCOUNT, 0.0, "Spoilt", now - 30 * 60_000L)
@@ -317,6 +318,7 @@ class AnswerFiguresReturnsTest : AnswerFigureBase() {
             back(dao, null, null, null, listOf(retLine(null, "Pin", 1.0, null, 1.0)), PaymentMethod.CASH, 1.0, if (i % 2 == 0) "Small" else " small", now - 2 * hour + i * 1_000L)
         }
         for (id in ids.take(201)) assertTrue(dao.voidReturn(id, "Entered twice"))
+        pastTheClock()
         assertEquals(501.0, num(ask(dao, Hudhud.Ask.Returns()).figure), 0.0)
         val ways = ask(dao, Hudhud.Ask.Counter(Hudhud.CounterFacet.RETURN_WAYS))
         assertEquals("501.00 handed back", 501.0, num(ways.figure), 0.0001)
