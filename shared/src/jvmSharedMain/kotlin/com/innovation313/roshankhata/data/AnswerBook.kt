@@ -1828,7 +1828,10 @@ object AnswerBook {
                 // Faith and the hoopoe's story lead nowhere (14 Nov 2026, the owner: "personal cheezein personal hi rahein"):
                 // they are the Personal tab's, and the tab's own chips are what the sheet shows while one of them is up. They
                 // never bring the shop's figures into it, and no main chip leads to them.
-                Hudhud.AboutTopic.TAWHEED, Hudhud.AboutTopic.HAMD, Hudhud.AboutTopic.RISALAT, Hudhud.AboutTopic.HOOPOE_STORY -> emptyList()
+                Hudhud.AboutTopic.TAWHEED, Hudhud.AboutTopic.HAMD, Hudhud.AboutTopic.RISALAT, Hudhud.AboutTopic.HOOPOE_STORY,
+                Hudhud.AboutTopic.PROPHET_ASKED -> emptyList()
+                // Who Prophet Sulaiman (peace be upon him) was (BC-1281, D15-21): the hoopoe's own story card, already shipped (BC-1202).
+                Hudhud.AboutTopic.PROPHET_SULAIMAN -> listOf(Hudhud.Ask.About(Hudhud.AboutTopic.HOOPOE_STORY))
                 // The app's own dates lead to each other (the card asked for is taken out by the filter below).
                 Hudhud.AboutTopic.APP_STARTED, Hudhud.AboutTopic.APP_PUBLISHED, Hudhud.AboutTopic.HUDHUD_ADDED, Hudhud.AboutTopic.APP_JOURNEY ->
                     listOf(Hudhud.Ask.About(Hudhud.AboutTopic.APP_JOURNEY), Hudhud.Ask.About(Hudhud.AboutTopic.APP_PUBLISHED),

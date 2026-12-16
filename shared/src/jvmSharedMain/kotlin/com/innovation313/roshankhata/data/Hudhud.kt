@@ -533,7 +533,13 @@ object Hudhud {
          * the whole timeline, and the hoopoe's story as the Quran tells it with its outcome. Only asked for, never added to
          * another answer; [HudhudStory] reads them, and only a sentence of nothing but those words.
          */
-        APP_STARTED, APP_PUBLISHED, HUDHUD_ADDED, APP_JOURNEY, HOOPOE_STORY
+        APP_STARTED, APP_PUBLISHED, HUDHUD_ADDED, APP_JOURNEY, HOOPOE_STORY,
+        /**
+         * Who a prophet (peace be upon them) was, asked by name (16 Dec 2026, BC-1281, D15-21): Hudhud is a business assistant and gives no
+         * religious facts of his own; he says, with respect, that scholars and books are the right source. Of Sulaiman (peace be upon him)
+         * the hoopoe's story card is offered as a chip. Read by [HudhudStory.prophetAsked] alone.
+         */
+        PROPHET_ASKED, PROPHET_SULAIMAN
     }
 
     /** What can be counted. */
@@ -6210,8 +6216,6 @@ object Hudhud {
         if (ruled is Ask.Help && label in PARTY_MONEY_LABELS && VoiceQuestion.partyGroupSaid(heard) && !VoiceQuestion.moneyWordSaid(heard) &&
             !saysMoney(heard) && words(heard).none { w -> HudhudMind.meaningOf(w).any { it in OWING_CONCEPTS && it != HudhudMind.C.CUSTOMER &&
                 it != HudhudMind.C.SUPPLIER } }) return true
-        // BC-1281: a prophet asked by name is never turned into talk ("who are you") by the sense.
-        if (ruled is Ask.OffTopic && HudhudStory.prophetAsked(heard) != null) return true
         // BC-1280: goods the shop gave, said in the past with no amount, no person and no word of money ("میں نے بوریاں دیں"), are never the
         // shop's payables (or any money figure) by the sense alone.
         if (label in MONEY_FIGURE_LABELS && namedBy(ruled).isEmpty() && goodsGivenSaid(heard)) return true
@@ -6388,7 +6392,8 @@ object Hudhud {
 
     /** The app's history and his own story: read by [HudhudStory] alone, never turned by the sense ([decide]). */
     internal val STORY_TOPICS by lazy { setOf(
-        AboutTopic.APP_STARTED, AboutTopic.APP_PUBLISHED, AboutTopic.HUDHUD_ADDED, AboutTopic.APP_JOURNEY, AboutTopic.HOOPOE_STORY
+        AboutTopic.APP_STARTED, AboutTopic.APP_PUBLISHED, AboutTopic.HUDHUD_ADDED, AboutTopic.APP_JOURNEY, AboutTopic.HOOPOE_STORY,
+        AboutTopic.PROPHET_ASKED, AboutTopic.PROPHET_SULAIMAN
     ) }
 
     private fun storyTopic(t: HudhudStory.Topic): AboutTopic = when (t) {
@@ -6446,7 +6451,7 @@ object Hudhud {
             AboutTopic.RATE_CHANGE -> null
             // The app's history and his story likewise: only [HudhudStory] reads them.
             AboutTopic.APP_STARTED, AboutTopic.APP_PUBLISHED, AboutTopic.HUDHUD_ADDED, AboutTopic.APP_JOURNEY,
-            AboutTopic.HOOPOE_STORY -> null
+            AboutTopic.HOOPOE_STORY, AboutTopic.PROPHET_ASKED, AboutTopic.PROPHET_SULAIMAN -> null
         }
         Ask.Clock -> "date_time"
         Ask.Today -> "today_summary"
@@ -6693,8 +6698,10 @@ object Hudhud {
         // or of somebody's name is never a history's.
         HudhudStory.read(heard, language) { w -> knownName(w, names) || knownName(w, goods) }?.let { return Ask.About(storyTopic(it)) }
         // Who a prophet (peace be upon them) was, asked by name (16 Dec 2026, BC-1281, D15-21): no religious fact of his own and never "who
-        // are you". Until the answer's own card (scholars and books, Sulaiman's story chip) is wired, the polite "only the shop's book".
-        if (HudhudStory.prophetAsked(heard) != null) return Ask.OffTopic(OffTopicWhy.GENERAL)
+        // are you" — scholars and books; of Sulaiman, the hoopoe's story card as a chip.
+        HudhudStory.prophetAsked(heard)?.let {
+            return Ask.About(if (it == HudhudStory.Prophet.SULAIMAN) AboutTopic.PROPHET_SULAIMAN else AboutTopic.PROPHET_ASKED)
+        }
         // Past talks asked for (17 Nov 2026, L019): he shows none, and says so, where the day's activity was told before.
         if (pastTalk(joined) && said.none { knownName(it, names) || knownName(it, goods) }) return Ask.NoHistory
         // "Why" about a figure of the book (16 Nov 2026, audit T8): "is mahine sale kam kyun hui", "profit kyun gira". A strict reader

@@ -20,7 +20,8 @@ import org.junit.Test
  * - BC-1347: a count of people or products from the sense needs a word of counting.
  * - BC-1348 (money): the list of the customers is the people, never a money figure.
  * - BC-1280 (money): goods the shop gave, with no amount, never the payables.
- * - BC-1281 (D15-21): who a prophet (peace be upon them) was, asked by name, is never "who are you" and never a religious fact of his own.
+ * - BC-1281 (D15-21): who a prophet (peace be upon them) was, asked by name, is never "who are you" and never a religious fact of his own:
+ *   scholars and books (hudhud_about_prophet); of Sulaiman, the hoopoe's story card as a chip.
  * - BC-1282 (money): "Kamran 500 de do" asks the side and keeps the 500.
  * - BC-974: "what is udhaar", "what is a ledger" ask a meaning, never the book.
  * Invented sentences and names only, each checked against every measured set (hudhud_cycle.py gate --leak-only: clean). The wording
@@ -214,15 +215,17 @@ class HudhudBatchETest {
     // ------------------------------------------------------------------------------------------------ BC-1281 (D15-21)
 
     @Test fun `who a prophet was is never who are you and never a fact of his own`() {
-        val asked = listOf("ur-Latn" to "Hazrat Yaqub kaun thay zara batao", "ur-Latn" to "Hazrat Idrees kon thay ye batao", "ur" to "حضرت موسیٰ کون تھے",
-            "hi" to "हज़रत यूसुफ़ कौन थे", "en" to "tell me who Prophet Ayyub was", "bn" to "হযরত ইউসুফ কে ছিলেন", "ar" to "من هو النبي يوسف",
-            "ur-Latn" to "zara batao Hazrat Sulaiman kon thay")
-        each(asked, "not who are you") { it == Ask.OffTopic(Hudhud.OffTopicWhy.GENERAL) }
+        val prophet = Ask.About(Hudhud.AboutTopic.PROPHET_ASKED)
+        each(listOf("ur-Latn" to "Hazrat Yaqub kaun thay zara batao", "ur-Latn" to "Hazrat Idrees kon thay ye batao", "ur" to "حضرت موسیٰ کون تھے",
+            "hi" to "हज़रत यूसुफ़ कौन थे", "en" to "tell me who Prophet Ayyub was", "bn" to "হযরত ইউসুফ কে ছিলেন", "ar" to "من هو النبي يوسف"),
+            "scholars and books") { it == prophet }
+        // Sulaiman (peace be upon him): the same answer, with the hoopoe's story card offered as a chip (AnswerBook).
+        each(listOf("ur-Latn" to "zara batao Hazrat Sulaiman kon thay"), "Sulaiman") { it == Ask.About(Hudhud.AboutTopic.PROPHET_SULAIMAN) }
         // A customer called Musa: the honour still names the prophet; his bare name is his.
         val withMusa = listOf("Kamran", "Musa").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
         bothWays { mode ->
-            assertEquals(mode, Ask.OffTopic(Hudhud.OffTopicWhy.GENERAL), read("ur-Latn", "Hazrat Musa alaihis salam kaun thay", withMusa))
-            assertTrue(mode, read("ur-Latn", "Musa ke baare mein batao", withMusa) != Ask.OffTopic(Hudhud.OffTopicWhy.GENERAL))
+            assertEquals(mode, prophet, read("ur-Latn", "Hazrat Musa alaihis salam kaun thay", withMusa))
+            assertTrue(mode, read("ur-Latn", "Musa ke baare mein batao", withMusa) !is Ask.About)
         }
         assertEquals(HudhudStory.Prophet.SULAIMAN, HudhudStory.prophetAsked("zara batao Hazrat Sulaiman kon thay"))
         assertEquals(HudhudStory.Prophet.ANY, HudhudStory.prophetAsked("Hazrat Yaqub kaun thay zara batao"))

@@ -707,6 +707,8 @@ object AnswerFacts {
         Hudhud.AboutTopic.APP_STARTED, Hudhud.AboutTopic.APP_PUBLISHED, Hudhud.AboutTopic.HUDHUD_ADDED,
         Hudhud.AboutTopic.APP_JOURNEY -> history(c, topic)
         Hudhud.AboutTopic.HOOPOE_STORY -> story(c)
+        // Who a prophet (peace be upon them) was (16 Dec 2026, BC-1281, D15-21): no religious fact of his own, only where to learn it.
+        Hudhud.AboutTopic.PROPHET_ASKED, Hudhud.AboutTopic.PROPHET_SULAIMAN -> AnswerCard(Mood.CALM, lines = listOf(c.getString(W.hudhud_about_prophet)))
         Hudhud.AboutTopic.PRIVACY -> said(c, W.hudhud_about_privacy, ScreenId.ABOUT)
         Hudhud.AboutTopic.LANGUAGES -> said(c, W.hudhud_about_languages, ScreenId.LANGUAGE)
         // D71: where the phone keeps the send log, the owner is told who had a reminder opened or a PDF or statement shared today (never "delivered").
