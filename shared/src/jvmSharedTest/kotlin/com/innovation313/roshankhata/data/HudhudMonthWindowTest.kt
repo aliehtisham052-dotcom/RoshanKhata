@@ -135,7 +135,7 @@ class HudhudMonthWindowTest {
         assertTrue("a comparison's sales", book.contains("Hudhud.Measure.SALES -> MonthWindow.done(a.window, context.now())"))
         val facts = text(data + "AnswerFacts.kt")
         assertTrue("the invoices card", facts.contains("if (window == null) from to to else MonthWindow.done(window, c.now())"))
-        assertEquals("the best goods and a product's sold quantity", 2, Regex("""val \(from, to\) = MonthWindow\.done\(w, c\.now\(\)\)""").findAll(facts).count())
+        assertEquals("the best goods, a product's sold quantity, the cashbook and returns (BC-1360/1361)", 4, Regex("""val \(from, to\) = MonthWindow\.done\(w, c\.now\(\)\)""").findAll(facts).count())
         assertTrue("the Documents page's money", text(data + "Invoice.kt").contains("it.isInvoiceMade() && MonthWindow.inThisMonth(it.invoiceDate, now, tz)"))
         val desk = text("desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/RecordsPanes.kt")
         assertTrue(desk.contains("InvoiceSummary.monthMoney(thisMonth)"))
