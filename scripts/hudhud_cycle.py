@@ -760,12 +760,6 @@ def apply(argv):
     if not v.exists() or not v.read_text(encoding="utf-8").startswith("# Hudhud training cycle: SHIP"):
         print("apply: refused: the run's verdict is not SHIP (DIR/verdict.md)")
         return 1
-    # BC-1396: nothing is written unless the sense-dependent suite ran clean against the candidate (read again here, not only via the verdict)
-    j = out / "junit.txt"
-    j_ok, j_reasons = sense_suite_reasons(j.read_text(encoding="utf-8", errors="replace") if j.exists() else None)
-    if j_reasons or not j_ok:
-        print("apply: refused: the sense-dependent test suite did not pass against the candidate (DIR/junit.txt, BC-1396); nothing was written")
-        return 1
     state = json.loads((out / "gate.json").read_text(encoding="utf-8"))
     bankmod = _load("gen_hudhud_bank")
     if sha(bankmod.OUT) != state["base_bank_sha"]:
@@ -782,6 +776,12 @@ def apply(argv):
     why = g0_problem()
     if why:
         print(f"apply: refused: G0 is not signed ({why}); nothing was written")
+        return 1
+    # BC-1396: nothing is written unless the sense-dependent suite ran clean against the candidate (read again here, not only via the verdict; the last check before the first write)
+    j = out / "junit.txt"
+    j_ok, j_reasons = sense_suite_reasons(j.read_text(encoding="utf-8", errors="replace") if j.exists() else None)
+    if j_reasons or not j_ok:
+        print("apply: refused: the sense-dependent test suite did not pass against the candidate (DIR/junit.txt, BC-1396); nothing was written")
         return 1
     today = date.today().isoformat()
     cycle = state["additions_sha"][:12]

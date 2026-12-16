@@ -952,19 +952,26 @@ class SenseSuiteGate(unittest.TestCase):
         self.assertFalse(C.decide({}, self.STATE, ok, True, sense_suite=sense)[0])
 
     def test_apply_writes_nothing_unless_the_suite_passed(self):
-        import contextlib
+        """Every other refusal of apply passes (made-up state, G0 patched as signed); only the suite's file decides, and nothing is written."""
+        from unittest import mock
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
+            add = out / "additions.tsv"
+            add.write_text("# none\n", encoding="utf-8")
+            bank = _load("gen_hudhud_bank")
             (out / "verdict.md").write_text("# Hudhud training cycle: SHIP\n", encoding="utf-8")   # even a verdict that says SHIP
+            (out / "gate.json").write_text(__import__("json").dumps({
+                "additions_file": str(add), "additions_sha": C.sha(add), "base_bank_sha": C.sha(bank.OUT), "rows": [],
+                "recipe": 2, "base_recipe": 2}), encoding="utf-8")
             for junit in (None, self.FAILING, "...\n"):
                 if junit is not None:
                     (out / "junit.txt").write_text(junit, encoding="utf-8")
                 buf = io.StringIO()
-                with redirect_stdout(buf):
+                with mock.patch.object(C, "g0_problem", return_value=None), redirect_stdout(buf):
                     rc = C.apply(["--out", str(out)])
                 self.assertEqual(rc, 1)
                 self.assertIn("sense-dependent test suite did not pass", buf.getvalue())
-            self.assertEqual(sorted(p.name for p in out.iterdir()), ["junit.txt", "verdict.md"])
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["additions.tsv", "gate.json", "junit.txt", "verdict.md"])
 
     def test_the_suite_covers_every_class_of_the_window_4_failures_and_the_cycle_runs_it(self):
         import subprocess
