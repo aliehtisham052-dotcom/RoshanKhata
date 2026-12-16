@@ -314,3 +314,52 @@ not write data (window plan rule). QC prints protected rows by file:line only.
 1. Section 1's boundary notes as the labelling rule (`label=owner`): yes or corrections.
 2. The proposed rights rows (W5-RS-a..e) into the register (it is G0-hashed: the freeze record is updated with them).
 3. Window 5 after batch E (section 7 item 4): yes.
+
+## W5 QC result (16 Dec 2026)
+
+Run: `w5_qc.py --pool /tmp/w5all.tsv --sealed <probe folder> --rules --verdicts scripts/experiments/class_bank/w5-qc-verdicts.tsv`
+(w5all.tsv = w5-pool-G1, -OWNERAI, -G2, -G3 in that order; the refs `w5all.tsv:<line>` count lines of that file). Coordinator's decision
+for the owner's budget: window 5 trains on ACCEPT rows only; REVIEW rows wait; REFUSE rows are dropped.
+
+**Read (Opus).** The QC's own seeded 5 % sample of ACCEPT rows (551) plus every ACCEPT entry_gave / entry_got row (479, money
+direction read in full): 1,030 rows, 3 WRONG (0.29 %). Then the 4 cells with a wrong row were read in full (67 more rows; the few
+REVIEW rows inside those cells were read only to close the cell), 1,097 verdicts in all, 48 WRONG.
+
+| lang | sample + money read | wrong (rate) | after full cell reads | final rows (label=rule / no label yet) |
+|---|---|---|---|---|
+| en | 98 | 2 (2.0 %) | 130 read, 27 wrong | 1,037 (632 / 405) |
+| ur | 121 | 0 | 121, 0 | 1,209 (535 / 674) |
+| ur-Latn | 162 | 0 | 162, 0 | 1,590 (904 / 686) |
+| hi | 102 | 0 | 128, 17 | 1,068 (588 / 480) |
+| bn | 93 | 0 | 93, 0 | 1,128 (541 / 587) |
+| ar | 120 | 0 | 120, 0 | 1,294 (534 / 760) |
+| fa | 115 | 0 | 115, 0 | 1,194 (474 / 720) |
+| sd | 106 | 1 (0.9 %) | 115, 4 | 1,180 (454 / 726) |
+| id | 113 | 0 | 113, 0 | 1,189 (641 / 548) |
+| all | 1,030 | 3 (0.29 %) | 1,097, 48 | 10,889 (5,303 / 5,586) |
+
+All 479 money-direction rows: OK (no gave/got flip found).
+
+**Cells rejected (4, dropped from window 5, not rewritten now):**
+- en goods_stock (26 rows, 26 wrong) and hi goods_stock (27 rows, 17 wrong): generator G2 wrote "what is my whole stock WORTH /
+  total stock value" with no item; goods_stock is how much of ONE {ITEM} is left, and stock value is none of the 65 labels. Found by
+  the sample in en; a scan of every goods_stock row without {ITEM} in all nine languages then found the same class in hi only (the sd
+  rows without {ITEM} name a common good such as sugar or rice and are right). Rewrite: one {ITEM} per row, quantity or "how long it lasts".
+- en address (8 rows, 1 wrong: "hello hello, are you there" is can_talk) and sd hello (10 rows, 4 wrong: "hello hello, where are you /
+  do you hear" is can_talk; "hello, how are you" is how_are_you): over 3 % wrong once read in full, so out by the rule.
+
+Not read: 35 cells (en 10, ur 2, hi 8, bn 6, fa 3, sd 3, id 3) drew no row in the 5 % sample; they stay OPEN and their ACCEPT rows are in.
+
+**additions-w5.tsv** (`scripts/experiments/class_bank/additions-w5.tsv`): 10,889 rows = `pool-accepted.tsv` after verdicts (checked
+equal), format `lang<TAB>label<TAB>sentence<TAB>synthetic<TAB>W5;g=..;reg=..;form=..[;hn=..][;label=rule]`, names and goods kept as
+{NAME} / {ITEM} (the cycle's rule, as in additions-w2). `label=rule` only on the 5,303 rows the rules-only reader read on FIRM ground as
+their own label (section 7.1, needs no approval); the other 5,586 rows carry no label= yet: they get `label=owner` only after the owner's
+yes on section 1's boundary notes (section 10 item 1); until then the ledger check refuses them, as it should.
+sha256 `67e966b1fd66c89dc23f9dc3fbda9b261da537d028876f8a65e7ffa9610b377e`.
+Leak gate (`hudhud_cycle.py gate --leak-only --sealed <probe folder>`): exit 0, 10,889 sentences, 0 near-duplicates, 0 REPORT lines,
+"leak check clean"; reserve not checked (no folder given).
+
+**Left for later:** the 2,293 REVIEW rows (2,158 read FIRM by the rules as another label, the rest leak-gate REPORT, "a person decides")
+are kept, unread, for a later release; the 9 REFUSE rows are dropped; the 4 rejected cells wait for a rewrite. By section 6's "pool
+ready" rule the pool is NOT ready (REVIEW rows unread, the 4 cells at 0 usable); window 5 goes ahead on the coordinator's ACCEPT-only
+decision, still after batch E (section 7.4).
