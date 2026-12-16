@@ -52,7 +52,8 @@ class CalcHandwritingTest {
     fun `a discount may be rupees or a share of the line`() {
         assertEquals(250.0, Calc.evalDiscount("10%", 2500.0)!!, 0.0)
         assertEquals(250.0, Calc.evalDiscount("250", 2500.0)!!, 0.0)
-        assertEquals(250.0, Calc.evalDiscount("-250", 2500.0)!!, 0.0)
+        // A typed minus is refused, never flipped (BC-1411): the box says why.
+        assertNull(Calc.evalDiscount("-250", 2500.0))
         assertEquals(33.33, Calc.evalDiscount("10%", 333.3)!!, 0.0)
         assertEquals(300.0, Calc.evalDiscount("100+200", 2500.0)!!, 0.0)
         assertNull(Calc.evalDiscount("ten", 2500.0))
