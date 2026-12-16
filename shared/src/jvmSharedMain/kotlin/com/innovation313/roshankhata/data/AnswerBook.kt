@@ -304,8 +304,8 @@ object AnswerBook {
      * The sales of a month named outright that is THIS month are this month so far (MonthWindow, D15-19, BC-1300), as "this
      * month's sale" reads them; any other day or month is its own whole span.
      */
-    private fun soFar(span: Pair<Long, Long>, now: Long): Pair<Long, Long> =
-        if (span == Hudhud.span(VoiceQuestion.Window.THIS_MONTH, now)) MonthWindow.thisMonth(now) else span
+    private fun soFar(span: Pair<Long, Long>, context: AnswerEnv): Pair<Long, Long> =
+        if (span == Hudhud.span(VoiceQuestion.Window.THIS_MONTH, context.now())) MonthWindow.thisMonth(context.now()) else span
 
     /** A day, not a whole month: a day of the month, the day before yesterday, the last such weekday. */
     private fun oneDay(d: VoiceQuestion.Dated): Boolean = d.month == null || d.day != null
@@ -326,7 +326,7 @@ object AnswerBook {
             Hudhud.DatedOf.SALES -> {
                 val label = context.getString(W.hudhud_sales_on, words)
                 if (!AnswerGate.reports()) return AnswerCard(Mood.CALM, label = label, lines = listOf(context.getString(W.hudhud_owner_only)))
-                val (sf, st) = soFar(span, context.now())
+                val (sf, st) = soFar(span, context)
                 saleSum(context, dao, W.hudhud_sales_on, label, sf, st, ScreenId.SALES_REPORT)
                     .copy(openWith = OpenWith.SalesDays(sf, DayMath.startOfDay(st - 1)))
             }
@@ -439,7 +439,7 @@ object AnswerBook {
             } else {
                 val (from, to) = span
                 val label = context.getString(if (sales) W.hudhud_sales_on else W.hudhud_profit_on, daysWords(a.days, from))
-                label to if (sales) soFar(span, context.now()).let { (f, t) -> dao.salesTotalBetween(f, t) } else Profit.between(dao, from, to).let { r -> if (r.isEmpty) null else r.grossProfit }
+                label to if (sales) soFar(span, context).let { (f, t) -> dao.salesTotalBetween(f, t) } else Profit.between(dao, from, to).let { r -> if (r.isEmpty) null else r.grossProfit }
             }
         }
         else -> null
