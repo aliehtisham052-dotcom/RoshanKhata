@@ -13,6 +13,9 @@ import org.junit.Test
  * - BC-1421: Roman Urdu "tak" (until) is no Indonesian "not" ([HudhudEveryday.negated]): "kab tak dega" is his promised day.
  * - BC-934: a name holding a word of money ("Mila Bibi"), Roman "or" between two clauses, the microphone's "diye, baqi kal dega".
  * - BC-1430 (money): the man's name stood in, never taken out, when the side is read again ("Mila Bibi ne 700 diye" read "I gave").
+ * - BC-1349 (money, umbrella), by class: his promised day said in seven languages (money he will pay or the shop will get FROM him, his
+ *   word given), who took a product (its buyers), who is expected to pay (likely payers), the facet words Farsi, Arabic, Sindhi, Bengali and
+ *   Indonesian say (limit, number, village, what is left, the godown, who supplies), and Sindhi's calling "ادا" at the end (never "paid").
  * Invented sentences and names only.
  */
 class HudhudBatchITest {
@@ -118,5 +121,67 @@ class HudhudBatchITest {
         assertEquals(700.0, p.amount)
         assertEquals(false, p.isGiven)
         assertFalse(VoiceQuestion.moneyNotMoved("Owais ne 700 diye, baqi kal dega"))
+    }
+
+    // ------------------------------------------------------------------------------------------------ BC-1349 (money, by class)
+
+    private fun person(lang: String, s: String) = read(lang, s)
+
+    @Test fun `his promised day and his promise are read by the rules in every language`() {
+        val day = listOf("fa" to "Javed چه زمانی پول خواهد داد", "bn" to "Javed এর কাছ থেকে কবে টাকা পাবো", "sd" to "Javed کان پئسا ڪڏهن ملندا",
+            "id" to "kapan saya bisa terima uang dari Javed", "en" to "when can I expect money from Javed", "ur-Latn" to "Javed se paise kab milenge",
+            "ur-Latn" to "zara batao Javed se wusooli kab hogi", "fa" to "کی Javed تسویه میکنه")
+        val promise = listOf("ur-Latn" to "Javed ne kab dene ko kaha tha", "sd" to "Javed ڪهڙي تاريخ تي ڏيڻ جو چيو هو", "ar" to "Javed وعدني بأي تاريخ",
+            "fa" to "Javed قرار گذاشته چه روزی تسویه کنه", "bn" to "Javed এর ওয়াদার দিন", "id" to "hari yang dijanjikan Javed")
+        bothWays { how ->
+            for ((l, s) in day) assertEquals("$how: '$s'", Ask.WhenPays(listOf(1L)), person(l, s))
+            for ((l, s) in promise) assertEquals("$how: '$s'", Ask.Person(listOf(1L), Hudhud.Facet.PROMISE), person(l, s))
+        }
+        // Money HE will get ("ko"), or goods to come, is not his paying.
+        HudhudSense.use(null)
+        try {
+            for (s in listOf("Javed ko paise kab milenge", "Javed se maal kab milega")) assertTrue(s, read("ur-Latn", s) != Ask.WhenPays(listOf(1L)))
+        } finally { HudhudSense.use(shipped) }
+    }
+
+    @Test fun `who took a product is its buyers`() {
+        val urea = listOf(Hudhud.Name(100L, "Urea"))
+        fun goods(lang: String, s: String) = unwrap(Hudhud.understand(s, book, HudhudRealPages.forApp(lang), lang, urea, null, emptyList()))
+        bothWays { how ->
+            for ((l, s) in listOf("ur-Latn" to "Urea kis kis ko gaya", "fa" to "Urea را کی برد", "fa" to "چه کسی Urea خرید", "id" to "siapa yang ambil Urea",
+                    "id" to "siapa yang beli Urea", "ar" to "Urea راح لمين")) {
+                val a = goods(l, s); assertTrue("$how: '$s' read as $a", a is Ask.Goods && a.facet == Hudhud.GoodsFacet.BUYERS)
+            }
+            val cost = goods("id", "harga beli Urea berapa"); assertTrue("$how: $cost", cost is Ask.Goods && cost.facet == Hudhud.GoodsFacet.COST)
+        }
+    }
+
+    @Test fun `who is expected to pay is the likely payers, never the shop's payables`() {
+        bothWays { how ->
+            for (s in listOf("aaj kis kis ke aane ki umeed hai paise dene", "any customer expected to pay today", "aaj kis kis ne paise dene hain"))
+                assertEquals("$how: '$s'", Ask.WhenPays(emptyList()), read("ur-Latn", s))
+        }
+        HudhudSense.use(null)
+        try {
+            // To whom the shop hopes to pay is its own paying; with no day, who is to pay is the money to get.
+            assertTrue(read("ur-Latn", "aaj kis kis ko paise dene ki umeed hai") != Ask.WhenPays(emptyList()))
+            assertEquals(Ask.Figure(VoiceQuestion.Kind.TO_GET), read("ur-Latn", "kis kis ne paise dene hain"))
+        } finally { HudhudSense.use(shipped) }
+    }
+
+    @Test fun `Sindhi's calling at the end is no payment`() {
+        bothWays { how ->
+            assertEquals(how, Ask.Count(Hudhud.Thing.CALCULATIONS, VoiceQuestion.Window.TODAY), read("sd", "اڄ ڪيلڪيوليٽر گهڻا دفعا هليو ادا"))
+            assertEquals(how, Ask.Collected(VoiceQuestion.Window.TODAY), read("sd", "اڄ ڪيترا پئسا آيا ادا"))
+        }
+        assertEquals("اڄ ڪيلڪيوليٽر گهڻا دفعا هليو", HudhudQuiet.core("اڄ ڪيلڪيوليٽر گهڻا دفعا هليو ادا", book).text)
+        // A figure said: Urdu's "paid" stays.
+        assertEquals("Javed ne 500 روپے ادا", HudhudQuiet.core("Javed ne 500 روپے ادا", book).text)
+    }
+
+    @Test fun `the facet words of five languages`() {
+        bothWays { how ->
+            assertEquals(how, Ask.Person(listOf(1L), Hudhud.Facet.LIMIT), read("fa", "لیمیت Javed چنده"))
+        }
     }
 }

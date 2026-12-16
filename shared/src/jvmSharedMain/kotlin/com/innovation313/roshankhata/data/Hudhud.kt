@@ -3939,7 +3939,16 @@ object Hudhud {
     /** Those who buy, as a noun ([goodsAsk]). */
     private val BUYER_NOUNS by lazy { listOf("buyer", "buyers", "kharidar", "khareedar", "kharidaron", "khareedaron", "خریدار", "خریداران", "خریدارها",
         "خریداروں", "خريدار", "خريدارن", "خريد ڪندڙ", "خريد ڪندڙن", "खरीदार", "खरीदारों", "ক্রেতা", "ক্রেতারা", "ক্রেতাদের", "المشترين", "المشترون",
-        "pembeli", "pembelinya") }
+        "pembeli", "pembelinya",
+        // BC-1349 (batch I): who it went to, who took or bought it, the asking word inside the phrase ("{item} kis kis ko gaya", "{item} را کی
+        // برد", "{item} راح لمين", "siapa yang ambil {item}", "Urea را چه کسی خرید"): its buyers, never its price or its cost. Farsi "خرید" and
+        // Indonesian "beli" are also the purchase (cost) nouns; only with the asking word before them are they the buying.
+        "kis kis ko gaya", "kis kis ko gayi", "kis ko gaya", "kis ko gayi", "کس کس کو گیا", "کس کس کو گئی", "کس کو گیا", "किस किस को गया",
+        "किस किस को गई", "किस को गया", "را کی برد", "رو کی برد", "کی برده", "راح لمين", "راحت لمين", "siapa yang ambil", "siapa yang beli",
+        "siapa yang membeli", "siapa beli", "چه کسی خرید", "کی خرید") }
+
+    /** Farsi's "خرید" and Indonesian's "beli" ending the sentence: "bought", not the purchase noun ([goodsAsk]'s buyers). */
+    private val BUY_VERB_LAST by lazy { listOf("خرید", "خرید؟", "beli", "membeli").map { norm(it) }.toSet() }
 
     /** "Who did I buy it from", "jis se maine liya": the product's suppliers (BC-736), said beside a product. */
     private val BOUGHT_FROM_EN by lazy { Regex("\\b(buy|bought|purchase|purchased|order|ordered)\\b.*\\bfrom\\b") }
@@ -6948,6 +6957,11 @@ object Hudhud {
         // hain"): those likely to pay the shop, never the shop's own payables (the rules read "dene" as the shop's to give).
         if (VoiceQuestion.windowOf(heard) != null && has(joined, WHO_ASK) && has(joined, GIVER_FORMS) && !has(joined, NOT_SAID) &&
             said.none { w -> w.any { it.isDigit() } || knownName(w, names) } && !VoiceQuestion.shopWillPay(heard)) return Ask.WhenPays(emptyList())
+        // BC-1349 (16 Dec 2026, batch I, money): who is EXPECTED to come and pay ("aaj kis kis ke aane ki umeed hai paise dene", "any customer
+        // expected to pay today"): those likely to pay the shop, never the shop's own payables ("dene" read as the shop's to give). "Kis kis ko
+        // paise dene ki umeed hai" (TO whom) is the shop's paying: not read here.
+        if (has(joined, EXPECTED) && has(joined, WHO_EXPECTED) && has(joined, TO_PAY) && !has(joined, NOT_SAID) && said.none { it in KO_MARKS } &&
+            said.none { w -> w.any { it.isDigit() } || knownName(w, names) } && !VoiceQuestion.shopWillPay(heard)) return Ask.WhenPays(emptyList())
         if (!totalStated(heard, joined)) {
             HudhudEveryday.read(heard, VoiceQuestion.windowOf(heard)) { w -> knownName(w, names) || knownName(w, goods) }?.let {
                 // BC-1352: "how many sales invoices this week" counts the invoices, never the counter's tickets the everyday "how many
@@ -7049,7 +7063,8 @@ object Hudhud {
         // "When did he last pay" is the past: only a payment still to come is the Radar's.
         // The shop's own "I will pay" ("I will pay Ali tomorrow", "main Ali ko kal dunga") is the shop paying, never the day the customer
         // pays it (Marhala 1, BC-323: it was Ali's promised day, the other side's money).
-        val willPay = (has(joined, WILL_PAY) || ((has(joined, WHEN) || has(joined, WHO)) && has(joined, PAY))) &&
+        val willPay = (has(joined, WILL_PAY) || ((has(joined, WHEN) || has(joined, WHO)) && has(joined, PAY)) ||
+            (has(joined, WHEN) && (has(joined, WILL_GET) && has(joined, FROM_HIM) && has(joined, MONEY_OF_GET) || has(joined, GIVES_HABIT)))) &&
             (!mind.has(HudhudMind.C.LAST) || has(joined, BY_WHEN)) && "did" !in said && !HudhudEveryday.negated(joined) && !VoiceQuestion.shopWillPay(heard)
         // The owner's private note on somebody (14 Nov 2026): "Ali ka note", "Ali's private note", "uska niji note", "kis ka note
         // hai". Only a sentence of nothing but the note's words, a name and little words ([HudhudNote]); any other is read as
@@ -8232,6 +8247,9 @@ object Hudhud {
         // BC-1349: who took it or to whom it was given ("Urea kaun kaun le gaya", "Urea kis kis ko di") are its buyers too.
         val buyers = (m.has(HudhudMind.C.WHO) && m.has(HudhudMind.C.BOUGHT) && !m.has(HudhudMind.C.PRICE)) || m.has(HudhudMind.C.CUSTOMER) ||
             (m.has(HudhudMind.C.WHO) && !m.has(HudhudMind.C.PRICE) && has(m.said.joinToString(" "), TOOK_IT)) ||
+            // Farsi's and Indonesian's "bought" is their purchase noun too ("چه کسی Urea خرید", "siapa yang Urea beli"): with the asking word
+            // and no price, rate or count beside it, the buying (BC-1349, batch I).
+            (m.has(HudhudMind.C.WHO) && !m.any(HudhudMind.C.PRICE, HudhudMind.C.HOW_MANY) && m.said.lastOrNull() in BUY_VERB_LAST) ||
             has(m.said.joinToString(" "), BUYER_NOUNS)
         val facet = when {
             sold -> GoodsFacet.SOLD
@@ -10745,14 +10763,27 @@ object Hudhud {
     private val OR_NOT by lazy { listOf("কি না", "কিনা", "ya nahi", "ya nahin", "یا نہیں", "या नहीं", "or not", "atau tidak", "ya tidak", "أم لا", "يا لا", "یا نه") }
 
     /** BC-1349: "by when" — "Javed kab tak paise dega" asks his promised day, though "tak" alone may be a span's last. */
-    private val WHO_ASK by lazy { listOf("kaun", "kon", "koun", "kaunse", "who", "کون", "कौन") }
-    private val GIVER_FORMS by lazy { listOf("dene wala", "dene wale", "dene waala", "dene waale", "dene walay", "دینے والا", "دینے والے", "देने वाला", "देने वाले") }
+    private val WHO_ASK by lazy { listOf("kaun", "kon", "koun", "kaunse", "who", "کون", "कौन",
+        // Batch I: "aaj kis kis ne paise dene hain" (who is to pay today).
+        "kis kis ne", "kis ne", "کس کس نے", "کس نے", "किस किस ने", "किस ने") }
+    private val GIVER_FORMS by lazy { listOf("dene wala", "dene wale", "dene waala", "dene waale", "dene walay", "دینے والا", "دینے والے", "देने वाला", "देने वाले",
+        "ne paise dene hain", "ne dene hain", "ne paise dene hai", "نے پیسے دینے ہیں", "نے دینے ہیں", "ने पैसे देने हैं", "ने देने हैं") }
     private val TOOK_IT by lazy { listOf("le gaya", "le gaye", "le gayi", "le gae", "ko di", "ko diya", "ko diye", "ko bechi", "ko becha", "ko beche",
         "لے گیا", "لے گئے", "لے گئی", "کو دی", "کو دیا", "کو دیے", "کو بیچی", "کو بیچا", "ले गया", "ले गए", "ले गई", "को दी", "को दिया", "को बेची", "को बेचा", "took it") }
     private val BY_WHEN by lazy { listOf("kab tak", "kab talak", "کب تک", "कब तक", "by when") }
+    /** BC-1349 (batch I): who is expected to pay ([Hudhud] likely payers): the hope or expectation, the asking, the paying. */
+    private val EXPECTED by lazy { listOf("umeed", "ummeed", "umeed hai", "umid", "امید", "اُمید", "उम्मीद", "expected", "expect", "expecting") }
+    private val WHO_EXPECTED by lazy { listOf("kis kis", "kaun kaun", "kaun", "kon", "کس کس", "کون کون", "کون", "किस किस", "कौन कौन", "कौन", "any customer",
+        "which customer", "which customers", "who") }
+    private val TO_PAY by lazy { listOf("paise dene", "paisay dene", "dene", "پیسے دینے", "دینے", "पैसे देने", "देने", "to pay", "pay") }
     /** BC-1349: his word of when he will pay ([byRules]: his promise). */
     private val SAID_WHEN_GIVE by lazy { listOf("kab dene ka kaha", "kab dene ka bola", "kab dene ka keh", "kab dene ki baat", "dene ka wada",
-        "کب دینے کا کہا", "کب دینے کا بولا", "कब देने का कहा", "कब देने का बोला", "said he would pay", "said he will pay", "when he said he would pay") }
+        "کب دینے کا کہا", "کب دینے کا بولا", "कब देने का कहा", "कब देने का बोला", "said he would pay", "said he will pay", "when he said he would pay",
+        // Batch I: "ko kaha", Sindhi's "said to give" and "gave his word", Farsi's "agreed", Arabic's "promised me", Bengali's promise day and
+        // "word given", Indonesian's "the promised day" ("{man} ने कब देने को कहा था", "{man} ڪهڙي تاريخ تي ڏيڻ جو چيو هو", "{man} قرار
+        // گذاشته چه روزی تسویه کنه", "{man} وعدني بأي تاريخ", "{man} এর ওয়াদার দিন", "hari yang dijanjikan {man}").
+        "kab dene ko kaha", "کب دینے کو کہا", "कब देने को कहा", "ڏيڻ جو چيو", "زبان ڏني", "قرار گذاشته", "وعدني", "وعدنا", "ওয়াদার দিন", "ওয়াদা",
+        "কথা দেওয়া দিন", "কথা দিয়েছে", "dijanjikan", "janjinya") }
 
     private val WILL_PAY by lazy { listOf(
         "dega", "degi", "denge", "dein ge", "dain ge", "de ga", "de gi", "ada karega", "ada karegi", "ada karenge",
@@ -10760,7 +10791,9 @@ object Hudhud {
         "دے گا", "دیگا", "دے گی", "دیگی", "دیں گے", "دینگے", "ادا کرے گا", "ادا کریگا", "ادا کرے گی", "ادا کریں گے",
         "لوٹائے گا", "واپس کرے گا", "देगा", "देगी", "देंगे", "चुकाएगा", "चुकाएगी", "लौटाएगा", "अदा करेगा",
         "দেবে", "দিবে", "দেবেন", "দিবেন", "ڏيندو", "ڏيندي", "ڏيندا", "ادا ڪندو", "ادا ڪندي",
-        "يدفع", "سيدفع", "يسدد", "سيسدد", "أطالبه", "اطالبه", "أطالبهم", "اطالبهم"
+        "يدفع", "سيدفع", "يسدد", "سيسدد", "أطالبه", "اطالبه", "أطالبهم", "اطالبهم",
+        // BC-1349 (batch I): Farsi's "will give" and "settles" ("{man} چه زمانی پول خواهد داد", "کی {man} تسویه میکنه").
+        "خواهد داد", "تسویه میکنه", "تسویه می کنه", "تسویه میکند", "تسویه می کند", "تسویه خواهد کرد"
         // Farsi's present, Bengali's "will / may pay" and Sindhi's "is to give" (BC-1110): one list with the entry reader, which reads
         // them as no money moved (BC-1133).
     ) + VoiceQuestion.PAYS_AHEAD }
@@ -10770,6 +10803,23 @@ object Hudhud {
      * "who" ("when will Ali pay", "kapan Ali bayar"); alone they may as well be past ("did Ali pay").
      */
     private val PAY by lazy { listOf("pay", "pays", "paying", "repay", "bayar", "membayar", "melunasi") }
+
+    /**
+     * BC-1349 (16 Dec 2026, batch I): money the shop WILL GET, asked with "when" and "from him" ([FROM_HIM]): "Javed se paise kab milenge",
+     * "{man} এর কাছ থেকে কবে টাকা পাবো", "{man} کان پئسا ڪڏهن ملندا", "kapan saya bisa terima uang dari {man}", "when can I expect money from
+     * {man}", "Javed se wusooli kab hogi". His promised day, never his balance or his last payment. "Javed KO paise kab milenge" (he gets
+     * them: the shop's to give) has no "from" and is not read here.
+     */
+    private val WILL_GET by lazy { listOf("milenge", "milega", "milegi", "mil jayenge", "mil jayega", "ملیں گے", "ملینگے", "ملے گا", "ملے گی",
+        "मिलेंगे", "मिलेगा", "मिलेगी", "পাবো", "পাব", "পাবেন", "ملندا", "ملندو", "ملندي", "terima", "menerima", "expect money", "expect payment",
+        "expect the money", "wusooli kab hogi", "wasooli kab hogi", "wusooli kab ho gi", "وصولی کب ہوگی", "وصولی کب ہو گی", "वसूली कब होगी",
+        "وصولي ڪڏهن ٿيندي") }
+    /** The money itself, beside [WILL_GET]: "Javed se maal kab milega" (goods to come) is no payment. */
+    private val MONEY_OF_GET by lazy { listOf("paise", "paisay", "paisa", "pese", "raqam", "payment", "wusooli", "wasooli", "پیسے", "پیسہ", "رقم", "وصولی",
+        "पैसे", "पैसा", "रकम", "वसूली", "টাকা", "পেমেন্ট", "پئسا", "پئسو", "وصولي", "uang", "duit", "money", "payment") }
+    private val FROM_HIM by lazy { listOf("se", "سے", "से", "থেকে", "কাছ থেকে", "کان", "dari", "from") }
+    /** Bengali's habit of paying asked with "when" ("{man} সাধারণত কবে টাকা দেয়"): his promised day too (BC-1349, batch I). */
+    private val GIVES_HABIT by lazy { listOf("টাকা দেয়", "টাকা দেন") }
 
     /** "When", for "kab dega"; Persian's کی is left out (Urdu's "of"), its چه وقت kept. */
     private val WHEN by lazy { listOf("kab", "kb", "when", "کب", "कब", "কবে", "ڪڏهن", "متى", "چه وقت", "چه زمانی", "کی می", "kapan") }

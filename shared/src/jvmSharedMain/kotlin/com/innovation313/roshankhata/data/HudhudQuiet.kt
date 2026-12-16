@@ -71,7 +71,7 @@ internal object HudhudQuiet {
             var k = raw.size - 1
             while (k >= start) {
                 if (said[k].isEmpty()) { if (emoji(k)) end = k; k--; continue }
-                val quiet = phraseAt(k, false, FRONT)
+                val quiet = phraseAt(k, false, FRONT).takeIf { it > 0 } ?: if (sindhiCalling(k, said)) 1 else 0
                 val asked = if (quiet == 0) phraseAt(k, false, DETAIL) else 0
                 val len = maxOf(quiet, asked)
                 if (len == 0 || k - len + 1 < start) break
@@ -108,6 +108,19 @@ internal object HudhudQuiet {
     }
 
     private val SPACE = Regex("\\s+")
+
+    /**
+     * Sindhi's calling "ادا" (brother) as the sentence's LAST word (16 Dec 2026, BC-1349, batch I): "اڄ ڪيلڪيوليٽر گهڻا دفعا هليو ادا", "اڄ ڪو سامان
+     * واپس آيو آهي ادا". The word is also Urdu's "paid" ("ادا کیے"), so the rules read every such question as the money that came in. Only
+     * last, in a sentence with no figure (a question, never "Javed ne 500 روپے ادا"), after two words or more: Urdu says its "ادا" with a verb
+     * after it.
+     */
+    private fun sindhiCalling(k: Int, said: List<String>): Boolean =
+        k == said.size - 1 && k >= 2 && said[k] in SINDHI_CALLING && said.none { w -> w.any { it.isDigit() } } && said[k - 1] !in PAID_BEFORE
+
+    private val SINDHI_CALLING: Set<String> by lazy { setOf(VoiceQuestion.normalise("ادا")) }
+    /** Words after which a last "ادا" is Urdu's "paid" ("… paise ادا", "… رقم ادا"). */
+    private val PAID_BEFORE: Set<String> by lazy { listOf("پیسے", "رقم", "قرض", "بل", "پئسا", "رقم", "قرضو").map { VoiceQuestion.normalise(it) }.toSet() }
 
     /** The laughs written as pictures, wherever they stand at an edge. */
     private val LAUGH_EMOJI = listOf("😂", "😄", "🤣", "😅", "😆", "😁")
