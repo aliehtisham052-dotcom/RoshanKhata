@@ -6178,7 +6178,28 @@ object Hudhud {
         "चंद", "कितनी", "ڪيترا", "ڪيترو") }
 
     /** BC-1345: a count of TIMES asked ("kitni baar", "kitni dafa", "how many times", "berapa kali", "كم مرة", "چند بار", "ڪيترا ڀيرا", "কতবার"). */
-    private fun timesFrame(m: HudhudMind.Read): Boolean = m.has(HudhudMind.C.TIMES) && m.has(HudhudMind.C.HOW_MANY)
+    private fun timesFrame(m: HudhudMind.Read): Boolean =
+        m.has(HudhudMind.C.TIMES) && m.has(HudhudMind.C.HOW_MANY) || sindhiTimesFrame(m.said.joinToString(" "))
+
+    /**
+     * BC-1393 (16 Dec 2026, training window 4): Sindhi's how many TIMES in all its forms — the oblique "ڪيترن ڀيرن", "ڪيترين دفعن" as
+     * well as "ڪيترا ڀيرا". The oblique "ڀيرن" was met by sound as a word of paying, and with "اڄ" the rules made money collected of
+     * "اڄ ايپ ڪيترن ڀيرن کولي وئي" (how many times was the app opened today).
+     */
+    private fun sindhiTimesFrame(joined: String): Boolean = has(joined, SD_HOW_MANY) && has(joined, SD_TIMES)
+
+    /**
+     * BC-1393: the app's opens asked in Sindhi — a word of opening ("کليو", "کُلي", "کولي", "کوليو"…) with how many, beside the app or
+     * a word of times: "اڄ ايپ ڪيترا ڀيرا کُلي", "هن هفتي ڪيترن ڀيرن کليو". As "app kitni baar khuli" is ([book]'s app opens).
+     */
+    private fun sindhiAppOpens(joined: String): Boolean =
+        has(joined, SD_OPEN) && has(joined, SD_HOW_MANY) && (has(joined, SD_TIMES) || has(joined, SD_APP))
+
+    private val SD_HOW_MANY by lazy { listOf("ڪيترا", "ڪيترو", "ڪيتري", "ڪيترن", "ڪيترين") }
+    private val SD_TIMES by lazy { listOf("ڀيرا", "ڀيرو", "ڀيرن", "ڀيري", "دفعا", "دفعو", "دفعن", "دفعي", "مرتبا", "مرتبو", "مرتبن") }
+    private val SD_OPEN by lazy { listOf("کليو", "کُليو", "کلي", "کُلي", "کليا", "کُليا", "کليون", "کُليون", "کلئي", "کولي", "کوليو", "کوليا",
+        "کوليم", "کوليون", "کوليائين", "کوليوسين", "کولياسين") }
+    private val SD_APP by lazy { listOf("ايپ", "اپ", "ايپليڪيشن", "اپليڪيشن", "روشن کاتو") }
 
     /** BC-1345: adding and taking away said together ("jama tafreeq", "jama ghatao", "add and subtract"): arithmetic, never money in. */
     internal fun arithmeticSaid(joined: String): Boolean = has(joined, ARITHMETIC)
@@ -8011,6 +8032,8 @@ object Hudhud {
         // a frame of how many TIMES ("kitni baar", "berapa kali", "كم مرة") the rules make no money amount (the counts or the sense decide).
         val arithmetic = arithmeticSaid(m.said.joinToString(" "))
         if (arithmetic && (m.any(HudhudMind.C.HOW_MANY, HudhudMind.C.TIMES) || window != null)) return Ask.Count(Thing.CALCULATIONS, window)
+        // BC-1393: the app's opens asked in Sindhi are the opens, before any money read from a word met by sound.
+        if (!page && sindhiAppOpens(m.said.joinToString(" "))) return Ask.Count(Thing.APP_OPENS, window)
         if (!page && !arithmetic && !timesFrame(m) && (m.has(HudhudMind.C.CAME) && m.has(HudhudMind.C.MONEY) ||
                 m.has(HudhudMind.C.PAYMENT) && (m.any(HudhudMind.C.HOW_MANY, HudhudMind.C.ALL) || window != null) && !m.has(HudhudMind.C.LAST))
         ) return Ask.Collected(window)

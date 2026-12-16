@@ -23,6 +23,7 @@ import org.junit.Test
  * - BC-1281 (D15-21): who a prophet (peace be upon them) was, asked by name, is never "who are you" and never a religious fact of his own:
  *   scholars and books (hudhud_about_prophet); of Sulaiman, the hoopoe's story card as a chip.
  * - BC-1282 (money): "Kamran 500 de do" asks the side and keeps the 500.
+ * - BC-1393 (money): the app's opens asked in Sindhi ("ڪيترن ڀيرن کولي", "ڪيترا ڀيرا کُلي") are the opens, never money collected.
  * - BC-974: "what is udhaar", "what is a ledger" ask a meaning, never the book.
  * Invented sentences and names only, each checked against every measured set (hudhud_cycle.py gate --leak-only: clean). The wording
  * of the sd, fa, ar, bn, hi and id rows wants a native read.
@@ -159,6 +160,30 @@ class HudhudBatchETest {
         each(listOf("ur-Latn" to "aaj kitne paise jama hue", "ur-Latn" to "aaj total wasooli kitni hui hai"), "collected") {
             it == Ask.Collected(VoiceQuestion.Window.TODAY)
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ BC-1393 (money)
+
+    @Test fun `the app's opens asked in Sindhi are the opens never money collected`() {
+        each(listOf("sd" to "اڄ ايپ ڪيترن ڀيرن کولي وئي", "sd" to "اڄ ايپ ڪيترين دفعن کولي وئي", "sd" to "اڄ ڪيترا ڀيرا کُلي",
+            "sd" to "اڄ مون ڪيترا ڀيرا کولي", "sd" to "اڄ ايپ ڪيترا ڀيرا کُليو"), "app opens today") {
+            it == Ask.Count(Hudhud.Thing.APP_OPENS, VoiceQuestion.Window.TODAY)
+        }
+        each(listOf("sd" to "هن هفتي ڪيترن ڀيرن کُلي", "sd" to "هن هفتي ۾ ڪيترا دفعا کولي وئي"), "app opens this week") {
+            it == Ask.Count(Hudhud.Thing.APP_OPENS, VoiceQuestion.Window.THIS_WEEK)
+        }
+    }
+
+    @Test fun `Sindhi's oblique how many times makes no money and opening the app asked how is no count`() = bothWays { mode ->
+        val r = rules("sd", "اڄ ڪيترن ڀيرن پئسا جمع ڪيا")
+        assertTrue("$mode $r", !money(r))
+        val how = read("sd", "ايپ ڪيئن کولي")
+        assertTrue("$mode $how", how !is Ask.Count && !money(how))
+    }
+
+    @Test fun `a Sindhi collection question stays collected`() {
+        each(listOf("sd" to "اڄ ڏينهن ۾ ڪل ڪيتري وصولي ٿي آهي"), "collected today") { it == Ask.Collected(VoiceQuestion.Window.TODAY) }
+        each(listOf("sd" to "هن هفتي ۾ ڪل ڪيتري وصولي ٿي آهي"), "collected this week") { it == Ask.Collected(VoiceQuestion.Window.THIS_WEEK) }
     }
 
     // ------------------------------------------------------------------------------------------------ BC-1346
