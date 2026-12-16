@@ -142,7 +142,7 @@ object Hudhud {
         object Clock : Ask()
 
         /** How many of something there are, or were made over a span of days ([window]; none: all of them). */
-        data class Count(val thing: Thing, val window: VoiceQuestion.Window? = null) : Ask()
+        data class Count(val thing: Thing, val window: VoiceQuestion.Window? = null) : Ask() { init { if (thing == Thing.TICKETS && System.getenv("TRACE") != null) Thread.dumpStack() } } // TRACE-TEMP
 
         /**
          * Where one of the book's pages stands: cheques, plans, supplier bills, low stock, the whole book, the invoices not paid in
@@ -3179,6 +3179,45 @@ object Hudhud {
         val ids = partiesOf(n, nameWords, restJoined)
         val day = entryDayOf(restJoined, n, g)
         return Ask.DidYouMean(listOf(Ask.Entry(amount, true, ids, nameWords, day), Ask.Entry(amount, false, ids, nameWords, day)), Unsure.SIDE)
+    }
+
+    /**
+     * BC-1350 (16 Dec 2026, engine batch G, money): an order to give with the receiver marked — "Kamran ko 500 de do", "کامران کو 500 دے دو",
+     * "कामरान को 500 दे दो" — says the side (the shop gives), as "Kamran ko 500 diye" and "طاہر کو 800 روپے دے دیں" already did; voice entry
+     * reads no side from the order's "de do", so the 500 was lost and only his account opened. The neighbour "Kamran se 500 le lo" (take
+     * from him) is the shop getting. The draft opens for the owner to save, never saved by itself. Only a sentence of nothing else: a man's
+     * name (of the book, or one or two words no reader knows), the one mark (ko / se), one figure, "rupay", the order's tail. A doer
+     * ("ne", "maine"), a second mark, a second figure or any other word leaves the reading as it was.
+     */
+    internal fun orderSide(heard: String, names: List<Name>): Boolean? {
+        val said = words(heard)
+        val figures = said.indices.filter { i -> said[i].any { it.isDigit() } }
+        if (figures.size != 1) return null
+        val giveTail = GIVE_DO_TAILS.firstOrNull { t -> said.size > t.size + 2 && said.takeLast(t.size) == t }?.size
+            ?: if (said.size > 3 && said.last() in TWO_WORDS && said[said.size - 2].any { it.isDigit() }) 1 else null
+        val takeTail = TAKE_LO_TAILS.firstOrNull { t -> said.size > t.size + 2 && said.takeLast(t.size) == t }?.size
+        val give = giveTail != null
+        if (give == (takeTail != null)) return null
+        val tail = giveTail ?: takeTail!!
+        val marks = said.indices.filter { said[it] in CASE_MARKS }
+        if (marks.size != 1 || said.any { it in SHOP_SELF_DOERS }) return null
+        val at = marks.single()
+        if (said[at] !in (if (give) TO_MARKS else FROM_MARKS) || at < 1 || at > 3) return null
+        val man = said.subList(0, at)
+        val known = man.any { knownName(it, names) }
+        if (!man.all { w -> knownName(w, names) || (!known && w.none { it.isDigit() } && HudhudMind.meaningOf(w).isEmpty() && w !in QUIET_SET && w !in STOP_SET) }) return null
+        val between = said.subList(at + 1, said.size - tail)
+        return give.takeIf { between.isNotEmpty() && between.all { w -> w.any { it.isDigit() } || w in ORDER_CURRENCY } }
+    }
+
+    private val ORDER_CURRENCY by lazy {
+        listOf("rupay", "rupaye", "rupee", "rupees", "rs", "روپے", "روپیہ", "रुपये", "रुपए", "रुपया").map { norm(it) }.toSet()
+    }
+
+    /** "Le lo" and its polite forms: the order to take ([orderSide]). */
+    private val TAKE_LO_TAILS: List<List<String>> by lazy {
+        listOf("le lo", "le lein", "le len", "le lain", "le lijiye", "le lena", "lelo", "لے لو", "لے لیں", "لے لیجیے", "لے لیجئے", "لیلو",
+            "ले लो", "ले लें", "ले लीजिए", "ले लीजिये", "लेलो").map { words(it) }
     }
 
     /** "De do" and its polite forms, as words ([giveDoAsked]). */
@@ -6738,7 +6777,11 @@ object Hudhud {
         // A total stated by the sentence's shape ("مردم در کل چقدر به من می‌دهند": how much in all will people give me) is that total,
         // not the everyday "who owes most" its words also hold (17 Nov 2026, the lead's retrain check; [VoiceQuestion.sideStated]).
         if (!totalStated(heard, joined)) {
-            HudhudEveryday.read(heard, VoiceQuestion.windowOf(heard)) { w -> knownName(w, names) || knownName(w, goods) }?.let { return it }
+            HudhudEveryday.read(heard, VoiceQuestion.windowOf(heard)) { w -> knownName(w, names) || knownName(w, goods) }?.let {
+                // BC-1352: "how many sales invoices this week" counts the invoices, never the counter's tickets the everyday "how many
+                // sales" reads; an amount said with them ("total of sales invoices") is the sales figure ([salesDocumentAsked]).
+                return salesDocumentAsked(heard, it) ?: it
+            }
         }
         val how = has(joined, HOW)
         if (how) (howToPage(joined, topics) ?: helpOf(said, topics))?.let { return Ask.Help(it) }
@@ -6780,7 +6823,8 @@ object Hudhud {
         // An entry said as a fact: the form opens filled in, the owner saves it (voice entry's own reading).
         // The count of a span ("3" of "pichle 3 mahine") is no amount of money.
         val amount = entry.amount?.takeUnless { it in VoiceQuestion.spanFigures(heard) || orderDo(heard, it) }
-        val given = sindhiToMe(heard, entry.isGiven)
+        // BC-1350: an order to give with the receiver marked ("Kamran ko 500 de do") or to take from him ("se ... le lo") says the side.
+        val given = sindhiToMe(heard, entry.isGiven) ?: orderSide(heard, names)
         // Two entries joined by "and": each offered on its own, never one wrong entry made of both. Before the single entry, which
         // needs one way for the whole sentence: "gave" and "got" together left it none, and the sentence was read as a person.
         // A verb in the future ("Ali kal 500 dega", "will pay") is a promise, never money that moved (BC-113): no entry. Nor is a giving
@@ -6947,6 +6991,22 @@ object Hudhud {
      * - BC-1343: work still left is the day's summary; goods still left are that product's stock, or "which product?"
      *   ([VoiceQuestion.leftNotMoney]).
      */
+    /**
+     * BC-1352 (16 Dec 2026, engine batch G): the shop's sales documents, said in English as in the other languages. "how many sales invoices
+     * this week" is the count of the invoices (an everyday reader took "how many sales" for the counter's tickets); "total of sales
+     * invoices this week" asks the documents' money, which is the sales figure of that span (the documents' help page was found by its
+     * words). [read] is what an earlier reader made (null: none); it is kept unless the sentence says a sales document.
+     */
+    private fun salesDocumentAsked(heard: String, read: Ask?): Ask? {
+        val window = VoiceQuestion.windowOf(heard)
+        if (read == null || read is Ask.Count && read.thing == Thing.TICKETS) when (VoiceQuestion.salesDocumentOf(heard)) {
+            VoiceQuestion.SalesDocument.INVOICES -> return Ask.Count(Thing.INVOICES, window)
+            else -> {}
+        }
+        if (read == null && window != null && VoiceQuestion.salesDocumentMoney(heard)) return Ask.Period(Measure.SALES, window)
+        return null
+    }
+
     private fun batchE(heard: String, said: List<String>, topics: List<Topic>, named: List<Long>, product: List<Long>,
                        window: VoiceQuestion.Window?): Ask? {
         when (VoiceQuestion.benefitOf(heard)) {
@@ -6957,6 +7017,7 @@ object Hudhud {
             else -> {}
         }
         if (named.isNotEmpty()) return null
+        if (product.isEmpty()) salesDocumentAsked(heard, null)?.let { return it }
         if (product.isEmpty()) when (VoiceQuestion.salesDocumentOf(heard)) {
             VoiceQuestion.SalesDocument.INVOICES -> return Ask.Count(Thing.INVOICES, window)
             VoiceQuestion.SalesDocument.RECEIPTS -> return Ask.Count(Thing.TICKETS, window)

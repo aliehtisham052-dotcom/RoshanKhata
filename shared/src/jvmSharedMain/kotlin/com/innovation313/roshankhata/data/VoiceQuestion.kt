@@ -1811,6 +1811,18 @@ object VoiceQuestion {
         }
     }
 
+    /**
+     * BC-1352: a sales document with a word of its amount — "total of sales invoices this week", "sales invoices ka total", "nilai faktur
+     * penjualan minggu ini": the documents' money, the sales figure. Never "how many" (a count) and never a supplier's or a purchase's bill.
+     */
+    fun salesDocumentMoney(heard: String): Boolean {
+        val t = normalise(heard)
+        return saysAny(t, SALES) && saysAny(t, DOC_AMOUNT) && (saysAny(t, DOC_INVOICES) || saysAny(t, DOC_RECEIPTS)) && !saysAny(t, DOC_COUNTED)
+    }
+
+    private val DOC_COUNTED = listOf("how many", "number of", "berapa banyak", "كم عدد", "কয়টি", "কতগুলো", "purchase", "purchases", "supplier",
+        "suppliers", "khareed", "kharid", "pembelian")
+
     private val DOC_INVOICES = listOf("invoice", "invoices", "faktur", "fatura", "factor", "bill", "bills", "challan", "chalan", "فاتورة",
         "فواتير", "فاتوره", "فاکتور", "فاکتورها", "فاکتورهای", "فاکتوری", "انوائس", "انوائسز", "بل", "بلز", "چالان", "बिल", "बिलों", "इनवॉइस", "इनवॉयस", "चालान",
         "বিল", "ইনভয়েস", "চালান")
@@ -1858,8 +1870,19 @@ object VoiceQuestion {
     fun moneyWordSaid(heard: String): Boolean {
         val t = normalise(heard)
         return saysAny(t, PROFIT) || saysAny(t, NOT_PAID) || saysAny(t, DEBT) || saysAny(t, SALES) || saysAny(t, TO_GIVE) || saysAny(t, TO_GET) ||
-            saysAny(t, MONEY_WORDS) || saysAny(t, LEFT_MONEY) || saysAny(t, DUES_NOUNS)
+            saysAny(t, MONEY_WORDS) || saysAny(t, LEFT_MONEY) || saysAny(t, DUES_NOUNS) || saysAny(t, PAYING_WORDS)
     }
+
+    /**
+     * BC-1351 (16 Dec 2026, engine batch G): everyday words of paying and of money in Sindhi and Indonesian, which the lists above (grown
+     * from Urdu, Hindi, English and Arabic rows) missed — "ڪهڙا گراهڪ دير سان ڏين ٿا" (which customers pay late), "pelanggan mana yang
+     * telat bayar". Only [moneyWordSaid] reads them. Sindhi's helper "ڏيو" / "ڏئي" / "ڏي" ("ٻڌائي ڏيو": tell me) is not here, nor any
+     * word "ڏينهن" (day) could be taken for: the list is matched by whole words.
+     */
+    private val PAYING_WORDS = listOf("ڏيڻ", "ڏين", "ڏنا", "ڏنو", "ڏنيون", "ڏيڻا", "ڏيڻو", "ڏيڻي", "ڏيندا", "ڏيندو", "ڏيندي", "ڏيندڙ", "ادا", "ادائگي",
+        "ادائيگي", "پئسا", "پيسا", "پئسو", "رقم", "اوڌر", "اڌار", "قرض", "بقايا", "وصولي",
+        "bayar", "membayar", "dibayar", "telat bayar", "terlambat bayar", "pembayaran", "melunasi", "dilunasi", "lunas", "uang", "duit",
+        "cicilan", "angsuran", "tagihan", "utang", "hutang", "piutang", "setoran")
 
     /** Which party group's list is asked ([partyListOf]). */
     enum class PartyList { CUSTOMERS, SUPPLIERS }
