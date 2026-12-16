@@ -301,7 +301,7 @@ class AnswerFiguresLedgerTest : AnswerFigureBase() {
         entry(dao, bilal, 500.01, true, now - day)
         val zubair = dao.insertParty(party("Zubair Mart", "0300 0000005").copy(creditLimit = 800.00))
         entry(dao, zubair, 45.50, false, now - day)
-        fun used(id: Long) = ask(dao, Hudhud.Ask.Person(listOf(id), Hudhud.Facet.LIMIT)).lines.last().substringAfterLast(": ")
+        suspend fun used(id: Long) = ask(dao, Hudhud.Ask.Person(listOf(id), Hudhud.Facet.LIMIT)).lines.last().substringAfterLast(": ")
         assertEquals("36.67%", used(ali))
         assertEquals("just under the limit is under it", "99.99%", used(hamid))
         assertEquals("at the limit", "100%", used(noor))
