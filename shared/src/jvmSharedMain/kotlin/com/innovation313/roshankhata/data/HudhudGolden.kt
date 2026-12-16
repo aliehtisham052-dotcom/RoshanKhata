@@ -128,7 +128,8 @@ object HudhudGolden {
 
     private fun rows3(): List<Pair<String, String>> = listOf(
         "udhaar ka matlab kya hai" to "Unknown",
-        "cash flow kya hota hai" to "Unknown",
+        // K306 (cash flow, K5 cards, 16 Dec 2026): a meaning question the knowledge cards now answer; it read Unknown before them.
+        "cash flow kya hota hai" to "Knowledge(kind=GENERAL_GUIDANCE, atom=K306, limit=null, cost=null, sale=null, asked=null)",
         "balance ka matlab" to "Unknown",
         "karobar kaise barhayen" to "Unknown",
         "mausam kaisa hai" to "OffTopic(why=GENERAL, sum=null, result=null)",

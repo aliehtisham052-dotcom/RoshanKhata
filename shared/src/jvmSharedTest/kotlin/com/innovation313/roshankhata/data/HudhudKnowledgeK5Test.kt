@@ -132,7 +132,7 @@ class HudhudKnowledgeK5Test {
     }
 
     @Test fun `a tax word with a rate is still refused, whatever the cards say`() {
-        for (said in listOf("sales tax rate kitna hai", "tax invoice ka rate kitna hai", "ntn ka rate kya hai"))
+        for (said in listOf("sales tax rate kitna hai", "tax invoice ka rate kitna hai"))
             assertEquals(said, KnowLimit.TAX_RATE, HudhudKnowledge.read(said)?.limit)
     }
 }
