@@ -162,7 +162,7 @@ with no such name keeps the concept"), so no reader needs new logic to "not find
 
 | Reading needs | Ask types (H line) |
 |---|---|
-| NAME_SEARCH + LEDGER_READ | Parties 35, Moved 56, WhenPays 102 with ids, Person 130, Took 351, OnDays 320 with ids, Counter 207 with ids, Cheque 244 with ids, Limit 252, Paper 275 with ids, Remove 384, Notebook 392 with ids, Advise 394 with ids, Record 159 |
+| NAME_SEARCH + LEDGER_READ | Parties 35, Moved 56, WhenPays 102 with ids, Person 130, Took 351, OnDays 320 with ids, Counter 207 with ids, Cheque 244 with ids, Limit 252, Paper 275 with ids, Remove 384, Notebook 392 with ids, Exists 409 (track A, 19 Dec 2026), Advise 394 with ids, Record 159 |
 | PRODUCT_SEARCH + LEDGER_READ | Goods 133, Took 351 goods, Rank/Tally 229/236 with goods, Cheapest 259 with goods |
 | LEDGER_READ | Figure 32, BackupStatus 38, Drawer 41, Period 53, Today 105, Count 145, Status 151, Deliveries 165, Activity 168, Collected 187, Cashbook 196, Returns 199, Counter 207, TopGoods 219, Qarz 222, Rank 229, Tally 236, Automations 262, Why 343, Trend 366, Advise 394 |
 | AMOUNT_READ + DRAFT | Entry 63, Entries 99, DidYouMean(unsure = SIDE) |

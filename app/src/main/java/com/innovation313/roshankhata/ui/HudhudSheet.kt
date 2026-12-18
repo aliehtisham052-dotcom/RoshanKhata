@@ -956,7 +956,7 @@ object HudhudSheet {
                     val book = if (kept != null) null else withContext(Dispatchers.IO) { HudhudBook.answerCard(ctx, dao, ask, known) }
                     val before = nextChips
                     val reply = withContext(Dispatchers.Default) {
-                        replyFor(if (moodWords.isEmpty()) "" else heard, typed, ask, book, here, before)
+                        replyFor(if (moodWords.isEmpty()) "" else heard, typed, ask, book, here, before, names, products)
                     }
                     val answer = when {
                         reply.frame.replaces -> HudhudBook.card(reply.shown.card)
@@ -1103,15 +1103,23 @@ object HudhudSheet {
         @androidx.annotation.WorkerThread
         private fun replyFor(
             said: String, typed: Boolean, ask: Hudhud.Ask, card: com.innovation313.roshankhata.data.AnswerCard?,
-            here: com.innovation313.roshankhata.data.HudhudDialogue.State, before: List<Hudhud.Ask>
+            here: com.innovation313.roshankhata.data.HudhudDialogue.State, before: List<Hudhud.Ask>,
+            /** The book's names, for the restate line's RESOLVED name (track A): customers and suppliers, and the products. */
+            names: List<Hudhud.Name>, products: List<Hudhud.Name>
         ): Reply {
             val env = com.innovation313.roshankhata.data.HudhudPhoneEnv(ctx)
             // "Say it again" has no card of its own (the last one is shown again): the plan only decides whether that was a miss.
             val c = card ?: com.innovation313.roshankhata.data.AnswerCard(com.innovation313.roshankhata.data.AnswerCard.Mood.CALM)
             val outcome = com.innovation313.roshankhata.data.HudhudCoordinator.outcomeOf(ask, c, { env.getString(it) }).outcome
             val sig = HudhudReply.signals(said, ask, here, typed, Locale.getDefault().toLanguageTag())
-            val frame = HudhudReply.frame(sig, ask, c, outcome, env.callMe(), AnswerGate.reports(), before)
-            return Reply(sig, frame, HudhudReply.shown(frame, c, HudhudBook.say(ctx)))
+            // Track A (one rule with the computer's panel): what was understood, said first, and the one next step offered — both
+            // only on a card the book made for this question (never "say it again"'s, which shows the last card as it was).
+            val understood = if (card == null) null else HudhudReply.understood(ask, c, outcome,
+                { id -> names.firstOrNull { it.id == id }?.name }, { id -> products.firstOrNull { it.id == id }?.name })
+            val offer = if (card == null) null else com.innovation313.roshankhata.data.AnswerBook.offerFor(env, ask, c.options)
+            val frame = HudhudReply.frame(sig, ask, c, outcome, env.callMe(), AnswerGate.reports(), before, understood, offer)
+            val extras = com.innovation313.roshankhata.data.AnswerBook.extras(env, ask, frame)
+            return Reply(sig, frame, HudhudReply.shown(frame, c, extras, HudhudBook.say(ctx)))
         }
 
         /** Whether the shop's words may be taught or confirmed here: the owner (SETTINGS, owner-only), never a helper's read-only copy. */
@@ -1415,7 +1423,9 @@ object HudhudSheet {
                 }
                 // The plan's lead and tail around it, in the voice's words; with nothing of the card to say, nothing is said (the
                 // guide says its lead alone).
-                val speech = HudhudReply.speech(frame, said?.text, HudhudBook.say(plan.words))?.let { HudhudBook.Speech(it, said?.leftOutMoney == true) }
+                // What was understood and the offer (track A), in the voice's own words, around what is said of the card.
+                val extras = ask?.let { q -> com.innovation313.roshankhata.data.AnswerBook.extras(com.innovation313.roshankhata.data.HudhudPhoneEnv(plan.words), q, frame) }
+                val speech = HudhudReply.speech(frame, said?.text, extras, HudhudBook.say(plan.words))?.let { HudhudBook.Speech(it, said?.leftOutMoney == true) }
                 if (speech == null) {
                     notSaying()
                     settle(a.mood)

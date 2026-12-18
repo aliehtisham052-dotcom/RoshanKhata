@@ -4676,6 +4676,20 @@
     <string name="hudhud_reply_other_way">چیز دیگری می‌خواستید بپرسید؟</string>
     <string name="hudhud_reply_guide">شاید درست متوجه نشدم. از پایین انتخاب کنید یا با کلمات دیگر بپرسید.</string>
     <string name="hudhud_reply_detail_open">جزئیات کامل در همین صفحه است.</string>
+    <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer; not native-verified (D17) -->
+    <string name="hudhud_restate_balance">درباره‌ی ماندهٔ %1$s می‌پرسید.</string>
+    <string name="hudhud_restate_about">درباره‌ی %1$s می‌پرسید: %2$s.</string>
+    <string name="hudhud_restate_name">درباره‌ی %1$s می‌پرسید.</string>
+    <string name="hudhud_restate_topic">این را می‌پرسید: %1$s.</string>
+    <string name="hudhud_restate_exists">می‌پرسید آیا %1$s حساب دارد یا نه.</string>
+    <string name="hudhud_exists_yes">بله، %1$s حساب دارد.</string>
+    <string name="hudhud_exists_none">حسابی به نام %1$s پیدا نشد.</string>
+    <string name="hudhud_exists_none_customer">حساب مشتری به نام %1$s پیدا نشد.</string>
+    <string name="hudhud_exists_many">بیش از یک حساب با این نام هست. کدام را می‌خواهید؟</string>
+    <string name="hudhud_exists_near">نام‌های مشابه:</string>
+    <string name="hudhud_exists_open">نمایش حساب %1$s</string>
+    <string name="hudhud_offer_more">این را هم بگویم: %1$s؟</string>
+    <string name="hudhud_offer_open">این حساب را نشان بدهم؟</string>
     <string name="hudhud_can_intro">از دفترتان این‌ها را می‌توانم بگویم:</string>
     <string name="hudhud_can_dues">چه کسی به شما بدهکار است، شما به چه کسی بدهکارید، و مانده هر کس: فقط نامش را بگویید</string>
     <string name="hudhud_can_sales">فروش و سود: امروز، دیروز، این هفته، این ماه یا ماه گذشته</string>

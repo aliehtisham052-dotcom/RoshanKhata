@@ -4696,6 +4696,20 @@
     <string name="hudhud_reply_other_way">कुछ और पूछना था?</string>
     <string name="hudhud_reply_guide">शायद मैं ठीक से समझ नहीं पाया। नीचे से चुनें, या शब्द बदलकर पूछें।</string>
     <string name="hudhud_reply_detail_open">पूरी तफ़सील इस पन्ने पर है।</string>
+    <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer -->
+    <string name="hudhud_restate_balance">आप %1$s के बकाया के बारे में पूछ रहे हैं।</string>
+    <string name="hudhud_restate_about">आप %1$s के बारे में पूछ रहे हैं: %2$s।</string>
+    <string name="hudhud_restate_name">आप %1$s के बारे में पूछ रहे हैं।</string>
+    <string name="hudhud_restate_topic">आप यह पूछ रहे हैं: %1$s।</string>
+    <string name="hudhud_restate_exists">आप पूछ रहे हैं कि %1$s का खाता है या नहीं।</string>
+    <string name="hudhud_exists_yes">जी, %1$s का खाता है।</string>
+    <string name="hudhud_exists_none">%1$s नाम का कोई खाता नहीं मिला।</string>
+    <string name="hudhud_exists_none_customer">%1$s नाम का कोई ग्राहक खाता नहीं मिला।</string>
+    <string name="hudhud_exists_many">इस नाम के एक से ज़्यादा खाते हैं। कौन सा देखना है?</string>
+    <string name="hudhud_exists_near">मिलते-जुलते नाम:</string>
+    <string name="hudhud_exists_open">%1$s का खाता देखें</string>
+    <string name="hudhud_offer_more">क्या यह भी बताऊँ: %1$s?</string>
+    <string name="hudhud_offer_open">क्या मैं यह खाता दिखाऊँ?</string>
     <string name="hudhud_can_intro">आपके खाते से मैं यह सब बता सकता हूँ:</string>
     <string name="hudhud_can_dues">किसने आपको देना है, आपने किसको देना है, और किसी का भी बकाया: बस नाम बोलें</string>
     <string name="hudhud_can_sales">बिक्री और मुनाफा: आज, कल, इस हफ्ते, इस महीने या पिछले महीने</string>

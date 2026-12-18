@@ -314,6 +314,8 @@ object HudhudKind {
             is Hudhud.Ask.Paper -> named(a.ids)
             is Hudhud.Ask.Remove -> named(a.ids.ifEmpty { listOf(0L) })
             is Hudhud.Ask.Notebook -> named(a.ids)
+            // Whether an account of a name exists (track A): a name search of the book, read only.
+            is Hudhud.Ask.Exists -> named(a.ids.ifEmpty { listOf(0L) })
             is Hudhud.Ask.Advise -> named(a.ids)
             is Hudhud.Ask.Record -> named(a.ids)
             is Hudhud.Ask.Goods -> goods(a.ids.ifEmpty { listOf(0L) })

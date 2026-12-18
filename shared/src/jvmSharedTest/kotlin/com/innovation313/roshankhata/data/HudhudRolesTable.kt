@@ -90,6 +90,7 @@ object HudhudRolesTable {
         "NoHistory" to Row(Held.OPEN),
         "Remove" to Row(Held.OPEN, why = "BC-805: an account to delete is told where the app's own delete is; no figure, the man's name as the Khata list shows it; the how-to only with EDIT_BOOK (BC-821)"),
         "Notebook" to Row(Held.GATED, Gate.SETTINGS, "BC-807: the owner's notebook (D75) is the Notebook screen's, owner only (SETTINGS)"),
+        "Exists" to Row(Held.OPEN, why = "track A: whether an account of a name exists, no figure; a supplier (the shop's payable) is confirmed only with REPORTS, a cashier is told no CUSTOMER of that name was found (balanceShown, BC-828)"),
         "Knowledge" to Row(Held.OPEN, why = "a meaning or a formula from its source, a sum of the sentence's own figures, or a refusal: no book figure (Marhala 9)")
     )
 

@@ -4622,6 +4622,20 @@
     <string name="hudhud_reply_other_way">Ada hal lain yang ingin ditanyakan?</string>
     <string name="hudhud_reply_guide">Mungkin saya kurang tepat memahami. Pilih dari bawah, atau tanyakan dengan kata lain.</string>
     <string name="hudhud_reply_detail_open">Rincian lengkap ada di halaman ini.</string>
+    <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer; not native-verified (D17) -->
+    <string name="hudhud_restate_balance">Anda menanyakan saldo %1$s.</string>
+    <string name="hudhud_restate_about">Anda menanyakan tentang %1$s: %2$s.</string>
+    <string name="hudhud_restate_name">Anda menanyakan tentang %1$s.</string>
+    <string name="hudhud_restate_topic">Anda menanyakan: %1$s.</string>
+    <string name="hudhud_restate_exists">Anda menanyakan apakah %1$s punya akun.</string>
+    <string name="hudhud_exists_yes">Ya, %1$s punya akun.</string>
+    <string name="hudhud_exists_none">Tidak ada akun bernama %1$s.</string>
+    <string name="hudhud_exists_none_customer">Tidak ada akun pelanggan bernama %1$s.</string>
+    <string name="hudhud_exists_many">Ada lebih dari satu akun dengan nama ini. Yang mana?</string>
+    <string name="hudhud_exists_near">Nama yang mirip:</string>
+    <string name="hudhud_exists_open">Lihat akun %1$s</string>
+    <string name="hudhud_offer_more">Perlu saya sampaikan juga: %1$s?</string>
+    <string name="hudhud_offer_open">Perlu saya tampilkan akun ini?</string>
     <string name="hudhud_can_intro">Ini yang bisa saya sampaikan dari buku Anda:</string>
     <string name="hudhud_can_dues">Siapa berutang kepada Anda, kepada siapa Anda berutang, dan saldo siapa pun: cukup sebut namanya</string>
     <string name="hudhud_can_sales">Penjualan dan laba: hari ini, kemarin, minggu ini, bulan ini atau bulan lalu</string>

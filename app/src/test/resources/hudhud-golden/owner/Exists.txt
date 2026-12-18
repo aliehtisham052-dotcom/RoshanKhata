@@ -1,0 +1,32 @@
+=== Exists(ids=[1], said=Ali Raza, near=[])
+mood: CALM
+line: Yes, Ali Raza has an account.
+speech: Yes, Ali Raza has an account.
+speechHidden: Yes, Ali Raza has an account.
+option: Parties(ids=[1]) = Show the account of Ali Raza
+ask: Exists(ids=[1], said=Ali Raza, near=[])
+
+=== Exists(ids=[1, 2], said=Ali, near=[])
+mood: CALM
+line: There is more than one account by this name. Which one?
+row: party=1 | Ali Raza | - | - | ask=Parties(ids=[1])
+row: party=2 | Bashir Ahmad | - | - | ask=Parties(ids=[2])
+speech: There is more than one account by this name. Which one? Ali Raza. Bashir Ahmad.
+speechHidden: There is more than one account by this name. Which one? Ali Raza. Bashir Ahmad.
+ask: Exists(ids=[1, 2], said=Ali, near=[])
+
+=== Exists(ids=[], said=Zubair Khan, near=[])
+mood: CALM
+line: No account named Zubair Khan was found.
+speech: No account named Zubair Khan was found.
+speechHidden: No account named Zubair Khan was found.
+ask: Exists(ids=[], said=Zubair Khan, near=[])
+
+=== Exists(ids=[3], said=Tariq, near=[])
+mood: CALM
+line: Yes, Tariq Butt has an account.
+speech: Yes, Tariq Butt has an account.
+speechHidden: Yes, Tariq Butt has an account.
+option: Parties(ids=[3]) = Show the account of Tariq Butt
+ask: Exists(ids=[3], said=Tariq, near=[])
+

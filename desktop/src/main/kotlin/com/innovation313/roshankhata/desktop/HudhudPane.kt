@@ -510,8 +510,14 @@ fun HudhudPanel(
                     val outcome = HudhudCoordinator.outcomeOf(q, c, { env.getString(it) }).outcome
                     // Mood words are read from what he typed; a chip or a row clicked says none.
                     val sig = HudhudReply.signals(if (known == null) words else "", q, state, typed = known == null, language = language)
-                    val frame = HudhudReply.frame(sig, q, c, outcome, env.callMe(), AnswerGate.reports(), before)
-                    Triple(sig, frame, HudhudReply.shown(frame, c) { k, a -> if (a == null) env.getString(k) else env.getString(k, a) })
+                    // Track A (the phone's one rule): what was understood, said first, and the one next step offered — only on a card
+                    // the book made for this question, never on "say it again"'s.
+                    val understood = if (book == null) null else HudhudReply.understood(q, c, outcome,
+                        { id -> names.firstOrNull { it.id == id }?.name }, { id -> products.firstOrNull { it.id == id }?.name })
+                    val offer = if (book == null) null else AnswerBook.offerFor(env, q, c.options)
+                    val frame = HudhudReply.frame(sig, q, c, outcome, env.callMe(), AnswerGate.reports(), before, understood, offer)
+                    val extras = AnswerBook.extras(env, q, frame)
+                    Triple(sig, frame, HudhudReply.shown(frame, c, extras) { k, a -> if (a == null) env.getString(k) else env.getString(k, a) })
                 }
                 val (sig, frame, shown) = reply
                 val answer = when {
