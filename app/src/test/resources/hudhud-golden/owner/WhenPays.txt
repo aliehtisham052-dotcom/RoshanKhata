@@ -1,11 +1,12 @@
 === WhenPays(ids=[1])
 mood: CARE
 label: Ali Raza
+line: No date estimate: too little payment history, or no steady pattern.
 line: • Often pays late\n• Oldest unpaid amount has waited 75 days\n\nOnly you see this. It is worked out on this phone from your own khata and is never shown to the customer.
 openParty: 1
-spoken: Ali Raza: The reasons are on the screen.
-speech: Ali Raza: The reasons are on the screen.
-speechHidden: Ali Raza: The reasons are on the screen.
+spoken: Ali Raza: No date estimate: too little payment history, or no steady pattern.
+speech: Ali Raza: No date estimate: too little payment history, or no steady pattern.
+speechHidden: Ali Raza: No date estimate: too little payment history, or no steady pattern.
 ask: WhenPays(ids=[1])
 
 === WhenPays(ids=[])
