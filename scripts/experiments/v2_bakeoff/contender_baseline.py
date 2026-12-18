@@ -16,6 +16,8 @@ book would hold its customers). Mapping of what the engine did to an action:
 An amount is written into the slots only if its digits are literally in the sentence (the engine also reads number words; those are not
 literal mentions and are left out, never counted as invented).
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # run with python -I: the pack's own folder is added on purpose
 import argparse
 import sys
 from pathlib import Path

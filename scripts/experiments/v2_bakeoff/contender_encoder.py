@@ -16,6 +16,8 @@ Data rules enforced here (counts are printed, sentences never are):
   * thresholds are set on DEV exam cases and un-trained code-made DEV rows only; the sealed rows are only scored.
 torch and transformers are imported lazily and run offline (HF_HUB_OFFLINE=1): the model folder must already hold the files.
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # run with python -I: the pack's own folder is added on purpose
 import argparse
 import hashlib
 import json
@@ -103,6 +105,9 @@ def assemble(cfg, cases):
     labels = label_names()
     rep = {"labels": len(labels), "sources": {}}
     train = ED.load_bank_examples(ecfg["seed"])
+    if ecfg.get("max_train_rows"):                       # a quick try only (smoke tests); 0 or missing = every row
+        random.Random(ecfg["seed"]).shuffle(train)
+        train = train[:ecfg["max_train_rows"]]
     rep["sources"]["bank"] = len(train)
     private_dir = cfg["paths"]["private_train_dir"]
     priv, problems = ED.load_private_examples(private_dir, labels)

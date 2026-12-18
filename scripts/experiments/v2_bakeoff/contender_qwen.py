@@ -9,6 +9,8 @@ No training of any kind. The model gets the existing meanings (docs/hudhud-label
 Nothing is sent out: backend llama_cpp_python runs inside this process; backend llama_server starts llama-server on 127.0.0.1 only
 (loopback, no outside connection). Heavy imports are lazy, so the unit tests need no model.
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # run with python -I: the pack's own folder is added on purpose
 import argparse
 import hashlib
 import json

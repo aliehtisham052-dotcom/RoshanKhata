@@ -8,6 +8,8 @@ run is NOT RUN and the verdict is INCOMPLETE (unless another row already fails).
 
     python3 -I gate.py RESULTS.json [--config config.json]
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # run with python -I: the pack's own folder is added on purpose
 import argparse
 import json
 import sys
@@ -99,6 +101,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     g = load_config(a.config)["gate"]
     results = json.loads(open(a.results, encoding="utf-8").read())
+    results = results.get("gate_set", results)
     for name, r in results.items():
         text, _ = format_gate(name, r, g)
         print(text)

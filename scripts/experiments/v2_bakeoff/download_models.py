@@ -14,6 +14,8 @@ Nothing else is fetched. No account, no token, no cookie, no personal data is se
 Every file is checked after download (size and SHA-256 are written to models/download_log.tsv); a licence line is read from the
 downloaded README.md / LICENSE (v2b_common.licence_line), never from memory.
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # run with python -I: the pack's own folder is added on purpose
 import argparse
 import json
 import re

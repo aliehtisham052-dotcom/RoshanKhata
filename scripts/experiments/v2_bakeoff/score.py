@@ -13,6 +13,8 @@ How a case is counted (exam spec docs/v2-exam-spec.md; master plan v2 section 6)
   invalid               valid = 0 in the prediction file; UNHANDLED = invalid and still ANSWER, or no prediction row at all
 Output: counts and ids only. No sentence is printed or written.
 """
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # run with python -I: the pack's own folder is added on purpose
 import argparse
 import json
 import sys
