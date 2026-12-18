@@ -88,4 +88,9 @@ of A (5 questions will be given); his separate yes before any APK or MSI.
 
 ## 10. Status log (the lead updates this; agents keep their own CHECKPOINT.md)
 
-- 18 Dec: plan written; baseline commit 22fa59ab on `kmp-desktop-16`; tracks A, B, D dispatched.
+- 18 Dec: plan written; baseline commit 22fa59ab on `kmp-desktop-16`.
+- 19 Dec: tracks A (Opus), B (Sonnet), D (Sonnet) dispatched, each in its own worktree and branch.
+- 19 Dec: Track B finished and merged (fast-forward, bb93fb3f): 297 code-made dev rows (dev/regression only), bank provenance sidecar
+  (13,374 rows: 13,369 AI-written pool, 5 unknown, 0 owner), exam spec (380 cases), leakcheck, case validator; 51 python tests OK;
+  BC-1445 registered (19 duplicate bank rows, open). Rule-of-three for 40 cases is 3/40 = 7.5%, not "about 7%".
+- 19 Dec: Track D waits for a web-fetch permission; Track A still running.
