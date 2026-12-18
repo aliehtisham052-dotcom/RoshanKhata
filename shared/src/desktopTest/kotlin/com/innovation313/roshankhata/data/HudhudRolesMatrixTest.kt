@@ -239,6 +239,8 @@ class HudhudRolesMatrixTest {
         // 7 Dec 2026: a named account to delete (BC-805, open: no figure) and the owner's notebook (BC-807, SETTINGS).
         a += Hudhud.Ask.Remove(ali)
         a += Hudhud.Ask.Notebook(listOf("urea"))
+        // Track A (19 Dec 2026): whether an account exists (open: no figure; a supplier confirmed only with REPORTS).
+        a += Hudhud.Ask.Exists(ali, "Ali")
         Hudhud.AdviseOf.values().forEach { a += Hudhud.Ask.Advise(it) }
         a += Hudhud.Ask.Took(ali, listOf(ids.urea))
         a += Hudhud.Ask.NoHistory

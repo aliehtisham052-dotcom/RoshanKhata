@@ -328,6 +328,12 @@ internal object HudhudGoldenAsks {
         // offered among the suppliers only (BC-802); three spans in a list, each answered (BC-804).
         a += Hudhud.Ask.Remove(ali)
         a += Hudhud.Ask.Notebook(listOf("urea"))
+        // Track A (19 Dec 2026): whether an account exists — one found, two of a name, none, and a supplier (the cashier is told
+        // only that no customer of that name was found).
+        a += Hudhud.Ask.Exists(ali, "Ali Raza")
+        a += Hudhud.Ask.Exists(customers, "Ali")
+        a += Hudhud.Ask.Exists(emptyList(), "Zubair Khan")
+        a += Hudhud.Ask.Exists(listOf(ids.tariq), "Tariq")
         a += Hudhud.Ask.Entry(5000.0, true, emptyList(), emptyList(), suppliers = true)
         a += Hudhud.Ask.Both(Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.TODAY),
             Hudhud.Ask.Both(Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.YESTERDAY),
