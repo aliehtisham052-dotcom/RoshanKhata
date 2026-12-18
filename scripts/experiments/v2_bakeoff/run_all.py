@@ -88,7 +88,7 @@ def find_bash():
 def run_cmd(args, label):
     t0 = time.time()
     print(f"\n--- {label} ---", flush=True)
-    r = subprocess.run([sys.executable, "-I"] + args)
+    r = subprocess.run([sys.executable, "-X", "utf8", "-I"] + args)
     print(f"--- {label}: exit {r.returncode}, {time.time() - t0:.0f} s ---", flush=True)
     return r.returncode == 0
 
@@ -101,10 +101,11 @@ def run_baseline(cfg, exam, out, config_args):
             return None
         bash, java = find_bash(), shutil.which("java")
         sh = PACK / "baseline_dump.sh"
-        manual = f'bash "{sh}" "{out / "baseline_cases.tsv"}" "{out / "baseline_book.tsv"}" "{dump}"'
+        posix = lambda p: Path(p).as_posix()                        # Git Bash wants C:/Users/..., not C:\\Users\\...
+        manual = f'bash "{posix(sh)}" "{posix(out / "baseline_cases.tsv")}" "{posix(out / "baseline_book.tsv")}" "{posix(dump)}"'
         if bash and java:
             print("running the Kotlin harness (first compile takes a minute or two)...", flush=True)
-            r = subprocess.run([bash, str(sh), str(out / "baseline_cases.tsv"), str(out / "baseline_book.tsv"), str(dump)])
+            r = subprocess.run([bash, posix(sh), posix(out / "baseline_cases.tsv"), posix(out / "baseline_book.tsv"), posix(dump)])
             if r.returncode != 0:
                 print(f"baseline: the Kotlin harness failed (exit {r.returncode}). Run it by hand and then run this again:\n  {manual}")
                 return None

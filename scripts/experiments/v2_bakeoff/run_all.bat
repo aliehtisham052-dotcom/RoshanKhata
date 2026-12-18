@@ -6,4 +6,4 @@ set TRANSFORMERS_OFFLINE=1
 set HF_HUB_DISABLE_TELEMETRY=1
 set DO_NOT_TRACK=1
 set PYTHONUTF8=1
-.venv\Scripts\python.exe -I run_all.py %*
+.venv\Scripts\python.exe -X utf8 -I run_all.py %*

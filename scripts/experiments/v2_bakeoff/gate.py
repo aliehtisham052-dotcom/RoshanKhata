@@ -33,7 +33,7 @@ def evaluate(result, g):
         rows.append((name, f"{b['right']}/{b['n']} = {v:.1f}%", f">= {minimum:g}%", st))
 
     def count_row(name, value, maximum, n, note=""):
-        bound = "" if value != 0 or not n else f" (0 errors still allows up to {100 * rule_of_three(n):.1f}% at 95%)"
+        bound = "" if value != 0 or not n else f" (0 errors still allows up to {min(100.0, 100 * rule_of_three(n)):.1f}% at 95%)"
         rows.append((name, f"{value}{bound}", f"<= {maximum}", "PASS" if value <= maximum else "FAIL"))
 
     pct_row("Unseen paraphrase meaning", "PARAPHRASE100", g["paraphrase_min_pct"])

@@ -21,8 +21,9 @@ RUNTIME="$(jar 'kotlin-stdlib-[0-9]*.jar')$SEP$(jar 'kotlinx-coroutines-core-jvm
 engine=$(ls "$MAIN"/Hudhud*.kt; grep -v '^\s*#' "$H/deps.txt" | grep -v '^\s*$')
 helpers="$TESTS/HudhudStages.kt $TESTS/HudhudRealPages.kt $TESTS/HudhudShown.kt $TESTS/HudhudEntities.kt $TESTS/HudhudModelTest.kt"
 mkdir -p "$WORK"
+PY=python3; command -v python3 >/dev/null 2>&1 || PY=python      # Git Bash on Windows has python, not python3
 rm -rf "$WORK/classes" "$WORK/gen"
-python3 "$H/gen_w.py" "$WORK/gen/W.kt" || exit 2
+"$PY" "$H/gen_w.py" "$WORK/gen/W.kt" || exit 2
 java -Xmx"${KOTLIN_XMX:-3g}" -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -cp "$RUNTIME" -d "$(conv "$WORK/classes")" \
   $engine "$H"/stubs/*.kt "$WORK/gen/W.kt" $helpers "$HERE/ExamBaselineDump.kt" > "$WORK/clog.txt" 2>&1 \
   || { grep -E "error:" "$WORK/clog.txt" | head -20; echo "COMPILE FAILED (see $WORK/clog.txt)" >&2; exit 3; }

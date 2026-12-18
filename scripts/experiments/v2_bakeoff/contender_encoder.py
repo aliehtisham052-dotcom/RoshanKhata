@@ -110,6 +110,8 @@ def assemble(cfg, cases):
         train = train[:ecfg["max_train_rows"]]
     rep["sources"]["bank"] = len(train)
     private_dir = cfg["paths"]["private_train_dir"]
+    if private_dir and not Path(private_dir).is_dir():
+        raise SystemExit("paths.private_train_dir is set but is not a folder (a wrong path would silently train without your sentences): " + str(private_dir))
     priv, problems = ED.load_private_examples(private_dir, labels)
     if problems:
         raise SystemExit("private training folder: %d problem(s): %s" % (len(problems), "; ".join(f"{f}:{n} {why}" for f, n, why in problems[:10])))
