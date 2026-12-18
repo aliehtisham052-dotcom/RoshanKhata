@@ -32,8 +32,8 @@ class AnswerAheadTest : AnswerFigureBase() {
     private suspend fun seed(name: String): Book {
         val dao = book(name)
         val supplier = dao.insertParty(party("Zubair Traders", customer = false))
-        val due = dao.insertParty(party("Adnan Aslam", "0300 1110001").copy(harvestPromise = now - day))
-        val quiet = dao.insertParty(party("Bilal Ahmad", "0300 1110002"))
+        val due = dao.insertParty(party("Adnan Aslam", "0300 0000001").copy(harvestPromise = now - day))
+        val quiet = dao.insertParty(party("Bilal Ahmad", "0300 0000002"))
         val spray = dao.insertProduct(product("Test Spray", "bottle", level = 10.0))
         dao.insertSupplierBill(
             null, SupplierBill(partyId = supplier, billDate = now - 40 * day, totalAmount = 0.0),
@@ -111,11 +111,11 @@ class AnswerAheadTest : AnswerFigureBase() {
     @Test fun `when he pays - the Radar's window as an estimate, or no date at all`() = blocking {
         val dao = book("radar")
         // Pays on the 5th of three months running, and owes now: the Radar has a window.
-        val steady = dao.insertParty(party("Kamran Ali", "0300 1110003"))
+        val steady = dao.insertParty(party("Kamran Ali", "0300 0000003"))
         for (m in -4..-1) entry(dao, steady, 3_000.0, given = true, at = monthEdge(m) + 2 * hour)
         for (m in -3..-1) entry(dao, steady, 3_000.0, given = false, at = monthEdge(m) + 4 * day + 2 * hour)
         // One credit and nothing paid back: no history to estimate from.
-        val fresh = dao.insertParty(party("Naveed Iqbal", "0300 1110004"))
+        val fresh = dao.insertParty(party("Naveed Iqbal", "0300 0000004"))
         entry(dao, fresh, 1_500.0, given = true, at = now - 2 * day)
         val e = env()
         for (id in listOf(steady, fresh)) {
