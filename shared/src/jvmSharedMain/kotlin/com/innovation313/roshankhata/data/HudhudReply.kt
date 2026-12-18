@@ -434,7 +434,7 @@ object HudhudReply {
     fun text(line: Line, say: (String, String?) -> String): String = say(line.key, line.arg)
 
     /** What the screen draws for [card] under [frame] ([say]: the app's language). */
-    fun shown(frame: Frame, card: AnswerCard, say: (String, String?) -> String, extras: Extras? = null): Shown {
+    fun shown(frame: Frame, card: AnswerCard, extras: Extras? = null, say: (String, String?) -> String): Shown {
         if (frame.replaces) return Shown(guideCard { say(it, null) }, null, null)
         // The plan's lead, then what was understood (restate-first); the plan's tails, then the offer.
         val lead = listOfNotNull(frame.lead?.let { text(it, say) }, extras?.restate.takeIf { frame.understood != null })
@@ -448,7 +448,7 @@ object HudhudReply {
      * each in the voice's language ([say]). Nothing when the card itself says nothing (a quiet card, every amount hidden): a lead
      * alone is never said over a silence, except GUIDE's, which is all it says.
      */
-    fun speech(frame: Frame, cardSpeech: String?, say: (String, String?) -> String, extras: Extras? = null): String? {
+    fun speech(frame: Frame, cardSpeech: String?, extras: Extras? = null, say: (String, String?) -> String): String? {
         val own = cardSpeech?.takeIf { it.isNotBlank() }
         if (own == null && frame.speak != Speak.LEAD_ONLY) return null
         // What was understood is said before the card when the card is said in full or by its first line; the offer only after

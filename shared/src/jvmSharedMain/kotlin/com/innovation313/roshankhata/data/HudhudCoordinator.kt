@@ -69,7 +69,9 @@ object HudhudCoordinator {
         W.hudhud_invoices_none, W.hudhud_low_none, W.hudhud_plans_none, W.hudhud_salary_none, W.hudhud_qarz_none,
         W.hudhud_likely_none, W.hudhud_attendance_none, W.vq_nobody, W.aging_none, W.cf_no_gap,
         // 7 Dec 2026 (BC-807): an empty notebook is its true state.
-        W.hudhud_notebook_empty
+        W.hudhud_notebook_empty,
+        // Track A (19 Dec 2026): "no account of that name" is the answer to whether one exists, not a missing record.
+        W.hudhud_exists_none, W.hudhud_exists_none_customer
     )
 
     /** Words that look like a "none" by their key but are a part of a line, a label or a setting, never a whole answer. */

@@ -1778,11 +1778,11 @@ object AnswerBook {
     /**
      * The ONE next step offered after an answer (track A, "next-step offer"): only where the app has the reader for it, and only what
      * [next] would offer this asker anyway (its role filter: a figure behind REPORTS is never offered to a cashier). An account found
-     * by an existence question is offered to be shown ([exists]'s own tap). Null: nothing is offered, and "haan" takes nothing.
+     * by an existence question is offered to be shown ([exists]'s own tap, among the card's [options]). Null: nothing is offered, and "haan" takes nothing.
      */
-    fun offerFor(c: AnswerEnv, ask: Hudhud.Ask, card: AnswerCard): Hudhud.Ask? {
+    fun offerFor(c: AnswerEnv, ask: Hudhud.Ask, options: List<Hudhud.Ask>): Hudhud.Ask? {
         if (ask is Hudhud.Ask.Exists) {
-            return card.options.singleOrNull()?.takeIf { o -> o is Hudhud.Ask.Parties && o.ids.singleOrNull()?.let { it in ask.ids } == true }
+            return options.singleOrNull()?.takeIf { o -> o is Hudhud.Ask.Parties && o.ids.singleOrNull()?.let { it in ask.ids } == true }
         }
         val want = offerOf(ask) ?: return null
         return next(c, ask).firstOrNull { it == want }?.takeIf { chipLabel(c, it) != null }
