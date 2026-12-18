@@ -29,7 +29,7 @@
   },
   "qwen": {
     "backend": "llama_cpp_python",
-    "model_file": "models/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q4_K_M.gguf",
+    "model_file": ["models/Qwen3-0.6B-GGUF-unsloth/Qwen3-0.6B-Q4_K_M.gguf", "models/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q4_K_M.gguf"],
     "source_file": "models/Qwen3-0.6B-GGUF/Qwen3-0.6B-Q8_0.gguf",
     "quantize_to": "Q4_K_M",
     "n_ctx": 4096,
@@ -59,6 +59,7 @@
     "holdout_constructions": [],
     "val_fraction": 0.05,
     "drop_train_rows_matching_exam": true,
+    "export_fp16": true,
     "thresholds_file": "out/encoder_thresholds.json"
   }
 }

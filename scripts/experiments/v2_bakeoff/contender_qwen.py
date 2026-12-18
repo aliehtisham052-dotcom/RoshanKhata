@@ -32,6 +32,13 @@ def resolve(cfg, rel):
     return p if p.is_absolute() else PACK / p
 
 
+def pick_model(cfg):
+    """The first existing file of qwen.model_file (a path or a list of paths); else the first one (so the error names it)."""
+    c = cfg["qwen"]["model_file"]
+    paths = [resolve(cfg, x) for x in (c if isinstance(c, list) else [c])]
+    return next((p for p in paths if p.exists()), paths[0])
+
+
 def clean_sentence(s):
     """The sentence as the model sees it: one line, and no chat-control marks that could end a turn early."""
     return " ".join(s.replace("<|", " ").replace("|>", " ").split())
@@ -129,7 +136,7 @@ def make_backend(cfg, name, labels):
     gbnf = grammar_gbnf(labels)
     if name == "fake":
         return FakeBackend(), gbnf
-    model = resolve(cfg, q["model_file"])
+    model = pick_model(cfg)
     if not model.exists():
         raise SystemExit(f"Model file not found: {model}\nRun download_models.py (see README) and then --quantize; nothing is fetched by this script.")
     if name == "llama_cpp_python":
@@ -204,7 +211,7 @@ def main(argv=None):
     finally:
         backend.close()
     write_predictions(a.out, preds)
-    model = resolve(cfg, cfg["qwen"]["model_file"])
+    model = pick_model(cfg)
     real = name != "fake" and model.exists()
     src = resolve(cfg, cfg["qwen"]["source_file"])
     write_meta(a.out, {
