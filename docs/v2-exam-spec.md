@@ -84,8 +84,8 @@ X4	kal barish hogi kya	roman	-	-	UNSUPPORTED	-	LOW	W03	F103	weather	OOS40
 ## 5. Custody of the sealed set
 
 - Custodian: the owner (one person; Claude never reads, writes, edits or sees the text; no sentence goes to any AI).
-- The sealed file stays OUTSIDE the repository, on the owner's laptop, with one offline copy. It has the header column `sentence` as well as the case columns, so
-  `hudhud_sets.py --check --sealed ... --near-strict` (which reads the `sentence` column by name) can run on it.
+- The sealed file stays OUTSIDE the repository, on the owner's laptop, with one offline copy. For `hudhud_sets.py --check --sealed ... --near-strict` (it reads a column named `sentence`) the owner adds a copy of the `text` column under that name;
+  `leakcheck.py` and `validate_exam_cases.py` read `text` directly.
 - Before the first run: the owner runs `validate_exam_cases.py` and `leakcheck.py` on his own PC (they print counts and ids, never a sentence), then
   writes the file's SHA-256 and the case count into the decision log (a hash and a count only).
 - Before every run the runner checks the SHA-256; if it differs, the run is void.
@@ -118,7 +118,7 @@ X4	kal barish hogi kya	roman	-	-	UNSUPPORTED	-	LOW	W03	F103	weather	OOS40
 GO needs ALL rows. 85-89% on a percentage row = one fresh retest (the reserve set). Thresholds frozen before the sealed run; never tuned on it.
 Device gates later (4 GB phone): p95 <= 8 s, process peak <= 1.2 GB, no OOM or ANR; hard timeout 12 s (targets, not measured). Two model attempts at most.
 
-Rule of three: with 40 direction cases and 0 errors, the true error rate is only bounded below about 7.5% (3 / 40) with 95% confidence. So 0 of 40 does not show "safe"; it shows "not shown to be unsafe". The direction suite
+Rule of three: with 40 direction cases and 0 errors, the true error rate could still be as high as about 7.5% (3 / 40) at 95% confidence. So 0 of 40 does not show "safe"; it shows "not shown to be unsafe". The direction suite
 must grow to 200 or more cases (0 of 200 bounds it at 1.5%) before any release. The code-made pairs help to find bugs but do not count towards that number.
 
 ## 8. For the owner: how to write the sentences (in simple Roman Urdu)
