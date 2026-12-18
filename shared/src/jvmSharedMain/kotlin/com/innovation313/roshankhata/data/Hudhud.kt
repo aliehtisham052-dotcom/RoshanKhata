@@ -6809,7 +6809,10 @@ object Hudhud {
         // Track A (19 Dec 2026): the rule's own reading (HudhudExists), no meaning in the bank.
         is Ask.Exists -> null
         // Track E (19 Dec 2026): the rule's own readings (HudhudAhead), no meaning in the bank.
-        is Ask.Remind, is Ask.Reorder -> null
+        // Whom to remind has no meaning of its own in the bank; the order list is the low shelf's own meaning, refined (the sense's
+        // low_stock sentences "kya mangwana hai" read so, and the sense's measures stay as they were).
+        Ask.Remind -> null
+        is Ask.Reorder -> if (a.draft) null else "low_stock"
     }
 
     /**

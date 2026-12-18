@@ -241,6 +241,10 @@ class HudhudRolesMatrixTest {
         a += Hudhud.Ask.Notebook(listOf("urea"))
         // Track A (19 Dec 2026): whether an account exists (open: no figure; a supplier confirmed only with REPORTS).
         a += Hudhud.Ask.Exists(ali, "Ali")
+        // Track E (19 Dec 2026): whom to remind today, what to order and its draft (REPORTS).
+        a += Hudhud.Ask.Remind
+        a += Hudhud.Ask.Reorder()
+        a += Hudhud.Ask.Reorder(draft = true)
         Hudhud.AdviseOf.values().forEach { a += Hudhud.Ask.Advise(it) }
         a += Hudhud.Ask.Took(ali, listOf(ids.urea))
         a += Hudhud.Ask.NoHistory

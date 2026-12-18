@@ -100,7 +100,7 @@ ur-Latn	OK	aaj kis ne kya likha		Activity
 ur-Latn	OK	aaj kitni wusooli hui		Collected
 ur-Latn	OK	aaj kis kis ne paise diye		Collected
 ur-Latn	OK	aaj ka khulasa		Today
-ur-Latn	OK	aaj kis ko yaad dilana hai		Figure:NOT_PAID
+ur-Latn	OK	aaj kis ko yaad dilana hai		Remind
 ur-Latn	OK	sab se zyada kya bik raha hai		TopGoods
 ur-Latn	OK	kaun sa maal zyada chalta hai		TopGoods
 ur-Latn	OK	qarz e hasna kitna diya hua hai		Qarz
@@ -770,7 +770,7 @@ en	OK	did we sell anything today		Figure:SALES_TODAY
 en	OK	how much money is stuck outside		Figure:TO_GET
 en	OK	where is my money		Figure:TO_GET
 en	OK	how much cash do I have		Drawer
-en	OK	what needs to be ordered		Status:LOW_STOCK
+en	OK	what needs to be ordered		Reorder
 en	OK	how much did I spend today		Cashbook
 en	OK	how many suppliers do I have		Count:SUPPLIERS:null
 en	OK	when did he last pay	Ali Raza's number	Person:LAST_PAYMENT

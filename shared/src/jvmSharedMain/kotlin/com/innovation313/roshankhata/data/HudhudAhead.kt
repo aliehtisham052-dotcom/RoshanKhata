@@ -62,18 +62,21 @@ object HudhudAhead {
 
     // ------------------------------------------------------------------------------------------------------------- the frames
 
-    /** "kis (se|ko) … maangun | reminder bhejun | yaad dilaun | wasooli karun", "who should I remind / collect from". */
+    /**
+     * "kis (se|ko) … maangun | reminder bhejun | yaad dilaun | wasooli karun", "who should I remind / collect from". With "first" ("pehle
+     * kis se paise maangun", "who do I ask for money first") the money forms are whom to CHASE first ([Hudhud.AdviseOf.CHASE], dues by
+     * age) and are left to that reader; only a reminder said with "first" is Follow-up's ("kis ko pehle yaad dilana chahiye").
+     */
     private fun remind(ws: List<String>): Boolean {
         if (ws.any { it !in REMIND_WORDS }) return false
         val who = ws.any { it in WHO } || ws.any { it in EN_WHO }
         if (!who) return false
-        val roman = ws.any { it in ASK_MONEY } ||
-            (ws.any { it in REMINDER } && ws.any { it in SEND }) ||
-            (ws.any { it in YAAD } && ws.any { it in DILA }) ||
-            (ws.any { it in COLLECT } && ws.any { it in DO })
-        val english = ws.any { it in EN_WHO } && (ws.contains("remind") || ws.contains("reminder") ||
-            (ws.contains("collect") && ws.contains("from")) || (ws.contains("ask") && ws.contains("for") && ws.any { it in EN_MONEY }))
-        return roman || english
+        val reminder = (ws.any { it in REMINDER } && ws.any { it in SEND }) || (ws.any { it in YAAD } && ws.any { it in DILA }) ||
+            (ws.any { it in EN_WHO } && (ws.contains("remind") || ws.contains("reminder")))
+        val money = ws.any { it in ASK_MONEY } || (ws.any { it in COLLECT } && ws.any { it in DO }) ||
+            (ws.any { it in EN_WHO } && ((ws.contains("collect") && ws.contains("from")) ||
+                (ws.contains("ask") && ws.contains("for") && ws.any { it in EN_MONEY })))
+        return reminder || (money && ws.none { it in FIRST })
     }
 
     /** "kya (kya) mangwana hai | chahiye", "kya order karna hai", "what should I order / reorder / restock". */
@@ -132,7 +135,9 @@ object HudhudAhead {
         "مانگوں", "مانگو", "مانگوں؟", "مانگنا", "مانگنی", "مانگنے",
         "मांगूं", "मांगू", "माँगूँ", "मांगूँ", "मांगना", "मांगनी", "मांगने", "मांगो"
     )
-    private val REMINDER = set("reminder", "reminders", "remainder", "ریمائنڈر", "ریمانڈر", "रिमाइंडर")
+    private val REMINDER = set("reminder", "reminders", "remainder", "request", "ریمائنڈر", "ریمانڈر", "ریکوئسٹ", "रिमाइंडर", "रिक्वेस्ट")
+    /** "First": with a money form it asks whom to chase first (dues by age), another reader's. */
+    private val FIRST = set("pehle", "pahle", "pehlay", "sabse", "sab", "first", "پہلے", "सबसे", "पहले", "सब")
     private val SEND = set(
         "bhejun", "bhejoon", "bheju", "bhejon", "bhejna", "bhejni", "bhejne", "bhejo", "dun", "doon", "du", "dena", "deni", "dene",
         "karun", "karoon", "karu", "karna", "send",
@@ -153,7 +158,8 @@ object HudhudAhead {
         "payment", "payments", "dues", "need", "needs", "first", "today", "i", "we", "can", "must"
     )
     private val REMIND_WORDS = COMMON + WHO + EN_WHO + LINK + MONEY + ASK_MONEY + REMINDER + SEND + YAAD + DILA + COLLECT + DO + EN_REMIND +
-        set("customer", "customers", "gahak", "grahak", "گاہک", "ग्राहक", "wapas", "wapis", "واپس", "वापस")
+        set("customer", "customers", "gahak", "grahak", "گاہک", "ग्राहक", "wapas", "wapis", "واپس", "वापस", "zaroori", "zaruri", "zarori",
+            "ضروری", "ज़रूरी", "ki", "کی", "की")
 
     // REORDER
     private val WHAT = set("kya", "kia", "kiya", "kaun", "kon", "konsa", "kaunsa", "konsi", "kaunsi", "کیا", "کون", "کونسا", "کونسی", "क्या", "कौन", "कौनसा", "कौनसी")
