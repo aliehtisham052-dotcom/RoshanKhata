@@ -1,7 +1,6 @@
 out/
 models/
 private/
-out/
 config.local.json
 __pycache__/
 *.pyc
