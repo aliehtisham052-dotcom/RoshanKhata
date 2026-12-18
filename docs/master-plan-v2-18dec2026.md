@@ -93,4 +93,5 @@ of A (5 questions will be given); his separate yes before any APK or MSI.
 - 19 Dec: Track B finished and merged (fast-forward, bb93fb3f): 297 code-made dev rows (dev/regression only), bank provenance sidecar
   (13,374 rows: 13,369 AI-written pool, 5 unknown, 0 owner), exam spec (380 cases), leakcheck, case validator; 51 python tests OK;
   BC-1445 registered (19 duplicate bank rows, open). Rule-of-three for 40 cases is 3/40 = 7.5%, not "about 7%".
-- 19 Dec: Track D waits for a web-fetch permission; Track A still running.
+- 19 Dec: Track A finished and merged (0a26e3d3): restate line on every answer, existence yes/no (Ask.Exists, never opens silently), one next-step offer; strings in 9 locales (5 not native-verified). Bug classes renumbered BC-1446..1449 (BC-1445 is Track B's). Checked at merge: type check 2920 (= baseline), full harness OK 2057 tests, patch gates 16, strings OK. CI and a real-phone test still to come; goldens Exists.txt are hand-predicted (copy from the CI artifact if bytes differ).
+- 19 Dec: Track D waits for a web-fetch permission (only the owner can answer it).
