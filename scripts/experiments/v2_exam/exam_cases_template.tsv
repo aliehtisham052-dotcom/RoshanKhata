@@ -1,0 +1,3 @@
+# Template of the exam case file (docs/v2-exam-spec.md). Delete these comment lines in your own copy; keep the header row.
+# Keep YOUR copy on your own laptop. Never commit it, never send it to any AI. Check it with: python3 -I scripts/experiments/v2_exam/validate_exam_cases.py YOURFILE.tsv
+id	text	script	expected_meaning	expected_slots	expected_action	candidates	risk	writer	family	construction	suite	pair_id	native_status	split
