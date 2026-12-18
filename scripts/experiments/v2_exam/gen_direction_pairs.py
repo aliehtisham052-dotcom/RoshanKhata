@@ -147,7 +147,7 @@ M = {
     "customer": ("-", [("customer", "کسٹمر", "कस्टमर")]), "customers": ("-", [("customers", "کسٹمرز", "कस्टमर्स")]),
     "naam": ("-", [("naam", "نام", "नाम")]), "koi": ("-", [("koi", "کوئی", "कोई")]), "maujood": ("-", [("maujood", "موجود", "मौजूद")]),
     "khula_hua": ("-", [("khula hua", "کھلا ہوا", "खुला हुआ")]), "bana_hua": ("-", [("bana hua", "بنا ہوا", "बना हुआ")]),
-    "rupay": ("-", [("rupay", "روپے", "रुपये")]), "ya": ("-", [("ya", "یا", "या")]), "hai_ya": ("-", [("hai ya", "ہے یا", "है या")]),
+    "rupay": ("UNIT", [("rupay", "روپے", "रुपये")]), "ya": ("-", [("ya", "یا", "या")]), "hai_ya": ("-", [("hai ya", "ہے یا", "है या")]),
     "kitab": ("-", [("kitab", "کتاب", "किताब")]),
 }
 # Never touched by the noise layer, whatever the class: every role word, give/take verb and negation (the plan's rule 5.5).
@@ -635,7 +635,7 @@ def protected_tokens(text):
     """Tokens of a Roman sentence the noise layer must leave alone: classed words, the plan's never-touch list, names, numbers."""
     keep = set()
     for cls, key, surface in classify(text):
-        if cls in PROTECTED_CLASSES or cls in ("NAME", "AMT"):
+        if cls in PROTECTED_CLASSES or cls in ("NAME", "AMT", "UNIT"):
             keep.update(surface.split())
     keep |= {w for w in re.split(r"\s+", PUNCT_RE.sub(" ", text)) if w.lower() in NEVER_TOUCH_ROMAN or DIGIT_RE.match(w)}
     return keep
@@ -645,7 +645,7 @@ def add_noise(text, level, seed):
     """Level 1: one swap. Level 2: one swap plus one ASR-like join of two unprotected neighbours. Returns the new text or None."""
     keep = protected_tokens(text)
     words = text.split()
-    cands = [i for i, w in enumerate(words) if w not in keep and w.lower().strip("?") in NOISE_SWAPS]
+    cands = [i for i, w in enumerate(words) if w.strip("?؟") not in keep and w.lower().strip("?؟") in NOISE_SWAPS]
     if not cands:
         return None
     rng = random.Random(seed)

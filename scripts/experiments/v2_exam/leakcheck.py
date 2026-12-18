@@ -18,6 +18,7 @@ Exit 0: no exact, normalised or near hit. Exit 1: at least one (the report lists
 Standard library only; the n-gram index keeps a 13k-row bank times a few hundred candidates fast.
 """
 import argparse
+import difflib
 import re
 import sys
 import unicodedata
@@ -132,17 +133,24 @@ class Reference:
                 self.index[x].append(i)
 
     def near(self, key, threshold):
+        """(best score, reference index) of the closest reference at or above [threshold], else (best score, None).
+        The score is the Jaccard of the character 5-gram sets; for a SHORT key (30 characters or less, where one letter moves
+        many 5-grams) it is also the difflib similarity when that is at least 0.9."""
         g = grams(key)
         hits = defaultdict(int)
         for x in g:
             for i in self.index.get(x, ()):
                 hits[i] += 1
         best = (0.0, None)
-        for i, shared in hits.items():
-            # an upper bound on the Jaccard cheaply: shared / max(len)
-            if shared / max(len(g), len(self.grams[i])) < threshold:
-                continue
+        short = len(key) <= 30
+        for i, shared in sorted(hits.items(), key=lambda kv: -kv[1])[:400]:
+            if not short and shared / max(len(g), len(self.grams[i])) < threshold:
+                continue    # Jaccard <= shared / max(set sizes): cannot reach the threshold
             j = jaccard(g, self.grams[i])
+            if short and len(self.keys[i]) <= 40:
+                ratio = difflib.SequenceMatcher(None, key, self.keys[i]).ratio()
+                if ratio >= 0.9:
+                    j = max(j, ratio)
             if j > best[0]:
                 best = (j, i)
         return best if best[0] >= threshold else (best[0], None)
