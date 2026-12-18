@@ -408,6 +408,21 @@ object Hudhud {
          */
         data class Exists(val ids: List<Long>, val said: String, val near: List<Long> = emptyList()) : Ask()
 
+        /**
+         * Whom to remind today (master plan v2 track E, 19 Dec 2026, [HudhudAhead]): "Aaj kis se paisa maangun?", "kis ko reminder
+         * bhejun", "who should I remind today?". Follow-up's own list ([Automations.collect]: a promise come due, late by his own habit,
+         * in his usual paying days where the Radar is on), its first few by name, each a tap; nothing is sent. REPORTS.
+         */
+        object Remind : Ask()
+
+        /**
+         * What to order (track E, [HudhudAhead]): "Kya mangwana chahiye?", "what should I order?". The lines the Orders screen's own
+         * "order the low stock" button would put in a draft ([Automations.reorder]: the next 30 days' estimate, the supplier it came from
+         * last). [draft]: the first order of those lines, one supplier ([Automations.firstOrder]), with a button that opens that very
+         * draft for the owner to check and save himself. Nothing is written. REPORTS (quantities from the sales, the supplier's name).
+         */
+        data class Reorder(val draft: Boolean = false) : Ask()
+
         data class Advise(val of: AdviseOf, val ids: List<Long> = emptyList()) : Ask() {
             override fun toString(): String = if (ids.isEmpty()) "Advise(of=$of)" else "Advise(of=$of, ids=$ids)"
         }
@@ -731,7 +746,10 @@ object Hudhud {
         // "Kya Adnan ka khata hai?" (track A, 19 Dec 2026): asked whether the account exists, never his balance opened by itself.
         // Only for a kind that may read the book; the readers' own reading is kept for every other sentence.
         val exists = if (kd.data) HudhudExists.of(quiet.text, read, names, language) else null
-        return (exists ?: read) to kd
+        // Forecast and recommendation questions (track E, 19 Dec 2026): whom to remind today, what to order, how the month went. A narrow
+        // frame over the whole sentence turns only the kind of question; every other sentence keeps the readers' own reading.
+        val ahead = if (exists == null && kd.data) HudhudAhead.of(quiet.text, read) else null
+        return (exists ?: ahead ?: read) to kd
     }
 
     /**
@@ -6790,6 +6808,8 @@ object Hudhud {
         is Ask.Remove, is Ask.Notebook -> null
         // Track A (19 Dec 2026): the rule's own reading (HudhudExists), no meaning in the bank.
         is Ask.Exists -> null
+        // Track E (19 Dec 2026): the rule's own readings (HudhudAhead), no meaning in the bank.
+        is Ask.Remind, is Ask.Reorder -> null
     }
 
     /**

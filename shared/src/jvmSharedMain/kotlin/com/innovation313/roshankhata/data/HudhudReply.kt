@@ -252,7 +252,9 @@ object HudhudReply {
         Hudhud.Ask.Figure::class, Hudhud.Ask.Period::class, Hudhud.Ask.Count::class, Hudhud.Ask.Status::class,
         Hudhud.Ask.Collected::class, Hudhud.Ask.Cashbook::class, Hudhud.Ask.Returns::class, Hudhud.Ask.Deliveries::class,
         Hudhud.Ask.Activity::class, Hudhud.Ask.Drawer::class, Hudhud.Ask.BackupStatus::class, Hudhud.Ask.Today::class,
-        Hudhud.Ask.Trend::class, Hudhud.Ask.TopGoods::class
+        Hudhud.Ask.Trend::class, Hudhud.Ask.TopGoods::class,
+        // Track E (19 Dec 2026): whom to remind today, what to order.
+        Hudhud.Ask.Remind::class, Hudhud.Ask.Reorder::class
     )
 
     /**

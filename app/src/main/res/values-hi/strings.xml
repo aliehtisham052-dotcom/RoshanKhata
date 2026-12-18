@@ -4710,6 +4710,22 @@
     <string name="hudhud_exists_open">%1$s का खाता देखें</string>
     <string name="hudhud_offer_more">क्या यह भी बताऊँ: %1$s?</string>
     <string name="hudhud_offer_open">क्या मैं यह खाता दिखाऊँ?</string>
+    <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers -->
+    <string name="hudhud_andaza_pay">अंदाज़ा: %1$s – %2$s के बीच (पक्की तारीख नहीं)</string>
+    <string name="hudhud_andaza_none">तारीख का अंदाज़ा नहीं: इसकी अदायगी की हिस्ट्री कम है, या कोई पक्का तरीका नहीं।</string>
+    <string name="hudhud_t_remind">आज किसे याद दिलाएं</string>
+    <string name="hudhud_remind_none">आज किसी को याद दिलाने की ज़रूरत नहीं।</string>
+    <string name="hudhud_remind_note">फ़ॉलो-अप की तरतीब से: पहले जिनके वादे का दिन आ गया, फिर जो अपनी आदत से लेट हैं। यहाँ से कुछ नहीं भेजा जाता।</string>
+    <string name="hudhud_chip_remind">आज किसे याद दिलाना है?</string>
+    <string name="hudhud_t_reorder">क्या मंगवाना है (अंदाज़ा)</string>
+    <string name="hudhud_chip_reorder">क्या मंगवाना है?</string>
+    <string name="hudhud_reorder_note">अगले 30 दिन का अंदाज़ा: पिछले 30 दिन की बिक्री या कम-स्टॉक सीमा का दुगना, जो ज़्यादा हो, शेल्फ़ का माल घटाकर। यही हिसाब ऑर्डर्स का कम-स्टॉक ऑर्डर लगाता है।</string>
+    <string name="hudhud_reorder_none">अभी कुछ मंगवाने की ज़रूरत नहीं: कोई चीज़ कम-स्टॉक सीमा तक नहीं, या पहले से ऑर्डर में है।</string>
+    <string name="hudhud_t_order_draft">ऑर्डर का ड्राफ़्ट</string>
+    <string name="hudhud_draft_note">यह ड्राफ़्ट अभी सेव नहीं हुआ। बटन दबाने पर ऑर्डर्स में यही ड्राफ़्ट खुलेगा; आप देखकर खुद सेव करेंगे।</string>
+    <string name="hudhud_draft_rest">बाकी चीज़ें अगले ऑर्डर के लिए: %1$d</string>
+    <string name="hudhud_draft_open">ड्राफ़्ट खोलें</string>
+    <string name="hudhud_offer_draft">क्या ऑर्डर का ड्राफ़्ट दिखाऊं?</string>
     <string name="hudhud_can_intro">आपके खाते से मैं यह सब बता सकता हूँ:</string>
     <string name="hudhud_can_dues">किसने आपको देना है, आपने किसको देना है, और किसी का भी बकाया: बस नाम बोलें</string>
     <string name="hudhud_can_sales">बिक्री और मुनाफा: आज, कल, इस हफ्ते, इस महीने या पिछले महीने</string>

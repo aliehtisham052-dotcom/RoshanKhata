@@ -4690,6 +4690,22 @@
     <string name="hudhud_exists_open">%1$s جو کاتو ڏسو</string>
     <string name="hudhud_offer_more">ڇا اهو به ٻڌايان: %1$s؟</string>
     <string name="hudhud_offer_open">ڇا مان هي کاتو ڏيکاريان؟</string>
+    <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
+    <string name="hudhud_andaza_pay">اندازو: %1$s – %2$s جي وچ (پڪي تاريخ نه)</string>
+    <string name="hudhud_andaza_none">تاريخ جو اندازو نه: هن جي ادائگي جو رڪارڊ گهٽ آهي، يا ڪو پڪو طريقو ناهي.</string>
+    <string name="hudhud_t_remind">اڄ ڪنهن کي ياد ڏيارجي</string>
+    <string name="hudhud_remind_none">اڄ ڪنهن کي ياد ڏيارڻ جي ضرورت ناهي.</string>
+    <string name="hudhud_remind_note">فالو اپ جي ترتيب سان: پهريان جن جي واعدي جو ڏينهن اچي ويو، پوءِ جيڪي پنهنجي عادت کان دير ۾ آهن. هتان ڪجهه به نه موڪليو ويندو.</string>
+    <string name="hudhud_chip_remind">اڄ ڪنهن کي ياد ڏيارڻو آهي؟</string>
+    <string name="hudhud_t_reorder">ڇا گهرائڻو آهي (اندازو)</string>
+    <string name="hudhud_chip_reorder">ڇا گهرائڻو آهي؟</string>
+    <string name="hudhud_reorder_note">ايندڙ 30 ڏينهن جو اندازو: پوئين 30 ڏينهن جو وڪرو يا گهٽ اسٽاڪ حد جو ٻيڻو، جيڪو وڌيڪ هجي، شيلف جو مال ڪڍي. اهو ئي حساب آرڊرز جو گهٽ اسٽاڪ آرڊر لڳائي ٿو.</string>
+    <string name="hudhud_reorder_none">هن وقت ڪجهه گهرائڻ جي ضرورت ناهي: ڪا شيءِ گهٽ اسٽاڪ حد تائين ناهي، يا اڳ ۾ ئي آرڊر ۾ آهي.</string>
+    <string name="hudhud_t_order_draft">آرڊر جو ڊرافٽ</string>
+    <string name="hudhud_draft_note">هي ڊرافٽ اڃا محفوظ ناهي ٿيو. بٽڻ دٻائڻ سان آرڊرز ۾ اهو ئي ڊرافٽ کلندو؛ توهان ڏسي پاڻ محفوظ ڪندا.</string>
+    <string name="hudhud_draft_rest">باقي شيون ايندڙ آرڊر لاءِ: %1$d</string>
+    <string name="hudhud_draft_open">ڊرافٽ کوليو</string>
+    <string name="hudhud_offer_draft">ڇا آرڊر جو ڊرافٽ ڏيکاريان؟</string>
     <string name="hudhud_can_intro">توهان جي کاتي مان هي سڀ ٻڌائي سگهان ٿو:</string>
     <string name="hudhud_can_dues">ڪنهن توهان کي ڏيڻو آهي، توهان ڪنهن کي ڏيڻو آهي، ۽ ڪنهن جو به بقايا: رڳو نالو چئو</string>
     <string name="hudhud_can_sales">وڪرو ۽ نفعو: اڄ، ڪالهه، هن هفتي، هن مهيني يا گذريل مهيني</string>
