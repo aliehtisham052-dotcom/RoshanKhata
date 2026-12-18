@@ -27,7 +27,7 @@ class AnswerExistsTest : AnswerFigureBase() {
 
     private suspend fun seed(): Book {
         val dao = book("exists")
-        val adnan = dao.insertParty(party("Adnan Aslam", "0300 1110001"))
+        val adnan = dao.insertParty(party("Adnan Aslam", "0300 7654321"))
         val bilal = dao.insertParty(party("Bilal Ahmad"))
         val raza = dao.insertParty(party("Saleem Raza"))
         val butt = dao.insertParty(party("Saleem Butt"))
