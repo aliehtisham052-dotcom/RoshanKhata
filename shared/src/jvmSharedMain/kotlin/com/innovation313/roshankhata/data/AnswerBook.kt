@@ -243,6 +243,8 @@ object AnswerBook {
             // 7 Dec 2026: an account asked to be deleted is told where (Hudhud deletes nothing, BC-805); the owner's notebook read (BC-807).
             is Hudhud.Ask.Remove -> AnswerFacts.remove(context, ask.ids, parties)
             is Hudhud.Ask.Notebook -> AnswerFacts.notebook(context, ask, parties)
+            // Track A (19 Dec 2026): whether an account of a name exists; the account offered as a tap, never opened by itself.
+            is Hudhud.Ask.Exists -> exists(context, ask, parties)
             Hudhud.Ask.NoHistory -> AnswerQ.noHistory(context)
             is Hudhud.Ask.Look -> look(context, ask.request)
             is Hudhud.Ask.LookDone -> lookDone(context, ask.made)
@@ -1404,6 +1406,49 @@ object AnswerBook {
     }
 
     /**
+     * Whether the book holds an account of a name (master plan v2 track A, 19 Dec 2026): "Kya Adnan Aslam ka khata hai?". One man found:
+     * "Ji, Adnan Aslam ka khata hai." and his account OFFERED as a tap ([AnswerCard.options]; the tap asks his balance, whose card has
+     * its Open button) — nothing opens by itself, no figure is told. Two or more: each a row to tap, no figure. None: "not found", in
+     * the words said, with near names offered as taps (never confirmed as the man asked). A man the asker may not see in the book by
+     * name ([balanceShown]: a supplier, the shop's payable, only with REPORTS) is neither confirmed nor denied: for such an asker the
+     * "not found" line says it looked among the customers, which is what it did.
+     */
+    private fun exists(c: AnswerEnv, ask: Hudhud.Ask.Exists, parties: List<PartyWithBalance>): AnswerCard {
+        val byId = parties.associateBy { it.id }
+        val found = ask.ids.distinct().mapNotNull { byId[it] }.filter(::balanceShown)
+        if (found.size == 1) {
+            val p = found.single()
+            val open = Hudhud.Ask.Parties(listOf(p.id))
+            return AnswerCard(
+                Mood.CALM,
+                lines = listOf(c.getString(W.hudhud_exists_yes, Format.isolate(p.name))),
+                options = listOf(open),
+                optionLabels = mapOf(open to c.getString(W.hudhud_exists_open, Format.isolate(p.name))),
+                ask = ask
+            )
+        }
+        if (found.size > 1) {
+            return AnswerCard(
+                Mood.CALM,
+                lines = listOf(c.getString(W.hudhud_exists_many)),
+                rows = found.map { Row(it.id, it.name, "", null, ask = Hudhud.Ask.Parties(listOf(it.id))) },
+                choice = true,
+                ask = ask
+            )
+        }
+        val none = c.getString(if (AnswerGate.reports()) W.hudhud_exists_none else W.hudhud_exists_none_customer, Format.isolate(ask.said))
+        val near = ask.near.distinct().filter { it !in ask.ids }.mapNotNull { byId[it] }.filter(::balanceShown)
+        val offered = near.map { Hudhud.Ask.Parties(listOf(it.id)) }
+        return AnswerCard(
+            Mood.CALM,
+            lines = listOf(none) + (if (near.isEmpty()) emptyList() else listOf(c.getString(W.hudhud_exists_near))),
+            options = offered,
+            optionLabels = near.associate { Hudhud.Ask.Parties(listOf(it.id)) to it.name },
+            ask = ask
+        )
+    }
+
+    /**
      * Whether one asked man's balance may be told (D46, BC-828): a customer's to everyone who may open the sheet; a supplier's (what the
      * shop owes him, its payable) only with REPORTS, as the supplier picker's rows (BC-814).
      */
@@ -1690,6 +1735,80 @@ object AnswerBook {
         }
     }
 
+    // ------------------------------------------------------------------------------------- restate-first and the one offer (track A)
+
+    /**
+     * The words around the card for [frame]'s restate line and offer (master plan v2 track A), in [c]'s language: what was understood
+     * ([restateText]) and the offer's tail ([offerText]). Null when the frame has neither. Both platforms draw and say exactly these,
+     * the screen in the app's language and the voice in its own ([HudhudReply.shown], [HudhudReply.speech]).
+     */
+    fun extras(c: AnswerEnv, ask: Hudhud.Ask, frame: HudhudReply.Frame): HudhudReply.Extras? {
+        val u = frame.understood
+        val o = frame.offer
+        if (u == null && o == null) return null
+        return HudhudReply.Extras(u?.let { restateText(c, it) }, o?.let { offerText(c, ask, it) })
+    }
+
+    /**
+     * The restate line in words (track A): the template of [u]'s kind with the resolved name and the reading's own chip words
+     * ([chipLabel]); a topic with no chip words, or a man with no name, says nothing (null) — a line is never made up.
+     */
+    fun restateText(c: AnswerEnv, u: HudhudReply.Understood): String? {
+        val name = u.name?.let { Format.isolate(it) }
+        val topic = u.topic?.let { chipLabel(c, it) }?.let(::plain)
+        return when (u.kind) {
+            HudhudReply.Restate.BALANCE, HudhudReply.Restate.EXISTS, HudhudReply.Restate.NAME -> name?.let { c.getString(u.kind.key, it) }
+            HudhudReply.Restate.ABOUT -> when {
+                name == null -> null
+                topic == null -> c.getString(HudhudReply.Restate.NAME.key, name)
+                else -> c.getString(u.kind.key, name, topic)
+            }
+            HudhudReply.Restate.TOPIC -> topic?.let { c.getString(u.kind.key, it) }
+        }
+    }
+
+    /** The offer's tail (track A): an account found is offered to be shown; any other offer by its chip words. */
+    fun offerText(c: AnswerEnv, ask: Hudhud.Ask, offer: Hudhud.Ask): String? =
+        if (ask is Hudhud.Ask.Exists) c.getString(W.hudhud_offer_open)
+        else chipLabel(c, offer)?.let(::plain)?.let { c.getString(W.hudhud_offer_more, it) }
+
+    /** Chip words without the question mark or full stop at their end, to stand inside a sentence. */
+    private fun plain(s: String): String? = s.trim().trimEnd('?', '\u061F', '.', '\u06D4', '।', '!').trim().takeIf { it.isNotEmpty() }
+
+    /**
+     * The ONE next step offered after an answer (track A, "next-step offer"): only where the app has the reader for it, and only what
+     * [next] would offer this asker anyway (its role filter: a figure behind REPORTS is never offered to a cashier). An account found
+     * by an existence question is offered to be shown ([exists]'s own tap). Null: nothing is offered, and "haan" takes nothing.
+     */
+    fun offerFor(c: AnswerEnv, ask: Hudhud.Ask, card: AnswerCard): Hudhud.Ask? {
+        if (ask is Hudhud.Ask.Exists) {
+            return card.options.singleOrNull()?.takeIf { o -> o is Hudhud.Ask.Parties && o.ids.singleOrNull()?.let { it in ask.ids } == true }
+        }
+        val want = offerOf(ask) ?: return null
+        return next(c, ask).firstOrNull { it == want }?.takeIf { chipLabel(c, it) != null }
+    }
+
+    /** The offer table: after this reading, this one (each also among [next]'s chips). */
+    private fun offerOf(ask: Hudhud.Ask): Hudhud.Ask? = when (ask) {
+        is Hudhud.Ask.Parties -> ask.ids.singleOrNull()?.let { Hudhud.Ask.Person(listOf(it), Hudhud.Facet.LAST_PAYMENT) }
+        is Hudhud.Ask.Person -> ask.ids.singleOrNull()?.let { Hudhud.Ask.Parties(listOf(it)) }
+        is Hudhud.Ask.Goods -> ask.ids.singleOrNull()?.let { id ->
+            when (ask.facet) {
+                Hudhud.GoodsFacet.PRICE -> Hudhud.Ask.Goods(listOf(id), Hudhud.GoodsFacet.STOCK)
+                Hudhud.GoodsFacet.STOCK -> Hudhud.Ask.Goods(listOf(id), Hudhud.GoodsFacet.PRICE)
+                else -> null
+            }
+        }
+        is Hudhud.Ask.Figure -> when (ask.kind) {
+            VoiceQuestion.Kind.SALES_TODAY -> Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.YESTERDAY)
+            VoiceQuestion.Kind.SALES_MONTH -> Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.LAST_MONTH)
+            VoiceQuestion.Kind.PROFIT_MONTH -> Hudhud.Ask.Period(Hudhud.Measure.PROFIT, VoiceQuestion.Window.LAST_MONTH)
+            VoiceQuestion.Kind.TO_GET -> Hudhud.Ask.Figure(VoiceQuestion.Kind.WHO_OWES_MOST)
+            else -> null
+        }
+        else -> null
+    }
+
     /**
      * The questions he always knows, as chips (shared 16 Nov 2026, the phone's sheet and the computer's panel): what he can
      * tell first, today's, then the figures only for those who may see them (REPORTS), the Radar's where it is on.
@@ -1748,6 +1867,8 @@ object AnswerBook {
                 listOf(Hudhud.Ask.Parties(listOf(id)), person(id, Hudhud.Facet.LAST_PAYMENT), person(id, Hudhud.Facet.PROMISE))
             } ?: listOf(Hudhud.Ask.Figure(VoiceQuestion.Kind.WHO_OWES_MOST), Hudhud.Ask.Figure(VoiceQuestion.Kind.NOT_PAID))
             is Hudhud.Ask.Moved -> ask.ids.singleOrNull()?.let { id -> listOf(Hudhud.Ask.Parties(listOf(id)), person(id, Hudhud.Facet.LAST_PAYMENT)) }.orEmpty()
+            // An account found by an existence question (track A): the card's own tap shows it; then his number and last payment.
+            is Hudhud.Ask.Exists -> ask.ids.singleOrNull()?.let { id -> listOf(person(id, Hudhud.Facet.PHONE), person(id, Hudhud.Facet.LAST_PAYMENT)) }.orEmpty()
             is Hudhud.Ask.Goods -> ask.ids.singleOrNull()?.let { id ->
                 listOf(Hudhud.GoodsFacet.PRICE, Hudhud.GoodsFacet.STOCK, Hudhud.GoodsFacet.COVER, Hudhud.GoodsFacet.SUPPLIERS, Hudhud.GoodsFacet.BUYERS, Hudhud.GoodsFacet.LAST_IN)
                     .filter { it != ask.facet }.map { Hudhud.Ask.Goods(listOf(id), it) }

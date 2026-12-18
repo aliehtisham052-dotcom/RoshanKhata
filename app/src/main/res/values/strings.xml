@@ -4862,6 +4862,20 @@
     <string name="hudhud_reply_other_way">Anything else you wanted to ask?</string>
     <string name="hudhud_reply_guide">I may not have understood correctly. Choose from below, or ask again in other words.</string>
     <string name="hudhud_reply_detail_open">The full detail is on this screen.</string>
+    <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer -->
+    <string name="hudhud_restate_balance">You\'re asking about the balance of %1$s.</string>
+    <string name="hudhud_restate_about">You\'re asking about %1$s: %2$s.</string>
+    <string name="hudhud_restate_name">You\'re asking about %1$s.</string>
+    <string name="hudhud_restate_topic">You\'re asking: %1$s.</string>
+    <string name="hudhud_restate_exists">You\'re asking whether %1$s has an account.</string>
+    <string name="hudhud_exists_yes">Yes, %1$s has an account.</string>
+    <string name="hudhud_exists_none">No account named %1$s was found.</string>
+    <string name="hudhud_exists_none_customer">No customer account named %1$s was found.</string>
+    <string name="hudhud_exists_many">There is more than one account by this name. Which one?</string>
+    <string name="hudhud_exists_near">Similar names:</string>
+    <string name="hudhud_exists_open">Show the account of %1$s</string>
+    <string name="hudhud_offer_more">Shall I also tell you: %1$s?</string>
+    <string name="hudhud_offer_open">Shall I show this account?</string>
     <string name="hudhud_can_intro">Here\'s what I can tell you from your book:</string>
     <string name="hudhud_can_dues">Who owes you, whom you owe, and anyone\'s balance: just say the name</string>
     <string name="hudhud_can_sales">Sales and profit: today, yesterday, this week, this month or last month</string>

@@ -4648,6 +4648,20 @@
     <string name="hudhud_reply_other_way">Kuch aur poochna tha?</string>
     <string name="hudhud_reply_guide">Shayad main theek nahi samjha. Neeche se chunein, ya alfaaz badal kar poochein.</string>
     <string name="hudhud_reply_detail_open">Poori tafseel is safhe par hai.</string>
+    <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer -->
+    <string name="hudhud_restate_balance">Aap %1$s ke baqaye ka pooch rahe hain.</string>
+    <string name="hudhud_restate_about">Aap %1$s ke baare mein pooch rahe hain: %2$s.</string>
+    <string name="hudhud_restate_name">Aap %1$s ke baare mein pooch rahe hain.</string>
+    <string name="hudhud_restate_topic">Aap ye pooch rahe hain: %1$s.</string>
+    <string name="hudhud_restate_exists">Aap pooch rahe hain ke %1$s ka khata hai ya nahi.</string>
+    <string name="hudhud_exists_yes">Ji, %1$s ka khata hai.</string>
+    <string name="hudhud_exists_none">%1$s naam ka koi khata nahi mila.</string>
+    <string name="hudhud_exists_none_customer">%1$s naam ka koi customer khata nahi mila.</string>
+    <string name="hudhud_exists_many">Is naam ke ek se zyada khate hain. Kaunsa dekhna hai?</string>
+    <string name="hudhud_exists_near">Milte julte naam:</string>
+    <string name="hudhud_exists_open">%1$s ka khata dekhein</string>
+    <string name="hudhud_offer_more">Kya ye bhi bataun: %1$s?</string>
+    <string name="hudhud_offer_open">Kya main ye khata dikhaun?</string>
     <string name="hudhud_can_intro">Aap ke khate se main yeh sab bata sakta hoon:</string>
     <string name="hudhud_can_dues">Kis ne aap ko dena hai, aap ne kis ko dena hai, aur kisi ka bhi baqaya: bas naam bolein</string>
     <string name="hudhud_can_sales">Bikri aur munafa: aaj, kal, is hafte, is mahine ya pichhle mahine</string>

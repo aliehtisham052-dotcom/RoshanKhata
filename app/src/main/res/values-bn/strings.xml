@@ -4696,6 +4696,20 @@
     <string name="hudhud_reply_other_way">আর কিছু জানতে চান?</string>
     <string name="hudhud_reply_guide">হয়তো আমি ঠিক বুঝিনি। নিচ থেকে বেছে নিন, অথবা অন্য কথায় জিজ্ঞাসা করুন।</string>
     <string name="hudhud_reply_detail_open">পূর্ণ বিবরণ এই পাতায় আছে।</string>
+    <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer; not native-verified (D17) -->
+    <string name="hudhud_restate_balance">আপনি %1$s-এর বাকি সম্পর্কে জানতে চাইছেন।</string>
+    <string name="hudhud_restate_about">আপনি %1$s সম্পর্কে জানতে চাইছেন: %2$s।</string>
+    <string name="hudhud_restate_name">আপনি %1$s সম্পর্কে জানতে চাইছেন।</string>
+    <string name="hudhud_restate_topic">আপনি জানতে চাইছেন: %1$s।</string>
+    <string name="hudhud_restate_exists">আপনি জানতে চাইছেন %1$s-এর খাতা আছে কি না।</string>
+    <string name="hudhud_exists_yes">হ্যাঁ, %1$s-এর খাতা আছে।</string>
+    <string name="hudhud_exists_none">%1$s নামে কোনো খাতা পাওয়া যায়নি।</string>
+    <string name="hudhud_exists_none_customer">%1$s নামে কোনো গ্রাহকের খাতা পাওয়া যায়নি।</string>
+    <string name="hudhud_exists_many">এই নামে একাধিক খাতা আছে। কোনটি দেখবেন?</string>
+    <string name="hudhud_exists_near">কাছাকাছি নাম:</string>
+    <string name="hudhud_exists_open">%1$s-এর খাতা দেখুন</string>
+    <string name="hudhud_offer_more">এটাও কি বলব: %1$s?</string>
+    <string name="hudhud_offer_open">খাতাটি কি দেখাব?</string>
     <string name="hudhud_can_intro">আপনার খাতা থেকে আমি এসব বলতে পারি:</string>
     <string name="hudhud_can_dues">কে আপনাকে দেবে, আপনি কাকে দেবেন, আর যে কারও বাকি: শুধু নাম বলুন</string>
     <string name="hudhud_can_sales">বিক্রি আর লাভ: আজ, গতকাল, এই সপ্তাহ, এই মাস বা গত মাস</string>

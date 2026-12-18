@@ -657,6 +657,8 @@ object HudhudDialogue {
         is Hudhud.Ask.Entry -> a.ids
         is Hudhud.Ask.OnDays -> a.ids
         is Hudhud.Ask.Took -> a.ids
+        // Asked whether his account exists (track A): "uska balance?" next is his; with two of that name, neither is assumed.
+        is Hudhud.Ask.Exists -> a.ids.takeIf { it.size == 1 }
         is Hudhud.Ask.Guessed -> peopleOf(a.ask)
         is Hudhud.Ask.Now -> peopleOf(a.ask)
         else -> null

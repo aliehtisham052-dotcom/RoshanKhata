@@ -80,7 +80,15 @@ object HudhudReply {
         val chipsFirst: List<Hudhud.Ask> = emptyList(),
         val otherWay: Boolean = false,
         val why: Hudhud.Ask.Why? = null,
-        val replaces: Boolean = false
+        val replaces: Boolean = false,
+        /** What was understood, said first (track A, restate-first): drawn before the card, never inside it ([understood]). */
+        val understood: Understood? = null,
+        /**
+         * The one next step offered after the answer (track A): a question the app answers by its own reader ([AnswerBook.offerFor]),
+         * shown first among the chips with a short tail asking whether to give it; "haan" takes it only while it is the one offer
+         * pending ([after]).
+         */
+        val offer: Hudhud.Ask? = null
     )
 
     /** Today's answer, nothing added: every clamp's plan. */
@@ -188,6 +196,71 @@ object HudhudReply {
 
     private fun taken(a: Hudhud.Ask): Hudhud.Ask = (a as? Hudhud.Ask.Guessed)?.ask ?: a
 
+    // ----------------------------------------------------------------------------------------------- restate-first (track A)
+
+    /**
+     * The restate templates (master plan v2 track A, 19 Dec 2026: "Aap Adnan ke baqaye ka pooch rahe hain."), one word key each, keyed
+     * by the kind of reading the engine already makes — no new meaning, no sense, no bank. [BALANCE]: one man's balance ([Hudhud.Ask.Parties]);
+     * [ABOUT]: one man's or one product's fact with the fact's own chip words ([Hudhud.Ask.Person], [Hudhud.Ask.Goods]…); [NAME]: the same
+     * when the fact has no chip words; [TOPIC]: a figure or a page of the book by its chip words ([Hudhud.Ask.Figure], [Hudhud.Ask.Period]…);
+     * [EXISTS]: whether his account exists ([Hudhud.Ask.Exists]).
+     */
+    enum class Restate(val key: String) {
+        BALANCE(W.hudhud_restate_balance), ABOUT(W.hudhud_restate_about), NAME(W.hudhud_restate_name),
+        TOPIC(W.hudhud_restate_topic), EXISTS(W.hudhud_restate_exists)
+    }
+
+    /**
+     * What was understood, to be said first: the template ([kind]), the RESOLVED display name ([name], as the book writes it — never
+     * the words as heard) and the reading whose chip words name what was asked ([topic], put in words by each platform in its own
+     * language: [AnswerBook.restateText]).
+     */
+    data class Understood(val kind: Restate, val name: String? = null, val topic: Hudhud.Ask? = null)
+
+    /**
+     * The restate line for [ask] answered with [card] ([outcome]), or null when the meaning is not safe to assert: a guess (its card
+     * already says "Samjha: …"), a choice of men or meanings, a question asked back, a refusal, a draft, an error, small talk, a matter
+     * of faith — and any reading of a man or a product the book does not name outright as ONE ([person], [goods]: the display name of
+     * an id, null when the book has none). Pure: no book, no words; the registry is the [Restate] table and [TOPICS].
+     */
+    fun understood(
+        ask: Hudhud.Ask, card: AnswerCard, outcome: HudhudCoordinator.Outcome,
+        person: (Long) -> String?, goods: (Long) -> String?
+    ): Understood? {
+        if (outcome != HudhudCoordinator.Outcome.ACCEPT && outcome != HudhudCoordinator.Outcome.NO_DATA) return null
+        if (clamped(ask, card, outcome) || card.choice || card.tookAs != null) return null
+        fun one(ids: List<Long>, of: (Long) -> String?): String? = ids.distinct().singleOrNull()?.let(of)?.trim()?.takeIf { it.isNotEmpty() }
+        return when (ask) {
+            is Hudhud.Ask.Now -> understood(ask.ask, card, outcome, person, goods)
+            is Hudhud.Ask.Exists -> one(ask.ids, person)?.let { Understood(Restate.EXISTS, it) }
+            is Hudhud.Ask.Parties -> one(ask.ids, person)?.let { Understood(Restate.BALANCE, it) }
+            is Hudhud.Ask.Person -> one(ask.ids, person)?.let { Understood(Restate.ABOUT, it, ask) }
+            is Hudhud.Ask.WhenPays -> if (ask.ids.isEmpty()) Understood(Restate.TOPIC, topic = ask)
+                else one(ask.ids, person)?.let { Understood(Restate.ABOUT, it, ask) }
+            is Hudhud.Ask.Moved -> one(ask.ids, person)?.let { Understood(Restate.NAME, it) }
+            is Hudhud.Ask.Goods -> one(ask.ids, goods)?.let { Understood(Restate.ABOUT, it, ask) }
+            else -> if (TOPICS.any { it.isInstance(ask) }) Understood(Restate.TOPIC, topic = ask) else null
+        }
+    }
+
+    /**
+     * The readings of the book said as a topic ("Aap ye pooch rahe hain: Aaj ki sale."): a figure, a span's sale or profit, a count, a
+     * page's standing, the money in, the cashbook, returns, deliveries, the day's dealings, the drawer, the backup, the day's summary,
+     * the trend. Each is put in words by its own chip words; with none, no line.
+     */
+    val TOPICS: List<kotlin.reflect.KClass<out Hudhud.Ask>> = listOf(
+        Hudhud.Ask.Figure::class, Hudhud.Ask.Period::class, Hudhud.Ask.Count::class, Hudhud.Ask.Status::class,
+        Hudhud.Ask.Collected::class, Hudhud.Ask.Cashbook::class, Hudhud.Ask.Returns::class, Hudhud.Ask.Deliveries::class,
+        Hudhud.Ask.Activity::class, Hudhud.Ask.Drawer::class, Hudhud.Ask.BackupStatus::class, Hudhud.Ask.Today::class,
+        Hudhud.Ask.Trend::class, Hudhud.Ask.TopGoods::class
+    )
+
+    /**
+     * The words a screen adds around the card for [Frame.understood] and [Frame.offer], in one language: the restate line ([restate])
+     * and the offer's tail ([offer]). Made by [AnswerBook.extras] (the chip words are the book's); null words, no line.
+     */
+    data class Extras(val restate: String? = null, val offer: String? = null)
+
     // --------------------------------------------------------------------------------------------------------------- frame
 
     /**
@@ -201,7 +274,29 @@ object HudhudReply {
      */
     fun frame(
         sig: Signals, ask: Hudhud.Ask, card: AnswerCard, outcome: HudhudCoordinator.Outcome, callMe: String?, reports: Boolean,
-        before: List<Hudhud.Ask> = emptyList()
+        before: List<Hudhud.Ask> = emptyList(),
+        /** What was understood ([understood]); null: no restate line. */
+        understood: Understood? = null,
+        /** The one next step the app can answer ([AnswerBook.offerFor]); null: none. */
+        offer: Hudhud.Ask? = null
+    ): Frame = framed(sig, ask, card, outcome, callMe, reports, before).let { f ->
+        // Restate-first and the one offer (track A) ride on the plans that answer: never on a clamp (PLAIN returned early has no
+        // extras), the guide, or a repeat ("Wohi jawab:" says the same thing). The offer only after an ACCEPT, and not when the
+        // owner is in a hurry or annoyed.
+        if (f.replaces || clamped(ask, card, outcome)) return@let f
+        val say = understood.takeIf { f.plan != Plan.SAME_AGAIN && f.plan != Plan.GUIDE }
+        val next = offer.takeIf {
+            outcome == HudhudCoordinator.Outcome.ACCEPT && f.plan in OFFER_PLANS && HudhudDialogue.safe(it ?: Hudhud.Ask.Unknown)
+        }
+        if (say == null && next == null) f else f.copy(understood = say, offer = next)
+    }
+
+    /** The plans an offer may follow: an answer given in full, never in a hurry, annoyed, a repeat or the guide. */
+    private val OFFER_PLANS = setOf(Plan.PLAIN, Plan.WARM, Plan.LIGHT, Plan.DETAIL)
+
+    private fun framed(
+        sig: Signals, ask: Hudhud.Ask, card: AnswerCard, outcome: HudhudCoordinator.Outcome, callMe: String?, reports: Boolean,
+        before: List<Hudhud.Ask>
     ): Frame {
         // BC-1170: "say it again" after a miss is no repeat of the miss. The card it would show is the miss itself, so this is
         // decided before the card's clamps.
@@ -315,7 +410,7 @@ object HudhudReply {
      * own options ([AnswerCard.options]), only what follows them.
      */
     fun chips(frame: Frame, chips: List<Hudhud.Ask>, options: List<Hudhud.Ask> = emptyList()): List<Hudhud.Ask> {
-        val all = (listOfNotNull(frame.why) + frame.chipsFirst + chips).distinct()
+        val all = (listOfNotNull(frame.why, frame.offer) + frame.chipsFirst + chips).distinct()
         val max = frame.chipsMax ?: return all
         return all.take(maxOf(max, options.distinct().size))
     }
@@ -339,9 +434,13 @@ object HudhudReply {
     fun text(line: Line, say: (String, String?) -> String): String = say(line.key, line.arg)
 
     /** What the screen draws for [card] under [frame] ([say]: the app's language). */
-    fun shown(frame: Frame, card: AnswerCard, say: (String, String?) -> String): Shown {
+    fun shown(frame: Frame, card: AnswerCard, say: (String, String?) -> String, extras: Extras? = null): Shown {
         if (frame.replaces) return Shown(guideCard { say(it, null) }, null, null)
-        return Shown(card, frame.lead?.let { text(it, say) }, frame.tails.takeIf { it.isNotEmpty() }?.joinToString(" ") { text(it, say) })
+        // The plan's lead, then what was understood (restate-first); the plan's tails, then the offer.
+        val lead = listOfNotNull(frame.lead?.let { text(it, say) }, extras?.restate.takeIf { frame.understood != null })
+        val tail = frame.tails.map { text(it, say) } + listOfNotNull(extras?.offer.takeIf { frame.offer != null })
+        return Shown(card, lead.filter { it.isNotBlank() }.joinToString(" ").ifEmpty { null },
+            tail.filter { it.isNotBlank() }.joinToString(" ").ifEmpty { null })
     }
 
     /**
@@ -349,15 +448,29 @@ object HudhudReply {
      * each in the voice's language ([say]). Nothing when the card itself says nothing (a quiet card, every amount hidden): a lead
      * alone is never said over a silence, except GUIDE's, which is all it says.
      */
-    fun speech(frame: Frame, cardSpeech: String?, say: (String, String?) -> String): String? {
+    fun speech(frame: Frame, cardSpeech: String?, say: (String, String?) -> String, extras: Extras? = null): String? {
         val own = cardSpeech?.takeIf { it.isNotBlank() }
         if (own == null && frame.speak != Speak.LEAD_ONLY) return null
-        return (listOfNotNull(frame.lead?.let { text(it, say) }, own) + frame.tails.map { text(it, say) })
-            .joinToString(" ").takeIf { it.isNotBlank() }
+        // What was understood is said before the card when the card is said in full or by its first line; the offer only after
+        // the whole card (a hurried or cut answer offers nothing aloud).
+        val restate = extras?.restate?.takeIf { frame.understood != null && (frame.speak == Speak.FULL || frame.speak == Speak.FIRST) }
+        val offer = extras?.offer?.takeIf { frame.offer != null && frame.speak == Speak.FULL }
+        return (listOfNotNull(frame.lead?.let { text(it, say) }, restate, own) + frame.tails.map { text(it, say) } + listOfNotNull(offer))
+            .filter { it.isNotBlank() }.joinToString(" ").takeIf { it.isNotBlank() }
     }
 
     /** The talk after the turn: [HudhudDialogue.after] (a correction counted as a miss) and LIGHT given, once per talk. */
     fun after(s: HudhudDialogue.State, asked: Hudhud.Ask, reverent: Boolean, now: Long, sig: Signals, frame: Frame): HudhudDialogue.State =
         HudhudDialogue.after(s, asked, reverent, now, corrected = sig.correction)
             .let { if (frame.plan == Plan.LIGHT) it.copy(laughed = true) else it }
+            .let { offered(it, frame.offer) }
+
+    /**
+     * The one offer made pending (track A): "haan" next takes exactly it, "nahi" drops it ([HudhudDialogue.read]'s own yes and no of a
+     * choice of one). Only when the answer asked nothing back itself (a question back stays the one pending) and the offer only reads.
+     */
+    internal fun offered(s: HudhudDialogue.State, offer: Hudhud.Ask?): HudhudDialogue.State {
+        if (offer == null || s.pending != null || !HudhudDialogue.safe(offer)) return s
+        return s.copy(pending = Hudhud.Ask.DidYouMean(listOf(offer)))
+    }
 }

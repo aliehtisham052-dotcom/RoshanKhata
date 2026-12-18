@@ -143,6 +143,8 @@ object HudhudCoordinator {
             is Hudhud.Ask.Remove -> Verdict(Outcome.REFUSE, "write_refused")
             // The owner's notebook searched (BC-807): read only.
             is Hudhud.Ask.Notebook -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
+            // Whether an account exists (track A): yes, no, or a choice of the men of that name, each a tap; nothing opened by itself.
+            is Hudhud.Ask.Exists -> byCard(card, w) { Verdict(Outcome.ACCEPT, if (ask.ids.size > 1) "exists_choice" else "exists") }
             // More credit with nobody named (Marhala 10): he asks whose, as for any fact of somebody's.
             is Hudhud.Ask.Advise -> if (ask.of == Hudhud.AdviseOf.MORE_CREDIT && ask.ids.isEmpty()) Verdict(Outcome.CLARIFY, "whose")
                 else byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }

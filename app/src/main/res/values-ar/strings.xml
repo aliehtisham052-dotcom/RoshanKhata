@@ -4945,6 +4945,20 @@
     <string name="hudhud_reply_other_way">هل تريد أن تسأل عن شيء آخر؟</string>
     <string name="hudhud_reply_guide">ربما لم أفهم كلامك جيدًا. اختر من الأسفل، أو أعد السؤال بكلمات أخرى.</string>
     <string name="hudhud_reply_detail_open">التفاصيل الكاملة على هذه الصفحة.</string>
+    <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer; not native-verified (D17) -->
+    <string name="hudhud_restate_balance">تسأل عن رصيد %1$s.</string>
+    <string name="hudhud_restate_about">تسأل عن %1$s: %2$s.</string>
+    <string name="hudhud_restate_name">تسأل عن %1$s.</string>
+    <string name="hudhud_restate_topic">تسأل عن: %1$s.</string>
+    <string name="hudhud_restate_exists">تسأل هل يوجد حساب باسم %1$s.</string>
+    <string name="hudhud_exists_yes">نعم، يوجد حساب باسم %1$s.</string>
+    <string name="hudhud_exists_none">لم يُعثر على حساب باسم %1$s.</string>
+    <string name="hudhud_exists_none_customer">لم يُعثر على حساب عميل باسم %1$s.</string>
+    <string name="hudhud_exists_many">يوجد أكثر من حساب بهذا الاسم. أيّها تريد؟</string>
+    <string name="hudhud_exists_near">أسماء مشابهة:</string>
+    <string name="hudhud_exists_open">عرض حساب %1$s</string>
+    <string name="hudhud_offer_more">هل أخبرك أيضًا: %1$s؟</string>
+    <string name="hudhud_offer_open">هل أعرض هذا الحساب؟</string>
     <string name="hudhud_can_intro">هذا ما أستطيع أن أخبرك به من دفترك:</string>
     <string name="hudhud_can_dues">من عليه لك، ولمن عليك، ورصيد أي شخص: قل الاسم فقط</string>
     <string name="hudhud_can_sales">المبيعات والربح: اليوم، أمس، هذا الأسبوع، هذا الشهر أو الشهر الماضي</string>

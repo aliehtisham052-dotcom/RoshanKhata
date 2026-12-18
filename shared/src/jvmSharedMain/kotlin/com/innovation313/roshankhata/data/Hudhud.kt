@@ -400,6 +400,14 @@ object Hudhud {
          */
         data class Notebook(val words: List<String>, val ids: List<Long> = emptyList()) : Ask()
 
+        /**
+         * Whether the book holds an account of a name (master plan v2 track A, 19 Dec 2026, [HudhudExists]): "Kya Adnan Aslam ka khata
+         * hai?", "X ka account hai?". Answered yes or no; the account is offered as a tap, never opened by itself. [ids]: the people the
+         * name named outright (none: not found; two or more: each a tap); [said]: the name's words as said, for "not found"; [near]:
+         * near names when none was found, offered as taps and never confirmed as the man asked.
+         */
+        data class Exists(val ids: List<Long>, val said: String, val near: List<Long> = emptyList()) : Ask()
+
         data class Advise(val of: AdviseOf, val ids: List<Long> = emptyList()) : Ask() {
             override fun toString(): String = if (ids.isEmpty()) "Advise(of=$of)" else "Advise(of=$of, ids=$ids)"
         }
@@ -719,7 +727,11 @@ object Hudhud {
         // is "gave Kamran 500" and "shukriya, aaj ka kharcha" today's expenses. The reply plan still reads them in the sentence as said.
         val quiet = HudhudQuiet.core(VoiceEntry.withoutApology(heard), names + goods + staff)
         val (ask, kd) = gatedCore(meaningHead(quiet.text, names + goods + staff), names, topics, language, goods, before, staff)
-        return detailed(quiet, ask) to kd
+        val read = detailed(quiet, ask)
+        // "Kya Adnan ka khata hai?" (track A, 19 Dec 2026): asked whether the account exists, never his balance opened by itself.
+        // Only for a kind that may read the book; the readers' own reading is kept for every other sentence.
+        val exists = if (kd.data) HudhudExists.of(quiet.text, read, names, language) else null
+        return (exists ?: read) to kd
     }
 
     /**
@@ -6776,6 +6788,8 @@ object Hudhud {
         is Ask.Took, Ask.NoHistory, is Ask.Trend, is Ask.Advise, is Ask.Knowledge -> null
         // 7 Dec 2026: the rules' own readings (BC-805, BC-807), no meaning in the bank.
         is Ask.Remove, is Ask.Notebook -> null
+        // Track A (19 Dec 2026): the rule's own reading (HudhudExists), no meaning in the bank.
+        is Ask.Exists -> null
     }
 
     /**

@@ -4676,6 +4676,20 @@
     <string name="hudhud_reply_other_way">ڪجهه ٻيو پڇڻو هو؟</string>
     <string name="hudhud_reply_guide">شايد مون چڱيءَ طرح نه سمجهيو. هيٺ مان چونڊيو، يا لفظ بدلائي پڇو.</string>
     <string name="hudhud_reply_detail_open">پوري تفصيل هن صفحي تي آهي.</string>
+    <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer; not native-verified (D17) -->
+    <string name="hudhud_restate_balance">توهان %1$s جي بقايا بابت پڇي رهيا آهيو.</string>
+    <string name="hudhud_restate_about">توهان %1$s بابت پڇي رهيا آهيو: %2$s.</string>
+    <string name="hudhud_restate_name">توهان %1$s بابت پڇي رهيا آهيو.</string>
+    <string name="hudhud_restate_topic">توهان هي پڇي رهيا آهيو: %1$s.</string>
+    <string name="hudhud_restate_exists">توهان پڇي رهيا آهيو ته %1$s جو کاتو آهي يا نه.</string>
+    <string name="hudhud_exists_yes">جي، %1$s جو کاتو آهي.</string>
+    <string name="hudhud_exists_none">%1$s نالي جو ڪو کاتو نه مليو.</string>
+    <string name="hudhud_exists_none_customer">%1$s نالي جو ڪو گراهڪ کاتو نه مليو.</string>
+    <string name="hudhud_exists_many">هن نالي جا هڪ کان وڌيڪ کاتا آهن. ڪهڙو ڏسڻو آهي؟</string>
+    <string name="hudhud_exists_near">ملندڙ جلندڙ نالا:</string>
+    <string name="hudhud_exists_open">%1$s جو کاتو ڏسو</string>
+    <string name="hudhud_offer_more">ڇا اهو به ٻڌايان: %1$s؟</string>
+    <string name="hudhud_offer_open">ڇا مان هي کاتو ڏيکاريان؟</string>
     <string name="hudhud_can_intro">توهان جي کاتي مان هي سڀ ٻڌائي سگهان ٿو:</string>
     <string name="hudhud_can_dues">ڪنهن توهان کي ڏيڻو آهي، توهان ڪنهن کي ڏيڻو آهي، ۽ ڪنهن جو به بقايا: رڳو نالو چئو</string>
     <string name="hudhud_can_sales">وڪرو ۽ نفعو: اڄ، ڪالهه، هن هفتي، هن مهيني يا گذريل مهيني</string>
