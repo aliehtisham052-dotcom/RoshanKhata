@@ -76,7 +76,7 @@ def device_lines(result, g):
     out.append(("peak RAM", "not measured" if ram is None else f"{ram / 1e9:.2f} GB", f"<= {d['peak_ram_gb_max']:g} GB (phone target)",
                 "-" if ram is None else ("ok" if ram / 1e9 <= d["peak_ram_gb_max"] else "OVER")))
     size = result.get("model_size_bytes")
-    out.append(("model file (optional download)", "not measured" if size is None else f"{size / 1e6:.0f} MB", f"<= {d['model_size_cap_mb']:g} MB",
+    out.append(("model file (optional download)", "not measured" if size is None else f"{size / 1e6:.1f} MB", f"<= {d['model_size_cap_mb']:g} MB",
                 "-" if size is None else ("ok" if size / 1e6 <= d["model_size_cap_mb"] else "OVER CAP")))
     return out
 

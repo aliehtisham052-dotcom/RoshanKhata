@@ -111,6 +111,9 @@ class FakeBackend:
     def __init__(self, break_every=0):
         self.n, self.break_every = 0, break_every
 
+    def close(self):
+        pass
+
     def complete(self, prompt):
         self.n += 1
         sentence = prompt.rsplit("<|im_start|>user\n", 1)[1].split("<|im_end|>", 1)[0]

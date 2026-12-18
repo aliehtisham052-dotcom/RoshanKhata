@@ -221,8 +221,11 @@ def decide(probs, labels, thr, action_active):
     Returns (meaning, action, side, confidence). Pure function: the same input always gives the same output."""
     names = list(labels) + [NONE_CLASS]
     pm = probs["meaning"]
-    order = sorted(range(len(pm)), key=lambda i: -pm[i])
-    i1, i2 = order[0], order[1]
+    top = probs.get("_top")                       # the two best classes, worked out once per sentence (calibration calls this thousands of times)
+    if top is None:
+        order = sorted(range(len(pm)), key=lambda i: -pm[i])
+        top = probs["_top"] = (order[0], order[1])
+    i1, i2 = top
     p1, margin, name = pm[i1], pm[i1] - pm[i2], names[i1]
     pa = probs["action"]
     pd, pp = probs["direction"], probs["polarity"]

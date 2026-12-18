@@ -190,7 +190,7 @@ def train(cfg, cases, yes=False):
             opt.step()
             sched.step()
             opt.zero_grad()
-            tot += float(loss)
+            tot += float(loss.detach())
             nb += 1
         acc = _val_accuracy(net, tok, val, names, ecfg) if val else None
         print(f"  epoch {ep + 1}/{ecfg['epochs']}: loss {tot / max(nb, 1):.4f}, validation meaning accuracy {acc if acc is None else round(acc, 4)} ({time.time() - t0:.0f} s)", flush=True)
