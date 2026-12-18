@@ -1,0 +1,7 @@
+# Contender 2, route A (in-process): llama-cpp-python. On Windows PyPI holds only the source (needs a C++ compiler), so setup.bat asks pip for
+# a ready-made wheel only (--only-binary) from the project's own wheel index (its address is in README, not verified here).
+# If this install fails, nothing is lost: use route B (the official llama-server binary: download_models.py llama-cpp) and
+# set "backend": "llama_server" in config.local.json.
+--only-binary=:all:
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama-cpp-python>=0.3.9

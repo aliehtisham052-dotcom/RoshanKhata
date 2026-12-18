@@ -1,0 +1,5 @@
+# Contender 3 (the small encoder). The scorer, the gate, the baseline adapter and the unit tests need NOTHING (Python standard library).
+# Windows: the PyPI torch wheel is the CPU build. Use Python 3.11, 3.12 or 3.13.
+numpy
+torch>=2.2
+transformers>=4.40

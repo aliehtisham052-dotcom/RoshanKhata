@@ -1,0 +1,23 @@
+# Invented sentences for the few-shot prompt of contender 2. NOT taken from the bank, the exam, the dev pairs or any real shop (checked by leakcheck at every run).
+# Every name and amount is made up. Keep this list short; a new line must pass: python3 -I ../v2_exam/leakcheck.py prompt_examples.tsv
+text	meaning	slots	side	action
+Zubair ne 800 diye	entry_got	party:Zubair;amount:800	IN	ANSWER
+Zubair ko 800 diye	entry_gave	party:Zubair;amount:800	OUT	ANSWER
+mujhe Sadia se 2000 lene hain	party_balance	party:Sadia;amount:2000	IN	ANSWER
+mujhe Rukhsana ko 1500 dene hain	party_balance	party:Rukhsana;amount:1500	OUT	ANSWER
+Sadia ka hisaab kitna banta hai	party_balance	party:Sadia	NONE	ANSWER
+Munir sahab ka mobile number batao	party_phone	party:Munir sahab	NONE	ANSWER
+aaj dukaan ne kitna becha	sales_today	-	NONE	ANSWER
+pichhle maheene mein kitna munafa raha	profit	-	NONE	ANSWER
+kaun sa maal khatam hone wala hai	low_stock	-	NONE	ANSWER
+Urea ka bhao kya chal raha hai	goods_price	item:Urea	NONE	ANSWER
+Waheed ka 900	-	party:Waheed;amount:900	NONE	CLARIFY
+Nargis ne 300 nahi diye	-	party:Nargis;amount:300	NONE	CLARIFY
+kal mausam kaisa rahega	-	-	NONE	UNSUPPORTED
+mujhe biryani banana sikhao	-	-	NONE	UNSUPPORTED
+سلیم نے 500 دیے	entry_got	party:سلیم;amount:500	IN	ANSWER
+सलीम को 500 दिए	entry_gave	party:सलीम;amount:500	OUT	ANSWER
+how much does Fiaz owe me	party_balance	party:Fiaz	NONE	ANSWER
+book ka backup kab liya gaya tha	backup_status	-	NONE	ANSWER
+total kitne grahak darj hain	count_customers	-	NONE	ANSWER
+Salaam alaikum	salaam	-	NONE	ANSWER
