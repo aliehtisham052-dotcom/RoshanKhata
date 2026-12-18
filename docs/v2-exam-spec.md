@@ -123,9 +123,9 @@ must grow to 200 or more cases (0 of 200 bounds it at 1.5%) before any release. 
 
 ## 8. For the owner: how to write the sentences (in simple Roman Urdu)
 
-Ye hissa un doston ke liye hai jo sentences likhenge. Aap (owner) ye sheet unhein dein. Claude ya koi AI ye sentences nahi likhega.
+Ye hissa un doston ke liye hai jo sentences likhenge (is hisse mein app ya assistant ka naam nahi hai). Aap (owner) ye sheet unhein dein. Claude ya koi AI ye sentences nahi likhega.
 
-1. Sirf apni zubaan mein likhein, jaise dukaan par bolte hain. Koi sentence kisi se copy na karein aur Hudhud (app) se pooch kar na likhein.
+1. Sirf apni zubaan mein likhein, jaise dukaan par bolte hain. Koi sentence kisi se copy na karein aur app se pooch kar na likhein.
 2. Naam sirf banaye hue (jaise Kamran, Hina) aur raqam chhoti (jaise 500, 2000). Kisi asli customer ka naam, phone number ya asli hisaab bilkul na likhein.
 3. Har situation ke liye 3 se 5 alag tareeqe likhein. Misaal: situation "Kamran ka balance poochna". Tareeqe: "Kamran ka hisaab batao", "Kamran ke kitne paise baqaya hain", "mujhe Kamran se kitne lene hain".
 4. Kuch sentences Roman Urdu mein, kuch Urdu likhai mein, kuch Hindi (Devanagari) mein, aur kuch English lafzon ke saath (code-mix) likhein.
