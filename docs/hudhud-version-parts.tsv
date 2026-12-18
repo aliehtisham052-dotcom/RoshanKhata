@@ -107,3 +107,6 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 # 19 Dec 2026 (master plan v2, track A): HudhudExists.kt reads 'does X have an account?' as its own kind of question (parser) and confirms a supplier only to a role that may see reports (guards).
 parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudExists.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudExists.kt
+# 19 Dec 2026 (master plan v2, track E): HudhudAhead.kt reads 'whom to remind', 'what to order' and 'how was the month' as their own kinds (parser) and only for a data kind, so a name, product or figure leaves the old reading (guards).
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAhead.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAhead.kt
