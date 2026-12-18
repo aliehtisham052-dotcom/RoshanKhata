@@ -1,0 +1,18 @@
+dimension	value	split	rows	rule
+construction	g05 (code-mixed pay (give))	REGRESSION_ONLY	2	whole construction held out: no DEV_ONLY row uses it
+construction	r09 (code-mixed pay (receive))	REGRESSION_ONLY	2	whole construction held out: no DEV_ONLY row uses it
+construction	p12 (code-mixed pay (obligation))	REGRESSION_ONLY	2	whole construction held out: no DEV_ONLY row uses it
+construction	r07 (collection framing: wasool hua)	REGRESSION_ONLY	2	whole construction held out: no DEV_ONLY row uses it
+construction	t05 (collection framing: wasooli karni hai)	REGRESSION_ONLY	2	whole construction held out: no DEV_ONLY row uses it
+construction	g13 (amount-first word order (give))	REGRESSION_ONLY	2	whole construction held out: no DEV_ONLY row uses it
+construction	r17 (amount-first word order (receive))	REGRESSION_ONLY	2	whole construction held out: no DEV_ONLY row uses it
+construction	p13 (amount-first word order (pay))	REGRESSION_ONLY	2	whole construction held out: no DEV_ONLY row uses it
+construction	t10 (noun obligation: baqaya)	REGRESSION_ONLY	3	whole construction held out: no DEV_ONLY row uses it
+construction	p11 (noun obligation: mujh par baqaya)	REGRESSION_ONLY	3	whole construction held out: no DEV_ONLY row uses it
+composition	NEG + QUESTION	REGRESSION_ONLY	5	negation and question each appear alone in DEV_ONLY, never together
+script	Devanagari	REGRESSION_ONLY	36	whole script held out; Roman and Urdu script are DEV_ONLY unless a rule above applies
+propagation	mates of a held-out pair or of a noisy copy	REGRESSION_ONLY	2	a pair, and a noisy copy, always stay on the same side as the row they belong to
+total	DEV_ONLY	DEV_ONLY	238	for tuning thresholds and reading errors (never for training, never sealed)
+total	REGRESSION_ONLY	REGRESSION_ONLY	60	frozen: read after a candidate is fixed, never used to tune
+share	negation or ambiguity rows	all	88	29.5 percent of 298
+share	rows in a minimal or paraphrase pair	all	56	18.8 percent of 298
