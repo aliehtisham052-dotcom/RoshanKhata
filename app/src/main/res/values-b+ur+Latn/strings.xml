@@ -4662,6 +4662,22 @@
     <string name="hudhud_exists_open">%1$s ka khata dekhein</string>
     <string name="hudhud_offer_more">Kya ye bhi bataun: %1$s?</string>
     <string name="hudhud_offer_open">Kya main ye khata dikhaun?</string>
+    <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers -->
+    <string name="hudhud_andaza_pay">Andaza: %1$s – %2$s ke darmiyan (pakki tareekh nahi)</string>
+    <string name="hudhud_andaza_none">Tareekh ka andaza nahi: is ki adaigi ki history kam hai, ya koi pakka tareeqa nahi.</string>
+    <string name="hudhud_t_remind">Aaj kis ko yaad dilayen</string>
+    <string name="hudhud_remind_none">Aaj kisi ko yaad dilane ki zaroorat nahi.</string>
+    <string name="hudhud_remind_note">Follow-up ki tarteeb se: pehle jin ke wade ka din aa gaya, phir jo apni aadat se late hain. Yahan se kuch nahi bheja jata.</string>
+    <string name="hudhud_chip_remind">Aaj kis ko yaad dilana hai?</string>
+    <string name="hudhud_t_reorder">Kya mangwana hai (andaza)</string>
+    <string name="hudhud_chip_reorder">Kya mangwana hai?</string>
+    <string name="hudhud_reorder_note">Andaza agle 30 din ka: pichle 30 din ki bikri ya kam-stock hadd ka dugna, jo zyada ho, shelf ka maal nikal kar. Yahi hisaab Orders ka kam-stock order lagata hai.</string>
+    <string name="hudhud_reorder_none">Abhi kuch mangwane ki zaroorat nahi: koi cheez kam-stock hadd tak nahi, ya pehle se order mein hai.</string>
+    <string name="hudhud_t_order_draft">Order ka draft</string>
+    <string name="hudhud_draft_note">Ye draft abhi save nahi hua. Button dabane par Orders mein yahi draft khulega; aap dekh kar khud save karenge.</string>
+    <string name="hudhud_draft_rest">Baqi cheezein agle order ke liye: %1$d</string>
+    <string name="hudhud_draft_open">Draft kholein</string>
+    <string name="hudhud_offer_draft">Kya order ka draft dikhaun?</string>
     <string name="hudhud_can_intro">Aap ke khate se main yeh sab bata sakta hoon:</string>
     <string name="hudhud_can_dues">Kis ne aap ko dena hai, aap ne kis ko dena hai, aur kisi ka bhi baqaya: bas naam bolein</string>
     <string name="hudhud_can_sales">Bikri aur munafa: aaj, kal, is hafte, is mahine ya pichhle mahine</string>

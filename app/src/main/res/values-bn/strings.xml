@@ -4710,6 +4710,22 @@
     <string name="hudhud_exists_open">%1$s-এর খাতা দেখুন</string>
     <string name="hudhud_offer_more">এটাও কি বলব: %1$s?</string>
     <string name="hudhud_offer_open">খাতাটি কি দেখাব?</string>
+    <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
+    <string name="hudhud_andaza_pay">আনুমানিক: %1$s – %2$s (নিশ্চিত তারিখ নয়)</string>
+    <string name="hudhud_andaza_none">তারিখের আনুমানিক হিসাব নেই: তার পরিশোধের ইতিহাস কম, বা কোনো নিয়মিত ধরন নেই।</string>
+    <string name="hudhud_t_remind">আজ কাকে মনে করাবেন</string>
+    <string name="hudhud_remind_none">আজ কাউকে মনে করানোর দরকার নেই।</string>
+    <string name="hudhud_remind_note">ফলো-আপের ক্রমে: আগে যাদের প্রতিশ্রুতির দিন এসে গেছে, তারপর যারা নিজের অভ্যাসের চেয়ে দেরিতে। এখান থেকে কিছু পাঠানো হয় না।</string>
+    <string name="hudhud_chip_remind">আজ কাকে মনে করাব?</string>
+    <string name="hudhud_t_reorder">কী অর্ডার করতে হবে (আনুমানিক)</string>
+    <string name="hudhud_chip_reorder">কী অর্ডার করব?</string>
+    <string name="hudhud_reorder_note">আগামী 30 দিনের আনুমানিক হিসাব: গত 30 দিনের বিক্রি বা কম-স্টকের সীমার দ্বিগুণ, যেটা বেশি, তাকের মজুত বাদ দিয়ে। অর্ডার পাতার কম-স্টক অর্ডার এই হিসাবই ব্যবহার করে।</string>
+    <string name="hudhud_reorder_none">এখন কিছু অর্ডার করার দরকার নেই: কোনো পণ্য কম-স্টকের সীমায় নেই, বা আগে থেকেই খোলা অর্ডারে আছে।</string>
+    <string name="hudhud_t_order_draft">অর্ডারের খসড়া</string>
+    <string name="hudhud_draft_note">এই খসড়া এখনো সংরক্ষিত হয়নি। বোতামটি অর্ডার পাতায় খসড়াটি খুলবে; আপনি দেখে নিজেই সংরক্ষণ করবেন।</string>
+    <string name="hudhud_draft_rest">পরের অর্ডারের জন্য বাকি পণ্য: %1$d</string>
+    <string name="hudhud_draft_open">খসড়া খুলুন</string>
+    <string name="hudhud_offer_draft">অর্ডারের খসড়া দেখাব?</string>
     <string name="hudhud_can_intro">আপনার খাতা থেকে আমি এসব বলতে পারি:</string>
     <string name="hudhud_can_dues">কে আপনাকে দেবে, আপনি কাকে দেবেন, আর যে কারও বাকি: শুধু নাম বলুন</string>
     <string name="hudhud_can_sales">বিক্রি আর লাভ: আজ, গতকাল, এই সপ্তাহ, এই মাস বা গত মাস</string>

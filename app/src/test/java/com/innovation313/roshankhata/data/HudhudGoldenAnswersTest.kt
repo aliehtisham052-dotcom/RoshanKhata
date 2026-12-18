@@ -247,6 +247,10 @@ internal object HudhudGoldenAsks {
         a += Hudhud.Ask.BackupStatus
         a += Hudhud.Ask.Qarz
         a += Hudhud.Ask.Automations
+        // Track E (19 Dec 2026): whom to remind today, what to order and its first order's draft.
+        a += Hudhud.Ask.Remind
+        a += Hudhud.Ask.Reorder()
+        a += Hudhud.Ask.Reorder(draft = true)
         Hudhud.DatedOf.values().forEach { of ->
             val who = if (of == Hudhud.DatedOf.PAID || of == Hudhud.DatedOf.TOOK) ali else emptyList()
             a += Hudhud.Ask.OnDays(of, VoiceQuestion.Dated(daysBack = 0), who)

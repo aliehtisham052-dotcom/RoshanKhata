@@ -137,6 +137,11 @@ sealed interface OpenWith {
     data class ProductBuyers(val productId: Long, val productName: String, val from: Long = 0L, val to: Long = 0L) : OpenWith
     /** The day book on the day that begins at [day]. */
     data class Day(val day: Long) : OpenWith
+    /**
+     * The Orders screen with the low-stock draft its own button makes (track E, 19 Dec 2026; the morning notice's tap): unsaved, the
+     * owner checks it and saves it himself. Opened only by the card's button.
+     */
+    object LowOrder : OpenWith
 }
 
 /**

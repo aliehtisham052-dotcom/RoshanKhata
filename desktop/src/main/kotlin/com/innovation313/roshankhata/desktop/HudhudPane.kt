@@ -101,6 +101,8 @@ sealed interface DeskStart {
     data class DayReport(val day: Long) : DeskStart
     /** Who bought a product (Products' own Who bought window). */
     data class Buyers(val productId: Long) : DeskStart
+    /** The Orders pane with its low-stock draft open, unsaved (the morning notice's own start; track E, 19 Dec 2026). */
+    object LowOrder : DeskStart
 }
 
 /** The computer's [AnswerEnv]: its words, this computer's settings file and the open business's own files. */
@@ -317,6 +319,7 @@ class HudhudDeskEnv(
             is OpenWith.ProductBuyers -> DeskStart.Buyers(openWith.productId)
             // The customer's page with his entry form filled in: HudhudPanel's onParty carries it.
             is OpenWith.EntryForm -> null
+            OpenWith.LowOrder -> DeskStart.LowOrder
         }
 
         /** The page a [DeskStart] belongs to: it is taken only there, and let go of when another page is opened. */
@@ -324,6 +327,7 @@ class HudhudDeskEnv(
             is DeskStart.SalesPeriod, is DeskStart.SalesDays -> Section.SALES
             is DeskStart.DayReport -> Section.CASHBOOK
             is DeskStart.Buyers -> Section.PRODUCTS
+            DeskStart.LowOrder -> Section.ORDERS
         }
 
         @Volatile

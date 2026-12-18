@@ -240,7 +240,7 @@ ur-Latn	OK	kaun kaun purana baqidar hai		Figure:NOT_PAID
 ur-Latn	OK	kis ka paisa sab se purana hai		Help:screen_aging
 ur-Latn	OK	kaun sa gahak aana band ho gaya		Help:screen_lapsed
 ur-Latn	OK	jo gahak ab nahi aate un ki list		Help:screen_lapsed
-ur-Latn	OK	aaj kis se paise mangne hain		Figure:NOT_PAID
+ur-Latn	OK	aaj kis se paise mangne hain		Remind
 ur-Latn	OK	Naeem Khan ne paise ka kya wada kiya tha		Person:PROMISE
 ur-Latn	OK	Bashir Ahmad ne kab ka kaha tha		Person:PROMISE
 ur-Latn	OK	aaj kaun dene wala hai		WhenPays
@@ -438,7 +438,7 @@ ur	OK	کوٹیشن کیسے بناتے ہیں		Help:intro_documents
 ur	OK	کتنی انوائسز کا پیسہ نہیں آیا		Status:INVOICES
 ur	OK	کس کا پیسہ سب سے پرانا ہے		Help:screen_aging
 ur	OK	کون سا گاہک آنا بند ہو گیا		Help:screen_lapsed
-ur	OK	آج کس سے پیسے مانگنے ہیں		Figure:NOT_PAID
+ur	OK	آج کس سے پیسے مانگنے ہیں		Remind
 ur	OK	نعیم خان نے پیسوں کا کیا وعدہ کیا تھا		Person:PROMISE
 ur	OK	اور اس کا پتہ	سلیم بھائی کتنا دے گا	Person:DETAILS
 ur	OK	کب سے کھاتہ ہے	بشیر احمد کا نمبر	Person:SINCE
@@ -585,7 +585,7 @@ hi	OK	किस्त वाले ग्राहकों का कितन�
 hi	OK	कोटेशन कैसे बनाते हैं		Help:intro_documents
 hi	OK	किसका पैसा सबसे पुराना है		Help:screen_aging
 hi	OK	कौन सा ग्राहक आना बंद हो गया		Help:screen_lapsed
-hi	OK	आज किससे पैसे मांगने हैं		Help:intro_followup
+hi	OK	आज किससे पैसे मांगने हैं		Remind
 hi	OK	नईम खान ने पैसों का क्या वादा किया था		Person:PROMISE
 hi	OK	और उसका पता	सलीम भाई कितना देगा	Person:DETAILS
 hi	OK	कब से खाता है	बशीर अहमद का नंबर	Person:SINCE
@@ -727,7 +727,7 @@ en	OK	how do I make a quotation		Help:intro_documents
 en	OK	how many invoices haven't been paid		Status:INVOICES
 en	MISS	whose money has been pending the longest		Figure:NOT_PAID
 en	OK	which customers stopped coming		Help:screen_lapsed
-en	MISS	who do I need to ask for money today		Cashbook
+en	OK	who do I need to ask for money today		Remind
 en	OK	what did Naeem Khan promise		Person:PROMISE
 en	OK	and his address	how much will Saleem Bhai pay	Person:DETAILS
 en	OK	since when	Bashir Ahmad's number	Person:SINCE
