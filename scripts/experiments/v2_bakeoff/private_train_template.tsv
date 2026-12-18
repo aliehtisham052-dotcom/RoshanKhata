@@ -1,0 +1,3 @@
+# Template for YOUR OWN training sentences (keep the real file in your private folder, never in the repo, never sent to any AI).
+# Columns by name, tab separated. meaning = a name from docs/hudhud-label-map.tsv, or - when no meaning fits. Optional: direction (OUT, IN, NONE, OPEN), polarity (POS, NEG), action (ANSWER, CLARIFY, UNSUPPORTED), construction.
+text	meaning	direction	action	construction

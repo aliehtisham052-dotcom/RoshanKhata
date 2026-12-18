@@ -1,0 +1,9 @@
+{
+  "_comment": "Copy this file to config.local.json and change the paths. Only the keys you write here replace the defaults of config.json.",
+  "paths": {
+    "exam_files": ["C:\\v2exam\\exam.tsv"],
+    "exam_sha256": [""],
+    "private_train_dir": "C:\\v2exam\\my_training_sentences"
+  },
+  "qwen": {"backend": "llama_cpp_python"}
+}
