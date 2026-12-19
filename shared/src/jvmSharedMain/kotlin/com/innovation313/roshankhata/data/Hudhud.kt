@@ -9812,8 +9812,65 @@ object Hudhud {
         if (ne && !ko && !se && w.any { it in SHAPE_SENT } && !paper && w.getOrNull(fig - 1) !in SHAPE_KE) return false
         // Done, never an order to write ("… jama likh do" asks the side, BC-651).
         if (has(joined, SHAPE_INTO_KHATA) && w.any { it in SHAPE_JAMA } && !ko && !se && w.any { it in SHAPE_DONE } && w.none { writeWord(it) }) return false
-        return null
+        return frameSide(w, ::isName)
     }
+
+    /**
+     * BC-1349 group E1 (19 Dec 2026): entries said in frames the voice entry has no reader for, one row per language, each with its doer
+     * and its verb (true: the shop gave, false: the shop got). Only with one figure and a man of the book named ([shapeSide]); a frame
+     * whose doer is not certain (Arabic "دفعت" is "I paid" and "she paid") is left out, so the side is asked as before. Before this only
+     * the learnt sense's label drafted these, and every retrain re-rolled them. Each frame has its mirror in HudhudRouteEngineTest.
+     */
+    private fun frameSide(w: List<String>, isName: (String) -> Boolean): Boolean? {
+        fun any(set: Set<String>) = w.any { it in set }
+        val nameFirst = w.firstOrNull()?.let(isName) == true
+        return when {
+            // English: "write 750 udhaar for X", "note 500 credit for X" (the shop gives credit); "sold X goods worth 3000 on credit".
+            w.firstOrNull() in FRAME_EN_WRITE && any(FRAME_EN_CREDIT) && "for" in w && !any(FRAME_EN_GOT) -> true
+            w.firstOrNull() in FRAME_EN_SOLD && any(FRAME_EN_CREDIT) && !any(FRAME_EN_GOT) -> true
+            // Arabic: "عطيت X 1500" (I gave X), "X عطاني 500" (X gave me), "X دفع لي 500" (X paid me), "X خد بضاعة ب 750 على الحساب"
+            // (X took goods on account).
+            any(FRAME_AR_I_GAVE) && !any(FRAME_AR_GAVE_ME) -> true
+            any(FRAME_AR_GAVE_ME) && !any(FRAME_AR_I_GAVE) -> false
+            w.indices.any { i -> w[i] in FRAME_AR_PAID && w.getOrNull(i + 1) in FRAME_AR_TO_ME } -> false
+            nameFirst && any(FRAME_AR_HE_TOOK) && any(FRAME_AR_ACCOUNT) && !any(FRAME_AR_I_TOOK) && !any(FRAME_FROM) -> true
+            // Farsi: "X 750 جنس نسیه گرفت" (X took goods on credit), "X 2000 پیسه آورد" (X brought money), "از X 1500 رسید" (from X came).
+            nameFirst && any(FRAME_FA_HE_TOOK) && any(FRAME_FA_CREDIT) && !any(FRAME_FROM) && !any(FRAME_FA_I) -> true
+            nameFirst && any(FRAME_FA_HE_BROUGHT) && !any(FRAME_FA_TO) && !any(FRAME_FA_I) -> false
+            w.firstOrNull() in FRAME_FROM && w.getOrNull(1)?.let(isName) == true && any(FRAME_FA_CAME) && !any(FRAME_FA_TO) -> false
+            // Its mirror, the shop the doer: "برای X 2200 پیسه آوردم" (I brought money for X) — the shipped sense drafted it "I got".
+            w.indices.any { i -> w[i] in FRAME_FA_TO && w.getOrNull(i + 1)?.let(isName) == true } && any(FRAME_FA_I_BROUGHT) && !any(FRAME_FROM) -> true
+            // Sindhi: "X 750 جو مال اڌار تي کنيو" (X took goods on credit), "X کان 1500 اچي ويا" (from X came).
+            nameFirst && any(FRAME_SD_HE_TOOK) && any(FRAME_SD_CREDIT) && !any(FRAME_SD_I) && !any(FRAME_SD_FROM) -> true
+            any(FRAME_SD_FROM) && any(FRAME_SD_CAME) && !any(FRAME_SD_I) -> false
+            else -> null
+        }
+    }
+    private fun normSet(vararg x: String): Set<String> = x.map { norm(it) }.toSet()
+    private val FRAME_EN_WRITE by lazy { normSet("write", "note", "put", "add") }
+    private val FRAME_EN_SOLD by lazy { normSet("sold", "gave") }
+    private val FRAME_EN_CREDIT by lazy { normSet("udhaar", "udhar", "credit") }
+    private val FRAME_EN_GOT by lazy { normSet("from", "received", "got", "paid", "back", "bought", "returned") }
+    private val FRAME_AR_I_GAVE by lazy { normSet("عطيت", "أعطيت", "اعطيت", "عطيته", "أعطيته", "اعطيته") }
+    private val FRAME_AR_GAVE_ME by lazy { normSet("عطاني", "أعطاني", "اعطاني", "عطانی") }
+    private val FRAME_AR_PAID by lazy { normSet("دفع", "سدد") }
+    private val FRAME_AR_TO_ME by lazy { normSet("لي", "لى") }
+    private val FRAME_AR_HE_TOOK by lazy { normSet("خد", "أخذ", "اخذ", "اخد") }
+    private val FRAME_AR_I_TOOK by lazy { normSet("أخذت", "اخذت", "اخدت", "خدت") }
+    private val FRAME_AR_ACCOUNT by lazy { normSet("الحساب", "حساب", "بالآجل", "بالاجل", "آجل", "بالدين", "دين") }
+    private val FRAME_FROM by lazy { normSet("من", "از") }
+    private val FRAME_FA_HE_TOOK by lazy { normSet("گرفت", "برد") }
+    private val FRAME_FA_CREDIT by lazy { normSet("نسیه", "قرض", "قسطی") }
+    private val FRAME_FA_I by lazy { normSet("من", "گرفتم", "بردم", "آوردم", "دادم") }
+    private val FRAME_FA_HE_BROUGHT by lazy { normSet("آورد", "داد", "پرداخت", "واریز") }
+    private val FRAME_FA_TO by lazy { normSet("به", "برای", "براش", "بهش") }
+    private val FRAME_FA_I_BROUGHT by lazy { normSet("آوردم", "بردم", "دادم") }
+    private val FRAME_FA_CAME by lazy { normSet("رسید", "اومد", "آمد", "گرفتم") }
+    private val FRAME_SD_HE_TOOK by lazy { normSet("کنيو", "ورتو", "کنيا", "ورتا") }
+    private val FRAME_SD_CREDIT by lazy { normSet("اڌار", "ادھار", "اڌر", "قرض") }
+    private val FRAME_SD_I by lazy { normSet("مون", "ڏنا", "ڏنو", "ڏني") }
+    private val FRAME_SD_FROM by lazy { normSet("کان") }
+    private val FRAME_SD_CAME by lazy { normSet("آيا", "آيو", "اچي", "مليا", "مليو") }
 
     private val SHAPE_GOODS by lazy { listOf("cheez", "chiz", "cheezen", "maal", "saman", "samaan", "چیز", "چیزیں", "مال", "سامان", "चीज़", "चीज", "सामान", "माल").map { norm(it) }.toSet() }
     private val SHAPE_KE by lazy { listOf("ke", "کے", "के").map { norm(it) }.toSet() }

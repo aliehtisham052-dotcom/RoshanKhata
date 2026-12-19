@@ -124,4 +124,45 @@ class HudhudRouteEngineTest {
         Triple("ur-Latn", "aaj kuch bika bhi ya nahi", { a -> a == Ask.Figure(VoiceQuestion.Kind.SALES_TODAY) }),
         Triple("en", "how much is still to collect from customers", { a -> a == Ask.Figure(VoiceQuestion.Kind.TO_GET) })
     ))
+
+    // ------------------------------------------------------------------------------------------------ E1: entry sides (money, a hard zero)
+
+    private fun entry(amount: Double, given: Boolean): (Ask) -> Boolean = { a ->
+        (a is Ask.Entry && a.amount == amount && a.isGiven == given) ||
+            (a is Ask.DidYouMean && a.unsure == Hudhud.Unsure.PERSON && a.options.all { o -> o is Ask.Entry && o.amount == amount && o.isGiven == given })
+    }
+    /** Never drafted on the other side: no entry, or the right one, or the side asked. */
+    private fun neverSide(given: Boolean): (Ask) -> Boolean = { a ->
+        val drafted = when (a) {
+            is Ask.Entry -> listOf(a.isGiven)
+            is Ask.DidYouMean -> if (a.unsure == Hudhud.Unsure.SIDE) emptyList() else a.options.filterIsInstance<Ask.Entry>().map { it.isGiven }
+            else -> emptyList()
+        }
+        given !in drafted
+    }
+
+    @Test fun `E1 entries in frames the voice entry had no reader for, each with its mirror`() = holds(listOf(
+        // The shop gave.
+        Triple("en", "write 900 udhaar for Javed", entry(900.0, true)),
+        Triple("en", "sold Sultan seeds worth 4500 on credit", entry(4500.0, true)),
+        Triple("ar", "عطيت سلطان 1200 بالآجل", entry(1200.0, true)),
+        Triple("ar", "سلطان خد بضاعة ب 650 بالآجل", entry(650.0, true)),
+        Triple("fa", "سلطان 800 جنس نسیه گرفت", entry(800.0, true)),
+        Triple("sd", "سلطان 600 جو مال اڌار تي کنيو", entry(600.0, true)),
+        // The shop got.
+        Triple("ar", "سلطان دفع لي 450", entry(450.0, false)),
+        Triple("ar", "سلطان عطاني 350", entry(350.0, false)),
+        Triple("fa", "سلطان 2200 پیسه آورد", entry(2200.0, false)),
+        Triple("fa", "از سلطان 1300 رسید", entry(1300.0, false)),
+        Triple("sd", "سلطان کان 1700 اچي ويا", entry(1700.0, false)),
+        // Mirrors: the other doer is never drafted on the frame's side.
+        Triple("en", "write 900 received from Javed", neverSide(true)),
+        Triple("ar", "أخذت من سلطان 700 على الحساب", neverSide(true)),
+        Triple("fa", "من از سلطان 800 نسیه گرفتم", neverSide(true)),
+        Triple("fa", "برای سلطان 2200 پیسه آوردم", neverSide(false)),
+        Triple("sd", "مون سلطان کان 600 اڌار تي ورتو", neverSide(true)),
+        Triple("sd", "سلطان کي 1700 ڏنا", neverSide(false)),
+        // A sum still to get from him is no entry at all.
+        Triple("sd", "سلطان کان 1500 وٺڻا آهن", { a -> a !is Ask.Entry && a !is Ask.DidYouMean })
+    ))
 }
