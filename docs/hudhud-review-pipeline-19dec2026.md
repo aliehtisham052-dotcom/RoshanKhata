@@ -185,9 +185,9 @@ merge without turning the Strings job red.
 - `shared/hudhud/knowledge/atoms.tsv`: 90 atoms (89 ACTIVE, 1 DRAFT); flags: 10 tax, 5 scholar; every review is
   "claude-review" (none by a person).
 - `docs/knowledge-licence-register.tsv`: 65 sources: 25 MUST_KEEP, 28 NEEDS_PERMISSION, 12 SKIP_REPLACE; risk HIGH 7.
-- `docs/knowledge-source-replacements.tsv`: 71 cards (65 ACTIVE): REPLACE_SOURCE 35, REWRITE_FROM_SOURCE 24, DROP 10,
+- `docs/knowledge-source-replacements.tsv`: 71 cards (65 ACTIVE; of these 52 cite a NEEDS_PERMISSION source, 13 a SKIP_REPLACE one): REPLACE_SOURCE 35, REWRITE_FROM_SOURCE 24, DROP 10,
   ASK_PUBLISHER 2; checks needed: PK_LAW 6, SHARIAH 5, both 4.
-- BLOCKS a release that ships these atoms: (a) the 10 DROP cards and the cards whose only source is HIGH risk must be set to
+- BLOCKS a release that ships these atoms: (a) the 6 ACTIVE cards marked DROP (4 more are already DRAFT) and the cards whose only source is HIGH risk must be set to
   DRAFT (the app shows ACTIVE only); (b) the 5 scholar-flagged cards and BC-1390 (Zakat) wait for a Hanafi scholar; (c) the 10
   tax cards need a dated Pakistani source. Cheapest safe path: ship with only MUST_KEEP-sourced, non-flagged cards ACTIVE; the
   rest DRAFT until replaced. That is a data edit of one column, guarded by `check_knowledge_atoms.py`.
@@ -304,7 +304,7 @@ What could still crash or hang on a real phone, and the cheapest guard:
 |---|---|---|---|
 | 1 | The next Play release cannot be built: aab.yml's check list drifted (4 entries) and it skips 7 guards incl. "Hudhud never writes to the book" | aab.yml calls merge_gate.sh; delete run_release_checks.sh; one manual aab run on a test branch | Claude |
 | 2 | Voice questions in Devanagari are not measured by any floor; a money-side mistake there would pass every gate | VOICE part of OWNER160 spoken into the phone; a Devanagari copy of the money-direction suite read by a native reader | owner, native reader, Claude |
-| 3 | Knowledge cards with unlicensed or unreviewed sources answer in the app (57 ACTIVE cards cite NEEDS_PERMISSION sources, 10 marked DROP, 5 scholar, 10 tax) | set them DRAFT except MUST_KEEP, non-flagged; replace later | Claude (edit), scholar (5 + BC-1390), owner (permissions) |
+| 3 | Knowledge cards with unlicensed or unreviewed sources answer in the app (52 ACTIVE cards cite NEEDS_PERMISSION sources, 13 ACTIVE cite SKIP_REPLACE sources, 6 ACTIVE are marked DROP; 5 scholar, 10 tax flags) | set them DRAFT except MUST_KEEP, non-flagged; replace later | Claude (edit), scholar (5 + BC-1390), owner (permissions) |
 | 4 | On-device tests are cancelled 2 of 3 runs; a commit can reach the owner's kmp-test APK with no on-device run | no cancel on the branch head, or one dispatched run per merge batch; show the last green on-device commit in the release notes | Claude |
 | 5 | APK over budget unnoticed (dev APK 25.10 MB vs 24.5 MB) | size gate in aab.yml, warning in build.yml | Claude |
 | 6 | Track E stays held because of whole-file hash pins; the owner gets no remind/reorder answers | input-column pins + gold-change log (3c) | owner yes, Claude |
@@ -315,3 +315,42 @@ What could still crash or hang on a real phone, and the cheapest guard:
 
 Also open and real (no change of rank): BC-1450 (out-of-scope read as a ledger figure, medium; the OOS40 suite measures it),
 BC-1446/1447 (existence question gaps, low), BC-1500..1502 (track F design, before any code).
+
+## 8. Clean-up work order (for ONE later agent, Sonnet is enough; Opus review of step 6)
+
+Rules: own worktree and branch from the head of `kmp-desktop-16`; one commit per step; after EVERY step run
+`bash scripts/merge_gate.sh` (all strings.yml checks) and `python3 scripts/check_bug_classes.py`; stop and report if either
+fails. No behaviour change, no data change, no gate loosened. `git mv` only (history kept); nothing is deleted that a register
+row, a test or a doc of the v2 plan names, until that row is rewritten in the same commit. Tag the start commit
+`pre-cleanup-<date>` (local) for rollback.
+
+| Step | Do | Files | Check after |
+|---|---|---|---|
+| 1 | Fix the release gate: aab.yml step "Strings and generated copies" runs `bash scripts/merge_gate.sh`; `git rm scripts/run_release_checks.sh`; rewrite its 1 register row | 2 files (-66 lines) | merge gate; `check_bug_classes.py`; dispatch aab.yml on a test branch (owner's yes NOT needed: no upload, artifact only) |
+| 2 | Archive the P1 pilot: `git mv` 10 scripts + 7 tests to `scripts/archive/p1-pilot/`; drop them from `hudhud_cycle.sh` lines 49-57; rewrite 84 register paths (`sed s#scripts/hudhud_X#scripts/archive/p1-pilot/hudhud_X#`) | 17 files, about 14,560 lines out of CI | `bash scripts/hudhud_cycle.sh --self-test` (time it: before 237 s); merge gate; `check_bug_classes.py` |
+| 3 | Archive finished experiments: hudhud_learners.sh + HudhudLearners.kt, hudhud_recipe.sh + HudhudRecipe.kt, HudhudSeedSide.kt + hudhud_seed_side.sh to `scripts/archive/` | 6 files, about 1,200 lines | `scripts/shared_harness/run.sh --lists-only`; merge gate |
+| 4 | Move `scripts/experiments/class_bank/` to `docs/archive/w5-class-bank/` (owner's evidence: RS-52..56, D15-23); fix the paths in rights register rows and w5 docs; README says "evidence, not a training source under v2" | 20 files, 3.2 MB | `hudhud_manifest.py --check`; merge gate |
+| 5 | Orphans: wire or delete `test_check_visibility.py` (build.yml), `test_join_capability_contracts.py` (self-test list), `gen_engine_map_check.py` (delete if engine-map.md says nothing runs it) | 3-4 files | merge gate |
+| 6 | Docs: one top line in `hudhud-master-plan-v1.md` (paused steps, floors still apply); move the 14 superseded plan docs of section 2 to `docs/archive/` AFTER step 2 (two of them are read only by archived scripts); `training-window-plan-14dec2026.md` STAYS while `test_hudhud_review_gold.py` greps it. Decision-log rows (D88 for v2) are written by the lead with the owner's words, not by this agent | about 15 files moved, 1 edited | merge gate; `git grep -n "docs/<moved name>"` must be empty outside docs/archive |
+| 7 | CI: add `python3 -m unittest discover -s scripts/experiments/v2_exam` and `.../v2_bakeoff` (standard-library tests only) to strings.yml; remove the duplicate `anr_guards.py --self-test` from instrumented.yml | 2 workflow edits | merge gate; one push, Strings green |
+| 8 | BC-1445: drop the 19 exact + 35 folded duplicate bank rows ONLY together with the next real relearn of sense.bin (HudhudModelTest relearns byte for byte); otherwise leave it | - | not in this clean-up |
+
+Size of the clean-up: about 45 files moved or removed, about 16,000 code lines out of CI, 3.2 MB of data moved, 0 behaviour change.
+Expected effect: Strings job about 2 minutes shorter (measure), one release path, a docs/ folder where only live plans sit at the top.
+
+## 9. Items that need the owner (cannot be done by Claude)
+
+1. One word on the pins (3c): "input-column pins + gold log" (recommended) or "re-measure the noise" (about 40 minutes).
+2. Speak his OWNER160 into the phone (voice part) and find 3-5 writers for the 220 other exam cases; set a last date for them.
+3. A Hanafi scholar for 5 flagged cards + BC-1390; a Pakistani tax source check for 10 tax cards; native readers for Devanagari
+   and Urdu-script exam cases.
+4. Agree that knowledge cards without a cleared source go DRAFT before the next release.
+5. His separate yes before any APK, MSI or Play upload (unchanged).
+
+## 10. Facts to remember (for the lead to decide whether to save)
+
+- 19 Dec 2026: aab.yml's `run_release_checks.sh` list drifted from strings.yml (4 entries) and its grep misses `python3 -I` and
+  `&&` lines; found by running its own diff on d1860ba1.
+- 19 Dec 2026: kmp-test APK 25,103,024 bytes; Play "latest" APK of 8 Nov 19,184,006 bytes (REST API release assets).
+- 19 Dec 2026: on-device workflow, last 30 runs: 20 cancelled, 8 green; last green e45930ef (REST API).
+- 19 Dec 2026: owner_set and owner_1000 are 100% Latin script; bank Roman Urdu share about 11%.
