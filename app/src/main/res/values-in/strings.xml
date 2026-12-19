@@ -5425,4 +5425,12 @@
     <string name="hudhud_kn_k809_exc">Barang curah dan kemasan buatan toko sendiri tidak punya nomor GS1: beri kode Anda sendiri.</string>
     <string name="amount_no_minus">Tulis jumlahnya tanpa tanda minus: 500, bukan −500.</string>
     <string name="zakat_debts_scholar_note">Utang mana yang boleh dikurangkan (misalnya hanya yang sudah jatuh tempo) adalah pertanyaan untuk ulama Hanafi yang berwenang; angka ini mengurangkan semua utang Anda.</string>
+    <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. Not native-verified (D17). -->
+    <string name="hudhud_sync_stale">Sinkron terakhir %1$s yang lalu; catatan dari perangkat lain sesudahnya belum termasuk.</string>
+    <plurals name="hudhud_sync_minutes">
+        <item quantity="other">%d menit</item>
+    </plurals>
+    <plurals name="hudhud_sync_hours">
+        <item quantity="other">%d jam</item>
+    </plurals>
 </resources>

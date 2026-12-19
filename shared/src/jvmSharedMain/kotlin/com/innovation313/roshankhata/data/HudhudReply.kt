@@ -509,8 +509,11 @@ object HudhudReply {
         // The plan's lead, then what was understood (restate-first); the plan's tails, then the offer.
         val lead = listOfNotNull(frame.lead?.let { text(it, say) }, extras?.restate.takeIf { frame.understood != null })
         val tail = frame.tails.map { text(it, say) } + listOfNotNull(extras?.offer.takeIf { frame.offer != null })
+        // Live sync's freshness line (F1) on its own line, last: what the figure may not hold yet.
+        val said = tail.filter { it.isNotBlank() }.joinToString(" ").ifEmpty { null }
+        val sync = card.syncNote?.takeIf { it.isNotBlank() }
         return Shown(card, lead.filter { it.isNotBlank() }.joinToString(" ").ifEmpty { null },
-            tail.filter { it.isNotBlank() }.joinToString(" ").ifEmpty { null })
+            if (sync == null) said else listOfNotNull(said, sync).joinToString("\n"))
     }
 
     /**

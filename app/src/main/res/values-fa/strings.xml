@@ -5480,4 +5480,14 @@
     <string name="hudhud_kn_k809_exc">کالای فله و بسته‌های خود مغازه شماره GS1 ندارند: کد خودتان را به آن‌ها بدهید.</string>
     <string name="amount_no_minus">مبلغ را بدون علامت منفی بنویسید: 500، نه −500.</string>
     <string name="zakat_debts_scholar_note">اینکه کدام بدهی‌ها را می‌توان کسر کرد (مثلاً فقط بدهی‌های سررسیدشده) را از یک عالم حنفی صاحب‌نظر بپرسید؛ این رقم همهٔ بدهی‌های شما را کسر می‌کند.</string>
+    <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. Not native-verified (D17). -->
+    <string name="hudhud_sync_stale">آخرین همگام‌سازی %1$s پیش؛ ثبت‌های دستگاه دیگر پس از آن در این رقم نیست.</string>
+    <plurals name="hudhud_sync_minutes">
+        <item quantity="one">%d دقیقه</item>
+        <item quantity="other">%d دقیقه</item>
+    </plurals>
+    <plurals name="hudhud_sync_hours">
+        <item quantity="one">%d ساعت</item>
+        <item quantity="other">%d ساعت</item>
+    </plurals>
 </resources>

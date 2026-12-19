@@ -44,3 +44,4 @@ AnswerFiguresSeasonTest.kt	Room DAO: CI only
 InvoiceOneRuleDesktopTest.kt	CI only: Invoice.kt (Room entities) does not compile in the harness; no database is opened
 AnswerFiguresLedgerTest.kt	Room DAO: CI only
 AnswerFiguresStockCostTest.kt	Room DAO: CI only
+HudhudSyncFreshnessTest.kt	Room DAO: CI only (AnswerFigureBase, the computer's words)

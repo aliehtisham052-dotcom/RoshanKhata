@@ -5452,4 +5452,14 @@
     <string name="hudhud_kn_k809_exc">کھلا مال اور دکان کے اپنے پیک پر جی ایس ون نمبر نہیں ہوتا: انہیں اپنا کوڈ دیں۔</string>
     <string name="amount_no_minus">رقم مائنس کے بغیر لکھیں: 500، نہ کہ −500۔</string>
     <string name="zakat_debts_scholar_note">کون سے قرض منہا ہو سکتے ہیں (مثلاً صرف وہ جو اب واجب الادا ہیں)، یہ کسی مستند حنفی عالم سے پوچھیں؛ یہاں کی رقم آپ کا سارا واجب الادا منہا کرتی ہے۔</string>
+    <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. -->
+    <string name="hudhud_sync_stale">آخری سنک %1$s پہلے ہوا؛ اس کے بعد دوسری ڈیوائس کی اندراجات اس میں شامل نہیں۔</string>
+    <plurals name="hudhud_sync_minutes">
+        <item quantity="one">%d منٹ</item>
+        <item quantity="other">%d منٹ</item>
+    </plurals>
+    <plurals name="hudhud_sync_hours">
+        <item quantity="one">%d گھنٹہ</item>
+        <item quantity="other">%d گھنٹے</item>
+    </plurals>
 </resources>

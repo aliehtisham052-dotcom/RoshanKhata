@@ -5500,4 +5500,14 @@
     <string name="hudhud_kn_k809_exc">খোলা মাল আর দোকানের নিজের প্যাকের GS1 নম্বর নেই: সেগুলোকে নিজের কোড দিন।</string>
     <string name="amount_no_minus">অঙ্কটি মাইনাস ছাড়া লিখুন: 500, −500 নয়।</string>
     <string name="zakat_debts_scholar_note">কোন ঋণ বাদ দেওয়া যায় (যেমন শুধু যেগুলো এখন পরিশোধযোগ্য), তা একজন যোগ্য হানাফি আলেমের কাছে জিজ্ঞাসা করুন; এই অঙ্কটি আপনার সব দেনা বাদ দেয়।</string>
+    <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. Not native-verified (D17). -->
+    <string name="hudhud_sync_stale">শেষ সিঙ্ক %1$s আগে; তার পরের অন্য ডিভাইসের এন্ট্রি এতে নেই।</string>
+    <plurals name="hudhud_sync_minutes">
+        <item quantity="one">%d মিনিট</item>
+        <item quantity="other">%d মিনিট</item>
+    </plurals>
+    <plurals name="hudhud_sync_hours">
+        <item quantity="one">%d ঘণ্টা</item>
+        <item quantity="other">%d ঘণ্টা</item>
+    </plurals>
 </resources>

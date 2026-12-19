@@ -66,7 +66,12 @@ data class AnswerCard(
      * The rows are a choice among the people (or goods) the words named — [AnswerBook.pick] and its kin (7 Dec 2026, review of
      * 85cd8d2, BC-795): every one of them is offered, so no card that carries this card's rows may cut them ([joinRows]).
      */
-    val choice: Boolean = false
+    val choice: Boolean = false,
+    /**
+     * Live sync's freshness line (F1, 19 Dec 2026; [AnswerBook.syncNote]): under a figure answer when a paired device was last
+     * heard from longer ago than [AnswerBook.SYNC_STALE_MS]; drawn under the card ([HudhudReply.shown]), never said aloud.
+     */
+    val syncNote: String? = null
 ) {
     /** How an answer sits with the shop: [GOOD] news Hudhud is glad of, [CARE] something to see to, else [CALM]. */
     enum class Mood { CALM, GOOD, CARE }

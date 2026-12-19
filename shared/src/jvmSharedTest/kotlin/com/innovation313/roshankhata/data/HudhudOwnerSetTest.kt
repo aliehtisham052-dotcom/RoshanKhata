@@ -63,7 +63,7 @@ class HudhudOwnerSetTest {
          * pages in the app's own order (pages.tsv is held to HudhudBook.PAGES by the catalog check): 143 and 726 —
          * the short list's floor is the figure itself, the thousand's keeps the margin of two it always had.
          */
-        const val SHORT_FLOOR = 159
-        const val THOUSAND_FLOOR = 813
+        const val SHORT_FLOOR = 164 // 19 Dec 2026 (F1 round 3): raised to the measured 164 and 820 after B1/B2/E1
+        const val THOUSAND_FLOOR = 820
     }
 }

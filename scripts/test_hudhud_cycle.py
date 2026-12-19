@@ -58,7 +58,7 @@ def figs(base, cand, hard=0):
     return fig
 
 
-BASE = {"heldout strict": 1097, "heldout lenient": 1110, "owner_set": 159, "owner_1000": 813, "review_d": 1040, "review_o": 1070}
+BASE = {"heldout strict": 1097, "heldout lenient": 1110, "owner_set": 164, "owner_1000": 820, "review_d": 1040, "review_o": 1070}
 
 
 class Gate(unittest.TestCase):
@@ -571,7 +571,7 @@ class Verdict(unittest.TestCase):
     STATE = {"changed": True}
 
     def test_a_gain_above_the_noise_with_hard_zeros_ships(self):
-        ship, reasons, _ = C.decide(figs(BASE, {"owner_1000": 830}), self.STATE, True, True)
+        ship, reasons, _ = C.decide(figs(BASE, {"owner_1000": 837}), self.STATE, True, True)
         self.assertTrue(ship, reasons)
 
     def test_no_change_never_ships(self):
@@ -580,35 +580,35 @@ class Verdict(unittest.TestCase):
         self.assertIn("no change", reasons[0])
 
     def test_a_gain_inside_the_noise_does_not_ship(self):
-        ship, reasons, _ = C.decide(figs(BASE, {"owner_1000": 820, "heldout strict": 1101}), self.STATE, True, True)
+        ship, reasons, _ = C.decide(figs(BASE, {"owner_1000": 827, "heldout strict": 1101}), self.STATE, True, True)
         self.assertFalse(ship)
         self.assertTrue(any("inside the noise" in r for r in reasons), reasons)
 
     def test_a_wrong_money_side_does_not_ship_whatever_the_gain(self):
-        ship, reasons, _ = C.decide(figs(BASE, {"owner_1000": 850}, hard=1), self.STATE, True, True)
+        ship, reasons, _ = C.decide(figs(BASE, {"owner_1000": 857}, hard=1), self.STATE, True, True)
         self.assertFalse(ship)
         self.assertTrue(any("hard zero: wrong side" in r for r in reasons), reasons)
 
     def test_a_loss_past_the_noise_does_not_ship(self):
-        ship, reasons, _ = C.decide(figs(BASE, {"owner_1000": 850, "review_o": 1050}), self.STATE, True, True)
+        ship, reasons, _ = C.decide(figs(BASE, {"owner_1000": 857, "review_o": 1050}), self.STATE, True, True)
         self.assertFalse(ship)
         self.assertTrue(any("loss past the noise" in r and "review_o" in r for r in reasons), reasons)
 
     def test_the_gain_must_hold_under_every_ensemble(self):
-        fig = figs(BASE, {"owner_1000": 830})
+        fig = figs(BASE, {"owner_1000": 837})
         fig[("candidate", "2000", "owner_1000")] = 815
         ship, reasons, _ = C.decide(fig, self.STATE, True, True)
         self.assertFalse(ship)
         self.assertTrue(any("ensemble 2000" in r for r in reasons), reasons)
 
     def test_one_ensemble_alone_does_not_ship(self):
-        fig = {k: v for k, v in figs(BASE, {"owner_1000": 830}).items() if k[1] == "313"}
+        fig = {k: v for k, v in figs(BASE, {"owner_1000": 837}).items() if k[1] == "313"}
         ship, reasons, _ = C.decide(fig, self.STATE, True, True)
         self.assertFalse(ship)
 
     def test_failed_guards_or_no_calibration_do_not_ship(self):
-        self.assertFalse(C.decide(figs(BASE, {"owner_1000": 830}), self.STATE, False, True)[0])
-        self.assertFalse(C.decide(figs(BASE, {"owner_1000": 830}), self.STATE, True, False)[0])
+        self.assertFalse(C.decide(figs(BASE, {"owner_1000": 837}), self.STATE, False, True)[0])
+        self.assertFalse(C.decide(figs(BASE, {"owner_1000": 837}), self.STATE, True, False)[0])
 
     def test_the_floors_are_read_from_the_tests(self):
         f = C.floors()

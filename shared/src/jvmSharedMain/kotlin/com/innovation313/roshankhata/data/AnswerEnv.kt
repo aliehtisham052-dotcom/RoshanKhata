@@ -76,6 +76,12 @@ interface AnswerEnv {
     fun otherPhoneAt(): Long
     /** When the last backup failed, 0 for never. */
     fun backupFailedAt(): Long
+    /**
+     * Live sync's freshness (F1, 19 Dec 2026): the newest moment a paired device was heard from ([AnswerBook.syncSeenOf] over
+     * [LiveSync.state], read only, no write, no network), or null: live sync off, no device paired, never heard from. Read on the
+     * book's thread, once per figure answer. The default (a test, a platform without live sync) says nothing.
+     */
+    suspend fun syncSeenAt(): Long? = null
     /** The bell's rows, as the bell shows them now. */
     suspend fun alerts(dao: KhataDao): List<AnswerAlert>
     /** The customers already reminded today (Follow-up's rule). */
