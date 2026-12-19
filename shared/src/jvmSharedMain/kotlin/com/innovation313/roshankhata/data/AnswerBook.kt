@@ -178,7 +178,7 @@ object AnswerBook {
         val card = read(context, dao, ask, parties)
         // Live sync's freshness (F1): said once, on the whole card, never on the halves of a Both or the inside of a guess.
         if (!readsFigures(ask) || card.choice) return card
-        val seen = try { context.syncSeenAt() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+        val seen = HudhudReadFailure.bestEffort<Long?>(null) { context.syncSeenAt() }
         return syncNote(context, seen)?.let { card.copy(syncNote = it) } ?: card
     }
 
