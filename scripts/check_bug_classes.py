@@ -5,6 +5,7 @@ The owner's rule (16 Nov 2026): every class of bug found, and every guard built 
 test that holds it, so the suite catches the same kind of mistake quickly next time. This checks the list, not the code's
 behaviour (lesson 125: drift protection, not proof). It fails when
 
+  - the register does not end with a newline (a row appended to such a file is glued to the last row; 19 Dec 2026);
   - a required column is empty, an id is malformed or used twice, or the date is not YYYY-MM-DD (or <=YYYY-MM-DD: on
     or before that day, for a class whose day is not on record);
   - a guard's file does not exist or does not contain its symbol as a word;
@@ -121,11 +122,24 @@ def check(rows):
     return failures, no_test, open_titled, len(seen)
 
 
+def newline_problem(text: str):
+    """None when the register's text is empty or ends with a newline, else the message (BC-1455)."""
+    if text and not text.endswith("\n"):
+        return ("docs/bug-classes.tsv does not end with a newline: a row appended to it would be glued to the last row "
+                "(add one newline at the end of the file)")
+    return None
+
+
 def main() -> int:
     if not REGISTER.is_file():
         print(f"{REGISTER} is missing")
         return 1
-    lines = REGISTER.read_text(encoding="utf-8").splitlines()
+    raw = REGISTER.read_text(encoding="utf-8")
+    problem = newline_problem(raw)
+    if problem:
+        print(problem)
+        return 1
+    lines = raw.splitlines()
     if not lines or [c.strip() for c in lines[0].split("\t")] != COLUMNS:
         print(f"the first line must be the header: {chr(9).join(COLUMNS)}")
         return 1
