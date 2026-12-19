@@ -135,6 +135,23 @@ Each skill has: rule, Hudhud example (invented names), check. "Chips" are the ta
 Not in scope now (later, owner decision): remembering a user's habits across sessions (R2 G13/G14 style learning). It would add a
 data flow and a privacy surface; it needs a design and his yes first.
 
+## 3b. Pruned on 19 Dec 2026 (minimalism check: is each skill really needed, does it add risk?)
+
+The owner (19 Dec 07:13): the ideas are suggestions; keep what professionally has to be there, skip the rest, because the app must
+have no trouble. So the list above is cut before any code is written:
+
+- **Merged, not separate work:** S8 (no apology loops), S12 (respect) and S16 (warm short tone) become ONE item, "Tone rules"
+  (one phrase table and one lint group). S9 (echo before consequence) is already S1 + S4 + the single pending offer: no new work.
+  S6 (say what I can do) and the empty box of S18 are one feature: the context chips.
+- **Deferred (not in this phase):** S13 (forthright extra hint). NN/g found that unasked extras and pitches reduce trust, and every
+  extra line is another place a wrong figure can show. It returns only if a real user asks for it. Cross-session learning
+  (after S16) stays out for the same reason and for privacy.
+- **Kept as is (small, already built or cheap):** S1, S2, S3, S4, S5, S7, S10 (tests only), S11, S14, S15.
+- **The build list is therefore:** S1-S5, S7, S10, S11 (tests), S14, S15, Tone rules, S17 (acts), S18 (help the user ask, with the
+  context chips). Twelve items, not eighteen. Each one needs a lint rule or an exam case, otherwise it is not done.
+- **Rule for every later idea:** it goes in only if it fixes a measured gap (lint, exam, a real user's failure) and cannot make a
+  figure or a reading wrong; otherwise it is skipped and written here as skipped.
+
 ## 4. Roman Urdu wording guide (for the golden replies)
 
 Short sentences; verbs last as people speak ("Aap ka baqaya 12,500 Rs hai"); "ji haan / ji nahi" for yes/no; "pakka" for a
