@@ -49,7 +49,7 @@ if [ "${1:-}" = "--self-test" ]; then
   # (the P1 pilot's tests moved to scripts/archive/p1-pilot on 19 Dec 2026: master plan v2 stopped that training loop)
   for t in test_hudhud_claude_input_ledger test_hudhud_cycle_hardening test_hudhud_leak_hardening test_hudhud_review_fixes test_hudhud_prefilter \
            test_hudhud_version_parts test_ci_junit_summary test_ci_isolated_python_packages test_shared_harness_lists \
-           test_hudhud_g0 test_hudhud_freeze_check test_hudhud_review_gold; do
+           test_hudhud_g0 test_hudhud_freeze_check test_hudhud_review_gold test_join_capability_contracts; do
     python3 -I "scripts/$t.py" > "$logs/$t.out" 2>&1 || { echo "  $t FAILED"; tail -5 "$logs/$t.out" | sed 's/^/    /'; rc=1; }
   done
   for t in hudhud_token_report; do   # kept: test_hudhud_cycle_hardening loads it (the sealed-set refusal)
