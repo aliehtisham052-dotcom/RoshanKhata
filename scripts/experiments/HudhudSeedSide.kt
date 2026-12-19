@@ -25,11 +25,8 @@ object HudhudSeedSide {
         Hudhud.Name(101, "Urea"), Hudhud.Name(102, "یوریا"), Hudhud.Name(103, "يوريا"), Hudhud.Name(104, "यूरिया"),
         Hudhud.Name(105, "ইউরিয়া"), Hudhud.Name(106, "DAP"), Hudhud.Name(107, "Sugar")
     )
-    private val heldTopics = listOf(
-        Hudhud.Topic("faq_backup", "Backup بیک اپ بیک‌اپ बैकअप ব্যাকআপ نسخة احتياطية پشتیبان cadangan", "Take a backup of the book"),
-        Hudhud.Topic("faq_invoice", "Invoice انوائس اِنوائس इनवॉइस বিল ইনভয়েস فاتورة فاکتور faktur bill", "Make an invoice"),
-        Hudhud.Topic("faq_customer", "Customer گاہک گراهڪ ग्राहक গ্রাহক عميل مشتری pelanggan", "Add a customer")
-    )
+    /** BC-1113: the app's own help pages of the row's language ([HudhudRealPages.heldOut]), never three stubs. */
+    private fun heldTopics(lang: String) = HudhudRealPages.heldOut(lang)
     private fun heldFilled(lang: String, text: String): String {
         val (name, item) = when (lang) {
             "ur", "sd", "fa" -> "علی رضا" to "یوریا"
@@ -73,7 +70,7 @@ object HudhudSeedSide {
         for ((ln, l) in numbered("/hudhud/heldout.tsv")) {
             val (lang, label, text) = l.split('\t', limit = 3)
             val side = heldSide[label] ?: continue
-            out += Row("heldout", "heldout.tsv", ln, "$lang/$label", lang, heldFilled(lang, text), null, setOf(side), label, heldNames, heldGoods) { heldTopics }
+            out += Row("heldout", "heldout.tsv", ln, "$lang/$label", lang, heldFilled(lang, text), null, setOf(side), label, heldNames, heldGoods) { heldTopics(lang) }
         }
         for (set in listOf("owner_set", "owner_1000")) for ((ln, l) in numbered("/hudhud/$set.tsv")) {
             val r = l.split('\t'); val ok = r.last().split('|'); val g = sidesOf(ok)

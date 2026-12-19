@@ -31,11 +31,8 @@ object HudhudBaseline {
         Hudhud.Name(101, "Urea"), Hudhud.Name(102, "یوریا"), Hudhud.Name(103, "يوريا"), Hudhud.Name(104, "यूरिया"),
         Hudhud.Name(105, "ইউরিয়া"), Hudhud.Name(106, "DAP"), Hudhud.Name(107, "Sugar")
     )
-    private val heldTopics = listOf(
-        Hudhud.Topic("faq_backup", "Backup بیک اپ بیک‌اپ बैकअप ব্যাকআপ نسخة احتياطية پشتیبان cadangan", "Take a backup of the book"),
-        Hudhud.Topic("faq_invoice", "Invoice انوائس اِنوائس इनवॉइस বিল ইনভয়েস فاتورة فاکتور faktur bill", "Make an invoice"),
-        Hudhud.Topic("faq_customer", "Customer گاہک گراهڪ ग्राहक গ্রাহক عميل مشتری pelanggan", "Add a customer")
-    )
+    /** BC-1113: the app's own help pages of the row's language ([HudhudRealPages.heldOut]), never three stubs. */
+    private fun heldTopics(lang: String) = HudhudRealPages.heldOut(lang)
     private val peopleWritten: Map<String, Long> = names.associate { it.name to it.id } +
         listOf("علی رضا", "علي رضا", "अली रज़ा", "আলী রাজা").associateWith { 1L }
     private val goodsWritten: Map<String, Long> = goods.associate { it.name to it.id } +
@@ -222,7 +219,7 @@ object HudhudBaseline {
         // held-out
         for (h in heldRows) {
             val said = heldFilled(h.lang, h.text)
-            val got = timed(f, timing, "heldout") { Hudhud.understand(said, heldNames, heldTopics, h.lang, heldGoods) }
+            val got = timed(f, timing, "heldout") { Hudhud.understand(said, heldNames, heldTopics(h.lang), h.lang, heldGoods) }
             val label = heldLabel(got)
             f.rate("heldout strict", h.lang).add(label == h.label)
             sink?.row("heldout", "${h.lang}\t${h.label}\t${h.text}", label ?: "(none)", label == h.label)
@@ -452,7 +449,7 @@ object HudhudBaseline {
 
         // warm-up, then the measured pass with the shipped sense
         System.err.println("warm-up")
-        heldRows.take(600).forEach { Hudhud.understand(heldFilled(it.lang, it.text), heldNames, heldTopics, it.lang, heldGoods) }
+        heldRows.take(600).forEach { Hudhud.understand(heldFilled(it.lang, it.text), heldNames, heldTopics(it.lang), it.lang, heldGoods) }
         System.err.println("shipped pass")
         val shippedFigures = pass(timing = true, collectConfusion = true)
         printAccuracy(shippedFigures)

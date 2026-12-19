@@ -71,4 +71,16 @@ object HudhudRealPages {
 
     /** The pages as the app hands them to Hudhud on a phone that speaks [language]. */
     fun forApp(language: String): List<Hudhud.Topic> = topics(foldersFor(language))
+
+    private val heldOutPages = HashMap<String, List<Hudhud.Topic>>()
+
+    /**
+     * BC-1113 (19 Dec 2026), the held-out set's contract: its sentences are read with the app's own help pages of the row's language
+     * ([forApp]; the set writes Indonesian "id", the app "in"), as the owner's and the review sets are — never with three stub pages, under
+     * which a how-to about any other page had nothing to open and fell to the list of what he can do, and a page that opens in the app
+     * for a sentence of the book ("aaj ki invoices dikhao" was the documents page, BC-1540) was never seen. One reader for every
+     * measurement of the set (the baseline, the cycle, the calibration, the recipe, the seed probe, the sense and entity tests).
+     */
+    fun heldOut(language: String): List<Hudhud.Topic> =
+        synchronized(heldOutPages) { heldOutPages.getOrPut(language) { forApp(if (language == "id") "in" else language) } }
 }
