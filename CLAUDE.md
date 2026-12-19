@@ -4751,7 +4751,7 @@ Importance 6-10 by item. Plain shared Kotlin was compiled and run here (lesson 9
   9: only the sealed set is said as accuracy).
 - **Cashbook money form (audit L160, BC-241):** a rebuilt screen keeps the way paid and the day picked
   (`CashbookActivity.keptForm`, CashFormKeepTest).
-- **Checked and closed, no change needed:** L006 (aab.yml runs run_release_checks.sh since 17 Nov), L021 (Windows Hudhud opens
+- **Checked and closed, no change needed:** L006 (aab.yml runs run_release_checks.sh since 17 Nov; since 19 Dec it runs merge_gate.sh), L021 (Windows Hudhud opens
   on the card's window: `DeskStart`, and keeps its own counts), L161 ("Imran ka phone number" with no Imran asks whose: right),
   L162 ("Ali Raza se kitna milega" is his balance: right), T19 (Gemma's prohibited-use page read: audit phase_t19).
 

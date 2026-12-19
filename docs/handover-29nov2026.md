@@ -81,7 +81,7 @@ A bug is an example of a class: find the root cause, list every related phrasing
 
 1. Read `CLAUDE.md` (the 26 Nov night section and lessons 163–169 are the newest) and this file.
 2. Local checks: `scripts/shared_harness/run.sh` (verdict is the summary line in `build/shared-harness/tout.txt`),
-   `scripts/hudhud_baseline.sh --no-seeds`, `bash scripts/run_release_checks.sh` (its list must match `strings.yml`).
+   `scripts/hudhud_baseline.sh --no-seeds`, `bash scripts/merge_gate.sh` (its list must match `strings.yml`).
 3. Helpers each get their own `git worktree`, exclusive files, and never push; the lead merges (`docs/bug-classes.tsv`
    conflicts: keep both sides, check there are no duplicate ids) and pushes once to `kmp-desktop-16` only.
 4. Read CI through check-run annotations on the GitHub API, not logs. A failed job may be re-run with

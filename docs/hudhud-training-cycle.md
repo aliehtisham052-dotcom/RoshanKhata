@@ -6,7 +6,7 @@ done only when a mistake is proven (the owner's check-log marks, his lists, a na
 ```
 scripts/hudhud_cycle.sh --additions FILE                  # gate, learn, measure, compare, calibrate, verdict; writes only build/
 scripts/hudhud_cycle.sh --additions FILE --apply          # the same; if SHIP, writes the bank, sense.bin, ledger, manifest
-scripts/hudhud_cycle.sh --self-test                       # the cycle's own checks, no Java (about 30 s; run_release_checks.sh)
+scripts/hudhud_cycle.sh --self-test                       # the cycle's own checks, no Java (about 30 s; merge_gate.sh)
 ```
 
 Options: `--next-key` (recipe 3, below), `--sealed DIR` (the owner's sealed set, outside the repository: an addition

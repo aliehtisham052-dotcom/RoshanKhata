@@ -219,7 +219,7 @@ HttpURLConnection, openConnection, sockets, InetAddress, HttpClient, WebSocket, 
 and no reference to a top-level name of the shared module's network files (CustomerLink, CustomerPage, JdkLines, LiveCloud,
 LiveControl, LiveWire, Rfc3161, WarisCrypto, EcMath, WifiSync — found by their own network imports). Comments and strings are
 blanked as `check_hudhud_readonly.py` does. The allow-list is empty. Wired into the Strings workflow (paths and step, next to
-the read-only check) and `scripts/run_release_checks.sh`. It is a code check, not a run: it proves the closure names no
+the read-only check) and `scripts/merge_gate.sh`. It is a code check, not a run: it proves the closure names no
 network, not that a phone made no call.
 
 **Proof by deliberate breakage** (on the committed tree 06edd0f, one change at a time, each put back with `git checkout`,
@@ -238,4 +238,4 @@ the tree clean after; lesson 153):
 New: `scripts/hudhud_calib_folds.py`, `scripts/hudhud_calibrate.sh`, `scripts/shared_harness/HudhudCalibrate.kt`,
 `scripts/shared_harness/patch_gates.py`, `scripts/check_hudhud_offline.py`, `scripts/hudhud_model_card.py`,
 `docs/hudhud-model-card-template.md`, this file. Changed: `scripts/hudhud_sets.py` (near scan, `--sealed`, `--near-list`,
-`--near-strict`), `.github/workflows/strings.yml`, `scripts/run_release_checks.sh`.
+`--near-strict`), `.github/workflows/strings.yml`, `scripts/merge_gate.sh`.

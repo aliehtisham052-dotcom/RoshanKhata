@@ -70,10 +70,12 @@ jobs:
       # R37 (23 Oct 2026): the one build that reaches shopkeepers was the only one packaged with no
       # correctness gate. The string checks (seconds, plain Python) and the same tests as build.yml
       # run before the keystore is even decoded; a red one stops the release.
-      - name: Strings and generated copies (every Strings check, scripts/run_release_checks.sh)
+      - name: Strings and generated copies (every Strings check, scripts/merge_gate.sh)
         run: |
           pip install --quiet pillow
-          bash scripts/run_release_checks.sh
+          # merge_gate.sh skips the apt-get lines of strings.yml (it does not install); the cycle self-test needs numpy.
+          sudo apt-get install -y -q python3-numpy
+          bash scripts/merge_gate.sh
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:

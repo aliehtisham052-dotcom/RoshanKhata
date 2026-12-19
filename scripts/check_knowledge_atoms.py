@@ -2,7 +2,7 @@
 """Hudhud's knowledge atoms (Marhala 9, lane B, D16; 26 Nov 2026): shared/hudhud/knowledge/atoms.tsv, checked, and the table the app
 ships written from it.
 
-    python3 scripts/check_knowledge_atoms.py           # check (Strings CI, run_release_checks.sh); exit 1 on any problem
+    python3 scripts/check_knowledge_atoms.py           # check (Strings CI, merge_gate.sh); exit 1 on any problem
     python3 scripts/check_knowledge_atoms.py --write   # write HudhudKnowledgeAtoms.kt from atoms.tsv, then check
     python3 scripts/check_knowledge_atoms.py --self-test   # plant each lifecycle fault in a copy of a row and prove it is caught
 
