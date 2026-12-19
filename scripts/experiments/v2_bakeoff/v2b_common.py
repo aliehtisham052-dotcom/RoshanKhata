@@ -23,12 +23,16 @@ import sys
 import unicodedata
 from pathlib import Path
 
+
 PACK = Path(__file__).resolve().parent
 ROOT = PACK.parents[2]
 EXAM_DIR = ROOT / "scripts" / "experiments" / "v2_exam"
 LABEL_MAP = ROOT / "docs" / "hudhud-label-map.tsv"
 BANK = ROOT / "shared" / "src" / "jvmSharedTest" / "resources" / "hudhud" / "bank.tsv"
 DEV_PAIRS = EXAM_DIR / "direction_pairs_dev.tsv"
+if str(EXAM_DIR) not in sys.path:
+    sys.path.insert(0, str(EXAM_DIR))
+import number_words as NW      # the number-word reader lives with the exam spec (v2_exam), shared by the validator and the scorer
 
 ACTIONS = ("ANSWER", "CLARIFY", "UNSUPPORTED")
 SLOT_ROLES = ("party", "item", "amount", "date")
@@ -135,12 +139,27 @@ def fold(s):
     return " ".join(nfc(s).casefold().split())
 
 
-def mention_in_text(mention, text):
-    """True if the mention is written in the sentence (exactly, up to case, spaces, Unicode form and digit script)."""
+VALUE_ROLES = ("amount", "date")      # derived by value (docs/v2-exam-spec.md section 3, BC-1453); names and items stay exact spans
+
+
+def mention_in_text(mention, text, role=None):
+    """True if the mention is written in the sentence (exactly, up to case, spaces, Unicode form and digit script).
+    For role amount / date a number is compared by VALUE: 5000 is mentioned by 'paanch hazar', '5,000' and '5k', but 6000 is not."""
     m, t = fold(mention), fold(text)
     if not m:
         return False
-    return m in t or ascii_digits(m) in ascii_digits(t)
+    if m in t or ascii_digits(m) in ascii_digits(t):
+        return True
+    return role in VALUE_ROLES and NW.same_value_in_text(mention, text)
+
+
+def mention_key(role, mention):
+    """What two mentions of one role are compared by: the number for amount / date when the mention is one, else the folded span."""
+    if role in VALUE_ROLES:
+        v = NW.parse_amount(mention)
+        if v is not None:
+            return ("value", v)
+    return fold(mention)
 
 
 # ------------------------------------------------------------------------------------------------------------ slots

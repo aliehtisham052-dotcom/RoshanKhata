@@ -66,7 +66,7 @@ def convert(cases, dump_rows, cfg):
         for pid in [x for x in r["party_ids"].split(",") if x]:
             if pid in names:
                 slots.append(("party", names[pid]))
-        if r["amount"] and mention_in_text(r["amount"], c["text"]):
+        if r["amount"] and mention_in_text(r["amount"], c["text"], "amount"):
             slots.append(("amount", r["amount"]))
         slots.append(("side", r["side"] or "NONE"))
         meaning = r["label"] if r["label"] else "-"

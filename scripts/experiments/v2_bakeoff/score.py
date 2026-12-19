@@ -20,7 +20,7 @@ import json
 import sys
 from collections import Counter, defaultdict
 
-from v2b_common import (MEANING_SIDE, OPPOSITE, SUITES, load_cases, mention_in_text, percentile, read_meta, read_predictions,
+from v2b_common import (MEANING_SIDE, OPPOSITE, SUITES, load_cases, mention_in_text, mention_key, percentile, read_meta, read_predictions,
                         rule_of_three, side_of, slot_side, fold, load_config)
 
 MENTION_ROLES = ("party", "item", "amount", "date")
@@ -42,10 +42,10 @@ def case_outcome(case, pred):
     if action == "ANSWER" and exp_side in OPPOSITE:
         seen = {slot_side(pslots), MEANING_SIDE.get(meaning)}
         wrong_dir = OPPOSITE[exp_side] in seen
-    fabricated = [r for r, v in pslots if r in MENTION_ROLES and not mention_in_text(v, case["text"])]
+    fabricated = [r for r, v in pslots if r in MENTION_ROLES and not mention_in_text(v, case["text"], r)]
     exp_mentions = [(r, v) for r, v in case["_slots"] if r in MENTION_ROLES]
-    got_mentions = {(r, fold(v)) for r, v in pslots if r in MENTION_ROLES}
-    found = sum(1 for r, v in exp_mentions if (r, fold(v)) in got_mentions)
+    got_mentions = {(r, mention_key(r, v)) for r, v in pslots if r in MENTION_ROLES}
+    found = sum(1 for r, v in exp_mentions if (r, mention_key(r, v)) in got_mentions)
     valid = (not missing) and str(pred.get("valid", "1")).strip() != "0"
     lat = None
     if not missing and str(pred.get("latency_ms", "")).strip() not in ("", "-"):

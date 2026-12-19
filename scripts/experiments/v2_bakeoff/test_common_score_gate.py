@@ -28,6 +28,22 @@ class CommonTests(unittest.TestCase):
         self.assertFalse(C.mention_in_text("Zeeshan Ali", "Zeeshan ne 7300 diye"))
         self.assertFalse(C.mention_in_text("", "x"))
 
+    def test_amount_is_compared_by_value_names_by_span(self):
+        t = "Kamran ne paanch hazar diye"
+        self.assertTrue(C.mention_in_text("5000", t, "amount"))                       # BC-1453: the number the words say
+        self.assertTrue(C.mention_in_text("paanch hazar", "Kamran ne 5,000 diye", "amount"))
+        self.assertTrue(C.mention_in_text("5000", "Hina ko پانچ ہزار diye", "amount"))
+        self.assertTrue(C.mention_in_text("5000", "Hina ne पाँच हज़ार diye", "amount"))
+        self.assertTrue(C.mention_in_text("500", "Hina ne five hundred diye", "amount"))
+        self.assertTrue(C.mention_in_text("2500", "Hina ne dhai hazar diye", "amount"))
+        self.assertFalse(C.mention_in_text("6000", t, "amount"))                      # a number the sentence does not say
+        self.assertFalse(C.mention_in_text("5000", t))                                # no role: the old literal rule, unchanged
+        self.assertFalse(C.mention_in_text("Kamraan", t, "party"))                    # a name is never read by value
+        self.assertFalse(C.mention_in_text("paanch", "Hina ne 5000 diye", "party"))
+        self.assertEqual(C.mention_key("amount", "5k"), C.mention_key("amount", "paanch hazar"))
+        self.assertNotEqual(C.mention_key("amount", "6000"), C.mention_key("amount", "paanch hazar"))
+        self.assertEqual(C.mention_key("party", "Kamran"), C.mention_key("party", "kamran "))
+
     def test_side_of(self):
         self.assertEqual(C.side_of("entry_got", []), "IN")
         self.assertEqual(C.side_of("party_balance", [("side", "OUT")]), "OUT")
@@ -133,6 +149,16 @@ class ScoreTests(unittest.TestCase):
         r = self.run_score(p)
         self.assertEqual(r["fabricated_slots"], 2)
         self.assertEqual(r["fabricated_rows"], 2)
+
+    def test_spoken_amount_is_not_fabricated_but_a_wrong_number_is(self):
+        case = {"id": "V1", "text": "Kamran ne paanch hazar diye", "expected_meaning": "entry_got", "expected_action": "ANSWER",
+                "_slots": [("party", "Kamran"), ("amount", "paanch hazar"), ("side", "IN")]}
+        for said, fabricated, found in [("5000", 0, 2), ("paanch hazar", 0, 2), ("5k", 0, 2), ("6000", 1, 1), ("paanch sau", 1, 1)]:
+            out = S.case_outcome(case, dict(pred("V1", "entry_got", [("party", "Kamran"), ("amount", said), ("side", "IN")], "ANSWER"),
+                                            _slots=[("party", "Kamran"), ("amount", said), ("side", "IN")]))
+            self.assertEqual((out["fabricated"], out["found"]), (fabricated, found), said)
+        out = S.case_outcome(case, dict(pred("V1", "entry_got", [("party", "Kamraan")], "ANSWER"), _slots=[("party", "Kamraan")]))
+        self.assertEqual(out["fabricated"], 1)
 
     def test_false_confident_and_ambiguity(self):
         p = self.perfect()
