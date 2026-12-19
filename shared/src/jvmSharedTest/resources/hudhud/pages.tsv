@@ -46,3 +46,5 @@ screen_payment_voice	paisa_title	hudhud_page_paisa
 screen_viewer	viewer_menu	hudhud_page_viewer
 screen_waris	waris_title	hudhud_page_waris
 faq_khata_link	clink_menu	hudhud_page_khata_link
+screen_profile	business_profile	hudhud_page_profile
+screen_greeting	hudhud_greet_title	hudhud_page_greeting

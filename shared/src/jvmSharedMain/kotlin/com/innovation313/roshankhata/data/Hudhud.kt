@@ -4287,7 +4287,7 @@ object Hudhud {
         "پیسے دے سکتا ہے", "पैसे दे सकता है") }
     private val TO_HIM: Set<String> by lazy { listOf("ko", "kou", "کو", "को").map { norm(it) }.toSet() }
     private val SHOP_CAN_GIVE by lazy { listOf("de sakta hoon", "de sakta hun", "de sakti hoon", "de sakti hun", "de sakun", "de sakoon",
-        "de sakte hain hum", "can i give", "can we give", "دے سکتا ہوں", "دے سکوں", "दे सकता हूं", "दे सकता हूँ", "दे सकूं") }
+        "de sakte hain hum", "can i give", "can we give", "دے سکتا ہوں", "دے سکوں", "दे सकता हूं", "दे सकता हूँ", "दे सकूं", "نسیه بدم", "نسیه بدهم") }
     private val ROOM_ONLY_WORDS by lazy { listOf("gunjaish", "limit mein", "limit me", "limit baqi", "limit bachi", "room left", "گنجائش",
         "لمٹ میں", "गुंजाइश", "लिमिट में") }
 
@@ -4301,13 +4301,15 @@ object Hudhud {
 
     private val LIMIT_ROOM_WORDS by lazy { listOf("de sakta", "de sakte", "de sakti", "de sakun", "de sakoon", "gunjaish", "limit mein kitna",
         "limit me kitna", "limit baqi", "limit bachi", "room left", "can i give", "can we give", "more credit can i",
-        "دے سکتا", "دے سکتے", "گنجائش", "لمٹ میں کتنا", "दे सकता", "दे सकते", "गुंजाइश", "लिमिट में कितना") }
+        "دے سکتا", "دے سکتے", "گنجائش", "لمٹ میں کتنا", "दे सकता", "दे सकते", "गुंजाइश", "लिमिट में कितना",
+        // BC-1349 E2: Farsi "تا چقدر میتونم به X نسیه بدم" (how much credit can I give X).
+        "نسیه بدم", "نسیه بدهم") }
     /**
      * Room left is a how-much ("kitna", "gunjaish", "limit mein kitna"): "Ali mujhe de sakta hai" is not, and a yes or no ("can I give
      * Bashir more credit", "Ali ko aur udhaar doon?") is Marhala 10's more-credit advice ([Ask.Advise]), never this.
      */
     private val ROOM_CONTEXT by lazy { listOf("kitna", "kitni", "kitne", "how much", "gunjaish", "limit mein", "limit me", "limit baqi",
-        "limit bachi", "room left", "کتنا", "کتنی", "گنجائش", "कितना", "कितनी", "गुंजाइश") }
+        "limit bachi", "room left", "کتنا", "کتنی", "گنجائش", "कितना", "कितनी", "गुंजाइश", "تا چقدر") }
     private val LIMIT_NOUNS by lazy { listOf("limit", "hadd", "had", "لمٹ", "لیمٹ", "حد", "लिमिट", "हद") }
     private val RAISE_WORDS by lazy { listOf("barha", "barhaa", "barhao", "barhaun", "barhaon", "barhani", "barhana", "badha", "badhao", "badhaun",
         "bara do", "bara doon", "zyada kar", "ziada kar", "upar kar", "increase", "raise", "بڑھا", "بڑھاؤ", "بڑھانی", "बढा", "बढ़ा",
@@ -5428,6 +5430,11 @@ object Hudhud {
                 return Ask.Record(RecordFacet.STAFF_PAY, who, VoiceQuestion.Window.LAST_MONTH)
             }
             if (paidSaid && !dueSaid) staffRec(RecordFacet.STAFF_PAID)?.let { return it }
+            // BC-1349 E8 (19 Dec 2026): when the staff's salary is due ("staff ki salary kab deni hai"), nobody named: the staff's dues,
+            // never the shop's payables by "deni hai".
+            if (salary && who.isEmpty() && named.isEmpty() && dueSaid && window == null && mind.has(HudhudMind.C.WHEN)) {
+                return Ask.Status(StatusOf.STAFF)
+            }
             // An advance said by its word with no name and no day (review O: "staff ko advance kitna diya" was a count of the staff):
             // the staff's standing, which the held-out set reads it as.
             if (has(joined, ADVANCE_WORDS) && staffWord) return Ask.Status(StatusOf.STAFF)
@@ -6251,6 +6258,8 @@ object Hudhud {
         // Someone who does not yet know his way (15 Nov 2026, review D): "mujhe samajh nahi aa raha kya poochun" is a request for the
         // list of what he can tell; the sense, hearing "mujhe" and "samajh", took it for "do you know my name" at 0.9 and more.
         if (ruled == Ask.Abilities && has(joined, GUIDE_ME)) return ruled
+        // BC-1541/BC-1542: an order to turn the morning greeting off or on is never the greeting the sense hears in it.
+        if (ruled == Ask.Help("screen_greeting")) return ruled
         // Review O (15 Nov 2026): what the rules read from the words the sense was never taught. Which way money is owed, said in the
         // accountant's words ("receivables", "على الزبائن", "pay me"): the sense took them for money that came in. The day's own
         // summary ("aaj din kaisa raha"): the sense took it for the time. Credit given over a span ("is mahine kitna udhaar diya
@@ -7087,6 +7096,11 @@ object Hudhud {
             }
         }
         val how = has(joined, HOW)
+        // BC-1542 (19 Dec 2026): the app's privacy asked by its own word ("اس ایپ میں پرائیویسی کیسی ہے") is the privacy answer, never a help
+        // page that one common word ("ایپ") reached by the search's weights; a lock or hiding asked beside it keeps its own page.
+        if (has(joined, PRIVACY_SAID) && !has(joined, LOCK_WORDS) && !has(joined, HIDE_WORDS) && said.none { w -> w.any { it.isDigit() } }) {
+            return Ask.About(AboutTopic.PRIVACY)
+        }
         if (how) (howToPage(joined, topics) ?: helpOf(said, topics))?.let { return Ask.Help(it) }
         // A delete said as an order (15 Nov 2026, review O): "Ali Raza ka khata delete kar do" showed his balance, as if done. He
         // deletes nothing; the help page says where deleting and the bin are. Before any name, so the person is not the answer.
@@ -7289,6 +7303,7 @@ object Hudhud {
         // The drawer asked beside a sales or owed word (10 Dec 2026, BC-906, the P10 plan's K1): "sale ke mutabiq galle mein kitni raqam
         // honi chahiye", "गले में कितनी रकम होनी चाहिए", "mere paas kitna cash baqi hai" were the day's sales or the shop's to-get. Nobody
         // named, a drawer word (or cash with "in hand"/"left"), and not the till's past of the day ("aaj gala kitna hua" stays the sales).
+        if (named.isEmpty() && product.isEmpty()) dayShapes(joined, mind, window)?.let { return it }
         if (named.isEmpty() && product.isEmpty() && drawerAsked(joined, window)) return Ask.Drawer
         if (figure != null) return figureOver(figure, window)
         if (willPay && (has(joined, WHEN) || has(joined, WHO))) return Ask.WhenPays(emptyList())
@@ -7310,6 +7325,10 @@ object Hudhud {
         val small = talk(said, whole = false, names, goods)
         val courtesyAlone = greetingOnly && !has(joined, TURN_OFF) && (small != null || has(joined, SALAAM) || has(joined, HELLO))
         if (VoiceQuestion.benefitOf(heard) != VoiceQuestion.BenefitOf.THING && !timesOnADay && !courtesyAlone) helpOf(said, topics)?.let { return Ask.Help(it) }
+        // BC-1541/BC-1542 (19 Dec 2026): an order to turn the greeting off or on ("subah ka salaam band karo") is no greeting: the morning
+        // greeting's page, which says where its switch is.
+        if (greetingOnly && (has(joined, TURN_OFF) || has(joined, GREETING_ON)) && (has(joined, SALAAM) || has(joined, HELLO) || has(joined, MORNING_WORDS)) &&
+            topics.any { it.key == "screen_greeting" }) return Ask.Help("screen_greeting")
         // Small talk inside a longer sentence ("thanks a lot", "kaise ho yaar sab theek"): only when nothing else fits.
         small?.let { return it }
         if (greetingOnly && has(joined, SALAAM)) return Ask.Salaam
@@ -7743,6 +7762,9 @@ object Hudhud {
         if (has(joined, CARDS)) {
             page(if (m.has(HudhudMind.C.CUSTOMER)) "intro_customer_qr" else "screen_card")?.let { return it }
         }
+        // BC-1542: an order about the shop's logo or profile ("dukan ka logo lagao", "profile mein logo daalo"): its page, never a cost by
+        // the "lagao" of the order.
+        if (profileAsked(joined)) page("screen_profile")?.let { return it }
         // Customers who stopped coming (15 Nov 2026, review O: "kaun sa gahak aana band ho gaya" was the unpaid list, "which customers
         // stopped coming" the cash flow's "coming"): their own page, before the words of what is coming.
         if (has(joined, LAPSED)) page("screen_lapsed")?.let { return it }
@@ -7834,12 +7856,14 @@ object Hudhud {
             !has(joined, GOODS_CAME) && !(window != null && m.has(HudhudMind.C.HAPPENED) && !has(joined, WAY))
         ) {
             val key = when {
+                // BC-1542: a supplier said in a word the concepts lack, and no bill word: the khata, where a supplier is added.
+                !billWord && has(joined, SUPPLIER_NOUNS_SAID) -> "screen_khata"
                 billWord || m.has(HudhudMind.C.BILL) -> "screen_bills"
                 firm(HudhudMind.C.STAFF) -> "intro_staff"
                 m.has(HudhudMind.C.CHEQUE) -> "intro_cheques"
                 m.has(HudhudMind.C.PLAN) -> "intro_plans"
-                m.has(HudhudMind.C.GOODS) -> "screen_products"
-                m.any(HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER, HudhudMind.C.ENTRY) -> "screen_khata"
+                m.has(HudhudMind.C.GOODS) || has(joined, GOODS_NOUNS_SAID) -> "screen_products"
+                m.any(HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER, HudhudMind.C.ENTRY) || has(joined, SUPPLIER_NOUNS_SAID) -> "screen_khata"
                 else -> null
             }
             key?.let { page(it) }?.let { return it }
@@ -7915,9 +7939,13 @@ object Hudhud {
         has(joined, PAPERS_SUM) && VoiceQuestion.windowOf(joined) != null && !has(joined, ONE_PAPER)
 
     private val PAPERS_SUM by lazy { listOf("total", "totals", "kul", "jor", "jod", "majmooa", "ٹوٹل", "کل رقم", "جوڑ", "مجموعہ", "टोटल", "कुल", "जोड़",
-        "মোট", "সর্বমোট", "টোটাল", "مجموع", "إجمالي", "اجمالي", "الإجمالي", "جمع کل", "مجموعه", "ڪل", "جوڙ", "totalnya") }
+        "মোট", "সর্বমোট", "টোটাল", "مجموع", "إجمالي", "اجمالي", "الإجمالي", "جمع کل", "مجموعه", "ڪل", "جوڙ", "totalnya",
+        // BC-1541: Sindhi "of how much money" ("خريداري جا بل ڪيتري رقم جا ٿيا": the purchase bills came to how much).
+        "ڪيتري رقم جا", "ڪيتري رقم جو", "ڪيتري رقم جي") }
     /** Arabic's purchases with the article ("فواتير المشتريات"), which [PURCHASE_SIDE]'s bare "مشتريات" does not match (BC-1115). */
-    private val PURCHASES_AR by lazy { listOf("المشتريات", "الشراء") }
+    private val PURCHASES_AR by lazy { listOf("المشتريات", "الشراء",
+        // BC-1541: Sindhi "purchase" ("خريداري جا بل"), which [PURCHASE_SIDE]'s whole word "خرید" does not match.
+        "خريداري") }
     /** The bills' plural and joined forms [BILL_WORDS] does not hold (Hindi "बिलों", Sindhi "بلن", Bengali "বিলের"), for [papersSummed]'s count. */
     private val BILLS_FORMS by lazy { listOf("बिलों", "बिलो", "بلن", "بلون", "বিলের", "বিলগুলো", "বিলগুলোর", "فواتير", "فاکتورها", "فاکتورهای") }
     private val ONE_PAPER by lazy { listOf("is bill", "us bill", "this bill", "that bill", "is invoice", "this invoice", "اس بل", "اس انوائس", "इस बिल",
@@ -8012,13 +8040,22 @@ object Hudhud {
         "hifazat karun", "محفوظ", "حفاظت", "آمن", "أمان", "الأمان", "امنیت", "ایمن", "سلامت", "حفاظت", "सुरक्षित", "सुरक्षा",
         "নিরাপদ", "নিরাপত্তা", "aman", "keamanan") }
     /** Whether the book leaves the phone: the privacy answer, not a help page. */
+    private val PRIVACY_SAID by lazy { listOf("privacy", "privasi", "پرائیویسی", "پرائیوسی", "پرائيويسي", "प्राइवेसी", "निजता", "গোপনীয়তা",
+        "প্রাইভেসি", "الخصوصية", "خصوصية", "حریم خصوصی") }
     private val DATA_LEAVES by lazy { listOf("internet par jata", "internet pe jata", "online jata", "server par", "bahar jata",
         "kisi ko dikhta", "share hota", "share karta", "kahan jata", "upload hota", "انٹرنیٹ پر جاتا", "باہر جاتا", "کسی کو دکھتا",
         "يذهب إلى الإنترنت", "يرسل", "به اینترنت می‌رود", "ارسال می‌شود", "इंटरनेट पर जाता", "बाहर जाता", "ইন্টারনেটে যায়",
         "বাইরে যায়", "dikirim ke internet", "dibagikan") }
+    /** BC-1542: goods and suppliers in words the rules' concepts lack (Farsi "کالا", Arabic "منتج", Sindhi "شيءِ"; "مورد", "تامین‌کننده"). */
+    private val GOODS_NOUNS_SAID by lazy { listOf("کالا", "کالای", "منتج", "منتجات", "منتجا", "شيءِ", "شي", "produk", "barang", "item", "items",
+        "product", "products", "cheez", "آئٹم", "आइटम", "সামগ্রী", "পণ্য") }
+    private val SUPPLIER_NOUNS_SAID by lazy { listOf("مورد", "موردين", "تامین‌کننده", "تامین کننده", "تأمین‌کننده", "سپلائر", "سپلائير", "pemasok",
+        "supplier", "suppliers", "सप्लायर", "সাপ্লায়ার") }
     private val ADD_NEW by lazy { listOf("naya", "nayi", "naye", "new", "add", "add karna", "add karo", "shamil", "darj karna", "daalna",
         "dalna", "نیا", "نئی", "نئے", "شامل", "ایڈ", "جديد", "جديدة", "جديدا", "أضف", "أضيف", "اضيف", "إضافة", "جدید", "اضافه", "افزودن", "نئون", "نئين",
-        "شامل ڪريو", "नया", "नई", "नए", "जोड़ना", "जोड़ो", "ऐड", "নতুন", "যোগ", "যোগ করুন", "baru", "tambah", "tambahkan") }
+        "شامل ڪريو", "नया", "नई", "नए", "जोड़ना", "जोड़ो", "ऐड", "নতুন", "যোগ", "যোগ করুন", "baru", "tambah", "tambahkan",
+        // BC-1542: Sindhi "add" is written with its own "ڊ" ("ايڊ ڪجي"), never Urdu's "ڈ".
+        "ايڊ") }
     /** What a member of staff may see or do. */
     private val ACCESS_WORDS by lazy { listOf("access", "ijazat", "ikhtiyar", "permission", "kya kya dikhe", "kya dikhta", "kya dekh",
         "role", "اجازت", "اختیار", "رسائی", "صلاحية", "صلاحيات", "دسترسی", "اجازه", "اجازت", "अनुमति", "पहुँच", "অনুমতি",
@@ -8378,19 +8415,29 @@ object Hudhud {
     private fun facetOf(m: HudhudMind.Read, spanLast: Boolean = false): Facet? {
         val last = !spanLast && m.has(HudhudMind.C.LAST)
         return when {
-        m.has(HudhudMind.C.PHONE) -> Facet.PHONE
-        m.has(HudhudMind.C.LIMIT) -> Facet.LIMIT
+        m.has(HudhudMind.C.PHONE) || has(m.said.joinToString(" "), FACET_PHONE_SAID) -> Facet.PHONE
+        m.has(HudhudMind.C.LIMIT) || has(m.said.joinToString(" "), FACET_LIMIT_SAID) -> Facet.LIMIT
         m.has(HudhudMind.C.PROMISE) -> Facet.PROMISE
         // "Since when has he not paid" is his last payment, not the day he began (25 Nov 2026, H4: the rules said SINCE, the retrained sense 0.89 sure of the payment).
         (m.has(HudhudMind.C.SINCE_WHEN) && !m.has(HudhudMind.C.PAYMENT)) || (m.has(HudhudMind.C.FIRST) && m.any(HudhudMind.C.ENTRY, HudhudMind.C.WHEN, HudhudMind.C.DATE, HudhudMind.C.PAYMENT)) -> Facet.SINCE
         m.has(HudhudMind.C.PAYMENT) && (last || m.any(HudhudMind.C.WHEN, HudhudMind.C.DATE, HudhudMind.C.SINCE_WHEN)) -> Facet.LAST_PAYMENT
         last || (m.has(HudhudMind.C.ENTRY) && m.any(HudhudMind.C.WHEN, HudhudMind.C.DATE)) -> Facet.LAST_ENTRY
         m.any(HudhudMind.C.ENTRY, HudhudMind.C.TIMES) && m.any(HudhudMind.C.HOW_MANY, HudhudMind.C.ALL) -> Facet.ENTRIES
-        m.any(HudhudMind.C.FATHER, HudhudMind.C.VILLAGE, HudhudMind.C.ADDRESS, HudhudMind.C.INFO, HudhudMind.C.WHERE, HudhudMind.C.NAME) -> Facet.DETAILS
+        m.any(HudhudMind.C.FATHER, HudhudMind.C.VILLAGE, HudhudMind.C.ADDRESS, HudhudMind.C.INFO, HudhudMind.C.WHERE, HudhudMind.C.NAME) ||
+            has(m.said.joinToString(" "), FACET_VILLAGE_SAID) -> Facet.DETAILS
         m.has(HudhudMind.C.WHO) && !m.any(HudhudMind.C.PAYMENT, HudhudMind.C.ENTRY, HudhudMind.C.HOW_MANY) -> Facet.DETAILS
         else -> null
         }
     }
+
+    /**
+     * BC-1349 group E2 (19 Dec 2026): a named man's number, limit or village said in Farsi, read by the RULES (never [HudhudMind]'s
+     * words, which are the sense's features, D15-26): "شماره X چنده", "لیمیت X چنده", "X از کدام روستاست". With no sense the rules
+     * read his balance, a money figure in place of the fact.
+     */
+    private val FACET_PHONE_SAID by lazy { listOf("شماره", "شمارش", "شماره اش", "شماره تلفن", "شماره موبایل") }
+    private val FACET_LIMIT_SAID by lazy { listOf("لیمیت", "سقف اعتبار", "سقف نسیه") }
+    private val FACET_VILLAGE_SAID by lazy { listOf("روستا", "روستاست", "روستای", "کدام ده") }
 
     /**
      * What is asked about a named product: its suppliers' rates (cheaper, dearer, from whom), when it last came, its
@@ -8413,6 +8460,8 @@ object Hudhud {
             sold -> GoodsFacet.SOLD
             m.said.joinToString(" ").let { has(it, BOUGHT_FROM) || BOUGHT_FROM_EN.containsMatchIn(it) } -> GoodsFacet.SUPPLIERS
             m.any(HudhudMind.C.CHEAP, HudhudMind.C.DEAR, HudhudMind.C.SUPPLIER, HudhudMind.C.FROM_WHOM) -> GoodsFacet.SUPPLIERS
+            // BC-1349 group E4 (19 Dec 2026): who supplies it, said in Bengali or Indonesian, read by the rules (not [HudhudMind]).
+            has(m.said.joinToString(" "), GOODS_SUPPLIERS_SAID) -> GoodsFacet.SUPPLIERS
             m.has(HudhudMind.C.CAME) && m.any(HudhudMind.C.LAST, HudhudMind.C.WHEN, HudhudMind.C.DATE) -> GoodsFacet.LAST_IN
             // How long since it came ("Urea aaye kitne din ho gaye", "how many days since Urea came"; 17 Nov 2026, L004): the last
             // delivery, whose day the card gives. It was the product's overview.
@@ -8422,6 +8471,8 @@ object Hudhud {
             m.has(HudhudMind.C.WHO) && m.has(HudhudMind.C.BOUGHT) -> GoodsFacet.BUYERS
             m.any(HudhudMind.C.STOCK, HudhudMind.C.LEFT, HudhudMind.C.PENDING) || figure == VoiceQuestion.Kind.TO_GET ||
                 figure == VoiceQuestion.Kind.TO_GIVE -> GoodsFacet.STOCK
+            // BC-1349 group E4: what is left of it in Arabic ("فاضل منه كام") or in the godown in Sindhi ("گودام ۾ ... ڪيترو پيو"), rules only.
+            !m.any(HudhudMind.C.PRICE, HudhudMind.C.COST) && has(m.said.joinToString(" "), GOODS_LEFT_SAID) -> GoodsFacet.STOCK
             // "Urea hai ya khatam", "DAP khatam ho gayi kya", "is Sugar finished" (14 Dec 2026, BC-1106): a product said to be finished or
             // running low asks what is left of it — it was the product's whole card. A price or a cost beside it keeps its own facet.
             // Only the words that say FINISHED, never "kam" ("less": "Urea pe munafa kam hai" is the profit, "Urea kam bik raha hai"
@@ -8440,6 +8491,12 @@ object Hudhud {
         else window ?: if (figure == VoiceQuestion.Kind.SALES_TODAY) VoiceQuestion.Window.TODAY else VoiceQuestion.Window.THIS_MONTH
         return Ask.Goods(ids, facet, w)
     }
+
+    /** BC-1349 E4: a product's suppliers by their own verb (Bengali "সাপ্লাই দেয়", Indonesian "perusahaan mana ... kasih"). */
+    private val GOODS_SUPPLIERS_SAID by lazy { listOf("সাপ্লাই দেয়", "সাপ্লাই করে", "সাপ্লায়ার কে", "perusahaan mana", "supplier mana",
+        "dari siapa") }
+    /** BC-1349 E4: what is left of a product (Arabic "فاضل", Sindhi godown "گودام ۾"). */
+    private val GOODS_LEFT_SAID by lazy { listOf("فاضل منه", "فاضل منها", "كم فاضل", "فاضل كام", "فاضل كم", "گودام ۾", "گودام ۾ ڪيترو") }
 
     /** A how-much with its side stated ([VoiceQuestion.sideStated]) and no "who": the shop's total to get or to give. */
     private fun totalStated(heard: String, joined: String): Boolean =
@@ -8830,7 +8887,8 @@ object Hudhud {
         if (script == Script.LATIN || !(ordinaryWord(Form(w)) || (script == Script.ARABIC && w in ARABIC_PLAIN_WORDS))) return false
         val fw = NameSearch.fold(w)
         val book = prepared(names)
-        return !(book.wordsIn(script).contains(w) || book.foldsIn(script).contains(fw))
+        // BC-1349 E3: a rules plain word ("عالی", great) meets a name only written as the book writes it, never by its fold ("علی").
+        return !(book.wordsIn(script).contains(w) || (w !in RULES_PLAIN_WORDS && book.foldsIn(script).contains(fw)))
     }
 
     /**
@@ -9783,8 +9841,65 @@ object Hudhud {
         if (ne && !ko && !se && w.any { it in SHAPE_SENT } && !paper && w.getOrNull(fig - 1) !in SHAPE_KE) return false
         // Done, never an order to write ("… jama likh do" asks the side, BC-651).
         if (has(joined, SHAPE_INTO_KHATA) && w.any { it in SHAPE_JAMA } && !ko && !se && w.any { it in SHAPE_DONE } && w.none { writeWord(it) }) return false
-        return null
+        return frameSide(w, ::isName)
     }
+
+    /**
+     * BC-1349 group E1 (19 Dec 2026): entries said in frames the voice entry has no reader for, one row per language, each with its doer
+     * and its verb (true: the shop gave, false: the shop got). Only with one figure and a man of the book named ([shapeSide]); a frame
+     * whose doer is not certain (Arabic "دفعت" is "I paid" and "she paid") is left out, so the side is asked as before. Before this only
+     * the learnt sense's label drafted these, and every retrain re-rolled them. Each frame has its mirror in HudhudRouteEngineTest.
+     */
+    private fun frameSide(w: List<String>, isName: (String) -> Boolean): Boolean? {
+        fun any(set: Set<String>) = w.any { it in set }
+        val nameFirst = w.firstOrNull()?.let(isName) == true
+        return when {
+            // English: "write 750 udhaar for X", "note 500 credit for X" (the shop gives credit); "sold X goods worth 3000 on credit".
+            w.firstOrNull() in FRAME_EN_WRITE && any(FRAME_EN_CREDIT) && "for" in w && !any(FRAME_EN_GOT) -> true
+            w.firstOrNull() in FRAME_EN_SOLD && any(FRAME_EN_CREDIT) && !any(FRAME_EN_GOT) -> true
+            // Arabic: "عطيت X 1500" (I gave X), "X عطاني 500" (X gave me), "X دفع لي 500" (X paid me), "X خد بضاعة ب 750 على الحساب"
+            // (X took goods on account).
+            any(FRAME_AR_I_GAVE) && !any(FRAME_AR_GAVE_ME) -> true
+            any(FRAME_AR_GAVE_ME) && !any(FRAME_AR_I_GAVE) -> false
+            w.indices.any { i -> w[i] in FRAME_AR_PAID && w.getOrNull(i + 1) in FRAME_AR_TO_ME } -> false
+            nameFirst && any(FRAME_AR_HE_TOOK) && any(FRAME_AR_ACCOUNT) && !any(FRAME_AR_I_TOOK) && !any(FRAME_FROM) -> true
+            // Farsi: "X 750 جنس نسیه گرفت" (X took goods on credit), "X 2000 پیسه آورد" (X brought money), "از X 1500 رسید" (from X came).
+            nameFirst && any(FRAME_FA_HE_TOOK) && any(FRAME_FA_CREDIT) && !any(FRAME_FROM) && !any(FRAME_FA_I) -> true
+            nameFirst && any(FRAME_FA_HE_BROUGHT) && !any(FRAME_FA_TO) && !any(FRAME_FA_I) -> false
+            w.firstOrNull() in FRAME_FROM && w.getOrNull(1)?.let(isName) == true && any(FRAME_FA_CAME) && !any(FRAME_FA_TO) -> false
+            // Its mirror, the shop the doer: "برای X 2200 پیسه آوردم" (I brought money for X) — the shipped sense drafted it "I got".
+            w.indices.any { i -> w[i] in FRAME_FA_TO && w.getOrNull(i + 1)?.let(isName) == true } && any(FRAME_FA_I_BROUGHT) && !any(FRAME_FROM) -> true
+            // Sindhi: "X 750 جو مال اڌار تي کنيو" (X took goods on credit), "X کان 1500 اچي ويا" (from X came).
+            nameFirst && any(FRAME_SD_HE_TOOK) && any(FRAME_SD_CREDIT) && !any(FRAME_SD_I) && !any(FRAME_SD_FROM) -> true
+            any(FRAME_SD_FROM) && any(FRAME_SD_CAME) && !any(FRAME_SD_I) -> false
+            else -> null
+        }
+    }
+    private fun normSet(vararg x: String): Set<String> = x.map { norm(it) }.toSet()
+    private val FRAME_EN_WRITE by lazy { normSet("write", "note", "put", "add") }
+    private val FRAME_EN_SOLD by lazy { normSet("sold", "gave") }
+    private val FRAME_EN_CREDIT by lazy { normSet("udhaar", "udhar", "credit") }
+    private val FRAME_EN_GOT by lazy { normSet("from", "received", "got", "paid", "back", "bought", "returned") }
+    private val FRAME_AR_I_GAVE by lazy { normSet("عطيت", "أعطيت", "اعطيت", "عطيته", "أعطيته", "اعطيته") }
+    private val FRAME_AR_GAVE_ME by lazy { normSet("عطاني", "أعطاني", "اعطاني", "عطانی") }
+    private val FRAME_AR_PAID by lazy { normSet("دفع", "سدد") }
+    private val FRAME_AR_TO_ME by lazy { normSet("لي", "لى") }
+    private val FRAME_AR_HE_TOOK by lazy { normSet("خد", "أخذ", "اخذ", "اخد") }
+    private val FRAME_AR_I_TOOK by lazy { normSet("أخذت", "اخذت", "اخدت", "خدت") }
+    private val FRAME_AR_ACCOUNT by lazy { normSet("الحساب", "حساب", "بالآجل", "بالاجل", "آجل", "بالدين", "دين") }
+    private val FRAME_FROM by lazy { normSet("من", "از") }
+    private val FRAME_FA_HE_TOOK by lazy { normSet("گرفت", "برد") }
+    private val FRAME_FA_CREDIT by lazy { normSet("نسیه", "قرض", "قسطی") }
+    private val FRAME_FA_I by lazy { normSet("من", "گرفتم", "بردم", "آوردم", "دادم") }
+    private val FRAME_FA_HE_BROUGHT by lazy { normSet("آورد", "داد", "پرداخت", "واریز") }
+    private val FRAME_FA_TO by lazy { normSet("به", "برای", "براش", "بهش") }
+    private val FRAME_FA_I_BROUGHT by lazy { normSet("آوردم", "بردم", "دادم") }
+    private val FRAME_FA_CAME by lazy { normSet("رسید", "اومد", "آمد", "گرفتم") }
+    private val FRAME_SD_HE_TOOK by lazy { normSet("کنيو", "ورتو", "کنيا", "ورتا") }
+    private val FRAME_SD_CREDIT by lazy { normSet("اڌار", "ادھار", "اڌر", "قرض") }
+    private val FRAME_SD_I by lazy { normSet("مون", "ڏنا", "ڏنو", "ڏني") }
+    private val FRAME_SD_FROM by lazy { normSet("کان") }
+    private val FRAME_SD_CAME by lazy { normSet("آيا", "آيو", "اچي", "مليا", "مليو") }
 
     private val SHAPE_GOODS by lazy { listOf("cheez", "chiz", "cheezen", "maal", "saman", "samaan", "چیز", "چیزیں", "مال", "سامان", "चीज़", "चीज", "सामान", "माल").map { norm(it) }.toSet() }
     private val SHAPE_KE by lazy { listOf("ke", "کے", "के").map { norm(it) }.toSet() }
@@ -10508,7 +10623,9 @@ object Hudhud {
             "رجع", "رجعت", "يرجع", "ترجع", "ارجع", "رجعوا", "ارتد", "ارتدت", "يرتد", "مرتد", "مرتجع", "رد", "ردت", "دفع", "دفعت", "يدفع",
             "اخذ", "أخذ", "أخذت", "اعطى", "أعطى", "اعطيت", "أعطيت", "باع", "بعت", "اشترى", "شريت", "بقي", "باقي", "صار", "كان", "جاب",
             "راح", "وصل", "وصلت", "دخل", "طلع", "عطا", "خذ",
-            "چه", "چی", "چرا", "کجا", "کدام", "کدوم", "کی", "این", "آن", "اون", "هر", "همه", "چند", "چقدر", "یک", "یه", "هیچ")
+            "چه", "چی", "چرا", "کجا", "کدام", "کدوم", "کی", "این", "آن", "اون", "هر", "همه", "چند", "چقدر", "یک", "یه", "هیچ",
+            // BC-1349 E3 (19 Dec 2026): Farsi praise and "very" ("خیلی عالی هستی", you are great) met "Ali" by their letters.
+            "عالی", "خیلی")
             .map { norm(it) }.toSet()
     }
 
@@ -10566,7 +10683,28 @@ object Hudhud {
      */
     private fun ordinaryWord(word: Form): Boolean =
         word.norm !in CALLS_AS_NAMES && (HudhudSense.knowsWord(word.norm) || HudhudWhyAsk.isWhyWord(word.norm) ||
-            (word.script == Script.INDIC && word.norm in INDIC_PLAIN_WORDS))
+            word.norm in RULES_PLAIN_WORDS || (word.script == Script.INDIC && word.norm in INDIC_PLAIN_WORDS))
+
+    /**
+     * BC-1349 group E3 (19 Dec 2026): common words of the languages that the RULES know as plain words without the sense. The plain-word
+     * guard read only the sense's own vocabulary ([HudhudSense.knowsWord]), so with no sense (or a retrain that drops a word) a short word
+     * named somebody or something by sound: "par" Paracetamol, "kam" Kamran Traders, Indonesian "kan" Naeem Khan, Farsi "عالی" Ali, Bengali
+     * "এলো" (came) Ali, "উড়ে" (fly) Urea. Every word here is one the shipped sense already knows, so its readings do not move; a name
+     * written in full still matches ([shortOrdinaryPrefix] keeps a word the book holds whole).
+     */
+    private val RULES_PLAIN_WORDS: Set<String> by lazy {
+        listOf(
+            // Roman Urdu
+            "par", "kam", "kal", "ko", "se", "ka", "ki", "ke", "hai", "kis", "kya", "kab", "tak", "aur", "ya", "na", "bhi", "sab", "kar",
+            "ab", "aaj", "din", "maal", "galla", "lagao", "laga", "nikla", "kahan",
+            // Indonesian particles and little words
+            "kan", "sih", "dong", "nih", "dan", "di", "ini", "itu", "ada", "mau", "bisa", "saja", "apa", "kita", "lagi", "sama", "nya",
+            // Farsi talk words
+            "عالی", "خیلی",
+            // Bengali
+            "উড়ে", "একটু", "এলো", "আর", "কত", "মাল", "ফেরত", "আজ"
+        ).map { norm(it) }.toSet()
+    }
 
     /**
      * A plain Hindi word ([INDIC_PLAIN_WORDS]) that is also exactly one book name, said with "को" or "ने" after it (10 Dec 2026, BC-903,
@@ -10950,7 +11088,43 @@ object Hudhud {
     private val TOOK_PLACE by lazy { listOf("hua", "hui", "hoa", "ہوا", "ہوئی", "हुआ", "हुई") }
 
     /** Money in and out said together: the cashbook ("امروز ورودی و خروجی نقد چقدر بود"). */
-    private val IN_AND_OUT by lazy { listOf("ورودی و خروجی", "ورودی خروجی", "in and out", "in out", "in aur out", "aamad o raft", "آمد و رفت", "اندر ۽ ٻاهر") }
+    private val IN_AND_OUT by lazy { listOf("ورودی و خروجی", "ورودی خروجی", "in and out", "in out", "in aur out", "aamad o raft", "آمد و رفت", "اندر ۽ ٻاهر",
+        // BC-1349 E6: Bengali "came and went" of the cash.
+        "এলো আর গেল", "এল আর গেল", "এলো আর গেলো", "আসলো আর গেলো", "এসেছে আর গেছে") }
+
+    /**
+     * BC-1349 groups E7, E6 and E5 (19 Dec 2026): shapes of the day the rules read as another money figure, nobody and no product named.
+     * What is left to do ("kya kya karna baqi hai") is the day's summary, not the to-get by "baqi"; cash in and out together ("ورودی و
+     * خروجی نقد", "ক্যাশে কত এলো আর গেল") the cashbook, not the drawer; "how much did we collect today" the money that came, not the
+     * to-get by "collect"; a count of the counter's tickets over a span the tickets, not the sales; whether anything sold today, "…or not"
+     * ("আজ কিছু বিক্রি হলো কি না") what happened, not the sales figure.
+     */
+    private fun dayShapes(joined: String, m: HudhudMind.Read, window: VoiceQuestion.Window?): Ask? {
+        if (joined.split(' ').any { w -> w.any { it.isDigit() } }) return null
+        return when {
+            has(joined, WORK_LEFT) -> Ask.Today
+            has(joined, IN_AND_OUT) && (window != null || m.any(HudhudMind.C.MONEY, HudhudMind.C.CASHBOOK) || has(joined, CASH_SAID)) ->
+                Ask.Cashbook(window ?: VoiceQuestion.Window.TODAY)
+            window != null && has(joined, COLLECTED_PAST) -> Ask.Collected(window)
+            window != null && (m.has(HudhudMind.C.TICKET) || has(joined, TICKET_WORDS)) && (m.has(HudhudMind.C.HOW_MANY) || has(joined, TICKETS_PLURAL)) &&
+                !m.any(HudhudMind.C.MONEY, HudhudMind.C.PRICE, HudhudMind.C.COST) && !has(joined, AMOUNT_OF_TICKETS) -> Ask.Count(Thing.TICKETS, window)
+            window != null && has(joined, OR_NOT) && has(joined, ANYTHING_SOLD) -> Ask.Activity(window)
+            else -> null
+        }
+    }
+    // Only with "kya" or "kaam": "kitne paise wasool karne baqi hain" is the to-get.
+    private val WORK_LEFT by lazy { listOf("kya kya karna baqi", "kya karna baqi", "kya kaam baqi", "kaam baqi hai", "kya kya karna baaki",
+        "kya karna baaki", "کیا کیا کرنا باقی", "کیا کرنا باقی", "کام باقی ہے", "क्या क्या करना बाकी", "क्या करना बाकी", "काम बाकी है",
+        "what is left to do", "what's left to do", "what do i still have to do") }
+    private val CASH_SAID by lazy { listOf("cash", "naqd", "نقد", "کیش", "ক্যাশ", "ক্যাশে", "নগদ", "नकद", "कैश", "tunai", "kas", "نقدي") }
+    private val COLLECTED_PAST by lazy { listOf("did we collect", "did i collect", "have we collected", "we collected", "i collected",
+        "collected today", "collected this", "collected yesterday", "collection hui", "wasooli hui", "wasooli kitni hui") }
+    private val TICKETS_PLURAL by lazy { listOf("tickets", "ٹکٹیں", "ٹکٹس", "टिकटें", "টিকিটগুলো", "কয়টা", "কটা", "কতগুলো") }
+    private val TICKET_WORDS by lazy { listOf("ticket", "tickets", "টিকিট", "টিকেট", "tiket") }
+    private val AMOUNT_OF_TICKETS by lazy { listOf("worth", "amount", "total", "rupay", "rupees", "raqam", "kitne ki", "kitne ka", "رقم", "रकम",
+        "টাকা", "মোট") }
+    // Bengali only: the review sets read "aaj kuch bika bhi hai ya nahi" (ur, ur-Latn, hi) as today's sales.
+    private val ANYTHING_SOLD by lazy { listOf("কিছু বিক্রি", "কিছু বিক্রি হলো") }
 
     /** "…or not" closing a yes/no about the day ("আজ কিছু বিক্রি হলো কি না"). */
     private val OR_NOT by lazy { listOf("কি না", "কিনা", "ya nahi", "ya nahin", "یا نہیں", "या नहीं", "or not", "atau tidak", "ya tidak", "أم لا", "يا لا", "یا نه") }
@@ -11182,6 +11356,10 @@ object Hudhud {
         "ماذا يمكنك", "ماذا تستطيع", "ماذا تعرف", "بماذا تساعد", "بماذا يمكنك", "ماذا يمكنك أن تخبرني",
         "چه کارهایی", "چه کارهایی می‌توانی بکنی", "چه کاری می‌توانی", "چه کار می‌توانی", "چه چیزهایی",
         "چی می‌تونی", "چه می‌توانی", "چه کمکی",
+        // BC-1541 (19 Dec 2026): read by the rules alone, before the help search found a page by a word of its title: Farsi "what help
+        // comes from your hand", Sindhi "what all can you tell me".
+        "چه کمکی از دستت برمیاد", "چه کمکی از دستت بر میاد", "چه کمکی از دستت برمی‌آید", "چه کمکی ازت برمیاد",
+        "توهان مون کي ڇا ڇا ٻڌائي سگهو ٿا", "مون کي ڇا ڇا ٻڌائي سگهو ٿا", "ڇا ڇا ٻڌائي سگهو ٿا", "ڇا ڇا ٻڌائي سگهو", "ڇا ڇا ڪري سگهو ٿا",
         // BC-1416 (16 Dec 2026): the polite plural, as the app's own Farsi chip says it ("چه کارهایی می‌توانید بکنید؟"), with and without the
         // joiner.
         "چه کارهایی می‌توانید بکنید", "چه کارهایی میتوانید بکنید", "چه کاری می‌توانید", "چه کاری میتوانید", "چه کار می‌توانید", "چه کار میتوانید",
@@ -11759,13 +11937,45 @@ object Hudhud {
             has(joined, LOCK_WORDS) && !has(joined, HEIR_WORDS) -> "faq_lock"
             has(joined, HIDE_WORDS) -> "faq_hide"
             has(joined, DELETE_WORDS) -> "faq_delete"
+            // BC-1542: the shop's logo, profile, signature (a paper, a card or a poster named keeps its own page).
+            profileAsked(joined) -> "screen_profile"
+            // The logo or the stamp ON a card, a poster or a paper: that one's page (the profile page's words name them all).
+            has(joined, MARK_WORDS) && has(joined, CARDS) -> "screen_card"
+            has(joined, MARK_WORDS) && has(joined, POSTERS) -> "screen_posters"
+            has(joined, MARK_WORDS) && (has(joined, DOCUMENTS) || has(joined, BILL_WORDS) || has(joined, OTHER_DOCS)) -> "intro_documents"
+            // Writing in the khata or reading an account, said as a way ("entry kaise likhun", "khata kaise likhte hain", "hisaab kaise
+            // dekhun"): the khata's page. The help search took "likh" to the percent page and "dekh" to where the data stays.
+            has(joined, KHATA_WAY) && listOf(ZAKAT, BUSINESSES, SEASONS, SCHEMES, POSTERS, CARDS, CASH_FLOW, DOCUMENTS).none { has(joined, it) } -> "screen_khata"
             has(joined, ADD_NEW) && has(joined, CUSTOMER_WORDS) -> "screen_khata"
+            // BC-1542: a new product or supplier in the words the concepts lack ("چطور کالا اضافه کنم", "ادا سپلائر ڪيئن ايڊ ڪجي").
+            has(joined, ADD_NEW) && has(joined, GOODS_NOUNS_SAID) && !has(joined, BILL_WORDS) -> "screen_products"
+            has(joined, ADD_NEW) && has(joined, SUPPLIER_NOUNS_SAID) && !has(joined, BILL_WORDS) -> "screen_khata"
             has(joined, PLAN_WORDS) -> "intro_plans"
             has(joined, OTHER_DOCS) || has(joined, DOCUMENTS) || has(joined, listOf("پیش فاکتور")) -> "intro_documents"
             else -> null
         } ?: return null
         return key.takeIf { k -> topics.any { it.key == k } }
     }
+
+    /**
+     * BC-1542 (19 Dec 2026): the shop's own profile asked by its logo, its profile or the owner's signature ("dukan ka logo kaise
+     * lagate hain", "how do I add my shop logo", "پروفایل فروشگاه را چطور درست کنم"): the Business Profile's page. Never with a card,
+     * a poster or a paper named: "card par logo lagao" is the card's page, "bill par muhar lagao" the documents'.
+     */
+    internal fun profileAsked(joined: String): Boolean =
+        has(joined, PROFILE_WORDS) && !has(joined, CARDS) && !has(joined, POSTERS) && !has(joined, OTHER_DOCS) && !has(joined, DOCUMENTS) &&
+            !has(joined, BILL_WORDS)
+    private val MARK_WORDS by lazy { PROFILE_WORDS + listOf("muhar", "mohar", "stamp", "مہر", "مُہر", "मुहर", "মোহর", "সিল", "ختم", "مهر", "stempel") }
+    private val KHATA_WAY by lazy {
+        val verbs = listOf("likhun", "likhoon", "likhte", "likhen", "likhein", "likhna", "darj karun")
+        val looks = listOf("dekhun", "dekhoon", "dekhte", "dekhen", "dekhein", "dekhna")
+        verbs.flatMap { v -> listOf("entry kaise $v", "khata kaise $v", "khaata kaise $v", "hisaab kaise $v") } +
+            looks.flatMap { v -> listOf("hisaab kaise $v", "hisab kaise $v", "khata kaise $v") } +
+            listOf("انٹری کیسے لکھوں", "کھاتہ کیسے لکھوں", "حساب کیسے دیکھوں", "एंट्री कैसे लिखूं", "खाता कैसे लिखूं", "हिसाब कैसे देखूं")
+    }
+    private val PROFILE_WORDS by lazy { listOf("logo", "logos", "لوگو", "لوگو", "شعار", "लोगो", "লোগো", "profile", "profil",
+        "پروفائل", "پروفایل", "प्रोफ़ाइल", "प्रोफाइल", "প্রোফাইল", "الملف التعريفي", "dastakhat", "signature", "دستخط", "हस्ताक्षर",
+        "স্বাক্ষর", "توقيع", "امضا", "tanda tangan") }
 
     /**
      * Who is asking, said before or after the question (15 Nov 2026, review O): "main cashier hun, aaj ki sale batao", "I'm the
@@ -11865,7 +12075,10 @@ object Hudhud {
     /** Goods that came back to the shop (review O). */
     private val CAME_BACK by lazy { listOf("wapis aaya", "wapis aaye", "wapis aayi", "wapas aaya", "wapas aaye", "wapas aayi", "wapis aya", "واپس آیا",
         "واپس آئے", "واپس آئی", "वापस आया", "वापस आए", "वापस आई", "came back", "brought back",
-        "wapsiyan", "wapsian", "wapsiyaan") }
+        "wapsiyan", "wapsian", "wapsiyaan",
+        // BC-1349 E6 (19 Dec 2026): Bengali goods given back or come back ("মাল ফেরত দিয়েছে", "কত মাল ফেরত এলো"); money given back is a
+        // repayment, which the byFeature guard keeps by its money word.
+        "ফেরত দিয়েছে", "ফেরত এলো", "ফেরত এসেছে", "ফেরত দিল", "ফেরত আসলো") }
 
     private val NEW_PHONE by lazy { listOf("naya phone", "naye phone", "nayi phone", "naya mobile", "naye mobile", "new phone", "new mobile",
         "phone badla", "phone badal", "phone kho", "phone gum", "mobile kho", "phone change", "phone lost", "lost my phone", "restore",
@@ -11945,7 +12158,10 @@ object Hudhud {
         "tak datang lagi", "আসা বন্ধ", "আর আসে না", "لم يعد يأتي", "لم يعودوا", "توقف عن المجيء", "دیگر نمی آید", "دیگر نمی آیند",
         "دیگه نمیاد", "اچڻ بند") }
 
-    private fun helpOf(said: List<String>, topics: List<Topic>): String? {
+    private fun helpOf(said: List<String>, allTopics: List<Topic>): String? {
+        // BC-1542: the morning greeting's page is reached only by its own order ([TURN_OFF] beside a greeting), never by the search: its
+        // title's "subah" and "salaam" are words of every morning and every greeting ("subah ka cash kitna tha" is the drawer's).
+        val topics = allTopics.filter { it.key !in RULE_ONLY_PAGES }
         if (topics.isEmpty()) return null
         // The words that only ask (how, where) say nothing of the page: "kahan" found the data page's title
         // ("Mera data kahan rehta hai?") for every "… kahan hai" (14 Nov 2026, the owner's question lists).
@@ -11997,6 +12213,14 @@ object Hudhud {
     private val TURN_OFF by lazy { listOf("band karo", "band kar do", "band kardo", "bund karo", "band karein", "بند کرو", "بند کر دو", "بند کریں",
         "बंद करो", "बंद कर दो", "turn off", "switch off", "stop the", "বন্ধ করো", "বন্ধ কর", "أوقف", "اطفئ", "خاموش کن", "قطع کن", "بند ڪريو",
         "matikan", "hentikan") }
+
+    /** BC-1542: pages the help search never offers ([helpOf]); each is opened by its own rule. */
+    private val RULE_ONLY_PAGES = setOf("screen_greeting")
+
+    /** BC-1542: turning the greeting back on, and the morning's own words ([TURN_OFF] says off). */
+    private val GREETING_ON by lazy { listOf("chalu karo", "on karo", "shuru karo", "dobara shuru", "turn on", "switch on", "چالو کرو", "شروع کرو",
+        "चालू करो", "শুরু করো", "চালু করো", "شغل", "روشن کن", "nyalakan") }
+    private val MORNING_WORDS by lazy { listOf("subah", "subha", "morning", "صبح", "सुबह", "সকাল", "সকালের", "الصباح", "صباح", "pagi") }
 
     /** BC-1540: the spans that name no page ([helpOf]); a month or more may (the insights page). */
     private val DAY_OR_WEEK by lazy { setOf(VoiceQuestion.Window.TODAY, VoiceQuestion.Window.YESTERDAY, VoiceQuestion.Window.THIS_WEEK,

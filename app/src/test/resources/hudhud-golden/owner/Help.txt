@@ -481,6 +481,26 @@ speech: On the customer’s page, tap ⋮ and choose “Send khata link”. This
 speechHidden: On the customer’s page, tap ⋮ and choose “Send khata link”. This customer gets a link where they see their name as written in your book, their total balance and the day of their last entry — nothing else of your book. You can stop the link at any time.
 ask: Help(key=faq_khata_link)
 
+=== Help(key=screen_profile)
+mood: CALM
+label: Business Profile
+line: Tap your shop’s name at the top of Home, then Profile. There you write the shop’s name, phone and address, and add the shop logo (or make one from the shop’s name), your signature and stamp. Invoices, the business card and posters print them from there.
+line: On a counter phone, this opens only for the owner, with the PIN.
+open: BusinessSettingsActivity
+spoken: Tap your shop’s name at the top of Home, then Profile. There you write the shop’s name, phone and address, and add the shop logo (or make one from the shop’s name), your signature and stamp. Invoices, the business card and posters print them from there. On a counter phone, this opens only for the owner, with the PIN.
+speech: Tap your shop’s name at the top of Home, then Profile. There you write the shop’s name, phone and address, and add the shop logo (or make one from the shop’s name), your signature and stamp. Invoices, the business card and posters print them from there. On a counter phone, this opens only for the owner, with the PIN.
+speechHidden: Tap your shop’s name at the top of Home, then Profile. There you write the shop’s name, phone and address, and add the shop logo (or make one from the shop’s name), your signature and stamp. Invoices, the business card and posters print them from there. On a counter phone, this opens only for the owner, with the PIN.
+ask: Help(key=screen_profile)
+
+=== Help(key=screen_greeting)
+mood: CALM
+label: Morning greeting
+line: More → Morning greeting. Once a day Hudhud greets you on Home and tells you what needs you today; turn it off or on there. Only on this phone.
+spoken: More → Morning greeting. Once a day Hudhud greets you on Home and tells you what needs you today; turn it off or on there. Only on this phone.
+speech: More, then Morning greeting. Once a day Hudhud greets you on Home and tells you what needs you today; turn it off or on there. Only on this phone.
+speechHidden: More, then Morning greeting. Once a day Hudhud greets you on Home and tells you what needs you today; turn it off or on there. Only on this phone.
+ask: Help(key=screen_greeting)
+
 === Help(key=no_such_page)
 mood: CALM
 line: I'm sorry, I could not find this in your khata. The nearest questions I can answer are below.

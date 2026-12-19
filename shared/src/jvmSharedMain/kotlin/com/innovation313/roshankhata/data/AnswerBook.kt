@@ -78,7 +78,13 @@ object AnswerBook {
             // The shop's side of the khata link (the customer's side is screen_mera_khata): where to send it and what the
             // customer gets. It opens the Khata list, where the customer is picked, as the customer QR's page does. A
             // "how do I send a link" question was otherwise taken to Mera Khata, the page for receiving one.
-            Page("faq_khata_link", W.clink_menu, W.hudhud_page_khata_link, ScreenId.KHATA)
+            Page("faq_khata_link", W.clink_menu, W.hudhud_page_khata_link, ScreenId.KHATA),
+            // BC-1542 (19 Dec 2026): the shop's profile — name, phone, address, logo, signature, stamp — had no page, so "dukan ka logo
+            // kaise lagate hain" opened the percent or the business page. It opens the Business Profile, which says what it holds. The
+            // morning greeting's switch (More → Morning greeting) had none either: "subah ka salaam band karo" was read as a salaam.
+            // The greeting is a sheet, not a screen: the page only says where it is (`open = null`).
+            Page("screen_profile", W.business_profile, W.hudhud_page_profile, ScreenId.BUSINESS_SETTINGS),
+            Page("screen_greeting", W.hudhud_greet_title, W.hudhud_page_greeting, null)
         )
     }
 
