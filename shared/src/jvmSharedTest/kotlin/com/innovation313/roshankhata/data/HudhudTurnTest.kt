@@ -32,6 +32,23 @@ class HudhudTurnTest {
 
     private val miss = AnswerCard(AnswerCard.Mood.CALM, lines = listOf("not found"))
 
+    @Test fun `the sync line (F1) is drawn last on its own line under the card and never changes the card or the reading`() {
+        val talk = HudhudDialogue.State(book = 1L, who = "owner", at = 1_000L)
+        val ask = Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)
+        val card = AnswerCard(AnswerCard.Mood.CALM, label = "Sales today", figure = "Rs 1,200", money = true)
+        val note = "Last sync 3 hours ago; entries made on the other device since then are not included."
+        val plain = plan("aaj ki sale", ask, card, talk)
+        val synced = plan("aaj ki sale", ask, card.copy(syncNote = note), talk)
+        assertEquals(plain.frame, synced.frame)
+        assertEquals(plain.sure, synced.sure)
+        assertEquals(plain.shown.lead, synced.shown.lead)
+        assertEquals(card.copy(syncNote = note), synced.shown.card)
+        assertEquals(listOfNotNull(plain.shown.tail, note).joinToString("\n"), synced.shown.tail)
+        assertFalse(plain.shown.tail.orEmpty().contains(note))
+        // A blank note is no line.
+        assertEquals(plain.shown.tail, plan("aaj ki sale", ask, card.copy(syncNote = " "), talk).shown.tail)
+    }
+
     @Test fun `three misses in a row end in the manual route, never the same prompt a third time`() {
         var talk = HudhudDialogue.State(book = 1L, who = "owner", at = 1_000L)
         val frames = ArrayList<HudhudReply.Frame>()

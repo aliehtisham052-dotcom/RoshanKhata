@@ -121,7 +121,9 @@ class HudhudDeskEnv(
      * live sync's rows included, instead of reading the whole book again; null until the window has one (then, and in a
      * test that names none, he works it out himself).
      */
-    private val bell: () -> List<LedgerAlerts.Alert>? = { null }
+    private val bell: () -> List<LedgerAlerts.Alert>? = { null },
+    /** Live sync's freshness (F1): the newest moment a paired device was heard from ([AnswerBook.syncSeenOf]); null: none. */
+    private val syncSeen: suspend () -> Long? = { null }
 ) : AnswerEnv {
 
     /**
@@ -130,7 +132,7 @@ class HudhudDeskEnv(
      */
     override val words: Words = DeskWords.of(appWords)
 
-    override fun inLanguage(locale: Locale): AnswerEnv = HudhudDeskEnv(desktopWords(locale), locale, settings, prefs, business, reminders, usage)
+    override fun inLanguage(locale: Locale): AnswerEnv = HudhudDeskEnv(desktopWords(locale), locale, settings, prefs, business, reminders, usage, syncSeen = syncSeen)
 
     override fun callMe(): String? = prefs.prop(KEY_CALL_ME)?.trim()?.takeIf { it.isNotEmpty() }
 
@@ -224,6 +226,7 @@ class HudhudDeskEnv(
     override fun usageSince(): Long? = usage?.since()
     override fun lastBackupAt(): Long = prefs.lastSavedBackup(business) ?: 0L
     override fun otherPhoneAt(): Long = 0L
+    override suspend fun syncSeenAt(): Long? = syncSeen()
     override fun backupFailedAt(): Long = 0L
 
     /** The bell's rows by the shared rule (LedgerAlerts), as the computer's bell lists them. */

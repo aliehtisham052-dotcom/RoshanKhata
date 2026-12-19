@@ -97,6 +97,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
+import com.innovation313.roshankhata.data.AnswerBook
 import com.innovation313.roshankhata.data.LiveSync
 import com.innovation313.roshankhata.data.dayAfter
 import com.innovation313.roshankhata.data.syncSql
@@ -2656,7 +2657,8 @@ private fun Book(
         val closeHudhud = { showHudhud = false }
         val hudhudEnv = remember(activeBusiness, words) {
             HudhudDeskEnv(words, Locale.getDefault(), settings, appPrefs, activeBusiness, reminders, DeskUsage.counts,
-                bell = { if (alertsReady) alerts else null })
+                bell = { if (alertsReady) alerts else null },
+                syncSeen = { AnswerBook.syncSeenOf(LiveSync.state(db.syncSql())) })
         }
         // The open business's own words (plan 15.5): its own file beside its settings (Businesses.aliasFile); nothing is read here.
         val hudhudAliases = remember(activeBusiness) { DeskAliases.store(businesses, activeBusiness) }

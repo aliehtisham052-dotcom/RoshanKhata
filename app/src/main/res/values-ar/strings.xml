@@ -5753,4 +5753,22 @@
     <string name="hudhud_kn_k809_exc">البضاعة السائبة وعبوات المتجر الخاصة ليس لها رقم GS1: أعطها رمزك الخاص.</string>
     <string name="amount_no_minus">اكتب المبلغ بدون علامة الناقص: 500 وليس −500.</string>
     <string name="zakat_debts_scholar_note">أيّ الديون يجوز خصمها (كالحالّة منها فقط) مسألة تُسأل عنها عالمًا حنفيًا مؤهلًا؛ هذا الرقم يخصم كل ما عليك من ديون.</string>
+    <!-- F1 (19 Dec 2026): live sync's freshness line under a figure answer. Not native-verified (D17). -->
+    <string name="hudhud_sync_stale">آخر مزامنة قبل %1$s؛ قيود الجهاز الآخر بعدها غير مشمولة هنا.</string>
+    <plurals name="hudhud_sync_minutes">
+        <item quantity="zero">%d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتين</item>
+        <item quantity="few">%d دقائق</item>
+        <item quantity="many">%d دقيقة</item>
+        <item quantity="other">%d دقيقة</item>
+    </plurals>
+    <plurals name="hudhud_sync_hours">
+        <item quantity="zero">%d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتين</item>
+        <item quantity="few">%d ساعات</item>
+        <item quantity="many">%d ساعة</item>
+        <item quantity="other">%d ساعة</item>
+    </plurals>
 </resources>

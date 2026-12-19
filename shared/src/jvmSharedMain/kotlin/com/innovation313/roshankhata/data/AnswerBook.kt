@@ -175,10 +175,67 @@ object AnswerBook {
     fun failed(context: AnswerEnv) = AnswerCard(Mood.CARE, lines = listOf(HudhudReadFailure.words { context.getString(it) }))
 
     suspend fun answer(context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>): AnswerCard {
+        val card = read(context, dao, ask, parties)
+        // Live sync's freshness (F1): said once, on the whole card, never on the halves of a Both or the inside of a guess.
+        if (!readsFigures(ask) || card.choice) return card
+        val seen = try { context.syncSeenAt() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+        return syncNote(context, seen)?.let { card.copy(syncNote = it) } ?: card
+    }
+
+    /** [answer] without the sync line: the halves of a Both and the inside of a guess are read through it. */
+    private suspend fun read(context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>): AnswerCard {
         // The one door every ask passes before the book is read (15 Nov 2026): a span he cannot give is never read as
         // another, however the ask came (a chip, an answer repeated, a question carried on).
         val within = Hudhud.keepWithinReach(ask)
         return answerOf(context, dao, within, parties).let { if (it.ask == null) it.copy(ask = within) else it }
+    }
+
+    // ------------------------------------------------------------------------------------- F1: live sync's freshness line
+
+    /** A paired device not heard from for longer than this: a figure answer says when the last sync was (F1, 19 Dec 2026). */
+    const val SYNC_STALE_MS = 30 * 60_000L
+
+    /**
+     * The newest moment a paired device was heard from, from live sync's own state ([LiveSync.state], read only): null when live
+     * sync is off, no device is paired (a one-device shop) or none was ever heard from. The platforms' [AnswerEnv.syncSeenAt].
+     */
+    fun syncSeenOf(state: LiveSync.State?): Long? = state?.takeIf { it.on }?.peers?.mapNotNull { it.seen }?.maxOrNull()
+
+    /**
+     * The one line under a figure answer when the other devices' entries may be missing (F1): the last sync [seen] longer ago than
+     * [SYNC_STALE_MS] by the answers' own clock ([AnswerEnv.now]); null when fresh, never synced, or no device is paired. Minutes
+     * under an hour, hours under two days, else days. Polite and plain: it says what the figure holds, no blame, no hedge.
+     */
+    fun syncNote(c: AnswerEnv, seen: Long?): String? {
+        if (seen == null || seen <= 0L) return null
+        val age = c.now() - seen
+        if (age <= SYNC_STALE_MS) return null
+        val minutes = age / 60_000L
+        val hours = minutes / 60L
+        val ago = when {
+            hours < 1 -> c.quantity(WP.hudhud_sync_minutes, minutes.toInt(), minutes.toInt())
+            hours < 48 -> c.quantity(WP.hudhud_sync_hours, hours.toInt(), hours.toInt())
+            else -> (hours / 24L).toInt().let { d -> c.quantity(WP.radar_days, d, d) }
+        }
+        return c.getString(W.hudhud_sync_stale, ago)
+    }
+
+    /**
+     * The readings whose answer reads the book's money, goods or status (F1): only these carry the sync line. Help, talk, the
+     * clock, the app's own settings and counts, look and voice changes, and every question back never do.
+     */
+    fun readsFigures(ask: Hudhud.Ask): Boolean = when (ask) {
+        is Hudhud.Ask.Now -> readsFigures(ask.ask)
+        is Hudhud.Ask.Guessed -> readsFigures(ask.ask)
+        is Hudhud.Ask.Both -> readsFigures(ask.first) || readsFigures(ask.second)
+        is Hudhud.Ask.Compare -> readsFigures(ask.first) || readsFigures(ask.second)
+        is Hudhud.Ask.Figure, is Hudhud.Ask.Period, is Hudhud.Ask.Moved, is Hudhud.Ask.Parties, is Hudhud.Ask.Person,
+        is Hudhud.Ask.Goods, is Hudhud.Ask.Status, is Hudhud.Ask.Deliveries, is Hudhud.Ask.Activity, is Hudhud.Ask.Collected,
+        is Hudhud.Ask.Cashbook, is Hudhud.Ask.Returns, is Hudhud.Ask.Counter, is Hudhud.Ask.TopGoods, is Hudhud.Ask.Rank,
+        is Hudhud.Ask.Tally, is Hudhud.Ask.Cheque, is Hudhud.Ask.Limit, is Hudhud.Ask.Cheapest, is Hudhud.Ask.OnDays,
+        is Hudhud.Ask.Why, is Hudhud.Ask.Took, is Hudhud.Ask.Trend, is Hudhud.Ask.WhenPays, is Hudhud.Ask.Record -> true
+        Hudhud.Ask.Today, Hudhud.Ask.Drawer, Hudhud.Ask.Qarz -> true
+        else -> false
     }
 
     private suspend fun answerOf(context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>): AnswerCard =
@@ -368,7 +425,7 @@ object AnswerBook {
      */
     private suspend fun both(context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Both, parties: List<PartyWithBalance>): AnswerCard {
         // Three spans come as a Both inside a Both (BC-804): every part is its own half, so none is cut by the halves' line cap.
-        val halves = partsOf(ask).map { answer(context, dao, it, parties) }
+        val halves = partsOf(ask).map { read(context, dao, it, parties) }
         // Every part refused for this role (8 Dec 2026, BC-820): the refusal said once under the parts' names, not once per part.
         val refusal = halves.firstOrNull()?.let { refusedOnly(context, it) }
         if (halves.size > 1 && refusal != null && halves.all { refusedOnly(context, it) == refusal }) {
@@ -465,7 +522,7 @@ object AnswerBook {
         context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>, others: List<Hudhud.Ask>,
         correctable: Boolean = false
     ): AnswerCard {
-        val inner = answer(context, dao, ask, parties)
+        val inner = read(context, dao, ask, parties)
         val took = chipLabel(context, ask) ?: inner.label ?: ""
         // S15 (19 Dec 2026): a guess with no other meaning of its own always carries "Ye nahi?" — one tap says the guess was wrong;
         // the platforms put the sentence's other readings behind it ([chipsFor]), else the screens' own questions.

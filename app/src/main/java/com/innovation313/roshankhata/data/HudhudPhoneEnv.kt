@@ -127,6 +127,9 @@ class HudhudPhoneEnv(val context: Context, private val clock: () -> Long = { Sys
     override fun lastBackupAt(): Long = BackupReminder.lastBackupAt(context)
     override fun otherPhoneAt(): Long = AlertNotes.otherPhoneAt(context)
     override fun backupFailedAt(): Long = AlertNotes.backupFailedAt(context)
+    /** Live sync's freshness (F1): the newest moment a paired device was heard from, read only from this book's sync state. */
+    // openNow: the open book only, never a file opened or a business switched for this line (the answer itself has the book open).
+    override suspend fun syncSeenAt(): Long? = KhataDatabase.openNow(context)?.let { AnswerBook.syncSeenOf(LiveSync.state(it.syncSql())) }
 
     override suspend fun alerts(dao: KhataDao): List<AnswerAlert> =
         HomeAlerts.compute(context, dao) { Format.money(it) }.map { AnswerAlert(kindOf(it.kind), it.title) }
