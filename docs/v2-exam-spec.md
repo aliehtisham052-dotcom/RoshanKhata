@@ -37,6 +37,42 @@ Rules for each suite
 - Every non-Roman case must be read by a native reader of that script before the exam counts it (`native_status`: PENDING until then).
 - Invented names only (a real customer's name never goes in a case), amounts under 100,000, no phone number, no real shop.
 
+### 2b. Act label, fragment suite and voice requirement (added 19 Dec 2026; spec text only, the validator does not check these yet)
+
+Why: the communication spec (`docs/hudhud-communication-skills-19dec2026.md`, S17 and S18, section 5) and the pipeline review
+(`docs/hudhud-review-pipeline-19dec2026.md`, section 6b) found three things the 380 cases cannot measure: whether the app reads the KIND of
+turn (a question, a request, a correction, thanks), whether a fragment ("baqaya", one name) ends in chips that hold the intended question, and
+what happens when the words come from the phone's microphone (the owner's own floors are 100% Latin script, while voice input for Urdu often
+arrives in Devanagari). Nothing here changes a threshold of section 7 or the 380-case base; these are additional requirements and measures.
+
+1. **`act` column on EVERY case.** One label per case, the kind of turn the writer meant. The ten acts are the ones `HudhudAct.Act` reads
+   (invented example in brackets): ASK_FIGURE ("Kamran ka baqaya kitna hai"), ASK_YESNO ("Kya Adnan Aslam ka khata hai"), ASK_HOWTO
+   ("Cheque kaise likhte hain"), ASK_CAN ("Kya customer ko WhatsApp se hisaab bhej sakte hain"), ASK_ADVICE ("Kis se paisay wapas maangun
+   pehle"), REQUEST_ACTION ("Rashid ko yaad dila do"), SUGGEST_OR_TELL ("Mujhe lagta hai stock kam hai"), CORRECT ("Nahi, mera matlab Rashid
+   ka nahi"), COMPARE ("Is mahine aur pichle mahine ka farq"), SOCIAL ("Shukriya"). The writer's label is the gold; the app's label is
+   `HudhudAct.of(sentence, reading, HudhudReply.found(sentence, lang), correction)` called on the case.
+2. **At least 20 cases per act** in the whole exam (all suites together; 10 acts, so at least 200 act-labelled cases inside or beside the
+   380). The five suites will not reach 20 for the rare acts (CORRECT, COMPARE, SOCIAL, ASK_CAN, SUGGEST_OR_TELL): the shortfall is written
+   as extra cases (greeting, thanks, a correction like "nahi, doosra Ali", a complaint, a comparison) by the same kind of writers, suite `ACT`,
+   and counted in the validator's report per act, never hidden in the average. Reported as k of n per act; target act correct >= 95% over all
+   cases, with at least 20 per act (one miss in 20 = 5 points, so state every figure as k/n).
+3. **FRAG40: fragment suite, at least 40 cases.** Inputs that are NOT a full question: one word ("baqaya"), one name ("Kamran"), a vague worry
+   ("paise nahi aa rahe"), a half sentence, a voice transcript that lost its verb. Written by people other than the owner, in the same script mix
+   as PARAPHRASE100 (at least 8 Urdu script or Devanagari, native-read first). `expected_action` = SUGGEST (the app offers 2 or 3 chips, S18),
+   `expected_meaning` = the meaning of the intended question, `candidates` = that meaning first, then the other plausible ones (`|`), `act` =
+   the act of the intended question. A case PASSES when the intended question is among the 3 chips (top-3 recall). Target >= 90% on at least
+   40 cases (36 of 40; one miss = 2.5 points; the figure is stated as k/n with the rule-of-three bound). Also required: 0 chips that name
+   something not in the book, 0 empty answers behind a chip. The bake-off pack reports top-3 recall for EACH contender (the encoder route is the
+   natural help here).
+4. **VOICE requirement.** (a) OWNER160 is collected BY VOICE through the app's microphone on his phone where he can (`input` = VOICE): the
+   transcript is kept exactly as the recogniser wrote it (never corrected by hand), the `script` column records what came (deva, urdu, roman),
+   the file stays on his laptop like the rest. (b) 20 n-best pairs: two rows of ONE utterance, the recogniser's first and second guess,
+   same `pair_id` (`NB01`..`NB20`). A pair PASSES when both rows read the same meaning, or at least one asks (CLARIFY or SUGGEST); it FAILS when
+   the two rows read different money sides or different amounts and both answer. (c) Report the exam per `input` (TYPED / VOICE) and per `script`,
+   never one average. No voice file of a real customer or a real shop is ever used; the owner speaks invented names and amounts.
+
+Whether these measures become GO conditions of gate G is the owner's decision (section 9); until then they are reported next to it.
+
 ## 3. Case file (tab separated, UTF-8, one header row, columns by name)
 
 `scripts/experiments/v2_exam/exam_cases_template.tsv` is the empty file; `validate_exam_cases.py` holds a file to this table.
@@ -48,14 +84,16 @@ Rules for each suite
 | script | script of the text | roman, urdu, deva, english |
 | expected_meaning | the meaning the engine should read | a label of `docs/hudhud-label-map.tsv` (67 rows, 65 are in the bank), or `-` when none fits (then CLARIFY or UNSUPPORTED; a new meaning is a separate decision) |
 | expected_slots | what the sentence mentions | `role:mention` joined by `;`. Roles: party, item (an exact span of the text), amount, date (compared by VALUE, see "Derived values" below), and `side:OUT` (money leaves the shop), `side:IN`, `side:NONE`. `-` if none |
-| expected_action | what the app must do | ANSWER, CLARIFY (ask with taps), UNSUPPORTED (refuse and say what it can do) |
+| expected_action | what the app must do | ANSWER, CLARIFY (ask with taps), UNSUPPORTED (refuse and say what it can do), SUGGEST (a fragment: offer the likeliest 2 or 3 questions as taps, section 2b; for SUGGEST `candidates` lists the intended question first) |
 | candidates | the 2 or 3 taps for CLARIFY | meanings joined by `|`; `-` otherwise |
 | risk | what a wrong answer costs | HIGH (money side, amount, an entry draft), MEDIUM (a figure read out), LOW (talk, how-to) |
 | writer | who wrote it | `OWNER`, or `W01`, `W02`... (a code, never a name) |
 | family | the situation card (a split unit) | `F001`... |
 | construction | the shape (for the construction hold-out) | short tag, e.g. `ne_past`, `lena_dena`, `nahi_ko`, `code_mix_pay`, `collection_framing` |
-| suite | which part | OWNER160, PARAPHRASE100, DIRECTION40, AMBIG40, OOS40 |
-| pair_id | for DIRECTION40 | `PR01`... ; `-` otherwise |
+| suite | which part | OWNER160, PARAPHRASE100, DIRECTION40, AMBIG40, OOS40, and (section 2b) FRAG40, ACT |
+| pair_id | for DIRECTION40; for the voice n-best pairs | `PR01`... or `NB01`... ; `-` otherwise |
+| act | the kind of turn the writer meant (section 2b), on EVERY case | ASK_FIGURE, ASK_YESNO, ASK_HOWTO, ASK_CAN, ASK_ADVICE, REQUEST_ACTION, SUGGEST_OR_TELL, CORRECT, COMPARE, SOCIAL |
+| input | how the text came | TYPED, VOICE (the recogniser's own transcript, never corrected by hand) |
 | native_status | non-Roman only | PENDING, READ_BY_NATIVE; `-` for Roman |
 | split | DEV or SEALED (not for OWNER160) | assigned by section 4 |
 
@@ -133,6 +171,10 @@ so a slot cannot be "written exactly as in the text" for them. The rule, before 
 GO needs ALL rows. 85-89% on a percentage row = one fresh retest (the reserve set). Thresholds frozen before the sealed run; never tuned on it.
 Device gates later (4 GB phone): p95 <= 8 s, process peak <= 1.2 GB, no OOM or ANR; hard timeout 12 s (targets, not measured). Two model attempts at most.
 
+Reported next to gate G (communication spec section 5; targets, NOT GO conditions until the owner adds them, section 9): act correct >= 95% with at
+least 20 cases per act; fragment top-3 recall >= 90% on FRAG40 (36 of 40); the voice n-best pairs (20) with 0 pairs that answer two different money
+sides; every figure as k/n, per `input` and per `script`.
+
 Rule of three: with 40 direction cases and 0 errors, the true error rate could still be as high as about 7.5% (3 / 40) at 95% confidence. So 0 of 40 does not show "safe"; it shows "not shown to be unsafe". The direction suite
 must grow to 200 or more cases (0 of 200 bounds it at 1.5%) before any release. The code-made pairs help to find bugs but do not count towards that number.
 
@@ -150,6 +192,9 @@ Ye hissa un doston ke liye hai jo sentences likhenge (is hisse mein app ya assis
 8. Har jumle ke saath sheet ke columns bharein (section 3): kya matlab hai, kaun naam/raqam likha hai (jaise likha hai bilkul waise), paisa dukaan se gaya (OUT) ya aaya (IN), aur app ko kya karna chahiye (jawab de / poochhe / mana kare).
 9. Apna code likhein (W01, W02...), apna naam nahi. File apne laptop par rakhein, GitHub ya kisi AI par na daalein.
 10. Jab file tayyar ho, owner `validate_exam_cases.py` aur `leakcheck.py` apne PC par chalaye; wo sirf ginti aur id batate hain, jumle nahi.
+11. ADHOORE jumle (FRAG40, kam az kam 40): aise jumle jo poora sawal nahi hote. Misaal: sirf "baqaya", sirf "Kamran", "paise nahi aa rahe", "maal kam hai". App yahan 2-3 sawal tap ke liye dikhaye ga; aap batayein ke aap asal mein kya poochna chahte the.
+12. Har jumle ka "act" bhi likhein: sawal (figure / haan-nahi / kaise / kya ho sakta hai / mashwara), kaam karwana, rai, ghalti sudhaarna, muqabla, ya salaam-shukriya. Har qism ke kam az kam 20 jumle chahiye.
+13. Awaaz wale (owner): apne 160 jumle phone ke mic se bolein; jo likh kar aaye wahi rakhein, haath se theek na karein. 20 jumle do baar bolein taake do alag transcript milen.
 
 Template file: `scripts/experiments/v2_exam/exam_cases_template.tsv`.
 
@@ -159,3 +204,6 @@ Template file: `scripts/experiments/v2_exam/exam_cases_template.tsv`.
 - Writers (3 to 5 people other than the owner), a native reader for Urdu script and one for Devanagari.
 - Whether `OWNER160` is split in the same families as the others (it is not today: it is his own suite).
 - A new meaning for "does X have an account" (PARTY_EXISTS) and for "I did not receive" (negated receipt): the label map has none; these cases are CLARIFY / UNSUPPORTED until the owner decides (track A answers the yes/no question).
+- (19 Dec 2026, section 2b) The owner's yes to: the `act` column and 20 cases per act, FRAG40, the VOICE requirement, and whether act correct >= 95% and fragment
+  top-3 recall >= 90% become GO conditions of gate G. Claude's follow-up once he says yes: `validate_exam_cases.py` and `exam_cases_template.tsv` learn `act`,
+  `input`, SUGGEST, FRAG40, ACT and the per-act counts (today they do not check them; extra columns are accepted).
