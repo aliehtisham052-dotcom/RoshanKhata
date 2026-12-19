@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""K7 noise layer for the K2 template generator (design docs/k2-generator-design-01dec2026.md sections 6b and 12.7).
+"""K7 noise layer for the K2 template generator (design docs/archive/k2-generator-design-01dec2026.md sections 6b and 12.7).
 
     noisify(text, protected, seed, asr=False) -> (noisy_text, ops)
 

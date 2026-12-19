@@ -64,7 +64,7 @@ saves; a second currency = CLARIFY, no conversion (C13). Choosing rule: smallest
 | (gold only) ambiguity | NONE / PAYER_PAYEE / PERSON / AMOUNT / STATUS / CURRENCY / OTHER | human label | != NONE means expected CLARIFY (D31) |
 
 **Outcomes: plan 6 vs Kotlin 7.** `HudhudCoordinator.kt:32` (VERIFIED by grep; ERROR is described at `HudhudCoordinator.kt:23`):
-`enum class Outcome { ACCEPT, CLARIFY, SAFE_GUESS, REFUSE, DRAFT, NO_DATA, ERROR }`. Plan s.6 and `docs/handover-29nov2026.md:45`
+`enum class Outcome { ACCEPT, CLARIFY, SAFE_GUESS, REFUSE, DRAFT, NO_DATA, ERROR }`. Plan s.6 and `docs/archive/handover-29nov2026.md:45`
 list six; ERROR ("the book could not be read, no guess") is the seventh. The evaluator (`scripts/hudhud_testa_eval.py`) reads
 only ACCEPT / CLARIFY / REFUSE / NONE. The mapping below is a PROPOSAL (none exists in the repo):
 

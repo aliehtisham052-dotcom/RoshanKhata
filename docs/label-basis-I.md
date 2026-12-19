@@ -1,7 +1,7 @@
 # Label basis, group I (counts, shop and app info, help): 17 meanings (1 Dec 2026, WS2)
 
 Status: PROPOSED (docs only, plus the mechanical I.counts check in `scripts/hudhud_bank_relabel_check.py --neighbours`).
-Nothing here labels, trains or changes a bank row. WS2 of `docs/parallel-plan-all-meanings-01dec2026.md` (D41). Tags:
+Nothing here labels, trains or changes a bank row. WS2 of `docs/archive/parallel-plan-all-meanings-01dec2026.md` (D41). Tags:
 VERIFIED or ASSUMPTION. Every example sentence is INVENTED (`claude-input`). Common facts: `docs/label-basis-P.md` s.0.
 
 ## 0. Group I facts

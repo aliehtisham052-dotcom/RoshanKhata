@@ -6,7 +6,7 @@ complaint: the engine does not decide what kind of sentence it heard, and a name
 Scorer: `scripts/hudhud_frontdoor_stress.py` (ids and codes only). Tags: VERIFIED (file:line or command) or ASSUMPTION.
 
 **Who writes the rows:** humans only - the owner, a second person, shopkeepers (parallel plan WS1 "after G0", VERIFIED
-`docs/parallel-plan-all-meanings-01dec2026.md:53`). Claude writes no stress row and no gold label (D25 (a), (c),
+`docs/archive/parallel-plan-all-meanings-01dec2026.md:53`). Claude writes no stress row and no gold label (D25 (a), (c),
 `docs/decisions-30nov2026.md:11`, VERIFIED). The illustrations below are INVENTED, tagged `claude-input`, show a SHAPE only, and
 are on the leak list: a human row that comes within D26/D37 distance of one (`docs/decisions-01dec2026.md:13, 38`, VERIFIED) is
 dropped. Nothing here was compared with any protected set (none was opened).

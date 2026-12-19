@@ -9,7 +9,7 @@ ASSUMPTION. Paths: `H` = shared/src/jvmSharedMain/kotlin/com/innovation313/rosha
 
 The owner's direction (1 Dec 2026): cover every data-related meaning (these 65 plus `name_story` and `who_owes_least`) as one
 complete plan run in PARALLEL workstreams, not one skill at a time. The full plan is
-**docs/parallel-plan-all-meanings-01dec2026.md** (PROPOSED). What changes here:
+**docs/archive/parallel-plan-all-meanings-01dec2026.md** (PROPOSED). What changes here:
 
 - **SUPERSEDED:** the "wave" column, the "Wave reasoning" list and section 3's wave table (CR-ALL-1) as a WORK ORDER. Work on
   every group starts now, in workstreams with non-overlapping file sets (docs and tooling only until G0 is signed).
@@ -28,7 +28,7 @@ complete plan run in PARALLEL workstreams, not one skill at a time. The full pla
 - Risk class A: drafts an entry, or states which way money stands between the shop and one party (wrong side/amount/person =
   hard zero). B: a figure the code puts behind a permission gate (`AnswerGate.reports/staff/settings`, AG:24-28), so a slip could
   matter for a cashier. C: harmless info or small talk.
-- Pilot = docs/pilot-payment-intent-scope-01dec2026.md option A (D27, docs/decisions-01dec2026.md:14).
+- Pilot = docs/archive/pilot-payment-intent-scope-01dec2026.md option A (D27, docs/decisions-01dec2026.md:14).
 - Label basis without Claude as label source: R = rule from the engine (the C0 dispatch at H:2339-2436 and the relabel check
   `scripts/hudhud_bank_relabel_check.py`), Hm = a human (owner, second person, shopkeepers), R+Hm = rule proposes, human confirms.
   e5 gives embeddings only, never labels (D25 condition a, docs/decisions-30nov2026.md:11). VERIFIED for the rule; the per-meaning
@@ -163,7 +163,7 @@ docs/hudhud-label-map.tsv, and prints per meaning: bank rows, action, figure, sc
 
 ## 3. Proposal: change request wording for the owner (PROPOSED, not decided)
 
-SUPERSEDED (1 Dec 2026) as a sequence by CR-ALL-2 in docs/parallel-plan-all-meanings-01dec2026.md: the "step by step, in
+SUPERSEDED (1 Dec 2026) as a sequence by CR-ALL-2 in docs/archive/parallel-plan-all-meanings-01dec2026.md: the "step by step, in
 waves" and "Each wave starts only when" wording below no longer orders the work; the table's right column is read as the
 safety conditions a group must meet before it SHIPS.
 

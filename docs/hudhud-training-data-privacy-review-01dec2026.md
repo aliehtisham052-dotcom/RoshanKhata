@@ -56,7 +56,7 @@ Entry points for real personal data: (a) the owner's own questions (a customer's
 ## 7. The model and its weights
 
 - `sense.bin` ships inside the app. Its training text is the Claude-written bank with name placeholders, so it should hold no real customer name. If a real name entered the training pool, a small model can memorise it: that is a RISK, not a measured fact. No memorisation or canary test exists in the repo (grep for canary, membership, extraction found nothing).
-- Mitigation already in the plan: the training pool takes only gate-passing rows, names as `{NAME}`, check-log content only as a class, owner and shopkeeper sentences are exam text only and never enter training (`docs/training-data-plan-p1-30nov2026.md:114,198`, RS-05, RS-33). The planned student also uses a third-party embedding model [UNVERIFIED: its own data terms were not read in this review].
+- Mitigation already in the plan: the training pool takes only gate-passing rows, names as `{NAME}`, check-log content only as a class, owner and shopkeeper sentences are exam text only and never enter training (`docs/archive/training-data-plan-p1-30nov2026.md:114,198`, RS-05, RS-33). The planned student also uses a third-party embedding model [UNVERIFIED: its own data terms were not read in this review].
 - Gap: the owner's dev sets are in the tracked tree and are used to tune rules (RS-01, "dev"), so a literal name there is tuning input, not training input. If a real name is found in them, remove it and retrain only if the rules were tuned to that name.
 
 ## 8. Risk table

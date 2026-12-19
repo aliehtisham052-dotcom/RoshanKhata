@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """K2 template generator: the owner's frames x amount forms x trade goods x time words x channels (1 Dec 2026).
 
-Specification: docs/k2-generator-design-01dec2026.md (sections 0-12, authoritative), the frame form
+Specification: docs/archive/k2-generator-design-01dec2026.md (sections 0-12, authoritative), the frame form
 docs/k1-frames-form-01dec2026.md, decisions D25, D26, D36 (a-e), D37 (docs/decisions-01dec2026.md).
 
 This is CODE ONLY. It writes rows into the output folder it is given, which must resolve (realpath) under <checkout>/build; every
@@ -1650,7 +1650,7 @@ def _self_test_body(tmp, outside):
         return ["byte-identical across runs, working directories and PYTHONHASHSEED; seed 8 differs"]
 
     def t4():
-        plan = _read(ROOT / "docs/training-data-plan-p1-30nov2026.md")
+        plan = _read(ROOT / "docs/archive/training-data-plan-p1-30nov2026.md")
         m1 = re.search(r"\| AGRI, MEDICAL, KIRYANA, WHOLESALE \| (\d+) \| (\d+) \|", plan)
         m2 = re.search(r"\| The other 21 trades \| (\d+) \| (\d+) \|", plan)
         m3 = re.search(r"\| Trade-neutral \| rest \| rest \| ([\d,]+) / ([\d,]+) \|", plan)
@@ -2010,7 +2010,7 @@ def _self_test_body(tmp, outside):
         assert "TODO-1" not in base_texts["k2-report.md"] or "TODO-1 is done" in base_texts["k2-report.md"], \
             "the report still says the cycle's leak check is not done"
         assert "Not done here (see the K2 design): the measured-set check" not in base_texts["k2-report.md"]
-        for doc in ("docs/k1-frames-form-01dec2026.md", "docs/k2-generator-design-01dec2026.md",
+        for doc in ("docs/k1-frames-form-01dec2026.md", "docs/archive/k2-generator-design-01dec2026.md",
                     "docs/k3-k4-source-check-01dec2026.md"):
             for n, ln in enumerate(_read(ROOT / doc).splitlines(), 1):
                 assert not re.search(r"hudhud_cycle\.py gate --additions\S*\s+\S*k2", ln), f"{doc}:{n} names the bare gate for K2"

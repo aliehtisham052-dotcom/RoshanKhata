@@ -100,7 +100,7 @@ same gate, ASSUMPTION), permission leak (nearest existing rows: owner's figure t
   check needs the row in a `docs/decisions-*.md` and the log; D18's own rows decisions-25nov2026.md:37 and decision-log.md:31 stay,
   marked "superseded in part"); files that state 400 + 100 today and must change: `docs/hudhud-sealed-set-guide.md` lines 9-10
   and 29; `docs/hudhud-model-card-template.md` line 30 (line 55 only says "certified only for ur-Latn and en" and stays);
-  `docs/handover-29nov2026.md:99`; `docs/hudhud-rights-register.tsv:14` (RS-05 names 400 owner + 100 second writer; new rows
+  `docs/archive/handover-29nov2026.md:99`; `docs/hudhud-rights-register.tsv:14` (RS-05 names 400 owner + 100 second writer; new rows
   are needed for the shopkeepers' voice permission and for the other AI's terms); `docs/work-status.tsv` lines 30 and 55;
   master plan phase 3 (4-20 Dec); the second writer and shopkeepers need Never 4 (no real names) and Never 11 (outside AI gets
   no Hudhud name; D21 name-free pack).

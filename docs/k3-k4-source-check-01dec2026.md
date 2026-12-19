@@ -3,7 +3,7 @@
 Docs only. Nothing downloaded, no data copied, no existing file changed. Product names are not used: "the app" and "the
 classifier" only. Search queries used the phrase "an on-device sentence classifier for short shop-ledger commands" or no
 product words at all.
-Scope: rows K3 and K4 of `docs/training-data-plan-p1-30nov2026.md` section 2, plus other open sets that might fit short spoken
+Scope: rows K3 and K4 of `docs/archive/training-data-plan-p1-30nov2026.md` section 2, plus other open sets that might fit short spoken
 commands in Urdu, Roman Urdu, Hindi and English.
 Tags: **[V: URL]** = read on that page today (1 Dec 2026). **[A]** = assumption, recollection or reading of the law, not
 verified on a page. This is a licence check by a non-lawyer; it is not legal advice.
@@ -91,7 +91,7 @@ Quotes are kept under 15 words; no dataset text is reproduced.
   [V: https://ivir.nl/publicaties/download/Share-Alike-and-ML.pdf, first 100,000 characters read only]. No court has settled it [A].
   Risk for the owner: if a court or a licensor later called the shipped classifier Adapted Material, the whole classifier would have to be BY-SA. The owner cannot accept that risk to
   a proprietary app for 10% of one pool [A].
-- Verdict: **LEXICON ONLY** (in-house, never shipped, never in training rows). The plan's row already says "spelling variants only"; the 30 Nov 2026 delegated decision 3 ("not used for now (ShareAlike); revisit after a licence read", `docs/training-data-plan-p1-30nov2026.md` line 216, section "Decisions taken by Claude under the owner's delegation") stays in force for rows; D36d (`docs/decisions-01dec2026.md`) repeats it: lexicon only, in-house, never shipped, never a training row. Dakshina is archived but still readable [V row 11].
+- Verdict: **LEXICON ONLY** (in-house, never shipped, never in training rows). The plan's row already says "spelling variants only"; the 30 Nov 2026 delegated decision 3 ("not used for now (ShareAlike); revisit after a licence read", `docs/archive/training-data-plan-p1-30nov2026.md` line 216, section "Decisions taken by Claude under the owner's delegation") stays in force for rows; D36d (`docs/decisions-01dec2026.md`) repeats it: lexicon only, in-house, never shipped, never a training row. Dakshina is archived but still readable [V row 11].
 
 ### (5) Other open sets searched
 

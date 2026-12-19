@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """P1 pilot training pipeline: teacher (G1a) and student (G1b) for money direction + payment intent (2 Dec 2026).
 
-Design and mapping to the brief and the decisions: docs/training-pilot-code-02dec2026.md. CODE ONLY until G0 is signed: it was built
+Design and mapping to the brief and the decisions: docs/archive/training-pilot-code-02dec2026.md. CODE ONLY until G0 is signed: it was built
 and tested on small INVENTED fixtures (scripts/test_hudhud_train_pilot.py); no real data was trained, nothing was generated.
 G0 GATE IN CODE (T1, 4 Dec 2026): `rows`, `train` and `predict` refuse (exit 2) before reading any input unless G0 is signed, as
 scripts/hudhud_g0.py decides (the annotated rollback tag hudhud-g0-30nov2026 at or behind HEAD, made only at the owner's own

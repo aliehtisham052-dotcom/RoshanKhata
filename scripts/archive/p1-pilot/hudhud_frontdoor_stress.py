@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Front-door KIND stress scorer (WS1 of docs/parallel-plan-all-meanings-01dec2026.md; spec docs/frontdoor-kind-spec.md, families
+"""Front-door KIND stress scorer (WS1 of docs/archive/parallel-plan-all-meanings-01dec2026.md; spec docs/frontdoor-kind-spec.md, families
 docs/frontdoor-stress-blueprint.md). Runs on the owner's PC, no network. It scores WHAT KIND of sentence the engine decided it
 heard, not the reading inside the kind (that is scripts/hudhud_testa_eval.py's job).
 

@@ -206,9 +206,9 @@ into an outside AI tool or send it to anyone outside the project.
 
 Tags: [V: file] = read in that file of the repo on 1 Dec 2026. [A] = assumption (a design choice, not measured).
 
-- What this is: the "K1 human frames" row of `docs/training-data-plan-p1-30nov2026.md` section 2 (40 frames: 30 Roman Urdu, 10
+- What this is: the "K1 human frames" row of `docs/archive/training-data-plan-p1-30nov2026.md` section 2 (40 frames: 30 Roman Urdu, 10
   English, each with its labels), made concrete. Pilot meanings are option A (D27, `docs/decisions-01dec2026.md`): entry_gave,
-  entry_got, to_get, to_give plus the field `transaction_status` [V: docs/pilot-payment-intent-scope-01dec2026.md section 2].
+  entry_got, to_get, to_give plus the field `transaction_status` [V: docs/archive/pilot-payment-intent-scope-01dec2026.md section 2].
   Decision D36 (same file) settles: to_get/to_give are READ questions (status QUESTION); an owing statement is meaning `none`
   with status FUTURE; K2 rows are `claude-input` with `label=owner`; the cap is min(60, 5 percent of the cell).
 - Code mapping (the loader refuses any other code): GAYE -> `entry_gave`, MILE -> `entry_got`, LENE -> `to_get`, DENE -> `to_give`,
@@ -223,7 +223,7 @@ Tags: [V: file] = read in that file of the repo on 1 Dec 2026. [A] = assumption 
   the plan but are not yet in `docs/hudhud-rights-register.tsv`, which ends at RS-34 on 1 Dec 2026 [V]; the rows are added when
   the frames arrive]. The cycle's allowed sources have no `owner-written` tag [V: scripts/hudhud_cycle.py `SOURCES`], so the rows
   K2 builds carry source `claude-input`, class `k2:<frame_id>;label=owner` (D36b).
-- Generator design: `docs/k2-generator-design-01dec2026.md` (frames file columns, caps, pairs, tests, TODOs).
+- Generator design: `docs/archive/k2-generator-design-01dec2026.md` (frames file columns, caps, pairs, tests, TODOs).
 - Leak-check commands, on the owner's PC with the protected folders outside the repository: the bank rows and their pair rows
   go through `scripts/hudhud_cycle.sh --additions <file> --sealed <dir> --reserve <dir> [--generative <dir>]` (never the bare
   `hudhud_cycle.py gate`: only the script runs the D25 ledger); the non-bank rows (KOI NAHI and CLARIFY) go through

@@ -26,7 +26,7 @@ Labels: VERIFIED = read from a file or computed here from a verified number. ASS
 
 Key point (arithmetic, not a measurement): both use the SAME e5 backbone. The backbone's size, RAM and time are identical for 5 classes and 67. Only the small head differs.
 
-Pilot = 4 money-direction meanings + `transaction_status` = 5 classes (`docs/pilot-payment-intent-scope-01dec2026.md` line 36, D27). All meanings = 67 (label map has 67 rows, `docs/skill-map-all-meanings-01dec2026.md` line 129).
+Pilot = 4 money-direction meanings + `transaction_status` = 5 classes (`docs/archive/pilot-payment-intent-scope-01dec2026.md` line 36, D27). All meanings = 67 (label map has 67 rows, `docs/skill-map-all-meanings-01dec2026.md` line 129).
 
 ### 1.1 Added size (formula: parameters = hidden x classes + classes; bytes = parameters x bytes per weight)
 

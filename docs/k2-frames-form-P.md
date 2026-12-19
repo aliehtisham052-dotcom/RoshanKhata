@@ -1,6 +1,6 @@
 # K2 frames form, group P (party reads), 1 Dec 2026
 
-Status: FORM, ready to fill AFTER G0 (workstream WS3 of docs/parallel-plan-all-meanings-01dec2026.md, approved as D41). Nothing
+Status: FORM, ready to fill AFTER G0 (workstream WS3 of docs/archive/parallel-plan-all-meanings-01dec2026.md, approved as D41). Nothing
 here trains anything and nothing is generated from it before G0 is signed. Every frame skeleton in this file was written by
 Claude: it is an INVENTED pattern with slots, tagged `C` (claude-input, D25), never a finished training sentence and never a
 label. Labels are written by the owner only. Sections 1 to 5 are for the owner: no file paths, no internal names. The Appendix
@@ -142,7 +142,7 @@ so the coverage check and the disagreement report can run; it is never a label.
 
 - Pilot: Latin script only (Roman Urdu `ur-Latn` and English `en`). VERIFIED: the frames loader refuses any non-Latin letter
   ("a non-Latin letter (Roman Urdu and English frames only)", `load_frames`), and the pilot's training pool is ur-Latn 6,000 +
-  en 3,000 (docs/training-data-plan-p1-30nov2026.md section 3).
+  en 3,000 (docs/archive/training-data-plan-p1-30nov2026.md section 3).
 - Code-mixed Latin IS in scope and has its own rows in every group (P28-P30 here): Roman Urdu grammar with English nouns
   ("total balance", "pending payment", "last payment", "sale", "stock", "profit", "bill"). Such a row's language is `ur-Latn`
   (grammar decides). Its slot values come from the ur-Latn lexicon. ASSUMPTION: a code-mixed span written literally ("this month
@@ -150,7 +150,7 @@ so the coverage check and the disagreement report can run; it is never a label.
   a span must use {WINDOW}, or it is a frame with no span entity. A mixed-language span list (English spans inside ur-Latn
   frames) is proposed as a later generator change with its own test, NOT built.
 - Urdu script and Devanagari: an OPEN owner decision, NOT generated. Facts for the decision:
-  (1) VERIFIED, docs/training-data-plan-p1-30nov2026.md section 3: an "ur (Urdu script)" row of 1,000 script-mismatch copies is
+  (1) VERIFIED, docs/archive/training-data-plan-p1-30nov2026.md section 3: an "ur (Urdu script)" row of 1,000 script-mismatch copies is
   planned at level L1 with no exam of its own; design section 6b names it K7b, "later", needing a transliteration table that maps
   every protected word one to one.
   (2) VERIFIED, VoiceQuestion.kt lines 99-101: in Urdu script "kal" (yesterday) and "kul" (total) are written alike, so a span

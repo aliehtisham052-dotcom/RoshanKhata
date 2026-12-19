@@ -1,7 +1,7 @@
 # Label basis, group T (small talk and actions): 13 meanings in the bank + `name_story` (1 Dec 2026, WS2)
 
 Status: PROPOSED (docs only, plus the mechanical T.acts and T.greet checks in `scripts/hudhud_bank_relabel_check.py
---neighbours`). Nothing here labels, trains or changes a bank row. WS2 of `docs/parallel-plan-all-meanings-01dec2026.md`
+--neighbours`). Nothing here labels, trains or changes a bank row. WS2 of `docs/archive/parallel-plan-all-meanings-01dec2026.md`
 (D41). Tags: VERIFIED or ASSUMPTION. Every example sentence is INVENTED (`claude-input`). Common facts:
 `docs/label-basis-P.md` s.0.
 

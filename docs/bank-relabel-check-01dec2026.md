@@ -8,7 +8,7 @@ Status: a check, not a decision. It changes no bank row and trains nothing. Coun
 - The bank (`shared/src/jvmSharedTest/resources/hudhud/bank.tsv`, 13,374 rows) was written WITH its labels by Claude
   (`scripts/gen_hudhud_bank.py`, header lines 3-4). D25 condition (a) and the kickoff brief say labels come from rules, the owner
   or humans. So a bank row may enter the pilot student's pool only after a rule or a human has re-checked its label.
-- Scope is pilot option A (`docs/pilot-payment-intent-scope-01dec2026.md`): `entry_gave`, `entry_got`, `to_get`, `to_give`, in
+- Scope is pilot option A (`docs/archive/pilot-payment-intent-scope-01dec2026.md`): `entry_gave`, `entry_got`, `to_get`, `to_give`, in
   Roman Urdu (`ur-Latn`) and English (`en`) only. The language of a bank row is not in bank.tsv; the script finds it from the
   bank's own sources (`shared/hudhud/<lang>.tsv` and `more/`), by label + sentence.
 - Meanings (label map + annotation guide section 2), always from the shop's side: `entry_gave` = the shop handed money or goods

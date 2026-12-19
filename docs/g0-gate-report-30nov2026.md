@@ -41,7 +41,7 @@ what is missing at `1ddb356`. Estimates are ASSUMPTIONS unless a source is named
 | 1 | Owner items 1-3 of the summary (file custody and fingerprint; P0-1 training-time run; P0-7 or "stays open") | OWNER | double-click packs Claude supplies; `docs/pc-runbook-e5-30nov2026.md` step 11 | P0-1 run not done; fingerprint pack not yet written | 15-60 min laptop time (ASSUMPTION; the 1 Dec e5 run took 22.9 min of stages) |
 | 2 | **G0 signature**, one chat sentence | OWNER | this report | steps 0-1 | 1 min |
 | 3 | At the signing commit: tag `hudhud-g0-30nov2026` (local; pushing it needs a yes), copy manifests and model checksum outside the repo, re-record the decision-log and rights-register hashes (D29) | CLAUDE, CI | `git tag`; `sha256sum` (section 1) | step 2 | 10 min |
-| 4 | K1 frames form for group M: 40 frames (30 Roman Urdu, 10 English) with the owner's labels Meaning / Kis ne diya / Status / Ibham / Jori. A form for M exists: `docs/k1-frames-form-01dec2026.md` section 3 (rows empty in the repo). The K2 forms `docs/k2-frames-form-{P,S,K,I}.md` are for the other groups; no `k2-frames-form-M` exists and none is needed (K1 is M's form) | OWNER (Claude counts the coverage checklist, section 5 of the form) | the form | not filled; may be filled before G0 (`docs/training-data-plan-p1-30nov2026.md` section 5 puts it in P0) | 15 min (form header) |
+| 4 | K1 frames form for group M: 40 frames (30 Roman Urdu, 10 English) with the owner's labels Meaning / Kis ne diya / Status / Ibham / Jori. A form for M exists: `docs/k1-frames-form-01dec2026.md` section 3 (rows empty in the repo). The K2 forms `docs/k2-frames-form-{P,S,K,I}.md` are for the other groups; no `k2-frames-form-M` exists and none is needed (K1 is M's form) | OWNER (Claude counts the coverage checklist, section 5 of the form) | the form | not filled; may be filled before G0 (`docs/archive/training-data-plan-p1-30nov2026.md` section 5 puts it in P0) | 15 min (form header) |
 | 5 | K2 generation: dry run and report first (yield, D36c cap min(60, 5% of a cell)); labels carried from the frames (`label=owner`, Claude-input tag, D36b); bank money rows labelled by the owner-approved rules (D34); real run ONLY through `scripts/hudhud_cycle.sh` with `--sealed`/`--reserve` (D36e), non-bank and pair rows through the ledger route (K2 design 4b) | CLAUDE | `scripts/hudhud_k2_generate.py --dry-run --report`, `scripts/hudhud_k2_noise.py`, `scripts/hudhud_bank_relabel_check.py` | steps 2 and 4 (D38: "real generation waits for G0 and the owner's K1 frames") | generation minutes (ASSUMPTION) |
 | 6 | Test A written: 500 sentences on the 50 cards (owner 100 ur-Latn; second person 50 ur-Latn + 100 en; shopkeepers' voice 100; a non-Claude AI 150), blind, never by Claude | OWNER + named writers | `docs/test-a-quota-and-evaluator-30nov2026.md` sections A, D | second writer, shopkeepers and the AI not named (test-a doc D items 2-4) | master plan phase 3 window 4-20 Dec (`docs/hudhud-master-plan-v1.md`:80, written for the older sealed set v2; ASSUMPTION that it holds for Test A) |
 | 7 | Seal Test A: seal-check, encrypted offline storage, SHA-256 into the decision log, owner custodian with access log (D32) | OWNER, CLAUDE records the hash | `scripts/hudhud_testa_eval.py --seal-check` | step 6 | 30 min (ASSUMPTION) |
@@ -73,7 +73,7 @@ coverage map is complete; what stays open is in section 11 and the owner summary
 |---|---|---|
 | Frozen code commit | `kmp-desktop-16` / `7eeb7da34c24ed6bf6ae04fd139de65f14ad46f3` | VERIFIED (`git rev-parse 7eeb7da`) |
 | Head while writing | `c7a093729dba640083ebf9a3b97a21aca9993984`, 7 docs-only commits after 7eeb7da; `git diff 7eeb7da HEAD -- shared app scripts` is empty; working tree clean | VERIFIED |
-| Head at review | `7382cbcb872ef367e549d66f867cd4ce202457b3`, 9 docs-only commits after 7eeb7da; the same diff is still empty; one untracked doc (`docs/training-data-plan-p1-30nov2026.md`) | VERIFIED (`git rev-parse HEAD`, `git rev-list --count`, `git status`) |
+| Head at review | `7382cbcb872ef367e549d66f867cd4ce202457b3`, 9 docs-only commits after 7eeb7da; the same diff is still empty; one untracked doc (`docs/archive/training-data-plan-p1-30nov2026.md`) | VERIFIED (`git rev-parse HEAD`, `git rev-list --count`, `git status`) |
 | Head at audit (1 Dec, evening) | `1d3d9e8fcb009a1bdf521af42d6cb69a070175b7`, 66 commits after 7eeb7da, **no longer docs-only**: 25 of them touch files outside `docs/` (scripts, tests, `.gitignore`); `git diff 7eeb7da HEAD -- shared app scripts` is no longer empty (35 files). The 30 engine files, `sense.bin` and the data manifest are still unchanged (rows below) | VERIFIED (`git rev-list --count 7eeb7da..HEAD`, `git diff-tree` per commit, `git diff --stat`) |
 | Head at audit 2 (2 Dec) | `1ddb356f4a77b4f7d75e18e899d0ab1e95c19a66`, 87 commits after 7eeb7da, 32 of them touch files outside `docs/`; `git diff 7eeb7da 1ddb356 -- shared app scripts` = 47 files, none of them one of the 30 engine files or `sense.bin` (the engine changes since the freeze are tests and test data only). The local working tree is NOT clean: `Hudhud.kt` and `HudhudCasualNameTest.kt` are modified by another session (uncommitted casual-name fix); with them the engine digest would be `32fa4f0d...a1f60`. Every hash below was taken in a clean worktree of `1ddb356` | VERIFIED (`git rev-list --count`, `git show --name-only` per commit, `git worktree add --detach /tmp/g0wt 1ddb356`, `git status --short`) |
 | `sense.bin` | `d79eab4bc30d9a5338dc44404001bf8be6ce5ca8500c78b11fcad9189c136b5a`, 434,933 bytes (same at `1ddb356`) | VERIFIED (`sha256sum`, `stat`) |
@@ -194,7 +194,7 @@ PARTIAL 2, OPEN 3, FAIL 1).
 | P0-6 TradeVocab reuse | PASS | 25 trades, reuse path written (coverage map section 6) |
 | P0-7 owner dev set and baseline | OPEN | Old-list baseline PASS; the 70-100 real questions have not arrived. The brief's wording is conditional ("aate hi", P0 task 7), so the owner may send them or say at signing that this item stays open (owner item 3) |
 | P0-8 e5 INT8 size, tokenizer parity | PASS (PC side) | Measured 1 Dec 2026: INT8 118.09 MB, tokenizer parity 20/20 and 1,000/1,000, median 8.2 to 8.7 ms per sentence on the laptop (`docs/e5-pc-result-01dec2026.md`); Android half of parity still to do |
-| P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic: answered as far as possible (Support chat and article, D25; no formal written authorization); DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread. Group M is inside the Anthropic answer (D41); a scope message for the other groups is drafted for the owner (`docs/scope-request-all-meanings-draft.md`) |
+| P0-9 generator AI terms | PASS, with gaps | Done on official pages; Anthropic: answered as far as possible (Support chat and article, D25; no formal written authorization); DeepSeek-V3 licence text, Qwen3-Embedding LICENSE file unread. Group M is inside the Anthropic answer (D41); a scope message for the other groups is drafted for the owner (`docs/archive/scope-request-all-meanings-draft.md`) |
 | P0-10 this report | PASS (unsigned) | Owner has not signed. Brought up to date 2 Dec at `1ddb356` (section 20) |
 | False accept / false clarify; write/permission counts | PARTIAL | Defined (gate-metrics doc, in line with D40 since 429417c); static write guard 0 (Strings CI at `1ddb356`: 266 write methods, 57 files, 0 violations); NEW: in CI of `1ddb356` (run 46797204454) the typed-ask tests and the sentence-level `HudhudSentenceWritesNothingTest` 3/3 passed (READ, not inferred); the evaluator counts write and permission leak when the export has those columns (3021265). Still open: false accept / false clarify counts start with Test A; the OUTCOMES exporter that would fill those columns for C0 is a design only (`docs/exporter-design-01dec2026.md`); the panel's own Save path is not covered (section 18) |
 
@@ -211,7 +211,7 @@ PARTIAL 2, OPEN 3, FAIL 1).
 9. The label-schema proposals: ACCEPTED D31 (1 Dec).
 10. Fix the sealed reader (take `sentence` by name) and write the scoring evaluator - Claude (code phase, after the owner's yes).
 11. The 70-100 real questions with names removed, then the dev-set baseline - owner, then Claude.
-12. Pilot meaning list: DECIDED D27 (1 Dec): option A (docs/pilot-payment-intent-scope-01dec2026.md).
+12. Pilot meaning list: DECIDED D27 (1 Dec): option A (docs/archive/pilot-payment-intent-scope-01dec2026.md).
 13. Decisions D26-D33 were taken by Claude under the owner's delegation of 1 Dec 06:57 (docs/decisions-01dec2026.md); the owner may revoke any row. The G0 signature, any push and anything sent to an outsider stay the owner's.
 14. Read the relabel rule once (docs/relabel-rule-readout-01dec2026.md, six haan/na lines) - owner, 5 minutes.
 
@@ -356,7 +356,7 @@ beyond the annotations named above.
 
 ## 21. Status 4 Dec 2026 (agent T1, at head `b0c299e`; round-4 engine work uncommitted in the tree; docs and Python only)
 
-Dated record; sections 1-20 stay as written. The whole inventory is `docs/training-pending-04dec2026.md`.
+Dated record; sections 1-20 stay as written. The whole inventory is `docs/archive/training-pending-04dec2026.md`.
 
 | What | Found 4 Dec | Older line in this report |
 |---|---|---|
@@ -369,7 +369,7 @@ Dated record; sections 1-20 stay as written. The whole inventory is `docs/traini
 | G0 gate in code | NEW (T1, uncommitted): `scripts/hudhud_g0.py`; the trainer's rows/train/predict and the cycle's `apply` and `g0-check` refuse until the annotated tag `hudhud-g0-30nov2026` is at or behind HEAD (BC-691) | text only |
 
 Effect on section 11: "Reproducible baseline" and "P0-2 freeze record" are PARTIAL until the baseline and the freeze record are
-re-run at the commit where round 4 lands (steps: `docs/training-pending-04dec2026.md` section 8); critical path step 0 ("decide
+re-run at the commit where round 4 lands (steps: `docs/archive/training-pending-04dec2026.md` section 8); critical path step 0 ("decide
 where the casual-name fix lands") is superseded: it landed (809f155), with many engine commits after it. "P0-3 coverage map" is
 PARTIAL too: it maps the 426 classes of 2 Dec (ids up to BC-479), and the 123 added since (ids BC-480..645) are not in it. Tally as of 4 Dec, counted by
 this rule: PASS 6, PARTIAL 6, OPEN 1, FAIL 1 (the tag, by design).

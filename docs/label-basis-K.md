@@ -1,7 +1,7 @@
 # Label basis, group K (goods, stock, cheques, staff, activity): 13 meanings (1 Dec 2026, WS2)
 
 Status: PROPOSED (docs only, plus one mechanical check in `scripts/hudhud_bank_relabel_check.py --neighbours`). Nothing here
-labels, trains or changes a bank row. WS2 of `docs/parallel-plan-all-meanings-01dec2026.md` (D41). Tags: VERIFIED or
+labels, trains or changes a bank row. WS2 of `docs/archive/parallel-plan-all-meanings-01dec2026.md` (D41). Tags: VERIFIED or
 ASSUMPTION. Every example sentence is INVENTED (`claude-input`), never training or exam data. Common facts (label author,
 bank size, `labelOf` H:2212-2314, dispatch H:2339-2436, D34's scope, the rule of three) are in `docs/label-basis-P.md` s.0.
 

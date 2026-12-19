@@ -1,4 +1,4 @@
-# Machine format of the per-group exam blueprints and of the per-group harness inputs (WS9, docs/parallel-plan-all-meanings-01dec2026.md section 2; 1 Dec 2026).
+# Machine format of the per-group exam blueprints and of the per-group harness inputs (WS9, docs/archive/parallel-plan-all-meanings-01dec2026.md section 2; 1 Dec 2026).
 # WS4 fills one blueprint TSV per group exam (file = blueprint below); scripts/hudhud_group_eval.py reads it and the other four files.
 # Every file: UTF-8, tab-separated, one header row, columns taken BY NAME, ids and codes only (no sentence, no person's name, no real figure).
 # kind: id = letters, digits, _ . - up to 20 characters; code = an id or "-" (not asserted); label = a label of docs/hudhud-label-map.tsv or "-";

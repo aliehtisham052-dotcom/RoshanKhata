@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per-group evaluation harness (WS9 of docs/parallel-plan-all-meanings-01dec2026.md section 2; gate step S4, section 3).
+"""Per-group evaluation harness (WS9 of docs/archive/parallel-plan-all-meanings-01dec2026.md section 2; gate step S4, section 3).
 
     python3 -I -B scripts/hudhud_group_eval.py --group P --candidate C1 \
         --gold GOLD.tsv --expect-sha256 HEX \

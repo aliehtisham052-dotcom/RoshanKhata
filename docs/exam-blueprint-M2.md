@@ -1,6 +1,6 @@
 # Exam blueprint M2: Test A2, the fresh money-direction exam for a second G1 attempt (1 Dec 2026, WS4)
 
-Status: PROPOSED (docs only, workstream WS4 of `docs/parallel-plan-all-meanings-01dec2026.md`, approved as D41). This file holds
+Status: PROPOSED (docs only, workstream WS4 of `docs/archive/parallel-plan-all-meanings-01dec2026.md`, approved as D41). This file holds
 families, quotas and rules only: **no sentence, no situation line, no name, no amount**. Nothing here is written, sealed or opened.
 Tags: VERIFIED (file:line or command) or ASSUMPTION. Section C of this file holds the rules COMMON to all six WS4 blueprints
 (M2, P, S, K, I, F); the other five refer to it instead of repeating it.

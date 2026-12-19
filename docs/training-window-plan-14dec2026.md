@@ -361,7 +361,7 @@ for the unchanged bank) although window 2 lost it in 11 of 11 candidate ensemble
 
 ## 8. Step list (model per step, checkpoints)
 
-Every step ends with a WIP commit on branch `train-window` and a line in `docs/training-window-checkpoint.md` (done, next, file hashes), so a usage limit
+Every step ends with a WIP commit on branch `train-window` and a line in `docs/archive/training-window-checkpoint.md` (done, next, file hashes), so a usage limit
 resumes from the last checkpoint. One message to the owner at step 0 (Roman Urdu, items O1-O4); work goes on with what does not depend on the answers.
 
 Owner items: **O1** label: proposal `label=owner`: he approves the 21 class -> kind statements of part 5 in one list (Roman Urdu gloss each); his yes sets
@@ -406,5 +406,5 @@ Sweep runner (step 0 and 7; checked 15 Dec on a 60-line slice, compile 1 min 47 
     DIALOGUE_WORK=$PWD/build/tw/dialogue scripts/hudhud_dialogue_metrics.sh > build/tw/dialogue-base.md 2> build/tw/dialogue-base.err
 
 Expected (part 2): held-out 1118, owner_set 160, owner_1000 816, review_d 1047, review_o 1074, wrong 0; seed-side 7 hits on 3 rows; dialogue 246/246, 0.
-Then the sweep base output (section 8 runner) into `build/tw/sweep-base.txt`, write `docs/training-window-checkpoint.md` (CHECKPOINT 0 with the
+Then the sweep base output (section 8 runner) into `build/tw/sweep-base.txt`, write `docs/archive/training-window-checkpoint.md` (CHECKPOINT 0 with the
 figures and `hashes-base.txt`'s SHA-256), WIP commit. Any figure that differs from part 2 stops the step and is reported before step 1.

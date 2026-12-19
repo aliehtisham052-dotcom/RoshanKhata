@@ -6,7 +6,7 @@ proposal the owner has not taken up.
 
 ## 1. Where C1-C18 are defined: NOWHERE in this repo
 
-Searched `docs/hudhud-master-plan-v1.md`, `docs/handover-29nov2026.md`, `docs/hudhud-annotation-guide.md`,
+Searched `docs/hudhud-master-plan-v1.md`, `docs/archive/handover-29nov2026.md`, `docs/hudhud-annotation-guide.md`,
 `CLAUDE.md` (and all of `git grep`) for `C18`, `C1-C18`, `C12`: **no hit**. No list "C1 to C18" exists.
 What the repo does have are only *references* to single codes, with no definition beside them:
 `docs/test-a-quota-and-evaluator-30nov2026.md` ("plan C5" = no labels to any AI; "plan C10" = open-weight model on the PC),

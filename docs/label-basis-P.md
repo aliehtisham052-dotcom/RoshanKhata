@@ -1,7 +1,7 @@
 # Label basis, group P (party reads): 9 meanings in the bank + `who_owes_least` (1 Dec 2026, WS2)
 
 Status: PROPOSED (docs only). Nothing here labels, trains or changes a bank row. Workstream WS2 of
-`docs/parallel-plan-all-meanings-01dec2026.md` (approved as D41). Tags: VERIFIED (command or file:line) or ASSUMPTION.
+`docs/archive/parallel-plan-all-meanings-01dec2026.md` (approved as D41). Tags: VERIFIED (command or file:line) or ASSUMPTION.
 Every example sentence below is INVENTED for this document (Claude-written, `claude-input`), never training or exam data.
 Paths: `H` = shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud.kt, `AB` = .../AnswerBook.kt.
 

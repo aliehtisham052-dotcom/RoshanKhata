@@ -5,12 +5,12 @@
   `docs/decisions-01dec2026.md` line 50, `docs/decision-log.md` line 54). Recorded here for completeness; nothing in part A
   is changed by this file.
 - **Part B (scope for groups P, S, K, I, T; plan step S1, owner item O6): DRAFT, owner sends.** Claude sends nothing. The
-  message is `docs/scope-request-all-meanings-draft.md`. No decision row exists for part B yet; it gets one when the answer
+  message is `docs/archive/scope-request-all-meanings-draft.md`. No decision row exists for part B yet; it gets one when the answer
   comes or the owner signs a per-group line (section 6).
 
 Format copied from CR-A / CR-B (`docs/change-requests-30nov2026.md`) and CR-D18-1 (`docs/test-a-quota-and-evaluator-30nov2026.md`
 section C): current text, proposed text, evidence, changes / unchanged, impact, re-run, risk, who decides, reversible,
-approval line. Workstream: WS10 of `docs/parallel-plan-all-meanings-01dec2026.md` (line 62). Tags: VERIFIED (file:line) or
+approval line. Workstream: WS10 of `docs/archive/parallel-plan-all-meanings-01dec2026.md` (line 62). Tags: VERIFIED (file:line) or
 ASSUMPTION.
 
 ---
@@ -22,12 +22,12 @@ ASSUMPTION.
 - Evidence file (`docs/evidence-anthropic-fin-chat-30nov2026.md` lines 28-29): "the question described a money paid/received
   classifier. D25 is therefore used for the pilot student on the money-direction and payment-intent rows only; the bank's other
   61 meanings (greetings, app questions) stay in C0 unless the full scope is put to Anthropic on this ticket."
-- Plan step S1 (`docs/parallel-plan-all-meanings-01dec2026.md` line 76): "Scope: inside Fin scope (M only) or the owner's written
+- Plan step S1 (`docs/archive/parallel-plan-all-meanings-01dec2026.md` line 76): "Scope: inside Fin scope (M only) or the owner's written
   answer from Anthropic, or the owner's per-group accept-risk in writing (D25 d style)" for P, S, K, I (T only if learnt).
 
 ## 2. Proposed (part B)
 
-1. The owner sends `docs/scope-request-all-meanings-draft.md` on the same Support conversation (O6). It describes only "an AI
+1. The owner sends `docs/archive/scope-request-all-meanings-draft.md` on the same Support conversation (O6). It describes only "an AI
    chatbot inside a business ledger app" (no app, assistant, brand or person named), the non-generative classifier over 67
    fixed meanings with field tags (side, person slot, product slot, time window, amount), Claude text as INPUT examples only,
    labels from rules and the owner's checks, and asks one yes/no question for groups P, S, K, I, T.
@@ -167,5 +167,5 @@ their tag (D25 e). A model already trained on them would have to be retrained wi
 
 ## 12. Approval line
 
-"I, the owner, have sent the scope message of `docs/scope-request-all-meanings-draft.md` on ___ (date). For each group I will
+"I, the owner, have sent the scope message of `docs/archive/scope-request-all-meanings-draft.md` on ___ (date). For each group I will
 record Anthropic's answer in section 5 and sign one line of section 4 where it is needed. Date ___ Signature ___"

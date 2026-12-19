@@ -39,7 +39,7 @@ What the code does (read): `scripts/hudhud_sets.py` line 45 (docstring: "by char
 3-grams, padded with a space, >= NEAR_JACCARD = 0.80)"); line 405 `NEAR_JACCARD = 0.80`; lines 437-439 `_grams(k)` builds
 3-character windows of the sentence padded with one space each side; lines 463-499 `near_duplicates()` compares only sentences
 of two different families; line 510 prints "Jaccard of 3-grams". `docs/hudhud-training-cycle.md` lines 44-45 already says "Jaccard >= 0.80 with
-names, goods and numbers masked" (`hudhud_sets.near_key`), consistent with the code. `docs/training-data-plan-p1-30nov2026.md`
+names, goods and numbers masked" (`hudhud_sets.near_key`), consistent with the code. `docs/archive/training-data-plan-p1-30nov2026.md`
 line 19 and lines 120-123 and 219-220 already record the mismatch and say to correct the brief by a change request.
 
 ### Proposed text (replaces that one sentence, brief line 349)
@@ -69,7 +69,7 @@ exactly as the code does today. No code changes. The threshold stays 0.80.
    | heldout x owner | 1 | 1 |
 
    Records: train 13,374; heldout 1,170; owner 1,200; review 2,282 (total 18,026). Pairs found by 5-gram but not by 3-gram: 0.
-   Extra pairs found only by 3-gram: 230. These numbers reproduce exactly the figures in `docs/training-data-plan-p1-30nov2026.md`
+   Extra pairs found only by 3-gram: 230. These numbers reproduce exactly the figures in `docs/archive/training-data-plan-p1-30nov2026.md`
    lines 121-123 (744 vs 514; train x heldout 94 vs 31; 0 missed; 230 extra). Reproduced, not merely copied.
 3. Limits of that measurement (stated plainly): (a) the sealed set is not in the repository (D12), so no sealed sentence was
    compared; the result is for the four repository families only. (b) "0 missed" is what was observed on today's sets, not a
@@ -86,7 +86,7 @@ exactly as the code does today. No code changes. The threshold stays 0.80.
 
 ### Impact
 - Brief line 349 (outside the repository): owner replaces the sentence, or Claude does it in the owner's copy after the yes.
-- `docs/training-data-plan-p1-30nov2026.md` lines 19, 120-123 and 219-220: the "plan text says 5-grams" remarks become history
+- `docs/archive/training-data-plan-p1-30nov2026.md` lines 19, 120-123 and 219-220: the "plan text says 5-grams" remarks become history
   (add "corrected by D25"); no other file in the repository states 5-grams (searched `*.md`, `*.tsv`, `*.py`, `*.kt`).
 - New decision row D25 in `docs/decisions-30nov2026.md` and `docs/decision-log.md`.
 
@@ -122,7 +122,7 @@ sentences only from an AI whose terms clearly allow it, or an Apache 2.0 model o
 NOT used until a clear answer comes. The other AI services' terms were not yet verified. (The brief's own section 7 text, line
 509, adds that the owner may instead accept the risk himself: "...ya khud ye risk na len".)
 
-How the repository applies it (read): `docs/training-data-plan-p1-30nov2026.md` line 96 (table row "Rejected": "Claude-written new
+How the repository applies it (read): `docs/archive/training-data-plan-p1-30nov2026.md` line 96 (table row "Rejected": "Claude-written new
 sentences (brief C10)"), lines 101-102 (old bank RS-02 kept out of the student pool), lines 211-215 and 221-222 (decisions 1 and
 2 taken by Claude under delegation: "Claude-written text stays out until written authorization exists"); `docs/g0-gate-report-30nov2026.md`
 lines 91 and 97; `docs/ai-terms-check-30nov2026.md` lines 80-88 (consequences, written before the Support evidence).
@@ -160,7 +160,7 @@ Apache 2.0 model on the PC; other services' terms unverified until P0 task 9) is
 6. Anything bigger than a non-generative classifier: the Fin reply itself says moving to text generation or a general assistant
    would be prohibited.
 7. Claude-written text inside the sealed-exam firewall: the Test A situation cards chosen by Claude stay out of training (plan
-   `docs/training-data-plan-p1-30nov2026.md` lines 104-110 unchanged), and an AI's paraphrase of Claude-written situation lines
+   `docs/archive/training-data-plan-p1-30nov2026.md` lines 104-110 unchanged), and an AI's paraphrase of Claude-written situation lines
    stays an owner question (line 110 and 221-222), not settled here.
 
 ### Evidence
@@ -200,7 +200,7 @@ Apache 2.0 model on the PC; other services' terms unverified until P0 task 9) is
 
 ### Impact
 - Brief line 55 (outside the repository).
-- `docs/training-data-plan-p1-30nov2026.md`: line 96 (Rejected row), lines 101-102 (RS-02 pool recommendation), lines 211-215
+- `docs/archive/training-data-plan-p1-30nov2026.md`: line 96 (Rejected row), lines 101-102 (RS-02 pool recommendation), lines 211-215
   (decisions 1 and 2), line 221-222 (open question) become "relaxed by D26, conditions (a)-(e)"; the pool's bucket shares
   (sections K1-K7) would then have a possible new Claude row, to be designed separately.
 - `docs/ai-terms-check-30nov2026.md` last sections: add one line "relaxed by D26"; `docs/g0-gate-report-30nov2026.md` lines

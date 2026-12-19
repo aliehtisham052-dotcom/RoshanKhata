@@ -1,6 +1,6 @@
 # Exam blueprint P: party reads (1 Dec 2026, WS4)
 
-Status: PROPOSED (docs only, WS4 of `docs/parallel-plan-all-meanings-01dec2026.md`, D41). Families, quotas and rules only: **no
+Status: PROPOSED (docs only, WS4 of `docs/archive/parallel-plan-all-meanings-01dec2026.md`, D41). Families, quotas and rules only: **no
 sentence, no card line, no name, no amount**. Common rules (writers, custody, leak checks, disjointness, attempts, seal-check
 profile, languages) are in `docs/exam-blueprint-M2.md` section C and apply here unchanged. Tags: VERIFIED / ASSUMPTION.
 

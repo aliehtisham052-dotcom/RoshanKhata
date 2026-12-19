@@ -1,5 +1,7 @@
 # Hudhud training master plan v1 (25 Nov 2026)
 
+> **Status, 19 Dec 2026:** master plan v2 (18 Dec) paused steps 6-8 and phases 3-8 of this plan (the classifier's retraining stops); the floors and the hard zeros named here still apply. Superseded dated plans moved to `docs/archive/`.
+
 The owner's full plan is the Claude Doc "Hudhud Training Master Plan v1" (Roman Urdu, 25 Nov 2026). This file is its
 working summary in the repository, so a session can start from the repository alone. The decisions are in
 `docs/decisions-25nov2026.md` (D1–D21). Outside AI tools get only the name-free context pack

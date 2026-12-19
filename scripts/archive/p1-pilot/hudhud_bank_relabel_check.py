@@ -7,7 +7,7 @@
 
 Why: the bank (shared/src/jvmSharedTest/resources/hudhud/bank.tsv) was written WITH its labels by Claude (scripts/gen_hudhud_bank.py).
 Decision D25 allows a bank row into the pilot student's pool only after a RULE or a human re-checks its label. This script is the
-rule. Scope (docs/pilot-payment-intent-scope-01dec2026.md, option A): entry_gave, entry_got, to_get, to_give, in ur-Latn and en.
+rule. Scope (docs/archive/pilot-payment-intent-scope-01dec2026.md, option A): entry_gave, entry_got, to_get, to_give, in ur-Latn and en.
 
 Meanings (docs/hudhud-label-map.tsv, docs/hudhud-annotation-guide.md section 2), all from the SHOP's side:
   entry_gave  a fact to write: the shop handed money or goods on credit out ("Ali ko 500 diye", "Ali took 500 on credit")

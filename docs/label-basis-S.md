@@ -1,7 +1,7 @@
 # Label basis, group S (shop money figures): 9 meanings (1 Dec 2026, WS2)
 
 Status: PROPOSED (docs only). Nothing here labels, trains or changes a bank row. Workstream WS2 of
-`docs/parallel-plan-all-meanings-01dec2026.md` (D41). Tags: VERIFIED (command or file:line) or ASSUMPTION. Every example
+`docs/archive/parallel-plan-all-meanings-01dec2026.md` (D41). Tags: VERIFIED (command or file:line) or ASSUMPTION. Every example
 sentence is INVENTED (Claude-written, `claude-input`), never training or exam data. `H`, `AB`, `AF` as in `docs/label-basis-P.md`.
 
 ## 0. Facts this rests on

@@ -56,7 +56,7 @@ the recipe doc's 811 is older still. `scripts/hudhud_baseline.sh --no-seeds` was
 
 | Figure | Value at 7eeb7da | Source |
 |---|---|---|
-| Held-out strict / lenient (dev, not accuracy) | 1,080 / 1,096 of 1,170 | `docs/handover-29nov2026.md:60` |
+| Held-out strict / lenient (dev, not accuracy) | 1,080 / 1,096 of 1,170 | `docs/archive/handover-29nov2026.md:60` |
 | Owner lists (dev, not accuracy) | owner_set 159/200; owner_1000 813/1000; the tests' floors are the same numbers (`SHORT_FLOOR` 159, `THOUSAND_FLOOR` 813) | handover `:58-59`; `HudhudOwnerSetTest.kt:66-67` |
 | Review D / O (regression, rows held) | 1,047 and 1,074 | handover `:61-62` |
 | Wrong side | 0 in held-out, owner_set, owner_1000, review D and review O; the test floors are all `0 to 0`. "0 in these sets", never "never wrong" | handover `:63`; `HudhudEntityMetricsTest.kt:299-313` |
@@ -106,7 +106,7 @@ another session's uncommitted edit cannot make it pass or fail. VERIFIED 4 Dec: 
 of sections 1-2 above (engine digest `9c00d98b...`, the twelve files, the four record files); at `b0c299e` 8 items differ
 (engine digest `980b75f7...`, Hudhud.kt, VoiceQuestion.kt, VoiceEntry.kt, the data manifest, the rights register, the decision
 log, the overlap list). The tables above therefore describe 7eeb7da only. The re-record steps at the round-4 commit and at the
-signing commit are in `docs/training-pending-04dec2026.md` section 8; the record file will be `docs/g0-freeze-hashes.tsv`.
+signing commit are in `docs/archive/training-pending-04dec2026.md` section 8; the record file will be `docs/g0-freeze-hashes.tsv`.
 
     python3 -I scripts/hudhud_freeze_check.py --record /tmp/g0-freeze-hashes.tsv --at <commit>   # never overwrites
     python3 -I scripts/hudhud_freeze_check.py --check docs/g0-freeze-hashes.tsv [--at <commit> | --worktree]
