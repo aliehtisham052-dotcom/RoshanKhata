@@ -7224,11 +7224,15 @@ object Hudhud {
         // BC-1400 (16 Dec 2026, batch H): how many times something happened on a day ("اڄ ڪيترا ڀيرا وصولي ٿي", "aaj kitni baar wasooli hui")
         // asks the book, never a page by a word of its title; the rules make no money amount in a frame of times (BC-1345): nothing.
         val timesOnADay = timesFrame(mind) && window != null && !has(joined, WAY)
-        if (VoiceQuestion.benefitOf(heard) != VoiceQuestion.BenefitOf.THING && !timesOnADay) helpOf(said, topics)?.let { return Ask.Help(it) }
-        // Small talk inside a longer sentence ("thanks a lot", "kaise ho yaar sab theek"): only when nothing else fits.
-        talk(said, whole = false, names, goods)?.let { return it }
         // A greeting is the whole answer only when nothing else in the sentence asks the book (15 Nov 2026).
         val greetingOnly = courtesyOnly(said, names, goods)
+        // BC-1543 (19 Dec 2026): a courtesy and nothing else ("thanks for the help", "سلام ادا", a long salaam) gets no help page by its words —
+        // read by the rules alone with the app's real pages (BC-1113) six of them opened one; the stub pages hid it.
+        val small = talk(said, whole = false, names, goods)
+        val courtesyAlone = greetingOnly && !has(joined, TURN_OFF) && (small != null || has(joined, SALAAM) || has(joined, HELLO))
+        if (VoiceQuestion.benefitOf(heard) != VoiceQuestion.BenefitOf.THING && !timesOnADay && !courtesyAlone) helpOf(said, topics)?.let { return Ask.Help(it) }
+        // Small talk inside a longer sentence ("thanks a lot", "kaise ho yaar sab theek"): only when nothing else fits.
+        small?.let { return it }
         if (greetingOnly && has(joined, SALAAM)) return Ask.Salaam
         if (greetingOnly && has(joined, HELLO)) return Ask.Hello
         guess(mind)?.let { return it }
@@ -11823,10 +11827,12 @@ object Hudhud {
         if (topics.isEmpty()) return null
         // The words that only ask (how, where) say nothing of the page: "kahan" found the data page's title
         // ("Mera data kahan rehta hai?") for every "… kahan hai" (14 Nov 2026, the owner's question lists).
-        // BC-1540 (19 Dec 2026): nor does a day ("aaj bill kaise add karun" found faq_snapshot by the "Aaj" of its title once the held-out set
-        // was read with the real pages, BC-1113): a span is when, never which page.
+        // BC-1540 (19 Dec 2026): nor, when the way is asked, does a day ("aaj bill kaise add karun" found faq_snapshot by the "Aaj" of its
+        // title once the held-out set was read with the real pages, BC-1113): there the span is when, never which page. Asked without a way,
+        // a month may still name the insights page ("kaun sa mahina sab se achha raha").
+        val wayAsked = has(said.joinToString(" "), WAY)
         val q = said.filter { it.length >= 3 && it !in STOP_SET && norm(it) !in HOW_SET && norm(it) !in WAY_SET && it !in HELP_FILLER &&
-            VoiceQuestion.windowOf(it) == null }.distinct()
+            !(wayAsked && VoiceQuestion.windowOf(it) != null) }.distinct()
         if (q.isEmpty()) return null
         val docs = topics.map { t -> words(t.title).toSet() to words(t.text).toSet() }
         fun hit(w: String, set: Set<String>) = set.any { d ->
@@ -11856,13 +11862,23 @@ object Hudhud {
         // "میں نے کتابیں دیں") never give one, nor a day, the speaker himself or a party in a title written as a question ("aaj" found
         // faq_snapshot for "aaj kitni baar paise jama kiye", "मैंने" faq_restore for "मैंने किताबें दीं", "customers" faq_delete).
         // Matched as phrases: WAY_SET's single words hold "di" of "di mana" and "se" of "kahan se".
-        val asksWay = has(said.joinToString(" "), WAY)
-        // BC-1540 (19 Dec 2026): so too a sentence that says a span of days and asks no way ("এই সপ্তাহে কি কি বদলানো হয়েছে", "امروز در برنامه چه
-        // کارها شد" found faq_snapshot by "today" and "has happened" in its title once the real pages were measured, BC-1113).
-        val spanSaid = VoiceQuestion.windowOf(said.joinToString(" ")) != null
+        val asksWay = wayAsked
+        // BC-1540 (19 Dec 2026): so too a sentence that says a day or a week and asks no way ("এই সপ্তাহে কি কি বদলানো হয়েছে", "امروز در برنامه چه
+        // کارها شد" found faq_snapshot by "today" and "has happened" in its title once the real pages were measured, BC-1113). Not a month or
+        // more: the insights page compares months ("kaun sa mahina sab se achha raha", "pichle mahine se behtar raha").
+        val spanSaid = VoiceQuestion.windowOf(said.joinToString(" ")) in DAY_OR_WEEK
         if (!asksWay && (bookSaid(said) || spanSaid) && q.none { w -> hit(w, docs[best].first) && featureWord(w) }) return null
         return topics[best].key
     }
+
+    /** BC-1543: an order to stop or turn something off ("subah ki salam band karo"): a setting asked, never a courtesy alone. */
+    private val TURN_OFF by lazy { listOf("band karo", "band kar do", "band kardo", "bund karo", "band karein", "بند کرو", "بند کر دو", "بند کریں",
+        "बंद करो", "बंद कर दो", "turn off", "switch off", "stop the", "বন্ধ করো", "বন্ধ কর", "أوقف", "اطفئ", "خاموش کن", "قطع کن", "بند ڪريو",
+        "matikan", "hentikan") }
+
+    /** BC-1540: the spans that name no page ([helpOf]); a month or more may (the insights page). */
+    private val DAY_OR_WEEK by lazy { setOf(VoiceQuestion.Window.TODAY, VoiceQuestion.Window.YESTERDAY, VoiceQuestion.Window.THIS_WEEK,
+        VoiceQuestion.Window.LAST_WEEK) }
 
     /** BC-1353: a word that can name a page's feature — no day, no "I"/"we", no customer or supplier, no little or calling word ([helpOf]). */
     private fun featureWord(w: String): Boolean =
