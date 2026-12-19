@@ -4,5 +4,5 @@ label: Whom to chase first
 line: I'm sorry, only the owner or a manager can see this figure.
 speech: Whom to chase first. I'm sorry, only the owner or a manager can see this figure.
 speechHidden: Whom to chase first. I'm sorry, only the owner or a manager can see this figure.
-ask: Advise(of=CHASE)
+ask: Remind
 
