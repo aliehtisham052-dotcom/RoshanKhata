@@ -245,6 +245,9 @@ object AnswerBook {
             is Hudhud.Ask.Notebook -> AnswerFacts.notebook(context, ask, parties)
             // Track A (19 Dec 2026): whether an account of a name exists; the account offered as a tap, never opened by itself.
             is Hudhud.Ask.Exists -> exists(context, ask, parties)
+            // Track E (19 Dec 2026): whom to remind today (Follow-up's list), what to order (the Orders screen's low-stock lines).
+            Hudhud.Ask.Remind -> AnswerAhead.remind(context, dao)
+            is Hudhud.Ask.Reorder -> AnswerAhead.reorder(context, dao, ask, parties)
             Hudhud.Ask.NoHistory -> AnswerQ.noHistory(context)
             is Hudhud.Ask.Look -> look(context, ask.request)
             is Hudhud.Ask.LookDone -> lookDone(context, ask.made)
@@ -1219,8 +1222,10 @@ object AnswerBook {
         val r = PaymentRadar.read(LedgerLines.of(dao, listOf(p.id)), now, context.radarShopDays(dao), promise, promises)
         val from = r.nextFrom
         val to = r.nextTo
+        // Track E (19 Dec 2026): the window is an estimate and says so in its own line ("Andaza: …"); with no window the card says
+        // plainly that no date can be estimated. A date is never made up.
         fun likely(w: AnswerEnv): String? =
-            if (from != null && to != null) w.getString(W.radar_next_short, shortDay(from), shortDay(to)) else null
+            if (from != null && to != null) w.getString(W.hudhud_andaza_pay, shortDay(from), shortDay(to)) else null
         val mood = when (r.light) {
             PaymentRadar.Light.GREEN -> Mood.GOOD
             PaymentRadar.Light.AMBER, PaymentRadar.Light.RED -> Mood.CARE
@@ -1229,11 +1234,10 @@ object AnswerBook {
         return AnswerCard(
             mood,
             label = p.name,
-            lines = listOfNotNull(likely(context), context.radarReasons(r, promise, context.toneThatWorked(p.id, r.balance))),
+            lines = listOfNotNull(likely(context) ?: context.getString(W.hudhud_andaza_none),
+                context.radarReasons(r, promise, context.toneThatWorked(p.id, r.balance))),
             openParty = p.id,
-            spoken = { w ->
-                p.name + ": " + (likely(w) ?: w.getString(if (r.light == PaymentRadar.Light.NONE) W.radar_new else W.hudhud_radar_see))
-            }
+            spoken = { w -> p.name + ": " + (likely(w) ?: w.getString(W.hudhud_andaza_none)) }
         )
     }
 
@@ -1675,6 +1679,9 @@ object AnswerBook {
         is Hudhud.Ask.TopGoods -> c.getString(W.hudhud_t_top_goods)
         Hudhud.Ask.Qarz -> c.getString(W.hudhud_t_qarz)
         Hudhud.Ask.Automations -> c.getString(W.auto_title)
+        // Track E (19 Dec 2026).
+        Hudhud.Ask.Remind -> c.getString(W.hudhud_chip_remind)
+        is Hudhud.Ask.Reorder -> c.getString(if (ask.draft) W.hudhud_t_order_draft else W.hudhud_chip_reorder)
         is Hudhud.Ask.OffTopic -> null
         // A value of the look as a chip: "Text size Large", "Theme Dark" (the others, a step and "show", have none).
         is Hudhud.Ask.Look -> when (val r = ask.request) {
@@ -1770,6 +1777,7 @@ object AnswerBook {
     /** The offer's tail (track A): an account found is offered to be shown; any other offer by its chip words. */
     fun offerText(c: AnswerEnv, ask: Hudhud.Ask, offer: Hudhud.Ask): String? =
         if (ask is Hudhud.Ask.Exists) c.getString(W.hudhud_offer_open)
+        else if (offer is Hudhud.Ask.Reorder && offer.draft) c.getString(W.hudhud_offer_draft)
         else chipLabel(c, offer)?.let(::plain)?.let { c.getString(W.hudhud_offer_more, it) }
 
     /** Chip words without the question mark or full stop at their end, to stand inside a sentence. */
@@ -1799,6 +1807,9 @@ object AnswerBook {
                 else -> null
             }
         }
+        // Track E (19 Dec 2026): the low shelf offers what to order; the order list offers its draft (opened only by the card's button).
+        is Hudhud.Ask.Status -> if (ask.of == Hudhud.StatusOf.LOW_STOCK) Hudhud.Ask.Reorder() else null
+        is Hudhud.Ask.Reorder -> if (ask.draft) null else Hudhud.Ask.Reorder(draft = true)
         is Hudhud.Ask.Figure -> when (ask.kind) {
             VoiceQuestion.Kind.SALES_TODAY -> Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.YESTERDAY)
             VoiceQuestion.Kind.SALES_MONTH -> Hudhud.Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.LAST_MONTH)
@@ -1914,12 +1925,17 @@ object AnswerBook {
                 Hudhud.StatusOf.CHEQUES -> listOf(Hudhud.Ask.Status(Hudhud.StatusOf.PLANS), Hudhud.Ask.Collected(today))
                 Hudhud.StatusOf.PLANS -> listOf(Hudhud.Ask.Status(Hudhud.StatusOf.CHEQUES), Hudhud.Ask.WhenPays(emptyList()))
                 Hudhud.StatusOf.BILLS -> listOf(Hudhud.Ask.Deliveries(), Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GIVE))
-                Hudhud.StatusOf.LOW_STOCK -> listOf(Hudhud.Ask.Figure(VoiceQuestion.Kind.EXPIRING), Hudhud.Ask.Deliveries())
+                // Track E: the low shelf leads to what to order (the Orders screen's own lines; REPORTS, left out below for the rest).
+                Hudhud.StatusOf.LOW_STOCK -> listOf(Hudhud.Ask.Reorder(), Hudhud.Ask.Figure(VoiceQuestion.Kind.EXPIRING), Hudhud.Ask.Deliveries())
                 Hudhud.StatusOf.BOOK -> listOf(Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GET), Hudhud.Ask.Activity(today), Hudhud.Ask.BackupStatus)
                 Hudhud.StatusOf.STAFF -> listOf(Hudhud.Ask.Count(Hudhud.Thing.STAFF), Hudhud.Ask.Activity(today))
                 Hudhud.StatusOf.INVOICES -> listOf(Hudhud.Ask.Count(Hudhud.Thing.INVOICES), Hudhud.Ask.Figure(VoiceQuestion.Kind.TO_GET))
             }
             is Hudhud.Ask.Deliveries -> listOf(Hudhud.Ask.Status(Hudhud.StatusOf.BILLS), Hudhud.Ask.Status(Hudhud.StatusOf.LOW_STOCK))
+            // Track E (19 Dec 2026): whom to remind leads to who usually pays now and the chase; the order list to its draft and the shelf.
+            Hudhud.Ask.Remind -> listOf(Hudhud.Ask.WhenPays(emptyList()), Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE))
+            is Hudhud.Ask.Reorder -> if (ask.draft) listOf(Hudhud.Ask.Reorder(), Hudhud.Ask.Paper(Hudhud.PaperOf.ORDER))
+                else listOf(Hudhud.Ask.Reorder(draft = true), Hudhud.Ask.Status(Hudhud.StatusOf.LOW_STOCK))
             // The advisor's three lead to each other and to the figure behind them (the filter below leaves the REPORTS ones to REPORTS).
             is Hudhud.Ask.Trend -> listOf(Hudhud.Ask.Why(Hudhud.WhyOf.SALES, ask.window), Hudhud.Ask.TopGoods(ask.window),
                 Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE))
@@ -2002,6 +2018,8 @@ object AnswerBook {
         is Hudhud.Ask.Now -> needsReports(a.ask)
         is Hudhud.Ask.OnDays -> a.of != Hudhud.DatedOf.PAID && a.of != Hudhud.DatedOf.TOOK
         is Hudhud.Ask.Compare, is Hudhud.Ask.Why, is Hudhud.Ask.Trend, is Hudhud.Ask.Advise, is Hudhud.Ask.Rank -> true
+        // Track E: who owes and is due (Follow-up), quantities from the sales and the supplier's name (Orders).
+        Hudhud.Ask.Remind, is Hudhud.Ask.Reorder -> true
         // Wave 2 (D46): a cheque's amount and date, a customer's limit and pace, suppliers' rates are shop figures.
         is Hudhud.Ask.Cheque, is Hudhud.Ask.Limit, is Hudhud.Ask.Cheapest -> true
         // The customers' counts are the shop's (D46); the goods' counts are the Products page's, open to all.

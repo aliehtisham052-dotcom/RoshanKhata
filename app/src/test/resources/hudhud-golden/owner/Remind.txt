@@ -1,0 +1,9 @@
+=== Remind
+mood: GOOD
+label: Whom to remind today
+line: Nobody needs a reminder today.
+open: FollowUpActivity
+speech: Whom to remind today. Nobody needs a reminder today.
+speechHidden: Whom to remind today. Nobody needs a reminder today.
+ask: Remind
+

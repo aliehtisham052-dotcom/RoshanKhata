@@ -600,10 +600,10 @@ K0597	Dukan ka kiraya kitna hai	30	Cashbook|Help:intro_cashbook
 K0598	Tax ki date kab hai	30	Cashbook|Help:intro_cashbook
 K0599	Is mahine ke wajib kharche	30	Cashbook|Help:intro_cashbook
 K0600	Bills mein kitna bacha	30	Cashbook|Help:intro_cashbook
-K0601	Aaj kis ko yaad dilana hai	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
+K0601	Aaj kis ko yaad dilana hai	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today|Remind
 K0602	Kis ko payment ka message bhejun	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
 K0603	Kis ko phone karna hai	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
-K0604	Aaj kin se paise mangne hain	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
+K0604	Aaj kin se paise mangne hain	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today|Remind
 K0605	Follow up ki list dikhao	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
 K0606	Customer ko reminder kaise bhejun	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
 K0607	Sab ko ek saath message bhejo	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
@@ -618,7 +618,7 @@ K0615	Kis ko payment ki request bhejun	31	Help:intro_followup|WhenPays|Figure:NO
 K0616	Ali Raza ko yaad dilao	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
 K0617	Kis ko ab tak yaad nahi dilaya	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
 K0618	Yaad dahani ka message likh do	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
-K0619	Kis ko pehle yaad dilana chahiye	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
+K0619	Kis ko pehle yaad dilana chahiye	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today|Remind
 K0620	Aaj kis ki wasooli ki baari hai	31	Help:intro_followup|WhenPays|Figure:NOT_PAID|Today
 K0621	Kis ne aaj ka wada kiya tha	32	NeedName:PROMISE|Person:PROMISE|WhenPays|Help:intro_radar
 K0622	Kis ne wada tor diya	32	NeedName:PROMISE|Person:PROMISE|WhenPays|Help:intro_radar

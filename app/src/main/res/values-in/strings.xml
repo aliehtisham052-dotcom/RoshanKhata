@@ -4636,6 +4636,22 @@
     <string name="hudhud_exists_open">Lihat akun %1$s</string>
     <string name="hudhud_offer_more">Perlu saya sampaikan juga: %1$s?</string>
     <string name="hudhud_offer_open">Perlu saya tampilkan akun ini?</string>
+    <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
+    <string name="hudhud_andaza_pay">Perkiraan: %1$s – %2$s (bukan tanggal pasti)</string>
+    <string name="hudhud_andaza_none">Tidak ada perkiraan tanggal: riwayat pembayarannya masih sedikit, atau tidak ada pola tetap.</string>
+    <string name="hudhud_t_remind">Siapa yang diingatkan hari ini</string>
+    <string name="hudhud_remind_none">Tidak ada yang perlu diingatkan hari ini.</string>
+    <string name="hudhud_remind_note">Menurut urutan Tindak lanjut: dulu yang hari janjinya sudah tiba, lalu yang terlambat dari kebiasaannya sendiri. Tidak ada yang dikirim dari sini.</string>
+    <string name="hudhud_chip_remind">Siapa yang diingatkan hari ini?</string>
+    <string name="hudhud_t_reorder">Yang perlu dipesan (perkiraan)</string>
+    <string name="hudhud_chip_reorder">Apa yang perlu dipesan?</string>
+    <string name="hudhud_reorder_note">Perkiraan untuk 30 hari ke depan: penjualan 30 hari terakhir atau dua kali batas stok rendah, mana yang lebih besar, dikurangi stok di rak. Angka yang sama dipakai pesanan stok rendah di layar Pesanan.</string>
+    <string name="hudhud_reorder_none">Belum ada yang perlu dipesan: tidak ada barang di batas stok rendah, atau sudah ada di pesanan terbuka.</string>
+    <string name="hudhud_t_order_draft">Draf pesanan</string>
+    <string name="hudhud_draft_note">Draf ini belum disimpan. Tombolnya membuka draf ini di Pesanan; Anda periksa dan simpan sendiri.</string>
+    <string name="hudhud_draft_rest">Barang tersisa untuk pesanan berikutnya: %1$d</string>
+    <string name="hudhud_draft_open">Buka draf</string>
+    <string name="hudhud_offer_draft">Perlu saya tampilkan draf pesanan?</string>
     <string name="hudhud_can_intro">Ini yang bisa saya sampaikan dari buku Anda:</string>
     <string name="hudhud_can_dues">Siapa berutang kepada Anda, kepada siapa Anda berutang, dan saldo siapa pun: cukup sebut namanya</string>
     <string name="hudhud_can_sales">Penjualan dan laba: hari ini, kemarin, minggu ini, bulan ini atau bulan lalu</string>

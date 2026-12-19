@@ -4876,6 +4876,22 @@
     <string name="hudhud_exists_open">Show the account of %1$s</string>
     <string name="hudhud_offer_more">Shall I also tell you: %1$s?</string>
     <string name="hudhud_offer_open">Shall I show this account?</string>
+    <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers -->
+    <string name="hudhud_andaza_pay">Estimate: %1$s – %2$s (not a fixed date)</string>
+    <string name="hudhud_andaza_none">No date estimate: too little payment history, or no steady pattern.</string>
+    <string name="hudhud_t_remind">Whom to remind today</string>
+    <string name="hudhud_remind_none">Nobody needs a reminder today.</string>
+    <string name="hudhud_remind_note">In Follow-up\'s order: first those whose promised day has come, then those late by their own habit. Nothing is sent from here.</string>
+    <string name="hudhud_chip_remind">Whom to remind today?</string>
+    <string name="hudhud_t_reorder">What to order (estimate)</string>
+    <string name="hudhud_chip_reorder">What to order?</string>
+    <string name="hudhud_reorder_note">Estimate for the next 30 days: the last 30 days\' sales or twice the low-stock level, whichever is more, less what is on the shelf. The same figure the Orders screen\'s low-stock order uses.</string>
+    <string name="hudhud_reorder_none">Nothing needs ordering now: no item is at its low-stock level, or it is already on an open order.</string>
+    <string name="hudhud_t_order_draft">Order draft</string>
+    <string name="hudhud_draft_note">This draft is not saved yet. The button opens it in Orders; you check it and save it yourself.</string>
+    <string name="hudhud_draft_rest">Items left for the next order: %1$d</string>
+    <string name="hudhud_draft_open">Open the draft</string>
+    <string name="hudhud_offer_draft">Shall I show the order draft?</string>
     <string name="hudhud_can_intro">Here\'s what I can tell you from your book:</string>
     <string name="hudhud_can_dues">Who owes you, whom you owe, and anyone\'s balance: just say the name</string>
     <string name="hudhud_can_sales">Sales and profit: today, yesterday, this week, this month or last month</string>

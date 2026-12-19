@@ -98,6 +98,10 @@ class HudhudCoordinatorTest {
         Triple(Hudhud.Ask.Notebook(listOf("urea")), answered, Outcome.ACCEPT),
         // Track A (19 Dec 2026): whether an account exists is answered, yes or no; nothing opened.
         Triple(Hudhud.Ask.Exists(listOf(1L), "Adnan"), answered, Outcome.ACCEPT),
+        // Track E (19 Dec 2026): whom to remind, what to order; nobody to remind and nothing to order are answers too.
+        Triple(Hudhud.Ask.Remind, answered, Outcome.ACCEPT),
+        Triple(Hudhud.Ask.Reorder(), answered, Outcome.ACCEPT),
+        Triple(Hudhud.Ask.Reorder(draft = true), answered, Outcome.ACCEPT),
         Triple(Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE), answered, Outcome.ACCEPT),
         // Marhala 10: a customer's three facts, the share, the joke answer; more credit with nobody named asks whose.
         Triple(Hudhud.Ask.Advise(Hudhud.AdviseOf.MORE_CREDIT, listOf(1L)), answered, Outcome.ACCEPT),

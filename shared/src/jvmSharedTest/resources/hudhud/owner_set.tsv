@@ -65,7 +65,7 @@ L062	Stock kam ho to yaad dilao.	Status:LOW_STOCK
 L063	Is item ki qeemat kaise badlun?	Help:screen_rates|Help:screen_products
 L064	Stock ginti ke baad farq kaise theek karun?	Help:screen_products
 L065	Kaun si cheez kis supplier se aati hai?	Deliveries|Help:screen_purchase_rates
-L066	Aaj kis ko yaad dilana hai?	WhenPays|Figure:NOT_PAID
+L066	Aaj kis ko yaad dilana hai?	WhenPays|Figure:NOT_PAID|Remind
 L067	Kis ko payment ka message bhejun?	Figure:NOT_PAID|WhenPays
 L068	Wada ki tareekh kab hai, kis ki?	NeedName:PROMISE|WhenPays
 L069	Kis ne wada tor diya?	NeedName:PROMISE|WhenPays
@@ -158,7 +158,7 @@ P055	Kis kis ne mera paisa dena hai?	Figure:TO_GET|Figure:WHO_OWES_MOST|Figure:N
 P056	Sab se zyada kis ne dena hai?	Figure:TO_GET|Figure:WHO_OWES_MOST|Figure:NOT_PAID|WhenPays|NeedName:PROMISE
 P057	Baqaya kitna hai?	Figure:TO_GET|Figure:WHO_OWES_MOST|Figure:NOT_PAID|WhenPays|NeedName:PROMISE
 P058	Kis ka udhaar sab se purana hai?	Figure:TO_GET|Figure:WHO_OWES_MOST|Figure:NOT_PAID|WhenPays|NeedName:PROMISE|Help:screen_aging
-P059	Aaj kis se paise mangne hain?	Figure:TO_GET|Figure:WHO_OWES_MOST|Figure:NOT_PAID|WhenPays|NeedName:PROMISE
+P059	Aaj kis se paise mangne hain?	Figure:TO_GET|Figure:WHO_OWES_MOST|Figure:NOT_PAID|WhenPays|NeedName:PROMISE|Remind
 P060	Kis ne wada kiya tha aaj ka?	Figure:TO_GET|Figure:WHO_OWES_MOST|Figure:NOT_PAID|WhenPays|NeedName:PROMISE
 P061	Mujhe kis ko kitne dene hain?	Figure:TO_GIVE|Status:BILLS
 P062	Mere zimme kitna hai?	Figure:TO_GIVE|Status:BILLS
@@ -193,7 +193,7 @@ P090	Ali ka kitna bacha hai?	Parties|Person|Moved|WhenPays
 P091	Kaun si cheez khatam ho rahi hai?	Status:LOW_STOCK|Figure:EXPIRING|Status:CHEQUES|WhenPays|Status:PLANS|Today|NeedName|Goods
 P092	Kis maal ki date nikalne wali hai?	Status:LOW_STOCK|Figure:EXPIRING|Status:CHEQUES|WhenPays|Status:PLANS|Today|NeedName|Goods
 P093	Aaj kaun sa cheque aana hai?	Status:LOW_STOCK|Figure:EXPIRING|Status:CHEQUES|WhenPays|Status:PLANS|Today|NeedName|Goods
-P094	Aaj kis ko yaad dilana hai?	Status:LOW_STOCK|Figure:EXPIRING|Status:CHEQUES|WhenPays|Status:PLANS|Today|NeedName|Goods
+P094	Aaj kis ko yaad dilana hai?	Status:LOW_STOCK|Figure:EXPIRING|Status:CHEQUES|WhenPays|Status:PLANS|Today|NeedName|Goods|Remind
 P095	Is cheez ka stock kitna hai?	Status:LOW_STOCK|Figure:EXPIRING|Status:CHEQUES|WhenPays|Status:PLANS|Today|NeedName|Goods
 P096	Kaun sa maal nahi bik raha?	Status:LOW_STOCK|Figure:EXPIRING|Status:CHEQUES|WhenPays|Status:PLANS|Today|NeedName|Goods
 P097	Aaj kis ki kist aani hai?	Status:LOW_STOCK|Figure:EXPIRING|Status:CHEQUES|WhenPays|Status:PLANS|Today|NeedName|Goods

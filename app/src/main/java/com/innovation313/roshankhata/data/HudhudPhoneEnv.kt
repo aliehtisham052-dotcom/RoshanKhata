@@ -236,6 +236,8 @@ class HudhudPhoneEnv(val context: Context, private val clock: () -> Long = { Sys
                     }
                 }
                 is OpenWith.Day -> putLong(DayBookActivity.EXTRA_DAY, w.day)
+                // Track E (19 Dec 2026): the low-stock draft, as the morning notice's tap opens it (unsaved; the owner saves it).
+                OpenWith.LowOrder -> putBoolean(com.innovation313.roshankhata.OrdersActivity.EXTRA_START_LOW, true)
             }
         }
     }

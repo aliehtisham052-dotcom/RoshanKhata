@@ -1305,7 +1305,8 @@ private fun Book(
                             onStarted = { hudhudStart = null }
                         )
                     }
-                    Section.ORDERS -> Box(Modifier.fillMaxSize()) { OrdersPane(dao, parties, words, rtl, shop, startLow = orderLowAsked, onStartedLow = { orderLowAsked = false }) { reload++ } }
+                    Section.ORDERS -> Box(Modifier.fillMaxSize()) { OrdersPane(dao, parties, words, rtl, shop, startLow = orderLowAsked || hudhudStart == DeskStart.LowOrder,
+                        onStartedLow = { orderLowAsked = false; if (hudhudStart == DeskStart.LowOrder) hudhudStart = null }) { reload++ } }
                     Section.CASHBOOK -> Box(Modifier.fillMaxSize()) {
                         CashbookPane(
                             dao, home, otherBooks = { picturesOfOtherBooks(businesses, activeBusiness) },

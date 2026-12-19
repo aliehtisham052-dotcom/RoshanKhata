@@ -21,10 +21,20 @@ class HudhudRemindTest {
     }
 
     @Test fun `whom to remind is the ones who have not paid`() {
-        for (s in listOf("Kis ko yaad dilana zaroori hai", "Kis ko phone karna hai", "Kis ko ab tak yaad nahi dilaya", "Kis ko payment ki request bhejun",
-            "Kis ko pehle yaad dilana chahiye", "Aaj kin se paise mangne hain", "Aaj kis ko yaad dilana hai"))
+        // What is not a question of whom to remind today keeps the money still owed: whom to call, a past "not yet reminded".
+        for (s in listOf("Kis ko phone karna hai", "Kis ko ab tak yaad nahi dilaya"))
             assertEquals(s, Ask.Figure(com.innovation313.roshankhata.data.VoiceQuestion.Kind.NOT_PAID), read(s))
-        assertEquals(Ask.Figure(com.innovation313.roshankhata.data.VoiceQuestion.Kind.NOT_PAID), read("whom should I remind today", "en"))
+    }
+
+    /**
+     * Master plan v2 track E (19 Dec 2026, [HudhudAhead]): whom to remind today is Follow-up's own list ([Ask.Remind], FollowUpRank's order
+     * and "remind today"), no longer every unpaid balance. These five read so; before they read as [VoiceQuestion.Kind.NOT_PAID].
+     */
+    @Test fun `whom to remind today is Follow-up's own list`() {
+        for (s in listOf("Kis ko yaad dilana zaroori hai", "Kis ko payment ki request bhejun", "Kis ko pehle yaad dilana chahiye",
+            "Aaj kin se paise mangne hain", "Aaj kis ko yaad dilana hai"))
+            assertEquals(s, Ask.Remind, read(s))
+        assertEquals(Ask.Remind, read("whom should I remind today", "en"))
     }
 
     @Test fun `a stock reminder is not a customer's`() {

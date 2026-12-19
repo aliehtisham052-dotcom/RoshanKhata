@@ -71,7 +71,9 @@ object HudhudCoordinator {
         // 7 Dec 2026 (BC-807): an empty notebook is its true state.
         W.hudhud_notebook_empty,
         // Track A (19 Dec 2026): "no account of that name" is the answer to whether one exists, not a missing record.
-        W.hudhud_exists_none, W.hudhud_exists_none_customer
+        W.hudhud_exists_none, W.hudhud_exists_none_customer,
+        // Track E (19 Dec 2026): nobody to remind today, nothing to order, no date to estimate are the answers, not a missing record.
+        W.hudhud_remind_none, W.hudhud_reorder_none, W.hudhud_andaza_none
     )
 
     /** Words that look like a "none" by their key but are a part of a line, a label or a setting, never a whole answer. */
@@ -147,6 +149,8 @@ object HudhudCoordinator {
             is Hudhud.Ask.Notebook -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
             // Whether an account exists (track A): yes, no, or a choice of the men of that name, each a tap; nothing opened by itself.
             is Hudhud.Ask.Exists -> byCard(card, w) { Verdict(Outcome.ACCEPT, if (ask.ids.size > 1) "exists_choice" else "exists") }
+            // Track E (19 Dec 2026): whom to remind, what to order; nobody to remind and nothing to order are true states (NONE_STATES).
+            Hudhud.Ask.Remind, is Hudhud.Ask.Reorder -> byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }
             // More credit with nobody named (Marhala 10): he asks whose, as for any fact of somebody's.
             is Hudhud.Ask.Advise -> if (ask.of == Hudhud.AdviseOf.MORE_CREDIT && ask.ids.isEmpty()) Verdict(Outcome.CLARIFY, "whose")
                 else byCard(card, w) { Verdict(Outcome.ACCEPT, "answered") }

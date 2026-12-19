@@ -4690,6 +4690,22 @@
     <string name="hudhud_exists_open">نمایش حساب %1$s</string>
     <string name="hudhud_offer_more">این را هم بگویم: %1$s؟</string>
     <string name="hudhud_offer_open">این حساب را نشان بدهم؟</string>
+    <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
+    <string name="hudhud_andaza_pay">تخمین: بین %1$s و %2$s (تاریخ قطعی نیست)</string>
+    <string name="hudhud_andaza_none">تخمینی برای تاریخ نیست: سابقهٔ پرداخت او کم است، یا الگوی ثابتی ندارد.</string>
+    <string name="hudhud_t_remind">امروز به چه کسی یادآوری کنیم</string>
+    <string name="hudhud_remind_none">امروز کسی به یادآوری نیاز ندارد.</string>
+    <string name="hudhud_remind_note">به ترتیب پیگیری: اول کسانی که روز وعده‌شان رسیده، بعد کسانی که از عادت خود عقب‌اند. از اینجا چیزی فرستاده نمی‌شود.</string>
+    <string name="hudhud_chip_remind">امروز به چه کسی یادآوری کنم؟</string>
+    <string name="hudhud_t_reorder">چه باید سفارش داد (تخمین)</string>
+    <string name="hudhud_chip_reorder">چه سفارش بدهم؟</string>
+    <string name="hudhud_reorder_note">تخمین برای 30 روز آینده: فروش 30 روز گذشته یا دو برابر حد کمبود موجودی، هر کدام بیشتر، منهای آنچه در قفسه است. همان رقمی که سفارش کمبود موجودی در صفحهٔ سفارش‌ها می‌گذارد.</string>
+    <string name="hudhud_reorder_none">اکنون چیزی نیاز به سفارش ندارد: هیچ کالایی به حد کمبود نرسیده، یا در سفارش باز است.</string>
+    <string name="hudhud_t_order_draft">پیش‌نویس سفارش</string>
+    <string name="hudhud_draft_note">این پیش‌نویس هنوز ذخیره نشده. دکمه آن را در سفارش‌ها باز می‌کند؛ خودتان بررسی و ذخیره می‌کنید.</string>
+    <string name="hudhud_draft_rest">کالاهای باقی برای سفارش بعدی: %1$d</string>
+    <string name="hudhud_draft_open">باز کردن پیش‌نویس</string>
+    <string name="hudhud_offer_draft">پیش‌نویس سفارش را نشان بدهم؟</string>
     <string name="hudhud_can_intro">از دفترتان این‌ها را می‌توانم بگویم:</string>
     <string name="hudhud_can_dues">چه کسی به شما بدهکار است، شما به چه کسی بدهکارید، و مانده هر کس: فقط نامش را بگویید</string>
     <string name="hudhud_can_sales">فروش و سود: امروز، دیروز، این هفته، این ماه یا ماه گذشته</string>

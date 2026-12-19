@@ -1,0 +1,16 @@
+=== Reorder(draft=false)
+mood: CALM
+label: What to order (estimate)
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: What to order (estimate). I'm sorry, only the owner or a manager can see this figure.
+speechHidden: What to order (estimate). I'm sorry, only the owner or a manager can see this figure.
+ask: Reorder(draft=false)
+
+=== Reorder(draft=true)
+mood: CALM
+label: Order draft
+line: I'm sorry, only the owner or a manager can see this figure.
+speech: Order draft. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Order draft. I'm sorry, only the owner or a manager can see this figure.
+ask: Reorder(draft=true)
+
