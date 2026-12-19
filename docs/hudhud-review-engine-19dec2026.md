@@ -233,3 +233,105 @@ production (section 2); HudhudMicDraft.kt file/object name mismatch.
 | S17 acts | build SMALL | Most acts are already Ask types: ASK_YESNO = `Exists`; ASK_HOWTO = `Help`; ASK_ADVICE = `Advise`/`Remind`/`Reorder`; COMPARE = `Trend`/`Compare`/`Why`; SOCIAL = `Chat`/`Hello`/`Salaam` (+ THANKS signal); CORRECT = `HudhudDialogue.corrects`; REQUEST_ACTION = `Act`/`Look`/entry drafts/`saysOrderDo`. Only ASK_CAN and SUGGEST_OR_TELL need new cue words. No classifier, no bank label, no sense change. The "poochna ya karwana?" question reuses `HudhudKind.askKind` (`Unsure.KIND`). |
 | S18 help the user ask | build SMALL | Layer 1 = `Hudhud.suggest` (sense top 8, floor 0.02, max 3) + `closest`; layer 2 book-state facts = `AnswerBook.suggested` (the bell's alerts, already role-filtered); layer 3 situation rules = `HudhudAdviceAsk` / `AdviseOf` + `Automations`; layer 4 cap and repeat = `HudhudReply.chips` + `Frame.chipsMax`; the tap = `DidYouMean` + the single pending offer. New: only `HudhudContext` and a re-rank function. |
 | S5 calibrated words | wire existing | `HudhudCertainty` already computes per-part levels; wire it (it has no production caller). |
+
+## 6. Integration design for S17 (acts) and S18 (context chips), against the real code
+
+Principle: acts and context change HOW an answer is framed and WHICH chips are offered; they never change the reading (`Hudhud.Ask`).
+So the five frozen sets, the held-out set, sense.bin and the hash pins are untouched by construction (the sets measure `Ask`).
+
+### 6.1 One shared turn first (prerequisite, removes 4.10)
+
+New file `shared/.../data/HudhudTurn.kt` (about 80 lines), pure, no Android, no book access:
+
+```kotlin
+object HudhudTurn {
+    data class Plan(val sig: HudhudReply.Signals, val frame: HudhudReply.Frame, val extras: HudhudReply.Extras?,
+                    val chips: List<Hudhud.Ask>, val outcome: HudhudCoordinator.Outcome)
+    fun plan(env: AnswerEnv, ctx: HudhudContext, heard: String, typed: Boolean, ask: Hudhud.Ask, card: AnswerCard?,
+             here: HudhudDialogue.State, before: List<Hudhud.Ask>, names: List<Hudhud.Name>, products: List<Hudhud.Name>,
+             topics: List<Hudhud.Topic>, language: String): Plan
+}
+```
+
+It does what HudhudSheet.replyFor + chipsFor and HudhudPane 504-530 do today, in the same order, and adds
+`HudhudCertainty.of(...)` to `outcomeOf` (S5). Both platforms keep: reading the book on IO, `HudhudAliasRead.read` on Default,
+drawing, voice. Test: a table of (ask, card, state) -> Plan, run once; the phone and computer no longer need separate reply tests.
+
+### 6.2 S17: where the act is computed
+
+- New small file `HudhudAct.kt` (about 120 lines): `enum class Act { ASK_FIGURE, ASK_YESNO, ASK_HOWTO, ASK_CAN, ASK_ADVICE,
+  REQUEST_ACTION, SUGGEST_OR_TELL, CORRECT, COMPARE, SOCIAL }` and `fun of(heard: String, ask: Hudhud.Ask, said: Set<Signal>,
+  correction: Boolean, language: String?): Act`.
+- Order inside `of` (first match wins): `correction` -> CORRECT; `Chat`/`Hello`/`Salaam` or THANKS alone -> SOCIAL; `Exists` ->
+  ASK_YESNO; `Advise`/`Remind`/`Reorder` -> ASK_ADVICE; `Trend`/`Compare`/`Why` -> COMPARE; `Act`/`Look`/`Entry`/`Entries` or
+  `Hudhud.saysOrderDo(heard)` (make it `internal`) -> REQUEST_ACTION; a CAN cue ("ho sakta hai", "kar sakte hain", "sakta hun",
+  "can i", "is it possible", Urdu/Hindi scripts) with `Help`/`Abilities`/`Unknown` -> ASK_CAN; an OPINION cue ("mera khayal",
+  "mujhe lagta", "i think", "lagta hai") -> SUGGEST_OR_TELL; `Help` -> ASK_HOWTO; else ASK_FIGURE.
+- The two cue lists go in `shared/hudhud/reply/signals.tsv` as two new signals (CAN, OPINION) so they ride the existing
+  `HudhudReplyWords` generator and `HudhudReply.found` (whole words, own-language marks): no new reader.
+- New parameter: `HudhudReply.Signals.act: Act = Act.ASK_FIGURE`, set in `HudhudReply.signals(...)` (it already has heard, ask,
+  state, language). `HudhudReply.framed(...)` reads `sig.act` for the lead only: ASK_CAN -> lead "Ji haan, is tarah:" when the
+  card is a help page, "Abhi ye nahi ho sakta." + the nearest page chip when `outcome == REFUSE` or `Unknown`; SUGGEST_OR_TELL ->
+  no flattery lead, the card is the figure ("Kitaab mein: ..."), REQUEST_ACTION -> lead "Main sirf dikhata hoon; ye screen khol
+  deta hoon:" once per talk (a new `State.toldReadOnly` flag, count only). All other acts use today's plans unchanged.
+- Check and balance (spec steps 2-3): act vs meaning conflict is decided in `HudhudAct.of` by the Ask (a REQUEST_ACTION cue with a
+  read-only figure Ask stays ASK_FIGURE). Two plausible acts on a turn the kind gate already marks `A_MIXED` reuse
+  `HudhudKind.askKind` (the existing "poochna ya karwana" chips); no second question mechanism.
+- Role and read-only: `HudhudAct` returns a label; nothing in it opens, writes or reads the book.
+- Tests: HudhudActTest (one row per act, nine languages for the cue words where strings exist), manner lint fixtures; the exam
+  carries `act` offline (Track B/C), not in the engine.
+
+### 6.3 S18: HudhudContext and where it enters
+
+- New data class (in HudhudTurn.kt, no new file): `data class HudhudContext(val screen: Screen, val party: Long? = null,
+  val hour: Int, val alerts: List<Hudhud.Ask>)` with `enum class Screen { HOME, INSIGHTS, DESK }`. Measured fact: the sheet is opened
+  only from MainActivity (lines 262, 291, 293, 296), InsightsActivity:47 and the look door; no screen opens it with a selected
+  customer. So `party` stays null until a screen really passes one: do not build per-customer context now (over-building).
+- Last two turns: NOT a new field. `HudhudDialogue.State` already holds `about`, `last`, `pending`, `misses`, `same`.
+- Book-state facts: `alerts` = the list the sheet already computes on open (`HudhudBook.suggested` at HudhudSheet:513; computer:
+  `AnswerBook.suggested`, HudhudPane:465), which is role-filtered at source.
+- Where it re-ranks: one new function `AnswerBook.ranked(c, ctx, state, list): List<Ask>` called at the end of `chipsFor` (after the
+  role filter of 4.3): score = order from `suggest` (reading) + 1 if the Ask is in `ctx.alerts` + 1 for an evening Today/Cashbook
+  between 19:00 and 23:59 - 2 if it equals `state.last` (repeat penalty); stable sort; cap 3 via `HudhudReply.chips`. Empty box
+  (no question yet): the same function over `ctx.alerts + usualChips` (S6 and S18's empty box are one feature, spec 3b).
+- Situation rules (layer 3): a small table in AnswerBook, `worry -> Ask` ("paise nahi aa rahe" -> `Remind` / `Advise(CHASE)`,
+  "maal kam hai" -> `Reorder`, "hisaab gadbad" -> `Activity(TODAY)`), each kept only when its card would not be empty (ask the same
+  facts `suggested` reads). Fired only when the reading is `Unknown` or `Guessed`.
+- Fragments: a single book name with no ask already reads as his account (`nameAlone` in `decide`); S18 adds nothing there.
+- Read-only and roles: context carries ids and enums only, never a figure; every chip goes through `allowed(c, a)` (4.3); a chip
+  tap is a normal turn through the kind gate.
+- Tests: chipsFor ranking table (alert first, repeat dropped, cashier filtered), empty-box chips per role, the top-3 recall probe on
+  40 invented fragments (spec target >= 90%, stated with the rule of three).
+
+## 7. Batched work order for ONE later engine agent (read each file once, in this order)
+
+Preconditions: v2-b1, v2-b2 and the Track E decision merged or dropped (all touch Hudhud.kt / AnswerBook.kt); record baseline:
+type check count, full harness count, the five frozen-set readings dumped to a file (before/after diff must be empty except where a
+step says otherwise).
+
+| # | File(s) | Edits (grouped) | Tests that must pass or be added |
+|---|---|---|---|
+| 1 | AnswerBook.kt | `allowed(c, a)` predicate from line 1977; apply to all `chipsFor` returns and `offerOf` offer (4.3); then `ranked(...)` + situation table (6.3) | new chips-role test; HudhudRolesMatrixTest; dialogue 246/246 |
+| 2 | HudhudExists.kt | no-"hai" yes/no shape (4.2); five-language shapes (4.6); shared word sets with HudhudAhead if merged | HudhudExistsTest rows per shape; grep of frozen sets shows the rows that change (expected 0) |
+| 3 | Hudhud.kt `decide()` | (a) `said`/`joined` once; (b) `rulesOnly(ruled)` first; (c) name the 0.5 constant; (d) BC-1450 out-of-scope guard (4.1); (e) `FRAMES` list in `gatedPlain`; (f) make `saysOrderDo` internal | frozen-set dump identical after (a)-(c),(e),(f); after (d) all floors held (owner_set 160, owner_1000 821, review_d 1047, review_o 1074, wrong-side 0), held-out loss listed row by row; new OOS probe test; rulesOnly invariant test; sense-off count test (4.7) |
+| 4 | HudhudReply.kt + new HudhudAct.kt + signals.tsv | S7 third-miss GUIDE (4.5); `Signals.act`; act leads; `State.toldReadOnly` in HudhudDialogue.kt | HudhudActTest; 3-miss dialogue test; dialogue 246/246; strings.yml run lines |
+| 5 | new HudhudTurn.kt; HudhudSheet.kt; HudhudPane.kt | shared turn (6.1) with HudhudCertainty wired; `HudhudContext`; lazy `dao` off main (4.9) | HudhudTurnTest; phone and desktop build; ANR check (no main-thread `KhataDatabase.get` in the sheet) |
+| 6 | strings (9 locales) | new keys: guide manual route, ASK_CAN leads, read-only lead; sd/ar/fa/bn/in marked not verified | strings.yml, HudhudWordsTest |
+| 7 | Hudhud.kt split (last) | move decide + guards + thresholds to HudhudDecide.kt, name helpers to HudhudNames.kt, the Ask model to HudhudAsk.kt; no logic change | frozen-set dump identical; `scripts/hudhud_version_parts.py --check` with the new rows |
+| 8 | owner-gated | HudhudConfirm.kt cut (D66 is his); HudhudMicDraft.kt -> KhataMicDraft.kt | version parts check; HudhudConfirmTest removed with it |
+
+After all steps: full harness, type check, patch gates, every `run:` line of `.github/workflows/strings.yml` (BC-1455), the version
+parts check, then one Opus review before merge. Every new class goes in docs/bug-classes.tsv with its test.
+
+Must NOT be touched: `sense.bin` and `HudhudSense.features`; the lexicons the sense reads (`HudhudMind` concepts,
+`VoiceQuestion.normalise`, `VoiceQuestion` keyword tables) unless a relearn check is part of the step; the frozen sets
+(owner_set.tsv, owner_1000.tsv, review_d.tsv, review_o.tsv, heldout.tsv) and the hash pins `REVIEW_SHA_W2` / `SHA_W3` in
+scripts/hudhud_review_gold.py; the SENSE_* thresholds; the bank (bank.tsv) and its provenance sidecar; existing goldens (new golden
+files only); `/home/claude/work/owner-dev` and the sealed Test A (never opened).
+
+## 8. Needs the owner
+
+1. Track E's gold change on four frozen sets (plan status log): yes to the re-measured noise, or keep the sets frozen.
+2. HudhudConfirm.kt (decision D66 door, no caller): keep for later or remove.
+3. One answer for "kis se paise maangun" with or without "pehle" (4.4): his choice of which list leads.
+4. 4.9 needs one real-phone check: can the assistant be opened while a daily-copy restore runs?
