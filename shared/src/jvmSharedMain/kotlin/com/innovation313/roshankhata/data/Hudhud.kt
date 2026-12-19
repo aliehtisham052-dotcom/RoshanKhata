@@ -743,14 +743,27 @@ object Hudhud {
         val quiet = HudhudQuiet.core(VoiceEntry.withoutApology(heard), names + goods + staff)
         val (ask, kd) = gatedCore(meaningHead(quiet.text, names + goods + staff), names, topics, language, goods, before, staff)
         val read = detailed(quiet, ask)
-        // "Kya Adnan ka khata hai?" (track A, 19 Dec 2026): asked whether the account exists, never his balance opened by itself.
-        // Only for a kind that may read the book; the readers' own reading is kept for every other sentence.
-        val exists = if (kd.data) HudhudExists.of(quiet.text, read, names, language) else null
-        // Forecast and recommendation questions (track E, 19 Dec 2026): whom to remind today, what to order, how the month went. A narrow
-        // frame over the whole sentence turns only the kind of question; every other sentence keeps the readers' own reading.
-        val ahead = if (exists == null && kd.data) HudhudAhead.of(quiet.text, read) else null
-        return (exists ?: ahead ?: read) to kd
+        // The whole-sentence frames ([FRAMES], tried in order, the first that turns the reading wins): only for a kind that may read the
+        // book; the readers' own reading is kept for every other sentence.
+        val framed = if (kd.data) FRAMES.firstNotNullOfOrNull { it.turn(quiet.text, read, names, language) } else null
+        return (framed ?: read) to kd
     }
+
+    /** A frame over the WHOLE sentence after the readers: the reading it turns [read] into, or null (the readers' reading stands). */
+    internal fun interface SentenceFrame {
+        fun turn(said: String, read: Ask, names: List<Name>, language: String?): Ask?
+    }
+
+    /**
+     * The whole-sentence frames, in order (RV1 step 3e, 19 Dec 2026: one list instead of a growing `?:` chain, so a new frame is one line
+     * here and never a third ad-hoc branch). "Kya Adnan ka khata hai?" (track A): whether the account exists, never his balance opened by
+     * itself ([HudhudExists]). Forecast and recommendation questions (track E): whom to remind today, what to order, how the month went
+     * ([HudhudAhead]). Behaviour is the old chain's exactly: Exists first, then Ahead.
+     */
+    internal val FRAMES: List<SentenceFrame> by lazy { listOf(
+        SentenceFrame { said, read, names, language -> HudhudExists.of(said, read, names, language) },
+        SentenceFrame { said, read, _, _ -> HudhudAhead.of(said, read) }
+    ) }
 
     /**
      * BC-974 (16 Dec 2026, engine batch E): an English "what is X" whose X is a business term and nothing else — "what is udhaar", "what is
@@ -5935,6 +5948,15 @@ object Hudhud {
     internal const val SENSE_FIRM_TURN = 0.99
     /** How sure it must be to turn a named person into something else. */
     internal const val SENSE_CERTAIN = 0.92
+    /** BC-1520: a word of the sentence ([said], as [words] writes it) means the account or money ([HudhudMind] ACCOUNT, MONEY). */
+    private fun saysAccountOrMoney(said: List<String>): Boolean =
+        said.any { w -> HudhudMind.meaningOf(w).let { HudhudMind.C.ACCOUNT in it || HudhudMind.C.MONEY in it } }
+
+    /**
+     * Even odds: the one place a sense of one half settles a tenseless word of paying said with nobody named (who has not paid, rather
+     * than who usually pays now). A name for the bare 0.5 that stood in [decide] (RV1 step 3c, 19 Dec 2026); the value is unchanged.
+     */
+    internal const val SENSE_EVEN = 0.5
 
     /** The customers or suppliers a reading names (none for a reading of the whole shop). */
     private fun namedBy(a: Ask): List<Long> = when (a) {
@@ -6064,12 +6086,15 @@ object Hudhud {
         heard: String, ruled: Ask, guesses: List<HudhudSense.Guess>, names: List<Name>, topics: List<Topic>,
         language: String?, goods: List<Name>, before: Ask? = null
     ): Ask {
+        // The sentence's words, read once for every guard below (RV1 step 3b, 19 Dec 2026: it was tokenised 16 times here).
+        val said = words(heard)
+        val joined = said.joinToString(" ")
         // The owner's private note on somebody (14 Nov 2026): read by [HudhudNote] alone. The bank has no meaning for it,
         // and the sense, which learnt "details" and "number" from sentences with a name in them, would turn "Ali ka note"
         // into his details. Before anything else, so no branch below can reach it.
         if (isNoteAsk(ruled)) return ruled
         // The word for today said alone is the day's summary, whatever a shuffle of the sense makes of one word (25 Nov 2026, H4: 0.51 against 0.44).
-        if (ruled == Ask.Unknown && words(heard).size == 1 && VoiceQuestion.windowOf(heard) == VoiceQuestion.Window.TODAY) return Ask.Today
+        if (ruled == Ask.Unknown && said.size == 1 && VoiceQuestion.windowOf(heard) == VoiceQuestion.Window.TODAY) return Ask.Today
         // A product's own record, a paper's fields (15 Nov 2026): only the rules read them, the sense learnt no meaning for them.
         if (ruled is Ask.Paper || (ruled is Ask.Goods && ruled.facet in RECORD_FACETS)) return ruled
         // A customer and a product in one question, past talks asked for (17 Nov 2026, L004 / L019): only the rules read them; the
@@ -6100,7 +6125,7 @@ object Hudhud {
         if (first.label in RECEIVABLE_LABELS && VoiceQuestion.payableSaid(heard) &&
             namedBy(ruled).isEmpty() && ruled !is Ask.Goods && !askedWhoSupplies(ruled, first, heard)
         ) return Ask.Figure(VoiceQuestion.Kind.TO_GIVE)
-        val top = if (first.label in COURTESY && !courtesyOnly(words(heard), names, goods)) {
+        val top = if (first.label in COURTESY && !courtesyOnly(said, names, goods)) {
             guesses.firstOrNull { it.label !in COURTESY } ?: return ruled
         } else first
         // Engine batch E (16 Dec 2026): what batch E's rules read is never turned into a money figure by the sense alone ([batchEKept]).
@@ -6158,7 +6183,7 @@ object Hudhud {
                 // "Ali ko"): a short name met in Arabic ("على") is no man tied by an Urdu link word.
                 // A "why" ("Ali ne paise kyun nahi diye") is left as it was: G13, the owner's to decide (HudhudWhyTest pins it).
                 ruled is Ask.Parties && top.label in SHOP_MONEY_LABELS && VoiceQuestion.moneyNotMoved(heard) && namedTied(heard, names, who) &&
-                    !has(words(heard).joinToString(" "), WHY) -> ruled
+                    !has(joined, WHY) -> ruled
                 // An order about him ("Saleem Bhai ka udhaar maaf kar do", "Ali Raza ko WhatsApp bhej do ke paise de"): his account stays; the retrained sense
                 // took the verb for his limit or the day he pays (25 Nov 2026, H4). Nothing is written either way.
                 ruled is Ask.Parties && saysOrderDo(heard) -> ruled
@@ -6204,39 +6229,39 @@ object Hudhud {
         // A feature named by its own word (14 Nov 2026), and the asks only the rules make: never turned by the sense.
         if (ruled is Ask.Help && featureNamed(heard)) return ruled
         // "Duplicate customers kahan hain": the page's own two words; the sense, which learnt customers alone, counted them (25 Nov 2026, H4).
-        if (ruled == Ask.Help("screen_duplicates") && has(words(heard).joinToString(" "), listOf("duplicate", "duplicates", "ڈپلیکیٹ", "डुप्लिकेट"))) return ruled
+        if (ruled == Ask.Help("screen_duplicates") && has(joined, listOf("duplicate", "duplicates", "ڈپلیکیٹ", "डुप्लिकेट"))) return ruled
         // The invoices with a balance still due: only the rules make this ask (the bank has no meaning for it), so the sense,
         // which learnt every "invoices" as a count of the ones made, never turns it.
         if (ruled == Ask.Status(StatusOf.INVOICES)) return ruled
         // The shop's own tax number: "number" alone made the retrained sense (0.80) a customer's phone (25 Nov 2026, H4).
         if (ruled == Ask.Shop(ShopFacet.TAX)) return ruled
         // "Mera hisaab kya hai" in Hindi script: the sense, which has the Hindi "hisaab" only in privacy sentences, was 0.98 sure of the privacy page.
-        if (ruled == Ask.Status(StatusOf.BOOK) && has(words(heard).joinToString(" "), listOf("मेरा हिसाब", "मेरा हिसाब", "mera hisaab", "میرا حساب"))) return ruled
+        if (ruled == Ask.Status(StatusOf.BOOK) && has(joined, listOf("मेरा हिसाब", "मेरा हिसाब", "mera hisaab", "میرا حساب"))) return ruled
         // "Cement ka supplier kaun hai": a supplier named with no word of money or paying is not "who has not paid"; the page the rules found stands.
         if (askedWhoSupplies(ruled, top, heard)) return ruled
         // Who made a payment today (no word of "not"): the list of those who paid, never the ones who did not (25 Nov 2026, H4: the sense 0.96).
-        if (ruled is Ask.Collected && top.label == "not_paid" && !has(words(heard).joinToString(" "), NOT_SAID)) return ruled
+        if (ruled is Ask.Collected && top.label == "not_paid" && !has(joined, NOT_SAID)) return ruled
         // A giving said as done, with no word of "not" ("usne paise de diye"): never the list of who has NOT paid, the opposite (F17,
         // BC-587; the sense learnt "paise … diye" from both). The rules' reading stands.
         // Only a statement: a question ("siapa yang akan bayar", "?") or lateness ("terlambat membayar") is the sense's to read.
-        if (top.label == "not_paid" && !VoiceQuestion.moneyNotMoved(heard) && !has(words(heard).joinToString(" "), NOT_SAID) &&
-            !VoiceQuestion.saysLate(heard) && heard.none { it == '?' || it == '\u061F' } && !has(words(heard).joinToString(" "), QUESTION) &&
-            mindOf(words(heard), words(heard).joinToString(" "), names, goods, language).let { m -> ASKING.none { m.has(it) } } &&
+        if (top.label == "not_paid" && !VoiceQuestion.moneyNotMoved(heard) && !has(joined, NOT_SAID) &&
+            !VoiceQuestion.saysLate(heard) && heard.none { it == '?' || it == '\u061F' } && !has(joined, QUESTION) &&
+            mindOf(said, joined, names, goods, language).let { m -> ASKING.none { m.has(it) } } &&
             VoiceEntry.parse(heard, emptyList(), language).isGiven != null) return ruled
         // Someone who does not yet know his way (15 Nov 2026, review D): "mujhe samajh nahi aa raha kya poochun" is a request for the
         // list of what he can tell; the sense, hearing "mujhe" and "samajh", took it for "do you know my name" at 0.9 and more.
-        if (ruled == Ask.Abilities && has(words(heard).joinToString(" "), GUIDE_ME)) return ruled
+        if (ruled == Ask.Abilities && has(joined, GUIDE_ME)) return ruled
         // Review O (15 Nov 2026): what the rules read from the words the sense was never taught. Which way money is owed, said in the
         // accountant's words ("receivables", "على الزبائن", "pay me"): the sense took them for money that came in. The day's own
         // summary ("aaj din kaisa raha"): the sense took it for the time. Credit given over a span ("is mahine kitna udhaar diya
         // gaya"): the sense took it for money collected, the opposite figure.
         if (ruled is Ask.Figure && (ruled.kind == VoiceQuestion.Kind.TO_GET || ruled.kind == VoiceQuestion.Kind.TO_GIVE) &&
-            has(words(heard).joinToString(" "), OWED_SAID)
+            has(joined, OWED_SAID)
         ) return ruled
-        if (ruled == Ask.Today && has(words(heard).joinToString(" "), DAY_WENT)) return ruled
+        if (ruled == Ask.Today && has(joined, DAY_WENT)) return ruled
         // Review D (16 Nov 2026): the phrases of three classes the sense was never taught — what the shop owes a supplier, the head count of
         // staff in Bengali, what is running short in Arabic and Farsi (the sense took the last for the day's summary).
-        val saidAll = words(heard).joinToString(" ")
+        val saidAll = joined
         if (ruled == Ask.Figure(VoiceQuestion.Kind.TO_GIVE) && has(saidAll, OWE_SUPPLIER)) return ruled
         // 25 Nov 2026 (H4, the retrain): five classes of the rules' own reading that the old sense happened to turn the right way and the retrained one
         // no longer does, each said by its words and then by the sense — never by the sense alone.
@@ -6268,19 +6293,19 @@ object Hudhud {
             return theirs() ?: ruled
         }
         // A tenseless word of paying with nobody named ("siapa saja yang akan bayar saya") may as well be who has not paid: the sense settles it.
-        if (ruled == Ask.WhenPays(emptyList()) && !has(saidAll, WILL_PAY) && top.label == "not_paid" && p >= 0.5) return theirs() ?: ruled
+        if (ruled == Ask.WhenPays(emptyList()) && !has(saidAll, WILL_PAY) && top.label == "not_paid" && p >= SENSE_EVEN) return theirs() ?: ruled
         // Who owes the shop the most, said with Arabic's verb of debt ("من مدين لي بأكثر"): the sense read it as the total to get (BC-256).
         if (ruled == Ask.Figure(VoiceQuestion.Kind.WHO_OWES_MOST) && VoiceQuestion.owesMeSaid(heard)) return ruled
         if (ruled == Ask.Count(Thing.STAFF) && has(saidAll, STAFF_HEADCOUNT)) return ruled
         if (ruled == Ask.Status(StatusOf.LOW_STOCK) && has(saidAll, RUNNING_SHORT)) return ruled
-        if (ruled is Ask.Activity && ruled.window != null && creditGivenOver(words(heard).joinToString(" "))) return ruled
-        if (ruled is Ask.Returns && has(words(heard).joinToString(" "), CAME_BACK)) return ruled
+        if (ruled is Ask.Activity && ruled.window != null && creditGivenOver(joined)) return ruled
+        if (ruled is Ask.Returns && has(joined, CAME_BACK)) return ruled
         // A staff member's pay or attendance, a customer's plan or cheques: only the rules make this ask (the bank has no meaning for it).
         if (ruled is Ask.Record) return ruled
         // The counter's books (15 Nov 2026): only the rules make this ask — the bank has no meaning for it, and the sense learnt a
         // bill as a supplier's, a return as the day's returns and a drawer as the drawer's figure (lesson 145).
         if (ruled is Ask.Counter) return ruled
-        if (ruled is Ask.Figure && ruled.kind == VoiceQuestion.Kind.NOT_PAID && remindPage(words(heard).joinToString(" "))) return ruled
+        if (ruled is Ask.Figure && ruled.kind == VoiceQuestion.Kind.NOT_PAID && remindPage(joined)) return ruled
         // The everyday phrasings the rules read from words alone (who paid, where the money went, what sells best): the bank learnt
         // none of them as such, and the sense turned them at 0.95 into the opposite (who did NOT pay, who owes MOST).
         if (ruled == HudhudEveryday.read(heard, VoiceQuestion.windowOf(heard))) return ruled
@@ -6322,6 +6347,9 @@ object Hudhud {
                 // BC-1200 (15 Dec 2026): no word of the sentence is a word of any language Hudhud knows ("blorp wiggle zonk", "क्ष ज्ञ ठठठ"):
                 // not understood, never the drawer's figure the sense makes of letters alone.
                 if (ruled == Ask.Unknown && top.label == "drawer" && noWordKnown(heard)) return ruled
+                // BC-1520 (19 Dec 2026): the clock is never the sense's guess for a sentence that says the account or money ("شو رصيد
+                // اليوم", Levantine "what is today's balance", was told the date at 0.68): not understood, with the nearest questions as chips.
+                if (ruled == Ask.Unknown && top.label == "date_time" && saysAccountOrMoney(said)) return ruled
                 val ask = theirs()?.takeUnless { questionMadeName(it, heard, names, goods, ruled) } ?: return ruled
                 when {
                     // "Whose?" with a list of the latest customers says more than a guess at somebody's fact.
@@ -8323,6 +8351,8 @@ object Hudhud {
         // Attendance is no date (17 Nov 2026, L004): Hindi "हाजरी" sounds like "हिजरी" (the Islamic date) to the concept words, and
         // "आज की हाज़री" was told the date. The staff reader reads it ([recordOf]).
         if (has(m.said.joinToString(" "), ATTENDANCE_NOUNS)) return false
+        // BC-1520 (19 Dec 2026): a word of the account or of money is never a date question ("ما هو رصيد اليوم", today's balance).
+        if (m.any(HudhudMind.C.ACCOUNT, HudhudMind.C.MONEY)) return false
         val days = setOf(HudhudMind.C.DAY, HudhudMind.C.THIS)
         if (m.has(HudhudMind.C.DATE) && m.onlyOf(
                 setOf(HudhudMind.C.DATE, HudhudMind.C.WHAT, HudhudMind.C.WHICH, HudhudMind.C.HOW_MANY, HudhudMind.C.TELL,
@@ -11884,7 +11914,7 @@ object Hudhud {
     }
 
     /** Whether a "do" in the sentence follows a verb of the order ("kar do", "bhej do"). */
-    private fun saysOrderDo(heard: String): Boolean {
+    internal fun saysOrderDo(heard: String): Boolean {
         val w = words(heard)
         return w.indices.any { i -> i > 0 && w[i] in TWO_WORDS && w[i - 1] in ORDER_STEMS }
     }
