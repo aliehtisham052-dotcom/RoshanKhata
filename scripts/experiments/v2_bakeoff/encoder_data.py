@@ -6,7 +6,8 @@ fine-tuned on any AI-written answers (Anthropic Support ruling, 2 Dec 2026: a cl
 allowed; fine-tuning an open model as a general business assistant on Claude-written outputs is not). Training text is ONLY:
   1. the existing bank (shared/src/jvmSharedTest/resources/hudhud/bank.tsv, 13,374 rows, provenance in docs/bank-provenance.tsv),
   2. sentences the owner wrote himself, in a PRIVATE folder this pack reads at run time (never copied into the repo),
-  3. code-made direction rows of Track B, only if config allows and only DEV_ONLY rows that a person has reviewed (never REGRESSION_ONLY).
+  3. code-made direction rows of Track B, only if config allows; the rule is the DATA-USE RULE header of direction_pairs_dev.tsv
+     (BC-1452) and load_code_made reads exactly its flag: split DEV_ONLY and review_status REVIEWED (never REGRESSION_ONLY).
 """
 import itertools
 import json

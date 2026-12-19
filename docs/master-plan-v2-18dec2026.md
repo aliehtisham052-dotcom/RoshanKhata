@@ -45,8 +45,9 @@ One branch rule: only `kmp-desktop-16` changes in the main tree. Agents work in 
   owner-written or consented sentences, openly licensed sources with the licence recorded, output of open-weight models whose
   licence allows it (record which). The Anthropic support ruling (2 Dec 2026): a classifier on Claude-written text is allowed; an
   open model fine-tuned as an assistant on Claude-written outputs is not. This is checked again before any encoder training.
-- Code-made data is for dev and regression and, after review, for training; never for the sealed exam. Synthetic scores prove
-  nothing: only human-written, construction-held-out cases count.
+- Code-made data (rows of `scripts/experiments/v2_exam/direction_pairs_dev.tsv`): its data-use rule is written once, in the DATA-USE RULE
+  header line of that file (BC-1452); this plan does not restate it. Synthetic scores prove nothing: only human-written,
+  construction-held-out cases count.
 - Figures come only from typed engine functions. The model proposes a meaning and slots; Kotlin validates, resolves names, decides.
 - Never normalise away nahi, mat, na, lena, dena, liya, diya, ne, ko, se.
 - Sonnet and Opus only (no Fable, no Haiku). No paid tool or credit without a separate yes. APK, MSI, tags need the owner's separate yes.

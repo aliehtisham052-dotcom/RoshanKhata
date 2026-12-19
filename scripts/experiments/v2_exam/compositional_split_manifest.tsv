@@ -12,7 +12,7 @@ construction	p11 (noun obligation: mujh par baqaya)	REGRESSION_ONLY	3	whole cons
 composition	NEG + QUESTION	REGRESSION_ONLY	5	negation and question each appear alone in DEV_ONLY, never together
 script	Devanagari	REGRESSION_ONLY	36	whole script held out; Roman and Urdu script are DEV_ONLY unless a rule above applies
 propagation	mates of a held-out pair or of a noisy copy	REGRESSION_ONLY	2	a pair, and a noisy copy, always stay on the same side as the row they belong to
-total	DEV_ONLY	DEV_ONLY	237	for tuning thresholds and reading errors (never for training, never sealed)
+total	DEV_ONLY	DEV_ONLY	237	for tuning thresholds and reading errors (rule for training: the header of direction_pairs_dev.tsv; never sealed)
 total	REGRESSION_ONLY	REGRESSION_ONLY	60	frozen: read after a candidate is fixed, never used to tune
 share	negation or ambiguity rows	all	88	29.6 percent of 297
 share	rows in a minimal or paraphrase pair	all	56	18.9 percent of 297
