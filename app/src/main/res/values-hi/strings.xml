@@ -5067,7 +5067,7 @@
     <string name="hudhud_chip_history">ऐप का सफर</string>
     <string name="hudhud_tab_ask">पूछें</string>
     <string name="hudhud_tab_personal">निजी</string>
-    <string name="hudhud_v_again_none">अभी मैंने आपको कुछ नहीं बताया। अपने खाते के बारे में कुछ भी पूछें, या नीचे कोई सवाल दबाएँ।</string>
+    <string name="hudhud_v_again_none">अभी मैंने आपको कुछ नहीं बताया। मिसाल के तौर पर पूछें: \"मुझे कितने पैसे लेने हैं?\", या नीचे कोई सवाल दबाएँ।</string>
     <string name="hudhud_v_slower">ठीक है, अब मैं थोड़ा धीरे बोलूँगा।</string>
     <string name="hudhud_v_faster">ठीक है, अब मैं थोड़ा तेज़ बोलूँगा।</string>
     <string name="hudhud_v_quiet">ठीक है। जब चाहें पूछ लीजिए।</string>

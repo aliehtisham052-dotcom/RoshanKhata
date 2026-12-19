@@ -93,12 +93,12 @@ ask: Goods(ids=[1], facet=SOLD, window=null)
 === Goods(ids=[1], facet=COVER, window=null)
 mood: CALM
 label: Urea · How long will it last?
-figure: 1410 days
+figure: More than a year (estimate)
 line: In stock: 47 bag
-line: Going by the last 30 days' sales: about 0.03 bag a day.
+line: Estimate from the last 30 days' sales: about 0.03 bag a day.
 open: ProductsActivity
-speech: Urea, How long will it last?: 1410 days. In stock: 47 bag. Going by the last 30 days' sales: about 0.03 bag a day.
-speechHidden: Urea, How long will it last?: 1410 days. In stock: 47 bag. Going by the last 30 days' sales: about 0.03 bag a day.
+speech: Urea, How long will it last?: More than a year (estimate). In stock: 47 bag. Estimate from the last 30 days' sales: about 0.03 bag a day.
+speechHidden: Urea, How long will it last?: More than a year (estimate). In stock: 47 bag. Estimate from the last 30 days' sales: about 0.03 bag a day.
 ask: Goods(ids=[1], facet=COVER, window=null)
 
 === Goods(ids=[1], facet=LABEL, window=null)
@@ -182,7 +182,7 @@ line: 50 bag → Rs 5,000
 line: Bought so far: 0 bag
 row: party=0 | Urea season scheme | Running | <date> – <date> | open=SchemesActivity
 open: SchemesActivity
-speech: Urea: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. 50 bag → Rs 5,000. Bought so far: 0 bag. Urea season scheme, Running, <date> – <date>.
+speech: Urea: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. 50 bag, then Rs 5,000. Bought so far: 0 bag. Urea season scheme, Running, <date> – <date>.
 speechHidden: Urea: 1. Urea season scheme. Company: Green Field Co. <date> – <date>. Targets and rewards. Bought so far: 0 bag. Urea season scheme, Running, <date> – <date>. [an amount left out]
 ask: Goods(ids=[1], facet=SCHEME, window=null)
 
@@ -256,34 +256,34 @@ ask: Goods(ids=[1], facet=BUYERS, window=LAST_6_MONTHS)
 === Goods(ids=[1], facet=COVER, window=TODAY)
 mood: CALM
 label: Urea · How long will it last?
-figure: 1410 days
+figure: More than a year (estimate)
 line: In stock: 47 bag
-line: Going by the last 30 days' sales: about 0.03 bag a day.
+line: Estimate from the last 30 days' sales: about 0.03 bag a day.
 open: ProductsActivity
-speech: Urea, How long will it last?: 1410 days. In stock: 47 bag. Going by the last 30 days' sales: about 0.03 bag a day.
-speechHidden: Urea, How long will it last?: 1410 days. In stock: 47 bag. Going by the last 30 days' sales: about 0.03 bag a day.
+speech: Urea, How long will it last?: More than a year (estimate). In stock: 47 bag. Estimate from the last 30 days' sales: about 0.03 bag a day.
+speechHidden: Urea, How long will it last?: More than a year (estimate). In stock: 47 bag. Estimate from the last 30 days' sales: about 0.03 bag a day.
 ask: Goods(ids=[1], facet=COVER, window=TODAY)
 
 === Goods(ids=[1], facet=COVER, window=THIS_MONTH)
 mood: CALM
 label: Urea · How long will it last?
-figure: 1410 days
+figure: More than a year (estimate)
 line: In stock: 47 bag
-line: Going by the last 30 days' sales: about 0.03 bag a day.
+line: Estimate from the last 30 days' sales: about 0.03 bag a day.
 open: ProductsActivity
-speech: Urea, How long will it last?: 1410 days. In stock: 47 bag. Going by the last 30 days' sales: about 0.03 bag a day.
-speechHidden: Urea, How long will it last?: 1410 days. In stock: 47 bag. Going by the last 30 days' sales: about 0.03 bag a day.
+speech: Urea, How long will it last?: More than a year (estimate). In stock: 47 bag. Estimate from the last 30 days' sales: about 0.03 bag a day.
+speechHidden: Urea, How long will it last?: More than a year (estimate). In stock: 47 bag. Estimate from the last 30 days' sales: about 0.03 bag a day.
 ask: Goods(ids=[1], facet=COVER, window=THIS_MONTH)
 
 === Goods(ids=[1], facet=COVER, window=LAST_6_MONTHS)
 mood: CALM
 label: Urea · How long will it last?
-figure: 1410 days
+figure: More than a year (estimate)
 line: In stock: 47 bag
-line: Going by the last 30 days' sales: about 0.03 bag a day.
+line: Estimate from the last 30 days' sales: about 0.03 bag a day.
 open: ProductsActivity
-speech: Urea, How long will it last?: 1410 days. In stock: 47 bag. Going by the last 30 days' sales: about 0.03 bag a day.
-speechHidden: Urea, How long will it last?: 1410 days. In stock: 47 bag. Going by the last 30 days' sales: about 0.03 bag a day.
+speech: Urea, How long will it last?: More than a year (estimate). In stock: 47 bag. Estimate from the last 30 days' sales: about 0.03 bag a day.
+speechHidden: Urea, How long will it last?: More than a year (estimate). In stock: 47 bag. Estimate from the last 30 days' sales: about 0.03 bag a day.
 ask: Goods(ids=[1], facet=COVER, window=LAST_6_MONTHS)
 
 === Goods(ids=[3], facet=OVERVIEW, window=null)
@@ -375,12 +375,12 @@ ask: Goods(ids=[3], facet=SOLD, window=null)
 === Goods(ids=[3], facet=COVER, window=null)
 mood: CARE
 label: Paracetamol · How long will it last?
-figure: 720 days
+figure: More than a year (estimate)
 line: In stock: 96 packet
-line: Going by the last 30 days' sales: about 0.13 packet a day.
+line: Estimate from the last 30 days' sales: about 0.13 packet a day.
 open: ProductsActivity
-speech: Paracetamol, How long will it last?: 720 days. In stock: 96 packet. Going by the last 30 days' sales: about 0.13 packet a day.
-speechHidden: Paracetamol, How long will it last?: 720 days. In stock: 96 packet. Going by the last 30 days' sales: about 0.13 packet a day.
+speech: Paracetamol, How long will it last?: More than a year (estimate). In stock: 96 packet. Estimate from the last 30 days' sales: about 0.13 packet a day.
+speechHidden: Paracetamol, How long will it last?: More than a year (estimate). In stock: 96 packet. Estimate from the last 30 days' sales: about 0.13 packet a day.
 ask: Goods(ids=[3], facet=COVER, window=null)
 
 === Goods(ids=[3], facet=LABEL, window=null)

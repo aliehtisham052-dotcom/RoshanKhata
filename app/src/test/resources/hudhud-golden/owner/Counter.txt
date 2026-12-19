@@ -10,7 +10,7 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Biggest bills, Today: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet × Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speech: Biggest bills, Today: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
 speechHidden: Biggest bills, Today. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=BIGGEST, window=null, ids=[])
 
@@ -26,7 +26,7 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Biggest bills, Today: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet × Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speech: Biggest bills, Today: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
 speechHidden: Biggest bills, Today. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=BIGGEST, window=TODAY, ids=[])
 
@@ -42,7 +42,7 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Biggest bills, This month: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet × Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speech: Biggest bills, This month: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
 speechHidden: Biggest bills, This month. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=BIGGEST, window=THIS_MONTH, ids=[])
 
@@ -58,7 +58,7 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet × Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
 speechHidden: Latest bill. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=LAST_TICKET, window=null, ids=[])
 
@@ -74,7 +74,7 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet × Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
 speechHidden: Latest bill. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=LAST_TICKET, window=TODAY, ids=[])
 
@@ -90,7 +90,7 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet × Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
 speechHidden: Latest bill. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=LAST_TICKET, window=THIS_MONTH, ids=[])
 

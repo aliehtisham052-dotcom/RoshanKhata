@@ -5047,7 +5047,7 @@
     <string name="hudhud_chip_history">ايپ جو سفر</string>
     <string name="hudhud_tab_ask">پڇو</string>
     <string name="hudhud_tab_personal">ذاتي</string>
-    <string name="hudhud_v_again_none">اڃا مون توهان کي ڪجهه نه ٻڌايو آهي. پنهنجي کاتي بابت ڪجهه به پڇو، يا هيٺ ڪو سوال دٻايو.</string>
+    <string name="hudhud_v_again_none">اڃا مون توهان کي ڪجهه نه ٻڌايو آهي. مثال طور پڇو: \"مون کي ڪيترا پئسا وٺڻا آهن؟\"، يا هيٺ ڪو سوال دٻايو.</string>
     <string name="hudhud_v_slower">ٺيڪ آهي، هاڻي مان ٿورو آهستي ڳالهائيندس.</string>
     <string name="hudhud_v_faster">ٺيڪ آهي، هاڻي مان ٿورو تيز ڳالهائيندس.</string>
     <string name="hudhud_v_quiet">ٺيڪ آهي. جڏهن چاهيو پڇي وٺو.</string>

@@ -5234,7 +5234,7 @@
     <string name="hudhud_chip_history">The app\'s journey</string>
     <string name="hudhud_tab_ask">Ask</string>
     <string name="hudhud_tab_personal">Personal</string>
-    <string name="hudhud_v_again_none">I haven\'t told you anything yet. Ask me anything about your khata, or tap a question below.</string>
+    <string name="hudhud_v_again_none">I haven\'t told you anything yet. Ask, for example, \"How much is due to me?\", or tap a question below.</string>
     <string name="hudhud_v_slower">All right, I\'ll speak a little more slowly.</string>
     <string name="hudhud_v_faster">All right, I\'ll speak a little faster.</string>
     <string name="hudhud_v_quiet">All right. Ask me whenever you like.</string>

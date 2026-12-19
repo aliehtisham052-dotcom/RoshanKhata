@@ -4,6 +4,7 @@ label: Total I have to get
 figure: Rs 20,000
 open: KhataActivity
 money: true
+option: DidYouMean(options=[], unsure=null) = Not this?
 ask: Figure(kind=TO_GET)
 tookAs: Taken as: Total I have to get
 quiet: true
@@ -16,6 +17,7 @@ line: You will get: 2
 line: Settled: 0
 line: Paid ahead: 0
 open: KhataActivity
+option: DidYouMean(options=[], unsure=null) = Not this?
 ask: Count(thing=CUSTOMERS, window=null)
 tookAs: Taken as: Customers
 quiet: true

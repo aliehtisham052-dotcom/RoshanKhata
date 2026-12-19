@@ -187,9 +187,10 @@ object AnswerBook {
             is Hudhud.Ask.Help -> help(context, ask.key)
             Hudhud.Ask.BackupStatus -> sealNote(context, dao, backup(context))
             Hudhud.Ask.Drawer -> drawer(context, dao)
+            // S3.4 (19 Dec 2026): a greeting is answered in one short line (the salaam back and what to ask, together).
             Hudhud.Ask.Salaam -> AnswerCard(
                 Mood.GOOD,
-                lines = listOf(addressed(context, W.hudhud_salaam_reply), context.getString(W.hudhud_hello))
+                lines = listOf(addressed(context, W.hudhud_salaam_reply) + " " + context.getString(W.hudhud_hello))
             )
             Hudhud.Ask.Hello -> AnswerCard(Mood.CALM, lines = listOf(context.getString(W.hudhud_hello)))
             Hudhud.Ask.Abilities -> abilities(context)

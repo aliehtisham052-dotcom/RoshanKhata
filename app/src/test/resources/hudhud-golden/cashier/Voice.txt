@@ -1,8 +1,8 @@
 === Voice(change=AGAIN)
 mood: CALM
-line: I haven't told you anything yet. Ask me anything about your khata, or tap a question below.
-speech: I haven't told you anything yet. Ask me anything about your khata, or tap a question below.
-speechHidden: I haven't told you anything yet. Ask me anything about your khata, or tap a question below.
+line: I haven't told you anything yet. Ask, for example, "How much is due to me?", or tap a question below.
+speech: I haven't told you anything yet. Ask, for example, "How much is due to me?", or tap a question below.
+speechHidden: I haven't told you anything yet. Ask, for example, "How much is due to me?", or tap a question below.
 ask: Voice(change=AGAIN)
 voice: AGAIN
 

@@ -5019,7 +5019,7 @@
     <string name="hudhud_chip_history">App ka safar</string>
     <string name="hudhud_tab_ask">Poochhein</string>
     <string name="hudhud_tab_personal">Zaati</string>
-    <string name="hudhud_v_again_none">Abhi maine aap ko kuch nahi bataya. Apne khate ke baare mein kuch bhi poochhein, ya neeche koi sawal dabayein.</string>
+    <string name="hudhud_v_again_none">Abhi maine aap ko kuch nahi bataya. Misaal ke taur par poochein: \"Mujhe kitne paise lene hain?\", ya neeche koi sawal dabayein.</string>
     <string name="hudhud_v_slower">Theek hai, ab main zara aahista bolunga.</string>
     <string name="hudhud_v_faster">Theek hai, ab main zara tez bolunga.</string>
     <string name="hudhud_v_quiet">Theek hai. Jab chahein poochh lijiye.</string>

@@ -264,7 +264,10 @@ object HudhudReply {
             is Hudhud.Ask.Limit -> aboutOr(one(ask.ids, person), ask, card)
             is Hudhud.Ask.Cheque -> aboutOr(one(ask.ids, person), ask, card)
             is Hudhud.Ask.Took -> aboutOr(one(ask.ids, person), ask, card)
-            else -> if (TOPICS.any { it.isInstance(ask) }) topicOf(ask, card) else null
+            // The topics with chip words are said by them (no heading carried); the new ones without (S1.1) by the card's heading.
+            else -> if (!TOPICS.any { it.isInstance(ask) }) null
+                else if (ask is Hudhud.Ask.Tally || ask is Hudhud.Ask.Compare || ask is Hudhud.Ask.Cheapest) topicOf(ask, card)
+                else Understood(Restate.TOPIC, topic = ask)
         }
     }
 
@@ -289,7 +292,7 @@ object HudhudReply {
         // Track E (19 Dec 2026): whom to remind today, what to order.
         Hudhud.Ask.Remind::class, Hudhud.Ask.Reorder::class,
         // S1.1 (19 Dec 2026): advice, the goods' counts, two figures side by side (by their chip words or the card's heading).
-        Hudhud.Ask.Advise::class, Hudhud.Ask.Tally::class, Hudhud.Ask.Compare::class
+        Hudhud.Ask.Advise::class, Hudhud.Ask.Tally::class, Hudhud.Ask.Compare::class, Hudhud.Ask.Cheapest::class
     )
 
     /**

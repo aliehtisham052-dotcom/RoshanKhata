@@ -5047,7 +5047,7 @@
     <string name="hudhud_chip_history">تاریخچه برنامه</string>
     <string name="hudhud_tab_ask">بپرسید</string>
     <string name="hudhud_tab_personal">شخصی</string>
-    <string name="hudhud_v_again_none">هنوز چیزی به شما نگفته‌ام. هر چیزی دربارهٔ دفترتان بپرسید، یا یکی از پرسش‌های پایین را بزنید.</string>
+    <string name="hudhud_v_again_none">هنوز چیزی به شما نگفته‌ام. مثلاً بپرسید: \"چقدر طلب دارم؟\"، یا یکی از پرسش‌های پایین را بزنید.</string>
     <string name="hudhud_v_slower">باشه، کمی آهسته‌تر حرف می‌زنم.</string>
     <string name="hudhud_v_faster">باشه، کمی تندتر حرف می‌زنم.</string>
     <string name="hudhud_v_quiet">باشه. هر وقت خواستید بپرسید.</string>

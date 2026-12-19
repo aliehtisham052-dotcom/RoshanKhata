@@ -76,11 +76,10 @@ ask: Returns(window=LAST_MONTH)
 === Returns(window=LAST_6_MONTHS)
 mood: CALM
 label: Time span
-line: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-spoken: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speech: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speechHidden: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-option: Returns(window=TODAY) = Returns · Today
+line: I can't give exactly that span for this. Tap one of the spans below.
+spoken: I can't give exactly that span for this. Tap one of the spans below.
+speech: I can't give exactly that span for this. Tap one of the spans below.
+speechHidden: I can't give exactly that span for this. Tap one of the spans below.
 option: Returns(window=THIS_WEEK) = Returns · This week
 option: Returns(window=THIS_MONTH) = Returns · This month
 option: Returns(window=LAST_MONTH) = Returns · Last month
@@ -89,11 +88,10 @@ ask: SpanLimit(options=[Returns(window=TODAY), Returns(window=THIS_WEEK), Return
 === Returns(window=ALL_TIME)
 mood: CALM
 label: Time span
-line: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-spoken: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speech: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speechHidden: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-option: Returns(window=TODAY) = Returns · Today
+line: I can't give exactly that span for this. Tap one of the spans below.
+spoken: I can't give exactly that span for this. Tap one of the spans below.
+speech: I can't give exactly that span for this. Tap one of the spans below.
+speechHidden: I can't give exactly that span for this. Tap one of the spans below.
 option: Returns(window=THIS_WEEK) = Returns · This week
 option: Returns(window=THIS_MONTH) = Returns · This month
 option: Returns(window=LAST_MONTH) = Returns · Last month

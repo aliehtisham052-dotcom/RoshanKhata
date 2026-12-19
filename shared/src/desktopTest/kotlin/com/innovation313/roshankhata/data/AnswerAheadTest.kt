@@ -44,24 +44,26 @@ class AnswerAheadTest : AnswerFigureBase() {
         return Book(dao, supplier, due, quiet, spray)
     }
 
-    @Test fun `whom to remind - Follow-up's own list, in its order, nothing re-ranked`() = blocking {
+    // RV1 4.4 (19 Dec 2026, the lead's choice): "kis se paise maangun?" and "pehle kis se paise maangun?" get ONE list — the chase
+    // list of Advise(CHASE), dues by age — so the two near-identical questions never show two different lists. Follow-up's own day list
+    // stays on its screen (the card's Open).
+    @Test fun `whom to remind - the very card of whom to chase first`() = blocking {
         val b = seed("remind")
         val card = ask(b.dao, Ask.Remind)
-        val engine = Automations.collect(b.dao, env().remindedToday(now), now, radar = env().radarOn())
-        assertTrue("the seeded promise is due today", engine.count > 0)
-        assertEquals(engine.top.map { it.id }, card.rows.map { it.partyId })
-        assertEquals(engine.top.map { AnswerBook.money(it.balance) }, card.rows.map { it.figure })
-        assertEquals(ScreenId.FOLLOW_UP, card.open)
+        val chase = ask(b.dao, Ask.Advise(Hudhud.AdviseOf.CHASE))
+        assertEquals(chase.label, card.label)
+        assertEquals(chase.lines, card.lines)
+        assertEquals(chase.rows.map { it.partyId to it.figure }, card.rows.map { it.partyId to it.figure })
+        assertEquals(chase.open, card.open)
         assertNull("nothing opened by itself", card.openParty)
-        assertTrue(card.lines.first().contains(engine.count.toString()))
     }
 
-    @Test fun `nobody to remind is said as a true state`() = blocking {
+    @Test fun `nobody to chase is the chase card's own state`() = blocking {
         val dao = book("remind-none")
         val card = ask(dao, Ask.Remind)
-        assertEquals(env().getString(W.hudhud_remind_none), card.lines.single())
+        val chase = ask(dao, Ask.Advise(Hudhud.AdviseOf.CHASE))
+        assertEquals(chase.lines, card.lines)
         assertTrue(card.rows.isEmpty())
-        assertEquals(HudhudCoordinator.Outcome.ACCEPT, HudhudCoordinator.outcomeOf(Ask.Remind, card, { env().getString(it) }).outcome)
     }
 
     @Test fun `what to order - the Orders button's own lines, quantities byte-identical, an estimate said so`() = blocking {

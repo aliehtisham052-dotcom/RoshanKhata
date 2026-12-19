@@ -75,11 +75,10 @@ ask: Collected(window=LAST_MONTH)
 === Collected(window=LAST_6_MONTHS)
 mood: CALM
 label: Time span
-line: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-spoken: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speech: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speechHidden: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-option: Collected(window=TODAY) = Money that came in · Today
+line: I can't give exactly that span for this. Tap one of the spans below.
+spoken: I can't give exactly that span for this. Tap one of the spans below.
+speech: I can't give exactly that span for this. Tap one of the spans below.
+speechHidden: I can't give exactly that span for this. Tap one of the spans below.
 option: Collected(window=THIS_WEEK) = Money that came in · This week
 option: Collected(window=THIS_MONTH) = Money that came in · This month
 option: Collected(window=LAST_MONTH) = Money that came in · Last month
@@ -88,11 +87,10 @@ ask: SpanLimit(options=[Collected(window=TODAY), Collected(window=THIS_WEEK), Co
 === Collected(window=ALL_TIME)
 mood: CALM
 label: Time span
-line: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-spoken: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speech: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speechHidden: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-option: Collected(window=TODAY) = Money that came in · Today
+line: I can't give exactly that span for this. Tap one of the spans below.
+spoken: I can't give exactly that span for this. Tap one of the spans below.
+speech: I can't give exactly that span for this. Tap one of the spans below.
+speechHidden: I can't give exactly that span for this. Tap one of the spans below.
 option: Collected(window=THIS_WEEK) = Money that came in · This week
 option: Collected(window=THIS_MONTH) = Money that came in · This month
 option: Collected(window=LAST_MONTH) = Money that came in · Last month

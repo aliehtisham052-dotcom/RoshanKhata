@@ -163,7 +163,11 @@ object HudhudSheet {
         val speakAllowed: Boolean
     ) {
         val ctx: Context = host
-        val dao = KhataDatabase.get(host).khataDao()
+        /**
+         * The book, first opened off the main thread (RV1 4.9, 19 Dec 2026, ANR watch): every read below runs on Dispatchers.IO, so the
+         * database is never opened by the sheet's own open() on the main thread — during a daily-copy restore that open could wait.
+         */
+        val dao by lazy { KhataDatabase.get(host).khataDao() }
         val voice = HudhudVoice(host)
         val stage: View = view.findViewById(R.id.hudStage)
         val poseA: ImageView = view.findViewById(R.id.ivHudPoseA)
@@ -964,7 +968,7 @@ object HudhudSheet {
                         else -> HudhudBook.card(requireNotNull(book))
                     }
                     val next = withContext(Dispatchers.Default) {
-                        HudhudReply.chips(reply.frame, chipsFor(heard, ask, answer, names, products, reply.frame.otherWay), answer.options)
+                        HudhudReply.chips(reply.frame, chipsFor(heard, ask, answer, names, products, reply.frame.otherWay, here), answer.options)
                     }
                     // The shop's-words question under it (the offer after a which-man tap, or M1-04's question for a word due): the
                     // owner's alone (SETTINGS, as the notebook), never on a helper's read-only copy; read from the disk on IO.
@@ -1108,19 +1112,27 @@ object HudhudSheet {
             names: List<Hudhud.Name>, products: List<Hudhud.Name>
         ): Reply {
             val env = com.innovation313.roshankhata.data.HudhudPhoneEnv(ctx)
-            // "Say it again" has no card of its own (the last one is shown again): the plan only decides whether that was a miss.
-            val c = card ?: com.innovation313.roshankhata.data.AnswerCard(com.innovation313.roshankhata.data.AnswerCard.Mood.CALM)
-            val outcome = com.innovation313.roshankhata.data.HudhudCoordinator.outcomeOf(ask, c, { env.getString(it) }).outcome
-            val sig = HudhudReply.signals(said, ask, here, typed, Locale.getDefault().toLanguageTag())
-            // Track A (one rule with the computer's panel): what was understood, said first, and the one next step offered — both
-            // only on a card the book made for this question (never "say it again"'s, which shows the last card as it was).
-            val understood = if (card == null) null else HudhudReply.understood(ask, c, outcome,
-                { id -> names.firstOrNull { it.id == id }?.name }, { id -> products.firstOrNull { it.id == id }?.name })
-            val offer = if (card == null) null else com.innovation313.roshankhata.data.AnswerBook.offerFor(env, ask, c.options)
-            val frame = HudhudReply.frame(sig, ask, c, outcome, env.callMe(), AnswerGate.reports(), before, understood, offer)
-            val extras = com.innovation313.roshankhata.data.AnswerBook.extras(env, ask, frame)
-            return Reply(sig, frame, HudhudReply.shown(frame, c, extras, HudhudBook.say(ctx)))
+            // One shared turn with the computer's panel (HudhudTurn.plan, RV1 6.1): the outcome with its certainty, the signals and the
+            // act, what was understood, the one offer, the frame and the words around the card. "Say it again" (card null) only decides
+            // whether that was a miss. The manual route's chips (S7) are the screen's own (S18's context chips).
+            val p = com.innovation313.roshankhata.data.HudhudTurn.plan(
+                com.innovation313.roshankhata.data.AnswerBook.turnEnv(env), said, typed, ask, card, here, before, names, products,
+                Locale.getDefault().toLanguageTag(), com.innovation313.roshankhata.data.AnswerBook.manualChips(env, context()), HudhudBook.say(ctx)
+            )
+            return Reply(p.sig, p.frame, p.shown)
         }
+
+        /**
+         * What the app knows around this question (S18, HudhudContext): Insights or Home, the hour, and the bell's own questions read when
+         * the sheet opened ([starters]). Ids and enums only.
+         */
+        private fun context(): com.innovation313.roshankhata.data.HudhudContext =
+            com.innovation313.roshankhata.data.HudhudContext(
+                screen = if (host is com.innovation313.roshankhata.InsightsActivity) com.innovation313.roshankhata.data.HudhudContext.Screen.INSIGHTS
+                    else com.innovation313.roshankhata.data.HudhudContext.Screen.HOME,
+                hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY),
+                alerts = starters
+            )
 
         /** Whether the shop's words may be taught or confirmed here: the owner (SETTINGS, owner-only), never a helper's read-only copy. */
         @androidx.annotation.WorkerThread
@@ -1189,12 +1201,15 @@ object HudhudSheet {
         private fun chipsFor(
             heard: String, ask: Hudhud.Ask?, answer: HudhudBook.Answer, names: List<Hudhud.Name>, products: List<Hudhud.Name>,
             /** The same question asked a third time (the reply plan's "anything else?"): the other readings of its words. */
-            otherWay: Boolean = false
+            otherWay: Boolean = false,
+            /** The talk as it stood for this turn (S18's repeat penalty). */
+            here: com.innovation313.roshankhata.data.HudhudDialogue.State? = null
         ): List<Hudhud.Ask> {
-            // One rule with the computer's panel (AnswerBook.chipsFor, shared since 16 Nov 2026).
+            // One rule with the computer's panel (AnswerBook.chipsFor, shared since 16 Nov 2026): role-filtered and, with the app's
+            // context, re-ranked and cut to three (S4, S18).
             return com.innovation313.roshankhata.data.AnswerBook.chipsFor(
                 com.innovation313.roshankhata.data.HudhudPhoneEnv(ctx), heard, ask, answer.options, answer.tookAs != null || otherWay,
-                names, products, topics, Locale.getDefault().toLanguageTag()
+                names, products, topics, Locale.getDefault().toLanguageTag(), context(), here
             )
         }
 

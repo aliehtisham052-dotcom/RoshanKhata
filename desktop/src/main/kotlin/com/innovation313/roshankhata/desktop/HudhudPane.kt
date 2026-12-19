@@ -40,8 +40,9 @@ import com.innovation313.roshankhata.data.DesktopDatabase
 import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.Hudhud
 import com.innovation313.roshankhata.data.HudhudAliasRead
+import com.innovation313.roshankhata.data.HudhudContext
+import com.innovation313.roshankhata.data.HudhudTurn
 import com.innovation313.roshankhata.data.HudhudAliasWords
-import com.innovation313.roshankhata.data.HudhudCoordinator
 import com.innovation313.roshankhata.data.HudhudDialogue
 import com.innovation313.roshankhata.data.HudhudLook
 import com.innovation313.roshankhata.data.HudhudReadFailure
@@ -445,6 +446,10 @@ fun HudhudPanel(
     // would answer "I could not find this" against a book that looked empty. It says so with the failure card, and the next
     // question reads the book again before it is answered.
     var bookRead by remember { mutableStateOf(false) }
+    // The bell's own questions read when the panel opened: the app's context for the chips (S18, HudhudContext), ids only.
+    var alerts by remember { mutableStateOf(emptyList<Hudhud.Ask>()) }
+    fun context(): HudhudContext = HudhudContext(HudhudContext.Screen.DESK,
+        hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), alerts = alerts)
     suspend fun readBook(): Boolean = try {
         products = withContext(Dispatchers.IO) {
             dao.productsOnce().flatMap { p -> listOf(Hudhud.Name(p.id, p.name)) + ProductFind.otherNamesOf(p.otherNames).map { Hudhud.Name(p.id, it) } }
@@ -467,6 +472,7 @@ fun HudhudPanel(
         if (!bookRead) card = AnswerBook.failed(env)
         // The day's own questions first (what the bell has), then the ones he always knows. A row of chips may stay empty.
         val day = withContext(Dispatchers.IO) { HudhudReadFailure.bestEffort(emptyList<Hudhud.Ask>()) { AnswerBook.suggested(env, dao) } }
+        alerts = day
         chips = HudhudDeskEnv.labelled(env, day + AnswerBook.usualChips(env), null)
     }
 
@@ -508,33 +514,23 @@ fun HudhudPanel(
                 val book = if (kept != null) null else withContext(Dispatchers.IO) { AnswerBook.answer(env, dao, q, parties) }
                 val before = lastNext
                 // The reply plan (shared with the phone's sheet): read beside the reading, never fed back; the card is the book's own.
+                val here = context()
                 val reply = withContext(Dispatchers.Default) {
-                    // "Say it again" has no card of its own (the last one is shown again): the plan only decides whether that was a miss.
-                    val c = book ?: AnswerCard(AnswerCard.Mood.CALM)
-                    val outcome = HudhudCoordinator.outcomeOf(q, c, { env.getString(it) }).outcome
-                    // Mood words are read from what he typed; a chip or a row clicked says none.
-                    val sig = HudhudReply.signals(if (known == null) words else "", q, state, typed = known == null, language = language)
-                    // Track A (the phone's one rule): what was understood, said first, and the one next step offered — only on a card
-                    // the book made for this question, never on "say it again"'s.
-                    val understood = if (book == null) null else HudhudReply.understood(q, c, outcome,
-                        { id -> names.firstOrNull { it.id == id }?.name }, { id -> products.firstOrNull { it.id == id }?.name })
-                    val offer = if (book == null) null else AnswerBook.offerFor(env, q, c.options)
-                    val frame = HudhudReply.frame(sig, q, c, outcome, env.callMe(), AnswerGate.reports(), before, understood, offer)
-                    val extras = AnswerBook.extras(env, q, frame)
-                    Triple(sig, frame, HudhudReply.shown(frame, c, extras) { k, a -> if (a == null) env.getString(k) else env.getString(k, a) })
+                    // The phone's one shared turn (HudhudTurn.plan, RV1 6.1). Mood words and the act are read from what he typed; a chip or
+                    // a row clicked says none. "Say it again" (no card of its own) only decides whether that was a miss.
+                    HudhudTurn.plan(AnswerBook.turnEnv(env), if (known == null) words else "", known == null, q, book, state, before,
+                        names, products, language, AnswerBook.manualChips(env, here)) { k, a -> if (a == null) env.getString(k) else env.getString(k, a) }
                 }
-                val (sig, frame, shown) = reply
+                val sig = reply.sig
+                val frame = reply.frame
+                val shown = reply.shown
                 val answer = when {
                     frame.replaces -> shown.card
                     kept != null -> kept
                     else -> requireNotNull(book)
                 }
                 val next = withContext(Dispatchers.Default) {
-                    HudhudReply.chips(
-                        frame,
-                        AnswerBook.chipsFor(env, words, q, answer.options, answer.tookAs != null || frame.otherWay, names, products, topics, language),
-                        answer.options
-                    )
+                    AnswerBook.turnChips(env, here, words, q, answer, frame, names, products, topics, language, state)
                 }
                 // The shop's-words question under the card: the owner's alone; the list read on IO.
                 val question = if (aliases == null || !DeskAliases.mayTeach()) null else withContext(Dispatchers.IO) {

@@ -4993,7 +4993,7 @@
     <string name="hudhud_chip_history">Perjalanan aplikasi</string>
     <string name="hudhud_tab_ask">Tanya</string>
     <string name="hudhud_tab_personal">Pribadi</string>
-    <string name="hudhud_v_again_none">Saya belum memberi tahu apa pun. Tanyakan apa saja tentang buku Anda, atau ketuk pertanyaan di bawah.</string>
+    <string name="hudhud_v_again_none">Saya belum memberi tahu apa pun. Tanyakan misalnya: \"Berapa piutang saya?\", atau ketuk pertanyaan di bawah.</string>
     <string name="hudhud_v_slower">Baik, saya akan bicara sedikit lebih pelan.</string>
     <string name="hudhud_v_faster">Baik, saya akan bicara sedikit lebih cepat.</string>
     <string name="hudhud_v_quiet">Baik. Tanyakan kapan saja.</string>

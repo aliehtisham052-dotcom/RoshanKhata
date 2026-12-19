@@ -2,6 +2,7 @@
 mood: CALM
 label: Total I have to get
 line: I'm sorry, only the owner or a manager can see this figure.
+option: DidYouMean(options=[], unsure=null) = Not this?
 ask: Figure(kind=TO_GET)
 tookAs: Taken as: Total I have to get
 quiet: true
@@ -11,6 +12,7 @@ mood: CALM
 label: Customers
 figure: 2
 open: KhataActivity
+option: DidYouMean(options=[], unsure=null) = Not this?
 ask: Count(thing=CUSTOMERS, window=null)
 tookAs: Taken as: Customers
 quiet: true

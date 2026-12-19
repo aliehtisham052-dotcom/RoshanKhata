@@ -5316,7 +5316,7 @@
     <string name="hudhud_chip_history">رحلة التطبيق</string>
     <string name="hudhud_tab_ask">اسأل</string>
     <string name="hudhud_tab_personal">شخصي</string>
-    <string name="hudhud_v_again_none">لم أخبرك بشيء بعد. اسألني أي شيء عن دفترك، أو اضغط سؤالاً بالأسفل.</string>
+    <string name="hudhud_v_again_none">لم أخبرك بشيء بعد. اسأل مثلًا: \"كم لي عند الزبائن؟\"، أو اضغط سؤالاً بالأسفل.</string>
     <string name="hudhud_v_slower">حسنًا، سأتكلم أبطأ قليلاً.</string>
     <string name="hudhud_v_faster">حسنًا، سأتكلم أسرع قليلاً.</string>
     <string name="hudhud_v_quiet">حسنًا. اسألني متى شئت.</string>

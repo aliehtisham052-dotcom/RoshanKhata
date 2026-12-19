@@ -5019,7 +5019,7 @@
     <string name="hudhud_chip_history">ایپ کا سفر</string>
     <string name="hudhud_tab_ask">پوچھیں</string>
     <string name="hudhud_tab_personal">ذاتی</string>
-    <string name="hudhud_v_again_none">ابھی میں نے آپ کو کچھ نہیں بتایا۔ اپنے کھاتے کے بارے میں کچھ بھی پوچھیں، یا نیچے کوئی سوال دبائیں۔</string>
+    <string name="hudhud_v_again_none">ابھی میں نے آپ کو کچھ نہیں بتایا۔ مثال کے طور پر پوچھیں: \"مجھے کتنے پیسے لینے ہیں؟\"، یا نیچے کوئی سوال دبائیں۔</string>
     <string name="hudhud_v_slower">ٹھیک ہے، اب میں ذرا آہستہ بولوں گا۔</string>
     <string name="hudhud_v_faster">ٹھیک ہے، اب میں ذرا تیز بولوں گا۔</string>
     <string name="hudhud_v_quiet">ٹھیک ہے۔ جب چاہیں پوچھ لیجیے۔</string>

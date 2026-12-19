@@ -38,8 +38,8 @@ line: Yes. The app quietly keeps a copy of each shop's khata every day, for the 
 line: On a counter phone, this opens only for the owner, with the PIN.
 open: SnapshotsActivity
 spoken: Yes. The app quietly keeps a copy of each shop's khata every day, for the last seven days. Open Backup & Restore → Daily copies and choose a day. Today's khata is kept first, so this can be undone too. On a counter phone, this opens only for the owner, with the PIN.
-speech: Yes. The app quietly keeps a copy of each shop's khata every day, for the last seven days. Open Backup & Restore → Daily copies and choose a day. Today's khata is kept first, so this can be undone too. On a counter phone, this opens only for the owner, with the PIN.
-speechHidden: Yes. The app quietly keeps a copy of each shop's khata every day, for the last seven days. Open Backup & Restore → Daily copies and choose a day. Today's khata is kept first, so this can be undone too. On a counter phone, this opens only for the owner, with the PIN.
+speech: Yes. The app quietly keeps a copy of each shop's khata every day, for the last seven days. Open Backup & Restore, then Daily copies and choose a day. Today's khata is kept first, so this can be undone too. On a counter phone, this opens only for the owner, with the PIN.
+speechHidden: Yes. The app quietly keeps a copy of each shop's khata every day, for the last seven days. Open Backup & Restore, then Daily copies and choose a day. Today's khata is kept first, so this can be undone too. On a counter phone, this opens only for the owner, with the PIN.
 ask: Help(key=faq_snapshot)
 
 === Help(key=faq_lock)
@@ -47,8 +47,8 @@ mood: CALM
 label: How do I stop others seeing my khata?
 line: More → App Lock. It uses the same fingerprint or PIN your phone already uses, so there is no extra password to remember. Your phone must have a screen lock set for this to work.
 spoken: More → App Lock. It uses the same fingerprint or PIN your phone already uses, so there is no extra password to remember. Your phone must have a screen lock set for this to work.
-speech: More → App Lock. It uses the same fingerprint or PIN your phone already uses, so there is no extra password to remember. Your phone must have a screen lock set for this to work.
-speechHidden: More → App Lock. It uses the same fingerprint or PIN your phone already uses, so there is no extra password to remember. Your phone must have a screen lock set for this to work.
+speech: More, then App Lock. It uses the same fingerprint or PIN your phone already uses, so there is no extra password to remember. Your phone must have a screen lock set for this to work.
+speechHidden: More, then App Lock. It uses the same fingerprint or PIN your phone already uses, so there is no extra password to remember. Your phone must have a screen lock set for this to work.
 ask: Help(key=faq_lock)
 
 === Help(key=faq_hide)
@@ -87,8 +87,8 @@ label: Can I change the language later?
 line: More → Language, any time. Your ledger is not affected.
 open: LanguageActivity
 spoken: More → Language, any time. Your ledger is not affected.
-speech: More → Language, any time. Your ledger is not affected.
-speechHidden: More → Language, any time. Your ledger is not affected.
+speech: More, then Language, any time. Your ledger is not affected.
+speechHidden: More, then Language, any time. Your ledger is not affected.
 ask: Help(key=faq_language)
 
 === Help(key=faq_data)
@@ -416,8 +416,8 @@ label: Duplicate customers
 line: More → Duplicate customers. It groups records that look alike — a similar name or the same phone number. Tap “Review & merge” and pick which record stays. Nothing merges until you confirm. The others move onto this one — their whole ledger, bills, cheques and payment plans go with them. No money is added or removed. Check the name and number both; two different people can share one of the two by chance — then tap “Not a duplicate”. The merged-away record goes to the recycle bin, but empty: its ledger has already moved, so restoring it later brings back the name only, not a second copy of the balance.
 line: On a counter phone, this opens only for the owner or a manager, with the PIN.
 spoken: More → Duplicate customers. It groups records that look alike — a similar name or the same phone number. Tap “Review & merge” and pick which record stays. Nothing merges until you confirm. The others move onto this one — their whole ledger, bills, cheques and payment plans go with them. No money is added or removed. The rest is written on the screen. On a counter phone, this opens only for the owner or a manager, with the PIN.
-speech: More → Duplicate customers. It groups records that look alike — a similar name or the same phone number. Tap “Review & merge” and pick which record stays. Nothing merges until you confirm. The others move onto this one — their whole ledger, bills, cheques and payment plans go with them. No money is added or removed. The rest is written on the screen. On a counter phone, this opens only for the owner or a manager, with the PIN.
-speechHidden: More → Duplicate customers. It groups records that look alike — a similar name or the same phone number. Tap “Review & merge” and pick which record stays. Nothing merges until you confirm. The others move onto this one — their whole ledger, bills, cheques and payment plans go with them. No money is added or removed. The rest is written on the screen. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speech: More, then Duplicate customers. It groups records that look alike — a similar name or the same phone number. Tap “Review & merge” and pick which record stays. Nothing merges until you confirm. The others move onto this one — their whole ledger, bills, cheques and payment plans go with them. No money is added or removed. The rest is written on the screen. On a counter phone, this opens only for the owner or a manager, with the PIN.
+speechHidden: More, then Duplicate customers. It groups records that look alike — a similar name or the same phone number. Tap “Review & merge” and pick which record stays. Nothing merges until you confirm. The others move onto this one — their whole ledger, bills, cheques and payment plans go with them. No money is added or removed. The rest is written on the screen. On a counter phone, this opens only for the owner or a manager, with the PIN.
 ask: Help(key=screen_duplicates)
 
 === Help(key=screen_help)
@@ -426,8 +426,8 @@ label: Help & Support
 line: More → Help & Support. It has the common questions, the feature guides, and a button to show the Home tour again. Still stuck? Write to us or report a problem — it opens in your own mail app, so you see exactly what is sent before it goes.
 open: HelpActivity
 spoken: More → Help & Support. It has the common questions, the feature guides, and a button to show the Home tour again. Still stuck? Write to us or report a problem — it opens in your own mail app, so you see exactly what is sent before it goes.
-speech: More → Help & Support. It has the common questions, the feature guides, and a button to show the Home tour again. Still stuck? Write to us or report a problem — it opens in your own mail app, so you see exactly what is sent before it goes.
-speechHidden: More → Help & Support. It has the common questions, the feature guides, and a button to show the Home tour again. Still stuck? Write to us or report a problem — it opens in your own mail app, so you see exactly what is sent before it goes.
+speech: More, then Help & Support. It has the common questions, the feature guides, and a button to show the Home tour again. Still stuck? Write to us or report a problem — it opens in your own mail app, so you see exactly what is sent before it goes.
+speechHidden: More, then Help & Support. It has the common questions, the feature guides, and a button to show the Home tour again. Still stuck? Write to us or report a problem — it opens in your own mail app, so you see exactly what is sent before it goes.
 ask: Help(key=screen_help)
 
 === Help(key=screen_mera_khata)
@@ -447,8 +447,8 @@ line: More → Payment voice. When money arrives in a wallet or bank app you cho
 line: On a counter phone, this opens only for the owner, with the PIN.
 open: PaymentVoiceActivity
 spoken: More → Payment voice. When money arrives in a wallet or bank app you choose, this phone says it out loud and offers to add it to the customer's khata. Nothing is added until you press Save. To set it up, give notification access and tick only the apps where customers pay you. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
-speech: More → Payment voice. When money arrives in a wallet or bank app you choose, this phone says it out loud and offers to add it to the customer's khata. Nothing is added until you press Save. To set it up, give notification access and tick only the apps where customers pay you. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
-speechHidden: More → Payment voice. When money arrives in a wallet or bank app you choose, this phone says it out loud and offers to add it to the customer's khata. Nothing is added until you press Save. To set it up, give notification access and tick only the apps where customers pay you. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+speech: More, then Payment voice. When money arrives in a wallet or bank app you choose, this phone says it out loud and offers to add it to the customer's khata. Nothing is added until you press Save. To set it up, give notification access and tick only the apps where customers pay you. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+speechHidden: More, then Payment voice. When money arrives in a wallet or bank app you choose, this phone says it out loud and offers to add it to the customer's khata. Nothing is added until you press Save. To set it up, give notification access and tick only the apps where customers pay you. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
 ask: Help(key=screen_payment_voice)
 
 === Help(key=screen_viewer)
@@ -457,8 +457,8 @@ label: Helper's phone (view only)
 line: More → Helper's phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. Take a fresh copy every morning.
 line: On a counter phone, this opens only for the owner, with the PIN.
 spoken: More → Helper's phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
-speech: More → Helper's phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
-speechHidden: More → Helper's phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+speech: More, then Helper's phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+speechHidden: More, then Helper's phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper's phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
 ask: Help(key=screen_viewer)
 
 === Help(key=screen_waris)
@@ -467,8 +467,8 @@ label: Heir Access
 line: More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. You are told at once and can refuse. Only if you do not refuse within the wait do they get a read-only copy. Whoever holds the card can ask. Give it only to someone you trust.
 line: On a counter phone, this opens only for the owner, with the PIN.
 spoken: More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
-speech: More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
-speechHidden: More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+speech: More, then Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+speechHidden: More, then Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
 ask: Help(key=screen_waris)
 
 === Help(key=faq_khata_link)

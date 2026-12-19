@@ -64,11 +64,10 @@ ask: Deliveries(window=LAST_MONTH)
 === Deliveries(window=LAST_6_MONTHS)
 mood: CALM
 label: Time span
-line: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-spoken: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speech: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speechHidden: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-option: Deliveries(window=TODAY) = Goods that came in · Today
+line: I can't give exactly that span for this. Tap one of the spans below.
+spoken: I can't give exactly that span for this. Tap one of the spans below.
+speech: I can't give exactly that span for this. Tap one of the spans below.
+speechHidden: I can't give exactly that span for this. Tap one of the spans below.
 option: Deliveries(window=THIS_WEEK) = Goods that came in · This week
 option: Deliveries(window=THIS_MONTH) = Goods that came in · This month
 option: Deliveries(window=LAST_MONTH) = Goods that came in · Last month
@@ -77,11 +76,10 @@ ask: SpanLimit(options=[Deliveries(window=TODAY), Deliveries(window=THIS_WEEK), 
 === Deliveries(window=ALL_TIME)
 mood: CALM
 label: Time span
-line: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-spoken: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speech: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speechHidden: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-option: Deliveries(window=TODAY) = Goods that came in · Today
+line: I can't give exactly that span for this. Tap one of the spans below.
+spoken: I can't give exactly that span for this. Tap one of the spans below.
+speech: I can't give exactly that span for this. Tap one of the spans below.
+speechHidden: I can't give exactly that span for this. Tap one of the spans below.
 option: Deliveries(window=THIS_WEEK) = Goods that came in · This week
 option: Deliveries(window=THIS_MONTH) = Goods that came in · This month
 option: Deliveries(window=LAST_MONTH) = Goods that came in · Last month

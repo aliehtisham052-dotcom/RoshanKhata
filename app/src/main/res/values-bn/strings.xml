@@ -5067,7 +5067,7 @@
     <string name="hudhud_chip_history">অ্যাপের যাত্রা</string>
     <string name="hudhud_tab_ask">জিজ্ঞাসা</string>
     <string name="hudhud_tab_personal">ব্যক্তিগত</string>
-    <string name="hudhud_v_again_none">এখনো আমি আপনাকে কিছু বলিনি। আপনার খাতা নিয়ে যা খুশি জিজ্ঞেস করুন, বা নিচের কোনো প্রশ্নে চাপ দিন।</string>
+    <string name="hudhud_v_again_none">এখনো আমি আপনাকে কিছু বলিনি। যেমন জিজ্ঞেস করুন: \"আমার কত টাকা পাওনা?\", বা নিচের কোনো প্রশ্নে চাপ দিন।</string>
     <string name="hudhud_v_slower">ঠিক আছে, এখন একটু আস্তে বলব।</string>
     <string name="hudhud_v_faster">ঠিক আছে, এখন একটু দ্রুত বলব।</string>
     <string name="hudhud_v_quiet">ঠিক আছে। যখন খুশি জিজ্ঞেস করবেন।</string>

@@ -99,11 +99,10 @@ ask: Activity(window=LAST_MONTH)
 === Activity(window=LAST_6_MONTHS)
 mood: CALM
 label: Time span
-line: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-spoken: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speech: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speechHidden: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-option: Activity(window=TODAY) = What happened · Today
+line: I can't give exactly that span for this. Tap one of the spans below.
+spoken: I can't give exactly that span for this. Tap one of the spans below.
+speech: I can't give exactly that span for this. Tap one of the spans below.
+speechHidden: I can't give exactly that span for this. Tap one of the spans below.
 option: Activity(window=THIS_WEEK) = What happened · This week
 option: Activity(window=THIS_MONTH) = What happened · This month
 option: Activity(window=LAST_MONTH) = What happened · Last month
@@ -112,11 +111,10 @@ ask: SpanLimit(options=[Activity(window=TODAY), Activity(window=THIS_WEEK), Acti
 === Activity(window=ALL_TIME)
 mood: CALM
 label: Time span
-line: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-spoken: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speech: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-speechHidden: I can't give exactly that span for this. I can list today, this week, this month or last month — tap one below.
-option: Activity(window=TODAY) = What happened · Today
+line: I can't give exactly that span for this. Tap one of the spans below.
+spoken: I can't give exactly that span for this. Tap one of the spans below.
+speech: I can't give exactly that span for this. Tap one of the spans below.
+speechHidden: I can't give exactly that span for this. Tap one of the spans below.
 option: Activity(window=THIS_WEEK) = What happened · This week
 option: Activity(window=THIS_MONTH) = What happened · This month
 option: Activity(window=LAST_MONTH) = What happened · Last month

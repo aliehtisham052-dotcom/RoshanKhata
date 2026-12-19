@@ -8,10 +8,10 @@ ask: Advise(of=CHASE)
 
 === Advise(of=NEXT_30)
 mood: CALM
-label: Next 30 days
+label: Next 30 days (estimate)
 line: I'm sorry, only the owner or a manager can see this figure.
-speech: Next 30 days. I'm sorry, only the owner or a manager can see this figure.
-speechHidden: Next 30 days. I'm sorry, only the owner or a manager can see this figure.
+speech: Next 30 days (estimate). I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Next 30 days (estimate). I'm sorry, only the owner or a manager can see this figure.
 ask: Advise(of=NEXT_30)
 
 === Advise(of=MORE_CREDIT)

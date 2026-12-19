@@ -1,8 +1,8 @@
 === Remind
 mood: CALM
-label: Whom to remind today
+label: Whom to chase first
 line: I'm sorry, only the owner or a manager can see this figure.
-speech: Whom to remind today. I'm sorry, only the owner or a manager can see this figure.
-speechHidden: Whom to remind today. I'm sorry, only the owner or a manager can see this figure.
-ask: Remind
+speech: Whom to chase first. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Whom to chase first. I'm sorry, only the owner or a manager can see this figure.
+ask: Advise(of=CHASE)
 

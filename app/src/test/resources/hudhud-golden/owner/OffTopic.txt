@@ -1,8 +1,8 @@
 === OffTopic(why=GENERAL, sum=null, result=null)
 mood: CALM
-line: I'm sorry, I can only help with your shop's book and this app, so I can't answer this one.
-speech: I'm sorry, I can only help with your shop's book and this app, so I can't answer this one.
-speechHidden: I'm sorry, I can only help with your shop's book and this app, so I can't answer this one.
+line: I'm sorry, I can only help with your shop's book and this app, so I can't answer this one. You can ask one of the questions below.
+speech: I'm sorry, I can only help with your shop's book and this app, so I can't answer this one. You can ask one of the questions below.
+speechHidden: I'm sorry, I can only help with your shop's book and this app, so I can't answer this one. You can ask one of the questions below.
 option: Abilities
 ask: OffTopic(why=GENERAL, sum=null, result=null)
 
