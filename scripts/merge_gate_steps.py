@@ -12,7 +12,7 @@ the reason. Run it through scripts/merge_gate.sh (same arguments):
     scripts/merge_gate.sh --timeout 300
     scripts/merge_gate.sh --help       # this text
 
-Time: --fast is about 2.5 minutes (measured 116 s before the extras below, about 140 s after), the full run adds the
+Time: --fast is about 2.5 minutes (measured 116 s before the extras below, 150 s after), the full run adds the
 training-cycle self-test (about 4 minutes).
 
 One line per step: OK / FAIL / TIMEOUT / SKIPPED, seconds, the command. A failing step's last lines follow its line. Exit 0
