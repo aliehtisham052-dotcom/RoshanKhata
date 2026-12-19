@@ -5,7 +5,7 @@ import java.security.MessageDigest
 
 /**
  * W5 pool QC, step 7 (docs/w5-scale-up-spec-16dec2026.md section 6): every row of a pool file read by the RULES ALONE (no sense),
- * with the ground [Hudhud.decide] would give that reading. A program for scripts/experiments/class_bank/w5_rules_read.sh; it
+ * with the ground [Hudhud.decide] would give that reading. A program for docs/archive/w5-class-bank/w5_rules_read.sh; it
  * reads ONLY the file it is given (never HudhudBaseline.pass, which reads the measured sets) and writes
  * `# sha256 <hash of the input>` then `<line><TAB><label or (none)><TAB><NONE|WEAK|MEDIUM|FIRM>` per row, line = the input's
  * line number counted over its non-empty, non-# lines (the numbering w5_qc.py's pool-checked.tsv and the cycle's gate use).

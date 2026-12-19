@@ -11,7 +11,7 @@ Evidence used (nothing is guessed; what these do not settle stays UNKNOWN):
      docs/hudhud-rights-register.tsv RS-02 names "the bank's two rounds" as Claude outputs written in this project's sessions.
      A row whose sentence was in those source files when they were added (commit 40311afd) is AI_AGENT_POOL.
   3. A row whose sentence was added to a source file by a LATER commit (8381c45d, five rows) has no authorship record: UNKNOWN.
-  4. The pools of scripts/experiments/class_bank (additions-w1/w2/w5, w5-pool-G1..G3, w5-pool-OWNERAI) were compared with the bank
+  4. The pools of docs/archive/w5-class-bank (additions-w1/w2/w5, w5-pool-G1..G3, w5-pool-OWNERAI) were compared with the bank
      by gen_hudhud_bank.key_indic: no sentence of any of them is in the bank, so none of them is a source of a bank row.
   5. No file of the repository records an owner-written line inside the bank: no row is OWNER.
   6. scripts/hudhud_sets_overlap.tsv lists train sentences that are also a measured-set sentence; such a row gets the note
@@ -121,7 +121,7 @@ def overlap_sets(gen):
 
 def pool_overlap(gen, bank_keys):
     res = {}
-    base = ROOT / "scripts" / "experiments" / "class_bank"
+    base = ROOT / "docs" / "archive" / "w5-class-bank"
     for name in POOLS:
         keys = set()
         for raw in (base / name).read_text(encoding="utf-8").splitlines():

@@ -5,7 +5,7 @@ Branch `w5-data` from `f271466e`. Spec, QC tooling and generator prompts only: n
 stop rules), `docs/training-window-plan-14dec2026.md` (gates W1-W8, the w3 rule, leak rules part 4) and `docs/training-window-3-analysis.md`
 (the loss classes BC-1341..1349 and the acceptance 6.5). Product names are not used in this file's prose or in any row: "the app" and "the
 assistant". No held-out, owner, review, probe or sealed sentence was opened to write it; the only in-language text it points to is the
-English glosses file `scripts/experiments/class_bank/w5-spec-glosses.tsv` (76 glosses, `gate --leak-only` clean on 16 Dec 2026), which
+English glosses file `docs/archive/w5-class-bank/w5-spec-glosses.tsv` (76 glosses, `gate --leak-only` clean on 16 Dec 2026), which
 generators read for meaning and never copy (the QC refuses a near copy).
 
 Tags: **[V]** measured or read on 16 Dec 2026 (command or page named); **[A]** a design choice of this spec.
@@ -128,7 +128,7 @@ Book status (tier A for today_summary and book_summary, B otherwise)
 **Per label**: three tiers, weight A 1.5, B 1.0, C 0.5 (sum 71.5 per language), largest remainder so each language sums exactly:
 tier A = the 26 labels of the money figures, counts and boundary classes (section 1 marks them), tier C = the 13 small-talk and action
 labels (the label basis T recommends them rule-only, so they get the least), tier B = the other 26. The exact number of every cell is in
-`scripts/experiments/class_bank/w5-targets.tsv` (written by `w5_qc.py --write-targets`; its test holds the file to this rule).
+`docs/archive/w5-class-bank/w5-targets.tsv` (written by `w5_qc.py --write-targets`; its test holds the file to this rule).
 
 | Language | tier A cell | tier B cell | tier C cell |
 |---|---|---|---|
@@ -239,7 +239,7 @@ pair; adding one is a code change for the owner's yes). [A]
 The proposed rows are added to `docs/hudhud-rights-register.tsv` at merge, with the freeze record updated by the owner's yes (the register is
 G0-hashed); W5 adds no source to the data manifest until then.
 
-## 6. QC protocol (`scripts/experiments/class_bank/w5_qc.py`, tests `test_w5_qc.py`)
+## 6. QC protocol (`docs/archive/w5-class-bank/w5_qc.py`, tests `test_w5_qc.py`)
 
 **Automatic checks, every row** (a refused row is rewritten by its generator in a NEW frame, never nudged a word at a time towards a
 protected row; window plan part 4 rule 3):
@@ -288,9 +288,9 @@ language order of the prompt). The prompts are self-contained; each agent reads 
 
 | Job | Languages | Rows | Prompt | Output |
 |---|---|---|---|---|
-| G1 | ur (Urdu script), ur-Latn, sd | 4,550 | `scripts/experiments/class_bank/w5-prompts/G1.md` | `scripts/experiments/class_bank/w5-pool-G1.tsv` |
-| G2 | hi, bn, en | 3,950 | `scripts/experiments/class_bank/w5-prompts/G2.md` | `scripts/experiments/class_bank/w5-pool-G2.tsv` |
-| G3 | ar, fa, id | 4,500 | `scripts/experiments/class_bank/w5-prompts/G3.md` | `scripts/experiments/class_bank/w5-pool-G3.tsv` |
+| G1 | ur (Urdu script), ur-Latn, sd | 4,550 | `docs/archive/w5-class-bank/w5-prompts/G1.md` | `docs/archive/w5-class-bank/w5-pool-G1.tsv` |
+| G2 | hi, bn, en | 3,950 | `docs/archive/w5-class-bank/w5-prompts/G2.md` | `docs/archive/w5-class-bank/w5-pool-G2.tsv` |
+| G3 | ar, fa, id | 4,500 | `docs/archive/w5-class-bank/w5-prompts/G3.md` | `docs/archive/w5-class-bank/w5-pool-G3.tsv` |
 
 Firewall (plan 2 and window plan part 4): generators never open held-out, owner, review, probe, sealed or owner-dev files, the class bank's
 example column, `shared/hudhud/<lang>.tsv` (the first-round files hold the held-out rows) or this repository's measured-set resources; they
@@ -317,7 +317,7 @@ not write data (window plan rule). QC prints protected rows by file:line only.
 
 ## W5 QC result (16 Dec 2026)
 
-Run: `w5_qc.py --pool /tmp/w5all.tsv --sealed <probe folder> --rules --verdicts scripts/experiments/class_bank/w5-qc-verdicts.tsv`
+Run: `w5_qc.py --pool /tmp/w5all.tsv --sealed <probe folder> --rules --verdicts docs/archive/w5-class-bank/w5-qc-verdicts.tsv`
 (w5all.tsv = w5-pool-G1, -OWNERAI, -G2, -G3 in that order; the refs `w5all.tsv:<line>` count lines of that file). Coordinator's decision
 for the owner's budget: window 5 trains on ACCEPT rows only; REVIEW rows wait; REFUSE rows are dropped.
 
@@ -350,7 +350,7 @@ All 479 money-direction rows: OK (no gave/got flip found).
 
 Not read: 35 cells (en 10, ur 2, hi 8, bn 6, fa 3, sd 3, id 3) drew no row in the 5 % sample; they stay OPEN and their ACCEPT rows are in.
 
-**additions-w5.tsv** (`scripts/experiments/class_bank/additions-w5.tsv`): 10,889 rows = `pool-accepted.tsv` after verdicts (checked
+**additions-w5.tsv** (`docs/archive/w5-class-bank/additions-w5.tsv`): 10,889 rows = `pool-accepted.tsv` after verdicts (checked
 equal), format `lang<TAB>label<TAB>sentence<TAB>synthetic<TAB>W5;g=..;reg=..;form=..[;hn=..][;label=rule]`, names and goods kept as
 {NAME} / {ITEM} (the cycle's rule, as in additions-w2). `label=rule` only on the 5,303 rows the rules-only reader read on FIRM ground as
 their own label (section 7.1, needs no approval); the other 5,586 rows carry no label= yet: they get `label=owner` only after the owner's

@@ -2,10 +2,10 @@
 """QC of the W5 pool (docs/w5-scale-up-spec-16dec2026.md, section 6): the automatic checks on every generated row, the cell counts
 against the targets, the leak gate, the rules-only disagreement report and the sample to read.
 
-    python3 -I scripts/experiments/class_bank/w5_qc.py --pool F [--pool F ...] --out build/w5qc [--sealed DIR] [--reserve DIR]
+    python3 -I docs/archive/w5-class-bank/w5_qc.py --pool F [--pool F ...] --out build/w5qc [--sealed DIR] [--reserve DIR]
                     [--no-leak] [--rules | --rules-read FILE] [--verdicts FILE]
-    python3 -I scripts/experiments/class_bank/w5_qc.py --write-targets      # (re)write w5-targets.tsv from TARGET RULE below
-    python3 -I scripts/experiments/class_bank/w5_qc.py --check-targets      # w5-targets.tsv equals the rule (exit 1 if not)
+    python3 -I docs/archive/w5-class-bank/w5_qc.py --write-targets      # (re)write w5-targets.tsv from TARGET RULE below
+    python3 -I docs/archive/w5-class-bank/w5_qc.py --check-targets      # w5-targets.tsv equals the rule (exit 1 if not)
 
 THE ROW (the cycle's additions format, scripts/hudhud_cycle.py): lang<TAB>label<TAB>sentence<TAB>source<TAB>tags
   source  `synthetic` (every W5 row; the `label=` token is added at merge after the owner's yes, window plan O1)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests of w5_qc.py (the W5 pool QC). Every sentence here is invented for the test; none is a row of a measured set.
-Run: python3 -I scripts/experiments/class_bank/test_w5_qc.py"""
+Run: python3 -I docs/archive/w5-class-bank/test_w5_qc.py"""
 import importlib.util
 import tempfile
 import unittest

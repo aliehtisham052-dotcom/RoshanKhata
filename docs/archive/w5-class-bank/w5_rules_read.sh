@@ -11,13 +11,13 @@ CMP="$(j 'kotlin-compiler-embeddable-*.jar'):$(j 'kotlin-stdlib-[0-9]*.jar'):$(j
 MAIN=shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data
 H=scripts/shared_harness
 engine=$(ls "$MAIN"/Hudhud*.kt; grep -v '^\s*#' $H/deps.txt | grep -v '^\s*$')
-STAMP=$(cat $engine scripts/experiments/class_bank/W5RulesRead.kt | sha256sum | cut -c1-16)
+STAMP=$(cat $engine docs/archive/w5-class-bank/W5RulesRead.kt | sha256sum | cut -c1-16)
 if [ ! -f "$O/classes/.stamp-$STAMP" ]; then
   rm -rf "$O/classes"; mkdir -p "$O/gen" "$O/classes"
   python3 $H/gen_w.py "$O/gen/W.kt"
   unset JAVA_TOOL_OPTIONS
   java -Xmx3g -cp "$CMP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -cp "$RT" -d "$O/classes" \
-    $engine $H/stubs/*.kt "$O/gen/W.kt" scripts/experiments/class_bank/W5RulesRead.kt > "$O/clog.txt" 2>&1 \
+    $engine $H/stubs/*.kt "$O/gen/W.kt" docs/archive/w5-class-bank/W5RulesRead.kt > "$O/clog.txt" 2>&1 \
     || { grep -m5 error: "$O/clog.txt"; exit 3; }
   touch "$O/classes/.stamp-$STAMP"
 fi
