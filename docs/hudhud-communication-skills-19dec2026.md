@@ -170,6 +170,9 @@ section 6 of the master plan, measured on the 380-case exam once it exists and o
 - fragment inputs (S18): the intended question is among the 3 chips in >= 90% of at least 40 invented fragments;
 - manner lint: 0 hard failures (apology loops, blame, silent pick, fabricated hint), >= 95% of replies pass every soft rule;
 - 3-miss repair dialogue: ends in the manual route, never the same prompt twice;
+- act read right (S17, built 19 Dec 2026 as `HudhudAct.of`, a label beside the reading): the exam's `act` column is scored by calling
+  `HudhudAct.of(sentence, reading, HudhudReply.found(sentence, lang), correction)` on each case; target >= 95% over the 380 cases, each
+  act in at least 20 cases. The unit table (HudhudActTest) holds one row per act and the CAN / OPINION cues in all nine languages;
 - real-person check (owner and 3-5 shopkeepers): 10 scripted tasks, each finished without help, and "kya aap ko jawab samajh aaya?"
   >= 9 of 10 (small sample, so state it as 9/10 and not as a percentage).
 

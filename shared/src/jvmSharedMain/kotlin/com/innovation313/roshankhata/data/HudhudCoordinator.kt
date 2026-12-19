@@ -86,7 +86,9 @@ object HudhudCoordinator {
         W.hudhud_tally_no_category, W.hudhud_tally_no_company,
         // An entry of goods with no price said (BC-816, 8 Dec 2026): the form asks for the amount; the entry is still a draft.
         // A price of each one said and no total (BC-825): the same draft, its own words.
-        W.hudhud_entry_no_amount, W.hudhud_entry_rate_said
+        W.hudhud_entry_no_amount, W.hudhud_entry_rate_said,
+        // S15 (19 Dec 2026): "Ye nahi?", the chip under a guess, never a card's answer.
+        W.hudhud_chip_not_this
     )
 
     /**

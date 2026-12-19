@@ -367,7 +367,9 @@ class HudhudRolesTableTest {
 
     /** The answer functions that return a card and ask no gate, by file: each is a dispatcher or tells nothing private. */
     private val UNGATED: Map<String, Set<String>> = mapOf(
-        "AnswerBook.kt" to setOf("intro", "answer", "unknown", "speech"),
+        // offerFor, zeroState and turnChips (communication batch, 19 Dec 2026) READ a card already made (an offer after it, whether it is a
+        // true zero, the chips under it); they make none, and the chips they return pass AnswerBook.allowed (BC-1522).
+        "AnswerBook.kt" to setOf("intro", "answer", "unknown", "speech", "offerFor", "zeroState", "turnChips"),
         // needName left the list with D46 (BC-815): its rows' amounts ask reports() (aCardThatListsSeveralPeople...).
         // remove left it with BC-821 (8 Dec 2026): the how-to of a delete only to who may delete (AnswerGate.editBook()).
         "AnswerFacts.kt" to setOf("clock", "status", "automations", "needGoods", "paper"),
