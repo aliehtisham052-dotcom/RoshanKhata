@@ -4761,7 +4761,7 @@ The owner (25 Nov 03:44 and the night after): no phase kept for 2027; helpers in
 timing moved, its limits did not; D22 (OpenStax replaced as a source) and D23 (Zakat kept: the page, rulings to a qualified
 Hanafi scholar) recorded.
 
-- **Marhala 5, the model decision** (`docs/hudhud-learners-26nov2026.md`, `scripts/hudhud_learners.sh`): logistic regression
+- **Marhala 5, the model decision** (`docs/hudhud-learners-26nov2026.md`, `scripts/archive/finished-experiments/hudhud_learners.sh`): logistic regression
   and a linear SVM measured beside the perceptron ensemble; **the ensemble stays** (LR's gain on the owner's lists is inside
   noise and it reads two rows on the opposite money side; the SVM is worse). LR's better calibration is written down for a
   later round, with what shipping it would need.

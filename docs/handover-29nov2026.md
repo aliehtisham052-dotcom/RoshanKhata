@@ -41,7 +41,7 @@ English; never name the app or Hudhud to outside AI services.
 | 1 | Money first: a side/amount/person that is not certain is asked ("lene hain ya dene?"); "nahi diye", "dunga" are no entry | `HudhudMoneyFirstTest`, BC-318..325, 336 | M1 PARTIAL |
 | 2 | Check-log triage tools (names masked, outside the repo), on-device speed test | `scripts/hudhud_checklog.py`, `docs/hudhud-field-test-guide.md` | M2 PARTIAL |
 | 3 | Calibration (report only), offline gate, near-duplicate scan, model card template | `docs/hudhud-calibration-25nov2026.md`, `scripts/check_hudhud_offline.py` | M3 PARTIAL |
-| 5 | The model decision: logistic regression and a linear SVM measured against the perceptron ensemble; **ensemble stays** | `docs/hudhud-learners-26nov2026.md`, `scripts/hudhud_learners.sh` | M5 DONE |
+| 5 | The model decision: logistic regression and a linear SVM measured against the perceptron ensemble; **ensemble stays** | `docs/hudhud-learners-26nov2026.md`, `scripts/archive/finished-experiments/hudhud_learners.sh` | M5 DONE |
 | 6 | Label map (65 labels in the bank, 67 in the code: `check_label_map.py`), Coordinator outcomes (ACCEPT, CLARIFY, SAFE_GUESS, REFUSE, DRAFT, NO_DATA), certainty per part, "no record" is never "Rs 0" | `HudhudCoordinator`, `HudhudCertainty`, `docs/hudhud-label-map.tsv` | M6 DONE |
 | 7 | The talk as one state on both platforms: "no, the other Ali", follow-ups, yes/no/cancel | `HudhudDialogue`, BC-381..388 | M7 DONE |
 | 8 (prep) | The training cycle as one reviewed command; its self-test is in Strings CI | `scripts/hudhud_cycle.sh`, `docs/hudhud-training-cycle.md` | M8 PARTIAL |

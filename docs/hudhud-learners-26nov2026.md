@@ -15,11 +15,11 @@ person, wrong product) and a file near 434,933 bytes. Else the perceptron stays.
 
 | Piece | File | What it does |
 |---|---|---|
-| Runner | `scripts/shared_harness/HudhudLearners.kt` | Builds every sentence's feature vector exactly as `HudhudSense.trainEnsemble` does (checked at start: the same 14,235 features, df and 65 meanings), learns each learner per fold, writes its weights into the app's own `HudhudSense.Model` (the same sixteen-bit file, no bias term) and reads with `HudhudSense.rank`, so every certainty is the one `decide` would compare. End to end, the whole-bank model is put in `sense.bin`'s place in memory (`HudhudSense.use`) and `HudhudBaseline.pass` reads every labelled set through `Hudhud.understand`; `decide` is not patched or touched. |
-| Wrapper | `scripts/hudhud_learners.sh` | The calibration's family folds (`scripts/hudhud_calib_folds.py`, reused unchanged: 5 folds, 1,486 paraphrase families, 2,671-2,678 lines each), one compile behind `/tmp/harness.lock`, the run; heap 2.5 GB (`LEARNERS_HEAP`). Writes only `build/hudhud-learners` (git-ignored). |
+| Runner | `scripts/archive/finished-experiments/HudhudLearners.kt` | Builds every sentence's feature vector exactly as `HudhudSense.trainEnsemble` does (checked at start: the same 14,235 features, df and 65 meanings), learns each learner per fold, writes its weights into the app's own `HudhudSense.Model` (the same sixteen-bit file, no bias term) and reads with `HudhudSense.rank`, so every certainty is the one `decide` would compare. End to end, the whole-bank model is put in `sense.bin`'s place in memory (`HudhudSense.use`) and `HudhudBaseline.pass` reads every labelled set through `Hudhud.understand`; `decide` is not patched or touched. |
+| Wrapper | `scripts/archive/finished-experiments/hudhud_learners.sh` | The calibration's family folds (`scripts/hudhud_calib_folds.py`, reused unchanged: 5 folds, 1,486 paraphrase families, 2,671-2,678 lines each), one compile behind `/tmp/harness.lock`, the run; heap 2.5 GB (`LEARNERS_HEAP`). Writes only `build/hudhud-learners` (git-ignored). |
 
 ```
-scripts/hudhud_learners.sh --seeds 313,1000,2000 --lr-lambdas 3e-8,1e-7,3e-7 --svm-lambdas 3e-6,1e-5,3e-5 \
+scripts/archive/finished-experiments/hudhud_learners.sh --seeds 313,1000,2000 --lr-lambdas 3e-8,1e-7,3e-7 --svm-lambdas 3e-6,1e-5,3e-5 \
   --lr-epochs 40 --svm-epochs 40 --lr-eta 4 > learners.md        # ~12 min wall on 2 cores
 ```
 
@@ -163,4 +163,4 @@ Not proposed now; written so the work is not done twice (lesson 128).
 
 ## Files
 
-New: `scripts/shared_harness/HudhudLearners.kt`, `scripts/hudhud_learners.sh`, this file. Nothing else changed.
+New: `scripts/archive/finished-experiments/HudhudLearners.kt`, `scripts/archive/finished-experiments/hudhud_learners.sh`, this file. Nothing else changed.

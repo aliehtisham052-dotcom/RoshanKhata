@@ -1,14 +1,14 @@
 # Seed instability of the money side (plan #28) - 14 Dec 2026
 
-Measure and report only: no engine change. Tool: `scripts/experiments/hudhud_seed_side.sh` (+ `HudhudSeedSide.kt`), compiled the way
+Measure and report only: no engine change. Tool: `scripts/archive/finished-experiments/hudhud_seed_side.sh` (+ `HudhudSeedSide.kt`, same folder), compiled the way
 `scripts/hudhud_baseline.sh` does. Reads the five measured sets of the repo (heldout, owner_set, owner_1000, review_d, review_o: 717 rows with a gold
 money side) with the baseline's own books and its own WRONG-side rule (the baseline's `score` copied: the opposite of a gold side is carried; a Guessed card
 counts, as in the baseline). Commands used:
 
-    scripts/experiments/hudhud_seed_side.sh                     # single seeds 313..318 (the baseline's table plus 313)
-    scripts/experiments/hudhud_seed_side.sh 319 ... 327         # the other nine members of the shipped ensemble
-    scripts/experiments/hudhud_seed_side.sh --ens=1000:15 --ens=2000:15 --ens=3000:15 --ens=4000:15 --ens=1000:5 --ens=313:5
-    scripts/experiments/hudhud_seed_side.sh --why owner_1000 309 316 to_give to_get   # features that tip one label over another
+    scripts/archive/finished-experiments/hudhud_seed_side.sh                     # single seeds 313..318 (the baseline's table plus 313)
+    scripts/archive/finished-experiments/hudhud_seed_side.sh 319 ... 327         # the other nine members of the shipped ensemble
+    scripts/archive/finished-experiments/hudhud_seed_side.sh --ens=1000:15 --ens=2000:15 --ens=3000:15 --ens=4000:15 --ens=1000:5 --ens=313:5
+    scripts/archive/finished-experiments/hudhud_seed_side.sh --why owner_1000 309 316 to_give to_get   # features that tip one label over another
 
 ## 1. The rows (all 15 single seeds 313..327, and the shipped ensemble)
 

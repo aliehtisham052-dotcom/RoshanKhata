@@ -1,7 +1,7 @@
 # Hudhud sense: a stable training recipe (plan H1, 25 Nov 2026)
 
 Measured, not shipped. `sense.bin`, `bank.tsv` and `heldout.tsv` are unchanged. Importance 9.
-All figures are counts of rows (lesson 144), measured in memory with `scripts/hudhud_recipe.sh`.
+All figures are counts of rows (lesson 144), measured in memory with `scripts/archive/finished-experiments/hudhud_recipe.sh`.
 Runs A/B were taken on an earlier tree snapshot than C/D/E; the other helper's edits to `Hudhud.kt`
 moved the SHIPPED sense's owner_1000 from 807 to 804/805 during the day (not caused by this work).
 Shipped sense at the time of E: held-out 1059 strict / 1076 lenient, owner short 157, owner_1000 805,
@@ -99,7 +99,7 @@ quantisation steps) is the way back to about 400 KB; it was not measured.
 
 ```
 python3 scripts/gen_hudhud_bank.py --recipe 2 --out-dir /tmp/bank2
-scripts/hudhud_recipe.sh --bank2 /tmp/bank2/bank.tsv --k 15 --only 1x1,1x5,2x1,2x5,2x15
+scripts/archive/finished-experiments/hudhud_recipe.sh --bank2 /tmp/bank2/bank.tsv --k 15 --only 1x1,1x5,2x1,2x5,2x15
 python3 -I scripts/test_gen_hudhud_bank.py
 scripts/shared_harness/run.sh   # the verdict is the line in build/shared-harness/tout.txt
 ```

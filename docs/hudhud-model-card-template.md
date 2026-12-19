@@ -36,7 +36,7 @@ Release cards are written outside docs/ (e.g. the release notes); this file stay
 - Learner: averaged perceptron, {{epochs}} passes, features: words, Mind concepts, word pairs, sound skeletons, three-letter pieces (weights concept {{w_concept}}, word {{w_word}}, pair {{w_pair}}, sound {{w_sound}}, piece {{w_piece}}); features seen in fewer than {{min_df}} sentences dropped; softmax temperature {{temperature}}.
 - Ensemble: {{seed_count}} shuffles, seeds {{seeds}}, weights averaged before 16-bit quantisation; weights under {{prune}} steps pruned (`HudhudSense.trainShipped`).
 - Reproduce: `python3 scripts/gen_hudhud_bank.py --check`, then HudhudModelTest re-learns `sense.bin` byte for byte (CI).
-- Seeds noise (lesson 163): [[MEASURED: two other ensembles' figures (e.g. seeds 1000.. and 2000..), scripts/hudhud_recipe.sh]].
+- Seeds noise (lesson 163): [[MEASURED: two other ensembles' figures (e.g. seeds 1000.. and 2000..), scripts/archive/finished-experiments/hudhud_recipe.sh]].
 
 ## Gates (`Hudhud.decide`, as the code says them)
 
