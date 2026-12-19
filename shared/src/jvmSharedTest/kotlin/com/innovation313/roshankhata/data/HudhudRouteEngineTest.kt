@@ -165,4 +165,16 @@ class HudhudRouteEngineTest {
         // A sum still to get from him is no entry at all.
         Triple("sd", "سلطان کان 1500 وٺڻا آهن", { a -> a !is Ask.Entry && a !is Ask.DidYouMean })
     ))
+
+    // ------------------------------------------------------------------------------------------------ BC-1541, BC-1542 (rules alone)
+
+    @Test fun `BC-1541 what he can do in Farsi and Sindhi, a Sindhi sum of the purchase bills, the app's privacy`() = holds(listOf(
+        Triple("fa", "چه کمکی ازت برمیاد داداش", { a -> a == Ask.Abilities }),
+        Triple("sd", "مون کي ڇا ڇا ٻڌائي سگهو ٿا سائين", { a -> a == Ask.Abilities }),
+        Triple("sd", "ڪالهه خريداري جا بل ڪيتري رقم جا هئا", { a -> a is Ask.Count && a.thing == Hudhud.Thing.BILLS }),
+        Triple("ur", "پرائیویسی کے بارے میں بتائیں", { a -> a == Ask.About(Hudhud.AboutTopic.PRIVACY) }),
+        Triple("ur-Latn", "is app ki privacy kaisi hai", { a -> a == Ask.About(Hudhud.AboutTopic.PRIVACY) }),
+        // Control: a lock asked beside privacy keeps the lock's page.
+        Triple("ur-Latn", "privacy ke liye app lock kaise lagaun", { a -> a == Ask.Help("faq_lock") })
+    ))
 }

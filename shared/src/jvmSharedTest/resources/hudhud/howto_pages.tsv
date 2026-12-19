@@ -1,0 +1,33 @@
+# BC-1542 (19 Dec 2026): the gold PAGE of the how-to rows. The sets measure a how-to by its label (help_howto) or by "Help" alone, so a
+# wrong page passed every floor. A row here is right only when the reading opens one of the pages named (HudhudShown's spelling,
+# a reading that starts with one of them; | between). Rows are named by their set's own line (heldout) or id (owner sets): the owner's
+# sentences are never copied here. Read by HudhudHowToGoldTest. Pages: shared/src/jvmSharedTest/resources/hudhud/pages.tsv.
+# set<TAB>row<TAB>right pages
+heldout	123	Help:screen_products
+heldout	124	Help:faq_lock
+heldout	253	Help:screen_bills
+heldout	254	Help:faq_language
+heldout	383	Help:screen_bills
+heldout	384	Help:faq_language
+heldout	513	Help:screen_bills
+heldout	514	Help:faq_language
+heldout	643	Help:screen_products
+heldout	644	Help:faq_lock
+heldout	773	Help:screen_products
+heldout	774	Help:screen_khata
+heldout	903	Help:screen_products
+heldout	904	Help:screen_khata
+heldout	1033	Help:screen_products
+heldout	1034	Help:screen_khata
+heldout	1163	Help:screen_products
+heldout	1164	Help:faq_lock
+owner_1000	K0436	Help:screen_khata|Entry|Parties|Person
+owner_1000	K0663	Help:screen_sales_report|Help:screen_insights
+owner_1000	K0727	Help:screen_profile|Shop:NAME|Shop
+owner_1000	K0733	Help:screen_greeting
+owner_1000	K0761	Help:screen_khata
+owner_1000	K0762	Help:screen_products
+owner_1000	K0764	Help:screen_khata
+owner_1000	K0767	Help:screen_khata
+owner_1000	K0768	Help:screen_khata|Help:screen_sales_report|Parties|Status:BOOK
+owner_set	L096	Help:screen_profile|Shop
