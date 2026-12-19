@@ -409,12 +409,12 @@ class Window2Owner(Fixture):
 
     def test_the_old_minus_12_is_replaced_for_the_owner_lists_under_w2(self):
         figs = CycleVerdict().figs({"owner_set": 195})              # a gain, so the gain rule is met under every ensemble
-        figs[("candidate", "1000", "owner_1000")] = 816 - 13        # past the old -12: only under 1000 (the floor reads 313)
+        figs[("candidate", "1000", "owner_1000")] = 820 - 13        # past the old -12: only under 1000 (the floor reads 313)
         self.assertFalse(C.decide(figs, {"changed": True}, True, True, review_rule="w1")[0])
         ship, reasons, _ = C.decide(figs, {"changed": True}, True, True, review_rule="w2", review_w2=[])
         self.assertTrue(ship, reasons)          # the rows files judge the owner lists under w2 (they said nothing), not the flat -12
         ship, reasons, _ = C.decide(figs, {"changed": True}, True, True, review_rule="w2",
-                                    review_w2=["owner_1000 under ensemble 1000: right 816 -> 803 (-13), more than the measured bound -1"])
+                                    review_w2=["owner_1000 under ensemble 1000: right 820 -> 807 (-13), more than the measured bound -1"])
         self.assertFalse(ship)
         self.assertTrue(any("owner_1000 under ensemble 1000" in r and r.startswith("window 2 review rule: ") for r in reasons), reasons)
         # the held-out strict -6 and every other rule are unchanged
@@ -782,7 +782,7 @@ class Noise(Fixture):
 
 class CycleVerdict(unittest.TestCase):
     """hudhud_cycle.decide with the review rule: w1 stays the default and unchanged; w2 replaces the -12 on the review sets."""
-    BASE = {"heldout strict": 1118, "heldout lenient": 1133, "owner_set": 160, "owner_1000": 816, "review_d": 1047, "review_o": 1074}
+    BASE = {"heldout strict": 1118, "heldout lenient": 1133, "owner_set": 164, "owner_1000": 820, "review_d": 1047, "review_o": 1074}
 
     def figs(self, cand):
         fig = {}
@@ -794,30 +794,30 @@ class CycleVerdict(unittest.TestCase):
         return fig
 
     def test_w1_is_the_default_and_keeps_the_old_minus_12(self):
-        fig = self.figs({"owner_1000": 830, "review_d": 1040})
+        fig = self.figs({"owner_1000": 834, "review_d": 1040})
         self.assertTrue(C.decide(fig, {"changed": True}, True, True)[0])
         self.assertEqual(C.decide(fig, {"changed": True}, True, True), C.decide(fig, {"changed": True}, True, True, review_rule="w1"))
-        ship, reasons, _ = C.decide(self.figs({"owner_1000": 830, "review_d": 1030}), {"changed": True}, True, True)
+        ship, reasons, _ = C.decide(self.figs({"owner_1000": 834, "review_d": 1030}), {"changed": True}, True, True)
         self.assertFalse(ship)
         self.assertTrue(any("loss past the noise" in r and "review_d" in r for r in reasons), reasons)
 
     def test_w2_judges_the_review_sets_by_the_gold_reasons_only(self):
-        fig = self.figs({"owner_1000": 830, "review_d": 1030})
+        fig = self.figs({"owner_1000": 834, "review_d": 1030})
         ship, reasons, _ = C.decide(fig, {"changed": True}, True, True, review_rule="w2", review_w2=[])
         self.assertTrue(ship, reasons)      # -17 on the cycle's figure is the gold rule's to judge (it said nothing)
-        ship, reasons, _ = C.decide(self.figs({"owner_1000": 830}), {"changed": True}, True, True, review_rule="w2",
+        ship, reasons, _ = C.decide(self.figs({"owner_1000": 834}), {"changed": True}, True, True, review_rule="w2",
                                     review_w2=["review_d.tsv:4 under ensemble 313: a lost row is now a money reading"])
         self.assertFalse(ship)
         self.assertTrue(any(r.startswith("window 2 review rule: review_d.tsv:4") for r in reasons), reasons)
 
     def test_w2_keeps_every_other_rule(self):
-        ship, reasons, _ = C.decide(self.figs({"owner_1000": 830, "owner_set": 140}), {"changed": True}, True, True,
+        ship, reasons, _ = C.decide(self.figs({"owner_1000": 834, "owner_set": 140}), {"changed": True}, True, True,
                                     review_rule="w2", review_w2=[])
         self.assertFalse(ship)
         self.assertTrue(any("owner_set" in r for r in reasons), reasons)
 
     def test_w2_without_rows_never_ships(self):
-        ship, reasons, _ = C.decide(self.figs({"owner_1000": 830}), {"changed": True}, True, True, review_rule="w2", review_w2=None)
+        ship, reasons, _ = C.decide(self.figs({"owner_1000": 834}), {"changed": True}, True, True, review_rule="w2", review_w2=None)
         self.assertFalse(ship)
         self.assertTrue(any("not judged" in r for r in reasons), reasons)
 
