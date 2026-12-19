@@ -7296,6 +7296,7 @@ object Hudhud {
         // The drawer asked beside a sales or owed word (10 Dec 2026, BC-906, the P10 plan's K1): "sale ke mutabiq galle mein kitni raqam
         // honi chahiye", "गले में कितनी रकम होनी चाहिए", "mere paas kitna cash baqi hai" were the day's sales or the shop's to-get. Nobody
         // named, a drawer word (or cash with "in hand"/"left"), and not the till's past of the day ("aaj gala kitna hua" stays the sales).
+        if (named.isEmpty() && product.isEmpty()) dayShapes(joined, mind, window)?.let { return it }
         if (named.isEmpty() && product.isEmpty() && drawerAsked(joined, window)) return Ask.Drawer
         if (figure != null) return figureOver(figure, window)
         if (willPay && (has(joined, WHEN) || has(joined, WHO))) return Ask.WhenPays(emptyList())
@@ -10593,7 +10594,28 @@ object Hudhud {
      */
     private fun ordinaryWord(word: Form): Boolean =
         word.norm !in CALLS_AS_NAMES && (HudhudSense.knowsWord(word.norm) || HudhudWhyAsk.isWhyWord(word.norm) ||
-            (word.script == Script.INDIC && word.norm in INDIC_PLAIN_WORDS))
+            word.norm in RULES_PLAIN_WORDS || (word.script == Script.INDIC && word.norm in INDIC_PLAIN_WORDS))
+
+    /**
+     * BC-1349 group E3 (19 Dec 2026): common words of the languages that the RULES know as plain words without the sense. The plain-word
+     * guard read only the sense's own vocabulary ([HudhudSense.knowsWord]), so with no sense (or a retrain that drops a word) a short word
+     * named somebody or something by sound: "par" Paracetamol, "kam" Kamran Traders, Indonesian "kan" Naeem Khan, Farsi "عالی" Ali, Bengali
+     * "এলো" (came) Ali, "উড়ে" (fly) Urea. Every word here is one the shipped sense already knows, so its readings do not move; a name
+     * written in full still matches ([shortOrdinaryPrefix] keeps a word the book holds whole).
+     */
+    private val RULES_PLAIN_WORDS: Set<String> by lazy {
+        listOf(
+            // Roman Urdu
+            "par", "kam", "kal", "ko", "se", "ka", "ki", "ke", "hai", "kis", "kya", "kab", "tak", "aur", "ya", "na", "bhi", "sab", "kar",
+            "ab", "aaj", "din", "maal", "galla", "lagao", "laga", "nikla", "kahan",
+            // Indonesian particles and little words
+            "kan", "sih", "dong", "nih", "dan", "di", "ini", "itu", "ada", "mau", "bisa", "saja", "apa", "kita", "lagi", "sama", "nya",
+            // Farsi talk words
+            "عالی", "خیلی",
+            // Bengali
+            "উড়ে", "একটু", "এলো", "আর", "কত", "মাল", "ফেরত", "আজ"
+        ).map { norm(it) }.toSet()
+    }
 
     /**
      * A plain Hindi word ([INDIC_PLAIN_WORDS]) that is also exactly one book name, said with "को" or "ने" after it (10 Dec 2026, BC-903,
@@ -10977,7 +10999,43 @@ object Hudhud {
     private val TOOK_PLACE by lazy { listOf("hua", "hui", "hoa", "ہوا", "ہوئی", "हुआ", "हुई") }
 
     /** Money in and out said together: the cashbook ("امروز ورودی و خروجی نقد چقدر بود"). */
-    private val IN_AND_OUT by lazy { listOf("ورودی و خروجی", "ورودی خروجی", "in and out", "in out", "in aur out", "aamad o raft", "آمد و رفت", "اندر ۽ ٻاهر") }
+    private val IN_AND_OUT by lazy { listOf("ورودی و خروجی", "ورودی خروجی", "in and out", "in out", "in aur out", "aamad o raft", "آمد و رفت", "اندر ۽ ٻاهر",
+        // BC-1349 E6: Bengali "came and went" of the cash.
+        "এলো আর গেল", "এল আর গেল", "এলো আর গেলো", "আসলো আর গেলো", "এসেছে আর গেছে") }
+
+    /**
+     * BC-1349 groups E7, E6 and E5 (19 Dec 2026): shapes of the day the rules read as another money figure, nobody and no product named.
+     * What is left to do ("kya kya karna baqi hai") is the day's summary, not the to-get by "baqi"; cash in and out together ("ورودی و
+     * خروجی نقد", "ক্যাশে কত এলো আর গেল") the cashbook, not the drawer; "how much did we collect today" the money that came, not the
+     * to-get by "collect"; a count of the counter's tickets over a span the tickets, not the sales; whether anything sold today, "…or not"
+     * ("আজ কিছু বিক্রি হলো কি না") what happened, not the sales figure.
+     */
+    private fun dayShapes(joined: String, m: HudhudMind.Read, window: VoiceQuestion.Window?): Ask? {
+        if (joined.split(' ').any { w -> w.any { it.isDigit() } }) return null
+        return when {
+            has(joined, WORK_LEFT) -> Ask.Today
+            has(joined, IN_AND_OUT) && (window != null || m.any(HudhudMind.C.MONEY, HudhudMind.C.CASHBOOK) || has(joined, CASH_SAID)) ->
+                Ask.Cashbook(window ?: VoiceQuestion.Window.TODAY)
+            window != null && has(joined, COLLECTED_PAST) -> Ask.Collected(window)
+            window != null && (m.has(HudhudMind.C.TICKET) || has(joined, TICKET_WORDS)) && (m.has(HudhudMind.C.HOW_MANY) || has(joined, TICKETS_PLURAL)) &&
+                !m.any(HudhudMind.C.MONEY, HudhudMind.C.PRICE, HudhudMind.C.COST) && !has(joined, AMOUNT_OF_TICKETS) -> Ask.Count(Thing.TICKETS, window)
+            window != null && has(joined, OR_NOT) && has(joined, ANYTHING_SOLD) -> Ask.Activity(window)
+            else -> null
+        }
+    }
+    // Only with "kya" or "kaam": "kitne paise wasool karne baqi hain" is the to-get.
+    private val WORK_LEFT by lazy { listOf("kya kya karna baqi", "kya karna baqi", "kya kaam baqi", "kaam baqi hai", "kya kya karna baaki",
+        "kya karna baaki", "کیا کیا کرنا باقی", "کیا کرنا باقی", "کام باقی ہے", "क्या क्या करना बाकी", "क्या करना बाकी", "काम बाकी है",
+        "what is left to do", "what's left to do", "what do i still have to do") }
+    private val CASH_SAID by lazy { listOf("cash", "naqd", "نقد", "کیش", "ক্যাশ", "ক্যাশে", "নগদ", "नकद", "कैश", "tunai", "kas", "نقدي") }
+    private val COLLECTED_PAST by lazy { listOf("did we collect", "did i collect", "have we collected", "we collected", "i collected",
+        "collected today", "collected this", "collected yesterday", "collection hui", "wasooli hui", "wasooli kitni hui") }
+    private val TICKETS_PLURAL by lazy { listOf("tickets", "ٹکٹیں", "ٹکٹس", "टिकटें", "টিকিটগুলো", "কয়টা", "কটা", "কতগুলো") }
+    private val TICKET_WORDS by lazy { listOf("ticket", "tickets", "টিকিট", "টিকেট", "tiket") }
+    private val AMOUNT_OF_TICKETS by lazy { listOf("worth", "amount", "total", "rupay", "rupees", "raqam", "kitne ki", "kitne ka", "رقم", "रकम",
+        "টাকা", "মোট") }
+    // Bengali only: the review sets read "aaj kuch bika bhi hai ya nahi" (ur, ur-Latn, hi) as today's sales.
+    private val ANYTHING_SOLD by lazy { listOf("কিছু বিক্রি", "কিছু বিক্রি হলো") }
 
     /** "…or not" closing a yes/no about the day ("আজ কিছু বিক্রি হলো কি না"). */
     private val OR_NOT by lazy { listOf("কি না", "কিনা", "ya nahi", "ya nahin", "یا نہیں", "या नहीं", "or not", "atau tidak", "ya tidak", "أم لا", "يا لا", "یا نه") }
@@ -11892,7 +11950,10 @@ object Hudhud {
     /** Goods that came back to the shop (review O). */
     private val CAME_BACK by lazy { listOf("wapis aaya", "wapis aaye", "wapis aayi", "wapas aaya", "wapas aaye", "wapas aayi", "wapis aya", "واپس آیا",
         "واپس آئے", "واپس آئی", "वापस आया", "वापस आए", "वापस आई", "came back", "brought back",
-        "wapsiyan", "wapsian", "wapsiyaan") }
+        "wapsiyan", "wapsian", "wapsiyaan",
+        // BC-1349 E6 (19 Dec 2026): Bengali goods given back or come back ("মাল ফেরত দিয়েছে", "কত মাল ফেরত এলো"); money given back is a
+        // repayment, which the byFeature guard keeps by its money word.
+        "ফেরত দিয়েছে", "ফেরত এলো", "ফেরত এসেছে", "ফেরত দিল", "ফেরত আসলো") }
 
     private val NEW_PHONE by lazy { listOf("naya phone", "naye phone", "nayi phone", "naya mobile", "naye mobile", "new phone", "new mobile",
         "phone badla", "phone badal", "phone kho", "phone gum", "mobile kho", "phone change", "phone lost", "lost my phone", "restore",

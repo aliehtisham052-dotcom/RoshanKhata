@@ -13,8 +13,8 @@ class HudhudRouteEngineTest {
 
     private val shipped = requireNotNull(HudhudModelTest.shippedModel()) { "the shipped model is needed" }
 
-    private val book = listOf("Javed", "Sultan", "Kashif", "Owais", "جاوید", "سلطان", "কাশেম").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
-    private val goods = listOf("DAP", "Zinc", "Potash", "ڊي اي پي", "زنک", "پوتاش", "ডিএপি", "زنك").mapIndexed { i, n -> Hudhud.Name(100L + i, n) }
+    private val book = listOf("Javed", "Sultan", "Kashif", "Owais", "جاوید", "سلطان", "কাশেম", "Kamran Traders", "Naeem Khan", "Ali").mapIndexed { i, n -> Hudhud.Name(i + 1L, n) }
+    private val goods = listOf("DAP", "Zinc", "Potash", "ڊي اي پي", "زنک", "پوتاش", "ডিএপি", "زنك", "Paracetamol", "ইউরিয়া").mapIndexed { i, n -> Hudhud.Name(100L + i, n) }
 
     private fun unwrap(a: Ask): Ask = when (a) {
         is Ask.Guessed -> unwrap(a.ask)
@@ -73,5 +73,51 @@ class HudhudRouteEngineTest {
         Triple("ur-Latn", "mulazimon ki salary kab deni hai") { a -> a == Ask.Status(Hudhud.StatusOf.STAFF) },
         // Control: what the shop owes in all stays its payables.
         Triple("ur-Latn", "mujhe kitne paise dene hain") { a -> a == Ask.Figure(VoiceQuestion.Kind.TO_GIVE) }
+    ))
+
+    // ------------------------------------------------------------------------------------------------ E3 + E7: plain words, orders, worries
+
+    private fun page(key: String): (Ask) -> Boolean = { it == Ask.Help(key) }
+    private val noMoney: (Ask) -> Boolean = { it !is Ask.Parties && it !is Ask.Goods && it !is Ask.Figure && it !is Ask.Person }
+
+    @Test fun `E3 a short plain word names nobody and nothing by sound when the rules read alone`() = holds(listOf(
+        Triple("ur-Latn", "visiting card par dukan ka logo lagao", page("screen_card")),
+        Triple("ur-Latn", "invoice par apni muhar lagao", page("intro_documents")),
+        Triple("ur-Latn", "agle mahine paise kam padenge kya", page("screen_cashflow")),
+        Triple("ur-Latn", "kharif ki fasal ka udhaar kis kis par hai", page("screen_seasons")),
+        Triple("id", "kabar baik kan", noMoney),
+        Triple("bn", "স্ক্রিনে একটু উড়ে দেখাও", noMoney),
+        // Controls: a name or a product said in full is still that name or product.
+        Triple("ur-Latn", "Kamran Traders ka hisaab", { a -> a is Ask.Parties && a.ids == listOf(8L) }),
+        Triple("ur-Latn", "Paracetamol ka rate", goodsFacet(Hudhud.GoodsFacet.PRICE))
+    ))
+
+    @Test fun `E7 what is left to do is the day's summary, the to-get keeps its own words`() = holds(listOf(
+        Triple("ur-Latn", "aaj kya kya karna baqi hai bhai", { a -> a == Ask.Today }),
+        Triple("ur-Latn", "logon se kitne paise lene baqi hain", { a -> a == Ask.Figure(VoiceQuestion.Kind.TO_GET) })
+    ))
+
+    // ------------------------------------------------------------------------------------------------ E6: goods returned, cash in and out
+
+    @Test fun `E6 goods given back and cash in and out in Bengali and Farsi`() = holds(listOf(
+        Triple("bn", "কাল কোনো কাস্টমার মাল ফেরত দিয়েছে", { a -> a is Ask.Returns }),
+        Triple("bn", "এই সপ্তাহে কত মাল ফেরত এলো", { a -> a is Ask.Returns }),
+        Triple("bn", "আজ ক্যাশে কত টাকা এলো আর গেল", { a -> a is Ask.Cashbook }),
+        Triple("fa", "دیروز ورودی و خروجی نقد چقدر بود", { a -> a is Ask.Cashbook }),
+        // Control: money given back by a named man is his payment.
+        Triple("bn", "কাশেম 500 টাকা ফেরত দিয়েছে", { a -> a is Ask.Entry && !a.isGiven && a.amount == 500.0 && a.ids == listOf(7L) })
+    ))
+
+    // ------------------------------------------------------------------------------------------------ E5: a span's count, the money that came
+
+    @Test fun `E5 the counter's tickets over a span, what was collected, whether anything sold`() = holds(listOf(
+        Triple("en", "how many counter tickets this month", { a -> a is Ask.Count && a.thing == Hudhud.Thing.TICKETS }),
+        Triple("bn", "আজ কাউন্টারে টিকিট কয়টা হলো", { a -> a is Ask.Count && a.thing == Hudhud.Thing.TICKETS }),
+        Triple("en", "how much did we collect yesterday", { a -> a is Ask.Collected }),
+        Triple("bn", "গতকাল কিছু বিক্রি হলো কি না", { a -> a is Ask.Activity }),
+        // Controls: the day's sales and the to-get keep their figures.
+        Triple("ur-Latn", "aaj ki sale kitni hui", { a -> a == Ask.Figure(VoiceQuestion.Kind.SALES_TODAY) }),
+        Triple("ur-Latn", "aaj kuch bika bhi ya nahi", { a -> a == Ask.Figure(VoiceQuestion.Kind.SALES_TODAY) }),
+        Triple("en", "how much is still to collect from customers", { a -> a == Ask.Figure(VoiceQuestion.Kind.TO_GET) })
     ))
 }
