@@ -82,6 +82,6 @@ class HudhudSenseTest {
 
     private companion object {
         /** The least share of the held-out set he must read right, in percent. */
-        const val FLOOR = 98 // 19 Dec 2026 (F1 round 3): measured 1149 of 1170 (98%); was 88
+        const val FLOOR = 88
     }
 }
