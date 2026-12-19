@@ -489,7 +489,7 @@ object HudhudReply {
      * no question ([AnswerCard.ask] null), so no platform answers it again in the voice's language: what is said is the plan's
      * lead ([Speak.LEAD_ONLY]), made in the voice's own words.
      */
-    fun guideCard(text: (String) -> String, key: String = W.hudhud_reply_guide): AnswerCard =
+    fun guideCard(key: String = W.hudhud_reply_guide, text: (String) -> String): AnswerCard =
         AnswerCard(AnswerCard.Mood.CALM, lines = listOf(text(key)))
 
     // ------------------------------------------------------------------------------------------------ what the screens draw
@@ -505,7 +505,7 @@ object HudhudReply {
 
     /** What the screen draws for [card] under [frame] ([say]: the app's language). */
     fun shown(frame: Frame, card: AnswerCard, extras: Extras? = null, say: (String, String?) -> String): Shown {
-        if (frame.replaces) return Shown(guideCard({ say(it, null) }, frame.guide), null, null)
+        if (frame.replaces) return Shown(guideCard(frame.guide) { say(it, null) }, null, null)
         // The plan's lead, then what was understood (restate-first); the plan's tails, then the offer.
         val lead = listOfNotNull(frame.lead?.let { text(it, say) }, extras?.restate.takeIf { frame.understood != null })
         val tail = frame.tails.map { text(it, say) } + listOfNotNull(extras?.offer.takeIf { frame.offer != null })

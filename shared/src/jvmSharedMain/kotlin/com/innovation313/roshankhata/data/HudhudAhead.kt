@@ -49,9 +49,49 @@ object HudhudAhead {
             remind(ws) -> Kind.REMIND
             reorder(ws) -> Kind.REORDER
             month(ws) -> Kind.MONTH
-            else -> null
+            else -> otherLanguage(ws)
         }
     }
+
+    /**
+     * BC-1484 (19 Dec 2026): the three classes in Sindhi, Arabic, Farsi, Bengali and Indonesian — as whole short sentences only: the
+     * sentence, less a word for today or now and a closing politeness, must BE one of the class's phrases (no name, no figure, no other
+     * word can ride along). Not native-verified (D17): the phrases are the plain forms; a native list may add more.
+     */
+    private fun otherLanguage(ws: List<String>): Kind? {
+        val core = ws.filter { it !in OTHER_FILLERS }.joinToString(" ")
+        if (core.isEmpty()) return null
+        return OTHER_PHRASES.entries.firstOrNull { (_, phrases) -> core in phrases }?.key
+    }
+
+    private val OTHER_FILLERS: Set<String> by lazy { set(
+        "اڄ", "هاڻي", "مهرباني", "اليوم", "الآن", "من فضلك", "لو سمحت", "امروز", "الان", "لطفا", "لطفاً", "আজ", "এখন", "দয়া করে",
+        "sekarang", "tolong"
+    ) }
+
+    private val OTHER_PHRASES: Map<Kind, Set<String>> by lazy { mapOf(
+        Kind.REMIND to listOf(
+            "ڪنهن کان پئسا گهران", "ڪنهن کي ياد ڏياريان", "ڪنهن کي ياد ڏيارڻو آهي",
+            "ممن أطلب المال", "من أذكر", "من يجب أن أذكر", "لمن أرسل تذكير", "لمن أرسل تذكيرا",
+            "به چه کسی یادآوری کنم", "به چه کسی یادآوری بفرستم",
+            "কার কাছে টাকা চাইব", "কাকে মনে করিয়ে দেব", "কাকে রিমাইন্ডার পাঠাব",
+            "siapa yang harus saya tagih", "siapa yang perlu diingatkan", "siapa yang harus saya ingatkan"
+        ).map { VoiceQuestion.normalise(it) }.toSet(),
+        Kind.REORDER to listOf(
+            "ڇا گهرايان", "ڇا گهرائڻو آهي", "ڪهڙو مال گهرايان",
+            "ماذا أطلب", "ماذا يجب أن أطلب", "ما الذي يجب أن أطلبه",
+            "چه چیزی سفارش بدهم", "چه سفارش بدهم", "چه باید سفارش بدهم",
+            "কী অর্ডার করব", "কী আনাতে হবে", "কী অর্ডার দিতে হবে",
+            "apa yang harus saya pesan", "apa yang perlu dipesan", "barang apa yang harus dipesan"
+        ).map { VoiceQuestion.normalise(it) }.toSet(),
+        Kind.MONTH to listOf(
+            "هي مهينو ڪيئن رهيو", "گذريل مهينو ڪيئن رهيو",
+            "كيف كان هذا الشهر", "كيف كان الشهر الماضي",
+            "این ماه چطور بود", "ماه گذشته چطور بود", "ماه پیش چطور بود",
+            "এই মাস কেমন গেল", "গত মাস কেমন গেল",
+            "bagaimana bulan ini", "bagaimana bulan lalu"
+        ).map { VoiceQuestion.normalise(it) }.toSet()
+    ) }
 
     private fun namesSomething(a: Hudhud.Ask): Boolean = when (a) {
         is Hudhud.Ask.Guessed -> namesSomething(a.ask)
@@ -98,7 +138,12 @@ object HudhudAhead {
     }
 
     private fun lastMonth(said: String): Boolean =
-        VoiceQuestion.normalise(said).split(' ').any { it in LAST }
+        VoiceQuestion.normalise(said).split(' ').any { it in LAST } || VoiceQuestion.normalise(said).let { s -> OTHER_LAST.any { it in s } }
+
+    /** "Last month" in the other languages' month phrases (BC-1484). */
+    private val OTHER_LAST: List<String> by lazy {
+        listOf("گذريل مهينو", "الشهر الماضي", "ماه گذشته", "ماه پیش", "গত মাস", "bulan lalu").map { VoiceQuestion.normalise(it) }
+    }
 
     // ------------------------------------------------------------------------------------------------------------- the words
 

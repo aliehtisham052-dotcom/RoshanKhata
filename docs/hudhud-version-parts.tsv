@@ -112,3 +112,6 @@ parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Hudhud
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAhead.kt
 # AnswerAhead.kt (track E) words the cards of those kinds (whom to remind, what to order, how the month went) and the andaza line of a promise: the shared answer layer, guards.
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/AnswerAhead.kt
+# 19 Dec 2026 (communication batch, S17/S18, RV1 6.1-6.3): HudhudAct.kt labels the kind of turn (a figure asked, "can I", a request, an opinion...) beside the reading and HudhudTurn.kt plans one turn for both platforms (outcome with certainty, signals, frame, the app's context record): both shape how an answer is framed and never the reading (guards).
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAct.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudTurn.kt
