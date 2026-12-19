@@ -8858,7 +8858,8 @@ object Hudhud {
         if (script == Script.LATIN || !(ordinaryWord(Form(w)) || (script == Script.ARABIC && w in ARABIC_PLAIN_WORDS))) return false
         val fw = NameSearch.fold(w)
         val book = prepared(names)
-        return !(book.wordsIn(script).contains(w) || book.foldsIn(script).contains(fw))
+        // BC-1349 E3: a rules plain word ("عالی", great) meets a name only written as the book writes it, never by its fold ("علی").
+        return !(book.wordsIn(script).contains(w) || (w !in RULES_PLAIN_WORDS && book.foldsIn(script).contains(fw)))
     }
 
     /**
@@ -10536,7 +10537,9 @@ object Hudhud {
             "رجع", "رجعت", "يرجع", "ترجع", "ارجع", "رجعوا", "ارتد", "ارتدت", "يرتد", "مرتد", "مرتجع", "رد", "ردت", "دفع", "دفعت", "يدفع",
             "اخذ", "أخذ", "أخذت", "اعطى", "أعطى", "اعطيت", "أعطيت", "باع", "بعت", "اشترى", "شريت", "بقي", "باقي", "صار", "كان", "جاب",
             "راح", "وصل", "وصلت", "دخل", "طلع", "عطا", "خذ",
-            "چه", "چی", "چرا", "کجا", "کدام", "کدوم", "کی", "این", "آن", "اون", "هر", "همه", "چند", "چقدر", "یک", "یه", "هیچ")
+            "چه", "چی", "چرا", "کجا", "کدام", "کدوم", "کی", "این", "آن", "اون", "هر", "همه", "چند", "چقدر", "یک", "یه", "هیچ",
+            // BC-1349 E3 (19 Dec 2026): Farsi praise and "very" ("خیلی عالی هستی", you are great) met "Ali" by their letters.
+            "عالی", "خیلی")
             .map { norm(it) }.toSet()
     }
 

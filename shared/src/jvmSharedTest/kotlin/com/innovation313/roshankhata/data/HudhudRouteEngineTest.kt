@@ -87,6 +87,10 @@ class HudhudRouteEngineTest {
         Triple("ur-Latn", "kharif ki fasal ka udhaar kis kis par hai", page("screen_seasons")),
         Triple("id", "kabar baik kan", noMoney),
         Triple("bn", "স্ক্রিনে একটু উড়ে দেখাও", noMoney),
+        // Farsi praise met "Ali" (any script) by its letters, under the shipped sense too ("great, thanks" was Ali's balance).
+        Triple("fa", "خیلی عالی کار میکنی", noMoney),
+        Triple("fa", "عالی بود ممنون", noMoney),
+        Triple("fa", "علی چقدر بدهکاره", { a -> a is Ask.Parties && a.ids == listOf(10L) }),
         // Controls: a name or a product said in full is still that name or product.
         Triple("ur-Latn", "Kamran Traders ka hisaab", { a -> a is Ask.Parties && a.ids == listOf(8L) }),
         Triple("ur-Latn", "Paracetamol ka rate", goodsFacet(Hudhud.GoodsFacet.PRICE))
