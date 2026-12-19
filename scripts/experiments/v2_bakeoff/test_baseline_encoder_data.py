@@ -52,11 +52,13 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(p["E1"]["action"], "CLARIFY")
         self.assertNotIn("A2", p)                                                       # no dump row, no prediction (the scorer counts it missing)
 
-    def test_an_amount_that_is_not_written_digit_for_digit_is_left_out_not_invented(self):
+    def test_an_amount_the_sentence_says_in_words_is_kept_one_it_does_not_say_is_left_out(self):
         cs = [c for c in cases() if c["id"] == "A1"]
         cs[0]["text"] = "Zeeshan ne saat hazar teen sau diye"
-        p = B.convert(cs, [dump_row("A1", "Entry", "entry_got", "Entry", "IN", "7300", "1")], C.load_config())[0]
-        self.assertNotIn("amount", p["slots"])
+        kept = B.convert(cs, [dump_row("A1", "Entry", "entry_got", "Entry", "IN", "7300", "1")], C.load_config())[0]
+        self.assertIn("amount:7300", kept["slots"])                                     # BC-1453: the words say 7300, a value match
+        left_out = B.convert(cs, [dump_row("A1", "Entry", "entry_got", "Entry", "IN", "7000", "1")], C.load_config())[0]
+        self.assertNotIn("amount", left_out["slots"])                                   # 7000 is not what the sentence says
 
     def test_kotlin_dump_files_are_in_the_pack(self):
         here = Path(__file__).resolve().parent
