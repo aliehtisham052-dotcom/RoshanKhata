@@ -103,6 +103,7 @@ on:
       # Hudhud's sentence sets: one JSONL view and a quality gate (hudhud_sets.py --check, T27).
       - 'scripts/hudhud_sets.py'
       - 'scripts/hudhud_sets_overlap.tsv'
+      - 'scripts/hudhud_manner_baseline.tsv'
       - 'app/src/test/**'
       - 'app/src/androidTest/**'
       - 'desktop/src/test/**'
@@ -208,6 +209,7 @@ on:
       # Hudhud's sentence sets: one JSONL view and a quality gate (hudhud_sets.py --check, T27).
       - 'scripts/hudhud_sets.py'
       - 'scripts/hudhud_sets_overlap.tsv'
+      - 'scripts/hudhud_manner_baseline.tsv'
       - 'app/src/test/**'
       - 'app/src/androidTest/**'
       - 'desktop/src/test/**'
@@ -382,3 +384,8 @@ jobs:
       # The local Gradle-free harness (lesson 93) finds its files by list: a file moved or renamed fails here, not at the next run.
       - name: The shared harness's file lists are current
         run: bash scripts/shared_harness/run.sh --lists-only
+      # BC-1560 (19 Dec 2026, communication skills S1..S17): the manner of Hudhud's replies is measured by a deterministic linter on
+      # the golden replies and the reply strings. Ratchet mode only: it fails when a rule gets WORSE than
+      # scripts/hudhud_manner_baseline.tsv (today's state is the baseline, so it is never red on it), and its own tests run first.
+      - name: Hudhud reply manner does not get worse (ratchet) and the linter catches each planted fault
+        run: python3 -I scripts/test_hudhud_manner_lint.py && python3 -I scripts/hudhud_manner_lint.py --ratchet
