@@ -186,8 +186,8 @@ class AnswerFiguresLedgerTest : AnswerFigureBase() {
         assertEquals(3, reading.repaid); assertEquals(30, reading.typicalDays); assertEquals(9, reading.oldestOpenDays)
         assertEquals(500.0, reading.balance, 0.0001)
         val card = ask(dao, Hudhud.Ask.WhenPays(listOf(hamid)))
-        val expected = env().getString(W.radar_next_short, DateWords.format("d MMM", dayStart + 18 * day), DateWords.format("d MMM", dayStart + 34 * day))
-        assertEquals("the likely window, as the Radar chip says it", expected, card.lines.first())
+        val expected = env().getString(W.hudhud_andaza_pay, DateWords.format("d MMM", dayStart + 18 * day), DateWords.format("d MMM", dayStart + 34 * day))
+        assertEquals("the likely window, said as an estimate (BC-1483, Track E)", expected, card.lines.first())
     }
 
     // ------------------------------------------------------------------------------------------------ F126

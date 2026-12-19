@@ -1852,7 +1852,7 @@ object AnswerBook {
     /** A card that is a true zero of the book's state ([HudhudCoordinator.STATE_ZERO]): no figure, no rows, one of those lines. */
     internal fun zeroState(c: AnswerEnv, card: AnswerCard): Boolean {
         if (card.figure != null || card.rows.isNotEmpty() || card.lines.isEmpty()) return false
-        val zero = HudhudCoordinator.STATE_ZERO.mapNotNull { k -> runCatching { c.getString(k).trim() }.getOrNull() }.toSet()
+        val zero = HudhudCoordinator.STATE_ZERO.map { k -> c.getString(k).trim() }.toSet()
         return card.lines.any { it.trim() in zero }
     }
 
