@@ -1,0 +1,32 @@
+# Hudhud manner lint ratchet (scripts/hudhud_manner_lint.py --baseline): replies failing each rule today.
+# A ratchet only goes down: lower a number when a fix lands, never raise it to make a run pass.
+# rule	failing replies
+S1.1	53
+S1.2	0
+S2.1	0
+S3.1	108
+S3.2	19
+S3.3	10
+S3.4	3
+S4.1	24
+S4.2	0
+S15.1	4
+S5.1	9
+S5.2	0
+S6.1	6
+S6.2	2
+S6.3	2
+S14.1	0
+S14.2	0
+S8.1	0
+S8.2	1
+S8.3	0
+S11.1	0
+S11.2	0
+S11.3	43
+S11.4	4
+S12.1	2
+S16.1	0
+S16.2	0
+S16.3	0
+S17.1	0
