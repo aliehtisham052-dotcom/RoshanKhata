@@ -46,13 +46,13 @@ if [ "${1:-}" = "--self-test" ]; then
   python3 -I scripts/test_gen_hudhud_bank.py 2>&1 | tail -1 | sed 's/^/  gen_hudhud_bank tests: /'; [ "${PIPESTATUS[0]}" = 0 ] || rc=1
   python3 -I scripts/hudhud_cycle.py ledger-check || rc=1
   # the rest of the P0 tooling's tests (1 Dec 2026): every one of them runs here, so CI sees them (Strings workflow)
+  # (the P1 pilot's tests moved to scripts/archive/p1-pilot on 19 Dec 2026: master plan v2 stopped that training loop)
   for t in test_hudhud_claude_input_ledger test_hudhud_cycle_hardening test_hudhud_leak_hardening test_hudhud_review_fixes test_hudhud_prefilter \
-           test_hudhud_testa_eval test_hudhud_seed_report test_hudhud_version_parts test_hudhud_bank_relabel_check test_ci_junit_summary \
-           test_hudhud_predictions test_hudhud_frontdoor_stress test_hudhud_group_eval test_hudhud_train_pilot test_ci_isolated_python_packages test_shared_harness_lists \
+           test_hudhud_version_parts test_ci_junit_summary test_ci_isolated_python_packages test_shared_harness_lists \
            test_hudhud_g0 test_hudhud_freeze_check test_hudhud_review_gold; do
     python3 -I "scripts/$t.py" > "$logs/$t.out" 2>&1 || { echo "  $t FAILED"; tail -5 "$logs/$t.out" | sed 's/^/    /'; rc=1; }
   done
-  for t in hudhud_k2_generate hudhud_k2_noise hudhud_token_report; do
+  for t in hudhud_token_report; do   # kept: test_hudhud_cycle_hardening loads it (the sealed-set refusal)
     python3 -I "scripts/$t.py" --self-test > "$logs/$t.out" 2>&1 || { echo "  $t self-test FAILED"; tail -5 "$logs/$t.out" | sed 's/^/    /'; rc=1; }
   done
   for f in HudhudCycle.kt HudhudBaseline.kt; do [ -f "$H/$f" ] || { echo "MISSING: $H/$f"; rc=1; }; done
