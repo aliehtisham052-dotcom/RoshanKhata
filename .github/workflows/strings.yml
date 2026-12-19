@@ -88,6 +88,10 @@ on:
       - 'scripts/check_dao_gates.py'
       - 'scripts/check_repo_guards.py'
       - 'scripts/merge_bug_classes.py'
+      - 'scripts/merge_gate.sh'
+      - 'scripts/merge_gate_steps.py'
+      - 'scripts/test_merge_gate.py'
+      - 'scripts/test_check_bug_classes.py'
       - 'scripts/shared_harness/patch_gates.py'
       - 'scripts/check_main_thread.py'
       - 'scripts/test_check_main_thread.py'
@@ -193,6 +197,10 @@ on:
       - 'scripts/check_dao_gates.py'
       - 'scripts/check_repo_guards.py'
       - 'scripts/merge_bug_classes.py'
+      - 'scripts/merge_gate.sh'
+      - 'scripts/merge_gate_steps.py'
+      - 'scripts/test_merge_gate.py'
+      - 'scripts/test_check_bug_classes.py'
       - 'scripts/shared_harness/patch_gates.py'
       - 'scripts/check_main_thread.py'
       - 'scripts/test_check_main_thread.py'
@@ -300,7 +308,7 @@ jobs:
       # The owner's rule (16 Nov 2026): every bug class found is kept with its guard and the test that holds it, so the same kind
       # of mistake is caught next time. Names only, not a run (lesson 125); a class with NONE is the honest backlog, printed here.
       - name: The bug-class register names guards and tests that exist
-        run: python3 scripts/check_bug_classes.py
+        run: python3 scripts/check_bug_classes.py && python3 -I scripts/test_check_bug_classes.py
       # Lesson 80 (BC-077): five customers' numbers from the owner's photo once reached a public comment. Every Pakistani
       # mobile number in a tracked file is the invented family or listed as made up after a person read it.
       - name: No real phone number in the repository (only the invented family or listed made-up numbers)
@@ -327,6 +335,10 @@ jobs:
       # BC-1301: a late merge of an older branch must not reopen a closed bug class.
       - name: Bug-class merge keeps closed rows closed
         run: python3 scripts/merge_bug_classes.py --self-test
+      # BC-1455 (19 Dec 2026): the local merge gate (scripts/merge_gate.sh) runs every run: line of this file; its parser is
+      # proved on a sample workflow, and the register must end with a newline (check_bug_classes.py).
+      - name: The local merge gate reads this workflow right
+        run: python3 -I scripts/test_merge_gate.py
       # BC-1340: a new certainty comparison in Hudhud.decide must be read and counted before a calibration measures it.
       - name: Calibration gates match decide
         run: python3 -I scripts/shared_harness/patch_gates.py --check
