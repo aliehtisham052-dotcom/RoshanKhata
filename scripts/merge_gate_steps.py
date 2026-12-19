@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The local merge gate: every python/bash check CI's Strings job runs, plus two extras (BC-1455).
+"""The local merge gate: every python/bash check CI's Strings job runs, plus the extras below (BC-1455, D1 round 3).
 
 Twice a merge lost time because CI's Strings job runs about 40 checks (every `run:` line of .github/workflows/strings.yml)
 that the local merge gate did not. This reads strings.yml itself, so a check added there is run here with no second list to
@@ -10,6 +10,10 @@ the reason. Run it through scripts/merge_gate.sh (same arguments):
     scripts/merge_gate.sh --fast       # without `hudhud_cycle.sh --self-test` (the slow one)
     scripts/merge_gate.sh --list       # print the steps, run nothing
     scripts/merge_gate.sh --timeout 300
+    scripts/merge_gate.sh --help       # this text
+
+Time: --fast is about 2.5 minutes (measured 116 s before the extras below, about 140 s after), the full run adds the
+training-cycle self-test (about 4 minutes).
 
 One line per step: OK / FAIL / TIMEOUT / SKIPPED, seconds, the command. A failing step's last lines follow its line. Exit 0
 when no step failed, 1 when one did, 2 on a usage error or when the workflow yielded no runnable step (a parser that finds
@@ -17,12 +21,32 @@ nothing must not pass). Standard library only; no network; steps run one after a
 
 Extra steps (not in strings.yml, or in it under another spelling; a duplicate of a workflow command is not run twice):
   - python3 -I scripts/shared_harness/patch_gates.py --check
+  - the v2 exam builder's and the v2 bake-off's unit tests (strings.yml runs them too; kept here so removing them from the
+    workflow cannot drop them from the gate)
   - docs/bug-classes.tsv ends with a newline (an appended row once got glued to the last row; Track F, 19 Dec 2026).
+
+Steps read from OTHER workflows (OTHER_WORKFLOW_STEPS: only the named, plain python/bash steps, never a whole file, because
+those files also publish, sign and upload; a step that vanished from its workflow is a FAIL, not a silent skip):
+  - build.yml: the visibility check (no public signature names an internal type), a few seconds
+  - khata-web.yml: scripts/test_khata_web.sh (the customer page's PHP server and view.js; needs php and node, else SKIPPED)
+
+Run SEPARATELY (heavy, not in this gate; the lead runs them when the files they cover changed):
+  - the shared Kotlin harness and the type check: bash scripts/shared_harness/run.sh (about 2,100 tests; the gate only
+    checks its file lists)
+  - the training-cycle self-test (left out by --fast, run by the full gate)
+  - the review sweep no-flip diff of the five frozen sets: NOT in this repository (no script in scripts/ does it
+    deterministically in under 60 s), so it is a gap, see the register
+  - the relay tests (relays.yml, cloud-worker.yml: they start local servers), the APK checks (check_16kb.py, check_phone_pack.py
+    --bundle: need an APK or AAB)
+
+What a green gate does NOT cover is printed at the end of every run (Gradle desktopTest, app testDebugUnitTest and the
+golden answers, instrumented/emulator tests, real devices; and: read GitHub CI after every push, BC-1561).
 """
 import os
 import pathlib
 import re
 import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -34,7 +58,22 @@ REGISTER = ROOT / "docs/bug-classes.tsv"
 DEFAULT_TIMEOUT = 900
 RUNNABLE = {"python3", "python", "bash", "sh"}
 FAST_SKIPS = ("hudhud_cycle.sh --self-test",)
-EXTRA_COMMANDS = [("Calibration gates match decide (extra)", "python3 -I scripts/shared_harness/patch_gates.py --check")]
+EXTRA_COMMANDS = [
+    ("Calibration gates match decide (extra)", "python3 -I scripts/shared_harness/patch_gates.py --check"),
+    ("The v2 exam builder's tests (extra)", "python3 -I -m unittest discover -s scripts/experiments/v2_exam"),
+    ("The v2 bake-off's tests (extra)", "python3 -I -m unittest discover -s scripts/experiments/v2_bakeoff"),
+]
+# (workflow file, text a command of the wanted step contains, tools the step needs on PATH). Only these steps are taken from
+# these files; every other step of them (publish, sign, upload, Gradle, APK) is not a plain local check.
+OTHER_WORKFLOW_STEPS = [
+    (".github/workflows/build.yml", "scripts/check_visibility.py", ()),
+    (".github/workflows/khata-web.yml", "scripts/test_khata_web.sh", ("php", "node")),
+]
+NOT_COVERED = (
+    "NOT covered by this gate: Gradle desktopTest (shared + desktop), the app's testDebugUnitTest and the Hudhud golden "
+    "answers, instrumented / emulator tests, real devices.",
+    "After EVERY push read GitHub CI (Windows app, Android CI, On-device tests, Strings) before saying done (BC-1561).",
+)
 TAIL_LINES = 15
 
 RUN_KEY = re.compile(r"^(?P<indent>\s*)(?P<dash>-\s+)?run:\s*(?P<value>.*?)\s*$")
@@ -210,6 +249,47 @@ def norm(command):
     return " ".join(command.split())
 
 
+def plan_other_steps(texts, tool_present=shutil.which):
+    """([steps], [problems]) from the named steps of other workflows: {file: text}. A wanted step that is missing is a problem
+    (the gate must not quietly stop covering it); a tool that is not installed makes the step SKIPPED with the reason."""
+    steps, problems = [], []
+    for wf, needle, tools in OTHER_WORKFLOW_STEPS:
+        name = pathlib.PurePosixPath(wf).name
+        text = texts.get(wf)
+        if text is None:
+            problems.append(f"{wf} cannot be read")
+            continue
+        found = False
+        for blk in extract_run_blocks(text):
+            for logical in blk["lines"]:
+                if needle not in logical:
+                    continue
+                found = True
+                parts = [logical] if ("\n" in logical or "||" in logical or ";" in logical or "|" in logical) else split_and(logical)
+                for k, part in enumerate(parts):
+                    action, reason = classify(part, blk["uses_secrets"])
+                    missing = [t for t in tools if tool_present(t) is None]
+                    if action == "run" and missing:
+                        action, reason = "skip", f"{', '.join(missing)} not installed here (CI has it); install it to run this step"
+                    label = f"{name}: {blk['name']}" + (f" [{k + 1}/{len(parts)}]" if len(parts) > 1 else "")
+                    steps.append({"label": label, "command": part, "action": action, "reason": reason,
+                                  "after_skipped_install": False})
+        if not found:
+            problems.append(f"{wf} no longer has the step with `{needle}` that the gate takes from it (update OTHER_WORKFLOW_STEPS)")
+    return steps, problems
+
+
+def dedupe(steps, existing):
+    """The steps whose command is not already in `existing` (compared with spaces collapsed)."""
+    have = {norm(s["command"]) for s in existing}
+    out = []
+    for s in steps:
+        if norm(s["command"]) not in have:
+            have.add(norm(s["command"]))
+            out.append(s)
+    return out
+
+
 def add_extras(steps):
     have = {norm(s["command"]) for s in steps}
     out = list(steps)
@@ -258,6 +338,9 @@ def main(argv):
     args = list(argv)
     while args:
         a = args.pop(0)
+        if a in ("--help", "-h"):
+            print(__doc__)
+            return 0
         if a == "--fast":
             fast = True
         elif a == "--list":
@@ -265,14 +348,22 @@ def main(argv):
         elif a == "--timeout" and args and args[0].isdigit() and int(args[0]) > 0:
             timeout = int(args.pop(0))
         else:
-            print("usage: merge_gate.sh [--fast] [--list] [--timeout SECONDS]")
+            print("usage: merge_gate.sh [--fast] [--list] [--timeout SECONDS] [--help]")
             return 2
     try:
         text = WORKFLOW.read_text(encoding="utf-8")
     except OSError:
         print(f"{WORKFLOW} cannot be read")
         return 2
-    steps = add_extras(plan_steps(text, fast))
+    steps = plan_steps(text, fast)
+    texts = {}
+    for wf, _, _ in OTHER_WORKFLOW_STEPS:
+        try:
+            texts[wf] = (ROOT / wf).read_text(encoding="utf-8")
+        except OSError:
+            pass
+    other, problems = plan_other_steps(texts)
+    steps = add_extras(steps + dedupe(other, steps))
     runnable = [s for s in steps if s["action"] == "run"]
     if not runnable:
         print("the workflow gave no runnable step: the parser must have broken (refusing to pass)")
@@ -286,6 +377,8 @@ def main(argv):
         counts[status] += 1
         print(f"{status:<8} {secs:6.1f}s  {step['label']} :: {step['command'].splitlines()[0][:110]}{extra}", flush=True)
 
+    for problem in problems:
+        report("FAIL", 0.0, {"label": "gate coverage (extra)", "command": "other-workflow step lookup"}, "\n    | " + problem)
     for step in steps:
         if step["action"] == "skip":
             report("SKIPPED", 0.0, step, f"\n           reason: {step['reason']}")
@@ -314,6 +407,8 @@ def main(argv):
     bad = counts["FAIL"] + counts["TIMEOUT"]
     print(f"merge gate {'FAILED' if bad else 'OK'}: {counts['OK']} OK, {counts['FAIL']} FAIL, {counts['TIMEOUT']} TIMEOUT, "
           f"{counts['SKIPPED']} SKIPPED{', ' + str(counts['LISTED']) + ' LISTED (not run)' if counts['LISTED'] else ''}, {total:.0f} s")
+    for line in NOT_COVERED:
+        print(f"  reminder: {line}")
     return 1 if bad else 0
 
 

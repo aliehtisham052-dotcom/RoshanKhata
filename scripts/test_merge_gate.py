@@ -138,6 +138,92 @@ class ParserTest(unittest.TestCase):
         self.assertTrue(any(c.endswith("hudhud_cycle.sh --self-test") for c in runnable))
 
 
+class OtherWorkflowTest(unittest.TestCase):
+    """Steps taken from workflows other than strings.yml: only the named ones (D1 round 3, review pipeline 4c)."""
+
+    BUILD = """\
+jobs:
+  b:
+    steps:
+      - name: Visible
+        run: python3 -I scripts/check_visibility.py --self-test && python3 -I scripts/check_visibility.py
+      - name: Publish
+        run: python3 - <<'PY'
+          print("would publish")
+          PY
+      - name: Gradle
+        run: gradle testDebugUnitTest
+"""
+    WEB = """\
+jobs:
+  w:
+    steps:
+      - run: php --version
+      - run: bash scripts/test_khata_web.sh
+"""
+
+    def texts(self):
+        return {wf: (self.BUILD if "build" in wf else self.WEB) for wf, _, _ in mg.OTHER_WORKFLOW_STEPS}
+
+    def test_only_the_named_steps_are_taken(self):
+        steps, problems = mg.plan_other_steps(self.texts(), tool_present=lambda t: "/bin/" + t)
+        self.assertEqual(problems, [])
+        cmds = [s["command"] for s in steps]
+        self.assertEqual(cmds, ["python3 -I scripts/check_visibility.py --self-test", "python3 -I scripts/check_visibility.py",
+                                "bash scripts/test_khata_web.sh"])
+        self.assertTrue(all(s["action"] == "run" for s in steps))
+        self.assertTrue(all(":" in s["label"] for s in steps))  # named after its workflow file
+        self.assertNotIn("publish", " ".join(cmds))
+
+    def test_a_missing_tool_is_skipped_with_the_reason(self):
+        steps, _ = mg.plan_other_steps(self.texts(), tool_present=lambda t: None if t == "php" else "/bin/" + t)
+        web = [s for s in steps if "test_khata_web" in s["command"]][0]
+        self.assertEqual(web["action"], "skip")
+        self.assertIn("php", web["reason"])
+        self.assertEqual([s["action"] for s in steps if "visibility" in s["command"]], ["run", "run"])
+
+    def test_a_vanished_step_or_file_is_a_problem_not_a_silent_skip(self):
+        texts = self.texts()
+        texts[".github/workflows/khata-web.yml"] = "jobs:\n  w:\n    steps:\n      - run: php --version\n"
+        steps, problems = mg.plan_other_steps(texts, tool_present=lambda t: "/bin/" + t)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("khata-web.yml", problems[0])
+        del texts[".github/workflows/build.yml"]
+        self.assertEqual(len(mg.plan_other_steps(texts)[1]), 2)
+
+    def test_dedupe_by_command(self):
+        a = {"command": "python3  x.py"}
+        out = mg.dedupe([{"command": "python3 x.py"}, {"command": "bash y.sh"}, {"command": "bash y.sh"}], [a])
+        self.assertEqual([s["command"] for s in out], ["bash y.sh"])
+
+    def test_v2_tests_are_extras_and_not_run_twice_with_strings_yml(self):
+        cmds = [c for _, c in mg.EXTRA_COMMANDS]
+        self.assertIn("python3 -I -m unittest discover -s scripts/experiments/v2_exam", cmds)
+        self.assertIn("python3 -I -m unittest discover -s scripts/experiments/v2_bakeoff", cmds)
+        strings = mg.plan_steps((ROOT / ".github/workflows/strings.yml").read_text(encoding="utf-8"))
+        added = [s["command"] for s in mg.add_extras(strings)]
+        for c in cmds:
+            self.assertEqual(added.count(c), 1, c)
+
+    def test_real_workflows_give_the_named_steps(self):
+        texts = {wf: (ROOT / wf).read_text(encoding="utf-8") for wf, _, _ in mg.OTHER_WORKFLOW_STEPS}
+        steps, problems = mg.plan_other_steps(texts, tool_present=lambda t: "/bin/" + t)
+        self.assertEqual(problems, [])
+        cmds = [s["command"] for s in steps]
+        self.assertIn("python3 -I scripts/check_visibility.py", cmds)
+        self.assertIn("bash scripts/test_khata_web.sh", cmds)
+        self.assertTrue(all(s["action"] == "run" for s in steps))
+
+    def test_the_summary_reminder_names_what_the_gate_does_not_cover(self):
+        text = " ".join(mg.NOT_COVERED)
+        for word in ("desktopTest", "testDebugUnitTest", "golden", "instrumented", "real devices", "GitHub CI", "BC-1561"):
+            self.assertIn(word, text)
+
+    def test_the_help_text_names_the_steps_run_separately(self):
+        for word in ("Run SEPARATELY", "shared_harness/run.sh", "review sweep"):
+            self.assertIn(word, mg.__doc__)
+
+
 class NewlineTest(unittest.TestCase):
 
     def test_newline_check(self):
