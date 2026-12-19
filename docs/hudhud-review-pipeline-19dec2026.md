@@ -65,7 +65,7 @@ hudhud_model_card.py (181), gen_covering_array.py (387), shared_harness/run.sh +
 
 The P1 pilot of 1-4 Dec (teacher/student e5 pilot, K2 frame generator, Test A evaluator). v2 replaced it with track C
 (`scripts/experiments/v2_bakeoff/contender_encoder.py` does the encoder route; it imports none of these). Proof: `git grep` finds
-each only in `hudhud_cycle.sh` (the self-test loop and a `py_compile` loop at line 55), in each other, and in docs.
+each only in `hudhud_cycle.sh` (the self-test loops at lines 49-57), in each other, and in docs.
 
 | File | Lines (+test) | Commits | Last | Verdict |
 |---|---|---|---|---|
@@ -91,8 +91,8 @@ commit, never a plain delete.
 | File / folder | Size | Last | Run by | Verdict |
 |---|---|---|---|---|
 | hudhud_learners.sh, shared_harness/HudhudLearners.kt | 47+453 | 14 Dec | - | ARCHIVE (learner comparison done; v2 s.7 "do not repeat") |
-| hudhud_recipe.sh, shared_harness/HudhudRecipe.kt | 33+~600 | 14 Dec | - | ARCHIVE (recipe 2 shipped 25 Nov) |
-| hudhud_dialogue_metrics.sh, HudhudDialogueMetrics.kt | 47+~80 | 14-15 Dec | - (8 min 40 s) | KEEP, IMPROVE: one line in the merge gate for engine changes |
+| hudhud_recipe.sh, shared_harness/HudhudRecipe.kt | 33+353 | 14 Dec | - | ARCHIVE (recipe 2 shipped 25 Nov) |
+| hudhud_dialogue_metrics.sh, HudhudDialogueMetrics.kt | 47+51 | 14-15 Dec | - (8 min 40 s) | KEEP, IMPROVE: one line in the merge gate for engine changes |
 | gen_engine_map_check.py | 42 | 14 Dec | - | DELETE or wire (no caller at all) |
 | join_capability_contracts.py + test | 542+244 | 16 Dec | - | IMPROVE: add the test to the self-test list or delete both |
 | k5_build_candidates.py, check_knowledge_candidates.py | 847, 223 | 16 Dec | - | KEEP as tools (track D2 inputs), no CI needed |
@@ -108,3 +108,128 @@ commit, never a plain delete.
 
 Verdict counts (files): KEEP about 150, SIMPLIFY 3 (cycle self-test list, review_gold pins, run_release_checks to merge_gate),
 IMPROVE 8, ARCHIVE 25 (17 pilot + 8 manual/experiment), DELETE 1-3 orphans, owner's evidence 1 folder (20 files).
+
+## 2. Docs: stale, duplicated, contradictory (153 files in docs/)
+
+- 65 docs are named by no script and no test (list by `comm` of `ls docs` against every `docs/...` path in scripts/ and shared/).
+  Most are dated evidence (11 `anr-fix-*` and 2 `anr-audit-*`, 6 `exam-blueprint-*`, 5 `label-basis-*`, 4 `k2-frames-form-*`,
+  `pc-runbook-e5-30nov2026.md` 779 lines). They harm nothing but make the next session read the wrong plan.
+
+| Problem | Files | Evidence | Fix |
+|---|---|---|---|
+| CONTRADICTION: D4 says "no large on-device language model" | `decision-log.md` row D4; `hudhud-master-plan-v1.md` "Never" 1 | v2 (18 Dec) and track F design an optional downloaded model; the log ends at D87 (8 Dec) and has no row for v2 or the 13 Dec D15-xx series | Owner: one new log row "D88 (18 Dec): master plan v2 amends D4: optional separate download, base app has no model"; v1 "Never 1" gets a pointer |
+| CONTRADICTION: v1's ten-step cycle "bank sentences, ensemble retrained" | `hudhud-master-plan-v1.md` steps 6-8, phase table | v2 s.2: "Training of the classifier stops" | Add one line at the top of v1: "steps 6-8 and phases 3-8 paused by v2; floors and hard zeros still apply" |
+| STALE dates | v1 phase table (phase 3 "4-20 Dec", phase 4 release "21-27 Dec") | today is 19 Dec; gate G not run | same top line |
+| SUPERSEDED plans | `training-window-plan-14dec2026.md`, `training-window-checkpoint.md`, `training-window-o1-list.md`, `training-window-3-analysis.md`, `w5-scale-up-spec-16dec2026.md`, `parallel-plan-all-meanings-01dec2026.md`, `training-data-plan-p1-30nov2026.md`, `training-pilot-code-02dec2026.md`, `training-pending-04dec2026.md`, `handover-29nov2026.md`, `pilot-payment-intent-scope-01dec2026.md`, `k2-generator-design-01dec2026.md`, `wide-variety-plan-09dec2026.md`, `scope-request-all-meanings-draft.md` | v2 replaces them | ARCHIVE to `docs/archive/` AFTER the scripts that read them move (training-window-plan is read by `test_hudhud_review_gold.py`; parallel-plan by group_eval and frontdoor_stress) |
+| DUPLICATED decision files | 8 `decisions-*.md` + `decision-log.md` | the log is the index; `hudhud_manifest.py --check` and `hudhud_freeze_check.py` read the log | KEEP all (evidence); only add the missing rows |
+| DUPLICATED release list | `scripts/run_release_checks.sh` vs `scripts/merge_gate_steps.py` (09f92aae) | both run strings.yml checks; one by hand list, one by parsing | one source: aab.yml calls merge_gate |
+| CLAUDE.md | 4,797 lines | every session reads it | out of scope here; a separate trim is worth it |
+
+## 3. The data
+
+### 3a. bank.tsv (13,374 rows, 65 labels, 2 columns, no language column)
+
+| Measure | Value | Reading |
+|---|---|---|
+| Label balance | min 198 (address, salaam, hello), max 212 (activity) | flat by construction; fine |
+| Exact duplicate rows | 19 (BC-1445) | harmless to the perceptron except a small weight bias; fix only with the next bank change |
+| Duplicates after case/punctuation folding | 35 extra rows | same class as BC-1445; add to it |
+| Same text, two labels | 0 exact; 1 after folding (`ह ल` hello vs how_are_you, a two-letter Devanagari greeting) | low |
+| Bag-of-words collisions across labels | 4: `gave {NAME} 500` (entry_gave) vs `{NAME} gave 500` (entry_got); `hudhud`/`kak` (address vs hello) | the first is CORRECT and shows the money side rests on word ORDER n-grams only; keep it as a pinned contrast test |
+| One-word rows | 355 (address 63, thanks 47, praise 40, hello 39) | fine for talk labels |
+| Script share | Arabic letters 5,927 (44%), Latin 4,510 (34%), Bengali 1,473 (11%), Devanagari 1,464 (11%) | |
+| Language share | 9 languages x about 1,495 rows each (650 first round minus 130 held out, plus 975 second round) | Roman Urdu is only about 11% of the bank; Indonesian, Bengali, Farsi and Arabic have the same weight as Roman Urdu |
+| Provenance | 13,369 AI_AGENT_POOL, 5 UNKNOWN, 0 OWNER (docs/bank-provenance.tsv) | allowed for a classifier (D45 ruling); NOT for an assistant fine-tune (v2 s.5) |
+| Doubtful labels | none found by the collision scan; the 4 money labels' rows read in sample are correct | a real label audit needs a native reader per script (owner item) |
+
+### 3b. The owner and review sets
+
+| Set | Rows | Script |
+|---|---|---|
+| owner_set.tsv | 200 | 100% Latin |
+| owner_1000.tsv | 1,000 | 100% Latin |
+| review_d.tsv | 1,115 | Latin 555, Arabic 374, Devanagari 98, Bengali 88 |
+| review_o.tsv | 1,167 | Latin 586, Arabic 371, Devanagari 135, Bengali 75 |
+| heldout.tsv | 1,170 | Latin 393, Arabic 519, Devanagari 130, Bengali 128 |
+
+HOLE: the owner floors (159/200, 812/1,000) never see a Devanagari voice transcript of an Urdu sentence (for example
+"जावेद को 650 दे आया", BC-1420), although that is how his phone's microphone often writes Urdu. The Devanagari rows of the
+review sets are Hindi written by reviewers, not voice output.
+
+### 3c. Hash pins and the noise machinery (what Track E needs today)
+
+There are THREE separate pin systems:
+
+| System | Where | What it pins | Who fails |
+|---|---|---|---|
+| G0 freeze | `docs/g0-freeze-hashes.tsv` (22 rows) via `hudhud_freeze_check.py --record/--check` | manifest, rights register, sense.bin and more at 263c3234 | the cycle (G0 evidence) |
+| Data manifest | `docs/hudhud-data-manifest.tsv` via `hudhud_manifest.py --check` | size + sha256 of every shipped data file | strings.yml |
+| Noise pins | Python constants in `scripts/hudhud_review_gold.py`: `REVIEW_SHA_W2`, `SHA_W3`, `NOISE_W2`, `NOISE_W3`, `CHURN_MONEY_W2/W3`, `MEAN_BAND_W3`, `PLAIN_NOISE_W2`; and the same numbers in the TEXT of `docs/training-window-plan-14dec2026.md` | sha256 of owner_set, owner_1000, review_d, review_o | `test_hudhud_review_gold.py` classes `Bound` and `BoundW3` -> the cycle self-test -> strings.yml |
+
+Is it simple enough to trust? The idea is sound (a rule measured on one file must not judge another), but:
+1. The pin hashes the WHOLE file, so a gold-only change (Track E moves 8 rows to Remind/Reorder) is treated like new sentences.
+   The noise is a property of the sentences and the bank, not of the gold column.
+2. A re-pin is NOT one command: run `scripts/experiments/hudhud_review_noise.sh` (20 ensembles x 15 seeds, the header says about
+   45 s a model on 2 cores, the plan says about 40 min end to end), then `hudhud_review_gold.py pairs`, then hand-edit about 8
+   constants AND the plan text (the test greps the plan for each number).
+3. Under v2 no retrain is planned, so windows 2 and 3 judge a cycle that will not run.
+
+Recommendation (one decision): keep the windows frozen, but change the pin to hash only the INPUT columns (sentence and the
+sentence before it), and keep a small `gold-changes.tsv` (row, old gold, new gold, reason, decision id) that the test reads. Then
+Track E's 8 gold moves need no noise run: they are logged, reviewed and the test stays green. If the owner prefers the current
+pins, the honest path is the 40-minute noise run, then the hand edit; nothing else. Until one of the two is done, Track E cannot
+merge without turning the Strings job red.
+
+### 3d. Knowledge atoms and licence registers (what blocks release)
+
+- `shared/hudhud/knowledge/atoms.tsv`: 90 atoms (89 ACTIVE, 1 DRAFT); flags: 10 tax, 5 scholar; every review is
+  "claude-review" (none by a person).
+- `docs/knowledge-licence-register.tsv`: 65 sources: 25 MUST_KEEP, 28 NEEDS_PERMISSION, 12 SKIP_REPLACE; risk HIGH 7.
+- `docs/knowledge-source-replacements.tsv`: 71 cards (65 ACTIVE): REPLACE_SOURCE 35, REWRITE_FROM_SOURCE 24, DROP 10,
+  ASK_PUBLISHER 2; checks needed: PK_LAW 6, SHARIAH 5, both 4.
+- BLOCKS a release that ships these atoms: (a) the 10 DROP cards and the cards whose only source is HIGH risk must be set to
+  DRAFT (the app shows ACTIVE only); (b) the 5 scholar-flagged cards and BC-1390 (Zakat) wait for a Hanafi scholar; (c) the 10
+  tax cards need a dated Pakistani source. Cheapest safe path: ship with only MUST_KEEP-sourced, non-flagged cards ACTIVE; the
+  rest DRAFT until replaced. That is a data edit of one column, guarded by `check_knowledge_atoms.py`.
+
+## 4. CI (REST API, last 8 green runs each, minutes)
+
+| Workflow | Green run times | Trigger | Notes |
+|---|---|---|---|
+| Android CI (build.yml) | 25-64 (unit tests 23 min, R8 APK 7 min, lint 2.5 min) | push main/kmp-*, PR | publishes kmp-test APK; does NOT wait for on-device tests |
+| On-device tests (instrumented.yml) | 48-62 (emulator 48 min) | push main/kmp-* | `cancel-in-progress: true`: of the last 30 runs 20 cancelled, 8 green. Last green on-device commit: e45930ef, 17 commits behind head |
+| Strings (strings.yml) | 5-10 (cycle self-test 237 s, no-DAO-writes 67 s, readonly 24 s) | almost every path | the real gate for chatbot data; name is misleading |
+| Windows app (desktop.yml) | 13-78 | push | |
+| Keyboard (keyboard.yml) | 10-14 | push | |
+| Release AAB (aab.yml) | 4-6 | manual only | last run 13 Oct on main |
+
+### 4a. Redundant or duplicated
+
+- `check_phone_pack.py` runs in build, aab and strings (three modes: present, absent, self-test): fine, not redundant.
+- `anr_guards.py --self-test` runs in strings AND instrumented: drop the instrumented copy (seconds; harmless).
+- `run_release_checks.sh` (aab) and `merge_gate_steps.py` (local) both re-run strings.yml: keep ONE (merge gate).
+- The cycle self-test runs 22 test files; 10 of them test only the archived pilot (1d). Removing them cuts about half of its
+  237 s (estimate from file sizes; measure after the move).
+
+### 4b. A release blocker found: aab.yml will fail today
+
+`run_release_checks.sh` compares its hand list with `grep -oE 'python3 scripts/[a-z_0-9]+\.py( --[a-z]+)?' strings.yml`. Run
+on this tree, the two differ in 4 entries (`check_reply_plan.py`, `check_phone_pack.py`, `check_knowledge_atoms.py --self`,
+`merge_bug_classes.py --self`), so the script exits 1 and the signed AAB is never built. The same grep also cannot see any line
+written `python3 -I scripts/...` or a second command after `&&`, so even after the list is fixed the Play gate SKIPS:
+`check_hudhud_no_dao_writes.py` and its test, `patch_gates.py --check`, `test_check_main_thread.py`, `test_check_phone_pack.py`,
+`anr_guards.py --self-test`, `check_static_init.py --self-test`, `check_knowledge_atoms.py --self-test`.
+Cheapest fix (Claude, 1 commit): aab.yml runs `bash scripts/merge_gate.sh` (it parses every `run:` line), delete
+run_release_checks.sh, rewrite its 1 register row. Verify with a manual aab.yml run on a test branch before any Play upload.
+
+### 4c. What the local merge gate (agent in /tmp/wt-t2) must ALSO cover
+
+It already runs every strings.yml `run:` line plus patch_gates and the register newline. It must also:
+1. build.yml's python checks: `check_visibility.py --self-test && check_visibility.py` (seconds).
+2. The shared harness full run (`scripts/shared_harness/run.sh`, about 2,060 tests) and the type check when any engine or
+   `shared/hudhud/**` file changed (the strings job only checks the harness LISTS).
+3. `python3 -m unittest` in `scripts/experiments/v2_exam` and `v2_bakeoff` (51 + 79 tests; no workflow runs them).
+4. The review-sweep no-flip diff (`review_sweep/cmp.py`, about 2 min compile + run) when an engine file changed: a changed money
+   DRAFT must be listed and accepted. This is the cheapest guard against a silent money-side flip and it runs nowhere today.
+5. An APK size check when an APK is at hand (see 5).
+6. A warning when the last green on-device commit is more than N commits behind (REST API, optional).
