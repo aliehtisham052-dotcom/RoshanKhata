@@ -314,7 +314,7 @@ jobs:
       - name: ANR ratchet (monkey) and StrictMode report
         if: always()
         run: |
-          python3 scripts/anr_guards.py --self-test
+          # (the counter's self-test runs in strings.yml on every push)
           python3 scripts/anr_guards.py --monkey /tmp/monkey_output.txt --ratchet scripts/anr_ratchet.txt --results app/build/outputs/androidTest-results --log /tmp/poster3d_log.txt
 
       - name: Upload the test report
