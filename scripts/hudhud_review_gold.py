@@ -46,8 +46,12 @@ NOISE_W2 = {"review_d": 5, "review_o": 5}
 # for a person, never a hard zero by itself. Any OTHER lost row that becomes a money reading, and every wrong side, stays a hard zero.
 CHURN_MONEY_W2 = {"review_d": frozenset({8, 433, 478, 885}), "review_o": frozenset({39, 151})}
 # The review files those line numbers belong to (sha256): another file means the list no longer names the same rows (not judged).
-REVIEW_SHA_W2 = {"review_d": "4e3ab5fc73cc3720a36b1eb21d5c947bc4df43ef8107162f811722997d0f129e",
-                 "review_o": "a6ce64095315add03013ce301706640389494847f34adcfb2881f10c74daadcd"}
+# Re-pinned 19 Dec 2026 (D15-27): Track E's gold change (review_d 2 rows moved to Remind / Reorder, review_o 3 rows moved to Remind and
+# 1 MISS row now OK as Remind) made the hashes of 15 Dec stale. The noise was MEASURED AGAIN on the changed files and the shipped bank
+# (same script, ensembles 1000..20000, seeds 313..327): every bound stays at or above the new maximum, no churn row is new, so only the
+# hashes move. The 15 Dec hashes were review_d 4e3ab5fc..., review_o a6ce6409...; the table is in D15-27.
+REVIEW_SHA_W2 = {"review_d": "e8676e499d7df81d51ff83f41abca0e346dde469e6cd2fe9889a89a016805003",
+                 "review_o": "547ff92928806258de3dd524b5e2c6c19e6257ad9b701c663e7c024ab2e636e4"}
 
 # Readings that put a money figure in front of the owner (HudhudShown spelling). A lost row that now reads one of these (and not
 # its gold) is a hard zero under the window 2 rule: a wrong figure shown is worse than a page not found. Prefixes end in ':'.
@@ -506,8 +510,10 @@ CHURN_COUNT_W3 = {
 }
 CHURN_MONEY_W3 = {k: {s: frozenset(v) for s, v in d.items()} for k, d in CHURN_COUNT_W3.items()}
 # The files those line numbers and counts belong to (sha256): another file means they no longer name the same rows (not judged).
-SHA_W3 = {"owner_set": "69d516471d1693aa7f9b6c6f5d03403f1d2c509f2e6648a1b0afcfcbdd0bbaac",
-          "owner_1000": "d7eec6e762f17a2c7a676bee24de59bef92f7a6a22aa231079a575ade8551b32",
+# Re-pinned 19 Dec 2026 (D15-27), same reason and same measurement as REVIEW_SHA_W2: owner_set (3 rows took |Remind) and owner_1000
+# (3 rows took |Remind) changed; the held-out file did not. 15 Dec hashes: owner_set 69d51647..., owner_1000 d7eec6e7...
+SHA_W3 = {"owner_set": "24dbf22cfe78a211721a1e4579d45333162a975cb30e9a15be0f04189476ecfd",
+          "owner_1000": "7a371cafe9add5440c5aa24de012ca2cc97cdd59b4b740ac0dbf1c42d4be1b8d",
           "heldout": "907a9e7f51a54c14b2b2ab69b2db44bf938ff4d67a0c1813ed3f49fbe74a7dc8",
           "review_d": REVIEW_SHA_W2["review_d"], "review_o": REVIEW_SHA_W2["review_o"]}
 # The paired mean of ten (candidate minus base) differences: a mean below -x lies outside the band 97.5 % of pure reshuffles stay in
