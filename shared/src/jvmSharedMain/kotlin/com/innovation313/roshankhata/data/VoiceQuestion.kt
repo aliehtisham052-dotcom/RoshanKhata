@@ -45,7 +45,10 @@ object VoiceQuestion {
     private val EXPIRING = listOf("expire", "expiry", "mudat", "kedaluwarsa", "kadaluarsa", "ایکسپائر", "میعاد", "مدت",
         "انقضا", "انتهاء", "صلاحيت", "एक्सपायर", "मियाद", "মেয়াদ", "এক্সপায়ার",
         // 12 Nov 2026 (Hudhud): the app's own chip words, so a chip typed as it reads is understood.
-        "expiring", "expired", "ختم ٿيندڙ")
+        "expiring", "expired", "ختم ٿيندڙ",
+        // 19 Dec 2026 (BC-1122): the date running out said as the date and "finish" together, in each script.
+        "tareekh khatam", "tarikh khatam", "tareekh khatm", "date khatam", "تاریخ ختم", "तारीख खत्म", "तारीख समाप्त", "তারিখ শেষ",
+        "تاریخ تمام", "تاریخش تمام", "تاریخش تموم", "تاریخ تموم", "تاریخ مصرف", "تاريخ الانتهاء", "تاريخ الصلاحية", "tanggal habis")
     private val NOT_PAID = listOf("nahi diya", "nahin diya", "paisa nahi", "not paid", "hasn't paid", "havent paid", "belum bayar",
         // 13 Nov 2026 (Hudhud Brain v2): "kaun nahi de raha", the present and the plural.
         "nahi diye", "nahin diye", "nahi de raha", "nahi de rahe", "nahi de rahi", "nahi deta", "nahi dete",

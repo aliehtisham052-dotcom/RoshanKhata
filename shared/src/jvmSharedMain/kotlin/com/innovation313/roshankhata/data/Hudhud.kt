@@ -1001,10 +1001,24 @@ object Hudhud {
         // BC-904): how an entry is changed — never a draft, never an account that looks fixed.
         if (mistakeReported(clean, n)) return Ask.About(AboutTopic.ENTRY_CHANGE)
         val made = readsInOrder(heard, clean, names, n, g, st, topics, language, goods, before, staff).let { paidByNamed(clean, it, n) ?: it }
-            .let { futureNotPast(clean, it, n) }.let { daysAhead(clean, it, topics) }.let { safeDraft(clean, it, n, g, language, st) }
+            .let { futureNotPast(clean, it, n) }.let { daysAhead(clean, it, topics) }.let { expiryNotStock(clean, it) }.let { safeDraft(clean, it, n, g, language, st) }
             .let { giveDoAsked(clean, it, n, g, language) }.let { orderAsked(clean, it, n, g, language) }.let { wishGiveAsked(clean, it, n) }.let { twoWayAsked(clean, it, n, g, language) }
         return makerOnlyBySaying(clean, made) { byRules(heard, names, topics, language, goods, before, staff) }
     }
+
+    /**
+     * The goods' date running out is their expiry, never the stock running out (19 Dec 2026, BC-1122): "शीघ्र किस माल की मियाद खत्म होगी",
+     * "jaldi kis samaan ki tareekh khatam hogi", "تاریخ کدام جنس تمام می‌شود" were the low stock, "finish" read as the shelf's. Only a
+     * low-stock reading of a sentence that says an expiry word ([VoiceQuestion.classify]); "mudat"/"مدت" alone is a span of time, not it.
+     */
+    private fun expiryNotStock(heard: String, a: Ask): Ask {
+        val low = a == Ask.Status(StatusOf.LOW_STOCK) || (a is Ask.Guessed && a.ask == Ask.Status(StatusOf.LOW_STOCK))
+        if (!low || VoiceQuestion.classify(heard) != VoiceQuestion.Kind.EXPIRING) return a
+        if (words(heard).any { it in SPAN_NOT_EXPIRY }) return a
+        return Ask.Figure(VoiceQuestion.Kind.EXPIRING)
+    }
+
+    private val SPAN_NOT_EXPIRY by lazy { listOf("mudat", "muddat", "مدت", "مدّت", "मुद्दत").map { norm(it) }.toSet() }
 
     /** [understand]'s readers, in order, once [companyOwners] has had its say. */
     private fun readsInOrder(
@@ -5054,6 +5068,17 @@ object Hudhud {
         "movie", "movies", "film", "فلم", "फ़िल्म", "फिल्म", "সিনেমা", "فيلم", "فیلم",
         "song", "songs", "گانا", "गाना", "أغنية", "آهنگ", "lagu",
         "politics", "siyasat", "سیاست", "سياسة", "राजनीति", "রাজনীতি", "politik",
+        // Rain, the forecast and the heat; recipes; the news; other sports (19 Dec 2026, BC-1450: "kal barish hogi kya" was answered with
+        // the month's profit). A word of the book's figures beside them keeps the book's question ("barish mein sale kam hui").
+        "barish", "baarish", "barsaat hogi", "rain", "raining", "will it rain", "بارش", "बारिश", "বৃষ্টি", "مطر", "المطر", "تمطر", "باران",
+        "مينهن", "ستمطر", "سيمطر", "يمطر", "أمطار", "الأمطار", "hujan", "weather forecast", "temperature", "darja hararat", "درجہ حرارت", "तापमान", "তাপমাত্রা",
+        "درجة الحرارة", "دمای هوا", "suhu", "aandhi", "آندھی", "आंधी", "ঝড়", "عاصفة", "طوفان",
+        "recipe", "recipes", "ریسیپی", "رسپی", "रेसिपी", "রেসিপি", "وصفة", "طرز تهیه", "دستور پخت", "resep", "pakane ka tarika",
+        "kaise pakate", "kaise pakaen", "کیسے پکاتے", "कैसे पकाते",
+        "news", "khabrein", "taza khabar", "tazah khabar", "خبریں", "تازہ خبر", "समाचार", "ख़बरें", "खबरें", "সংবাদ", "أخبار", "الأخبار",
+        "اخبار روز", "berita",
+        "football", "fifa", "hockey", "فٹبال", "ہاکی", "फुटबॉल", "हॉकी", "ফুটবল", "كرة القدم", "فوتبال", "sepak bola", "sepakbola",
+        "match kaun jeeta", "match kon jeeta", "match kis ne jeeta", "who won the match", "میچ کون جیتا", "मैच कौन जीता",
         "capital city", "capital of", "pakistan ka capital", "india ka capital", "daral hukumat", "darul hukumat", "دارالحکومت",
         "राजधानी", "রাজধানী", "عاصمة", "پایتخت", "ibu kota"
     ) }
@@ -6082,6 +6107,9 @@ object Hudhud {
         if (batchEKept(heard, ruled, top.label)) return ruled
         if (batchHKept(heard, ruled, top.label, names, topics)) return ruled
         if (labelOf(ruled) == top.label) return ruled
+        // A thank-you, goodbye or praise the rules read whole ([talk]) is never turned into a calling by the sense (19 Dec 2026, BC-1125: the
+        // bank's "هدهد عزیز" is a calling, so "ممنونم هدهد عزیز" was answered "ji?"): the courtesy wins when the rest is only his name or "dear".
+        if (top.label == "address" && ruled is Ask.Chat && ruled.talk.let { it == Talk.THANKS || it == Talk.BYE || it == Talk.PRAISE }) return ruled
         // A money question is never the shelf by the sense either (BC-1150): the low stock only with a word of goods or stock said.
         if (top.label == "low_stock" && moneyNotStock(heard)) return ruled
         // The shop's own "I will pay Ali" (Marhala 1, BC-323): the sense, which learnt "will pay" as the customer's promised day, may not
@@ -8728,7 +8756,8 @@ object Hudhud {
 
     private fun foldBlocked(w: String, names: List<Name>): Boolean {
         val script = scriptOf(w)
-        if (script == Script.LATIN || !ordinaryWord(Form(w))) return false
+        // An Arabic or Persian little word ("أي", "شو", BC-1123) is kept from the fold's sound search like a taught word.
+        if (script == Script.LATIN || !(ordinaryWord(Form(w)) || (script == Script.ARABIC && w in ARABIC_PLAIN_WORDS))) return false
         val fw = NameSearch.fold(w)
         val book = prepared(names)
         return !(book.wordsIn(script).contains(w) || book.foldsIn(script).contains(fw))
@@ -10381,8 +10410,11 @@ object Hudhud {
         // A Hindi or Bengali word against an Arabic-script one (8 Dec 2026, BC-777: "हुसैन" never met a customer saved "حسین"): the
         // Indic word as written in Latin letters against the Arabic letters ([HudhudNameBridge.indicLatin]); never a word the bank
         // taught, never "why".
-        a.script == Script.INDIC && b.script == Script.ARABIC -> !a.why && !b.why && (taughtToo || !ordinaryWord(a)) && indicMeetsArabic(a, b)
-        a.script == Script.ARABIC && b.script == Script.INDIC -> !a.why && !b.why && (taughtToo || !ordinaryWord(b)) && indicMeetsArabic(b, a)
+        a.script == Script.INDIC && b.script == Script.ARABIC -> !a.why && !b.why && b.norm !in ARABIC_PLAIN_WORDS && (taughtToo || !ordinaryWord(a)) && indicMeetsArabic(a, b)
+        a.script == Script.ARABIC && b.script == Script.INDIC -> !a.why && !b.why && a.norm !in ARABIC_PLAIN_WORDS && (taughtToo || !ordinaryWord(b)) && indicMeetsArabic(b, a)
+        // An Arabic or Persian little word or common verb ("أي" any, "شو" what, "رجع" returned) is never a name of another script (19 Dec
+        // 2026, BC-1123: "أي شيك رجع اليوم" opened the cheques of the customer saved "अली रज़ा" / "আলী রাজা", "رجع" met by its letters "rj").
+        (a.script == Script.ARABIC && a.norm in ARABIC_PLAIN_WORDS) || (b.script == Script.ARABIC && b.norm in ARABIC_PLAIN_WORDS) -> false
         // "Why" in any script is never a name (16 Nov 2026, BC-110: Bengali "কেন" was the customer Naeem Khan, so "এই মাসে বিক্রি কম
         // কেন" — why are sales down this month — and a bare "কেন" answered with his balance).
         a.why || b.why -> false
@@ -10391,6 +10423,23 @@ object Hudhud {
         a.script == Script.INDIC && b.script == Script.LATIN -> (taughtToo || !ordinaryWord(a)) && indicMeetsLatin(a, b)
         a.script == Script.LATIN && b.script == Script.INDIC -> (taughtToo || !ordinaryWord(b)) && indicMeetsLatin(b, a)
         else -> false
+    }
+
+    /**
+     * Arabic and Persian asking and little words that name nobody of another script (BC-1123, 19 Dec 2026): "any", "what", "which",
+     * "how many", "who", "this", "every" and the like, and the commonest verbs of a shop's questions (returned, paid, took, gave). Never "علی"/"على" (Urdu's Ali and Arabic's "on" are written alike) nor a
+     * word that is a common name. Only the cross-script bridge reads this; a name the book saved in Arabic letters meets as before.
+     */
+    private val ARABIC_PLAIN_WORDS: Set<String> by lazy {
+        listOf("أي", "اي", "أى", "أية", "ايه", "إيه", "شو", "ايش", "إيش", "وش", "شنو", "شنهو", "هل", "كم", "ما", "ماذا", "لماذا", "متى",
+            "أين", "وين", "كيف", "لمن", "هذا", "هذه", "ذلك", "تلك", "هاد", "هذي", "كل", "بعض", "أو", "في", "عن", "مع", "لي", "له", "لها", "عند",
+            "عندي", "لدي", "يا", "اليوم", "أمس", "بكرة", "شي", "شيء", "أحد", "حد", "ايا",
+            // The commonest verbs of a shop's questions, whose three letters meet a name's by chance ("رجع", returned, met "रज़ा" Raza).
+            "رجع", "رجعت", "يرجع", "ترجع", "ارجع", "رجعوا", "ارتد", "ارتدت", "يرتد", "مرتد", "مرتجع", "رد", "ردت", "دفع", "دفعت", "يدفع",
+            "اخذ", "أخذ", "أخذت", "اعطى", "أعطى", "اعطيت", "أعطيت", "باع", "بعت", "اشترى", "شريت", "بقي", "باقي", "صار", "كان", "جاب",
+            "راح", "وصل", "وصلت", "دخل", "طلع", "عطا", "خذ",
+            "چه", "چی", "چرا", "کجا", "کدام", "کدوم", "کی", "این", "آن", "اون", "هر", "همه", "چند", "چقدر", "یک", "یه", "هیچ")
+            .map { norm(it) }.toSet()
     }
 
     /**
@@ -10543,7 +10592,14 @@ object Hudhud {
             // Bengali: pronouns, little words, everyday verbs.
             "আমি", "আমার", "আমাকে", "আমরা", "তুমি", "তোমার", "আপনি", "আপনার", "সে", "তার", "তাকে", "ওর", "ওকে", "ওরা", "এই", "ওই",
             "কে", "কি", "কী", "কত", "কবে", "কেমন", "আর", "ও", "না", "হ্যাঁ", "আজ", "কাল", "এখন", "থেকে", "দিয়ে", "জন্য", "সাথে",
-            "আছে", "নেই", "ছিল", "হবে", "হয়েছে", "হল", "করে", "করবে", "করেছে", "দিল", "দেবে", "নিল", "নেবে", "যাবে", "আসবে"
+            "আছে", "নেই", "ছিল", "হবে", "হয়েছে", "হল", "করে", "করবে", "করেছে", "দিল", "দেবে", "নিল", "নেবে", "যাবে", "আসবে",
+            // Soon, the end, the date and the goods (19 Dec 2026, BC-1122: "কোন মালের মেয়াদ শিগগির শেষ হবে" — which goods expire soon —
+            // opened the product Sugar, "শিগগির" met by its consonants "shgr"), in Bengali and Hindi.
+            "শিগগির", "শিগগিরই", "শীঘ্র", "শীঘ্রই", "তাড়াতাড়ি", "জলদি", "মেয়াদ", "মেয়াদের", "মেয়াদি", "শেষ", "শেষে", "তারিখ", "তারিখের",
+            "মাল", "মালের", "মালগুলো", "পণ্য", "পণ্যের", "জিনিস", "জিনিসের", "কোন", "কোনো", "কোনটা", "কোনগুলো", "হচ্ছে", "যাচ্ছে",
+            "সপ্তাহে", "মাসে", "দিনে", "পরে", "আগে",
+            "जल्दी", "जल्द", "शीघ्र", "मियाद", "मियाद", "समाप्त", "ख़त्म", "खत्म", "तारीख", "तारीख़", "माल", "सामान", "चीज़", "चीज", "कौन",
+            "कौनसा", "कौनसी", "कौनसे", "हफ्ते", "महीने", "बाद"
         ).map { norm(it) }.toSet()
     }
 
@@ -10966,6 +11022,8 @@ object Hudhud {
     private fun asksBook(w: String, names: List<Name>, goods: List<Name>): Boolean {
         if (w in COURTESY_WORDS || w in VOCATIVE_SET || w in FILLER_SET || w in HIS_OWN_NAME) return false
         if (knownName(w, names) || knownName(w, goods)) return true
+        // "Dear" asks nothing (BC-1125): "ممنونم هدهد عزیز" is courtesy only. A customer called Aziz was found just above.
+        if (w in DEAR_SET) return false
         if (HudhudMind.meaningOf(w).any { it !in LITTLE_C }) return true
         if (w in ASK_EXTRA) return true
         return (VoiceQuestion.keywordsIn(w) - VoiceQuestion.spanWordsIn(w)).isNotEmpty()
@@ -11002,7 +11060,18 @@ object Hudhud {
         ) return null
         if (!whole) return found.first
         val own = found.second.flatMap { words(it) }.toSet()
-        return if (said.all { it in own || it in STOP_SET || it in FILLER_SET || it in GREETING_SET }) found.first else null
+        // A thank-you, goodbye or praise said to him by name, or with "dear" ("ممنونم هدهد عزیز", "مرسی هدهد جان", "thanks dear Hudhud";
+        // 19 Dec 2026, BC-1125): the courtesy wins over the calling. Never a word that names somebody of the book ("shukriya Aziz" with a
+        // customer Aziz is his, as "thanks Kamran" is).
+        val courtesy = (found.first as? Ask.Chat)?.talk.let { it == Talk.THANKS || it == Talk.BYE || it == Talk.PRAISE }
+        fun calling(w: String) = courtesy && (w in VOCATIVE_SET || w in HIS_OWN_NAME || w in DEAR_SET) && !knownName(w, names)
+        return if (said.all { it in own || it in STOP_SET || it in FILLER_SET || it in GREETING_SET || calling(it) }) found.first else null
+    }
+
+    /** "Dear" beside his name, in the nine languages (BC-1125): "عزیز", "جان", "عزيزي", "প্রিয়", "प्रिय", "pyare". */
+    private val DEAR_SET: Set<String> by lazy {
+        listOf("dear", "pyare", "pyaare", "pyara", "pyaara", "عزیز", "عزيز", "العزيز", "عزيزي", "عزیزم", "جان", "جانم", "پیارے", "پیارا",
+            "प्रिय", "प्यारे", "प्यारा", "প্রিয়", "sayang", "يا").map { norm(it) }.toSet()
     }
 
     /**
