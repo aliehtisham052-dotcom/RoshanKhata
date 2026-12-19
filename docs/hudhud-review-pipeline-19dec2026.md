@@ -220,7 +220,7 @@ written `python3 -I scripts/...` or a second command after `&&`, so even after t
 `check_hudhud_no_dao_writes.py` and its test, `patch_gates.py --check`, `test_check_main_thread.py`, `test_check_phone_pack.py`,
 `anr_guards.py --self-test`, `check_static_init.py --self-test`, `check_knowledge_atoms.py --self-test`.
 Cheapest fix (Claude, 1 commit): aab.yml runs `bash scripts/merge_gate.sh` (it parses every `run:` line), delete
-run_release_checks.sh, rewrite its 1 register row. Verify with a manual aab.yml run on a test branch before any Play upload.
+run_release_checks.sh, rewrite its 1 register row. Verify locally first; the first real aab.yml run publishes `release-aab` and `release-test`, so it needs the owner's yes.
 
 ### 4c. What the local merge gate (agent in /tmp/wt-t2) must ALSO cover
 
@@ -302,7 +302,7 @@ What could still crash or hang on a real phone, and the cheapest guard:
 
 | # | Risk (what could hurt a shopkeeper or the Play release) | Cheapest fix | Who |
 |---|---|---|---|
-| 1 | The next Play release cannot be built: aab.yml's check list drifted (4 entries) and it skips 7 guards incl. "Hudhud never writes to the book" | aab.yml calls merge_gate.sh; delete run_release_checks.sh; one manual aab run on a test branch | Claude |
+| 1 | The next Play release cannot be built: aab.yml's check list drifted (4 entries) and it skips 7 guards incl. "Hudhud never writes to the book" | aab.yml calls merge_gate.sh; delete run_release_checks.sh; first aab run with the owner's yes | Claude |
 | 2 | Voice questions in Devanagari are not measured by any floor; a money-side mistake there would pass every gate | VOICE part of OWNER160 spoken into the phone; a Devanagari copy of the money-direction suite read by a native reader | owner, native reader, Claude |
 | 3 | Knowledge cards with unlicensed or unreviewed sources answer in the app (52 ACTIVE cards cite NEEDS_PERMISSION sources, 13 ACTIVE cite SKIP_REPLACE sources, 6 ACTIVE are marked DROP; 5 scholar, 10 tax flags) | set them DRAFT except MUST_KEEP, non-flagged; replace later | Claude (edit), scholar (5 + BC-1390), owner (permissions) |
 | 4 | On-device tests are cancelled 2 of 3 runs; a commit can reach the owner's kmp-test APK with no on-device run | no cancel on the branch head, or one dispatched run per merge batch; show the last green on-device commit in the release notes | Claude |
@@ -326,7 +326,7 @@ row, a test or a doc of the v2 plan names, until that row is rewritten in the sa
 
 | Step | Do | Files | Check after |
 |---|---|---|---|
-| 1 | Fix the release gate: aab.yml step "Strings and generated copies" runs `bash scripts/merge_gate.sh`; `git rm scripts/run_release_checks.sh`; rewrite its 1 register row | 2 files (-66 lines) | merge gate; `check_bug_classes.py`; dispatch aab.yml on a test branch (owner's yes NOT needed: no upload, artifact only) |
+| 1 | Fix the release gate: aab.yml step "Strings and generated copies" runs `bash scripts/merge_gate.sh`; `git rm scripts/run_release_checks.sh`; rewrite its 1 register row | 2 files (-66 lines) | merge gate; `check_bug_classes.py`; do NOT dispatch aab.yml yourself: it publishes the `release-aab` and `release-test` tags, so its first run needs the owner's yes |
 | 2 | Archive the P1 pilot: `git mv` 10 scripts + 7 tests to `scripts/archive/p1-pilot/`; drop them from `hudhud_cycle.sh` lines 49-57; rewrite 84 register paths (`sed s#scripts/hudhud_X#scripts/archive/p1-pilot/hudhud_X#`) | 17 files, about 14,560 lines out of CI | `bash scripts/hudhud_cycle.sh --self-test` (time it: before 237 s); merge gate; `check_bug_classes.py` |
 | 3 | Archive finished experiments: hudhud_learners.sh + HudhudLearners.kt, hudhud_recipe.sh + HudhudRecipe.kt, HudhudSeedSide.kt + hudhud_seed_side.sh to `scripts/archive/` | 6 files, about 1,200 lines | `scripts/shared_harness/run.sh --lists-only`; merge gate |
 | 4 | Move `scripts/experiments/class_bank/` to `docs/archive/w5-class-bank/` (owner's evidence: RS-52..56, D15-23); fix the paths in rights register rows and w5 docs; README says "evidence, not a training source under v2" | 20 files, 3.2 MB | `hudhud_manifest.py --check`; merge gate |
