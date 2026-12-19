@@ -81,7 +81,8 @@ ORIGINS = [
      "written by Claude (Sonnet) in a project session on the owner's decision D15-12, 15 Dec 2026 "
      "(docs/reply-plan-design-15dec2026.md section 4); reviewed by Claude (Opus) in build step 2 the same day: two words taken out, "
      "three marked to their own language and six to the first word ('=' and '^'). Input words only, never copied into a reply; "
-     "shipped as HudhudReplyWords.kt (written from it by scripts/check_reply_plan.py --write, which checks it). Not training data for the sense."),
+     "shipped as HudhudReplyWords.kt (written from it by scripts/check_reply_plan.py --write, which checks it). Not training data for the sense. "
+     "19 Dec 2026: the two act cues CAN and OPINION (S17, HudhudAct) added by Claude (Opus) in the communication batch, 66 rows."),
     ("shared/hudhud/knowledge/atoms.tsv", "knowledge", "n/a", "no", "RS-16;RS-17;RS-02;RS-14;RS-19;RS-20;RS-21;RS-22;RS-23;RS-24;RS-25;RS-26;RS-27;RS-28;RS-29;RS-30;RS-31;RS-32",
      "Hudhud's knowledge atoms (Marhala 9, lane B, D16; 26 Nov 2026): what a shop word means, each with its source (an address, a "
      "tier 1-5) and the day it was read; the meanings are written in the app's own words in its nine strings.xml (RS-02: a Claude "

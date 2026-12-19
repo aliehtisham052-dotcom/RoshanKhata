@@ -23,9 +23,10 @@ from pathlib import Path
 EXPECTED = {"FIRM_TURN": 1, "OVERRULE": 3, "CERTAIN": 2, "SURE": 3, "MAYBE": 5, "REFINE": 1, "HALF": 1}
 START = "    private fun decide("
 END = "    /** Whether the sense's best meaning has a runner-up"
-CMP = re.compile(r"\bp >= (SENSE_FIRM_TURN|SENSE_OVERRULE|SENSE_CERTAIN|SENSE_SURE|SENSE_MAYBE|refine|0\.5)\b")
+# The bare 0.5 of decide was named SENSE_EVEN (RV1 step 3c, 19 Dec 2026): the same gate, still called HALF here.
+CMP = re.compile(r"\bp >= (SENSE_FIRM_TURN|SENSE_OVERRULE|SENSE_CERTAIN|SENSE_SURE|SENSE_MAYBE|SENSE_EVEN|refine|0\.5)\b")
 NAME = {"SENSE_FIRM_TURN": "FIRM_TURN", "SENSE_OVERRULE": "OVERRULE", "SENSE_CERTAIN": "CERTAIN", "SENSE_SURE": "SURE",
-        "SENSE_MAYBE": "MAYBE", "refine": "REFINE", "0.5": "HALF"}
+        "SENSE_MAYBE": "MAYBE", "SENSE_EVEN": "HALF", "refine": "REFINE", "0.5": "HALF"}
 
 
 def patch(text):
