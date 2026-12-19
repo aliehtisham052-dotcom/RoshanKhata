@@ -19,7 +19,7 @@ Regenerate it after every fix; the baseline (`scripts/hudhud_manner_baseline.tsv
 | S4.1 | SOFT | S4 ask only when ambiguous | 86 | 62 | 24 | 72.1 |
 | S4.2 | SOFT | S4 ask only when ambiguous | 1238 | 1238 | 0 | 100.0 |
 | S15.1 | SOFT | S15 cheap correction | 6 | 2 | 4 | 33.3 |
-| S5.1 | SOFT | S5 calibrated words | 4 | 0 | 4 | 0.0 |
+| S5.1 | SOFT | S5 calibrated words | 9 | 0 | 9 | 0.0 |
 | S5.2 | SOFT | S5 calibrated words | 132 | 132 | 0 | 100.0 |
 | S6.1 | SOFT | S6 say what I can do | 27 | 21 | 6 | 77.8 |
 | S6.2 | SOFT | S6 say what I can do | 4 | 2 | 2 | 50.0 |
@@ -47,12 +47,12 @@ Regenerate it after every fix; the baseline (`scripts/hudhud_manner_baseline.tsv
 | `app/src/main/res/values-b+ur+Latn/strings.xml` | 18 |
 | `app/src/test/resources/hudhud-golden/owner/Count.txt` | 14 |
 | `app/src/test/resources/hudhud-golden/owner/Counter.txt` | 14 |
+| `app/src/test/resources/hudhud-golden/owner/Goods.txt` | 14 |
 | `app/src/test/resources/hudhud-golden/cashier/Help.txt` | 11 |
 | `app/src/test/resources/hudhud-golden/owner/Help.txt` | 11 |
 | `app/src/test/resources/hudhud-golden/cashier/Count.txt` | 10 |
 | `app/src/test/resources/hudhud-golden/owner/Paper.txt` | 10 |
 | `app/src/test/resources/hudhud-golden/owner/Trend.txt` | 10 |
-| `app/src/test/resources/hudhud-golden/owner/Goods.txt` | 9 |
 | `app/src/test/resources/hudhud-golden/cashier/Person.txt` | 8 |
 | `app/src/test/resources/hudhud-golden/owner/Advise.txt` | 8 |
 
@@ -142,14 +142,14 @@ Proposed fix: add the 'Ye nahi?' chip and the other readings as chips under ever
 - `app/src/test/resources/hudhud-golden/owner/Guessed.txt:1`: a guessed reading (tookAs) shows no correction/alternate chip
 - `app/src/test/resources/hudhud-golden/cashier/Guessed.txt:1`: a guessed reading (tookAs) shows no correction/alternate chip
 
-### S5.1 (SOFT, S5 calibrated words): 4 failing of 4
+### S5.1 (SOFT, S5 calibrated words): 9 failing of 9
 
 Checks: forecast / estimate wording carries 'andaza' (English: 'estimate').
 Proposed fix: add 'andaza' to the forecast sentence.
 
 - `app/src/main/res/values-b+ur+Latn/strings.xml:1230`: forecast/estimate wording without 'andaza' (or 'estimate' in English): 'taqreeban'
-- `app/src/main/res/values-b+ur+Latn/strings.xml:1253`: forecast/estimate wording without 'andaza' (or 'estimate' in English): 'taqreeban'
-- `app/src/main/res/values-b+ur+Latn/strings.xml:4838`: forecast/estimate wording without 'andaza' (or 'estimate' in English): 'taqreeban'
+- `app/src/test/resources/hudhud-golden/owner/Goods.txt:93`: a forecast (how long the stock will last) is stated flat in its headline '1410 days': needs 'andaza'
+- `app/src/test/resources/hudhud-golden/owner/Goods.txt:256`: a forecast (how long the stock will last) is stated flat in its headline '1410 days': needs 'andaza'
 
 ### S5.2 (SOFT, S5 calibrated words): 0 failing of 132
 

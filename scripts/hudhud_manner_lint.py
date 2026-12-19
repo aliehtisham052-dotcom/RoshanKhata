@@ -331,7 +331,15 @@ def c_s15_1(r, ctx):
 
 
 def c_s5_1(r, ctx):
-    if not (_golden(r) or _ur_string(r)) or not r.texts:
+    if _golden(r) and re.search(r"facet=COVER", r.head):
+        if not r.figure:
+            return "skip"
+        # "how long will it last": a forecast whose headline must say 'andaza'
+        headline = " ".join([r.texts[0][1] if r.texts else "", r.figure or ""])
+        if ESTIMATE_WORD.search(headline) or (r.texts and ESTIMATE_WORD.search(r.texts[0][1])):
+            return None
+        return [(r.line, "a forecast (how long the stock will last) is stated flat in its headline '%s': needs 'andaza'" % (r.figure or "").strip())]
+    if not (_ur_string(r)) or not r.texts:
         return "skip"
     b = r.body
     if not FORECAST.search(b) or re.search(r"\b(estimate|andaza)", r.kind, re.I):

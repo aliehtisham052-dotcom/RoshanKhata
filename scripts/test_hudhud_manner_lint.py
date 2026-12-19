@@ -71,6 +71,10 @@ class RuleTests(unittest.TestCase):
 
     def test_s5_1_forecast_carries_andaza(self):
         self.pf("S5.1", string("hudhud_a", "Andaza hai ke ye 10 din chalega."), string("hudhud_a", "Ye 10 din chalega."))
+        flat = golden("Goods", ["In stock: 47 bag"], figure="40 days", head="Goods(ids=[1], facet=COVER, window=null)")
+        hedged = golden("Goods", ["Andaza: about 40 days"], figure="40 days", head="Goods(ids=[1], facet=COVER, window=null)")
+        self.assertEqual(verdict("S5.1", flat), "fail")
+        self.assertEqual(verdict("S5.1", hedged), "pass")
 
     def test_s5_2_verified_figure_has_no_hedge(self):
         self.pf("S5.2", golden("Count", ["Kamran: Rs 500"], figure="Rs 500", money=True),
