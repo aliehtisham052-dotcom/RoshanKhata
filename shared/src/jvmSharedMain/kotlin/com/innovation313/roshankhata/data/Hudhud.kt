@@ -6775,7 +6775,10 @@ object Hudhud {
         // Round 4 (4 Dec 2026): the rules' own readings, no meaning in the bank yet.
         is Ask.Rank, is Ask.Tally -> null
         // Wave 2 (4 Dec 2026): D63, D58, D60 — the rules' own readings, no meaning in the bank.
-        is Ask.Cheque, is Ask.Limit, is Ask.Cheapest -> null
+        // BC-1114 (19 Dec 2026): the credit room left ("Ali ko aur kitna udhaar de sakte hain") answers what the bank's party_limit asks
+        // (his limit, with what is used and what is left): it carries that label. The advice to raise it and his paying habit have none.
+        is Ask.Limit -> if (a.of == LimitAsk.ROOM) "party_limit" else null
+        is Ask.Cheque, is Ask.Cheapest -> null
         is Ask.Help -> "help_howto"
         is Ask.Act -> when (a.move) {
             Move.FLY -> "act_fly"
@@ -7678,13 +7681,26 @@ object Hudhud {
         if (unpaidInvoices(joined)) return Ask.Status(StatusOf.INVOICES)
         // The papers by what they hold (15 Nov 2026, the catalog's records group): a supplier bill's number, note and lines, a purchase
         // order's state, an invoice's lines, the schemes that run. Only the rules read them ([HudhudRecords], [decide]).
+        // BC-1115 (19 Dec 2026): the total of a span's papers ([papersSummed]): the supplier's bills of those days with their sum (a bill or
+        // an invoice word with the supplier's or the purchase side: Arabic and Farsi call both "فاتورة"/"فاکتور"), or the invoices made.
+        if (papersSummed(joined) && !has(joined, UTILITY)) {
+            val bought = m.has(HudhudMind.C.SUPPLIER) || has(joined, SUPPLIER_SIDE_WORDS) || has(joined, PURCHASE_SIDE) || has(joined, PURCHASES_AR)
+            if (bought && (has(joined, BILL_WORDS) || has(joined, BILLS_FORMS) || has(joined, DOCUMENTS) || m.any(HudhudMind.C.BILL, HudhudMind.C.INVOICE))) {
+                return Ask.Count(Thing.BILLS, window)
+            }
+            if (!bought && has(joined, DOCUMENTS)) return Ask.Count(Thing.INVOICES, window)
+        }
         recordPaper(joined, m, counting)?.let { return Ask.Paper(it) }
         // A supplier's bills not paid (15 Nov 2026, review O: "unpaid supplier bills" was a count of every bill): the bills that wait.
         // After the papers: a bill's own number or note is the paper's.
         if (unpaidSupplierBills(joined, m)) return Ask.Status(StatusOf.BILLS)
         if (has(joined, OTHER_DOCS)) page("intro_documents")?.let { return it }
         val billWord = has(joined, BILL_WORDS)
-        if (!counting && (has(joined, DOCUMENTS) || (billWord && has(joined, MAKE_DOC) && !has(joined, UTILITY) &&
+        // BC-1540 (19 Dec 2026): the papers of a span said with nothing made or sent and no way asked ("aaj ki invoices dikhao", "invoices
+        // of this week", "এই সপ্তাহের ইনভয়েস") are those days' invoices, never the documents page — which the held-out set, measured with
+        // three stub pages, never showed (BC-1113).
+        val papersOfDays = window != null && !has(joined, WAY) && !has(joined, MAKE_DOC)
+        if (!counting && !papersOfDays && (has(joined, DOCUMENTS) || (billWord && has(joined, MAKE_DOC) && !has(joined, UTILITY) &&
                 !has(joined, SUPPLIER_SIDE_WORDS)))
         ) page("intro_documents")?.let { return it }
         if (has(joined, UTILITY)) page("intro_cashbook")?.let { return it }
@@ -7729,8 +7745,10 @@ object Hudhud {
         }
         // Something new to put in the book ("naya mulazim add karna hai", "naya bill daalna hai"): the page of that
         // feature, which says how. Without this the help search took "add" to the page about adding a business.
+        // BC-1540 (19 Dec 2026): what WAS added over a span ("আজ কোনো সাপ্লায়ার বিল যোগ হয়েছে", "aaj koi bill add hua") asks the book,
+        // never the page that says how to add one; asking the way ("aaj bill kaise add karun") still opens it.
         if (has(joined, ADD_NEW) && !counting && VoiceQuestion.classify(joined) == null && !m.has(HudhudMind.C.CAME) &&
-            !has(joined, GOODS_CAME)
+            !has(joined, GOODS_CAME) && !(window != null && m.has(HudhudMind.C.HAPPENED) && !has(joined, WAY))
         ) {
             val key = when {
                 billWord || m.has(HudhudMind.C.BILL) -> "screen_bills"
@@ -7798,11 +7816,29 @@ object Hudhud {
     }
 
     /** The paper a sentence asks about by what it holds ([HudhudRecords.paper]), with this file's own word lists for what it excludes. */
-    private fun recordPaper(joined: String, m: HudhudMind.Read, counting: Boolean, named: Boolean = false): PaperOf? = HudhudRecords.paper(
+    private fun recordPaper(joined: String, m: HudhudMind.Read, counting: Boolean, named: Boolean = false): PaperOf? =
+        if (papersSummed(joined)) null else HudhudRecords.paper(
         joined, m, makes = has(joined, MAKE_DOC), supplierSide = named || has(joined, SUPPLIER_SIDE_WORDS), purchaseSide = has(joined, PURCHASE_SIDE),
         billWord = has(joined, BILL_WORDS), documents = has(joined, DOCUMENTS), otherDocs = has(joined, OTHER_DOCS), utility = has(joined, UTILITY),
         counting = counting, named = named, standing = has(joined, BILL_DUE) || has(joined, UNPAID_WORDS)
     )
+
+    /**
+     * BC-1115 (19 Dec 2026): the total of the papers of a span ("aaj ke supplier bills ki total raqam", "آج کے سپلائر بلوں کا جوڑ", "भाई आज के
+     * सप्लायर बिलों की टोटल रकम", "total nota pemasok hari ini") asks those days' bills with their sum ([Ask.Count] of [Thing.BILLS], whose
+     * card gives the total), never one paper's fields: a word of the sum, a span, and no single paper pointed at ("is bill ka total").
+     */
+    private fun papersSummed(joined: String): Boolean =
+        has(joined, PAPERS_SUM) && VoiceQuestion.windowOf(joined) != null && !has(joined, ONE_PAPER)
+
+    private val PAPERS_SUM by lazy { listOf("total", "totals", "kul", "jor", "jod", "majmooa", "ٹوٹل", "کل رقم", "جوڑ", "مجموعہ", "टोटल", "कुल", "जोड़",
+        "মোট", "সর্বমোট", "টোটাল", "مجموع", "إجمالي", "اجمالي", "الإجمالي", "جمع کل", "مجموعه", "ڪل", "جوڙ", "totalnya") }
+    /** Arabic's purchases with the article ("فواتير المشتريات"), which [PURCHASE_SIDE]'s bare "مشتريات" does not match (BC-1115). */
+    private val PURCHASES_AR by lazy { listOf("المشتريات", "الشراء") }
+    /** The bills' plural and joined forms [BILL_WORDS] does not hold (Hindi "बिलों", Sindhi "بلن", Bengali "বিলের"), for [papersSummed]'s count. */
+    private val BILLS_FORMS by lazy { listOf("बिलों", "बिलो", "بلن", "بلون", "বিলের", "বিলগুলো", "বিলগুলোর", "فواتير", "فاکتورها", "فاکتورهای") }
+    private val ONE_PAPER by lazy { listOf("is bill", "us bill", "this bill", "that bill", "is invoice", "this invoice", "اس بل", "اس انوائس", "इस बिल",
+        "उस बिल", "এই বিল", "ওই বিল", "هذه الفاتورة", "این فاکتور", "این بل", "هن بل", "tagihan ini", "nota ini", "faktur ini") }
 
     /** Whether a sentence is about reminding customers for money, in no bill's or supplier's sense. */
     /** Old or doubtful money owed: an ageing word together with a word for money owed, nobody and no product named. */
@@ -11787,7 +11823,10 @@ object Hudhud {
         if (topics.isEmpty()) return null
         // The words that only ask (how, where) say nothing of the page: "kahan" found the data page's title
         // ("Mera data kahan rehta hai?") for every "… kahan hai" (14 Nov 2026, the owner's question lists).
-        val q = said.filter { it.length >= 3 && it !in STOP_SET && norm(it) !in HOW_SET && norm(it) !in WAY_SET && it !in HELP_FILLER }.distinct()
+        // BC-1540 (19 Dec 2026): nor does a day ("aaj bill kaise add karun" found faq_snapshot by the "Aaj" of its title once the held-out set
+        // was read with the real pages, BC-1113): a span is when, never which page.
+        val q = said.filter { it.length >= 3 && it !in STOP_SET && norm(it) !in HOW_SET && norm(it) !in WAY_SET && it !in HELP_FILLER &&
+            VoiceQuestion.windowOf(it) == null }.distinct()
         if (q.isEmpty()) return null
         val docs = topics.map { t -> words(t.title).toSet() to words(t.text).toSet() }
         fun hit(w: String, set: Set<String>) = set.any { d ->
@@ -11818,7 +11857,10 @@ object Hudhud {
         // faq_snapshot for "aaj kitni baar paise jama kiye", "मैंने" faq_restore for "मैंने किताबें दीं", "customers" faq_delete).
         // Matched as phrases: WAY_SET's single words hold "di" of "di mana" and "se" of "kahan se".
         val asksWay = has(said.joinToString(" "), WAY)
-        if (!asksWay && bookSaid(said) && q.none { w -> hit(w, docs[best].first) && featureWord(w) }) return null
+        // BC-1540 (19 Dec 2026): so too a sentence that says a span of days and asks no way ("এই সপ্তাহে কি কি বদলানো হয়েছে", "امروز در برنامه چه
+        // کارها شد" found faq_snapshot by "today" and "has happened" in its title once the real pages were measured, BC-1113).
+        val spanSaid = VoiceQuestion.windowOf(said.joinToString(" ")) != null
+        if (!asksWay && (bookSaid(said) || spanSaid) && q.none { w -> hit(w, docs[best].first) && featureWord(w) }) return null
         return topics[best].key
     }
 
@@ -11844,7 +11886,8 @@ object Hudhud {
     private val BOOK_CONCEPTS by lazy { setOf(HudhudMind.C.MONEY, HudhudMind.C.PAYMENT) }
     private val BOOK_TOTAL by lazy { listOf("total", "kul", "ٹوٹل", "टोटल", "कुल").map { norm(it) }.toSet() }
 
-    private val NOT_A_FEATURE by lazy { setOf(HudhudMind.C.ME, HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER) }
+    // BC-1540: "has happened" (hua, ہوا, হয়েছে, شد) names no page either.
+    private val NOT_A_FEATURE by lazy { setOf(HudhudMind.C.ME, HudhudMind.C.CUSTOMER, HudhudMind.C.SUPPLIER, HudhudMind.C.HAPPENED) }
 
     /**
      * Little words of a sentence that name no page (16 Nov 2026, the owner's lists: "ایک", "میں", "اگر", "بعد", "جائے" found the heir's-key

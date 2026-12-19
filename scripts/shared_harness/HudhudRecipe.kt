@@ -36,11 +36,8 @@ object HudhudRecipe {
         Hudhud.Name(101, "Urea"), Hudhud.Name(102, "یوریا"), Hudhud.Name(103, "يوريا"), Hudhud.Name(104, "यूरिया"),
         Hudhud.Name(105, "ইউরিয়া"), Hudhud.Name(106, "DAP"), Hudhud.Name(107, "Sugar")
     )
-    private val heldTopics = listOf(
-        Hudhud.Topic("faq_backup", "Backup بیک اپ بیک‌اپ बैकअप ব্যাকআপ نسخة احتياطية پشتیبان cadangan", "Take a backup of the book"),
-        Hudhud.Topic("faq_invoice", "Invoice انوائس اِنوائس इनवॉइस বিল ইনভয়েস فاتورة فاکتور faktur bill", "Make an invoice"),
-        Hudhud.Topic("faq_customer", "Customer گاہک گراهڪ ग्राहक গ্রাহক عميل مشتری pelanggan", "Add a customer")
-    )
+    /** BC-1113: the app's own help pages of the row's language ([HudhudRealPages.heldOut]), never three stubs. */
+    private fun heldTopics(lang: String) = HudhudRealPages.heldOut(lang)
 
     private fun heldFilled(lang: String, text: String): String {
         val (name, item) = when (lang) {
@@ -85,7 +82,7 @@ object HudhudRecipe {
     private fun readRows(): List<String> = rows.map { r ->
         when (r.set) {
             "heldout" -> {
-                val got = Hudhud.understand(r.said, heldNames, heldTopics, r.lang, heldGoods)
+                val got = Hudhud.understand(r.said, heldNames, heldTopics(r.lang), r.lang, heldGoods)
                 shownOf(got)
             }
             "owner_set", "owner_1000" -> HudhudShown.of(Hudhud.understand(r.said, names, ownerTopics, null, goods))
