@@ -263,6 +263,11 @@ the Play feature module.
 5. **Minimum phone**: hide the option below 3 GB RAM and on 32-bit phones, arm64 only. Recommendation: YES (the 4 GB target of the plan;
    smaller phones would fall back almost every time).
 
+**Owner decision, 19 Dec 2026 07:05 (Karachi):** YES to all five recommendations above, with the minimum phone fixed at 3 GB RAM and
+arm64 only. The old Hudhud (rules + sense.bin) keeps running on every phone, the model is only an optional download. The 3 GB line and
+every number in this design (8 s, 1.2 GB peak) stay TARGETS until measured on real phones. Nothing here is a yes to a push, an APK, an
+MSI or a Play Console change; each of those still needs his own separate yes.
+
 ## 14. Already reusable in the repo
 
 - `shared/.../data/LiveControl.kt` (kill switch file, 6 h cache, 8 s deadline, 16 KB cap, last-known on no answer) + `LiveControlFetchTest`.
