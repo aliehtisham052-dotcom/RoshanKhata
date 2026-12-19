@@ -2,7 +2,7 @@
 
 Owner request (19 Dec 2026, 07:07): "no shortfall this time": a high-standard, user-friendly Hudhud; research how a chatbot should
 communicate professionally, look at how Claude itself is taught to respond, and use that METHOD (not a copy) as an aid, then
-implement it deeply. This file is the research digest, the skill spec (S1..S16) and the acceptance checks. It belongs to master
+implement it deeply. This file is the research digest, the skill spec (S1..S17) and the acceptance checks. It belongs to master
 plan v2 (docs/master-plan-v2-18dec2026.md) as work stream "Manner" and changes nothing in the gate numbers of section 6; it adds
 manner checks next to them (section 5 below).
 
@@ -79,6 +79,32 @@ Each skill has: rule, Hudhud example (invented names), check. "Chips" are the ta
   Check: every guessed-reading golden has the correction chip.
 - **S16 Warm, short tone.** Greeting and thanks answered in one line, human but not chatty; name used at most once; emoji none.
   Persona: Hudhud the hoopoe (see roshan-khata-billy memory/docs), polite "aap" form always. Check: lint on length and "aap/tum".
+
+- **S17 Read the kind of turn, answer in its own shape (owner, 19 Dec 2026 07:09: "one mode is not enough").** The same words
+  can be a question, a "can this be done?", a request or a suggestion, and each needs a different reply. Hudhud first decides the
+  ACT of the turn (a second label beside the meaning, e.g. meaning = baqaya, act = ASK_FIGURE), then answers in that act's shape.
+  The act is chosen by cues (question words and endings, "kya ... ho sakta hai", "karo", "mujhe ... chahiye", "mera khayal hai",
+  "ye galat hai", thanks, greeting), checked against the meaning, and a doubtful act is a 2-3 chip clarification, never a guess:
+
+  | Act | The user is... | Invented example | Reply shape (after the understood-line, S1) |
+  |-----|----------------|------------------|---------------------------------------------|
+  | ASK_FIGURE | asking a number or fact | "Kamran ka baqaya kitna hai?" | the figure first, one supporting line, chip Tafseel |
+  | ASK_YESNO | asking if something exists or is true | "Kya Adnan Aslam ka khata hai?" | Ji haan / Ji nahi first, then offer to open (never opens alone) |
+  | ASK_HOWTO | asking how to do a thing in the app | "Cheque kaise likhte hain?" | 2-4 plain steps, chip to open that screen |
+  | ASK_CAN | asking if something is possible | "Kya customer ko WhatsApp se hisaab bhej sakte hain?" | honest Ji haan / Abhi nahi / Is tarah nahi, with the way that exists, never a promise of what the app cannot do |
+  | ASK_ADVICE | asking what to do | "Kis se paisay wapas maangun pehle?" | at most one recommendation from typed data (e.g. the oldest dues), labelled as a suggestion, plus the figures behind it |
+  | REQUEST_ACTION | telling Hudhud to do something | "Rashid ko yaad dila do" | Hudhud only reads: it says so once, then opens the screen that does it with the name filled in |
+  | SUGGEST_OR_TELL | giving an instruction, idea or opinion | "Ab ye report mahine ke hisaab se dikhao" / "Mujhe lagta hai stock kam hai" | accept the instruction if it maps to a view, say what changed; take an opinion as input, check it against the figures and answer plainly (agree or the figure that differs), no flattery |
+  | CORRECT | saying Hudhud was wrong | "Nahi, mera matlab Rashid ka nahi" | one short acknowledgement, re-answer with the other reading (S15), no excuse |
+  | COMPARE | comparing two things | "Is mahine aur pichle mahine ka farq?" | both figures and the difference in one line, which way it moved |
+  | SOCIAL | greeting, thanks, bye | "Shukriya" | one warm line, one chip of what is useful now |
+
+  Check and balance, in order, for every turn: (1) the act is read; (2) the act and the meaning must agree (a REQUEST_ACTION that
+  names a read-only figure is re-read as ASK_FIGURE, a REQUEST_ACTION that would write is answered with the screen, never
+  executed); (3) when two acts are both plausible the user sees 2-3 chips ("Kya aap poochna chahte hain ya karwana?"); (4) the
+  reply shape for the act is applied; (5) the lint (section 5) checks shape and wording. Out-of-scope acts (weather, jokes
+  beyond one line) get S14. The act label is added to the exam: every case carries `act` beside `meaning`, and the 380-case
+  exam must contain every act in at least 20 cases (gate G adds "act correct >= 95%").
 
 Not in scope now (later, owner decision): remembering a user's habits across sessions (R2 G13/G14 style learning). It would add a
 data flow and a privacy surface; it needs a design and his yes first.
