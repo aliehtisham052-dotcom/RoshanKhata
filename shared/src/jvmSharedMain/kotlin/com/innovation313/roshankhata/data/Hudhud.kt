@@ -4287,7 +4287,7 @@ object Hudhud {
         "پیسے دے سکتا ہے", "पैसे दे सकता है") }
     private val TO_HIM: Set<String> by lazy { listOf("ko", "kou", "کو", "को").map { norm(it) }.toSet() }
     private val SHOP_CAN_GIVE by lazy { listOf("de sakta hoon", "de sakta hun", "de sakti hoon", "de sakti hun", "de sakun", "de sakoon",
-        "de sakte hain hum", "can i give", "can we give", "دے سکتا ہوں", "دے سکوں", "दे सकता हूं", "दे सकता हूँ", "दे सकूं") }
+        "de sakte hain hum", "can i give", "can we give", "دے سکتا ہوں", "دے سکوں", "दे सकता हूं", "दे सकता हूँ", "दे सकूं", "نسیه بدم", "نسیه بدهم") }
     private val ROOM_ONLY_WORDS by lazy { listOf("gunjaish", "limit mein", "limit me", "limit baqi", "limit bachi", "room left", "گنجائش",
         "لمٹ میں", "गुंजाइश", "लिमिट में") }
 
@@ -4301,13 +4301,15 @@ object Hudhud {
 
     private val LIMIT_ROOM_WORDS by lazy { listOf("de sakta", "de sakte", "de sakti", "de sakun", "de sakoon", "gunjaish", "limit mein kitna",
         "limit me kitna", "limit baqi", "limit bachi", "room left", "can i give", "can we give", "more credit can i",
-        "دے سکتا", "دے سکتے", "گنجائش", "لمٹ میں کتنا", "दे सकता", "दे सकते", "गुंजाइश", "लिमिट में कितना") }
+        "دے سکتا", "دے سکتے", "گنجائش", "لمٹ میں کتنا", "दे सकता", "दे सकते", "गुंजाइश", "लिमिट में कितना",
+        // BC-1349 E2: Farsi "تا چقدر میتونم به X نسیه بدم" (how much credit can I give X).
+        "نسیه بدم", "نسیه بدهم") }
     /**
      * Room left is a how-much ("kitna", "gunjaish", "limit mein kitna"): "Ali mujhe de sakta hai" is not, and a yes or no ("can I give
      * Bashir more credit", "Ali ko aur udhaar doon?") is Marhala 10's more-credit advice ([Ask.Advise]), never this.
      */
     private val ROOM_CONTEXT by lazy { listOf("kitna", "kitni", "kitne", "how much", "gunjaish", "limit mein", "limit me", "limit baqi",
-        "limit bachi", "room left", "کتنا", "کتنی", "گنجائش", "कितना", "कितनी", "गुंजाइश") }
+        "limit bachi", "room left", "کتنا", "کتنی", "گنجائش", "कितना", "कितनी", "गुंजाइश", "تا چقدر") }
     private val LIMIT_NOUNS by lazy { listOf("limit", "hadd", "had", "لمٹ", "لیمٹ", "حد", "लिमिट", "हद") }
     private val RAISE_WORDS by lazy { listOf("barha", "barhaa", "barhao", "barhaun", "barhaon", "barhani", "barhana", "badha", "badhao", "badhaun",
         "bara do", "bara doon", "zyada kar", "ziada kar", "upar kar", "increase", "raise", "بڑھا", "بڑھاؤ", "بڑھانی", "बढा", "बढ़ा",
@@ -5428,6 +5430,11 @@ object Hudhud {
                 return Ask.Record(RecordFacet.STAFF_PAY, who, VoiceQuestion.Window.LAST_MONTH)
             }
             if (paidSaid && !dueSaid) staffRec(RecordFacet.STAFF_PAID)?.let { return it }
+            // BC-1349 E8 (19 Dec 2026): when the staff's salary is due ("staff ki salary kab deni hai"), nobody named: the staff's dues,
+            // never the shop's payables by "deni hai".
+            if (salary && who.isEmpty() && named.isEmpty() && dueSaid && window == null && mind.has(HudhudMind.C.WHEN)) {
+                return Ask.Status(StatusOf.STAFF)
+            }
             // An advance said by its word with no name and no day (review O: "staff ko advance kitna diya" was a count of the staff):
             // the staff's standing, which the held-out set reads it as.
             if (has(joined, ADVANCE_WORDS) && staffWord) return Ask.Status(StatusOf.STAFF)
@@ -8378,19 +8385,29 @@ object Hudhud {
     private fun facetOf(m: HudhudMind.Read, spanLast: Boolean = false): Facet? {
         val last = !spanLast && m.has(HudhudMind.C.LAST)
         return when {
-        m.has(HudhudMind.C.PHONE) -> Facet.PHONE
-        m.has(HudhudMind.C.LIMIT) -> Facet.LIMIT
+        m.has(HudhudMind.C.PHONE) || has(m.said.joinToString(" "), FACET_PHONE_SAID) -> Facet.PHONE
+        m.has(HudhudMind.C.LIMIT) || has(m.said.joinToString(" "), FACET_LIMIT_SAID) -> Facet.LIMIT
         m.has(HudhudMind.C.PROMISE) -> Facet.PROMISE
         // "Since when has he not paid" is his last payment, not the day he began (25 Nov 2026, H4: the rules said SINCE, the retrained sense 0.89 sure of the payment).
         (m.has(HudhudMind.C.SINCE_WHEN) && !m.has(HudhudMind.C.PAYMENT)) || (m.has(HudhudMind.C.FIRST) && m.any(HudhudMind.C.ENTRY, HudhudMind.C.WHEN, HudhudMind.C.DATE, HudhudMind.C.PAYMENT)) -> Facet.SINCE
         m.has(HudhudMind.C.PAYMENT) && (last || m.any(HudhudMind.C.WHEN, HudhudMind.C.DATE, HudhudMind.C.SINCE_WHEN)) -> Facet.LAST_PAYMENT
         last || (m.has(HudhudMind.C.ENTRY) && m.any(HudhudMind.C.WHEN, HudhudMind.C.DATE)) -> Facet.LAST_ENTRY
         m.any(HudhudMind.C.ENTRY, HudhudMind.C.TIMES) && m.any(HudhudMind.C.HOW_MANY, HudhudMind.C.ALL) -> Facet.ENTRIES
-        m.any(HudhudMind.C.FATHER, HudhudMind.C.VILLAGE, HudhudMind.C.ADDRESS, HudhudMind.C.INFO, HudhudMind.C.WHERE, HudhudMind.C.NAME) -> Facet.DETAILS
+        m.any(HudhudMind.C.FATHER, HudhudMind.C.VILLAGE, HudhudMind.C.ADDRESS, HudhudMind.C.INFO, HudhudMind.C.WHERE, HudhudMind.C.NAME) ||
+            has(m.said.joinToString(" "), FACET_VILLAGE_SAID) -> Facet.DETAILS
         m.has(HudhudMind.C.WHO) && !m.any(HudhudMind.C.PAYMENT, HudhudMind.C.ENTRY, HudhudMind.C.HOW_MANY) -> Facet.DETAILS
         else -> null
         }
     }
+
+    /**
+     * BC-1349 group E2 (19 Dec 2026): a named man's number, limit or village said in Farsi, read by the RULES (never [HudhudMind]'s
+     * words, which are the sense's features, D15-26): "شماره X چنده", "لیمیت X چنده", "X از کدام روستاست". With no sense the rules
+     * read his balance, a money figure in place of the fact.
+     */
+    private val FACET_PHONE_SAID by lazy { listOf("شماره", "شمارش", "شماره اش", "شماره تلفن", "شماره موبایل") }
+    private val FACET_LIMIT_SAID by lazy { listOf("لیمیت", "سقف اعتبار", "سقف نسیه") }
+    private val FACET_VILLAGE_SAID by lazy { listOf("روستا", "روستاست", "روستای", "کدام ده") }
 
     /**
      * What is asked about a named product: its suppliers' rates (cheaper, dearer, from whom), when it last came, its
@@ -8413,6 +8430,8 @@ object Hudhud {
             sold -> GoodsFacet.SOLD
             m.said.joinToString(" ").let { has(it, BOUGHT_FROM) || BOUGHT_FROM_EN.containsMatchIn(it) } -> GoodsFacet.SUPPLIERS
             m.any(HudhudMind.C.CHEAP, HudhudMind.C.DEAR, HudhudMind.C.SUPPLIER, HudhudMind.C.FROM_WHOM) -> GoodsFacet.SUPPLIERS
+            // BC-1349 group E4 (19 Dec 2026): who supplies it, said in Bengali or Indonesian, read by the rules (not [HudhudMind]).
+            has(m.said.joinToString(" "), GOODS_SUPPLIERS_SAID) -> GoodsFacet.SUPPLIERS
             m.has(HudhudMind.C.CAME) && m.any(HudhudMind.C.LAST, HudhudMind.C.WHEN, HudhudMind.C.DATE) -> GoodsFacet.LAST_IN
             // How long since it came ("Urea aaye kitne din ho gaye", "how many days since Urea came"; 17 Nov 2026, L004): the last
             // delivery, whose day the card gives. It was the product's overview.
@@ -8422,6 +8441,8 @@ object Hudhud {
             m.has(HudhudMind.C.WHO) && m.has(HudhudMind.C.BOUGHT) -> GoodsFacet.BUYERS
             m.any(HudhudMind.C.STOCK, HudhudMind.C.LEFT, HudhudMind.C.PENDING) || figure == VoiceQuestion.Kind.TO_GET ||
                 figure == VoiceQuestion.Kind.TO_GIVE -> GoodsFacet.STOCK
+            // BC-1349 group E4: what is left of it in Arabic ("فاضل منه كام") or in the godown in Sindhi ("گودام ۾ ... ڪيترو پيو"), rules only.
+            !m.any(HudhudMind.C.PRICE, HudhudMind.C.COST) && has(m.said.joinToString(" "), GOODS_LEFT_SAID) -> GoodsFacet.STOCK
             // "Urea hai ya khatam", "DAP khatam ho gayi kya", "is Sugar finished" (14 Dec 2026, BC-1106): a product said to be finished or
             // running low asks what is left of it — it was the product's whole card. A price or a cost beside it keeps its own facet.
             // Only the words that say FINISHED, never "kam" ("less": "Urea pe munafa kam hai" is the profit, "Urea kam bik raha hai"
@@ -8440,6 +8461,12 @@ object Hudhud {
         else window ?: if (figure == VoiceQuestion.Kind.SALES_TODAY) VoiceQuestion.Window.TODAY else VoiceQuestion.Window.THIS_MONTH
         return Ask.Goods(ids, facet, w)
     }
+
+    /** BC-1349 E4: a product's suppliers by their own verb (Bengali "সাপ্লাই দেয়", Indonesian "perusahaan mana ... kasih"). */
+    private val GOODS_SUPPLIERS_SAID by lazy { listOf("সাপ্লাই দেয়", "সাপ্লাই করে", "সাপ্লায়ার কে", "perusahaan mana", "supplier mana",
+        "dari siapa") }
+    /** BC-1349 E4: what is left of a product (Arabic "فاضل", Sindhi godown "گودام ۾"). */
+    private val GOODS_LEFT_SAID by lazy { listOf("فاضل منه", "فاضل منها", "كم فاضل", "فاضل كام", "فاضل كم", "گودام ۾", "گودام ۾ ڪيترو") }
 
     /** A how-much with its side stated ([VoiceQuestion.sideStated]) and no "who": the shop's total to get or to give. */
     private fun totalStated(heard: String, joined: String): Boolean =

@@ -1930,12 +1930,14 @@ object VoiceQuestion {
 
     private val DUES_NOUNS = listOf("baqaya", "bakaya", "baqaaya", "udhaar", "udhar", "udhaar", "qarz", "karz", "dues", "debt", "debts",
         "outstanding", "owed", "owes", "owing", "utang", "utangnya", "piutang", "piutangnya", "tunggakan", "بقایا", "بقایہ", "ادھار", "قرض",
-        "बकाया", "उधार", "कर्ज", "क़र्ज़", "বাকি", "পাওনা", "ধার", "دين", "ديون", "مديونية", "بدهی", "بدهکاری", "اڌار", "بقايا")
+        "बकाया", "उधार", "कर्ज", "क़र्ज़", "বাকি", "পাওনা", "ধার", "دين", "ديون", "مديونية", "بدهی", "بدهکاری", "اڌار", "بقايا",
+        // BC-1349 E8 (19 Dec 2026): Farsi "debtor" ("بزرگترین بدهکار کیست": who is the biggest debtor).
+        "بدهکار")
     private val DUES_SUPER = listOf("largest", "heaviest", "greatest", "maximum", "highest", "biggest", "bara", "bada", "bari", "badi", "baray",
         "bhaari", "bhari", "bhaary", "زیادہ", "بڑا", "بڑی", "بڑے", "بھاری", "बड़ा", "बड़ी", "बड़े", "भारी", "সবচেয়ে বড়", "বড়", "أكبر", "اكبر",
         "أعلى", "بزرگترین", "بیشترین", "paling besar", "terbesar", "paling banyak", "وڏو", "وڏي")
     private val DUES_WHO = listOf("kis", "kiska", "kiski", "kiske", "kaun", "kon", "konsa", "kaunsa", "which", "who", "whose", "کس", "کون",
-        "کسکا", "किस", "किसका", "कौन", "কোন", "কার", "কে", "أي", "اي", "من", "siapa", "mana", "کدام", "چه کسی", "ڪنهن", "ڪير")
+        "کسکا", "किस", "किसका", "कौन", "কোন", "কার", "কে", "أي", "اي", "من", "siapa", "mana", "کدام", "چه کسی", "ڪنهن", "ڪير", "کیست")
     /** Dues that are not a customer's to the shop: a bank's, a loan taken, the staff's. */
     private val DUES_NOT_CUSTOMER = listOf("bank", "loan", "staff", "salary", "tankhwah", "mulazim", "بینک", "تنخواہ", "ملازم", "बैंक",
         "तनख्वाह", "कर्मचारी", "بنک", "وام", "pinjaman", "gaji", "karyawan")
