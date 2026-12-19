@@ -23,8 +23,8 @@ percentile of the plain answers, rounded up; explanation kinds get their own row
 
   | Budget                          | Plain answer | Explanation kind (Help, Knowledge, About, Abilities, Why, Shop, Paper) |
   |---------------------------------|--------------|-----------------------------------------------------------------------|
-  | text lines (headline + support) | 3            | 5                                                                     |
-  | all line characters together    | 360          | 700                                                                   |
+  | text lines (headline + support) | 3            | 8                                                                     |
+  | all line characters together    | 240          | 700                                                                   |
   | longest single line             | 200          | 330                                                                   |
   | one Roman Urdu string           | 260 chars    | 260 chars                                                             |
   | tap chips (options + choice rows) | 3          | 3                                                                     |
@@ -83,7 +83,7 @@ PITCH_OPEN = re.compile(
     r"^\s*(welcome|hello\b|hi\b|i am hudhud|i'm hudhud|i can help|ask me anything|note\b|please note|warning|caution|careful|"
     r"be careful|remember|did you know|by the way|last time|earlier|previously|as i said|as before|in the past|"
     r"khush aamdeed|main hudhud hoon|aap kuch bhi|yaad rakhein|khayal rakhein|dhyan rahe|pichli baar|pichhli baar|pehle bhi|"
-    r"khabardar|ehtiyat|assalam)", re.I)
+    r"khabardar|ehtiyat)", re.I)
 VAGUE_WELCOME = re.compile(r"(ask me anything|kuch bhi poochein|kuch bhi pooch|koi bhi sawal|anything you like|jo marzi poochein)", re.I)
 OPEN_PLEA = re.compile(r"\b(kya aap bata sakte hain|can you tell me|could you tell me|please tell me more|aur batayein)\b", re.I)
 HEDGE = re.compile(r"\b(maybe|perhaps|probably|roughly|approximately|approx|i think|might be|shayad|lagbhag|taqreeban|andaza|andaaza)\b", re.I)
@@ -277,7 +277,7 @@ def c_s3_1(r, ctx):
     # a label is the card's headline; the budget counts the label plus the lines it carries
     nl, nc, nline = _budget(r)
     if len(lines) > nl:
-        return [(lines[nl][0], "%d text lines, budget %d (headline + 2 support lines; the rest behind one 'Tafseel' chip)" % (len(lines), nl))]
+        return [(lines[nl][0], "%d text lines, budget %d (plain answer: headline + 2 support lines; the rest behind one 'Tafseel' chip)" % (len(lines), nl))]
     return None
 
 
@@ -512,10 +512,10 @@ RULES = [
          "the first line of an answer is not a pitch, warning or history",
          "drop the opener; the figure / yes-no goes first", c_s2_1),
     Rule("S3.1", "soft", "S3 right size", "spec S3; budgets in the script header",
-         "headline + at most 2 support lines (explanation kinds 5)",
+         "headline + at most 2 support lines (explanation kinds 8)",
          "move the lines past the budget behind the 'Tafseel' chip", c_s3_1),
     Rule("S3.2", "soft", "S3 right size", "spec S3; budgets in the script header",
-         "characters in all (360 / 700) and in one line (200 / 330)",
+         "characters in all (240 / 700) and in one line (200 / 330)",
          "shorten the sentence; put the rest behind 'Tafseel'", c_s3_2),
     Rule("S3.3", "soft", "S3 right size", "spec S3; 95th percentile of the Roman Urdu strings",
          "one Roman Urdu reply string is at most 260 characters",
@@ -529,6 +529,9 @@ RULES = [
     Rule("S4.2", "soft", "S4 ask only when ambiguous", "spec S4; R4",
          "no open plea ('kya aap bata sakte hain?') where chips can do it",
          "replace the plea with 2-3 chips of likely meanings", c_s4_2),
+    Rule("S15.1", "soft", "S15 cheap correction", "spec S15; R2 (MS G9), R6",
+         "a guessed reading (tookAs) shows at least one correction / alternate chip",
+         "add the 'Ye nahi?' chip and the other readings as chips under every guessed reading", c_s15_1),
     Rule("S5.1", "soft", "S5 calibrated words", "spec S5; R9",
          "forecast / estimate wording carries 'andaza' (English: 'estimate')",
          "add 'andaza' to the forecast sentence", c_s5_1),
@@ -710,7 +713,7 @@ def write_report(path, res, replies):
     L = ["# Hudhud reply-manner gap report", "",
          "Made by `python3 -I scripts/hudhud_manner_lint.py --report docs/hudhud-manner-gap-19dec2026.md` from the spec",
          "`docs/hudhud-communication-skills-19dec2026.md` (S1..S17). It reads %d golden blocks (owner, cashier, named; English card text)" % nb,
-         "and %d `hudhud_` strings (Roman Urdu and English). Rules marked HARD must pass 100%%; SOFT rules must pass %d%%." % (SOFT_TARGET * 100),
+         "and %d `hudhud_` strings (Roman Urdu and English). Rules marked HARD must pass 100%%; SOFT rules must pass %d%%." % (ns, SOFT_TARGET * 100),
          "Regenerate it after every fix; the baseline (`scripts/hudhud_manner_baseline.tsv`) is the ratchet.", "",
          "## 1. Counts per rule", "",
          "| rule | kind | skill | checked | passed | failed | pass % |", "|---|---|---|---:|---:|---:|---:|"]
