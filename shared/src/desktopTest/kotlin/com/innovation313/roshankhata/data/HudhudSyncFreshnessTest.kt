@@ -22,9 +22,10 @@ class HudhudSyncFreshnessTest : AnswerFigureBase() {
     }
 
     private val sales = Hudhud.Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)
+    private var books = 0
 
     private fun cardWith(seen: Long?, ask: Hudhud.Ask = sales, fails: Boolean = false): Pair<AnswerCard, SyncEnv> = runBlocking {
-        val dao = book("sync")
+        val dao = book("sync${books++}")
         val env = SyncEnv(env(), seen, fails)
         AnswerBook.answer(env, dao, ask, dao.partiesWithBalanceOnce()) to env
     }
