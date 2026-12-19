@@ -74,6 +74,9 @@ def check_exam(files, expected_hashes, force):
     return True
 
 
+RUN_WIN = PACK.parents[1] / "shared_harness" / "run_win.py"
+
+
 def find_bash():
     """Git Bash on Windows (WSL's bash.exe in System32 would not do); else the first bash on PATH."""
     if os.name == "nt":
@@ -99,6 +102,15 @@ def run_baseline(cfg, exam, out, config_args):
     if not dump.exists():
         if not run_cmd([py, "inputs", *[x for e in exam for x in ("--exam", e)], "--out-dir", str(out)], "baseline: inputs"):
             return None
+        win = [sys.executable, "-X", "utf8", "-I", str(RUN_WIN), "baseline", str(out / "baseline_cases.tsv"), str(out / "baseline_book.tsv"), str(dump)]
+        if os.name == "nt":                                           # Windows: the Python launcher (BC-1454), no Git Bash needed
+            print("running the Kotlin harness with run_win.py (first compile takes a minute or two)...", flush=True)
+            r = subprocess.run(win)
+            if r.returncode != 0:
+                print(f"baseline: the Kotlin harness failed (exit {r.returncode}); the message above says what is missing. Fix it and run this again, or run it by hand:\n  "
+                      + subprocess.list2cmdline(win))
+                return None
+            return finish_baseline(py, exam, dump, out, config_args)
         bash, java = find_bash(), shutil.which("java")
         sh = PACK / "baseline_dump.sh"
         posix = lambda p: Path(p).as_posix()                        # Git Bash wants C:/Users/..., not C:\\Users\\...
@@ -113,6 +125,10 @@ def run_baseline(cfg, exam, out, config_args):
             print("baseline: Java or bash was not found on this machine. Run this on a machine that has them, then copy the dump file to "
                   f"{dump} and run again:\n  {manual}")
             return None
+    return finish_baseline(py, exam, dump, out, config_args)
+
+
+def finish_baseline(py, exam, dump, out, config_args):
     pred = out / "pred_baseline.tsv"
     ok = run_cmd([py, "convert", *[x for e in exam for x in ("--exam", e)], "--dump", str(dump), "--out", str(pred), *config_args], "baseline: convert")
     return pred if ok else None

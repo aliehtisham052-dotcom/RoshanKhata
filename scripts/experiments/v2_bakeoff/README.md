@@ -26,11 +26,16 @@ setup.bat
 ```
 Ye ek alag "kamra" (`.venv`) banata hai aur torch, transformers, numpy lagata hai. Agar `llama-cpp-python` ka wheel na mile to koi baat nahi: wo likh deta hai, aur Qwen ke liye doosra raasta (llama-server) use hoga (qadam 3).
 
-**Qadam 2. Baseline ke liye ek martaba ke tools (agar baseline chahiye).** Engine Kotlin mein hai, isliye chahiye: Java 17 ya naya (JDK), "Git for Windows" (Git Bash) aur Gradle 8.14 ka zip khol kar us ka `lib` folder. Phir ek martaba (apne Gradle ke `lib` ka path likhein):
+**Qadam 2. Baseline ke liye ek martaba ke tools (agar baseline chahiye).** Engine Kotlin mein hai, isliye chahiye: Java 17 ya naya (JDK) aur Gradle 8.14 ka zip khol kar us ka `lib` folder. **Git Bash ab zaroori nahi**: Windows par `run_all.bat` khud `scripts\shared_harness\run_win.py` chalata hai (Python ka launcher). Gradle ke `lib` ka path ek martaba likhein:
 ```
 setx KOTLIN_LIB "C:\gradle-8.14\lib"
 ```
-(naya Command Prompt kholein). Ye qadam Windows par abhi test nahi hua (Claude ke paas Linux hai); agar ruk jaye to screenshot bhejein. Baseline ke baghair bhi baaqi do contenders chal jaate hain: `--only qwen,encoder`.
+(naya Command Prompt kholein). Phir check karein ke Java aur lib mil gaye:
+```
+baseline_dump.bat check
+```
+Agar Java na mile to `baseline_dump.bat check --java "C:\Program Files\Eclipse Adoptium\jdk-17...\bin\java.exe"` likhein. Ghalti ka paigham Roman Urdu mein aata hai aur batata hai kya kami hai. Baseline ke baghair bhi baaqi do contenders chal jaate hain: `--only qwen,encoder`.
+**Ye qadam sirf aap ke Windows laptop par verify ho sakta hai**: Claude ke paas Linux hai, wahan `run_win.py` ne `baseline_dump.sh` jaisa hi nateeja diya (12 invented jumlon par har column barabar, sirf `ms` waqt ka farq), aur is ke pure hisson ke tests pass hain. Windows par asli compile aur chalna (`;` wala classpath, Java ka asli path, space wale folder ke naam) abhi test nahi hua; agar ruk jaye to screenshot bhejein.
 
 **Qadam 3. Model files (internet; har command pehle URL dikhata hai aur "yes" poochta hai).** Ek ek karke:
 ```
@@ -84,7 +89,7 @@ Ye pehle exam check karta hai (hash, spec ki ghaltiyan, bank se milte jumlay), p
 | `run_all.py`, `run_all.bat` | One run: hash + spec check + leak check of the exam, the three contenders (each in its own process, so each peak RAM is its own), table, gate, `out/report.txt`, `out/results.json` |
 | `score.py` | Scorer: same exam, one prediction file per contender. Standard library only |
 | `gate.py` | Gate G of master plan v2 section 6 as pass/fail printout; thresholds from `config.json` `gate` |
-| `contender_baseline.py`, `ExamBaselineDump.kt`, `baseline_dump.sh` | Contender 1: Kotlin harness reads the exam with the SHIPPED engine (same compile method as `scripts/experiments/a0_dump.sh`); the adapter converts its readings |
+| `contender_baseline.py`, `ExamBaselineDump.kt`, `baseline_dump.sh`, `baseline_dump.bat` (+ `scripts/shared_harness/run_win.py`) | Contender 1: Kotlin harness reads the exam with the SHIPPED engine (same compile method as `scripts/experiments/a0_dump.sh`); the adapter converts its readings |
 | `contender_qwen.py`, `v2b_prompt.py`, `v2b_model_io.py`, `prompt_examples.tsv` | Contender 2: prompt (label map + 20 invented examples, leak-checked), GBNF grammar, validation of the reply, backends `llama_cpp_python`, `llama_server`, `fake` |
 | `contender_encoder.py`, `encoder_data.py` | Contender 3: data assembly, hashed char n-grams, four heads, decision rule, DEV-only calibration |
 | `download_models.py`, `MODELS.md` | The only network step; exact files, sizes, licences |
@@ -104,7 +109,7 @@ prompt and grammar SHA-256.
 
 - Expected ANSWER: right = ANSWER with the expected meaning. Expected CLARIFY: right = CLARIFY (it must not pick a reading). Expected UNSUPPORTED: right = UNSUPPORTED.
 - Wrong money direction: an ANSWER whose side slot, or the meaning's own side (`entry_gave` OUT, `entry_got` IN, `to_get`/`not_paid`/`who_owes_most`/`collected` IN, `to_give` OUT), is the opposite of the expected side. Clarifying instead is never a direction error.
-- Fabricated slot: a predicted party/item/amount/date not written in the sentence (case, spaces, Unicode form and digit script are ignored). See BC-1453: a number turned from words into digits counts as fabricated.
+- Fabricated slot: a predicted party/item/amount/date not written in the sentence (case, spaces, Unicode form and digit script are ignored). Amount and date are compared by VALUE (BC-1453, `docs/v2-exam-spec.md` section 3): `5000` is mentioned by `paanch hazar`, `5,000`, `5k`; `6000` is not. Names and items stay exact spans.
 - False-confident: a wrong ANSWER (wrong meaning, or an answer where it had to ask or refuse), over all cases. Gate: <= 1%.
 - Invalid: `valid = 0`. Unhandled: invalid and still ANSWER, or no prediction row at all. Gate: 0.
 - Blocks: OWNER160, PARAPHRASE100, DIRECTION40, AMBIG40, OOS40; plus per script. Latency p50/p95 per sentence is the model call only (nearest-rank percentile).
@@ -114,7 +119,7 @@ prompt and grammar SHA-256.
 
 `ExamBaselineDump.kt` is compiled with the shared harness and calls `Hudhud.understand` (the whole pipeline) on the exam text. The shop book it
 resolves names against holds every party and item mentioned in the exam's `expected_slots` (one shared book). Mapping: DidYouMean, Unsure, NeedName -> CLARIFY; Unknown -> UNSUPPORTED;
-Guessed -> ANSWER with confidence 0.5 (the app answers and says what it took it as); the rest ANSWER. Engine amounts that are not literal in the sentence are left out. Needs Java 17+, Gradle's lib folder (`KOTLIN_LIB`), bash (Git Bash on Windows).
+Guessed -> ANSWER with confidence 0.5 (the app answers and says what it took it as); the rest ANSWER. An engine amount is kept when the sentence says that number (digits or words, by value) and left out otherwise. Needs Java 17+ and Gradle's lib folder (`KOTLIN_LIB`); Linux runs `baseline_dump.sh` (bash), Windows runs `baseline_dump.bat` / `scripts/shared_harness/run_win.py` (Python launcher, no bash, no flock, `;` classpath).
 It compiled and ran here on invented sentences (sense.bin sha256 `d79eab4b...`). A 5-sentence trial showed an out-of-scope weather question read as a profit figure (BC-1450).
 
 ## Contender 2: untrained Qwen3-0.6B
@@ -133,7 +138,7 @@ The decision rule (`encoder_data.decide`): unknown/low confidence -> UNSUPPORTED
 ## What this workspace verified, and what only the laptop can
 
 Verified here: all unit tests (`python3 -m unittest discover -s scripts/experiments/v2_bakeoff -p "test_*.py"`: scorer, gate bands, prompt leak check, no-name guard, grammar text, reply validation, baseline mapping, data rules, decision rule, download list and "no yes = no fetch", end-to-end dry run with the fake model and an invented exam, tiny-BERT train/calibrate/predict smoke); the Kotlin dump compiled and ran on invented sentences.
-Only the laptop can verify: the real Qwen file loading and the grammar accepted by the installed llama.cpp (a unit test checks it when `llama_cpp` is importable); real accuracy, latency, peak RAM and file sizes; the DistilBERT file names and the actual download; `baseline_dump.sh` under Git Bash on Windows; the Windows peak-RAM code (`ctypes`); training time.
+Only the laptop can verify: the real Qwen file loading and the grammar accepted by the installed llama.cpp (a unit test checks it when `llama_cpp` is importable); real accuracy, latency, peak RAM and file sizes; the DistilBERT file names and the actual download; `run_win.py` / `baseline_dump.bat` on Windows (real compile and run with the owner's Java and Gradle lib folder, `;` classpath, paths with spaces); the Windows peak-RAM code (`ctypes`); training time.
 
 ## Limits stated, not hidden
 
