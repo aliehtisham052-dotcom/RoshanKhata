@@ -5,7 +5,7 @@
     python3 scripts/check_reply_plan.py --write   # write HudhudReplyWords.kt from signals.tsv, then check
 
 Checks the DATA the reply plan ships, without any engine code:
-  signals  shared/hudhud/reply/signals.tsv: columns, nine languages x seven signals all present, no empty/duplicate/tabbed word;
+  signals  shared/hudhud/reply/signals.tsv: columns, nine languages x nine signals (seven moods, two act cues) all present, no empty/duplicate/tabbed word;
            a word may carry one marker ('=' its own language only, '^' the sentence's first word only); the table the app ships
            (shared/.../data/HudhudReplyWords.kt) is exactly what --write makes of the TSV (build step 2, 15 Dec 2026).
   strings  the eight hudhud_reply_* keys (exactly that set, R4) in all nine locales: placeholders only %1$s and only in ji_named,
@@ -28,7 +28,7 @@ LOCALES = {"en": "values", "ur": "values-ur", "ur-Latn": "values-b+ur+Latn", "hi
 KEYS = ["ji", "ji_named", "light", "sorry", "same", "other_way", "guide", "detail_open"]
 APPROVED = {"hudhud_reply_" + k for k in KEYS}
 TAIL_LEAD_OK = APPROVED | {"hudhud_chat_thanks"}
-SIGNALS = ["HURRY", "CASUAL", "ANNOYED", "JOKE", "THANKS", "CONFUSED", "DETAIL"]
+SIGNALS = ["HURRY", "CASUAL", "ANNOYED", "JOKE", "THANKS", "CONFUSED", "DETAIL", "CAN", "OPINION"]
 PLANS = {"PLAIN", "BRIEF", "WARM", "LIGHT", "CALM", "SAME_AGAIN", "GUIDE", "DETAIL", "-"}
 SPEAK = {"FULL", "FIRST", "FIGURE", "LEAD_ONLY"}
 BOOK = {"Danish", "Tahir", "Kamran", "Faisal", "Saleem Raza", "Saleem Butt", "Urea", "DAP"}

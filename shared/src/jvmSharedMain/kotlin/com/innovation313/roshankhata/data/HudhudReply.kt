@@ -39,8 +39,12 @@ object HudhudReply {
      */
     enum class Speak { FULL, FIRST, FIGURE, LEAD_ONLY }
 
-    /** The mood words a sentence may carry (shared/hudhud/reply/signals.tsv, nine languages). */
-    enum class Signal { HURRY, CASUAL, ANNOYED, JOKE, THANKS, CONFUSED, DETAIL }
+    /**
+     * The mood words a sentence may carry (shared/hudhud/reply/signals.tsv, nine languages). [CAN] and [OPINION] (S17, 19 Dec 2026)
+     * are no mood: they are the two cues of the turn's act ([HudhudAct]) — "kya ... ho sakta hai" / "is it possible", "mera khayal hai"
+     * / "I think" — read by the same whole-word finder, never a reading.
+     */
+    enum class Signal { HURRY, CASUAL, ANNOYED, JOKE, THANKS, CONFUSED, DETAIL, CAN, OPINION }
 
     /** A line of the plan: a word key, and the one argument it may take (only the owner's own name, [W.hudhud_reply_ji_named]). */
     data class Line(val key: String, val arg: String? = null)
@@ -58,7 +62,11 @@ object HudhudReply {
         val misses: Int = 0,
         val correction: Boolean = false,
         val again: Boolean = false,
-        val laughed: Boolean = false
+        val laughed: Boolean = false,
+        /** The kind of turn (S17, [HudhudAct.of]): changes only the lead line of the answer, never the reading. */
+        val act: HudhudAct.Act = HudhudAct.Act.ASK_FIGURE,
+        /** "I only read" was already said in this talk ([HudhudDialogue.State.toldReadOnly]): said once per talk. */
+        val toldReadOnly: Boolean = false
     ) {
         /** The turn before was a miss, or this one says so: an apology is owed. */
         val missBefore: Boolean get() = misses > 0 || correction
@@ -88,7 +96,9 @@ object HudhudReply {
          * shown first among the chips with a short tail asking whether to give it; "haan" takes it only while it is the one offer
          * pending ([after]).
          */
-        val offer: Hudhud.Ask? = null
+        val offer: Hudhud.Ask? = null,
+        /** GUIDE only: the line its card shows ([guideCard]): the guide, or after a third miss the manual route (S7). */
+        val guide: String = W.hudhud_reply_guide
     )
 
     /** Today's answer, nothing added: every clamp's plan. */
@@ -116,13 +126,16 @@ object HudhudReply {
         }
         val taken = taken(ask)
         val repeat = if (s.last != null && s.at > 0L && taken == s.last && ask !is Hudhud.Ask.Voice) s.same + 1 else 0
+        val correction = HudhudDialogue.corrects(heard, s)
         return Signals(
             said = said,
             repeat = repeat,
             misses = s.misses,
-            correction = HudhudDialogue.corrects(heard, s),
+            correction = correction,
             again = (ask as? Hudhud.Ask.Voice)?.change == Hudhud.VoiceChange.AGAIN,
-            laughed = s.laughed
+            laughed = s.laughed,
+            act = HudhudAct.of(heard, ask, said, correction),
+            toldReadOnly = s.toldReadOnly
         )
     }
 
@@ -215,7 +228,11 @@ object HudhudReply {
      * the words as heard) and the reading whose chip words name what was asked ([topic], put in words by each platform in its own
      * language: [AnswerBook.restateText]).
      */
-    data class Understood(val kind: Restate, val name: String? = null, val topic: Hudhud.Ask? = null)
+    data class Understood(
+        val kind: Restate, val name: String? = null, val topic: Hudhud.Ask? = null,
+        /** The card's own heading, for a topic with no chip words ([AnswerBook.restateText]; S1.1, 19 Dec 2026). */
+        val label: String? = null
+    )
 
     /**
      * The restate line for [ask] answered with [card] ([outcome]), or null when the meaning is not safe to assert: a guess (its card
@@ -239,9 +256,25 @@ object HudhudReply {
                 else one(ask.ids, person)?.let { Understood(Restate.ABOUT, it, ask) }
             is Hudhud.Ask.Moved -> one(ask.ids, person)?.let { Understood(Restate.NAME, it) }
             is Hudhud.Ask.Goods -> one(ask.ids, goods)?.let { Understood(Restate.ABOUT, it, ask) }
-            else -> if (TOPICS.any { it.isInstance(ask) }) Understood(Restate.TOPIC, topic = ask) else null
+            // S1.1 (19 Dec 2026): the records, a man's days, his limit, his cheques, what he took. One man of the book named outright: his
+            // name (the fact's words, or the bare name when the fact has none); else the card's own heading as the topic. A staff record's
+            // ids are the staff's, never a customer's: topic only.
+            is Hudhud.Ask.Record -> if (ask.facet in STAFF_RECORDS) topicOf(ask, card) else aboutOr(one(ask.ids, person), ask, card)
+            is Hudhud.Ask.OnDays -> aboutOr(one(ask.ids, person), ask, card)
+            is Hudhud.Ask.Limit -> aboutOr(one(ask.ids, person), ask, card)
+            is Hudhud.Ask.Cheque -> aboutOr(one(ask.ids, person), ask, card)
+            is Hudhud.Ask.Took -> aboutOr(one(ask.ids, person), ask, card)
+            else -> if (TOPICS.any { it.isInstance(ask) }) topicOf(ask, card) else null
         }
     }
+
+    private val STAFF_RECORDS = setOf(Hudhud.RecordFacet.STAFF_PAY, Hudhud.RecordFacet.STAFF_PAID, Hudhud.RecordFacet.ATTENDANCE,
+        Hudhud.RecordFacet.STAFF_PERSON)
+
+    private fun topicOf(ask: Hudhud.Ask, card: AnswerCard) = Understood(Restate.TOPIC, topic = ask, label = card.label)
+
+    private fun aboutOr(name: String?, ask: Hudhud.Ask, card: AnswerCard) =
+        if (name != null) Understood(Restate.NAME, name) else topicOf(ask, card)
 
     /**
      * The readings of the book said as a topic ("Aap ye pooch rahe hain: Aaj ki sale."): a figure, a span's sale or profit, a count, a
@@ -254,7 +287,9 @@ object HudhudReply {
         Hudhud.Ask.Activity::class, Hudhud.Ask.Drawer::class, Hudhud.Ask.BackupStatus::class, Hudhud.Ask.Today::class,
         Hudhud.Ask.Trend::class, Hudhud.Ask.TopGoods::class,
         // Track E (19 Dec 2026): whom to remind today, what to order.
-        Hudhud.Ask.Remind::class, Hudhud.Ask.Reorder::class
+        Hudhud.Ask.Remind::class, Hudhud.Ask.Reorder::class,
+        // S1.1 (19 Dec 2026): advice, the goods' counts, two figures side by side (by their chip words or the card's heading).
+        Hudhud.Ask.Advise::class, Hudhud.Ask.Tally::class, Hudhud.Ask.Compare::class
     )
 
     /**
@@ -280,8 +315,10 @@ object HudhudReply {
         /** What was understood ([understood]); null: no restate line. */
         understood: Understood? = null,
         /** The one next step the app can answer ([AnswerBook.offerFor]); null: none. */
-        offer: Hudhud.Ask? = null
-    ): Frame = framed(sig, ask, card, outcome, callMe, reports, before).let { f ->
+        offer: Hudhud.Ask? = null,
+        /** The manual route's chips after a third miss (S7: the screen's and the day's questions); empty: only the help chip. */
+        manual: List<Hudhud.Ask> = emptyList()
+    ): Frame = framed(sig, ask, card, outcome, callMe, reports, before, manual).let { f ->
         // Restate-first and the one offer (track A) ride on the plans that answer: never on a clamp (PLAIN returned early has no
         // extras), the guide, or a repeat ("Wohi jawab:" says the same thing). The offer only after an ACCEPT, and not when the
         // owner is in a hurry or annoyed.
@@ -298,13 +335,19 @@ object HudhudReply {
 
     private fun framed(
         sig: Signals, ask: Hudhud.Ask, card: AnswerCard, outcome: HudhudCoordinator.Outcome, callMe: String?, reports: Boolean,
-        before: List<Hudhud.Ask>
+        before: List<Hudhud.Ask>, manual: List<Hudhud.Ask>
     ): Frame {
         // BC-1170: "say it again" after a miss is no repeat of the miss. The card it would show is the miss itself, so this is
         // decided before the card's clamps.
         if (sig.again && sig.missBefore) {
             return Frame(Plan.GUIDE, lead = Line(W.hudhud_reply_guide), speak = Speak.LEAD_ONLY,
                 chipsFirst = (before + HELP).distinct(), replaces = true)
+        }
+        // S7 step 3 (RV1 4.5, 19 Dec 2026): a third miss in a row is never the same "not understood" again. Guessing stops: the
+        // manual route — the screens' own questions as chips ([manual], the day's and the usual ones) and a line that says to look there.
+        if (taken(ask) == Hudhud.Ask.Unknown && sig.misses >= MISSES_TO_MANUAL) {
+            return Frame(Plan.GUIDE, lead = Line(W.hudhud_guide_manual), speak = Speak.LEAD_ONLY,
+                chipsFirst = (manual + HELP).distinct(), replaces = true, guide = W.hudhud_guide_manual)
         }
         if (clamped(ask, card, outcome)) return PLAIN
         val said = sig.said
@@ -328,10 +371,31 @@ object HudhudReply {
             Signal.CASUAL in said && !care -> Frame(
                 Plan.WARM, lead = callMe?.trim()?.takeIf { it.isNotEmpty() }?.let { Line(W.hudhud_reply_ji_named, it) } ?: Line(W.hudhud_reply_ji)
             )
-            else -> PLAIN
+            else -> actLead(sig, card, outcome)
         }
         if (Signal.THANKS !in said || plan.plan == Plan.CALM) return plan
         return plan.copy(tails = plan.tails + Line(W.hudhud_chat_thanks))
+    }
+
+    /** S7: misses in a row before this one that turn a fourth "not understood" into the manual route (the third miss). */
+    const val MISSES_TO_MANUAL = 2
+
+    /**
+     * The act's own lead on a plain answer (S17, RV1 6.2), one short line and only where it adds something true: a "can I" answered by
+     * a how-to page ("Ji haan, is tarah:"); an opinion or idea answered by the book's own figure ("Khate ke mutabiq:", no flattery); a
+     * request to DO something answered by a screen that does it — "I only read, this screen does it" once per talk. Every other act
+     * keeps today's plain answer. A refusal, a draft or a quiet card never reaches here ([clamped]).
+     */
+    private fun actLead(sig: Signals, card: AnswerCard, outcome: HudhudCoordinator.Outcome): Frame {
+        if (outcome != HudhudCoordinator.Outcome.ACCEPT) return PLAIN
+        val key = when (sig.act) {
+            HudhudAct.Act.ASK_CAN -> if (card.ask is Hudhud.Ask.Help) W.hudhud_act_can_yes else null
+            HudhudAct.Act.SUGGEST_OR_TELL -> if (card.figure != null) W.hudhud_act_book_says else null
+            HudhudAct.Act.REQUEST_ACTION ->
+                if (!sig.toldReadOnly && (card.open != null || card.openParty != null)) W.hudhud_act_read_only else null
+            else -> null
+        } ?: return PLAIN
+        return Frame(Plan.PLAIN, lead = Line(key))
     }
 
     /**
@@ -422,7 +486,8 @@ object HudhudReply {
      * no question ([AnswerCard.ask] null), so no platform answers it again in the voice's language: what is said is the plan's
      * lead ([Speak.LEAD_ONLY]), made in the voice's own words.
      */
-    fun guideCard(text: (String) -> String): AnswerCard = AnswerCard(AnswerCard.Mood.CALM, lines = listOf(text(W.hudhud_reply_guide)))
+    fun guideCard(text: (String) -> String, key: String = W.hudhud_reply_guide): AnswerCard =
+        AnswerCard(AnswerCard.Mood.CALM, lines = listOf(text(key)))
 
     // ------------------------------------------------------------------------------------------------ what the screens draw
 
@@ -437,7 +502,7 @@ object HudhudReply {
 
     /** What the screen draws for [card] under [frame] ([say]: the app's language). */
     fun shown(frame: Frame, card: AnswerCard, extras: Extras? = null, say: (String, String?) -> String): Shown {
-        if (frame.replaces) return Shown(guideCard { say(it, null) }, null, null)
+        if (frame.replaces) return Shown(guideCard({ say(it, null) }, frame.guide), null, null)
         // The plan's lead, then what was understood (restate-first); the plan's tails, then the offer.
         val lead = listOfNotNull(frame.lead?.let { text(it, say) }, extras?.restate.takeIf { frame.understood != null })
         val tail = frame.tails.map { text(it, say) } + listOfNotNull(extras?.offer.takeIf { frame.offer != null })
@@ -465,6 +530,7 @@ object HudhudReply {
     fun after(s: HudhudDialogue.State, asked: Hudhud.Ask, reverent: Boolean, now: Long, sig: Signals, frame: Frame): HudhudDialogue.State =
         HudhudDialogue.after(s, asked, reverent, now, corrected = sig.correction)
             .let { if (frame.plan == Plan.LIGHT) it.copy(laughed = true) else it }
+            .let { if (frame.lead?.key == W.hudhud_act_read_only) it.copy(toldReadOnly = true) else it }
             .let { offered(it, frame.offer) }
 
     /**

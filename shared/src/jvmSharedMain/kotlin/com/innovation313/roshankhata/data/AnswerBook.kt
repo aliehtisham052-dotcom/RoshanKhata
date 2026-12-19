@@ -246,7 +246,10 @@ object AnswerBook {
             // Track A (19 Dec 2026): whether an account of a name exists; the account offered as a tap, never opened by itself.
             is Hudhud.Ask.Exists -> exists(context, ask, parties)
             // Track E (19 Dec 2026): whom to remind today (Follow-up's list), what to order (the Orders screen's low-stock lines).
-            Hudhud.Ask.Remind -> AnswerAhead.remind(context, dao)
+            // RV1 4.4 (19 Dec 2026, the lead's choice): "kis se paise maangun?" and "pehle kis se paise maangun?" are one intent and get
+            // ONE list — the chase list (dues by age, the Radar's late first), the very card of Advise(CHASE). Follow-up's own day list stays
+            // on its screen (the card's Open).
+            Hudhud.Ask.Remind -> AnswerAdvisor.advise(context, dao, Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE), parties)
             is Hudhud.Ask.Reorder -> AnswerAhead.reorder(context, dao, ask, parties)
             Hudhud.Ask.NoHistory -> AnswerQ.noHistory(context)
             is Hudhud.Ask.Look -> look(context, ask.request)
@@ -264,7 +267,7 @@ object AnswerBook {
             is Hudhud.Ask.Now -> now(context, dao, ask.ask, parties)
             // Tell, never ask (13 Nov 2026): a guess is answered, with what it was taken as over the card; "did you
             // mean" answers its first meaning the same way and offers the others as chips.
-            is Hudhud.Ask.Guessed -> guessed(context, dao, ask.ask, parties, emptyList())
+            is Hudhud.Ask.Guessed -> guessed(context, dao, ask.ask, parties, emptyList(), correctable = true)
             // Asked first, never answered (D15): what the sentence left uncertain — which way the money runs.
             is Hudhud.Ask.DidYouMean -> if (ask.unsure != null) unsure(context, ask, parties)
             else ask.options.firstOrNull()?.let { guessed(context, dao, it, parties, ask.options.drop(1)) } ?: unknown(context)
@@ -452,17 +455,28 @@ object AnswerBook {
 
     /** [ask] answered as a guess: the card says what it was taken as, the [others] are chips, and nothing is said aloud. */
     private suspend fun guessed(
-        context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>, others: List<Hudhud.Ask>
+        context: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask, parties: List<PartyWithBalance>, others: List<Hudhud.Ask>,
+        correctable: Boolean = false
     ): AnswerCard {
         val inner = answer(context, dao, ask, parties)
         val took = chipLabel(context, ask) ?: inner.label ?: ""
+        // S15 (19 Dec 2026): a guess with no other meaning of its own always carries "Ye nahi?" — one tap says the guess was wrong;
+        // the platforms put the sentence's other readings behind it ([chipsFor]), else the screens' own questions.
+        val options = if (correctable && others.isEmpty()) listOf(NOT_THIS) else others
         return inner.copy(
             tookAs = context.getString(W.hudhud_took_as, Format.isolate(took)),
             quiet = true,
-            options = others,
+            options = options,
+            optionLabels = if (options == listOf(NOT_THIS)) inner.optionLabels + (NOT_THIS to context.getString(W.hudhud_chip_not_this)) else inner.optionLabels,
             ask = ask
         )
     }
+
+    /**
+     * "Ye nahi?" under a guess (S15): an empty choice of meanings, so a tap is a miss of the guess, answered by [chipsFor] with the
+     * sentence's other readings (or the screens' questions), never a figure.
+     */
+    val NOT_THIS: Hudhud.Ask = Hudhud.Ask.DidYouMean(emptyList())
 
     /**
      * D15 (the owner, 25 Nov 2026; Marhala 1): which way the money runs was not said ("Kitna qarz baqi hai", "Kis ki payment late
@@ -615,9 +629,11 @@ object AnswerBook {
         val words = if (ask.long) W.hudhud_span_sums else W.hudhud_span_rows
         val labels = LinkedHashMap<Hudhud.Ask, String>()
         for (a in ask.options) spanChipLabel(context, a)?.let { labels[a] = it }
+        // S4 (19 Dec 2026): at most three spans offered. The spans run shortest first; asked for a long span, the shortest goes.
+        val offered = ask.options.filter { it in labels }.let { if (it.size > MAX_CHOICES) it.drop(it.size - MAX_CHOICES) else it }
         return AnswerCard(
             Mood.CALM, label = title, lines = listOf(context.getString(words)),
-            options = ask.options.filter { it in labels }, optionLabels = labels,
+            options = offered, optionLabels = labels.filterKeys { it in offered },
             spoken = { w -> w.getString(words) }
         )
     }
@@ -1196,7 +1212,8 @@ object AnswerBook {
             val promises = dao.observePromises().first().associate { it.partyId to it.due }
             val likely = PaymentRadar.likelyNow(LedgerLines.owingOf(dao, parties), context.radarShopDays(dao), promises, now)
             val rows = parties.filter { it.id in likely }.sortedByDescending { it.balance }.take(TOP)
-            val heading = context.getString(W.radar_likely_now)
+            // BC-1483 (19 Dec 2026): who usually pays about now is an estimate of the Radar, and its heading says so.
+            val heading = context.getString(W.hudhud_t_likely_andaza)
             if (rows.isEmpty()) {
                 return AnswerCard(Mood.CALM, label = heading, lines = listOf(context.getString(W.hudhud_likely_none)),
                     open = ScreenId.FOLLOW_UP)
@@ -1600,6 +1617,8 @@ object AnswerBook {
         is Hudhud.Ask.Returns -> c.getString(W.hudhud_chip_returns)
         is Hudhud.Ask.Guessed -> chipLabel(c, ask.ask)
         is Hudhud.Ask.Now -> chipLabel(c, ask.ask)
+        // S15: a choice of meanings offered as one chip is "Ye nahi?" — the other readings of a guess.
+        is Hudhud.Ask.DidYouMean -> if (ask.unsure == null) c.getString(W.hudhud_chip_not_this) else null
         // A span he cannot give, taken as the question it was asked of ("Taken as: Goods that came in").
         is Hudhud.Ask.SpanLimit -> ask.options.firstOrNull()?.let { spanQuestion(c, it) }
         Hudhud.Ask.Clock -> c.getString(W.hudhud_chip_date)
@@ -1719,9 +1738,39 @@ object AnswerBook {
      */
     fun chipsFor(
         c: AnswerEnv, heard: String, ask: Hudhud.Ask?, options: List<Hudhud.Ask>, guessed: Boolean,
-        names: List<Hudhud.Name>, products: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String
+        names: List<Hudhud.Name>, products: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String,
+        /** The app's context (S18, [HudhudContext]); null: no re-ranking, no cap, no situation chips (today's lists, role-filtered). */
+        ctx: HudhudContext? = null,
+        /** The talk as it stands for this turn (the repeat penalty of [ranked]). */
+        state: HudhudDialogue.State? = null
     ): List<Hudhud.Ask> {
         if (ask == null) return emptyList()
+        // RV1 4.3 (19 Dec 2026): every chip passes the role rule of [next] — a cashier is never shown a question he may not open.
+        val raw = chipsOf(c, heard, ask, options, guessed, names, products, topics, language)
+        // "Ye nahi?" under a guess: the sentence's other readings behind one tap (S15); with none, the tap shows the screens' questions.
+        val alternates = if (guessed) Hudhud.suggest(heard, names, topics, language, products, skip = ask).filter { allowed(c, it) } else emptyList()
+        fun mended(a: Hudhud.Ask) = if (a == NOT_THIS && alternates.isNotEmpty()) Hudhud.Ask.DidYouMean(alternates) else a
+        // The not-this tap itself (an empty choice): the screens' own questions, the manual route.
+        if (ask is Hudhud.Ask.DidYouMean && ask.unsure == null && ask.options.isEmpty()) {
+            return contextChips(c, ctx ?: HudhudContext(HudhudContext.Screen.HOME, hour = -1))
+        }
+        // Without the app's context the lists keep today's order, only role-filtered.
+        val base = raw.map(::mended).filter { allowed(c, it) }.distinct()
+        if (ctx == null) return base
+        // With it: the card's own choices first and whole; the rest ranked (S18) after the worry's questions, cut to three in all.
+        val own = options.map(::mended).filter { allowed(c, it) }.distinct()
+        val situation = if (ask == Hudhud.Ask.Unknown || guessed) situation(heard, ctx).filter { allowed(c, it) } else emptyList()
+        val rest = (situation + base).filter { it !in own }.distinct()
+            // S6: a refusal or words not placed with nothing else to offer shows the screen's own questions, never an empty row.
+            .ifEmpty { if (ask is Hudhud.Ask.OffTopic || ask == Hudhud.Ask.Unknown) contextChips(c, ctx) else emptyList() }
+        return own + ranked(c, ctx, state, rest, max = maxOf(0, MAX_CHOICES - own.size))
+    }
+
+    /** The chips as they were made before S18 (the kind gate's offer, the card's options, suggestions, next steps), unfiltered. */
+    private fun chipsOf(
+        c: AnswerEnv, heard: String, ask: Hudhud.Ask, options: List<Hudhud.Ask>, guessed: Boolean,
+        names: List<Hudhud.Name>, products: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String
+    ): List<Hudhud.Ask> {
         // The kind gate (Marhala 3): on a turn of a kind that may not open a name (a meaning, talk...), the chips read no name either —
         // the sentence is never read again with the whole book — but ONE chip may offer the account its words named ("Danish ka
         // khata?", the owner's O2), opened only when tapped.
@@ -1762,7 +1811,8 @@ object AnswerBook {
      */
     fun restateText(c: AnswerEnv, u: HudhudReply.Understood): String? {
         val name = u.name?.let { Format.isolate(it) }
-        val topic = u.topic?.let { chipLabel(c, it) }?.let(::plain)
+        // A topic with no chip words is said by the card's own heading (S1.1); a man's fact never by it (the heading holds his name).
+        val topic = u.topic?.let { chipLabel(c, it) ?: u.label?.takeIf { l -> u.kind == HudhudReply.Restate.TOPIC && l.none { it.isDigit() } } }?.let(::plain)
         return when (u.kind) {
             HudhudReply.Restate.BALANCE, HudhudReply.Restate.EXISTS, HudhudReply.Restate.NAME -> name?.let { c.getString(u.kind.key, it) }
             HudhudReply.Restate.ABOUT -> when {
@@ -1788,12 +1838,21 @@ object AnswerBook {
      * [next] would offer this asker anyway (its role filter: a figure behind REPORTS is never offered to a cashier). An account found
      * by an existence question is offered to be shown ([exists]'s own tap, among the card's [options]). Null: nothing is offered, and "haan" takes nothing.
      */
-    fun offerFor(c: AnswerEnv, ask: Hudhud.Ask, options: List<Hudhud.Ask>): Hudhud.Ask? {
+    fun offerFor(c: AnswerEnv, ask: Hudhud.Ask, options: List<Hudhud.Ask>, card: AnswerCard? = null): Hudhud.Ask? {
+        // BC-1485 (19 Dec 2026): after a true zero ("nothing is low") no next step is offered — its answer would be another zero.
+        if (card != null && zeroState(c, card)) return null
         if (ask is Hudhud.Ask.Exists) {
             return options.singleOrNull()?.takeIf { o -> o is Hudhud.Ask.Parties && o.ids.singleOrNull()?.let { it in ask.ids } == true }
         }
         val want = offerOf(ask) ?: return null
         return next(c, ask).firstOrNull { it == want }?.takeIf { chipLabel(c, it) != null }
+    }
+
+    /** A card that is a true zero of the book's state ([HudhudCoordinator.STATE_ZERO]): no figure, no rows, one of those lines. */
+    internal fun zeroState(c: AnswerEnv, card: AnswerCard): Boolean {
+        if (card.figure != null || card.rows.isNotEmpty() || card.lines.isEmpty()) return false
+        val zero = HudhudCoordinator.STATE_ZERO.mapNotNull { k -> runCatching { c.getString(k).trim() }.getOrNull() }.toSet()
+        return card.lines.any { it.trim() in zero }
     }
 
     /** The offer table: after this reading, this one (each also among [next]'s chips). */
@@ -1853,6 +1912,114 @@ object AnswerBook {
      * he cannot give, nor a matter of faith or his own story ([reverent]: a detour, the shop's talk goes on from before it).
      */
     fun carriesOn(taken: Hudhud.Ask, reverent: Boolean): Boolean = HudhudDialogue.carries(taken, reverent)
+
+    // ------------------------------------------------------------------------------------- the shared turn (RV1 6.1)
+
+    /** The book's side of one turn ([HudhudTurn.plan]) from a platform's [c]: its words, the owner's name for himself, the role, the offer. */
+    fun turnEnv(c: AnswerEnv): HudhudTurn.Env = object : HudhudTurn.Env {
+        override fun text(key: String): String = c.getString(key)
+        override fun callMe(): String? = c.callMe()
+        override val reports: Boolean get() = AnswerGate.reports()
+        override fun offer(ask: Hudhud.Ask, card: AnswerCard): Hudhud.Ask? = offerFor(c, ask, card.options, card)
+        override fun extras(ask: Hudhud.Ask, frame: HudhudReply.Frame): HudhudReply.Extras? = extras(c, ask, frame)
+    }
+
+    /**
+     * The chips under the answer [card] of [ask] in [frame], on both platforms: the frame's own first, then the card's choices and the
+     * re-ranked rest ([chipsFor] with the app's context [ctx] and the talk [here]).
+     */
+    fun turnChips(
+        c: AnswerEnv, ctx: HudhudContext?, heard: String, ask: Hudhud.Ask?, card: AnswerCard, frame: HudhudReply.Frame,
+        names: List<Hudhud.Name>, products: List<Hudhud.Name>, topics: List<Hudhud.Topic>, language: String,
+        here: HudhudDialogue.State?
+    ): List<Hudhud.Ask> = HudhudReply.chips(
+        frame,
+        chipsFor(c, heard, ask, card.options, card.tookAs != null || frame.otherWay, names, products, topics, language, ctx, here),
+        card.options
+    )
+
+    /** The manual route's chips for a third miss (S7) and the empty box (S6): [contextChips], or the usual ones with no context. */
+    fun manualChips(c: AnswerEnv, ctx: HudhudContext?): List<Hudhud.Ask> =
+        if (ctx != null) contextChips(c, ctx) else usualChips(c).filter { allowed(c, it) }.take(MAX_CHOICES)
+
+    // ------------------------------------------------------------------------------------- S18: the role rule, ranking, the situation
+
+    /** At most this many chips of a choice or a suggestion (S4: never more than three). */
+    const val MAX_CHOICES = 3
+
+    /**
+     * RV1 4.3 (19 Dec 2026): whether [a] may be offered to the one asking as a chip — [next]'s own rule (a figure behind REPORTS only
+     * to those who may see the shop's figures, the owner's pages only to the owner), now applied to every list [chipsFor] returns, so a
+     * suggestion or a guess's alternate can never offer a cashier a question he may not open.
+     */
+    internal fun allowed(c: AnswerEnv, a: Hudhud.Ask): Boolean =
+        (AnswerGate.reports() || !needsReports(a)) && (AnswerGate.staff() || !needsOwner(a))
+
+    /**
+     * S18 layer 4 (RV1 6.3): [list] re-ranked by the app's context and cut to [max]. Score = its place in [list] (the reading's order,
+     * first highest) + 1 when the bell has it now ([HudhudContext.alerts]) + 1 for the day's close between 19:00 and 23:59 (today's
+     * summary, the drawer, the cashbook, today's money in and dealings) + 1 for the screen's own questions (Insights: the figures) - 2
+     * for the reading just answered ([HudhudDialogue.State.last]: never offered again at once). A stable sort: equal scores keep their
+     * order. Pure; reads no book (the alerts were read on open).
+     */
+    fun ranked(c: AnswerEnv, ctx: HudhudContext, state: HudhudDialogue.State?, list: List<Hudhud.Ask>, max: Int = MAX_CHOICES): List<Hudhud.Ask> {
+        val n = list.size.coerceAtLeast(1)
+        val evening = ctx.hour in 19..23
+        return list.distinct().withIndex().sortedByDescending { (i, a) ->
+            var s = (n - i).toDouble() / n
+            if (a in ctx.alerts) s += 1.0
+            if (evening && a in DAY_CLOSE) s += 1.0
+            if (ctx.screen == HudhudContext.Screen.INSIGHTS && (a is Hudhud.Ask.Figure || a is Hudhud.Ask.Period || a is Hudhud.Ask.Trend)) s += 1.0
+            if (state?.last != null && a == state.last) s -= 2.0
+            s
+        }.map { it.value }.take(max.coerceAtLeast(0))
+    }
+
+    /** The day's close, which an evening question leans to. */
+    private val DAY_CLOSE: Set<Hudhud.Ask> = setOf(
+        Hudhud.Ask.Today, Hudhud.Ask.Drawer, Hudhud.Ask.Cashbook(VoiceQuestion.Window.TODAY),
+        Hudhud.Ask.Collected(VoiceQuestion.Window.TODAY), Hudhud.Ask.Activity(VoiceQuestion.Window.TODAY)
+    )
+
+    /**
+     * The empty box and the manual route (S6 with S18's empty box, one feature; S7 step 3): three questions fitted to the screen and the
+     * hour — the bell's own first, then the ones he always knows — each one he may open.
+     */
+    fun contextChips(c: AnswerEnv, ctx: HudhudContext): List<Hudhud.Ask> =
+        ranked(c, ctx, null, (ctx.alerts + usualChips(c)).distinct().filter { allowed(c, it) })
+
+    /**
+     * S18 layer 3 (RV1 6.3): a worry said in place of a question, answered by the questions behind it — each kept only when the bell
+     * shows its data is there ([HudhudContext.alerts]), so a suggestion is never an empty answer. "Paise nahi aa rahe" -> whom to chase
+     * first and who usually pays now (a late payer on the bell); "maal kam hai" -> what to order and the low shelf (low stock on the
+     * bell); "hisaab gadbad" -> the drawer and today's dealings (the drawer on the bell). Fired only for words not placed or a guess.
+     */
+    internal fun situation(heard: String, ctx: HudhudContext): List<Hudhud.Ask> {
+        val text = VoiceQuestion.normalise(heard)
+        if (text.isEmpty()) return emptyList()
+        return WORRIES.filter { w -> VoiceQuestion.saysAny(text, w.words) && w.needs in ctx.alerts }.flatMap { it.asks }.distinct()
+    }
+
+    /** A worry: its words (nine languages where written; sd/ar/fa/bn/in not native-verified, D17), the alert it needs, its questions. */
+    private class Worry(val words: List<String>, val needs: Hudhud.Ask, val asks: List<Hudhud.Ask>)
+
+    private val WORRIES: List<Worry> by lazy { listOf(
+        Worry(listOf("paise nahi aa rahe", "paisa nahi aa raha", "paise nahi mil rahe", "payment nahi aa rahi", "wasooli nahi ho rahi",
+            "udhaar wapas nahi aa raha", "پیسے نہیں آ رہے", "پیسہ نہیں آ رہا", "وصولی نہیں ہو رہی", "पैसे नहीं आ रहे", "पैसा नहीं आ रहा",
+            "money is not coming", "not getting paid", "payments are not coming", "پئسا نه پيا اچن", "টাকা আসছে না", "المال لا يأتي",
+            "پول نمی‌آید", "پول نمی آید", "uang tidak masuk"),
+            Hudhud.Ask.WhenPays(emptyList()),
+            listOf(Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE), Hudhud.Ask.WhenPays(emptyList()))),
+        Worry(listOf("maal kam hai", "maal khatam", "stock kam hai", "maal kam ho gaya", "مال کم ہے", "مال ختم", "माल कम है", "माल खत्म",
+            "stock is low", "running out of stock", "مال گهٽ آهي", "মাল কম", "المخزون قليل", "موجودی کم است", "stok menipis"),
+            Hudhud.Ask.Status(Hudhud.StatusOf.LOW_STOCK),
+            listOf(Hudhud.Ask.Reorder(), Hudhud.Ask.Status(Hudhud.StatusOf.LOW_STOCK))),
+        Worry(listOf("hisaab gadbad", "hisab gadbad", "hisaab ghalat lag raha", "hisaab nahi mil raha", "حساب گڑبڑ", "حساب نہیں مل رہا",
+            "हिसाब गड़बड़", "हिसाब नहीं मिल रहा", "accounts do not match", "something is wrong with the accounts", "حساب گڙٻڙ",
+            "হিসাব মিলছে না", "الحساب لا يتطابق", "حساب جور نیست", "hitungan tidak cocok"),
+            Hudhud.Ask.Drawer,
+            listOf(Hudhud.Ask.Drawer, Hudhud.Ask.Activity(VoiceQuestion.Window.TODAY)))
+    ) }
 
     /**
      * What to ask next after [ask] (13 Nov 2026, the owner: "recommendation automatically pick kare"): the questions
@@ -1933,7 +2100,8 @@ object AnswerBook {
             }
             is Hudhud.Ask.Deliveries -> listOf(Hudhud.Ask.Status(Hudhud.StatusOf.BILLS), Hudhud.Ask.Status(Hudhud.StatusOf.LOW_STOCK))
             // Track E (19 Dec 2026): whom to remind leads to who usually pays now and the chase; the order list to its draft and the shelf.
-            Hudhud.Ask.Remind -> listOf(Hudhud.Ask.WhenPays(emptyList()), Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE))
+            // The chase card answers both (RV1 4.4): the chase's own next steps, never the same list again.
+            Hudhud.Ask.Remind -> return next(c, Hudhud.Ask.Advise(Hudhud.AdviseOf.CHASE))
             is Hudhud.Ask.Reorder -> if (ask.draft) listOf(Hudhud.Ask.Reorder(), Hudhud.Ask.Paper(Hudhud.PaperOf.ORDER))
                 else listOf(Hudhud.Ask.Reorder(draft = true), Hudhud.Ask.Status(Hudhud.StatusOf.LOW_STOCK))
             // The advisor's three lead to each other and to the figure behind them (the filter below leaves the REPORTS ones to REPORTS).
@@ -1999,6 +2167,9 @@ object AnswerBook {
      */
     private fun needsOwner(a: Hudhud.Ask): Boolean = when (a) {
         Hudhud.Ask.BackupStatus -> true
+        is Hudhud.Ask.Guessed -> needsOwner(a.ask)
+        is Hudhud.Ask.Now -> needsOwner(a.ask)
+        is Hudhud.Ask.DidYouMean -> a.options.any { needsOwner(it) }
         is Hudhud.Ask.Status -> a.of == Hudhud.StatusOf.STAFF
         is Hudhud.Ask.Count -> a.thing == Hudhud.Thing.STAFF
         is Hudhud.Ask.Record -> a.facet in STAFF_FACETS
@@ -2016,6 +2187,9 @@ object AnswerBook {
         is Hudhud.Ask.Record -> a.facet in STAFF_FACETS
         is Hudhud.Ask.Goods -> a.facet == Hudhud.GoodsFacet.COST || a.facet == Hudhud.GoodsFacet.SUPPLIERS || a.facet == Hudhud.GoodsFacet.SOLD || a.facet == Hudhud.GoodsFacet.COVER
         is Hudhud.Ask.Now -> needsReports(a.ask)
+        is Hudhud.Ask.Guessed -> needsReports(a.ask)
+        // A choice of meanings is the asker's only when every meaning in it is (S15's "Ye nahi?" holds the other readings).
+        is Hudhud.Ask.DidYouMean -> a.options.any { needsReports(it) }
         is Hudhud.Ask.OnDays -> a.of != Hudhud.DatedOf.PAID && a.of != Hudhud.DatedOf.TOOK
         is Hudhud.Ask.Compare, is Hudhud.Ask.Why, is Hudhud.Ask.Trend, is Hudhud.Ask.Advise, is Hudhud.Ask.Rank -> true
         // Track E: who owes and is due (Follow-up), quantities from the sales and the supplier's name (Orders).
@@ -2083,7 +2257,7 @@ object AnswerBook {
         if (quiet) return null
         spoken?.let { own ->
             val text = HudhudReadFailure.bestEffort<String?>(null) { own() }?.takeIf { it.isNotBlank() } ?: return null
-            return Speech(text, false)
+            return Speech(sayable(w, text), false)
         }
         val onScreen = w.getString(W.hudhud_on_screen).trimEnd('.', '\u06D4', '\u0964', '!')
         var leftOut = false
@@ -2122,8 +2296,29 @@ object AnswerBook {
         // Only the heading is left (its figure and lines were amounts): nothing worth saying.
         if (parts.isEmpty() || (leftOut && parts.size == 1 && saidLabel != null && saidFigure == null)) return null
         val stop = sentenceEnd(w)
-        return Speech(parts.joinToString(" ") { endWith(it, stop) }, leftOut)
+        return Speech(sayable(w, parts.joinToString(" ") { endWith(it, stop) }), leftOut)
     }
+
+    /**
+     * S11.3 (19 Dec 2026): the signs a voice cannot say, said in words of the voice's language — an arrow of a menu path ("More →
+     * Backup") as ", then", a multiplication sign as "times", a division sign as "divided by" — and a bullet or a marker sign dropped.
+     * Only the SPEECH changes; the screen keeps its signs.
+     */
+    internal fun sayable(w: AnswerEnv, text: String): String {
+        if (text.none { it in UNSAID }) return text
+        var t = ARROW.replace(text) { ", " + w.getString(W.hudhud_say_then) + " " }
+        t = TIMES_SIGN.replace(t) { " " + w.getString(W.hudhud_say_times) + " " }
+        t = DIVIDE_SIGN.replace(t) { " " + w.getString(W.hudhud_say_divided) + " " }
+        t = BULLET.replace(t) { it.groupValues[1] }
+        return MARKS.replace(t, "")
+    }
+
+    private const val UNSAID = "\u2192\u2190\u00D7\u00F7\u2022\u2191\u2193\u25B8\u25B2\u25BC\u2605\u2606"
+    private val ARROW = Regex("\\s*[\u2192\u2190]\\s*")
+    private val TIMES_SIGN = Regex("\\s*\u00D7\\s*")
+    private val DIVIDE_SIGN = Regex("\\s*\u00F7\\s*")
+    private val BULLET = Regex("(^|\\s)\u2022\\s*")
+    private val MARKS = Regex("[\u2191\u2193\u25B8\u25B2\u25BC\u2605\u2606]")
 
     /** An amount written as the screens write money: the book's sign with a figure. */
     private fun hasMoney(text: String): Boolean {

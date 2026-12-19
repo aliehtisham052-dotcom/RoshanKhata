@@ -486,8 +486,12 @@ object AnswerFacts {
                         if (cover.days == 0) {
                             AnswerCard(Mood.CARE, label = label, lines = listOf(c.getString(W.hudhud_cover_under_day), basis), open = open)
                         } else {
+                            // BC-1483 / S5.1 (19 Dec 2026): a forecast says so in its headline ("Andaza: 12 din"); past a year the pace of
+                            // the last 30 days says nothing exact, so no day count is made of it (an "1410 days" was stated flat).
+                            val days = if (cover.days > COVER_YEAR_DAYS) c.getString(W.hudhud_cover_over_year)
+                                else c.getString(W.hudhud_cover_estimate, c.quantity(WP.radar_days, cover.days, cover.days))
                             AnswerCard(if (isLow || cover.days <= 7) Mood.CARE else Mood.CALM, label = label,
-                                figure = c.quantity(WP.radar_days, cover.days, cover.days),
+                                figure = days,
                                 lines = listOf(line(c, W.hudhud_l_stock, Format.qty(onHand ?: 0.0, stockUnit)), basis), open = open)
                         }
                     }
@@ -2353,6 +2357,8 @@ object AnswerFacts {
     internal const val TOP = 5
     /** The lines of a paper told on its card: more are on its screen. */
     private const val ITEM_LINES = 8
+    /** A shelf that lasts longer than this at the last 30 days' pace is told as "more than a year (estimate)", never a day count (S5.1). */
+    private const val COVER_YEAR_DAYS = 365
     /** BC-877: how many of a shared name's newest invoices are opened to read their printed phone (each is one row read). */
     private const val SHARED_NAME_SCAN = 50
     /** Every product's sales in the span (the product asked for is found among them by its name). */

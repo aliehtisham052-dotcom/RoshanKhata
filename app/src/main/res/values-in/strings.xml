@@ -1102,7 +1102,7 @@
     <string name="hudhud_replay">Dengar lagi</string>
     <string name="hudhud_unknown">Maaf, ini tidak saya temukan di buku Anda. Pertanyaan terdekat yang bisa saya jawab ada di bawah.</string>
     <string name="hudhud_read_failed">Saya belum bisa membaca buku Anda sekarang. Tidak ada yang hilang, silakan tanya lagi sebentar lagi.</string>
-    <string name="hudhud_off_topic">Maaf, saya hanya membantu buku toko Anda dan aplikasi ini, jadi saya tidak bisa menjawab ini.</string>
+    <string name="hudhud_off_topic">Maaf, saya hanya membantu buku toko Anda dan aplikasi ini, jadi saya tidak bisa menjawab ini. Anda bisa menanyakan salah satu pertanyaan di bawah.</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">Piutang (harus diterima)</string>
     <string name="hudhud_kn_k101_def">Uang yang harus dibayar pelanggan kepada toko untuk barang atau uang tunai yang diberikan secara kredit; akuntan menyebutnya piutang usaha. Di aplikasi ini itulah total yang harus diterima: saldo semua orang yang berutang kepada Anda, dijumlahkan.</string>
@@ -1250,7 +1250,7 @@
     <string name="hudhud_trend_from_nothing">Tidak ada yang terjual di periode sebelumnya, jadi tidak ada persentase.</string>
     <string name="hudhud_t_chase">Tagih siapa dulu</string>
     <string name="hudhud_chase_note">Menurut umur, seperti dihitung «Tagihan menurut umur» (0–30, 31–60, 61–90, lebih dari 90 hari): kelompok terlama dulu; dalam satu kelompok, yang disebut terlambat oleh Radar Pembayaran lebih dulu, lalu jumlah terbesar. Tidak ada yang dikirim dari sini.</string>
-    <string name="hudhud_t_next30">30 hari ke depan</string>
+    <string name="hudhud_t_next30">30 hari ke depan (perkiraan)</string>
     <!-- Marhala 10 (26 Nov 2026): more credit (D8), concentration (D19), the joke at the dues, the reasons of a profit drop. -->
     <string name="hudhud_t_more_credit">Tambah utang</string>
     <string name="hudhud_credit_whose">Mohon sebutkan nama pelanggan, misalnya: “Apakah saya kasih Ali utang lagi?”</string>
@@ -1268,7 +1268,7 @@
     <string name="hudhud_why_margin">Margin penjualan yang harga pokoknya diketahui: sekarang %1$s, sebelumnya %2$s</string>
     <string name="hudhud_why_price_pressure">Penjualan naik sementara margin turun: setiap penjualan menyisakan laba lebih kecil.</string>
     <string name="hudhud_today_promise">%1$s berjanji membayar hari ini (%2$s).</string>
-    <string name="hudhud_today_cover">%1$s akan cukup sekitar %2$s dengan kecepatan terbarunya.</string>
+    <string name="hudhud_today_cover">Perkiraan: %1$s akan cukup sekitar %2$s dengan kecepatan terbarunya.</string>
     <string name="hudhud_today_cover_now">%1$s tidak akan cukup untuk hari ini dengan kecepatan terbarunya.</string>
     <string name="hudhud_entry_one_at_a_time">Ada dua catatan dalam satu kalimat. Saya mengisinya satu per satu: ketuk masing-masing, periksa formulirnya, lalu simpan.</string>
     <string name="hudhud_sales_on">Penjualan · %1$s</string>
@@ -1341,7 +1341,7 @@
     <string name="hudhud_profit_last_year">Laba tahun lalu</string>
     <string name="hudhud_profit_all_time">Laba sejak awal</string>
     <string name="hudhud_span_title">Jangka waktu</string>
-    <string name="hudhud_span_rows">Untuk ini saya tidak bisa memberi jangka waktu persis seperti itu. Saya bisa menunjukkan hari ini, minggu ini, bulan ini, atau bulan lalu — ketuk salah satu di bawah.</string>
+    <string name="hudhud_span_rows">Untuk ini saya tidak bisa memberi jangka waktu persis seperti itu. Ketuk salah satu jangka waktu di bawah.</string>
     <string name="hudhud_span_sums">Saya tidak bisa memberi jangka waktu persis seperti itu. Saya bisa menghitungnya untuk bulan ini, bulan lalu, 6 bulan terakhir, tahun ini, tahun lalu, atau sejak awal — ketuk salah satu di bawah.</string>
     <string name="hudhud_span_now">Untuk itu saya tidak bisa memberi jangka waktu tersebut. Ini keadaan hari ini.</string>
     <string name="hudhud_fill_entry">Isi catatan</string>
@@ -4617,11 +4617,23 @@
     <string name="hudhud_reply_ji">Baik.</string>
     <string name="hudhud_reply_ji_named">Baik, %1$s.</string>
     <string name="hudhud_reply_light">Haha, oke.</string>
-    <string name="hudhud_reply_sorry">Maaf.</string>
+    <string name="hudhud_reply_sorry">Baik, ini dia.</string>
     <string name="hudhud_reply_same">Jawaban yang sama:</string>
     <string name="hudhud_reply_other_way">Ada hal lain yang ingin ditanyakan?</string>
     <string name="hudhud_reply_guide">Mungkin saya kurang tepat memahami. Pilih dari bawah, atau tanyakan dengan kata lain.</string>
     <string name="hudhud_reply_detail_open">Rincian lengkap ada di halaman ini.</string>
+    <!-- Communication batch (19 Dec 2026, S5/S7/S11/S15/S17): act leads, the manual route, "not this", estimates, spoken signs. Not native-verified (D17). -->
+    <string name="hudhud_act_can_yes">Ya, begini caranya:</string>
+    <string name="hudhud_act_book_says">Menurut buku Anda:</string>
+    <string name="hudhud_act_read_only">Saya hanya membaca buku; layar ini yang melakukannya:</string>
+    <string name="hudhud_guide_manual">Saya belum bisa memahami ini. Buka salah satu layar di bawah dan lihat sendiri.</string>
+    <string name="hudhud_chip_not_this">Bukan ini?</string>
+    <string name="hudhud_cover_estimate">Perkiraan: %1$s</string>
+    <string name="hudhud_cover_over_year">Lebih dari setahun (perkiraan)</string>
+    <string name="hudhud_t_likely_andaza">Biasanya membayar sekitar sekarang (perkiraan)</string>
+    <string name="hudhud_say_then">lalu</string>
+    <string name="hudhud_say_times">kali</string>
+    <string name="hudhud_say_divided">dibagi</string>
     <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer; not native-verified (D17) -->
     <string name="hudhud_restate_balance">Anda menanyakan saldo %1$s.</string>
     <string name="hudhud_restate_about">Anda menanyakan tentang %1$s: %2$s.</string>
@@ -4638,7 +4650,7 @@
     <string name="hudhud_offer_open">Perlu saya tampilkan akun ini?</string>
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
     <string name="hudhud_andaza_pay">Perkiraan: %1$s – %2$s (bukan tanggal pasti)</string>
-    <string name="hudhud_andaza_none">Tidak ada perkiraan tanggal: riwayat pembayarannya masih sedikit, atau tidak ada pola tetap.</string>
+    <string name="hudhud_andaza_none">Tidak ada perkiraan tanggal: riwayat pembayaran sedikit atau tidak teratur.</string>
     <string name="hudhud_t_remind">Siapa yang diingatkan hari ini</string>
     <string name="hudhud_remind_none">Tidak ada yang perlu diingatkan hari ini.</string>
     <string name="hudhud_remind_note">Menurut urutan Tindak lanjut: dulu yang hari janjinya sudah tiba, lalu yang terlambat dari kebiasaannya sendiri. Tidak ada yang dikirim dari sini.</string>
@@ -4825,9 +4837,9 @@
     <string name="hudhud_chip_buyers">Siapa yang membeli</string>
     <string name="hudhud_chip_sold">Terjual bulan ini</string>
     <string name="hudhud_chip_cover">Cukup untuk berapa hari?</string>
-    <string name="hudhud_cover_basis">Menurut penjualan %1$d hari terakhir: sekitar %2$s per hari.</string>
+    <string name="hudhud_cover_basis">Perkiraan dari penjualan %1$d hari terakhir: sekitar %2$s per hari.</string>
     <string name="hudhud_cover_under_day">Dengan laju ini stok tidak cukup untuk sehari.</string>
-    <string name="hudhud_cover_no_sales">Tidak ada yang terjual dalam 30 hari terakhir, jadi saya tidak bisa bilang cukup berapa hari.</string>
+    <string name="hudhud_cover_no_sales">Tidak ada yang terjual dalam 30 hari terakhir, jadi saya tidak bisa memperkirakan cukup berapa hari.</string>
     <string name="hudhud_cover_out">Tidak ada di rak.</string>
     <string name="hudhud_chip_book">Buku saya</string>
     <string name="hudhud_chip_activity">Apa yang terjadi hari ini</string>

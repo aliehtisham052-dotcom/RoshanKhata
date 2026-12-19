@@ -45,7 +45,12 @@ object HudhudDialogue {
          */
         val same: Int = 0,
         val misses: Int = 0,
-        val laughed: Boolean = false
+        val laughed: Boolean = false,
+        /**
+         * "I only read; this screen does it" was said in this talk (S17's REQUEST_ACTION lead, [HudhudReply.after]): said once per talk,
+         * never again until the talk starts over. A flag only, no word of his.
+         */
+        val toldReadOnly: Boolean = false
     ) {
         /** The customers or suppliers the talk is about. */
         val person: List<Long>? get() = about?.let { peopleOf(it) }

@@ -1126,7 +1126,7 @@
     <string name="hudhud_replay">Hear again</string>
     <string name="hudhud_unknown">I\'m sorry, I could not find this in your khata. The nearest questions I can answer are below.</string>
     <string name="hudhud_read_failed">I could not read your book right now. Nothing is lost, please ask again in a moment.</string>
-    <string name="hudhud_off_topic">I\'m sorry, I can only help with your shop\'s book and this app, so I can\'t answer this one.</string>
+    <string name="hudhud_off_topic">I\'m sorry, I can only help with your shop\'s book and this app, so I can\'t answer this one. You can ask one of the questions below.</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">To get (receivable)</string>
     <string name="hudhud_kn_k101_def">Money your customers owe the shop for goods or cash given on credit; accountants call it accounts receivable. In this app it is the total you have to get: the balances of everyone who owes you, added up.</string>
@@ -1274,7 +1274,7 @@
     <string name="hudhud_trend_from_nothing">Nothing was sold in the period before, so there is no percentage.</string>
     <string name="hudhud_t_chase">Whom to chase first</string>
     <string name="hudhud_chase_note">By age, as “Dues by age” counts it (0–30, 31–60, 61–90, over 90 days): the oldest band first; in one band, those the Payment Radar calls late first, then the larger amount. Nothing is sent from here.</string>
-    <string name="hudhud_t_next30">Next 30 days</string>
+    <string name="hudhud_t_next30">Next 30 days (estimate)</string>
     <!-- Marhala 10 (26 Nov 2026): more credit (D8), concentration (D19), the joke at the dues, the reasons of a profit drop. -->
     <string name="hudhud_t_more_credit">More credit</string>
     <string name="hudhud_credit_whose">Please tell me the customer’s name, as in “Should I give Ali more credit?”, and I will tell you what the book says.</string>
@@ -1292,7 +1292,7 @@
     <string name="hudhud_why_margin">Margin on sales with a known cost: %1$s now, %2$s before</string>
     <string name="hudhud_why_price_pressure">Sales went up while the margin went down: each sale left less profit.</string>
     <string name="hudhud_today_promise">%1$s promised to pay today (%2$s).</string>
-    <string name="hudhud_today_cover">%1$s should last about %2$s at its recent pace.</string>
+    <string name="hudhud_today_cover">Estimate: %1$s should last about %2$s at its recent pace.</string>
     <string name="hudhud_today_cover_now">%1$s will not last the day at its recent pace.</string>
     <string name="hudhud_entry_one_at_a_time">Two entries in one sentence. I fill them one at a time: tap each to open its form, check it and save.</string>
     <string name="hudhud_sales_on">Sale · %1$s</string>
@@ -1366,7 +1366,7 @@
     <string name="hudhud_profit_last_year">Last year\'s profit</string>
     <string name="hudhud_profit_all_time">All-time profit</string>
     <string name="hudhud_span_title">Time span</string>
-    <string name="hudhud_span_rows">I can\'t give exactly that span for this. I can list today, this week, this month or last month — tap one below.</string>
+    <string name="hudhud_span_rows">I can\'t give exactly that span for this. Tap one of the spans below.</string>
     <string name="hudhud_span_sums">I can\'t give exactly that span. I can add this up for this month, last month, the last 6 months, this year, last year or since the start — tap one below.</string>
     <string name="hudhud_span_now">I can\'t give this for that span. Here is how it stands today.</string>
     <string name="hudhud_fill_entry">Fill in the entry</string>
@@ -4857,11 +4857,23 @@
     <string name="hudhud_reply_ji">Sure.</string>
     <string name="hudhud_reply_ji_named">Sure, %1$s.</string>
     <string name="hudhud_reply_light">Haha, okay.</string>
-    <string name="hudhud_reply_sorry">Sorry.</string>
+    <string name="hudhud_reply_sorry">Here it is.</string>
     <string name="hudhud_reply_same">Same answer:</string>
     <string name="hudhud_reply_other_way">Anything else you wanted to ask?</string>
     <string name="hudhud_reply_guide">I may not have understood correctly. Choose from below, or ask again in other words.</string>
     <string name="hudhud_reply_detail_open">The full detail is on this screen.</string>
+    <!-- Communication batch (19 Dec 2026, S5/S7/S11/S15/S17): act leads, the manual route, "not this", estimates, spoken signs. -->
+    <string name="hudhud_act_can_yes">Yes, like this:</string>
+    <string name="hudhud_act_book_says">Your book says:</string>
+    <string name="hudhud_act_read_only">I only read the book; this screen does it:</string>
+    <string name="hudhud_guide_manual">I could not make this out. Open one of the screens below and look there yourself.</string>
+    <string name="hudhud_chip_not_this">Not this?</string>
+    <string name="hudhud_cover_estimate">Estimate: %1$s</string>
+    <string name="hudhud_cover_over_year">More than a year (estimate)</string>
+    <string name="hudhud_t_likely_andaza">Usually pays around now (estimate)</string>
+    <string name="hudhud_say_then">then</string>
+    <string name="hudhud_say_times">times</string>
+    <string name="hudhud_say_divided">divided by</string>
     <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer -->
     <string name="hudhud_restate_balance">You\'re asking about the balance of %1$s.</string>
     <string name="hudhud_restate_about">You\'re asking about %1$s: %2$s.</string>
@@ -4878,7 +4890,7 @@
     <string name="hudhud_offer_open">Shall I show this account?</string>
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers -->
     <string name="hudhud_andaza_pay">Estimate: %1$s – %2$s (not a fixed date)</string>
-    <string name="hudhud_andaza_none">No date estimate: too little payment history, or no steady pattern.</string>
+    <string name="hudhud_andaza_none">No date estimate: too little or uneven payment history.</string>
     <string name="hudhud_t_remind">Whom to remind today</string>
     <string name="hudhud_remind_none">Nobody needs a reminder today.</string>
     <string name="hudhud_remind_note">In Follow-up\'s order: first those whose promised day has come, then those late by their own habit. Nothing is sent from here.</string>
@@ -5065,9 +5077,9 @@
     <string name="hudhud_chip_buyers">Who bought it</string>
     <string name="hudhud_chip_sold">Sold this month</string>
     <string name="hudhud_chip_cover">How long will it last?</string>
-    <string name="hudhud_cover_basis">Going by the last %1$d days\' sales: about %2$s a day.</string>
+    <string name="hudhud_cover_basis">Estimate from the last %1$d days\' sales: about %2$s a day.</string>
     <string name="hudhud_cover_under_day">Less than a day\'s stock at this pace.</string>
-    <string name="hudhud_cover_no_sales">Nothing sold in the last 30 days, so I cannot say how long it will last.</string>
+    <string name="hudhud_cover_no_sales">Nothing sold in the last 30 days, so I cannot estimate how long it will last.</string>
     <string name="hudhud_cover_out">None on the shelf.</string>
     <string name="hudhud_chip_book">My book</string>
     <string name="hudhud_chip_activity">What happened today</string>

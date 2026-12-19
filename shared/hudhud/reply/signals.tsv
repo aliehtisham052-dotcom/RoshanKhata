@@ -559,3 +559,71 @@ in	DETAIL	selengkapnya
 in	DETAIL	semuanya
 in	DETAIL	jelaskan
 in	DETAIL	langkah demi langkah
+# S17 act cues (19 Dec 2026, communication batch): CAN ('can I / is it possible') and OPINION ('I think'); read by HudhudAct only on the
+# readings named there, never a mood. Bare 'lagta hai' is left out (it is also 'costs' in 'kitna lagta hai'). sd/ar/fa/bn/in not native-verified (D17).
+en	CAN	can i
+en	CAN	can you
+en	CAN	is it possible
+en	CAN	possible to
+en	CAN	could i
+en	OPINION	i think
+en	OPINION	i feel
+en	OPINION	in my opinion
+en	OPINION	seems like
+en	OPINION	i guess
+ur	CAN	ہو سکتا ہے
+ur	CAN	کر سکتے ہیں
+ur	CAN	ممکن ہے
+ur	CAN	سکتا ہوں
+ur	OPINION	میرا خیال ہے
+ur	OPINION	مجھے لگتا ہے
+ur	OPINION	میری رائے
+ur	OPINION	میرے خیال میں
+ur-Latn	CAN	ho sakta hai
+ur-Latn	CAN	ho sakti hai
+ur-Latn	CAN	kar sakte hain
+ur-Latn	CAN	kar sakta hoon
+ur-Latn	CAN	kar sakta hun
+ur-Latn	CAN	mumkin hai
+ur-Latn	OPINION	mera khayal hai
+ur-Latn	OPINION	mere khayal mein
+ur-Latn	OPINION	mujhe lagta hai
+ur-Latn	OPINION	meri raye
+hi	CAN	हो सकता है
+hi	CAN	कर सकते हैं
+hi	CAN	संभव है
+hi	CAN	सकता हूँ
+hi	OPINION	मेरा ख्याल है
+hi	OPINION	मुझे लगता है
+hi	OPINION	मेरी राय
+hi	OPINION	मेरे ख्याल से
+sd	CAN	ٿي سگهي ٿو
+sd	CAN	ڪري سگهون ٿا
+sd	CAN	ممڪن آهي
+sd	OPINION	منهنجو خيال آهي
+sd	OPINION	مون کي لڳي ٿو
+sd	OPINION	منهنجي راءِ
+bn	CAN	করা যায়
+bn	CAN	সম্ভব
+bn	CAN	করতে পারি
+bn	OPINION	আমার মনে হয়
+bn	OPINION	আমার ধারণা
+bn	OPINION	আমার মতে
+ar	CAN	هل يمكن
+ar	CAN	هل أستطيع
+ar	CAN	يمكنني
+ar	OPINION	أعتقد
+ar	OPINION	أظن
+ar	OPINION	في رأيي
+fa	CAN	امکان دارد
+fa	CAN	می توانم
+fa	CAN	میشه
+fa	OPINION	فکر می کنم
+fa	OPINION	به نظرم
+fa	OPINION	به نظر من
+in	CAN	bisakah
+in	CAN	apakah bisa
+in	CAN	mungkinkah
+in	OPINION	saya rasa
+in	OPINION	menurut saya
+in	OPINION	saya pikir

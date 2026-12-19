@@ -1112,7 +1112,7 @@
     <string name="hudhud_replay">دوباره بشنوید</string>
     <string name="hudhud_unknown">ببخشید، این را در دفترتان پیدا نکردم. نزدیک‌ترین پرسش‌هایی که می‌توانم پاسخ دهم در پایین است.</string>
     <string name="hudhud_read_failed">الان نتوانستم دفتر شما را بخوانم. چیزی از دست نرفته است، کمی بعد دوباره بپرسید.</string>
-    <string name="hudhud_off_topic">ببخشید، من فقط در دفتر مغازه‌تان و همین برنامه کمک می‌کنم، برای همین نمی‌توانم به این پاسخ دهم.</string>
+    <string name="hudhud_off_topic">ببخشید، من فقط در دفتر مغازه‌تان و همین برنامه کمک می‌کنم، برای همین نمی‌توانم به این پاسخ دهم. می‌توانید یکی از پرسش‌های پایین را بپرسید.</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">طلب (حساب‌های دریافتنی)</string>
     <string name="hudhud_kn_k101_def">پولی که مشتریان بابت جنس یا نقدی که نسیه گرفته‌اند به مغازه بدهکارند؛ حسابداران آن را حساب‌های دریافتنی می‌نامند. در این برنامه همان جمع طلب است: مانده همه کسانی که به شما بدهکارند، روی هم.</string>
@@ -1260,7 +1260,7 @@
     <string name="hudhud_trend_from_nothing">در دوره قبل چیزی فروخته نشده، پس درصدی نمی‌توانم بگویم.</string>
     <string name="hudhud_t_chase">اول از چه کسی وصول کنم</string>
     <string name="hudhud_chase_note">بر اساس مدت، همان‌طور که «بدهی‌ها بر اساس مدت» می‌شمارد (0–30، 31–60، 61–90، بیش از 90 روز): قدیمی‌ترین بازه اول؛ در هر بازه اول کسانی که رادار پرداخت دیرپرداز می‌داند، سپس مبلغ بیشتر. از اینجا چیزی فرستاده نمی‌شود.</string>
-    <string name="hudhud_t_next30">30 روز آینده</string>
+    <string name="hudhud_t_next30">30 روز آینده (تخمین)</string>
     <!-- Marhala 10 (26 Nov 2026): more credit (D8), concentration (D19), the joke at the dues, the reasons of a profit drop. Wording for a native read. -->
     <string name="hudhud_t_more_credit">نسیه بیشتر</string>
     <string name="hudhud_credit_whose">لطفاً نام مشتری را بگویید، مثلاً: «آیا به علی نسیه بیشتر بدهم؟»</string>
@@ -1278,7 +1278,7 @@
     <string name="hudhud_why_margin">حاشیه سود فروش‌هایی که قیمت تمام‌شده دارند: اکنون %1$s، قبل %2$s</string>
     <string name="hudhud_why_price_pressure">فروش بالا رفت اما حاشیه سود پایین آمد: هر فروش سود کمتری گذاشت.</string>
     <string name="hudhud_today_promise">%1$s قول داده امروز بپردازد (%2$s).</string>
-    <string name="hudhud_today_cover">%1$s با روند اخیرش حدود %2$s کافی است.</string>
+    <string name="hudhud_today_cover">تخمین: %1$s با روند اخیرش حدود %2$s کافی است.</string>
     <string name="hudhud_today_cover_now">%1$s با روند اخیرش امروز را دوام نمی‌آورد.</string>
     <string name="hudhud_entry_one_at_a_time">دو ثبت در یک جمله است. یکی‌یکی پر می‌کنم: روی هر کدام بزنید، فرمش را ببینید و ذخیره کنید.</string>
     <string name="hudhud_sales_on">فروش · %1$s</string>
@@ -1351,7 +1351,7 @@
     <string name="hudhud_profit_last_year">سود سال گذشته</string>
     <string name="hudhud_profit_all_time">سود از ابتدا تا امروز</string>
     <string name="hudhud_span_title">بازه</string>
-    <string name="hudhud_span_rows">برای این پرسش نمی‌توانم دقیقاً همین بازه را بدهم. می‌توانم امروز، این هفته، این ماه یا ماه گذشته را بگویم — یکی را در پایین بزنید.</string>
+    <string name="hudhud_span_rows">برای این پرسش نمی‌توانم دقیقاً همین بازه را بدهم. یکی از بازه‌های پایین را بزنید.</string>
     <string name="hudhud_span_sums">نمی‌توانم دقیقاً همین بازه را بدهم. می‌توانم این را برای این ماه، ماه گذشته، 6 ماه گذشته، امسال، سال گذشته یا از ابتدا حساب کنم — یکی را در پایین بزنید.</string>
     <string name="hudhud_span_now">برای آن بازه نمی‌توانم این را بدهم. این وضعیت امروز است.</string>
     <string name="hudhud_fill_entry">تکمیل ثبت</string>
@@ -4671,11 +4671,23 @@
     <string name="hudhud_reply_ji">بله.</string>
     <string name="hudhud_reply_ji_named">بله، %1$s.</string>
     <string name="hudhud_reply_light">هاها، باشه.</string>
-    <string name="hudhud_reply_sorry">ببخشید.</string>
+    <string name="hudhud_reply_sorry">بله، بفرمایید.</string>
     <string name="hudhud_reply_same">همان پاسخ:</string>
     <string name="hudhud_reply_other_way">چیز دیگری می‌خواستید بپرسید؟</string>
     <string name="hudhud_reply_guide">شاید درست متوجه نشدم. از پایین انتخاب کنید یا با کلمات دیگر بپرسید.</string>
     <string name="hudhud_reply_detail_open">جزئیات کامل در همین صفحه است.</string>
+    <!-- Communication batch (19 Dec 2026, S5/S7/S11/S15/S17): act leads, the manual route, "not this", estimates, spoken signs. Not native-verified (D17). -->
+    <string name="hudhud_act_can_yes">بله، این‌طور:</string>
+    <string name="hudhud_act_book_says">طبق دفتر شما:</string>
+    <string name="hudhud_act_read_only">من فقط دفتر را می‌خوانم؛ این صفحه این کار را می‌کند:</string>
+    <string name="hudhud_guide_manual">این را متوجه نشدم. یکی از صفحه‌های پایین را باز کنید و خودتان ببینید.</string>
+    <string name="hudhud_chip_not_this">این نه؟</string>
+    <string name="hudhud_cover_estimate">تخمین: %1$s</string>
+    <string name="hudhud_cover_over_year">بیش از یک سال (تخمین)</string>
+    <string name="hudhud_t_likely_andaza">معمولاً حالا پرداخت می‌کند (تخمین)</string>
+    <string name="hudhud_say_then">سپس</string>
+    <string name="hudhud_say_times">ضرب در</string>
+    <string name="hudhud_say_divided">تقسیم بر</string>
     <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer; not native-verified (D17) -->
     <string name="hudhud_restate_balance">درباره‌ی ماندهٔ %1$s می‌پرسید.</string>
     <string name="hudhud_restate_about">درباره‌ی %1$s می‌پرسید: %2$s.</string>
@@ -4692,7 +4704,7 @@
     <string name="hudhud_offer_open">این حساب را نشان بدهم؟</string>
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers; not native-verified (D17) -->
     <string name="hudhud_andaza_pay">تخمین: بین %1$s و %2$s (تاریخ قطعی نیست)</string>
-    <string name="hudhud_andaza_none">تخمینی برای تاریخ نیست: سابقهٔ پرداخت او کم است، یا الگوی ثابتی ندارد.</string>
+    <string name="hudhud_andaza_none">تخمینی برای تاریخ نیست: سابقهٔ پرداخت کم یا نامنظم است.</string>
     <string name="hudhud_t_remind">امروز به چه کسی یادآوری کنیم</string>
     <string name="hudhud_remind_none">امروز کسی به یادآوری نیاز ندارد.</string>
     <string name="hudhud_remind_note">به ترتیب پیگیری: اول کسانی که روز وعده‌شان رسیده، بعد کسانی که از عادت خود عقب‌اند. از اینجا چیزی فرستاده نمی‌شود.</string>
@@ -4879,9 +4891,9 @@
     <string name="hudhud_chip_buyers">چه کسی خریده است؟</string>
     <string name="hudhud_chip_sold">فروش این ماه</string>
     <string name="hudhud_chip_cover">برای چند روز کافی است؟</string>
-    <string name="hudhud_cover_basis">بر اساس فروش %1$d روز گذشته: حدود %2$s در روز.</string>
+    <string name="hudhud_cover_basis">تخمین از فروش %1$d روز گذشته: حدود %2$s در روز.</string>
     <string name="hudhud_cover_under_day">با این سرعت موجودی به یک روز هم نمی‌رسد.</string>
-    <string name="hudhud_cover_no_sales">در 30 روز گذشته چیزی فروخته نشده، پس نمی‌توانم بگویم برای چند روز کافی است.</string>
+    <string name="hudhud_cover_no_sales">در 30 روز گذشته چیزی فروخته نشده، پس نمی‌توانم تخمین بزنم برای چند روز کافی است.</string>
     <string name="hudhud_cover_out">چیزی روی قفسه نیست.</string>
     <string name="hudhud_chip_book">دفتر من</string>
     <string name="hudhud_chip_activity">امروز چه گذشت</string>

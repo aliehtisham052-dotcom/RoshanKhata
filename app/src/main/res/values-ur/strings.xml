@@ -1084,7 +1084,7 @@
     <string name="hudhud_replay">دوبارہ سنیں</string>
     <string name="hudhud_unknown">معاف کیجیے، یہ آپ کے کھاتے میں نہیں ملا۔ اس کے قریب ترین سوال، جن کا جواب دے سکتا ہوں، نیچے ہیں۔</string>
     <string name="hudhud_read_failed">ابھی آپ کا کھاتہ نہیں پڑھ سکا۔ کچھ ضائع نہیں ہوا، تھوڑی دیر بعد دوبارہ پوچھیں۔</string>
-    <string name="hudhud_off_topic">معاف کیجیے، میں صرف آپ کی دکان کے کھاتے اور اس ایپ میں مدد کرتا ہوں، اس لیے اس کا جواب نہیں دے سکتا۔</string>
+    <string name="hudhud_off_topic">معاف کیجیے، میں صرف آپ کی دکان کے کھاتے اور اس ایپ میں مدد کرتا ہوں، اس لیے اس کا جواب نہیں دے سکتا۔ نیچے دیے سوالوں میں سے کوئی پوچھ لیں۔</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">لینا (receivable)</string>
     <string name="hudhud_kn_k101_def">وہ رقم جو آپ کے گاہک ادھار مال یا نقد کے بدلے دکان کو دیتے ہیں؛ حساب میں اسے accounts receivable کہتے ہیں۔ اس ایپ میں یہ کل لینا ہے: ہر اس شخص کا بقایا جس نے آپ کو دینا ہے، جمع کر کے۔</string>
@@ -1232,7 +1232,7 @@
     <string name="hudhud_trend_from_nothing">پچھلی مدت میں کچھ نہیں بکا، اس لیے فیصد نہیں بتا سکتا۔</string>
     <string name="hudhud_t_chase">پہلے کس سے وصولی کریں</string>
     <string name="hudhud_chase_note">مدت کے حساب سے، جیسے «باقی رقم، مدت کے حساب سے» گنتا ہے (0–30، 31–60، 61–90، 90 دن سے زیادہ): سب سے پرانا حصہ پہلے؛ ایک حصے میں پہلے وہ جنہیں پیمنٹ ریڈار دیر سے دینے والا کہتا ہے، پھر بڑی رقم۔ یہاں سے کچھ بھیجا نہیں جاتا۔</string>
-    <string name="hudhud_t_next30">اگلے 30 دن</string>
+    <string name="hudhud_t_next30">اگلے 30 دن (اندازہ)</string>
     <!-- Marhala 10 (26 Nov 2026): more credit (D8), concentration (D19), the joke at the dues, the reasons of a profit drop. -->
     <string name="hudhud_t_more_credit">مزید ادھار</string>
     <string name="hudhud_credit_whose">براہِ کرم گاہک کا نام بتائیں، مثلاً: «کیا علی کو اور ادھار دوں؟»</string>
@@ -1250,7 +1250,7 @@
     <string name="hudhud_why_margin">جن کی لاگت معلوم ہے ان کی سیل پر مارجن: اب %1$s، پہلے %2$s</string>
     <string name="hudhud_why_price_pressure">سیل بڑھی مگر مارجن گھٹا: ہر سیل سے کم منافع بچا۔</string>
     <string name="hudhud_today_promise">%1$s نے آج ادا کرنے کا وعدہ کیا ہے (%2$s)۔</string>
-    <string name="hudhud_today_cover">%1$s اپنی حالیہ رفتار سے تقریباً %2$s چلے گا۔</string>
+    <string name="hudhud_today_cover">اندازہ: %1$s اپنی حالیہ رفتار سے تقریباً %2$s چلے گا۔</string>
     <string name="hudhud_today_cover_now">%1$s اپنی حالیہ رفتار سے آج کا دن نہیں نکالے گا۔</string>
     <string name="hudhud_entry_one_at_a_time">ایک جملے میں دو اندراج ہیں۔ میں ایک ایک کر کے بھرتا ہوں: ہر ایک پر ٹیپ کریں، فارم دیکھیں اور محفوظ کریں۔</string>
     <string name="hudhud_sales_on">بکری · %1$s</string>
@@ -1323,7 +1323,7 @@
     <string name="hudhud_profit_last_year">پچھلے سال کا منافع</string>
     <string name="hudhud_profit_all_time">شروع سے اب تک کا منافع</string>
     <string name="hudhud_span_title">مدت</string>
-    <string name="hudhud_span_rows">اس کے لیے میں بالکل وہی مدت نہیں دے سکتا۔ آج، اس ہفتے، اس مہینے یا پچھلے مہینے کا بتا سکتا ہوں — نیچے سے ایک دبائیں۔</string>
+    <string name="hudhud_span_rows">اس کے لیے میں بالکل وہی مدت نہیں دے سکتا۔ نیچے دی گئی مدتوں میں سے ایک دبائیں۔</string>
     <string name="hudhud_span_sums">میں بالکل وہی مدت نہیں دے سکتا۔ اس مہینے، پچھلے مہینے، پچھلے 6 مہینوں، اس سال، پچھلے سال یا شروع سے اب تک کا حساب بتا سکتا ہوں — نیچے سے ایک دبائیں۔</string>
     <string name="hudhud_span_now">اس کے لیے میں وہ مدت نہیں دے سکتا۔ یہ آج کا حال ہے۔</string>
     <string name="hudhud_fill_entry">اندراج بھریں</string>
@@ -4643,11 +4643,23 @@
     <string name="hudhud_reply_ji">جی۔</string>
     <string name="hudhud_reply_ji_named">جی، %1$s۔</string>
     <string name="hudhud_reply_light">ہاہا، ٹھیک ہے۔</string>
-    <string name="hudhud_reply_sorry">معذرت۔</string>
+    <string name="hudhud_reply_sorry">جی، یہ لیجیے۔</string>
     <string name="hudhud_reply_same">وہی جواب:</string>
     <string name="hudhud_reply_other_way">کچھ اور پوچھنا تھا؟</string>
     <string name="hudhud_reply_guide">شاید میں ٹھیک سے سمجھ نہیں سکا۔ نیچے سے چنیں، یا الفاظ بدل کر پوچھیں۔</string>
     <string name="hudhud_reply_detail_open">پوری تفصیل اس صفحے پر ہے۔</string>
+    <!-- Communication batch (19 Dec 2026, S5/S7/S11/S15/S17): act leads, the manual route, "not this", estimates, spoken signs. -->
+    <string name="hudhud_act_can_yes">جی ہاں، اس طرح:</string>
+    <string name="hudhud_act_book_says">کھاتے کے مطابق:</string>
+    <string name="hudhud_act_read_only">میں صرف کھاتا پڑھتا ہوں؛ یہ کام یہ اسکرین کرتی ہے:</string>
+    <string name="hudhud_guide_manual">یہ بات میری سمجھ میں نہیں آئی۔ نیچے سے کوئی اسکرین کھول کر خود دیکھ لیں۔</string>
+    <string name="hudhud_chip_not_this">یہ نہیں؟</string>
+    <string name="hudhud_cover_estimate">اندازہ: %1$s</string>
+    <string name="hudhud_cover_over_year">ایک سال سے زیادہ (اندازہ)</string>
+    <string name="hudhud_t_likely_andaza">عام طور پر ابھی دیتے ہیں (اندازہ)</string>
+    <string name="hudhud_say_then">پھر</string>
+    <string name="hudhud_say_times">ضرب</string>
+    <string name="hudhud_say_divided">تقسیم</string>
     <!-- Track A (19 Dec 2026): restate-first, account exists, next-step offer -->
     <string name="hudhud_restate_balance">آپ %1$s کے بقایا کا پوچھ رہے ہیں۔</string>
     <string name="hudhud_restate_about">آپ %1$s کے بارے میں پوچھ رہے ہیں: %2$s۔</string>
@@ -4664,7 +4676,7 @@
     <string name="hudhud_offer_open">کیا میں یہ کھاتہ دکھاؤں؟</string>
     <!-- Track E (19 Dec 2026): forecast (andaza) and recommendation answers -->
     <string name="hudhud_andaza_pay">اندازہ: %1$s – %2$s کے درمیان (پکی تاریخ نہیں)</string>
-    <string name="hudhud_andaza_none">تاریخ کا اندازہ نہیں: اس کی ادائیگی کی ہسٹری کم ہے، یا کوئی پکا طریقہ نہیں۔</string>
+    <string name="hudhud_andaza_none">تاریخ کا اندازہ نہیں: ادائیگی کی ہسٹری کم یا بے ترتیب ہے۔</string>
     <string name="hudhud_t_remind">آج کس کو یاد دلائیں</string>
     <string name="hudhud_remind_none">آج کسی کو یاد دلانے کی ضرورت نہیں۔</string>
     <string name="hudhud_remind_note">فالو اپ کی ترتیب سے: پہلے جن کے وعدے کا دن آ گیا، پھر جو اپنی عادت سے لیٹ ہیں۔ یہاں سے کچھ نہیں بھیجا جاتا۔</string>
@@ -4851,9 +4863,9 @@
     <string name="hudhud_chip_buyers">کس نے خریدا</string>
     <string name="hudhud_chip_sold">اس مہینے کتنا بکا</string>
     <string name="hudhud_chip_cover">کتنے دن چلے گا؟</string>
-    <string name="hudhud_cover_basis">پچھلے %1$d دن کی بکری کے حساب سے: روزانہ تقریباً %2$s۔</string>
+    <string name="hudhud_cover_basis">پچھلے %1$d دن کی بکری سے اندازہ: روزانہ تقریباً %2$s۔</string>
     <string name="hudhud_cover_under_day">اس رفتار سے ایک دن کا بھی اسٹاک نہیں۔</string>
-    <string name="hudhud_cover_no_sales">پچھلے 30 دن میں کچھ نہیں بکا، اس لیے نہیں بتا سکتا کہ کتنے دن چلے گا۔</string>
+    <string name="hudhud_cover_no_sales">پچھلے 30 دن میں کچھ نہیں بکا، اس لیے اندازہ نہیں لگا سکتا کہ کتنے دن چلے گا۔</string>
     <string name="hudhud_cover_out">شیلف پر کچھ نہیں ہے۔</string>
     <string name="hudhud_chip_book">میرا کھاتہ</string>
     <string name="hudhud_chip_activity">آج کیا کیا ہوا</string>

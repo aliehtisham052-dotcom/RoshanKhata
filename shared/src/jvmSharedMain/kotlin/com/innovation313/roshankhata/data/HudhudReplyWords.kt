@@ -72,6 +72,24 @@ internal object HudhudReplyWords {
         "bn DETAIL" to listOf("বিস্তারিত", "বিস্তারিতভাবে", "পুরো হিসাব", "সব কিছু", "খুলে", "বুঝিয়ে", "এক এক করে"),
         "ar DETAIL" to listOf("بالتفصيل", "تفصيل", "تفاصيل", "الحساب كاملا", "الحساب كاملاً", "كل شيء", "اشرح", "وضح", "خطوة بخطوة"),
         "fa DETAIL" to listOf("با جزئیات", "جزئیات", "تفصیل", "حساب کامل", "همه چیز", "توضیح بده", "توضیح بدهید", "قدم به قدم", "به تفصیل"),
-        "in DETAIL" to listOf("secara rinci", "rinci", "rincian", "detail", "detailnya", "lengkap", "selengkapnya", "semuanya", "jelaskan", "langkah demi langkah")
+        "in DETAIL" to listOf("secara rinci", "rinci", "rincian", "detail", "detailnya", "lengkap", "selengkapnya", "semuanya", "jelaskan", "langkah demi langkah"),
+        "en CAN" to listOf("can i", "can you", "is it possible", "possible to", "could i"),
+        "en OPINION" to listOf("i think", "i feel", "in my opinion", "seems like", "i guess"),
+        "ur CAN" to listOf("ہو سکتا ہے", "کر سکتے ہیں", "ممکن ہے", "سکتا ہوں"),
+        "ur OPINION" to listOf("میرا خیال ہے", "مجھے لگتا ہے", "میری رائے", "میرے خیال میں"),
+        "ur-Latn CAN" to listOf("ho sakta hai", "ho sakti hai", "kar sakte hain", "kar sakta hoon", "kar sakta hun", "mumkin hai"),
+        "ur-Latn OPINION" to listOf("mera khayal hai", "mere khayal mein", "mujhe lagta hai", "meri raye"),
+        "hi CAN" to listOf("हो सकता है", "कर सकते हैं", "संभव है", "सकता हूँ"),
+        "hi OPINION" to listOf("मेरा ख्याल है", "मुझे लगता है", "मेरी राय", "मेरे ख्याल से"),
+        "sd CAN" to listOf("ٿي سگهي ٿو", "ڪري سگهون ٿا", "ممڪن آهي"),
+        "sd OPINION" to listOf("منهنجو خيال آهي", "مون کي لڳي ٿو", "منهنجي راءِ"),
+        "bn CAN" to listOf("করা যায়", "সম্ভব", "করতে পারি"),
+        "bn OPINION" to listOf("আমার মনে হয়", "আমার ধারণা", "আমার মতে"),
+        "ar CAN" to listOf("هل يمكن", "هل أستطيع", "يمكنني"),
+        "ar OPINION" to listOf("أعتقد", "أظن", "في رأيي"),
+        "fa CAN" to listOf("امکان دارد", "می توانم", "میشه"),
+        "fa OPINION" to listOf("فکر می کنم", "به نظرم", "به نظر من"),
+        "in CAN" to listOf("bisakah", "apakah bisa", "mungkinkah"),
+        "in OPINION" to listOf("saya rasa", "menurut saya", "saya pikir")
     )
 }
