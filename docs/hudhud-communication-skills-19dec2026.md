@@ -2,7 +2,7 @@
 
 Owner request (19 Dec 2026, 07:07): "no shortfall this time": a high-standard, user-friendly Hudhud; research how a chatbot should
 communicate professionally, look at how Claude itself is taught to respond, and use that METHOD (not a copy) as an aid, then
-implement it deeply. This file is the research digest, the skill spec (S1..S17) and the acceptance checks. It belongs to master
+implement it deeply. This file is the research digest, the skill spec (S1..S18) and the acceptance checks. It belongs to master
 plan v2 (docs/master-plan-v2-18dec2026.md) as work stream "Manner" and changes nothing in the gate numbers of section 6; it adds
 manner checks next to them (section 5 below).
 
@@ -106,6 +106,32 @@ Each skill has: rule, Hudhud example (invented names), check. "Chips" are the ta
   beyond one line) get S14. The act label is added to the exam: every case carries `act` beside `meaning`, and the 380-case
   exam must contain every act in at least 20 cases (gate G adds "act correct >= 95%").
 
+- **S18 Help the user ask (owner, 19 Dec 2026 07:10: "a smart, pro-level Hudhud that reasons about what is really going on in the app
+  and what the user really wants").** Many shopkeepers cannot put a question into words (R10): a fragment ("baqaya"), a vague
+  worry ("paise nahi aa rahe"), one name, a half sentence, a voice transcript that lost its verb. Hudhud must not answer "samajh
+  nahi aaya". It builds the likeliest questions for the user and offers them as 2-3 chips: "Kya aap ye poochna chahte hain: ...?",
+  and answers the one that is tapped like a normal question (S1-S17). The reasoning is deterministic and explainable, in four
+  layers, each a typed function so a test can check it (no free generation, names and figures only from the book):
+  1. **Reading candidates.** The top meanings of the existing classifier plus the rules' own readings (top 3 with their scores),
+     so a fragment gets the nearest real questions. A single word or name is a search-style input (R7/NN/g: a sign of a new user)
+     and gets the questions that name can answer (a customer name: baqaya, last entry, statement; a product name: stock, price).
+  2. **App context** (`HudhudContext`, a small typed record): the screen that is open, the customer or product that is selected, the
+     last two turns, the time of day, and the book's own state facts the app already computes (customers behind their usual day,
+     low stock, cheques due, backup age, the day not closed). Context re-ranks the candidates: on a customer's screen "baqaya"
+     means this customer; at 21:00 "aaj ka" leans to the day's close; with a cheque due today "bank" leans to cheques.
+  3. **Situation reasoning** (a table of cause rules, each with its source in the book): "paise nahi aa rahe" -> who is behind
+     (Follow-up/Radar), what is due this week, what is in the drawer; "maal kam hai" -> low stock, what to reorder; "hisaab
+     gadbad lagta hai" -> the day's difference, entries edited today, duplicates. A rule fires only when its typed data is
+     non-empty, so a suggestion is never an empty answer.
+  4. **Ranking and limit.** Score = reading score + context bonus + state bonus - repeat penalty (a chip just tapped is not offered
+     again), at most 3 chips, each a full natural question in the user's language and script, never a menu of internal names.
+     If the user taps none and types again, the new text replaces the old suggestions (S10), and after two such misses S7's manual
+     route is shown. A cashier never sees a suggestion that names a supplier or a purchase rate (role rules still hold).
+  The same machinery serves an EMPTY box: the first-open state shows 3 chips fitted to the screen and the time (S6).
+  Check: every fragment-class exam case ends in chips that contain the intended question (top-3 recall >= 90% on 40 or more
+  fragment cases, stated with the rule of three; the bake-off pack must also report top-3 recall for each contender, because a
+  semantic encoder is the natural help here); 0 suggestions that name something not in the book; 0 empty answers behind a chip.
+
 Not in scope now (later, owner decision): remembering a user's habits across sessions (R2 G13/G14 style learning). It would add a
 data flow and a privacy surface; it needs a design and his yes first.
 
@@ -124,6 +150,7 @@ missing understood-line, answer not first, over budget, more than 3 chips, doubl
 without "andaza", guessed reading without correction chip, refusal without alternative. Targets, to be added to gate G in
 section 6 of the master plan, measured on the 380-case exam once it exists and on the goldens meanwhile:
 
+- fragment inputs (S18): the intended question is among the 3 chips in >= 90% of at least 40 invented fragments;
 - manner lint: 0 hard failures (apology loops, blame, silent pick, fabricated hint), >= 95% of replies pass every soft rule;
 - 3-miss repair dialogue: ends in the manual route, never the same prompt twice;
 - real-person check (owner and 3-5 shopkeepers): 10 scripted tasks, each finished without help, and "kya aap ko jawab samajh aaya?"
