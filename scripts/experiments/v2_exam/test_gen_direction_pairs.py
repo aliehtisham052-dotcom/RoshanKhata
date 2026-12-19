@@ -117,7 +117,11 @@ class GeneratedRows(unittest.TestCase):
             self.assertEqual(r["needs_native_reader"], "no" if r["script"] == "roman" else "yes")
             self.assertTrue(r["generator_version"])
         head = g.OUT.read_text(encoding="utf-8").splitlines()[0]
-        self.assertIn("NEVER TRAIN", head)
+        self.assertEqual(head, g.DATA_USE_RULE)                      # BC-1452: the one data-use rule is the first header line
+        for word in ("DEV and REGRESSION use only", "never in the sealed exam", "DEV_ONLY", "REVIEWED", "never REGRESSION_ONLY",
+                     "Anthropic Support ruling of 2 Dec 2026", "docs/master-plan-v2-18dec2026.md section 5"):
+            self.assertIn(word, head)
+        self.assertEqual(sum(1 for line in g.OUT.read_text(encoding="utf-8").splitlines() if "DATA-USE RULE" in line), 1)
         self.assertFalse(any(s in r["split"] for r in ROWS for s in ("TRAIN", "SEALED")))
 
     def test_size_balance_and_stress_share(self):

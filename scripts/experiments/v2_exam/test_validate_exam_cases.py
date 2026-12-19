@@ -30,6 +30,13 @@ class Validate(unittest.TestCase):
         self.assertTrue(any("not a mention" in p for p in self.problems([row(expected_slots="party:Hina")])))
         self.assertTrue(any("side must be" in p for p in self.problems([row(expected_slots="side:in")])))
 
+    def test_amount_and_date_are_mentions_by_value_names_by_span(self):
+        spoken = row(text="Kamran ne paanch sau diye", expected_slots="party:Kamran;amount:500;side:IN")
+        self.assertFalse(any("not a mention" in p for p in self.problems([spoken])))
+        self.assertTrue(any("not a mention" in p for p in self.problems([row(text="Kamran ne paanch sau diye", expected_slots="party:Kamran;amount:600;side:IN")])))
+        self.assertTrue(any("not a mention" in p for p in self.problems([row(text="Kamran ne 500 diye", expected_slots="party:kamraan;side:IN")])))
+        self.assertFalse(any("not a mention" in p for p in self.problems([row(text="Hina ne paanch tareekh ko diye", expected_slots="party:Hina;date:5;side:IN")])))
+
     def test_clarify_needs_taps_and_unsupported_no_meaning(self):
         self.assertTrue(any("2 or 3" in p for p in self.problems([row(expected_action="CLARIFY", expected_meaning="-", candidates="party_balance")])))
         self.assertEqual([p for p in self.problems([row(expected_action="CLARIFY", expected_meaning="-", candidates="party_balance|to_get", suite="AMBIG40")]) if "2 or 3" in p], [])

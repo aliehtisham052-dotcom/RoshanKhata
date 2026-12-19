@@ -10,6 +10,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # run with python -I: this folder is added on purpose
+import number_words
 LABEL_MAP = ROOT / "docs" / "hudhud-label-map.tsv"
 COLUMNS = ["id", "text", "script", "expected_meaning", "expected_slots", "expected_action", "candidates", "risk", "writer", "family",
            "construction", "suite", "pair_id", "native_status", "split"]
@@ -79,8 +81,8 @@ def check(rows, quota=False):
             elif role == "side":
                 if val not in SIDES:
                     problems.append((i, "side must be OUT, IN or NONE"))
-            elif val not in r["text"]:
-                problems.append((i, f"slot {role} is not a mention (it must be written exactly as in the text)"))
+            elif val not in r["text"] and not (role in ("amount", "date") and number_words.same_value_in_text(val, r["text"])):
+                problems.append((i, f"slot {role} is not a mention (a name or item exactly as in the text; an amount or date by its value)"))
         if r["suite"] == "OWNER160" and r["writer"] != "OWNER":
             problems.append((i, "OWNER160 rows are written by OWNER (and stay on his laptop)"))
         if r["suite"] in ("PARAPHRASE100", "DIRECTION40", "AMBIG40", "OOS40") and r["writer"] == "OWNER":

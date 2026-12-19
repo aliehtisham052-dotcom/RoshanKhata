@@ -87,6 +87,29 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertTrue((d / "out" / "baseline_book.tsv").exists())
 
+    def test_windows_uses_the_python_launcher_not_git_bash(self):
+        """BC-1454: on Windows run_all starts scripts/shared_harness/run_win.py (the real run is checked only on the owner's laptop)."""
+        import types
+        from unittest import mock
+        with T.tmpdir() as d:
+            d = Path(d)
+            exam, cfgf = self.setup_files(d)
+            (d / "dump.tsv").unlink()
+            seen = []
+
+            def fake_run(args, *a, **k):
+                seen.append(list(args))
+                return types.SimpleNamespace(returncode=0)
+
+            fake_os = types.SimpleNamespace(name="nt", environ=R.os.environ, path=R.os.path)
+            with mock.patch.object(R, "os", fake_os), mock.patch.object(R.subprocess, "run", fake_run), \
+                    mock.patch.object(R, "find_bash", side_effect=AssertionError("Git Bash must not be needed on Windows")):
+                R.main(["--exam", str(exam), "--config", str(cfgf), "--dry-run", "--force", "--only", "baseline"])
+            launcher = [a for a in seen if any(str(x).endswith("run_win.py") for x in a)]
+            self.assertEqual(len(launcher), 1, seen)
+            self.assertEqual(launcher[0][launcher[0].index("baseline")], "baseline")
+            self.assertTrue(str(launcher[0][-1]).endswith("dump.tsv"))
+
 
 if __name__ == "__main__":
     unittest.main()

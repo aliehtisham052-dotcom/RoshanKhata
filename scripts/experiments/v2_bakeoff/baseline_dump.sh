@@ -2,7 +2,7 @@
 # Contender 1 (BASELINE), the Kotlin side: compile the shared engine harness (same method as scripts/experiments/a0_dump.sh and
 # scripts/hudhud_baseline.sh) with ExamBaselineDump.kt as main, then read the owner's exam sentences with the SHIPPED engine.
 #   baseline_dump.sh CASES.tsv BOOK.tsv OUT.tsv        (CASES/BOOK come from baseline_inputs.py; OUT goes to contender_baseline.py)
-# Needs Java 17+ and Gradle's lib folder (KOTLIN_LIB, default /opt/gradle/lib); on Windows run it in Git Bash. Reads sense.bin and the
+# Needs Java 17+ and Gradle's lib folder (KOTLIN_LIB, default /opt/gradle/lib); on Windows use baseline_dump.bat (scripts/shared_harness/run_win.py, the Python launcher, BC-1454); this script's Git Bash branch is only a fallback. Reads sense.bin and the
 # repo's engine sources only; sends nothing anywhere. Memory: KOTLIN_XMX (default 3g for the compile).
 set -u -o pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd); H="$ROOT/scripts/shared_harness"

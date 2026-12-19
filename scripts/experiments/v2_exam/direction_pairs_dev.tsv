@@ -1,4 +1,5 @@
-# DEV AND REGRESSION ONLY. NEVER TRAIN. NEVER SEALED. Code-made by scripts/experiments/v2_exam/gen_direction_pairs.py (dp-1.0); nothing here was written by an AI service.
+# DATA-USE RULE: DEV and REGRESSION use only; never in the sealed exam; usable as TRAINING only for rows whose split is DEV_ONLY and whose review_status is REVIEWED by a person, never REGRESSION_ONLY, and subject to the Anthropic Support ruling of 2 Dec 2026 recorded in docs/master-plan-v2-18dec2026.md section 5.
+# Code-made by scripts/experiments/v2_exam/gen_direction_pairs.py (dp-1.0); nothing here was written by an AI service.
 # Every name and amount is invented. review_status PENDING_HUMAN: no row has been read by a person. needs_native_reader=yes: Urdu-script and Devanagari rows wait for a native reader.
 # direction: OUT = money leaves the shop (I pay X), IN = money comes to the shop, NONE = an account question, UNRESOLVED = the words do not say.
 # pair_kind NAME:CONTRAST rows differ by the role words only (A and B mean the opposite); NAME:PARAPHRASE rows mean the same in other words. noise_level 0 = clean; 1 and 2 = optional spelling / ASR-like layer (parent in noise_parent).

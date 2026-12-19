@@ -52,11 +52,13 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(p["E1"]["action"], "CLARIFY")
         self.assertNotIn("A2", p)                                                       # no dump row, no prediction (the scorer counts it missing)
 
-    def test_an_amount_that_is_not_written_digit_for_digit_is_left_out_not_invented(self):
+    def test_an_amount_the_sentence_says_in_words_is_kept_one_it_does_not_say_is_left_out(self):
         cs = [c for c in cases() if c["id"] == "A1"]
         cs[0]["text"] = "Zeeshan ne saat hazar teen sau diye"
-        p = B.convert(cs, [dump_row("A1", "Entry", "entry_got", "Entry", "IN", "7300", "1")], C.load_config())[0]
-        self.assertNotIn("amount", p["slots"])
+        kept = B.convert(cs, [dump_row("A1", "Entry", "entry_got", "Entry", "IN", "7300", "1")], C.load_config())[0]
+        self.assertIn("amount:7300", kept["slots"])                                     # BC-1453: the words say 7300, a value match
+        left_out = B.convert(cs, [dump_row("A1", "Entry", "entry_got", "Entry", "IN", "7000", "1")], C.load_config())[0]
+        self.assertNotIn("amount", left_out["slots"])                                   # 7000 is not what the sentence says
 
     def test_kotlin_dump_files_are_in_the_pack(self):
         here = Path(__file__).resolve().parent
@@ -102,6 +104,27 @@ class DataTests(unittest.TestCase):
         self.assertTrue(rows)
         self.assertFalse({r["text"] for r in rows} & (regression_texts - dev_texts))
         self.assertEqual(len(rows), 237)
+
+    def test_pack_reads_the_flag_the_data_file_header_names(self):
+        head = C.DEV_PAIRS.read_text(encoding="utf-8").splitlines()[0]
+        self.assertIn("DATA-USE RULE", head)                                           # BC-1452: one rule, in the data file's header
+        for word in ("DEV_ONLY", "REVIEWED", "never REGRESSION_ONLY"):
+            self.assertIn(word, head)
+        cfg = C.load_config()["encoder"]
+        self.assertIs(cfg["use_code_made_pairs_for_training"], False)                  # off by default
+        self.assertEqual(cfg["code_made_allowed_review_status"], ["REVIEWED"])         # the header's word, nothing else
+        cols = "id\ttext\tsplit\treview_status\tlabel_hint\taction_hint\tdirection\tpolarity"
+        rows = [("T1", "DEV_ONLY", "REVIEWED"), ("T2", "DEV_ONLY", "PENDING_HUMAN"), ("T3", "REGRESSION_ONLY", "REVIEWED"),
+                ("T4", "REGRESSION_ONLY", "PENDING_HUMAN")]
+        body = "\n".join(f"{i}\tinvented sentence {i}\t{sp}\t{rs}\tentry_got\tANSWER\tIN\tPOS" for i, sp, rs in rows)
+        with T.tmpdir() as d:
+            f = Path(d, "pairs.tsv")
+            f.write_text("# a header line\n" + cols + "\n" + body + "\n", encoding="utf-8")
+            got, total, regr = ED.load_code_made(set(cfg["code_made_allowed_review_status"]), path=f)
+            self.assertEqual([r["text"] for r in got], ["invented sentence T1"])       # DEV_ONLY and REVIEWED only
+            self.assertEqual((total, regr), (4, 2))
+            everything, _, _ = ED.load_code_made({"REVIEWED", "PENDING_HUMAN"}, path=f)
+            self.assertNotIn("invented sentence T3", [r["text"] for r in everything])  # never REGRESSION_ONLY, even REVIEWED
 
     def test_dev_rows_for_calibration_exclude_trained_and_regression_rows(self):
         dev = ED.code_made_for_dev(set())

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Meaning-first generator of money-direction sentences and minimal pairs (master plan v2, track B).
 
-FOR DEV AND REGRESSION ONLY. NEVER TRAIN. NEVER SEALED. Every row is made by this code from invented names and amounts;
+FOR DEV AND REGRESSION; NEVER SEALED (the one data-use rule is the header of direction_pairs_dev.tsv, written by render_tsv below; BC-1452). Every row is made by this code from invented names and amounts;
 no sentence is written by an AI service and pasted in. The rows wait for a human read (review_status=PENDING_HUMAN) and the
 Urdu-script and Devanagari rows wait for a native reader (needs_native_reader=yes).
 
@@ -813,9 +813,16 @@ def word_diff(a, b):
     return sum(((sa - sb) + (sb - sa)).values())
 
 
+# The ONE place this rule is written (BC-1452). The master plan (section 5), the exam spec and the bake-off pack point here; none restates it.
+DATA_USE_RULE = ("# DATA-USE RULE: DEV and REGRESSION use only; never in the sealed exam; usable as TRAINING only for rows whose split is DEV_ONLY and "
+                 "whose review_status is REVIEWED by a person, never REGRESSION_ONLY, and subject to the Anthropic Support ruling of 2 Dec 2026 "
+                 "recorded in docs/master-plan-v2-18dec2026.md section 5.")
+
+
 def render_tsv(rows):
     head = [
-        "# DEV AND REGRESSION ONLY. NEVER TRAIN. NEVER SEALED. Code-made by scripts/experiments/v2_exam/gen_direction_pairs.py (" + GENERATOR_VERSION + "); nothing here was written by an AI service.",
+        DATA_USE_RULE,
+        "# Code-made by scripts/experiments/v2_exam/gen_direction_pairs.py (" + GENERATOR_VERSION + "); nothing here was written by an AI service.",
         "# Every name and amount is invented. review_status PENDING_HUMAN: no row has been read by a person. needs_native_reader=yes: Urdu-script and Devanagari rows wait for a native reader.",
         "# direction: OUT = money leaves the shop (I pay X), IN = money comes to the shop, NONE = an account question, UNRESOLVED = the words do not say.",
         "# pair_kind NAME:CONTRAST rows differ by the role words only (A and B mean the opposite); NAME:PARAPHRASE rows mean the same in other words. noise_level 0 = clean; 1 and 2 = optional spelling / ASR-like layer (parent in noise_parent).",
@@ -839,7 +846,7 @@ def render_manifest(rows):
     L.append(f"script\tDevanagari\tREGRESSION_ONLY\t{n}\twhole script held out; Roman and Urdu script are DEV_ONLY unless a rule above applies")
     n = len(by(lambda r: r["_split_reason"] == "pair_mate"))
     L.append(f"propagation\tmates of a held-out pair or of a noisy copy\tREGRESSION_ONLY\t{n}\ta pair, and a noisy copy, always stay on the same side as the row they belong to")
-    L.append(f"total\tDEV_ONLY\tDEV_ONLY\t{len(by(lambda r: r['split'] == 'DEV_ONLY'))}\tfor tuning thresholds and reading errors (never for training, never sealed)")
+    L.append(f"total\tDEV_ONLY\tDEV_ONLY\t{len(by(lambda r: r['split'] == 'DEV_ONLY'))}\tfor tuning thresholds and reading errors (rule for training: the header of direction_pairs_dev.tsv; never sealed)")
     L.append(f"total\tREGRESSION_ONLY\tREGRESSION_ONLY\t{len(by(lambda r: r['split'] == 'REGRESSION_ONLY'))}\tfrozen: read after a candidate is fixed, never used to tune")
     n_stress = len(by(lambda r: r["polarity"] == "NEG" or r["frame"] == "AMBIGUOUS_SIDE"))
     n_pairs = len(by(lambda r: r["pair_id"]))

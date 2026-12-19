@@ -4,7 +4,7 @@ exam sentences (baseline_dump.sh + ExamBaselineDump.kt, the same compile method 
 converts its readings into the common prediction file. Standard library only.
 
   step 1  python3 -I contender_baseline.py inputs  --exam EXAM.tsv [--exam MORE.tsv] --out-dir OUT      -> OUT/baseline_cases.tsv, OUT/baseline_book.tsv
-  step 2  baseline_dump.sh OUT/baseline_cases.tsv OUT/baseline_book.tsv OUT/baseline_dump.tsv          (Kotlin; needs Java 17+ and Gradle's lib folder)
+  step 2  baseline_dump.sh (Linux) or baseline_dump.bat / scripts/shared_harness/run_win.py (Windows) OUT/baseline_cases.tsv OUT/baseline_book.tsv OUT/baseline_dump.tsv          (Kotlin; needs Java 17+ and Gradle's lib folder)
   step 3  python3 -I contender_baseline.py convert --exam EXAM.tsv [--exam MORE.tsv] --dump OUT/baseline_dump.tsv --out OUT/pred_baseline.tsv
 
 The shop book given to the engine holds every party and item mentioned in the exam's expected_slots (one shared book, as a real shop's
@@ -13,8 +13,8 @@ book would hold its customers). Mapping of what the engine did to an action:
   Unknown                              -> UNSUPPORTED  (the app says it did not understand)
   Guessed:<x>                          -> ANSWER with the low `guessed_confidence` (the app answers and says "Samjha: ...")
   anything else                        -> ANSWER with `answer_confidence`
-An amount is written into the slots only if its digits are literally in the sentence (the engine also reads number words; those are not
-literal mentions and are left out, never counted as invented).
+An amount is written into the slots only if the sentence says that number, in digits or in words (compared by value, BC-1453); an engine
+amount the sentence does not say is left out, never counted as invented.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # run with python -I: the pack's own folder is added on purpose
@@ -66,7 +66,7 @@ def convert(cases, dump_rows, cfg):
         for pid in [x for x in r["party_ids"].split(",") if x]:
             if pid in names:
                 slots.append(("party", names[pid]))
-        if r["amount"] and mention_in_text(r["amount"], c["text"]):
+        if r["amount"] and mention_in_text(r["amount"], c["text"], "amount"):
             slots.append(("amount", r["amount"]))
         slots.append(("side", r["side"] or "NONE"))
         meaning = r["label"] if r["label"] else "-"

@@ -9,7 +9,7 @@ Reuses, does not replace: `docs/hudhud-sealed-set-guide.md` (custody, hash, near
 
 One exam decides one thing: does a compact model (Qwen route or encoder route, track C) read what a shopkeeper MEANS better than the
 current engine, with zero wrong money side. The exam counts only sentences nobody trained on. Synthetic (code-made) sentences never
-count towards a pass; they are for dev and regression only (plan section 5).
+count towards a pass; their data-use rule is the header of `direction_pairs_dev.tsv` (plan section 5 points to it).
 
 ## 2. Structure: 380 cases
 
@@ -47,7 +47,7 @@ Rules for each suite
 | text | the sentence as the writer wrote it | one line, no tab |
 | script | script of the text | roman, urdu, deva, english |
 | expected_meaning | the meaning the engine should read | a label of `docs/hudhud-label-map.tsv` (67 rows, 65 are in the bank), or `-` when none fits (then CLARIFY or UNSUPPORTED; a new meaning is a separate decision) |
-| expected_slots | what the sentence mentions | `role:mention` joined by `;`. Roles: party, item, amount, date (each written EXACTLY as in the text, so a model cannot be credited for inventing one), and `side:OUT` (money leaves the shop), `side:IN`, `side:NONE`. `-` if none |
+| expected_slots | what the sentence mentions | `role:mention` joined by `;`. Roles: party, item (an exact span of the text), amount, date (compared by VALUE, see "Derived values" below), and `side:OUT` (money leaves the shop), `side:IN`, `side:NONE`. `-` if none |
 | expected_action | what the app must do | ANSWER, CLARIFY (ask with taps), UNSUPPORTED (refuse and say what it can do) |
 | candidates | the 2 or 3 taps for CLARIFY | meanings joined by `|`; `-` otherwise |
 | risk | what a wrong answer costs | HIGH (money side, amount, an entry draft), MEDIUM (a figure read out), LOW (talk, how-to) |
@@ -70,6 +70,20 @@ X4	kal barish hogi kya	roman	-	-	UNSUPPORTED	-	LOW	W03	F103	weather	OOS40
 ```
 (`X1` and `X2` are a pair: `pair_id` PR01 on both, split and writer the same.)
 
+### Derived values: an amount or a date is compared by VALUE (BC-1453)
+
+A shopkeeper says amounts in words ("paanch sau", "do hazar", "dhai hazar", "sawa lakh"; Urdu script and Devanagari the same; English "five hundred"),
+so a slot cannot be "written exactly as in the text" for them. The rule, before the first run:
+
+- party and item: an exact span of the sentence (case, spaces, Unicode form and digit script ignored). A name is never turned into another spelling.
+- amount and date: the NUMBER the sentence says. `amount:5000` is a mention of "5000", "5,000", "5k", "paanch hazar", "پانچ ہزار", "पाँच हज़ार" and "five thousand";
+  `amount:paanch hazar` and `amount:5000` are the same slot. A date written as a day number follows the same rule ("paanch tareekh" and `date:5`);
+  a date with a month name stays an exact span.
+- A number the sentence does not say is fabricated: `amount:6000` for "paanch hazar", or 2000 for "do hazar paanch sau" (that says 2500).
+- The reader is `scripts/experiments/v2_exam/number_words.py` (deterministic, standard library only; it never guesses a word it does not know). It is
+  used by `validate_exam_cases.py` (a case is valid when its slot is a mention by this rule) and by the bake-off scorer `score.py` (`mention_in_text` with the role).
+  Known limit: "do" is read as 2 even where it means "give"; the scorer then accepts a slot 2 that the sentence only seems to say, never a different number.
+
 ## 4. Split rules: by writer, family and construction
 
 1. The unit of the DEV / SEALED split is the FAMILY: a family is wholly DEV or wholly SEALED. A pair stays together.
@@ -78,7 +92,8 @@ X4	kal barish hogi kya	roman	-	-	UNSUPPORTED	-	LOW	W03	F103	weather	OOS40
 4. OWNER160 has no split: it never leaves the owner's laptop, it is run locally, its figure is reported as a number only.
 5. No case enters an exam or a prompt before `leakcheck.py` finds 0 exact, 0 normalised and 0 near-duplicate hits against the bank, the dev pairs and
    the prompt examples (and against the other cases). Shape overlap (same words with other names) is allowed and is reported.
-6. Code-made rows (`direction_pairs_dev.tsv`, source CODE_GENERATED) are never an exam case, never in the sealed set, never training.
+6. Code-made rows (`direction_pairs_dev.tsv`, source CODE_GENERATED) are never an exam case and never in the sealed set. Whether they may train anything is
+   decided only by the rule in the header of that file (BC-1452), not here.
 7. A case used in a prompt or seen by any AI is burned: move it out of SEALED and write a replacement.
 
 ## 5. Custody of the sealed set
