@@ -233,3 +233,85 @@ It already runs every strings.yml `run:` line plus patch_gates and the register 
    DRAFT must be listed and accepted. This is the cheapest guard against a silent money-side flip and it runs nowhere today.
 5. An APK size check when an APK is at hand (see 5).
 6. A warning when the last green on-device commit is more than N commits behind (REST API, optional).
+
+## 5. Release safety and ANR for the chatbot
+
+| Guard | Where | Covers | Gap |
+|---|---|---|---|
+| Read-only (no write, send, setting) | check_hudhud_readonly.py (strings) | files named `Hudhud*` / `Answer*` | scope is by NAME: a helper named otherwise (track F's `:modelruntime`, a future `ModelBridge.kt`) is unseen. Cheapest: also scan the harness closure (deps.txt), as check_hudhud_offline.py already does |
+| No DAO write | check_hudhud_no_dao_writes.py + self-test (strings) | same name scope, derived from KhataDao | same scope gap; and NOT run by the Play release gate (4b) |
+| Offline answer | check_hudhud_offline.py | engine closure | track F will need one written exception (model download path only, never the answer path) |
+| Main-thread waits | check_main_thread.py (static) + MainThreadWatchdog + StrictModeWatchTest (device) | blocking calls reachable from UI | fine |
+| ANR on device | instrumented monkey 4,000 events, `anr_ratchet.txt ours=0`, AnrSafetyNetTest (unit) | real ANRs on an x86_64 API-30 emulator | the run is cancelled 2 of 3 times (4); no arm64, no low-RAM device, no API 24-29 |
+| Every screen opens | EveryScreenOpensTest, MoreEntriesOpenTest | the chatbot sheet opens | same cancellation gap |
+| Chatbot on device | HudhudOnDeviceTest, HudhudMoneyInOnDeviceTest, HudhudBusinessIsolationOnDeviceTest | answers, money-in, shop isolation | fine |
+| Speed | HudhudSpeedOnDeviceTest, PhoneBudgetRun (devtools pack) | p50/p95/p99 REPORT ONLY | no budget fails a run; v2 device gates (p95 <= 8 s, peak <= 1.2 GB) are "targets, not measured" |
+| Deadline | `ui/EngineDeadline.kt` (suspending timeout, replaces a stuck worker) | written for the model route | "Nothing calls it yet": fine today (rules + sense only); must be wired before any model call |
+| 16 KB pages | check_16kb.py on the APK (build) and the AAB (aab) | native libs alignment | fine today (no native runtime); track F's `.so` must pass it |
+| Test pack out of Play | check_phone_pack.py `--expect absent` (aab) | devtools not shipped | fine |
+| Size budget 24.5 MB | build.yml prints `::notice` only | nothing fails | kmp-test APK = 25,103,024 bytes (25.10 MB) on 19 Dec; the Play APK of 8 Nov was 19,184,006. The dev APK carries the test pack, so the Play size is unknown until aab.yml runs. Cheapest guard: fail aab.yml when the universal APK built from the AAB exceeds 24.5 MB, warn in build.yml above 25.5 MB |
+| Model off by default | track F design (three locks, kill switch in live.json) | future | design only; BC-1500..1502 open |
+
+What could still crash or hang on a real phone, and the cheapest guard:
+1. A real ANR on an arm64 phone that the x86_64 emulator never shows (Play vitals is the only signal). Guard: make on-device runs
+   complete: `cancel-in-progress: false` for the kmp branch head, or run instrumented once per merge batch (`workflow_dispatch`
+   after the lead's push). Owner: none. Claude: 1 line.
+2. The first chatbot question decodes `sense.bin` (434,933 bytes) inside `HudhudSense`'s lock (lazy loader). Safe while every
+   caller is off the main thread (the sheet uses Dispatchers.Default). Guard: a unit test that `HudhudSense` is never touched from a
+   main-thread path (add its symbols to check_main_thread.py's watch list). Engine agent to confirm.
+3. Very long input (a pasted paragraph or a voice transcript of a minute): no length cap was found in the pipeline checks. Guard:
+   one test feeding 5,000 characters through `Hudhud.understand` in the harness, with a time bound. (Engine agent.)
+4. A Play release built from a stale or failing gate (4b). Guard: the aab.yml fix.
+5. Track F later: runtime `.so` without 16 KB alignment, OOM at load on 3-4 GB phones. Guards are in the design; they must become
+   tests before the flag can be ON.
+
+## 6. Training and evaluation plan (tracks A-F, gate G)
+
+### 6a. Over-built
+
+- The retrain machinery (cycle, windows 2/3, three pin systems, 20-ensemble noise) for a classifier v2 has frozen.
+- The P1 pilot (1d), still tested on each push.
+- 9 languages with equal bank weight while the users are Pakistani shopkeepers; Sindhi, Bengali, Farsi, Arabic and Indonesian are
+  "beta" with no native reader. Not a cut (owner's choice), but no more effort should go to them before gate G.
+- Gate G asks for 220 cases written by OTHER people (100 paraphrase + 40 direction + 40 ambiguous + 40 out-of-scope). That is the
+  slowest item of the whole plan and depends fully on the owner finding writers.
+
+### 6b. Holes
+
+| Hole | Why it matters | Cheapest fix | Who |
+|---|---|---|---|
+| No voice-transcript suite | his mic often gives Devanagari for Urdu; owner floors are 100% Latin; the exam's `deva` rows are typed Hindi | OWNER160 is collected BY VOICE through the app's mic on his phone (the transcript is kept as the recogniser wrote it, script recorded), plus 20 n-best pairs; stays on his laptop like the rest | owner (speaking), Claude (the collection screen already exists in the field-test pack: check-log) |
+| No act / fragment cases for S17 and S18 | the communication spec makes "top-3 recall >= 90% on 40 fragments" a target, but `v2-exam-spec.md` has only ANSWER / CLARIFY / UNSUPPORTED and 5 suites | add suite FRAG40 (expected_action SUGGEST, candidates = the intended question) and 20 ACT cases (greeting, thanks, correction "nahi, doosra Ali", complaint) to the spec and to `validate_exam_cases.py` | Claude (spec, validator), writers (cases) |
+| Manner lint does not exist | S1-S18 acceptance says `scripts/hudhud_manner_lint.py`; the file is absent | write it before any more reply strings land; it reads goldens only, no engine change | Claude (Sonnet) |
+| Latency and memory not measured | gate G device targets are unmeasured; the baseline contender records `peak_ram_bytes: None` | record p50/p95 and peak RSS for each contender on the owner's laptop run (Qwen and encoder already time per sentence); phone numbers only for the winner | Claude |
+| Statistical resolution | 40 cases per suite: one miss = 2.5 points; 0 direction errors in 40 only bounds the rate at 7.5% | state every figure as k/n with the rule-of-three bound (the spec already says so); grow DIRECTION to 200 code-made + human pairs before release (plan says so) | Claude |
+| No CI for v2 tools | v2_exam (51 tests) and v2_bakeoff (79 tests) run in no workflow | one strings.yml step: `python3 -m unittest discover` in both folders (standard library parts only) | Claude |
+| Held branch | Track E is on `v2-e-merged`, blocked by the pins | decision of 3c | owner (one word), Claude |
+
+### 6c. Minimal order to reach gate G
+
+1. Owner: choose 3c (input-column pins + gold-change log, recommended). Claude merges Track E the same day.
+2. Claude: fix aab.yml (4b) and add the size guard (5). Independent of G but it is the release path.
+3. Claude: add FRAG40 + ACT20 + VOICE to the exam spec and validator; move the pilot to archive (7) so CI is faster.
+4. Owner: speak OWNER160 into the phone (voice) and type the rest; find 3-5 writers for the 220 other cases (the Roman Urdu
+   instructions are in `v2-exam-spec.md` s.8). This is the long pole: start it first, in parallel with 1-3.
+5. Owner: one laptop run of the bake-off pack (`run_all.bat`), which reads only his files and sends nothing.
+6. Claude: read the result against the frozen thresholds; one model route integrated behind track F's three locks, or none.
+
+## 7. Top-ten risks for the owner
+
+| # | Risk (what could hurt a shopkeeper or the Play release) | Cheapest fix | Who |
+|---|---|---|---|
+| 1 | The next Play release cannot be built: aab.yml's check list drifted (4 entries) and it skips 7 guards incl. "Hudhud never writes to the book" | aab.yml calls merge_gate.sh; delete run_release_checks.sh; one manual aab run on a test branch | Claude |
+| 2 | Voice questions in Devanagari are not measured by any floor; a money-side mistake there would pass every gate | VOICE part of OWNER160 spoken into the phone; a Devanagari copy of the money-direction suite read by a native reader | owner, native reader, Claude |
+| 3 | Knowledge cards with unlicensed or unreviewed sources answer in the app (57 ACTIVE cards cite NEEDS_PERMISSION sources, 10 marked DROP, 5 scholar, 10 tax) | set them DRAFT except MUST_KEEP, non-flagged; replace later | Claude (edit), scholar (5 + BC-1390), owner (permissions) |
+| 4 | On-device tests are cancelled 2 of 3 runs; a commit can reach the owner's kmp-test APK with no on-device run | no cancel on the branch head, or one dispatched run per merge batch; show the last green on-device commit in the release notes | Claude |
+| 5 | APK over budget unnoticed (dev APK 25.10 MB vs 24.5 MB) | size gate in aab.yml, warning in build.yml | Claude |
+| 6 | Track E stays held because of whole-file hash pins; the owner gets no remind/reorder answers | input-column pins + gold-change log (3c) | owner yes, Claude |
+| 7 | A future model or helper file escapes the read-only and no-write scans (name-based scope) | scan the harness closure too | Claude (Opus, guard change) |
+| 8 | A money-side flip from an engine change is not caught automatically (review sweep is manual) | review-sweep diff in the merge gate for engine changes | Claude |
+| 9 | Gate G waits on 220 cases from other writers; without them no model decision, and the plan stalls | start the writers now; if not available by a date the owner sets, decide "no model" and improve rules + data (v2 s.6 already allows it) | owner |
+| 10 | 20 OPEN register rows (BC-1113..1132) and BC-1432 say "data for retrain", a route v2 closed; they look open forever and hide real ones | re-route each to "rule", "gate G exam" or "accepted v1 limit", with the owner's yes for the last kind | Claude (Opus), owner |
+
+Also open and real (no change of rank): BC-1450 (out-of-scope read as a ledger figure, medium; the OOS40 suite measures it),
+BC-1446/1447 (existence question gaps, low), BC-1500..1502 (track F design, before any code).
