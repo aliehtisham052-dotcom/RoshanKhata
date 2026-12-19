@@ -132,6 +132,10 @@ ORIGINS = [
      "The help pages Hudhud opens: HudhudBook.PAGES keys with the names of their title and body strings, kept by hand and "
      "held to HudhudBook.PAGES by the catalog check; the words come from the app's own strings.xml in each language "
      "(HudhudRealPages). Writer: unknown (shallow history)."),
+    ("*/src/*/resources/hudhud/howto_pages.tsv", "regression", "n/a", "n/a", "RS-03",
+     "BC-1542 (19 Dec 2026): the gold help page of each how-to row of the held-out and owner sets, named by the row's line or id "
+     "(never the sentence), with the pages.tsv keys that are right for it; written by hand by an AI engine session from the app's "
+     "own pages. Read only by HudhudHowToGoldTest."),
     ("*/src/*/assets/hudhud/sense.bin", "model", "bank", "yes", "RS-02",
      "Hudhud's learnt sense, written once by HudhudSense.trainShipped from bank.tsv (H4, 25 Nov 2026: recipe 2, a "
      "15-seed averaged-perceptron ensemble, pruned; docs/hudhud-recipe-25nov2026.md). HudhudModelTest re-learns it byte "

@@ -220,7 +220,10 @@ class HudhudHowToPagesTest {
         "hudhud_page_paisa" to listOf("paisa_title"),
         "hudhud_page_khata_link" to listOf("clink_menu"),
         "hudhud_page_viewer" to listOf("viewer_menu", "viewer_send_file", "viewer_from_file"),
-        "hudhud_page_waris" to listOf("waris_title", "waris_turn_on", "waris_add_heir")
+        "hudhud_page_waris" to listOf("waris_title", "waris_turn_on", "waris_add_heir"),
+        // BC-1542 (19 Dec 2026): the shop button's "Profile" and More's "Morning greeting".
+        "hudhud_page_profile" to listOf("shop_sub_profile"),
+        "hudhud_page_greeting" to listOf("hudhud_greet_title")
     )
 
     @Test fun `each page names its screen's own buttons word for word in every language`() {

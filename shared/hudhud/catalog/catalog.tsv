@@ -477,7 +477,7 @@ screen	AuditActivity	parent=StaffActivity;gate=REPORTS	OPEN	pages=screen_audit
 screen	BackupActivity	parent=MainActivity;gate=BACKUP	OPEN	pages=faq_backup,faq_restore,feature_backup
 screen	BillsActivity	parent=MainActivity;gate=NONE	OPEN	pages=screen_bills
 screen	BusinessCardActivity	parent=MainActivity;gate=NONE	OPEN	pages=screen_card
-screen	BusinessSettingsActivity	parent=MainActivity;gate=SETTINGS	OPENED	by=AnswerFacts.shop
+screen	BusinessSettingsActivity	parent=MainActivity;gate=SETTINGS	OPEN	pages=screen_profile
 screen	BusinessSwitchActivity	parent=KhataActivity;gate=SETTINGS	OPEN	pages=faq_business
 screen	CalculatorActivity	parent=MainActivity;gate=NONE	OPEN	pages=faq_percent,screen_calc
 screen	CashFlowActivity	parent=InsightsActivity;gate=REPORTS	OPEN	pages=screen_cashflow

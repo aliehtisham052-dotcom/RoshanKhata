@@ -149,7 +149,7 @@ screen	SupplierRatesActivity	OPEN
 screen	ZakatActivity	OPEN
 screen	AboutActivity	OPENED	by=AnswerFacts.about
 screen	AlertsActivity	OPENED	by=AnswerBook.today
-screen	BusinessSettingsActivity	OPENED	by=AnswerFacts.shop
+screen	BusinessSettingsActivity	OPEN
 screen	DayBookActivity	OPENED	by=AnswerFacts.activity
 screen	PartyDetailActivity	OPENED	by=HudhudSheet.openParty	q=the customer page has no how-to page of its own yet (adding an entry, the menu)
 screen	ProductCustomersActivity	OPENED	by=AnswerFacts.goods
