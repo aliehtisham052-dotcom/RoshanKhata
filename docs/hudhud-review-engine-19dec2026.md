@@ -109,3 +109,127 @@ HudhudExists, AnswerBook) plus Hudhud.kt `decide()` for BC-1450; CUT 1 candidate
 | HudhudEveryday.kt, HudhudQualifier.kt, HudhudQuiet.kt, HudhudNameBridge.kt, HudhudRanks.kt, HudhudLook.kt, HudhudCounter.kt, HudhudBareAmount.kt, HudhudGoodsTotal.kt, HudhudInStock.kt, HudhudPaperOwner.kt, HudhudReadFailure.kt, HudhudWhyAsk.kt, HudhudKnowledge*.kt, HudhudRecords.kt, HudhudReplyWords.kt | KEEP | Each has callers and tests (HudhudRecords through Ask.Record in 8 test files; the two *Words files are generated tables, tested through their readers). |
 | HudhudAhead.kt (Track E, held) | SIMPLIFY before merge | See section 5. |
 | HudhudSheet.kt + HudhudPane.kt (turn pipeline) | SIMPLIFY | Both run the same 10-step turn by hand (understand -> card -> outcome -> signals -> understood -> offer -> frame -> extras -> chips -> after): HudhudSheet.kt 937-1018 + 1104-1123, HudhudPane.kt 492-530. A shared pure `HudhudTurn.plan(...)` makes S17/S18 a one-place change and stops drift. |
+
+## 3. What was read closely (and why)
+
+`Hudhud.understand` / `gated` / `gatedPlain` / `gatedCore` / `understandOne` (Hudhud.kt 635-989), `decide()` with its guard helpers
+(5850-6620), `suggest` / `closest`, HudhudReply.kt whole, HudhudDialogue `State` / `after` / `missed` / `corrects`, AnswerBook
+`chipsFor` / `extras` / `offerFor` / `next` / `needsReports` / `suggested`, HudhudExists.kt whole, HudhudAhead.kt whole (v2-e-merged)
+and its two hooks in Hudhud.kt, HudhudCoordinator `outcomeOf`, the turn code of HudhudSheet.kt (870-1123) and HudhudPane.kt
+(419-530). Floors used below: held-out 1119, owner_set 160, owner_1000 821, review_d 1047, review_o 1074, wrong-side 0,
+dialogue 246/246.
+
+## 4. Critical analysis: the ten places a shopkeeper is most likely to get a wrong or confusing answer (ranked)
+
+### 4.1 An out-of-scope question gets a money figure (BC-1450, open, medium) - wrong answer with a straight face
+- Input shape: a sentence with no shop word but a time or question shape: "is mahine mausam kaisa rahega?", "kal barish hogi?".
+  The bake-off baseline dump read an invented weather question as Figure:PROFIT_MONTH.
+- Cause: `Hudhud.decide()`, branch `Ground.NONE` (Hudhud.kt ~6275-6286): the rules read `Ask.Unknown`, so the sense's best meaning
+  is answered when `p >= SENSE_SURE` (0.60) and guessed from 0.30. The only out-of-scope guard is BC-1200's `noWordKnown`, and it
+  stops only the drawer label and only when NO word is known (a time word like "mahine" is known).
+- Fix (smallest): generalise BC-1200 in the same place: when `ruled == Ask.Unknown`, `top.label in MONEY_FIGURE_LABELS` (the set
+  already exists, line 6388) and no word of the sentence carries a shop concept (`HudhudMind.meaningOf(w)` meets none of MONEY,
+  PAYMENT, CREDIT, ACCOUNT, CUSTOMER, SUPPLIER, GOODS, STOCK, SALE, PROFIT, BILL, CHEQUE, and `VoiceQuestion.keywordsIn(w)` is
+  empty), return `Ask.Unknown` (the S14 reply with example chips). Add an invented 40-sentence out-of-scope probe test (weather,
+  recipe, cricket, a bank loan, another shop's account) as BC-1450's own guard.
+- Floor risk: held-out rows the rules read nothing of and the sense reads as money with words HudhudMind lacks (Sindhi and Bengali
+  money words). Measure all five sets before and after; accept only if owner_set 160 and owner_1000 821 do not move and held-out
+  loses at most the rows whose sentences are listed and read by hand. Wrong-side cannot rise (the change only removes figures).
+
+### 4.2 "Kya Zubair ka account?" without "hai" shows the whole book's totals (BC-1446, open, low)
+- Input: book without a Zubair; "kya Zubair ka account" or "kya Zubair ka khata?" (no verb, as people type).
+- Cause: `HudhudExists.urdu()` needs a BE word ("hai") (`val be = ws.indexOfLast { it in BE }; if (be < 0) return null`); the
+  readers drop the unknown name and "kya ... account" falls to `Ask.Status(BOOK)`.
+- Fix: in `urdu()`, accept the shape FRONT ("kya") + name + LINK + BOOK at the very end with no BE (optional "?"), only when FRONT
+  is present (that is what makes it a yes/no question). Result `Ask.Exists(…)`: "Nahi mila" + near names, or "Ji haan" + offer.
+- Floor risk: a strict grep of owner_set, owner_1000, review_d, review_o for "kya NAME ka khata|account" at the end finds 0 rows;
+  repeat with a wider grep (Urdu and Hindi scripts) before the change. An existing man said this way now gets "Ji haan, hai" plus
+  the open offer instead of his account opening: that is Track A's own rule (never open silently), intended.
+
+### 4.3 A cashier is shown figure chips he may not open (role rule broken in the chips)
+- Input: cashier account; words the engine cannot place, or a guessed reading: "munafa wagera?", "kitna bacha".
+- Cause: `AnswerBook.chipsFor` (lines 1725, 1726, 1732, 1733) appends `Hudhud.suggest(...)` with no role filter. `next()` filters
+  by `(reports || !needsReports(a)) && (owner || !needsOwner(a))` (line 1977), `suggest` output bypasses it. A tap is refused by the
+  card, so no figure leaks, but the cashier sees "Is mahine ka munafa?" as an offer and then a refusal: confusing, and S18's rule
+  "a cashier never sees a suggestion that names a supplier or a purchase rate" is already broken today.
+- Fix: one private `allowed(c, a)` with the line-1977 predicate, applied to every list `chipsFor` returns (and to `offerOf`'s
+  masked-name offer). Test: cashier + Unknown sentence -> no chip with `needsReports`; owner unchanged.
+- Floor risk: none on reading sets (chips are not read); check HudhudRolesMatrixTest and the dialogue suite for asserted chip lists.
+
+### 4.4 Track E: two near-identical questions get two different lists (v2-e-merged, not on kmp-desktop-16)
+- Input: "kis se paise maangun?" -> `Ask.Remind` (Follow-up's remind-today list); "pehle kis se paise maangun?" -> left to the CHASE
+  reader (`Ask.Advise(CHASE)`, dues by age). A shopkeeper adding "pehle" gets other names in another order. Also
+  `HudhudAhead.NOT` holds "na", so the common tag "kis se paise maangun na?" skips the frame and falls back to the old reading
+  (money still owed, NOT_PAID).
+- Cause: `HudhudAhead.remind()` - `reminder || (money && ws.none { it in FIRST })`.
+- Fix: one answer for one intent. Keep the frame, but answer `Ask.Remind` and `Advise(CHASE)` with the same card (Follow-up's list,
+  which already orders by promise and lateness) and give the dues-by-age view as the one offer chip of that card. Take "na"/"naa"
+  out of NOT when it is the last word (a tag, not a negation); "nahi", "mat" stay.
+- Floor risk: Track E already moves 5 + 3 frozen rows (owner_set +Remind on 3 rows; owner_1000/review_d/review_o 5 rows);
+  its branch v2-ge records "D15-27: noise measured again after Track E gold change". The owner's yes on the gold change is still
+  the gate (plan status log, 19 Dec).
+
+### 4.5 Three misses in a row get the same "samajh nahi aaya" (S7 step 3 missing)
+- Input: three garbled voice turns ("bilal ka ... wo ... batao", "haan wo", "wohi"), no "phir se".
+- Cause: `HudhudReply.framed()` goes to GUIDE only when `sig.again && sig.missBefore` (the user said "say it again"). `misses` is
+  counted (`HudhudDialogue.after`, `missed()`), but no branch uses `misses >= 2` for an Unknown. Turns 2 and 3 are PLAIN: the same
+  card with different suggestion chips.
+- Fix: in `framed()`, before CALM: `taken(ask) == Ask.Unknown && sig.misses >= 2` -> the GUIDE frame with `chipsFirst =
+  day chips + usual chips` and a lead that names the manual route ("Ye screen khud dekh lein:" + the matching screen chip). Reuse
+  `guideCard`; one new word key in 9 locales.
+- Floor risk: none on reading sets (frame only). Dialogue 246: a scripted case with two prior misses may assert PLAIN; update only
+  if the case is about this exact behaviour, else the change is wrong.
+
+### 4.6 The existence question in five languages opens the account silently (BC-1447, open, low)
+- Input: Sindhi "ڇا عدنان جو کاتو آهي؟", Arabic "هل يوجد حساب لعدنان؟", Farsi, Bengali, Indonesian "apakah ada akun Adnan?".
+- Cause: `HudhudExists.nameSpan` = `urdu(ws) ?: english(ws)`; other scripts fall to the readers (his account card, or "whose?").
+- Fix: one small shape table per language in HudhudExists (link word, account word, existence word), same `name()` check. Mark the
+  five not native-verified (D17).
+- Floor risk: grep the frozen sets for those account words with "آهي/يوجد/دارد/আছে/ada" first; expected 0-few rows.
+
+### 4.7 If sense.bin is missing or fails to load, 94 shapes show a different money figure (BC-1349)
+- Input: any of BC-1349's 94 rows on a phone where the sense did not load (damaged asset, a low-memory kill during load).
+- Cause: `decide()` keeps the rules' reading when the sense gives nothing; for those rows the rules' reading is a DIFFERENT money
+  figure, hidden today only by a sense at >= 0.99 (`SENSE_FIRM_TURN`). `HudhudSenseState.check()` only tells it once.
+- Fix now: none in code (no retrain, no threshold change). Add one test: run the five sets with the sense off and pin the count of
+  money-figure changes (expected about 94); a later change that raises it fails. Any model route that passes gate G must run
+  these rows as its regression list.
+- Floor risk: none (test only).
+
+### 4.8 `decide()` is a 61-exit chain: every new reader can be overturned by the sense
+- Input shape: any new Ask a reader makes that the bank never learnt (the H4 retrain cycle overturned such readings five times).
+- Cause: Hudhud.kt 6020-6295 - protection of a rules-only Ask exists only if someone remembered to add an exit. Frames applied after
+  `decide()` (HudhudExists, HudhudAhead) are safe; readers inside are not.
+- Fix: `rulesOnly(ruled)` predicate (section 2) checked first, plus an invariant test: every Ask whose `labelOf` is null ("no
+  meaning in the bank") is in `rulesOnly` or is produced only by a post-decide frame.
+- Floor risk: zero by construction; prove with a before/after dump of all five sets (byte-identical readings).
+
+### 4.9 The assistant's sheet opens the book on the main thread (ANR watch, verify)
+- Input: owner opens the assistant while a daily-copy restore swaps the book (BC-504's situation).
+- Cause: `HudhudSheet.Ui` builds `val dao = KhataDatabase.get(host).khataDao()` (HudhudSheet.kt:166) during `open()` on the main
+  thread with no `KhataDatabase.mayWait` check; MainActivity:101 does check. BC-504 named the sheet among the callers; its guard
+  lives in KhataDatabaseAndroid (`mayWait`, `opened`).
+- Fix: make `dao` lazy and first touch it inside the existing `Dispatchers.IO` blocks, or check `mayWait` before `open()` as
+  MainActivity does. Verify first whether the sheet can be opened during a restore at all.
+- Floor risk: none (glue).
+
+### 4.10 The same turn is wired twice (phone and computer) - drift risk for every new skill
+- Cause: HudhudSheet.kt 937-1018 + 1104-1123 and HudhudPane.kt 492-530 each call understand, card, `outcomeOf`, `signals`,
+  `understood`, `offerFor`, `frame`, `extras`, chips and `after` by hand. Today they agree; S17 and S18 would have to be added twice,
+  and the owner's rule is that a flaw on one is fixed on both.
+- Fix: a shared pure `HudhudTurn.plan(...)` (section 6) that both call; the platforms keep only threading and drawing.
+- Floor risk: none on reading sets; dialogue 246 must stay 246/246.
+
+Smaller items (log, batch later): the bare `p >= 0.5` at Hudhud.kt 6225 should be a named constant; `HudhudCertainty` unused in
+production (section 2); HudhudMicDraft.kt file/object name mismatch.
+
+## 5. The plan's new pieces: over-building check
+
+| Piece | Verdict | What to reuse instead of a new layer |
+|---|---|---|
+| Track A HudhudExists | right size | Correct seam (after `decide`, inside the kind gate). Only fix 4.2 and 4.6; share its word sets with HudhudAhead. |
+| Track A restate table (`HudhudReply.Restate`, `AnswerBook.restateText`) | right size | Built on `chipLabel`, no new strings per meaning. Keep. |
+| Track E HudhudAhead | SIMPLIFY | REMIND duplicates `Advise(CHASE)` (4.4): one card. REORDER rightly refines `Status(LOW_STOCK)` and reuses `Automations.reorder`. MONTH reuses `PROFIT_MONTH` / `Period`: fine. Its COMMON/WHO/MONEY sets re-list words HudhudExists and HudhudMind hold. Hook it through the `FRAMES` list (section 2), not another `?:`. |
+| S17 acts | build SMALL | Most acts are already Ask types: ASK_YESNO = `Exists`; ASK_HOWTO = `Help`; ASK_ADVICE = `Advise`/`Remind`/`Reorder`; COMPARE = `Trend`/`Compare`/`Why`; SOCIAL = `Chat`/`Hello`/`Salaam` (+ THANKS signal); CORRECT = `HudhudDialogue.corrects`; REQUEST_ACTION = `Act`/`Look`/entry drafts/`saysOrderDo`. Only ASK_CAN and SUGGEST_OR_TELL need new cue words. No classifier, no bank label, no sense change. The "poochna ya karwana?" question reuses `HudhudKind.askKind` (`Unsure.KIND`). |
+| S18 help the user ask | build SMALL | Layer 1 = `Hudhud.suggest` (sense top 8, floor 0.02, max 3) + `closest`; layer 2 book-state facts = `AnswerBook.suggested` (the bell's alerts, already role-filtered); layer 3 situation rules = `HudhudAdviceAsk` / `AdviseOf` + `Automations`; layer 4 cap and repeat = `HudhudReply.chips` + `Frame.chipsMax`; the tap = `DidYouMean` + the single pending offer. New: only `HudhudContext` and a re-rank function. |
+| S5 calibrated words | wire existing | `HudhudCertainty` already computes per-part levels; wire it (it has no production caller). |
