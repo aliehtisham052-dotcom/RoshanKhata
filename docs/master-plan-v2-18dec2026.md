@@ -100,3 +100,44 @@ of A (5 questions will be given); his separate yes before any APK or MSI.
 - 19 Dec: Merge gate learned (BC-1455): harness + type check + patch gates are NOT enough; run every `run:` line of strings.yml too. CI Strings failed twice for real (HudhudExists.kt not in docs/hudhud-version-parts.tsv; a test phone not on the invented list); fixed in 1ff31369, Strings green.
 - 19 Dec: Track E (remind / reorder / andaza / month answers; BC-1480..1486) is HELD on branch `v2-e-merged`, not on kmp-desktop-16. Full harness passes with it (2068 tests), but it changes the gold of 4 frozen sets (owner_set +Remind on 3 rows, owner_1000 and review_d/review_o: 5 rows moved to Remind/Reorder) and the hash pins `REVIEW_SHA_W2` / `SHA_W3` in scripts/hudhud_review_gold.py say 'measure the noise again first'. Needs the owner's yes: re-measure the seed noise on the changed sets (then pin the new hashes), or keep the sets frozen and drop the rule for those sentences.
 - 19 Dec (later): Track E merged into v2-ge. The noise of the unchanged bank was measured again on the changed sets (D15-27): no bound grew (worst loss against shipped owner_set 4, owner_1000 0, held-out 4, review_d 5, review_o 4; wrong side 0), shipped counts 161 / 818 / 1120 / 1047 / 1075, so only the hash pins REVIEW_SHA_W2 / SHA_W3 were re-pinned; the thresholds stay.
+
+### Status 19 Dec 2026 (evening; written by the docs agent on branch `v2-d1` from `kmp-desktop-16` e2912584, 104 commits after the baseline 22fa59ab)
+
+Merged into `kmp-desktop-16` (nothing pushed to GitHub by this block; the lead merges and pushes):
+- Track A (restate line, existence yes/no, one offer), Track B (exam spec, 297 code-made dev rows, leak check, provenance sidecar), Track C
+  (laptop pack `scripts/experiments/v2_bakeoff`), Track D (licence register, 103 cards) and Track D2 (71 source replacement PROPOSALS only, no card text
+  changed), Track E (remind / reorder / andaza / month answers, with its gold change logged as D15-27).
+- Track F design (`docs/optional-model-safety-release-design-19dec2026.md`) with the owner's five yes answers (D93), tooling
+  (BC-1452..1454), the B1, B2 and E1 bug-class batches (HC classes, BC-1540..1543: how-to pages wired, BC-1541/1542 fixed), the
+  communication batch (S17 act labels, S18 help the user ask, chips by context), the clean-up and archive steps (pilot, finished
+  experiments, class bank and 13 superseded plan docs moved to `docs/archive` and `scripts/archive`), the local merge gate
+  (`scripts/merge_gate.sh`, BC-1455; aab.yml runs it) and the manner lint as a CI ratchet (BC-1560, D96).
+- Decisions of 18-19 Dec are in `docs/decisions-19dec2026.md` (D92..D98, with who decided each).
+
+Measured floors (the shipped engine and `sense.bin` unchanged; from the harness run of the E1 agent on this tree, 2111 harness tests OK, reported
+in its CHECKPOINT; NOT re-measured by this agent, which changed no Kotlin and ran no harness): held-out 1149 of 1170, owner_set 164,
+owner_1000 820, review_d 1047, review_o 1075, wrong money side 0, masked money count 2. These differ from the D15-27 line of earlier on 19 Dec
+(161 / 818 / 1120 / 1047 / 1075): the later fixes of B1, B2, E1 and the communication batch read more rows right, never fewer. The floors written in the
+test code still say 159 and 813 (HudhudOwnerSetTest) until agent f1's change lands; the figures above are the measured ones.
+Register (`python3 scripts/check_bug_classes.py`, run on this branch): 1021 classes, 1002 with their test, 24 titled OPEN FAULT.
+
+Open classes and what each waits for (as the register says):
+- BC-1116..1121, 1124, 1126..1131 (held-out classes HC-03, 05..10, 13..18, one to three held-out rows each) and BC-1250 (Sindhi "earned" wording taught as profit),
+  BC-1349 (umbrella, 94 rows the model reads right behind a rules reading) and BC-1432 (window 5: sales read as profit): wait for a data window or an engine
+  decision. Under v2 no classifier window is planned (D92); they close only if gate G fails and the engine is improved with data, or by a model route that passes.
+- BC-1390: mitigated (a caveat line is shown); the Zakat debts rule waits for a Hanafi scholar.
+- BC-1445: 19 duplicate bank rows; waits for the next bank change (changing the bank means learning the sense again).
+- BC-1500 (where the model and its runtime come from), BC-1501 (the sideloaded test link cannot exercise a Play feature module), BC-1502 (the only
+  Q4_K_M Qwen3-0.6B under 0.5 GB is a third party's re-pack): wait for the owner's yes to the ~400 MB download and for gate G (Track F code starts only after it).
+- BC-1521: Farsi "from whom should I ask money today" still reads as who usually pays; waits for the owner's decision on the Farsi money form.
+- BC-1560: manner lint baseline (290 failing replies at its first run); fixed by batches of reply strings, ratchet holds meanwhile.
+- BC-1570: merge gate gaps (review-sweep diff script is not in the repository, relay tests, APK checks, harness are run separately); stays open until the sweep has a script.
+
+What Gate G still needs from the owner (Claude cannot do these):
+1. OWNER160: 160 sentences, spoken or typed on his own phone and laptop only (they stay on his laptop; voice transcripts kept as the recogniser wrote them).
+2. 3-5 writers other than him for the 220 cases (100 paraphrase, 40 direction, 40 ambiguous, 40 out-of-scope); the Roman Urdu instructions are in `docs/v2-exam-spec.md`.
+3. One laptop run of the pack: `baseline_dump.bat check` first, then the bake-off; only `out\report.txt` is sent back.
+4. A separate yes for the ~400 MB model download (and a separate yes for any APK, MSI, tag or Play Console step, and for the first `aab.yml` run, which publishes release tags).
+5. A qualified Hanafi scholar for the flagged cards and BC-1390; native readers for sd / ar / fa / bn / in (Claude's check is not native); a tax-source check for about 10 cards.
+6. His decisions: hash pins (D97), HudhudConfirm keep or remove, the loan-questions policy, the Farsi money form (BC-1521), BDC permission vs re-sourcing the business.gov.au
+   cards (or marking them DRAFT), and DRAFT for source cards whose licence is not cleared.
