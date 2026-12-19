@@ -15,6 +15,7 @@ import org.junit.Test
  * - BC-1540 (found by BC-1113): what the real pages opened for a sentence of the book: a span's invoices ("aaj ki invoices dikhao"),
  *   a bill that WAS added, a day word in a page's title ("Aaj kuch kharab ho gaya" took "aaj bill kaise add karun").
  * - BC-1114: the credit room left ([Hudhud.LimitAsk.ROOM]) carries the bank's label party_limit.
+ * - BC-1543 (found by BC-1113): a courtesy and nothing else gets no help page by its words, read by the rules alone too.
  * - BC-1115: the total of a span's supplier bills is those days' bills with their sum ([Hudhud.Thing.BILLS]), never one paper's fields.
  * Invented sentences and names only.
  */
@@ -100,6 +101,18 @@ class HudhudPagesLimitBillsTest {
         for ((lang, s) in listOf("bn" to "এই সপ্তাহে কি কি বদলানো হয়েছে", "ur-Latn" to "is hafte kya kya badla gaya")) {
             assertTrue("[$lang] $s", read(lang, s) is Ask.Activity)
         }
+    }
+
+    @Test fun `a courtesy and nothing else is talk, never a help page`() {
+        val thanks = Ask.Chat(Hudhud.Talk.THANKS)
+        each(listOf(
+            Triple("en", "thank you so much for your help", thanks),
+            Triple("en", "thanks a lot for the help, bye", thanks),
+            Triple("in", "terima kasih banyak atas bantuannya", thanks),
+            Triple("sd", "سلام ادا", Ask.Salaam),
+            Triple("ar", "السلام عليكم يا أخي", Ask.Salaam),
+            Triple("bn", "আসসালামু আলাইকুম ভাই", Ask.Salaam),
+        ))
     }
 
     // ------------------------------------------------------------------------------------------------ BC-1114: the credit room's label
