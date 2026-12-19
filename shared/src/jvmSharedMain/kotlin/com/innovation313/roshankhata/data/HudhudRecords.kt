@@ -153,6 +153,21 @@ internal object HudhudRecords {
         "আইটেম", "বিবরণ", "দাম", "রেট", "পরিমাণ", "nomor", "catatan", "isi", "apa saja", "barang", "tarif", "harga", "jumlah", "rincian", "detail")
 
     /**
+     * The word "order" said (BC-1132, 19 Dec 2026): "طلب" is Arabic's order, but Farsi's claim, the money owed TO the shop ("بیشترین
+     * طلب را از چه شخصی دارم" — from whom is my biggest claim). With a word only Farsi uses beside it ("است", "را", "دارم", "چقدر"…) it is
+     * the claim and opens no purchase order; every other word for "order" is read as before.
+     */
+    private fun orderSaid(joined: String): Boolean {
+        val others = ORDER_WORD.filter { it != "طلب" }
+        if (VoiceQuestion.saysAny(joined, others)) return true
+        return VoiceQuestion.saysAny(joined, listOf("طلب")) && !VoiceQuestion.saysAny(joined, FARSI_ONLY)
+    }
+
+    /** Words of Farsi that Arabic does not use: "is", the object mark, "I/we/he have", "how much", "which", "most", "somebody". */
+    private val FARSI_ONLY = listOf("است", "را", "دارم", "داریم", "دارد", "داره", "چقدر", "کدام", "کدوم", "بیشترین", "بیشتر", "کمترین",
+        "کسی", "شخصی", "هست", "هستند", "طلبم", "طلبکارم", "میشه", "می‌شود", "من از", "از کی", "از چه")
+
+    /**
      * Which paper a sentence asks about with no one named, or null. A paper is asked about only by what it holds or says
      * (its number, note, lines, rate, state), never by its word alone — "bill banao", "invoice bhejo", "quotation kitne hain" and
      * the bills still to pay are other readings (the documents page, the count, the bills' standing).
@@ -167,7 +182,7 @@ internal object HudhudRecords {
         val field = any(PAPER_FIELD) || (!named && m.any(HudhudMind.C.WHAT, HudhudMind.C.WHICH, HudhudMind.C.TELL))
         // A purchase order: its own name, or "order" with a supplier or a verb of sending.
         if (!otherDocs && (any(ORDER_STRONG) ||
-                (!documents && any(ORDER_WORD) && (supplierSide || m.has(HudhudMind.C.SUPPLIER) || any(ORDER_SENT) || any(STATE_WORDS))))
+                (!documents && orderSaid(joined) && (supplierSide || m.has(HudhudMind.C.SUPPLIER) || any(ORDER_SENT) || any(STATE_WORDS))))
         ) return Hudhud.PaperOf.ORDER
         // An invoice the shop made: its lines and fields.
         // Arabic and Persian call the bill and the invoice by one word ("فاتورة", "فاکتور"): with the supplier's side said it is the bill.

@@ -98,4 +98,43 @@ class HudhudExistsTest {
         assertFalse("$yes", yes is Ask.Parties || yes is Ask.Exists)
         assertNotEquals(open, yes)
     }
+
+    @Test fun `BC-1446 - a name the book does not hold with kya and an account word and no verb is not found, never the book's status`() {
+        for (s in listOf("kya Zubair ka account", "kya Zubair ka khata", "kya Zubair ka hisaab", "کیا زبیر کا کھاتہ", "क्या ज़ुबैर का खाता",
+            "kya Zubair Khan ka khata")) {
+            val a = read(s)
+            assertTrue("$s -> $a", a is Ask.Exists)
+            assertTrue(s, (a as Ask.Exists).ids.isEmpty())
+            assertFalse(s, a.said.isEmpty())
+        }
+        // A man of the book keeps the readers' own reading (his account), and a word of the language is nobody's name.
+        assertEquals(Ask.Parties(listOf(1L)), read("kya Adnan ka account"))
+        for (s in listOf("kya mera khata", "kya aap ka account", "kya dukaan ka khata")) assertFalse(s, read(s) is Ask.Exists)
+        // The verbless frame is no existence question for the sweep of the golden rows.
+        assertFalse(HudhudExists.asks("kya Zubair ka account"))
+    }
+
+    @Test fun `BC-1447 - the existence question in Sindhi, Arabic, Farsi, Bengali and Indonesian`() {
+        val adnan = listOf(
+            "ڇا عدنان جو کاتو آهي؟", "عدنان جو ڪو کاتو آهي", "هل يوجد حساب لعدنان؟", "هل لعدنان حساب", "هل عند عدنان حساب",
+            "آیا عدنان حساب دارد؟", "آیا برای عدنان حساب هست", "آیا حساب عدنان وجود دارد", "আদনানের খাতা আছে?", "আদনানের কোনো খাতা আছে কি",
+            "apakah Adnan punya akun?", "apakah ada akun untuk Adnan", "Adnan punya akun"
+        )
+        val book = listOf(Hudhud.Name(1L, "Adnan Aslam"), Hudhud.Name(2L, "Bilal Ahmad"), Hudhud.Name(6L, "عدنان"), Hudhud.Name(7L, "আদনান"))
+        for (s in adnan) {
+            val a = HudhudDialogue.read(s, book, emptyList(), null, emptyList(), emptyList(), HudhudDialogue.State())
+            assertTrue("$s -> $a", a is Ask.Exists)
+            assertTrue("$s -> $a", (a as Ask.Exists).ids.isNotEmpty() && a.ids.all { it in setOf(1L, 6L, 7L) })
+        }
+        for (s in listOf("ڇا زبير جو ڪو کاتو آهي", "هل عند زبير حساب", "آیا حساب زبیر وجود دارد", "জুবায়েরের কোনো খাতা আছে কি",
+            "apakah ada akun untuk Zubair")) {
+            val a = HudhudDialogue.read(s, book, emptyList(), null, emptyList(), emptyList(), HudhudDialogue.State())
+            assertTrue("$s -> $a", a is Ask.Exists && a.ids.isEmpty())
+        }
+        // Not such a question: the same words about the shop itself, "I/you", or a figure.
+        for (s in listOf("هل يوجد حساب", "هل لديك حساب", "هل الحساب صحيح", "آیا من حساب دارم", "আমার খাতা আছে", "বিক্রির হিসাব আছে",
+            "apakah saya punya akun")) {
+            assertFalse(s, read(s) is Ask.Exists)
+        }
+    }
 }

@@ -182,7 +182,9 @@ internal object HudhudQuiet {
     private val EMPTY_REST: Set<String> by lazy {
         (listOf("hudhud", "hoopoe", "ہدہد", "هدهد", "हुदहुद", "হুদহুদ", "bhai", "bhaijaan", "bhaiya", "bhaya", "sir", "janab", "sahab",
             "sahib", "ji", "jee", "dost", "jaan", "jani", "boss", "ustad", "ustaad", "hey", "oye", "oy", "o", "بھائی", "جی", "جناب", "صاحب",
-            "سر", "دوست", "भाई", "जी", "जनाब", "साहब", "सर", "दोस्त", "ভাই", "জি", "স্যার", "بھیا", "भैया") + TABLE_QUIET + COURTESY_MORE)
+            "سر", "دوست", "भाई", "जी", "जनाब", "साहब", "सर", "दोस्त", "ভাই", "জি", "স্যার", "بھیا", "भैया",
+            // "Dear" beside his name (19 Dec 2026, BC-1125): "ممنونم هدهد عزیز" is the thanks, never a calling with the thanks set aside.
+            "dear", "عزیز", "عزيز", "العزيز", "عزيزي", "عزیزم", "جان", "جانم", "प्रिय", "প্রিয়") + TABLE_QUIET + COURTESY_MORE)
             .flatMap { VoiceQuestion.normalise(it).split(' ') }.filter { it.isNotEmpty() }.toSet()
     }
 
