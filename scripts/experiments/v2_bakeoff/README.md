@@ -4,6 +4,7 @@ Teen mukabla-karne wale (contenders) ek hi exam par, ek hi din, ek table aur ek 
 
 1. **BASELINE**: ab ka engine (rules + `sense.bin`). Usay dobara nahi likha gaya, Kotlin harness hi use parhta hai.
 2. **QWEN**: Qwen3-0.6B (Q4_K_M), bina training ke, llama.cpp se, jawab ek JSON mein (grammar se majboor), sirf maujooda meanings.
+   **QWEN35** (20 Dec 2026, aap ki haan): wahi tareeqa, naya model Qwen3.5-0.8B (IQ4_XS, 493 MB). File haath se: `download_models.bat qwen35-iq4xs-unsloth` (pehle URL dikhata hai aur aap ki haan ka intezar karta hai). Is ke baghair QWEN35 "Not run or failed" likhta hai, baqi chalte hain.
 3. **ENCODER**: chhota multilingual DistilBERT (ya MuRIL), char n-gram shaakh ke saath, jo sirf maujooda ~65 meanings ka "closed-set classifier" hai.
 
 Is hisse (Roman Urdu) mein sirf wo hai jo aap ko karna hai. Neeche "Technical section (English)" mein sab tafseel hai.

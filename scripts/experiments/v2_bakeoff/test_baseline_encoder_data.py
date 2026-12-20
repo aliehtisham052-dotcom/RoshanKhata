@@ -226,7 +226,7 @@ class DownloadTests(unittest.TestCase):
         self.assertTrue(D.LLAMA_API.startswith("https://api.github.com/repos/ggml-org/llama.cpp/"))
 
     def test_the_two_qwen_routes_name_the_same_final_file(self):
-        names = [s["files"][0].rsplit("/", 1)[1] for k, s in D.SETS.items() if k.startswith("qwen")]
+        names = [s["files"][0].rsplit("/", 1)[1] for k, s in D.SETS.items() if k.startswith("qwen-")]
         self.assertEqual(names, ["Qwen3-0.6B-Q4_K_M.gguf", "Qwen3-0.6B-Q8_0.gguf"])
 
     def test_windows_cpu_asset_pick(self):

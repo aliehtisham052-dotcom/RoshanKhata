@@ -16,6 +16,15 @@ README.md or LICENSE after the download (`v2b_common.licence_line`), never from 
 | llama.cpp (runtime and `llama-quantize`, `llama-server`) | https://github.com/ggml-org/llama.cpp | the Windows x64 CPU zip of the latest release, picked by `download_models.py llama-cpp` from the GitHub release list | NOT VERIFIED (the stored copy of the releases page was old and showed no asset names) | MIT (repository page) | The script reads the real list at run time, prints the one zip it will fetch and its size, and waits for a second yes. |
 | llama-cpp-python (in-process route) | https://pypi.org/project/llama-cpp-python/ | pip package | PyPI lists 0.3.38 as the latest (checked with pip here) and only the source file, so a Windows wheel must come from the project's own wheel index | MIT (PyPI metadata) | The wheel index address in `requirements-llama.txt` is NOT VERIFIED. If it does not work, route B (llama-server) needs no Python package. A bundled llama.cpp too old for the `qwen3` architecture would say "unknown model architecture"; then use route B. |
 
+## Contender 2b: untrained Qwen3.5-0.8B (added 20 Dec 2026, the owner's yes)
+
+| Item | Official page | Exact file | Size | Licence line (as the page shows it) | Status |
+|---|---|---|---|---|---|
+| Qwen3.5-0.8B, unsloth GGUF (IQ4_XS) | https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF | `Qwen3.5-0.8B-IQ4_XS.gguf` (the repo lists 21 files: Q4_K_M 533 MB, Q4_0 507 MB, IQ4_XS 493 MB, Q3_K_M 470 MB, Q8_0 812 MB, UD-Q4_K_XL 559 MB, mmproj files) | 493 MB as listed on the page, 20 Dec 2026; NOT VERIFIED here (no download) | `apache-2.0` | third party, not downloaded here |
+| Model card | https://huggingface.co/Qwen/Qwen3.5-0.8B | - | about 0.8-0.9B parameters | Apache-2.0; "201 languages and dialects" claimed, Urdu, Hindi and Arabic are NOT named on the card | read 20 Dec 2026 |
+
+Why IQ4_XS and not Q4_K_M: the standard Q4_K_M of that repo is 533 MB, over the 500 MB cap of the gate (`model_size_cap_mb`); IQ4_XS (493 MB) is the largest 4-bit file under it. Its quantisation differs from the Qwen3-0.6B file (Q4_K_M), so the comparison is "each model at the largest size that fits the cap", not an equal quantisation. The chat template of the card ends the prompt with an empty think block when thinking is off or unset (`<think>\n\n</think>\n\n`), the same text the pack writes (`v2b_prompt.to_qwen_prompt`). The architecture is new: use `"backend": "llama_server"` with a recent llama.cpp. Get the file by hand after your yes: `download_models.bat qwen35-iq4xs-unsloth`.
+
 **Size rule.** The owner's cap for an optional download is about 0.5 GB. The pack never trusts a number from a web page for this: every contender
 writes `model_size_bytes` from `os.stat` of the real file, and the gate printout shows `OVER CAP` if it is above `device_targets.model_size_cap_mb`
 (500 MB). If the Q4_K_M made by `quantize` or the third-party one is over the cap, the table says so.

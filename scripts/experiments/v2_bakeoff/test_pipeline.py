@@ -56,6 +56,10 @@ class Pipeline(unittest.TestCase):
                 self.assertNotIn(c["text"], everything)
             self.assertTrue((d / "out" / "pred_qwen.tsv.meta.json").exists())
             self.assertIn("FAKE", C.read_meta(d / "out" / "pred_qwen.tsv")["model_file"])
+            # contender 2b (20 Dec 2026): the second Qwen goes through the very same pipeline, with its own prediction file
+            self.assertIn("qwen35", report)
+            self.assertIn("FAKE", C.read_meta(d / "out" / "pred_qwen35.tsv")["model_file"])
+            self.assertIn("qwen35", results["gate_set"])
 
     def test_wrong_exam_hash_voids_the_run(self):
         with T.tmpdir() as d:

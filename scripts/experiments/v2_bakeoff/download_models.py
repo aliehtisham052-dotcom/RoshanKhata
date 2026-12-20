@@ -6,6 +6,7 @@
 
 SET is one of
     qwen-q4km-unsloth   Qwen3-0.6B-Q4_K_M.gguf (about 397 MB) from the unsloth repo: a third-party file, apache-2.0 on its page
+    qwen35-iq4xs-unsloth Qwen3.5-0.8B-IQ4_XS.gguf (about 493 MB; the standard Q4_K_M of that repo is 533 MB, over the 500 MB cap) from the unsloth repo, apache-2.0 on its page
     qwen-q8-official    Qwen3-0.6B-Q8_0.gguf (639 MB) from the official Qwen repo; then `quantize` makes the Q4_K_M here
     distilbert          distilbert/distilbert-base-multilingual-cased (config, weights, tokenizer files), apache-2.0
     llama-cpp           the Windows CPU build of llama.cpp (llama-quantize, llama-server): two questions (release list, then the zip)
@@ -34,6 +35,8 @@ HF = "https://huggingface.co"
 SETS = {
     "qwen-q4km-unsloth": {"dest": "models/Qwen3-0.6B-GGUF-unsloth", "approx_mb": 397, "files": [
         f"{HF}/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf", f"{HF}/unsloth/Qwen3-0.6B-GGUF/resolve/main/README.md"]},
+    "qwen35-iq4xs-unsloth": {"dest": "models/Qwen3.5-0.8B-GGUF-unsloth", "approx_mb": 493, "files": [
+        f"{HF}/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-IQ4_XS.gguf", f"{HF}/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/README.md"]},
     "qwen-q8-official": {"dest": "models/Qwen3-0.6B-GGUF", "approx_mb": 639, "files": [
         f"{HF}/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf", f"{HF}/Qwen/Qwen3-0.6B-GGUF/resolve/main/LICENSE",
         f"{HF}/Qwen/Qwen3-0.6B-GGUF/resolve/main/README.md"]},
@@ -178,7 +181,7 @@ def quantize(cfg):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", help="qwen-q4km-unsloth | qwen-q8-official | distilbert | llama-cpp | custom | quantize")
+    ap.add_argument("what", help="qwen-q4km-unsloth | qwen35-iq4xs-unsloth | qwen-q8-official | distilbert | llama-cpp | custom | quantize")
     ap.add_argument("--repo")
     ap.add_argument("--file", action="append", default=[])
     ap.add_argument("--dest")

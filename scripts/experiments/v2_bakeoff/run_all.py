@@ -3,7 +3,7 @@
 GO / NO-GO of master plan v2 section 6. Standard library only (the contenders import their own heavy libraries, each in its own process,
 so each peak RAM is its own).
 
-    python3 -I run_all.py --exam MY_EXAM.tsv [--exam MORE.tsv] [--only baseline,qwen,encoder] [--config config.json] [--dry-run]
+    python3 -I run_all.py --exam MY_EXAM.tsv [--exam MORE.tsv] [--only baseline,qwen,qwen35,encoder] [--config config.json] [--dry-run]
 
 Reads only the files named on the command line (or paths.exam_files / paths.private_train_dir of the config) and the repository's own
 bank, label map and sense.bin. Sends nothing out. Writes only to out_dir: predictions (readings, no sentence), results.json and
@@ -25,7 +25,7 @@ import gate as G
 import score as S
 from v2b_common import (BANK, DEV_PAIRS, PACK, import_exam_tool, load_cases, load_config, read_meta, read_predictions, sha256_file)
 
-CONTENDERS = ("baseline", "qwen", "encoder")
+CONTENDERS = ("baseline", "qwen", "qwen35", "encoder")
 PRIVACY = """
 Privacy: this run reads ONLY the exam file(s) you name and the repository's own bank, label map and sense.bin.
 It sends nothing out (no telemetry, no network; only download_models.py touches the network, by hand, after your yes).
@@ -134,12 +134,15 @@ def finish_baseline(py, exam, dump, out, config_args):
     return pred if ok else None
 
 
-def run_qwen(cfg, exam, out, config_args, dry):
-    pred = out / "pred_qwen.tsv"
+def run_qwen(cfg, exam, out, config_args, dry, section="qwen"):
+    pred = out / f"pred_{section}.tsv"
     args = [str(PACK / "contender_qwen.py"), "predict", *[x for e in exam for x in ("--exam", e)], "--out", str(pred), *config_args]
+    if section != "qwen":
+        args += ["--section", section]
     if dry:
         args += ["--backend", "fake"]
-    return pred if run_cmd(args, "qwen (untrained Qwen3-0.6B)" + (" [FAKE backend, dry run]" if dry else "")) else None
+    label = "untrained Qwen3-0.6B" if section == "qwen" else "untrained Qwen3.5-0.8B"
+    return pred if run_cmd(args, f"{section} ({label})" + (" [FAKE backend, dry run]" if dry else "")) else None
 
 
 def run_encoder(cfg, exam, out, config_args, yes):
@@ -177,6 +180,8 @@ def main(argv=None):
         preds["baseline"] = p
     if "qwen" in want:
         preds["qwen"] = run_qwen(cfg, exam, out, config_args, a.dry_run)
+    if "qwen35" in want:
+        preds["qwen35"] = run_qwen(cfg, exam, out, config_args, a.dry_run, "qwen35")
     if "encoder" in want:
         if a.dry_run:
             print("\n(dry run: the encoder is not trained)")

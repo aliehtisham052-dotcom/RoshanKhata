@@ -41,6 +41,12 @@
     "guard_side_conflict": true,
     "confidence_map": {"high": 0.9, "medium": 0.6, "low": 0.3}
   },
+  "qwen35": {
+    "_comment": "Contender 2b (20 Dec 2026): untrained Qwen3.5-0.8B, same prompt and grammar as qwen; only these keys replace the qwen ones. IQ4_XS (493 MB) because the standard Q4_K_M of the unsloth repo is 533 MB, over model_size_cap_mb. A new architecture: use llama-server (a recent llama.cpp), not an old llama-cpp-python wheel.",
+    "backend": "llama_server",
+    "model_file": ["models/Qwen3.5-0.8B-GGUF-unsloth/Qwen3.5-0.8B-IQ4_XS.gguf"],
+    "server_port": 18081
+  },
   "encoder": {
     "_comment": "A closed-set classifier of the existing meanings (docs/hudhud-label-map.tsv). Not a general assistant.",
     "model_id": "distilbert/distilbert-base-multilingual-cased",

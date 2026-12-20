@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Contender 2: UNTRAINED Qwen3-0.6B (Q4_K_M) through llama.cpp, answer forced into json by a GBNF grammar.
+(Contender 2b, 20 Dec 2026: the same run with `--section qwen35` = untrained Qwen3.5-0.8B; same prompt, same grammar, same validator.)
 
     python3 -I contender_qwen.py predict --exam EXAM.tsv [--exam MORE.tsv] --out OUT/pred_qwen.tsv [--backend llama_cpp_python|llama_server|fake]
     python3 -I contender_qwen.py prompt-check [--exam EXAM.tsv ...]      # leak-checks the few-shot examples and prints the prompt size only
@@ -187,11 +188,17 @@ def main(argv=None):
     p1.add_argument("--out", required=True)
     p1.add_argument("--backend")
     p1.add_argument("--config")
+    p1.add_argument("--section", default="qwen", help="config section of the model: qwen (Qwen3-0.6B) or qwen35 (Qwen3.5-0.8B); its keys replace those of qwen")
     p2 = sub.add_parser("prompt-check")
     p2.add_argument("--exam", action="append", default=[])
     p2.add_argument("--config")
+    p2.add_argument("--section", default="qwen")
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
+    if a.section != "qwen":                       # a second Qwen: same pipeline and prompt, its own model file and settings
+        if a.section not in cfg:
+            raise SystemExit(f"config has no section {a.section!r}")
+        cfg["qwen"] = {**cfg["qwen"], **{k: v for k, v in cfg[a.section].items() if not k.startswith("_")}}
     labels = label_names()
     examples = load_examples(resolve(cfg, cfg["qwen"]["examples_file"]))
     cases = load_cases(a.exam) if a.exam else []
