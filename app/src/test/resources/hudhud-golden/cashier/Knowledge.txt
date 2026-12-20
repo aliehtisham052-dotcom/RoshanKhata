@@ -324,3 +324,12 @@ speech: I do not give religious rulings. For Zakat, a loan or what is allowed, p
 speechHidden: I do not give religious rulings. For Zakat, a loan or what is allowed, please ask a qualified Hanafi scholar.
 ask: Knowledge(kind=UNSUPPORTED, atom=null, limit=RULING, cost=null, sale=null, asked=null)
 
+=== Knowledge(kind=UNSUPPORTED, atom=null, limit=LOAN, cost=null, sale=null, asked=null)
+mood: CALM
+label: Not mine to answer
+line: I do not advise on loans or interest. I keep your book and read its figures. For a loan, please ask your bank or a trusted adviser; for whether it is allowed, a qualified Hanafi scholar.
+spoken: I do not advise on loans or interest. I keep your book and read its figures. For a loan, please ask your bank or a trusted adviser; for whether it is allowed, a qualified Hanafi scholar.
+speech: I do not advise on loans or interest. I keep your book and read its figures. For a loan, please ask your bank or a trusted adviser; for whether it is allowed, a qualified Hanafi scholar.
+speechHidden: I do not advise on loans or interest. I keep your book and read its figures. For a loan, please ask your bank or a trusted adviser; for whether it is allowed, a qualified Hanafi scholar.
+ask: Knowledge(kind=UNSUPPORTED, atom=null, limit=LOAN, cost=null, sale=null, asked=null)
+
