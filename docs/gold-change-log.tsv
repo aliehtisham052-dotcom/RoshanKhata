@@ -1,0 +1,7 @@
+# Gold-change log of the five frozen sets (D97 option A, owner's yes 20 Dec 2026). The pins (REVIEW_SHA_W2, SHA_W3) hold only the INPUT columns, so a wrong gold may be corrected; every such correction must add a row here (set, new whole-file sha256, date, how many rows, old gold -> new gold, reason, decision id). The LAST row of a set must equal the file as it is: test_the_gold_change_log_names_every_file_as_it_is. Sentences are never changed: that moves the pin and needs a new noise run.
+set	whole_file_sha256	date	rows_changed	old_gold_to_new_gold	reason	decision
+owner_set	24dbf22cfe78a211721a1e4579d45333162a975cb30e9a15be0f04189476ecfd	2026-12-20	0	-	baseline when the pins moved to the input columns (gold = file as measured)	D97
+owner_1000	7a371cafe9add5440c5aa24de012ca2cc97cdd59b4b740ac0dbf1c42d4be1b8d	2026-12-20	0	-	baseline when the pins moved to the input columns (gold = file as measured)	D97
+heldout	907a9e7f51a54c14b2b2ab69b2db44bf938ff4d67a0c1813ed3f49fbe74a7dc8	2026-12-20	0	-	baseline when the pins moved to the input columns (gold = file as measured)	D97
+review_d	e8676e499d7df81d51ff83f41abca0e346dde469e6cd2fe9889a89a016805003	2026-12-20	0	-	baseline when the pins moved to the input columns (gold = file as measured)	D97
+review_o	547ff92928806258de3dd524b5e2c6c19e6257ad9b701c663e7c024ab2e636e4	2026-12-20	0	-	baseline when the pins moved to the input columns (gold = file as measured)	D97

@@ -206,7 +206,7 @@ class Window2(Fixture):
         return G.window2_check(G.score(b), G.score(c), G.compare(b, c), self.NOISE if noise is None else noise, "313", churn)
 
     def shas(self):
-        return {s: G.file_sha(self.res / f"{s}.tsv") for s in G.REVIEW_SETS}
+        return {s: G.pin_sha(self.res / f"{s}.tsv") for s in G.REVIEW_SETS}
 
     def test_a_loss_inside_the_bound_with_no_hard_row_passes(self):
         self.assertEqual(self.check({}, {("review_d", 6): "Status:LOW_STOCK", ("review_d", 7): "Person:DETAILS"}), [])
@@ -271,7 +271,7 @@ class Window2(Fixture):
         shas = self.shas()
         shas["review_o"] = "0" * 64
         reasons, _ = G.window2_for_cycle(out, self.NOISE, self.res, {}, shas)
-        self.assertTrue(any("review_o.tsv is not the file the noise was measured on" in r for r in reasons), reasons)
+        self.assertTrue(any("review_o.tsv inputs are not the ones the noise was measured on" in r for r in reasons), reasons)
 
 
 class PlainRows(Fixture):
@@ -346,7 +346,7 @@ class Window2Owner(Fixture):
         return out
 
     def judge(self, cand, base=None, plain_noise=None, plain_churn=None):
-        shas = {s: G.file_sha(self.res / f"{s}.tsv") for s in G.REVIEW_SETS}
+        shas = {s: G.pin_sha(self.res / f"{s}.tsv") for s in G.REVIEW_SETS}
         return G.window2_for_cycle(self.folder(cand, base), {"review_d": 9, "review_o": 9}, self.res, {}, shas,
                                    self.PN if plain_noise is None else plain_noise, plain_churn)
 
@@ -438,7 +438,7 @@ class Window3(Fixture):
         return out
 
     def judge(self, cand, churn=None, noise=None, band=None, shas=None, **kw):
-        shas = shas or {s: G.file_sha(self.res / f"{s}.tsv") for s in G.ALL_SETS}
+        shas = shas or {s: G.pin_sha(self.res / f"{s}.tsv") for s in G.ALL_SETS}
         churn = churn or {s: frozenset() for s in G.ALL_SETS}
         if "313" not in churn:      # one list for both kinds unless the test gives {"313": ..., "pair": ...}
             churn = {"313": churn, "pair": churn}
@@ -502,11 +502,11 @@ class Window3(Fixture):
         self.assertTrue(any("ensemble 2000 was not measured" in x for x in r), r)
 
     def test_a_moved_set_file_is_not_judged(self):
-        shas = {s: G.file_sha(self.res / f"{s}.tsv") for s in G.ALL_SETS}
+        shas = {s: G.pin_sha(self.res / f"{s}.tsv") for s in G.ALL_SETS}
         shas["owner_1000"] = "0" * 64
         r, _, _ = self.judge({}, shas=shas)
         self.assertEqual(len(r), 1, r)
-        self.assertIn("owner_1000.tsv is not the file the window 3 noise was measured on", r[0])
+        self.assertIn("owner_1000.tsv inputs are not the ones the window 3 noise was measured on", r[0])
 
     def test_numbers_that_are_not_set_are_not_judged(self):
         old = G.NOISE_W3
@@ -839,12 +839,49 @@ class Bound(unittest.TestCase):
     def test_the_window2_bound_is_set_and_small(self):
         gold, _ = G.load_gold()
         for s in G.REVIEW_SETS:
-            self.assertEqual(G.REVIEW_SHA_W2[s], G.file_sha(G.RES / f"{s}.tsv"), f"{s}.tsv moved since the noise was measured")
+            self.assertEqual(G.REVIEW_SHA_W2[s], G.pin_sha(G.RES / f"{s}.tsv"), f"{s}.tsv inputs moved since the noise was measured")
             lines = {l for v in gold[s].values() for l, _ in v}
             self.assertTrue(G.CHURN_MONEY_W2[s] <= lines, f"{s}: a churn line is not an OK row")
             n = G.NOISE_W2[s]
             self.assertIsInstance(n, int, f"{s}: NOISE_W2 not set (it is measured before any window 2 data)")
             self.assertTrue(0 <= n < 12, f"{s}: {n} is not tighter than the cycle's old -12")
+
+    def test_the_gold_change_log_names_every_file_as_it_is(self):
+        """D97 option A: the pins hold inputs only, so every gold edit must leave a row in docs/gold-change-log.tsv."""
+        last = {}
+        for raw in (ROOT / "docs/gold-change-log.tsv").read_text(encoding="utf-8").split("\n"):
+            if not raw.strip() or raw.startswith("#") or raw.startswith("set\t"):
+                continue
+            c = raw.split("\t")
+            self.assertEqual(len(c), 7, raw[:60])
+            last[c[0]] = c[1]
+        for s in G.ALL_SETS:
+            self.assertEqual(last.get(s), G.file_sha(G.RES / f"{s}.tsv"),
+                             f"{s}.tsv gold changed without a row in docs/gold-change-log.tsv (D97)")
+
+    def test_the_input_pin_ignores_gold_and_catches_a_sentence(self):
+        import tempfile
+        src = (G.RES / "review_d.tsv").read_text(encoding="utf-8").split("\n")
+        rows = [i for i, r in enumerate(src) if r and not r.startswith("#")]
+        with tempfile.TemporaryDirectory() as d:
+            def pin(lines):
+                f = Path(d) / "review_d.tsv"
+                f.write_text("\n".join(lines), encoding="utf-8")
+                return G.pin_sha(f)
+            base = pin(src)
+            gold = list(src)
+            c = gold[rows[0]].split("\t")
+            c[1], c[4] = "MISS", "Drawer"
+            gold[rows[0]] = "\t".join(c)
+            self.assertEqual(base, pin(gold), "a gold edit must not move the input pin")
+            sent = list(src)
+            c = sent[rows[0]].split("\t")
+            c[2] += " x"
+            sent[rows[0]] = "\t".join(c)
+            self.assertNotEqual(base, pin(sent), "a changed sentence must move the input pin")
+            shifted = [src[0] + " more"] + src[1:]
+            self.assertEqual(base, pin(shifted), "comment text is not input")
+            self.assertNotEqual(base, pin(["# extra line"] + src), "an inserted line moves every line number the churn lists use")
 
     def test_the_plan_states_the_same_numbers(self):
         plan = (ROOT / "docs/training-window-plan-14dec2026.md").read_text(encoding="utf-8")
@@ -873,7 +910,7 @@ class BoundW3(unittest.TestCase):
         gold, _ = G.load_gold()
         pgold = G.load_plain()
         for s in G.ALL_SETS:
-            self.assertEqual(G.SHA_W3[s], G.file_sha(G.RES / f"{s}.tsv"), f"{s}.tsv moved since the window 3 noise was measured")
+            self.assertEqual(G.SHA_W3[s], G.pin_sha(G.RES / f"{s}.tsv"), f"{s}.tsv inputs moved since the window 3 noise was measured")
             lines = {l for v in (pgold[s] if s in G.PLAIN_SETS else gold[s]).values() for l, _ in v}
             for kind in ("313", "pair"):
                 self.assertTrue(G.CHURN_MONEY_W3[kind][s] <= lines, f"{kind} {s}: a churn line is not a row of the set")

@@ -50,8 +50,11 @@ CHURN_MONEY_W2 = {"review_d": frozenset({8, 433, 478, 885}), "review_o": frozens
 # 1 MISS row now OK as Remind) made the hashes of 15 Dec stale. The noise was MEASURED AGAIN on the changed files and the shipped bank
 # (same script, ensembles 1000..20000, seeds 313..327): every bound stays at or above the new maximum, no churn row is new, so only the
 # hashes move. The 15 Dec hashes were review_d 4e3ab5fc..., review_o a6ce6409...; the table is in D15-27.
-REVIEW_SHA_W2 = {"review_d": "e8676e499d7df81d51ff83f41abca0e346dde469e6cd2fe9889a89a016805003",
-                 "review_o": "547ff92928806258de3dd524b5e2c6c19e6257ad9b701c663e7c024ab2e636e4"}
+# 20 Dec 2026 (D97, owner chose option A): these two (and SHA_W3) are now pin_sha() = the INPUT columns, not the whole file. The files were
+# byte for byte the ones the noise was measured on (whole-file sha256 e8676e49... / 547ff929... still equal the old pins), so no noise run
+# was needed: only the kind of hash changed. From now a gold change is a row in docs/gold-change-log.tsv, not a re-pin.
+REVIEW_SHA_W2 = {"review_d": "7b8df4e01c951235ffab14b441eb4790ff20867710409a3689e1e1a01a3e3b82",
+                 "review_o": "076fb488090c266671b761f2e2343208cb8d7ceb5b3d8b3accbfe1c999510eec"}
 
 # Readings that put a money figure in front of the owner (HudhudShown spelling). A lost row that now reads one of these (and not
 # its gold) is a hard zero under the window 2 rule: a wrong figure shown is worse than a page not found. Prefixes end in ':'.
@@ -384,7 +387,7 @@ def cmd_noise(argv):
     gold, _ = load_gold()
     base, models = noise_table(gold, _arg(argv, "--rows"))
     for s in REVIEW_SETS:
-        print(f"{s}.tsv sha256 {file_sha(RES / f'{s}.tsv')}")
+        print(f"{s}.tsv inputs sha256 {pin_sha(RES / f'{s}.tsv')}  whole file {file_sha(RES / f'{s}.tsv')}")
     print()
     print("# Review sets: today's bank learnt again, scored against gold (lost/gained against the shipped sense)\n")
     print("| model | " + " | ".join(f"{s} gold (lost/gained) | {s} lost by class" for s in REVIEW_SETS) + " |")
@@ -420,7 +423,30 @@ def cmd_noise(argv):
 
 
 def file_sha(path):
+    """sha256 of the whole file (inputs AND gold). Since D97 (20 Dec 2026, owner chose option A) this is logged in
+    docs/gold-change-log.tsv, not pinned: a gold change is a logged row, no longer a re-pin."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+# D97 option A (owner's yes, 20 Dec 2026): the pins hold the INPUT columns of each frozen set (the sentences, the sentence before
+# one, the language or id, with each row's own line number so the churn lists still name the same rows) and NOT the gold (status /
+# right answers / shown reading). A wrong gold can then be corrected without re-measuring the noise, but only as a logged change:
+# docs/gold-change-log.tsv (test_the_gold_change_log_names_every_file_as_it_is). Columns kept: file layouts as read in the sets' headers.
+INPUT_COLS = {"heldout": (0, 2), "owner_set": (0, 1), "owner_1000": (0, 1, 2), "review_d": (0, 2, 3), "review_o": (0, 2, 3)}
+
+
+def pin_sha(path):
+    """sha256 of the input columns of a frozen set (see INPUT_COLS): a changed sentence, a moved or added row, a changed line
+    number moves it; a changed right answer does not. The set is named by the file's stem."""
+    path = Path(path)
+    cols = INPUT_COLS[path.stem]
+    h = hashlib.sha256()
+    for n, raw in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+        if not raw.strip() or raw.startswith("#"):
+            continue
+        c = raw.split("\t")
+        h.update((str(n) + "\t" + "\t".join(c[i] if i < len(c) else "" for i in cols) + "\n").encode("utf-8"))
+    return h.hexdigest()
 
 
 def cycle_ensembles(out):
@@ -467,8 +493,8 @@ def window2_for_cycle(out, noise=None, res=RES, churn=None, shas=None, plain_noi
     pgold = load_plain(res)
     reasons, report = [], []
     for s in REVIEW_SETS:
-        if shas.get(s) != file_sha(Path(res) / f"{s}.tsv"):
-            reasons.append(f"{s}.tsv is not the file the noise was measured on (REVIEW_SHA_W2): measure the noise again first")
+        if shas.get(s) != pin_sha(Path(res) / f"{s}.tsv"):
+            reasons.append(f"{s}.tsv inputs are not the ones the noise was measured on (REVIEW_SHA_W2): measure the noise again first")
     ens = cycle_ensembles(out)
     if not ens:
         return ["no rows-candidate-*.tsv in the run: the window 2 review rule cannot be judged"], report
@@ -512,9 +538,9 @@ CHURN_MONEY_W3 = {k: {s: frozenset(v) for s, v in d.items()} for k, d in CHURN_C
 # The files those line numbers and counts belong to (sha256): another file means they no longer name the same rows (not judged).
 # Re-pinned 19 Dec 2026 (D15-27), same reason and same measurement as REVIEW_SHA_W2: owner_set (3 rows took |Remind) and owner_1000
 # (3 rows took |Remind) changed; the held-out file did not. 15 Dec hashes: owner_set 69d51647..., owner_1000 d7eec6e7...
-SHA_W3 = {"owner_set": "24dbf22cfe78a211721a1e4579d45333162a975cb30e9a15be0f04189476ecfd",
-          "owner_1000": "7a371cafe9add5440c5aa24de012ca2cc97cdd59b4b740ac0dbf1c42d4be1b8d",
-          "heldout": "907a9e7f51a54c14b2b2ab69b2db44bf938ff4d67a0c1813ed3f49fbe74a7dc8",
+SHA_W3 = {"owner_set": "37c552a6a3b54d88fdbeb83423d617bc29a3407f4c3958085a115be4d03e440f",
+          "owner_1000": "9be8663e8c435d8e906aba6ec2079fcc5feaa24d108b906853e75d4312a8b932",
+          "heldout": "a83245df9cef8b2d9200b3c00260f325349a26fee1be1990dd0463f26d57116f",
           "review_d": REVIEW_SHA_W2["review_d"], "review_o": REVIEW_SHA_W2["review_o"]}
 # The paired mean of ten (candidate minus base) differences: a mean below -x lies outside the band 97.5 % of pure reshuffles stay in
 # (the 2.5th percentile of 20000 random matchings of the 20 re-learnings into ten pairs; sd of the mean 0.73 / 0.92 / 0.71 / 0.52 / 0.62).
@@ -539,8 +565,8 @@ def window3_for_cycle(out, res=RES, noise=None, churn=None, shas=None, mean_band
     pgold = load_plain(res)
     reasons, report, mean_rows = [], [], []
     for s in ALL_SETS:
-        if shas.get(s) != file_sha(Path(res) / f"{s}.tsv"):
-            reasons.append(f"{s}.tsv is not the file the window 3 noise was measured on (SHA_W3): measure the noise again first")
+        if shas.get(s) != pin_sha(Path(res) / f"{s}.tsv"):
+            reasons.append(f"{s}.tsv inputs are not the ones the window 3 noise was measured on (SHA_W3): measure the noise again first")
     ens = cycle_ensembles(out)
     if not ens:
         return reasons + ["no rows-candidate-*.tsv in the run: the window 3 rule cannot be judged"], report, mean_rows
@@ -757,7 +783,7 @@ def cmd_pairs(argv):
     tags = sorted(models, key=lambda t: (t != "313", int(t)))
     print(f"# Noise of today's unchanged bank learnt again, as pairs: {len(tags)} re-learnings ({', '.join(tags)}); 313 is the shipped sense\n")
     for s in ALL_SETS:
-        print(f"{s}.tsv sha256 {file_sha(RES / f'{s}.tsv')}")
+        print(f"{s}.tsv inputs sha256 {pin_sha(RES / f'{s}.tsv')}  whole file {file_sha(RES / f'{s}.tsv')}")
     print("\n## Counts per re-learning\n")
     print("| set | shipped (313) | min | max | mean | range |")
     print("|---|---|---|---|---|---|")
