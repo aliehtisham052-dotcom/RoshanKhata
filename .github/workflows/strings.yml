@@ -93,6 +93,9 @@ on:
       - 'scripts/merge_gate.sh'
       - 'scripts/merge_gate_steps.py'
       - 'scripts/test_merge_gate.py'
+      - 'scripts/test_review_sweep_check.py'
+      - 'scripts/review_sweep_check.py'
+      - 'scripts/relay_php_check.sh'
       - 'scripts/test_check_bug_classes.py'
       - 'scripts/shared_harness/patch_gates.py'
       - 'scripts/check_main_thread.py'
@@ -205,6 +208,9 @@ on:
       - 'scripts/merge_gate.sh'
       - 'scripts/merge_gate_steps.py'
       - 'scripts/test_merge_gate.py'
+      - 'scripts/test_review_sweep_check.py'
+      - 'scripts/review_sweep_check.py'
+      - 'scripts/relay_php_check.sh'
       - 'scripts/test_check_bug_classes.py'
       - 'scripts/shared_harness/patch_gates.py'
       - 'scripts/check_main_thread.py'
@@ -347,6 +353,10 @@ jobs:
       # proved on a sample workflow, and the register must end with a newline (check_bug_classes.py).
       - name: The local merge gate reads this workflow right
         run: python3 -I scripts/test_merge_gate.py
+      # BC-1570 (20 Dec 2026): the review sweep's guard compares readings of ~10,000 invented sentences with the recorded baseline; its
+      # comparison (a changed money draft fails) is proved here on made-up readings, no compile.
+      - name: The review sweep guard flags a changed money draft
+        run: python3 -I scripts/test_review_sweep_check.py
       # BC-1340: a new certainty comparison in Hudhud.decide must be read and counted before a calibration measures it.
       - name: Calibration gates match decide
         run: python3 -I scripts/shared_harness/patch_gates.py --check

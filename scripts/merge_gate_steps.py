@@ -13,7 +13,7 @@ the reason. Run it through scripts/merge_gate.sh (same arguments):
     scripts/merge_gate.sh --help       # this text
 
 Time: --fast is about 2.5 minutes (measured 116 s before the extras below, 150 s after), the full run adds the
-training-cycle self-test (about 4 minutes).
+training-cycle self-test (about 4 minutes) and, only after an engine change, the review sweep (4-6 minutes more).
 
 One line per step: OK / FAIL / TIMEOUT / SKIPPED, seconds, the command. A failing step's last lines follow its line. Exit 0
 when no step failed, 1 when one did, 2 on a usage error or when the workflow yielded no runnable step (a parser that finds
@@ -24,6 +24,10 @@ Extra steps (not in strings.yml, or in it under another spelling; a duplicate of
   - the v2 exam builder's and the v2 bake-off's unit tests (strings.yml runs them too; kept here so removing them from the
     workflow cannot drop them from the gate)
   - docs/bug-classes.tsv ends with a newline (an appended row once got glued to the last row; Track F, 19 Dec 2026).
+  - the hosting relay (web/relay, PHP) against scripts/test_relay.py on a local server, a few seconds; needs php, else SKIPPED (BC-1570 b)
+  - the review sweep no-flip guard, FULL gate only (scripts/review_sweep_check.py): when the engine, the sense or the sweep's corpus
+    differ from the recorded baseline it compiles the engine and reads about 10,000 sentences (4-6 minutes) and fails on a changed money
+    draft; when nothing differs it says so in a second. --fast lists it SKIPPED (BC-1570 a)
 
 Steps read from OTHER workflows (OTHER_WORKFLOW_STEPS: only the named, plain python/bash steps, never a whole file, because
 those files also publish, sign and upload; a step that vanished from its workflow is a FAIL, not a silent skip):
@@ -34,10 +38,9 @@ Run SEPARATELY (heavy, not in this gate; the lead runs them when the files they 
   - the shared Kotlin harness and the type check: bash scripts/shared_harness/run.sh (about 2,100 tests; the gate only
     checks its file lists)
   - the training-cycle self-test (left out by --fast, run by the full gate)
-  - the review sweep no-flip diff of the five frozen sets: NOT in this repository (no script in scripts/ does it
-    deterministically in under 60 s), so it is a gap, see the register
-  - the relay tests (relays.yml, cloud-worker.yml: they start local servers), the APK checks (check_16kb.py, check_phone_pack.py
-    --bundle: need an APK or AAB)
+  - the Cloudflare Worker's and Supabase's relay tests (cloud-worker.yml, relays.yml's Supabase job: they need wrangler / Deno and a
+    Postgres), the APK checks (check_16kb.py, check_phone_pack.py --bundle: need an APK or AAB)
+  - the five frozen sets' floors are the harness's (above), not the sweep's: the sweep is a wide net over invented sentences
 
 What a green gate does NOT cover is printed at the end of every run (Gradle desktopTest, app testDebugUnitTest and the
 golden answers, instrumented/emulator tests, real devices; and: read GitHub CI after every push, BC-1561).
@@ -63,6 +66,12 @@ EXTRA_COMMANDS = [
     ("The v2 exam builder's tests (extra)", "python3 -I -m unittest discover -s scripts/experiments/v2_exam"),
     ("The v2 bake-off's tests (extra)", "python3 -I -m unittest discover -s scripts/experiments/v2_bakeoff"),
 ]
+# (label, command, tools it needs on PATH, full gate only). BC-1570: a guard that needs a tool this machine may lack is SKIPPED with the
+# reason, and one that is slow (the review sweep compiles the engine) runs only in the full gate; both are printed, never dropped.
+EXTRA_GUARDS = [
+    ("The hosting relay answers as the app expects (extra)", "bash scripts/relay_php_check.sh", ("php",), False),
+    ("The review sweep: no money draft moved (extra)", "python3 -I scripts/review_sweep_check.py", ("java",), True),
+]
 # (workflow file, text a command of the wanted step contains, tools the step needs on PATH). Only these steps are taken from
 # these files; every other step of them (publish, sign, upload, Gradle, APK) is not a plain local check.
 OTHER_WORKFLOW_STEPS = [
@@ -72,6 +81,10 @@ OTHER_WORKFLOW_STEPS = [
 NOT_COVERED = (
     "NOT covered by this gate: Gradle desktopTest (shared + desktop), the app's testDebugUnitTest and the Hudhud golden "
     "answers, instrumented / emulator tests, real devices.",
+    "NOT covered either (BC-1570): the shared Kotlin harness and the type check (bash scripts/shared_harness/run.sh, about 25 minutes), "
+    "the Cloudflare Worker's and Supabase's relay tests, and the APK / AAB checks (check_16kb.py, check_phone_pack.py --bundle).",
+    "Covered since BC-1570: the hosting relay (relay_php_check.sh) and, in the full gate after an engine change, the review sweep "
+    "(review_sweep_check.py).",
     "After EVERY push read GitHub CI (Windows app, Android CI, On-device tests, Strings) before saying done (BC-1561).",
 )
 TAIL_LINES = 15
@@ -290,13 +303,23 @@ def dedupe(steps, existing):
     return out
 
 
-def add_extras(steps):
+def add_extras(steps, fast=False, tool_present=shutil.which):
     have = {norm(s["command"]) for s in steps}
     out = list(steps)
     for label, command in EXTRA_COMMANDS:
         if norm(command) in have:
             continue
         out.append({"label": label, "command": command, "action": "run", "reason": "", "after_skipped_install": False})
+    for label, command, tools, full_only in EXTRA_GUARDS:
+        if norm(command) in have:
+            continue
+        action, reason = "run", ""
+        missing = [t for t in tools if tool_present(t) is None]
+        if full_only and fast:
+            action, reason = "skip", f"--fast leaves it out (run `{command}` or the full gate after an engine change)"
+        elif missing:
+            action, reason = "skip", f"{', '.join(missing)} not installed here; install it to run this guard"
+        out.append({"label": label, "command": command, "action": action, "reason": reason, "after_skipped_install": False})
     return out
 
 
@@ -363,7 +386,7 @@ def main(argv):
         except OSError:
             pass
     other, problems = plan_other_steps(texts)
-    steps = add_extras(steps + dedupe(other, steps))
+    steps = add_extras(steps + dedupe(other, steps), fast)
     runnable = [s for s in steps if s["action"] == "run"]
     if not runnable:
         print("the workflow gave no runnable step: the parser must have broken (refusing to pass)")

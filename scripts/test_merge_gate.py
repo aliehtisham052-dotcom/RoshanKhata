@@ -125,6 +125,28 @@ class ParserTest(unittest.TestCase):
         self.assertEqual([s["command"] for s in added].count(extra), 1)
         self.assertEqual(len(mg.add_extras(added)), len(added))  # already there: not run twice
 
+    def test_the_guards_of_bc_1570_are_planned_and_never_silently_dropped(self):
+        cmds = {c: (t, full) for _, c, t, full in mg.EXTRA_GUARDS}
+        self.assertIn("bash scripts/relay_php_check.sh", cmds)
+        self.assertIn("python3 -I scripts/review_sweep_check.py", cmds)
+        # Both scripts exist, so a guard named here cannot point at nothing.
+        for c in cmds:
+            self.assertTrue((ROOT / c.split()[-1]).is_file(), c)
+        have = lambda t: "/bin/" + t
+        full = {s["command"]: s for s in mg.add_extras(self.steps, fast=False, tool_present=have)}
+        fast = {s["command"]: s for s in mg.add_extras(self.steps, fast=True, tool_present=have)}
+        self.assertEqual(full["python3 -I scripts/review_sweep_check.py"]["action"], "run")
+        self.assertEqual(fast["python3 -I scripts/review_sweep_check.py"]["action"], "skip")
+        self.assertIn("--fast", fast["python3 -I scripts/review_sweep_check.py"]["reason"])
+        self.assertEqual(fast["bash scripts/relay_php_check.sh"]["action"], "run")  # cheap: also in --fast
+        # A tool that is missing is a SKIPPED step with its reason, never a missing line.
+        none = {s["command"]: s for s in mg.add_extras(self.steps, tool_present=lambda t: None)}
+        self.assertEqual(none["bash scripts/relay_php_check.sh"]["action"], "skip")
+        self.assertIn("php", none["bash scripts/relay_php_check.sh"]["reason"])
+        # Added once, like the other extras.
+        again = mg.add_extras(mg.add_extras(self.steps, tool_present=have), tool_present=have)
+        self.assertEqual([s["command"] for s in again].count("bash scripts/relay_php_check.sh"), 1)
+
     def test_split_and_respects_quotes(self):
         self.assertEqual(mg.split_and("a && b"), ["a", "b"])
         self.assertEqual(mg.split_and("python3 -c 'a && b'"), ["python3 -c 'a && b'"])
@@ -216,7 +238,8 @@ jobs:
 
     def test_the_summary_reminder_names_what_the_gate_does_not_cover(self):
         text = " ".join(mg.NOT_COVERED)
-        for word in ("desktopTest", "testDebugUnitTest", "golden", "instrumented", "real devices", "GitHub CI", "BC-1561"):
+        for word in ("desktopTest", "testDebugUnitTest", "golden", "instrumented", "real devices", "GitHub CI", "BC-1561",
+                     "shared Kotlin harness", "Cloudflare Worker", "APK / AAB", "BC-1570", "review sweep"):
             self.assertIn(word, text)
 
     def test_the_help_text_names_the_steps_run_separately(self):
