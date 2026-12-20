@@ -6278,9 +6278,11 @@ object Hudhud {
         if ((ruled is Ask.Help || ruled == Ask.Unknown) && VoiceQuestion.windowOf(heard) == VoiceQuestion.Window.TODAY && has(saidAll, EARNED)) {
             return Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)
         }
-        // The till said in the past of the day ("aaj gala kitna hua"): what the till took, the day's sales; "gala mein kitna hai" stays the drawer.
+        // The till said in the past of the day ("aaj gala kitna hua"): the DRAWER's cash, with the day's sales beside it (D101, the owner, 20 Dec
+        // 2026: a shopkeeper counting the till wants the cash in it; the old reading, the day's sales alone, put the 4,000 sold on credit in the
+        // till's figure). "gala mein kitna hai" is the drawer alone.
         if (ruled == Ask.Drawer && VoiceQuestion.windowOf(heard) == VoiceQuestion.Window.TODAY && has(saidAll, TOOK_PLACE) &&
-            top.label == "sales_today" && p >= SENSE_MAYBE) return Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)
+            top.label == "sales_today" && p >= SENSE_MAYBE) return Ask.Both(Ask.Drawer, Ask.Figure(VoiceQuestion.Kind.SALES_TODAY))
         // "Cash kitna bacha hai": what is left of the cash is the drawer; the profit is a month's word the sentence does not say.
         if (ruled is Ask.Help && top.label == "profit" && has(saidAll, CASH_WORD) && has(saidAll, LEFT_WORD)) return Ask.Drawer
         // "Aaj ka bechna kitna hua": the day's selling, never the cashbook (money in and out is said in other words).
@@ -6293,9 +6295,10 @@ object Hudhud {
         if (ruled is Ask.Status && ruled.of == StatusOf.LOW_STOCK && saysMoney(heard) && top.label in OWED_LABELS && p >= SENSE_OVERRULE) return theirs() ?: ruled
         // Cash coming in and going out together is the cashbook, though "cash" alone is the drawer.
         if (ruled == Ask.Drawer && top.label == "cashbook_today" && has(saidAll, IN_AND_OUT)) return Ask.Cashbook(VoiceQuestion.Window.TODAY)
-        // A bare "sale batao" (no span word anywhere): the shop's day; the rules' month is for a sentence that names a month.
-        if (ruled == Ask.Figure(VoiceQuestion.Kind.SALES_MONTH) && top.label == "sales_today" && p >= SENSE_SURE && VoiceQuestion.spanWordsIn(heard).isEmpty() && has(saidAll, TELL_ME)) {
-            return Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)
+        // A bare "sale batao" (no span word anywhere): today's sales AND this month's, together (D102, the owner, 20 Dec 2026; before, the day
+        // alone when the sense was sure and the month when it was not, so one sentence had two answers); a sentence that names a span keeps its own.
+        if (ruled == Ask.Figure(VoiceQuestion.Kind.SALES_MONTH) && top.label == "sales_today" && p >= SENSE_MAYBE && VoiceQuestion.spanWordsIn(heard).isEmpty() && has(saidAll, TELL_ME)) {
+            return Ask.Both(Ask.Figure(VoiceQuestion.Kind.SALES_TODAY), Ask.Figure(VoiceQuestion.Kind.SALES_MONTH))
         }
         // "Did anything sell today or not": the day's doings, which the rules read as the day's sales figure.
         if (ruled == Ask.Figure(VoiceQuestion.Kind.SALES_TODAY) && top.label == "activity" && p >= SENSE_MAYBE && has(saidAll, OR_NOT)) {
@@ -7302,7 +7305,7 @@ object Hudhud {
         }
         // The drawer asked beside a sales or owed word (10 Dec 2026, BC-906, the P10 plan's K1): "sale ke mutabiq galle mein kitni raqam
         // honi chahiye", "गले में कितनी रकम होनी चाहिए", "mere paas kitna cash baqi hai" were the day's sales or the shop's to-get. Nobody
-        // named, a drawer word (or cash with "in hand"/"left"), and not the till's past of the day ("aaj gala kitna hua" stays the sales).
+        // named, a drawer word (or cash with "in hand"/"left"), the till's past of the day ("aaj gala kitna hua") is the drawer with the sales (D101).
         if (named.isEmpty() && product.isEmpty()) dayShapes(joined, mind, window)?.let { return it }
         if (named.isEmpty() && product.isEmpty() && drawerAsked(joined, window)) return Ask.Drawer
         if (figure != null) return figureOver(figure, window)
@@ -11049,8 +11052,8 @@ object Hudhud {
 
     private val OWED_LABELS by lazy { setOf("to_get", "to_give") }
 
-    /** The drawer asked in more words ([byRules], BC-906). The till said in the past of the day ("aaj gala kitna hua") is turned back to the
-     *  day's sales by [decide]'s own rule (a second check here could change no reading: a mutation removing it failed no test). */
+    /** The drawer asked in more words ([byRules], BC-906). The till said in the past of the day ("aaj gala kitna hua") is turned into the
+     *  drawer with the day's sales beside it (D101) by [decide]'s own rule (a second check here could change no reading: a mutation removing it failed no test). */
     private fun drawerAsked(joined: String, window: VoiceQuestion.Window?): Boolean {
         val drawer = has(joined, DRAWER_STRONG) || has(joined, DRAWER_MORE)
         // "Baqi" beside cash is the drawer only when nothing else said is what remains (10 Dec 2026, BC-917, the review's M6): "baqi cash

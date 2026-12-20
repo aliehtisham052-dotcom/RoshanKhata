@@ -27,9 +27,9 @@ class HudhudDrawerWordsTest {
         }
     }
 
-    @Test fun `a man named, the till's past, or a sales figure stay as they were`() {
+    @Test fun `a man named, the till's past (the drawer with the sales, D101), or a sales figure`() {
         assertEquals(Ask.Parties(listOf(2L)), read("Nadeem ka cash baqi hai"))
-        assertEquals(Ask.Figure(VoiceQuestion.Kind.SALES_TODAY), read("aaj gala kitna hua"))
+        assertEquals(Ask.Both(Ask.Drawer, Ask.Figure(VoiceQuestion.Kind.SALES_TODAY)), read("aaj gala kitna hua"))
         assertEquals(Ask.Figure(VoiceQuestion.Kind.SALES_MONTH), read("is mahine naqd sale kitni hai"))
         assertTrue(read("aaj ki sale kitni hui") != Ask.Drawer)
     }

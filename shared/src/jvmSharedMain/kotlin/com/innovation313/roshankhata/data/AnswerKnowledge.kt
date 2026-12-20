@@ -49,6 +49,7 @@ object AnswerKnowledge {
             KnowLimit.DOSE -> W.hudhud_kn_refuse_dose
             KnowLimit.TAX_RATE -> W.hudhud_kn_refuse_tax
             KnowLimit.RULING -> W.hudhud_kn_refuse_ruling
+            KnowLimit.LOAN -> W.hudhud_kn_refuse_loan
         }
         val lines = ArrayList<String>()
         lines += c.getString(words)

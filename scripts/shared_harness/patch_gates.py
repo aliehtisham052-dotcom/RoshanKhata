@@ -20,7 +20,10 @@ from pathlib import Path
 
 # 16, read at engine batch D (15 Dec 2026): the fifth MAYBE is BC-1260's side-free reading (a cash total with no side, no debt and
 # nobody, which the rules read nothing of, takes the sense's best side-free meaning only when p clears SENSE_MAYBE). BC-1340.
-EXPECTED = {"FIRM_TURN": 1, "OVERRULE": 3, "CERTAIN": 2, "SURE": 3, "MAYBE": 5, "REFINE": 1, "HALF": 1}
+# 20 Dec 2026 (D102): the bare "sale batao" rule (today and this month together) clears SENSE_MAYBE instead of SENSE_SURE, so that "sale batao"
+# and "sale bata do" read alike: SURE 3 -> 2, MAYBE 5 -> 6. The sentence has no span word and says "tell me", so a lower certainty cannot
+# turn a month sentence into this reading.
+EXPECTED = {"FIRM_TURN": 1, "OVERRULE": 3, "CERTAIN": 2, "SURE": 2, "MAYBE": 6, "REFINE": 1, "HALF": 1}
 START = "    private fun decide("
 END = "    /** Whether the sense's best meaning has a runner-up"
 # The bare 0.5 of decide was named SENSE_EVEN (RV1 step 3c, 19 Dec 2026): the same gate, still called HALF here.

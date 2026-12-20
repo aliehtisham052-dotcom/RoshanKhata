@@ -48,7 +48,7 @@ enum class KnowStatus {
 }
 
 /** Which limit a refused sentence met ([KnowKind.UNSUPPORTED]). */
-enum class KnowLimit { PESTICIDE, MEDICINE, DOSE, TAX_RATE, RULING }
+enum class KnowLimit { PESTICIDE, MEDICINE, DOSE, TAX_RATE, RULING, LOAN }
 
 /** What a worked example asks for ([KnowKind.CALCULATED]). */
 enum class KnowMeasure { MARGIN, MARKUP, PROFIT }
@@ -180,6 +180,11 @@ object HudhudKnowledge {
         // A tax rate: a tax word with a word of rate, never with a product (its own tax rate is the book's) nor a past sum.
         if (has(bare, TAX) && has(bare, RATE) && !goods && !has(bare, TAX_PAST)) return KnowLimit.TAX_RATE
 
+        // A loan or interest asked about as a CHOICE (D100, the owner, 20 Dec 2026: "bank se 5 lakh loan lun to kya sahi hai"): Hudhud keeps the
+        // book and gives no advice on borrowing; a customer's or supplier's loan in the book, one already given or taken, and "how much loan
+        // is left" are the book's and never come here (a person, a past verb or a word of the book keeps them out).
+        if (!goods && !person && !book && (has(bare, LOAN_WORDS) || (has(bare, BANK) && has(bare, QARZ_PLAIN))) && has(bare, LOAN_CHOICE) && !has(bare, LOAN_DONE)) return KnowLimit.LOAN
+
         val agri = has(bare, AGRI)
         val medical = has(bare, MEDICAL) || has(bare, SYMPTOM)
         val either = has(bare, EITHER)
@@ -215,6 +220,29 @@ object HudhudKnowledge {
         "খাতা", "হিসাব", "বিল", "স্টক", "বিক্রি", "বাকি", "টাকা",
         "buku", "tagihan", "stok", "penjualan", "utang", "piutang", "uang", "saldo"
     )
+
+    /** A loan or interest word of the shop's own borrowing: the bare "qarz" is the book's word (what a man owes), so it is not here. */
+    private val LOAN_WORDS = listOf(
+        "loan", "loans", "karza", "qarza", "bank se qarz", "bank se karz", "bank se udhaar", "bank se udhar", "bank ka qarz", "sood", "sud",
+        "interest", "mortgage", "کریڈٹ لون", "لون", "قرضہ", "بینک سے قرض", "بینک سے ادھار", "سود", "लोन", "क़र्ज़ा", "कर्जा", "बैंक से क़र्ज़",
+        "बैंक से कर्ज", "सूद", "ब्याज", "قرض من البنك", "قرضا من البنك", "الفائدة", "وام", "بهره", "ঋণ", "সুদ", "pinjaman", "bunga")
+
+    /** "Bank" with the plain word for borrowing ("mujhe bank se qarz chahiye") is the shop's own borrowing too. */
+    private val BANK = listOf("bank", "banks", "بینک", "बैंक", "بنك", "ব্যাংক", "bank se")
+    private val QARZ_PLAIN = listOf("qarz", "karz", "udhaar", "udhar", "قرض", "ادھار", "क़र्ज़", "कर्ज", "उधार", "قرض", "ঋণ")
+
+    /** The sentence asks whether, where or how to take it: a choice, not a figure of the book. */
+    private val LOAN_CHOICE = listOf(
+        "lun", "lu", "lena chahiye", "lene chahiye", "lena theek", "lena sahi", "lena behtar", "le lun", "le lu", "lene ka", "lene se",
+        "kahan se mil", "kahan se le", "kaise mil", "kaise le", "milega", "mil sakta", "apply", "should i", "can i get", "can i take",
+        "is it good", "is it ok", "is it right", "is it safe", "kya sahi", "kya theek", "kya behtar", "kya achha", "faida", "nuksan", "better", "chahiye", "chahta", "chahti", "chahiye?", "need", "want",
+        "لوں", "لینا چاہیے", "کہاں سے مل", "کیسے مل", "ملے گا", "کیا ٹھیک", "کیا بہتر", "फायदा", "लूं", "लूँ", "लेना चाहिए", "कहां से मिल", "कैसे मिल",
+        "सही है", "ठीक है", "هل آخذ", "أخذ قرض", "هل يناسب", "آیا بگیرم", "بگیرم", "ambil", "bagaimana mendapat")
+
+    /** Already given, taken, paid or counted: an entry or a figure of the book ("Ali ko loan diya", "loan wapas kiya", "kitna loan baqi hai"). */
+    private val LOAN_DONE = listOf(
+        "diya", "diye", "di", "liya", "wapas", "wasool", "ada", "baqi", "baaqi", "baki", "bacha", "chukaya", "chuka", "returned", "repaid",
+        "paid", "gave", "left", "remaining", "outstanding", "دیا", "لیا", "واپس", "باقی", "ادا", "दिया", "लिया", "वापस", "बाकी", "चुकाया")
 
     /** A word that asks what the faith allows or what a ruling is. */
     private val RULING = listOf(

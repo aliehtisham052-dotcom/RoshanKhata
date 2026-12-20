@@ -1220,6 +1220,7 @@
     <string name="hudhud_kn_refuse_dose">Saya tidak memberikan dosis produk apa pun. Baca label resminya; untuk tanaman tanyakan dinas pertanian, untuk manusia atau hewan dokter, dokter hewan, atau apoteker.</string>
     <string name="hudhud_kn_refuse_tax">Saya tidak memberikan tarif pajak: tarif berubah mengikuti undang-undang dan anggaran. Silakan periksa tarif yang berlaku ke FBR (fbr.gov.pk) di Pakistan, atau ke kantor pajak di negara Anda atau konsultan pajak.</string>
     <string name="hudhud_kn_refuse_ruling">Saya tidak memberikan fatwa agama. Untuk zakat, pinjaman, atau apa yang diperbolehkan, silakan tanyakan kepada ulama Hanafi yang berkompeten.</string>
+    <string name="hudhud_kn_refuse_loan">Saya tidak memberi saran tentang pinjaman atau bunga. Saya hanya menyimpan buku Anda dan membaca angkanya. Untuk pinjaman, tanyakan ke bank Anda atau penasihat tepercaya; untuk boleh tidaknya, tanyakan kepada ulama Hanafi yang berkompeten.</string>
     <!-- BC-1281 (16 Dec 2026, D15-21): who a prophet was; for scholars and books. Non-English: needs a native reader. -->
     <string name="hudhud_about_prophet">Para nabi (alaihimussalam) memiliki kedudukan yang sangat mulia. Saya adalah asisten usaha untuk toko Anda, jadi saya tidak memberikan informasi agama dari diri saya sendiri agar tidak ada yang keliru. Untuk kehidupan dan ajaran mereka, silakan bertanya kepada ulama yang berkompeten dan membaca buku yang terpercaya.</string>
     <string name="hudhud_took_none">Tidak ada transaksi %2$s dengan %1$s di buku.</string>

@@ -1244,6 +1244,7 @@
     <string name="hudhud_kn_refuse_dose">I do not give any product\'s dose. Read its approved label; for crops ask the agriculture department, for people or animals a doctor, a vet or a pharmacist.</string>
     <string name="hudhud_kn_refuse_tax">I do not give tax rates: they change with the law and the budget. Please verify the current rate with the FBR (fbr.gov.pk) in Pakistan, or with your country\'s tax office or a tax adviser.</string>
     <string name="hudhud_kn_refuse_ruling">I do not give religious rulings. For Zakat, a loan or what is allowed, please ask a qualified Hanafi scholar.</string>
+    <string name="hudhud_kn_refuse_loan">I do not advise on loans or interest. I keep your book and read its figures. For a loan, please ask your bank or a trusted adviser; for whether it is allowed, a qualified Hanafi scholar.</string>
     <!-- BC-1281 (16 Dec 2026, D15-21): who a prophet (peace be upon them) was, asked by name: Hudhud gives no religious facts of his own. -->
     <string name="hudhud_about_prophet">The prophets (peace be upon them) are deeply honoured. I am your shop\'s business assistant, so I do not tell religious facts myself, so that nothing wrong is said. For their lives and teachings, please ask a qualified scholar and read trusted books.</string>
     <string name="hudhud_took_none">The book has no %2$s with %1$s.</string>

@@ -36,7 +36,7 @@ ur-Latn	OK	pichle mahine ki total sale		Period:SALES
 ur-Latn	OK	is saal ki sale kitni hai		Period:SALES
 ur-Latn	OK	aaj ki sale aur kal ki sale		Both
 ur-Latn	OK	sale		Figure:SALES_MONTH
-ur-Latn	OK	sale batao		Figure:SALES_TODAY
+ur-Latn	OK	sale batao		Both
 ur-Latn	OK	is mahine kitna kamaya		Figure:PROFIT_MONTH
 ur-Latn	OK	munafa kitna hua is mahine		Figure:PROFIT_MONTH
 ur-Latn	OK	pichle mahine ka faida		Period:PROFIT
