@@ -1441,6 +1441,8 @@
     <string name="na_backup_sub">আপনার খাতার একটি কপি নিরাপদ রাখুন</string>
     <string name="na_backup_failed_sub">স্বয়ংক্রিয় ব্যাকআপ সংরক্ষণ করা যায়নি — ব্যাকআপ খুলে আবার চেষ্টা করুন</string>
     <string name="na_backup_other_phone_sub">এই দোকানের ব্যাকআপ শেষবার অন্য ফোন সংরক্ষণ করেছে — ব্যাকআপ খুলে সিদ্ধান্ত নিন</string>
+    <string name="na_backup_shrank">অটোমেটিক ব্যাকআপ থেমে আছে</string>
+    <string name="na_backup_shrank_sub">এই খাতায় শেষ ব্যাকআপের চেয়ে অনেক কম এন্ট্রি আছে — ব্যাকআপ খুলে এখনই ব্যাকআপ নিন চাপুন</string>
     <string name="na_updated">রোশন খাতা %1$s-এ আপডেট হয়েছে</string>
     <string name="na_updated_sub">দেখুন নতুন কী আছে</string>
     <string name="home_section_tools">সরঞ্জাম</string>

@@ -1417,6 +1417,8 @@
     <string name="na_backup_sub">Simpan salinan buku Anda dengan aman</string>
     <string name="na_backup_failed_sub">Cadangan otomatis gagal disimpan — buka Cadangan untuk mencoba lagi</string>
     <string name="na_backup_other_phone_sub">Ponsel lain terakhir menyimpan cadangan toko ini — buka Cadangan untuk memutuskan</string>
+    <string name="na_backup_shrank">Cadangan otomatis dijeda</string>
+    <string name="na_backup_shrank_sub">Buku ini berisi jauh lebih sedikit catatan daripada cadangan terakhir — buka Cadangan dan ketuk Cadangkan sekarang</string>
     <string name="na_updated">Roshan Khata diperbarui ke %1$s</string>
     <string name="na_updated_sub">Lihat yang baru</string>
     <string name="home_section_tools">Alat</string>

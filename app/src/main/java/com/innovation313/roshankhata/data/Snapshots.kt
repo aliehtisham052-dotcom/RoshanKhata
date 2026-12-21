@@ -156,6 +156,9 @@ object Snapshots {
                 RestoreResult.Failed
             }
             if (result is RestoreResult.Ok) runCatching { KhataDatabase.get(app).openHelper.writableDatabase }
+            // The owner put a daily copy back (21 Dec 2026 review, M2, BC-1572): the automatic Drive backup compares
+            // against this book from now on. Not on the rebuild after corruption (rebuildMissingBook), which is held.
+            if (result is RestoreResult.Ok) runCatching { DriveBackup.ownerShrank(app, KhataDatabase.get(app).khataDao()) }
             synchronized(runState) { runState.value?.let { runState.value = it.copy(result = result) } }
         }
         return true

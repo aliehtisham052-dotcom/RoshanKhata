@@ -20,6 +20,7 @@ import com.innovation313.roshankhata.data.Scheme
 import com.innovation313.roshankhata.data.SupplierBill
 import com.innovation313.roshankhata.data.totals
 import com.innovation313.roshankhata.data.Digits
+import com.innovation313.roshankhata.data.DriveBackup
 import com.innovation313.roshankhata.data.Money
 import com.innovation313.roshankhata.data.quantity
 import com.innovation313.roshankhata.data.string
@@ -91,6 +92,9 @@ class RecycleBinActivity : BaseActivity() {
             BillPhoto.purgingOrphans(applicationContext, dao) {
                 dao.binSweep(cutoff, kindsDue)
             }
+            // Rows purged for good make the book smaller: the automatic Drive backup compares against it as it is
+            // now (21 Dec 2026 review, M2, BC-1572), never skipped without a word for the owner's own purge.
+            runCatching { DriveBackup.ownerShrank(applicationContext, dao) }
         }
     }
 
@@ -345,6 +349,7 @@ class RecycleBinActivity : BaseActivity() {
             val gone = BillPhoto.purgingOrphans(applicationContext, dao) {
                 dao.purgeFromBin(tableOf(item), item.id) || item !is BinItem.DeletedParty
             }
+            runCatching { DriveBackup.ownerShrank(applicationContext, dao) }
             withContext(Dispatchers.Main) {
                 if (!isFinishing && !isDestroyed) {
                     if (gone) {
@@ -419,6 +424,7 @@ class RecycleBinActivity : BaseActivity() {
             // The cashbook lines, cheques, bills, documents and schemes first (a bill takes the entries it owned),
             // then the entries, then the customers, with its BIN_EMPTIED row: one rule with the computer (KhataDao.emptyBin).
             val kept = BillPhoto.purgingOrphans(applicationContext, dao) { dao.emptyBin() }
+            runCatching { DriveBackup.ownerShrank(applicationContext, dao) }
             withContext(Dispatchers.Main) {
                 if (!isFinishing && !isDestroyed) {
                     if (kept == 0) {

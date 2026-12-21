@@ -527,6 +527,10 @@ object Backup {
                 NumberMark.mark = null
             }
         } else null
+        // The owner replaced the book (21 Dec 2026 review, M2, BC-1572): the automatic Drive backup compares against
+        // this book from now on, so a restore of a smaller copy no longer stops every nightly backup without a word.
+        // Bookkeeping only, after the commit: a slip here never makes the restore look failed.
+        runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { DriveBackup.ownerShrank(context, dao) } }
         val reattach: (suspend () -> Unit)? = if (before != null) {
             suspend { ImageReattach.after(context, dao, before) }
         } else null

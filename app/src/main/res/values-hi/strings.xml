@@ -1441,6 +1441,8 @@
     <string name="na_backup_sub">अपने खातों की कॉपी सुरक्षित रखें</string>
     <string name="na_backup_failed_sub">स्वचालित बैकअप सेव नहीं हो सका — बैकअप खोलकर फिर कोशिश करें</string>
     <string name="na_backup_other_phone_sub">इस दुकान का बैकअप पिछली बार दूसरे फ़ोन ने सेव किया — बैकअप खोलकर तय करें</string>
+    <string name="na_backup_shrank">ऑटोमैटिक बैकअप रुका हुआ है</string>
+    <string name="na_backup_shrank_sub">इस खाते में पिछले बैकअप से बहुत कम एंट्री हैं — बैकअप खोलकर अभी बैकअप लें दबाएँ</string>
     <string name="na_updated">रोशन खाता %1$s पर अपडेट हो गया</string>
     <string name="na_updated_sub">देखें क्या नया है</string>
     <string name="home_section_tools">औज़ार</string>

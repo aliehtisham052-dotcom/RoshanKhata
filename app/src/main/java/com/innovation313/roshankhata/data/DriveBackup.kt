@@ -65,7 +65,6 @@ object DriveBackup {
     private const val KEY_IMAGES_DIRTY = "drive_images_dirty"
     private const val KEY_IMAGES_SIG = "drive_images_signature"
     private const val KEY_LAST_COUNT = "drive_last_backup_entry_count"
-    private const val MIN_COUNT_GUARD = 10
 
     // ---------- Two phones, one backup file ----------
     //
@@ -354,13 +353,29 @@ object DriveBackup {
      * "Back up now" is never refused and resets the count ([rememberCount]).
      */
     private fun shrunkTooFar(context: Context, businessId: Long, count: Int): Boolean {
+        // The rebuilt-book hold has its own notice (BookRecovery); this one is said nowhere else.
         if (BookRecovery.holdsBackup(context)) return true
         val before = prefs(context).getInt(key(businessId, KEY_LAST_COUNT), 0)
-        return before >= MIN_COUNT_GUARD && count * 2 < before
+        if (!BackupShrink.tooFar(before, count)) return false
+        // 21 Dec 2026 review (M2, BC-1572): the skip used to be silent, so a week of nightly backups could be
+        // missed without a word. It leaves a bell row now (HomeAlerts), until a newer backup exists.
+        AlertNotes.backupShrank(context, businessId)
+        return true
     }
 
     fun rememberCount(context: Context, businessId: Long, count: Int) {
         prefs(context).edit().putInt(key(businessId, KEY_LAST_COUNT), count).apply()
+    }
+
+    /**
+     * The owner shrank the book himself (21 Dec 2026 review, M2, BC-1572): a restore he confirmed (a backup, a
+     * daily copy, a pairing), Empty bin, Delete forever or the bin's 30-day sweep. The automatic backup now
+     * compares against the book as it is, and an old "paused" row goes. Never called for the rebuild after
+     * corruption: that one is held by [BookRecovery.holdsBackup] until the owner reads its notice.
+     */
+    suspend fun ownerShrank(context: Context, dao: KhataDao, businessId: Long = Businesses.active(context).id) {
+        rememberCount(context, businessId, dao.totalEntryCount())
+        AlertNotes.clearShrank(context, businessId)
     }
 
     private fun driveFor(context: Context, accountName: String): Drive {

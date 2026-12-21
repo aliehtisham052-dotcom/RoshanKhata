@@ -1444,6 +1444,8 @@
     <string name="na_backup_sub">Keep a copy of your books safe</string>
     <string name="na_backup_failed_sub">The automatic backup could not be saved — open Backup to try again</string>
     <string name="na_backup_other_phone_sub">Another phone saved this shop’s backup last — open Backup to decide</string>
+    <string name="na_backup_shrank">Automatic backup paused</string>
+    <string name="na_backup_shrank_sub">This book has far fewer entries than the last backup — open Backup and tap Back up now</string>
     <string name="na_updated">Roshan Khata updated to %1$s</string>
     <string name="na_updated_sub">See what is new</string>
     <string name="home_section_tools">Tools</string>

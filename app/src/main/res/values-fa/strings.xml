@@ -1429,6 +1429,8 @@
     <string name="na_backup_sub">نسخه‌ای از دفترهای خود را ایمن نگه دارید</string>
     <string name="na_backup_failed_sub">پشتیبان‌گیری خودکار ذخیره نشد — پشتیبان را باز کنید و دوباره تلاش کنید</string>
     <string name="na_backup_other_phone_sub">آخرین پشتیبان این فروشگاه را گوشی دیگری ذخیره کرده — پشتیبان را باز کنید و تصمیم بگیرید</string>
+    <string name="na_backup_shrank">پشتیبان‌گیری خودکار متوقف است</string>
+    <string name="na_backup_shrank_sub">این دفتر خیلی کمتر از آخرین پشتیبان ثبت دارد — پشتیبان را باز کنید و «اکنون پشتیبان بگیر» را بزنید</string>
     <string name="na_updated">روشن خاتا به %1$s به‌روز شد</string>
     <string name="na_updated_sub">ببینید چه چیزی تازه است</string>
     <string name="home_section_tools">ابزارها</string>

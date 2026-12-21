@@ -1401,6 +1401,8 @@
     <string name="na_backup_sub">Apne khaton ki copy mehfooz rakhein</string>
     <string name="na_backup_failed_sub">Khudkar backup save na ho saka — Backup khol kar dobara koshish karein</string>
     <string name="na_backup_other_phone_sub">Is dukaan ka backup aakhri baar doosre phone ne save kiya — Backup khol kar faisla karein</string>
+    <string name="na_backup_shrank">Khudkar backup ruka hua hai</string>
+    <string name="na_backup_shrank_sub">Is khate mein pichle backup se bohat kam entries hain — Backup khol kar Abhi Backup Lein dabayein</string>
     <string name="na_updated">Roshan Khata %1$s par update ho gaya</string>
     <string name="na_updated_sub">Dekhein kya naya hai</string>
     <string name="home_section_tools">Auzaar</string>

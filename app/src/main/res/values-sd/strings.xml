@@ -1429,6 +1429,8 @@
     <string name="na_backup_sub">پنهنجي کاتن جي ڪاپي محفوظ رکو</string>
     <string name="na_backup_failed_sub">خودڪار بيڪ اپ محفوظ نه ٿي سگهيو — بيڪ اپ کولي ٻيهر ڪوشش ڪريو</string>
     <string name="na_backup_other_phone_sub">هن دڪان جو بيڪ اپ آخري ڀيرو ٻئي فون محفوظ ڪيو — بيڪ اپ کولي فيصلو ڪريو</string>
+    <string name="na_backup_shrank">پاڻمرادو بيڪ اپ رڪيل آهي</string>
+    <string name="na_backup_shrank_sub">هن کاتي ۾ پوئين بيڪ اپ کان گهڻيون گهٽ داخلائون آهن — بيڪ اپ کولي هاڻي بيڪ اپ وٺو دٻايو</string>
     <string name="na_updated">روشن کاتو %1$s تي اپڊيٽ ٿي ويو</string>
     <string name="na_updated_sub">ڏسو ڇا نئون آهي</string>
     <string name="home_section_tools">اوزار</string>

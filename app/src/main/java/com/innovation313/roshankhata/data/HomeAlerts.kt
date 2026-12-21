@@ -68,6 +68,10 @@ object HomeAlerts {
             context.getString(R.string.na_backup_other_phone_sub))
         else if (failedAt > last) out += Alert(Kind.BACKUP_FAILED, context.getString(R.string.notif_backup_failed_title),
             context.getString(R.string.na_backup_failed_sub), context.getString(R.string.na_tag_failed))
+        // Held because the book shrank to under half of the last upload (21 Dec 2026 review, M2, BC-1572): it used to
+        // be silent for days. Opens Backup, where "Back up now" sends this book and resets the comparison.
+        else if (BackupShrink.shows(AlertNotes.backupShrankAt(context), last)) out += Alert(Kind.BACKUP_FAILED,
+            context.getString(R.string.na_backup_shrank), context.getString(R.string.na_backup_shrank_sub))
         // "Never backed up" waits for a first customer (9 Oct): on a new, empty
         // book it lit the bell with a 1 before the owner had written anything.
         else if (last == 0L) { if (parties.isNotEmpty()) out += Alert(Kind.BACKUP, context.getString(R.string.na_backup_never),

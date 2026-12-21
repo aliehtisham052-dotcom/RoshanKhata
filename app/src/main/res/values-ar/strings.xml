@@ -1497,6 +1497,8 @@
     <string name="na_backup_sub">احتفظ بنسخة آمنة من دفاترك</string>
     <string name="na_backup_failed_sub">تعذّر حفظ النسخ الاحتياطي التلقائي — افتح النسخ الاحتياطي وحاول مجددًا</string>
     <string name="na_backup_other_phone_sub">هاتف آخر حفظ آخر نسخة احتياطية لهذا المتجر — افتح النسخ الاحتياطي لتقرر</string>
+    <string name="na_backup_shrank">النسخ الاحتياطي التلقائي متوقف</string>
+    <string name="na_backup_shrank_sub">في هذا الدفتر قيود أقل بكثير من آخر نسخة احتياطية — افتح النسخ الاحتياطي واضغط «نسخ احتياطي الآن»</string>
     <string name="na_updated">تم تحديث روشن كهاتا إلى %1$s</string>
     <string name="na_updated_sub">اطّلع على الجديد</string>
     <string name="home_section_tools">أدوات</string>

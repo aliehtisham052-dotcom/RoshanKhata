@@ -1401,6 +1401,8 @@
     <string name="na_backup_sub">اپنے کھاتوں کی نقل محفوظ رکھیں</string>
     <string name="na_backup_failed_sub">خودکار بیک اپ محفوظ نہ ہو سکا — بیک اپ کھول کر دوبارہ کوشش کریں</string>
     <string name="na_backup_other_phone_sub">اس دکان کا بیک اپ آخری بار دوسرے فون نے محفوظ کیا — بیک اپ کھول کر فیصلہ کریں</string>
+    <string name="na_backup_shrank">خودکار بیک اپ رکا ہوا ہے</string>
+    <string name="na_backup_shrank_sub">اس کھاتے میں پچھلے بیک اپ سے بہت کم اندراج ہیں — بیک اپ کھول کر ابھی بیک اپ لیں دبائیں</string>
     <string name="na_updated">روشن کھاتہ %1$s پر اپ ڈیٹ ہو گیا</string>
     <string name="na_updated_sub">دیکھیں کیا نیا ہے</string>
     <string name="home_section_tools">اوزار</string>

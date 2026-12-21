@@ -15,6 +15,7 @@ object AlertNotes {
     private const val KEY_FAILED_AT = "backup_failed_at"
     private const val KEY_OTHER_PHONE_AT = "backup_other_phone_at"
     private const val KEY_SEEN_VERSION = "seen_version"
+    private const val KEY_SHRANK_AT = "backup_shrank_at"
 
     private fun p(ctx: Context) = (ctx.applicationContext ?: ctx).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -32,10 +33,22 @@ object AlertNotes {
     fun otherPhoneAt(ctx: Context, businessId: Long = Businesses.active(ctx).id): Long =
         p(ctx).getLong(k(KEY_OTHER_PHONE_AT, businessId), 0L)
 
+    /**
+     * An automatic backup was held because the book holds under half the entries of the last upload (21 Dec 2026
+     * review, M2, BC-1572; DriveBackup.shrunkTooFar). The bell shows it until a newer backup exists
+     * (BackupShrink.shows); the owner's own restore or purge clears it ([clearShrank]).
+     */
+    fun backupShrank(ctx: Context, businessId: Long) =
+        p(ctx).edit().putLong(k(KEY_SHRANK_AT, businessId), System.currentTimeMillis()).apply()
+    fun backupShrankAt(ctx: Context, businessId: Long = Businesses.active(ctx).id): Long =
+        p(ctx).getLong(k(KEY_SHRANK_AT, businessId), 0L)
+    fun clearShrank(ctx: Context, businessId: Long) = p(ctx).edit().remove(k(KEY_SHRANK_AT, businessId)).apply()
+
     /** A deleted shop's notes go with it. */
     fun clear(ctx: Context, businessId: Long) {
         if (businessId == 1L) return
-        p(ctx).edit().remove(k(KEY_FAILED_AT, businessId)).remove(k(KEY_OTHER_PHONE_AT, businessId)).apply()
+        p(ctx).edit().remove(k(KEY_FAILED_AT, businessId)).remove(k(KEY_OTHER_PHONE_AT, businessId))
+            .remove(k(KEY_SHRANK_AT, businessId)).apply()
     }
 
     /**
