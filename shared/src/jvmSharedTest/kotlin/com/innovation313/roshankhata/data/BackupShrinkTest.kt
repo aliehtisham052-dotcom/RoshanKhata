@@ -39,7 +39,7 @@ class BackupShrinkTest {
 
     private fun text(path: String): String {
         assumeTrue("the phone's sources are not beside this module", app != null)
-        return File(app, path).readText()
+        return File(app, path).readText().replace("\r\n", "\n")
     }
 
     private fun body(s: String, start: String, end: String): String {

@@ -29,7 +29,7 @@ class EntryAuditInTransactionSourceTest {
     }
 
     @Test fun theAuditedWritesAreOneTransactionEach() {
-        val dao = File(root ?: return, "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/KhataDao.kt").readText()
+        val dao = File(root ?: return, "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/KhataDao.kt").readText().replace("\r\n", "\n")
         for ((fn, action) in listOf(
             "insertEntryWithItemsAudited" to "ENTRY_ADDED", "updateEntryWithItemsAudited" to "ENTRY_EDITED",
             "undoCashForSaleAudited" to "ENTRY_DELETED", "setLineAdviceAudited" to "ENTRY_EDITED")) {
@@ -43,12 +43,12 @@ class EntryAuditInTransactionSourceTest {
     }
 
     @Test fun thePhoneAndTheComputerUseThem() {
-        val party = File(root ?: return, "app/src/main/java/com/innovation313/roshankhata/PartyDetailActivity.kt").readText()
+        val party = File(root ?: return, "app/src/main/java/com/innovation313/roshankhata/PartyDetailActivity.kt").readText().replace("\r\n", "\n")
         assertTrue(party.contains("dao.insertEntryWithItemsAudited(entry, items, paidNow)"))
         assertTrue(party.contains("dao.updateEntryWithItemsAudited(updated, items)"))
         assertTrue(party.contains("dao.undoCashForSaleAudited(saleId, gotId, amount)"))
         assertTrue(party.contains("dao.deleteEntryAudited(id, amount)"))
-        val desk = File(root, "desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/Main.kt").readText()
+        val desk = File(root, "desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/Main.kt").readText().replace("\r\n", "\n")
         assertTrue(desk.contains("dao.insertEntryWithItemsAudited(entry, lines, d.paidNow)"))
         assertTrue(desk.contains("dao.updateEntryWithItemsAudited("))
     }

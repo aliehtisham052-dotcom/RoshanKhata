@@ -14,7 +14,7 @@ class RebuildSchemaCheckSourceTest {
     @Test fun theRebuildSkipsACopyThisBuildCannotOpen() {
         val root = generateSequence(File(".").absoluteFile) { it.parentFile }.firstOrNull { File(it, "app/src/main").isDirectory }
         assumeTrue("the app's sources are not beside this module", root != null)
-        val s = File(root, "app/src/main/java/com/innovation313/roshankhata/data/Snapshots.kt").readText()
+        val s = File(root, "app/src/main/java/com/innovation313/roshankhata/data/Snapshots.kt").readText().replace("\r\n", "\n")
         val at = s.indexOf("fun rebuildMissingBook(")
         val fn = s.substring(at, s.indexOf("\n    }\n", at))
         val check = fn.indexOf("if (!canOpen(userVersionOf(snap.file))) continue")

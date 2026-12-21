@@ -61,6 +61,8 @@ class BinnedPartyFiguresRuleTest {
         "netGoodsWithParty" to "own", "observeEntriesWithItems" to "own", "latestEntriesWithItems" to "own",
         "liveBalance" to "own", "balanceThrough" to "own", "agingMovesOf" to "own", "sealLineOf" to "own",
         "sealEntryOf" to "own", "binnedPartyBalance" to "own", "binnedPartyEntryCount" to "own",
+        // L1 (21 Dec 2026, BC-1577): one party's own old rows, binned ones too on purpose so a restore cannot bring the stale Cash back
+        "staleSupplierCashRows" to "own",
         // the book's housekeeping: numbering, backup, sync, seals, photos, a payment reference already used, change signals
         "totalEntryCount" to "book", "lastEntryActivity" to "book", "allEntriesForBackup" to "book",
         "entriesPageForBackup" to "book", "backupStreamedRows" to "book", "highestEntryNumber" to "book",
