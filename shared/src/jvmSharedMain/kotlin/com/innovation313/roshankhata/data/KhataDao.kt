@@ -2439,6 +2439,42 @@ interface KhataDao {
     suspend fun khataCashBetween(given: Boolean, from: Long, to: Long): Double
 
     /**
+     * A supplier's "I got" rows that still carry Cash from the form's old default (before 8 Nov 2026, the C2 cause):
+     * goods or an opening, not MONEY, and not the paired cash of a cash sale (that one is real cash). Read for
+     * [changePartyType].
+     */
+    @Query("SELECT * FROM transactions WHERE partyId = :partyId AND isGiven = 0 AND paymentMethod = 'cash' " +
+        "AND entryKind != 'MONEY' AND pairedEntryId IS NULL ORDER BY id")
+    suspend fun staleSupplierCashRows(partyId: Long): List<LedgerEntry>
+
+    @Query("UPDATE transactions SET paymentMethod = NULL WHERE id = :id")
+    suspend fun clearEntryMethod(id: Long)
+
+    /**
+     * A party made a customer or a supplier (21 Dec 2026 review, L1, BC-1577), with its PARTY_TYPE_CHANGED row, in one
+     * transaction. The drawer ([khataCashBetween]) counts an "I got" as cash for a customer, or for a supplier only when
+     * it is MONEY; a supplier's old goods "I got" rows stored as Cash by the old default would, once he is a customer,
+     * have counted as cash in on days already closed. So when a supplier becomes a customer, those rows
+     * ([staleSupplierCashRows]) lose the method, each with an ENTRY_EDITED row (its amount). Binned rows too, so a
+     * restore from the bin cannot bring the stale Cash back. Nothing else of the money changes. Returns how many rows
+     * were cleared, or null when the party is gone or already of that type (nothing written).
+     */
+    @Transaction
+    suspend fun changePartyType(partyId: Long, toCustomer: Boolean, user: String? = Access.userName): Int? {
+        val party = getParty(partyId) ?: return null
+        if (party.isCustomer == toCustomer) return null
+        updateParty(party.copy(isCustomer = toCustomer))
+        log(AuditAction.PARTY_TYPE_CHANGED, user, "parties", partyId, if (toCustomer) "customer" else "supplier")
+        if (!toCustomer) return 0
+        val stale = staleSupplierCashRows(partyId)
+        for (e in stale) {
+            clearEntryMethod(e.id)
+            log(AuditAction.ENTRY_EDITED, user, "transactions", e.id, auditAmount(e.amount))
+        }
+        return stale.size
+    }
+
+    /**
      * Cash that left the drawer with no cashbook or khata row of its own (3 Nov 2026 audit, M03): supplier bills
      * paid in cash on the spot (a cash bill writes no khata entry) and staff advances and salary. Left out, every
      * day the shop paid from the drawer read as a shortage at Close the day. By when each was written. A binned supplier's

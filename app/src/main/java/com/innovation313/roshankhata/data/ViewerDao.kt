@@ -156,6 +156,8 @@ class ViewerDao(private val real: KhataDao) : KhataDao by real {
     override suspend fun saveDayCloseRow(close: DayClose): Unit = refused()
     override suspend fun saveDayClose(close: DayClose, user: String?): Unit = refused()
     override suspend fun correctDayClose(id: Long, counted: Double, note: String?, user: String?): Boolean = refused()
+    override suspend fun clearEntryMethod(id: Long): Unit = refused()
+    override suspend fun changePartyType(partyId: Long, toCustomer: Boolean, user: String?): Int? = refused()
     override suspend fun wipeDayCloses(): Unit = refused()
     override suspend fun restoreDayCloses(items: List<DayClose>): Unit = refused()
     override suspend fun setLineAdvice(id: Long, crop: String?, pest: String?, dose: String?): Unit = refused()

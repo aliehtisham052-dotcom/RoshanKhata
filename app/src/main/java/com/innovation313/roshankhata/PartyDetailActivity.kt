@@ -3835,6 +3835,10 @@ class PartyDetailActivity : BaseActivity() {
      * what kind of relationship the shop has with this person. That is worth
      * saying on the dialog, because "supplier" next to a balance could easily
      * be read as an offer to move the debt somewhere.
+     *
+     * One exception, so that no figure moves (21 Dec 2026 review, L1): a supplier made a customer loses the Cash
+     * method that his old goods "I got" rows carried from the form's pre-8-Nov default (KhataDao.changePartyType);
+     * otherwise the drawer would count them as cash in on days already closed.
      */
     private fun showPartyTypeDialog() {
         lifecycleScope.launch {
@@ -3858,9 +3862,10 @@ class PartyDetailActivity : BaseActivity() {
                     // AppScope: a deliberate correction the owner made, not a
                     // repeatable command — see AppScope's own comment.
                     AppScope.launch {
-                        dao.updateParty(party.copy(isCustomer = nowCustomer))
-                        dao.log(com.innovation313.roshankhata.data.AuditAction.PARTY_TYPE_CHANGED, com.innovation313.roshankhata.data.Access.userName, "parties", party.id,
-                            if (nowCustomer) "customer" else "supplier")
+                        // One transaction with its row in Who did what; a supplier made a customer also loses the Cash his
+                        // old goods "I got" rows carried from the form's old default, so closed days' cash-in does not
+                        // rise (21 Dec 2026 review, L1, BC-1577).
+                        dao.changePartyType(party.id, nowCustomer)
                         withContext(Dispatchers.Main) {
                             partyIsCustomerAccount = nowCustomer
                             if (!isFinishing && !isDestroyed) {
