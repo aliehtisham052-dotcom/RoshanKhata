@@ -276,7 +276,9 @@ def store():
 
 
 def young():
-    """A book no second device has joined holds little (8 Nov 2026 review, C1); a second device lifts the limit."""
+    """A book no second device has joined holds little (8 Nov 2026 review, C1). Since 21 Dec 2026 (review M1) a second
+    hello alone no longer lifts the limit: the book grows when a device acknowledges another device's parcel, or when two
+    devices have each had a parcel taken in; and a young book of two devices that holds nothing takes one parcel."""
     token = secrets.token_hex(32)
     a, b = (secrets.token_hex(8) for _ in range(2))
     p = "/v1/b/" + secrets.token_hex(16) + "/"
@@ -294,9 +296,46 @@ def young():
     s, o = call("POST", p + "hello", token, b)
     check("young: a second device joins", s == 200, (s, o))
     s, o = call("POST", p + "send", token, a, os.urandom(60000))
-    check("young: and the book then has its full budget", s == 200 and isinstance(o.get("seq"), int), (s, o))
+    check("young: a second hello alone does not lift the limit (M1)", s == 507 and o.get("why") == "book-full", (s, o))
     s, o = call("GET", p + "take?after=0", token, b)
-    check("young: the second device reads what the young book held", s == 200 and len(o.get("parcels", [])) == went + 1, (s, len(o.get("parcels", []))))
+    check("young: the second device reads what the young book held", s == 200 and len(o.get("parcels", [])) == went, (s, len(o.get("parcels", []))))
+    last = o["parcels"][-1]["seq"] if o.get("parcels") else 0
+    s, o = call("POST", p + "round", token, b, {"after": last, "upTo": last})
+    check("young: it acknowledges them", s == 200, (s, o))
+    sent = 0
+    for _ in range(6):
+        s, o = call("POST", p + "send", token, a, os.urandom(60000))
+        if s != 200:
+            break
+        sent += 1
+    check("young: a device that acknowledged another's parcel grows the book: past 256 KiB now", sent == 6, (sent, s, o))
+    call("POST", p + "leave", token, a)
+    call("POST", p + "leave", token, b)
+
+    # Two devices that each had a parcel taken in grow a book too, the second one's parcel included.
+    token = secrets.token_hex(32)
+    p = "/v1/b/" + secrets.token_hex(16) + "/"
+    call("POST", p + "hello", token, a)
+    call("POST", p + "hello", token, b)
+    s, o = call("POST", p + "send", token, a, os.urandom(200000))
+    check("young: a book of two devices that holds nothing takes one parcel", s == 200, (s, o))
+    s, o = call("POST", p + "send", token, a, os.urandom(100000))
+    check("young: but not a second one past 256 KiB from the same device", s == 507 and o.get("why") == "book-full", (s, o))
+    s, o = call("POST", p + "round", token, b, {"after": 0, "parcel": base64.b64encode(os.urandom(100000)).decode()})
+    check("young: the other device's parcel grows the book and is taken in", s == 200 and isinstance(o.get("seq"), int), (s, o.get("why")))
+    s, o = call("POST", p + "send", token, a, os.urandom(100000))
+    check("young: and the first device's parcels go again", s == 200, (s, o))
+    call("POST", p + "leave", token, a)
+    call("POST", p + "leave", token, b)
+
+    # Two devices whose first pages are both over 256 KiB are never stuck refusing each other.
+    token = secrets.token_hex(32)
+    p = "/v1/b/" + secrets.token_hex(16) + "/"
+    call("POST", p + "hello", token, a)
+    call("POST", p + "hello", token, b)
+    s1, o1 = call("POST", p + "round", token, a, {"after": 0, "parcel": base64.b64encode(os.urandom(600000)).decode()})
+    s2, o2 = call("POST", p + "round", token, b, {"after": 0, "parcel": base64.b64encode(os.urandom(600000)).decode()})
+    check("young: two big first pages both go", s1 == 200 and s2 == 200 and len(o2.get("parcels", [])) == 1, (s1, o1.get("why"), s2, o2.get("why")))
     call("POST", p + "leave", token, a)
     call("POST", p + "leave", token, b)
 
@@ -318,6 +357,9 @@ def sweep():
     check("sweep: a second book is made beside it and a second device joins it", s == 200, (s, o))
     s, o = call("POST", joined_p + "send", tj, b, b"a joined book's parcel")
     check("sweep: the joined book takes a parcel", s == 200, (s, o))
+    # A hello alone no longer makes it grown (M1): the second device's own parcel does.
+    s, o = call("POST", joined_p + "send", tj, c, b"the second device's parcel")
+    check("sweep: and the second device's parcel, which grows it", s == 200, (s, o))
     s, o = call("GET", young_p + "take?after=0", ty, a)
     # Only said when it is true: the calls above may have been slower than YOUNG_DAYS on a busy runner.
     if time.time() - started < 6:

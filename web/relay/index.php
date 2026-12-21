@@ -65,6 +65,12 @@ define('MAX_STORE_BYTES', limit('MAX_STORE_BYTES', 1073741824)); // all books' f
 // YOUNG_BOOK_BYTES, is swept YOUNG_DAYS after it was made, and is refused parcels - as a NEW book is refused -
 // once the store holds half of MAX_STORE_BYTES (the answers stay 'full' and 'book-full': every client knows them).
 define('YOUNG_BOOK_BYTES', limit('YOUNG_BOOK_BYTES', 262144));
+// 21 Dec 2026 review (M1): a second hello was all it took to lift those limits (a made-up device id would do). A book
+// made since then is young until it GREW: two different devices each had a parcel taken in, or a device acknowledged a
+// parcel another device sent (meta 'grown' '0', then '1'; young_book). A book made before keeps the old rule (no
+// 'grown' row): a shop's book already syncing is never swept or cut down by this change. A young book of two devices
+// that holds nothing takes one parcel of any allowed size, so two devices whose first pages are both bigger than
+// YOUNG_BOOK_BYTES are never stuck refusing each other. The same rule is in cloud/worker and supabase/functions/daakiya.
 // A fraction of a day only on a test instance (scripts/test_relay.py --sweep sets 0.0001, about 9 s), as the
 // Worker and Supabase read theirs; every deployed relay leaves it unset and keeps 3 days.
 define('YOUNG_DAYS', limit_days('YOUNG_DAYS', 3));
@@ -259,6 +265,21 @@ function kept_grew($file, $len) {
     fclose($h);
 }
 
+/**
+ * Whether a book is still young (C1; M1 of 21 Dec 2026): fewer than two devices, or, for a book made since M1, not
+ * grown yet ('grown' = '0'). A book made before M1 has no such row and keeps the old rule.
+ */
+function young_book($db) {
+    if ((int)one($db, 'SELECT COUNT(*) FROM devices') < 2) return true;
+    return meta($db, 'grown') === '0';
+}
+
+/** M1: a book grows once a device acknowledges a parcel that another device sent (read before the taken ones go). */
+function grow_on_ack($db, $device, $upTo) {
+    if (meta($db, 'grown') !== '0') return;
+    if (one($db, 'SELECT 1 FROM parcels WHERE seq <= ? AND sender != ? LIMIT 1', [$upTo, $device]) !== false) set_meta($db, 'grown', '1');
+}
+
 /** One parcel in: its number, or a refusal [code, why]. */
 function put_parcel($db, $store, $device, $now, $body) {
     if ($body === '' || $body === false) return [400, 'empty'];
@@ -267,7 +288,11 @@ function put_parcel($db, $store, $device, $now, $body) {
     $free = @disk_free_space($store);
     if ($free !== false && $free < MIN_FREE) return [507, 'full'];
     if (store_bytes($store) + $len > MAX_STORE_BYTES) return [507, 'full'];
-    $young = (int)one($db, 'SELECT COUNT(*) FROM devices') < 2;
+    $two = (int)one($db, 'SELECT COUNT(*) FROM devices') >= 2;
+    // M1: a second device's parcel while another device's is held makes the book grown, this parcel included.
+    $grows = $two && meta($db, 'grown') === '0'
+        && one($db, 'SELECT 1 FROM parcels WHERE sender != ? LIMIT 1', [$device]) !== false;
+    $young = !$grows && young_book($db);
     if ($young && store_bytes($store) + $len > intdiv(MAX_STORE_BYTES, 2)) return [507, 'full'];
     $key = 'count:' . gmdate('Y-m-d', intdiv($now, 1000));
     // "<parcels>/<bytes>" for the day (a value from before 23 Oct holds the parcels alone).
@@ -277,7 +302,10 @@ function put_parcel($db, $store, $device, $now, $body) {
     if ($count >= DAY_LIMIT) return [429, 'day-limit'];
     if ($dayBytes + $len > DAY_BYTES) return [429, 'day-bytes'];
     $stored = (int)one($db, 'SELECT COALESCE(SUM(length(body)), 0) FROM parcels');
-    if ($stored + $len > ($young ? YOUNG_BOOK_BYTES : BOOK_BYTES)) return [507, 'book-full'];
+    // A young book never holds more than a grown one; a young book of two devices that holds nothing takes one parcel (M1).
+    $empty = (int)one($db, 'SELECT COUNT(*) FROM parcels') === 0;
+    $cap = $young && !($two && $empty) ? min(YOUNG_BOOK_BYTES, BOOK_BYTES) : BOOK_BYTES;
+    if ($stored + $len > $cap) return [507, 'book-full'];
     $db->prepare("DELETE FROM meta WHERE k LIKE 'count:%' AND k != ?")->execute([$key]);
     set_meta($db, $key, ($count + 1) . '/' . ($dayBytes + $len));
     $s = $db->prepare('INSERT INTO parcels (sender, at, body) VALUES (?, ?, ?)');
@@ -285,9 +313,11 @@ function put_parcel($db, $store, $device, $now, $body) {
     $s->bindValue(2, $now, PDO::PARAM_INT);
     $s->bindValue(3, $body, PDO::PARAM_LOB);
     $s->execute();
+    $seq = (int)$db->lastInsertId();
+    if ($grows) set_meta($db, 'grown', '1');
     store_grew($store, $len);
     touch_seen($db, $device, $now, true);
-    return (int)$db->lastInsertId();
+    return $seq;
 }
 
 /** The others' parcels after $after (read inside the transaction), as the answer's fields. */
@@ -331,13 +361,13 @@ function sweep_idle($store, $now, $force = false) {
             @unlink($f); @unlink($f . '-wal'); @unlink($f . '-shm');
             continue;
         }
-        // A book no second device ever joined, YOUNG_DAYS after it was made, goes with what it holds (C1).
+        // A book no second device ever joined (or, since M1, that never grew), YOUNG_DAYS after it was made, goes with what it holds (C1).
         try {
             $book = basename($f, '.sqlite');
             $bdb = preg_match('/^[0-9a-f]{32}$/', $book) ? open_book($store, $book, false) : null;
             if ($bdb !== null) {
                 $born = (int)(meta($bdb, 'created') ?? 0);
-                $few = (int)one($bdb, 'SELECT COUNT(*) FROM devices') < 2;
+                $few = young_book($bdb);
                 $bdb = null;
                 if ($few && $born > 0 && $now - $born > YOUNG_DAYS * 86400000) { @unlink($f); @unlink($f . '-wal'); @unlink($f . '-shm'); }
             }
@@ -783,6 +813,8 @@ try {
         if ($action !== 'hello') { $db->exec('ROLLBACK'); refuse(403, 'say-hello-first'); }
         set_meta($db, 'pass', $pass);
         set_meta($db, 'created', $now);
+        // Young until it grows (M1, 21 Dec 2026): a second hello alone no longer lifts its limits.
+        set_meta($db, 'grown', '0');
     } elseif (!hash_equals($known, $pass)) {
         $db->exec('ROLLBACK');
         refuse(403, 'wrong-pass');
@@ -823,6 +855,7 @@ try {
             $o = json_decode(file_get_contents('php://input', false, null, 0, 4096), true);
             $upTo = is_array($o) && isset($o['upTo']) && is_numeric($o['upTo']) ? (int)$o['upTo'] : -1;
             if ($upTo < 0) { $db->exec('ROLLBACK'); refuse(400, 'bad-ack'); }
+            grow_on_ack($db, $device, $upTo);
             $db->prepare('UPDATE devices SET acked = MAX(acked, ?) WHERE device = ?')->execute([$upTo, $device]);
             touch_seen($db, $device, $now, false);
             prune_taken($db);
@@ -838,6 +871,7 @@ try {
             $after = isset($o['after']) && is_numeric($o['after']) ? max(0, (int)$o['after']) : 0;
             if (isset($o['upTo']) && $o['upTo'] !== null) {
                 if (!is_numeric($o['upTo']) || (int)$o['upTo'] < 0) { $db->exec('ROLLBACK'); refuse(400, 'bad-ack'); }
+                grow_on_ack($db, $device, (int)$o['upTo']);
                 $db->prepare('UPDATE devices SET acked = MAX(acked, ?) WHERE device = ?')->execute([(int)$o['upTo'], $device]);
                 prune_taken($db);
             }
