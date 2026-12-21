@@ -2,9 +2,6 @@ package com.innovation313.roshankhata.desktop
 
 import com.innovation313.roshankhata.data.promiseDay
 import com.innovation313.roshankhata.data.PartyWhen
-import com.innovation313.roshankhata.data.audit
-import com.innovation313.roshankhata.data.auditAmount
-import com.innovation313.roshankhata.data.AuditAction as AuditActs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -1868,10 +1865,8 @@ private fun Book(
                 // sale's own transaction (3 Nov 2026 audit, M10: two steps left a sale without its payment if cut).
                 val entry = d.entry.copy(billPhotoPath = photoPathOf(d), createdBy = d.entry.createdBy ?: com.innovation313.roshankhata.data.Access.userName)
                 val lines = d.items.map { linked(dao, it) ?: it }
-                val (id, gotId) = if (d.paidNow && d.entry.isGiven && d.entry.rateType == com.innovation313.roshankhata.data.RateType.CASH)
-                    dao.insertEntryWithItemsPaidNow(entry, lines)
-                else dao.insertEntryWithItems(entry, lines) to null
-                dao.audit(AuditActs.ENTRY_ADDED, "transactions", id, auditAmount(d.entry.amount))
+                // Its ENTRY_ADDED row in the same transaction (21 Dec 2026 review, L3, BC-1576).
+                val (id, gotId) = dao.insertEntryWithItemsAudited(entry, lines, d.paidNow)
                 keepSignature(id, d)
                 val after = if (gotId != null) before else before + if (d.entry.isGiven) d.entry.amount else -d.entry.amount
                 keepPromise(d.entry.partyId, d, after)
@@ -1996,9 +1991,9 @@ private fun Book(
                             val follow = withContext(Dispatchers.IO) {
                                 // The phone's edit: the entry and its whole list of goods, all or nothing (every line is on the
                                 // form since Marhala 4, part 6).
-                                dao.updateEntryWithItems(d.entry.copy(billPhotoPath = photoPathOf(d)), d.items.map { linked(dao, it) ?: it })
+                                // The edit and its row in Who did what are one transaction (21 Dec 2026 review, L3, BC-1576).
+                                dao.updateEntryWithItemsAudited(d.entry.copy(billPhotoPath = photoPathOf(d)), d.items.map { linked(dao, it) ?: it })
                                 keepSignature(e.id, d)
-                                dao.audit(AuditActs.ENTRY_EDITED, "transactions", d.entry.id, auditAmount(d.entry.amount))
                                 val sign = { x: LedgerEntry -> if (x.isGiven) x.amount else -x.amount }
                                 if (d.dueTouched) keepPromise(e.partyId, d, (forParty?.balance ?: 0.0) - sign(e) + sign(d.entry))
                                 // Half of a cash sale whose amount changed: its other half is asked about (3 Nov 2026 audit, M13).
@@ -2087,7 +2082,8 @@ private fun Book(
                     if (pair != null) {
                         halves = e to pair
                     } else {
-                        withContext(Dispatchers.IO) { dao.softDeleteEntry(e.id); dao.audit(AuditActs.ENTRY_DELETED, "transactions", e.id, auditAmount(e.amount)) }
+                        // The bin and its row in Who did what in one transaction (21 Dec 2026 review, L3, BC-1576).
+                        withContext(Dispatchers.IO) { dao.deleteEntryAudited(e.id, e.amount) }
                         reload++
                     }
                 }

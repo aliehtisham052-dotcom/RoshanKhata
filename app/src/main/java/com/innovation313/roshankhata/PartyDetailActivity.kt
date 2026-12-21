@@ -1,11 +1,8 @@
 package com.innovation313.roshankhata
 
 import com.innovation313.roshankhata.data.promiseDay
-import com.innovation313.roshankhata.data.audit
 import com.innovation313.roshankhata.data.record
 import com.innovation313.roshankhata.data.state
-import com.innovation313.roshankhata.data.auditAmount
-import com.innovation313.roshankhata.data.AuditAction as AuditActs
 
 import com.innovation313.roshankhata.data.choices
 
@@ -2294,7 +2291,8 @@ class PartyDetailActivity : BaseActivity() {
                     // MONEY or NORMAL as the form says; the DAO keeps a stored opening balance (updateEntryWithItems).
                     entryKind = kind
                 )
-                val written = AppScope.launch { dao.updateEntryWithItems(updated, items); dao.audit(AuditActs.ENTRY_EDITED, "transactions", updated.id, auditAmount(updated.amount)) }
+                // The edit and its row in Who did what are one transaction (21 Dec 2026 review, L3, BC-1576).
+                val written = AppScope.launch { dao.updateEntryWithItemsAudited(updated, items) }
                 // Half of a cash sale whose amount changed: ask about the other half (3 Nov 2026 audit, M13).
                 if (editing.entry.pairedEntryId != null && Money.isNotZero(amount - editing.entry.amount)) {
                     askPairFollows(editing.entry, amount, written)
@@ -3517,10 +3515,9 @@ class PartyDetailActivity : BaseActivity() {
             // Ticked on the form: the money came with the goods. The sale and its paired cash "I got" are one
             // transaction (3 Nov 2026 audit, M10): written in two, a kill between them left a credit sale with
             // no payment, and a retry after a failed second step wrote the sale twice.
-            val (id, gotId) = if (paidNow && entry.isGiven && entry.rateType == RateType.CASH)
-                dao.insertEntryWithItemsPaidNow(entry, items)
-            else dao.insertEntryWithItems(entry, items) to null
-            dao.audit(AuditActs.ENTRY_ADDED, "transactions", id, auditAmount(entry.amount))
+            // Its ENTRY_ADDED row in the same transaction (21 Dec 2026 review, L3, BC-1576): a kill between two calls left
+            // the entry with no row in Who did what.
+            val (id, gotId) = dao.insertEntryWithItemsAudited(entry, items, paidNow)
             if (signature != null) withContext(Dispatchers.IO) {
                 runCatching { com.innovation313.roshankhata.data.EntrySignature.save(appContext, id, signature) }
             }
@@ -3727,8 +3724,8 @@ class PartyDetailActivity : BaseActivity() {
         if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { undoNewEntry(id, amount, promiseBefore) }) return
         markNewEntry(null)
         AppScope.launch {
-            dao.softDeleteEntry(id)
-            dao.audit(AuditActs.ENTRY_DELETED, "transactions", id, auditAmount(amount))
+            // The bin and its row in Who did what in one transaction (21 Dec 2026 review, L3, BC-1576).
+            dao.deleteEntryAudited(id, amount)
             // Through the promise history (3 Nov 2026 audit, M29): the undone day stayed in it and the day put back
             // was later counted as replaced, never kept or broken.
             if (harvestPromise != promiseBefore) dao.promiseDay(partyId, promiseBefore)
@@ -3758,8 +3755,8 @@ class PartyDetailActivity : BaseActivity() {
             onUndo = {
                 if (com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { offerUndoCash(saleId, gotId, amount) }) {
                     AppScope.launch {
-                        dao.undoCashForSale(saleId, gotId)
-                        dao.audit(AuditActs.ENTRY_DELETED, "transactions", gotId, auditAmount(amount))
+                        // One transaction with its ENTRY_DELETED row (21 Dec 2026 review, L3, BC-1576).
+                        dao.undoCashForSaleAudited(saleId, gotId, amount)
                     }
                 }
             }

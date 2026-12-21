@@ -271,7 +271,8 @@ fun EntryReceiptCard(
         AdviceDialog(item, onDismiss = { advising = null }) { crop, pest, dose ->
             advising = null
             scope.launch {
-                withContext(Dispatchers.IO) { dao.setLineAdvice(item.id, crop, pest, dose); runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.ENTRY_EDITED, com.innovation313.roshankhata.data.Access.userName, "transactions", e?.id, "advice") } }
+                // One transaction with its row in Who did what (21 Dec 2026 review, L3, BC-1576).
+                withContext(Dispatchers.IO) { dao.setLineAdviceAudited(item.id, e?.id, crop, pest, dose) }
                 version++
                 onChanged()
             }

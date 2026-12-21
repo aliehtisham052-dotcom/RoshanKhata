@@ -2468,6 +2468,13 @@ interface KhataDao {
     @Query("UPDATE entry_items SET crop = :crop, pest = :pest, dose = :dose WHERE id = :id")
     suspend fun setLineAdvice(id: Long, crop: String?, pest: String?, dose: String?)
 
+    /** A goods line's advice with its entry's ENTRY_EDITED row, in one transaction (21 Dec 2026 review, L3, BC-1576). */
+    @Transaction
+    suspend fun setLineAdviceAudited(id: Long, entryId: Long?, crop: String?, pest: String?, dose: String?, user: String? = Access.userName) {
+        setLineAdvice(id, crop, pest, dose)
+        log(AuditAction.ENTRY_EDITED, user, "transactions", entryId, "advice")
+    }
+
     /**
      * Every live batch in the shop, of every product, as its bill wrote it: what came, not what is left
      * (Marhala 3, 25 Oct 2026). What is left of each is the one rule's ([Fefo.register], [Fefo.allLots]):
@@ -3808,6 +3815,41 @@ interface KhataDao {
     suspend fun insertEntryWithItemsPaidNow(entry: LedgerEntry, items: List<EntryItem>): Pair<Long, Long?> {
         val saleId = insertEntryWithItems(entry, items)
         return saleId to recordCashForSale(saleId)
+    }
+
+    /**
+     * A khata entry written from a form (21 Dec 2026 review, L3, BC-1576): the entry, its goods lines, the paired cash
+     * "I got" when [paidNow] (a cash-rate sale only), and its ENTRY_ADDED row in ONE transaction, as [clearCheque] and
+     * [recordPlanPayment] do. Written as a second call, an app killed between them left the entry with no row in Who
+     * did what. Returns the entry's id and the "I got"'s (null when none).
+     */
+    @Transaction
+    suspend fun insertEntryWithItemsAudited(entry: LedgerEntry, items: List<EntryItem>, paidNow: Boolean,
+                                            user: String? = Access.userName): Pair<Long, Long?> {
+        val (id, gotId) = if (paidNow && entry.isGiven && entry.rateType == RateType.CASH) insertEntryWithItemsPaidNow(entry, items)
+            else insertEntryWithItems(entry, items) to null
+        log(AuditAction.ENTRY_ADDED, user, "transactions", id, auditAmount(entry.amount))
+        return id to gotId
+    }
+
+    /**
+     * An edited entry and its lines with its ENTRY_EDITED row in ONE transaction (21 Dec 2026 review, L3, BC-1576).
+     * A binned entry is not brought back ([updateEntryWithItems]) and gets no row either: false.
+     */
+    @Transaction
+    suspend fun updateEntryWithItemsAudited(entry: LedgerEntry, items: List<EntryItem>, user: String? = Access.userName): Boolean {
+        val stored = getEntry(entry.id)
+        if (stored != null && stored.isDeleted && !entry.isDeleted) return false
+        updateEntryWithItems(entry, items)
+        log(AuditAction.ENTRY_EDITED, user, "transactions", entry.id, auditAmount(entry.amount))
+        return true
+    }
+
+    /** [undoCashForSale] with its ENTRY_DELETED row for the "I got" in the same transaction (21 Dec 2026 review, L3, BC-1576). */
+    @Transaction
+    suspend fun undoCashForSaleAudited(saleId: Long, gotId: Long, amount: Double, user: String? = Access.userName) {
+        undoCashForSale(saleId, gotId)
+        log(AuditAction.ENTRY_DELETED, user, "transactions", gotId, auditAmount(amount))
     }
 
     /** One party's entries with their lines, newest first — the khata screen. */

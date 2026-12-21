@@ -1,8 +1,5 @@
 package com.innovation313.roshankhata
 
-import com.innovation313.roshankhata.data.audit
-import com.innovation313.roshankhata.data.auditAmount
-import com.innovation313.roshankhata.data.AuditAction as AuditActs
 
 import com.innovation313.roshankhata.data.choices
 
@@ -248,8 +245,8 @@ class EntryDetailActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form) { commit ->
                     val crop = typed(etCrop); val pest = typed(etPest); val dose = typed(etDose)
                     commit(com.innovation313.roshankhata.ui.FormGuard.Pending({
-                        dao.setLineAdvice(item.id, crop, pest, dose)
-                        dao.audit(AuditActs.ENTRY_EDITED, "transactions", item.entryId, "advice")
+                        // One transaction with its row in Who did what (21 Dec 2026 review, L3, BC-1576).
+                        dao.setLineAdviceAudited(item.id, item.entryId, crop, pest, dose)
                     }) {
                         if (!isFinishing && !isDestroyed) load()
                     })
@@ -736,8 +733,8 @@ class EntryDetailActivity : BaseActivity() {
                     var savedItems: List<EntryItem> = newItems
                     var pair: com.innovation313.roshankhata.data.LedgerEntry? = null
                     commit(com.innovation313.roshankhata.ui.FormGuard.Pending({
-                        dao.updateEntryWithItems(updated, newItems)
-                        dao.audit(AuditActs.ENTRY_EDITED, "transactions", updated.id, auditAmount(updated.amount))
+                        // The edit and its row in Who did what are one transaction (21 Dec 2026 review, L3, BC-1576).
+                        dao.updateEntryWithItemsAudited(updated, newItems)
                         if (sigChanged) runCatching {
                             if (sig != null) com.innovation313.roshankhata.data.EntrySignature.save(applicationContext, updated.id, sig)
                             else com.innovation313.roshankhata.data.EntrySignature.delete(applicationContext, updated.id)
