@@ -91,7 +91,7 @@ fun KhataDatabase.Companion.get(context: Context): KhataDatabase {
                 // screen's lazy dao could still write there. Its helper already refuses every use (BookRecovery.MovedAside);
                 // the close lets the SQLite handles on the kept file go. Off the main thread and after this callback has
                 // returned, never inside SQLite's error callback itself.
-                val old = built.get()
+                val old = built.getAndSet(null)
                 if (old != null) AppScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { old.close() } }
             }))
             // Real migrations, not a destructive rebuild.
