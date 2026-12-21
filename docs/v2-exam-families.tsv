@@ -1,0 +1,67 @@
+# The 40 situation cards of the owner exam (docs: "Imtihan ke 40 cards") and the meaning each one stands for (21 Dec 2026). Metadata only: no sentence is in this file.
+# code = card code, plus a letter where one card covers several meanings (F16a, F16b). meaning = a label of docs/hudhud-label-map.tsv.
+# side = the money side the card implies (OUT: money leaves the shop, IN: money comes in, - = not a money-entry card).
+# act = the DEFAULT kind of turn (spec section 2b) for that card; a case file may change it by hand. Used by scripts/experiments/v2_exam/make_exam_from_lines.py.
+code	meaning	risk	side	act	note
+F01a	salaam	LOW	-	SOCIAL	a salaam
+F01b	hello	LOW	-	SOCIAL	b hello
+F02	who_are_you	LOW	-	ASK_FIGURE	asking who the assistant is
+F03a	how_are_you	LOW	-	SOCIAL	a how are you
+F03b	can_talk	LOW	-	ASK_CAN	b can it talk or understand
+F04a	abilities	LOW	-	ASK_CAN	a what can it do
+F04b	help_howto	LOW	-	ASK_HOWTO	b how do I do a task
+F05a	thanks	LOW	-	SOCIAL	a thanks
+F05b	bye	LOW	-	SOCIAL	b goodbye
+F05c	praise	LOW	-	SOCIAL	c praise
+F06a	app_about	LOW	-	ASK_FIGURE	a what is this app
+F06b	maker	LOW	-	ASK_FIGURE	b who made it
+F06c	owner_name	LOW	-	ASK_FIGURE	c the owner's name written in the app
+F07	privacy	LOW	-	ASK_FIGURE	where is my data, who can see it
+F08	languages	LOW	-	ASK_FIGURE	which languages it understands
+F09	date_time	LOW	-	ASK_FIGURE	today's date or time
+F10	today_summary	MEDIUM	-	ASK_FIGURE	today's summary of the shop
+F11	sales_today	MEDIUM	-	ASK_FIGURE	today's sales
+F12	sales_period	MEDIUM	-	ASK_FIGURE	sales of a week or month
+F13	profit	MEDIUM	-	ASK_FIGURE	profit
+F14	to_get	MEDIUM	-	ASK_FIGURE	total money to receive
+F15	to_give	MEDIUM	-	ASK_FIGURE	total money I owe
+F16a	who_owes_most	MEDIUM	-	ASK_FIGURE	a who owes the most
+F16b	who_owes_least	MEDIUM	-	ASK_FIGURE	b who owes the least
+F17a	not_paid	MEDIUM	-	ASK_FIGURE	a who has not paid yet
+F17b	likely_payers	MEDIUM	-	ASK_FIGURE	b who is likely to pay soon
+F18	expiring	MEDIUM	-	ASK_FIGURE	goods about to expire
+F19	collected	MEDIUM	-	ASK_FIGURE	money collected today
+F20a	drawer	MEDIUM	-	ASK_FIGURE	a cash in the drawer
+F20b	cashbook_today	MEDIUM	-	ASK_FIGURE	b today's cashbook
+F21	returns_today	MEDIUM	-	ASK_FIGURE	today's returns
+F22	low_stock	MEDIUM	-	ASK_FIGURE	items running low
+F23	party_balance	MEDIUM	-	ASK_FIGURE	balance of one customer
+F24	party_phone	MEDIUM	-	ASK_FIGURE	phone number of a customer
+F25	party_last_payment	MEDIUM	-	ASK_FIGURE	last payment of a customer
+F26	party_limit	MEDIUM	-	ASK_FIGURE	credit limit of a customer
+F27a	party_promise	MEDIUM	-	ASK_FIGURE	a a customer's promise to pay
+F27b	party_when_pays	MEDIUM	-	ASK_FIGURE	b when a customer will pay
+F28	party_details	MEDIUM	-	ASK_FIGURE	full details of a customer
+F29	entry_gave	HIGH	OUT	REQUEST_ACTION	I gave money or goods to someone
+F30	entry_got	HIGH	IN	REQUEST_ACTION	someone gave me money
+F31	goods_price	MEDIUM	-	ASK_FIGURE	price of an item
+F32	goods_stock	MEDIUM	-	ASK_FIGURE	stock of an item
+F33a	goods_suppliers	MEDIUM	-	ASK_FIGURE	a who supplies an item
+F33b	goods_buyers	MEDIUM	-	ASK_FIGURE	b who buys an item
+F34	goods_sold	MEDIUM	-	ASK_FIGURE	how much of an item was sold
+F35a	count_customers	MEDIUM	-	ASK_FIGURE	a how many customers
+F35b	count_products	MEDIUM	-	ASK_FIGURE	b how many products
+F36a	bills_today	MEDIUM	-	ASK_FIGURE	a today's bills
+F36b	invoices_today	MEDIUM	-	ASK_FIGURE	b today's invoices
+F36c	tickets_today	MEDIUM	-	ASK_FIGURE	c today's tickets
+F37a	entries_today	MEDIUM	-	ASK_FIGURE	a today's entries
+F37b	calculator_uses	MEDIUM	-	ASK_FIGURE	b how often the calculator was used
+F37c	app_opens	MEDIUM	-	ASK_FIGURE	c how often the app was opened
+F38a	cheques_status	MEDIUM	-	ASK_FIGURE	a cheques
+F38b	plans_status	MEDIUM	-	ASK_FIGURE	b plans
+F39	staff_salary	MEDIUM	-	ASK_FIGURE	staff salary
+F40a	deliveries	MEDIUM	-	ASK_FIGURE	a deliveries
+F40b	activity	MEDIUM	-	ASK_FIGURE	b recent activity
+F40c	backup_status	MEDIUM	-	ASK_FIGURE	c backup status
+F40d	book_summary	MEDIUM	-	ASK_FIGURE	d summary of the book
+F40e	shop_info	MEDIUM	-	ASK_FIGURE	e shop information

@@ -19,6 +19,7 @@ SCRIPTS = {"roman", "urdu", "deva", "english"}
 ACTIONS = {"ANSWER", "CLARIFY", "UNSUPPORTED"}
 RISKS = {"HIGH", "MEDIUM", "LOW"}
 SUITES = {"OWNER160": 160, "PARAPHRASE100": 100, "DIRECTION40": 40, "AMBIG40": 40, "OOS40": 40}
+OPTIONAL_SUITES = {"AIGEN"}   # sentences an AI wrote (make_exam_from_lines.py --writer AI): a development signal, never part of the 380 or of GO/NO-GO
 SLOT_ROLES = {"party", "item", "amount", "date", "side"}
 SIDES = {"OUT", "IN", "NONE"}
 SPLITS = {"DEV", "SEALED"}
@@ -57,7 +58,7 @@ def check(rows, quota=False):
             problems.append((i, "expected_action must be ANSWER, CLARIFY or UNSUPPORTED"))
         if r["risk"] not in RISKS:
             problems.append((i, "risk must be HIGH, MEDIUM or LOW"))
-        if r["suite"] not in SUITES:
+        if r["suite"] not in SUITES and r["suite"] not in OPTIONAL_SUITES:
             problems.append((i, "suite unknown"))
         if r["split"] not in SPLITS and r["suite"] != "OWNER160":
             problems.append((i, "split must be DEV or SEALED"))
@@ -83,6 +84,8 @@ def check(rows, quota=False):
                     problems.append((i, "side must be OUT, IN or NONE"))
             elif val not in r["text"] and not (role in ("amount", "date") and number_words.same_value_in_text(val, r["text"])):
                 problems.append((i, f"slot {role} is not a mention (a name or item exactly as in the text; an amount or date by its value)"))
+        if r["suite"] == "AIGEN" and (r["writer"] != "AI" or r["split"] != "DEV"):
+            problems.append((i, "AIGEN rows are written by AI and are DEV only"))
         if r["suite"] == "OWNER160" and r["writer"] != "OWNER":
             problems.append((i, "OWNER160 rows are written by OWNER (and stay on his laptop)"))
         if r["suite"] in ("PARAPHRASE100", "DIRECTION40", "AMBIG40", "OOS40") and r["writer"] == "OWNER":
