@@ -32,7 +32,7 @@ class ClasspathTests(unittest.TestCase):
         self.assertEqual(W.build_classpath(["a", "b", "c"], ";"), "a;b;c")
         self.assertEqual(W.build_classpath(["a", "b"], ":"), "a:b")
         self.assertEqual(W.build_classpath(["a", "b"]), os.pathsep.join(["a", "b"]))
-        self.assertEqual(W.build_classpath([Path("C:/Program Files/x.jar"), "d.jar"], ";"), "C:/Program Files/x.jar;d.jar")
+        self.assertEqual(W.build_classpath([Path("C:/Program Files/x.jar"), "d.jar"], ";"), str(Path("C:/Program Files/x.jar")) + ";d.jar")   # Windows spells the Path with backslashes
 
     def test_jars_found_like_ls_head_1(self):
         with tempfile.TemporaryDirectory() as d:
@@ -120,7 +120,7 @@ class FindTests(unittest.TestCase):
 
     def test_java_from_argument_then_env_then_path(self):
         with tempfile.TemporaryDirectory() as d:
-            exe = Path(d, "bin", "java")
+            exe = Path(d, "bin", "java.exe" if os.name == "nt" else "java")                              # find_java looks for java.exe on Windows
             exe.parent.mkdir()
             exe.write_text("x")
             self.assertEqual(W.find_java(str(exe), {}), str(exe))
