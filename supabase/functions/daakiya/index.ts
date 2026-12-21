@@ -48,6 +48,14 @@ const DEVICE_IDLE_MS = Number(Deno.env.get("RK_DEVICE_IDLE_MS") ?? String(30 * 8
  */
 const YOUNG_BOOK_BYTES = Number(Deno.env.get("RK_YOUNG_BOOK_BYTES") ?? String(256 * 1024));
 const YOUNG_DAYS = Number(Deno.env.get("RK_YOUNG_DAYS") ?? "3");
+/*
+ * 21 Dec 2026 review (M1): a second hello was all it took to lift those limits (a made-up device id would do). A book
+ * made since then is young until it GREW: two different devices each had a parcel taken in, or a device acknowledged a
+ * parcel another device sent (books.grown 0, then 1; isYoung). A book made before keeps the old rule (the column is
+ * added with 1): a shop's book already syncing is never swept or cut down by this change. A young book of two devices
+ * that holds nothing takes one parcel of any allowed size, so two devices whose first pages are both bigger than
+ * YOUNG_BOOK_BYTES are never stuck refusing each other. The same rule is in web/relay and cloud/worker.
+ */
 /**
  * Parcel bytes all books together may hold (23 Oct 2026, phase 2 of the review report): the free database is
  * 500 MB for everything in the project, and BOOK_BYTES alone let anyone opening books fill 300 x 16 MiB a day.
@@ -90,6 +98,7 @@ function setup(): Promise<void> {
         sender TEXT NOT NULL, at BIGINT NOT NULL, body BYTEA NOT NULL);
       CREATE INDEX IF NOT EXISTS parcels_book_seq ON rk_relay.parcels (book, seq);
       ALTER TABLE rk_relay.books ADD COLUMN IF NOT EXISTS day_bytes BIGINT NOT NULL DEFAULT 0;
+      ALTER TABLE rk_relay.books ADD COLUMN IF NOT EXISTS grown SMALLINT NOT NULL DEFAULT 1;
       ALTER TABLE rk_relay.books ENABLE ROW LEVEL SECURITY;
       ALTER TABLE rk_relay.devices ENABLE ROW LEVEL SECURITY;
       ALTER TABLE rk_relay.parcels ENABLE ROW LEVEL SECURITY;
@@ -217,7 +226,7 @@ async function handle(request: Request): Promise<Response> {
       await sql`DELETE FROM rk_relay.books WHERE seen < ${now - IDLE_DAYS * 86_400_000}`;
       // A book no second device ever joined, YOUNG_DAYS after it was made, goes with what it holds (C1).
       await sql`DELETE FROM rk_relay.books b WHERE b.created < ${now - YOUNG_DAYS * 86_400_000}
-                AND (SELECT COUNT(*) FROM rk_relay.devices d WHERE d.book = b.book) < 2`;
+                AND ((SELECT COUNT(*) FROM rk_relay.devices d WHERE d.book = b.book) < 2 OR b.grown = 0)`;
       // A device nobody saw for DEVICE_IDLE_MS goes with its parcels, in books still in use too.
       await sql`DELETE FROM rk_relay.parcels p USING rk_relay.devices d
                 WHERE p.book = d.book AND p.sender = d.device AND d.seen < ${now - DEVICE_IDLE_MS}`;
@@ -291,7 +300,8 @@ async function handle(request: Request): Promise<Response> {
       // New books wait once the store holds half its bytes (C1): the other half stays for the shops already syncing.
       if (Number(counts.bytes) + NEW_BOOK_ROOM > Math.floor(STORE_BYTES / 2)) throw new Answer(refuse(507, "full"));
       if (Number(counts.d) >= NEW_BOOKS_DAY) throw new Answer(refuse(429, "new-books"));
-      await tx`INSERT INTO rk_relay.books (book, pass, created, seen) VALUES (${book}, ${pass}, ${now}, ${now})
+      // Young until it grows (M1, 21 Dec 2026): a second hello alone no longer lifts its limits.
+      await tx`INSERT INTO rk_relay.books (book, pass, created, seen, grown) VALUES (${book}, ${pass}, ${now}, ${now}, 0)
                ON CONFLICT (book) DO NOTHING`;
       const again = await tx`SELECT pass, pruned_past, day, day_count, day_bytes FROM rk_relay.books WHERE book = ${book} FOR UPDATE`;
       b = again[0] as unknown as Book | undefined;
@@ -343,6 +353,7 @@ async function handle(request: Request): Promise<Response> {
       case "ack": {
         const upTo = Number(o?.upTo ?? NaN);
         if (!Number.isFinite(upTo) || upTo < 0) throw new Answer(refuse(400, "bad-ack"));
+        await growOnAck(tx, book, device, Math.floor(upTo));
         await tx`UPDATE rk_relay.devices SET acked = GREATEST(acked, ${Math.floor(upTo)}) WHERE book = ${book} AND device = ${device}`;
         await pruneTaken(tx, book);
         return json({ ok: true });
@@ -353,6 +364,7 @@ async function handle(request: Request): Promise<Response> {
         if (o?.upTo != null) {
           const upTo = Number(o.upTo);
           if (!Number.isFinite(upTo) || upTo < 0) throw new Answer(refuse(400, "bad-ack"));
+          await growOnAck(tx, book, device, Math.floor(upTo));
           await tx`UPDATE rk_relay.devices SET acked = GREATEST(acked, ${Math.floor(upTo)}) WHERE book = ${book} AND device = ${device}`;
           await pruneTaken(tx, book);
         }
@@ -386,6 +398,23 @@ async function handle(request: Request): Promise<Response> {
   });
 }
 
+/**
+ * Whether a book is still young (C1; M1 of 21 Dec 2026): fewer than two devices, or, for a book made since M1, not
+ * grown yet (books.grown = 0). A book made before M1 got the column with 1 and keeps the old rule.
+ */
+// deno-lint-ignore no-explicit-any
+async function isYoung(tx: any, book: string): Promise<boolean> {
+  const r = (await tx`SELECT (SELECT COUNT(*) FROM rk_relay.devices d WHERE d.book = ${book}) AS n, grown FROM rk_relay.books WHERE book = ${book}`)[0];
+  return !r || Number(r.n) < 2 || Number(r.grown) === 0;
+}
+
+/** M1: a book grows once a device acknowledges a parcel that another device sent (read before the taken ones go). */
+// deno-lint-ignore no-explicit-any
+async function growOnAck(tx: any, book: string, device: string, upTo: number): Promise<void> {
+  await tx`UPDATE rk_relay.books SET grown = 1 WHERE book = ${book} AND grown = 0 AND EXISTS (
+             SELECT 1 FROM rk_relay.parcels p WHERE p.book = ${book} AND p.seq <= ${upTo} AND p.sender != ${device})`;
+}
+
 /** One parcel in: its number, or the refusal [status, why]. */
 // deno-lint-ignore no-explicit-any
 async function put(tx: any, book: string, device: string, now: number, body: Uint8Array, b: { day: string; day_count: number; day_bytes: string }): Promise<number | [number, string]> {
@@ -396,19 +425,27 @@ async function put(tx: any, book: string, device: string, now: number, body: Uin
   const others = Number((await tx`SELECT COALESCE(SUM(bytes), 0) AS n FROM rk_relay.books WHERE book != ${book}`)[0].n);
   if (others + stored + body.length > STORE_BYTES) return [507, "full"];
   // A book no second device has joined (C1): refused as a new book is once the store holds half its bytes.
-  const young = Number((await tx`SELECT COUNT(*) AS n FROM rk_relay.devices WHERE book = ${book}`)[0].n) < 2;
+  const two = Number((await tx`SELECT COUNT(*) AS n FROM rk_relay.devices WHERE book = ${book}`)[0].n) >= 2;
+  // M1: a second device's parcel while another device's is held makes the book grown, this parcel included.
+  const grows = two && Number((await tx`SELECT grown FROM rk_relay.books WHERE book = ${book}`)[0].grown) === 0
+    && (await tx`SELECT 1 FROM rk_relay.parcels WHERE book = ${book} AND sender != ${device} LIMIT 1`).length > 0;
+  const young = !grows && await isYoung(tx, book);
   if (young && others + stored + body.length > Math.floor(STORE_BYTES / 2)) return [507, "full"];
   const day = new Date(now).toISOString().slice(0, 10);
   const count = b.day === day ? Number(b.day_count) : 0;
   const dayBytes = b.day === day ? Number(b.day_bytes ?? 0) : 0;
   if (count >= DAY_LIMIT) return [429, "day-limit"];
   if (dayBytes + body.length > DAY_BYTES) return [429, "day-bytes"];
-  if (stored + body.length > (young ? YOUNG_BOOK_BYTES : BOOK_BYTES)) return [507, "book-full"];
+  // A young book never holds more than a grown one; a young book of two devices that holds nothing takes one parcel (M1).
+  const empty = (await tx`SELECT 1 FROM rk_relay.parcels WHERE book = ${book} LIMIT 1`).length === 0;
+  const cap = young && !(two && empty) ? Math.min(YOUNG_BOOK_BYTES, BOOK_BYTES) : BOOK_BYTES;
+  if (stored + body.length > cap) return [507, "book-full"];
   await tx`UPDATE rk_relay.books SET day = ${day}, day_count = ${count + 1}, day_bytes = ${dayBytes + body.length},
            bytes = ${stored + body.length} WHERE book = ${book}`;
   b.day = day; b.day_count = count + 1; b.day_bytes = String(dayBytes + body.length);
   const seq = Number((await tx`INSERT INTO rk_relay.parcels (book, sender, at, body)
                                VALUES (${book}, ${device}, ${now}, ${body}) RETURNING seq`)[0].seq);
+  if (grows) await tx`UPDATE rk_relay.books SET grown = 1 WHERE book = ${book}`;
   await tx`UPDATE rk_relay.devices SET seen = ${now} WHERE book = ${book} AND device = ${device}`;
   return seq;
 }

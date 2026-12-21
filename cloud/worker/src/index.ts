@@ -86,6 +86,14 @@ const DAY_BYTES = 32 * 1024 * 1024;
  */
 const YOUNG_BOOK_BYTES = 256 * 1024;
 const YOUNG_DAYS = 3;
+/*
+ * 21 Dec 2026 review (M1): a second hello was all it took to lift those limits (a made-up device id would do). A book
+ * made since then is young until it GREW: two different devices each had a parcel taken in, or a device acknowledged a
+ * parcel another device sent (meta "grown" "0", then "1"; isYoung). A book made before keeps the old rule (no "grown"
+ * row): a shop's book already syncing is never swept or cut down by this change. A young book of two devices that
+ * holds nothing takes one parcel of any allowed size, so two devices whose first pages are both bigger than
+ * YOUNG_BOOK_BYTES are never stuck refusing each other. The same rule is in web/relay and supabase/functions/daakiya.
+ */
 /** A device not seen this long is let go (its parcels too), so a lost phone stops pinning the book's parcels. */
 const DEVICE_IDLE_MS = 30 * 86_400_000;
 const PRUNE_EVERY_MS = 6 * 3600_000;
@@ -433,9 +441,19 @@ export class Daakiya extends DurableObject<Env> {
     else this.sql.exec(`DELETE FROM meta WHERE k = 'acct_young'`);
   }
 
-  /** True while no second device has joined this book (a young book, YOUNG_BOOK_BYTES): fewer than two devices. */
+  /**
+   * True while this book is young (C1; M1 of 21 Dec 2026): fewer than two devices, or, for a book made since M1, not
+   * grown yet ("grown" = "0"). A book made before M1 has no such row and keeps the old rule.
+   */
   private isYoung(): boolean {
-    return this.sql.exec<{ n: number }>(`SELECT COUNT(*) AS n FROM devices`).one().n < 2;
+    if (this.sql.exec<{ n: number }>(`SELECT COUNT(*) AS n FROM devices`).one().n < 2) return true;
+    return this.meta("grown") === "0";
+  }
+
+  /** M1: a book grows once a device acknowledges a parcel that another device sent (read before the taken ones go). */
+  private growOnAck(device: string, upTo: number): void {
+    if (this.meta("grown") !== "0") return;
+    if (this.sql.exec(`SELECT 1 FROM parcels WHERE seq <= ? AND sender != ? LIMIT 1`, upTo, device).toArray().length > 0) this.setMeta("grown", "1");
   }
 
   /**
@@ -495,6 +513,8 @@ export class Daakiya extends DurableObject<Env> {
       this.setMeta("pass", pass);
       this.setMeta("created", String(now));
       this.setMeta("book", book);
+      // Young until it grows (M1, 21 Dec 2026): a second hello alone no longer lifts its limits.
+      this.setMeta("grown", "0");
     } else if (!sameHex(known, pass)) {
       return refuse(403, "wrong-pass");
     } else if (action === "hello" && this.meta("book") == null) {
@@ -719,7 +739,11 @@ export class Daakiya extends DurableObject<Env> {
     // The account's storage is full (the ledger said so at this book's last report or hello): no new bytes.
     if (this.meta("acct_full") === "1") return { status: 507, why: "full" };
     // A book no second device has joined (C1): refused as a new book is once the account holds half its bytes.
-    const young = this.isYoung();
+    const two = this.sql.exec<{ n: number }>(`SELECT COUNT(*) AS n FROM devices`).one().n >= 2;
+    // M1: a second device's parcel while another device's is held makes the book grown, this parcel included.
+    const grows = two && this.meta("grown") === "0"
+      && this.sql.exec(`SELECT 1 FROM parcels WHERE sender != ? LIMIT 1`, device).toArray().length > 0;
+    const young = !grows && this.isYoung();
     if (young && this.meta("acct_young") === "1") return { status: 507, why: "full" };
     const day = utcDay(now);
     const countKey = "count:" + day;
@@ -730,13 +754,18 @@ export class Daakiya extends DurableObject<Env> {
     if (count >= limit(this.env.DAY_LIMIT, 3000)) return { status: 429, why: "day-limit" };
     if (dayBytes + body.length > limit(this.env.DAY_BYTES, DAY_BYTES)) return { status: 429, why: "day-bytes" };
     const stored = Number(this.meta("bytes") ?? "0");
-    if (stored + body.length > (young ? limit(this.env.YOUNG_BOOK_BYTES, YOUNG_BOOK_BYTES) : limit(this.env.BOOK_BYTES, BOOK_BYTES))) return { status: 507, why: "book-full" };
+    // A young book never holds more than a grown one; a young book of two devices that holds nothing takes one parcel (M1).
+    const empty = this.sql.exec<{ n: number }>(`SELECT COUNT(*) AS n FROM parcels`).one().n === 0;
+    const bookCap = limit(this.env.BOOK_BYTES, BOOK_BYTES);
+    const cap = young && !(two && empty) ? Math.min(limit(this.env.YOUNG_BOOK_BYTES, YOUNG_BOOK_BYTES), bookCap) : bookCap;
+    if (stored + body.length > cap) return { status: 507, why: "book-full" };
     this.sql.exec(`DELETE FROM meta WHERE k LIKE 'count:%' AND k != ?`, countKey);
     this.setMeta(countKey, `${count + 1}/${dayBytes + body.length}`);
     this.setMeta("bytes", String(stored + body.length));
     const seq = this.sql.exec<{ seq: number }>(
       `INSERT INTO parcels (sender, at, body) VALUES (?, ?, ?) RETURNING seq`, device, now, body,
     ).one().seq;
+    if (grows) this.setMeta("grown", "1");
     this.touch(device, now, true);
     // The open lines are nudged at once; the devices without one get the parcel itself through FCM when it is small
     // (or a wake-up to come for it).
@@ -801,6 +830,7 @@ export class Daakiya extends DurableObject<Env> {
     if (o.upTo != null) {
       const upTo = Number(o.upTo);
       if (!Number.isFinite(upTo) || upTo < 0) return no(400, "bad-ack");
+      this.growOnAck(device, upTo);
       this.sql.exec(`UPDATE devices SET acked = MAX(acked, ?) WHERE device = ?`, upTo, device);
       this.pruneTaken();
     }
@@ -882,6 +912,7 @@ export class Daakiya extends DurableObject<Env> {
     const o = (await request.json().catch(() => null)) as { upTo?: number } | null;
     const upTo = Number(o?.upTo ?? NaN);
     if (!Number.isFinite(upTo) || upTo < 0) return refuse(400, "bad-ack");
+    this.growOnAck(device, upTo);
     this.sql.exec(`UPDATE devices SET acked = MAX(acked, ?) WHERE device = ?`, upTo, device);
     this.touch(device, now, false);
     this.pruneTaken();
@@ -974,9 +1005,10 @@ export class Daakiya extends DurableObject<Env> {
       await this.forget();
       return;
     }
-    // A book no second device ever joined, YOUNG_DAYS after it was made, is swept with what it holds (C1).
+    // A book no second device ever joined (or, since M1, that never grew), YOUNG_DAYS after it was made, is swept
+    // with what it holds (C1).
     const born = Number(this.meta("created") ?? "0");
-    if (left.n < 2 && born > 0 && now - born > limit(this.env.YOUNG_DAYS, YOUNG_DAYS) * 86_400_000) {
+    if (this.isYoung() && born > 0 && now - born > limit(this.env.YOUNG_DAYS, YOUNG_DAYS) * 86_400_000) {
       await this.forget();
       return;
     }
