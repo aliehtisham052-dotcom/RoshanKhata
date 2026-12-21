@@ -80,6 +80,19 @@ class ConvertTests(unittest.TestCase):
                 M.write_tsv(rows, p)
                 self.assertEqual(V.check(V.read(p)), [], writer)
 
+    def test_digit_amount_wins_over_the_urdu_word_do_and_urdu_names_are_known(self):
+        rows, _, _ = run(["F29 | Kamran ko 500 rupay diye thay woh entry laga do"])
+        self.assertEqual(rows[0]["expected_slots"], "party:Kamran;amount:500;side:OUT")
+        rows, _, _ = run(["F30 | बिलाल ने 750 रुपये दिए अभी एंट्री कर दो", "F30 | حنا نے مجھے 1000 روپے واپس کیے ہیں"])
+        self.assertEqual(rows[0]["expected_slots"], "party:बिलाल;amount:750;side:IN")
+        self.assertEqual(rows[1]["expected_slots"], "party:حنا;amount:1000;side:IN")
+
+    def test_a_lone_do_after_an_amount_in_words_is_the_verb(self):
+        rows, _, _ = run(["F30 | Adeel se paanch sau rupay mile hain khate mein laga do"])
+        self.assertEqual(rows[0]["expected_slots"], "party:Adeel;amount:500;side:IN")
+        rows, _, _ = run(["F29 | Adeel ko do hazar rupay diye"])
+        self.assertEqual(rows[0]["expected_slots"], "party:Adeel;amount:2000;side:OUT")
+
     def test_main_writes_the_file_and_prints_no_sentence(self):
         import contextlib
         import io

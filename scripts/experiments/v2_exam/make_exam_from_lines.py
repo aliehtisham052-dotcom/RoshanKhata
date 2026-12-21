@@ -33,7 +33,10 @@ FAMILIES = ROOT / "docs" / "v2-exam-families.tsv"
 COLUMNS = ["id", "text", "script", "expected_meaning", "expected_slots", "expected_action", "candidates", "risk", "writer", "family",
            "construction", "suite", "pair_id", "native_status", "split", "act", "input"]
 DEFAULT_NAMES = ["Kamran", "Hina", "Sana", "Bilal", "Rubina", "Adeel", "Nimra", "Ali", "Ahmed", "Usman", "Zainab", "Fatima", "Imran",
-                 "Saima", "Asad", "Farhan", "Maryam", "Tariq", "Naveed", "Shazia"]
+                 "Saima", "Asad", "Farhan", "Maryam", "Tariq", "Naveed", "Shazia", "Sadia", "Rafiq", "Nazia", "Sidra",
+                 # the same names as people write them in Urdu and in Devanagari
+                 "کامران", "حنا", "بلال", "سدرہ", "رفیق", "نازیہ", "عدیل", "ثنا", "रफीक", "बिलाल", "हिना", "सादिया", "सदिया",
+                 "कामरान", "अदील", "नाज़िया", "रुबीना"]
 
 
 def read_families(path=FAMILIES):
@@ -82,8 +85,17 @@ def split_line(raw):
 def slots_for(text, fam, names):
     out = []
     nums = [v for v in number_words.numbers_in_text(text) if v.denominator == 1]
-    if len(nums) == 1 and len(number_words.numbers_in_text(text)) == 1:
-        out.append(f"amount:{int(nums[0])}")
+    digits = re.findall(r"(?<![\w.,])\d[\d,]*(?![\w])", text)
+    if len(digits) == 1:
+        # written with digits: the one digit number is the amount ("laga do" must not read as the number two)
+        out.append(f"amount:{int(digits[0].replace(',', ''))}")
+    elif not digits:
+        allv = [int(v) for v in number_words.numbers_in_text(text) if v.denominator == 1]
+        if len(allv) == 2 and 2 in allv and max(allv) >= 10:
+            # "paanch sau rupay ... laga do": the lone "do" is the verb (give/put), not a second number
+            allv.remove(2)
+        if len(allv) == 1:
+            out.append(f"amount:{allv[0]}")
     found = []
     for n in names:
         m = re.search(r"(?<![\w])" + re.escape(n) + r"(?![\w])", text, re.IGNORECASE)
