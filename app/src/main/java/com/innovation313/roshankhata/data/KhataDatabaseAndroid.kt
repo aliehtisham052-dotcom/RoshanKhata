@@ -71,6 +71,8 @@ fun KhataDatabase.Companion.get(context: Context): KhataDatabase {
             if (missing && live.isFile) {
                 KhataDatabaseHolder.rebuiltOnMain = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
             }
+            // The instance this build makes, for the corruption callback below to close (21 Dec 2026 review, M3).
+            val built = java.util.concurrent.atomic.AtomicReference<KhataDatabase?>(null)
             Room.databaseBuilder(
                 context.applicationContext,
                 KhataDatabase::class.java,
@@ -85,6 +87,12 @@ fun KhataDatabase.Companion.get(context: Context): KhataDatabase {
                 // whole daily copy, and left to whichever caller came first it could be a screen on the main thread.
                 // Nothing is rebuilt inside this callback itself (SQLite is mid-error here): it only starts the job.
                 KhataDatabase.openInBackground(context.applicationContext)
+                // The old instance is closed (21 Dec 2026 review, M3, BC-1573): it stayed open on the renamed file, and a
+                // screen's lazy dao could still write there. Its helper already refuses every use (BookRecovery.MovedAside);
+                // the close lets the SQLite handles on the kept file go. Off the main thread and after this callback has
+                // returned, never inside SQLite's error callback itself.
+                val old = built.get()
+                if (old != null) AppScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { old.close() } }
             }))
             // Real migrations, not a destructive rebuild.
             //
@@ -116,6 +124,7 @@ fun KhataDatabase.Companion.get(context: Context): KhataDatabase {
             })
             .build()
             .also {
+                built.set(it)
                 if (file == ViewerMode.VIEWER_FILE) it.viewer = ViewerDao(it.ledgerDao())
                 KhataDatabaseHolder.instance = it
                 KhataDatabaseHolder.instanceFile = file

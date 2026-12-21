@@ -127,14 +127,36 @@ object BookRecovery {
                     }
                 }
             }
-            return inner.create(
+            return RefusingAfterMove(inner.create(
                 SupportSQLiteOpenHelper.Configuration.builder(configuration.context)
                     .name(configuration.name)
                     .callback(guard)
                     .noBackupDirectory(configuration.useNoBackupDirectory)
                     .allowDataLossOnRecovery(configuration.allowDataLossOnRecovery)
                     .build()
-            )
+            ), movedAside)
         }
+    }
+
+    /** Thrown by a stale handle's next use once its book was moved aside: the write fails loudly, never lands in the kept file. */
+    class MovedAside : IllegalStateException("the book was moved aside as damaged; it is opened again through KhataDatabase.get")
+
+    /**
+     * 21 Dec 2026 review (M3, BC-1573): once the book was moved aside, the helper that opened it gives out no database.
+     * The screens keep the old Room instance's dao (`by lazy`), and the old SQLite handle still points at the renamed
+     * `.corrupt-<time>` file: a save through it would have landed there, out of the rebuilt book, with the saved card
+     * shown. Room asks its helper for the database on every use, so from here every such use throws [MovedAside]; and
+     * the helper never opens the book's NAME again (FrameworkSQLiteOpenHelper reopens by path after a close, which
+     * would make an empty file where the rebuild must put the copy). The old instance itself is closed off the main
+     * thread by the holder (KhataDatabaseAndroid), after this callback has returned.
+     */
+    private class RefusingAfterMove(
+        private val inner: SupportSQLiteOpenHelper,
+        private val movedAside: java.util.concurrent.atomic.AtomicBoolean
+    ) : SupportSQLiteOpenHelper by inner {
+        override val writableDatabase: SupportSQLiteDatabase
+            get() { if (movedAside.get()) throw MovedAside(); return inner.writableDatabase }
+        override val readableDatabase: SupportSQLiteDatabase
+            get() { if (movedAside.get()) throw MovedAside(); return inner.readableDatabase }
     }
 }
