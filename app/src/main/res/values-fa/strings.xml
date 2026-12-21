@@ -4006,6 +4006,7 @@
     <string name="audit_plan_next_due">تاریخ قسط بعدی تغییر کرد</string>
     <string name="audit_plan_added">برنامه اقساط اضافه شد</string>
     <string name="audit_day_closed">روز بسته شد</string>
+    <string name="audit_day_count_corrected">شمارش اصلاح شد</string>
     <string name="audit_import">ورودی</string>
     <string name="audit_bill_deleted">فاکتور حذف شد</string>
     <string name="audit_bill_edited">فاکتور تغییر کرد</string>

@@ -3973,6 +3973,7 @@
     <string name="audit_plan_next_due">Tanggal cicilan berikutnya diubah</string>
     <string name="audit_plan_added">Rencana cicilan ditambahkan</string>
     <string name="audit_day_closed">Hari ditutup</string>
+    <string name="audit_day_count_corrected">Hitungan dikoreksi</string>
     <string name="audit_import">Diimpor</string>
     <string name="audit_bill_deleted">Tagihan dihapus</string>
     <string name="audit_bill_edited">Tagihan diubah</string>

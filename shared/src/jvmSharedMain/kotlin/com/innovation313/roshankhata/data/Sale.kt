@@ -537,6 +537,12 @@ object AuditAction {
     const val BIN_PURGED = "bin_purged"
     const val BIN_EMPTIED = "bin_emptied"
     const val DAY_CLOSED = "day_closed"
+    /**
+     * A day's count corrected after the close (21 Dec 2026 review, L2, BC-1575; [KhataDao.correctDayClose]): refTable
+     * "day_close", refId the count, detail as DAY_CLOSED's ("new (old / old difference)"). Its own name so "closed by"
+     * ([KhataDao.dayCloseUser]) keeps naming who closed the day, not who corrected the figure.
+     */
+    const val DAY_COUNT_CORRECTED = "day_count_corrected"
     /** Customers brought in from another app's file (22 Oct 2026, the review: it wrote nothing down). */
     const val IMPORT = "import"
     const val BILL_DELETED = "bill_deleted"

@@ -227,8 +227,15 @@ class CashbookActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.KeyboardFollow.dialog(dialog)
                 // "Corrected" is said once the figure is in the book, not before (17 Nov 2026, L003).
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(dialog) { commit ->
+                    // A count typed below nought is refused and said, as the close form refuses it (21 Dec 2026 review,
+                    // L2, BC-1575; the close form's BC-1411): a correction to "-500" showed a shortfall of 500 plus the expected.
+                    if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etCount.text.toString())) {
+                        Toast.makeText(this, R.string.amount_no_minus, Toast.LENGTH_LONG).show()
+                        etCount.requestFocus()
+                        return@onSaveWrite
+                    }
                     val figure = com.innovation313.roshankhata.data.Digits.parse(etCount.text)
-                    if (figure == null) {
+                    if (figure == null || figure < 0.0) {
                         Toast.makeText(this, R.string.dayclose_need_count, Toast.LENGTH_SHORT).show()
                         etCount.requestFocus()
                         return@onSaveWrite
@@ -240,7 +247,8 @@ class CashbookActivity : BaseActivity() {
                         return@onSaveWrite
                     }
                     val note = listOfNotNull(why, c.note?.takeIf { it.isNotBlank() }).joinToString(" \u00b7 ")
-                    commit(com.innovation313.roshankhata.ui.FormGuard.Pending({ dao.saveDayClose(c.copy(counted = LineMath.round(figure), note = note)) }) {
+                    // The correction keeps who closed the day; who corrected it goes in Who did what (L2, BC-1575).
+                    commit(com.innovation313.roshankhata.ui.FormGuard.Pending({ check(dao.correctDayClose(c.id, LineMath.round(figure), note)) { "the count is gone" } }) {
                         if (!isFinishing && !isDestroyed) Toast.makeText(this, R.string.dayclose_correct_saved, Toast.LENGTH_LONG).show()
                     })
                 }

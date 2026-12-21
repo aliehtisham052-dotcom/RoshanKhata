@@ -116,7 +116,7 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
             com.innovation313.roshankhata.data.ProductImportNote.parse(detail)?.let { (added, updated) -> word(W.products_imported, added, updated) } ?: detail
             else detail
         // "4,555,225.00 (4,554,000.00 / 555.00)": the figure COUNTED, and the count it replaced when the day was closed again.
-        AuditAction.DAY_CLOSED -> {
+        AuditAction.DAY_CLOSED, AuditAction.DAY_COUNT_CORRECTED -> {
             val m = Regex("^(-?[0-9,.]+)(?: \\((-?[0-9,.]+) / (-?[0-9,.]+)\\))?\$").find(detail.trim())
             val now = m?.groupValues?.get(1)?.let { AuditNames.amount(it) }
             val was = m?.groupValues?.get(2)?.takeIf { it.isNotEmpty() }?.let { AuditNames.amount(it) }
@@ -246,6 +246,7 @@ fun auditActionName(words: Words, a: AuditLog, names: AuditNames = AuditNames.No
     AuditAction.BIN_PURGED -> words.text(W.audit_bin_purged)
     AuditAction.BIN_EMPTIED -> words.text(W.audit_bin_emptied)
     AuditAction.DAY_CLOSED -> words.text(W.audit_day_closed)
+    AuditAction.DAY_COUNT_CORRECTED -> words.text(W.audit_day_count_corrected)
     AuditAction.IMPORT -> words.text(W.audit_import)
     AuditAction.BILL_DELETED -> words.text(W.audit_bill_deleted)
     AuditAction.BILL_EDITED -> words.text(W.audit_bill_edited)

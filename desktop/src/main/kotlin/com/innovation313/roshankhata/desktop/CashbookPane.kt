@@ -533,8 +533,8 @@ fun LastCountDialog(dao: KhataDao, close: com.innovation313.roshankhata.data.Day
 }
 
 /**
- * Correct a count: the right figure and why (the phone's correctCount). The same working day's row is replaced by
- * [KhataDao.saveDayClose], which writes the old figure in Who did what.
+ * Correct a count: the right figure and why (the phone's correctCount). The same row is corrected by
+ * [KhataDao.correctDayClose], which writes the old figure in Who did what and keeps who closed the day.
  */
 @Composable
 fun CorrectCountDialog(dao: KhataDao, close: com.innovation313.roshankhata.data.DayClose, onClose: () -> Unit) {
@@ -564,7 +564,8 @@ fun CorrectCountDialog(dao: KhataDao, close: com.innovation313.roshankhata.data.
                     saving = true
                     scope.launch {
                         val saved = withContext(Dispatchers.IO) {
-                            runCatching { dao.saveDayClose(close.copy(counted = com.innovation313.roshankhata.data.LineMath.round(n), note = note)) }
+                            // The correction keeps who closed the day; who corrected it goes in Who did what (21 Dec 2026 review, L2, BC-1575).
+                            runCatching { check(dao.correctDayClose(close.id, com.innovation313.roshankhata.data.LineMath.round(n), note)) { "the count is gone" } }
                         }
                         saving = false
                         saved.onSuccess { onClose() }.onFailure { problem = failText(words, it) }

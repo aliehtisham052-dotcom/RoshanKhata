@@ -2395,6 +2395,26 @@ interface KhataDao {
         log(AuditAction.DAY_CLOSED, user, "day_close", here?.id ?: dayCloseFor(close.day)?.id, said)
     }
 
+    /**
+     * A closed day's count corrected (21 Dec 2026 review, L2, BC-1575): the same row keeps its id, uid, day, time and
+     * figures of the books; only the count and the note change. Its audit row is DAY_COUNT_CORRECTED, in this
+     * transaction, so the count sheet's "closed by" ([dayCloseUser], which reads DAY_CLOSED only) still names who
+     * closed the day; who corrected it is in Who did what. A count below nought is refused here too, as the close form
+     * refuses it (the screens' check is a courtesy, this one the guarantee). False: no such close, nothing written.
+     */
+    @Transaction
+    suspend fun correctDayClose(id: Long, counted: Double, note: String?, user: String? = Access.userName): Boolean {
+        require(counted.isFinite() && counted >= 0.0) { "a count below nought" }
+        val old = dayCloseById(id) ?: return false
+        saveDayCloseRow(old.copy(counted = counted, note = note))
+        log(AuditAction.DAY_COUNT_CORRECTED, user, "day_close", id,
+            auditAmount(counted) + " (" + auditAmount(old.counted) + " / " + auditAmount(old.difference) + ")")
+        return true
+    }
+
+    @Query("SELECT * FROM day_close WHERE id = :id LIMIT 1")
+    suspend fun dayCloseById(id: Long): DayClose?
+
     @Query("SELECT COALESCE(SUM(amount), 0) FROM cashbook WHERE isDeleted = 0 AND isIncome = :income AND timestamp > :from AND timestamp <= :to")
     suspend fun cashbookTotalBetween(income: Boolean, from: Long, to: Long): Double
 

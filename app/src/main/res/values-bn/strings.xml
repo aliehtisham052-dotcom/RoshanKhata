@@ -4026,6 +4026,7 @@
     <string name="audit_plan_next_due">কিস্তির পরের তারিখ বদলানো হয়েছে</string>
     <string name="audit_plan_added">কিস্তির পরিকল্পনা যোগ করা হয়েছে</string>
     <string name="audit_day_closed">দিন বন্ধ করা হয়েছে</string>
+    <string name="audit_day_count_corrected">গণনা সংশোধন করা হয়েছে</string>
     <string name="audit_import">আমদানি</string>
     <string name="audit_bill_deleted">বিল মোছা হয়েছে</string>
     <string name="audit_bill_edited">বিল বদলানো হয়েছে</string>

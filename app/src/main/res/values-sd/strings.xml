@@ -4006,6 +4006,7 @@
     <string name="audit_plan_next_due">قسط جي ايندڙ تاريخ بدلائي وئي</string>
     <string name="audit_plan_added">قسطن جو پلان شامل ڪيو ويو</string>
     <string name="audit_day_closed">ڏينهن بند ڪيو ويو</string>
+    <string name="audit_day_count_corrected">ڳڻپ درست ڪئي وئي</string>
     <string name="audit_import">امپورٽ</string>
     <string name="audit_bill_deleted">بل ميٽيو ويو</string>
     <string name="audit_bill_edited">بل بدلايو ويو</string>

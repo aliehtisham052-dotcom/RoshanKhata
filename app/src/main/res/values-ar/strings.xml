@@ -4190,6 +4190,7 @@
     <string name="audit_plan_next_due">تم تغيير موعد القسط التالي</string>
     <string name="audit_plan_added">تمت إضافة خطة أقساط</string>
     <string name="audit_day_closed">تم إغلاق اليوم</string>
+    <string name="audit_day_count_corrected">تم تصحيح العدّ</string>
     <string name="audit_import">استيراد</string>
     <string name="audit_bill_deleted">تم حذف فاتورة</string>
     <string name="audit_bill_edited">تم تغيير فاتورة</string>

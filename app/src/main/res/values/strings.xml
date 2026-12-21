@@ -4191,6 +4191,7 @@
     <string name="audit_plan_next_due">Plan\'s next day changed</string>
     <string name="audit_plan_added">Payment plan added</string>
     <string name="audit_day_closed">Day closed</string>
+    <string name="audit_day_count_corrected">Count corrected</string>
     <string name="audit_import">Imported</string>
     <string name="audit_bill_deleted">Bill deleted</string>
     <string name="audit_bill_edited">Bill changed</string>

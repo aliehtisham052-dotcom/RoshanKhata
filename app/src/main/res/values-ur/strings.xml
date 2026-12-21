@@ -3978,6 +3978,7 @@
     <string name="audit_plan_next_due">قسط کی اگلی تاریخ بدلی گئی</string>
     <string name="audit_plan_added">قسطوں کا پلان شامل کیا گیا</string>
     <string name="audit_day_closed">دن بند کیا گیا</string>
+    <string name="audit_day_count_corrected">گنتی درست کی گئی</string>
     <string name="audit_import">امپورٹ</string>
     <string name="audit_bill_deleted">بل مٹایا گیا</string>
     <string name="audit_bill_edited">بل بدلا گیا</string>
