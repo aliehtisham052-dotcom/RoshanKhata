@@ -2056,6 +2056,11 @@ on a device, a real wallet notice, a real TSA or the deployed relays.
   him is higher and the first half of the store is no longer his to spend. Honest effect: while junk holds half
   the store a NEW shop cannot start relay sync (WiFi pairing still works). Waris vaults (R01-F2) are not changed
   here. Test: scripts/test_relay.py `young()` in the plain run; the sweeps are not exercised by a test.
+  **Update 21 Dec 2026 (review M1, BC-1579, D104):** the "two device ids" residual is closed for books made from
+  then on: a book grows only when two devices each had a parcel taken in or one acknowledged the other's parcel
+  (books made before keep the old rule; a young book of two devices holding nothing takes one parcel, so two big
+  first pages never refuse each other). A script that plays both devices still grows its books (BC-1580, the
+  owner's choice: no relay has an IP notion).
 - **C2, a supplier's "I got" counted as cash.** Both entry forms pre-ticked Cash for every new "I got", so goods taken
   on credit from a supplier were drawer cash ("40,000 short"). A supplier's "I got" now has no method (the section is
   hidden, the phone also nulls it at save, Windows likewise), and `khataCashBetween` counts money IN only for
