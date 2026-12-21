@@ -254,6 +254,9 @@ object Snapshots {
     @androidx.annotation.WorkerThread
     fun rebuildMissingBook(context: Context, live: File): Snapshot? {
         for (snap in list(context)) {
+            // A copy a NEWER build wrote is passed over, as the owner's restore refuses it (21 Dec 2026 review, L5,
+            // BC-1582): put in place, Room could not open it (no downgrade) and the book would not open at all.
+            if (!canOpen(userVersionOf(snap.file))) continue
             val tmp = File(live.parentFile, live.name + ".restoring")
             if (!foldedCopy(snap.file, tmp)) continue
             // No log or hot journal of the book that was moved aside may meet the new one (L2: a "-journal" too).

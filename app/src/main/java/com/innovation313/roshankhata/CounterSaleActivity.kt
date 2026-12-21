@@ -530,7 +530,12 @@ class CounterSaleActivity : BaseActivity() {
                         if (draft.lines.isNotEmpty() && draft.heldId != held[i].id) {
                             if (draft.posting) return@launch
                             val parked = Counter.holdTicket(draft)
-                            val ok = withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, parked) }.isSuccess }
+                            // Charge waits while the open ticket is parked, as it does for Hold (21 Dec 2026 review, L4,
+                            // BC-1581): a ticket charged meanwhile was also kept as held, and charging that later sold it twice.
+                            draft.posting = true
+                            val ok = try {
+                                withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, parked) }.isSuccess }
+                            } finally { draft.posting = false }
                             if (!ok) { message = getString(R.string.pos_hold_failed); return@launch }
                             draft.clearAfter(parked)
                         }

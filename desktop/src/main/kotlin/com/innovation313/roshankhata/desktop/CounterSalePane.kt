@@ -677,7 +677,11 @@ fun CounterSalePane(
                                 if (draft.lines.isNotEmpty() && draft.heldId != h.id) {
                                     if (draft.posting) return@launch
                                     val parked = Counter.holdTicket(draft)
-                                    val parkedOk = withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, parked) } }
+                                    // Charge waits while the open ticket is parked, as it does for Hold (21 Dec 2026 review, L4, BC-1581).
+                                    draft.posting = true
+                                    val parkedOk = try {
+                                        withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, parked) } }
+                                    } finally { draft.posting = false }
                                     parkedOk.exceptionOrNull()?.let { e -> told = counterFail(e); return@launch }
                                     draft.clearAfter(parked)
                                 }
