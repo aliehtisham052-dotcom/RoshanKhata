@@ -65,7 +65,7 @@ fun PartyTabs(type: PartyType, counts: Map<PartyType, Int>, onType: (PartyType) 
         PartyType.entries.forEach { t ->
             val on = t == type
             Row(
-                Modifier.weight(1f).height(32.dp).clip(RoundedCornerShape(11.dp))
+                Modifier.weight(1f).atLeastTall(32.dp).clip(RoundedCornerShape(11.dp))
                     .background(eased(if (on) Look.pickedFill else Color.Transparent))
                     .press(RoundedCornerShape(11.dp), role = Role.Tab, selected = on) { onType(t) }
                     .padding(horizontal = 6.dp),

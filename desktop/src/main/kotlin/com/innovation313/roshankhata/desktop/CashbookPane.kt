@@ -184,14 +184,14 @@ fun CashbookPane(
             EmptyState("ic_tile_cashbook", word(W.no_cash_entries), word(W.cashbook_separate_note), Modifier.weight(1f))
         } else ListCard(Modifier.weight(1f)) {
             ListHead(word(W.cashbook), lineCount.toString())
-            TableHead(listOf(word(W.date_label) to 150, word(W.cash_category_hint) to 0, word(W.amount) to 120, "" to 32, "" to 32, "" to 32), endAligned = setOf(2))
+            TableHead(listOf(word(W.date_label) to textWide(150), word(W.cash_category_hint) to 0, word(W.amount) to textWide(120), "" to 32, "" to 32, "" to 32), endAligned = setOf(2))
             ListBox(listState, Modifier.weight(1f).fillMaxWidth()) {
                 items(entries, key = { it.id }) { e ->
                     Row(
                         Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(Format.dateTime(e.timestamp), Modifier.width(150.dp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(Format.dateTime(e.timestamp), Modifier.width(textWide(150).dp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Column(Modifier.weight(1f)) {
                             // The counter's own categories in the owner's language, as the phone says them (3 Nov 2026 audit, L42).
                             Text(cashCategoryWord(e.category), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)

@@ -337,8 +337,8 @@ fun CounterSaleScreen(
                     }
                     HorizontalDivider(color = c.line)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                        Text(Format.money(draft.totals.grandTotal), color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        FitFigure(Format.money(draft.totals.grandTotal), c.ink, listOf(24, 20, 18, 16, 14))
                     }
                 }
                 Text(word(W.pos_paid), color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)

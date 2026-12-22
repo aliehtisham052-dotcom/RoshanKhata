@@ -42,7 +42,7 @@ class ProductAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_product, parent, false)
-        return VH(v)
+        return VH(v).also { TextFit.stackLineWhenLarge(it.tvName) }
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {

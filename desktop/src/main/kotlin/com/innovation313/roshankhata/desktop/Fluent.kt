@@ -547,8 +547,8 @@ fun DialogFrame(
             content = body
         )
         Rule()
-        Row(Modifier.fillMaxWidth().background(Look.layerAlt).padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (footerStart != null) Box(Modifier.weight(1f)) { footerStart() } else Spacer(Modifier.weight(1f))
+        // One line while its buttons fit; at large text they wrap, never one pushed out of the dialog (D01).
+        ButtonBand(Modifier.fillMaxWidth().background(Look.layerAlt).padding(horizontal = 24.dp, vertical = 12.dp), start = footerStart) {
             androidx.compose.runtime.CompositionLocalProvider(LocalDialogAnswer provides LocalDialogChrome.current?.answer) { footer() }
         }
     }
@@ -605,7 +605,7 @@ fun ChoiceBox(label: String?, value: String?, placeholder: String, onClick: () -
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         label?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
         Row(
-            Modifier.fillMaxWidth().height(if (tall) 48.dp else 32.dp).clip(Look.ctl).background(Look.control).border(1.dp, Look.edge, Look.ctl)
+            Modifier.fillMaxWidth().atLeastTall(if (tall) 48.dp else 32.dp).clip(Look.ctl).background(Look.control).border(1.dp, Look.edge, Look.ctl)
                 .press(Look.ctl, name = label?.let { it + ": " + (value ?: placeholder) }, onClick = onClick).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {

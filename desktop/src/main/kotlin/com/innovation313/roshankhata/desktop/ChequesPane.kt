@@ -185,7 +185,7 @@ fun ChequesPane(
                 else -> W.cheque_none_bounced
             }), null, Modifier.weight(1f))
         } else ListCard(Modifier.weight(1f)) {
-            TableHead(listOf(word(W.customer) to 0, word(W.cheque_number_hint).substringBefore("(").trim() to 160, word(W.date_label) to 170, word(W.amount) to 120), endAligned = setOf(3))
+            TableHead(listOf(word(W.customer) to 0, word(W.cheque_number_hint).substringBefore("(").trim() to textWide(160), word(W.date_label) to textWide(170), word(W.amount) to textWide(120)), endAligned = setOf(3))
             ListBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 itemsIndexed(shown, key = { _, it -> it.id }) { i, ch ->
                     ChequeRow(ch, i, stamp = stamping?.takeIf { it.first == ch.id }?.second, modifier = Modifier.animateItem(
@@ -375,7 +375,7 @@ private fun ChequeRow(ch: ChequeWithParty, index: Int, stamp: Int?, modifier: Mo
                 Text(word(if (ch.isReceived) W.cheque_received else W.cheque_issued), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
             }
         }
-        Column(Modifier.width(160.dp)) {
+        Column(Modifier.width(textWide(160).dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(ch.chequeNumber?.takeIf { it.isNotBlank() }?.let { "#$it" } ?: "—", Modifier.weight(1f, fill = false), color = c.ink, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 // Its picture is kept (schema 43).
@@ -383,7 +383,7 @@ private fun ChequeRow(ch: ChequeWithParty, index: Int, stamp: Int?, modifier: Mo
             }
             ch.bankName?.takeIf { it.isNotBlank() }?.let { Text(it, color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
-        Column(Modifier.width(170.dp)) {
+        Column(Modifier.width(textWide(170).dp)) {
             Text(Format.dateOnly(ch.dueDate), color = c.ink, fontSize = 13.sp, maxLines = 1)
             if (pending) {
                 // The due date is what sends the owner to the bank today.
@@ -399,7 +399,7 @@ private fun ChequeRow(ch: ChequeWithParty, index: Int, stamp: Int?, modifier: Mo
             } else Tag(word(statusWord), statusColour, statusTint)
         }
         MoneyText(
-            Format.money(ch.amount), if (quiet) c.inkSoft else if (ch.isReceived) Look.accent else c.owedToMe, Modifier.width(120.dp),
+            Format.money(ch.amount), if (quiet) c.inkSoft else if (ch.isReceived) Look.accent else c.owedToMe, Modifier.width(textWide(120).dp),
             sizes = listOf(14, 12, 11, 10), weight = if (quiet) FontWeight.Normal else FontWeight.SemiBold, align = androidx.compose.ui.text.style.TextAlign.End
         )
     }

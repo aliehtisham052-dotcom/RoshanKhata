@@ -67,7 +67,10 @@ fun TourWindowContent(onDone: () -> Unit) {
                 Text(word(s.title), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
         }
-        Text(word(s.desc), color = c.inkSoft, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        // It scrolls when large text needs more than the card has (D05); each step starts at its top.
+        androidx.compose.runtime.key(at) {
+            ScrollBox(Modifier.weight(1f).fillMaxWidth()) { Text(word(s.desc), color = c.inkSoft, fontSize = 16.sp) }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
             steps.indices.forEach { i ->
                 Box(Modifier.size(width = if (i == at) 20.dp else 8.dp, height = 8.dp).clip(RoundedCornerShape(4.dp))

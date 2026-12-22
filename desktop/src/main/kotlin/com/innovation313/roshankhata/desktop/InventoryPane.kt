@@ -150,7 +150,7 @@ fun InventoryPane(
             ListBox(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 items(corrections, key = { it.id }) { a ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(Format.dateTime(a.timestamp), Modifier.width(130.dp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                        Text(Format.dateTime(a.timestamp), Modifier.width(textWide(130, 2f).dp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, softWrap = false)
                         Text(names[a.productId] ?: a.productId.toString(), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(reasonWord(a.reason) + (a.note?.let { " · $it" } ?: ""), Modifier.weight(1f), color = c.inkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text((if (a.quantity > 0) "+" else "") + Calc.trim(a.quantity) + (com.innovation313.roshankhata.data.UnitWords.label(a.unit).let { u -> if (u.isEmpty()) "" else " $u" }), color = if (a.quantity < 0) c.owedToMe else c.iOwe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)

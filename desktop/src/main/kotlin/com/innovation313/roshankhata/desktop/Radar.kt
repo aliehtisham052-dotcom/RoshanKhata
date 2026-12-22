@@ -127,7 +127,7 @@ fun RadarChip(r: PaymentRadar.Reading, onClick: () -> Unit) {
     val text = if (from != null && to != null) word(W.radar_next_short, short(from), short(to)) else word(W.radar_title)
     HoverTip(word(W.radar_title)) {
         Row(
-            Modifier.height(26.dp).clip(shape).background(Look.subtle).press(shape, onClick = onClick).padding(horizontal = 9.dp),
+            Modifier.atLeastTall(26.dp).clip(shape).background(Look.subtle).press(shape, onClick = onClick).padding(horizontal = 9.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             // A shape by light, not colour alone (3 Nov 2026 audit, M45): circle, diamond, triangle — and the light

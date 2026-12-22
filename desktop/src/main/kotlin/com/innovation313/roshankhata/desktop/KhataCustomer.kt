@@ -502,7 +502,7 @@ private fun NoteDialog(name: String, note: String, onEdit: () -> Unit, onClose: 
 private fun AccountChip(text: String, ink: Color, tint: Color, icon: String?, onClick: (() -> Unit)? = null) {
     val shape = RoundedCornerShape(8.dp)
     Row(
-        Modifier.height(26.dp).clip(shape).background(tint)
+        Modifier.atLeastTall(26.dp).clip(shape).background(tint)
             .then(if (onClick != null) Modifier.press(shape, onClick = onClick) else Modifier)
             .padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)
@@ -516,7 +516,7 @@ private fun AccountChip(text: String, ink: Color, tint: Color, icon: String?, on
 @Composable
 internal fun WayButton(text: String, key: String?, icon: String, fill: Color, modifier: Modifier, onClick: () -> Unit) {
     Row(
-        modifier.height(40.dp).clip(RoundedCornerShape(12.dp)).background(fill)
+        modifier.atLeastTall(40.dp).clip(RoundedCornerShape(12.dp)).background(fill)
             // The way's own colour is dark by night too: an edge keeps the button's shape on the dark card (RK-247).
             .then(if (isDark()) Modifier.border(1.dp, Look.edge, RoundedCornerShape(12.dp)) else Modifier)
             .press(RoundedCornerShape(12.dp), wash = Color.White.copy(alpha = 0.12f), onClick = onClick).padding(horizontal = 10.dp),

@@ -105,6 +105,8 @@ class EntryDetailActivity : BaseActivity() {
         editReopen = editDraft.saved(savedInstanceState)
         editExtrasReopen = savedInstanceState?.getBundle(STATE_EDIT_EXTRAS)
         setContentView(R.layout.activity_entry_detail)
+        // With large text "Change" goes under the season and the kind, not beside them (lesson 58).
+        for (id in listOf(R.id.tvSeason, R.id.tvKind)) com.innovation313.roshankhata.ui.TextFit.stackLineWhenLarge(findViewById(id))
 
         // Edge-to-edge, the mechanism proven on the Home screen.
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
