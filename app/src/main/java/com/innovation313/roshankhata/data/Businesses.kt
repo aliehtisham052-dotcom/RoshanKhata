@@ -416,13 +416,13 @@ object Businesses {
 
     /**
      * [endSharing] for every shop on this phone, before an erase: the names of those whose heirs' copy or customer pages
-     * could not be taken back. A book that cannot be opened names nobody: nothing of it can be asked.
+     * could not be taken back, or whose book cannot be opened to ask it (said, not passed over in silence).
      */
     fun endSharingEverywhere(context: Context): List<String> {
         val open = active(context)
         return list(context).filter { b ->
             if (b.id == open.id) return@filter !runCatching { endSharing(context, KhataDatabase.get(context)) }.getOrDefault(true)
-            val db = runCatching { KhataDatabase.openOther(context, b) }.getOrNull() ?: return@filter false
+            val db = runCatching { KhataDatabase.openOther(context, b) }.getOrNull() ?: return@filter true
             try { !endSharing(context, db) } finally { runCatching { db.close() } }
         }.map { displayName(context, it) ?: Digits.string(context.resources, com.innovation313.roshankhata.R.string.business_numbered, it.id) }
     }

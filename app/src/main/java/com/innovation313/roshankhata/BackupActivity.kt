@@ -1836,7 +1836,7 @@ class BackupActivity : BaseActivity() {
                 .setMessage(getString(R.string.erase_sharing_left, left.joinToString(", ")))
                 .setNegativeButton(R.string.try_again) { _, _ -> endSharingThenErase() }
                 .setPositiveButton(R.string.erase_all_button) { _, _ -> eraseNow() }
-                .setCancelable(false)
+                .setNeutralButton(R.string.cancel, null)
                 .show()
         }
     }
