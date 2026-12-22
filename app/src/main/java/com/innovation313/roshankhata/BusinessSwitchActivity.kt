@@ -22,6 +22,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.data.BackupReminder
 import com.innovation313.roshankhata.data.BusinessDeleteSummary
 import com.innovation313.roshankhata.data.Businesses
+import com.innovation313.roshankhata.ui.BalanceWords
+import com.innovation313.roshankhata.ui.FormGuard
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.ScreenInsets
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +39,7 @@ import kotlinx.coroutines.withContext
  * handle after a switch would write an entry into the wrong book. There is
  * no way to half-switch, so there is no way to half-switch wrongly.
  *
- * Long-press offers Rename and, where it is safe, Delete — see
+ * The row's three dots (and a long press) offer Rename and, where it is safe, Delete — see
  * [Businesses.canDelete] for exactly when Delete is offered at all, and
  * [Businesses.delete] for what removing a shop actually does.
  */
@@ -128,26 +130,34 @@ class BusinessSwitchActivity : BaseActivity() {
         val et: EditText = view.findViewById(R.id.etBusinessName)
         et.setText(current.orEmpty())
         et.setSelection(et.text.length)
-        MaterialAlertDialogBuilder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.business_rename)
             .setView(view)
-            .setPositiveButton(R.string.save) { _, _ ->
-                val name = et.text.toString().trim()
-                if (name.isEmpty()) return@setPositiveButton
-                // The registry's commit() off the main thread (25 Nov 2026, the ANR audit); the list is drawn again after.
-                val app = applicationContext
-                com.innovation313.roshankhata.data.AppScope.launch {
-                    Businesses.rename(app, id, name)
-                    withContext(Dispatchers.Main) { if (!isFinishing && !isDestroyed) refresh() }
-                }
-            }
+            .setPositiveButton(R.string.save, null)
             .setNegativeButton(R.string.cancel, null)
             .show().also { com.innovation313.roshankhata.ui.KeyboardFollow.dialog(it) }
+        val opened = et.text.toString()
+        FormGuard.guard(this, dialog, typed = { et.text.toString() != opened })
+        FormGuard.onSave(dialog) {
+            val name = et.text.toString().trim()
+            // An empty name used to close the dialog with nothing said and nothing renamed; it stays and says why.
+            if (name.isEmpty()) {
+                et.error = getString(R.string.business_name_needed)
+                return@onSave false
+            }
+            // The registry's commit() off the main thread (25 Nov 2026, the ANR audit); the list is drawn again after.
+            val app = applicationContext
+            com.innovation313.roshankhata.data.AppScope.launch {
+                Businesses.rename(app, id, name)
+                withContext(Dispatchers.Main) { if (!isFinishing && !isDestroyed) refresh() }
+            }
+            true
+        }
         et.requestFocus()
     }
 
     /**
-     * What long-press opens: always Rename, and Delete too where
+     * What the three dots and a long press open: always Rename, and Delete too where
      * [Businesses.canDelete] allows it — Business 1 and the currently open
      * business never offer it at all, rather than offering it and then
      * explaining why it refused.
@@ -170,7 +180,15 @@ class BusinessSwitchActivity : BaseActivity() {
      */
     private fun promptDelete(business: Businesses.Business, display: String) {
         lifecycleScope.launch {
-            val summary = Businesses.summaryOf(this@BusinessSwitchActivity, business)
+            // A damaged book has no figures to give: the question is still asked, and says they are unknown (B-05).
+            val summary = try {
+                Businesses.summaryOf(this@BusinessSwitchActivity, business)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            if (isFinishing || isDestroyed) return@launch
             showDeleteConfirm(business, display, summary)
         }
     }
@@ -185,12 +203,13 @@ class BusinessSwitchActivity : BaseActivity() {
     private fun showDeleteConfirm(
         business: Businesses.Business,
         display: String,
-        summary: BusinessDeleteSummary
+        summary: BusinessDeleteSummary?
     ) {
-        val body = Digits.string(resources, R.string.business_delete_confirm_body,
+        val body = if (summary == null) getString(R.string.business_figures_unknown)
+        else Digits.string(resources, R.string.business_delete_confirm_body,
             summary.partyCount,
-            // In that shop's own sign, not the open shop's (23 Oct 2026, the review).
-            Format.money(summary.netBalance, com.innovation313.roshankhata.data.BusinessProfile.currencyOf(this, business.id))
+            // In that shop's own sign, not the open shop's (23 Oct 2026, the review), with who owes whom in words.
+            BalanceWords.line(this, summary.netBalance, com.innovation313.roshankhata.data.BusinessProfile.currencyOf(this, business.id))
         )
         com.innovation313.roshankhata.ui.TypeToConfirm.show(
             activity = this,
@@ -283,6 +302,7 @@ class BusinessSwitchActivity : BaseActivity() {
             val hint: TextView = v.findViewById(R.id.tvBizHint)
             val open: TextView = v.findViewById(R.id.tvBizOpen)
             val switch: View = v.findViewById(R.id.btnBizSwitch)
+            val more: View = v.findViewById(R.id.btnBizMore)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
@@ -326,6 +346,8 @@ class BusinessSwitchActivity : BaseActivity() {
                     switchAndRestart(b.id)
                 }
             }
+            holder.more.contentDescription = ctx.getString(R.string.business_more, display)
+            holder.more.setOnClickListener { showBusinessOptions(b) }
             holder.itemView.setOnLongClickListener {
                 showBusinessOptions(b)
                 true

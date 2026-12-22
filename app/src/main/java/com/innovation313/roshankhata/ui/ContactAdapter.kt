@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -34,12 +35,12 @@ class ContactAdapter(
          *
          * The tick is carried INSIDE the diffed row rather than held beside
          * the list, so DiffUtil can see it: tick one box and exactly one row
-         * is found changed, and exactly one row repaints. Matched on phone
-         * number, which is what the selection itself is keyed by.
+         * is found changed, and exactly one row repaints. Matched on
+         * number and name ([PhoneContact.key]), which is what the selection itself is keyed by.
          */
         private val DIFF = object : DiffUtil.ItemCallback<ContactRow>() {
             override fun areItemsTheSame(a: ContactRow, b: ContactRow) =
-                a.contact.phone == b.contact.phone
+                a.contact.key == b.contact.key
             override fun areContentsTheSame(a: ContactRow, b: ContactRow) = a == b
         }
     }
@@ -57,7 +58,7 @@ class ContactAdapter(
             val letter = if (!withSections) null else sectionOf(c)
             val head = if (letter != null && letter != last) letter else null
             if (letter != null) last = letter
-            ContactRow(c, c.phone in newSelected, head)
+            ContactRow(c, c.key in newSelected, head)
         })
     }
 
@@ -119,12 +120,15 @@ class ContactAdapter(
             holder.row.isEnabled = false
             holder.row.alpha = 0.55f
             holder.row.setOnClickListener(null)
+            ViewCompat.setStateDescription(holder.row, null)
         } else {
             holder.cb.visibility = View.VISIBLE
             holder.tvAdded.visibility = View.GONE
             holder.row.isEnabled = true
             holder.row.alpha = 1f
             holder.cb.isChecked = row.isSelected
+            // The box itself is skipped by TalkBack (the whole row is the control), so the row says when it is ticked.
+            ViewCompat.setStateDescription(holder.row, if (row.isSelected) ctx.getString(R.string.state_selected) else null)
             holder.row.setOnClickListener { onToggle(c) }
         }
     }

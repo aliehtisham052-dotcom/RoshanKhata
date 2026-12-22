@@ -46,6 +46,7 @@ import com.innovation313.roshankhata.ui.withStarters
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.DateTimeField
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.putWhole
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,6 +66,14 @@ class EntryDetailActivity : BaseActivity() {
     companion object {
         const val EXTRA_ENTRY_ID = "entry_id"
         const val EXTRA_PARTY_NAME = "party_name"
+
+        private const val STATE_EDIT_EXTRAS = "edit_entry_extras"
+        private const val X_TIME = "time"
+        private const val X_BATCH_PICKED = "batch_picked"
+        private const val X_BATCH = "batch"
+        private const val X_METHOD = "method"
+        private const val X_SIG_CHANGED = "sig_changed"
+        private const val X_SIG_FILE = "sig_file"
     }
 
     private var entryId: Long = 0
@@ -73,18 +82,28 @@ class EntryDetailActivity : BaseActivity() {
     /** This entry's goods lines, in order. Empty for a money-only entry. */
     private var items: List<EntryItem> = emptyList()
 
-    /** The Edit entry form while open (M90, 8 Nov 2026): its five text boxes survive a rotation, dark mode or a killed process. */
+    /** The Edit entry form while open (M90, 8 Nov 2026): its text boxes survive a rotation, dark mode or a killed process. */
     private val editDraft = com.innovation313.roshankhata.ui.FormDraft("edit_entry_form")
     private var editReopen: com.innovation313.roshankhata.ui.FormDraft.Saved? = null
+
+    /**
+     * What the open Edit form holds besides its boxes (22 Dec 2026): the day, the batch, the way of paying and the
+     * signature. Turned with a corrected date, the form came back with the old one and Save wrote it.
+     */
+    private var editExtras: (() -> Bundle)? = null
+    private var editExtrasReopen: Bundle? = null
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         editDraft.save(outState)
+        // As the draft itself: not while the form is being written, or it would open again over its own row.
+        if (!editDraft.writing) editExtras?.let { outState.putBundle(STATE_EDIT_EXTRAS, it()) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         editReopen = editDraft.saved(savedInstanceState)
+        editExtrasReopen = savedInstanceState?.getBundle(STATE_EDIT_EXTRAS)
         setContentView(R.layout.activity_entry_detail)
 
         // Edge-to-edge, the mechanism proven on the Home screen.
@@ -101,6 +120,7 @@ class EntryDetailActivity : BaseActivity() {
         // An entry a bill, plan, cheque or ticket wrote is changed there, not here (21 Oct 2026).
         findViewById<ImageButton>(R.id.btnDelete).setOnClickListener { com.innovation313.roshankhata.ui.LinkedEntry.check(this, com.innovation313.roshankhata.data.KhataDatabase.get(this).khataDao(), entryId) { confirmDelete() } }
         findViewById<MaterialButton>(R.id.btnEdit).setOnClickListener { com.innovation313.roshankhata.ui.LinkedEntry.check(this, com.innovation313.roshankhata.data.KhataDatabase.get(this).khataDao(), entryId) { showEditDialog() } }
+        receiptReady(false)
         findViewById<MaterialButton>(R.id.btnShare).setOnClickListener { shareReceipt() }
         findViewById<MaterialButton>(R.id.btnPrint).setOnClickListener { printReceipt() }
         // The customer's signature (6 Oct). A helper's phone shows it but cannot take one.
@@ -151,10 +171,11 @@ class EntryDetailActivity : BaseActivity() {
             }
             ChoiceSheet.show(this, getString(R.string.season_pick), choices, options.indexOf(shown)) { i ->
                 val pick = options[i]
-                lifecycleScope.launch {
-                    KhataDatabase.get(this@EntryDetailActivity).khataDao()
-                        .setEntrySeason(e.id, if (pick == byDate) null else pick.key)
-                    load()
+                // On AppScope (22 Dec 2026): Back cannot cancel it, and a write that fails is said, never a crash.
+                val dao = KhataDatabase.get(this).khataDao()
+                AppScope.launch {
+                    dao.setEntrySeason(e.id, if (pick == byDate) null else pick.key)
+                    withContext(Dispatchers.Main) { if (!isFinishing && !isDestroyed) load() }
                 }
             }
         }
@@ -272,7 +293,7 @@ class EntryDetailActivity : BaseActivity() {
             entry = e
             items = dao.itemsOfEntry(entryId)
             render(e)
-            editReopen?.let { r -> editReopen = null; if (!isFinishing && !isDestroyed) showEditDialog(r) }
+            editReopen?.let { r -> editReopen = null; if (!isFinishing && !isDestroyed) showEditDialog(r, editExtrasReopen); editExtrasReopen = null }
         }
     }
 
@@ -405,12 +426,22 @@ class EntryDetailActivity : BaseActivity() {
         // In the statement's words, his side, since this card is what the customer is sent (ReceiptBalance).
         val tvBalance = findViewById<TextView>(R.id.tvBalance)
         tvBalance.text = "…"
+        receiptReady(false)
         lifecycleScope.launch {
             val after = runCatching { KhataDatabase.get(this@EntryDetailActivity).khataDao().balanceAfterEntry(e) }.getOrNull()
             if (isFinishing || isDestroyed) return@launch
             tvBalance.text = after?.let {
                 com.innovation313.roshankhata.data.ReceiptBalance.named(words, it, shop, partyName)
             } ?: "—"
+            receiptReady(true)
+        }
+    }
+
+    /** Share and Print wait for the balance (22 Dec 2026): a quick tap sent the customer a receipt whose balance read "…". */
+    private fun receiptReady(ready: Boolean) {
+        for (id in intArrayOf(R.id.btnShare, R.id.btnPrint)) findViewById<MaterialButton>(id).apply {
+            isEnabled = ready
+            alpha = if (ready) 1f else 0.5f
         }
     }
 
@@ -422,8 +453,8 @@ class EntryDetailActivity : BaseActivity() {
      * that is not a typo an owner makes, and flipping it is a different and
      * far riskier operation than fixing what this entry actually says.
      */
-    private fun showEditDialog(restore: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
-        if (!com.innovation313.roshankhata.ui.AccessUi.may(this, KhataDatabase.get(this).khataDao()) { showEditDialog(restore) }) return
+    private fun showEditDialog(restore: com.innovation313.roshankhata.ui.FormDraft.Saved? = null, extras: Bundle? = null) {
+        if (!com.innovation313.roshankhata.ui.AccessUi.may(this, KhataDatabase.get(this).khataDao()) { showEditDialog(restore, extras) }) return
         val e = entry ?: return
         // An entry made with the item list — several items, a rate, or a free
         // item — is edited on the full form it was made on; this small dialog
@@ -495,6 +526,20 @@ class EntryDetailActivity : BaseActivity() {
                 )
             }
         )
+        // The waiting copy of a signature drawn on this form, for a screen rebuilt under it (as the add-entry form keeps one).
+        val sigFile = java.io.File(cacheDir, "edit_entry_sig_${e.id}.png")
+        sigRow.onChanged = { bmp ->
+            com.innovation313.roshankhata.ui.ImageFiles.LINE.run {
+                if (bmp == null) com.innovation313.roshankhata.ui.ImageFiles.delete(sigFile)
+                else com.innovation313.roshankhata.ui.ImageFiles.writePng(bmp, sigFile)
+            }
+        }
+        if (extras?.getBoolean(X_SIG_CHANGED) == true) {
+            val kept = extras.getString(X_SIG_FILE)
+            com.innovation313.roshankhata.ui.ImageFiles.LINE.ask<Bitmap?>(
+                null, { kept?.let { com.innovation313.roshankhata.ui.ImageFiles.readPng(java.io.File(it)) } }
+            ) { bmp -> if (!isFinishing && !isDestroyed && !sigRow.changed) sigRow.restoreChanged(bmp) }
+        }
         lifecycleScope.launch {
             val old = withContext(Dispatchers.IO) {
                 com.innovation313.roshankhata.data.EntrySignature.load(this@EntryDetailActivity, e.id)
@@ -532,7 +577,7 @@ class EntryDetailActivity : BaseActivity() {
         }
         etAmount.setOnClickListener { showPad() }
 
-        etNote.setText(e.note.orEmpty())
+        etNote.putWhole(e.note)
         // Pre-fill without asking the adapter to match — see the same call in
         // BillsActivity. Harmless today because the products load after this,
         // and not left resting on that ordering.
@@ -566,7 +611,9 @@ class EntryDetailActivity : BaseActivity() {
         var batchOptions: List<BatchOption> = emptyList()
         // A batch the owner picked himself. The button is primed with the entry's own batch after the form opens,
         // so what it shows is not compared; the owner's pick is what counts as a change when he leaves.
-        var batchPicked = false
+        var batchPicked = extras?.getBoolean(X_BATCH_PICKED) ?: false
+        // The batch picked before the screen was rebuilt, until the lookup below offers it again.
+        var pendingBatch: Long? = extras?.getLong(X_BATCH, 0L)?.takeIf { it > 0L }
 
         fun labelFor(batch: BatchOption?) = if (batch == null) {
             getString(R.string.pick_batch)
@@ -612,7 +659,9 @@ class EntryDetailActivity : BaseActivity() {
                     btnBatch.visibility = View.VISIBLE
                     // A batch already chosen survives a lookup that still
                     // offers it; the item name did not really change.
-                    selectedBatch = selectedBatch?.takeIf { sel -> batchOptions.any { it.id == sel.id } }
+                    selectedBatch = pendingBatch?.let { id -> batchOptions.find { it.id == id } }
+                        ?: selectedBatch?.takeIf { sel -> batchOptions.any { it.id == sel.id } }
+                    pendingBatch = null
                     btnBatch.text = labelFor(selectedBatch)
                     wireBatchClick()
                 }
@@ -628,10 +677,13 @@ class EntryDetailActivity : BaseActivity() {
         } else if (e.isGiven && entryProductId != null) {
             lifecycleScope.launch {
                 val options = dao.productById(entryProductId)?.let { com.innovation313.roshankhata.data.Fefo.options(dao, it) } ?: emptyList()
+                // Another item is in the box by now (a restored form's): its own lookup answers.
+                if (etItemName.text.toString().trim() != line?.itemName.orEmpty().trim()) return@launch
                 batchOptions = options
                 if (options.isNotEmpty()) {
                     btnBatch.visibility = View.VISIBLE
-                    selectedBatch = line?.billItemId?.let { id -> options.find { it.id == id } }
+                    selectedBatch = (if (batchPicked) pendingBatch else line?.billItemId)?.let { id -> options.find { it.id == id } }
+                    pendingBatch = null
                     btnBatch.text = labelFor(selectedBatch)
                     wireBatchClick()
                 } else {
@@ -665,7 +717,8 @@ class EntryDetailActivity : BaseActivity() {
 
         // Starts at whatever the entry already carries, so leaving it alone
         // leaves it alone.
-        var chosenTime = e.timestamp
+        var chosenTime = extras?.getLong(X_TIME, e.timestamp) ?: e.timestamp
+        editTime = chosenTime
         DateTimeField.attach(
             activity = this,
             button = view.findViewById(R.id.btnEditDate),
@@ -673,10 +726,55 @@ class EntryDetailActivity : BaseActivity() {
         ) { chosenTime = it; editTime = it }
 
         // The boxes as the entry filled them, to tell a correction from a look.
-        val boxes = listOf(etAmount, etNote, etItemName, etQuantity, etUnit)
+        // How the money came or went, correctable here too (22 Dec 2026): a bank transfer saved as the usual Cash made the
+        // drawer's count wrong, and the only cure was to delete the entry and write it again. Shown only where the full
+        // form asks it (KhataMoney.carriesMethod), and never on an opening balance; hidden, what was saved stays.
+        val etRef = view.findViewById<EditText>(R.id.etEditPaymentRef)
+        val cgMethod = view.findViewById<com.google.android.material.chip.ChipGroup>(R.id.cgEditMethod)
+        val methods = mapOf(
+            R.id.chipEditCash to PaymentMethod.CASH, R.id.chipEditBank to PaymentMethod.BANK,
+            R.id.chipEditCheque to PaymentMethod.CHEQUE, R.id.chipEditOnline to PaymentMethod.ONLINE,
+            R.id.chipEditWallet to PaymentMethod.WALLET
+        )
+        fun chosenMethod(): String? = methods[cgMethod.checkedChipId]
+        fun showRef() {
+            val on = com.innovation313.roshankhata.data.PaymentRef.applies(chosenMethod())
+            etRef.visibility = if (on) View.VISIBLE else View.GONE
+            view.findViewById<View>(R.id.tvEditPaymentRefLabel).visibility = etRef.visibility
+        }
+        etRef.putWhole(e.paymentRef)
+        val firstMethod = if (extras?.containsKey(X_TIME) == true) extras.getString(X_METHOD) else e.paymentMethod
+        methods.entries.firstOrNull { it.value == firstMethod }?.let { cgMethod.check(it.key) }
+        cgMethod.setOnCheckedStateChangeListener { _, _ -> showRef() }
+        showRef()
+        val kind = com.innovation313.roshankhata.data.EntryKind.of(e.entryKind)
+        // Whose account it is, once read; null until then, and the row stays hidden.
+        var isCustomer: Boolean? = null
+        fun carries(hasGoods: Boolean): Boolean = isCustomer?.let {
+            com.innovation313.roshankhata.data.KhataMoney.carriesMethod(e.isGiven, it, hasGoods, kind == com.innovation313.roshankhata.data.EntryKind.MONEY)
+        } ?: false
+        if (kind != com.innovation313.roshankhata.data.EntryKind.OPENING) lifecycleScope.launch {
+            isCustomer = runCatching { dao.getParty(e.partyId)?.isCustomer }.getOrNull()
+            if (carries(items.isNotEmpty())) view.findViewById<View>(R.id.blockEditMethod).visibility = View.VISIBLE
+        }
+
+        val boxes = listOf(etAmount, etNote, etItemName, etQuantity, etUnit, etRef)
         val opened = boxes.map { it.text.toString() }
         com.innovation313.roshankhata.ui.FormDraft.fill(boxes, restore?.texts)
         editDraft.open(0) { boxes }
+        editExtras = {
+            Bundle().apply {
+                putLong(X_TIME, chosenTime)
+                putBoolean(X_BATCH_PICKED, batchPicked)
+                (selectedBatch?.id ?: pendingBatch)?.let { putLong(X_BATCH, it) }
+                putString(X_METHOD, chosenMethod())
+                putBoolean(X_SIG_CHANGED, sigRow.changed)
+                if (sigRow.changed && sigRow.current != null) putString(X_SIG_FILE, sigFile.path)
+            }
+        }
+        // An item changed before the rebuild: its product and batches are looked up again.
+        val restoredItem = etItemName.text.toString().trim()
+        if (restore != null && restoredItem != line?.itemName.orEmpty().trim()) refreshBatchButton(restoredItem)
 
         MaterialAlertDialogBuilder(this)
             .setView(view)
@@ -695,14 +793,6 @@ class EntryDetailActivity : BaseActivity() {
                         etAmount.requestFocus()
                         return@onSaveWrite
                     }
-                    // Only money, note and date live on the entry. The legacy goods
-                    // columns are carried through untouched (copy keeps them) —
-                    // nothing writes them any more.
-                    val updated = e.copy(
-                        amount = amount,
-                        note = etNote.text.toString().trim().ifBlank { null },
-                        timestamp = chosenTime
-                    )
                     // The goods, as the entry's complete new set of lines. A
                     // several-line entry keeps its lines untouched (see above).
                     // A single line keeps its rate and bonus flag, which this
@@ -726,19 +816,32 @@ class EntryDetailActivity : BaseActivity() {
                             )
                         )
                     }
+                    // Money, note, date and the way of paying live on the entry. The legacy goods
+                    // columns are carried through untouched (copy keeps them) —
+                    // nothing writes them any more. Goods written in here carry no way of paying.
+                    val asked = view.findViewById<View>(R.id.blockEditMethod).visibility == View.VISIBLE
+                    val method = if (!asked) e.paymentMethod else if (carries(newItems.isNotEmpty())) chosenMethod() else null
+                    val updated = e.copy(
+                        amount = amount,
+                        note = etNote.text.toString().trim().ifBlank { null },
+                        timestamp = chosenTime,
+                        paymentMethod = method,
+                        paymentRef = if (asked) com.innovation313.roshankhata.data.PaymentRef.clean(method, etRef.text.toString()) else e.paymentRef
+                    )
                     // On AppScope through the form's Save (17 Nov 2026, L003): a quick Back press right after cannot
                     // cancel a correction, and the form closes only once it is written.
                     val sigChanged = sigRow.changed
                     val sig = sigRow.current
                     var savedItems: List<EntryItem> = newItems
+                    var pictureLost = false
                     var pair: com.innovation313.roshankhata.data.LedgerEntry? = null
                     commit(com.innovation313.roshankhata.ui.FormGuard.Pending({
                         // The edit and its row in Who did what are one transaction (21 Dec 2026 review, L3, BC-1576).
                         dao.updateEntryWithItemsAudited(updated, newItems)
-                        if (sigChanged) runCatching {
+                        if (sigChanged) pictureLost = runCatching {
                             if (sig != null) com.innovation313.roshankhata.data.EntrySignature.save(applicationContext, updated.id, sig)
                             else com.innovation313.roshankhata.data.EntrySignature.delete(applicationContext, updated.id)
-                        }
+                        }.isFailure
                         savedItems = dao.itemsOfEntry(updated.id)
                         // Half of a cash sale whose amount changed: its other half is asked about (3 Nov 2026 audit, M13).
                         pair = if (e.pairedEntryId == null || !com.innovation313.roshankhata.data.Money.isNotZero(amount - e.amount)) null
@@ -749,8 +852,8 @@ class EntryDetailActivity : BaseActivity() {
                             items = savedItems
                             render(updated)
                             if (sigChanged) showSignature()
-                            Toast.makeText(this@EntryDetailActivity, R.string.saved, Toast.LENGTH_SHORT)
-                                .show()
+                            Toast.makeText(this@EntryDetailActivity, if (pictureLost) R.string.picture_not_saved else R.string.saved,
+                                if (pictureLost) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
                             pair?.let { other ->
                                 AlertDialog.Builder(this@EntryDetailActivity)
                                     .setTitle(R.string.edit_pair_title)
@@ -768,13 +871,19 @@ class EntryDetailActivity : BaseActivity() {
                 }
                 // Back, a tap beside it or Cancel threw a correction away in silence (5 Nov 2026, the supplier bill's
                 // flaw): a changed box, day, batch or signature asks first; an edit only looked at closes at once.
-                form.setOnDismissListener { editDraft.closed(this@EntryDetailActivity) }
+                form.setOnDismissListener {
+                    editDraft.closed(this@EntryDetailActivity)
+                    if (!isChangingConfigurations) {
+                        editExtras = null
+                        com.innovation313.roshankhata.ui.ImageFiles.LINE.run { com.innovation313.roshankhata.ui.ImageFiles.delete(sigFile) }
+                    }
+                }
                 com.innovation313.roshankhata.ui.FormGuard.guard(
                     activity = this@EntryDetailActivity,
                     dialog = form,
                     typed = {
                         boxes.map { it.text.toString() } != opened || chosenTime != e.timestamp ||
-                            batchPicked || sigRow.changed
+                            batchPicked || sigRow.changed || chosenMethod() != e.paymentMethod
                     }
                 )
             }
@@ -880,18 +989,39 @@ class EntryDetailActivity : BaseActivity() {
         )
     }
 
-    /** The redesigned signature screen (18 Oct); saved the moment it comes back. */
+    /**
+     * The first signature is anyone's to take at the counter. One already there is the customer's word on this entry
+     * (H4-12, 22 Dec 2026): replacing it asks what changing the entry asks, and is written in Who did what.
+     */
     private fun takeSignature() {
+        val dao = KhataDatabase.get(this).khataDao()
+        lifecycleScope.launch {
+            val signed = withContext(Dispatchers.IO) {
+                com.innovation313.roshankhata.data.EntrySignature.load(this@EntryDetailActivity, entryId) != null
+            }
+            if (isFinishing || isDestroyed) return@launch
+            if (signed) com.innovation313.roshankhata.ui.AccessUi.edit(this@EntryDetailActivity, dao) { drawSignature(replaces = true) }
+            else drawSignature(replaces = false)
+        }
+    }
+
+    /** The redesigned signature screen (18 Oct); saved the moment it comes back. */
+    private fun drawSignature(replaces: Boolean) {
+        val dao = KhataDatabase.get(this).khataDao()
         com.innovation313.roshankhata.ui.SignatureSheet.show(this, signatureAbout()) { bmp ->
             lifecycleScope.launch {
                 val ok = withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    runCatching { com.innovation313.roshankhata.data.EntrySignature.save(this@EntryDetailActivity, entryId, bmp) }.isSuccess
+                    val saved = runCatching { com.innovation313.roshankhata.data.EntrySignature.save(this@EntryDetailActivity, entryId, bmp) }.isSuccess
+                    if (saved && replaces) runCatching {
+                        dao.log(com.innovation313.roshankhata.data.AuditAction.SIGNATURE_REPLACED, com.innovation313.roshankhata.data.Access.userName, "transactions", entryId)
+                    }
+                    saved
                 }
                 if (ok) {
                     com.innovation313.roshankhata.ui.SavedCard.show(this@EntryDetailActivity, getString(R.string.saved))
                     showSignature()
                 } else {
-                    Toast.makeText(this@EntryDetailActivity, R.string.share_failed, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@EntryDetailActivity, R.string.picture_not_saved, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -919,7 +1049,7 @@ class EntryDetailActivity : BaseActivity() {
         if (devices.isEmpty()) {
             com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setMessage(R.string.print_no_printer)
-                .setPositiveButton(android.R.string.ok, null)
+                .setPositiveButton(R.string.ok, null)
                 .show()
             return
         }

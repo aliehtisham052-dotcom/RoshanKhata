@@ -26,6 +26,13 @@
         android:textSize="13sp"
         android:textStyle="bold" />
 
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="10dp"
+        android:labelFor="@+id/etCreditLimit"
+        android:text="@string/credit_limit_hint"
+        android:textAlignment="viewStart" />
+
     <EditText
         style="@style/EditorField"
         android:id="@+id/etCreditLimit"
@@ -33,8 +40,9 @@
         android:textAlignment="viewStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:hint="@string/credit_limit_hint"
+        android:layout_marginTop="4dp"
+        android:imeOptions="actionDone"
+        android:maxLength="40"
         android:importantForAutofill="no"
         android:inputType="numberDecimal" />
 

@@ -82,7 +82,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:minHeight="32dp"
+                android:minHeight="48dp"
                 android:gravity="center_vertical"
                 android:background="?attr/selectableItemBackground"
                 android:textColor="@color/header_on_dark"
@@ -144,7 +144,9 @@
                         android:paddingStart="14dp"
                         android:paddingEnd="4dp">
 
+                        <!-- Set in code to the shop's own sign (Currency.symbol); the text here is only the first frame's. -->
                         <TextView
+                            android:id="@+id/tvAmountCurrency"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/currency_rs"
@@ -174,6 +176,7 @@
                                 android:gravity="start|center_vertical"
                                 android:hint="@string/amount"
                                 android:importantForAutofill="no"
+                                android:imeOptions="actionDone"
                                 android:inputType="phone"
                                 android:maxLines="1"
                                 android:textColor="@color/ink"
@@ -202,11 +205,12 @@
                             android:id="@+id/calcBack"
                             style="@style/Widget.MaterialComponents.Button.TextButton"
                             android:layout_width="52dp"
-                            android:layout_height="52dp"
+                            android:layout_height="wrap_content"
                             android:contentDescription="@string/calc_backspace"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:minWidth="0dp"
+                            android:minHeight="52dp"
                             android:padding="0dp"
                             android:text="@string/calc_backspace"
                             android:textColor="@color/ink_soft"
@@ -300,7 +304,7 @@
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:letterSpacing="0"
-                        android:minHeight="44dp"
+                        android:minHeight="48dp"
                         android:textAllCaps="false"
                         android:textColor="@color/brand_green_text"
                         android:textSize="14sp"
@@ -344,10 +348,10 @@
         android:textColor="@color/ink"
         app:strokeColor="@color/editor_field_stroke"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="48dp"
                     android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
+                    android:insetTop="4dp"
+                    android:insetBottom="4dp"
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:text="@string/quick_amount_quarter"
@@ -361,11 +365,11 @@
         android:textColor="@color/ink"
         app:strokeColor="@color/editor_field_stroke"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
+                    android:insetTop="4dp"
+                    android:insetBottom="4dp"
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:text="@string/quick_amount_half"
@@ -379,11 +383,11 @@
         android:textColor="@color/ink"
         app:strokeColor="@color/editor_field_stroke"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
+                    android:insetTop="4dp"
+                    android:insetBottom="4dp"
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:text="@string/quick_amount_three_quarter"
@@ -397,11 +401,11 @@
         android:textColor="@color/ink"
         app:strokeColor="@color/editor_field_stroke"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
+                    android:insetTop="4dp"
+                    android:insetBottom="4dp"
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
                     android:text="@string/quick_amount_full"
@@ -574,6 +578,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:importantForAutofill="no"
+                android:imeOptions="actionDone"
+                android:maxLength="40"
                 android:inputType="textVisiblePassword|textNoSuggestions"
                 android:maxLines="1"
                 android:textAlignment="viewStart"
@@ -604,14 +610,22 @@
           line to write in, and a fixed height gives it that without making the
           field's size depend on how tall the phone happens to be.
         -->
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etNote"
+        android:text="@string/note_optional"
+        android:textAlignment="viewStart" />
+
         <EditText
             style="@style/EditorField"
             android:id="@+id/etNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:gravity="top|start"
             android:hint="@string/note_optional"
+            android:maxLength="500"
             android:importantForAutofill="no"
             android:inputType="textMultiLine|textCapSentences"
             android:maxLines="4"
@@ -677,7 +691,7 @@
             android:textColor="@color/brand_green_text"
             app:strokeColor="@color/editor_field_stroke"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginTop="8dp"
             android:textAllCaps="false"
             android:visibility="gone"
@@ -690,7 +704,7 @@
             android:textColor="@color/brand_green_text"
             app:strokeColor="@color/editor_field_stroke"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginTop="8dp"
             android:text="@string/bill_scan"
             android:textAllCaps="false"
@@ -707,6 +721,13 @@
             android:layout_marginTop="4dp"
             android:orientation="vertical" />
 
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etItemName"
+        android:text="@string/item_name_hint"
+        android:textAlignment="viewStart" />
+
         <AutoCompleteTextView
             style="@style/EditorField"
             android:popupBackground="@drawable/bg_dropdown_popup"
@@ -714,9 +735,10 @@
             android:id="@+id/etItemName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:hint="@string/item_name_hint"
             android:importantForAutofill="no"
+            android:imeOptions="actionNext"
             android:inputType="text"
             android:completionThreshold="1" />
 
@@ -725,6 +747,13 @@
           read whole in every language; a third of the row cut it off.
           Then Quantity × Rate side by side, as a bill reads.
         -->
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etUnit"
+        android:text="@string/unit_short"
+        android:textAlignment="viewStart" />
+
         <AutoCompleteTextView
             style="@style/EditorField"
             android:popupBackground="@drawable/bg_dropdown_popup"
@@ -732,14 +761,44 @@
             android:id="@+id/etUnit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:completionThreshold="1"
             android:hint="@string/unit_hint"
             android:importantForAutofill="no"
+            android:imeOptions="actionNext"
             android:inputType="text" />
 
         <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:baselineAligned="false"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/FormFieldLabel"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:labelFor="@+id/etQuantity"
+                android:text="@string/quantity_hint"
+                android:textAlignment="viewStart" />
+
+            <!-- Shown with the rate box (PartyDetailActivity). -->
+            <TextView
+                android:id="@+id/tvRateLabel"
+                style="@style/FormFieldLabel"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:labelFor="@+id/etRate"
+                android:text="@string/entry_rate_hint"
+                android:textAlignment="viewStart"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_marginTop="4dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
@@ -752,7 +811,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="@string/quantity_hint"
+                android:imeOptions="actionNext"
+                android:maxLength="40"
                 android:importantForAutofill="no"
                 android:inputType="numberDecimal" />
 
@@ -771,7 +831,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:hint="@string/entry_rate_hint"
+                android:imeOptions="actionDone"
+                android:maxLength="40"
                 android:importantForAutofill="no"
                 android:inputType="numberDecimal"
                 android:visibility="gone" />
@@ -919,7 +980,7 @@
         android:textColor="@color/ink"
         app:strokeColor="@color/editor_field_stroke"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginTop="8dp"
             android:text="@string/pick_batch"
             android:visibility="gone"
@@ -937,7 +998,7 @@
             app:strokeColor="@color/editor_field_stroke"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="44dp"
+            android:minHeight="48dp"
             android:layout_marginTop="8dp"
             android:text="@string/supplier_bill_button"
             android:textAllCaps="false"
@@ -951,7 +1012,7 @@
             android:textColor="@color/brand_green_text"
             app:strokeColor="@color/editor_field_stroke"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginTop="8dp"
             android:text="@string/add_line"
             android:textAllCaps="false"
@@ -1001,23 +1062,24 @@
         <RadioGroup
             android:layout_marginTop="8dp"
             android:id="@+id/rgRecovery"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <RadioButton
                 android:id="@+id/rbCertain"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+            android:minHeight="48dp"
                 android:checked="true"
                 android:text="@string/recovery_certain"
                 android:textSize="13sp" />
 
             <RadioButton
                 android:id="@+id/rbDoubtful"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+            android:minHeight="48dp"
                 android:text="@string/recovery_doubtful"
                 android:textSize="13sp" />
         </RadioGroup>

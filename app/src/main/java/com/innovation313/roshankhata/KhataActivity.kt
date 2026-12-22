@@ -124,6 +124,9 @@ class KhataActivity : BaseActivity() {
     /** Customers picked for deleting. Empty means nothing is being picked. */
     private val selectedIds = mutableSetOf<Long>()
 
+    /** True from a rebuilt screen's onCreate until the book is read and its picks are shown again. */
+    private var picksRestored = false
+
     private lateinit var selectionBar: View
     private lateinit var tvSelectedCount: TextView
     private lateinit var btnSelectAll: com.google.android.material.button.MaterialButton
@@ -227,6 +230,8 @@ class KhataActivity : BaseActivity() {
         outState.putString("k_sort", sortMode.name)
         outState.putString("k_side", sideFilter.name)
         outState.putString("k_type", typeFilter.name)
+        // Customers ticked for deleting are not un-ticked by a turned phone (22 Dec 2026).
+        if (selectedIds.isNotEmpty()) outState.putLongArray("k_picked", selectedIds.toLongArray())
         outState.putLong("k_from", dateRange.from); outState.putLong("k_to", dateRange.to); outState.putInt("k_label", dateRange.labelRes)
     }
 
@@ -238,6 +243,7 @@ class KhataActivity : BaseActivity() {
             runCatching { b.getString("k_sort")?.let { sortMode = SortMode.valueOf(it) } }
             runCatching { b.getString("k_side")?.let { sideFilter = SideFilter.valueOf(it) } }
             runCatching { b.getString("k_type")?.let { typeFilter = TypeFilter.valueOf(it) } }
+            b.getLongArray("k_picked")?.let { selectedIds.addAll(it.toList()); picksRestored = selectedIds.isNotEmpty() }
             if (b.containsKey("k_from")) dateRange = DateRangeFilter.Range(b.getLong("k_from"), b.getLong("k_to"), b.getInt("k_label"))
         }
 
@@ -342,6 +348,10 @@ class KhataActivity : BaseActivity() {
         findViewById<View>(R.id.btnEmptyAdd).setOnClickListener { showAddPartyChoice() }
 
         etSearch = findViewById(R.id.etSearchParties)
+        // While a name is typed the shop's row, tabs, totals and tools step aside for the results.
+        com.innovation313.roshankhata.ui.SearchRoom.watch(etSearch, listOf(
+            findViewById(R.id.businessHeaderRow), findViewById(R.id.typeTabs), findViewById(R.id.rowTotals), findViewById(R.id.rowTools)
+        ))
 
         // No dropdown. It floated over the list while the list narrowed
         // underneath it, so the same customer appeared twice — once in a panel
@@ -490,6 +500,12 @@ class KhataActivity : BaseActivity() {
                 renderTotals()
                 renderPartySummary(list)
                 render()
+                if (picksRestored) {
+                    picksRestored = false
+                    // Someone gone meanwhile is not carried as picked: the count must be the rows that will go.
+                    selectedIds.retainAll(list.mapTo(HashSet()) { it.id })
+                    renderSelection()
+                }
                 startDailyCopy()
 
                 // The search keys for this book, folded once, off the main thread (P1, 7 Oct) — see NameSearch.Key.
@@ -565,12 +581,17 @@ class KhataActivity : BaseActivity() {
 
         ChoiceSheet.show(this, getString(R.string.add_party), options) { which ->
             when (which) {
-                0 -> startActivity(Intent(this, ImportContactsActivity::class.java))
+                0 -> importContacts.launch(Intent(this, ImportContactsActivity::class.java))
                 1 -> showAddPartyDialog()
                 2 -> importCustomers()
             }
         }
     }
+
+    /** The contacts page; its "Add manually" comes back here to the form it names (it only closed the page before). */
+    private val importContacts = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result -> if (result.resultCode == ImportContactsActivity.RESULT_ADD_BY_HAND) showAddPartyDialog() }
 
     /** The file is read only after the gate, and nothing is written before the owner's "Bring them in". */
     private val pickCustomersCsv = registerForActivityResult(
@@ -592,7 +613,12 @@ class KhataActivity : BaseActivity() {
     }
 
     private sealed class CsvRead {
-        class Rows(val incoming: com.innovation313.roshankhata.data.CsvImport.Incoming) : CsvRead()
+        class Rows(
+            val incoming: com.innovation313.roshankhata.data.CsvImport.Incoming,
+            val read: com.innovation313.roshankhata.data.CsvImport.Read
+        ) : CsvRead()
+        /** Not brought in, with the reason: an Excel file, not a list, or a balance column the file does not name. */
+        class Refused(val read: com.innovation313.roshankhata.data.CsvImport.Read) : CsvRead()
         object Empty : CsvRead()
         object TooBig : CsvRead()
     }
@@ -614,30 +640,49 @@ class KhataActivity : BaseActivity() {
                         }
                         out.toByteArray()
                     }
-                    // Read as the computer reads it (UTF-16 by its mark, UTF-8, else Windows-1252: BC-225).
-                    val rows = com.innovation313.roshankhata.data.CsvImport.parse(com.innovation313.roshankhata.data.CsvImport.decode(bytes))
-                    if (rows.isEmpty()) CsvRead.Empty
-                    else CsvRead.Rows(com.innovation313.roshankhata.data.CsvImport.incoming(rows, dao.observePartiesWithBalance().first()))
+                    // Read as the computer reads it (UTF-16 by its mark, UTF-8, else Windows-1252: BC-225), and with the
+                    // column the balance came from (H2-01, H2-02): a guess is shown to the owner, never made in silence.
+                    val list = com.innovation313.roshankhata.data.CsvImport.read(bytes)
+                    if (list.why != null) CsvRead.Refused(list)
+                    else if (list.rows.isEmpty()) CsvRead.Empty
+                    else CsvRead.Rows(com.innovation313.roshankhata.data.CsvImport.incoming(
+                        list.rows, dao.observePartiesWithBalance().first(), dao.observeDeletedParties().first()), list)
                 }.getOrDefault(CsvRead.Empty)
             }
             if (isFinishing || isDestroyed) return@launch
             when (read) {
-                is CsvRead.Rows -> showCsvPreview(read.incoming)
+                is CsvRead.Rows -> showCsvPreview(read.incoming, read.read)
                 else -> MaterialAlertDialogBuilder(this@KhataActivity)
                     .setTitle(R.string.import_csv)
-                    .setMessage(if (read is CsvRead.TooBig) R.string.import_csv_too_big else R.string.import_csv_empty)
+                    .setMessage(when (read) {
+                        is CsvRead.Refused -> refusedWords(read.read)
+                        is CsvRead.TooBig -> getString(R.string.import_csv_too_big)
+                        else -> getString(R.string.import_csv_empty)
+                    })
                     .setPositiveButton(R.string.ok, null)
                     .show()
             }
         }
     }
 
+    /** Why a file is not brought in, in words that say what to do about it. */
+    private fun refusedWords(read: com.innovation313.roshankhata.data.CsvImport.Read): String = when (read.why) {
+        com.innovation313.roshankhata.data.CsvImport.Why.UNCLEAR_COLUMNS ->
+            getString(R.string.import_columns_unclear, read.figureColumns.joinToString(", ") { Format.isolate(it) })
+        com.innovation313.roshankhata.data.CsvImport.Why.EXCEL -> getString(R.string.import_is_excel)
+        else -> getString(R.string.import_not_a_list)
+    }
+
     /**
      * Before anything is written (the computer's ImportPreviewDialog): how many come in, what is to get and to give —
      * two figures, never one net — those already in the book left as they are, balances that could not be read, the
-     * file's sign chosen by the owner (it flips what is shown at once), and the first rows with their side in words.
+     * file's sign chosen by the owner (it flips what is shown at once), and the first and last rows with their side in
+     * words. Above them all, which column of the file the balance was read from.
      */
-    private fun showCsvPreview(incoming: com.innovation313.roshankhata.data.CsvImport.Incoming) {
+    private fun showCsvPreview(
+        incoming: com.innovation313.roshankhata.data.CsvImport.Incoming,
+        read: com.innovation313.roshankhata.data.CsvImport.Read
+    ) {
         val fresh = incoming.fresh
         val dp = resources.displayMetrics.density
         fun ink(id: Int) = androidx.core.content.ContextCompat.getColor(this, id)
@@ -654,9 +699,23 @@ class KhataActivity : BaseActivity() {
             setPadding(side, (8 * dp).toInt(), side, (8 * dp).toInt())
         }
         val tvCount = line(15f, bold = true)
-        val tvGet = line(14f, R.color.green_got_text, bold = true)
-        val tvGive = line(14f, R.color.red_gave_text, bold = true)
+        // The list's own colours: money to collect is red, money owed out green (22 Dec 2026; they were the other way).
+        val tvGet = line(14f, R.color.bal_owed_to_me, bold = true)
+        val tvGive = line(14f, R.color.bal_i_owe, bold = true)
+        val sides = read.sides
+        val from = when {
+            sides != null -> getString(R.string.import_balance_sides, Format.isolate(sides.first), Format.isolate(sides.second))
+            else -> read.balanceFrom?.let { getString(R.string.import_balance_from, Format.isolate(it)) }
+        }
+        if (from != null) body.addView(line(14f, bold = true).apply { text = from })
         body.addView(tvCount); body.addView(tvGet); body.addView(tvGive)
+        fun note(words: String) = body.addView(line(13f, R.color.text_muted).apply { text = words })
+        fresh.count { it.isCustomer == false }.takeIf { it > 0 }?.let { note(Digits.string(resources, R.string.import_suppliers, it)) }
+        if (read.totalsLeftOut > 0) note(Digits.string(resources, R.string.import_total_rows, read.totalsLeftOut))
+        if (incoming.inBin.isNotEmpty()) note(Digits.string(resources, R.string.import_in_bin, incoming.inBin.size))
+        if (incoming.twice.isNotEmpty()) note(getString(R.string.import_twice,
+            incoming.twice.take(5).joinToString(", ") { Format.isolate(it.name) + " " + Format.moneyLtr(it.balance) } +
+                if (incoming.twice.size > 5) " \u2026" else ""))
         if (incoming.skipped > 0) body.addView(line(13f, R.color.text_muted).apply {
             text = Digits.string(resources, R.string.import_csv_skipped, incoming.skipped)
         })
@@ -681,13 +740,15 @@ class KhataActivity : BaseActivity() {
             tvGet.text = getString(R.string.you_will_get) + "  " + Format.moneyLtr(rows.filter { it.balance > 0 }.sumOf { it.balance })
             tvGive.text = getString(R.string.you_will_give) + "  " + Format.moneyLtr(rows.filter { it.balance < 0 }.sumOf { -it.balance })
             rowsBox.removeAllViews()
-            rows.take(6).forEach { r ->
+            // The last rows as well as the first: a total, or a column that slipped half way down, sits at the end.
+            val few = rows.size <= 6
+            fun put(some: List<com.innovation313.roshankhata.data.CsvImport.Row>) = some.forEach { r ->
                 // The name on its own line above the figure: a long name beside a figure on a 360 dp phone at 150% text
                 // gets a few letters' width (lessons 58, 61).
                 rowsBox.addView(line(14f).apply { text = Format.name(r.name) })
                 val owed = com.innovation313.roshankhata.data.Money.isPositive(r.balance)
                 val owing = com.innovation313.roshankhata.data.Money.isNegative(r.balance)
-                rowsBox.addView(line(13f, if (owed) R.color.green_got_text else if (owing) R.color.red_gave_text else R.color.text_muted).apply {
+                rowsBox.addView(line(13f, if (owed) R.color.bal_owed_to_me else if (owing) R.color.bal_i_owe else R.color.text_muted).apply {
                     text = listOfNotNull(
                         r.phone?.let { Format.ltr(it) },
                         Format.moneyLtr(kotlin.math.abs(r.balance)) + " \u00B7 " +
@@ -695,7 +756,11 @@ class KhataActivity : BaseActivity() {
                     ).joinToString("  \u00B7  ")
                 })
             }
-            if (rows.size > 6) rowsBox.addView(line(14f, R.color.text_muted).apply { text = "\u2026" })
+            put(if (few) rows else rows.take(3))
+            if (!few) {
+                rowsBox.addView(line(13f, R.color.text_muted, bold = true).apply { text = getString(R.string.import_last_rows) })
+                put(rows.takeLast(3))
+            }
         }
         val signed = { com.innovation313.roshankhata.data.CsvImport.signed(fresh, rbOwesMe.isChecked) }
         show(signed())
@@ -799,22 +864,29 @@ class KhataActivity : BaseActivity() {
               })
               // The cursor in the first empty box, keyboard up (8 Nov 2026, the owner's focus rule).
               com.innovation313.roshankhata.ui.FormFocus.focusFirstEmpty(listOf(etName, etPhone, etFatherName, etVillage), true, form.window)
-              com.innovation313.roshankhata.ui.FormGuard.onSave(form) {
+              // The form stays until the customer is in the book (22 Dec 2026): Cancel on "already exists" used to come
+              // after the form had closed, and lost all four boxes.
+              var asking = false
+              com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form) { commit ->
+                if (asking) return@onSaveWrite
                 val name = etName.text.toString().trim()
                 if (name.isEmpty()) {
-                    Toast.makeText(this, R.string.enter_name, Toast.LENGTH_SHORT).show()
+                    etName.error = getString(R.string.enter_name)
                     etName.requestFocus()
-                    return@onSave false
+                    return@onSaveWrite
                 }
                 val phone = etPhone.text.toString().trim().ifEmpty { null }
-                val fatherName = etFatherName.text.toString().trim().ifEmpty { null }
-                val village = etVillage.text.toString().trim().ifEmpty { null }
-                // Read here, on the main thread, not inside the coroutine
-                // below — a View's own field is not something to reach across
-                // to from a background dispatcher.
                 val isCustomer = rbCustomer.isChecked
-                val noEntryShare = isCustomer && cbNoShare.isChecked
-
+                val party = Party(
+                    name = name,
+                    phone = phone,
+                    fatherName = etFatherName.text.toString().trim().ifEmpty { null },
+                    village = etVillage.text.toString().trim().ifEmpty { null },
+                    isCustomer = isCustomer,
+                    noEntryShare = isCustomer && cbNoShare.isChecked
+                )
+                val write = com.innovation313.roshankhata.ui.FormGuard.Pending(write = { dao.insertPartyAudited(party) })
+                asking = true
                 lifecycleScope.launch {
                     // A match on the number or the name is worth raising, but
                     // it is not the app's decision.
@@ -830,51 +902,27 @@ class KhataActivity : BaseActivity() {
                     // The number is checked first: a man goes in as "Bilal"
                     // one week and "Bilal Bhai" the next, but the number he
                     // answers on does not change.
-                    val existing = (phone?.let { dao.findPartyByPhone(it) })
-                        ?: dao.findPartyByName(name)
-
-                    if (existing == null) {
-                        // AppScope, not lifecycleScope, for the write itself —
-                        // see AppScope's own comment. The lookup just above
-                        // can stay here: if it gets cancelled nothing has been
-                        // written yet, so there is nothing to lose. The insert
-                        // is the one line that must not be cancellable by a
-                        // quick Back press right after Save.
-                        AppScope.launch {
-                            dao.insertPartyAudited(
-                                Party(
-                                    name = name,
-                                    phone = phone,
-                                    fatherName = fatherName,
-                                    village = village,
-                                    isCustomer = isCustomer,
-                                    noEntryShare = noEntryShare
-                                )
-                            )
-                        }
+                    val existing = try {
+                        (phone?.let { dao.findPartyByPhone(it) }) ?: dao.findPartyByName(name)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        asking = false
+                        com.innovation313.roshankhata.data.AppFailures.report(e)
                         return@launch
                     }
-
-                    confirmDuplicate(existing) { openExisting ->
+                    if (existing == null) {
+                        asking = false
+                        commit(write)
+                        return@launch
+                    }
+                    confirmDuplicate(existing, onClosed = { asking = false }) { openExisting ->
                         if (openExisting) {
-                            lifecycleScope.launch { openParty(existing.toRow()) }
-                        } else {
-                            AppScope.launch {
-                                dao.insertPartyAudited(
-                                    Party(
-                                    name = name,
-                                    phone = phone,
-                                    fatherName = fatherName,
-                                    village = village,
-                                    isCustomer = isCustomer,
-                                    noEntryShare = noEntryShare
-                                )
-                                )
-                            }
-                        }
+                            form.dismiss()
+                            openParty(existing.toRow())
+                        } else commit(write)
                     }
                 }
-                true
               }
             }
     }
@@ -914,8 +962,10 @@ class KhataActivity : BaseActivity() {
      * Ahmads apart at a glance — and the shopkeeper reading it already knows
      * which of theirs is which.
      */
-    private fun confirmDuplicate(existing: Party, onChoice: (openExisting: Boolean) -> Unit) {
-        val detail = existing.phone?.let { "${existing.name}\n$it" } ?: existing.name
+    private fun confirmDuplicate(existing: Party, onClosed: () -> Unit, onChoice: (openExisting: Boolean) -> Unit) {
+        // Each sealed in its own direction: an English name or a number inside an Urdu sentence kept its order.
+        val name = Format.isolate(existing.name)
+        val detail = existing.phone?.let { "$name\n${Format.ltr(it)}" } ?: name
 
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.party_exists_title)
@@ -923,6 +973,7 @@ class KhataActivity : BaseActivity() {
             .setPositiveButton(R.string.open_existing) { _, _ -> onChoice(true) }
             .setNegativeButton(R.string.create_new_anyway) { _, _ -> onChoice(false) }
             .setNeutralButton(R.string.cancel, null)
+            .setOnDismissListener { onClosed() }
             .show()
     }
 
@@ -1136,7 +1187,8 @@ class KhataActivity : BaseActivity() {
         val q = NameSearch.Query(etSearch.text.toString())
         val book = allParties
         val keys = searchKeys
-        val range = dateRange
+        // "This month" is worked out again at each read (H3-05), a restored one too: kept as chosen, it ended there.
+        val range = dateRange.current()
         val side = sideFilter
         val type = typeFilter
         val sort = sortMode
@@ -1145,7 +1197,7 @@ class KhataActivity : BaseActivity() {
             val sorted = withContext(Dispatchers.Default) {
                 rank(book, keys, q, range, side, type, sort)
             }
-            show(sorted, q.text, listOf(type, side, sort, range))
+            show(sorted, q.text, listOf(type, side, sort, dateRange))
         }
     }
 
@@ -1255,7 +1307,12 @@ class KhataActivity : BaseActivity() {
         findViewById<ExtendedFloatingActionButton>(R.id.fabAddParty).apply {
             if (bookEmpty) hide() else show()
         }
-        tvEmpty.setText(if (bookEmpty) R.string.no_parties_yet else R.string.no_matching_parties)
+        tvEmpty.setText(when {
+            bookEmpty -> R.string.no_parties_yet
+            // Nothing was searched for: it is the tab, the side or the days that left the list empty.
+            query.isEmpty() -> R.string.filter_nothing_found
+            else -> R.string.no_matching_parties
+        })
     }
 
     /**
@@ -1274,6 +1331,11 @@ class KhataActivity : BaseActivity() {
             // Settled is chosen from the filter sheet now, not a box; dim both
             // so it is clear the list has been narrowed to zero-balance accounts.
             SideFilter.SETTLED -> { get.alpha = dim; give.alpha = dim }
+        }
+        // The fade alone said nothing to TalkBack: each box is a button, and says when the list is its own.
+        for ((box, on) in listOf(get to (sideFilter == SideFilter.TO_GET), give to (sideFilter == SideFilter.TO_GIVE))) {
+            box.isSelected = on
+            androidx.core.view.ViewCompat.setStateDescription(box, if (on) getString(R.string.state_selected) else null)
         }
     }
 

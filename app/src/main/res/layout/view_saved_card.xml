@@ -70,11 +70,11 @@
 
         <ImageButton
             android:id="@+id/btnSavedShare"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/entry_share_send"
-            android:padding="10dp"
+            android:padding="12dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_action_whatsapp"
             android:visibility="gone" />
@@ -85,7 +85,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="0dp"
-            android:minHeight="44dp"
+            android:minHeight="48dp"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
             android:maxLines="1"

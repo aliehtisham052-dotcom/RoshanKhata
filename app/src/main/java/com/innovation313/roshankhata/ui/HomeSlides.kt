@@ -3,11 +3,16 @@ package com.innovation313.roshankhata.ui
 import android.content.Context
 import android.content.Intent
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.innovation313.roshankhata.CashFlowActivity
@@ -20,7 +25,9 @@ import com.innovation313.roshankhata.SupplierRatesActivity
  * The Home slider (6 Oct): four cards, each a feature worth a look, turning
  * on their own every few seconds and stopping while a finger is on them.
  * Nothing here is an advertisement: every card opens a screen of this app.
- * With phone animations off the cards wait for a swipe.
+ * With phone animations off the cards wait for a swipe. They rest (22 Dec 2026): after one full round, or the first
+ * touch, they do not turn by themselves again; behind another screen they stand still; and with TalkBack's touch
+ * exploration on they never turn, and there are four of them, not sixteen thousand.
  */
 object HomeSlides {
 
@@ -41,8 +48,8 @@ object HomeSlides {
 
     private class Holder(v: View) : RecyclerView.ViewHolder(v)
 
-    private class Adapter(private val ctx: Context) : RecyclerView.Adapter<Holder>() {
-        override fun getItemCount() = slides.size * LOOP
+    private class Adapter(private val ctx: Context, private val rounds: Int) : RecyclerView.Adapter<Holder>() {
+        override fun getItemCount() = slides.size * rounds
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
             Holder(LayoutInflater.from(ctx).inflate(R.layout.item_home_slide, parent, false))
         override fun onBindViewHolder(h: Holder, i: Int) {
@@ -77,9 +84,12 @@ object HomeSlides {
     /** Wire [pager] and its [dots]; call once from the Home screen's onCreate. The banners loop; the dots say which of the four is up. */
     fun attach(pager: ViewPager2, dots: android.widget.LinearLayout) {
         val ctx = pager.context
-        pager.adapter = Adapter(ctx)
+        val explored = (ctx.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)
+            ?.isTouchExplorationEnabled == true
+        val rounds = if (explored) 1 else LOOP
+        pager.adapter = Adapter(ctx, rounds)
         pager.offscreenPageLimit = 1
-        pager.setCurrentItem(slides.size * (LOOP / 2), false)
+        pager.setCurrentItem(slides.size * (rounds / 2), false)
 
         val dp = ctx.resources.displayMetrics.density
         dots.removeAllViews()
@@ -101,22 +111,38 @@ object HomeSlides {
         }
         mark(0)
 
+        // How many turns are left before the banner rests for good; a touch takes them all.
+        var left = if (Motion.enabled(ctx) && !explored) slides.size else 0
+        val owner = ctx as? LifecycleOwner
         val turn = object : Runnable {
             override fun run() {
-                if (!pager.isAttachedToWindow) return
+                if (left <= 0 || !pager.isAttachedToWindow) return
+                left--
                 pager.setCurrentItem(pager.currentItem + 1, true)
-                pager.postDelayed(this, TURN_MS)
             }
         }
-        val auto = Motion.enabled(ctx)
+        fun schedule() {
+            pager.removeCallbacks(turn)
+            val inFront = owner == null || owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+            if (left > 0 && inFront) pager.postDelayed(turn, TURN_MS)
+        }
         pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) = mark(position % slides.size)
             override fun onPageScrollStateChanged(state: Int) {
-                if (!auto) return
                 pager.removeCallbacks(turn)
-                if (state == ViewPager2.SCROLL_STATE_IDLE) pager.postDelayed(turn, TURN_MS)
+                if (state == ViewPager2.SCROLL_STATE_IDLE) schedule()
             }
         })
-        if (auto) pager.postDelayed(turn, TURN_MS)
+        (pager.getChildAt(0) as? RecyclerView)?.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                if (e.actionMasked == MotionEvent.ACTION_DOWN) { left = 0; pager.removeCallbacks(turn) }
+                return false
+            }
+        })
+        owner?.lifecycle?.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) = schedule()
+            override fun onStop(owner: LifecycleOwner) { pager.removeCallbacks(turn) }
+        })
+        schedule()
     }
 }

@@ -96,7 +96,7 @@
         <TextView
             android:id="@+id/tvTipSkip"
             android:layout_width="wrap_content"
-            android:layout_height="46dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackground"
             android:gravity="center"
             android:paddingStart="8dp"
@@ -113,7 +113,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTipNext"
             android:layout_width="wrap_content"
-            android:layout_height="46dp"
+            android:layout_height="48dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:letterSpacing="0"

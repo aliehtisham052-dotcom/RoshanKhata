@@ -16,6 +16,7 @@ import com.innovation313.roshankhata.data.AlertNotes
 import com.innovation313.roshankhata.data.HomeAlerts
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.ReadFailedRow
 import com.innovation313.roshankhata.ui.ScreenInsets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -49,11 +50,33 @@ class AlertsActivity : BaseActivity() {
         fill()
     }
 
+    /** The read under way: a newer one takes its place, so two never write the list together. */
+    private var filling: kotlinx.coroutines.Job? = null
+
     private fun fill() {
         val list = findViewById<LinearLayout>(R.id.alertList)
-        lifecycleScope.launch {
-            val alerts = withContext(Dispatchers.IO) { HomeAlerts.compute(this@AlertsActivity, dao) { Format.ltr(Format.money(it)) } }
+        filling?.cancel()
+        filling = lifecycleScope.launch {
+            // Three states (22 Dec 2026): a spinner until the read ends, the rows, or "could not be read" with Try again -
+            // a read that failed closed the screen here, and an empty list would say that nothing is due.
+            if (list.childCount == 0) list.addView(
+                android.widget.ProgressBar(this@AlertsActivity).apply { contentDescription = getString(R.string.na_title) },
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                    .apply { gravity = android.view.Gravity.CENTER_HORIZONTAL }
+            )
+            val alerts = try {
+                // The book is reached inside the read too: opening it can fail as well.
+                withContext(Dispatchers.IO) { HomeAlerts.compute(this@AlertsActivity, dao) { Format.ltr(Format.money(it)) } }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
             list.removeAllViews()
+            if (alerts == null) {
+                ReadFailedRow.add(list) { list.removeAllViews(); fill() }
+                return@launch
+            }
             if (alerts.isEmpty()) {
                 val v = layoutInflater.inflate(R.layout.item_cashflow_row, list, false)
                 v.findViewById<TextView>(R.id.tvCfTitle).text = getString(R.string.na_none)
@@ -94,7 +117,7 @@ class AlertsActivity : BaseActivity() {
                 v.setOnClickListener {
                     // Opening About is the owner reading what is new; the row has done its job.
                     if (a.kind == HomeAlerts.Kind.UPDATED) AlertNotes.updateSeen(this@AlertsActivity)
-                    startActivity(Intent(this@AlertsActivity, open))
+                    startActivity(Intent(this@AlertsActivity, a.door ?: open))
                 }
                 list.addView(v)
             }

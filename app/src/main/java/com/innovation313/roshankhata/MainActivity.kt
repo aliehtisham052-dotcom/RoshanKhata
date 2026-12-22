@@ -6,6 +6,7 @@ import com.innovation313.roshankhata.data.opened
 
 import com.innovation313.roshankhata.data.quantity
 import com.innovation313.roshankhata.data.set
+import com.innovation313.roshankhata.data.string
 
 import android.content.Intent
 import android.os.Bundle
@@ -162,7 +163,7 @@ class MainActivity : BaseActivity() {
         ivEye = findViewById(R.id.ivEye)
 
         findViewById<View>(R.id.balanceRow).apply {
-            contentDescription = getString(R.string.hide_balance)
+            // What it says is set with the figure (renderBalance): a fixed description hid the amount from TalkBack.
             setOnClickListener {
                 BalancePrivacy.toggle(this@MainActivity)
                 renderBalance()
@@ -433,7 +434,8 @@ class MainActivity : BaseActivity() {
         featureViews.clear()
         com.innovation313.roshankhata.ui.HomeSlides.attach(findViewById(R.id.homeSlides), findViewById(R.id.homeSlideDots))
         run {
-            findViewById<View>(R.id.todayStrip).setOnClickListener { startActivity(Intent(this, AlertsActivity::class.java)) }
+            // On the row inside, not on the HorizontalScrollView: a scroller swallows the tap and never clicks (22 Dec 2026).
+            findViewById<View>(R.id.todayChips).setOnClickListener { startActivity(Intent(this, AlertsActivity::class.java)) }
             findViewById<TextView>(R.id.tvHomeFooter).text =
                 getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME + " \u00b7 " + getString(R.string.app_tagline)
             findViewById<View>(R.id.btnAlerts).setOnClickListener { startActivity(Intent(this, AlertsActivity::class.java)) }
@@ -660,15 +662,26 @@ class MainActivity : BaseActivity() {
                         this@MainActivity,
                         com.innovation313.roshankhata.data.KhataDatabase.get(this@MainActivity).khataDao()
                     ) { Format.money(it) }
-                } catch (e: Exception) { emptyList() }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
             }
-            val n = alerts.size
+            // A book that could not be read is not "nothing due" (22 Dec 2026): the bell carries a "!" and its screen
+            // says so with Try again; Hudhud's greeting, which counts these rows, waits for a read that worked.
+            val n = alerts?.size ?: 0
             findViewById<TextView>(R.id.tvAlertBadge)?.apply {
-                visibility = if (n > 0) View.VISIBLE else View.GONE
-                text = if (n > 9) "9+" else n.toString()
+                visibility = if (n > 0 || alerts == null) View.VISIBLE else View.GONE
+                text = if (alerts == null) "!" else if (n > 9) "9+" else n.toString()
             }
-            paintToday(alerts)
-            greetOnce(alerts.size)
+            findViewById<View>(R.id.btnAlerts).contentDescription = when {
+                alerts == null -> getString(R.string.na_title) + ", " + getString(R.string.read_failed)
+                n > 0 -> Digits.string(resources, R.string.bell_count, n)
+                else -> getString(R.string.na_title)
+            }
+            paintToday(alerts.orEmpty())
+            if (alerts != null) greetOnce(alerts.size)
             maybeOfferBackup()
         }
         showSealOffer()
@@ -766,7 +779,11 @@ class MainActivity : BaseActivity() {
                 background = androidx.core.content.ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_today_chip)
                 backgroundTintList = android.content.res.ColorStateList.valueOf(
                     androidx.core.content.ContextCompat.getColor(this@MainActivity, c.bg))
-                setPadding((8 * d).toInt(), (3 * d).toInt(), (8 * d).toInt(), (3 * d).toInt())
+                setPadding((10 * d).toInt(), (3 * d).toInt(), (10 * d).toInt(), (3 * d).toInt())
+                // Its own tap, so TalkBack reads each chip; the strip around it is 48dp high and opens the same list.
+                minHeight = (32 * d).toInt()
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                setOnClickListener { startActivity(Intent(this@MainActivity, AlertsActivity::class.java)) }
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = (6 * d).toInt() }
             })
         }
@@ -1025,6 +1042,10 @@ class MainActivity : BaseActivity() {
             tvNetBalance.text = if (Money.isNegative(netBalance)) Format.signedIfNegative(netBalance) else Format.money(netBalance)
             shownNet = netBalance; shownGet = totalGet; shownGive = totalGive
         }
+        // Read aloud: the figure and that a tap hides it, or, while hidden, only that a tap shows it - never the figure.
+        findViewById<View>(R.id.balanceRow).contentDescription =
+            if (hidden) getString(R.string.net_balance) + ", " + getString(R.string.balance_show)
+            else getString(R.string.net_balance) + ", " + tvNetBalance.text + ", " + getString(R.string.balance_hide)
         ivEye.setImageResource(
             if (hidden) R.drawable.ic_eye_closed else R.drawable.ic_eye_open
         )
