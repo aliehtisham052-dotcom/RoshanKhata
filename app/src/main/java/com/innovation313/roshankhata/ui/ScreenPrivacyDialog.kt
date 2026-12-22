@@ -24,7 +24,9 @@ import com.innovation313.roshankhata.data.ScreenSecurity
  */
 object ScreenPrivacyDialog {
 
-    fun show(activity: Activity) {
+    fun show(activity: Activity) = AccessUi.switches(activity) { open(activity) }
+
+    private fun open(activity: Activity) {
         val blocked = ScreenSecurity.isBlocked(activity)
 
         val recents = activity.getString(

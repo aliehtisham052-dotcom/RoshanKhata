@@ -26,7 +26,9 @@ import java.util.Calendar
  */
 object AutomationsDialog {
 
-    fun show(activity: Activity) {
+    fun show(activity: Activity) = AccessUi.switches(activity) { open(activity) }
+
+    private fun open(activity: Activity) {
         val settings = AndroidAutomationSettings(activity)
         val words = AndroidWords(activity)
         val d = activity.resources.displayMetrics.density

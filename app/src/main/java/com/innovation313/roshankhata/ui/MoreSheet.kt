@@ -47,7 +47,7 @@ object MoreSheet {
             else e(R.drawable.ic_tile_settings, R.color.tile_settings_bg, R.string.shop_settings_row, shop) {
                 ShopSheet.show(activity)
             },
-            e(R.drawable.ic_menu_lock, R.color.tile_bills_bg, R.string.app_lock, security) { appLock(activity) },
+            e(R.drawable.ic_menu_lock, R.color.tile_bills_bg, R.string.app_lock, security) { AccessUi.switches(activity) { appLock(activity) } },
             e(R.drawable.ic_menu_privacy, R.color.tile_cheques_bg, R.string.screen_privacy, security) { ScreenPrivacyDialog.show(activity) },
             // Products & stock is a Home tile and a drawer row; a third door
             // here was the one duplicate the owner pointed at (7 Oct).
@@ -77,7 +77,7 @@ object MoreSheet {
             e(R.drawable.ic_menu_textsize, R.color.tile_invoice_bg, R.string.text_size, display) { textSize(activity) },
             e(R.drawable.ic_menu_theme, R.color.tile_card_bg, R.string.theme, display) { theme(activity) },
             // Hudhud's morning greeting on Home (12 Nov 2026): its one switch, on this phone.
-            e(R.drawable.ic_menu_greeting, R.color.tile_bills_bg, R.string.hudhud_greet_title, display) { HudhudGreet.settings(activity) },
+            e(R.drawable.ic_menu_greeting, R.color.tile_bills_bg, R.string.hudhud_greet_title, display) { AccessUi.switches(activity) { HudhudGreet.settings(activity) } },
             // Hudhud's voice (13 Nov 2026): his style, the phone's voices, what he calls the owner, how he listens.
             e(R.drawable.ic_menu_hudhud_voice, R.color.tile_insights_bg, R.string.hudhud_voice_title, display) { HudhudVoiceSheet.show(activity) },
             // Hudhud's notebook (D75, 4 Dec 2026): the owner's own notes, owner only (the screen asks the owner's PIN); not on a read-only phone.

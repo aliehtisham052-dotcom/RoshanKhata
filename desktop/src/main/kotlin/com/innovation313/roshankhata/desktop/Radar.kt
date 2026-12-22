@@ -198,7 +198,7 @@ fun RadarDialog(r: PaymentRadar.Reading, promise: Long?, tone: Int = 0, onClose:
     val title = word(W.radar_title)
     AppDialog(onCloseRequest = onClose, title = title, state = androidx.compose.ui.window.rememberDialogState(width = fitW(480.dp), height = fitH(420.dp))) {
         DialogFrame(title, onClose = onClose, footerStart = {
-            FluentButton(word(W.radar_turn_off), { RadarDesk.set(false); onClose() }, kind = ButtonKind.SUBTLE)
+            FluentButton(word(W.radar_turn_off), { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { RadarDesk.set(false); onClose() } }, kind = ButtonKind.SUBTLE)
         }, footer = {
             FluentButton(word(W.ok), onClose, kind = ButtonKind.ACCENT)
         }) {
@@ -209,7 +209,10 @@ fun RadarDialog(r: PaymentRadar.Reading, promise: Long?, tone: Int = 0, onClose:
 
 /** More → Payment Radar: what it is, and the one switch. */
 @Composable
-fun RadarSettingsDialog(onClose: () -> Unit) {
+fun RadarSettingsDialog(onClose: () -> Unit) = SwitchesGate(onClose) { RadarSwitch(onClose) }
+
+@Composable
+private fun RadarSwitch(onClose: () -> Unit) {
     val isOn = RadarDesk.on
     AskDialog(
         title = word(W.radar_title),

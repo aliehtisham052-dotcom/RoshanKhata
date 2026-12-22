@@ -55,7 +55,10 @@ internal fun hourWord(hour: Int): String {
 
 /** More → Automations: each one's switch and, under its name, the hour it speaks at. */
 @Composable
-fun AutomationsDialog(settings: DesktopAutomationSettings, onClose: () -> Unit) {
+fun AutomationsDialog(settings: DesktopAutomationSettings, onClose: () -> Unit) = SwitchesGate(onClose) { AutomationsList(settings, onClose) }
+
+@Composable
+private fun AutomationsList(settings: DesktopAutomationSettings, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
     // Each one's switch and hour as this window shows them: the list was built anew after every change, and the keyboard
     // lost its place in it.
