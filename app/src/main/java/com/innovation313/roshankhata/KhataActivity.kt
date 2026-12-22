@@ -714,7 +714,11 @@ class KhataActivity : BaseActivity() {
         if (read.totalsLeftOut > 0) note(Digits.string(resources, R.string.import_total_rows, read.totalsLeftOut))
         if (incoming.inBin.isNotEmpty()) note(Digits.string(resources, R.string.import_in_bin, incoming.inBin.size))
         if (incoming.twice.isNotEmpty()) note(getString(R.string.import_twice,
-            incoming.twice.take(5).joinToString(", ") { Format.isolate(it.name) + " " + Format.moneyLtr(it.balance) } +
+            incoming.twice.take(5).joinToString(", ") {
+                val side = if (com.innovation313.roshankhata.data.Money.isPositive(it.balance)) R.string.you_will_get
+                    else if (com.innovation313.roshankhata.data.Money.isNegative(it.balance)) R.string.you_will_give else R.string.settled
+                Format.isolate(it.name) + " " + Format.moneyLtr(kotlin.math.abs(it.balance)) + " \u00B7 " + getString(side)
+            } +
                 if (incoming.twice.size > 5) " \u2026" else ""))
         if (incoming.skipped > 0) body.addView(line(13f, R.color.text_muted).apply {
             text = Digits.string(resources, R.string.import_csv_skipped, incoming.skipped)
@@ -1434,6 +1438,9 @@ class KhataActivity : BaseActivity() {
             sheet.dismiss()
         }
 
+        // Opened whole (22 Dec 2026, RK-188): half open, its last tiles were under the fold at large text.
+        sheet.behavior.skipCollapsed = true
+        sheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
         sheet.show()
     }
 

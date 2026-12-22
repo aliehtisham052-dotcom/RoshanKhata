@@ -304,7 +304,7 @@ class EntryDetailActivity : BaseActivity() {
      */
     private fun openDebitNote(e: LedgerEntry, party: com.innovation313.roshankhata.data.Party) {
         lifecycleScope.launch {
-            val (doc, lines) = com.innovation313.roshankhata.data.NoteDocument.debitNote(e, items, party)
+            val (doc, lines) = com.innovation313.roshankhata.data.NoteDocument.debitNote(e, items, party, getString(R.string.invoice_rounding_note))
             val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching { InvoicePdfExport.build(this@EntryDetailActivity, doc, lines) }.getOrNull()
             }

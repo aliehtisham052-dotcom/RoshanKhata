@@ -50,6 +50,8 @@ class CounterSaleActivity : BaseActivity() {
     private var parties by mutableStateOf<List<PartyWithBalance>>(emptyList())
     private var onHand by mutableStateOf<Map<Long, Double?>>(emptyMap())
     private var heldCount by mutableStateOf(0)
+    /** The counter's second step, how it is paid: Back leaves it for the ticket before it leaves the counter (22 Dec 2026, RK-218). */
+    private val payStep = mutableStateOf(false)
     /** Raised once a ticket is written: the payment step closes then (23 Oct 2026, the review). */
     private var postedTick by mutableStateOf(0)
     private var message by mutableStateOf<String?>(null)
@@ -106,6 +108,7 @@ class CounterSaleActivity : BaseActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_PAY_STEP, payStep.value)
         savedSale?.let {
             outState.putString(STATE_SALE_TITLE, it.title)
             outState.putDouble(STATE_SALE_CHANGE, it.change)
@@ -116,6 +119,7 @@ class CounterSaleActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_counter_sale)
+        payStep.value = savedInstanceState?.getBoolean(STATE_PAY_STEP) == true
         savedInstanceState?.getString(STATE_SALE_TITLE)?.let { title ->
             val sale = SavedSale(title, savedInstanceState.getDouble(STATE_SALE_CHANGE), savedInstanceState.getString(STATE_SALE_RECEIPT).orEmpty())
             window.decorView.post { if (!isFinishing && !isDestroyed) showSaved(sale, arriving = false) }
@@ -173,7 +177,8 @@ class CounterSaleActivity : BaseActivity() {
                         // The promised day for what goes to the account: the khata entry's own question (DuePicker).
                         onChooseDue = { draft.partyName?.let { name -> com.innovation313.roshankhata.ui.DuePicker.choose(this@CounterSaleActivity, com.innovation313.roshankhata.ui.Format.name(name), draft.due) { at -> draft.due = at } } },
                         onShowRecent = { showRecent() },
-                        itemHint = com.innovation313.roshankhata.data.TradeVocab.itemHint(this@CounterSaleActivity)
+                        itemHint = com.innovation313.roshankhata.data.TradeVocab.itemHint(this@CounterSaleActivity),
+                        payStep = payStep
                     )
                 }
             }
@@ -548,6 +553,7 @@ class CounterSaleActivity : BaseActivity() {
      * payment step). An empty counter leaves at once.
      */
     private fun leaveCounter() {
+        if (payStep.value && !draft.isEmpty && !draft.posting) { payStep.value = false; return }
         if (draft.isEmpty || draft.posting) { finish(); return }
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.form_discard_title)
@@ -1083,6 +1089,7 @@ class CounterSaleActivity : BaseActivity() {
     private companion object {
         /** How long typing rests before a ticket or return list is searched again: the customer screen's own pause. */
         const val SEARCH_PAUSE_MS = 180L
+        const val STATE_PAY_STEP = "pay_step"
         const val STATE_SALE_TITLE = "sale_saved_title"
         const val STATE_SALE_CHANGE = "sale_saved_change"
         const val STATE_SALE_RECEIPT = "sale_saved_receipt"

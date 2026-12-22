@@ -544,6 +544,12 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
                         com.innovation313.roshankhata.data.Access.ownerPinShort = false
                     }
                     SaveFailedHost()
+                    // The customer's own screen stays when the shopkeeper opens another page (22 Dec 2026, W2-41); it goes with
+                    // the lock, as the counter page does.
+                    if (unlocked && !com.innovation313.roshankhata.data.Access.locked) CustomerWindow.Host(
+                        counterDraft, settings.businessName() ?: words.text(W.app_name),
+                        images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.QR).takeIf { it.isFile }
+                    )
                     leaving?.let { go ->
                         LeaveQuestion(
                             counterDraft, db.khataDao(),
@@ -1425,7 +1431,8 @@ private fun Book(
                                     made.getOrNull()?.let { (sheet, number) -> StatementPrint.show(sheet, number) }
                                 }
                             },
-                            draft = counterDraft
+                            draft = counterDraft,
+                            shopPhone = settings.businessPhone()?.trim()?.takeIf { it.isNotEmpty() }
                         )
                     }
                     Section.AUDIT -> Box(Modifier.fillMaxSize()) { AuditPane(dao) }
@@ -1449,7 +1456,7 @@ private fun Book(
                     Section.CHEQUES -> Box(Modifier.fillMaxSize()) { ChequesPane(dao, parties, words, home, otherBooks = { picturesOfOtherBooks(businesses, activeBusiness) }) { reload++ } }
                     Section.PLANS -> Box(Modifier.fillMaxSize()) { PlansPane(dao, parties, words) { reload++ } }
                     Section.EXPIRY -> Box(Modifier.fillMaxSize()) { ExpiryPane(dao) }
-                    Section.BILLS -> Box(Modifier.fillMaxSize()) { BillsPane(dao, parties, words, home, startAdding = newBill, onStarted = { newBill = false }, onExpiry = { section = Section.EXPIRY }) { reload++ } }
+                    Section.BILLS -> Box(Modifier.fillMaxSize()) { BillsPane(dao, parties, words, home, otherBooks = { picturesOfOtherBooks(businesses, activeBusiness) }, startAdding = newBill, onStarted = { newBill = false }, onExpiry = { section = Section.EXPIRY }) { reload++ } }
                     Section.PRODUCTS -> Box(Modifier.fillMaxSize()) {
                         ProductsPane(dao, words, startBuyers = (hudhudStart as? DeskStart.Buyers)?.productId, onStartedBuyers = { hudhudStart = null })
                     }
@@ -1891,7 +1898,11 @@ private fun Book(
                                 words.text(W.restore_step_checked), words.text(W.restore_step_kept), words.text(W.restore_step_replaced),
                                 if (p.live != null) words.text(W.restore_step_joined) else null
                             ),
-                            details = listOfNotNull(restoreCounts(p.data, words), words.text(W.restore_step_kept_why)) +
+                            details = listOf(
+                                // Batch numbers of a bill long gone, cleared as the file was read (22 Dec 2026, B-01).
+                                restoreCounts(p.data, words) + if (p.ok.clearedLinks > 0) "\n" + words.text(W.restore_pointer_cleared) else "",
+                                words.text(W.restore_step_kept_why)
+                            ) +
                                 List(if (p.live != null) 2 else 1) { null },
                             sub = p.data.exportedAt?.let { words.text(W.restore_backup_of, Format.dateTime(it)) }
                         )
@@ -2251,7 +2262,8 @@ private fun Book(
     }
     invoiceFrom?.let { (e, items) ->
         val party = forParty
-        AppDialog(onCloseRequest = { invoiceFrom = null }, onPreviewKeyEvent = escCloses { invoiceFrom = null }, title = word(W.add_invoice), state = rememberDialogState(width = fitW(1100.dp), height = fitH(900.dp))) {
+        val closeFrom = { if (!savingEntry.busy) invoiceFrom = null }
+        AppDialog(onCloseRequest = closeFrom, onPreviewKeyEvent = escCloses(closeFrom), title = word(W.add_invoice), state = rememberDialogState(width = fitW(1100.dp), height = fitH(900.dp))) {
             Box(Modifier.fillMaxSize()) {
                 InvoiceForm(
                     parties = parties,
@@ -2262,6 +2274,7 @@ private fun Book(
                     preview = { inv, lines -> com.innovation313.roshankhata.desktop.invoice.InvoiceDesigns.pages(com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl), inv, lines)?.picture(0, 3f) },
                     fields = invoiceFields,
                     products = rememberProductShelf(dao),
+                    busy = savingEntry.busy,
                     onSave = { inv, lines ->
                         // The form goes only once the invoice is written: a failed save keeps what was typed.
                         savingEntry.run(scope) {
@@ -2272,7 +2285,7 @@ private fun Book(
                             section = Section.INVOICES
                         }
                     },
-                    onCancel = { invoiceFrom = null }
+                    onCancel = closeFrom
                 )
             }
         }
@@ -2522,16 +2535,19 @@ private fun Book(
                     scope.launch {
                         // The phone's restore: the customer and the entries binned with them, written in Who did what
                         // in the same transaction (17 Nov 2026, BC-222: the computer's Khata bin wrote nothing).
-                        withContext(Dispatchers.IO) {
+                        // False: it was restored or removed meanwhile, and the bin says so (22 Dec 2026, RK-192).
+                        val back = withContext(Dispatchers.IO) {
                             dao.restoreFromBin(com.innovation313.roshankhata.data.BinTable.PARTIES, p.id, p.deletedAt)
                         }
+                        if (!back) told = words.text(W.restore) to words.text(W.bin_restore_gone)
                         reload++
                     }
                 },
                 onRestoreEntry = { e ->
                     scope.launch {
                         // A cash sale's binned other half comes back with it, as on the phone (3 Nov 2026 audit, M13).
-                        withContext(Dispatchers.IO) { dao.restoreFromBin(com.innovation313.roshankhata.data.BinTable.ENTRIES, e.id) }
+                        val back = withContext(Dispatchers.IO) { dao.restoreFromBin(com.innovation313.roshankhata.data.BinTable.ENTRIES, e.id) }
+                        if (!back) told = words.text(W.restore) to words.text(W.bin_restore_gone)
                         reload++
                     }
                 },

@@ -2493,6 +2493,8 @@ class PartyDetailActivity : BaseActivity() {
             startActivity(
                 Intent(this, BillsActivity::class.java)
                     .putExtra(BillsActivity.EXTRA_NEW_BILL_SUPPLIER, partyName)
+                    // Which of two suppliers of one name (22 Dec 2026, RK-003).
+                    .putExtra(BillsActivity.EXTRA_NEW_BILL_SUPPLIER_ID, partyId)
             )
         }
 

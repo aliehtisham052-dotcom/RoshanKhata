@@ -426,9 +426,17 @@ object Businesses {
         val open = active(context)
         return list(context).filter { b ->
             if (b.id == open.id) return@filter !runCatching { endSharing(context, KhataDatabase.get(context)) }.getOrDefault(true)
-            val db = runCatching { KhataDatabase.openOther(context, b) }.getOrNull() ?: return@filter true
-            try { !endSharing(context, db) } finally { runCatching { db.close() } }
+            !endSharingOf(context, b)
         }.map { displayName(context, it) ?: Digits.string(context.resources, com.innovation313.roshankhata.R.string.business_numbered, it.id) }
+    }
+
+    /**
+     * [endSharing] for a shop that is not open, before it is deleted: false when something it shared is still out there, or
+     * its book cannot be opened to ask it. Off the main thread.
+     */
+    fun endSharingOf(context: Context, b: Business): Boolean {
+        val db = runCatching { KhataDatabase.openOther(context, b) }.getOrNull() ?: return false
+        return try { endSharing(context, db) } finally { runCatching { db.close() } }
     }
 
     /**

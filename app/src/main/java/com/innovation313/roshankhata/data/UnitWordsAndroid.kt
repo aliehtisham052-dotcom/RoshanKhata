@@ -39,17 +39,25 @@ private val SOUTH_ASIAN_UNITS = setOf("maund", "seer")
 fun UnitWords.normalizeStored(db: SupportSQLiteDatabase) {
     // The statements are shared with the computer (UnitWords.repairStored, 23 Oct 2026): one read first,
     // then one transaction kept out of live sync's log.
-    repairStored(
-        needed = { sql -> db.query(sql).use { c -> c.moveToFirst() && c.getLong(0) != 0L } },
-        inTransaction = { body ->
-            db.beginTransaction()
-            try {
-                body()
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
-            }
-        },
-        exec = { sql -> db.execSQL(sql) }
-    )
+    repairStored(needed = asks(db), inTransaction = whole(db), exec = { sql -> db.execSQL(sql) })
+}
+
+/**
+ * A book whose sales still name the batches of a bill deleted for good is put right as it opens (22 Dec 2026, B-01), as the
+ * computer does: one read, and a sound book is only read.
+ */
+fun PointerMend.mendOnOpen(db: SupportSQLiteDatabase) =
+    mendStored(needed = asks(db), inTransaction = whole(db), exec = { sql -> db.execSQL(sql) })
+
+private fun asks(db: SupportSQLiteDatabase): (String) -> Boolean =
+    { sql -> db.query(sql).use { c -> c.moveToFirst() && c.getLong(0) != 0L } }
+
+private fun whole(db: SupportSQLiteDatabase): (() -> Unit) -> Unit = { body ->
+    db.beginTransaction()
+    try {
+        body()
+        db.setTransactionSuccessful()
+    } finally {
+        db.endTransaction()
+    }
 }

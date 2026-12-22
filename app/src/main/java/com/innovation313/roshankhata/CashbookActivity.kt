@@ -519,9 +519,8 @@ class CashbookActivity : BaseActivity() {
      * under them and any day stepped back to; it was a dialog of today's totals.
      */
     private fun showDayReport() {
-        // The day's profit, expected cash and the till's difference are the shop's figures (23 Oct 2026, the
-        // review): a cashier needs a manager's PIN, as for every other report.
-        if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao, com.innovation313.roshankhata.data.Access.Permission.REPORTS) { showDayReport() }) return
+        // The day's profit, expected cash and the till's difference are the shop's figures (23 Oct 2026, the review): the page
+        // asks for the PIN by itself now (AccessUi.SCREENS, 22 Dec 2026), and asking here too asked a cashier twice.
         startActivity(android.content.Intent(this, DayBookActivity::class.java))
     }
 

@@ -117,6 +117,7 @@ fun KhataDatabase.Companion.get(context: Context): KhataDatabase {
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onOpen(db: SupportSQLiteDatabase) {
                     UnitWords.normalizeStored(db)
+                    PointerMend.mendOnOpen(db)
                     // This book's letter in document numbers while it syncs live (NumberMark), read as it opens:
                     // a business switch never keeps the last book's letter.
                     NumberMark.mark = liveMarkOf(db, LiveRunner.install(context.applicationContext))

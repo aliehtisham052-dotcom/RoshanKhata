@@ -362,6 +362,7 @@ class PlansActivity : BaseActivity() {
         val view = layoutInflater.inflate(R.layout.dialog_add_entry, null)
         com.innovation313.roshankhata.ui.TextFit.relax(view)
         val etAmount: EditText = view.findViewById(R.id.etAmount)
+        view.findViewById<android.widget.TextView>(R.id.tvAmountCurrency).text = com.innovation313.roshankhata.data.Currency.symbol
         val etNote: EditText = view.findViewById(R.id.etNote)
         // An instalment has no receipt of its own to sign (18 Oct).
         view.findViewById<android.view.View>(R.id.sigRow)?.visibility = android.view.View.GONE

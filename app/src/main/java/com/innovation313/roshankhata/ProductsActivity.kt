@@ -330,13 +330,17 @@ class ProductsActivity : BaseActivity() {
                 }
                 com.innovation313.roshankhata.screens.RoshanTheme(dark = dark) {
                     com.innovation313.roshankhata.words.ProvideWords(words) {
-                        com.innovation313.roshankhata.screens.StockCountForm(draft, onCancel = { dialog.dismiss() }, onSave = {
+                        com.innovation313.roshankhata.screens.StockCountForm(draft, onCancel = { dialog.dismiss() }, onSave = save@{
+                            // One count a tap (22 Dec 2026, RK-213): the form's Save is shut until this one is through.
+                            if (draft.saving) return@save
+                            draft.saving = true
                             // AppScope, and a failed count says so and keeps the form (8 Nov 2026 review, L148/L149: it said "0 saved").
                             val counts = draft.counts()
                             val countNote = draft.note.trim().ifBlank { null }
                             com.innovation313.roshankhata.data.AppScope.launch {
                                 val r = withContext(Dispatchers.IO) { runCatching { dao.recordCount(counts, countNote, allowedBy = allowedBy) } }
                                 withContext(Dispatchers.Main) {
+                                    draft.saving = false
                                     r.fold({ n ->
                                         Toast.makeText(applicationContext, com.innovation313.roshankhata.data.Digits.quantity(resources, R.plurals.stock_count_saved, n, n), Toast.LENGTH_LONG).show()
                                         dialog.dismiss(); if (!isFinishing && !isDestroyed) refresh()

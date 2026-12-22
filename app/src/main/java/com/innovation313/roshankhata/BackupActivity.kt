@@ -1575,7 +1575,9 @@ class BackupActivity : BaseActivity() {
             if (mismatch) getString(R.string.restore_business_mismatch, data.businessName, openShop) else null,
             // A replaced book is no longer the computer's: live sync stops with it (22 Oct 2026, the review).
             if (live) getString(R.string.restore_stops_live) else null,
-            body
+            body,
+            // Batch numbers of a bill long gone, cleared as the file was read (22 Dec 2026, B-01).
+            if (counts.clearedLinks > 0) getString(R.string.restore_pointer_cleared) else null
         ).joinToString("\n\n")
 
         val b = MaterialAlertDialogBuilder(this)

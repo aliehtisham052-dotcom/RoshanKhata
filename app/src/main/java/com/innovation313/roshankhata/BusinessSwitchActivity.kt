@@ -220,18 +220,42 @@ class BusinessSwitchActivity : BaseActivity() {
         ) { dialog ->
             // Disabled at once: file deletion is disk work done off the main thread below, and a
             // second tap mid-delete must not start a second one.
-            lifecycleScope.launch {
-                withContext(Dispatchers.IO) {
-                    Businesses.delete(this@BusinessSwitchActivity, business.id)
-                }
-                Toast.makeText(
-                    this@BusinessSwitchActivity,
-                    getString(R.string.business_delete_done, display),
-                    Toast.LENGTH_SHORT
-                ).show()
-                dialog.dismiss()
-                refresh()
+            endSharingThenDelete(business, display, dialog)
+        }
+    }
+
+    /**
+     * What the shop put in other hands is taken back first, and said when it could not be (22 Dec 2026, H7-08), as Erase all
+     * does: deleted without internet, an heir's copy and the customers' pages stayed online with no book left to stop them.
+     */
+    private fun endSharingThenDelete(business: Businesses.Business, display: String, dialog: android.content.DialogInterface) {
+        lifecycleScope.launch {
+            val ended = withContext(Dispatchers.IO) { Businesses.endSharingOf(applicationContext, business) }
+            if (isFinishing || isDestroyed) return@launch
+            if (ended) { deleteNow(business, display, dialog); return@launch }
+            MaterialAlertDialogBuilder(this@BusinessSwitchActivity)
+                .setTitle(getString(R.string.business_delete_confirm_title, display))
+                .setMessage(getString(R.string.erase_sharing_left, display))
+                .setCancelable(false)
+                .setNegativeButton(R.string.try_again) { _, _ -> endSharingThenDelete(business, display, dialog) }
+                .setPositiveButton(R.string.delete) { _, _ -> deleteNow(business, display, dialog) }
+                .setNeutralButton(R.string.cancel) { _, _ -> dialog.dismiss() }
+                .show()
+        }
+    }
+
+    private fun deleteNow(business: Businesses.Business, display: String, dialog: android.content.DialogInterface) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                Businesses.delete(this@BusinessSwitchActivity, business.id)
             }
+            Toast.makeText(
+                this@BusinessSwitchActivity,
+                getString(R.string.business_delete_done, display),
+                Toast.LENGTH_SHORT
+            ).show()
+            dialog.dismiss()
+            refresh()
         }
     }
 

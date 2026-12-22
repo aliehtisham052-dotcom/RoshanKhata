@@ -1348,7 +1348,7 @@ class BillsActivity : BaseActivity() {
             MaterialAlertDialogBuilder(this@BillsActivity)
                 .setTitle(R.string.bill_photo_label)
                 .setView(android.widget.ScrollView(this@BillsActivity).apply { addView(image) })
-                .setPositiveButton(android.R.string.ok, null)
+                .setPositiveButton(R.string.ok, null)
                 .show()
         }
     }

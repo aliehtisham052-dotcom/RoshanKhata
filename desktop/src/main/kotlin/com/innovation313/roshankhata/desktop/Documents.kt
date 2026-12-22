@@ -97,7 +97,7 @@ object NoteSheets {
     /** Goods sent back to a supplier (the "I gave" [entry] with its [lines]) as a debit note. */
     suspend fun debitNote(dao: KhataDao, entry: LedgerEntry, lines: List<EntryItem>, designs: Context, plain: (Invoice, List<InvoiceItem>) -> Printable): Pair<Printable, String> {
         val party = dao.getParty(entry.partyId)
-        val (inv, rows) = NoteDocument.debitNote(entry, lines, party)
+        val (inv, rows) = NoteDocument.debitNote(entry, lines, party, designs.words.text(W.invoice_rounding_note))
         return sheet(inv.copy(templateId = dao.newestDocumentTemplate() ?: TEMPLATE), rows, designs, plain) to inv.invoiceNumber
     }
 
