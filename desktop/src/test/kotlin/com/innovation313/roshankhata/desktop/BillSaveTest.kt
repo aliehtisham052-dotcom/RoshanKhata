@@ -50,4 +50,25 @@ class BillSaveTest {
         assertEquals(0.0, dao.partiesWithBalanceOnce().single().balance, 0.001)
         assertEquals(1, dao.observeBills().first().size)
     }
+
+    /** RK-088: paid by bank was ticked "paid in cash", and the drawer read short. */
+    @Test
+    fun `a bill paid by bank shows its debt and its payment, and leaves the drawer alone`() = withBook { dao ->
+        val cash = bill("Suncrop", 20_000.0, cash = false)
+        saveBill(dao, NewBill(cash.supplierId, cash.newSupplierName, cash.billNumber, cash.total, cash.billDate, null, false, null, cash.items, paidBy = com.innovation313.roshankhata.data.PaymentMethod.BANK), words)
+        val party = dao.partiesWithBalanceOnce().single()
+        assertEquals(0.0, party.balance, 0.001)
+        val b = dao.observeBills().first().single()
+        assertEquals(true, b.isPaidInFull)
+        assertEquals(com.innovation313.roshankhata.data.PaymentMethod.BANK, b.paidBy)
+        assertEquals("the khata holds both halves", 2, dao.entriesFor(party.id).size)
+    }
+
+    @Test
+    fun `a bill put on credit by correction is owed, and its number is said`() = withBook { dao ->
+        saveBill(dao, bill("Suncrop", 5_000.0, cash = true), words)
+        val id = dao.observeBills().first().single().id
+        assertEquals(true, dao.billCashToCredit(id, words.text(com.innovation313.roshankhata.words.W.bill_entry_note, "77")))
+        assertEquals(-5_000.0, dao.partiesWithBalanceOnce().single().balance, 0.001)
+    }
 }

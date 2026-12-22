@@ -60,4 +60,19 @@ class ThermalReceiptTest {
         // The drawer setting off: no pulse even for cash.
         assertEquals(0x40.toByte(), ThermalReceipt.bytes(lines, rtl = false, settings = wide.copy(drawer = false), cash = true)[1])
     }
+
+    /** W2-51: "label: value" ran on as a paragraph; the figure stands at the far side of the roll. */
+    @Test
+    fun `a sum's words stand at one side and its figure at the other, in both directions`() {
+        fun inkAt(img: java.awt.image.BufferedImage, from: Int, to: Int): Boolean =
+            (0 until img.height).any { y -> (from until to).any { x -> (img.getRGB(x, y) and 0xFF) < 128 } }
+        for (rtl in listOf(false, true)) {
+            val img = ThermalReceipt.image(listOf(ThermalReceipt.Line("Cash", 18f, amount = "Rs 500")), rtl)
+            assertTrue(inkAt(img, 8, 70))
+            assertTrue(inkAt(img, img.width - 70, img.width - 8))
+            assertTrue("nothing between them", !inkAt(img, img.width / 2 - 20, img.width / 2 + 20))
+        }
+        val plain = ThermalReceipt.image(listOf(ThermalReceipt.Line("Total", 30f, amount = "Rs 500")), false).height
+        assertTrue("the total's double rule", ThermalReceipt.image(listOf(ThermalReceipt.Line("Total", 30f, amount = "Rs 500", doubleRule = true)), false).height > plain)
+    }
 }

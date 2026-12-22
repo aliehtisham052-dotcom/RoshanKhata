@@ -143,4 +143,29 @@ class InvoiceDesignsTest {
         val doc = InvoiceDesigns.pages(context("en"), invoice(1), many)!!
         assertTrue(doc.finished.size >= 2)
     }
+
+    /**
+     * RK-261: the plain sheet (drawn when a design cannot be) never looked at the kind. A challan drawn twice, its rates far
+     * apart, must be the same picture: whatever is printed, it is not a price. An invoice must not be.
+     */
+    @Test
+    fun `the plain sheet prints no price on a challan and says what it is`() {
+        fun sheet(kind: String, rate: Double): Pair<InvoicePrint, BufferedImage> {
+            val p = InvoicePrint(desktopWords(Locale.ENGLISH), false, "Al-Noor Traders", null,
+                invoice(1).copy(kind = kind, invoiceNumber = "X-000003", receivedAmount = null, note = "Gate two ".repeat(60)),
+                listOf(InvoiceItem(invoiceId = 1, itemName = "Urea with a very long name of its own ".repeat(5), quantity = 4.0, unit = "bag", rate = rate)))
+            val img = BufferedImage(595, 842, BufferedImage.TYPE_INT_RGB)
+            val g = img.createGraphics().apply { color = java.awt.Color.WHITE; fillRect(0, 0, 595, 842) }
+            val page = java.awt.print.PageFormat().apply { paper = java.awt.print.Paper().apply { setSize(595.0, 842.0); setImageableArea(0.0, 0.0, 595.0, 842.0) } }
+            assertEquals(java.awt.print.Printable.PAGE_EXISTS, p.print(g, page, 0))
+            g.dispose()
+            return p to img
+        }
+        fun same(a: BufferedImage, b: BufferedImage) = (0 until a.height).all { y -> (0 until a.width).all { x -> a.getRGB(x, y) == b.getRGB(x, y) } }
+        val challan = com.innovation313.roshankhata.data.DocKind.CHALLAN
+        val made = com.innovation313.roshankhata.data.DocKind.INVOICE
+        assertTrue("a challan's price changed its sheet", same(sheet(challan, 1.0).second, sheet(challan, 987_654.0).second))
+        assertTrue("an invoice's price is on it", !same(sheet(made, 1.0).second, sheet(made, 987_654.0).second))
+        assertEquals(desktopWords(Locale.ENGLISH).text(com.innovation313.roshankhata.words.W.doc_kind_challan), sheet(challan, 1.0).first.heading())
+    }
 }
