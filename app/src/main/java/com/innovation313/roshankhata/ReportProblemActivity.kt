@@ -7,9 +7,11 @@ import android.widget.RadioGroup
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.data.ProblemReport
+import kotlinx.coroutines.launch
 
 /**
  * A way for the owner to say something is wrong.
@@ -38,6 +40,8 @@ class ReportProblemActivity : BaseActivity() {
 
         // Back threw a written report away without asking (22 Dec 2026, RK-207). The guard is on only while there is
         // something to lose; the words themselves outlive a rotation in the box.
+        // Read while he writes, so Send waits for nothing; not ready yet, the report goes with the phone's lines alone.
+        lifecycleScope.launch { facts = ProblemReport.fullContext(this@ReportProblemActivity) }
         sent = savedInstanceState?.getString(STATE_SENT)
         onBackPressedDispatcher.addCallback(this, guard)
         val box = findViewById<EditText>(R.id.etDescription)
@@ -54,6 +58,8 @@ class ReportProblemActivity : BaseActivity() {
         super.onSaveInstanceState(outState)
         sent?.let { outState.putString(STATE_SENT, it) }
     }
+
+    private var facts: String? = null
 
     /** What was last handed to the mail app: leaving after that loses nothing. */
     private var sent: String? = null
@@ -102,7 +108,7 @@ class ReportProblemActivity : BaseActivity() {
         val body = buildString {
             appendLine(description)
             appendLine()
-            appendLine(ProblemReport.deviceContext())
+            appendLine(facts ?: ProblemReport.deviceContext())
 
             // If the app crashed this week, the technical record rides along —
             // in the body, where the owner reads every line of it before

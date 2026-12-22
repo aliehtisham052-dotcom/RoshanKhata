@@ -25,6 +25,7 @@ import com.innovation313.roshankhata.data.Payroll
 import com.innovation313.roshankhata.data.Staff
 import com.innovation313.roshankhata.data.StaffAttendance
 import com.innovation313.roshankhata.data.StaffPayment
+import com.innovation313.roshankhata.data.StaffRenameRefused
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.ScreenInsets
 import com.innovation313.roshankhata.ui.StaffDays
@@ -295,7 +296,7 @@ class StaffActivity : BaseActivity() {
                         note = note.text.toString().trim().ifEmpty { null })
                     // On AppScope through the form's Save (5 Nov 2026; 17 Nov 2026, L003): Back right after Save cannot
                     // cancel it, a failure says "not saved" and keeps the form; the card shows only while there is a screen.
-                    commit(com.innovation313.roshankhata.ui.FormGuard.Pending({ dao.insertStaffPayment(payment) }) {
+                    commit(com.innovation313.roshankhata.ui.FormGuard.Pending({ dao.insertStaffPaymentAudited(payment) }) {
                         if (!isFinishing && !isDestroyed) {
                             com.innovation313.roshankhata.ui.SavedCard.show(this@StaffActivity, getString(R.string.saved))
                         }
@@ -389,6 +390,7 @@ class StaffActivity : BaseActivity() {
                             // app — and a turned screen cannot cancel them half way. This screen only waits for them.
                             var taken = false
                             var gone = false
+                            var openShift = false
                             val write = AppScope.launch {
                                 // Two staff of one name would share a shift and a drawer (23 Oct 2026, the review).
                                 taken = dao.staffNameTaken(n, person?.id ?: 0L)
@@ -396,12 +398,22 @@ class StaffActivity : BaseActivity() {
                                     if (person == null) dao.insertStaff(login(Staff(name = n, phone = p, monthlySalary = s)))
                                     // Only what this form changed goes onto the row as it is now (RK-053): a salary or a
                                     // role that came from the computer meanwhile stays.
-                                    else gone = !dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s)))
+                                    else try {
+                                        gone = !dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s)))
+                                    } catch (e: StaffRenameRefused) {
+                                        // A shift is kept by name: renamed while it is open, it had no one (H4-16).
+                                        openShift = true
+                                    }
                                 }
                             }
                             write.join()
                             if (write.isCancelled) {
                                 // Not written, and already said: the form stays as it was, for another try.
+                                saving = false
+                            } else if (openShift && person != null) {
+                                Toast.makeText(this@StaffActivity,
+                                    getString(R.string.staff_rename_open_shift, Format.isolate(person.name)), Toast.LENGTH_LONG).show()
+                                name.requestFocus()
                                 saving = false
                             } else if (gone) {
                                 // The person is no longer in the book (removed on another device): nothing was written.

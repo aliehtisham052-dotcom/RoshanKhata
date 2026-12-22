@@ -20,4 +20,15 @@ class PaneSaveFailsSaidTest {
         }
     }
 
+    @Test fun `pay and removal go through the audited calls`() {
+        assertTrue(src.contains("dao.insertStaffPaymentAudited(") && !src.contains("dao.insertStaffPayment("))
+        assertTrue(BatchSource.body(src, "askRemove").contains("dao.editStaff(person, person.copy(isActive = false))"))
+    }
+
+    @Test fun `a new name during an open shift is refused in words and the form stays`() {
+        val edit = BatchSource.body(src, "editStaff")
+        assertTrue(edit.contains("catch (e: StaffRenameRefused)"))
+        val said = edit.substringAfter("} else if (openShift").substringBefore("} else if (gone)")
+        assertTrue(said.contains("R.string.staff_rename_open_shift") && said.contains("saving = false") && !said.contains("dismiss"))
+    }
 }
