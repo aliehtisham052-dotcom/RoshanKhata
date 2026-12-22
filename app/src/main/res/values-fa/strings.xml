@@ -16,8 +16,8 @@
     <string name="coach_desc_nav_cashbook">نقدی روزانه ورودی و خروجی خود را ثبت کنید.</string>
     <string name="coach_title_nav_cheques">چک‌ها</string>
     <string name="coach_desc_nav_cheques">چک‌هایی که داده یا دریافت کرده‌اید را همراه با سررسید پیگیری کنید.</string>
-    <string name="coach_title_nav_plans">طرح‌ها</string>
-    <string name="coach_desc_nav_plans">طرح‌های اقساطی برای مشتریانی که به‌صورت قسطی پرداخت می‌کنند.</string>
+    <string name="coach_title_nav_plans">برنامه‌ها</string>
+    <string name="coach_desc_nav_plans">برنامه پرداخت برای مشتریانی که به‌صورت قسطی پرداخت می‌کنند.</string>
         <string name="coach_title_bills">فاکتورهای تأمین‌کننده</string>
     <string name="coach_desc_bills">آنچه از تأمین‌کنندگان می‌خرید و آنچه هنوز بدهکارید را ثبت کنید.</string>
     <string name="coach_title_stock">موجودی رو به انقضا</string>
@@ -268,8 +268,8 @@
     <string name="bin_restore_cash_confirm">این ثبت دفتر نقد بازگردانی شود؟ دوباره در دفتر نقد و کشو حساب می‌شود.</string>
     <string name="bin_restore_cheque_confirm">این چک بازگردانی شود؟ با وضعیتی که داشت برمی‌گردد.</string>
     <string name="bin_restore_cheque_blocked">این چک وصول شده بود و پرداختی که ثبت کرده بود دیگر در دفتر نیست، پس بازگردانی نمی‌شود. اول آن پرداخت را بازگردانید.</string>
-    <string name="bin_restore_bill_confirm">این صورتحساب تأمین‌کننده بازگردانی شود؟ با ثبت خودش در دفتر تأمین‌کننده برمی‌گردد و کالاهایش دوباره در موجودی حساب می‌شود.</string>
-    <string name="bin_restore_bill_blocked">ثبت این صورتحساب در دفتر تأمین‌کننده برای همیشه حذف شده، پس بازگردانی نمی‌شود.</string>
+    <string name="bin_restore_bill_confirm">این فاکتور تأمین‌کننده بازگردانی شود؟ با ثبت خودش در دفتر تأمین‌کننده برمی‌گردد و کالاهایش دوباره در موجودی حساب می‌شود.</string>
+    <string name="bin_restore_bill_blocked">ثبت این فاکتور در دفتر تأمین‌کننده برای همیشه حذف شده، پس بازگردانی نمی‌شود.</string>
     <string name="bin_restore_doc_confirm">این سند بازگردانی شود؟ با وضعیتی که داشت برمی‌گردد.</string>
     <string name="bin_restore_scheme_confirm">این طرح شرکت بازگردانی شود؟</string>
     <string name="delete_party_forever_confirm">%1$s برای همیشه حذف شود؟ همه ثبت‌های نگهداری‌شده با او نیز حذف می‌شود. قابل بازگشت نیست.</string>
@@ -416,7 +416,7 @@
     <string name="setting_state_off">غیرفعال</string>
     <string name="setting_learn_more">بیشتر بدانید</string>
     <string name="setting_learn_less">نمایش کمتر</string>
-    <string name="screen_privacy_explain">روشن کردن این گزینه، گرفتن عکس صفحه و ضبط صفحه را در همه‌جای روشن خاتا مسدود می‌کند.\n\nهزینه‌اش این است که عکس خودتان را هم مسدود می‌کند. اگر از حساب مشتری عکس می‌گیرید تا بفرستید، تا وقتی این روشن است انجام نمی‌شود. دکمه‌های اشتراک‌گذاری و صورتحساب همچنان کار می‌کنند و نسخه‌ای تمیزتر از عکس صفحه می‌فرستند.\n\nبرای کار روزمره خاموش نگهش دارید. روشنش کنید اگر گوشی اغلب در دست دیگران است.</string>
+    <string name="screen_privacy_explain">روشن کردن این گزینه، گرفتن عکس صفحه و ضبط صفحه را در همه‌جای روشن خاتا مسدود می‌کند.\n\nهزینه‌اش این است که عکس خودتان را هم مسدود می‌کند. اگر از حساب مشتری عکس می‌گیرید تا بفرستید، تا وقتی این روشن است انجام نمی‌شود. دکمه‌های اشتراک‌گذاری و فاکتور همچنان کار می‌کنند و نسخه‌ای تمیزتر از عکس صفحه می‌فرستند.\n\nبرای کار روزمره خاموش نگهش دارید. روشنش کنید اگر گوشی اغلب در دست دیگران است.</string>
     <string name="screen_privacy_recents_hidden">اندروید شما از پیش برنامه را از جابه‌جاگر برنامه‌های اخیر بیرون نگه می‌دارد، پس کسی دفتر شما را آنجا نمی‌بیند.</string>
     <string name="screen_privacy_recents_visible">نسخهٔ این اندروید قدیمی‌تر از 13 است، بنابراین جابه‌جاگر برنامه‌های اخیر هنوز می‌تواند آخرین صفحهٔ شما را نشان دهد. تنها همین کلید آن را پنهان می‌کند.</string>
     <string name="app_lock_no_screen_lock">این گوشی قفل صفحه ندارد. ابتدا در تنظیمات گوشی اثر انگشت، پین یا الگو تنظیم کنید، سپس قفل برنامه می‌تواند از دفتر شما محافظت کند.</string>
@@ -435,7 +435,7 @@
     <string name="business_address">آدرس مغازه</string>
     <string name="business_address_hint">مثلاً بازار اصلی</string>
     <string name="invoice_bank_name_hint">نام بانک</string>
-    <string name="invoice_bank_title_hint">عنوان حساب</string>
+    <string name="invoice_bank_title_hint">نام صاحب حساب</string>
     <string name="invoice_bank_iban_hint">شماره شبا / حساب</string>
     <string name="invoice_bank_jazzcash_hint">شماره کیف پول موبایل</string>
 
@@ -710,7 +710,7 @@
     <string name="db_broken_body">فایل دفتر روی این گوشی آسیب دیده است. نسخه‌های روزانه شما سالم است — برنامه از هر یک از هفت روز گذشته یک نسخه نگه می‌دارد و بازگشت به یک نسخه تا زمانی که سلامت آن تأیید نشود به فایل امروز دست نمی‌زند.</string>
     <string name="restore_business_mismatch">این پشتیبان متعلق به %1$s است، اما اکنون %2$s باز است. بازیابی، داده‌های کسب‌وکار باز را با آن پشتیبان جایگزین می‌کند.</string>
     <string name="contact_in_recycle_bin">در سطل بازیافت</string>
-    <string name="restore_no_images">سوابق شما بازگشت، اما این پشتیبان تصویری همراه نداشت، بنابراین عکس‌ها، عکس صورتحساب‌ها و کیوآر بازیابی نشدند. برای نگه‌داشتن تصاویر در پشتیبان‌های بعدی، پیش از پشتیبان‌گیری «تصاویر را هم شامل کن» را روشن کنید.</string>
+    <string name="restore_no_images">سوابق شما بازگشت، اما این پشتیبان تصویری همراه نداشت، بنابراین عکس‌ها، عکس فاکتور‌ها و کیوآر بازیابی نشدند. برای نگه‌داشتن تصاویر در پشتیبان‌های بعدی، پیش از پشتیبان‌گیری «تصاویر را هم شامل کن» را روشن کنید.</string>
     <string name="restore_file_no_images">سوابق شما بازگشت. پشتیبان فایلی تنها سوابق را می‌برد و هرگز تصاویر را شامل نمی‌شود. برای حفظ عکس‌ها نیز، «تصاویر را هم شامل کن» را روشن کنید و در گوگل درایو پشتیبان بگیرید.</string>
     <string name="drive_looking">در حال جست‌وجو در درایو…</string>
     <plurals name="drive_found_businesses">
@@ -746,8 +746,8 @@
         <item quantity="other">%1$s: %2$d چک امروز سررسید شده یا گذشته است.</item>
     </plurals>
     <plurals name="notif_plans_body_named">
-        <item quantity="one">%1$s: %2$d قسط طرح پرداخت سررسید شده است.</item>
-        <item quantity="other">%1$s: %2$d قسط طرح پرداخت سررسید شده است.</item>
+        <item quantity="one">%1$s: %2$d قسط برنامه پرداخت سررسید شده است.</item>
+        <item quantity="other">%1$s: %2$d قسط برنامه پرداخت سررسید شده است.</item>
     </plurals>
     <plurals name="notif_expiry_body_named">
         <item quantity="one">%1$s: %2$d قلم تا 60 روز دیگر منقضی می‌شود.</item>
@@ -833,10 +833,10 @@
     <string name="paisa_battery_title">باتری</string>
     <string name="paisa_privacy_title">حریم خصوصی</string>
     <string name="paisa_restricted_title">اندروید این را مسدود کرده است زیرا برنامه از فروشگاه Play نصب نشده</string>
-    <string name="paisa_restricted_step1">پایین روی Open App info بزنید.</string>
+    <string name="paisa_restricted_step1">پایین روی «باز کردن App info» بزنید.</string>
     <string name="paisa_restricted_step2">⋮ بالا سمت راست را بزنید، سپس Allow restricted settings را انتخاب کنید.</string>
     <string name="paisa_restricted_step3">به اینجا برگردید و دسترسی را روشن کنید.</string>
-    <string name="paisa_open_app_info">Open App info</string>
+    <string name="paisa_open_app_info">باز کردن App info</string>
     <string name="paisa_voice_title">صدا</string>
     <string name="paisa_voice_urdu">صدای اردو</string>
     <string name="paisa_voice_app">زبان برنامه</string>
@@ -939,7 +939,7 @@
     <string name="invoice_settings_title">تنظیمات فاکتور</string>
     <string name="invoice_settings_subtitle">چیزی که این مغازه هرگز استفاده نمی‌کند را خاموش کنید — برای هر فاکتور جدید خاموش می‌ماند.</string>
     <string name="invoice_feature_discount">تخفیف</string>
-    <string name="invoice_feature_discount_desc">درصدی از مجموع فاکتور.</string>
+    <string name="invoice_feature_discount_desc">درصد یا مبلغی که از جمع فاکتور کم می‌شود.</string>
     <string name="invoice_feature_tax">مالیات</string>
     <string name="invoice_feature_tax_desc">درصدی که بعد از تخفیف اضافه می‌شود.</string>
     <string name="invoice_feature_extra_charge">هزینه اضافی</string>
@@ -1071,7 +1071,7 @@
     <string name="insights_no_compare">نخستین ماه فروش \u2014 هنوز چیزی برای مقایسه نیست.</string>
     <string name="insights_no_products">این ماه محصولی ثبت نشده. هنگام ثبت، نام محصول را بنویسید تا این را ببینید.</string>
     <string name="insights_no_sales">این ماه هنوز فروشی ثبت نشده.</string>
-    <string name="insights_privacy_note">همه‌چیز روی گوشی شما محاسبه می‌شود. چیزی از دستگاه خارج نمی‌شود.</string>
+    <string name="insights_privacy_note">این ارقام روی گوشی خودتان محاسبه می‌شود.</string>
     <string name="insights_monthly_title">فروش ماهانه \u00b7 12 ماه گذشته</string>
     <string name="insights_monthly_pick">%1$s \u00b7 %2$s</string>
     <string name="insights_monthly_hint">روی هر ستون بزنید تا مجموع همان ماه نمایش داده شود.</string>
@@ -1290,7 +1290,7 @@
     <string name="hudhud_call_me_confirm">شما را %1$s صدا بزنم؟ ذخیره را بزنید تا همین کار را بکنم.</string>
     <string name="hudhud_owner_only">ببخشید، این رقم را فقط مالک یا مدیر می‌بیند.</string>
     <string name="hudhud_own_sales_label">فروش امروز شما</string>
-    <string name="hudhud_own_sales_count">بلیت‌هایی که امروز ثبت کردید: %1$d</string>
+    <string name="hudhud_own_sales_count">فاکتورهایی که امروز ثبت کردید: %1$d</string>
     <string name="hudhud_own_sales_shop">کل فروش مغازه را فقط مالک یا مدیر می‌بیند.</string>
     <string name="hudhud_owner_only_exact">ببخشید، این را فقط مالک می‌بیند.</string>
     <string name="hudhud_limit_manager">روی گوشی کانتر، این فقط با PIN مالک یا مدیر باز می‌شود.</string>
@@ -1479,7 +1479,7 @@
     <string name="nisab_gold_note">نصاب طلا: 87.48 گرم (7.5 توله) طلا. این آستانه بالاتر است، پس زکات بر افراد کمتری واجب می‌شود. اینکه کدام معیار بر شما صدق می‌کند را از عالم بپرسید.</string>
     <string name="per_tola">هر توله</string>
     <string name="per_gram">هر گرم</string>
-    <string name="price_help">نرخ امروز را از بازار صرافی محلی، روزنامه یا زرگر خود بگیرید.</string>
+    <string name="price_help">نرخ امروز را از بازار طلا محلی، روزنامه یا زرگر خود بگیرید.</string>
     <string name="price_looks_off">این برای این واحد غیرعادی به نظر می‌رسد. بررسی کنید نرخ هر توله است یا هر گرم.</string>
     <string name="nisab_working">%1$s %2$s x %3$s = %4$s</string>
     <string name="unit_tola">توله</string>
@@ -1712,7 +1712,7 @@
     <string name="report_crash_included">— سابقهٔ فنی خرابی (به‌طور خودکار روی گوشی شما ذخیره شده، برای یافتن اشکال ضمیمه شد):</string>
     <string name="products_stock">محصولات و موجودی</string>
     <string name="products_subtitle">مغازه چه می‌فروشد و چه مانده است</string>
-    <string name="no_products_pc">هنوز کالایی نیست. «افزودن کالا» را بزنید، فهرست خود را با درون‌ریزی CSV بیاورید، یا کالا نخستین بار که نامش را در فاکتور تأمین‌کننده بنویسید ساخته می‌شود.</string>
+    <string name="no_products_pc">هنوز کالایی نیست. «افزودن محصول» را بزنید، فهرست خود را با درون‌ریزی CSV بیاورید، یا کالا نخستین بار که نامش را در فاکتور تأمین‌کننده بنویسید ساخته می‌شود.</string>
     <string name="no_matching_products">هیچ محصولی با جستجوی شما جور نیست.</string>
     <string name="inventory_subtitle">آنچه در قفسه است و ارزش آن</string>
     <string name="po_subtitle">آنچه از تأمین‌کنندگان سفارش داده‌اید و آنچه رسیده است</string>
@@ -1737,10 +1737,10 @@
     <string name="duplicate_reason_both">نام مشابه و شماره تلفن یکسان</string>
     <string name="duplicate_review_merge">بررسی و ادغام</string>
     <string name="duplicate_pick_primary_title">کدام‌یک باقی بماند؟</string>
-    <string name="duplicate_pick_primary_message">بقیه به این یکی منتقل می‌شوند — تمام دفتر حساب، فاکتورها، چک‌ها و طرح‌های اقساطی آن‌ها هم همراه می‌روند. هیچ پولی اضافه یا کم نمی‌شود.</string>
+    <string name="duplicate_pick_primary_message">بقیه به این یکی منتقل می‌شوند — تمام دفتر حساب، فاکتورها، چک‌ها و برنامه‌های پرداخت آن‌ها هم همراه می‌روند. هیچ پولی اضافه یا کم نمی‌شود.</string>
     <string name="duplicate_next">بعدی</string>
     <string name="duplicate_merge_confirm_title">ادغام در %1$s؟</string>
-    <string name="duplicate_merge_confirm_message">هر ثبت، فاکتور، چک و طرح اقساطی از رکورد دیگر به این یکی منتقل می‌شود. مانده خودش به‌روز می‌شود — چیزی اضافه یا کم نمی‌شود، و پولی جابه‌جا نمی‌شود.\n\nرکورد ادغام‌شده خالی به سطل بازیافت می‌رود: دفتر حساب آن قبلاً منتقل شده، پس بازگرداندن آن بعداً فقط نام را برمی‌گرداند، نه یک نسخهٔ دوم از مانده.</string>
+    <string name="duplicate_merge_confirm_message">هر ثبت، فاکتور، چک و برنامه پرداخت از رکورد دیگر به این یکی منتقل می‌شود. مانده خودش به‌روز می‌شود — چیزی اضافه یا کم نمی‌شود، و پولی جابه‌جا نمی‌شود.\n\nرکورد ادغام‌شده خالی به سطل بازیافت می‌رود: دفتر حساب آن قبلاً منتقل شده، پس بازگرداندن آن بعداً فقط نام را برمی‌گرداند، نه یک نسخهٔ دوم از مانده.</string>
     <string name="duplicate_merge_go">ادغام</string>
     <string name="duplicate_merge_done">در %1$s ادغام شد.</string>
     <string name="duplicate_merge_failed">ادغام نشد. دفتر شما بدون تغییر است.</string>
@@ -1777,7 +1777,7 @@
     <string name="bill_to_customer_title">این طرف مشتری است</string>
     <string name="bill_to_customer_warn">%1$s به‌عنوان مشتری ذخیره شده، نه تأمین‌کننده. فاکتور تأمین‌کننده آنچه را شما بدهکارید در حساب او می‌نویسد. اگر همین شخص واقعاً به شما جنس می‌دهد ادامه دهید — وگرنه نام را بررسی کنید.</string>
     <string name="bill_new_supplier_title">تأمین‌کننده جدید؟</string>
-    <string name="bill_new_supplier_msg">%1$s هنوز در دفتر شما نیست. به‌عنوان تأمین‌کننده اضافه شود و این صورتحساب ذخیره شود؟</string>
+    <string name="bill_new_supplier_msg">%1$s هنوز در دفتر شما نیست. به‌عنوان تأمین‌کننده اضافه شود و این فاکتور ذخیره شود؟</string>
     <string name="bill_new_supplier_yes">افزودن تأمین‌کننده و ذخیره</string>
     <string name="change_party_type">مشتری یا تأمین‌کننده</string>
     <string name="change_party_type_help">این فقط نوع طرف را اصلاح می‌کند. دفتر، مانده و هر فاکتور دقیقاً همان‌طور می‌ماند — هیچ پولی جابه‌جا نمی‌شود. اما تعیین می‌کند چه کسی در فهرست‌های تبلیغ محصول بیاید، چون آن فهرست فقط مشتریان را دارد.</string>
@@ -1960,7 +1960,7 @@
 
     <!-- Words printed on an invoice PDF — in the app's language, never mixed. -->
     <string name="pdf_label_invoice">فاکتور</string>
-    <string name="pdf_label_bill_to">صورتحساب برای</string>
+    <string name="pdf_label_bill_to">فاکتور برای</string>
     <string name="pdf_label_invoice_details">جزئیات فاکتور</string>
     <string name="pdf_label_invoice_no">شماره فاکتور</string>
     <string name="pdf_label_doc_no">شماره</string>
@@ -2292,7 +2292,7 @@
     <string name="bp_ask_share">پیشنهاد ارسال هر ثبت در واتس‌اپ</string>
     <string name="bp_ask_share_help">پس از ذخیره ثبت، نوار کوچکی ارسال آن به مشتری را پیشنهاد می‌دهد. ارسال را شما در واتس‌اپ می‌زنید.</string>
     <string name="bp_pay_reminder">جزئیات پرداخت در یادآوری</string>
-    <string name="bp_pay_reminder_help">کیف پول موبایل و حساب بانکی شما (از تنظیمات فاکتور) زیر هر یادآوری پرداخت می‌آید.</string>
+    <string name="bp_pay_reminder_help">کیف پول موبایل و حساب بانکی شما (از «دریافت وجه» در همین پروفایل) زیر هر یادآوری پرداخت می‌آید.</string>
     <string name="followup_send_all">یادآوری به همه، یکی‌یکی</string>
     <string name="followup_queue_next">بعدی: %1$s (%2$s)</string>
     <string name="followup_queue_open">باز کردن واتس‌اپ</string>
@@ -2337,9 +2337,9 @@
     <string name="advice_write">نوشتن توصیه سم‌پاشی</string>
     <string name="advice_pick_line">کدام قلم؟</string>
     <string name="advice_title">توصیه: %1$s</string>
-    <string name="advice_crop_hint">محصول، مثلاً پنبه، 3 جریب</string>
+    <string name="advice_crop_hint">محصول، مثلاً پنبه، 3 ایکر</string>
     <string name="advice_pest_hint">آفت یا بیماری، مثلاً کرم غوزه</string>
-    <string name="advice_dose_hint">دوز، مثلاً 250 میلی‌لیتر در جریب، صبح</string>
+    <string name="advice_dose_hint">دوز، مثلاً 250 میلی‌لیتر در هر ایکر، صبح</string>
     <plurals name="batch_buyers_untagged">
         <item quantity="one">%d فروش این کالا بدون بچ است و در فهرست نیست</item>
         <item quantity="other">%d فروش این کالا بدون بچ است و در فهرست نیست</item>
@@ -2457,8 +2457,8 @@
     <string name="scheme_need_slab">حداقل یک هدف و پاداش آن را وارد کنید</string>
     <string name="scheme_bad_dates">تاریخ پایان پیش از شروع است</string>
     <plurals name="schemes_claims_due">
-        <item quantity="one">%d مطالبه مانده</item>
-        <item quantity="other">%d مطالبه مانده</item>
+        <item quantity="one">%d مطالبه مانده — روی کارت آن بزنید</item>
+        <item quantity="other">%d مطالبه مانده — روی کارت آن‌ها بزنید</item>
     </plurals>
     <plurals name="scheme_unpriced">
         <item quantity="one">%d ردیف فاکتور نرخ ندارد و شمرده نشد</item>
@@ -2645,7 +2645,7 @@
         <item>نخود</item>
         <item>عدس</item>
         <item>روغن</item>
-        <item>کره</item>
+        <item>روغن حیوانی</item>
         <item>چای</item>
         <item>صابون</item>
         <item>پودر لباسشویی</item>
@@ -2680,7 +2680,7 @@
     <string-array name="vocab_dairy_items">
         <item>شیر</item>
         <item>ماست</item>
-        <item>کره</item>
+        <item>روغن حیوانی</item>
     </string-array>
     <string-array name="vocab_dairy_types">
         <item>شیر</item>
@@ -2975,8 +2975,8 @@
         <item>لوازم جانبی</item>
     </string-array>
     <string-array name="vocab_clothing_starters">
-        <item>پارچه نخی</item>
         <item>پارچه لان</item>
+        <item>پارچه نخی</item>
         <item>پیراهن</item>
         <item>شلوار</item>
         <item>کت‌وشلوار</item>
@@ -3049,7 +3049,7 @@
     <string-array name="vocab_restaurant_starters">
         <item>چای</item>
         <item>نان</item>
-        <item>برنج</item>
+        <item>بریانی</item>
         <item>عدس</item>
         <item>مرغ</item>
         <item>نوشابه</item>
@@ -3456,7 +3456,7 @@
     <string name="business_not_added">کسب‌وکار اضافه نشد. برای افزودن، انتخاب کنید چه می‌فروشد.</string>
     <string name="biz_card_sec_own">روی این کارت</string>
     <string name="biz_card_sec_own_sub">برای هر زبان جدا بنویسید.</string>
-    <string name="biz_card_sec_shared">روی هر دو کارت یکسان</string>
+    <string name="biz_card_sec_shared">یکسان روی همه کارت‌ها</string>
     <string name="biz_card_l_name">نام فروشگاه</string>
     <string name="biz_card_l_type">چه می‌فروشید</string>
     <string name="biz_card_l_owner">مالک</string>
@@ -3962,7 +3962,7 @@
     <string name="merge_nothing">نسخه چیزی ندارد که این دفتر نداشته باشد.</string>
     <string name="merge_too_old">این نسخه از نسخهٔ قدیمی‌تر برنامه است و شناسهٔ ردیف ندارد: فقط می‌تواند جای دفتر را بگیرد.</string>
     <string name="merge_unrelated">این نسخه با این دفتر هیچ اشتراکی ندارد — دفتر دیگری است. فقط می‌تواند جای آن را بگیرد.</string>
-    <string name="merge_not_carried">ادغام نمی‌شوند: طرح‌های قسطی، فصل‌ها، طرح‌های تشویقی، حضور و بستن روزها.</string>
+    <string name="merge_not_carried">ادغام نمی‌شوند: برنامه‌های پرداخت، فصل‌ها، طرح‌های تشویقی، حضور و بستن روزها.</string>
     <string name="audit_book_merged">نسخه ادغام شد</string>
 
     <!-- Critical review fixes, batch 1 (21 Oct 2026): book safety, restore, counter checks -->
@@ -3989,7 +3989,7 @@
     <string name="entry_kind_normal">ثبت معمولی</string>
     <string name="entry_kind_title">این ثبت چیست؟</string>
     <string name="entry_kind_help">مانده ابتدایی طلب یا بدهی‌ای است که از پیش از این دفتر مانده است. در مانده و صورت‌حساب می‌ماند و هرگز فروش حساب نمی‌شود.</string>
-    <string name="entry_kind_refused">فقط یک مبلغ ساده می‌تواند مانده ابتدایی باشد: نه کالا، نه وام، نه نیمی از یک فروش نقدی، و نه ثبتی که فاکتور، طرح، چک یا فروش صندوق نوشته است.</string>
+    <string name="entry_kind_refused">فقط یک مبلغ ساده می‌تواند مانده ابتدایی باشد: نه کالا، نه وام، نه نیمی از یک فروش نقدی، و نه ثبتی که فاکتور، برنامه پرداخت، چک یا فروش صندوق نوشته است.</string>
     <string name="entry_cash_lent">پول قرض‌داده: قرض‌الحسنه (فروش نیست)</string>
     <string name="entry_cash_lent_help">پولی که بی‌سود قرض داده شده، یا وامی که پس داده شده. در مانده می‌ماند و هرگز فروش یا سود حساب نمی‌شود. هرگز بهره یا جریمه دیرکرد به آن تعلق نمی‌گیرد.</string>
     <string name="product_other_names">نام‌های دیگر (اختیاری)</string>
@@ -4024,13 +4024,13 @@
     <!-- An entry another record wrote is changed from that record (21 Oct 2026) -->
     <string name="entry_linked_title">آن را همان‌جا که ساخته شد تغییر دهید</string>
     <string name="entry_linked_bill">این ثبت را فاکتور تأمین‌کننده نوشته است. فاکتور را تغییر دهید یا حذف کنید، دفتر هم همراه آن تغییر می‌کند.</string>
-    <string name="entry_linked_plan">این ثبت را قسط یک طرح پرداخت نوشته است. برای اصلاح، اول طرح را از طرح‌های پرداخت حذف کنید (پرداخت‌هایش در دفتر می‌ماند)، بعد این ثبت را تغییر دهید.</string>
+    <string name="entry_linked_plan">این ثبت را قسط یک برنامه پرداخت نوشته است. برای اصلاح، اول برنامه را از برنامه‌های پرداخت حذف کنید (پرداخت‌هایش در دفتر می‌ماند)، بعد این ثبت را تغییر دهید.</string>
     <string name="entry_linked_cheque">این ثبت را چکی که وصول شده نوشته است. برای تغییر، اول آن چک را در صفحهٔ چک‌ها حذف کنید، سپس این ثبت را.</string>
     <string name="entry_linked_sale">این ثبت را یک فروش صندوق نوشته است. فروش را باطل کنید یا برگشت ثبت کنید.</string>
     <string name="entry_linked_return">این ثبت را یک برگشت نوشته است. به جای آن برگشت را باطل کنید.</string>
     <string name="pos_return_void_day_closed">روزِ این برگشت بسته شده است، پس باطل نمی‌شود. به جای آن، کالا را در یک فروش تازه ثبت کنید.</string>
     <string name="pos_return_void_shift_closed">شیفتی که این برگشت در آن انجام شد بسته و شمرده شده است، پس باطل نمی‌شود.</string>
-    <string name="entries_linked_kept">همان‌طور ماندند، چون یک صورت‌حساب، طرح، چک، فروش صندوق یا برگشت آن‌ها را نوشته است (از همان‌جا تغییرشان دهید): %1$d</string>
+    <string name="entries_linked_kept">همان‌طور ماندند، چون یک فاکتور، برنامه پرداخت، چک، فروش صندوق یا برگشت آن‌ها را نوشته است (از همان‌جا تغییرشان دهید): %1$d</string>
     <string name="party_has_tickets">حذف نشد: فروش صندوق یا برگشت به نام %1$s ثبت شده است. اول آن‌ها را باطل کنید، یا مشتری را نگه دارید.</string>
     <string name="bin_emptied_kept">سطل خالی شد. این مشتریان ماندند، چون هنوز فاکتور تأمین‌کننده، چک، برنامهٔ پرداخت یا فروش پیشخوان دارند: %1$d</string>
     <string name="bin_party_kept">در سطل ماند: این مشتری هنوز فاکتور تأمین‌کننده، چک، برنامهٔ پرداخت یا فروش پیشخوان دارد. برای رسیدگی به آن‌ها مشتری را بازگردانی کنید.</string>
@@ -4131,7 +4131,7 @@
     <string name="live_mismatch">دو دفتر با هم نمی‌خوانند. برای یک نسخهٔ تازه دوباره وصل کنید.</string>
     <string name="live_sent">فرستاده شد. روی رایانه «بله» را بزنید تا دفترش با دفتر این گوشی جایگزین شود.</string>
     <string name="live_receive">گرفتن دفتر مغازه روی این گوشی</string>
-    <string name="live_receive_steps">روی گوشی‌ای که دفتر مغازه را دارد، پشتیبان‌گیری ← همگام‌سازی زنده ← اتصال را باز کنید و این کد را اسکن کنید. هر دو گوشی باید روی یک وای‌فای باشند. این پنجره 15 دقیقه منتظر می‌ماند.</string>
+    <string name="live_receive_steps">روی گوشی‌ای که دفتر مغازه را دارد، پشتیبان‌گیری ← همگام‌سازی زنده با رایانه ← اتصال به رایانه را باز کنید و این کد را اسکن کنید. هر دو گوشی باید روی یک وای‌فای باشند. این پنجره 15 دقیقه منتظر می‌ماند.</string>
     <string name="live_receive_offer">«%1$s» می‌خواهد دفتر مغازه را به این گوشی بدهد.\n\nکد: %2$s — همین چهار رقم باید روی آن گوشی هم دیده شود.\n\nدفتر خود این گوشی با دفتر مغازه جایگزین می‌شود. پس از آن، گوشی‌ها از راه رله‌ی اینترنتی یک دفتر را با هم نگه می‌دارند.</string>
     <string name="live_receive_done">انجام شد. این گوشی اکنون دفتر مغازه را همراه دستگاه‌های دیگرش نگه می‌دارد.</string>
     <string name="live_receive_no_wifi">این گوشی به هیچ وای‌فایی وصل نیست. به وای‌فای مغازه وصل شوید و دوباره تلاش کنید.</string>
@@ -4187,10 +4187,10 @@
     <string name="fc_files_of_type">نوع فایل:</string>
     <string name="pos_void_shift_closed">شیفتی که این فروش در آن ثبت شد بسته و شمارش شده است. به جای باطل کردن، برگشت ثبت کنید.</string>
     <string name="pos_customer_binned">این مشتری در سطل بازیافت است. اول مشتری را بازگردانید. چیزی نوشته نشد.</string>
-    <string name="pos_held_gone">این بلیت نگه‌داشته پیش‌تر فروخته یا حذف شده است، شاید روی دستگاهی دیگر. چیزی نوشته نشد.</string>
+    <string name="pos_held_gone">این فاکتور نگه‌داشته پیش‌تر فروخته یا حذف شده است، شاید روی دستگاهی دیگر. چیزی نوشته نشد.</string>
     <string name="pos_ticket_not_posted">این فروش دیگر ثبت‌شده نیست (باطل یا حذف شده). چیزی نوشته نشد.</string>
-    <string name="pos_post_failed">فروش ذخیره نشد. چیزی نوشته نشد؛ بلیت هنوز روی پیشخوان است.</string>
-    <string name="pos_hold_failed">بلیت نگه داشته نشد. هنوز روی پیشخوان است.</string>
+    <string name="pos_post_failed">فروش ذخیره نشد. چیزی نوشته نشد؛ فاکتور هنوز روی پیشخوان است.</string>
+    <string name="pos_hold_failed">فاکتور نگه داشته نشد. هنوز روی پیشخوان است.</string>
     <string name="pos_void_failed">فروش باطل نشد. چیزی تغییر نکرد.</string>
     <string name="pos_return_failed">برگشت ذخیره نشد. چیزی نوشته نشد.</string>
     <string name="book_merge_failed">چیزی افزوده نشد. این دفتر دست‌نخورده است.</string>
@@ -4460,7 +4460,7 @@
     <string name="order_paste_empty">اول پیام سفارش مشتری را کپی کنید، سپس اینجا بچسبانید.</string>
     <string name="order_paste_check">از پیام خوانده شد: پیش از ذخیره، هر کالا، مقدار و نرخ را بررسی کنید.</string>
     <string name="order_paste_none">هیچ کالایی از پیام خوانده نشد. فقط سطرهای سفارش را کپی کنید و دوباره امتحان کنید.</string>
-    <string name="doc_accept">علامت «پذیرفته‌شده»</string>
+    <string name="doc_accept">علامت «تأیید شده»</string>
     <string name="doc_cancel_confirm">%1$s لغو شود؟ با شماره خود در سوابق می‌ماند و پس از آن قابل تغییر نیست.</string>
     <string name="audit_doc_converted">سند تبدیل شد</string>
     <string name="audit_doc_accepted">سند تأیید شد</string>
@@ -4746,7 +4746,7 @@
     <string name="stmt_add_help">این موارد روی صورت‌حسابی که مشتری می‌گیرد چاپ می‌شود. آنچه دارید بنویسید و بقیه را خالی بگذارید.</string>
     <string name="stmt_add_pay_section">مشتریان چگونه به شما پرداخت کنند</string>
     <string name="stmt_add_open_profile">پروفایل کامل</string>
-    <string name="stmt_add_nothing">دست‌کم یک مورد بنویسید یا لغو را بزنید.</string>
+    <string name="stmt_add_nothing">دست‌کم یک مورد بنویسید یا «انصراف» را بزنید.</string>
     <string name="stmt_add_check_then_save">کادر علامت‌خورده بالا را بررسی کنید یا برای نگه‌داشتن همان‌طور که نوشته‌اید دوباره ذخیره را بزنید.</string>
     <string name="security_pin_line">صندوق و تغییرات را با رمزی که فقط شما می‌دانید محافظت می‌کند</string>
     <string name="audit_khata_link_sent">پیوند حساب فرستاده شد</string>
@@ -5255,7 +5255,7 @@
     <!-- BC-1542 (19 Dec 2026): the shop's profile and logo, and the morning greeting's switch, as help pages. Not native-verified (D17). -->
     <string name="hudhud_page_profile">روی نام فروشگاهتان بالای صفحهٔ اصلی بزنید، سپس پروفایل. آنجا نام، تلفن و نشانی فروشگاه را بنویسید و لوگوی فروشگاه را اضافه کنید (یا از نام فروشگاه بسازید)، امضا و مهرتان را هم. فاکتورها، کارت ویزیت و پوسترها از همان‌جا چاپ می‌شوند.</string>
     <string name="hudhud_page_greeting">بیشتر ← سلام صبحگاهی. روزی یک بار هدهد در صفحهٔ اصلی به شما سلام می‌کند و می‌گوید امروز چه کاری منتظر شماست؛ همان‌جا خاموش یا روشنش کنید. فقط روی این گوشی.</string>
-    <string name="hudhud_page_duplicates">بیشتر ← مشتریان تکراری. رکوردهای مشابه را گروه‌بندی می‌کند — نام مشابه یا شمارهٔ تلفن یکسان. «بررسی و ادغام» را بزنید و انتخاب کنید کدام رکورد بماند. تا تأیید نکنید چیزی ادغام نمی‌شود. بقیه به این یکی منتقل می‌شوند — تمام دفتر حساب، فاکتورها، چک‌ها و طرح‌های اقساطی آن‌ها هم همراه می‌روند. هیچ پولی اضافه یا کم نمی‌شود. نام و شماره را هر دو بررسی کنید؛ ممکن است دو نفر متفاوت به‌طور اتفاقی یکی از این دو را مشترک داشته باشند — در این صورت «تکراری نیست» را بزنید. رکورد ادغام‌شده خالی به سطل بازیافت می‌رود: دفتر حساب آن قبلاً منتقل شده، پس بازگرداندن آن بعداً فقط نام را برمی‌گرداند، نه یک نسخهٔ دوم از مانده.</string>
+    <string name="hudhud_page_duplicates">بیشتر ← مشتریان تکراری. رکوردهای مشابه را گروه‌بندی می‌کند — نام مشابه یا شمارهٔ تلفن یکسان. «بررسی و ادغام» را بزنید و انتخاب کنید کدام رکورد بماند. تا تأیید نکنید چیزی ادغام نمی‌شود. بقیه به این یکی منتقل می‌شوند — تمام دفتر حساب، فاکتورها، چک‌ها و برنامه‌های پرداخت آن‌ها هم همراه می‌روند. هیچ پولی اضافه یا کم نمی‌شود. نام و شماره را هر دو بررسی کنید؛ ممکن است دو نفر متفاوت به‌طور اتفاقی یکی از این دو را مشترک داشته باشند — در این صورت «تکراری نیست» را بزنید. رکورد ادغام‌شده خالی به سطل بازیافت می‌رود: دفتر حساب آن قبلاً منتقل شده، پس بازگرداندن آن بعداً فقط نام را برمی‌گرداند، نه یک نسخهٔ دوم از مانده.</string>
     <string name="hudhud_page_viewer">بیشتر ← گوشی دستیار (فقط مشاهده). یک گوشی دفتر را می‌نویسد. گوشی‌های دیگر فقط می‌بینند. در گوشی خودتان «ارسال نسخه» را بزنید. فایل را در واتس‌اپ بفرستید. در گوشی دستیار همین صفحه را باز کنید و «باز کردن فایل مالک» را بزنید. او مانده‌ها را می‌بیند و وصول را پیگیری می‌کند، اما چیزی را نمی‌تواند تغییر دهد. هر صبح یک نسخهٔ تازه بگیرید.</string>
     <string name="hudhud_page_waris">بیشتر ← کلید وارث. «روشن کردن» را بزنید. یک نسخهٔ قفل‌شده از دفتر شما روی رله‌های اینترنتی Innovation 313 نگه داشته می‌شود. هیچ‌کس آنجا نمی‌تواند آن را باز کند: فقط گوشی وارثی که نام می‌برید، آن هم پس از انتظار. PIN‌های شما هرگز در آن نیست. سپس «افزودن وارث» را بزنید و کارتش را به او بدهید. او فقط می‌تواند درخواست کند. بی‌درنگ به شما خبر داده می‌شود و می‌توانید رد کنید. فقط اگر در مدت انتظار رد نکنید، یک نسخهٔ فقط‌خواندنی به او می‌رسد. هر کس کارت را داشته باشد می‌تواند درخواست کند. آن را فقط به کسی بدهید که به او اعتماد دارید.</string>
     <plurals name="hudhud_qarz_people">
@@ -5354,8 +5354,8 @@
     <string name="hudhud_rank_other_units">با واحد %1$s هم فروخته شد: جمع نشد.</string>
     <string name="hudhud_rank_none">در این روزها فروشی به مشتریان نیست.</string>
     <string name="hudhud_rank_credit_only">فقط نسیه: آنچه همان وقت پرداخت نشد.</string>
-    <string name="hudhud_rank_rabi">فصل ربیع، %1$s تا %2$s</string>
-    <string name="hudhud_rank_kharif">فصل خریف، %1$s تا %2$s</string>
+    <string name="hudhud_rank_rabi">فصل کشت ربیع (Rabi، زمستانه)، %1$s تا %2$s</string>
+    <string name="hudhud_rank_kharif">فصل کشت خریف (Kharif، تابستانه)، %1$s تا %2$s</string>
     <string name="hudhud_tally_to_get">مشتریانی که از آن‌ها طلب دارید</string>
     <string name="hudhud_tally_zero">مشتریانی که حسابشان تسویه است</string>
     <string name="hudhud_tally_of_all">از %1$d مشتری (تأمین‌کنندگان جدا، سطل بازیافت شمرده نشده)</string>
@@ -5446,7 +5446,7 @@
     <string name="hudhud_kn_k107_exc">این برای مغازه‌ای با یک مالک است؛ کارمندی که حقوق می‌گیرد هزینه عادی است.</string>
     <string name="hudhud_kn_k108_title">ثبت هنگام فروش یا هنگام دریافت پول</string>
     <string name="hudhud_kn_k108_def">در مبنای نقدی فروش یا هزینه در روزی ثبت می‌شود که پول جابه‌جا می‌شود. در مبنای تعهدی در روزی ثبت می‌شود که اتفاق می‌افتد، حتی اگر پولش بعداً برسد.</string>
-    <string name="hudhud_kn_k108_ex">کالای 20,000 در 28 January نسیه فروخته شد و در 5 February پرداخت شد: در مبنای تعهدی فروش January است و در مبنای نقدی فروش February.</string>
+    <string name="hudhud_kn_k108_ex">کالای 20,000 در 28 ژانویه نسیه فروخته شد و در 5 فوریه پرداخت شد: در مبنای تعهدی فروش ژانویه است و در مبنای نقدی فروش فوریه.</string>
     <string name="hudhud_kn_k108_exc">این برنامه فروش نسیه را در همان روز فروش در سود حساب می‌کند و پرداخت را در روزی که می‌رسد در صندوق.</string>
     <string name="hudhud_kn_k109_title">استهلاک</string>
     <string name="hudhud_kn_k109_def">استهلاک هزینه چیزی را که مدت زیادی دوام دارد، مثل یخچال یا ترازو، بین سال‌هایی که از آن استفاده می‌شود پخش می‌کند. این یک رقم دفتری برای فرسایش چیز است، نه پولی که هر سال پرداخت شود.</string>
@@ -5458,7 +5458,7 @@
     <string name="hudhud_kn_k110_exc">تفاوتی که زمان آن را توضیح نمی‌دهد، مثل کارمزد بانک یا یک اشتباه، باید با بانک بررسی شود.</string>
     <string name="hudhud_kn_k111_title">برگه پشت ثبت را نگه دارید</string>
     <string name="hudhud_kn_k111_def">ثبتی که برگه‌ای پشتش باشد محکم‌تر است: فاکتور، رسید، فیش بانکی. برگه‌ها را بر پایه تاریخ کنار هم نگه دارید تا هر پرسشی درباره یک مبلغ را بشود با برگه پاسخ داد.</string>
-    <string name="hudhud_kn_k111_ex">دفتر می‌گوید در 12 March مبلغ 45,000 به تأمین‌کننده پرداخت شده؛ فیش بانکی 45,000 به تاریخ 12 March هر پرسش بعدی را حل می‌کند.</string>
+    <string name="hudhud_kn_k111_ex">دفتر می‌گوید در 12 مارس مبلغ 45,000 به تأمین‌کننده پرداخت شده؛ فیش بانکی 45,000 به تاریخ 12 مارس هر پرسش بعدی را حل می‌کند.</string>
     <string name="hudhud_kn_k111_exc">مدت نگهداری برگه‌ها به قانون محل شما بستگی دارد.</string>
     <string name="hudhud_kn_k112_title">فروش همان سود نیست</string>
     <string name="hudhud_kn_k112_def">فروش (درآمد) همه پولی است که از فروختن به دست می‌آید، پیش از آنکه هیچ هزینه‌ای کم شود. سود چیزی است که بعد از بهای کالا و هزینه‌های مغازه می‌ماند.</string>
@@ -5466,11 +5466,11 @@
     <string name="hudhud_kn_k112_exc">فروش نسیه پیش از رسیدن پول به صندوق در فروش حساب می‌شود.</string>
     <string name="hudhud_kn_k113_title">گزارش سود و ترازنامه</string>
     <string name="hudhud_kn_k113_def">گزارش سود (صورت سود و زیان) فروش، هزینه‌ها و سود را در یک بازه نشان می‌دهد. ترازنامه در یک روز نشان می‌دهد مغازه چه دارد، چه بدهکار است و چه برای مالک می‌ماند.</string>
-    <string name="hudhud_kn_k113_ex">January: فروش 500,000 منهای هزینه 460,000 یعنی سود 40,000. در 31 January: دارایی 400,000، بدهی 130,000، باقی‌مانده برای مالک 270,000.</string>
+    <string name="hudhud_kn_k113_ex">ژانویه: فروش 500,000 منهای هزینه 460,000 یعنی سود 40,000. در 31 ژانویه: دارایی 400,000، بدهی 130,000، باقی‌مانده برای مالک 270,000.</string>
     <string name="hudhud_kn_k113_exc">گزارش‌های این برنامه راهنمای مالک است، نه حساب‌های حسابرسی‌شده.</string>
     <string name="hudhud_kn_k207_title">سود ناخالص</string>
     <string name="hudhud_kn_k207_def">سود ناخالص پول فروش منهای بهای خود کالاهاست. اجاره، حقوق و دیگر هزینه‌های جاری هنوز کم نشده‌اند.</string>
-    <string name="hudhud_kn_k207_ex">100 گونی با قیمت 3,500 فروش رفت و 350,000 آورد؛ بهای آن‌ها گونه‌ای 3,000 است، یعنی 300,000: سود ناخالص 50,000.</string>
+    <string name="hudhud_kn_k207_ex">100 گونی با قیمت 3,500 فروش رفت و 350,000 آورد؛ بهای آن‌ها هر گونی 3,000 است، یعنی 300,000: سود ناخالص 50,000.</string>
     <string name="hudhud_kn_k207_exc">اگر بهای کالایی که فروخته شده معلوم نباشد، برنامه به جای سود غلط یک خط تیره نشان می‌دهد.</string>
     <string name="hudhud_kn_k208_title">سود خالص</string>
     <string name="hudhud_kn_k208_def">سود خالص چیزی است که بعد از همه هزینه‌ها می‌ماند: کالا، اجاره، حقوق، برق و هزینه‌های دیگر. این درآمد واقعی مغازه در آن دوره است.</string>
@@ -5509,7 +5509,7 @@
     <string name="hudhud_kn_k217_ex">فروش 500,000، تخفیف 8,000، برگشتی 12,000: فروش خالص 480,000 است.</string>
     <string name="hudhud_kn_k217_exc">فروش نسیه حتی پیش از آنکه مشتری بپردازد در فروش خالص هست.</string>
     <string name="hudhud_kn_k218_title">جمع کل را گرد کنید، نه هر سطر را</string>
-    <string name="hudhud_kn_k218_def">هنگام گرد کردن صورتحساب نقدی فقط جمع نهایی را گرد کنید، نه هر سطر را. گرد کردن هر سطر می‌تواند جمعی متفاوت از گرد کردن حاصل‌جمع بدهد.</string>
+    <string name="hudhud_kn_k218_def">هنگام گرد کردن فاکتور نقدی فقط جمع نهایی را گرد کنید، نه هر سطر را. گرد کردن هر سطر می‌تواند جمعی متفاوت از گرد کردن حاصل‌جمع بدهد.</string>
     <string name="hudhud_kn_k218_ex">سطرهای 412.40 و 388.40 و 446.80 جمعشان 1,247.60 است که گرد می‌شود 1,248؛ اگر اول هر سطر را گرد کنید 412 + 388 + 447 = 1,247 می‌شود.</string>
     <string name="hudhud_kn_k218_exc">پرداخت با بانک یا کارت به مبلغ دقیق گرفته می‌شود و گرد نمی‌شود.</string>
     <string name="hudhud_kn_k304_title">سرمایه در گردش</string>
@@ -5537,20 +5537,20 @@
     <string name="hudhud_kn_k309_ex">خرید نسیه 240,000 در 30 روز و 160,000 هنوز بدهکار: 160,000 / 240,000 x 30 = 20 روز.</string>
     <string name="hudhud_kn_k309_exc">پرداخت دیرتر از توافق می‌تواند به اعتماد و اعتبار نزد تأمین‌کننده آسیب بزند.</string>
     <string name="hudhud_kn_k310_title">شرایط تأمین‌کننده: خالص 30</string>
-    <string name="hudhud_kn_k310_def">خالص 30 یعنی کل صورتحساب 30 روز پس از تاریخ فاکتور سررسید می‌شود. شرایط دیگر از پایان ماه یا از روز رسیدن کالا حساب می‌شوند.</string>
-    <string name="hudhud_kn_k310_ex">صورتحساب 90,000 به تاریخ 1 March با شرط خالص 30 در 31 March سررسید می‌شود.</string>
+    <string name="hudhud_kn_k310_def">خالص 30 یعنی کل فاکتور 30 روز پس از تاریخ فاکتور سررسید می‌شود. شرایط دیگر از پایان ماه یا از روز رسیدن کالا حساب می‌شوند.</string>
+    <string name="hudhud_kn_k310_ex">فاکتور 90,000 به تاریخ 1 مارس با شرط خالص 30 در 31 مارس سررسید می‌شود.</string>
     <string name="hudhud_kn_k310_exc">همیشه بخوانید که شمارش از کدام روز شروع می‌شود.</string>
     <string name="hudhud_kn_k311_title">برنامه نقدی برای فصل</string>
     <string name="hudhud_kn_k311_def">بسیاری از مغازه‌ها پیش از فصل موجودی می‌خرند و پولشان بعد از فصل می‌رسد. پول نقد لازم برای این فاصله را حساب کنید: موجودی خریده‌شده، هزینه‌های جاری و اینکه پول کی برمی‌گردد.</string>
-    <string name="hudhud_kn_k311_ex">موجودی فصل 400,000 در October خریده شد، هزینه جاری شش ماه ماهی 60,000، بازگشت پول بیشتر از April: 760,000 لازم است؛ با 150,000 در دست، 610,000 هنوز باید پیدا شود.</string>
-    <string name="hudhud_kn_k311_exc">برخی طلب‌ها پیش از April می‌رسند: بر پایه آنچه مطمئن هستید برنامه بریزید.</string>
+    <string name="hudhud_kn_k311_ex">موجودی فصل 400,000 در اکتبر خریده شد، هزینه جاری شش ماه ماهی 60,000، بازگشت پول بیشتر از آوریل: 760,000 لازم است؛ با 150,000 در دست، 610,000 هنوز باید پیدا شود.</string>
+    <string name="hudhud_kn_k311_exc">برخی طلب‌ها پیش از آوریل می‌رسند: بر پایه آنچه مطمئن هستید برنامه بریزید.</string>
     <string name="hudhud_kn_k312_title">برای قبض‌های شناخته‌شده پول کنار بگذارید</string>
     <string name="hudhud_kn_k312_def">برای قبض‌هایی که می‌دانید می‌آیند، مثل تمدید پروانه یا حق سالانه، هر ماه مبلغ ثابتی کنار بگذارید. آن را از پولی که برای خرید روزانه استفاده می‌شود جدا نگه دارید.</string>
     <string name="hudhud_kn_k312_ex">پروانه سالانه 60,000 است: هر ماه 5,000 کنار بگذارید تا 60,000 آماده شود.</string>
     <string name="hudhud_kn_k312_exc">پول کنار گذاشته‌شده سود اضافه نیست: آن را خرج موجودی نکنید.</string>
     <string name="hudhud_kn_k313_title">چیزهای ماندگار و چیزهای مصرفی</string>
     <string name="hudhud_kn_k313_def">پولی که خرج چیزی ماندگار می‌شود، مثل یخچال یا قفسه، هزینه سرمایه‌ای است: پیش مغازه می‌ماند و بهایش بین سال‌های آن پخش می‌شود. پولی که خرج چیزهای مصرفی می‌شود، مثل برق یا بسته‌بندی، هزینه جاری ماه است.</string>
-    <string name="hudhud_kn_k313_ex">یخچال 90,000 هزینه سرمایه‌ای است؛ برق 8,000 هزینه جاری است: هزینه‌های January شامل 8,000 است، نه 90,000.</string>
+    <string name="hudhud_kn_k313_ex">یخچال 90,000 هزینه سرمایه‌ای است؛ برق 8,000 هزینه جاری است: هزینه‌های ژانویه شامل 8,000 است، نه 90,000.</string>
     <string name="hudhud_kn_k313_exc">ابزار کوچکی که فقط چند ماه دوام دارد معمولاً فقط هزینه جاری است.</string>
     <string name="hudhud_kn_k405_title">گردش موجودی</string>
     <string name="hudhud_kn_k405_def">گردش موجودی یعنی مغازه در سال چند بار موجودی‌اش را می‌فروشد و دوباره پر می‌کند: بهای کالای فروخته‌شده / میانگین موجودی. عدد بالاتر یعنی پول گیرکرده در موجودی زودتر برمی‌گردد.</string>
@@ -5595,14 +5595,14 @@
     <string name="hudhud_kn_k508_title">پرداخت بخشی از بدهی</string>
     <string name="hudhud_kn_k508_def">مشتری ممکن است فقط بخشی از بدهی‌اش را بپردازد: باقی بدهی می‌ماند و دفتر باید نشان دهد چقدر پرداخت شده و چقدر مانده. این برنامه پرداخت را روی قدیمی‌ترین بدهی حساب می‌کند.</string>
     <string name="hudhud_kn_k508_ex">او 30,000 بدهکار است و 10,000 پرداخت کرد: 20,000 می‌ماند.</string>
-    <string name="hudhud_kn_k508_exc">اگر بگوید پرداخت برای یک صورتحساب مشخص است، آن را کنار ثبت بنویسید.</string>
+    <string name="hudhud_kn_k508_exc">اگر بگوید پرداخت برای یک فاکتور مشخص است، آن را کنار ثبت بنویسید.</string>
     <string name="hudhud_kn_k509_title">شرایط نسیه به‌صورت مکتوب</string>
     <string name="hudhud_kn_k509_def">پیش از نخستین فروش نسیه شرایط را توافق کنید و بنویسید: سقف، تعداد روز و نحوه پرداخت. برای مشتری تازه چند معرف بخواهید و با آن‌ها تماس بگیرید.</string>
     <string name="hudhud_kn_k509_ex">مشتری تازه کالای 25,000 نسیه می‌خواهد: سقف 20,000، پرداخت در 30 روز؛ 5,000 بالای سقف نقد پرداخت شود.</string>
     <string name="hudhud_kn_k509_exc">برای مشتری قدیمی و شناخته‌شده یک یادداشت مکتوب کوتاه ممکن است کافی باشد.</string>
     <string name="hudhud_kn_k510_title">چک پس‌تاریخ</string>
     <string name="hudhud_kn_k510_def">چک پس‌تاریخ تاریخی دیرتر از روز دریافت دارد. قانون اسناد قابل معامله (Negotiable Instruments Act) چک را فقط به دلیل پس‌تاریخ بودن باطل نمی‌داند.</string>
-    <string name="hudhud_kn_k510_ex">چکی 50,000 با تاریخ 15 February در 1 February می‌رسد: آن را منتظر با تاریخش ثبت کنید و پول را فقط وقتی دریافت‌شده بدانید که وصول شود.</string>
+    <string name="hudhud_kn_k510_ex">چکی 50,000 با تاریخ 15 فوریه در 1 فوریه می‌رسد: آن را منتظر با تاریخش ثبت کنید و پول را فقط وقتی دریافت‌شده بدانید که وصول شود.</string>
     <string name="hudhud_kn_k510_exc">نگه داشتن بیش از حد چک پیش از ارائه می‌تواند دردسر بسازد: به موقع ارائه کنید.</string>
     <string name="hudhud_kn_k511_title">چک برگشتی</string>
     <string name="hudhud_kn_k511_def">چک وقتی برگشت می‌خورد که بانک آن را پرداخت نکند. بانک باید دلیل روشنی بدهد و پول همچنان طلب شماست.</string>
@@ -5610,50 +5610,50 @@
     <string name="hudhud_kn_k511_exc">برای مسئول کردن صادرکننده چک، قانون اخطار برگشت به‌موقع می‌خواهد؛ برای اقدام قانونی از وکیل بپرسید.</string>
     <string name="hudhud_kn_k604_title">شماره مالیاتی ملی (NTN)</string>
     <string name="hudhud_kn_k604_def">NTN شماره مالیاتی ملی است که FBR با آن شخص را برای مالیات بر درآمد می‌شناسد. برای یک فرد عادی شماره کارت ملی‌اش (CNIC) همان NTN است؛ شرکت یا انجمن شماره خودش را می‌گیرد.</string>
-    <string name="hudhud_kn_k604_ex">عمده‌فروشی پیش از دادن صورتحساب نسیه 60,000 NTN را می‌خواهد: احمد، که یک فرد عادی است، شماره کارت ملی‌اش را می‌دهد که صفحه FBR آن را NTN او می‌نامد.</string>
+    <string name="hudhud_kn_k604_ex">عمده‌فروشی پیش از دادن فاکتور نسیه 60,000 NTN را می‌خواهد: احمد، که یک فرد عادی است، شماره کارت ملی‌اش را می‌دهد که صفحه FBR آن را NTN او می‌نامد.</string>
     <string name="hudhud_kn_k605_title">شماره ثبت مالیات بر فروش (STRN)</string>
     <string name="hudhud_kn_k605_def">STRN شماره ثبت مالیات بر فروش است که به کسب‌وکاری داده می‌شود که برای مالیات بر فروش ثبت‌نام می‌کند. فقط کسب‌وکار ثبت‌نام‌شده می‌تواند مالیات بر فروش بگیرد و NTN جای STRN را نمی‌گیرد.</string>
-    <string name="hudhud_kn_k605_ex">صورتحساب 80,000 یک پخش‌کننده ثبت‌نام‌شده STRN او را دارد؛ مغازه‌ای که ثبت‌نام مالیات بر فروش ندارد چیزی برای نشان دادن ندارد.</string>
+    <string name="hudhud_kn_k605_ex">فاکتور 80,000 یک پخش‌کننده ثبت‌نام‌شده STRN او را دارد؛ مغازه‌ای که ثبت‌نام مالیات بر فروش ندارد چیزی برای نشان دادن ندارد.</string>
     <string name="hudhud_kn_k606_title">کدام مغازه‌ها باید ثبت‌نام کنند</string>
     <string name="hudhud_kn_k606_def">هر مغازه‌ای مجبور نیست برای مالیات بر فروش ثبت‌نام کند. فهرست FBR شامل واردکنندگان، عمده‌فروشان، نمایندگان و پخش‌کنندگان، برخی خرده‌فروشان و برخی ارائه‌دهندگان خدمات است.</string>
     <string name="hudhud_kn_k606_ex">مغازه‌ای که به مغازه‌های دیگر هم عمده می‌فروشد، یعنی عمده‌فروش و خرده‌فروش با هم، در فهرست FBR از خرده‌فروشانی است که باید ثبت‌نام کنند.</string>
-    <string name="hudhud_kn_k607_title">صورتحساب مالیاتی</string>
-    <string name="hudhud_kn_k607_def">صورتحساب مالیاتی صورتحساب شماره‌داری است که فروشنده ثبت‌نام‌شده در مالیات بر فروش هنگام فروش صادر می‌کند. نام، نشانی و شماره ثبت او، مشخصات خریدار، کالا، ارزش بدون مالیات، مالیات و جمع کل در آن آمده است.</string>
-    <string name="hudhud_kn_k607_ex">صورتحساب شماره 0412 برای کالای 40,000 پیش از مالیات، همان ارزش، مالیات در یک سطر جدا و جمع با مالیات را نشان می‌دهد.</string>
+    <string name="hudhud_kn_k607_title">فاکتور مالیاتی</string>
+    <string name="hudhud_kn_k607_def">فاکتور مالیاتی فاکتور شماره‌داری است که فروشنده ثبت‌نام‌شده در مالیات بر فروش هنگام فروش صادر می‌کند. نام، نشانی و شماره ثبت او، مشخصات خریدار، کالا، ارزش بدون مالیات، مالیات و جمع کل در آن آمده است.</string>
+    <string name="hudhud_kn_k607_ex">فاکتور شماره 0412 برای کالای 40,000 پیش از مالیات، همان ارزش، مالیات در یک سطر جدا و جمع با مالیات را نشان می‌دهد.</string>
     <string name="hudhud_kn_k608_title">یادداشت بستانکار و بدهکار</string>
-    <string name="hudhud_kn_k608_def">اگر پس از صدور صورتحساب مالیاتی کالا برگردد، فروش لغو شود یا ارزش تغییر کند، فروشنده ثبت‌نام‌شده آن را با یادداشت بستانکار (یا بدهکار) اصلاح می‌کند. سپس مالیات را در اظهارنامه‌اش تعدیل می‌کند.</string>
-    <string name="hudhud_kn_k608_ex">از صورتحساب 50,000 کالایی 20,000 برگشت: یادداشت بستانکار 20,000 (و مالیات آن) صورتحساب را اصلاح می‌کند.</string>
+    <string name="hudhud_kn_k608_def">اگر پس از صدور فاکتور مالیاتی کالا برگردد، فروش لغو شود یا ارزش تغییر کند، فروشنده ثبت‌نام‌شده آن را با یادداشت بستانکار (یا بدهکار) اصلاح می‌کند. سپس مالیات را در اظهارنامه‌اش تعدیل می‌کند.</string>
+    <string name="hudhud_kn_k608_ex">از فاکتور 50,000 کالایی 20,000 برگشت: یادداشت بستانکار 20,000 (و مالیات آن) فاکتور را اصلاح می‌کند.</string>
     <string name="hudhud_kn_k609_title">نگهداری سوابق مالیاتی</string>
-    <string name="hudhud_kn_k609_def">شخص ثبت‌نام‌شده در مالیات بر فروش باید سوابق فروش و خرید، صورتحساب‌ها، صورت‌حساب‌های بانکی، سوابق موجودی و دفتر نقدی را در محل کسب‌وکار خود به انگلیسی یا اردو نگه دارد. این‌ها شش سال پس از دوره مالیاتی نگه داشته می‌شوند.</string>
-    <string name="hudhud_kn_k609_ex">صورتحساب‌های دوره مالیاتی که در 31 March 2026 پایان می‌یابد تا 31 March 2032 نگه داشته می‌شود، یا بیشتر اگر پرونده‌ای هنوز باز باشد.</string>
+    <string name="hudhud_kn_k609_def">شخص ثبت‌نام‌شده در مالیات بر فروش باید سوابق فروش و خرید، فاکتور‌ها، صورت‌حساب‌های بانکی، سوابق موجودی و دفتر نقدی را در محل کسب‌وکار خود به انگلیسی یا اردو نگه دارد. این‌ها شش سال پس از دوره مالیاتی نگه داشته می‌شوند.</string>
+    <string name="hudhud_kn_k609_ex">فاکتور‌های دوره مالیاتی که در 31 مارس 2026 پایان می‌یابد تا 31 مارس 2032 نگه داشته می‌شود، یا بیشتر اگر پرونده‌ای هنوز باز باشد.</string>
     <string name="hudhud_kn_k610_title">اظهارنامه ماهانه مالیات بر فروش</string>
     <string name="hudhud_kn_k610_def">شخص ثبت‌نام‌شده در مالیات بر فروش برای هر دوره مالیاتی اظهارنامه می‌دهد، معمولاً یک ماه. سررسید آن پانزدهم ماه بعد است مگر آنکه هیئت روز دیگری تعیین کند.</string>
-    <string name="hudhud_kn_k610_ex">اظهارنامه دوره مالیاتی May تا 15 June باید داده شود، مگر آنکه FBR تاریخ دیگری اعلام کند.</string>
+    <string name="hudhud_kn_k610_ex">اظهارنامه دوره مالیاتی مه تا 15 ژوئن باید داده شود، مگر آنکه FBR تاریخ دیگری اعلام کند.</string>
     <string name="hudhud_kn_k611_title">خرده‌فروش رده یک</string>
-    <string name="hudhud_kn_k611_def">FBR برخی خرده‌فروشان بزرگ را «رده یک» می‌نامد، مانند شعبه‌های یک زنجیره، مغازه‌های مرکز خرید، مغازه‌های با قبض برق بالا، عمده‌فروش و خرده‌فروش با هم و مغازه‌های بزرگ. آن‌ها باید صندوق (POS) خود را به FBR وصل کنند تا هر صورتحساب شماره صورتحساب FBR داشته باشد.</string>
-    <string name="hudhud_kn_k611_ex">صورتحساب 8,500 صندوق یک عمده‌فروش و خرده‌فروش با هم شماره صورتحساب FBR دارد.</string>
+    <string name="hudhud_kn_k611_def">FBR برخی خرده‌فروشان بزرگ را «رده یک» می‌نامد، مانند شعبه‌های یک زنجیره، مغازه‌های مرکز خرید، مغازه‌های با قبض برق بالا، عمده‌فروش و خرده‌فروش با هم و مغازه‌های بزرگ. آن‌ها باید صندوق (POS) خود را به FBR وصل کنند تا هر فاکتور شماره فاکتور FBR داشته باشد.</string>
+    <string name="hudhud_kn_k611_ex">فاکتور 8,500 صندوق یک عمده‌فروش و خرده‌فروش با هم شماره فاکتور FBR دارد.</string>
     <string name="hudhud_kn_k612_title">فهرست مالیات‌دهندگان فعال</string>
     <string name="hudhud_kn_k612_def">فهرست مالیات‌دهندگان فعال کسانی را نام می‌برد که FBR بر پایه اظهارنامه‌های ثبت‌شده فعال می‌شمارد. خریدار یا تأمین‌کننده ممکن است از شما بپرسد در آن فهرست هستید یا نه.</string>
     <string name="hudhud_kn_k612_ex">تأمین‌کننده‌ای پیش از دادن اعتبار می‌پرسد در فهرست هستید: وضعیت خود را در سایت FBR ببینید و اظهارنامه‌ها را به موقع بدهید.</string>
     <string name="hudhud_kn_k613_title">بدون ثبت‌نام، مالیات بر فروش نیست</string>
-    <string name="hudhud_kn_k613_def">فقط کسب‌وکار ثبت‌نام‌شده در مالیات بر فروش می‌تواند مالیات بر فروش بگیرد. صورتحساب کسب‌وکاری که شماره ثبت ندارد نباید مالیات بر فروش نشان دهد و مشتری می‌تواند صورتحسابی بخواهد که شماره ثبت داشته باشد.</string>
-    <string name="hudhud_kn_k613_ex">صورتحساب 3,500 مغازه ثبت‌نام‌نشده فقط قیمت را نشان می‌دهد؛ صورتحساب مغازه ثبت‌نام‌شده STRN آن را دارد.</string>
-    <string name="hudhud_kn_k804_title">صورتحساب و رسید</string>
-    <string name="hudhud_kn_k804_def">صورتحساب پرداخت را می‌خواهد: نشان می‌دهد مشتری چه چیزی بدهکار است. رسید گواه این است که او پرداخته است و برای چه چیزی.</string>
-    <string name="hudhud_kn_k804_ex">کالای 15,000 نسیه داده شد: اکنون صورتحساب 15,000؛ هفته بعد که 15,000 را بپردازد، رسید 15,000.</string>
-    <string name="hudhud_kn_k804_exc">در فروش نقدی که همان لحظه پرداخت می‌شود، یک صورتحساب هر دو کار را می‌کند.</string>
+    <string name="hudhud_kn_k613_def">فقط کسب‌وکار ثبت‌نام‌شده در مالیات بر فروش می‌تواند مالیات بر فروش بگیرد. فاکتور کسب‌وکاری که شماره ثبت ندارد نباید مالیات بر فروش نشان دهد و مشتری می‌تواند فاکتوری بخواهد که شماره ثبت داشته باشد.</string>
+    <string name="hudhud_kn_k613_ex">فاکتور 3,500 مغازه ثبت‌نام‌نشده فقط قیمت را نشان می‌دهد؛ فاکتور مغازه ثبت‌نام‌شده STRN آن را دارد.</string>
+    <string name="hudhud_kn_k804_title">فاکتور و رسید</string>
+    <string name="hudhud_kn_k804_def">فاکتور پرداخت را می‌خواهد: نشان می‌دهد مشتری چه چیزی بدهکار است. رسید گواه این است که او پرداخته است و برای چه چیزی.</string>
+    <string name="hudhud_kn_k804_ex">کالای 15,000 نسیه داده شد: اکنون فاکتور 15,000؛ هفته بعد که 15,000 را بپردازد، رسید 15,000.</string>
+    <string name="hudhud_kn_k804_exc">در فروش نقدی که همان لحظه پرداخت می‌شود، یک فاکتور هر دو کار را می‌کند.</string>
     <string name="hudhud_kn_k805_title">پیش‌فاکتور</string>
     <string name="hudhud_kn_k805_def">پیش‌فاکتور پیشنهاد قیمت مکتوبی است که می‌گوید چه چیزی شامل است، شرایط چیست و چه روزی منقضی می‌شود. اگر مشتری بپذیرد به توافق تبدیل می‌شود.</string>
     <string name="hudhud_kn_k805_ex">پیش‌فاکتور: 50 گونی به 3,200 = 160,000 به‌علاوه ارسال 4,000، معتبر تا بیستم. با پذیرش، با این قیمت 164,000 بدهکار است.</string>
     <string name="hudhud_kn_k805_exc">پس از روز انقضا ممکن است قیمت تغییر کند.</string>
     <string name="hudhud_kn_k806_title">هنگام رسیدن کالا بررسی کنید</string>
-    <string name="hudhud_kn_k806_def">وقتی محموله می‌رسد آن را بشمارید و با سفارش و صورتحساب تأمین‌کننده مطابقت دهید و پیش از پذیرش یا پرداخت، هر کمبود یا خرابی را بنویسید. تفاوت را فوراً به تأمین‌کننده بگویید.</string>
-    <string name="hudhud_kn_k806_ex">سفارش 100 کارتن 2,000 (200,000): 96 رسید، 2 شکسته، پس 94 پذیرفته شد (188,000)؛ صورتحساب 100 تا 12,000 بیشتر است.</string>
+    <string name="hudhud_kn_k806_def">وقتی محموله می‌رسد آن را بشمارید و با سفارش و فاکتور تأمین‌کننده مطابقت دهید و پیش از پذیرش یا پرداخت، هر کمبود یا خرابی را بنویسید. تفاوت را فوراً به تأمین‌کننده بگویید.</string>
+    <string name="hudhud_kn_k806_ex">سفارش 100 کارتن 2,000 (200,000): 96 رسید، 2 شکسته، پس 94 پذیرفته شد (188,000)؛ فاکتور 100 تا 12,000 بیشتر است.</string>
     <string name="hudhud_kn_k806_exc">شرایط تأمین‌کننده تعیین می‌کند چه چیزی را پس می‌گیرد یا بستانکار می‌کند.</string>
     <string name="hudhud_kn_k807_title">کالای معیوب و تغییر نظر</string>
     <string name="hudhud_kn_k807_def">اگر کالا معیوب باشد، مغازه منصف آن را تعمیر، تعویض یا پولش را پس می‌دهد. اگر مشتری فقط نظرش عوض شده، پس دادن پول فقط وقتی لازم است که سیاست خود مغازه چنین بگوید، پس سیاست خود را روشن نگه دارید و پایبند باشید.</string>
     <string name="hudhud_kn_k807_ex">پمپ 4,000 نشت دارد: عوضش کنید یا 4,000 پس بدهید. کالای باز نشده 4,000 که فقط به دلیل تغییر نظر برگردد: طبق سیاست خودتان عمل کنید.</string>
-    <string name="hudhud_kn_k807_exc">این راهنمایی کلی از کشوری دیگر است؛ قانون محل و شرایط تأمین‌کننده‌تان وضعیت شما را تعیین می‌کند.</string>
+    <string name="hudhud_kn_k807_exc">این راهنمایی کلی است؛ قانون محل و شرایط تأمین‌کننده‌تان وضعیت شما را تعیین می‌کند.</string>
     <string name="hudhud_kn_k808_title">امتیاز وفاداری تخفیف وعده‌داده‌شده است</string>
     <string name="hudhud_kn_k808_def">امتیاز تخفیفی است که امروز وعده می‌دهید و بعداً می‌پردازید، پس وقتی استفاده شود از حاشیه سود شما کم می‌شود. پاداشی انتخاب کنید که از سود همان فروش‌ها قابل پرداخت باشد.</string>
     <string name="hudhud_kn_k808_ex">2 امتیاز برای هر 100 خرید، هر امتیاز یک روپیه: کسی که 20,000 خرج کند 400 امتیاز می‌گیرد. روی کالایی با حاشیه 15 درصد (سود 3,000) پاداش حدود 13 درصد آن سود را می‌خورد.</string>

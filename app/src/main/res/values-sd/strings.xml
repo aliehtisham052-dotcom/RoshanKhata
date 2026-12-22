@@ -832,17 +832,17 @@
     <string name="paisa_access_title">نوٽيفڪيشن تائين رسائي</string>
     <string name="paisa_battery_title">بيٽري</string>
     <string name="paisa_privacy_title">پرائيويسي</string>
-    <string name="paisa_restricted_title">اينڊرائيڊ ان کي روڪي ڇڏيو آهي ڇو ته هي ايپ پلے اسٽور مان انسٽال ٿيل ناهي</string>
-    <string name="paisa_restricted_step1">هيٺ Open App info دٻايو.</string>
+    <string name="paisa_restricted_title">اينڊرائيڊ ان کي روڪي ڇڏيو آهي ڇو ته هي ايپ پلي اسٽور مان انسٽال ٿيل ناهي</string>
+    <string name="paisa_restricted_step1">هيٺ «App info کوليو» دٻايو.</string>
     <string name="paisa_restricted_step2">مٿي ساڄي ⋮ دٻايو، پوءِ Allow restricted settings چونڊيو.</string>
     <string name="paisa_restricted_step3">هتي موٽي اچو ۽ رسائي آن ڪريو.</string>
-    <string name="paisa_open_app_info">Open App info</string>
+    <string name="paisa_open_app_info">App info کوليو</string>
     <string name="paisa_voice_title">آواز</string>
     <string name="paisa_voice_urdu">اردو آواز</string>
     <string name="paisa_voice_app">ايپ جي ٻولي</string>
-    <string name="paisa_voice_chime">رڳو هڪ ننڍي گھنٽي</string>
+    <string name="paisa_voice_chime">رڳو هڪ ننڍي گهنٽي</string>
     <string name="paisa_urdu_yes">هن فون ۾ اردو آواز موجود آهي.</string>
-    <string name="paisa_urdu_no">هن فون ۾ اڃا اردو آواز ناهي، تنهنڪري رڳو گھنٽي وڄندي. اردو فون جي ڳالهائڻ واري سيٽنگز ۾ شامل ڪري سگهجي ٿي.</string>
+    <string name="paisa_urdu_no">هن فون ۾ اڃا اردو آواز ناهي، تنهنڪري رڳو گهنٽي وڄندي. اردو فون جي ڳالهائڻ واري سيٽنگز ۾ شامل ڪري سگهجي ٿي.</string>
     <string name="paisa_tts_settings">ڳالهائڻ جون سيٽنگز کوليو</string>
     <string name="paisa_test">آزمايو</string>
     <string name="paisa_test_name">احمد</string>
@@ -911,7 +911,7 @@
     <string name="invoice_template_black_gold">ڪارو ۽ سونهري — پريميم، زيورن وارن لاءِ</string>
     <string name="invoice_template_gradient">ماڊرن گريڊيئنٽ — روشن، سيلون لاءِ</string>
     <string name="invoice_template_green_retail">سائو رِٽيل — مختصر، جنرل اسٽور لاءِ</string>
-    <string name="invoice_template_minimal_slate">منمل سليٽ — سادو، تمام گهٽ مس</string>
+    <string name="invoice_template_minimal_slate">منيمل سليٽ — سادو، تمام گهٽ مس</string>
     <string name="invoice_template_indigo_tech">انڊيگو ٽيڪ — موبائل ۽ ڪمپيوٽر شاپ لاءِ</string>
     <string name="invoice_template_warm_orange">وارم اورنج — بيڪري ۽ ريسٽورنٽ لاءِ</string>
     <string name="invoice_template_classic_cream">ڪلاسڪ ڪريم — رسمي، آفيسن لاءِ</string>
@@ -939,7 +939,7 @@
     <string name="invoice_settings_title">انوائس سيٽنگون</string>
     <string name="invoice_settings_subtitle">جيڪا شيءِ هي دڪان ڪڏهن به استعمال نه ٿو ڪري، ان کي بند ڪريو — هر نئين انوائس لاءِ بند رهندي.</string>
     <string name="invoice_feature_discount">ڊسڪائونٽ</string>
-    <string name="invoice_feature_discount_desc">انوائس جي ڪل مان سيڪڙو گهٽتائي.</string>
+    <string name="invoice_feature_discount_desc">انوائس جي ڪل مان سيڪڙو يا رقم جي ڪٽوتي.</string>
     <string name="invoice_feature_tax">ٽيڪس</string>
     <string name="invoice_feature_tax_desc">ڊسڪائونٽ کان پوءِ شامل ٿيندڙ سيڪڙو.</string>
     <string name="invoice_feature_extra_charge">اضافي خرچ</string>
@@ -1071,7 +1071,7 @@
     <string name="insights_no_compare">وڪري جو پهريون مهينو \u2014 اڃا ڀيٽ لاءِ ڪجهه ناهي.</string>
     <string name="insights_no_products">هن مهيني ڪو پراڊڪٽ نه لکيو ويو. داخلا وقت پراڊڪٽ جو نالو لکو ته هي ڏسي سگهو.</string>
     <string name="insights_no_sales">هن مهيني اڃا ڪو وڪرو نه لکيو ويو.</string>
-    <string name="insights_privacy_note">سڀ حساب توهان جي فون تي ٿئي ٿو. ڪجهه به ڊوائيس کان ٻاهر نٿو وڃي.</string>
+    <string name="insights_privacy_note">هي حساب توهان جي فون تي ئي ڪڍيو وڃي ٿو.</string>
     <string name="insights_monthly_title">ماهوار وڪرو \u00b7 گذريل 12 مهينا</string>
     <string name="insights_monthly_pick">%1$s \u00b7 %2$s</string>
     <string name="insights_monthly_hint">ڪنهن به ٿنڀ تي دٻايو ته ان مهيني جو ڪل وڪرو نظر ايندو.</string>
@@ -1088,7 +1088,7 @@
     <string name="vq_prompt">پنهنجي دڪان بابت پڇو</string>
     <string name="vq_heard">ٻڌو: “%1$s”</string>
     <string name="vq_who_owes_most">سڀ کان وڌيڪ بقايا ڪنهن جو</string>
-    <string name="vq_who_owes_least">سڀ کان گھٽ بقايا ڪنهن جو</string>
+    <string name="vq_who_owes_least">سڀ کان گهٽ بقايا ڪنهن جو</string>
     <string name="vq_to_get">ڪل وٺڻا</string>
     <string name="vq_to_give">ڪل ڏيڻا</string>
     <string name="vq_sales_today">اڄ جو وڪرو</string>
@@ -1099,7 +1099,7 @@
     <string name="vq_open">کوليو</string>
     <string name="vq_nobody">هن وقت ڪنهن تي توهان جو بقايا ناهي.</string>
     <string name="vq_no_recognizer">هن فون ۾ آواز سڃاڻڻ واري ايپ ناهي.</string>
-    <string name="vq_not_paid_body">فالو اپ لسٽ ۾ اهي گراهڪ مٿي آهن جن کان پهرين وصولي ڪرڻي آهي.</string>
+    <string name="vq_not_paid_body">وصولي جي لسٽ ۾ اهي گراهڪ مٿي آهن جن کان پهرين وصولي ڪرڻي آهي.</string>
     <string name="vq_expiring_body">ختم ٿيندڙ اسٽاڪ واري اسڪرين تي اهو مال آهي جيڪو سڀ کان پهرين ختم ٿيندو.</string>
     <!-- Hudhud, the shop's assistant (12 Nov 2026): his bar on Home and his sheet. -->
     <string name="hudhud_name">هُدهُد</string>
@@ -1149,14 +1149,14 @@
     <string name="hudhud_kn_k206_def">مارڪ اپ لاڳت تي لڳي ٿو؛ رعايت وڪري جي قيمت مان ڪٽجي ٿي. ساڳيو سيڪڙو پاڻ کي واپس نٿو ڪري، ڇو ته ٻئي الڳ بنياد مان ورتا وڃن ٿا.</string>
     <string name="hudhud_kn_k206_ex">800 تي 25 سيڪڙو مارڪ اپ سان 1,000 ٿين ٿا، پر 1,000 تي 25 سيڪڙو رعايت سان 750. واپس 800 تي اچڻ لاءِ رعايت 20 سيڪڙو آهي، يعني مارجن.</string>
     <string name="hudhud_kn_k301_title">ڪيش ۽ منافعو</string>
-    <string name="hudhud_kn_k301_def">منافعو اهو آهي جيڪو وڪري مان لاڳت ڪڍڻ کان پوءِ بچي ٿو؛ ڪيش اهو پئسو آهي جيڪو واقعي توهان جي غلي يا بئنڪ ۾ آهي. اڌار وڪري جو منافعو ساڳئي ڏينهن لکيو وڃي ٿو، پر ان جو ڪيش تڏهن اچي ٿو جڏهن گراهڪ ادائيگي ڪري، جڏهن ته توهان جا پنهنجا بل وقت تي ڏيڻا هوندا آهن. دڪان منافعو ڏيکاري به ڪيش جي کوٽ ۾ اچي سگهي ٿو.</string>
+    <string name="hudhud_kn_k301_def">منافعو اهو آهي جيڪو وڪري مان لاڳت ڪڍڻ کان پوءِ بچي ٿو؛ ڪيش اهو پئسو آهي جيڪو واقعي توهان جي گلي يا بئنڪ ۾ آهي. اڌار وڪري جو منافعو ساڳئي ڏينهن لکيو وڃي ٿو، پر ان جو ڪيش تڏهن اچي ٿو جڏهن گراهڪ ادائيگي ڪري، جڏهن ته توهان جا پنهنجا بل وقت تي ڏيڻا هوندا آهن. دڪان منافعو ڏيکاري به ڪيش جي کوٽ ۾ اچي سگهي ٿو.</string>
     <string name="hudhud_kn_k301_ex">800 لاڳت جو مال 1,000 ۾ اڌار وڪڻيو: اڄ 200 منافعو، ۽ ڪيش تيستائين نه جيستائين گراهڪ ادائيگي نه ڪري.</string>
     <string name="hudhud_kn_k302_title">ڪيش سائيڪل</string>
     <string name="hudhud_kn_k302_def">ڪيش سائيڪل ٻڌائي ٿو ته دڪان جو پئسو ڪيترا ڏينهن ٻاهر رهي ٿو: مال وڪامڻ تائين جيترا ڏينهن پيو رهي، ان ۾ گراهڪن جي ادائيگي جا ڏينهن شامل ڪريو، ۽ سپلائر جيڪي ڏينهن توهان کي ادائيگي لاءِ ڏئي سي گهٽايو. اهو جيترو ننڍو هجي، دڪان هلائڻ لاءِ اوترو گهٽ ڪيش گهرجي.</string>
     <string name="hudhud_kn_k302_ex">مال 40 ڏينهن پيو رهي ٿو، گراهڪ 36 ڏينهن ۾ ادائيگي ڪن ٿا، سپلائر 32 ڏينهن ڏئي ٿو: 40 + 36 − 32 = 44 ڏينهن.</string>
     <string name="hudhud_kn_k303_title">اڌار وڪرو ۽ ڪيش</string>
     <string name="hudhud_kn_k303_def">اڌار وڪرو توهان جي وٺڻ وارن پئسن ۾ واڌارو ڪري ٿو، ڪيش ۾ نه. جيستائين گراهڪ ادائيگي نه ڪري، پئسو ان جي کاتي ۾ رڪيل رهي ٿو، جڏهن ته توهان سپلائر، ڪرايو ۽ عملي کي ڏيندا رهو ٿا. وڌيڪ اڌار وڪرو ۽ سست وصولي منافعي واري دڪان کي به ڪيش جي کوٽ ۾ وجهي سگهي ٿي.</string>
-    <string name="hudhud_kn_k303_ex">مهيني ۾ 50,000 جو وڪرو، جنهن ۾ 30,000 اڌار: غلي ۾ رڳو 20,000 آيا.</string>
+    <string name="hudhud_kn_k303_ex">مهيني ۾ 50,000 جو وڪرو، جنهن ۾ 30,000 اڌار: گلي ۾ رڳو 20,000 آيا.</string>
     <string name="hudhud_kn_k401_title">اسٽاڪ ڪور</string>
     <string name="hudhud_kn_k401_def">اسٽاڪ ڪور ٻڌائي ٿو ته شيلف تي پيل مال موجوده رفتار سان ڪيترا ڏينهن هلندو: موجود اسٽاڪ ÷ روزانو وڪرو. هي ايپ ان کي پوئين 30 ڏينهن جي وڪري مان ڪڍي ٿي.</string>
     <string name="hudhud_kn_k401_ex">120 ٻوريون موجود ۽ روز 4 وڪامن ٿيون: 120 ÷ 4 = 30 ڏينهن.</string>
@@ -1617,9 +1617,9 @@
     <string name="help_version">ورزن %1$s</string>
 
     <string name="faq_q_backup">فون گم ٿي وڃي ته کاتو ڪيئن محفوظ رهندو؟</string>
-    <string name="faq_a_backup">مکيه اسڪرين مان بيڪ اپ ۽ ريسٽور کوليو ۽ پنهنجي گوگل اڪائونٽ سان سائن اِن ڪريو. توهان جو کاتو توهان جي ئي ڊرائيو تي محفوظ ٿيندو، جتي رڳو توهان پهچي سگهو ٿا. هفتي ۾ هڪ ڀيرو ڪريو، پوءِ فون گم ٿيڻ تي رڳو فون ويندو، حساب نه.</string>
+    <string name="faq_a_backup">مکيه اسڪرين مان بيڪ اپ ۽ بحالي کوليو ۽ پنهنجي گوگل اڪائونٽ سان سائن اِن ڪريو. توهان جو کاتو توهان جي ئي ڊرائيو تي محفوظ ٿيندو، جتي رڳو توهان پهچي سگهو ٿا. هفتي ۾ هڪ ڀيرو ڪريو، پوءِ فون گم ٿيڻ تي رڳو فون ويندو، حساب نه.</string>
     <string name="faq_q_restore">فون مٽايو آهي. کاتو واپس ڪيئن آڻيان؟</string>
-    <string name="faq_a_restore">نئين فون تي روشن کاتو انسٽال ڪريو، بيڪ اپ ۽ ريسٽور کوليو، ريسٽور دٻايو، ۽ اهو ئي گوگل اڪائونٽ سان سائن اِن ڪريو. ايپ ڊرائيو کان پڇي ٿي ته ان تي ڪهڙيون دڪانون آهن ۽ انهن کي نالي سان ڏيکاري ٿي — توهان هڪ يا سڀ بحال ڪري سگهو ٿا. آخري بيڪ اپ کان پوءِ جو داخل ڪيل ان ۾ نه هوندو.</string>
+    <string name="faq_a_restore">نئين فون تي روشن کاتو انسٽال ڪريو، بيڪ اپ ۽ بحالي کوليو، «Drive مان بحال ڪريو» دٻايو، ۽ اهو ئي گوگل اڪائونٽ سان سائن اِن ڪريو. ايپ ڊرائيو کان پڇي ٿي ته ان تي ڪهڙيون دڪانون آهن ۽ انهن کي نالي سان ڏيکاري ٿي — توهان هڪ يا سڀ بحال ڪري سگهو ٿا. آخري بيڪ اپ کان پوءِ جو داخل ڪيل ان ۾ نه هوندو.</string>
     <string name="faq_q_business">منهنجون ٻه دڪانون آهن. ڇا ٻئي ايپ ۾ رکي سگهان ٿو؟</string>
     <string name="faq_a_business">جي ها. هوم اسڪرين تي مٿي پنهنجي دڪان جي نالي تي دٻايو، پوءِ نئون ڪاروبار شامل ڪريو. هر دڪان جو بلڪل الڳ کاتو رهي ٿو — الڳ گراهڪ، داخلائون ۽ تصويرون — ۽ هر هڪ جو بيڪ اپ به الڳ. نالي تي دٻائي دڪان بدلايو. وڌيڪ اختيارن لاءِ دير تائين دٻايو — نالو بدلايو يا ختم ڪريو.</string>
     <string name="faq_q_snapshot">اڄ ڪجهه خراب ٿي ويو. ڇا ڪالهه واري حالت تي واپس وڃي سگهان ٿو؟</string>
@@ -1737,10 +1737,10 @@
     <string name="duplicate_reason_both">نالو به ملندڙ جلندڙ آهي ۽ نمبر به ساڳيو آهي</string>
     <string name="duplicate_review_merge">ڏسي ضم ڪريو</string>
     <string name="duplicate_pick_primary_title">ڪهڙو رڪارڊ رهندو؟</string>
-    <string name="duplicate_pick_primary_message">باقي سڀ هن تي منتقل ٿي ويندا — سندن سڄو کاتو، بل، چيڪ ۽ ادائيگي پلان به گڏ هلي ويندا. نه ڪا رقم شامل ٿيندي، نه گھٽجندي.</string>
+    <string name="duplicate_pick_primary_message">باقي سڀ هن تي منتقل ٿي ويندا — سندن سڄو کاتو، بل، چيڪ ۽ ادائيگي پلان به گڏ هلي ويندا. نه ڪا رقم شامل ٿيندي، نه گهٽجندي.</string>
     <string name="duplicate_next">اڳتي</string>
     <string name="duplicate_merge_confirm_title">%1$s ۾ ضم ڪريو؟</string>
-    <string name="duplicate_merge_confirm_message">ٻئي رڪارڊ جي هر داخلا، بل، چيڪ ۽ ادائيگي پلان هن تي منتقل ٿي ويندي. بيلنس پاڻمرادو درست ٿي ويندو — نه ڪا رقم شامل ٿيندي، نه گھٽجندي، ڪو پئسو ايڏانهن اوڏانهن نه ٿيندو.\n\nجيڪو رڪارڊ ضم ٿي ويو سو ردي جي ٽوڪري ۾ خالي هليو ويندو: سندس کاتو اڳ ۾ ئي منتقل ٿي چڪو هوندو، تنهنڪري بعد ۾ واپس آڻڻ سان رڳو نالو واپس ايندو، بيلنس جي ٻي ڪاپي نه.</string>
+    <string name="duplicate_merge_confirm_message">ٻئي رڪارڊ جي هر داخلا، بل، چيڪ ۽ ادائيگي پلان هن تي منتقل ٿي ويندي. بيلنس پاڻمرادو درست ٿي ويندو — نه ڪا رقم شامل ٿيندي، نه گهٽجندي، ڪو پئسو ايڏانهن اوڏانهن نه ٿيندو.\n\nجيڪو رڪارڊ ضم ٿي ويو سو ردي جي ٽوڪري ۾ خالي هليو ويندو: سندس کاتو اڳ ۾ ئي منتقل ٿي چڪو هوندو، تنهنڪري بعد ۾ واپس آڻڻ سان رڳو نالو واپس ايندو، بيلنس جي ٻي ڪاپي نه.</string>
     <string name="duplicate_merge_go">ضم ڪريو</string>
     <string name="duplicate_merge_done">%1$s ۾ ضم ٿي ويو.</string>
     <string name="duplicate_merge_failed">ضم نه ٿي سگهيو. توهان جو کاتو جيئن هو تيئن ئي آهي.</string>
@@ -1841,7 +1841,7 @@
     <string name="poster_closed_msg">سڀاڻي کان دڪان معمول مطابق کلندو.</string>
     <string name="poster_hours_msg">روز صبح 9 کان رات 9 وڳي تائين کليل آهي.</string>
     <string name="poster_thanks_msg">توهان جي اعتماد جي مهرباني. ٻيهر خدمت جو انتظار رهندو.</string>
-    <string name="product_name_taken">هي نالو اڳ ۾ ئي ”%1$s“ وٽ آهي.</string>
+    <string name="product_name_taken">هي نالو اڳ ۾ ئي «%1$s» وٽ آهي.</string>
     <string name="label_details_title">ليبل جي تفصيل</string>
     <string name="label_details_ask">%1$s جي ڪمپني، ٽيڪنيڪل نالو، فارموليشن يا رجسٽريشن نمبر اڃا داخل ناهي. ليبل هاڻي توهان جي هٿ ۾ آهي — ڀري ڇڏيو؟</string>
     <string name="label_details_fill">هاڻي ڀريو</string>
@@ -2292,7 +2292,7 @@
     <string name="bp_ask_share">هر انٽري واٽس ايپ تي موڪلڻ جو پڇو</string>
     <string name="bp_ask_share_help">انٽري محفوظ ڪرڻ کان پوءِ هڪ ننڍي پٽي گراهڪ کي موڪلڻ جو پڇندي. موڪليو توهان واٽس ايپ ۾ دٻائيندا.</string>
     <string name="bp_pay_reminder">ياد ڏياريءَ ۾ ادائيگي جي تفصيل</string>
-    <string name="bp_pay_reminder_help">هر ادائيگي جي ياد ڏياريءَ هيٺ توهان جو موبائل والٽ ۽ بئنڪ اڪائونٽ (انوائس سيٽنگز مان) لڳندو.</string>
+    <string name="bp_pay_reminder_help">هر ادائيگي جي ياد ڏياريءَ هيٺ توهان جو موبائل والٽ ۽ بئنڪ اڪائونٽ (هن ئي پروفائل جي «ادائيگي وصول ڪرڻ» مان) لڳندو.</string>
     <string name="followup_send_all">سڀني کي واري واري ياد ڏياريو</string>
     <string name="followup_queue_next">ايندڙ: %1$s (%2$s)</string>
     <string name="followup_queue_open">واٽس ايپ کوليو</string>
@@ -2425,8 +2425,8 @@
     <string name="scheme_reward_hint">انعام</string>
     <string name="scheme_help">اسڪيم ڪمپني جي آڇ آهي: هڪ تاريخ تائين ٽارگيٽ جيترو خريداري تي رعايت يا مقرر رقم ملي ٿي. ان کي ائين ئي ڀريو جيئن ڪمپني ڏني آهي.</string>
     <string name="scheme_label_supplier">سپلائر</string>
-    <string name="scheme_label_from">کان</string>
-    <string name="scheme_label_to">تائين</string>
+    <string name="scheme_label_from">شروعاتي تاريخ</string>
+    <string name="scheme_label_to">آخري تاريخ</string>
     <string name="scheme_slabs_title">ٽارگيٽ ۽ انعام</string>
     <string name="scheme_slabs_help">3 درجن تائين. وڏي ٽارگيٽ تي وڏو انعام ملي ٿو. جيڪو درجو نه هجي سو خالي ڇڏيو.</string>
     <string name="scheme_hint_target_value">ٽارگيٽ (رقم)</string>
@@ -2457,8 +2457,8 @@
     <string name="scheme_need_slab">گهٽ ۾ گهٽ هڪ ٽارگيٽ ۽ ان جو انعام لکو</string>
     <string name="scheme_bad_dates">آخري تاريخ شروعات کان اڳ آهي</string>
     <plurals name="schemes_claims_due">
-        <item quantity="one">%d ڪليم باقي</item>
-        <item quantity="other">%d ڪليم باقي</item>
+        <item quantity="one">%d ڪليم باقي — ان جي ڪارڊ تي دٻايو</item>
+        <item quantity="other">%d ڪليم باقي — انهن جي ڪارڊن تي دٻايو</item>
     </plurals>
     <plurals name="scheme_unpriced">
         <item quantity="one">%d بل لائين تي ريٽ ناهي، شامل ناهي</item>
@@ -2474,7 +2474,7 @@
     <string name="bill_use_existing">%1$s استعمال ڪريو</string>
     <string name="settled_title">%1$s جو حساب صاف ✓</string>
     <string name="settled_sub">%1$s · مهرباني</string>
-    <string name="settled_send_card">مبارڪ ڪارڊ موڪليو</string>
+    <string name="settled_send_card">شڪريي جو ڪارڊ موڪليو</string>
     <string name="settled_check_desc">حساب صاف</string>
     <string name="season_back_percent">%1$d%% واپس</string>
     <string name="undo">واپس آڻيو</string>
@@ -2887,7 +2887,7 @@
     <string name="onboard_step">مرحلو %1$s مان %2$s</string>
     <string name="help_replay_tour">هوم جو تعارف ٻيهر ڏيکاريو</string>
     <string name="coach_title_business">ڪاروبار</string>
-    <string name="coach_desc_business">ڪائونٽر وڪرو، پراڊڪٽس ۽ اسٽاڪ، انوائس، ريٽ لسٽ ۽ خريد جا ريٽ، وڪري جي رپورٽ، انسائٽس، ڪيش فلو ۽ دير ڪندڙن جو فالو اپ — دڪان جو ڪاروباري حصو.</string>
+    <string name="coach_desc_business">ڪائونٽر وڪرو، پراڊڪٽس ۽ اسٽاڪ، انوائس، ريٽ لسٽ ۽ خريد جا ريٽ، وڪري جي رپورٽ، وڪري جو جائزو، ڪيش فلو ۽ دير ڪندڙن کان وصولي — دڪان جو ڪاروباري حصو.</string>
     <string name="coach_title_tools">ٽولز</string>
     <string name="coach_desc_tools">ڪيلڪيوليٽر، زڪوٰات، توهان جو بزنس ڪارڊ، واٽس ايپ اسٽيٽس لاءِ پوسٽر، گوگل ڊرائيو تي بيڪ اپ، ۽ غلطيءَ سان ڊليٽ ٿيل شين لاءِ بن.</string>
     <string name="tile_backup">بيڪ اپ</string>
@@ -3371,7 +3371,7 @@
     <string name="poster_prev_design">پويون ڊزائن</string>
     <string name="poster_next_design">ايندڙ ڊزائن</string>
     <string name="poster_view_full">پورو ڏسو</string>
-    <string name="poster_live_preview">سڌي جھلڪ</string>
+    <string name="poster_live_preview">سڌي جهلڪ</string>
     <string name="poster_live_note">لکڻ دوران هتي رهي ٿي</string>
     <string name="poster_shop_heading">دڪان جو نالو — پوسٽر جي سرخي</string>
     <string name="poster_shop_heading_note">هر پوسٽر توهان جي دڪان جي نالي سان شروع ٿئي ٿو، شين جي فهرست سان نه. دڪان جي پروفائل ۾ به محفوظ ٿئي ٿو.</string>
@@ -3456,7 +3456,7 @@
     <string name="business_not_added">ڪاروبار شامل نه ٿيو. شامل ڪرڻ لاءِ چونڊيو ته اهو ڇا ٿو وڪڻي.</string>
     <string name="biz_card_sec_own">هن ڪارڊ تي</string>
     <string name="biz_card_sec_own_sub">هر ٻوليءَ جي ڪارڊ لاءِ الڳ لکو.</string>
-    <string name="biz_card_sec_shared">ٻنهي ڪارڊن تي ساڳيو</string>
+    <string name="biz_card_sec_shared">هر ڪارڊ تي هڪجهڙو</string>
     <string name="biz_card_l_name">دڪان جو نالو</string>
     <string name="biz_card_l_type">توهان ڇا ٿا وڪڻو</string>
     <string name="biz_card_l_owner">مالڪ</string>
@@ -3571,7 +3571,7 @@
     <string name="pos_add_payment">ادائيگي شامل ڪريو</string>
     <string name="pos_pay_full_cash">سڀ نقد</string>
     <string name="pos_reference_hint">حوالو (ٽرانزيڪشن نمبر، چيڪ نمبر)</string>
-    <string name="pos_leave_msg">جيڪو ٽڪيٽ ٺهي رهيو آهي سو ضايع ٿي ويندو.</string>
+    <string name="pos_leave_msg">جيڪو بل ٺهي رهيو آهي سو ضايع ٿي ويندو.</string>
     <string name="pos_hold">روڪيو</string>
     <string name="pos_hold_loses">روڪڻ سان رڳو سامان ۽ گراهڪ محفوظ رهن ٿا. لکيل ادائگيون ۽ واعدي جو ڏينهن محفوظ نه ٿيندا.</string>
     <string name="pos_hold_anyway">پوءِ به روڪيو</string>
@@ -3700,13 +3700,13 @@
     <string name="audit_manager_override">مئنيجر اجازت ڏني</string>
     <string name="audit_price_changed">قيمت بدلي</string>
     <string name="audit_sign_in">سائن ان</string>
-    <string name="audit_restore">ڪتاب بحال</string>
+    <string name="audit_restore">کاتو بحال</string>
     <string name="audit_export">ايڪسپورٽ</string>
     <string name="audit_by">%1$s</string>
 
     <!-- Stock counts, valuation and purchase orders (POS Phase 6, 21 Oct 2026) -->
     <string name="stock_count_title">اسٽاڪ ڳڻيو</string>
-    <string name="stock_count_help">شيلف تي جيڪو آهي اهو لکو؛ رڳو فرق لکيو ويندو، ساڻ ڪتاب جو انگ</string>
+    <string name="stock_count_help">شيلف تي جيڪو آهي اهو لکو؛ رڳو فرق لکيو ويندو، ساڻ کاتي جو انگ</string>
     <string name="stock_counted_hint">ڳڻيو</string>
     <string name="stock_adjust">اسٽاڪ درست ڪريو</string>
     <string name="adjust_qty_hint">مقدار (+ اندر، − ٻاهر)</string>
@@ -3851,9 +3851,9 @@
     <!-- First expiry first out, packs, average cost and the line's own tax (21 Oct 2026) -->
     <string name="pos_tax_included">قيمتن ۾ شامل ٽيڪس</string>
     <string name="pos_sell_by">%1$s جي حساب سان وڪرو</string>
-    <string name="pos_expired_stock">%1$s جو رڳو ايڪسپائر اسٽاڪ بچيو آهي (ٺيڪ: %2$s). پراڻو بيچ ايڪسپائري ۾ ختم ڪريو، يا گهٽ وڪرو.</string>
+    <string name="pos_expired_stock">%1$s جو رڳو ايڪسپائر اسٽاڪ بچيو آهي (ٺيڪ: %2$s). پراڻو بيچ ايڪسپائري ۾ ختم ڪريو، يا گهٽ وڪڻو.</string>
     <string name="pos_block_negative">اهڙي وڪرو روڪيو جيڪو اسٽاڪ کي صفر کان هيٺ وٺي وڃي</string>
-    <string name="pos_block_negative_help">آن: شيلف کان وڌيڪ جي ٽڪيٽ هر ڊوائيس تي رد ٿيندي. آف: ڪائونٽر صرف خبردار ڪري ٿو.</string>
+    <string name="pos_block_negative_help">آن: شيلف کان وڌيڪ جو بل هر ڊوائيس تي رد ٿيندو. آف: ڪائونٽر صرف خبردار ڪري ٿو.</string>
     <string name="pos_short_stock">%1$s جو اسٽاڪ صرف %2$s آهي. وڪرو رد ٿيو: گهٽ وڪڻو يا پهرين اسٽاڪ وصول ڪريو.</string>
     <string name="counter_settings">ڪائونٽر سيٽنگون</string>
     <string name="pos_next_pay">اڳتي: ادائيگي</string>
@@ -4131,7 +4131,7 @@
     <string name="live_mismatch">ٻئي کاتا پاڻ ۾ نٿا ملن. نئين ڪاپي لاءِ ٻيهر ڳنڍيو.</string>
     <string name="live_sent">موڪليو ويو. ڪمپيوٽر تي ها دٻايو ته جيئن ان جو کاتو هن فون جي کاتي سان بدلجي وڃي.</string>
     <string name="live_receive">دڪان جو کاتو هن فون تي وٺو</string>
-    <string name="live_receive_steps">جنهن فون تي دڪان جو کاتو آهي، ان تي بيڪ اپ ← لائيو سنڪ ← ڳنڍيو کوليو ۽ هي ڪوڊ اسڪين ڪريو. ٻئي فون هڪ ئي وائي فائي تي هجن. هيءَ دري 15 منٽ انتظار ڪري ٿي.</string>
+    <string name="live_receive_steps">جنهن فون تي دڪان جو کاتو آهي، ان تي بيڪ اپ ← ڪمپيوٽر سان لائيو سنڪ ← ڪمپيوٽر سان ڳنڍيو کوليو ۽ هي ڪوڊ اسڪين ڪريو. ٻئي فون هڪ ئي وائي فائي تي هجن. هيءَ دري 15 منٽ انتظار ڪري ٿي.</string>
     <string name="live_receive_offer">“%1$s” هن فون کي دڪان جو کاتو ڏيڻ چاهي ٿو.\n\nڪوڊ: %2$s — اهي ئي چار انگ ان فون تي به نظر اچڻ گهرجن.\n\nهن فون جو پنهنجو کاتو دڪان جي کاتي سان بدلجي ويندو. ان کان پوءِ فون انٽرنيٽ ريلي ذريعي هڪ ئي کاتو گڏجي رکندا.</string>
     <string name="live_receive_done">ٿي ويو. هي فون هاڻي دڪان جو کاتو ان جي ٻين ڊوائيسن سان گڏ رکي ٿو.</string>
     <string name="live_receive_no_wifi">هي فون ڪنهن وائي فائي تي ناهي. دڪان جي وائي فائي سان ڳنڍيو ۽ ٻيهر ڪوشش ڪريو.</string>
@@ -4187,10 +4187,10 @@
     <string name="fc_files_of_type">فائل جو قسم:</string>
     <string name="pos_void_shift_closed">جنهن شفٽ ۾ هي وڪرو ٿيو هو، اها ڳڻي بند ٿي چڪي آهي. منسوخ ڪرڻ بدران واپسي ڪريو.</string>
     <string name="pos_customer_binned">هي گراهڪ ري سائيڪل بن ۾ آهي. پهرين گراهڪ کي واپس آڻيو. ڪجهه به نه لکيو ويو.</string>
-    <string name="pos_held_gone">هي روڪيل ٽڪيٽ اڳ ۾ ئي وڪامي چڪو آهي يا هٽايو ويو آهي، شايد ڪنهن ٻئي ڊوائيس تي. ڪجهه به نه لکيو ويو.</string>
+    <string name="pos_held_gone">هي روڪيل بل اڳ ۾ ئي وڪامي چڪو آهي يا هٽايو ويو آهي، شايد ڪنهن ٻئي ڊوائيس تي. ڪجهه به نه لکيو ويو.</string>
     <string name="pos_ticket_not_posted">هي وڪرو هاڻي درج ٿيل ناهي (منسوخ يا هٽايو ويو). ڪجهه به نه لکيو ويو.</string>
-    <string name="pos_post_failed">وڪرو محفوظ نه ٿيو. ڪجهه به نه لکيو ويو؛ ٽڪيٽ اڃا ڪائونٽر تي آهي.</string>
-    <string name="pos_hold_failed">ٽڪيٽ روڪي نه سگهيو. اهو اڃا ڪائونٽر تي آهي.</string>
+    <string name="pos_post_failed">وڪرو محفوظ نه ٿيو. ڪجهه به نه لکيو ويو؛ بل اڃا ڪائونٽر تي آهي.</string>
+    <string name="pos_hold_failed">بل روڪي نه سگهيو. اهو اڃا ڪائونٽر تي آهي.</string>
     <string name="pos_void_failed">وڪرو منسوخ نه ٿي سگهيو. ڪجهه به تبديل نه ٿيو.</string>
     <string name="pos_return_failed">واپسي محفوظ نه ٿي. ڪجهه به نه لکيو ويو.</string>
     <string name="book_merge_failed">ڪجهه به شامل نه ٿيو. هي کاتو جيئن جو تيئن آهي.</string>
@@ -4429,15 +4429,15 @@
     <string name="doc_add">دستاويز شامل ڪريو</string>
     <string name="doc_add_other">ٻيا دستاويز</string>
     <!-- Kitab ki Muhar, the book's seal (4 Nov 2026): BackupActivity's card, SealsActivity, the entry's proof. -->
-    <string name="muhar_title">ڪتاب جي مهر</string>
-    <string name="muhar_explain">ڏينهن ۾ هڪ ڀيرو ٽي آزاد ٽائيم سروسون توهان جي نين داخلائن جي فنگر پرنٽ تي وقت جي مهر هڻن ٿيون، ته جيئن پوءِ ثابت ڪري سگهو ته ڪا داخلا ان ڏينهن توهان جي ڪتاب ۾ اڳ ۾ ئي موجود هئي.</string>
-    <string name="muhar_switch">هر روز منهنجي ڪتاب تي مهر هڻو</string>
+    <string name="muhar_title">کاتي جي مهر</string>
+    <string name="muhar_explain">ڏينهن ۾ هڪ ڀيرو ٽي آزاد ٽائيم سروسون توهان جي نين داخلائن جي فنگر پرنٽ تي وقت جي مهر هڻن ٿيون، ته جيئن پوءِ ثابت ڪري سگهو ته ڪا داخلا ان ڏينهن توهان جي کاتي ۾ اڳ ۾ ئي موجود هئي.</string>
+    <string name="muhar_switch">هر روز منهنجي کاتي تي مهر هڻو</string>
     <string name="muhar_status_none">اڃا ڪا مهر ناهي</string>
     <string name="muhar_status_last">آخري مهر: %1$s · %3$d مان %2$d ٽائيم سروسن جا جواب مليا</string>
     <string name="muhar_open">مهرون ڏسو</string>
     <string name="muhar_turn_on_body">هر روز صرف نين داخلائن جو فنگر پرنٽ (32 بائيٽ، پڙهڻ جهڙو ڪجهه به نه) ٽن مفت ٽائيم سروسن ڏانهن وڃي ٿو: FreeTSA، Sectigo ۽ DigiCert. مهر اڄ کان شروع ٿيندي: ان کان اڳ جون داخلائون الڳ الڳ ثابت نٿيون ٿي سگهن.</string>
     <string name="muhar_turn_on">چالو ڪريو</string>
-    <string name="muhar_help">مهر ڏيکاري ٿي ته ڪا داخلا پنهنجي مهر واري ڏينهن توهان جي ڪتاب ۾ موجود هئي، ۽ ان کان پوءِ بدلي نه وئي. اها هر داخلا جو نمبر، رقم، ڏنو يا ورتو، تاريخ ۽ وقت، نوٽ، گراهڪ، سامان جون لائينون (شيءِ، مقدار، ماپ، ريٽ، مفت شيءِ ۽ بيچ)، ادائيگي جو طريقو ۽ ان جو حوالو، قرض حسنه جو نشان ۽ اهو ته داخلا ردي جي ٽوڪري ۾ آهي يا نه، سڀ شامل ڪري ٿي: انهن مان ڪجهه به بدلايو، يا داخلا ردي جي ٽوڪري ۾ وجهو، ته اها پنهنجي مهر سان نٿي ملي؛ تبديلي ڪنهن ڇا ڪيو ۾ لکيل هوندي آهي. هن فون مان صرف فنگر پرنٽ وڃي ٿو، ڪڏهن به نالو يا رقم نه. مهر ان ڏينهن کان شروع ٿئي ٿي جنهن ڏينهن توهان ان کي چالو ڪريو. ايپ ڪنهن ٽائيم سروس جو جواب تڏهن ئي رکي ٿي جڏهن اهو ان ئي مهر جو هجي ۽ پاڻ سان آيل سرٽيفڪيٽ سان صحيح ٿيل هجي؛ اهو سرٽيفڪيٽ واقعي ان سروس جو آهي يا نه، اهو OpenSSL سان جاچيو وڃي ٿو، جيئن شيئر ڪيل ثبوت فائل ۾ لکيل آهي. وقت سروسن جي صحيح ٿيل جوابن مان ورتو وڃي ٿو؛ مهر جي پنهنجي تاريخ هن فون جي گهڙي آهي. اها قانوني ايڊوانسڊ اليڪٽرانڪ صحيح ناهي: اهو هڪ ثبوت آهي، ۽ ان جو وزن عدالت طئي ڪري ٿي.</string>
+    <string name="muhar_help">مهر ڏيکاري ٿي ته ڪا داخلا پنهنجي مهر واري ڏينهن توهان جي کاتي ۾ موجود هئي، ۽ ان کان پوءِ بدلي نه وئي. اها هر داخلا جو نمبر، رقم، ڏنو يا ورتو، تاريخ ۽ وقت، نوٽ، گراهڪ، سامان جون لائينون (شيءِ، مقدار، ماپ، ريٽ، مفت شيءِ ۽ بيچ)، ادائيگي جو طريقو ۽ ان جو حوالو، قرض حسنه جو نشان ۽ اهو ته داخلا ردي جي ٽوڪري ۾ آهي يا نه، سڀ شامل ڪري ٿي: انهن مان ڪجهه به بدلايو، يا داخلا ردي جي ٽوڪري ۾ وجهو، ته اها پنهنجي مهر سان نٿي ملي؛ تبديلي ڪنهن ڇا ڪيو ۾ لکيل هوندي آهي. هن فون مان صرف فنگر پرنٽ وڃي ٿو، ڪڏهن به نالو يا رقم نه. مهر ان ڏينهن کان شروع ٿئي ٿي جنهن ڏينهن توهان ان کي چالو ڪريو. ايپ ڪنهن ٽائيم سروس جو جواب تڏهن ئي رکي ٿي جڏهن اهو ان ئي مهر جو هجي ۽ پاڻ سان آيل سرٽيفڪيٽ سان صحيح ٿيل هجي؛ اهو سرٽيفڪيٽ واقعي ان سروس جو آهي يا نه، اهو OpenSSL سان جاچيو وڃي ٿو، جيئن شيئر ڪيل ثبوت فائل ۾ لکيل آهي. وقت سروسن جي صحيح ٿيل جوابن مان ورتو وڃي ٿو؛ مهر جي پنهنجي تاريخ هن فون جي گهڙي آهي. اها قانوني ايڊوانسڊ اليڪٽرانڪ صحيح ناهي: اهو هڪ ثبوت آهي، ۽ ان جو وزن عدالت طئي ڪري ٿي.</string>
     <string name="muhar_witness_legend">● جواب مليو · … اڃا پڇيو پيو وڃي · ✕ جواب نه مليو (هڪ هفتي کان پوءِ ڇڏي ڏنو)</string>
     <string name="muhar_first_seal">پهرين مهر: مهر هتان کان شروع</string>
     <string name="muhar_proof">مهر جو ثبوت</string>
@@ -4448,7 +4448,7 @@
     <string name="muhar_proof_changed">%1$s تي ٺهيل پنهنجي مهر کان پوءِ بدلي وئي (هن فون جي گهڙي مطابق). تبديلي ڪنهن ڇا ڪيو ۾ ڏسو.</string>
     <string name="muhar_proof_checks">هن فون تي ايپ هن داخلا جو فنگر پرنٽ، ان جي مهر ۽ ان کان اڳ جون مهرون جاچيون، ۽ اهو ته هر جواب ان ئي مهر جو آهي ۽ پاڻ سان آيل سرٽيفڪيٽ سان صحيح ٿيل آهي. اهو سرٽيفڪيٽ واقعي ٽائيم سروس جو آهي يا نه، اهو OpenSSL سان جاچيو وڃي ٿو، جيئن ثبوت فائل ۾ لکيل آهي.</string>
     <string name="muhar_proof_share">ثبوت شيئر ڪريو</string>
-    <string name="muhar_seals_empty">اڃا ڪا مهر ناهي. بيڪ اپ جي اسڪرين تي ڪتاب جي مهر چالو ڪريو.</string>
+    <string name="muhar_seals_empty">اڃا ڪا مهر ناهي. بيڪ اپ جي اسڪرين تي کاتي جي مهر چالو ڪريو.</string>
     <plurals name="muhar_entries">
         <item quantity="one">%d داخلا تي مهر</item>
         <item quantity="other">%d داخلائن تي مهر</item>
@@ -4466,8 +4466,8 @@
     <string name="audit_doc_accepted">دستاويز منظور ٿيو</string>
     <string name="audit_doc_cancelled">دستاويز منسوخ ٿيو</string>
     <string name="audit_doc_deleted">دستاويز ميٽيو ويو</string>
-    <string name="audit_seal_on">ڪتاب جي مهر چالو ڪئي</string>
-    <string name="audit_seal_off">ڪتاب جي مهر بند ڪئي</string>
+    <string name="audit_seal_on">کاتي جي مهر چالو ڪئي</string>
+    <string name="audit_seal_off">کاتي جي مهر بند ڪئي</string>
 
     <!-- Automations (31 Oct 2026): Automations.kt, said at the owner's hours. -->
     <string name="auto_title">پاڻمرادو ڪم</string>
@@ -4490,9 +4490,9 @@
     <string name="auto_expiry_name">ختم ٿيڻ کان اڳ عمل</string>
     <string name="auto_expiry_title">ختم ٿيڻ کان اڳ قدم کڻو</string>
     <string name="auto_expiry_body">%1$s، بيچ %2$s: %3$s باقي، %4$s تي ختم. وڪڻو، رعايت ڏيو يا واپس ڪريو.</string>
-    <string name="auto_expiry_expired_body">%1$s، بيچ %2$s: %3$s باقي، %4$s تي ختم ٿي چڪو. ان کي نه وڪڻو: ضايع لکو يا سپلائر کي واپس ڪريو.</string>
+    <string name="auto_expiry_expired_body">%1$s، بيچ %2$s: %3$s باقي، %4$s تي ختم ٿي چڪو. ان کي نه وڪڻو: ختم ڪريو يا سپلائر کي واپس ڪريو.</string>
     <string name="auto_expiry_expired_title">ختم ٿيل مال شيلف تي</string>
-    <string name="auto_at_time">%1$s وڳي</string>
+    <string name="auto_at_time">وقت: %1$s</string>
     <string name="auto_pick_hour">وقت چونڊيو</string>
     <plurals name="auto_collect_body">
         <item quantity="one">اڄ %1$d گراهڪ کي ياد ڏيارڻو · %2$s</item>
@@ -4571,9 +4571,9 @@
     <string name="party_no_entries">ڪا داخلا ناهي</string>
     <string name="cash_paid_now_help">وڪرو ۽ مليل نقد رقم گڏ محفوظ ٿين ٿا، ان ڪري وصولي لاءِ ڪجهه به باقي نٿو رهي.</string>
     <!-- Customer statement redesign (2 Nov 2026) -->
-    <string name="pdf_stmt_doc_title">کاتي جو گوشوارو</string>
+    <string name="pdf_stmt_doc_title">کاتي جي اسٽيٽمينٽ</string>
     <string name="pdf_stmt_made_on">ٺاهيو ويو: %1$s</string>
-    <string name="pdf_stmt_for">گوشوارو لاءِ</string>
+    <string name="pdf_stmt_for">اسٽيٽمينٽ لاءِ</string>
     <string name="pdf_stmt_period_label">مدو</string>
     <string name="pdf_stmt_taken">ورتو</string>
     <string name="pdf_stmt_paid">ادا ڪيو</string>
@@ -4655,7 +4655,7 @@
     <string name="radar_state_off">بند آهي — آن ڪريو ته هر گراهڪ جي صفحي تي نظر ايندو.</string>
     <string name="paisa_switch_needs_access">پهريان مٿان نوٽيفڪيشن جي اجازت ڏيو</string>
     <string name="paisa_not_from_play">Play Store تان انسٽال ٿيل ناهي: ٽڪ تڏهن ئي ڪريو جڏهن پڪ هجي ته هي اصل ايپ آهي.</string>
-    <string name="paisa_private_chime">جڏهن فون لاڪ هجي، يا ايپ لاڪ آن هجي، ته رڳو ننڍي گھنٽي وڄندي آهي: ڪوبه نالو يا رقم وڏي آواز ۾ نه ٻڌائي ويندي.</string>
+    <string name="paisa_private_chime">جڏهن فون لاڪ هجي، يا ايپ لاڪ آن هجي، ته رڳو ننڍي گهنٽي وڄندي آهي: ڪوبه نالو يا رقم وڏي آواز ۾ نه ٻڌائي ويندي.</string>
     <string name="paisa_notif_match_locked">توهان جي کاتي ۾ هڪ گراهڪ سان ملي ٿو. کولي ڏسو ۽ محفوظ ڪريو.</string>
     <string name="paisa_already_added">هي رقم (حوالو %1$s) اڳ ۾ ئي درج ٿي چڪي آهي: %2$s، %3$s.</string>
     <string name="paisa_notice_gone">رقم جو هي نوٽيفڪيشن هاڻي کولي نٿو سگهجي.</string>
@@ -4673,7 +4673,7 @@
     <!-- The customer's khata link and Mera Khata (7 Nov 2026). -->
     <string name="clink_menu">گراهڪ کي کاتي جي لنڪ</string>
     <string name="clink_title">گراهڪ جي کاتي جي لنڪ</string>
-    <string name="clink_body">هن گراهڪ کي هڪ لنڪ ويندي جنهن تي هو پنهنجو نالو (جيئن توهان جي ڪتاب ۾ لکيل آهي)، پنهنجو ڪل بيلنس ۽ آخري داخلا جي تاريخ ڏسي سگهندو — توهان جي ڪتاب جي ٻي ڪا شيءِ نه. لنڪ توهان جڏهن چاهيو بند ڪري سگهو ٿا.</string>
+    <string name="clink_body">هن گراهڪ کي هڪ لنڪ ويندي جنهن تي هو پنهنجو نالو (جيئن توهان جي کاتي ۾ لکيل آهي)، پنهنجو ڪل بيلنس ۽ آخري داخلا جي تاريخ ڏسي سگهندو — توهان جي کاتي جي ٻي ڪا شيءِ نه. لنڪ توهان جڏهن چاهيو بند ڪري سگهو ٿا.</string>
     <string name="clink_body_sent">هن گراهڪ کي لنڪ اڳ ۾ موڪلي وئي آهي. ٻيهر موڪليو يا بند ڪريو: بند ٿيڻ کان پوءِ پراڻي لنڪ نه کلندي.</string>
     <string name="clink_send">لنڪ موڪليو</string>
     <string name="clink_send_again">ٻيهر موڪليو</string>
@@ -4684,7 +4684,7 @@
     <string name="clink_message">%1$s، %2$s وٽ توهان جو کاتو هتي ڏسو:\n%3$s</string>
     <string name="clink_offline">انٽرنيٽ نه مليو. انٽرنيٽ هلائي ٻيهر ڪوشش ڪريو.</string>
     <string name="clink_not_now">هن وقت لنڪ نه ٺهي سگهي. ٿوري دير کان پوءِ ٻيهر ڪوشش ڪريو.</string>
-    <string name="clink_other_copy">هن ڪتاب جون لنڪون ڪنهن ٻئي فون (يا ڪتاب جي پراڻي ڪاپي) تان موڪليون ويون هيون. هاڻي هن فون تان موڪليو؟ پوءِ اهو ئي فون بيلنس تازو رکندو.</string>
+    <string name="clink_other_copy">هن کاتي جون لنڪون ڪنهن ٻئي فون (يا کاتي جي پراڻي ڪاپي) تان موڪليون ويون هيون. هاڻي هن فون تان موڪليو؟ پوءِ اهو ئي فون بيلنس تازو رکندو.</string>
     <string name="mera_khata_title">منهنجو کاتو</string>
     <string name="mera_khata_help">جن دڪانن توهان کي کاتي جي لنڪ موڪلي، انهن سان توهان جو بيلنس هتي آهي. اهو دڪان لکي ٿو؛ روشن کاتو ان کي نٿو جانچي، ۽ هتي ڪجهه بدلائي نٿو سگهجي.</string>
     <string name="mera_khata_empty">اڃا ڪو دڪان ناهي. دڪان جي موڪليل کاتي جي لنڪ کوليو، اهو هتي اچي ويندو.</string>
@@ -4719,7 +4719,7 @@
     <string name="clink_busy">کاتي جي لنڪ جو سرور هن وقت مصروف آهي. ٿوري دير کان پوءِ ٻيهر ڪوشش ڪريو.</string>
     <string name="clink_try_again">ٻيهر ڪوشش ڪريو</string>
     <string name="clink_off">هن ورزن ۾ کاتي جا لنڪ موجود ناهن.</string>
-    <string name="clink_wrong_pass">کاتي جي لنڪ جو سرور هن ڪتاب کي نٿو سڃاڻي، ڇاڪاڻ ته ان جا لنڪ ڪنهن ٻي ڪاپي مان ٺهيا هئا. ڪجهه به نه موڪليو ويو. سپورٽ کي لکو ته درست ڪري سگهجي.</string>
+    <string name="clink_wrong_pass">کاتي جي لنڪ جو سرور هن کاتي کي نٿو سڃاڻي، ڇاڪاڻ ته ان جا لنڪ ڪنهن ٻي ڪاپي مان ٺهيا هئا. ڪجهه به نه موڪليو ويو. سپورٽ کي لکو ته درست ڪري سگهجي.</string>
     <string name="clink_halted">کاتي جا لنڪ هينئر روڪيل آهن. اڳ موڪليل لنڪ هلندا رهندا. بعد ۾ ٻيهر ڪوشش ڪريو.</string>
     <string name="clink_failed_code">هينئر لنڪ موڪلي نه سگهيو (سبب: %1$s). ڪجهه به نه موڪليو ويو. ٻيهر ڪوشش ڪريو؛ بار بار ٿئي ته سپورٽ کي اهو ئي سبب ٻڌايو.</string>
     <string name="clink_full">کاتي جي لنڪ جو سرور هن وقت ڀريل آهي. اڳ ۾ موڪليل لنڪون هلنديون رهنديون. ٿوري دير کان پوءِ ٻيهر ڪوشش ڪريو.</string>
@@ -4746,7 +4746,7 @@
     <string name="stmt_add_help">هي توهان جي گراهڪ کي ويندڙ بيان تي ڇپجي ٿو. جيڪو خبر آهي سو لکو، باقي ڇڏي ڏيو.</string>
     <string name="stmt_add_pay_section">گراهڪ توهان کي ادائگي ڪيئن ڪن</string>
     <string name="stmt_add_open_profile">پورو پروفائل</string>
-    <string name="stmt_add_nothing">گهٽ ۾ گهٽ هڪ تفصيل لکو، يا رد ڪريو دٻايو.</string>
+    <string name="stmt_add_nothing">گهٽ ۾ گهٽ هڪ تفصيل لکو، يا «منسوخ» دٻايو.</string>
     <string name="stmt_add_check_then_save">مٿي نشان لڳل خانو چيڪ ڪريو، يا جيئن لکيو آهي تيئن رکڻ لاءِ ٻيهر محفوظ ڪريو دٻايو.</string>
     <string name="security_pin_line">ڪائونٽر ۽ تبديلين کي اهڙي پن سان محفوظ ڪري ٿو جيڪو رڳو توهان ڄاڻو ٿا</string>
     <string name="audit_khata_link_sent">کاتي جي لنڪ موڪلي وئي</string>
@@ -4808,7 +4808,7 @@
     <string name="muhar_badge_sealed">مهر لڳي چڪي · %1$s</string>
     <string name="muhar_badge_tonight">اڄ رات مهر لڳندي</string>
     <string name="muhar_row_sealed">مهر لڳي چڪي</string>
-    <string name="muhar_offer_text">ڪتاب جي مهر: ثابت ڪريو ته توهان جون داخلائون ڪهڙي ڏينهن لکيون ويون. مفت؛ فون مان صرف هڪ فنگر پرنٽ وڃي ٿو.</string>
+    <string name="muhar_offer_text">کاتي جي مهر: ثابت ڪريو ته توهان جون داخلائون ڪهڙي ڏينهن لکيون ويون. مفت؛ فون مان صرف هڪ فنگر پرنٽ وڃي ٿو.</string>
     <string name="muhar_offer_dismiss">هاڻي نه</string>
     <!-- Hudhud's voice, ears, list and small talk (13 Nov 2026). -->
     <string name="hudhud_mic_why">توهان جي ڳالهه پاڻ ٻڌڻ لاءِ، وائس سرچ جي دٻي کان سواءِ، مون کي مائيڪ جي اجازت گهرجي. ڪجهه به رڪارڊ يا محفوظ نٿو ٿئي.</string>
@@ -5327,13 +5327,13 @@
     <string name="hudhud_about_entry_change_named">%1$s، مان ڪنهن اندراج کي پاڻ نه بدلائيندو آهيان، نه منسوخ ڪندو آهيان، نه ٻئي کاتي ۾ کڻي ويندو آهيان، ۽ ان لاءِ نئون اندراج به نه لکندس. کاتو کوليو، ساڳئي اندراج تي ٽيپ ڪريو ۽ اتي ئي بدليو.</string>
     <string name="hudhud_about_stock_in">مان اسٽاڪ پاڻ نه وڌائيندو آهيان، ڪجهه به نه لکيو ويو. آيل مال سپلائر جي بل سان درج ٿيندو آهي: بل کوليو ۽ بل شامل ڪريو دٻايو (يا خريداري آرڊر تي مال اچي ويو)، اسٽاڪ اتان ئي وڌي ويندو.</string>
     <string name="hudhud_about_stock_fix">مان اسٽاڪ پاڻ نه بدلائيندو آهيان، ڪجهه به نه لکيو ويو. درست ڪرڻ لاءِ پراڊڪٽس ۽ اسٽاڪ کوليو ۽ اسٽاڪ ڳڻيو استعمال ڪريو: شيلف تي جيڪو آهي اهو لکو، رڳو فرق درج ٿيندو.</string>
-    <string name="hudhud_about_stock_alert">مان پاڻ ياد ڏيارڻ مقرر نٿو ڪري سگهان. پراڊڪٽس ۽ اسٽاڪ ۾ اها شيءِ کوليو ۽ اسٽاڪ هن تي خبردار ڪري ڀريو: جڏهن اسٽاڪ ايترو رهجي ويندو ته گھنٽي ٻڌائيندي.</string>
+    <string name="hudhud_about_stock_alert">مان پاڻ ياد ڏيارڻ مقرر نٿو ڪري سگهان. پراڊڪٽس ۽ اسٽاڪ ۾ اها شيءِ کوليو ۽ اسٽاڪ هن تي خبردار ڪري ڀريو: جڏهن اسٽاڪ ايترو رهجي ويندو ته گهنٽي ٻڌائيندي.</string>
     <string name="hudhud_about_expense_entry">هي دڪان جو پنهنجو خرچ آهي، ڪنهن جو کاتو ناهي، تنهنڪري مان ان کي ڪنهن کاتي ۾ نه وجهندس ۽ پاڻ به نه لکندو آهيان. روڪڙ کوليو ۽ اتي ان جي نالي سان لکو: ڪرايو، مزدوري، بلٽي، بل.</string>
     <string name="hudhud_about_staff_pay_entry">پگهار ان ماڻهوءَ جي پنهنجي رڪارڊ ۾ لکي ويندي آهي، ڪنهن کاتي ۾ نه، ۽ مان پاڻ نه لکندو آهيان. اسٽاف ۽ پگهار کوليو، ماڻهو چونڊيو ۽ اتي ادائيگي شامل ڪريو.</string>
     <string name="hudhud_about_rate_change">مان قيمت پاڻ نه بدلائيندو آهيان، ڪجهه به نه بدليو ويو. قيمت هڪ هڪ شيءِ جي بدلبي آهي: پراڊڪٽس ۽ اسٽاڪ کوليو، شيءِ تي ٽيپ ڪريو ۽ ان جي قيمت بدليو. ايپ ۾ سڀ قيمتون گڏ بدلائڻ جو طريقو ناهي.</string>
     <string name="hudhud_remove_party">مان ڪو به کاتو پاڻ نه هٽائيندو آهيان، ڪجهه به نه هٽيو. هٽائڻ لاءِ کاتي جي لسٽ ۾ نالو چونڊيو ۽ هٽايو دٻايو؛ اهو ردي جي ٽوڪري ۾ هليو ويندو ۽ اتي تيستائين رهندو جيستائين توهان ان کي هميشه لاءِ نه ميٽيو.</string>
     <string name="hudhud_remove_party_limited">مان ڪو به کاتو پاڻ نه هٽائيندو آهيان، ڪجهه به نه هٽيو. کاتو رڳو مالڪ يا مئنيجر هٽائي سگهي ٿو.</string>
-    <string name="hudhud_entry_no_supplier">توهان جي ڪتاب ۾ اڃا ڪو سپلائر ناهي. پهريان کاتي ۾ سپلائر شامل ڪريو.</string>
+    <string name="hudhud_entry_no_supplier">توهان جي کاتي ۾ اڃا ڪو سپلائر ناهي. پهريان کاتي ۾ سپلائر شامل ڪريو.</string>
     <string name="hudhud_rank_supplier">سڀ کان وڌيڪ خريداري ڪنهن کان</string>
     <string name="hudhud_rank_supplier_none">انهن ڏينهن ۾ سپلائر جو ڪو بل ناهي.</string>
     <string name="hudhud_rank_bills_row">بل: %1$d</string>
@@ -5446,7 +5446,7 @@
     <string name="hudhud_kn_k107_exc">هي اهڙي دڪان لاءِ آهي جنهن جو هڪڙو ئي مالڪ هجي؛ پگهار وارو ملازم عام خرچ هوندو آهي.</string>
     <string name="hudhud_kn_k108_title">جڏهن وڪامي تڏهن لکڻ يا جڏهن پئسو اچي تڏهن</string>
     <string name="hudhud_kn_k108_def">ڪيش بيسس تي وڪرو يا خرچ ان ڏينهن لکبو آهي جنهن ڏينهن پئسو هلي ٿو. ايڪروئل بيسس تي ان ڏينهن لکبو آهي جنهن ڏينهن اهو ٿئي ٿو، پوءِ ڀلي پئسو پوءِ اچي.</string>
-    <string name="hudhud_kn_k108_ex">20,000 جو مال 28 January تي اڌار وڪامي ويو ۽ 5 February تي ادا ٿيو: ايڪروئل بيسس تي اهو January جو وڪرو آهي، ڪيش بيسس تي February جو.</string>
+    <string name="hudhud_kn_k108_ex">20,000 جو مال 28 جنوري تي اڌار وڪامي ويو ۽ 5 فيبروري تي ادا ٿيو: ايڪروئل بيسس تي اهو جنوري جو وڪرو آهي، ڪيش بيسس تي فيبروري جو.</string>
     <string name="hudhud_kn_k108_exc">هيءَ ايپ اڌار وڪري کي ان جي وڪامڻ واري ڏينهن جي نفعي ۾ ڳڻي ٿي، ۽ ادائيگي کي ان ڏينهن دراز ۾ جنهن ڏينهن اها اچي ٿي.</string>
     <string name="hudhud_kn_k109_title">ڊيپريسيئيشن (گهسجڻ)</string>
     <string name="hudhud_kn_k109_def">ڊيپريسيئيشن ڪنهن گهڻو وقت هلندڙ شيءِ جي لاڳت، جهڙوڪ فريزر يا تارازي، کي انهن سالن ۾ ورهائي ٿي جن ۾ اها استعمال ٿيندي. هي شيءِ جي گهسجڻ جو ڪتابي انگ آهي، هر سال ڏنل پئسا نه.</string>
@@ -5458,7 +5458,7 @@
     <string name="hudhud_kn_k110_exc">اهو فرق جيڪو وقت سان سمجهه ۾ نه اچي، جهڙوڪ بئنڪ جو چارج يا ڪا غلطي، بئنڪ کان پڇي ڏسڻ گهرجي.</string>
     <string name="hudhud_kn_k111_title">اندراج جي پويان ڪاغذ رکو</string>
     <string name="hudhud_kn_k111_def">جنهن اندراج جي پويان ڪاغذ هجي اهو وڌيڪ مضبوط هوندو آهي: بل، رسيد، بئنڪ جي پرچي. ڪاغذ تاريخ موجب گڏ رکو، ته جيئن ڪنهن رقم بابت ڪو سوال هجي ته ڪاغذ مان جواب ڏئي سگهجي.</string>
-    <string name="hudhud_kn_k111_ex">ڪتاب ۾ 12 March تي سپلائر کي 45,000 ڏيڻ لکيل آهي؛ 12 March جي 45,000 جي بئنڪ پرچي پوءِ جي هر سوال جو فيصلو ڪري ڇڏي ٿي.</string>
+    <string name="hudhud_kn_k111_ex">ڪتاب ۾ 12 مارچ تي سپلائر کي 45,000 ڏيڻ لکيل آهي؛ 12 مارچ جي 45,000 جي بئنڪ پرچي پوءِ جي هر سوال جو فيصلو ڪري ڇڏي ٿي.</string>
     <string name="hudhud_kn_k111_exc">ڪاغذ ڪيتري مدي تائين رکڻا آهن، اهو توهان جي علائقي جي قانون تي آهي.</string>
     <string name="hudhud_kn_k112_title">وڪرو نفعو ناهي</string>
     <string name="hudhud_kn_k112_def">وڪرو (ريونيو) وڪري مان ڪمايل سمورو پئسو آهي، جنهن مان اڃا ڪو خرچ نه ڪٽيو ويو آهي. نفعو اهو آهي جيڪو مال جي لاڳت ۽ دڪان جي خرچن کان پوءِ بچي ٿو.</string>
@@ -5466,7 +5466,7 @@
     <string name="hudhud_kn_k112_exc">اڌار جو وڪرو دراز ۾ اچڻ کان اڳ وڪري ۾ اچي وڃي ٿو.</string>
     <string name="hudhud_kn_k113_title">نفعي جي رپورٽ ۽ بيلنس شيٽ</string>
     <string name="hudhud_kn_k113_def">نفعي جي رپورٽ (انڪم اسٽيٽمينٽ) هڪ مدي ۾ وڪرو، خرچ ۽ نفعو ڏيکاري ٿي. بيلنس شيٽ هڪ ڏينهن تي ڏيکاري ٿي ته دڪان وٽ ڇا آهي، ڪيترو ڏيڻو آهي ۽ مالڪ لاءِ ڇا بچي ٿو.</string>
-    <string name="hudhud_kn_k113_ex">January: وڪرو 500,000 خرچ 460,000 ڪڍي يعني نفعو 40,000. 31 January تي: دڪان جو مال 400,000، ڏيڻو 130,000، مالڪ لاءِ 270,000.</string>
+    <string name="hudhud_kn_k113_ex">جنوري: وڪرو 500,000 خرچ 460,000 ڪڍي يعني نفعو 40,000. 31 جنوري تي: دڪان جو مال 400,000، ڏيڻو 130,000، مالڪ لاءِ 270,000.</string>
     <string name="hudhud_kn_k113_exc">هن ايپ جون رپورٽون مالڪ جي رهنمائي لاءِ آهن، آڊٽ ٿيل حساب نه.</string>
     <string name="hudhud_kn_k207_title">گراس پرافٽ</string>
     <string name="hudhud_kn_k207_def">گراس پرافٽ وڪري جا پئسا ڪڍي انهن شين جي پنهنجي لاڳت آهي. ڪرايو، پگهار ۽ ٻيا هلندڙ خرچ اڃا نه ڪٽيل هوندا آهن.</string>
@@ -5538,19 +5538,19 @@
     <string name="hudhud_kn_k309_exc">مقرر وقت کان پوءِ ادائيگي ڪرڻ سان ڀروسو ۽ سپلائر جو ڪريڊٽ خراب ٿي سگهي ٿو.</string>
     <string name="hudhud_kn_k310_title">سپلائر جون شرطون: نيٽ 30</string>
     <string name="hudhud_kn_k310_def">نيٽ 30 جو مطلب آهي ته سمورو بل انوائس جي تاريخ کان 30 ڏينهن پوءِ ڏيڻو آهي. ٻيون شرطون مهيني جي پڇاڙيءَ کان يا مال پهچڻ جي ڏينهن کان ڳڻيون وڃن ٿيون.</string>
-    <string name="hudhud_kn_k310_ex">1 March تي لکيل 90,000 جو بل نيٽ 30 تي 31 March تي ڏيڻو آهي.</string>
+    <string name="hudhud_kn_k310_ex">1 مارچ تي لکيل 90,000 جو بل نيٽ 30 تي 31 مارچ تي ڏيڻو آهي.</string>
     <string name="hudhud_kn_k310_exc">هميشه پڙهي وٺو ته ڳڻپ ڪهڙي ڏينهن کان شروع ٿئي ٿي.</string>
     <string name="hudhud_kn_k311_title">سيزن لاءِ ڪيش جو پلان</string>
     <string name="hudhud_kn_k311_def">گهڻا دڪان سيزن کان اڳ اسٽاڪ خريد ڪن ٿا ۽ پئسا ان کان پوءِ ملن ٿا. هن خالي مدي لاءِ ڪيش جو حساب ڪريو: ورتل اسٽاڪ، هلندڙ خرچ، ۽ پئسو ڪڏهن موٽندو.</string>
-    <string name="hudhud_kn_k311_ex">October ۾ 400,000 جو سيزن اسٽاڪ ورتو، ڇهن مهينن جا هلندڙ خرچ 60,000 مهينو، پئسو گهڻو ڪري April کان موٽندو: 760,000 گهرجن؛ هٿ ۾ 150,000 هجن ته 610,000 اڃا ڳولڻا آهن.</string>
-    <string name="hudhud_kn_k311_exc">ڪجهه بقايا April کان اڳ به اچي وڃن ٿا: انهن تي پلان ٺاهيو جن جو يقين هجي.</string>
+    <string name="hudhud_kn_k311_ex">آڪٽوبر ۾ 400,000 جو سيزن اسٽاڪ ورتو، ڇهن مهينن جا هلندڙ خرچ 60,000 مهينو، پئسو گهڻو ڪري اپريل کان موٽندو: 760,000 گهرجن؛ هٿ ۾ 150,000 هجن ته 610,000 اڃا ڳولڻا آهن.</string>
+    <string name="hudhud_kn_k311_exc">ڪجهه بقايا اپريل کان اڳ به اچي وڃن ٿا: انهن تي پلان ٺاهيو جن جو يقين هجي.</string>
     <string name="hudhud_kn_k312_title">ڄاتل بلن لاءِ پئسا الڳ رکو</string>
     <string name="hudhud_kn_k312_def">جن بلن جي خبر آهي ته ايندڙ آهن، جهڙوڪ لائسنس جي تجديد يا سالياني فيس، انهن لاءِ هر مهيني هڪ مقرر رقم الڳ رکو. ان کي روزاني خريد جي پئسن کان جدا رکو.</string>
     <string name="hudhud_kn_k312_ex">سالياني لائسنس 60,000 جو آهي: هر مهيني 5,000 الڳ رکو، ته 60,000 تيار ٿيندا.</string>
     <string name="hudhud_kn_k312_exc">الڳ رکيل پئسو بچيل نفعو ناهي: ان کي اسٽاڪ تي خرچ نه ڪريو.</string>
     <string name="hudhud_kn_k313_title">ڊگهي هلندڙ ۽ ختم ٿيندڙ شيون</string>
     <string name="hudhud_kn_k313_def">جيڪو پئسو ڪنهن گهڻو وقت هلندڙ شيءِ تي لڳي، جهڙوڪ فريزر يا ريڪ، اهو ڪيپيٽل خرچ آهي: اها دڪان وٽ رهي ٿي ۽ ان جي لاڳت ان جي سالن ۾ ورهائي ويندي آهي. جيڪو پئسو ختم ٿيندڙ شين تي لڳي، جهڙوڪ بجلي يا پيڪنگ، اهو مهيني جو هلندڙ خرچ آهي.</string>
-    <string name="hudhud_kn_k313_ex">90,000 جو فريزر ڪيپيٽل خرچ آهي؛ 8,000 جي بجلي هلندڙ خرچ آهي: January جي خرچن ۾ 8,000 اچن ٿا، 90,000 نه.</string>
+    <string name="hudhud_kn_k313_ex">90,000 جو فريزر ڪيپيٽل خرچ آهي؛ 8,000 جي بجلي هلندڙ خرچ آهي: جنوري جي خرچن ۾ 8,000 اچن ٿا، 90,000 نه.</string>
     <string name="hudhud_kn_k313_exc">ننڍو اوزار جيڪو رڳو ڪجهه مهينا هلي، عام طور بس هلندڙ خرچ آهي.</string>
     <string name="hudhud_kn_k405_title">اسٽاڪ ٽرن اوور</string>
     <string name="hudhud_kn_k405_def">اسٽاڪ ٽرن اوور اها آهي ته دڪان سال ۾ ڪيتري ڀيرا پنهنجو اسٽاڪ وڪڻي ۽ ٻيهر ڀري ٿو: وڪامجي ويل مال جي لاڳت / اوسط اسٽاڪ. وڏو انگ مطلب ته اسٽاڪ ۾ ڦاٿل پئسو جلدي موٽي ٿو.</string>
@@ -5602,7 +5602,7 @@
     <string name="hudhud_kn_k509_exc">ڄاتل سڃاتل پراڻي گراهڪ لاءِ ننڍو لکيل نوٽ ڪافي ٿي سگهي ٿو.</string>
     <string name="hudhud_kn_k510_title">اڳتي جي تاريخ جو چيڪ</string>
     <string name="hudhud_kn_k510_def">اڳتي جي تاريخ (پوسٽ ڊيٽيڊ) جو چيڪ ان ڏينهن کان پوءِ جي تاريخ جو هوندو آهي جنهن ڏينهن توهان کي ملي ٿو. نيگوشيبل انسٽرومينٽس ايڪٽ چيڪ کي رڳو انهي ڪري ناجائز نه ٿو چوي ته ان تي اڳتي جي تاريخ آهي.</string>
-    <string name="hudhud_kn_k510_ex">15 February جي تاريخ جو 50,000 جو چيڪ 1 February تي ملي ٿو: ان کي ان جي تاريخ سان انتظار ۾ لکو، ۽ پئسا تڏهن ملندڙ ڳڻيو جڏهن اهو ڪليئر ٿي وڃي.</string>
+    <string name="hudhud_kn_k510_ex">15 فيبروري جي تاريخ جو 50,000 جو چيڪ 1 فيبروري تي ملي ٿو: ان کي ان جي تاريخ سان انتظار ۾ لکو، ۽ پئسا تڏهن ملندڙ ڳڻيو جڏهن اهو ڪليئر ٿي وڃي.</string>
     <string name="hudhud_kn_k510_exc">چيڪ کي پيش ڪرڻ کان اڳ گهڻو دير رکڻ سان مسئلو ٿي سگهي ٿو: وقت تي پيش ڪريو.</string>
     <string name="hudhud_kn_k511_title">باؤنس ٿيل چيڪ</string>
     <string name="hudhud_kn_k511_def">چيڪ ڊس آنر يعني باؤنس تڏهن ٿئي ٿو جڏهن بئنڪ ان جي ادائيگي نه ڪري. بئنڪ کي صاف سبب ٻڌائڻو پوي ٿو، ۽ پئسا پوءِ به توهان جا ٿين ٿا.</string>
@@ -5625,10 +5625,10 @@
     <string name="hudhud_kn_k608_ex">50,000 جي انوائس مان 20,000 جو مال واپس آيو: 20,000 (۽ ان جي ٽيڪس) جو ڪريڊٽ نوٽ انوائس کي درست ڪري ڇڏي ٿو.</string>
     <string name="hudhud_kn_k609_title">ٽيڪس جو رڪارڊ رکڻ</string>
     <string name="hudhud_kn_k609_def">سيلز ٽيڪس ۾ رجسٽرڊ شخص کي پنهنجي وڪري ۽ خريد جا رڪارڊ، انوائس، بئنڪ اسٽيٽمينٽ، اسٽاڪ جا رڪارڊ ۽ ڪيش بڪ پنهنجي ڪاروبار جي جاءِ تي انگريزي يا اردو ۾ رکڻا پوندا آهن. انهن کي ٽيڪس مدي کان پوءِ ڇهه سال رکيو ويندو آهي.</string>
-    <string name="hudhud_kn_k609_ex">31 March 2026 تي ختم ٿيندڙ ٽيڪس مدي جا انوائس 31 March 2032 تائين رکيا وڃن ٿا، يا جيڪڏهن ڪو ڪيس اڃا کليل هجي ته ان کان وڌيڪ.</string>
+    <string name="hudhud_kn_k609_ex">31 مارچ 2026 تي ختم ٿيندڙ ٽيڪس مدي جا انوائس 31 مارچ 2032 تائين رکيا وڃن ٿا، يا جيڪڏهن ڪو ڪيس اڃا کليل هجي ته ان کان وڌيڪ.</string>
     <string name="hudhud_kn_k610_title">مهينو سيلز ٽيڪس ريٽرن</string>
     <string name="hudhud_kn_k610_def">سيلز ٽيڪس ۾ رجسٽرڊ شخص هر ٽيڪس مدي جو ريٽرن جمع ڪرائي ٿو، عام طور هڪ مهينو. اهو ايندڙ مهيني جي 15 تاريخ تائين ڏيڻو هوندو آهي، جيستائين بورڊ ڪو ٻيو ڏينهن نه رکي.</string>
-    <string name="hudhud_kn_k610_ex">May جي ٽيڪس مدي جو ريٽرن 15 June تائين ڏيڻو آهي، جيستائين ايف بي آر ڪا ٻي تاريخ نه ٻڌائي.</string>
+    <string name="hudhud_kn_k610_ex">مئي جي ٽيڪس مدي جو ريٽرن 15 جون تائين ڏيڻو آهي، جيستائين ايف بي آر ڪا ٻي تاريخ نه ٻڌائي.</string>
     <string name="hudhud_kn_k611_title">ٽيئر ون ريٽيلر</string>
     <string name="hudhud_kn_k611_def">ايف بي آر ڪجهه وڏن ريٽيلرن کي ٽيئر ون چوي ٿو، جهڙوڪ ڪنهن چين جا دڪان، مال يا پلازه جا دڪان، وڌيڪ بجلي بل وارا دڪان، هول سيلر ڪم ريٽيلر ۽ وڏا دڪان. انهن کي پنهنجو ٽل (پي او ايس) ايف بي آر سان ڳنڍڻو پوي ٿو ته جيئن هر انوائس تي ايف بي آر انوائس نمبر هجي.</string>
     <string name="hudhud_kn_k611_ex">هول سيلر ڪم ريٽيلر جي ڪائونٽر جي 8,500 جي بل تي ايف بي آر انوائس نمبر هوندو آهي.</string>
@@ -5653,7 +5653,7 @@
     <string name="hudhud_kn_k807_title">خراب مال ۽ من بدلجي وڃڻ</string>
     <string name="hudhud_kn_k807_def">مال خراب هجي ته سٺو دڪان ان کي درست ڪري ٿو، بدلائي ٿو يا پئسا واپس ڪري ٿو. جيڪڏهن گراهڪ رڳو من بدلايو آهي ته پئسا واپس ڏيڻ تڏهن لازم آهي جڏهن دڪان جي پنهنجي پاليسي ۾ هجي، تنهن ڪري پنهنجي پاليسي صاف رکو ۽ ان تي هلو.</string>
     <string name="hudhud_kn_k807_ex">4,000 جو پمپ ليڪ ڪري ٿو: بدلائي ڇڏيو يا 4,000 واپس ڪريو. 4,000 جي نه کليل شيءِ رڳو من بدلجڻ تي واپس اچي ته پنهنجي پاليسي موجب هلو.</string>
-    <string name="hudhud_kn_k807_exc">هيءَ ٻئي ملڪ جي عام رهنمائي آهي؛ توهان جي معاملي کي مقامي قانون ۽ سپلائر جون شرطون طئي ڪن ٿيون.</string>
+    <string name="hudhud_kn_k807_exc">هيءَ عام رهنمائي آهي؛ توهان جي معاملي کي مقامي قانون ۽ سپلائر جون شرطون طئي ڪن ٿيون.</string>
     <string name="hudhud_kn_k808_title">لائلٽي پوائنٽس واعدو ڪيل ڊسڪائونٽ آهن</string>
     <string name="hudhud_kn_k808_def">پوائنٽس هڪ اهڙو ڊسڪائونٽ آهن جنهن جو واعدو اڄ ٿئي ٿو ۽ جيڪو پوءِ ڏنو وڃي ٿو، تنهن ڪري جڏهن اهي استعمال ٿين ته توهان جي مارجن مان نڪرن ٿا. اهڙو انعام چونڊيو جيڪو انهن وڪرن جي نفعي مان ادا ٿي سگهي.</string>
     <string name="hudhud_kn_k808_ex">هر 100 خرچ تي 2 پوائنٽس، هر پوائنٽ جي قيمت 1 روپيو: 20,000 خرچ ڪندڙ کي 400 پوائنٽس ملن ٿا. 15 سيڪڙو مارجن واري مال تي (3,000 نفعو) انعام ان نفعي جو لڳ ڀڳ 13 سيڪڙو کائي وڃي ٿو.</string>

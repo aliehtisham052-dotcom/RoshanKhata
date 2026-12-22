@@ -627,11 +627,11 @@
     <string name="cashbook_subtitle">دخول المال التجاري وخروجه</string>
     <string name="cashbook_separate_note">دفتر النقد منفصل عن دفتر عملائك. الإيجار والأجور وبيع نقدي عابر — مال بلا عميل. لا يغيّر ما يستحق على أحد.</string>
     <string name="add_cash_entry">إضافة قيد</string>
-    <string name="cash_in">مال داخل</string>
-    <string name="cash_out">مال خارج</string>
+    <string name="cash_in">نقد وارد</string>
+    <string name="cash_out">نقد صادر</string>
     <string name="cash_net">الصافي</string>
-    <string name="cash_income">مال داخل</string>
-    <string name="cash_expense">مال خارج</string>
+    <string name="cash_income">نقد وارد</string>
+    <string name="cash_expense">نقد صادر</string>
     <string name="cash_category_hint">الفئة (إيجار، أجور…)</string>
     <string name="no_cash_entries">لا قيود في دفتر النقد بعد.\n\nهذا للمال غير المرتبط بعميل — إيجار، كهرباء، أجور، وقود، بيع نقدي.</string>
     <string name="enter_category">يرجى إدخال البند</string>
@@ -888,10 +888,10 @@
     <string name="paisa_battery_title">البطارية</string>
     <string name="paisa_privacy_title">الخصوصية</string>
     <string name="paisa_restricted_title">حظر أندرويد هذا لأن التطبيق غير مثبّت من متجر Play</string>
-    <string name="paisa_restricted_step1">اضغط «Open App info» أدناه.</string>
+    <string name="paisa_restricted_step1">اضغط ««فتح App info»» أدناه.</string>
     <string name="paisa_restricted_step2">اضغط ⋮ في أعلى اليمين، ثم اختر Allow restricted settings.</string>
     <string name="paisa_restricted_step3">عد إلى هنا وفعّل الوصول.</string>
-    <string name="paisa_open_app_info">Open App info</string>
+    <string name="paisa_open_app_info">فتح App info</string>
     <string name="paisa_voice_title">الصوت</string>
     <string name="paisa_voice_urdu">صوت أردو</string>
     <string name="paisa_voice_app">لغة التطبيق</string>
@@ -994,7 +994,7 @@
     <string name="invoice_settings_title">إعدادات الفاتورة</string>
     <string name="invoice_settings_subtitle">أوقف أي شيء لا يستخدمه هذا المحل أبدًا — يبقى متوقفًا في كل فاتورة جديدة.</string>
     <string name="invoice_feature_discount">الخصم</string>
-    <string name="invoice_feature_discount_desc">نسبة مئوية تُخصم من إجمالي الفاتورة.</string>
+    <string name="invoice_feature_discount_desc">نسبة أو مبلغ يُخصم من إجمالي الفاتورة.</string>
     <string name="invoice_feature_tax">الضريبة</string>
     <string name="invoice_feature_tax_desc">نسبة تُضاف بعد الخصم.</string>
     <string name="invoice_feature_extra_charge">رسوم إضافية</string>
@@ -1094,7 +1094,7 @@
     <string name="file_section">نسخ احتياطي إلى ملف</string>
     <string name="drive_not_connected">اربط حساب Google ويمكن نسخ دفترك إلى Drive الخاص بك أنت. غيّر هاتفك وسجّل الدخول ثانية فتعود سجلاتك. شغّل النسخ التلقائي والصور لتعود هي أيضًا. بياناتك في Drive حسابك؛ لا تصلنا أبدًا.</string>
     <string name="drive_connected">متصل باسم %1$s. آخر نسخة سحابية: %2$s</string>
-    <string name="drive_connected_never">متصل باسم %1$s. لا نسخة سحابية بعد \u2014 اضغط «نسخ إلى Drive».</string>
+    <string name="drive_connected_never">متصل باسم %1$s. لا نسخة سحابية بعد \u2014 اضغط «نسخ إلى Drive الآن».</string>
     <string name="drive_backup_now">نسخ إلى Drive الآن</string>
     <string name="drive_backup_images">تضمين الصور (الصور، صور الفواتير، QR)</string>
     <string name="drive_auto_backup">نسخ احتياطي تلقائي</string>
@@ -1131,7 +1131,7 @@
     <string name="insights_no_compare">أول شهر مبيعات \u2014 لا شيء للمقارنة بعد.</string>
     <string name="insights_no_products">لا منتجات مسجلة هذا الشهر. اكتب اسم المنتج عند القيد ليظهر هذا.</string>
     <string name="insights_no_sales">لا مبيعات مسجلة هذا الشهر بعد.</string>
-    <string name="insights_privacy_note">يُحسب كل شيء على هاتفك. لا يغادر شيء جهازك.</string>
+    <string name="insights_privacy_note">تُحسب هذه الأرقام على هاتفك.</string>
     <string name="insights_monthly_title">المبيعات الشهرية \u00b7 آخر 12 شهرًا</string>
     <string name="insights_monthly_pick">%1$s \u00b7 %2$s</string>
     <string name="insights_monthly_hint">اضغط على أي عمود لعرض إجمالي ذلك الشهر.</string>
@@ -1350,7 +1350,7 @@
     <string name="hudhud_call_me_confirm">هل أناديك %1$s؟ اضغط حفظ وسأفعل.</string>
     <string name="hudhud_owner_only">عذرًا، هذا الرقم يراه المالك أو المدير فقط.</string>
     <string name="hudhud_own_sales_label">مبيعاتك اليوم</string>
-    <string name="hudhud_own_sales_count">التذاكر التي سجّلتها اليوم: %1$d</string>
+    <string name="hudhud_own_sales_count">الفواتير التي سجّلتها اليوم: %1$d</string>
     <string name="hudhud_own_sales_shop">مبيعات المتجر كلها يراها المالك أو المدير فقط.</string>
     <string name="hudhud_owner_only_exact">عذرًا، هذا يراه المالك فقط.</string>
     <string name="hudhud_limit_manager">على هاتف الكاونتر لا يُفتح هذا إلا للمالك أو المدير برمز PIN الخاص به.</string>
@@ -2409,7 +2409,7 @@
     <string name="pdf_insp_by_type">حسب النوع: %1$s</string>
     <string name="pdf_insp_type_not_set">النوع غير محدد</string>
     <string name="followup_reminded_today">تم التذكير اليوم ✓</string>
-    <string name="reminder_sent_title">هل وصلت الرسالة؟</string>
+    <string name="reminder_sent_title">هل أُرسلت الرسالة؟</string>
     <string name="reminder_sent_body">لا يستطيع هذا التطبيق معرفة ما إذا ضغطت على إرسال. اضغط «تم الإرسال» فقط إذا وصلت الرسالة إلى %1$s؛ عندها تُحتسب كتذكير.</string>
     <string name="reminder_sent_yes">تم الإرسال</string>
     <string name="reminder_sent_no_sms">لم تُرسل — أرسل برسالة SMS</string>
@@ -2432,7 +2432,7 @@
     <string name="bp_ask_share">عرض إرسال كل قيد عبر واتساب</string>
     <string name="bp_ask_share_help">بعد حفظ القيد يظهر شريط صغير يعرض إرساله للعميل. أنت تضغط إرسال في واتساب.</string>
     <string name="bp_pay_reminder">تفاصيل الدفع في التذكيرات</string>
-    <string name="bp_pay_reminder_help">يضيف محفظتك الإلكترونية وحسابك البنكي (من إعدادات الفاتورة) أسفل كل تذكير بالدفع.</string>
+    <string name="bp_pay_reminder_help">يضيف محفظتك الإلكترونية وحسابك البنكي (من «استلام المدفوعات» في هذا الملف) أسفل كل تذكير بالدفع.</string>
     <string name="followup_send_all">ذكّر الجميع واحدًا تلو الآخر</string>
     <string name="followup_queue_next">التالي: %1$s (%2$s)</string>
     <string name="followup_queue_open">افتح واتساب</string>
@@ -2617,12 +2617,12 @@
     <string name="scheme_need_slab">أدخل هدفًا واحدًا على الأقل ومكافأته</string>
     <string name="scheme_bad_dates">تاريخ النهاية قبل البداية</string>
     <plurals name="schemes_claims_due">
-        <item quantity="zero">%d مطالبة مستحقة — اضغط على الحمراء</item>
+        <item quantity="zero">%d مطالبة مستحقة — اضغط على بطاقاتها</item>
         <item quantity="one">مطالبة واحدة مستحقة — اضغط عليها</item>
-        <item quantity="two">مطالبتان مستحقتان — اضغط على الحمراوين</item>
-        <item quantity="few">%d مطالبات مستحقة — اضغط على الحمراء</item>
-        <item quantity="many">%d مطالبة مستحقة — اضغط على الحمراء</item>
-        <item quantity="other">%d مطالبة مستحقة — اضغط على الحمراء</item>
+        <item quantity="two">مطالبتان مستحقتان — اضغط على بطاقاتها</item>
+        <item quantity="few">%d مطالبات مستحقة — اضغط على بطاقاتها</item>
+        <item quantity="many">%d مطالبة مستحقة — اضغط على بطاقاتها</item>
+        <item quantity="other">%d مطالبة مستحقة — اضغط على بطاقاتها</item>
     </plurals>
     <plurals name="scheme_unpriced">
         <item quantity="zero">%d بند فاتورة بلا سعر وغير محسوب</item>
@@ -3147,8 +3147,8 @@
         <item>إكسسوارات</item>
     </string-array>
     <string-array name="vocab_clothing_starters">
-        <item>قماش قطني</item>
         <item>قماش لان</item>
+        <item>قماش قطني</item>
         <item>قميص</item>
         <item>بنطال</item>
         <item>بدلة</item>
@@ -3636,7 +3636,7 @@
     <string name="business_not_added">لم تتم إضافة النشاط. اختر ما يبيعه لإضافته.</string>
     <string name="biz_card_sec_own">على هذه البطاقة</string>
     <string name="biz_card_sec_own_sub">يُكتب مرة لكل لغة.</string>
-    <string name="biz_card_sec_shared">نفسها على البطاقتين</string>
+    <string name="biz_card_sec_shared">نفسه على كل بطاقة</string>
     <string name="biz_card_l_name">اسم المتجر</string>
     <string name="biz_card_l_type">ماذا تبيع</string>
     <string name="biz_card_l_owner">المالك</string>
@@ -4316,7 +4316,7 @@
     <string name="live_pc_relay_down">المُرحِّل على الإنترنت: لا يُجيب (%1$s). في المتجر يعمل واي فاي بدونه.</string>
     <string name="live_pair_other_phone">هذا الدفتر يعمل بالفعل مع الهاتف «%1$s». الاستبدال يوقف ذلك الهاتف. دفتر واحد = هاتف واحد وحاسوب واحد: للاحتفاظ بالهاتفين، أضف هذا الهاتف كنشاط تجاري جديد.</string>
     <string name="na_sync_conflict">%1$s قيود تغيّرت على الجهازين في الوقت نفسه</string>
-    <string name="na_sync_conflict_sub">قد لا يكون المبلغ المحفوظ هو ما قصدته. انظر المزامنة الحية ← ما الذي تغيّر.</string>
+    <string name="na_sync_conflict_sub">قد لا يكون المبلغ المحفوظ هو ما قصدته. انظر المزامنة المباشرة ← ما الذي تغيّر.</string>
     <string name="live_status_update_both">الجهاز الآخر يعمل بإصدار أحدث من التطبيق (%1$s). حدِّث هذا الجهاز؛ تنتظر تغييراته حتى ذلك الحين.</string>
     <string name="live_skew_this">%1$s يعمل بإصدار أحدث من التطبيق (%2$s؛ على هذا الجهاز: %3$s). حدِّث التطبيق على هذا الجهاز؛ تنتظر تغييراته حتى ذلك الحين.</string>
     <string name="live_skew_other">%1$s يعمل بإصدار أقدم من التطبيق (%2$s؛ على هذا الجهاز: %3$s). حدِّث التطبيق على %1$s؛ تنتظر تغييراته حتى ذلك الحين.</string>
@@ -4328,14 +4328,14 @@
     <string name="live_skew_kind_protocol">إصدار المزامنة %1$s</string>
     <string name="live_skew_other_device">الجهاز الآخر</string>
     <string name="live_status_key_busy">لم يُجب مخزن المفاتيح في هذا الجهاز (%1$s). لم يتغير شيء؛ ستُعاد المحاولة بعد قليل.</string>
-    <string name="na_sync_off">توقفت المزامنة الحية</string>
+    <string name="na_sync_off">توقفت المزامنة المباشرة</string>
     <string name="na_sync_off_sub">استُبدل هذا الدفتر أو عاد إلى نسخة أقدم. اربط الجهاز الآخر من جديد.</string>
     <string name="live_status_halted">المزامنة المباشرة متوقفة مؤقتًا. دفترك آمن ويعمل كالمعتاد.</string>
     <string name="live_status_failed">توقفت المزامنة المباشرة: %1$s</string>
     <string name="live_mismatch">الدفتران غير متطابقين. اربط من جديد لعمل نسخة جديدة.</string>
     <string name="live_sent">أُرسل. اضغط نعم على الحاسوب ليُستبدل دفتره بدفتر هذا الهاتف.</string>
     <string name="live_receive">استلام دفتر المتجر على هذا الهاتف</string>
-    <string name="live_receive_steps">على الهاتف الذي يحمل دفتر المتجر افتح النسخ الاحتياطي ← المزامنة الحية ← ربط، وامسح هذا الرمز. يجب أن يكون الهاتفان على شبكة واي فاي نفسها. تنتظر هذه النافذة 15 دقيقة.</string>
+    <string name="live_receive_steps">على الهاتف الذي يحمل دفتر المتجر افتح النسخ الاحتياطي ← مزامنة مباشرة مع الحاسوب ← الربط بالحاسوب، وامسح هذا الرمز. يجب أن يكون الهاتفان على شبكة واي فاي نفسها. تنتظر هذه النافذة 15 دقيقة.</string>
     <string name="live_receive_offer">«%1$s» يريد أن يعطي هذا الهاتف دفتر المتجر.\n\nالرمز: %2$s — يجب أن تظهر الأرقام الأربعة نفسها على ذلك الهاتف.\n\nسيُستبدل دفتر هذا الهاتف بدفتر المتجر. بعد ذلك يحتفظ الهاتفان بدفتر واحد معًا عبر مُرحِّل الإنترنت.</string>
     <string name="live_receive_done">تم. يحتفظ هذا الهاتف الآن بدفتر المتجر مع أجهزته الأخرى.</string>
     <string name="live_receive_no_wifi">هذا الهاتف ليس على شبكة واي فاي. اتصل بواي فاي المتجر وحاول مجددًا.</string>
@@ -4391,10 +4391,10 @@
     <string name="fc_files_of_type">نوع الملفات:</string>
     <string name="pos_void_shift_closed">أُغلقت الوردية التي سُجّل فيها هذا البيع وعُدّ نقدها. سجّل مرتجعًا بدلًا من إلغائه.</string>
     <string name="pos_customer_binned">هذا العميل في سلة المحذوفات. استعد العميل أولًا. لم يُكتب شيء.</string>
-    <string name="pos_held_gone">هذه التذكرة المعلّقة سُجّلت بيعًا أو أُزيلت من قبل، ربما على جهاز آخر. لم يُكتب شيء.</string>
+    <string name="pos_held_gone">هذه الفاتورة المعلّقة سُجّلت بيعًا أو أُزيلت من قبل، ربما على جهاز آخر. لم يُكتب شيء.</string>
     <string name="pos_ticket_not_posted">لم يعد هذا البيع مسجّلًا (أُلغي أو أُزيل). لم يُكتب شيء.</string>
-    <string name="pos_post_failed">لم يُحفظ البيع. لم يُكتب شيء؛ التذكرة ما زالت على الكاشير.</string>
-    <string name="pos_hold_failed">تعذّر تعليق التذكرة. ما زالت على الكاشير.</string>
+    <string name="pos_post_failed">لم يُحفظ البيع. لم يُكتب شيء؛ الفاتورة ما زالت على الصندوق.</string>
+    <string name="pos_hold_failed">تعذّر تعليق الفاتورة. ما زالت على الصندوق.</string>
     <string name="pos_void_failed">تعذّر إلغاء البيع. لم يتغير شيء.</string>
     <string name="pos_return_failed">لم يُحفظ المرتجع. لم يُكتب شيء.</string>
     <string name="book_merge_failed">لم يُضف شيء. هذا الدفتر كما هو.</string>
@@ -5003,10 +5003,10 @@
     <string name="security_pin_line">يحمي الصندوق والتغييرات برقم PIN لا يعرفه غيرك</string>
     <string name="audit_khata_link_sent">تم إرسال رابط الحساب</string>
     <string name="audit_khata_link_stopped">تم إيقاف رابط الحساب</string>
-    <string name="audit_cash_in_added">تمت إضافة مال داخل</string>
-    <string name="audit_cash_out_added">تمت إضافة مال خارج</string>
-    <string name="audit_cash_in_deleted">تم حذف مال داخل</string>
-    <string name="audit_cash_out_deleted">تم حذف مال خارج</string>
+    <string name="audit_cash_in_added">تمت إضافة نقد وارد</string>
+    <string name="audit_cash_out_added">تمت إضافة نقد صادر</string>
+    <string name="audit_cash_in_deleted">تم حذف نقد وارد</string>
+    <string name="audit_cash_out_deleted">تم حذف نقد صادر</string>
     <string name="dayclose_count_title">آخر عدّ</string>
     <string name="dayclose_count_body">%1$s\nالمعدود: %2$s\nحسب الدفاتر: %3$s\nالفرق: %4$s\nأجرى العدّ: %5$s</string>
     <string name="dayclose_count_correct">تصحيح هذا العدّ</string>
@@ -5024,7 +5024,7 @@
         <item quantity="many">حذف %1$d قيدًا محددًا؟ ستنتقل إلى سلة المحذوفات. يمكنك استعادتها خلال 30 يومًا.</item>
         <item quantity="other">حذف %1$d قيد محدد؟ ستنتقل إلى سلة المحذوفات. يمكنك استعادتها خلال 30 يومًا.</item>
     </plurals>
-    <string name="z_counter_tickets">تذاكر الكاشير</string>
+    <string name="z_counter_tickets">فواتير الصندوق</string>
     <string name="z_sales_all">إجمالي المبيعات (الكاشير + الدفتر)</string>
     <string name="z_sec_money">الأموال الداخلة والخارجة</string>
     <string name="z_sec_drawer">الدرج</string>
@@ -5627,8 +5627,8 @@
     <string name="hudhud_rank_other_units">بيع أيضًا بوحدة %1$s: لم يُجمع.</string>
     <string name="hudhud_rank_none">لا مبيعات للعملاء في هذه الأيام.</string>
     <string name="hudhud_rank_credit_only">الآجل فقط: ما لم يُدفع فورًا.</string>
-    <string name="hudhud_rank_rabi">موسم ربيع، من %1$s إلى %2$s</string>
-    <string name="hudhud_rank_kharif">موسم خريف، من %1$s إلى %2$s</string>
+    <string name="hudhud_rank_rabi">موسم الربيع الزراعي (Rabi، محصول الشتاء)، من %1$s إلى %2$s</string>
+    <string name="hudhud_rank_kharif">موسم الخريف الزراعي (Kharif، محصول الصيف)، من %1$s إلى %2$s</string>
     <string name="hudhud_tally_to_get">العملاء المستحق منهم</string>
     <string name="hudhud_tally_zero">العملاء الذين حسابهم مسدد</string>
     <string name="hudhud_tally_of_all">من أصل %1$d عميلًا (الموردون منفصلون، سلة المحذوفات غير محسوبة)</string>
@@ -5719,7 +5719,7 @@
     <string name="hudhud_kn_k107_exc">هذا لمتجر له مالك واحد؛ أما من يتقاضى أجرا كعامل فأجره مصروف عادي.</string>
     <string name="hudhud_kn_k108_title">عند البيع أم عند القبض</string>
     <string name="hudhud_kn_k108_def">على الأساس النقدي يُسجَّل البيع أو التكلفة يوم يتحرك المال. وعلى أساس الاستحقاق يُسجَّل يوم يقع، حتى لو جاء المال لاحقا.</string>
-    <string name="hudhud_kn_k108_ex">بضاعة بـ 20,000 بيعت بالأجل في 28 January وسُدِّدت في 5 February: على أساس الاستحقاق هي بيع January، وعلى الأساس النقدي هي بيع February.</string>
+    <string name="hudhud_kn_k108_ex">بضاعة بـ 20,000 بيعت بالأجل في 28 يناير وسُدِّدت في 5 فبراير: على أساس الاستحقاق هي بيع يناير، وعلى الأساس النقدي هي بيع فبراير.</string>
     <string name="hudhud_kn_k108_exc">يحسب هذا التطبيق البيع بالأجل في الربح يوم بيعه، والدفعة في الصندوق يوم تصل.</string>
     <string name="hudhud_kn_k109_title">الإهلاك</string>
     <string name="hudhud_kn_k109_def">الإهلاك يوزع تكلفة شيء يدوم طويلا، كالثلاجة أو الميزان، على السنوات التي سيُستخدم فيها. وهو رقم دفتري لتآكل الشيء، لا مال يُدفع كل سنة.</string>
@@ -5731,7 +5731,7 @@
     <string name="hudhud_kn_k110_exc">فرق لا يفسره التوقيت، مثل رسم بنكي أو خطأ، يجب التحقق منه مع البنك.</string>
     <string name="hudhud_kn_k111_title">احتفظ بالورقة وراء القيد</string>
     <string name="hudhud_kn_k111_def">القيد أقوى حين تسنده ورقة: فاتورة أو إيصال أو إيصال بنك. احفظ الأوراق معا حسب التاريخ، ليُجاب عن أي سؤال حول مبلغ من الورقة.</string>
-    <string name="hudhud_kn_k111_ex">الدفتر يقول إن 45,000 دُفعت لمورد في 12 March؛ وإيصال البنك بتاريخ 12 March بمبلغ 45,000 يحسم أي سؤال لاحق.</string>
+    <string name="hudhud_kn_k111_ex">الدفتر يقول إن 45,000 دُفعت لمورد في 12 مارس؛ وإيصال البنك بتاريخ 12 مارس بمبلغ 45,000 يحسم أي سؤال لاحق.</string>
     <string name="hudhud_kn_k111_exc">مدة حفظ الأوراق يحددها قانون بلدك.</string>
     <string name="hudhud_kn_k112_title">المبيعات ليست ربحا</string>
     <string name="hudhud_kn_k112_def">المبيعات (الإيرادات) هي كل المال المكسوب من البيع، قبل أن يُخصم منه أي تكلفة. الربح هو ما يبقى بعد تكلفة البضاعة ومصاريف المتجر.</string>
@@ -5739,7 +5739,7 @@
     <string name="hudhud_kn_k112_exc">المبيعات بالأجل تدخل في المبيعات قبل أن تدخل الصندوق.</string>
     <string name="hudhud_kn_k113_title">تقرير الأرباح والميزانية العمومية</string>
     <string name="hudhud_kn_k113_def">تقرير الأرباح (قائمة الدخل) تُظهر المبيعات والتكاليف والربح خلال فترة. والميزانية العمومية تُظهر في يوم واحد ما يملكه المتجر وما عليه وما يبقى للمالك.</string>
-    <string name="hudhud_kn_k113_ex">January: مبيعات 500,000 ناقص تكاليف 460,000 يعني ربح 40,000. وفي 31 January: المملوك 400,000 والمستحق 130,000 والباقي للمالك 270,000.</string>
+    <string name="hudhud_kn_k113_ex">يناير: مبيعات 500,000 ناقص تكاليف 460,000 يعني ربح 40,000. وفي 31 يناير: المملوك 400,000 والمستحق 130,000 والباقي للمالك 270,000.</string>
     <string name="hudhud_kn_k113_exc">تقارير هذا التطبيق إرشاد للمالك وليست حسابات مدققة.</string>
     <string name="hudhud_kn_k207_title">إجمالي الربح</string>
     <string name="hudhud_kn_k207_def">إجمالي الربح هو مال المبيعات ناقص تكلفة البضاعة نفسها. لم يُخصم بعد الإيجار والأجور وسائر المصاريف الجارية.</string>
@@ -5811,19 +5811,19 @@
     <string name="hudhud_kn_k309_exc">الدفع بعد الموعد المتفق عليه قد يضر بالثقة وبائتمان المورد.</string>
     <string name="hudhud_kn_k310_title">شروط المورد: صافي 30</string>
     <string name="hudhud_kn_k310_def">صافي 30 تعني أن الفاتورة كاملة تُستحق بعد 30 يوما من تاريخها. وشروط أخرى تحسب من نهاية الشهر أو من يوم وصول البضاعة.</string>
-    <string name="hudhud_kn_k310_ex">فاتورة بـ 90,000 مؤرخة 1 March بشرط صافي 30 تُستحق في 31 March.</string>
+    <string name="hudhud_kn_k310_ex">فاتورة بـ 90,000 مؤرخة 1 مارس بشرط صافي 30 تُستحق في 31 مارس.</string>
     <string name="hudhud_kn_k310_exc">اقرأ دائما من أي يوم يبدأ الحساب.</string>
     <string name="hudhud_kn_k311_title">تخطيط النقد للموسم</string>
     <string name="hudhud_kn_k311_def">كثير من المتاجر تشتري المخزون قبل الموسم وتقبض بعده. احسب النقد اللازم لهذه الفجوة: المخزون المشترى ومصاريفك الجارية ومتى سيعود المال.</string>
-    <string name="hudhud_kn_k311_ex">مخزون موسم بـ 400,000 اشتُري في October، ومصاريف جارية ستة أشهر بـ 60,000 شهريا، والمال يعود غالبا من April: يلزم 760,000؛ ومع 150,000 في اليد يبقى 610,000 يجب تدبيرها.</string>
-    <string name="hudhud_kn_k311_exc">بعض الديون تأتي قبل April: خطط بما أنت متأكد منه.</string>
+    <string name="hudhud_kn_k311_ex">مخزون موسم بـ 400,000 اشتُري في أكتوبر، ومصاريف جارية ستة أشهر بـ 60,000 شهريا، والمال يعود غالبا من أبريل: يلزم 760,000؛ ومع 150,000 في اليد يبقى 610,000 يجب تدبيرها.</string>
+    <string name="hudhud_kn_k311_exc">بعض الديون تأتي قبل أبريل: خطط بما أنت متأكد منه.</string>
     <string name="hudhud_kn_k312_title">خصص مالا للفواتير المعروفة</string>
     <string name="hudhud_kn_k312_def">للفواتير التي تعرف أنها آتية، كتجديد رخصة أو رسم سنوي، خصص كل شهر مبلغا ثابتا. وأبقه منفصلا عن المال الذي تشتري به يوميا.</string>
     <string name="hudhud_kn_k312_ex">رخصة سنوية بـ 60,000: خصص 5,000 كل شهر فيتوفر 60,000.</string>
     <string name="hudhud_kn_k312_exc">المال المخصص ليس ربحا فائضا: لا تنفقه على المخزون.</string>
     <string name="hudhud_kn_k313_title">الأشياء الباقية والأشياء المستهلكة</string>
     <string name="hudhud_kn_k313_def">المال المنفق على شيء يدوم، كثلاجة أو رفوف، إنفاق رأسمالي: يبقى مع المتجر وتوزع تكلفته على سنواته. والمال المنفق على أشياء تُستهلك، كالكهرباء أو التغليف، مصروف جار للشهر.</string>
-    <string name="hudhud_kn_k313_ex">ثلاجة بـ 90,000 إنفاق رأسمالي؛ وكهرباء بـ 8,000 مصروف جار: تكاليف January تحمل 8,000 لا 90,000.</string>
+    <string name="hudhud_kn_k313_ex">ثلاجة بـ 90,000 إنفاق رأسمالي؛ وكهرباء بـ 8,000 مصروف جار: تكاليف يناير تحمل 8,000 لا 90,000.</string>
     <string name="hudhud_kn_k313_exc">الأداة الصغيرة التي لا تدوم إلا أشهرا قليلة تُعد غالبا مصروفا جاريا فقط.</string>
     <string name="hudhud_kn_k405_title">دوران المخزون</string>
     <string name="hudhud_kn_k405_def">دوران المخزون هو عدد المرات في السنة التي يبيع فيها المتجر مخزونه ويعوضه: تكلفة البضاعة المباعة / متوسط المخزون. الرقم الأعلى يعني أن المال العالق في المخزون يعود أسرع.</string>
@@ -5875,7 +5875,7 @@
     <string name="hudhud_kn_k509_exc">للزبون الدائم المعروف قد تكفي مذكرة مكتوبة قصيرة.</string>
     <string name="hudhud_kn_k510_title">الشيك المؤجل</string>
     <string name="hudhud_kn_k510_def">الشيك المؤجل يحمل تاريخا لاحقا ليوم استلامك له. قانون الأوراق التجارية (Negotiable Instruments Act) لا يعدّ الشيك باطلا لمجرد أن تاريخه لاحق.</string>
-    <string name="hudhud_kn_k510_ex">شيك بـ 50,000 مؤرخ 15 February وصل في 1 February: سجّله منتظرا بتاريخه، واحسب المال مقبوضا عندما يُصرف فقط.</string>
+    <string name="hudhud_kn_k510_ex">شيك بـ 50,000 مؤرخ 15 فبراير وصل في 1 فبراير: سجّله منتظرا بتاريخه، واحسب المال مقبوضا عندما يُصرف فقط.</string>
     <string name="hudhud_kn_k510_exc">الاحتفاظ بالشيك طويلا قبل تقديمه قد يسبب مشكلة: قدّمه في الوقت المناسب.</string>
     <string name="hudhud_kn_k511_title">الشيك المرتجع</string>
     <string name="hudhud_kn_k511_def">يُرتجع الشيك أو يُرفض حين لا يدفعه البنك. وعلى البنك أن يذكر سببا واضحا، ويبقى المال مستحقا لك.</string>
@@ -5898,12 +5898,12 @@
     <string name="hudhud_kn_k608_ex">عادت بضاعة بـ 20,000 من فاتورة بـ 50,000: إشعار دائن بـ 20,000 (وضريبتها) يصحح الفاتورة.</string>
     <string name="hudhud_kn_k609_title">حفظ السجلات الضريبية</string>
     <string name="hudhud_kn_k609_def">على الشخص المسجّل في ضريبة المبيعات أن يحفظ في مكان عمله سجلات المبيعات والمشتريات والفواتير وكشوف البنك وسجلات المخزون ودفتر النقدية، بالإنجليزية أو الأردية. وتُحفظ ست سنوات بعد الفترة الضريبية.</string>
-    <string name="hudhud_kn_k609_ex">تُحفظ فواتير الفترة الضريبية المنتهية في 31 March 2026 حتى 31 March 2032، أو أطول إن كانت هناك قضية مفتوحة.</string>
+    <string name="hudhud_kn_k609_ex">تُحفظ فواتير الفترة الضريبية المنتهية في 31 مارس 2026 حتى 31 مارس 2032، أو أطول إن كانت هناك قضية مفتوحة.</string>
     <string name="hudhud_kn_k610_title">إقرار ضريبة المبيعات الشهري</string>
     <string name="hudhud_kn_k610_def">يقدم الشخص المسجّل في ضريبة المبيعات إقرارا عن كل فترة ضريبية، وهي عادة شهر. ويُستحق في اليوم 15 من الشهر التالي ما لم يحدد المجلس يوما آخر.</string>
-    <string name="hudhud_kn_k610_ex">إقرار الفترة الضريبية لشهر May يُستحق في 15 June ما لم تحدد FBR تاريخا آخر.</string>
+    <string name="hudhud_kn_k610_ex">إقرار الفترة الضريبية لشهر مايو يُستحق في 15 يونيو ما لم تحدد FBR تاريخا آخر.</string>
     <string name="hudhud_kn_k611_title">تاجر التجزئة من الفئة الأولى</string>
-    <string name="hudhud_kn_k611_def">تسمي FBR بعض تجار التجزئة الكبار «الفئة الأولى»، مثل فروع سلسلة متاجر، ومتاجر المراكز التجارية، والمتاجر ذات فواتير الكهرباء المرتفعة، وتجار الجملة والتجزئة معا، والمتاجر الكبيرة. وعليهم ربط صندوقهم (POS) بـ FBR ليحمل كل فاتورة رقم فاتورة FBR.</string>
+    <string name="hudhud_kn_k611_def">تسمي FBR بعض تجار التجزئة الكبار «الفئة الأولى»، مثل فروع سلسلة متاجر، ومتاجر المراكز التجارية، والمتاجر ذات فواتير الكهرباء المرتفعة، وتجار الجملة والتجزئة معا، والمتاجر الكبيرة. وعليهم ربط صندوقهم (POS) بـ FBR لتحمل كل فاتورة رقم فاتورة FBR.</string>
     <string name="hudhud_kn_k611_ex">فاتورة صندوق بـ 8,500 لتاجر جملة وتجزئة معا تحمل رقم فاتورة FBR.</string>
     <string name="hudhud_kn_k612_title">قائمة دافعي الضرائب النشطين</string>
     <string name="hudhud_kn_k612_def">تضم قائمة دافعي الضرائب النشطين من تعدّهم FBR نشطين بناء على الإقرارات المقدّمة. وقد يسألك مشترٍ أو مورد هل أنت فيها.</string>
@@ -5926,7 +5926,7 @@
     <string name="hudhud_kn_k807_title">البضاعة المعيبة وتغيير الرأي</string>
     <string name="hudhud_kn_k807_def">إذا كانت البضاعة معيبة فالمتجر المنصف يصلحها أو يستبدلها أو يرد المال. أما إذا غيّر الزبون رأيه فقط فلا يجب الرد إلا إن نصّت سياسة المتجر على ذلك، فاجعل سياستك واضحة والتزم بها.</string>
     <string name="hudhud_kn_k807_ex">مضخة بـ 4,000 تسرّب: استبدلها أو رد 4,000. وسلعة غير مفتوحة بـ 4,000 أُعيدت لأنه غيّر رأيه فقط: اتبع سياستك.</string>
-    <string name="hudhud_kn_k807_exc">هذا إرشاد عام من بلد آخر؛ ويحدد قانون بلدك وشروط مورّدك حالتك.</string>
+    <string name="hudhud_kn_k807_exc">هذا إرشاد عام؛ ويحدد قانون بلدك وشروط مورّدك حالتك.</string>
     <string name="hudhud_kn_k808_title">نقاط الولاء خصم موعود</string>
     <string name="hudhud_kn_k808_def">النقاط خصم تعد به الآن وتمنحه لاحقا، فإذا استُعملت خرجت من هامشك. اختر مكافأة يمكن دفعها من ربح تلك المبيعات.</string>
     <string name="hudhud_kn_k808_ex">نقطتان لكل 100 يُنفق، وقيمة كل نقطة روبية واحدة: من أنفق 20,000 يكسب 400 نقطة. وعلى بضاعة هامشها 15 بالمئة (ربح 3,000) تأكل المكافأة نحو 13 بالمئة من هذا الربح.</string>

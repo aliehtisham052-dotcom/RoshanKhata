@@ -442,7 +442,7 @@
     <string name="business_address">दुकान का पता</string>
     <string name="business_address_hint">जैसे मेन बाज़ार</string>
     <string name="invoice_bank_name_hint">बैंक का नाम</string>
-    <string name="invoice_bank_title_hint">खाते का नाम</string>
+    <string name="invoice_bank_title_hint">खाताधारक का नाम</string>
     <string name="invoice_bank_iban_hint">IBAN / खाता नंबर</string>
     <string name="invoice_bank_jazzcash_hint">मोबाइल वॉलेट नंबर</string>
 
@@ -841,10 +841,10 @@
     <string name="paisa_battery_title">बैटरी</string>
     <string name="paisa_privacy_title">प्राइवेसी</string>
     <string name="paisa_restricted_title">Android ने इसे रोका है क्योंकि यह ऐप Play Store से इंस्टॉल नहीं हुआ</string>
-    <string name="paisa_restricted_step1">नीचे Open App info दबाएँ।</string>
+    <string name="paisa_restricted_step1">नीचे “App info खोलें” दबाएँ।</string>
     <string name="paisa_restricted_step2">ऊपर दाएँ ⋮ दबाएँ, फिर Allow restricted settings चुनें।</string>
     <string name="paisa_restricted_step3">यहाँ वापस आएँ और एक्सेस चालू करें।</string>
-    <string name="paisa_open_app_info">Open App info</string>
+    <string name="paisa_open_app_info">App info खोलें</string>
     <string name="paisa_voice_title">आवाज़</string>
     <string name="paisa_voice_urdu">उर्दू आवाज़</string>
     <string name="paisa_voice_app">ऐप की भाषा</string>
@@ -874,7 +874,7 @@
     <string name="receipt_credit_slip">उधार की पर्ची</string>
     <string name="receipt_line_gave">%1$s ने %2$s को दिया</string>
     <string name="receipt_line_got">%1$s से मिला</string>
-    <string name="receipt_owes">%1$s को %2$s को देना है</string>
+    <string name="receipt_owes">%1$s पर %2$s का बकाया है</string>
     <string name="receipt_settled">हिसाब बराबर</string>
     <string name="bill_to_credit">नकद नहीं चुकाया: उधार में डालें</string>
     <string name="bill_to_credit_msg">%1$s आपके खाते में %2$s की देनदारी में जुड़ेगा, और गल्ला इस बिल को नकद चुकाया नहीं गिनेगा।</string>
@@ -947,7 +947,7 @@
     <string name="invoice_settings_title">इनवॉइस सेटिंग्स</string>
     <string name="invoice_settings_subtitle">जो चीज़ यह दुकान कभी इस्तेमाल नहीं करती उसे बंद कर दें — हर नए इनवॉइस के लिए बंद रहेगी।</string>
     <string name="invoice_feature_discount">छूट</string>
-    <string name="invoice_feature_discount_desc">इनवॉइस के कुल पर प्रतिशत छूट।</string>
+    <string name="invoice_feature_discount_desc">इनवॉइस के कुल में से प्रतिशत या रकम की कमी।</string>
     <string name="invoice_feature_tax">टैक्स</string>
     <string name="invoice_feature_tax_desc">छूट के बाद जुड़ने वाला प्रतिशत।</string>
     <string name="invoice_feature_extra_charge">अतिरिक्त शुल्क</string>
@@ -1042,7 +1042,7 @@
     <string name="file_section">फ़ाइल में बैकअप</string>
     <string name="drive_not_connected">अपना Google अकाउंट जोड़ें और आपका खाता आपकी अपनी Google Drive में बैकअप हो सकता है। फ़ोन बदलें, फिर साइन इन करें, और आपका रिकॉर्ड वापस। ऑटोमैटिक बैकअप और तस्वीरें भी चालू करें ताकि वे भी वापस मिलें। आपका डेटा आपकी Drive में रहता है; हमारे पास कभी नहीं आता।</string>
     <string name="drive_connected">%1$s के रूप में जुड़ा है। आख़िरी क्लाउड बैकअप: %2$s</string>
-    <string name="drive_connected_never">%1$s के रूप में जुड़ा है। अभी कोई क्लाउड बैकअप नहीं \u2014 \u201CDrive पर बैकअप लें\u201D दबाएँ।</string>
+    <string name="drive_connected_never">%1$s के रूप में जुड़ा है। अभी कोई क्लाउड बैकअप नहीं \u2014 \u201Cअभी Drive पर बैकअप लें\u201D दबाएँ।</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
          only confirms the sign-in: the backup state belongs on the backup
          screen, not here, where it reads as a complaint about a brand-new account. -->
@@ -1083,7 +1083,7 @@
     <string name="insights_no_compare">बिक्री का पहला महीना \u2014 अभी तुलना के लिए कुछ नहीं।</string>
     <string name="insights_no_products">इस महीने कोई प्रोडक्ट दर्ज नहीं। इसे देखने के लिए एंट्री करते समय प्रोडक्ट का नाम जोड़ें।</string>
     <string name="insights_no_sales">इस महीने अभी कोई बिक्री दर्ज नहीं।</string>
-    <string name="insights_privacy_note">सारा हिसाब आपके फ़ोन पर। कुछ भी फ़ोन से बाहर नहीं जाता।</string>
+    <string name="insights_privacy_note">ये आँकड़े आपके फ़ोन पर ही निकाले जाते हैं।</string>
     <string name="insights_monthly_title">महीनेवार बिक्री \u00b7 पिछले 12 महीने</string>
     <string name="insights_monthly_pick">%1$s \u00b7 %2$s</string>
     <string name="insights_monthly_hint">किसी भी पट्टी को छूकर उस महीने का जोड़ देखें।</string>
@@ -1111,7 +1111,7 @@
     <string name="vq_open">खोलें</string>
     <string name="vq_nobody">अभी किसी पर आपका बकाया नहीं।</string>
     <string name="vq_no_recognizer">इस फ़ोन में आवाज़ पहचानने वाला ऐप नहीं है।</string>
-    <string name="vq_not_paid_body">फ़ॉलो-अप सूची में वे ग्राहक सबसे ऊपर हैं जिनसे पहले वसूली करनी है।</string>
+    <string name="vq_not_paid_body">वसूली की सूची में वे ग्राहक सबसे ऊपर हैं जिनसे पहले वसूली करनी है।</string>
     <string name="vq_expiring_body">एक्सपायर होने वाले स्टॉक की स्क्रीन पर वह माल है जो सबसे पहले ख़त्म होगा।</string>
     <!-- Hudhud, the shop's assistant (12 Nov 2026): his bar on Home and his sheet. -->
     <string name="hudhud_name">हुदहुद</string>
@@ -1127,10 +1127,10 @@
     <string name="hudhud_off_topic">माफ़ कीजिए, मैं सिर्फ़ आपकी दुकान के खाते और इस ऐप में मदद करता हूँ, इसलिए इसका जवाब नहीं दे सकता। नीचे दिए सवालों में से कोई पूछ लें।</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">लेना (receivable)</string>
-    <string name="hudhud_kn_k101_def">वह रकम जो आपके ग्राहक उधार माल या नकद के बदले दुकान को देते हैं; हिसाब में इसे accounts receivable कहते हैं। इस ऐप में यह कुल लेना है: हर उस व्यक्ति का बकाया जिसने आपको देना है, जोड़कर।</string>
-    <string name="hudhud_kn_k101_ex">एक ग्राहक ने 500 देने हैं और दूसरे ने 300: कुल लेना 800।</string>
+    <string name="hudhud_kn_k101_def">वह रकम जो उधार माल या नकद के बदले ग्राहकों पर बाकी है; हिसाब में इसे accounts receivable कहते हैं। इस ऐप में यह कुल लेना है: हर उस व्यक्ति का बकाया जिसे आपको देना है, जोड़कर।</string>
+    <string name="hudhud_kn_k101_ex">एक ग्राहक पर 500 बाकी हैं और दूसरे पर 300: कुल लेना 800।</string>
     <string name="hudhud_kn_k102_title">देना (payable)</string>
-    <string name="hudhud_kn_k102_def">वह रकम जो दुकान ने माल या काम के बदले बाद में देनी है; हिसाब में इसे accounts payable कहते हैं। इस ऐप में यह कुल देना है: दुकान ने जो कुछ देना है, सब जोड़कर।</string>
+    <string name="hudhud_kn_k102_def">वह रकम जो दुकान को माल या काम के बदले बाद में देनी है; हिसाब में इसे accounts payable कहते हैं। इस ऐप में यह कुल देना है: दुकान को जो कुछ देना है, सब जोड़कर।</string>
     <string name="hudhud_kn_k102_ex">एक सप्लायर को 2,000 देने हैं और दूसरे को 1,000: कुल देना 3,000।</string>
     <string name="hudhud_kn_k103_title">शुद्ध बैलेंस</string>
     <string name="hudhud_kn_k103_def">कुल लेना घटा कुल देना: सबके साथ मिलाकर पूरा खाता कहाँ खड़ा है। शून्य से ऊपर हो तो आपको ज़्यादा मिलना है, देना कम है।</string>
@@ -1138,7 +1138,7 @@
     <string name="hudhud_kn_k104_title">उधार का एक जगह जमा होना</string>
     <string name="hudhud_kn_k104_def">कुल लेने वाली रकम का बड़ा हिस्सा एक-दो ग्राहकों के पास हो सकता है। यह ऐप सबसे बड़े ग्राहक का हिस्सा कुल बकाये में से दिखाता है, ताकि आप देखें कि कितना कुछ उस पर टिका है।</string>
     <string name="hudhud_kn_k104_ex">कुल लेना 10,000, और सबसे बड़े ग्राहक पर 6,000: यह 60 प्रतिशत है।</string>
-    <string name="hudhud_kn_k104_exc">जब किसी ने कुछ नहीं देना तो यह नहीं बनता।</string>
+    <string name="hudhud_kn_k104_exc">जब किसी को कुछ नहीं देना तो यह नहीं बनता।</string>
     <string name="hudhud_kn_k201_title">मार्जिन</string>
     <string name="hudhud_kn_k201_def">मार्जिन बिक्री मूल्य का वह हिस्सा है जो लागत निकालकर बचता है, बिक्री मूल्य के हिसाब से: (बिक्री − लागत) ÷ बिक्री × 100।</string>
     <string name="hudhud_kn_k201_ex">800 में ली और 1,000 में बेची: मुनाफा 200, मार्जिन 20 प्रतिशत।</string>
@@ -1302,7 +1302,7 @@
     <string name="hudhud_call_me_confirm">क्या मैं आपको %1$s कहूँ? सेव करें दबाएँ, तो कहूँगा।</string>
     <string name="hudhud_owner_only">माफ़ कीजिए, यह रकम सिर्फ मालिक या मैनेजर देख सकते हैं।</string>
     <string name="hudhud_own_sales_label">आपकी आज की बिक्री</string>
-    <string name="hudhud_own_sales_count">आज आपके बनाए हुए टिकट: %1$d</string>
+    <string name="hudhud_own_sales_count">आज आपके बनाए हुए बिल: %1$d</string>
     <string name="hudhud_own_sales_shop">दुकान की पूरी बिक्री सिर्फ़ मालिक या मैनेजर देख सकता है।</string>
     <string name="hudhud_owner_only_exact">माफ़ कीजिए, यह सिर्फ मालिक देख सकते हैं।</string>
     <string name="hudhud_limit_manager">काउंटर वाले फोन पर यह सिर्फ मालिक या मैनेजर के PIN से खुलता है।</string>
@@ -2000,7 +2000,7 @@
     <string name="pdf_label_signatory">अधिकृत हस्ताक्षर</string>
     <string name="pdf_label_terms">शर्तें</string>
     <string name="pdf_label_bank">बैंक</string>
-    <string name="pdf_label_account_title">खाते का नाम</string>
+    <string name="pdf_label_account_title">खाताधारक का नाम</string>
     <string name="pdf_label_thank_you">धन्यवाद!</string>
     <string name="pdf_label_visit_again">फिर पधारें</string>
 
@@ -2312,7 +2312,7 @@
     <string name="bp_ask_share">हर एंट्री WhatsApp पर भेजने का सुझाव दें</string>
     <string name="bp_ask_share_help">एंट्री सेव करने के बाद एक छोटी पट्टी उसे ग्राहक को भेजने का सुझाव देती है। भेजना आप WhatsApp में दबाते हैं।</string>
     <string name="bp_pay_reminder">रिमाइंडर में भुगतान की जानकारी</string>
-    <string name="bp_pay_reminder_help">हर भुगतान रिमाइंडर के नीचे आपका मोबाइल वॉलेट और बैंक खाता (इनवॉइस सेटिंग्स से) जोड़ता है।</string>
+    <string name="bp_pay_reminder_help">हर भुगतान रिमाइंडर के नीचे आपका मोबाइल वॉलेट और बैंक खाता (इसी प्रोफ़ाइल के “भुगतान पाना” से) जोड़ता है।</string>
     <string name="followup_send_all">सबको याद दिलाएँ, एक-एक करके</string>
     <string name="followup_queue_next">अगला: %1$s (%2$s)</string>
     <string name="followup_queue_open">WhatsApp खोलें</string>
@@ -2445,8 +2445,8 @@
     <string name="scheme_reward_hint">इनाम</string>
     <string name="scheme_help">स्कीम कंपनी की पेशकश है: एक तारीख तक टारगेट जितनी खरीद पर छूट या तय रकम मिलती है। इसे वैसे ही भरें जैसे कंपनी ने दी है।</string>
     <string name="scheme_label_supplier">सप्लायर</string>
-    <string name="scheme_label_from">से</string>
-    <string name="scheme_label_to">तक</string>
+    <string name="scheme_label_from">शुरू की तारीख़</string>
+    <string name="scheme_label_to">आख़िरी तारीख़</string>
     <string name="scheme_slabs_title">टारगेट और इनाम</string>
     <string name="scheme_slabs_help">3 स्तर तक। बड़े टारगेट पर बड़ा इनाम मिलता है। जो स्तर न हो उसे खाली छोड़ दें।</string>
     <string name="scheme_hint_target_value">टारगेट (रकम)</string>
@@ -2477,8 +2477,8 @@
     <string name="scheme_need_slab">कम से कम एक टारगेट और उसका इनाम लिखें</string>
     <string name="scheme_bad_dates">आख़िरी तारीख़ शुरू से पहले है</string>
     <plurals name="schemes_claims_due">
-        <item quantity="one">%d क्लेम लेना है — लाल वाले पर टैप करें</item>
-        <item quantity="other">%d क्लेम लेने हैं — लाल वालों पर टैप करें</item>
+        <item quantity="one">%d क्लेम लेना है — उसके कार्ड पर टैप करें</item>
+        <item quantity="other">%d क्लेम लेने हैं — उनके कार्ड पर टैप करें</item>
     </plurals>
     <plurals name="scheme_unpriced">
         <item quantity="one">बिल की %d लाइन में भाव नहीं है और वह नहीं गिनी गई</item>
@@ -2907,7 +2907,7 @@
     <string name="onboard_step">चरण %1$s / %2$s</string>
     <string name="help_replay_tour">होम का परिचय फिर से दिखाएँ</string>
     <string name="coach_title_business">बिज़नेस</string>
-    <string name="coach_desc_business">काउंटर बिक्री, प्रोडक्ट्स और स्टॉक, इनवॉइस, भाव सूची और ख़रीद के रेट, बिक्री रिपोर्ट, इनसाइट्स, कैश फ़्लो और देर करने वालों का फ़ॉलो-अप — दुकान का बिज़नेस वाला हिस्सा।</string>
+    <string name="coach_desc_business">काउंटर बिक्री, प्रोडक्ट्स और स्टॉक, इनवॉइस, भाव सूची और ख़रीद के रेट, बिक्री रिपोर्ट, बिक्री की जानकारी, कैश फ़्लो और देर करने वालों से वसूली — दुकान का बिज़नेस वाला हिस्सा।</string>
     <string name="coach_title_tools">टूल्स</string>
     <string name="coach_desc_tools">कैलकुलेटर, ज़कात, आपका बिज़नेस कार्ड, व्हाट्सऐप स्टेटस के लिए पोस्टर, Google Drive पर बैकअप, और ग़लती से डिलीट हुई चीज़ों के लिए बिन।</string>
     <string name="tile_backup">बैकअप</string>
@@ -3476,7 +3476,7 @@
     <string name="business_not_added">कारोबार नहीं जुड़ा। जोड़ने के लिए चुनें कि यह क्या बेचता है।</string>
     <string name="biz_card_sec_own">इस कार्ड पर</string>
     <string name="biz_card_sec_own_sub">हर भाषा के कार्ड के लिए अलग लिखें।</string>
-    <string name="biz_card_sec_shared">दोनों कार्ड पर एक जैसा</string>
+    <string name="biz_card_sec_shared">हर कार्ड पर एक जैसा</string>
     <string name="biz_card_l_name">दुकान का नाम</string>
     <string name="biz_card_l_type">आप क्या बेचते हैं</string>
     <string name="biz_card_l_owner">मालिक</string>
@@ -3551,13 +3551,13 @@
     <string name="poster_desktop_flat">कंप्यूटर पर तस्वीरें सपाट (फ़्लैट) बनती हैं; फ़ोन इन्हें 3D में दिखाता है।</string>
 
     <!-- Windows 1.9.0 (20 Oct): the computer's book onto the phone, a repaired book, updates, reports. -->
-    <string name="wifi_take_button">कंप्यूटर की किताब लें</string>
-    <string name="wifi_take_asking">कंप्यूटर से उसकी किताब माँग रहे हैं…</string>
-    <string name="wifi_take_refused">कंप्यूटर ने अपनी किताब नहीं दी। उसकी “फ़ोन से” वाली खिड़की खुली होनी चाहिए; जो कोड वह अभी दिखा रहा है वही स्कैन करें।</string>
-    <string name="book_recovered_title">आपकी किताब ठीक कर दी गई</string>
-    <string name="book_recovered_from">किताब की फ़ाइल खराब थी और पढ़ी नहीं जा सकी। इसे %1$s की बनी कॉपी से दोबारा बनाया गया है। उस कॉपी के बाद लिखी चीज़ें इसमें नहीं हैं।</string>
-    <string name="book_recovered_none">किताब की फ़ाइल खराब थी और पढ़ी नहीं जा सकी, और इस कंप्यूटर पर कोई सहेजी कॉपी भी नहीं मिली। किताब खाली शुरू हो रही है: अपने फ़ोन या किसी फ़ाइल से बैकअप वापस लाएँ।</string>
-    <string name="book_recovered_none_phone">किताब की फ़ाइल खराब थी और पढ़ी नहीं जा सकी, और इस फ़ोन पर कोई सहेजी कॉपी भी नहीं मिली। किताब खाली शुरू हो रही है: ड्राइव या किसी फ़ाइल से बैकअप वापस लाएँ। खराब फ़ाइल रख ली गई है।</string>
+    <string name="wifi_take_button">कंप्यूटर का खाता लें</string>
+    <string name="wifi_take_asking">कंप्यूटर से उसका खाता माँग रहे हैं…</string>
+    <string name="wifi_take_refused">कंप्यूटर ने अपना खाता नहीं दिया। उसकी “फ़ोन से” वाली खिड़की खुली होनी चाहिए; जो कोड वह अभी दिखा रहा है वही स्कैन करें।</string>
+    <string name="book_recovered_title">आपका खाता ठीक कर दिया गया</string>
+    <string name="book_recovered_from">खाते की फ़ाइल खराब थी और पढ़ी नहीं जा सकी। इसे %1$s की बनी कॉपी से दोबारा बनाया गया है। उस कॉपी के बाद लिखी चीज़ें इसमें नहीं हैं।</string>
+    <string name="book_recovered_none">खाते की फ़ाइल खराब थी और पढ़ी नहीं जा सकी, और इस कंप्यूटर पर कोई सहेजी कॉपी भी नहीं मिली। खाता खाली शुरू हो रहा है: अपने फ़ोन या किसी फ़ाइल से बैकअप वापस लाएँ।</string>
+    <string name="book_recovered_none_phone">खाते की फ़ाइल खराब थी और पढ़ी नहीं जा सकी, और इस फ़ोन पर कोई सहेजी कॉपी भी नहीं मिली। खाता खाली शुरू हो रहा है: ड्राइव या किसी फ़ाइल से बैकअप वापस लाएँ। खराब फ़ाइल रख ली गई है।</string>
     <string name="book_corrupt_kept">खराब फ़ाइल हटाई नहीं गई, रख ली गई है:\n%1$s</string>
     <string name="update_available">नया वर्ज़न तैयार है: %1$s</string>
     <string name="update_open">डाउनलोड पेज खोलें</string>
@@ -3591,7 +3591,7 @@
     <string name="pos_add_payment">भुगतान जोड़ें</string>
     <string name="pos_pay_full_cash">सब नकद</string>
     <string name="pos_reference_hint">संदर्भ (ट्रांज़ैक्शन नं., चेक नं.)</string>
-    <string name="pos_leave_msg">जो टिकट बन रहा है वह खो जाएगा।</string>
+    <string name="pos_leave_msg">जो बिल बन रहा है वह खो जाएगा।</string>
     <string name="pos_hold">रोकें</string>
     <string name="pos_hold_loses">होल्ड करने पर सिर्फ़ सामान और ग्राहक सुरक्षित रहते हैं। लिखी हुई अदायगियाँ और वादे का दिन सुरक्षित नहीं रहेंगे।</string>
     <string name="pos_hold_anyway">फिर भी होल्ड करें</string>
@@ -3666,7 +3666,7 @@
     <string name="pos_exchange_started_cash">%1$s का बदला: नया माल लिखें। %2$s का रिफंड गल्ले में ही रहता है और इस बिल का पहला भुगतान है; सिर्फ़ फ़र्क वसूल करें।</string>
     <string name="pos_returns">वापसियाँ</string>
     <string name="pos_err_over_sold">जितना बिका उससे ज़्यादा वापस आ रहा है</string>
-    <string name="pos_err_walk_in_cash">आम ग्राहक को पूरी रकम नकद वापस होती है</string>
+    <string name="pos_err_walk_in_cash">आम ग्राहक को पूरी रकम पैसों में (नकद या बैंक) वापस होती है</string>
     <string name="pos_err_reason">कारण ज़रूरी है</string>
     <string name="pos_err_refund">रिफंड माल की कीमत से ज़्यादा है</string>
     <string name="pos_return_of">%1$s की वापसी</string>
@@ -3720,13 +3720,13 @@
     <string name="audit_manager_override">मैनेजर ने अनुमति दी</string>
     <string name="audit_price_changed">दाम बदला</string>
     <string name="audit_sign_in">साइन इन</string>
-    <string name="audit_restore">बही बहाल</string>
+    <string name="audit_restore">खाता बहाल</string>
     <string name="audit_export">निर्यात</string>
     <string name="audit_by">%1$s ने</string>
 
     <!-- Stock counts, valuation and purchase orders (POS Phase 6, 21 Oct 2026) -->
     <string name="stock_count_title">स्टॉक गिनें</string>
-    <string name="stock_count_help">शेल्फ़ पर जो है वह लिखें; सिर्फ़ अंतर लिखा जाएगा, साथ में बही का आँकड़ा</string>
+    <string name="stock_count_help">शेल्फ़ पर जो है वह लिखें; सिर्फ़ अंतर लिखा जाएगा, साथ में खाते का आँकड़ा</string>
     <string name="stock_counted_hint">गिना</string>
     <string name="stock_adjust">स्टॉक सुधारें</string>
     <string name="adjust_qty_hint">मात्रा (+ अंदर, − बाहर)</string>
@@ -3873,7 +3873,7 @@
     <string name="pos_sell_by">%1$s के हिसाब से बेचें</string>
     <string name="pos_expired_stock">%1$s का सिर्फ़ एक्सपायर स्टॉक बचा है (ठीक: %2$s)। पुराना बैच एक्सपायरी में हटाएँ, या कम बेचें।</string>
     <string name="pos_block_negative">ऐसी बिक्री रोकें जो स्टॉक को शून्य से नीचे ले जाए</string>
-    <string name="pos_block_negative_help">चालू: शेल्फ़ से ज़्यादा का टिकट हर डिवाइस पर अस्वीकार होगा। बंद: काउंटर केवल चेतावनी देता है।</string>
+    <string name="pos_block_negative_help">चालू: शेल्फ़ से ज़्यादा का बिल हर डिवाइस पर अस्वीकार होगा। बंद: काउंटर केवल चेतावनी देता है।</string>
     <string name="pos_short_stock">%1$s का स्टॉक केवल %2$s है। बिक्री अस्वीकार हुई: कम बेचें या पहले स्टॉक प्राप्त करें।</string>
     <string name="counter_settings">काउंटर सेटिंग्स</string>
     <string name="pos_next_pay">आगे: भुगतान</string>
@@ -3969,7 +3969,7 @@
     <string name="adjust_reason_transfer">स्थानांतरण</string>
     <string name="audit_transfer_out">स्टॉक दूसरी दुकान को भेजा</string>
     <string name="audit_transfer_in">स्टॉक दूसरी दुकान से आया</string>
-    <string name="transfer_none">कोई दूसरी दुकान नहीं। कारोबार में एक जोड़ें।</string>
+    <string name="transfer_none">कोई दूसरी दुकान नहीं। बिज़नेस में एक जोड़ें।</string>
 
     <!-- A copy merged in: only what this book does not have (21 Oct 2026) -->
     <string name="merge_button">सिर्फ़ नया जोड़ें</string>
@@ -4151,7 +4151,7 @@
     <string name="live_mismatch">दोनों खाते आपस में नहीं मिलते। नई कॉपी के लिए फिर से जोड़ें।</string>
     <string name="live_sent">भेज दिया। कंप्यूटर पर हाँ दबाएँ ताकि उसका खाता इस फ़ोन के खाते से बदल जाए।</string>
     <string name="live_receive">दुकान का खाता इस फ़ोन पर लें</string>
-    <string name="live_receive_steps">जिस फ़ोन पर दुकान का खाता है, उस पर बैकअप → लाइव सिंक → जोड़ें खोलें और यह कोड स्कैन करें। दोनों फ़ोन एक ही वाई-फ़ाई पर हों। यह खिड़की 15 मिनट इंतज़ार करती है।</string>
+    <string name="live_receive_steps">जिस फ़ोन पर दुकान का खाता है, उस पर बैकअप → कंप्यूटर के साथ लाइव सिंक → कंप्यूटर से जोड़ें खोलें और यह कोड स्कैन करें। दोनों फ़ोन एक ही वाई-फ़ाई पर हों। यह खिड़की 15 मिनट इंतज़ार करती है।</string>
     <string name="live_receive_offer">“%1$s” इस फ़ोन को दुकान का खाता देना चाहता है।\n\nकोड: %2$s — यही चार अंक उस फ़ोन पर भी दिखने चाहिए।\n\nइस फ़ोन का अपना खाता दुकान के खाते से बदल जाएगा। इसके बाद फ़ोन इंटरनेट रिले के ज़रिए एक ही खाता मिलकर रखेंगे।</string>
     <string name="live_receive_done">हो गया। यह फ़ोन अब दुकान का खाता उसके दूसरे डिवाइसों के साथ रखता है।</string>
     <string name="live_receive_no_wifi">यह फ़ोन किसी वाई-फ़ाई पर नहीं है। दुकान के वाई-फ़ाई से जुड़ें और फिर कोशिश करें।</string>
@@ -4182,7 +4182,7 @@
     <string name="live_status_relay">%1$s के साथ इंटरनेट से लाइव। आख़िरी अपडेट: %2$s</string>
     <string name="live_relay_help">जब फ़ोन दुकान के वाई-फ़ाई से दूर हो, उसके बदलाव Innovation 313 के रिले से जाते हैं, इस खाते की अपनी चाबी से बंद: रिले उन्हें पढ़ नहीं सकता, और ज़्यादा से ज़्यादा 7 दिन रखता है। दोनों डिवाइस के लिए एक ही स्विच। ऐप बंद हो तो Google का Firebase फ़ोन को बताता है कि कुछ इंतज़ार में है, और छोटा बदलाव उसी संदेश में खाते की चाबी से बंद होकर जा सकता है: Google उसे पढ़ नहीं सकता।</string>
     <string name="live_relay">इंटरनेट से भी</string>
-    <string name="wifi_take_too_big">कंप्यूटर की किताब इस फ़ोन की मेमोरी या खाली जगह के लिए बहुत बड़ी है। दूसरे ऐप बंद करके फिर कोशिश करें, या किताब बैकअप फ़ाइल से ले जाएँ।</string>
+    <string name="wifi_take_too_big">कंप्यूटर का खाता इस फ़ोन की मेमोरी या खाली जगह के लिए बहुत बड़ा है। दूसरे ऐप बंद करके फिर कोशिश करें, या खाता बैकअप फ़ाइल से ले जाएँ।</string>
     <string name="live_devices_open">डिवाइस और एक साथ बदलाव</string>
     <string name="live_devices_none">अभी इस खाते में कोई दूसरा डिवाइस नहीं जुड़ा।</string>
     <string name="live_device_seen">आख़िरी बार देखा गया: %1$s</string>
@@ -4207,10 +4207,10 @@
     <string name="fc_files_of_type">फ़ाइल का प्रकार:</string>
     <string name="pos_void_shift_closed">जिस शिफ़्ट में यह बिक्री हुई थी वह गिनकर बंद हो चुकी है। रद्द करने के बजाय वापसी करें।</string>
     <string name="pos_customer_binned">यह ग्राहक रीसायकल बिन में है। पहले ग्राहक को वापस लाएँ। कुछ नहीं लिखा गया।</string>
-    <string name="pos_held_gone">यह रोका हुआ टिकट पहले ही बिक चुका है या हटाया जा चुका है, शायद किसी और डिवाइस पर। कुछ नहीं लिखा गया।</string>
+    <string name="pos_held_gone">यह रोका हुआ बिल पहले ही बिक चुका है या हटाया जा चुका है, शायद किसी और डिवाइस पर। कुछ नहीं लिखा गया।</string>
     <string name="pos_ticket_not_posted">यह बिक्री अब दर्ज नहीं रही (रद्द या हटा दी गई)। कुछ नहीं लिखा गया।</string>
-    <string name="pos_post_failed">बिक्री सहेजी नहीं गई। कुछ नहीं लिखा गया; टिकट अभी काउंटर पर है।</string>
-    <string name="pos_hold_failed">टिकट रोका नहीं जा सका। यह अभी काउंटर पर है।</string>
+    <string name="pos_post_failed">बिक्री सहेजी नहीं गई। कुछ नहीं लिखा गया; बिल अभी काउंटर पर है।</string>
+    <string name="pos_hold_failed">बिल रोका नहीं जा सका। यह अभी काउंटर पर है।</string>
     <string name="pos_void_failed">बिक्री रद्द नहीं हो सकी। कुछ भी नहीं बदला।</string>
     <string name="pos_return_failed">वापसी सहेजी नहीं गई। कुछ नहीं लिखा गया।</string>
     <string name="book_merge_failed">कुछ नहीं जोड़ा गया। यह खाता जैसा था वैसा है।</string>
@@ -4415,7 +4415,7 @@
     <string name="live_give_sending">खाता “%1$s” को दिया जा रहा है…</string>
     <string name="live_give_sent">खाता “%1$s” तक पहुँच गया।\n\nकोड: %2$s — फ़ोन पर भी यही चार अंक दिखेंगे। वहाँ मालिक की हाँ के बाद, 15 मिनट के अंदर, फ़ोन इस खाते में शामिल हो जाएगा।</string>
     <string name="live_give_failed">खाता फ़ोन तक नहीं पहुँचा। नया कोड बनाएँ और दोबारा स्कैन करें।</string>
-    <string name="live_give_ask">“%1$s” (%2$s) इस कंप्यूटर की बही माँग रहा है। केवल तभी अनुमति दें जब यह आपका अपना फ़ोन हो।</string>
+    <string name="live_give_ask">“%1$s” (%2$s) इस कंप्यूटर का खाता माँग रहा है। केवल तभी अनुमति दें जब यह आपका अपना फ़ोन हो।</string>
     <string name="live_give_allow">अनुमति दें</string>
     <string name="live_give_refuse">मना करें</string>
     <string name="live_give_new_code">नया कोड</string>
@@ -4449,15 +4449,15 @@
     <string name="doc_add">दस्तावेज़ जोड़ें</string>
     <string name="doc_add_other">अन्य दस्तावेज़</string>
     <!-- Kitab ki Muhar, the book's seal (4 Nov 2026): BackupActivity's card, SealsActivity, the entry's proof. -->
-    <string name="muhar_title">किताब की मुहर</string>
-    <string name="muhar_explain">दिन में एक बार तीन स्वतंत्र टाइम सेवाएँ आपकी नई एंट्रियों के फ़िंगरप्रिंट पर समय की मुहर लगाती हैं, ताकि बाद में आप साबित कर सकें कि कोई एंट्री उस दिन आपकी किताब में पहले से थी।</string>
-    <string name="muhar_switch">हर दिन मेरी किताब पर मुहर लगाएँ</string>
+    <string name="muhar_title">खाते की मुहर</string>
+    <string name="muhar_explain">दिन में एक बार तीन स्वतंत्र टाइम सेवाएँ आपकी नई एंट्रियों के फ़िंगरप्रिंट पर समय की मुहर लगाती हैं, ताकि बाद में आप साबित कर सकें कि कोई एंट्री उस दिन आपके खाते में पहले से थी।</string>
+    <string name="muhar_switch">हर दिन मेरे खाते पर मुहर लगाएँ</string>
     <string name="muhar_status_none">अभी कोई मुहर नहीं</string>
     <string name="muhar_status_last">आख़िरी मुहर: %1$s · %3$d में से %2$d टाइम सेवाओं के जवाब मिले</string>
     <string name="muhar_open">मुहरें देखें</string>
     <string name="muhar_turn_on_body">हर दिन सिर्फ़ नई एंट्रियों का फ़िंगरप्रिंट (32 बाइट, पढ़ने लायक कुछ नहीं) तीन मुफ़्त टाइम सेवाओं को जाता है: FreeTSA, Sectigo और DigiCert. मुहर आज से शुरू होगी: इससे पहले की एंट्रियाँ अलग-अलग साबित नहीं हो सकतीं।</string>
     <string name="muhar_turn_on">चालू करें</string>
-    <string name="muhar_help">मुहर दिखाती है कि कोई एंट्री अपनी मुहर वाले दिन आपकी किताब में थी, और उसके बाद बदली नहीं गई। यह हर एंट्री का नंबर, रकम, दिया या लिया, तारीख़ और समय, नोट, ग्राहक, सामान की लाइनें (चीज़, मात्रा, इकाई, भाव, मुफ़्त चीज़ और बैच), भुगतान का तरीक़ा और उसका हवाला, क़र्ज़-ए-हसना का निशान और यह कि एंट्री रीसायकल बिन में है या नहीं, सबको शामिल करती है: इनमें से कुछ भी बदलें, या एंट्री रीसायकल बिन में डालें, तो वह अपनी मुहर से मेल नहीं खाती; बदलाव किसने क्या किया में दर्ज होता है। इस फ़ोन से सिर्फ़ फ़िंगरप्रिंट जाता है, कभी नाम या रकम नहीं। मुहर उसी दिन से शुरू होती है जिस दिन आप इसे चालू करें। ऐप किसी टाइम सेवा का जवाब तभी रखता है जब वह उसी मुहर का हो और अपने साथ आए सर्टिफ़िकेट से हस्ताक्षरित हो; वह सर्टिफ़िकेट सच में उसी सेवा का है या नहीं, यह OpenSSL से जाँचा जाता है, जैसा शेयर की गई सबूत फ़ाइल बताती है। समय सेवाओं के हस्ताक्षरित जवाबों से लिया जाता है; मुहर की अपनी तारीख़ इस फ़ोन की घड़ी है। यह क़ानूनी एडवांस्ड इलेक्ट्रॉनिक हस्ताक्षर नहीं है: यह एक सबूत है, और उसका वज़न अदालत तय करती है।</string>
+    <string name="muhar_help">मुहर दिखाती है कि कोई एंट्री अपनी मुहर वाले दिन आपके खाते में थी, और उसके बाद बदली नहीं गई। यह हर एंट्री का नंबर, रकम, दिया या लिया, तारीख़ और समय, नोट, ग्राहक, सामान की लाइनें (चीज़, मात्रा, इकाई, भाव, मुफ़्त चीज़ और बैच), भुगतान का तरीक़ा और उसका हवाला, क़र्ज़-ए-हसना का निशान और यह कि एंट्री रीसायकल बिन में है या नहीं, सबको शामिल करती है: इनमें से कुछ भी बदलें, या एंट्री रीसायकल बिन में डालें, तो वह अपनी मुहर से मेल नहीं खाती; बदलाव किसने क्या किया में दर्ज होता है। इस फ़ोन से सिर्फ़ फ़िंगरप्रिंट जाता है, कभी नाम या रकम नहीं। मुहर उसी दिन से शुरू होती है जिस दिन आप इसे चालू करें। ऐप किसी टाइम सेवा का जवाब तभी रखता है जब वह उसी मुहर का हो और अपने साथ आए सर्टिफ़िकेट से हस्ताक्षरित हो; वह सर्टिफ़िकेट सच में उसी सेवा का है या नहीं, यह OpenSSL से जाँचा जाता है, जैसा शेयर की गई सबूत फ़ाइल बताती है। समय सेवाओं के हस्ताक्षरित जवाबों से लिया जाता है; मुहर की अपनी तारीख़ इस फ़ोन की घड़ी है। यह क़ानूनी एडवांस्ड इलेक्ट्रॉनिक हस्ताक्षर नहीं है: यह एक सबूत है, और उसका वज़न अदालत तय करती है।</string>
     <string name="muhar_witness_legend">● जवाब मिला · … अभी पूछा जा रहा है · ✕ जवाब नहीं मिला (एक हफ़्ते बाद छोड़ दिया)</string>
     <string name="muhar_first_seal">पहली मुहर: मुहर यहीं से शुरू</string>
     <string name="muhar_proof">मुहर का सबूत</string>
@@ -4468,7 +4468,7 @@
     <string name="muhar_proof_changed">%1$s को बनी अपनी मुहर के बाद बदली गई (इस फ़ोन की घड़ी के अनुसार)। बदलाव किसने क्या किया में देखें।</string>
     <string name="muhar_proof_checks">इस फ़ोन पर ऐप ने इस एंट्री का फ़िंगरप्रिंट, उसकी मुहर और उससे पहले की मुहरें जाँचीं, और यह कि हर जवाब इसी मुहर का है और अपने साथ आए सर्टिफ़िकेट से हस्ताक्षरित है। वह सर्टिफ़िकेट सच में टाइम सेवा का है या नहीं, यह OpenSSL से जाँचा जाता है, जैसा सबूत फ़ाइल बताती है।</string>
     <string name="muhar_proof_share">सबूत शेयर करें</string>
-    <string name="muhar_seals_empty">अभी कोई मुहर नहीं। बैकअप स्क्रीन पर किताब की मुहर चालू करें।</string>
+    <string name="muhar_seals_empty">अभी कोई मुहर नहीं। बैकअप स्क्रीन पर खाते की मुहर चालू करें।</string>
     <plurals name="muhar_entries">
         <item quantity="one">%d एंट्री पर मुहर</item>
         <item quantity="other">%d एंट्रियों पर मुहर</item>
@@ -4486,8 +4486,8 @@
     <string name="audit_doc_accepted">दस्तावेज़ स्वीकृत</string>
     <string name="audit_doc_cancelled">दस्तावेज़ रद्द</string>
     <string name="audit_doc_deleted">दस्तावेज़ मिटाया गया</string>
-    <string name="audit_seal_on">किताब की मुहर चालू की</string>
-    <string name="audit_seal_off">किताब की मुहर बंद की</string>
+    <string name="audit_seal_on">खाते की मुहर चालू की</string>
+    <string name="audit_seal_off">खाते की मुहर बंद की</string>
 
     <!-- Automations (31 Oct 2026): Automations.kt, said at the owner's hours. -->
     <string name="auto_title">अपने-आप होने वाले काम</string>
@@ -4510,9 +4510,9 @@
     <string name="auto_expiry_name">एक्सपायरी से पहले कदम</string>
     <string name="auto_expiry_title">एक्सपायर होने से पहले कदम उठाएँ</string>
     <string name="auto_expiry_body">%1$s, बैच %2$s: %3$s बाकी, %4$s को एक्सपायर। बेचें, छूट दें या वापस करें।</string>
-    <string name="auto_expiry_expired_body">%1$s, बैच %2$s: %3$s बाकी, %4$s को एक्सपायर हो चुका। इसे न बेचें: बट्टे खाते में डालें या सप्लायर को लौटाएँ।</string>
+    <string name="auto_expiry_expired_body">%1$s, बैच %2$s: %3$s बाकी, %4$s को एक्सपायर हो चुका। इसे न बेचें: हटाएँ या सप्लायर को लौटाएँ।</string>
     <string name="auto_expiry_expired_title">एक्सपायर माल शेल्फ़ पर</string>
-    <string name="auto_at_time">%1$s बजे</string>
+    <string name="auto_at_time">समय: %1$s</string>
     <string name="auto_pick_hour">समय चुनें</string>
     <plurals name="auto_collect_body">
         <item quantity="one">आज %1$d ग्राहक को याद दिलाना है · %2$s</item>
@@ -4591,9 +4591,9 @@
     <string name="party_no_entries">कोई एंट्री नहीं</string>
     <string name="cash_paid_now_help">बिक्री और मिला नकद पैसा साथ में सेव होते हैं, इसलिए वसूली के लिए कुछ बाकी नहीं रहता।</string>
     <!-- Customer statement redesign (2 Nov 2026) -->
-    <string name="pdf_stmt_doc_title">खाता विवरण</string>
+    <string name="pdf_stmt_doc_title">खाता स्टेटमेंट</string>
     <string name="pdf_stmt_made_on">बनाया गया: %1$s</string>
-    <string name="pdf_stmt_for">विवरण किसके लिए</string>
+    <string name="pdf_stmt_for">स्टेटमेंट किसके लिए</string>
     <string name="pdf_stmt_period_label">अवधि</string>
     <string name="pdf_stmt_taken">लिया</string>
     <string name="pdf_stmt_paid">चुकाया</string>
@@ -4693,7 +4693,7 @@
     <!-- The customer's khata link and Mera Khata (7 Nov 2026). -->
     <string name="clink_menu">ग्राहक को खाता लिंक</string>
     <string name="clink_title">ग्राहक का खाता लिंक</string>
-    <string name="clink_body">इस ग्राहक को एक लिंक जाएगा जिस पर वह अपना नाम (जैसा आपकी किताब में लिखा है), अपना कुल बैलेंस और आख़िरी एंट्री की तारीख़ देख सकेगा — आपकी किताब की कोई और चीज़ नहीं। लिंक आप जब चाहें बंद कर सकते हैं।</string>
+    <string name="clink_body">इस ग्राहक को एक लिंक जाएगा जिस पर वह अपना नाम (जैसा आपके खाते में लिखा है), अपना कुल बैलेंस और आख़िरी एंट्री की तारीख़ देख सकेगा — आपके खाते की कोई और चीज़ नहीं। लिंक आप जब चाहें बंद कर सकते हैं।</string>
     <string name="clink_body_sent">इस ग्राहक को लिंक पहले भेजा जा चुका है। फिर भेजें या बंद करें: बंद होने के बाद पुराना लिंक नहीं खुलेगा।</string>
     <string name="clink_send">लिंक भेजें</string>
     <string name="clink_send_again">फिर भेजें</string>
@@ -4704,7 +4704,7 @@
     <string name="clink_message">%1$s, %2$s में आपका खाता यहाँ देखें:\n%3$s</string>
     <string name="clink_offline">इंटरनेट नहीं मिला। इंटरनेट चालू करके फिर कोशिश करें।</string>
     <string name="clink_not_now">अभी लिंक नहीं बन सका। थोड़ी देर बाद फिर कोशिश करें।</string>
-    <string name="clink_other_copy">इस किताब के लिंक किसी और फ़ोन (या किताब की पुरानी कॉपी) से भेजे गए थे। अब इस फ़ोन से भेजें? फिर यही फ़ोन बैलेंस ताज़ा रखेगा।</string>
+    <string name="clink_other_copy">इस खाते के लिंक किसी और फ़ोन (या खाते की पुरानी कॉपी) से भेजे गए थे। अब इस फ़ोन से भेजें? फिर यही फ़ोन बैलेंस ताज़ा रखेगा।</string>
     <string name="mera_khata_title">मेरा खाता</string>
     <string name="mera_khata_help">जिन दुकानों ने आपको खाता लिंक भेजा, उनके साथ आपका बैलेंस यहाँ है। इसे दुकान लिखती है; रोशन खाता इसकी जाँच नहीं करता, और यहाँ कुछ बदला नहीं जा सकता।</string>
     <string name="mera_khata_empty">अभी कोई दुकान नहीं। दुकान का भेजा खाता लिंक खोलें, वह यहाँ आ जाएगा।</string>
@@ -4731,7 +4731,7 @@
     <string name="clink_take_over">इस फ़ोन से भेजें</string>
     <string name="clink_stopped_now">लिंक बंद कर दिया। अब यह नहीं खुलेगा।</string>
     <string name="clink_stopped_waiting">लिंक इस फ़ोन पर बंद कर दिया। सर्वर ने अभी इसे नहीं हटाया; अगली बार भेजते समय फिर कोशिश होगी।</string>
-    <string name="clink_other_copy_pc">इस किताब के लिंक किसी और डिवाइस (किसी फ़ोन, या किताब की पुरानी कॉपी) से भेजे गए थे। अब इस कंप्यूटर से भेजें? फिर यही कंप्यूटर बैलेंस ताज़ा रखेगा।</string>
+    <string name="clink_other_copy_pc">इस खाते के लिंक किसी और डिवाइस (किसी फ़ोन, या खाते की पुरानी कॉपी) से भेजे गए थे। अब इस कंप्यूटर से भेजें? फिर यही कंप्यूटर बैलेंस ताज़ा रखेगा।</string>
     <string name="clink_take_over_pc">इस कंप्यूटर से भेजें</string>
     <string name="clink_stopped_waiting_pc">लिंक इस कंप्यूटर पर बंद कर दिया। सर्वर ने अभी इसे नहीं हटाया; अगली बार भेजते समय फिर कोशिश होगी।</string>
     <string name="clink_copied_pc">लिंक संदेश के साथ कॉपी हो गया। WhatsApp इस ग्राहक की चैट पर खुलता है: वहाँ पेस्ट करके भेजें। लिंक ब्राउज़र के पते में नहीं डाला जाता, इसलिए कोई वेबसाइट उसे नहीं देखती।</string>
@@ -4739,7 +4739,7 @@
     <string name="clink_busy">खाता लिंक का सर्वर अभी व्यस्त है। थोड़ी देर बाद फिर कोशिश करें।</string>
     <string name="clink_try_again">फिर कोशिश करें</string>
     <string name="clink_off">इस वर्शन में खाता लिंक उपलब्ध नहीं है।</string>
-    <string name="clink_wrong_pass">खाता लिंक का सर्वर इस बही को नहीं पहचानता, क्योंकि इसके लिंक किसी और कॉपी से बने थे। कुछ नहीं भेजा गया। सपोर्ट को लिखें ताकि ठीक किया जा सके।</string>
+    <string name="clink_wrong_pass">खाता लिंक का सर्वर इस खाते को नहीं पहचानता, क्योंकि इसके लिंक किसी और कॉपी से बने थे। कुछ नहीं भेजा गया। सपोर्ट को लिखें ताकि ठीक किया जा सके।</string>
     <string name="clink_halted">खाता लिंक अभी रोके गए हैं। पहले भेजे गए लिंक चलते रहेंगे। बाद में फिर कोशिश करें।</string>
     <string name="clink_failed_code">अभी लिंक नहीं भेजा जा सका (वजह: %1$s)। कुछ नहीं भेजा गया। फिर कोशिश करें; बार-बार हो तो सपोर्ट को यही वजह बताएँ।</string>
     <string name="clink_full">खाता लिंक का सर्वर अभी भरा हुआ है। पहले भेजे गए लिंक चलते रहेंगे। थोड़ी देर बाद फिर कोशिश करें।</string>
@@ -4747,7 +4747,7 @@
     <string name="mera_khata_older">सर्वर ने इस पेज की पुरानी कॉपी भेजी। इस फ़ोन पर देखी गई सबसे नई कॉपी दिखाई जा रही है।</string>
     <string name="share_app">रोशन खाता शेयर करें</string>
     <string name="share_app_text">रोशन खाता मेरी दुकान का खाता फ़ोन में रखता है, मुफ़्त, बिना अकाउंट। आज़माएँ: %1$s</string>
-    <string name="home_add_first_customer">आपकी बही खाली है — पहला ग्राहक जोड़ने के लिए यहाँ दबाएँ</string>
+    <string name="home_add_first_customer">आपका खाता खाली है — पहला ग्राहक जोड़ने के लिए यहाँ दबाएँ</string>
     <string name="audit_cheque_deleted">चेक हटाया गया</string>
     <string name="audit_cheque_cleared">चेक क्लियर चिह्नित</string>
     <string name="audit_cheque_bounced">चेक बाउंस चिह्नित</string>
@@ -4766,8 +4766,8 @@
     <string name="stmt_add_help">यह आपके ग्राहक को जाने वाले स्टेटमेंट पर छपता है। जो पता हो वह लिखें, बाकी छोड़ दें।</string>
     <string name="stmt_add_pay_section">ग्राहक आपको भुगतान कैसे करें</string>
     <string name="stmt_add_open_profile">पूरी प्रोफ़ाइल</string>
-    <string name="stmt_add_nothing">कम से कम एक जानकारी लिखें, या रद्द करें दबाएँ।</string>
-    <string name="stmt_add_check_then_save">ऊपर चिह्नित बॉक्स जाँचें, या जैसा लिखा है वैसा रखने के लिए फिर से सहेजें दबाएँ।</string>
+    <string name="stmt_add_nothing">कम से कम एक जानकारी लिखें, या “रद्द करें” दबाएँ।</string>
+    <string name="stmt_add_check_then_save">ऊपर चिह्नित बॉक्स जाँचें, या जैसा लिखा है वैसा रखने के लिए फिर से “सेव करें” दबाएँ।</string>
     <string name="security_pin_line">काउंटर और बदलावों को ऐसे PIN से सुरक्षित रखता है जो सिर्फ़ आप जानते हैं</string>
     <string name="audit_khata_link_sent">खाता लिंक भेजा गया</string>
     <string name="audit_khata_link_stopped">खाता लिंक बंद किया गया</string>
@@ -4828,7 +4828,7 @@
     <string name="muhar_badge_sealed">मुहर लग चुकी · %1$s</string>
     <string name="muhar_badge_tonight">आज रात मुहर लगेगी</string>
     <string name="muhar_row_sealed">मुहर लग चुकी</string>
-    <string name="muhar_offer_text">किताब की मुहर: साबित करें कि आपकी एंट्रियाँ किस दिन लिखी गईं। मुफ़्त; फ़ोन से सिर्फ़ एक फ़िंगरप्रिंट जाता है।</string>
+    <string name="muhar_offer_text">खाते की मुहर: साबित करें कि आपकी एंट्रियाँ किस दिन लिखी गईं। मुफ़्त; फ़ोन से सिर्फ़ एक फ़िंगरप्रिंट जाता है।</string>
     <string name="muhar_offer_dismiss">अभी नहीं</string>
     <!-- Hudhud's voice, ears, list and small talk (13 Nov 2026). -->
     <string name="hudhud_mic_why">आपकी बात खुद सुनने के लिए, वॉइस सर्च बॉक्स के बिना, मुझे माइक की अनुमति चाहिए। कुछ भी रिकॉर्ड या सेव नहीं होता।</string>
@@ -4923,7 +4923,7 @@
     <string name="hudhud_draft_open">ड्राफ़्ट खोलें</string>
     <string name="hudhud_offer_draft">क्या ऑर्डर का ड्राफ़्ट दिखाऊं?</string>
     <string name="hudhud_can_intro">आपके खाते से मैं यह सब बता सकता हूँ:</string>
-    <string name="hudhud_can_dues">किसने आपको देना है, आपने किसको देना है, और किसी का भी बकाया: बस नाम बोलें</string>
+    <string name="hudhud_can_dues">किसे आपको पैसे देने हैं, आपको किसे देने हैं, और किसी का भी बकाया: बस नाम बोलें</string>
     <string name="hudhud_can_sales">बिक्री और मुनाफा: आज, कल, इस हफ्ते, इस महीने या पिछले महीने</string>
     <string name="hudhud_can_drawer">गल्ले में कितना होना चाहिए, और आज का सारांश</string>
     <string name="hudhud_can_pay">आज कौन पैसे देगा, और कोई ग्राहक आमतौर पर कब देता है</string>
@@ -5271,7 +5271,7 @@
     <string name="hudhud_privacy_once">आपका खाता इसी फ़ोन पर रहता है। मैं हर जवाब यहीं से पढ़कर देता हूँ और किसी से शेयर नहीं करता।</string>
     <string name="hudhud_page_help">और → मदद और सहायता। इसमें आम सवाल, फ़ीचर गाइड और होम का परिचय फिर से दिखाने का बटन है। अब भी अटके हैं? हमें लिखें या समस्या बताएँ — यह आपके अपने मेल ऐप में खुलता है, इसलिए भेजने से पहले आप ठीक देख सकते हैं कि क्या जा रहा है।</string>
     <string name="hudhud_page_paisa">और → पैसा आया की आवाज़। जब आपके टिक किए किसी वॉलेट या बैंक ऐप में पैसे आते हैं, तो यह फ़ोन ज़ोर से बताता है और ग्राहक के खाते में जोड़ने का सुझाव देता है। जब तक आप सेव करें नहीं दबाते, कुछ नहीं जुड़ता। शुरू करने के लिए नोटिफ़िकेशन की पहुँच दें और सिर्फ़ वही ऐप्स टिक करें जिनमें ग्राहक आपको पैसे भेजते हैं। यह सिर्फ़ उन्हीं ऐप्स को पढ़ता है, सिर्फ़ इसी फ़ोन पर; कुछ भी कहीं नहीं भेजा जाता; SMS कभी नहीं पढ़े जाते।</string>
-    <string name="hudhud_page_khata_link">ग्राहक के पेज पर ⋮ दबाएँ और “ग्राहक को खाता लिंक” चुनें। इस ग्राहक को एक लिंक जाएगा जिस पर वह अपना नाम (जैसा आपकी किताब में लिखा है), अपना कुल बैलेंस और आख़िरी एंट्री की तारीख़ देख सकेगा — आपकी किताब की कोई और चीज़ नहीं। लिंक आप जब चाहें बंद कर सकते हैं।</string>
+    <string name="hudhud_page_khata_link">ग्राहक के पेज पर ⋮ दबाएँ और “ग्राहक को खाता लिंक” चुनें। इस ग्राहक को एक लिंक जाएगा जिस पर वह अपना नाम (जैसा आपके खाते में लिखा है), अपना कुल बैलेंस और आख़िरी एंट्री की तारीख़ देख सकेगा — आपके खाते की कोई और चीज़ नहीं। लिंक आप जब चाहें बंद कर सकते हैं।</string>
     <!-- BC-1542 (19 Dec 2026): the shop's profile and logo, and the morning greeting's switch, as help pages. -->
     <string name="hudhud_page_profile">होम के ऊपर अपनी दुकान के नाम पर दबाएँ, फिर प्रोफ़ाइल। वहाँ दुकान का नाम, फ़ोन और पता लिखें, और दुकान का लोगो लगाएँ (या दुकान के नाम से बना लें), अपने हस्ताक्षर और मुहर भी। इनवॉइस, बिज़नेस कार्ड और पोस्टर यहीं से छपते हैं।</string>
     <string name="hudhud_page_greeting">और → सुबह का अभिवादन। दिन में एक बार हुदहुद होम पर सलाम करता है और बताता है कि आज क्या काम है; वहीं बंद या चालू करें। सिर्फ़ इस फ़ोन पर।</string>
@@ -5294,14 +5294,14 @@
     <string name="backup_prot_switch">बैकअप फ़ाइलें मेरे पासवर्ड से लॉक करें</string>
     <string name="backup_prot_status_on">आपके पासवर्ड से सुरक्षित: आपकी सेव, शेयर या भेजी हुई हर बैकअप फ़ाइल लॉक है।</string>
     <string name="backup_prot_status_needs">सुरक्षा चालू है। अगली बैकअप फ़ाइल बनाते समय पासवर्ड लगाने को कहा जाएगा।</string>
-    <string name="backup_prot_status_off">खुली: जिसके पास यह फ़ाइल हो वह आपकी बही पढ़ सकता है।</string>
+    <string name="backup_prot_status_off">खुली: जिसके पास यह फ़ाइल हो वह आपका खाता पढ़ सकता है।</string>
     <string name="backup_prot_off_title">सुरक्षा बंद करें?</string>
-    <string name="backup_prot_off_body">बैकअप फ़ाइलें खुली लिखी जाएँगी। जिसे भी फ़ाइल मिल जाए, व्हाट्सऐप, यूएसबी, खोए फ़ोन या ईमेल से, वह आपकी पूरी बही, ग्राहकों और उनके बकाया सहित, पढ़ सकता है। तभी बंद करें जब आपको पक्का यक़ीन हो।</string>
+    <string name="backup_prot_off_body">बैकअप फ़ाइलें खुली लिखी जाएँगी। जिसे भी फ़ाइल मिल जाए, व्हाट्सऐप, यूएसबी, खोए फ़ोन या ईमेल से, वह आपका पूरा खाता, ग्राहकों और उनके बकाया सहित, पढ़ सकता है। तभी बंद करें जब आपको पक्का यक़ीन हो।</string>
     <string name="backup_prot_turn_off">बंद करें</string>
     <string name="backup_prot_on_done">सुरक्षा चालू हो गई। बैकअप फ़ाइलें लॉक होंगी।</string>
-    <string name="backup_prot_off_done">सुरक्षा बंद हो गई। बैकअप फ़ाइलें अब खुली हैं: जिसके पास फ़ाइल हो वह आपकी बही पढ़ सकता है।</string>
+    <string name="backup_prot_off_done">सुरक्षा बंद हो गई। बैकअप फ़ाइलें अब खुली हैं: जिसके पास फ़ाइल हो वह आपका खाता पढ़ सकता है।</string>
     <string name="backup_prot_first_title">अपनी बैकअप फ़ाइलें सुरक्षित करें</string>
-    <string name="backup_prot_first_body">बैकअप फ़ाइल आपके डिवाइस से बाहर जाती है और जिसे मिल जाए वह आपकी बही पढ़ सकता है। अभी पासवर्ड लगाएँ। यह एक बार पूछा जाएगा, बाद की फ़ाइलें बिना पूछे इसी का उपयोग करेंगी। अगर आप भूल गए तो लॉक फ़ाइलें कभी नहीं खुलेंगी, हमसे भी नहीं।</string>
+    <string name="backup_prot_first_body">बैकअप फ़ाइल आपके डिवाइस से बाहर जाती है और जिसे मिल जाए वह आपका खाता पढ़ सकता है। अभी पासवर्ड लगाएँ। यह एक बार पूछा जाएगा, बाद की फ़ाइलें बिना पूछे इसी का उपयोग करेंगी। अगर आप भूल गए तो लॉक फ़ाइलें कभी नहीं खुलेंगी, हमसे भी नहीं।</string>
     <string name="backup_prot_hint_hint">संकेत (वैकल्पिक)</string>
     <string name="backup_prot_hint_note">संकेत हर उस व्यक्ति को दिखाया जाता है जो लॉक फ़ाइल खोले, पासवर्ड पूछने से पहले। इसमें पासवर्ड न लिखें।</string>
     <string name="backup_prot_hint_gives_away">संकेत में पासवर्ड नहीं होना चाहिए।</string>
@@ -5311,7 +5311,7 @@
     <string name="backup_prot_removed">पासवर्ड हटा दिया गया।</string>
     <string name="backup_prot_first_cancelled">पासवर्ड नहीं लगा, इसलिए कोई बैकअप फ़ाइल नहीं बनी।</string>
     <string name="backup_prot_done_locked">आपके पासवर्ड से सुरक्षित। फ़ाइल खोलने के लिए यही चाहिए।</string>
-    <string name="backup_prot_done_open">खुली: जिसके पास यह फ़ाइल हो वह आपकी बही पढ़ सकता है।</string>
+    <string name="backup_prot_done_open">खुली: जिसके पास यह फ़ाइल हो वह आपका खाता पढ़ सकता है।</string>
     <string name="audit_backup_files_open">बैकअप फ़ाइलें खुली कर दी गईं (बिना पासवर्ड)</string>
     <string name="audit_backup_files_protected">बैकअप फ़ाइलें सुरक्षित कर दी गईं (पासवर्ड से)</string>
     <string name="hudhud_l_on">चालू</string>
@@ -5353,7 +5353,7 @@
     <string name="hudhud_about_rate_change">मैं कीमत खुद नहीं बदलता, कुछ बदला नहीं गया। कीमत एक-एक चीज़ की बदलती है: प्रोडक्ट और स्टॉक खोलिए, चीज़ पर टैप कीजिए और उसकी कीमत बदलिए। ऐप में सारी कीमतें एक साथ बदलने का तरीका नहीं है।</string>
     <string name="hudhud_remove_party">मैं कोई खाता खुद नहीं मिटाता, कुछ मिटाया नहीं गया। मिटाने के लिए खाता सूची में नाम चुनिए और मिटाएँ दबाइए; वह रीसायकल बिन में चला जाता है और तब तक वहीं रहता है जब तक आप उसे हमेशा के लिए न मिटाएँ।</string>
     <string name="hudhud_remove_party_limited">मैं कोई खाता खुद नहीं मिटाता, कुछ मिटाया नहीं गया। खाता सिर्फ़ मालिक या मैनेजर मिटा सकता है।</string>
-    <string name="hudhud_entry_no_supplier">आपकी किताब में अभी कोई सप्लायर नहीं है। पहले खाता में सप्लायर जोड़िए।</string>
+    <string name="hudhud_entry_no_supplier">आपके खाते में अभी कोई सप्लायर नहीं है। पहले खाता में सप्लायर जोड़िए।</string>
     <string name="hudhud_rank_supplier">सबसे ज़्यादा खरीद किससे</string>
     <string name="hudhud_rank_supplier_none">इन दिनों में सप्लायर का कोई बिल नहीं।</string>
     <string name="hudhud_rank_bills_row">बिल: %1$d</string>
@@ -5453,11 +5453,11 @@
 
     <!-- Knowledge cards K5 (16 Dec 2026): 60 plain-words cards; tax cards keep hudhud_kn_tax_verify as their exception -->
     <string name="hudhud_kn_k105_title">दुकान के पास क्या है और कितना देना है</string>
-    <string name="hudhud_kn_k105_def">संपत्ति (एसेट) वह चीज़ है जिसकी कीमत हो और जो दुकान की अपनी हो: नकद, स्टॉक, औज़ार, और वह रकम जो ग्राहकों ने आपको देनी है। देनदारी (लायबिलिटी) वह है जो दुकान ने दूसरों को देना है, जैसे सप्लायर का बकाया, कर्ज़ और न चुकाए गए बिल।</string>
+    <string name="hudhud_kn_k105_def">संपत्ति (एसेट) वह चीज़ है जिसकी कीमत हो और जो दुकान की अपनी हो: नकद, स्टॉक, औज़ार, और वह रकम जो ग्राहकों को आपको देनी है। देनदारी (लायबिलिटी) वह है जो दुकान को दूसरों को देना है, जैसे सप्लायर का बकाया, कर्ज़ और न चुकाए गए बिल।</string>
     <string name="hudhud_kn_k105_ex">नकद 40,000, स्टॉक 300,000 और ग्राहकों के देने 60,000 मिलकर 400,000 दुकान का अपना माल हुआ; सप्लायर का बकाया 120,000 और बिल 10,000 मिलकर 130,000 देना है।</string>
     <string name="hudhud_kn_k105_exc">ग्राहक का बकाया उतना ही संपत्ति गिना जाए जितना वह सच में चुकाएगा।</string>
     <string name="hudhud_kn_k106_title">मालिक के लिए क्या बचता है</string>
-    <string name="hudhud_kn_k106_def">इक्विटी वह है जो दुकान के पास है घटा जो उसने देना है: दुकान का वह हिस्सा जो सच में मालिक का है। जब मुनाफा दुकान में ही रखा जाए तो यह बढ़ती है।</string>
+    <string name="hudhud_kn_k106_def">इक्विटी वह है जो दुकान के पास है घटा जो उसे देना है: दुकान का वह हिस्सा जो सच में मालिक का है। जब मुनाफा दुकान में ही रखा जाए तो यह बढ़ती है।</string>
     <string name="hudhud_kn_k106_ex">दुकान का माल 400,000 घटा देना 130,000, मालिक के लिए 270,000 बचते हैं।</string>
     <string name="hudhud_kn_k106_exc">स्टॉक लागत पर गिनते हैं: अगर कुछ माल न बिके या कुछ बकाये वसूल न हों तो असली रकम कम है।</string>
     <string name="hudhud_kn_k107_title">कैपिटल और ड्रॉइंग्स</string>
@@ -5466,7 +5466,7 @@
     <string name="hudhud_kn_k107_exc">यह ऐसी दुकान के लिए है जिसका एक ही मालिक हो; तनख़्वाह वाला कर्मचारी सामान्य खर्च होता है।</string>
     <string name="hudhud_kn_k108_title">जब बिके तब लिखना या जब पैसा आए तब</string>
     <string name="hudhud_kn_k108_def">कैश बेसिस पर बिक्री या खर्च उस दिन लिखते हैं जिस दिन पैसा हिलता है। एक्रुअल बेसिस पर उस दिन लिखते हैं जिस दिन वह होता है, चाहे पैसा बाद में आए।</string>
-    <string name="hudhud_kn_k108_ex">20,000 का माल 28 January को उधार बिका और 5 February को चुकाया गया: एक्रुअल बेसिस पर यह January की बिक्री है, कैश बेसिस पर February की।</string>
+    <string name="hudhud_kn_k108_ex">20,000 का माल 28 जनवरी को उधार बिका और 5 फ़रवरी को चुकाया गया: एक्रुअल बेसिस पर यह जनवरी की बिक्री है, कैश बेसिस पर फ़रवरी की।</string>
     <string name="hudhud_kn_k108_exc">यह ऐप उधार बिक्री को उसके बिकने के दिन के मुनाफे में गिनती है, और भुगतान को उस दिन दराज़ में जिस दिन वह आता है।</string>
     <string name="hudhud_kn_k109_title">डेप्रिसिएशन (घिसावट)</string>
     <string name="hudhud_kn_k109_def">डेप्रिसिएशन किसी देर तक चलने वाली चीज़ की लागत, जैसे फ्रीज़र या तराज़ू, को उन सालों में बाँट देता है जिनमें वह इस्तेमाल होगी। यह चीज़ की घिसावट का किताबी आँकड़ा है, हर साल दिए जाने वाले पैसे नहीं।</string>
@@ -5478,7 +5478,7 @@
     <string name="hudhud_kn_k110_exc">वह फ़र्क जो समय से समझ न आए, जैसे बैंक का चार्ज या कोई गलती, बैंक से पूछकर देखना चाहिए।</string>
     <string name="hudhud_kn_k111_title">इंद्राज के पीछे कागज़ रखें</string>
     <string name="hudhud_kn_k111_def">जिस इंद्राज के पीछे कागज़ हो वह ज़्यादा मज़बूत होता है: बिल, रसीद, बैंक की पर्ची। कागज़ात तारीख़ के हिसाब से एक साथ रखें, ताकि किसी रकम के बारे में कोई सवाल हो तो कागज़ से जवाब दिया जा सके।</string>
-    <string name="hudhud_kn_k111_ex">किताब में 12 March को सप्लायर को 45,000 चुकाना लिखा है; 12 March की 45,000 की बैंक पर्ची बाद के हर सवाल का फ़ैसला कर देती है।</string>
+    <string name="hudhud_kn_k111_ex">किताब में 12 मार्च को सप्लायर को 45,000 चुकाना लिखा है; 12 मार्च की 45,000 की बैंक पर्ची बाद के हर सवाल का फ़ैसला कर देती है।</string>
     <string name="hudhud_kn_k111_exc">कागज़ात कितनी मुद्दत रखने हैं, यह आपके इलाके के कानून पर है।</string>
     <string name="hudhud_kn_k112_title">बिक्री मुनाफा नहीं होती</string>
     <string name="hudhud_kn_k112_def">बिक्री (रेवेन्यू) बेचने से कमाया हुआ सारा पैसा है, जिसमें से अभी कोई खर्च नहीं कटा। मुनाफा वह है जो माल की लागत और दुकान के खर्चों के बाद बचता है।</string>
@@ -5486,7 +5486,7 @@
     <string name="hudhud_kn_k112_exc">उधार की बिक्री दराज़ में आने से पहले बिक्री में आ जाती है।</string>
     <string name="hudhud_kn_k113_title">मुनाफे की रिपोर्ट और बैलेंस शीट</string>
     <string name="hudhud_kn_k113_def">मुनाफे की रिपोर्ट (इनकम स्टेटमेंट) एक मुद्दत में बिक्री, खर्चे और मुनाफा दिखाती है। बैलेंस शीट एक दिन पर दिखाती है कि दुकान के पास क्या है, कितना देना है और मालिक के लिए क्या बचता है।</string>
-    <string name="hudhud_kn_k113_ex">January: बिक्री 500,000 घटा खर्चे 460,000 यानी मुनाफा 40,000। 31 January को: दुकान का माल 400,000, देना 130,000, मालिक के लिए 270,000।</string>
+    <string name="hudhud_kn_k113_ex">जनवरी: बिक्री 500,000 घटा खर्चे 460,000 यानी मुनाफा 40,000। 31 जनवरी को: दुकान का माल 400,000, देना 130,000, मालिक के लिए 270,000।</string>
     <string name="hudhud_kn_k113_exc">इस ऐप की रिपोर्टें मालिक की रहनुमाई के लिए हैं, ऑडिट किया हुआ हिसाब नहीं।</string>
     <string name="hudhud_kn_k207_title">ग्रॉस प्रॉफिट</string>
     <string name="hudhud_kn_k207_def">ग्रॉस प्रॉफिट बिक्री के पैसे घटा उन चीज़ों की अपनी लागत है। किराया, तनख़्वाह और दूसरे चलते खर्चे अभी नहीं कटे होते।</string>
@@ -5533,7 +5533,7 @@
     <string name="hudhud_kn_k218_ex">लाइनें 412.40, 388.40 और 446.80 का जोड़ 1,247.60 है, जो राउंड होकर 1,248 बनता है; पहले हर लाइन राउंड करें तो 412 + 388 + 447 = 1,247 आता है।</string>
     <string name="hudhud_kn_k218_exc">बैंक या कार्ड से भुगतान ठीक रकम पर लिया जाता है, राउंड नहीं होता।</string>
     <string name="hudhud_kn_k304_title">वर्किंग कैपिटल</string>
-    <string name="hudhud_kn_k304_def">वर्किंग कैपिटल नकद, स्टॉक और लेने वाले पैसे हैं, घटा वह जो दुकान ने जल्द देना है। यह वह पैसा है जिससे दुकान रोज़ चलती है।</string>
+    <string name="hudhud_kn_k304_def">वर्किंग कैपिटल नकद, स्टॉक और लेने वाले पैसे हैं, घटा वह जो दुकान को जल्द देना है। यह वह पैसा है जिससे दुकान रोज़ चलती है।</string>
     <string name="hudhud_kn_k304_ex">नकद 50,000 + स्टॉक 300,000 + लेना 100,000 = 450,000; साल के अंदर देने वाले बिल 250,000: वर्किंग कैपिटल 200,000।</string>
     <string name="hudhud_kn_k304_exc">इसका बड़ा हिस्सा ऐसा स्टॉक हो सकता है जो धीरे बिकता है, इसलिए पॉज़िटिव रकम हाथ में नकद नहीं होती।</string>
     <string name="hudhud_kn_k305_title">फ़ौरी पैसा</string>
@@ -5545,7 +5545,7 @@
     <string name="hudhud_kn_k306_ex">एक महीने में 520,000 आए और 480,000 गए (स्टॉक, बिल, ड्रॉइंग्स): कैश फ्लो +40,000 है।</string>
     <string name="hudhud_kn_k306_exc">मुनाफा और कैश फ्लो अलग होते हैं: खरीदा हुआ स्टॉक और ड्रॉइंग्स पैसे ले जाती हैं, और उधार बिक्री अभी नकद नहीं।</string>
     <string name="hudhud_kn_k307_title">आने और जाने वाले पैसों का प्लान</string>
-    <string name="hudhud_kn_k307_def">कैश फ्लो प्लान में वे पैसे लिखते हैं जो आपको मिलने की उम्मीद है और वे अदायगियाँ जो आपने करनी हैं, उनकी तारीख़ों के साथ। अगर उसे ताज़ा रखा जाए तो वह कमी को होने से पहले दिखा देता है।</string>
+    <string name="hudhud_kn_k307_def">कैश फ्लो प्लान में वे पैसे लिखते हैं जो आपको मिलने की उम्मीद है और वे अदायगियाँ जो आपको करनी हैं, उनकी तारीख़ों के साथ। अगर उसे ताज़ा रखा जाए तो वह कमी को होने से पहले दिखा देता है।</string>
     <string name="hudhud_kn_k307_ex">शुरू 80,000 + अपेक्षित वसूली 150,000 - किराया 25,000, सप्लायर 120,000, तनख़्वाहें 32,000 = आख़िर में 53,000।</string>
     <string name="hudhud_kn_k307_exc">वसूली अंदाज़ा होती है: उन बकायों पर प्लान बनाएँ जिनका आपको यक़ीन हो।</string>
     <string name="hudhud_kn_k308_title">ग्राहक कितने दिन में चुकाते हैं</string>
@@ -5558,19 +5558,19 @@
     <string name="hudhud_kn_k309_exc">तय वक़्त के बाद भुगतान करने से भरोसा और सप्लायर का क्रेडिट ख़राब हो सकता है।</string>
     <string name="hudhud_kn_k310_title">सप्लायर की शर्तें: नेट 30</string>
     <string name="hudhud_kn_k310_def">नेट 30 का मतलब है कि पूरा बिल इनवॉइस की तारीख़ से 30 दिन बाद देना है। दूसरी शर्तें महीने के आख़िर से या माल पहुँचने के दिन से गिनती हैं।</string>
-    <string name="hudhud_kn_k310_ex">1 March को लिखा 90,000 का बिल नेट 30 पर 31 March को देना है।</string>
+    <string name="hudhud_kn_k310_ex">1 मार्च को लिखा 90,000 का बिल नेट 30 पर 31 मार्च को देना है।</string>
     <string name="hudhud_kn_k310_exc">हमेशा पढ़ लें कि गिनती किस दिन से शुरू होती है।</string>
     <string name="hudhud_kn_k311_title">सीज़न के लिए कैश का प्लान</string>
     <string name="hudhud_kn_k311_def">बहुत सी दुकानें सीज़न से पहले स्टॉक खरीदती हैं और पैसे उसके बाद मिलते हैं। इस ख़ाली मुद्दत के लिए नकद का हिसाब लगाएँ: खरीदा हुआ स्टॉक, चलते खर्चे, और पैसा कब वापस आएगा।</string>
-    <string name="hudhud_kn_k311_ex">October में 400,000 का सीज़न स्टॉक खरीदा, छह महीने के चलते खर्चे 60,000 महीना, पैसा ज़्यादातर April से वापस: 760,000 चाहिए; हाथ में 150,000 हों तो 610,000 अभी ढूँढने हैं।</string>
-    <string name="hudhud_kn_k311_exc">कुछ बकाये April से पहले भी आ जाते हैं: उन पर प्लान बनाएँ जिनका यक़ीन हो।</string>
+    <string name="hudhud_kn_k311_ex">अक्टूबर में 400,000 का सीज़न स्टॉक खरीदा, छह महीने के चलते खर्चे 60,000 महीना, पैसा ज़्यादातर अप्रैल से वापस: 760,000 चाहिए; हाथ में 150,000 हों तो 610,000 अभी ढूँढने हैं।</string>
+    <string name="hudhud_kn_k311_exc">कुछ बकाये अप्रैल से पहले भी आ जाते हैं: उन पर प्लान बनाएँ जिनका यक़ीन हो।</string>
     <string name="hudhud_kn_k312_title">जाने-पहचाने बिलों के लिए पैसे अलग रखें</string>
     <string name="hudhud_kn_k312_def">जिन बिलों का पता है कि आने वाले हैं, जैसे लाइसेंस का नवीनीकरण या सालाना फ़ीस, उनके लिए हर महीने एक तय रकम अलग रख दें। उसे रोज़ की खरीद के पैसों से जुदा रखें।</string>
     <string name="hudhud_kn_k312_ex">सालाना लाइसेंस 60,000 का है: हर महीने 5,000 अलग रखें, तो 60,000 तैयार होंगे।</string>
     <string name="hudhud_kn_k312_exc">अलग रखा हुआ पैसा बचा हुआ मुनाफा नहीं: उसे स्टॉक पर खर्च न करें।</string>
     <string name="hudhud_kn_k313_title">देर तक चलने वाली और ख़त्म होने वाली चीज़ें</string>
     <string name="hudhud_kn_k313_def">जो पैसा किसी देर तक चलने वाली चीज़ पर लगे, जैसे फ्रीज़र या रैक, वह कैपिटल खर्च है: वह दुकान के पास रहती है और उसकी लागत उसके सालों में बाँट दी जाती है। जो पैसा ख़त्म होने वाली चीज़ों पर लगे, जैसे बिजली या पैकिंग, वह महीने का चलता खर्च है।</string>
-    <string name="hudhud_kn_k313_ex">90,000 का फ्रीज़र कैपिटल खर्च है; 8,000 की बिजली चलता खर्च है: January के खर्चों में 8,000 आते हैं, 90,000 नहीं।</string>
+    <string name="hudhud_kn_k313_ex">90,000 का फ्रीज़र कैपिटल खर्च है; 8,000 की बिजली चलता खर्च है: जनवरी के खर्चों में 8,000 आते हैं, 90,000 नहीं।</string>
     <string name="hudhud_kn_k313_exc">छोटा औज़ार जो सिर्फ़ कुछ महीने चले, आम तौर पर बस चलता खर्च है।</string>
     <string name="hudhud_kn_k405_title">स्टॉक टर्नओवर</string>
     <string name="hudhud_kn_k405_def">स्टॉक टर्नओवर यह है कि दुकान साल में कितनी बार अपना स्टॉक बेचती और दोबारा भरती है: बिके माल की लागत / औसत स्टॉक। ज़्यादा नंबर का मतलब है कि स्टॉक में फँसा पैसा जल्दी वापस आता है।</string>
@@ -5614,7 +5614,7 @@
     <string name="hudhud_kn_k507_exc">अगर माल न दिया जा सके तो एडवांस उसे वापस करना होगा।</string>
     <string name="hudhud_kn_k508_title">हिस्से में भुगतान</string>
     <string name="hudhud_kn_k508_def">ग्राहक जितना देना है उसका सिर्फ़ हिस्सा चुका सकता है: बाक़ी बकाया रहता है, और किताब में लिखा होना चाहिए कि कितना दिया और कितना बाक़ी है। यह ऐप भुगतान को सबसे पुराने बकाये में गिनती है।</string>
-    <string name="hudhud_kn_k508_ex">उसने 30,000 देने हैं और 10,000 चुकाए: 20,000 बाक़ी हैं।</string>
+    <string name="hudhud_kn_k508_ex">उसे 30,000 देने हैं और 10,000 चुकाए: 20,000 बाक़ी हैं।</string>
     <string name="hudhud_kn_k508_exc">अगर वह कहता है कि भुगतान किसी ख़ास बिल का है तो उसके साथ यह लिख दें।</string>
     <string name="hudhud_kn_k509_title">उधार की शर्तें लिखकर</string>
     <string name="hudhud_kn_k509_def">पहली उधार बिक्री से पहले शर्तें तय करें और लिख लें: हद, कितने दिन, और वह कैसे चुकाएगा। नए ग्राहक के लिए कुछ हवाले (रेफ़रेंस) माँगें और उनसे बात करें।</string>
@@ -5622,7 +5622,7 @@
     <string name="hudhud_kn_k509_exc">जाने-पहचाने पुराने ग्राहक के लिए छोटा सा लिखा हुआ नोट काफ़ी हो सकता है।</string>
     <string name="hudhud_kn_k510_title">अगली तारीख़ का चेक</string>
     <string name="hudhud_kn_k510_def">अगली तारीख़ (पोस्ट-डेटेड) का चेक उस दिन से बाद की तारीख़ का होता है जिस दिन आपको मिलता है। नेगोशिएबल इंस्ट्रूमेंट्स एक्ट चेक को सिर्फ़ इस वजह से नाजायज़ नहीं कहता कि उस पर अगली तारीख़ है।</string>
-    <string name="hudhud_kn_k510_ex">15 February की तारीख़ का 50,000 का चेक 1 February को मिलता है: उसे उसकी तारीख़ के साथ इंतज़ार में लिखें, और पैसे तब मिले हुए गिनें जब वह क्लियर हो जाए।</string>
+    <string name="hudhud_kn_k510_ex">15 फ़रवरी की तारीख़ का 50,000 का चेक 1 फ़रवरी को मिलता है: उसे उसकी तारीख़ के साथ इंतज़ार में लिखें, और पैसे तब मिले हुए गिनें जब वह क्लियर हो जाए।</string>
     <string name="hudhud_kn_k510_exc">चेक को पेश करने से पहले बहुत देर रखने से मसला हो सकता है: वक़्त पर पेश करें।</string>
     <string name="hudhud_kn_k511_title">बाउंस हुआ चेक</string>
     <string name="hudhud_kn_k511_def">चेक डिसऑनर यानी बाउंस तब होता है जब बैंक उसका भुगतान नहीं करता। बैंक को साफ़ वजह बतानी होती है, और पैसे फिर भी आपके बनते हैं।</string>
@@ -5645,10 +5645,10 @@
     <string name="hudhud_kn_k608_ex">50,000 के इनवॉइस में से 20,000 का माल वापस आया: 20,000 (और उसके टैक्स) का क्रेडिट नोट इनवॉइस ठीक कर देता है।</string>
     <string name="hudhud_kn_k609_title">टैक्स का रिकॉर्ड रखना</string>
     <string name="hudhud_kn_k609_def">सेल्स टैक्स में रजिस्टर्ड शख़्स को अपनी बिक्री और खरीद के रिकॉर्ड, इनवॉइस, बैंक स्टेटमेंट, स्टॉक के रिकॉर्ड और कैश बुक अपने कारोबार की जगह पर अंग्रेज़ी या उर्दू में रखनी होती हैं। इन्हें टैक्स मुद्दत के बाद छह साल रखा जाता है।</string>
-    <string name="hudhud_kn_k609_ex">31 March 2026 को ख़त्म होने वाली टैक्स मुद्दत के इनवॉइस 31 March 2032 तक रखे जाते हैं, या अगर कोई मुक़दमा अभी खुला हो तो उससे ज़्यादा।</string>
+    <string name="hudhud_kn_k609_ex">31 मार्च 2026 को ख़त्म होने वाली टैक्स मुद्दत के इनवॉइस 31 मार्च 2032 तक रखे जाते हैं, या अगर कोई मुक़दमा अभी खुला हो तो उससे ज़्यादा।</string>
     <string name="hudhud_kn_k610_title">मासिक सेल्स टैक्स रिटर्न</string>
     <string name="hudhud_kn_k610_def">सेल्स टैक्स में रजिस्टर्ड शख़्स हर टैक्स मुद्दत का रिटर्न जमा करवाता है, आम तौर पर एक महीना। यह अगले महीने की 15 तारीख़ तक देना होता है, जब तक बोर्ड कोई और दिन न रखे।</string>
-    <string name="hudhud_kn_k610_ex">May की टैक्स मुद्दत का रिटर्न 15 June तक देना है, जब तक एफ़बीआर कोई और तारीख़ न बताए।</string>
+    <string name="hudhud_kn_k610_ex">मई की टैक्स मुद्दत का रिटर्न 15 जून तक देना है, जब तक एफ़बीआर कोई और तारीख़ न बताए।</string>
     <string name="hudhud_kn_k611_title">टियर वन रिटेलर</string>
     <string name="hudhud_kn_k611_def">एफ़बीआर कुछ बड़े रिटेलरों को टियर वन कहता है, जैसे किसी चेन की दुकानें, मॉल या प्लाज़ा की दुकानें, ज़्यादा बिजली बिल वाली दुकानें, होलसेलर-कम-रिटेलर और बड़ी दुकानें। उन्हें अपना टिल (पीओएस) एफ़बीआर से जोड़ना होता है ताकि हर इनवॉइस पर एफ़बीआर इनवॉइस नंबर हो।</string>
     <string name="hudhud_kn_k611_ex">होलसेलर-कम-रिटेलर के काउंटर के 8,500 के बिल पर एफ़बीआर इनवॉइस नंबर होता है।</string>
@@ -5659,12 +5659,12 @@
     <string name="hudhud_kn_k613_def">सिर्फ़ सेल्स टैक्स में रजिस्टर्ड कारोबार ही सेल्स टैक्स लगा सकता है। जिस कारोबार के पास रजिस्ट्रेशन नंबर नहीं, उसके बिल पर सेल्स टैक्स नहीं होना चाहिए, और ग्राहक ऐसा बिल माँग सकता है जिस पर रजिस्ट्रेशन नंबर हो।</string>
     <string name="hudhud_kn_k613_ex">ग़ैर-रजिस्टर्ड दुकान के 3,500 के बिल पर सिर्फ़ कीमत होती है; रजिस्टर्ड दुकान के बिल पर उसका एसटीआरएन होता है।</string>
     <string name="hudhud_kn_k804_title">इनवॉइस और रसीद</string>
-    <string name="hudhud_kn_k804_def">इनवॉइस भुगतान माँगता है: वह बताता है कि ग्राहक ने क्या देना है। रसीद इस बात का सबूत है कि उसने चुका दिया, और किस चीज़ के लिए।</string>
+    <string name="hudhud_kn_k804_def">इनवॉइस भुगतान माँगता है: वह बताता है कि ग्राहक को क्या देना है। रसीद इस बात का सबूत है कि उसने चुका दिया, और किस चीज़ के लिए।</string>
     <string name="hudhud_kn_k804_ex">15,000 का माल उधार दिया: अभी 15,000 का इनवॉइस; अगले हफ़्ते जब वह 15,000 चुकाए तो 15,000 की रसीद।</string>
     <string name="hudhud_kn_k804_exc">जो बिक्री उसी वक़्त नकद चुक जाए, उसमें एक ही बिल दोनों का काम कर देता है।</string>
     <string name="hudhud_kn_k805_title">कोटेशन</string>
     <string name="hudhud_kn_k805_def">कोट लिखी हुई कीमत की पेशकश है जिसमें लिखा हो कि क्या शामिल है, शर्तें क्या हैं और वह किस दिन ख़त्म होती है। अगर ग्राहक मंज़ूर कर ले तो वह समझौता बन जाती है।</string>
-    <string name="hudhud_kn_k805_ex">कोट: 3,200 के हिसाब से 50 बोरियाँ = 160,000 और डिलीवरी 4,000, 20 तारीख़ तक वैध। मंज़ूर होने पर उसने इस कीमत पर 164,000 देने हैं।</string>
+    <string name="hudhud_kn_k805_ex">कोट: 3,200 के हिसाब से 50 बोरियाँ = 160,000 और डिलीवरी 4,000, 20 तारीख़ तक वैध। मंज़ूर होने पर उसे इस कीमत पर 164,000 देने हैं।</string>
     <string name="hudhud_kn_k805_exc">ख़त्म होने के दिन के बाद कीमत बदल सकती है।</string>
     <string name="hudhud_kn_k806_title">माल आए तो जाँच लें</string>
     <string name="hudhud_kn_k806_def">जब डिलीवरी आए तो उसे ऑर्डर और सप्लायर के बिल से गिनें और मिलाएँ, और माल क़बूल करने या पैसे देने से पहले कमी या ख़राबी लिख लें। फ़र्क सप्लायर को फ़ौरन बताएँ।</string>
@@ -5673,7 +5673,7 @@
     <string name="hudhud_kn_k807_title">ख़राब माल और मन बदल जाना</string>
     <string name="hudhud_kn_k807_def">माल ख़राब हो तो अच्छी दुकान उसे ठीक करती है, बदलती है या पैसे वापस करती है। अगर ग्राहक ने सिर्फ़ मन बदला है तो पैसे वापस देना तभी लाज़िम है जब दुकान की अपनी पॉलिसी में हो, इसलिए अपनी पॉलिसी साफ़ रखें और उस पर चलें।</string>
     <string name="hudhud_kn_k807_ex">4,000 का पंप लीक करता है: बदल दें या 4,000 वापस करें। 4,000 की न खुली चीज़ सिर्फ़ मन बदलने पर वापस आए तो अपनी पॉलिसी के मुताबिक़ चलें।</string>
-    <string name="hudhud_kn_k807_exc">यह दूसरे मुल्क की आम रहनुमाई है; आपका मामला स्थानीय क़ानून और सप्लायर की शर्तें तय करती हैं।</string>
+    <string name="hudhud_kn_k807_exc">यह आम रहनुमाई है; आपका मामला स्थानीय क़ानून और सप्लायर की शर्तें तय करती हैं।</string>
     <string name="hudhud_kn_k808_title">लॉयल्टी पॉइंट्स वादा किया हुआ डिस्काउंट हैं</string>
     <string name="hudhud_kn_k808_def">पॉइंट्स एक ऐसा डिस्काउंट हैं जिसका वादा आज होता है और जो बाद में दिया जाता है, इसलिए जब वे इस्तेमाल हों तो आपके मार्जिन से निकलते हैं। ऐसा इनाम चुनें जो उन बिक्री के मुनाफे से अदा हो सके।</string>
     <string name="hudhud_kn_k808_ex">हर 100 ख़र्च पर 2 पॉइंट्स, हर पॉइंट की कीमत 1 रुपया: 20,000 ख़र्च करने वाले को 400 पॉइंट्स मिलते हैं। 15 प्रतिशत मार्जिन वाले माल पर (3,000 मुनाफा) इनाम इस मुनाफे का लगभग 13 प्रतिशत खा जाता है।</string>
