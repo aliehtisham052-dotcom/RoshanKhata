@@ -31,7 +31,9 @@ import com.innovation313.roshankhata.data.NotebookStore
 import com.innovation313.roshankhata.data.ViewerMode
 import com.innovation313.roshankhata.data.get
 import com.innovation313.roshankhata.ui.AccessUi
+import com.innovation313.roshankhata.ui.FormGuard
 import com.innovation313.roshankhata.ui.Format
+import com.innovation313.roshankhata.ui.ReadFailedRow
 import com.innovation313.roshankhata.ui.ScreenInsets
 import com.innovation313.roshankhata.ui.TextFit
 import kotlinx.coroutines.Dispatchers
@@ -73,6 +75,8 @@ class NotebookActivity : BaseActivity() {
 
     /** The shop's own words, each with whether it may be used now, and the open book they were checked against (read on IO). */
     private var words: AliasView = AliasView.NONE
+    /** The words could not be read: said so with Try again, never "none yet". */
+    private var wordsFailed = false
     /** The question open about one word, or Clear all's. */
     private var aliasDialog: AlertDialog? = null
     private var aliasBusy = false
@@ -166,7 +170,8 @@ class NotebookActivity : BaseActivity() {
             val kept = readWords(app)
             if (isFinishing || isDestroyed) return@launch
             notes = read
-            words = kept
+            words = kept ?: AliasView.NONE
+            wordsFailed = kept == null
             loaded = true
             render()
             renderWords()
@@ -277,6 +282,12 @@ class NotebookActivity : BaseActivity() {
         editorText = box
         editorKinds = kinds
         dialog.show()
+        // A tap beside the note used to drop it (22 Dec 2026). Held against the note as it is kept, not as the box opened:
+        // a screen turned mid-note opens the box with the typed words in it.
+        val was = notes.firstOrNull { it.id == id }
+        FormGuard.guard(this, dialog, typed = {
+            box.text.toString() != was?.text.orEmpty() || (chosenKind() != (was?.kind ?: NoteKind.WORD))
+        })
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { save(dialog, id, box, error) }
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener { askDelete(id) }
     }
@@ -372,9 +383,9 @@ class NotebookActivity : BaseActivity() {
 
     /**
      * The open shop's words and the book's names (customers, products by every name, active staff), read on IO the way the
-     * assistant's sheet reads them, so a word's state here is the state it is used by. Nothing on a failed read.
+     * assistant's sheet reads them, so a word's state here is the state it is used by. Null on a failed read.
      */
-    private suspend fun readWords(app: android.content.Context): AliasView = withContext(Dispatchers.IO) {
+    private suspend fun readWords(app: android.content.Context): AliasView? = withContext(Dispatchers.IO) {
         runCatching {
             val dao = KhataDatabase.get(app).khataDao()
             val names = dao.partiesWithBalanceOnce().map { Hudhud.Name(it.id, it.name, it.phone) }
@@ -384,14 +395,16 @@ class NotebookActivity : BaseActivity() {
             val staff = dao.staffCardsOnce().filter { it.isActive }.map { Hudhud.Name(it.id, it.name) }
             val now = System.currentTimeMillis()
             AliasView(AliasPrefs.store(app).all().map { it to AliasBook.stateOf(it, now, names, goods) }, names, goods, staff)
-        }.getOrDefault(AliasView.NONE)
+        }.getOrNull()
     }
 
     private fun renderWords() {
         val list = findViewById<LinearLayout>(R.id.aliasList)
         list.removeAllViews()
         val rows = words.rows
-        findViewById<TextView>(R.id.tvAliasEmpty).visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.tvAliasEmpty).visibility = if (rows.isEmpty() && !wordsFailed) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.tvAliasCount).visibility = if (wordsFailed) View.GONE else View.VISIBLE
+        if (wordsFailed) ReadFailedRow.add(list) { reload() }
         findViewById<View>(R.id.btnAliasClear).visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
         // Digits 0-9 in every language (the app's rule): Int.toString, never a localised format.
         findViewById<TextView>(R.id.tvAliasCount).text =

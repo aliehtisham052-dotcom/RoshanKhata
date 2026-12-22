@@ -242,6 +242,8 @@ object ShopSheet {
 
         TextFit.relax(view)
         sheet.setContentView(view)
+        // Closed with its screen: a phone turned with the sheet open left its window behind.
+        DialogLife.bind(activity, sheet)
         sheet.behavior.skipCollapsed = true
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         sheet.show()

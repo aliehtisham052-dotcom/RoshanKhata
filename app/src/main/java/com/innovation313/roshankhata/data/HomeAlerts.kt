@@ -2,6 +2,7 @@ package com.innovation313.roshankhata.data
 
 import android.content.Context
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.ui.Format
 import kotlinx.coroutines.flow.first
 
 /**
@@ -20,7 +21,9 @@ object HomeAlerts {
     enum class Kind { CHEQUE, PLAN, BILL, EXPIRING, STOCK, DRAWER, BACKUP, BACKUP_FAILED, BACKUP_OTHER_PHONE, CASHFLOW, UPDATED, SYNC, LATE }
 
     /** One row of the bell: what kind, a title, a quieter line under it, and an optional short tag ("Today", "Late", "Failed"). */
-    data class Alert(val kind: Kind, val title: String, val sub: String, val tag: String? = null)
+    data class Alert(val kind: Kind, val title: String, val sub: String, val tag: String? = null,
+        /** Where the row opens when that is not its kind's own screen (a shop, the daily copies). */
+        val door: Class<*>? = null)
 
     private const val DAY = 24L * 60 * 60 * 1000
 
@@ -48,6 +51,7 @@ object HomeAlerts {
         out += ledger.filter { it.kind != Kind.CASHFLOW }
         if (Snapshots.unhealthySince(context) > 0L) out += Alert(Kind.BACKUP_FAILED, context.getString(R.string.na_copy_unhealthy),
             context.getString(R.string.na_copy_unhealthy_sub), context.getString(R.string.na_tag_failed))
+        out += backupMarks(context)
         val parties = dao.partiesWithBalanceOnce()
         // Customers paying later than their habit, as a bell row like the computer's (8 Nov 2026, m44, the owner):
         // Home's own line and Follow-up use the same rule (FollowUpRank.lateByHabit); a named day ahead is not late.
@@ -86,6 +90,29 @@ object HomeAlerts {
         if (AlertNotes.updatePending(context)) out += Alert(Kind.UPDATED,
             context.getString(R.string.na_updated, com.innovation313.roshankhata.BuildConfig.VERSION_NAME),
             context.getString(R.string.na_updated_sub))
+        return out
+    }
+
+    /**
+     * What the backups found out about themselves (22 Dec 2026, BackupMarks): a backup that was written but did not read
+     * back, the daily copies stopped with their reason, and a shop that is not open whose book is damaged. Each clears
+     * itself with the next good one. A kind of its own is not needed: all three are the backup's red row.
+     */
+    private fun backupMarks(context: Context): List<Alert> {
+        val out = ArrayList<Alert>()
+        val failed = context.getString(R.string.na_tag_failed)
+        if (BackupMarks.unreadableSince(context) != null) out += Alert(Kind.BACKUP_FAILED,
+            context.getString(R.string.backup_unreadable_title), context.getString(R.string.backup_unreadable_body), failed)
+        BackupMarks.copyFailedSince(context)?.let { (since, reason) ->
+            out += Alert(Kind.BACKUP_FAILED,
+                context.getString(R.string.copy_failed_title, Format.dateOnly(since)),
+                context.getString(if (reason == "copy_failed_space") R.string.copy_failed_space else R.string.copy_failed_other),
+                failed, com.innovation313.roshankhata.SnapshotsActivity::class.java)
+        }
+        BackupMarks.damagedShop(context)?.let { shop ->
+            out += Alert(Kind.BACKUP_FAILED, context.getString(R.string.shop_damaged_title, shop), "",
+                door = com.innovation313.roshankhata.BusinessSwitchActivity::class.java)
+        }
         return out
     }
 }

@@ -119,7 +119,11 @@ class ImportContactsActivity : BaseActivity() {
         etSearch = findViewById(R.id.etSearch)
         permissionCard = findViewById(R.id.permissionCard)
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
-        findViewById<View>(R.id.btnByHand).setOnClickListener { finish() }
+        // "Add manually" opens the form it names: Khata shows it when this page closes with that answer.
+        findViewById<View>(R.id.btnByHand).setOnClickListener {
+            setResult(RESULT_ADD_BY_HAND)
+            finish()
+        }
         findViewById<View>(R.id.btnAllow).setOnClickListener {
             if (refusedForGood) {
                 runCatching {
@@ -147,8 +151,37 @@ class ImportContactsActivity : BaseActivity() {
         btnImport.setOnClickListener { importSelected() }
         btnSelectAll.setOnClickListener { toggleSelectAll() }
 
+        com.innovation313.roshankhata.ui.SearchRoom.searchKey(etSearch)
+
+        // Ticked contacts survive a turned phone (22 Dec 2026), and the phone's own picker is not opened a second time.
+        savedInstanceState?.getStringArrayList(KEY_PICKED)?.let { selected.addAll(it) }
         updateSelectedCount()
-        ensurePermission()
+        val names = savedInstanceState?.getStringArrayList(KEY_NAMES)
+        val phones = savedInstanceState?.getStringArrayList(KEY_PHONES)
+        when {
+            names != null && phones != null -> showPicked(tickAll = false) { existing, binned ->
+                Contacts.fromRows(names.zip(phones), existing, binned)
+            }
+            savedInstanceState?.getBoolean(KEY_PICKING) == true -> picking = true
+            else -> ensurePermission()
+        }
+    }
+
+    /** The system picker is on top of this screen; its answer comes to [pickContacts], also after a rotation. */
+    private var picking = false
+
+    /** The system picker's own contacts are on the page: they are kept across a rotation, as its grant is read only once. */
+    private var fromPicker = false
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (selected.isNotEmpty()) outState.putStringArrayList(KEY_PICKED, ArrayList(selected))
+        outState.putBoolean(KEY_PICKING, picking)
+        if (fromPicker && allContacts.isNotEmpty()) {
+            // At most the picker's hundred.
+            outState.putStringArrayList(KEY_NAMES, ArrayList(allContacts.map { it.name }))
+            outState.putStringArrayList(KEY_PHONES, ArrayList(allContacts.map { it.phone }))
+        }
     }
 
     // ---------- Android 17+: the system Contact Picker (5 Oct 2026) ----------
@@ -167,28 +200,52 @@ class ImportContactsActivity : BaseActivity() {
     private val pickContacts = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        picking = false
         val session = result.data?.data
         if (result.resultCode != RESULT_OK || session == null) {
             finish()
             return@registerForActivityResult
         }
+        showPicked(tickAll = true) { existing, binned ->
+            Contacts.fromPicker(this@ImportContactsActivity, session, existing, binned)
+        }
+    }
+
+    private fun showPicked(tickAll: Boolean, read: (existing: List<String>, binned: List<String>) -> List<PhoneContact>) {
+        fromPicker = true
         showStatus(getString(R.string.loading_contacts))
         lifecycleScope.launch {
-            val existing = dao.existingPhones()
-            val binned = dao.binnedPhones()
-            val picked = withContext(Dispatchers.IO) {
-                try {
-                    Contacts.fromPicker(this@ImportContactsActivity, session, existing, binned)
-                } catch (e: Exception) {
-                    emptyList()
-                }
-            }
+            val picked = readContacts(read) ?: return@launch
             allContacts = picked
             // What the owner just chose is what he wants: ticked already.
-            picked.filter { !it.alreadyAdded && !it.inRecycleBin }.forEach { selected.add(it.phone) }
-            updateSelectedCount()
+            if (tickAll) picked.filter { !it.alreadyAdded && !it.inRecycleBin }.forEach { selected.add(it.phone) }
+            keepOnlyImportable()
             if (picked.isEmpty()) showStatus(getString(R.string.no_contacts_found)) else { hideStatus(); applyFilter() }
         }
+    }
+
+    /**
+     * The contacts read off the main thread with what the book already holds; null when they could not be read, which
+     * is said on the page (it used to close the app, or read as "no contacts").
+     */
+    private suspend fun readContacts(read: (existing: List<String>, binned: List<String>) -> List<PhoneContact>): List<PhoneContact>? =
+        try {
+            val existing = dao.existingPhones()
+            val binned = dao.binnedPhones()
+            // Reading the whole contact list can be slow on a phone with
+            // thousands of entries — keep it off the main thread.
+            withContext(Dispatchers.IO) { read(existing, binned) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            showStatus(getString(R.string.contacts_read_failed))
+            null
+        }
+
+    /** Ticks kept from before a rotation, less anyone who can no longer be brought in: the count is what will be added. */
+    private fun keepOnlyImportable() {
+        selected.retainAll(allContacts.filter { !it.alreadyAdded && !it.inRecycleBin }.mapTo(HashSet()) { it.phone })
+        updateSelectedCount()
     }
 
     private fun openSystemPicker() {
@@ -202,6 +259,7 @@ class ImportContactsActivity : BaseActivity() {
             )
         try {
             pickContacts.launch(intent)
+            picking = true
         } catch (e: android.content.ActivityNotFoundException) {
             showStatus(getString(R.string.contacts_picker_missing))
         }
@@ -229,16 +287,12 @@ class ImportContactsActivity : BaseActivity() {
         showStatus(getString(R.string.loading_contacts))
 
         lifecycleScope.launch {
-            val existing = dao.existingPhones()
-            val binned = dao.binnedPhones()
-
-            // Reading the whole contact list can be slow on a phone with
-            // thousands of entries — keep it off the main thread.
-            val loaded = withContext(Dispatchers.IO) {
+            val loaded = readContacts { existing, binned ->
                 Contacts.load(this@ImportContactsActivity, existing, binned)
-            }
+            } ?: return@launch
 
             allContacts = loaded
+            keepOnlyImportable()
 
             if (loaded.isEmpty()) {
                 showStatus(getString(R.string.no_contacts_found))
@@ -335,7 +389,7 @@ class ImportContactsActivity : BaseActivity() {
         // stood there before anyone was. "Add 1,217 to khata" - not "customers": whether they are customers or
         // suppliers is asked next.
         findViewById<View>(R.id.importBar).visibility = if (selected.isEmpty()) View.GONE else View.VISIBLE
-        btnImport.isEnabled = selected.isNotEmpty()
+        btnImport.isEnabled = selected.isNotEmpty() && !importing
         btnImport.text = Digits.quantity(resources, R.plurals.contacts_add_n, selected.size, selected.size)
     }
 
@@ -373,11 +427,29 @@ class ImportContactsActivity : BaseActivity() {
         ) { which -> saveAll(toImport, isCustomer = which == 0) }
     }
 
+    /** The chosen contacts are being written: a second tap must not write them again. */
+    private var importing = false
+
     private fun saveAll(toImport: List<PhoneContact>, isCustomer: Boolean) {
+        if (importing) return
+        importing = true
+        btnImport.isEnabled = false
         // AppScope, not lifecycleScope - a quick Back press right after the choice must not be able to cancel this
         // import partway through, the same as everywhere else creation writes happen in this app.
         AppScope.launch {
-            dao.insertParties(toImport.map { c -> Party(name = c.name, phone = c.phone, isCustomer = isCustomer) })
+            try {
+                dao.insertParties(toImport.map { c -> Party(name = c.name, phone = c.phone, isCustomer = isCustomer) })
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Not saved: said, and the ticks stay so it can be tried again.
+                withContext(Dispatchers.Main) {
+                    importing = false
+                    if (!isFinishing && !isDestroyed) updateSelectedCount()
+                    com.innovation313.roshankhata.data.AppFailures.report(e)
+                }
+                return@launch
+            }
             withContext(Dispatchers.Main) {
                 if (!isFinishing && !isDestroyed) {
                     Toast.makeText(
@@ -391,9 +463,16 @@ class ImportContactsActivity : BaseActivity() {
         }
     }
 
-    private companion object {
+    companion object {
+        /** The answer "Add manually" gives the Khata screen, which then opens its own form. */
+        const val RESULT_ADD_BY_HAND = android.app.Activity.RESULT_FIRST_USER + 1
+
         /** More than this many at once is confirmed first. */
-        const val BIG_BATCH = 50
+        private const val BIG_BATCH = 50
+        private const val KEY_PICKED = "contacts_picked"
+        private const val KEY_PICKING = "contacts_picking"
+        private const val KEY_NAMES = "contacts_names"
+        private const val KEY_PHONES = "contacts_phones"
     }
 
     private fun showStatus(text: String) {

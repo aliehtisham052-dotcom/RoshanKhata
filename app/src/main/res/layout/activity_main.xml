@@ -134,8 +134,8 @@
             <!-- The bell (6 Oct): today's alerts, counted on the phone. -->
             <FrameLayout
                 android:id="@+id/btnAlerts"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/na_title">
 
@@ -150,8 +150,9 @@
                 <TextView
                     android:id="@+id/tvAlertBadge"
                     android:layout_width="wrap_content"
-                    android:layout_height="18dp"
+                    android:layout_height="wrap_content"
                     android:layout_gravity="top|end"
+                    android:minHeight="18dp"
                     android:background="@drawable/bg_badge_red"
                     android:gravity="center"
                     android:minWidth="18dp"
@@ -166,8 +167,8 @@
             <!-- The ⋮ menu (7 Oct): every setting and door the old More sheet held. -->
             <ImageButton
                 android:id="@+id/btnMore"
-                android:layout_width="40dp"
-                android:layout_height="44dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/more_title"
                 android:src="@drawable/ic_feature_settings"
@@ -215,7 +216,7 @@
                     android:text="@string/net_balance"
                     android:textAllCaps="true"
                     android:textColor="@color/gold_on_dark"
-                    android:textSize="9sp"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
@@ -229,7 +230,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:maxLines="1"
-                        android:text="Rs 0"
+                        tools:text="Rs 0"
                         android:textColor="@color/white"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -353,6 +354,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?android:attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
                     android:paddingStart="14dp"
                     android:paddingTop="10dp"
                     android:paddingEnd="14dp"
@@ -379,6 +382,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?android:attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
                     android:paddingStart="14dp"
                     android:paddingTop="10dp"
                     android:paddingEnd="14dp"
@@ -401,6 +406,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?android:attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
                     android:paddingStart="14dp"
                     android:paddingTop="10dp"
                     android:paddingEnd="14dp"
@@ -458,7 +465,7 @@
                             android:maxLines="2"
                             android:paddingStart="8dp"
                             android:paddingEnd="8dp"
-                            android:minHeight="44dp"
+                            android:minHeight="48dp"
                             android:text="@string/muhar_offer_dismiss"
                             android:textAllCaps="false"
                             android:textColor="@color/note_text" />
@@ -472,7 +479,7 @@
                             android:maxLines="2"
                             android:paddingStart="8dp"
                             android:paddingEnd="8dp"
-                            android:minHeight="44dp"
+                            android:minHeight="48dp"
                             android:text="@string/muhar_turn_on"
                             android:textAllCaps="false" />
                     </LinearLayout>
@@ -504,6 +511,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_today_strip"
+                    android:fillViewport="true"
                     android:scrollbars="none"
                     android:visibility="gone"
                     tools:visibility="visible">
@@ -513,11 +521,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
+                        android:minHeight="48dp"
                         android:orientation="horizontal"
                         android:paddingStart="10dp"
-                        android:paddingTop="7dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="7dp">
+                        android:paddingEnd="10dp">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -527,7 +534,7 @@
                             android:text="@string/home_today"
                             android:textAllCaps="true"
                             android:textColor="@color/brand_green_text"
-                            android:textSize="10sp"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </HorizontalScrollView>
@@ -603,7 +610,7 @@
                     android:layout_marginTop="14dp"
                     android:gravity="center"
                     android:textColor="@color/text_faint"
-                    android:textSize="10sp"
+                    android:textSize="11sp"
                     tools:text="Roshan Khata 1.9 · Innovation-313" />
 
                 <!--

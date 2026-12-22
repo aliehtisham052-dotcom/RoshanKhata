@@ -162,7 +162,11 @@ class MeraKhataActivity : BaseActivity() {
         val updated = v.findViewById<TextView>(R.id.tvMkUpdated)
         val lines = v.findViewById<TextView>(R.id.tvMkLines)
         val status = v.findViewById<TextView>(R.id.tvMkStatus)
-        v.findViewById<ImageButton>(R.id.btnMkMore).setOnClickListener { askRemove(s.link) }
+        v.findViewById<ImageButton>(R.id.btnMkMore).apply {
+            // It only removes the card, so it wears the bin and not a menu's three dots.
+            setImageResource(R.drawable.ic_delete)
+            setOnClickListener { askRemove(s.link) }
+        }
 
         val page = CustomerPage.reopen(s.link, s.blob)
         fun say(text: Int) { status.setText(text); status.visibility = View.VISIBLE }
@@ -206,8 +210,9 @@ class MeraKhataActivity : BaseActivity() {
                 updated.visibility = if (day != null) View.VISIBLE else View.GONE
                 if (page.lines.isNotEmpty()) {
                     lines.text = page.lines.joinToString("\n") { l ->
-                        val what = l.words ?: getString(if (l.gave) R.string.mera_khata_line_gave else R.string.mera_khata_line_got)
-                        listOfNotNull(dayOf("d MMM", l.at).takeIf { l.at > 0L }, what,
+                        // Which way it went is always said first; the shop's own words follow it, never replace it.
+                        val side = getString(if (l.gave) R.string.mera_khata_line_gave else R.string.mera_khata_line_got)
+                        listOfNotNull(dayOf("d MMM", l.at).takeIf { l.at > 0L }, side, l.words?.takeIf { it.isNotBlank() },
                             CustomerPage.money(page.currency, page.decimals, page.language, l.amount)).joinToString(" · ")
                     }
                     lines.visibility = View.VISIBLE
@@ -235,7 +240,7 @@ class MeraKhataActivity : BaseActivity() {
                 MeraKhataStore.remove(this, link)
                 render()
             }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
