@@ -422,3 +422,24 @@ class FixedHeightTextTest {
         }
     }
 }
+
+/** A-06: two old bills of one day share 00:00, so the earliest row is the last of the book's order, not the smallest time. */
+class StatementOpeningFromLastRowTest {
+    @Test
+    fun `the opening balance is taken from the last row`() {
+        val source = PhoneASource.kt("PartyDetailActivity.kt")
+        assertTrue(source.contains("openingBalance = allRows.lastOrNull()?.let { r ->"))
+        assertFalse(source.contains("allRows.minByOrNull"))
+    }
+}
+
+/** H4-07: of a customer and a supplier only the customer's account can be the one kept, or closed days' cash would move. */
+class MergeKeepsTheCustomerTest {
+    @Test
+    fun `a mixed group offers only the customers to keep`() {
+        val merge = PhoneASource.body(PhoneASource.kt("DuplicateCustomersActivity.kt"), "private fun reviewGroup(")
+        assertTrue(merge.contains("val mayStay = if (mixed) group.members.filter { it.isCustomer } else group.members"))
+        assertTrue(merge.contains("confirmMerge(group, group.members.indexOf(mayStay[chosen]))"))
+        assertTrue(merge.contains("R.string.merge_different_kinds"))
+    }
+}
