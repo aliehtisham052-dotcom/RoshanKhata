@@ -2311,28 +2311,6 @@ interface KhataDao {
     }
 
     /**
-     * Every party in the book, for the customer field's suggestion list —
-     * name AND phone, so picking a suggestion fills both rather than just
-     * the name. NOT filtered to customers only — a shopkeeper occasionally
-     * invoices a supplier too (a return, a one-off sale of something spare) —
-     * and the field accepts any typed name besides, on or off this list.
-     * Where a name is entered under more than one party, [PartyNameAndPhone]
-     * is deliberately just a name/phone pair, not an id — this stays the
-     * same plain convenience lookup it always was, never a link to a row.
-     *
-     * Customers come first, then suppliers, each alphabetical within its own
-     * group. An invoice is overwhelmingly made out to a customer, so where
-     * two parties match what has been typed so far, the likelier one should
-     * be the one under the finger. Suppliers are not removed — see above —
-     * only moved below.
-     */
-    @Query(
-        "SELECT name, phone FROM parties WHERE isDeleted = 0 " +
-            "ORDER BY isCustomer DESC, name ASC"
-    )
-    suspend fun allPartiesForInvoice(): List<PartyNameAndPhone>
-
-    /**
      * Who bought from this exact batch (bill_items row), biggest buyer first
      * (2 Oct) — for a recall, a fake batch or a crop complaint. Only live
      * sales tagged to the batch; [untaggedSalesOfProduct] says how many were
@@ -4467,9 +4445,6 @@ interface KhataDao {
 
     @Query("UPDATE parties SET qrToken = :token WHERE id = :id")
     suspend fun setPartyQrToken(id: Long, token: String)
-
-    @Query("UPDATE supplier_bills SET photoPath = NULL WHERE id = :id")
-    suspend fun clearSupplierBillPhoto(id: Long)
 
     // ---------- Duplicate-customer merge ----------
 

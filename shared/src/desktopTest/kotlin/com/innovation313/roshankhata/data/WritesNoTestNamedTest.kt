@@ -82,21 +82,6 @@ class WritesNoTestNamedTest {
     }
 
     @Test
-    fun `clearing a bill's picture leaves the other bill's`() = withBook { dao ->
-        val supplier = dao.insertParty(Party(name = "Bill Photo Supplier", isCustomer = false))
-        for (n in 1..2) {
-            dao.insertSupplierBill(
-                entry = null,
-                bill = SupplierBill(partyId = supplier, billNumber = "P-$n", totalAmount = 100.0 * n, photoPath = "bills/$n.jpg"),
-                items = emptyList()
-            )
-        }
-        val first = dao.supplierBillsWithPhoto().single { it.photoPath == "bills/1.jpg" }
-        dao.clearSupplierBillPhoto(first.id)
-        assertEquals(listOf("bills/2.jpg"), dao.supplierBillsWithPhoto().map { it.photoPath })
-    }
-
-    @Test
     fun `a claim is written on its own scheme and can be taken back`() = withBook { dao ->
         fun scheme(name: String) = Scheme(
             name = name, startDate = 1_000L, endDate = 2_000L, measure = SchemeMath.BY_VALUE,

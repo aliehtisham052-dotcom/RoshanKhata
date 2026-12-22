@@ -225,7 +225,6 @@ class ViewerDao(private val real: KhataDao) : KhataDao by real {
     override suspend fun setChequePhotoPath(id: Long, path: String?): Unit = refused()
     override suspend fun setPartyPhotoPath(id: Long, path: String?): Unit = refused()
     override suspend fun setPartyQrToken(id: Long, token: String): Unit = refused()
-    override suspend fun clearSupplierBillPhoto(id: Long): Unit = refused()
     override suspend fun reassignEntriesToParty(loserId: Long, survivorId: Long): Unit = refused()
     override suspend fun reassignBillsToParty(loserId: Long, survivorId: Long): Unit = refused()
     override suspend fun reassignChequesToParty(loserId: Long, survivorId: Long): Unit = refused()

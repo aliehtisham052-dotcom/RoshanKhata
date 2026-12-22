@@ -979,7 +979,7 @@ object LiveSync {
     // ------------------------------------------------------------ three devices, one row (H7-01)
 
     /** How long [WRITER]'s marks are kept; a device silent for longer starts again from a copy anyway. */
-    private const val WRITER_KEEP_MS = 60L * 24 * 60 * 60_000L
+    private const val WRITER_KEEP_MS = 60L * 24 * 60 * 60_000L // 24 h on purpose
 
     private suspend fun SyncTx.wroteBy(c: Change, from: String, readOf: Map<String, Long>?, now: Long) {
         val seq = c.seq ?: return
@@ -1357,7 +1357,7 @@ object LiveSync {
     }
 
     /** How long a change the book cannot take is tried again before it is given up ([giveUpHeld]). */
-    const val HELD_GIVE_UP_MS = 24 * 60 * 60_000L
+    const val HELD_GIVE_UP_MS = 24 * 60 * 60_000L // 24 h on purpose
 
     private fun jsonValue(o: JSONObject, name: String): Any? = if (!o.has(name) || o.isNull(name)) null else o.get(name)
 

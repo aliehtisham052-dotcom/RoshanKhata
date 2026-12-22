@@ -484,7 +484,7 @@ screen	CashFlowActivity	parent=InsightsActivity;gate=REPORTS	OPEN	pages=screen_c
 screen	CashbookActivity	parent=MainActivity;gate=NONE	OPEN	pages=feature_cashbook
 screen	ChequesActivity	parent=MainActivity;gate=NONE	OPEN	pages=feature_cheques
 screen	CounterSaleActivity	parent=MainActivity;gate=NONE	OPEN	pages=feature_counter
-screen	DayBookActivity	parent=CashbookActivity;gate=NONE	OPENED	by=AnswerFacts.activity
+screen	DayBookActivity	parent=CashbookActivity;gate=REPORTS	OPENED	by=AnswerFacts.activity
 screen	DuplicateCustomersActivity	parent=MainActivity;gate=EDIT_BOOK	NOT-ASKED	why=tier NEVER (the owner's rule, he only says where it is): the screen_duplicates page tells where it is and what it does, he never opens it
 screen	EntryDetailActivity	parent=-;gate=NONE	CHILD	of=PartyDetailActivity
 screen	ExpiringActivity	parent=BillsActivity;gate=NONE	OPEN	pages=feature_expiry
@@ -500,7 +500,7 @@ screen	InvoiceSettingsActivity	parent=InvoicesActivity;gate=SETTINGS	CHILD	of=In
 screen	InvoicesActivity	parent=MainActivity;gate=NONE	OPEN	pages=feature_documents
 screen	KhataActivity	parent=MainActivity;gate=NONE	OPEN	pages=faq_khata_link,feature_customer_qr,screen_khata
 screen	LanguageActivity	parent=-;gate=NONE	OPEN	pages=faq_language
-screen	LapsedActivity	parent=InsightsActivity;gate=NONE	OPEN	pages=screen_lapsed
+screen	LapsedActivity	parent=InsightsActivity;gate=REPORTS	OPEN	pages=screen_lapsed
 screen	LedgerReportActivity	parent=KhataActivity;gate=REPORTS	CHILD	of=KhataActivity
 screen	LiveDevicesActivity	parent=BackupActivity;gate=BACKUP	CHILD	of=BackupActivity
 screen	LockActivity	parent=-;gate=NONE	INFRA	why=the App Lock screen
@@ -518,7 +518,7 @@ screen	ProductCustomersActivity	parent=ProductsActivity;gate=NONE	OPENED	by=Answ
 screen	ProductsActivity	parent=MainActivity;gate=NONE	OPEN	pages=screen_products
 screen	RateListActivity	parent=ProductsActivity;gate=NONE	OPEN	pages=screen_rates
 screen	RecycleBinActivity	parent=MainActivity;gate=EDIT_BOOK	OPEN	pages=faq_delete,screen_bin
-screen	RegisterReportActivity	parent=ProductsActivity;gate=NONE	CHILD	of=ProductsActivity
+screen	RegisterReportActivity	parent=ProductsActivity;gate=REPORTS	CHILD	of=ProductsActivity
 screen	ReportActivity	parent=MainActivity;gate=REPORTS	CHILD	of=PartyDetailActivity
 screen	ReportProblemActivity	parent=MainActivity;gate=NONE	CHILD	of=HelpActivity
 screen	SalesReportActivity	parent=MainActivity;gate=REPORTS	OPEN	pages=screen_sales_report

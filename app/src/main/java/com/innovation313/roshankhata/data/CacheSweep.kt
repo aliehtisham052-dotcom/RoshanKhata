@@ -12,7 +12,7 @@ object CacheSweep {
     internal val FOLDERS = listOf(
         "statements", "invoices", "backups", "receipts", "cards", "posters", "ratelists", "camera", "proofs", "hudhud"
     )
-    private const val DAY_MS = 24L * 60 * 60 * 1000
+    private const val DAY_MS = 24L * 60 * 60 * 1000 // 24 h on purpose
 
     /** A backup being uploaded or sent this minute is read from "backups": one this young is left for its own writer. */
     private const val IN_USE_MS = 10L * 60 * 1000

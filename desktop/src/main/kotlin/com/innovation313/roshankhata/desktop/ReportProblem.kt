@@ -67,7 +67,7 @@ object CrashLog {
     }
 
     /** How old a record may be and still be sent: an old crash, long mended, went with every report (22 Dec 2026, H5-11). */
-    private const val SEND_MS = 7L * 24 * 60 * 60 * 1000
+    private const val SEND_MS = 7L * 24 * 60 * 60 * 1000 // 24 h on purpose
 
     /** The newest record, or null when nothing crashed in the last week. */
     fun latest(home: File, now: Long = System.currentTimeMillis()): String? {

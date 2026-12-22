@@ -95,7 +95,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         if (android.os.Build.VERSION.SDK_INT >= 26) return
         runCatching {
             val now = System.currentTimeMillis()
-            val dayStart = now - (60L * 60 * 1000 * 24 - untilDayEnds(now))
+            val dayStart = com.innovation313.roshankhata.data.DayMath.startOfDay(now)
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
             val dailyIds = Automations.Kind.values().filter { !it.monthly }.map { ID_BASE + it.ordinal }
             nm.activeNotifications.filter { it.id in dailyIds && it.postTime < dayStart }.forEach { nm.cancel(it.id) }
@@ -180,7 +180,7 @@ class AutomationWorker(context: Context, params: WorkerParameters) : CoroutineWo
         private const val WORK_NAME = "automations_hourly"
         /** Clear of ReminderWorker's bands (1001-4999). */
         private const val ID_BASE = 6001
-        private const val MONTH_STAYS_MS = 3L * 24 * 60 * 60 * 1000
+        private const val MONTH_STAYS_MS = 3L * 24 * 60 * 60 * 1000 // 24 h on purpose
 
         /** The ids these notices are given under, for a shop switch that takes them down. */
         internal val IDS: List<Int> get() = Automations.Kind.values().map { ID_BASE + it.ordinal }

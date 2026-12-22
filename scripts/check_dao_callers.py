@@ -20,12 +20,15 @@ PRODUCT = ("app/src/main", "app/src/devtools", "shared/src/jvmSharedMain", "shar
            "shared/src/desktopMain", "desktop/src/main")
 UNUSED = {
     "adjustedPerProduct", "allAuditForBackup", "allEntriesForBackup", "allEntryItemsForBackup", "auditInOrder",
-    "cashExpenseOnce", "cashIncomeOnce", "cashbookTotalBetween", "givenBetween", "highestInvoiceNumber",
+    "cashExpenseOnce", "cashIncomeOnce", "cashbookTotalBetween", "findByBatch", "givenBetween", "highestInvoiceNumber",
     "lastPurchaseRate", "latestAudit", "latestSeal", "observeCashEntries", "observeHeldCount",
     "observeInvoiceCount", "observeInvoicePage", "observeInvoicePageWithLines", "observeReturns", "observeSales",
-    "purgeOldEntries", "purgeOldEntryRows", "purgeOldParties", "receivedBetween", "sealById", "soldPerProduct",
-    "totalInvoiceCount", "walkInReturnedPerProduct", "walkInSoldPerProduct",
+    "purgeOldEntries", "purgeOldEntryRows", "purgeOldParties", "purgeOldPartyRows", "receivedBetween", "sealById",
+    "soldPerProduct", "totalInvoiceCount", "walkInReturnedLinesBetween", "walkInReturnedPerProduct", "walkInSoldLinesBetween",
+    "walkInSoldPerProduct",
 }
+# findByBatch, purgeOldPartyRows and the two walkIn...LinesBetween joined the list as the 22 Dec batches were merged: the money
+# batch replaced them (traceBatch, purgeParty, the one profit rule). Take them out with their tests in the next round.
 FUN = re.compile(r"(?m)^    (?:(?:abstract|protected|internal|private|override|open|suspend)\s+)*fun\s+(?:<[^>]+>\s*)?(\w+)\s*\(")
 
 

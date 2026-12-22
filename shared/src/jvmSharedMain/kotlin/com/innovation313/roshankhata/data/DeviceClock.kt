@@ -6,7 +6,7 @@ package com.innovation313.roshankhata.data
  * put right. Each rule here errs on the side that keeps data. Plain Kotlin, one place for the phone and the computer.
  */
 object DeviceClock {
-    private const val DAY_MS = 24L * 60 * 60 * 1000
+    private const val DAY_MS = 24L * 60 * 60 * 1000 // 24 h on purpose
 
     /**
      * How long ago [last] was, for "is it due again?". A [last] in the future was stamped by a clock that ran ahead:

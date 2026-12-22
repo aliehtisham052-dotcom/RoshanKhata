@@ -404,16 +404,6 @@ data class BusinessDeleteSummary(
 )
 
 /**
- * Name and phone only, for the invoice customer field's suggestion list.
- * See [KhataDao.allPartiesForInvoice] — deliberately not carrying an id;
- * this has never been a link to a party row, just a convenience lookup.
- */
-data class PartyNameAndPhone(
-    val name: String,
-    val phone: String?
-)
-
-/**
  * An entry's id and its bill-photo path — just enough for the image restore to
  * re-point each path at where the file now lives, without loading whole rows.
  */
