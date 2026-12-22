@@ -1,0 +1,20 @@
+# Ratchet (22 Dec 2026, RK-140/RK-199): screens that call ScreenInsets.on and have no header, toolbar or payToolbar id TODAY (layout name).
+# HeaderIdGuardTest fails on any NOT listed here. The batch that gives one of them an id deletes its line.
+activity_alerts
+activity_backup
+activity_business_card
+activity_entry_detail
+activity_image_crop
+activity_insights
+activity_invoice_editor
+activity_invoice_settings
+activity_lock
+activity_logo_maker
+activity_notebook
+activity_pdf_preview
+activity_poster
+activity_report_problem
+activity_schemes
+activity_seasons
+activity_supplier_rates
+activity_zakat

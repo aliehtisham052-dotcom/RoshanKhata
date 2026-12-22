@@ -33,7 +33,7 @@ import com.innovation313.roshankhata.R
  *   Run twice, the sum is the same; the design is never overwritten.
  *
  * What it does:
- * - A header (R.id.header) takes the status bar and cutout on top of its own
+ * - A header (R.id.header, or a toolbar screen's R.id.toolbar / R.id.payToolbar) takes the status bar and cutout on top of its own
  *   padding, so its colour runs up behind the clock as it always did.
  * - The root takes the gesture bar at the bottom — except when the screen has
  *   a BottomNavigationView, which insets itself, and helping it would double
@@ -49,7 +49,16 @@ object ScreenInsets {
 
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
             ?.getChildAt(0) ?: return
-        val header: View? = activity.findViewById(R.id.header)
+        // The header band is R.id.header; the toolbar screens (R.id.toolbar, and the Paisa aaya ki awaaz
+        // screen's R.id.payToolbar) are the same dark band under another id (22 Dec 2026, RK-140/RK-199).
+        // Without this they were "headerless": the whole page was padded and a pale strip showed over the band.
+        val headerById: View? = activity.findViewById(R.id.header)
+        val header: View? = headerById
+            ?: activity.findViewById(R.id.toolbar)
+            ?: activity.findViewById(R.id.payToolbar)
+        // A toolbar with a fixed height (payToolbar is actionBarSize) must grow by the status bar, or its
+        // title is squeezed out; wrap_content ones grow by themselves. R.id.header keeps its old behaviour.
+        val baseHeight = if (headerById == null) header?.layoutParams?.height ?: 0 else 0
         // No screen has a bottom bar of its own since 7 Oct (the Khata screen's
         // Home/More bar went into the header's ⋮), so the root always takes
         // the navigation-bar inset as bottom padding.
@@ -76,6 +85,13 @@ object ScreenInsets {
                 )
                 // The sides are the root's now (below), so they are not added twice here.
                 v.setPaddingRelative(base[0], base[1] + bars.top, base[2], base[3])
+                if (baseHeight > 0) {
+                    val lp = v.layoutParams
+                    if (lp != null && lp.height != baseHeight + bars.top) {
+                        lp.height = baseHeight + bars.top
+                        v.layoutParams = lp
+                    }
+                }
                 insets
             }
         }

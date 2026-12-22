@@ -29,6 +29,9 @@ object DateTimeField {
     /** Chip-sized label ("21 Sep") for tight rows; the time is still picked. */
     private val compactFormat get() = DateWords.formatter("d MMM")
 
+    /** A picked moment that has not come yet is the moment it is now (H3-22b): a ledger records what has happened. */
+    internal fun notLater(picked: Long, now: Long = System.currentTimeMillis()): Long = picked.coerceAtMost(now)
+
     /**
      * Wire [button] to pick a date and then a time, starting from [initial].
      *
@@ -65,7 +68,10 @@ object DateTimeField {
                         { _, hour, minute ->
                             cal.set(Calendar.HOUR_OF_DAY, hour)
                             cal.set(Calendar.MINUTE, minute)
-                            chosen = cal.timeInMillis
+                            // A later hour today cannot be saved (22 Dec 2026, H3-22b): the date picker stops at today,
+                            // but the time picker did not, so 23:00 chosen at noon was kept. Back to now, and shown as now.
+                            chosen = notLater(cal.timeInMillis)
+                            cal.timeInMillis = chosen
                             render()
                             onPicked(chosen)
                         },

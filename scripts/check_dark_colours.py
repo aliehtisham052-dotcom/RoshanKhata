@@ -37,8 +37,12 @@ THEME_FILL = {"colorPrimary", "colorPrimaryVariant", "colorSecondary", "colorSec
               "colorSurface", "android:colorBackground", "android:windowBackground",
               "android:statusBarColor", "android:navigationBarColor", "backgroundTint",
               "windowSplashScreenBackground", "android:windowSplashScreenBackground"}
-# Outlines are neither text nor fill: a subtle stroke is the intent in both modes.
+# Outlines are neither text nor fill. A divider or a card edge may be faint, but the edge of a text
+# box or an outlined button is a control edge and must reach 3:1 (see the stroke check at the end).
 STROKE = {"strokeColor", "app:strokeColor", "app:boxStrokeColor"}
+# Data marks drawn as a shape (the month bars of the twelve-month chart, 22 Dec 2026, RK-124): a mark
+# on the page is judged like text, so it must be a colour that stays light at night, not a header fill.
+GRAPHIC_MARKS = {"bg_month_bar.xml", "bg_month_bar_selected.xml"}
 
 uses = []  # (colour, kind, where)
 csl = {}   # res/color list -> colours inside it
@@ -55,7 +59,8 @@ for f in glob.glob(f"{RES}/layout/*.xml") + glob.glob(f"{RES}/drawable*/*.xml"):
         # fi_* are the two tones of a Home tile icon (6 Oct): glyph colours
         # drawn on a tinted square, so they are judged as icons, not fills.
         glyph = a == "android:fillColor" and c.startswith("fi_")
-        kind = "text" if (a in TEXT or glyph) else "fill" if (a in FILL or (a == "android:color" and "/drawable" in f)) else None
+        mark = a == "android:color" and f.split("/")[-1] in GRAPHIC_MARKS
+        kind = "text" if (a in TEXT or glyph or mark) else "fill" if (a in FILL or (a == "android:color" and "/drawable" in f)) else None
         if not kind:
             continue
         for col in (csl[c] if c in csl else [c]):
@@ -79,6 +84,19 @@ for col, kind, where in uses:
         bad.append(f"{col} is light at night ({night[col]}) but is a FILL in {where}")
     if kind == "text" and L < 0.2:
         bad.append(f"{col} is dark at night ({night[col]}) but is TEXT in {where}")
+
+# Control edges (RK-107, 22 Dec 2026): a text box or an outlined button must show its edge, 3:1 (WCAG 1.4.11)
+# against the page and the card, by day and by night. The old check asked 2:1 and only at night.
+day = dict(re.findall(r'<color name="([^"]+)">\s*(#[0-9A-Fa-f]{6,8})', open(f"{RES}/values/colors.xml").read()))
+def ratio(a, b):
+    x, y = sorted((lum(a) + 0.05, lum(b) + 0.05), reverse=True)
+    return x / y
+for mode, pal in (("day", day), ("night", {**day, **night})):
+    for edge in ("editor_field_stroke", "control_stroke"):
+        for ground in ("page_bg", "surface"):
+            r = ratio(pal[edge], pal[ground])
+            if r < 3.0:
+                bad.append(f"{edge} {pal[edge]} is {r:.2f}:1 on {ground} by {mode}, a control edge needs 3:1")
 
 if bad:
     print("Dark-mode colour conflicts:")

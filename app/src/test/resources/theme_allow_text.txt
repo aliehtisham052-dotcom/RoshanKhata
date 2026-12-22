@@ -1,0 +1,19 @@
+# Ratchet (22 Dec 2026, RK-279): text sizes and auto-size floors under 11 sp TODAY, as layout|id (or tag)|attribute, one per line (repeats count).
+# TextFloorTest fails on any NOT listed here. When a batch raises one, delete its line: the list only shrinks.
+activity_khata.xml|tvPartySummary|autoSizeMinTextSize
+activity_khata.xml|tvTotalGet|autoSizeMinTextSize
+activity_khata.xml|tvTotalGive|autoSizeMinTextSize
+activity_main.xml|TextView|textSize
+activity_main.xml|TextView|textSize
+activity_main.xml|tvHomeFooter|textSize
+activity_party_detail.xml|TextView|autoSizeMinTextSize
+activity_party_detail.xml|TextView|autoSizeMinTextSize
+activity_party_detail.xml|TextView|autoSizeMinTextSize
+activity_party_detail.xml|TextView|autoSizeMinTextSize
+activity_party_detail.xml|btnGave|autoSizeMinTextSize
+activity_party_detail.xml|btnGot|autoSizeMinTextSize
+activity_shop_name.xml|TextView|textSize
+item_alert_row.xml|tvAlertTag|textSize
+item_home_slide.xml|tvSlideSub|autoSizeMinTextSize
+item_home_slide.xml|tvSlideTitle|autoSizeMinTextSize
+item_insight_month.xml|tvMonth|textSize

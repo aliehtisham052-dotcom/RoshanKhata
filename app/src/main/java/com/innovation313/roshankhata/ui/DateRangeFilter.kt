@@ -31,6 +31,24 @@ object DateRangeFilter {
         fun contains(timestamp: Long): Boolean =
             this == ALL || (timestamp in from..to)
 
+        /**
+         * The same named stretch worked out again at [now] (contract C19, 22 Dec 2026, H3-05). "This week" and "This
+         * month" end at the moment they were chosen, so an entry written after that fell outside the list the owner was
+         * looking at; call this where the list is built. Today, yesterday, this week and this month are recomputed
+         * (a day that has turned over moves on too); All and a custom pair are returned as they are.
+         */
+        fun current(now: Long = System.currentTimeMillis()): Range {
+            val named = when (labelRes) {
+                R.string.range_today -> PartyWhen.TODAY
+                R.string.range_yesterday -> PartyWhen.YESTERDAY
+                R.string.range_this_week -> PartyWhen.THIS_WEEK
+                R.string.range_this_month -> PartyWhen.THIS_MONTH
+                else -> return this
+            }
+            val w = named.window(now) ?: return this
+            return Range(w.first, w.last, labelRes)
+        }
+
         companion object {
             val ALL = Range(0L, Long.MAX_VALUE, R.string.range_all)
         }

@@ -60,7 +60,9 @@
     <color name="filter_neutral_stroke">#5A5648</color>
     <color name="filter_give_stroke">#3E6B58</color>
     <color name="filter_get_stroke">#7A4944</color>
-    <color name="editor_field_stroke">#5E5A50</color>
+    <color name="editor_field_stroke">#7A766A</color>
+    <color name="control_stroke">#7A766A</color>
+    <color name="step_dot_idle">#3A443E</color>
     <color name="editor_card_stroke">#4E4A40</color>
     <!-- Dark buttons with white text: a lighter green at night, so the pill
          stands out from the page and white text still reads on it. -->
