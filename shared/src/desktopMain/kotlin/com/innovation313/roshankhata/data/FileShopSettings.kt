@@ -99,6 +99,31 @@ class FileShopSettings(private val file: File) : ShopSettings {
         if (pairs.isNotEmpty()) put(*pairs.toTypedArray())
     }
 
+    /**
+     * The computer's reminder steps ("reminders_b<id>.properties" beside this file, ReminderStore's): the one habit both
+     * devices keep. Its screens' own choices stay on the computer; the phone's are not carried through it, or an old
+     * choice would come back over a newer one.
+     */
+    private val reminders: File? = Regex("(\\d+)").findAll(file.name).lastOrNull()?.let { File(file.absoluteFile.parentFile, "reminders_b${it.value}.properties") }
+
+    override fun habits(): ShopHabits {
+        val f = reminders?.takeIf { it.exists() } ?: return ShopHabits()
+        val p = Properties().apply { runCatching { f.inputStream().use { load(it) } } }
+        return ShopHabits(mapOf(ShopHabits.LADDER to p.stringPropertyNames().filter { it.toLongOrNull() != null }.associateWith { "s:" + p.getProperty(it) }))
+    }
+
+    /** The copy's reminder steps in place of this book's; the copy's customers are the book's now. */
+    override fun setHabits(habits: ShopHabits) {
+        val f = reminders ?: return
+        val p = Properties()
+        habits.files[ShopHabits.LADDER].orEmpty().forEach { (k, v) -> (ShopHabits.decode(v) as? String)?.let { p.setProperty(k, it) } }
+        runCatching {
+            val tmp = File(f.path + ".tmp")
+            tmp.outputStream().use { p.store(it, "Roshan Khata: reminders opened on this computer") }
+            replaceAtomically(tmp, f)
+        }
+    }
+
     /** The computer prints from ShopCalendar.current and Currency.symbol: set them from the file. */
     override fun refreshDisplay() {
         ShopCalendar.current = calendar()

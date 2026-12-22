@@ -60,6 +60,10 @@ interface ShopSettings {
     fun paymentOnReminder(): Boolean
     fun setPaymentOnReminder(enabled: Boolean)
 
+    /** What this device remembers beside the book ([ShopHabits]), for the owner's own backup; nothing where it keeps none. */
+    fun habits(): ShopHabits = ShopHabits()
+    fun setHabits(habits: ShopHabits) {}
+
     /** After a restore: whatever is printed from these (the calendar) re-reads them. */
     fun refreshDisplay()
 

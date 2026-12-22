@@ -89,9 +89,12 @@ object BusinessProfile {
      * shop's name, bank or terms. Read-only: a restore always goes through the open shop's
      * [AndroidShopSettings], and a setter here throws rather than write a closed shop in silence.
      */
-    fun settingsOf(context: Context, businessId: Long): ShopSettings = ProfileOf(prefsOf(context, businessId))
+    fun settingsOf(context: Context, businessId: Long): ShopSettings =
+        ProfileOf(prefsOf(context, businessId)) { PhoneHabits.of(context, businessId) }
 
-    private class ProfileOf(private val p: android.content.SharedPreferences) : ShopSettings {
+    private class ProfileOf(private val p: android.content.SharedPreferences, private val beside: () -> ShopHabits) : ShopSettings {
+        override fun habits() = beside()
+        override fun setHabits(habits: ShopHabits) { readOnly() }
         private fun text(key: String): String? = p.getString(key, null)?.takeIf { it.isNotBlank() }
         private fun readOnly(): Nothing = throw UnsupportedOperationException("a closed shop's profile is read only")
 
