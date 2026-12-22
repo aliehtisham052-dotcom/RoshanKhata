@@ -1,7 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
 import com.innovation313.roshankhata.data.promiseDay
-import com.innovation313.roshankhata.data.PartyWhen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -890,7 +889,6 @@ private fun Book(
     var partyType by remember { mutableStateOf(PartyType.ALL) }
     var partySide by remember { mutableStateOf(PartySide.ALL) }
     var partySort by remember { mutableStateOf(PartySort.RECENT) }
-    var partyWhen by remember { mutableStateOf(PartyWhen.ALL) }
     var selecting by remember { mutableStateOf(false) }
     var chosenIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var deletingMany by remember { mutableStateOf(false) }
@@ -1500,8 +1498,8 @@ private fun Book(
                             // The phone's rule (KhataActivity.rank): search, side, type, then the chosen order;
                             // newest dealing first unless the owner picks another. Worked out once per change, not
                             // on every redraw (21 Oct 2026: a few thousand customers made each key wait).
-                            val shown = remember(parties, query, partySide, partyType, partySort, partyWhen) {
-                                parties.shownBy(query, partySide, partyType, partySort, partyWhen.window())
+                            val shown = remember(parties, query, partySide, partyType, partySort) {
+                                parties.shownBy(query, partySide, partyType, partySort)
                             }
                             // Up and Down open the customer above or below, from the search box or the list, so the fortieth
                             // is not forty Tabs away; Enter in the search box opens the first one found.
@@ -1562,7 +1560,7 @@ private fun Book(
                                             found
                                         }
                                     )
-                                    KhataFindTools(partySide, { partySide = it }, partyWhen, { partyWhen = it }, partySort, { partySort = it })
+                                    KhataFindTools(partySide, { partySide = it }, partySort, { partySort = it })
                                 }
                                 LaunchedEffect(searchTick) { if (searchTick > 0) runCatching { searchFocus.requestFocus() } }
                                 // A tick on a customer the search has hidden is let go: "Delete" must bin only what is on screen (M20).

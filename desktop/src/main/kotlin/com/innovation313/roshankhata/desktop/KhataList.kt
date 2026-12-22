@@ -35,7 +35,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.Money
-import com.innovation313.roshankhata.data.PartyWhen
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.screens.balanceColour
@@ -120,24 +119,21 @@ fun KhataTotals(get: Double, give: Double, hidden: Boolean, side: PartySide, onS
 }
 
 /**
- * Beside the search: Filter (which side, and by last dealing) and Order (the phone's five orders), each a menu;
+ * Beside the search: Filter (which side) and Order (the phone's five orders), each a menu;
  * a button wears its colour's edge while its choice is not the plain one.
  */
 @Composable
 fun KhataFindTools(
     side: PartySide, onSide: (PartySide) -> Unit,
-    whenFilter: PartyWhen, onWhen: (PartyWhen) -> Unit,
     sort: PartySort, onSort: (PartySort) -> Unit
 ) {
     Box {
         var open by remember { mutableStateOf(false) }
         TintAction("ic_filter_sliders", word(W.filter_title), Look.violet, Look.violetTint, size = 38,
-            active = side != PartySide.ALL || whenFilter != PartyWhen.ALL) { open = true }
+            active = side != PartySide.ALL) { open = true }
         DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Look.layer) {
             MenuHeading(word(W.filter_title))
             PartySide.entries.forEach { s -> DropdownMenuItem(text = { MenuChoice(word(s.word), s == side) }, onClick = { open = false; onSide(s) }) }
-            MenuHeading(word(W.filter_by_date))
-            PartyWhen.entries.forEach { w -> DropdownMenuItem(text = { MenuChoice(word(w.word), w == whenFilter) }, onClick = { open = false; onWhen(w) }) }
         }
     }
     Box {

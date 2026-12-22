@@ -28,12 +28,10 @@ enum class PartySort(val word: String) {
  * the best match first, otherwise the chosen order.
  */
 fun List<PartyWithBalance>.shownBy(
-    query: String, side: PartySide, type: PartyType, sort: PartySort, window: LongRange? = null
+    query: String, side: PartySide, type: PartyType, sort: PartySort
 ): List<PartyWithBalance> {
     val q = query.trim().lowercase()
-    val searched = if (q.isEmpty()) this else filter { NameSearch.matches(it.name, it.phone, q) }
-    // Days first, as the phone's: "who did I deal with today" is about their last dealing.
-    val found = if (window == null) searched else searched.filter { it.lastActivity in window }
+    val found = if (q.isEmpty()) this else filter { NameSearch.matches(it.name, it.phone, q) }
     val bySide = when (side) {
         PartySide.ALL -> found
         PartySide.TO_GET -> found.filter { Money.isPositive(it.balance) }
