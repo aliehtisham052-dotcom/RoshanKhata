@@ -97,9 +97,12 @@ class ProfileImages(val dir: File) {
         g.dispose()
         dir.mkdirs()
         val tmp = File(dir, kind.file + ".tmp")
-        if (!ImageIO.write(out, "png", tmp)) return false
-        file(kind).delete()
-        return tmp.renameTo(file(kind))
+        // The old picture stays until the new one is in its place (22 Dec 2026): it was deleted first, and a scanner
+        // holding the new file left the shop with neither.
+        return runCatching {
+            if (!ImageIO.write(out, "png", tmp)) return false
+            com.innovation313.roshankhata.desktop.replaceAtomically(tmp, file(kind))
+        }.onFailure { tmp.delete() }.isSuccess
     }
 
     fun remove(kind: Kind) { file(kind).delete() }
@@ -166,6 +169,6 @@ object InvoiceFonts {
     /** True when every bundled face loaded (a test holds the build to it). */
     fun allPresent(): Boolean = listOf(
         "sora_variable", "manrope_regular", "manrope_bold", "playfair_display_variable",
-        "ibm_plex_mono_regular", "ibm_plex_mono_bold"
+        "ibm_plex_mono_regular", "ibm_plex_mono_bold", "noto_nastaliq_urdu", "aref_ruqaa_bold"
     ).all { InvoiceFonts::class.java.getResource("/fonts/$it.ttf") != null }
 }

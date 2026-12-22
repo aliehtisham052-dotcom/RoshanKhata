@@ -1929,7 +1929,9 @@ class PosterActivity : BaseActivity() {
         val inp = input()
         val ctx = posterContext()
         // While the owner types, wait for a pause; a new design is drawn at once.
-        val wait = if (liveUp) 150L else 0L
+        // One frame all the same: choosing a design asks twice (its hero, then its words), and each asking drew the
+        // whole picture (22 Dec 2026, the on-device stall of 736 ms at five quick changes).
+        val wait = if (liveUp) 150L else 16L
         renderJob = lifecycleScope.launch {
             delay(wait)
             val (bmp, fit) = withContext(Dispatchers.Default) { PosterImage.draw(ctx, inp) }
@@ -2160,9 +2162,10 @@ class PosterActivity : BaseActivity() {
         private const val HERO_WAIT_MS = 1500L
         /**
          * How long the chosen design must stay chosen before its live 3D stage is built (the ANR audit's M2): changes
-         * closer than this build nothing in between. As long as the picture's own pause while the owner types.
+         * closer than this build nothing in between. It was 150 until 22 Dec 2026, shorter than the 200 ms of arrows
+         * tapped quickly, so every one of them began a stage; the page underneath shows the same hero meanwhile.
          */
-        private const val SETTLE_MS = 150L
+        private const val SETTLE_MS = 300L
         /** A clock's picture is taken again once it is this old: the hour hand has not moved to the eye. */
         private const val CLOCK_SHOT_MS = 5 * 60_000L
         /** Hero pictures kept on the phone: 8 heroes, the coin at a few percents, the seal after a few names. */

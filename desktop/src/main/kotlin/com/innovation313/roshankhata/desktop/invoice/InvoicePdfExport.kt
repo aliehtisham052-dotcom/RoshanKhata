@@ -4,6 +4,7 @@ package com.innovation313.roshankhata.desktop.invoice
 
 import com.innovation313.roshankhata.data.Currency
 import com.innovation313.roshankhata.data.DateWords
+import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.DocKind
 import com.innovation313.roshankhata.data.Invoice
 import com.innovation313.roshankhata.data.InvoiceItem
@@ -137,12 +138,12 @@ object InvoicePdfExport {
      * headings, IBM Plex Mono for numbers and money; #0F2A2A ink, #0C6B6B
      * into #12908C for the band, #F1F8F7 box fill, #E4EDEC rules.
      */
-    private fun buildTealCorporate(context: Context, invoice: Invoice, items: List<InvoiceItem>): PdfDocument? {
+    private fun buildTealCorporate(context: Context, invoice: Invoice, items: List<InvoiceItem>, of: Int = 0): PdfDocument? {
         val palette = InvoiceTemplateKit.Palette(
             ink = 0xFF0F2A2A.toInt(),
             primary = 0xFF0C6B6B.toInt(),
             primaryEnd = 0xFF0E7672.toInt(),
-            muted = 0xFF5E706F.toInt(),
+            muted = 0xFF5A6C6B.toInt(),
             ruleColor = 0xFFE4EDEC.toInt(),
             boxFill = 0xFFF1F8F7.toInt(),
             zebra = 0xFFF9FCFC.toInt()
@@ -166,7 +167,7 @@ object InvoicePdfExport {
         var c = page.canvas
 
         fun newPage(): Pair<Canvas, Float> {
-            doc.finishPage(page)
+            endPage(context, doc, page, invoice, palette, of)
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
@@ -200,10 +201,11 @@ object InvoicePdfExport {
         }
         y = InvoiceTemplateKit.drawTermsAndSignature(c, context, palette, fonts, left, right, y, invoice)
 
-        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice)
+        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice, of)
         page = finalState.first
         c = finalState.second
 
+        moreThanOne(doc, of)?.let { return buildTealCorporate(context, invoice, items, it) }
         return writeAndClose(doc, outputFile(context, invoice))
     }
 
@@ -231,7 +233,7 @@ object InvoicePdfExport {
      * never charges tax turns it off in Invoice Settings, which hides it
      * everywhere including here — the correct place for that choice.
      */
-    private fun buildBlackGold(context: Context, invoice: Invoice, items: List<InvoiceItem>): PdfDocument? {
+    private fun buildBlackGold(context: Context, invoice: Invoice, items: List<InvoiceItem>, of: Int = 0): PdfDocument? {
         val palette = InvoiceTemplateKit.Palette(
             ink = 0xFFEDE3C8.toInt(),          // cream text ON the dark sheet
             primary = 0xFFD4B15A.toInt(),      // gold
@@ -245,7 +247,7 @@ object InvoicePdfExport {
             // Gold band, near-black text on it — the one place white would
             // be wrong on this template.
             onPrimary = 0xFF141310.toInt(),
-            onPrimaryMuted = 0xFF3A2F16.toInt(),
+            onPrimaryMuted = 0xFF2E2511.toInt(),
             // The table header is gold too, not the page's cream "ink".
             tableHeaderFill = 0xFFD4B15A.toInt(),
             onTableHeader = 0xFF141310.toInt()
@@ -270,7 +272,7 @@ object InvoicePdfExport {
         InvoiceTemplateKit.fillPage(c, palette, PAGE_W_A4, PAGE_H_A4)
 
         fun newPage(): Pair<Canvas, Float> {
-            doc.finishPage(page)
+            endPage(context, doc, page, invoice, palette, of)
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
@@ -307,10 +309,11 @@ object InvoicePdfExport {
         }
         y = InvoiceTemplateKit.drawTermsAndSignature(c, context, palette, fonts, left, right, y, invoice)
 
-        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice)
+        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice, of)
         page = finalState.first
         c = finalState.second
 
+        moreThanOne(doc, of)?.let { return buildBlackGold(context, invoice, items, it) }
         return writeAndClose(doc, outputFile(context, invoice))
     }
 
@@ -330,7 +333,7 @@ object InvoicePdfExport {
      * rather than the template silently dropping something they set on
      * purpose. Invoice Settings is where a feature gets turned off.
      */
-    private fun buildModernGradient(context: Context, invoice: Invoice, items: List<InvoiceItem>): PdfDocument? {
+    private fun buildModernGradient(context: Context, invoice: Invoice, items: List<InvoiceItem>, of: Int = 0): PdfDocument? {
         val palette = InvoiceTemplateKit.Palette(
             ink = 0xFF1E1630.toInt(),
             primary = 0xFF6D28D9.toInt(),      // violet
@@ -344,7 +347,7 @@ object InvoicePdfExport {
             // the page's near-black ink, keeping the whole sheet in one
             // family instead of a dark bar cutting across a bright design.
             tableHeaderFill = 0xFF6D28D9.toInt(),
-            onPrimaryMuted = 0xFFF0D9FB.toInt()
+            onPrimaryMuted = Color.WHITE
         )
         val fonts = InvoiceTemplateKit.Fonts(
             heading = InvoiceFonts.manrope(context),
@@ -366,7 +369,7 @@ object InvoicePdfExport {
         var c = page.canvas
 
         fun newPage(): Pair<Canvas, Float> {
-            doc.finishPage(page)
+            endPage(context, doc, page, invoice, palette, of)
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
@@ -400,10 +403,11 @@ object InvoicePdfExport {
         }
         y = InvoiceTemplateKit.drawTermsAndSignature(c, context, palette, fonts, left, right, y, invoice)
 
-        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice)
+        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice, of)
         page = finalState.first
         c = finalState.second
 
+        moreThanOne(doc, of)?.let { return buildModernGradient(context, invoice, items, it) }
         return writeAndClose(doc, outputFile(context, invoice))
     }
 
@@ -427,7 +431,7 @@ object InvoicePdfExport {
      * Inter than Sora's more geometric shapes. Bundling Inter as a fifth
      * family is a small change if the difference ever matters.
      */
-    private fun buildGreenRetail(context: Context, invoice: Invoice, items: List<InvoiceItem>): PdfDocument? {
+    private fun buildGreenRetail(context: Context, invoice: Invoice, items: List<InvoiceItem>, of: Int = 0): PdfDocument? {
         val palette = InvoiceTemplateKit.Palette(
             ink = 0xFF123524.toInt(),
             primary = 0xFF15803D.toInt(),
@@ -435,7 +439,7 @@ object InvoicePdfExport {
             // plain next to T3's bright gradient, so primaryEnd matches
             // primary and gradient stays off.
             primaryEnd = 0xFF15803D.toInt(),
-            muted = 0xFF5F7568.toInt(),
+            muted = 0xFF5D7366.toInt(),
             ruleColor = 0xFFDCE8E0.toInt(),
             boxFill = 0xFFEAF6EE.toInt(),
             zebra = 0xFFF4FAF6.toInt(),
@@ -466,7 +470,7 @@ object InvoicePdfExport {
         var c = page.canvas
 
         fun newPage(): Pair<Canvas, Float> {
-            doc.finishPage(page)
+            endPage(context, doc, page, invoice, palette, of)
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
@@ -500,10 +504,11 @@ object InvoicePdfExport {
         }
         y = InvoiceTemplateKit.drawTermsAndSignature(c, context, palette, fonts, left, right, y, invoice)
 
-        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice)
+        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice, of)
         page = finalState.first
         c = finalState.second
 
+        moreThanOne(doc, of)?.let { return buildGreenRetail(context, invoice, items, it) }
         return writeAndClose(doc, outputFile(context, invoice))
     }
 
@@ -523,7 +528,7 @@ object InvoicePdfExport {
      * instead of a solid dark bar, and the TOTAL bar stays filled: it is
      * small, and it is the one figure that should be impossible to miss.
      */
-    private fun buildMinimalSlate(context: Context, invoice: Invoice, items: List<InvoiceItem>): PdfDocument? {
+    private fun buildMinimalSlate(context: Context, invoice: Invoice, items: List<InvoiceItem>, of: Int = 0): PdfDocument? {
         val palette = InvoiceTemplateKit.Palette(
             ink = 0xFF1E2530.toInt(),
             primary = 0xFF334155.toInt(),
@@ -537,7 +542,7 @@ object InvoicePdfExport {
             // No coloured band to sit on, so the letterhead text uses the
             // page's own ink and muted colours.
             onPrimary = 0xFF1E2530.toInt(),
-            onPrimaryMuted = 0xFF94A0B0.toInt(),
+            onPrimaryMuted = 0xFF5D6B80.toInt(),
             tableHeaderFill = 0xFFEDF1F5.toInt(),
             onTableHeader = 0xFF1E2530.toInt(),
             onTotalBar = Color.WHITE
@@ -561,7 +566,7 @@ object InvoicePdfExport {
         var c = page.canvas
 
         fun newPage(): Pair<Canvas, Float> {
-            doc.finishPage(page)
+            endPage(context, doc, page, invoice, palette, of)
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
@@ -595,10 +600,11 @@ object InvoicePdfExport {
         }
         y = InvoiceTemplateKit.drawTermsAndSignature(c, context, palette, fonts, left, right, y, invoice)
 
-        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice)
+        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice, of)
         page = finalState.first
         c = finalState.second
 
+        moreThanOne(doc, of)?.let { return buildMinimalSlate(context, invoice, items, it) }
         return writeAndClose(doc, outputFile(context, invoice))
     }
 
@@ -618,18 +624,18 @@ object InvoicePdfExport {
      * already. Both become real columns the day the data model carries
      * them, and the kit's ExtraColumn hook is waiting for exactly that.
      */
-    private fun buildIndigoTech(context: Context, invoice: Invoice, items: List<InvoiceItem>): PdfDocument? {
+    private fun buildIndigoTech(context: Context, invoice: Invoice, items: List<InvoiceItem>, of: Int = 0): PdfDocument? {
         val palette = InvoiceTemplateKit.Palette(
             ink = 0xFF1A1E3A.toInt(),
             primary = 0xFF3730A3.toInt(),
             primaryEnd = 0xFF5458E8.toInt(),
             primaryMid = 0xFF4F46E5.toInt(),
-            muted = 0xFF6E739B.toInt(),
+            muted = 0xFF656A90.toInt(),
             ruleColor = 0xFFE3E5F7.toInt(),
             boxFill = 0xFFEEF0FE.toInt(),
             zebra = 0xFFF8F9FF.toInt(),
             tableHeaderFill = 0xFF3730A3.toInt(),
-            onPrimaryMuted = 0xFFE4E6FD.toInt()
+            onPrimaryMuted = 0xFFF0F1FE.toInt()
         )
         val fonts = InvoiceTemplateKit.Fonts(
             heading = InvoiceFonts.sora(context),
@@ -651,7 +657,7 @@ object InvoicePdfExport {
         InvoiceTemplateKit.fillPage(c, palette, PAGE_W_A4, PAGE_H_A4)
 
         fun newPage(): Pair<Canvas, Float> {
-            doc.finishPage(page)
+            endPage(context, doc, page, invoice, palette, of)
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
@@ -686,10 +692,11 @@ object InvoicePdfExport {
         }
         y = InvoiceTemplateKit.drawTermsAndSignature(c, context, palette, fonts, left, right, y, invoice)
 
-        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice)
+        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice, of)
         page = finalState.first
         c = finalState.second
 
+        moreThanOne(doc, of)?.let { return buildIndigoTech(context, invoice, items, it) }
         return writeAndClose(doc, outputFile(context, invoice))
     }
 
@@ -706,18 +713,18 @@ object InvoicePdfExport {
      * the note. Adding parallel fields for those would duplicate what the
      * invoice already carries.
      */
-    private fun buildWarmOrange(context: Context, invoice: Invoice, items: List<InvoiceItem>): PdfDocument? {
+    private fun buildWarmOrange(context: Context, invoice: Invoice, items: List<InvoiceItem>, of: Int = 0): PdfDocument? {
         val palette = InvoiceTemplateKit.Palette(
             ink = 0xFF3A2410.toInt(),
             primary = 0xFFC2410C.toInt(),
             primaryEnd = 0xFFC94D0D.toInt(),
             primaryMid = 0xFFC2410C.toInt(),
-            muted = 0xFF8A6F55.toInt(),
+            muted = 0xFF836850.toInt(),
             ruleColor = 0xFFF6E3D3.toInt(),
             boxFill = 0xFFFFF1E6.toInt(),
             zebra = 0xFFFFFAF5.toInt(),
             tableHeaderFill = 0xFFC2410C.toInt(),
-            onPrimaryMuted = 0xFFFFF1E8.toInt()
+            onPrimaryMuted = Color.WHITE
         )
         val fonts = InvoiceTemplateKit.Fonts(
             heading = InvoiceFonts.manrope(context),
@@ -740,7 +747,7 @@ object InvoicePdfExport {
         InvoiceTemplateKit.fillPage(c, palette, PAGE_W_A4, PAGE_H_A4)
 
         fun newPage(): Pair<Canvas, Float> {
-            doc.finishPage(page)
+            endPage(context, doc, page, invoice, palette, of)
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
@@ -775,10 +782,11 @@ object InvoicePdfExport {
         }
         y = InvoiceTemplateKit.drawTermsAndSignature(c, context, palette, fonts, left, right, y, invoice)
 
-        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice)
+        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice, of)
         page = finalState.first
         c = finalState.second
 
+        moreThanOne(doc, of)?.let { return buildWarmOrange(context, invoice, items, it) }
         return writeAndClose(doc, outputFile(context, invoice))
     }
 
@@ -795,7 +803,7 @@ object InvoicePdfExport {
      * purpose, so it is a real option on the shared header rather than
      * something faked with spacing.
      */
-    private fun buildClassicCream(context: Context, invoice: Invoice, items: List<InvoiceItem>): PdfDocument? {
+    private fun buildClassicCream(context: Context, invoice: Invoice, items: List<InvoiceItem>, of: Int = 0): PdfDocument? {
         val palette = InvoiceTemplateKit.Palette(
             ink = 0xFF2B2721.toInt(),
             primary = 0xFF8A6D3B.toInt(),
@@ -811,7 +819,7 @@ object InvoicePdfExport {
             // No filled band on this one, so the letterhead uses the page's
             // own ink and bronze rather than light-on-colour.
             onPrimary = 0xFF2B2721.toInt(),
-            onPrimaryMuted = 0xFFA8926A.toInt(),
+            onPrimaryMuted = 0xFF77633A.toInt(),
             tableHeaderFill = 0xFFF0E8D6.toInt(),
             onTableHeader = 0xFF2B2721.toInt(),
             onTotalBar = Color.WHITE
@@ -836,7 +844,7 @@ object InvoicePdfExport {
         InvoiceTemplateKit.fillPage(c, palette, PAGE_W_A4, PAGE_H_A4)
 
         fun newPage(): Pair<Canvas, Float> {
-            doc.finishPage(page)
+            endPage(context, doc, page, invoice, palette, of)
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
@@ -871,10 +879,11 @@ object InvoicePdfExport {
         }
         y = InvoiceTemplateKit.drawTermsAndSignature(c, context, palette, fonts, left, right, y, invoice)
 
-        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice)
+        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice, of)
         page = finalState.first
         c = finalState.second
 
+        moreThanOne(doc, of)?.let { return buildClassicCream(context, invoice, items, it) }
         return writeAndClose(doc, outputFile(context, invoice))
     }
 
@@ -890,12 +899,12 @@ object InvoicePdfExport {
      * and colour are written in the item name today ("Shirt — L, Blue"),
      * which is what a garments shop writes on paper anyway.
      */
-    private fun buildCrimsonBold(context: Context, invoice: Invoice, items: List<InvoiceItem>): PdfDocument? {
+    private fun buildCrimsonBold(context: Context, invoice: Invoice, items: List<InvoiceItem>, of: Int = 0): PdfDocument? {
         val palette = InvoiceTemplateKit.Palette(
             ink = 0xFF2B1015.toInt(),
             primary = 0xFFDC2626.toInt(),
             primaryEnd = 0xFFDC2626.toInt(),
-            muted = 0xFF8A6A6E.toInt(),
+            muted = 0xFF7C5B5F.toInt(),
             ruleColor = 0xFFF2E2E4.toInt(),
             boxFill = 0xFFFEE2E2.toInt(),
             zebra = 0xFFFEF7F7.toInt(),
@@ -923,7 +932,7 @@ object InvoicePdfExport {
         InvoiceTemplateKit.fillPage(c, palette, PAGE_W_A4, PAGE_H_A4)
 
         fun newPage(): Pair<Canvas, Float> {
-            doc.finishPage(page)
+            endPage(context, doc, page, invoice, palette, of)
             pageNo++
             page = PdfRtl.startPage(context, doc, PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, pageNo).create())
             c = page.canvas
@@ -958,10 +967,11 @@ object InvoicePdfExport {
         }
         y = InvoiceTemplateKit.drawTermsAndSignature(c, context, palette, fonts, left, right, y, invoice)
 
-        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice)
+        val finalState = drawMakerStrip(context, doc, page, c, y, palette, invoice, of)
         page = finalState.first
         c = finalState.second
 
+        moreThanOne(doc, of)?.let { return buildCrimsonBold(context, invoice, items, it) }
         return writeAndClose(doc, outputFile(context, invoice))
     }
 
@@ -994,7 +1004,7 @@ object InvoicePdfExport {
         val mWords = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = InvoiceFonts.ibmPlexMono(context); textSize = 9f }
         estimatedH += items.sumOf { InvoiceTemplateKit.wrapLines(it.itemName, mBold, roll, 2).size.coerceAtLeast(1) * 11 + 15 }
         estimatedH += BusinessProfile.businessAddress(context)?.let { (InvoiceTemplateKit.wrapLines(it, mSub, roll, 3).size - 1).coerceAtLeast(0) * 10f } ?: 0f
-        if (prices) estimatedH += InvoiceTemplateKit.wrapLines(NumberWords.amountInWords(context, totals.grandTotal), mWords, roll, 12).size * 12f - 45f + 45f
+        if (prices) estimatedH += InvoiceTemplateKit.wrapLines(NumberWords.amountInWords(context, totals.grandTotal), mWords, roll, 12).size * 12f
         if (rollStamp(context)) estimatedH += 50f
         if (kind != DocKind.INVOICE) estimatedH += 14f
         if (BusinessProfile.strn(context) != null) estimatedH += 11f
@@ -1004,14 +1014,15 @@ object InvoicePdfExport {
         if (prices && totals.additionalCharge != 0.0) estimatedH += 12f
         if (invoice.receivedAmount != null) estimatedH += 24f
         if (BusinessProfile.loadSignature(context) != null) estimatedH += 36f
-        // Amount-in-words is measured above (the fixed 45 pt is its heading, rule and gap).
+        // The heading, rule and gap of the amount in words, whose lines are measured above.
         estimatedH += 45f
-        val bankCount = listOfNotNull(
+        val bankLines = listOfNotNull(
             BusinessProfile.bankName(context), BusinessProfile.bankAccountTitle(context),
             BusinessProfile.bankIban(context), BusinessProfile.bankJazzCash(context)
-        ).size
-        if (bankCount > 0 || BusinessProfile.hasQr(context)) {
-            estimatedH += 35f + bankCount * 12f
+        // Its label's line, and a long value's own under it (as drawn below).
+        ).sumOf { 1 + InvoiceTemplateKit.wrapLines(it, mWords, roll, 2).size }
+        if (bankLines > 0 || BusinessProfile.hasQr(context)) {
+            estimatedH += 35f + bankLines * 12f
             if (BusinessProfile.hasQr(context)) estimatedH += 70f
         }
         val footerLineCount = listOfNotNull(invoice.note, BusinessProfile.termsAndConditions(context)).size
@@ -1136,8 +1147,9 @@ object InvoicePdfExport {
             y += 13f
         }
         if (prices && totals.additionalCharge != 0.0) {
-            PdfRtl.drawText(c, invoice.additionalChargeLabel?.takeIf { it.isNotBlank() } ?: labels.extraCharges, pad, y, mono)
-            PdfRtl.drawText(c, (if (totals.additionalCharge < 0) "\u2212 " else "") + numberOnly(kotlin.math.abs(totals.additionalCharge)), pageW - pad, y, monoR)
+            val charge = (if (totals.additionalCharge < 0) "\u2212 " else "") + numberOnly(kotlin.math.abs(totals.additionalCharge))
+            InvoiceTemplateKit.drawFit(c, invoice.additionalChargeLabel?.takeIf { it.isNotBlank() } ?: labels.extraCharges, pad, y, mono, roll - monoR.measureText(charge) - 6f)
+            PdfRtl.drawText(c, charge, pageW - pad, y, monoR)
             y += 13f
         }
         if (prices) {
@@ -1183,7 +1195,13 @@ object InvoicePdfExport {
             y += 13f
             bank.forEach { (label, value) ->
                 PdfRtl.drawText(c, label, pad, y, monoGrey)
-                PdfRtl.drawText(c, value, pageW - pad, y, monoGreyR)
+                // A long value (an account title) goes under its label, not over it.
+                if (monoGrey.measureText(label) + 6f + monoGreyR.measureText(value) <= roll) {
+                    PdfRtl.drawText(c, value, pageW - pad, y, monoGreyR)
+                } else InvoiceTemplateKit.wrapLines(value, monoGreyR, roll, 2).forEach { line ->
+                    y += 12f
+                    PdfRtl.drawText(c, line, pageW - pad, y, monoGreyR)
+                }
                 y += 12f
             }
             qr?.let {
@@ -1263,6 +1281,35 @@ object InvoicePdfExport {
      * Returns the page/canvas actually left open, since a strip that does
      * not fit starts one more page than the caller had.
      */
+    /**
+     * How many pages a finished drawing took, when it took more than one and was drawn without knowing ([of] 0): it is
+     * let go and drawn once more with the count, so each sheet says "Page 1 of 3" (22 Dec 2026: three loose sheets of
+     * one bill said nothing of each other). A bill of one page, nearly all of them, is drawn once and carries none.
+     */
+    private fun moreThanOne(doc: PdfDocument, of: Int): Int? {
+        val count = doc.pages.size
+        if (of != 0 || count < 2) return null
+        doc.close()
+        return count
+    }
+
+    /** Ends a page, with the document's number and "Page n of m" at its foot when there are several. */
+    private fun endPage(
+        context: Context, doc: PdfDocument, page: PdfDocument.Page, invoice: Invoice?, palette: InvoiceTemplateKit.Palette?, of: Int
+    ) {
+        if (of > 1) {
+            val words = Digits.string(context.resources, R.string.pdf_stmt_page, doc.pages.size + 1, of)
+            val number = invoice?.invoiceNumber.orEmpty()
+            PdfRtl.drawText(
+                page.canvas, if (number.isEmpty()) words else Format.ltr(number) + " \u00B7 " + words, PAGE_W_A4 / 2f, PAGE_H_A4 - 30f,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    textSize = 9f; textAlign = Paint.Align.CENTER; color = palette?.muted ?: 0xFF555555.toInt()
+                }
+            )
+        }
+        doc.finishPage(page)
+    }
+
     /** The thermal roll's stamp: the shop's own, only when it is the papers' chosen seal (10 Nov 2026). */
     private fun rollStamp(context: Context): Boolean = InvoiceTemplateKit.sealToPrint(context) == SealChoice.OWN
 
@@ -1274,7 +1321,8 @@ object InvoicePdfExport {
         yIn: Float,
         palette: InvoiceTemplateKit.Palette? = null,
         /** The document the seal names (its date and number); none, no seal. */
-        invoice: Invoice? = null
+        invoice: Invoice? = null,
+        of: Int = 0
     ): Pair<PdfDocument.Page, Canvas> {
         var page = pageIn
         var c = canvasIn
@@ -1293,7 +1341,7 @@ object InvoicePdfExport {
         val sealed = invoice != null && InvoiceTemplateKit.sealToPrint(context) != SealChoice.NONE
         val room = if (sealed) sealTop + size + InvoiceTemplateKit.SEAL_GAP else yIn + 10f
         if (room > bandTop) {
-            doc.finishPage(page)
+            endPage(context, doc, page, invoice, palette, of)
             page = PdfRtl.startPage(context, doc, 
                 PdfDocument.PageInfo.Builder(PAGE_W_A4, PAGE_H_A4, doc.pages.size + 1).create()
             )
@@ -1317,7 +1365,7 @@ object InvoicePdfExport {
         // opens the Play listing (made tappable in writeAndClose).
         PdfBranding.drawDownloadBanner(context, doc, c, MARGIN, bandTop, PAGE_W_A4 - 2 * MARGIN)
 
-        doc.finishPage(page)
+        endPage(context, doc, page, invoice, palette, of)
         return page to c
     }
 
