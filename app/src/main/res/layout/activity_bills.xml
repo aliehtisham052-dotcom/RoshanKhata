@@ -144,6 +144,8 @@
                     <LinearLayout style="@style/StatTile" android:layout_marginStart="8dp">
                         <TextView android:id="@+id/tvStatOwe" style="@style/StatTileValue" android:textColor="@color/green_got_text" />
                         <TextView style="@style/StatTileLabel" android:text="@string/stat_you_owe" />
+                        <!-- What the figure counts: a supplier owed with no bill here is not in it (22 Dec 2026). -->
+                        <TextView style="@style/StatTileLabel" android:text="@string/bills_with_bill_only" android:textStyle="normal" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatTile" android:layout_marginStart="8dp">

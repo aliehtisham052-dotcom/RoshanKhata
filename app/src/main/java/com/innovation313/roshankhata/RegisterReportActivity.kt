@@ -158,7 +158,7 @@ class RegisterReportActivity : BaseActivity() {
         tvSummary.text = buildString {
             append(Digits.string(resources, R.string.register_summary_sales, d.sales.size, Format.money(d.salesTotal)))
             append("\n")
-            append(Digits.string(resources, R.string.register_summary_purchases, d.purchases.size, Format.money(d.purchaseTotal)))
+            append(Digits.string(resources, R.string.register_summary_purchases, d.purchases.size, RegisterReport.signed(d.purchaseTotal)))
             if (d.purchasesMissingRate > 0) {
                 append("\n")
                 append(Digits.quantity(resources, 

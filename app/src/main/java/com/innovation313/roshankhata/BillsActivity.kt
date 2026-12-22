@@ -38,6 +38,7 @@ import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.LedgerEntry
 import com.innovation313.roshankhata.data.LineMath
 import com.innovation313.roshankhata.data.Party
+import com.innovation313.roshankhata.data.PartyPick
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.Product
 import com.innovation313.roshankhata.data.SupplierBill
@@ -52,7 +53,6 @@ import com.innovation313.roshankhata.ui.BillScanFlow
 import com.innovation313.roshankhata.ui.FormDraft
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.ProductDetailsDialog
-import com.innovation313.roshankhata.ui.SupplierPick
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -527,7 +527,7 @@ class BillsActivity : BaseActivity() {
             override fun afterTextChanged(s: android.text.Editable?) {
                 val held = pickedId ?: return
                 val name = parties.firstOrNull { it.id == held }?.name
-                if (name == null || !SupplierPick.sameName(name, s?.toString().orEmpty())) pickedId = null
+                if (name == null || !name.trim().equals(s?.toString().orEmpty().trim(), ignoreCase = true)) pickedId = null
             }
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -992,11 +992,11 @@ class BillsActivity : BaseActivity() {
         }
 
         // The row he tapped decides; a typed name only when one account carries it (BC-1860).
-        val supplier = when (val found = SupplierPick.of(supplierName, draft.supplierId, parties)) {
-            is SupplierPick.Found.One -> found.party
-            SupplierPick.Found.None -> null
-            SupplierPick.Found.Which -> {
-                Toast.makeText(this, getString(R.string.pick_which_party, Format.isolate(supplierName)), Toast.LENGTH_LONG).show()
+        val supplier = when (val found = PartyPick.resolve(parties, supplierName, draft.supplierId)) {
+            is PartyPick.Found.One -> found.party
+            PartyPick.Found.None -> null
+            is PartyPick.Found.Many -> {
+                Toast.makeText(this, getString(R.string.pick_which_party, Format.isolate(found.name)), Toast.LENGTH_LONG).show()
                 startNewBill(restore = draft)
                 return
             }
@@ -1596,7 +1596,9 @@ class BillsActivity : BaseActivity() {
         } + ChoiceSheet.add(getString(R.string.add_item))
 
         ChoiceSheet.show(this, getString(R.string.manage_items), choices) { which ->
-            if (which == items.size) {
+            // A line of a saved bill is the book's own record: a manager's PIN for a cashier, before he types, as the
+            // computer asks (22 Dec 2026, H4-11; only deleting a line asked here).
+            if (which == items.size) com.innovation313.roshankhata.ui.AccessUi.edit(this, dao) {
                 showAddItemDialog { newItem ->
                     AppScope.launch {
                         // Same birth rule as saveBill: naming a product on a bill line creates it if it does not
@@ -1623,7 +1625,7 @@ class BillsActivity : BaseActivity() {
             when (which) {
                 2 -> com.innovation313.roshankhata.ui.BatchBuyersDialog.show(this, lifecycleScope, dao, item.id)
                 3 -> com.innovation313.roshankhata.ui.BatchReturnDialog.show(this, lifecycleScope, dao, item.id, returnKeep)
-                0 -> showAddItemDialog(existing = item) { updated ->
+                0 -> com.innovation313.roshankhata.ui.AccessUi.edit(this, dao) { showAddItemDialog(existing = item) { updated ->
                     AppScope.launch {
                         // The name on the line decides which product the
                         // line is of. Renaming "urea" to "DAP" and leaving
@@ -1638,7 +1640,7 @@ class BillsActivity : BaseActivity() {
                             if (!isFinishing && !isDestroyed) manageItems(billId)
                         }
                     }
-                }
+                } }
                 1 -> confirmDeleteItem(billId, item)
             }
         }

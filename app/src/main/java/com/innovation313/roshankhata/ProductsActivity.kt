@@ -64,16 +64,25 @@ class ProductsActivity : BaseActivity() {
 
     private val dao by lazy { KhataDatabase.get(this).khataDao() }
 
+    /** The file name offered to the save sheet, for the log's line. */
+    private var exportName = "products"
+
     /** Export: the system's save sheet names the file, the list is written to it. */
     private val saveCsv = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv")) { uri: android.net.Uri? ->
         if (uri == null) return@registerForActivityResult
         lifecycleScope.launch {
+            val name = exportName
             val ok = withContext(Dispatchers.IO) {
-                runCatching {
+                val written = runCatching {
                     val text = com.innovation313.roshankhata.data.ProductCsv.text(dao.productsOnce(),
                         com.innovation313.roshankhata.data.ProductCsv.headers(com.innovation313.roshankhata.data.AndroidWords(this@ProductsActivity)))
-                    contentResolver.openOutputStream(uri)!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                    // Emptied first ("wt"): a shorter list over an older file could keep that file's last rows (H2-19).
+                    contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }.isSuccess
+                // The list left the app: said in Who did what, as the computer does (H2-14). A half-written file is not left behind.
+                if (written) runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = name) }
+                else runCatching { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) }
+                written
             }
             Toast.makeText(this@ProductsActivity, if (ok) R.string.products_exported else R.string.products_export_failed, Toast.LENGTH_SHORT).show()
         }
@@ -83,18 +92,25 @@ class ProductsActivity : BaseActivity() {
     private val pickCsv = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri: android.net.Uri? ->
         if (uri == null) return@registerForActivityResult
         lifecycleScope.launch {
-            val plan = withContext(Dispatchers.IO) {
+            val (read, plan) = withContext(Dispatchers.IO) {
                 runCatching {
-                    // Read as the computer reads it (8 Nov review L18, 17 Nov 2026 BC-225): a file Excel saved as UTF-16 or
-                    // Windows-1252 came in as garbled names here, while the same file read right on the computer.
-                    val text = contentResolver.openInputStream(uri)!!.use { com.innovation313.roshankhata.data.CsvImport.decode(it.readBytes()) }
-                    val rows = com.innovation313.roshankhata.data.ProductCsv.parse(text)
-                    if (rows.isEmpty()) null else com.innovation313.roshankhata.data.ProductCsv.plan(rows, dao.productsOnce())
+                    // The bytes, not text: the reader tells an Excel file and one that is no list from a list (H2-09), and
+                    // reads the encodings as the computer does (8 Nov review L18, 17 Nov 2026 BC-225).
+                    val r = com.innovation313.roshankhata.data.ProductCsv.read(contentResolver.openInputStream(uri)!!.use { it.readBytes() })
+                    r to (if (r.why != null || r.rows.isEmpty()) null else com.innovation313.roshankhata.data.ProductCsv.plan(r.rows, dao.productsOnce()))
                 }.getOrNull()
+            } ?: (null to null)
+            if (isFinishing || isDestroyed) return@launch
+            if (read == null || plan == null) {
+                val why = when (read?.why) {
+                    com.innovation313.roshankhata.data.CsvImport.Why.EXCEL -> R.string.import_is_excel
+                    com.innovation313.roshankhata.data.CsvImport.Why.NOT_A_LIST -> R.string.import_not_a_list
+                    else -> R.string.products_import_none
+                }
+                Toast.makeText(this@ProductsActivity, why, Toast.LENGTH_LONG).show()
+                return@launch
             }
-            if (plan == null) { Toast.makeText(this@ProductsActivity, R.string.products_import_none, Toast.LENGTH_LONG).show(); return@launch }
-            val lines = com.innovation313.roshankhata.data.Digits.string(resources, R.string.products_import_plan, plan.toAdd.size, plan.toUpdate.size) +
-                (if (plan.barcodeClashes > 0) "\n\n" + com.innovation313.roshankhata.data.Digits.string(resources, R.string.products_import_clash, plan.barcodeClashes) else "")
+            val lines = importQuestion(read, plan)
             MaterialAlertDialogBuilder(this@ProductsActivity)
                 .setTitle(R.string.products_import)
                 .setMessage(lines)
@@ -115,6 +131,30 @@ class ProductsActivity : BaseActivity() {
                 .setNegativeButton(R.string.cancel, null)
                 .show()
         }
+    }
+
+    /**
+     * What the file would do, before it does it (22 Dec 2026, H2-13): which columns the name and the price came from, the
+     * first rows with the old price and the new one, and what was left out. Two counts alone hid a code read as the name.
+     */
+    private fun importQuestion(read: com.innovation313.roshankhata.data.ProductCsv.Read, plan: com.innovation313.roshankhata.data.ProductCsv.Plan): String {
+        val digits = com.innovation313.roshankhata.data.Digits
+        fun price(v: Double?) = v?.let { com.innovation313.roshankhata.ui.Format.money(it) }
+        val rows = plan.toUpdate.map { (p, row) -> Triple(row.name, price(p.salePrice ?: p.creditPrice), price(row.salePrice ?: row.creditPrice)) } +
+            plan.toAdd.map { row -> Triple(row.name, null, price(row.salePrice ?: row.creditPrice)) }
+        val shown = rows.take(IMPORT_ROWS_SHOWN).map { (name, old, new) ->
+            // A file with no price for a product leaves the book's own as it is.
+            val figures = listOfNotNull(old, new.takeIf { it != old }).joinToString(" \u2192 ")
+            com.innovation313.roshankhata.ui.Format.isolate(name) + if (figures.isEmpty()) "" else ": " + com.innovation313.roshankhata.ui.Format.ltr(figures)
+        }
+        return buildList {
+            add(digits.string(resources, R.string.products_import_plan, plan.toAdd.size, plan.toUpdate.size))
+            read.nameFrom?.let { add(getString(R.string.products_import_from, com.innovation313.roshankhata.ui.Format.isolate(it), com.innovation313.roshankhata.ui.Format.isolate(read.priceFrom ?: "\u2014"))) }
+            if (shown.isNotEmpty()) add(shown.joinToString("\n"))
+            if (read.unreadable > 0) add(digits.string(resources, R.string.products_import_unreadable, read.unreadable))
+            if (plan.repeats > 0) add(digits.string(resources, R.string.products_import_repeats, plan.repeats))
+            if (plan.barcodeClashes > 0) add(digits.string(resources, R.string.products_import_clash, plan.barcodeClashes))
+        }.joinToString("\n\n")
     }
 
     /** An open stock count's typed figures (M88, 8 Nov 2026): [by] first, then CountDraft's snapshot. */
@@ -261,7 +301,10 @@ class ProductsActivity : BaseActivity() {
     /** One of the more menu's actions; [by] is who gave their PIN for it (null: the user's own right). */
     private fun productsAction(id: Int, by: String?) {
         when (id) {
-            1 -> saveCsv.launch("RoshanKhata_Products_" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date()) + ".csv")
+            1 -> {
+                exportName = "RoshanKhata_Products_" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date()) + ".csv"
+                saveCsv.launch(exportName)
+            }
             2 -> pickCsv.launch(arrayOf("text/*", "text/csv", "text/comma-separated-values", "application/octet-stream", "*/*"))
             3 -> countStock(by)
             4 -> showValuation()
@@ -381,6 +424,13 @@ class ProductsActivity : BaseActivity() {
             setTextColor(getColor(R.color.ink))
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         }
+        // These three only take goods off, so a slip in one is put right with Other (22 Dec 2026).
+        val undo = TextView(this).apply {
+            setText(R.string.adjust_undo_hint)
+            textSize = 12f
+            setTextColor(getColor(R.color.text_muted))
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
         val before = allStock.firstOrNull { it.productId == p.id }
         /** What the shelf changes by, signed by the reason; 0 when nothing readable is typed. */
         fun change(): Double = com.innovation313.roshankhata.data.StockAdjust.signed(
@@ -388,14 +438,15 @@ class ProductsActivity : BaseActivity() {
             com.innovation313.roshankhata.ui.Calc.evalPad(qty.text.toString()) ?: 0.0
         )
         fun showPreview() {
+            undo.visibility = if (reasons[reason.selectedItemPosition.coerceIn(reasons.indices)] == com.innovation313.roshankhata.data.AdjustReason.OTHER) View.GONE else View.VISIBLE
             val held = before?.onHand
             val by = change()
             // No figure on hand (two units that cannot be subtracted): nothing to go from.
             preview.visibility = if (held == null || by == 0.0) View.GONE else View.VISIBLE
             if (held != null) preview.text = getString(
                 R.string.adjust_preview,
-                com.innovation313.roshankhata.ui.Format.ltr(com.innovation313.roshankhata.ui.Format.qty(held, before.unit)),
-                com.innovation313.roshankhata.ui.Format.ltr(com.innovation313.roshankhata.ui.Format.qty(held + by, before.unit))
+                com.innovation313.roshankhata.ui.Format.ltr(com.innovation313.roshankhata.ui.Format.qty(held, before?.unit)),
+                com.innovation313.roshankhata.ui.Format.ltr(com.innovation313.roshankhata.ui.Format.qty(held + by, before?.unit))
             )
         }
         qty.addTextChangedListener(object : android.text.TextWatcher {
@@ -410,7 +461,7 @@ class ProductsActivity : BaseActivity() {
         showPreview()
         val form = MaterialAlertDialogBuilder(this)
             .setTitle(p.name)
-            .setView(com.innovation313.roshankhata.ui.FormBox.column(this, qty, preview, reason, note))
+            .setView(com.innovation313.roshankhata.ui.FormBox.column(this, qty, preview, reason, undo, note))
             .setPositiveButton(R.string.save, null)
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -438,14 +489,26 @@ class ProductsActivity : BaseActivity() {
     private fun showValuation() {
         lifecycleScope.launch {
             val v = withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Valuation.compute(dao) }
-            val lines = v.rows.filter { it.value != null }.sortedByDescending { it.value }.take(40).joinToString("\n") {
+            if (isFinishing || isDestroyed) return@launch
+            val priced = v.rows.filter { it.value != null }.sortedByDescending { it.value }
+            val head = com.innovation313.roshankhata.data.Digits.string(resources, R.string.stock_valuation_known, v.known, v.rows.size)
+            // The total is all of them, so a list cut short says so and gives the rest (22 Dec 2026, H5-14).
+            fun text(n: Int): String = head + "\n\n" + priced.take(n).joinToString("\n") {
                 it.name + ": " + com.innovation313.roshankhata.ui.Calc.trim(it.onHand ?: 0.0) + (com.innovation313.roshankhata.data.UnitWords.label(it.unit).let { u -> if (u.isEmpty()) "" else " $u" }) + " × " + com.innovation313.roshankhata.ui.Format.money(it.cost ?: 0.0) + " = " + com.innovation313.roshankhata.ui.Format.money(it.value ?: 0.0)
-            }
-            MaterialAlertDialogBuilder(this@ProductsActivity)
+            } + if (n < priced.size) "\n\n" + com.innovation313.roshankhata.data.Digits.string(resources, R.string.showing_some, n, priced.size) else ""
+            var showing = VALUE_ROWS_SHOWN
+            val dialog = MaterialAlertDialogBuilder(this@ProductsActivity)
                 .setTitle(getString(R.string.stock_valuation) + " · " + com.innovation313.roshankhata.ui.Format.money(v.total))
-                .setMessage(com.innovation313.roshankhata.data.Digits.string(resources, R.string.stock_valuation_known, v.known, v.rows.size) + "\n\n" + lines)
+                .setMessage(text(showing))
                 .setPositiveButton(R.string.close, null)
+                .apply { if (priced.size > showing) setNeutralButton(R.string.show_more, null) }
                 .show()
+            // Wired after show(), so the list grows where it stands instead of closing.
+            dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL)?.setOnClickListener { more ->
+                showing += VALUE_ROWS_MORE
+                dialog.setMessage(text(showing))
+                if (showing >= priced.size) more.visibility = View.GONE
+            }
         }
     }
 
@@ -673,5 +736,10 @@ class ProductsActivity : BaseActivity() {
     private companion object {
         /** How long typing rests before the product list of Adjust stock is searched again: the counter's own pause. */
         const val SEARCH_PAUSE_MS = 180L
+        /** Rows of a product file shown in the question before it is imported. */
+        const val IMPORT_ROWS_SHOWN = 6
+        /** Stock value: products listed at first, and how many more a tap adds. */
+        const val VALUE_ROWS_SHOWN = 40
+        const val VALUE_ROWS_MORE = 200
     }
 }

@@ -1,6 +1,7 @@
 package com.innovation313.roshankhata
 
 import com.innovation313.roshankhata.data.get
+import com.innovation313.roshankhata.data.string
 
 import android.content.ClipData
 import android.content.Context
@@ -82,6 +83,15 @@ class RateListActivity : BaseActivity() {
     private val productAdapter = ProductRows { id, on -> toggle(id, on) }
 
     private var summaryJob: Job? = null
+    /** The rows to tick, worked out off the main thread at each key and tick; only the newest asking is shown (22 Dec 2026). */
+    private val render by lazy { com.innovation313.roshankhata.ui.LatestRender(lifecycleScope) }
+    /** The product form's text while it is open (22 Dec 2026, BC-1861). */
+    private val formKeep = com.innovation313.roshankhata.ui.FormDraft("rate_product")
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        formKeep.save(outState)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -125,6 +135,13 @@ class RateListActivity : BaseActivity() {
             showProducts()
         }
         controls.findViewById<View>(R.id.tvRateUnpriced).setOnClickListener { showUnpriced() }
+        findViewById<View>(R.id.btnRateAddPrices).setOnClickListener { showUnpriced() }
+        formKeep.saved(savedInstanceState)?.let { sv ->
+            lifecycleScope.launch {
+                val product = withContext(Dispatchers.IO) { dao.productById(sv.arg) } ?: return@launch
+                if (!isFinishing && !isDestroyed) editPrice(product, sv)
+            }
+        }
         share.setOnClickListener { shareList() }
         preview.setOnClickListener { previewList() }
 
@@ -147,7 +164,10 @@ class RateListActivity : BaseActivity() {
     }
 
     /** The products the list shows: the company's, narrowed by the search box. */
-    private fun listed(): List<Product> {
+    private fun listed(): List<Product> = listed(products, company, query)
+
+    /** From its arguments alone, so it can run off the main thread. */
+    private fun listed(products: List<Product>, company: String?, query: String): List<Product> {
         val all = RateList.candidates(products, company)
         if (query.isEmpty()) return all
         val needle = query.lowercase()
@@ -175,15 +195,18 @@ class RateListActivity : BaseActivity() {
             .setNegativeButton(R.string.close, null)
         if (canEdit) {
             builder.setItems(names) { _, i ->
-                com.innovation313.roshankhata.ui.ProductDetailsDialog.show(
-                    activity = this, product = missing[i], dao = dao, onSaved = { load() }
-                )
+                editPrice(missing[i])
             }
         } else {
             builder.setMessage(names.joinToString("\n"))
         }
         builder.show()
     }
+
+    private fun editPrice(product: Product, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) =
+        com.innovation313.roshankhata.ui.ProductDetailsDialog.show(
+            activity = this, product = product, dao = dao, onSaved = { load() }, keep = formKeep, typedBefore = typed
+        )
 
     private fun restore() {
         excluded.clear()
@@ -253,7 +276,10 @@ class RateListActivity : BaseActivity() {
             text = getString(R.string.rate_list_unpriced, unpriced.toString())
         }
         val anyPriced = products.any { RateList.hasPrice(it) && !it.isDeleted }
-        findViewById<View>(R.id.tvRateListEmpty).visibility = if (anyPriced) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.rateListEmpty).visibility = if (anyPriced) View.GONE else View.VISIBLE
+        // Nothing to add a price to (no products), or a helper's read-only phone: the reason alone.
+        findViewById<View>(R.id.btnRateAddPrices).visibility =
+            if (unpriced > 0 && !com.innovation313.roshankhata.data.ViewerMode.isOn(this)) View.VISIBLE else View.GONE
         findViewById<View>(R.id.rvRateList).visibility = if (anyPriced) View.VISIBLE else View.GONE
         findViewById<View>(R.id.rateListBar).visibility = if (anyPriced) View.VISIBLE else View.GONE
 
@@ -261,18 +287,24 @@ class RateListActivity : BaseActivity() {
         // The search box only once the list is long enough to need one.
         controls.findViewById<View>(R.id.tilRateSearch).visibility =
             if (candidates.size >= SEARCH_FROM || query.isNotEmpty()) View.VISIBLE else View.GONE
-        productAdapter.submitList(listed().map { p ->
-            ProductRow(
-                id = p.id,
-                name = p.name,
-                sub = listOfNotNull(
-                    p.company?.trim()?.takeIf { company == null && it.isNotEmpty() },
-                    UnitWords.label(p.defaultUnit).takeIf { it.isNotEmpty() }
-                ).joinToString(" \u00b7 "),
-                prices = priceLine(p),
-                checked = p.id !in excluded
-            )
-        })
+        val all = products
+        val of = company
+        val words = query
+        val off = excluded.toSet()
+        render.show(compute = {
+            listed(all, of, words).map { p ->
+                ProductRow(
+                    id = p.id,
+                    name = p.name,
+                    sub = listOfNotNull(
+                        p.company?.trim()?.takeIf { of == null && it.isNotEmpty() },
+                        UnitWords.label(p.defaultUnit).takeIf { it.isNotEmpty() }
+                    ).joinToString(" \u00b7 "),
+                    prices = priceLine(p),
+                    checked = p.id !in off
+                )
+            }
+        }) { rows -> productAdapter.submitList(rows) }
         updateSummary()
     }
 
@@ -300,10 +332,27 @@ class RateListActivity : BaseActivity() {
         showProducts()
     }
 
-    /** The rows, columns and text the picture will carry right now. */
-    private fun input(): RateListImage.Input {
-        val rows = RateList.rows(products, company, excluded)
-        val columns = RateList.columns(rows, cbCash.isChecked, cbCredit.isChecked)
+    /**
+     * What the picture will carry right now, taken from the screen here on the main thread; the answer works it out and is
+     * called off it (22 Dec 2026: every row was sorted and formatted at each key and tick).
+     */
+    private fun input(): () -> RateListImage.Input {
+        val all = products
+        val of = company
+        val off = excluded.toSet()
+        val cash = cbCash.isChecked
+        val credit = cbCredit.isChecked
+        val title = heading.text?.toString()?.trim().orEmpty().ifEmpty { getString(R.string.rate_list_heading_default) }
+        val marked = markSwitch.isChecked
+        val picture = logo
+        return { build(all, of, off, cash, credit, title, marked, picture) }
+    }
+
+    private fun build(
+        all: List<Product>, of: String?, off: Set<Long>, cash: Boolean, credit: Boolean, title: String, marked: Boolean, picture: Bitmap?
+    ): RateListImage.Input {
+        val rows = RateList.rows(all, of, off)
+        val columns = RateList.columns(rows, cash, credit)
         val date = DateWords.format("d MMM yyyy", System.currentTimeMillis())
         val contact = listOfNotNull(
             // A phone number in an Urdu line otherwise reorders its own digit groups (see Format.ltr).
@@ -313,30 +362,34 @@ class RateListActivity : BaseActivity() {
         return RateListImage.Input(
             shopName = BusinessProfile.businessName(this)?.trim().orEmpty(),
             contact = contact,
-            logo = logo,
-            heading = heading.text?.toString()?.trim().orEmpty().ifEmpty { getString(R.string.rate_list_heading_default) },
-            subLine = listOfNotNull(date, company).joinToString("  \u00b7  "),
+            logo = picture,
+            heading = title,
+            subLine = listOfNotNull(date, of).joinToString("  \u00b7  "),
             rows = RateList.visible(rows, columns),
             columns = columns,
-            companyPerRow = company == null,
-            mark = if (markSwitch.isChecked) getString(R.string.made_with_app) else null
+            companyPerRow = of == null,
+            mark = if (marked) getString(R.string.made_with_app) else null
         )
     }
 
     /** "Products: 12 · Pictures: 1", worked out off the main thread after the owner stops tapping. */
     private fun updateSummary() {
         summaryJob?.cancel()
-        val inp = input()
-        share.isEnabled = inp.rows.isNotEmpty()
-        preview.isEnabled = inp.rows.isNotEmpty()
+        val now = input()
         summaryJob = lifecycleScope.launch {
             delay(120)
-            val pages = withContext(Dispatchers.Default) {
-                if (inp.rows.isEmpty()) 0 else RateListImage.plan(this@RateListActivity, inp).pages.size
+            val (rows, pages) = withContext(Dispatchers.Default) {
+                val inp = now()
+                inp.rows.size to if (inp.rows.isEmpty()) 0 else RateListImage.plan(this@RateListActivity, inp).pages.size
             }
-            summary.text = getString(R.string.rate_list_summary, inp.rows.size.toString(), pages.toString())
+            // While a picture is being made its own end gives the buttons back.
+            if (!making) { share.isEnabled = rows > 0; preview.isEnabled = rows > 0 }
+            summary.text = getString(R.string.rate_list_summary, rows.toString(), pages.toString())
         }
     }
+
+    /** A picture is being drawn: both buttons wait. */
+    private var making = false
 
     /**
      * The pictures as files in the shared cache folder, drawn off the main thread one page at a time and
@@ -361,11 +414,15 @@ class RateListActivity : BaseActivity() {
     }
 
     private fun shareList() {
-        val inp = input()
-        if (inp.rows.isEmpty()) return
+        if (making) return
+        val now = input()
+        making = true
         share.isEnabled = false; preview.isEnabled = false
         lifecycleScope.launch {
+            val inp = withContext(Dispatchers.Default) { now() }
+            if (inp.rows.isEmpty()) { making = false; updateSummary(); return@launch }
             val files = makeFiles(inp)
+            making = false
             share.isEnabled = true; preview.isEnabled = true
             if (files == null) {
                 Toast.makeText(this@RateListActivity, R.string.share_failed, Toast.LENGTH_SHORT).show()
@@ -381,15 +438,19 @@ class RateListActivity : BaseActivity() {
      * full-size pages in memory; Share sends the very files shown.
      */
     private fun previewList() {
-        val inp = input()
-        if (inp.rows.isEmpty()) return
+        if (making) return
+        val now = input()
+        making = true
         share.isEnabled = false; preview.isEnabled = false
         lifecycleScope.launch {
+            val inp = withContext(Dispatchers.Default) { now() }
+            if (inp.rows.isEmpty()) { making = false; updateSummary(); return@launch }
             val files = makeFiles(inp)
             val pictures = files?.let { list ->
                 withContext(Dispatchers.IO) {
                     val wide = resources.displayMetrics.widthPixels
-                    list.mapNotNull { f ->
+                    // The first pages only: a long list held every page's picture in memory at once (22 Dec 2026). Share sends them all.
+                    list.take(PREVIEW_PAGES).mapNotNull { f ->
                         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                         android.graphics.BitmapFactory.decodeFile(f.path, bounds)
                         // Halved only while the page stays at least 70% of the screen's width, and read without
@@ -403,6 +464,7 @@ class RateListActivity : BaseActivity() {
                     }
                 }
             }
+            making = false
             share.isEnabled = true; preview.isEnabled = true
             if (files == null || pictures.isNullOrEmpty()) {
                 Toast.makeText(this@RateListActivity, R.string.share_failed, Toast.LENGTH_SHORT).show()
@@ -421,6 +483,11 @@ class RateListActivity : BaseActivity() {
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                     ).apply { bottomMargin = pad })
                 }
+                if (files.size > pictures.size) addView(TextView(this@RateListActivity).apply {
+                    text = com.innovation313.roshankhata.data.Digits.string(resources, R.string.showing_some, pictures.size, files.size)
+                    textSize = 13f
+                    setTextColor(getColor(R.color.ink_soft))
+                })
             }
             val box = android.widget.ScrollView(this@RateListActivity).apply { addView(column) }
             com.google.android.material.dialog.MaterialAlertDialogBuilder(this@RateListActivity)
@@ -521,5 +588,7 @@ class RateListActivity : BaseActivity() {
         private const val KEY_MARK = "mark"
         /** The search box shows from this many products. */
         private const val SEARCH_FROM = 6
+        /** Pages the preview shows at once. */
+        private const val PREVIEW_PAGES = 5
     }
 }

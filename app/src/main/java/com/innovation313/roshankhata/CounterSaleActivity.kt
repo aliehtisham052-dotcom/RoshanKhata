@@ -64,9 +64,41 @@ class CounterSaleActivity : BaseActivity() {
 
     /**
      * The ticket being rung up (22 Dec 2026, BC-1877): the ViewModel keeps it through a rotation, but not when Android ends
-     * the app behind the scanner. Kept per shop; let go once it is posted, held or discarded.
+     * the app behind the scanner. Kept per shop and per person at the counter: the next one to sign in may be somebody
+     * else. Let go once it is posted, held or discarded.
      */
-    private val ticketKeep by lazy { com.innovation313.roshankhata.ui.PrefsDraftKeep(this, "counter_ticket") }
+    private fun ticketKeep(who: String) = com.innovation313.roshankhata.ui.PrefsDraftKeep(this, "counter_ticket_$who")
+
+    /** Who is at the counter, as the kept ticket is named; null while nobody has signed in yet. */
+    private fun atCounter(): String? =
+        if (com.innovation313.roshankhata.data.Access.locked) null
+        else com.innovation313.roshankhata.data.Access.current?.id?.toString() ?: "owner"
+
+    private fun forgetTicket() { atCounter()?.let { ticketKeep(it).write(null) } }
+
+    /** Keeps the ticket as it is typed; [mayRestore] when the screen was rebuilt, so the first person's own comes back. */
+    private suspend fun keepTicket(mayRestore: Boolean) {
+        var first = mayRestore
+        var keptFor: String? = null
+        // While it is being posted nothing is kept: ended in that moment, the app must never offer a written sale again.
+        androidx.compose.runtime.snapshotFlow { atCounter() to (if (draft.isEmpty || draft.posting) null else draft.snapshot()) }
+            .collect { (who, ticket) ->
+                if (who == null) return@collect
+                if (who != keptFor) {
+                    // The till's ticket goes on under the one who took the counter over.
+                    keptFor?.let { ticketKeep(it).write(null) }
+                    keptFor = who
+                    val restoring = first
+                    first = false
+                    // Only onto an empty till: after a rotation the ViewModel still holds the ticket itself.
+                    if (restoring && draft.isEmpty && !draft.posting && ticketKeep(who).read()?.let { draft.restore(it) } == true) {
+                        draft.relink(products, onHand)
+                        return@collect
+                    }
+                }
+                ticketKeep(who).write(ticket)
+            }
+    }
 
     /** The sale-saved sheet that is open: its title, the change to hand back and the receipt, shown again after a rebuild. */
     private class SavedSale(val title: String, val change: Double, val receipt: String)
@@ -84,9 +116,6 @@ class CounterSaleActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_counter_sale)
-        ticketKeep.clearOnFreshStart(savedInstanceState)
-        // Only onto an empty till: after a rotation the ViewModel still holds the ticket itself.
-        if (savedInstanceState != null && draft.isEmpty && !draft.posting) ticketKeep.read()?.let { draft.restore(it) }
         savedInstanceState?.getString(STATE_SALE_TITLE)?.let { title ->
             val sale = SavedSale(title, savedInstanceState.getDouble(STATE_SALE_CHANGE), savedInstanceState.getString(STATE_SALE_RECEIPT).orEmpty())
             window.decorView.post { if (!isFinishing && !isDestroyed) showSaved(sale, arriving = false) }
@@ -127,10 +156,7 @@ class CounterSaleActivity : BaseActivity() {
         val words = AndroidWords(this)
         val viewer = KhataDatabase.get(this).viewerCopy
         findViewById<ComposeView>(R.id.counterCompose).setContent {
-            // While it is being posted nothing is kept: ended in that moment, the app must never offer a written sale again.
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-                androidx.compose.runtime.snapshotFlow { if (draft.isEmpty || draft.posting) null else draft.snapshot() }.collect { ticketKeep.write(it) }
-            }
+            androidx.compose.runtime.LaunchedEffect(Unit) { keepTicket(mayRestore = savedInstanceState != null) }
             RoshanTheme(dark = dark) {
                 ProvideWords(words) {
                     CounterSaleScreen(
@@ -424,7 +450,7 @@ class CounterSaleActivity : BaseActivity() {
         draft.posting = true
         // Before the sale is written, not after: a ticket already posted is never put back on the till (BC-1877). Refused,
         // the till keeps its lines and they are kept again.
-        ticketKeep.write(null)
+        forgetTicket()
         // The post runs where a rebuilt screen cannot cancel it, and the ticket comes off the till the moment
         // the sale is written (23 Oct 2026, the review: turned, or a Bluetooth scanner connecting, between the
         // commit and the clearing, the screen came back with the same lines and Complete posted them again).
@@ -527,7 +553,7 @@ class CounterSaleActivity : BaseActivity() {
             .setTitle(R.string.form_discard_title)
             .setMessage(R.string.pos_leave_msg)
             .setNegativeButton(R.string.bp_leave_keep, null)
-            .setPositiveButton(R.string.bp_leave_discard) { _, _ -> ticketKeep.write(null); finish() }
+            .setPositiveButton(R.string.bp_leave_discard) { _, _ -> forgetTicket(); finish() }
             .show()
     }
 
