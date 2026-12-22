@@ -18,6 +18,7 @@ import com.innovation313.roshankhata.data.CustomerStat
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.ProductStat
 import com.innovation313.roshankhata.data.Insights
+import com.innovation313.roshankhata.data.Money
 import com.innovation313.roshankhata.data.MonthSale
 import com.innovation313.roshankhata.data.Profit
 import com.innovation313.roshankhata.data.SaleInsights
@@ -52,18 +53,51 @@ class InsightsActivity : BaseActivity() {
 
         // Edge-to-edge, the mechanism proven on the Home screen.
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
+    }
+
+    /** Read on every return (22 Dec 2026, RK-139): the figures stood as they were when the screen first opened. */
+    override fun onResume() {
+        super.onResume()
         load()
     }
 
+    /** The month the owner tapped, kept while the figures are read again. */
+    private var pickedMonth: String? = null
+
+    /** A read that failed is said in [line], with a tap to try again (RK-128); it looked like a screen still loading. */
+    private fun failed(line: TextView) {
+        line.setText(R.string.read_failed)
+        line.setTextColor(ContextCompat.getColor(this, R.color.red_gave_text))
+        line.visibility = View.VISIBLE
+        line.minHeight = (48 * resources.displayMetrics.density).toInt()
+        line.setOnClickListener { load() }
+    }
+
+    /** [line] back to a line of words, once its figures were read. */
+    private fun readAgain(line: TextView) {
+        line.minHeight = 0
+        line.setOnClickListener(null)
+        line.isClickable = false
+    }
+
     private fun load() {
+        val trend = findViewById<TextView>(R.id.tvTrend)
+        val coverage = findViewById<TextView>(R.id.tvProfitCoverage)
         lifecycleScope.launch {
-            val data = withContext(Dispatchers.IO) { Insights.thisMonth(dao) }
+            val data = withContext(Dispatchers.IO) { runCatching { Insights.thisMonth(dao) } }.getOrNull()
+            if (data == null) { failed(trend); return@launch }
+            readAgain(trend)
             render(data)
             // Profit reads the same tables twice more (sale lines, bill lines);
             // it comes after the sale figures so the first screenful is not
             // held up by it.
-            val profit = withContext(Dispatchers.IO) { Profit.thisMonth(dao) to Profit.lastMonth(dao) }
-            renderProfit(profit.first, profit.second)
+            val profit = withContext(Dispatchers.IO) { runCatching { Profit.thisMonth(dao) to Profit.lastMonth(dao) } }.getOrNull()
+            if (profit == null) failed(coverage)
+            else {
+                readAgain(coverage)
+                coverage.setTextColor(ContextCompat.getColor(this@InsightsActivity, R.color.text_muted))
+                renderProfit(profit.first, profit.second)
+            }
             // How many regulars stopped coming, read last (one grouped read of the khata).
             val lapsed = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.Lapsed.list(dao).size }.getOrNull() }
             findViewById<TextView>(R.id.tvLapsedCount).text = when {
@@ -139,9 +173,17 @@ class InsightsActivity : BaseActivity() {
         empty.visibility = View.GONE
 
         val bars = ArrayList<View>(months.size)
+        val names = ArrayList<TextView>(months.size)
 
         fun select(index: Int) {
             val m = months[index]
+            // The chosen month in bold ink as well as gold (RK-124), and said as chosen to a screen reader (RK-123).
+            names.forEachIndexed { i, name ->
+                val on = i == index
+                name.setTextColor(ContextCompat.getColor(this, if (on) R.color.ink else R.color.text_muted))
+                name.setTypeface(null, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                chart.getChildAt(i)?.isSelected = on
+            }
             pick.text = getString(R.string.insights_monthly_pick, m.fullLabel, Format.moneyLtr(m.total))
             bars.forEachIndexed { i, bar ->
                 bar.setBackgroundResource(
@@ -156,7 +198,13 @@ class InsightsActivity : BaseActivity() {
             colLp.weight = 1f
             col.layoutParams = colLp
 
-            col.findViewById<TextView>(R.id.tvMonth).text = m.shortLabel
+            // Every second month is named, the newest among them: at a size that can be read (RK-279, 9 sp until now)
+            // twelve names do not fit side by side. Each column still says its own month and sum when it is read out.
+            val name = col.findViewById<TextView>(R.id.tvMonth)
+            name.text = m.shortLabel
+            name.visibility = if ((months.lastIndex - i) % 2 == 0) View.VISIBLE else View.INVISIBLE
+            names.add(name)
+            col.contentDescription = m.fullLabel + ", " + Format.moneyLtr(m.total)
 
             // A month with no sales still gets a sliver, so the reader can see
             // the month was there and was empty, rather than see nothing at all.
@@ -172,12 +220,22 @@ class InsightsActivity : BaseActivity() {
             spacerLp.weight = (1f - share).coerceAtLeast(0f)
             spacer.layoutParams = spacerLp
 
-            col.setOnClickListener { select(i) }
+            col.setOnClickListener { pickedMonth = m.fullLabel; select(i) }
             bars.add(bar)
             chart.addView(col)
         }
 
-        select(months.indexOf(best))
+        select(months.indexOfFirst { it.fullLabel == pickedMonth }.takeIf { it >= 0 } ?: months.indexOf(best))
+    }
+
+    /** A ranked row; at large text its figure goes under the name (RK-130). */
+    private fun productRow(list: LinearLayout): View {
+        val row = layoutInflater.inflate(R.layout.item_insight_product, list, false)
+        com.innovation313.roshankhata.ui.TextFit.relax(row)
+        com.innovation313.roshankhata.ui.TextFit.stackWhenLarge(
+            row.findViewById<View>(R.id.tvProductName).parent as android.view.ViewGroup, row.findViewById(R.id.tvProductQty)
+        )
+        return row
     }
 
     private fun renderProducts(products: List<ProductStat>) {
@@ -196,8 +254,7 @@ class InsightsActivity : BaseActivity() {
         val max = products.first().qty.coerceAtLeast(1.0)
 
         products.forEachIndexed { i, p ->
-            val row = layoutInflater.inflate(R.layout.item_insight_product, list, false)
-            com.innovation313.roshankhata.ui.TextFit.relax(row)
+            val row = productRow(list)
             row.findViewById<TextView>(R.id.tvRank).text = (i + 1).toString()
             row.findViewById<TextView>(R.id.tvProductName).text = p.name
             row.findViewById<TextView>(R.id.tvProductQty).text = Format.qty(p.qty, p.unit)
@@ -229,8 +286,8 @@ class InsightsActivity : BaseActivity() {
         val lastMonth = findViewById<TextView>(R.id.tvProfitLastMonth)
         val coverage = findViewById<TextView>(R.id.tvProfitCoverage)
 
-        fun signed(value: Double): String =
-            if (value < 0) "\u2212" + Format.money(value) else Format.money(value)
+        // The minus inside the left-to-right seal (RK-120): in an Urdu line it was drawn at the figure's far side.
+        fun signed(value: Double): String = Format.ltr(Format.signedIfNegative(value))
 
         if (now.isEmpty) {
             figure.text = "\u2014"
@@ -240,10 +297,10 @@ class InsightsActivity : BaseActivity() {
         } else {
             figure.text = signed(now.grossProfit)
             figure.setTextColor(ContextCompat.getColor(this,
-                if (now.grossProfit < 0) R.color.bal_owed_to_me else R.color.bal_i_owe))
+                if (Money.isNegative(now.grossProfit)) R.color.bal_owed_to_me else R.color.bal_i_owe))
             net.visibility = View.VISIBLE
             net.text = getString(R.string.insights_profit_after_expenses,
-                signed(now.netAfterExpenses), Format.money(now.expenses))
+                signed(now.netAfterExpenses), Format.moneyLtr(now.expenses))
             val pct = now.coveragePercent
             coverage.text = if (pct == null) getString(R.string.insights_profit_none)
                 else Digits.string(resources, R.string.insights_profit_coverage, pct)
@@ -267,8 +324,7 @@ class InsightsActivity : BaseActivity() {
         empty.visibility = View.GONE
         val max = top.first().profit.coerceAtLeast(1.0)
         top.forEachIndexed { i, p ->
-            val row = layoutInflater.inflate(R.layout.item_insight_product, list, false)
-            com.innovation313.roshankhata.ui.TextFit.relax(row)
+            val row = productRow(list)
             row.findViewById<TextView>(R.id.tvRank).text = (i + 1).toString()
             row.findViewById<TextView>(R.id.tvProductName).text = p.name
             row.findViewById<TextView>(R.id.tvProductQty).text = Format.money(p.profit)

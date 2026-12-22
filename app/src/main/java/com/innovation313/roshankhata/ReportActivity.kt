@@ -19,6 +19,9 @@ import com.innovation313.roshankhata.data.PartyPhoto
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.PdfExport
 import com.innovation313.roshankhata.data.DayMath
+import com.innovation313.roshankhata.data.Money
+import com.innovation313.roshankhata.data.WordIds
+import com.innovation313.roshankhata.screens.balanceSideWord
 import com.innovation313.roshankhata.ui.EntryAdapter
 import com.innovation313.roshankhata.ui.EntryRow
 import com.innovation313.roshankhata.ui.Format
@@ -41,6 +44,9 @@ class ReportActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_PARTY_ID = "party_id"
+        private const val STATE_PERIOD = "report_period"
+        private const val STATE_START = "report_start"
+        private const val STATE_END = "report_end"
         private const val DAY_MS = 24L * 60 * 60 * 1000
     }
 
@@ -66,6 +72,19 @@ class ReportActivity : BaseActivity() {
 
     private var rangeStart: Long? = null
     private var rangeEnd: Long? = null
+
+    /** The period in force; the chips follow it (22 Dec 2026, RK-126, RK-127), and a rebuilt screen keeps it. */
+    private enum class Period(val chip: Int) {
+        ALL(R.id.chipAll), TODAY(R.id.chipToday), WEEK(R.id.chipWeek), MONTH(R.id.chipMonth), CUSTOM(R.id.chipCustom)
+    }
+    private var period = Period.ALL
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_PERIOD, period.name)
+        rangeStart?.let { outState.putLong(STATE_START, it) }
+        rangeEnd?.let { outState.putLong(STATE_END, it) }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,16 +114,24 @@ class ReportActivity : BaseActivity() {
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
 
-        findViewById<ChipGroup>(R.id.chipRange).setOnCheckedStateChangeListener { _, ids ->
-            when (ids.firstOrNull()) {
-                R.id.chipAll -> setRange(null, null)
-                R.id.chipToday -> setRange(startOfDay(System.currentTimeMillis()), null)
-                // The last 7 and 30 days counting today (21 Oct 2026: "7 days ago" from midnight was 8 days).
-                R.id.chipWeek -> setRange(startOfDay(System.currentTimeMillis() - 6 * DAY_MS), null)
-                R.id.chipMonth -> setRange(startOfDay(System.currentTimeMillis() - 29 * DAY_MS), null)
-                R.id.chipCustom -> pickCustomRange()
-            }
+        // The chips are set from [period], never by the rebuilt screen on its own: restored one by one they passed
+        // through other periods on the way, and Custom opened its picker by itself.
+        val restored = savedInstanceState?.getString(STATE_PERIOD)?.let { n -> Period.values().firstOrNull { it.name == n } }
+        if (savedInstanceState != null && restored == Period.CUSTOM) {
+            period = Period.CUSTOM
+            rangeStart = savedInstanceState.getLong(STATE_START, 0L)
+            rangeEnd = if (savedInstanceState.containsKey(STATE_END)) savedInstanceState.getLong(STATE_END) else null
+        } else if (restored != null) {
+            window(restored)
         }
+        Period.values().forEach { findViewById<View>(it.chip).isSaveEnabled = false }
+        showChip()
+        findViewById<ChipGroup>(R.id.chipRange).setOnCheckedStateChangeListener { _, ids ->
+            val p = Period.values().firstOrNull { it.chip == ids.firstOrNull() }
+            // Custom is asked by its tap below, not by being chosen: chosen already, a second tap changed nothing.
+            if (p != null && p != Period.CUSTOM && p != period) { window(p); render() }
+        }
+        findViewById<View>(R.id.chipCustom).setOnClickListener { pickCustomRange() }
 
         findViewById<MaterialButton>(R.id.btnShareReport).setOnClickListener { shareReport() }
 
@@ -143,9 +170,28 @@ class ReportActivity : BaseActivity() {
         }
     }
 
-    private fun setRange(start: Long?, end: Long?) {
+    /** A named period: its first day, open to now. */
+    private fun window(p: Period) {
+        val now = System.currentTimeMillis()
+        period = p
+        rangeEnd = null
+        rangeStart = when (p) {
+            Period.ALL -> null
+            // The last 7 and 30 days counting today (21 Oct 2026: "7 days ago" from midnight was 8 days).
+            Period.WEEK -> startOfDay(now - 6 * DAY_MS)
+            Period.MONTH -> startOfDay(now - 29 * DAY_MS)
+            Period.TODAY, Period.CUSTOM -> startOfDay(now)
+        }
+    }
+
+    /** The chip of the period in force: after a custom range is chosen, and when its picker is left without one. */
+    private fun showChip() = findViewById<ChipGroup>(R.id.chipRange).check(period.chip)
+
+    private fun setCustom(start: Long, end: Long) {
+        period = Period.CUSTOM
         rangeStart = start
         rangeEnd = end
+        showChip()
         render()
     }
 
@@ -176,17 +222,17 @@ class ReportActivity : BaseActivity() {
                             return@BrandDatePickerDialog
                         }
 
-                        setRange(start, end)
+                        setCustom(start, end)
                     },
                     cal.get(Calendar.YEAR),
                     cal.get(Calendar.MONTH),
                     cal.get(Calendar.DAY_OF_MONTH)
-                ).apply { setTitle(getString(R.string.pick_end_date)) }.show()
+                ).apply { setTitle(getString(R.string.pick_end_date)); setOnDismissListener { showChip() } }.show()
             },
             cal.get(Calendar.YEAR),
             cal.get(Calendar.MONTH),
             cal.get(Calendar.DAY_OF_MONTH)
-        ).apply { setTitle(getString(R.string.pick_start_date)) }.show()
+        ).apply { setTitle(getString(R.string.pick_start_date)); setOnDismissListener { showChip() } }.show()
     }
 
     private fun rowsInRange(): List<EntryRow> {
@@ -223,12 +269,17 @@ class ReportActivity : BaseActivity() {
             ContextCompat.getColor(
                 this,
                 when {
-                    net > 0 -> R.color.bal_owed_to_me_on_dark
-                    net < 0 -> R.color.bal_i_owe_on_dark
+                    Money.isPositive(net) -> R.color.red_gave_on_dark
+                    Money.isNegative(net) -> R.color.bal_i_owe_on_dark
                     else -> R.color.white
                 }
             )
         )
+        // The side in words too, as the computer says it (22 Dec 2026, RK-010): the figure carries no sign.
+        findViewById<TextView>(R.id.tvNetChangeSide).apply {
+            text = sideWord(net)
+            setTextColor(tvNetChange.textColors)
+        }
 
         tvRangeLabel.text = when {
             rangeStart == null -> getString(R.string.range_label_all)
@@ -241,12 +292,13 @@ class ReportActivity : BaseActivity() {
 
         // Spell out the difference between the window and the account, so the
         // owner never mistakes one for the other.
-        tvClosingNote.text = if (rangeStart == null) {
-            getString(R.string.closing_note_all, Format.moneyLtr(closingBalance))
-        } else {
-            getString(R.string.closing_note_range, Format.moneyLtr(closingBalance))
-        }
+        // With its side (RK-010): an advance of Rs 5,000 read exactly as a debt of Rs 5,000.
+        val closing = Format.moneyLtr(closingBalance) + " \u00b7 " + sideWord(closingBalance)
+        tvClosingNote.text = getString(if (rangeStart == null) R.string.closing_note_all else R.string.closing_note_range, closing)
     }
+
+    /** "You will get" / "You will give" / "Settled": the one shared rule, as the customer's page and the computer say it. */
+    private fun sideWord(balance: Double): String = getString(WordIds.string(balanceSideWord(balance)))
 
     private fun shareReport() {
         val rows = rowsInRange()
@@ -267,10 +319,11 @@ class ReportActivity : BaseActivity() {
                     rows = rows.map { PdfExport.StatementRow(it.entry, it.runningBalance, it.items) },
                     // What the account stood at before the earliest row
                     // printed here. Derived from that row's own running
-                    // balance by undoing its entry, so it holds whichever way
-                    // the list happens to be sorted, and is exactly zero on a
+                    // balance by undoing its entry, and is exactly zero on a
                     // statement that starts at the beginning of the ledger.
-                    openingBalance = rows.minByOrNull { it.entry.timestamp }?.let { r ->
+                    // The LAST row of the newest-first list (22 Dec 2026, RK-013): of two entries stamped the same
+                    // moment, the earliest time alone picked the later one and printed an opening that never was.
+                    openingBalance = rows.lastOrNull()?.let { r ->
                         r.runningBalance - if (r.entry.isGiven) r.entry.amount else -r.entry.amount
                     } ?: 0.0,
                     // The whole account's balance, never the window's net —

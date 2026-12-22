@@ -41,6 +41,9 @@ class PaymentVoiceActivity : BaseActivity() {
         row.findViewById<TextView>(R.id.tvFeatureTitle).setText(R.string.paisa_switch)
         row.findViewById<TextView>(R.id.tvFeatureDesc).setText(R.string.paisa_switch_desc)
         val switch = row.findViewById<Switch>(R.id.switchFeature)
+        // Set from the setting itself, never from the rebuilt screen's saved state (22 Dec 2026, RK-006): the row's id is
+        // shared with other screens' switches, and a restored "on" would write the setting through the listener.
+        switch.isSaveEnabled = false
         switch.isChecked = PaymentVoice.isOn(this)
         // After the state is set (lesson 4): the listener only follows the owner's taps.
         switch.setOnCheckedChangeListener { _, on ->

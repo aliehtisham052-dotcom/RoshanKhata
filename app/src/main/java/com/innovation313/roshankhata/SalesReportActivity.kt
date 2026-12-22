@@ -20,7 +20,19 @@ class SalesReportActivity : BaseActivity() {
     private var latest: SalesReport? = null
     /** The rows on screen and their heading, for Excel (3 Nov 2026): what the computer's page exports. */
     private var latestRows: Triple<String, List<String>, List<List<String>>>? = null
+    private var handOut: List<android.view.MenuItem> = emptyList()
     private val dao by lazy { KhataDatabase.get(this).khataDao() }
+
+    /**
+     * The report on screen; null while a new period is read, or when it could not be (22 Dec 2026, RK-211, RK-128). The rows
+     * for Excel go with it, so no file is made of one period's rows under another's name, and Share and Excel are off
+     * until there is something to hand out.
+     */
+    private fun show(report: SalesReport?) {
+        latest = report
+        if (report == null) latestRows = null
+        handOut.forEach { it.isEnabled = report != null }
+    }
 
     /** Excel: the system's save sheet names the file; the rows on screen are written to it, as on the computer. */
     private val saveCsv = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("text/csv")) { uri: android.net.Uri? ->
@@ -38,10 +50,12 @@ class SalesReportActivity : BaseActivity() {
         (supportFragmentManager.findFragmentByTag("report_range") as? androidx.fragment.app.DialogFragment)?.dismissAllowingStateLoss()
         findViewById<MaterialToolbar>(R.id.toolbar).apply {
             setNavigationOnClickListener { finish() }
-            menu.add(R.string.share).setOnMenuItemClickListener { share(); true }
+            val shareItem = menu.add(R.string.share).setOnMenuItemClickListener { share(); true }
             // The rows on screen as a spreadsheet (3 Nov 2026, the competitor study: the phone shared text only). An
             // export waits for a manager's PIN where a cashier may not export, as the computer's does.
-            menu.add(R.string.export_excel).setOnMenuItemClickListener { exportExcel(); true }
+            val excelItem = menu.add(R.string.export_excel).setOnMenuItemClickListener { exportExcel(); true }
+            handOut = listOf(shareItem, excelItem)
+            show(null)
             // Dues by age (21 Oct 2026): who owes what, and for how long.
             menu.add(R.string.aging_title).setOnMenuItemClickListener { startActivity(Intent(this@SalesReportActivity, AgingActivity::class.java)); true }
         }
@@ -57,7 +71,7 @@ class SalesReportActivity : BaseActivity() {
         val startCustom = if (firstDay > 0L && lastDay >= firstDay) firstDay to lastDay else null
         findViewById<ComposeView>(R.id.reportCompose).setContent {
             RoshanTheme(dark = dark) { ProvideWords(words) {
-                SalesReportScreen(dao, onReport = { latest = it }, pickRange = { current, picked -> pickRange(current, picked) },
+                SalesReportScreen(dao, onReport = { show(it) }, pickRange = { current, picked -> pickRange(current, picked) },
                     onRows = { heading, head, rows -> latestRows = Triple(heading, head, rows) },
                     startPeriod = startPeriod, startCustom = startCustom)
             } }

@@ -2,6 +2,7 @@ package com.innovation313.roshankhata
 
 import com.innovation313.roshankhata.data.get
 import com.innovation313.roshankhata.data.quantity
+import com.innovation313.roshankhata.data.string
 import com.innovation313.roshankhata.data.Digits
 
 import com.innovation313.roshankhata.ui.BrandDatePickerDialog
@@ -94,6 +95,9 @@ class LedgerReportActivity : BaseActivity() {
     /** The window's own figures, from the book (never summed from the page on screen). */
     private var totals: com.innovation313.roshankhata.data.RangeTotals? = null
 
+    /** Who the window's entries are with, customers and suppliers apart. */
+    private var people: com.innovation313.roshankhata.data.PeopleCount? = null
+
     /** How many of the window's newest rows are read; grows by [ListWindow.PAGE] as the owner scrolls near the end. */
     private var limit = com.innovation313.roshankhata.data.ListWindow.PAGE
 
@@ -151,6 +155,8 @@ class LedgerReportActivity : BaseActivity() {
             Period.ALL to findViewById(R.id.chipLrAll),
             Period.CUSTOM to findViewById(R.id.chipLrCustom)
         )
+        // Texts that are pressed say so to a screen reader (22 Dec 2026, RK-137): "This week, button, selected".
+        (chips.values + tvRange).forEach { sayButton(it) }
         chips.forEach { (p, chip) ->
             chip.setOnClickListener { if (p == Period.CUSTOM) pickDate(isStart = true, thenEnd = true) else choose(p) }
         }
@@ -268,6 +274,15 @@ class LedgerReportActivity : BaseActivity() {
         }.show()
     }
 
+    /** [view] read out as a button. */
+    private fun sayButton(view: View) = androidx.core.view.ViewCompat.setAccessibilityDelegate(view,
+        object : androidx.core.view.AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = android.widget.Button::class.java.name
+            }
+        })
+
     /** The chips and the window's pill wear the state; then the list follows. */
     private fun applyRange() {
         fun colour(id: Int) = androidx.core.content.ContextCompat.getColor(this, id)
@@ -283,6 +298,8 @@ class LedgerReportActivity : BaseActivity() {
             chip.isSelected = on
         }
         tvRange.text = windowLabel()
+        // Nothing is handed out under the new window's name until its own rows are read (RK-211).
+        listOf(btnPreview, btnDownload, btnShare).forEach { it.isEnabled = false }
         // A new window starts at its first page again.
         limit = com.innovation313.roshankhata.data.ListWindow.PAGE
         load()
@@ -330,7 +347,7 @@ class LedgerReportActivity : BaseActivity() {
         val asked = limit
         val read = ++reads
         lifecycleScope.launch {
-            val (rows, sums, lastDay) = withContext(Dispatchers.IO) {
+            val answer = withContext(Dispatchers.IO) { runCatching {
                 val rows = dao.entriesInRangeNewest(from, to, asked)
                 val sums = if (figures || totals == null) dao.entriesInRangeTotals(from, to) else totals
                 // Newest first, so the page's last day is the one that may run on past it.
@@ -339,18 +356,38 @@ class LedgerReportActivity : BaseActivity() {
                     val end = com.innovation313.roshankhata.data.dayAfter(start) - 1
                     start to dao.entriesInRangeTotals(maxOf(start, from), minOf(end, to)).entryCount
                 } else null
-                Triple(rows, sums, lastDay)
-            }
+                // Customers and suppliers counted apart (22 Dec 2026, RK-133: both were called customers).
+                Triple(rows, sums, lastDay) to (if (figures || people == null) dao.peopleInReport(from, to) else people)
+            } }.getOrNull()
             if (read != reads) return@launch
+            if (answer == null) { readFailed(); return@launch }
+            val (page, who) = answer
+            val (rows, sums, lastDay) = page
             // Newest first on screen — the owner opens this to see what just happened. The PDF stays
             // oldest-first, as a printed statement reads.
             entries = rows
             totals = sums
+            people = who
             render(lastDay)
         }
     }
 
+    /** The book could not be read (RK-128): said, with a tap to try again, never as "no entries". */
+    private fun readFailed() {
+        entries = emptyList()
+        totals = null
+        people = null
+        render()
+        tvCounts.text = ""
+        tvEmpty.setText(R.string.read_failed)
+        tvEmpty.minHeight = (48 * resources.displayMetrics.density).toInt()
+        tvEmpty.setOnClickListener { load() }
+    }
+
     private fun render(lastDay: Pair<Long, Int>? = null) {
+        tvEmpty.setText(R.string.ledger_report_empty)
+        tvEmpty.setOnClickListener(null)
+        tvEmpty.isClickable = false
         adapter.submit(entries, lastDay)
         val sums = totals
         val count = sums?.entryCount ?: entries.size
@@ -370,9 +407,11 @@ class LedgerReportActivity : BaseActivity() {
         tvTotalGave.text = Format.money(gave)
         tvTotalGot.text = Format.money(got)
 
-        val parties = sums?.partyCount ?: 0
-        tvCounts.text = Digits.quantity(resources, R.plurals.pdf_stmt_entries, count, count) +
-            " \u00B7 " + Digits.quantity(resources, R.plurals.customer_count, parties, parties)
+        val customers = people?.customers ?: 0
+        val suppliers = people?.suppliers ?: 0
+        tvCounts.text = Digits.quantity(resources, R.plurals.pdf_stmt_entries, count, count) + " \u00B7 " +
+            (if (suppliers > 0) Digits.string(resources, R.string.report_people, customers, suppliers)
+            else Digits.quantity(resources, R.plurals.customer_count, customers, customers))
 
         // The bar shows each side's share of the window's money; with no
         // money in the window there is nothing to share out.

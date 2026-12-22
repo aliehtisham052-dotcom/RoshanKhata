@@ -1,21 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<!--
+  Cashbook (22 Dec 2026, RK-122: the band stood fixed over the list and left it no room on a phone turned
+  on its side or at large text). The title with the in, out and net figures stays; the rest scrolls away with the list and comes back as it is pulled
+  down, as on Products (an AppBarLayout over the list).
+-->
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/page_bg">
+    android:background="@color/page_bg"
+    android:orientation="vertical">
 
     <LinearLayout
         android:id="@+id/header"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/section_cashbook"
         android:orientation="vertical"
-        android:padding="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:padding="16dp">
 
         <TextView
             android:layout_width="wrap_content"
@@ -25,34 +28,10 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/cashbook_subtitle"
-            android:textColor="@color/section_cashbook_soft"
-            android:textSize="12sp" />
-
-        <!-- Staff (v29): wages belong next to the cash they are paid from. -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStaff"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:minHeight="44dp"
-            android:text="@string/staff_title"
-            android:textAllCaps="false"
-            android:letterSpacing="0"
-            android:textColor="@color/white"
-            app:icon="@drawable/ic_nav_khata"
-            app:iconTint="@color/white"
-            app:strokeColor="@color/white" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -121,114 +100,165 @@
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
-
-        <!-- Galla milan (2 Oct): close the day against a counted drawer. The last close's line sits
-             above its two buttons at full width (30 Oct 2026, the owner's phone: beside two wrap_content
-             buttons the weighted line was left one letter wide and "Drawer not counted yet" ran down
-             the screen a letter at a time). The buttons share their row equally and may wrap. -->
-        <TextView
-            android:textAlignment="viewStart"
-            android:id="@+id/tvLastClose"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="44dp"
-            android:textColor="@color/white"
-            android:textSize="12sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCloseDay"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minHeight="48dp"
-                android:text="@string/dayclose_button"
-                android:textAllCaps="false"
-                android:letterSpacing="0"
-                android:textColor="@color/white"
-                app:cornerRadius="12dp"
-                app:strokeColor="@color/white" />
-
-            <!-- The day's figures (POS Phase 4): sales by method, returns, voids, the drawer. -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDayReport"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:minHeight="48dp"
-                android:text="@string/z_title"
-                android:textAllCaps="false"
-                android:letterSpacing="0"
-                android:textColor="@color/white"
-                app:cornerRadius="12dp"
-                app:strokeColor="@color/white" />
-        </LinearLayout>
     </LinearLayout>
 
-    <TextView
-        android:textAlignment="viewStart"
-        android:id="@+id/tvCashbookNote"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/note_bg"
-        android:padding="10dp"
-        android:text="@string/cashbook_separate_note"
-        android:textColor="@color/note_text"
-        android:textSize="12sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/header" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvCash"
-        android:layout_width="0dp"
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:paddingBottom="88dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvCashbookNote" />
+        android:layout_weight="1">
 
-    <TextView
-        android:id="@+id/tvNoCash"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp"
-        android:gravity="center"
-        android:text="@string/no_cash_entries"
-        android:textColor="@color/text_muted"
-        android:textSize="14sp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/rvCash"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/rvCash" />
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/cashTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/page_bg"
+            android:stateListAnimator="@null"
+            app:elevation="0dp"
+            app:liftOnScroll="false">
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fabAddCash"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="20dp"
-        android:textAllCaps="false"
-        android:letterSpacing="0"
-        android:text="@string/add_cash_entry"
-        android:textColor="@color/white"
-        app:backgroundTint="@color/brand_green"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_scrollFlags="scroll|enterAlways">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/section_cashbook"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/cashbook_subtitle"
+                        android:textColor="@color/section_cashbook_soft"
+                        android:textSize="12sp" />
+
+                    <!-- Staff (v29): wages belong next to the cash they are paid from. -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStaff"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:text="@string/staff_title"
+                        android:textAllCaps="false"
+                        android:letterSpacing="0"
+                        android:textColor="@color/white"
+                        app:icon="@drawable/ic_nav_khata"
+                        app:iconTint="@color/white"
+                        app:strokeColor="@color/white" />
+
+                    <!-- Galla milan (2 Oct): close the day against a counted drawer. The last close's line sits
+                         above its two buttons at full width (30 Oct 2026, the owner's phone: beside two wrap_content
+                         buttons the weighted line was left one letter wide and "Drawer not counted yet" ran down
+                         the screen a letter at a time). The buttons share their row equally and may wrap. -->
+                    <TextView
+                        android:textAlignment="viewStart"
+                        android:id="@+id/tvLastClose"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:textColor="@color/white"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCloseDay"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:minHeight="48dp"
+                            android:text="@string/dayclose_button"
+                            android:textAllCaps="false"
+                            android:letterSpacing="0"
+                            android:textColor="@color/white"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/white" />
+
+                        <!-- The day's figures (POS Phase 4): sales by method, returns, voids, the drawer. -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnDayReport"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="8dp"
+                            android:minHeight="48dp"
+                            android:text="@string/z_title"
+                            android:textAllCaps="false"
+                            android:letterSpacing="0"
+                            android:textColor="@color/white"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/white" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:id="@+id/tvCashbookNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/note_bg"
+                    android:padding="10dp"
+                    android:text="@string/cashbook_separate_note"
+                    android:textColor="@color/note_text"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvCash"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="88dp" />
+
+            <TextView
+                android:id="@+id/tvNoCash"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="32dp"
+                android:layout_marginEnd="32dp"
+                android:layout_marginTop="48dp"
+                android:gravity="center"
+                android:text="@string/no_cash_entries"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/fabAddCash"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="20dp"
+            android:textAllCaps="false"
+            android:letterSpacing="0"
+            android:text="@string/add_cash_entry"
+            android:textColor="@color/white"
+            app:backgroundTint="@color/brand_green" />
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>
