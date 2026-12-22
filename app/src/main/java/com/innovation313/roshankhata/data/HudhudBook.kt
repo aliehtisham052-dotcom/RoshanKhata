@@ -74,7 +74,8 @@ object HudhudBook {
         val verseNote: String? = null,
         val reverent: Boolean = false,
         val look: HudhudLook.Made? = null,
-        val lookUndo: HudhudLook.Made? = null
+        val lookUndo: HudhudLook.Made? = null,
+        val greets: Boolean = false
     )
 
     /** What [speech] said of a card: its words, and whether amounts were left out for the hidden balance. */
@@ -111,7 +112,8 @@ object HudhudBook {
         verseNote = c.verseNote,
         reverent = c.reverent,
         look = c.look,
-        lookUndo = c.lookUndo
+        lookUndo = c.lookUndo,
+        greets = c.greets
     )
 
     private fun moodOf(m: AnswerCard.Mood): Mood = when (m) {

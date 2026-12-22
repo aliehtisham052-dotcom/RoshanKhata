@@ -269,6 +269,34 @@
                 app:singleSelection="true" />
         </LinearLayout>
 
+        <!-- Matters of faith and his own story (22 Dec 2026, FaithMode): off, a Personal tab, or in full; this phone's own choice. -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/hudhud_faith_mode_title"
+            android:textAlignment="viewStart"
+            android:textColor="@color/ink"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/hudhud_faith_mode_help"
+            android:textAlignment="viewStart"
+            android:textColor="@color/text_muted"
+            android:textSize="14sp" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgHudFaith"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true" />
+
         <!-- His little bird calls (14 Nov 2026): a trill before he speaks, a call when he starts listening, a bright
              one before good news. On by themselves with the Cartoon style; the switch is the owner's last word. A tap
              on a chip plays that call whether the switch is on or not. -->
@@ -397,59 +425,68 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/hudhud_check_title"
-                android:textAlignment="viewStart"
-                android:textColor="@color/ink"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/swHudCheck"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:minHeight="48dp"
-                android:text="@string/hudhud_check_switch"
-                android:textAlignment="viewStart"
-                android:textColor="@color/ink"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/tvHudCheckCount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:accessibilityLiveRegion="polite"
-                android:textAlignment="viewStart"
-                android:textColor="@color/text_muted"
-                android:textSize="14sp" />
-
+            <!-- The check itself is a test build's and the owner's alone (HudhudCheck.available, mayUse). -->
             <LinearLayout
+                android:id="@+id/llHudCheck"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
+                android:orientation="vertical">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnHudCheckShare"
-                    style="@style/BackupOutlineButton"
-                    android:layout_width="0dp"
+                <TextView
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/hudhud_check_share" />
+                    android:layout_marginTop="6dp"
+                    android:text="@string/hudhud_check_title"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/ink"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnHudCheckClear"
-                    style="@style/BackupOutlineButton"
-                    android:layout_width="0dp"
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/swHudCheck"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="1"
-                    android:text="@string/hudhud_check_clear" />
+                    android:layout_marginTop="6dp"
+                    android:minHeight="48dp"
+                    android:text="@string/hudhud_check_switch"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/ink"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvHudCheckCount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/text_muted"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:id="@+id/llHudCheckButtons"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHudCheckShare"
+                        style="@style/BackupOutlineButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/hudhud_check_share" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHudCheckClear"
+                        style="@style/BackupOutlineButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:text="@string/hudhud_check_clear" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- The mic report (7 Dec 2026): what the microphone did in the last listenings, in memory only, to copy. -->

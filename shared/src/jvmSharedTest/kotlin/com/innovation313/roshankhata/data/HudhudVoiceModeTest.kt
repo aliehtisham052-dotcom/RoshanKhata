@@ -173,11 +173,10 @@ class HudhudVoiceModeTest {
     }
 
     @Test fun `a silent session is opened again only when it lasted, within the budget and before the deadline`() {
-        assertEquals(2, HudhudListen.SILENT_RESTARTS)
+        assertEquals(1, HudhudListen.SILENT_RESTARTS)
         assertTrue(HudhudVoiceMode.silentRearm(sinceOpened = 2_500, sessionLength = 2_500, rearms = 0))
         // Counted from ready (review, 8 Dec 2026): a recogniser that gives up after ~1.2 s of real listening is re-opened.
         assertTrue(HudhudVoiceMode.silentRearm(sinceOpened = 1_800, sessionLength = 1_200, rearms = 0))
-        assertTrue(HudhudVoiceMode.silentRearm(5_000, 2_500, 1))
         assertFalse("the budget", HudhudVoiceMode.silentRearm(5_000, 2_500, HudhudListen.SILENT_RESTARTS))
         assertFalse("ended at once: a fault, not silence", HudhudVoiceMode.silentRearm(800, 800, 0))
         assertFalse("too little of the wait left", HudhudVoiceMode.silentRearm(HudhudListen.NOTHING_MS - 1_000, 3_000, 0))
@@ -460,12 +459,25 @@ class HudhudVoiceModeTest {
         assertEquals("Bilal ka hisaab aur Ali ka bhi batao", r.words)
     }
 
+    /** BC-1602 (22 Dec 2026): the word is what is true at that moment, not what is about to be. */
+    @Test fun statusForMicState() {
+        val yes = listOf(false, true)
+        for (armed in yes) for (heard in yes) for (sound in yes) {
+            assertEquals(HudhudVoiceMode.Status.NONE, HudhudVoiceMode.status(Phase.IDLE, armed, heard, sound))
+            assertEquals(HudhudVoiceMode.Status.THINKING, HudhudVoiceMode.status(Phase.THINKING, armed, heard, sound))
+            assertEquals(if (sound) HudhudVoiceMode.Status.SPEAKING else HudhudVoiceMode.Status.VOICE_COMING, HudhudVoiceMode.status(Phase.SPEAKING, armed, heard, sound))
+        }
+        assertEquals(HudhudVoiceMode.Status.READY, HudhudVoiceMode.status(Phase.LISTENING, armed = false, heardEnd = false, sounding = false))
+        assertEquals(HudhudVoiceMode.Status.LISTENING, HudhudVoiceMode.status(Phase.LISTENING, armed = true, heardEnd = false, sounding = false))
+        assertEquals(HudhudVoiceMode.Status.HEARD, HudhudVoiceMode.status(Phase.LISTENING, armed = true, heardEnd = true, sounding = false))
+    }
+
     @Test fun `silence keeps the microphone for the turn, a few sessions at most, and ends calmly`() {
-        // A recogniser that gives up after 2.5 s: three sessions (two silent re-opens), the turn over within NOTHING_MS.
+        // A recogniser that gives up after 2.5 s: two sessions (one silent re-open since 22 Dec 2026, BC-1597), then a calm end.
         val a = turn(emptyList(), endpointMs = 700, giveUpMs = 2_500)
         assertEquals(null, a.words)
         assertEquals(1 + HudhudListen.SILENT_RESTARTS, a.sessions)
-        assertTrue(a.endedAt in 7_000L..HudhudListen.NOTHING_MS)
+        assertTrue(a.endedAt in 5_000L..HudhudListen.NOTHING_MS)
         // One that waits 5 s: Hudhud's own NOTHING_MS ends it, in two sessions.
         val b = turn(emptyList(), endpointMs = 700, giveUpMs = 5_000)
         assertEquals(2, b.sessions)
@@ -552,7 +564,7 @@ class HudhudVoiceModeTest {
         assertEquals(29, names.indexOf("REARM_SILENT"))
         assertEquals("NO_READY", names[28])
         assertEquals(listOf("REARM_SILENT", "SEGMENT", "SEGMENT_END", "FRESH", "SHOWN", "TAP_AS", "FOCUS", "CONVERSATION_END",
-            "QUESTION", "ANSWER", "ANSWER_COUNT", "ANSWER_LOST", "WORDS_KEPT", "ANSWER_SLOW"), names.drop(29))
+            "QUESTION", "ANSWER", "ANSWER_COUNT", "ANSWER_LOST", "WORDS_KEPT", "ANSWER_SLOW", "VOICE_LOST", "SOUND_TAKEN"), names.drop(29))
         assertEquals(60, HudhudListen.MicLog().capacity)
     }
 }

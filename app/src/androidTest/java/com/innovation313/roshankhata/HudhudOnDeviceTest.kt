@@ -262,6 +262,47 @@ class HudhudOnDeviceTest {
         }
     }
 
+    /**
+     * 22 Dec 2026 (the owner's recording: every line that came moved the whole sheet): one height from a short card to a long one and
+     * back, his one perch and the word of what he does in their places, and every small button big enough for a finger.
+     */
+    @Test
+    fun theSheetKeepsOneHeightAndItsButtonsAreBigEnough() {
+        CoachMarkController.markRun(context)
+        ActivityScenario.launch<Activity>(home()).use { scenario ->
+            var sheet: com.google.android.material.bottomsheet.BottomSheetDialog? = null
+            fun frame(): View? = sheet?.findViewById(com.google.android.material.R.id.design_bottom_sheet)
+            scenario.onActivity { a -> sheet = HudhudSheet.open(a, speak = false) }
+            assertTrue("the sheet did not lay out", waitFor(3000) { (frame()?.height ?: 0) > 0 })
+            SystemClock.sleep(600)
+            val density = context.resources.displayMetrics.density
+            var high = 0
+            var state = 0
+            scenario.onActivity {
+                high = frame()!!.height
+                state = sheet!!.findViewById<View>(R.id.tvHudState)!!.height
+                for (id in listOf(R.id.btnHudVoice, R.id.btnHudSettings, R.id.btnHudClose, R.id.hudMicBox, R.id.btnHudMic)) {
+                    val v = sheet!!.findViewById<View>(id)!!
+                    assertTrue("a button is under 48 dp", v.width >= (47.5f * density).toInt() && v.height >= (47.5f * density).toInt())
+                }
+                assertTrue("the word of what he does has no line", state > 0)
+                assertEquals("no Personal tab unless it was chosen", View.GONE, sheet!!.findViewById<View>(R.id.hudTabs)!!.visibility)
+                sheet!!.findViewById<TextView>(R.id.etHudAsk)!!.text = context.getString(R.string.hudhud_chip_abilities)
+                sheet!!.findViewById<View>(R.id.btnHudMic)!!.performClick()
+            }
+            val long = context.getString(R.string.hudhud_can_intro)
+            assertTrue("the long card did not come", waitFor(5000) {
+                sheet?.findViewById<TextView>(R.id.tvHudLines)?.text?.toString().orEmpty().startsWith(long)
+            })
+            SystemClock.sleep(400)
+            scenario.onActivity {
+                assertEquals("the sheet moved with its answer", high, frame()!!.height)
+                assertEquals(state, sheet!!.findViewById<View>(R.id.tvHudState)!!.height)
+                sheet?.dismiss()
+            }
+        }
+    }
+
     @Test
     fun theMorningGreetingShowsOnceAndOpensToday() {
         CoachMarkController.markRun(context)

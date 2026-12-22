@@ -72,7 +72,8 @@ class HudhudMicSheetSourceTest {
         assertTrue("talking = true after the hush and before the voice job", hush in 0 until mark && mark < say.indexOf("voiceJob = "))
         val job = say.substring(say.indexOf("voiceJob = "))
         val outs = Regex("return@launch").findAll(job).toList()
-        assertEquals(4, outs.size)
+        // 22 Dec 2026: a fifth, the phone's voice that never came back with a plan (HudhudListen.VOICE_WAIT_MS).
+        assertEquals(5, outs.size)
         for (o in outs) {
             val before = job.substring(maxOf(0, o.range.first - 160), o.range.first)
             assertTrue("a way out of say() leaves him talking: …$before", before.contains("notSaying()"))
@@ -91,6 +92,22 @@ class HudhudMicSheetSourceTest {
         assertTrue(body(sheet, "hearMyself").contains("refresh(byTap = !again)"))
         val r = body(sheet, "refresh")
         assertTrue(r.contains("HudhudVoiceMode.showAtOnce(byTap, want, conversing)") && r.contains("micBusy = ears.listening || boxUp"))
+    }
+
+    /** 22 Dec 2026 (MIC-3, BC-1598, BC-1599): his voice and a settings sheet never stand over an open microphone; a lost voice or sound ends. */
+    @Test fun `the microphone is let go before he speaks, and a voice or a sound that is lost ends the talk`() {
+        val say = body(sheet, "say")
+        assertTrue(say.indexOf("takeTurnFromMic()") in 0 until say.indexOf("voiceJob = "))
+        assertTrue(body(sheet, "openSettings").contains("takeTurnFromMic()"))
+        assertEquals("settings open by one way", setOf("openSettings"), functionsWith(sheet, "HudhudVoiceSheet.show(host"))
+        assertTrue(say.contains("withTimeoutOrNull(HudhudListen.VOICE_WAIT_MS)"))
+        val now = body(sheet, "speakNow")
+        assertTrue(now.contains("HudhudListen.speechLongest(") && now.contains("override fun onInterrupted()"))
+        val taken = body(sheet, "soundTaken")
+        assertTrue(taken.contains("silence()") && taken.contains("endConversation(END_FAULT)") && taken.contains("ears.cancel(HudhudEars.CANCEL_SOUND)"))
+        // Google's box opens from the owner's own tap only: never from a fault by itself.
+        assertTrue(body(sheet, "heardNothing").contains("HudhudListen.troubleCard("))
+        assertTrue(!body(sheet, "onTrouble").contains("googleBox()"))
     }
 
     @Test fun `the ears follow the table for words before ready, the ready wait and the report`() {

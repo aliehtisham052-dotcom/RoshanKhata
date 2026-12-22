@@ -5870,4 +5870,38 @@
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>
     </plurals>
+
+    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
+    <string name="hudhud_chat_how_warm">All is well, thank you. Ask whatever you need to check.</string>
+    <string name="hudhud_chat_bye_warm">Goodbye. Your book stays safe on this phone.</string>
+    <string name="hudhud_chat_bye_warm_pc">Goodbye. Your book stays safe on this computer.</string>
+    <string name="hudhud_chat_doing">I\'m looking after your khata. To see someone\'s account, just say the name.</string>
+    <string name="hudhud_chat_small">Good to talk with you. If there\'s anything to check in your khata, just ask.</string>
+    <string name="hudhud_can_voice">My voice: “say it again”, “slower”, “faster”, “be quiet”, “turn your voice on” or “off”</string>
+    <string name="hudhud_faith_told_tawheed_1">In Islam, Allah is One — He has no partner and nothing is like Him. This is Tawheed, the foundation of Islam. Surah Al-Ikhlas begins: “Say: He is Allah, the One.”</string>
+    <string name="hudhud_faith_told_tawheed_2">The Quran also gives a proof from the order of the world: had there been other gods in the heavens and the earth besides Allah, both would have fallen into disorder (21:22). And the hoopoe told Prophet Sulaiman (peace be upon him): “Allah — there is no god but Him, the Lord of the Great Throne” (27:26).</string>
+    <string name="hudhud_faith_told_hamd_1">In Islam, all praise belongs to Allah, Lord of the worlds — Alhamdulillah. Everything in the heavens and the earth glorifies Him with His praise, though people do not understand how they do it (17:44); even the birds with wings spread know their own prayer and glorification (24:41).</string>
+    <string name="hudhud_faith_told_hamd_2">The Quran tells that Prophet Shuaib (peace be upon him) said: “My success is only through Allah; in Him I trust and to Him I turn” (11:88).</string>
+    <string name="hudhud_faith_told_risalat_1">In Islam, Sayyiduna Muhammad ﷺ is the Messenger of Allah and the last of the prophets. The Kalima says it: “I bear witness that there is no god but Allah, and I bear witness that Muhammad is the Messenger of Allah.”</string>
+    <string name="hudhud_faith_told_risalat_2">The Quran says: “Muhammad is not the father of any of your men, but he is the Messenger of Allah and the Seal of the Prophets” (33:40). And: “Allah and His angels send blessings on the Prophet; O believers, send blessings on him and greet him with peace” (33:56) — so Muslims say: Sallallahu alayhi wa sallam.</string>
+    <string name="hudhud_faith_mode_title">Faith and personal content</string>
+    <string name="hudhud_faith_mode_help">A question of faith is answered when you ask it. Here you choose what is shown without asking. This choice stays only on this device.</string>
+    <string name="hudhud_faith_mode_quiet">Off</string>
+    <string name="hudhud_faith_mode_tab">Show the tab</string>
+    <string name="hudhud_faith_mode_full">Full</string>
+    <string name="hudhud_faith_offer">These questions can have a quiet Personal tab of their own. You can change this any time in Hudhud\'s settings.</string>
+    <string name="hudhud_faith_offer_yes">Show the Personal tab</string>
+    <string name="hudhud_vm_ready">Getting ready…</string>
+    <string name="hudhud_vm_heard">Heard you…</string>
+    <string name="hudhud_vm_thinking">Looking…</string>
+    <string name="hudhud_vm_voice">Voice is coming…</string>
+    <string name="hudhud_vm_example">Speak, e.g. “today\'s sale”</string>
+    <string name="hudhud_mic_fault">The microphone didn\'t work this time. Try again, or type your question.</string>
+    <string name="hudhud_mic_refused">To hear you I need the microphone. You can allow it here, or type your question.</string>
+    <string name="hudhud_mic_service">The phone\'s speech service isn\'t answering right now. Try again in a moment, or type your question.</string>
+    <string name="hudhud_mic_again">Try again</string>
+    <string name="hudhud_mic_box">Use the phone\'s voice search</string>
+    <string name="hudhud_act_on_phone">I do that on the phone. Here I answer in writing.</string>
+    <string name="hudhud_log_owner_only">Only the owner can open the question log.</string>
+    <!-- BATCH H: end. -->
 </resources>

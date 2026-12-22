@@ -75,6 +75,21 @@ object HudhudVoiceMode {
         Phase.IDLE -> if (micBusy) Tap.FINISH else Tap.START
     }
 
+    /** The one short word of what he is doing (22 Dec 2026, BC-1602). */
+    enum class Status { NONE, READY, LISTENING, HEARD, THINKING, VOICE_COMING, SPEAKING }
+
+    /**
+     * The status word for the look on the screen: "listening" only while the microphone really hears ([armed]) and the recogniser has not
+     * yet said the speech ended ([heardEnd]); "speaking" only once his voice is heard ([sounding]). Before, the first word of a quick
+     * speaker was lost under "listening", and three and a half seconds of silence stood under "speaking".
+     */
+    fun status(shown: Phase, armed: Boolean, heardEnd: Boolean, sounding: Boolean): Status = when (shown) {
+        Phase.IDLE -> Status.NONE
+        Phase.LISTENING -> if (heardEnd) Status.HEARD else if (armed) Status.LISTENING else Status.READY
+        Phase.THINKING -> Status.THINKING
+        Phase.SPEAKING -> if (sounding) Status.SPEAKING else Status.VOICE_COMING
+    }
+
     /** What the hint under the status says a tap will do (0: no hint), so the button never surprises him. */
     enum class Hint { NONE, TAP_TO_STOP, TAP_TO_TALK }
 

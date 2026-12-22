@@ -248,3 +248,14 @@ The app module is compiled first by CI. Not checked here: how a given phone's re
 (`onReadyForSpeech` vs `onPartialResults` vs `onResults` after `stopListening`); whether the phone plays its own earcon
 for the carry-on's restart; whether the speech engine's `onStop` comes after `onDone`; the dialog's look in the nine
 languages.
+
+## 22 Dec 2026
+
+- A recogniser that ends a silent session by itself is opened again once at most (`HudhudListen.SILENT_RESTARTS` = 1).
+- The status word says what is true (`HudhudVoiceMode.status`): "getting ready" until the recogniser is ready, "listening" while it hears,
+  "heard you" after its end of speech, "voice is coming" until the phone's voice is really heard, then "speaking".
+- Why nothing was heard has one table (`HudhudListen.troubleCard`): not allowed, busy, fault, service, offline, pack. The phone's voice
+  search box opens only from the owner's tap.
+- The phone's voice has `VOICE_WAIT_MS` to be ready and `speechLongest` to end; then the answer stays written (`VOICE_LOST` 0 and 1).
+- Another app taking the sound for good, or for a moment while he speaks, ends the talk (`SOUND_TAKEN`).
+- "Hear again" and his settings let the microphone go first (`takeTurnFromMic`).

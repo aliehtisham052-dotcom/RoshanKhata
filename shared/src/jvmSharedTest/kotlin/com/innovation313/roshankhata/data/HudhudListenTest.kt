@@ -84,6 +84,41 @@ class HudhudListenTest {
         assertTrue(HudhudListen.OPEN_QUIET_MS > HudhudListen.QUIET_MS)
     }
 
+    // ----------------------------------------------------------------------------------- why nothing was heard, one card each
+
+    /** BC-1601 (22 Dec 2026): every trouble in every situation has the card that is true there; a box never opens by itself. */
+    @Test fun troubleCardTable() {
+        val yes = listOf(false, true)
+        for (t in HudhudListen.MicTrouble.values()) for (phone in yes) for (net in yes) {
+            val refused = HudhudListen.troubleCard(t, phone, net, micGranted = false)
+            assertEquals(
+                "$t refused", if (t == HudhudListen.MicTrouble.NOTHING_HEARD) HudhudListen.TroubleCard.NOTHING else HudhudListen.TroubleCard.ALLOW, refused
+            )
+            val card = HudhudListen.troubleCard(t, phone, net, micGranted = true)
+            assertTrue("$t: Allow with the microphone allowed", card != HudhudListen.TroubleCard.ALLOW)
+            // "There's no internet" is never said while there is.
+            if (net && t != HudhudListen.MicTrouble.OFFLINE) assertTrue("$t $phone", card != HudhudListen.TroubleCard.OFFLINE)
+            // The online service is no matter of a phone kept to itself.
+            if (phone) assertTrue("$t", card !in setOf(HudhudListen.TroubleCard.SERVICE, HudhudListen.TroubleCard.OFFLINE, HudhudListen.TroubleCard.PACK))
+        }
+        fun card(t: HudhudListen.MicTrouble, phone: Boolean = false, net: Boolean = true) = HudhudListen.troubleCard(t, phone, net, true)
+        assertEquals(HudhudListen.TroubleCard.FAULT, card(HudhudListen.MicTrouble.MIC))
+        assertEquals("a fault of sound is no lack of the language", HudhudListen.TroubleCard.FAULT, card(HudhudListen.MicTrouble.MIC, phone = true))
+        assertEquals(HudhudListen.TroubleCard.SERVICE, card(HudhudListen.MicTrouble.OTHER))
+        assertEquals(HudhudListen.TroubleCard.OFFLINE, card(HudhudListen.MicTrouble.OTHER, net = false))
+        assertEquals(HudhudListen.TroubleCard.LOCAL_PACK, card(HudhudListen.MicTrouble.PACK_MISSING, phone = true))
+        assertEquals(HudhudListen.TroubleCard.PACK, card(HudhudListen.MicTrouble.PACK_MISSING))
+    }
+
+    /** BC-1598 (22 Dec 2026): a voice that never says it ended is let go, and never before a slow voice could have finished. */
+    @Test fun `the longest speech grows with the answer and with a slower pace`() {
+        assertTrue(HudhudListen.speechLongest(0, 1f) >= 10_000L)
+        // The slowest pace he can be set to says about seven letters a second: a real answer of 2,000 letters needs under 290 s.
+        assertTrue(HudhudListen.speechLongest(2_000, 0.6f) > 2_000 / 7 * 1_000L)
+        assertTrue(HudhudListen.speechLongest(500, 0.6f) > HudhudListen.speechLongest(500, 1f))
+        assertTrue(HudhudListen.speechLongest(100, 0f) > 0L)
+    }
+
     // ----------------------------------------------------------------------------------- the recogniser ending by itself
 
     /**
@@ -94,10 +129,10 @@ class HudhudListenTest {
      * owner's turn before he had begun.
      */
     @Test fun `a recogniser that gives up on silence is started again within the turn, a bounded number of times`() {
-        assertEquals(2, HudhudListen.SILENT_RESTARTS)
+        // 1 since 22 Dec 2026 (BC-1597): two restarts were five tones for one tap with nothing said.
+        assertEquals(1, HudhudListen.SILENT_RESTARTS)
         assertTrue(HudhudListen.listenOnAfterSilence(sinceOpened = 2_500, restarts = 0))
-        assertTrue(HudhudListen.listenOnAfterSilence(sinceOpened = 5_000, restarts = 1))
-        assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = 7_000, restarts = 2))
+        assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = 5_000, restarts = 1))
         assertFalse(HudhudListen.listenOnAfterSilence(sinceOpened = HudhudListen.NOTHING_MS - 500, restarts = 0))
         assertFalse(HudhudVoiceMode.silentRearm(sinceOpened = 800, sessionLength = 800, rearms = 0))
     }

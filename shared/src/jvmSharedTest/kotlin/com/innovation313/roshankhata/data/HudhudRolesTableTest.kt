@@ -520,7 +520,12 @@ class HudhudRolesTableTest {
         assertTrue("Access.can changed shape: re-read the roles", "isOwner -> true" in access && "p !in OWNER_ONLY" in access)
         assertTrue("OWNER_ONLY changed", "setOf(Permission.SETTINGS, Permission.BACKUP, Permission.STAFF)" in access)
         // The helper's phone is a read-only book with counter mode off: it is the owner of its copy and refuses the forms.
-        assertTrue(HudhudRolesTable.may(Role.HELPER, Gate.STAFF))
+        // Its staff answers ask viewer() themselves (BC-1610: a helper's phone was told salaries).
+        assertFalse(HudhudRolesTable.may(Role.HELPER, Gate.STAFF))
+        for ((file, fn) in listOf("AnswerRecordFacts.kt" to "staffPay", "AnswerRecordFacts.kt" to "staffPaid",
+            "AnswerRecordFacts.kt" to "attendance", "AnswerFacts.kt" to "staffMonth")) {
+            assertTrue("$file:$fn must refuse a helper's copy", "if (!staff() || c.viewer()) return" in body(file, fn))
+        }
         assertTrue(HudhudRolesTable.viewer(Role.HELPER))
         assertFalse(HudhudRolesTable.viewer(Role.OWNER))
         // Every kind of form refuses a read-only copy: both form-offering kinds ask viewer().

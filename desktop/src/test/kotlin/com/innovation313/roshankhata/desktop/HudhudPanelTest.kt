@@ -115,7 +115,9 @@ class HudhudPanelTest {
             val env = env()
             for (ask in listOf(Hudhud.Ask.Voice(Hudhud.VoiceChange.SLOWER), Hudhud.Ask.Act(Hudhud.Move.FLY))) {
                 val card = HudhudDeskEnv.forDesk(AnswerBook.answer(env, dao, ask, emptyList()), env.words)
-                assertEquals(listOf(env.words.text(W.hudhud_intro_pc)), card.lines)
+                // Asked to fly he says he does it on the phone (22 Dec 2026); the rest is the line about writing.
+                val line = if (ask is Hudhud.Ask.Act) W.hudhud_act_on_phone else W.hudhud_intro_pc
+                assertEquals(listOf(env.words.text(line)), card.lines)
                 assertNull(card.voice)
                 assertNull(card.act)
             }
@@ -261,5 +263,17 @@ class HudhudPanelTest {
         } finally {
             db.close()
         }
+    }
+
+    @Test
+    fun `the faith choice is this computer's own, off until chosen, and its offer is told once`() {
+        val env = env()
+        assertEquals(com.innovation313.roshankhata.data.FaithMode.QUIET, env.faithMode())
+        assertTrue(env.faithOfferDue())
+        env.faithOfferTold()
+        assertFalse(env.faithOfferDue())
+        env.setFaithMode(com.innovation313.roshankhata.data.FaithMode.REVEALED)
+        assertEquals(com.innovation313.roshankhata.data.FaithMode.REVEALED, env.faithMode())
+        assertTrue("the greeting is a line said to him, not a heading", HudhudDeskEnv.opening(env).greets)
     }
 }

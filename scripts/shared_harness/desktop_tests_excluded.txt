@@ -45,3 +45,6 @@ InvoiceOneRuleDesktopTest.kt	CI only: Invoice.kt (Room entities) does not compil
 AnswerFiguresLedgerTest.kt	Room DAO: CI only
 AnswerFiguresStockCostTest.kt	Room DAO: CI only
 HudhudSyncFreshnessTest.kt	Room DAO: CI only (AnswerFigureBase, the computer's words)
+HudhudSheetFreshBalanceTest.kt	Room DAO: CI only
+HudhudSoldTwoUnitsTest.kt	Room DAO: CI only
+HudhudSoldAfterRenameTest.kt	Room DAO: CI only (needs the MONEY batch: sales grouped by product)

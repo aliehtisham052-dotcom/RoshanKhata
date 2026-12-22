@@ -176,6 +176,9 @@ object HudhudKnowledge {
         // rule of who owes it is no dispute; only a word that asks what is allowed, or a fatwa, goes to a scholar.
         if (has(bare, RULING)) return KnowLimit.RULING
         if (has(bare, HALAL_HARAM) && !book && VoiceQuestion.classify(heard) == null && FIGURE.find(heard) == null) return KnowLimit.RULING
+        // How to pray, fast or wash, and who inherits how much (22 Dec 2026, FAI: no rulings of his own): the same calm card. A customer's
+        // name or a word of the book beside it ("namaz ke baad Kamran ka hisaab") keeps the sentence the shop's.
+        if (!book && !person && !goods && ((has(bare, WORSHIP) && has(bare, HOW_DONE)) || (has(bare, INHERITANCE) && has(bare, SHARED) && !has(bare, HEIR_KEY)))) return KnowLimit.RULING
 
         // A tax rate: a tax word with a word of rate, never with a product (its own tax rate is the book's) nor a past sum.
         if (has(bare, TAX) && has(bare, RATE) && !goods && !has(bare, TAX_PAST)) return KnowLimit.TAX_RATE
@@ -256,6 +259,22 @@ object HudhudKnowledge {
         "জায়েজ", "নাজায়েজ", "ফতোয়া", "শরিয়ত", "শরীয়ত", "রিবা", "মাকরুহ",
         "fatwa", "syariah", "syariat", "riba", "makruh", "boleh menurut islam", "hukum islam"
     )
+
+    /** Acts of worship; with [HOW_DONE], how one is done: a scholar's to teach, never his. */
+    private val WORSHIP = listOf("namaz", "namaaz", "salah", "salat", "roza", "rozay", "roze", "wuzu", "wudu", "ghusl", "tayammum",
+        "نماز", "روزہ", "روزے", "وضو", "غسل", "تیمم", "روزو", "الصلاة", "الصيام", "الوضوء", "روزه", "नमाज", "नमाज़", "रोजा", "रोज़ा", "वुजू",
+        "নামাজ", "নামায", "রোজা", "ওযু", "অজু", "shalat", "sholat", "puasa", "wudhu")
+    private val HOW_DONE = listOf("kaise", "kese", "tareeqa", "tariqa", "tarika", "rakat", "rakaat", "toot", "tootta", "qaza", "how to", "how do", "how many",
+        "کیسے", "طریقہ", "رکعت", "ٹوٹ", "قضا", "ڪيئن", "طريقو", "كيف", "كم ركعة", "چگونه", "چطور", "कैसे", "तरीका", "रकात", "কীভাবে", "কিভাবে", "নিয়ম",
+        "bagaimana", "cara", "berapa rakaat")
+    /** An estate; with [SHARED], who gets how much of it. "Waris" alone is the app's own page and is not here. */
+    private val INHERITANCE = listOf("wirasat", "virasat", "warasat", "meeras", "miras", "inheritance", "وراثت", "میراث", "وراثت", "الميراث", "الإرث", "ارث",
+        "विरासत", "मीरास", "উত্তরাধিকার", "মিরাস", "warisan")
+    /** "Waris ki chaabi" (the heir's key) is the app's own page, never a share of an estate. */
+    private val HEIR_KEY = listOf("chabi", "chaabi", "chabhi", "key", "چابی", "کنجی", "चाबी", "চাবি", "مفتاح", "کلید", "kunci")
+
+    private val SHARED = listOf("hissa", "hissay", "hisse", "taqseem", "taqsim", "batwara", "kitna", "kaise", "share", "shares", "divide", "divided", "how",
+        "حصہ", "حصے", "تقسیم", "کتنا", "کیسے", "حصو", "نصيب", "تقسيم", "سهم", "हिस्सा", "बंटवारा", "कितना", "कैसे", "ভাগ", "অংশ", "কত", "bagian", "dibagi", "pembagian")
 
     /** "Halal" and "haram" ask a ruling only when nothing of the book and no figure is beside them. */
     private val HALAL_HARAM = listOf("halal", "haram", "حلال", "حرام", "हलाल", "हराम", "হালাল", "হারাম")

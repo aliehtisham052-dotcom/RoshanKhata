@@ -72,8 +72,12 @@ object HudhudListen {
      * (8 Dec 2026, [HudhudVoiceMode]): the restart is invisible on the sheet, the turn lasts until [NOTHING_MS], and a
      * session that ended at once is never restarted ([HudhudVoiceMode.silentRearm]). The phone's own start sound, where its
      * recogniser plays one, may still be heard per session: the mic report counts them (REARM_SILENT).
+     *
+     * 1 since 22 Dec 2026 (BC-1597, the owner's recording): two silent restarts were five tones in 4.7 seconds for one tap with
+     * nothing said — his "irregular mic". One restart keeps a second chance for a slow speaker; the turn may then end before
+     * [NOTHING_MS] on a phone whose recogniser gives up after two seconds, calmly and with the note to tap again.
      */
-    const val SILENT_RESTARTS = 2
+    const val SILENT_RESTARTS = 1
 
     /** Less of the wait left than this, and a silent recogniser is not started again. */
     const val MIN_LEFT_MS = 1500L
@@ -352,6 +356,68 @@ object HudhudListen {
     /** How long after his voice went quiet the conversation listens again: a breath, and never inside [MIN_GAP_MS]. */
     fun reopenDelay(now: Long, lastClosedAt: Long): Long = maxOf(LISTEN_AGAIN_MS, gapWait(now, lastClosedAt))
 
+    // ------------------------------------------------------------------------------- his voice and the waits (22 Dec 2026)
+
+    /** How long the phone's voice may take to be made ready before the answer is left written and said to be so (BC-1598). */
+    const val VOICE_WAIT_MS = 4_000L
+
+    /** How long the phone may take to say which languages it hears itself; then it is taken as not saying (BC-1599). */
+    const val SUPPORT_WAIT_MS = 2_000L
+
+    /**
+     * The longest [chars] letters can take to be said at [rate] (1: the voice's own): a voice whose end never comes after this is over
+     * (BC-1598: an engine that died in the middle of an answer left "speaking" on the screen). Four times slower than any voice
+     * reads, so a real answer is never cut.
+     */
+    fun speechLongest(chars: Int, rate: Float): Long =
+        15_000L + (chars.coerceAtLeast(0) * 300f / rate.coerceIn(0.3f, 3f)).toLong()
+
+    // ------------------------------------------------------------------------------- why nothing was heard (22 Dec 2026)
+
+    /** What went wrong with a listening, as the ears tell it (ui/HudhudEars.Trouble, by the same names). */
+    enum class MicTrouble { NOTHING_HEARD, OFFLINE, PACK_MISSING, NOT_OFFLINE_HERE, BUSY, MIC, OTHER }
+
+    /** The card a trouble gets: one for each thing the owner can do about it. */
+    enum class TroubleCard {
+        /** Nothing said: one calm line. */
+        NOTHING,
+        /** The microphone is not allowed: say so, with Allow. */
+        ALLOW,
+        /** Another app holds it. */
+        BUSY,
+        /** It was allowed and did not work: try again. */
+        FAULT,
+        /** There is internet and the recogniser did not answer: try again, or the phone's own voice search from a button. */
+        SERVICE,
+        /** No internet. */
+        OFFLINE,
+        /** No internet and this phone cannot hear the language by itself. */
+        OFFLINE_NONE,
+        /** No internet, and the language can be downloaded. */
+        PACK,
+        /** Kept on this phone by the owner's choice: the language can be downloaded. */
+        LOCAL_PACK,
+        /** Kept on this phone by the owner's choice: it cannot hear the language. */
+        LOCAL_NONE
+    }
+
+    /**
+     * The one table (BC-1601, 22 Dec 2026): a refused microphone and an audio fault used to be told as "there's no internet" or "this phone
+     * can't hear this language", and any other fault opened Google's box unasked. [phoneOnly]: the owner chose to be heard on this
+     * phone only; [networkUp]: there is internet now, whatever he chose; [micGranted]: the microphone is allowed.
+     */
+    fun troubleCard(trouble: MicTrouble, phoneOnly: Boolean, networkUp: Boolean, micGranted: Boolean): TroubleCard = when {
+        trouble == MicTrouble.NOTHING_HEARD -> TroubleCard.NOTHING
+        !micGranted -> TroubleCard.ALLOW
+        trouble == MicTrouble.BUSY -> TroubleCard.BUSY
+        trouble == MicTrouble.MIC -> TroubleCard.FAULT
+        trouble == MicTrouble.PACK_MISSING -> if (phoneOnly) TroubleCard.LOCAL_PACK else TroubleCard.PACK
+        trouble == MicTrouble.NOT_OFFLINE_HERE -> if (phoneOnly) TroubleCard.LOCAL_NONE else TroubleCard.OFFLINE_NONE
+        trouble == MicTrouble.OFFLINE -> if (phoneOnly) TroubleCard.LOCAL_NONE else TroubleCard.OFFLINE
+        phoneOnly -> TroubleCard.FAULT
+        else -> if (networkUp) TroubleCard.SERVICE else TroubleCard.OFFLINE
+    }
+
     // ------------------------------------------------------------------------------- the mic report (7 Dec 2026)
 
     /** One line of the mic report: what happened. Only names and numbers: there is no field a word could go into. */
@@ -387,7 +453,11 @@ object HudhudListen {
         /** A fault or a silent end came after words: the words were answered instead (code: the error or trouble number). */
         WORDS_KEPT,
         /** A question still had no card after HudhudVoiceMode.ANSWER_WAIT_MS: a "still looking" note, nothing cancelled (code: seconds). */
-        ANSWER_SLOW
+        ANSWER_SLOW,
+        /** The phone's voice was not ready in [VOICE_WAIT_MS], or its end never came (code: 0 not ready, 1 no end; 22 Dec 2026). */
+        VOICE_LOST,
+        /** Another app took the sound while the conversation lasted: it ended (22 Dec 2026). */
+        SOUND_TAKEN
     }
 
     /**

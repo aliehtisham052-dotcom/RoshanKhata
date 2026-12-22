@@ -1,75 +1,90 @@
 package com.innovation313.roshankhata.data
 
-import kotlin.math.abs
-import kotlin.random.Random
+import kotlin.math.PI
+import kotlin.math.sin
 
 /**
- * The arithmetic of Hudhud's flights inside the open sky at the top of his sheet (14 Nov 2026, the owner: "wo screen se
- * bahar na jaye… ek jagah se doosri jagah thodi movement ho, phir wo doosri jagah baithe ya pehli jagah"). Pure, so a test
- * holds it: where the three perches are (mirrored in right-to-left), which perch he goes to, the arc he follows (it never
- * rises above the room there is, so he can never leave the sheet), and how long a flight takes.
+ * The arithmetic of Hudhud's small movements on his one perch (22 Dec 2026, BC-1593; the owner: his flying about looked aimless). Until then
+ * he had three perches and flew between them on arcs worked out here. Now each thing he does has one calm movement of its own, and
+ * these are its limits, held by HudhudMotionTest: he breathes while he rests and speaks, sways a little while he looks in the book,
+ * leans towards the voice while he listens. Pure; the phone draws it (ui/HudhudActs).
  */
 object HudhudMotion {
 
-    /** Perches: 0 at the start side, 1 in the middle, 2 at the end side. */
-    const val PERCHES = 3
+    /** One breath, and how often he takes one: at rest, and while he speaks. */
+    const val BREATH_MS = 2_400L
+    const val REST_EVERY_MS = 6_000L
+    const val SPEAK_EVERY_MS = 4_000L
+    /** How much a breath raises him: under two pixels in a hundred. */
+    const val BREATH = 0.018f
+    /** After this long at rest he is still: nothing moves on a phone left open on the counter. */
+    const val STILL_AFTER_MS = 60_000L
+
+    const val SWAY_DEG = 1.5f
+    const val SWAY_MS = 2_800L
+    const val LEAN_DEG = 6f
+
+    /** No act rises higher or lasts longer than this. */
+    const val MAX_RISE_DP = 26f
+    const val MAX_ACT_MS = 2_000L
+    /** A change of what he is doing ends an act within this. */
+    const val INTERRUPT_MS = 120L
+
+    /** His height at [t] milliseconds into a rest, breathing once [every]: 1 at both ends of a breath and between breaths. */
+    fun breathScale(t: Long, every: Long = REST_EVERY_MS): Float {
+        val into = t.coerceAtLeast(0L) % every.coerceAtLeast(BREATH_MS)
+        if (into >= BREATH_MS) return 1f
+        val half = sin(PI * into / BREATH_MS)
+        return 1f + BREATH * (half * half).toFloat()
+    }
+
+    /** His turn from side to side at [t] milliseconds of looking in the book, in degrees; it starts from upright. */
+    fun swayDegrees(t: Long): Float = SWAY_DEG * sin(2.0 * PI * (t.coerceAtLeast(0L) % SWAY_MS) / SWAY_MS).toFloat()
+
+    /** How far he leans towards a voice of [level] (0 to 1), in degrees. */
+    fun leanDegrees(level: Float): Float = LEAN_DEG * level.coerceIn(0f, 1f)
+
+    /** What he can be asked to do, in his place, and how long each lasts. [LITTLE_HOP] answers a tap and good news. */
+    enum class Act(val millis: Long) { FLAP(1_300L), HOP(1_140L), DANCE(1_780L), LITTLE_HOP(380L) }
 
     /**
-     * The left edge of the stage on perch [index], inside a sky [skyWidth] wide: [edge] in from each side, the middle exactly
-     * in the middle; [rtl] mirrors the order (the start side is the right).
+     * Where he is during an act: aside and up from his perch in dp, his turn in degrees, his height (1 is his own), and his wings
+     * raised, folded, or (null) as the drawing of what he is doing has them.
      */
-    fun perchLeft(index: Int, skyWidth: Float, stageWidth: Float, edge: Float, rtl: Boolean): Float {
-        val span = (skyWidth - 2f * edge - stageWidth).coerceAtLeast(0f)
-        val share = when (index) {
-            0 -> 0f
-            1 -> 0.5f
-            else -> 1f
-        }
-        return edge + (if (rtl) 1f - share else share) * span
-    }
+    data class Place(val xDp: Float, val riseDp: Float, val turn: Float, val scaleY: Float, val wingsUp: Boolean?)
 
-    /** A perch other than [home] (a flight always goes somewhere); [last], the one he flew to before, is avoided when another is left. */
-    fun otherPerch(home: Int, last: Int?, random: Random = Random): Int {
-        val others = (0 until PERCHES).filter { it != home }
-        val fresh = others.filter { it != last }.ifEmpty { others }
-        return fresh[random.nextInt(fresh.size)]
-    }
+    private val REST = Place(0f, 0f, 0f, 1f, null)
 
-    /** A number in 0 until [n]. */
-    fun pick(n: Int, random: Random = Random): Int = random.nextInt(n.coerceAtLeast(1))
-
-    /** A cubic arc from ([x0], [y0]) to ([x1], [y1]) with its two control points. */
-    data class Arc(
-        val x0: Float, val y0: Float, val c1x: Float, val c1y: Float, val c2x: Float, val c2y: Float, val x1: Float, val y1: Float
-    ) {
-        /** The arc's point at [t] in 0..1. */
-        fun at(t: Float): Pair<Float, Float> {
-            val u = 1f - t
-            val x = u * u * u * x0 + 3f * u * u * t * c1x + 3f * u * t * t * c2x + t * t * t * x1
-            val y = u * u * u * y0 + 3f * u * u * t * c1y + 3f * u * t * t * c2y + t * t * t * y1
-            return x to y
+    /** His place [t] milliseconds into [act]: on his perch, upright, at both ends of it. */
+    fun at(act: Act, t: Long): Place {
+        if (t <= 0L || t >= act.millis) return REST
+        val part = t.toFloat() / act.millis
+        return when (act) {
+            // Up from the perch, four beats of the wings, and down again.
+            Act.FLAP -> Place(0f, FLAP_DP * arch(part), 0f, 1f, wingsUp = (part * 8).toInt() % 2 == 0)
+            // Three hops, each lower than the one before.
+            Act.HOP -> hop(part * 3, 24f, 0.75f)
+            Act.LITTLE_HOP -> hop(part, 8f, 1f)
+            // Two steps each way with a small lean, his wings opening on the second.
+            Act.DANCE -> {
+                val fade = arch(part)
+                val step = sin(2.0 * PI * 2 * part).toFloat()
+                Place(10f * step * fade, 4f * kotlin.math.abs(step) * fade, 7f * step * fade, 1f, wingsUp = part in 0.5f..0.9f)
+            }
         }
     }
 
-    /**
-     * The arc of a flight between two places on the same level, rising [rise] at its highest and no more (a cubic with both
-     * controls at four thirds of the rise reaches exactly the rise in the middle and never passes it): he starts and ends
-     * slowly and the arc keeps him inside the room he has above his perch. [rise] below nothing is nothing: a flat path.
-     */
-    fun arc(x0: Float, y0: Float, x1: Float, y1: Float, rise: Float): Arc {
-        val up = rise.coerceAtLeast(0f)
-        val level = minOf(y0, y1)
-        val control = level - up * 4f / 3f
-        val dx = x1 - x0
-        return Arc(x0, y0, x0 + dx * 0.2f, control, x1 - dx * 0.2f, control, x1, y1)
+    private const val FLAP_DP = 26f
+
+    /** One of [hops] equal hops: [high] dp, each next one [less] of the last. */
+    private fun hop(hops: Float, high: Float, less: Float): Place {
+        val n = hops.toInt()
+        val up = arch(hops - n)
+        var top = high
+        repeat(n) { top *= less }
+        return Place(0f, top * up, 0f, 1f, wingsUp = null)
     }
 
-    /** How long a flight of [distance] takes in a sky [width] wide: a short hop across is quick, the whole width a little under a second and a half. */
-    fun flightMillis(distance: Float, width: Float): Long {
-        val share = if (width <= 0f) 0f else (abs(distance) / width).coerceIn(0f, 1f)
-        return (MIN_FLIGHT_MS + (MAX_FLIGHT_MS - MIN_FLIGHT_MS) * share).toLong()
-    }
-
-    const val MIN_FLIGHT_MS = 700f
-    const val MAX_FLIGHT_MS = 1400f
+    /** 0 at both ends, 1 in the middle. */
+    private fun arch(part: Float): Float = sin(PI * part.coerceIn(0f, 1f)).toFloat()
 }

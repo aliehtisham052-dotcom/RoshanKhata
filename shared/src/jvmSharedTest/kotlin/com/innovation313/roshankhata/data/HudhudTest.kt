@@ -172,10 +172,11 @@ class HudhudTest {
         assertEquals(Ask.Today, ask("صبح بخیر"))
     }
 
-    @Test fun `salaam in Pakistan and the OIC's countries, the hour's own greeting elsewhere`() {
+    @Test fun `salaam in Pakistan, the hour's own greeting elsewhere`() {
         assertEquals(Hudhud.Greeting.SALAAM, Hudhud.greeting(ShopCountry.PAKISTAN, 20))
-        assertEquals(Hudhud.Greeting.SALAAM, Hudhud.greeting(ShopCountry.INDONESIA, 9))
-        assertEquals(Hudhud.Greeting.SALAAM, Hudhud.greeting(ShopCountry.NIGERIA, 15))
+        // Changed 22 Dec 2026 (BC-1590): a person's faith is not his shop's country (HudhudFaithModeTest has the whole table).
+        assertEquals(Hudhud.Greeting.MORNING, Hudhud.greeting(ShopCountry.INDONESIA, 9))
+        assertEquals(Hudhud.Greeting.AFTERNOON, Hudhud.greeting(ShopCountry.NIGERIA, 15))
         assertEquals(Hudhud.Greeting.MORNING, Hudhud.greeting(ShopCountry.INDIA, 9))
         assertEquals(Hudhud.Greeting.AFTERNOON, Hudhud.greeting(ShopCountry.INDIA, 13))
         assertEquals(Hudhud.Greeting.EVENING, Hudhud.greeting(ShopCountry.UNITED_KINGDOM, 19))

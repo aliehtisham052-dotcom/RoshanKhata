@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +38,7 @@ import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.Automations
 import com.innovation313.roshankhata.data.DayCloseMath
 import com.innovation313.roshankhata.data.DesktopDatabase
+import com.innovation313.roshankhata.data.FaithMode
 import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.Hudhud
 import com.innovation313.roshankhata.data.HudhudAliasRead
@@ -44,6 +46,7 @@ import com.innovation313.roshankhata.data.HudhudContext
 import com.innovation313.roshankhata.data.HudhudTurn
 import com.innovation313.roshankhata.data.HudhudAliasWords
 import com.innovation313.roshankhata.data.HudhudDialogue
+import com.innovation313.roshankhata.data.HudhudKept
 import com.innovation313.roshankhata.data.HudhudLook
 import com.innovation313.roshankhata.data.HudhudReadFailure
 import com.innovation313.roshankhata.data.HudhudReply
@@ -144,6 +147,14 @@ class HudhudDeskEnv(
 
     override fun privacyDue(): Boolean = prefs.prop(KEY_PRIVACY) != "true"
     override fun privacyTold() = prefs.setProp(KEY_PRIVACY, "true")
+    // Matters of faith and his own story (22 Dec 2026, [FaithMode]): this computer's own choice, never in a backup.
+    override fun faithMode(): FaithMode = FaithMode.of(prefs.prop(KEY_FAITH))
+    override fun setFaithMode(mode: FaithMode) {
+        prefs.setProp(KEY_FAITH, mode.name)
+        prefs.setProp(KEY_FAITH_OFFER, "true")
+    }
+    override fun faithOfferDue(): Boolean = prefs.prop(KEY_FAITH_OFFER) != "true"
+    override fun faithOfferTold() = prefs.setProp(KEY_FAITH_OFFER, "true")
     override fun radarOn(): Boolean = RadarDesk.on
     /** The computer never holds a helper's read-only copy. */
     override fun viewer(): Boolean = false
@@ -245,6 +256,8 @@ class HudhudDeskEnv(
     companion object {
         private const val KEY_CALL_ME = "hudhud_call_me"
         private const val KEY_PRIVACY = "hudhud_privacy_told"
+        private const val KEY_FAITH = "hudhud_faith_mode"
+        private const val KEY_FAITH_OFFER = "hudhud_faith_offer_told"
         private const val CALL_ME_MAX = 30
 
         /** The bell's kinds by name. No else: a kind added to the bell does not build until Hudhud names it. */
@@ -356,10 +369,13 @@ class HudhudDeskEnv(
 
         /**
          * A card made for the phone's voice, look or acts, on the computer: the written line instead (he neither speaks, nor
-         * changes the window's look, nor flies here). Any other card as it is.
+         * changes the window's look, nor flies here). Any other card as it is. Asked to fly, he says that he does it on the phone (22 Dec
+         * 2026): the line about writing was no answer to it.
          */
         fun forDesk(card: AnswerCard, words: Words): AnswerCard =
-            if (card.voice != null || card.look != null || card.lookUndo != null || card.act != null) {
+            if (card.act != null) {
+                AnswerCard(AnswerCard.Mood.CALM, lines = listOf(words.text(W.hudhud_act_on_phone)), ask = card.ask)
+            } else if (card.voice != null || card.look != null || card.lookUndo != null) {
                 AnswerCard(AnswerCard.Mood.CALM, lines = listOf(words.text(W.hudhud_intro_pc)), ask = card.ask)
             } else card
 
@@ -373,7 +389,8 @@ class HudhudDeskEnv(
             if (privacy) env.privacyTold()
             return AnswerCard(
                 AnswerCard.Mood.CALM, label = AnswerBook.greeting(env),
-                lines = listOfNotNull(env.getString(W.hudhud_intro_pc), if (privacy) env.getString(W.hudhud_privacy_once) else null)
+                lines = listOfNotNull(env.getString(W.hudhud_intro_pc), if (privacy) env.getString(W.hudhud_privacy_once) else null),
+                greets = true
             )
         }
 
@@ -427,17 +444,20 @@ fun HudhudPanel(
     var talk by remember(dao) { mutableStateOf(HudhudDialogue.State()) }
     // The last answer that was an answer, for "dobara bolo" (the phone's lastReal): the card again, as it was — unless it was a miss
     // (BC-1170: then the reply plan's guide, HudhudReply.GUIDE, the phone's rule).
-    var lastReal by remember { mutableStateOf<AnswerCard?>(null) }
+    // Only for the person and the book it was given to (BC-1612): a cashier who signs in is never shown the owner's card again.
+    val lastReal = remember { HudhudKept<AnswerCard>() }
+    // Matters of faith: how much is shown here, and whether the chips are the quiet Personal ones.
+    var faith by remember(env) { mutableStateOf(env.faithMode()) }
+    var personal by remember(env) { mutableStateOf(false) }
+    var offering by remember { mutableStateOf(false) }
     // The reply plan (HudhudReply, 15 Dec 2026, the phone's own): its lead line over the card and tail line under it, and the
     // answer's chips before this one (the last sentence's choices, which CALM and GUIDE offer again).
     var lead by remember { mutableStateOf<String?>(null) }
     var tail by remember { mutableStateOf<String?>(null) }
     var lastNext by remember { mutableStateOf<List<Hudhud.Ask>>(emptyList()) }
-    fun talkNow() = HudhudDialogue.current(
-        talk, System.identityHashCode(dao).toLong(),
-        HudhudDialogue.who(Access.account(Access.current), AnswerGate.reports(), AnswerGate.staff()),
-        System.currentTimeMillis()
-    )
+    fun bookNow(): Long = System.identityHashCode(dao).toLong()
+    fun whoNow(): String = HudhudDialogue.who(Access.account(Access.current), AnswerGate.reports(), AnswerGate.staff())
+    fun talkNow() = HudhudDialogue.current(talk, bookNow(), whoNow(), System.currentTimeMillis())
     var busy by remember { mutableStateOf(false) }
     var products by remember { mutableStateOf<List<Hudhud.Name>>(emptyList()) }
     var staff by remember { mutableStateOf<List<Hudhud.Name>>(emptyList()) }
@@ -490,6 +510,7 @@ fun HudhudPanel(
         takenLine = null
         aliasCard = null
         aliasReply = null
+        offering = false
         val state = talkNow()
         scope.launch {
             if (!bookRead) bookRead = readBook()
@@ -513,7 +534,7 @@ fun HudhudPanel(
                 val used = read.taken ?: read.first
                 if (used != null && aliases != null) AppScope.launch(Dispatchers.IO) { aliases.touch(used.id, now) }
                 val again = (q as? Hudhud.Ask.Voice)?.change == Hudhud.VoiceChange.AGAIN
-                val kept = lastReal.takeIf { again }
+                val kept = if (again) lastReal.of(bookNow(), whoNow()) else null
                 val book = if (kept != null) null else withContext(Dispatchers.IO) { AnswerBook.answer(env, dao, q, parties) }
                 val before = lastNext
                 // The reply plan (shared with the phone's sheet): read beside the reading, never fed back; the card is the book's own.
@@ -542,7 +563,7 @@ fun HudhudPanel(
                 // What the talk is about now, so "uska number?" carries on (the phone's own rule).
                 talk = HudhudReply.after(state, q, answer.reverent, System.currentTimeMillis(), sig, frame)
                 // The guide is no answer to show again: "dobara" after it is still the guide.
-                if (answer.voice == null && !frame.replaces) lastReal = answer
+                if (answer.voice == null && !frame.replaces) lastReal.keep(answer, bookNow(), whoNow())
                 PanelAnswer(HudhudDeskEnv.forDesk(answer, env.words), next, q, read.taken, question, shown.lead, shown.tail)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -565,6 +586,12 @@ fun HudhudPanel(
                 shownAsk = (result.ask as? Hudhud.Ask.Guessed)?.ask ?: result.ask
                 takenLine = result.taken?.let { HudhudAliasWords.takenAs(env.words, it, Format::isolate) }
                 aliasCard = result.aliasCard
+                // The Personal questions follow a matter of faith where he chose to see them; elsewhere they are offered once, quietly.
+                personal = result.card.reverent && faith.showsPersonal
+                if (result.card.reverent && !faith.showsPersonal && env.faithOfferDue()) {
+                    env.faithOfferTold()
+                    offering = true
+                }
             }
             busy = false
         }
@@ -601,7 +628,8 @@ fun HudhudPanel(
 
     fun send() {
         val t = input.trim()
-        if (t.isEmpty()) return
+        // While an answer is being worked out the words stay in the box (22 Dec 2026, W4-11: Enter took them away unanswered).
+        if (t.isEmpty() || busy) return
         input = ""
         ask(t, null)
     }
@@ -621,6 +649,7 @@ fun HudhudPanel(
         },
         footer = { FluentButton(word(W.hudhud_send), { send() }, kind = ButtonKind.ACCENT, enabled = !busy && input.isNotBlank()) }
     ) {
+        HudhudAvatar(busy, card)
         asked?.let { Text(word(W.hudhud_you_asked, Format.isolate(it)), color = c.inkSoft, fontSize = 13.sp) }
         takenLine?.let { Text(it, color = c.brandGreenText, fontSize = 12.sp) }
         // The reply plan's lines (HudhudReply): over and under the card, never inside it.
@@ -630,13 +659,44 @@ fun HudhudPanel(
         aliasCard?.let { q ->
             AliasAskRow(HudhudAliasRead.text(env.words, q, Format::isolate), aliasReply, aliasBusy, { aliasYes(q) }, { aliasNo(q) })
         }
-        if (chips.isNotEmpty()) {
+        if (offering) {
+            Text(word(W.hudhud_faith_offer), color = c.textMuted, fontSize = 13.sp)
+            FluentButton(word(W.hudhud_faith_offer_yes), {
+                env.setFaithMode(FaithMode.REVEALED)
+                faith = FaithMode.REVEALED
+                personal = true
+                offering = false
+            }, kind = ButtonKind.SUBTLE)
+        }
+        val shownChips = if (personal && faith.showsPersonal) HudhudDeskEnv.labelled(env, AnswerBook.personalChips(), null) else chips
+        if (shownChips.isNotEmpty()) {
             PillRow(Modifier.fillMaxWidth()) {
-                chips.forEach { (a, label) -> FluentPill(label, false) { ask(label, a) } }
+                // No tab on the computer: one quiet pill turns the row to his own questions and back, only where it was chosen.
+                if (faith.showsPersonal) FluentPill(word(W.hudhud_tab_personal), personal) { personal = !personal }
+                shownChips.forEach { (a, label) -> FluentPill(label, false) { ask(label, a) } }
             }
         }
         // The shop's words (P155-4): the owner's own list, under the panel.
         if (aliases != null && DeskAliases.mayTeach()) AliasListSection(aliases, env.words, names, products, staff)
+        FaithChoice(faith) { env.setFaithMode(it); faith = it; if (!it.showsPersonal) personal = false }
+    }
+}
+
+/** Matters of faith and his own story, on this computer ([FaithMode], the phone's row in his settings): folded away until asked for. */
+@Composable
+private fun FaithChoice(now: FaithMode, onPick: (FaithMode) -> Unit) {
+    val c = LocalRoshanColors.current
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FluentButton(word(W.hudhud_faith_mode_title), { open = !open }, kind = ButtonKind.SUBTLE)
+        if (open) {
+            Text(word(W.hudhud_faith_mode_help), color = c.textMuted, fontSize = 12.sp)
+            PillRow(Modifier.fillMaxWidth()) {
+                FluentPill(word(W.hudhud_faith_mode_quiet), now == FaithMode.QUIET) { onPick(FaithMode.QUIET) }
+                FluentPill(word(W.hudhud_faith_mode_tab), now == FaithMode.REVEALED) { onPick(FaithMode.REVEALED) }
+                FluentPill(word(W.hudhud_faith_mode_full), now == FaithMode.FULL) { onPick(FaithMode.FULL) }
+            }
+        }
     }
 }
 
@@ -666,7 +726,11 @@ private fun AnswerCardView(
     }
     Column(Modifier.fillMaxWidth().card().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         card.tookAs?.let { Text(it, color = c.textMuted, fontSize = 12.sp) }
-        card.label?.let { Text(it, color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+        // The day's greeting is said to him, not a heading over figures (BC-1596).
+        card.label?.let {
+            if (card.greets) Text(it, color = c.ink, fontSize = 16.sp)
+            else Text(it, color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
         card.figure?.let { Text(it, color = figureColour, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
         card.lines.forEach { Text(it, color = c.ink, fontSize = 14.sp) }
         if (card.verses.isNotEmpty()) {
@@ -703,8 +767,8 @@ private fun AnswerCardView(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(r.name, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    r.sub?.let { Text(it, color = c.textMuted, fontSize = 12.sp, maxLines = 2) }
+                    Text(r.name, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    r.sub?.let { Text(it, color = c.textMuted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
                 if (r.figure.isNotEmpty()) Text(r.figure, color = c.ink, fontSize = 14.sp, maxLines = 1, softWrap = false)
             }

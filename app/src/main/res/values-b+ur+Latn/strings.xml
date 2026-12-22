@@ -4827,10 +4827,10 @@
     <string name="hudhud_listen_pack">Hudhud internet ke saath khud sunta hai. Apni zaban download karein to internet ke baghair bhi sunega.</string>
     <string name="hudhud_listen_online">Hudhud internet ke saath khud sunta hai. Is phone mein is zaban ka offline pack nahi.</string>
     <string name="hudhud_settings">Awaaz ki settings</string>
-    <string name="hudhud_chat_how">Alhamdulillah, sab theek hai, shukriya. Jo dekhna ho, poochein.</string>
+    <string name="hudhud_chat_how">Sab theek hai, shukriya. Jo dekhna ho, poochein.</string>
     <string name="hudhud_chat_who">Main Hudhud hoon, aap ki dukaan ka madadgaar. Isi phone par aap ka khata dekh kar likh kar aur bol kar jawab deta hoon.</string>
     <string name="hudhud_chat_thanks">Koi baat nahi.</string>
-    <string name="hudhud_chat_bye">Khuda hafiz. Aap ka khata isi phone par mehfooz hai.</string>
+    <string name="hudhud_chat_bye">Phir milenge. Aap ka khata isi phone par mehfooz hai.</string>
     <string name="hudhud_chat_praise">Shukriya.</string>
     <string name="hudhud_chat_fine">Sun kar khushi hui. Jo dekhna ho, poochein.</string>
     <string name="hudhud_reply_ji">Ji.</string>
@@ -4986,7 +4986,7 @@
     <string name="hudhud_privacy_once_pc">Aap ka khata isi computer par rehta hai. Main har jawab yahin se parh kar deta hoon aur kisi se share nahi karta.</string>
     <string name="hudhud_hello_pc">Apne khate ke baare mein poochein. Har jawab isi computer par aap ke apne khate se aata hai.</string>
     <string name="hudhud_chat_who_pc">Main Hudhud hoon, aap ki dukaan ka madadgaar. Isi computer par aap ka khata dekh kar likh kar jawab deta hoon.</string>
-    <string name="hudhud_chat_bye_pc">Khuda hafiz. Aap ka khata isi computer par mehfooz hai.</string>
+    <string name="hudhud_chat_bye_pc">Phir milenge. Aap ka khata isi computer par mehfooz hai.</string>
     <string name="hudhud_about_app_pc">Roshan Khata isi computer par aap ki dukaan ka khata hai: udhaar aur wusooli, cashbook, stock, bill, invoice aur reports. Koi account nahi chahiye, aur aap ka khata computer se bahar sirf wahin jata hai jo aap khud on karein, jaise chune hue folder mein copy ya sync.</string>
     <string name="hudhud_about_privacy_pc">Aap ka khata isi computer par rehta hai, aur main har jawab yahin nikalta hoon. Aap ke khate ka kuch bhi computer se bahar nahi jata jab tak aap khud on na karein — chune hue folder mein copy, ya sync.</string>
     <string name="hudhud_counted_since_pc">Is computer par %1$s se gina ja raha hai.</string>
@@ -5655,4 +5655,38 @@
         <item quantity="one">%d ghanta</item>
         <item quantity="other">%d ghante</item>
     </plurals>
+
+    <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
+    <string name="hudhud_chat_how_warm">Alhamdulillah, sab theek hai, shukriya. Jo dekhna ho, poochein.</string>
+    <string name="hudhud_chat_bye_warm">Khuda hafiz. Aap ka khata isi phone par mehfooz hai.</string>
+    <string name="hudhud_chat_bye_warm_pc">Khuda hafiz. Aap ka khata isi computer par mehfooz hai.</string>
+    <string name="hudhud_chat_doing">Aap ka khata sambhal raha hoon. Kisi ka hisaab dekhna ho to naam batayein.</string>
+    <string name="hudhud_chat_small">Aap se baat kar ke acha laga. Khate ka koi kaam ho to bata dijiye.</string>
+    <string name="hudhud_can_voice">Meri awaaz: “dobara bolo”, “ahista bolo”, “tez bolo”, “chup ho jao”, “awaaz band karo” ya “awaaz chalao”</string>
+    <string name="hudhud_faith_told_tawheed_1">Islam mein Allah ek hai — us ka koi shareek nahi aur koi us jaisa nahi. Yehi Tawheed hai, Islam ki buniyad. Surah Al-Ikhlas ka aaghaz hai: “Farma dijiye: woh Allah ek hai.”</string>
+    <string name="hudhud_faith_told_tawheed_2">Quran aql ki daleel bhi deta hai: agar aasmanon aur zameen mein Allah ke siwa aur mabood hote to dono bigad jaate (21:22). Aur hudhud ne Hazrat Sulaiman alaihis salam se arz kiya: “Allah — us ke siwa koi mabood nahi, Arsh-e-Azeem ka Rab” (27:26).</string>
+    <string name="hudhud_faith_told_hamd_1">Islam mein har tareef Allah ke liye hai, jo saare jahanon ka Rab hai — Alhamdulillah. Aasmanon aur zameen mein jo kuch hai, sab us ki hamd ke saath tasbeeh karta hai, magar log un ki tasbeeh ko samajhte nahi (17:44); parinde bhi, par phailaye hue, apni namaz aur tasbeeh jaante hain (24:41).</string>
+    <string name="hudhud_faith_told_hamd_2">Quran batata hai ke Hazrat Shoaib alaihis salam ne farmaya: “Meri kamyabi sirf Allah hi se hai; usi par maine bharosa kiya aur usi ki taraf rujoo karta hoon” (11:88).</string>
+    <string name="hudhud_faith_told_risalat_1">Islam mein Sayyiduna Muhammad Rasulullah ﷺ Allah ke aakhri Nabi aur Rasool hain. Kalima yehi kehta hai: “Main gawahi deta hoon ke Allah ke siwa koi mabood nahi, aur gawahi deta hoon ke Muhammad ﷺ Allah ke Rasool hain.”</string>
+    <string name="hudhud_faith_told_risalat_2">Quran mein hai: “Muhammad tumhare mardon mein se kisi ke baap nahi, magar Allah ke Rasool aur sab nabiyon ke aakhri (Khatam-un-Nabiyyin) hain” (33:40). Aur: “Beshak Allah aur us ke farishte Nabi par durood bhejte hain; ae iman walo, tum bhi un par durood o salaam bhejo” (33:56) — is liye Musalman kehte hain: Sallallahu alaihi wa sallam.</string>
+    <string name="hudhud_faith_mode_title">Dini aur zaati mawad</string>
+    <string name="hudhud_faith_mode_help">Deen ka sawal poochne par jawab hamesha milta hai. Yahan aap chunte hain ke pooche baghair kya nazar aaye. Yeh intikhab sirf isi device par rehta hai.</string>
+    <string name="hudhud_faith_mode_quiet">Band</string>
+    <string name="hudhud_faith_mode_tab">Tab dikhayein</string>
+    <string name="hudhud_faith_mode_full">Poora</string>
+    <string name="hudhud_faith_offer">Aise sawalon ke liye ek alag Zaati tab rakha ja sakta hai. Yeh aap Hudhud ki settings mein kabhi bhi badal sakte hain.</string>
+    <string name="hudhud_faith_offer_yes">Zaati tab dikhayein</string>
+    <string name="hudhud_vm_ready">Tayyar ho raha hoon…</string>
+    <string name="hudhud_vm_heard">Sun liya…</string>
+    <string name="hudhud_vm_thinking">Dekh raha hoon…</string>
+    <string name="hudhud_vm_voice">Awaaz aa rahi hai…</string>
+    <string name="hudhud_vm_example">Boliye, misaal: aaj ki sale</string>
+    <string name="hudhud_mic_fault">Is dafa mic nahi chala. Dobara koshish karein, ya sawal likh dein.</string>
+    <string name="hudhud_mic_refused">Aap ki baat sunne ke liye mic ki ijazat chahiye. Yahin se ijazat de dein, ya sawal likh dein.</string>
+    <string name="hudhud_mic_service">Phone ki awaaz pehchanne wali service abhi jawab nahi de rahi. Thori der baad koshish karein, ya sawal likh dein.</string>
+    <string name="hudhud_mic_again">Dobara koshish</string>
+    <string name="hudhud_mic_box">Phone ka voice search kholein</string>
+    <string name="hudhud_act_on_phone">Yeh main phone par dikhata hoon. Yahan main likh kar jawab deta hoon.</string>
+    <string name="hudhud_log_owner_only">Sawalon ki fehrist sirf malik khol sakte hain.</string>
+    <!-- BATCH H: end. -->
 </resources>

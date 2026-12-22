@@ -365,7 +365,9 @@ class HudhudAliasTest {
         val shops = java.io.File(repo(), "app/src/main/java/com/innovation313/roshankhata/data/Businesses.kt").readText()
         assertTrue("deleted with its shop", "context.deleteSharedPreferences(\"hudhud_aliases_b\$id\")" in shops)
         val prefs = java.io.File(repo(), "app/src/main/java/com/innovation313/roshankhata/data/AliasPrefs.kt").readText()
-        assertTrue("kept per shop", "getSharedPreferences(PREFS + Businesses.suffix(context), Context.MODE_PRIVATE)" in prefs)
+        assertTrue("kept per shop", "getSharedPreferences(PREFS + Businesses.suffixFor(businessId), Context.MODE_PRIVATE)" in prefs)
+        // One shop for as long as the store is held (22 Dec 2026, BC-1614).
+        assertTrue("val shop by lazy { Businesses.active(context.applicationContext ?: context).id }" in prefs)
     }
 
     private companion object {

@@ -194,13 +194,15 @@ object HudhudRolesTable {
 
     /**
      * What each role holds of the gates. The helper's phone (a read-only copy) is the owner of its copy: counter mode is off
-     * there, so REPORTS, STAFF and SETTINGS are all open; what it lacks is in the book (no private note, no cost price, no PIN
+     * there, so REPORTS and SETTINGS are open and the staff's answers ask viewer() and refuse him; what it lacks is in the book (no private note, no cost price, no PIN
      * hash) and in [viewer], which refuses the forms.
      */
     fun may(role: Role, gate: Gate): Boolean = when (gate) {
         Gate.OPEN -> true
         Gate.REPORTS -> role == Role.OWNER || role == Role.MANAGER || role == Role.HELPER
-        Gate.STAFF, Gate.SETTINGS, Gate.BACKUP -> role == Role.OWNER || role == Role.HELPER
+        // BC-1610 (22 Dec 2026): never the staff's pay, though Access calls him the owner of his copy.
+        Gate.STAFF -> role == Role.OWNER
+        Gate.SETTINGS, Gate.BACKUP -> role == Role.OWNER || role == Role.HELPER
     }
 
     /** True for the role whose book is a read-only copy: it refuses [Held.FORM] cards. */

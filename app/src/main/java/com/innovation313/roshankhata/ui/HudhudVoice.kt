@@ -59,6 +59,8 @@ class HudhudVoice(context: Context) {
         /** A word begins (Android 8+): Hudhud bobs with it. */
         fun onWord() {}
         fun onDone() {}
+        /** The engine was stopped by something that is not Hudhud (a call, another app): not the end of the answer. */
+        fun onInterrupted() = onDone()
         /** The phone took the words and did not play them, twice over. */
         fun onFailed() {}
     }
@@ -126,7 +128,8 @@ class HudhudVoice(context: Context) {
         }
 
         override fun onStop(utteranceId: String?, interrupted: Boolean) {
-            main.post { if (ours(utteranceId)) finish() }
+            // [interrupted]: stopped in the middle by the phone, not said to its end (22 Dec 2026, BC-1599).
+            main.post { if (ours(utteranceId)) finish(interrupted) }
         }
 
         override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frame: Int) {
@@ -147,14 +150,14 @@ class HudhudVoice(context: Context) {
     }
 
     /** What was being said is over: its listener hears so once. */
-    private fun finish() {
+    private fun finish(interrupted: Boolean = false) {
         cancelPending()
         current = null
         lastPart = null
         words = null
         val l = listener
         listener = null
-        l?.onDone()
+        if (interrupted) l?.onInterrupted() else l?.onDone()
     }
 
     /**
@@ -220,8 +223,18 @@ class HudhudVoice(context: Context) {
         }
     }
 
-    /** Wakes the engine before the first answer, so that answer is not kept waiting for it. */
-    fun warmUp() = withEngine { }
+    /**
+     * Wakes the engine before the first answer and lets it load the voice he speaks with (22 Dec 2026, BC-1598: only the engine was woken, and
+     * the first answer of the owner's recording came three and a half seconds after its card): the voice is set and twenty
+     * milliseconds of silence are given to it, on the speech line. Nothing of it is heard, and nothing is done over an answer in hand.
+     */
+    fun warmUp() = plan { p ->
+        val t = tts
+        if (p == null || t == null || current != null || listener != null) return@plan
+        LINE.run {
+            if (t.setVoice(p.voice) == TextToSpeech.SUCCESS) t.playSilentUtterance(20L, TextToSpeech.QUEUE_ADD, "hudhud-warm")
+        }
+    }
 
     /** The app's own language key: "ur" for Urdu and Roman Urdu alike (said from the Urdu words). */
     private fun appKey(): String {

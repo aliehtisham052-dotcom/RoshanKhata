@@ -7,8 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * One list of the OIC's member states (13 Nov 2026): Hudhud's salaam and the poster's Friday-prayer default (the
- * phone's PosterFieldsFridayTest) both read [ShopCountry.oic], so the two cannot disagree.
+ * One list of the OIC's member states (13 Nov 2026), read by the poster's Friday-prayer default (the phone's
+ * PosterFieldsFridayTest). Hudhud's salaam read it too until 22 Dec 2026 (BC-1590).
  */
 class ShopCountryOicTest {
 
@@ -24,9 +24,9 @@ class ShopCountryOicTest {
             ShopCountry.AUSTRALIA, ShopCountry.KENYA, ShopCountry.SOUTH_AFRICA, ShopCountry.NEPAL, ShopCountry.FIJI, ShopCountry.OTHER)) assertFalse(c.name, c.oic)
     }
 
-    @Test fun `Hudhud says salaam exactly where the country is a member`() {
+    @Test fun `Hudhud's salaam is not read from this list`() {
         for (c in ShopCountry.entries) {
-            assertEquals(c.name, c.oic, Hudhud.greeting(c, 15) == Hudhud.Greeting.SALAAM)
+            assertEquals(c.name, c == ShopCountry.PAKISTAN, Hudhud.greeting(c, 15) == Hudhud.Greeting.SALAAM)
         }
     }
 }

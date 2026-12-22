@@ -43,6 +43,20 @@ object AnswerFacts {
     internal fun ownerExact(c: AnswerEnv, label: String) =
         AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_owner_only_exact)))
 
+    /**
+     * What [rows] of one product come to, unit by unit, the shelf's own unit ([own]) first. One unit alone is told as it was
+     * sold. Several: a pack in the product's own unit ([Units.toBase]), the same unit under two words or none written added together
+     * ([Units.agree]), and any other unit left as its own figure, since two different units are never added up.
+     */
+    internal fun soldByUnit(rows: List<ProductStat>, product: Product?, own: String?): List<Pair<Double, String?>> {
+        val counted = rows.filter { it.qty > 0.0 && it.qty.isFinite() }
+        if (counted.size <= 1) return counted.map { it.qty to it.unit }
+        return counted.map { Units.toBase(product, it.qty, it.unit) }
+            .groupBy { (_, u) -> Units.norm(u) ?: Units.norm(own) }
+            .map { (_, same) -> Units.roundQty(same.sumOf { it.first }) to (same.firstNotNullOfOrNull { it.second?.takeIf(String::isNotBlank) } ?: own) }
+            .sortedByDescending { (_, u) -> Units.agree(u, own) }
+    }
+
     /** "Label: value", the value isolated so a name or a figure reads right in a right-to-left line. */
     fun line(label: String, value: String) = label + ": " + Format.isolate(value)
 
@@ -460,11 +474,15 @@ object AnswerFacts {
                 val label = name + " · " + c.getString(AnswerBook.windowWord(w))
                 if (!reports()) return ownerOnly(c, label)
                 val (from, to) = MonthWindow.done(w, c.now())     // this month so far (D15-19), as Insights' best goods
-                val sold = dao.topProductsBetween(from, to, ALL_PRODUCTS).firstOrNull { it.name.trim().equals(name.trim(), ignoreCase = true) }
-                if (sold == null || sold.qty <= 0.0) {
+                // BC-1611 (22 Dec 2026): the book gives a row for each unit it was sold in, and only the first was told. Every row counts now:
+                // a pack is turned into the shelf's unit, and a unit that cannot be turned (kilos beside bags) keeps its own figure.
+                val sold = soldByUnit(dao.topProductsBetween(from, to, ALL_PRODUCTS)
+                    .filter { it.name.trim().equals(name.trim(), ignoreCase = true) }, p, stockUnit ?: unit)
+                if (sold.isEmpty()) {
                     AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.hudhud_sold_none)))
                 } else {
-                    val q = Format.qty(sold.qty, sold.unit)
+                    val q = sold.joinToString(" + ") { (qty, u) -> Format.isolate(Format.qty(qty, u)) }
+                        .let { if (sold.size == 1) Format.qty(sold[0].first, sold[0].second) else it }
                     AnswerCard(Mood.GOOD, label = label, figure = q, lines = listOf(c.getString(W.hudhud_l_sold)),
                         open = ScreenId.SALES_REPORT)
                 }
@@ -700,15 +718,16 @@ object AnswerFacts {
      */
     fun about(c: AnswerEnv, topic: Hudhud.AboutTopic, parties: List<PartyWithBalance> = emptyList()): AnswerCard = when (topic) {
         Hudhud.AboutTopic.APP -> said(c, W.hudhud_about_app, ScreenId.ABOUT)
-        // The developer, said by Hudhud himself (14 Nov 2026, the owner), and always with the one line that the work is by
-        // Allah's grace and tawfiq — the only place that line is part of an answer nobody asked it of.
+        // The developer, said by Hudhud himself (14 Nov 2026, the owner), and in the full mode the
+        // owner chose with the line that the work is by Allah's grace and tawfiq. Nobody asked for that line, so it is no part of the answer
+        // elsewhere (22 Dec 2026, BC-1591).
         Hudhud.AboutTopic.MAKER -> AnswerCard(
-            Mood.CALM, lines = listOf(c.getString(W.hudhud_about_maker), c.getString(W.hudhud_faith_credit)),
+            Mood.CALM, lines = listOfNotNull(c.getString(W.hudhud_about_maker), if (c.faithMode().devotional) c.getString(W.hudhud_faith_credit) else null),
             open = ScreenId.ABOUT
         )
-        Hudhud.AboutTopic.TAWHEED -> faith(c, HudhudFaith.Topic.TAWHEED, W.hudhud_faith_tawheed_1, W.hudhud_faith_tawheed_2)
-        Hudhud.AboutTopic.HAMD -> faith(c, HudhudFaith.Topic.HAMD, W.hudhud_faith_hamd_1, W.hudhud_faith_hamd_2)
-        Hudhud.AboutTopic.RISALAT -> faith(c, HudhudFaith.Topic.RISALAT, W.hudhud_faith_risalat_1, W.hudhud_faith_risalat_2)
+        Hudhud.AboutTopic.TAWHEED -> faith(c, HudhudFaith.Topic.TAWHEED)
+        Hudhud.AboutTopic.HAMD -> faith(c, HudhudFaith.Topic.HAMD)
+        Hudhud.AboutTopic.RISALAT -> faith(c, HudhudFaith.Topic.RISALAT)
         // The app's own history and his own story (14 Nov 2026, [HudhudStory]): asked for by their own words, nothing else.
         Hudhud.AboutTopic.APP_STARTED, Hudhud.AboutTopic.APP_PUBLISHED, Hudhud.AboutTopic.HUDHUD_ADDED,
         Hudhud.AboutTopic.APP_JOURNEY -> history(c, topic)
@@ -764,10 +783,11 @@ object AnswerFacts {
     /**
      * Tawheed, hamd and sana, the Prophet's ﷺ risalat — asked for by name and nothing else ([HudhudFaith]): his two spoken
      * paragraphs, then the verses as quotations, which are shown and never said, and the note that the words are a brief
-     * meaning and not a translation.
+     * meaning and not a translation. Whose words they are is the mode's (22 Dec 2026, BC-1591): "In Islam, …" for everybody who asks,
+     * the owner's own devotional wording ("so we say: …") in [FaithMode.FULL].
      */
-    private fun faith(c: AnswerEnv, topic: HudhudFaith.Topic, first: String, second: String): AnswerCard {
-        val words = listOf(first, second)
+    private fun faith(c: AnswerEnv, topic: HudhudFaith.Topic): AnswerCard {
+        val words = faithWords(topic, c.faithMode())
         return AnswerCard(
             Mood.CALM, lines = words.map { c.getString(it) },
             verses = HudhudFaith.versesOf(topic).map { AnswerCard.Verse(it.surah, it.ref, it.arabic) },
@@ -776,6 +796,17 @@ object AnswerFacts {
             reverent = true,
             spoken = { w -> words.joinToString(" ") { HudhudSpeech.withoutVerseRefs(w.getString(it)) } }
         )
+    }
+
+    /** The two paragraphs of [topic] in [mode]'s wording. */
+    internal fun faithWords(topic: HudhudFaith.Topic, mode: FaithMode): List<String> = if (mode.devotional) when (topic) {
+        HudhudFaith.Topic.TAWHEED -> listOf(W.hudhud_faith_tawheed_1, W.hudhud_faith_tawheed_2)
+        HudhudFaith.Topic.HAMD -> listOf(W.hudhud_faith_hamd_1, W.hudhud_faith_hamd_2)
+        HudhudFaith.Topic.RISALAT -> listOf(W.hudhud_faith_risalat_1, W.hudhud_faith_risalat_2)
+    } else when (topic) {
+        HudhudFaith.Topic.TAWHEED -> listOf(W.hudhud_faith_told_tawheed_1, W.hudhud_faith_told_tawheed_2)
+        HudhudFaith.Topic.HAMD -> listOf(W.hudhud_faith_told_hamd_1, W.hudhud_faith_told_hamd_2)
+        HudhudFaith.Topic.RISALAT -> listOf(W.hudhud_faith_told_risalat_1, W.hudhud_faith_told_risalat_2)
     }
 
     // ------------------------------------------------------------------------------------------------ his story, the app's history
@@ -1304,7 +1335,7 @@ object AnswerFacts {
      */
     suspend fun leaves(c: AnswerEnv, dao: KhataDao, ids: List<Long>, window: VoiceQuestion.Window): AnswerCard {
         val title = heading(c, W.staff_attendance, window)
-        if (!staff()) return ownerExact(c, title)
+        if (!staff() || c.viewer()) return ownerExact(c, title)
         val (from, to) = Hudhud.span(window, c.now())
         // D74 (L6): a person he NAMES is read even when removed from the list — his marks are facts (his name stays on old payments) and
         // the card says he was removed; with nobody named, only the people on the list.
@@ -1347,7 +1378,7 @@ object AnswerFacts {
      */
     suspend fun staffMonth(c: AnswerEnv, dao: KhataDao, window: VoiceQuestion.Window?): AnswerCard {
         val title = heading(c, W.hudhud_t_salary, window ?: VoiceQuestion.Window.THIS_MONTH)
-        if (!staff()) return ownerExact(c, title)
+        if (!staff() || c.viewer()) return ownerExact(c, title)
         val thisMonth = Payroll.monthRange(c.now())
         val (from, to, days) = if (window == VoiceQuestion.Window.LAST_MONTH) Payroll.monthRange(thisMonth.first - 1) else thisMonth
         val everyone = dao.staffCardsOnce()
@@ -1728,7 +1759,7 @@ object AnswerFacts {
      */
     private suspend fun salaries(c: AnswerEnv, dao: KhataDao): AnswerCard {
         val label = c.getString(W.hudhud_t_salary)
-        if (!staff()) return ownerExact(c, label)
+        if (!staff() || c.viewer()) return ownerExact(c, label)
         val (from, to, days) = Payroll.monthRange(c.now())
         val staff = dao.staffCardsOnce().filter { it.isActive }.sortedBy { it.name }
         val marks = dao.observeAttendanceBetween(from, to).first()

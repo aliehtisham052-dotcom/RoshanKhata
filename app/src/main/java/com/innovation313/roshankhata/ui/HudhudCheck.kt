@@ -43,7 +43,23 @@ object HudhudCheck {
     private const val FILE = "hudhud_check.tsv"
     private const val SHARE_DIR = "hudhud"
 
-    fun isOn(context: Context): Boolean = prefs(context).getBoolean(KEY_ON, false)
+    /**
+     * Whether this build has the check at all (22 Dec 2026, BC-1609): a test build's tool. The app from Google Play never shows it, never
+     * writes a row and never offers the list, whatever a preferences file says.
+     */
+    fun available(context: Context): Boolean =
+        context.packageName.endsWith(".dev") || (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    /**
+     * Whether whoever holds the phone now may see, share or clear the list (22 Dec 2026, audit F-04): the owner alone. It holds questions, names
+     * and figures of every shop on the phone, and a cashier at the counter could send it out. Asked again at each tap.
+     */
+    fun mayUse(context: Context): Boolean =
+        available(context) && !com.innovation313.roshankhata.data.Access.locked &&
+            com.innovation313.roshankhata.data.AnswerGate.settings() && !com.innovation313.roshankhata.data.ViewerMode.isOn(context)
+
+    /** On, in a build that has it. */
+    fun isOn(context: Context): Boolean = available(context) && prefs(context).getBoolean(KEY_ON, false)
 
     fun setOn(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(KEY_ON, on).apply()
@@ -133,7 +149,7 @@ object HudhudCheck {
         val dir = File(context.applicationContext.cacheDir, SHARE_DIR).apply { mkdirs() }
         val out = File(dir, CheckLog.COPY_PREFIX + SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date()) + CheckLog.COPY_SUFFIX)
         // A spreadsheet opens the tabs as columns; the byte-order mark keeps Urdu letters readable in Excel.
-        out.writeText("\uFEFF" + lines.joinToString("\n", postfix = "\n"), Charsets.UTF_8)
+        out.writeText("\uFEFF" + CheckLog.forSheet(lines).joinToString("\n", postfix = "\n"), Charsets.UTF_8)
         return out
     }
 
@@ -245,6 +261,18 @@ object CheckLog {
 
     fun clean(s: String): String = s.replace(Regex("[\\t\\r\\n]+"), " ").trim()
 
+    /** What stands in a row for words that hold a secret (22 Dec 2026, audit F-10): "mera pin 1234 hai" was kept as said. */
+    const val HIDDEN = "[hidden]"
+
+    /** [s] as a row may keep it: whole, or [HIDDEN] when it holds a PIN, a password, a card or an account number ([HudhudNotebook.refuses]). */
+    fun safe(s: String): String = clean(s).let { if (com.innovation313.roshankhata.data.HudhudNotebook.refuses(it)) HIDDEN else it }
+
+    /**
+     * [lines] for a spreadsheet: a field that a sheet would run as a formula (one that begins with =, +, - or @) is written as words, by the one
+     * rule of the app's other exports ([com.innovation313.roshankhata.data.CsvCell]).
+     */
+    fun forSheet(lines: List<String>): List<String> = lines.map { l -> l.split('\t').joinToString("\t") { com.innovation313.roshankhata.data.CsvCell.guard(it) } }
+
     /** A header line, this one's or an older list's (seven or eight fields): never counted as a row. */
     private fun isHeader(l: String): Boolean = l.startsWith("no\t")
 
@@ -261,7 +289,7 @@ object CheckLog {
     ): Pair<List<String>, Int> {
         val old = rows(lines)
         val next = (old.mapNotNull { it.substringBefore('\t').toIntOrNull() }.maxOrNull() ?: 0) + 1
-        val row = listOf(next.toString(), clean(time), clean(language), clean(heard), clean(takenAs), clean(answer), "",
+        val row = listOf(next.toString(), clean(time), clean(language), safe(heard), clean(takenAs), safe(answer), "",
             business?.toString().orEmpty(), input?.word.orEmpty())
             .joinToString("\t")
         val kept = (old + row).takeLast(MAX_ROWS)

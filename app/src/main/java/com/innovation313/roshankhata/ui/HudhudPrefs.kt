@@ -3,6 +3,7 @@ package com.innovation313.roshankhata.ui
 import android.content.Context
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.DayMath
+import com.innovation313.roshankhata.data.FaithMode
 import com.innovation313.roshankhata.data.HudhudPace
 import com.innovation313.roshankhata.data.HudhudPronounce
 
@@ -25,6 +26,8 @@ object HudhudPrefs {
     private const val KEY_CHIRPS = "chirps"
     private const val KEY_PRON_WAY = "pron_way_"
     private const val KEY_LOCAL_EARS = "listen_local_only"
+    private const val KEY_FAITH = "faith_mode"
+    private const val KEY_FAITH_OFFER = "faith_offer_told"
     /** One "slower" or "faster" (14 Nov 2026): a tenth of his pace, kept between 0.6 and 1.5 of the style's own ([HudhudPace]). */
     const val PACE_STEP = HudhudPace.STEP
 
@@ -101,6 +104,23 @@ object HudhudPrefs {
 
     fun privacyTold(context: Context) {
         prefs(context).edit().putBoolean(KEY_PRIVACY_TOLD, true).apply()
+    }
+
+    /**
+     * How much of the faith's content he shows on this phone (22 Dec 2026, [FaithMode]): [FaithMode.QUIET] until the owner himself
+     * chooses otherwise in the voice settings or on the one quiet offer. Here and nowhere else: never in the book, a backup or sync.
+     */
+    fun faithMode(context: Context): FaithMode = FaithMode.of(prefs(context).getString(KEY_FAITH, null))
+
+    fun setFaithMode(context: Context, mode: FaithMode) {
+        prefs(context).edit().putString(KEY_FAITH, mode.name).apply()
+    }
+
+    /** Whether the one line that the Personal tab can be shown is still to be said (once on this phone, after a matter of faith was asked). */
+    fun faithOfferDue(context: Context): Boolean = !prefs(context).getBoolean(KEY_FAITH_OFFER, false)
+
+    fun faithOfferTold(context: Context) {
+        prefs(context).edit().putBoolean(KEY_FAITH_OFFER, true).apply()
     }
 
     /**

@@ -142,9 +142,9 @@ object AnswerBook {
     /** What Hudhud says when his sheet opens. */
     fun hello(context: AnswerEnv) = AnswerCard(
         Mood.CALM,
-        label = greeting(context),
+        label = greeting(context), greets = true,
         lines = listOf(context.getString(W.hudhud_hello)),
-        spoken = { w -> greeting(w) + " " + w.getString(W.hudhud_hello) }
+        spoken = { w -> spokenGreeting(w) + " " + w.getString(W.hudhud_hello) }
     )
 
     /**
@@ -158,10 +158,10 @@ object AnswerBook {
         if (privacy) context.privacyTold()
         return AnswerCard(
             Mood.CALM,
-            label = greeting(context),
+            label = greeting(context), greets = true,
             lines = listOfNotNull(context.getString(W.hudhud_intro), if (privacy) context.getString(W.hudhud_privacy_once) else null),
             spoken = { w ->
-                (if (greet) greeting(w) + " " else "") + w.getString(W.hudhud_intro) +
+                (if (greet) spokenGreeting(w) + " " else "") + w.getString(W.hudhud_intro) +
                     (if (privacy) " " + w.getString(W.hudhud_privacy_once) else "")
             }
         )
@@ -848,7 +848,9 @@ object AnswerBook {
         lines += "\u2022 " + context.getString(W.hudhud_can_goods)
         if (reports) lines += "\u2022 " + context.getString(W.hudhud_can_book)
         lines += "\u2022 " + context.getString(W.hudhud_can_shop)
-        lines += "\u2022 " + context.getString(W.hudhud_can_look)
+        // What he can be told about his own voice (22 Dec 2026, BC-1600: he knew "again", "slower" and "quiet" and never said so), beside
+        // the other thing he changes himself: one line for both, so the card keeps to its length.
+        lines += "\u2022 " + context.getString(W.hudhud_can_look) + (if (context.hasVoice) ". " + context.getString(W.hudhud_can_voice) else "")
         lines += "\u2022 " + context.getString(W.hudhud_can_more)
         lines += "\u2022 " + context.getString(W.hudhud_can_chat)
         return AnswerCard(Mood.GOOD, lines = lines)
@@ -861,10 +863,13 @@ object AnswerBook {
     private fun chat(context: AnswerEnv, ask: Hudhud.Ask.Chat): AnswerCard {
         fun words(w: AnswerEnv): String {
             val reply = when (ask.talk) {
-                Hudhud.Talk.HOW_ARE_YOU -> w.getString(W.hudhud_chat_how)
+                // The owner's warm wording ("Alhamdulillah, …") is the full mode's; elsewhere the plain one (22 Dec 2026, BC-1592).
+                Hudhud.Talk.HOW_ARE_YOU -> w.getString(if (w.faithMode().devotional) W.hudhud_chat_how_warm else W.hudhud_chat_how)
                 Hudhud.Talk.WHO_ARE_YOU -> w.getString(W.hudhud_chat_who)
                 Hudhud.Talk.THANKS -> w.getString(W.hudhud_chat_thanks)
-                Hudhud.Talk.BYE -> w.getString(W.hudhud_chat_bye)
+                Hudhud.Talk.BYE -> w.getString(if (w.faithMode().devotional) W.hudhud_chat_bye_warm else W.hudhud_chat_bye)
+                Hudhud.Talk.DOING -> w.getString(W.hudhud_chat_doing)
+                Hudhud.Talk.CHAT -> w.getString(W.hudhud_chat_small)
                 Hudhud.Talk.PRAISE -> w.getString(W.hudhud_chat_praise)
                 Hudhud.Talk.FINE -> w.getString(W.hudhud_chat_fine)
                 Hudhud.Talk.CAN_TALK -> w.getString(W.hudhud_chat_can_talk)
@@ -874,7 +879,8 @@ object AnswerBook {
             return (if (ask.salaam) addressed(w, W.hudhud_salaam_reply) + " " else "") + reply
         }
         val mood = when (ask.talk) {
-            Hudhud.Talk.WHO_ARE_YOU, Hudhud.Talk.BYE, Hudhud.Talk.ADDRESS, Hudhud.Talk.CAN_TALK -> Mood.CALM
+            Hudhud.Talk.WHO_ARE_YOU, Hudhud.Talk.BYE, Hudhud.Talk.ADDRESS, Hudhud.Talk.CAN_TALK,
+            Hudhud.Talk.DOING, Hudhud.Talk.CHAT -> Mood.CALM
             else -> Mood.GOOD
         }
         return AnswerCard(mood, lines = listOf(words(context)), spoken = { w -> words(w) })
@@ -1379,7 +1385,7 @@ object AnswerBook {
         }
         return AnswerCard(
             if (remind == 0 && alerts.isEmpty() && advice.isEmpty()) Mood.GOOD else Mood.CALM,
-            label = greeting(context, now),
+            label = greeting(context, now), greets = true,
             lines = lines,
             rows = rows,
             open = when {
@@ -1387,7 +1393,7 @@ object AnswerBook {
                 alerts.isNotEmpty() -> ScreenId.ALERTS
                 else -> null
             },
-            spoken = { w -> greeting(w, now) + " " + headline(w, remind, alerts.size) }
+            spoken = { w -> spokenGreeting(w, now) + " " + headline(w, remind, alerts.size) }
         )
     }
 
@@ -1415,7 +1421,7 @@ object AnswerBook {
     fun greeting(context: AnswerEnv, now: Long = context.now()): String {
         val hour = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY)
         val word = context.getString(
-            when (Hudhud.greeting(context.profile.country(), hour)) {
+            when (Hudhud.greeting(context.profile.country(), hour, GreetingStyle.of(context.profile.country(), context.faithMode()))) {
                 Hudhud.Greeting.SALAAM -> W.hudhud_greet_salaam
                 Hudhud.Greeting.MORNING -> W.hudhud_greet_morning
                 Hudhud.Greeting.AFTERNOON -> W.hudhud_greet_afternoon
@@ -1425,6 +1431,14 @@ object AnswerBook {
         val name = context.callMe() ?: return word
         return context.getString(W.hudhud_greet_named, word.trimEnd('!', '\uFF01', ' '), Format.isolate(name))
     }
+
+    /**
+     * [greeting] for the voice: ended as a sentence. In the right-to-left languages the written one with a name has no mark of its own
+     * (22 Dec 2026, BC-1596: beside a name in Latin letters the "!" stood in front of it, "!Kamran"), and without a stop he would run
+     * straight into what he says next.
+     */
+    private fun spokenGreeting(context: AnswerEnv, now: Long = context.now()): String =
+        greeting(context, now).trimEnd().let { g -> if (g.last() in "!\uFF01.\u06D4\u0964") g else "$g!" }
 
     /** An amount with its heading: glad of more than nothing unless it is what the shop owes ([calm]). */
     /** [user]'s own counter sales today (the owner's T5): his tickets' total and count; the shop's total stays the owner's. */
@@ -2021,7 +2035,7 @@ object AnswerBook {
      * suggestion or a guess's alternate can never offer a cashier a question he may not open.
      */
     internal fun allowed(c: AnswerEnv, a: Hudhud.Ask): Boolean =
-        (AnswerGate.reports() || !needsReports(a)) && (AnswerGate.staff() || !needsOwner(a))
+        (AnswerGate.reports() || !needsReports(a)) && (AnswerGate.staff() || !needsOwner(a)) && !(c.viewer() && aboutStaff(a))
 
     /**
      * S18 layer 4 (RV1 6.3): [list] re-ranked by the app's context and cut to [max]. Score = its place in [list] (the reading's order,
@@ -2226,7 +2240,7 @@ object AnswerBook {
             else -> emptyList()
         }
         val owner = AnswerGate.staff()
-        return out.filter { a -> a != ask && (reports || !needsReports(a)) && (owner || !needsOwner(a)) }.distinct().take(MAX_NEXT)
+        return out.filter { a -> a != ask && (reports || !needsReports(a)) && (owner || !needsOwner(a)) && !(c.viewer() && aboutStaff(a)) }.distinct().take(MAX_NEXT)
     }
 
     /**
@@ -2240,6 +2254,16 @@ object AnswerBook {
         is Hudhud.Ask.DidYouMean -> a.options.any { needsOwner(it) }
         is Hudhud.Ask.Status -> a.of == Hudhud.StatusOf.STAFF
         is Hudhud.Ask.Count -> a.thing == Hudhud.Thing.STAFF
+        is Hudhud.Ask.Record -> a.facet in STAFF_FACETS
+        else -> false
+    }
+
+    /** The staff's pay and days, which a helper's read-only copy is not told either (BC-1610): not offered there as a chip. */
+    private fun aboutStaff(a: Hudhud.Ask): Boolean = when (a) {
+        is Hudhud.Ask.Guessed -> aboutStaff(a.ask)
+        is Hudhud.Ask.Now -> aboutStaff(a.ask)
+        is Hudhud.Ask.DidYouMean -> a.options.any { aboutStaff(it) }
+        is Hudhud.Ask.Status -> a.of == Hudhud.StatusOf.STAFF
         is Hudhud.Ask.Record -> a.facet in STAFF_FACETS
         else -> false
     }

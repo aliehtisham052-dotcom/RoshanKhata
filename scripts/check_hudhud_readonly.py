@@ -33,6 +33,11 @@ strings left out:
      AppCompatDelegate's setters (theme, language) and BusinessProfile's
      setters nowhere.
 
+  5. No write reached through a helper (22 Dec 2026, audit F-12): a function of
+     another file that his files call by its object's name (`Helper.name(`) and
+     that itself calls a DAO write on a `dao`, followed through its own file and
+     the helpers it calls. Judged by names, as rules 1 to 4 are.
+
 A real exception is written down below, by file, with its reason, and is read
 in review: it is never a way to let him save. Run from the repository root:
 
@@ -64,6 +69,9 @@ SETTING_WRITERS = [
     (r"\bAppCompatDelegate\.set\w+\s*\(", "changing the theme or the language", None),
     (r"\bBusinessProfile\.set\w+\s*\(", "changing the shop's profile", None),
 ]
+
+# Helpers his files may call though they write, with the reason (file, object, function).
+HELPERS_ALLOWED = {}
 
 # Names that are the DAO's and also a maths function's: a call on one of these receivers is the maths.
 MATH_RECEIVERS = ("StrictMath.", "Math.", "kotlin.math.")
@@ -148,7 +156,103 @@ def hudhud_files():
     return found
 
 
+PLAIN_CALL = re.compile(r"(?<![\w.])([a-z]\w*)\s*\(")
+CALL = re.compile(r"\b([A-Z]\w*)\.([a-z]\w*)\s*\(")
+
+
+def functions(code):
+    """Each function of a file by name: the text of its body (a block, or what follows '=' to the next blank or 'fun')."""
+    out = {}
+    for m in re.finditer(r"\bfun\s+(?:<[^>]*>\s*)?(?:[\w.]+\.)?(\w+)\s*\(", code):
+        i, depth = m.end() - 1, 0
+        while i < len(code):
+            depth += {"(": 1, ")": -1}.get(code[i], 0)
+            i += 1
+            if depth == 0:
+                break
+        brace, equals = code.find("{", i), code.find("=", i)
+        if brace >= 0 and (equals < 0 or brace < equals):
+            j, depth = brace, 0
+            while j < len(code):
+                depth += {"{": 1, "}": -1}.get(code[j], 0)
+                j += 1
+                if depth == 0:
+                    break
+        else:
+            nxt = re.compile(r"\n\s*(?:\w+\s+)*fun\s|\n}\s*\n").search(code, i)
+            j = nxt.start() if nxt else len(code)
+        out[m.group(1)] = out.get(m.group(1), "") + code[i:j]
+    return out
+
+
+def helper_writes(writes, own, sources):
+    """Calls from Hudhud's files into another file's object that reach a DAO write. sources: {file name: its text}, own: his files' names."""
+    home, bodies = {}, {}
+    for name, code in sources.items():
+        for obj in re.findall(r"\bobject\s+([A-Z]\w*)", code):
+            home.setdefault(obj, name)
+        if name not in own:
+            bodies[name] = None
+    write = re.compile(r"\bdao(?:\(\))?\.(" + "|".join(sorted(map(re.escape, writes), key=len, reverse=True)) + r")\s*\(")
+    memo = {}
+
+    def reaches(name, fn, seen):
+        if (name, fn) in memo:
+            return memo[(name, fn)]
+        if name in bodies and bodies[name] is None:
+            bodies[name] = functions(code_only(sources[name]))
+        if (name, fn) in seen or fn not in bodies.get(name, {}):
+            return None
+        seen = seen | {(name, fn)}
+        body = bodies[name][fn]
+        found = None
+        hit = write.search(body)
+        if hit:
+            found = f"{name} {fn}() calls dao.{hit.group(1)}()"
+        if not found:
+            for other in sorted(set(PLAIN_CALL.findall(body))):
+                if other != fn and other in bodies[name]:
+                    found = reaches(name, other, seen)
+                    if found:
+                        break
+        if not found:
+            for obj, sub in sorted(set(CALL.findall(body))):
+                if home.get(obj) and home[obj] not in own:
+                    found = reaches(home[obj], sub, seen)
+                    if found:
+                        break
+        memo[(name, fn)] = found
+        return found
+
+    out = []
+    for name in sorted(own):
+        code = code_only(sources.get(name, ""))
+        for m in CALL.finditer(code):
+            obj, fn = m.groups()
+            where = home.get(obj)
+            if not where or where in own or (where, obj, fn) in HELPERS_ALLOWED:
+                continue
+            why = reaches(where, fn, frozenset())
+            if why:
+                out.append(f"{name}:{code.count(chr(10), 0, m.start()) + 1}: {obj}.{fn}() writes through a helper ({why})")
+    return out
+
+
+def self_test():
+    """A planted write behind one and two helpers is found; a reading helper is not."""
+    src = {
+        "HudhudX.kt": "class A { fun a() { Two.go(dao) } fun b() { Reads.go(dao) } }",
+        "Two.kt": "object Two { fun go(dao: D) { One.save(dao) } }",
+        "One.kt": "object One { fun save(dao: D) { inner(dao) } private fun inner(dao: D) = dao.insertParty(1) }",
+        "Reads.kt": "object Reads { fun go(dao: D) = dao.partiesOnce() }",
+    }
+    got = helper_writes({"insertParty"}, {"HudhudX.kt"}, src)
+    if len(got) != 1 or "Two.go()" not in got[0]:
+        sys.exit(f"self-test of the helper rule failed: {got}")
+
+
 def main():
+    self_test()
     writes = dao_writes()
     if len(writes) < 50:
         sys.exit(f"only {len(writes)} DAO writes found: the rule in gen_viewer_dao.py has changed, read it")
@@ -182,6 +286,11 @@ def main():
             for no, line in enumerate(lines, 1):
                 if re.search(pat, line):
                     problems.append(f"{rel}:{no}: {why} (only {door or 'the owner'} may)" if door else f"{rel}:{no}: {why}")
+    sources = {}
+    for base in ("app/src/main", "shared/src/jvmSharedMain", "shared/src/androidMain", "shared/src/desktopMain", "desktop/src/main"):
+        for f in (ROOT / base).rglob("*.kt"):
+            sources[f.name] = sources.get(f.name, "") + "\n" + f.read_text(encoding="utf-8")
+    problems += helper_writes(writes, {f.name for f in files}, sources)
     if problems:
         print("Hudhud may only read. These lines write, send or reach out:")
         for p in problems:

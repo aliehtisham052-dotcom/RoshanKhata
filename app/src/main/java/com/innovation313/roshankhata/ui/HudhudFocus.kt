@@ -17,13 +17,24 @@ import com.innovation313.roshankhata.data.HudhudListen
  * per change, and never touches anyone's volume. A refusal (a phone call holds the audio) changes nothing else: the
  * conversation goes on and the report notes FOCUS 2. Main thread; [release] when the sheet closes.
  */
-class HudhudFocus(context: Context) {
+class HudhudFocus(
+    context: Context,
+    /** Another app took the sound: for good (music started, true) or for a while (a call, a navigation voice, false). Main thread. */
+    private val onLost: (Boolean) -> Unit = {}
+) {
 
     private val audio = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     private var held = false
 
-    // Focus lost to another app or regained: nothing to do — the conversation is the owner's, and the focus is let go at its end.
-    private val onChange = AudioManager.OnAudioFocusChangeListener { }
+    // Focus lost to another app (22 Dec 2026, BC-1599: it was ignored, and he spoke or listened over a call). Which loss matters is the sheet's
+    // to say: the phone's own recogniser takes the focus for a while too. Regained: nothing to do.
+    private val onChange = AudioManager.OnAudioFocusChangeListener { change ->
+        if (!held) return@OnAudioFocusChangeListener
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS -> onLost(true)
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> onLost(false)
+        }
+    }
 
     // Typed Any so that no field of this class names an API 26 class on Android 7 (ART resolves it only inside the checks).
     private val request: Any? = if (Build.VERSION.SDK_INT >= 26) {

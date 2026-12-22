@@ -190,7 +190,7 @@ class HudhudVoiceSheetSourceTest {
         assertEquals("only refresh writes the status line", 1, Regex("tvState\\.text\\s*=").findAll(sheet).count())
         assertFalse("no second way to set the status", sheet.contains("fun setState("))
         val r = body(sheet, "refresh")
-        for (k in listOf("look.offer(", "voiceRing.show(shown", "tvState.text = if (hint == null) status else", "syncAction()",
+        for (k in listOf("look.offer(", "voiceRing.show(shown", "HudhudVoiceMode.status(shown, armed = ears.open || boxUp", "HudhudPose.of(shown, mood", "syncAction()",
             "focus.hold(HudhudVoiceMode.holdsFocus(shown, conversing, resumed))", "HudhudVoiceMode.speakingNow(talking, voiceJob?.isActive == true, speakJob?.isActive == true, resumed)",
             "btnMic.alpha = if (shown == HudhudVoiceMode.Phase.THINKING) THINKING_ALPHA else 1f"))
             assertTrue(k, r.contains(k))
@@ -214,8 +214,11 @@ class HudhudVoiceSheetSourceTest {
     @Test fun `while his voice goes on into the next listening, the pose does not flick to a mood in between`() {
         val settle = body(sheet, "settle")
         val going = settle.indexOf("listenSoon(spokenToEnd)")
-        assertTrue(going in 0 until settle.indexOf("when (mood)"))
-        assertTrue(settle.substring(going, settle.indexOf("when (mood)")).contains("showPose(Pose.LISTENING)"))
+        assertTrue(going in 0 until settle.indexOf("gladMoment()"))
+        // The look says "listening" through the breath (rearming) and the pose is asked from the look alone (HudhudPose, 22 Dec 2026).
+        assertTrue(settle.substring(going, settle.indexOf("gladMoment()")).contains("return"))
+        assertEquals("one writer of the pose", 1, Regex("\\bpose = HudhudPose\\.of\\(").findAll(sheet).count())
+        assertFalse(sheet.contains("showPose("))
     }
 
     // ------------------------------------------------------------------------------- the premium microphone (the owner, 8 Dec 07:11)
@@ -242,7 +245,7 @@ class HudhudVoiceSheetSourceTest {
         val ringAt = layout.indexOf("@+id/hudVoiceRing")
         assertTrue("the halo is drawn first, under the button", ringAt in 0 until layout.indexOf("@+id/btnHudMic"))
         assertTrue(element(layout, "hudVoiceRing").contains("android:importantForAccessibility=\"no\""))
-        assertTrue(ring.contains("BUTTON_SHARE = 52f / 72f"))
+        assertTrue(ring.contains("BUTTON_SHARE = 56f / 96f"))
         // Moves only while something shows, it is on screen and the phone lets things move.
         val motion = body(ring, "syncMotion")
         assertTrue(motion.contains("Motion.enabled(context)") && motion.contains("isAttachedToWindow") && motion.contains("isShown"))
@@ -253,6 +256,20 @@ class HudhudVoiceSheetSourceTest {
         // The button's picture change is still too with animations off.
         val sync = body(sheet, "syncAction")
         assertTrue(sync.indexOf("!Motion.enabled(ctx)") in 0 until sync.indexOf("ValueAnimator.ofInt"))
+    }
+
+    @Test fun `the sheet has one height, one perch, and buttons a finger can take`() {
+        assertTrue(sheet.contains("sheet.behavior.maxHeight =") && sheet.contains("HudhudSheetSize.height("))
+        assertFalse("nothing eases the height any more", sheet.contains("SheetEase"))
+        assertTrue(layout.contains("@+id/hudPerch\"") && !layout.contains("hudPerchA"))
+        for (b in listOf("btnHudVoice", "btnHudSettings", "btnHudClose", "btnHudReplay")) {
+            val e = element(layout, b)
+            assertTrue(b, e.contains("android:layout_width=\"48dp\"") && e.contains("android:layout_height=\"48dp\""))
+        }
+        assertTrue(element(layout, "hudMicBox").contains("android:layout_width=\"72dp\""))
+        // The word of what he is doing keeps its line, outside the part that scrolls.
+        assertTrue(layout.indexOf("@+id/tvHudState") > layout.indexOf("</androidx.core.widget.NestedScrollView>"))
+        assertTrue("the Personal tab is never there by itself", element(layout, "hudTabs").contains("android:visibility=\"gone\""))
     }
 
     @Test fun `the halo has its own colours by day and by night, and focus never touches a volume`() {

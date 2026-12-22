@@ -71,7 +71,9 @@ data class AnswerCard(
      * Live sync's freshness line (F1, 19 Dec 2026; [AnswerBook.syncNote]): under a figure answer when a paired device was last
      * heard from longer ago than [AnswerBook.SYNC_STALE_MS]; drawn under the card ([HudhudReply.shown]), never said aloud.
      */
-    val syncNote: String? = null
+    val syncNote: String? = null,
+    /** [label] is a sentence of its own (his greeting), drawn as one and not as a small heading (22 Dec 2026, BC-1596). */
+    val greets: Boolean = false
 ) {
     /** How an answer sits with the shop: [GOOD] news Hudhud is glad of, [CARE] something to see to, else [CALM]. */
     enum class Mood { CALM, GOOD, CARE }

@@ -172,6 +172,14 @@ val syncPrintAssets by tasks.registering(Sync::class) {
         include("sense.bin")
         into("hudhud")
     }
+    // Hudhud's six poses, the phone's own drawings (about 180 KB), for his place on the computer's panel (22 Dec 2026, HudhudAvatar).
+    from(rootProject.file("app/src/main/res/drawable-xxxhdpi")) {
+        include(
+            "hudhud_idle.webp", "hudhud_listening.webp", "hudhud_thinking.webp", "hudhud_talking.webp", "hudhud_happy.webp",
+            "hudhud_alert.webp"
+        )
+        into("hudhud")
+    }
     into(layout.buildDirectory.dir("printAssets"))
 }
 sourceSets["main"].resources.srcDir(syncPrintAssets)

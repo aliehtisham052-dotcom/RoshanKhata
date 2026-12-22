@@ -88,7 +88,10 @@ internal fun AliasListSection(store: AliasStore, words: Words, names: List<Hudhu
     var rows by remember { mutableStateOf<List<Pair<Alias, AliasBook.State>>>(emptyList()) }
     var asking by remember { mutableStateOf<Alias?>(null) }
     var clearing by remember { mutableStateOf(false) }
-    var told by remember { mutableStateOf<String?>(null) }
+    // The list has been read since it was opened (22 Dec 2026, W4-24: it said "empty" while the file was still being read).
+    var loaded by remember { mutableStateOf(false) }
+    // What the last change came to, and whether it was made: a failure is never written in the green of done (W4-26).
+    var told by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var busy by remember { mutableStateOf(false) }
 
     LaunchedEffect(open, version, names, goods) {
@@ -97,15 +100,16 @@ internal fun AliasListSection(store: AliasStore, words: Words, names: List<Hudhu
             val now = System.currentTimeMillis()
             store.all().map { it to AliasBook.stateOf(it, now, names, goods) }
         }
+        loaded = true
     }
 
     fun nameNow(a: Alias): String? = (if (a.kind == AliasKind.PARTY) names else goods).firstOrNull { it.id == a.targetId }?.name
 
     /**
-     * A change to the list, off the window's thread: [work] makes it and returns the line to show; the list is read again after
+     * A change to the list, off the window's thread: [work] makes it and returns the line to show and whether it was made; the list is read again after
      * it. Nothing when the owner is not signed in (the session may have ended while the list stood open).
      */
-    fun change(work: () -> String) {
+    fun change(work: () -> Pair<String, Boolean>) {
         if (busy || !DeskAliases.mayTeach()) return
         busy = true
         scope.launch {
@@ -121,9 +125,9 @@ internal fun AliasListSection(store: AliasStore, words: Words, names: List<Hudhu
     if (open) Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(word(W.alias_list_note), color = c.textMuted, fontSize = 12.sp)
         // Digits 0-9 in every language (the app's rule): Int.toString, never a localised format.
-        Text(word(W.alias_list_count, rows.size.toString(), AliasBook.MAX_ALIASES.toString()), color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        told?.let { Text(it, color = c.brandGreenText, fontSize = 12.sp) }
-        if (rows.isEmpty()) Text(word(W.alias_list_empty), color = c.textMuted, fontSize = 13.sp)
+        if (loaded) Text(word(W.alias_list_count, rows.size.toString(), AliasBook.MAX_ALIASES.toString()), color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        told?.let { (line, done) -> Text(line, color = if (done) c.brandGreenText else Look.warn, fontSize = 12.sp) }
+        if (loaded && rows.isEmpty()) Text(word(W.alias_list_empty), color = c.textMuted, fontSize = 13.sp)
         rows.forEach { (a, state) ->
             val now = nameNow(a)
             val line = when (state) {
@@ -141,7 +145,7 @@ internal fun AliasListSection(store: AliasStore, words: Words, names: List<Hudhu
                     FluentButton(word(W.hudhud_alias_yes), {
                         change {
                             val r = store.reconfirm(a.id, System.currentTimeMillis(), names, goods, staff)
-                            HudhudAliasWords.result(words, a.shown, now ?: a.targetName, r, Format::isolate)
+                            HudhudAliasWords.result(words, a.shown, now ?: a.targetName, r, Format::isolate) to (r is AliasBook.Result.Reconfirmed)
                         }
                     }, kind = ButtonKind.STANDARD, enabled = !busy)
                 }
@@ -156,7 +160,7 @@ internal fun AliasListSection(store: AliasStore, words: Words, names: List<Hudhu
             title = word(W.alias_delete_title),
             text = Format.isolate(a.shown) + " = " + Format.isolate(nameNow(a) ?: a.targetName),
             confirm = word(W.delete),
-            onConfirm = { asking = null; change { words.text(if (store.delete(a.id)) W.alias_deleted else W.alias_delete_failed) } },
+            onConfirm = { asking = null; change { store.delete(a.id).let { words.text(if (it) W.alias_deleted else W.alias_delete_failed) to it } } },
             onDismiss = { asking = null },
             danger = true
         )
@@ -166,7 +170,7 @@ internal fun AliasListSection(store: AliasStore, words: Words, names: List<Hudhu
             title = word(W.alias_clear_title),
             text = word(W.alias_clear_body),
             confirm = word(W.delete),
-            onConfirm = { clearing = false; change { words.text(if (store.clearAll()) W.alias_cleared else W.alias_delete_failed) } },
+            onConfirm = { clearing = false; change { store.clearAll().let { words.text(if (it) W.alias_cleared else W.alias_delete_failed) to it } } },
             onDismiss = { clearing = false },
             danger = true
         )

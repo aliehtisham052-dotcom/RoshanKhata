@@ -455,7 +455,8 @@ class HudhudCasualNameTest {
     fun `KNOWN GAP - G14 and G23 read the shop, not talk, but open nobody`() {
         // Measured 2 Dec 2026: no person (the hard zero is fixed), but the sense takes "kharab" for expired goods and "kal" for
         // yesterday's sales. Pinned so a change cannot silently go back to a person; when they become talk, update the pins.
-        assertEquals(Ask.Figure(VoiceQuestion.Kind.EXPIRING), read("yaar mood kharab hai", callers))
+        // A guess since 22 Dec 2026 (BC-1603): no word of it asks the book, so the card says what it took it for.
+        assertEquals(Ask.Guessed(Ask.Figure(VoiceQuestion.Kind.EXPIRING)), read("yaar mood kharab hai", callers))
         assertEquals(Ask.Guessed(Ask.Period(Hudhud.Measure.SALES, VoiceQuestion.Window.YESTERDAY)), read("dost kal milte hain", callers))
         assertEquals(emptyList<Long>(), idsOf(read("yaar mood kharab hai", muhammads)))
         assertEquals(emptyList<Long>(), idsOf(read("dost kal milte hain", muhammads)))

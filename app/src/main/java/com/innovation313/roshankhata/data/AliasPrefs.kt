@@ -24,14 +24,19 @@ object AliasPrefs {
     /** One lock for every store of this phone: two screens changing the same shop's list never interleave. */
     private val lock = Any()
 
-    private fun prefs(context: Context) =
-        (context.applicationContext ?: context).getSharedPreferences(PREFS + Businesses.suffix(context), Context.MODE_PRIVATE)
-
     private fun prefsOf(context: Context, businessId: Long) =
         (context.applicationContext ?: context).getSharedPreferences(PREFS + Businesses.suffixFor(businessId), Context.MODE_PRIVATE)
 
-    /** The open shop's list. [AliasStore.confirm] reads the golden set: call it off the main thread. */
-    fun store(context: Context): AliasStore = AliasStore(Prefs { prefs(context) }, lock)
+    /**
+     * The list of the shop that is open NOW, and of that shop for as long as the store is held (22 Dec 2026, audit F-09): a yes is checked for
+     * seconds between its first read and its write, and a shop switched meanwhile got the other shop's word and customer's name.
+     * Which shop is looked up at its first use, so making one touches no disk. [AliasStore.confirm] reads the golden set: call it off the main
+     * thread. Make a new one for each use, never keep one over a switch.
+     */
+    fun store(context: Context): AliasStore {
+        val shop by lazy { Businesses.active(context.applicationContext ?: context).id }
+        return AliasStore(Prefs { prefsOf(context, shop) }, lock)
+    }
 
     private fun storeFor(context: Context, businessId: Long): AliasStore = AliasStore(Prefs { prefsOf(context, businessId) }, lock)
 

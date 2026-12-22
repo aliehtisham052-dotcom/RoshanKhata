@@ -27,7 +27,9 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.slider.Slider
+import com.innovation313.roshankhata.BaseActivity
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.data.FaithMode
 import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.HudhudChirp
@@ -63,9 +65,14 @@ object HudhudVoiceSheet {
 
     /** How long the chevron of the folded testing tools takes to turn. */
     private const val TOOLS_TURN_MS = 160L
+    /** The languages whose everyday speech has the word (HudhudPronounce): its ways are offered there whatever was chosen above. */
+    private val PRON_LANGUAGES = setOf("ur", "ar", "fa", "sd", "in", "id")
 
-    /** Opens the settings over [activity]; the sheet, for the on-device test (null when the screen is going). */
-    fun show(activity: Activity): BottomSheetDialog? {
+    /**
+     * Opens the settings over [activity]; the sheet, for the on-device test (null when the screen is going). [onClosed]: told when they
+     * close, so the sheet under them shows what was chosen.
+     */
+    fun show(activity: Activity, onClosed: () -> Unit = {}): BottomSheetDialog? {
         if (activity.isFinishing || activity.isDestroyed) return null
         val host = activity as? ComponentActivity ?: return null
         val sheet = BottomSheetDialog(activity, R.style.ThemeOverlay_RoshanKhata_HudhudSheet)
@@ -75,7 +82,7 @@ object HudhudVoiceSheet {
         sheet.behavior.skipCollapsed = true
         sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         val ui = Ui(host, sheet, view)
-        DialogLife.bind(activity, sheet, onDismiss = { ui.close() })
+        DialogLife.bind(activity, sheet, onDismiss = { ui.close(); onClosed() })
         sheet.show()
         KeyboardFollow.dialog(sheet)
         ui.start()
@@ -105,6 +112,7 @@ object HudhudVoiceSheet {
         val cgNameWay: ChipGroup = view.findViewById(R.id.cgHudNameWay)
         val llPron: View = view.findViewById(R.id.llHudPron)
         val cgPronWay: ChipGroup = view.findViewById(R.id.cgHudPronWay)
+        val cgFaith: ChipGroup = view.findViewById(R.id.cgHudFaith)
         val swChirps: CompoundButton = view.findViewById(R.id.swHudChirps)
         val cgCalls: ChipGroup = view.findViewById(R.id.cgHudCalls)
         val btnSample: View = view.findViewById(R.id.btnHudSample)
@@ -114,6 +122,8 @@ object HudhudVoiceSheet {
         val rowTools: View = view.findViewById(R.id.rowHudTools)
         val ivToolsChevron: ImageView = view.findViewById(R.id.ivHudToolsChevron)
         val llTools: View = view.findViewById(R.id.llHudTools)
+        val llCheck: View = view.findViewById(R.id.llHudCheck)
+        val llCheckButtons: View = view.findViewById(R.id.llHudCheckButtons)
         val swCheck: CompoundButton = view.findViewById(R.id.swHudCheck)
         val tvCheckCount: TextView = view.findViewById(R.id.tvHudCheckCount)
         val btnCheckShare: View = view.findViewById(R.id.btnHudCheckShare)
@@ -139,6 +149,7 @@ object HudhudVoiceSheet {
             startStyles()
             startPace()
             startChirps()
+            startFaith()
             voice.voices { list -> if (!closed) voice.plan { plan -> if (!closed) fillVoices(list, plan) } }
             btnMore.setOnClickListener {
                 voice.engine { engine -> if (!closed) HudhudVoice.openVoiceDownloads(host, engine) }
@@ -338,10 +349,14 @@ object HudhudVoiceSheet {
          * each heard in a sentence when chosen; offered only for a language that has more than one.
          */
         private fun fillPronWays(language: String) {
+            pronLanguage = language
             val word = HudhudPronounce.Word.ALHAMDULILLAH
             val ways = HudhudPronounce.ways(word, language)
-            llPron.visibility = if (ways.size > 1) View.VISIBLE else View.GONE
-            if (ways.size <= 1) return
+            // Where such words are everyday words, or the owner asked for such matters (22 Dec 2026, FaithMode); nobody else is asked how he
+            // should say a word he will not say.
+            val offered = ways.size > 1 && (language in PRON_LANGUAGES || HudhudPrefs.faithMode(ctx).showsPersonal)
+            llPron.visibility = if (offered) View.VISIBLE else View.GONE
+            if (!offered) return
             val chosen = HudhudPrefs.wayOf(ctx, word, language).coerceIn(0, ways.lastIndex)
             building {
                 cgPronWay.removeAllViews()
@@ -359,6 +374,40 @@ object HudhudVoiceSheet {
                     ?: return@setOnCheckedStateChangeListener
                 HudhudPrefs.setWayOf(ctx, word, language, way)
                 samplePron()
+            }
+        }
+
+        /** The language the ways above were offered for; null until the phone has said its voice. */
+        private var pronLanguage: String? = null
+
+        /**
+         * Matters of faith and his own story (22 Dec 2026, [FaithMode]): off, a Personal tab, or in full. This phone's own choice; it changes
+         * what is offered and how it is told, never whether a question asked is answered.
+         */
+        private fun startFaith() {
+            val chosen = HudhudPrefs.faithMode(ctx)
+            val words = mapOf(
+                FaithMode.QUIET to R.string.hudhud_faith_mode_quiet,
+                FaithMode.REVEALED to R.string.hudhud_faith_mode_tab,
+                FaithMode.FULL to R.string.hudhud_faith_mode_full
+            )
+            building {
+                for (mode in FaithMode.values()) {
+                    val chip = choiceChip(cgFaith, ctx.getString(words.getValue(mode)))
+                    chip.tag = mode
+                    cgFaith.addView(chip)
+                    if (mode == chosen) chip.isChecked = true
+                }
+            }
+            TextFit.relax(cgFaith)
+            cgFaith.setOnCheckedStateChangeListener { group, ids ->
+                if (building) return@setOnCheckedStateChangeListener
+                val mode = ids.firstOrNull()?.let { group.findViewById<Chip>(it) }?.tag as? FaithMode
+                    ?: return@setOnCheckedStateChangeListener
+                HudhudPrefs.setFaithMode(ctx, mode)
+                // The owner has chosen: the one-time offer under an answer has nothing left to ask.
+                HudhudPrefs.faithOfferTold(ctx)
+                pronLanguage?.let { fillPronWays(it) }
             }
         }
 
@@ -533,6 +582,17 @@ object HudhudVoiceSheet {
         private fun startCheck() {
             // A shared copy a closed app left behind goes when these settings next open (audit T16).
             AppScope.launch { HudhudCheck.sweepCopies(ctx) }
+            // The app from Google Play has no check at all; a test build's is the owner's alone (22 Dec 2026, BC-1609).
+            if (!HudhudCheck.available(ctx)) {
+                llCheck.visibility = View.GONE
+                return
+            }
+            if (!HudhudCheck.mayUse(ctx)) {
+                swCheck.visibility = View.GONE
+                llCheckButtons.visibility = View.GONE
+                tvCheckCount.setText(R.string.hudhud_log_owner_only)
+                return
+            }
             // The switch is read on IO (2 Dec 2026, BC-610): its first read loads the file from the disk. Until it is read the
             // switch takes no tap (a tap before would be overwritten by the reading), then shows the saved state without
             // the slide, and only then listens.
@@ -541,14 +601,14 @@ object HudhudVoiceSheet {
                 val on = withContext(Dispatchers.IO) { HudhudCheck.isOn(ctx) }
                 swCheck.isChecked = on
                 swCheck.jumpDrawablesToCurrentState()
-                swCheck.setOnCheckedChangeListener { _, now -> HudhudCheck.setOn(ctx, now) }
+                swCheck.setOnCheckedChangeListener { _, now -> if (stillOwner()) HudhudCheck.setOn(ctx, now) }
                 swCheck.isEnabled = true
             }
             showCheckCount()
             // The log's file is read and written off the main thread (2 Dec 2026, the ANR audit's L6): its lock is held by
             // an answer being logged, and a read or a delete waits for the disk.
             btnCheckShare.setOnClickListener {
-                if (sharing) return@setOnClickListener
+                if (sharing || !stillOwner()) return@setOnClickListener
                 sharing = true
                 host.lifecycleScope.launch {
                     val copy = try {
@@ -566,6 +626,7 @@ object HudhudVoiceSheet {
                 }
             }
             btnCheckClear.setOnClickListener {
+                if (!stillOwner()) return@setOnClickListener
                 // On the process's own scope: the list is gone even if the sheet closes meanwhile; the count and the
                 // toast follow once it is.
                 AppScope.launch {
@@ -581,6 +642,13 @@ object HudhudVoiceSheet {
         }
 
         private var sharing = false
+
+        /** Asked again at each tap: the owner's session may have ended while this sheet stood open. Not his any more: the sheet closes. */
+        private fun stillOwner(): Boolean {
+            if ((host as? BaseActivity)?.idleNow() != true && HudhudCheck.mayUse(ctx)) return true
+            sheet.dismiss()
+            return false
+        }
 
         /**
          * The mic report (7 Dec 2026, the owner: the microphone switched on and off on his phone — prove what happened):

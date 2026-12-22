@@ -85,6 +85,8 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         fun onPartial(words: String)
         /** How loud the voice is, 0 to 1. */
         fun onLevel(level: Float)
+        /** The recogniser heard the speech end ([ended]), or hears it again after all. Only for the word on the sheet. */
+        fun onSpeechEnd(ended: Boolean) {}
         /** The recogniser's guesses, best first. */
         fun onHeard(guesses: List<String>)
         fun onTrouble(trouble: Trouble)
@@ -104,8 +106,20 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         BUSY,
         /** The microphone could not be used (no permission after all, or an audio fault). */
         MIC,
-        /** Anything else: the sheet falls back to the voice-search box. */
-        OTHER
+        /** Anything else: the recogniser did not answer. */
+        OTHER;
+
+        /** The same trouble in the shared rule's words ([HudhudListen.troubleCard]). */
+        val shared: HudhudListen.MicTrouble
+            get() = when (this) {
+                NOTHING_HEARD -> HudhudListen.MicTrouble.NOTHING_HEARD
+                OFFLINE -> HudhudListen.MicTrouble.OFFLINE
+                PACK_MISSING -> HudhudListen.MicTrouble.PACK_MISSING
+                NOT_OFFLINE_HERE -> HudhudListen.MicTrouble.NOT_OFFLINE_HERE
+                BUSY -> HudhudListen.MicTrouble.BUSY
+                MIC -> HudhudListen.MicTrouble.MIC
+                OTHER -> HudhudListen.MicTrouble.OTHER
+            }
     }
 
     private var recognizer: SpeechRecognizer? = null
@@ -128,7 +142,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     private var watch: Runnable? = null
 
     // One question across the recogniser's own sessions (4 Dec 2026, [HudhudListen]): when the microphone first opened, when
-    // the first word came, how often a silent session was started again (never since 7 Dec: SILENT_RESTARTS is 0), how often
+    // the first word came, how often a silent session was started again (at most HudhudListen.SILENT_RESTARTS), how often
     // unfinished words were carried on, the words carried, and the request to start the recogniser again with.
     private var openedAt = 0L
     private var firstWordAt = 0L
@@ -277,9 +291,26 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         }
         recognizer = r
         log.note(now(), HudhudListen.MicNote.ASK_PHONE)
-        r.checkRecognitionSupport(intent(tag), ContextCompat.getMainExecutor(context), object : RecognitionSupportCallback {
+        // One answer is taken, and no answer is one too (22 Dec 2026, BC-1599: a speech service being updated never answered, and the sheet
+        // said "listening" until it was closed): after [HudhudListen.SUPPORT_WAIT_MS] it is taken as not able to say.
+        var answered = false
+        fun cannotSay() {
+            // The service cannot say what it has: online it is asked as before; offline (or on this phone only) it is tried on the
+            // phone anyway.
+            if (ListenRoute.supportUnknown(online) == ListenRoute.Next.GO_ONLINE) { drop(r); startOnline(tag, true) }
+            else listen(r, intent(tag), onDevice = true)
+        }
+        main.postDelayed({
+            if (!answered && recognizer === r) {
+                answered = true
+                log.note(now(), HudhudListen.MicNote.NO_READY, 1)
+                cannotSay()
+            }
+        }, HudhudListen.SUPPORT_WAIT_MS)
+        val callback = object : RecognitionSupportCallback {
             override fun onSupportResult(support: RecognitionSupport) {
-                if (recognizer !== r) return
+                if (answered || recognizer !== r) return
+                answered = true
                 val installed = exact(appTag, support.installedOnDeviceLanguages)
                 val downloadable = exact(appTag, support.supportedOnDeviceLanguages + support.pendingOnDeviceLanguages)
                 packTag = downloadable ?: installed
@@ -294,13 +325,16 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
             }
 
             override fun onError(error: Int) {
-                if (recognizer !== r) return
-                // The service cannot say what it has: online it is asked as before; offline (or on this phone only) it
-                // is tried on the phone anyway.
-                if (ListenRoute.supportUnknown(online) == ListenRoute.Next.GO_ONLINE) { drop(r); startOnline(tag, true) }
-                else listen(r, intent(tag), onDevice = true)
+                if (answered || recognizer !== r) return
+                answered = true
+                cannotSay()
             }
-        })
+        }
+        // Some phones' services throw instead of answering.
+        if (runCatching { r.checkRecognitionSupport(intent(tag), ContextCompat.getMainExecutor(context), callback) }.isFailure && !answered) {
+            answered = true
+            cannotSay()
+        }
     }
 
     /** The online recogniser; [online] is false while the owner keeps listening on this phone, so it is never made then. */
@@ -413,6 +447,7 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
                 if (heardSoFar == null) changedAt = readyAt
                 else if (heardQuiet >= 0L) changedAt = HudhudVoiceMode.resumeQuiet(readyAt, heardQuiet)
                 heardQuiet = -1L
+                heard.onSpeechEnd(false)
                 // Once per listening: the carry-on's session is ready again in HEARING, which the table ignores — the sheet
                 // is not told "listening" a second time and no ready call plays.
                 if (step(HudhudListen.MicEvent.OPENED)) heard.onListening()
@@ -433,7 +468,9 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
             override fun onBufferReceived(buffer: ByteArray?) {}
 
             override fun onEndOfSpeech() {
-                if (recognizer === r) speechEndAt = now()
+                if (recognizer !== r) return
+                speechEndAt = now()
+                heard.onSpeechEnd(true)
             }
 
             override fun onError(error: Int) {
@@ -805,7 +842,8 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
     /**
      * Stops listening and forgets it: no outcome is told (the caller already knows why). [why] goes to the mic report with the
      * CANCEL line: 0 a new listening, 1 the owner typed, 2 a new question took the turn, 3 the owner's stop before the
-     * microphone opened, 4 the sheet closed, 5 the app went to the background before the microphone opened.
+     * microphone opened, 4 the sheet closed, 5 the app went to the background before the microphone opened, 6 his voice,
+     * his settings or another app's sound took the turn.
      */
     fun cancel(why: Int = 0) {
         lead?.let { main.removeCallbacks(it) }
@@ -923,6 +961,8 @@ class HudhudEars(private val context: Context, private val heard: Callbacks) {
         const val CANCEL_OWNER_STOP = 3
         const val CANCEL_SHEET_CLOSED = 4
         const val CANCEL_BACKGROUND = 5
+        /** His voice, his settings or another app's sound takes the turn from the microphone (22 Dec 2026). */
+        const val CANCEL_SOUND = 6
 
         /** The words have not changed this long: the question is over ([HudhudListen.QUIET_MS]). */
         const val QUIET_MS = HudhudListen.QUIET_MS

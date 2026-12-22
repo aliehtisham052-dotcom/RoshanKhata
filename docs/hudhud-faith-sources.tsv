@@ -1,0 +1,15 @@
+# The register of the Quran's verses and the Kalima that Hudhud shows (22 Dec 2026, BC-1595). HudhudFaithVerseRegisterTest holds every verse in
+# HudhudFaith.kt and HudhudStory.kt to a row here, letter for letter. The text is the code's own copy of 14 Nov 2026, unchanged.
+# reviewer and reviewed_on are filled ONLY by the scholar who compared the text with a named printed mushaf; "PENDING" until then.
+# key	ref	source	reviewer	reviewed_on	text (lines joined by " | ")
+IKHLAS	112:1-4	one of quran.com, quranworld.net, alim.org, tohed.com, checked on a second of them (14 Nov 2026)	PENDING	PENDING	قُلْ هُوَ ٱللَّهُ أَحَدٌ | ٱللَّهُ ٱلصَّمَدُ | لَمْ يَلِدْ وَلَمْ يُولَدْ | وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌ
+ANBIYA_22	21:22	one of quran.com, quranworld.net, alim.org, tohed.com, checked on a second of them (14 Nov 2026)	PENDING	PENDING	لَوْ كَانَ فِيهِمَآ ءَالِهَةٌ إِلَّا ٱللَّهُ لَفَسَدَتَا ۚ فَسُبْحَـٰنَ ٱللَّهِ رَبِّ ٱلْعَرْشِ عَمَّا يَصِفُونَ
+NAML_26	27:26	one of quran.com, quranworld.net, alim.org, tohed.com, checked on a second of them (14 Nov 2026)	PENDING	PENDING	ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ رَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ
+FATIHA_2	1:2	one of quran.com, quranworld.net, alim.org, tohed.com, checked on a second of them (14 Nov 2026)	PENDING	PENDING	ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ
+ISRA_44	17:44	one of quran.com, quranworld.net, alim.org, tohed.com, checked on a second of them (14 Nov 2026)	PENDING	PENDING	تُسَبِّحُ لَهُ ٱلسَّمَـٰوَٰتُ ٱلسَّبْعُ وَٱلْأَرْضُ وَمَن فِيهِنَّ ۚ وَإِن مِّن شَىْءٍ إِلَّا يُسَبِّحُ بِحَمْدِهِۦ وَلَـٰكِن لَّا تَفْقَهُونَ تَسْبِيحَهُمْ ۗ إِنَّهُۥ كَانَ حَلِيمًا غَفُورًا
+NUR_41	24:41	one of quran.com, quranworld.net, alim.org, tohed.com, checked on a second of them (14 Nov 2026)	PENDING	PENDING	أَلَمْ تَرَ أَنَّ ٱللَّهَ يُسَبِّحُ لَهُۥ مَن فِى ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضِ وَٱلطَّيْرُ صَـٰٓفَّـٰتٍ ۖ كُلٌّ قَدْ عَلِمَ صَلَاتَهُۥ وَتَسْبِيحَهُۥ ۗ وَٱللَّهُ عَلِيمٌۢ بِمَا يَفْعَلُونَ
+HUD_88	11:88	one of quran.com, quranworld.net, alim.org, tohed.com, checked on a second of them (14 Nov 2026)	PENDING	PENDING	وَمَا تَوْفِيقِىٓ إِلَّا بِٱللَّهِ ۚ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ
+SHAHADA	-	imam-us.org, falkirkislamiccentre.org (14 Nov 2026)	PENDING	PENDING	أَشْهَدُ أَنْ لَا إِلَـٰهَ إِلَّا ٱللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللَّهِ
+AHZAB_40	33:40	one of quran.com, quranworld.net, alim.org, tohed.com, checked on a second of them (14 Nov 2026)	PENDING	PENDING	مَّا كَانَ مُحَمَّدٌ أَبَآ أَحَدٍ مِّن رِّجَالِكُمْ وَلَـٰكِن رَّسُولَ ٱللَّهِ وَخَاتَمَ ٱلنَّبِيِّـۧنَ ۗ وَكَانَ ٱللَّهُ بِكُلِّ شَىْءٍ عَلِيمًا
+AHZAB_56	33:56	one of quran.com, quranworld.net, alim.org, tohed.com, checked on a second of them (14 Nov 2026)	PENDING	PENDING	إِنَّ ٱللَّهَ وَمَلَـٰٓئِكَتَهُۥ يُصَلُّونَ عَلَى ٱلنَّبِىِّ ۚ يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ صَلُّوا۟ عَلَيْهِ وَسَلِّمُوا۟ تَسْلِيمًا
+NAML_44	27:44	one of quran.com, quranworld.net, alim.org, tohed.com, checked on a second of them (14 Nov 2026)	PENDING	PENDING	قَالَتْ رَبِّ إِنِّى ظَلَمْتُ نَفْسِى وَأَسْلَمْتُ مَعَ سُلَيْمَـٰنَ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ

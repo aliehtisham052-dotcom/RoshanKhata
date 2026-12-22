@@ -35,7 +35,7 @@ object HudhudKind {
     /** Why the decision is what it is (contract 1.4). R_: a hard rule; P_: no rule fired; A_: an abstain. */
     enum class Reason {
         P_EXISTING_PATH, R_POLITE_REQUEST, R_DATA_PROOF_FACET, R_DATA_PROOF_ENTRY, R_MEANING_FRAME, R_KNOWLEDGE_FRAME,
-        R_CAPABILITY_FRAME, R_TALK_ONLY, R_OFF_BOOK_FRAME, R_ABOUT_SELF_FRAME, A_MIXED, A_GATE_ERROR, A_CAP_VIOLATION, A_TOO_LONG
+        R_CAPABILITY_FRAME, R_TALK_ONLY, R_SMALL_TALK, R_DOING, R_OFF_BOOK_FRAME, R_ABOUT_SELF_FRAME, A_MIXED, A_GATE_ERROR, A_CAP_VIOLATION, A_TOO_LONG
     }
 
     /** The kinds whose readings may open a name, read the ledger or draft (contract 1.2, `DATA_KINDS`). */
@@ -128,7 +128,9 @@ object HudhudKind {
         val digit = figureSaid(said, ws)
         val frame = nonDataFrame(ws, digit)
         if (frame != null) {
-            val bookAt = ws.indices.filter { isBook(ws[it]) }
+            // The strict small talk (22 Dec 2026): every word of it is the talk's own, so no name is masked and none is offered.
+            if (frame.second in SMALL_TALK) return decision(frame.first, frame.second)
+            val bookAt = ws.indices.filter { !Hudhud.auxRah(ws, it) && isBook(ws[it]) }
             // A non-data frame and a proof of data in one sentence: asked back, never one of them guessed (contract 1.4, FC5).
             if (dataProof(ws, bookAt, digit) != null) return decision(Kind.ABSTAIN, Reason.A_MIXED, bookAt.size)
             return decision(frame.first, frame.second, bookAt.size)
@@ -146,7 +148,8 @@ object HudhudKind {
      */
     fun provesData(said: String, names: List<Hudhud.Name>, goods: List<Hudhud.Name>, staff: List<Hudhud.Name>): Boolean = try {
         val ws = words(VoiceEntry.withoutApology(said)).filter { it !in FILLERS }
-        val bookAt = ws.indices.filter { Hudhud.bookWord(ws[it], names) || Hudhud.bookWord(ws[it], staff) || Hudhud.bookWord(ws[it], goods) }
+        val bookAt = ws.indices.filter { !Hudhud.auxRah(ws, it) &&
+            (Hudhud.bookWord(ws[it], names) || Hudhud.bookWord(ws[it], staff) || Hudhud.bookWord(ws[it], goods)) }
         val digit = figureSaid(said, ws)
         nonDataFrame(ws, digit) == null && dataProof(ws, bookAt, digit) != null
     } catch (e: Exception) {
@@ -179,12 +182,21 @@ object HudhudKind {
         return null
     }
 
+    /** The rules of [HudhudSmallTalk]: their answer is always his own line, whatever the readers made of the words. */
+    private val SMALL_TALK: Set<Reason> = setOf(Reason.R_SMALL_TALK, Reason.R_DOING)
+
     /** The first non-data frame the sentence is, with its rule; null when none is. */
     private fun nonDataFrame(ws: List<String>, digit: Boolean): Pair<Kind, Reason>? {
         meaning(ws)?.let { return Kind.MEANING to Reason.R_MEANING_FRAME }
         if (digit) return null
         val ledger = ws.any { it in LEDGER || it in FIGURES }
         if (!ledger && capabilityObject(ws)) return Kind.CAPABILITY to Reason.R_CAPABILITY_FRAME
+        // Small talk with nothing else in it (22 Dec 2026, BC-1587, BC-1588): read before the span's rule, since "aaj bohat thak gaya" holds one.
+        if (!ledger) when (HudhudSmallTalk.read(ws)) {
+            Hudhud.Talk.DOING -> return Kind.TALK to Reason.R_DOING
+            Hudhud.Talk.CHAT -> return Kind.TALK to Reason.R_SMALL_TALK
+            else -> Unit
+        }
         // A span of days ("how was business today") asks the book's figure of it.
         if (ledger || ws.size > 10 || ws.any { it in SPANS }) return null
         if (ws.any { it in BUSINESS } && howToDo(ws)) return Kind.BUSINESS_KNOWLEDGE to Reason.R_KNOWLEDGE_FRAME
@@ -360,13 +372,18 @@ object HudhudKind {
      * The one admission door (contract 1.3): [ask] as it is when [kd] allows everything it needs; else the kind's fallback, never
      * the reading. Idempotent. "Not understood" ([Hudhud.Ask.Unknown]) on a blocked kind is its fallback too.
      */
-    fun admit(kd: KindDecision, ask: Hudhud.Ask): Hudhud.Ask {
+    fun admit(kd: KindDecision, ask: Hudhud.Ask, salaamSaid: Boolean = false): Hudhud.Ask {
         if (kd.kind == null) return ask
         if (kd.abstains) return if (ask is Hudhud.Ask.DidYouMean && ask.unsure == Hudhud.Unsure.KIND) ask else askKind(emptyList())
         if (ask == Hudhud.Ask.Unknown && !kd.data) return fallback(kd)
         // A poem or a joke asked ("iqbal ka shair sunao"): the empty book's reading is a guess of small talk ("how are you") at best;
         // only the plain "off the book" answer or the calculator stands.
         if (kd.reasonCode == Reason.R_OFF_BOOK_FRAME && ask !is Hudhud.Ask.OffTopic) return fallback(kd)
+        if (kd.reasonCode in SMALL_TALK) return fallback(kd).let { own ->
+            // A salaam said with it is still returned.
+            val salaam = salaamSaid || ask == Hudhud.Ask.Salaam || (ask as? Hudhud.Ask.Chat)?.salaam == true
+            if (own is Hudhud.Ask.Chat) own.copy(salaam = salaam) else own
+        }
         val need = needs(ask)
         val allowed = kd.allowedCapabilities +
             // O3: "mera naam ... hai" offers a name to keep (a DRAFT the owner saves) under ABOUT_SELF only.
@@ -379,7 +396,11 @@ object HudhudKind {
         // No ACTIVE card for the word: said plainly that he does not know it (REFUSE); never an account or a figure.
         Kind.MEANING, Kind.BUSINESS_KNOWLEDGE, Kind.APP_HELP -> Hudhud.Ask.Unknown
         Kind.CAPABILITY -> Hudhud.Ask.Abilities
-        Kind.TALK -> Hudhud.Ask.Chat(Hudhud.Talk.ADDRESS)
+        Kind.TALK -> Hudhud.Ask.Chat(when (kd.reasonCode) {
+            Reason.R_DOING -> Hudhud.Talk.DOING
+            Reason.R_SMALL_TALK -> Hudhud.Talk.CHAT
+            else -> Hudhud.Talk.ADDRESS
+        })
         Kind.ABOUT_SELF, Kind.OFF_BOOK -> Hudhud.Ask.OffTopic(Hudhud.OffTopicWhy.GENERAL)
         // A data kind whose reading needed what it may not use (FC7, A_CAP_VIOLATION), or ABSTAIN: asked back.
         else -> askKind(emptyList())

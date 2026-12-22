@@ -174,8 +174,8 @@ class HudhudVoiceRing @JvmOverloads constructor(context: Context, attrs: Attribu
     private companion object {
         /** One breath of the rings and one turn of the arc: calm, not busy. */
         const val CYCLE_MS = 1600L
-        /** The round button's share of the halo's radius (52 dp in 72 dp). */
-        const val BUTTON_SHARE = 52f / 72f
+        /** The round button's share of the halo's radius: 56 dp in 96 (52 in 72 until 22 Dec 2026: ten dp of halo did not tell listening from rest). */
+        const val BUTTON_SHARE = 56f / 96f
         const val ARC_DEG = 70f
         const val WAVES = 2
         const val RISE = 0.35f

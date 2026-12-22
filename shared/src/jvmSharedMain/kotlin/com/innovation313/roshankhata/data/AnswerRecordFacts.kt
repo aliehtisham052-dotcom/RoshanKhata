@@ -25,6 +25,10 @@ internal object AnswerRecordFacts {
 
     private fun reports() = AnswerGate.reports()
 
+    /**
+     * The owner's screen. A helper's read-only copy is the owner of its own book to [Access], so each answer below asks viewer() too and
+     * tells him what a cashier is told (22 Dec 2026, BC-1610: a helper's phone was told salaries).
+     */
     private fun staff() = AnswerGate.staff()
 
     suspend fun answer(c: AnswerEnv, dao: KhataDao, ask: Hudhud.Ask.Record, parties: List<PartyWithBalance>): AnswerCard = when (ask.facet) {
@@ -52,7 +56,7 @@ internal object AnswerRecordFacts {
      */
     suspend fun staffPay(c: AnswerEnv, dao: KhataDao, ids: List<Long>, window: VoiceQuestion.Window?): AnswerCard {
         val label = c.getString(W.hudhud_t_salary)
-        if (!staff()) return AnswerFacts.ownerExact(c, label)
+        if (!staff() || c.viewer()) return AnswerFacts.ownerExact(c, label)
         val (from, to, days) = monthOf(c, window)
         val people = activeStaff(dao).filter { it.id in ids }
         if (people.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.staff_none)), open = ScreenId.STAFF)
@@ -89,7 +93,7 @@ internal object AnswerRecordFacts {
      */
     suspend fun staffPaid(c: AnswerEnv, dao: KhataDao, ids: List<Long>, window: VoiceQuestion.Window?): AnswerCard {
         val title = AnswerFacts.heading(c, W.hudhud_t_staff_paid, window ?: VoiceQuestion.Window.THIS_MONTH)
-        if (!staff()) return AnswerFacts.ownerExact(c, title)
+        if (!staff() || c.viewer()) return AnswerFacts.ownerExact(c, title)
         val (from, to) = if (window == null) monthOf(c, null).let { it.first to it.second } else Hudhud.span(window, c.now())
         val names = dao.staffCardsOnce().associate { it.id to it.name }
         val pays = dao.observeStaffPaymentsBetween(from, to).first()
@@ -117,7 +121,7 @@ internal object AnswerRecordFacts {
     suspend fun attendance(c: AnswerEnv, dao: KhataDao, ids: List<Long>, window: VoiceQuestion.Window?): AnswerCard {
         val w = window ?: VoiceQuestion.Window.TODAY
         val title = AnswerFacts.heading(c, W.staff_attendance, w)
-        if (!staff()) return AnswerFacts.ownerExact(c, title)
+        if (!staff() || c.viewer()) return AnswerFacts.ownerExact(c, title)
         val (from, to) = Hudhud.span(w, c.now())
         val people = activeStaff(dao).filter { ids.isEmpty() || it.id in ids }
         if (people.isEmpty()) return AnswerCard(Mood.CALM, label = title, lines = listOf(c.getString(W.staff_none)), open = ScreenId.STAFF)
@@ -186,7 +190,7 @@ internal object AnswerRecordFacts {
      */
     suspend fun staffPerson(c: AnswerEnv, dao: KhataDao, ids: List<Long>): AnswerCard {
         val label = c.getString(W.hudhud_t_staff)
-        if (!staff()) return AnswerFacts.ownerExact(c, label)
+        if (!staff() || c.viewer()) return AnswerFacts.ownerExact(c, label)
         val all = dao.staffCardsOnce()
         val list = if (ids.isEmpty()) all.filter { it.isActive } else all.filter { it.id in ids }
         if (list.isEmpty()) return AnswerCard(Mood.CALM, label = label, lines = listOf(c.getString(W.staff_none)), open = ScreenId.STAFF)

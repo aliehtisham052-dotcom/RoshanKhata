@@ -43,6 +43,17 @@ interface AnswerEnv {
     /** The privacy line is still to be said once with his introduction. */
     fun privacyDue(): Boolean
     fun privacyTold()
+    /**
+     * How much of the faith's content is shown on this device (22 Dec 2026, [FaithMode]): kept with the device's own preferences alone.
+     * [FaithMode.QUIET] where nothing keeps it (a test).
+     */
+    fun faithMode(): FaithMode = FaithMode.QUIET
+    fun setFaithMode(mode: FaithMode) {}
+    /** After a matter of faith asked for in [FaithMode.QUIET], the one quiet line that the Personal tab can be shown is still to be said. */
+    fun faithOfferDue(): Boolean = false
+    fun faithOfferTold() {}
+    /** He speaks here (the phone); the computer's panel only writes, so nothing of his voice is told there. */
+    val hasVoice: Boolean get() = false
     /** The Payment Radar is on on this device (never on a helper's read-only phone). */
     fun radarOn(): Boolean
     /** A helper's read-only copy of the book (the phone's ViewerMode): nothing can be written from it. */

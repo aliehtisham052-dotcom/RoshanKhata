@@ -26,10 +26,11 @@ class HudhudMicFlowTest {
      * once. 7 Dec made it one session (the restarts showed as the microphone switching); then the listening ended after the
      * recogniser's two or three seconds. Now the restarts are invisible on the sheet (one "listening", one outcome:
      * the table's LISTENING + CARRY stays LISTENING), bounded, at least MIN_SILENT_SESSION_MS apart, and never for a
-     * recogniser that gives up at once — three sessions at most, however the phone behaves.
+     * recogniser that gives up at once — two sessions at most, however the phone behaves (three until 22 Dec 2026: the owner's
+     * recording had five tones for one silent tap, BC-1597).
      */
-    @Test fun `one tap with nothing said is at most three recogniser sessions, never quick ones, all one listening`() {
-        val expected = mapOf(800L to 1, 1_600L to 3, 2_500L to 3, 4_000L to 3, 6_000L to 2)
+    @Test fun `one tap with nothing said is at most two recogniser sessions, never quick ones, all one listening`() {
+        val expected = mapOf(800L to 1, 1_600L to 2, 2_500L to 2, 4_000L to 2, 6_000L to 2)
         for ((givesUpAfter, want) in expected) {
             var sessions = 1
             var restarts = 0
@@ -48,7 +49,7 @@ class HudhudMicFlowTest {
             assertEquals("recogniser ending after $givesUpAfter ms", want, sessions)
             assertEquals(MicState.LISTENING, state)
         }
-        assertEquals(2, HudhudListen.SILENT_RESTARTS)
+        assertEquals(1, HudhudListen.SILENT_RESTARTS)
     }
 
     @Test fun `the one carry-on is only for words that plainly go on, and only once`() {

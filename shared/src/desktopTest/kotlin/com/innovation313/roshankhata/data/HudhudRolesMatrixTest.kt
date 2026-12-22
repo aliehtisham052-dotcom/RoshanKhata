@@ -721,7 +721,8 @@ class HudhudRolesMatrixTest {
         assertFalse(Access.can(Access.Permission.REPORTS))
         for (role in ROLES) for (g in Gate.values()) {
             val held = when (role) {
-                HudhudRolesTable.Role.OWNER, HudhudRolesTable.Role.HELPER -> true
+                HudhudRolesTable.Role.OWNER -> true
+                HudhudRolesTable.Role.HELPER -> g != Gate.STAFF     // BC-1610: the staff's answers refuse a read-only copy
                 HudhudRolesTable.Role.MANAGER -> g == Gate.OPEN || g == Gate.REPORTS
                 else -> g == Gate.OPEN
             }
