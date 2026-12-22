@@ -17,8 +17,9 @@ class ImportPreviewTest {
     @Test
     fun `the column and what was left out are said`() {
         val t = DeskSource.text("ImportCsv.kt")
-        for (w in listOf("import_balance_from", "import_balance_sides", "import_total_rows", "import_twice", "import_in_bin", "import_suppliers", "import_last_rows"))
+        for (w in listOf("import_balance_from", "import_balance_sides", "import_total_rows", "import_twice", "import_in_bin", "import_suppliers", "import_last_rows", "import_ask_kind", "import_same_name"))
             assertTrue(w, t.contains("W.$w"))
+        assertTrue("not brought in before customers or suppliers is answered", t.contains("(!asks || chosen != null)"))
         assertTrue("settled is not in debt's red", t.contains("Money.isZero(r.balance) -> c.ink"))
     }
 }

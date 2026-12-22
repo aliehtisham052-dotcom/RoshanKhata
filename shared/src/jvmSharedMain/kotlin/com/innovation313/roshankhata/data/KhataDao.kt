@@ -2531,7 +2531,7 @@ interface KhataDao {
     }
 
     /** The marks as they are stored, a day more on each side: one made in another zone stands on another millisecond. */
-    @Query("SELECT * FROM staff_attendance WHERE day >= :from - 86400000 AND day < :to + 86400000")
+    @Query("SELECT * FROM staff_attendance WHERE day >= :from - 86400000 AND day < :to + 86400000") // 24 h on purpose
     fun attendanceRowsBetween(from: Long, to: Long): Flow<List<StaffAttendance>>
 
     /** The marks of the days in [from, to), one a person a day, on this device's own days ([PlainDay], H3-11). */
@@ -2541,7 +2541,7 @@ interface KhataDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveAttendanceRow(mark: StaffAttendance)
 
-    @Query("SELECT * FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000 ORDER BY uid DESC LIMIT 1")
+    @Query("SELECT * FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000 ORDER BY uid DESC LIMIT 1") // 24 h on purpose
     suspend fun attendanceOn(staffId: Long, day: Long): StaffAttendance?
 
     /** A day marked; marking the same day again changes that row, keeping its id and uid (as [saveScheme]). */
@@ -2553,10 +2553,10 @@ interface KhataDao {
         saveAttendanceRow(if (here != null) mark.copy(id = here.id, uid = here.uid) else mark)
     }
 
-    @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000 AND id != :keep")
+    @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000 AND id != :keep") // 24 h on purpose
     suspend fun clearOtherMarks(staffId: Long, day: Long, keep: Long)
 
-    @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000")
+    @Query("DELETE FROM staff_attendance WHERE staffId = :staffId AND (day + 43200000) / 86400000 = (:day + 43200000) / 86400000") // 24 h on purpose
     suspend fun clearAttendance(staffId: Long, day: Long)
 
     @Query("SELECT * FROM staff_payments WHERE isDeleted = 0 AND timestamp >= :from AND timestamp < :to ORDER BY timestamp")

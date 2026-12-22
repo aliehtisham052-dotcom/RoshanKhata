@@ -19,7 +19,7 @@ class ShopHabitsBackupTest {
     }
 
     private val history = ShopHabits(mapOf(
-        ShopHabits.LADDER to mapOf("7" to "s:2|1795000000000|500.0"),
+        ShopHabits.LADDER to mapOf("7" to "s:2,1794000000000,1795000000000,500.0"),
         ShopHabits.SENT to mapOf("marks" to "s:7,PDF,1795000000000"),
         "invoice_feature_settings" to mapOf("tax_enabled" to "b:false"),
         "biz_card" to mapOf("template" to "i:4", "show_logo" to "b:false", "owner" to "s:Kamran"),
@@ -58,9 +58,11 @@ class ShopHabitsBackupTest {
             assertTrue(File(dir, "reminders_b3.properties").exists())
             assertFalse(File(dir, "reminders_b1.properties").exists())
             assertEquals(mapOf(ShopHabits.LADDER to history.files.getValue(ShopHabits.LADDER)), three.habits().files)
-            // Another book restored over it: its customers are others, so are their reminders.
-            three.setHabits(ShopHabits())
-            assertEquals(emptyMap<String, String>(), three.habits().files[ShopHabits.LADDER])
+            // The phone's book pulled again: a reminder sent from here since is not taken back, a later one from there comes.
+            val later = "s:" + ReminderLadder.encode(ReminderLadder.State(3, 1_700_000_000_000L, 1_796_000_000_000L, 400.0))
+            three.setHabits(ShopHabits(mapOf(ShopHabits.LADDER to mapOf("7" to later, "8" to later))))
+            three.setHabits(history)
+            assertEquals(mapOf("7" to later, "8" to later), three.habits().files[ShopHabits.LADDER])
         } finally { dir.deleteRecursively() }
     }
 

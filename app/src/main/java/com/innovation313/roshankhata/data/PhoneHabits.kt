@@ -6,11 +6,27 @@ import android.content.SharedPreferences
 /** The phone's side of [ShopHabits] (22 Dec 2026, RK-030): read from and written to shop [shop]'s own preference files. */
 object PhoneHabits {
 
-    private fun own(context: Context, name: String, shop: Long): SharedPreferences =
-        (context.applicationContext ?: context).getSharedPreferences(name + Businesses.suffixFor(shop), Context.MODE_PRIVATE)
+    // Each file by its own literal name: scripts/check_pref_names.py reads them, and no other file can be asked for.
+    private fun own(context: Context, name: String, shop: Long): SharedPreferences {
+        val app = context.applicationContext ?: context
+        return when (name) {
+            ShopHabits.LADDER -> app.getSharedPreferences("reminder_ladder" + Businesses.suffixFor(shop), Context.MODE_PRIVATE)
+            ShopHabits.REMINDED -> app.getSharedPreferences("reminder_log" + Businesses.suffixFor(shop), Context.MODE_PRIVATE)
+            ShopHabits.SENT -> app.getSharedPreferences("send_log" + Businesses.suffixFor(shop), Context.MODE_PRIVATE)
+            "invoice_feature_settings" -> app.getSharedPreferences("invoice_feature_settings" + Businesses.suffixFor(shop), Context.MODE_PRIVATE)
+            "biz_card" -> app.getSharedPreferences("biz_card" + Businesses.suffixFor(shop), Context.MODE_PRIVATE)
+            else -> error("no such file: $name")
+        }
+    }
 
-    private fun shared(context: Context, name: String): SharedPreferences =
-        (context.applicationContext ?: context).getSharedPreferences(name, Context.MODE_PRIVATE)
+    private fun shared(context: Context, name: String): SharedPreferences {
+        val app = context.applicationContext ?: context
+        return when (name) {
+            "poster" -> app.getSharedPreferences("poster", Context.MODE_PRIVATE)
+            "rate_list" -> app.getSharedPreferences("rate_list", Context.MODE_PRIVATE)
+            else -> error("no such file: $name")
+        }
+    }
 
     fun of(context: Context, shop: Long): ShopHabits {
         fun read(p: SharedPreferences, name: (String) -> String?): Map<String, String> =
@@ -22,8 +38,8 @@ object PhoneHabits {
     }
 
     /**
-     * After a restore, whose own step has emptied the history of the book that went ([Backup]): the copy's history whole,
-     * and its choices over this phone's. A computer's copy has the reminder steps alone: who was reminded today is read
+     * After a restore, whose own step has emptied the history when another book came ([Backup]): the copy's history, the
+     * later reminder of each customer kept, and its choices over this phone's. A computer's copy has the reminder steps alone: who was reminded today is read
      * from them, and the choices stay as they are here.
      */
     fun put(context: Context, shop: Long, habits: ShopHabits, now: Long = System.currentTimeMillis()) {
@@ -40,7 +56,12 @@ object PhoneHabits {
             }
             e.apply()
         }
-        for (f in ShopHabits.OWN_FILES) write(own(context, f, shop), habits.files[f].orEmpty()) { it }
+        val before = of(context, shop).files
+        for (f in ShopHabits.OWN_FILES) {
+            val copy = habits.files[f].orEmpty()
+            // The same book put back over itself keeps what was sent since the copy.
+            write(own(context, f, shop), if (f in ShopHabits.HISTORY) ShopHabits.laid(before[f].orEmpty(), copy) else copy) { it }
+        }
         for (f in ShopHabits.SHARED_FILES) write(shared(context, f), habits.files[f].orEmpty()) { ShopHabits.back(it, shop) }
         if (habits.files[ShopHabits.REMINDED].isNullOrEmpty()) {
             val today = ReminderLog.dayOf(now)

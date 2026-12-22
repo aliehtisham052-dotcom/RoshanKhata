@@ -1,0 +1,43 @@
+package com.innovation313.roshankhata.data
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The owner's answers of 22 Dec 2026 on the phone's screens: what a source reading can hold (the rules have their own tests in :shared). */
+class OwnerDecisionsDataSourceTest {
+
+    @Test fun `a file of people is brought in only after customers or suppliers, and can be taken back`() {
+        val khata = AppSource.text("KhataActivity.kt")
+        assertTrue(khata.contains("is CsvRead.Rows -> askCsvKind(read)"))
+        assertTrue(AppSource.body(khata, "private fun askCsvKind(").contains("R.string.import_ask_kind"))
+        assertTrue("an undone import does not hold its own file back", khata.contains("dao.partiesHoldingImport()"))
+        val undo = AppSource.body(khata, "private fun undoImport(")
+        assertTrue(undo.indexOf("Permission.EDIT_BOOK") in 0 until undo.indexOf("dao.undoImport()"))
+        assertTrue(undo.indexOf("R.string.import_undo_body") in 0 until undo.indexOf("dao.undoImport()"))
+    }
+
+    @Test fun `a phone that only watches the heirs offers one thing, and asks who may still ask`() {
+        val page = AppSource.text("WarisActivity.kt")
+        val paint = AppSource.body(page, "private fun paintOwner(")
+        assertTrue(paint.contains("for (id in listOf(R.id.btnWarisAddHeir, R.id.btnWarisUpdate))"))
+        val ask = AppSource.body(page, "private fun askTakeOver(")
+        assertTrue("one no relay holds any more is not ticked", ask.contains("views[h.hid]?.onRelays != 0"))
+        assertTrue(ask.contains("takeOver(keep"))
+        assertTrue(AppSource.text("ui/WarisAsk.kt").contains("watching.restored"))
+    }
+
+    @Test fun `an heir's request reaches the phone by push, and the token stays while heirs are looked after`() {
+        assertTrue(AppSource.text("data/WakeService.kt").contains("\"rk-waris\" -> PushWake.heirAsked("))
+        val off = AppSource.body(AppSource.text("data/PushWake.kt"), "fun off(")
+        assertTrue(off.contains("if (!erasing && prefs(context).getBoolean(HEIRS, false)) return"))
+        assertTrue(AppSource.text("data/EraseAll.kt").contains("PushWake.off(context, erasing = true)"))
+    }
+
+    @Test fun `habits are read from the shop's own files, and a closed shop's are its own`() {
+        val habits = AppSource.text("data/PhoneHabits.kt")
+        for (f in ShopHabits.FILES) assertTrue(f, habits.contains("getSharedPreferences(\"$f\""))
+        assertTrue(AppSource.text("data/BusinessProfile.kt").contains("PhoneHabits.of(context, businessId)"))
+        assertFalse(AppSource.text("data/WarisAndroid.kt").contains("secrets = true"))
+    }
+}

@@ -112,12 +112,12 @@ class FileShopSettings(private val file: File) : ShopSettings {
         return ShopHabits(mapOf(ShopHabits.LADDER to p.stringPropertyNames().filter { it.toLongOrNull() != null }.associateWith { "s:" + p.getProperty(it) }))
     }
 
-    /** The copy's reminder steps in place of this book's; the copy's customers are the book's now. */
+    /** The copy's reminder steps with this computer's own, the later of each customer kept ([ShopHabits.laid]). */
     override fun setHabits(habits: ShopHabits) {
         val f = reminders
         if (habits.files[ShopHabits.LADDER].isNullOrEmpty() && !f.exists()) return
         val p = Properties()
-        habits.files[ShopHabits.LADDER].orEmpty().forEach { (k, v) -> (ShopHabits.decode(v) as? String)?.let { p.setProperty(k, it) } }
+        ShopHabits.laid(habits().files[ShopHabits.LADDER].orEmpty(), habits.files[ShopHabits.LADDER].orEmpty()).forEach { (k, v) -> (ShopHabits.decode(v) as? String)?.let { p.setProperty(k, it) } }
         runCatching {
             val tmp = File(f.path + ".tmp")
             tmp.outputStream().use { p.store(it, "Roshan Khata: reminders opened on this computer") }
