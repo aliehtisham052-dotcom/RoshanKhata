@@ -5702,5 +5702,19 @@
     <string name="ticket_found_text">یہ بل کھلا تھا جب ایپ بند ہوئی (%2$s)۔ اس میں %1$d اشیا ہیں اور یہ محفوظ نہیں ہوا۔ اسے کاؤنٹر پر واپس لائیں؟</string>
     <string name="ticket_found_back">واپس لائیں</string>
     <string name="ticket_found_drop">پھینک دیں</string>
+    <string name="printer_beep">بارکوڈ اسکین پر بیپ بجائے</string>
+    <string name="printer_drawer_pin">دراز نہیں کھلتی؟ دوسری تار آزمائیں</string>
+    <string name="printer_drawer_long">سخت دراز: زیادہ دیر دھکا دیں</string>
+    <string name="printer_test">ٹیسٹ پرنٹ کریں</string>
+    <string name="printer_test_says">اگر آپ یہ پڑھ سکتے ہیں اور نیچے والی لکیر کے دونوں سرے کاغذ پر ہیں تو پرنٹر تیار ہے۔</string>
+    <string name="printer_test_sent">بھیج دیا۔ کاغذ دیکھیں۔</string>
+    <string name="printer_is_off">ونڈوز کے مطابق پرنٹر بند ہے یا جڑا ہوا نہیں۔</string>
+    <string name="printer_no_paper">ونڈوز کے مطابق کاغذ ختم ہے۔</string>
+    <string name="printer_stuck">ونڈوز کے مطابق پرنٹر رک گیا ہے (کاغذ پھنسا ہے یا ڈھکن کھلا ہے)۔</string>
+    <string name="printer_waiting">اس پرنٹر پر %1$d پرانے پرنٹ ابھی رکے ہیں۔ یہ ان کے بعد نکلے گا۔</string>
+    <string name="printer_anyway">پھر بھی پرنٹ کریں</string>
+    <string name="receipt_reprint">آخری رسید دوبارہ پرنٹ کریں</string>
+    <string name="receipt_copy_mark">نقل</string>
+    <string name="receipt_none_yet">ابھی کوئی بل نہیں بنا۔</string>
     <!-- BATCH WN: end. -->
 </resources>

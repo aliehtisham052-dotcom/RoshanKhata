@@ -5917,5 +5917,19 @@
     <string name="ticket_found_text">The app closed while this bill was open (%2$s). It has %1$d items and was not saved. Bring it back to the counter?</string>
     <string name="ticket_found_back">Bring it back</string>
     <string name="ticket_found_drop">Throw it away</string>
+    <string name="printer_beep">Beep when a barcode is scanned</string>
+    <string name="printer_drawer_pin">The drawer does not open? Try the other wire</string>
+    <string name="printer_drawer_long">A stiff drawer: push it longer</string>
+    <string name="printer_test">Test print</string>
+    <string name="printer_test_says">If you can read this and both ends of the line below are on the paper, the printer is ready.</string>
+    <string name="printer_test_sent">Sent. Look at the paper.</string>
+    <string name="printer_is_off">Windows says the printer is off or not connected.</string>
+    <string name="printer_no_paper">Windows says the paper has run out.</string>
+    <string name="printer_stuck">Windows says the printer has stopped (paper jam or open cover).</string>
+    <string name="printer_waiting">%1$d older prints are still waiting at this printer. This one would come after them.</string>
+    <string name="printer_anyway">Print anyway</string>
+    <string name="receipt_reprint">Print the last receipt again</string>
+    <string name="receipt_copy_mark">COPY</string>
+    <string name="receipt_none_yet">No bill has been made yet.</string>
     <!-- BATCH WN: end. -->
 </resources>

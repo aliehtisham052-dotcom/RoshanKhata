@@ -775,7 +775,8 @@ private fun TicketFoundQuestion(kept: CounterJournal.Kept, draft: com.innovation
                     val names = dao.partiesWithBalanceOnce().associate { it.id to it.name }
                     val held = dao.heldSalesOnce().map { it.id }.toSet()
                     val rule = com.innovation313.roshankhata.data.Loyalty.rule(dao)
-                    { CounterJournal.bringBack(kept, draft, products, onHand, { names[it] }, { it in held }); draft.loyalty = rule }
+                    val put: () -> Unit = { CounterJournal.bringBack(kept, draft, products, onHand, { names[it] }, { it in held }); draft.loyalty = rule }
+                    put
                 }.getOrNull()
             }
             // The book could not be read just now: the question stays, the bill is still on the disk.
@@ -874,6 +875,8 @@ private fun Book(
     // A receipt waiting for the owner to pick the thermal printer (Phase 9e); a counter sale's
     // says whether it was paid in cash, for the drawer (21 Oct 2026).
     var receipt by remember { mutableStateOf<ThermalReceipt.Job?>(null) }
+    // A receipt its printer cannot take just now: the job, the printer, and why, until the owner says print or leave it.
+    var printerTrouble by remember { mutableStateOf<Triple<ThermalReceipt.Job, String, String>?>(null) }
     // Auto backup after a sale (21 Oct 2026): a minute after the last ticket, return or void,
     // today's copy is written again — here and in the outside folder. A burst of sales is one copy
     // (each new one restarts the minute); the hourly copy and the copy on closing stay as they were.
@@ -1487,7 +1490,7 @@ private fun Book(
                             // A cash sale rung up without a receipt still opens the drawer, through the printer used last.
                             onDrawer = {
                                 val last = ThermalReceipt.lastPrinter
-                                if (printer.drawer && last != null) scope.launch(Dispatchers.IO) { ThermalReceipt.openDrawer(last) }
+                                if (printer.drawer && last != null) scope.launch(Dispatchers.IO) { ThermalReceipt.openDrawer(last, printer) }
                             },
                             printer = printer, hasLogo = images.has(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.LOGO),
                             onPrinter = { r -> appPrefs.setReceipt(r); printer = r },
@@ -2768,9 +2771,12 @@ private fun Book(
             if (slow) TellDialog(word(W.print_receipt), word(W.loading_quiet), { receipt = null })
             return@let
         }
-        fun printOn(name: String) {
+        fun printOn(name: String, sure: Boolean = false) {
             receipt = null
             scope.launch {
+                // A printer Windows knows to be off or out of paper keeps the job and prints it hours later: asked first.
+                val state = if (sure) null else withContext(Dispatchers.IO) { ThermalReceipt.state(name) }
+                if (state != null) { printerTrouble = Triple(job, name, ThermalReceipt.troubleWords(words, state)); return@launch }
                 val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(lines, rtl, printer, receiptLogo(), cash = job.cash)) }
                 if (ok) ThermalReceipt.lastPrinter = name
                 told = words.text(W.print_receipt) to words.text(if (ok) W.print_done else W.print_failed)
@@ -2780,6 +2786,24 @@ private fun Book(
         val auto = if (job.direct) ThermalReceipt.lastPrinter?.takeIf { it in names } else null
         if (auto != null) LaunchedEffect(job) { printOn(auto) }
         else PrinterChoiceDialog(names, onCancel = { receipt = null }, onSavePicture = savePicture) { name -> printOn(name) }
+    }
+    printerTrouble?.let { (job, name, why) ->
+        AskDialog(
+            title = word(W.print_receipt), subtitle = name, text = why, confirm = word(W.printer_anyway),
+            onConfirm = {
+                printerTrouble = null
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(job.lines, rtl, printer, receiptLogo(), cash = job.cash)) }
+                    if (ok) ThermalReceipt.lastPrinter = name
+                    told = words.text(W.print_receipt) to words.text(if (ok) W.print_done else W.print_failed)
+                }
+            },
+            onDismiss = {
+                printerTrouble = null
+                // The money still goes in the drawer: a printer with no paper can still open it.
+                if (job.cash && printer.drawer) scope.launch(Dispatchers.IO) { ThermalReceipt.openDrawer(name, printer) }
+            }
+        )
     }
     if (importReading != null) TellDialog(word(W.import_csv), word(W.import_reading), { importReading?.cancel(); importReading = null })
     importing?.let { (read, inc) ->

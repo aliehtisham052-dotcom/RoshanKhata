@@ -5730,5 +5730,19 @@
     <string name="ticket_found_text">این فاکتور هنگام بسته شدن برنامه باز بود (%2$s). %1$d قلم دارد و ذخیره نشده است. به صندوق برگردانیم؟</string>
     <string name="ticket_found_back">برگردان</string>
     <string name="ticket_found_drop">دور بریز</string>
+    <string name="printer_beep">هنگام اسکن بارکد بوق بزند</string>
+    <string name="printer_drawer_pin">کشو باز نمی‌شود؟ سیم دیگر را امتحان کنید</string>
+    <string name="printer_drawer_long">کشوی سفت: فشار طولانی‌تر</string>
+    <string name="printer_test">چاپ آزمایشی</string>
+    <string name="printer_test_says">اگر این را می‌خوانید و هر دو سر خط پایین روی کاغذ است، چاپگر آماده است.</string>
+    <string name="printer_test_sent">فرستاده شد. کاغذ را ببینید.</string>
+    <string name="printer_is_off">ویندوز می‌گوید چاپگر خاموش است یا وصل نیست.</string>
+    <string name="printer_no_paper">ویندوز می‌گوید کاغذ تمام شده است.</string>
+    <string name="printer_stuck">ویندوز می‌گوید چاپگر متوقف شده است (گیر کاغذ یا درپوش باز).</string>
+    <string name="printer_waiting">%1$d چاپ قدیمی هنوز در این چاپگر منتظرند. این یکی پس از آن‌ها چاپ می‌شود.</string>
+    <string name="printer_anyway">با این حال چاپ کن</string>
+    <string name="receipt_reprint">چاپ دوبارهٔ آخرین رسید</string>
+    <string name="receipt_copy_mark">رونوشت</string>
+    <string name="receipt_none_yet">هنوز فاکتوری ساخته نشده است.</string>
     <!-- BATCH WN: end. -->
 </resources>

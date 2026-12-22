@@ -5673,5 +5673,19 @@
     <string name="ticket_found_text">Nota ini masih terbuka saat aplikasi tertutup (%2$s). Isinya %1$d barang dan belum disimpan. Kembalikan ke kasir?</string>
     <string name="ticket_found_back">Kembalikan</string>
     <string name="ticket_found_drop">Buang</string>
+    <string name="printer_beep">Bunyi saat barcode dipindai</string>
+    <string name="printer_drawer_pin">Laci tidak terbuka? Coba kabel lain</string>
+    <string name="printer_drawer_long">Laci seret: dorong lebih lama</string>
+    <string name="printer_test">Cetak uji</string>
+    <string name="printer_test_says">Jika Anda bisa membaca ini dan kedua ujung garis di bawah ada di kertas, printer siap.</string>
+    <string name="printer_test_sent">Terkirim. Lihat kertasnya.</string>
+    <string name="printer_is_off">Windows mengatakan printer mati atau tidak tersambung.</string>
+    <string name="printer_no_paper">Windows mengatakan kertas habis.</string>
+    <string name="printer_stuck">Windows mengatakan printer berhenti (kertas macet atau penutup terbuka).</string>
+    <string name="printer_waiting">%1$d cetakan lama masih menunggu di printer ini. Yang ini akan keluar setelahnya.</string>
+    <string name="printer_anyway">Tetap cetak</string>
+    <string name="receipt_reprint">Cetak ulang struk terakhir</string>
+    <string name="receipt_copy_mark">SALINAN</string>
+    <string name="receipt_none_yet">Belum ada nota yang dibuat.</string>
     <!-- BATCH WN: end. -->
 </resources>

@@ -163,7 +163,10 @@ class AppPrefs(private val file: File) {
     fun receipt(): ThermalReceipt.Settings = ThermalReceipt.Settings(
         wide = props.getProperty(KEY_RECEIPT_WIDE) == "true",
         logo = props.getProperty(KEY_RECEIPT_LOGO) == "true",
-        drawer = props.getProperty(KEY_RECEIPT_DRAWER) == "true"
+        drawer = props.getProperty(KEY_RECEIPT_DRAWER) == "true",
+        otherPin = props.getProperty(KEY_RECEIPT_PIN) == "true",
+        longPulse = props.getProperty(KEY_RECEIPT_PULSE) == "true",
+        beep = props.getProperty(KEY_COUNTER_BEEP) != "false"
     )
 
     @Synchronized
@@ -171,6 +174,9 @@ class AppPrefs(private val file: File) {
         props.setProperty(KEY_RECEIPT_WIDE, r.wide.toString())
         props.setProperty(KEY_RECEIPT_LOGO, r.logo.toString())
         props.setProperty(KEY_RECEIPT_DRAWER, r.drawer.toString())
+        props.setProperty(KEY_RECEIPT_PIN, r.otherPin.toString())
+        props.setProperty(KEY_RECEIPT_PULSE, r.longPulse.toString())
+        props.setProperty(KEY_COUNTER_BEEP, r.beep.toString())
         save()
     }
 
@@ -265,6 +271,9 @@ class AppPrefs(private val file: File) {
         const val KEY_RECEIPT_WIDE = "receipt_80mm"
         const val KEY_RECEIPT_LOGO = "receipt_logo"
         const val KEY_RECEIPT_DRAWER = "receipt_drawer"
+        const val KEY_RECEIPT_PIN = "receipt_drawer_pin5"
+        const val KEY_RECEIPT_PULSE = "receipt_drawer_long"
+        const val KEY_COUNTER_BEEP = "counter_beep"
     }
 }
 

@@ -6011,5 +6011,19 @@
     <string name="ticket_found_text">كانت هذه الفاتورة مفتوحة عندما أُغلق التطبيق (%2$s). فيها %1$d أصناف ولم تُحفظ. هل تعيدها إلى الكاونتر؟</string>
     <string name="ticket_found_back">إعادتها</string>
     <string name="ticket_found_drop">تجاهلها</string>
+    <string name="printer_beep">إصدار صوت عند مسح الباركود</string>
+    <string name="printer_drawer_pin">الدرج لا يفتح؟ جرّب السلك الآخر</string>
+    <string name="printer_drawer_long">درج صعب الفتح: دفعة أطول</string>
+    <string name="printer_test">طباعة تجريبية</string>
+    <string name="printer_test_says">إن كنت تقرأ هذا وكان طرفا الخط أدناه على الورق فالطابعة جاهزة.</string>
+    <string name="printer_test_sent">أُرسلت. انظر إلى الورقة.</string>
+    <string name="printer_is_off">يقول ويندوز إن الطابعة مطفأة أو غير موصولة.</string>
+    <string name="printer_no_paper">يقول ويندوز إن الورق نفد.</string>
+    <string name="printer_stuck">يقول ويندوز إن الطابعة توقفت (ورق عالق أو غطاء مفتوح).</string>
+    <string name="printer_waiting">ما زالت %1$d مطبوعات قديمة تنتظر في هذه الطابعة. ستُطبع هذه بعدها.</string>
+    <string name="printer_anyway">اطبع على أي حال</string>
+    <string name="receipt_reprint">إعادة طباعة آخر إيصال</string>
+    <string name="receipt_copy_mark">نسخة</string>
+    <string name="receipt_none_yet">لم تُنشأ أي فاتورة بعد.</string>
     <!-- BATCH WN: end. -->
 </resources>

@@ -5730,5 +5730,19 @@
     <string name="ticket_found_text">هي بل کليل هو جڏهن ايپ بند ٿي (%2$s)۔ هن ۾ %1$d شيون آهن ۽ هي محفوظ نه ٿيو۔ هن کي ڪائونٽر تي واپس آڻيو؟</string>
     <string name="ticket_found_back">واپس آڻيو</string>
     <string name="ticket_found_drop">ڦٽو ڪريو</string>
+    <string name="printer_beep">بارڪوڊ اسڪين تي بيپ وڄائي</string>
+    <string name="printer_drawer_pin">دراز نٿي کلي؟ ٻي تار آزمايو</string>
+    <string name="printer_drawer_long">سخت دراز: وڌيڪ دير ڌڪو ڏيو</string>
+    <string name="printer_test">ٽيسٽ پرنٽ ڪريو</string>
+    <string name="printer_test_says">جيڪڏهن توهان هي پڙهي سگهو ٿا ۽ هيٺين ليڪ جا ٻئي ڇيڙا ڪاغذ تي آهن ته پرنٽر تيار آهي۔</string>
+    <string name="printer_test_sent">موڪلي ڇڏيو۔ ڪاغذ ڏسو۔</string>
+    <string name="printer_is_off">ونڊوز موجب پرنٽر بند آهي يا ڳنڍيل ناهي۔</string>
+    <string name="printer_no_paper">ونڊوز موجب ڪاغذ ختم آهي۔</string>
+    <string name="printer_stuck">ونڊوز موجب پرنٽر بيهي ويو آهي (ڪاغذ ڦاٿل آهي يا ڍڪ کليل آهي)۔</string>
+    <string name="printer_waiting">هن پرنٽر تي %1$d پراڻا پرنٽ اڃا بيٺل آهن۔ هي انهن کان پوءِ نڪرندو۔</string>
+    <string name="printer_anyway">پوءِ به پرنٽ ڪريو</string>
+    <string name="receipt_reprint">آخري رسيد ٻيهر پرنٽ ڪريو</string>
+    <string name="receipt_copy_mark">نقل</string>
+    <string name="receipt_none_yet">اڃا ڪو بل نه ٺهيو آهي۔</string>
     <!-- BATCH WN: end. -->
 </resources>
