@@ -56,7 +56,7 @@ object MoreSheet {
             // The helper's phone: the owner sends a copy from here, and a helper's
             // phone becomes read-only (or stops being) from here too.
             // The shop's daily work said at its own time (31 Oct 2026); a read-only phone says none of it.
-            if (viewer) null else e(R.drawable.ic_menu_bell, R.color.tile_followup_bg, R.string.auto_title, data) { AutomationsDialog.show(activity) },
+            if (viewer) null else e(R.drawable.ic_menu_bell, R.color.tile_followup_bg, R.string.auto_title, data) { AccessUi.switches(activity) { AutomationsDialog.open(activity) } },
             // Payment Radar's one switch (2 Nov 2026); a read-only phone never shows the Radar at all.
             if (viewer) null else e(R.drawable.ic_menu_radar, R.color.tile_followup_bg, R.string.radar_title, data) { RadarUi.settings(activity) },
             // Payment voice (5 Nov 2026): a payment a wallet app announced, said aloud and offered to a khata.

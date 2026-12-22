@@ -63,7 +63,10 @@ class OwnerDecisionsSourceTest {
         val more = phone("ui/MoreSheet.kt")
         assertTrue(more.contains("AccessUi.switches(activity) { appLock(activity) }"))
         assertTrue(more.contains("AccessUi.switches(activity) { HudhudGreet.settings(activity) }"))
-        assertTrue(phone("ui/AutomationsDialog.kt").contains("fun show(activity: Activity) = AccessUi.switches(activity)"))
+        assertTrue(more.contains("AccessUi.switches(activity) { AutomationsDialog.open(activity) }"))
+        // Hudhud's door: refused for a cashier, with no PIN asked behind him.
+        val shown = phone("ui/AutomationsDialog.kt").substringAfter("fun show(activity: Activity) {").substringBefore("open(activity)")
+        assertTrue(shown.contains("if (!com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.SETTINGS))"))
         assertTrue(phone("ui/ScreenPrivacyDialog.kt").contains("fun show(activity: Activity) = AccessUi.switches(activity)"))
         val radar = phone("ui/RadarUi.kt")
         assertTrue(radar.contains("fun settings(activity: Activity) = AccessUi.switches(activity)"))
