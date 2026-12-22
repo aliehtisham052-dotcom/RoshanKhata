@@ -6486,9 +6486,11 @@ object Hudhud {
                     // The rules read something else, so the sense alone chose this figure or this man: told plainly only as over no ground
                     // (22 Dec 2026, F-06, BC-2454: a page or a choice of two was turned into a plain figure from 0.30).
                     // "Whose?" is a question itself, and the book's own word said alone ("cash", "qisten", "aur stock?") is the thing it names.
-                    ask is Ask.Guessed || ask is Ask.NeedName || !readsBook(ask) || oneBookWord(said, p, names, goods) -> ask
-                    p < SENSE_SURE || !asksOwnBook(said, names, goods) -> Ask.Guessed(ask)
-                    else -> ask
+                    ask is Ask.Guessed || ask is Ask.NeedName || !readsBook(ask) || oneBookWord(said, names, goods) -> ask
+                    // A word no concept holds ("cash", "qisten") counts as one when the sense is all but certain: the rules had found a page by it.
+                    p >= SENSE_OVERRULE && loneWord(said) != null -> ask
+                    p >= SENSE_SURE && asksOwnBook(said, names, goods) -> ask
+                    else -> Ask.Guessed(ask)
                 }
             } else ruled
             Ground.FIRM -> if (p >= SENSE_FIRM_TURN) (theirs()?.takeUnless { questionMadeName(it, heard, names, goods, ruled) } ?: ruled) else ruled
@@ -6499,15 +6501,12 @@ object Hudhud {
     private fun asksOwnBook(said: List<String>, names: List<Name>, goods: List<Name>): Boolean =
         said.any { it in SPENT_WORDS || asksBook(it, names, goods) }
 
-    /**
-     * Whether the sentence is one word of the book's own, with at most a little word beside it: nothing else is there to be read wrong. A
-     * word no concept holds ("cash", "qisten") counts when the sense is [SENSE_OVERRULE] sure of it: the rules had found a page by it, so it
-     * is a word of the app's.
-     */
-    private fun oneBookWord(said: List<String>, p: Double, names: List<Name>, goods: List<Name>): Boolean {
-        val w = said.filter { it !in QUIET_SET && it !in VOCATIVE_SET }.singleOrNull() ?: return false
-        return w in SPENT_WORDS || asksBook(w, names, goods) || p >= SENSE_OVERRULE
-    }
+    /** The one word of a sentence that has no other but little words and callings; null when there are more, or none. */
+    private fun loneWord(said: List<String>): String? = said.filter { it !in QUIET_SET && it !in VOCATIVE_SET }.singleOrNull()
+
+    /** Whether the sentence is one word of the book's own ("kharcha", "profit batao"): nothing else is there to be read wrong. */
+    private fun oneBookWord(said: List<String>, names: List<Name>, goods: List<Name>): Boolean =
+        loneWord(said)?.let { it in SPENT_WORDS || asksBook(it, names, goods) } ?: false
 
     /** Words of spending: the book's own ("aaj ka kharcha"), though no rule reads them and only the sense knows where they stand. */
     private val SPENT_WORDS: Set<String> by lazy { listOf(

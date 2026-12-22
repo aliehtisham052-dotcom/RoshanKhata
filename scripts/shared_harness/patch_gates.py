@@ -23,7 +23,10 @@ from pathlib import Path
 # 20 Dec 2026 (D102): the bare "sale batao" rule (today and this month together) clears SENSE_MAYBE instead of SENSE_SURE, so that "sale batao"
 # and "sale bata do" read alike: SURE 3 -> 2, MAYBE 5 -> 6. The sentence has no span word and says "tell me", so a lower certainty cannot
 # turn a month sentence into this reading.
-EXPECTED = {"FIRM_TURN": 1, "OVERRULE": 3, "CERTAIN": 2, "SURE": 2, "MAYBE": 6, "REFINE": 1, "HALF": 1}
+# 22 Dec 2026 (BC-2454): over a page or a choice of two (weak and medium ground) a reading of the book is told plainly only when p clears
+# SENSE_SURE and a word asks the book, or SENSE_OVERRULE for a sentence of one word; else as a stated guess. The meaning chosen is the
+# same either way: OVERRULE 3 -> 4, SURE 2 -> 3.
+EXPECTED = {"FIRM_TURN": 1, "OVERRULE": 4, "CERTAIN": 2, "SURE": 3, "MAYBE": 6, "REFINE": 1, "HALF": 1}
 START = "    private fun decide("
 END = "    /** Whether the sense's best meaning has a runner-up"
 # The bare 0.5 of decide was named SENSE_EVEN (RV1 step 3c, 19 Dec 2026): the same gate, still called HALF here.

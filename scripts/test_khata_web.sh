@@ -265,7 +265,8 @@ must "$(view "$W/site4/view.js" "http://$G" "#$I1.$K1" "$W/b1.json")" '5,400' "a
 put_page "$I1" "$(page '{"v":3,"s":"Shop","n":"Ali","p":"c","b":999,"c":"Rs","k":2,"l":"en","t":1700000000000,"r":1,"q":100}')"
 V=$(view "$W/site4/view.js" "http://$G" "#$I1.$K1" "$W/b1.json")
 must "$V" '5,400' "the newest page seen stays on screen"
-never "$V" '999' "the older page's figure is not shown as current"
+# With its sign: the page's link holds a random id, and an id with "999" in it (bda9c1999fd6…) failed this line (BC-2455).
+never "$V" 'Rs 999' "the older page's figure is not shown as current"
 must "$V" 'older copy of this page' "and the browser says an older page was sent"
 # The same page under a lower counter (another phone of the shop's book sent it): nothing to say.
 put_page "$I1" "$(page '{"v":3,"s":"Shop","n":"Ali","p":"c","b":5400,"c":"Rs","k":2,"l":"en","t":1700000000000,"r":1,"q":150,"_":" "}')"
