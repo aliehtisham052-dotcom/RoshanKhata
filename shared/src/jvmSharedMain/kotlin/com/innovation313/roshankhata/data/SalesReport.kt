@@ -245,7 +245,9 @@ data class ReturnedLine(
      * returns of one bag each from a line of 3 counted at 966.67 give back 322.22, 322.23 and 322.22 — the 966.67 the
      * sale brought in, not 966.66. 0 (a line returned whole, a test's line) is the single share as before.
      */
-    val backBefore: Double = 0.0
+    val backBefore: Double = 0.0,
+    /** The product that came back, for Insights' figure per product; null for goods of no product. */
+    val productId: Long? = null
 ) {
     val revenue: Double get() {
         if (soldQuantity <= 0.0) return 0.0
@@ -471,10 +473,15 @@ class SalesReport(
             val recent = dao.productsSoldSince(since).toSet()
             val dead = Stock.of(dao).filter { (it.onHand ?: 0.0) > 0.0 && it.productId !in recent }.map { it.name }.sortedWith(NameOrder.byName)
             val returned = ReturnedLines.spread(dao, dao.returnedLinesBetween(from, to)).filter { it.cost != null }
+            // Goods a customer brought back on his khata (22 Dec 2026, A-02): a return is a return whichever page wrote it,
+            // so its money joins the returns, and its margin comes off as the same goods' sale put it on (KhataSales).
+            val khataBack = dao.khataReturnRowsBetween(from, to)
+            val khataBackLines = KhataSales.lines(dao, khataBack).filter { it.cost != null }
             return SalesReport(
-                from, to, lines, LineMath.round(expenses), LineMath.round(returns), dead,
-                returnedCost = LineMath.round(returned.sumOf { it.cost!! }),
-                returnedRevenue = LineMath.round(returned.sumOf { it.revenue })
+                from, to, lines, LineMath.round(expenses),
+                LineMath.round(returns + khataBack.distinctBy { it.entryId }.sumOf { it.amount }), dead,
+                returnedCost = LineMath.round(returned.sumOf { it.cost!! } + khataBackLines.sumOf { it.cost!! }),
+                returnedRevenue = LineMath.round(returned.sumOf { it.revenue } + khataBackLines.sumOf { it.revenue })
             )
         }
     }

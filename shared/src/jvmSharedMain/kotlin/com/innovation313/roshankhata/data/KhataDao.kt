@@ -502,7 +502,22 @@ interface KhataDao {
         AND NOT EXISTS (SELECT 1 FROM purchase_orders po WHERE po.partyId = parties.id)
         """
     )
-    suspend fun purgeOldParties(cutoff: Long)
+    suspend fun purgeOldPartyRows(cutoff: Long)
+
+    /**
+     * Loyalty points of a party no longer in the book (22 Dec 2026, B-07): points have no foreign key, so a customer
+     * deleted for good left his behind, nobody's, and a backup of the book was refused for them. Run with every purge of
+     * a party, in its transaction.
+     */
+    @Query("DELETE FROM loyalty WHERE partyId NOT IN (SELECT id FROM parties)")
+    suspend fun purgeLostLoyalty()
+
+    /** Binned parties older than [cutoff] that nothing holds, for good, and their points with them. */
+    @Transaction
+    suspend fun purgeOldParties(cutoff: Long) {
+        purgeOldPartyRows(cutoff)
+        purgeLostLoyalty()
+    }
 
     /** Every entry binned on its own but a void's; a binned customer's go with him ([purgeOldEntries]). */
     @Query(
@@ -539,7 +554,14 @@ interface KhataDao {
         AND NOT EXISTS (SELECT 1 FROM purchase_orders po WHERE po.partyId = parties.id)
         """
     )
-    suspend fun purgeAllParties()
+    suspend fun purgeAllPartyRows()
+
+    /** Empty bin: as [purgeOldParties], every date. */
+    @Transaction
+    suspend fun purgeAllParties() {
+        purgeAllPartyRows()
+        purgeLostLoyalty()
+    }
 
     /**
      * Permanently remove ONE binned row, for the per-item Delete in the
@@ -567,7 +589,15 @@ interface KhataDao {
         AND NOT EXISTS (SELECT 1 FROM purchase_orders po WHERE po.partyId = parties.id)
         """
     )
-    suspend fun purgeParty(id: Long): Int
+    suspend fun purgePartyRow(id: Long): Int
+
+    /** [purgePartyRow] and, when he went, his points with him. */
+    @Transaction
+    suspend fun purgeParty(id: Long): Int {
+        val gone = purgePartyRow(id)
+        if (gone > 0) purgeLostLoyalty()
+        return gone
+    }
 
     @Query("DELETE FROM transactions WHERE id = :id AND isDeleted = 1")
     suspend fun purgeEntryRow(id: Long)
@@ -677,10 +707,18 @@ interface KhataDao {
 
     /**
      * A binned bill deleted for good, with the debt entry and payment [deleteSupplierBill] binned beside it (still
-     * binned: a live one is never touched). Its goods lines go with it (cascade). The RK- number is not given out again.
+     * binned: a live one is never touched). Its goods lines go with it (cascade), and the sales made from its batches
+     * stop naming them ([clearLostPointers], B-01). The RK- number is not given out again.
      */
     @Transaction
     suspend fun purgeSupplierBill(id: Long) {
+        purgeBillWithEntries(id)
+        clearLostPointers()
+    }
+
+    /** [purgeSupplierBill] without the clearing after it, for a sweep of many bills that clears once at its end. */
+    @Transaction
+    suspend fun purgeBillWithEntries(id: Long) {
         val bill = getBill(id)?.takeIf { it.isDeleted } ?: return
         val entryId = bill.ledgerEntryId
         val entry = entryId?.let { getEntry(it) }
@@ -694,6 +732,30 @@ interface KhataDao {
 
     @Query("DELETE FROM supplier_bills WHERE id = :id AND isDeleted = 1")
     suspend fun purgeBillRow(id: Long): Int
+
+    // The batch numbers that lead nowhere, one table each: [PointerMend.SQL]'s own words (a test holds the two equal).
+    @Query("UPDATE transactions SET billItemId = NULL WHERE billItemId IS NOT NULL AND billItemId NOT IN (SELECT id FROM bill_items)")
+    suspend fun clearLostEntryBatches(): Int
+
+    @Query("UPDATE entry_items SET billItemId = NULL WHERE billItemId IS NOT NULL AND billItemId NOT IN (SELECT id FROM bill_items)")
+    suspend fun clearLostLineBatches(): Int
+
+    @Query("UPDATE sale_items SET billItemId = NULL WHERE billItemId IS NOT NULL AND billItemId NOT IN (SELECT id FROM bill_items)")
+    suspend fun clearLostSaleBatches(): Int
+
+    @Query("UPDATE sale_return_items SET billItemId = NULL WHERE billItemId IS NOT NULL AND billItemId NOT IN (SELECT id FROM bill_items)")
+    suspend fun clearLostReturnBatches(): Int
+
+    @Query("UPDATE stock_adjustments SET billItemId = NULL WHERE billItemId IS NOT NULL AND billItemId NOT IN (SELECT id FROM bill_items)")
+    suspend fun clearLostAdjustmentBatches(): Int
+
+    /**
+     * Every batch number that leads to a bill line no longer in the book, cleared (B-01, H6-01, 22 Dec 2026, [PointerMend]).
+     * The rows, their goods and their money stay as they are. Returns how many were cleared; 0 on a sound book.
+     */
+    @Transaction
+    suspend fun clearLostPointers(): Int =
+        clearLostEntryBatches() + clearLostLineBatches() + clearLostSaleBatches() + clearLostReturnBatches() + clearLostAdjustmentBatches()
 
     /** Binned bills ([cutoff] on or before their binning day, or every one) whose supplier is still in the book. */
     @Query(
@@ -791,7 +853,9 @@ interface KhataDao {
     suspend fun purgeBinKinds(cutoff: Long, everything: Boolean) {
         purgeBinnedCash(cutoff, everything)
         purgeBinnedCheques(cutoff, everything)
-        for (id in binnedBillIds(cutoff, everything)) purgeSupplierBill(id)
+        val bills = binnedBillIds(cutoff, everything)
+        for (id in bills) purgeBillWithEntries(id)
+        if (bills.isNotEmpty()) clearLostPointers()
         for (id in binnedDocIds(cutoff, everything)) purgeDocument(id)
         if (everything) purgeBinnedSchemes()
     }
@@ -3362,21 +3426,24 @@ interface KhataDao {
      * product to rank. The counter's walk-in tickets count too (25 Oct 2026,
      * the audit: a shop selling at the counter saw its best sellers missing);
      * a customer's ticket is already his khata entry's goods, counted once.
+     * A product is one row under its present name, whatever it was called when each line was written (22 Dec 2026, H5-15b:
+     * a rename split it in two); goods of no product go by their written name, big or small letters alike. Units stay apart,
+     * and a loan is no sale.
      */
-    @Query("SELECT name, SUM(qty) AS qty, unit, SUM(lines) AS lines FROM (" +
-           "SELECT ei.itemName AS name, ei.quantity AS qty, ei.unit AS unit, 1 AS lines " +
+    @Query("SELECT MIN(name) AS name, SUM(qty) AS qty, unit, SUM(lines) AS lines FROM (" +
+           "SELECT COALESCE(pr.name, ei.itemName) AS name, ei.quantity AS qty, ei.unit AS unit, 1 AS lines " +
            "FROM entry_items ei JOIN transactions t ON t.id = ei.entryId " +
-           "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
+           "JOIN parties p ON p.id = t.partyId LEFT JOIN products pr ON pr.id = ei.productId " +
+           "WHERE t.isGiven = 1 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
            "AND t.timestamp >= :from AND t.timestamp < :to " +
            "AND ei.itemName IS NOT NULL AND ei.itemName != '' AND ei.quantity IS NOT NULL " +
            "UNION ALL " +
-           "SELECT i.itemName AS name, i.quantity AS qty, i.unit AS unit, 1 AS lines " +
-           "FROM sale_items i JOIN sales s ON s.id = i.saleId " +
+           "SELECT COALESCE(pr.name, i.itemName) AS name, i.quantity AS qty, i.unit AS unit, 1 AS lines " +
+           "FROM sale_items i JOIN sales s ON s.id = i.saleId LEFT JOIN products pr ON pr.id = i.productId " +
            "WHERE s.isDeleted = 0 AND s.status = 'done' AND i.isDeleted = 0 AND s.partyId IS NULL " +
            "AND s.timestamp >= :from AND s.timestamp < :to " +
            "AND i.itemName IS NOT NULL AND i.itemName != '' AND i.quantity IS NOT NULL" +
-           ") GROUP BY name, unit ORDER BY qty DESC LIMIT :limit")
+           ") GROUP BY LOWER(TRIM(name)), unit ORDER BY qty DESC LIMIT :limit")
     suspend fun topProductsBetween(from: Long, to: Long, limit: Int): List<ProductStat>
 
     // ---------- Profit (read-only; the arithmetic lives in [Profit]) ----------
@@ -3388,7 +3455,12 @@ interface KhataDao {
     // with a quantity, because those are goods coming back, and a return
     // reverses the profit the sale made.
 
-    /** Every sale and return line in [from, to), with what [Profit] needs to cost it. */
+    /**
+     * Every KHATA sale and return line in [from, to), with what [Profit] needs to cost it. A counter ticket's and a counter
+     * return's own entries are not here (22 Dec 2026, A-01): their lines carry the tax the customer paid, which is not the
+     * shop's, so Profit reads those tickets from the counter's own lines, as the sales report does. Goods brought back on the
+     * khata stay in (A-02); a Qarz-e-Hasna is a loan, never a sale, goods or no goods (A-03).
+     */
     @Query("SELECT ei.productId AS productId, ei.itemName AS itemName, ei.quantity AS quantity, " +
            "ei.unit AS unit, ei.rate AS rate, ei.isBonus AS isBonus, ei.billItemId AS billItemId, " +
            "t.timestamp AS timestamp, t.isGiven AS isGiven, t.amount AS entryAmount, " +
@@ -3399,7 +3471,10 @@ interface KhataDao {
            "(SELECT pr.packSize FROM products pr WHERE pr.id = ei.productId) AS packSize " +
            "FROM entry_items ei JOIN transactions t ON t.id = ei.entryId " +
            "JOIN parties p ON p.id = t.partyId " +
-           "WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
+           "WHERE t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL' " +
+           "AND t.id NOT IN (SELECT ledgerEntryId FROM sales WHERE ledgerEntryId IS NOT NULL AND isDeleted = 0 AND status = 'done') " +
+           "AND t.id NOT IN (SELECT ledgerEntryId FROM sale_returns WHERE ledgerEntryId IS NOT NULL) " +
+           "AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL) " +
            "AND t.timestamp >= :from AND t.timestamp < :to " +
            "AND ei.quantity IS NOT NULL ORDER BY t.timestamp")
     suspend fun profitSaleLinesBetween(from: Long, to: Long): List<Profit.SaleLine>
@@ -5491,6 +5566,28 @@ interface KhataDao {
     suspend fun khataSaleRowsBetween(from: Long, to: Long): List<KhataSaleRow>
 
     /**
+     * Goods a customer brought back on his khata in [from, to) (22 Dec 2026, A-02): his "I got" entries that carry goods,
+     * one row per goods line, in [khataSaleRowsBetween]'s shape. Not a counter return's entries ([returnedLinesBetween]
+     * reads those), not a payment (no goods), not a loan's repayment.
+     */
+    @Query(
+        """
+        SELECT t.id AS entryId, t.timestamp AS timestamp, t.amount AS amount, p.name AS partyName, t.createdBy AS createdBy,
+               ei.itemName AS itemName, ei.quantity AS quantity, ei.unit AS unit, ei.rate AS rate,
+               ei.isBonus AS isBonus, ei.productId AS productId, pr.category AS category
+        FROM transactions t JOIN parties p ON p.id = t.partyId
+        JOIN entry_items ei ON ei.entryId = t.id
+        LEFT JOIN products pr ON pr.id = ei.productId
+        WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.isQarzeHasna = 0 AND t.entryKind = 'NORMAL'
+          AND t.id NOT IN (SELECT ledgerEntryId FROM sale_returns WHERE ledgerEntryId IS NOT NULL)
+          AND t.id NOT IN (SELECT refundEntryId FROM sale_returns WHERE refundEntryId IS NOT NULL)
+          AND t.timestamp >= :from AND t.timestamp < :to
+        ORDER BY t.timestamp ASC, t.id ASC, ei.lineNo ASC
+        """
+    )
+    suspend fun khataReturnRowsBetween(from: Long, to: Long): List<KhataSaleRow>
+
+    /**
      * Each line returned in [from, to) with the sold line it came back from ([ReturnedLine]; 22 Oct 2026, the review), and how much
      * of that line came back before it, in any window ([ReturnedLine.backBefore], D3, BC-293), so the parts of a line add up to it.
      */
@@ -5498,7 +5595,7 @@ interface KhataDao {
         """
         SELECT ri.quantity AS quantity, si.quantity AS soldQuantity, si.rate AS rate, si.discount AS discount, si.costRate AS costRate,
                si.taxAmount AS taxAmount, si.taxIncluded AS taxIncluded, s.subtotal AS saleSubtotal, s.discountAmount AS saleDiscount,
-               si.id AS saleItemId, s.id AS saleId, NULL AS spread,
+               si.id AS saleItemId, s.id AS saleId, si.productId AS productId, NULL AS spread,
                (SELECT COALESCE(SUM(ri2.quantity), 0) FROM sale_return_items ri2 JOIN sale_returns r2 ON r2.id = ri2.returnId
                  WHERE ri2.saleItemId = ri.saleItemId AND ri2.isDeleted = 0 AND r2.isDeleted = 0 AND r2.status = 'done'
                    AND (r2.timestamp < r.timestamp OR (r2.timestamp = r.timestamp AND ri2.id < ri.id))) AS backBefore
@@ -5531,7 +5628,7 @@ interface KhataDao {
         """
         SELECT ri.quantity AS quantity, si.quantity AS soldQuantity, si.rate AS rate, si.discount AS discount, si.costRate AS costRate,
                si.taxAmount AS taxAmount, si.taxIncluded AS taxIncluded, s.subtotal AS saleSubtotal, s.discountAmount AS saleDiscount,
-               si.id AS saleItemId, s.id AS saleId, NULL AS spread,
+               si.id AS saleItemId, s.id AS saleId, si.productId AS productId, NULL AS spread,
                (SELECT COALESCE(SUM(ri2.quantity), 0) FROM sale_return_items ri2 JOIN sale_returns r2 ON r2.id = ri2.returnId
                  WHERE ri2.saleItemId = ri.saleItemId AND ri2.isDeleted = 0 AND r2.isDeleted = 0 AND r2.status = 'done'
                    AND (r2.timestamp < r.timestamp OR (r2.timestamp = r.timestamp AND ri2.id < ri.id))) AS backBefore

@@ -190,8 +190,8 @@ class ProfitTest {
             taxAmount = null, taxIncluded = null, saleSubtotal = 15_000.0, saleDiscount = 0.0)
         val r = Profit.compute(
             sales = emptyList(), purchases = emptyList(), productNames = names, salesTotal = 16_000.0, expenses = 0.0,
-            walkIns = listOf(walkIn(3.0, 5000.0, 4000.0), walkIn(1.0, 1000.0, null)),
-            walkInReturns = listOf(back)
+            tickets = listOf(walkIn(3.0, 5000.0, 4000.0), walkIn(1.0, 1000.0, null)),
+            ticketReturns = listOf(back)
         )
         // 3 x 1,000 margin, one bag back: 2,000. The line with no cost is skipped and said.
         assertEquals(2_000.0, r.grossProfit, 0.001)

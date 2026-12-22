@@ -114,7 +114,13 @@ object BackupCodec {
         notebook: String? = null,
         /** The shop's confirmed words ([ALIASES_KEY]); null writes no key. */
         aliases: String? = null
-    ) = dao.readAsOne { exportInside(dao, businessName, profile, out, secrets, progress, notebook, aliases) }
+    ) {
+        // A batch number left leading nowhere (a bill deleted for good, here or by the other device) is cleared first, so
+        // the copy carries no lost link (H6-01). A helper's read-only book refuses the write and must still be copied:
+        // the reader clears the same links on the way in.
+        runCatching { dao.clearLostPointers() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        dao.readAsOne { exportInside(dao, businessName, profile, out, secrets, progress, notebook, aliases) }
+    }
 
     private suspend fun exportInside(
         dao: KhataDao,

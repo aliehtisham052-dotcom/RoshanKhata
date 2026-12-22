@@ -45,7 +45,7 @@ class BinnedPartyFiguresRuleTest {
     /** The money figures read across the book (the screens' and Hudhud's): each must leave a binned party out. */
     private val moneyFigures = listOf(
         "salesTotalBetween", "salesCountBetween", "firstSaleAt", "topProductsBetween", "topCustomersBetween",
-        "profitSaleLinesBetween", "customerReceivedBetween", "customerReceivedByPartyBetween", "khataSaleRowsBetween",
+        "profitSaleLinesBetween", "customerReceivedBetween", "customerReceivedByPartyBetween", "khataSaleRowsBetween", "khataReturnRowsBetween",
         "salesRegister", "salesAdjustments", "productsSoldSince", "givenBetween", "receivedBetween", "entryCountBetween",
         "khataCashBetween", "khataCashBy",
         // already asked it before BC-981

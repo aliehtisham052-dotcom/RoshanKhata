@@ -27,9 +27,12 @@ package com.innovation313.roshankhata.data
  * they cost, so they lower the profit. Goods the customer brought back
  * (isGiven = 0 with a quantity) reverse both the sale and its cost.
  *
- * The counter's walk-in tickets have no khata entry: their lines are read
- * from the tickets and costed at the cost each line carried when it was rung
- * up; goods back from them take their margin off again (23 Oct 2026).
+ * The counter's tickets, a customer's and a walk-in's alike, are read from
+ * the tickets' own lines: the tax in them left out and each costed at the cost
+ * it carried when it was rung up; goods back from them take their margin off
+ * again (23 Oct 2026 for the walk-ins; 22 Dec 2026, A-01, for the customers'
+ * — read from the khata, the government's tax counted as profit and a ticket
+ * returned whole showed a loss).
  *
  * Expenses from the Cashbook are reported on their own line, never folded
  * into the per-product figures: rent is not a cost of Urea.
@@ -166,14 +169,14 @@ object Profit {
         salesTotal: Double,
         expenses: Double,
         /**
-         * The counter's walk-in tickets' lines (23 Oct 2026, the review): they
-         * have no khata entry, so [sales] never holds them, yet [salesTotal]
+         * The counter's tickets' lines, every customer's and walk-in's (23 Oct
+         * and 22 Dec 2026): [sales] never holds them, yet [salesTotal]
          * does. Each is costed at the cost written on its line when it was rung
          * up ([SoldLine.cost]); a line without one is skipped and said so.
          */
-        walkIns: List<SoldLine> = emptyList(),
-        /** Goods back from walk-in tickets: the margin their sale made comes off again, where its cost was known. */
-        walkInReturns: List<ReturnedLine> = emptyList()
+        tickets: List<SoldLine> = emptyList(),
+        /** Goods back from those tickets: the margin their sale made comes off again, where its cost was known. */
+        ticketReturns: List<ReturnedLine> = emptyList()
     ): ProfitReport {
         val byProduct = purchases.filter { it.productId != null }.groupBy { it.productId!! }
 
@@ -212,7 +215,7 @@ object Profit {
             )
         }
 
-        for (line in walkIns) {
+        for (line in tickets) {
             val lineCost = line.cost
             if (line.quantity <= 0.0 || lineCost == null) { skipped++; continue }
             val revenue = line.revenue
@@ -230,11 +233,22 @@ object Profit {
                 cost = (prev?.cost ?: 0.0) + lineCost
             )
         }
-        for (back in walkInReturns) {
+        for (back in ticketReturns) {
             val backCost = back.cost ?: continue
             val revenue = back.revenue
             gross -= revenue - backCost
             covered -= revenue
+            // Off the product too, as goods brought back on the khata are, so the products add up to the gross.
+            val pid = back.productId ?: continue
+            val prev = perProduct[pid]
+            perProduct[pid] = ProductProfit(
+                productId = pid,
+                name = productNames[pid] ?: prev?.name ?: "",
+                soldQty = (prev?.soldQty ?: 0.0) - back.quantity,
+                unit = prev?.unit,
+                revenue = (prev?.revenue ?: 0.0) - revenue,
+                cost = (prev?.cost ?: 0.0) - backCost
+            )
         }
 
         return ProfitReport(
@@ -248,7 +262,7 @@ object Profit {
         )
     }
 
-    /** The report for [from, to). Four small reads, all indexed on time. */
+    /** The report for [from, to). A few small reads, all indexed on time. */
     suspend fun between(dao: KhataDao, from: Long, to: Long): ProfitReport {
         val sales = dao.profitSaleLinesBetween(from, to)
         val purchases = dao.profitPurchaseLinesBefore(to)
@@ -263,8 +277,8 @@ object Profit {
             // Staff pay is a cost too (3 Nov 2026 audit, M03): it lives in its own table, so profit never saw it.
             expenses = dao.cashbookExpensesBetween(from - 1, to - 1) + dao.staffPaidBetween(from - 1, to - 1),
             // Each ticket's lines cut to the coin, as the sales report reads them (BC-252): one gross on both screens.
-            walkIns = SoldLines.spread(dao.walkInSoldLinesBetween(from, to)),
-            walkInReturns = ReturnedLines.spread(dao, dao.walkInReturnedLinesBetween(from, to))
+            tickets = SoldLines.spread(dao.soldLinesBetween(from, to)),
+            ticketReturns = ReturnedLines.spread(dao, dao.returnedLinesBetween(from, to))
         )
     }
 
