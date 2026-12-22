@@ -26,4 +26,24 @@ class PrefsDraftKeep(context: Context, name: String) : DraftKeep {
 
     /** Call from onCreate with savedInstanceState == null: a screen opened fresh never resumes an old draft. */
     fun clearOnFreshStart(savedInstanceState: Any?) { if (savedInstanceState == null) write(null) }
+
+    companion object {
+        /** The keys of shop [id] among [keys]: a shop's own suffix, and for the first shop, which has none, those with no shop's. */
+        internal fun ownKeys(keys: Collection<String>, id: Long): List<String> {
+            val suffixed = Regex("_b\\d+$")
+            return if (id == 1L) keys.filterNot { suffixed.containsMatchIn(it) }
+            else keys.filter { com.innovation313.roshankhata.data.BusinessKeys.endsWithBusinessSuffix(it, id) }
+        }
+
+        /**
+         * The open shop's book was replaced (a restore): every kept form names customers, products and tickets by the old
+         * book's row numbers, which may now be other people's (BC-2203; the computer's CounterJournal does the same).
+         */
+        fun bookReplaced(context: Context) {
+            val app = context.applicationContext ?: context
+            val prefs = app.getSharedPreferences("form_drafts", Context.MODE_PRIVATE)
+            val own = ownKeys(prefs.all.keys, com.innovation313.roshankhata.data.Businesses.active(app).id)
+            if (own.isNotEmpty()) prefs.edit().apply { own.forEach { remove(it) } }.apply()
+        }
+    }
 }

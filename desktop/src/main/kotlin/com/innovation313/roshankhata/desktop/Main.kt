@@ -450,6 +450,8 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     // The last things done with a book that is being left, by a switch or by closing: its copies here and outside, then the
     // customers' khata pages (22 Dec 2026: only the ten-minute round sent them, so a page kept the old balance).
     suspend fun leaveBook() {
+        // The open bill was rung up, held or thrown away; one found and not answered yet stays for the next opening.
+        if (counterDraft.isEmpty && ticketAnswered) ticketJournal.forget()
         waitAtMost(90_000) {
             runCatching { DailyCopies.makeToday(db.khataDao(), settings, dailyDir, refresh = true) }
             outsideDir?.let { dir -> runCatching { DailyCopies.makeOutside(db.khataDao(), settings, dir) } }
@@ -462,7 +464,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     }
     switchingTo?.let { to ->
         LaunchedEffect(to) {
-            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { if (counterDraft.isEmpty && ticketAnswered) ticketJournal.forget(); leaveBook() }
+            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { leaveBook() }
             com.innovation313.roshankhata.data.Access.signOut()
             previous = active
             switchingTo = null
@@ -487,8 +489,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     val closeApp: () -> Unit = { leaveAsked { closing = true } }
     if (closing) LaunchedEffect(Unit) {
         Reminders.remove()
-        // A bill found and not answered yet stays for the next opening.
-        withContext(Dispatchers.IO) { if (counterDraft.isEmpty && ticketAnswered) ticketJournal.forget(); leaveBook() }
+        withContext(Dispatchers.IO) { leaveBook() }
         runCatching { LiveDesk.detach(db) }
         runCatching { db.close() }
         exitApplication()
@@ -1662,7 +1663,7 @@ private fun Book(
                     Section.HELP -> Box(Modifier.fillMaxSize()) { HelpPane(words) { reporting = true } }
                     Section.REGISTER -> Box(Modifier.fillMaxSize()) { RegisterPane(dao, words, rtl, shop, reload, settings) }
                     Section.STOCK -> Box(Modifier.fillMaxSize()) { StockPane(dao, words, rtl, shop, reload, designs = { com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl) }) }
-                    Section.DAILY -> Box(Modifier.fillMaxSize()) { DailyCopiesPane(dao, settings, dailyDir, outsideFolder, outsideDir, onFolder = onBackupFolder, sync = db.syncSql(), aliases = DeskAliases.store(businesses, activeBusiness), onBookReplaced = { CounterJournal.bookReplaced(home, activeBusiness) }) { shop = shopName(); reload++ } }
+                    Section.DAILY -> Box(Modifier.fillMaxSize()) { DailyCopiesPane(dao, settings, dailyDir, outsideFolder, outsideDir, onFolder = onBackupFolder, onBookReplaced = { CounterJournal.bookReplaced(home, activeBusiness) }, sync = db.syncSql(), aliases = DeskAliases.store(businesses, activeBusiness)) { shop = shopName(); reload++ } }
                     Section.REPORT -> Box(Modifier.fillMaxSize()) { ReportPane(dao, words, rtl, shop, reload, parties, startWindow = reportWindowAsked, onStartedWindow = { reportWindowAsked = null }) }
                     Section.SHOP -> Box(Modifier.fillMaxSize()) { ShopDetailsPane(settings, images) { shop = shopName() } }
                     Section.CARD -> Box(Modifier.fillMaxSize()) { BusinessCardPane(settings, images, home, activeBusiness, words) { shop = shopName() } }
