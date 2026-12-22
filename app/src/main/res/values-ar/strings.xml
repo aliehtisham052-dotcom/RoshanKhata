@@ -6028,5 +6028,10 @@
     <string name="pdf_copied_hint">نُسخ ملف PDF أيضًا: انقر داخل الدردشة واضغط Ctrl+V. إن لم يظهر فاسحب الملف إليها.</string>
     <string name="pdf_copy_file">نسخ الملف</string>
     <string name="pdf_file_copied">نُسخ ملف PDF. اضغط Ctrl+V حيث تريده.</string>
+    <string name="palette_title">ابحث عن أي شيء</string>
+    <string name="palette_hint">اسم صفحة أو عميل أو منتج أو مهمة</string>
+    <string name="palette_none">لا شيء بهذا الاسم.</string>
+    <string name="palette_page">صفحة</string>
+    <string name="palette_task">مهمة</string>
     <!-- BATCH WN: end. -->
 </resources>

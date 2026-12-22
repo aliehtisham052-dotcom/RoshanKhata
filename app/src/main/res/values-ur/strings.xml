@@ -5719,5 +5719,10 @@
     <string name="pdf_copied_hint">پی ڈی ایف کاپی بھی ہو گئی ہے: چیٹ میں کلک کر کے Ctrl+V دبائیں۔ وہاں نہ آئے تو فائل کھینچ کر ڈال دیں۔</string>
     <string name="pdf_copy_file">فائل کاپی کریں</string>
     <string name="pdf_file_copied">پی ڈی ایف کاپی ہو گئی۔ جہاں بھیجنی ہو وہاں Ctrl+V دبائیں۔</string>
+    <string name="palette_title">کچھ بھی ڈھونڈیں</string>
+    <string name="palette_hint">صفحہ، کسٹمر، پروڈکٹ یا کام کا نام لکھیں</string>
+    <string name="palette_none">اس نام سے کچھ نہیں ملا۔</string>
+    <string name="palette_page">صفحہ</string>
+    <string name="palette_task">کام</string>
     <!-- BATCH WN: end. -->
 </resources>

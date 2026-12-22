@@ -5747,5 +5747,10 @@
     <string name="pdf_copied_hint">پی‌دی‌اف هم کپی شد: در گفتگو کلیک کنید و Ctrl+V را بزنید. اگر نیامد، فایل را بکشید و رها کنید.</string>
     <string name="pdf_copy_file">کپی فایل</string>
     <string name="pdf_file_copied">پی‌دی‌اف کپی شد. هر جا لازم است Ctrl+V را بزنید.</string>
+    <string name="palette_title">هر چیزی را پیدا کنید</string>
+    <string name="palette_hint">نام صفحه، مشتری، کالا یا کار</string>
+    <string name="palette_none">چیزی با این نام نیست.</string>
+    <string name="palette_page">صفحه</string>
+    <string name="palette_task">کار</string>
     <!-- BATCH WN: end. -->
 </resources>

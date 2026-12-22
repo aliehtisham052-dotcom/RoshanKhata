@@ -5934,5 +5934,10 @@
     <string name="pdf_copied_hint">The PDF is also copied: click in the chat and press Ctrl+V. If it does not appear there, drag the file in.</string>
     <string name="pdf_copy_file">Copy the file</string>
     <string name="pdf_file_copied">The PDF is copied. Press Ctrl+V where it should go.</string>
+    <string name="palette_title">Find anything</string>
+    <string name="palette_hint">A page, a customer, a product or a task</string>
+    <string name="palette_none">Nothing by that name.</string>
+    <string name="palette_page">Page</string>
+    <string name="palette_task">Task</string>
     <!-- BATCH WN: end. -->
 </resources>

@@ -5690,5 +5690,10 @@
     <string name="pdf_copied_hint">PDF juga sudah disalin: klik di chat lalu tekan Ctrl+V. Jika tidak muncul, seret filenya ke sana.</string>
     <string name="pdf_copy_file">Salin file</string>
     <string name="pdf_file_copied">PDF sudah disalin. Tekan Ctrl+V di tempat tujuannya.</string>
+    <string name="palette_title">Cari apa saja</string>
+    <string name="palette_hint">Halaman, pelanggan, produk, atau tugas</string>
+    <string name="palette_none">Tidak ada dengan nama itu.</string>
+    <string name="palette_page">Halaman</string>
+    <string name="palette_task">Tugas</string>
     <!-- BATCH WN: end. -->
 </resources>

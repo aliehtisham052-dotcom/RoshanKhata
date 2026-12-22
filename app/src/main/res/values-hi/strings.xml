@@ -5767,5 +5767,10 @@
     <string name="pdf_copied_hint">PDF कॉपी भी हो गई है: चैट में क्लिक करके Ctrl+V दबाएँ। वहाँ न आए तो फ़ाइल खींचकर डाल दें।</string>
     <string name="pdf_copy_file">फ़ाइल कॉपी करें</string>
     <string name="pdf_file_copied">PDF कॉपी हो गई। जहाँ भेजनी हो वहाँ Ctrl+V दबाएँ।</string>
+    <string name="palette_title">कुछ भी ढूँढें</string>
+    <string name="palette_hint">पेज, ग्राहक, प्रोडक्ट या काम का नाम लिखें</string>
+    <string name="palette_none">इस नाम से कुछ नहीं मिला।</string>
+    <string name="palette_page">पेज</string>
+    <string name="palette_task">काम</string>
     <!-- BATCH WN: end. -->
 </resources>

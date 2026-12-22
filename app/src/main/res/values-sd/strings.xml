@@ -5747,5 +5747,10 @@
     <string name="pdf_copied_hint">پي ڊي ايف ڪاپي به ٿي وئي آهي: چيٽ ۾ ڪلڪ ڪري Ctrl+V دٻايو۔ اتي نه اچي ته فائل ڇڪي وجهو۔</string>
     <string name="pdf_copy_file">فائل ڪاپي ڪريو</string>
     <string name="pdf_file_copied">پي ڊي ايف ڪاپي ٿي وئي۔ جتي موڪلڻي هجي اتي Ctrl+V دٻايو۔</string>
+    <string name="palette_title">ڪجهه به ڳوليو</string>
+    <string name="palette_hint">صفحو، گراهڪ، پروڊڪٽ يا ڪم جو نالو لکو</string>
+    <string name="palette_none">هن نالي سان ڪجهه نه مليو۔</string>
+    <string name="palette_page">صفحو</string>
+    <string name="palette_task">ڪم</string>
     <!-- BATCH WN: end. -->
 </resources>

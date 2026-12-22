@@ -5719,5 +5719,10 @@
     <string name="pdf_copied_hint">PDF copy bhi ho gayi hai: chat mein click kar ke Ctrl+V dabayein. Wahan na aaye to file khench kar daal dein.</string>
     <string name="pdf_copy_file">File copy karein</string>
     <string name="pdf_file_copied">PDF copy ho gayi. Jahan bhejni ho wahan Ctrl+V dabayein.</string>
+    <string name="palette_title">Kuch bhi dhoondein</string>
+    <string name="palette_hint">Page, gahak, product ya kaam ka naam likhein</string>
+    <string name="palette_none">Is naam se kuch nahi mila.</string>
+    <string name="palette_page">Page</string>
+    <string name="palette_task">Kaam</string>
     <!-- BATCH WN: end. -->
 </resources>

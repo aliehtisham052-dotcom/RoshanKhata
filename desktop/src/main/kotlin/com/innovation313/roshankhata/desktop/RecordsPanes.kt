@@ -345,11 +345,15 @@ fun ProductsPane(
     /** Open who bought this product (Hudhud's "Urea kis ne khareedi" card, the phone's Product customers screen). */
     startBuyers: Long? = null,
     /** Told once [startBuyers] is taken, so a later visit opens as usual. */
-    onStartedBuyers: () -> Unit = {}
+    onStartedBuyers: () -> Unit = {},
+    /** A product asked for by name (Ctrl+K): the page opens with it in the search box. */
+    startQuery: String? = null,
+    onStartedQuery: () -> Unit = {}
 ) {
     val c = LocalRoshanColors.current
     val products by remember { dao.observeProducts() }.collectAsState(emptyList())
     var query by remember { mutableStateOf("") }
+    LaunchedEffect(startQuery) { if (startQuery != null) { query = startQuery; onStartedQuery() } }
     // By name, company, barcode (a USB scanner types it here), note or other names (schema 45): one rule with the phone's page.
     val shown = products.filter { com.innovation313.roshankhata.data.ProductFind.matches(it.name, it.company, it.barcode, it.note, query, it.otherNames) }
     var buyersOf by remember { mutableStateOf<com.innovation313.roshankhata.data.Product?>(null) }

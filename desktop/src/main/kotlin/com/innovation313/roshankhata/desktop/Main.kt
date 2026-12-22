@@ -1095,6 +1095,10 @@ private fun Book(
     keys.newParty = { addParty = true }
     keys.statement = { parties.firstOrNull { it.id == selected }?.let { statementFor = it } }
     keys.khata = { section = Section.KHATA }
+    // Ctrl+K (22 Dec 2026): one box to every page, task, customer and product.
+    var showPalette by remember { mutableStateOf(false) }
+    var productAsked by remember { mutableStateOf<String?>(null) }
+    keys.palette = { showPalette = true }
     LaunchedEffect(section) { if (section != Section.COUNTER) keys.page = null }
     // Each open page's head, for the window's one top row (Marhala 2, the owner's mockup of 25 Oct 2026).
     val pageHeads = remember { androidx.compose.runtime.mutableStateMapOf<Section, PageHead>() }
@@ -1252,6 +1256,44 @@ private fun Book(
     }
     if (showAutomations) AutomationsDialog(autoSettings) { showAutomations = false }
     if (showRadar) RadarSettingsDialog { showRadar = false }
+    if (showPalette) {
+        val shownPages = LocalTrade.current.let { t -> Section.entries.filter { t.shows(it) } }
+        // The pages answer to their English and Roman Urdu names too; read off the window's thread, once.
+        val others by androidx.compose.runtime.produceState<List<Words>>(emptyList()) {
+            value = withContext(Dispatchers.IO) { runCatching { listOf("en", "ur-Latn").map { com.innovation313.roshankhata.words.desktopWords(Locale.forLanguageTag(it)) } }.getOrDefault(emptyList()) }
+        }
+        val goods by androidx.compose.runtime.produceState<List<com.innovation313.roshankhata.data.Product>>(emptyList()) {
+            value = withContext(Dispatchers.IO) { runCatching { dao.productsOnce() }.getOrDefault(emptyList()) }
+        }
+        val pageWord = word(W.palette_page)
+        val taskWord = word(W.palette_task)
+        val customerWord = word(W.customer)
+        val supplierWord = word(W.po_supplier)
+        val productWord = word(W.tile_products)
+        val rows = remember(others, goods, parties, shownPages) {
+            fun task(w: String, shortcut: String?, icon: String?, go: () -> Unit) =
+                CommandPalette.Row(CommandPalette.Kind.TASK, words.text(w), taskWord, shortcut, also = others.map { it.text(w) }, icon = icon, go = go)
+            buildList {
+                add(task(W.i_gave, "F2", "ic_arrow_gave") { entryKey(true) })
+                add(task(W.i_got, "F3", "ic_arrow_got") { entryKey(false) })
+                add(task(W.add_party, "Ctrl+N", "ic_add_plain") { addParty = true })
+                add(task(W.statement_pdf, "Ctrl+P", "ic_print") { pickedFor = selected; picking = HomePick.STATEMENT })
+                add(task(W.backup_now, null, "ic_tile_backup") { backupNowLater() })
+                add(task(W.hudhud_name, null, null) { showHudhud = true })
+                add(task(W.recycle_bin, null, "ic_delete") { Gates.edit { bin = true } })
+                shownPages.forEach { s ->
+                    add(CommandPalette.Row(CommandPalette.Kind.PAGE, words.text(s.word), pageWord, if (s == Section.KHATA) "F1" else null, also = others.map { it.text(s.word) }, icon = s.icon) { section = s })
+                }
+                parties.forEach { p ->
+                    add(CommandPalette.Row(CommandPalette.Kind.PARTY, Format.name(p.name), if (p.isCustomer) customerWord else supplierWord, phone = p.phone, icon = "ic_people") { selected = p.id; section = Section.KHATA })
+                }
+                goods.forEach { g ->
+                    add(CommandPalette.Row(CommandPalette.Kind.PRODUCT, g.name, listOfNotNull(productWord, g.company).joinToString(" \u00b7 "), also = listOfNotNull(g.barcode, g.company), icon = "ic_tile_products") { productAsked = g.name; section = Section.PRODUCTS })
+                }
+            }
+        }
+        CommandPaletteDialog(rows) { showPalette = false }
+    }
     // Once a day per shop (Reminders keeps the day), also in a window left open overnight; not before the bell is worked out.
     val maySeeReports = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
     LaunchedEffect(alerts, lastBackupAt, dayTick, alertsReady, maySeeReports) {
@@ -1427,6 +1469,7 @@ private fun Book(
             // What the rail does not hold, in the phone's groups (25 Oct 2026, the audit: the menu repeated the
             // rail's Daily copies, Help and Business Profile, and filed the shop's own settings under Display).
             menu = listOf(
+                MenuLine(word(W.palette_title) + "  (Ctrl+K)") { showPalette = true },
                 MenuLine(word(W.settings_group_data), null),
                 MenuLine(word(W.restore_from_file)) { Gates.need(com.innovation313.roshankhata.data.Access.Permission.BACKUP) { restoreFromFile() } },
                 // Joining a device hands it the whole book: the owner's own PIN, whoever is signed in (22 Oct 2026).
@@ -1554,7 +1597,7 @@ private fun Book(
                     Section.EXPIRY -> Box(Modifier.fillMaxSize()) { ExpiryPane(dao) }
                     Section.BILLS -> Box(Modifier.fillMaxSize()) { BillsPane(dao, parties, words, home, otherBooks = { picturesOfOtherBooks(businesses, activeBusiness) }, startAdding = newBill, onStarted = { newBill = false }, onExpiry = { section = Section.EXPIRY }) { reload++ } }
                     Section.PRODUCTS -> Box(Modifier.fillMaxSize()) {
-                        ProductsPane(dao, words, startBuyers = (hudhudStart as? DeskStart.Buyers)?.productId, onStartedBuyers = { hudhudStart = null })
+                        ProductsPane(dao, words, startQuery = productAsked, onStartedQuery = { productAsked = null }, startBuyers = (hudhudStart as? DeskStart.Buyers)?.productId, onStartedBuyers = { hudhudStart = null })
                     }
                     Section.INVOICES -> Box(Modifier.fillMaxSize()) { InvoicesPane(dao, parties, words, rtl, shop, settings.businessAddress(), designs = { com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl) }, fields = invoiceFields, onFields = onInvoiceFields, openId = invoiceToOpen) }
                     Section.INSIGHTS -> Box(Modifier.fillMaxSize()) { InsightsPane(dao, reload) { id -> selected = id; section = Section.KHATA } }
@@ -3248,6 +3291,7 @@ class KeyActions {
     var statement: () -> Unit = {}
     var khata: () -> Unit = {}
     var search: () -> Unit = {}
+    var palette: () -> Unit = {}
     /** The open page's own keys (the counter's F-keys), asked first; null when the page has none. */
     var page: ((androidx.compose.ui.input.key.KeyEvent) -> Boolean)? = null
     /** True while a question of the window is open (R156): no shortcut then, the counter's included. */
@@ -3277,6 +3321,7 @@ class KeyActions {
             ctrl && k == androidx.compose.ui.input.key.Key.N -> newParty
             ctrl && k == androidx.compose.ui.input.key.Key.P -> statement
             ctrl && k == androidx.compose.ui.input.key.Key.F -> search
+            ctrl && k == androidx.compose.ui.input.key.Key.K -> palette
             else -> null
         }
         act?.invoke()
