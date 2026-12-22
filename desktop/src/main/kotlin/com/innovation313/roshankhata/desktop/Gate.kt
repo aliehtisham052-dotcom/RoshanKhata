@@ -63,7 +63,7 @@ object Gates {
 fun SwitchesGate(onClose: () -> Unit, content: @Composable () -> Unit) {
     var allowed by remember { mutableStateOf(Access.can(Access.Permission.SETTINGS)) }
     if (allowed) { content(); return }
-    androidx.compose.runtime.LaunchedEffect(Unit) { if (Gates.await(Access.Permission.SETTINGS)) allowed = true else onClose() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (Gates.await(Access.Permission.SETTINGS)) { allowed = true } else { onClose() } }
 }
 
 private class PinAsk(val p: Access.Permission, val refused: () -> Unit, val then: (String?) -> Unit)

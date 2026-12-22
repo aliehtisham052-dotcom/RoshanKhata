@@ -434,8 +434,7 @@ class KhataActivity : BaseActivity() {
         // The eye (10 Nov 2026): the totals showed dots here with no way to open them. One setting with Home's
         // eye (BalancePrivacy), so the two screens always agree.
         findViewById<View>(R.id.btnEyeTotals).setOnClickListener {
-            com.innovation313.roshankhata.ui.FiguresGate.eye(
-                this, { com.innovation313.roshankhata.data.KhataDatabase.get(this).khataDao() }, ::renderPrivacy)
+            com.innovation313.roshankhata.ui.FiguresGate.eye(this) { renderPrivacy() }
         }
         renderPrivacy()
         removeLock = com.innovation313.roshankhata.ui.AccessUi.onLock { BalancePrivacy.takeBack(); renderPrivacy() }

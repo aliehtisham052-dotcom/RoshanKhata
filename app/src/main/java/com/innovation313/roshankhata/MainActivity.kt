@@ -168,8 +168,7 @@ class MainActivity : BaseActivity() {
         findViewById<View>(R.id.balanceRow).apply {
             // What it says is set with the figure (renderBalance): a fixed description hid the amount from TalkBack.
             setOnClickListener {
-                com.innovation313.roshankhata.ui.FiguresGate.eye(
-                    this@MainActivity, { com.innovation313.roshankhata.data.KhataDatabase.get(this@MainActivity).khataDao() }, ::renderBalance)
+                com.innovation313.roshankhata.ui.FiguresGate.eye(this@MainActivity) { renderBalance() }
             }
         }
 

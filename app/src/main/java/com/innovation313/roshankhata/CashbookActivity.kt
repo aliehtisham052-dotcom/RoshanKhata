@@ -177,7 +177,7 @@ class CashbookActivity : BaseActivity() {
         }
         for (t in listOf(tvIn, tvOut, tvNet)) (t.parent as View).setOnClickListener {
             if (!com.innovation313.roshankhata.data.BalancePrivacy.figuresOpen())
-                com.innovation313.roshankhata.ui.FiguresGate.look(this, dao, ::paintFigures)
+                com.innovation313.roshankhata.ui.FiguresGate.look(this, dao) { paintFigures() }
         }
         removeLock = com.innovation313.roshankhata.ui.AccessUi.onLock {
             com.innovation313.roshankhata.data.BalancePrivacy.takeBack(); paintFigures()
