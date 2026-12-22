@@ -66,7 +66,8 @@ object Reminder {
         val from = if (businessName.isNullOrBlank()) "" else "\n\n— " + Format.isolate(businessName)
         val words = AndroidWords(context)
         val body = ReminderText.body(
-            words, partyName, balance, promisedDate, step, firstSentAt, reference = reference
+            words, partyName, balance, promisedDate, step, firstSentAt, reference = reference,
+            faithWords = HudhudPrefs.customerFaithWords(context)
         )
 
         // How to pay, only on a reminder that asks for money (2 Oct). Its heading is bold in every language

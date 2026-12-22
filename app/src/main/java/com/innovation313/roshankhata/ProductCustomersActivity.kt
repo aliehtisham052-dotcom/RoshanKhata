@@ -165,7 +165,10 @@ class ProductCustomersActivity : BaseActivity() {
      * edits it, or backs out. Nothing leaves the phone by itself.
      */
     private fun send(party: PartyWithBalance) {
-        val message = getString(R.string.promo_message, party.name, productName)
+        val message = getString(
+            if (com.innovation313.roshankhata.ui.HudhudPrefs.customerFaithWords(this)) R.string.promo_message else R.string.promo_message_plain,
+            party.name, productName
+        )
         Reminder.sendViaWhatsApp(this, party.phone, message)
     }
 }

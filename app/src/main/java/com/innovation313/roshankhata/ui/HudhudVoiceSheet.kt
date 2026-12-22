@@ -30,6 +30,7 @@ import com.google.android.material.slider.Slider
 import com.innovation313.roshankhata.BaseActivity
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.FaithMode
+import com.innovation313.roshankhata.data.HudhudVoiceLabel
 import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.HudhudChirp
@@ -264,9 +265,8 @@ object HudhudVoiceSheet {
         }
 
         /**
-         * The phone's voices for the language he speaks, "Voice 1" first (the best), the chosen one ticked; when that is
-         * not the app's own language (the phone has no voice for it), the line under them says which he speaks. The
-         * ways of saying his name and Alhamdulillah follow the language he speaks, and are offered only with a voice to
+         * The phone's voices for the language he speaks, "Voice 1" first (the best), the chosen one ticked, each with what tells
+         * it from the others ([HudhudVoiceLabel]). The ways of saying his name and Alhamdulillah follow the language he speaks, and are offered only with a voice to
          * hear them in.
          */
         private fun fillVoices(list: List<HudhudVoice.Choice>, plan: HudhudVoice.Plan?) {
@@ -276,12 +276,14 @@ object HudhudVoiceSheet {
             fillPronWays(language)
             val chosen = HudhudPrefs.voiceName(ctx, language)
             val shown = list.take(MAX_VOICES)
-            if (plan.fallback) showNoVoice(plan) else tvNoVoice.visibility = View.GONE
+            tvNoVoice.visibility = View.GONE
             val tick = shown.indexOfFirst { it.name == chosen }.takeIf { it >= 0 } ?: 0
+            val told = HudhudVoiceLabel.of(shown.map { it.country to it.quality })
             building {
                 shown.forEachIndexed { i, v ->
                     // The number as written on every screen: 0-9 (Digits' rule), not the language's own digits.
-                    val chip = choiceChip(cgVoices, ctx.getString(R.string.hudhud_voice_n, (i + 1).toString()))
+                    val number = ctx.getString(R.string.hudhud_voice_n, (i + 1).toString())
+                    val chip = choiceChip(cgVoices, (listOf(number) + toldWords(told[i])).joinToString(" \u00b7 "))
                     chip.tag = v.name
                     cgVoices.addView(chip)
                     if (i == tick) chip.isChecked = true
@@ -299,24 +301,25 @@ object HudhudVoiceSheet {
 
         /** The phone has no voice at all: say so, and leave out what can only be heard in one. */
         private fun noVoiceHere() {
-            showNoVoice(null)
+            showNoVoice()
             llName.visibility = View.GONE
             llPron.visibility = View.GONE
         }
 
-        /** No voice at all ([plan] null), or a voice of another language ([plan]'s fallback): said under the voices. */
-        private fun showNoVoice(plan: HudhudVoice.Plan?) {
-            if (plan == null) {
-                tvNoVoice.setText(R.string.hudhud_voice_none_here)
-                tvNoVoice.visibility = View.VISIBLE
-                return
-            }
-            val app = ctx.resources.configuration.locales[0]
-            val wanted = Locale(plan.wanted).getDisplayLanguage(app).ifBlank { plan.wanted }
-            val spoken = Locale(plan.language).getDisplayLanguage(app).ifBlank { plan.language }
-            tvNoVoice.text = ctx.getString(R.string.hudhud_voice_fallback, wanted, spoken)
+        private fun showNoVoice() {
+            tvNoVoice.setText(R.string.hudhud_voice_none_here)
             tvNoVoice.visibility = View.VISIBLE
         }
+
+        /** What a voice's chip says after its number: its country in the app's language, and a word for its grade. */
+        private fun toldWords(t: HudhudVoiceLabel.Told): List<String> = listOfNotNull(
+            t.country?.let { Locale("", it).getDisplayCountry(ctx.resources.configuration.locales[0]).ifBlank { it } },
+            when (t.grade) {
+                HudhudVoiceLabel.Grade.HIGH -> ctx.getString(R.string.hudhud_voice_clear)
+                HudhudVoiceLabel.Grade.LOW -> ctx.getString(R.string.hudhud_voice_simple)
+                else -> null
+            }
+        )
 
         /** The ways his name can be given to the voice, each written as the voice gets it; the chosen one ticked. */
         private fun fillNameWays(language: String) {
@@ -419,7 +422,7 @@ object HudhudVoiceSheet {
             voice.speak(
                 { it.getString(R.string.hudhud_voice_sample) },
                 object : HudhudVoice.Listener {},
-                noVoice = { if (!closed) showNoVoice(null) },
+                noVoice = { if (!closed) showNoVoice() },
                 chirp = HudhudChirp.Kind.HOOP
             )
         }
@@ -429,7 +432,7 @@ object HudhudVoiceSheet {
             voice.speak(
                 { it.getString(R.string.hudhud_pron_sample) },
                 object : HudhudVoice.Listener {},
-                noVoice = { if (!closed) showNoVoice(null) }
+                noVoice = { if (!closed) showNoVoice() }
             )
         }
 

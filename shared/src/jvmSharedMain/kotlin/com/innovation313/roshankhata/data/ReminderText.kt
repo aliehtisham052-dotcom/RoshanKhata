@@ -35,7 +35,9 @@ object ReminderText {
          * from after the closing on 8 Nov 2026), so his payment can quote it and the shop can match the
          * two. Null adds nothing.
          */
-        reference: String? = null
+        reference: String? = null,
+        /** The words of faith ("InshaAllah") may stand in it: the owner's own choice ([CustomerFaith.words]). */
+        faithWords: Boolean = true
     ): String {
         val amount = Format.ltr(Format.money(balance))
         val owed = Money.isPositive(balance)
@@ -55,7 +57,7 @@ object ReminderText {
             owed ->
                 if (promisedDate != null) words.text(W.reminder_they_owe_by_date, greeting, amount, Format.dateOnly(promisedDate), ref)
                 else words.text(W.reminder_they_owe, greeting, amount, ref)
-            else -> words.text(W.reminder_i_owe, greeting, amount)
+            else -> words.text(if (faithWords) W.reminder_i_owe else W.reminder_i_owe_plain, greeting, amount)
         }
     }
 

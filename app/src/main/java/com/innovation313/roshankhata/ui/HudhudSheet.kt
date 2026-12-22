@@ -1515,9 +1515,8 @@ object HudhudSheet {
         }
 
         /**
-         * Says [a] in full ([HudhudBook.speech]): with the phone's voice for the app's language, else the nearest one it
-         * has, the card then asked again in that language's own words (and in the Urdu words for Roman Urdu, which an
-         * Urdu voice reads). What he leaves out, and a voice of another language, he says once on the card.
+         * Says [a] in full ([HudhudBook.speech]) with the phone's voice for the app's language, or not at all; the card is asked again in
+         * the Urdu words for Roman Urdu, which an Urdu voice reads. What he leaves out he says once on the card.
          */
         private fun say(a: HudhudBook.Answer) {
             if (!canSay(a)) return
@@ -1569,7 +1568,6 @@ object HudhudSheet {
                 // Only what the plan says of the card (BRIEF: the figure; CALM: the first line); the secrets filter is the speech's own.
                 val said = card?.let { HudhudBook.speech(plan.words, HudhudBook.spokenPart(it, frame), hidden) }
                 when {
-                    plan.fallback -> fallbackNote(plan)
                     said == null && a.money && hidden && !leadOnly -> note(R.string.hudhud_quiet)
                     said?.leftOutMoney == true -> note(R.string.hudhud_quiet)
                 }
@@ -1585,14 +1583,6 @@ object HudhudSheet {
                 }
                 speakNow(a, speech.text, plan)
             }
-        }
-
-        /** The phone has no voice for the app's language: which one he speaks instead, and where to get the voice. */
-        private fun fallbackNote(plan: HudhudVoice.Plan) {
-            val app = ctx.resources.configuration.locales[0]
-            val wanted = Locale(plan.wanted).getDisplayLanguage(app).ifBlank { plan.wanted }
-            val spoken = Locale(plan.language).getDisplayLanguage(app).ifBlank { plan.language }
-            tvNote.textOrGone(ctx.getString(R.string.hudhud_voice_fallback, wanted, spoken))
         }
 
         private fun speakNow(a: HudhudBook.Answer, text: String, plan: HudhudVoice.Plan) {

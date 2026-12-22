@@ -2,10 +2,12 @@ package com.innovation313.roshankhata.ui
 
 import android.content.Context
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.data.CustomerFaith
 import com.innovation313.roshankhata.data.DayMath
 import com.innovation313.roshankhata.data.FaithMode
 import com.innovation313.roshankhata.data.HudhudPace
 import com.innovation313.roshankhata.data.HudhudPronounce
+import com.innovation313.roshankhata.data.ShopCountry
 
 /**
  * What the owner chose for Hudhud on this phone (13 Nov 2026), in the sheet's own preferences ("hudhud"): how he
@@ -98,7 +100,6 @@ object HudhudPrefs {
         prefs(context).edit().putBoolean(KEY_CHIRPS, on).apply()
     }
 
-    /** The owner said no to the microphone: Hudhud uses the phone's voice-search box and does not ask again. */
     /** Whether he has yet told the owner, once, that the book stays on this phone (14 Nov 2026). */
     fun privacyDue(context: Context): Boolean = !prefs(context).getBoolean(KEY_PRIVACY_TOLD, false)
 
@@ -115,6 +116,10 @@ object HudhudPrefs {
     fun setFaithMode(context: Context, mode: FaithMode) {
         prefs(context).edit().putString(KEY_FAITH, mode.name).apply()
     }
+
+    /** Whether a message to a customer may use the words of faith, and whether the faith's own posters are offered ([CustomerFaith]). */
+    fun customerFaithWords(context: Context): Boolean = CustomerFaith.words(ShopCountry.current, faithMode(context))
+    fun faithPosters(context: Context): Boolean = CustomerFaith.posters(ShopCountry.current, faithMode(context))
 
     /** Whether the one line that the Personal tab can be shown is still to be said (once on this phone, after a matter of faith was asked). */
     fun faithOfferDue(context: Context): Boolean = !prefs(context).getBoolean(KEY_FAITH_OFFER, false)
@@ -134,6 +139,7 @@ object HudhudPrefs {
         prefs(context).edit().putFloat(KEY_PACE, HudhudPace.snap(pace)).apply()
     }
 
+    /** The owner said no to the microphone: a card with "Allow" stands in its place, and he is not asked again by himself. */
     fun micDenied(context: Context): Boolean = prefs(context).getBoolean(KEY_MIC_DENIED, false)
 
     fun setMicDenied(context: Context, denied: Boolean) {

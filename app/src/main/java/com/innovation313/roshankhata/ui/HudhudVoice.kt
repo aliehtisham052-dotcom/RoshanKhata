@@ -65,20 +65,17 @@ class HudhudVoice(context: Context) {
         fun onFailed() {}
     }
 
-    /** One of the phone's own voices for Hudhud's language, by the engine's name for it. */
-    data class Choice(val name: String)
+    /** One of the phone's own voices for Hudhud's language: the engine's name for it, the country it speaks as and the engine's grade ([HudhudVoiceLabel]). */
+    data class Choice(val name: String, val country: String = "", val quality: Int = Voice.QUALITY_NORMAL)
 
     /**
      * Who speaks and in what words: [words] is a context in the language said ([language] its key: "ur", "en"…), with
-     * [voice] the phone's voice for it; [fallback] when that is not the app's own language (the phone has none).
+     * [voice] the phone's voice for it. Always the app's own language: with no voice for it there is no plan at all.
      */
     class Plan internal constructor(
         val voice: Voice,
         val words: Context,
-        val language: String,
-        val fallback: Boolean,
-        /** The app's own language, as the sheet names it in its note. */
-        val wanted: String
+        val language: String
     )
 
     private val app = context.applicationContext
@@ -245,14 +242,6 @@ class HudhudVoice(context: Context) {
         }
     }
 
-    /**
-     * The languages to try for the app's own: only its own (14 Nov 2026, the owner: "Sindhi ko Urdu mein na bole" —
-     * each language is spoken in its own words and its own voice, or not at all). Before, a phone with no Sindhi voice
-     * spoke Urdu, and one with no Urdu voice spoke Hindi or English; now the card says there is no voice for the
-     * language ([R.string.hudhud_no_voice]) and the answer is read on the screen. Roman Urdu is Urdu ([appKey]).
-     */
-    private fun chain(key: String): List<String> = listOf(key)
-
     /** The voice's locale for a language key, as the engine names its voices. */
     private fun localeOf(key: String): Locale = when (key) {
         "ur" -> Locale("ur", "PK")
@@ -282,16 +271,16 @@ class HudhudVoice(context: Context) {
         }
     }
 
-    /** [plan]'s choice, on the speech line: the first language of [chain] the phone has a voice for. */
-    private fun planOn(t: TextToSpeech, want: String): Plan? {
-        for (key in chain(want)) {
-            val voices = offlineVoices(t, key)
-            if (voices.isEmpty()) continue
-            val chosenName = HudhudPrefs.voiceName(app, key)
-            val v = voices.firstOrNull { it.name == chosenName } ?: voices.first()
-            return Plan(v, wordsOf(key), key, fallback = key != want, wanted = want)
-        }
-        return null
+    /**
+     * [plan]'s choice, on the speech line: a voice of the app's own language [key], or none (14 Nov 2026, the owner: "Sindhi ko Urdu
+     * mein na bole" — each language is spoken in its own words and its own voice, or not at all). With none the card says so
+     * ([R.string.hudhud_no_voice]) and the answer is read on the screen. Roman Urdu is Urdu ([appKey]).
+     */
+    private fun planOn(t: TextToSpeech, key: String): Plan? {
+        val voices = offlineVoices(t, key)
+        val chosenName = HudhudPrefs.voiceName(app, key)
+        val v = voices.firstOrNull { it.name == chosenName } ?: voices.firstOrNull() ?: return null
+        return Plan(v, wordsOf(key), key)
     }
 
     /** [plan], waited for. */
@@ -373,7 +362,7 @@ class HudhudVoice(context: Context) {
         plan { p ->
             if (p == null) { noVoice(); return@plan }
             val say = { chosen: Voice? ->
-                val use = if (chosen != null) Plan(chosen, p.words, p.language, p.fallback, p.wanted) else p
+                val use = if (chosen != null) Plan(chosen, p.words, p.language) else p
                 val text = runCatching { textIn(use.words) }.getOrNull().orEmpty()
                 speak(text, use, listener, style, nameWay, wayOf, chirp)
             }
@@ -512,7 +501,7 @@ class HudhudVoice(context: Context) {
             val t = tts
             if (p == null || t == null) { then(emptyList()); return@plan }
             val asked = engineTurn
-            LINE.ask(emptyList(), { offlineVoices(t, p.language).map { Choice(it.name) } }) { list ->
+            LINE.ask(emptyList(), { offlineVoices(t, p.language).map { Choice(it.name, it.locale.country.orEmpty(), it.quality) } }) { list ->
                 if (asked == engineTurn) then(list)
             }
         }

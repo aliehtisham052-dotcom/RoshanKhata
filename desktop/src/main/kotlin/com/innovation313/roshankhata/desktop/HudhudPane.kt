@@ -38,6 +38,7 @@ import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.Automations
 import com.innovation313.roshankhata.data.DayCloseMath
 import com.innovation313.roshankhata.data.DesktopDatabase
+import com.innovation313.roshankhata.data.CustomerFaith
 import com.innovation313.roshankhata.data.FaithMode
 import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.Hudhud
@@ -107,6 +108,19 @@ sealed interface DeskStart {
     data class Buyers(val productId: Long) : DeskStart
     /** The Orders pane with its low-stock draft open, unsaved (the morning notice's own start; track E, 19 Dec 2026). */
     object LowOrder : DeskStart
+}
+
+/**
+ * What the computer's screens ask of the owner's choice in matters of faith (22 Dec 2026, BC-2450): whether a message to a customer may use
+ * its words, whether its posters are offered ([CustomerFaith]). The choice itself stays in this computer's app.properties, read here at
+ * each question, so a change in Hudhud's panel is followed at once. Before a file is attached (a test): the rule for one who never chose.
+ */
+object DeskFaith {
+    private var prefs: AppPrefs? = null
+    fun attach(p: AppPrefs) { prefs = p }
+    private val mode: FaithMode get() = FaithMode.of(prefs?.prop(HudhudDeskEnv.KEY_FAITH))
+    val customerWords: Boolean get() = CustomerFaith.words(ShopCountry.current, mode)
+    val posters: Boolean get() = CustomerFaith.posters(ShopCountry.current, mode)
 }
 
 /** The computer's [AnswerEnv]: its words, this computer's settings file and the open business's own files. */
@@ -256,7 +270,7 @@ class HudhudDeskEnv(
     companion object {
         private const val KEY_CALL_ME = "hudhud_call_me"
         private const val KEY_PRIVACY = "hudhud_privacy_told"
-        private const val KEY_FAITH = "hudhud_faith_mode"
+        internal const val KEY_FAITH = "hudhud_faith_mode"
         private const val KEY_FAITH_OFFER = "hudhud_faith_offer_told"
         private const val CALL_ME_MAX = 30
 

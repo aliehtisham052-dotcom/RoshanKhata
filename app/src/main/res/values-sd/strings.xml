@@ -5189,7 +5189,6 @@
     <string name="hudhud_none_yet">اڃا ڪو به نه.</string>
     <string name="hudhud_chip_cashbook">اڄ جي روڪڙ</string>
     <string name="hudhud_chip_returns">اڄ جي واپسي</string>
-    <string name="hudhud_voice_fallback">هن فون ۾ %1$s آواز ناهي، تنهنڪري هُدهُد %2$s ۾ ڳالهائي ٿو. آواز جي سيٽنگن مان فون جو پنهنجو آواز وٺي سگهجي ٿو.</string>
     <string name="hudhud_style_professional">پروفيشنل</string>
     <string name="hudhud_style_cartoon">ڪارٽون</string>
     <string name="hudhud_pace">ڳالهائڻ جي رفتار</string>
@@ -5769,7 +5768,7 @@
     <string name="hudhud_faith_told_risalat_1">اسلام ۾ سيدنا محمد ﷺ الله جا آخري نبي ۽ رسول آهن. ڪلمو اهو ئي چوي ٿو: “مان شاهدي ڏيان ٿو ته الله کان سواءِ ڪو معبود ناهي، ۽ مان شاهدي ڏيان ٿو ته محمد ﷺ الله جا رسول آهن.”</string>
     <string name="hudhud_faith_told_risalat_2">قرآن ۾ آهي: “محمد اوهان جي مردن مان ڪنهن جو پيءُ ناهي، پر الله جو رسول ۽ سڀني نبين جو آخري (خاتم النبيين) آهي” (33:40). ۽: “بيشڪ الله ۽ هن جا ملائڪ نبي تي درود موڪليندا آهن؛ اي ايمان وارؤ، اوهين به مٿس درود ۽ سلام موڪليو” (33:56) — تنهنڪري مسلمان چوندا آهن: صلي الله عليه وسلم.</string>
     <string name="hudhud_faith_mode_title">ديني ۽ ذاتي مواد</string>
-    <string name="hudhud_faith_mode_help">دين جو سوال پڇڻ تي جواب هميشه ملي ٿو. هتي توهان چونڊيو ٿا ته پڇڻ کان سواءِ ڇا نظر اچي. هي چونڊ رڳو هن ئي ڊوائيس تي رهي ٿي.</string>
+    <string name="hudhud_faith_mode_help">دين جو سوال پڇڻ تي جواب هميشه ملي ٿو. هتي توهان چونڊيو ٿا ته پڇڻ کان سواءِ ڇا نظر اچي. پاڪستان ۾ گراهڪ جا پيغام ۽ پوسٽر جيئن آهن تيئن رهن ٿا؛ ٻين ملڪن ۾ اهي هن ئي چونڊ تي هلن ٿا. هي رڳو هن ئي ڊوائيس تي رهي ٿي.</string>
     <string name="hudhud_faith_mode_quiet">بند</string>
     <string name="hudhud_faith_mode_tab">ٽيب ڏيکاريو</string>
     <string name="hudhud_faith_mode_full">پورو</string>
@@ -5898,4 +5897,11 @@
     <string name="zone_ok">هي درست آهي</string>
     <string name="zone_settings">تاريخ ۽ وقت جي سيٽنگ</string>
     <string name="invoice_khata_note">کاتي ۾ پوءِ مليل رقم سان هيءَ انوائس نٿي بدلجي.</string>
+    <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
+    <string name="promo_message_plain">هيلو %1$s. %2$s ٻيهر دڪان تي موجود آهي. ضرورت هجي ته ٻڌائجو.</string>
+    <string name="biz_card_qr_message_plain">هيلو، مون توهان جو ڪارڊ ڏٺو</string>
+    <string name="reminder_i_owe_plain">%1$s\n\nاسان جي حساب موجب اسان تي توهان جي رقم: *%2$s* آهي.\n\nاسين جلد ادا ڪنداسين. جيڪڏهن توهان جو حساب اسان کان مختلف هجي ته مهرباني ڪري ٻڌايو.\n\nمهرباني.</string>
+    <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
+    <string name="hudhud_voice_clear">صاف</string>
+    <string name="hudhud_voice_simple">سادو</string>
 </resources>

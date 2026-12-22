@@ -5209,7 +5209,6 @@
     <string name="hudhud_none_yet">अभी कोई नहीं।</string>
     <string name="hudhud_chip_cashbook">आज की कैशबुक</string>
     <string name="hudhud_chip_returns">आज की वापसी</string>
-    <string name="hudhud_voice_fallback">इस मोबाइल में %1$s आवाज नहीं है, इसलिए हुदहुद %2$s में बोलता है। आवाज की सेटिंग से मोबाइल की अपनी आवाज ली जा सकती है।</string>
     <string name="hudhud_style_professional">प्रोफेशनल</string>
     <string name="hudhud_style_cartoon">कार्टून</string>
     <string name="hudhud_pace">बोलने की रफ्तार</string>
@@ -5789,7 +5788,7 @@
     <string name="hudhud_faith_told_risalat_1">इस्लाम में सय्यदना मुहम्मद रसूलुल्लाह ﷺ अल्लाह के आखिरी नबी और रसूल हैं। कलिमा यही कहता है: “मैं गवाही देता हूँ कि अल्लाह के सिवा कोई माबूद नहीं, और मैं गवाही देता हूँ कि मुहम्मद ﷺ अल्लाह के रसूल हैं।”</string>
     <string name="hudhud_faith_told_risalat_2">कुरआन में है: “मुहम्मद तुम्हारे मर्दों में से किसी के बाप नहीं, मगर अल्लाह के रसूल और सब नबियों के आखिरी (खातमुन्नबिय्यीन) हैं” (33:40)। और: “बेशक अल्लाह और उसके फरिश्ते नबी पर दरूद भेजते हैं; ऐ ईमान वालो, तुम भी उन पर दरूद और सलाम भेजो” (33:56) — इसलिए मुसलमान कहते हैं: सल्लल्लाहु अलैहि व सल्लम।</string>
     <string name="hudhud_faith_mode_title">धार्मिक और निजी सामग्री</string>
-    <string name="hudhud_faith_mode_help">धर्म का सवाल पूछने पर जवाब हमेशा मिलता है। यहाँ आप चुनते हैं कि बिना पूछे क्या दिखे। यह चुनाव सिर्फ इसी डिवाइस पर रहता है।</string>
+    <string name="hudhud_faith_mode_help">धर्म का सवाल पूछने पर जवाब हमेशा मिलता है। यहाँ आप चुनते हैं कि बिना पूछे क्या दिखे। पाकिस्तान में ग्राहक के संदेश और पोस्टर जैसे हैं वैसे रहते हैं; दूसरे देशों में वे इसी चुनाव पर चलते हैं। यह सिर्फ़ इसी डिवाइस पर रहता है।</string>
     <string name="hudhud_faith_mode_quiet">बंद</string>
     <string name="hudhud_faith_mode_tab">टैब दिखाएँ</string>
     <string name="hudhud_faith_mode_full">पूरा</string>
@@ -5918,4 +5917,11 @@
     <string name="zone_ok">यह सही है</string>
     <string name="zone_settings">तारीख़ और समय की सेटिंग</string>
     <string name="invoice_khata_note">खाते में बाद में मिली रकम से यह इनवॉइस नहीं बदलता।</string>
+    <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
+    <string name="promo_message_plain">हैलो %1$s। %2$s हमारी दुकान पर फिर उपलब्ध है। ज़रूरत हो तो बताएँ।</string>
+    <string name="biz_card_qr_message_plain">हैलो, मैंने आपका कार्ड देखा</string>
+    <string name="reminder_i_owe_plain">%1$s\n\nहमारे हिसाब के अनुसार हमें आपको *%2$s* देना है।\n\nहम जल्द चुका देंगे। अगर आपका हिसाब हमारे हिसाब से अलग हो तो कृपया बताएँ।\n\nधन्यवाद।</string>
+    <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
+    <string name="hudhud_voice_clear">साफ</string>
+    <string name="hudhud_voice_simple">सादी</string>
 </resources>

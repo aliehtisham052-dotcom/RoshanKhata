@@ -5466,7 +5466,6 @@
     <string name="hudhud_none_yet">لا شيء بعد.</string>
     <string name="hudhud_chip_cashbook">دفتر النقد اليوم</string>
     <string name="hudhud_chip_returns">مرتجعات اليوم</string>
-    <string name="hudhud_voice_fallback">لا يوجد في هذا الهاتف صوت %1$s، لذلك يتحدث هُدهُد بـ%2$s. يمكن تنزيل صوت الهاتف من إعدادات الصوت.</string>
     <string name="hudhud_style_professional">احترافي</string>
     <string name="hudhud_style_cartoon">كرتوني</string>
     <string name="hudhud_pace">سرعة الكلام</string>
@@ -6058,7 +6057,7 @@
     <string name="hudhud_faith_told_risalat_1">في الإسلام، سيدنا محمد ﷺ رسول الله وخاتم النبيين. وتقول الشهادة: أشهد أن لا إله إلا الله وأشهد أن محمدًا رسول الله.</string>
     <string name="hudhud_faith_told_risalat_2">جاء في القرآن: ما كان محمد أبا أحد من رجالكم ولكن رسول الله وخاتم النبيين (33:40)، وجاء فيه: إن الله وملائكته يصلون على النبي يا أيها الذين آمنوا صلوا عليه وسلموا تسليمًا (33:56) — ولذلك يقول المسلمون: صلى الله عليه وسلم.</string>
     <string name="hudhud_faith_mode_title">المحتوى الديني والشخصي</string>
-    <string name="hudhud_faith_mode_help">يُجاب عن السؤال الديني متى سألت. هنا تختار ما يظهر دون سؤال. يبقى هذا الاختيار على هذا الجهاز وحده.</string>
+    <string name="hudhud_faith_mode_help">يُجاب عن السؤال الديني متى سألت. هنا تختار ما يظهر دون سؤال. في باكستان تبقى رسائل الزبائن والملصقات كما هي؛ وفي غيرها تتبع هذا الاختيار. يبقى على هذا الجهاز وحده.</string>
     <string name="hudhud_faith_mode_quiet">إيقاف</string>
     <string name="hudhud_faith_mode_tab">إظهار التبويب</string>
     <string name="hudhud_faith_mode_full">كامل</string>
@@ -6187,4 +6186,11 @@
     <string name="zone_ok">هذا صحيح</string>
     <string name="zone_settings">إعدادات التاريخ والوقت</string>
     <string name="invoice_khata_note">المبالغ المدفوعة لاحقًا في الدفتر لا تغيّر هذه الفاتورة.</string>
+    <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
+    <string name="promo_message_plain">مرحبًا %1$s. %2$s متوفر لدينا من جديد. أخبرنا إن احتجت شيئاً.</string>
+    <string name="biz_card_qr_message_plain">مرحبًا، رأيت بطاقتك</string>
+    <string name="reminder_i_owe_plain">%1$s\n\nبحسب سجلاتنا، لكم علينا مبلغ *%2$s*.\n\nسنسدده قريبًا. وإن اختلف حسابكم عن حسابنا فنرجو إخبارنا.\n\nشكرًا لكم.</string>
+    <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
+    <string name="hudhud_voice_clear">واضح</string>
+    <string name="hudhud_voice_simple">بسيط</string>
 </resources>

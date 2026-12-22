@@ -258,6 +258,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
             com.innovation313.roshankhata.data.Access.machineId = { MachineId.read() }
             com.innovation313.roshankhata.data.Digits.nativeOnPrint = it.nativeDigits()
             RadarDesk.attach(it)
+            DeskFaith.attach(it)
             ZoneDesk.attach(it)
         }
     }
