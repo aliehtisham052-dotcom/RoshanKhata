@@ -2778,6 +2778,16 @@ interface KhataDao {
         "AND entryKind != 'MONEY' AND pairedEntryId IS NULL ORDER BY id")
     suspend fun staleSupplierCashRows(partyId: Long): List<LedgerEntry>
 
+    /**
+     * What a customer paid: his "I got" rows that say how the money came and carry no goods and no bill. Read for
+     * [changePartyType] when he is made a supplier (BC-1578). [LiveSync] and [BookMerge] ask the same of a row that lands on
+     * an account made a supplier on the other device.
+     */
+    @Query("SELECT * FROM transactions WHERE partyId = :partyId AND isGiven = 0 AND paymentMethod IS NOT NULL AND entryKind = 'NORMAL' " +
+        "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = transactions.id) " +
+        "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = transactions.id) ORDER BY id")
+    suspend fun customerMoneyRows(partyId: Long): List<LedgerEntry>
+
     @Query("UPDATE transactions SET paymentMethod = NULL WHERE id = :id")
     suspend fun clearEntryMethod(id: Long)
 
@@ -2787,8 +2797,15 @@ interface KhataDao {
      * it is MONEY; a supplier's old goods "I got" rows stored as Cash by the old default would, once he is a customer,
      * have counted as cash in on days already closed. So when a supplier becomes a customer, those rows
      * ([staleSupplierCashRows]) lose the method, each with an ENTRY_EDITED row (its amount). Binned rows too, so a
-     * restore from the bin cannot bring the stale Cash back. Nothing else of the money changes. Returns how many rows
-     * were cleared, or null when the party is gone or already of that type (nothing written).
+     * restore from the bin cannot bring the stale Cash back.
+     *
+     * The other way (BC-1578, the owner, 22 Dec 2026): what a customer paid stays money received once he is a supplier. His
+     * payments ([customerMoneyRows]) are marked [EntryKind.MONEY], the mark the drawer counts a supplier's "I got" by, each
+     * with an ENTRY_KIND_CHANGED row; left as they were, they fell out of the cash-in of days already closed. Made a
+     * customer again they keep the mark: a customer's "I got" is in the drawer and in money received with or without it.
+     *
+     * Nothing else of the money changes. Returns how many rows were changed, or null when the party is gone or already of
+     * that type (nothing written).
      */
     @Transaction
     suspend fun changePartyType(partyId: Long, toCustomer: Boolean, user: String? = Access.userName): Int? {
@@ -2796,7 +2813,14 @@ interface KhataDao {
         if (party.isCustomer == toCustomer) return null
         updateParty(party.copy(isCustomer = toCustomer))
         log(AuditAction.PARTY_TYPE_CHANGED, user, "parties", partyId, if (toCustomer) "customer" else "supplier")
-        if (!toCustomer) return 0
+        if (!toCustomer) {
+            val paid = customerMoneyRows(partyId)
+            for (e in paid) {
+                writeEntryKind(e.id, EntryKind.MONEY)
+                log(AuditAction.ENTRY_KIND_CHANGED, user, "transactions", e.id, EntryKind.auditDetail(EntryKind.NORMAL, EntryKind.MONEY))
+            }
+            return paid.size
+        }
         val stale = staleSupplierCashRows(partyId)
         for (e in stale) {
             clearEntryMethod(e.id)
@@ -3938,10 +3962,11 @@ interface KhataDao {
      * "Received 40,000" in the closing summary, while walk-in takings were missing. Nor an opening balance (schema 45): a
      * customer's advance brought in from another app's file came in before the book, not on the day of the import. Nor goods
      * bought from a customer on a bill (22 Dec 2026, RK-019): the bill's own khata row carries no lines, so it read as money.
+     * A row marked [EntryKind.MONEY] while he was a supplier is money all the same (BC-1578).
      */
     @Query(
         "SELECT COALESCE((SELECT SUM(t.amount) FROM transactions t JOIN parties p ON p.id = t.partyId " +
-            "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
+            "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind IN ('NORMAL', 'MONEY') " +
             "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
             "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id) " +
             "AND t.timestamp >= :from AND t.timestamp < :to), 0) + " +
@@ -6139,7 +6164,7 @@ interface KhataDao {
      * opening balance) in [from, to). The walk-in half is the rest of that figure (the counter's Sale income).
      */
     @Query("SELECT p.name AS name, COALESCE(SUM(t.amount), 0) AS total FROM transactions t JOIN parties p ON p.id = t.partyId " +
-        "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind = 'NORMAL' " +
+        "WHERE t.isGiven = 0 AND t.isDeleted = 0 AND p.isDeleted = 0 AND p.isCustomer = 1 AND t.entryKind IN ('NORMAL', 'MONEY') " +
         "AND NOT EXISTS (SELECT 1 FROM entry_items i WHERE i.entryId = t.id) " +
         "AND NOT EXISTS (SELECT 1 FROM supplier_bills b WHERE b.ledgerEntryId = t.id) " +
         "AND t.timestamp >= :from AND t.timestamp < :to GROUP BY t.partyId")
@@ -6488,6 +6513,9 @@ interface KhataDao {
     @Query("SELECT id, uid FROM transactions") suspend fun entryUids(): List<IdUid>
     @Query("SELECT id, uid FROM cashbook") suspend fun cashUids(): List<IdUid>
     @Query("SELECT id, uid FROM cheques") suspend fun chequeUids(): List<IdUid>
+    /** When each cheque was last made pending again after a bounce or a cancel, as Who did what has it ([BookMerge]). */
+    @Query("SELECT refId AS id, MAX(timestamp) AS at FROM audit_log WHERE action = 'cheque_reopened' AND refTable = 'cheques' AND refId IS NOT NULL GROUP BY refId")
+    suspend fun chequesReopened(): List<IdAt>
     @Query("SELECT id, uid FROM supplier_bills") suspend fun billUids(): List<IdUid>
     @Query("SELECT id, uid FROM invoices") suspend fun invoiceUids(): List<IdUid>
     @Query("SELECT id, uid FROM sales") suspend fun saleUids(): List<IdUid>

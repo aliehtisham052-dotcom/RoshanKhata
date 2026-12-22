@@ -130,6 +130,8 @@
     <string name="waris_ask_restored">هي کاتو بيڪ اپ مان آيو آهي. ٿي سگهي ٿو پراڻو فون اڃا به توهان جي وارثن کي ڏسي رهيو هجي، ان ڪري هي فون رڳو ڏسي ٿو: درخواست نظر اچي ٿي ۽ توهان انڪار ڪري سگهو ٿا، باقي ڪجهه نٿو بدلجي جيستائين توهان فيصلو نه ڪريو.</string>
     <string name="waris_ask_moved">هاڻي ڪو ٻيو فون توهان جي وارثن کي ڏسي ٿو. هي فون رڳو ڏسي ٿو، بدلائي ڪجهه نٿو.</string>
     <string name="waris_take_over">وارثن لاءِ هي فون هلايو</string>
+    <string name="waris_not_this_phone">نه، منهنجو ٻيو فون</string>
+    <string name="waris_left">توهان جي وارثن کي توهان جو ٻيو فون ڏسي ٿو. هي فون نه ڪا درخواست ڏيکاري ٿو ۽ نه انڪار ڪري سگهي ٿو. اهو فون گم ٿي وڃي ته وارث جي چاٻي ۾ هي فون چونڊيو.</string>
     <string name="waris_take_over_title">ڪير اڃا به توهان جو کاتو گهري سگهي ٿو؟</string>
     <string name="waris_take_over_help">جنهن تي نشان ناهي اهو هميشه لاءِ هٽايو ويندو. ٻيو فون وارثن کي ڏسڻ بند ڪندو.</string>
     <string name="waris_strangers">ٻئي فون تي نامزد، هن کاتي ۾ ناهن: %1$d. اهي به هٽايا ويندا؛ چاهيو ته ٻيهر شامل ڪريو.</string>
@@ -2857,6 +2859,7 @@
     <string name="no_plans_general">اڃا ڪا ادائيگي رٿا ناهي.\n\nجڏهن گراهڪ ڪا رقم ڪجهه مهينن ۾ قسطن ۾ لاهيندو، تڏهن اهي استعمال ڪريو.</string>
     <string name="bill_entry_note">بل %1$s</string>
     <string name="backup_err_unreadable">فائل بيڪ اپ طور پڙهي نه سگهجي.</string>
+    <string name="backup_err_changed">هي بيڪ اپ فائل ٺهڻ کان پوءِ بدلجي وئي يا خراب ٿي وئي. ان کي استعمال نه ڪيو ويو، ۽ توهان جو کاتو بلڪل نه ڇيڙيو ويو. ڪا ٻي ڪاپي استعمال ڪريو.</string>
     <string name="backup_err_not_ours">هي روشن کاتي جي بيڪ اپ فائل ناهي.</string>
     <string name="backup_err_too_new">هي بيڪ اپ روشن کاتي جي نئين ورزن سان ٺهيل آهي. پهريان ايپ اپڊيٽ ڪريو.</string>
     <string name="backup_err_incomplete">هي بيڪ اپ اڻپورو آهي. اهڙيون داخلائون جن جو گراهڪ فائل ۾ ناهي: %1$d.</string>
@@ -3966,6 +3969,7 @@
     <string name="merge_preview">شامل ٿيندا: %1$s کاتي داخلائون، %2$s ڪيش بڪ، %3$s ڪائونٽر بل، %4$s ٻيا رڪارڊ؛ %5$s نوان گراهڪ، %6$s نيون پراڊڪٽس.</string>
     <string name="merge_changed">%1$s قطارون ڪاپي ۾ به بدليون يا هٽايون ويون: هي کاتو پنهنجيون رکي ٿو.</string>
     <string name="merge_written_twice">ٻنهي ڪاپين ۾ نبيريل: %1$s چيڪ يا آرڊر. هڪ ادائيگي يا بل رکيو وڃي ٿو، ٻيو ردي جي ٽوڪري ۾ وڃي ٿو.</string>
+    <string name="merge_cheque_bounced">هڪ ڪاپي ۾ بائونس: %1$s چيڪ. هتي به بائونس سمجهيا وڃن ٿا، ۽ انهن جي لکيل ادائيگي ردي جي ٽوڪري ۾ وڃي ٿي.</string>
     <string name="merge_returned_twice">ٻنهي ڪاپين ۾ مال واپس لکيو ويو، وڪڻيل کان وڌيڪ: %1$s ڪائونٽر بل. پوءِ ڏسي وٺو.</string>
     <string name="merge_other_shop">ڪاپي جو نالو %1$s آهي — ڏسي وٺو ته هي ان ئي دڪان جو کاتو آهي.</string>
     <string name="merge_done">ڪاپي مان %1$s قطارون شامل ٿيون (%2$s جا نمبر بدليا).</string>
@@ -4231,6 +4235,7 @@
     <string name="restore_photos_missing">هنن جون تصويرون بحال نه ٿي سگهيون: %1$s</string>
     <string name="conflict_stands_twice">هيءَ ادائيگي ٻه ڀيرا لکيل آهي: ٻنهي ڊوائيسن تي داخل ٿي هئي. ڏسي هڪ کي هٽايو.</string>
     <string name="conflict_one_payment_kept">هي چيڪ ٻن ڊوائيسن تي ڪليئر ٿيو. هڪ ادائيگي رکي وئي آهي، ٻي ردي جي ٽوڪري ۾ آهي.</string>
+    <string name="conflict_cheque_bounced">هي چيڪ هڪ ڊوائيس تي ڪليئر ۽ ٻي تي بائونس ٿيو. ان کي بائونس سمجهيو ويو آهي، ۽ ان جي ادائيگي ردي جي ٽوڪري ۾ آهي.</string>
     <string name="conflict_entry">داخلا</string>
     <string name="conflict_clear_ask">هي فرق هٽايو؟ توهان ان کي ٻيهر نه ڏسي سگهندا.</string>
     <string name="audit_cheque_added">چيڪ شامل ڪيو ويو</string>

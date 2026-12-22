@@ -29,6 +29,19 @@ class OwnerDecisionsDataSourceTest {
         assertTrue(AppSource.text("data/Businesses.kt").contains("if (it.asking() == null) it.turnOff()"))
     }
 
+    @Test fun `no, my other phone - offered where the question is put, and nothing is asked or run after it`() {
+        val home = AppSource.text("ui/WarisAsk.kt")
+        assertTrue(AppSource.body(home, "private fun askTakeOver(").contains("R.string.waris_not_this_phone"))
+        assertTrue("Home puts no question after it", AppSource.body(home, "fun onHome(").contains("owner.asking()?.left == true"))
+        assertTrue(AppSource.body(home, "private fun leave(").contains("leaveToOther()"))
+        val page = AppSource.text("WarisActivity.kt")
+        val paint = AppSource.body(page, "private fun paintOwner(")
+        assertTrue(paint.contains("R.id.btnWarisNotThisPhone"))
+        assertTrue("turning off here would take the heirs' way in away on the other phone", paint.contains("listOf(R.id.btnWarisOff, R.id.tvWarisCopy)"))
+        assertTrue("a take-over not answered leaves it as it was", AppSource.body(page, "private fun askTakeOver(").contains("setOnCancelListener { asItWas() }"))
+        assertTrue(AppSource.body(AppSource.text("data/WarisAndroid.kt"), "private suspend fun ownerSteps(").contains("if (owner.asking()?.left == true) return"))
+    }
+
     @Test fun `an heir's request reaches the phone by push, and the token stays while heirs are looked after`() {
         assertTrue(AppSource.text("data/WakeService.kt").contains("\"rk-waris\" -> PushWake.heirAsked("))
         val off = AppSource.body(AppSource.text("data/PushWake.kt"), "fun off(")

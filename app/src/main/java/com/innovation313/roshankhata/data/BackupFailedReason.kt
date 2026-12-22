@@ -11,6 +11,7 @@ import com.innovation313.roshankhata.R
 fun BackupCodec.ImportResult.Failed.reason(context: Context): String {
     val text = when (why) {
         BackupCodec.ImportResult.Why.UNREADABLE -> context.getString(R.string.backup_err_unreadable)
+        BackupCodec.ImportResult.Why.CHANGED -> context.getString(R.string.backup_err_changed)
         BackupCodec.ImportResult.Why.NOT_OURS -> context.getString(R.string.backup_err_not_ours)
         BackupCodec.ImportResult.Why.TOO_NEW -> context.getString(R.string.backup_err_too_new)
         BackupCodec.ImportResult.Why.INCOMPLETE -> Digits.string(context.resources, R.string.backup_err_incomplete, count)

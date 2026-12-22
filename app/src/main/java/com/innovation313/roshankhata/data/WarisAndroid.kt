@@ -229,6 +229,8 @@ object WarisAndroid {
             if (full && owner.offPending()) owner.retry(null)
             return
         }
+        // The owner's other phone looks after them: nothing is asked and nothing told from this one.
+        if (owner.asking()?.left == true) return
         owner.status()?.let { notifyAsked(app, business, owner, it) }
         if (!full) return
         // The relays know where to say that an heir asked (H3-09); a phone that only reads leaves no address.

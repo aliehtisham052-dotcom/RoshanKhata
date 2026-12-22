@@ -134,6 +134,8 @@
     <string name="waris_ask_restored">এই খাতা ব্যাকআপ থেকে এসেছে। পুরনো ফোনটি হয়তো এখনও আপনার ওয়ারিশদের দেখছে, তাই এই ফোন শুধু নজর রাখে: অনুরোধ দেখা যায় এবং আপনি না বলতে পারেন, আপনি বেছে না নেওয়া পর্যন্ত আর কিছু বদলায় না।</string>
     <string name="waris_ask_moved">এখন অন্য একটি ফোন আপনার ওয়ারিশদের দেখে। এই ফোন শুধু নজর রাখে।</string>
     <string name="waris_take_over">ওয়ারিশদের জন্য এই ফোন ব্যবহার করুন</string>
+    <string name="waris_not_this_phone">না, আমার অন্য ফোন</string>
+    <string name="waris_left">আপনার ওয়ারিশদের আপনার অন্য ফোনটি দেখে। এই ফোন কোনো অনুরোধ দেখায় না, না বলতেও পারে না। ওই ফোন হারিয়ে গেলে ওয়ারিশের চাবিতে এই ফোনটি বেছে নিন।</string>
     <string name="waris_take_over_title">কে এখনও আপনার খাতা চাইতে পারেন?</string>
     <string name="waris_take_over_help">যাঁর পাশে টিক নেই তাঁকে চিরতরে সরানো হবে। অন্য ফোনটি ওয়ারিশদের দেখা বন্ধ করবে।</string>
     <string name="waris_strangers">অন্য ফোনে মনোনীত, এই খাতায় নেই: %1$d। তাঁদেরও সরানো হবে; চাইলে আবার যোগ করুন।</string>
@@ -2877,6 +2879,7 @@
     <string name="no_plans_general">এখনো কোনো পেমেন্ট প্ল্যান নেই।\n\nগ্রাহক কোনো অঙ্ক কয়েক মাসে কিস্তিতে শোধ করলে এগুলো ব্যবহার করুন।</string>
     <string name="bill_entry_note">বিল %1$s</string>
     <string name="backup_err_unreadable">ফাইলটি ব্যাকআপ হিসেবে পড়া যায়নি।</string>
+    <string name="backup_err_changed">এই ব্যাকআপ ফাইলটি তৈরির পরে বদলে গেছে বা নষ্ট হয়েছে। এটি ব্যবহার করা হয়নি, আর আপনার খাতায় হাত দেওয়া হয়নি। অন্য কোনো কপি ব্যবহার করুন।</string>
     <string name="backup_err_not_ours">এটি রোশন খাতার ব্যাকআপ ফাইল নয়।</string>
     <string name="backup_err_too_new">এই ব্যাকআপ রোশন খাতার নতুন সংস্করণে তৈরি। আগে অ্যাপ আপডেট করুন।</string>
     <string name="backup_err_incomplete">এই ব্যাকআপ অসম্পূর্ণ। যেসব এন্ট্রির গ্রাহক ফাইলে নেই: %1$d।</string>
@@ -3986,6 +3989,7 @@
     <string name="merge_preview">যোগ হবে: %1$s খাতা এন্ট্রি, %2$s ক্যাশবুক সারি, %3$s কাউন্টার বিল, %4$s অন্যান্য রেকর্ড; %5$s নতুন গ্রাহক, %6$s নতুন পণ্য।</string>
     <string name="merge_changed">%1$s সারি কপিতেও বদলানো বা মোছা হয়েছে: এই খাতা নিজেরটা রাখে।</string>
     <string name="merge_written_twice">দুই কপিতেই মেটানো: %1$sটি চেক বা অর্ডার। একটি পেমেন্ট বা বিল থাকে, অন্যটি রিসাইকেল বিনে যায়।</string>
+    <string name="merge_cheque_bounced">এক কপিতে বাউন্স: %1$sটি চেক। এখানেও বাউন্স ধরা হয়, আর সেগুলোর লেখা পেমেন্ট রিসাইকেল বিনে যায়।</string>
     <string name="merge_returned_twice">দুই কপিতেই মাল ফেরত লেখা, বিক্রির চেয়ে বেশি: %1$sটি কাউন্টার বিল। পরে দেখে নিন।</string>
     <string name="merge_other_shop">কপির নাম %1$s — দেখে নিন এটি এই দোকানেরই খাতা কি না।</string>
     <string name="merge_done">কপি থেকে %1$s সারি যোগ হয়েছে (%2$s-এর নম্বর বদলেছে)।</string>
@@ -4251,6 +4255,7 @@
     <string name="restore_photos_missing">এগুলোর ছবি রিস্টোর করা যায়নি: %1$s</string>
     <string name="conflict_stands_twice">এই পেমেন্ট দুবার আছে: দুই ডিভাইসেই লেখা হয়েছে। দেখে একটি মুছুন।</string>
     <string name="conflict_one_payment_kept">এই চেক দুই ডিভাইসে ক্লিয়ার হয়েছে। একটি পেমেন্ট রাখা হয়েছে, অন্যটি রিসাইকেল বিনে আছে।</string>
+    <string name="conflict_cheque_bounced">এই চেক এক ডিভাইসে ক্লিয়ার আর অন্যটিতে বাউন্স হয়েছে। এটি বাউন্স ধরা হয়েছে, আর এর পেমেন্ট রিসাইকেল বিনে আছে।</string>
     <string name="conflict_entry">এন্ট্রি</string>
     <string name="conflict_clear_ask">এই পার্থক্য সরাবেন? এটি আর দেখা যাবে না।</string>
     <string name="audit_cheque_added">চেক যোগ করা হয়েছে</string>

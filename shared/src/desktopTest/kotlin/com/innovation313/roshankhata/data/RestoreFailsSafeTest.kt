@@ -139,7 +139,7 @@ class RestoreFailsSafeTest {
             val b = dir.resolve("other-$paged.txt").apply { writeText(other.toString()) }
             failedWith(read(b, paged), BackupCodec.ImportResult.Why.NOT_OURS, "other app, paged=$paged")
             // The newest format this build writes is read: the line is "newer than this build", not "this build's".
-            val same = JSONObject(file.readText()).put("version", BackupCodec.FORMAT_VERSION)
+            val same = JSONObject(file.readText()).put("version", BackupCodec.FORMAT_VERSION).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }
             val c = dir.resolve("same-$paged.txt").apply { writeText(same.toString()) }
             assertTrue(read(c, paged).first is BackupCodec.ImportResult.Ok)
         }

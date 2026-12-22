@@ -130,6 +130,8 @@
     <string name="waris_ask_restored">Ye khata backup se aaya hai. Ho sakta hai purana phone ab bhi aap ke warison ko dekh raha ho, is liye ye phone sirf dekhta hai: darkhwast nazar aati hai aur aap inkaar kar sakte hain, baqi kuch nahi badalta jab tak aap faisla na karein.</string>
     <string name="waris_ask_moved">Ab koi aur phone aap ke warison ko dekhta hai. Ye phone sirf dekhta hai, badalta kuch nahi.</string>
     <string name="waris_take_over">Warison ke liye ye phone chalayein</string>
+    <string name="waris_not_this_phone">Nahi, mera doosra phone</string>
+    <string name="waris_left">Aap ke warison ko aap ka doosra phone dekhta hai. Ye phone na koi darkhwast dikhata hai aur na inkaar kar sakta hai. Wo phone gum ho jaye to Waris ki Chaabi mein ye phone chun lein.</string>
     <string name="waris_take_over_title">Kaun ab bhi aap ka khata maang sakta hai?</string>
     <string name="waris_take_over_help">Jis par nishaan nahi wo hamesha ke liye hata diya jayega. Doosra phone warison ko dekhna band kar dega.</string>
     <string name="waris_strangers">Doosre phone par naamzad, is khate mein nahi: %1$d. Wo bhi hata diye jayenge; chahein to dobara shamil karein.</string>
@@ -2829,6 +2831,7 @@
     <string name="no_plans_general">Abhi qiston ka koi plan nahi.\n\nYe us waqt kaam aate hain jab gahak raqam chand mahinon mein qiston mein ada karega.</string>
     <string name="bill_entry_note">Bill %1$s</string>
     <string name="backup_err_unreadable">File backup ke taur par parhi nahi ja saki.</string>
+    <string name="backup_err_changed">Ye backup file banne ke baad badal gayi ya kharab ho gayi. Ise istemal nahi kiya gaya, aur aap ka khata bilkul nahi chhera gaya. Koi aur copy istemal karein.</string>
     <string name="backup_err_not_ours">Ye Roshan Khata ki backup file nahi hai.</string>
     <string name="backup_err_too_new">Ye backup Roshan Khata ke naye version se bana hai. Pehle app update karein.</string>
     <string name="backup_err_incomplete">Ye backup namukammal hai. Aise entries jin ka gahak file mein nahi: %1$d.</string>
@@ -3938,6 +3941,7 @@
     <string name="merge_preview">Shamil honge: %1$s khata indiraajaat, %2$s cashbook, %3$s counter bill, %4$s deegar record; %5$s naye gahak, %6$s nayi products.</string>
     <string name="merge_changed">%1$s qataarein copy mein bhi badli ya hatayi gayin: ye khata apni rakhta hai.</string>
     <string name="merge_written_twice">Dono copies mein nibtaye gaye: %1$s cheque ya order. Ek adaigi ya bill rakha jata hai, doosra Recycle Bin mein jata hai.</string>
+    <string name="merge_cheque_bounced">Ek copy mein bounce: %1$s cheque. Yahan bhi bounce maane jate hain, aur un ki likhi hui adaigi Recycle Bin mein jati hai.</string>
     <string name="merge_returned_twice">Dono copies mein maal wapas likha gaya, bechay hue se zyada: %1$s counter bill. Baad mein dekh lein.</string>
     <string name="merge_other_shop">Copy ka naam %1$s hai — dekh lein ke ye isi dukaan ka khata hai.</string>
     <string name="merge_done">Copy se %1$s qataarein shamil huin (%2$s ke number badle).</string>
@@ -4203,6 +4207,7 @@
     <string name="restore_photos_missing">In ki tasveerein bahal nahi ho sakin: %1$s</string>
     <string name="conflict_stands_twice">Ye adaigi do baar likhi hui hai: dono devices par darj hui thi. Dekh kar ek ko delete karein.</string>
     <string name="conflict_one_payment_kept">Ye cheque do devices par clear hua. Ek adaigi rakhi gayi hai, doosri Recycle Bin mein hai.</string>
+    <string name="conflict_cheque_bounced">Ye cheque ek device par clear aur doosri par bounce hua. Ise bounce mana gaya hai, aur is ki adaigi Recycle Bin mein hai.</string>
     <string name="conflict_entry">Indiraaj</string>
     <string name="conflict_clear_ask">Ye farq hata dein? Aap ise dobara nahi dekh sakenge.</string>
     <string name="audit_cheque_added">Cheque darj kiya gaya</string>

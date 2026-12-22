@@ -70,6 +70,8 @@ object BackupCodec {
      * cannot hold would look like a successful restore and lose data.
      * Reading OLD files is unaffected — every array is read optionally, so a
      * version-4 or -5 file still restores cleanly.
+     *
+     * The check sum at the end of the file (22 Dec 2026, [BackupSum]) is no bump: an older release passes over it.
      */
     const val FORMAT_VERSION = 21
 
@@ -132,6 +134,25 @@ object BackupCodec {
         notebook: String?,
         aliases: String?
     ) {
+        // Every way a backup is written comes through here, so every file carries the sum (BC-2307).
+        val summed = BackupSum.Summing(out)
+        exportSummed(dao, businessName, profile, summed, secrets, progress, notebook, aliases)
+        summed.end()
+        summed.flush()
+        progress?.invoke(100)
+    }
+
+    /** The whole document but its last lines, which are the sum of it. */
+    private suspend fun exportSummed(
+        dao: KhataDao,
+        businessName: String?,
+        profile: JSONObject,
+        out: java.io.Writer,
+        secrets: Boolean,
+        progress: ((Int) -> Unit)?,
+        notebook: String?,
+        aliases: String?
+    ) {
         val total = if (progress != null) dao.backupStreamedRows().coerceAtLeast(1L) else 1L
         var written = 0L
         var said = -1
@@ -175,9 +196,6 @@ object BackupCodec {
         table("auditLog", dao::auditPageForBackup, { it.id }, ::auditToJson)
         // Format 19 (schema 44): the book's seals, a few a page — each can hold 5,000 fingerprints (7 Nov 2026, M5).
         table("bookSeals", dao::sealsPageForBackup, { it.id }, ::sealToJson, BookSeals.WITH_LEAVES_PAGE)
-        out.write("\n}")
-        out.flush()
-        progress?.invoke(100)
     }
 
 
@@ -199,6 +217,7 @@ object BackupCodec {
         val root = JSONObject()
         root.put("format", "RoshanKhata")
         root.put("version", FORMAT_VERSION)
+        root.put(BackupSum.FLAG, true)
         root.put("exportedAt", System.currentTimeMillis())
         // Whose book this is. Additive — an older app ignores unknown keys,
         // and a backup without it (every backup made before multi-business)
@@ -383,9 +402,10 @@ object BackupCodec {
         /**
          * LOCKED: a backup locked with a password ([BackupSeal]) and none given that opens it but this device's own —
          * the screen asks for one. WRONG_PASSWORD: the passwords given do not open it. Neither says anything of the
-         * book inside, and nothing is read past the lock's check (17 Nov 2026).
+         * book inside, and nothing is read past the lock's check (17 Nov 2026). CHANGED: a whole, readable file that is
+         * not as it was written, by its own check sum ([BackupSum], BC-2307).
          */
-        enum class Why { UNREADABLE, NOT_OURS, TOO_NEW, INCOMPLETE, LOCKED, WRONG_PASSWORD }
+        enum class Why { UNREADABLE, NOT_OURS, TOO_NEW, INCOMPLETE, LOCKED, WRONG_PASSWORD, CHANGED }
     }
 
 
@@ -473,7 +493,9 @@ object BackupCodec {
             var hadEntryItems = false
             val streamed = Streamed()
             val bigTables = HashSet<String>()
-            openJsonStream(java.io.InputStreamReader(input, Charsets.UTF_8)).use { r ->
+            val whole = BackupSum.Checking(input)
+            var sound = false
+            openJsonStream(java.io.InputStreamReader(whole, Charsets.UTF_8)).use { r ->
                 r.beginObject()
                 while (r.hasNext()) {
                     // A table added here is added to [readPlainPages] too (BackupPagesTest holds the two alike).
@@ -492,8 +514,11 @@ object BackupCodec {
                     }
                 }
                 r.endObject()
+                sound = whole.sound(rest.opt(BackupSum.FLAG), rest.opt(BackupSum.KEY))
             }
-            parseRoot(rest, parties, entries, if (hadEntryItems) entryItems else null, streamed, bigTables)
+            // A plainer reason first (not ours, too new, a table missing); a copy that would be taken must be as it was written.
+            val read = parseRoot(rest, parties, entries, if (hadEntryItems) entryItems else null, streamed, bigTables)
+            if (read.first is ImportResult.Ok && !sound) ImportResult.Failed(ImportResult.Why.CHANGED) to null else read
         } catch (e: Exception) {
             ImportResult.Failed(ImportResult.Why.UNREADABLE, detail = e.message) to null
         }
@@ -549,7 +574,9 @@ object BackupCodec {
             val rest = JSONObject()
             val counts = LinkedHashMap<String, Int>()
             var hadEntryItems = false
-            openJsonStream(java.io.InputStreamReader(input, Charsets.UTF_8)).use { r ->
+            val whole = BackupSum.Checking(input)
+            var sound = false
+            openJsonStream(java.io.InputStreamReader(whole, Charsets.UTF_8)).use { r ->
                 r.beginObject()
                 while (r.hasNext()) {
                     // The same tables [parsePlain] reads row by row, and nothing else.
@@ -567,11 +594,13 @@ object BackupCodec {
                     }
                 }
                 r.endObject()
+                sound = whole.sound(rest.opt(BackupSum.FLAG), rest.opt(BackupSum.KEY))
             }
             // [parseRoot]'s first two checks, on the small part.
             when {
                 rest.optString("format") != "RoshanKhata" -> ImportResult.Failed(ImportResult.Why.NOT_OURS) to null
                 rest.optInt("version", -1) > FORMAT_VERSION -> ImportResult.Failed(ImportResult.Why.TOO_NEW) to null
+                !sound -> ImportResult.Failed(ImportResult.Why.CHANGED) to null
                 else -> ImportResult.Ok(
                     parties = counts["parties"] ?: 0, entries = counts["entries"] ?: 0, cheques = 0, cash = counts["cashbook"] ?: 0
                 ) to PagedRead(rest, counts, hadEntryItems)

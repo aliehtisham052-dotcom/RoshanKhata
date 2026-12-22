@@ -124,7 +124,8 @@ class Schema36Test {
         val out = java.io.StringWriter()
         BackupCodec.exportTo(dao, "T", org.json.JSONObject(), out)
         val old = out.toString().replace(Regex("\"uid\":\"[0-9a-f]{32}\""), "\"uid\":null").replace("\"version\": ${BackupCodec.FORMAT_VERSION}", "\"version\": 11")
-        val (_, parsed) = BackupCodec.parseText(old)
+        // No check sum in it either (BC-2307).
+        val (_, parsed) = BackupCodec.parseText(org.json.JSONObject(old).apply { remove(BackupSum.FLAG); remove(BackupSum.KEY) }.toString())
         assertTrue(hex32.matches(parsed!!.entries.single().uid.orEmpty()))
     }
 
