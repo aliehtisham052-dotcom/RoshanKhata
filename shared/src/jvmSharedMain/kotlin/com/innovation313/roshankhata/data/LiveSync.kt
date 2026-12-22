@@ -193,7 +193,7 @@ object LiveSync {
         // The phone's target (LiveRound's live_*), the relay's cursors, each device's pairing and the let-go line.
         exec(
             "DELETE FROM sync_meta WHERE k LIKE 'live\\_%' ESCAPE '\\' OR k LIKE 'cloud\\_%' ESCAPE '\\' " +
-                "OR k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%'"
+                "OR k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%'"
         )
         setMeta("on", "0")
         setMeta("off_why", why)
@@ -269,7 +269,7 @@ object LiveSync {
             val copied = meta("install") != null && meta("install") != install
             if (meta("install") != install) {
                 for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held", "sync_mute", "sync_writer")) exec("DELETE FROM $t")
-                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%'")
+                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%'")
                 setMeta("install", install)
                 setMeta("device", newHex(8))
                 setMeta("mark", null)
@@ -278,8 +278,8 @@ object LiveSync {
             val sameBook = adopt != null && adopt.first == meta("book")
             if (adopt != null && !sameBook) {
                 // Another book from now on: what was said about the old one no longer applies.
-                for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held")) exec("DELETE FROM $t")
-                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%'")
+                for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held", "sync_writer")) exec("DELETE FROM $t")
+                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%'")
                 setMeta("next_mark", null)
             }
             // A pairing made after live sync was turned off is a new conversation: a new book id, so the relay's box
@@ -656,7 +656,12 @@ object LiveSync {
         val changes: List<Change>,
         val more: Boolean,
         val schema: Int = KHATA_DB_VERSION,
-        val protocol: Int = PROTOCOL
+        val protocol: Int = PROTOCOL,
+        /**
+         * Payments or bills this device found twice (G-12), as (table, one uid, the other). The device whose version won
+         * the clash gets its own pointer back and would never know. An older app does not read it.
+         */
+        val twice: List<Triple<String, String, String>> = emptyList()
     ) {
         fun toJson(): JSONObject = JSONObject().apply {
             put("p", protocol); put("schema", schema); put("book", book); put("dev", device)
@@ -670,6 +675,7 @@ object LiveSync {
                     })
                 }
             })
+            if (twice.isNotEmpty()) put("twice", JSONArray().apply { twice.forEach { (t, a, b) -> put(JSONArray(listOf(t, a, b))) } })
         }
 
         companion object {
@@ -693,7 +699,10 @@ object LiveSync {
                 }
                 return Parcel(
                     book = o.getString("book"), device = o.getString("dev"), from = o.getLong("from"), to = o.getLong("to"),
-                    changes = changes, more = o.optBoolean("more", false), schema = schema, protocol = protocol
+                    changes = changes, more = o.optBoolean("more", false), schema = schema, protocol = protocol,
+                    twice = o.optJSONArray("twice")?.let { a ->
+                        (0 until a.length()).mapNotNull { i -> a.optJSONArray(i)?.takeIf { it.length() == 3 }?.let { Triple(it.getString(0), it.getString(1), it.getString(2)) } }
+                    }.orEmpty()
                 )
             }
         }
@@ -805,7 +814,7 @@ object LiveSync {
             }
         }
         val to = lines.last()[0] as Long
-        Parcel(id.first, id.second, after, to, changes, lines.size == page)
+        Parcel(id.first, id.second, after, to, changes, lines.size == page, twice = twiceAfter(after))
     }
 
     /**
@@ -955,7 +964,9 @@ object LiveSync {
         resolvePending()
         written += retryHeld(mine, now, cache)
         conflicts += counterChecks(p, now, cache)
-        conflicts += tellTwoFromOne(doubles, p.device, now, cache)
+        // Only a pair of the two tables that can stand twice is read out of a parcel: the name goes into the query.
+        val said = p.twice.filter { (t, _, _) -> MAKES_ONE.values.any { it.second == t } }.map { (t, a, b) -> Triple(t, localUid(t, a), b) }
+        conflicts += tellTwoFromOne((doubles + said).distinct(), p.device, now, cache)
         // A supplier bill deleted for good there takes its goods lines here, and what was sold from them pointed into
         // nothing: every later backup of this book then refused to restore (22 Dec 2026, H6-01). A pointer whose row is
         // only late is NULL already and waits in sync_pending, so nothing that is coming is cut. Muted, as the parcel is:
@@ -1107,10 +1118,24 @@ object LiveSync {
         var told = 0
         for ((table, a, b) in pairs) {
             val live = rows("SELECT COUNT(*) FROM `$table` WHERE uid IN (?, ?) AND isDeleted = 0", listOf(a, localUid(table, b)), "I").first()[0] as Long
-            if (live == 2L && noteCounter(table, maxOf(a, localUid(table, b)), PROBLEM_TWICE, from, now, cache)) told++
+            if (live == 2L && noteCounter(table, maxOf(a, localUid(table, b)), PROBLEM_TWICE, from, now, cache)) {
+                told++
+                // Said on to whoever has not read this device's log up to here ([twiceAfter]).
+                setMeta(TWICE + listOf(table, a, localUid(table, b)).joinToString(":"), logCounter().toString())
+            }
         }
         return told
     }
+
+    /** sync_meta: a pair of [tellTwoFromOne], with this device's log line at that moment. */
+    private const val TWICE = "twice:"
+
+    /** The pairs a device that has read this log up to [after] was not told of yet. */
+    private suspend fun SyncTx.twiceAfter(after: Long): List<Triple<String, String, String>> =
+        rows("SELECT k, v FROM sync_meta WHERE k LIKE 'twice:%'", types = "TT").mapNotNull { r ->
+            val parts = (r[0] as String).split(':')
+            if (parts.size != 4 || ((r[1] as String?)?.toLongOrNull() ?: 0L) <= after) null else Triple(parts[1], parts[2], parts[3])
+        }
 
     // ------------------------------------------------------------ deleted for good there, newer work here (B-03)
 

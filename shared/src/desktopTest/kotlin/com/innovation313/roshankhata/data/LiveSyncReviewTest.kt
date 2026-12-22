@@ -439,4 +439,56 @@ class LiveSyncReviewTest {
         val synced = SyncSchema.tables.map { it.name }.toSet()
         assertTrue((LiveSync.MONEY_TABLES - synced).toString(), synced.containsAll(LiveSync.MONEY_TABLES))
     }
+
+    @Test
+    fun `a purged customer with unseen entries is kept and told`() = runBlocking {
+        val kamran = phone.khataDao().insertParty(Party(name = "Kamran"))
+        phone.khataDao().insertEntryNumbered(LedgerEntry(partyId = kamran, amount = 700.0, isGiven = true, entryNumber = ""))
+        round(); round()
+        // The computer writes a payment the phone has not seen; the phone deletes the customer for good meanwhile.
+        val here = pc.khataDao().allPartiesForBackup().single()
+        pc.khataDao().insertEntryNumbered(LedgerEntry(partyId = here.id, amount = 5_000.0, isGiven = false, entryNumber = ""))
+        phone.khataDao().softDeleteParties(listOf(kamran))
+        assertTrue(phone.khataDao().purgeFromBin(BinTable.PARTIES, kamran))
+        round(); round(); round()
+        for (db in listOf(phone, pc)) {
+            assertEquals("in the bin, not gone", 1, db.khataDao().allPartiesForBackup().count { it.isDeleted })
+            assertEquals(setOf(700.0, 5_000.0), db.khataDao().allEntriesForBackup().map { it.amount }.toSet())
+        }
+        assertEquals("told where the newer entry was", 1, LiveSync.moneyConflicts(pcSql))
+        assertEquals(LiveSync.fingerprint(phoneSql), LiveSync.fingerprint(pcSql))
+    }
+
+    @Test
+    fun `a purged customer nobody added to goes on both`() = runBlocking {
+        val kamran = phone.khataDao().insertParty(Party(name = "Kamran"))
+        phone.khataDao().insertEntryNumbered(LedgerEntry(partyId = kamran, amount = 700.0, isGiven = true, entryNumber = ""))
+        round(); round()
+        phone.khataDao().softDeleteParties(listOf(kamran))
+        assertTrue(phone.khataDao().purgeFromBin(BinTable.PARTIES, kamran))
+        round(); round()
+        for (db in listOf(phone, pc)) {
+            assertTrue(db.khataDao().allPartiesForBackup().isEmpty())
+            assertTrue(db.khataDao().allEntriesForBackup().isEmpty())
+        }
+        assertEquals(0, LiveSync.moneyConflicts(pcSql))
+    }
+
+    @Test
+    fun `a change made after reading the other's is no conflict though the ack is held low for a joiner`() = runBlocking {
+        phone.khataDao().insertParty(Party(name = "Kamran"))
+        round(); round()
+        val here = phone.khataDao().allPartiesForBackup().single()
+        phone.khataDao().updateParty(here.copy(village = "Chak 1"))
+        val toPc = LiveSync.export(phoneSql, peerOf(phoneSql, pcId.device).sent)
+        assertTrue(LiveSync.applyFrom(pcSql, toPc, theirAck = peerOf(phoneSql, pcId.device).recv) is LiveSync.Applied.Done)
+        val there = pc.khataDao().allPartiesForBackup().single()
+        pc.khataDao().updateParty(there.copy(village = "Chak 2"))
+        // The computer read the phone's change, but its ack stays low while a third device is being added (H7-02).
+        val read = peerOf(pcSql, phoneId.device).recv
+        val toPhone = LiveSync.export(pcSql, peerOf(phoneSql, pcId.device).recv)
+        assertTrue(LiveSync.applyFrom(phoneSql, toPhone, theirAck = 0, theirRead = read) is LiveSync.Applied.Done)
+        assertEquals("Chak 2", phone.khataDao().allPartiesForBackup().single().village)
+        assertTrue(LiveSync.conflicts(phoneSql).isEmpty())
+    }
 }
