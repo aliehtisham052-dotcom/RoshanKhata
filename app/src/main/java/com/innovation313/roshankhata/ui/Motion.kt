@@ -3,7 +3,6 @@ package com.innovation313.roshankhata.ui
 import android.animation.ValueAnimator
 import android.content.Context
 import android.provider.Settings
-import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.widget.TextView
 
@@ -59,43 +58,6 @@ object Motion {
     fun enabled(context: Context): Boolean = runCatching {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
     }.getOrDefault(true)
-
-    /**
-     * The change to a figure, shown BESIDE it (5 Oct): "+Rs 5,000" rises
-     * over the number, holds a second and is gone. The figure itself is set
-     * straight to its new value by the caller — the owner asked that a figure
-     * never count its way there (the old countUp showed amounts that were
-     * never true for half a second). Drawn in the window's overlay, so it
-     * moves nothing and catches no touch.
-     */
-    fun delta(anchor: TextView, label: String) {
-        if (!enabled(anchor.context) || !anchor.isLaidOut) return
-        val root = anchor.rootView as? android.view.ViewGroup ?: return
-        val chip = android.view.LayoutInflater.from(anchor.context)
-            .inflate(com.innovation313.roshankhata.R.layout.view_delta_chip, root, false) as TextView
-        chip.text = label
-        val unspecified = android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED)
-        chip.measure(unspecified, unspecified)
-        val a = IntArray(2).also { anchor.getLocationInWindow(it) }
-        val o = IntArray(2).also { root.getLocationInWindow(it) }
-        val layout = anchor.layout
-        val textMid = if (layout != null && layout.lineCount > 0)
-            anchor.paddingLeft + (layout.getLineLeft(0) + layout.getLineRight(0)) / 2f else anchor.width / 2f
-        val left = (a[0] - o[0] + textMid - chip.measuredWidth / 2f).toInt()
-            .coerceIn(0, (root.width - chip.measuredWidth).coerceAtLeast(0))
-        val top = (a[1] - o[1] - chip.measuredHeight - 2 * anchor.resources.displayMetrics.density).toInt()
-        chip.layout(left, top, left + chip.measuredWidth, top + chip.measuredHeight)
-        val rise = 10 * anchor.resources.displayMetrics.density
-        root.overlay.add(chip)
-        chip.alpha = 0f
-        chip.translationY = rise
-        chip.animate().alpha(1f).translationY(0f).setDuration(240)
-            .setInterpolator(DecelerateInterpolator())
-            .withEndAction {
-                chip.animate().alpha(0f).translationY(-rise).setStartDelay(1000).setDuration(320)
-                    .withEndAction { root.overlay.remove(chip) }.start()
-            }.start()
-    }
 
     // ---------- Listening, and sending (5 Oct) ----------
 

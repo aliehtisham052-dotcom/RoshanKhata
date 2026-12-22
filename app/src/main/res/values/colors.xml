@@ -27,7 +27,6 @@
       actually reads. Money is not the place to be subtle.
     -->
     <color name="gold_accent">#836412</color>
-    <color name="gold_bright">#8A6A15</color>
 
     <!-- The page beneath the cards -->
     <color name="page_bg">#F7F6F2</color>
@@ -108,7 +107,6 @@
     <!-- The red of a count badge, an alert tag and the backup dot, white words on it 4.99:1 (RK-106). Not red_gave, which means money given. Same by day and night. -->
     <color name="alert_red">#CF3534</color>
     <color name="gold_on_dark">#FFDA6B</color>  <!-- bright gold for text/borders ON the dark green header -->
-    <color name="brand_gold_soft">#A9C4B0</color>
     <!-- 8% white over the green header: lifts a tile off the header while
          gold_on_dark still measures 4.68:1 on it (10% would drop to 4.46) -->
     <color name="header_tile_fill">#14FFFFFF</color>
@@ -251,22 +249,9 @@
     <color name="editor_card_stroke">#E4E1D7</color>
     <!-- An unreached step on the editor's progress bar: white at 22% on the green header. -->
     <color name="step_bar_idle">#38FFFFFF</color>
-    <!-- A step still to come in the setup dots (StepDots, RK-106): a pale green by day, a dim green at night so the current step stays the brightest. -->
+    <!-- A step still to come in the setup dots (StepDots, RK-106): a pale green by day, a dim green at night so the waiting dots are never brighter than the current one. -->
     <color name="step_dot_idle">#C9D8CE</color>
 
-    <!--
-      Home header (redesign, 23 Sep). A diagonal of the brand green, a little
-      lighter at the top-left where the title sits and deeper at the bottom
-      right, finished with a gold rule underneath. Home and the Khata screen
-      (7 Oct) use these; the settings / add-entry headers keep bg_header_gradient.
-    -->
-    <color name="home_header_start">#176A45</color>
-    <color name="home_header_mid">#124F34</color>
-    <color name="home_header_end">#0F3D26</color>
-    <!-- The gold rings in the header's top corner (7 Oct: 38% gold, three rings,
-         a touch stronger than the 28% pair they replace, so the ornament reads
-         on a phone and not only on a monitor). -->
-    <color name="home_header_sweep">#61FFDA6B</color>
     <!--
       The light header (7 Oct, option P2, the owner's pick): Home and
       Notifications wear a pale mint that settles into the page colour, with
