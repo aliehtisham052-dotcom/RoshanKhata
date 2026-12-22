@@ -76,6 +76,12 @@ class GoodsList(initial: List<LineDraft> = emptyList()) {
     }
 
     companion object {
+        /** The list as it stood before App Lock took the form away (EntryKeep): the item pulled into the boxes keeps its place. */
+        fun resumed(lines: List<LineDraft>, pulled: LineDraft?, pulledFrom: Int?): GoodsList = GoodsList(lines).also {
+            it.pulled = pulled
+            it.editingIndex = pulledFrom
+        }
+
         /**
          * A saved entry's lines on the form: every rate the owner's own (agreed at the sale; a chip switch
          * while editing must not move it to today's price), the free mark and the advice kept.

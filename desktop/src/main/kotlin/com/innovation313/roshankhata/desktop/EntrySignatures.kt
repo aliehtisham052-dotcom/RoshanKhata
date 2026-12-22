@@ -25,14 +25,23 @@ object EntrySignatures {
     fun signedAt(home: File, businessId: Long, entryId: Long): Long? =
         file(home, businessId, entryId).takeIf { it.isFile }?.lastModified()?.takeIf { it > 0 }
 
-    /** Written whole or not at all. */
-    fun save(home: File, businessId: Long, entryId: Long, picture: BufferedImage) {
+    /**
+     * Written whole, then put in the old one's place in one move (22 Dec 2026, RK-057: the old proof was deleted first, so
+     * a full disk left neither). False when it could not be saved: the old signature is still there. Never throws, so a
+     * caller asks the answer and says it.
+     */
+    fun save(home: File, businessId: Long, entryId: Long, picture: BufferedImage): Boolean {
         val f = file(home, businessId, entryId)
-        f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, f.name + ".tmp")
-        check(ImageIO.write(picture, "png", tmp)) { "no PNG writer" }
-        if (f.exists()) f.delete()
-        if (!tmp.renameTo(f)) { tmp.copyTo(f, overwrite = true); tmp.delete() }
+        return try {
+            f.parentFile?.mkdirs()
+            check(ImageIO.write(picture, "png", tmp)) { "no PNG writer" }
+            replaceAtomically(tmp, f)
+            true
+        } catch (e: Exception) {
+            tmp.delete()
+            false
+        }
     }
 
     fun delete(home: File, businessId: Long, entryId: Long) { file(home, businessId, entryId).delete() }
