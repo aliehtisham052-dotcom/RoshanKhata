@@ -142,9 +142,9 @@ class OwnerDecisionsSourceTest {
     /** 22 Dec 2026: Hudhud's settings ask a manager's or the owner's PIN by every door, his words "speak slower" included. */
     @Test fun `Hudhud's settings ask who is changing them`() {
         val sheet = phone("ui/HudhudSheet.kt")
-        assertTrue(sheet.substringAfter("private fun openSettings()").substringBefore("HudhudVoiceSheet.show(").contains("AccessUi.hudhudSettings(host)"))
+        assertTrue(sheet.substringAfter("private fun openSettings()").substringBefore("HudhudVoiceSheet.show(").contains("if (!HudhudGate.hudhud()) { show(settingsRefused(), speak = false); return }"))
         assertTrue(sheet.substringAfter("private fun show(a: HudhudBook.Answer").trimStart().substringBefore("return").contains("if (paceRefused(a.voice))"))
-        assertTrue(sheet.contains("mayPersonal || !Access.can(Access.Permission.HUDHUD)"))
+        assertTrue(sheet.contains("mayPersonal || !HudhudGate.hudhud()"))
         val pane = pc("HudhudPane.kt")
         assertEquals("each choice is asked for", 2, Regex("Gates\\.need\\(Access\\.Permission\\.HUDHUD\\) \\{\\s*env\\.setFaithMode\\(").findAll(pane).count())
         assertEquals(2, Regex("env\\.setFaithMode\\(").findAll(pane).count())

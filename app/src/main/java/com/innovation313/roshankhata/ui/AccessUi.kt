@@ -284,8 +284,8 @@ object AccessUi {
     }
 
     /**
-     * Hudhud's settings, from whichever door (More, or the gear in his own sheet): on a counter a cashier is asked for a
-     * manager's or the owner's PIN (the owner's yes 22 Dec 2026).
+     * Hudhud's settings, from More: on a counter a cashier is asked for a manager's or the owner's PIN (the owner's yes
+     * 22 Dec 2026). The gear in his own sheet says so in words.
      */
     fun hudhudSettings(activity: Activity, open: () -> Unit) {
         if (Access.can(Access.Permission.HUDHUD)) { open(); return }

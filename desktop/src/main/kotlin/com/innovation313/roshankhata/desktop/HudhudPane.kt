@@ -589,7 +589,7 @@ fun HudhudPanel(
                 // The Personal questions follow a matter of faith where he chose to see them; elsewhere they are offered once, quietly.
                 personal = result.card.reverent && faith.showsPersonal
                 // It changes one of his settings: not offered to a cashier (22 Dec 2026).
-                if (result.card.reverent && !faith.showsPersonal && Access.can(Access.Permission.HUDHUD) && env.faithOfferDue()) {
+                if (result.card.reverent && !faith.showsPersonal && AnswerGate.hudhud() && env.faithOfferDue()) {
                     env.faithOfferTold()
                     offering = true
                 }
