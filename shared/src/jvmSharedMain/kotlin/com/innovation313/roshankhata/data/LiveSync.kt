@@ -1017,7 +1017,11 @@ object LiveSync {
         val here = rowOut(t, uid, cache) ?: return false
         val row = c.row ?: return false
         if (sameRow(row, here)) return false
-        val hereStays = if (inBin(row) != inBin(here)) inBin(here) else writer > from
+        val hereStays = when {
+            inBin(row) != inBin(here) -> inBin(here)
+            c.table == "cheques" && isCleared(row) != isCleared(here) -> isCleared(here)
+            else -> writer > from
+        }
         keepAside(c.table, uid, now, from, if (hereStays) KEEP_MINE else KEEP_THEIRS, (if (hereStays) row else here).toString())
         return hereStays
     }
@@ -1087,6 +1091,9 @@ object LiveSync {
     /** What the owner reads beside a payment or bill that stands twice ([ConflictWords] says it in his language). */
     internal const val PROBLEM_TWICE = "this payment stands twice"
 
+    /** What the owner reads beside a cheque's second payment, now in the Recycle Bin ([binSecondPayment]). */
+    internal const val PROBLEM_BINNED = "one cheque, two payments: this one is in the bin"
+
     /** A row that makes ONE money row and points at it: the pointer, and the table it names. */
     private val MAKES_ONE: Map<String, Pair<String, String>> = mapOf(
         "cheques" to ("ledgerEntryId" to "transactions"),
@@ -1118,6 +1125,11 @@ object LiveSync {
         var told = 0
         for ((table, a, b) in pairs) {
             val live = rows("SELECT COUNT(*) FROM `$table` WHERE uid IN (?, ?) AND isDeleted = 0", listOf(a, localUid(table, b)), "I").first()[0] as Long
+            if (table == "transactions" && binSecondPayment(a, localUid(table, b), from, now, cache)) {
+                told++
+                setMeta(TWICE + listOf(table, a, localUid(table, b)).joinToString(":"), logCounter().toString())
+                continue
+            }
             if (live == 2L && noteCounter(table, maxOf(a, localUid(table, b)), PROBLEM_TWICE, from, now, cache)) {
                 told++
                 // Said on to whoever has not read this device's log up to here ([twiceAfter]).
@@ -1125,6 +1137,30 @@ object LiveSync {
             }
         }
         return told
+    }
+
+    /**
+     * One cheque cleared on two devices: the payment the cheque points at stays, the other goes to the Recycle Bin (the
+     * owner, 22 Dec 2026), and the owner is told. Every device decides alike: the cheque row itself has been settled by
+     * then, so its pointer names the same payment on each. The moment in the bin is the later of the two payments' own, the
+     * same on every device, and the change is noted, so a device of an older version gets it as an ordinary one. Binned
+     * already by the device that found it first, the payment is only told of here. False, and nothing touched, when the cheque does not point at exactly one of the two (its row waits, or it was reopened).
+     */
+    private suspend fun SyncTx.binSecondPayment(a: String, b: String, from: String, now: Long, cache: MutableMap<String, List<Col>>): Boolean {
+        val pair = rows(
+            "SELECT t.uid, t.timestamp, t.isDeleted, EXISTS (SELECT 1 FROM cheques c WHERE c.ledgerEntryId = t.id AND c.isDeleted = 0 AND c.status = ${ChequeStatus.CLEARED}) " +
+                "FROM transactions t WHERE t.uid IN (?, ?)", listOf(a, b), "TIII"
+        )
+        if (pair.size != 2) return false
+        val kept = pair.singleOrNull { it[3] == 1L && it[2] == 0L } ?: return false
+        val other = pair.single { it !== kept }
+        if (other[3] == 1L) return false
+        val second = other[0] as String
+        if (!noteCounter("transactions", second, PROBLEM_BINNED, from, now, cache)) return false
+        if (other[2] == 1L) return true
+        exec("UPDATE transactions SET isDeleted = 1, deletedAt = ? WHERE uid = ?", listOf(pair.maxOf { it[1] as Long }, second))
+        note("transactions", second, "U")
+        return true
     }
 
     /** sync_meta: a pair of [tellTwoFromOne], with this device's log line at that moment. */
@@ -1398,6 +1434,8 @@ object LiveSync {
         }
     }
 
+    private fun isCleared(o: JSONObject): Boolean = (jsonValue(o, "status") as? Number)?.toInt() == ChequeStatus.CLEARED
+
     private suspend fun SyncTx.applyOne(
         c: Change, from: String, mine: String, sentToThem: Long, now: Long, cache: MutableMap<String, List<Col>>
     ): One {
@@ -1476,14 +1514,18 @@ object LiveSync {
         }
 
         var conflict = false
-        if (localId != null && unseen(n, localUid, sentToThem)) {
+        val clash = if (localId != null && unseen(n, localUid, sentToThem)) rowOut(t, localUid, cache) else null
+        // Both devices wrote the very same thing (a cheque's second payment binned on each): nothing to choose, nothing to tell.
+        if (clash != null && !sameRow(row, clash)) {
             conflict = true
-            val ownRow = rowOut(t, localUid, cache)
+            val ownRow = clash
             val theirsInBin = inBin(row)
             val mineInBin = inBin(ownRow)
             val kept = when {
                 // Put in the bin on one side while changed on the other: the bin wins on both (rule 4).
                 theirsInBin != mineInBin -> if (mineInBin) "mine" else "theirs"
+                // A cheque cleared on one side has its payment in the khata: no edit, bounce or cancel made beside it takes that back.
+                n == "cheques" && isCleared(row) != isCleared(ownRow) -> if (isCleared(ownRow)) "mine" else "theirs"
                 mine > from -> "mine"
                 else -> "theirs"
             }
@@ -1827,7 +1869,7 @@ object LiveSync {
                     val a = text(now, k); val b = text(lost, k)
                     val same = a == b || (a?.toDoubleOrNull() != null && a.toDoubleOrNull() == b?.toDoubleOrNull())
                     // A payment that stands twice, or an account kept back: nothing differs, so what tells the owner WHICH one is shown too.
-                    if (same && !(!a.isNullOrBlank() && k in WHICH && text(lost, "problem").let { it == PROBLEM_TWICE || it == PROBLEM_KEPT })) null else Triple(k, a, b)
+                    if (same && !(!a.isNullOrBlank() && k in WHICH && text(lost, "problem").let { it == PROBLEM_TWICE || it == PROBLEM_KEPT || it == PROBLEM_BINNED })) null else Triple(k, a, b)
                 }
             } else listOf(Triple(if (lostText != null) "value" else "row", text(now, "name") ?: text(now, "value"), lostText?.take(200)))
             ConflictView(r[0] as Long, table, r[3] as Long, fields)

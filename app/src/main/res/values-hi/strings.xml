@@ -4240,6 +4240,7 @@
     <string name="drive_disconnect_ask">Google Drive अलग करें? दोबारा जोड़ने तक ऑटोमैटिक बैकअप बंद रहेगा। जो बैकअप Drive में पहले से हैं वे वहीं रहेंगे।</string>
     <string name="restore_photos_missing">इनकी तस्वीरें रीस्टोर नहीं हो सकीं: %1$s</string>
     <string name="conflict_stands_twice">यह भुगतान दो बार लिखा है: दोनों डिवाइस पर दर्ज हुआ था। देखकर एक मिटाएँ।</string>
+    <string name="conflict_twice_binned">एक ही चेक दोनों डिवाइस पर क्लियर हुआ था। एक भुगतान रखा गया है, यह वाला रीसायकल बिन में है।</string>
     <string name="conflict_entry">एंट्री</string>
     <string name="conflict_clear_ask">यह फ़र्क़ हटाएँ? आप इसे दोबारा नहीं देख सकेंगे।</string>
     <string name="audit_cheque_added">चेक जोड़ा गया</string>

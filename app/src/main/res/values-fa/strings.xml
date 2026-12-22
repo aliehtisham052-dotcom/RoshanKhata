@@ -4220,6 +4220,7 @@
     <string name="drive_disconnect_ask">اتصال Google Drive قطع شود؟ پشتیبان‌گیری خودکار تا اتصال دوباره متوقف می‌شود. پشتیبان‌های موجود در Drive همان‌جا می‌مانند.</string>
     <string name="restore_photos_missing">عکس‌های این‌ها بازگردانی نشد: %1$s</string>
     <string name="conflict_stands_twice">این پرداخت دو بار ثبت است: روی هر دو دستگاه نوشته شده. بررسی کنید و یکی را حذف کنید.</string>
+    <string name="conflict_twice_binned">یک چک روی هر دو دستگاه وصول‌شده ثبت شد. یک پرداخت نگه داشته شد؛ این یکی در سطل بازیافت است.</string>
     <string name="conflict_entry">ثبت</string>
     <string name="conflict_clear_ask">این تفاوت پاک شود؟ دیگر نمی‌توانید آن را ببینید.</string>
     <string name="audit_cheque_added">چک اضافه شد</string>

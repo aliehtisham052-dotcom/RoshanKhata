@@ -4192,6 +4192,7 @@
     <string name="drive_disconnect_ask">گوگل ڈرائیو الگ کریں؟ دوبارہ جوڑنے تک خودکار بیک اپ بند رہے گا۔ جو بیک اپ ڈرائیو میں پہلے سے ہیں وہ وہیں رہیں گے۔</string>
     <string name="restore_photos_missing">ان کی تصویریں بحال نہیں ہو سکیں: %1$s</string>
     <string name="conflict_stands_twice">یہ ادائیگی دو بار لکھی ہوئی ہے: دونوں ڈیوائسز پر درج ہوئی تھی۔ دیکھ کر ایک کو حذف کریں۔</string>
+    <string name="conflict_twice_binned">ایک ہی چیک دونوں ڈیوائسز پر کلیئر ہوا تھا۔ ایک ادائیگی رکھی گئی ہے، یہ والی ری سائیکل بن میں ہے۔</string>
     <string name="conflict_entry">اندراج</string>
     <string name="conflict_clear_ask">یہ فرق ہٹا دیں؟ آپ اسے دوبارہ نہیں دیکھ سکیں گے۔</string>
     <string name="audit_cheque_added">چیک درج کیا گیا</string>

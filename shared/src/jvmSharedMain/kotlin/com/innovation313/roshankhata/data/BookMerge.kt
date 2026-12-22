@@ -345,6 +345,18 @@ object BookMerge {
         val entryMap = HashMap<Long, Long>()
         for (e in there.entries) e.uid?.let { h.entries[it] }?.let { entryMap[e.id] = it }
         val newEntries = ArrayList<Pair<LedgerEntry, Long>>()
+        // One cheque cleared on both copies (H7-04; the owner, 22 Dec 2026: keep one payment, the other to the Recycle Bin):
+        // this book's own payment stays, the copy's comes in binned, where the owner can see it.
+        val paidHere = HashSet<Long>()
+        for (c in there.cheques) {
+            val theirs = c.ledgerEntryId ?: continue
+            if (c.isDeleted || c.status != ChequeStatus.CLEARED) continue
+            val mine = c.uid?.let { h.cheques[it] }?.let { dao.getCheque(it) } ?: continue
+            val own = mine.ledgerEntryId?.let { dao.getEntry(it) } ?: continue
+            if (mine.isDeleted || mine.status != ChequeStatus.CLEARED || own.isDeleted) continue
+            paidHere += theirs
+        }
+        val binnedAt = System.currentTimeMillis()
         for (e in n.entries.sortedBy { it.id }) {
             val partyId = partyMap[e.partyId] ?: continue
             var number = e.entryNumber
@@ -356,7 +368,8 @@ object BookMerge {
             val id = dao.insertEntry(e.copy(
                 id = 0, partyId = partyId, entryNumber = number, note = note, pairedEntryId = null,
                 productId = e.productId?.let { productMap[it] }, billItemId = e.billItemId?.let { billItemMap[it] },
-                saleId = e.saleId?.let { saleMap[it] }
+                saleId = e.saleId?.let { saleMap[it] },
+                isDeleted = e.id in paidHere, deletedAt = if (e.id in paidHere) binnedAt else null
             ))
             entryMap[e.id] = id
             newEntries += e to id

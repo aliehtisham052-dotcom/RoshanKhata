@@ -4182,6 +4182,7 @@
     <string name="drive_disconnect_ask">Putuskan Google Drive? Cadangan otomatis berhenti sampai Anda menghubungkannya lagi. Cadangan yang sudah ada di Drive tetap di sana.</string>
     <string name="restore_photos_missing">Foto tidak dapat dipulihkan untuk: %1$s</string>
     <string name="conflict_stands_twice">Pembayaran ini tercatat dua kali: ditulis di kedua perangkat. Periksa dan hapus salah satunya.</string>
+    <string name="conflict_twice_binned">Satu cek dicairkan di kedua perangkat. Satu pembayaran disimpan; yang ini ada di Tempat Sampah.</string>
     <string name="conflict_entry">Catatan</string>
     <string name="conflict_clear_ask">Hapus perbedaan ini? Anda tidak akan bisa melihatnya lagi.</string>
     <string name="audit_cheque_added">Cek ditambahkan</string>

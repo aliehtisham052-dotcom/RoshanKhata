@@ -4424,6 +4424,7 @@
     <string name="drive_disconnect_ask">فصل Google Drive؟ يتوقف النسخ التلقائي حتى تربطه من جديد. النسخ الموجودة في Drive تبقى هناك.</string>
     <string name="restore_photos_missing">تعذرت استعادة صور: %1$s</string>
     <string name="conflict_stands_twice">هذه الدفعة مسجلة مرتين: كُتبت على الجهازين. راجعها واحذف واحدة.</string>
+    <string name="conflict_twice_binned">سُجّل الشيك نفسه مصروفًا على الجهازين. أُبقيت دفعة واحدة، وهذه في سلة المحذوفات.</string>
     <string name="conflict_entry">قيد</string>
     <string name="conflict_clear_ask">إزالة هذا الاختلاف؟ لن تتمكن من رؤيته مرة أخرى.</string>
     <string name="audit_cheque_added">تمت إضافة شيك</string>

@@ -4405,6 +4405,7 @@
     <string name="drive_disconnect_ask">Disconnect Google Drive? Automatic backup stops until you connect again. Backups already in Drive stay there.</string>
     <string name="restore_photos_missing">Photos could not be restored for: %1$s</string>
     <string name="conflict_stands_twice">This payment stands twice: it was written on both devices. Check it and delete one.</string>
+    <string name="conflict_twice_binned">One cheque was marked cleared on both devices. One payment was kept; this one is in the Recycle Bin.</string>
     <string name="conflict_entry">Entry</string>
     <string name="conflict_clear_ask">Clear this difference? You will not be able to see it again.</string>
     <string name="audit_cheque_added">Cheque added</string>
