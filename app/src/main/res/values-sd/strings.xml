@@ -4380,7 +4380,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">ٻئي ڊوائيس تي هميشه لاءِ ختم ٿي چڪو آهي. هتي ردي جي ٽوڪري ۾ رکيل آهي.</string>
     <string name="erase_sharing_left">هنن دڪانن جون شيئر ڪيل ڪاپيون اڃا واپس نه وٺي سگهيون: %1$s. انٽرنيٽ جانچي ٻيهر ڪوشش ڪريو. جيڪڏهن هاڻي سڀ ختم ڪيو ته وارث يا گراهڪ انهن کي پوءِ به کولي سگهي ٿو، ۽ هي فون ان کي روڪي نه سگهندو.</string>
-    <string name="contacts_read_failed">توهان جا رابطا پڙهي نه سگهيا. ٻيهر ڪوشش ڪريو.</string>
+    <string name="contacts_read_failed">فون جا رابطا پڙهي نه سگهيا. مهرباني ڪري ٻيهر ڪوشش ڪريو.</string>
     <string name="stock_nothing_low">ڪنهن به شيءِ جو اسٽاڪ گهٽ ناهي.</string>
     <string name="picture_rotate">تصوير ڦيرايو</string>
     <string name="zoom_in">وڏو ڪريو</string>

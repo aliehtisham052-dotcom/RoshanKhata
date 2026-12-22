@@ -4584,7 +4584,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">حُذف نهائيًا على الجهاز الآخر. أُبقي هنا في سلة المحذوفات.</string>
     <string name="erase_sharing_left">تعذر سحب النسخ التي شاركتها من هذه المتاجر بعد: %1$s. تحقق من الإنترنت وحاول ثانية. إن مسحت الآن فقد يظل الوارث أو العميل قادرًا على فتحها، ولن يستطيع هذا الهاتف إيقاف ذلك.</string>
-    <string name="contacts_read_failed">تعذرت قراءة جهات الاتصال. حاول ثانية.</string>
+    <string name="contacts_read_failed">تعذرت قراءة جهات اتصال الهاتف. يُرجى المحاولة ثانية.</string>
     <string name="stock_nothing_low">لا يوجد منتج قليل المخزون.</string>
     <string name="picture_rotate">تدوير الصورة</string>
     <string name="zoom_in">تكبير</string>

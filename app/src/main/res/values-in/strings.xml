@@ -4342,7 +4342,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">Sudah dihapus selamanya di perangkat lain. Di sini disimpan di Tempat Sampah.</string>
     <string name="erase_sharing_left">Salinan yang Anda bagikan dari toko-toko ini belum dapat ditarik kembali: %1$s. Periksa internet dan coba lagi. Jika Anda menghapus sekarang, ahli waris atau pelanggan mungkin masih bisa membukanya, dan ponsel ini tidak bisa lagi menghentikannya.</string>
-    <string name="contacts_read_failed">Kontak Anda tidak dapat dibaca. Coba lagi.</string>
+    <string name="contacts_read_failed">Kontak ponsel tidak dapat dibaca. Silakan coba lagi.</string>
     <string name="stock_nothing_low">Tidak ada stok yang menipis.</string>
     <string name="picture_rotate">Putar gambar</string>
     <string name="zoom_in">Perbesar</string>

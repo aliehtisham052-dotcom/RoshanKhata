@@ -4400,7 +4400,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">दूसरे डिवाइस पर हमेशा के लिए मिटाया जा चुका है। यहाँ रीसायकल बिन में रखा गया है।</string>
     <string name="erase_sharing_left">इन दुकानों की साझा की हुई कॉपियाँ अभी वापस नहीं ली जा सकीं: %1$s। इंटरनेट देखकर दोबारा कोशिश करें। अगर अभी सब मिटा दें, तो वारिस या ग्राहक उन्हें फिर भी खोल सकता है, और यह फ़ोन उसे रोक नहीं सकेगा।</string>
-    <string name="contacts_read_failed">आपके संपर्क पढ़े नहीं जा सके। दोबारा कोशिश करें।</string>
+    <string name="contacts_read_failed">फ़ोन के संपर्क पढ़े नहीं जा सके। कृपया दोबारा कोशिश करें।</string>
     <string name="stock_nothing_low">किसी चीज़ का स्टॉक कम नहीं है।</string>
     <string name="picture_rotate">तस्वीर घुमाएँ</string>
     <string name="zoom_in">बड़ा करें</string>

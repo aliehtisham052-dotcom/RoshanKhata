@@ -4352,7 +4352,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">دوسری ڈیوائس پر ہمیشہ کے لیے حذف ہو چکا ہے۔ یہاں ری سائیکل بن میں رکھا گیا ہے۔</string>
     <string name="erase_sharing_left">ان دکانوں کی شیئر کی ہوئی کاپیاں ابھی واپس نہیں لی جا سکیں: %1$s۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔ اگر ابھی سب مٹا دیں تو وارث یا گاہک انہیں پھر بھی کھول سکتا ہے، اور یہ فون اسے روک نہیں سکے گا۔</string>
-    <string name="contacts_read_failed">آپ کے رابطے پڑھے نہیں جا سکے۔ دوبارہ کوشش کریں۔</string>
+    <string name="contacts_read_failed">فون کے رابطے پڑھے نہیں جا سکے۔ براہِ کرم دوبارہ کوشش کریں۔</string>
     <string name="stock_nothing_low">کسی چیز کا اسٹاک کم نہیں۔</string>
     <string name="picture_rotate">تصویر گھمائیں</string>
     <string name="zoom_in">بڑا کریں</string>

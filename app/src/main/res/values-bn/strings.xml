@@ -4400,7 +4400,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">অন্য ডিভাইসে চিরতরে মোছা হয়েছে। এখানে রিসাইকেল বিনে রাখা আছে।</string>
     <string name="erase_sharing_left">এই দোকানগুলোর শেয়ার করা কপি এখনো ফিরিয়ে নেওয়া যায়নি: %1$s। ইন্টারনেট দেখে আবার চেষ্টা করুন। এখন সব মুছলে ওয়ারিশ বা গ্রাহক তবুও সেগুলো খুলতে পারেন, আর এই ফোন তা থামাতে পারবে না।</string>
-    <string name="contacts_read_failed">আপনার কন্ট্যাক্ট পড়া যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="contacts_read_failed">ফোনের কন্ট্যাক্ট পড়া যায়নি। দয়া করে আবার চেষ্টা করুন।</string>
     <string name="stock_nothing_low">কোনো পণ্যের স্টক কম নেই।</string>
     <string name="picture_rotate">ছবি ঘোরান</string>
     <string name="zoom_in">বড় করুন</string>

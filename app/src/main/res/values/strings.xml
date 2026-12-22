@@ -4565,7 +4565,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">Deleted for good on the other device. It is kept here, in the Recycle Bin.</string>
     <string name="erase_sharing_left">Copies you shared from these shops could not be taken back yet: %1$s. Check the internet and try again. If you erase now, an heir or a customer may still be able to open them, and this phone will no longer be able to stop it.</string>
-    <string name="contacts_read_failed">Your contacts could not be read. Try again.</string>
+    <string name="contacts_read_failed">The phone\'s contacts could not be read. Please try again.</string>
     <string name="stock_nothing_low">Nothing is low on stock.</string>
     <string name="picture_rotate">Turn the picture</string>
     <string name="zoom_in">Zoom in</string>

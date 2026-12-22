@@ -4352,7 +4352,7 @@
     <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
     <string name="conflict_kept_in_bin">Doosri device par hamesha ke liye delete ho chuka hai. Yahan Recycle Bin mein rakha gaya hai.</string>
     <string name="erase_sharing_left">In dukaanon ki share ki hui copies abhi wapas nahi li ja sakin: %1$s. Internet dekh kar dobara koshish karein. Agar abhi sab mita dein to waris ya gahak unhein phir bhi khol sakta hai, aur ye phone use rok nahi sakega.</string>
-    <string name="contacts_read_failed">Aap ke contacts parhe nahi ja sake. Dobara koshish karein.</string>
+    <string name="contacts_read_failed">Phone ke contacts parhe nahi ja sake. Barah-e-karam dobara koshish karein.</string>
     <string name="stock_nothing_low">Kisi cheez ka stock kam nahi.</string>
     <string name="picture_rotate">Tasveer ghumayein</string>
     <string name="zoom_in">Bara karein</string>
