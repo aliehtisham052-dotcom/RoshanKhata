@@ -20,7 +20,7 @@ class BackupReadBackTest {
     }
 
     @Test fun `a file cut short does not read back`() {
-        val file = File.createTempFile("rk", ".txt")
+        val file = File.createTempFile("rk-cut", ".txt")
         try {
             file.writeText("{\"format\": \"RoshanKhata\", \"entries\": [")
             assertFalse(Backup.readsBack(file))
