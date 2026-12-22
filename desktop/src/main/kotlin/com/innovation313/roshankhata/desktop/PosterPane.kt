@@ -5,17 +5,13 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,11 +19,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.font.FontWeight
@@ -53,8 +47,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.awt.FileDialog
-import java.awt.Frame
 import java.io.File
 import java.util.Locale
 import java.util.Properties
@@ -75,13 +67,33 @@ private class PosterPrefs(private val file: File) {
     }
 }
 
-/** "9:30" or "21:30" to minutes after midnight; null when it is not a time. */
+/** "9:30", "9.30", "21:30" or "8:30 PM" to minutes after midnight; null when it is not a time. */
 internal fun posterMinutes(text: String): Int? {
-    val m = Regex("""^\s*(\d{1,2})(?::(\d{2}))?\s*$""").find(com.innovation313.roshankhata.data.Digits.toLatin(text)) ?: return null
+    val m = Regex("""^\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:([ap])\.?m\.?)?\s*$""", RegexOption.IGNORE_CASE)
+        .find(com.innovation313.roshankhata.data.Digits.toLatin(text)) ?: return null
     val h = m.groupValues[1].toInt()
     val min = m.groupValues[2].ifEmpty { "0" }.toInt()
-    return if (h in 0..23 && min in 0..59) h * 60 + min else null
+    if (min !in 0..59) return null
+    return when (m.groupValues[3].lowercase(Locale.ROOT)) {
+        "a" -> if (h in 1..12) h % 12 * 60 + min else null
+        "p" -> if (h in 1..12) (h % 12 + 12) * 60 + min else null
+        else -> if (h in 0..23) h * 60 + min else null
+    }
 }
+
+/**
+ * The figure typed in a poster's box when it is within [range]; [blank] for an empty box; null when it is not one the
+ * poster can say. It was forced into the range in silence: 95% was printed as 90% (22 Dec 2026, the audit).
+ */
+internal fun posterNumber(text: String, range: IntRange, blank: Int? = null): Int? =
+    if (text.isBlank()) blank else com.innovation313.roshankhata.data.Digits.toLatin(text).trim().toIntOrNull()?.takeIf { it in range }
+
+/** The things a New stock poster names, as typed; only the first [PosterFields.MAX_ITEMS] are printed. */
+internal fun posterItems(text: String): List<String> = text.split(',', '،', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+
+private val OFFER_PERCENT = 1..90
+private val OFFER_DAYS = 0..30
+private val EID_DAYS = 0..10
 
 internal fun posterClock(minutes: Int): String = "%d:%02d".format(Locale.ROOT, minutes / 60, minutes % 60)
 
@@ -94,10 +106,14 @@ internal fun posterDays(text: String?): Set<Int>? =
 private fun TimePair(from: String, onFrom: (String) -> Unit, to: String, onTo: (String) -> Unit, fromHint: String, toHint: String,
                      fromLabel: String = word(W.poster_opens), toLabel: String = word(W.poster_closes)) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.weight(1f)) { PosterField(from, onFrom, fromLabel, fromHint) }
-        Column(Modifier.weight(1f)) { PosterField(to, onTo, toLabel, toHint) }
+        Column(Modifier.weight(1f)) { PosterField(from, onFrom, fromLabel, fromHint, error = timeError(from)) }
+        Column(Modifier.weight(1f)) { PosterField(to, onTo, toLabel, toHint, error = timeError(to)) }
     }
 }
+
+/** Under a time box that holds no time: how to write one. */
+@Composable
+private fun timeError(text: String): String? = if (posterMinutes(text) == null) word(W.poster_time_bad) else null
 
 /**
  * The phone's Poster & Status on the computer: the same eleven designs
@@ -109,7 +125,7 @@ private fun TimePair(from: String, onFrom: (String) -> Unit, to: String, onTo: (
 @Composable
 fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, businessId: Long, words: Words) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     val prefs = remember(businessId) { PosterPrefs(File(home, "poster_b$businessId.properties")) }
     // The poster's own language, the app's when none was chosen (the phone's rule).
     var posterLang by remember(businessId) { mutableStateOf(CardLanguage.of(prefs.get("lang")) ?: CardLanguage.forApp(Locale.getDefault())) }
@@ -167,20 +183,30 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
     val shop = (if (ur) settings.businessNameUrdu()?.takeIf { it.isNotBlank() } else null) ?: settings.businessName().orEmpty()
 
     fun fields() = d.copy(
-        items = items.split(',', '،', '\n').map { it.trim() }.filter { it.isNotEmpty() }.take(PosterFields.MAX_ITEMS),
-        eidDays = eidDays.trim().toIntOrNull()?.coerceIn(0, 10) ?: 0,
+        items = posterItems(items).take(PosterFields.MAX_ITEMS),
+        eidDays = posterNumber(eidDays, EID_DAYS, blank = 0) ?: 0,
         ramazanHours = ramazanHours, urgentPhone = urgentPhone,
         opens = posterMinutes(opens) ?: d.opens, closes = posterMinutes(closes) ?: d.closes, prayerBreak = prayerBreak,
         reason = reason, reasonText = reasonText.trim(), reopen = reopen, reopenAt = posterMinutes(reopenAt) ?: d.reopenAt,
         breakFrom = posterMinutes(breakFrom) ?: d.breakFrom, breakTo = posterMinutes(breakTo) ?: d.breakTo, holidays = holidays,
         dayFrom = posterMinutes(dayFrom) ?: d.dayFrom, dayTo = posterMinutes(dayTo) ?: d.dayTo, afterTaraweeh = afterTaraweeh,
         nightFrom = posterMinutes(nightFrom) ?: d.nightFrom, nightTo = posterMinutes(nightTo) ?: d.nightTo,
-        offerPercent = offerPercent.trim().toIntOrNull()?.coerceIn(1, 90) ?: d.offerPercent,
-        offerDays = offerDays.trim().toIntOrNull()?.coerceIn(0, 30) ?: 0,
+        offerPercent = posterNumber(offerPercent, OFFER_PERCENT) ?: d.offerPercent,
+        offerDays = posterNumber(offerDays, OFFER_DAYS, blank = 0) ?: 0,
         showLogo = showLogo, showPhone = showPhone, showAddress = showAddress, showEmail = showEmail,
         showMark = showMark, onWhatsapp = onWhatsapp,
         whatsappNumber = PosterContact.kept(waNumber)
     )
+
+    /** Every box this poster shows holds what it can print; until then it is not saved (the preview shows the usual words in its place). */
+    fun printable(): Boolean = when (occasion) {
+        PosterOccasion.EID_FITR -> posterNumber(eidDays, EID_DAYS, blank = 0) != null
+        PosterOccasion.RAMAZAN -> !ramazanHours || (listOf(dayFrom, dayTo, nightTo) + if (afterTaraweeh) emptyList<String>() else listOf(nightFrom)).all { posterMinutes(it) != null }
+        PosterOccasion.CLOSED -> reopen.isEmpty() || posterMinutes(reopenAt) != null
+        PosterOccasion.HOURS -> (listOf(opens, closes) + if (prayerBreak) listOf(breakFrom, breakTo) else emptyList<String>()).all { posterMinutes(it) != null }
+        PosterOccasion.OFFER -> posterNumber(offerPercent, OFFER_PERCENT) != null && posterNumber(offerDays, OFFER_DAYS, blank = 0) != null
+        else -> true
+    }
 
     fun input(): PosterInput {
         val f = fields()
@@ -264,8 +290,11 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
             }) { Text(word(W.poster_use_original), color = c.brandGreenText) }
 
             when (occasion) {
-                PosterOccasion.NEW_STOCK -> PosterField(items, { items = it }, word(W.poster_items_label), posterWords.text(W.poster_item_hint))
-                PosterOccasion.EID_FITR -> PosterField(eidDays, { eidDays = it.filter(Char::isDigit).take(2) }, word(W.poster_eid_days))
+                PosterOccasion.NEW_STOCK -> PosterField(items, { items = it }, word(W.poster_items_label), posterWords.text(W.poster_item_hint),
+                    // The fifth is not printed: said, not dropped in silence.
+                    error = if (posterItems(items).size > PosterFields.MAX_ITEMS) word(W.too_long_not_printed) else null)
+                PosterOccasion.EID_FITR -> PosterField(eidDays, { eidDays = it.filter(Char::isDigit).take(3) }, word(W.poster_eid_days),
+                    error = if (posterNumber(eidDays, EID_DAYS, blank = 0) == null) word(W.poster_limit_days, EID_DAYS.last) else null)
                 PosterOccasion.RAMAZAN -> {
                     Tick(ramazanHours, word(W.poster_ramazan_toggle)) { ramazanHours = it }
                     if (ramazanHours) {
@@ -273,7 +302,7 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
                         TimePair(dayFrom, { dayFrom = it }, dayTo, { dayTo = it }, "10:00", "17:00")
                         Text(word(W.poster_night_label), color = c.ink, fontWeight = FontWeight.SemiBold)
                         Tick(afterTaraweeh, word(W.poster_after_taraweeh)) { afterTaraweeh = it }
-                        if (afterTaraweeh) PosterField(nightTo, { nightTo = it }, word(W.poster_closes), "1:00")
+                        if (afterTaraweeh) PosterField(nightTo, { nightTo = it }, word(W.poster_closes), "1:00", error = timeError(nightTo))
                         else TimePair(nightFrom, { nightFrom = it }, nightTo, { nightTo = it }, "21:30", "1:00")
                     }
                 }
@@ -294,7 +323,7 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
                             FluentPill(PosterWords.reopenDay(ctx, key) ?: word(W.poster_not_said), reopen == key) { reopen = key }
                         }
                     }
-                    if (reopen.isNotEmpty()) PosterField(reopenAt, { reopenAt = it }, word(W.poster_opens), "9:00")
+                    if (reopen.isNotEmpty()) PosterField(reopenAt, { reopenAt = it }, word(W.poster_opens), "9:00", error = timeError(reopenAt))
                     Tick(urgentPhone, word(W.poster_urgent_phone)) { urgentPhone = it }
                 }
                 PosterOccasion.HOURS -> {
@@ -311,11 +340,18 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
                         }
                     }
                     Tick(prayerBreak, word(W.poster_prayer_break_toggle)) { prayerBreak = it }
-                    if (prayerBreak) TimePair(breakFrom, { breakFrom = it }, breakTo, { breakTo = it }, "13:00", "14:30", word(W.poster_friday_break), word(W.poster_to))
+                    // The break's name over its two times, each box named by what it holds ("to" stood as a label, and its
+                    // Urdu and Hindi words mean "from" on their own).
+                    if (prayerBreak) {
+                        Text(word(W.poster_friday_break), color = c.ink, fontWeight = FontWeight.SemiBold)
+                        TimePair(breakFrom, { breakFrom = it }, breakTo, { breakTo = it }, "13:00", "14:30", word(W.poster_break_starts), word(W.poster_break_ends))
+                    }
                 }
                 PosterOccasion.OFFER -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Column(Modifier.weight(1f)) { PosterField(offerPercent, { offerPercent = it.filter(Char::isDigit).take(2) }, word(W.poster_offer_percent) + " %") }
-                    Column(Modifier.weight(1f)) { PosterField(offerDays, { offerDays = it.filter(Char::isDigit).take(2) }, word(W.poster_offer_days_toggle)) }
+                    Column(Modifier.weight(1f)) { PosterField(offerPercent, { offerPercent = it.filter(Char::isDigit).take(3) }, word(W.poster_offer_percent) + " %",
+                        error = if (posterNumber(offerPercent, OFFER_PERCENT) == null) word(W.poster_limit_percent) else null) }
+                    Column(Modifier.weight(1f)) { PosterField(offerDays, { offerDays = it.filter(Char::isDigit).take(3) }, word(W.poster_offer_days_toggle),
+                        error = if (posterNumber(offerDays, OFFER_DAYS, blank = 0) == null) word(W.poster_limit_days, OFFER_DAYS.last) else null) }
                 }
                 else -> {}
             }
@@ -326,10 +362,9 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
             // A WhatsApp number of its own (13 Nov 2026), kept with the poster's choices and never in the shop profile.
             // The box stays where it is while "On WhatsApp" goes: once a number is typed the two numbers say it.
             PosterField(waNumber, { waNumber = it.filter { ch -> ch.isDigit() || ch in "+-() " }.take(PosterFields.MAX_NUMBER) },
-                word(W.poster_wa_other))
-            if (waNumber.isNotBlank() && PosterContact.kept(waNumber).isEmpty())
-                Text(word(W.poster_wa_number_bad), color = c.owedToMe, fontSize = 12.sp)
-            else Text(word(W.poster_wa_other_help), color = c.textMuted, fontSize = 12.sp)
+                word(W.poster_wa_other), ltr = true,
+                error = if (waNumber.isNotBlank() && PosterContact.kept(waNumber).isEmpty()) word(W.poster_wa_number_bad) else null)
+            if (waNumber.isBlank() || PosterContact.kept(waNumber).isNotEmpty()) Text(word(W.poster_wa_other_help), color = c.textMuted, fontSize = 12.sp)
             if (waNumber.isBlank()) Tick(onWhatsapp, word(W.poster_chip_whatsapp)) { onWhatsapp = it }
             Tick(showAddress, word(W.poster_chip_address)) { showAddress = it }
             Tick(showEmail, word(W.poster_chip_email)) { showEmail = it }
@@ -344,19 +379,15 @@ fun PosterPane(settings: ShopSettings, images: ProfileImages, home: File, busine
             verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val saveTitle = word(W.poster_save_picture)
             val needShop = word(W.poster_shop_needed)
-            FluentButton(saveTitle, kind = ButtonKind.ACCENT, icon = "ic_download", onClick = save@{
+            FluentButton(saveTitle, kind = ButtonKind.ACCENT, icon = "ic_download", enabled = printable(), onClick = save@{
                 if (shop.isBlank()) { told = needShop; return@save }
                 save()
-                val dialog = FileDialog(null as Frame?, saveTitle, FileDialog.SAVE)
-                startIn(dialog, "Pictures")
-                dialog.file = "RoshanKhata_Poster_${occasion.key}.png"
-                dialog.isVisible = true
-                val file = dialog.file?.let { File(dialog.directory, if (it.endsWith(".png", true)) it else "$it.png") } ?: return@save
+                val file = saveAs(saveTitle, "RoshanKhata_Poster_${occasion.key}", "png", "Pictures") ?: return@save
                 val ctx = context()
                 val inp = input()
                 scope.launch {
                     told = withContext(Dispatchers.IO) {
-                        runCatching { ImageIO.write(PosterDraw.image(ctx, inp), "png", file) }
+                        runCatching { writeWhole(file) { part -> check(ImageIO.write(PosterDraw.image(ctx, inp), "png", part)) { "PNG" } } }
                             .map { words.text(W.report_saved_to, file.absolutePath) }.getOrElse { failText(words, it) }
                     }
                 }
@@ -385,20 +416,11 @@ private fun scaled(img: java.awt.image.BufferedImage, w: Int, h: Int): java.awt.
     return out
 }
 
+/** A box of the poster's form; [error]: why what it holds cannot be printed, under it. [ltr]: a phone number, in every language. */
 @Composable
-private fun PosterField(value: String, onChange: (String) -> Unit, label: String, hint: String = "", single: Boolean = true) {
-    Outlined(
-        value, onChange, label = { Text(label) }, placeholder = { if (hint.isNotEmpty()) Text(hint) },
-        singleLine = single, minLines = if (single) 1 else 2, modifier = Modifier.fillMaxWidth()
-    )
-}
+private fun PosterField(value: String, onChange: (String) -> Unit, label: String, hint: String = "", single: Boolean = true, error: String? = null, ltr: Boolean = false) =
+    FluentField(value, onChange, Modifier.fillMaxWidth(), label = label, placeholder = hint.takeIf { it.isNotEmpty() }, singleLine = single, ltr = ltr, error = error)
 
 /** A tick box whose words tick it too (the audit: only the box itself could be clicked). */
 @Composable
-private fun Tick(on: Boolean, label: String, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
-    val c = LocalRoshanColors.current
-    Row(Modifier.clip(Look.ctl).press(Look.ctl, enabled = enabled) { onChange(!on) }, verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(on, onChange, enabled = enabled)
-        Text(label, Modifier.padding(end = 8.dp), color = if (enabled) c.ink else c.textMuted, fontSize = 14.sp)
-    }
-}
+private fun Tick(on: Boolean, label: String, enabled: Boolean = true, onChange: (Boolean) -> Unit) = TickRow(on, label, enabled, onChange)

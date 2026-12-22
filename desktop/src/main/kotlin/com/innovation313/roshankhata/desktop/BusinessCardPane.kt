@@ -1,7 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,22 +12,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.font.FontWeight
@@ -52,8 +45,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.awt.FileDialog
-import java.awt.Frame
 import java.awt.Graphics
 import java.awt.Graphics2D
 import java.awt.image.BufferedImage
@@ -131,7 +122,7 @@ fun BusinessCardPane(
     onShopName: () -> Unit = {}
 ) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     val prefs = remember(businessId) { CardPrefs(File(home, "card_b$businessId.properties")) }
     var lang by remember(businessId) { mutableStateOf(CardLanguage.of(prefs.get("lang", "")) ?: CardLanguage.forApp(Locale.getDefault())) }
     fun k(key: String) = lang.key(key)
@@ -189,7 +180,8 @@ fun BusinessCardPane(
                 if (mayRename && typed != settings.businessNameUrdu()) settings.setBusinessNameUrdu(typed)
                 emptyMap()
             }
-            else -> mapOf(k("name") to typed)
+            // A box left empty never erases the name the card had in this language either.
+            else -> if (typed.isEmpty()) emptyMap() else mapOf(k("name") to typed)
         }
         prefs.set(
             own + mapOf(
@@ -203,7 +195,8 @@ fun BusinessCardPane(
 
     // What was typed is kept when the owner leaves the page (Marhala 4, part 8 — the audit: it was saved only on a
     // language or design click, a picture or a print, so leaving lost it). The newest save, with the newest boxes.
-    val saveOnLeave = androidx.compose.runtime.rememberUpdatedState { if (name.isNotBlank()) save() }
+    // With no name too (22 Dec 2026, the audit: owner, address and email were lost with it); save() keeps the old name then.
+    val saveOnLeave = androidx.compose.runtime.rememberUpdatedState { save() }
     androidx.compose.runtime.DisposableEffect(businessId) { onDispose { runCatching { saveOnLeave.value() } } }
 
     LaunchedEffect(template, lang, name, type, owner, address, tagline, qrMessage, phone, whatsapp, waSame, email, web, showMark, logo) {
@@ -237,22 +230,14 @@ fun BusinessCardPane(
                 }
             }
             Text(word(W.biz_card_sec_shared), color = c.ink, fontWeight = FontWeight.Bold)
-            Field(phone, { phone = it }, word(W.biz_card_l_call), word(W.biz_card_ex_phone))
-            Row(Modifier.clip(Look.ctl).press(Look.ctl) { waSame = !waSame }, verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(waSame, { waSame = it })
-                Text(word(W.biz_card_l_wa_same), Modifier.padding(end = 8.dp), color = c.ink, fontSize = 14.sp)
-            }
-            if (!waSame) Field(whatsapp, { whatsapp = it }, word(W.biz_card_l_whatsapp), word(W.biz_card_ex_phone))
-            Field(email, { email = it }, word(W.biz_card_l_email), word(W.biz_card_ex_email))
-            Field(web, { web = it }, word(W.biz_card_l_web), word(W.biz_card_ex_web))
-            if (com.innovation313.roshankhata.data.Branding.ON_POSTERS_AND_CARDS) Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(showMark, { showMark = it })
-                Text(word(W.biz_card_show_mark), color = c.ink, fontSize = 14.sp)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(showLogo, { showLogo = it }, enabled = images.has(ProfileImages.Kind.LOGO))
-                Text(word(if (images.has(ProfileImages.Kind.LOGO)) W.biz_card_show_logo else W.biz_card_logo_none), color = c.ink, fontSize = 14.sp)
-            }
+            Field(phone, { phone = it }, word(W.biz_card_l_call), word(W.biz_card_ex_phone), ltr = true)
+            TickRow(waSame, word(W.biz_card_l_wa_same)) { waSame = it }
+            if (!waSame) Field(whatsapp, { whatsapp = it }, word(W.biz_card_l_whatsapp), word(W.biz_card_ex_phone), ltr = true)
+            Field(email, { email = it }, word(W.biz_card_l_email), word(W.biz_card_ex_email), ltr = true)
+            Field(web, { web = it }, word(W.biz_card_l_web), word(W.biz_card_ex_web), ltr = true)
+            if (com.innovation313.roshankhata.data.Branding.ON_POSTERS_AND_CARDS) TickRow(showMark, word(W.biz_card_show_mark)) { showMark = it }
+            val hasLogo = images.has(ProfileImages.Kind.LOGO)
+            TickRow(showLogo, word(if (hasLogo) W.biz_card_show_logo else W.biz_card_logo_none), enabled = hasLogo) { showLogo = it }
             Text(word(W.biz_card_note_pc), color = c.textMuted, fontSize = 12.sp)
         }
         Column(Modifier.weight(0.58f).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -268,16 +253,12 @@ fun BusinessCardPane(
                 FluentButton(saveTitle, kind = ButtonKind.ACCENT, icon = "ic_download", onClick = save@{
                     if (name.isBlank()) { told = enterName; return@save }
                     save()
-                    val dialog = FileDialog(null as Frame?, saveTitle, FileDialog.SAVE)
-                    startIn(dialog, "Pictures")
-                    dialog.file = "RoshanKhata_Card.png"
-                    dialog.isVisible = true
-                    val file = dialog.file?.let { File(dialog.directory, if (it.endsWith(".png", true)) it else "$it.png") } ?: return@save
+                    val file = saveAs(saveTitle, "RoshanKhata_Card", "png", "Pictures") ?: return@save
                     val d = data()
                     val t = CardTemplates.byId(template)
                     scope.launch {
                         told = withContext(Dispatchers.IO) {
-                            runCatching { ImageIO.write(CardDraw.image(t, d), "png", file) }
+                            runCatching { writeWhole(file) { part -> check(ImageIO.write(CardDraw.image(t, d), "png", part)) { "PNG" } } }
                                 .map { words.text(W.report_saved_to, file.absolutePath) }.getOrElse { failText(words, it) }
                         }
                     }
@@ -311,10 +292,7 @@ fun BusinessCardPane(
     told?.let { text -> TellDialog(word(W.biz_card), text, { told = null }) }
 }
 
+/** [ltr]: a number or an address of the web, left to right in an RTL window too (it read backwards while it was typed). */
 @Composable
-private fun Field(value: String, onChange: (String) -> Unit, label: String, hint: String) {
-    Outlined(
-        value, onChange, label = { Text(label) }, placeholder = { Text(hint) }, singleLine = true,
-        modifier = Modifier.fillMaxWidth()
-    )
-}
+private fun Field(value: String, onChange: (String) -> Unit, label: String, hint: String, ltr: Boolean = false) =
+    FluentField(value, onChange, Modifier.fillMaxWidth(), label = label, placeholder = hint, ltr = ltr)

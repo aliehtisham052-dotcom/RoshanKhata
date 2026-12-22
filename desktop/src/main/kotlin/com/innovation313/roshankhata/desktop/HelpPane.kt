@@ -39,7 +39,7 @@ fun HelpPane(words: Words, onReport: () -> Unit = {}) {
     // name phone screens, Google Drive or the phone itself.
     val faqs = listOf(
         W.faq_q_percent to W.faq_a_percent,
-        W.faq_q_delete to W.faq_a_delete
+        W.faq_q_delete to W.faq_a_delete_pc
     )
     FluentPage(word(W.help_support), null) {
         // The keyboard shortcuts, named with the app's own words for what they do.
@@ -53,12 +53,20 @@ fun HelpPane(words: Words, onReport: () -> Unit = {}) {
                     Text(what, color = c.ink)
                 }
             }
+            // The counter's own keys (CounterSalePane): there F2 is the search, not "I gave".
+            Text(word(W.pos_title), Modifier.padding(top = 10.dp, bottom = 2.dp), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            COUNTER_KEYS.forEach { (k, what) ->
+                androidx.compose.foundation.layout.Row(Modifier.padding(vertical = 3.dp)) {
+                    Text(Format.ltr(k), Modifier.widthIn(min = 90.dp), color = Look.accent, fontWeight = FontWeight.Bold)
+                    Text(word(what), color = c.ink)
+                }
+            }
         }
         Text(word(W.help_questions), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         faqs.forEachIndexed { i, (q, a) ->
             Column(
                 Modifier.widthIn(max = 760.dp).fillMaxWidth().card()
-                    .press(Look.card) { open = if (open == i) null else i }.padding(14.dp)
+                    .press(Look.card, name = word(if (open == i) W.state_open else W.state_closed)) { open = if (open == i) null else i }.padding(14.dp)
             ) {
                 Text(word(q), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 if (open == i) Text(word(a), Modifier.padding(top = 6.dp), color = c.inkSoft, fontSize = 14.sp)
@@ -84,6 +92,12 @@ fun HelpPane(words: Words, onReport: () -> Unit = {}) {
         Text(word(W.about_version, System.getProperty("jpackage.app-version") ?: "dev"), color = c.textMuted, fontSize = 12.sp)
     }
 }
+
+/** The counter's keys, in the words of the buttons they press (CounterSalePane's own list). */
+private val COUNTER_KEYS = listOf(
+    "F2" to W.pos_search_hint, "F4" to W.pos_col_qty, "F6" to W.pos_discount, "F8" to W.pos_choose_customer,
+    "F9" to W.pos_pay_full_cash, "F12" to W.pos_complete, "Ctrl + H" to W.pos_hold
+)
 
 /** The app's support address (the owner's rule: support mail goes here). */
 private const val SUPPORT_EMAIL = "innovation313.support@gmail.com"

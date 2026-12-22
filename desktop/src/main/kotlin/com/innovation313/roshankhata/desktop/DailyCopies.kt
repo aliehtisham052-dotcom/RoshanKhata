@@ -22,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.BackupCodec
-import com.innovation313.roshankhata.data.BackupPassword
 import com.innovation313.roshankhata.data.BackupSeal
 import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.KhataDao

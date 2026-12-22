@@ -9,12 +9,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.ui.draw.alpha
 import androidx.compose.runtime.Composable
@@ -30,7 +26,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import com.innovation313.roshankhata.data.ShopCalendar
 import com.innovation313.roshankhata.data.ShopCountry
@@ -39,6 +34,8 @@ import com.innovation313.roshankhata.data.ShopSettings
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * A Business Profile being typed and not yet saved, kept while the app is open (Marhala 4, part 8 — the audit:
@@ -48,6 +45,9 @@ import com.innovation313.roshankhata.words.word
 private data class ProfileDraft(val values: Map<String, String>, val currency: String, val country: ShopCountry, val calendar: ShopCalendar.Kind)
 
 private val profileDrafts = java.util.WeakHashMap<ShopSettings, ProfileDraft>()
+
+/** The longest currency sign: more would push every figure out of its column. */
+private const val SIGN_MOST = 5
 
 /**
  * The shop's own details on the computer (KMP Phase 7d; Marhala 4, part 8 — the phone's sections): what is
@@ -63,6 +63,10 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
     // One "version" per save, so the fields re-read what was actually stored (trimmed, blanks to null).
     var version by remember { mutableStateOf(0) }
     var saved by remember { mutableStateOf(false) }
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
+    // The shop's name taken out: every paper would print none, so it is asked first.
+    var askNoName by remember { mutableStateOf(false) }
 
     val hints = mapOf(
         W.business_name to W.business_name_hint, W.business_name_urdu to W.business_name_urdu_hint,
@@ -99,27 +103,33 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
     val unsaved = draft != stored
 
     fun save() {
-        val v = draft.values
-        settings.setBusinessName(v[W.business_name])
-        settings.setBusinessNameUrdu(v[W.business_name_urdu])
-        settings.setBusinessAddress(v[W.business_address])
-        settings.setBusinessPhone(v[W.bp_phone])
-        settings.setBusinessEmail(v[W.bp_email])
-        settings.setBankName(v[W.invoice_bank_name_hint])
-        settings.setBankAccountTitle(v[W.invoice_bank_title_hint])
-        settings.setBankIban(v[W.invoice_bank_iban_hint])
-        settings.setBankJazzCash(v[W.invoice_bank_jazzcash_hint])
-        settings.setStrn(v[W.bp_strn])
-        settings.setTermsAndConditions(v[W.invoice_terms])
-        settings.setCurrency(draft.currency)
-        settings.setCountry(draft.country)
-        settings.setCalendar(draft.calendar)
-        // Money signs and dates on screen and on paper follow at once.
-        settings.refreshDisplay()
-        profileDrafts.remove(settings)
-        version++
-        saved = true
-        onSaved()
+        val now = draft
+        val v = now.values
+        // Fourteen small writes, each forced to the disk: off the window's thread, once per click.
+        saving.run(scope) {
+            withContext(Dispatchers.IO) {
+                settings.setBusinessName(v[W.business_name])
+                settings.setBusinessNameUrdu(v[W.business_name_urdu])
+                settings.setBusinessAddress(v[W.business_address])
+                settings.setBusinessPhone(v[W.bp_phone])
+                settings.setBusinessEmail(v[W.bp_email])
+                settings.setBankName(v[W.invoice_bank_name_hint])
+                settings.setBankAccountTitle(v[W.invoice_bank_title_hint])
+                settings.setBankIban(v[W.invoice_bank_iban_hint])
+                settings.setBankJazzCash(v[W.invoice_bank_jazzcash_hint])
+                settings.setStrn(v[W.bp_strn])
+                settings.setTermsAndConditions(v[W.invoice_terms])
+                settings.setCurrency(now.currency)
+                settings.setCountry(now.country)
+                settings.setCalendar(now.calendar)
+            }
+            // Money signs and dates on screen and on paper follow at once.
+            settings.refreshDisplay()
+            profileDrafts.remove(settings)
+            version++
+            saved = true
+            onSaved()
+        }
     }
     @Composable
     fun field(label: String, modifier: Modifier, lines: Boolean = true, help: String? = null) {
@@ -138,7 +148,9 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
             Text(word(W.bp_unsaved), color = Look.warn, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             FluentButton(word(W.bp_leave_discard), { profileDrafts.remove(settings); draft = stored }, kind = ButtonKind.SUBTLE)
         } else if (saved) Text(word(W.profile_saved), color = Look.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        FluentButton(word(W.save), { save() }, kind = ButtonKind.ACCENT, icon = "ic_check_plain")
+        FluentButton(word(W.save), {
+            if (draft.values[W.business_name].isNullOrBlank() && !stored.values[W.business_name].isNullOrBlank()) askNoName = true else save()
+        }, kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = unsaved && !saving.busy)
     }) {
         // Identity: who the shop is, as every sheet prints it.
         Column(Modifier.fillMaxWidth().card().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -181,7 +193,7 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
                 Text(word(W.bp_country_help), color = c.textMuted, fontSize = 12.sp)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FluentField(draft.currency, { edit(draft.copy(currency = it)) }, Modifier.weight(1f), label = word(W.bp_currency), help = word(W.bp_currency_help))
+                FluentField(draft.currency, { edit(draft.copy(currency = it.take(SIGN_MOST))) }, Modifier.weight(1f), label = word(W.bp_currency), help = word(W.bp_currency_help))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(word(W.bp_calendar), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     PillRow(Modifier.fillMaxWidth()) {
@@ -205,7 +217,7 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
                 field(W.invoice_bank_iban_hint, Modifier.weight(1f))
                 field(W.invoice_bank_jazzcash_hint, Modifier.weight(1f))
             }
-            PictureRow(pictures, ProfileImages.Kind.QR, W.bp_qr, W.bp_qr_help)
+            PictureRow(pictures, ProfileImages.Kind.QR, W.bp_qr, W.bp_qr_help_pc)
         }
         // Invoice & statement: what every sheet carries at its foot.
         Column(Modifier.fillMaxWidth().card().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -222,7 +234,7 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
             var seal by remember(settings) { mutableStateOf(settings.sealChoice()) }
             val shown = seal.printed(hasStamp)
             Text(word(W.seal_choice_title), color = c.ink, fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-            Text(word(W.seal_choice_help), color = c.textMuted, fontSize = 12.sp)
+            Text(word(W.seal_choice_help_pc), color = c.textMuted, fontSize = 12.sp)
             Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
                     com.innovation313.roshankhata.data.SealChoice.APP to W.seal_choice_app,
@@ -240,10 +252,9 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
             PictureRow(pictures, ProfileImages.Kind.SIGNATURE, W.signature, W.no_signature_yet)
             PictureRow(pictures, ProfileImages.Kind.STAMP, W.stamp, W.no_stamp_yet)
         }
-        if (pictures.failed) Text(word(W.crop_save_failed), color = c.owedToMe, fontSize = 13.sp)
-        if (pictures.unreadable) Text(word(W.crop_load_failed), color = c.owedToMe, fontSize = 13.sp)
     }
     PictureDialogs(pictures)
+    if (askNoName) AskDialog(word(W.business_name), word(W.biz_card_enter_name), word(W.save), onConfirm = { askNoName = false; save() }, onDismiss = { askNoName = false })
 }
 
 /**
@@ -253,8 +264,8 @@ fun ShopDetailsPane(settings: ShopSettings, images: ProfileImages, onSaved: () -
  */
 private class PictureState(val images: ProfileImages) {
     var version by mutableStateOf(0)
-    var failed by mutableStateOf(false)
-    var unreadable by mutableStateOf(false)
+    /** The picture that could not be kept, or read, and the word that says so: under its own row, not at the page's foot. */
+    var problem by mutableStateOf<Pair<ProfileImages.Kind, String>?>(null)
     /** A chosen picture waiting for the owner's crop (the phone's ImageCropActivity). */
     var cropping by mutableStateOf<Pair<ProfileImages.Kind, java.awt.image.BufferedImage>?>(null)
     /** A picture the owner asked to delete, and its name, waiting for his yes. */
@@ -271,6 +282,8 @@ private fun PictureRow(state: PictureState, kind: ProfileImages.Kind, title: Str
     val picture = remember(state.version, kind) { state.images.load(kind)?.image?.toComposeImageBitmap() }
     val chooseTitle = word(W.bp_add)
     val name = word(title)
+    val scope = rememberSaveScope()
+    val opening = rememberSaving()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(64.dp).background(Look.subtle, Look.ctl), contentAlignment = Alignment.Center) {
             picture?.let { Image(it, contentDescription = name, modifier = Modifier.size(60.dp)) }
@@ -278,19 +291,20 @@ private fun PictureRow(state: PictureState, kind: ProfileImages.Kind, title: Str
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(name, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text(word(help), color = c.textMuted, fontSize = 12.sp)
+            state.problem?.takeIf { it.first == kind }?.let { StatusText(word(it.second), bad = true) }
         }
-        FluentButton(word(if (picture == null) W.bp_add else W.bp_change), icon = "ic_edit", onClick = {
+        FluentButton(word(if (picture == null) W.bp_add else W.bp_change), icon = "ic_edit", enabled = !opening.busy, onClick = {
             val dialog = java.awt.FileDialog(null as java.awt.Frame?, chooseTitle, java.awt.FileDialog.LOAD)
             startIn(dialog, "Pictures")
             dialog.setFilenameFilter { _, n -> n.lowercase().let { it.endsWith(".png") || it.endsWith(".jpg") || it.endsWith(".jpeg") || it.endsWith(".bmp") || it.endsWith(".gif") } }
             dialog.file = "*.png;*.jpg;*.jpeg"
             dialog.isVisible = true
             val file = dialog.file
-            if (file != null) {
-                val img = runCatching { javax.imageio.ImageIO.read(java.io.File(dialog.directory, file)) }.getOrNull()
-                state.unreadable = img == null
-                state.failed = false
-                if (img != null) state.cropping = kind to img
+            // A phone's photo takes a moment to read: off the window's thread.
+            if (file != null) opening.run(scope) {
+                state.problem = null
+                val img = withContext(Dispatchers.IO) { runCatching { javax.imageio.ImageIO.read(java.io.File(dialog.directory, file)) }.getOrNull() }
+                if (img != null) state.cropping = kind to img else state.problem = kind to W.crop_load_failed
             }
         })
         Spacer(Modifier.width(8.dp))
@@ -309,17 +323,26 @@ private fun PictureDialogs(state: PictureState) {
             state = androidx.compose.ui.window.rememberDialogState(width = fitW(760.dp), height = fitH(720.dp))
         ) {
             // A logo is kept whole to start; a signature, stamp or QR starts at its ink.
+            // A photo taken sideways is turned here; the crop starts again for each turn.
+            Column(Modifier.fillMaxSize()) {
+            FluentButton(word(W.picture_rotate), { state.cropping = kind to quarterTurn(img) }, Modifier.padding(start = 16.dp, top = 10.dp), kind = ButtonKind.STANDARD)
+            androidx.compose.runtime.key(img) {
+            Box(Modifier.weight(1f)) {
             val start = remember(img) { if (kind == ProfileImages.Kind.LOGO) java.awt.Rectangle(0, 0, img.width, img.height) else InkBounds.of(img) }
             CropWindowContent(img, start, onUse = { cut ->
                 state.cropping = null
-                state.failed = runCatching {
+                val kept = runCatching {
                     val tmp = java.io.File.createTempFile("rk-crop", ".png")
                     try {
                         javax.imageio.ImageIO.write(cut, "png", tmp) && state.images.set(kind, tmp)
                     } finally { tmp.delete() }
-                }.getOrDefault(false).not()
+                }.getOrDefault(false)
+                state.problem = if (kept) null else kind to W.crop_save_failed
                 state.version++
             }, onCancel = { state.cropping = null })
+            }
+            }
+            }
         }
     }
     state.deleting?.let { (kind, name) ->
@@ -329,6 +352,18 @@ private fun PictureDialogs(state: PictureState) {
             state.version++
         }, onDismiss = { state.deleting = null }, danger = true)
     }
+}
+
+/** [img] turned a quarter to the right. */
+internal fun quarterTurn(img: java.awt.image.BufferedImage): java.awt.image.BufferedImage {
+    val out = java.awt.image.BufferedImage(img.height, img.width, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+    val g = out.createGraphics()
+    try {
+        g.translate(img.height, 0)
+        g.rotate(Math.PI / 2)
+        g.drawImage(img, 0, 0, null)
+    } finally { g.dispose() }
+    return out
 }
 
 /** A calendar's name, as the phone's Business Profile says it. */
