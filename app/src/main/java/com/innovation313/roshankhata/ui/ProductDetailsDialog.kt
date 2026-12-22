@@ -74,7 +74,10 @@ object ProductDetailsDialog {
          * label queue): the title says where the owner is, the buttons read
          * Skip / Save & next, and Back returns to the previous product.
          */
-        step: Step? = null
+        step: Step? = null,
+        /** What is typed, kept for a rebuilt screen (22 Dec 2026, BC-1861), and that text put back when it was. */
+        keep: FormDraft? = null,
+        typedBefore: FormDraft.Saved? = null
     ) {
         val view = activity.layoutInflater.inflate(R.layout.dialog_edit_product, null)
         com.innovation313.roshankhata.ui.TextFit.relax(view)
@@ -138,7 +141,14 @@ object ProductDetailsDialog {
         // The names the shop also knows it by (schema 45, the audit's T34): the same goods in another script, found by the search,
         // the price check and Hudhud.
         val etOtherNames = field(R.id.etProductOtherNames).apply { setText(product.otherNames ?: "") }
-        val etCostPrice = field(R.id.etCostPrice).apply { setText(product.costPrice?.let { Format.plain(it) } ?: ""); isEnabled = mayPrice }
+        // What the shop paid is not a cashier's to see (22 Dec 2026, BC-1872): the box says whose it is instead of the
+        // figure, and a save leaves the product's cost as it was (fromForm).
+        val maySeeCost = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
+        val etCostPrice = field(R.id.etCostPrice).apply {
+            if (maySeeCost) setText(product.costPrice?.let { Format.plain(it) } ?: "")
+            else { setText(""); setHint(R.string.cost_owner_only) }
+            isEnabled = mayPrice && maySeeCost
+        }
         val etLowStock = field(R.id.etLowStock).apply { setText(product.lowStockLevel?.let { Format.plain(it) } ?: "") }
         // Packs and tax (schema 36). The pack price and the tax are prices: a cashier sees them, the owner sets them.
         val etPackUnit = field(R.id.etPackUnit).apply { setText(product.packUnit ?: "") }
@@ -150,14 +160,21 @@ object ProductDetailsDialog {
         var mains: List<com.innovation313.roshankhata.data.Product> = emptyList()
         val etVariantOf = view.findViewById<android.widget.AutoCompleteTextView>(R.id.etVariantOf)
         val etVariant = field(R.id.etVariant).apply { setText(product.variant ?: "") }
+        // The box as the main products filled it: until then, and while it still says that, the link stays (BC-1871).
+        var mainsLoaded = false
+        var openedMain = ""
         AppScope.launch {
-            val all = dao.productsOnce()
+            // Not read: the box stays as it is and the product keeps its link.
+            val all = runCatching { dao.productsOnce() }.getOrNull() ?: return@launch
             val byId = all.associateBy { it.id }
             val list = all.filter { it.id != product.id && !it.isDeleted && com.innovation313.roshankhata.data.ItemGroups.rootOf(it, byId).id != product.id }
             activity.runOnUiThread {
                 mains = list
                 etVariantOf.setAdapter(android.widget.ArrayAdapter(activity, R.layout.item_dropdown_row, list.map { it.name }))
-                product.parentId?.let { pid -> list.firstOrNull { it.id == pid }?.let { etVariantOf.setText(it.name, false) } }
+                openedMain = product.parentId?.let { pid -> list.firstOrNull { it.id == pid }?.name }.orEmpty()
+                // Never over a name typed, or put back, before the list was in.
+                if (etVariantOf.text.isNullOrBlank()) etVariantOf.setText(openedMain, false)
+                mainsLoaded = true
             }
         }
         view.findViewById<View>(R.id.btnScanBarcode).setOnClickListener {
@@ -187,6 +204,27 @@ object ProductDetailsDialog {
 
         fun typed(e: EditText) = e.text.toString().trim().ifEmpty { null }
 
+        fun mainProduct() = VariantLink.of(mainsLoaded, openedMain, etVariantOf.text.toString(), product.parentId, mains.map { it.id to it.name })
+
+        /**
+         * What the form cannot take, said on its own box and the form left as it is (22 Dec 2026, BC-1862, BC-1873): a
+         * missing name, half of a pack (it was dropped in silence), a main product that is none of the shop's.
+         */
+        fun refused(): Boolean {
+            fun on(box: EditText, words: Int): Boolean {
+                box.error = activity.getString(words)
+                box.requestFocus()
+                return true
+            }
+            if (typed(etName) == null) return on(etName, R.string.enter_name)
+            val packName = typed(etPackUnit) != null
+            val packSize = (Digits.parse(typed(etPackSize)) ?: 0.0) > 0.0
+            if (packName && !packSize) return on(etPackSize, R.string.fill_both_or_clear)
+            if (!packName && (typed(etPackSize) != null || typed(etPackPrice) != null)) return on(etPackUnit, R.string.fill_both_or_clear)
+            if (mainProduct().unmatched) return on(etVariantOf, R.string.products_no_match)
+            return false
+        }
+
         /** The product as the form now reads; one reading for an edit and an add alike. */
         fun fromForm(newName: String) = product.copy(
             name = newName,
@@ -210,16 +248,16 @@ object ProductDetailsDialog {
             barcode = typed(etBarcode),
             note = typed(etNote),
             otherNames = com.innovation313.roshankhata.data.ProductFind.cleanOtherNames(typed(etOtherNames)),
-            costPrice = Digits.parse(typed(etCostPrice)),
+            costPrice = if (maySeeCost) Digits.parse(typed(etCostPrice)) else product.costPrice,
             lowStockLevel = Digits.parse(typed(etLowStock)),
             // A pack needs both its name and how many are in it; half of one is no pack.
             packUnit = typed(etPackUnit)?.takeIf { (Digits.parse(typed(etPackSize)) ?: 0.0) > 0.0 },
             packSize = Digits.parse(typed(etPackSize))?.takeIf { it > 0.0 && typed(etPackUnit) != null },
             packPrice = Digits.parse(typed(etPackPrice))?.takeIf { typed(etPackUnit) != null },
             taxRate = typed(etTaxRate)?.let { com.innovation313.roshankhata.ui.Calc.evalPercent(it) }?.takeIf { it > 0.0 },
-            // The main product by its exact name; a name that is no product here leaves it on its own.
-            parentId = typed(etVariantOf)?.let { n -> mains.firstOrNull { it.name.equals(n, ignoreCase = true) }?.id },
-            variant = typed(etVariant)?.takeIf { typed(etVariantOf) != null }
+            // The main product by its exact name; kept as it was until the list is in, or while the box is untouched.
+            parentId = mainProduct().parentId,
+            variant = typed(etVariant)?.takeIf { mainProduct().parentId != null }
         )
 
         /** The price line who-did-what keeps when a price was set or changed; [id] is the product's row. */
@@ -248,57 +286,55 @@ object ProductDetailsDialog {
             .setPositiveButton(if (lastStep) R.string.save else R.string.label_step_save_next, null)
             .create()
 
-        /** Editing a product the book has: the form closes at once and the write runs on. */
+        /**
+         * Editing a product the book has. The form stays open until the row is written (22 Dec 2026, BC-1862: it closed
+         * first, so a name or barcode another product holds threw away everything typed). In the bill's queue Skip is
+         * the way past a product. Only what the form changed is written, onto the row as it is now ([KhataDao.editProduct]).
+         */
         fun saveEdit() {
-            dialog.dismiss()
-            val newName = etName.text.toString().trim()
-            if (newName.isEmpty()) {
-                Toast.makeText(activity, R.string.enter_name, Toast.LENGTH_SHORT).show()
-                // Treat an empty name as a skip rather than silently saving a nameless product.
-                onDismissed()
-                return
-            }
-            val updated = fromForm(newName)
-
+            if (refused()) return
+            val updated = fromForm(etName.text.toString().trim())
+            val save = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+            save.isEnabled = false
+            keep?.writing = true
             // AppScope for the write itself: leaving the screen right
             // after Save must not cancel it. The clash check runs in the
             // same block so the read and the write cannot be separated by
             // the owner walking away.
             AppScope.launch {
-                // Only a rename can collide; keeping the same name finds
-                // this very product and is no clash at all. nameKey is a
-                // UNIQUE index, so without this check the write would be
-                // refused inside a coroutine with the owner believing it
-                // saved.
-                val clash = dao.productByKey(updated.nameKey)
-                if (clash != null && clash.id != product.id) {
-                    activity.runOnUiThread {
-                        if (!activity.isFinishing) {
-                            Toast.makeText(
-                                activity,
-                                activity.getString(R.string.product_name_taken, clash.name),
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                        onDismissed()
-                    }
-                    return@launch
+                var nameHeldBy: String? = null
+                var codeHeldBy: String? = null
+                val result = runCatching {
+                    // Only a rename can collide; keeping the same name finds
+                    // this very product and is no clash at all. nameKey is a
+                    // UNIQUE index, so without this check the write would be
+                    // refused inside a coroutine with the owner believing it
+                    // saved.
+                    nameHeldBy = dao.productByKey(updated.nameKey)?.takeIf { it.id != product.id }?.name
+                    // A barcode names one product: the same code on two would ring the wrong one up.
+                    codeHeldBy = updated.barcode?.let { dao.productByBarcode(it) }?.takeIf { it.id != product.id }?.name
+                    nameHeldBy == null && codeHeldBy == null && dao.editProduct(product, updated)
                 }
-
-                // A barcode names one product: the same code on two would ring the wrong one up.
-                val codeClash = updated.barcode?.let { dao.productByBarcode(it) }
-                if (codeClash != null && codeClash.id != product.id) {
-                    activity.runOnUiThread {
-                        if (!activity.isFinishing) {
-                            Toast.makeText(activity, activity.getString(R.string.product_barcode_taken, codeClash.name), Toast.LENGTH_LONG).show()
-                        }
-                        onDismissed()
+                val written = result.getOrDefault(false)
+                // The product is in the book whatever happens to its audit line.
+                if (written) runCatching { logPrices(updated, product.id) }
+                activity.runOnUiThread {
+                    keep?.writing = false
+                    if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                    // Left (Skip, Back) while it was being written: the queue has already moved on.
+                    if (!dialog.isShowing) { if (written && step == null) onSaved(); return@runOnUiThread }
+                    save.isEnabled = true
+                    val name = nameHeldBy
+                    val code = codeHeldBy
+                    when {
+                        written -> { dialog.dismiss(); onSaved() }
+                        name != null -> { etName.error = activity.getString(R.string.product_name_taken, name); etName.requestFocus() }
+                        code != null -> { etBarcode.error = activity.getString(R.string.product_barcode_taken, code); etBarcode.requestFocus() }
+                        // A read-only phone refuses with its own notice (ViewerMode); anything else is said here.
+                        result.exceptionOrNull() !is kotlinx.coroutines.CancellationException ->
+                            Toast.makeText(activity, R.string.save_failed_not_saved, Toast.LENGTH_LONG).show()
                     }
-                    return@launch
                 }
-                dao.updateProduct(updated)
-                logPrices(updated, product.id)
-                activity.runOnUiThread { if (!activity.isFinishing) onSaved() }
             }
         }
 
@@ -309,20 +345,17 @@ object ProductDetailsDialog {
          * ([KhataDao.addProduct]); the write runs on AppScope so leaving the screen cannot cut it.
          */
         fun saveNew() {
-            val newName = etName.text.toString().trim()
-            if (newName.isEmpty()) {
-                etName.error = activity.getString(R.string.enter_name)
-                etName.requestFocus()
-                return
-            }
-            val fresh = fromForm(newName)
+            if (refused()) return
+            val fresh = fromForm(etName.text.toString().trim())
             val save = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
             save.isEnabled = false
+            keep?.writing = true
             AppScope.launch {
                 val result = runCatching { dao.addProduct(fresh) }
                 // The product is in the book whatever happens to its audit line.
                 (result.getOrNull() as? ProductAdd.Added)?.let { added -> runCatching { logPrices(fresh, added.id) } }
                 activity.runOnUiThread {
+                    keep?.writing = false
                     if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                     save.isEnabled = true
                     when (val r = result.getOrNull()) {
@@ -344,22 +377,29 @@ object ProductDetailsDialog {
         // silently skipped the product with everything typed lost. Only the
         // buttons (or Back) close it now.
         dialog.setCanceledOnTouchOutside(false)
+        val boxes = FORM_BOXES.mapNotNull { view.findViewById<EditText>(it) }
+        // What was typed before the screen was rebuilt, over the product as it stands. A cashier's cost box is never kept.
+        typedBefore?.let { FormDraft.fill(boxes, it.texts) }
+        if (!maySeeCost) etCostPrice.setText("")
+        keep?.open(0, arg = { product.id }) { boxes }
+        dialog.setOnDismissListener { keep?.closed(activity) }
         dialog.show()
         KeyboardFollow.dialog(dialog)
         // Next follows the form as it reads (10 Nov 2026): cash price, then credit price beside it, then the
         // barcode under them - Android's own search went straight down past the credit price.
-        FormFocus.chain(
-            listOf(
-                R.id.etProductName, R.id.etProductCompany, R.id.etProductUnit, R.id.etSalePrice, R.id.etCreditPrice,
-                R.id.etBarcode, R.id.etProductNote, R.id.etProductOtherNames, R.id.etCostPrice, R.id.etLowStock, R.id.etPackUnit,
-                R.id.etPackSize, R.id.etPackPrice, R.id.etTaxRate, R.id.etVariantOf, R.id.etVariant,
-                R.id.etProductType, R.id.etTechnicalName, R.id.etFormulation, R.id.etRegistrationNumber
-            ).mapNotNull { view.findViewById<android.widget.EditText>(it) }
-        )
+        FormFocus.chain(boxes)
         // Cursor in the first empty box (a blank new product: the name, keyboard up); an edit with all four
         // filled keeps the keyboard down (8 Nov 2026, the owner's focus rule).
         FormFocus.focusFirstEmpty(listOf(etName, etCompany, etUnit, etType), true, dialog.window)
     }
+
+    /** The form's boxes in reading order: the keyboard's Next, and the order a kept form's text is written in. */
+    private val FORM_BOXES = listOf(
+        R.id.etProductName, R.id.etProductCompany, R.id.etProductUnit, R.id.etSalePrice, R.id.etCreditPrice,
+        R.id.etBarcode, R.id.etProductNote, R.id.etProductOtherNames, R.id.etCostPrice, R.id.etLowStock, R.id.etPackUnit,
+        R.id.etPackSize, R.id.etPackPrice, R.id.etTaxRate, R.id.etVariantOf, R.id.etVariant,
+        R.id.etProductType, R.id.etTechnicalName, R.id.etFormulation, R.id.etRegistrationNumber
+    )
 
     /** Where this form sits in a run of several; see [show]. */
     class Step(val position: Int, val total: Int, val onBack: (() -> Unit)?)

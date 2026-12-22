@@ -33,6 +33,15 @@ class ExpiringActivity : BaseActivity() {
 
     private val dao by lazy { KhataDatabase.get(this).khataDao() }
 
+    /** A batch going back to its supplier, as its form reads now: kept when the screen is rebuilt (22 Dec 2026, BC-1861). */
+    private val returnKeep = com.innovation313.roshankhata.ui.FormDraft("batch_return")
+    private var reading: kotlinx.coroutines.Job? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        returnKeep.save(outState)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_expiring)
@@ -45,8 +54,13 @@ class ExpiringActivity : BaseActivity() {
         tvEmpty = findViewById(R.id.tvNoExpiring)
 
         adapter = ExpiringAdapter(onOpen = { batch ->
-            com.innovation313.roshankhata.ui.BatchReturnDialog.chooser(this, lifecycleScope, dao, batch.itemId)
+            com.innovation313.roshankhata.ui.BatchReturnDialog.chooser(this, lifecycleScope, dao, batch.itemId, returnKeep)
         })
+        returnKeep.saved(savedInstanceState)?.let { sv ->
+            window.decorView.post {
+                if (!isFinishing && !isDestroyed) com.innovation313.roshankhata.ui.BatchReturnDialog.show(this, lifecycleScope, dao, sv.arg, returnKeep, sv)
+            }
+        }
         val rv: RecyclerView = findViewById(R.id.rvExpiring)
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
@@ -56,9 +70,16 @@ class ExpiringActivity : BaseActivity() {
         // Each batch with what is left of it by the one rule (Fefo.expiring, Marhala 3, 25 Oct 2026: sold at the
         // counter or on the khata, back, written off, never more than the shelf), read again whenever stock
         // moves — a write-off from this screen included. A batch with nothing left is not listed.
-        lifecycleScope.launch {
+        watch(cutoff)
+    }
+
+    private fun watch(cutoff: Long) {
+        reading?.cancel()
+        reading = lifecycleScope.launch {
             dao.observeBatchMoves().collectLatest {
-                val list = runCatching { Fefo.expiring(dao, cutoff) }.getOrNull() ?: return@collectLatest
+                // A read that failed is said, never a quiet page (22 Dec 2026, BC-1870): here silence reads as "nothing expiring".
+                val list = com.innovation313.roshankhata.ui.ReadFailed.read(this@ExpiringActivity, retry = { watch(cutoff) }) { Fefo.expiring(dao, cutoff) }
+                    ?: return@collectLatest
                 adapter.submit(list)
                 tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
             }

@@ -36,6 +36,7 @@ import com.innovation313.roshankhata.data.BillSummary
 import com.innovation313.roshankhata.data.ExpiryWindow
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.LedgerEntry
+import com.innovation313.roshankhata.data.LineMath
 import com.innovation313.roshankhata.data.Party
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.Product
@@ -48,8 +49,10 @@ import com.innovation313.roshankhata.ui.asSuggestions
 import com.innovation313.roshankhata.ui.withStarters
 import com.innovation313.roshankhata.ui.BillAdapter
 import com.innovation313.roshankhata.ui.BillScanFlow
+import com.innovation313.roshankhata.ui.FormDraft
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.ProductDetailsDialog
+import com.innovation313.roshankhata.ui.SupplierPick
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -84,9 +87,13 @@ class BillsActivity : BaseActivity() {
     // A new bill asked for from a supplier's khata: opened, with that
     // supplier filled in, as soon as the party list is loaded. Once only.
     private var pendingSupplier: String? = null
+    /** That supplier's own row, when the caller gave it: his name alone does not say which of two with one name. */
+    private var pendingSupplierId: Long? = null
 
     companion object {
         const val EXTRA_NEW_BILL_SUPPLIER = "new_bill_supplier"
+        /** The same supplier's id (22 Dec 2026, BC-1860): optional beside the name, and decides between two of one name. */
+        const val EXTRA_NEW_BILL_SUPPLIER_ID = "new_bill_supplier_id"
 
         private const val STATE_SCAN_PHOTO = "scan_photo"
         private const val STATE_SCAN_SUPPLIER = "scan_supplier"
@@ -98,7 +105,41 @@ class BillsActivity : BaseActivity() {
         private const val STATE_SCAN_NOTE = "scan_note"
         private const val STATE_SCAN_KEPT = "scan_kept"
         private const val STATE_PENDING_ITEMS = "pending_items"
+        private const val STATE_SCAN_TOTAL_TEXT = "scan_total_text"
+        private const val STATE_SCAN_SUPPLIER_ID = "scan_supplier_id"
+        /** The kept bill was on the screen (its form, or a question after it), not waiting behind the camera. */
+        private const val STATE_FORM_OPEN = "bill_form_open"
+        private const val STATE_EDIT_ID = "bill_edit_id"
+        private const val STATE_EDIT_TEXTS = "bill_edit_texts"
+        private const val STATE_EDIT_DATE = "bill_edit_date"
+        private const val STATE_EDIT_DUE = "bill_edit_due"
     }
+
+    // ---------- A bill being typed, kept when the screen is rebuilt (22 Dec 2026, BC-1861) ----------
+    //
+    // The phone turned, dark mode came on or Android ended the app: the form was gone, and the next Add bill
+    // cleared its lines too. Only a bill waiting behind the camera was kept. Now the open form is read when the
+    // screen is saved and opened again, as typed, once the party list is there.
+
+    /** The bill on the screen as it reads now; null when no bill is being typed. */
+    private var openBill: (() -> BillDraft)? = null
+
+    /** A kept bill waiting for the party list; its form opens then. */
+    private var reopenBill: BillDraft? = null
+
+    /** The product line being typed for a new bill, and that line put back after a rebuild. */
+    private val itemKeep = FormDraft("bill_item")
+    private var reopenItem: FormDraft.Saved? = null
+
+    /** A product's label form opened after a bill; rebuilt, that one product's form comes back (the rest stay listed as missing). */
+    private val labelKeep = FormDraft("bill_label")
+
+    /** A batch going back to its supplier, as its form reads now. */
+    private val returnKeep = FormDraft("batch_return")
+
+    /** A saved bill being corrected, as its form reads now. */
+    private class EditKept(val billId: Long, val number: String, val total: String, val note: String, val date: Long, val due: Long?)
+    private var openEdit: (() -> EditKept)? = null
 
     /** Items being collected for the bill currently being entered. */
     private val pendingItems = mutableListOf<BillItem>()
@@ -154,7 +195,11 @@ class BillsActivity : BaseActivity() {
             }
             outState.putString(STATE_PENDING_ITEMS, arr.toString())
         }
-        scanDraft?.let { d ->
+        val onScreen = openBill?.invoke() ?: reopenBill
+        (onScreen ?: scanDraft)?.let { d ->
+            outState.putBoolean(STATE_FORM_OPEN, onScreen != null)
+            d.totalText?.let { outState.putString(STATE_SCAN_TOTAL_TEXT, it) }
+            d.supplierId?.let { outState.putLong(STATE_SCAN_SUPPLIER_ID, it) }
             outState.putString(STATE_SCAN_SUPPLIER, d.supplierName)
             outState.putString(STATE_SCAN_NUMBER, d.billNumber)
             d.total?.let { outState.putDouble(STATE_SCAN_TOTAL, it) }
@@ -162,6 +207,15 @@ class BillsActivity : BaseActivity() {
             d.dueDate?.let { outState.putLong(STATE_SCAN_DUE, it) }
             d.paidWith?.let { outState.putString(STATE_SCAN_CASH, it) }
             outState.putString(STATE_SCAN_NOTE, d.note)
+        }
+        itemKeep.save(outState)
+        returnKeep.save(outState)
+        labelKeep.save(outState)
+        openEdit?.invoke()?.let { e ->
+            outState.putLong(STATE_EDIT_ID, e.billId)
+            outState.putStringArrayList(STATE_EDIT_TEXTS, arrayListOf(e.number, e.total, e.note))
+            outState.putLong(STATE_EDIT_DATE, e.date)
+            e.due?.let { outState.putLong(STATE_EDIT_DUE, it) }
         }
     }
 
@@ -187,16 +241,40 @@ class BillsActivity : BaseActivity() {
                 }
             }
         }
+        returnKeep.saved(state)?.let { sv ->
+            window.decorView.post {
+                if (!isFinishing && !isDestroyed) com.innovation313.roshankhata.ui.BatchReturnDialog.show(this, lifecycleScope, dao, sv.arg, returnKeep, sv)
+            }
+        }
+        labelKeep.saved(state)?.let { sv ->
+            lifecycleScope.launch {
+                val product = dao.productById(sv.arg) ?: return@launch
+                if (!isFinishing && !isDestroyed) ProductDetailsDialog.show(this@BillsActivity, product, dao, keep = labelKeep, typedBefore = sv)
+            }
+        }
+        if (state.containsKey(STATE_EDIT_ID)) {
+            val t = state.getStringArrayList(STATE_EDIT_TEXTS).orEmpty()
+            reopenEditBill(EditKept(
+                state.getLong(STATE_EDIT_ID), t.getOrNull(0).orEmpty(), t.getOrNull(1).orEmpty(), t.getOrNull(2).orEmpty(),
+                state.getLong(STATE_EDIT_DATE), if (state.containsKey(STATE_EDIT_DUE)) state.getLong(STATE_EDIT_DUE) else null
+            ))
+        }
         val supplier = state.getString(STATE_SCAN_SUPPLIER) ?: return
-        scanDraft = BillDraft(
+        val kept = BillDraft(
             supplierName = supplier,
             billNumber = state.getString(STATE_SCAN_NUMBER),
             total = if (state.containsKey(STATE_SCAN_TOTAL)) state.getDouble(STATE_SCAN_TOTAL) else null,
             billDate = state.getLong(STATE_SCAN_DATE, System.currentTimeMillis()),
             dueDate = if (state.containsKey(STATE_SCAN_DUE)) state.getLong(STATE_SCAN_DUE) else null,
             paidWith = state.getString(STATE_SCAN_CASH),
-            note = state.getString(STATE_SCAN_NOTE)
+            note = state.getString(STATE_SCAN_NOTE),
+            totalText = state.getString(STATE_SCAN_TOTAL_TEXT),
+            supplierId = if (state.containsKey(STATE_SCAN_SUPPLIER_ID)) state.getLong(STATE_SCAN_SUPPLIER_ID) else null
         )
+        if (state.getBoolean(STATE_FORM_OPEN)) {
+            reopenBill = kept
+            reopenItem = itemKeep.saved(state)
+        } else scanDraft = kept
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -233,6 +311,7 @@ class BillsActivity : BaseActivity() {
 
         if (savedInstanceState == null) {
             pendingSupplier = intent.getStringExtra(EXTRA_NEW_BILL_SUPPLIER)?.takeIf { it.isNotBlank() }
+            pendingSupplierId = intent.getLongExtra(EXTRA_NEW_BILL_SUPPLIER_ID, 0L).takeIf { it > 0L }
         }
         restoreScanState(savedInstanceState)
         observe()
@@ -259,7 +338,13 @@ class BillsActivity : BaseActivity() {
                 parties = it
                 pendingSupplier?.let { name ->
                     pendingSupplier = null
-                    startNewBill(name)
+                    startNewBill(name, prefillId = pendingSupplierId)
+                }
+                // A bill that was being typed when the screen was rebuilt: back as it was, its line form too.
+                reopenBill?.let { draft ->
+                    val line = reopenItem
+                    reopenBill = null; reopenItem = null
+                    if (line != null) collectItems(draft, line) else startNewBill(restore = draft)
                 }
             }
         }
@@ -307,8 +392,31 @@ class BillsActivity : BaseActivity() {
         val paidWith: String?,
         val note: String?,
         /** The total box as typed (BC-1443): a refused figure ("-5000") comes back as typed, never an emptied box. */
-        val totalText: String? = null
+        val totalText: String? = null,
+        /** The supplier's own row when he was picked from the list (BC-1860); null when the name was only typed. */
+        val supplierId: Long? = null
     )
+
+    /** One account in the supplier list: his number under his name, so two of one name can be told apart. */
+    private class SupplierRow(val id: Long, val name: String, val phone: String?) {
+        /** What the box is filtered by and filled with. */
+        override fun toString() = name
+    }
+
+    private fun supplierRows() = object : ArrayAdapter<SupplierRow>(
+        this, R.layout.item_dropdown_row,
+        parties.map { SupplierRow(it.id, it.name, it.phone?.trim()?.takeIf { n -> n.isNotEmpty() }) }
+    ) {
+        override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+            val v = super.getView(position, convertView, parent)
+            val row = getItem(position)
+            if (v is TextView && row != null) {
+                v.maxLines = 2
+                v.text = if (row.phone == null) row.name else row.name + "\n" + Format.ltr(row.phone)
+            }
+            return v
+        }
+    }
 
     /**
      * [restore] reopens the form exactly as the owner left it (with the items
@@ -316,7 +424,8 @@ class BillsActivity : BaseActivity() {
      * he typed is ever thrown away. A first-time supplier no longer stops the
      * form opening either; the name is offered as a new supplier on Save.
      */
-    private fun startNewBill(prefillSupplier: String? = null, restore: BillDraft? = null) {
+    private fun startNewBill(prefillSupplier: String? = null, restore: BillDraft? = null, prefillId: Long? = null) {
+        reopenBill = null
         if (restore == null) {
             pendingItems.clear()
             dropKeptPhoto()           // left over from a bill that was never saved
@@ -340,14 +449,10 @@ class BillsActivity : BaseActivity() {
         // before a save that had to be reopened), so the owner can see them.
         renderPendingItems(tvPending, llItems)
 
-        etSupplier.setAdapter(
-            ArrayAdapter(
-                this,
-                R.layout.item_dropdown_row,
-                parties.map { it.name }
-            )
-        )
+        etSupplier.setAdapter(supplierRows())
         (restore?.supplierName ?: prefillSupplier)?.let { etSupplier.setText(it, false) }
+        // The account itself, not its name (BC-1860): set by a tap in the list, let go once the box says another name.
+        var pickedId: Long? = if (restore != null) restore.supplierId else prefillId
         restore?.billNumber?.let { etNumber.setText(it) }
         restore?.totalText?.takeIf { it.isNotBlank() }?.let { etTotal.setText(it) }
             ?: restore?.total?.let { etTotal.setText(com.innovation313.roshankhata.ui.Calc.trim(it)) }
@@ -387,9 +492,9 @@ class BillsActivity : BaseActivity() {
         }
 
         btnDue.setOnClickListener {
-            pickDate(System.currentTimeMillis()) { picked ->
+            pickOrClear(R.string.bill_due_date, dueDate, R.string.no_due_date) { picked ->
                 dueDate = picked
-                btnDue.text = getString(R.string.due_date_set, Format.dateOnly(picked))
+                btnDue.text = dueLabel(picked)
             }
         }
 
@@ -416,7 +521,20 @@ class BillsActivity : BaseActivity() {
         syncDue()
         cgPaid.setOnCheckedStateChangeListener { _, _ -> refreshEffect(); syncDue() }
         etTotal.setOnFocusChangeListener { _, hasFocus -> if (!hasFocus) refreshEffect() }
-        etSupplier.setOnItemClickListener { _, _, _, _ -> refreshEffect() }
+        // A tap fills the box first (the watcher below lets the old account go), then names the new one.
+        etSupplier.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val held = pickedId ?: return
+                val name = parties.firstOrNull { it.id == held }?.name
+                if (name == null || !SupplierPick.sameName(name, s?.toString().orEmpty())) pickedId = null
+            }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        etSupplier.setOnItemClickListener { list, _, at, _ ->
+            pickedId = (list.getItemAtPosition(at) as? SupplierRow)?.id
+            refreshEffect()
+        }
         if (restore != null) refreshEffect()
 
         // The total on the app's own calculator pad (21 Oct). The pad keeps
@@ -440,7 +558,7 @@ class BillsActivity : BaseActivity() {
             .setNegativeButton(R.string.cancel, null)
             .setNeutralButton(R.string.add_item) { _, _ ->
                 // Items are collected first, then the bill is saved with them.
-                collectItems(
+                collectItems(BillDraft(
                     supplierName = etSupplier.text.toString().trim(),
                     billNumber = etNumber.text.toString().trim().ifEmpty { null },
                     total = com.innovation313.roshankhata.ui.Calc.evalAmount(etTotal.text.toString()),
@@ -448,11 +566,12 @@ class BillsActivity : BaseActivity() {
                     dueDate = dueToSave(),
                     paidWith = paidWith(),
                     note = etNote.text.toString().trim().ifEmpty { null },
-                    totalText = etTotal.text.toString()
-                )
+                    totalText = etTotal.text.toString(),
+                    supplierId = pickedId
+                ))
             }
             .setPositiveButton(R.string.save) { _, _ ->
-                saveBill(
+                saveBill(BillDraft(
                     supplierName = etSupplier.text.toString().trim(),
                     billNumber = etNumber.text.toString().trim().ifEmpty { null },
                     total = com.innovation313.roshankhata.ui.Calc.evalAmount(etTotal.text.toString()),
@@ -460,8 +579,9 @@ class BillsActivity : BaseActivity() {
                     dueDate = dueToSave(),
                     paidWith = paidWith(),
                     note = etNote.text.toString().trim().ifEmpty { null },
-                    totalText = etTotal.text.toString()
-                )
+                    totalText = etTotal.text.toString(),
+                    supplierId = pickedId
+                ))
             }
             .show().also { com.innovation313.roshankhata.ui.CalcPad.dock(it, view, view.findViewById(R.id.billKeypad)); com.innovation313.roshankhata.ui.KeyboardFollow.dialog(it)
                 // Cursor in the first empty box, keyboard up; the total keeps the pad (8 Nov 2026, focus rule).
@@ -490,6 +610,25 @@ class BillsActivity : BaseActivity() {
             }
         )
 
+        // The form as it reads at any moment, for a screen that is rebuilt under it (BC-1861). The day picked is kept
+        // even while a paid-now choice hides it. The listener lets go only of this form's own reading: a refused Save
+        // opens the next form before this one has finished closing.
+        val reading: () -> BillDraft = {
+            BillDraft(
+                supplierName = etSupplier.text.toString().trim(),
+                billNumber = etNumber.text.toString().trim().ifEmpty { null },
+                total = com.innovation313.roshankhata.ui.Calc.evalAmount(etTotal.text.toString()),
+                billDate = billDate,
+                dueDate = dueDate,
+                paidWith = paidWith(),
+                note = etNote.text.toString().trim().ifEmpty { null },
+                totalText = etTotal.text.toString(),
+                supplierId = pickedId
+            )
+        }
+        openBill = reading
+        form.setOnDismissListener { if (openBill === reading) openBill = null }
+
         btnScan.setOnClickListener {
             val draft = BillDraft(
                 supplierName = etSupplier.text.toString().trim(),
@@ -498,8 +637,11 @@ class BillsActivity : BaseActivity() {
                 billDate = billDate,
                 dueDate = dueToSave(),
                 paidWith = paidWith(),
-                note = etNote.text.toString().trim().ifEmpty { null }
+                note = etNote.text.toString().trim().ifEmpty { null },
+                totalText = etTotal.text.toString(),
+                supplierId = pickedId
             )
+            openBill = null
             form.dismiss()
             chooseScanSource(draft)
         }
@@ -535,7 +677,7 @@ class BillsActivity : BaseActivity() {
                     if (rate != null) {
                         append(getString(
                             R.string.bill_item_figures, Format.plain(item.quantity),
-                            Format.money(rate), Format.money(item.quantity * rate)
+                            Format.money(rate), Format.money(LineMath.lineTotal(item.quantity, rate))
                         ))
                     } else {
                         append(Format.plain(item.quantity))
@@ -589,6 +731,8 @@ class BillsActivity : BaseActivity() {
     }
 
     private fun readBillPhoto(photo: android.net.Uri, temp: java.io.File?) {
+        // Turned while the picture is read or its lines are checked: the typed bill comes back (the scan is taken again).
+        openBill = { scanDraft ?: BillDraft("", null, null, System.currentTimeMillis(), null, null, null) }
         lifecycleScope.launch {
             val known = runCatching { dao.productsOnce().map { it.name } }.getOrDefault(emptyList())
             val suppliers = parties.filter { !it.isCustomer }.map { it.name }
@@ -634,6 +778,7 @@ class BillsActivity : BaseActivity() {
                     supplierName = draft.supplierName.ifBlank { bill.supplierName.orEmpty() },
                     billNumber = draft.billNumber ?: bill.billNumber,
                     total = draft.total ?: bill.total ?: kept.sumOf { it.amount }.takeIf { it > 0 },
+                    totalText = draft.totalText?.takeIf { draft.total != null },
                     billDate = bill.billDate ?: draft.billDate
                 )
                 reopenFromScan(merged)
@@ -643,20 +788,11 @@ class BillsActivity : BaseActivity() {
     }
 
     /** Add items one at a time, then save the bill with all of them. */
-    private fun collectItems(
-        supplierName: String,
-        billNumber: String?,
-        total: Double?,
-        billDate: Long,
-        dueDate: Long?,
-        paidWith: String?,
-        note: String?,
-        totalText: String? = null
-    ) {
-        // The bill typed so far: leaving the item form or the "item added" box
-        // goes back to it rather than losing it (4 Nov 2026).
-        val draft = BillDraft(supplierName, billNumber, total, billDate, dueDate, paidWith, note, totalText)
-        showAddItemDialog(onClosed = { startNewBill(restore = draft) }) { item ->
+    private fun collectItems(draft: BillDraft, typed: FormDraft.Saved? = null) {
+        // [draft] is the bill typed so far: leaving the item form or the "item added" box
+        // goes back to it rather than losing it (4 Nov 2026). [typed] is a line kept for a rebuilt screen.
+        openBill = { draft }
+        showAddItemDialog(onClosed = { startNewBill(restore = draft) }, keep = itemKeep, typed = typed) { item ->
             pendingItems.add(item)
 
             MaterialAlertDialogBuilder(this)
@@ -666,10 +802,10 @@ class BillsActivity : BaseActivity() {
                     R.plurals.items_count, pendingItems.size, pendingItems.size
                 ))
                 .setNeutralButton(R.string.add_item) { _, _ ->
-                    collectItems(supplierName, billNumber, total, billDate, dueDate, paidWith, note, totalText)
+                    collectItems(draft)
                 }
                 .setPositiveButton(R.string.save) { _, _ ->
-                    saveBill(supplierName, billNumber, total, billDate, dueDate, paidWith, note, totalText)
+                    saveBill(draft)
                 }
                 .show()
         }
@@ -679,9 +815,12 @@ class BillsActivity : BaseActivity() {
      * The one form for both adding a new item and editing an existing one.
      * [existing] pre-fills every field and its id/note/productId ride through
      * unchanged on [BillItem.copy] — only what this form actually shows can
-     * be changed by using it.
+     * be changed by using it. [keep] holds what is typed for a rebuilt screen and [typed] puts it back.
      */
-    private fun showAddItemDialog(existing: BillItem? = null, onClosed: (() -> Unit)? = null, onDone: (BillItem) -> Unit) {
+    private fun showAddItemDialog(
+        existing: BillItem? = null, onClosed: (() -> Unit)? = null,
+        keep: FormDraft? = null, typed: FormDraft.Saved? = null, onDone: (BillItem) -> Unit
+    ) {
         val view = layoutInflater.inflate(R.layout.dialog_add_bill_item, null)
         com.innovation313.roshankhata.ui.TextFit.relax(view)
         val etProduct: AutoCompleteTextView = view.findViewById(R.id.etProductName)
@@ -723,11 +862,22 @@ class BillsActivity : BaseActivity() {
             etQty.setText(Format.plain(existing.quantity))
             etUnit.setText(UnitWords.label(existing.unit), false)
             etRate.setText(existing.rate?.let { Format.plain(it) } ?: "")
-            expiry?.let { btnExpiry.text = getString(R.string.bill_scan_expiry, Format.dateOnly(it)) }
+        } else {
+            // One is what an empty box was saved as, unseen (BC-1862): now it stands in the box to be read and changed.
+            etQty.setText("1")
+        }
+        fun showExpiry() {
+            btnExpiry.text = expiry?.let { getString(R.string.bill_scan_expiry, Format.dateOnly(it)) } ?: getString(R.string.pick_expiry)
         }
 
         // As filled, to tell an item he changed from one he only opened.
-        val loadedItem = listOf(etProduct, etBatch, etQty, etUnit, etRate).map { it.text.toString() }
+        val itemBoxes = listOf(etProduct, etBatch, etQty, etUnit, etRate)
+        val loadedItem = itemBoxes.map { it.text.toString() }
+        if (typed != null) {
+            FormDraft.fill(itemBoxes, typed.texts)
+            expiry = typed.arg.takeIf { it > 0L }
+        }
+        showExpiry()
 
         btnExpiry.setOnClickListener {
             // Opens on TODAY, not a year ahead.
@@ -740,9 +890,9 @@ class BillsActivity : BaseActivity() {
             // and made the easy stock easy while making the urgent stock hard.
             //
             // Today is also simply where a person's thumb expects to land.
-            pickDate(expiry ?: System.currentTimeMillis()) { picked ->
+            pickOrClear(R.string.pick_expiry, expiry, R.string.inspector_no_expiry) { picked ->
                 expiry = picked
-                btnExpiry.text = getString(R.string.bill_scan_expiry, Format.dateOnly(picked))
+                showExpiry()
             }
         }
 
@@ -751,29 +901,40 @@ class BillsActivity : BaseActivity() {
             .setTitle(if (existing == null) R.string.add_item else R.string.edit_item)
             .setView(view)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.save) { _, _ ->
-                val product = etProduct.text.toString().trim()
-                if (product.isEmpty()) {
-                    Toast.makeText(this, R.string.enter_product, Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                done = true
-
-                val qty = Digits.parse(etQty.text) ?: 1.0
-
-                val base = existing ?: BillItem(billId = 0, productName = product, quantity = qty)
-                onDone(
-                    base.copy(
-                        productName = product,
-                        batchNumber = etBatch.text.toString().trim().ifEmpty { null },
-                        expiryDate = expiry,
-                        quantity = qty,
-                        unit = UnitWords.canonical(etUnit.text.toString()),
-                        rate = Digits.parse(etRate.text)
-                    )
-                )
-            }
+            // Save is wired after show() (22 Dec 2026, BC-1862): a builder's button closes the form whatever its
+            // listener decides, so a missing name threw the batch, the expiry and the rate away with it.
+            .setPositiveButton(R.string.save, null)
             .show().also { itemForm ->
+                com.innovation313.roshankhata.ui.FormGuard.onSave(itemForm) {
+                    val product = etProduct.text.toString().trim()
+                    val qty = Digits.parse(etQty.text)
+                    if (product.isEmpty()) {
+                        etProduct.error = getString(R.string.enter_product)
+                        etProduct.requestFocus()
+                        false
+                    } else if (qty == null || qty <= 0.0) {
+                        etQty.error = getString(R.string.pos_err_quantity)
+                        etQty.requestFocus()
+                        false
+                    } else {
+                        done = true
+                        val base = existing ?: BillItem(billId = 0, productName = product, quantity = qty)
+                        onDone(
+                            base.copy(
+                                productName = product,
+                                batchNumber = etBatch.text.toString().trim().ifEmpty { null },
+                                expiryDate = expiry,
+                                quantity = qty,
+                                unit = UnitWords.canonical(etUnit.text.toString()),
+                                rate = Digits.parse(etRate.text)
+                            )
+                        )
+                        true
+                    }
+                }
+                keep?.open(0, arg = { expiry ?: 0L }) { itemBoxes }
+                com.innovation313.roshankhata.ui.FormFocus.chain(itemBoxes)
+                etRate.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
                 com.innovation313.roshankhata.ui.KeyboardFollow.dialog(itemForm)
                 com.innovation313.roshankhata.ui.FormFocus.focusFirstEmpty(listOf(etProduct, etBatch, etQty, etUnit, etRate), true, itemForm.window)
                 com.innovation313.roshankhata.ui.FormGuard.guard(
@@ -784,23 +945,26 @@ class BillsActivity : BaseActivity() {
                     typed = { listOf(etProduct, etBatch, etQty, etUnit, etRate).map { it.text.toString() } != loadedItem || expiry != existing?.expiryDate }
                 )
                 // Closed without an item (Cancel, Back, Discard): the caller's form comes back.
-                if (onClosed != null) itemForm.setOnDismissListener { if (!done && !isFinishing && !isDestroyed) onClosed() }
+                itemForm.setOnDismissListener {
+                    keep?.closed(this@BillsActivity)
+                    if (!done && !isFinishing && !isDestroyed) onClosed?.invoke()
+                }
             }
     }
 
-    private fun saveBill(
-        supplierName: String,
-        billNumber: String?,
-        total: Double?,
-        billDate: Long,
-        dueDate: Long?,
-        paidWith: String?,
-        note: String?,
-        totalText: String? = null
-    ) {
+    private fun saveBill(draft: BillDraft) {
         // The dialog has already closed by the time this runs, so every stop
-        // below reopens the form as it was rather than losing the bill.
-        val draft = BillDraft(supplierName, billNumber, total, billDate, dueDate, paidWith, note, totalText)
+        // below reopens the form as it was rather than losing the bill; a
+        // screen rebuilt under one of the questions below does too (BC-1861).
+        openBill = { draft }
+        val supplierName = draft.supplierName
+        val billNumber = draft.billNumber
+        val total = draft.total
+        val billDate = draft.billDate
+        val dueDate = draft.dueDate
+        val paidWith = draft.paidWith
+        val note = draft.note
+        val totalText = draft.totalText
 
         if (supplierName.isEmpty()) {
             Toast.makeText(this, R.string.enter_supplier, Toast.LENGTH_LONG).show()
@@ -817,7 +981,23 @@ class BillsActivity : BaseActivity() {
             return
         }
 
-        val supplier = parties.firstOrNull { it.name.equals(supplierName, ignoreCase = true) }
+        // A bill cannot be due before it was written (BC-1866): a slip in the calendar, said before anything is saved.
+        if (dueBeforeBill(billDate, dueDate)) {
+            Toast.makeText(this, R.string.due_before_bill, Toast.LENGTH_LONG).show()
+            startNewBill(restore = draft)
+            return
+        }
+
+        // The row he tapped decides; a typed name only when one account carries it (BC-1860).
+        val supplier = when (val found = SupplierPick.of(supplierName, draft.supplierId, parties)) {
+            is SupplierPick.Found.One -> found.party
+            SupplierPick.Found.None -> null
+            SupplierPick.Found.Which -> {
+                Toast.makeText(this, getString(R.string.pick_which_party, Format.isolate(supplierName)), Toast.LENGTH_LONG).show()
+                startNewBill(restore = draft)
+                return
+            }
+        }
 
         // A name not in the khata yet: the owner's first bill from a new
         // supplier. Offer to add them here rather than send him off to make
@@ -901,6 +1081,8 @@ class BillsActivity : BaseActivity() {
         // can never see items meant for this one still sitting in the list.
         val itemsForThisBill = pendingItems.toList()
         pendingItems.clear()
+        // Being written: a screen rebuilt in this moment does not offer the same bill again.
+        openBill = null
         val photoForThisBill = scanKeptPhoto
         scanKeptPhoto = null
         // Read on the main thread, before the background save: who sent the
@@ -1097,6 +1279,7 @@ class BillsActivity : BaseActivity() {
                 onSaved = next,
                 onDismissed = next,
                 guess = guesses[product.id],
+                keep = labelKeep,
                 step = ProductDetailsDialog.Step(
                     position = index,
                     total = queue.size,
@@ -1183,7 +1366,27 @@ class BillsActivity : BaseActivity() {
         }
     }
 
-    private fun showEditBillDialog(existing: SupplierBill, supplierName: String) {
+    /** A correction that was open when the screen was rebuilt: asked for its permission again, then as it was typed. */
+    private fun reopenEditBill(kept: EditKept) {
+        // Kept while it waits (a PIN question, the read), so a second turn does not lose it.
+        openEdit = { kept }
+        window.decorView.post {
+            if (isFinishing || isDestroyed) return@post
+            val edit = com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK
+            com.innovation313.roshankhata.ui.AccessUi.allowed(
+                this, dao, edit, com.innovation313.roshankhata.ui.AccessUi.what(this, edit), cancelled = { openEdit = null }
+            ) {
+                lifecycleScope.launch {
+                    val existing = dao.getBill(kept.billId)
+                    val name = existing?.let { dao.getParty(it.partyId)?.name }
+                    if (existing == null || name == null) { openEdit = null; return@launch }
+                    showEditBillDialog(existing, name, kept)
+                }
+            }
+        }
+    }
+
+    private fun showEditBillDialog(existing: SupplierBill, supplierName: String, kept: EditKept? = null) {
         val view = layoutInflater.inflate(R.layout.dialog_add_bill, null)
         com.innovation313.roshankhata.ui.TextFit.relax(view)
         val etSupplier: AutoCompleteTextView = view.findViewById(R.id.etBillSupplier)
@@ -1195,6 +1398,8 @@ class BillsActivity : BaseActivity() {
         val tvPaidCashHelp: TextView = view.findViewById(R.id.tvPaidCashHelp)
         val tvEffect: TextView = view.findViewById(R.id.tvBillLedgerEffect)
         val etNote: EditText = view.findViewById(R.id.etBillNote)
+        // Reading a photo belongs to a new bill; here the button did nothing (22 Dec 2026, BC-1863).
+        view.findViewById<View>(R.id.btnBillScan).visibility = View.GONE
 
         // Reassigning a bill to a different supplier would mean moving a real
         // debt from one party's account to another's — a different and much
@@ -1228,9 +1433,9 @@ class BillsActivity : BaseActivity() {
             }
         }
         btnDue.setOnClickListener {
-            pickDate(dueDate ?: System.currentTimeMillis()) { picked ->
+            pickOrClear(R.string.bill_due_date, dueDate, R.string.no_due_date) { picked ->
                 dueDate = picked
-                btnDue.text = getString(R.string.due_date_set, Format.dateOnly(picked))
+                btnDue.text = dueLabel(picked)
             }
         }
 
@@ -1263,6 +1468,17 @@ class BillsActivity : BaseActivity() {
         val loadedNote = etNote.text.toString()
         val loadedDate = billDate
         val loadedDue = dueDate
+        // What was typed before the screen was rebuilt, over the bill as it stands (BC-1861).
+        kept?.let { k ->
+            etNumber.setText(k.number); etTotal.setText(k.total); etNote.setText(k.note)
+            billDate = k.date; dueDate = k.due
+            btnDate.text = getString(R.string.bill_date_set, Format.dateOnly(billDate))
+            btnDue.text = dueLabel(dueDate)
+        }
+        val reading: () -> EditKept = {
+            EditKept(existing.id, etNumber.text.toString(), etTotal.text.toString(), etNote.text.toString(), billDate, dueDate)
+        }
+        openEdit = reading
 
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.edit_bill)
@@ -1272,11 +1488,20 @@ class BillsActivity : BaseActivity() {
             // total the form refused, or a write that failed, keeps everything typed.
             .setPositiveButton(R.string.save, null)
             .show().also { editForm ->
-                com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(editForm) { commit ->
+                editForm.setOnDismissListener { if (openEdit === reading) openEdit = null }
+                com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(editForm, busy = { on ->
+                    // Being written: a screen rebuilt in this moment does not reopen the correction that is landing.
+                    if (on) { if (openEdit === reading) openEdit = null }
+                    else if (editForm.isShowing) openEdit = reading
+                }) { commit ->
                     val total = com.innovation313.roshankhata.ui.Calc.evalAmount(etTotal.text.toString())
                     if (total == null || total <= 0.0) {
                         Toast.makeText(this, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etTotal.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
                         etTotal.requestFocus()
+                        return@onSaveWrite
+                    }
+                    if (!existing.isPaidInFull && dueBeforeBill(billDate, dueDate)) {
+                        Toast.makeText(this, R.string.due_before_bill, Toast.LENGTH_LONG).show()
                         return@onSaveWrite
                     }
                     commit(editedBillWrite(
@@ -1394,7 +1619,7 @@ class BillsActivity : BaseActivity() {
         ChoiceSheet.show(this, item.productName, options) { which ->
             when (which) {
                 2 -> com.innovation313.roshankhata.ui.BatchBuyersDialog.show(this, lifecycleScope, dao, item.id)
-                3 -> com.innovation313.roshankhata.ui.BatchReturnDialog.show(this, lifecycleScope, dao, item.id)
+                3 -> com.innovation313.roshankhata.ui.BatchReturnDialog.show(this, lifecycleScope, dao, item.id, returnKeep)
                 0 -> showAddItemDialog(existing = item) { updated ->
                     AppScope.launch {
                         // The name on the line decides which product the
@@ -1471,13 +1696,8 @@ class BillsActivity : BaseActivity() {
                         // The entry and the bill in ONE transaction, with its BILL_DELETED row (3 Nov 2026 audit,
                         // M12): two writes left the supplier's debt binned while the bill and its stock stayed.
                         dao.deleteSupplierBill(bill.id)
-                        // A cash bill has no recycle-bin way back, so its
-                        // photo goes now; a credit bill's photo stays on its
-                        // binned entry until that is purged.
-                        dao.getBill(bill.id)?.photoPath?.let { path ->
-                            dao.clearSupplierBillPhoto(bill.id)
-                            BillPhoto.delete(path)
-                        }
+                        // Its picture stays with it (22 Dec 2026, BC-1864): the bin gives a bill back since 8 Nov, and
+                        // a cash bill came back without its photo. The bin's real purge takes the file.
                     }.join()
                     Toast.makeText(
                         this@BillsActivity,
@@ -1513,7 +1733,8 @@ class BillsActivity : BaseActivity() {
                 if (query.isEmpty()) return@setPositiveButton
 
                 lifecycleScope.launch {
-                    val results = dao.findByBatch(query)
+                    // A batch with no expiry written has none here too (BC-1865: it read "1 Jan 1970").
+                    val results = dao.traceBatch(query)
 
                     val text = if (results.isEmpty()) {
                         getString(R.string.trace_no_results)
@@ -1536,9 +1757,12 @@ class BillsActivity : BaseActivity() {
                                     }
                                 )
                                 append("\n")
-                                append(getString(R.string.expiry_date))
-                                append(": ")
-                                append(Format.dateOnly(r.expiryDate))
+                                append(getString(R.string.trace_came, Format.qty(r.quantity, r.unit)))
+                                append(" \u00b7 ")
+                                append(getString(R.string.trace_bought_on, Format.dateOnly(r.billDate)))
+                                append("\n")
+                                append(r.expiryDate?.let { getString(R.string.expiry_date) + ": " + Format.dateOnly(it) }
+                                    ?: getString(R.string.inspector_no_expiry))
                             }
                         }
                     }
@@ -1564,13 +1788,36 @@ class BillsActivity : BaseActivity() {
                             found
                         ) { i ->
                             com.innovation313.roshankhata.ui.BatchReturnDialog.chooser(
-                                this@BillsActivity, lifecycleScope, dao, results[i].itemId
+                                this@BillsActivity, lifecycleScope, dao, results[i].itemId, returnKeep
                             )
                         }
                     }
                 }
             }
             .show().also { com.innovation313.roshankhata.ui.KeyboardFollow.dialog(it) }
+    }
+
+    private fun dueLabel(due: Long?): String =
+        due?.let { getString(R.string.due_date_set, Format.dateOnly(it)) } ?: getString(R.string.bill_due_date)
+
+    /** By the day, not the moment: a bill written now may be due today. */
+    private fun dueBeforeBill(billDate: Long, dueDate: Long?): Boolean =
+        dueDate != null && dueDate < com.innovation313.roshankhata.data.DayMath.startOfDay(billDate)
+
+    /**
+     * A day that is optional (22 Dec 2026, BC-1866): once picked it could be changed but never taken away again. With
+     * none yet the calendar opens at once; with one, the choice is another day or none. (The calendar's own third
+     * button is Today, so "none" cannot live there.)
+     */
+    private fun pickOrClear(title: Int, current: Long?, none: Int, onPicked: (Long?) -> Unit) {
+        if (current == null) {
+            pickDate(System.currentTimeMillis()) { onPicked(it) }
+            return
+        }
+        ChoiceSheet.show(
+            this, getString(title),
+            listOf(ChoiceSheet.date(getString(title)), ChoiceSheet.delete(getString(none)))
+        ) { which -> if (which == 0) pickDate(current) { onPicked(it) } else onPicked(null) }
     }
 
     private fun pickDate(startAt: Long, onPicked: (Long) -> Unit) {

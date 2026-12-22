@@ -7,7 +7,7 @@ import android.widget.Toast
 import androidx.lifecycle.LifecycleCoroutineScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.R
-import com.innovation313.roshankhata.data.AppScope
+import com.innovation313.roshankhata.data.AppFailures
 import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.EntryItem
 import com.innovation313.roshankhata.data.KhataDao
@@ -28,7 +28,23 @@ import kotlinx.coroutines.launch
  */
 object BatchReturnDialog {
 
-    fun show(activity: Activity, scope: LifecycleCoroutineScope, dao: KhataDao, billItemId: Long) {
+    /** More typed than the batch still holds, found as the return is written (another till or device sold some meanwhile). */
+    private class MoreThanLeft : IllegalStateException("more than is left of the batch")
+
+    /**
+     * It lowers what the shop owes and takes goods off the shelf, so a cashier needs a manager's PIN here as on the
+     * computer (22 Dec 2026, BC-1867: the phone asked nothing). [keep] holds what is typed for a rebuilt screen;
+     * [typed] is that text put back.
+     */
+    fun show(
+        activity: Activity, scope: LifecycleCoroutineScope, dao: KhataDao, billItemId: Long,
+        keep: FormDraft? = null, typed: FormDraft.Saved? = null
+    ) = AccessUi.edit(activity, dao) { form(activity, scope, dao, billItemId, keep, typed) }
+
+    private fun form(
+        activity: Activity, scope: LifecycleCoroutineScope, dao: KhataDao, billItemId: Long,
+        keep: FormDraft?, typed: FormDraft.Saved?
+    ) {
         scope.launch {
             val item = dao.getBillItem(billItemId) ?: return@launch
             val bill = dao.getBill(item.billId) ?: return@launch
@@ -53,6 +69,9 @@ object BatchReturnDialog {
             )
             etQty.setText(Format.plain(remaining))
             item.rate?.let { etRate.setText(Format.plain(it)) }
+            val boxes = listOf(etQty, etRate)
+            val opened = boxes.map { it.text.toString() }
+            typed?.let { FormDraft.fill(boxes, it.texts) }
 
             fun total(): Double? {
                 val q = Digits.parse(etQty.text.toString()) ?: return null
@@ -78,8 +97,17 @@ object BatchReturnDialog {
                 .setPositiveButton(R.string.save, null)
                 .show().also { dlg ->
                     KeyboardFollow.dialog(dlg)
-                    // A refused value keeps the form open with what was typed (8 Nov 2026 review, m93).
-                    dlg.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                    keep?.open(0, arg = { billItemId }) { boxes }
+                    dlg.setOnDismissListener { keep?.closed(activity) }
+                    FormFocus.chain(boxes)
+                    etRate.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                    FormGuard.guard(activity, dlg, typed = { boxes.map { it.text.toString() } != opened })
+                    // A refused value keeps the form open with what was typed (8 Nov 2026 review, m93), and so does a
+                    // write that fails (22 Dec 2026, BC-1862): it closes once the return is in the book.
+                    FormGuard.onSaveWrite(dlg, keep, onFailed = { e ->
+                        if (e is MoreThanLeft) Toast.makeText(activity, R.string.return_bad_qty, Toast.LENGTH_LONG).show()
+                        else AppFailures.report(e)
+                    }) { commit ->
                         val q = Digits.parse(etQty.text.toString())
                         val r = Digits.parse(etRate.text.toString())
                         val amount = total()
@@ -88,11 +116,15 @@ object BatchReturnDialog {
                                 Toast.makeText(activity, R.string.return_bad_qty, Toast.LENGTH_SHORT).show()
                             r == null || r <= 0.0 || amount == null || amount <= 0.0 ->
                                 Toast.makeText(activity, R.string.return_bad_rate, Toast.LENGTH_SHORT).show()
-                            else -> { dlg.dismiss(); AppScope.launch {
+                            else -> commit(FormGuard.Pending({
+                                // Counted again at the moment of writing: the form may have stood open for a while.
+                                val left = com.innovation313.roshankhata.data.Fefo.leftInBillUnit(dao, item.id) ?: item.quantity
+                                if (q > left + 1e-9) throw MoreThanLeft()
                                 val line = EntryItem.ofGoods(
                                     item.productName, q, item.unit, item.productId, item.id, r
                                 )
-                                dao.insertEntryWithItems(
+                                // With its row in Who did what (BC-1867): the owner's log had no line for goods sent back.
+                                dao.insertEntryWithItemsAudited(
                                     LedgerEntry(
                                         partyId = bill.partyId,
                                         amount = amount,
@@ -100,12 +132,11 @@ object BatchReturnDialog {
                                         note = activity.getString(R.string.return_note, item.productName, item.batchNumber ?: "—"),
                                         entryNumber = ""
                                     ),
-                                    listOfNotNull(line)
+                                    listOfNotNull(line), paidNow = false
                                 )
-                                activity.runOnUiThread {
-                                    Toast.makeText(activity, R.string.return_saved, Toast.LENGTH_LONG).show()
-                                }
-                            } }
+                            }) {
+                                Toast.makeText(activity.applicationContext, R.string.return_saved, Toast.LENGTH_LONG).show()
+                            })
                         }
                     }
                 }
@@ -113,7 +144,7 @@ object BatchReturnDialog {
     }
 
     /** Expiring batch tapped: who bought it, or send the rest back. */
-    fun chooser(activity: Activity, scope: LifecycleCoroutineScope, dao: KhataDao, billItemId: Long) {
+    fun chooser(activity: Activity, scope: LifecycleCoroutineScope, dao: KhataDao, billItemId: Long, keep: FormDraft? = null) {
         ChoiceSheet.show(
             activity, "",
             listOf(
@@ -124,7 +155,7 @@ object BatchReturnDialog {
         ) { i ->
             when (i) {
                 0 -> BatchBuyersDialog.show(activity, scope, dao, billItemId)
-                1 -> show(activity, scope, dao, billItemId)
+                1 -> show(activity, scope, dao, billItemId, keep)
                 else -> AccessUi.allowed(activity, dao, com.innovation313.roshankhata.data.Access.Permission.STOCK_ADJUST,
                     activity.getString(R.string.expiry_write_off)) { by -> writeOff(activity, scope, dao, billItemId, by) }
             }

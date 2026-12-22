@@ -56,6 +56,8 @@ class ProductsActivity : BaseActivity() {
     private var noteById: Map<Long, String> = emptyMap()
     /** Each product's other names (schema 45): the search finds "Urea" by "یوریا" when the shop wrote it. */
     private var otherNamesById: Map<Long, String> = emptyMap()
+    /** Each product's own warning level, for the colour of what is left. */
+    private var lowById: Map<Long, Double> = emptyMap()
     /** The products themselves, for the price check a scanned code opens. */
     private var allProducts: List<com.innovation313.roshankhata.data.Product> = emptyList()
     private lateinit var btnLink: MaterialButton
@@ -73,7 +75,7 @@ class ProductsActivity : BaseActivity() {
                     contentResolver.openOutputStream(uri)!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }.isSuccess
             }
-            Toast.makeText(this@ProductsActivity, if (ok) R.string.products_export else R.string.products_export_failed, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this@ProductsActivity, if (ok) R.string.products_exported else R.string.products_export_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -97,11 +99,17 @@ class ProductsActivity : BaseActivity() {
                 .setTitle(R.string.products_import)
                 .setMessage(lines)
                 .setPositiveButton(R.string.save) { _, _ ->
-                    lifecycleScope.launch {
+                    // AppScope, and a refusal is said (22 Dec 2026, BC-1875): on the screen's scope Back cancelled the
+                    // import, and a phone with no room left closed the app. One transaction: all of the file, or none.
+                    AppScope.launch {
                         // Written in Who did what as an import by the DAO itself (17 Nov 2026, BC-224), as on the computer.
-                        val (added, updated) = withContext(Dispatchers.IO) { dao.importProducts(plan) }
-                        Toast.makeText(this@ProductsActivity, com.innovation313.roshankhata.data.Digits.string(resources, R.string.products_imported, added, updated), Toast.LENGTH_LONG).show()
-                        refresh()
+                        val r = runCatching { dao.importProducts(plan) }
+                        withContext(Dispatchers.Main) {
+                            val words = r.getOrNull()?.let { (added, updated) -> com.innovation313.roshankhata.data.Digits.string(resources, R.string.products_imported, added, updated) }
+                                ?: getString(R.string.save_failed_not_saved)
+                            Toast.makeText(applicationContext, words, Toast.LENGTH_LONG).show()
+                            if (!isFinishing && !isDestroyed) refresh()
+                        }
                     }
                 }
                 .setNegativeButton(R.string.cancel, null)
@@ -112,6 +120,14 @@ class ProductsActivity : BaseActivity() {
     /** An open stock count's typed figures (M88, 8 Nov 2026): [by] first, then CountDraft's snapshot. */
     private val countKeep by lazy { com.innovation313.roshankhata.ui.PrefsDraftKeep(this, "count_draft") }
 
+    /** The product form's text while it is open (22 Dec 2026, BC-1861): its product, or 0 for a new one. */
+    private val formKeep = com.innovation313.roshankhata.ui.FormDraft("product_form")
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        formKeep.save(outState)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_products)
@@ -119,6 +135,13 @@ class ProductsActivity : BaseActivity() {
         countKeep.clearOnFreshStart(savedInstanceState)
         if (savedInstanceState != null) countKeep.read()?.let { k ->
             window.decorView.post { if (!isFinishing && !isDestroyed) countStock(k.firstOrNull()?.ifEmpty { null }, k.drop(1)) }
+        }
+
+        formKeep.saved(savedInstanceState)?.let { sv ->
+            window.decorView.post {
+                if (isFinishing || isDestroyed) return@post
+                if (sv.arg == 0L) addProduct(typed = sv) else editProduct(sv.arg, sv)
+            }
         }
 
         tvEmpty = findViewById(R.id.emptyProducts)
@@ -200,7 +223,10 @@ class ProductsActivity : BaseActivity() {
                     val perm = when (item.itemId) {
                         1 -> com.innovation313.roshankhata.data.Access.Permission.EXPORT
                         3, 5 -> com.innovation313.roshankhata.data.Access.Permission.STOCK_ADJUST
-                        4, 6 -> null
+                        // What the shelf cost the shop is a report (22 Dec 2026, BC-1872): a cashier needs a PIN, as for the
+                        // purchase rates.
+                        4 -> com.innovation313.roshankhata.data.Access.Permission.REPORTS
+                        6 -> null
                         else -> com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT
                     }
                     // What a cashier may not do alone waits for a manager's PIN, as the counter's other
@@ -216,8 +242,7 @@ class ProductsActivity : BaseActivity() {
         // The stock register and the sales & purchase register are every shop's (31 Oct 2026, the owner: the
         // app is for all shops). They were hidden outside agri and medical since 4 Oct; what an inspector
         // reads (label columns, checklist, his signature) now prints only on those trades' sheets (RegisterStyle).
-
-        refresh()
+        // The list itself is read by onResume, which follows (22 Dec 2026: it was read twice at every opening).
     }
 
     /**
@@ -288,46 +313,124 @@ class ProductsActivity : BaseActivity() {
         }
     }
 
-    /** One correction to the shelf (POS Phase 6): the product, the signed quantity, the reason, a note. */
+    /** One correction to the shelf (POS Phase 6): the product first, found by typing part of it (22 Dec 2026: a plain list of every product). */
     private fun adjustStock(allowedBy: String?) {
         lifecycleScope.launch {
             val products = com.innovation313.roshankhata.data.NameOrder.sortedBy(withContext(Dispatchers.IO) { dao.productsOnce() }) { it.name }
             if (products.isEmpty()) { Toast.makeText(this@ProductsActivity, R.string.no_products, Toast.LENGTH_LONG).show(); return@launch }
-            MaterialAlertDialogBuilder(this@ProductsActivity)
-                .setTitle(R.string.stock_adjust)
-                .setItems(products.map { it.name }.toTypedArray()) { _, i ->
-                    val p = products[i]
-                    val qty = com.innovation313.roshankhata.ui.FormBox.style(android.widget.EditText(this@ProductsActivity)).apply { hint = getString(R.string.adjust_qty_hint); inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED }
-                    val reasons = listOf(com.innovation313.roshankhata.data.AdjustReason.DAMAGE, com.innovation313.roshankhata.data.AdjustReason.EXPIRED, com.innovation313.roshankhata.data.AdjustReason.THEFT, com.innovation313.roshankhata.data.AdjustReason.OTHER)
-                    val labels = listOf(R.string.adjust_reason_damage, R.string.adjust_reason_expired, R.string.adjust_reason_theft, R.string.adjust_reason_other).map { getString(it) }
-                    val reason = android.widget.Spinner(this@ProductsActivity).apply { adapter = android.widget.ArrayAdapter(this@ProductsActivity, android.R.layout.simple_spinner_dropdown_item, labels) }
-                    val note = com.innovation313.roshankhata.ui.FormBox.style(android.widget.EditText(this@ProductsActivity)).apply { hint = getString(R.string.note_optional) }
-                    val box = com.innovation313.roshankhata.ui.FormBox.column(this@ProductsActivity, qty, reason, note)
-                    MaterialAlertDialogBuilder(this@ProductsActivity)
-                        .setTitle(p.name)
-                        .setView(box)
-                        .setPositiveButton(R.string.save) { _, _ ->
-                            // Signed (21 Oct 2026): "+ in, − out", as the box says. Read as an amount, "−5"
-                            // for damaged goods came out as +5 and the shelf went UP.
-                            val q = com.innovation313.roshankhata.ui.Calc.evalPad(qty.text.toString()) ?: 0.0
-                            if (q == 0.0) { Toast.makeText(this@ProductsActivity, R.string.pos_err_quantity, Toast.LENGTH_LONG).show(); return@setPositiveButton }
-                            // On AppScope, so a rotation right after Save cannot cancel the write, and a refusal is said, not
-                            // swallowed (8 Nov 2026 review, L148/L149).
-                            val reasonPicked = reasons[reason.selectedItemPosition]
-                            val noteText = note.text.toString().trim().ifBlank { null }
-                            com.innovation313.roshankhata.data.AppScope.launch {
-                                val r = withContext(Dispatchers.IO) { runCatching { dao.adjustStock(p.id, q, reasonPicked, noteText, allowedBy = allowedBy) } }
-                                withContext(Dispatchers.Main) {
-                                    if (r.isFailure) Toast.makeText(applicationContext, R.string.save_failed_not_saved, Toast.LENGTH_LONG).show()
-                                    if (!isFinishing && !isDestroyed) refresh()
-                                }
-                            }
-                        }
-                        .setNegativeButton(R.string.cancel, null)
-                        .show()
+            if (isFinishing || isDestroyed) return@launch
+            val box = com.innovation313.roshankhata.ui.FormBox.style(android.widget.EditText(this@ProductsActivity)).apply {
+                hint = getString(R.string.products_search_hint)
+                isSingleLine = true
+                imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+            }
+            var shown = products
+            val names = android.widget.ArrayAdapter(this@ProductsActivity, android.R.layout.simple_list_item_1, products.map { it.name }.toMutableList())
+            val list = android.widget.ListView(this@ProductsActivity).apply { adapter = names }
+            val render = com.innovation313.roshankhata.ui.LatestRender(lifecycleScope)
+            box.addTextChangedListener(object : android.text.TextWatcher {
+                override fun afterTextChanged(s: android.text.Editable?) {
+                    val q = s?.toString().orEmpty()
+                    render.show(SEARCH_PAUSE_MS, compute = {
+                        products.filter { com.innovation313.roshankhata.data.ProductFind.matches(it.name, it.technicalName, it.barcode, it.note, q, it.otherNames) }
+                    }) { found ->
+                        shown = found
+                        names.clear()
+                        names.addAll(found.map { it.name })
+                    }
                 }
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            })
+            val column = com.innovation313.roshankhata.ui.FormBox.column(this@ProductsActivity, box)
+            column.addView(list, android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, (resources.displayMetrics.heightPixels * 0.5).toInt()))
+            val dialog = MaterialAlertDialogBuilder(this@ProductsActivity)
+                .setTitle(R.string.stock_adjust)
+                .setView(column)
                 .setNegativeButton(R.string.cancel, null)
+                .setOnDismissListener { render.cancel() }
                 .show()
+            list.setOnItemClickListener { _, _, i, _ ->
+                val p = shown.getOrNull(i) ?: return@setOnItemClickListener
+                dialog.dismiss()
+                adjustForm(p, allowedBy)
+            }
+        }
+    }
+
+    /**
+     * How much, why, and a note. Damaged, expired and stolen goods always leave the shelf, whatever sign is typed (22 Dec
+     * 2026, BC-1876: 5 broken bottles typed as "5" were ADDED); only Other keeps the sign. The line under the box says
+     * what the shelf goes from and to before Save, and the form closes only once it is written.
+     */
+    private fun adjustForm(p: com.innovation313.roshankhata.data.Product, allowedBy: String?) {
+        val qty = com.innovation313.roshankhata.ui.FormBox.style(android.widget.EditText(this)).apply { hint = getString(R.string.adjust_qty_hint); inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED }
+        val reasons = listOf(com.innovation313.roshankhata.data.AdjustReason.DAMAGE, com.innovation313.roshankhata.data.AdjustReason.EXPIRED, com.innovation313.roshankhata.data.AdjustReason.THEFT, com.innovation313.roshankhata.data.AdjustReason.OTHER)
+        val labels = listOf(R.string.adjust_reason_damage, R.string.adjust_reason_expired, R.string.adjust_reason_theft, R.string.adjust_reason_other).map { getString(it) }
+        val reason = android.widget.Spinner(this).apply {
+            adapter = android.widget.ArrayAdapter(this@ProductsActivity, android.R.layout.simple_spinner_dropdown_item, labels)
+            contentDescription = getString(R.string.adjust_reason)
+            minimumHeight = (48 * resources.displayMetrics.density).toInt()
+        }
+        val note = com.innovation313.roshankhata.ui.FormBox.style(android.widget.EditText(this)).apply {
+            hint = getString(R.string.note_optional)
+            filters = arrayOf(android.text.InputFilter.LengthFilter(300))
+        }
+        val preview = TextView(this).apply {
+            textSize = 14f
+            setTextColor(getColor(R.color.ink))
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
+        val before = allStock.firstOrNull { it.productId == p.id }
+        /** What the shelf changes by, signed by the reason; 0 when nothing readable is typed. */
+        fun change(): Double = com.innovation313.roshankhata.data.StockAdjust.signed(
+            reasons[reason.selectedItemPosition.coerceIn(reasons.indices)],
+            com.innovation313.roshankhata.ui.Calc.evalPad(qty.text.toString()) ?: 0.0
+        )
+        fun showPreview() {
+            val held = before?.onHand
+            val by = change()
+            // No figure on hand (two units that cannot be subtracted): nothing to go from.
+            preview.visibility = if (held == null || by == 0.0) View.GONE else View.VISIBLE
+            if (held != null) preview.text = getString(
+                R.string.adjust_preview,
+                com.innovation313.roshankhata.ui.Format.ltr(com.innovation313.roshankhata.ui.Format.qty(held, before.unit)),
+                com.innovation313.roshankhata.ui.Format.ltr(com.innovation313.roshankhata.ui.Format.qty(held + by, before.unit))
+            )
+        }
+        qty.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) = showPreview()
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        reason.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) = showPreview()
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+        }
+        showPreview()
+        val form = MaterialAlertDialogBuilder(this)
+            .setTitle(p.name)
+            .setView(com.innovation313.roshankhata.ui.FormBox.column(this, qty, preview, reason, note))
+            .setPositiveButton(R.string.save, null)
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+        com.innovation313.roshankhata.ui.KeyboardFollow.dialog(form)
+        com.innovation313.roshankhata.ui.FormFocus.focusFirstEmpty(listOf(qty), true, form.window)
+        com.innovation313.roshankhata.ui.FormGuard.guard(this, form, typed = { qty.text.isNotBlank() || note.text.isNotBlank() })
+        // On AppScope, so a rotation right after Save cannot cancel the write, and a refusal is said, not
+        // swallowed (8 Nov 2026 review, L148/L149); the form stays with what was typed when it is not written.
+        com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form) { commit ->
+            val by = change()
+            if (by == 0.0) {
+                qty.error = getString(R.string.qty_not_zero)
+                qty.requestFocus()
+                return@onSaveWrite
+            }
+            val reasonPicked = reasons[reason.selectedItemPosition.coerceIn(reasons.indices)]
+            val noteText = note.text.toString().trim().ifBlank { null }
+            commit(com.innovation313.roshankhata.ui.FormGuard.Pending({ dao.adjustStock(p.id, by, reasonPicked, noteText, allowedBy = allowedBy) }) {
+                if (!isFinishing && !isDestroyed) refresh()
+            })
         }
     }
 
@@ -346,14 +449,20 @@ class ProductsActivity : BaseActivity() {
         }
     }
 
+    /** The one reading of the list: a newer one takes the older one's place, so its answer cannot land last. */
+    private var reading: kotlinx.coroutines.Job? = null
+
     private fun refresh() {
-        lifecycleScope.launch {
-            val stock = com.innovation313.roshankhata.data.NameOrder.sortedBy(Stock.of(dao)) { it.name }
-            val products = dao.productsOnce()
+        reading?.cancel()
+        reading = lifecycleScope.launch {
+            val (stock, products) = com.innovation313.roshankhata.ui.ReadFailed.read(this@ProductsActivity, retry = { refresh() }) {
+                com.innovation313.roshankhata.data.NameOrder.sortedBy(Stock.of(dao)) { it.name } to dao.productsOnce()
+            } ?: return@launch
             technicalById = products.mapNotNull { p -> p.technicalName?.takeIf { it.isNotBlank() }?.let { p.id to it } }.toMap()
             barcodeById = products.mapNotNull { p -> p.barcode?.trim()?.takeIf { it.isNotEmpty() }?.let { p.id to it } }.toMap()
             noteById = products.mapNotNull { p -> p.note?.trim()?.takeIf { it.isNotEmpty() }?.let { p.id to it } }.toMap()
             otherNamesById = products.mapNotNull { p -> p.otherNames?.takeIf { it.isNotBlank() }?.let { p.id to it } }.toMap()
+            lowById = products.mapNotNull { p -> p.lowStockLevel?.let { p.id to it } }.toMap()
             allProducts = products
 
             allStock = stock
@@ -374,7 +483,7 @@ class ProductsActivity : BaseActivity() {
         else allStock.filter {
             com.innovation313.roshankhata.data.ProductFind.matches(it.name, technicalById[it.productId], barcodeById[it.productId], noteById[it.productId], q, otherNamesById[it.productId])
         }
-        adapter.submitList(shown.map { ProductAdapter.Row(it, noteById[it.productId]) })
+        adapter.submitList(shown.map { ProductAdapter.Row(it, noteById[it.productId], lowById[it.productId]) })
         tvEmptyText.setText(if (allStock.isEmpty()) R.string.no_products else R.string.products_no_match)
         tvEmpty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
         val figures = com.innovation313.roshankhata.data.Digits.FIGURES
@@ -396,7 +505,7 @@ class ProductsActivity : BaseActivity() {
         ) { which ->
             when (which) {
                 0 -> openProductCustomers(stock)
-                1 -> editProduct(stock)
+                1 -> editProduct(stock.productId)
             }
         }
     }
@@ -433,7 +542,7 @@ class ProductsActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.PriceCheckSheet.show(
             this, product, stock,
             onBuyers = { openProductCustomers(fallback) },
-            onEdit = if (com.innovation313.roshankhata.data.ViewerMode.isOn(this)) null else ({ editProduct(fallback) })
+            onEdit = if (com.innovation313.roshankhata.data.ViewerMode.isOn(this)) null else ({ editProduct(product.id) })
         )
     }
 
@@ -453,16 +562,18 @@ class ProductsActivity : BaseActivity() {
      * the best moment to answer these questions, and two forms asking them
      * would eventually ask them differently.
      */
-    private fun editProduct(stock: Stock.ProductStock) {
+    private fun editProduct(id: Long, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
         lifecycleScope.launch {
-            val product = dao.productById(stock.productId) ?: return@launch
+            val product = dao.productById(id) ?: return@launch
             ProductDetailsDialog.show(
                 activity = this@ProductsActivity,
                 product = product,
                 dao = dao,
                 // The row shows the name and the stock figure, both of which a
                 // save can change.
-                onSaved = { refresh() }
+                onSaved = { refresh() },
+                keep = formKeep,
+                typedBefore = typed
             )
         }
     }
@@ -472,19 +583,19 @@ class ProductsActivity : BaseActivity() {
      * both ask the same questions. The search box's words start the name, since "no match"
      * is the moment an owner reaches for Add. The list is read again once it is saved.
      */
-    private fun addProduct(barcode: String? = null) {
+    private fun addProduct(barcode: String? = null, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
         // A code scanned for a price that no product carries starts a new product with it, its name left to type.
-        val typed = if (barcode != null) "" else findViewById<android.widget.EditText>(R.id.etProductSearch).text.toString().trim()
+        val named = if (barcode != null) "" else findViewById<android.widget.EditText>(R.id.etProductSearch).text.toString().trim()
         val blank = com.innovation313.roshankhata.data.Product(
-            name = typed,
-            nameKey = com.innovation313.roshankhata.data.ProductName.key(typed),
-            normalisedName = com.innovation313.roshankhata.data.ProductName.normalised(typed),
+            name = named,
+            nameKey = com.innovation313.roshankhata.data.ProductName.key(named),
+            normalisedName = com.innovation313.roshankhata.data.ProductName.normalised(named),
             barcode = barcode
         )
         ProductDetailsDialog.show(activity = this, product = blank, dao = dao, onSaved = {
             findViewById<android.widget.EditText>(R.id.etProductSearch).text.clear()
             refresh()
-        })
+        }, keep = formKeep, typedBefore = typed)
     }
 
     /**
@@ -557,5 +668,10 @@ class ProductsActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    private companion object {
+        /** How long typing rests before the product list of Adjust stock is searched again: the counter's own pause. */
+        const val SEARCH_PAUSE_MS = 180L
     }
 }

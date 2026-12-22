@@ -30,7 +30,7 @@ class ProductAdapter(
 ) : ListAdapter<ProductAdapter.Row, ProductAdapter.VH>(DIFF) {
 
     /** A product's stock, and where it is kept or a word about it (its note, 3 Nov 2026) when the owner wrote one. */
-    data class Row(val stock: Stock.ProductStock, val place: String? = null)
+    data class Row(val stock: Stock.ProductStock, val place: String? = null, /** The product's own warning level. */ val low: Double? = null)
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val tvName: TextView = view.findViewById(R.id.tvProdName)
@@ -69,13 +69,18 @@ class ProductAdapter(
             }
 
             else -> {
-                holder.tvStock.text = Format.qty(onHand, s.unit)
+                // None left says so, as the "Out of stock" tile above counts it (22 Dec 2026, BC-1874: a 0 stood in green).
+                holder.tvStock.text = if (onHand == 0.0) ctx.getString(R.string.stat_out_of_stock) else Format.qty(onHand, s.unit)
                 // Below zero means stock left that never arrived — a bill never
                 // entered, or a quantity typed wrong. Worth catching the eye.
                 holder.tvStock.setTextColor(
                     ContextCompat.getColor(
                         ctx,
-                        if (onHand < 0) R.color.red_gave_text else R.color.green_got_text
+                        when {
+                            onHand <= 0 -> R.color.red_gave_text
+                            row.low != null && onHand <= row.low -> R.color.gold_accent
+                            else -> R.color.green_got_text
+                        }
                     )
                 )
             }

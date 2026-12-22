@@ -62,9 +62,35 @@ class CounterSaleActivity : BaseActivity() {
     /** An open return form's typed lines (M88, 8 Nov 2026): the ticket, who allowed it, then ReturnDraft's snapshot. */
     private val returnKeep by lazy { com.innovation313.roshankhata.ui.PrefsDraftKeep(this, "return_draft") }
 
+    /**
+     * The ticket being rung up (22 Dec 2026, BC-1877): the ViewModel keeps it through a rotation, but not when Android ends
+     * the app behind the scanner. Kept per shop; let go once it is posted, held or discarded.
+     */
+    private val ticketKeep by lazy { com.innovation313.roshankhata.ui.PrefsDraftKeep(this, "counter_ticket") }
+
+    /** The sale-saved sheet that is open: its title, the change to hand back and the receipt, shown again after a rebuild. */
+    private class SavedSale(val title: String, val change: Double, val receipt: String)
+    private var savedSale: SavedSale? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        savedSale?.let {
+            outState.putString(STATE_SALE_TITLE, it.title)
+            outState.putDouble(STATE_SALE_CHANGE, it.change)
+            outState.putString(STATE_SALE_RECEIPT, it.receipt)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_counter_sale)
+        ticketKeep.clearOnFreshStart(savedInstanceState)
+        // Only onto an empty till: after a rotation the ViewModel still holds the ticket itself.
+        if (savedInstanceState != null && draft.isEmpty && !draft.posting) ticketKeep.read()?.let { draft.restore(it) }
+        savedInstanceState?.getString(STATE_SALE_TITLE)?.let { title ->
+            val sale = SavedSale(title, savedInstanceState.getDouble(STATE_SALE_CHANGE), savedInstanceState.getString(STATE_SALE_RECEIPT).orEmpty())
+            window.decorView.post { if (!isFinishing && !isDestroyed) showSaved(sale, arriving = false) }
+        }
         returnKeep.clearOnFreshStart(savedInstanceState)
         if (savedInstanceState != null) returnKeep.read()?.let { k ->
             val id = k.getOrNull(0)?.toLongOrNull()
@@ -101,6 +127,10 @@ class CounterSaleActivity : BaseActivity() {
         val words = AndroidWords(this)
         val viewer = KhataDatabase.get(this).viewerCopy
         findViewById<ComposeView>(R.id.counterCompose).setContent {
+            // While it is being posted nothing is kept: ended in that moment, the app must never offer a written sale again.
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                androidx.compose.runtime.snapshotFlow { if (draft.isEmpty || draft.posting) null else draft.snapshot() }.collect { ticketKeep.write(it) }
+            }
             RoshanTheme(dark = dark) {
                 ProvideWords(words) {
                     CounterSaleScreen(
@@ -153,6 +183,8 @@ class CounterSaleActivity : BaseActivity() {
                 )
             }
             products = loaded.products; parties = loaded.parties; onHand = loaded.onHand; heldCount = loaded.held
+            // A kept ticket's lines get their products and shelf back; lines that have them are left alone.
+            draft.relink(loaded.products, loaded.onHand)
             draft.pricesIncludeTax = loaded.taxInside
             draft.loyalty = loaded.loyalty
             scaleRule = loaded.scale
@@ -278,23 +310,33 @@ class CounterSaleActivity : BaseActivity() {
                 .setPositiveButton(R.string.save) { _, _ ->
                     com.innovation313.roshankhata.ui.TextReceipt.setSettings(this@CounterSaleActivity,
                         com.innovation313.roshankhata.ui.TextReceipt.Settings(wide.isChecked, logo.isChecked, drawer.isChecked))
-                    lifecycleScope.launch {
-                        withContext(Dispatchers.IO) {
-                            // The owner's word on the big-shop tools, kept either way so the book's own guess no longer decides.
-                            dao.setSetting(com.innovation313.roshankhata.data.BookSettings.COUNTER_ADVANCED, if (tools.isChecked) "1" else "0")
-                            dao.setSetting(com.innovation313.roshankhata.data.BookSettings.PRICES_INCLUDE_TAX, if (box.isChecked) "1" else null)
-                            dao.setSetting(com.innovation313.roshankhata.data.BookSettings.BLOCK_NEGATIVE_STOCK, if (blockShort.isChecked) "1" else null)
-                            fun typed(e: android.widget.EditText) = e.text.toString().trim().takeIf { t -> (com.innovation313.roshankhata.data.Digits.parse(t) ?: 0.0) > 0.0 }
-                            dao.setSetting(com.innovation313.roshankhata.data.BookSettings.LOYALTY_POINTS_PER_100, typed(perHundred))
-                            dao.setSetting(com.innovation313.roshankhata.data.BookSettings.LOYALTY_POINT_VALUE, typed(pointValue))
-                            val p = com.innovation313.roshankhata.data.Digits.toLatin(prefix.text.toString().trim())
-                            // The default is kept as nothing (25 Oct 2026): a stored "21" read as a scale in use.
-                            dao.setSetting(com.innovation313.roshankhata.data.BookSettings.SCALE_PREFIX, p.takeIf { it.length == 2 && it.startsWith("2") && it.all(Char::isDigit) && it != com.innovation313.roshankhata.data.ScaleCode.DEFAULT_PREFIX })
-                            dao.setSetting(com.innovation313.roshankhata.data.BookSettings.SCALE_PRICE, if (pricedLabel.isChecked) "1" else null)
-                            dao.setSetting(com.innovation313.roshankhata.data.BookSettings.SCALE_PRICE_DECIMALS,
-                                decimals.takeIf { it != com.innovation313.roshankhata.data.ScaleCode.DEFAULT_DECIMALS }?.toString())
+                    fun typed(e: android.widget.EditText) = e.text.toString().trim().takeIf { t -> (com.innovation313.roshankhata.data.Digits.parse(t) ?: 0.0) > 0.0 }
+                    val p = com.innovation313.roshankhata.data.Digits.toLatin(prefix.text.toString().trim())
+                    // Read from the form here, on the main thread; written below.
+                    val chosen = listOf(
+                        // The owner's word on the big-shop tools, kept either way so the book's own guess no longer decides.
+                        com.innovation313.roshankhata.data.BookSettings.COUNTER_ADVANCED to (if (tools.isChecked) "1" else "0"),
+                        com.innovation313.roshankhata.data.BookSettings.PRICES_INCLUDE_TAX to (if (box.isChecked) "1" else null),
+                        com.innovation313.roshankhata.data.BookSettings.BLOCK_NEGATIVE_STOCK to (if (blockShort.isChecked) "1" else null),
+                        com.innovation313.roshankhata.data.BookSettings.LOYALTY_POINTS_PER_100 to typed(perHundred),
+                        com.innovation313.roshankhata.data.BookSettings.LOYALTY_POINT_VALUE to typed(pointValue),
+                        // The default is kept as nothing (25 Oct 2026): a stored "21" read as a scale in use.
+                        com.innovation313.roshankhata.data.BookSettings.SCALE_PREFIX to
+                            p.takeIf { it.length == 2 && it.startsWith("2") && it.all(Char::isDigit) && it != com.innovation313.roshankhata.data.ScaleCode.DEFAULT_PREFIX },
+                        com.innovation313.roshankhata.data.BookSettings.SCALE_PRICE to (if (pricedLabel.isChecked) "1" else null),
+                        com.innovation313.roshankhata.data.BookSettings.SCALE_PRICE_DECIMALS to
+                            decimals.takeIf { it != com.innovation313.roshankhata.data.ScaleCode.DEFAULT_DECIMALS }?.toString()
+                    )
+                    // AppScope, and a refusal is said (22 Dec 2026, BC-1875): on the screen's scope Back left them half
+                    // written, and a phone with no room left closed the app.
+                    val book = dao
+                    val app = applicationContext
+                    com.innovation313.roshankhata.data.AppScope.launch {
+                        val written = runCatching { chosen.forEach { (key, value) -> book.setSetting(key, value) } }
+                        withContext(Dispatchers.Main) {
+                            if (written.isFailure) Toast.makeText(app, R.string.save_failed_not_saved, Toast.LENGTH_LONG).show()
+                            if (!isFinishing && !isDestroyed) reload()
                         }
-                        reload()
                     }
                 }
                 .setNegativeButton(R.string.cancel, null)
@@ -380,6 +422,9 @@ class CounterSaleActivity : BaseActivity() {
         )
         val ticket = draft.snapshot(notes = notes)
         draft.posting = true
+        // Before the sale is written, not after: a ticket already posted is never put back on the till (BC-1877). Refused,
+        // the till keeps its lines and they are kept again.
+        ticketKeep.write(null)
         // The post runs where a rebuilt screen cannot cancel it, and the ticket comes off the till the moment
         // the sale is written (23 Oct 2026, the review: turned, or a Bluetooth scanner connecting, between the
         // commit and the clearing, the screen came back with the same lines and Complete posted them again).
@@ -426,22 +471,9 @@ class CounterSaleActivity : BaseActivity() {
                     if (cash) com.innovation313.roshankhata.ui.TextReceipt.kickDrawer(this@CounterSaleActivity, lifecycleScope)
                     // The sale-saved sheet (3 Nov 2026, the owner's mockup): the tick, the number, and the change
                     // to hand back on its own gold chip — it was a few words at the end of a dialog's title.
-                    com.innovation313.roshankhata.ui.SaleSavedSheet.show(
-                        this@CounterSaleActivity,
-                        title = getString(R.string.pos_posted, sale.sale.saleNumber),
-                        change = change,
-                        receipt = text,
-                        // The paired Bluetooth receipt printer (POS Phase 8), the ticket as a picture the roll's width.
-                        onPrint = {
-                            // The drawer already opened when the sale was saved: the print does not kick it again.
-                            com.innovation313.roshankhata.ui.TextReceipt.print(this@CounterSaleActivity, lifecycleScope, text, cash = false, direct = true)
-                        },
-                        onShare = {
-                            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), getString(R.string.pos_receipt)))
-                        }
-                    )
+                    showSaved(SavedSale(getString(R.string.pos_posted, sale.sale.saleNumber), change, text))
                 }.onFailure { e ->
-                    android.util.Log.w("RoshanKhata", "sale not posted", e)
+                    android.util.Log.w("RoshanKhata", "sale not posted: " + com.innovation313.roshankhata.data.LogText.trace(e))
                     message = when (e) {
                         is Counter.ExpiredStock -> getString(R.string.pos_expired_stock, e.item, com.innovation313.roshankhata.ui.Calc.trim(e.fresh))
                         is Counter.ShortStock -> getString(R.string.pos_short_stock, e.item, com.innovation313.roshankhata.ui.Calc.trim(e.onHand))
@@ -451,6 +483,27 @@ class CounterSaleActivity : BaseActivity() {
                     if (e is com.innovation313.roshankhata.data.CounterRefused && e.why == com.innovation313.roshankhata.data.CounterRefused.Why.HELD_GONE) draft.heldId = null
                 }
         }
+    }
+
+    /** The sale-saved sheet; [arriving] false puts it back as it was after the screen was rebuilt (22 Dec 2026: the change was gone). */
+    private fun showSaved(sale: SavedSale, arriving: Boolean = true) {
+        savedSale = sale
+        com.innovation313.roshankhata.ui.SaleSavedSheet.show(
+            this,
+            title = sale.title,
+            change = sale.change,
+            receipt = sale.receipt,
+            // The paired Bluetooth receipt printer (POS Phase 8), the ticket as a picture the roll's width.
+            onPrint = {
+                // The drawer already opened when the sale was saved: the print does not kick it again.
+                com.innovation313.roshankhata.ui.TextReceipt.print(this, lifecycleScope, sale.receipt, cash = false, direct = true)
+            },
+            onShare = {
+                startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, sale.receipt), getString(R.string.pos_receipt)))
+            },
+            arriving = arriving,
+            onClosed = { if (savedSale === sale) savedSale = null }
+        )
     }
 
     /**
@@ -474,7 +527,7 @@ class CounterSaleActivity : BaseActivity() {
             .setTitle(R.string.form_discard_title)
             .setMessage(R.string.pos_leave_msg)
             .setNegativeButton(R.string.bp_leave_keep, null)
-            .setPositiveButton(R.string.bp_leave_discard) { _, _ -> finish() }
+            .setPositiveButton(R.string.bp_leave_discard) { _, _ -> ticketKeep.write(null); finish() }
             .show()
     }
 
@@ -510,7 +563,7 @@ class CounterSaleActivity : BaseActivity() {
             if (isFinishing || isDestroyed) return@launch
             held.onSuccess { reload() }
                 .onFailure { e ->
-                    android.util.Log.w("RoshanKhata", "ticket not held", e)
+                    android.util.Log.w("RoshanKhata", "ticket not held: " + com.innovation313.roshankhata.data.LogText.trace(e))
                     message = failWord(e, R.string.pos_hold_failed)
                 }
         }
@@ -621,7 +674,9 @@ class CounterSaleActivity : BaseActivity() {
             list.setOnItemClickListener { _, _, i, _ ->
                     val s = shown[i]
                     dlg?.dismiss()
-                    if (s.status != com.innovation313.roshankhata.data.SaleStatus.DONE) return@setOnItemClickListener
+                    // A voided ticket has nothing left to do but be read: its receipt, with Void on it (22 Dec 2026: the
+                    // tap only closed the list).
+                    if (s.status != com.innovation313.roshankhata.data.SaleStatus.DONE) { reprintReceipt(s.id); return@setOnItemClickListener }
                     lifecycleScope.launch {
                         // The ticket's posted returns: each can be printed as a credit note (29 Oct 2026).
                         val back = withContext(Dispatchers.IO) { runCatching { dao.returnsOfSale(s.id) }.getOrDefault(emptyList()) }
@@ -714,10 +769,18 @@ class CounterSaleActivity : BaseActivity() {
             .setPositiveButton(R.string.pos_void_return) { _, _ ->
                 val reason = input.text.toString().trim()
                 if (reason.isEmpty()) { toast(R.string.pos_err_reason); return@setPositiveButton }
+                val book = dao
+                val app = applicationContext
+                // Written where leaving or turning the screen cannot cut it off, as a sale is (22 Dec 2026, BC-1878).
+                val work = com.innovation313.roshankhata.data.AppScope.async {
+                    val refusal = runCatching { book.returnVoidRefusal(returnId) }.getOrNull()
+                    val ok = refusal == null && runCatching { book.voidReturn(returnId, reason, allowedBy = allowedBy) }.getOrDefault(false)
+                    if (ok) com.innovation313.roshankhata.data.Snapshots.afterSale(app)
+                    refusal to ok
+                }
                 lifecycleScope.launch {
-                    val refusal = withContext(Dispatchers.IO) { runCatching { dao.returnVoidRefusal(returnId) }.getOrNull() }
-                    val ok = refusal == null && withContext(Dispatchers.IO) { runCatching { dao.voidReturn(returnId, reason, allowedBy = allowedBy) }.getOrDefault(false) }
-                    if (ok) { com.innovation313.roshankhata.data.Snapshots.afterSale(this@CounterSaleActivity); reload() }
+                    val (refusal, ok) = work.await()
+                    if (ok) reload()
                     message = when {
                         ok -> getString(R.string.pos_voided) + " " + number
                         refusal == com.innovation313.roshankhata.data.SaleMath.VoidRefusal.DAY_CLOSED -> getString(R.string.pos_return_void_day_closed)
@@ -738,13 +801,17 @@ class CounterSaleActivity : BaseActivity() {
                     val full = dao.saleWithLines(saleId) ?: return@runCatching null
                     Triple(full, full.sale.partyId?.let { dao.liveBalance(it) }, com.innovation313.roshankhata.data.Loyalty.onReceipt(dao, full.sale))
                 }.getOrNull()
-            } ?: return@launch
+            }
             if (isFinishing || isDestroyed) return@launch
+            if (built == null) { toast(R.string.ledger_report_failed); return@launch }
             val (sale, balance, points) = built
             val shop = com.innovation313.roshankhata.data.BusinessProfile.receiptHeader(this@CounterSaleActivity)
-            val text = SaleReceiptText.build(AndroidWords(this@CounterSaleActivity), shop, sale, balance, points)
+            val voided = sale.sale.status == com.innovation313.roshankhata.data.SaleStatus.VOID
+            val receipt = SaleReceiptText.build(AndroidWords(this@CounterSaleActivity), shop, sale, balance, points)
+            // Said on the paper itself, not only in the title: a voided ticket's print must not pass for a sale's.
+            val text = if (voided) "*** " + getString(R.string.pos_status_void) + " ***\n" + receipt else receipt
             MaterialAlertDialogBuilder(this@CounterSaleActivity)
-                .setTitle(sale.sale.saleNumber)
+                .setTitle(sale.sale.saleNumber + if (voided) " \u00b7 " + getString(R.string.pos_status_void) else "")
                 .setMessage(text)
                 .setPositiveButton(R.string.print_short) { _, _ ->
                     com.innovation313.roshankhata.ui.TextReceipt.print(this@CounterSaleActivity, lifecycleScope, text, cash = false, direct = true)
@@ -831,7 +898,8 @@ class CounterSaleActivity : BaseActivity() {
         lifecycleScope.launch {
             val id = withContext(Dispatchers.IO) {
                 runCatching { com.innovation313.roshankhata.data.SaleInvoice.of(dao, saleId, AndroidWords(this@CounterSaleActivity)) }.getOrNull()
-            } ?: return@launch
+            }
+            if (id == null) { toast(R.string.invoice_pdf_failed); return@launch }
             startActivity(Intent(this@CounterSaleActivity, InvoiceEditorActivity::class.java).putExtra(InvoiceEditorActivity.EXTRA_INVOICE_ID, id))
         }
     }
@@ -850,33 +918,48 @@ class CounterSaleActivity : BaseActivity() {
             .setPositiveButton(R.string.pos_void) { _, _ ->
                 val reason = input.text.toString().trim()
                 if (reason.isEmpty()) { toast(R.string.pos_err_reason); return@setPositiveButton }
-                lifecycleScope.launch {
+                val book = dao
+                val app = applicationContext
+                val till = draft
+                val goods = products
+                // The void, and with it the ticket put back to correct, run where a rebuilt screen cannot cut them off (22
+                // Dec 2026, BC-1878: turned after the void was written, the goods never came back on the counter). The
+                // till is the ViewModel's, so the rebuilt screen has the lines.
+                val work = com.innovation313.roshankhata.data.AppScope.async {
                     // A ticket with goods already back, or from a day that is closed, is not voided:
                     // a return is the way (21 Oct 2026), and the screen says which.
-                    val refusal = withContext(Dispatchers.IO) { runCatching { dao.voidRefusal(saleId) }.getOrNull() }
-                    val voided = if (refusal != null) null else withContext(Dispatchers.IO) { runCatching { dao.voidSale(saleId, reason, allowedBy = allowedBy) } }
-                    val ok = voided?.getOrNull() == true
-                    if (ok) com.innovation313.roshankhata.data.Snapshots.afterSale(this@CounterSaleActivity)
-                    voided?.exceptionOrNull()?.let { android.util.Log.w("RoshanKhata", "sale not voided", it) }
-                    if (ok && correct && draft.isEmpty) {
-                        val again = withContext(Dispatchers.IO) {
-                            runCatching { dao.saleWithLines(saleId)?.let { it to dao.pointsSpentOn(saleId, it.sale.saleNumber) } to Counter.onHand(dao) }.getOrNull()
-                        }
-                        val full = again?.first?.first
-                        val spentPoints = again?.first?.second ?: 0.0
-                        val stock = again?.second
-                        if (full != null && stock != null) {
-                            draft.reRing(full, onHandOf = { stock[it] }, productOf = { id -> products.firstOrNull { it.id == id } }, pointsSpent = spentPoints)
-                            message = getString(R.string.pos_void_corrected, number)
-                            reload()
-                            return@launch
-                        }
+                    val refusal = runCatching { book.voidRefusal(saleId) }.getOrNull()
+                    val done = if (refusal != null) null else runCatching { book.voidSale(saleId, reason, allowedBy = allowedBy) }
+                    val ok = done?.getOrNull() == true
+                    if (ok) com.innovation313.roshankhata.data.Snapshots.afterSale(app)
+                    done?.exceptionOrNull()?.let { android.util.Log.w("RoshanKhata", "sale not voided: " + com.innovation313.roshankhata.data.LogText.trace(it)) }
+                    val again = if (!ok || !correct) null else runCatching {
+                        book.saleWithLines(saleId)?.let { full -> Triple(full, book.pointsSpentOn(saleId, full.sale.saleNumber), Counter.onHand(book)) }
+                    }.getOrNull()
+                    val rung = again != null && withContext(Dispatchers.Main) {
+                        val (full, spentPoints, stock) = again
+                        // Only onto an empty counter, asked again here: the ticket being rung up is never cleared.
+                        if (till.isEmpty) {
+                            till.reRing(full, onHandOf = { stock[it] }, productOf = { id -> goods.firstOrNull { it.id == id } }, pointsSpent = spentPoints)
+                            true
+                        } else false
+                    }
+                    Voided(refusal, done?.exceptionOrNull(), ok, rung)
+                }
+                lifecycleScope.launch {
+                    val v = work.await()
+                    val ok = v.ok
+                    val refusal = v.refusal
+                    if (v.rung) {
+                        message = getString(R.string.pos_void_corrected, number)
+                        reload()
+                        return@launch
                     }
                     message = when {
                         ok -> getString(R.string.pos_voided) + " " + number
                         refusal != null -> com.innovation313.roshankhata.screens.voidRefusalWord(refusal, "")
                             .let { w -> if (w.isEmpty()) getString(R.string.pos_void_failed) else getString(com.innovation313.roshankhata.data.WordIds.string(w)) }
-                        else -> voided?.exceptionOrNull()?.let { failWord(it, R.string.pos_void_failed) }
+                        else -> v.failure?.let { failWord(it, R.string.pos_void_failed) }
                             ?: getString(R.string.pos_void_failed)
                     }
                     reload()
@@ -885,6 +968,9 @@ class CounterSaleActivity : BaseActivity() {
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
+
+    /** What came of a void: why it was refused, or what went wrong; [rung]: its goods are back on the counter to correct. */
+    private class Voided(val refusal: com.innovation313.roshankhata.data.SaleMath.VoidRefusal?, val failure: Throwable?, val ok: Boolean, val rung: Boolean)
 
     /** Goods back against a ticket: the shared ReturnForm in a dialog, posted in one transaction. */
     private fun startReturn(saleId: Long, allowedBy: String?, resume: List<String>? = null) {
@@ -910,10 +996,25 @@ class CounterSaleActivity : BaseActivity() {
                         com.innovation313.roshankhata.screens.ReturnForm(draft, onCancel = { dialog.dismiss() }, message = problem, onPost = {
                             // The form calls this only while nothing is being posted (ReturnDraft.posting).
                             draft.posting = true
+                            // Taken here, once, with the return's own identity: posted again from a rebuilt screen, the
+                            // book gives back the return already written instead of a second refund.
+                            val ret = draft.toReturn()
+                            val items = draft.toItems()
+                            val book = dao
+                            val app = applicationContext
+                            // As a sale (22 Dec 2026, BC-1878): written where a rebuilt screen cannot cut it off, and the
+                            // kept form let go in the same job, so it is not offered again.
+                            val work = com.innovation313.roshankhata.data.AppScope.async {
+                                runCatching { book.postReturn(ret, items, allowedBy = allowedBy) }.also { r ->
+                                    if (r.isSuccess) {
+                                        returnKeep.write(null)
+                                        com.innovation313.roshankhata.data.Snapshots.afterSale(app)
+                                    }
+                                }
+                            }
                             lifecycleScope.launch {
                                 try {
-                                    val r = withContext(Dispatchers.IO) { runCatching { dao.postReturn(draft.toReturn(), draft.toItems(), allowedBy = allowedBy) } }
-                                    com.innovation313.roshankhata.data.Snapshots.afterSale(this@CounterSaleActivity)
+                                    val r = work.await()
                                     r.onSuccess { id ->
                                         val number = withContext(Dispatchers.IO) { dao.getReturn(id)?.returnNumber }.orEmpty()
                                         message = getString(R.string.pos_return_posted, number)
@@ -934,7 +1035,7 @@ class CounterSaleActivity : BaseActivity() {
                                                 .show()
                                         }
                                     }.onFailure {
-                                        android.util.Log.w("RoshanKhata", "return not posted", it)
+                                        android.util.Log.w("RoshanKhata", "return not posted: " + com.innovation313.roshankhata.data.LogText.trace(it))
                                         problem = failWord(it, R.string.pos_return_failed)
                                     }
                                 } finally { draft.posting = false }
@@ -944,6 +1045,10 @@ class CounterSaleActivity : BaseActivity() {
                 }
             }
             dialog.show()
+            // A ComposeView holds no text box when the dialog is built, so the window refused the keyboard and the reason,
+            // which a return must have, could not be typed (22 Dec 2026, BC-1879; the stock count's fault of 8 Nov).
+            com.innovation313.roshankhata.ui.FormFocus.allowKeyboard(dialog)
+            com.innovation313.roshankhata.ui.FormFocus.noAutofill(view)
         }
     }
 
@@ -952,5 +1057,8 @@ class CounterSaleActivity : BaseActivity() {
     private companion object {
         /** How long typing rests before a ticket or return list is searched again: the customer screen's own pause. */
         const val SEARCH_PAUSE_MS = 180L
+        const val STATE_SALE_TITLE = "sale_saved_title"
+        const val STATE_SALE_CHANGE = "sale_saved_change"
+        const val STATE_SALE_RECEIPT = "sale_saved_receipt"
     }
 }
