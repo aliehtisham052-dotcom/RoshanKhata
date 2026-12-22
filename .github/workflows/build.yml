@@ -152,6 +152,18 @@ jobs:
         run: |
           python3 -I scripts/ci_junit_summary.py app/build/test-results/testDebugUnitTest shared/build/test-results/desktopTest desktop/build/test-results/test
 
+      # The golden answers skip themselves on about one day in six; said here as a warning, and stops the Play bundle in
+      # aab.yml (RK-070).
+      - name: Were the golden answers checked in this run
+        if: always()
+        run: python3 -I scripts/check_must_run.py --warn HudhudGoldenAnswersTest app/build/test-results/testDebugUnitTest
+
+      # The tests' build wrote Room's schema into app/schemas: it must be the file already checked in (RK-029). A new
+      # version's file is printed as base64, to be checked in from the log.
+      - name: The Room schema is the one checked in
+        if: ${{ !cancelled() }}
+        run: python3 -I scripts/check_schema_frozen.py
+
       # The golden files this run produced that are new or differ from the checked-in ones, as one base64 tar.gz between
       # markers in the job's log (16 Nov 2026): the log is readable where the artifact's storage host is not, and base64
       # cannot be hit by the log's masking of secret values. Decode, read, then check in (see HudhudGoldenAnswersTest).
@@ -274,6 +286,15 @@ jobs:
       - name: 16 KB pages
         if: success()
         run: python3 scripts/check_16kb.py out/RoshanKhata-latest.apk
+
+      # Only an APK signed with the owner's own key is published (RK-074): without the keystore secret the build falls back
+      # to this runner's throwaway key and the phone refuses the update. A pull request has no secrets and publishes nothing.
+      - name: The APK carries the owner's key
+        if: success() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/kmp-'))
+        run: |
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs out/RoshanKhata-latest.apk > /tmp/certs.txt
+          python3 -I scripts/check_apk_signer.py com.innovation313.roshankhata.dev < /tmp/certs.txt
 
       # The phone test pack (docs/phone-pack-02dec2026.md) must be reachable in the owner's test APK. Reported, not blocking:
       # a miss here must not hold back the APK itself (the Play bundle's own check in aab.yml is the blocking one).

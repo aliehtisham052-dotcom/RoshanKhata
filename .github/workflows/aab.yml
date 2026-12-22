@@ -29,14 +29,22 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      # To ask whether this commit passed Strings and On-device tests; it cannot start or change a run.
+      actions: read
     # What the publish job needs: the versionCode for the release notes, and which artifacts exist
     # (an id is empty when its upload never ran, so the publish job publishes only what was made).
     outputs:
       version_code: ${{ steps.vc.outputs.code }}
+      version_name: ${{ steps.vc.outputs.name }}
+      map_artifact: ${{ steps.map_up.outputs.artifact-id }}
       aab_artifact: ${{ steps.aab_up.outputs.artifact-id }}
       apk_artifact: ${{ steps.apk_up.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # merge_gate.sh below runs the bank provenance tests, which read the git history of bank.tsv (as strings.yml):
+          # with the default single commit this job failed at its own gate every time (RK-062).
+          fetch-depth: 0
 
       # R102 (23 Oct 2026): Play refuses a versionCode it has seen, and the release-aab asset is
       # overwritten by every run, so a repeat run with the same number clobbered the last good
@@ -51,14 +59,24 @@ jobs:
           SAME_VERSION: ${{ inputs.same_version }}
         run: |
           code=$(grep -oE '^\s*versionCode = [0-9]+' app/build.gradle.kts | grep -oE '[0-9]+' | head -1)
+          name=$(grep -oE '^\s*versionName = "[0-9][0-9.]*"' app/build.gradle.kts | grep -oE '[0-9][0-9.]*' | head -1)
           if [ -z "$code" ]; then echo "::error::versionCode not found in app/build.gradle.kts"; exit 1; fi
+          if [ -z "$name" ]; then echo "::error::versionName not found in app/build.gradle.kts"; exit 1; fi
           echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          last=$(gh release view release-aab --repo "$GITHUB_REPOSITORY" --json body --jq .body 2>/dev/null \
-            | grep -oE 'versionCode: [0-9]+' | grep -oE '[0-9]+' | head -1 || true)
-          if [ -z "$last" ]; then
-            echo "::notice::No versionCode recorded on release-aab yet; building $code (Play itself refuses one it has seen)."
-          elif [ "$code" -gt "$last" ]; then
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          body=$(gh release view release-aab --repo "$GITHUB_REPOSITORY" --json body --jq .body 2>/dev/null || true)
+          last=$(echo "$body" | grep -oE 'versionCode: [0-9]+' | grep -oE '[0-9]+' | head -1 || true)
+          last_name=$(echo "$body" | grep -oE 'versionName: [0-9][0-9.]*' | grep -oE '[0-9][0-9.]*' | head -1 || true)
+          # Before the notes carried them: what is on Play is versionCode 3, versionName 1.2.0 (22 Dec 2026, RK-075).
+          last=${last:-3}
+          if [ -z "$last_name" ] && [ "$last" -eq 3 ]; then last_name=1.2.0; fi
+          # The owner and a problem report know a release by its name: two releases may not share one.
+          if [ "$code" -gt "$last" ] && [ "$name" = "$last_name" ]; then
+            echo "::error::versionName is still $name, the last release's ($last). Raise versionName with versionCode in app/build.gradle.kts."
+            exit 1
+          fi
+          if [ "$code" -gt "$last" ]; then
             echo "::notice::versionCode $code (the last bundle was $last)."
           elif [ "$SAME_VERSION" = "true" ] && [ "$code" -eq "$last" ]; then
             echo "::warning::Building versionCode $code again, as asked: upload it only if $code never reached Play."
@@ -67,12 +85,30 @@ jobs:
             exit 1
           fi
 
+      # The two workflows that see what this one cannot (22 Dec 2026, RK-064): the app on a real Android with R8 on, and the
+      # Strings checks of this very commit. A bundle is built only from a commit where both ended green.
+      - name: This commit passed Strings and On-device tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          missing=""
+          for pair in "strings.yml|Strings|" "instrumented.yml|On-device tests|(API 30)"; do
+            file=${pair%%|*}; rest=${pair#*|}; name=${rest%%|*}; must=${rest#*|}
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$file/runs?head_sha=$GITHUB_SHA&status=success&per_page=100" \
+              --jq "[.workflow_runs[] | select(.display_title | contains(\"$must\"))] | length")
+            if [ "${n:-0}" -gt 0 ]; then echo "$name: passed on $GITHUB_SHA"; else missing="$missing, $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Not passed on this commit yet: ${missing#, }. Run them from the Actions tab on this branch (On-device tests with api_level 30), wait for green, then run this again."
+            exit 1
+          fi
+
       # R37 (23 Oct 2026): the one build that reaches shopkeepers was the only one packaged with no
       # correctness gate. The string checks (seconds, plain Python) and the same tests as build.yml
       # run before the keystore is even decoded; a red one stops the release.
       - name: Strings and generated copies (every Strings check, scripts/merge_gate.sh)
         run: |
-          pip install --quiet pillow
+          pip install --quiet --only-binary :all: --require-hashes -r scripts/requirements-ci.txt
           # merge_gate.sh skips the apt-get lines of strings.yml (it does not install); the cycle self-test needs numpy.
           sudo apt-get install -y -q python3-numpy
           bash scripts/merge_gate.sh
@@ -93,7 +129,7 @@ jobs:
       - name: Firebase config (wake-up)
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: python3 scripts/google_services.py
+        run: python3 scripts/google_services.py --required
 
       # The keystore exists as a file only for the length of this run, in the
       # runner's own temp directory, and is never written into the workspace.
@@ -113,6 +149,14 @@ jobs:
           why=$(grep -A12 "What went wrong" /tmp/test_output.txt | grep -v "^--$" | head -14 | tr -d '\r' | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           [ -n "$why" ] && echo "::error title=What went wrong::$why"
           true
+
+      # Hudhud's golden answers skip themselves on about one day in six, and Gradle calls that a success (RK-070).
+      - name: The golden answers were checked in this run
+        run: python3 -I scripts/check_must_run.py HudhudGoldenAnswersTest app/build/test-results/testDebugUnitTest
+
+      # A book already on a phone opens only if its version's schema never changed (RK-029).
+      - name: The Room schema is the one checked in
+        run: python3 -I scripts/check_schema_frozen.py
 
       - name: Decode keystore
         env:
@@ -173,6 +217,14 @@ jobs:
           echo "## Signed AAB ready" >> $GITHUB_STEP_SUMMARY
           echo "Download it from the Artifacts section of this run." >> $GITHUB_STEP_SUMMARY
 
+      # What no APK test can show, read from the bundle itself: every language in every install (RK-061), and R8's own
+      # scores with the DEX size, which Play measures from 15 Feb 2027 (RK-069).
+      - name: Every language is in every install, and R8 did its work
+        run: |
+          AAB=$(find app/build/outputs/bundle/release -name '*.aab' | head -1)
+          python3 -I scripts/check_bundle_languages.py "$AAB"
+          python3 -I scripts/check_r8_scores.py "$AAB"
+
       # The phone test pack (docs/phone-pack-02dec2026.md) belongs to the owner's test APK only. Proof from the bundle itself,
       # not from the build file: no manifest entry, no screen code, no measuring loop.
       - name: The phone test pack is not in the Play bundle
@@ -186,6 +238,18 @@ jobs:
           name: RoshanKhata-release-aab
           path: app/build/outputs/bundle/release/*.aab
           retention-days: 14
+
+      # Without the mapping file every future crash report is a list of a(),
+      # b(), c(). It is generated per build and cannot be recreated later, so
+      # it is kept beside the bundle it belongs to: here right after it (before
+      # the APK below writes the folder again), and for good on the release's own
+      # tag by the publish job.
+      - id: map_up
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: RoshanKhata-r8-mapping
+          path: app/build/outputs/mapping/release/
+          retention-days: 90
 
       # THE MINIFIED APK, and why this step had to exist.
       #
@@ -212,15 +276,6 @@ jobs:
           name: RoshanKhata-release-apk-minified
           path: app/build/outputs/apk/release/*.apk
           retention-days: 14
-
-      # Without the mapping file every future crash report is a list of a(),
-      # b(), c(). It is generated per build and cannot be recreated later, so
-      # it is kept beside the bundle it belongs to.
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: RoshanKhata-r8-mapping
-          path: app/build/outputs/mapping/release/
-          retention-days: 90
 
   # Publishing, apart from the signing (8 Nov 2026 review, M29's second half): the repository's write
   # token and nothing else -- no keystore, no passwords, no Firebase config, no Gradle, no checkout.
@@ -259,6 +314,35 @@ jobs:
           mkdir -p out-aab
           cp "$AAB" out-aab/RoshanKhata-release.aab
 
+      - name: Take the bundle's R8 map
+        if: needs.aab.outputs.map_artifact != ''
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: RoshanKhata-r8-mapping
+          path: r8-map
+
+      # EVERY RELEASE KEEPS ITS OWN COPY (22 Dec 2026, RK-063). release-aab below holds one file and each run overwrites it,
+      # so after a bad update there was no last good bundle, no map to read its crashes with and no note of its commit.
+      # Written before release-aab is touched, on a tag named for the versionCode, and never overwritten: the same number
+      # built again gets the run's number too. What to do with it: docs/release-runbook.md.
+      - name: Keep this release on its own tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CODE: ${{ needs.aab.outputs.version_code }}
+          NAME: ${{ needs.aab.outputs.version_name }}
+        run: |
+          mkdir -p keep
+          cp out-aab/RoshanKhata-release.aab "keep/RoshanKhata-$NAME-$CODE.aab"
+          if [ -d r8-map ]; then (cd r8-map && zip -qr "../keep/r8-map-$CODE.zip" .); else echo "::warning::No R8 map to keep with versionCode $CODE."; fi
+          (cd keep && sha256sum -- * > ../SHA256SUMS.txt) && mv SHA256SUMS.txt keep/ && cat keep/SHA256SUMS.txt
+          tag="play-v$CODE"
+          if gh release view "$tag" >/dev/null 2>&1; then tag="play-v$CODE-run$GITHUB_RUN_NUMBER"; fi
+          printf 'The bundle, its R8 map and their SHA-256, kept for good.\n\nversionCode: %s\nversionName: %s\nCommit: %s\n\nWhether Play received it is written in the Play Console, not here.\n' \
+            "$CODE" "$NAME" "$GITHUB_SHA" > notes.txt
+          gh release create "$tag" keep/* --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Roshan Khata $NAME ($CODE)" --notes-file notes.txt
+
       - name: Publish the bundle as a downloadable file
         if: needs.aab.outputs.aab_artifact != ''
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
@@ -272,6 +356,7 @@ jobs:
             **Commit:** ${{ github.sha }}
 
             versionCode: ${{ needs.aab.outputs.version_code }}
+            versionName: ${{ needs.aab.outputs.version_name }}
           files: out-aab/RoshanKhata-release.aab
           make_latest: false
           prerelease: true

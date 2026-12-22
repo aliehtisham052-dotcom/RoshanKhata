@@ -126,6 +126,8 @@ on:
       - 'app/build.gradle.kts'
       - 'scripts/anr_guards.py'
       - 'scripts/anr_ratchet.txt'
+  # By hand too: aab.yml asks for a green run of this on the release's own commit, whichever files that commit touched.
+  workflow_dispatch:
   pull_request:
     paths:
       - 'app/src/main/res/values*/strings.xml'
@@ -242,6 +244,10 @@ on:
       - 'scripts/anr_guards.py'
       - 'scripts/anr_ratchet.txt'
 
+# Reads the repository and nothing else (RK-037).
+permissions:
+  contents: read
+
 jobs:
   parity:
     runs-on: ubuntu-24.04
@@ -263,7 +269,7 @@ jobs:
         run: python3 scripts/check_icon_direction.py
       - name: The launcher icon and the splash fit the shapes phones cut them to
         run: |
-          pip install --quiet pillow
+          pip install --quiet --only-binary :all: --require-hashes -r scripts/requirements-ci.txt
           python3 scripts/check_icon_fit.py
       - name: The computer's invoice designs are the phone's (generated copies up to date)
         run: python3 scripts/gen_desktop_invoice.py --check
@@ -342,6 +348,18 @@ jobs:
       # owner's decision; a new ungated write, a new bare path or a gate taken off a scheme's edit, claim or delete fails.
       - name: No DAO write loses its gate (the ratchet)
         run: python3 scripts/check_dao_gates.py --ratchet
+      # The release checkers catch each planted fault (22 Dec 2026, RK-029, 061, 068, 069, 070, 074), and the Store package's
+      # manifest is right as it stands. The rest of them read a built bundle, in aab.yml and build.yml.
+      - name: The release checkers catch each planted fault
+        run: |
+          python3 -I scripts/check_bundle_languages.py --self-test
+          python3 -I scripts/check_r8_scores.py --self-test
+          python3 -I scripts/check_schema_frozen.py --self-test
+          python3 -I scripts/check_must_run.py --self-test
+          python3 -I scripts/check_apk_signer.py --self-test
+          python3 -I scripts/test_google_services.py
+          python3 scripts/test_release_workflows.py
+          python3 -I scripts/check_msix_manifest.py --self-test && python3 -I scripts/check_msix_manifest.py
       # BC-192, BC-195, BC-225: a release is published from a job without the signing/Firebase secrets, no file git ignores
       # is still tracked, and every CSV import reads its text through CsvImport.decode (Excel's encodings).
       - name: Release jobs hold no secrets, nothing ignored is tracked, CSV reads are decoded
