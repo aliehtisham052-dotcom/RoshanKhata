@@ -94,7 +94,7 @@ class DeskWordsTest {
                 "• Your customers usually take 1 day",
                 "• Oldest unpaid amount has waited 40 days",
                 "• Usually pays around day 5 of the month",
-                "• Later than his usual payments",
+                "• " + desktopWords(Locale.US).text(W.radar_behind),
                 "• Promises kept: 1 of 3",
                 "• Reminder that worked last: Plain",
                 "",
