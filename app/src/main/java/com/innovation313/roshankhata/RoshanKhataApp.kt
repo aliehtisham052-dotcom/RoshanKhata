@@ -67,6 +67,10 @@ class RoshanKhataApp : Application() {
             }
         )
         CrashLog.install(this)
+        // Freezes and system kills leave no Java exception, so the crash file above never hears of them: what Android itself
+        // noted about the last closes is written beside it (22 Dec 2026, H5-07). Off the main thread, and never in the way.
+        val noting = this
+        Thread { runCatching { CrashLog.noteExits(noting) } }.start()
         // Live sync's passed-over failures go to their own small file, never shown as a crash (23 Oct 2026).
         com.innovation313.roshankhata.data.SyncLog.install(this)
         // Pictures a restore was renaming when the app was killed get their names back (23 Oct 2026, R39). Off the main thread.

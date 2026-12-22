@@ -30,18 +30,19 @@
 
 <h1>Roshan Khata — Privacy Policy</h1>
 <p class="tagline">Har Hisaab Roshan · By Innovation 313</p>
-<p class="updated">Last updated: 25 November 2026 · <a href="privacy-policy-ur.html" hreflang="ur" lang="ur" dir="rtl">اردو میں پڑھیں</a></p>
+<p class="updated">Last updated: 22 December 2026 · <a href="privacy-policy-ur.html" hreflang="ur" lang="ur" dir="rtl">اردو میں پڑھیں</a></p>
 
 <div class="highlight">
   <strong>The short version:</strong> Roshan Khata keeps your business records on
   your own phone. We do not collect your ledger, and we never sell or share your data. The few
   optional features that pass something over the internet (live sync, an heir's
   copy) send it <strong>locked with a key only your devices hold</strong>, so the
-  servers that carry it cannot read it. The one exception is the optional
-  <strong>customer khata link</strong> (section 23): if you send a customer a
-  link, the customer's name and balance are kept on our web hosting so that the
-  customer can open the page. Cloud backup, if you turn it on, goes to
-  <em>your own</em> Google Drive — not to us.
+  servers that carry it cannot read it. The optional
+  <strong>customer khata link</strong> (section 23) is locked too, but its key
+  is in the link itself: anyone who has the link can open that one customer's
+  page. Cloud backup, if you turn it on, goes to <em>your own</em> Google Drive —
+  not to us. The app does not lock that copy; your Google account protects it
+  (section 8).
 </div>
 
 <h2>1. Who we are</h2>
@@ -61,7 +62,9 @@
   invoices, supplier bills (with batch numbers and expiry dates), products and
   stock, crop seasons, company schemes, and, if you use it, your staff's names,
   attendance and pay. It also keeps your shop's own profile: its name, address,
-  phone, email, tax number, logo, stamp, signature and payment QR. All of this
+  phone, email, tax number, logo, stamp, signature and payment QR, and the
+  assistant's notes: only the short notes you choose to save for the app's
+  assistant. These notes are also in your own backups. All of this
   is kept <strong>locally on your device</strong>. It is not sent to us, and we
   have no access to it.
 </p>
@@ -147,10 +150,16 @@
   your device and wherever you choose to send it. We are not involved.
 </p>
 <p>
-  <strong>Backup password (optional):</strong> if you set one, every backup of the book, and its photos on Google Drive, that leaves your device (a
-  saved or shared file, Google Drive, or the computer's chosen folder) is locked with AES-256 under a key made from
-  your password. The password is kept only on that device, sealed by its own lock (Android Keystore or Windows DPAPI),
+  <strong>Backup password:</strong> a backup file you save, share or send to your other device, and the copy the
+  computer puts in the folder you chose, are locked with AES-256 under a key made from your password. This is on by
+  default: the app asks you for a password the first time. You can turn it off, and the app then says that the file is
+  open. The password is kept only on that device, sealed by its own lock (Android Keystore or Windows DPAPI),
   and is never sent anywhere. We cannot open a locked backup or recover a forgotten password.
+</p>
+<p>
+  <strong>Not locked by the app:</strong> the Google Drive backup and its photos, and the file you make for a helper
+  (section 6). The Drive copy is protected by your Google account: anyone who can get into that account could read it,
+  so keep the account safe. The helper's file can be read by anyone who has it, so send it only to your helper.
 </p>
 
 
@@ -171,9 +180,10 @@
   You can attach a photo to a customer (their face, so you recognise them) and
   a photo of a bill to an entry. Both are taken with your phone's own camera
   app, or picked from your gallery, and are stored <strong>only on your
-  phone</strong>. They are never uploaded to us. A customer's photo is
-  deliberately kept <strong>off</strong> statements — a statement gets
-  forwarded, and your customer did not agree to their face travelling with it.
+  phone</strong>, and in your own Google Drive if you turn on its photo backup. They are never uploaded to us.
+  A customer's photo is <strong>off</strong> statements unless you turn it on in
+  Business Profile — a statement gets forwarded, so ask your customer before
+  you let their face travel with it.
 </p>
 
 <h2>11. Voice entry and talking to Hudhud</h2>
@@ -363,21 +373,25 @@
   your devices and can refuse. Only if you do not refuse within the wait you chose
   (30 days unless you change it) does the relay hand your heir the locked key, and
   your heir then sees a <strong>read-only</strong> copy. Removing an heir changes the
-  key; turning Waris off deletes the copy from the relays. The heir's "Waris card"
+  key; turning Waris off deletes the copy from the relays. The wait itself is kept by
+  the relay's clock: it is the relay, not your phone, that holds the locked key back
+  until the wait is over. The heir's "Waris card"
   holds their key: keep it as you would keep a key.
 </p>
 
 <h2>23. Customer khata link and Mera Khata (optional, off until you send a link)</h2>
 <p>
   From a customer's page you can choose <strong>Send khata link</strong>. The app first
-  tells you what will go. This feature is <strong>not</strong> locked so that we cannot
-  read it: to let your customer see their balance on a web page, the following is
-  kept on Innovation 313's web hosting (khata.ehtisham.shop): the customer's name, your
+  tells you what will go. To let your customer see their balance on a web page, the
+  following is locked on your device and kept in that locked form on Innovation 313's web hosting
+  (khata.ehtisham.shop): the customer's name, your
   shop's name, the balance and which way it runs, and the day you last wrote in
-  the account. Anyone who has the link can open the page, so send it only to that
+  the account. The key is only in the link, in the part after the # sign, which a browser
+  does not send to a server, so our server keeps bytes it cannot read; the page opens in your
+  customer's own browser or app. <strong>Anyone who has the link can open the page</strong>, so send it only to that
   customer. You can stop a link from the same menu, which removes the page.
   A page the shop stops using is removed after 180 days. The hosting
-  provider and our server see the internet address and time of each request, as every
+  provider and our server see the internet address, time and size of each request, as every
   web server does. Nothing is sent for a customer to whom you never send a link, and
   no other part of your book (entries, goods, notes, phone numbers) is sent.
 </p>
@@ -406,7 +420,7 @@
   <li><strong>Our web hosting</strong> — customer khata pages (section 23).</li>
   <li><strong>Time-stamping services</strong> (FreeTSA, Sectigo, DigiCert) — only the
       fingerprint, only if you turn on Kitab ki Muhar (section 20).</li>
-  <li><strong>GitHub</strong> — at most every six hours the app reads a small public
+  <li><strong>GitHub</strong> — at most every six hours, or 10 minutes after a try that failed, the app reads a small public
       file on Innovation 313's GitHub page. It is a stop switch for live sync, the
       heir's copy and the seal requests, and the app reads it while one of
       those features is in use. Once a day the Windows app also reads a small version file from the same GitHub page
@@ -440,6 +454,10 @@
       the features listed in section 24: your own Google Drive backup, live sync and the heir's copy,
       customer khata links, the time-stamping services, and the stop-switch file. Nothing is
       sent for a feature you have not turned on.</li>
+  <li><strong>Local network</strong> (newer Android versions) — only to reach your own computer or
+      other phone on the same Wi-Fi, as described in section 17.</li>
+  <li><strong>Saving to Downloads</strong> (Android 7 to 9 only) — asked at the moment you save a
+      backup or a report to your phone's Downloads folder. Newer versions need no permission for it.</li>
   <li><strong>Contacts (read)</strong> — only when you tap Import, to bring the
       customers you pick into the app, as described above. Never uploaded. On
       newer Android versions the phone's own contact picker is used instead,
@@ -470,8 +488,9 @@
 <h2>27. Your rights</h2>
 <ul>
   <li>You can delete any customer, entry, bill or invoice from within the app.
-      Deleted items wait in the Recycle Bin for 30 days, so a mistake can be
-      undone, and are then removed for good.</li>
+      A single entry, bill, cheque, cashbook row or document waits in the Recycle Bin for 30 days, so a
+      mistake can be undone, and is then removed for good. A deleted customer or supplier, with
+      everything in their account, stays in the Recycle Bin until you choose <strong>Delete forever</strong>.</li>
   <li>You can erase everything on this phone at once with <strong>Backup &rarr;
       Erase all data</strong>. Your own Drive backup is left for you to keep or
       delete.</li>

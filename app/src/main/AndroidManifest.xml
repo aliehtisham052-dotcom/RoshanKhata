@@ -121,11 +121,14 @@
         <!--
           Ask Play Services to fetch the on-device text model when the app is
           installed, so Scan bill works the first time it is tapped instead of
-          failing while the model downloads.
+          failing while the model downloads. barcode_ui (22 Dec 2026, H5-04) is
+          the scanner of the counter, the products, the khata cards, the WiFi
+          code and Waris: without it the first scan of a new install needed the
+          internet. BarcodeReadyOfflineTest holds the two lists together.
         -->
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
-            android:value="ocr" />
+            android:value="ocr,barcode_ui" />
 
 
         <!--
