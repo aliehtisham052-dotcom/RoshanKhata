@@ -222,15 +222,18 @@ private fun OrderDialog(dao: KhataDao, draft: OrderDraft, suppliers: List<PartyW
                 if (draft.saving) return@FluentButton
                 // A line that cannot be read, or has no name, was left out without a word (RK-209): it is named, and Save waits.
                 draft.problem()?.let { problem = ReceiveMath.say(words, it); return@FluentButton }
+                Gates.needBy(Access.Permission.STOCK_ADJUST) { by ->
+                if (draft.saving) return@needBy
                 draft.saving = true
                 problem = null
                 scope.launch {
                     val order = PurchaseOrder(id = draft.existing?.order?.id ?: 0, partyId = draft.partyId!!, note = draft.note.trim().ifBlank { null }, createdBy = Access.userName)
-                    val id = withContext(Dispatchers.IO) { runCatching { dao.saveOrder(order, draft.toItems()) }.getOrNull() }
+                    val id = withContext(Dispatchers.IO) { runCatching { dao.saveOrder(order, draft.toItems(), allowedBy = by) }.getOrNull() }
                     // Not written: the form stays with all that was typed (RK-085: it said nothing at all).
                     if (id == null) { problem = words.text(W.save_failed_not_saved); return@launch }
                     saved(withContext(Dispatchers.IO) { runCatching { dao.getOrder(id)?.orderNumber }.getOrNull() }.orEmpty())
                 }.invokeOnCompletion { draft.saving = false }
+                }
             }, kind = ButtonKind.ACCENT, enabled = draft.valid && !draft.saving)
         }) {
             PartyPicker(suppliers, draft.partyId, onPick = { draft.partyId = it }, label = word(W.po_supplier), hint = word(W.search_parties))

@@ -2185,6 +2185,15 @@ interface KhataDao {
     @Query("UPDATE invoices SET templateId = :templateId WHERE id = :id AND isDeleted = 0 AND status NOT IN ('CONVERTED', 'CANCELLED')")
     suspend fun setInvoiceTemplate(id: Long, templateId: Int): Int
 
+    /** A saved document's design changed by hand (the owner, 22 Dec 2026): as [dropHeldByHand]. 0 when it is locked or gone. */
+    @Transaction
+    suspend fun changeInvoiceDesign(id: Long, templateId: Int, allowedBy: String? = null): Int {
+        Access.requireAllowed(Access.Permission.EDIT_BOOK, allowedBy)
+        val n = setInvoiceTemplate(id, templateId)
+        if (n > 0) log(AuditAction.DOC_EDITED, Access.userName, "invoices", id, byWhom(getInvoice(id)?.invoiceNumber, allowedBy))
+        return n
+    }
+
     /**
      * Editing a saved invoice replaces its whole item list rather than
      * trying to match old rows to new ones — far simpler and safer than a
@@ -5245,6 +5254,16 @@ interface KhataDao {
     @Query("UPDATE sales SET isDeleted = 1, deletedAt = :now WHERE id = :id AND status = 'held'")
     suspend fun dropHeldSale(id: Long, now: Long = System.currentTimeMillis())
 
+    /** A held ticket dropped by hand (the owner, 22 Dec 2026): a manager's PIN for a cashier, and its row in Who did what. */
+    @Transaction
+    suspend fun dropHeldByHand(id: Long, allowedBy: String? = null): Boolean {
+        Access.requireAllowed(Access.Permission.VOID, allowedBy)
+        val held = getSale(id)?.takeIf { it.status == SaleStatus.HELD && !it.isDeleted } ?: return false
+        dropHeldSale(id)
+        log(AuditAction.HELD_DROPPED, Access.userName, "sales", id, byWhom(auditAmount(held.grandTotal), allowedBy))
+        return true
+    }
+
     /**
      * A spreadsheet of products brought in (POS Phase 2): new names become
      * products, known names are updated field by field, a barcode another
@@ -5288,16 +5307,19 @@ interface KhataDao {
      * products as they now stand.
      */
     @Transaction
-    suspend fun assignInternalBarcodes(ids: List<Long>): List<Product> {
+    suspend fun assignInternalBarcodes(ids: List<Long>, allowedBy: String? = null): List<Product> {
+        Access.requireAllowed(Access.Permission.EDIT_BOOK, allowedBy)
         val out = ArrayList<Product>()
+        var given = 0
         for (id in ids) {
             val p = productById(id) ?: continue
             if (!p.barcode.isNullOrBlank()) { out += p; continue }
             val code = Barcodes.internalEan13(id)
             val coded = if (productByBarcode(code) == null) p.copy(barcode = code) else p
-            if (coded !== p) updateProduct(coded)
+            if (coded !== p) { updateProduct(coded); given++ }
             out += coded
         }
+        if (given > 0) log(AuditAction.BARCODES_GIVEN, Access.userName, "products", null, byWhom(given.toString(), allowedBy))
         return out
     }
 
@@ -5794,7 +5816,7 @@ interface KhataDao {
 
     /** A new order, numbered PO-, or a draft's lines replaced. Returns the id. */
     @Transaction
-    suspend fun saveOrder(order: PurchaseOrder, items: List<PurchaseOrderItem>): Long {
+    suspend fun saveOrder(order: PurchaseOrder, items: List<PurchaseOrderItem>, allowedBy: String? = null): Long {
         val lines = items.filter { !it.isDeleted && it.itemName.isNotBlank() && it.quantity > 0.0 }
         require(lines.isNotEmpty()) { "an order needs lines" }
         val id = if (order.id == 0L) {
@@ -5807,6 +5829,8 @@ interface KhataDao {
             order.id
         }
         insertOrderItems(lines.mapIndexed { i, l -> l.copy(id = 0, orderId = id, lineNo = i, isDeleted = false) })
+        // Who wrote it, on both platforms (the owner, 22 Dec 2026). The PIN is the computer's screen's: the phone's rule is unchanged.
+        log(AuditAction.ORDER_SAVED, Access.userName, "purchase_orders", id, byWhom(getOrder(id)?.orderNumber, allowedBy))
         return id
     }
 
@@ -6690,6 +6714,9 @@ private fun requireBookAmount(amount: Double) {
         "not an amount the book may hold: $amount"
     }
 }
+
+/** An audit row's detail, and who gave the PIN for it when the one signed in had not the right himself. */
+private fun byWhom(detail: String?, allowedBy: String?): String? = listOfNotNull(detail, allowedBy?.takeIf { it.isNotBlank() }).joinToString(" . ").ifEmpty { null }
 
 /** A bill's entry time: its own when the bill is dated that same day, else the bill's day (3 Nov 2026 audit, L09). */
 private fun onBillDay(entryTime: Long, billDate: Long): Long =

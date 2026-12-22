@@ -451,9 +451,12 @@ fun ProductsPane(
             title = word(W.products_labels), text = words.text(W.products_labels_assign, missing.size), confirm = word(W.products_labels),
             onConfirm = {
                 assignCodes = null
-                scope.launch {
-                    val coded = withContext(Dispatchers.IO) { dao.assignInternalBarcodes(missing.map { it.id }) }
-                    printLabels(shown.map { p -> coded.firstOrNull { it.id == p.id } ?: p })
+                // A new code on a product is a change to the book: a manager's PIN for a cashier (the owner, 22 Dec 2026).
+                Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by ->
+                    scope.launch {
+                        val coded = withContext(Dispatchers.IO) { dao.assignInternalBarcodes(missing.map { it.id }, allowedBy = by) }
+                        printLabels(shown.map { p -> coded.firstOrNull { it.id == p.id } ?: p })
+                    }
                 }
             },
             onDismiss = { assignCodes = null }
@@ -921,9 +924,12 @@ fun InvoicesPane(
                                     saved = saved.templateId,
                                     onShow = { look = it },
                                     onApply = { t ->
-                                        scope.launch {
-                                            withContext(Dispatchers.IO) { dao.setInvoiceTemplate(saved.id, t) }
-                                            full = saved.copy(templateId = t)
+                                        Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by ->
+                                            scope.launch {
+                                                // 0: converted or cancelled meanwhile; the page keeps the design the book holds.
+                                                val n = withContext(Dispatchers.IO) { dao.changeInvoiceDesign(saved.id, t, allowedBy = by) }
+                                                if (n > 0) full = saved.copy(templateId = t) else look = null
+                                            }
                                         }
                                     },
                                     modifier = Modifier.weight(1f)

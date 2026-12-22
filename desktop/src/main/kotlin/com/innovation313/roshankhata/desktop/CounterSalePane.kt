@@ -759,9 +759,11 @@ fun CounterSalePane(
                     CancelButton({ dropping = null }, kind = ButtonKind.STANDARD)
                     FluentButton(word(W.pos_drop_held), {
                         dropping = null
-                        scope.launch {
-                            withContext(Dispatchers.IO) { runCatching { dao.dropHeldSale(h.id) } }.onFailure { fail(counterFail(it)) }
-                            tick++
+                        Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.VOID) { by ->
+                            scope.launch {
+                                withContext(Dispatchers.IO) { runCatching { dao.dropHeldByHand(h.id, allowedBy = by) } }.onFailure { fail(counterFail(it)) }
+                                tick++
+                            }
                         }
                     }, kind = ButtonKind.DANGER)
                 }) {
