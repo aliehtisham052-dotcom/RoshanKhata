@@ -23,6 +23,7 @@ Extra steps (not in strings.yml, or in it under another spelling; a duplicate of
   - python3 -I scripts/shared_harness/patch_gates.py --check
   - the v2 exam builder's and the v2 bake-off's unit tests (strings.yml runs them too; kept here so removing them from the
     workflow cannot drop them from the gate)
+  - no KhataDao method without a caller (scripts/check_dao_callers.py, H1-10): the list of 22 Dec 2026 may only get shorter
   - docs/bug-classes.tsv ends with a newline (an appended row once got glued to the last row; Track F, 19 Dec 2026).
   - the hosting relay (web/relay, PHP) against scripts/test_relay.py on a local server, a few seconds; needs php, else SKIPPED (BC-1570 b)
   - the review sweep no-flip guard, FULL gate only (scripts/review_sweep_check.py): when the engine, the sense or the sweep's corpus
@@ -65,6 +66,8 @@ EXTRA_COMMANDS = [
     ("Calibration gates match decide (extra)", "python3 -I scripts/shared_harness/patch_gates.py --check"),
     ("The v2 exam builder's tests (extra)", "python3 -I -m unittest discover -s scripts/experiments/v2_exam"),
     ("The v2 bake-off's tests (extra)", "python3 -I -m unittest discover -s scripts/experiments/v2_bakeoff"),
+    ("No KhataDao method without a caller: self-test (extra)", "python3 -I scripts/check_dao_callers.py --self-test"),
+    ("No KhataDao method without a caller (extra)", "python3 -I scripts/check_dao_callers.py"),
 ]
 # (label, command, tools it needs on PATH, full gate only). BC-1570: a guard that needs a tool this machine may lack is SKIPPED with the
 # reason, and one that is slow (the review sweep compiles the engine) runs only in the full gate; both are printed, never dropped.
