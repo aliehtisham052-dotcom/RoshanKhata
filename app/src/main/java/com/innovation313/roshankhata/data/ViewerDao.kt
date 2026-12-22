@@ -124,7 +124,7 @@ class ViewerDao(private val real: KhataDao) : KhataDao by real {
     override suspend fun setPlanNextDueAudited(id: Long, due: Long?): Unit = refused()
     override suspend fun recordPlanPayment(planId: Long, partyId: Long, amount: Double, paidBefore: Double, entryNote: String, note: String?, now: Long, method: String?, user: String?, reference: String?): Long = refused()
     override suspend fun importOpeningBalances(rows: List<CsvImport.Row>, note: String, now: Long, user: String?): Int = refused()
-    override suspend fun undoImport(now: Long, user: String?): Pair<Int, Int> = refused()
+    override suspend fun undoImport(now: Long, user: String?, allowedBy: String?): Pair<Int, Int> = refused()
     override suspend fun editSupplierBill(bill: SupplierBill, entryNote: String?): Unit = refused()
     override suspend fun saveBillLine(billId: Long, item: BillItem): Long = refused()
     override suspend fun insertBill(bill: SupplierBill): Long = refused()

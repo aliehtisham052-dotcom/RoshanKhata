@@ -886,6 +886,10 @@ private fun Book(
     // A finished export or import: (title, what happened).
     var told by remember { mutableStateOf<Pair<String, String>?>(null) }
     var importing by remember { mutableStateOf<Pair<com.innovation313.roshankhata.data.CsvImport.Read, com.innovation313.roshankhata.data.CsvImport.Incoming>?>(null) }
+    // An import that just went in (how many), with its way back; and the question before the last one is taken back:
+    // how many of its people are still in the book, and whose PIN allowed it (null: the signed-in user's own right).
+    var imported by remember { mutableStateOf<Int?>(null) }
+    var undoing by remember { mutableStateOf<Pair<Int, String?>?>(null) }
     // The customers' file being read and compared, off the window's thread; closing its note stops it.
     var importReading by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var choosingLanguage by remember { mutableStateOf(false) }
@@ -1111,7 +1115,8 @@ private fun Book(
                 runCatching {
                     val read = com.innovation313.roshankhata.data.CsvImport.read(file.readBytes())
                     // Already in the book, in its bin, or twice in the file: brought in once, never doubled
-                    // (one rule with the phone's import since 17 Nov 2026, CsvImport.incoming).
+                    // (one rule with the phone's import since 17 Nov 2026, CsvImport.incoming). Those an undone import
+                    // left in the bin do not hold their own file back.
                     read to com.innovation313.roshankhata.data.CsvImport.incoming(read.rows, known, dao.partiesHoldingImport())
                 }
             }
@@ -1126,6 +1131,18 @@ private fun Book(
                     else -> importing = read to inc
                 }
             }.onFailure { told = words.text(W.import_csv) to failText(words, it) }
+        }
+    }
+    /** The last import's people back to the Recycle Bin: the PIN, then the count is read, then the question ([undoing]). */
+    fun askUndoImport() = Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by ->
+        scope.launch {
+            runCatching { withContext(Dispatchers.IO) { dao.lastImportCount() } }
+                .onSuccess { people ->
+                    if (people > 0) undoing = people to by
+                    // Taken back or binned meanwhile, on this page or another device: nothing is left to undo.
+                    else told = words.text(W.import_undo) to importUndoneText(words, 0, 0)
+                }
+                .onFailure { told = words.text(W.import_undo) to failText(words, it) }
         }
     }
     /** A backup file opened: its password asked where it has one, then the restore's own question ([picked]). The caller has asked for the PIN. */
@@ -1763,6 +1780,10 @@ private fun Book(
                                         onCancel = { selecting = false; chosenIds = emptySet() }
                                     )
                                 } else {
+                                    // "Undo import" while someone the last import brought in is still in the book, as on the phone.
+                                    val undoable by androidx.compose.runtime.produceState(0, dao, parties, reload) {
+                                        value = withContext(Dispatchers.IO) { runCatching { dao.lastImportCount() }.getOrDefault(0) }
+                                    }
                                     KhataInfoRow(
                                         shown, partySort,
                                         canStatements = parties.any { kotlin.math.abs(it.balance) >= com.innovation313.roshankhata.data.Money.halfCoin },
@@ -1808,7 +1829,8 @@ private fun Book(
                                     val file = File(dialog.directory, name)
                                     readCustomers(file)
                                     } },
-                                        onChoose = { selecting = true; chosenIds = emptySet() }
+                                        onChoose = { selecting = true; chosenIds = emptySet() },
+                                        onUndoImport = if (undoable > 0) ({ askUndoImport() }) else null
                                     )
                                 }
                                 when {
@@ -2898,9 +2920,22 @@ private fun Book(
         ImportPreviewDialog(inc.fresh, inc.skipped, onCancel = { importing = null }, read = read, incoming = inc, onImport = { rows ->
             importing = null
             scope.launch {
-                told = words.text(W.import_csv) to runCatching {
-                    withContext(Dispatchers.IO) { dao.importOpeningBalances(rows, words.text(W.pdf_stmt_opening)) }
-                }.map { words.text(W.import_csv_done, it) }.getOrElse { failText(words, it) }
+                runCatching { withContext(Dispatchers.IO) { dao.importOpeningBalances(rows, words.text(W.pdf_stmt_opening)) } }
+                    .onSuccess { imported = it }
+                    .onFailure { told = words.text(W.import_csv) to failText(words, it) }
+                reload++
+            }
+        })
+    }
+    imported?.let { added -> ImportDoneDialog(added, onUndo = { imported = null; askUndoImport() }, onClose = { imported = null }) }
+    undoing?.let { (people, by) ->
+        UndoImportDialog(people, onDismiss = { undoing = null }, onUndo = {
+            undoing = null
+            scope.launch {
+                // One transaction, not cut by leaving the page: all of them to the bin, or none.
+                runCatching { withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { dao.undoImport(allowedBy = by) } }
+                    .onSuccess { (taken, left) -> told = words.text(W.import_undone_title) to importUndoneText(words, taken, left) }
+                    .onFailure { told = words.text(W.import_undo) to failText(words, it) }
                 reload++
             }
         })
