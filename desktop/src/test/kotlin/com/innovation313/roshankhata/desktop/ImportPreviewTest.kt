@@ -21,5 +21,7 @@ class ImportPreviewTest {
             assertTrue(w, t.contains("W.$w"))
         assertTrue("not brought in before customers or suppliers is answered", t.contains("(!asks || chosen != null)"))
         assertTrue("settled is not in debt's red", t.contains("Money.isZero(r.balance) -> c.ink"))
+        assertTrue("an import undone (on the phone, then restored here) does not hold its own file back",
+            DeskSource.of("Main.kt").contains("CsvImport.incoming(read.rows, known, dao.partiesHoldingImport())"))
     }
 }

@@ -1112,7 +1112,7 @@ private fun Book(
                     val read = com.innovation313.roshankhata.data.CsvImport.read(file.readBytes())
                     // Already in the book, in its bin, or twice in the file: brought in once, never doubled
                     // (one rule with the phone's import since 17 Nov 2026, CsvImport.incoming).
-                    read to com.innovation313.roshankhata.data.CsvImport.incoming(read.rows, known, dao.observeDeletedParties().first())
+                    read to com.innovation313.roshankhata.data.CsvImport.incoming(read.rows, known, dao.partiesHoldingImport())
                 }
             }
             // Closed while it was read: nothing more is said.
