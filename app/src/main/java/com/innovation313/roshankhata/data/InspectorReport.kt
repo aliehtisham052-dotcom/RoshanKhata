@@ -96,11 +96,10 @@ object InspectorReport {
     private const val OK_FG = 0xFF1E6B45.toInt()
     private const val OK_BG = 0xFFE6F2EA.toInt()
 
-    private val timeFmt = SimpleDateFormat("HH:mm", Locale.ENGLISH)
+    private val timeFmt get() = SimpleDateFormat("HH:mm", Locale.ENGLISH)
     private val dayFmt get() = DateWords.formatter("dd MMM yyyy")
-    private val fileFmt = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
+    private val fileFmt get() = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
 
-    private const val DAY_MS = 24L * 60 * 60 * 1000
 
     /**
      * Everything the register prints, gathered before a single line is drawn.
@@ -197,7 +196,9 @@ object InspectorReport {
         // same shelf as the stock table above it: the counter, Expiry and this register say the same.
         val live = Fefo.register(dao, stock.associate { it.productId to it.onHand })
 
-        val cutoff = System.currentTimeMillis() + windowDays * DAY_MS
+        // The last moment of the calendar day [windowDays] on, as ExpiryWindow.cutoff ends its sixty: now + N x 24 hours
+        // left out a batch dated later that day.
+        val cutoff = DaySpans.dayStartAfter(System.currentTimeMillis(), windowDays + 1) - 1
         val expired = live.filter { it.hasExpired }
         val expiringSoon = live.filter { b ->
             val exp = b.expiryDate

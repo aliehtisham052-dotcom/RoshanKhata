@@ -110,6 +110,13 @@
                         style="@style/EditorSectionLabel"
                         android:text="@string/invoice_section_customer" />
 
+                    <TextView
+                        style="@style/FormFieldLabel"
+                        android:layout_marginTop="0dp"
+                        android:labelFor="@+id/etInvoiceCustomer"
+                        android:text="@string/invoice_customer_hint"
+                        android:textAlignment="viewStart" />
+
                     <AutoCompleteTextView
                         android:popupBackground="@drawable/bg_dropdown_popup"
                         android:dropDownVerticalOffset="4dp"
@@ -117,8 +124,17 @@
                         style="@style/EditorField"
                         android:completionThreshold="1"
                         android:drawableStart="@drawable/ic_person"
-                        android:hint="@string/invoice_customer_hint"
-                        android:inputType="textPersonName|textCapWords" />
+                        android:layout_marginTop="4dp"
+                        android:imeOptions="actionNext"
+                        android:inputType="textPersonName|textCapWords"
+                        android:maxLength="80" />
+
+                    <TextView
+                        style="@style/FormFieldLabel"
+                        android:layout_marginTop="10dp"
+                        android:labelFor="@+id/etInvoicePhone"
+                        android:text="@string/invoice_phone_hint"
+                        android:textAlignment="viewStart" />
 
                     <EditText
                         android:id="@+id/etInvoicePhone"
@@ -126,10 +142,11 @@
                         android:textDirection="ltr"
                         android:textAlignment="viewStart"
                         style="@style/EditorField"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="4dp"
                         android:drawableStart="@drawable/ic_phone"
-                        android:hint="@string/invoice_phone_hint"
-                        android:inputType="phone" />
+                        android:imeOptions="actionNext"
+                        android:inputType="phone"
+                        android:maxLength="20" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -142,7 +159,7 @@
 
                     <TextView
                         style="@style/EditorSectionLabel"
-                        android:text="@string/invoice_section_details" />
+                        android:text="@string/doc_details" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -172,13 +189,22 @@
                       series or correct a number, same as Vyapar's Change
                       Invoice No.
                     -->
+                    <TextView
+                        style="@style/FormFieldLabel"
+                        android:layout_marginTop="10dp"
+                        android:labelFor="@+id/etInvoiceNumber"
+                        android:text="@string/invoice_number_hint"
+                        android:textAlignment="viewStart" />
+
                     <EditText
                         android:id="@+id/etInvoiceNumber"
                         style="@style/EditorField"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="4dp"
                         android:drawableStart="@drawable/ic_hash"
                         android:hint="@string/invoice_number_hint"
-                        android:inputType="text" />
+                        android:imeOptions="actionDone"
+                        android:inputType="text"
+                        android:maxLength="24" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -400,32 +426,9 @@
                         android:layout_width="30dp"
                         android:layout_height="30dp"
                         android:layout_gravity="center"
+                        android:contentDescription="@string/loading_quiet"
                         android:visibility="gone" />
                 </FrameLayout>
-
-                <!--
-                  Without these there is nothing on screen saying more
-                  designs exist — the owner had no way to know the carousel
-                  could be swiped at all.
-                -->
-                <LinearLayout
-                    android:id="@+id/templateDots"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tvSwipeHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center"
-                    android:textColor="@color/text_muted"
-                    android:textSize="12sp" />
-
             </LinearLayout>
         </FrameLayout>
     </ScrollView>

@@ -162,9 +162,9 @@ class PdfPreviewActivity : BaseActivity() {
                 }.getOrNull()
             }
             if (opened == null || opened == 0) {
-                // A file the renderer cannot read: the phone's own PDF app may still manage it.
+                // A file that cannot be read says that, not that the phone has no PDF app (22 Dec 2026).
                 findViewById<TextView>(R.id.tvPreviewStatus).apply {
-                    setText(R.string.pdf_no_viewer)
+                    setText(R.string.invoice_pdf_failed)
                     visibility = View.VISIBLE
                 }
                 return@launch
@@ -245,7 +245,6 @@ class PdfPreviewActivity : BaseActivity() {
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 setBackgroundColor(Color.WHITE)
                 elevation = 2 * d
-                contentDescription = null
             }
             return VH(iv)
         }
@@ -254,6 +253,7 @@ class PdfPreviewActivity : BaseActivity() {
             val width = (holder.image.parent as? View)?.let { it.width - it.paddingStart - it.paddingEnd }
                 ?.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
             holder.image.tag = position
+            holder.image.contentDescription = Digits.string(resources, R.string.pdf_stmt_page, position + 1, pageCount)
             val ready = cache.get(position)?.takeIf { it.width == width }
             if (ready != null) {
                 holder.image.setImageBitmap(ready)

@@ -161,50 +161,65 @@
 
             <TextView
                 android:id="@+id/lblCardName"
+                android:labelFor="@+id/etBizName"
                 style="@style/CardFieldLabel" />
 
             <EditText
                 android:id="@+id/etBizName"
+                android:imeOptions="actionNext"
+                android:maxLength="60"
                 style="@style/EditorField"
                 android:layout_marginTop="5dp"
                 android:inputType="textCapWords" />
 
             <TextView
                 android:id="@+id/lblCardType"
+                android:labelFor="@+id/etType"
                 style="@style/CardFieldLabel" />
 
             <EditText
                 android:id="@+id/etType"
+                android:imeOptions="actionNext"
+                android:maxLength="60"
                 style="@style/EditorField"
                 android:layout_marginTop="5dp"
                 android:inputType="textCapSentences" />
 
             <TextView
                 android:id="@+id/lblCardOwner"
+                android:labelFor="@+id/etOwner"
                 style="@style/CardFieldLabel" />
 
             <EditText
                 android:id="@+id/etOwner"
+                android:imeOptions="actionNext"
+                android:maxLength="60"
                 style="@style/EditorField"
                 android:layout_marginTop="5dp"
                 android:inputType="textCapWords" />
 
             <TextView
                 android:id="@+id/lblCardAddress"
+                android:labelFor="@+id/etAddress"
                 style="@style/CardFieldLabel" />
 
             <EditText
                 android:id="@+id/etAddress"
+                android:imeOptions="actionNext"
+                android:maxLength="160"
                 style="@style/EditorField"
                 android:layout_marginTop="5dp"
                 android:inputType="textPostalAddress|textCapSentences" />
 
             <TextView
                 android:id="@+id/lblCardTagline"
+                android:labelFor="@+id/etTagline"
                 style="@style/CardFieldLabel" />
 
             <EditText
                 android:id="@+id/etTagline"
+                android:imeOptions="actionDone"
+                android:maxLength="80"
                 style="@style/EditorField"
                 android:layout_marginTop="5dp"
                 android:inputType="textCapSentences" />
@@ -230,10 +245,13 @@
 
             <TextView
                 android:id="@+id/lblCardPhone"
+                android:labelFor="@+id/etPhone"
                 style="@style/CardFieldLabel" />
 
             <EditText
                 android:id="@+id/etPhone"
+                android:imeOptions="actionNext"
+                android:maxLength="40"
                 style="@style/EditorField"
                 android:layout_marginTop="5dp"
                 android:drawableStart="@drawable/ic_phone_small"
@@ -251,6 +269,7 @@
 
                 <TextView
                     android:id="@+id/lblCardWhatsapp"
+                    android:labelFor="@+id/etWhatsapp"
                     style="@style/CardFieldLabel"
                     android:layout_width="0dp"
                     android:layout_weight="1" />
@@ -267,6 +286,8 @@
 
             <EditText
                 android:id="@+id/etWhatsapp"
+                android:imeOptions="actionNext"
+                android:maxLength="20"
                 style="@style/EditorField"
                 android:layout_marginTop="2dp"
                 android:drawableStart="@drawable/ic_action_whatsapp"
@@ -277,10 +298,13 @@
 
             <TextView
                 android:id="@+id/lblCardEmail"
+                android:labelFor="@+id/etEmail"
                 style="@style/CardFieldLabel" />
 
             <EditText
                 android:id="@+id/etEmail"
+                android:imeOptions="actionNext"
+                android:maxLength="80"
                 style="@style/EditorField"
                 android:layout_marginTop="5dp"
                 android:drawableStart="@drawable/ic_mail_line"
@@ -291,10 +315,13 @@
 
             <TextView
                 android:id="@+id/lblCardWeb"
+                android:labelFor="@+id/etWeb"
                 style="@style/CardFieldLabel" />
 
             <EditText
                 android:id="@+id/etWeb"
+                android:imeOptions="actionNext"
+                android:maxLength="80"
                 style="@style/EditorField"
                 android:layout_marginTop="5dp"
                 android:drawableStart="@drawable/ic_globe_line"
@@ -307,10 +334,12 @@
                  Capped at 40 characters: a longer message makes a denser code. -->
             <TextView
                 android:id="@+id/lblCardQr"
+                android:labelFor="@+id/etQrMessage"
                 style="@style/CardFieldLabel" />
 
             <EditText
                 android:id="@+id/etQrMessage"
+                android:imeOptions="actionDone"
                 style="@style/EditorField"
                 android:layout_marginTop="5dp"
                 android:maxLength="40"

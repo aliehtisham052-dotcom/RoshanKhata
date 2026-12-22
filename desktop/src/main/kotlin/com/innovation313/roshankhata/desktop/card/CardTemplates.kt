@@ -797,7 +797,7 @@ object CardTemplates {
     /** 4 · Glass — green gradient, frosted panel holding every contact line. */
     private fun glass(c: Canvas, d: CardData, w: Int, h: Int, t: Float) {
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(),
-            linear(0f, 0f, w.toFloat(), h.toFloat(), Color.parseColor("#04342C"), Color.parseColor("#1D9E75")))
+            linear(0f, 0f, w.toFloat(), h.toFloat(), Color.parseColor("#04342C"), Color.parseColor("#12704F")))
         c.drawCircle(w - 90f, 60f, 230f + 12f * wave(t), fill(alpha(Color.parseColor("#9FE1CB"), 46)))
         val b = title(c, d.name, 64f, 48f, 1000f, 60f, WHITE, lines = 1)
         caps(c, d.type, 66f, b + 22f, 1000f, Color.parseColor("#9FE1CB"))
@@ -965,7 +965,7 @@ object CardTemplates {
 
     /** 10 · Field — striped earth panel, the shop beside it. */
     private fun fieldCard(c: Canvas, d: CardData, w: Int, h: Int, t: Float) {
-        val copper = Color.parseColor("#B87333")
+        val copper = Color.parseColor("#8A5422")
         c.drawColor(Color.parseColor("#F7F6F2"))
         val pw = w * 0.38f
         c.save()
@@ -1101,14 +1101,14 @@ object CardTemplates {
         val sy = 220f - (if (live(t)) 18f * wave(t) else 0f)
         if (live(t)) c.drawCircle(w - 260f, sy, 120f + 26f * wave(t), fill(alpha(AMBER, (70 * (1 - wave(t))).toInt())))
         c.drawCircle(w - 260f, sy, 110f, fill(AMBER))
-        // The light hill holds the owner's name and every contact line. With
+        // The near hill holds the owner's name and every contact line. With
         // all five lines filled the block used to start above the hill, so
         // the pale-green name sat on the pale sky and vanished (13 Oct): the
         // hill now rises as far as the block needs, never lower than before.
         val infoTop = infoTopFor(d, h - 50f)
         val lift = (h * 0.55f - (infoTop - 90f)).coerceAtLeast(0f)
-        c.drawOval(RectF(-300f, h * 0.55f - lift, w * 0.72f, h * 1.9f), fill(Color.parseColor("#639922")))
-        c.drawOval(RectF(w * 0.3f, h * 0.62f - lift * 0.6f, w + 360f, h * 2.1f), fill(Color.parseColor("#3B6D11")))
+        c.drawOval(RectF(-300f, h * 0.55f - lift, w * 0.72f, h * 1.9f), fill(Color.parseColor("#3B6D11")))
+        c.drawOval(RectF(w * 0.3f, h * 0.62f - lift * 0.6f, w + 360f, h * 2.1f), fill(Color.parseColor("#2F5A0C")))
         val b = title(c, d.name, 70f, 50f, 640f, 58f, Color.parseColor("#173404"))
         caps(c, d.type, 72f, b + 26f, 640f, Color.parseColor("#854F0B"))
         info(c, d, 72f, infoTop, 640f, WHITE, Color.parseColor("#E3F0CC"), ownerColour = Color.parseColor("#FFF4D6"), bottom = h - 30f)
@@ -1129,8 +1129,8 @@ object CardTemplates {
         c.drawRoundRect(RectF(bx - 44f, by - 30f, bx + 44f, by + 50f), 10f, 10f, stroke(AMBER, 7f))
         c.drawArc(RectF(bx - 24f, by - 60f, bx + 24f, by - 10f), 180f, 180f, false, stroke(AMBER, 7f))
         val b = title(c, d.name, panel.left + 44f, panel.top + 40f, panel.width() - 220f, 58f, brown)
-        caps(c, d.type, panel.left + 46f, b + 26f, panel.width() - 220f, Color.parseColor("#BA7517"))
-        info(c, d, panel.left + 46f, infoTopFor(d, panel.bottom - 40f), panel.width() - 440f, INK, Color.parseColor("#BA7517"), bottom = panel.bottom - 24f)
+        caps(c, d.type, panel.left + 46f, b + 26f, panel.width() - 220f, Color.parseColor("#854F0B"))
+        info(c, d, panel.left + 46f, infoTopFor(d, panel.bottom - 40f), panel.width() - 440f, INK, Color.parseColor("#854F0B"), bottom = panel.bottom - 24f)
         pill(c, d.tagline, panel.right - 40f, panel.bottom - 90f, Color.parseColor("#F7E7B3"), brown, alignRight = true, max = 380f)
         watermark(c, d, panel.right - 30f, panel.bottom - 14f, onDark = false)
     }
@@ -1224,7 +1224,7 @@ object CardTemplates {
             c.drawCircle(bx, by, 11f, fill(if (on) AMBER else Color.parseColor("#F7E7B3")))
         }
         val nb = title(c, d.name, m.centerX(), m.top + m.width() * 0.45f, m.width() - 90f, 58f, plum, Paint.Align.CENTER, serif = true)
-        caps(c, d.type, m.centerX(), nb + 24f, m.width() - 90f, GOLD, size = 18f, align = Paint.Align.CENTER)
+        caps(c, d.type, m.centerX(), nb + 24f, m.width() - 90f, Color.parseColor("#7A5C10"), size = 18f, align = Paint.Align.CENTER)
         val x0 = 600f
         c.drawRect(x0, 120f, x0 + 70f, 126f, fill(GOLD))
         val end = info(c, d, x0, 190f, w - x0 - 60f, plum, GOLD, bottom = h - 110f)

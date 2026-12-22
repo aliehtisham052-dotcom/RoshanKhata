@@ -2,19 +2,24 @@ package com.innovation313.roshankhata.ui
 
 import android.app.Activity
 import android.app.Dialog
+import android.content.pm.ActivityInfo
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.ComponentDialog
+import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.R
 
 /**
@@ -28,6 +33,10 @@ import com.innovation313.roshankhata.R
  *
  * It only hands the picture back ([onSaved]); where it is filed is the
  * caller's business, because a new entry has no number until it is saved.
+ *
+ * 22 Dec 2026: a turn of the phone half-way through dropped the strokes and left the dialog behind, and the cross,
+ * Cancel and Back threw a drawn signature away unasked. The screen is held as it stands while the pad is open, the
+ * dialog goes with its screen ([DialogLife]), and leaving with ink on the pad asks first.
  */
 object SignatureSheet {
 
@@ -40,11 +49,12 @@ object SignatureSheet {
     )
 
     fun show(activity: Activity, about: About, onSaved: (Bitmap) -> Unit) {
-        val dialog = Dialog(activity, R.style.Theme_RoshanKhata)
+        val dialog = ComponentDialog(activity, R.style.Theme_RoshanKhata)
         val root = activity.layoutInflater.inflate(R.layout.dialog_signature, null)
         dialog.setContentView(root)
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         TextFit.relax(root)
+        if (activity.resources.configuration.screenHeightDp < SHORT_DP) sideBySide(root as LinearLayout)
 
         fill(activity, root, about)
 
@@ -71,8 +81,19 @@ object SignatureSheet {
 
         undo.setOnClickListener { pad.undo(); paint(pad.hasInk) }
         clear.setOnClickListener { pad.clear(); paint(false) }
-        root.findViewById<View>(R.id.btnSigClose).setOnClickListener { dialog.dismiss() }
-        root.findViewById<View>(R.id.btnSigCancel).setOnClickListener { dialog.dismiss() }
+        fun leave() {
+            if (!pad.hasInk) { dialog.dismiss(); return }
+            MaterialAlertDialogBuilder(activity)
+                .setMessage(R.string.sig_discard_ask)
+                .setNegativeButton(R.string.bp_leave_keep, null)
+                .setPositiveButton(R.string.bp_leave_discard) { _, _ -> dialog.dismiss() }
+                .show()
+        }
+        root.findViewById<View>(R.id.btnSigClose).setOnClickListener { leave() }
+        root.findViewById<View>(R.id.btnSigCancel).setOnClickListener { leave() }
+        dialog.onBackPressedDispatcher.addCallback(object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = leave()
+        })
         save.setOnClickListener {
             if (!pad.hasInk) {
                 android.widget.Toast.makeText(activity, R.string.sig_empty, android.widget.Toast.LENGTH_SHORT).show()
@@ -84,7 +105,36 @@ object SignatureSheet {
         }
 
         fitBars(activity, dialog, root)
+        val turning = activity.requestedOrientation
+        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LOCKED
+        DialogLife.bind(activity, dialog, onDismiss = { activity.requestedOrientation = turning })
         dialog.show()
+    }
+
+    /** Under this window height (a phone on its side) the bars and the summary left the pad a sliver. */
+    private const val SHORT_DP = 480
+
+    /** The short window: what is signed for and the tools on one side, the pad beside them at its full height. */
+    private fun sideBySide(root: LinearLayout) {
+        val summary = root.findViewById<View>(R.id.sigSummary)
+        val tools = root.findViewById<View>(R.id.sigTools)
+        val padCard = root.findViewById<View>(R.id.sigPadCard)
+        root.findViewById<View>(R.id.tvSigHint).visibility = View.GONE
+        val at = root.indexOfChild(summary)
+        listOf(summary, tools, padCard).forEach { root.removeView(it) }
+        val side = LinearLayout(root.context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(summary)
+            addView(tools)
+        }
+        val row = LinearLayout(root.context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(side, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f))
+            addView(padCard, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 3f).apply {
+                marginEnd = (16 * root.resources.displayMetrics.density).toInt()
+            })
+        }
+        root.addView(row, at, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
     }
 
     private fun fill(activity: Activity, root: View, about: About) {
@@ -109,7 +159,8 @@ object SignatureSheet {
         amount.setTextColor(color(if (about.isGiven) R.color.red_gave_text else R.color.brand_green_text))
 
         date.text = about.time?.let { Format.dateTime(it) }.orEmpty()
-        date.visibility = if (about.time == null) View.GONE else View.VISIBLE
+        val short = activity.resources.configuration.screenHeightDp < SHORT_DP
+        date.visibility = if (about.time == null || short) View.GONE else View.VISIBLE
     }
 
     /**

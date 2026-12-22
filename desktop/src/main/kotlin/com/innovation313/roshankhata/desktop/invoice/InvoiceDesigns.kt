@@ -2,6 +2,8 @@ package com.innovation313.roshankhata.desktop.invoice
 
 import com.innovation313.roshankhata.data.Invoice
 import com.innovation313.roshankhata.data.InvoiceItem
+import com.innovation313.roshankhata.data.DesktopDatabase
+import com.innovation313.roshankhata.desktop.CrashLog
 import com.innovation313.roshankhata.desktop.gfx.PdfDocument
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NumberWords
@@ -34,9 +36,16 @@ object InvoiceDesigns {
         10 to W.invoice_template_thermal
     )
 
-    /** The invoice drawn in its design ([Invoice.templateId]); null if drawing failed. */
+    /**
+     * The invoice drawn in its design ([Invoice.templateId]); null if drawing failed, and the caller prints the plain
+     * layout. Why is written to the error log (22 Dec 2026: the plain sheet came out and nothing anywhere said so).
+     */
     fun pages(context: Context, invoice: Invoice, items: List<InvoiceItem>): PdfDocument? =
-        runCatching { InvoicePdfExport.build(context, invoice, items) }.getOrNull()?.takeIf { it.finished.isNotEmpty() }
+        runCatching { InvoicePdfExport.build(context, invoice, items) }
+            .onFailure { e ->
+                runCatching { CrashLog.write(DesktopDatabase.home(), "Invoice design ${invoice.templateId}: the plain layout was used (not a crash)", e) }
+            }
+            .getOrNull()?.takeIf { it.finished.isNotEmpty() }
 }
 
 /**

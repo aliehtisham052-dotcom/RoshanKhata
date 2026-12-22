@@ -13,6 +13,8 @@
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etValue"
-            style="@style/ProfileFieldInput" />
+            style="@style/ProfileFieldInput"
+            android:imeOptions="actionDone"
+            android:maxLength="80" />
     </com.google.android.material.textfield.TextInputLayout>
 </FrameLayout>

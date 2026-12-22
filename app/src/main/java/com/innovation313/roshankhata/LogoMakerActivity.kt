@@ -189,7 +189,7 @@ class LogoMakerActivity : BaseActivity() {
         val d = resources.displayMetrics.density
         palettes.forEachIndexed { i, p ->
             val dot = View(this).apply {
-                layoutParams = LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (10 * d).toInt() }
+                layoutParams = LinearLayout.LayoutParams((48 * d).toInt(), (48 * d).toInt()).apply { marginEnd = (8 * d).toInt() }
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
                     setColor(p.fill)
@@ -197,6 +197,7 @@ class LogoMakerActivity : BaseActivity() {
                 }
                 elevation = if (i == palette) 4 * d else d
                 contentDescription = getString(R.string.logo_colour) + " " + (i + 1)
+                isSelected = i == palette
                 setOnClickListener {
                     palette = i
                     buildColours()
@@ -351,6 +352,8 @@ class LogoMakerActivity : BaseActivity() {
                 )
             }
             holder.tick.visibility = if (picked) View.VISIBLE else View.GONE
+            // The tick and the ring are drawn; this is the same thing said.
+            holder.frame.isSelected = picked
             holder.image.setImageBitmap(previews[styles[position]])
             holder.frame.contentDescription = getString(R.string.logo_make) + " " + (position + 1)
             holder.frame.setOnClickListener {

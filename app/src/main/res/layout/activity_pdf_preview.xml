@@ -105,7 +105,6 @@
         app:layout_constraintTop_toBottomOf="@id/previewHeader" />
 
     <LinearLayout
-        android:id="@+id/previewBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@color/surface"

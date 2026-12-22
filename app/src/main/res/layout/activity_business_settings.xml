@@ -307,6 +307,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBusinessName"
+                        android:imeOptions="actionNext"
+                        android:maxLength="60"
                         style="@style/ProfileFieldInput"
                         android:inputType="textCapWords" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -320,6 +322,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBusinessNameUrdu"
+                        android:imeOptions="actionNext"
+                        android:maxLength="60"
                         style="@style/ProfileFieldInput"
                         android:textDirection="rtl"
                         android:inputType="text" />
@@ -332,6 +336,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBusinessAddress"
+                        android:imeOptions="actionNext"
+                        android:maxLength="160"
                         style="@style/ProfileFieldInput"
                         android:inputType="textPostalAddress|textCapWords" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -344,6 +350,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBusinessPhone"
+                        android:imeOptions="actionNext"
+                        android:maxLength="40"
                         style="@style/ProfileFieldInput"
                         android:inputType="phone" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -355,6 +363,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBusinessEmail"
+                        android:imeOptions="actionNext"
+                        android:maxLength="80"
                         style="@style/ProfileFieldInput"
                         android:inputType="textEmailAddress" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -367,6 +377,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etStrn"
+                        android:imeOptions="actionDone"
+                        android:maxLength="40"
                         style="@style/ProfileFieldInput"
                         android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -532,6 +544,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBankName"
+                        android:imeOptions="actionNext"
+                        android:maxLength="60"
                         style="@style/ProfileFieldInput"
                         android:inputType="textCapWords" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -542,6 +556,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBankTitle"
+                        android:imeOptions="actionNext"
+                        android:maxLength="60"
                         style="@style/ProfileFieldInput"
                         android:inputType="textPersonName|textCapWords" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -553,6 +569,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBankIban"
+                        android:imeOptions="actionNext"
+                        android:maxLength="40"
                         style="@style/ProfileFieldInput"
                         android:inputType="textCapCharacters|textNoSuggestions" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -564,6 +582,8 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etBankJazzCash"
+                        android:imeOptions="actionDone"
+                        android:maxLength="40"
                         style="@style/ProfileFieldInput"
                         android:inputType="phone" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -895,7 +915,6 @@
             <!-- ===== Invoice & statement ===== -->
 
             <LinearLayout
-                android:id="@+id/cardDocs"
                 android:layout_marginTop="12dp"
                 style="@style/ProfileCard"
                 android:layout_marginBottom="24dp">
@@ -919,6 +938,7 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etInvoiceTerms"
+                        android:maxLength="300"
                         style="@style/ProfileFieldInput"
                         android:gravity="top|start"
                         android:inputType="textMultiLine|textCapSentences"
@@ -930,6 +950,16 @@
                     android:layout_height="1dp"
                     android:layout_marginTop="18dp"
                     android:background="@color/hairline" />
+
+                <!-- The words above wait for Save; these do not, and Discard does not bring them back. -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/profile_kept_at_once"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/text_muted"
+                    android:textSize="12sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

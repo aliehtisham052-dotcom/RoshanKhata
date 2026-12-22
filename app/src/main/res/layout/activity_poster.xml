@@ -43,6 +43,8 @@
         <TextView
             android:id="@+id/step1"
             style="@style/PosterStep"
+            android:layout_height="48dp"
+            android:minWidth="48dp"
             android:text="@string/poster_step_design" />
 
         <View
@@ -57,6 +59,8 @@
         <TextView
             android:id="@+id/step2"
             style="@style/PosterStep"
+            android:layout_height="48dp"
+            android:minWidth="48dp"
             android:text="@string/poster_step_words" />
 
         <View
@@ -71,6 +75,8 @@
         <TextView
             android:id="@+id/step3"
             style="@style/PosterStep"
+            android:layout_height="48dp"
+            android:minWidth="48dp"
             android:text="@string/poster_step_send" />
     </LinearLayout>
 
@@ -333,6 +339,7 @@
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etShopName"
                             style="@style/ProfileFieldInput"
+                            android:imeOptions="actionNext"
                             android:inputType="textCapWords"
                             android:maxLength="40" />
                     </com.google.android.material.textfield.TextInputLayout>
@@ -354,6 +361,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:labelFor="@+id/etPosterTitle"
                             android:text="@string/poster_heading_hint"
                             android:textColor="@color/ink"
                             android:textSize="15sp"
@@ -373,6 +381,7 @@
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPosterTitle"
                             style="@style/ProfileFieldInput"
+                            android:imeOptions="actionDone"
                             android:inputType="textCapSentences"
                             android:maxLength="60" />
                     </com.google.android.material.textfield.TextInputLayout>
@@ -563,6 +572,7 @@
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etReason"
                             style="@style/ProfileFieldInput"
+                            android:imeOptions="actionDone"
                             android:inputType="textCapSentences"
                             android:maxLength="40" />
                     </com.google.android.material.textfield.TextInputLayout>
@@ -862,6 +872,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:labelFor="@+id/etPosterMessage"
                             android:text="@string/poster_last_line"
                             android:textColor="@color/ink"
                             android:textSize="15sp"
@@ -881,6 +892,7 @@
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPosterMessage"
                             style="@style/ProfileFieldInput"
+                            android:imeOptions="actionDone"
                             android:inputType="textCapSentences|textMultiLine"
                             android:maxLength="160" />
                     </com.google.android.material.textfield.TextInputLayout>

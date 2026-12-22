@@ -579,10 +579,10 @@ object PosterDesigns {
         if (on.isNotBlank()) {
             val mp = PosterKit.textPaint(page.context, on, if (page.urdu) 84f else 70f, 0xFFFFFFFF.toInt(), true, page.locale, page.urdu)
             mp.setShadowLayer(18f, 0f, 8f, 0x66000000)
-            var l = PosterKit.fitBlock(on, mp, 900, page.rtl, 2, 40f, 1.0f)
+            var l = PosterKit.fitBlock(on, mp, 900, page.rtl, 2, 40f, 1.0f) { page.messageCut = true }
             while (l.height > room.height() && mp.textSize > 40f) {
                 mp.textSize -= 4f
-                l = PosterKit.fitBlock(on, mp, 900, page.rtl, 2, 40f, 1.0f)
+                l = PosterKit.fitBlock(on, mp, 900, page.rtl, 2, 40f, 1.0f) { page.messageCut = true }
             }
             PosterKit.put(c, l, 90f, room.centerY() - l.height / 2f)
             msgSize = mp.textSize

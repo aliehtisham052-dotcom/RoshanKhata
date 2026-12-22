@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata
 
+import com.innovation313.roshankhata.ui.letIn
 import com.innovation313.roshankhata.data.set
 
 import com.innovation313.roshankhata.ui.ChoiceSheet
@@ -84,6 +85,8 @@ class BusinessSettingsActivity : BaseActivity() {
 
     /** Foldable sections; the flags feed their folded one-line summaries. */
     private val sections = com.innovation313.roshankhata.ui.ProfileSections(this)
+    /** The IBAN and wallet number already pointed at on Save, so the second Save goes through. */
+    private var doubtSaid: String? = null
     private var hasQr = false
     private var hasStamp = false
     private var hasSignature = false
@@ -204,6 +207,11 @@ class BusinessSettingsActivity : BaseActivity() {
         onCropped(Uri.fromFile(java.io.File(path)))
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        sections.save(outState)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_business_settings)
@@ -258,17 +266,17 @@ class BusinessSettingsActivity : BaseActivity() {
         ivPreviewQrThumb = findViewById(R.id.ivPreviewQrThumb)
         tvPreviewQrPlaceholder = findViewById(R.id.tvPreviewQrPlaceholder)
 
-        etBusinessName.setText(BusinessProfile.businessName(this).orEmpty())
-        etBusinessNameUrdu.setText(BusinessProfile.businessNameUrdu(this).orEmpty())
-        etBusinessAddress.setText(BusinessProfile.businessAddress(this).orEmpty())
-        etBusinessPhone.setText(BusinessProfile.businessPhone(this).orEmpty())
-        etBusinessEmail.setText(BusinessProfile.businessEmail(this).orEmpty())
-        etBankName.setText(BusinessProfile.bankName(this).orEmpty())
-        etBankTitle.setText(BusinessProfile.bankAccountTitle(this).orEmpty())
-        etBankIban.setText(BusinessProfile.bankIban(this).orEmpty())
-        etBankJazzCash.setText(BusinessProfile.bankJazzCash(this).orEmpty())
-        etInvoiceTerms.setText(BusinessProfile.termsAndConditions(this).orEmpty())
-        etStrn.setText(BusinessProfile.strn(this).orEmpty())
+        BusinessProfile.businessName(this).orEmpty().let { etBusinessName.letIn(it); etBusinessName.setText(it) }
+        BusinessProfile.businessNameUrdu(this).orEmpty().let { etBusinessNameUrdu.letIn(it); etBusinessNameUrdu.setText(it) }
+        BusinessProfile.businessAddress(this).orEmpty().let { etBusinessAddress.letIn(it); etBusinessAddress.setText(it) }
+        BusinessProfile.businessPhone(this).orEmpty().let { etBusinessPhone.letIn(it); etBusinessPhone.setText(it) }
+        BusinessProfile.businessEmail(this).orEmpty().let { etBusinessEmail.letIn(it); etBusinessEmail.setText(it) }
+        BusinessProfile.bankName(this).orEmpty().let { etBankName.letIn(it); etBankName.setText(it) }
+        BusinessProfile.bankAccountTitle(this).orEmpty().let { etBankTitle.letIn(it); etBankTitle.setText(it) }
+        BusinessProfile.bankIban(this).orEmpty().let { etBankIban.letIn(it); etBankIban.setText(it) }
+        BusinessProfile.bankJazzCash(this).orEmpty().let { etBankJazzCash.letIn(it); etBankJazzCash.setText(it) }
+        BusinessProfile.termsAndConditions(this).orEmpty().let { etInvoiceTerms.letIn(it); etInvoiceTerms.setText(it) }
+        BusinessProfile.strn(this).orEmpty().let { etStrn.letIn(it); etStrn.setText(it) }
         renderCurrency()
         btnCurrency.setOnClickListener { chooseCurrency() }
         renderCalendar()
@@ -292,7 +300,7 @@ class BusinessSettingsActivity : BaseActivity() {
         btnRemoveSignature.setOnClickListener {
             // The remove button is a small icon now; one tap on it by accident
             // must not throw the signature away, so it asks first, as the QR does.
-            confirmRemove(R.string.remove_signature, R.string.signature) {
+            confirmRemove(R.string.remove_signature) {
                 // Off the main thread on AppScope (the file's delete finishes if the screen goes); the row is redrawn
                 // from the disk after it, so it never shows "removed" before it is.
                 val app = applicationContext
@@ -324,7 +332,7 @@ class BusinessSettingsActivity : BaseActivity() {
             }
         }
         btnRemoveLogo.setOnClickListener {
-            confirmRemove(R.string.bp_remove_logo, R.string.bp_logo) {
+            confirmRemove(R.string.bp_remove_logo) {
                 // Off the main thread on AppScope (the file's delete finishes if the screen goes); the row is redrawn
                 // from the disk after it, so it never shows "removed" before it is.
                 val app = applicationContext
@@ -341,7 +349,7 @@ class BusinessSettingsActivity : BaseActivity() {
             )
         }
         btnRemoveStamp.setOnClickListener {
-            confirmRemove(R.string.remove_stamp, R.string.stamp) {
+            confirmRemove(R.string.remove_stamp) {
                 // Off the main thread on AppScope (the file's delete finishes if the screen goes); the row is redrawn
                 // from the disk after it, so it never shows "removed" before it is.
                 val app = applicationContext
@@ -353,6 +361,21 @@ class BusinessSettingsActivity : BaseActivity() {
         }
 
         findViewById<MaterialButton>(R.id.btnSaveProfile).setOnClickListener {
+            // A number that looks wrong is pointed at once, its folded part opened; Save again keeps it as it is
+            // (22 Dec 2026: the warning sat in a folded part and the page closed over it).
+            val doubtful = when {
+                ProfileChecks.ibanLooksWrong(etBankIban.text.toString(), pakistaniRules) -> etBankIban to R.string.bp_iban_bad
+                ProfileChecks.mobileLooksWrong(etBankJazzCash.text.toString(), pakistaniRules) -> etBankJazzCash to R.string.bp_mobile_bad
+                else -> null
+            }
+            val seen = etBankIban.text.toString() + "|" + etBankJazzCash.text.toString()
+            if (doubtful != null && doubtSaid != seen) {
+                doubtSaid = seen
+                sections.reveal(doubtful.first)
+                doubtful.first.requestFocus()
+                Toast.makeText(this, doubtful.second, Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
             BusinessProfile.setBusinessName(
                 this,
                 etBusinessName.text.toString().trim().ifEmpty { null }
@@ -452,6 +475,7 @@ class BusinessSettingsActivity : BaseActivity() {
         refreshStamp()
         refreshLogo()
 
+        sections.restore(savedInstanceState)
         // Foldable sections (13 Oct): the shop's own details open, the rest
         // folded to one line each that says what they hold.
         sections.add(R.id.secIdentity, R.id.bodyIdentity, R.string.bp_section_identity,
@@ -675,10 +699,10 @@ class BusinessSettingsActivity : BaseActivity() {
         }
     }
 
-    private fun confirmRemove(title: Int, message: Int, onYes: () -> Unit) {
+    private fun confirmRemove(title: Int, onYes: () -> Unit) {
         MaterialAlertDialogBuilder(this)
             .setTitle(title)
-            .setMessage(message)
+            .setMessage(R.string.profile_remove_ask)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(title) { _, _ -> onYes() }
             .show()
@@ -949,7 +973,7 @@ class BusinessSettingsActivity : BaseActivity() {
     private fun confirmRemoveQr() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.remove_qr)
-            .setMessage(R.string.payment_qr)
+            .setMessage(R.string.profile_remove_ask)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.remove_qr) { _, _ ->
                 val app = applicationContext

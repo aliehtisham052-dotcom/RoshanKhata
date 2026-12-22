@@ -29,6 +29,7 @@ import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.DocActions
 import com.innovation313.roshankhata.data.DocKind
 import com.innovation313.roshankhata.data.DocRefused
+import com.innovation313.roshankhata.data.DocStatus
 import com.innovation313.roshankhata.data.WordIds
 import com.innovation313.roshankhata.data.EntryInvoice
 import com.innovation313.roshankhata.data.Invoice
@@ -36,12 +37,15 @@ import com.innovation313.roshankhata.data.InvoiceFeatureSettings
 import com.innovation313.roshankhata.data.InvoiceItem
 import com.innovation313.roshankhata.data.discountLabel
 import com.innovation313.roshankhata.data.totals
-import com.innovation313.roshankhata.data.InvoiceNumber
+import com.innovation313.roshankhata.data.InvoiceFormRules
 import com.innovation313.roshankhata.data.lineTotal
 import com.innovation313.roshankhata.data.InvoicePdfExport
 import com.innovation313.roshankhata.data.KhataDatabase
+import com.innovation313.roshankhata.data.PartyPick
+import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.ui.SmartSuggest
 import com.innovation313.roshankhata.ui.attach
+import com.innovation313.roshankhata.ui.letIn
 import com.innovation313.roshankhata.ui.asSuggestions
 import com.innovation313.roshankhata.ui.withStarters
 import com.innovation313.roshankhata.ui.TemplatePagerAdapter
@@ -51,6 +55,7 @@ import com.innovation313.roshankhata.data.BillPhoto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 import com.innovation313.roshankhata.data.Digits
@@ -84,6 +89,8 @@ class InvoiceEditorActivity : BaseActivity() {
         const val EXTRA_PASTED_ORDER = "pasted_order"
         private const val STATE_SCAN_CAMERA_PATH = "scan_camera_path"
         private const val STATE_DRAFT = "invoice_draft"
+        private const val STATE_OPENED = "invoice_opened"
+        private const val STATE_WRITING = "invoice_writing"
     }
 
     // ---------- Scan bill (1 Oct) ----------
@@ -140,14 +147,26 @@ class InvoiceEditorActivity : BaseActivity() {
         scanFlow.saveState(outState, STATE_SCAN_CAMERA_PATH)
         // The draft itself (M87, 8 Nov 2026): a rotation, dark mode or a killed process restarted a new invoice blank
         // and an edited one from its saved row. Everything typed and chosen goes in as one small JSON text.
-        runCatching { if (::itemRows.isInitialized) outState.putString(STATE_DRAFT, draftJson()) }
+        // Before the document has loaded there is nothing typed to keep, and an empty draft would be put over it.
+        openedWith?.let {
+            outState.putString(STATE_OPENED, it)
+            runCatching { outState.putString(STATE_DRAFT, draftJson()) }
+        }
+        outState.putBoolean(STATE_WRITING, writing)
     }
 
-    /** The screen as typed, text for text (so "12." or "1+2" in a box comes back as typed). */
-    private fun draftJson(): String {
+    /**
+     * The screen as typed, text for text (so "12." or "1+2" in a box comes back as typed). [place] adds where the
+     * owner stands (the step, and whether the phone was typed by hand), which is kept but is not something he typed.
+     */
+    private fun draftJson(place: Boolean = true): String {
         val o = org.json.JSONObject()
         o.put("customer", etCustomer.text.toString()).put("phone", etPhone.text.toString())
-            .put("number", etInvoiceNumber.text.toString()).put("date", invoiceDate).put("step", step)
+            .put("number", etInvoiceNumber.text.toString()).put("date", invoiceDate)
+        if (place) {
+            o.put("step", step)
+            o.put("hand", phoneByHand)
+        }
         dueDate?.let { o.put("due", it) }
         discountPercent?.let { o.put("dp", it) }
         discountAmount?.let { o.put("da", it) }
@@ -157,8 +176,7 @@ class InvoiceEditorActivity : BaseActivity() {
         chargeAmount?.let { o.put("ca", it) }
         receivedAmount?.let { o.put("rec", it) }
         sourceEntryId?.let { o.put("src", it) }
-        if (::vpTemplates.isInitialized && templatePagerAdapter.itemCount > 0) o.put("tpl", templateIds.getOrNull(vpTemplates.currentItem) ?: 1)
-        else pendingTemplateId?.let { o.put("tpl", it) }
+        o.put("tpl", templateId())
         val arr = org.json.JSONArray()
         rows.forEach { r ->
             arr.put(org.json.JSONArray().put(r.name.text.toString()).put(r.qty.text.toString()).put(r.unit.text.toString()).put(r.rate.text.toString()))
@@ -169,16 +187,16 @@ class InvoiceEditorActivity : BaseActivity() {
     /** Puts a saved draft over whatever the screen loaded (a new blank row, or the saved invoice being edited). */
     private fun restoreDraft(json: String) {
         val o = runCatching { org.json.JSONObject(json) }.getOrNull() ?: return
+        etCustomer.letIn(o.optString("customer"))
         etCustomer.setText(o.optString("customer"))
-        etPhone.setText(o.optString("phone"))
+        fillPhone(o.optString("phone"))
+        phoneByHand = o.optBoolean("hand")
+        etInvoiceNumber.letIn(o.optString("number"))
         etInvoiceNumber.setText(o.optString("number"))
         invoiceDate = o.optLong("date", invoiceDate)
         btnDate.text = getString(R.string.invoice_date_set, Format.dateOnly(invoiceDate))
         dueDate = if (o.has("due")) o.getLong("due") else null
-        dueDate?.let {
-            btnDue.text = getString(R.string.due_date_set, Format.dateOnly(it))
-            btnDue.setTextColor(ContextCompat.getColor(this, R.color.ink))
-        }
+        showDue()
         discountPercent = if (o.has("dp")) o.getDouble("dp") else null
         discountAmount = if (o.has("da")) o.getDouble("da") else null
         taxPercent = if (o.has("tax")) o.getDouble("tax") else null
@@ -196,6 +214,7 @@ class InvoiceEditorActivity : BaseActivity() {
                 val t = saved.getJSONArray(i)
                 addRow()
                 rows.last().let { r ->
+                    r.name.letIn(t.optString(0)); r.unit.letIn(t.optString(2))
                     r.name.setText(t.optString(0), false); r.qty.setText(t.optString(1))
                     r.unit.setText(t.optString(2)); r.rate.setText(t.optString(3))
                 }
@@ -236,6 +255,40 @@ class InvoiceEditorActivity : BaseActivity() {
      */
     private var pendingTemplateId: Int? = null
 
+    /** The document as it opened ([draftJson] without its place), so leaving asks only when something was typed. */
+    private var openedWith: String? = null
+
+    /** A save is being written: a second tap wrote the same document twice (22 Dec 2026). */
+    private var saving = false
+    /** The write itself has begun: a screen turned now must not come back with a Save for the same document. */
+    private var writing = false
+
+    /** When the step on screen was shown: the second half of a double tap on Next must not land on Save. */
+    private var stepShownAt = 0L
+
+    /**
+     * The phone in the box was typed by the owner, not filled in with a picked customer
+     * ([InvoiceFormRules.phoneAfterPick]). [fillingPhone] is true while the app itself writes the box.
+     */
+    private var phoneByHand = false
+    private var fillingPhone = false
+
+    /** The app's own writing of the phone box: not something the owner typed. */
+    private fun fillPhone(phone: String) {
+        fillingPhone = true
+        etPhone.letIn(phone)
+        etPhone.setText(phone)
+        fillingPhone = false
+        phoneByHand = false
+    }
+
+    /** The due date's button as [dueDate] stands: the date, or the invitation when there is none. */
+    private fun showDue() {
+        val due = dueDate
+        btnDue.text = if (due != null) getString(R.string.due_date_set, Format.dateOnly(due)) else getString(R.string.invoice_due_date_hint)
+        btnDue.setTextColor(ContextCompat.getColor(this, if (due != null) R.color.ink else R.color.text_muted))
+    }
+
     private lateinit var tvStep: TextView
     private lateinit var stepBars: List<View>
     private lateinit var itemsTotalBar: View
@@ -269,10 +322,7 @@ class InvoiceEditorActivity : BaseActivity() {
     private var receivedAmount: Double? = null
     private lateinit var vpTemplates: ViewPager2
     private lateinit var tvTemplateCaption: TextView
-    private lateinit var templateDots: LinearLayout
-    private lateinit var tvSwipeHint: TextView
     private lateinit var pbLoading: ProgressBar
-    private val templatePagerAdapter = TemplatePagerAdapter()
 
     /**
      * Every template offered, in the order slides appear — the one list a
@@ -293,6 +343,7 @@ class InvoiceEditorActivity : BaseActivity() {
         R.string.invoice_template_crimson_bold,
         R.string.invoice_template_thermal
     )
+    private val templatePagerAdapter = TemplatePagerAdapter(templateIds.size)
 
     private var step = 1
     private var invoiceDate = System.currentTimeMillis()
@@ -306,6 +357,9 @@ class InvoiceEditorActivity : BaseActivity() {
         val qty: EditText,
         val unit: EditText,
         val rate: EditText,
+        /** The rate with its label: hidden together where no price is printed. */
+        val rateBox: View,
+        val remove: View,
         val number: TextView,
         val totalLine: View,
         val calc: TextView,
@@ -326,6 +380,27 @@ class InvoiceEditorActivity : BaseActivity() {
      */
     private var productSuggestions: List<SmartSuggest.Item> = emptyList()
 
+    /** One account in the customer box's list. ArrayAdapter searches its text and the box shows it: the name alone. */
+    private class PartyRow(val party: PartyWithBalance) {
+        override fun toString(): String = party.name
+    }
+
+    /** The accounts with the phone under the name, so two with one name can be told apart. */
+    private inner class PartyRows(parties: List<PartyWithBalance>) :
+        ArrayAdapter<PartyRow>(this@InvoiceEditorActivity, R.layout.item_suggestion, R.id.tvSuggestion, parties.map { PartyRow(it) }) {
+        override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+            val view = convertView ?: layoutInflater.inflate(R.layout.item_suggestion, parent, false)
+            val party = getItem(position)?.party
+            view.findViewById<TextView>(R.id.tvSuggestion).text = party?.name.orEmpty()
+            val phone = party?.phone?.trim().orEmpty()
+            view.findViewById<TextView>(R.id.tvSuggestionSub).apply {
+                visibility = if (phone.isEmpty()) View.GONE else View.VISIBLE
+                text = if (phone.isEmpty()) "" else Format.ltr(phone)
+            }
+            return view
+        }
+    }
+
     /** Offer the loaded products on one row's name box. */
     private fun offerProducts(row: Row) {
         if (productSuggestions.isNotEmpty()) SmartSuggest.attach(row.name, productSuggestions)
@@ -334,6 +409,8 @@ class InvoiceEditorActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_invoice_editor)
+        // Turned while its document was being written: the write goes on by itself (a failure is said by AppScope).
+        if (savedInstanceState?.getBoolean(STATE_WRITING) == true) { finish(); return }
         onBackPressedDispatcher.addCallback(this, stepBack)
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
@@ -359,16 +436,19 @@ class InvoiceEditorActivity : BaseActivity() {
         itemRows = findViewById(R.id.itemRowsContainer)
         vpTemplates = findViewById(R.id.vpTemplates)
         tvTemplateCaption = findViewById(R.id.tvTemplateCaption)
-        templateDots = findViewById(R.id.templateDots)
-        tvSwipeHint = findViewById(R.id.tvSwipeHint)
         pbLoading = findViewById(R.id.pbPreviewLoading)
+        templatePagerAdapter.names = templateIds.indices.map { designName(it).first }
         vpTemplates.adapter = templatePagerAdapter
+        // A page whose picture arrives is shown at once, not cross-faded over its own blank.
+        (vpTemplates.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView)?.itemAnimator = null
         vpTemplates.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 showTemplatePosition(position)
+                refreshBack()
+                // After the scroll that brought the page: its picture and its neighbours', and the far ones let go.
+                vpTemplates.post { if (step == 3 && !isDestroyed) drawDesigns() }
             }
         })
-        buildTemplateDots()
         buildDesignStrip()
         showTemplatePosition(0)
 
@@ -377,15 +457,31 @@ class InvoiceEditorActivity : BaseActivity() {
             pickDate(invoiceDate) {
                 invoiceDate = it
                 btnDate.text = getString(R.string.invoice_date_set, Format.dateOnly(it))
+                refreshBack()
             }
         }
         btnDue.setOnClickListener {
-            pickDate(dueDate ?: invoiceDate) {
-                dueDate = it
-                btnDue.text = getString(R.string.due_date_set, Format.dateOnly(it))
-                btnDue.setTextColor(ContextCompat.getColor(this, R.color.ink))
+            // A due date once picked could never be taken off again (22 Dec 2026): the picker's third button does it.
+            val clear: (() -> Unit)? = if (dueDate == null) null else ({ dueDate = null; showDue(); refreshBack() })
+            pickDate(dueDate ?: invoiceDate, onClear = clear) {
+                if (InvoiceFormRules.dueBeforeBill(it, invoiceDate)) {
+                    Toast.makeText(this, R.string.due_before_bill, Toast.LENGTH_LONG).show()
+                } else {
+                    dueDate = it
+                    showDue()
+                    refreshBack()
+                }
             }
         }
+        // The draft holds these as well, so Android's own copy is not kept: put back after onCreate, it would read as
+        // a phone the owner had just typed by hand.
+        listOf(etCustomer, etPhone, etInvoiceNumber).forEach { it.isSaveEnabled = false }
+        etPhone.doAfterTextChanged {
+            if (!fillingPhone) phoneByHand = true
+            refreshBack()
+        }
+        etCustomer.doAfterTextChanged { refreshBack() }
+        etInvoiceNumber.doAfterTextChanged { refreshBack() }
         // The owner can turn either off entirely in Invoice Settings —
         // checked fresh every time this screen opens, since a switch
         // flipped there while an invoice was being written should still
@@ -402,23 +498,17 @@ class InvoiceEditorActivity : BaseActivity() {
         btnNext.setOnClickListener { goNext() }
 
         lifecycleScope.launch {
-            val parties = dao.allPartiesForInvoice()
-            // Keyed by name for the click lookup below. Where the same name
-            // appears on more than one party, the first one wins — this was
-            // always a plain convenience lookup, never a link to a party
-            // row, so there is no "correct" one to prefer beyond that.
-            val phoneByName = parties.associateBy({ it.name }, { it.phone })
-
-            etCustomer.setAdapter(
-                ArrayAdapter(
-                    this@InvoiceEditorActivity,
-                    R.layout.item_dropdown_row,
-                    parties.map { it.name }.distinct()
-                )
-            )
-            etCustomer.setOnItemClickListener { _, _, position, _ ->
-                val picked = etCustomer.adapter.getItem(position) as? String ?: return@setOnItemClickListener
-                phoneByName[picked]?.takeIf { it.isNotBlank() }?.let { etPhone.setText(it) }
+            // Customers first, as an invoice is nearly always for one; suppliers stay in the list below them.
+            val parties = dao.partiesWithBalanceOnce().sortedWith(compareByDescending<PartyWithBalance> { it.isCustomer }.thenBy { it.name.lowercase() })
+            etCustomer.setAdapter(PartyRows(parties))
+            etCustomer.setOnItemClickListener { list, _, position, _ ->
+                val picked = (list.getItemAtPosition(position) as? PartyRow)?.party ?: return@setOnItemClickListener
+                if (etCustomer.text.toString() != picked.name) { etCustomer.letIn(picked.name); etCustomer.setText(picked.name, false) }
+                // The picked customer's own phone, found by his id, or none: the last customer's stayed, and his bill
+                // went to that number (22 Dec 2026). A number typed by hand stays.
+                val now = etPhone.text.toString()
+                val phone = InvoiceFormRules.phoneAfterPick(now, phoneByHand, PartyPick.resolve(parties, picked.name, picked.id))
+                if (phone != now) fillPhone(phone)
             }
         }
 
@@ -432,7 +522,12 @@ class InvoiceEditorActivity : BaseActivity() {
         val editId = intent.getLongExtra(EXTRA_INVOICE_ID, -1L).takeIf { it > 0 }
         if (editId != null) {
             supportActionBar?.setTitle(R.string.edit_invoice)
-            lifecycleScope.launch { loadForEditing(editId); savedInstanceState?.getString(STATE_DRAFT)?.let { restoreDraft(it) } }
+            lifecycleScope.launch {
+                loadForEditing(editId)
+                opened(savedInstanceState)
+                savedInstanceState?.getString(STATE_DRAFT)?.let { restoreDraft(it) }
+                refreshBack()
+            }
         } else {
             kind = intent.getStringExtra(EXTRA_KIND)?.takeIf { DocKind.isSaved(it) } ?: DocKind.INVOICE
             applyKind()
@@ -443,14 +538,17 @@ class InvoiceEditorActivity : BaseActivity() {
             if (draft != null) {
                 // The draft as it was typed wins over the entry or the paste it started from (M87).
                 addRow()
+                opened(savedInstanceState)
                 restoreDraft(draft)
+                refreshBack()
             } else if (fromEntry != null) {
-                lifecycleScope.launch { loadFromEntry(fromEntry) }
+                lifecycleScope.launch { loadFromEntry(fromEntry); opened(savedInstanceState) }
             } else if (pasted != null) {
-                lifecycleScope.launch { loadFromPaste(pasted, announce = savedInstanceState == null) }
+                lifecycleScope.launch { loadFromPaste(pasted, announce = savedInstanceState == null); opened(savedInstanceState) }
             } else {
                 addRow()
                 showStep(1)
+                opened(savedInstanceState)
             }
             showNextNumberHint()
         }
@@ -473,9 +571,18 @@ class InvoiceEditorActivity : BaseActivity() {
         refreshTotals()
     }
 
+    /** What this document opened with: a rebuilt screen's own record of it, else the screen as it now stands. */
+    private fun opened(state: Bundle?) {
+        openedWith = state?.getString(STATE_OPENED) ?: draftJson(place = false)
+        refreshBack()
+    }
+
+    /** Whether anything differs from the document as it opened (false until it has opened). */
+    private fun typed(): Boolean = openedWith?.let { it != draftJson(place = false) } ?: false
+
     /** A row's rate box only where prices are printed. */
     private fun applyKind(row: Row) {
-        row.rate.visibility = if (prices) View.VISIBLE else View.GONE
+        row.rateBox.visibility = if (prices) View.VISIBLE else View.GONE
         if (!prices) row.totalLine.visibility = View.GONE
     }
 
@@ -494,8 +601,9 @@ class InvoiceEditorActivity : BaseActivity() {
             return
         }
         dao.getParty(entry.partyId)?.let { party ->
+            etCustomer.letIn(party.name)
             etCustomer.setText(party.name)
-            party.phone?.takeIf { it.isNotBlank() }?.let { etPhone.setText(it) }
+            party.phone?.takeIf { it.isNotBlank() }?.let { fillPhone(it) }
         }
         sourceEntryId = entry.id
         invoiceDate = entry.timestamp
@@ -548,7 +656,7 @@ class InvoiceEditorActivity : BaseActivity() {
         }
         // A converted or cancelled document is never edited: said, and the screen closes (the DAO refuses it too).
         if (!DocActions.canEdit(invoice.status)) {
-            Toast.makeText(this, R.string.doc_locked, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, if (invoice.status == DocStatus.CONVERTED) R.string.doc_locked else R.string.doc_already_gone, Toast.LENGTH_LONG).show()
             finish()
             return
         }
@@ -558,16 +666,15 @@ class InvoiceEditorActivity : BaseActivity() {
         kind = invoice.kind
         applyKind()
 
+        etCustomer.letIn(invoice.customerName)
         etCustomer.setText(invoice.customerName)
-        etPhone.setText(invoice.customerPhone.orEmpty())
+        fillPhone(invoice.customerPhone.orEmpty())
+        etInvoiceNumber.letIn(invoice.invoiceNumber)
         etInvoiceNumber.setText(invoice.invoiceNumber)
         invoiceDate = invoice.invoiceDate
         btnDate.text = getString(R.string.invoice_date_set, Format.dateOnly(invoiceDate))
-        invoice.dueDate?.let {
-            dueDate = it
-            btnDue.text = getString(R.string.due_date_set, Format.dateOnly(it))
-            btnDue.setTextColor(ContextCompat.getColor(this, R.color.ink))
-        }
+        dueDate = invoice.dueDate
+        showDue()
         discountPercent = invoice.discountPercent
         discountAmount = invoice.discountAmount
         taxPercent = invoice.taxPercent
@@ -583,8 +690,9 @@ class InvoiceEditorActivity : BaseActivity() {
         showStep(1)
     }
 
+    /** The arrow is the same way out as Back: a step back first, and typing is asked about before it is thrown away. */
     override fun onSupportNavigateUp(): Boolean {
-        finish()
+        goBack()
         return true
     }
 
@@ -598,18 +706,23 @@ class InvoiceEditorActivity : BaseActivity() {
      * Back handling that works on every Android version. On Android 16+ an app
      * targeting API 36 never receives onBackPressed(), so an override there is
      * silently skipped. This callback goes through the OnBackPressedDispatcher
-     * instead, and it is enabled only while there is an earlier step to return to,
-     * so predictive back (13+) knows when Back will leave the screen.
+     * instead, and it is enabled only while there is an earlier step to return to or
+     * something typed to ask about, so predictive back (13+) knows when Back will leave the screen.
      */
     private val stepBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = goBack()
     }
 
+    private fun refreshBack() {
+        stepBack.isEnabled = step > 1 || saving || typed()
+    }
+
     // ---------- Steps ----------
 
     private fun showStep(which: Int) {
+        if (which != step) stepShownAt = android.os.SystemClock.elapsedRealtime()
         step = which
-        stepBack.isEnabled = which > 1
+        refreshBack()
         stepCustomer.visibility = if (which == 1) View.VISIBLE else View.GONE
         stepItems.visibility = if (which == 2) View.VISIBLE else View.GONE
         stepDesign.visibility = if (which == 3) View.VISIBLE else View.GONE
@@ -644,20 +757,33 @@ class InvoiceEditorActivity : BaseActivity() {
     }
 
     private fun goBack() {
-        if (step > 1) showStep(step - 1)
+        // While it is being written the screen waits: it closes by itself once the document is in the book.
+        if (saving) return
+        if (step > 1) { showStep(step - 1); return }
+        if (!typed()) { finish(); return }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.form_discard_title)
+            .setMessage(R.string.form_discard_msg)
+            .setNegativeButton(R.string.bp_leave_keep, null)
+            .setPositiveButton(R.string.bp_leave_discard) { _, _ -> finish() }
+            .show()
     }
 
     /** Next refuses to move on until the step it is leaving actually has what it needs. */
     private fun goNext() {
+        // Next and Save are one button: a double tap on step 2 saved the document with its design never seen.
+        if (saving || InvoiceFormRules.tapTooSoon(android.os.SystemClock.elapsedRealtime(), stepShownAt)) return
         when (step) {
             1 -> {
                 if (etCustomer.text.toString().trim().isEmpty()) {
                     Toast.makeText(this, R.string.invoice_customer_required, Toast.LENGTH_SHORT).show()
                     return
                 }
+                if (refusedDueDate()) return
                 showStep(2)
             }
             2 -> {
+                if (refusedHalfLine()) return
                 if (validItems().isEmpty()) {
                     Toast.makeText(this, R.string.invoice_needs_item, Toast.LENGTH_SHORT).show()
                     return
@@ -667,6 +793,39 @@ class InvoiceEditorActivity : BaseActivity() {
             else -> save()
         }
     }
+
+    /** A bill date moved past the due date is said on the step that holds both. */
+    private fun refusedDueDate(): Boolean {
+        if (btnDue.visibility != View.VISIBLE || !InvoiceFormRules.dueBeforeBill(dueDate, invoiceDate)) return false
+        Toast.makeText(this, R.string.due_before_bill, Toast.LENGTH_LONG).show()
+        return true
+    }
+
+    /**
+     * A line with something typed but not all of it was left out of the document without a word (22 Dec 2026: "DAP,
+     * 3 bags" and no rate). It is said, and its empty box takes the cursor; a wholly blank line is still ignored.
+     */
+    private fun refusedHalfLine(): Boolean {
+        rows.forEachIndexed { i, r ->
+            val box = when (missingIn(r)) {
+                null -> return@forEachIndexed
+                InvoiceFormRules.Missing.NAME -> r.name
+                InvoiceFormRules.Missing.QUANTITY -> r.qty
+                InvoiceFormRules.Missing.RATE -> r.rate
+            }
+            val text = Digits.string(resources, R.string.invoice_line_incomplete, i + 1)
+            box.error = text
+            box.requestFocus()
+            Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+            return true
+        }
+        return false
+    }
+
+    private fun missingIn(r: Row): InvoiceFormRules.Missing? = InvoiceFormRules.missing(
+        r.name.text.toString(), r.qty.text.toString(), Digits.parse(r.qty.text),
+        r.unit.text.toString(), r.rate.text.toString(), Digits.parse(r.rate.text), prices
+    )
 
     // ---------- Items ----------
 
@@ -679,20 +838,30 @@ class InvoiceEditorActivity : BaseActivity() {
             v.findViewById(R.id.etRowQty),
             v.findViewById(R.id.etRowUnit),
             v.findViewById(R.id.etRowRate),
+            v.findViewById(R.id.rowRateBox),
+            v.findViewById(R.id.btnRemoveRow),
             v.findViewById(R.id.tvRowNumber),
             v.findViewById(R.id.rowTotalLine),
             v.findViewById(R.id.tvRowCalc),
             v.findViewById(R.id.tvRowTotal)
         )
+        // Every row is the same layout, so every row's boxes have the same ids, and Android's own saved state is kept
+        // by id: after a turn the last row's text was written over every row and the total changed without a word
+        // (22 Dec 2026, P0). The draft above keeps each row by its place; Android must keep none of them. Every box
+        // of a row belongs in this list.
+        listOf(row.name, row.qty, row.unit, row.rate).forEach { it.isSaveEnabled = false }
         if (existing != null) {
+            row.name.letIn(existing.itemName)
             row.name.setText(existing.itemName, false)
             row.qty.setText(Format.plain(existing.quantity))
-            row.unit.setText(UnitWords.label(existing.unit))
+            UnitWords.label(existing.unit).let { row.unit.letIn(it); row.unit.setText(it) }
             row.rate.setText(Format.plain(existing.rate))
         }
-        v.findViewById<ImageView>(R.id.btnRemoveRow).setOnClickListener {
-            // The last row stays: with none at all there is nothing to type into.
-            if (rows.size > 1) {
+        row.remove.setOnClickListener {
+            // The last row stays, emptied: with none at all there is nothing to type into.
+            if (rows.size == 1) {
+                listOf(row.name, row.qty, row.unit, row.rate).forEach { box -> box.setText(""); box.error = null }
+            } else {
                 itemRows.removeView(v)
                 rows.remove(row)
                 renumberRows()
@@ -706,6 +875,14 @@ class InvoiceEditorActivity : BaseActivity() {
                 refreshTotals()
             }
         }
+        // Next on a line's last box goes on to the line below, and from the last line makes a new one.
+        val last = if (prices) row.rate else row.unit
+        last.setOnEditorActionListener { _, action, _ ->
+            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_NEXT) return@setOnEditorActionListener false
+            if (missingIn(row) != null || row.name.text.isNullOrBlank()) return@setOnEditorActionListener false
+            if (rows.lastOrNull() === row) addRow()
+            rows.getOrNull(rows.indexOf(row) + 1)?.name?.requestFocus() ?: false
+        }
         offerProducts(row)
         applyKind(row)
         rows.add(row)
@@ -716,7 +893,12 @@ class InvoiceEditorActivity : BaseActivity() {
     }
 
     private fun renumberRows() {
-        rows.forEachIndexed { i, r -> r.number.text = (i + 1).toString() }
+        rows.forEachIndexed { i, r -> r.number.text = (i + 1).toString(); nameRemove(r) }
+    }
+
+    /** The bin says which line it takes away. */
+    private fun nameRemove(r: Row) {
+        r.remove.contentDescription = getString(R.string.cd_remove_item, r.name.text.toString().trim().ifEmpty { r.number.text.toString() })
     }
 
     /**
@@ -725,6 +907,7 @@ class InvoiceEditorActivity : BaseActivity() {
      * InvoiceItem.lineTotal, the same figure the PDF prints for the line.
      */
     private fun refreshRow(r: Row) {
+        nameRemove(r)
         val qty = Digits.parse(r.qty.text)
         val rate = Digits.parse(r.rate.text)
         // A challan's line has no money: nothing to multiply, no line total.
@@ -754,6 +937,7 @@ class InvoiceEditorActivity : BaseActivity() {
         tvItemsTotal.text = getString(R.string.invoice_editor_total, Format.moneyLtr(totals.grandTotal))
         // A challan carries no total: the count alone.
         tvItemsTotal.visibility = if (prices) View.VISIBLE else View.GONE
+        refreshBack()
     }
 
     private fun validItems(): List<InvoiceItem> = rows.mapNotNull { r ->
@@ -776,8 +960,9 @@ class InvoiceEditorActivity : BaseActivity() {
 
     // ---------- The draft, and its preview on step 3 ----------
 
+    /** The saved design until the pager has been turned to it, then the page showing. */
     private fun templateId(): Int =
-        templateIds.getOrElse(vpTemplates.currentItem) { templateIds.first() }
+        pendingTemplateId ?: templateIds.getOrElse(vpTemplates.currentItem) { templateIds.first() }
 
     /**
      * Every optional field in one dialog, pre-filled from whatever was set
@@ -821,9 +1006,11 @@ class InvoiceEditorActivity : BaseActivity() {
         kind.check(if (discountAmount != null) R.id.btnDiscountAmount else R.id.btnDiscountPercent)
         etDiscount.setText((discountAmount ?: discountPercent)?.let { Format.plain(it) } ?: "")
         etTax.setText(taxPercent?.let { Format.plain(it) } ?: "")
+        etChargeLabel.letIn(chargeLabel)
         etChargeLabel.setText(chargeLabel.orEmpty())
         etChargeAmount.setText(chargeAmount?.let { Format.plain(it) } ?: "")
         etReceived.setText(receivedAmount?.let { Format.plain(it) } ?: "")
+        etNote.letIn(note)
         etNote.setText(note.orEmpty())
 
         fun inMoney() = kind.checkedButtonId == R.id.btnDiscountAmount
@@ -869,8 +1056,8 @@ class InvoiceEditorActivity : BaseActivity() {
         fun trial(): Invoice {
             val base = draft()
             val disc = if (useDiscount) discountValue() else null
-            val label = if (useCharge) etChargeLabel.text.toString().trim().ifEmpty { null } else base.additionalChargeLabel
             val charge = if (useCharge) com.innovation313.roshankhata.ui.CalcPad.signedFigure(etChargeAmount.text) else base.additionalChargeAmount
+            val label = if (useCharge) InvoiceFormRules.chargeLabel(etChargeLabel.text.toString(), charge, getString(R.string.invoice_feature_extra_charge)) else base.additionalChargeLabel
             val hasCharge = label != null && charge != null
             return base.copy(
                 discountPercent = if (!useDiscount) base.discountPercent else if (inMoney()) null else disc,
@@ -927,7 +1114,27 @@ class InvoiceEditorActivity : BaseActivity() {
         view.findViewById<View>(R.id.btnReceivedNone).setOnClickListener { etReceived.setText("0") }
         renderSum()
 
-        view.findViewById<View>(R.id.btnMoreClose).setOnClickListener { sheet.dismiss() }
+        // The cross, Back and a swipe threw the typed discount, tax and received away in silence (22 Dec 2026).
+        // Not cancelable, so Material's own Back does not close it either; the callback below is the way out.
+        fun held(): List<String> = listOf(etDiscount, etTax, etChargeLabel, etChargeAmount, etReceived, etNote)
+            .map { it.text.toString() } + kind.checkedButtonId.toString()
+        val heldAtOpen = held()
+        fun leaveSheet() {
+            if (held() == heldAtOpen) { sheet.dismiss(); return }
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.form_discard_title)
+                .setMessage(R.string.form_discard_msg)
+                .setNegativeButton(R.string.bp_leave_keep, null)
+                .setPositiveButton(R.string.bp_leave_discard) { _, _ -> sheet.dismiss() }
+                .show()
+        }
+        sheet.setCancelable(false)
+        sheet.behavior.isDraggable = false
+        sheet.onBackPressedDispatcher.addCallback(object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = leaveSheet()
+        })
+        com.innovation313.roshankhata.ui.DialogLife.bind(this, sheet)
+        view.findViewById<View>(R.id.btnMoreClose).setOnClickListener { leaveSheet() }
         view.findViewById<View>(R.id.btnMoreApply).setOnClickListener {
             // A discount or a received amount typed below nought is refused and said, never made positive (BC-1411).
             val minusBox = listOfNotNull(etDiscount.takeIf { useDiscount && inMoney() }, etReceived.takeIf { useReceived })
@@ -947,8 +1154,9 @@ class InvoiceEditorActivity : BaseActivity() {
             }
             if (useTax) taxPercent = Digits.parse(etTax.text)
             if (useCharge) {
-                chargeLabel = etChargeLabel.text.toString().trim().ifEmpty { null }
                 chargeAmount = com.innovation313.roshankhata.ui.CalcPad.signedFigure(etChargeAmount.text)
+                // An amount with no name used to be dropped: 500 of freight lost from the bill (22 Dec 2026).
+                chargeLabel = InvoiceFormRules.chargeLabel(etChargeLabel.text.toString(), chargeAmount, getString(R.string.invoice_feature_extra_charge))
             }
             if (useReceived) receivedAmount = com.innovation313.roshankhata.ui.CalcPad.figure(etReceived.text)
             if (useNote) note = etNote.text.toString().trim().ifEmpty { null }
@@ -984,26 +1192,6 @@ class InvoiceEditorActivity : BaseActivity() {
             note = note,
             sourceEntryId = sourceEntryId
         )
-    }
-
-    /**
-     * One dot per template, built once — the carousel gave no sign at all
-     * that more than one design existed, so nothing on screen invited a
-     * swipe. Dots plus a counted hint make both the count and the gesture
-     * obvious without needing to discover them.
-     */
-    private fun buildTemplateDots() {
-        templateDots.removeAllViews()
-        val size = (8 * resources.displayMetrics.density).toInt()
-        val gap = (5 * resources.displayMetrics.density).toInt()
-        repeat(templateIds.size) { index ->
-            val dot = View(this)
-            val lp = LinearLayout.LayoutParams(size, size)
-            if (index > 0) lp.marginStart = gap
-            dot.layoutParams = lp
-            dot.setBackgroundResource(R.drawable.dot_page_indicator)
-            templateDots.addView(dot)
-        }
     }
 
     /** A design's name split into its title and what it is for: "Teal Corporate" / "full business invoice". */
@@ -1048,6 +1236,7 @@ class InvoiceEditorActivity : BaseActivity() {
                 isClickable = true
                 isFocusable = true
                 contentDescription = title
+                sayButton(this)
                 layoutParams = LinearLayout.LayoutParams((78 * dp).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT)
                     .also { if (index > 0) it.marginStart = (10 * dp).toInt() }
                 setOnClickListener { vpTemplates.setCurrentItem(index, true) }
@@ -1086,14 +1275,17 @@ class InvoiceEditorActivity : BaseActivity() {
                 textSize = 13f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setTextColor(androidx.core.content.ContextCompat.getColorStateList(context, R.color.design_thumb_text))
-                background = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.bg_filter_chip)
+                // Drawn 40dp high as before, touched over 48.
+                background = android.graphics.drawable.InsetDrawable(
+                    androidx.core.content.ContextCompat.getDrawable(context, R.drawable.bg_filter_chip), 0, (4 * dp).toInt(), 0, (4 * dp).toInt())
                 gravity = android.view.Gravity.CENTER
-                minHeight = (40 * dp).toInt()
+                minHeight = (48 * dp).toInt()
                 setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
                 isClickable = true
                 isFocusable = true
                 isSelected = i == 0
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (40 * dp).toInt())
+                sayButton(this)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                     .also { if (i > 0) it.marginStart = (8 * dp).toInt() }
                 setOnClickListener {
                     for (k in 0 until filters.childCount) filters.getChildAt(k).isSelected = k == i
@@ -1110,16 +1302,26 @@ class InvoiceEditorActivity : BaseActivity() {
         }
     }
 
-    /** The rendered previews, shrunk once for the row of small pictures. */
-    private fun fillDesignStrip(bitmaps: List<android.graphics.Bitmap?>) {
-        val w = (72 * resources.displayMetrics.density).toInt()
-        bitmaps.forEachIndexed { index, bmp ->
-            val frame = (designStrip.getChildAt(index) as? LinearLayout)?.getChildAt(0) as? android.widget.FrameLayout ?: return@forEachIndexed
-            val image = frame.getChildAt(0) as? ImageView ?: return@forEachIndexed
-            if (bmp == null || bmp.width <= 0) { image.setImageDrawable(null); return@forEachIndexed }
-            val h = (bmp.height.toLong() * w / bmp.width).toInt().coerceAtLeast(1)
-            image.setImageBitmap(android.graphics.Bitmap.createScaledBitmap(bmp, w, h, true))
+    /** A drawn cell read as the button it is; TalkBack says "selected" from isSelected by itself. */
+    private fun sayButton(v: View) = androidx.core.view.ViewCompat.setAccessibilityDelegate(v, object : androidx.core.view.AccessibilityDelegateCompat() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.className = android.widget.Button::class.java.name
         }
+    })
+
+    /** [picture] shrunk to the size of the row of small pictures. */
+    private fun small(picture: android.graphics.Bitmap): android.graphics.Bitmap? {
+        if (picture.width <= 0) return null
+        val w = (72 * resources.displayMetrics.density).toInt()
+        val h = (picture.height.toLong() * w / picture.width).toInt().coerceAtLeast(1)
+        return android.graphics.Bitmap.createScaledBitmap(picture, w, h, true)
+    }
+
+    /** One design's small picture in the row above the preview. */
+    private fun fillThumb(index: Int, picture: android.graphics.Bitmap?) {
+        val frame = (designStrip.getChildAt(index) as? LinearLayout)?.getChildAt(0) as? android.widget.FrameLayout ?: return
+        (frame.getChildAt(0) as? ImageView)?.setImageBitmap(picture)
     }
 
     private fun showTemplatePosition(position: Int) {
@@ -1140,56 +1342,81 @@ class InvoiceEditorActivity : BaseActivity() {
                 }
             }
         }
-        tvSwipeHint.text = Digits.string(resources, R.string.invoice_swipe_designs, position + 1, templateIds.size)
-        val active = androidx.core.content.ContextCompat.getColor(this, R.color.brand_green_text) // brand_green stays dark at night (31 Oct 2026)
-        val inactive = androidx.core.content.ContextCompat.getColor(this, R.color.text_muted)
-        for (i in 0 until templateDots.childCount) {
-            templateDots.getChildAt(i).backgroundTintList =
-                android.content.res.ColorStateList.valueOf(if (i == position) active else inactive)
-        }
     }
 
-    /**
-     * Renders every template's own slide, not just the one currently
-     * shown — the whole point of a swipeable carousel is that flicking to
-     * the next design is instant, not another PDF-and-rasterise wait per
-     * swipe. Cheap enough at today's two templates; if that stops being
-     * true once more of the ten exist, this is the one place to revisit.
-     */
     /** The preview's scale: the screen's width over A4's 595 points, never more than 2, never below 1. */
     private fun previewScale(): Float = (resources.displayMetrics.widthPixels / 595f).coerceIn(1f, 2f)
 
-    private fun renderAllPreviews() {
-        renderJob?.cancel()
-        renderJob = lifecycleScope.launch {
-            pbLoading.visibility = View.VISIBLE
-            val baseInvoice = draft()
-            val items = validItems()
-            val bitmaps = withContext(Dispatchers.IO) {
-                templateIds.map { id ->
-                    // Ten designs at once: drawn at the size a phone shows them, not twice A4's points
-                    // (21 Oct 2026, the critical review: ~80 MB of pictures closed the app on older phones).
-                    InvoicePdfExport.renderPreviewBitmap(
-                        this@InvoiceEditorActivity, baseInvoice.copy(templateId = id), items,
-                        scale = previewScale()
-                    )
-                }
-            }
-            if (isFinishing || isDestroyed) return@launch
-            pbLoading.visibility = View.GONE
-            templatePagerAdapter.submit(bitmaps)
-            fillDesignStrip(bitmaps)
+    /** What the previews are drawn from, taken when the design step is shown. */
+    private var drawing: Pair<Invoice, List<InvoiceItem>>? = null
+    /** The pages drawn full-size, and the designs whose small picture is drawn, for [drawing]. */
+    private val drawnFull = mutableSetOf<Int>()
+    private val drawnSmall = mutableSetOf<Int>()
+    /** One design at a time: they are all written to the same file on their way to a picture. */
+    private val drawLock = kotlinx.coroutines.sync.Mutex()
 
-            pendingTemplateId?.let { id ->
-                vpTemplates.setCurrentItem(templateIds.indexOf(id).coerceAtLeast(0), false)
-                pendingTemplateId = null
+    /**
+     * The design step's pictures, drawn again from the document as it now stands (it may have been edited, or the
+     * shop's details changed, since they were last drawn). The old ones stay on screen until each new one is ready.
+     */
+    private fun renderAllPreviews() {
+        // The saved design's page first, so it is the one drawn first (the pager holds every page from the start).
+        pendingTemplateId?.let { id ->
+            vpTemplates.setCurrentItem(templateIds.indexOf(id).coerceAtLeast(0), false)
+            pendingTemplateId = null
+        }
+        renderJob?.cancel()
+        renderJob = null
+        drawnFull.clear()
+        drawnSmall.clear()
+        drawing = draft() to validItems()
+        pbLoading.visibility = View.VISIBLE
+        drawDesigns()
+    }
+
+    /**
+     * Draws what is wanted, one design at a time (22 Dec 2026: all ten were drawn before the first was shown, and ten
+     * full pictures, about 8 MB each, were kept): the page showing, then its neighbours, then only a small picture of
+     * each other design ([InvoiceFormRules.nextDesign]). A page further away lets its full picture go and shows its
+     * small one. Asked again when the page turns; a round still at work picks the new page up by itself.
+     */
+    private fun drawDesigns() {
+        val (base, items) = drawing ?: return
+        for (i in templateIds.indices) if (!InvoiceFormRules.keptFull(i, vpTemplates.currentItem)) {
+            // Not yet drawn small: its old picture stays until it is.
+            if (i in drawnSmall) templatePagerAdapter.setPage(i, null)
+            drawnFull.remove(i)
+        }
+        if (renderJob?.isActive == true) return
+        renderJob = lifecycleScope.launch {
+            while (true) {
+                val index = InvoiceFormRules.nextDesign(vpTemplates.currentItem, templateIds.size, drawnFull, drawnSmall) ?: break
+                val (page, thumb) = drawLock.withLock {
+                    withContext(Dispatchers.IO) {
+                        val page = InvoicePdfExport.renderPreviewBitmap(
+                            this@InvoiceEditorActivity, base.copy(templateId = templateIds[index]), items, scale = previewScale()
+                        )
+                        page to page?.let { small(it) }
+                    }
+                }
+                if (isFinishing || isDestroyed) return@launch
+                // A design that could not be drawn counts as done, else it would be tried for ever.
+                drawnSmall += index
+                templatePagerAdapter.setSmall(index, thumb)
+                fillThumb(index, thumb)
+                val near = InvoiceFormRules.keptFull(index, vpTemplates.currentItem)
+                if (near) drawnFull += index
+                templatePagerAdapter.setPage(index, if (near) page else null)
+                if (index == vpTemplates.currentItem) pbLoading.visibility = View.GONE
             }
+            pbLoading.visibility = View.GONE
         }
     }
 
     // ---------- Save ----------
 
     private fun save() {
+        if (saving) return
         // Changing an invoice already written is changing the book (21 Oct 2026, the critical review).
         if (intent.getLongExtra(EXTRA_INVOICE_ID, -1L) > 0 &&
             !com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { save() }) return
@@ -1201,39 +1428,86 @@ class InvoiceEditorActivity : BaseActivity() {
             Toast.makeText(this, R.string.invoice_customer_required, Toast.LENGTH_SHORT).show()
             return
         }
+        if (rows.any { missingIn(it) != null }) {
+            showStep(2)
+            refusedHalfLine()
+            return
+        }
         if (items.isEmpty()) {
             showStep(2)
             Toast.makeText(this, R.string.invoice_needs_item, Toast.LENGTH_SHORT).show()
             return
         }
 
+        // From here until it is written or refused, a second tap does nothing (a flag, not a disabled button: a
+        // disabled Material button turns grey, lesson 10).
+        saving = true
+        refreshBack()
+        val number = invoice.invoiceNumber
+        // A number the owner typed that another document already has is asked about; a blank one is given by the save,
+        // and an edited document's own number is its own.
+        if (number.isEmpty() || number == loaded?.invoiceNumber) { write(invoice, items); return }
+        lifecycleScope.launch {
+            val used = withContext(Dispatchers.IO) { runCatching { dao.invoiceNumberUsed(number) > 0 }.getOrDefault(false) }
+            if (!used) { write(invoice, items); return@launch }
+            MaterialAlertDialogBuilder(this@InvoiceEditorActivity)
+                .setMessage(getString(R.string.doc_number_used, Format.ltr(number)))
+                .setNegativeButton(R.string.cancel) { _, _ -> saveOver() }
+                .setPositiveButton(R.string.save) { _, _ -> write(invoice, items) }
+                .setOnCancelListener { saveOver() }
+                .show()
+        }
+    }
+
+    /** Refused, failed or taken back: Save may be tapped again. */
+    private fun saveOver() {
+        saving = false
+        writing = false
+        refreshBack()
+    }
+
+    private fun write(invoice: Invoice, items: List<InvoiceItem>) {
+        val editId = editingInvoiceId
+        writing = true
         AppScope.launch {
-            val editId = editingInvoiceId
+            var number = invoice.invoiceNumber
             // A document no longer live is refused by the DAO (DocRefused): said in the owner's words, the
-            // screen left open; any other failure is AppScope's "not saved".
+            // screen left open; any other failure is AppScope's "not saved", and Save can be tapped again.
             val refused = try {
                 if (editId != null) dao.updateInvoiceWithItems(invoice.copy(id = editId), items)
-                else dao.saveInvoiceWithItems(invoice, items)
+                else {
+                    val id = dao.saveInvoiceWithItems(invoice, items)
+                    // The number a blank one was given, for the word "Saved"; not reading it is not a failed save.
+                    if (number.isEmpty()) number = runCatching { dao.getInvoice(id)?.invoiceNumber }.getOrNull().orEmpty()
+                }
                 null
-            } catch (e: DocRefused) { e }
+            } catch (e: DocRefused) {
+                e
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { saveOver() }
+                throw e
+            }
             withContext(Dispatchers.Main) {
                 if (isFinishing || isDestroyed) return@withContext
                 if (refused != null) {
+                    saveOver()
                     val key = DocActions.refusalWordKey(refused.why)
                     val text = if (key != null) getString(WordIds.string(key)) else getString(R.string.action_failed_detail, refused.message ?: refused.why.name)
                     Toast.makeText(this@InvoiceEditorActivity, text, Toast.LENGTH_LONG).show()
                     MaterialAlertDialogBuilder(this@InvoiceEditorActivity).setTitle(R.string.documents_title).setMessage(text).setPositiveButton(R.string.ok, null).show()
                     return@withContext
                 }
-                Toast.makeText(this@InvoiceEditorActivity, R.string.invoice_saved, Toast.LENGTH_SHORT).show()
+                val said = getString(R.string.doc_saved, (kindWord(invoice.kind) + " " + Format.ltr(number)).trim())
+                Toast.makeText(this@InvoiceEditorActivity, said, Toast.LENGTH_SHORT).show()
                 finish()
             }
         }
     }
 
-    private fun pickDate(current: Long, onPicked: (Long) -> Unit) {
+    /** [onClear] given, the picker's third button (Today otherwise) takes the date off. */
+    private fun pickDate(current: Long, onClear: (() -> Unit)? = null, onPicked: (Long) -> Unit) {
         val cal = Calendar.getInstance().apply { timeInMillis = current }
-        BrandDatePickerDialog(
+        val picker = BrandDatePickerDialog(
             this,
             { _, year, month, day ->
                 val picked = Calendar.getInstance().apply {
@@ -1245,6 +1519,12 @@ class InvoiceEditorActivity : BaseActivity() {
             cal.get(Calendar.YEAR),
             cal.get(Calendar.MONTH),
             cal.get(Calendar.DAY_OF_MONTH)
-        ).show()
+        )
+        picker.show()
+        if (onClear != null) picker.getButton(android.content.DialogInterface.BUTTON_NEUTRAL)?.apply {
+            setText(R.string.no_due_date)
+            visibility = View.VISIBLE
+            setOnClickListener { onClear(); picker.dismiss() }
+        }
     }
 }

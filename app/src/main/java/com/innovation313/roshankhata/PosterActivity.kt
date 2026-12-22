@@ -35,12 +35,17 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.innovation313.roshankhata.data.Access
+import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.Branding
 import com.innovation313.roshankhata.data.BusinessProfile
 import com.innovation313.roshankhata.data.Businesses
+import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.PosterFields
 import com.innovation313.roshankhata.data.PosterOccasion
 import com.innovation313.roshankhata.data.TradeVocab
+import com.innovation313.roshankhata.data.get
+import com.innovation313.roshankhata.ui.AccessUi
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.LocaleRefresh
 import com.innovation313.roshankhata.ui.PlaceAt
@@ -54,6 +59,7 @@ import com.innovation313.roshankhata.ui.PosterVideo
 import com.innovation313.roshankhata.ui.PosterWords
 import com.innovation313.roshankhata.ui.ScreenInsets
 import com.innovation313.roshankhata.ui.TextFit
+import com.innovation313.roshankhata.ui.letIn
 import com.innovation313.roshankhata.ui.poster3d.CoinFace
 import com.innovation313.roshankhata.ui.poster3d.CrateFace
 import com.innovation313.roshankhata.ui.poster3d.Hero
@@ -125,6 +131,8 @@ class PosterActivity : BaseActivity() {
 
     /** 1 Design, 2 Words, 3 Send: the step on screen. */
     private var step = 1
+    /** A phone on its side, or half a split screen: the picture stands inside the scrolling part. */
+    private var shortWindow = false
 
     // The designs as sliding pages (Design step). Each page is a finished still;
     // the live poster lies over the page in view and is hidden while one slides.
@@ -215,6 +223,14 @@ class PosterActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_poster)
         ScreenInsets.on(this)
+        // On a phone on its side the title, the steps, the picture and the bar took the whole height and the design's
+        // own choices could not be reached (22 Dec 2026): there the picture scrolls with them. Moved now, before the 3D
+        // view has a surface to lose.
+        shortWindow = resources.configuration.screenHeightDp < SHORT_DP
+        if (shortWindow) findViewById<LinearLayout>(R.id.previewHost).let { host ->
+            (host.parent as android.view.ViewGroup).removeView(host)
+            (findViewById<android.widget.ScrollView>(R.id.posterScroll).getChildAt(0) as LinearLayout).addView(host, 0)
+        }
 
         preview = findViewById(R.id.ivPoster)
         etTitle = findViewById(R.id.etPosterTitle)
@@ -308,7 +324,8 @@ class PosterActivity : BaseActivity() {
 
         showFieldsFor()
         fill()
-        showStep(1)
+        // The step as it stood before a turn (22 Dec 2026: it went back to the first).
+        showStep(savedInstanceState?.getInt(STATE_STEP, 1) ?: 1)
         lifecycleScope.launch {
             logo = withContext(Dispatchers.IO) { BusinessProfile.loadLogo(this@PosterActivity) }
             photo = withContext(Dispatchers.IO) { loadPhoto() }
@@ -343,6 +360,17 @@ class PosterActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_STEP, step)
+    }
+
+    override fun onPause() {
+        shopNameJob?.cancel()
+        keepShopName()
+        super.onPause()
     }
 
     // ------------------------------------------------------------------ language
@@ -820,11 +848,15 @@ class PosterActivity : BaseActivity() {
             b.text = label
             b.setOnClickListener {
                 askValue(label, inputType) { value ->
-                    save(value)
-                    pagesDirty = true
-                    buildShowGrid()
-                    noPhoneNote.visibility = if (BusinessProfile.businessPhone(this).isNullOrBlank()) View.VISIBLE else View.GONE
-                    render()
+                    // It goes into the shop's profile, so whoever may not open the profile needs the PIN here too.
+                    AccessUi.allowed(this, KhataDatabase.get(this).khataDao(), Access.Permission.SETTINGS,
+                        AccessUi.what(this, Access.Permission.SETTINGS)) {
+                        save(value)
+                        pagesDirty = true
+                        buildShowGrid()
+                        noPhoneNote.visibility = if (BusinessProfile.businessPhone(this).isNullOrBlank()) View.VISIBLE else View.GONE
+                        render()
+                    }
                 }
             }
             place(b)
@@ -881,6 +913,7 @@ class PosterActivity : BaseActivity() {
         val et = box.findViewById<TextInputEditText>(R.id.etValue)
         til.hint = label
         et.inputType = inputType
+        et.letIn(initial)
         if (initial.isNotEmpty()) { et.setText(initial); et.setSelection(initial.length) }
         // A number or an email reads left to right, whatever the app's language.
         val cls = inputType and android.text.InputType.TYPE_MASK_CLASS
@@ -991,11 +1024,7 @@ class PosterActivity : BaseActivity() {
             }
             btnPhoto.setOnClickListener {
                 if (fields.usePhoto && photo != null) {
-                    // Not recycled: a picture being drawn in the background may still hold it.
-                    photo = null
-                    photoFile().delete()
-                    setFields(fields.copy(usePhoto = false))
-                    buildStockFields(); updateHero()
+                    removePhoto()
                 } else {
                     pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
@@ -1003,18 +1032,68 @@ class PosterActivity : BaseActivity() {
         }
     }
 
+    /**
+     * The stock photo taken off, with a way back (22 Dec 2026: one tap deleted it for good, on the main thread). The
+     * file goes now, off the main thread; Undo writes it again from the picture still held, after that delete.
+     */
+    private fun removePhoto() {
+        val was = photo ?: return
+        // Not recycled: a picture being drawn in the background may still hold it.
+        photo = null
+        setFields(fields.copy(usePhoto = false))
+        buildStockFields(); updateHero()
+        val gone = AppScope.launch { photoFile().delete() }
+        com.google.android.material.snackbar.Snackbar
+            .make(findViewById(android.R.id.content), R.string.photo_removed, com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+            .setAction(R.string.undo) {
+                // Another photo chosen meanwhile stays.
+                if (photo == null) {
+                    photo = was
+                    setFields(fields.copy(usePhoto = true))
+                    buildStockFields(); updateHero()
+                    AppScope.launch {
+                        gone.join()
+                        FileOutputStream(photoFile()).use { was.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+                    }
+                }
+            }
+            .show()
+    }
+
     // ------------------------------------------------------------------ shop name
+
+    /**
+     * The name as typed here and not yet in the profile, by which name it is (true: the one in Urdu script). It was
+     * written to the profile at every keystroke, blank included and by anyone (22 Dec 2026): a cashier who emptied the
+     * box to retype it left the shop with no name on its invoices. Now a pause or leaving keeps it ([keepShopName]),
+     * never blank and only for someone who may change the profile; for anyone else it stays this poster's own.
+     */
+    private val typedNames = mutableMapOf<Boolean, String>()
+
+    private fun keepShopName() {
+        if (!Access.can(Access.Permission.SETTINGS)) return
+        for ((urdu, typed) in typedNames.toMap()) {
+            val name = typed.trim()
+            if (name.isEmpty()) continue
+            if (urdu) BusinessProfile.setBusinessNameUrdu(this, name) else BusinessProfile.setBusinessName(this, name)
+            typedNames.remove(urdu)
+        }
+    }
 
     /**
      * The shop's name in the poster's language: every poster's heading (12 Oct,
      * the owner: the heading is the shop, never its products). Written here,
-     * it is the profile's name too, so the statements and cards agree.
+     * it is the profile's name too, so the statements and cards agree
+     * (once the typing pauses, by someone who may: [keepShopName]).
      */
     private fun buildShopName() {
         val urdu = posterUrdu()
         tilShopName.hint = getString(if (urdu) R.string.poster_shop_in_ur else R.string.poster_shop_in_en)
         filling = true
-        etShopName.setText((if (urdu) BusinessProfile.businessNameUrdu(this) else BusinessProfile.businessName(this)).orEmpty())
+        val name = typedNames[urdu]?.takeIf { it.isNotBlank() }
+            ?: (if (urdu) BusinessProfile.businessNameUrdu(this) else BusinessProfile.businessName(this)).orEmpty()
+        etShopName.letIn(name)
+        etShopName.setText(name)
         etShopName.textDirection = if (urdu) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
         filling = false
         tilShopName.error = null
@@ -1023,13 +1102,13 @@ class PosterActivity : BaseActivity() {
             etShopName.doAfterTextChanged { e ->
                 if (filling) return@doAfterTextChanged
                 val name = e?.toString().orEmpty()
-                if (posterUrdu()) BusinessProfile.setBusinessNameUrdu(this, name) else BusinessProfile.setBusinessName(this, name)
+                typedNames[posterUrdu()] = name
                 if (name.isNotBlank()) tilShopName.error = null
                 pagesDirty = true
                 render()
                 // The seal (Thank you) carries the name: rebuilt once the owner pauses.
                 shopNameJob?.cancel()
-                shopNameJob = lifecycleScope.launch { delay(700); updateHero() }
+                shopNameJob = lifecycleScope.launch { delay(700); keepShopName(); updateHero() }
             }
         }
     }
@@ -1151,7 +1230,8 @@ class PosterActivity : BaseActivity() {
      * never wider than the screen.
      */
     private fun fitDesignStep() {
-        if (step != 1) return
+        // In a short window the picture scrolls with the rows: there is no room to share out.
+        if (step != 1 || shortWindow) return
         val lang = toggleLang
         val bar = btnStepNext
         if (lang.height == 0 || bar.height == 0) return
@@ -1181,9 +1261,16 @@ class PosterActivity : BaseActivity() {
             val n = i + 1
             val current = n == step
             val done = n < step
-            tv.background = if (current) android.graphics.drawable.GradientDrawable().apply {
+            // Drawn 36dp high, touched over 48; a background's own insets take the padding, so it is put back.
+            val pad = intArrayOf(tv.paddingStart, tv.paddingTop, tv.paddingEnd, tv.paddingBottom)
+            tv.background = if (current) android.graphics.drawable.InsetDrawable(android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = 18 * d; setColor(green)
-            } else null
+            }, 0, dp(6), 0, dp(6)) else null
+            tv.setPaddingRelative(pad[0], pad[1], pad[2], pad[3])
+            // Large text: three words side by side ran off the screen. The step on show keeps its word, the others
+            // their numbers; TalkBack reads every word.
+            val word = getString(STEP_WORDS[i])
+            tv.text = if (current || resources.configuration.fontScale <= 1.15f) word else ""
             tv.setTextColor(getColor(when {
                 current -> R.color.white
                 done -> R.color.brand_green_text
@@ -1193,7 +1280,7 @@ class PosterActivity : BaseActivity() {
                 getColor(if (current) R.color.brand_green else R.color.white))
             tv.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null)
             tv.isSelected = current
-            tv.contentDescription = tv.text
+            tv.contentDescription = word
         }
         findViewById<View>(R.id.stepLine1).setBackgroundColor(getColor(if (step > 1) R.color.brand_green_text else R.color.page_line))
         findViewById<View>(R.id.stepLine2).setBackgroundColor(getColor(if (step > 2) R.color.brand_green_text else R.color.page_line))
@@ -1287,6 +1374,8 @@ class PosterActivity : BaseActivity() {
             dayBtn.text = PosterWords.reopenDay(this, fields.reopen) ?: getString(R.string.poster_not_said)
             timeBtn.text = PosterWords.time(this, fields.reopenAt)
             timeBtn.isEnabled = fields.reopen.isNotEmpty()
+            sayValue(dayBtn, R.string.poster_opens_again)
+            sayValue(timeBtn, R.string.poster_opens_again)
         }
         label()
         dayBtn.setOnClickListener {
@@ -1303,6 +1392,11 @@ class PosterActivity : BaseActivity() {
         urgent.setOnCheckedChangeListener { _, on -> setFields(fields.copy(urgentPhone = on)) }
     }
 
+    /** A button that shows only its value says what the value is of: "Opens, 9:00 AM". */
+    private fun sayValue(b: MaterialButton, label: Int) {
+        b.contentDescription = getString(label) + ", " + b.text
+    }
+
     private fun buildHoursFields() {
         val opens = findViewById<MaterialButton>(R.id.btnOpens)
         val closes = findViewById<MaterialButton>(R.id.btnCloses)
@@ -1315,6 +1409,10 @@ class PosterActivity : BaseActivity() {
             from.text = PosterWords.time(this, fields.breakFrom)
             to.text = PosterWords.time(this, fields.breakTo)
             rowBreak.visibility = if (fields.prayerBreak) View.VISIBLE else View.GONE
+            sayValue(opens, R.string.poster_opens)
+            sayValue(closes, R.string.poster_closes)
+            sayValue(from, R.string.poster_prayer_break_toggle)
+            sayValue(to, R.string.poster_prayer_break_toggle)
         }
         label()
         opens.setOnClickListener { pickTime(fields.opens) { setFields(fields.copy(opens = it)); label() } }
@@ -1351,6 +1449,8 @@ class PosterActivity : BaseActivity() {
             dayTo.text = PosterWords.time(this, fields.dayTo)
             nightFrom.text = if (fields.afterTaraweeh) getString(R.string.poster_after_taraweeh) else PosterWords.time(this, fields.nightFrom)
             nightTo.text = PosterWords.time(this, fields.nightTo)
+            for (b in listOf(dayFrom, dayTo)) sayValue(b, R.string.poster_day_label)
+            for (b in listOf(nightFrom, nightTo)) sayValue(b, R.string.poster_night_label)
         }
         label()
         val sw = findViewById<SwitchMaterial>(R.id.switchRamazan)
@@ -1470,7 +1570,7 @@ class PosterActivity : BaseActivity() {
                 }
             }
             if (bmp == null) {
-                Toast.makeText(this@PosterActivity, R.string.share_failed, Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@PosterActivity, R.string.crop_load_failed, Toast.LENGTH_SHORT).show()
                 return@launch
             }
             photo = bmp
@@ -1516,7 +1616,8 @@ class PosterActivity : BaseActivity() {
     }
 
     /** The shop's name as this poster prints it: in Urdu script on an Urdu poster, if the owner gave one. */
-    private fun shopName(): String = BusinessProfile.nameFor(this, posterUrdu())?.trim().orEmpty()
+    private fun shopName(): String = typedNames[posterUrdu()]?.trim()?.takeIf { it.isNotEmpty() }
+        ?: BusinessProfile.nameFor(this, posterUrdu())?.trim().orEmpty()
 
     /** In a preview a shop with no name yet shows where its name will stand; a poster is never sent without one. */
     private fun nameShown(): String = shopName().ifBlank { posterContext().getString(R.string.shop_name_field) }
@@ -1828,7 +1929,9 @@ class PosterActivity : BaseActivity() {
         val inp = input()
         val ctx = posterContext()
         // While the owner types, wait for a pause; a new design is drawn at once.
-        val wait = if (liveUp) 150L else 0L
+        // One frame all the same: choosing a design asks twice (its hero, then its words), and each asking drew the
+        // whole picture (22 Dec 2026, the on-device stall of 736 ms at five quick changes).
+        val wait = if (liveUp) 150L else 16L
         renderJob = lifecycleScope.launch {
             delay(wait)
             val (bmp, fit) = withContext(Dispatchers.Default) { PosterImage.draw(ctx, inp) }
@@ -1836,6 +1939,8 @@ class PosterActivity : BaseActivity() {
             // still hold it (BC-235).
             preview.setImageBitmap(bmp)
             motionView.show(fit.motion)
+            // A line longer than its panel ends in "…" on the poster: said under the box, not found out after sending.
+            tilMessage.helperText = if (fit.messageCut) getString(R.string.too_long_not_printed) else null
             if (fit.hero != heroPlace) { heroPlace = fit.hero; placeHero() }
             shown = bmp
             liveDrawn = true
@@ -1946,7 +2051,7 @@ class PosterActivity : BaseActivity() {
         val dialog = MaterialAlertDialogBuilder(this)
             .setView(box)
             .setCancelable(false)
-            .setNegativeButton(android.R.string.cancel) { _, _ -> cancelled = true; videoCancelled = true; videoJob?.cancel() }
+            .setNegativeButton(R.string.cancel) { _, _ -> cancelled = true; videoCancelled = true; videoJob?.cancel() }
             .show()
         return try {
             val inp = input(placeholder = false).copy(hero = null, heroOverlay = stage != null)
@@ -2047,15 +2152,20 @@ class PosterActivity : BaseActivity() {
         private const val KEY_TITLE = "title_"
         private const val KEY_MSG = "msg_"
         private const val KEY_VIDEO = "as_video"
+        private const val STATE_STEP = "poster_step"
+        /** Under this window height the picture scrolls with the rows under it. */
+        private const val SHORT_DP = 480
+        private val STEP_WORDS = listOf(R.string.poster_step_design, R.string.poster_step_words, R.string.poster_step_send)
         /** Long enough for every motion to show (the slowest sway is 11 s; most loop in 3-8). */
         const val VIDEO_SECONDS = 8f
         /** How long the live layer waits for its 3D hero's first frame before it shows without it. */
         private const val HERO_WAIT_MS = 1500L
         /**
          * How long the chosen design must stay chosen before its live 3D stage is built (the ANR audit's M2): changes
-         * closer than this build nothing in between. As long as the picture's own pause while the owner types.
+         * closer than this build nothing in between. It was 150 until 22 Dec 2026, shorter than the 200 ms of arrows
+         * tapped quickly, so every one of them began a stage; the page underneath shows the same hero meanwhile.
          */
-        private const val SETTLE_MS = 150L
+        private const val SETTLE_MS = 300L
         /** A clock's picture is taken again once it is this old: the hour hand has not moved to the eye. */
         private const val CLOCK_SHOT_MS = 5 * 60_000L
         /** Hero pictures kept on the phone: 8 heroes, the coin at a few percents, the seal after a few names. */

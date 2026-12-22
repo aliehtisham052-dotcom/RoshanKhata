@@ -14,8 +14,10 @@
 
     <TextView
         android:id="@+id/itemNumber"
-        android:layout_width="26dp"
-        android:layout_height="26dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="26dp"
+        android:minHeight="26dp"
         android:background="@drawable/bg_poster_item_number"
         android:gravity="center"
         android:textColor="@color/white"
@@ -35,8 +37,8 @@
 
     <ImageButton
         android:id="@+id/itemRemove"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/ic_close"
         app:tint="@color/ink_soft" />

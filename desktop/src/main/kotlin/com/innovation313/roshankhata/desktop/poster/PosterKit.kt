@@ -78,6 +78,9 @@ object PosterKit {
         /** The shop's calling code (ShopCountry.dialing): the numbers print in the app's one shape (PosterContact.shown). */
         val dialing: String = ""
     ) {
+        /** Set as the message is drawn: it was longer than its panel at the smallest size and ends in an ellipsis. */
+        var messageCut = false
+
         val urdu = urduScript(locale)
         /** The numbers this poster shows: the call number and, when the owner gave one, a WhatsApp number of its own. */
         val contact: PosterContact.Contact = PosterContact.of(phone, whatsapp, fields.whatsappNumber, dialing)
@@ -131,11 +134,13 @@ object PosterKit {
 
     fun initials(name: String): String {
         val words = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (words.isEmpty()) return "★"
+        // A name with no letter at all (signs, figures, an emoji) has none to stand for it.
+        val first = words.firstOrNull { w -> w.any { it.isLetter() } } ?: return "★"
         // Arabic script has no capitals to stand for a name: the first word whole (the seal shrinks it to fit).
         // It was cut at four letters, which is no word: "النور" stood on the seal as "النو" (19 Nov 2026).
-        if (hasArabic(words[0])) return if (words[0].length <= 9) words[0] else words[0].take(1)
-        return words.take(2).joinToString("") { it.take(1).uppercase(Locale.ROOT) }
+        if (hasArabic(first)) return if (first.length <= 9) first else first.take(1)
+        // The app's one rule for the rest, letters only: an emoji at the name's start was cut in half (22 Dec 2026).
+        return com.innovation313.roshankhata.ui.Format.initials(name)
     }
 
     /** A paint in the right face for [text]: Nastaliq for Urdu, the phone's for other Arabic script, Playfair/Manrope for Latin. */
@@ -224,15 +229,35 @@ object PosterKit {
         return best
     }
 
-    /** A wrapped block shrunk until it is at most [maxLines] lines (or reaches [floor]). */
+    /**
+     * A wrapped block shrunk until it is at most [maxLines] lines. Still longer at [floor], it keeps what fits those
+     * lines and ends in an ellipsis, and [onCut] is told (22 Dec 2026): it used to run on over whatever stood below.
+     */
     fun fitBlock(text: String, p: TextPaint, width: Int, rtl: Boolean, maxLines: Int, floor: Float,
-                 spacing: Float = 1.05f): StaticLayout {
+                 spacing: Float = 1.05f, onCut: () -> Unit = {}): StaticLayout {
         var l = block(text, p, width, rtl, spacing)
         while (l.lineCount > maxLines && p.textSize > floor) {
             p.textSize -= 2f
             l = block(text, p, width, rtl, spacing)
         }
-        return l
+        if (l.lineCount <= maxLines) return l
+        onCut()
+        var fits = 0
+        var tooLong = text.length
+        while (tooLong - fits > 1) {
+            val mid = (fits + tooLong) / 2
+            if (block(shortened(text, mid), p, width, rtl, spacing).lineCount <= maxLines) fits = mid else tooLong = mid
+        }
+        return block(shortened(text, fits), p, width, rtl, spacing)
+    }
+
+    /** The first [n] letters of [text] and an ellipsis: back to a whole word where one is near, never half an emoji. */
+    fun shortened(text: String, n: Int): String {
+        var end = n.coerceIn(0, text.length)
+        if (end in 1 until text.length && text[end - 1].isHighSurrogate()) end--
+        val space = text.lastIndexOf(' ', end)
+        if (end < text.length && space > 0 && space > end - 12) end = space
+        return text.substring(0, end).trimEnd() + "\u2026"
     }
 
     fun put(c: Canvas, l: StaticLayout, x: Float, top: Float) {
@@ -658,7 +683,7 @@ object PosterKit {
         if (text.isBlank()) return null
         val p = textPaint(page.context, text, size, colour, false, page.locale, page.urdu)
         if (italicLatin && !page.urdu && !hasArabic(text)) p.typeface = Typeface.create(InvoiceFonts.playfairDisplay(page.context), Typeface.ITALIC)
-        val l = fitBlock(text, p, width, page.rtl, lines, floor, if (page.urdu) 1.0f else 1.12f)
+        val l = fitBlock(text, p, width, page.rtl, lines, floor, if (page.urdu) 1.0f else 1.12f) { page.messageCut = true }
         put(page.c, l, (W - width) / 2, cy - l.height / 2f)
         return l
     }

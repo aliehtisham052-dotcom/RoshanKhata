@@ -23,8 +23,9 @@ import com.innovation313.roshankhata.data.WordIds
  * invoice list before): the customer, the total, the number — whose prefix
  * says the kind (Q-, SO-, DC-, INV-) — with a status tag beside it for
  * Accepted, Converted and Cancelled (nothing while Open), and the date with
- * the line count. A cancelled document is muted and its total struck through:
- * it is read as a record, not a bill.
+ * the line count. A cancelled document's total is struck through beside its red
+ * tag: it is read as a record, not a bill. It is not faded (22 Dec 2026): at half
+ * strength its words fell under what can be read.
  *
  * [onOpen] runs when the row itself is tapped — open the document.
  * [onMore] runs from the three-dot button — the list of actions.
@@ -52,6 +53,8 @@ class InvoiceAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_invoice, parent, false)
+        // Large text: the total goes under the name, which was left a letter a line beside a long figure.
+        TextFit.stackWhenLarge(v.findViewById(R.id.colInvoiceName), v.findViewById(R.id.tvInvoiceTotal))
         return VH(v)
     }
 
@@ -70,7 +73,7 @@ class InvoiceAdapter(
         val cancelled = inv.status == DocStatus.CANCELLED
         val tag = when (inv.status) {
             DocStatus.ACCEPTED -> R.color.brand_green_text to R.color.brand_green_soft
-            DocStatus.CONVERTED -> R.color.ink_soft to R.color.page_line
+            DocStatus.CONVERTED -> (if (night(ctx)) R.color.ink else R.color.ink_soft) to R.color.page_line
             DocStatus.CANCELLED -> R.color.bal_owed_to_me to R.color.summary_get_bg
             else -> null
         }
@@ -82,7 +85,6 @@ class InvoiceAdapter(
             holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, tag.first))
             holder.tvStatus.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, tag.second))
         }
-        holder.itemView.alpha = if (cancelled) 0.55f else 1f
         holder.tvTotal.paintFlags =
             if (cancelled) holder.tvTotal.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
             else holder.tvTotal.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
@@ -96,4 +98,9 @@ class InvoiceAdapter(
         holder.itemView.setOnClickListener { onOpen(inv) }
         holder.btnMore.setOnClickListener { onMore(inv) }
     }
+
+    /** At night the converted tag's grey words on its grey were 3.99:1; full ink there. */
+    private fun night(ctx: android.content.Context): Boolean =
+        ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
 }

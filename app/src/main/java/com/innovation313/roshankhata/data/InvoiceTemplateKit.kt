@@ -274,7 +274,7 @@ object InvoiceTemplateKit {
         val primaryMid: Int? = null,
         val pageBackground: Int? = null,
         val onPrimary: Int = Color.WHITE,
-        val onPrimaryMuted: Int = 0xFFBEE3E1.toInt(),
+        val onPrimaryMuted: Int = 0xFFD6EFED.toInt(),
         val tableHeaderFill: Int? = null,
         val onTableHeader: Int = Color.WHITE,
         /**
@@ -373,7 +373,7 @@ object InvoiceTemplateKit {
      * check the same number twice.
      */
     fun showSubtotal(totals: InvoiceTotals): Boolean =
-        totals.discountAmount > 0 || totals.taxAmount > 0 || totals.additionalCharge > 0
+        totals.discountAmount > 0 || totals.taxAmount > 0 || totals.additionalCharge != 0.0
 
     /**
      * One extra column a vertical needs between the item name and Qty —
@@ -512,12 +512,10 @@ object InvoiceTemplateKit {
                 val inset = 4f
                 drawBitmapFit(c, mark, RectF(tile.left + inset, tile.top + inset, tile.right - inset, tile.bottom - inset))
             } else {
-                val initials = shopName.trim().split(Regex("\\s+"))
-                    .filter { it.isNotEmpty() }
-                    .take(2)
-                    .joinToString("") { it.take(1).uppercase() }
+                // The app's one rule, letters only: an emoji at the name's start was cut in half (22 Dec 2026).
+                val initials = if (shopName.any { it.isLetter() }) Format.initials(shopName) else "R"
                 PdfRtl.drawText(c,
-                    initials.ifEmpty { "R" }, tile.centerX(), tile.centerY() + 5f,
+                    initials, tile.centerX(), tile.centerY() + 5f,
                     paint(fonts, 14f, palette.onPrimary, bold = true, align = Paint.Align.CENTER)
                 )
             }
@@ -557,9 +555,15 @@ object InvoiceTemplateKit {
     ): Float {
         val labels = Labels(context)
         PdfRtl.drawText(c, labels.billTo, left, y, paint(fonts, 9f, palette.primary, bold = true))
-        PdfRtl.drawText(c, invoice.customerName, left, y + 17f, paint(fonts, 13f, palette.ink, bold = true))
+        // Within what the details column leaves, on two lines at most: a long name was printed over the number and date
+        // (22 Dec 2026).
+        val nameP = paint(fonts, 13f, palette.ink, bold = true)
+        val nameRoom = right - left - DETAILS_W
+        val nameLines = wrapLines(invoice.customerName, nameP, nameRoom, 2)
+        nameLines.forEachIndexed { i, line -> PdfRtl.drawText(c, line, left, y + 17f + i * NAME_LINE, nameP) }
+        val under = y + 31f + (nameLines.size - 1).coerceAtLeast(0) * NAME_LINE
         invoice.customerPhone?.takeIf { it.isNotBlank() }?.let {
-            PdfRtl.drawText(c, it, left, y + 31f, paint(fonts, 10f, palette.muted))
+            drawFit(c, it, left, under, paint(fonts, 10f, palette.muted), nameRoom)
         }
 
         PdfRtl.drawText(c, labels.detailsFor(invoice.kind), right, y, paint(fonts, 9f, palette.primary, bold = true, align = Paint.Align.RIGHT))
@@ -567,16 +571,22 @@ object InvoiceTemplateKit {
         val metaValue = paint(fonts, 10.5f, palette.ink, bold = true, mono = true, align = Paint.Align.RIGHT)
         var my = y + 17f
         fun metaRow(label: String, value: String) {
-            PdfRtl.drawText(c, label, right - 104f, my, metaLabel)
-            PdfRtl.drawText(c, value, right, my, metaValue)
+            drawFit(c, label, right - 104f, my, metaLabel, DETAILS_W - 104f - 8f)
+            drawFit(c, value, right, my, metaValue, 98f)
             my += 14f
         }
         metaRow(labels.numberFor(invoice.kind), invoice.invoiceNumber)
         metaRow(labels.date, Format.dateOnly(invoice.invoiceDate))
         invoice.dueDate?.let { metaRow(labels.dueDate, Format.dateOnly(it)) }
 
-        return maxOf(y + 46f, my + 8f)
+        return maxOf(under + 15f, my + 8f)
     }
+
+    /** The width the number, date and due date take at the end side; the customer's name keeps out of it. */
+    private const val DETAILS_W = 200f
+    private const val NAME_LINE = 15f
+    /** The width a line's quantity and unit may take; the item's name ends before it. */
+    private const val QTY_W = 70f
 
     /**
      * Table header + rows, an optional [extraColumn] inserted between the
@@ -646,9 +656,9 @@ object InvoiceTemplateKit {
             if (index % 2 == 1) canvas.drawRect(left, y, right, y + rowH, solid(palette.zebra))
             val baseline = y + 16f
             PdfRtl.drawText(canvas, (index + 1).toString(), xNo, baseline, body)
-            drawFit(canvas, item.itemName, xItem, baseline, body, (if (extraColumn != null) xExtra - 64f else xQty - 56f) - xItem)
+            drawFit(canvas, item.itemName, xItem, baseline, body, (if (extraColumn != null) xExtra - 64f else xQty - QTY_W - 8f) - xItem)
             extraColumn?.let { PdfRtl.drawText(canvas, it.valueOf(item), xExtra, baseline, bodyR) }
-            PdfRtl.drawText(canvas, Format.qty(item.quantity, item.unit), xQty, baseline, bodyR)
+            drawFit(canvas, Format.qty(item.quantity, item.unit), xQty, baseline, bodyR, QTY_W)
             if (showPrices) {
                 PdfRtl.drawText(canvas, numberOnlyMoney(item.rate), xRate, baseline, bodyR)
                 PdfRtl.drawText(canvas, numberOnlyMoney(item.lineTotal), xAmt, baseline, bodyR)
@@ -698,7 +708,8 @@ object InvoiceTemplateKit {
         val tLabel = paint(fonts, 11f, palette.muted)
         val tValue = paint(fonts, 11f, palette.ink, align = Paint.Align.RIGHT, mono = true)
         fun totalRow(label: String, value: String) {
-            PdfRtl.drawText(c, label, totalsX + 10f, ty + 12f, tLabel)
+            // The owner may type any name for an extra charge: it keeps to what its figure leaves.
+            drawFit(c, label, totalsX + 10f, ty + 12f, tLabel, totalsW - 20f - tValue.measureText(value) - 8f)
             PdfRtl.drawText(c, value, right - 10f, ty + 12f, tValue)
             ty += 17f
         }

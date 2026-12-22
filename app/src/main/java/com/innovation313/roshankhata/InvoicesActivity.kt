@@ -63,8 +63,48 @@ class InvoicesActivity : BaseActivity() {
 
     private val dao by lazy { KhataDatabase.get(this).khataDao() }
 
+    /** A document's PDF is being made or opened: a second tap made and opened it a second time (22 Dec 2026). */
+    private var busyDoc = false
+
+    /**
+     * [make] prepares a document (its PDF, its caption) off the screen and returns what to do with it, or null when it
+     * was refused and said why. One at a time, and a slow one shows it is being made.
+     */
+    private fun withDoc(make: suspend () -> (() -> Unit)?) {
+        if (busyDoc) return
+        busyDoc = true
+        val making = com.innovation313.roshankhata.ui.PdfMaking.start(this, R.string.pc_pdf_making)
+        lifecycleScope.launch {
+            var then: (() -> Unit)? = null
+            try {
+                then = make()
+            } finally {
+                val open = then
+                if (open == null) {
+                    busyDoc = false
+                    making.failed()
+                } else making.done {
+                    // Held a moment longer: the next screen takes that long to cover the list.
+                    window.decorView.postDelayed({ busyDoc = false }, 600L)
+                    open()
+                }
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_KIND, kindShown.value)
+    }
+
+    private companion object {
+        const val STATE_KIND = "kind_shown"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The kind pill as it stood before a turn; it went back to All (22 Dec 2026).
+        kindShown.value = savedInstanceState?.getString(STATE_KIND)?.takeIf { DocKind.isSaved(it) }
         setContentView(R.layout.activity_invoices)
         // How this works, the first time it opens on this phone (1 Nov 2026).
         com.innovation313.roshankhata.ui.FeatureIntro.showOnce(this, com.innovation313.roshankhata.ui.FeatureIntro.Topic.DOCUMENTS)
@@ -221,9 +261,21 @@ class InvoicesActivity : BaseActivity() {
 
     // ---------- Where a document goes next: accept, convert, cancel ----------
 
-    /** A refused document write in the owner's words: doc_locked for one no longer live, else the app's "not saved". */
-    private fun docFailText(e: Throwable): String {
-        val key = (e as? DocRefused)?.let { DocActions.refusalWordKey(it.why) }
+    /**
+     * Why a document cannot be changed any more: "was converted" only when it was; one cancelled or deleted meanwhile
+     * is said to be that (22 Dec 2026).
+     */
+    private suspend fun notLiveText(id: Long): String {
+        val now = withContext(Dispatchers.IO) { runCatching { dao.getInvoice(id) }.getOrNull() }
+        val converted = now != null && !now.isDeleted && now.status == DocStatus.CONVERTED
+        return getString(if (converted) R.string.doc_locked else R.string.doc_already_gone)
+    }
+
+    /** A refused document write in the owner's words: [notLiveText] for one no longer live, else the app's "not saved". */
+    private suspend fun docFailText(id: Long, e: Throwable): String {
+        val why = (e as? DocRefused)?.why
+        if (why == DocRefused.Why.NOT_LIVE || why == DocRefused.Why.NOT_FOUND) return notLiveText(id)
+        val key = why?.let { DocActions.refusalWordKey(it) }
         return if (key != null) getString(WordIds.string(key)) else getString(R.string.action_failed_detail, e.message ?: e.javaClass.simpleName)
     }
 
@@ -236,7 +288,7 @@ class InvoicesActivity : BaseActivity() {
         if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { acceptDocument(invoice) }) return
         lifecycleScope.launch {
             withContext(Dispatchers.IO) { runCatching { dao.acceptDocument(invoice.id) } }
-                .onFailure { tell(docFailText(it)) }
+                .onFailure { tell(docFailText(invoice.id, it)) }
         }
     }
 
@@ -245,7 +297,7 @@ class InvoicesActivity : BaseActivity() {
         if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { convertDocument(invoice, to) }) return
         lifecycleScope.launch {
             val made = withContext(Dispatchers.IO) { runCatching { dao.convertDocument(invoice.id, to) } }
-            val id = made.getOrElse { tell(docFailText(it)); return@launch }
+            val id = made.getOrElse { tell(docFailText(invoice.id, it)); return@launch }
             // The new document is of another kind: show every kind so it is in the list, then open it.
             val group = findViewById<com.google.android.material.chip.ChipGroup>(R.id.chipKinds)
             for (i in 0 until group.childCount) {
@@ -255,12 +307,7 @@ class InvoicesActivity : BaseActivity() {
             kindShown.value = null
             // The step shown in its chain first (3 Nov 2026, the owner's mockup "Documents — the chain"); Preview
             // opens the new document as the convert used to at once.
-            val open: () -> Unit = {
-                lifecycleScope.launch {
-                    val file = buildPdfFile(id) ?: return@launch
-                    com.innovation313.roshankhata.ui.PdfShare.open(this@InvoicesActivity, file, sentParty = sentPartyOf(id), sentKind = com.innovation313.roshankhata.data.SentKind.PDF)
-                }
-            }
+            val open: () -> Unit = { openPdf(id) }
             val chain = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.DocChain.of(dao, id) }.getOrDefault(emptyList()) }
             if (chain.size < 2 || isFinishing || isDestroyed) { if (!isFinishing && !isDestroyed) open(); return@launch }
             val what = com.innovation313.roshankhata.ui.DocConvertedSheet.line(resources, invoice.customerName, invoice.itemCount, invoice.grandTotal, to)
@@ -282,7 +329,7 @@ class InvoicesActivity : BaseActivity() {
             .setPositiveButton(R.string.mark_cancelled) { _, _ ->
                 lifecycleScope.launch {
                     withContext(Dispatchers.IO) { runCatching { dao.cancelDocument(invoice.id) } }
-                        .onFailure { tell(docFailText(it)) }
+                        .onFailure { tell(docFailText(invoice.id, it)) }
                 }
             }
             .show()
@@ -305,18 +352,18 @@ class InvoicesActivity : BaseActivity() {
      * the invoice can still go out by email or Bluetooth.
      */
     private fun sendPdfToCustomer(invoiceId: Long, docNumber: String) {
-        lifecycleScope.launch {
-            val full = dao.getInvoice(invoiceId) ?: return@launch
+        withDoc {
+            val full = dao.getInvoice(invoiceId) ?: return@withDoc null
 
             val number = full.customerPhone?.let { Reminder.toWhatsAppNumber(it) }
             if (number.isNullOrBlank()) {
-                // No number on this invoice — say why rather than opening
-                // WhatsApp at nobody.
-                Toast.makeText(this@InvoicesActivity, R.string.no_phone_number, Toast.LENGTH_LONG).show()
-                return@launch
+                // No number on this document: say so, and offer the place it is written. The words used to be the
+                // khata's ("none saved for this party"), and a number added there changed nothing here (22 Dec 2026).
+                sayNoPhone(full)
+                return@withDoc null
             }
 
-            val uri = buildPdfUri(full.id) ?: return@launch
+            val uri = buildPdfUri(full.id) ?: return@withDoc null
 
             val caption = captionFor(invoiceId)
             val send = Intent(Intent.ACTION_SEND).apply {
@@ -329,21 +376,37 @@ class InvoicesActivity : BaseActivity() {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
-            // L103 (8 Nov 2026 review): a phone with only WhatsApp Business was told WhatsApp was not installed.
-            val sent = try { startActivity(send); true } catch (_: android.content.ActivityNotFoundException) {
-                try { startActivity(Intent(send).setPackage("com.whatsapp.w4b")); true } catch (_: android.content.ActivityNotFoundException) { false }
+            val open: () -> Unit = {
+                // L103 (8 Nov 2026 review): a phone with only WhatsApp Business was told WhatsApp was not installed.
+                val sent = try { startActivity(send); true } catch (_: android.content.ActivityNotFoundException) {
+                    try { startActivity(Intent(send).setPackage("com.whatsapp.w4b")); true } catch (_: android.content.ActivityNotFoundException) { false }
+                }
+                if (sent) {
+                    // The send log (J2): WhatsApp was opened on the customer's chat with the PDF ("shared", never "delivered") — logged for
+                    // the document's customer only when this chat is his number (BC-796: a document edited to another customer after it was
+                    // made from his sale went to that other number).
+                    lifecycleScope.launch { logSent(sentPartyTo(invoiceId, full.customerPhone)) }
+                } else {
+                    Toast.makeText(this@InvoicesActivity, R.string.whatsapp_not_installed, Toast.LENGTH_LONG).show()
+                    busyDoc = false
+                    sharePdf(invoiceId, docNumber)
+                }
             }
-            // The send log (J2): WhatsApp was opened on the customer's chat with the PDF ("shared", never "delivered") — logged for
-            // the document's customer only when this chat is his number (BC-796: a document edited to another customer after it was
-            // made from his sale went to that other number).
-            if (sent) logSent(sentPartyTo(invoiceId, full.customerPhone))
-            if (!sent) {
-                Toast.makeText(
-                    this@InvoicesActivity, R.string.whatsapp_not_installed, Toast.LENGTH_LONG
-                ).show()
-                sharePdf(invoiceId, docNumber)
-            }
+            open
         }
+    }
+
+    /** The document carries no number: said, with Edit, where the number is written. */
+    private fun sayNoPhone(doc: com.innovation313.roshankhata.data.Invoice) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.documents_title)
+            .setMessage(R.string.doc_no_phone)
+            .setNegativeButton(R.string.close, null)
+            .apply {
+                // A converted or cancelled one cannot be edited: said, with no way offered that would refuse.
+                if (DocActions.canEdit(doc.status)) setPositiveButton(R.string.edit) { _, _ -> openEditor(doc.id) }
+            }
+            .show()
     }
 
     /**
@@ -398,20 +461,25 @@ class InvoicesActivity : BaseActivity() {
      * writes: the file lands in the share cache and the invoice row is not
      * touched.
      */
-    private fun previewPdf(invoice: InvoiceSummary) {
-        lifecycleScope.launch {
-            val file = buildPdfFile(invoice.id) ?: return@launch
-            com.innovation313.roshankhata.ui.PdfShare.open(this@InvoicesActivity, file, sentParty = sentPartyOf(invoice.id), sentKind = com.innovation313.roshankhata.data.SentKind.PDF)
+    private fun previewPdf(invoice: InvoiceSummary) = openPdf(invoice.id)
+
+    private fun openPdf(id: Long) = withDoc {
+        val file = buildPdfFile(id) ?: return@withDoc null
+        val party = sentPartyOf(id)
+        val open: () -> Unit = {
+            com.innovation313.roshankhata.ui.PdfShare.open(this@InvoicesActivity, file, sentParty = party, sentKind = com.innovation313.roshankhata.data.SentKind.PDF)
         }
+        open
     }
 
     private fun editInvoice(invoice: InvoiceSummary) {
         // A converted or cancelled document is never edited (the editor and the DAO refuse it too).
-        if (!DocActions.canEdit(invoice.status)) { tell(getString(R.string.doc_locked)); return }
-        startActivity(
-            Intent(this, InvoiceEditorActivity::class.java)
-                .putExtra(InvoiceEditorActivity.EXTRA_INVOICE_ID, invoice.id)
-        )
+        if (!DocActions.canEdit(invoice.status)) { lifecycleScope.launch { tell(notLiveText(invoice.id)) }; return }
+        openEditor(invoice.id)
+    }
+
+    private fun openEditor(id: Long) {
+        startActivity(Intent(this, InvoiceEditorActivity::class.java).putExtra(InvoiceEditorActivity.EXTRA_INVOICE_ID, id))
     }
 
     /**
@@ -426,9 +494,10 @@ class InvoicesActivity : BaseActivity() {
      * in Edit, which reopens that same step 3 carousel.
      */
     private fun sharePdf(invoiceId: Long, docNumber: String) {
-        lifecycleScope.launch {
-            val uri = buildPdfUri(invoiceId) ?: return@launch
+        withDoc {
+            val uri = buildPdfUri(invoiceId) ?: return@withDoc null
             val caption = captionFor(invoiceId)
+            val party = sentPartyOf(invoiceId)
 
             val share = Intent(Intent.ACTION_SEND).apply {
                 type = "application/pdf"
@@ -437,8 +506,11 @@ class InvoicesActivity : BaseActivity() {
                 caption?.let { putExtra(Intent.EXTRA_TEXT, it) }
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            startActivity(Intent.createChooser(share, getString(R.string.invoice_share_pdf)))
-            logSent(sentPartyOf(invoiceId))
+            val open: () -> Unit = {
+                startActivity(Intent.createChooser(share, getString(R.string.invoice_share_pdf)))
+                logSent(party)
+            }
+            open
         }
     }
 
@@ -506,9 +578,9 @@ class InvoicesActivity : BaseActivity() {
                     append("  —  ")
                     append(Format.qty(item.quantity, item.unit))
                     append(" × ")
-                    append(Format.money(item.rate))
+                    append(Format.moneyLtr(item.rate))
                     append("  =  ")
-                    append(Format.money(item.lineTotal))
+                    append(Format.moneyLtr(item.lineTotal))
                     append("\n")
                 }
                 append("\n")
@@ -524,11 +596,12 @@ class InvoicesActivity : BaseActivity() {
                     append("\n")
                     append(getString(R.string.invoice_tax_line, Format.plain(full.taxPercent ?: 0.0), Format.moneyLtr(totals.taxAmount)))
                 }
-                if (totals.additionalCharge > 0) {
+                // A minus round-off is a charge too; it was left out of this box and of nothing else (22 Dec 2026).
+                if (totals.additionalCharge != 0.0) {
                     append("\n")
                     append(full.additionalChargeLabel.orEmpty())
                     append(": ")
-                    append(Format.money(totals.additionalCharge))
+                    append(Format.ltr(Format.signedIfNegative(totals.additionalCharge)))
                 }
                 append("\n")
                 append(getString(R.string.invoice_total, Format.moneyLtr(totals.grandTotal)))
@@ -548,12 +621,7 @@ class InvoicesActivity : BaseActivity() {
                 .setPositiveButton(R.string.ok, null)
             // The document this one was made from opens from here (the "From Q-…" link).
             source?.let { from ->
-                dialog.setNeutralButton(getString(R.string.doc_converted_from, from.invoiceNumber)) { _, _ ->
-                    lifecycleScope.launch {
-                        val file = buildPdfFile(from.id) ?: return@launch
-                        com.innovation313.roshankhata.ui.PdfShare.open(this@InvoicesActivity, file, sentParty = sentPartyOf(from.id), sentKind = com.innovation313.roshankhata.data.SentKind.PDF)
-                    }
-                }
+                dialog.setNeutralButton(getString(R.string.doc_converted_from, from.invoiceNumber)) { _, _ -> openPdf(from.id) }
             }
             dialog.show()
         }
@@ -563,7 +631,7 @@ class InvoicesActivity : BaseActivity() {
         if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { confirmDeleteInvoice(invoice) }) return
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.delete)
-            .setMessage(R.string.delete_invoice_confirm)
+            .setMessage(getString(R.string.delete_invoice_confirm, Format.ltr(invoice.invoiceNumber)))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
                 lifecycleScope.launch {
@@ -573,9 +641,12 @@ class InvoicesActivity : BaseActivity() {
                     // A failed write was said already ("not saved"); no "deleted" after it (23 Oct 2026).
                     if (job.isCancelled) return@launch
                     // Refused in the DAO: converted or cancelled meanwhile (another device, a stale menu).
-                    Toast.makeText(this@InvoicesActivity, if (done) R.string.invoice_deleted else R.string.doc_locked, Toast.LENGTH_LONG).show()
+                    val said = if (done) getString(R.string.invoice_deleted) else notLiveText(invoice.id)
+                    Toast.makeText(this@InvoicesActivity, said, Toast.LENGTH_LONG).show()
                 }
             }
             .show()
+            // Red, as Cancel's is.
+            .also { d -> d.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.bal_owed_to_me)) }
     }
 }

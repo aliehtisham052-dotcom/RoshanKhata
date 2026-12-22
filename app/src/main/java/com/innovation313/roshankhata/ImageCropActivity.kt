@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.widget.Toolbar
@@ -62,7 +63,9 @@ class ImageCropActivity : BaseActivity() {
             setResult(RESULT_CANCELED)
             finish()
         }
-        findViewById<MaterialButton>(R.id.btnCropUse).setOnClickListener { confirmCrop() }
+        // Faded and deaf until the box is on the picture ([placeInitialRect]): a very quick tap kept one single dot of
+        // the photo as the shop's logo or payment code (22 Dec 2026).
+        findViewById<MaterialButton>(R.id.btnCropUse).apply { alpha = 0.45f; setOnClickListener { if (placed) confirmCrop() } }
 
         val sourceUri = intent.getStringExtra(EXTRA_SOURCE_URI)?.let { Uri.parse(it) }
         val mode = intent.getStringExtra(EXTRA_MODE).orEmpty()
@@ -151,6 +154,9 @@ class ImageCropActivity : BaseActivity() {
             initial.left.coerceAtLeast(disp.left), initial.top.coerceAtLeast(disp.top),
             initial.right.coerceAtMost(disp.right), initial.bottom.coerceAtMost(disp.bottom)
         )
+        placed = true
+        findViewById<View>(R.id.btnCropUse).alpha = 1f
+        findViewById<View>(R.id.pbCropLoading).visibility = View.GONE
     }
 
     private fun confirmCrop() {
@@ -198,4 +204,7 @@ class ImageCropActivity : BaseActivity() {
 
     /** True while a confirmed crop is being written: a second tap on Use does nothing. */
     private var saving = false
+
+    /** The box is on the picture, so there is something to keep. */
+    private var placed = false
 }

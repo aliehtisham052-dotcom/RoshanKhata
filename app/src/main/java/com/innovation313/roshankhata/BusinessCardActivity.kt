@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata
 
+import com.innovation313.roshankhata.ui.letIn
 import com.innovation313.roshankhata.data.string
 import android.content.Context
 import android.content.Intent
@@ -116,8 +117,8 @@ class BusinessCardActivity : BaseActivity() {
         cardLang = CardLanguage.of(prefs.getString(KEY_LANG, null)) ?: defaultLanguage()
         loading = true
         // A card that has no number of its own takes the profile's (L127: a changed profile phone left the card blank).
-        etPhone.setText(prefs.getString(KEY_PHONE, "")?.takeIf { it.isNotBlank() } ?: BusinessProfile.businessPhone(this).orEmpty())
-        etWhatsapp.setText(prefs.getString(KEY_WHATSAPP, ""))
+        etPhone.putWhole(prefs.getString(KEY_PHONE, "")?.takeIf { it.isNotBlank() } ?: BusinessProfile.businessPhone(this).orEmpty())
+        etWhatsapp.putWhole(prefs.getString(KEY_WHATSAPP, ""))
         // WhatsApp on the call number (13 Oct): on when it was saved so, or
         // when the two boxes already held the same number.
         waSame = findViewById(R.id.switchWhatsappSame)
@@ -129,8 +130,8 @@ class BusinessCardActivity : BaseActivity() {
             render()
         }
         // The card's own email, else the shop's (Profile, 12 Oct).
-        etEmail.setText(prefs.getString(KEY_EMAIL, null)?.takeIf { it.isNotBlank() } ?: BusinessProfile.businessEmail(this).orEmpty())
-        etWeb.setText(prefs.getString(KEY_WEB, ""))
+        etEmail.putWhole(prefs.getString(KEY_EMAIL, null)?.takeIf { it.isNotBlank() } ?: BusinessProfile.businessEmail(this).orEmpty())
+        etWeb.putWhole(prefs.getString(KEY_WEB, ""))
         fillLanguageFields()
         loading = false
         buildLanguageRow()
@@ -220,7 +221,7 @@ class BusinessCardActivity : BaseActivity() {
                 minimumWidth = 0
                 setPadding(dp(16), 0, dp(16), 0)
                 layoutParams = android.widget.LinearLayout.LayoutParams(
-                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, dp(46)
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, dp(48)
                 ).apply { marginEnd = dp(8) }
                 contentDescription = lang.native
                 setOnClickListener {
@@ -242,11 +243,20 @@ class BusinessCardActivity : BaseActivity() {
         refreshLanguageButtons()
     }
 
+    /** A choice in green when it is the chosen one, on the page's own card colour when not, and said so to TalkBack. */
+    private fun paintChoice(btn: Button, selected: Boolean) {
+        btn.backgroundTintList = ColorStateList.valueOf(getColor(if (selected) R.color.brand_green else R.color.surface))
+        btn.setTextColor(getColor(if (selected) R.color.white else R.color.ink))
+        btn.isSelected = selected
+    }
+
+    /** A saved value longer than its box now lets the owner type is shown whole, not cut (and then saved cut). */
+    private fun EditText.putWhole(value: String?) { letIn(value); setText(value) }
+
     private fun refreshLanguageButtons() {
         langButtons.forEachIndexed { index, btn ->
             val selected = CardLanguage.entries[index] == cardLang
-            btn.backgroundTintList = ColorStateList.valueOf(if (selected) BRAND_GREEN else Color.WHITE)
-            btn.setTextColor(if (selected) Color.WHITE else INK)
+            paintChoice(btn, selected)
         }
     }
 
@@ -265,11 +275,11 @@ class BusinessCardActivity : BaseActivity() {
     /** The fields each language keeps for itself, and the way they are typed. */
     private fun fillLanguageFields() {
         val prefs = applicationContext.getSharedPreferences(PREFS + Businesses.suffix(this), MODE_PRIVATE)
-        etBizName.setText(storedName())
-        etType.setText(prefs.getString(k(KEY_TYPE), ""))
-        etOwner.setText(prefs.getString(k(KEY_OWNER), ""))
-        etAddress.setText(prefs.getString(k(KEY_ADDRESS), "")?.takeIf { it.isNotBlank() } ?: BusinessProfile.businessAddress(this).orEmpty())
-        etTagline.setText(prefs.getString(k(KEY_TAGLINE), ""))
+        etBizName.putWhole(storedName())
+        etType.putWhole(prefs.getString(k(KEY_TYPE), ""))
+        etOwner.putWhole(prefs.getString(k(KEY_OWNER), ""))
+        etAddress.putWhole(prefs.getString(k(KEY_ADDRESS), "")?.takeIf { it.isNotBlank() } ?: BusinessProfile.businessAddress(this).orEmpty())
+        etTagline.putWhole(prefs.getString(k(KEY_TAGLINE), ""))
         // Pre-filled until the owner changes it; an emptied box stays empty.
         etQrMessage.setText(com.innovation313.roshankhata.data.CardQrMessage.shown(prefs.getString(k(KEY_QR_MESSAGE), null), cardContext().getString(R.string.biz_card_qr_message_default)))
         applyCardLanguage()
@@ -361,7 +371,7 @@ class BusinessCardActivity : BaseActivity() {
                 minimumWidth = 0
                 setPadding(dp(18), 0, dp(18), 0)
                 layoutParams = android.widget.LinearLayout.LayoutParams(
-                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, dp(46)
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, dp(48)
                 ).apply { marginEnd = dp(8) }
                 setOnClickListener {
                     template = tpl.id
@@ -380,9 +390,7 @@ class BusinessCardActivity : BaseActivity() {
     private fun refreshTemplateButtons() {
         tplButtons.forEachIndexed { index, btn ->
             val selected = CardTemplates.all[index].id == template
-            btn.backgroundTintList =
-                ColorStateList.valueOf(if (selected) BRAND_GREEN else Color.WHITE)
-            btn.setTextColor(if (selected) Color.WHITE else INK)
+            paintChoice(btn, selected)
         }
     }
 
@@ -501,7 +509,7 @@ class BusinessCardActivity : BaseActivity() {
         val dialog = MaterialAlertDialogBuilder(this)
             .setView(box)
             .setCancelable(false)
-            .setNegativeButton(android.R.string.cancel) { _, _ -> videoJob?.cancel() }
+            .setNegativeButton(R.string.cancel) { _, _ -> videoJob?.cancel() }
             .show()
         val out = File(File(cacheDir, "cards").apply { mkdirs() }, "dukan-card.mp4")
         videoJob = lifecycleScope.launch {
@@ -616,7 +624,6 @@ class BusinessCardActivity : BaseActivity() {
         private const val KEY_LOGO = "show_logo"
         private const val KEY_LANG = "card_lang"
 
-        private val INK = Color.parseColor("#1A1A18")
         private val BRAND_GREEN = Color.parseColor("#1B5E3A")
     }
 }

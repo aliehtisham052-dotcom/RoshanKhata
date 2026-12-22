@@ -1,12 +1,14 @@
 package com.innovation313.roshankhata.ui
 
 import android.app.Activity
+import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
+import androidx.core.view.ViewCompat
 import com.innovation313.roshankhata.R
 
 /**
@@ -36,6 +38,7 @@ class ProfileSections(private val activity: Activity) {
         fun setOpen(open: Boolean) {
             body.visibility = if (open) View.VISIBLE else View.GONE
             chevron.rotation = if (open) 180f else 0f
+            ViewCompat.setStateDescription(header, activity.getString(if (open) R.string.state_open else R.string.state_closed))
             refresh()
         }
 
@@ -49,6 +52,18 @@ class ProfileSections(private val activity: Activity) {
     }
 
     private val sections = mutableListOf<Section>()
+
+    /** The parts open before the screen was rebuilt, by their body's id; null on a first opening. */
+    private var wasOpen: List<Int>? = null
+
+    fun save(out: Bundle) = out.putIntegerArrayList(STATE_OPEN, ArrayList(sections.filter { it.isOpen }.map { it.body.id }))
+
+    /** Call before the parts are [add]ed. */
+    fun restore(state: Bundle?) { wasOpen = state?.getIntegerArrayList(STATE_OPEN) }
+
+    private companion object {
+        const val STATE_OPEN = "profile_open_parts"
+    }
 
     fun add(
         @IdRes headerId: Int,
@@ -70,7 +85,9 @@ class ProfileSections(private val activity: Activity) {
             title, summary,
         )
         header.setOnClickListener { section.setOpen(!section.isOpen) }
-        section.setOpen(startOpen)
+        ViewCompat.setAccessibilityHeading(header, true)
+        // As it stood before a turn: the part being filled used to fold itself away (22 Dec 2026).
+        section.setOpen(wasOpen?.contains(bodyId) ?: startOpen)
         sections += section
         return section
     }

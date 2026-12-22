@@ -8,7 +8,6 @@
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/sigRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/page_bg"
@@ -121,6 +120,7 @@
     </com.google.android.material.card.MaterialCardView>
 
     <TextView
+        android:id="@+id/tvSigHint"
         android:textAlignment="viewStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -133,6 +133,7 @@
 
     <!-- The pad: as much of the screen as is left. -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/sigPadCard"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginStart="16dp"
@@ -153,7 +154,8 @@
             <com.innovation313.roshankhata.ui.SignaturePad
                 android:id="@+id/sigPad"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="match_parent"
+                android:contentDescription="@string/sig_title" />
 
             <!-- Fades once the first stroke goes down. Not touchable: the pad takes every touch.
                  #86827A on the white pad clears 3:1 (EveryLayoutReadableInDarkTest). -->
@@ -172,6 +174,7 @@
 
     <!-- Undo one stroke, or clear them all. -->
     <LinearLayout
+        android:id="@+id/sigTools"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
