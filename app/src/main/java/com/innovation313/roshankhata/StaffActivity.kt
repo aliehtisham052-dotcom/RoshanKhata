@@ -27,6 +27,7 @@ import com.innovation313.roshankhata.data.StaffAttendance
 import com.innovation313.roshankhata.data.StaffPayment
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.ScreenInsets
+import com.innovation313.roshankhata.ui.StaffDays
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -50,15 +51,23 @@ class StaffActivity : BaseActivity() {
     private val staffDraft = com.innovation313.roshankhata.ui.FormDraft("staff_form")
     private var staffReopen: com.innovation313.roshankhata.ui.FormDraft.Saved? = null
     private var lastStaff: List<Staff> = emptyList()
+    /** The day picked in the open payment form; null while the owner picked none (then it is the moment of Save). */
+    private var payPicked: Long? = null
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         staffDraft.save(outState)
+        // The month being looked at (RK-185): a turned phone went back to this month, and the next mark with it.
+        outState.putLong(STATE_MONTH, monthAt)
+        payPicked?.let { outState.putLong(STATE_PAY_DAY, it) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         staffReopen = staffDraft.saved(savedInstanceState)
+        val now = System.currentTimeMillis()
+        monthAt = StaffDays.shown(savedInstanceState?.takeIf { it.containsKey(STATE_MONTH) }?.getLong(STATE_MONTH), now)
+        payPicked = savedInstanceState?.takeIf { it.containsKey(STATE_PAY_DAY) }?.getLong(STATE_PAY_DAY)
         setContentView(R.layout.activity_staff)
         // How this works, the first time it opens on this phone (1 Nov 2026).
         com.innovation313.roshankhata.ui.FeatureIntro.showOnce(this, com.innovation313.roshankhata.ui.FeatureIntro.Topic.STAFF)
@@ -87,6 +96,8 @@ class StaffActivity : BaseActivity() {
     }
 
     private fun shiftMonth(by: Int) {
+        // A month that has not come has nothing to mark or pay (RK-184).
+        if (by > 0 && !StaffDays.hasNext(monthAt, System.currentTimeMillis())) return
         monthAt = Calendar.getInstance().apply { timeInMillis = monthAt; set(Calendar.DAY_OF_MONTH, 1); add(Calendar.MONTH, by) }.timeInMillis
         load()
     }
@@ -94,6 +105,10 @@ class StaffActivity : BaseActivity() {
     private fun load() {
         val (from, to, days) = Payroll.monthRange(monthAt)
         findViewById<TextView>(R.id.tvMonth).text = DateWords.format("MMMM yyyy", from)
+        findViewById<View>(R.id.btnNextMonth).apply {
+            isEnabled = StaffDays.hasNext(monthAt, System.currentTimeMillis())
+            alpha = if (isEnabled) 1f else 0.4f
+        }
         job?.cancel()
         job = lifecycleScope.launch {
             combine(dao.observeStaff(), dao.observeAttendanceBetween(from, to), dao.observeStaffPaymentsBetween(from, to)) { s, a, p ->
@@ -117,14 +132,22 @@ class StaffActivity : BaseActivity() {
         list.removeAllViews()
         for (person in staff) {
             val mine = marks.filter { it.staffId == person.id }
-            val m = Payroll.month(person.monthlySalary, days, mine.map { it.status }, pays.filter { it.staffId == person.id })
+            val paid = pays.filter { it.staffId == person.id && !it.isDeleted }
+            val m = Payroll.month(person.monthlySalary, days, mine.map { it.status }, paid)
             val card = layoutInflater.inflate(R.layout.item_staff, list, false)
             card.findViewById<TextView>(R.id.tvStaffName).text = person.name
             card.findViewById<TextView>(R.id.tvStaffSalary).text = getString(R.string.staff_salary_line, Format.moneyLtr(person.monthlySalary))
             card.findViewById<TextView>(R.id.tvStaffCounts).text =
                 getString(R.string.staff_counts, m.absent.toString(), m.half.toString(), m.leave.toString())
-            card.findViewById<TextView>(R.id.tvStaffMoney).text =
-                getString(R.string.staff_money, Format.moneyLtr(m.earned), Format.moneyLtr(m.advances), Format.moneyLtr(m.paid))
+            card.findViewById<TextView>(R.id.tvStaffMoney).apply {
+                text = getString(R.string.staff_money, Format.moneyLtr(m.earned), Format.moneyLtr(m.advances), Format.moneyLtr(m.paid))
+                // The month's payments behind the figures (RK-183); with none there is nothing to open.
+                if (paid.isNotEmpty()) {
+                    setOnClickListener { showPayments(person, paid) }
+                } else {
+                    isClickable = false
+                }
+            }
             val due = card.findViewById<TextView>(R.id.tvStaffDue)
             when {
                 m.due > com.innovation313.roshankhata.data.Money.halfCoin -> { due.text = getString(R.string.staff_due, Format.moneyLtr(m.due)); due.setTextColor(ContextCompat.getColor(this, R.color.bal_owed_to_me)) }
@@ -135,7 +158,8 @@ class StaffActivity : BaseActivity() {
             card.findViewById<View>(R.id.btnStaffAdvance).setOnClickListener { handOver(person, Payroll.ADVANCE) }
             card.findViewById<View>(R.id.btnStaffPay).setOnClickListener { handOver(person, Payroll.SALARY) }
             card.findViewById<View>(R.id.btnStaffSlip).setOnClickListener { sendSlip(person, m, from) }
-            card.setOnLongClickListener { manage(person); true }
+            card.findViewById<View>(R.id.btnStaffMore).setOnClickListener { manage(person, paid) }
+            card.setOnLongClickListener { manage(person, paid); true }
             list.addView(card)
         }
     }
@@ -169,11 +193,12 @@ class StaffActivity : BaseActivity() {
                     markDay(person, marks, from, to, picked)
                 }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).apply {
                     datePicker.minDate = from
-                    datePicker.maxDate = to - 1
+                    datePicker.maxDate = StaffDays.lastMarkable(from, to, System.currentTimeMillis())
                 }.show()
             }
         ) { which ->
-            lifecycleScope.launch {
+            // On AppScope (RK-051, RK-052): leaving the screen cannot cancel it, and a failure says "not saved".
+            AppScope.launch {
                 if (which == 0) dao.clearAttendance(person.id, d)
                 else dao.markAttendance(StaffAttendance(staffId = person.id, day = d, status = which + 1))
             }
@@ -212,11 +237,36 @@ class StaffActivity : BaseActivity() {
         return scroll
     }
 
-    /** An advance or a salary payment, handed over now. */
+    /**
+     * An advance or a salary payment. It counts in the month of the day it was handed over (Payroll), so the form
+     * shows that day and names the month (RK-175: a salary for November paid while looking at November was filed in
+     * December with nothing said). The day is today until the owner picks another.
+     */
     private fun handOver(person: Staff, kind: Int, restore: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
         val amount = field(R.string.staff_amount, InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
         val note = field(R.string.staff_note, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-        val form = withPad(box(amount, note), amount, padShown = true)
+        if (restore == null) payPicked = null
+        val dayLabel = TextView(this).apply {
+            setText(R.string.pay_date); textSize = 12f; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            setTextColor(ContextCompat.getColor(this@StaffActivity, R.color.ink_soft))
+        }
+        val dayButton = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            isAllCaps = false; letterSpacing = 0f; minHeight = (48 * resources.displayMetrics.density).toInt()
+            setTextColor(ContextCompat.getColor(this@StaffActivity, R.color.brand_green_text))
+        }
+        val countsIn = TextView(this).apply {
+            textSize = 14f; textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            setTextColor(ContextCompat.getColor(this@StaffActivity, R.color.ink))
+        }
+        fun sayMonth() {
+            countsIn.text = getString(R.string.pay_counts_in,
+                DateWords.format("MMMM yyyy", StaffDays.paidAt(payPicked, System.currentTimeMillis())))
+        }
+        sayMonth()
+        com.innovation313.roshankhata.ui.DateTimeField.attach(
+            this, dayButton, StaffDays.paidAt(payPicked, System.currentTimeMillis())
+        ) { at -> payPicked = at; sayMonth() }
+        val form = withPad(box(amount, dayLabel, dayButton, countsIn, note), amount, padShown = true)
         com.innovation313.roshankhata.ui.FormDraft.fill(listOf(amount, note), restore?.texts)
         staffDraft.open(1, { person.id * 8 + kind }) { listOf(amount, note) }
         MaterialAlertDialogBuilder(this)
@@ -233,11 +283,15 @@ class StaffActivity : BaseActivity() {
                 com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(dialog, staffDraft) { commit ->
                     val v = com.innovation313.roshankhata.ui.Calc.evalAmount(amount.text.toString())
                     if (v == null || v <= 0) {
-                        Toast.makeText(this@StaffActivity, R.string.staff_invalid, Toast.LENGTH_LONG).show()
+                        // Only an amount is asked here (RK-201): the words said "a name and an amount".
+                        Toast.makeText(this@StaffActivity,
+                            if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(amount.text.toString())) R.string.amount_no_minus
+                            else R.string.enter_valid_amount, Toast.LENGTH_LONG).show()
                         amount.requestFocus()
                         return@onSaveWrite
                     }
                     val payment = StaffPayment(staffId = person.id, amount = v, kind = kind,
+                        timestamp = StaffDays.paidAt(payPicked, System.currentTimeMillis()),
                         note = note.text.toString().trim().ifEmpty { null })
                     // On AppScope through the form's Save (5 Nov 2026; 17 Nov 2026, L003): Back right after Save cannot
                     // cancel it, a failure says "not saved" and keeps the form; the card shows only while there is a screen.
@@ -249,11 +303,14 @@ class StaffActivity : BaseActivity() {
                 }
                 // Back, a tap beside it or Cancel threw a typed payment away in silence (5 Nov 2026, the supplier
                 // bill's flaw). The form opens blank: an amount or a note asks first.
-                dialog.setOnDismissListener { staffDraft.closed(this@StaffActivity) }
+                dialog.setOnDismissListener {
+                    staffDraft.closed(this@StaffActivity)
+                    if (!isChangingConfigurations) payPicked = null
+                }
                 com.innovation313.roshankhata.ui.FormGuard.guard(
                     activity = this@StaffActivity,
                     dialog = dialog,
-                    typed = { amount.text.isNotBlank() || note.text.isNotBlank() }
+                    typed = { amount.text.isNotBlank() || note.text.isNotBlank() || payPicked != null }
                 )
             }
     }
@@ -331,17 +388,24 @@ class StaffActivity : BaseActivity() {
                             // AppScope write's is ("not saved", AppFailures) — on the screen's own scope it crashed the
                             // app — and a turned screen cannot cancel them half way. This screen only waits for them.
                             var taken = false
+                            var gone = false
                             val write = AppScope.launch {
                                 // Two staff of one name would share a shift and a drawer (23 Oct 2026, the review).
                                 taken = dao.staffNameTaken(n, person?.id ?: 0L)
                                 if (!taken) {
                                     if (person == null) dao.insertStaff(login(Staff(name = n, phone = p, monthlySalary = s)))
-                                    else dao.updateStaff(login(person.copy(name = n, phone = p, monthlySalary = s)))
+                                    // Only what this form changed goes onto the row as it is now (RK-053): a salary or a
+                                    // role that came from the computer meanwhile stays.
+                                    else gone = !dao.editStaff(person, login(person.copy(name = n, phone = p, monthlySalary = s)))
                                 }
                             }
                             write.join()
                             if (write.isCancelled) {
                                 // Not written, and already said: the form stays as it was, for another try.
+                                saving = false
+                            } else if (gone) {
+                                // The person is no longer in the book (removed on another device): nothing was written.
+                                Toast.makeText(this@StaffActivity, R.string.save_failed_not_saved, Toast.LENGTH_LONG).show()
                                 saving = false
                             } else if (taken) {
                                 Toast.makeText(this@StaffActivity, R.string.staff_name_taken, Toast.LENGTH_LONG).show()
@@ -370,20 +434,54 @@ class StaffActivity : BaseActivity() {
             }
     }
 
-    private fun manage(person: Staff) {
-        ChoiceSheet.show(
-            this, person.name,
-            listOf(ChoiceSheet.edit(getString(R.string.staff_edit)), ChoiceSheet.delete(getString(R.string.staff_remove)))
-        ) { which ->
-            if (which == 0) editStaff(person)
-            else MaterialAlertDialogBuilder(this)
-                .setMessage(getString(R.string.staff_remove_confirm, person.name))
-                .setPositiveButton(R.string.staff_remove) { _, _ ->
-                    lifecycleScope.launch { dao.updateStaff(person.copy(isActive = false)) }
-                }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
+    /** The card's three dots, or a long press on it: edit, the month's payments when there are any, remove. */
+    private fun manage(person: Staff, paid: List<StaffPayment>) {
+        val choices = ArrayList<Pair<ChoiceSheet.Option, () -> Unit>>()
+        choices += ChoiceSheet.edit(getString(R.string.staff_edit)) to { editStaff(person) }
+        if (paid.isNotEmpty()) {
+            choices += ChoiceSheet.Option(getString(R.string.staff_payments_month), icon = R.drawable.ic_list_all) to
+                { showPayments(person, paid) }
         }
+        choices += ChoiceSheet.delete(getString(R.string.staff_remove)) to { askRemove(person) }
+        ChoiceSheet.show(this, person.name, choices.map { it.first }) { which -> choices[which].second() }
+    }
+
+    private fun askRemove(person: Staff) {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(getString(R.string.staff_remove_confirm, person.name))
+            .setPositiveButton(R.string.staff_remove) { _, _ ->
+                AppScope.launch { dao.editStaff(person, person.copy(isActive = false)) }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * What was handed to [person] in the month on screen (RK-183): a payment once saved could be neither seen nor taken
+     * back, so Rs 50,000 typed for Rs 5,000 stayed for ever. Each has the red bin; a tap asks before it goes.
+     */
+    private fun showPayments(person: Staff, paid: List<StaffPayment>) {
+        val rows = paid.sortedByDescending { it.timestamp }
+        ChoiceSheet.show(
+            this, getString(R.string.staff_payments_month),
+            rows.map { p ->
+                val kind = getString(if (p.kind == Payroll.ADVANCE) R.string.staff_advance else R.string.staff_pay)
+                ChoiceSheet.Option(
+                    kind + " \u00b7 " + Format.moneyLtr(p.amount),
+                    listOfNotNull(Format.dateTime(p.timestamp), p.note?.takeIf { it.isNotBlank() }).joinToString(" \u00b7 "),
+                    icon = R.drawable.ic_delete, iconTint = R.color.tile_bin_fg, tile = R.color.tile_bin_bg
+                )
+            },
+            message = person.name
+        ) { which -> askDeletePayment(rows[which]) }
+    }
+
+    private fun askDeletePayment(payment: StaffPayment) {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(getString(R.string.staff_payment_delete_ask, Format.moneyLtr(payment.amount)))
+            .setPositiveButton(R.string.delete) { _, _ -> AppScope.launch { dao.deleteStaffPaymentAudited(payment.id) } }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     /** The month's slip as text, to WhatsApp or anywhere: every figure on its own line. */
@@ -405,5 +503,10 @@ class StaffActivity : BaseActivity() {
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"; putExtra(Intent.EXTRA_TEXT, text)
         }, getString(R.string.staff_slip)))
+    }
+
+    private companion object {
+        const val STATE_MONTH = "staff_month"
+        const val STATE_PAY_DAY = "staff_pay_day"
     }
 }
