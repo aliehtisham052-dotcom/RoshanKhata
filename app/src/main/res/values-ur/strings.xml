@@ -3456,7 +3456,7 @@
     <string name="biz_card_ex_phone">مثلاً \u20660300 1234567\u2069</string>
     <string name="biz_card_ex_email">مثلاً shop@gmail.com</string>
     <string name="biz_card_ex_web">مثلاً ویب سائٹ یا فیس بک پیج</string>
-    <string name="biz_card_ex_qr">مثلاً سلام، آپ کا کارڈ دیکھا</string>
+    <string name="biz_card_ex_qr">مثلاً آپ کا کارڈ دیکھا</string>
     <string name="biz_card_send_picture">کارڈ تصویر کی شکل میں بھیجیں</string>
     <string name="biz_card_send_moving">چلتے کارڈ کے طور پر بھیجیں</string>
     <string name="biz_card_moving_failed">اس فون پر چلتا کارڈ نہیں بن سکا۔ آپ تصویر پھر بھی بھیج سکتے ہیں۔</string>
@@ -5161,7 +5161,6 @@
     <string name="hudhud_none_yet">ابھی کوئی نہیں۔</string>
     <string name="hudhud_chip_cashbook">آج کی کیش بک</string>
     <string name="hudhud_chip_returns">آج کی واپسی</string>
-    <string name="hudhud_voice_fallback">اس فون میں %1$s آواز نہیں، اس لیے ہُدہُد %2$s میں بولتا ہے۔ آواز کی ترتیبات سے فون کی اپنی آواز لی جا سکتی ہے۔</string>
     <string name="hudhud_style_professional">پیشہ ورانہ</string>
     <string name="hudhud_style_cartoon">کارٹون</string>
     <string name="hudhud_pace">بولنے کی رفتار</string>
@@ -5741,7 +5740,7 @@
     <string name="hudhud_faith_told_risalat_1">اسلام میں سیدنا محمد رسول اللہ ﷺ اللہ کے آخری نبی اور رسول ہیں۔ کلمہ یہی کہتا ہے: “میں گواہی دیتا ہوں کہ اللہ کے سوا کوئی معبود نہیں، اور میں گواہی دیتا ہوں کہ محمد ﷺ اللہ کے رسول ہیں۔”</string>
     <string name="hudhud_faith_told_risalat_2">قرآن میں ہے: “محمد تمہارے مردوں میں سے کسی کے باپ نہیں، مگر اللہ کے رسول اور سب نبیوں کے آخری (خاتم النبیین) ہیں” (33:40)۔ اور: “بے شک اللہ اور اس کے فرشتے نبی پر درود بھیجتے ہیں؛ اے ایمان والو، تم بھی ان پر درود اور سلام بھیجو” (33:56) — اس لیے مسلمان کہتے ہیں: صلی اللہ علیہ وسلم۔</string>
     <string name="hudhud_faith_mode_title">دینی اور ذاتی مواد</string>
-    <string name="hudhud_faith_mode_help">دین کا سوال پوچھنے پر جواب ہمیشہ ملتا ہے۔ یہاں آپ چنتے ہیں کہ پوچھے بغیر کیا نظر آئے۔ یہ انتخاب صرف اسی ڈیوائس پر رہتا ہے۔</string>
+    <string name="hudhud_faith_mode_help">دین کا سوال پوچھنے پر جواب ہمیشہ ملتا ہے۔ یہاں آپ چنتے ہیں کہ پوچھے بغیر کیا نظر آئے۔ پاکستان میں گاہک کے پیغام اور پوسٹر جیسے ہیں ویسے رہتے ہیں؛ دوسرے ملکوں میں وہ اسی انتخاب پر چلتے ہیں۔ یہ صرف اسی ڈیوائس پر رہتا ہے۔</string>
     <string name="hudhud_faith_mode_quiet">بند</string>
     <string name="hudhud_faith_mode_tab">ٹیب دکھائیں</string>
     <string name="hudhud_faith_mode_full">پورا</string>
@@ -5870,4 +5869,11 @@
     <string name="zone_ok">یہ درست ہے</string>
     <string name="zone_settings">تاریخ اور وقت کی سیٹنگ</string>
     <string name="invoice_khata_note">کھاتے میں بعد میں ملی رقم سے یہ انوائس نہیں بدلتی۔</string>
+    <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
+    <string name="promo_message_plain">محترم %1$s، %2$s دوبارہ دکان پر موجود ہے۔ ضرورت ہو تو بتا دیجیے گا۔</string>
+    <string name="biz_card_qr_message_plain">میں نے آپ کا کارڈ دیکھا</string>
+    <string name="reminder_i_owe_plain">%1$s\n\nہمارے حساب کے مطابق ہمارے ذمے آپ کی رقم: *%2$s* ہے۔\n\nہم جلد ادا کر دیں گے۔ اگر آپ کا حساب ہمارے حساب سے مختلف ہو تو براہِ کرم بتا دیں۔\n\nشکریہ۔</string>
+    <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
+    <string name="hudhud_voice_clear">صاف</string>
+    <string name="hudhud_voice_simple">سادہ</string>
 </resources>

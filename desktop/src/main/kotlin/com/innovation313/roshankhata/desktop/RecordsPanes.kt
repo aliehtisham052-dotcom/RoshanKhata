@@ -1540,7 +1540,7 @@ private fun ProductBuyers(dao: KhataDao, words: Words, product: com.innovation31
                             b.phone?.let { Text(Format.ltr(it), color = c.textMuted, fontSize = 12.sp) }
                         }
                         FluentButton(word(W.promo_send), {
-                            val text = words.text(W.promo_message, b.name, product.name)
+                            val text = words.text(if (DeskFaith.customerWords) W.promo_message else W.promo_message_plain, b.name, product.name)
                             runCatching {
                                 java.awt.Desktop.getDesktop().browse(java.net.URI("https://wa.me/$number?text=" +
                                     java.net.URLEncoder.encode(text, "UTF-8").replace("+", "%20")))

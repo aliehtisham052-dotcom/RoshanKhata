@@ -204,6 +204,12 @@ class PosterActivity : BaseActivity() {
     private var shotsOff = false
 
     private var occasion = PosterOccasion.NEW_STOCK
+
+    /**
+     * The designs this shop is offered, one list for the strip, the pages, the arrows and the "3 / 11" (22 Dec 2026, BC-2451: only the strip
+     * left out 14 August abroad; a slide of the pages or an arrow still reached it). Made once, before anything is built from it.
+     */
+    private var designs: List<PosterOccasion> = emptyList()
     private var lang = "ur"
     private var fields = PosterFields()
     private var logo: Bitmap? = null
@@ -285,6 +291,7 @@ class PosterActivity : BaseActivity() {
         btnStepNext.addOnLayoutChangeListener(refit)
 
         occasion = PosterOccasion.byKey(prefs.getString(KEY_OCCASION, null))
+        designs = PosterOccasion.offered(com.innovation313.roshankhata.ui.HudhudPrefs.faithPosters(this), occasion)
         lang = prefs.getString(KEY_LANG + shopKey, null)?.takeIf { it in LANGS } ?: defaultLanguage()
         fields = PosterFields.load(this, shopKey)
 
@@ -465,7 +472,7 @@ class PosterActivity : BaseActivity() {
 
     private fun buildDesignRow() {
         designRow.removeAllViews()
-        for (o in PosterOccasion.offered()) {
+        for (o in designs) {
             val item = layoutInflater.inflate(R.layout.item_poster_design, designRow, false)
             item.tag = o.key
             item.findViewById<TextView>(R.id.designName).text =
@@ -518,7 +525,7 @@ class PosterActivity : BaseActivity() {
         updateHero()
         fill()
         updateDesignInfo()
-        val i = PosterOccasion.values().indexOf(o)
+        val i = designs.indexOf(o)
         if (!fromPager && pager.currentItem != i) pager.setCurrentItem(i, true)
     }
 
@@ -527,10 +534,10 @@ class PosterActivity : BaseActivity() {
         if (liveUp) {
             snapshotLive()?.let { shot ->
                 // A page that still shows an older one goes back to its own picture.
-                leaving?.first?.takeIf { it != occasion }?.let { notifyPage(PosterOccasion.values().indexOf(it)) }
+                leaving?.first?.takeIf { it != occasion }?.let { notifyPage(designs.indexOf(it)) }
                 // Not recycled: a page may still be showing the last one; it is let go to the collector.
                 leaving = occasion to shot
-                notifyPage(PosterOccasion.values().indexOf(occasion))
+                notifyPage(designs.indexOf(occasion))
             }
         }
         cancelReveal()
@@ -574,7 +581,7 @@ class PosterActivity : BaseActivity() {
      */
     private fun maybeShowLive() {
         if (!liveDrawn || liveUp || revealing) return
-        if (step == 1 && (!pagerIdle || pager.currentItem != PosterOccasion.values().indexOf(occasion))) return
+        if (step == 1 && (!pagerIdle || pager.currentItem != designs.indexOf(occasion))) return
         // The 3D hero is still being built: its arrival asks again (updateHero), and the wait for its frame starts then.
         if (stage == null && heroJob != null) return
         revealing = true
@@ -589,7 +596,7 @@ class PosterActivity : BaseActivity() {
             frame.animate().alpha(1f).setDuration(120).withEndAction {
                 val gone = leaving?.first ?: return@withEndAction
                 leaving = null
-                notifyPage(PosterOccasion.values().indexOf(gone))
+                notifyPage(designs.indexOf(gone))
             }.start()
         }
         // Two frames on: the poster has its size and the 3D view has been told of it.
@@ -614,7 +621,7 @@ class PosterActivity : BaseActivity() {
     private fun buildPager() {
         pager.adapter = pageAdapter
         pager.offscreenPageLimit = 1
-        pager.setCurrentItem(PosterOccasion.values().indexOf(occasion), false)
+        pager.setCurrentItem(designs.indexOf(occasion), false)
         pager.registerOnPageChangeCallback(object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
             override fun onPageScrollStateChanged(state: Int) {
                 pagerIdle = state == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE
@@ -622,7 +629,7 @@ class PosterActivity : BaseActivity() {
             }
 
             override fun onPageSelected(position: Int) {
-                chooseDesign(PosterOccasion.values()[position], fromPager = true)
+                chooseDesign(designs[position], fromPager = true)
             }
         })
     }
@@ -643,7 +650,7 @@ class PosterActivity : BaseActivity() {
             if (w != pageW || h != pageH) { bmp.recycle(); return@launch }
             pages[o] = bmp
             // The farthest pages from the chosen design make room; the chosen design's own never goes.
-            val all = PosterOccasion.values()
+            val all = designs
             for (i in PosterPageKeep.letGo(pages.keys.map { all.indexOf(it) }, all.indexOf(occasion))) pages.remove(all[i])
             notifyPage(all.indexOf(o))
         }
@@ -696,7 +703,7 @@ class PosterActivity : BaseActivity() {
     private inner class PageAdapter : androidx.recyclerview.widget.RecyclerView.Adapter<PageAdapter.Holder>() {
         inner class Holder(val image: ImageView) : androidx.recyclerview.widget.RecyclerView.ViewHolder(image)
 
-        override fun getItemCount() = PosterOccasion.values().size
+        override fun getItemCount() = designs.size
 
         override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): Holder {
             val iv = ImageView(parent.context).apply {
@@ -709,7 +716,7 @@ class PosterActivity : BaseActivity() {
         }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
-            val o = PosterOccasion.values()[position]
+            val o = designs[position]
             val shot = leaving?.takeIf { it.first == o }?.second
             val page = pages[o]
             holder.image.setImageBitmap(shot ?: page ?: thumbs[o])
@@ -720,7 +727,7 @@ class PosterActivity : BaseActivity() {
 
     /** The design's name and place under the big picture, and on the pinned strip. */
     private fun updateDesignInfo() {
-        val all = PosterOccasion.values()
+        val all = designs
         val i = all.indexOf(occasion)
         val name = if (occasion == PosterOccasion.CUSTOM) getString(R.string.poster_custom) else designName(occasion)
         findViewById<TextView>(R.id.designName).text = name
@@ -738,7 +745,7 @@ class PosterActivity : BaseActivity() {
 
     /** The next or previous design, from the arrows or a swipe on the picture. */
     private fun moveDesign(by: Int) {
-        val all = PosterOccasion.values()
+        val all = designs
         chooseDesign(all[(all.indexOf(occasion) + by + all.size) % all.size])
     }
 
@@ -756,7 +763,7 @@ class PosterActivity : BaseActivity() {
         val w = (88 * resources.displayMetrics.density).toInt().coerceAtLeast(60)
         val h = w * PosterImage.HEIGHT / PosterImage.WIDTH
         // The chosen design first, then those with no 3D hero (drawn at once), then the rest as their heroes come.
-        val order = listOf(occasion) + PosterOccasion.values().filter { it != occasion }.sortedBy { PosterDesigns.hero(it) != null }
+        val order = listOf(occasion) + designs.filter { it != occasion }.sortedBy { PosterDesigns.hero(it) != null }
         thumbsJob = lifecycleScope.launch {
             for (o in order) {
                 val inp = pageInput(ctx, o)
@@ -1188,7 +1195,7 @@ class PosterActivity : BaseActivity() {
         if (step == 1) {
             frame.setOnClickListener(null)
             frame.isClickable = false
-            val i = PosterOccasion.values().indexOf(occasion)
+            val i = designs.indexOf(occasion)
             if (pager.currentItem != i) pager.setCurrentItem(i, false)
         } else {
             frame.setOnClickListener { showFull() }

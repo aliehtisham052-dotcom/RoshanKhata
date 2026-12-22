@@ -22,8 +22,10 @@ object Motion {
     fun firstTimes(context: Context, key: String, times: Int): Boolean {
         val prefs = (context.applicationContext ?: context).getSharedPreferences("motion_counts", Context.MODE_PRIVATE)
         val shown = prefs.getInt(key, 0)
+        // Past the limit there is nothing left to count: Home opened a thousand times is not a thousand writes (22 Dec 2026, MOT-09).
+        if (shown >= times) return false
         prefs.edit().putInt(key, shown + 1).apply()
-        return shown < times
+        return true
     }
 
     /**

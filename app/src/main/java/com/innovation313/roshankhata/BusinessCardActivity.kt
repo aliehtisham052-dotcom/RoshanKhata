@@ -281,7 +281,8 @@ class BusinessCardActivity : BaseActivity() {
         etAddress.putWhole(prefs.getString(k(KEY_ADDRESS), "")?.takeIf { it.isNotBlank() } ?: BusinessProfile.businessAddress(this).orEmpty())
         etTagline.putWhole(prefs.getString(k(KEY_TAGLINE), ""))
         // Pre-filled until the owner changes it; an emptied box stays empty.
-        etQrMessage.setText(com.innovation313.roshankhata.data.CardQrMessage.shown(prefs.getString(k(KEY_QR_MESSAGE), null), cardContext().getString(R.string.biz_card_qr_message_default)))
+        etQrMessage.setText(com.innovation313.roshankhata.data.CardQrMessage.shown(prefs.getString(k(KEY_QR_MESSAGE), null), cardContext().getString(
+            if (com.innovation313.roshankhata.ui.HudhudPrefs.customerFaithWords(this)) R.string.biz_card_qr_message_default else R.string.biz_card_qr_message_plain)))
         applyCardLanguage()
     }
 

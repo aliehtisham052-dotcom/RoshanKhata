@@ -5133,7 +5133,6 @@
     <string name="hudhud_none_yet">Belum ada.</string>
     <string name="hudhud_chip_cashbook">Buku Kas hari ini</string>
     <string name="hudhud_chip_returns">Retur hari ini</string>
-    <string name="hudhud_voice_fallback">Ponsel ini tidak punya suara %1$s, jadi Hudhud berbicara dalam %2$s. Suara ponsel bisa diunduh di Pengaturan suara.</string>
     <string name="hudhud_style_professional">Profesional</string>
     <string name="hudhud_style_cartoon">Kartun</string>
     <string name="hudhud_pace">Kecepatan bicara</string>
@@ -5710,7 +5709,7 @@
     <string name="hudhud_faith_told_risalat_1">Dalam Islam, Sayyidina Muhammad ﷺ adalah Rasulullah dan nabi terakhir. Kalimat syahadat menyatakannya: “Aku bersaksi bahwa tiada tuhan selain Allah, dan aku bersaksi bahwa Muhammad adalah utusan Allah.”</string>
     <string name="hudhud_faith_told_risalat_2">Dalam Al-Quran disebutkan: “Muhammad bukanlah ayah dari salah seorang laki-laki di antara kamu, tetapi dia adalah utusan Allah dan penutup para nabi” (33:40). Dan: “Sesungguhnya Allah dan malaikat-Nya bershalawat untuk Nabi; wahai orang-orang beriman, bershalawatlah untuknya dan ucapkanlah salam” (33:56) — karena itu umat Islam mengucapkan: Sallallahu alaihi wa sallam.</string>
     <string name="hudhud_faith_mode_title">Konten agama dan pribadi</string>
-    <string name="hudhud_faith_mode_help">Pertanyaan agama selalu dijawab bila Anda bertanya. Di sini Anda memilih apa yang tampil tanpa ditanya. Pilihan ini hanya tersimpan di perangkat ini.</string>
+    <string name="hudhud_faith_mode_help">Pertanyaan agama selalu dijawab bila Anda bertanya. Di sini Anda memilih apa yang tampil tanpa ditanya. Di Pakistan, pesan ke pelanggan dan poster tetap seperti adanya; di negara lain keduanya mengikuti pilihan ini. Pilihan ini hanya tersimpan di perangkat ini.</string>
     <string name="hudhud_faith_mode_quiet">Mati</string>
     <string name="hudhud_faith_mode_tab">Tampilkan tab</string>
     <string name="hudhud_faith_mode_full">Lengkap</string>
@@ -5839,4 +5838,11 @@
     <string name="zone_ok">Ini sudah benar</string>
     <string name="zone_settings">Setelan tanggal dan waktu</string>
     <string name="invoice_khata_note">Uang yang dibayar kemudian di buku utang tidak mengubah faktur ini.</string>
+    <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
+    <string name="promo_message_plain">Halo %1$s. %2$s sudah tersedia lagi di toko kami. Beri tahu kami jika Anda membutuhkannya.</string>
+    <string name="biz_card_qr_message_plain">Halo, saya melihat kartu Anda</string>
+    <string name="reminder_i_owe_plain">%1$s\n\nMenurut catatan kami, kami berutang kepada Anda sebesar *%2$s*.\n\nKami akan segera melunasinya. Jika catatan Anda berbeda dengan catatan kami, mohon beri tahu kami.\n\nTerima kasih.</string>
+    <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
+    <string name="hudhud_voice_clear">jernih</string>
+    <string name="hudhud_voice_simple">sederhana</string>
 </resources>

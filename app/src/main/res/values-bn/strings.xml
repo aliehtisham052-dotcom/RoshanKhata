@@ -5209,7 +5209,6 @@
     <string name="hudhud_none_yet">এখনও নেই।</string>
     <string name="hudhud_chip_cashbook">আজকের ক্যাশবুক</string>
     <string name="hudhud_chip_returns">আজকের ফেরত</string>
-    <string name="hudhud_voice_fallback">এই ফোনে %1$s কণ্ঠ নেই, তাই হুদহুদ %2$s বলে। কণ্ঠের সেটিংস থেকে ফোনের নিজের কণ্ঠ নেওয়া যায়।</string>
     <string name="hudhud_style_professional">পেশাদার</string>
     <string name="hudhud_style_cartoon">কার্টুন</string>
     <string name="hudhud_pace">কথা বলার গতি</string>
@@ -5789,7 +5788,7 @@
     <string name="hudhud_faith_told_risalat_1">ইসলামে সাইয়্যিদুনা মুহাম্মদ ﷺ আল্লাহর রাসূল ও শেষ নবী। কালিমা সেটাই বলে: “আমি সাক্ষ্য দিচ্ছি যে আল্লাহ ছাড়া কোনো ইলাহ নেই, এবং আমি সাক্ষ্য দিচ্ছি যে মুহাম্মদ ﷺ আল্লাহর রাসূল।”</string>
     <string name="hudhud_faith_told_risalat_2">কুরআনে আছে: “মুহাম্মদ তোমাদের পুরুষদের কারও পিতা নন, বরং আল্লাহর রাসূল ও সর্বশেষ নবী (খাতামুন নাবিয়্যিন)” (33:40)। আরও: “নিশ্চয়ই আল্লাহ ও তাঁর ফেরেশতারা নবীর ওপর দরূদ পাঠান; হে মুমিনগণ, তোমরাও তাঁর ওপর দরূদ ও সালাম পাঠাও” (33:56) — তাই মুসলমানরা বলেন: সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম।</string>
     <string name="hudhud_faith_mode_title">ধর্মীয় ও ব্যক্তিগত বিষয়</string>
-    <string name="hudhud_faith_mode_help">ধর্মের প্রশ্ন করলে উত্তর সব সময় পাওয়া যায়। না চাইতেই কী দেখা যাবে, তা এখানে বেছে নিন। এই পছন্দ শুধু এই ডিভাইসেই থাকে।</string>
+    <string name="hudhud_faith_mode_help">ধর্মের প্রশ্ন করলে উত্তর সব সময় পাওয়া যায়। না চাইতেই কী দেখা যাবে, তা এখানে বেছে নিন। পাকিস্তানে গ্রাহকের বার্তা ও পোস্টার যেমন আছে তেমনই থাকে; অন্য দেশে সেগুলো এই পছন্দ মেনে চলে। এটি শুধু এই ডিভাইসেই থাকে।</string>
     <string name="hudhud_faith_mode_quiet">বন্ধ</string>
     <string name="hudhud_faith_mode_tab">ট্যাব দেখান</string>
     <string name="hudhud_faith_mode_full">সম্পূর্ণ</string>
@@ -5918,4 +5917,11 @@
     <string name="zone_ok">এটাই ঠিক</string>
     <string name="zone_settings">তারিখ ও সময়ের সেটিংস</string>
     <string name="invoice_khata_note">খাতায় পরে জমা হওয়া টাকায় এই ইনভয়েস বদলায় না।</string>
+    <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
+    <string name="promo_message_plain">হ্যালো %1$s। %2$s আমাদের দোকানে আবার পাওয়া যাচ্ছে। লাগলে জানাবেন।</string>
+    <string name="biz_card_qr_message_plain">হ্যালো, আমি আপনার কার্ড দেখেছি</string>
+    <string name="reminder_i_owe_plain">%1$s\n\nআমাদের হিসাব অনুযায়ী আপনার কাছে আমাদের দেনা *%2$s*।\n\nআমরা শিগগিরই পরিশোধ করব। আপনার হিসাব আমাদের সঙ্গে না মিললে অনুগ্রহ করে জানান।\n\nধন্যবাদ।</string>
+    <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
+    <string name="hudhud_voice_clear">স্পষ্ট</string>
+    <string name="hudhud_voice_simple">সাধারণ</string>
 </resources>

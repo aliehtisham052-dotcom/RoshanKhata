@@ -43,6 +43,9 @@ enum class PosterOccasion(
     /** Whether this occasion is for the shop's country: 14 August is Pakistan's (21 Oct 2026). */
     fun offeredIn(country: ShopCountry): Boolean = this != AZADI || country.pakistan
 
+    /** A day of the faith's own: offered by the owner's choice (22 Dec 2026, BC-2450; [CustomerFaith.posters]). */
+    val ofFaith: Boolean get() = this == EID_FITR || this == EID_ADHA || this == RAMAZAN || this == JUMMA
+
     /** Whether the occasion starts with words of its own (the shop's own announcement starts empty). */
     val hasWords: Boolean get() = this != CUSTOM
 
@@ -67,8 +70,12 @@ enum class PosterOccasion(
     companion object {
         fun byKey(key: String?): PosterOccasion = values().firstOrNull { it.key == key } ?: NEW_STOCK
 
-        /** The occasions a shop in [country] is offered, in order. */
-        fun offered(country: ShopCountry = ShopCountry.current): List<PosterOccasion> = values().filter { it.offeredIn(country) }
+        /**
+         * The occasions a shop in [country] is offered, in order: [faith] with the days of the faith. [chosen], the design the screen
+         * opens on, stands in the list whatever the rest say, so a poster the owner already works on is never taken from under him.
+         */
+        fun offered(faith: Boolean, chosen: PosterOccasion? = null, country: ShopCountry = ShopCountry.current): List<PosterOccasion> =
+            values().filter { it == chosen || (it.offeredIn(country) && (faith || !it.ofFaith)) }
     }
 }
 

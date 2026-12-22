@@ -59,4 +59,36 @@ class HudhudBoundaryAsksTest {
         assertTrue(read("profit kitna hai") is Ask.Figure)
         assertEquals(Ask.Period(Hudhud.Measure.PROFIT, VoiceQuestion.Window.TODAY), read("aaj ka profit"))
     }
+
+    /** F-11's rest (BC-2453): a whole name of two words said alone is him or it, though one of its words is a figure's; a name made of a question is the question. */
+    @Test fun `a whole name said alone is the one it names, whatever its words mean apart`() {
+        val people = listOf(Hudhud.Name(1, "Kamran"), Hudhud.Name(2, "Udhaar Wala"), Hudhud.Name(3, "Cash Traders"), Hudhud.Name(4, "Aaj Ki Sale"),
+            Hudhud.Name(5, "اُدھار والا"), Hudhud.Name(6, "उधार वाला"))
+        val things = listOf(Hudhud.Name(11, "Profit Plus"), Hudhud.Name(12, "Urea"))
+        fun said(s: String, before: Ask? = null) = Hudhud.understand(s, people, emptyList(), "ur-PK", things, before, emptyList())
+        val total = Ask.Figure(VoiceQuestion.Kind.TO_GET)
+        for (before in listOf(null, total)) {
+            assertEquals(listOf(2L), HudhudDialogue.peopleOf(said("Udhaar Wala", before)))
+            assertEquals(listOf(2L), HudhudDialogue.peopleOf(said("udhaar wala", before)))
+            assertEquals(listOf(3L), HudhudDialogue.peopleOf(said("Cash Traders", before)))
+            assertTrue(HudhudDialogue.peopleOf(said("اُدھار والا", before)).orEmpty().contains(5L))
+            assertTrue(HudhudDialogue.peopleOf(said("उधार वाला", before)).orEmpty().contains(6L))
+            val plus = said("Profit Plus", before)
+            assertTrue("$plus", plus is Ask.Goods && plus.ids == listOf(11L))
+        }
+        // The question its words make, and a longer sentence, keep their own meaning.
+        val plain = Hudhud.understand("aaj ki sale", listOf(Hudhud.Name(1, "Kamran")), emptyList(), "ur-PK", things, null, emptyList())
+        assertEquals(plain, said("aaj ki sale"))
+        assertEquals(total, said("total udhaar kitna hai"))
+        assertTrue(said("profit kitna hai") is Ask.Figure)
+    }
+
+    /** F-06's rest (BC-2454): the rules found a page, the sense half sure of a list of the book: shown, and said to be a guess. One word of the book's own is none. */
+    @Test fun `a page turned into a figure by a half sure sense is a stated guess`() {
+        fun paged(s: String) = Hudhud.understand(s, book, HudhudRealPages.forApp("ur-Latn"), "ur-Latn", goods, null, emptyList())
+        val a = paged("logon se paise nikalwane hain")
+        assertTrue("$a", a is Ask.Guessed && a.ask == Ask.Figure(VoiceQuestion.Kind.NOT_PAID))
+        assertEquals(Ask.Drawer, paged("cash"))
+        assertEquals(Ask.Status(Hudhud.StatusOf.PLANS), paged("qisten"))
+    }
 }

@@ -38,3 +38,18 @@ enum class GreetingStyle {
             if (country == ShopCountry.PAKISTAN || mode == FaithMode.FULL) SALAAM else TIME_OF_DAY
     }
 }
+
+/**
+ * What the shop's customers see, by the same choice (22 Dec 2026, BC-2450; the owner: "posters and customer messages follow the faith
+ * choice"). Pakistan keeps what it had in every mode, as [GreetingStyle] does. Elsewhere a message made by the app opens without the
+ * salaam and says no "InshaAllah" until the owner chose [FaithMode.FULL], and the posters of Eid, Ramazan and Jumma are offered once
+ * he let such matters be shown ([FaithMode.showsPersonal]). The words he typed himself are never touched. Screens ask through
+ * HudhudPrefs (the phone) and DeskFaith (the computer), so none of them learns the choice itself.
+ */
+object CustomerFaith {
+    /** A message to a customer may use the words of faith. */
+    fun words(country: ShopCountry, mode: FaithMode): Boolean = GreetingStyle.of(country, mode) == GreetingStyle.SALAAM
+
+    /** The posters of the faith's own days are offered. */
+    fun posters(country: ShopCountry, mode: FaithMode): Boolean = country == ShopCountry.PAKISTAN || mode.showsPersonal
+}

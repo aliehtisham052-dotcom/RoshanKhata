@@ -5377,7 +5377,6 @@
     <string name="hudhud_none_yet">None yet.</string>
     <string name="hudhud_chip_cashbook">Cashbook today</string>
     <string name="hudhud_chip_returns">Returns today</string>
-    <string name="hudhud_voice_fallback">This phone has no %1$s voice, so Hudhud speaks %2$s. Voice settings can get the phone\'s own voice.</string>
     <string name="hudhud_style_professional">Professional</string>
     <string name="hudhud_style_cartoon">Cartoon</string>
     <string name="hudhud_pace">Speaking pace</string>
@@ -5957,7 +5956,7 @@
     <string name="hudhud_faith_told_risalat_1">In Islam, Sayyiduna Muhammad ﷺ is the Messenger of Allah and the last of the prophets. The Kalima says it: “I bear witness that there is no god but Allah, and I bear witness that Muhammad is the Messenger of Allah.”</string>
     <string name="hudhud_faith_told_risalat_2">The Quran says: “Muhammad is not the father of any of your men, but he is the Messenger of Allah and the Seal of the Prophets” (33:40). And: “Allah and His angels send blessings on the Prophet; O believers, send blessings on him and greet him with peace” (33:56) — so Muslims say: Sallallahu alayhi wa sallam.</string>
     <string name="hudhud_faith_mode_title">Faith and personal content</string>
-    <string name="hudhud_faith_mode_help">A question of faith is answered when you ask it. Here you choose what is shown without asking. This choice stays only on this device.</string>
+    <string name="hudhud_faith_mode_help">A question of faith is answered when you ask it. Here you choose what is shown without asking. In Pakistan, messages to customers and posters stay as they are; elsewhere they follow this choice. It stays only on this device.</string>
     <string name="hudhud_faith_mode_quiet">Off</string>
     <string name="hudhud_faith_mode_tab">Show the tab</string>
     <string name="hudhud_faith_mode_full">Full</string>
@@ -6089,4 +6088,11 @@
     <string name="zone_settings">Date and time settings</string>
     <!-- RK-091 (22 Dec 2026): under the invoice form -->
     <string name="invoice_khata_note">Money paid later in the khata does not change this invoice.</string>
+    <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
+    <string name="promo_message_plain">Hello %1$s. %2$s is available again at our shop. Let us know if you need any.</string>
+    <string name="biz_card_qr_message_plain">Hello, I saw your card</string>
+    <string name="reminder_i_owe_plain">%1$s\n\nAccording to our records, we owe you *%2$s*.\n\nWe will settle it soon. If your records differ from ours, please let us know.\n\nThank you.</string>
+    <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
+    <string name="hudhud_voice_clear">clear</string>
+    <string name="hudhud_voice_simple">basic</string>
 </resources>

@@ -3456,7 +3456,7 @@
     <string name="biz_card_ex_phone">Maslan 0300 1234567</string>
     <string name="biz_card_ex_email">Maslan shop@gmail.com</string>
     <string name="biz_card_ex_web">Maslan website ya Facebook page</string>
-    <string name="biz_card_ex_qr">Maslan Salaam, aap ka card dekha</string>
+    <string name="biz_card_ex_qr">Maslan aap ka card dekha</string>
     <string name="biz_card_send_picture">Card tasveer ki shakal mein bhejein</string>
     <string name="biz_card_send_moving">Chalte card ki shakal mein bhejein</string>
     <string name="biz_card_moving_failed">Is phone par chalta card nahi ban saka. Aap tasveer phir bhi bhej sakte hain.</string>
@@ -5161,7 +5161,6 @@
     <string name="hudhud_none_yet">Abhi koi nahi.</string>
     <string name="hudhud_chip_cashbook">Aaj ki cashbook</string>
     <string name="hudhud_chip_returns">Aaj ki wapsi</string>
-    <string name="hudhud_voice_fallback">Is phone mein %1$s awaaz nahi, is liye Hudhud %2$s mein bolta hai. Awaaz ki settings se phone ki apni awaaz li ja sakti hai.</string>
     <string name="hudhud_style_professional">Professional</string>
     <string name="hudhud_style_cartoon">Cartoon</string>
     <string name="hudhud_pace">Bolne ki raftaar</string>
@@ -5741,7 +5740,7 @@
     <string name="hudhud_faith_told_risalat_1">Islam mein Sayyiduna Muhammad Rasulullah ﷺ Allah ke aakhri Nabi aur Rasool hain. Kalima yehi kehta hai: “Main gawahi deta hoon ke Allah ke siwa koi mabood nahi, aur gawahi deta hoon ke Muhammad ﷺ Allah ke Rasool hain.”</string>
     <string name="hudhud_faith_told_risalat_2">Quran mein hai: “Muhammad tumhare mardon mein se kisi ke baap nahi, magar Allah ke Rasool aur sab nabiyon ke aakhri (Khatam-un-Nabiyyin) hain” (33:40). Aur: “Beshak Allah aur us ke farishte Nabi par durood bhejte hain; ae iman walo, tum bhi un par durood o salaam bhejo” (33:56) — is liye Musalman kehte hain: Sallallahu alaihi wa sallam.</string>
     <string name="hudhud_faith_mode_title">Dini aur zaati mawad</string>
-    <string name="hudhud_faith_mode_help">Deen ka sawal poochne par jawab hamesha milta hai. Yahan aap chunte hain ke pooche baghair kya nazar aaye. Yeh intikhab sirf isi device par rehta hai.</string>
+    <string name="hudhud_faith_mode_help">Deen ka sawal poochne par jawab hamesha milta hai. Yahan aap chunte hain ke pooche baghair kya nazar aaye. Pakistan mein gahak ke paighaam aur poster jaise hain waise rehte hain; doosre mulkon mein wo isi intikhab par chalte hain. Ye sirf isi device par rehta hai.</string>
     <string name="hudhud_faith_mode_quiet">Band</string>
     <string name="hudhud_faith_mode_tab">Tab dikhayein</string>
     <string name="hudhud_faith_mode_full">Poora</string>
@@ -5870,4 +5869,11 @@
     <string name="zone_ok">Ye durust hai</string>
     <string name="zone_settings">Date aur time ki setting</string>
     <string name="invoice_khata_note">Khate mein baad mein mili raqam se ye invoice nahi badalti.</string>
+    <!-- HREST (22 Dec 2026, BC-2450): a message to a customer without words of faith -->
+    <string name="promo_message_plain">Mohtaram %1$s, %2$s dobara dukaan par maujood hai. Zaroorat ho to bata dijiyega.</string>
+    <string name="biz_card_qr_message_plain">Maine aap ka card dekha</string>
+    <string name="reminder_i_owe_plain">%1$s\n\nHamare hisaab ke mutabiq hamare zimme aap ki raqam: *%2$s* hai.\n\nHum jald ada kar denge. Agar aap ka hisaab hamare hisaab se mukhtalif ho to baraye meherbani bata dein.\n\nShukriya.</string>
+    <!-- A voice's grade on its chip, after its number: "Voice 1 · Pakistan · clear" (BC-2452) -->
+    <string name="hudhud_voice_clear">saaf</string>
+    <string name="hudhud_voice_simple">saada</string>
 </resources>

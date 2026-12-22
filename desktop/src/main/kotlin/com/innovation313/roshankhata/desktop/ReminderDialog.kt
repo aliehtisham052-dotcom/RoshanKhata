@@ -126,7 +126,7 @@ fun ReminderDialog(
     var step by remember(partyId) { mutableStateOf(if (owes) ReminderLadder.step(state, balance, System.currentTimeMillis()) else ReminderLadder.GENTLE) }
     val pay = remember(partyId) { if (owes) ReminderText.paymentBlock(words, settings) else "" }
     fun fill(s: Int) = ReminderText.signed(
-        ReminderText.body(words, name, balance, facts.promisedDate, s, state?.firstAt, reference = facts.reference) + pay, shopName
+        ReminderText.body(words, name, balance, facts.promisedDate, s, state?.firstAt, reference = facts.reference, faithWords = DeskFaith.customerWords) + pay, shopName
     )
     var text by remember(partyId) { mutableStateOf(fill(step)) }
     var trouble by remember { mutableStateOf<String?>(null) }

@@ -84,7 +84,11 @@ object CardQrMessage {
         "नमस्ते, मैंने आपका कार्ड देखा",
         "আসসালামু আলাইকুম, আপনার কার্ড দেখেছি",
         "Assalamualaikum, saya melihat kartu nama Anda",
-        "Assalam o Alaikum"
+        "Assalam o Alaikum",
+        // The Urdu and Roman Urdu defaults of 9 Nov 2026: they follow the owner's choice of 22 Dec (CustomerFaith), so a card saved with one
+        // never typed it either.
+        "سلام، میں نے آپ کا کارڈ دیکھا",
+        "Salaam, maine aap ka card dekha"
     )
 
     /** What the box shows: the saved text, or [default] when nothing was saved or only an old default was. */

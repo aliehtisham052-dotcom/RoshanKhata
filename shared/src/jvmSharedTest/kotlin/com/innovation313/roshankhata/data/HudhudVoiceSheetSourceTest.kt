@@ -209,6 +209,8 @@ class HudhudVoiceSheetSourceTest {
         // The conversation's end says why in the report, and the turn limit is said on the card.
         assertTrue(body(sheet, "endConversation").contains("MicNote.CONVERSATION_END"))
         assertTrue(body(sheet, "mayListenAgain").contains("note(R.string.hudhud_conversation_wait)"))
+        // MIC-8: a card he does not say (three Kamrans to choose from, a guess) ends the talk with one written line, never on his greeting.
+        assertTrue(Regex("last\\?\\.quiet == true && last !== helloCard[^\n]*note\\(R\\.string\\.hudhud_conversation_wait\\)").containsMatchIn(body(sheet, "settle")))
     }
 
     @Test fun `while his voice goes on into the next listening, the pose does not flick to a mood in between`() {
