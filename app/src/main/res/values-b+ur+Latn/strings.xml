@@ -122,15 +122,15 @@
         <item quantity="one">%d din mein khulegi</item>
         <item quantity="other">%d din mein khulegi</item>
     </plurals>
-    <string name="waris_state_open_now">Darkhwast ki, aur intezar khatam ho gaya: woh ab khata khol sakte hain. Band karne ke liye mana karein.</string>
-    <string name="waris_asked_open_body">%1$s ne aap ki khata kholne ki darkhwast ki thi aur intezar khatam ho gaya hai: woh ab use khol sakte hain. Dobara band karne ke liye mana karein.</string>
+    <string name="waris_state_open_now">Darkhwast ki, aur intezar khatam ho gaya: woh ab khata khol sakte hain. Dobara band karne ke liye “Mana karein” dabayein.</string>
+    <string name="waris_asked_open_body">%1$s ne aap ki khata kholne ki darkhwast ki thi aur intezar khatam ho gaya hai: woh ab use khol sakte hain. Dobara band karne ke liye “Mana karein” dabayein.</string>
     <string name="waris_relay_refuses">Ek relay ab aap ki band copy ke liye is phone ki chaabi nahi maanta: ho sakta hai wahan yeh kisi aur ke paas ho. Agar yeh theek na ho to Waris ki Chaabi band karke dobara chalu karein aur apne waris dobara shamil karein.</string>
     <string name="waris_busy_today">Ek relay aaj mazeed kuch nahi le raha. Kal dobara koshish karein; app khud bhi dobara koshish karegi.</string>
     <string name="waris_refusal_partial">Aap ne jo mana kiya, woh abhi har relay tak nahi pohancha. App khud koshish karti rahegi; internet chalu rakhein.</string>
     <string name="coach_title_products">Products aur Stock</string>
     <string name="coach_desc_products">Hath mein maujooda stock, batch ki expiry aur stock register — wahi bills jo aap pehle se likhte hain, unhi se khud ban jaate hain.</string>
     <string name="followup_title">Wusooli</string>
-    <string name="followup_subtitle">Kis se wusool karna hai — sab se purana pehle, raqam saath</string>
+    <string name="followup_subtitle">Kis se wusool karna hai — pehle jin ka waada aa gaya, phir der karne wale</string>
     <plurals name="followup_summary">
         <item quantity="one">%1$d customer ke zimme aap ka · kul %2$s</item>
         <item quantity="other">%1$d customers ke zimme aap ka · kul %2$s</item>
@@ -230,7 +230,7 @@
     <string name="amount">Raqam</string>
     <string name="note_optional">Note (ikhtiyari)</string>
     <string name="save">Mehfooz Karein</string>
-    <string name="cancel">Mansookh</string>
+    <string name="cancel">Rehne dein</string>
     <string name="customer">Gahak</string>
     <string name="supplier">Supplier</string>
     <string name="enter_name">Meherbani kar ke naam likhein</string>
@@ -279,7 +279,7 @@
 
     <string name="delete">Delete Karein</string>
     <string name="delete_party_title">Party delete karein?</string>
-    <string name="delete_party_confirm">\"%1$s\" aur is ki entries Recycle Bin mein chali jayengi. 30 din ke andar wapas la sakte hain.</string>
+    <string name="delete_party_confirm">\"%1$s\" aur is ki entries Recycle Bin mein chali jayengi. Jab tak aap khud hamesha ke liye delete na karein, wahin rahega.</string>
     <string name="delete_entry_title">Entry delete karein?</string>
     <string name="delete_entry_confirm">Ye entry Recycle Bin mein chali jayegi. 30 din ke andar wapas la sakte hain.</string>
     <string name="select_entries_to_delete">Delete karne ke liye entries chunein</string>
@@ -538,7 +538,7 @@
     <string name="credit_limit_help">Zyada se zyada jitna udhaar aap is party ko dena chahte hain. Hadd se barhne wali entry se pehle Roshan Khata aap ko khabardar karega. Hadd na ho to khali chhor dein.</string>
     <string name="credit_limit_hint">Hadd</string>
     <string name="credit_limit_advisory">Ye sirf intibah hai, rukawat nahi. Karobar aap ka hai — aap hamesha aage barh sakte hain.</string>
-    <string name="credit_limit_current">Is waqt aap ke %1$s wajib hain</string>
+    <string name="credit_limit_current">Is waqt un ke zimme aap ke %1$s hain</string>
     <string name="credit_limit_removed">Udhaar ki hadd hata di gayi</string>
     <string name="credit_limit_saved">Udhaar ki hadd mehfooz ho gayi</string>
 
@@ -586,7 +586,7 @@
     <string name="backup_subtitle">Aap ka khata, aap ke haath mein</string>
     <string name="backup_now">Abhi Backup Lein</string>
     <string name="restore_from_file">Backup file se wapas layen</string>
-    <string name="backup_explain">Sab kuch — gahak, khata, cheque, cashbook, aur Recycle Bin — ek file mein likha jata hai jise aap Drive mein mehfooz kar sakte hain, khud ko WhatsApp kar sakte hain, ya memory card par rakh sakte hain.\n\nFile sada, parhne ke qabil text hai. Barson baad bhi, is app ke baghair bhi, aap ka record bazyab ho sakega. Jo data hamari madad ke baghair wapas na mil sake wo haqeeqat mein aap ka nahi.\n\nSirf tasveerein istisna hain. Gahak ki tasveer aur bill ki tasveer isi phone par rehti hain, file ke andar nahi jatin — naye phone par backup bahal karne se har record wapas aa jata hai, magar tasveerein nahi. Jo bill ki tasveer ahem ho, us ki naqal alag rakh lein.</string>
+    <string name="backup_explain">Sab kuch — gahak, khata, cheque, cashbook, aur Recycle Bin — ek file mein likha jata hai jise aap Drive mein mehfooz kar sakte hain, khud ko WhatsApp kar sakte hain, ya memory card par rakh sakte hain.\n\nAgar file lock nahi to ye sada text hai jo is app ke baghair bhi parha ja sakta hai. Agar file aap ke password se lock hai to use kholne ke liye wahi password aur Roshan Khata chahiye; password ke baghair use koi nahi khol sakta, hum bhi nahi.\n\nSirf tasveerein istisna hain. Gahak ki tasveer aur bill ki tasveer isi phone par rehti hain, file ke andar nahi jatin — naye phone par backup bahal karne se har record wapas aa jata hai, magar tasveerein nahi. Jo bill ki tasveer ahem ho, us ki naqal alag rakh lein.</string>
     <string name="backup_warning">Roshan Khata sab kuch sirf isi phone par rakhta hai. Phone gum ho, toot jaye, ya app uninstall ho to record bhi saath jata hai. Meherbani kar ke baqaidgi se backup lein aur kahin aur mehfooz rakhein.</string>
     <string name="backup_failed">Backup nahi ban saka.</string>
     <string name="backup_pw_title">Backup password</string>
@@ -787,9 +787,9 @@
     <string name="bill_saved_credit">Bill mehfooz ho kar khate mein darj ho gaya</string>
     <string name="enter_supplier">Meherbani kar ke supplier chunein</string>
     <string name="enter_product">Meherbani kar ke product ka naam likhein</string>
-    <string name="bill_deleted">Bill delete ho gaya. Agar ye udhaar ka bill tha to is ki khate wali entry bhi Recycle Bin mein chali gayi — ghalti ho to 30 din ke andar wahan se wapas la sakte hain.</string>
+    <string name="bill_deleted">Bill Recycle Bin mein chala gaya. Ghalti ho to 30 din ke andar wahan se wapas la sakte hain: is ka khate wala indiraaj aur maal bhi saath wapas aate hain.</string>
     <string name="delete_bill">Bill delete karein</string>
-    <string name="delete_bill_confirm">Bill aur is ke batch record hat jayenge. Agar ye udhaar ka bill hai to is ki khate wali entry (jo raqam aap ne is supplier ko deni hai) bhi Recycle Bin mein chali jayegi, aur wajib raqam itni kam ho jayegi. Ye entry 30 din ke andar Recycle Bin se wapas la sakte hain.</string>
+    <string name="delete_bill_confirm">Bill Recycle Bin mein chala jayega aur is ka maal stock se nikal jayega. Agar ye udhaar ka bill hai to is ka khate wala indiraaj bhi saath jayega, aur jo raqam aap ne is supplier ko deni hai wo itni kam ho jayegi. 30 din ke andar bill wapas la sakte hain; indiraaj aur maal bhi saath wapas aate hain.</string>
     <string name="bill_actions">Bill</string>
 
     <!-- Invoices -->
@@ -879,7 +879,7 @@
     <string name="invoice_discount_line">Discount (%1$s%%): −%2$s</string>
     <string name="invoice_tax_line">Tax (%1$s%%): %2$s</string>
     <string name="invoice_deleted">Invoice delete ho gayi.</string>
-    <string name="delete_invoice_confirm">Ye invoice delete karein? Ye app ke andar se bahaal nahi ho sakegi.</string>
+    <string name="delete_invoice_confirm">%1$s delete karein? Ye Recycle Bin mein jayega, 30 din ke andar wapas la sakte hain.</string>
     <string name="view">Dekhein</string>
     <string name="invoice_share_pdf">PDF ke taur par bhejein</string>
     <string name="invoice_send_whatsapp">WhatsApp par bhejein</string>
@@ -972,7 +972,7 @@
     <string name="rate_app">App ko rating dein</string>
     <string name="rate_app_note">Aap ki rating se doosre dukandaron tak ye app pohanchti hai. Koi kharabi ya kami ho to “Masla batayen” istemal karein — wo seedha hum tak pohanchta hai.</string>
     <string name="report_problem_sub">Batayen kya kharab hua</string>
-    <string name="report_privacy">Aap ke gahakon ke naam, number aur balance kabhi nahi bheje jate. Report ke saath sirf app version aur phone model jata hai \u2014 yehi kharabi dhoondne mein madad deta hai.\n\nEmail aap ki apni mail app mein khulti hai, is liye bhejne se pehle aap dekh sakte hain ke kya ja raha hai.</string>
+    <string name="report_privacy">Aap ke gahakon ke naam, number aur balance report mein kabhi nahi dale jate. Report ke saath app version, phone model aur, agar maujood hon, aakhri crash record aur live sync ke notes jate hain \u2014 yehi kharabi dhoondhne mein madad dete hain.\n\nBhejne se pehle ye sab aap apni mail app mein dekh lete hain.</string>
 
     <string name="report_what_kind">Kis qisam ka masla?</string>
     <string name="report_kind_wrong_number">Koi balance ya raqam ghalat lagi</string>
@@ -1038,8 +1038,8 @@
     <string name="lapsed_last">Aakhri khareedari %1$s, %2$s pehle</string>
     <string name="lapsed_usual">Pehle har %1$s baad khareedte the · kul %2$s</string>
     <string name="lapsed_none">Kisi baqaida gahak ne aana nahi chhora.</string>
-    <string name="insights_up">\u25b2 Pichle mahine se %1$d%% zyada (%2$s)</string>
-    <string name="insights_down">\u25bc Pichle mahine se %1$d%% kam (%2$s)</string>
+    <string name="insights_up">\u25b2 Pichhle mahine ke inhi dinon se %1$d%% zyada (%2$s)</string>
+    <string name="insights_down">\u25bc Pichhle mahine ke inhi dinon se %1$d%% kam (%2$s)</string>
     <string name="insights_no_compare">Farokht ka pehla mahina \u2014 muwazne ke liye abhi kuch nahi.</string>
     <string name="insights_no_products">Is mahine koi product darj nahi. Entry karte waqt product ka naam likhein to ye nazar aayega.</string>
     <string name="insights_no_sales">Is mahine abhi koi farokht darj nahi.</string>
@@ -1055,7 +1055,7 @@
     <string name="insights_profit_none">Abhi munafa nahi nikal saka. Har farokht mein product ka naam likhein aur supplier ke bill mein khareed ki qeemat.</string>
     <string name="insights_profit_top">Sab Se Zyada Munafa</string>
     <string name="insights_profit_top_none">Is mahine koi aisi cheez nahi biki jis ki khareed qeemat maloom ho.</string>
-    <string name="insights_profit_note">Munafa = miqdaar \u00d7 (farokht rate \u2212 khareed rate). Jahan batch chuna gaya wahan usi ki qeemat, warna farokht ki tareekh tak ki khareed ki ausat. Jin lines ki units alag hain woh shamil nahi.</string>
+    <string name="insights_profit_note">Munafa = miqdaar \u00d7 (farokht rate \u2212 khareed rate). Khareed rate = wo qeemat-e-khareed jo aap ne product par likhi, warna farokht ki tareekh tak ki khareed ki ausat. Jin lines ki units alag hain wo shamil nahi.</string>
     <string name="vq_ask">Bol kar poochein</string>
     <string name="vq_prompt">Apni dukaan ke baare mein poochein</string>
     <string name="vq_heard">Suna: “%1$s”</string>
@@ -1087,7 +1087,7 @@
     <string name="hudhud_off_topic">Maaf kijiye, main sirf aap ki dukaan ke khate aur is app mein madad karta hoon, is liye is ka jawab nahi de sakta. Neeche diye sawalon mein se koi pooch lein.</string>
     <!-- Hudhud's business knowledge (Marhala 9, lane B, 26 Nov 2026): atoms of shared/hudhud/knowledge/atoms.tsv and the limits. -->
     <string name="hudhud_kn_k101_title">Lena (receivable)</string>
-    <string name="hudhud_kn_k101_def">Wo raqam jo aap ke gahak udhaar maal ya naqd ke badle dukaan ko dete hain; hisaab mein ise accounts receivable kehte hain. Is app mein ye kul lena hai: har us shakhs ka baqaya jis ne aap ko dena hai, jama kar ke.</string>
+    <string name="hudhud_kn_k101_def">Wo raqam jo aap ke gahakon ne udhaar maal ya naqd ke badle dukaan ko deni hai; hisaab mein ise accounts receivable kehte hain. Is app mein ye kul lena hai: har us shakhs ka baqaya jis ne aap ko dena hai, jama kar ke.</string>
     <string name="hudhud_kn_k101_ex">Ek gahak ne 500 dene hain aur doosre ne 300: kul lena 800.</string>
     <string name="hudhud_kn_k102_title">Dena (payable)</string>
     <string name="hudhud_kn_k102_def">Wo raqam jo dukaan ne maal ya kaam ke badle baad mein deni hai; hisaab mein ise accounts payable kehte hain. Is app mein ye kul dena hai: dukaan ne jo kuch dena hai, sab jama kar ke.</string>
@@ -1366,8 +1366,8 @@
     <string name="cf_kind_promised">Waade ki adaigi</string>
     <string name="cf_kind_bill">Supplier ka bill</string>
     <string name="cf_kind_cheque_out">Dene wala cheque</string>
-    <string name="cf_empty">Abhi koi tareekh nahi. Tareekhein qiston ke plan, cheque aur due date wale supplier bills se aati hain.</string>
-    <string name="cf_note">Sirf woh gina jata hai jis ki tareekh ho: qiston ke plan, pending cheque aur due date wale supplier bills. Waada haath ka paisa nahi, is liye toote waade nahi gine jate; late bill abhi dene hain.</string>
+    <string name="cf_empty">Abhi koi tareekh nahi. Tareekhein qiston ke plan, gahakon ke adaigi ke waade ke din, cheque aur due date wale supplier bills se aati hain.</string>
+    <string name="cf_note">Sirf woh gina jata hai jis ki tareekh ho: qiston ke plan, gahakon ke adaigi ke waade ke din, pending cheque aur due date wale supplier bills. Waada haath ka paisa nahi, is liye toote waade nahi gine jate; late bill abhi dene hain.</string>
     <string name="cf_undated">Bina due date ke supplier bills, gine nahi gaye: %1$s</string>
     <string name="sr_open">Sasta kahan? Khareed ke rate</string>
     <string name="sr_title">Khareed ke rate</string>
@@ -1506,7 +1506,7 @@
     <string name="close">Band karein</string>
     <string name="back">Wapas</string>
     <string name="entry_not_found">Entry nahi mili</string>
-    <string name="delete_entry_message">Ye entry khate se hata di jayegi.</string>
+    <string name="delete_entry_message">Ye indiraaj khate se nikal kar 30 din ke liye Recycle Bin mein chala jayega.</string>
     <string name="entry_deleted">Entry delete ho gayi</string>
     <string name="share_failed">Share karne ke liye tasveer nahi ban saki</string>
     <string name="print_receipt">Raseed print karein</string>
@@ -1547,7 +1547,7 @@
     <string name="notif_channel_name">Yaad-dehaniyan</string>
     <string name="notif_channel_desc">Cheque, qistein, expire hota maal aur backup ki yaad-dehani</string>
     <string name="notif_permission_why">Roshan Khata aap ko batata hai jab cheque ka din aaye, qist aaye, maal expire hone wala ho ya backup nakaam ho. Yeh sunne ke liye notifications ki ijazat dein.</string>
-    <string name="notif_cheques_title">Cheque bank mein lagane ke liye tayyar</string>
+    <string name="notif_cheques_title">Cheque ki tareekh aa gayi</string>
     <plurals name="notif_cheques_body">
         <item quantity="one">%1$d cheque aaj ya pehle ka wajib hai.</item>
         <item quantity="other">%1$d cheque aaj ya pehle ke wajib hain.</item>
@@ -1607,7 +1607,7 @@
     <string name="faq_q_language">Zaban baad mein badal sakta hoon?</string>
     <string name="faq_a_language">Mazeed → Zaban, jab chahein. Khaate par koi asar nahi parega.</string>
     <string name="faq_q_data">Mera data kahan rehta hai? Kya koi aur dekh sakta hai?</string>
-    <string name="faq_a_data">Aap ke phone par, aur kahin nahi — siwaye iske ke aap backup karein, aur wo bhi aap hi ki Google Drive par jata hai, hamare paas nahi. Hum aap ke gahak, unke number, ya kisi ka hisaab kabhi nahi dekhte.</string>
+    <string name="faq_a_data">Aap ke phone par, aur kahin nahi — siwaye iske ke aap backup karein, aur wo bhi aap hi ki Google Drive par jata hai, hamare paas nahi. Hum aap ke gahak, unke number, ya kisi ka hisaab kabhi nahi dekhte. Agar aap internet ke zariye live sync, Waris ki Chaabi ya gahak ka khata link chalu karein to ek lock ki hui copy, jise hum parh nahi sakte, hamare internet server se guzarti hai.</string>
     <string name="entry_date">Tareekh: %1$s</string>
     <string name="pick_date">Tareekh chunein</string>
     <string name="pick_time">Waqt chunein</string>
@@ -1667,8 +1667,8 @@
         <item quantity="other">%1$d gaahak delete karein?</item>
     </plurals>
     <plurals name="delete_parties_confirm">
-        <item quantity="one">%1$d gaahak aur uski tamam entries Recycle Bin mein chali jayengi. Aap 30 din ke andar wapas la sakte hain.</item>
-        <item quantity="other">%1$d gaahak aur unki tamam entries Recycle Bin mein chali jayengi. Aap 30 din ke andar wapas la sakte hain.</item>
+        <item quantity="one">%1$d gaahak aur uski tamam entries Recycle Bin mein chali jayengi. Jab tak aap khud hamesha ke liye delete na karein, wahin rahega.</item>
+        <item quantity="other">%1$d gaahak aur unki tamam entries Recycle Bin mein chali jayengi. Jab tak aap khud hamesha ke liye delete na karein, wahin rahenge.</item>
     </plurals>
     <plurals name="delete_parties_owing">
         <item quantity="one">In mein se %1$d ka hisaab baqi hai — %2$s lene hain, %3$s dene hain. Hataane se ye aap ke total se nikal jayega, hisaab khatm nahi hoga.</item>
@@ -1712,7 +1712,7 @@
     <string name="duplicate_pick_primary_message">Baaqi sab is par move ho jayenge — un ka poora khata, bills, cheques aur payment mansoobay bhi is ke saath chale jayenge. Koi raqam na jama hoti hai na nikalti.</string>
     <string name="duplicate_next">Aagay</string>
     <string name="duplicate_merge_confirm_title">%1$s mein merge karein?</string>
-    <string name="duplicate_merge_confirm_message">Doosray record ki har entry, bill, cheque aur payment mansooba is par move ho jayega. Balance khud theek ho jata hai — koi raqam na jama hoti hai na nikalti, koi paisa idhar udhaar nahi hota.\n\nJo record merge ho gaya wo Recycle Bin mein khali chala jata hai: us ka khata pehle hi move ho chuka hota hai, isliye baad mein wapas laane se sirf naam wapas aata hai, balance ki doosri copy nahi.</string>
+    <string name="duplicate_merge_confirm_message">Doosray record ki har entry, bill, cheque aur payment mansooba is par move ho jayega. Balance khud theek ho jata hai — koi raqam na jama hoti hai na nikalti, koi paisa idhar udhar nahi hota.\n\nJo record merge ho gaya wo Recycle Bin mein khali chala jata hai: us ka khata pehle hi move ho chuka hota hai, isliye baad mein wapas laane se sirf naam wapas aata hai, balance ki doosri copy nahi.</string>
     <string name="duplicate_merge_go">Merge Karein</string>
     <string name="duplicate_merge_done">%1$s mein merge ho gaya.</string>
     <string name="duplicate_merge_failed">Merge nahi ho saka. Aap ka khata jaisa tha waisa hi hai.</string>
@@ -1752,7 +1752,7 @@
     <string name="bill_new_supplier_msg">%1$s abhi aap ke khate mein nahi. Inhein supplier bana kar ye bill save karein?</string>
     <string name="bill_new_supplier_yes">Supplier bana kar save karein</string>
     <string name="change_party_type">Customer ya supplier</string>
-    <string name="change_party_type_help">Ye sirf ye durust karta hai ke party kis qism ki hai. Khata, balance aur har bill jaise hain waise hi rahenge — koi raqam idhar udhaar nahi hoti. Haan, ye tay karta hai ke product promotion list mein kaun aayega, kyunki us mein sirf customers aate hain.</string>
+    <string name="change_party_type_help">Ye sirf ye durust karta hai ke party kis qism ki hai. Khata, balance aur har bill jaise hain waise hi rahenge — koi raqam idhar udhar nahi hoti. Haan, ye tay karta hai ke product promotion list mein kaun aayega, kyunki us mein sirf customers aate hain.</string>
     <string name="now_a_customer">Customer ke taur par mehfooz</string>
     <string name="now_a_supplier">Supplier ke taur par mehfooz</string>
 
@@ -2152,7 +2152,7 @@
     <string name="bp_change">Badlein</string>
     <string name="bp_seals_help">Sada safed kaghaz par photo lein — app khud kaat deti hai.</string>
     <string name="seal_choice_title">Kaghazaat par mohar</string>
-    <string name="seal_choice_help">Har invoice, statement aur report ke aakhir mein ek mohar lagti hai, kaghaz ki tareekh aur number ke saath.</string>
+    <string name="seal_choice_help">Har invoice aur statement ke aakhir mein ek muhar lagti hai, kaghaz ki tareekh aur number ke saath.</string>
     <string name="seal_choice_app">Dukaan ki mohar (aap ki dukaan ke naam ke saath)</string>
     <string name="seal_choice_own">Meri dukaan ki apni mohar</string>
     <string name="seal_choice_none">Koi mohar nahi</string>
@@ -2459,7 +2459,7 @@
     <string name="viewer_refresh_file">Malik ki nayi file kholein</string>
     <string name="viewer_leave">Sirf dekhne wala phone band karein</string>
     <string name="viewer_share_title">Aaj ki copy madadgar ko bhejein</string>
-    <string name="viewer_share_body">File WhatsApp par bhejein. Madadgar ke phone par yehi screen khol kar “Malik ki file kholein” dabayein. Wo balance dekh kar wusooli kar sakega, lekin kuch badal nahi sakega.</string>
+    <string name="viewer_share_body">File WhatsApp par bhejein. Madadgar ke phone par yehi screen khol kar “Malik ki file kholein” dabayein. Wo balance dekh kar wusooli kar sakega, lekin kuch badal nahi sakega. Ye file lock nahi hoti: jis ke paas ho wo balance parh sakta hai. Ise sirf apne madadgar ko bhejein.</string>
     <string name="viewer_send_file">Copy bhejein</string>
     <string name="viewer_setup_title">Is phone ko sirf dekhne wala banayein</string>
     <string name="viewer_setup_body">Madadgar ke phone ke liye. Ye malik ka khata dikhayega, lekin kuch jod, badal ya mita nahi sakega. Is phone ka apna khata (agar ho) mehfooz rahega aur band karne par wapas aa jayega.</string>
@@ -2475,7 +2475,7 @@
     <string name="viewer_loading">Malik ka khata load ho raha hai…</string>
     <string name="viewer_loaded">Malik ka khata load ho gaya. Ab ye phone sirf dekhne wala hai.</string>
     <string name="viewer_load_failed">Malik ka khata load nahi ho saka. File ya internet check karke dobara koshish karein.</string>
-    <string name="viewer_drive_locked">Malik ka Google Drive backup password se lock hai, is liye yahan nahi parha ja sakta. Malik se kahein ke More → %1$s se aaj ki copy bhejein.</string>
+    <string name="viewer_drive_locked">Drive ka ye purana backup password se lock hai, is liye yahan nahi parha ja sakta. Malik se kahein ke Mazeed → %1$s se aaj ki copy bhejein.</string>
     <string name="viewer_rejected">Ye file istemal nahi ho sakti. %1$s</string>
     <string name="viewer_no_backup">Is Google Drive par koi backup nahi mila. Malik se kahein pehle backup karein.</string>
     <string name="viewer_pick_business">Kaun si dukaan?</string>
@@ -2492,8 +2492,8 @@
     <string name="viewer_send_without_photos">Sirf hisaab (chhoti file)</string>
     <string name="viewer_loaded_no_photos">Malik ka khata load ho gaya, lekin tasveerein nahi khul sakin. Ab ye phone sirf dekhne wala hai.</string>
     <string name="drive_other_phone_title">Is dukaan ka backup doosre phone se hua hai</string>
-    <string name="drive_other_phone_body">Drive par maujood backup %1$s ko bana tha, aur is phone se nahi bana. Agar aage barhein to is phone ka khata us ki jagah le lega, aur jo entries sirf doosre phone par hui hain woh backup mein nahi rahengi.\n\nEk dukaan ka khata ek hi phone par likha jaye. Agar nayi entries doosre phone par hain to mansookh karein aur usi phone se backup lein.</string>
-    <string name="drive_other_phone_body_named">Drive par maujood backup doosre phone (%1$s) se %2$s ko bana tha. Agar aage barhein to is phone ka khata us ki jagah le lega, aur jo entries sirf doosre phone par hui hain woh backup mein nahi rahengi.\n\nEk dukaan ka khata ek hi phone par likha jaye. Agar nayi entries doosre phone par hain to mansookh karein aur usi phone se backup lein.</string>
+    <string name="drive_other_phone_body">Drive par maujood backup %1$s ko bana tha, aur is phone se nahi bana. Agar aage barhein to is phone ka khata us ki jagah le lega, aur jo entries sirf doosre phone par hui hain woh backup mein nahi rahengi.\n\nEk dukaan ka khata ek hi phone par likha jaye. Agar nayi entries doosre phone par hain to “Rehne dein” dabayein aur usi phone se backup lein.</string>
+    <string name="drive_other_phone_body_named">Drive par maujood backup doosre phone (%1$s) se %2$s ko bana tha. Agar aage barhein to is phone ka khata us ki jagah le lega, aur jo entries sirf doosre phone par hui hain woh backup mein nahi rahengi.\n\nEk dukaan ka khata ek hi phone par likha jaye. Agar nayi entries doosre phone par hain to “Rehne dein” dabayein aur usi phone se backup lein.</string>
     <string name="drive_other_phone_replace">Is phone ka khata rakhein</string>
     <string name="notif_backup_other_phone_title">Backup ruk gaya</string>
     <string name="notif_backup_other_phone_body">Is dukaan ka aakhri backup doosre phone se hua hai. Backup khol kar faisla karein ke kis phone ka khata rakhna hai.</string>
@@ -3519,7 +3519,7 @@
     <string name="report_copy">Report copy karein</string>
     <string name="report_copied">Copy ho gayi. Ise WhatsApp ya email mein innovation313.support@gmail.com ko bhej dein.</string>
     <string name="report_no_mail_pc">Is computer par koi email program nahi hai. “Report copy karein” dabayein aur WhatsApp ya kisi bhi email se innovation313.support@gmail.com ko bhej dein.</string>
-    <string name="report_pc_privacy">Aap ke gahakon ke naam, number aur baqaya kabhi nahi bheje jate. Report ke saath sirf app ka version aur Windows ka version jata hai — neeche poora dikhaya gaya hai, is computer se kuch jane se pehle.</string>
+    <string name="report_pc_privacy">Aap ke gahakon ke naam, number aur baqaya report mein kabhi nahi dale jate. Report ke saath app ka version, Windows aur Java ka version aur, agar maujood ho, aakhri crash record jata hai — neeche poora dikhaya gaya hai, is computer se kuch jane se pehle.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">Counter sale</string>
@@ -3556,7 +3556,7 @@
     <string name="pos_post_and_print">Mukammal aur print</string>
     <string name="pos_clear">Bill saaf karein</string>
     <string name="pos_posted">Sale %1$s mehfooz ho gayi</string>
-    <string name="pos_void">Sale mansookh</string>
+    <string name="pos_void">Sale mansookh karein</string>
     <string name="pos_void_reason">Mansookhi ki wajah</string>
     <string name="pos_void_confirm">%1$s mansookh karein? Is ki khata aur cashbook ki qatarein raddi mein jayengi.</string>
     <string name="pos_voided">Mansookh</string>
@@ -3624,7 +3624,7 @@
     <string name="pos_return_of">%1$s ki wapsi</string>
     <string name="cash_category_return">Wapsi</string>
     <string name="pos_recent_sales">Haliya sales</string>
-    <string name="pos_void_return">Wapsi mansookh</string>
+    <string name="pos_void_return">Wapsi mansookh karein</string>
 
     <!-- The day report (POS Phase 4, 21 Oct 2026) -->
     <string name="z_title">Din ki report (Z)</string>
@@ -3734,7 +3734,7 @@
     <string name="srep_cost">Bike maal ki lagat</string>
     <string name="srep_cost_known">aamdan ke %1$s ki lagat maloom</string>
     <string name="srep_gross">Majmui munafa</string>
-    <string name="srep_expenses">Akhrajat (cashbook)</string>
+    <string name="srep_expenses">Akhrajat (cashbook + staff ki tankhwah)</string>
     <string name="srep_net">Khalis munafa</string>
     <string name="srep_net_unknown">Khalis munafa tab dikhega jab har bike hue maal ki laagat maloom ho. Laagat Maal mein likhein.</string>
     <string name="srep_tax_rate">Sharah</string>
@@ -3855,7 +3855,7 @@
     <string name="shift_title">Shiftein</string>
     <string name="shift_open">Shift shuru karein</string>
     <string name="shift_close">Shift band karein</string>
-    <string name="shift_float_help">Pehli sale se pehle daraz ki naqdi ginein. Shift ka hisaab isi shakhs ki apni naqd sale aur naqd wapsiyon se milaya jata hai.</string>
+    <string name="shift_float_help">Pehli sale se pehle daraz ki naqdi ginein. Shift ka hisaab isi shakhs ki apni naqd sale aur naqd wapsiyon, aur jo naqdi us ne haath se dali ya nikali, us se milaya jata hai.</string>
     <string name="shift_opened_at">Shuru %1$s</string>
     <string name="shift_none">Koi shift khuli nahi</string>
     <string name="shift_already_open">Is shakhs ki ek shift pehle se khuli hai</string>
@@ -3997,7 +3997,7 @@
     <string name="entry_linked_title">Jahan bana tha wahin badlen</string>
     <string name="entry_linked_bill">Yeh indiraaj supplier bill ne likha hai. Bill badlen ya mitayen, khata khud saath badal jayega.</string>
     <string name="entry_linked_plan">Yeh indiraaj qist plan ki adaigi ne likha hai. Durust karne ke liye pehle qist plan delete karein (us ki adaigiyan khate mein rahengi), phir yeh indiraaj badlen.</string>
-    <string name="entry_linked_cheque">Yeh indiraaj clear hone wale cheque ne likha hai. Isay cheque wale safhe se badlen.</string>
+    <string name="entry_linked_cheque">Ye indiraaj clear hone wale cheque ne likha hai. Badalna ho to pehle Cheques mein wo cheque delete karein, phir ye indiraaj.</string>
     <string name="entry_linked_sale">Yeh indiraaj counter ki sale ne likha hai. Sale mansookh karein ya wapsi karein.</string>
     <string name="entry_linked_return">Yeh indiraaj wapsi ne likha hai. Is ke bajaye wapsi mansookh karein.</string>
     <string name="pos_return_void_day_closed">Is wapsi ka din band ho chuka hai, is liye yeh mansookh nahi ho sakti. Is ki jagah samaan nayi bikri mein likhein.</string>
@@ -4684,7 +4684,7 @@
     <string name="stmt_add_help">Yeh aapke customer ko jaane wale statement par chhapta hai. Jo maloom ho woh likhein, baqi chhor dein.</string>
     <string name="stmt_add_pay_section">Customer aapko kaise payment karein</string>
     <string name="stmt_add_open_profile">Poora profile</string>
-    <string name="stmt_add_nothing">Kam az kam ek tafseel likhein, ya Cancel dabayein.</string>
+    <string name="stmt_add_nothing">Kam az kam ek tafseel likhein, ya “Rehne dein” dabayein.</string>
     <string name="stmt_add_check_then_save">Upar nishan zad box check karein, ya jaisa likha hai waisa rakhne ke liye dobara Save dabayein.</string>
     <string name="security_pin_line">Counter aur tabdeeliyon ko aisi PIN se mehfooz karta hai jo sirf aap jaante hain</string>
     <string name="audit_khata_link_sent">Khata link bheja gaya</string>
@@ -5208,7 +5208,7 @@
     <string name="hudhud_listen_ask_type">Likh kar poochhein</string>
     <string name="hudhud_listen_ask_keep">Sirf isi phone par rakhein</string>
     <string name="audit_goods_linked">Saman products se joda gaya</string>
-    <string name="backup_prot_explain">App se bahar mehfooz, share ya bheji jane wali har backup file aap ke password se lock hoti hai. App ki apni rakhi hui copies aur Google Drive backup lock nahi hote.</string>
+    <string name="backup_prot_explain">App se bahar mehfooz, share ya bheji jane wali har backup file aap ke password se lock hoti hai. App ki apni rakhi hui copies, Google Drive backup aur madadgar wali copy lock nahi hote.</string>
     <string name="backup_prot_switch">Backup files mere password se lock karein</string>
     <string name="backup_prot_status_on">Aap ke password se mehfooz: aap ki mehfooz, share ya bheji hui har backup file lock hai.</string>
     <string name="backup_prot_status_needs">Tahaffuz on hai. Agli backup file banate waqt password lagane ko kaha jaye ga.</string>

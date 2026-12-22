@@ -126,15 +126,15 @@
         <item quantity="one">Opens in %d day</item>
         <item quantity="other">Opens in %d days</item>
     </plurals>
-    <string name="waris_state_open_now">Asked, and the wait is over: they can open the book now. Refuse to close it.</string>
-    <string name="waris_asked_open_body">%1$s asked to open your book and the wait is over: they can open it now. Refuse to close it again.</string>
+    <string name="waris_state_open_now">Asked, and the wait is over: they can open the book now. To close it again, tap Refuse.</string>
+    <string name="waris_asked_open_body">%1$s asked to open your book and the wait is over: they can open it now. To close it again, tap Refuse.</string>
     <string name="waris_relay_refuses">A relay no longer accepts this phone\'s key for your locked copy: someone else may hold it there. If this does not go away, turn Heir Access off and on again and add your heirs again.</string>
     <string name="waris_busy_today">A relay is taking nothing more today. Please try again tomorrow; the app will also try again by itself.</string>
     <string name="waris_refusal_partial">Your refusal has not reached every relay yet. The app keeps trying by itself; keep the internet on.</string>
     <string name="coach_title_products">Products &amp; Stock</string>
     <string name="coach_desc_products">Stock on hand, batch expiry and the stock register — built from the bills you already write.</string>
     <string name="followup_title">Follow-up</string>
-    <string name="followup_subtitle">Who to collect from — oldest first, amount alongside</string>
+    <string name="followup_subtitle">Who to collect from — promises due first, then late payers</string>
     <plurals name="followup_summary">
         <item quantity="one">%1$d customer owes you · %2$s in all</item>
         <item quantity="other">%1$d customers owe you · %2$s in all</item>
@@ -285,7 +285,7 @@
     <!-- Delete actions -->
     <string name="delete">Delete</string>
     <string name="delete_party_title">Delete party?</string>
-    <string name="delete_party_confirm">\"%1$s\" and its entries will move to the Recycle Bin. You can restore them within 30 days.</string>
+    <string name="delete_party_confirm">\"%1$s\" and its entries will move to the Recycle Bin. It stays there until you delete it forever.</string>
     <string name="delete_entry_title">Delete entry?</string>
     <string name="delete_entry_confirm">This entry will move to the Recycle Bin. You can restore it within 30 days.</string>
     <string name="select_entries_to_delete">Select entries to delete</string>
@@ -610,7 +610,7 @@
     <string name="backup_subtitle">Your books, in your hands</string>
     <string name="backup_now">Back up now</string>
     <string name="restore_from_file">Restore from a backup</string>
-    <string name="backup_explain">Everything — customers, ledger, cheques, cashbook, and the Recycle Bin — is written to a single file you can save to Drive, WhatsApp to yourself, or keep on a memory card.\n\nThe file is plain, readable text. Even years from now, even without this app, your records will still be recoverable. Data you cannot get back without our help is not really yours.\n\nPhotographs are the one exception. Customer photos and bill photos stay on this phone and are not inside the file — a backup restored on a new phone brings back every record, but not the pictures. Keep copies of any bill photo that matters.</string>
+    <string name="backup_explain">Everything — customers, ledger, cheques, cashbook, and the Recycle Bin — is written to a single file you can save to Drive, WhatsApp to yourself, or keep on a memory card.\n\nIf the file is not locked, it is plain text you can read even without this app. If it is locked with your password, it needs that password and Roshan Khata; without the password nobody can open it, not even us.\n\nPhotographs are the one exception. Customer photos and bill photos stay on this phone and are not inside the file — a backup restored on a new phone brings back every record, but not the pictures. Keep copies of any bill photo that matters.</string>
     <string name="backup_warning">Roshan Khata keeps everything on this phone alone. If the phone is lost, broken, or the app is uninstalled, the records go with it. Please take a backup regularly and keep it somewhere else.</string>
     <string name="backup_failed">The backup could not be created.</string>
     <string name="backup_pw_title">Backup password</string>
@@ -817,9 +817,9 @@
     <string name="bill_saved_credit">Bill saved and posted to your ledger</string>
     <string name="enter_supplier">Please choose a supplier</string>
     <string name="enter_product">Please enter a product name</string>
-    <string name="bill_deleted">Bill deleted. If it was a credit bill, its ledger entry went to the Recycle Bin with it — restore it from there within 30 days if this was a mistake.</string>
+    <string name="bill_deleted">Bill moved to the Recycle Bin. If this was a mistake, restore it from there within 30 days: its ledger entry and goods come back with it.</string>
     <string name="delete_bill">Delete bill</string>
-    <string name="delete_bill_confirm">The bill and its batch records will be removed. If it is a credit bill, its ledger entry (what you owe this supplier) also goes to the Recycle Bin, so the amount owed drops by this bill. You can restore the entry from the Recycle Bin within 30 days.</string>
+    <string name="delete_bill_confirm">The bill moves to the Recycle Bin and its goods leave your stock. If it is a credit bill, its ledger entry goes with it, so what you owe this supplier drops by this bill. You can restore the bill within 30 days; its entry and goods come back with it.</string>
     <string name="bill_actions">Bill</string>
 
     <!-- Invoices — a printable bill, deliberately outside the khata ledger -->
@@ -909,7 +909,7 @@
     <string name="invoice_discount_line">Discount (%1$s%%): −%2$s</string>
     <string name="invoice_tax_line">Tax (%1$s%%): %2$s</string>
     <string name="invoice_deleted">Invoice deleted.</string>
-    <string name="delete_invoice_confirm">Delete this invoice? It cannot be restored from within the app.</string>
+    <string name="delete_invoice_confirm">Delete %1$s? It goes to the Recycle Bin; you can restore it within 30 days.</string>
     <string name="view">View</string>
     <string name="invoice_share_pdf">Share as PDF</string>
     <string name="invoice_send_whatsapp">Send on WhatsApp</string>
@@ -1007,7 +1007,7 @@
     <string name="rate_app">Rate this app</string>
     <string name="rate_app_note">Your rating helps other shopkeepers find the app. Something wrong or missing? Tell us with Report a Problem — it reaches us directly.</string>
     <string name="report_problem_sub">Tell us what went wrong</string>
-    <string name="report_privacy">Your customers\u2019 names, numbers, and balances are NEVER sent. Only the app version and your phone model go with the report \u2014 that is what helps us find the fault.\n\nThe email opens in your own mail app, so you can see exactly what is being sent before it goes.</string>
+    <string name="report_privacy">Your customers\u2019 names, numbers and balances are never added to the report. The app version, your phone model and, if there are any, the last crash record and live sync notes go with it \u2014 that is what helps us find the fault.\n\nYou see all of it in your own mail app before it goes.</string>
 
     <string name="report_what_kind">What kind of problem?</string>
     <string name="report_kind_wrong_number">A balance or amount looked wrong</string>
@@ -1080,8 +1080,8 @@
     <string name="lapsed_last">Last bought %1$s, %2$s ago</string>
     <string name="lapsed_usual">Used to buy every %1$s · %2$s in all</string>
     <string name="lapsed_none">No regular customer has stopped coming.</string>
-    <string name="insights_up">\u25b2 %1$d%% more than last month (%2$s)</string>
-    <string name="insights_down">\u25bc %1$d%% less than last month (%2$s)</string>
+    <string name="insights_up">\u25b2 %1$d%% more than the same days last month (%2$s)</string>
+    <string name="insights_down">\u25bc %1$d%% less than the same days last month (%2$s)</string>
     <string name="insights_no_compare">First month of sales \u2014 nothing to compare yet.</string>
     <string name="insights_no_products">No products recorded this month. Add a product name when you make an entry to see this.</string>
     <string name="insights_no_sales">No sales recorded this month yet.</string>
@@ -1097,7 +1097,7 @@
     <string name="insights_profit_none">No profit figure yet. Name the product on each sale and write the purchase price on the supplier bill.</string>
     <string name="insights_profit_top">Top profit</string>
     <string name="insights_profit_top_none">No product with a known purchase price sold this month.</string>
-    <string name="insights_profit_note">Profit = quantity \u00d7 (sale rate \u2212 purchase rate). The price of the chosen batch where one was picked, otherwise the average of purchases up to the sale date. Lines whose units differ are left out.</string>
+    <string name="insights_profit_note">Profit = quantity \u00d7 (sale rate \u2212 purchase rate). Purchase rate = the cost price you wrote on the product, otherwise the average of purchases up to the sale date. Lines whose units differ are left out.</string>
     <string name="vq_ask">Ask by voice</string>
     <string name="vq_prompt">Ask about your shop</string>
     <string name="vq_heard">Heard: “%1$s”</string>
@@ -1409,8 +1409,8 @@
     <string name="cf_kind_promised">Promised payment</string>
     <string name="cf_kind_bill">Supplier bill</string>
     <string name="cf_kind_cheque_out">Cheque to pay</string>
-    <string name="cf_empty">No dates yet. They come from instalment plans, cheques and supplier bills with a due date.</string>
-    <string name="cf_note">Only what has a date is counted: instalment plans, pending cheques and supplier bills with a due date. A promise is not money in hand, so promises already broken are not counted on; late bills are due now.</string>
+    <string name="cf_empty">No dates yet. They come from instalment plans, days customers promised to pay, cheques and supplier bills with a due date.</string>
+    <string name="cf_note">Only what has a date is counted: instalment plans, days customers promised to pay, pending cheques and supplier bills with a due date. A promise is not money in hand, so promises already broken are not counted on; late bills are due now.</string>
     <string name="cf_undated">Supplier bills without a due date, not counted: %1$s</string>
     <string name="sr_open">Where is it cheaper? Purchase rates</string>
     <string name="sr_title">Purchase rates</string>
@@ -1550,7 +1550,7 @@
     <string name="close">Close</string>
     <string name="back">Back</string>
     <string name="entry_not_found">Entry not found</string>
-    <string name="delete_entry_message">This entry will be removed from the ledger.</string>
+    <string name="delete_entry_message">This entry will leave the ledger and go to the Recycle Bin for 30 days.</string>
     <string name="entry_deleted">Entry deleted</string>
     <string name="share_failed">Could not create the image to share</string>
     <string name="print_receipt">Print receipt</string>
@@ -1591,7 +1591,7 @@
     <string name="notif_channel_name">Reminders</string>
     <string name="notif_channel_desc">Cheques due, instalments due, expiring stock and backup nudges</string>
     <string name="notif_permission_why">Roshan Khata tells you when a cheque is due, an instalment comes up, stock is about to expire or a backup failed. Allow notifications to hear about them.</string>
-    <string name="notif_cheques_title">Cheques ready to bank</string>
+    <string name="notif_cheques_title">Cheques due</string>
     <plurals name="notif_cheques_body">
         <item quantity="one">%1$d cheque is due today or overdue.</item>
         <item quantity="other">%1$d cheques are due today or overdue.</item>
@@ -1651,7 +1651,7 @@
     <string name="faq_q_language">Can I change the language later?</string>
     <string name="faq_a_language">More → Language, any time. Your ledger is not affected.</string>
     <string name="faq_q_data">Where is my data kept? Can anyone else see it?</string>
-    <string name="faq_a_data">On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes.</string>
+    <string name="faq_a_data">On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes. If you turn on live sync through the internet, Heir Access or a customer\'s page, a locked copy that we cannot read goes through our internet server.</string>
     <string name="entry_date">Date: %1$s</string>
     <string name="pick_date">Choose date</string>
     <string name="pick_time">Choose time</string>
@@ -1711,8 +1711,8 @@
         <item quantity="other">Delete %1$d customers?</item>
     </plurals>
     <plurals name="delete_parties_confirm">
-        <item quantity="one">%1$d customer and all their entries will move to the Recycle Bin. You can restore them within 30 days.</item>
-        <item quantity="other">%1$d customers and all their entries will move to the Recycle Bin. You can restore them within 30 days.</item>
+        <item quantity="one">%1$d customer and all their entries will move to the Recycle Bin. It stays there until you delete it forever.</item>
+        <item quantity="other">%1$d customers and all their entries will move to the Recycle Bin. They stay there until you delete them forever.</item>
     </plurals>
     <plurals name="delete_parties_owing">
         <item quantity="one">%1$d of them still has a balance — %2$s to collect, %3$s to pay. Removing them takes that off your totals; it does not settle it.</item>
@@ -2143,7 +2143,7 @@
     <string name="pdf_insp_no_total">No grand total: products are counted in different units.</string>
     <string name="pdf_insp_sec_batch_expiry">Batch &amp; expiry</string>
     <string name="pdf_insp_batch_expiry_note">Expired first, then expiring within %1$d days, then the rest \u2014 each with the bill it came on.</string>
-    <string name="pdf_insp_status_ok">In date</string>
+    <string name="pdf_insp_status_ok">Not expired</string>
     <string name="pdf_insp_sec_checklist">Label details checklist</string>
     <string name="pdf_insp_col_missing">MISSING</string>
     <string name="pdf_insp_chip_missing">Missing</string>
@@ -2206,7 +2206,7 @@
     <string name="bp_change">Change</string>
     <string name="bp_seals_help">Photo on plain white paper — the app crops it for you.</string>
     <string name="seal_choice_title">Seal on your papers</string>
-    <string name="seal_choice_help">One seal goes at the end of every invoice, statement and report, with the paper\'s date and number.</string>
+    <string name="seal_choice_help">One seal goes at the end of every invoice and statement, with the paper\'s date and number.</string>
     <string name="seal_choice_app">Shop seal (with your shop\'s name)</string>
     <string name="seal_choice_own">My shop\'s own stamp</string>
     <string name="seal_choice_none">No seal</string>
@@ -2513,7 +2513,7 @@
     <string name="viewer_refresh_file">Open the newest file from the owner</string>
     <string name="viewer_leave">Stop being a read-only phone</string>
     <string name="viewer_share_title">Send today\'s copy to a helper</string>
-    <string name="viewer_share_body">Send the file on WhatsApp. On the helper\'s phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything.</string>
+    <string name="viewer_share_body">Send the file on WhatsApp. On the helper\'s phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. This file is not locked: whoever has it can read the balances. Send it only to your helper.</string>
     <string name="viewer_send_file">Send copy</string>
     <string name="viewer_setup_title">Make this phone read-only</string>
     <string name="viewer_setup_body">For a helper\'s phone. It shows the owner\'s book but cannot add, change or delete anything. This phone\'s own book, if it has one, is kept safe and comes back when you turn this off.</string>
@@ -2529,7 +2529,7 @@
     <string name="viewer_loading">Loading the owner\'s book…</string>
     <string name="viewer_loaded">Owner\'s book loaded. This phone is now read-only.</string>
     <string name="viewer_load_failed">Could not load the owner\'s book. Check the file or the internet and try again.</string>
-    <string name="viewer_drive_locked">The owner\'s Google Drive backup is locked with a password, so it cannot be read here. Ask the owner to send today\'s copy from More → %1$s.</string>
+    <string name="viewer_drive_locked">This older Drive backup is locked with a password, so it cannot be read here. Ask the owner to send today\'s copy from More → %1$s.</string>
     <string name="viewer_rejected">This file cannot be used. %1$s</string>
     <string name="viewer_no_backup">No backup found on this Google Drive. Ask the owner to back up first.</string>
     <string name="viewer_pick_business">Which shop?</string>
@@ -3732,7 +3732,7 @@
     <string name="report_copy">Copy the report</string>
     <string name="report_copied">Copied. Paste it into WhatsApp or an email to innovation313.support@gmail.com.</string>
     <string name="report_no_mail_pc">No email program is set up on this computer. Use “Copy the report” and paste it into WhatsApp or any email to innovation313.support@gmail.com.</string>
-    <string name="report_pc_privacy">Your customers’ names, numbers and balances are NEVER sent. Only the app version and your Windows version go with the report — shown below, in full, before anything leaves this computer.</string>
+    <string name="report_pc_privacy">Your customers’ names, numbers and balances are never added to the report. The app version, your Windows and Java versions and, if there is one, the last crash record go with it — shown below, in full, before anything leaves this computer.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">Counter sale</string>
@@ -3947,7 +3947,7 @@
     <string name="srep_cost">Cost of goods sold</string>
     <string name="srep_cost_known">cost known for %1$s of revenue</string>
     <string name="srep_gross">Gross profit</string>
-    <string name="srep_expenses">Expenses (cashbook)</string>
+    <string name="srep_expenses">Expenses (cashbook + staff pay)</string>
     <string name="srep_net">Net profit</string>
     <string name="srep_net_unknown">Net profit shows once the cost price of every item sold is known. Add it in Products.</string>
     <string name="srep_tax_rate">Rate</string>
@@ -4068,7 +4068,7 @@
     <string name="shift_title">Shifts</string>
     <string name="shift_open">Open shift</string>
     <string name="shift_close">Close shift</string>
-    <string name="shift_float_help">Count the cash in the drawer before the first sale. The shift is checked against this person\'s own cash sales and cash refunds.</string>
+    <string name="shift_float_help">Count the cash in the drawer before the first sale. The shift is checked against this person\'s own cash sales and cash refunds, and cash they moved by hand.</string>
     <string name="shift_opened_at">Opened %1$s</string>
     <string name="shift_none">No shift open</string>
     <string name="shift_already_open">A shift is already open for this person</string>
@@ -4210,7 +4210,7 @@
     <string name="entry_linked_title">Change it where it was made</string>
     <string name="entry_linked_bill">A supplier bill wrote this entry. Change or delete the bill, and the khata follows.</string>
     <string name="entry_linked_plan">A payment plan\'s instalment wrote this entry. To correct it, delete the plan in Payment plans (its payments stay in the khata), then change this entry.</string>
-    <string name="entry_linked_cheque">A cleared cheque wrote this entry. Change it from Cheques.</string>
+    <string name="entry_linked_cheque">A cleared cheque wrote this entry. To change it, first delete the cheque in Cheques, then delete this entry.</string>
     <string name="entry_linked_sale">A counter sale wrote this entry. Void the sale, or make a return.</string>
     <string name="entry_linked_return">A return wrote this entry. Void the return instead.</string>
     <string name="pos_return_void_day_closed">This return’s day has been closed, so it cannot be voided. Ring the goods up as a new sale instead.</string>
@@ -5423,7 +5423,7 @@
     <string name="hudhud_listen_ask_type">Type instead</string>
     <string name="hudhud_listen_ask_keep">Keep it on this phone only</string>
     <string name="audit_goods_linked">Goods tied to products</string>
-    <string name="backup_prot_explain">Every backup file you save, share or send out of the app is locked with your password. Copies the app keeps for itself and the Google Drive backup are not locked.</string>
+    <string name="backup_prot_explain">Every backup file you save, share or send out of the app is locked with your password. Copies the app keeps for itself, the Google Drive backup and the helper\'s copy are not locked.</string>
     <string name="backup_prot_switch">Lock backup files with my password</string>
     <string name="backup_prot_status_on">Protected with your password: every backup file you save, share or send out is locked.</string>
     <string name="backup_prot_status_needs">Protection is on. The next backup file will ask you to set a password.</string>
