@@ -88,4 +88,20 @@ class DialogCloseGuardTest {
         // A value typed and put back as it was is no typing.
         assertFalse(typedSince(opened, opened.toList()))
     }
+
+    @Test
+    fun `a drawn signature, changed reminder words and typed advice are asked about too`() {
+        // RK-244: these three dialogs named no typing, so Esc threw it away at once.
+        assertTrue(DeskSource.text("EntryEditor.kt").contains("dirty = { strokes.isNotEmpty() || current.isNotEmpty() }"))
+        assertTrue(DeskSource.text("ReminderDialog.kt").contains("dirty = { text != fill(step) }"))
+        assertTrue(DeskSource.text("EntryReceipt.kt").contains("dirty = typed"))
+    }
+
+    @Test
+    fun `finishing the Radar's reasons does not turn it off`() {
+        // RK-238: the green button of the reasons was "Turn off".
+        val d = DeskSource.part("Radar.kt", "fun RadarDialog(", "/** More \u2192 Payment Radar")
+        assertTrue(d.contains("FluentButton(word(W.ok), onClose, kind = ButtonKind.ACCENT)"))
+        assertTrue(d.substringAfter("footerStart").substringBefore("footer =").contains("RadarDesk.set(false)"))
+    }
 }
