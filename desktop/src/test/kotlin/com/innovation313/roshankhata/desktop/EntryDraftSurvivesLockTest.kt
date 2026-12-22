@@ -11,8 +11,8 @@ class EntryDraftSurvivesLockTest {
 
     private fun form(by: String?) = OpenEntryForm(
         partyId = 3L, isGiven = true, entryId = null, by = by, amountText = "4500",
-        lines = listOf(LineDraft(itemName = "Urea", quantity = 2.0, unit = "bag"), LineDraft(itemName = "DAP", quantity = 1.0, unit = "bag")),
-        pulled = LineDraft(itemName = "Zinc", quantity = 3.0, unit = "kg"), pulledFrom = 1, name = "Zinc", qty = "3"
+        lines = listOf(LineDraft(itemName = "Urea", quantity = 2.0, unit = "bag", rate = null), LineDraft(itemName = "DAP", quantity = 1.0, unit = "bag", rate = null)),
+        pulled = LineDraft(itemName = "Zinc", quantity = 3.0, unit = "kg", rate = null), pulledFrom = 1, name = "Zinc", qty = "3"
     )
 
     @Test
