@@ -3163,7 +3163,7 @@ name, phone, balance as one opening entry each, in one transaction); the phone
 has no such screen yet. Merging duplicate parties is built on both platforms.
 
 Smaller and deferred: a WhatsApp number on the Help screen (a cashbook line's day and time and a pending
-cheque's day are corrected since 17 Nov 2026; Windows' cashbook line edit is still to come).
+cheque's day are corrected since 17 Nov 2026, on Windows too: CashEditDialog.kt).
 
 **Marhala 3, data and backup safety (M3-M9, M85, M86, M89-M92, L10-L14; CI only, nothing deployed):**
 - Kill switch (M3): a process Firebase starts cold reads `live.json` once (`LiveControl.haltedAfterFirstRead`, 5 s + 5 s
@@ -4541,8 +4541,8 @@ merge ran the harness (765 shared tests) and all 19 Strings steps; CI green on A
 - **Corrections through gated, audited writes:** `KhataDao.editCashEntryAudited` (amount, category, note, day and time, way,
   reference; never direction or picture; a ticket's or return's line refused — `CashEdit`; EDIT_BOOK with `allowedBy`;
   CASH_EDITED) behind the phone's cashbook row → Edit; `KhataDao.editPendingCheque` (only while pending, decided in the DAO;
-  CHEQUE_EDITED, "Cheque corrected") behind both platforms' cheque edit. **Windows has no cashbook line edit yet** (its money
-  form has no day box). EditCashChequeTest.
+  CHEQUE_EDITED, "Cheque corrected") behind both platforms' cheque edit. Windows edits a cashbook line
+  too since then (CashEditDialog.kt, its day box included). EditCashChequeTest, CashEditDeskTest.
 - Strings (nine languages): import_csv_too_big, audit_cheque_edited, cheque_edit_not_pending (Sindhi, Bengali, Farsi and Arabic
   for a native read). L020 (Hudhud's buyers window) was already built (5431270).
 

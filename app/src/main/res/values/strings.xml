@@ -1007,7 +1007,7 @@
     <string name="rate_app">Rate this app</string>
     <string name="rate_app_note">Your rating helps other shopkeepers find the app. Something wrong or missing? Tell us with Report a Problem — it reaches us directly.</string>
     <string name="report_problem_sub">Tell us what went wrong</string>
-    <string name="report_privacy">Your customers\u2019 names, numbers and balances are never added to the report. The app version, your phone model and, if there are any, the last crash record and live sync notes go with it \u2014 that is what helps us find the fault.\n\nYou see all of it in your own mail app before it goes.</string>
+    <string name="report_privacy">Your customers\u2019 names, numbers and balances are never added to the report. The app version, your phone model, the app\u2019s language, your kind of shop, the book\u2019s format number, the free space, the time of the last backup, whether live sync is on and, if there are any, the last crash record and live sync notes go with it \u2014 that is what helps us find the fault.\n\nYou see all of it in your own mail app before it goes.</string>
 
     <string name="report_what_kind">What kind of problem?</string>
     <string name="report_kind_wrong_number">A balance or amount looked wrong</string>

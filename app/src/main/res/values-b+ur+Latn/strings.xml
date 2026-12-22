@@ -972,7 +972,7 @@
     <string name="rate_app">App ko rating dein</string>
     <string name="rate_app_note">Aap ki rating se doosre dukandaron tak ye app pahunchti hai. Koi kharabi ya kami ho to “Masla batayein” istemal karein — wo seedha hum tak pahunchta hai.</string>
     <string name="report_problem_sub">Batayein kya kharab hua</string>
-    <string name="report_privacy">Aap ke gahakon ke naam, number aur balance report mein kabhi nahi dale jate. Report ke saath app version, phone model aur, agar maujood hon, aakhri crash record aur live sync ke notes jate hain \u2014 yehi kharabi dhoondhne mein madad dete hain.\n\nBhejne se pehle ye sab aap apni mail app mein dekh lete hain.</string>
+    <string name="report_privacy">Aap ke gahakon ke naam, number aur balance report mein kabhi nahi dale jate. Report ke saath app version, phone model, app ki zaban, dukaan ki qism, khate ka format number, khali jagah, aakhri backup ka waqt, live sync on hai ya nahi aur, agar maujood hon, aakhri crash record aur live sync ke notes jate hain \u2014 yehi kharabi dhoondhne mein madad dete hain.\n\nBhejne se pehle ye sab aap apni mail app mein dekh lete hain.</string>
 
     <string name="report_what_kind">Kis qism ka masla?</string>
     <string name="report_kind_wrong_number">Koi balance ya raqam ghalat lagi</string>

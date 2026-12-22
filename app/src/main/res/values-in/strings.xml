@@ -984,7 +984,7 @@
     <string name="rate_app">Beri nilai aplikasi ini</string>
     <string name="rate_app_note">Penilaian Anda membantu pemilik toko lain menemukan aplikasi ini. Ada yang salah atau kurang? Gunakan Laporkan Masalah — laporan itu sampai langsung kepada kami.</string>
     <string name="report_problem_sub">Beri tahu kami apa yang salah</string>
-    <string name="report_privacy">Nama, nomor, dan saldo pelanggan Anda tidak pernah dimasukkan ke laporan. Versi aplikasi, model ponsel, dan, jika ada, catatan kerusakan terakhir serta catatan sinkron langsung ikut disertakan \u2014 itulah yang membantu kami menemukan kesalahannya.\n\nAnda melihat semuanya di aplikasi email Anda sendiri sebelum terkirim.</string>
+    <string name="report_privacy">Nama, nomor, dan saldo pelanggan Anda tidak pernah dimasukkan ke laporan. Versi aplikasi, model ponsel, bahasa aplikasi, jenis toko, nomor format buku, ruang kosong, waktu cadangan terakhir, apakah sinkron langsung aktif, dan, jika ada, catatan kerusakan terakhir serta catatan sinkron langsung ikut disertakan \u2014 itulah yang membantu kami menemukan kesalahannya.\n\nAnda melihat semuanya di aplikasi email Anda sendiri sebelum terkirim.</string>
 
     <string name="report_what_kind">Masalah seperti apa?</string>
     <string name="report_kind_wrong_number">Saldo atau jumlah terlihat salah</string>
