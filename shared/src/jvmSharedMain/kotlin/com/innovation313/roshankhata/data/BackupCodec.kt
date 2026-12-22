@@ -353,7 +353,13 @@ object BackupCodec {
             val cash: Int,
             val plans: Int = 0,
             val bills: Int = 0,
-            val invoices: Int = 0
+            val invoices: Int = 0,
+            /**
+             * Product and batch numbers, and points rows of a customer no longer in the book, that led nowhere in the
+             * file and were cleared (B-01, 22 Dec 2026). 0 for a sound file; no entry and no amount is ever changed by
+             * it. A screen may say it once (restore_pointer_cleared).
+             */
+            val clearedLinks: Int = 0
         ) : ImportResult()
 
         /**
@@ -628,7 +634,7 @@ object BackupCodec {
                     is Page.EntryItems -> for (i in page.rows) keys.entryItem(i.entryId, i.productId, i.billItemId)
                     is Page.Cash -> for (c in page.rows) marks.cash(c)
                     is Page.Sales -> for (s in page.rows) { keys.sale(s.id); marks.sale(s) }
-                    is Page.SaleItems -> for (l in page.rows) keys.saleLine(l.saleId)
+                    is Page.SaleItems -> for (l in page.rows) keys.saleLine(l.saleId, l.productId, l.billItemId)
                     is Page.SalePayments -> for (p in page.rows) keys.saleLine(p.saleId)
                     is Page.Audit -> Unit
                     is Page.Seals -> repeat(page.size) { marks.seal() }
@@ -698,22 +704,40 @@ object BackupCodec {
         if (!sha.contentEquals(paged.sha256)) throw java.io.IOException("the backup changed after it was read")
     }
 
+    // One row as the restore writes it: a link that leads nowhere in the file is cleared, the row and its money stay
+    // (the pairing since 3 Nov 2026, C1; the product and the batch since 22 Dec 2026, B-01). Both ways in use these.
+    private fun kept(e: LedgerEntry, k: BigKeys): LedgerEntry {
+        val pair = k.pairKept(e.pairedEntryId); val product = k.productKept(e.productId); val batch = k.billLineKept(e.billItemId)
+        return if (pair == e.pairedEntryId && product == e.productId && batch == e.billItemId) e
+        else e.copy(pairedEntryId = pair, productId = product, billItemId = batch)
+    }
+
+    private fun kept(i: EntryItem, k: BigKeys): EntryItem {
+        val product = k.productKept(i.productId); val batch = k.billLineKept(i.billItemId)
+        return if (product == i.productId && batch == i.billItemId) i else i.copy(productId = product, billItemId = batch)
+    }
+
+    private fun kept(l: SaleItem, k: BigKeys): SaleItem {
+        val product = k.productKept(l.productId); val batch = k.billLineKept(l.billItemId)
+        return if (product == l.productId && batch == l.billItemId) l else l.copy(productId = product, billItemId = batch)
+    }
+
     /** A paged copy's big tables, read again from its file ([pagesOf]) with the rules [parseRoot] applies to lists. */
     private class PagedRows(private val p: Paged) : BigRows {
         override suspend fun entries(take: suspend (List<LedgerEntry>) -> Unit) =
             BackupCodec.pagesOf(p, "entries", { BackupCodec.jsonToEntry(it) }) { page ->
-                // A pairing whose other half is not in the file is cleared, as parseRoot clears it ([BigKeys.pairKept]).
-                take(page.map { e -> val other = e.pairedEntryId; if (other != null && p.keys.pairKept(other) == null) e.copy(pairedEntryId = null) else e })
+                // A link that leads nowhere in the file is cleared, as parseRoot clears it ([kept]).
+                take(page.map { kept(it, p.keys) })
             }
 
         override suspend fun entryItems(take: suspend (List<EntryItem>) -> Unit) =
-            if (p.hadEntryItems) BackupCodec.pagesOf(p, "entryItems", { BackupCodec.jsonToEntryItem(it) }, take)
+            if (p.hadEntryItems) BackupCodec.pagesOf(p, "entryItems", { kept(BackupCodec.jsonToEntryItem(it), p.keys) }, take)
             // A file before goods lines: its lines are made from its entries, as parseRoot makes them.
-            else BackupCodec.pagesOf(p, "entries", { BackupCodec.jsonToEntry(it) }) { page -> page.mapNotNull { EntryItem.fromLegacy(it) }.takeIf { it.isNotEmpty() }?.let { take(it) } }
+            else BackupCodec.pagesOf(p, "entries", { BackupCodec.jsonToEntry(it) }) { page -> page.mapNotNull { EntryItem.fromLegacy(kept(it, p.keys)) }.takeIf { it.isNotEmpty() }?.let { take(it) } }
 
         override suspend fun cash(take: suspend (List<CashEntry>) -> Unit) = BackupCodec.pagesOf(p, "cashbook", { BackupCodec.jsonToCash(it) }, take)
         override suspend fun sales(take: suspend (List<Sale>) -> Unit) = BackupCodec.pagesOf(p, "sales", { BackupCodec.jsonToSale(it) }, take)
-        override suspend fun saleItems(take: suspend (List<SaleItem>) -> Unit) = BackupCodec.pagesOf(p, "saleItems", { BackupCodec.jsonToSaleItem(it) }, take)
+        override suspend fun saleItems(take: suspend (List<SaleItem>) -> Unit) = BackupCodec.pagesOf(p, "saleItems", { kept(BackupCodec.jsonToSaleItem(it), p.keys) }, take)
         override suspend fun salePayments(take: suspend (List<SalePayment>) -> Unit) = BackupCodec.pagesOf(p, "salePayments", { BackupCodec.jsonToSalePayment(it) }, take)
         override suspend fun audit(take: suspend (List<AuditLog>) -> Unit) = BackupCodec.pagesOf(p, "auditLog", { BackupCodec.jsonToAudit(it) }, take)
         override suspend fun seals(take: suspend (List<BookSeal>) -> Unit) = BackupCodec.pagesOf(p, "bookSeals", { BackupCodec.jsonToSeal(it) }, take)
@@ -982,10 +1006,9 @@ object BackupCodec {
             val partyIds = parties.map { it.id }.toSet()
             val planIds = plans.map { it.id }.toSet()
             val billIds = bills.map { it.id }.toSet()
-            // A productId pointing outside the file is checked the same way as
-            // a partyId. Null is fine — most entries have no product — but a
-            // number that leads nowhere is a hole, and holes are refused here
-            // rather than discovered months later by a stock count.
+            // A product or batch number that leads nowhere is a note the row stands without: cleared below, counted in
+            // clearedLinks, never a reason to refuse the owner's whole book (B-01, 22 Dec 2026). The one row that IS
+            // its product, a stock adjustment, still needs it.
             val productIds = products.map { it.id }.toSet()
             val billItemIds = billItems.map { it.id }.toSet()
             // An invoice line whose invoice is missing would be orphaned on
@@ -994,9 +1017,7 @@ object BackupCodec {
             // item with no bill. Invoices themselves have no parent (customerName
             // is a copied string, never a party link), so they need no check.
             val invoiceIds = invoices.map { it.id }.toSet()
-            // A goods line must belong to an entry in this same file, and may
-            // only point at products and batches the file also carries. A
-            // cash-sale pairing must lead to an entry that exists.
+            // A goods line must belong to an entry in this same file.
             // The big tables' pointers as numbers (17 Nov 2026, L001): the same keys a big file read a page at a time
             // keeps ([BigKeys]), so a file is judged alike by either path.
             val keys = bigKeys ?: BigKeys().apply {
@@ -1004,30 +1025,41 @@ object BackupCodec {
                 for (i in entryItems) entryItem(i.entryId, i.productId, i.billItemId)
                 // A sale line or payment cascades off its sale, as an invoice line does.
                 for (s in sales) sale(s.id)
-                for (l in saleItems) saleLine(l.saleId)
+                for (l in saleItems) saleLine(l.saleId, l.productId, l.billItemId)
                 for (p in salePayments) saleLine(p.saleId)
             }
             // A cash-sale pairing whose other half the bin purged for good (3 Nov 2026 audit, C1). The link is
             // a note between two rows, not a foreign key: the survivor stands on its own. Counted as a hole, it
             // made every copy of such a book refuse to restore — Drive, the daily copies, a phone's pairing — so
             // it is cleared here instead, which also rescues the copies already made ([BigKeys.pairKept]).
-            for (i in entries.indices) {
-                val other = entries[i].pairedEntryId
-                if (other != null && keys.pairKept(other) == null) entries[i] = entries[i].copy(pairedEntryId = null)
-            }
+            // B-01 (22 Dec 2026): the same for the product and the batch a row names. A supplier bill deleted for good left
+            // its batch numbers on the sales made from it, and every copy of the book was refused.
+            keys.carries(productIds, billItemIds)
+            for (i in entries.indices) entries[i] = kept(entries[i], keys)
+            val keptItems = entryItems.map { kept(it, keys) }
+            val keptSaleItems = saleItems.map { kept(it, keys) }
+            val keptReturnItems = returnItems.map { it.copy(productId = keys.productKept(it.productId), billItemId = keys.billLineKept(it.billItemId)) }
+            val keptBillItems = billItems.map { it.copy(productId = keys.productKept(it.productId)) }
+            val keptOrderItems = orderItems.map { it.copy(productId = keys.productKept(it.productId)) }
+            val keptAdjustments = adjustments.map { it.copy(billItemId = keys.billLineKept(it.billItemId)) }
+            // Points of a customer deleted for good (B-07): nobody's points, and they held the whole file back.
+            val keptLoyalty = loyalty.filter { it.partyId in partyIds }
+            val clearedLinks = keys.lostLinks() + (loyalty.size - keptLoyalty.size) +
+                returnItems.indices.count { returnItems[it].productId != keptReturnItems[it].productId } +
+                returnItems.indices.count { returnItems[it].billItemId != keptReturnItems[it].billItemId } +
+                billItems.indices.count { billItems[it].productId != keptBillItems[it].productId } +
+                orderItems.indices.count { orderItems[it].productId != keptOrderItems[it].productId } +
+                adjustments.indices.count { adjustments[it].billItemId != keptAdjustments[it].billItemId }
             val returnIds = returns.map { it.id }.toSet()
             val orderIds = orders.map { it.id }.toSet()
             val orphans =
-                loyalty.count { it.partyId !in partyIds } +
                 orderItems.count { it.orderId !in orderIds } +
                 orders.count { it.partyId !in partyIds } +
                 adjustments.count { it.productId !in productIds } +
-                adjustments.count { it.billItemId != null && it.billItemId !in billItemIds } +
                 returnItems.count { it.returnId !in returnIds } +
-                // The big tables: entries' party, product and bill line; goods lines' entry, product and bill line; a
-                // ticket's lines and payments ([BigKeys.orphans] — one rule with a file read a page at a time).
-                keys.orphans(partyIds, productIds, billItemIds) +
-                billItems.count { it.productId != null && it.productId !in productIds } +
+                // The big tables: entries' party, goods lines' entry, a ticket's lines' and payments' ticket
+                // ([BigKeys.orphans] — one rule with a file read a page at a time).
+                keys.orphans(partyIds) +
                 cheques.count { it.partyId !in partyIds } +
                 plans.count { it.partyId !in partyIds } +
                 installments.count { it.planId !in planIds } +
@@ -1046,29 +1078,30 @@ object BackupCodec {
                 cash = cash.size,
                 plans = plans.size,
                 bills = bills.size,
-                invoices = invoices.size
+                invoices = invoices.size,
+                clearedLinks = clearedLinks
             ) to ParsedBackup(
                 parties, entries, cheques, cash, plans, installments,
-                bills, billItems, products, invoices, invoiceItems, businessProfile,
+                bills, keptBillItems, products, invoices, invoiceItems, businessProfile,
                 dismissedDuplicates,
                 businessName = root.optString("businessName").takeIf { it.isNotBlank() },
-                entryItems = entryItems,
+                entryItems = keptItems,
                 dayCloses = dayCloses,
                 schemes = schemes,
                 staff = staff,
                 attendance = attendance,
                 staffPayments = staffPayments,
                 sales = sales,
-                saleItems = saleItems,
+                saleItems = keptSaleItems,
                 salePayments = salePayments,
                 audit = audit,
                 returns = returns,
-                returnItems = returnItems,
-                adjustments = adjustments,
+                returnItems = keptReturnItems,
+                adjustments = keptAdjustments,
                 orders = orders,
-                orderItems = orderItems,
+                orderItems = keptOrderItems,
                 settings = settings,
-                loyalty = loyalty,
+                loyalty = keptLoyalty,
                 shifts = shifts,
                 bookSeals = bookSeals,
                 version = version,
