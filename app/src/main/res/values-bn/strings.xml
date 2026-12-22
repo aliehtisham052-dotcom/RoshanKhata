@@ -34,10 +34,10 @@
     <string name="coach_desc_invoice">গ্রাহকদের জন্য পেশাদার ইনভয়েস বানান — তৈরি ডিজাইন বেছে নিন, আপনার নাম, সিল ও QR সহ।</string>
     <!-- Waris ki Chaabi: heir access (4 Nov 2026) -->
     <string name="waris_title">ওয়ারিশের চাবি</string>
-    <string name="waris_intro">যদি কখনো আপনি এত অসুস্থ হন যে দোকান চালাতে না পারেন, বা আপনার পরে, তাহলে আপনার পরিবারের কাছ থেকে যেন হারিয়ে না যায় কার কাছে কত পাওনা। কোনো ছেলে, মেয়ে বা স্ত্রীকে আপনার ওয়ারিশ করুন। তারা শুধু অনুরোধ করতে পারেন: আপনাকে সঙ্গে সঙ্গে জানানো হয় এবং আপনি না করতে পারেন। আপনার বেছে নেওয়া সময়ের মধ্যে না না করলে তবেই তারা আপনার খাতার শুধু-পড়ার একটি কপি পান।</string>
+    <string name="waris_intro">যদি কখনো আপনি এত অসুস্থ হন যে দোকান চালাতে না পারেন, বা আপনার পরে, তাহলে আপনার পরিবারের কাছ থেকে যেন হারিয়ে না যায় কার কাছে কত পাওনা। কোনো ছেলে, মেয়ে বা স্ত্রীকে আপনার ওয়ারিশ করুন। তারা শুধু অনুরোধ করতে পারেন: আপনাকে সঙ্গে সঙ্গে জানানো হয় এবং আপনি নিষেধ করতে পারেন। আপনার বেছে নেওয়া সময়ের মধ্যে নিষেধ না করলে তবেই তারা আপনার খাতার শুধু-পড়ার একটি কপি পান।</string>
     <string name="waris_step1">কাউকে ওয়ারিশ করুন এবং তাকে তার কার্ড দিন।</string>
-    <string name="waris_step2">তিনি শুধু অনুরোধ করতে পারেন। আপনাকে সঙ্গে সঙ্গে জানানো হয় এবং আপনি না করতে পারেন।</string>
-    <string name="waris_step3">অপেক্ষার সময়ের মধ্যে আপনি না না করলে তবেই তিনি শুধু-পড়ার কপি পান।</string>
+    <string name="waris_step2">তিনি শুধু অনুরোধ করতে পারেন। আপনাকে সঙ্গে সঙ্গে জানানো হয় এবং আপনি নিষেধ করতে পারেন।</string>
+    <string name="waris_step3">অপেক্ষার সময়ের মধ্যে আপনি নিষেধ না করলে তবেই তিনি শুধু-পড়ার কপি পান।</string>
     <string name="waris_caution">কার্ড যার হাতে থাকবে সে অনুরোধ করতে পারবে। কার্ড শুধু বিশ্বস্ত কাউকে দিন।</string>
     <string name="waris_heir_to_note">কেউ আপনাকে ওয়ারিশ করে থাকলে তার দেওয়া কার্ড স্ক্যান করুন।</string>
     <string name="waris_my_heirs">আমার ওয়ারিশ</string>
@@ -47,7 +47,7 @@
     <string name="waris_add_heir">ওয়ারিশ যোগ করুন</string>
     <string name="waris_heir_name">ওয়ারিশের নাম (ছেলে, মেয়ে, স্ত্রী…)</string>
     <string name="waris_wait_title">তারা কত দিন অপেক্ষা করবেন?</string>
-    <string name="waris_wait_help">অনুরোধের পরে এই সময়ের মধ্যে আপনি না না করলে তারা কপি পাবেন।</string>
+    <string name="waris_wait_help">অনুরোধের পরে এই সময়ের মধ্যে আপনি নিষেধ না করলে তারা কপি পাবেন।</string>
     <string name="waris_recommended">প্রস্তাবিত</string>
     <string name="waris_show_code_title">এটি %1$s-কে দেখান</string>
     <string name="waris_show_code_steps">%1$s-এর ফোনে %2$s খুলুন → %3$s → মালিকের কোড স্ক্যান করুন। তারপর নিচের বোতাম চাপুন এবং তাদের ফোনে দেখানো কোড স্ক্যান করুন।</string>
@@ -65,18 +65,18 @@
     <string name="waris_turn_off_body">তালাবন্ধ কপি আর প্রত্যেক ওয়ারিশের চাবি রিলে থেকে সরিয়ে ফেলা হবে। আপনার ওয়ারিশরা আর অনুরোধ করতে পারবেন না।</string>
     <string name="waris_state_waiting_scan">তাদের কোড স্ক্যানের অপেক্ষায়</string>
     <string name="waris_state_linked">যুক্ত হয়েছে</string>
-    <string name="waris_state_asked">অনুরোধ করেছেন। আপনি না না করলে %1$s তারিখে খুলবে।</string>
+    <string name="waris_state_asked">অনুরোধ করেছেন। আপনি নিষেধ না করলে %1$s তারিখে খুলবে।</string>
     <string name="waris_state_allowed">অনুমতি দেওয়া হয়েছে। তারা খাতা খুলতে পারেন।</string>
     <string name="waris_seen_today">আজ দেখা গেছে</string>
     <string name="waris_seen_never">এখনো দেখা যায়নি</string>
     <string name="waris_wait_line">অপেক্ষা: %1$s</string>
-    <string name="waris_refuse">না করুন</string>
+    <string name="waris_refuse">নিষেধ করুন</string>
     <string name="waris_allow_now">এখনই অনুমতি দিন</string>
     <string name="waris_allow_body">%1$s সঙ্গে সঙ্গে আপনার খাতার শুধু-পড়ার কপি খুলতে পারবেন। অনুমতি দেবেন?</string>
-    <string name="waris_refused">না করা হয়েছে। খাতা বন্ধই থাকবে।</string>
+    <string name="waris_refused">নিষেধ করা হয়েছে। খাতা বন্ধই থাকবে।</string>
     <string name="waris_allowed">অনুমতি দেওয়া হয়েছে।</string>
     <string name="waris_asked_title">আপনার ওয়ারিশ অনুরোধ করেছেন</string>
-    <string name="waris_asked_body">%1$s আপনার খাতা খোলার অনুরোধ করেছেন। আপনি না না করলে এটি %2$s তারিখে খুলবে।</string>
+    <string name="waris_asked_body">%1$s আপনার খাতা খোলার অনুরোধ করেছেন। আপনি নিষেধ না করলে এটি %2$s তারিখে খুলবে।</string>
     <string name="waris_channel_help">যখন কোনো ওয়ারিশ আপনার খাতা খোলার অনুরোধ করেন, বা যে খাতার আপনি ওয়ারিশ তা খুলে যায়</string>
     <string name="waris_heir_to">যেসব খাতার আমি ওয়ারিশ</string>
     <string name="waris_links_empty">এই ফোনে আপনি এখনো কোনো খাতার ওয়ারিশ নন।</string>
@@ -90,7 +90,7 @@
     <string name="waris_link_asked">আপনি %1$s তারিখে অনুরোধ করেছেন।</string>
     <string name="waris_link_open">খাতাটি আপনার জন্য খোলা</string>
     <string name="waris_link_open_note">%1$s-এর খাতা এখন আপনার জন্য খোলা।</string>
-    <string name="waris_link_refused">মালিক না করেছেন। %1$s-এর পরে আবার অনুরোধ করতে পারবেন।</string>
+    <string name="waris_link_refused">মালিক নিষেধ করেছেন। %1$s-এর পরে আবার অনুরোধ করতে পারবেন।</string>
     <string name="waris_ask">খাতা খোলার অনুরোধ</string>
     <string name="waris_ask_body">%1$s-কে সঙ্গে সঙ্গে জানানো হবে। সত্যিকারের প্রয়োজনেই শুধু এটি ব্যবহার করুন।</string>
     <string name="waris_asked_sent">আপনার অনুরোধ পাঠানো হয়েছে।</string>
@@ -126,15 +126,15 @@
         <item quantity="one">%d দিনে খুলবে</item>
         <item quantity="other">%d দিনে খুলবে</item>
     </plurals>
-    <string name="waris_state_open_now">অনুরোধ করেছেন, আর অপেক্ষা শেষ: তারা এখন খাতা খুলতে পারেন। বন্ধ করতে না করুন।</string>
-    <string name="waris_asked_open_body">%1$s আপনার খাতা খোলার অনুরোধ করেছিলেন এবং অপেক্ষা শেষ হয়েছে: তারা এখন এটি খুলতে পারেন। আবার বন্ধ করতে না করুন।</string>
+    <string name="waris_state_open_now">অনুরোধ করেছেন, আর অপেক্ষা শেষ: তারা এখন খাতা খুলতে পারেন। আবার বন্ধ করতে “নিষেধ করুন” চাপুন।</string>
+    <string name="waris_asked_open_body">%1$s আপনার খাতা খোলার অনুরোধ করেছিলেন এবং অপেক্ষা শেষ হয়েছে: তারা এখন এটি খুলতে পারেন। আবার বন্ধ করতে “নিষেধ করুন” চাপুন।</string>
     <string name="waris_relay_refuses">একটি রিলে আর আপনার তালাবন্ধ কপির জন্য এই ফোনের চাবি মানছে না: হয়তো সেখানে অন্য কেউ এটি ধরে রেখেছে। এটি ঠিক না হলে ওয়ারিশের চাবি বন্ধ করে আবার চালু করুন এবং আপনার ওয়ারিশদের আবার যোগ করুন।</string>
     <string name="waris_busy_today">একটি রিলে আজ আর কিছু নিচ্ছে না। কাল আবার চেষ্টা করুন; অ্যাপ নিজেও আবার চেষ্টা করবে।</string>
-    <string name="waris_refusal_partial">আপনার না করা এখনো সব রিলেতে পৌঁছায়নি। অ্যাপ নিজে চেষ্টা চালিয়ে যাবে; ইন্টারনেট চালু রাখুন।</string>
+    <string name="waris_refusal_partial">আপনার নিষেধ এখনো সব রিলেতে পৌঁছায়নি। অ্যাপ নিজে চেষ্টা চালিয়ে যাবে; ইন্টারনেট চালু রাখুন।</string>
     <string name="coach_title_products">পণ্য ও স্টক</string>
     <string name="coach_desc_products">হাতে থাকা স্টক, ব্যাচের মেয়াদ ও স্টক রেজিস্টার — আপনি যে বিল লেখেন তা থেকেই।</string>
     <string name="followup_title">আদায়</string>
-    <string name="followup_subtitle">কার কাছ থেকে আদায় করবেন — সবচেয়ে পুরোনো আগে, পাশে টাকার অঙ্ক</string>
+    <string name="followup_subtitle">কার কাছ থেকে আদায় করবেন — আগে যাদের প্রতিশ্রুতির দিন এসেছে, তারপর যারা দেরি করেন</string>
     <plurals name="followup_summary">
         <item quantity="one">%1$d জন গ্রাহকের কাছে পাওনা · মোট %2$s</item>
         <item quantity="other">%1$d জন গ্রাহকের কাছে পাওনা · মোট %2$s</item>
@@ -182,7 +182,7 @@
     <string name="tile_bills">বিল</string>
     <string name="tile_expiry">মেয়াদ</string>
     <string name="tile_card">কার্ড</string>
-    <string name="tile_bin">ঝুড়ি</string>
+    <string name="tile_bin">রিসাইকেল বিন</string>
     <string name="tile_products">পণ্য</string>
     <string name="tile_zakat">যাকাত</string>
     <string name="tile_insights">বিশ্লেষণ</string>
@@ -285,7 +285,7 @@
     <!-- Delete actions -->
     <string name="delete">মুছুন</string>
     <string name="delete_party_title">পার্টি মুছবেন?</string>
-    <string name="delete_party_confirm">\"%1$s\" ও এর এন্ট্রিগুলো রিসাইকেল বিনে যাবে। 30 দিনের মধ্যে ফিরিয়ে আনতে পারবেন।</string>
+    <string name="delete_party_confirm">\"%1$s\" ও এর এন্ট্রিগুলো রিসাইকেল বিনে যাবে। আপনি নিজে চিরতরে না মোছা পর্যন্ত সেখানেই থাকবে।</string>
     <string name="delete_entry_title">এন্ট্রি মুছবেন?</string>
     <string name="delete_entry_confirm">এই এন্ট্রি রিসাইকেল বিনে যাবে। 30 দিনের মধ্যে ফিরিয়ে আনতে পারবেন।</string>
     <string name="select_entries_to_delete">মোছার জন্য এন্ট্রি বেছে নিন</string>
@@ -515,7 +515,7 @@
 
     <!-- Search & sort -->
     <string name="search_parties">নাম বা নম্বর</string>
-    <string name="search_entries">নোট বা পণ্য</string>
+    <string name="search_entries">নোট, পণ্য বা অঙ্ক</string>
     <string name="sort">সাজান</string>
     <string name="filter_type_all">সব</string>
     <string name="filter_type_customers">গ্রাহক</string>
@@ -549,7 +549,7 @@
     <string name="photo_saved">ছবি সেভ হয়েছে</string>
     <string name="photo_removed">ছবি সরানো হয়েছে</string>
     <string name="photo_save_failed">ছবিটি সেভ করা যায়নি। অন্য একটি বেছে নিন।</string>
-    <string name="photo_privacy_note">ছবি এই ফোনেই থাকে। এটি আমাদের কাছে কখনো পাঠানো হয় না; শুধু আপনার নিজের Drive ব্যাকআপ, চালু করলে, এটি বহন করে। আর স্টেটমেন্টে ইচ্ছা করেই রাখা হয় না — স্টেটমেন্ট অন্যদের কাছে পাঠানো হয়, আর আপনার গ্রাহক তার মুখের ছবি সঙ্গে যাওয়ায় সম্মতি দেননি।</string>
+    <string name="photo_privacy_note">ছবি এই ফোনেই থাকে। এটি আমাদের কাছে কখনো পাঠানো হয় না; শুধু আপনার নিজের Drive ব্যাকআপ, চালু করলে, এটি বহন করে। আপনি ব্যবসার প্রোফাইল-এ চালু না করলে এটি স্টেটমেন্টে থাকে না — স্টেটমেন্ট অন্যদের কাছে পাঠানো হয়, আর আপনার গ্রাহক হয়তো চান না তার ছবি সঙ্গে যাক।</string>
     <string name="edit_party">তথ্য সম্পাদনা</string>
     <string name="delete_party">মুছুন</string>
 
@@ -610,7 +610,7 @@
     <string name="backup_subtitle">আপনার খাতা, আপনার হাতে</string>
     <string name="backup_now">এখনই ব্যাকআপ নিন</string>
     <string name="restore_from_file">ব্যাকআপ থেকে রিস্টোর করুন</string>
-    <string name="backup_explain">সবকিছু — গ্রাহক, খাতা, চেক, ক্যাশবুক ও রিসাইকেল বিন — একটি ফাইলে লেখা হয়, যা আপনি Drive-এ রাখতে, নিজেকে WhatsApp করতে বা মেমোরি কার্ডে রাখতে পারেন।\n\nফাইলটি সাধারণ, পড়া যায় এমন টেক্সট। বহু বছর পরেও, এই অ্যাপ ছাড়াও, আপনার রেকর্ড উদ্ধার করা যাবে। যে ডেটা আমাদের সাহায্য ছাড়া ফেরত পান না, তা আসলে আপনার নয়।\n\nছবি একমাত্র ব্যতিক্রম। গ্রাহকের ছবি ও বিলের ছবি এই ফোনেই থাকে, ফাইলে থাকে না — নতুন ফোনে রিস্টোর করা ব্যাকআপ সব রেকর্ড ফিরিয়ে আনে, কিন্তু ছবি নয়। জরুরি বিলের ছবির কপি রেখে দিন।</string>
+    <string name="backup_explain">সবকিছু — গ্রাহক, খাতা, চেক, ক্যাশবুক ও রিসাইকেল বিন — একটি ফাইলে লেখা হয়, যা আপনি Drive-এ রাখতে, নিজেকে WhatsApp করতে বা মেমোরি কার্ডে রাখতে পারেন।\n\nফাইল লক করা না থাকলে এটি সাধারণ টেক্সট, এই অ্যাপ ছাড়াও পড়া যায়। আপনার পাসওয়ার্ড দিয়ে লক করা থাকলে খুলতে সেই পাসওয়ার্ড ও রোশন খাতা লাগবে; পাসওয়ার্ড ছাড়া কেউ খুলতে পারবে না, আমরাও না।\n\nছবি একমাত্র ব্যতিক্রম। গ্রাহকের ছবি ও বিলের ছবি এই ফোনেই থাকে, ফাইলে থাকে না — নতুন ফোনে রিস্টোর করা ব্যাকআপ সব রেকর্ড ফিরিয়ে আনে, কিন্তু ছবি নয়। জরুরি বিলের ছবির কপি রেখে দিন।</string>
     <string name="backup_warning">রোশন খাতা সবকিছু শুধু এই ফোনেই রাখে। ফোন হারালে, নষ্ট হলে বা অ্যাপ মুছে গেলে রেকর্ডও চলে যায়। নিয়মিত ব্যাকআপ নিন এবং অন্য কোথাও রাখুন।</string>
     <string name="backup_failed">ব্যাকআপ তৈরি করা যায়নি।</string>
     <string name="backup_pw_title">ব্যাকআপ পাসওয়ার্ড</string>
@@ -765,7 +765,7 @@
     <string name="filter_account_label">হিসাব</string>
     <string name="filter_type_label">ধরন</string>
     <string name="filter_apply">ফিল্টার দিন</string>
-    <string name="filter_clear">মুছুন</string>
+    <string name="filter_clear">সরান</string>
     <string name="filter_account_all">সব</string>
     <string name="more_settings">সেটিংস</string>
     <string name="settings_group_security">নিরাপত্তা</string>
@@ -816,9 +816,9 @@
     <string name="bill_saved_credit">বিল সেভ হয়েছে এবং খাতায় উঠেছে</string>
     <string name="enter_supplier">অনুগ্রহ করে সরবরাহকারী বেছে নিন</string>
     <string name="enter_product">অনুগ্রহ করে পণ্যের নাম লিখুন</string>
-    <string name="bill_deleted">বিল মুছে ফেলা হয়েছে। এটি বাকির বিল হলে এর খাতার এন্ট্রিও রিসাইকেল বিনে চলে গেছে — ভুল হলে 30 দিনের মধ্যে সেখান থেকে ফিরিয়ে আনতে পারেন।</string>
+    <string name="bill_deleted">বিলটি রিসাইকেল বিনে গেছে। ভুল হলে 30 দিনের মধ্যে সেখান থেকে ফিরিয়ে আনুন: এর খাতার এন্ট্রি ও মালও সঙ্গে ফিরবে।</string>
     <string name="delete_bill">বিল মুছুন</string>
-    <string name="delete_bill_confirm">বিল ও এর ব্যাচ রেকর্ড সরে যাবে। এটি বাকির বিল হলে এর খাতার এন্ট্রিও (এই সরবরাহকারীকে আপনার যা দেনা) রিসাইকেল বিনে যাবে, ফলে দেনা এই বিলের পরিমাণ কমে যাবে। এন্ট্রিটি 30 দিনের মধ্যে রিসাইকেল বিন থেকে ফিরিয়ে আনা যাবে।</string>
+    <string name="delete_bill_confirm">বিলটি রিসাইকেল বিনে যাবে এবং এর মাল আপনার স্টক থেকে বেরিয়ে যাবে। এটি বাকির বিল হলে এর খাতার এন্ট্রিও সঙ্গে যাবে, ফলে এই সরবরাহকারীর কাছে আপনার দেনা এই বিলের পরিমাণ কমবে। 30 দিনের মধ্যে বিল ফিরিয়ে আনতে পারবেন; এন্ট্রি ও মালও সঙ্গে ফিরবে।</string>
     <string name="bill_actions">বিল</string>
 
     <!-- Invoices — a printable bill, deliberately outside the khata ledger -->
@@ -841,10 +841,10 @@
     <string name="paisa_battery_title">ব্যাটারি</string>
     <string name="paisa_privacy_title">প্রাইভেসি</string>
     <string name="paisa_restricted_title">Android এটি আটকে দিয়েছে কারণ অ্যাপটি Play Store থেকে ইনস্টল করা নয়</string>
-    <string name="paisa_restricted_step1">নিচে Open App info চাপুন।</string>
+    <string name="paisa_restricted_step1">নিচে “App info খুলুন” চাপুন।</string>
     <string name="paisa_restricted_step2">উপরে ডানে ⋮ চাপুন, তারপর Allow restricted settings বেছে নিন।</string>
     <string name="paisa_restricted_step3">এখানে ফিরে এসে অ্যাক্সেস চালু করুন।</string>
-    <string name="paisa_open_app_info">Open App info</string>
+    <string name="paisa_open_app_info">App info খুলুন</string>
     <string name="paisa_voice_title">আওয়াজ</string>
     <string name="paisa_voice_urdu">উর্দু আওয়াজ</string>
     <string name="paisa_voice_app">অ্যাপের ভাষা</string>
@@ -908,7 +908,7 @@
     <string name="invoice_discount_line">ছাড় (%1$s%%): −%2$s</string>
     <string name="invoice_tax_line">ট্যাক্স (%1$s%%): %2$s</string>
     <string name="invoice_deleted">ইনভয়েস মুছে ফেলা হয়েছে।</string>
-    <string name="delete_invoice_confirm">এই ইনভয়েস মুছবেন? অ্যাপের ভেতর থেকে এটি আর ফেরানো যাবে না।</string>
+    <string name="delete_invoice_confirm">%1$s মুছবেন? এটি রিসাইকেল বিনে যাবে; 30 দিনের মধ্যে ফিরিয়ে আনতে পারবেন।</string>
     <string name="view">দেখুন</string>
     <string name="invoice_share_pdf">PDF হিসেবে শেয়ার করুন</string>
     <string name="invoice_send_whatsapp">WhatsApp-এ পাঠান</string>
@@ -927,7 +927,7 @@
     <string name="invoice_template_thermal">থার্মাল রসিদ — সরু, কাউন্টার বিক্রি</string>
     <string name="invoice_pdf_failed">PDF তৈরি করা যায়নি। কিছুই শেয়ার হয়নি।</string>
     <string name="invoice_preview_label">নমুনা — আপনি পূরণ করার সঙ্গে সঙ্গে বদলায়</string>
-    <string name="invoice_step_customer">ধাপ 1/3 — এই বিল কার জন্য?</string>
+    <string name="invoice_step_customer">ধাপ 1/3 — এই নথি কার জন্য?</string>
     <string name="invoice_step_items">ধাপ 2/3 — কীসের বিল করছেন?</string>
     <string name="invoice_step_design">ধাপ 3/3 — ডিজাইন বেছে নিন</string>
     <string name="invoice_next">পরের</string>
@@ -947,7 +947,7 @@
     <string name="invoice_settings_title">ইনভয়েস সেটিংস</string>
     <string name="invoice_settings_subtitle">এই দোকান যা কখনো ব্যবহার করে না তা বন্ধ করে দিন — প্রতিটি নতুন ইনভয়েসে বন্ধ থাকবে।</string>
     <string name="invoice_feature_discount">ছাড়</string>
-    <string name="invoice_feature_discount_desc">ইনভয়েসের মোট থেকে শতাংশ ছাড়।</string>
+    <string name="invoice_feature_discount_desc">ইনভয়েসের মোট থেকে শতাংশ বা অঙ্ক কমানো।</string>
     <string name="invoice_feature_tax">ট্যাক্স</string>
     <string name="invoice_feature_tax_desc">ছাড়ের পরে যোগ হওয়া শতাংশ।</string>
     <string name="invoice_feature_extra_charge">বাড়তি খরচ</string>
@@ -1006,7 +1006,7 @@
     <string name="rate_app">অ্যাপে রেটিং দিন</string>
     <string name="rate_app_note">আপনার রেটিং অন্য দোকানদারদের অ্যাপটি খুঁজে পেতে সাহায্য করে। কিছু ভুল বা কম আছে? তার জন্য “সমস্যা জানান” ব্যবহার করুন — এটি সরাসরি আমাদের কাছে পৌঁছায়।</string>
     <string name="report_problem_sub">কী ভুল হয়েছে জানান</string>
-    <string name="report_privacy">আপনার গ্রাহকদের নাম, নম্বর ও ব্যালেন্স কখনো পাঠানো হয় না। রিপোর্টের সঙ্গে শুধু অ্যাপের ভার্সন ও আপনার ফোনের মডেল যায় \u2014 এটিই আমাদের ত্রুটি খুঁজে পেতে সাহায্য করে।\n\nইমেইল আপনার নিজের মেইল অ্যাপে খোলে, তাই পাঠানোর আগে ঠিক কী যাচ্ছে তা দেখতে পারেন।</string>
+    <string name="report_privacy">আপনার গ্রাহকদের নাম, নম্বর ও ব্যালেন্স রিপোর্টে কখনো যোগ করা হয় না। রিপোর্টের সঙ্গে অ্যাপের ভার্সন, ফোনের মডেল এবং থাকলে শেষ ক্র্যাশ রেকর্ড ও লাইভ সিঙ্কের নোট যায় \u2014 এগুলোই আমাদের ত্রুটি খুঁজে পেতে সাহায্য করে।\n\nপাঠানোর আগে সবকিছু আপনার নিজের মেইল অ্যাপে দেখতে পান।</string>
 
     <string name="report_what_kind">কী ধরনের সমস্যা?</string>
     <string name="report_kind_wrong_number">কোনো ব্যালেন্স বা অঙ্ক ভুল মনে হয়েছে</string>
@@ -1040,9 +1040,9 @@
     <!-- Google Drive backup -->
     <string name="drive_section">ক্লাউড ব্যাকআপ</string>
     <string name="file_section">ফাইলে ব্যাকআপ</string>
-    <string name="drive_not_connected">আপনার Google অ্যাকাউন্ট যুক্ত করুন, আর আপনার খাতা আপনার নিজের Google Drive-এ ব্যাকআপ হবে \u2014 নিজে থেকেই। ফোন বদলান, আবার সাইন ইন করুন, সব ফিরে আসবে। আপনার ডেটা আপনার Drive-এ থাকে; আমাদের কাছে কখনো আসে না।</string>
+    <string name="drive_not_connected">আপনার Google অ্যাকাউন্ট যুক্ত করুন, আর আপনার খাতা আপনার নিজের Google Drive-এ ব্যাকআপ হতে পারবে। ফোন বদলান, আবার সাইন ইন করুন, আপনার রেকর্ড ফিরে আসবে। অটোমেটিক ব্যাকআপ ও ছবিও চালু করুন, যাতে সেগুলোও ফিরে আসে। আপনার ডেটা আপনার Drive-এ থাকে; আমাদের কাছে কখনো আসে না।</string>
     <string name="drive_connected">%1$s হিসেবে যুক্ত। শেষ ক্লাউড ব্যাকআপ: %2$s</string>
-    <string name="drive_connected_never">%1$s হিসেবে যুক্ত। এখনো কোনো ক্লাউড ব্যাকআপ নেই \u2014 \u201CDrive-এ ব্যাকআপ নিন\u201D চাপুন।</string>
+    <string name="drive_connected_never">%1$s হিসেবে যুক্ত। এখনো কোনো ক্লাউড ব্যাকআপ নেই \u2014 \u201Cএখনই Drive-এ ব্যাকআপ নিন\u201D চাপুন।</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
          only confirms the sign-in: the backup state belongs on the backup
          screen, not here, where it reads as a complaint about a brand-new account. -->
@@ -1078,12 +1078,12 @@
     <string name="lapsed_last">শেষ কেনা %1$s, %2$s আগে</string>
     <string name="lapsed_usual">আগে প্রতি %1$s পর পর কিনতেন · মোট %2$s</string>
     <string name="lapsed_none">কোনো নিয়মিত গ্রাহক আসা বন্ধ করেননি।</string>
-    <string name="insights_up">\u25b2 গত মাসের চেয়ে %1$d%% বেশি (%2$s)</string>
-    <string name="insights_down">\u25bc গত মাসের চেয়ে %1$d%% কম (%2$s)</string>
+    <string name="insights_up">\u25b2 গত মাসের একই দিনগুলোর চেয়ে %1$d%% বেশি (%2$s)</string>
+    <string name="insights_down">\u25bc গত মাসের একই দিনগুলোর চেয়ে %1$d%% কম (%2$s)</string>
     <string name="insights_no_compare">বিক্রির প্রথম মাস \u2014 এখনো তুলনা করার কিছু নেই।</string>
     <string name="insights_no_products">এই মাসে কোনো পণ্য লেখা হয়নি। এটি দেখতে এন্ট্রি করার সময় পণ্যের নাম দিন।</string>
     <string name="insights_no_sales">এই মাসে এখনো কোনো বিক্রি লেখা হয়নি।</string>
-    <string name="insights_privacy_note">সব হিসাব আপনার ফোনেই হয়। কিছুই ফোনের বাইরে যায় না।</string>
+    <string name="insights_privacy_note">এই হিসাব আপনার ফোনেই বের করা হয়।</string>
     <string name="insights_monthly_title">মাসিক বিক্রি \u00b7 গত 12 মাস</string>
     <string name="insights_monthly_pick">%1$s \u00b7 %2$s</string>
     <string name="insights_monthly_hint">যেকোনো বারে ট্যাপ করে সেই মাসের মোট দেখুন।</string>
@@ -1095,7 +1095,7 @@
     <string name="insights_profit_none">এখনো লাভের হিসাব হয়নি। প্রতিটি বিক্রিতে পণ্যের নাম লিখুন এবং সরবরাহকারীর বিলে কেনা দাম।</string>
     <string name="insights_profit_top">সবচেয়ে বেশি লাভ</string>
     <string name="insights_profit_top_none">এই মাসে কেনা দাম জানা আছে এমন কোনো পণ্য বিক্রি হয়নি।</string>
-    <string name="insights_profit_note">লাভ = পরিমাণ \u00d7 (বিক্রি দর \u2212 কেনা দর)। যেখানে ব্যাচ বাছাই করা হয়েছে সেখানে সেটির দাম, নইলে বিক্রির তারিখ পর্যন্ত কেনার গড়। যেসব লাইনের একক আলাদা সেগুলো বাদ।</string>
+    <string name="insights_profit_note">লাভ = পরিমাণ \u00d7 (বিক্রি দর \u2212 কেনা দর)। কেনা দর = পণ্যে আপনার লেখা কেনা দাম, নইলে বিক্রির তারিখ পর্যন্ত কেনার গড়। যেসব লাইনের একক আলাদা সেগুলো বাদ।</string>
     <string name="vq_ask">বলে জিজ্ঞাসা করুন</string>
     <string name="vq_prompt">আপনার দোকান নিয়ে জিজ্ঞাসা করুন</string>
     <string name="vq_heard">শোনা গেছে: “%1$s”</string>
@@ -1106,13 +1106,13 @@
     <string name="vq_sales_today">আজকের বিক্রি</string>
     <string name="vq_sales_month">এই মাসের বিক্রি</string>
     <string name="vq_profit_month">এই মাসের লাভ</string>
-    <string name="vq_expiring">শিগগির মেয়াদ শেষ হওয়া মাল</string>
+    <string name="vq_expiring">শিগগির মেয়াদ শেষ হতে চলা মাল</string>
     <string name="vq_not_paid">কে টাকা দেয়নি</string>
     <string name="vq_open">খুলুন</string>
     <string name="vq_nobody">এখন কারও কাছে আপনার বাকি নেই।</string>
     <string name="vq_no_recognizer">এই ফোনে কণ্ঠস্বর চেনার অ্যাপ নেই।</string>
-    <string name="vq_not_paid_body">ফলো-আপ তালিকায় যাদের কাছ থেকে আগে আদায় করতে হবে তারা সবার ওপরে।</string>
-    <string name="vq_expiring_body">মেয়াদ শেষ হওয়া স্টকের পর্দায় সবার আগে যা ফুরোবে তা দেখায়।</string>
+    <string name="vq_not_paid_body">আদায় তালিকায় যাদের কাছ থেকে আগে আদায় করতে হবে তারা সবার ওপরে।</string>
+    <string name="vq_expiring_body">মেয়াদ শেষ হতে চলা স্টকের পর্দায় সবার আগে যা ফুরোবে তা দেখায়।</string>
     <!-- Hudhud, the shop's assistant (12 Nov 2026): his bar on Home and his sheet. -->
     <string name="hudhud_name">হুদহুদ</string>
     <string name="hudhud_ask">হুদহুদকে জিজ্ঞাসা করুন…</string>
@@ -1302,7 +1302,7 @@
     <string name="hudhud_call_me_confirm">আমি কি আপনাকে %1$s বলে ডাকব? সেভ করুন চাপলে ডাকব।</string>
     <string name="hudhud_owner_only">দুঃখিত, এই অঙ্ক শুধু মালিক বা ম্যানেজার দেখতে পারেন।</string>
     <string name="hudhud_own_sales_label">আপনার আজকের বিক্রি</string>
-    <string name="hudhud_own_sales_count">আজ আপনার করা টিকিট: %1$d</string>
+    <string name="hudhud_own_sales_count">আজ আপনার করা বিল: %1$d</string>
     <string name="hudhud_own_sales_shop">দোকানের পুরো বিক্রি শুধু মালিক বা ম্যানেজার দেখতে পারেন।</string>
     <string name="hudhud_owner_only_exact">দুঃখিত, এটা শুধু মালিক দেখতে পারেন।</string>
     <string name="hudhud_limit_manager">কাউন্টারের ফোনে এটা শুধু মালিক বা ম্যানেজারের PIN দিয়ে খোলে।</string>
@@ -1406,8 +1406,8 @@
     <string name="cf_kind_promised">প্রতিশ্রুত পরিশোধ</string>
     <string name="cf_kind_bill">সরবরাহকারীর বিল</string>
     <string name="cf_kind_cheque_out">দেওয়ার চেক</string>
-    <string name="cf_empty">এখনো কোনো তারিখ নেই। তারিখ আসে কিস্তির পরিকল্পনা, চেক ও নির্ধারিত তারিখসহ সরবরাহকারীর বিল থেকে।</string>
-    <string name="cf_note">শুধু তারিখ আছে এমন হিসাব গোনা হয়: কিস্তির পরিকল্পনা, অপেক্ষমাণ চেক ও নির্ধারিত তারিখসহ সরবরাহকারীর বিল। প্রতিশ্রুতি হাতের টাকা নয়, তাই ভাঙা প্রতিশ্রুতি গোনা হয় না; দেরি হওয়া বিল এখনই দিতে হবে।</string>
+    <string name="cf_empty">এখনো কোনো তারিখ নেই। তারিখ আসে কিস্তির পরিকল্পনা, গ্রাহকের পরিশোধের প্রতিশ্রুত দিন, চেক ও নির্ধারিত তারিখসহ সরবরাহকারীর বিল থেকে।</string>
+    <string name="cf_note">শুধু তারিখ আছে এমন হিসাব গোনা হয়: কিস্তির পরিকল্পনা, গ্রাহকের পরিশোধের প্রতিশ্রুত দিন, অপেক্ষমাণ চেক ও নির্ধারিত তারিখসহ সরবরাহকারীর বিল। প্রতিশ্রুতি হাতের টাকা নয়, তাই ভাঙা প্রতিশ্রুতি গোনা হয় না; দেরি হওয়া বিল এখনই দিতে হবে।</string>
     <string name="cf_undated">নির্ধারিত তারিখ ছাড়া সরবরাহকারীর বিল, গোনা হয়নি: %1$s</string>
     <string name="sr_open">কোথায় সস্তা? কেনার দর</string>
     <string name="sr_title">কেনার দর</string>
@@ -1432,7 +1432,7 @@
     <string name="na_plan_due">আজকের কিস্তি</string>
     <string name="na_plan_late">কিস্তি দেরি হয়েছে</string>
     <string name="na_bill_due">সরবরাহকারীর বিল %1$s তারিখে</string>
-    <string name="na_expiring">60 দিনে মেয়াদ শেষ হওয়া মাল: %1$s ব্যাচ</string>
+    <string name="na_expiring">60 দিনে মেয়াদ শেষ হতে চলা মাল: %1$s ব্যাচ</string>
     <string name="na_backup">শেষ ব্যাকআপ %1$s দিন আগে</string>
     <string name="na_tag_today">আজ</string>
     <string name="na_tag_late">দেরি</string>
@@ -1546,7 +1546,7 @@
     <string name="close">বন্ধ করুন</string>
     <string name="back">পেছনে</string>
     <string name="entry_not_found">এন্ট্রি পাওয়া যায়নি</string>
-    <string name="delete_entry_message">এই এন্ট্রি খাতা থেকে সরে যাবে।</string>
+    <string name="delete_entry_message">এই এন্ট্রি খাতা থেকে সরে 30 দিনের জন্য রিসাইকেল বিনে যাবে।</string>
     <string name="entry_deleted">এন্ট্রি মুছে ফেলা হয়েছে</string>
     <string name="share_failed">শেয়ার করার ছবি তৈরি করা যায়নি</string>
     <string name="print_receipt">রসিদ প্রিন্ট করুন</string>
@@ -1587,7 +1587,7 @@
     <string name="notif_channel_name">রিমাইন্ডার</string>
     <string name="notif_channel_desc">প্রদেয় চেক, প্রদেয় কিস্তি, মেয়াদ শেষ হতে চলা স্টক ও ব্যাকআপের তাগিদ</string>
     <string name="notif_permission_why">চেকের দিন এলে, কিস্তি এলে, মাল মেয়াদোত্তীর্ণ হতে চললে বা ব্যাকআপ ব্যর্থ হলে রোশন খাতা আপনাকে জানায়। জানতে নোটিফিকেশনের অনুমতি দিন।</string>
-    <string name="notif_cheques_title">ব্যাংকে জমার জন্য তৈরি চেক</string>
+    <string name="notif_cheques_title">চেকের তারিখ হয়েছে</string>
     <plurals name="notif_cheques_body">
         <item quantity="one">%1$dটি চেক আজ প্রদেয় বা দেরি হয়েছে।</item>
         <item quantity="other">%1$dটি চেক আজ প্রদেয় বা দেরি হয়েছে।</item>
@@ -1606,7 +1606,7 @@
     <string name="notif_backup_body">শেষ ব্যাকআপের পর এক সপ্তাহের বেশি হয়ে গেছে। আপনার রেকর্ড শুধু এই ফোনেই আছে।</string>
     <string name="notif_backup_body_pc">শেষ ব্যাকআপের পর এক সপ্তাহের বেশি হয়ে গেছে। আপনার রেকর্ড শুধু এই কম্পিউটারেই আছে।</string>
     <string name="notif_backup_failed_title">অটোমেটিক ব্যাকআপ হয়নি</string>
-    <string name="notif_backup_failed_body">রোশন খাতা Drive-এ ব্যাকআপ নিতে পারেনি। ইন্টারনেট দেখুন — এটি নিজে থেকে আবার চেষ্টা করবে।</string>
+    <string name="notif_backup_failed_body">রোশন খাতা Drive-এ ব্যাকআপ নিতে পারেনি। কারণ ব্যাকআপে লেখা আছে। এটি নিজে থেকে আবার চেষ্টা করবে।</string>
 
     <!-- Business card -->
     <string name="biz_card">বিজনেস কার্ড</string>
@@ -1647,7 +1647,7 @@
     <string name="faq_q_language">পরে কি ভাষা বদলাতে পারব?</string>
     <string name="faq_a_language">আরও → ভাষা, যেকোনো সময়। আপনার খাতায় কোনো প্রভাব পড়ে না।</string>
     <string name="faq_q_data">আমার ডেটা কোথায় থাকে? অন্য কেউ দেখতে পারে?</string>
-    <string name="faq_a_data">আপনার ফোনে, আর ব্যাকআপ না নিলে অন্য কোথাও নয় — আর ব্যাকআপ যায় আপনার নিজের Google Drive-এ, আমাদের কাছে নয়। আমরা আপনার গ্রাহক, তাদের নম্বর বা কারও দেনা কখনো দেখি না।</string>
+    <string name="faq_a_data">আপনার ফোনে, আর ব্যাকআপ না নিলে অন্য কোথাও নয় — আর ব্যাকআপ যায় আপনার নিজের Google Drive-এ, আমাদের কাছে নয়। আমরা আপনার গ্রাহক, তাদের নম্বর বা কারও দেনা কখনো দেখি না। ইন্টারনেট দিয়ে লাইভ সিঙ্ক, ওয়ারিশের চাবি বা গ্রাহকের পাতা চালু করলে একটি লক করা কপি, যা আমরা পড়তে পারি না, আমাদের ইন্টারনেট সার্ভার দিয়ে যায়।</string>
     <string name="entry_date">তারিখ: %1$s</string>
     <string name="pick_date">তারিখ বেছে নিন</string>
     <string name="pick_time">সময় বেছে নিন</string>
@@ -1655,8 +1655,8 @@
     <string name="about_version">ভার্সন %1$s</string>
     <string name="about_what">দোকানের কাউন্টারের খাতা। গ্রাহকের হিসাব, প্রতিদিনের নগদ, চেক, সরবরাহকারীর বিল ও কিস্তি — কাগজে যেভাবে রাখা হয় সেভাবেই, যে ভাষায় দোকান চলে সেই ভাষায়। একটি দোকান বা কয়েকটি, প্রতিটির নিজস্ব খাতা।</string>
     <string name="about_privacy_title">আপনার হিসাব আপনারই থাকে</string>
-    <string name="about_privacy_body">সবকিছু এই ফোনেই রাখা হয়। আমরা আপনার গ্রাহক, তাদের নম্বর বা কারও দেনা কখনো দেখি না। ব্যাকআপ যায় আপনার নিজের Google Drive-এ — আমাদের কাছে নয়।</string>
-    <string name="about_privacy_body_pc">সবকিছু এই কম্পিউটারেই রাখা হয়। আমরা আপনার গ্রাহক, তাদের নম্বর বা কারও দেনা কখনো দেখি না। ব্যাকআপ থাকে এই কম্পিউটারে আর আপনার বেছে নেওয়া ফোল্ডারে, যেমন USB বা Google Drive-এর ফোল্ডার — আমাদের কাছে নয়।</string>
+    <string name="about_privacy_body">সবকিছু এই ফোনেই রাখা হয়। আমরা আপনার গ্রাহক, তাদের নম্বর বা কারও দেনা কখনো দেখি না। ব্যাকআপ যায় আপনার নিজের Google Drive-এ — আমাদের কাছে নয়। শুধু আপনি চালু করলে একটি লক করা কপি, যা আমরা পড়তে পারি না, এই ফোন থেকে বাইরে যায়: গ্রাহকের খাতার লিংক, লাইভ সিঙ্ক, বা ওয়ারিশের কপি।</string>
+    <string name="about_privacy_body_pc">সবকিছু এই কম্পিউটারেই রাখা হয়। আমরা আপনার গ্রাহক, তাদের নম্বর বা কারও দেনা কখনো দেখি না। ব্যাকআপ থাকে এই কম্পিউটারে আর আপনার বেছে নেওয়া ফোল্ডারে, যেমন USB বা Google Drive-এর ফোল্ডার — আমাদের কাছে নয়। শুধু আপনি চালু করলে একটি লক করা কপি, যা আমরা পড়তে পারি না, এই কম্পিউটার থেকে বাইরে যায়: গ্রাহকের খাতার লিংক, লাইভ সিঙ্ক, বা ওয়ারিশের কপি।</string>
     <string name="about_privacy_policy">গোপনীয়তা নীতি</string>
     <string name="about_maker">Innovation 313-এর তৈরি</string>
     <string name="party_exists_title">এটি হয়তো আগে থেকেই আপনার খাতায় আছে</string>
@@ -1707,8 +1707,8 @@
         <item quantity="other">%1$d জন গ্রাহক মুছবেন?</item>
     </plurals>
     <plurals name="delete_parties_confirm">
-        <item quantity="one">%1$d জন গ্রাহক ও তার সব এন্ট্রি রিসাইকেল বিনে যাবে। 30 দিনের মধ্যে ফিরিয়ে আনতে পারবেন।</item>
-        <item quantity="other">%1$d জন গ্রাহক ও তাদের সব এন্ট্রি রিসাইকেল বিনে যাবে। 30 দিনের মধ্যে ফিরিয়ে আনতে পারবেন।</item>
+        <item quantity="one">%1$d জন গ্রাহক ও তার সব এন্ট্রি রিসাইকেল বিনে যাবে। আপনি নিজে চিরতরে না মোছা পর্যন্ত সেখানেই থাকবে।</item>
+        <item quantity="other">%1$d জন গ্রাহক ও তাদের সব এন্ট্রি রিসাইকেল বিনে যাবে। আপনি নিজে চিরতরে না মোছা পর্যন্ত সেখানেই থাকবে।</item>
     </plurals>
     <plurals name="delete_parties_owing">
         <item quantity="one">তাদের মধ্যে %1$d জনের ব্যালেন্স এখনো আছে — %2$s পাওনা, %3$s দেনা। সরালে এটি আপনার মোট থেকে বাদ যায়; হিসাব পরিশোধ হয় না।</item>
@@ -2137,7 +2137,7 @@
     <string name="pdf_insp_no_total">সর্বমোট নেই: পণ্যগুলো ভিন্ন ভিন্ন এককে গোনা হয়।</string>
     <string name="pdf_insp_sec_batch_expiry">ব্যাচ ও মেয়াদ</string>
     <string name="pdf_insp_batch_expiry_note">আগে মেয়াদ শেষ, তারপর %1$d দিনের মধ্যে শেষ হবে এমন, তারপর বাকিগুলো \u2014 প্রতিটি যে বিলে এসেছে তা সহ।</string>
-    <string name="pdf_insp_status_ok">আসার তারিখ</string>
+    <string name="pdf_insp_status_ok">মেয়াদ আছে</string>
     <string name="pdf_insp_sec_checklist">লেবেল তথ্যের চেকলিস্ট</string>
     <string name="pdf_insp_col_missing">নেই</string>
     <string name="pdf_insp_chip_missing">নেই</string>
@@ -2200,7 +2200,7 @@
     <string name="bp_change">বদলান</string>
     <string name="bp_seals_help">সাদা কাগজে তোলা ছবি — অ্যাপ নিজেই কেটে নেয়।</string>
     <string name="seal_choice_title">কাগজে সিল</string>
-    <string name="seal_choice_help">প্রতিটি ইনভয়েস, স্টেটমেন্ট ও রিপোর্টের শেষে একটি সিল বসে, কাগজের তারিখ ও নম্বরসহ।</string>
+    <string name="seal_choice_help">প্রতিটি ইনভয়েস ও স্টেটমেন্টের শেষে একটি সিল বসে, কাগজের তারিখ ও নম্বরসহ।</string>
     <string name="seal_choice_app">দোকানের সিল (আপনার দোকানের নামসহ)</string>
     <string name="seal_choice_own">আমার দোকানের নিজের সিল</string>
     <string name="seal_choice_none">কোনো সিল নয়</string>
@@ -2312,7 +2312,7 @@
     <string name="bp_ask_share">প্রতিটি এন্ট্রি WhatsApp-এ পাঠানোর প্রস্তাব দিন</string>
     <string name="bp_ask_share_help">এন্ট্রি সেভ করার পর একটি ছোট বার সেটি গ্রাহককে পাঠানোর প্রস্তাব দেয়। পাঠানোর বোতাম আপনি WhatsApp-এ চাপেন।</string>
     <string name="bp_pay_reminder">রিমাইন্ডারে পেমেন্টের তথ্য</string>
-    <string name="bp_pay_reminder_help">প্রতিটি পেমেন্ট রিমাইন্ডারের নিচে আপনার মোবাইল ওয়ালেট ও ব্যাংক অ্যাকাউন্ট (ইনভয়েস সেটিংস থেকে) যোগ করে।</string>
+    <string name="bp_pay_reminder_help">প্রতিটি পেমেন্ট রিমাইন্ডারের নিচে আপনার মোবাইল ওয়ালেট ও ব্যাংক অ্যাকাউন্ট (এই প্রোফাইলের “পেমেন্ট পাওয়া” থেকে) যোগ করে।</string>
     <string name="followup_send_all">সবাইকে মনে করান, একে একে</string>
     <string name="followup_queue_next">পরের: %1$s (%2$s)</string>
     <string name="followup_queue_open">WhatsApp খুলুন</string>
@@ -2445,8 +2445,8 @@
     <string name="scheme_reward_hint">পুরস্কার</string>
     <string name="scheme_help">স্কিম হলো কোম্পানির অফার: একটি তারিখের মধ্যে টার্গেট পরিমাণ কিনলে ছাড় বা নির্দিষ্ট অর্থ মেলে। কোম্পানি যেভাবে দিয়েছে সেভাবেই পূরণ করুন।</string>
     <string name="scheme_label_supplier">সরবরাহকারী</string>
-    <string name="scheme_label_from">থেকে</string>
-    <string name="scheme_label_to">পর্যন্ত</string>
+    <string name="scheme_label_from">শুরুর তারিখ</string>
+    <string name="scheme_label_to">শেষ তারিখ</string>
     <string name="scheme_slabs_title">টার্গেট ও পুরস্কার</string>
     <string name="scheme_slabs_help">সর্বোচ্চ 3টি স্তর। বড় টার্গেটে বড় পুরস্কার। ব্যবহার না হওয়া স্তর খালি রাখুন।</string>
     <string name="scheme_hint_target_value">টার্গেট (অর্থ)</string>
@@ -2477,8 +2477,8 @@
     <string name="scheme_need_slab">অন্তত একটি টার্গেট ও তার পুরস্কার লিখুন</string>
     <string name="scheme_bad_dates">শেষ তারিখ শুরুর আগে</string>
     <plurals name="schemes_claims_due">
-        <item quantity="one">%dটি ক্লেইম পাওনা — লালটিতে ট্যাপ করুন</item>
-        <item quantity="other">%dটি ক্লেইম পাওনা — লালগুলোতে ট্যাপ করুন</item>
+        <item quantity="one">%dটি ক্লেইম পাওনা — তার কার্ডে ট্যাপ করুন</item>
+        <item quantity="other">%dটি ক্লেইম পাওনা — সেগুলোর কার্ডে ট্যাপ করুন</item>
     </plurals>
     <plurals name="scheme_unpriced">
         <item quantity="one">বিলের %dটি লাইনে দর নেই, তাই গোনা হয়নি</item>
@@ -2507,7 +2507,7 @@
     <string name="viewer_refresh_file">মালিকের সবচেয়ে নতুন ফাইল খুলুন</string>
     <string name="viewer_leave">শুধু-দেখার ফোন বন্ধ করুন</string>
     <string name="viewer_share_title">আজকের কপি সহকারীকে পাঠান</string>
-    <string name="viewer_share_body">ফাইলটি WhatsApp-এ পাঠান। সহকারীর ফোনে এই স্ক্রিন খুলে “মালিকের ফাইল খুলুন” বেছে নিন। তারা ব্যালেন্স দেখতে ও আদায় করতে পারবে, কিন্তু কিছু বদলাতে পারবে না।</string>
+    <string name="viewer_share_body">ফাইলটি WhatsApp-এ পাঠান। সহকারীর ফোনে এই স্ক্রিন খুলে “মালিকের ফাইল খুলুন” বেছে নিন। তারা ব্যালেন্স দেখতে ও আদায় করতে পারবে, কিন্তু কিছু বদলাতে পারবে না। এই ফাইল লক করা থাকে না: যার কাছে থাকবে সে ব্যালেন্স পড়তে পারবে। শুধু আপনার সহকারীকে পাঠান।</string>
     <string name="viewer_send_file">কপি পাঠান</string>
     <string name="viewer_setup_title">এই ফোনকে শুধু-দেখার ফোন করুন</string>
     <string name="viewer_setup_body">সহকারীর ফোনের জন্য। এটি মালিকের খাতা দেখায়, কিন্তু কিছু যোগ, বদল বা মুছতে পারে না। এই ফোনের নিজের খাতা থাকলে তা নিরাপদ থাকে এবং এটি বন্ধ করলে ফিরে আসে।</string>
@@ -2523,7 +2523,7 @@
     <string name="viewer_loading">মালিকের খাতা লোড হচ্ছে…</string>
     <string name="viewer_loaded">মালিকের খাতা লোড হয়েছে। এই ফোন এখন শুধু দেখার জন্য।</string>
     <string name="viewer_load_failed">মালিকের খাতা লোড করা যায়নি। ফাইল বা ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
-    <string name="viewer_drive_locked">মালিকের Google Drive ব্যাকআপ পাসওয়ার্ড দিয়ে লক করা, তাই এখানে পড়া যাচ্ছে না। মালিককে More → %1$s থেকে আজকের কপি পাঠাতে বলুন।</string>
+    <string name="viewer_drive_locked">Drive-এর এই পুরোনো ব্যাকআপ পাসওয়ার্ড দিয়ে লক করা, তাই এখানে পড়া যাচ্ছে না। মালিককে আরও → %1$s থেকে আজকের কপি পাঠাতে বলুন।</string>
     <string name="viewer_rejected">এই ফাইল ব্যবহার করা যাবে না। %1$s</string>
     <string name="viewer_no_backup">এই Google Drive-এ কোনো ব্যাকআপ পাওয়া যায়নি। মালিককে আগে ব্যাকআপ নিতে বলুন।</string>
     <string name="viewer_pick_business">কোন দোকান?</string>
@@ -2907,9 +2907,9 @@
     <string name="onboard_step">ধাপ %1$s / %2$s</string>
     <string name="help_replay_tour">হোমের পরিচিতি আবার দেখান</string>
     <string name="coach_title_business">ব্যবসা</string>
-    <string name="coach_desc_business">কাউন্টার বিক্রি, প্রোডাক্ট ও স্টক, ইনভয়েস, দরের তালিকা ও কেনার দর, বিক্রয় রিপোর্ট, ইনসাইট, ক্যাশ ফ্লো আর দেরিতে দেওয়াদের ফলো-আপ — দোকানের ব্যবসার দিক।</string>
+    <string name="coach_desc_business">কাউন্টার বিক্রি, প্রোডাক্ট ও স্টক, ইনভয়েস, দরের তালিকা ও কেনার দর, বিক্রয় রিপোর্ট, বিক্রির তথ্য, ক্যাশ ফ্লো আর দেরিতে দেওয়াদের কাছ থেকে আদায় — দোকানের ব্যবসার দিক।</string>
     <string name="coach_title_tools">টুলস</string>
-    <string name="coach_desc_tools">ক্যালকুলেটর, যাকাত, আপনার বিজনেস কার্ড, হোয়াটসঅ্যাপ স্ট্যাটাসের পোস্টার, Google Drive-এ ব্যাকআপ, আর ভুলে মুছে ফেলা জিনিসের জন্য বিন।</string>
+    <string name="coach_desc_tools">ক্যালকুলেটর, যাকাত, আপনার বিজনেস কার্ড, WhatsApp স্ট্যাটাসের পোস্টার, Google Drive-এ ব্যাকআপ, আর ভুলে মুছে ফেলা জিনিসের জন্য বিন।</string>
     <string name="tile_backup">ব্যাকআপ</string>
 
     <!-- Chooser sheet (10 Oct): the line under each sort and theme choice. -->
@@ -3303,7 +3303,7 @@
     <string name="poster_from">শুভেচ্ছান্তে</string>
     <string name="poster_neon_closed">বন্ধ</string>
     <string name="poster_call_urgent">জরুরি কাজে কল করুন</string>
-    <string name="poster_call_urgent_wa">জরুরি কাজে হোয়াটসঅ্যাপে মেসেজ করুন</string>
+    <string name="poster_call_urgent_wa">জরুরি কাজে WhatsApp-এ মেসেজ করুন</string>
     <string name="poster_closed_sorry">অসুবিধার জন্য দুঃখিত</string>
     <string name="poster_kicker_custom">ঘোষণা</string>
     <string name="poster_every_day">প্রতিদিন</string>
@@ -3421,10 +3421,10 @@
     <string name="bp_email">ইমেল</string>
     <string name="bp_email_help">আপনার পোস্টার ও কার্ডে। ব্যক্তিগত ইমেলের চেয়ে দোকানের ইমেল ভালো।</string>
     <string name="poster_chip_email">ইমেল</string>
-    <string name="poster_chip_whatsapp">হোয়াটসঅ্যাপে</string>
-    <string name="poster_wa_other">হোয়াটসঅ্যাপ নম্বর</string>
+    <string name="poster_chip_whatsapp">WhatsApp-এ</string>
+    <string name="poster_wa_other">WhatsApp নম্বর</string>
     <string name="poster_wa_other_help">শুধু আপনার পোস্টারে দেখানো হবে। দোকানের প্রোফাইল বদলাবে না।</string>
-    <string name="poster_wa_number_is">হোয়াটসঅ্যাপ: %1$s</string>
+    <string name="poster_wa_number_is">WhatsApp: %1$s</string>
     <string name="poster_wa_remove">সরান</string>
     <string name="poster_wa_number_bad">পুরো ফোন নম্বর লিখুন, এর সব অঙ্ক সহ।</string>
     <string name="poster_saved_to_profile">দোকানের প্রোফাইলে সেভ হলো, প্রতিটি পোস্টারের জন্য।</string>
@@ -3476,14 +3476,14 @@
     <string name="business_not_added">ব্যবসা যোগ হয়নি। যোগ করতে এটি কী বিক্রি করে তা বেছে নিন।</string>
     <string name="biz_card_sec_own">এই কার্ডে</string>
     <string name="biz_card_sec_own_sub">প্রতিটি ভাষার কার্ডের জন্য আলাদা লিখুন।</string>
-    <string name="biz_card_sec_shared">দুই কার্ডেই একই</string>
+    <string name="biz_card_sec_shared">প্রতিটি কার্ডে একই</string>
     <string name="biz_card_l_name">দোকানের নাম</string>
     <string name="biz_card_l_type">আপনি কী বিক্রি করেন</string>
     <string name="biz_card_l_owner">মালিক</string>
     <string name="biz_card_l_address">ঠিকানা</string>
     <string name="biz_card_l_tagline">একটি বিশেষ লাইন</string>
     <string name="biz_card_l_call">কল</string>
-    <string name="biz_card_l_whatsapp">হোয়াটসঅ্যাপ</string>
+    <string name="biz_card_l_whatsapp">WhatsApp</string>
     <string name="biz_card_l_wa_same">কলের নম্বরই</string>
     <string name="biz_card_l_email">ইমেইল</string>
     <string name="biz_card_l_web">ওয়েবসাইট</string>
@@ -3524,8 +3524,8 @@
     <string name="import_csv_skipped">আগে থেকেই খাতায় আছে, যেমন ছিল তেমন রাখা হলো: %1$d</string>
     <string name="import_csv_unreadable">যে বাকি পড়া গেল না, 0 হিসেবে আসবে — ফাইলটি দেখুন: %1$d</string>
     <string name="import_csv_sign">এই ফাইলে ধনাত্মক ব্যালেন্স মানে:</string>
-    <string name="import_csv_owes_me">তারা আমার কাছে দেনা</string>
-    <string name="import_csv_i_owe">আমি তাদের কাছে দেনা</string>
+    <string name="import_csv_owes_me">তাদের কাছে আমি পাব</string>
+    <string name="import_csv_i_owe">আমার কাছে তারা পাবে</string>
     <string name="import_csv_go">তাদের নিয়ে আসুন</string>
     <string name="import_csv_done">গ্রাহক যোগ হলো: %1$d</string>
     <string name="import_csv_empty">এই ফাইল থেকে কোনো গ্রাহক পড়া যায়নি। এতে অন্তত নামের একটি কলাম থাকতে হবে।</string>
@@ -3539,13 +3539,13 @@
     <string name="wifi_send_sending">কম্পিউটারে পাঠানো হচ্ছে…</string>
     <string name="wifi_send_done">পাঠানো হয়েছে। কম্পিউটারে দেখে সেখানেই নিশ্চিত করুন, তাহলে খাতা চলে আসবে।</string>
     <string name="wifi_send_refused">কম্পিউটার এটি নেয়নি। “ফোন থেকে” জানালাটি বন্ধ করে আবার খুলুন এবং নতুন কোড স্ক্যান করুন।</string>
-    <string name="wifi_send_unreachable">কম্পিউটারে পৌঁছানো গেল না। দেখুন দুটোই একই ওয়াই-ফাইতে আছে, কম্পিউটারে “ফোন থেকে” জানালাটি খোলা আছে, এবং উইন্ডোজ রোশন খাতাকে নেটওয়ার্কের অনুমতি দিয়েছে।</string>
+    <string name="wifi_send_unreachable">কম্পিউটারে পৌঁছানো গেল না। দেখুন দুটোই একই ওয়াই-ফাইতে আছে, কম্পিউটারে “ফোন থেকে” জানালাটি খোলা আছে, এবং Windows রোশন খাতাকে নেটওয়ার্কের অনুমতি দিয়েছে।</string>
     <string name="wifi_pc_button">ফোন থেকে</string>
     <string name="wifi_pc_title">আপনার ফোন থেকে, ওয়াই-ফাইয়ে</string>
     <string name="wifi_pc_steps">ফোনে: ব্যাকআপ → কম্পিউটারের কোড স্ক্যান করুন, এবং এই কোডের দিকে ধরুন। দুটোই একই ওয়াই-ফাইতে থাকতে হবে। কিছুই ইন্টারনেটে যায় না, আর আপনার হ্যাঁ ছাড়া এখানে কিছুই বদলায় না।</string>
     <string name="wifi_pc_waiting">ফোনের অপেক্ষায়…</string>
     <string name="wifi_pc_no_network">এই কম্পিউটার কোনো নেটওয়ার্কে নেই। দোকানের ওয়াই-ফাইতে যুক্ত করে এই জানালাটি আবার খুলুন।</string>
-    <string name="wifi_pc_firewall">উইন্ডোজ জিজ্ঞেস করলে রোশন খাতাকে প্রাইভেট ও পাবলিক দুই ধরনের নেটওয়ার্কেই অনুমতি দিন।</string>
+    <string name="wifi_pc_firewall">Windows জিজ্ঞেস করলে রোশন খাতাকে প্রাইভেট ও পাবলিক দুই ধরনের নেটওয়ার্কেই অনুমতি দিন।</string>
     <string name="wifi_pc_failed">শোনা শুরু করা গেল না। এই জানালাটি বন্ধ করে আবার চেষ্টা করুন।</string>
     <string name="poster_save_picture">পোস্টারটি ছবি হিসেবে সংরক্ষণ করুন</string>
     <string name="poster_desktop_flat">কম্পিউটারে ছবিগুলো সমতল (ফ্ল্যাট) আঁকা হয়; ফোন এগুলো 3ডিতে দেখায়।</string>
@@ -3565,9 +3565,9 @@
     <string name="receipt_save_picture">রসিদটি ছবি হিসেবে সংরক্ষণ করুন</string>
     <string name="report_open_mail">আমার ইমেইল খুলুন</string>
     <string name="report_copy">রিপোর্ট কপি করুন</string>
-    <string name="report_copied">কপি হয়েছে। এটি হোয়াটসঅ্যাপে বা innovation313.support@gmail.com ঠিকানায় ইমেইলে পেস্ট করুন।</string>
-    <string name="report_no_mail_pc">এই কম্পিউটারে কোনো ইমেইল প্রোগ্রাম নেই। “রিপোর্ট কপি করুন” চেপে হোয়াটসঅ্যাপে বা যেকোনো ইমেইলে innovation313.support@gmail.com ঠিকানায় পাঠান।</string>
-    <string name="report_pc_privacy">আপনার গ্রাহকদের নাম, নম্বর ও বাকি কখনোই পাঠানো হয় না। রিপোর্টের সঙ্গে শুধু অ্যাপের সংস্করণ ও উইন্ডোজের সংস্করণ যায় — নিচে পুরোটা দেখানো আছে, এই কম্পিউটার থেকে কিছু যাওয়ার আগে।</string>
+    <string name="report_copied">কপি হয়েছে। এটি WhatsApp-এ বা innovation313.support@gmail.com ঠিকানায় ইমেইলে পেস্ট করুন।</string>
+    <string name="report_no_mail_pc">এই কম্পিউটারে কোনো ইমেইল প্রোগ্রাম নেই। “রিপোর্ট কপি করুন” চেপে WhatsApp-এ বা যেকোনো ইমেইলে innovation313.support@gmail.com ঠিকানায় পাঠান।</string>
+    <string name="report_pc_privacy">আপনার গ্রাহকদের নাম, নম্বর ও বাকি রিপোর্টে কখনোই যোগ করা হয় না। রিপোর্টের সঙ্গে অ্যাপের সংস্করণ, Windows ও Java-র সংস্করণ এবং থাকলে শেষ ক্র্যাশ রেকর্ড যায় — নিচে পুরোটা দেখানো আছে, এই কম্পিউটার থেকে কিছু যাওয়ার আগে।</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">কাউন্টার বিক্রি</string>
@@ -3591,7 +3591,7 @@
     <string name="pos_add_payment">পেমেন্ট যোগ করুন</string>
     <string name="pos_pay_full_cash">সব নগদ</string>
     <string name="pos_reference_hint">রেফারেন্স (লেনদেন নং, চেক নং)</string>
-    <string name="pos_leave_msg">যে টিকিটটি তৈরি হচ্ছে তা হারিয়ে যাবে।</string>
+    <string name="pos_leave_msg">যে বিলটি তৈরি হচ্ছে তা হারিয়ে যাবে।</string>
     <string name="pos_hold">আটকে রাখুন</string>
     <string name="pos_hold_loses">হোল্ড করলে শুধু মালপত্র ও গ্রাহক রাখা হয়। লেখা পেমেন্ট ও প্রতিশ্রুত দিন রাখা হবে না।</string>
     <string name="pos_hold_anyway">তবুও হোল্ড করুন</string>
@@ -3666,7 +3666,7 @@
     <string name="pos_exchange_started_cash">%1$s-এর বদল: নতুন মাল লিখুন। %2$s টাকা ফেরত ক্যাশেই থাকে, এই বিলের প্রথম পেমেন্ট হিসেবে; শুধু পার্থক্যটা নিন।</string>
     <string name="pos_returns">ফেরতসমূহ</string>
     <string name="pos_err_over_sold">বিক্রির চেয়ে বেশি ফেরত আসছে</string>
-    <string name="pos_err_walk_in_cash">সাধারণ ক্রেতাকে পুরো টাকা নগদে ফেরত দেওয়া হয়</string>
+    <string name="pos_err_walk_in_cash">সাধারণ ক্রেতাকে পুরো টাকা টাকায় (নগদ বা ব্যাংকে) ফেরত দেওয়া হয়</string>
     <string name="pos_err_reason">কারণ দরকার</string>
     <string name="pos_err_refund">ফেরত টাকা মালের দামের চেয়ে বেশি</string>
     <string name="pos_return_of">%1$s-এর ফেরত</string>
@@ -3696,16 +3696,16 @@
     <string name="staff_role_none">লগইন নেই</string>
     <string name="staff_role_manager">ম্যানেজার</string>
     <string name="staff_role_cashier">ক্যাশিয়ার</string>
-    <string name="staff_pin">পিন (4–8 সংখ্যা)</string>
-    <string name="staff_pin_keep">পিন রাখতে খালি রাখুন</string>
-    <string name="staff_pin_invalid">পিন 4 থেকে 8 সংখ্যার</string>
+    <string name="staff_pin">PIN (4–8 সংখ্যা)</string>
+    <string name="staff_pin_keep">PIN রাখতে খালি রাখুন</string>
+    <string name="staff_pin_invalid">PIN 4 থেকে 8 সংখ্যার</string>
     <string name="access_owner">মালিক</string>
     <string name="access_who">কাউন্টারে কে?</string>
     <string name="access_sign_in">সাইন ইন</string>
     <string name="access_sign_out">সাইন আউট</string>
-    <string name="access_wrong_pin">ভুল পিন</string>
-    <string name="access_override_title">ম্যানেজারের পিন দরকার</string>
-    <string name="access_override_help">ক্যাশিয়ার একা এটা করতে পারে না। ম্যানেজার বা মালিক পিন দিয়ে অনুমতি দিন।</string>
+    <string name="access_wrong_pin">ভুল PIN</string>
+    <string name="access_override_title">ম্যানেজারের PIN দরকার</string>
+    <string name="access_override_help">ক্যাশিয়ার একা এটা করতে পারে না। ম্যানেজার বা মালিক PIN দিয়ে অনুমতি দিন।</string>
     <string name="access_denied">ক্যাশিয়ারের অনুমতি নেই</string>
     <string name="access_discount_cap">ক্যাশিয়ার ম্যানেজার ছাড়া সর্বোচ্চ %1$s ছাড় দিতে পারে</string>
     <string name="audit_title">কে কী করেছে</string>
@@ -3746,7 +3746,7 @@
     <string name="po_supplier">সরবরাহকারী</string>
     <string name="po_send">WhatsApp-এ পাঠান</string>
     <string name="po_mark_sent">পাঠানো চিহ্নিত</string>
-    <string name="po_copied_no_number">এই সরবরাহকারীর হোয়াটসঅ্যাপ নম্বর নেই। অর্ডার কপি হয়েছে: যেখানে পাঠাবেন সেখানে পেস্ট করুন, তারপর পাঠানো চিহ্নিত চাপুন।</string>
+    <string name="po_copied_no_number">এই সরবরাহকারীর WhatsApp নম্বর নেই। অর্ডার কপি হয়েছে: যেখানে পাঠাবেন সেখানে পেস্ট করুন, তারপর পাঠানো চিহ্নিত চাপুন।</string>
     <string name="po_receive">মাল এসেছে</string>
     <string name="po_close">অর্ডার বন্ধ</string>
     <string name="po_status_draft">খসড়া</string>
@@ -3782,7 +3782,7 @@
     <string name="srep_cost">বিক্রিত পণ্যের খরচ</string>
     <string name="srep_cost_known">আয়ের %1$s-এর খরচ জানা</string>
     <string name="srep_gross">মোট লাভ</string>
-    <string name="srep_expenses">ব্যয় (ক্যাশবুক)</string>
+    <string name="srep_expenses">ব্যয় (ক্যাশবুক + কর্মীদের বেতন)</string>
     <string name="srep_net">নিট লাভ</string>
     <string name="srep_net_unknown">নিট লাভ দেখাতে প্রতিটি বিক্রিত পণ্যের কেনা দাম দরকার। তা পণ্য-তে লিখুন।</string>
     <string name="srep_tax_rate">হার</string>
@@ -3873,7 +3873,7 @@
     <string name="pos_sell_by">%1$s হিসেবে বিক্রি</string>
     <string name="pos_expired_stock">%1$s-এর শুধু মেয়াদোত্তীর্ণ স্টক বাকি (ভালো: %2$s)। পুরোনো ব্যাচটি মেয়াদ পাতায় বাদ দিন, বা কম বিক্রি করুন।</string>
     <string name="pos_block_negative">যে বিক্রি স্টককে শূন্যের নিচে নিয়ে যায় তা প্রত্যাখ্যান করুন</string>
-    <string name="pos_block_negative_help">চালু: তাকের চেয়ে বেশি পরিমাণের টিকিট প্রতিটি ডিভাইসে প্রত্যাখ্যাত হবে। বন্ধ: কাউন্টার শুধু সতর্ক করে।</string>
+    <string name="pos_block_negative_help">চালু: তাকের চেয়ে বেশি পরিমাণের বিল প্রতিটি ডিভাইসে প্রত্যাখ্যাত হবে। বন্ধ: কাউন্টার শুধু সতর্ক করে।</string>
     <string name="pos_short_stock">%1$s-এর স্টক মাত্র %2$s। বিক্রি প্রত্যাখ্যাত হয়েছে: কম বিক্রি করুন বা আগে স্টক গ্রহণ করুন।</string>
     <string name="counter_settings">কাউন্টার সেটিংস</string>
     <string name="pos_next_pay">পরবর্তী: পেমেন্ট</string>
@@ -3903,7 +3903,7 @@
     <string name="shift_title">শিফট</string>
     <string name="shift_open">শিফট শুরু করুন</string>
     <string name="shift_close">শিফট বন্ধ করুন</string>
-    <string name="shift_float_help">প্রথম বিক্রির আগে ড্রয়ারের নগদ গুনে নিন। শিফটটি এই ব্যক্তির নিজের নগদ বিক্রি ও নগদ ফেরতের সাথে মেলানো হয়।</string>
+    <string name="shift_float_help">প্রথম বিক্রির আগে ড্রয়ারের নগদ গুনে নিন। শিফটটি এই ব্যক্তির নিজের নগদ বিক্রি ও নগদ ফেরত এবং হাতে রাখা বা তোলা নগদের সাথে মেলানো হয়।</string>
     <string name="shift_opened_at">শুরু %1$s</string>
     <string name="shift_none">কোনো শিফট খোলা নেই</string>
     <string name="shift_already_open">এই ব্যক্তির একটি শিফট আগে থেকেই খোলা</string>
@@ -4045,7 +4045,7 @@
     <string name="entry_linked_title">যেখানে তৈরি হয়েছিল সেখানেই বদলান</string>
     <string name="entry_linked_bill">এই এন্ট্রি সরবরাহকারীর বিল লিখেছে। বিল বদলান বা মুছুন, খাতা নিজেই সাথে বদলাবে।</string>
     <string name="entry_linked_plan">এই এন্ট্রি কিস্তি প্ল্যানের পেমেন্ট লিখেছে। ঠিক করতে আগে কিস্তি প্ল্যান মুছুন (এর পেমেন্টগুলো খাতায় থাকবে), তারপর এই এন্ট্রি বদলান।</string>
-    <string name="entry_linked_cheque">এই এন্ট্রি ক্লিয়ার হওয়া চেক লিখেছে। চেকের পাতা থেকে বদলান।</string>
+    <string name="entry_linked_cheque">এই এন্ট্রি ক্লিয়ার হওয়া চেক লিখেছে। বদলাতে হলে আগে চেকের পাতায় চেকটি মুছুন, তারপর এই এন্ট্রি।</string>
     <string name="entry_linked_sale">এই এন্ট্রি কাউন্টারের বিক্রি লিখেছে। বিক্রি বাতিল করুন বা ফেরত নিন।</string>
     <string name="entry_linked_return">এই এন্ট্রি একটি ফেরত লিখেছে। তার বদলে ফেরত বাতিল করুন।</string>
     <string name="pos_return_void_day_closed">এই ফেরতের দিন বন্ধ হয়ে গেছে, তাই এটি বাতিল করা যায় না। তার বদলে পণ্যগুলো নতুন বিক্রিতে লিখুন।</string>
@@ -4081,14 +4081,14 @@
 
     <!-- Own digits on printed sheets, offered for Arabic, Sindhi, Farsi and Bengali (21 Oct 2026) -->
     <string name="print_native_digits">ছাপায় বাংলা অঙ্ক</string>
-    <string name="print_native_digits_help">চালান, বিবরণী ও রিপোর্ট 123-এর বদলে ১২৩ দিয়ে ছাপা হবে। স্ক্রিন ও আপনি যা লেখেন তা 0-9 থাকবে।</string>
+    <string name="print_native_digits_help">ইনভয়েস, স্টেটমেন্ট ও রিপোর্ট 123-এর বদলে ১২৩ দিয়ে ছাপা হবে। স্ক্রিন ও আপনি যা লেখেন তা 0-9 থাকবে।</string>
 
     <!-- The shop's country (21 Oct 2026): WhatsApp code, tax name, week, calendar, wallets follow it -->
     <string name="bp_country">দেশ</string>
-    <string name="bp_country_help">হোয়াটসঅ্যাপের কান্ট্রি কোড, কর নম্বরের নাম, সপ্তাহের প্রথম দিন ও ক্যালেন্ডার এটি দিয়ে ঠিক হয়। অঙ্ক কখনো বদলায় না।</string>
+    <string name="bp_country_help">WhatsApp-এর কান্ট্রি কোড, কর নম্বরের নাম, সপ্তাহের প্রথম দিন ও ক্যালেন্ডার এটি দিয়ে ঠিক হয়। অঙ্ক কখনো বদলায় না।</string>
     <string name="country_other">অন্যান্য</string>
     <string name="country_ask_title">আপনার দোকান কোন দেশে?</string>
-    <string name="country_ask_body">অ্যাপ এটি হোয়াটসঅ্যাপ নম্বর, কর নম্বরের নাম ও সপ্তাহের জন্য ব্যবহার করে। পরে ব্যবসার প্রোফাইল থেকে বদলাতে পারবেন।</string>
+    <string name="country_ask_body">অ্যাপ এটি WhatsApp নম্বর, কর নম্বরের নাম ও সপ্তাহের জন্য ব্যবহার করে। পরে ব্যবসার প্রোফাইল থেকে বদলাতে পারবেন।</string>
 
     <!-- The wallet field's hint names the shop's country's services (21 Oct 2026) -->
     <string name="wallet_hint_country">মোবাইল ওয়ালেট নম্বর (%1$s)</string>
@@ -4151,7 +4151,7 @@
     <string name="live_mismatch">দুটো খাতা মিলছে না। নতুন কপির জন্য আবার যুক্ত করুন।</string>
     <string name="live_sent">পাঠানো হয়েছে। কম্পিউটারে হ্যাঁ চাপুন, যাতে তার খাতা এই ফোনের খাতা দিয়ে বদলে যায়।</string>
     <string name="live_receive">দোকানের খাতা এই ফোনে নিন</string>
-    <string name="live_receive_steps">যে ফোনে দোকানের খাতা আছে, সেখানে ব্যাকআপ → লাইভ সিঙ্ক → যুক্ত করুন খুলে এই কোডটি স্ক্যান করুন। দুটি ফোন একই ওয়াই-ফাইতে থাকতে হবে। এই উইন্ডো 15 মিনিট অপেক্ষা করে।</string>
+    <string name="live_receive_steps">যে ফোনে দোকানের খাতা আছে, সেখানে ব্যাকআপ → কম্পিউটারের সাথে লাইভ সিঙ্ক → কম্পিউটারের সাথে যুক্ত করুন খুলে এই কোডটি স্ক্যান করুন। দুটি ফোন একই ওয়াই-ফাইতে থাকতে হবে। এই উইন্ডো 15 মিনিট অপেক্ষা করে।</string>
     <string name="live_receive_offer">“%1$s” এই ফোনকে দোকানের খাতা দিতে চায়।\n\nকোড: %2$s — ওই ফোনেও একই চারটি অঙ্ক দেখাতে হবে।\n\nএই ফোনের নিজের খাতা দোকানের খাতা দিয়ে বদলে যাবে। এরপর ফোনগুলো ইন্টারনেট রিলের মাধ্যমে একসাথে একটি খাতা রাখবে।</string>
     <string name="live_receive_done">হয়ে গেছে। এই ফোন এখন দোকানের খাতা তার অন্য ডিভাইসগুলোর সাথে রাখে।</string>
     <string name="live_receive_no_wifi">এই ফোন কোনো ওয়াই-ফাইতে নেই। দোকানের ওয়াই-ফাইতে যুক্ত হয়ে আবার চেষ্টা করুন।</string>
@@ -4207,16 +4207,205 @@
     <string name="fc_files_of_type">ফাইলের ধরন:</string>
     <string name="pos_void_shift_closed">যে শিফটে এই বিক্রি হয়েছিল তা গুনে বন্ধ হয়ে গেছে। বাতিল না করে ফেরত করুন।</string>
     <string name="pos_customer_binned">এই গ্রাহক রিসাইকেল বিনে আছেন। আগে গ্রাহককে ফিরিয়ে আনুন। কিছুই লেখা হয়নি।</string>
-    <string name="pos_held_gone">এই রাখা টিকিটটি আগেই বিক্রি হয়েছে বা সরানো হয়েছে, হয়তো অন্য ডিভাইসে। কিছুই লেখা হয়নি।</string>
+    <string name="pos_held_gone">এই রাখা বিলটি আগেই বিক্রি হয়েছে বা সরানো হয়েছে, হয়তো অন্য ডিভাইসে। কিছুই লেখা হয়নি।</string>
     <string name="pos_ticket_not_posted">এই বিক্রিটি আর নথিভুক্ত নেই (বাতিল বা সরানো হয়েছে)। কিছুই লেখা হয়নি।</string>
-    <string name="pos_post_failed">বিক্রি সংরক্ষণ হয়নি। কিছুই লেখা হয়নি; টিকিট এখনও কাউন্টারে আছে।</string>
-    <string name="pos_hold_failed">টিকিট রাখা যায়নি। এটি এখনও কাউন্টারে আছে।</string>
+    <string name="pos_post_failed">বিক্রি সংরক্ষণ হয়নি। কিছুই লেখা হয়নি; বিল এখনও কাউন্টারে আছে।</string>
+    <string name="pos_hold_failed">বিল রাখা যায়নি। এটি এখনও কাউন্টারে আছে।</string>
     <string name="pos_void_failed">বিক্রি বাতিল করা যায়নি। কিছুই বদলায়নি।</string>
     <string name="pos_return_failed">ফেরত সংরক্ষণ হয়নি। কিছুই লেখা হয়নি।</string>
     <string name="book_merge_failed">কিছুই যোগ হয়নি। এই খাতা আগের মতোই আছে।</string>
     <string name="products_export_failed">পণ্যের ফাইল তৈরি করা যায়নি।</string>
     <string name="save_failed_storage_full">সংরক্ষণ হয়নি: ফোনের স্টোরেজ ভরে গেছে। কিছু জায়গা খালি করে আবার লিখুন।</string>
     <string name="save_failed_not_saved">সংরক্ষণ হয়নি: কিছু একটা ভুল হয়েছে। দয়া করে দেখে আবার লিখুন।</string>
+    <!-- 22 Dec 2026, the audit round: words for the new states and questions (failed reads, twins for the computer). -->
+    <string name="running_balance_side">বাকি: %1$s · %2$s</string>
+    <string name="try_again">আবার চেষ্টা করুন</string>
+    <string name="read_failed">আপনার খাতা পড়া যায়নি। কিছুই হারায়নি। আবার চেষ্টা করুন।</string>
+    <string name="range_7_days">গত 7 দিন</string>
+    <string name="range_30_days">গত 30 দিন</string>
+    <string name="plan_you_owe_them">আপনি তাদের %1$s দেবেন। প্ল্যান শুধু আপনার পাওনা টাকার জন্য।</string>
+    <string name="plan_reopen">আবার খুলুন</string>
+    <string name="plan_close_confirm">এই প্ল্যান সম্পূর্ণ চিহ্নিত করবেন? শোধ হয়েছে %1$s, বাকি %2$s।</string>
+    <string name="pick_which_party">%1$s নামে দুটি খাতা আছে। তালিকা থেকে সঠিকটি বেছে নিন।</string>
+    <string name="cost_owner_only">শুধু মালিকের জন্য</string>
+    <string name="picture_not_saved">সেভ হয়েছে, কিন্তু ছবি সেভ করা যায়নি। ছবিটি আবার যোগ করুন।</string>
+    <string name="business_figures_unknown">এই দোকানের হিসাব এখন পড়া যায়নি।</string>
+    <string name="backup_unreadable_title">শেষ ব্যাকআপ যাচাই করা যায়নি</string>
+    <string name="backup_unreadable_body">নতুন ব্যাকআপ তৈরি হয়েছে কিন্তু ফিরে পড়া যায়নি, তাই আপনার আগের ভালো ব্যাকআপটি রাখা হয়েছে। ব্যাকআপ খুলে আবার চেষ্টা করুন।</string>
+    <string name="copy_failed_title">%1$s থেকে দৈনিক কপি তৈরি হয়নি</string>
+    <string name="copy_failed_space">স্টোরেজ ভরে গেছে। কিছু জায়গা খালি করুন, যাতে আপনার খাতার কপি প্রতিদিন হতে পারে।</string>
+    <string name="copy_failed_other">কপি তৈরি করা যায়নি। দৈনিক কপি খুলে আবার চেষ্টা করুন।</string>
+    <string name="shop_damaged_title">%1$s-এ নজর দেওয়া দরকার</string>
+    <string name="drive_not_reached">Google Drive-এ পৌঁছানো যায়নি। আপনার ব্যাকআপ এখনো দেখা হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+    <string name="drive_disconnect_ask">Google Drive বিচ্ছিন্ন করবেন? আবার যুক্ত না করা পর্যন্ত অটোমেটিক ব্যাকআপ বন্ধ থাকবে। Drive-এ থাকা আগের ব্যাকআপ সেখানেই থাকবে।</string>
+    <string name="restore_photos_missing">এগুলোর ছবি রিস্টোর করা যায়নি: %1$s</string>
+    <string name="conflict_stands_twice">এই পেমেন্ট দুবার আছে: দুই ডিভাইসেই লেখা হয়েছে। দেখে একটি মুছুন।</string>
+    <string name="conflict_entry">এন্ট্রি</string>
+    <string name="conflict_clear_ask">এই পার্থক্য সরাবেন? এটি আর দেখা যাবে না।</string>
+    <string name="audit_cheque_added">চেক যোগ করা হয়েছে</string>
+    <string name="audit_doc_added">নথি তৈরি হয়েছে</string>
+    <string name="audit_doc_edited">নথি বদলানো হয়েছে</string>
+    <string name="audit_plan_closed">কিস্তির প্ল্যান সম্পূর্ণ হয়েছে</string>
+    <string name="audit_plan_reopened">কিস্তির প্ল্যান আবার খোলা হয়েছে</string>
+    <string name="audit_plan_deleted">কিস্তির প্ল্যান মোছা হয়েছে</string>
+    <string name="audit_party_edited">গ্রাহক বা সরবরাহকারীর তথ্য বদলানো হয়েছে</string>
+    <string name="audit_credit_limit">বাকির সীমা বদলানো হয়েছে</string>
+    <string name="audit_staff_pay_deleted">কর্মীর পেমেন্ট মোছা হয়েছে</string>
+    <string name="invoice_rounding_note">অঙ্ক পূর্ণ করার পার্থক্য</string>
+    <string name="restore_pointer_cleared">এই ফাইলের কিছু পুরোনো লিংক কোনো কিছুর সঙ্গে যুক্ত ছিল না, সেগুলো সরানো হয়েছে। কোনো এন্ট্রি বা অঙ্ক বদলায়নি।</string>
+    <string name="adjust_preview">%1$s → %2$s</string>
+    <string name="qty_not_zero">পরিমাণ লিখুন, 0 নয়।</string>
+    <string name="fill_both_or_clear">দুটি ঘরই পূরণ করুন, অথবা দুটিই খালি রাখুন।</string>
+    <string name="percent_over_100">শতাংশ 100-এর বেশি হতে পারে না।</string>
+    <string name="due_before_bill">পরিশোধের তারিখ বিলের তারিখের আগে।</string>
+    <string name="no_due_date">পরিশোধের তারিখ নেই</string>
+    <string name="no_number_short">নম্বর নেই</string>
+    <string name="add_prices">দর লিখুন</string>
+    <string name="products_exported">পণ্যের ফাইল সেভ হয়েছে।</string>
+    <string name="bin_register_no_batches">এখনো কোনো ব্যাচ নেই। PDF-এ আপনার স্টকের তালিকা আছে।</string>
+    <string name="file_save_failed">ফাইলটি ডাউনলোডসে সেভ করা যায়নি।</string>
+    <string name="scheme_unclaim_ask">এই দাবি “পাওয়া যায়নি” চিহ্নিত করবেন? লেখা অঙ্ক %1$s মুছে যাবে।</string>
+    <string name="trace_bought_on">%1$s তারিখে কেনা</string>
+    <string name="invoice_line_incomplete">লাইন %1$d সম্পূর্ণ নয়। এর নাম, পরিমাণ ও দর লিখুন।</string>
+    <string name="doc_no_phone">এই নথিতে নম্বর নেই। বদলে ফোন নম্বর যোগ করুন।</string>
+    <string name="doc_already_gone">এই নথি আগেই বাতিল বা মুছে ফেলা হয়েছে।</string>
+    <string name="doc_number_used">%1$s আগেই অন্য নথিতে আছে। তবুও সেভ করবেন?</string>
+    <string name="doc_saved">সেভ হয়েছে: %1$s</string>
+    <string name="doc_details">নথির বিবরণ</string>
+    <string name="profile_kept_at_once">এই সুইচগুলোর পরিবর্তন সঙ্গে সঙ্গে সেভ হয়।</string>
+    <string name="profile_remove_ask">এই ছবি সরাবেন? এটি আর আপনার কাগজে ছাপা হবে না।</string>
+    <string name="sig_discard_ask">এই স্বাক্ষর বাদ দেবেন?</string>
+    <string name="cd_change_photo">ছবি বদলান</string>
+    <string name="balance_show">ব্যালেন্স দেখান</string>
+    <string name="balance_hide">ব্যালেন্স লুকান</string>
+    <string name="bell_count">বিজ্ঞপ্তি, %1$d</string>
+    <string name="filter_nothing_found">এই ফিল্টারে কিছু পাওয়া যায়নি।</string>
+    <string name="business_more">%1$s-এর আরও বিকল্প</string>
+    <string name="followup_people">%1$d জন · %2$s আদায় করতে হবে</string>
+    <string name="report_people">%1$d গ্রাহক · %2$d সরবরাহকারী</string>
+    <string name="due_cheques_split">%1$d ব্যাংকে জমা দিতে হবে · %2$d আপনার দেওয়া চেক ভাঙানো হবে</string>
+    <string name="pay_date">পেমেন্টের তারিখ</string>
+    <string name="pay_counts_in">যে মাসে গোনা হবে: %1$s</string>
+    <string name="staff_payments_month">এই মাসের পেমেন্ট</string>
+    <string name="staff_payment_delete_ask">%1$s-এর এই পেমেন্ট মুছবেন?</string>
+    <string name="staff_more">বদলান বা সরান</string>
+    <string name="doubtful_receivables_counted">সন্দেহজনক পাওনা: %1$s (ধরা হয়েছে)</string>
+    <string name="zakat_box_unreadable">এই অঙ্ক পড়া যায়নি। আবার লিখুন।</string>
+    <string name="waris_refuse_failed">এখনো নিষেধ করা হয়নি। অনুরোধ এখনো খোলা আছে। আবার চেষ্টা করুন।</string>
+    <string name="waris_action_failed">হয়নি। কিছুই বদলায়নি। আবার চেষ্টা করুন।</string>
+    <string name="waris_code_unreadable">কোডটি পড়া যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="no_browser">ব্রাউজার পাওয়া যায়নি। পাতাটি এখানে: %1$s</string>
+    <string name="calc_settled_key_delete">শেষ সংখ্যা মুছুন</string>
+    <string name="cd_divide">ভাগ</string>
+    <string name="cd_multiply">গুণ</string>
+    <string name="cd_minus">বিয়োগ</string>
+    <string name="cd_plus">যোগ</string>
+    <string name="cd_equals">সমান</string>
+    <string name="cd_calculator">ক্যালকুলেটর</string>
+    <string name="previous_day">আগের দিন</string>
+    <string name="next_day">পরের দিন</string>
+    <string name="cd_remove_item">%1$s সরান</string>
+    <string name="state_open">খোলা</string>
+    <string name="state_closed">বন্ধ</string>
+    <string name="state_selected">বাছাই করা</string>
+    <string name="seal_answered">উত্তর এসেছে</string>
+    <string name="seal_waiting">অপেক্ষায়</string>
+    <string name="seal_gave_up">উত্তর আসেনি</string>
+    <string name="step_done">হয়ে গেছে</string>
+    <string name="rate_missing_ask">এগুলোর দর লেখা নেই: %1$s। তবুও সেভ করবেন? আপনার দেনা কম লেখা হবে।</string>
+    <string name="line_unreadable">%1$s: এই পরিমাণ বা দর পড়া যায়নি।</string>
+    <string name="bill_total_box">বিলের মোট</string>
+    <string name="order_close_ask">অর্ডার %1$s বন্ধ করবেন? এটি আর খোলা যাবে না।</string>
+    <string name="order_mark_sent">পাঠানো হয়েছে চিহ্নিত করুন</string>
+    <string name="pos_back_to_ticket">বিলে ফিরে যান</string>
+    <string name="held_count">আটকে রাখা (%1$d)</string>
+    <string name="search_products">পণ্য খুঁজুন</string>
+    <string name="order_items_count">%1$dটি পণ্য</string>
+    <string name="close_app_ask">এই বিল শেষ হয়নি। তবুও বন্ধ করবেন?</string>
+    <string name="clear_ticket_ask">%1$dটি পণ্যের এই বিল খালি করবেন?</string>
+    <string name="entry_removed">এই এন্ট্রি আর খাতায় নেই।</string>
+    <string name="home_no_entries">এখনো কোনো এন্ট্রি নেই।</string>
+    <string name="loading_quiet">একটু অপেক্ষা…</string>
+    <string name="copy_failed_clip">কপি করা যায়নি। লেখাটি বেছে Ctrl+C চাপুন।</string>
+    <string name="link_stop_failed">লিংক বন্ধ করা যায়নি। এটি এখনো খোলে। আবার চেষ্টা করুন।</string>
+    <string name="link_checking">লিংক খোঁজা হচ্ছে…</string>
+    <string name="link_stopping">লিংক বন্ধ করা হচ্ছে…</string>
+    <string name="sheet_failed">এই কাগজটি তৈরি করা যায়নি।</string>
+    <string name="plain_layout_used">সাধারণ ডিজাইনে ছাপা হয়েছে: এই ডিজাইনটি আঁকা যায়নি।</string>
+    <string name="printers_looking">প্রিন্টার খোঁজা হচ্ছে…</string>
+    <string name="copy_reading">এই কপি পড়া হচ্ছে…</string>
+    <string name="copy_stop_ask">%1$s-এ কপি করা বন্ধ করবেন?</string>
+    <string name="restored_details_missing">রিস্টোর হয়েছে। দোকানের নাম ও তথ্য লেখা যায়নি; ব্যবসার প্রোফাইল-এ দেখে নিন।</string>
+    <string name="showing_some">%2$d-এর মধ্যে %1$d দেখানো হচ্ছে</string>
+    <string name="show_more">আরও দেখান</string>
+    <string name="cash_delete_failed">মোছা হয়নি: কিছু একটা ভুল হয়েছে।</string>
+    <string name="return_void_failed">ফেরত বাতিল করা যায়নি।</string>
+    <string name="prefix_range">20 থেকে 29-এর মধ্যে একটি সংখ্যা লিখুন।</string>
+    <string name="loyalty_half">লয়্যালটির দুটি ঘরই পূরণ করুন।</string>
+    <string name="poster_limit_percent">শুধু 1 থেকে 90।</string>
+    <string name="poster_limit_days">শুধু 0 থেকে %1$d।</string>
+    <string name="poster_time_bad">সময় এভাবে লিখুন: 9:00</string>
+    <string name="poster_break_starts">বিরতি শুরু</string>
+    <string name="poster_break_ends">বিরতি শেষ</string>
+    <string name="file_replace_ask">%1$s আগে থেকেই আছে। এর জায়গায় নতুনটি রাখবেন?</string>
+    <string name="business_delete_busy">এই দোকানের ফাইল অন্য একটি প্রোগ্রাম ব্যবহার করছে। সেটি বন্ধ করে আবার চেষ্টা করুন।</string>
+    <string name="wifi_pc_save_failed">খাতা পৌঁছেছে কিন্তু সেভ করা যায়নি।</string>
+    <string name="too_long_not_printed">বেশি লম্বা: শেষের অংশ ছাপা হবে না।</string>
+    <string name="shops_found">এই কম্পিউটারে আরও দোকান পাওয়া গেছে: %1$s। এগুলো আবার যোগ করবেন?</string>
+    <string name="live_title_pc">ফোনের সাথে লাইভ সিঙ্ক</string>
+    <string name="backup_prot_explain_pc">এই কম্পিউটারে সেভ করা প্রতিটি ব্যাকআপ ফাইল, আর বাইরের ফোল্ডারের প্রতিটি কপি, আপনার পাসওয়ার্ড দিয়ে লক থাকে। অ্যাপের নিজের রাখা দৈনিক কপি লক থাকে না।</string>
+    <string name="photo_privacy_note_pc">এই ছবি এই কম্পিউটারেই থাকে। এটি আমাদের কাছে কখনো পাঠানো হয় না, আর এই কম্পিউটার যে স্টেটমেন্ট ছাপে তাতে এটি থাকে না।</string>
+    <string name="bill_photo_missing_pc">এই বিলের ছবি এই কম্পিউটারে নেই</string>
+    <string name="radar_switch_help_pc">প্রতিটি গ্রাহকের পাতায় দেখায় তিনি সাধারণত কীভাবে দেন এবং পরের পরিশোধ কবে সম্ভব। শুধু এই কম্পিউটারে; গ্রাহক কখনও দেখেন না।</string>
+    <string name="faq_a_delete_pc">উপরে “আরও” মেনুতে রিসাইকেল বিন। মোছা গ্রাহক ও এন্ট্রি সেখানে থাকে এবং ফিরিয়ে আনা যায়।</string>
+    <string name="report_crash_included_pc">— কারিগরি ক্র্যাশ রেকর্ড (আপনার কম্পিউটারে নিজে থেকে সেভ হয়েছে, ত্রুটি খুঁজতে সাহায্যের জন্য যুক্ত):</string>
+    <string name="seal_choice_help_pc">প্রতিটি ইনভয়েসের শেষে একটি সিল বসে, কাগজের তারিখ ও নম্বরসহ।</string>
+    <string name="bp_qr_help_pc">আপনার পেমেন্ট QR, ইনভয়েসের জন্য।</string>
+    <string name="rate_list_none_pc">এখনো কোনো পণ্যের দর নেই। পণ্য ও স্টক খুলুন, একটি পণ্য বেছে নিন, তারপর তথ্য সম্পাদনা বেছে নগদ বা বাকির দর লিখুন।</string>
+    <string name="bill_photo_attached_pc">বিল যুক্ত হয়েছে — বদলাতে ক্লিক করুন</string>
+    <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
+    <string name="import_balance_from">ব্যালেন্স এই কলাম থেকে নেওয়া: %1$s</string>
+    <string name="import_balance_sides">ব্যালেন্স = %1$s থেকে %2$s বাদ দিয়ে</string>
+    <string name="import_columns_unclear">এই ফাইলে অঙ্কের একাধিক কলাম আছে (%1$s) এবং কোনোটির নাম Balance নয়। সঠিক কলামের নাম Balance দিন এবং ফাইলটি আবার বেছে নিন।</string>
+    <string name="import_is_excel">এটি Excel ফাইল। Excel-এ Save As, তারপর CSV UTF-8 বেছে নিন, এবং সেই ফাইলটি এখানে বেছে নিন।</string>
+    <string name="import_not_a_list">এটি এমন তালিকা নয় যা অ্যাপ পড়তে পারে। একটি CSV ফাইল বেছে নিন।</string>
+    <string name="import_total_rows">মোটের সারি বাদ দেওয়া হয়েছে: %1$d</string>
+    <string name="import_twice">এই ফাইলে একই নাম দুবার, বাদ দেওয়া হয়েছে: %1$s</string>
+    <string name="import_in_bin">রিসাইকেল বিনে আছে, বাদ দেওয়া হয়েছে: %1$d</string>
+    <string name="import_suppliers">এর মধ্যে সরবরাহকারী: %1$d</string>
+    <string name="import_last_rows">ফাইলের শেষ সারিগুলো</string>
+    <string name="import_reading">ফাইল পড়া হচ্ছে…</string>
+    <string name="products_import_from">নাম এই কলাম থেকে: %1$s। দর এই কলাম থেকে: %2$s।</string>
+    <string name="products_import_unreadable">যে সংখ্যা পড়া যায়নি, বাদ দেওয়া হয়েছে: %1$d</string>
+    <string name="products_import_repeats">এই ফাইলে একই পণ্যের পুনরাবৃত্ত সারি, বাদ দেওয়া হয়েছে: %1$d</string>
+    <string name="adjust_undo_hint">ভুলে লেখা? “অন্য” বেছে আবার যোগ করুন।</string>
+    <string name="merge_different_kinds">একটি গ্রাহক, অন্যটি সরবরাহকারী। গ্রাহকের খাতাটি রাখা হবে, যাতে বন্ধ করা দিনের নগদ ঠিক থাকে।</string>
+    <string name="staff_rename_open_shift">%1$s-এর শিফট খোলা আছে। আগে সেটি বন্ধ করুন, তারপর নাম বদলান।</string>
+    <string name="audit_staff_added">কর্মী যোগ করা হয়েছে</string>
+    <string name="audit_staff_edited">কর্মীর তথ্য বদলানো হয়েছে</string>
+    <string name="audit_staff_removed">কর্মী সরানো হয়েছে</string>
+    <string name="audit_staff_paid">কর্মীকে পেমেন্ট করা হয়েছে</string>
+    <string name="audit_signature_replaced">স্বাক্ষর আবার নেওয়া হয়েছে</string>
+    <string name="audit_shop_details">দোকানের তথ্য বদলানো হয়েছে</string>
+    <string name="notif_open_to_see">দেখতে অ্যাপ খুলুন।</string>
+    <string name="drive_fail_storage">আপনার Google স্টোরেজ ভরে গেছে, তাই নতুন ব্যাকআপ হয়নি। আপনার Google অ্যাকাউন্টে কিছু জায়গা খালি করুন। আপনার আগের ব্যাকআপ অক্ষত আছে।</string>
+    <string name="drive_fail_permission">Google Drive আর এই অ্যাপকে অনুমতি দিচ্ছে না। ব্যাকআপে গিয়ে Google Drive আবার যুক্ত করুন। আপনার আগের ব্যাকআপ অক্ষত আছে।</string>
+    <string name="drive_fail_signin">আপনার Google সাইন ইন শেষ হয়ে গেছে। ব্যাকআপে গিয়ে আবার সাইন ইন করুন। আপনার আগের ব্যাকআপ অক্ষত আছে।</string>
+    <string name="drive_fail_phone_full">এই ফোনে ব্যাকআপ তৈরির জায়গা নেই। কিছু জায়গা খালি করে আবার চেষ্টা করুন।</string>
+    <string name="drive_fail_other">Google Drive-এ ব্যাকআপ হয়নি (%1$s)। আপনার আগের ব্যাকআপ অক্ষত আছে।</string>
+    <string name="register_bill_no_items">পণ্য ছাড়া বিল</string>
+    <string name="register_sent_back">সরবরাহকারীকে ফেরত পাঠানো</string>
+    <string name="bills_with_bill_only">যে সরবরাহকারীদের বিল আছে</string>
+    <string name="live_pending_not_taken">ফোনের খাতা যুক্ত হয়নি, আর কোনো দোকান বদলায়নি। ফোনটি আবার যুক্ত করুন।</string>
+    <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
+    <string name="conflict_kept_in_bin">অন্য ডিভাইসে চিরতরে মোছা হয়েছে। এখানে রিসাইকেল বিনে রাখা আছে।</string>
+    <string name="erase_sharing_left">এই দোকানগুলোর শেয়ার করা কপি এখনো ফিরিয়ে নেওয়া যায়নি: %1$s। ইন্টারনেট দেখে আবার চেষ্টা করুন। এখন সব মুছলে ওয়ারিশ বা গ্রাহক তবুও সেগুলো খুলতে পারেন, আর এই ফোন তা থামাতে পারবে না।</string>
+    <string name="contacts_read_failed">ফোনের কন্ট্যাক্ট পড়া যায়নি। দয়া করে আবার চেষ্টা করুন।</string>
+    <string name="stock_nothing_low">কোনো পণ্যের স্টক কম নেই।</string>
+    <string name="picture_rotate">ছবি ঘোরান</string>
+    <string name="zoom_in">বড় করুন</string>
+    <string name="zoom_out">ছোট করুন</string>
+    <string name="zoom_fit">পুরো পাতা দেখান</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d সংশোধন লেখা হলো</item>
         <item quantity="other">%1$d সংশোধন লেখা হলো</item>
@@ -4244,7 +4433,7 @@
     <string name="live_receive_not_give">এটি কম্পিউটারের খাতা দেওয়ার কোড নয়। কম্পিউটারে আরও → লাইভ সিঙ্ক → এই খাতা কোনো ফোনকে দিন খুলে সেখানে দেখানো কোডটি স্ক্যান করুন।</string>
     <string name="live_receive_offer_pc">“%1$s” (কম্পিউটার) এই ফোনকে দোকানের খাতা দিতে চায়।\n\nকোড: %2$s — কম্পিউটারেও একই চারটি অঙ্ক দেখাতে হবে।\n\nএই ফোনের নিজের খাতা দোকানের খাতা দিয়ে বদলে যাবে। এরপর এই ফোন আর কম্পিউটার দোকানের ওয়াই-ফাই ও ইন্টারনেট রিলের মাধ্যমে একসাথে একটি খাতা রাখবে।</string>
     <string name="live_receive_pc_refused">কম্পিউটার তার খাতা দেয়নি। এর কোড একবারই কাজ করে, আর শুধু তখনই যখন এর লাইভ সিঙ্ক জানালাটি খোলা থাকে: সেখানে নতুন কোড বানিয়ে সেটি স্ক্যান করুন।</string>
-    <string name="live_receive_pc_unreachable">কম্পিউটারে পৌঁছানো গেল না। দেখুন দুটোই একই ওয়াই-ফাইতে আছে, কম্পিউটারে লাইভ সিঙ্ক জানালাটি খোলা আছে, এবং উইন্ডোজ রোশন খাতাকে নেটওয়ার্কের অনুমতি দিয়েছে।</string>
+    <string name="live_receive_pc_unreachable">কম্পিউটারে পৌঁছানো গেল না। দেখুন দুটোই একই ওয়াই-ফাইতে আছে, কম্পিউটারে লাইভ সিঙ্ক জানালাটি খোলা আছে, এবং Windows রোশন খাতাকে নেটওয়ার্কের অনুমতি দিয়েছে।</string>
     <string name="report_sync_notes_included">— লাইভ সিঙ্ক নোট (ক্র্যাশ নয়: যেসব সমস্যার পর লাইভ সিঙ্ক আবার চেষ্টা করেছে; কোনো নাম, টাকার অঙ্ক বা চাবি নেই):</string>
     <string name="live_phone_relay_ask">দুটি ফোন শুধু ইন্টারনেট রিলের মাধ্যমে মেলে। এই খাতা অন্য ফোনে পাঠালে এর জন্য “ইন্টারনেট দিয়েও” চালু হবে। অন্য ফোন খাতা না নিলে এই সুইচ আগের মতো হয়ে যাবে।</string>
     <string name="live_pair_left_business">ফোনের জোড় এসেছিল যখন ব্যবসা “%1$s” খোলা ছিল, আর এখন অন্য ব্যবসা খোলা: তাই সেটি ছেড়ে দেওয়া হয়েছে, যাতে এটি এই খাতার জায়গা না নেয়। জোড়ার জন্য “%1$s” খুলুন এবং ফোনে কোডটি আবার স্ক্যান করুন।</string>
@@ -4330,9 +4519,9 @@
     <string name="auto_expiry_name">মেয়াদ শেষের আগে ব্যবস্থা</string>
     <string name="auto_expiry_title">মেয়াদ শেষের আগে ব্যবস্থা নিন</string>
     <string name="auto_expiry_body">%1$s, ব্যাচ %2$s: %3$s বাকি, মেয়াদ শেষ %4$s। বিক্রি করুন, ছাড় দিন বা ফেরত দিন।</string>
-    <string name="auto_expiry_expired_body">%1$s, ব্যাচ %2$s: %3$s বাকি, মেয়াদ শেষ হয়েছে %4$s। বিক্রি করবেন না: বাতিল হিসেবে লিখুন বা সরবরাহকারীকে ফেরত দিন।</string>
+    <string name="auto_expiry_expired_body">%1$s, ব্যাচ %2$s: %3$s বাকি, মেয়াদ শেষ হয়েছে %4$s। বিক্রি করবেন না: বাদ দিন বা সরবরাহকারীকে ফেরত দিন।</string>
     <string name="auto_expiry_expired_title">মেয়াদোত্তীর্ণ মাল তাকে</string>
-    <string name="auto_at_time">%1$sটায়</string>
+    <string name="auto_at_time">সময়: %1$s</string>
     <string name="auto_pick_hour">সময় বেছে নিন</string>
     <plurals name="auto_collect_body">
         <item quantity="one">আজ %1$d জনকে মনে করাতে হবে · %2$s</item>
@@ -4411,9 +4600,9 @@
     <string name="party_no_entries">কোনো এন্ট্রি নেই</string>
     <string name="cash_paid_now_help">বিক্রি আর পাওয়া নগদ টাকা একসাথে সেভ হয়, তাই আদায়ের কিছু বাকি থাকে না।</string>
     <!-- Customer statement redesign (2 Nov 2026) -->
-    <string name="pdf_stmt_doc_title">হিসাব বিবরণী</string>
+    <string name="pdf_stmt_doc_title">হিসাবের স্টেটমেন্ট</string>
     <string name="pdf_stmt_made_on">তৈরি: %1$s</string>
-    <string name="pdf_stmt_for">বিবরণী যার জন্য</string>
+    <string name="pdf_stmt_for">স্টেটমেন্ট যার জন্য</string>
     <string name="pdf_stmt_period_label">সময়কাল</string>
     <string name="pdf_stmt_taken">নিয়েছেন</string>
     <string name="pdf_stmt_paid">দিয়েছেন</string>
@@ -4586,8 +4775,8 @@
     <string name="stmt_add_help">এগুলো আপনার গ্রাহকের কাছে যাওয়া স্টেটমেন্টে ছাপা হয়। যা জানা আছে লিখুন, বাকি ফাঁকা রাখুন।</string>
     <string name="stmt_add_pay_section">গ্রাহক আপনাকে কীভাবে পরিশোধ করবেন</string>
     <string name="stmt_add_open_profile">সম্পূর্ণ প্রোফাইল</string>
-    <string name="stmt_add_nothing">অন্তত একটি তথ্য লিখুন, অথবা বাতিল চাপুন।</string>
-    <string name="stmt_add_check_then_save">উপরে চিহ্নিত ঘরটি দেখুন, অথবা যেমন লিখেছেন তেমন রাখতে আবার সংরক্ষণ চাপুন।</string>
+    <string name="stmt_add_nothing">অন্তত একটি তথ্য লিখুন, অথবা “বাতিল” চাপুন।</string>
+    <string name="stmt_add_check_then_save">উপরে চিহ্নিত ঘরটি দেখুন, অথবা যেমন লিখেছেন তেমন রাখতে আবার “সেভ করুন” চাপুন।</string>
     <string name="security_pin_line">কাউন্টার ও পরিবর্তনগুলো এমন PIN দিয়ে সুরক্ষিত রাখে যা শুধু আপনি জানেন</string>
     <string name="audit_khata_link_sent">খাতার লিংক পাঠানো হয়েছে</string>
     <string name="audit_khata_link_stopped">খাতার লিংক বন্ধ করা হয়েছে</string>
@@ -4608,7 +4797,7 @@
         <item quantity="one">বাছাই করা %1$dটি এন্ট্রি মুছবেন? এটি রিসাইকেল বিনে যাবে। 30 দিনের মধ্যে ফিরিয়ে আনতে পারবেন।</item>
         <item quantity="other">বাছাই করা %1$dটি এন্ট্রি মুছবেন? এগুলো রিসাইকেল বিনে যাবে। 30 দিনের মধ্যে ফিরিয়ে আনতে পারবেন।</item>
     </plurals>
-    <string name="z_counter_tickets">কাউন্টারের টিকিট</string>
+    <string name="z_counter_tickets">কাউন্টারের বিল</string>
     <string name="z_sales_all">মোট বিক্রি (কাউন্টার + খাতা)</string>
     <string name="z_sec_money">টাকার আসা-যাওয়া</string>
     <string name="z_sec_drawer">ক্যাশ ড্রয়ার</string>
@@ -5097,7 +5286,7 @@
     <string name="hudhud_page_greeting">আরও → সকালের শুভেচ্ছা। দিনে একবার হুদহুদ হোমে আপনাকে সালাম দেয় আর জানায় আজ কী কাজ আছে; সেখানেই বন্ধ বা চালু করুন। শুধু এই ফোনে।</string>
     <string name="hudhud_page_duplicates">আরও → একই গ্রাহক দুবার। এটি একই রকম দেখতে রেকর্ডগুলো একসঙ্গে দেখায় — একই রকম নাম বা একই ফোন নম্বর। “দেখুন ও মেলান” চাপুন এবং বেছে নিন কোন রেকর্ডটি থাকবে। আপনি নিশ্চিত না করা পর্যন্ত কিছুই মেলানো হয় না। বাকিগুলো এটির মধ্যে চলে আসে — তাদের পুরো খাতা, বিল, চেক ও পেমেন্ট প্ল্যানসহ। কোনো টাকা যোগ বা বাদ হয় না। নাম ও নম্বর দুটিই দেখুন; দুজন আলাদা মানুষের একটি মিলে যেতেই পারে — তখন “একই নয়” চাপুন। মিলিয়ে দেওয়া রেকর্ডটি রিসাইকেল বিনে যায়, তবে খালি: এর খাতা আগেই সরে গেছে, তাই পরে ফিরিয়ে আনলে শুধু নাম ফেরে, ব্যালেন্সের দ্বিতীয় কপি নয়।</string>
     <string name="hudhud_page_viewer">আরও → সহকারীর ফোন (শুধু দেখা)। একটি ফোন খাতা লেখে। অন্য ফোনগুলো শুধু দেখে। আপনার ফোনে “কপি পাঠান” চাপুন। ফাইলটি WhatsApp-এ পাঠান। সহকারীর ফোনে এই স্ক্রিন খুলে “মালিকের ফাইল খুলুন” বেছে নিন। তারা ব্যালেন্স দেখতে ও আদায় করতে পারবে, কিন্তু কিছু বদলাতে পারবে না। প্রতিদিন সকালে নতুন কপি নিন।</string>
-    <string name="hudhud_page_waris">আরও → ওয়ারিশের চাবি। “চালু করুন” চাপুন। আপনার খাতার একটি তালাবন্ধ কপি Innovation 313-এর ইন্টারনেট রিলেতে রাখা হবে। সেখানে কেউ তা খুলতে পারে না: শুধু আপনার বেছে নেওয়া ওয়ারিশের ফোন, তাও অপেক্ষার পরে। আপনার PIN কখনো এতে থাকে না। তারপর “ওয়ারিশ যোগ করুন” চাপুন এবং তাকে তার কার্ড দিন। তিনি শুধু অনুরোধ করতে পারেন। আপনাকে সঙ্গে সঙ্গে জানানো হয় এবং আপনি না করতে পারেন। অপেক্ষার সময়ের মধ্যে আপনি না না করলে তবেই তিনি শুধু-পড়ার কপি পান। কার্ড যার হাতে থাকবে সে অনুরোধ করতে পারবে। কার্ড শুধু বিশ্বস্ত কাউকে দিন।</string>
+    <string name="hudhud_page_waris">আরও → ওয়ারিশের চাবি। “চালু করুন” চাপুন। আপনার খাতার একটি তালাবন্ধ কপি Innovation 313-এর ইন্টারনেট রিলেতে রাখা হবে। সেখানে কেউ তা খুলতে পারে না: শুধু আপনার বেছে নেওয়া ওয়ারিশের ফোন, তাও অপেক্ষার পরে। আপনার PIN কখনো এতে থাকে না। তারপর “ওয়ারিশ যোগ করুন” চাপুন এবং তাকে তার কার্ড দিন। তিনি শুধু অনুরোধ করতে পারেন। আপনাকে সঙ্গে সঙ্গে জানানো হয় এবং আপনি নিষেধ করতে পারেন। অপেক্ষার সময়ের মধ্যে আপনি না না করলে তবেই তিনি শুধু-পড়ার কপি পান। কার্ড যার হাতে থাকবে সে অনুরোধ করতে পারবে। কার্ড শুধু বিশ্বস্ত কাউকে দিন।</string>
     <plurals name="hudhud_qarz_people">
         <item quantity="one">%1$d জনের এখনো ফেরত দেওয়া বাকি</item>
         <item quantity="other">%1$d জনের এখনো ফেরত দেওয়া বাকি</item>
@@ -5110,13 +5299,13 @@
     <string name="hudhud_listen_ask_type">এর বদলে লিখব</string>
     <string name="hudhud_listen_ask_keep">শুধু এই ফোনেই রাখুন</string>
     <string name="audit_goods_linked">মাল পণ্যের সঙ্গে যুক্ত করা হয়েছে</string>
-    <string name="backup_prot_explain">অ্যাপের বাইরে সংরক্ষণ, শেয়ার বা পাঠানো প্রতিটি ব্যাকআপ ফাইল আপনার পাসওয়ার্ড দিয়ে লক থাকে। অ্যাপের নিজের রাখা কপি এবং Google Drive ব্যাকআপ লক থাকে না।</string>
+    <string name="backup_prot_explain">অ্যাপের বাইরে সংরক্ষণ, শেয়ার বা পাঠানো প্রতিটি ব্যাকআপ ফাইল আপনার পাসওয়ার্ড দিয়ে লক থাকে। অ্যাপের নিজের রাখা কপি, Google Drive ব্যাকআপ এবং সহকারীর কপি লক থাকে না।</string>
     <string name="backup_prot_switch">ব্যাকআপ ফাইল আমার পাসওয়ার্ড দিয়ে লক করুন</string>
     <string name="backup_prot_status_on">আপনার পাসওয়ার্ড দিয়ে সুরক্ষিত: আপনার সংরক্ষণ, শেয়ার বা পাঠানো প্রতিটি ব্যাকআপ ফাইল লক করা।</string>
     <string name="backup_prot_status_needs">সুরক্ষা চালু আছে। পরের ব্যাকআপ ফাইল বানানোর সময় পাসওয়ার্ড দিতে বলা হবে।</string>
     <string name="backup_prot_status_off">খোলা: যার কাছে এই ফাইল থাকবে সে আপনার খাতা পড়তে পারবে।</string>
     <string name="backup_prot_off_title">সুরক্ষা বন্ধ করবেন?</string>
-    <string name="backup_prot_off_body">ব্যাকআপ ফাইল খোলা অবস্থায় লেখা হবে। হোয়াটসঅ্যাপ, ইউএসবি, হারানো ফোন বা ইমেল থেকে যে-ই ফাইল পাবে, সে আপনার পুরো খাতা, গ্রাহক ও তাঁদের বকেয়াসহ, পড়তে পারবে। নিশ্চিত হলে তবেই বন্ধ করুন।</string>
+    <string name="backup_prot_off_body">ব্যাকআপ ফাইল খোলা অবস্থায় লেখা হবে। WhatsApp, ইউএসবি, হারানো ফোন বা ইমেল থেকে যে-ই ফাইল পাবে, সে আপনার পুরো খাতা, গ্রাহক ও তাঁদের বকেয়াসহ, পড়তে পারবে। নিশ্চিত হলে তবেই বন্ধ করুন।</string>
     <string name="backup_prot_turn_off">বন্ধ করুন</string>
     <string name="backup_prot_on_done">সুরক্ষা চালু হয়েছে। ব্যাকআপ ফাইল লক থাকবে।</string>
     <string name="backup_prot_off_done">সুরক্ষা বন্ধ হয়েছে। ব্যাকআপ ফাইল এখন খোলা: যার কাছে ফাইল থাকবে সে আপনার খাতা পড়তে পারবে।</string>
@@ -5154,9 +5343,9 @@
     <string name="hudhud_rank_best_slow">আরও বাদ পড়েছে, দোকানের স্বাভাবিক গতির দ্বিগুণের চেয়ে দেরিতে দেওয়া: %1$d।</string>
     <string name="hudhud_about_sent_log">আমি কী পাঠানো হয়েছে তার রেকর্ড রাখি না, তাই আজ কাকে রিমাইন্ডার, PDF বা স্টেটমেন্ট গেছে বলতে পারি না। ফলো-আপ স্ক্রিনে আপনার খোলা রিমাইন্ডারগুলো দেখা যায়।</string>
     <string name="hudhud_about_set_language">আমি নিজে ভাষা বদলাতে পারি না। ভাষার স্ক্রিন খুলতে ট্যাপ করুন এবং সেখানেই বেছে নিন।</string>
-    <string name="hudhud_about_set_pin">আমি কখনো কণ্ঠে বা টাইপ করে কোনো পিন নিই না, বদলাইও না। ক্যাশিয়ারের পিন স্টাফ স্ক্রিনে সেট করা হয়। খুলতে ট্যাপ করুন।</string>
+    <string name="hudhud_about_set_pin">আমি কখনো কণ্ঠে বা টাইপ করে কোনো PIN নিই না, বদলাইও না। ক্যাশিয়ারের PIN স্টাফ স্ক্রিনে সেট করা হয়। খুলতে ট্যাপ করুন।</string>
     <string name="hudhud_about_set_voice">আমার কণ্ঠ আর যে নামে আপনাকে ডাকি, তা আমার কণ্ঠের সেটিংসে আছে। আমি নিজে এগুলো বদলাতে পারি না।</string>
-    <string name="hudhud_about_set_any">আমি নিজে সেটিংস বদলাতে পারি না। বলুন কোনটি: ভাষা, পিন, আমার কণ্ঠ বা দোকানের তথ্য, আমি জায়গাটা দেখিয়ে দেব।</string>
+    <string name="hudhud_about_set_any">আমি নিজে সেটিংস বদলাতে পারি না। বলুন কোনটি: ভাষা, PIN, আমার কণ্ঠ বা দোকানের তথ্য, আমি জায়গাটা দেখিয়ে দেব।</string>
     <string name="hudhud_about_hear_again">দুঃখিত, হয়তো আপনার কথা পুরোটা শুনতে পাইনি। দয়া করে একটু ধীরে আবার বলুন, পুরোটা শুনে উত্তর দেব।</string>
     <string name="hudhud_about_hear_again_named">দুঃখিত %1$s, হয়তো আপনার কথা পুরোটা শুনতে পাইনি। দয়া করে একটু ধীরে আবার বলুন, পুরোটা শুনে উত্তর দেব।</string>
     <string name="hudhud_about_listening">জি, আমি শুনছি। দয়া করে পুরোটা বলুন।</string>
@@ -5286,7 +5475,7 @@
     <string name="hudhud_kn_k107_exc">এটা এক মালিকের দোকানের জন্য; বেতনভুক্ত কর্মচারী সাধারণ খরচ।</string>
     <string name="hudhud_kn_k108_title">বিক্রির দিনে লেখা, নাকি টাকা আসার দিনে</string>
     <string name="hudhud_kn_k108_def">ক্যাশ বেসিসে বিক্রি বা খরচ সেই দিন লেখা হয় যেদিন টাকা নড়ে। অ্যাক্রুয়াল বেসিসে সেই দিন লেখা হয় যেদিন সেটা ঘটে, টাকা পরে এলেও।</string>
-    <string name="hudhud_kn_k108_ex">20,000 টাকার মাল 28 January বাকিতে বিক্রি হলো আর 5 February শোধ হলো: অ্যাক্রুয়াল বেসিসে এটা January-র বিক্রি, ক্যাশ বেসিসে February-র।</string>
+    <string name="hudhud_kn_k108_ex">20,000 টাকার মাল 28 জানুয়ারি বাকিতে বিক্রি হলো আর 5 ফেব্রুয়ারি শোধ হলো: অ্যাক্রুয়াল বেসিসে এটা জানুয়ারি-র বিক্রি, ক্যাশ বেসিসে ফেব্রুয়ারি-র।</string>
     <string name="hudhud_kn_k108_exc">এই অ্যাপ বাকির বিক্রিকে বিক্রির দিনের লাভে ধরে, আর টাকা যেদিন আসে সেদিন ক্যাশবাক্সে ধরে।</string>
     <string name="hudhud_kn_k109_title">অবচয় (ডেপ্রিসিয়েশন)</string>
     <string name="hudhud_kn_k109_def">অবচয় অনেক দিন চলা জিনিসের, যেমন ফ্রিজার বা দাঁড়িপাল্লার, খরচ সেই কয়েক বছরে ভাগ করে দেয় যে কয়েক বছর সেটা ব্যবহার হবে। এটা জিনিসের ক্ষয়ের একটা খাতার অঙ্ক, প্রতি বছর দেওয়া টাকা নয়।</string>
@@ -5298,7 +5487,7 @@
     <string name="hudhud_kn_k110_exc">যে তফাত সময় দিয়ে বোঝা যায় না, যেমন ব্যাংকের চার্জ বা কোনো ভুল, তা ব্যাংকের কাছে যাচাই করা দরকার।</string>
     <string name="hudhud_kn_k111_title">এন্ট্রির পেছনে কাগজ রাখুন</string>
     <string name="hudhud_kn_k111_def">যে এন্ট্রির পেছনে কাগজ থাকে সেটা বেশি শক্ত: বিল, রসিদ, ব্যাংকের স্লিপ। কাগজগুলো তারিখ ধরে একসাথে রাখুন, যাতে কোনো অঙ্ক নিয়ে প্রশ্ন উঠলে কাগজ দেখে জবাব দেওয়া যায়।</string>
-    <string name="hudhud_kn_k111_ex">খাতায় লেখা আছে 12 March সরবরাহকারীকে 45,000 দেওয়া হয়েছে; 12 March তারিখের 45,000 টাকার ব্যাংক স্লিপ পরের যেকোনো প্রশ্নের মীমাংসা করে।</string>
+    <string name="hudhud_kn_k111_ex">খাতায় লেখা আছে 12 মার্চ সরবরাহকারীকে 45,000 দেওয়া হয়েছে; 12 মার্চ তারিখের 45,000 টাকার ব্যাংক স্লিপ পরের যেকোনো প্রশ্নের মীমাংসা করে।</string>
     <string name="hudhud_kn_k111_exc">কাগজ কত দিন রাখতে হবে তা আপনার এলাকার আইনের ওপর নির্ভর করে।</string>
     <string name="hudhud_kn_k112_title">বিক্রি মানে লাভ নয়</string>
     <string name="hudhud_kn_k112_def">বিক্রি (রেভিনিউ) হলো বেচে পাওয়া সব টাকা, যা থেকে এখনো কোনো খরচ বাদ যায়নি। লাভ হলো মালের খরচ আর দোকানের খরচের পর যা থাকে।</string>
@@ -5306,7 +5495,7 @@
     <string name="hudhud_kn_k112_exc">বাকির বিক্রি ক্যাশবাক্সে আসার আগেই বিক্রিতে ধরা হয়।</string>
     <string name="hudhud_kn_k113_title">লাভের রিপোর্ট আর ব্যালেন্স শিট</string>
     <string name="hudhud_kn_k113_def">লাভের রিপোর্ট (আয় বিবরণী) এক সময়ের বিক্রি, খরচ আর লাভ দেখায়। ব্যালেন্স শিট এক দিনে দেখায় দোকানের কী আছে, কত দেওয়ার আছে আর মালিকের জন্য কী থাকে।</string>
-    <string name="hudhud_kn_k113_ex">January: বিক্রি 500,000 থেকে খরচ 460,000 বাদ দিলে লাভ 40,000। 31 January: দোকানের মাল 400,000, দেওয়ার 130,000, মালিকের জন্য 270,000।</string>
+    <string name="hudhud_kn_k113_ex">জানুয়ারি: বিক্রি 500,000 থেকে খরচ 460,000 বাদ দিলে লাভ 40,000। 31 জানুয়ারি: দোকানের মাল 400,000, দেওয়ার 130,000, মালিকের জন্য 270,000।</string>
     <string name="hudhud_kn_k113_exc">এই অ্যাপের রিপোর্ট মালিকের দিকনির্দেশনার জন্য, নিরীক্ষিত হিসাব নয়।</string>
     <string name="hudhud_kn_k207_title">গ্রস প্রফিট</string>
     <string name="hudhud_kn_k207_def">গ্রস প্রফিট হলো বিক্রির টাকা থেকে মালের নিজের খরচ বাদ দিলে যা থাকে। ভাড়া, বেতন আর অন্য চলতি খরচ এখনো বাদ যায়নি।</string>
@@ -5378,19 +5567,19 @@
     <string name="hudhud_kn_k309_exc">ঠিক করা সময়ের পরে শোধ করলে বিশ্বাস আর সরবরাহকারীর কাছে সুনাম নষ্ট হতে পারে।</string>
     <string name="hudhud_kn_k310_title">সরবরাহকারীর শর্ত: নেট 30</string>
     <string name="hudhud_kn_k310_def">নেট 30 মানে পুরো বিল চালানের তারিখ থেকে 30 দিন পরে দিতে হবে। অন্য শর্ত মাসের শেষ থেকে বা মাল পৌঁছানোর দিন থেকে গোনা হয়।</string>
-    <string name="hudhud_kn_k310_ex">1 March তারিখের 90,000 টাকার বিল নেট 30 শর্তে 31 March দিতে হবে।</string>
+    <string name="hudhud_kn_k310_ex">1 মার্চ তারিখের 90,000 টাকার বিল নেট 30 শর্তে 31 মার্চ দিতে হবে।</string>
     <string name="hudhud_kn_k310_exc">সবসময় পড়ে নিন গণনা কোন দিন থেকে শুরু হয়।</string>
     <string name="hudhud_kn_k311_title">মৌসুমের জন্য নগদের পরিকল্পনা</string>
     <string name="hudhud_kn_k311_def">অনেক দোকান মৌসুমের আগে স্টক কেনে আর টাকা পায় তার পরে। এই ফাঁকের জন্য নগদের হিসাব করুন: কেনা স্টক, চলতি খরচ আর টাকা কবে ফিরবে।</string>
-    <string name="hudhud_kn_k311_ex">October-এ 400,000 টাকার মৌসুমি স্টক কেনা, ছয় মাসের চলতি খরচ মাসে 60,000, টাকা বেশিরভাগ April থেকে ফিরবে: 760,000 লাগবে; হাতে 150,000 থাকলে 610,000 এখনো জোগাড় করতে হবে।</string>
-    <string name="hudhud_kn_k311_exc">কিছু পাওনা April-এর আগেও আসে: যেগুলো নিয়ে নিশ্চিত শুধু সেগুলো ধরে পরিকল্পনা করুন।</string>
+    <string name="hudhud_kn_k311_ex">অক্টোবর-এ 400,000 টাকার মৌসুমি স্টক কেনা, ছয় মাসের চলতি খরচ মাসে 60,000, টাকা বেশিরভাগ এপ্রিল থেকে ফিরবে: 760,000 লাগবে; হাতে 150,000 থাকলে 610,000 এখনো জোগাড় করতে হবে।</string>
+    <string name="hudhud_kn_k311_exc">কিছু পাওনা এপ্রিল-এর আগেও আসে: যেগুলো নিয়ে নিশ্চিত শুধু সেগুলো ধরে পরিকল্পনা করুন।</string>
     <string name="hudhud_kn_k312_title">জানা বিলের জন্য টাকা আলাদা রাখুন</string>
     <string name="hudhud_kn_k312_def">যে বিল আসবে বলে জানেন, যেমন লাইসেন্স নবায়ন বা বার্ষিক ফি, তার জন্য প্রতি মাসে একটা নির্দিষ্ট অঙ্ক আলাদা রাখুন। দৈনিক কেনার টাকা থেকে সেটা আলাদা রাখুন।</string>
     <string name="hudhud_kn_k312_ex">বার্ষিক লাইসেন্স 60,000 টাকার: প্রতি মাসে 5,000 আলাদা রাখলে 60,000 তৈরি থাকবে।</string>
     <string name="hudhud_kn_k312_exc">আলাদা রাখা টাকা বাড়তি লাভ নয়: তা স্টকে খরচ করবেন না।</string>
     <string name="hudhud_kn_k313_title">টেকসই জিনিস আর ফুরিয়ে যাওয়া জিনিস</string>
     <string name="hudhud_kn_k313_def">যে টাকা টেকসই জিনিসে লাগে, যেমন ফ্রিজার বা র‍্যাক, তা মূলধনী খরচ: সেটা দোকানের কাছে থাকে আর তার খরচ তার বছরগুলোতে ভাগ হয়। যে টাকা ফুরিয়ে যাওয়া জিনিসে লাগে, যেমন বিদ্যুৎ বা প্যাকিং, তা মাসের চলতি খরচ।</string>
-    <string name="hudhud_kn_k313_ex">90,000 টাকার ফ্রিজার মূলধনী খরচ; 8,000 টাকার বিদ্যুৎ চলতি খরচ: January-র খরচে 8,000 ধরা হয়, 90,000 নয়।</string>
+    <string name="hudhud_kn_k313_ex">90,000 টাকার ফ্রিজার মূলধনী খরচ; 8,000 টাকার বিদ্যুৎ চলতি খরচ: জানুয়ারি-র খরচে 8,000 ধরা হয়, 90,000 নয়।</string>
     <string name="hudhud_kn_k313_exc">যে ছোট যন্ত্র কয়েক মাস চলে তা সাধারণত শুধু চলতি খরচ।</string>
     <string name="hudhud_kn_k405_title">স্টক টার্নওভার</string>
     <string name="hudhud_kn_k405_def">স্টক টার্নওভার মানে দোকান বছরে কতবার তার স্টক বেচে আবার ভরে: বিক্রি হওয়া মালের খরচ / গড় স্টক। বেশি সংখ্যার মানে স্টকে আটকে থাকা টাকা তাড়াতাড়ি ফেরে।</string>
@@ -5442,7 +5631,7 @@
     <string name="hudhud_kn_k509_exc">জানাশোনা পুরোনো গ্রাহকের জন্য ছোট একটা লিখিত নোটই যথেষ্ট হতে পারে।</string>
     <string name="hudhud_kn_k510_title">পরের তারিখের চেক</string>
     <string name="hudhud_kn_k510_def">পরের তারিখের (পোস্ট-ডেটেড) চেকে এমন তারিখ থাকে যা আপনি পাওয়ার দিনের পরে। নেগোশিয়েবল ইনস্ট্রুমেন্টস অ্যাক্ট শুধু পরের তারিখ আছে বলে চেককে অবৈধ বলে না।</string>
-    <string name="hudhud_kn_k510_ex">15 February তারিখের 50,000 টাকার চেক 1 February পেলেন: তারিখসহ অপেক্ষমাণ হিসেবে লিখুন, আর টাকা পাওয়া ধরুন তখনই যখন তা ক্লিয়ার হয়।</string>
+    <string name="hudhud_kn_k510_ex">15 ফেব্রুয়ারি তারিখের 50,000 টাকার চেক 1 ফেব্রুয়ারি পেলেন: তারিখসহ অপেক্ষমাণ হিসেবে লিখুন, আর টাকা পাওয়া ধরুন তখনই যখন তা ক্লিয়ার হয়।</string>
     <string name="hudhud_kn_k510_exc">চেক জমা দেওয়ার আগে অনেক দিন ধরে রাখলে ঝামেলা হতে পারে: সময়মতো জমা দিন।</string>
     <string name="hudhud_kn_k511_title">বাউন্স হওয়া চেক</string>
     <string name="hudhud_kn_k511_def">চেক ডিসঅনার বা বাউন্স হয় যখন ব্যাংক তার টাকা দেয় না। ব্যাংককে পরিষ্কার কারণ জানাতে হয়, আর টাকা তবুও আপনার পাওনা।</string>
@@ -5465,10 +5654,10 @@
     <string name="hudhud_kn_k608_ex">50,000 টাকার ইনভয়েসের 20,000 টাকার মাল ফেরত এলো: 20,000 (আর তার ট্যাক্সের) ক্রেডিট নোট ইনভয়েস ঠিক করে দেয়।</string>
     <string name="hudhud_kn_k609_title">ট্যাক্স রেকর্ড রাখা</string>
     <string name="hudhud_kn_k609_def">সেলস ট্যাক্সে নিবন্ধিত ব্যক্তিকে নিজের বিক্রি ও কেনার রেকর্ড, ইনভয়েস, ব্যাংক স্টেটমেন্ট, স্টকের রেকর্ড আর ক্যাশ বই ব্যবসার জায়গায় ইংরেজি বা উর্দুতে রাখতে হয়। এগুলো ট্যাক্স মেয়াদের পর ছয় বছর রাখা হয়।</string>
-    <string name="hudhud_kn_k609_ex">31 March 2026-এ শেষ হওয়া ট্যাক্স মেয়াদের ইনভয়েস 31 March 2032 পর্যন্ত রাখা হয়, কোনো মামলা খোলা থাকলে আরও বেশি।</string>
+    <string name="hudhud_kn_k609_ex">31 মার্চ 2026-এ শেষ হওয়া ট্যাক্স মেয়াদের ইনভয়েস 31 মার্চ 2032 পর্যন্ত রাখা হয়, কোনো মামলা খোলা থাকলে আরও বেশি।</string>
     <string name="hudhud_kn_k610_title">মাসিক সেলস ট্যাক্স রিটার্ন</string>
     <string name="hudhud_kn_k610_def">সেলস ট্যাক্সে নিবন্ধিত ব্যক্তি প্রতিটি ট্যাক্স মেয়াদের রিটার্ন জমা দেন, সাধারণত এক মাস। এটা পরের মাসের 15 তারিখের মধ্যে দিতে হয়, যদি না বোর্ড অন্য দিন ঠিক করে।</string>
-    <string name="hudhud_kn_k610_ex">May মাসের ট্যাক্স মেয়াদের রিটার্ন 15 June-এর মধ্যে দিতে হবে, যদি না FBR অন্য তারিখ জানায়।</string>
+    <string name="hudhud_kn_k610_ex">মে মাসের ট্যাক্স মেয়াদের রিটার্ন 15 জুন-এর মধ্যে দিতে হবে, যদি না FBR অন্য তারিখ জানায়।</string>
     <string name="hudhud_kn_k611_title">টিয়ার ওয়ান খুচরা বিক্রেতা</string>
     <string name="hudhud_kn_k611_def">FBR কিছু বড় খুচরা বিক্রেতাকে টিয়ার ওয়ান বলে, যেমন কোনো চেইনের দোকান, মল বা প্লাজার দোকান, বেশি বিদ্যুৎ বিলের দোকান, পাইকারি-কাম-খুচরা আর বড় দোকান। তাদের নিজের টিল (পিওএস) FBR-এর সাথে জুড়তে হয়, যাতে প্রতিটি ইনভয়েসে FBR ইনভয়েস নম্বর থাকে।</string>
     <string name="hudhud_kn_k611_ex">পাইকারি-কাম-খুচরা বিক্রেতার কাউন্টারের 8,500 টাকার বিলে FBR ইনভয়েস নম্বর থাকে।</string>
@@ -5493,7 +5682,7 @@
     <string name="hudhud_kn_k807_title">ত্রুটিপূর্ণ মাল আর মত বদল</string>
     <string name="hudhud_kn_k807_def">মাল ত্রুটিপূর্ণ হলে ভালো দোকান তা মেরামত করে, বদলে দেয় বা টাকা ফেরত দেয়। ক্রেতা শুধু মত বদলালে টাকা ফেরত দিতে হয় কেবল তখনই যখন দোকানের নিজের নীতিতে তা থাকে, তাই নিজের নীতি পরিষ্কার রাখুন আর তা মেনে চলুন।</string>
     <string name="hudhud_kn_k807_ex">4,000 টাকার পাম্প লিক করছে: বদলে দিন বা 4,000 ফেরত দিন। 4,000 টাকার না খোলা জিনিস শুধু মত বদলের কারণে ফেরত এলে নিজের নীতি মেনে চলুন।</string>
-    <string name="hudhud_kn_k807_exc">এটা অন্য দেশের সাধারণ নির্দেশনা; আপনার ক্ষেত্রে স্থানীয় আইন আর সরবরাহকারীর শর্ত ঠিক করে।</string>
+    <string name="hudhud_kn_k807_exc">এটা সাধারণ নির্দেশনা; আপনার ক্ষেত্রে স্থানীয় আইন আর সরবরাহকারীর শর্ত ঠিক করে।</string>
     <string name="hudhud_kn_k808_title">লয়্যালটি পয়েন্ট মানে প্রতিশ্রুত ছাড়</string>
     <string name="hudhud_kn_k808_def">পয়েন্ট এমন এক ছাড় যার প্রতিশ্রুতি আজ দেওয়া হয় আর পরে দেওয়া হয়, তাই ব্যবহার হলে তা আপনার মার্জিন থেকে যায়। এমন পুরস্কার বেছে নিন যা ওই বিক্রির লাভ থেকে দেওয়া যায়।</string>
     <string name="hudhud_kn_k808_ex">প্রতি 100 খরচে 2 পয়েন্ট, প্রতি পয়েন্ট 1 টাকা: 20,000 খরচ করলে 400 পয়েন্ট পান। 15 শতাংশ মার্জিনের মালে (3,000 লাভ) পুরস্কার ওই লাভের প্রায় 13 শতাংশ খেয়ে ফেলে।</string>

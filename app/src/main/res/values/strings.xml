@@ -16,12 +16,12 @@
     <string name="coach_desc_balance">Everything your customers owe you, minus everything you owe. It starts hidden as dots: tap the eye to see it, and again to hide it.</string>
     <string name="coach_title_nav_khata">Khata</string>
     <string name="coach_desc_nav_khata">Your customer ledgers — who owes you, and who you owe.</string>
-    <string name="coach_title_nav_cashbook">Cash Book</string>
+    <string name="coach_title_nav_cashbook">Cashbook</string>
     <string name="coach_desc_nav_cashbook">Log your daily cash in and out.</string>
     <string name="coach_title_nav_cheques">Cheques</string>
     <string name="coach_desc_nav_cheques">Track cheques you\'ve given or received, with due dates.</string>
     <string name="coach_title_nav_plans">Plans</string>
-    <string name="coach_desc_nav_plans">Installment plans for customers paying in parts.</string>
+    <string name="coach_desc_nav_plans">Instalment plans for customers paying in parts.</string>
         <string name="coach_title_bills">Supplier Bills</string>
     <string name="coach_desc_bills">Record what you buy from suppliers and what you still owe them.</string>
     <string name="coach_title_stock">Expiring Stock</string>
@@ -43,7 +43,7 @@
     <string name="waris_my_heirs">My heirs</string>
     <string name="waris_off_note">Heir Access is off. Your book stays only on this phone and in your own backups.</string>
     <string name="waris_turn_on">Turn on</string>
-    <string name="waris_turn_on_body">A locked copy of your book will be kept on Innovation 313\'s relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it.</string>
+    <string name="waris_turn_on_body">A locked copy of your book will be kept on Innovation 313\'s internet servers. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it.</string>
     <string name="waris_add_heir">Add an heir</string>
     <string name="waris_heir_name">Heir\'s name (son, daughter, wife…)</string>
     <string name="waris_wait_title">How long should they wait?</string>
@@ -62,7 +62,7 @@
     <string name="waris_remove_heir">Remove heir</string>
     <string name="waris_remove_heir_body">%1$s will no longer be able to ask for your book. A new lock is made for your other heirs.</string>
     <string name="waris_turn_off">Turn off Heir Access</string>
-    <string name="waris_turn_off_body">The locked copy and every heir\'s key are removed from the relays. Your heirs will not be able to ask any more.</string>
+    <string name="waris_turn_off_body">The locked copy and every heir\'s key are removed from our internet servers. Your heirs will not be able to ask any more.</string>
     <string name="waris_state_waiting_scan">Waiting for their code to be scanned</string>
     <string name="waris_state_linked">Linked</string>
     <string name="waris_state_asked">Asked. Opens on %1$s unless you refuse.</string>
@@ -83,7 +83,7 @@
     <string name="waris_scan_owner">Scan owner\'s code</string>
     <string name="waris_not_code">This is not an Heir Access code.</string>
     <string name="waris_my_code_title">Let the owner scan this</string>
-    <string name="waris_my_code_steps">The owner taps the scan button under your name on his phone and scans this code. Then you are linked to %1$s.</string>
+    <string name="waris_my_code_steps">The owner taps the scan button under your name on their phone and scans this code. Then you are linked to %1$s.</string>
     <string name="waris_show_my_code">Show my code</string>
     <string name="waris_link_waiting">Waiting for the owner to scan your code</string>
     <string name="waris_link_linked">Linked · wait %1$s</string>
@@ -106,10 +106,10 @@
     <string name="waris_forget_body">You will not be able to ask for the book of %1$s from this phone. Keep your heir card if you may need it.</string>
     <string name="waris_heir_copy_banner">Heir\'s copy of %1$s · read-only · tap to leave</string>
     <string name="waris_viewer_note">This phone is showing a read-only copy. To use Heir Access, first stop the read-only copy.</string>
-    <string name="waris_offline">Could not reach the relays. Check the internet and try again; the app will also try again by itself.</string>
-    <string name="waris_partly">Done, but one relay could not be reached. The app will try again by itself.</string>
-    <string name="waris_halted">The relays are paused for now. Please try again later.</string>
-    <string name="waris_full">The relays are full right now. Please try again later.</string>
+    <string name="waris_offline">Could not reach our internet servers. Check the internet and try again; the app will also try again by itself.</string>
+    <string name="waris_partly">Done, but one of our internet servers could not be reached. The app will try again by itself.</string>
+    <string name="waris_halted">Our internet servers are paused for now. Please try again later.</string>
+    <string name="waris_full">Our internet servers are full right now. Please try again later.</string>
     <string name="waris_max_heirs">You can name at most %1$d heirs.</string>
     <string name="waris_working">Please wait…</string>
     <string name="waris_no_copy">The owner has not sent a copy yet.</string>
@@ -126,15 +126,15 @@
         <item quantity="one">Opens in %d day</item>
         <item quantity="other">Opens in %d days</item>
     </plurals>
-    <string name="waris_state_open_now">Asked, and the wait is over: they can open the book now. Refuse to close it.</string>
-    <string name="waris_asked_open_body">%1$s asked to open your book and the wait is over: they can open it now. Refuse to close it again.</string>
-    <string name="waris_relay_refuses">A relay no longer accepts this phone\'s key for your locked copy: someone else may hold it there. If this does not go away, turn Heir Access off and on again and add your heirs again.</string>
-    <string name="waris_busy_today">A relay is taking nothing more today. Please try again tomorrow; the app will also try again by itself.</string>
-    <string name="waris_refusal_partial">Your refusal has not reached every relay yet. The app keeps trying by itself; keep the internet on.</string>
+    <string name="waris_state_open_now">Asked, and the wait is over: they can open the book now. To close it again, tap Refuse.</string>
+    <string name="waris_asked_open_body">%1$s asked to open your book and the wait is over: they can open it now. To close it again, tap Refuse.</string>
+    <string name="waris_relay_refuses">One of our internet servers no longer accepts this phone\'s key for your locked copy: someone else may hold it there. If this does not go away, turn Heir Access off and on again and add your heirs again.</string>
+    <string name="waris_busy_today">One of our internet servers is taking nothing more today. Please try again tomorrow; the app will also try again by itself.</string>
+    <string name="waris_refusal_partial">Your refusal has not reached every one of our internet servers yet. The app keeps trying by itself; keep the internet on.</string>
     <string name="coach_title_products">Products &amp; Stock</string>
     <string name="coach_desc_products">Stock on hand, batch expiry and the stock register — built from the bills you already write.</string>
     <string name="followup_title">Follow-up</string>
-    <string name="followup_subtitle">Who to collect from — oldest first, amount alongside</string>
+    <string name="followup_subtitle">Who to collect from — promises due first, then late payers</string>
     <plurals name="followup_summary">
         <item quantity="one">%1$d customer owes you · %2$s in all</item>
         <item quantity="other">%1$d customers owe you · %2$s in all</item>
@@ -253,7 +253,7 @@
     <string name="empty_bin_accounts_second">The bin also holds these deleted accounts. Emptying it deletes them forever, with every entry kept with them:</string>
     <string name="bin_read_failed">The bin could not be read, so nothing was deleted. Please try again.</string>
     <string name="bin_empty">The bin is empty.</string>
-    <string name="bin_party_note">Party (its entries are kept with it)</string>
+    <string name="bin_party_note">Account (its entries are kept with it)</string>
     <string name="bin_party_owed_to_me">owes %1$s</string>
     <string name="bin_party_i_owe">you owe %1$s</string>
     <plurals name="bin_party_entries">
@@ -264,7 +264,7 @@
     <string name="restored">Restored</string>
     <string name="deleted_on">Deleted on %1$s</string>
     <string name="restore_party_confirm">Restore \"%1$s\"? Its ledger entries will come back too.</string>
-    <string name="restore_entry_confirm">Restore this entry? It will reappear in the party\'s ledger and affect the balance.</string>
+    <string name="restore_entry_confirm">Restore this entry? It will reappear in that customer\'s ledger and affect the balance.</string>
     <string name="empty_bin">Empty bin</string>
     <string name="empty_bin_confirm">Everything in the bin will be permanently deleted. This cannot be undone.</string>
     <string name="bin_kind_scheme">Company scheme</string>
@@ -284,8 +284,8 @@
 
     <!-- Delete actions -->
     <string name="delete">Delete</string>
-    <string name="delete_party_title">Delete party?</string>
-    <string name="delete_party_confirm">\"%1$s\" and its entries will move to the Recycle Bin. You can restore them within 30 days.</string>
+    <string name="delete_party_title">Delete this customer or supplier?</string>
+    <string name="delete_party_confirm">\"%1$s\" and its entries will move to the Recycle Bin. It stays there until you delete it forever.</string>
     <string name="delete_entry_title">Delete entry?</string>
     <string name="delete_entry_confirm">This entry will move to the Recycle Bin. You can restore it within 30 days.</string>
     <string name="select_entries_to_delete">Select entries to delete</string>
@@ -355,7 +355,7 @@
     <string name="send_reminder">Send Reminder</string>
     <string name="open_whatsapp">Open WhatsApp</string>
     <string name="open_sms">Open SMS</string>
-    <string name="no_phone_number">No phone number saved for this party. Add one first.</string>
+    <string name="no_phone_number">No phone number saved for this customer or supplier. Add one first.</string>
     <string name="whatsapp_not_installed">WhatsApp is not installed on this phone.</string>
     <string name="no_sms_app">No SMS app found on this phone.</string>
     <string name="nothing_outstanding">Nothing outstanding — the account is settled.</string>
@@ -383,8 +383,8 @@
     <string name="no_matching_contacts">No contacts match your search.</string>
     <string name="continue_action">Continue</string>
     <string name="contacts_permission_title">Access your contacts?</string>
-    <string name="contacts_permission_rationale">Roshan Khata will read your contact list only to show it here, so you can pick who to add. Nothing is uploaded, and only the contacts you actually choose are saved — just their name and number.\n\nIf you would rather not, you can still add every party by hand.</string>
-    <string name="contacts_permission_denied">Permission was not granted, so contacts cannot be shown. You can still add parties by hand from the home screen.</string>
+    <string name="contacts_permission_rationale">Roshan Khata will read your contact list only to show it here, so you can pick who to add. Nothing is uploaded, and only the contacts you actually choose are saved — just their name and number.\n\nIf you would rather not, you can still add every customer by hand.</string>
+    <string name="contacts_permission_denied">Permission was not granted, so contacts cannot be shown. You can still add customers by hand from the home screen.</string>
     <string name="add_manually">Add manually</string>
 
     <!-- PDF statement -->
@@ -515,7 +515,7 @@
 
     <!-- Search & sort -->
     <string name="search_parties">Name or number</string>
-    <string name="search_entries">Notes or goods</string>
+    <string name="search_entries">Notes, goods or amount</string>
     <string name="sort">Sort</string>
     <string name="filter_type_all">All</string>
     <string name="filter_type_customers">Customers</string>
@@ -549,14 +549,14 @@
     <string name="photo_saved">Photo saved</string>
     <string name="photo_removed">Photo removed</string>
     <string name="photo_save_failed">That image could not be saved. Please pick another.</string>
-    <string name="photo_privacy_note">The photo stays on this phone. It is never sent to us; only your own Drive backup, if you turn it on, carries it. It is deliberately left OFF statements — a statement gets forwarded, and your customer did not agree to their face travelling with it.</string>
+    <string name="photo_privacy_note">The photo stays on this phone. It is never sent to us; only your own Drive backup, if you turn it on, carries it. It is left OFF statements unless you turn it on in Business Profile — a statement gets forwarded, and your customer may not want their face travelling with it.</string>
     <string name="edit_party">Edit details</string>
     <string name="delete_party">Delete</string>
 
     <!-- Credit limit -->
     <string name="credit_limit">Credit limit</string>
     <string name="set_credit_limit">Set credit limit</string>
-    <string name="credit_limit_help">The most you are willing to let this party owe you. Roshan Khata will warn you before an entry takes them past it. Leave blank for no limit.</string>
+    <string name="credit_limit_help">The most you are willing to let this customer or supplier owe you. Roshan Khata will warn you before an entry takes them past it. Leave blank for no limit.</string>
     <string name="credit_limit_hint">Limit</string>
     <string name="credit_limit_advisory">This is a warning, not a block. It is your business — you can always proceed anyway.</string>
     <string name="credit_limit_current">Currently owes you %1$s</string>
@@ -592,7 +592,7 @@
     <!-- Cashbook -->
     <string name="cashbook">Cashbook</string>
     <string name="cashbook_subtitle">Business money in and out</string>
-    <string name="cashbook_separate_note">The Cashbook is separate from your customer ledger. Rent, wages, a walk-in cash sale — money with no customer attached. It does not change what anyone owes you.</string>
+    <string name="cashbook_separate_note">The Cashbook is separate from your customer ledger. Rent, wages, a cash sale to someone without a khata — money with no customer attached. It does not change what anyone owes you.</string>
     <string name="add_cash_entry">Add entry</string>
     <string name="cash_in">Money in</string>
     <string name="cash_out">Money out</string>
@@ -600,7 +600,7 @@
     <string name="cash_income">Money in</string>
     <string name="cash_expense">Money out</string>
     <string name="cash_category_hint">Category (Rent, Wages…)</string>
-    <string name="no_cash_entries">No cashbook entries yet.\n\nThis is for money that is not tied to a customer — rent, electricity, wages, fuel, a walk-in sale.</string>
+    <string name="no_cash_entries">No cashbook entries yet.\n\nThis is for money that is not tied to a customer — rent, electricity, wages, fuel, a sale to someone without a khata.</string>
     <string name="enter_category">Please enter a category</string>
     <string name="delete_cash_entry">Delete this entry?</string>
     <string name="delete_cash_confirm">It will move to the Recycle Bin.</string>
@@ -610,7 +610,7 @@
     <string name="backup_subtitle">Your books, in your hands</string>
     <string name="backup_now">Back up now</string>
     <string name="restore_from_file">Restore from a backup</string>
-    <string name="backup_explain">Everything — customers, ledger, cheques, cashbook, and the Recycle Bin — is written to a single file you can save to Drive, WhatsApp to yourself, or keep on a memory card.\n\nThe file is plain, readable text. Even years from now, even without this app, your records will still be recoverable. Data you cannot get back without our help is not really yours.\n\nPhotographs are the one exception. Customer photos and bill photos stay on this phone and are not inside the file — a backup restored on a new phone brings back every record, but not the pictures. Keep copies of any bill photo that matters.</string>
+    <string name="backup_explain">Everything — customers, ledger, cheques, cashbook, and the Recycle Bin — is written to a single file you can save to Drive, WhatsApp to yourself, or keep on a memory card.\n\nIf the file is not locked, it is plain text you can read even without this app. If it is locked with your password, it needs that password and Roshan Khata; without the password nobody can open it, not even us.\n\nPhotographs are the one exception. Customer photos and bill photos stay on this phone and are not inside the file — a backup restored on a new phone brings back every record, but not the pictures. Keep copies of any bill photo that matters.</string>
     <string name="backup_warning">Roshan Khata keeps everything on this phone alone. If the phone is lost, broken, or the app is uninstalled, the records go with it. Please take a backup regularly and keep it somewhere else.</string>
     <string name="backup_failed">The backup could not be created.</string>
     <string name="backup_pw_title">Backup password</string>
@@ -661,12 +661,12 @@
     <string name="plan_not_a_debt_note">A plan is an arrangement, not a new debt. What they owe is already in the ledger. Recording a payment here posts it to the ledger once — it is never counted twice.</string>
     <string name="add_plan">Add plan</string>
     <string name="no_plans">No payment plans yet.\n\nUse these when a customer will clear an amount in instalments — after the harvest, or across a few months.</string>
-    <string name="plan_dialog_help">Set up an arrangement for clearing what this party already owes. This does not add to their balance — it only records what they have agreed to pay, and when.</string>
+    <string name="plan_dialog_help">Set up an arrangement for clearing what this customer already owes. This does not add to their balance — it only records what they have agreed to pay, and when.</string>
     <string name="plan_total_hint">Total to be paid off</string>
     <string name="plan_installment_hint">Each instalment</string>
     <string name="plan_pick_next_due">Next payment due (optional)</string>
     <string name="plan_owes_now">They currently owe %1$s</string>
-    <string name="plan_owes_nothing">This party owes nothing right now</string>
+    <string name="plan_owes_nothing">This customer owes nothing right now</string>
 
     <string name="plan_paid">Paid %1$s of %2$s</string>
     <string name="plan_remaining">%1$s left</string>
@@ -817,9 +817,9 @@
     <string name="bill_saved_credit">Bill saved and posted to your ledger</string>
     <string name="enter_supplier">Please choose a supplier</string>
     <string name="enter_product">Please enter a product name</string>
-    <string name="bill_deleted">Bill deleted. If it was a credit bill, its ledger entry went to the Recycle Bin with it — restore it from there within 30 days if this was a mistake.</string>
+    <string name="bill_deleted">Bill moved to the Recycle Bin. If this was a mistake, restore it from there within 30 days: its ledger entry and goods come back with it.</string>
     <string name="delete_bill">Delete bill</string>
-    <string name="delete_bill_confirm">The bill and its batch records will be removed. If it is a credit bill, its ledger entry (what you owe this supplier) also goes to the Recycle Bin, so the amount owed drops by this bill. You can restore the entry from the Recycle Bin within 30 days.</string>
+    <string name="delete_bill_confirm">The bill moves to the Recycle Bin and its goods leave your stock. If it is a credit bill, its ledger entry goes with it, so what you owe this supplier drops by this bill. You can restore the bill within 30 days; its entry and goods come back with it.</string>
     <string name="bill_actions">Bill</string>
 
     <!-- Invoices — a printable bill, deliberately outside the khata ledger -->
@@ -909,7 +909,7 @@
     <string name="invoice_discount_line">Discount (%1$s%%): −%2$s</string>
     <string name="invoice_tax_line">Tax (%1$s%%): %2$s</string>
     <string name="invoice_deleted">Invoice deleted.</string>
-    <string name="delete_invoice_confirm">Delete this invoice? It cannot be restored from within the app.</string>
+    <string name="delete_invoice_confirm">Delete %1$s? It goes to the Recycle Bin; you can restore it within 30 days.</string>
     <string name="view">View</string>
     <string name="invoice_share_pdf">Share as PDF</string>
     <string name="invoice_send_whatsapp">Send on WhatsApp</string>
@@ -928,7 +928,7 @@
     <string name="invoice_template_thermal">Thermal Receipt — narrow, counter sale</string>
     <string name="invoice_pdf_failed">Could not create the PDF. Nothing was shared.</string>
     <string name="invoice_preview_label">Preview — updates as you fill this in</string>
-    <string name="invoice_step_customer">Step 1 of 3 — Who is this bill for?</string>
+    <string name="invoice_step_customer">Step 1 of 3 — Who is this document for?</string>
     <string name="invoice_step_items">Step 2 of 3 — What are you billing?</string>
     <string name="invoice_step_design">Step 3 of 3 — Pick the design</string>
     <string name="invoice_next">Next</string>
@@ -948,7 +948,7 @@
     <string name="invoice_settings_title">Invoice Settings</string>
     <string name="invoice_settings_subtitle">Turn off anything this shop never uses — it stays off for every new invoice.</string>
     <string name="invoice_feature_discount">Discount</string>
-    <string name="invoice_feature_discount_desc">A percentage off the invoice total.</string>
+    <string name="invoice_feature_discount_desc">A percentage or an amount off the invoice total.</string>
     <string name="invoice_feature_tax">Tax</string>
     <string name="invoice_feature_tax_desc">A percentage added after discount.</string>
     <string name="invoice_feature_extra_charge">Extra charge</string>
@@ -1007,7 +1007,7 @@
     <string name="rate_app">Rate this app</string>
     <string name="rate_app_note">Your rating helps other shopkeepers find the app. Something wrong or missing? Tell us with Report a Problem — it reaches us directly.</string>
     <string name="report_problem_sub">Tell us what went wrong</string>
-    <string name="report_privacy">Your customers\u2019 names, numbers, and balances are NEVER sent. Only the app version and your phone model go with the report \u2014 that is what helps us find the fault.\n\nThe email opens in your own mail app, so you can see exactly what is being sent before it goes.</string>
+    <string name="report_privacy">Your customers\u2019 names, numbers and balances are never added to the report. The app version, your phone model and, if there are any, the last crash record and live sync notes go with it \u2014 that is what helps us find the fault.\n\nYou see all of it in your own mail app before it goes.</string>
 
     <string name="report_what_kind">What kind of problem?</string>
     <string name="report_kind_wrong_number">A balance or amount looked wrong</string>
@@ -1041,16 +1041,16 @@
     <!-- Google Drive backup -->
     <string name="drive_section">Cloud backup</string>
     <string name="file_section">Backup to a file</string>
-    <string name="drive_not_connected">Connect your Google account and your Khata backs up to your OWN Google Drive \u2014 automatically. Change your phone, sign in again, and it is all back. Your data stays in your Drive; it never goes to us.</string>
+    <string name="drive_not_connected">Connect your Google account and your Khata can back up to your OWN Google Drive. Change your phone, sign in again, and your records are back. Turn on automatic backup and photos to have them back too. Your data stays in your Drive; it never goes to us.</string>
     <string name="drive_connected">Connected as %1$s. Last cloud backup: %2$s</string>
-    <string name="drive_connected_never">Connected as %1$s. No cloud backup yet \u2014 tap \u201CBack up to Drive\u201D.</string>
+    <string name="drive_connected_never">Connected as %1$s. No cloud backup yet \u2014 tap \u201CBack up to Drive now\u201D.</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
          only confirms the sign-in: the backup state belongs on the backup
          screen, not here, where it reads as a complaint about a brand-new account. -->
     <string name="drive_backup_now">Back up to Drive now</string>
     <string name="drive_backup_images">Include images (photos, bill photos, QR)</string>
     <string name="drive_auto_backup">Automatic backup</string>
-    <string name="drive_auto_backup_hint">Backs up by itself whenever the book changes — at most every 30 minutes on Wi-Fi, every 6 hours on mobile data. You can still back up any time.</string>
+    <string name="drive_auto_backup_hint">Backs up by itself whenever the book changes — at most every 30 minutes on WiFi, every 6 hours on mobile data. You can still back up any time.</string>
     <string name="auto_backup_offer_title">Back up by itself?</string>
     <string name="auto_backup_offer_body">Your account is connected. Roshan Khata can upload your book on its own whenever it changes, so a lost or broken phone does not take your records with it.\n\nYou can change this any time from this screen.</string>
     <string name="auto_backup_offer_yes">Turn it on</string>
@@ -1080,12 +1080,12 @@
     <string name="lapsed_last">Last bought %1$s, %2$s ago</string>
     <string name="lapsed_usual">Used to buy every %1$s · %2$s in all</string>
     <string name="lapsed_none">No regular customer has stopped coming.</string>
-    <string name="insights_up">\u25b2 %1$d%% more than last month (%2$s)</string>
-    <string name="insights_down">\u25bc %1$d%% less than last month (%2$s)</string>
+    <string name="insights_up">\u25b2 %1$d%% more than the same days last month (%2$s)</string>
+    <string name="insights_down">\u25bc %1$d%% less than the same days last month (%2$s)</string>
     <string name="insights_no_compare">First month of sales \u2014 nothing to compare yet.</string>
     <string name="insights_no_products">No products recorded this month. Add a product name when you make an entry to see this.</string>
     <string name="insights_no_sales">No sales recorded this month yet.</string>
-    <string name="insights_privacy_note">All calculated on your phone. Nothing leaves your device.</string>
+    <string name="insights_privacy_note">These figures are worked out on your phone.</string>
     <string name="insights_monthly_title">Monthly Sales \u00b7 Last 12 months</string>
     <string name="insights_monthly_pick">%1$s \u00b7 %2$s</string>
     <string name="insights_monthly_hint">Tap any bar to see that month\'s total.</string>
@@ -1097,7 +1097,7 @@
     <string name="insights_profit_none">No profit figure yet. Name the product on each sale and write the purchase price on the supplier bill.</string>
     <string name="insights_profit_top">Top profit</string>
     <string name="insights_profit_top_none">No product with a known purchase price sold this month.</string>
-    <string name="insights_profit_note">Profit = quantity \u00d7 (sale rate \u2212 purchase rate). The price of the chosen batch where one was picked, otherwise the average of purchases up to the sale date. Lines whose units differ are left out.</string>
+    <string name="insights_profit_note">Profit = quantity \u00d7 (sale rate \u2212 purchase rate). Purchase rate = the cost price you wrote on the product, otherwise the average of purchases up to the sale date. Lines whose units differ are left out.</string>
     <string name="vq_ask">Ask by voice</string>
     <string name="vq_prompt">Ask about your shop</string>
     <string name="vq_heard">Heard: “%1$s”</string>
@@ -1135,7 +1135,7 @@
     <string name="hudhud_kn_k102_def">Money the shop owes for goods or services it will pay for later; accountants call it accounts payable. In this app it is the total you have to give: everything the shop owes, added up.</string>
     <string name="hudhud_kn_k102_ex">You owe one supplier 2,000 and another 1,000: you have 3,000 to give.</string>
     <string name="hudhud_kn_k103_title">Net balance</string>
-    <string name="hudhud_kn_k103_def">What you have to get minus what you have to give: where the whole book stands with everyone together. Above nought, more is owed to you than you owe.</string>
+    <string name="hudhud_kn_k103_def">What you have to get minus what you have to give: where the whole book stands with everyone together. Above zero, more is owed to you than you owe.</string>
     <string name="hudhud_kn_k103_ex">5,000 to get and 3,000 to give: the net balance is 2,000.</string>
     <string name="hudhud_kn_k104_title">Credit concentration</string>
     <string name="hudhud_kn_k104_def">A big share of what customers owe may sit with one or two customers. This app shows the biggest customer\'s share of all dues, so you see how much depends on him.</string>
@@ -1144,11 +1144,11 @@
     <string name="hudhud_kn_k201_title">Margin</string>
     <string name="hudhud_kn_k201_def">Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) ÷ sale × 100.</string>
     <string name="hudhud_kn_k201_ex">Bought for 800 and sold for 1,000: profit 200, margin 20 percent.</string>
-    <string name="hudhud_kn_k201_exc">There is no margin to work out when the sale price is nought.</string>
+    <string name="hudhud_kn_k201_exc">There is no margin to work out when the sale price is zero.</string>
     <string name="hudhud_kn_k202_title">Markup</string>
     <string name="hudhud_kn_k202_def">Markup is the profit as a share of the cost: (sale − cost) ÷ cost × 100. It is what is added on top of the cost to set the price.</string>
     <string name="hudhud_kn_k202_ex">Bought for 800 and sold for 1,000: profit 200, markup 25 percent.</string>
-    <string name="hudhud_kn_k202_exc">There is no markup to work out when the cost is nought.</string>
+    <string name="hudhud_kn_k202_exc">There is no markup to work out when the cost is zero.</string>
     <string name="hudhud_kn_k203_title">Margin and markup</string>
     <string name="hudhud_kn_k203_def">Both start from the same profit, sale − cost. Margin divides it by the sale price and markup by the cost, so when there is a profit the markup is always the bigger number.</string>
     <string name="hudhud_kn_k203_ex">From 800 to 1,000: profit 200, margin 20 percent, markup 25 percent.</string>
@@ -1280,11 +1280,11 @@
     <string name="hudhud_t_more_credit">More credit</string>
     <string name="hudhud_credit_whose">Please tell me the customer’s name, as in “Should I give Ali more credit?”, and I will tell you what the book says.</string>
     <string name="hudhud_credit_balance">Balance now: %1$s · %2$s</string>
-    <string name="hudhud_credit_late">Later than his usual payments: waiting %1$s, usually %2$s</string>
-    <string name="hudhud_credit_not_late">Not later than his usual payments</string>
-    <string name="hudhud_credit_late_unknown">Too few repaid amounts yet to say whether he pays late</string>
+    <string name="hudhud_credit_late">Later than their usual payments: waiting %1$s, usually %2$s</string>
+    <string name="hudhud_credit_not_late">Not later than their usual payments</string>
+    <string name="hudhud_credit_late_unknown">Too few repaid amounts yet to say whether they pay late</string>
     <string name="hudhud_credit_yours">These are the facts in your book. Whether to give more credit is your decision.</string>
-    <string name="hudhud_t_concentration">Share of credit with one party</string>
+    <string name="hudhud_t_concentration">Share of credit with one customer</string>
     <string name="hudhud_conc_line">%1$s owes %2$s of all the money owed to you.</string>
     <string name="hudhud_conc_total">All the money owed to you: %1$s</string>
     <string name="hudhud_conc_share">%1$s of the total</string>
@@ -1304,7 +1304,7 @@
     <string name="hudhud_call_me_confirm">Shall I call you %1$s? Tap Save and I will.</string>
     <string name="hudhud_owner_only">I\'m sorry, only the owner or a manager can see this figure.</string>
     <string name="hudhud_own_sales_label">Your sales today</string>
-    <string name="hudhud_own_sales_count">Tickets you rang up today: %1$d</string>
+    <string name="hudhud_own_sales_count">Bills you made today: %1$d</string>
     <string name="hudhud_own_sales_shop">The shop\'s whole sale is for the owner or a manager.</string>
     <string name="hudhud_owner_only_exact">I\'m sorry, only the owner can see this.</string>
     <string name="hudhud_limit_manager">On a counter phone, this opens only for the owner or a manager, with the PIN.</string>
@@ -1409,8 +1409,8 @@
     <string name="cf_kind_promised">Promised payment</string>
     <string name="cf_kind_bill">Supplier bill</string>
     <string name="cf_kind_cheque_out">Cheque to pay</string>
-    <string name="cf_empty">No dates yet. They come from instalment plans, cheques and supplier bills with a due date.</string>
-    <string name="cf_note">Only what has a date is counted: instalment plans, pending cheques and supplier bills with a due date. A promise is not money in hand, so promises already broken are not counted on; late bills are due now.</string>
+    <string name="cf_empty">No dates yet. They come from instalment plans, days customers promised to pay, cheques and supplier bills with a due date.</string>
+    <string name="cf_note">Only what has a date is counted: instalment plans, days customers promised to pay, pending cheques and supplier bills with a due date. A promise is not money in hand, so promises already broken are not counted on; late bills are due now.</string>
     <string name="cf_undated">Supplier bills without a due date, not counted: %1$s</string>
     <string name="sr_open">Where is it cheaper? Purchase rates</string>
     <string name="sr_title">Purchase rates</string>
@@ -1514,7 +1514,7 @@
     <string name="call">Call</string>
     <string name="no_dialer">No phone dialer found</string>
     <string name="select_all">Select all</string>
-    <string name="clear_all">Clear all</string>
+    <string name="clear_all">Clear selection</string>
     <string name="insights_today">Today</string>
     <string name="insights_today_received">Received</string>
     <string name="insights_today_given">Given out</string>
@@ -1550,7 +1550,7 @@
     <string name="close">Close</string>
     <string name="back">Back</string>
     <string name="entry_not_found">Entry not found</string>
-    <string name="delete_entry_message">This entry will be removed from the ledger.</string>
+    <string name="delete_entry_message">This entry will leave the ledger and go to the Recycle Bin for 30 days.</string>
     <string name="entry_deleted">Entry deleted</string>
     <string name="share_failed">Could not create the image to share</string>
     <string name="print_receipt">Print receipt</string>
@@ -1591,7 +1591,7 @@
     <string name="notif_channel_name">Reminders</string>
     <string name="notif_channel_desc">Cheques due, instalments due, expiring stock and backup nudges</string>
     <string name="notif_permission_why">Roshan Khata tells you when a cheque is due, an instalment comes up, stock is about to expire or a backup failed. Allow notifications to hear about them.</string>
-    <string name="notif_cheques_title">Cheques ready to bank</string>
+    <string name="notif_cheques_title">Cheques due</string>
     <plurals name="notif_cheques_body">
         <item quantity="one">%1$d cheque is due today or overdue.</item>
         <item quantity="other">%1$d cheques are due today or overdue.</item>
@@ -1610,7 +1610,7 @@
     <string name="notif_backup_body">Over a week since your last backup. Your records live only on this phone.</string>
     <string name="notif_backup_body_pc">Over a week since your last backup. Your records live only on this computer.</string>
     <string name="notif_backup_failed_title">Automatic backup failed</string>
-    <string name="notif_backup_failed_body">Roshan Khata could not back up to Drive. Check your internet — it will try again automatically.</string>
+    <string name="notif_backup_failed_body">Roshan Khata could not back up to Drive. The reason is under Backup. It will try again automatically.</string>
 
     <!-- Business card -->
     <string name="biz_card">Business Card</string>
@@ -1651,7 +1651,7 @@
     <string name="faq_q_language">Can I change the language later?</string>
     <string name="faq_a_language">More → Language, any time. Your ledger is not affected.</string>
     <string name="faq_q_data">Where is my data kept? Can anyone else see it?</string>
-    <string name="faq_a_data">On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes.</string>
+    <string name="faq_a_data">On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes. If you turn on live sync through the internet, Heir Access or a customer\'s page, a locked copy that we cannot read goes through our internet server.</string>
     <string name="entry_date">Date: %1$s</string>
     <string name="pick_date">Choose date</string>
     <string name="pick_time">Choose time</string>
@@ -1659,8 +1659,8 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_what">A ledger for the shop counter. Customer accounts, daily cash, cheques, supplier bills and instalments — kept the way they are kept on paper, in the language the shop is run in. One shop, or several, each with its own book.</string>
     <string name="about_privacy_title">Your accounts stay yours</string>
-    <string name="about_privacy_body">Everything is stored on this phone. We never see your customers, their numbers, or what anyone owes. A backup goes to your own Google Drive — not to us.</string>
-    <string name="about_privacy_body_pc">Everything is stored on this computer. We never see your customers, their numbers, or what anyone owes. Backups stay on this computer and in the folder you choose, such as a USB stick or a Google Drive folder — never with us.</string>
+    <string name="about_privacy_body">Everything is stored on this phone. We never see your customers, their numbers, or what anyone owes. A backup goes to your own Google Drive — not to us. Only if you turn it on, a locked copy we cannot read leaves this phone: a customer\'s khata link, live sync, or your heir\'s copy.</string>
+    <string name="about_privacy_body_pc">Everything is stored on this computer. We never see your customers, their numbers, or what anyone owes. Backups stay on this computer and in the folder you choose, such as a USB stick or a Google Drive folder — never with us. Only if you turn it on, a locked copy we cannot read leaves this computer: a customer\'s khata link, live sync, or your heir\'s copy.</string>
     <string name="about_privacy_policy">Privacy policy</string>
     <string name="about_maker">Built by Innovation 313</string>
     <string name="party_exists_title">This may already be in your khata</string>
@@ -1700,9 +1700,9 @@
     <string name="voice_problem_title">Could not make the entry</string>
     <string name="voice_no_party">Your ledger has no customers yet. Add a customer first.</string>
     <string name="voice_no_amount">No amount in that. Say the figure too.</string>
-    <string name="voice_future_promise">That sounds like money still to be paid, not money that came. Set the day he promised on his page.</string>
+    <string name="voice_future_promise">That sounds like money still to be paid, not money that came. Set the day they promised on their page.</string>
     <string name="voice_future_shop">That sounds like money you will pay later, so no entry is made. Write it when you pay.</string>
-    <string name="voice_not_moved">That sounds like money that did not move (not paid, or still owed), so no entry is made. His balance is on his page.</string>
+    <string name="voice_not_moved">That sounds like money that did not move (not paid, or still owed), so no entry is made. Their balance is on their page.</string>
     <string name="voice_open_entry">Open entry</string>
     <string name="voice_which_party">%1$s — which customer?</string>
     <string name="voice_which_supplier">%1$s — which supplier?</string>
@@ -1711,8 +1711,8 @@
         <item quantity="other">Delete %1$d customers?</item>
     </plurals>
     <plurals name="delete_parties_confirm">
-        <item quantity="one">%1$d customer and all their entries will move to the Recycle Bin. You can restore them within 30 days.</item>
-        <item quantity="other">%1$d customers and all their entries will move to the Recycle Bin. You can restore them within 30 days.</item>
+        <item quantity="one">%1$d customer and all their entries will move to the Recycle Bin. It stays there until you delete it forever.</item>
+        <item quantity="other">%1$d customers and all their entries will move to the Recycle Bin. They stay there until you delete them forever.</item>
     </plurals>
     <plurals name="delete_parties_owing">
         <item quantity="one">%1$d of them still has a balance — %2$s to collect, %3$s to pay. Removing them takes that off your totals; it does not settle it.</item>
@@ -1790,13 +1790,13 @@
         <item quantity="one">%1$d contact will be saved as:</item>
         <item quantity="other">%1$d contacts will be saved as:</item>
     </plurals>
-    <string name="bill_to_customer_title">This party is a customer</string>
+    <string name="bill_to_customer_title">This name is a customer</string>
     <string name="bill_to_customer_warn">%1$s is saved as a customer, not a supplier. A supplier bill puts what YOU owe on their account. If the same person really does supply you, go ahead — otherwise check the name.</string>
     <string name="bill_new_supplier_title">New supplier?</string>
     <string name="bill_new_supplier_msg">%1$s is not in your khata yet. Add them as a supplier and save this bill?</string>
     <string name="bill_new_supplier_yes">Add supplier and save</string>
     <string name="change_party_type">Customer or supplier</string>
-    <string name="change_party_type_help">This only corrects what kind of party they are. The ledger, the balance and every bill stay exactly as they are — no money moves. It does decide who appears in product promotion lists, which include customers only.</string>
+    <string name="change_party_type_help">This only corrects whether they are a customer or a supplier. The ledger, the balance and every bill stay exactly as they are — no money moves. It does decide who appears in product promotion lists, which include customers only.</string>
     <string name="now_a_customer">Saved as a customer</string>
     <string name="now_a_supplier">Saved as a supplier</string>
 
@@ -2143,7 +2143,7 @@
     <string name="pdf_insp_no_total">No grand total: products are counted in different units.</string>
     <string name="pdf_insp_sec_batch_expiry">Batch &amp; expiry</string>
     <string name="pdf_insp_batch_expiry_note">Expired first, then expiring within %1$d days, then the rest \u2014 each with the bill it came on.</string>
-    <string name="pdf_insp_status_ok">In date</string>
+    <string name="pdf_insp_status_ok">Not expired</string>
     <string name="pdf_insp_sec_checklist">Label details checklist</string>
     <string name="pdf_insp_col_missing">MISSING</string>
     <string name="pdf_insp_chip_missing">Missing</string>
@@ -2206,7 +2206,7 @@
     <string name="bp_change">Change</string>
     <string name="bp_seals_help">Photo on plain white paper — the app crops it for you.</string>
     <string name="seal_choice_title">Seal on your papers</string>
-    <string name="seal_choice_help">One seal goes at the end of every invoice, statement and report, with the paper\'s date and number.</string>
+    <string name="seal_choice_help">One seal goes at the end of every invoice and statement, with the paper\'s date and number.</string>
     <string name="seal_choice_app">Shop seal (with your shop\'s name)</string>
     <string name="seal_choice_own">My shop\'s own stamp</string>
     <string name="seal_choice_none">No seal</string>
@@ -2318,14 +2318,14 @@
     <string name="bp_ask_share">Offer to send each entry on WhatsApp</string>
     <string name="bp_ask_share_help">After you save an entry, a small bar offers to send it to the customer. You press Send in WhatsApp.</string>
     <string name="bp_pay_reminder">Payment details on reminders</string>
-    <string name="bp_pay_reminder_help">Adds your mobile wallet and bank account (from Invoice settings) under every payment reminder.</string>
+    <string name="bp_pay_reminder_help">Adds your mobile wallet and bank account (from “Getting paid” in this profile) under every payment reminder.</string>
     <string name="followup_send_all">Remind all, one by one</string>
     <string name="followup_queue_next">Next: %1$s (%2$s)</string>
     <string name="followup_queue_open">Open WhatsApp</string>
     <string name="followup_queue_skip">Skip</string>
     <string name="followup_queue_stop">Stop</string>
     <string name="followup_queue_title">%1$d of %2$d</string>
-    <string name="season_title">Fasal ka Hisaab</string>
+    <string name="season_title">Crop season credit</string>
     <string name="season_subtitle">Credit by crop season, newest first</string>
     <string name="season_empty">No credit to customers yet.</string>
     <string name="season_rabi">Rabi %1$d-%2$02d</string>
@@ -2407,7 +2407,7 @@
     <string name="intro_radar_s2">Says when the next is likely</string>
     <string name="intro_radar_s3">Only you see it</string>
     <string name="radar_promises">Promises kept: %1$s of %2$s</string>
-    <string name="radar_behind">Later than his usual payments</string>
+    <string name="radar_behind">Later than their usual payments</string>
     <string name="radar_tone">Reminder that worked last: %1$s</string>
     <string name="radar_likely_now">Usually pays around now</string>
     <string name="auto_collect_likely">Usually pay around now: %1$s</string>
@@ -2422,7 +2422,7 @@
     <string name="return_qty_hint">Quantity going back</string>
     <string name="return_rate_hint">Credit rate per unit</string>
     <string name="return_total">Credit from supplier: %1$s</string>
-    <string name="return_help">Saved on the supplier\'s khata as goods given: the batch stock drops and what you owe him drops.</string>
+    <string name="return_help">Saved on the supplier\'s khata as goods given: the batch stock drops and what you owe them drops.</string>
     <string name="return_note">Return: %1$s · batch %2$s</string>
     <string name="return_saved">Return saved on the supplier\'s khata</string>
     <string name="return_bad_qty">Enter a quantity up to what is on the shelf</string>
@@ -2483,8 +2483,8 @@
     <string name="scheme_need_slab">Enter at least one target and its reward</string>
     <string name="scheme_bad_dates">The end date is before the start</string>
     <plurals name="schemes_claims_due">
-        <item quantity="one">%d claim due — tap the red one</item>
-        <item quantity="other">%d claims due — tap the red ones</item>
+        <item quantity="one">%d claim due — tap its card</item>
+        <item quantity="other">%d claims due — tap their cards</item>
     </plurals>
     <plurals name="scheme_unpriced">
         <item quantity="one">%d bill line has no rate and is not counted</item>
@@ -2513,7 +2513,7 @@
     <string name="viewer_refresh_file">Open the newest file from the owner</string>
     <string name="viewer_leave">Stop being a read-only phone</string>
     <string name="viewer_share_title">Send today\'s copy to a helper</string>
-    <string name="viewer_share_body">Send the file on WhatsApp. On the helper\'s phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything.</string>
+    <string name="viewer_share_body">Send the file on WhatsApp. On the helper\'s phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. This file is not locked: whoever has it can read the balances. Send it only to your helper.</string>
     <string name="viewer_send_file">Send copy</string>
     <string name="viewer_setup_title">Make this phone read-only</string>
     <string name="viewer_setup_body">For a helper\'s phone. It shows the owner\'s book but cannot add, change or delete anything. This phone\'s own book, if it has one, is kept safe and comes back when you turn this off.</string>
@@ -2529,7 +2529,7 @@
     <string name="viewer_loading">Loading the owner\'s book…</string>
     <string name="viewer_loaded">Owner\'s book loaded. This phone is now read-only.</string>
     <string name="viewer_load_failed">Could not load the owner\'s book. Check the file or the internet and try again.</string>
-    <string name="viewer_drive_locked">The owner\'s Google Drive backup is locked with a password, so it cannot be read here. Ask the owner to send today\'s copy from More → %1$s.</string>
+    <string name="viewer_drive_locked">This older Drive backup is locked with a password, so it cannot be read here. Ask the owner to send today\'s copy from More → %1$s.</string>
     <string name="viewer_rejected">This file cannot be used. %1$s</string>
     <string name="viewer_no_backup">No backup found on this Google Drive. Ask the owner to back up first.</string>
     <string name="viewer_pick_business">Which shop?</string>
@@ -3641,7 +3641,7 @@
     <string name="business_not_added">Business not added. Pick what it sells to add it.</string>
     <string name="biz_card_sec_own">On this card</string>
     <string name="biz_card_sec_own_sub">Written once for each card language.</string>
-    <string name="biz_card_sec_shared">Same on both cards</string>
+    <string name="biz_card_sec_shared">Same on every card</string>
     <string name="biz_card_l_name">Shop name</string>
     <string name="biz_card_l_type">What you sell</string>
     <string name="biz_card_l_owner">Owner</string>
@@ -3656,7 +3656,7 @@
     <string name="biz_card_ex_name">e.g. Al-Noor Traders</string>
     <string name="biz_card_ex_type">e.g. Wholesale and retail</string>
     <string name="biz_card_ex_owner">e.g. Ali Khan</string>
-    <string name="biz_card_ex_address">e.g. Main Bazar</string>
+    <string name="biz_card_ex_address">e.g. Main Bazaar</string>
     <string name="biz_card_ex_tagline">e.g. Home delivery</string>
     <string name="biz_card_ex_phone">e.g. 0300 1234567</string>
     <string name="biz_card_ex_email">e.g. shop@gmail.com</string>
@@ -3732,13 +3732,13 @@
     <string name="report_copy">Copy the report</string>
     <string name="report_copied">Copied. Paste it into WhatsApp or an email to innovation313.support@gmail.com.</string>
     <string name="report_no_mail_pc">No email program is set up on this computer. Use “Copy the report” and paste it into WhatsApp or any email to innovation313.support@gmail.com.</string>
-    <string name="report_pc_privacy">Your customers’ names, numbers and balances are NEVER sent. Only the app version and your Windows version go with the report — shown below, in full, before anything leaves this computer.</string>
+    <string name="report_pc_privacy">Your customers’ names, numbers and balances are never added to the report. The app version, your Windows and Java versions and, if there is one, the last crash record go with it — shown below, in full, before anything leaves this computer.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">Counter sale</string>
     <string name="pos_search_hint">Item name or barcode</string>
     <string name="pos_scan">Scan</string>
-    <string name="pos_walk_in">Walk-in customer</string>
+    <string name="pos_walk_in">Customer without a khata</string>
     <string name="pos_choose_customer">Choose customer</string>
     <string name="pos_lines_empty">No items yet — scan or search above</string>
     <string name="pos_col_item">Item</string>
@@ -3756,28 +3756,28 @@
     <string name="pos_add_payment">Add payment</string>
     <string name="pos_pay_full_cash">All cash</string>
     <string name="pos_reference_hint">Reference (transaction no., cheque no.)</string>
-    <string name="pos_leave_msg">The ticket being rung up will be lost.</string>
+    <string name="pos_leave_msg">The bill being written will be lost.</string>
     <string name="pos_hold">Hold</string>
     <string name="pos_hold_loses">Holding keeps the goods and the customer only. The payments typed and the promised day will not be kept.</string>
     <string name="pos_hold_anyway">Hold anyway</string>
-    <string name="pos_held_tickets">Held tickets (%1$d)</string>
+    <string name="pos_held_tickets">Held bills (%1$d)</string>
     <string name="pos_resume">Resume</string>
-    <string name="pos_drop_held">Drop held ticket</string>
-    <string name="pos_drop_held_confirm">Drop this held ticket? What was rung up on it cannot be brought back.</string>
+    <string name="pos_drop_held">Remove the held bill</string>
+    <string name="pos_drop_held_confirm">Remove this held bill? What was written on it cannot be brought back.</string>
     <string name="pos_still_due">Still to collect</string>
     <string name="pos_post">Complete sale</string>
     <string name="pos_post_and_print">Complete &amp; print</string>
-    <string name="pos_clear">Clear ticket</string>
+    <string name="pos_clear">Clear bill</string>
     <string name="pos_posted">Sale %1$s saved</string>
-    <string name="pos_void">Void sale</string>
-    <string name="pos_void_reason">Reason for void</string>
-    <string name="pos_void_confirm">Void %1$s? Its khata and cashbook rows go to the bin.</string>
-    <string name="pos_voided">Voided</string>
+    <string name="pos_void">Void this sale</string>
+    <string name="pos_void_reason">Reason for voiding this sale</string>
+    <string name="pos_void_confirm">Void the sale %1$s? Its khata and cashbook rows go to the Recycle Bin.</string>
+    <string name="pos_voided">Sale voided</string>
     <string name="pos_void_correct">Void and correct</string>
-    <string name="pos_void_corrected">%1$s voided. Its items are on the ticket: correct them, then complete the sale.</string>
-    <string name="pos_void_till_busy">A ticket is open on the counter. Complete it or hold it first.</string>
+    <string name="pos_void_corrected">%1$s voided. Its items are on the bill: correct them, then complete the sale.</string>
+    <string name="pos_void_till_busy">A bill is open on the counter. Complete it or hold it first.</string>
     <string name="pos_status_done">Done</string>
-    <string name="pos_status_void">Void</string>
+    <string name="pos_status_void">Voided</string>
     <string name="pos_recent">Recent sales</string>
     <string name="pos_all_tickets">All sales (last 60 days)</string>
     <string name="pos_ticket_search">Bill number or customer</string>
@@ -3788,7 +3788,7 @@
     <string name="pos_err_discount">Discount is more than the line</string>
     <string name="pos_err_payment">Payment must be above zero</string>
     <string name="pos_err_overpaid">Paid more than the total</string>
-    <string name="pos_err_walk_in_unpaid">A walk-in customer pays in full — or choose a customer for the rest</string>
+    <string name="pos_err_walk_in_unpaid">A customer without a khata pays in full — or choose a customer for the rest</string>
     <string name="pos_err_empty_name">An item needs a name</string>
     <string name="pos_stock_low">Only %1$s left</string>
     <string name="pos_stock_negative">Stock will go below zero</string>
@@ -3826,18 +3826,18 @@
     <string name="pos_refund_account">Keep on account</string>
     <string name="pos_return_qty_help">Sold %1$s · back so far %2$s</string>
     <string name="pos_return_posted">Return %1$s saved</string>
-    <string name="pos_exchange_start">Ring up the exchange</string>
-    <string name="pos_exchange_started">Exchange for %1$s: ring up the new goods for the same customer.</string>
-    <string name="pos_exchange_started_cash">Exchange for %1$s: ring up the new goods. The %2$s refund stays in the drawer as this ticket\'s first payment; collect only the difference.</string>
+    <string name="pos_exchange_start">Write the exchange</string>
+    <string name="pos_exchange_started">Exchange for %1$s: write the new goods for the same customer.</string>
+    <string name="pos_exchange_started_cash">Exchange for %1$s: write the new goods. The %2$s refund stays in the drawer as this bill\'s first payment; collect only the difference.</string>
     <string name="pos_returns">Returns</string>
     <string name="pos_err_over_sold">More than was sold is coming back</string>
-    <string name="pos_err_walk_in_cash">A walk-in customer is refunded in full, in money</string>
+    <string name="pos_err_walk_in_cash">A customer without a khata is refunded in full, in money</string>
     <string name="pos_err_reason">A reason is needed</string>
     <string name="pos_err_refund">The refund is more than the goods are worth</string>
     <string name="pos_return_of">Return of %1$s</string>
     <string name="cash_category_return">Return</string>
     <string name="pos_recent_sales">Recent sales</string>
-    <string name="pos_void_return">Void return</string>
+    <string name="pos_void_return">Void this return</string>
 
     <!-- The day report (POS Phase 4, 21 Oct 2026) -->
     <string name="z_title">Day report (Z)</string>
@@ -3878,7 +3878,7 @@
     <string name="audit_empty">Nothing in the log yet</string>
     <string name="audit_sale_posted">Sale</string>
     <string name="audit_sale_voided">Sale voided</string>
-    <string name="audit_sale_held">Ticket held</string>
+    <string name="audit_sale_held">Bill held</string>
     <string name="audit_return_posted">Return</string>
     <string name="audit_return_voided">Return voided</string>
     <string name="audit_discount_override">Discount allowed</string>
@@ -3947,7 +3947,7 @@
     <string name="srep_cost">Cost of goods sold</string>
     <string name="srep_cost_known">cost known for %1$s of revenue</string>
     <string name="srep_gross">Gross profit</string>
-    <string name="srep_expenses">Expenses (cashbook)</string>
+    <string name="srep_expenses">Expenses (cashbook + staff pay)</string>
     <string name="srep_net">Net profit</string>
     <string name="srep_net_unknown">Net profit shows once the cost price of every item sold is known. Add it in Products.</string>
     <string name="srep_tax_rate">Rate</string>
@@ -3968,7 +3968,7 @@
     <string name="access_recovery_ask">Type the recovery code shown when the owner PIN was set. Then choose a new PIN.</string>
     <string name="access_recovery_wrong">That recovery code is not right.</string>
     <string name="access_owner_pin">Owner PIN</string>
-    <string name="access_owner_pin_help">The owner\'s own PIN, 6 to 8 digits. It signs the owner in at a counter, allows what a cashier may not do alone, and turns Counter mode off. Only its hash is kept, never the PIN.</string>
+    <string name="access_owner_pin_help">The owner\'s own PIN, 6 to 8 digits. It signs the owner in at a counter, allows what a cashier may not do alone, and turns Counter mode off. Only a scrambled form of it is kept, never the PIN.</string>
     <string name="access_owner_pin_invalid">The owner\'s PIN is 6 to 8 digits</string>
     <string name="access_owner_pin_short">Your owner PIN is short. Change it to 6 to 8 digits: a short PIN can be guessed from a backup file in minutes.</string>
     <string name="access_recovery_title">Your recovery code</string>
@@ -4038,13 +4038,13 @@
     <string name="pos_sell_by">Sell by %1$s</string>
     <string name="pos_expired_stock">Only expired stock is left of %1$s (still good: %2$s). Write the old batch off in Expiry, or sell less.</string>
     <string name="pos_block_negative">Refuse a sale that takes stock below zero</string>
-    <string name="pos_block_negative_help">On: a ticket for more than the shelf holds is refused on every device. Off: the counter only warns.</string>
+    <string name="pos_block_negative_help">On: a bill for more than the shelf holds is refused on every device. Off: the counter only warns.</string>
     <string name="pos_short_stock">Only %2$s of %1$s in stock. The sale was refused: sell less, or receive the stock first.</string>
     <string name="counter_settings">Counter settings</string>
     <string name="pos_next_pay">Next: payment</string>
     <string name="pos_how_1">1 · Type an item\'s name or scan its barcode</string>
     <string name="pos_how_2">2 · Check the quantity and rate</string>
-    <string name="pos_how_3">3 · A walk-in customer pays in full; for a chosen customer the rest goes to their account</string>
+    <string name="pos_how_3">3 · A customer without a khata pays in full; for a chosen customer the rest goes to their account</string>
     <string name="counter_advanced">Big-shop tools</string>
     <string name="counter_advanced_help">Shifts, the day report (Z), loyalty points, the weighing scale, the customer\'s screen and tax. Off keeps the counter simple; nothing already saved changes.</string>
     <string name="counter_prices_include_tax">Prices already include tax</string>
@@ -4068,7 +4068,7 @@
     <string name="shift_title">Shifts</string>
     <string name="shift_open">Open shift</string>
     <string name="shift_close">Close shift</string>
-    <string name="shift_float_help">Count the cash in the drawer before the first sale. The shift is checked against this person\'s own cash sales and cash refunds.</string>
+    <string name="shift_float_help">Count the cash in the drawer before the first sale. The shift is checked against this person\'s own cash sales and cash refunds, and cash they moved by hand.</string>
     <string name="shift_opened_at">Opened %1$s</string>
     <string name="shift_none">No shift open</string>
     <string name="shift_already_open">A shift is already open for this person</string>
@@ -4106,7 +4106,7 @@
     <string name="loyalty_section">Loyalty points</string>
     <string name="loyalty_per_100">Points for every 100 spent</string>
     <string name="loyalty_value">What one point is worth</string>
-    <string name="loyalty_help">A customer with an account earns points on every ticket and spends them later as a discount. Leave a box empty to keep loyalty off.</string>
+    <string name="loyalty_help">A customer with an account earns points on every bill and spends them later as a discount. Leave a box empty to keep loyalty off.</string>
     <string name="loyalty_points">Points: %1$s (worth %2$s)</string>
     <string name="loyalty_use">Use points</string>
     <string name="loyalty_used">Points used: %1$s (−%2$s)</string>
@@ -4116,7 +4116,7 @@
     <string name="scale_price">The label holds the price (not the weight)</string>
     <string name="scale_help">A scale label is 13 digits: the prefix, the item\'s 5-digit scale code, the weight in grams (or the price) and a check digit. Put the scale code in the product\'s barcode box.</string>
     <string name="pos_items">Items</string>
-    <string name="pos_ticket">Ticket</string>
+    <string name="pos_ticket">Bill</string>
     <string name="pos_all">All</string>
     <string name="pos_choose_variant">%1$s: which one?</string>
     <string name="product_variant_of">Variant of (the main product)</string>
@@ -4139,13 +4139,13 @@
     <!-- A copy merged in: only what this book does not have (21 Oct 2026) -->
     <string name="merge_button">Add what is new</string>
     <string name="merge_title">Add only what is new</string>
-    <string name="merge_help">Keeps everything in this book and adds what the copy has that this book does not — entries, cashbook rows, tickets, returns, bills, cheques, invoices — matched by their own ID, never by amount. Nothing here is changed or removed.</string>
-    <string name="merge_preview">To add: %1$s khata entries, %2$s cashbook rows, %3$s counter tickets, %4$s other records; %5$s new customers, %6$s new products.</string>
+    <string name="merge_help">Keeps everything in this book and adds what the copy has that this book does not — entries, cashbook rows, counter bills, returns, bills, cheques, invoices — matched by their own ID, never by amount. Nothing here is changed or removed.</string>
+    <string name="merge_preview">To add: %1$s khata entries, %2$s cashbook rows, %3$s counter bills, %4$s other records; %5$s new customers, %6$s new products.</string>
     <string name="merge_changed">%1$s rows were changed or deleted in the copy too: this book keeps its own.</string>
     <string name="merge_other_shop">The copy is named %1$s — check it is this shop\'s book.</string>
     <string name="merge_done">Added %1$s rows from the copy (%2$s renumbered).</string>
     <string name="merge_nothing">The copy has nothing this book does not have.</string>
-    <string name="merge_too_old">This copy was made by an older version and carries no row IDs: it can only replace the book.</string>
+    <string name="merge_too_old">This copy was made by an older version and its entries carry no numbers of their own: it can only replace the book.</string>
     <string name="merge_unrelated">This copy shares nothing with this book — it is another book. It can only replace this one.</string>
     <string name="merge_not_carried">Not merged: payment plans, seasons, schemes, attendance and day closes.</string>
     <string name="audit_book_merged">Copy merged in</string>
@@ -4210,13 +4210,13 @@
     <string name="entry_linked_title">Change it where it was made</string>
     <string name="entry_linked_bill">A supplier bill wrote this entry. Change or delete the bill, and the khata follows.</string>
     <string name="entry_linked_plan">A payment plan\'s instalment wrote this entry. To correct it, delete the plan in Payment plans (its payments stay in the khata), then change this entry.</string>
-    <string name="entry_linked_cheque">A cleared cheque wrote this entry. Change it from Cheques.</string>
+    <string name="entry_linked_cheque">A cleared cheque wrote this entry. To change it, first delete the cheque in Cheques, then delete this entry.</string>
     <string name="entry_linked_sale">A counter sale wrote this entry. Void the sale, or make a return.</string>
     <string name="entry_linked_return">A return wrote this entry. Void the return instead.</string>
-    <string name="pos_return_void_day_closed">This return’s day has been closed, so it cannot be voided. Ring the goods up as a new sale instead.</string>
+    <string name="pos_return_void_day_closed">This return’s day has been closed, so it cannot be voided. Write the goods as a new sale instead.</string>
     <string name="pos_return_void_shift_closed">The shift this return was made in has been closed and counted, so it cannot be voided.</string>
     <string name="entries_linked_kept">Left as they were, because a bill, plan, cheque, counter sale or return wrote them (change them there): %1$d</string>
-    <string name="party_has_tickets">Not deleted: counter tickets or returns are written to %1$s. Void those first, or keep the customer.</string>
+    <string name="party_has_tickets">Not deleted: counter bills or returns are written to %1$s. Void those first, or keep the customer.</string>
     <string name="bin_emptied_kept">Bin emptied. Customers kept, because they still have supplier bills, cheques, payment plans or counter sales: %1$d</string>
     <string name="bin_party_kept">Kept in the bin: this customer still has supplier bills, cheques, payment plans or counter sales. Restore the customer to deal with them.</string>
 
@@ -4292,9 +4292,9 @@
     <string name="live_status_waiting">The book reached the computer. Say yes there to finish joining.</string>
     <string name="live_status_live">Live with %1$s. Last update: %2$s</string>
     <string name="live_status_unreachable">The computer is not answering. Are both on the same WiFi, and is Roshan Khata open on it?</string>
-    <string name="live_status_relay_down">Away from the shop’s WiFi, and the relay on the internet did not answer (%1$s). The phone keeps trying; at the shop, WiFi works without it.</string>
-    <string name="live_pc_relay_ok">Relay on the internet: working (last round %1$s).</string>
-    <string name="live_pc_relay_down">Relay on the internet: not answering (%1$s). At the shop, WiFi works without it.</string>
+    <string name="live_status_relay_down">Away from the shop’s WiFi, and our internet server did not answer (%1$s). The phone keeps trying; at the shop, WiFi works without it.</string>
+    <string name="live_pc_relay_ok">Our internet server: working (last round %1$s).</string>
+    <string name="live_pc_relay_down">Our internet server: not answering (%1$s). At the shop, WiFi works without it.</string>
     <string name="live_pair_other_phone">This book already keeps its ledger with the phone “%1$s”. Replace stops that phone. One book is one phone and one computer: to keep both phones, join this one as a new business.</string>
     <string name="na_sync_conflict">%1$s entries were changed on both devices at once</string>
     <string name="na_sync_conflict_sub">The amount kept may not be the one you meant. See Live sync → What changed.</string>
@@ -4308,7 +4308,7 @@
     <string name="live_skew_kind_schema">data version %1$s</string>
     <string name="live_skew_kind_protocol">sync version %1$s</string>
     <string name="live_skew_other_device">The other device</string>
-    <string name="live_status_key_busy">This device’s key store did not answer (%1$s). Nothing was changed; it is tried again shortly.</string>
+    <string name="live_status_key_busy">This device’s safe place for keys did not answer (%1$s). Nothing was changed; it is tried again shortly.</string>
     <string name="na_sync_off">Live sync stopped</string>
     <string name="na_sync_off_sub">This book was replaced or went back to an older copy. Join the other device again.</string>
     <string name="live_status_halted">Live sync is paused for now. Your book is safe and works as always.</string>
@@ -4316,11 +4316,11 @@
     <string name="live_mismatch">The two books do not match. Join again to make a fresh copy.</string>
     <string name="live_sent">Sent. On the computer, say yes to replace its book with this phone’s.</string>
     <string name="live_receive">Take a shop’s book on this phone</string>
-    <string name="live_receive_steps">On the phone that has the shop’s book, open Backup → Live sync → Join, and scan this code. Both phones must be on the same WiFi. This window waits 15 minutes.</string>
-    <string name="live_receive_offer">“%1$s” wants to give this phone the shop’s book.\n\nCode: %2$s — the same four digits must show on that phone.\n\nThis phone’s own book will be replaced by the shop’s. After this, the phones keep one book together through the internet relay.</string>
+    <string name="live_receive_steps">On the phone that has the shop’s book, open Backup → Live sync with the computer → Join the computer, and scan this code. Both phones must be on the same WiFi. This window waits 15 minutes.</string>
+    <string name="live_receive_offer">“%1$s” wants to give this phone the shop’s book.\n\nCode: %2$s — the same four digits must show on that phone.\n\nThis phone’s own book will be replaced by the shop’s. After this, the phones keep one book together through our internet server.</string>
     <string name="live_receive_done">Done. This phone now keeps the shop’s book together with its other devices.</string>
     <string name="live_receive_no_wifi">This phone is not on a WiFi network. Join the shop’s WiFi and try again.</string>
-    <string name="live_sent_phone">Sent. On the other phone, say yes to take this book. The two phones then meet through the internet relay.</string>
+    <string name="live_sent_phone">Sent. On the other phone, say yes to take this book. The two phones then meet through our internet server.</string>
     <string name="live_not_live_code">This is not a live sync code. On the computer, open Live sync and scan the code it shows.</string>
     <string name="live_pc_steps">On the phone open Backup → Live sync with the computer → Join the computer, and scan this code. After your yes, the phone’s book opens here as a new business (this computer’s own book stays as it is), and from then on the two stay the same.</string>
     <string name="live_pc_none">No phone has joined yet.</string>
@@ -4331,7 +4331,7 @@
     <string name="live_join_new_business">Join as a new business</string>
     <string name="live_devices">Joined devices</string>
     <string name="live_remove">Remove</string>
-    <string name="live_remove_confirm">Remove %1$s? It stops syncing with this computer. Its own book stays as it is. A lost device keeps the book’s key and can still reach the relay; to cut it off for good, stop live sync and pair the remaining devices again.</string>
+    <string name="live_remove_confirm">Remove %1$s? It stops syncing with this computer. Its own book stays as it is. A lost device keeps the book’s key and can still reach our internet server; to cut it off for good, stop live sync and pair the remaining devices again.</string>
     <string name="live_needs_owner">Joining a device to live sync needs the owner’s PIN.</string>
     <string name="live_badge">Live · %1$s</string>
     <string name="live_conflicts_show">See what changed</string>
@@ -4345,22 +4345,22 @@
     <string name="live_status_not_accepted">The computer did not say yes in time. To join, scan its live sync code again.</string>
     <string name="live_status_not_here">The computer answered, but it is not keeping this book right now. Open this book’s business on the computer.</string>
     <string name="live_status_relay">Live with %1$s through the internet. Last update: %2$s</string>
-    <string name="live_relay_help">When the phone is away from the shop’s WiFi, its changes go through Innovation 313’s relay, locked with this book’s own key: the relay cannot read them, and keeps them at most 7 days. One switch for both devices. When the app is closed, Google’s Firebase tells the phone that something is waiting, and a small change may ride inside that message still locked with the book’s key: Google cannot read it.</string>
+    <string name="live_relay_help">When the phone is away from the shop’s WiFi, its changes go through Innovation 313’s internet server, locked with this book’s own key: our internet server cannot read them, and keeps them at most 7 days. One switch for both devices. When the app is closed, Google’s Firebase tells the phone that something is waiting, and a small change may ride inside that message still locked with the book’s key: Google cannot read it.</string>
     <string name="live_relay">Also through the internet</string>
     <string name="wifi_take_too_big">The computer’s book is too big for this phone’s memory or free space. Close other apps and try again, or move the book with a backup file.</string>
     <string name="live_devices_open">Devices and conflicts</string>
     <string name="live_devices_none">No other device has joined this book yet.</string>
     <string name="live_device_seen">Last seen: %1$s</string>
     <string name="live_device_never">Not heard from yet</string>
-    <string name="live_remove_confirm_phone">Remove %1$s from this book? This phone stops syncing with it. Its own book stays as it is; to sync with it again, join it again. A lost device keeps the book’s key and can still reach the relay; to cut it off for good, stop live sync and pair the remaining devices again.</string>
+    <string name="live_remove_confirm_phone">Remove %1$s from this book? This phone stops syncing with it. Its own book stays as it is; to sync with it again, join it again. A lost device keeps the book’s key and can still reach our internet server; to cut it off for good, stop live sync and pair the remaining devices again.</string>
     <string name="live_conflicts_none">Nothing was changed on two devices at once.</string>
     <string name="live_why_other_computer">another computer answered, not the one this phone is joined to. Join the computer again</string>
     <string name="live_why_other_book">the other device keeps a different book. Join it again</string>
     <string name="live_why_unknown_device">changes came from a device this book does not know. Join it again</string>
     <string name="live_why_unreachable">no answer</string>
     <string name="live_why_error">something went wrong on this phone. It is tried again shortly</string>
-    <string name="live_why_day_limit">today’s limit at the relay was reached</string>
-    <string name="live_why_relay_full">the relay is full right now</string>
+    <string name="live_why_day_limit">today’s limit at our internet server was reached</string>
+    <string name="live_why_relay_full">our internet server is full right now</string>
     <string name="drive_plan_replace">%1$s: replaces the book of %2$s on this phone.</string>
     <string name="drive_plan_new">%1$s: comes in as a new shop. This phone\'s %2$s is a different shop and is left as it is.</string>
     <string name="drive_plan_fresh">%1$s: comes back as a shop on this phone.</string>
@@ -4370,18 +4370,207 @@
     <string name="fc_look_in">Look in:</string>
     <string name="fc_folder_name">Folder:</string>
     <string name="fc_files_of_type">Files of type:</string>
-    <string name="pos_void_shift_closed">The shift this sale was rung up in has been closed and counted. Make a return instead of voiding it.</string>
+    <string name="pos_void_shift_closed">The shift this sale was written in has been closed and counted. Make a return instead of voiding it.</string>
     <string name="pos_customer_binned">This customer is in the recycle bin. Restore the customer first. Nothing was written.</string>
-    <string name="pos_held_gone">This held ticket was already rung up or removed, perhaps on another device. Nothing was written.</string>
+    <string name="pos_held_gone">This held bill was already sold or removed, perhaps on another device. Nothing was written.</string>
     <string name="pos_ticket_not_posted">This sale is no longer a posted one (it was voided or removed). Nothing was written.</string>
-    <string name="pos_post_failed">The sale was not saved. Nothing was written; the ticket is still on the counter.</string>
-    <string name="pos_hold_failed">The ticket could not be held. It is still on the counter.</string>
+    <string name="pos_post_failed">The sale was not saved. Nothing was written; the bill is still on the counter.</string>
+    <string name="pos_hold_failed">The bill could not be held. It is still on the counter.</string>
     <string name="pos_void_failed">The sale could not be voided. Nothing was changed.</string>
     <string name="pos_return_failed">The return was not saved. Nothing was written.</string>
     <string name="book_merge_failed">Nothing was added. This book is unchanged.</string>
     <string name="products_export_failed">The products file could not be made.</string>
     <string name="save_failed_storage_full">Not saved: the phone\'s storage is full. Free some space, then enter it again.</string>
     <string name="save_failed_not_saved">Not saved: something went wrong. Please check and enter it again.</string>
+    <!-- 22 Dec 2026, the audit round: words for the new states and questions (failed reads, twins for the computer). -->
+    <string name="running_balance_side">Bal: %1$s · %2$s</string>
+    <string name="try_again">Try again</string>
+    <string name="read_failed">Could not read your book. Nothing is lost. Try again.</string>
+    <string name="range_7_days">Last 7 days</string>
+    <string name="range_30_days">Last 30 days</string>
+    <string name="plan_you_owe_them">You owe them %1$s. A plan is for money owed to you.</string>
+    <string name="plan_reopen">Open again</string>
+    <string name="plan_close_confirm">Mark this plan complete? Paid %1$s, left %2$s.</string>
+    <string name="pick_which_party">Two accounts are called %1$s. Pick the right one from the list.</string>
+    <string name="cost_owner_only">Owner only</string>
+    <string name="picture_not_saved">Saved, but the picture could not be saved. Please add it again.</string>
+    <string name="business_figures_unknown">This shop\'s figures could not be read just now.</string>
+    <string name="backup_unreadable_title">The last backup could not be checked</string>
+    <string name="backup_unreadable_body">A new backup was made but could not be read back, so your older good backup was kept. Open Backup and try again.</string>
+    <string name="copy_failed_title">Daily copy not made since %1$s</string>
+    <string name="copy_failed_space">Storage is full. Free some space so your book can be copied every day.</string>
+    <string name="copy_failed_other">The copy could not be written. Open Daily copies and try again.</string>
+    <string name="shop_damaged_title">%1$s needs attention</string>
+    <string name="drive_not_reached">Could not reach Google Drive. Your backup has not been checked. Check the internet and try again.</string>
+    <string name="drive_disconnect_ask">Disconnect Google Drive? Automatic backup stops until you connect again. Backups already in Drive stay there.</string>
+    <string name="restore_photos_missing">Photos could not be restored for: %1$s</string>
+    <string name="conflict_stands_twice">This payment stands twice: it was written on both devices. Check it and delete one.</string>
+    <string name="conflict_entry">Entry</string>
+    <string name="conflict_clear_ask">Clear this difference? You will not be able to see it again.</string>
+    <string name="audit_cheque_added">Cheque added</string>
+    <string name="audit_doc_added">Document made</string>
+    <string name="audit_doc_edited">Document changed</string>
+    <string name="audit_plan_closed">Plan marked complete</string>
+    <string name="audit_plan_reopened">Plan opened again</string>
+    <string name="audit_plan_deleted">Plan deleted</string>
+    <string name="audit_party_edited">Customer or supplier details changed</string>
+    <string name="audit_credit_limit">Credit limit changed</string>
+    <string name="audit_staff_pay_deleted">Staff payment deleted</string>
+    <string name="invoice_rounding_note">Rounding</string>
+    <string name="restore_pointer_cleared">Some old links in this file led nowhere and were cleared. No entry or amount was changed.</string>
+    <string name="adjust_preview">%1$s → %2$s</string>
+    <string name="qty_not_zero">Write a quantity, not 0.</string>
+    <string name="fill_both_or_clear">Fill in both boxes, or clear both.</string>
+    <string name="percent_over_100">A percentage cannot be more than 100.</string>
+    <string name="due_before_bill">The due date is before the bill date.</string>
+    <string name="no_due_date">No due date</string>
+    <string name="no_number_short">No number</string>
+    <string name="add_prices">Add prices</string>
+    <string name="products_exported">Products file saved.</string>
+    <string name="bin_register_no_batches">No batches yet. The PDF has your stock list.</string>
+    <string name="file_save_failed">The file could not be saved to Downloads.</string>
+    <string name="scheme_unclaim_ask">Mark this claim as not received? The amount %1$s will be cleared.</string>
+    <string name="trace_bought_on">Bought %1$s</string>
+    <string name="invoice_line_incomplete">Line %1$d is not complete. Write its name, quantity and rate.</string>
+    <string name="doc_no_phone">No number on this document. Edit it and add the phone.</string>
+    <string name="doc_already_gone">This document was already cancelled or deleted.</string>
+    <string name="doc_number_used">%1$s is already used on another document. Save anyway?</string>
+    <string name="doc_saved">Saved: %1$s</string>
+    <string name="doc_details">Document details</string>
+    <string name="profile_kept_at_once">Changes to these switches are kept at once.</string>
+    <string name="profile_remove_ask">Remove this picture? It will no longer print on your papers.</string>
+    <string name="sig_discard_ask">Discard this signature?</string>
+    <string name="cd_change_photo">Change photo</string>
+    <string name="balance_show">Show the balance</string>
+    <string name="balance_hide">Hide the balance</string>
+    <string name="bell_count">Notifications, %1$d</string>
+    <string name="filter_nothing_found">Nothing matches this filter.</string>
+    <string name="business_more">More for %1$s</string>
+    <string name="followup_people">%1$d people · %2$s to collect</string>
+    <string name="report_people">%1$d customers · %2$d suppliers</string>
+    <string name="due_cheques_split">%1$d to bank · %2$d of yours will be cashed</string>
+    <string name="pay_date">Paid on</string>
+    <string name="pay_counts_in">Counts in: %1$s</string>
+    <string name="staff_payments_month">Payments this month</string>
+    <string name="staff_payment_delete_ask">Delete this payment of %1$s?</string>
+    <string name="staff_more">Edit or remove</string>
+    <string name="doubtful_receivables_counted">Doubtful receivables: %1$s (counted)</string>
+    <string name="zakat_box_unreadable">This amount cannot be read. Write it again.</string>
+    <string name="waris_refuse_failed">Not refused yet. The request is still open. Try again.</string>
+    <string name="waris_action_failed">Not done. Nothing was changed. Try again.</string>
+    <string name="waris_code_unreadable">That code could not be read. Try again.</string>
+    <string name="no_browser">No browser found. The page is at %1$s</string>
+    <string name="calc_settled_key_delete">Delete last digit</string>
+    <string name="cd_divide">Divide</string>
+    <string name="cd_multiply">Multiply</string>
+    <string name="cd_minus">Minus</string>
+    <string name="cd_plus">Plus</string>
+    <string name="cd_equals">Equals</string>
+    <string name="cd_calculator">Calculator</string>
+    <string name="previous_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <string name="cd_remove_item">Remove %1$s</string>
+    <string name="state_open">Open</string>
+    <string name="state_closed">Closed</string>
+    <string name="state_selected">Selected</string>
+    <string name="seal_answered">Answered</string>
+    <string name="seal_waiting">Waiting</string>
+    <string name="seal_gave_up">No answer</string>
+    <string name="step_done">Done</string>
+    <string name="rate_missing_ask">No rate for: %1$s. Save anyway? What you owe will be less.</string>
+    <string name="line_unreadable">%1$s: this quantity or rate cannot be read.</string>
+    <string name="bill_total_box">Bill total</string>
+    <string name="order_close_ask">Close order %1$s? It cannot be opened again.</string>
+    <string name="order_mark_sent">Mark as sent</string>
+    <string name="pos_back_to_ticket">Back to the bill</string>
+    <string name="held_count">Held (%1$d)</string>
+    <string name="search_products">Search products</string>
+    <string name="order_items_count">%1$d items</string>
+    <string name="close_app_ask">Close with this bill not finished?</string>
+    <string name="clear_ticket_ask">Clear this bill of %1$d items?</string>
+    <string name="entry_removed">This entry is no longer in the book.</string>
+    <string name="home_no_entries">No entries yet.</string>
+    <string name="loading_quiet">One moment…</string>
+    <string name="copy_failed_clip">Could not copy. Select the text and press Ctrl+C.</string>
+    <string name="link_stop_failed">The link could not be stopped. It still opens. Try again.</string>
+    <string name="link_checking">Looking for a link…</string>
+    <string name="link_stopping">Stopping the link…</string>
+    <string name="sheet_failed">This sheet could not be made.</string>
+    <string name="plain_layout_used">Printed in the plain layout: this design could not be drawn.</string>
+    <string name="printers_looking">Looking for printers…</string>
+    <string name="copy_reading">Reading this copy…</string>
+    <string name="copy_stop_ask">Stop copying to %1$s?</string>
+    <string name="restored_details_missing">Restored. The shop\'s name and details could not be written; check them in Business Profile.</string>
+    <string name="showing_some">Showing %1$d of %2$d</string>
+    <string name="show_more">Show more</string>
+    <string name="cash_delete_failed">Not deleted: something went wrong.</string>
+    <string name="return_void_failed">The return could not be voided.</string>
+    <string name="prefix_range">Write a number from 20 to 29.</string>
+    <string name="loyalty_half">Fill in both loyalty boxes.</string>
+    <string name="poster_limit_percent">1 to 90 only.</string>
+    <string name="poster_limit_days">0 to %1$d only.</string>
+    <string name="poster_time_bad">Write the time like 9:00.</string>
+    <string name="poster_break_starts">Break starts</string>
+    <string name="poster_break_ends">Break ends</string>
+    <string name="file_replace_ask">%1$s already exists. Replace it?</string>
+    <string name="business_delete_busy">This shop\'s file is in use by another program. Close it and try again.</string>
+    <string name="wifi_pc_save_failed">The book arrived but could not be saved.</string>
+    <string name="too_long_not_printed">Too long: the end will not be printed.</string>
+    <string name="shops_found">Other shops were found on this computer: %1$s. Add them back?</string>
+    <string name="live_title_pc">Live sync with the phone</string>
+    <string name="backup_prot_explain_pc">Every backup file you save on this computer, and every copy in the outside folder, is locked with your password. The daily copies the app keeps for itself are not locked.</string>
+    <string name="photo_privacy_note_pc">This picture stays on this computer. It is never sent to us, and the statements this computer prints do not carry it.</string>
+    <string name="bill_photo_missing_pc">This bill’s picture is not on this computer</string>
+    <string name="radar_switch_help_pc">Shows on each customer\'s page how they usually pay and when the next payment is likely. Only on this computer; the customer never sees it.</string>
+    <string name="faq_a_delete_pc">Recycle Bin, in the More menu at the top. Deleted customers and entries wait there and can be put back.</string>
+    <string name="report_crash_included_pc">— Technical crash record (saved automatically on your computer, included to help find the fault):</string>
+    <string name="seal_choice_help_pc">One seal goes at the end of every invoice, with the paper\'s date and number.</string>
+    <string name="bp_qr_help_pc">Your payment QR, for invoices.</string>
+    <string name="rate_list_none_pc">No product has a price yet. Open Products &amp; stock, choose a product, then Edit details, and add a cash or credit price.</string>
+    <string name="bill_photo_attached_pc">Bill attached — click to change</string>
+    <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
+    <string name="import_balance_from">Balance read from the column: %1$s</string>
+    <string name="import_balance_sides">Balance = %1$s minus %2$s</string>
+    <string name="import_columns_unclear">This file has more than one column of figures (%1$s) and none is named Balance. Name the right one Balance and choose the file again.</string>
+    <string name="import_is_excel">This is an Excel file. In Excel choose Save As, then CSV UTF-8, and choose that file here.</string>
+    <string name="import_not_a_list">This file is not a list the app can read. Choose a CSV file.</string>
+    <string name="import_total_rows">Total rows left out: %1$d</string>
+    <string name="import_twice">Same name twice in this file, left out: %1$s</string>
+    <string name="import_in_bin">In the Recycle Bin, left out: %1$d</string>
+    <string name="import_suppliers">Suppliers among them: %1$d</string>
+    <string name="import_last_rows">Last rows of the file</string>
+    <string name="import_reading">Reading the file…</string>
+    <string name="products_import_from">Name read from: %1$s. Price read from: %2$s.</string>
+    <string name="products_import_unreadable">Figures that could not be read, left out: %1$d</string>
+    <string name="products_import_repeats">Rows that repeat a product in this file, left out: %1$d</string>
+    <string name="adjust_undo_hint">Written by mistake? Choose Other and add it back.</string>
+    <string name="merge_different_kinds">One is a customer and one is a supplier. The customer\'s account is the one kept, so closed days\' cash stays right.</string>
+    <string name="staff_rename_open_shift">%1$s has an open shift. Close it first, then change the name.</string>
+    <string name="audit_staff_added">Staff member added</string>
+    <string name="audit_staff_edited">Staff details changed</string>
+    <string name="audit_staff_removed">Staff member removed</string>
+    <string name="audit_staff_paid">Staff member paid</string>
+    <string name="audit_signature_replaced">Signature taken again</string>
+    <string name="audit_shop_details">Shop details changed</string>
+    <string name="notif_open_to_see">Open the app to see it.</string>
+    <string name="drive_fail_storage">Your Google storage is full, so no new backup was made. Free some space in your Google account. Your previous backup is untouched.</string>
+    <string name="drive_fail_permission">Google Drive no longer allows this app. Connect Google Drive again under Backup. Your previous backup is untouched.</string>
+    <string name="drive_fail_signin">Your Google sign-in has ended. Sign in again under Backup. Your previous backup is untouched.</string>
+    <string name="drive_fail_phone_full">This phone has no space left to prepare the backup. Free some space and try again.</string>
+    <string name="drive_fail_other">Backup to Google Drive did not work (%1$s). Your previous backup is untouched.</string>
+    <string name="register_bill_no_items">Bill without items</string>
+    <string name="register_sent_back">Sent back to supplier</string>
+    <string name="bills_with_bill_only">Suppliers with a bill</string>
+    <string name="live_pending_not_taken">The phone\'s book was not joined, and no shop was changed. Pair the phone again.</string>
+    <!-- 22 Dec 2026: asked for by the other batches' code (DATA, PHONE-A, WIN-B, WIN-C). -->
+    <string name="conflict_kept_in_bin">Deleted for good on the other device. It is kept here, in the Recycle Bin.</string>
+    <string name="erase_sharing_left">Copies you shared from these shops could not be taken back yet: %1$s. Check the internet and try again. If you erase now, an heir or a customer may still be able to open them, and this phone will no longer be able to stop it.</string>
+    <string name="contacts_read_failed">The phone\'s contacts could not be read. Please try again.</string>
+    <string name="stock_nothing_low">Nothing is low on stock.</string>
+    <string name="picture_rotate">Turn the picture</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="zoom_fit">Fit the page</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d correction written</item>
         <item quantity="other">%1$d corrections written</item>
@@ -4396,7 +4585,7 @@
     </plurals>
     <string name="voice_language_missing_phone">Your phone does not have that language. Listening in the phone\'s own language.</string>
     <string name="live_give">Give this book to a phone</string>
-    <string name="live_give_steps">On the new phone open Backup → Take a shop’s book on this phone → Scan the computer’s code, and scan this code. Both must be on the same WiFi. The code works for one phone only. The book’s internet relay is turned on, so the phone also meets the book’s other devices.</string>
+    <string name="live_give_steps">On the new phone open Backup → Take a shop’s book on this phone → Scan the computer’s code, and scan this code. Both must be on the same WiFi. The code works for one phone only. Sending through our internet server is turned on, so the phone also meets the book’s other devices.</string>
     <string name="live_give_sending">Giving the book to “%1$s”…</string>
     <string name="live_give_sent">The book went to “%1$s”.\n\nCode: %2$s — the phone shows the same four digits. It joins this book once its owner says yes there, within 15 minutes.</string>
     <string name="live_give_failed">The book did not reach the phone. Make a new code and scan it again.</string>
@@ -4407,13 +4596,13 @@
     <string name="live_give_code_wrong_place">This code gives the computer’s book to a phone. To take it, open Backup → Take a shop’s book on this phone → Scan the computer’s code.</string>
     <string name="live_receive_scan_pc">Scan the computer’s code</string>
     <string name="live_receive_not_give">This is not the computer’s give code. On the computer open More → Live sync → Give this book to a phone, and scan the code it shows.</string>
-    <string name="live_receive_offer_pc">“%1$s” (the computer) wants to give this phone the shop’s book.\n\nCode: %2$s — the same four digits must show on the computer.\n\nThis phone’s own book will be replaced by the shop’s. After this, this phone and the computer keep one book together, on the shop’s WiFi and through the internet relay.</string>
+    <string name="live_receive_offer_pc">“%1$s” (the computer) wants to give this phone the shop’s book.\n\nCode: %2$s — the same four digits must show on the computer.\n\nThis phone’s own book will be replaced by the shop’s. After this, this phone and the computer keep one book together, on the shop’s WiFi and through our internet server.</string>
     <string name="live_receive_pc_refused">The computer did not give its book. Its code works once, and only while its Live sync window is open: make a new code there and scan it.</string>
     <string name="live_receive_pc_unreachable">Could not reach the computer. Check that both are on the same WiFi, that its Live sync window is open, and that Windows allowed Roshan Khata on the network.</string>
     <string name="report_sync_notes_included">— Live sync notes (not crashes: problems live sync passed over and tried again; no names, amounts or keys):</string>
-    <string name="live_phone_relay_ask">Two phones meet only through the internet relay. Sending this book to the other phone turns “Also through the internet” on for it. If the other phone does not take the book, the switch goes back as it was.</string>
+    <string name="live_phone_relay_ask">Two phones meet only through our internet server. Sending this book to the other phone turns “Also through the internet” on for it. If the other phone does not take the book, the switch goes back as it was.</string>
     <string name="live_pair_left_business">A phone’s pairing came while the business “%1$s” was open, and another business is open now: it was let go, so it cannot replace this book. To pair, open “%1$s” and scan the code again on the phone.</string>
-    <string name="live_wake_off">The relay cannot wake this phone while the app is closed: the other device’s changes come in when the app is opened.</string>
+    <string name="live_wake_off">Our internet server cannot wake this phone while the app is closed: the other device’s changes come in when the app is opened.</string>
     <string name="staff_name_taken">Someone on the staff list already has this name. Add something to tell them apart, such as the father\'s name.</string>
 
     <!-- The documents (29 Oct 2026, schema 40): a quotation, a proforma, a sales order and a challan are the invoice at an earlier step. -->
@@ -4442,7 +4631,7 @@
     <string name="muhar_open">See the seals</string>
     <string name="muhar_turn_on_body">Each day only a fingerprint of the new entries (32 bytes, nothing readable) is sent to three free time services: FreeTSA, Sectigo and DigiCert. Sealing starts today: entries written before cannot be proved one by one.</string>
     <string name="muhar_turn_on">Turn on</string>
-    <string name="muhar_help">The seal shows that an entry was already in your book on the day of its seal, and that it was not changed since. It covers each entry\'s number, amount, gave or got, date and time, note, customer, goods lines (item, quantity, unit, rate, free item and batch), how it was paid and the payment\'s reference, the Qarz-e-Hasna mark and whether it is in the Recycle Bin: change any of these, or move the entry to the Recycle Bin, and it no longer matches its seal; Who did what lists the change. Only a fingerprint leaves this phone, never a name or an amount. Sealing starts on the day you turn it on. The app keeps a time service\'s answer only when it is for that seal and is signed with the certificate it carries; whether that certificate really is the service\'s is checked with OpenSSL, as the shared proof file explains. The times come from the services\' signed answers; a seal\'s own date is this phone\'s clock. It is not a legal advanced electronic signature: it is evidence, and a court decides how much it weighs.</string>
+    <string name="muhar_help">The seal shows that an entry was already in your book on the day of its seal, and that it was not changed since.\n\nIt covers each entry\'s number, amount, gave or got, date and time, note, customer, goods lines (item, quantity, unit, rate, free item and batch), how it was paid and the payment\'s reference, the Qarz-e-Hasna mark and whether it is in the Recycle Bin: change any of these, or move the entry to the Recycle Bin, and it no longer matches its seal; Who did what lists the change.\n\nOnly a fingerprint leaves this phone, never a name or an amount. Sealing starts on the day you turn it on.\n\nThe app keeps a time service\'s answer only when it is for that seal and is signed with the certificate it carries; whether that certificate really is the service\'s is checked with OpenSSL, as the shared proof file explains. The times come from the services\' signed answers; a seal\'s own date is this phone\'s clock.\n\nIt is not a legal advanced electronic signature: it is evidence, and a court decides how much it weighs.</string>
     <string name="muhar_witness_legend">● answer received · … still being asked · ✕ no answer (given up after a week)</string>
     <string name="muhar_first_seal">First seal: sealing starts here</string>
     <string name="muhar_proof">Seal proof</string>
@@ -4528,9 +4717,9 @@
     <string name="entry_new_tag">New</string>
     <string name="help_feature_guides">Feature guides</string>
     <string name="intro_find_again">You can see this again any time: Help &amp; Support, then Feature guides.</string>
-    <string name="intro_counter_body">A customer\'s sale goes into their khata, a walk-in\'s into the cashbook. Stock comes off either way.</string>
+    <string name="intro_counter_body">A customer\'s sale goes into their khata, any other sale into the cashbook. Stock comes off either way.</string>
     <string name="intro_counter_s1">Pick the items</string>
-    <string name="intro_counter_s2">Customer or walk-in</string>
+    <string name="intro_counter_s2">With or without a khata</string>
     <string name="intro_counter_s3">Take the money</string>
     <string name="intro_documents_body">A quotation becomes an order, a challan and then an invoice, one tap each. Nothing is typed twice.</string>
     <string name="intro_documents_s1">Quotation</string>
@@ -4774,7 +4963,7 @@
         <item quantity="one">Delete %1$d selected entry? It will move to the Recycle Bin. You can restore it within 30 days.</item>
         <item quantity="other">Delete %1$d selected entries? They will move to the Recycle Bin. You can restore them within 30 days.</item>
     </plurals>
-    <string name="z_counter_tickets">Counter tickets</string>
+    <string name="z_counter_tickets">Counter bills</string>
     <string name="z_sales_all">All sales (counter + khata)</string>
     <string name="z_sec_money">Money in &amp; out</string>
     <string name="z_sec_drawer">Drawer</string>
@@ -4782,7 +4971,7 @@
     <string name="z_cash_out_day">Cash out, whole day (khata + cashbook)</string>
     <string name="z_expected_at">Should be in drawer at the %1$s count</string>
     <string name="cf_net">Net</string>
-    <string name="cf_partial">Short last week · %1$s</string>
+    <string name="cf_partial">The last week is only part of a week · %1$s</string>
     <!-- Import from Contacts (8 Nov 2026) -->
     <string name="contact_in_khata">Already in khata</string>
     <string name="contacts_select_all">Select all</string>
@@ -5264,7 +5453,7 @@
     <string name="hudhud_page_greeting">More → Morning greeting. Once a day Hudhud greets you on Home and tells you what needs you today; turn it off or on there. Only on this phone.</string>
     <string name="hudhud_page_duplicates">More → Duplicate customers. It groups records that look alike — a similar name or the same phone number. Tap “Review &amp; merge” and pick which record stays. Nothing merges until you confirm. The others move onto this one — their whole ledger, bills, cheques and payment plans go with them. No money is added or removed. Check the name and number both; two different people can share one of the two by chance — then tap “Not a duplicate”. The merged-away record goes to the recycle bin, but empty: its ledger has already moved, so restoring it later brings back the name only, not a second copy of the balance.</string>
     <string name="hudhud_page_viewer">More → Helper\'s phone (view only). One phone writes the book. Other phones only look. On your phone, tap “Send copy”. Send the file on WhatsApp. On the helper\'s phone, open this screen and choose “Open a file from the owner”. They can see balances and chase payments, but cannot change anything. Take a fresh copy every morning.</string>
-    <string name="hudhud_page_waris">More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313\'s relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. You are told at once and can refuse. Only if you do not refuse within the wait do they get a read-only copy. Whoever holds the card can ask. Give it only to someone you trust.</string>
+    <string name="hudhud_page_waris">More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313\'s internet servers. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. You are told at once and can refuse. Only if you do not refuse within the wait do they get a read-only copy. Whoever holds the card can ask. Give it only to someone you trust.</string>
     <plurals name="hudhud_qarz_people">
         <item quantity="one">%1$d person still has it to return</item>
         <item quantity="other">%1$d people still have it to return</item>
@@ -5277,7 +5466,7 @@
     <string name="hudhud_listen_ask_type">Type instead</string>
     <string name="hudhud_listen_ask_keep">Keep it on this phone only</string>
     <string name="audit_goods_linked">Goods tied to products</string>
-    <string name="backup_prot_explain">Every backup file you save, share or send out of the app is locked with your password. Copies the app keeps for itself and the Google Drive backup are not locked.</string>
+    <string name="backup_prot_explain">Every backup file you save, share or send out of the app is locked with your password. Copies the app keeps for itself, the Google Drive backup and the helper\'s copy are not locked.</string>
     <string name="backup_prot_switch">Lock backup files with my password</string>
     <string name="backup_prot_status_on">Protected with your password: every backup file you save, share or send out is locked.</string>
     <string name="backup_prot_status_needs">Protection is on. The next backup file will ask you to set a password.</string>
@@ -5660,7 +5849,7 @@
     <string name="hudhud_kn_k807_title">Faulty goods and change of mind</string>
     <string name="hudhud_kn_k807_def">When goods are faulty, a fair shop repairs, replaces or refunds. When a customer only changed his mind, a refund is due only if the shop\'s own policy says so, so keep your policy clear and follow it.</string>
     <string name="hudhud_kn_k807_ex">A pump of 4,000 leaks: replace it or refund 4,000. An unopened 4,000 item returned only because he changed his mind: follow your own policy.</string>
-    <string name="hudhud_kn_k807_exc">This is general guidance from another country; local law and your supplier\'s terms decide your case.</string>
+    <string name="hudhud_kn_k807_exc">This is general guidance. Local law and your supplier\'s terms decide your case.</string>
     <string name="hudhud_kn_k808_title">Loyalty points are a promised discount</string>
     <string name="hudhud_kn_k808_def">Points are a discount you promise now and give later, so when they are used they come out of your margin. Choose a reward you can pay from the profit of the sales.</string>
     <string name="hudhud_kn_k808_ex">2 points per 100 spent, each point worth 1 rupee: a customer spending 20,000 earns 400 points. On goods with 15 percent margin (3,000 profit) the reward takes about 13 percent of that profit.</string>
