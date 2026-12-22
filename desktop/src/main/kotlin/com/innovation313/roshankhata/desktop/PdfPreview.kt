@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -34,19 +33,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.desktop.gfx.PdfDocument
 import com.innovation313.roshankhata.desktop.invoice.DocumentPrint
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -139,7 +143,7 @@ class Sheets private constructor(
 
 /**
  * Sheets kept as PDF files in Documents\Roshan Khata. Each page goes in as a
- * picture at about 180 dpi (2.5 pixels a point), so the file looks exactly as
+ * picture at about 250 dpi ([SCALE] pixels a point), so the file looks exactly as
  * the screen and the printer show it, Urdu and the designs' artwork included;
  * the price is that its words cannot be selected (the owner's choice, 20 Oct).
  */
@@ -170,8 +174,7 @@ object PdfFiles {
     }
 
     /** Every page as a picture on a page of its own size; written whole or not at all. */
-    fun write(sheets: Sheets, file: File, scale: Float = SCALE) {
-        val part = File(file.parentFile, file.name + ".part")
+    fun write(sheets: Sheets, file: File, scale: Float = SCALE) = writeWhole(file) { part ->
         // Pages kept in a temporary file, not in memory (21 Oct 2026): every customer's statement as one
         // PDF ran out of memory on a 4 GB laptop.
         PDDocument(org.apache.pdfbox.io.IOUtils.createTempFileOnlyStreamCache()).use { pdf ->
@@ -198,8 +201,6 @@ object PdfFiles {
             }
             pdf.save(part)
         }
-        if (file.exists()) file.delete()
-        if (!part.renameTo(file)) { part.copyTo(file, overwrite = true); part.delete() }
     }
 }
 
@@ -238,39 +239,85 @@ object Preview {
     val drawing = Executors.newSingleThreadExecutor { r -> Thread(r, "sheet-drawing").apply { isDaemon = true } }.asCoroutineDispatcher()
 }
 
+/** [printable]'s pages, or [LoadState.Failed] when it cannot be drawn: never an endless ring or the window's error box. */
+internal suspend fun sheetsOf(printable: Printable): LoadState<Sheets> =
+    loadOrFail("Preview") { withContext(Preview.drawing) { Sheets.of(printable) } }
+
+/** What the preview last did: its words, whether they are bad news, and the file a click on them opens. */
+internal class PreviewNote {
+    var text by mutableStateOf<String?>(null)
+        private set
+    var bad by mutableStateOf(false)
+        private set
+    var file by mutableStateOf<File?>(null)
+        private set
+
+    /** A new try forgets the last one whole (22 Dec 2026, the audit: a failed second save was green and opened the first file). */
+    fun clear() { text = null; bad = false; file = null }
+    fun saved(kept: File, words: String) { file = kept; text = words; bad = false }
+    fun failed(words: String) { file = null; text = words; bad = true }
+}
+
+/** The preview's keys (Ctrl with +, -, 0, P, S): what they do is set by what is on screen. */
+private class PreviewKeys {
+    var zoomIn: () -> Unit = {}
+    var zoomOut: () -> Unit = {}
+    var fit: () -> Unit = {}
+    var print: () -> Unit = {}
+    var save: () -> Unit = {}
+
+    fun take(e: androidx.compose.ui.input.key.KeyEvent): Boolean {
+        if (e.type != KeyEventType.KeyDown || !e.isCtrlPressed) return false
+        when (e.key) {
+            Key.Equals, Key.Plus, Key.NumPadAdd -> zoomIn()
+            Key.Minus, Key.NumPadSubtract -> zoomOut()
+            Key.Zero, Key.NumPad0 -> fit()
+            Key.P -> print()
+            Key.S -> save()
+            else -> return false
+        }
+        return true
+    }
+}
+
 /** The preview window, whenever a sheet was asked for. Placed once, in the book's window. */
 @Composable
 fun PreviewHost(images: com.innovation313.roshankhata.desktop.invoice.ProfileImages? = null) {
     val req = Preview.request ?: return
     androidx.compose.runtime.key(req) {
+        val keys = remember { PreviewKeys() }
+        val esc = escCloses { Preview.close() }
         AppDialog(
             onCloseRequest = { Preview.close() },
-            onPreviewKeyEvent = escCloses { Preview.close() },
+            onPreviewKeyEvent = { e -> keys.take(e) || esc(e) },
             title = req.title,
             state = rememberDialogState(width = fitW(860.dp), height = fitH(900.dp))
         ) {
-            PreviewContent(req, images)
+            PreviewContent(req, keys, images)
         }
     }
 }
 
 @Composable
-private fun PreviewContent(req: Preview.Request, images: com.innovation313.roshankhata.desktop.invoice.ProfileImages? = null) {
+private fun PreviewContent(req: Preview.Request, keys: PreviewKeys, images: com.innovation313.roshankhata.desktop.invoice.ProfileImages? = null) {
     val c = LocalRoshanColors.current
     val scope = rememberCoroutineScope()
-    var sheets by remember { mutableStateOf<Sheets?>(null) }
+    var load by remember { mutableStateOf<LoadState<Sheets>>(LoadState.Reading) }
+    val sheets = (load as? LoadState.Ready)?.value
     var zoom by remember { mutableFloatStateOf(1f) }
     var busy by remember { mutableStateOf(false) }
-    var saved by remember { mutableStateOf<File?>(null) }
-    var note by remember { mutableStateOf<String?>(null) }
+    val note = remember { PreviewNote() }
+    val printFailed = word(W.print_failed)
+    /** The pages' room, in dp: what the Fit choice fills. */
+    var room by remember { mutableFloatStateOf(0f) }
     val failedWord = word(W.pc_pdf_failed, "%s")
     val savedWord = word(W.report_saved_to, "%s")
     var stamp by remember { mutableStateOf<com.innovation313.roshankhata.data.SealMark.Mark?>(null) }
     val densityNow = LocalDensity.current.density
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     LaunchedEffect(req) {
-        val made = withContext(Preview.drawing) { Sheets.of(req.printable) }
-        sheets = made
+        load = sheetsOf(req.printable)
+        val made = (load as? LoadState.Ready)?.value ?: return@LaunchedEffect
         // The seal is pressed onto the last page where it is printed (11 Nov 2026): that page is brought up with the
         // seal in the middle of the window, and the stamp lands on it once the page's picture is there.
         val seal = req.seal?.takeIf { it.placed && made.count > 0 } ?: return@LaunchedEffect
@@ -287,6 +334,38 @@ private fun PreviewContent(req: Preview.Request, images: com.innovation313.rosha
         Thread({ runCatching { java.awt.Desktop.getDesktop().open(f) } }, "pdf-open").start()
     }
 
+    fun zoomBy(step: Float) { zoom = (zoom + step).coerceIn(0.5f, 2.5f) }
+    // The widest page as wide as the window lets it be.
+    fun fit() {
+        val widest = sheets?.let { s -> (0 until s.count).maxOfOrNull { s.width(it) } } ?: return
+        if (room > 48f) zoom = ((room - 48f) / widest).coerceIn(0.5f, 2.5f)
+    }
+    fun print() {
+        if (sheets == null) return
+        note.clear()
+        runCatching { StatementPrint.printDialog(req.printable, req.title) { note.failed(printFailed) } }
+            .onFailure { DeskKit.note("Print", it); note.failed(printFailed) }
+    }
+    fun save() {
+        val s = sheets ?: return
+        if (busy) return
+        busy = true
+        note.clear()
+        scope.launch {
+            val file = withContext(Dispatchers.IO) { PdfFiles.next(req.title) }
+            val result = runCatching { withContext(Preview.drawing) { PdfFiles.write(s, file) } }
+            busy = false
+            result.onSuccess {
+                note.saved(file, savedWord.replace("%s", file.absolutePath))
+                openFile(file)
+            }.onFailure { note.failed(failedWord.replace("%s", it.message ?: it.toString())) }
+        }
+    }
+    androidx.compose.runtime.SideEffect {
+        keys.zoomIn = { zoomBy(0.25f) }; keys.zoomOut = { zoomBy(-0.25f) }; keys.fit = { fit() }
+        keys.print = { print() }; keys.save = { save() }
+    }
+
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(c.pageBg)) {
         Row(
@@ -295,43 +374,28 @@ private fun PreviewContent(req: Preview.Request, images: com.innovation313.rosha
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(req.title, Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            OutlineAction(onClick = { zoom = (zoom - 0.25f).coerceAtLeast(0.5f) }) { Text("−", color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+            SignButton("−", word(W.zoom_out)) { zoomBy(-0.25f) }
             Text("${(zoom * 100).toInt()}%", color = c.inkSoft, fontSize = 13.sp)
-            OutlineAction(onClick = { zoom = (zoom + 0.25f).coerceAtMost(2.5f) }) { Text("+", color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
-            OutlineAction(onClick = { StatementPrint.printDialog(req.printable, req.title) }) {
-                Text(word(W.print_short), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-            }
-            OutlineAction(onClick = { Thread({ runCatching { java.awt.Desktop.getDesktop().open(PdfFiles.folder()) } }, "pdf-folder").start() }) {
-                Text(word(W.pc_pdf_open_folder), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-            }
-            FillButton(word(W.pc_pdf_save), c.brandGreen, enabled = sheets != null && !busy) {
-                val s = sheets ?: return@FillButton
-                busy = true
-                note = null
-                scope.launch {
-                    val file = PdfFiles.next(req.title)
-                    val result = runCatching { withContext(Preview.drawing) { PdfFiles.write(s, file) } }
-                    busy = false
-                    result.onSuccess {
-                        saved = file
-                        note = savedWord.replace("%s", file.absolutePath)
-                        openFile(file)
-                    }.onFailure { note = failedWord.replace("%s", it.message ?: it.toString()) }
-                }
-            }
+            SignButton("+", word(W.zoom_in)) { zoomBy(0.25f) }
+            FluentButton(word(W.zoom_fit), { fit() }, kind = ButtonKind.SUBTLE, enabled = sheets != null)
+            // Only once the pages are there: a sheet still being laid out was sent to the printer half made.
+            FluentButton(word(W.print_short), { print() }, enabled = sheets != null)
+            FluentButton(word(W.pc_pdf_open_folder), { Thread({ runCatching { java.awt.Desktop.getDesktop().open(PdfFiles.folder()) } }, "pdf-folder").start() })
+            FluentButton(word(W.pc_pdf_save), { save() }, kind = ButtonKind.ACCENT, enabled = sheets != null && !busy)
         }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        note?.let {
-            Text(
-                it,
-                Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 16.dp, vertical = 6.dp)
-                    .let { m -> saved?.let { f -> m.press { openFile(f) } } ?: m },
-                color = if (saved != null) c.brandGreenText else c.owedToMe, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
-            )
+        note.text?.let { said ->
+            val file = note.file
+            Box(
+                Modifier.fillMaxWidth().background(c.surface).then(if (file != null) Modifier.press { openFile(file) } else Modifier)
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+            ) { StatusText(said, bad = note.bad) }
         }
         HorizontalDivider(color = Look.line)
         val s = sheets
-        if (s == null) {
+        if (load is LoadState.Failed) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { StatusText(word(W.sheet_failed), bad = true) }
+        } else if (s == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator()
@@ -344,6 +408,8 @@ private fun PreviewContent(req: Preview.Request, images: com.innovation313.rosha
             // Wider than the window when zoomed in, the pages scroll sideways too (Marhala 4, part 8 — the audit:
             // past about 140% the page was cut at the window's edge with no way to see the rest).
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val across0 = maxWidth.value
+            androidx.compose.runtime.SideEffect { room = across0 }
             val widest = ((0 until s.count).maxOfOrNull { s.width(it) } ?: 595f) * zoom
             val across = maxOf(maxWidth, (widest + 32f).dp)
             Box(Modifier.fillMaxSize().horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
@@ -357,10 +423,11 @@ private fun PreviewContent(req: Preview.Request, images: com.innovation313.rosha
                 items(s.count) { i ->
                     val w = s.width(i) * zoom
                     val h = s.height(i) * zoom
-                    var page by remember(i, zoom) { mutableStateOf<ImageBitmap?>(null) }
+                    var page by remember(i, zoom) { mutableStateOf<LoadState<ImageBitmap>>(LoadState.Reading) }
                     LaunchedEffect(i, zoom) {
-                        // Drawn as sharp as the screen shows it, one page at a time, only when scrolled to.
-                        page = withContext(Preview.drawing) { s.picture(i, zoom * density).toComposeImageBitmap() }
+                        // Drawn as sharp as the screen shows it, one page at a time, only when scrolled to. A page that
+                        // cannot be drawn (no memory for a high zoom) says so in its place; Close goes on working.
+                        page = loadOrFail("Preview page") { withContext(Preview.drawing) { s.picture(i, zoom * density).toComposeImageBitmap() } }
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
@@ -368,8 +435,9 @@ private fun PreviewContent(req: Preview.Request, images: com.innovation313.rosha
                                 .border(1.dp, Look.line),
                             contentAlignment = Alignment.Center
                         ) {
-                            val p = page
-                            if (p == null) CircularProgressIndicator(Modifier.size(28.dp))
+                            val p = (page as? LoadState.Ready)?.value
+                            if (page is LoadState.Failed) StatusText(word(W.sheet_failed), bad = true)
+                            else if (p == null) CircularProgressIndicator(Modifier.size(28.dp))
                             else Image(p, contentDescription = null, modifier = Modifier.size(w.dp, h.dp))
                             val m = stamp
                             if (p != null && m != null && i == s.count - 1) {
@@ -390,5 +458,17 @@ private fun PreviewContent(req: Preview.Request, images: com.innovation313.rosha
             }
         }
     }
+    }
+}
+
+/** A square button that shows a sign ("+"), named for a screen reader and in its hover tip by [tip]. */
+@Composable
+private fun SignButton(sign: String, tip: String, onClick: () -> Unit) {
+    val c = LocalRoshanColors.current
+    HoverTip(tip) {
+        Box(
+            Modifier.size(32.dp).background(Look.control, Look.ctl).border(1.dp, Look.edge, Look.ctl).press(Look.ctl, name = tip, onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) { Text(sign, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
     }
 }

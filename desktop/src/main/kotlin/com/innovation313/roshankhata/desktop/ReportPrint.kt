@@ -8,6 +8,12 @@ import com.innovation313.roshankhata.words.Words
 import java.awt.Color
 import java.util.Date
 
+/** How a line's day is written between the first and the last entry: with its year when the two differ in it. */
+internal fun rowDayPattern(first: Long, last: Long): String {
+    fun year(at: Long) = java.util.Calendar.getInstance().apply { timeInMillis = at }.get(java.util.Calendar.YEAR)
+    return if (year(first) == year(last)) "dd MMM, HH:mm" else "dd MMM yy, HH:mm"
+}
+
 /**
  * The Khata Report on paper (KMP Phase 7e; Marhala 4, part 7 — the phone's data/LedgerReport.kt, page for
  * page): the shop on the green band with the report's name and period and when it was made; that the paper
@@ -20,11 +26,12 @@ class ReportPrint(
     rtl: Boolean,
     private val shopName: String,
     private val period: String,
-    entries: List<EntryWithParty>,
+    private val entries: List<EntryWithParty>,
     made: Long = System.currentTimeMillis()
 ) : PhoneSheet(rtl) {
 
-    private val rows = entries.sortedWith(compareBy({ it.timestamp }, { it.id }))
+    // Sorted where the sheet is drawn, not in the click that asks for it (22 Dec 2026, the audit; the phone's BC-199).
+    private val rows by lazy { entries.sortedWith(compareBy({ it.timestamp }, { it.id })) }
     private val madeAt = DateWords.formatter("dd MMM yyyy, HH:mm").format(Date(made))
 
     override fun Pen.head(): Double {
@@ -66,7 +73,8 @@ class ReportPrint(
             Triple(words.text(W.pdf_rep_col_gave), xGave, true), Triple(words.text(W.pdf_rep_col_got), xGot, true)
         )
         tableHead(head)
-        val dayFmt = DateWords.formatter("dd MMM, HH:mm")
+        // Over more than one year a line says which (22 Dec 2026, the audit: "05 Mar" could be either).
+        val dayFmt = DateWords.formatter(rowDayPattern(rows.first().timestamp, rows.last().timestamp))
         rows.forEachIndexed { i, e ->
             val note = e.note?.trim()?.takeIf { it.isNotEmpty() }
             val h = if (note != null) 30.0 else 20.0

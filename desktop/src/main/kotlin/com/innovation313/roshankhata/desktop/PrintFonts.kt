@@ -85,6 +85,33 @@ object PrintFonts {
         if (s.isEmpty() || drawsAll(g.font, s)) g.fontMetrics.stringWidth(s).toDouble()
         else java.awt.font.TextLayout(attributed(s, g.font).iterator, g.fontRenderContext).advance.toDouble()
 
+    /** [s] cut to [room] points with an ellipsis, whole characters only; [s] itself when it fits. */
+    fun fit(g: java.awt.Graphics2D, s: String, room: Double): String {
+        if (width(g, s) <= room) return s
+        var lo = 0
+        var hi = s.codePointCount(0, s.length)
+        while (lo < hi) {
+            val mid = (lo + hi + 1) / 2
+            if (width(g, s.substring(0, s.offsetByCodePoints(0, mid)) + "\u2026") <= room) lo = mid else hi = mid - 1
+        }
+        return s.substring(0, s.offsetByCodePoints(0, lo)).trimEnd() + "\u2026"
+    }
+
+    /** [s] broken at spaces into at most [most] lines of [room] points; the last one ends in an ellipsis when more was left. */
+    fun wrap(g: java.awt.Graphics2D, s: String, room: Double, most: Int): List<String> {
+        if (width(g, s) <= room) return listOf(s)
+        val out = ArrayList<String>()
+        val left = ArrayDeque(s.split(' ').filter { it.isNotEmpty() })
+        while (left.isNotEmpty() && out.size < most) {
+            if (out.size == most - 1) { out += fit(g, left.joinToString(" "), room); break }
+            var line = left.removeFirst()
+            if (width(g, line) > room) line = fit(g, line, room)
+            else while (left.isNotEmpty() && width(g, line + " " + left.first()) <= room) line += " " + left.removeFirst()
+            out += line
+        }
+        return out
+    }
+
     /** [s] drawn at [x], [y] in [g]'s font, with the faces [attributed] gives it. */
     fun draw(g: java.awt.Graphics2D, s: String, x: Float, y: Float) {
         if (s.isEmpty() || drawsAll(g.font, s)) g.drawString(s, x, y)

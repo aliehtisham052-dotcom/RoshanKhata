@@ -47,7 +47,8 @@ abstract class PhoneSheet(protected val rtl: Boolean) : Printable {
         /** The phone's documents' green (its constant is called NAVY) and gold. */
         val BAND = Color(0x09, 0x4C, 0x2E)
         val GOLD = Color(0xE1, 0xAF, 0x3F)
-        val GREY = Color(0x7A, 0x7A, 0x7A)
+        /** 5.36:1 on white, and under a table head's white words (22 Dec 2026: #7A7A7A was 4.29:1). */
+        val GREY = Color(0x6B, 0x6B, 0x66)
         val RED = Color(0xC0, 0x39, 0x2B)
         val GREEN = Color(0x1E, 0x84, 0x49)
         val WARN_BG = Color(0xFF, 0xF6, 0xE0)
@@ -95,9 +96,7 @@ abstract class PhoneSheet(protected val rtl: Boolean) : Printable {
     override fun print(graphics: Graphics, format: PageFormat, pageIndex: Int): Int {
         if (pageIndex >= laid.size) return Printable.NO_SUCH_PAGE
         val g = graphics as Graphics2D
-        g.translate(format.imageableX, format.imageableY)
-        val scale = format.imageableWidth / PAGE_W
-        g.scale(scale, scale)
+        PaperScale.apply(g, format)
         hints(g)
         laid[pageIndex].forEach { it(g) }
         return Printable.PAGE_EXISTS
