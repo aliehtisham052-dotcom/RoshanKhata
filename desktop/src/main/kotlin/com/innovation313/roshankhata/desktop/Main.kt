@@ -342,7 +342,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
                 if (!empty) { pendingNotTaken = true; return@let }
                 runCatching {
                     LiveSync.disable(db.syncSql())
-                    restore(data, db, settings, keepAccess = false, aliases = DeskAliases.store(businesses, active), home = home, businessId = active)
+                    restore(data, db, settings, keepAccess = false, home = home, businessId = active, aliases = DeskAliases.store(businesses, active))
                     LiveDesk.join(db, home, file, offer)
                 }.onFailure { e ->
                     // Said, never passed over (22 Oct 2026, the review): the phone waits for a yes that is not coming.
@@ -503,7 +503,7 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
                         load = { db.khataDao().partiesWithBalanceOnce() },
                         shopName = { settings.businessName() },
                         settings = settings,
-                        restore = { data, keepAccess -> restore(data, db, settings, keepAccess, DeskAliases.store(businesses, active), home, active) },
+                        restore = { data, keepAccess -> restore(data, db, settings, keepAccess, home = home, businessId = active, aliases = DeskAliases.store(businesses, active)) },
                         backup = { file, progress -> backup(file, db, settings, progress) },
                         onLanguage = { tag -> appPrefs.setLanguage(tag); language = tag },
                         theme = theme,
@@ -652,12 +652,12 @@ private suspend fun restore(
         RestoreAfterCommit.noteToLog("restore signatures (before)", e); null
     }
     BackupCodec.restoreLedger(db.khataDao(), data, keepAccess)
-    RestoreAfterCommit.run(listOfNotNull(
-        signed?.let { s -> RestoreAfterCommit.Step("restore signatures") { EntrySignatures.after(db.khataDao(), home, businessId, s) } }
-    ))
     // BC-1062 (the review's C2): the ids the shop's words were confirmed for may now be other rows, and the computer keeps its
     // own list (the copy's is not read here): every word names nobody until the owner says yes to it again. Never throws.
     aliases?.unconfirmAll()
+    RestoreAfterCommit.run(listOfNotNull(
+        signed?.let { s -> RestoreAfterCommit.Step("restore signatures") { EntrySignatures.after(db.khataDao(), home, businessId, s) } }
+    ))
     val profile = data.businessProfile
     if (profile != null) {
         try {

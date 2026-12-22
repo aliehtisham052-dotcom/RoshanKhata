@@ -118,4 +118,16 @@ class KeyActionsDialogTest {
         assertTrue(keys.handle(event))
         assertEquals(1, gaveRan)
     }
+
+    @Test
+    fun `F2 on Home asks whose, on an open account it opens the form`() {
+        assertFalse(keyOpensForm(Section.HOME, partyOpen = true))
+        assertFalse(keyOpensForm(Section.KHATA, partyOpen = false))
+        assertTrue(keyOpensForm(Section.KHATA, partyOpen = true))
+    }
+
+    @Test
+    fun `the calendar counts as an open dialog`() {
+        assertTrue("DisposableEffect(Unit) { OpenDialogs.opened(); onDispose { OpenDialogs.closed() } }" in DeskSource.function("Panes.kt", "fun DayPicker("))
+    }
 }
