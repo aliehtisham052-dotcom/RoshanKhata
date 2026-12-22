@@ -86,13 +86,19 @@ private fun BinRow(title: String, detail: String, stamp: String?, onRestore: () 
         Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // At large text the two buttons go under the name (lesson 58), as the phone's own bin row has them.
+        val under = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
+        val buttons: @Composable () -> Unit = {
+            if (onPurge != null) TextButton(onClick = onPurge) { Text(word(W.delete_forever), color = c.owedToMe) }
+            TextButton(onClick = onRestore) { Text(word(W.restore), color = c.brandGreenText, fontWeight = FontWeight.Bold) }
+        }
         Column(Modifier.weight(1f)) {
             Text(title, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(detail, color = c.textMuted, fontSize = 13.sp)
             stamp?.let { Text(it, color = c.textMuted, fontSize = 12.sp) }
+            if (under) Row(verticalAlignment = Alignment.CenterVertically) { buttons() }
         }
-        if (onPurge != null) TextButton(onClick = onPurge) { Text(word(W.delete_forever), color = c.owedToMe) }
-        TextButton(onClick = onRestore) { Text(word(W.restore), color = c.brandGreenText, fontWeight = FontWeight.Bold) }
+        if (!under) buttons()
     }
     HorizontalDivider(color = c.line)
 }

@@ -686,11 +686,14 @@ fun EntryEditor(
             }
         }
         Rule()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onDelete != null) FluentButton(word(W.delete), onDelete, kind = ButtonKind.DANGER, enabled = !busy)
-            // The saved entry on the thermal printer (Phase 9e); a new one is printed once saved.
-            if (onPrint != null) FluentButton(word(W.print_receipt), onPrint, icon = "ic_print")
-            Spacer(Modifier.weight(1f))
+        // The buttons wrap at large text, so Save is always there (D03).
+        ButtonBand(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), gap = 12.dp, startWhole = true, start = {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (onDelete != null) FluentButton(word(W.delete), onDelete, kind = ButtonKind.DANGER, enabled = !busy)
+                // The saved entry on the thermal printer (Phase 9e); a new one is printed once saved.
+                if (onPrint != null) FluentButton(word(W.print_receipt), onPrint, icon = "ic_print")
+            }
+        }) {
             CancelButton(onCancel)
             FillButton(word(W.save), if (isGiven) c.gaveFill else Look.accent, enabled = amount != null && !busy && !checking.busy && !reading.busy) { trySave() }
         }

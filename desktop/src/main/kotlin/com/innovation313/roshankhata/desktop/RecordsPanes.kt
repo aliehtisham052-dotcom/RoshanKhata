@@ -291,11 +291,13 @@ fun BillsPane(
                                 l.batchNumber?.takeIf { it.isNotBlank() }?.let { word(W.batch_label, it) },
                                 l.expiryDate?.let { word(W.expiry_date) + ": " + Format.dateOnly(it) }
                             ).joinToString("  ·  ")
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
+                            // At large text the four actions go under the product, whose name keeps the width (D04).
+                            ButtonBand(gap = 0.dp, start = {
+                                Column {
                                     Text(l.productName, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                     Text(detail, color = c.inkSoft, fontSize = 12.sp)
                                 }
+                            }) {
                                 FluentButton(word(W.batch_buyers_action), { buyersOf = l.id }, kind = ButtonKind.SUBTLE)
                                 FluentButton(word(W.return_action), { Gates.edit { returningLine = l.id } }, kind = ButtonKind.SUBTLE)
                                 FluentButton(word(W.edit), { Gates.edit { lineFor = b.id to l } }, kind = ButtonKind.SUBTLE)

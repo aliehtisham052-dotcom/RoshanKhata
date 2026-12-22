@@ -35,7 +35,7 @@ class ExpiringAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_expiring, parent, false)
-        return VH(v)
+        return VH(v).also { TextFit.stackLineWhenLarge(it.tvProduct) }
     }
 
     override fun getItemCount() = items.size

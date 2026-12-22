@@ -370,12 +370,11 @@ private fun PreviewContent(req: Preview.Request, keys: PreviewKeys, images: com.
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(c.pageBg)) {
-        Row(
-            Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        // One line while it fits; at large text the title goes above and the buttons wrap, Save PDF always there (D02).
+        ButtonBand(
+            Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 16.dp, vertical = 10.dp), gap = 10.dp,
+            start = { Text(req.title, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         ) {
-            Text(req.title, Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             SignButton("−", word(W.zoom_out)) { zoomBy(-0.25f) }
             Text("${(zoom * 100).toInt()}%", color = c.inkSoft, fontSize = 13.sp)
             SignButton("+", word(W.zoom_in)) { zoomBy(0.25f) }

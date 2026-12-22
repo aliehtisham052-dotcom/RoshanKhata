@@ -11,7 +11,7 @@ object CalcRoom {
     /** The least the display may have: one line of the sum and its answer. */
     const val DISPLAY_MIN = 72f
 
-    /** A key is never drawn under this, or it could not be hit. A phone on its side reaches it (a layout of its own: later). */
+    /** A key is never drawn under this, or it could not be hit. A phone on its side has its keys beside the display ([beside]). */
     const val KEY_MIN = 32f
 
     private const val ROWS = 5
@@ -26,6 +26,16 @@ object CalcRoom {
         val fits = (room - DISPLAY_MIN) / ROWS - KEY_GAP
         return minOf(column - KEY_GAP, screen * 0.1f, fits).coerceAtLeast(KEY_MIN)
     }
+
+    /**
+     * Whether the keys stand beside the display, not under it: a window [width] by [height] dp too short for both one
+     * over the other (about 420 dp) and wide enough for two halves — a phone on its side (22 Dec 2026).
+     */
+    fun beside(width: Int, height: Int): Boolean = height < 440 && width >= 480
+
+    /** A key's side when the pad has the whole [room] under the toolbar to itself, beside the display. */
+    fun keySideBeside(column: Float, room: Float): Float =
+        minOf(column - KEY_GAP, room / ROWS - KEY_GAP).coerceAtLeast(KEY_MIN)
 
     /** The five rows' height at that [side]. */
     fun padHeight(side: Float): Float = ROWS * (side + KEY_GAP)

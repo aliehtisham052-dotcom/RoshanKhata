@@ -212,7 +212,9 @@ class InspectorReportActivity : BaseActivity() {
         // column heads stood over nothing).
         tvEmpty.visibility = if (d.batches.isEmpty()) View.VISIBLE else View.GONE
         tvEmpty.setText(if (has) R.string.bin_register_no_batches else R.string.inspector_empty)
-        findViewById<View>(R.id.insColumnHeader).visibility = if (d.batches.isEmpty()) View.GONE else View.VISIBLE
+        // With large text each row's figures stand under its name (stackWhenLarge), so heads for columns would name nothing.
+        val stacked = resources.configuration.fontScale >= com.innovation313.roshankhata.ui.TextFit.STACK_SCALE
+        findViewById<View>(R.id.insColumnHeader).visibility = if (d.batches.isEmpty() || stacked) View.GONE else View.VISIBLE
         hasRows = has
         paintButtons()
     }

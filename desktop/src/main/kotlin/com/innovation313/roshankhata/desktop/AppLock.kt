@@ -37,6 +37,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.screens.LocalRoshanColors
@@ -66,7 +68,7 @@ private fun PinField(value: String, label: String, focus: androidx.compose.ui.fo
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-        modifier = Modifier.width(280.dp).then(if (focus != null) Modifier.focusRequester(focus) else Modifier).onPreviewKeyEvent { e ->
+        modifier = Modifier.width(textWide(280, 1.5f).dp).then(if (focus != null) Modifier.focusRequester(focus) else Modifier).onPreviewKeyEvent { e ->
             if (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter)) { onEnter(); true } else false
         }
     )
@@ -125,7 +127,7 @@ fun LockScreen(prefs: AppPrefs, onUnlocked: () -> Unit) {
         }
     }
     Box(Modifier.fillMaxSize().background(c.pageBg), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Image(painterResource("roshan_khata_icon.png"), contentDescription = null, modifier = Modifier.size(84.dp))
             Text(word(W.lock_title), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(word(W.lock_subtitle), color = c.textMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
@@ -179,7 +181,8 @@ fun AppLockSettings(prefs: AppPrefs, onDone: () -> Unit) {
             else -> checking.run(scope) { withContext(Dispatchers.Default) { prefs.setPin(typed) }; onDone() }
         }
     }
-    Column(Modifier.fillMaxSize().background(c.surface).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Scrolls when large text needs more than the card's height: its buttons fell below the edge (D06).
+    Column(Modifier.fillMaxSize().background(c.surface).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(word(if (on) W.app_lock_enabled else W.app_lock_disabled), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Text(word(W.app_lock_pc_explain), color = c.textMuted, fontSize = 13.sp)
         if (on) {

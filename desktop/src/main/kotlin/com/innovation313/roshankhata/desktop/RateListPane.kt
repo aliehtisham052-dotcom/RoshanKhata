@@ -106,8 +106,8 @@ fun RateListPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?) {
                 item {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
                         Text(word(W.name), Modifier.weight(1f), color = c.textMuted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        if (cols.cash) Text(word(W.sale_price_hint), Modifier.width(130.dp), color = c.textMuted, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
-                        if (cols.credit) Text(word(W.credit_price_hint), Modifier.width(130.dp), color = c.textMuted, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                        if (cols.cash) Text(word(W.sale_price_hint), Modifier.width(textWide(130, 1.6f).dp), color = c.textMuted, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                        if (cols.credit) Text(word(W.credit_price_hint), Modifier.width(textWide(130, 1.6f).dp), color = c.textMuted, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
                     }
                     Rule()
                 }
@@ -118,8 +118,8 @@ fun RateListPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?) {
                             val sub = listOfNotNull(r.company, com.innovation313.roshankhata.data.UnitWords.label(r.unit).takeIf { it.isNotEmpty() })
                             if (sub.isNotEmpty()) Text(sub.joinToString("  ·  "), color = c.textMuted, fontSize = 12.sp)
                         }
-                        if (cols.cash) Text(r.cash?.let { Format.money(it) } ?: "–", Modifier.width(130.dp), color = c.ink, fontSize = 15.sp, textAlign = TextAlign.End)
-                        if (cols.credit) Text(r.credit?.let { Format.money(it) } ?: "–", Modifier.width(130.dp), color = c.owedToMe, fontSize = 15.sp, textAlign = TextAlign.End)
+                        if (cols.cash) Text(r.cash?.let { Format.money(it) } ?: "–", Modifier.width(textWide(130, 1.6f).dp), color = c.ink, fontSize = 15.sp, textAlign = TextAlign.End)
+                        if (cols.credit) Text(r.credit?.let { Format.money(it) } ?: "–", Modifier.width(textWide(130, 1.6f).dp), color = c.owedToMe, fontSize = 15.sp, textAlign = TextAlign.End)
                     }
                     Rule()
                 }

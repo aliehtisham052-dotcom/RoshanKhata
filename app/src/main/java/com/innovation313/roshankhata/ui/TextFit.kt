@@ -97,6 +97,22 @@ object TextFit {
         if (figureColumn is TextView) figureColumn.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
     }
 
+    /**
+     * The same for a plain line of two views with no column of its own: [first] (weighted) and what stands beside it go one
+     * under the other, each from the reading start. Below [STACK_SCALE] nothing changes. Call once, on a fresh row.
+     */
+    fun stackLineWhenLarge(first: View) {
+        if (first.resources.configuration.fontScale < STACK_SCALE) return
+        val line = first.parent as? android.widget.LinearLayout ?: return
+        line.orientation = android.widget.LinearLayout.VERTICAL
+        for (i in 0 until line.childCount) {
+            val child = line.getChildAt(i)
+            val lp = child.layoutParams as android.widget.LinearLayout.LayoutParams
+            if (child === first) { lp.width = ViewGroup.LayoutParams.MATCH_PARENT; lp.weight = 0f } else lp.marginStart = 0
+            child.layoutParams = lp
+        }
+    }
+
     private fun walk(view: View) {
         if (view is TextView) {
             val lp = view.layoutParams

@@ -215,7 +215,7 @@ fun SalesReportScreen(
             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f).background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp)) {
                     Text(word(W.srep_revenue), color = c.textMuted, fontSize = 12.sp)
-                    Text(Format.money(r.revenue), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    FitFigure(Format.money(r.revenue), c.ink, listOf(20, 18, 16, 14, 12, 10))
                 }
                 Column(Modifier.weight(1f).background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp)) {
                     Text(word(W.srep_col_count), color = c.textMuted, fontSize = 12.sp)

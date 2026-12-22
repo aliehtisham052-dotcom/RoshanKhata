@@ -28,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.layout
 import com.innovation313.roshankhata.screens.RoshanPalette
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.setValue
@@ -325,7 +326,12 @@ fun SectionRail(
     // The phone's rail (the owner's mockup, 25 Oct 2026): its own pale green ground with an edge, a scrollbar
     // that says there is more below, the chosen row deep green with a gold edge.
     val railScroll = rememberScrollState()
-    Box(modifier.width(212.dp).fillMaxHeight().background(Look.rail)) {
+    // 212 dp, wider with large text so the names are read (D09, [railWidth]).
+    Box(modifier.layout { m, k ->
+        val wide = railWidth(212.dp.roundToPx(), fontScale, if (k.hasBoundedWidth) k.maxWidth else 0)
+        val p = m.measure(k.copy(minWidth = wide, maxWidth = wide))
+        layout(p.width, p.height) { p.placeRelative(0, 0) }
+    }.fillMaxHeight().background(Look.rail)) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().padding(start = 8.dp, end = 9.dp, top = 8.dp, bottom = 4.dp)) { top() }
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -379,7 +385,7 @@ private fun RailRow(s: Section, on: Boolean, badge: Int, onClick: () -> Unit) {
             .background(eased(if (on) Look.pickedFill else Color.Transparent))
             .then(if (on) Modifier.border(1.5.dp, Look.goldEdge, Look.ctl) else Modifier)
             .press(Look.ctl, wash = if (on) Color.Black.copy(alpha = 0.12f) else Look.hover, selected = on, onClick = onClick)
-            .height(36.dp)
+            .atLeastTall(36.dp)
             .padding(start = 10.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -420,7 +426,7 @@ private fun GroupRow(g: Group, count: Int, open: Boolean, holdsOpenPage: Boolean
             .background(eased(if (holdsOpenPage) Look.chosen else Color.Transparent))
             .semantics { stateDescription = state }
             .press(Look.ctl, onClick = onClick)
-            .height(36.dp)
+            .atLeastTall(36.dp)
             .padding(start = 10.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -452,7 +458,7 @@ fun FillButton(text: String, fill: Color, enabled: Boolean = true, onClick: () -
         enabled = enabled,
         shape = Look.ctl,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-        modifier = Modifier.height(32.dp),
+        modifier = Modifier.atLeastTall(32.dp),
         // The words take the colour the fill can carry (31 Oct 2026): white was written on every fill, and by night the
         // accent is a light green (#7FD1A3) — Save on an "I got" entry read 1.82:1. White keeps 4.5:1 up to a fill
         // luminance of 0.18; a lighter fill gets the dark ink Look.onAccent uses.

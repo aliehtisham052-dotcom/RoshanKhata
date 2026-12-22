@@ -126,8 +126,8 @@ fun StockPane(
         } else ListCard(Modifier.weight(1f)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Text(word(W.inspector_col_product), Modifier.weight(1f), color = c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(word(W.inspector_col_expiry), Modifier.width(120.dp), color = c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(word(W.inspector_col_left), Modifier.width(110.dp), color = c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+                Text(word(W.inspector_col_expiry), Modifier.width(textWide(120, 1.6f).dp), color = c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(word(W.inspector_col_left), Modifier.width(textWide(110, 1.6f).dp), color = c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
             }
             Rule()
             ListBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -140,10 +140,10 @@ fun StockPane(
                             Text(listOfNotNull(b.batchNumber?.let { word(W.pdf_reg_batch, it) }, b.company, b.partyName).joinToString("  ·  "),
                                 color = c.textMuted, fontSize = 12.sp)
                         }
-                        Text(e?.let { Format.dateOnly(it) } ?: "–", Modifier.width(120.dp),
+                        Text(e?.let { Format.dateOnly(it) } ?: "–", Modifier.width(textWide(120, 1.6f).dp),
                             color = when { b.hasExpired -> c.owedToMe; soon -> Look.warn; else -> c.ink },
                             fontSize = 14.sp, fontWeight = if (b.hasExpired || soon) FontWeight.Bold else FontWeight.Normal)
-                        Text(Format.qty(b.remaining, b.unit), Modifier.width(110.dp), color = c.ink, fontSize = 14.sp, textAlign = TextAlign.End)
+                        Text(Format.qty(b.remaining, b.unit), Modifier.width(textWide(110, 1.6f).dp), color = c.ink, fontSize = 14.sp, textAlign = TextAlign.End)
                     }
                     Rule()
                 }

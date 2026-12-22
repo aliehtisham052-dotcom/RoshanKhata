@@ -119,7 +119,7 @@ fun OrdersPane(
             ListBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 items(orders, key = { it.id }) { o ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(Format.ltr(o.orderNumber), Modifier.width(100.dp), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                        Text(Format.ltr(o.orderNumber), Modifier.width(textWide(100, 2f).dp), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         Column(Modifier.weight(1f)) {
                             Text(Format.name(o.partyName), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(Format.dateTime(o.timestamp) + " · " + word(W.order_items_count, o.itemCount), color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

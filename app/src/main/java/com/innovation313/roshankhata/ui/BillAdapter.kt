@@ -40,7 +40,7 @@ class BillAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_bill, parent, false)
-        return VH(v)
+        return VH(v).also { TextFit.stackLineWhenLarge(it.tvSupplier) }
     }
 
     override fun getItemCount() = items.size

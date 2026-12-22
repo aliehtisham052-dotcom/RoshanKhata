@@ -430,8 +430,8 @@ private fun ReceiveEditor(
             error = if (draft.totalUnreadable) word(W.enter_valid_amount) else null
         )
         Row(Modifier.fillMaxWidth()) {
-            Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.inkSoft)
-            Text(Format.money(draft.total), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.inkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FitFigure(Format.money(draft.total), c.ink, listOf(18, 16, 14, 12))
         }
         val problem = draft.problem()
         problem?.let { Text(ReceiveMath.say(LocalWords.current, it), color = c.owedToMe, fontSize = 13.sp) }

@@ -560,7 +560,9 @@ fun CounterSalePane(
             // The item grid over the ticket: tiles to tap, the lines still in sight under them.
             if (grid) ItemGridPane(products, onHand, draft, onPick = { ring(it) }, modifier = Modifier.fillMaxWidth().weight(0.55f))
             ListCard(Modifier.fillMaxWidth().weight(if (grid) 0.45f else 1f)) {
-                WeightedHead(listOf(word(W.pos_col_item) to 5f, word(W.pos_col_qty) to 2f, word(W.pos_col_rate) to 2f, word(W.pos_discount) to 2f, word(W.pos_col_total) to 2f, "" to 1f), endAligned = setOf(4))
+                // On a laptop the ticket has about 537 dp: the rate and the total need more of it than the quantity (D10).
+                val cols = if (narrow) listOf(4.2f, 1.8f, 2.3f, 1.8f, 2.9f) else listOf(5f, 2f, 2f, 2f, 2f)
+                WeightedHead(listOf(word(W.pos_col_item) to cols[0], word(W.pos_col_qty) to cols[1], word(W.pos_col_rate) to cols[2], word(W.pos_discount) to cols[3], word(W.pos_col_total) to cols[4], "" to 1f), endAligned = setOf(4))
                 if (draft.lines.isEmpty()) {
                     // An empty till says how the counter is used (24 Oct 2026, the phone's three lines).
                     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -570,7 +572,7 @@ fun CounterSalePane(
                     LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
                         itemsIndexed(draft.lines, key = { _, l -> l.key }) { i, line ->
                             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Column(Modifier.weight(5f)) {
+                                Column(Modifier.weight(cols[0])) {
                                     if (line.productId == null) {
                                         FluentField(line.name, { line.name = it }, Modifier.fillMaxWidth(), placeholder = LocalTrade.current.itemHint())
                                     } else {
@@ -592,12 +594,12 @@ fun CounterSalePane(
                                 }
                                 // Each box named by its column, in sight while it is empty and spoken always (RK-284). Enter goes back
                                 // to the item box: a scan after a typed quantity went into the quantity.
-                                FluentField(line.qty, { line.qty = it }, Modifier.weight(2f).then(if (i == draft.lines.lastIndex) Modifier.focusRequester(qtyFocus) else Modifier)
+                                FluentField(line.qty, { line.qty = it }, Modifier.weight(cols[1]).then(if (i == draft.lines.lastIndex) Modifier.focusRequester(qtyFocus) else Modifier)
                                     .onPreviewKeyEvent { e -> if (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter)) { searchFocus.requestFocus(); true } else false },
                                     placeholder = word(W.pos_col_qty), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
-                                FluentField(line.rate, { line.rate = it }, Modifier.weight(2f), placeholder = word(W.pos_col_rate), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
-                                FluentField(line.discount, { line.discount = it }, Modifier.weight(2f), placeholder = word(W.pos_discount), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
-                                Text(Format.money(line.total), Modifier.weight(2f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                                FluentField(line.rate, { line.rate = it }, Modifier.weight(cols[2]), placeholder = word(W.pos_col_rate), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                                FluentField(line.discount, { line.discount = it }, Modifier.weight(cols[3]), placeholder = word(W.pos_discount), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                                MoneyText(Format.money(line.total), c.ink, Modifier.weight(cols[4]), sizes = listOf(14, 12, 11, 10), align = androidx.compose.ui.text.style.TextAlign.End)
                                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                                     IconAction("ic_close", word(W.delete), { draft.remove(line) })
                                 }

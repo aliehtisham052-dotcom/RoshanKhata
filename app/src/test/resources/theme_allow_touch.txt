@@ -23,10 +23,6 @@ activity_khata.xml|btnVoiceEntry|layout_height
 activity_khata.xml|btnVoiceOpen|layout_height
 activity_main.xml|btnHomeSealNo|minHeight
 activity_main.xml|btnHomeSealOn|minHeight
-activity_main.xml|btnHudhudGreetClose|layout_height
-activity_main.xml|btnHudhudGreetClose|layout_width
-activity_main.xml|btnHudhudMic|layout_height
-activity_main.xml|btnHudhudMic|layout_width
 activity_main.xml|btnMore|layout_height
 activity_main.xml|btnMore|layout_width
 activity_notebook.xml|btnAliasClear|minHeight
