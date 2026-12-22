@@ -22,6 +22,7 @@ import com.innovation313.roshankhata.ui.withStarters
 import com.innovation313.roshankhata.ui.DateRangeFilter
 import com.innovation313.roshankhata.ui.DateTimeField
 import com.innovation313.roshankhata.ui.fillDialogHeight
+import com.innovation313.roshankhata.ui.putWhole
 
 import android.app.Dialog
 import android.content.Intent
@@ -69,6 +70,7 @@ import com.innovation313.roshankhata.data.EntryItem
 import com.innovation313.roshankhata.data.RateType
 import com.innovation313.roshankhata.data.RateOffer
 import com.innovation313.roshankhata.data.LineDraft
+import com.innovation313.roshankhata.data.EntryEffect
 import com.innovation313.roshankhata.data.EntryLines
 import com.innovation313.roshankhata.data.LastRate
 import com.innovation313.roshankhata.data.EntryWithItems
@@ -124,6 +126,13 @@ class PartyDetailActivity : BaseActivity() {
 
         /** A camera capture waiting to come back, kept across a rebuild. */
         private const val STATE_CAMERA_PATH = "camera_path"
+        // The list as the owner had it: its order, its days, and what he had ticked.
+        private const val STATE_SORT = "entries_sort"
+        private const val STATE_FROM = "entries_from"
+        private const val STATE_TO = "entries_to"
+        private const val STATE_RANGE_LABEL = "entries_range_label"
+        private const val STATE_SELECTING = "entries_selecting"
+        private const val STATE_SELECTED = "entries_selected"
         private const val STATE_SCAN_CAMERA_PATH = "scan_camera_path"
         private const val STATE_CAMERA_TARGET = "camera_target"
         private const val STATE_PENDING_BILL = "pending_bill_photo"
@@ -224,12 +233,8 @@ class PartyDetailActivity : BaseActivity() {
     /** The open form's state as a Bundle, for [onSaveInstanceState] (R41); null with no form open. */
     private var entryFormState: (() -> Bundle)? = null
 
-    /**
-     * The signature taken on the new-entry form (18 Oct). An entry has no
-     * number until it is written, and signatures are filed by number, so it
-     * waits here and saveEntry files it under the id the insert returns.
-     */
-    private var pendingSignature: android.graphics.Bitmap? = null
+    /** The bill photo of the entry being written now: no longer the form's, given back to it if the write fails. */
+    private var billPhotoInWrite: String? = null
     private var billButton: com.google.android.material.button.MaterialButton? = null
 
     private val pickBillPhoto = registerForActivityResult(
@@ -461,6 +466,9 @@ class PartyDetailActivity : BaseActivity() {
 
     /** Every row, with running balances already computed. Views derive from this. */
     private var allRows: List<EntryRow> = emptyList()
+
+    /** False while only the newest page is shown (observeEntries). */
+    private var ledgerWhole = false
     private var entrySortMode = EntrySort.NEWEST
 
     /** Which stretch of days the ledger is showing. All of them, until asked. */
@@ -527,7 +535,18 @@ class PartyDetailActivity : BaseActivity() {
             val ref = runCatching { intent.getStringExtra(EXTRA_PREFILL_REF) }.getOrNull()
             // The day the sentence said, never ahead of now (a wrong clock or a stale intent must not date an entry tomorrow).
             val spokenTime = intent.getLongExtra(EXTRA_VOICE_TIME, 0L).takeIf { it > 0L }
-            findViewById<View>(android.R.id.content).post {
+            // The customer and his balance first, as a reopened form waits for them (22 Dec 2026): only posted to the next
+            // frame, a slower book opened the form with no name and "Now Rs 0" for a man who owed twenty thousand.
+            lifecycleScope.launch {
+                val ready = try {
+                    readPartyForForm()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Toast.makeText(this@PartyDetailActivity, R.string.read_failed, Toast.LENGTH_LONG).show()
+                    false
+                }
+                if (!ready || isFinishing || isDestroyed || entryDialog?.isShowing == true) return@launch
                 showAddEntryDialog(spokenGiven, prefillAmount = spokenAmount.takeIf { it > 0.0 },
                     prefillNote = note, prefillMethod = method, prefillRef = ref, prefillTime = spokenTime)
             }
@@ -631,9 +650,27 @@ class PartyDetailActivity : BaseActivity() {
         findViewById<View>(R.id.flAvatar).setOnClickListener {
             if (PartyPhoto.exists(this, partyId)) viewPhotoFullSize() else showPhotoOptions()
         }
-        findViewById<View>(R.id.ivAvatarCameraBadge).setOnClickListener { showPhotoOptions() }
+        findViewById<View>(R.id.ivAvatarCameraBadge).let { badge ->
+            badge.setOnClickListener { showPhotoOptions() }
+            // Drawn at 16dp on the corner of the face; its own box is 32dp, and the row gives it the room outside the
+            // circle too, 48dp in all. The rest of the face still opens the photo.
+            val head = findViewById<android.view.ViewGroup>(R.id.rowPartyHead)
+            val more = (16 * resources.displayMetrics.density).toInt()
+            badge.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                val r = android.graphics.Rect(0, 0, v.width, v.height)
+                head.offsetDescendantRectToMyCoords(v, r)
+                if (v.layoutDirection == View.LAYOUT_DIRECTION_RTL) r.left -= more else r.right += more
+                r.bottom += more
+                head.touchDelegate = android.view.TouchDelegate(r, v)
+            }
+        }
 
         etSearchEntries = findViewById(R.id.etSearchEntries)
+        // While the search is typed the customer's card, the actions and the foot step aside for the results.
+        com.innovation313.roshankhata.ui.SearchRoom.watch(
+            etSearchEntries,
+            listOf(findViewById(R.id.rowPartyHead), findViewById(R.id.balanceCard), reminderBar, bottomBarContainer)
+        ) { if (selectionMode) reminderBar.visibility = View.GONE }
         etSearchEntries.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -659,6 +696,20 @@ class PartyDetailActivity : BaseActivity() {
             showEntrySortDialog()
         }
 
+        savedInstanceState?.let { b ->
+            // The order, the days and the ticked entries survive a turned phone (22 Dec 2026), as the Khata list's do.
+            b.getString(STATE_SORT)?.let { s -> runCatching { entrySortMode = EntrySort.valueOf(s) } }
+            if (b.containsKey(STATE_FROM)) {
+                entryDateRange = DateRangeFilter.Range(b.getLong(STATE_FROM), b.getLong(STATE_TO), b.getInt(STATE_RANGE_LABEL))
+                btnDateFilter.text = DateRangeFilter.label(this, entryDateRange)
+            }
+            if (b.getBoolean(STATE_SELECTING)) {
+                enterSelectionMode()
+                b.getLongArray(STATE_SELECTED)?.let { selectedEntryIds.addAll(it.toList()) }
+                refreshSelectionUi()
+            }
+        }
+
         loadParty()
         observeEntries()
         savedForm?.let { reopenSavedForm(it) }
@@ -671,17 +722,23 @@ class PartyDetailActivity : BaseActivity() {
      */
     private fun reopenSavedForm(state: Bundle) {
         lifecycleScope.launch {
-            val p = dao.getParty(partyId) ?: return@launch
-            partyName = p.name
-            partyIsCustomerAccount = p.isCustomer
-            harvestPromise = p.harvestPromise
-            creditLimit = p.creditLimit
-            currentBalance = dao.liveBalance(partyId)
+            if (!readPartyForForm()) return@launch
             if (isFinishing || isDestroyed || entryDialog?.isShowing == true) return@launch
             val editId = state.getLong(F_EDIT, 0L)
             if (editId > 0L) openEditor(editId, state)
             else showAddEntryDialog(state.getBoolean(F_GIVEN, true), restore = state)
         }
+    }
+
+    /** What the entry form is built from: whose it is, the promised day, the limit and the balance now. False: no such party. */
+    private suspend fun readPartyForForm(): Boolean {
+        val p = dao.getParty(partyId) ?: return false
+        partyName = p.name
+        partyIsCustomerAccount = p.isCustomer
+        harvestPromise = p.harvestPromise
+        creditLimit = p.creditLimit
+        currentBalance = dao.liveBalance(partyId)
+        return true
     }
 
     private fun loadParty() {
@@ -750,6 +807,7 @@ class PartyDetailActivity : BaseActivity() {
                 // lines, each with its goods sorted; collectLatest drops a reading a newer one replaced.
                 val (rows, running) = withContext(Dispatchers.Default) { ledgerRows(newestFirst) }
                 allRows = rows
+                ledgerWhole = true
 
                 updateBalanceHeader(running)
                 renderEntries()
@@ -857,6 +915,8 @@ class PartyDetailActivity : BaseActivity() {
         val view = layoutInflater.inflate(R.layout.dialog_add_entry, null)
         com.innovation313.roshankhata.ui.TextFit.relax(view)
         val etAmount: EditText = view.findViewById(R.id.etAmount)
+        // The shop's own sign, as everywhere else: the box said "Rs" to a shop that counts in riyals.
+        view.findViewById<TextView>(R.id.tvAmountCurrency).text = com.innovation313.roshankhata.data.Currency.symbol
 
         // What the microphone heard, sitting in the box for the owner to read
         // back before it becomes an entry.
@@ -885,7 +945,6 @@ class PartyDetailActivity : BaseActivity() {
         } else if (editing == null) {
             billPhotoKept = false
         }
-        pendingSignature = null
 
         billButton = view.findViewById(R.id.btnAddBill)
         billButton?.setText(if (keptPhoto && editing == null) R.string.entry_bill_chip_done else R.string.entry_bill_chip)
@@ -1547,6 +1606,7 @@ class PartyDetailActivity : BaseActivity() {
                 if (!partyIsCustomer && !isGiven && editing == null) View.VISIBLE else View.GONE
             val list = goodsListAllowed()
             etRate.visibility = if (list) View.VISIBLE else View.GONE
+            view.findViewById<View>(R.id.tvRateLabel).visibility = etRate.visibility
             btnAddLine.visibility = if (list) View.VISIBLE else View.GONE
             refreshRateSuggestion()
             customerKnown = true
@@ -1976,20 +2036,20 @@ class PartyDetailActivity : BaseActivity() {
         if (editing == null && restore == null) {
             if (!isGiven && prefillMethod != null) {
                 checkMethod(prefillMethod)
-                prefillRef?.trim()?.takeIf { it.isNotEmpty() }?.let { etPaymentRef.setText(it) }
+                prefillRef?.trim()?.takeIf { it.isNotEmpty() }?.let { etPaymentRef.putWhole(it) }
                 showRefBox()
             }
-            prefillNote?.trim()?.takeIf { it.isNotEmpty() }?.let { etNote.setText(it.take(500)) }
+            prefillNote?.trim()?.takeIf { it.isNotEmpty() }?.let { etNote.putWhole(it.take(500)) }
         }
 
         // ---- Editing: put the entry back on the form ----
         if (editing != null) {
             val e = editing.entry
-            etNote.setText(e.note.orEmpty())
+            etNote.putWhole(e.note)
             cbQarzeHasna.isChecked = e.isQarzeHasna
             if (isGiven && e.recovery == Recovery.DOUBTFUL) rbDoubtful.isChecked = true
             if (e.paymentMethod != null) checkMethod(e.paymentMethod)
-            etPaymentRef.setText(e.paymentRef.orEmpty())
+            etPaymentRef.putWhole(e.paymentRef)
             showRefBox()
             // The chip first, while the list is still empty, so nothing is
             // re-priced by setting it.
@@ -2036,12 +2096,12 @@ class PartyDetailActivity : BaseActivity() {
             cgRateType.check(if (restore.getBoolean(F_CASH)) R.id.chipRateCash else R.id.chipRateCredit)
             lines.clear()
             lines.addAll(com.innovation313.roshankhata.ui.EntryFormLines.fromJson(restore.getString(F_LINES)))
-            etNote.setText(restore.getString(F_NOTE).orEmpty())
+            etNote.putWhole(restore.getString(F_NOTE))
             cbQarzeHasna.isChecked = restore.getBoolean(F_QARZ)
             restore.getInt(F_RECOVERY, View.NO_ID).takeIf { it != View.NO_ID && isGiven }?.let { rgRecovery.check(it) }
             if (!isGiven) {
                 checkMethod(restore.getString(F_METHOD))
-                etPaymentRef.setText(restore.getString(F_REF).orEmpty())
+                etPaymentRef.putWhole(restore.getString(F_REF))
                 showRefBox()
             }
             amountOwn = restore.getBoolean(F_AMOUNT_OWN)
@@ -2097,10 +2157,30 @@ class PartyDetailActivity : BaseActivity() {
         // over-return check calls it again after the owner has answered.
         var requestSave: () -> Unit = {}
 
-        // Validates and saves. False (and the screen stays open) when the
-        // amount is not a positive figure; the old dialog button closed the
-        // form even then, throwing away whatever had been typed.
-        fun trySave(): Boolean {
+        // One Save at a time (22 Dec 2026): true from the tap until the form is written, or stays with its reason said.
+        // The product offers, the return check, the twin and the limit are all read or asked in between, and a second
+        // tap meanwhile started a second save of the same entry.
+        var checking = false
+        fun stay() { checking = false }
+
+        /** What the book must say before Save goes on; a read that fails says so and leaves the form as it is. */
+        fun readThen(block: suspend () -> Unit) {
+            lifecycleScope.launch {
+                try {
+                    block()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    stay()
+                    com.innovation313.roshankhata.data.AppFailures.report(e)
+                }
+            }
+        }
+
+        // Validates, asks what must be asked, and hands the write to [commit] (FormGuard.onSaveWrite: the form closes
+        // only once the entry is in the book). False: refused here, the form stays as it was. True: a check or a
+        // question has it now, and ends in [commit], in requestSave again, or in stay().
+        fun trySave(commit: (com.innovation313.roshankhata.ui.FormGuard.Pending) -> Unit): Boolean {
             // Kept to the shop's coin (3 Nov 2026 audit, M08): a typed 1000/3 was saved as 333.3333333333333.
             val amount = Calc.evalAmount(etAmount.text.toString())?.let { com.innovation313.roshankhata.data.LineMath.round(it) }
             if (amount == null) {
@@ -2148,8 +2228,13 @@ class PartyDetailActivity : BaseActivity() {
                     else -> all.size - 1
                 }
                 val type = chosenRateType()
-                lifecycleScope.launch {
-                    for (idx in all.indices) {
+                val sale = isSale()
+                // A product's own price changes only for whoever may change prices (PRICE_EDIT, 17 Nov 2026, the
+                // owner's yes): a cashier's rate stays this entry's alone; a change is written in Who did what.
+                val mayPrice = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT)
+                readThen {
+                    // Written on AppScope, waited for here: leaving the screen in that moment cannot cut it in half.
+                    AppScope.async { for (idx in all.indices) {
                         val d = all[idx]
                         if (!d.updateProductRate && !d.addToProducts) continue
                         var productId = d.productId
@@ -2157,10 +2242,7 @@ class PartyDetailActivity : BaseActivity() {
                             productId = dao.findOrCreateProduct(d.itemName.orEmpty(), defaultUnit = d.unit).id
                         }
                         val rate = d.rate
-                        // A product's own price changes only for whoever may change prices (PRICE_EDIT, 17 Nov 2026, the
-                        // owner's yes): a cashier's rate stays this entry's alone; a change is written in Who did what.
-                        if (isSale() && productId != null && rate != null && rate > 0.0 && !d.isBonus &&
-                            com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT)) {
+                        if (sale && productId != null && rate != null && rate > 0.0 && !d.isBonus && mayPrice) {
                             dao.productById(productId)?.let { p ->
                                 val was = if (type == RateType.CASH) p.salePrice else p.creditPrice
                                 if (was != rate) {
@@ -2174,23 +2256,24 @@ class PartyDetailActivity : BaseActivity() {
                             }
                         }
                         all[idx] = d.copy(productId = productId, updateProductRate = false, addToProducts = false)
-                    }
+                    } }.await()
                     lines.clear()
                     all.forEachIndexed { i, d -> if (i != editorPos) lines += d }
                     if (editorPos >= 0) matchedProductId = all[editorPos].productId
                     cbUpdateRate.isChecked = false
                     cbAddProduct.isChecked = false
                     renderLines()
+                    stay()
                     requestSave()
                 }
-                return false
+                return true
             }
 
             // A return larger than this customer holds on the book is not
             // refused (the goods may predate the app), but the owner is asked
             // FIRST, while the form is still open — "No" loses nothing.
             if (isReturn() && !returnChecked && items.any { it.productId != null && it.quantity != null }) {
-                lifecycleScope.launch {
+                readThen {
                     val over = mutableListOf<String>()
                     items.filter { it.productId != null && it.quantity != null }
                         .groupBy { Pair(it.productId ?: 0L, it.unit) }
@@ -2212,19 +2295,22 @@ class PartyDetailActivity : BaseActivity() {
                         }
                     if (over.isEmpty()) {
                         returnChecked = true
+                        stay()
                         requestSave()
                     } else {
                         MaterialAlertDialogBuilder(this@PartyDetailActivity)
                             .setMessage(over.joinToString("\n\n"))
                             .setPositiveButton(R.string.proceed_anyway) { _, _ ->
                                 returnChecked = true
+                                stay()
                                 requestSave()
                             }
-                            .setNegativeButton(R.string.cancel, null)
+                            .setNegativeButton(R.string.cancel) { _, _ -> stay() }
+                            .setOnCancelListener { stay() }
                             .show()
                     }
                 }
-                return false
+                return true
             }
 
             // Which price list the sale was at — recorded when a rate was.
@@ -2291,34 +2377,48 @@ class PartyDetailActivity : BaseActivity() {
                     // MONEY or NORMAL as the form says; the DAO keeps a stored opening balance (updateEntryWithItems).
                     entryKind = kind
                 )
-                // The edit and its row in Who did what are one transaction (21 Dec 2026 review, L3, BC-1576).
-                val written = AppScope.launch { dao.updateEntryWithItemsAudited(updated, items) }
-                // Half of a cash sale whose amount changed: ask about the other half (3 Nov 2026 audit, M13).
-                if (editing.entry.pairedEntryId != null && Money.isNotZero(amount - editing.entry.amount)) {
-                    askPairFollows(editing.entry, amount, written)
-                }
-                if (sigRow.changed) {
-                    val sig = sigRow.current
-                    val ctx = applicationContext
-                    AppScope.launch(Dispatchers.IO) {
-                        runCatching {
+                val sigChanged = sigRow.changed
+                val sig = sigRow.current
+                val dueTouched = entryDueTouched
+                val due = entryDue
+                val ctx = applicationContext
+                var pictureLost = false
+                commit(com.innovation313.roshankhata.ui.FormGuard.Pending(write = {
+                    // The edit and its row in Who did what are one transaction (21 Dec 2026 review, L3, BC-1576).
+                    dao.updateEntryWithItemsAudited(updated, items)
+                    if (sigChanged) withContext(Dispatchers.IO) {
+                        pictureLost = runCatching {
                             if (sig != null) com.innovation313.roshankhata.data.EntrySignature.save(ctx, updated.id, sig)
                             else com.innovation313.roshankhata.data.EntrySignature.delete(ctx, updated.id)
-                        }
+                        }.isFailure
                     }
-                }
-                if (entryDueTouched) saveHarvestPromise(entryDue)
+                }) {
+                    if (pictureLost) Toast.makeText(ctx, R.string.picture_not_saved, Toast.LENGTH_LONG).show()
+                    if (dueTouched) saveHarvestPromise(due)
+                    // Half of a cash sale whose amount changed: ask about the other half (3 Nov 2026 audit, M13).
+                    if (editing.entry.pairedEntryId != null && Money.isNotZero(amount - editing.entry.amount)) {
+                        askPairFollows(editing.entry, amount)
+                    }
+                })
+                stay()
                 return true
             }
 
-            pendingSignature = sigRow.current
-            // The photo now belongs to this entry (23 Oct 2026, the review): left pending, the next form's
-            // "fresh attachment" deleted the file the saved entry points at.
-            pendingBillPhoto = null
-
             // Warn BEFORE writing, not after — a warning that arrives once
-            // the entry is already in the ledger is just an accusation.
-            checkTwinThenSave(entry, items, paidNow = cbPaidNow.isChecked)
+            // the entry is already in the ledger is just an accusation. And while the form is still open (22 Dec 2026):
+            // Cancel on either question comes back to everything that was typed; it used to come back to nothing.
+            val paidNow = cbPaidNow.isChecked
+            val signature = sigRow.current
+            readThen {
+                checkTwinThenSave(entry, paidNow, stay = { stay() }) {
+                    // The photo now belongs to this entry (23 Oct 2026, the review): left pending, the closing form
+                    // deleted the file the saved entry points at. Given back if the write fails.
+                    billPhotoInWrite = pendingBillPhoto
+                    pendingBillPhoto = null
+                    commit(newEntryWrite(entry, items, paidNow, signature))
+                    stay()
+                }
+            }
             return true
         }
 
@@ -2475,17 +2575,38 @@ class PartyDetailActivity : BaseActivity() {
                 val before = currentBalance - (editing?.entry?.let { if (it.isGiven) it.amount else -it.amount } ?: 0.0)
                 tvPreviewLine.text = getString(
                     R.string.entry_preview_line,
-                    Format.customerBalance(before),
-                    Format.customerBalance(before + shown)
+                    com.innovation313.roshankhata.ui.BalanceWords.line(this, before),
+                    // The one rule with the limit warning and the computer (EntryEffect): a cash sale paid now adds nothing.
+                    com.innovation313.roshankhata.ui.BalanceWords.line(this, before + EntryEffect.onBalance(
+                        shown, isGiven = true, paidNow = cbPaidNow.isChecked, rateType = if (cbPaidNow.isChecked) RateType.CASH else null))
                 )
             }
         }
         onAmountChanged()
 
-        requestSave = { if (trySave()) dialog.dismiss() }
+        // "Paid now" adds nothing to what he owes, so the balance after the entry is drawn again with its tick.
+        cbPaidNow.setOnCheckedChangeListener { _, _ -> onAmountChanged() }
         btnSave.setOnClickListener { requestSave() }
 
         dialog.show()
+        // The form's own Save stands for the dialog's: an AlertDialog always has the button, and with no words on it it is
+        // never shown. FormGuard.onSaveWrite then does here what it does for every money form: one write at a time, the
+        // form closed only once the entry is in the book, and left as it was, with "not saved", when it is not.
+        requestSave = { dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.performClick() }
+        com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(
+            dialog,
+            // A screen turned while the entry is being written does not open the form again over it.
+            busy = { on -> entryFormState = if (on || !dialog.isShowing) null else snapshot },
+            onFailed = { e ->
+                if (dialog.isShowing) pendingBillPhoto = billPhotoInWrite else BillPhoto.delete(billPhotoInWrite)
+                billPhotoInWrite = null
+                com.innovation313.roshankhata.data.AppFailures.report(e)
+            }
+        ) { commit ->
+            if (checking || !dialog.isShowing) return@onSaveWrite
+            checking = true
+            if (!trySave(commit)) stay()
+        }
         dialog.also { dialog ->
                 // Full width and height, not a card floating in the middle.
                 // Set after show() because that is when the window exists.
@@ -2527,7 +2648,8 @@ class PartyDetailActivity : BaseActivity() {
                 fun show(next: View, gone: View, anim: Int) {
                     gone.visibility = View.GONE
                     next.visibility = View.VISIBLE
-                    next.startAnimation(
+                    // Animations off on the phone: the step is simply there.
+                    if (com.innovation313.roshankhata.ui.Motion.enabled(this@PartyDetailActivity)) next.startAnimation(
                         android.view.animation.AnimationUtils.loadAnimation(
                             this@PartyDetailActivity, anim
                         )
@@ -2702,11 +2824,10 @@ class PartyDetailActivity : BaseActivity() {
     /**
      * [before] (one half of a cash sale) was saved at [now]: when its other half still has the old amount, ask whether
      * it changes too (3 Nov 2026 audit, M13: a sale of 600 edited to 800 kept its "I got" of 600 and the customer owed
-     * 200 he may have paid). Asked after the edit is written ([written]); "Only this one" leaves the other half as it is.
+     * 200 he may have paid). Asked once the edit is written; "Only this one" leaves the other half as it is.
      */
-    private fun askPairFollows(before: LedgerEntry, now: Double, written: kotlinx.coroutines.Job) {
+    private fun askPairFollows(before: LedgerEntry, now: Double) {
         lifecycleScope.launch {
-            written.join()
             val pair = runCatching { dao.pairToFollow(before, before.amount) }.getOrNull() ?: return@launch
             if (isFinishing || isDestroyed) return@launch
             MaterialAlertDialogBuilder(this@PartyDetailActivity)
@@ -3003,11 +3124,13 @@ class PartyDetailActivity : BaseActivity() {
                         PdfExport.StatementRow(it.entry, it.runningBalance, it.items)
                     },
                     // What the account stood at before the earliest row
-                    // printed here. Derived from that row's own running
-                    // balance by undoing its entry, so it holds whichever way
-                    // the list happens to be sorted, and is exactly zero on a
-                    // statement that starts at the beginning of the ledger.
-                    openingBalance = allRows.minByOrNull { it.entry.timestamp }?.let { r ->
+                    // printed here: that row's own running balance with its entry
+                    // undone, so exactly zero on a statement that starts at the
+                    // beginning of the ledger. The earliest is the LAST of allRows
+                    // (the book's order, newest first), never the smallest time:
+                    // two old bills of one day share 00:00, and the later of them
+                    // gave an opening balance nobody had (22 Dec 2026).
+                    openingBalance = allRows.lastOrNull()?.let { r ->
                         r.runningBalance - if (r.entry.isGiven) r.entry.amount else -r.entry.amount
                     } ?: 0.0,
                     closingBalance = currentBalance,
@@ -3071,7 +3194,9 @@ class PartyDetailActivity : BaseActivity() {
     private fun renderEntries() {
         val query = etSearchEntries.text.toString().trim().lowercase()
         val rows = allRows
-        val range = entryDateRange
+        // "This month" is worked out again at each read (H3-05): kept as chosen, it ended at that very moment and an entry
+        // written a minute later was not in it.
+        val range = entryDateRange.current()
         val sort = entrySortMode
         entryRender.show(compute = { arrangeEntries(rows, query, range, sort) }) { sorted -> showEntries(rows, sorted) }
     }
@@ -3099,12 +3224,10 @@ class PartyDetailActivity : BaseActivity() {
                 val e = row.entry
                 // Every line's goods are searchable, not just the first —
                 // "urea" must find the visit where urea was the third item.
-                val haystack = (
-                    listOfNotNull(e.note, e.entryNumber, Format.money(e.amount)) +
-                        row.items.flatMap { listOfNotNull(it.itemName, it.unit, it.unit?.let { u -> UnitWords.label(u) }) }
-                    ).joinToString(" ").lowercase()
-
-                haystack.contains(query)
+                // One rule with the computer (EntrySearch, H5-06): an amount is found however it is typed.
+                val goods = row.items.flatMap { listOfNotNull(it.itemName, it.unit, it.unit?.let { u -> UnitWords.label(u) }) }
+                    .joinToString(" ").takeIf { it.isNotBlank() }
+                com.innovation313.roshankhata.data.EntrySearch.matches(e, goods, query)
             }
         }
 
@@ -3123,11 +3246,14 @@ class PartyDetailActivity : BaseActivity() {
         adapter.submit(sorted)
         // What is chosen is only what is shown (a narrowed list, or an entry gone meanwhile, drops out), so the
         // count in "Move n to bin" is the number of rows the owner can see ticked.
-        if (selectionMode && selectedEntryIds.retainAll(sorted.map { it.entry.id }.toSet())) refreshSelectionUi()
+        // Only once the whole ledger is here: the first page alone would drop a restored tick on an older entry.
+        if (selectionMode && ledgerWhole && selectedEntryIds.retainAll(sorted.map { it.entry.id }.toSet())) refreshSelectionUi()
 
         tvNoEntries.visibility = if (sorted.isEmpty()) View.VISIBLE else View.GONE
         tvNoEntries.setText(
             if (rows.isEmpty()) R.string.party_entries_hint
+            // Nothing was searched for: it is the days that left the list empty.
+            else if (etSearchEntries.text.isBlank()) R.string.filter_nothing_found
             else R.string.no_matching_entries
         )
     }
@@ -3413,13 +3539,6 @@ class PartyDetailActivity : BaseActivity() {
     }
 
     /**
-     * Runs on [AppScope], not this screen's lifecycleScope — see AppScope's
-     * own comment. This dialog closes the instant Save is tapped, while the
-     * write is still in flight; tying it to the screen meant a quick Back
-     * press right after saving could cancel it before it reached the disk,
-     * with nothing on screen ever saying so.
-     */
-    /**
      * Ask about a repeat before writing it, then run the credit-limit check.
      *
      * The owner found two identical entries a minute apart — the same customer,
@@ -3436,9 +3555,10 @@ class PartyDetailActivity : BaseActivity() {
      * Same DAY, as the owner asked, not the same hour. A shop can sell the same
      * customer the same amount twice in a day; the question is cheap to ask
      * once and the answer is his.
+     *
+     * Asked over the open form (22 Dec 2026): [stay] when the owner turns back, [go] when the entry is to be written.
      */
-    private fun checkTwinThenSave(entry: LedgerEntry, items: List<EntryItem>, paidNow: Boolean = false) {
-        lifecycleScope.launch {
+    private suspend fun checkTwinThenSave(entry: LedgerEntry, paidNow: Boolean, stay: () -> Unit, go: () -> Unit) {
             val day = java.util.Calendar.getInstance().apply {
                 timeInMillis = entry.timestamp
                 set(java.util.Calendar.HOUR_OF_DAY, 0)
@@ -3455,8 +3575,8 @@ class PartyDetailActivity : BaseActivity() {
             }
 
             if (twin == null) {
-                afterTwinCheck(entry, items, paidNow)
-                return@launch
+                afterTwinCheck(entry, paidNow, stay, go)
+                return
             }
 
             MaterialAlertDialogBuilder(this@PartyDetailActivity)
@@ -3469,35 +3589,38 @@ class PartyDetailActivity : BaseActivity() {
                         Format.dateTime(twin.timestamp)
                     )
                 )
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.twin_entry_add) { _, _ -> afterTwinCheck(entry, items, paidNow) }
+                .setNegativeButton(R.string.cancel) { _, _ -> stay() }
+                .setOnCancelListener { stay() }
+                .setPositiveButton(R.string.twin_entry_add) { _, _ -> afterTwinCheck(entry, paidNow, stay, go) }
                 .show()
-        }
     }
 
     /** The credit-limit gate, which used to sit inline in the save button. */
-    private fun afterTwinCheck(entry: LedgerEntry, items: List<EntryItem>, paidNow: Boolean) {
+    private fun afterTwinCheck(entry: LedgerEntry, paidNow: Boolean, stay: () -> Unit, go: () -> Unit) {
         val limit = creditLimit
-        val projected = currentBalance + (if (entry.isGiven) entry.amount else -entry.amount)
+        // A cash sale paid on the spot adds nothing to what he owes (EntryEffect, the computer's rule too): it was
+        // warned about as if it did, and a cashier was sent for a PIN.
+        val projected = currentBalance + EntryEffect.onBalance(entry.amount, entry.isGiven, paidNow, entry.rateType)
 
         // The entry takes him past the limit from at or under it: CreditLimit's one rule (D28), the party list's and the cards'.
         if (entry.isGiven && limit != null && CreditLimit.isOver(projected, limit) && !CreditLimit.isOver(currentBalance, limit)) {
-            warnOverLimit(entry, items, limit, projected, paidNow)
+            warnOverLimit(entry, limit, projected, stay, go)
         } else {
-            saveEntry(entry, items, paidNow)
+            go()
         }
     }
 
     /**
+     * The new entry as the form's Save hands it on (FormGuard.Pending): the write, and what the screen does once it is in
+     * the book. Built on the main thread at the moment of saving.
+     *
      * @param paidNow the form's "money received now" box (a cash-rate sale
      *   only). Ticked, the matching cash "I got" is written right after the
      *   sale, and an Undo bar takes it back.
      */
-    private fun saveEntry(entry: LedgerEntry, items: List<EntryItem>, paidNow: Boolean = false) {
-        // Taken now, on the main thread: the form's signature belongs to this
-        // entry and no other (see pendingSignature).
-        val signature = pendingSignature
-        pendingSignature = null
+    private fun newEntryWrite(
+        entry: LedgerEntry, items: List<EntryItem>, paidNow: Boolean, signature: android.graphics.Bitmap?
+    ): com.innovation313.roshankhata.ui.FormGuard.Pending {
         val appContext = applicationContext
         // The balance before this entry, read here and now (21 Oct 2026): read after the insert,
         // the screen's own balance had sometimes already taken the entry in, and "balance after"
@@ -3507,7 +3630,12 @@ class PartyDetailActivity : BaseActivity() {
         val promiseBefore = harvestPromise
         // Whether a day was picked on this form, read here with the rest of the form (it is reset on the main thread).
         val dueTouched = entryDueTouched
-        AppScope.launch {
+        val due = entryDue
+        var id = 0L
+        var gotId: Long? = null
+        var after = before
+        var pictureLost = false
+        return com.innovation313.roshankhata.ui.FormGuard.Pending(write = {
             // Numbering, the entry and its goods lines all happen inside the
             // DAO's own transaction — see insertEntryNumbered for why the count
             // must not be read out here, and insertEntryWithItems for why the
@@ -3517,18 +3645,22 @@ class PartyDetailActivity : BaseActivity() {
             // no payment, and a retry after a failed second step wrote the sale twice.
             // Its ENTRY_ADDED row in the same transaction (21 Dec 2026 review, L3, BC-1576): a kill between two calls left
             // the entry with no row in Who did what.
-            val (id, gotId) = dao.insertEntryWithItemsAudited(entry, items, paidNow)
+            val (newId, newGot) = dao.insertEntryWithItemsAudited(entry, items, paidNow)
+            id = newId
+            gotId = newGot
+            // The entry is in the book from here on: nothing below may fail this write, or the form would stay open and
+            // a second Save would write the entry twice.
             if (signature != null) withContext(Dispatchers.IO) {
-                runCatching { com.innovation313.roshankhata.data.EntrySignature.save(appContext, id, signature) }
+                pictureLost = runCatching { com.innovation313.roshankhata.data.EntrySignature.save(appContext, newId, signature) }.isFailure
             }
             // Balance as it stands once this entry counts (positive = owed to me).
-            val after = if (gotId != null) before
+            after = if (newGot != null) before
                 else before + if (entry.isGiven) entry.amount else -entry.amount
+            runCatching {
             // Paid up: the harvest promise has been kept, so it goes (v28).
             if (harvestPromise != null && !Money.isPositive(after)) {
                 dao.setHarvestPromise(partyId, null)
                 harvestPromise = null
-                withContext(Dispatchers.Main) { if (!isFinishing && !isDestroyed) refreshSeasonRecord() }
             } else if (harvestPromise != null && !dueTouched && !Money.isPositive(before) && Money.isPositive(after)) {
                 // New udhar on an account that stood settled (its entries deleted to the bin, 4 Nov 2026): the day
                 // he promised for that old balance is not a promise for this one. Through the promise history, as
@@ -3536,11 +3668,17 @@ class PartyDetailActivity : BaseActivity() {
                 dao.promiseDay(partyId, null)
                 harvestPromise = null
             }
-            withContext(Dispatchers.Main) {
-                if (isFinishing || isDestroyed) return@withContext
-                // The due date picked on the form, kept only while something is owed.
-                if (entryDueTouched && Money.isPositive(after)) saveHarvestPromise(entryDue)
-                entryDueTouched = false
+            Unit
+            }
+        }) {
+            billPhotoInWrite = null
+            if (pictureLost) Toast.makeText(appContext, R.string.picture_not_saved, Toast.LENGTH_LONG).show()
+            // The due date picked on the form, kept only while something is owed. Before the screen is asked for: the day
+            // is the entry's, also when the screen was left in that moment.
+            if (dueTouched && Money.isPositive(after)) saveHarvestPromise(due)
+            entryDueTouched = false
+            if (!isFinishing && !isDestroyed) {
+                if (harvestPromise != promiseBefore) refreshSeasonRecord()
                 // Felt in the hand: the entry is in (2 Oct).
                 com.innovation313.roshankhata.ui.Motion.confirm(findViewById(android.R.id.content))
                 // Paid down to nothing from owing: celebrate (it includes the
@@ -3552,7 +3690,7 @@ class PartyDetailActivity : BaseActivity() {
                     // to send; Undo takes back only the cash, if the box was ticked by mistake.
                     gotId != null -> {
                         showNewEntry(id)
-                        offerUndoCash(id, gotId, entry.amount)
+                        gotId?.let { offerUndoCash(id, it, entry.amount) }
                     }
                     else -> {
                         showNewEntry(id)
@@ -3752,8 +3890,11 @@ class PartyDetailActivity : BaseActivity() {
             list = findViewById(R.id.rvEntries),
             keepInSight = { if (::adapter.isInitialized) adapter.positionOf(saleId) else -1 },
             // Taking a payment back asks the PIN deleting would, and is written in Who did what (8 Nov review M43).
+            // Allowed for this undo alone (22 Dec 2026): the PIN used to be kept while the card was shown a second time,
+            // and when the card went by itself it was still there for the cashier's next change.
             onUndo = {
-                if (com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { offerUndoCash(saleId, gotId, amount) }) {
+                val p = com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK
+                com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ ->
                     AppScope.launch {
                         // One transaction with its ENTRY_DELETED row (21 Dec 2026 review, L3, BC-1576).
                         dao.undoCashForSaleAudited(saleId, gotId, amount)
@@ -3791,10 +3932,10 @@ class PartyDetailActivity : BaseActivity() {
      */
     private fun warnOverLimit(
         entry: LedgerEntry,
-        items: List<EntryItem>,
         limit: Double,
         projected: Double,
-        paidNow: Boolean
+        stay: () -> Unit,
+        go: () -> Unit
     ) {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.limit_warning_title)
@@ -3808,13 +3949,15 @@ class PartyDetailActivity : BaseActivity() {
                     Format.money(limit)
                 )
             )
-            .setNegativeButton(R.string.cancel, null)
+            .setNegativeButton(R.string.cancel) { _, _ -> stay() }
+            .setOnCancelListener { stay() }
             // A cashier needs a manager's PIN here as at the counter (8 Nov review M50); the owner and managers go on.
             .setPositiveButton(R.string.proceed_anyway) { _, _ ->
                 com.innovation313.roshankhata.ui.AccessUi.allowed(
                     this, dao, com.innovation313.roshankhata.data.Access.Permission.CREDIT_OVER,
-                    getString(R.string.pos_credit_limit, Format.moneyLtr(limit), Format.moneyLtr(projected))
-                ) { _ -> saveEntry(entry, items, paidNow) }
+                    getString(R.string.pos_credit_limit, Format.moneyLtr(limit), Format.moneyLtr(projected)),
+                    cancelled = stay
+                ) { _ -> runOnUiThread { go() } }
             }
             .show()
     }
@@ -3917,23 +4060,31 @@ class PartyDetailActivity : BaseActivity() {
             // The offer is never made to a supplier, so neither is the box.
             cbNoShare.visibility = if (party.isCustomer) View.VISIBLE else View.GONE
 
-            etName.setText(party.name)
-            etPhone.setText(party.phone)
-            etFather.setText(party.fatherName)
-            etVillage.setText(party.village)
-            etNote.setText(party.note)
+            etName.putWhole(party.name)
+            etPhone.putWhole(party.phone)
+            etFather.putWhole(party.fatherName)
+            etVillage.putWhole(party.village)
+            etNote.putWhole(party.note)
+            if (isFinishing || isDestroyed) return@launch
 
-            MaterialAlertDialogBuilder(this@PartyDetailActivity)
+            val form = MaterialAlertDialogBuilder(this@PartyDetailActivity)
                 .setTitle(R.string.edit_details)
                 .setView(view)
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.save) { _, _ ->
+                .setPositiveButton(R.string.save, null)
+                .show().also { com.innovation313.roshankhata.ui.KeyboardFollow.dialog(it) }
+            // A tap beside the form, or an empty name, used to close it with every correction in it (22 Dec 2026).
+            val boxes = listOf(etName, etPhone, etFather, etVillage, etNote)
+            val opened = boxes.map { it.text.toString() }
+            com.innovation313.roshankhata.ui.FormGuard.guard(this@PartyDetailActivity, form, typed = {
+                boxes.map { it.text.toString() } != opened || cbNoShare.isChecked != party.noEntryShare
+            })
+            com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form) { commit ->
                     val newName = etName.text.toString().trim()
                     if (newName.isEmpty()) {
-                        Toast.makeText(
-                            this@PartyDetailActivity, R.string.enter_name, Toast.LENGTH_SHORT
-                        ).show()
-                        return@setPositiveButton
+                        etName.error = getString(R.string.enter_name)
+                        etName.requestFocus()
+                        return@onSaveWrite
                     }
 
                     fun typed(e: EditText) = e.text.toString().trim().ifEmpty { null }
@@ -3947,17 +4098,13 @@ class PartyDetailActivity : BaseActivity() {
                         note = com.innovation313.roshankhata.data.PartyNote.clean(etNote.text.toString())
                     )
 
-                    // AppScope for the write — leaving right after Save must
-                    // not cancel it. The header is reloaded afterwards so the
-                    // screen shows what was actually saved.
-                    AppScope.launch {
-                        dao.updateParty(updated)
-                        withContext(Dispatchers.Main) {
-                            if (!isFinishing && !isDestroyed) loadParty()
-                        }
-                    }
-                }
-                .show().also { com.innovation313.roshankhata.ui.KeyboardFollow.dialog(it) }
+                    // Only what this form changed is written, onto the row as it is now (KhataDao.editParty): the whole
+                    // row read as the form opened took a limit or a day set meanwhile back with it. The header is
+                    // reloaded afterwards so the screen shows what was actually saved.
+                    commit(com.innovation313.roshankhata.ui.FormGuard.Pending(write = { dao.editParty(party, updated) }) {
+                        if (!isFinishing && !isDestroyed) loadParty()
+                    })
+            }
         }
     }
 
@@ -3989,13 +4136,17 @@ class PartyDetailActivity : BaseActivity() {
             getString(R.string.settled)
         }
 
-        creditLimit?.let { etLimit.setText(Format.plain(it)) }
+        creditLimit?.let { etLimit.putWhole(Format.plain(it)) }
+        val opened = etLimit.text.toString()
 
-        MaterialAlertDialogBuilder(this)
+        val form = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.set_credit_limit)
             .setView(view)
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.save) { _, _ ->
+            .setPositiveButton(R.string.save, null)
+            .show().also { com.innovation313.roshankhata.ui.KeyboardFollow.dialog(it) }
+        com.innovation313.roshankhata.ui.FormGuard.guard(this, form, typed = { etLimit.text.toString() != opened })
+        com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form) { commit ->
                 // A blank field means "no limit" — that is a real choice, not
                 // an error, and it must be able to undo a limit set earlier.
                 // One rule with the computer's party form (BC-1392, Calc.limit):
@@ -4005,32 +4156,27 @@ class PartyDetailActivity : BaseActivity() {
                     is Calc.Limit.Set -> read.value
                     Calc.Limit.None -> null
                     Calc.Limit.BelowZero, Calc.Limit.Unreadable -> {
-                        Toast.makeText(this@PartyDetailActivity, if (read == Calc.Limit.BelowZero) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_LONG).show()
-                        return@setPositiveButton
+                        // Said on the box, and the form stays with what was typed.
+                        etLimit.error = getString(if (read == Calc.Limit.BelowZero) R.string.amount_no_minus else R.string.enter_valid_amount)
+                        etLimit.requestFocus()
+                        return@onSaveWrite
                     }
                 }
 
-                // The read-then-write runs on AppScope — see AppScope's own
-                // comment. The limit is a figure the owner typed; losing it to
-                // a quick Back press would look exactly like it saved, since
-                // this dialog closes immediately either way.
-                AppScope.launch {
-                    dao.getParty(partyId)?.let { p ->
-                        dao.updateParty(p.copy(creditLimit = newLimit))
-                    }
-                }
-                creditLimit = newLimit
-
-                // Already on the main thread, inside the dialog's own click
-                // callback, so the toast needs no hop and no guard.
-                Toast.makeText(
-                    this@PartyDetailActivity,
-                    if (newLimit == null) R.string.credit_limit_removed
-                    else R.string.credit_limit_saved,
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-            .show().also { com.innovation313.roshankhata.ui.KeyboardFollow.dialog(it) }
+                // The limit alone is written, onto the row as it is now (KhataDao.editParty), and "saved" is said once
+                // it is in the book.
+                commit(com.innovation313.roshankhata.ui.FormGuard.Pending(write = {
+                    dao.getParty(partyId)?.let { p -> dao.editParty(p, p.copy(creditLimit = newLimit)) }
+                }) {
+                    creditLimit = newLimit
+                    Toast.makeText(
+                        applicationContext,
+                        if (newLimit == null) R.string.credit_limit_removed
+                        else R.string.credit_limit_saved,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                })
+        }
     }
 
     /**
@@ -4052,6 +4198,12 @@ class PartyDetailActivity : BaseActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putString(STATE_SORT, entrySortMode.name)
+        outState.putLong(STATE_FROM, entryDateRange.from)
+        outState.putLong(STATE_TO, entryDateRange.to)
+        outState.putInt(STATE_RANGE_LABEL, entryDateRange.labelRes)
+        outState.putBoolean(STATE_SELECTING, selectionMode)
+        if (selectionMode) outState.putLongArray(STATE_SELECTED, selectedEntryIds.toLongArray())
         com.innovation313.roshankhata.ui.ReminderConfirm.save(outState, reminderPending)
         cameraPath?.let { outState.putString(STATE_CAMERA_PATH, it) }
         scanFlow.saveState(outState, STATE_SCAN_CAMERA_PATH)
@@ -4180,7 +4332,7 @@ class PartyDetailActivity : BaseActivity() {
                 .setTitle(R.string.clink_title)
                 .setMessage(if (has) R.string.clink_body_sent else R.string.clink_body)
                 .setPositiveButton(if (has) R.string.clink_send_again else R.string.clink_send) { _, _ -> sendKhataLink(uid, claim = false) }
-                .setNegativeButton(android.R.string.cancel, null)
+                .setNegativeButton(R.string.cancel, null)
             if (has) b.setNeutralButton(R.string.clink_stop) { _, _ -> confirmStopLink(uid) }
             b.show()
         }
@@ -4192,7 +4344,7 @@ class PartyDetailActivity : BaseActivity() {
             .setTitle(R.string.clink_title)
             .setMessage(R.string.clink_other_copy)
             .setPositiveButton(R.string.clink_take_over) { _, _ -> takeOver() }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
@@ -4281,7 +4433,7 @@ class PartyDetailActivity : BaseActivity() {
                             .setTitle(R.string.clink_title)
                             .setMessage(R.string.clink_other_copy)
                             .setPositiveButton(R.string.clink_take_over) { _, _ -> sendKhataLink(uid, claim = true) }
-                            .setNegativeButton(android.R.string.cancel, null)
+                            .setNegativeButton(R.string.cancel, null)
                             .show()
                     // Said plainly, with Try again: nothing was marked as sent and nothing was written for the customer.
                     else -> com.google.android.material.dialog.MaterialAlertDialogBuilder(this@PartyDetailActivity)
@@ -4300,7 +4452,7 @@ class PartyDetailActivity : BaseActivity() {
             .setTitle(R.string.clink_stop)
             .setMessage(R.string.clink_stop_body)
             .setPositiveButton(R.string.clink_stop) { _, _ -> stopKhataLink(uid) }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

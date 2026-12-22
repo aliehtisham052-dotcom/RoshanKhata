@@ -62,6 +62,12 @@ class DuplicateGroupAdapter(
             DuplicateDetector.Caution.NUMBERS_DIFFER -> holder.tvCaution.setText(R.string.duplicate_caution_numbers)
             DuplicateDetector.Caution.NONE -> holder.tvCaution.text = null
         }
+        // One is a customer and one a supplier: said before the merge is opened (H4-07).
+        if (group.members.any { it.isCustomer } && group.members.any { !it.isCustomer }) {
+            holder.tvCaution.text = listOfNotNull(
+                holder.tvCaution.text?.takeIf { it.isNotEmpty() }, ctx.getString(R.string.merge_different_kinds)
+            ).joinToString("\n")
+        }
         holder.tvCaution.visibility = if (holder.tvCaution.text.isNullOrEmpty()) View.GONE else View.VISIBLE
 
         // Each record on its own two lines: the name, then its number in one shape and its balance.
@@ -79,7 +85,8 @@ class DuplicateGroupAdapter(
             // The figure and who owes whom, customer or supplier alike: a bare "- Rs 500" read as the shop owing.
             val balance = if (Money.isZero(m.balance)) ctx.getString(R.string.settled) else BalanceWords.line(ctx, m.balance)
             val line = TextView(ctx).apply {
-                text = DuplicateDetector.displayPhone(m.phone, dialing) + "  \u00b7  " + balance
+                text = DuplicateDetector.displayPhone(m.phone, dialing) + "  \u00b7  " +
+                    ctx.getString(if (m.isCustomer) R.string.customer else R.string.supplier) + "  \u00b7  " + balance
                 textSize = 13f
                 textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))

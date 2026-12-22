@@ -51,6 +51,8 @@ object HomeAlerts {
         out += ledger.filter { it.kind != Kind.CASHFLOW }
         if (Snapshots.unhealthySince(context) > 0L) out += Alert(Kind.BACKUP_FAILED, context.getString(R.string.na_copy_unhealthy),
             context.getString(R.string.na_copy_unhealthy_sub), context.getString(R.string.na_tag_failed))
+        // What comes in and goes out of the shop is not a cashier's to read (H4-13), as on the reports themselves.
+        val mayReadFigures = Access.can(Access.Permission.REPORTS)
         out += backupMarks(context)
         val parties = dao.partiesWithBalanceOnce()
         // Customers paying later than their habit, as a bell row like the computer's (8 Nov 2026, m44, the owner):
@@ -65,13 +67,18 @@ object HomeAlerts {
         // Backup, in order of urgency: another phone holds it, the automatic
         // one failed, or it is simply old. Each clears itself the moment a
         // newer backup exists, because the fact it reports is then past.
-        val last = BackupReminder.lastBackupAt(context)
+        val now = System.currentTimeMillis()
+        val stamped = BackupReminder.lastBackupAt(context)
+        // A last backup dated after now was stamped by a clock that ran ahead (H3-04): nothing is known of its age, so it
+        // counts as old, and no failure or other phone's backup is hidden behind it until that day comes.
+        val ahead = stamped > now
+        val last = if (ahead) 1L else stamped
         val otherAt = AlertNotes.otherPhoneAt(context)
         val failedAt = AlertNotes.backupFailedAt(context)
         if (otherAt > last) out += Alert(Kind.BACKUP_OTHER_PHONE, context.getString(R.string.notif_backup_other_phone_title),
             context.getString(R.string.na_backup_other_phone_sub))
         else if (failedAt > last) out += Alert(Kind.BACKUP_FAILED, context.getString(R.string.notif_backup_failed_title),
-            context.getString(R.string.na_backup_failed_sub), context.getString(R.string.na_tag_failed))
+            driveWords(context) ?: context.getString(R.string.na_backup_failed_sub), context.getString(R.string.na_tag_failed))
         // Held because the book shrank to under half of the last upload (21 Dec 2026 review, M2, BC-1572): it used to
         // be silent for days. Opens Backup, where "Back up now" sends this book and resets the comparison.
         else if (BackupShrink.shows(AlertNotes.backupShrankAt(context), last)) out += Alert(Kind.BACKUP_FAILED,
@@ -80,17 +87,30 @@ object HomeAlerts {
         // book it lit the bell with a 1 before the owner had written anything.
         else if (last == 0L) { if (parties.isNotEmpty()) out += Alert(Kind.BACKUP, context.getString(R.string.na_backup_never),
             context.getString(R.string.na_backup_sub)) }
+        else if (ahead) out += Alert(Kind.BACKUP, context.getString(R.string.today_backup), context.getString(R.string.na_backup_sub))
         else {
-            val days = ((System.currentTimeMillis() - last) / DAY).toInt()
+            val days = (DeviceClock.elapsed(last, now) / DAY).toInt()
             if (days >= 7) out += Alert(Kind.BACKUP, context.getString(R.string.na_backup, days.toString()),
                 context.getString(R.string.na_backup_sub), context.getString(R.string.na_tag_days, days.toString()))
         }
-        out += ledger.filter { it.kind == Kind.CASHFLOW }
+        if (mayReadFigures) out += ledger.filter { it.kind == Kind.CASHFLOW }
         // Once per update, last: the app is new, and About says what changed.
         if (AlertNotes.updatePending(context)) out += Alert(Kind.UPDATED,
             context.getString(R.string.na_updated, com.innovation313.roshankhata.BuildConfig.VERSION_NAME),
             context.getString(R.string.na_updated_sub))
         return out
+    }
+
+    /** Why the last upload to Drive failed, when it is known (H5-08): "check your internet" was said of a full Drive too. */
+    private fun driveWords(context: Context): String? = BackupMarks.driveFailure(context)?.let { (key, code) ->
+        when (key) {
+            "drive_fail_storage" -> context.getString(R.string.drive_fail_storage)
+            "drive_fail_permission" -> context.getString(R.string.drive_fail_permission)
+            "drive_fail_signin" -> context.getString(R.string.drive_fail_signin)
+            "drive_fail_phone_full" -> context.getString(R.string.drive_fail_phone_full)
+            "drive_fail_other" -> context.getString(R.string.drive_fail_other, code)
+            else -> null
+        }
     }
 
     /**

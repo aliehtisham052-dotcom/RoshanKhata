@@ -613,7 +613,12 @@ class KhataActivity : BaseActivity() {
     }
 
     private sealed class CsvRead {
-        class Rows(val incoming: com.innovation313.roshankhata.data.CsvImport.Incoming) : CsvRead()
+        class Rows(
+            val incoming: com.innovation313.roshankhata.data.CsvImport.Incoming,
+            val read: com.innovation313.roshankhata.data.CsvImport.Read
+        ) : CsvRead()
+        /** Not brought in, with the reason: an Excel file, not a list, or a balance column the file does not name. */
+        class Refused(val read: com.innovation313.roshankhata.data.CsvImport.Read) : CsvRead()
         object Empty : CsvRead()
         object TooBig : CsvRead()
     }
@@ -635,30 +640,49 @@ class KhataActivity : BaseActivity() {
                         }
                         out.toByteArray()
                     }
-                    // Read as the computer reads it (UTF-16 by its mark, UTF-8, else Windows-1252: BC-225).
-                    val rows = com.innovation313.roshankhata.data.CsvImport.parse(com.innovation313.roshankhata.data.CsvImport.decode(bytes))
-                    if (rows.isEmpty()) CsvRead.Empty
-                    else CsvRead.Rows(com.innovation313.roshankhata.data.CsvImport.incoming(rows, dao.observePartiesWithBalance().first()))
+                    // Read as the computer reads it (UTF-16 by its mark, UTF-8, else Windows-1252: BC-225), and with the
+                    // column the balance came from (H2-01, H2-02): a guess is shown to the owner, never made in silence.
+                    val list = com.innovation313.roshankhata.data.CsvImport.read(bytes)
+                    if (list.why != null) CsvRead.Refused(list)
+                    else if (list.rows.isEmpty()) CsvRead.Empty
+                    else CsvRead.Rows(com.innovation313.roshankhata.data.CsvImport.incoming(
+                        list.rows, dao.observePartiesWithBalance().first(), dao.observeDeletedParties().first()), list)
                 }.getOrDefault(CsvRead.Empty)
             }
             if (isFinishing || isDestroyed) return@launch
             when (read) {
-                is CsvRead.Rows -> showCsvPreview(read.incoming)
+                is CsvRead.Rows -> showCsvPreview(read.incoming, read.read)
                 else -> MaterialAlertDialogBuilder(this@KhataActivity)
                     .setTitle(R.string.import_csv)
-                    .setMessage(if (read is CsvRead.TooBig) R.string.import_csv_too_big else R.string.import_csv_empty)
+                    .setMessage(when (read) {
+                        is CsvRead.Refused -> refusedWords(read.read)
+                        is CsvRead.TooBig -> getString(R.string.import_csv_too_big)
+                        else -> getString(R.string.import_csv_empty)
+                    })
                     .setPositiveButton(R.string.ok, null)
                     .show()
             }
         }
     }
 
+    /** Why a file is not brought in, in words that say what to do about it. */
+    private fun refusedWords(read: com.innovation313.roshankhata.data.CsvImport.Read): String = when (read.why) {
+        com.innovation313.roshankhata.data.CsvImport.Why.UNCLEAR_COLUMNS ->
+            getString(R.string.import_columns_unclear, read.figureColumns.joinToString(", ") { Format.isolate(it) })
+        com.innovation313.roshankhata.data.CsvImport.Why.EXCEL -> getString(R.string.import_is_excel)
+        else -> getString(R.string.import_not_a_list)
+    }
+
     /**
      * Before anything is written (the computer's ImportPreviewDialog): how many come in, what is to get and to give —
      * two figures, never one net — those already in the book left as they are, balances that could not be read, the
-     * file's sign chosen by the owner (it flips what is shown at once), and the first rows with their side in words.
+     * file's sign chosen by the owner (it flips what is shown at once), and the first and last rows with their side in
+     * words. Above them all, which column of the file the balance was read from.
      */
-    private fun showCsvPreview(incoming: com.innovation313.roshankhata.data.CsvImport.Incoming) {
+    private fun showCsvPreview(
+        incoming: com.innovation313.roshankhata.data.CsvImport.Incoming,
+        read: com.innovation313.roshankhata.data.CsvImport.Read
+    ) {
         val fresh = incoming.fresh
         val dp = resources.displayMetrics.density
         fun ink(id: Int) = androidx.core.content.ContextCompat.getColor(this, id)
@@ -678,7 +702,20 @@ class KhataActivity : BaseActivity() {
         // The list's own colours: money to collect is red, money owed out green (22 Dec 2026; they were the other way).
         val tvGet = line(14f, R.color.bal_owed_to_me, bold = true)
         val tvGive = line(14f, R.color.bal_i_owe, bold = true)
+        val sides = read.sides
+        val from = when {
+            sides != null -> getString(R.string.import_balance_sides, Format.isolate(sides.first), Format.isolate(sides.second))
+            else -> read.balanceFrom?.let { getString(R.string.import_balance_from, Format.isolate(it)) }
+        }
+        if (from != null) body.addView(line(14f, bold = true).apply { text = from })
         body.addView(tvCount); body.addView(tvGet); body.addView(tvGive)
+        fun note(words: String) = body.addView(line(13f, R.color.text_muted).apply { text = words })
+        fresh.count { it.isCustomer == false }.takeIf { it > 0 }?.let { note(Digits.string(resources, R.string.import_suppliers, it)) }
+        if (read.totalsLeftOut > 0) note(Digits.string(resources, R.string.import_total_rows, read.totalsLeftOut))
+        if (incoming.inBin.isNotEmpty()) note(Digits.string(resources, R.string.import_in_bin, incoming.inBin.size))
+        if (incoming.twice.isNotEmpty()) note(getString(R.string.import_twice,
+            incoming.twice.take(5).joinToString(", ") { Format.isolate(it.name) + " " + Format.moneyLtr(it.balance) } +
+                if (incoming.twice.size > 5) " \u2026" else ""))
         if (incoming.skipped > 0) body.addView(line(13f, R.color.text_muted).apply {
             text = Digits.string(resources, R.string.import_csv_skipped, incoming.skipped)
         })
@@ -703,7 +740,9 @@ class KhataActivity : BaseActivity() {
             tvGet.text = getString(R.string.you_will_get) + "  " + Format.moneyLtr(rows.filter { it.balance > 0 }.sumOf { it.balance })
             tvGive.text = getString(R.string.you_will_give) + "  " + Format.moneyLtr(rows.filter { it.balance < 0 }.sumOf { -it.balance })
             rowsBox.removeAllViews()
-            rows.take(6).forEach { r ->
+            // The last rows as well as the first: a total, or a column that slipped half way down, sits at the end.
+            val few = rows.size <= 6
+            fun put(some: List<com.innovation313.roshankhata.data.CsvImport.Row>) = some.forEach { r ->
                 // The name on its own line above the figure: a long name beside a figure on a 360 dp phone at 150% text
                 // gets a few letters' width (lessons 58, 61).
                 rowsBox.addView(line(14f).apply { text = Format.name(r.name) })
@@ -717,7 +756,11 @@ class KhataActivity : BaseActivity() {
                     ).joinToString("  \u00B7  ")
                 })
             }
-            if (rows.size > 6) rowsBox.addView(line(14f, R.color.text_muted).apply { text = "\u2026" })
+            put(if (few) rows else rows.take(3))
+            if (!few) {
+                rowsBox.addView(line(13f, R.color.text_muted, bold = true).apply { text = getString(R.string.import_last_rows) })
+                put(rows.takeLast(3))
+            }
         }
         val signed = { com.innovation313.roshankhata.data.CsvImport.signed(fresh, rbOwesMe.isChecked) }
         show(signed())
@@ -1144,7 +1187,8 @@ class KhataActivity : BaseActivity() {
         val q = NameSearch.Query(etSearch.text.toString())
         val book = allParties
         val keys = searchKeys
-        val range = dateRange
+        // "This month" is worked out again at each read (H3-05), a restored one too: kept as chosen, it ended there.
+        val range = dateRange.current()
         val side = sideFilter
         val type = typeFilter
         val sort = sortMode
@@ -1153,7 +1197,7 @@ class KhataActivity : BaseActivity() {
             val sorted = withContext(Dispatchers.Default) {
                 rank(book, keys, q, range, side, type, sort)
             }
-            show(sorted, q.text, listOf(type, side, sort, range))
+            show(sorted, q.text, listOf(type, side, sort, dateRange))
         }
     }
 

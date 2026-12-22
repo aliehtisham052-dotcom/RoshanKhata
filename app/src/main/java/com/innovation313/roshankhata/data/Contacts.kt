@@ -18,7 +18,10 @@ data class PhoneContact(
      * once without. Saying where they actually are is the honest answer.
      */
     val inRecycleBin: Boolean = false
-)
+) {
+    /** Which contact this is, for a tick and for the list: a father and his son can share one phone (H2-23). */
+    val key: String get() = phone + "|" + name.lowercase()
+}
 
 /**
  * Reads the phone's contact list.
@@ -59,8 +62,9 @@ object Contacts {
             if (name.isEmpty() || number.isEmpty()) continue
             val key = normalise(number)
             if (key.isEmpty()) continue
-            // One phone can list the same number under home/mobile/work. Show it once.
-            if (!seen.add(key)) continue
+            // One phone can list the same number under home/mobile/work. Show it once - but by number and name: two
+            // people on one number are two contacts, and the second used to be missing with nothing said.
+            if (!seen.add(key + "|" + name.lowercase())) continue
             result += PhoneContact(
                 name = name,
                 phone = number,

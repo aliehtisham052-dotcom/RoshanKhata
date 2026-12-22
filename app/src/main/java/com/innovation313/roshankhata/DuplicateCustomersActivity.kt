@@ -103,20 +103,25 @@ class DuplicateCustomersActivity : BaseActivity() {
     private fun reviewGroup(group: DuplicateDetector.Group) {
         // Name on the card, phone and balance on the line beneath it (10 Oct).
         // This one changes the book, so a tap only marks a card and Next decides.
-        val options = group.members.map { m ->
+        // One a customer, one a supplier (H4-07): only the customer's account can be the one kept. His "I got" is money in
+        // the drawer and a supplier's is not, so kept the other way round the cash of days already closed would change.
+        val mixed = group.members.any { it.isCustomer } && group.members.any { !it.isCustomer }
+        val mayStay = if (mixed) group.members.filter { it.isCustomer } else group.members
+        val options = mayStay.map { m ->
             val phone = m.phone?.takeIf { it.isNotBlank() } ?: "—"
             ChoiceSheet.Option(
                 Format.isolate(m.name),
-                "${Format.ltr(phone)}  \u00b7  ${BalanceWords.line(this, m.balance)}",
+                "${Format.ltr(phone)}  \u00b7  ${getString(if (m.isCustomer) R.string.customer else R.string.supplier)}  \u00b7  ${BalanceWords.line(this, m.balance)}",
                 icon = R.drawable.ic_person, iconTint = R.color.tile_card_fg, tile = R.color.tile_card_bg
             )
         }
         ChoiceSheet.show(
             this, getString(R.string.duplicate_pick_primary_title), options, 0,
-            message = getString(R.string.duplicate_pick_primary_message),
+            message = getString(R.string.duplicate_pick_primary_message) +
+                if (mixed) "\n\n" + getString(R.string.merge_different_kinds) else "",
             confirm = getString(R.string.duplicate_next),
             secondary = ChoiceSheet.Action(getString(R.string.duplicate_not_duplicate)) { dismissGroup(group) }
-        ) { chosen -> confirmMerge(group, chosen) }
+        ) { chosen -> confirmMerge(group, group.members.indexOf(mayStay[chosen])) }
     }
 
     /**

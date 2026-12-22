@@ -35,12 +35,12 @@ class ContactAdapter(
          *
          * The tick is carried INSIDE the diffed row rather than held beside
          * the list, so DiffUtil can see it: tick one box and exactly one row
-         * is found changed, and exactly one row repaints. Matched on phone
-         * number, which is what the selection itself is keyed by.
+         * is found changed, and exactly one row repaints. Matched on
+         * number and name ([PhoneContact.key]), which is what the selection itself is keyed by.
          */
         private val DIFF = object : DiffUtil.ItemCallback<ContactRow>() {
             override fun areItemsTheSame(a: ContactRow, b: ContactRow) =
-                a.contact.phone == b.contact.phone
+                a.contact.key == b.contact.key
             override fun areContentsTheSame(a: ContactRow, b: ContactRow) = a == b
         }
     }
@@ -58,7 +58,7 @@ class ContactAdapter(
             val letter = if (!withSections) null else sectionOf(c)
             val head = if (letter != null && letter != last) letter else null
             if (letter != null) last = letter
-            ContactRow(c, c.phone in newSelected, head)
+            ContactRow(c, c.key in newSelected, head)
         })
     }
 

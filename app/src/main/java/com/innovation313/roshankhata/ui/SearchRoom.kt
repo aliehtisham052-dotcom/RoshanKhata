@@ -12,7 +12,7 @@ import androidx.core.view.WindowInsetsCompat
  * one row of the list in sight. While [box] has the cursor AND the keyboard is up, the rows named by [rows] step aside;
  * they come back when either ends. The keyboard is asked for as well as the cursor, because a box can keep the cursor
  * long after the typing is over (and older Androids give it to the first box of a new screen), and a header that stayed
- * away then would read as lost.
+ * away then would read as lost. [back] runs once they are back, for a row the screen itself put away meanwhile.
  */
 object SearchRoom {
 
@@ -25,7 +25,7 @@ object SearchRoom {
         }
     }
 
-    fun watch(box: EditText, rows: List<View>) {
+    fun watch(box: EditText, rows: List<View>, back: () -> Unit = {}) {
         searchKey(box)
         val before = HashMap<View, Int>()
         fun apply() {
@@ -39,6 +39,7 @@ object SearchRoom {
             } else if (!typing && before.isNotEmpty()) {
                 for ((row, was) in before) row.visibility = was
                 before.clear()
+                back()
             }
         }
         // Posted: a row's visibility is not changed in the middle of the layout pass that reported the keyboard.

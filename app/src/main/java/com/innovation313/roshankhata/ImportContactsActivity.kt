@@ -218,7 +218,7 @@ class ImportContactsActivity : BaseActivity() {
             val picked = readContacts(read) ?: return@launch
             allContacts = picked
             // What the owner just chose is what he wants: ticked already.
-            if (tickAll) picked.filter { !it.alreadyAdded && !it.inRecycleBin }.forEach { selected.add(it.phone) }
+            if (tickAll) picked.filter { !it.alreadyAdded && !it.inRecycleBin }.forEach { selected.add(it.key) }
             keepOnlyImportable()
             if (picked.isEmpty()) showStatus(getString(R.string.no_contacts_found)) else { hideStatus(); applyFilter() }
         }
@@ -244,7 +244,7 @@ class ImportContactsActivity : BaseActivity() {
 
     /** Ticks kept from before a rotation, less anyone who can no longer be brought in: the count is what will be added. */
     private fun keepOnlyImportable() {
-        selected.retainAll(allContacts.filter { !it.alreadyAdded && !it.inRecycleBin }.mapTo(HashSet()) { it.phone })
+        selected.retainAll(allContacts.filter { !it.alreadyAdded && !it.inRecycleBin }.mapTo(HashSet()) { it.key })
         updateSelectedCount()
     }
 
@@ -321,17 +321,17 @@ class ImportContactsActivity : BaseActivity() {
         val q = NameSearch.Query(etSearch.text.toString())
         val all = allContacts
         if (contactKeys.size != all.size) {
-            contactKeys = all.associate { it.phone to NameSearch.Key(it.name, it.phone) }
+            contactKeys = all.associate { it.key to NameSearch.Key(it.name, it.phone) }
         }
         val keys = contactKeys
         filterJob?.cancel()
         filterJob = lifecycleScope.launch {
             val filtered = withContext(Dispatchers.Default) {
-                all.filter { c -> keys[c.phone]?.let { NameSearch.matches(it, q) } ?: NameSearch.matches(c.name, c.phone, q.text) }
+                all.filter { c -> keys[c.key]?.let { NameSearch.matches(it, q) } ?: NameSearch.matches(c.name, c.phone, q.text) }
                     .let { list ->
                         if (q.isEmpty) list
                         else list.sortedWith(
-                            compareBy<PhoneContact> { c -> keys[c.phone]?.let { NameSearch.rank(it, q) } ?: NameSearch.rank(c.name, q.text) }
+                            compareBy<PhoneContact> { c -> keys[c.key]?.let { NameSearch.rank(it, q) } ?: NameSearch.rank(c.name, q.text) }
                                 .thenBy { it.name.lowercase() }
                         )
                     }
@@ -350,8 +350,8 @@ class ImportContactsActivity : BaseActivity() {
     }
 
     private fun toggle(contact: PhoneContact) {
-        if (contact.phone in selected) selected.remove(contact.phone)
-        else selected.add(contact.phone)
+        if (contact.key in selected) selected.remove(contact.key)
+        else selected.add(contact.key)
 
         updateSelectedCount()
         applyFilter()
@@ -366,11 +366,11 @@ class ImportContactsActivity : BaseActivity() {
         // Only the importable rows — never the already-added ones, which are
         // shown greyed and cannot be picked individually either.
         val selectable = visible.filter { !it.alreadyAdded && !it.inRecycleBin }
-        val allSelectableSelected = selectable.isNotEmpty() && selectable.all { it.phone in selected }
+        val allSelectableSelected = selectable.isNotEmpty() && selectable.all { it.key in selected }
         if (allSelectableSelected) {
-            selectable.forEach { selected.remove(it.phone) }
+            selectable.forEach { selected.remove(it.key) }
         } else {
-            selectable.forEach { selected.add(it.phone) }
+            selectable.forEach { selected.add(it.key) }
         }
         updateSelectedCount()
         applyFilter()
@@ -378,7 +378,7 @@ class ImportContactsActivity : BaseActivity() {
 
     private fun refreshSelectAllLabel() {
         val selectable = visible.filter { !it.alreadyAdded && !it.inRecycleBin }
-        val allSelectableSelected = selectable.isNotEmpty() && selectable.all { it.phone in selected }
+        val allSelectableSelected = selectable.isNotEmpty() && selectable.all { it.key in selected }
         btnSelectAll.setText(if (allSelectableSelected) R.string.contacts_clear else R.string.contacts_select_all)
         btnSelectAll.isEnabled = selectable.isNotEmpty()
     }
@@ -407,7 +407,7 @@ class ImportContactsActivity : BaseActivity() {
      * party's own screen, the same as before this existed.
      */
     private fun importSelected() {
-        val toImport = allContacts.filter { it.phone in selected }
+        val toImport = allContacts.filter { it.key in selected }
         if (toImport.isEmpty()) return
         // One sheet (10 Nov 2026) in place of two plain dialogs: how many go in, a warning when that is a lot -
         // one slip must not fill the khata - and customer or supplier as two cards.
@@ -439,6 +439,11 @@ class ImportContactsActivity : BaseActivity() {
         AppScope.launch {
             try {
                 dao.insertParties(toImport.map { c -> Party(name = c.name, phone = c.phone, isCustomer = isCustomer) })
+                // Written in Who did what as a file's import is (H2-14); the contacts are in the book whatever becomes of it.
+                runCatching {
+                    dao.log(com.innovation313.roshankhata.data.AuditAction.IMPORT, com.innovation313.roshankhata.data.Access.userName,
+                        "parties", detail = toImport.size.toString())
+                }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
