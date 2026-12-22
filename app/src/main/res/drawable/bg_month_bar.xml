@@ -2,12 +2,15 @@
 <!--
   One month's bar on the twelve-month chart.
 
+  The text-grade green (section_insights_text), not the dark header fill: at night the
+  fill was 2.01:1 on the card and the bars looked like missing months (RK-124, 22 Dec 2026).
+
   Rounded only at the top: the bar grows up from a baseline, so the foot of it
   should sit flat on that line rather than float above a rounded corner.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/section_insights" />
+    <solid android:color="@color/section_insights_text" />
     <corners
         android:topLeftRadius="3dp"
         android:topRightRadius="3dp" />

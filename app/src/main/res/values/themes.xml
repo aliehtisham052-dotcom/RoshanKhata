@@ -526,9 +526,10 @@
          entry's own date to "30 Oct 2…" at 130% and the Indonesian details chip at 100%). -->
     <style name="EntryChip" parent="Widget.MaterialComponents.Button.OutlinedButton">
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">40dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <!-- 48 dp to touch, 40 dp drawn: the 4 dp insets keep the old look (RK-108, 22 Dec 2026) -->
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:paddingStart">4dp</item>
         <item name="android:paddingEnd">4dp</item>
@@ -570,7 +571,10 @@
 
     <!-- The three Type segments. Same idea, smaller, sitting on a pale track. -->
     <style name="FilterSegment" parent="FilterTile">
-        <item name="android:minHeight">42dp</item>
+        <!-- 48 dp to touch, 42 dp drawn (RK-108, 22 Dec 2026) -->
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">3dp</item>
+        <item name="android:insetBottom">3dp</item>
         <item name="android:paddingStart">4dp</item>
         <item name="android:paddingEnd">4dp</item>
         <!-- The icon above the words and two lines allowed (30 Oct 2026, the phone audit: beside its icon one
@@ -654,10 +658,11 @@
     <!-- % / Rs beside the discount label. -->
     <style name="SheetToggleButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">40dp</item>
+        <!-- 48 dp to touch, 40 dp drawn: the 4 dp insets keep the old look (RK-108, 22 Dec 2026) -->
+        <item name="android:layout_height">48dp</item>
         <item name="android:minWidth">52dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
         <item name="android:paddingStart">10dp</item>
         <item name="android:paddingEnd">10dp</item>
         <item name="android:maxLines">1</item>
@@ -673,10 +678,11 @@
     <!-- "Full" / "None" beside Amount received: one tap fills the box. -->
     <style name="SheetQuickButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">40dp</item>
+        <!-- 48 dp to touch, 40 dp drawn: the 4 dp insets keep the old look (RK-108, 22 Dec 2026) -->
+        <item name="android:layout_height">48dp</item>
         <item name="android:minWidth">0dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
         <item name="android:paddingStart">12dp</item>
         <item name="android:paddingEnd">12dp</item>
         <item name="android:maxLines">1</item>
@@ -845,10 +851,11 @@
         <!-- A compact tonal button (11 Nov 2026, the owner: a wide outlined Add beside a small picture looked
              unfinished). Its own width, one line; the code sets + for Add and the pencil for Change. -->
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">40dp</item>
+        <!-- 48 dp to touch, 40 dp drawn: the 4 dp insets keep the old look (RK-108, 22 Dec 2026) -->
+        <item name="android:layout_height">48dp</item>
         <item name="android:layout_marginStart">0dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
@@ -1087,11 +1094,14 @@
     <!-- Icon-only remove, 48dp square: red outline, bin icon. -->
 <style name="ProfileRemoveButton" parent="Widget.MaterialComponents.Button.UnelevatedButton">
         <!-- Remove a picture: a round tonal icon, the gave red on its own soft red (11 Nov 2026). -->
-        <item name="android:layout_width">40dp</item>
-        <item name="android:layout_height">40dp</item>
+        <!-- 48 dp to touch, 40 dp drawn: the 4 dp insets keep the old look (RK-108, 22 Dec 2026) -->
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
         <item name="android:layout_marginStart">8dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">4dp</item>
+        <item name="android:insetRight">4dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:padding">0dp</item>
         <item name="backgroundTint">@color/summary_get_bg</item>
@@ -1128,7 +1138,8 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginEnd">8dp</item>
-        <item name="android:minHeight">40dp</item>
+        <!-- 48 dp to touch, 40 dp drawn: bg_lr_chip_on/off carry a 4 dp inset (RK-108, 22 Dec 2026) -->
+        <item name="android:minHeight">48dp</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:paddingStart">14dp</item>

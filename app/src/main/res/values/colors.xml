@@ -26,7 +26,7 @@
       white it barely registers. This is the same gold taken down to where it
       actually reads. Money is not the place to be subtle.
     -->
-    <color name="gold_accent">#8A6A15</color>
+    <color name="gold_accent">#836412</color>
     <color name="gold_bright">#8A6A15</color>
 
     <!-- The page beneath the cards -->
@@ -105,6 +105,8 @@
     <color name="brand_green_soft">#E7F2EA</color>  <!-- status strip fill on white cards -->
     <color name="brand_green_dark">#134228</color>
     <color name="brand_gold">#D4A02A</color>
+    <!-- The red of a count badge, an alert tag and the backup dot, white words on it 4.99:1 (RK-106). Not red_gave, which means money given. Same by day and night. -->
+    <color name="alert_red">#CF3534</color>
     <color name="gold_on_dark">#FFDA6B</color>  <!-- bright gold for text/borders ON the dark green header -->
     <color name="brand_gold_soft">#A9C4B0</color>
     <!-- 8% white over the green header: lifts a tile off the header while
@@ -134,12 +136,12 @@
     <color name="bal_owed_to_me">#8E2226</color>
     <color name="bal_i_owe">#0A5A44</color>
     <!-- Bright variants for use ON the dark green party header only -->
-    <color name="bal_owed_to_me_on_dark">#FFA8A8</color>
+    <color name="bal_owed_to_me_on_dark">#FFB3AB</color>  <!-- was #FFA8A8: 4.22:1 on section_khata at 17sp; now the same value as red_gave_on_dark -->
     <color name="bal_i_owe_on_dark">#7FE3C4</color>
     <color name="section_insights">#1E5A4E</color>
     <color name="section_insights_soft">#A8CBC2</color>
     <color name="section_followup">#3F6032</color>
-    <color name="section_followup_soft">#BCD3AF</color>
+    <color name="section_followup_soft">#C6DBBA</color>  <!-- was #BCD3AF (4.46:1 at 12sp); 4.86:1 -->
 
     <!--
       Home tiles. Each feature gets a tint of the section colour it already
@@ -243,10 +245,14 @@
     <color name="filter_get_stroke">#E3AFA9</color>
 
     <!-- Invoice editor: outline of an input box, and of a white section card. -->
-    <color name="editor_field_stroke">#C9C5B8</color>
+    <color name="editor_field_stroke">#8A8678</color>  <!-- RK-107 (22 Dec 2026): was #C9C5B8, 1.73:1; a control edge needs 3:1 (WCAG 1.4.11). 3.64 on white, 3.37 on the page. -->
+    <!-- The edge of an outlined button or text box, same values as editor_field_stroke. page_line stays for dividers. Used only where a finding names it. -->
+    <color name="control_stroke">#8A8678</color>
     <color name="editor_card_stroke">#E4E1D7</color>
     <!-- An unreached step on the editor's progress bar: white at 22% on the green header. -->
     <color name="step_bar_idle">#38FFFFFF</color>
+    <!-- A step still to come in the setup dots (StepDots, RK-106): a pale green by day, a dim green at night so the current step stays the brightest. -->
+    <color name="step_dot_idle">#C9D8CE</color>
 
     <!--
       Home header (redesign, 23 Sep). A diagonal of the brand green, a little
@@ -302,9 +308,9 @@
     <color name="note_text">#5C4A16</color>
     <color name="panel_bg">#F0EFEA</color>
     <color name="divider_grey">#E0E0E0</color>
-    <color name="text_grey">#777777</color>
-    <!-- #767676: the faintest grey that still reads at 4.5:1 on white (#999 was 2.85:1, 21 Oct 2026). -->
-    <color name="text_faint">#767676</color>
+    <color name="text_grey">#6B6B66</color>  <!-- was #777777 (4.14:1 on the page); RK-106 22 Dec 2026: same value as text_muted, 4.95:1 on the page -->
+    <!-- #6B6B66 (22 Dec 2026, RK-106): #767676 was 4.20:1 on the page (3.98 at its top); this is 4.95 / 4.69. Same value as text_grey and text_muted. -->
+    <color name="text_faint">#6B6B66</color>
 
     <!--
       Split out of ink / ink_soft / gold_accent, which are TEXT colours and

@@ -14,8 +14,8 @@ import com.innovation313.roshankhata.R
  * tell how many more were coming. The current step is a short green bar,
  * the others small dots - the pattern every onboarding uses.
  *
- * Colours are fixed: the first-run screens are drawn on the light painting
- * by day and by night alike.
+ * The current dot is brand_green_text and the waiting ones step_dot_idle, both
+ * night-aware, so the current step stands out from the waiting ones on the day page and on the night page.
  */
 object StepDots {
 
@@ -31,7 +31,8 @@ object StepDots {
             v.background = GradientDrawable().apply {
                 cornerRadius = 3 * d
                 // The chosen step in the night-aware green (31 Oct 2026: a fixed #1B5E3A was the darkest dot by night).
-                setColor(if (on) androidx.core.content.ContextCompat.getColor(dots.context, com.innovation313.roshankhata.R.color.brand_green_text) else 0xFFC9D8CE.toInt())
+                // A step still to come is step_dot_idle (22 Dec 2026, RK-106): a fixed #C9D8CE was the brightest dot on the night page.
+                setColor(androidx.core.content.ContextCompat.getColor(dots.context, if (on) com.innovation313.roshankhata.R.color.brand_green_text else com.innovation313.roshankhata.R.color.step_dot_idle))
             }
             v.layoutParams = LinearLayout.LayoutParams(
                 ((if (on) 18 else 6) * d).toInt(), (6 * d).toInt()
