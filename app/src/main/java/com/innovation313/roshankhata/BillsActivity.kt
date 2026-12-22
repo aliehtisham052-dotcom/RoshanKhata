@@ -678,7 +678,7 @@ class BillsActivity : BaseActivity() {
                     if (rate != null) {
                         append(getString(
                             R.string.bill_item_figures, Format.plain(item.quantity),
-                            Format.money(rate), Format.money(LineMath.lineTotal(item.quantity, rate))
+                            Format.money(rate), Format.money(LineMath.lineTotal(item.quantity, rate) ?: 0.0)
                         ))
                     } else {
                         append(Format.plain(item.quantity))
@@ -850,7 +850,7 @@ class BillsActivity : BaseActivity() {
         // side will never find.
         lifecycleScope.launch {
             val known = dao.productsOnce().withStarters(this@BillsActivity)
-            com.innovation313.roshankhata.ui.BoxLimits.roomFor(etProduct, known.maxOfOrNull { it.name.length } ?: 0)
+            com.innovation313.roshankhata.ui.BoxLimits.roomFor(etProduct, known.maxOfOrNull { it.value.length } ?: 0)
             SmartSuggest.attach(etProduct, known)
         }
 

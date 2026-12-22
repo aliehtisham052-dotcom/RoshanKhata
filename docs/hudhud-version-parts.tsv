@@ -114,3 +114,9 @@ guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/Answer
 # 19 Dec 2026 (communication batch, S17/S18, RV1 6.1-6.3): HudhudAct.kt labels the kind of turn (a figure asked, "can I", a request, an opinion...) beside the reading and HudhudTurn.kt plans one turn for both platforms (outcome with certainty, signals, frame, the app's context record): both shape how an answer is framed and never the reading (guards).
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudAct.kt
 guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudTurn.kt
+# 22 Dec 2026 (audit round): HudhudFaithMode (what faith content is shown to whom) and HudhudKept (the kept answer belongs to one person in one book) are guards;
+# HudhudSmallTalk reads a sentence as 'only chatting' (parser); HudhudPose is the look of the sheet, never what an answer says (unversioned).
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudFaithMode.kt
+guards	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudKept.kt
+parser	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudSmallTalk.kt
+unversioned	shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/HudhudPose.kt
