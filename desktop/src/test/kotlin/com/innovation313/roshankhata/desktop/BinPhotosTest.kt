@@ -125,4 +125,35 @@ class BinPhotosTest {
             home.deleteRecursively()
         }
     }
+
+    /** RK-253: a bill's replaced picture stayed on the disk, and there was no way to take one off. */
+    @Test
+    fun `a bill's new picture takes the old one's place, and Remove leaves none`() {
+        val home = Files.createTempDirectory("rk-billphoto").toFile()
+        val book = Book(home)
+        try {
+            runBlocking {
+                val supplier = book.dao.insertParty(Party(name = "Sample Supplier", phone = null, isCustomer = false))
+                book.dao.insertSupplierBill(
+                    LedgerEntry(partyId = supplier, amount = 900.0, isGiven = false, entryNumber = ""),
+                    com.innovation313.roshankhata.data.SupplierBill(partyId = supplier, totalAmount = 900.0), emptyList()
+                )
+                val bill = book.dao.latestBillId()
+                val old = book.picture("bills/bill_old.jpg")
+                val new = book.picture("bills/bill_new.jpg")
+                assertTrue(setBillPhoto(book.dao, home, { emptySet() }, bill, old.absolutePath))
+                assertTrue(setBillPhoto(book.dao, home, { emptySet() }, bill, new.absolutePath))
+                assertFalse("the replaced picture went", old.exists())
+                assertTrue(new.exists())
+                // Not known what the other shops' books hold: nothing is deleted.
+                assertTrue(setBillPhoto(book.dao, home, { null }, bill, null))
+                assertTrue(new.exists())
+                assertEquals(null, book.dao.getEntry(book.dao.getBill(bill)!!.ledgerEntryId!!)!!.billPhotoPath)
+                assertFalse("no such bill", setBillPhoto(book.dao, home, { emptySet() }, 999L, null))
+            }
+        } finally {
+            book.db.close()
+            home.deleteRecursively()
+        }
+    }
 }

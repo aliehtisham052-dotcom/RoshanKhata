@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,11 +13,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.rememberDialogState
@@ -50,7 +47,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun SchemesPane(dao: KhataDao, reload: Int) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
     val schemes by remember { dao.observeSchemes() }.collectAsState(emptyList())
     var rows by remember { mutableStateOf<List<SchemeRow>>(emptyList()) }
     var suppliers by remember { mutableStateOf<List<Party>>(emptyList()) }
@@ -60,16 +58,23 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     var claiming by remember { mutableStateOf<Scheme?>(null) }
     var deleting by remember { mutableStateOf<Scheme?>(null) }
 
-    var loaded by remember { mutableStateOf(false) }
+    var read by remember { mutableStateOf<LoadState<Unit>>(LoadState.Reading) }
+    var again by remember { mutableStateOf(0) }
+    // "Claim not received yet" clears the amount written: asked first (RK-216).
+    var unclaiming by remember { mutableStateOf<Scheme?>(null) }
     val words = LocalWords.current
     // A write that fails is said (Marhala 4: a claim, an unclaim, a delete or a save failed in silence).
     var told by remember { mutableStateOf<String?>(null) }
     fun write(job: suspend () -> Unit) {
         scope.launch { runCatching { withContext(Dispatchers.IO) { job() } }.onFailure { told = failText(words, it) } }
     }
+    /** A form's write: [done] closes it once it is in the book; a failure is said over it, everything typed kept (RK-250). */
+    fun writeForm(done: () -> Unit, job: suspend () -> Unit) = saving.run(scope) {
+        withContext(Dispatchers.IO) { runCatching { job() } }.onSuccess { done() }.onFailure { told = failText(words, it) }
+    }
 
-    LaunchedEffect(schemes, reload) {
-        withContext(Dispatchers.IO) {
+    LaunchedEffect(schemes, reload, again) {
+        val now = loadOrFail("Schemes") { withContext(Dispatchers.IO) {
             val sup = dao.suppliersOnce()
             val names = sup.associate { it.id to it.name }
             suppliers = sup
@@ -79,8 +84,9 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
                 val unpriced = if (byValue) dao.schemeUnpricedLines(s.startDate, s.endDate, s.partyId, s.company) else 0
                 SchemeRow(s, SchemeMath.progress(s, bought), unpriced, s.partyId?.let { names[it] })
             }
-        }
-        loaded = true
+            Unit
+        } }
+        if (now is LoadState.Ready || read !is LoadState.Ready) read = now
     }
 
     val now = System.currentTimeMillis()
@@ -90,9 +96,10 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
         FluentButton(word(W.schemes_add), { adding = true }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
     }) {
         if (rows.isEmpty()) {
-            if (loaded) EmptyState("ic_tile_bills", word(W.schemes_empty), word(W.schemes_subtitle), Modifier.weight(1f))
+            if (read !is LoadState.Ready) LoadBox(read, onRetry = { read = LoadState.Reading; again++ }) { }
+            else EmptyState("ic_tile_bills", word(W.schemes_empty), word(W.schemes_subtitle), Modifier.weight(1f))
         } else {
-            LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            ListBox(modifier = Modifier.fillMaxWidth().weight(1f), spacing = 10) {
                 items(rows, key = { it.scheme.id }) { r -> SchemeCard(r, now) { acting = r.scheme } }
             }
         }
@@ -106,31 +113,37 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
             (if (s.claimedAmount == null) word(W.scheme_mark_claimed) else word(W.scheme_unmark_claimed)) to {
                 Gates.edit {
                     if (s.claimedAmount == null) claiming = s
-                    else write { dao.setSchemeClaim(s.id, null, null) }
+                    else unclaiming = s
                 }
             },
             word(W.scheme_delete) to { Gates.edit { deleting = s } }
         )
         PickDialog(s.name, actions.map { it.first }, onPick = { i -> acting = null; actions[i].second() }, onDismiss = { acting = null })
     }
+    unclaiming?.let { s ->
+        AskDialog(
+            title = word(W.scheme_unmark_claimed), subtitle = s.name, text = word(W.scheme_unclaim_ask, Format.money(s.claimedAmount ?: 0.0)),
+            confirm = word(W.scheme_unmark_claimed), danger = true,
+            onConfirm = { unclaiming = null; write { dao.setSchemeClaim(s.id, null, null) } }, onDismiss = { unclaiming = null }
+        )
+    }
     claiming?.let { s ->
         var amount by remember(s) { mutableStateOf("") }
         // A claim of nothing is a claim too (the phone allows 0): the scheme stops reading "Claim due". Read as the
         // phone's CalcPad.figure reads it: the pad's sum as a size, never a sign.
         val value = Calc.evalPad(amount)?.let { kotlin.math.abs(it) }?.takeIf { !it.isNaN() && !it.isInfinite() }
-        val close = { claiming = null }
+        val close = { if (!saving.busy) claiming = null }
         val save = {
             if (value != null) {
                 val at = System.currentTimeMillis()
-                write { dao.setSchemeClaim(s.id, value, at) }
-                claiming = null
+                writeForm({ claiming = null }) { dao.setSchemeClaim(s.id, value, at) }
             }
         }
         val title = word(W.scheme_mark_claimed)
         AppDialog(onCloseRequest = close, dirty = { amount.isNotEmpty() }, title = title, state = rememberDialogState(width = fitW(460.dp), height = fitH(300.dp))) {
             DialogFrame(title, subtitle = s.name, onClose = close, footer = {
                 CancelButton(close, kind = ButtonKind.STANDARD)
-                FluentButton(word(W.save), save, kind = ButtonKind.ACCENT, enabled = value != null)
+                FluentButton(word(W.save), save, kind = ButtonKind.ACCENT, enabled = value != null && !saving.busy)
             }) {
                 FluentField(amount, { amount = it }, Modifier.fillMaxWidth(), label = word(W.scheme_claim_hint), big = true,
                     calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
@@ -146,10 +159,10 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     }
     if (adding || form != null) {
         val existing = form
-        val close = { adding = false; form = null }
+        val close = { if (!saving.busy) { adding = false; form = null } }
         val title = word(if (existing == null) W.schemes_add else W.scheme_edit)
         AppDialog(onCloseRequest = close, title = title, state = rememberDialogState(width = fitW(600.dp), height = fitH(820.dp))) {
-            SchemeForm(title, existing, suppliers, onSave = { s -> close(); write { dao.saveScheme(s) } }, onCancel = close)
+            SchemeForm(title, existing, suppliers, saving = saving.busy, onSave = { s -> writeForm({ adding = false; form = null }) { dao.saveScheme(s) } }, onCancel = close)
         }
     }
     told?.let { TellDialog(word(W.schemes_title), it, { told = null }) }
@@ -209,7 +222,7 @@ private fun SchemeCard(r: SchemeRow, now: Long, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SchemeForm(title: String, existing: Scheme?, suppliers: List<Party>, onSave: (Scheme) -> Unit, onCancel: () -> Unit) {
+private fun SchemeForm(title: String, existing: Scheme?, suppliers: List<Party>, saving: Boolean, onSave: (Scheme) -> Unit, onCancel: () -> Unit) {
     val c = LocalRoshanColors.current
     val day = 24L * 60 * 60 * 1000
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
@@ -230,6 +243,8 @@ private fun SchemeForm(title: String, existing: Scheme?, suppliers: List<Party>,
     val needName = word(W.scheme_need_name)
     val needSlab = word(W.scheme_need_slab)
     val badDates = word(W.scheme_bad_dates)
+    val fillBoth = word(W.fill_both_or_clear)
+    val overHundred = word(W.percent_over_100)
 
     fun save() {
         val slabs = (0..2).mapNotNull { i ->
@@ -238,6 +253,9 @@ private fun SchemeForm(title: String, existing: Scheme?, suppliers: List<Party>,
         }.sortedBy { it.first }
         when {
             name.isBlank() -> problem = needName
+            // A target with no reward, or the reverse, was dropped in silence (RK-152).
+            (0..2).any { halfSlab(targets.value[it], rewards.value[it]) } -> problem = fillBoth
+            kind == SchemeMath.PERCENT && slabs.any { it.second > 100.0 } -> problem = overHundred
             slabs.isEmpty() -> problem = needSlab
             end < start -> problem = badDates
             else -> onSave(
@@ -266,14 +284,14 @@ private fun SchemeForm(title: String, existing: Scheme?, suppliers: List<Party>,
     // Esc and the ✕ ask first once anything differs from how the form opened (17 Nov 2026, audit L005).
     fun formNow(): List<Any?> = listOf(name, partyId, company, start, end, byQty, unit, kind, targets.value, rewards.value, note)
     val opened = rememberOpened(formNow())
-    FormTyped { typedSince(opened, formNow()) }
+    FormTyped { !saving && typedSince(opened, formNow()) }
     // In the app's frame (Marhala 4): boxes with their labels above, the supplier and the days as choice boxes,
     // what is wrong said beside Save, where it is seen without scrolling.
     DialogFrame(title, onClose = onCancel, footerStart = {
-        problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        problem?.let { StatusText(it, bad = true) }
     }, footer = {
-        CancelButton(onCancel, kind = ButtonKind.STANDARD)
-        FluentButton(word(W.save), { save() }, kind = ButtonKind.ACCENT)
+        CancelButton(onCancel, kind = ButtonKind.STANDARD, enabled = !saving)
+        FluentButton(word(W.save), { save() }, kind = ButtonKind.ACCENT, enabled = !saving)
     }) {
         // What a scheme is, in one line (8 Nov 2026, the owner's test: "I cannot understand this form").
         Text(word(W.scheme_help), color = c.textMuted, fontSize = 12.sp)
@@ -293,7 +311,7 @@ private fun SchemeForm(title: String, existing: Scheme?, suppliers: List<Party>,
         if (byQty) FluentField(unit, { unit = it }, Modifier.fillMaxWidth(), label = word(W.scheme_unit_hint))
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SchemeHead(word(W.scheme_reward))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            PillRow(Modifier.fillMaxWidth()) {
                 // A percentage needs a rupee base: only on a value scheme, as on the phone.
                 listOfNotNull(
                     if (!byQty) SchemeMath.PERCENT to W.scheme_reward_percent else null,
@@ -334,6 +352,12 @@ private fun SchemeForm(title: String, existing: Scheme?, suppliers: List<Party>,
         PickDialog(word(W.supplier), labels, chosen, onPick = { i -> partyId = if (i == 0) null else suppliers[i - 1].id; pickingSupplier = false },
             onDismiss = { pickingSupplier = false })
     }
+}
+
+/** One box of a level filled and its pair not (or not readable): a level is empty only when both are. */
+internal fun halfSlab(target: String, reward: String): Boolean {
+    if (target.isBlank() && reward.isBlank()) return false
+    return Calc.evalAmount(target) == null || Calc.evalAmount(reward) == null
 }
 
 /** A small head over a group of choices in the scheme form, as a box's label reads. */

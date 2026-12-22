@@ -1,20 +1,14 @@
 package com.innovation313.roshankhata.desktop
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,9 +37,9 @@ import kotlinx.coroutines.withContext
  * phone's InspectorReport: every batch still on the shelf (arrived minus
  * what was sold from that batch — "not more than", the safe direction),
  * its expiry, expired ones in red and those inside the chosen 30/60/90-day
- * window marked. A fact about today, so no date range. Printed or saved as
- * PDF. The phone's fuller compliance PDF (label checks, company totals) is
- * its own drawing code and is not on the computer yet.
+ * window marked. A fact about today, so no date range. Its PDF is the phone's
+ * full inspector document ([designs]); the short table only where there are no
+ * designs to draw it with.
  */
 @Composable
 fun StockPane(
@@ -53,23 +47,28 @@ fun StockPane(
     /** The words, shop and pictures the phone's inspector document draws with; the short table when null. */
     designs: (() -> com.innovation313.roshankhata.desktop.invoice.Context)? = null
 ) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val scope = rememberSaveScope()
     var told by remember { mutableStateOf<String?>(null) }
     val c = LocalRoshanColors.current
-    var batches by remember { mutableStateOf<List<InspectorBatch>>(emptyList()) }
+    var state by remember { mutableStateOf<LoadState<List<InspectorBatch>>>(LoadState.Reading) }
+    var again by remember { mutableStateOf(0) }
     var window by remember { mutableStateOf(60) }
     // Read again whenever stock moves anywhere (a sale here or on the phone, a return, a write-off), as Expiry is.
     var moved by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { dao.observeBatchMoves().collect { moved++ } }
-    LaunchedEffect(reload, moved) {
+    LaunchedEffect(reload, moved, again) {
         // What is left of each batch by the one rule (Fefo.register, Marhala 3): written off, returned and
         // sold in packs taken off too, never more than the shelf; a batch with nothing left is not listed.
-        batches = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.Fefo.register(dao) }.getOrNull() } ?: batches
+        val read = loadOrFail("Stock register") { withContext(Dispatchers.IO) { com.innovation313.roshankhata.data.Fefo.register(dao) } }
+        if (read is LoadState.Ready || state !is LoadState.Ready) state = read
     }
-    val cutoff = System.currentTimeMillis() + window * 24L * 60 * 60 * 1000
+    val batches = (state as? LoadState.Ready)?.value.orEmpty()
+    // The last moment of the window's last day, by the calendar (H3-15: now + N x 24 hours ended it at this hour of the day).
+    val today = rememberToday()
+    val cutoff = remember(window, today) { com.innovation313.roshankhata.data.DaySpans.dayStartAfter(today, window + 1) - 1 }
     // The phone's order (Marhala 4, the audit): expired first, then what expires within the window, soonest
     // first, then the rest by name in the reader's alphabet. The printed sheet keeps the same order.
-    val shown = remember(batches, window) {
+    val shown = remember(batches, cutoff) {
         val (late, rest) = batches.partition { it.hasExpired }
         val (soon, later) = rest.partition { b -> b.expiryDate?.let { it <= cutoff } == true }
         late.sortedBy { it.expiryDate ?: Long.MAX_VALUE } + soon.sortedBy { it.expiryDate ?: Long.MAX_VALUE } +
@@ -121,7 +120,8 @@ fun StockPane(
             FigureCard(word(W.inspector_count_expired), expired.toString(), if (expired > 0) c.owedToMe else c.ink, Modifier.weight(1f), icon = "ic_calendar", tint = Look.getTint)
             FigureCard(word(W.inspector_count_expiring), expiring.toString(), if (expiring > 0) Look.warn else c.ink, Modifier.weight(1f), icon = "ic_calendar", tint = Look.warnTint)
         }
-        if (shown.isEmpty()) {
+        if (state !is LoadState.Ready) LoadBox(state, onRetry = { state = LoadState.Reading; again++ }) { }
+        else if (shown.isEmpty()) {
             EmptyState("ic_register_stock", word(W.inspector_empty), null, Modifier.weight(1f))
         } else ListCard(Modifier.weight(1f)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -130,7 +130,7 @@ fun StockPane(
                 Text(word(W.inspector_col_left), Modifier.width(110.dp), color = c.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
             }
             Rule()
-            LazyColumn(Modifier.fillMaxSize()) {
+            ListBox(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 items(shown, key = { it.itemId }) { b ->
                     val e = b.expiryDate
                     val soon = e != null && !b.hasExpired && e <= cutoff

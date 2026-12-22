@@ -14,9 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,20 +21,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.BatchBuyer
 import com.innovation313.roshankhata.data.BillItem
-import com.innovation313.roshankhata.data.ExpiringBatch
 import com.innovation313.roshankhata.data.KhataDao
+import com.innovation313.roshankhata.data.DayMath
 import com.innovation313.roshankhata.data.SupplierBill
+import com.innovation313.roshankhata.data.TraceRow
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
@@ -47,7 +43,6 @@ import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.plural
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -59,9 +54,16 @@ import kotlinx.coroutines.withContext
 @Composable
 fun BillEditDialog(dao: KhataDao, words: Words, billId: Long, supplierName: String, onDone: () -> Unit) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
     var bill by remember { mutableStateOf<SupplierBill?>(null) }
-    LaunchedEffect(billId) { bill = withContext(Dispatchers.IO) { dao.getBill(billId) } }
+    LaunchedEffect(billId) {
+        // A bill that is gone or cannot be read opens nothing, and is not asked for again on the next click.
+        when (val read = loadOrFail("Bill") { withContext(Dispatchers.IO) { dao.getBill(billId) } }) {
+            is LoadState.Ready -> if (read.value == null) onDone() else bill = read.value
+            else -> onDone()
+        }
+    }
     val b = bill ?: return
     var number by remember(b.id) { mutableStateOf(b.billNumber.orEmpty()) }
     var total by remember(b.id) { mutableStateOf(Calc.trim(b.totalAmount)) }
@@ -70,7 +72,10 @@ fun BillEditDialog(dao: KhataDao, words: Words, billId: Long, supplierName: Stri
     var dueDate by remember(b.id) { mutableStateOf(b.dueDate) }
     var picking by remember { mutableStateOf<Int?>(null) }
     val amount = Calc.evalAmount(total)
-    AppDialog(onCloseRequest = onDone, dirty = { number != b.billNumber.orEmpty() || total != Calc.trim(b.totalAmount) || note != b.note.orEmpty() || billDate != b.billDate || dueDate != b.dueDate }, title = word(W.edit_bill), state = rememberDialogState(width = fitW(520.dp), height = fitH(640.dp))) {
+    // Due before the bill was made is a slip of the picker: said, and not saved (RK-158).
+    val dueTooEarly = dueBeforeBill(billDate, dueDate)
+    val close = { if (!saving.busy) onDone() }
+    AppDialog(onCloseRequest = close, dirty = { number != b.billNumber.orEmpty() || total != Calc.trim(b.totalAmount) || note != b.note.orEmpty() || billDate != b.billDate || dueDate != b.dueDate }, title = word(W.edit_bill), state = rememberDialogState(width = fitW(520.dp), height = fitH(640.dp))) {
         Column(
             Modifier.fillMaxSize().background(c.surface).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -81,17 +86,22 @@ fun BillEditDialog(dao: KhataDao, words: Words, billId: Long, supplierName: Stri
             Text(amount?.let { Format.money(it) } ?: word(Calc.amountWord(total)), color = if (amount == null) c.owedToMe else c.textMuted, fontSize = 13.sp)
             TextButton({ picking = 0 }) { Text(word(W.bill_date_set, Format.dateOnly(billDate)), color = c.brandGreenText) }
             // The bill's own words (25 Oct 2026, the audit: the button read "Pick the date on the cheque").
-            TextButton({ picking = 1 }) { Text(dueDate?.let { word(W.due_date_set, Format.dateOnly(it)) } ?: word(W.bill_due_date), color = c.brandGreenText) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton({ picking = 1 }) { Text(dueDate?.let { word(W.due_date_set, Format.dateOnly(it)) } ?: word(W.bill_due_date), color = c.brandGreenText) }
+                if (dueDate != null) IconAction("ic_close", word(W.no_due_date), { dueDate = null })
+            }
+            if (dueTooEarly) StatusText(word(W.due_before_bill), bad = true)
             Outlined(note, { note = it }, label = { Text(word(W.note_optional)) }, modifier = Modifier.fillMaxWidth())
             Text(word(W.edit_bill_cash_locked), color = c.textMuted, fontSize = 12.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Spacer(Modifier.weight(1f))
-                CancelButton(onDone, kind = ButtonKind.STANDARD)
-                FillButton(word(W.save), c.brandGreen, enabled = amount != null && amount > 0) {
+                CancelButton(close, kind = ButtonKind.STANDARD, enabled = !saving.busy)
+                FillButton(word(W.save), Look.accent, enabled = amount != null && amount > 0 && !dueTooEarly && !saving.busy) {
                     val a = amount ?: return@FillButton
                     val num = number.trim().ifEmpty { null }
                     val n = note.trim().ifEmpty { null }
-                    scope.launch {
+                    // Closed only once it is written: a write that fails keeps what was typed (the scope says "not saved").
+                    saving.run(scope) {
                         withContext(Dispatchers.IO) {
                             dao.editSupplierBill(
                                 b.copy(billNumber = num, totalAmount = a, billDate = billDate, dueDate = dueDate, note = n),
@@ -109,24 +119,30 @@ fun BillEditDialog(dao: KhataDao, words: Words, billId: Long, supplierName: Stri
     }
 }
 
+/** Whether [due] falls on a day before the bill's own: a bill cannot be due before it was made. */
+internal fun dueBeforeBill(billDate: Long, due: Long?): Boolean = due != null && due < DayMath.startOfDay(billDate)
+
 /** A bill line added or corrected (KhataDao.saveBillLine); the bill's total and ledger entry are not touched. */
 @Composable
 fun BillLineDialog(dao: KhataDao, billId: Long, existing: BillItem?, onDone: () -> Unit) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
+    val close = { if (!saving.busy) onDone() }
     AppDialog(
-        onCloseRequest = onDone, onPreviewKeyEvent = escCloses(onDone),
+        onCloseRequest = close, onPreviewKeyEvent = escCloses(close),
         title = word(if (existing == null) W.add_item else W.edit_item),
         state = rememberDialogState(width = fitW(560.dp), height = fitH(560.dp))
     ) {
         Column(Modifier.fillMaxSize().background(c.surface).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 18.dp)) {
-            ItemForm(existing, products = rememberProductShelf(dao)) { line ->
-                scope.launch {
+            // The boxes keep what was typed until the line is in the book (keepTyped): a failed write loses nothing.
+            ItemForm(existing, products = rememberProductShelf(dao), enabled = !saving.busy, keepTyped = true) { line ->
+                saving.run(scope) {
                     withContext(Dispatchers.IO) { dao.saveBillLine(billId, line) }
                     onDone()
                 }
             }
-            CancelButton(onDone, kind = ButtonKind.STANDARD)
+            CancelButton(close, kind = ButtonKind.STANDARD, enabled = !saving.busy)
         }
     }
 }
@@ -140,15 +156,29 @@ fun BillLineDialog(dao: KhataDao, billId: Long, existing: BillItem?, onDone: () 
 @Composable
 fun BatchBuyersDialog(dao: KhataDao, billItemId: Long, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
-    var loaded by remember { mutableStateOf<Triple<BillItem, List<BatchBuyer>, Int>?>(null) }
-    LaunchedEffect(billItemId) {
-        loaded = withContext(Dispatchers.IO) {
-            dao.getBillItem(billItemId)?.let { item ->
-                Triple(item, dao.buyersOfBatch(billItemId), item.productId?.let { dao.untaggedSalesOfProduct(it) } ?: 0)
+    var state by remember { mutableStateOf<LoadState<Triple<BillItem, List<BatchBuyer>, Int>?>>(LoadState.Reading) }
+    var again by remember { mutableStateOf(0) }
+    LaunchedEffect(billItemId, again) {
+        state = LoadState.Reading
+        state = loadOrFail("Batch buyers") {
+            withContext(Dispatchers.IO) {
+                dao.getBillItem(billItemId)?.let { item ->
+                    Triple(item, dao.buyersOfBatch(billItemId), item.productId?.let { dao.untaggedSalesOfProduct(it) } ?: 0)
+                }
             }
         }
     }
-    val (item, buyers, untagged) = loaded ?: return
+    val read = state
+    if (read !is LoadState.Ready) {
+        // A recall answer that could not be read is said, never left as a click that did nothing (RK-259).
+        if (read is LoadState.Failed) AppDialog(onCloseRequest = onClose, title = word(W.batch_buyers_action), state = rememberDialogState(width = fitW(460.dp), height = fitH(280.dp))) {
+            DialogFrame(word(W.batch_buyers_action), onClose = onClose, footer = { FluentButton(word(W.close), onClose, kind = ButtonKind.STANDARD) }) {
+                LoadBox(read, onRetry = { again++ }) { }
+            }
+        }
+        return
+    }
+    val (item, buyers, untagged) = read.value ?: return
     // In the app's frame (Marhala 4, the audit: Material's dialog, its list in a fixed 380 dp).
     val title = word(W.batch_buyers_title, item.productName, item.batchNumber?.takeIf { it.isNotBlank() } ?: "—")
     AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(560.dp), height = fitH(560.dp))) {
@@ -186,42 +216,65 @@ fun BatchBuyersDialog(dao: KhataDao, billItemId: Long, onClose: () -> Unit) {
 fun BatchTraceCard(dao: KhataDao, onBuyers: (Long) -> Unit) {
     val c = LocalRoshanColors.current
     var query by remember { mutableStateOf("") }
-    var found by remember { mutableStateOf<List<ExpiringBatch>?>(null) }
+    // Null: nothing asked. A search that failed is said as that, never as "no stock with that number" (RK-259).
+    var found by remember { mutableStateOf<LoadState<List<TraceRow>>?>(null) }
+    var again by remember { mutableStateOf(0) }
+    var most by remember(query) { mutableStateOf(TRACE_ROWS) }
     var left by remember { mutableStateOf<Map<Long, com.innovation313.roshankhata.data.Fefo.Lot>>(emptyMap()) }
-    LaunchedEffect(query) {
+    LaunchedEffect(query, again) {
         val q = query.trim()
-        found = if (q.length < 2) null else {
-            kotlinx.coroutines.delay(300)
-            withContext(Dispatchers.IO) {
-                runCatching { dao.findByBatch(q) }.getOrDefault(emptyList()).also { rows ->
-                    left = if (rows.isEmpty()) emptyMap() else runCatching { com.innovation313.roshankhata.data.Fefo.allLots(dao) }.getOrDefault(emptyMap())
-                }
-            }
-        }
+        if (q.length < 2) { found = null; return@LaunchedEffect }
+        found = LoadState.Reading
+        kotlinx.coroutines.delay(300)
+        val read = loadOrFail("Batch trace") { withContext(Dispatchers.IO) { dao.traceBatch(q) } }
+        left = if (read is LoadState.Ready && read.value.isNotEmpty()) {
+            withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.Fefo.allLots(dao) }.getOrDefault(emptyMap()) }
+        } else emptyMap()
+        found = read
     }
     Column(Modifier.fillMaxWidth().card().padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(word(W.trace_batch), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         Text(word(W.trace_batch_help), color = c.textMuted, fontSize = 12.sp)
         Outlined(query, { query = it }, placeholder = { Text(word(W.trace_batch_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        found?.let { list ->
+        found?.let { state -> LoadBox(state, onRetry = { again++ }) { list -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (list.isEmpty()) Text(word(W.trace_no_results), color = c.textMuted, fontSize = 13.sp)
             else Text(plural(WP.trace_results, list.size, list.size), color = c.textMuted, fontSize = 13.sp)
-            list.take(20).forEach { b ->
+            list.take(most).forEach { b ->
                 Row(Modifier.fillMaxWidth().press { onBuyers(b.itemId) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(b.productName + "  ·  " + word(W.batch_label, b.batchNumber.orEmpty()), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         Text(
                             (b.billNumber?.takeIf { it.isNotBlank() }?.let { word(W.from_supplier_bill, b.partyName, it) } ?: word(W.from_supplier, b.partyName)) +
+                                "  ·  " + word(W.trace_bought_on, Format.dateOnly(b.billDate)) +
                                 "  ·  " + word(W.trace_came, Format.qty(b.quantity, b.unit)) +
                                 (left[b.itemId]?.let { lot -> "  ·  " + word(W.expiry_left, Format.qty(lot.left, lot.unit ?: b.unit)) } ?: ""),
+                            color = c.textMuted, fontSize = 12.sp
+                        )
+                        // No expiry on the bill is said as that (RK-151: read as a date it was 1 Jan 1970).
+                        Text(
+                            b.expiryDate?.let { word(W.expiry_date) + ": " + Format.dateOnly(it) } ?: word(W.inspector_no_expiry),
                             color = c.textMuted, fontSize = 12.sp
                         )
                     }
                     Text(word(W.batch_buyers_action), color = c.brandGreenText, fontSize = 13.sp)
                 }
             }
-        }
+            ShowMore(most, list.size) { most += TRACE_ROWS }
+        } } }
+    }
+}
+
+/** How many trace results are drawn at once; the rest by "Show more". */
+private const val TRACE_ROWS = 20
+
+/** The foot of a list cut short: how many of how many are shown, and the way to the rest. Nothing when all are shown. */
+@Composable
+internal fun ShowMore(shown: Int, all: Int, onMore: () -> Unit) {
+    if (shown >= all) return
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(word(W.showing_some, shown, all), color = LocalRoshanColors.current.textMuted, fontSize = 12.sp)
+        FluentButton(word(W.show_more), onMore, kind = ButtonKind.SUBTLE)
     }
 }
 
@@ -235,13 +288,13 @@ fun BatchTraceCard(dao: KhataDao, onBuyers: (Long) -> Unit) {
 fun BatchReturnDialog(dao: KhataDao, billItemId: Long, onClose: () -> Unit, onDone: (String) -> Unit) {
     val c = LocalRoshanColors.current
     val words = com.innovation313.roshankhata.words.LocalWords.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     var facts by remember(billItemId) { mutableStateOf<ReturnFacts?>(null) }
     var read by remember(billItemId) { mutableStateOf(false) }
     var qty by remember(billItemId) { mutableStateOf("") }
     var rate by remember(billItemId) { mutableStateOf("") }
     var problem by remember(billItemId) { mutableStateOf<String?>(null) }
-    var saving by remember { mutableStateOf(false) }
+    val saving = rememberSaving()
     LaunchedEffect(billItemId) {
         val f = withContext(Dispatchers.IO) {
             runCatching {
@@ -259,40 +312,42 @@ fun BatchReturnDialog(dao: KhataDao, billItemId: Long, onClose: () -> Unit, onDo
     val r = Calc.evalAmount(rate)
     val total = com.innovation313.roshankhata.data.LineMath.lineTotal(q, r)
     val title = word(W.return_title)
-    AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(500.dp), height = fitH(520.dp))) {
+    val close = { if (!saving.busy) onClose() }
+    AppDialog(onCloseRequest = close, title = title, state = rememberDialogState(width = fitW(500.dp), height = fitH(520.dp))) {
         val f = facts
+        // It opens on what is left at the bill's rate, which is the app's; anything else is typing (RK-256).
+        FormTyped { f != null && !saving.busy && (qty != Calc.trim(f.left) || rate != f.item.rate?.let { Calc.trim(it) }.orEmpty()) }
         DialogFrame(
             title,
             subtitle = f?.let { it.item.productName + (it.item.batchNumber?.takeIf { b -> b.isNotBlank() }?.let { b -> "  ·  " + b } ?: "") },
-            onClose = onClose,
-            footerStart = { problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) } },
+            onClose = close,
+            footerStart = { problem?.let { StatusText(it, bad = true) } },
             footer = {
-                CancelButton(onClose, kind = ButtonKind.STANDARD)
+                CancelButton(close, kind = ButtonKind.STANDARD, enabled = !saving.busy)
                 if (f != null && f.left > 0.0) FluentButton(word(W.save), {
                     when {
                         q == null || q <= 0.0 || q > f.left + 1e-9 -> problem = words.text(W.return_bad_qty)
                         r == null || r <= 0.0 || total == null || total <= 0.0 -> problem = words.text(W.return_bad_rate)
                         else -> {
-                            saving = true
-                            scope.launch {
+                            saving.run(scope) {
                                 val line = com.innovation313.roshankhata.data.EntryItem.ofGoods(f.item.productName, q, f.item.unit, f.item.productId, f.item.id, r)
                                 val done = withContext(Dispatchers.IO) {
                                     runCatching {
-                                        dao.insertEntryWithItems(
+                                        // The logged write (RK-083): it lowers what the shop owes and takes stock off the shelf.
+                                        dao.insertEntryWithItemsAudited(
                                             com.innovation313.roshankhata.data.LedgerEntry(
                                                 partyId = f.bill.partyId, amount = total, isGiven = true,
                                                 note = words.text(W.return_note, f.item.productName, f.item.batchNumber ?: "—"), entryNumber = ""
                                             ),
-                                            listOfNotNull(line)
+                                            listOfNotNull(line), paidNow = false
                                         )
                                     }
                                 }
-                                saving = false
                                 done.onSuccess { onDone(words.text(W.return_saved)) }.onFailure { problem = failText(words, it) }
                             }
                         }
                     }
-                }, kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = !saving)
+                }, kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = !saving.busy)
             }
         ) {
             when {

@@ -21,12 +21,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,11 +41,13 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.Counter
 import com.innovation313.roshankhata.data.CounterDraft
@@ -109,10 +112,15 @@ fun CounterSalePane(
      * The open ticket, kept by the window (25 Oct 2026, the audit): a click on the rail, a bell
      * row or F1 used to throw away a half-rung ticket with the page. One per open business.
      */
-    draft: CounterDraft = remember { CounterDraft() }
+    draft: CounterDraft = remember { CounterDraft() },
+    /** The shop's phone, printed under its name on the receipt; null prints none. */
+    shopPhone: String? = null
 ) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    // A void being written, of a sale or a return; and a held ticket being brought back: a second click does nothing.
+    val voidWork = rememberSaving()
+    val resuming = rememberSaving()
     var products by remember { mutableStateOf<List<Product>>(emptyList()) }
     var onHand by remember { mutableStateOf<Map<Long, Double?>>(emptyMap()) }
     var tick by remember { mutableStateOf(0) }
@@ -120,14 +128,15 @@ fun CounterSalePane(
     // The weighing scale's labels and the item grid (21 Oct 2026).
     var scaleRule by remember { mutableStateOf(com.innovation313.roshankhata.data.ScaleCode.Rule()) }
     var grid by remember { mutableStateOf(false) }
-    var showingCustomer by remember { mutableStateOf(false) }
     // The big-shop tools (BookSettings.counterAdvanced, 24 Oct 2026): shifts, the day report, the customer's
     // screen, the tax box. Hidden is only hidden: the gates and figures behind them do not change.
     var advanced by remember { mutableStateOf(false) }
+    var readFailed by remember { mutableStateOf(false) }
     // "When will he pay?" for what goes to the chosen customer's account (the entry editor's DueDialog).
     var choosingDue by remember { mutableStateOf(false) }
     LaunchedEffect(reload, tick, settingUp) {
-        withContext(Dispatchers.IO) {
+        // A book that cannot be read for a moment (an antivirus holding the file) says so, and the page stays (RK-051).
+        val read = loadOrFail("Counter") { withContext(Dispatchers.IO) {
             advanced = com.innovation313.roshankhata.data.BookSettings.counterAdvanced(dao)
             products = dao.productsOnce()
             onHand = runCatching { Counter.onHand(dao) }.getOrDefault(emptyMap())
@@ -137,14 +146,18 @@ fun CounterSalePane(
             )
             draft.loyalty = com.innovation313.roshankhata.data.Loyalty.rule(dao)
             scaleRule = com.innovation313.roshankhata.data.ScaleCode.rule(dao)
-        }
+        } }
+        if (read is LoadState.Failed) readFailed = true else if (readFailed) readFailed = false
     }
     // The chosen customer's loyalty points, read when they are chosen.
     LaunchedEffect(draft.partyId, draft.loyalty, tick) {
         val id = draft.partyId
-        draft.pointsBalance = if (id != null && draft.loyalty != null) withContext(Dispatchers.IO) { dao.loyaltyBalance(id) } else 0.0
+        draft.pointsBalance = if (id != null && draft.loyalty != null) withContext(Dispatchers.IO) { runCatching { dao.loyaltyBalance(id) }.getOrDefault(0.0) } else 0.0
     }
-    if (showingCustomer) CustomerDisplay(draft, shopName ?: words.text(W.app_name), paymentQr) { showingCustomer = false }
+    // The customer's screen stays open while the cashier looks at another page once the window draws it
+    // (CustomerWindow.Host); until then it is this page's.
+    val showingCustomer = CustomerWindow.on
+    if (showingCustomer && !CustomerWindow.hosted) CustomerDisplay(draft, shopName ?: words.text(W.app_name), paymentQr) { CustomerWindow.on = false }
     if (settingUp) CounterSettingsDialog(dao, printer, hasLogo, onPrinter) { settingUp = false }
     // Shifts (21 Oct 2026): the person at the counter opens theirs with the float and closes it counted.
     var shifting by remember { mutableStateOf(false) }
@@ -167,6 +180,9 @@ fun CounterSalePane(
 
     var query by remember { mutableStateOf("") }
     var told by remember { mutableStateOf<String?>(null) }
+    // The words of the last thing refused or failed: said in red while they stand, whatever the ticket holds.
+    var toldBad by remember { mutableStateOf<String?>(null) }
+    fun fail(what: String) { told = what; toldBad = what }
     // The sale just written (3 Nov 2026): its note with the drawn tick and the change to hand back, until the
     // next ticket begins — an item rung up after it (ring, a scale's label, a free line, a held ticket brought
     // back), never a line count changing: an item scanned while the sale was written stays on the next ticket, and
@@ -215,7 +231,10 @@ fun CounterSalePane(
         told = line.shortBy?.let { words.text(W.pos_stock_low, Calc.trim(onHand[p.id] ?: 0.0)) }
     }
 
-    /** Enter in the item box: the one exact barcode, the one match, or a new free line. */
+    // Which match Enter takes: the first until Up or Down moves it, and always the one that is lit (RK-260).
+    var lit by remember(query) { mutableStateOf(0) }
+
+    /** Enter in the item box: the one exact barcode, the lit match, or a new free line. */
     fun enterQuery() {
         val q = query.trim()
         if (q.isEmpty()) return
@@ -232,9 +251,9 @@ fun CounterSalePane(
         when {
             exact != null -> ring(exact)
             matches.size == 1 -> ring(matches[0])
-            matches.isEmpty() && q.any { it.isDigit() } && q.all { it.isDigit() || it == '-' } -> told = words.text(W.pos_barcode_unknown)
+            matches.isEmpty() && q.any { it.isDigit() } && q.all { it.isDigit() || it == '-' } -> fail(words.text(W.pos_barcode_unknown))
             matches.isEmpty() -> { draft.addFree(q); saved = null; query = ""; told = words.text(W.pos_product_new, q) }
-            else -> ring(matches[0])
+            else -> ring(matches[litRow(lit, matches.size)])
         }
     }
 
@@ -268,7 +287,7 @@ fun CounterSalePane(
     fun complete(print: Boolean, priceBy: String? = null, discountBy: String? = null, creditBy: String? = null) {
         if (draft.posting) return
         val problem = draft.problem
-        if (problem != null) { told = problemWords(problem); return }
+        if (problem != null) { fail(problemWords(problem)); return }
         val access = com.innovation313.roshankhata.data.Access
         val repriced = draft.repriced
         if (priceBy == null && repriced.isNotEmpty() && !access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT)) {
@@ -326,18 +345,20 @@ fun CounterSalePane(
                     // tick that draws itself since 3 Nov 2026 (SavedSaleNote).
                     told = null
                     saved = SavedSale(sale.sale.saleNumber, change, (saved?.seq ?: 0) + 1)
+                    // Held on the customer's screen until the next item: it went the moment the sale was written.
+                    if (draft.lines.isEmpty()) CustomerWindow.thanks = change
                     // Cash in the drawer: the drawer opens with the receipt, or alone when none is printed.
                     val cash = sale.payments.any { it.method == PaymentMethod.CASH && it.amount > 0.0 }
-                    if (print) onReceipt(ThermalReceipt.Job(SaleReceipt.lines(words, shopName ?: words.text(W.app_name), sale, currency, balance, points), cash, direct = true))
+                    if (print) onReceipt(ThermalReceipt.Job(SaleReceipt.lines(words, shopName ?: words.text(W.app_name), sale, currency, balance, points, shopPhone), cash, direct = true))
                     else if (cash) onDrawer()
                     tick++
                     onChanged()
                 }.onFailure { e ->
-                    told = when (e) {
+                    fail(when (e) {
                         is Counter.ExpiredStock -> words.text(W.pos_expired_stock, e.item, Calc.trim(e.fresh))
                         is Counter.ShortStock -> words.text(W.pos_short_stock, e.item, Calc.trim(e.onHand))
                         else -> counterFail(e)
-                    }
+                    })
                     // A held ticket another counter rang up meanwhile: this one is no longer held (23 Oct 2026).
                     if (e is com.innovation313.roshankhata.data.CounterRefused && e.why == com.innovation313.roshankhata.data.CounterRefused.Why.HELD_GONE) draft.heldId = null
                 }
@@ -359,7 +380,7 @@ fun CounterSalePane(
             try {
                 val held = withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, ticket) } }
                 held.onSuccess { draft.clearAfter(ticket); tick++ }
-                    .onFailure { e -> told = counterFail(e) }
+                    .onFailure { e -> fail(counterFail(e)) }
             } finally {
                 draft.posting = false
             }
@@ -373,8 +394,9 @@ fun CounterSalePane(
         runCatching { searchFocus.requestFocus() }
     }
 
-    // The page's keys, handed over by the window while it is open.
-    keys.page = { e: KeyEvent ->
+    // The page's keys, handed over by the window while it is open, and taken back when it goes: they outlived the page, so
+    // F12 rang a sale up on the PIN screen (RK-222). A newer page's own keys are left alone.
+    val pageKeys = rememberUpdatedState<(KeyEvent) -> Boolean> { e: KeyEvent ->
         // While the payment-day question is open the counter's keys wait (F12 would ring the ticket up under it).
         if (e.type != KeyEventType.KeyDown || choosingDue) false else when {
             e.key == Key.F2 -> { searchFocus.requestFocus(); true }
@@ -387,6 +409,18 @@ fun CounterSalePane(
             else -> false
         }
     }
+    DisposableEffect(keys) {
+        val own: (KeyEvent) -> Boolean = { pageKeys.value(it) }
+        keys.page = own
+        onDispose { if (keys.page === own) keys.page = null }
+    }
+
+    var askClear by remember { mutableStateOf(false) }
+    fun clearTicket() { draft.clear(); told = null; saved = null }
+    if (askClear) AskDialog(
+        title = word(W.pos_clear), text = word(W.clear_ticket_ask, draft.lines.size), confirm = word(W.pos_clear), danger = true,
+        onConfirm = { askClear = false; clearTicket() }, onDismiss = { askClear = false }
+    )
 
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
     val narrow = maxWidth < 1000.dp
@@ -401,7 +435,7 @@ fun CounterSalePane(
             // their own they took a line of the ticket).
             PageHeader(word(W.pos_title), word(W.pos_keys_help), actions = {
                 FluentButton(word(W.pos_hold), { hold() }, kind = ButtonKind.STANDARD, enabled = draft.lines.isNotEmpty())
-                FluentButton(word(W.pos_clear), { draft.clear(); told = null; saved = null }, kind = ButtonKind.SUBTLE, enabled = !draft.isEmpty)
+                FluentButton(word(W.pos_clear), { if (draft.lines.size >= 2) askClear = true else clearTicket() }, kind = ButtonKind.SUBTLE, enabled = !draft.isEmpty)
                 IconAction("ic_tune", word(W.counter_settings), { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { settingUp = true } })
             })
             val access = com.innovation313.roshankhata.data.Access
@@ -422,7 +456,7 @@ fun CounterSalePane(
                     if (myShift != null) word(W.shift_title) else word(W.shift_none), { shifting = true },
                     kind = if (myShift == null && access.counterMode) ButtonKind.STANDARD else ButtonKind.SUBTLE
                 )
-                if (advanced || showingCustomer) FluentButton(word(W.cd_title), { showingCustomer = !showingCustomer }, kind = if (showingCustomer) ButtonKind.STANDARD else ButtonKind.SUBTLE)
+                if (advanced || showingCustomer) FluentButton(word(W.cd_title), { CustomerWindow.on = !CustomerWindow.on }, kind = if (showingCustomer) ButtonKind.STANDARD else ButtonKind.SUBTLE)
             }
             Column(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -431,6 +465,8 @@ fun CounterSalePane(
                             .onPreviewKeyEvent { e ->
                                 if (e.type != KeyEventType.KeyDown) false
                                 else if (e.key == Key.Enter) { enterQuery(); true }
+                                else if (matches.isNotEmpty() && e.key == Key.DirectionDown) { lit = litRow(lit + 1, matches.size); true }
+                                else if (matches.isNotEmpty() && e.key == Key.DirectionUp) { lit = litRow(lit - 1, matches.size); true }
                                 else if (e.key == Key.Escape) { query = ""; true } else false
                             },
                         placeholder = word(W.pos_search_hint), leadingIcon = "ic_search",
@@ -446,8 +482,9 @@ fun CounterSalePane(
                     Column(Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(max = 260.dp).card().verticalScroll(rememberScrollState())) {
                         matches.forEachIndexed { i, p ->
                             val stock = onHand[p.id]
+                            val on = i == litRow(lit, matches.size)
                             Row(
-                                Modifier.fillMaxWidth().press { ring(p) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                                Modifier.fillMaxWidth().background(if (on) Look.accentTint else androidx.compose.ui.graphics.Color.Transparent).press(selected = on) { ring(p) }.padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Column(Modifier.weight(1f)) {
@@ -457,7 +494,8 @@ fun CounterSalePane(
                                         color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                                     )
                                 }
-                                (if (draft.hasParty) p.creditPrice ?: p.salePrice else p.salePrice)?.let {
+                                // The price the ticket will charge, by its own rule (a credit price alone showed none to a walk-in).
+                                CounterDraft.priceOf(p, draft.hasParty)?.let {
                                     Text(Format.money(it), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                                 }
                             }
@@ -477,7 +515,7 @@ fun CounterSalePane(
                     }
                 } else {
                     LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
-                        itemsIndexed(draft.lines, key = { _, l -> System.identityHashCode(l) }) { i, line ->
+                        itemsIndexed(draft.lines, key = { _, l -> l.key }) { i, line ->
                             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Column(Modifier.weight(5f)) {
                                     if (line.productId == null) {
@@ -499,9 +537,13 @@ fun CounterSalePane(
                                         }
                                     }
                                 }
-                                FluentField(line.qty, { line.qty = it }, Modifier.weight(2f).then(if (i == draft.lines.lastIndex) Modifier.focusRequester(qtyFocus) else Modifier), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
-                                FluentField(line.rate, { line.rate = it }, Modifier.weight(2f), placeholder = "0", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
-                                FluentField(line.discount, { line.discount = it }, Modifier.weight(2f), placeholder = "0", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                                // Each box named by its column, in sight while it is empty and spoken always (RK-284). Enter goes back
+                                // to the item box: a scan after a typed quantity went into the quantity.
+                                FluentField(line.qty, { line.qty = it }, Modifier.weight(2f).then(if (i == draft.lines.lastIndex) Modifier.focusRequester(qtyFocus) else Modifier)
+                                    .onPreviewKeyEvent { e -> if (e.type == KeyEventType.KeyDown && (e.key == Key.Enter || e.key == Key.NumPadEnter)) { searchFocus.requestFocus(); true } else false },
+                                    placeholder = word(W.pos_col_qty), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
+                                FluentField(line.rate, { line.rate = it }, Modifier.weight(2f), placeholder = word(W.pos_col_rate), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                                FluentField(line.discount, { line.discount = it }, Modifier.weight(2f), placeholder = word(W.pos_discount), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                                 Text(Format.money(line.total), Modifier.weight(2f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                                     IconAction("ic_close", word(W.delete), { draft.remove(line) })
@@ -555,7 +597,11 @@ fun CounterSalePane(
                 }
                 draft.partyName?.let { name ->
                     parties.firstOrNull { it.id == draft.partyId }?.let { p ->
-                        Text(Format.customerBalance(p.balance), color = c.inkSoft, fontSize = 12.sp)
+                        // The figure with the side's words, never a bare minus (RK-009: "- Rs 5,000" read as the shop owing him).
+                        Text(
+                            Format.customerBalanceBare(p.balance) + " · " + word(com.innovation313.roshankhata.screens.balanceSideWord(p.balance)),
+                            color = com.innovation313.roshankhata.screens.balanceColour(p.balance), fontSize = 12.sp
+                        )
                     }
                     if (draft.remaining > com.innovation313.roshankhata.data.Money.halfCoin) {
                         Text(words.text(W.pos_customer_pays_later, Format.name(name)), color = c.inkSoft, fontSize = 12.sp)
@@ -588,7 +634,7 @@ fun CounterSalePane(
                 if (draft.totals.taxIncluded > 0.0) FigureRow(word(W.pos_tax_included), Format.money(draft.totals.taxIncluded))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(word(W.pos_round_off), Modifier.weight(1f), color = c.inkSoft, fontSize = 12.sp)
-                    FluentPill(if (draft.totals.roundOff != 0.0) Format.money(draft.totals.roundOff) else "0", draft.roundToWhole) { draft.roundToWhole = !draft.roundToWhole }
+                    FluentPill(if (draft.totals.roundOff != 0.0) Format.signedIfNegative(draft.totals.roundOff) else "0", draft.roundToWhole) { draft.roundToWhole = !draft.roundToWhole }
                 }
             } }
             FluentCard { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -601,7 +647,7 @@ fun CounterSalePane(
                             }
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            FluentField(p.amount, { p.amount = it }, Modifier.weight(1f), prefix = currency, placeholder = "0", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                            FluentField(p.amount, { p.amount = it }, Modifier.weight(1f), prefix = currency, placeholder = word(W.amount), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                             if (p.method != PaymentMethod.CASH) FluentField(p.reference, { p.reference = it }, Modifier.weight(1f), placeholder = word(W.pos_reference_hint))
                             IconAction("ic_close", word(W.delete), { draft.removePayment(p) })
                         }
@@ -630,7 +676,11 @@ fun CounterSalePane(
             }
             val problem = draft.problem
             SavedSaleNote(saved)
-            told?.let { Text(it, color = if (problem == null) c.inkSoft else c.owedToMe, fontSize = 13.sp) }
+            if (readFailed) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatusText(word(W.read_failed), bad = true, modifier = Modifier.weight(1f))
+                FluentButton(word(W.try_again), { tick++ }, kind = ButtonKind.SUBTLE)
+            }
+            told?.let { StatusText(it, bad = problem != null || it == toldBad) }
             if (problem != null && draft.lines.isNotEmpty()) Text(problemWords(problem), color = c.textMuted, fontSize = 12.sp)
             val ready = problem == null && !draft.posting
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -671,25 +721,25 @@ fun CounterSalePane(
                             Text(Format.dateTime(h.timestamp) + " · " + Format.money(h.grandTotal), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
                         }
                         FluentButton(word(W.pos_resume), {
-                            scope.launch {
-                                val full = withContext(Dispatchers.IO) { dao.saleWithLines(h.id) } ?: return@launch
+                            resuming.run(scope) {
+                                val full = withContext(Dispatchers.IO) { dao.saleWithLines(h.id) } ?: return@run
                                 // A ticket being rung up is parked first, never wiped (8 Nov review M65).
                                 if (draft.lines.isNotEmpty() && draft.heldId != h.id) {
-                                    if (draft.posting) return@launch
+                                    if (draft.posting) return@run
                                     val parked = Counter.holdTicket(draft)
                                     // Charge waits while the open ticket is parked, as it does for Hold (21 Dec 2026 review, L4, BC-1581).
                                     draft.posting = true
                                     val parkedOk = try {
                                         withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, parked) } }
                                     } finally { draft.posting = false }
-                                    parkedOk.exceptionOrNull()?.let { e -> told = counterFail(e); return@launch }
+                                    parkedOk.exceptionOrNull()?.let { e -> fail(counterFail(e)); return@run }
                                     draft.clearAfter(parked)
                                 }
                                 draft.load(full, onHandOf = { onHand[it] }, productOf = { id -> products.firstOrNull { it.id == id } })
                                 saved = null
                                 showHeld = false
                             }
-                        }, kind = ButtonKind.ACCENT)
+                        }, kind = ButtonKind.ACCENT, enabled = !resuming.busy)
                         // Asked first (25 Oct 2026, the audit: one click lost the ticket for good).
                         IconAction("ic_close", word(W.pos_drop_held), { dropping = h })
                     }
@@ -710,7 +760,7 @@ fun CounterSalePane(
                     FluentButton(word(W.pos_drop_held), {
                         dropping = null
                         scope.launch {
-                            withContext(Dispatchers.IO) { runCatching { dao.dropHeldSale(h.id) } }.onFailure { told = counterFail(it) }
+                            withContext(Dispatchers.IO) { runCatching { dao.dropHeldSale(h.id) } }.onFailure { fail(counterFail(it)) }
                             tick++
                         }
                     }, kind = ButtonKind.DANGER)
@@ -721,9 +771,12 @@ fun CounterSalePane(
     }
     returning?.let { draft ->
         var problem by remember { mutableStateOf<String?>(null) }
-        AppDialog(onCloseRequest = { returning = null }, onPreviewKeyEvent = escCloses { returning = null }, title = word(W.pos_return_title), state = rememberDialogState(width = fitW(620.dp), height = fitH(720.dp))) {
-            DialogFrame(word(W.pos_return_title), subtitle = draft.sale.sale.saleNumber, onClose = { returning = null }, scroll = false, footer = {}) {
-                com.innovation313.roshankhata.screens.ReturnForm(draft, onCancel = { returning = null }, message = problem, onPost = {
+        // What is typed on the return is asked about before Esc throws it away (RK-256), and nothing closes it while it posts.
+        val openedReturn = remember(draft) { draft.snapshot() }
+        val closeReturn = { if (!draft.posting) returning = null }
+        AppDialog(onCloseRequest = closeReturn, onPreviewKeyEvent = escCloses(closeReturn), dirty = { !draft.posting && draft.snapshot() != openedReturn }, title = word(W.pos_return_title), state = rememberDialogState(width = fitW(620.dp), height = fitH(720.dp))) {
+            DialogFrame(word(W.pos_return_title), subtitle = draft.sale.sale.saleNumber, onClose = closeReturn, scroll = false, footer = {}) {
+                com.innovation313.roshankhata.screens.ReturnForm(draft, onCancel = closeReturn, message = problem, onPost = {
                     // The form calls this only while nothing is being posted (ReturnDraft.posting).
                     draft.posting = true
                     scope.launch {
@@ -779,11 +832,12 @@ fun CounterSalePane(
     }
     voidingReturn?.let { r ->
         var reason by remember(r.id) { mutableStateOf("") }
-        AppDialog(onCloseRequest = { voidingReturn = null }, onPreviewKeyEvent = escCloses { voidingReturn = null }, title = word(W.pos_void_return), state = rememberDialogState(width = fitW(480.dp), height = fitH(300.dp))) {
-            DialogFrame(word(W.pos_void_return), subtitle = r.returnNumber, onClose = { voidingReturn = null }, footer = {
-                CancelButton({ voidingReturn = null }, kind = ButtonKind.STANDARD)
+        val closeVoid = { if (!voidWork.busy) voidingReturn = null }
+        AppDialog(onCloseRequest = closeVoid, onPreviewKeyEvent = escCloses(closeVoid), dirty = { !voidWork.busy && reason.isNotBlank() }, title = word(W.pos_void_return), state = rememberDialogState(width = fitW(480.dp), height = fitH(300.dp))) {
+            DialogFrame(word(W.pos_void_return), subtitle = r.returnNumber, onClose = closeVoid, footer = {
+                CancelButton(closeVoid, kind = ButtonKind.STANDARD, enabled = !voidWork.busy)
                 FluentButton(word(W.pos_void_return), {
-                    scope.launch {
+                    voidWork.run(scope) {
                         val refusal = withContext(Dispatchers.IO) { runCatching { dao.returnVoidRefusal(r.id) }.getOrNull() }
                         val ok = refusal == null && withContext(Dispatchers.IO) { runCatching { dao.voidReturn(r.id, reason, allowedBy = voidingReturnBy) }.getOrDefault(false) }
                         voidingReturn = null; tick++; onChanged()
@@ -793,10 +847,12 @@ fun CounterSalePane(
                             ok -> words.text(W.pos_voided) + " " + r.returnNumber
                             refusal == SaleMath.VoidRefusal.DAY_CLOSED -> words.text(W.pos_return_void_day_closed)
                             refusal == SaleMath.VoidRefusal.SHIFT_CLOSED -> words.text(W.pos_return_void_shift_closed)
-                            else -> words.text(W.pos_void_failed)
+                            // The return, not "the sale" (W2-40).
+                            else -> words.text(W.return_void_failed)
                         }
+                        if (!ok) toldBad = told
                     }
-                }, kind = ButtonKind.DANGER, enabled = reason.isNotBlank())
+                }, kind = ButtonKind.DANGER, enabled = reason.isNotBlank() && !voidWork.busy)
             }) {
                 FluentField(reason, { reason = it }, Modifier.fillMaxWidth(), label = word(W.pos_void_reason))
             }
@@ -810,7 +866,7 @@ fun CounterSalePane(
          * voided one stays in the book with its reason.
          */
         fun runVoid(correct: Boolean) {
-            scope.launch {
+            voidWork.run(scope) {
                 // A ticket with goods already back, or from a day that is closed, is not voided:
                 // a return is the way (21 Oct 2026), and the screen says which.
                 val refusal = withContext(Dispatchers.IO) { runCatching { dao.voidRefusal(s.id) }.getOrNull() }
@@ -825,19 +881,21 @@ fun CounterSalePane(
                         draft.reRing(full, onHandOf = { stock[it] }, productOf = { id -> products.firstOrNull { it.id == id } }, pointsSpent = spentPoints)
                         saved = null
                         told = words.text(W.pos_void_corrected, s.saleNumber)
-                        return@launch
+                        return@run
                     }
                 }
                 told = if (ok) words.text(W.pos_voided) + " " + s.saleNumber
                     else words.text(com.innovation313.roshankhata.screens.voidRefusalWord(refusal, W.pos_void_failed))
+                if (!ok) toldBad = told
             }
         }
-        AppDialog(onCloseRequest = { voiding = null }, onPreviewKeyEvent = escCloses { voiding = null }, title = word(W.pos_void), state = rememberDialogState(width = fitW(560.dp), height = fitH(300.dp))) {
-            DialogFrame(word(W.pos_void), subtitle = words.text(W.pos_void_confirm, s.saleNumber), onClose = { voiding = null }, footer = {
-                CancelButton({ voiding = null }, kind = ButtonKind.STANDARD)
+        val closeVoid = { if (!voidWork.busy) voiding = null }
+        AppDialog(onCloseRequest = closeVoid, onPreviewKeyEvent = escCloses(closeVoid), dirty = { !voidWork.busy && reason.isNotBlank() }, title = word(W.pos_void), state = rememberDialogState(width = fitW(560.dp), height = fitH(300.dp))) {
+            DialogFrame(word(W.pos_void), subtitle = words.text(W.pos_void_confirm, s.saleNumber), onClose = closeVoid, footer = {
+                CancelButton(closeVoid, kind = ButtonKind.STANDARD, enabled = !voidWork.busy)
                 // Onto an empty counter only: the ticket being rung up is never cleared to make room.
-                if (draft.isEmpty) FluentButton(word(W.pos_void_correct), { runVoid(correct = true) }, kind = ButtonKind.STANDARD, enabled = reason.isNotBlank())
-                FluentButton(word(W.pos_void), { runVoid(correct = false) }, kind = ButtonKind.DANGER, enabled = reason.isNotBlank())
+                if (draft.isEmpty) FluentButton(word(W.pos_void_correct), { runVoid(correct = true) }, kind = ButtonKind.STANDARD, enabled = reason.isNotBlank() && !voidWork.busy)
+                FluentButton(word(W.pos_void), { runVoid(correct = false) }, kind = ButtonKind.DANGER, enabled = reason.isNotBlank() && !voidWork.busy)
             }) {
                 FluentField(reason, { reason = it }, Modifier.fillMaxWidth(), label = word(W.pos_void_reason))
             }
@@ -845,7 +903,9 @@ fun CounterSalePane(
     }
 }
 
-/** A label on the start side, a figure on the end side. */
+/** The match Enter takes: [at] kept inside the list, round from its end to its start. */
+internal fun litRow(at: Int, size: Int): Int = if (size <= 0) 0 else ((at % size) + size) % size
+
 /** A sale just written: its number, the change to hand back, and which one it is (the tick draws again for each). */
 private class SavedSale(val number: String, val change: Double, val seq: Int)
 
@@ -861,13 +921,15 @@ private fun SavedSaleNote(saved: SavedSale?) {
     if (saved != null) last.value = saved
     androidx.compose.animation.AnimatedVisibility(
         visible = saved != null,
-        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180, easing = DeskMotion.Standard)) +
-            androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(240, easing = DeskMotion.EmphasizedDecelerate)) { it / 3 },
-        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))
+        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(DeskMotion.ms(180), easing = DeskMotion.Standard)) +
+            androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(DeskMotion.ms(240), easing = DeskMotion.EmphasizedDecelerate)) { it / 3 },
+        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(DeskMotion.ms(120)))
     ) {
         val s = last.value ?: return@AnimatedVisibility
         Row(
-            Modifier.fillMaxWidth().background(Look.accentTint, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+            // Said by a screen reader by itself, the sale and the change to hand back together (RK-285).
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+                .background(Look.accentTint, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -892,6 +954,7 @@ private fun SavedSaleNote(saved: SavedSale?) {
     }
 }
 
+/** A label on the start side, a figure on the end side. */
 @Composable
 private fun FigureRow(label: String, figure: String, color: androidx.compose.ui.graphics.Color? = null) {
     val c = LocalRoshanColors.current
@@ -937,21 +1000,27 @@ private fun AllTicketsDialog(
     onVoid: (SaleSummary) -> Unit, onReturn: (SaleSummary) -> Unit, onInvoice: (SaleSummary) -> Unit
 ) {
     val c = LocalRoshanColors.current
-    var all by remember { mutableStateOf<List<SaleSummary>?>(null) }
+    var state by remember { mutableStateOf<LoadState<List<SaleSummary>>>(LoadState.Reading) }
+    var again by remember { mutableStateOf(0) }
     var query by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) {
+    var most by remember(query) { mutableStateOf(SALE_ROWS) }
+    LaunchedEffect(again) {
         val now = System.currentTimeMillis()
-        all = withContext(Dispatchers.IO) { runCatching { dao.salesBetween(now - SALE_DAYS * 24L * 60 * 60 * 1000, now + 60_000) }.getOrDefault(emptyList()) }
+        state = LoadState.Reading
+        state = loadOrFail("Tickets") { withContext(Dispatchers.IO) { dao.salesBetween(now - SALE_DAYS * 24L * 60 * 60 * 1000, now + 60_000) } }
     }
-    val shown = remember(all, query) { all?.let { ticketsMatching(it, query).take(SALE_ROWS) } }
     val title = words.text(W.pos_all_tickets)
     AppDialog(onCloseRequest = onClose, onPreviewKeyEvent = escCloses(onClose), title = title, state = rememberDialogState(width = fitW(760.dp), height = fitH(620.dp))) {
         DialogFrame(title, onClose = onClose, footer = { FluentButton(word(W.close), onClose, kind = ButtonKind.STANDARD) }) {
             FluentField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = word(W.pos_ticket_search), leadingIcon = "ic_search")
-            when {
-                shown == null -> Text("…", color = c.textMuted)
-                shown.isEmpty() -> Text(word(W.pos_tickets_none), color = c.textMuted, fontSize = 13.sp)
-                else -> ListCard(Modifier.fillMaxWidth()) { SaleRows(shown, onVoid, onReturn, onInvoice) }
+            LoadBox(state, onRetry = { again++ }) { all ->
+                val found = remember(all, query) { ticketsMatching(all, query) }
+                if (found.isEmpty()) Text(word(W.pos_tickets_none), color = c.textMuted, fontSize = 13.sp)
+                else ListCard(Modifier.fillMaxWidth()) {
+                    SaleRows(found.take(most), onVoid, onReturn, onInvoice)
+                    // Cut short, it says so (W2-39).
+                    ShowMore(most, found.size) { most += SALE_ROWS }
+                }
             }
         }
     }
@@ -1026,10 +1095,11 @@ private fun RecentReturns(
 /** The thermal receipt for a ticket — the lines ThermalReceipt prints or saves as a picture. */
 object SaleReceipt {
     fun lines(words: Words, shop: String, s: SaleWithLines, currency: String, balance: Double?,
-              points: com.innovation313.roshankhata.data.Loyalty.OnReceipt? = null): List<ThermalReceipt.Line> {
+              points: com.innovation313.roshankhata.data.Loyalty.OnReceipt? = null, phone: String? = null): List<ThermalReceipt.Line> {
         val sale = s.sale
         val out = ArrayList<ThermalReceipt.Line>()
         out += ThermalReceipt.Line(shop, 26f, bold = true, centre = true)
+        phone?.takeIf { it.isNotBlank() }?.let { out += ThermalReceipt.Line(Format.ltr(it), 18f, centre = true) }
         out += ThermalReceipt.Line(Format.dateTime(sale.timestamp) + "  " + sale.saleNumber, 18f, centre = true)
         out += ThermalReceipt.Line("")
         out += ThermalReceipt.Line(sale.customerName?.let { Format.name(it) } ?: words.text(W.pos_walk_in), 22f, bold = true)
@@ -1037,26 +1107,27 @@ object SaleReceipt {
             out += ThermalReceipt.Line(i.itemName, 20f)
             out += ThermalReceipt.Line(
                 "  " + Calc.trim(i.quantity) + (com.innovation313.roshankhata.data.UnitWords.label(i.unit).let { u -> if (u.isEmpty()) "" else " $u" }) + " × " + Format.money(i.rate) +
-                    (if (i.discount > 0.0) "  −" + Format.money(i.discount) else "") + "  =  " + Format.money(i.lineTotal), 18f
+                    (if (i.discount > 0.0) "  −" + Format.money(i.discount) else ""), 18f, amount = Format.money(i.lineTotal)
             )
+        }
+        // The words at the reading side and the figure at the far side (W2-51: "label: value" ran on as a paragraph).
+        fun sum(label: String, figure: String, size: Float = 18f, bold: Boolean = false, rule: Boolean = false) {
+            out += ThermalReceipt.Line(label, size, bold = bold, amount = figure, doubleRule = rule)
         }
         out += ThermalReceipt.Line("")
         if (sale.discountAmount > 0.0 || sale.taxAmount > 0.0 || sale.roundOff != 0.0) {
-            out += ThermalReceipt.Line(words.text(W.pos_subtotal) + ": " + Format.money(sale.subtotal), 18f)
-            if (sale.discountAmount > 0.0) out += ThermalReceipt.Line(words.text(W.pos_discount) + ": −" + Format.money(sale.discountAmount), 18f)
-            if (sale.taxAmount > 0.0) out += ThermalReceipt.Line(words.text(W.pos_tax_total) + ": " + Format.money(sale.taxAmount), 18f)
+            sum(words.text(W.pos_subtotal), Format.money(sale.subtotal))
+            if (sale.discountAmount > 0.0) sum(words.text(W.pos_discount), "−" + Format.money(sale.discountAmount))
+            if (sale.taxAmount > 0.0) sum(words.text(W.pos_tax_total), Format.money(sale.taxAmount))
             // A round-off down keeps its minus, as the phone's receipt does (3 Nov 2026: "Rs 0.40" read as forty paisa added).
-            if (sale.roundOff != 0.0) out += ThermalReceipt.Line(words.text(W.pos_round_off) + ": " + Format.signedIfNegative(sale.roundOff), 18f)
+            if (sale.roundOff != 0.0) sum(words.text(W.pos_round_off), Format.signedIfNegative(sale.roundOff))
         }
-        out += ThermalReceipt.Line(words.text(W.pos_grand_total) + "  " + Format.money(sale.grandTotal), 30f, bold = true, centre = true)
+        sum(words.text(W.pos_grand_total), Format.money(sale.grandTotal), 30f, bold = true, rule = true)
         // Tax that was inside the prices (schema 36): said, not added.
         val inside = s.items.filter { it.taxIncluded == true }.sumOf { it.taxAmount ?: 0.0 }
-        if (inside > com.innovation313.roshankhata.data.Money.halfCoin) out += ThermalReceipt.Line(words.text(W.pos_tax_included) + ": " + Format.money(inside), 18f, centre = true)
-        for (p in s.payments) {
-            val m = PaymentMethod.label(words, p.method)
-            out += ThermalReceipt.Line(m + ": " + Format.money(p.amount) + (p.reference?.let { "  $it" } ?: ""), 18f)
-        }
-        if (sale.creditAmount > com.innovation313.roshankhata.data.Money.halfCoin) out += ThermalReceipt.Line(words.text(W.pos_to_account) + ": " + Format.money(sale.creditAmount), 20f, bold = true)
+        if (inside > com.innovation313.roshankhata.data.Money.halfCoin) sum(words.text(W.pos_tax_included), Format.money(inside))
+        for (p in s.payments) sum(PaymentMethod.label(words, p.method) + (p.reference?.let { "  $it" } ?: ""), Format.money(p.amount))
+        if (sale.creditAmount > com.innovation313.roshankhata.data.Money.halfCoin) sum(words.text(W.pos_to_account), Format.money(sale.creditAmount), 20f, bold = true)
         // The balance in the customer's words, its side said, as the phone's receipt says it (3 Nov 2026).
         balance?.let { out += ThermalReceipt.Line(words.text(W.net_balance) + ": " + (sale.customerName?.let { n -> com.innovation313.roshankhata.data.ReceiptBalance.named(words, it, shop, n) } ?: com.innovation313.roshankhata.data.ReceiptBalance.text(words, it)), 18f) } // L85: named, as the phone's slip
         // Loyalty (21 Oct 2026): spent, earned, held now.
@@ -1103,7 +1174,7 @@ private fun PrintAndComplete(enabled: Boolean, onClick: () -> Unit) {
     HoverTip(word(W.pos_post_and_print)) {
         Box(
             Modifier.width(52.dp).height(40.dp).clip(Look.ctl).background(if (enabled) Look.control else Look.subtle)
-                .border(1.dp, Look.edge, Look.ctl).press(Look.ctl, enabled = enabled, onClick = onClick),
+                .border(1.dp, Look.edge, Look.ctl).press(Look.ctl, enabled = enabled, name = word(W.pos_post_and_print), onClick = onClick),
             contentAlignment = Alignment.Center
         ) { Glyph("ic_print", if (enabled) c.ink else c.textMuted, 18) }
     }

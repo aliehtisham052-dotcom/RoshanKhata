@@ -42,4 +42,17 @@ class InvoiceDiscountTest {
         assertEquals(null to null, invoiceDiscount("", inMoney = true, subtotal = 10_000.0))
         assertEquals(null to null, invoiceDiscount("0", inMoney = false, subtotal = 10_000.0))
     }
+
+    /** RK-257: "5o" typed as the discount went out as none, at full price. */
+    @Test
+    fun `a figure typed and not readable is named, an empty box is not`() {
+        fun bad(d: String = "", money: Boolean = false, tax: String = "", charge: String = "", got: String = "") = unreadableInvoiceBox(d, money, tax, charge, got, 10_000.0)
+        assertNull(bad())
+        assertNull(bad("10", tax = "5", charge = "-200", got = "1,000"))
+        assertEquals(com.innovation313.roshankhata.words.W.invoice_discount_label, bad("5o"))
+        assertEquals(com.innovation313.roshankhata.words.W.invoice_discount_label, bad("5o", money = true))
+        assertNull(bad("10%", money = true))
+        assertEquals(com.innovation313.roshankhata.words.W.invoice_tax_label, bad(tax = "x"))
+        assertEquals(com.innovation313.roshankhata.words.W.invoice_received_label, bad(got = "1o00"))
+    }
 }

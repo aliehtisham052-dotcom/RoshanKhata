@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +22,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.CashFlow
-import com.innovation313.roshankhata.data.ChequeStatus
 import com.innovation313.roshankhata.data.DateWords
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.Payroll
@@ -44,15 +42,19 @@ import kotlinx.coroutines.withContext
 fun CashFlowPane(dao: KhataDao, reload: Int) {
     val c = LocalRoshanColors.current
     var days by remember { mutableStateOf(30) }
-    var data by remember { mutableStateOf<Pair<List<CashFlow.Item>, Int>?>(null) }
-    LaunchedEffect(reload) {
-        data = withContext(Dispatchers.IO) {
+    var state by remember { mutableStateOf<LoadState<Pair<List<CashFlow.Item>, Int>>>(LoadState.Reading) }
+    var again by remember { mutableStateOf(0) }
+    LaunchedEffect(reload, again) {
+        val read = loadOrFail("Cash flow") {
             // One loader with the bell and the assistant (CashFlow.load, BC-285).
-            CashFlow.load(dao, dao.partiesWithBalanceOnce())
+            withContext(Dispatchers.IO) { CashFlow.load(dao, dao.partiesWithBalanceOnce()) }
         }
+        if (read is LoadState.Ready || state !is LoadState.Ready) state = read
     }
     FluentPage(word(W.cf_title), word(W.cf_subtitle)) {
-        val (all, undated) = data ?: return@FluentPage
+        val read = state
+        if (read !is LoadState.Ready) { LoadBox(read, onRetry = { state = LoadState.Reading; again++ }) { }; return@FluentPage }
+        val (all, undated) = read.value
         val o = CashFlow.outlook(all, undated, Payroll.dayOf(System.currentTimeMillis()), days)
         PillRow {
             listOf(30, 60, 90).forEach { d -> FluentPill(word(W.cf_days, d.toString()), d == days) { days = d } }
@@ -110,7 +112,7 @@ fun CashFlowPane(dao: KhataDao, reload: Int) {
 /**
  * One week as the phone draws it (8 Nov 2026, the owner's test: "Coming in" small grey beside a bold black "Going
  * out"): coming in green and going out red at the same weight, then the week's net; a week with nothing in it
- * fades back, and the week the shop runs short is red.
+ * is in soft ink, never faded under what can be read (RK-136), and the week the shop runs short is red.
  */
 @Composable
 private fun WeekRow(title: String, partial: String?, coming: Double, going: Double, short: Boolean) {
@@ -118,15 +120,15 @@ private fun WeekRow(title: String, partial: String?, coming: Double, going: Doub
     val net = coming - going
     val empty = coming <= com.innovation313.roshankhata.data.Money.halfCoin && going <= com.innovation313.roshankhata.data.Money.halfCoin
     Row(
-        Modifier.fillMaxWidth().alpha(if (empty) 0.45f else 1f).padding(horizontal = 16.dp, vertical = 9.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = if (short) c.owedToMe else c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, color = if (short) c.owedToMe else if (empty) c.inkSoft else c.ink, fontSize = 14.sp, fontWeight = if (empty) FontWeight.Normal else FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             partial?.let { Text(it, color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
-        WeekFigure(word(W.cf_in), (if (coming > com.innovation313.roshankhata.data.Money.halfCoin) "+" else "") + Format.money(coming), Look.accent)
-        WeekFigure(word(W.cf_out), (if (going > com.innovation313.roshankhata.data.Money.halfCoin) "\u2212" else "") + Format.money(going), c.owedToMe)
+        WeekFigure(word(W.cf_in), (if (coming > com.innovation313.roshankhata.data.Money.halfCoin) "+" else "") + Format.money(coming), if (empty) c.inkSoft else Look.accent)
+        WeekFigure(word(W.cf_out), (if (going > com.innovation313.roshankhata.data.Money.halfCoin) "\u2212" else "") + Format.money(going), if (empty) c.inkSoft else c.owedToMe)
         WeekFigure(
             word(W.cf_net), (if (net > com.innovation313.roshankhata.data.Money.halfCoin) "+" else if (net < -com.innovation313.roshankhata.data.Money.halfCoin) "\u2212" else "") + Format.money(kotlin.math.abs(net)),
             if (net > com.innovation313.roshankhata.data.Money.halfCoin) Look.accent else if (net < -com.innovation313.roshankhata.data.Money.halfCoin) c.owedToMe else c.inkSoft
@@ -139,7 +141,7 @@ private fun WeekRow(title: String, partial: String?, coming: Double, going: Doub
 private fun WeekFigure(label: String, value: String, colour: Color) {
     Column(Modifier.width(120.dp), horizontalAlignment = Alignment.End) {
         Text(label, color = LocalRoshanColors.current.textMuted, fontSize = 11.sp, maxLines = 1)
-        Text(value, color = colour, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        MoneyText(value, colour, sizes = listOf(14, 12, 11, 10), weight = FontWeight.Bold)
     }
 }
 

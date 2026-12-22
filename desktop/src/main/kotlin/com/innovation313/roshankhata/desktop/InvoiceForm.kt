@@ -18,11 +18,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,7 +92,9 @@ fun InvoiceForm(
      */
     kind: String = existing?.kind ?: start?.kind ?: com.innovation313.roshankhata.data.DocKind.INVOICE,
     /** The number the save will give (KhataDao.nextDocNumber), shown as a hint and on the picture; null shows the series alone. */
-    nextNumber: (suspend () -> String)? = null
+    nextNumber: (suspend () -> String)? = null,
+    /** The document is being written: Save and Cancel wait (RK-004). */
+    busy: Boolean = false
 ) {
     val c = LocalRoshanColors.current
     fun pad(v: Double?) = v?.takeIf { it != 0.0 }?.let { Calc.trim(it) }.orEmpty()
@@ -135,6 +136,9 @@ fun InvoiceForm(
     val noMinus = word(W.amount_no_minus)
     val needLine = word(W.line_editor_busy)
     var lineBusy by remember { mutableStateOf(false) }
+    // A written line brought back into the boxes to correct (W2-44): its place in the list.
+    var correcting by remember { mutableStateOf<Int?>(null) }
+    val words = com.innovation313.roshankhata.words.LocalWords.current
     val (discPercent, discMoney) = invoiceDiscount(discount, discountInMoney, lines.sumOf { it.lineTotal })
     val t = InvoiceMath.totals(lines, discPercent, Calc.evalPercent(tax), Calc.evalPad(charge), Calc.evalPad(received), discMoney)
 
@@ -158,13 +162,20 @@ fun InvoiceForm(
         )
         return if (forPicture) inv.copy(invoiceNumber = existing?.invoiceNumber ?: comingNumber ?: (com.innovation313.roshankhata.data.DocKind.prefix(docKind) + "\u2026")) else inv
     }
+    /** The first box holding something that is no figure, by its word's key; null when all can be read. Boxes not shown are not asked. */
+    fun unreadable(): String? = unreadableInvoiceBox(
+        discount.takeIf { showDiscount }.orEmpty(), discountInMoney, tax.takeIf { showTax }.orEmpty(),
+        charge.takeIf { showCharge }.orEmpty(), received.takeIf { showReceived }.orEmpty(), lines.sumOf { it.lineTotal }
+    )
     fun save() {
         when {
             customer.isBlank() -> problem = needCustomer
-            lineBusy -> problem = needLine
+            lineBusy || correcting != null -> problem = needLine
             lines.isEmpty() -> problem = needItem
             // A money discount or a received amount typed below nought is refused and said, never made positive (BC-1411).
             (discountInMoney && Calc.typedBelowZero(discount)) || Calc.typedBelowZero(received) -> problem = noMinus
+            // A figure typed and not readable ("5o") went out as no discount at all (RK-257): named, and not saved.
+            unreadable() != null -> problem = words.text(W.enter_valid_amount) + " — " + words.text(unreadable()!!)
             else -> onSave(built(forPicture = false), lines)
         }
     }
@@ -218,10 +229,22 @@ fun InvoiceForm(
                     Text(l.itemName, color = c.ink, fontWeight = FontWeight.Bold)
                     Text(if (prices) word(W.bill_item_figures, Format.qty(l.quantity, l.unit), Format.money(l.rate), Format.money(l.lineTotal)) else Format.qty(l.quantity, l.unit), color = c.inkSoft, fontSize = 12.sp)
                 }
-                FluentButton(word(W.delete), { lines = lines.filterIndexed { j, _ -> j != i } }, kind = ButtonKind.DANGER)
+                FluentButton(word(W.edit), { if (lineBusy) problem = needLine else correcting = i }, kind = ButtonKind.SUBTLE, enabled = correcting == null)
+                FluentButton(word(W.delete), { lines = lines.filterIndexed { j, _ -> j != i } }, kind = ButtonKind.DANGER, enabled = correcting == null)
             }
         }
-        InvoiceLineForm(products, prices = prices, onBusy = { lineBusy = it; if (!it && problem == needLine) problem = null }) { lines = lines + it; problem = null }
+        androidx.compose.runtime.key(correcting) {
+            val at = correcting
+            InvoiceLineForm(
+                products, prices = prices, existing = at?.let { lines.getOrNull(it) },
+                onBusy = { lineBusy = it; if (!it && problem == needLine) problem = null },
+                onCancel = if (at == null) null else ({ correcting = null; if (problem == needLine) problem = null })
+            ) { line ->
+                lines = if (at == null) lines + line else lines.mapIndexed { j, old -> if (j == at) line else old }
+                correcting = null
+                problem = null
+            }
+        }
 
         if (showDiscount) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(word(W.invoice_discount_label), color = c.inkSoft, fontSize = 13.sp)
@@ -286,7 +309,7 @@ fun InvoiceForm(
         customer, phone, date, lines, discountInMoney, discount, tax, chargeLabel, charge, received, note, due, templateId
     )
     val opened = rememberOpened(formNow())
-    FormTyped { typedSince(opened, formNow()) || lineBusy }
+    FormTyped { !busy && (typedSince(opened, formNow()) || lineBusy || correcting != null) }
     DialogFrame(
         title = existing?.let { word(W.edit) + "  ·  " + it.invoiceNumber }
             ?: if (docKind == com.innovation313.roshankhata.data.DocKind.INVOICE) word(W.add_invoice) else docKindWord(docKind),
@@ -294,13 +317,13 @@ fun InvoiceForm(
         scroll = false,
         footerStart = {
             val said = problem
-            if (said != null) Text(said, color = c.owedToMe, fontSize = 13.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            if (said != null) StatusText(said, bad = true)
             else if (prices) Text(word(W.invoice_sum_total) + "  " + Format.money(t.grandTotal), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             else Text(word(W.invoice_items_label) + "  " + lines.size, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
         },
         footer = {
-            CancelButton(onCancel)
-            FluentButton(word(W.save), { save() }, kind = ButtonKind.ACCENT, icon = "ic_check_plain")
+            CancelButton(onCancel, enabled = !busy)
+            FluentButton(word(W.save), { save() }, kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = !busy)
         }
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -334,6 +357,15 @@ fun invoiceDiscount(typed: String, inMoney: Boolean, subtotal: Double): Pair<Dou
     if (inMoney) null to Calc.evalDiscount(typed, subtotal)?.takeIf { it != 0.0 }
     else Calc.evalPercent(typed)?.takeIf { it != 0.0 } to null
 
+/** The first of the form's figures that is typed and cannot be read, as its word's key; null when every one can (RK-257). */
+internal fun unreadableInvoiceBox(discount: String, inMoney: Boolean, tax: String, charge: String, received: String, subtotal: Double): String? = when {
+    discount.isNotBlank() && (if (inMoney) Calc.evalDiscount(discount, subtotal) else Calc.evalPercent(discount)) == null -> W.invoice_discount_label
+    tax.isNotBlank() && Calc.evalPercent(tax) == null -> W.invoice_tax_label
+    charge.isNotBlank() && Calc.evalPad(charge) == null -> W.invoice_charge_amount_hint
+    received.isNotBlank() && Calc.evalPad(received) == null -> W.invoice_received_label
+    else -> null
+}
+
 /** The phone's Invoice settings: which optional fields the invoice form shows. Applies at once, no Save. */
 @Composable
 fun InvoiceFieldsSettings(fields: InvoiceFields, onChange: (InvoiceFields) -> Unit) {
@@ -349,12 +381,16 @@ fun InvoiceFieldsSettings(fields: InvoiceFields, onChange: (InvoiceFields) -> Un
             Triple(W.invoice_feature_due_date, W.invoice_feature_due_date_desc, fields.dueDate) to { on: Boolean -> fields.copy(dueDate = on) }
         ).forEach { (row, change) ->
             val (title, desc, on) = row
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // The whole row is the switch, its words and its state one thing (RK-287).
+            Row(
+                Modifier.fillMaxWidth().clip(Look.ctl).toggleable(on, role = Role.Switch, onValueChange = { onChange(change(it)) }).padding(horizontal = 6.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Column(Modifier.weight(1f)) {
                     Text(word(title), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Text(word(desc), color = c.textMuted, fontSize = 13.sp)
                 }
-                androidx.compose.material3.Switch(checked = on, onCheckedChange = { onChange(change(it)) })
+                androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
             }
         }
     }
@@ -370,32 +406,56 @@ private fun SumLine(label: String, value: String, bold: Boolean = false) {
 }
 
 @Composable
-private fun InvoiceLineForm(products: ProductShelf?, prices: Boolean = true, onBusy: (Boolean) -> Unit = {}, onAdd: (InvoiceItem) -> Unit) {
+private fun InvoiceLineForm(
+    products: ProductShelf?, prices: Boolean = true,
+    /** A written line brought back to correct; its place, spray advice and identity stay. */
+    existing: InvoiceItem? = null, onBusy: (Boolean) -> Unit = {}, onCancel: (() -> Unit)? = null, onAdd: (InvoiceItem) -> Unit
+) {
     val c = LocalRoshanColors.current
-    var name by remember { mutableStateOf("") }
-    var qty by remember { mutableStateOf("1") }
-    var unit by remember { mutableStateOf("") }
-    var rate by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf(existing?.itemName.orEmpty()) }
+    var qty by remember { mutableStateOf(existing?.quantity?.let { Calc.trim(it) } ?: "1") }
+    var unit by remember { mutableStateOf(com.innovation313.roshankhata.data.UnitWords.label(existing?.unit)) }
+    var rate by remember { mutableStateOf(existing?.rate?.let { Calc.trim(it) }.orEmpty()) }
+    // Why a line is not added (W2-21: the button was grey with no reason).
+    var problem by remember { mutableStateOf<String?>(null) }
     // A line typed but not added yet: the invoice's Save waits for it (25 Oct 2026, the audit).
-    val busy = name.isNotBlank() || rate.isNotBlank()
+    val busy = existing == null && (name.isNotBlank() || rate.isNotBlank())
     androidx.compose.runtime.LaunchedEffect(busy) { onBusy(busy) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         // The shop's products as the name is typed (the phone's SmartSuggest). A pick fills the name, and the
         // product's own unit when none is typed; its two prices (cash, udhaar) stay the owner's to choose.
-        SuggestBox(name, { name = it }, products, word(W.invoice_item_name_hint), Modifier.weight(2f), onPick = { item ->
+        SuggestBox(name, { name = it; problem = null }, products, word(W.invoice_item_name_hint), Modifier.weight(2f), onPick = { item ->
             name = item.value
             if (unit.isBlank()) products?.product(item.value)?.defaultUnit?.takeIf { it.isNotBlank() }?.let { unit = com.innovation313.roshankhata.data.UnitWords.label(it) }
         })
-        Outlined(qty, { qty = it }, label = { Text(word(W.qty_hint)) }, singleLine = true, modifier = Modifier.weight(1f), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
+        Outlined(qty, { qty = it; problem = null }, label = { Text(word(W.qty_hint)) }, singleLine = true, modifier = Modifier.weight(1f), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
         Outlined(unit, { unit = it }, label = { Text(LocalTrade.current.unitHint()) }, singleLine = true, modifier = Modifier.weight(1f))
         // A challan's line has no rate box (prices are not printed); its rate is kept as 0.
-        if (prices) Outlined(rate, { rate = it }, label = { Text(word(W.invoice_item_rate_hint)) }, singleLine = true, modifier = Modifier.weight(1f), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+        if (prices) Outlined(rate, { rate = it; problem = null }, label = { Text(word(W.invoice_item_rate_hint)) }, singleLine = true, modifier = Modifier.weight(1f), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
     }
     val q = Calc.evalAmount(qty)
     val r = if (prices) Calc.evalPad(rate) else 0.0
-    FillButton(word(W.add_item), c.brandGreen, enabled = name.isNotBlank() && q != null && r != null && r >= 0) {
-        onAdd(InvoiceItem(invoiceId = 0, itemName = name.trim(), quantity = q!!, unit = com.innovation313.roshankhata.data.UnitWords.canonical(unit), rate = r!!))
-        name = ""; qty = "1"; unit = ""; rate = ""
+    val needName = word(W.enter_product)
+    val badQty = word(W.enter_valid_amount) + " — " + word(W.qty_hint)
+    val badRate = word(W.enter_valid_amount) + " — " + word(W.invoice_item_rate_hint)
+    problem?.let { StatusText(it, bad = true) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Puts the line back as it was; it closes no form, so nothing is asked.
+        if (onCancel != null) IconAction("ic_close", word(W.cancel), onCancel)
+        FillButton(word(if (existing == null) W.add_item else W.save), Look.accent) {
+            when {
+                name.isBlank() -> problem = needName
+                q == null -> problem = badQty
+                r == null || r < 0 -> problem = badRate
+                else -> {
+                    val itsUnit = com.innovation313.roshankhata.data.UnitWords.canonical(unit)
+                    // A challan's line keeps the rate it was saved with: the form has no box for it.
+                    onAdd(existing?.copy(itemName = name.trim(), quantity = q, unit = itsUnit, rate = if (prices) r else existing.rate)
+                        ?: InvoiceItem(invoiceId = 0, itemName = name.trim(), quantity = q, unit = itsUnit, rate = r))
+                    name = ""; qty = "1"; unit = ""; rate = ""
+                }
+            }
+        }
     }
 }
 
@@ -428,68 +488,102 @@ class InvoicePrint(
         PrintFonts.draw(this, s, left.toFloat(), y.toFloat())
     }
 
+    /** A delivery challan says what went out, never what it costs (RK-261: this sheet printed its rates and totals). */
+    private val prices = com.innovation313.roshankhata.data.DocKind.showsPrices(invoice.kind)
+
+    /** 28 lines to a page, the totals on the last one (8 Nov 2026 review L38: the rest used to be left off). */
+    private val chunks = items.chunked(28).ifEmpty { listOf(emptyList()) }
+
+    /** What the sheet is: a quotation is not read as an invoice. */
+    internal fun heading(): String = words.text(com.innovation313.roshankhata.data.DocKind.wordKey(invoice.kind))
+
+    /** Every figure or word this sheet may print of its lines and sums, by page: what a test reads without a printer. */
+    internal fun showsMoney(): Boolean = prices
+
     override fun print(graphics: Graphics, format: PageFormat, pageIndex: Int): Int {
-        // 28 lines to a page, the totals on the last one (8 Nov 2026 review L38: the rest used to be left off).
-        val chunks = items.chunked(28).ifEmpty { listOf(emptyList()) }
         if (pageIndex >= chunks.size) return Printable.NO_SUCH_PAGE
-        if (pageIndex > 0) return printLater(graphics, format, chunks, pageIndex)
         val g = graphics as Graphics2D
         g.translate(format.imageableX, format.imageableY)
         g.scale(format.imageableWidth / pageW, format.imageableWidth / pageW)
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+        var y = if (pageIndex == 0) drawHead(g) else {
+            g.color = Color.BLACK
+            g.font = Font(PrintFonts.family, Font.PLAIN, 9)
+            g.text(heading() + "  \u00b7  " + Format.ltr(invoice.invoiceNumber), margin, 30.0)
+            56.0
+        }
+        y = drawColumns(g, y)
+        for (it in chunks[pageIndex]) y = drawLine(g, it, y)
+        if (pageIndex == chunks.lastIndex) drawFoot(g, y)
+        if (chunks.size > 1) {
+            g.color = Color.DARK_GRAY
+            g.font = Font(PrintFonts.family, Font.PLAIN, 9)
+            g.text(words.text(W.pdf_stmt_page, pageIndex + 1, chunks.size), pageW - margin, 822.0, end = true)
+        }
+        return Printable.PAGE_EXISTS
+    }
+
+    /** The band and who it is for; returns where the lines begin. */
+    private fun drawHead(g: Graphics2D): Double {
         // The phone's documents' green (Marhala 4, part 7: it was navy here).
         g.color = PhoneSheet.BAND
         g.fillRect(0, 0, pageW.toInt(), 84)
         g.color = Color.WHITE
         g.font = Font(PrintFonts.family, Font.BOLD, 18)
-        g.text(shopName, margin, 32.0)
+        g.text(fitted(g, shopName, 320.0), margin, 32.0)
         g.font = Font(PrintFonts.family, Font.PLAIN, 10)
-        shopLine?.let { g.text(it, margin, 50.0) }
-        g.font = Font(PrintFonts.family, Font.BOLD, 12)
-        g.text(invoice.invoiceNumber, pageW - margin, 32.0, end = true)
+        shopLine?.let { g.text(fitted(g, it, 320.0), margin, 50.0) }
+        g.font = Font(PrintFonts.family, Font.BOLD, 14)
+        g.text(heading(), pageW - margin, 28.0, end = true)
+        g.font = Font(PrintFonts.family, Font.BOLD, 11)
+        g.text(Format.ltr(invoice.invoiceNumber), pageW - margin, 46.0, end = true)
         g.font = Font(PrintFonts.family, Font.PLAIN, 10)
-        g.text(Format.dateOnly(invoice.invoiceDate), pageW - margin, 50.0, end = true)
-
-        var y = 110.0
+        g.text(Format.dateOnly(invoice.invoiceDate), pageW - margin, 62.0, end = true)
         g.color = Color.BLACK
         g.font = Font(PrintFonts.family, Font.BOLD, 13)
-        g.text(invoice.customerName, margin, y)
-        invoice.customerPhone?.let { g.font = Font(PrintFonts.family, Font.PLAIN, 10); g.text(Format.ltr(it), margin, y + 15) }
-        y += 40
-        val xQty = pageW - margin - 190
-        val xRate = pageW - margin - 95
-        val xAmt = pageW - margin
+        g.text(fitted(g, invoice.customerName, pageW - 2 * margin), margin, 110.0)
+        invoice.customerPhone?.let { g.font = Font(PrintFonts.family, Font.PLAIN, 10); g.text(Format.ltr(it), margin, 125.0) }
+        return 150.0
+    }
+
+    private val xQty get() = if (prices) pageW - margin - 190 else pageW - margin
+    private val xRate = pageW - margin - 95
+    private val xAmt = pageW - margin
+
+    /** The columns' names, on every page. */
+    private fun drawColumns(g: Graphics2D, top: Double): Double {
+        g.color = Color.BLACK
         g.font = Font(PrintFonts.family, Font.BOLD, 10)
-        g.text(words.text(W.invoice_item_name_hint), margin, y)
-        g.text(words.text(W.qty_hint), xQty, y, end = true)
-        g.text(words.text(W.invoice_item_rate_hint), xRate, y, end = true)
-        g.text(words.text(W.amount), xAmt, y, end = true)
-        y += 6
+        g.text(words.text(W.invoice_item_name_hint), margin, top)
+        g.text(words.text(W.qty_hint), xQty, top, end = true)
+        if (prices) {
+            g.text(words.text(W.invoice_item_rate_hint), xRate, top, end = true)
+            g.text(words.text(W.amount), xAmt, top, end = true)
+        }
         g.color = Color(0xE4, 0xE2, 0xDC)
-        g.drawLine(margin.toInt(), y.toInt(), (pageW - margin).toInt(), y.toInt())
-        y += 16
-        for (it in chunks[0]) {
-            g.color = Color.BLACK
-            g.font = Font(PrintFonts.family, Font.PLAIN, 10)
-            g.text(it.itemName, margin, y)
-            g.text(Format.qty(it.quantity, it.unit), xQty, y, end = true)
+        g.drawLine(margin.toInt(), (top + 6).toInt(), (pageW - margin).toInt(), (top + 6).toInt())
+        return top + 22
+    }
+
+    private fun drawLine(g: Graphics2D, it: InvoiceItem, y: Double): Double {
+        g.color = Color.BLACK
+        g.font = Font(PrintFonts.family, Font.PLAIN, 10)
+        val qty = Format.qty(it.quantity, it.unit)
+        // The name in the room its quantity leaves: a long one ran into the figures.
+        g.text(fitted(g, it.itemName, xQty - PrintFonts.width(g, com.innovation313.roshankhata.data.Digits.forPrint(qty)) - 12 - margin), margin, y)
+        g.text(qty, xQty, y, end = true)
+        if (prices) {
             g.text(Format.money(it.rate), xRate, y, end = true)
             g.font = Font(PrintFonts.family, Font.BOLD, 10)
             g.text(Format.money(it.lineTotal), xAmt, y, end = true)
-            y += 18
         }
-        if (chunks.size > 1) return Printable.PAGE_EXISTS
-        drawTotals(g, y)
-        return Printable.PAGE_EXISTS
+        return y + 18
     }
 
-    private fun drawTotals(g: Graphics2D, yStart: Double) {
-        var y = yStart
-        val xRate = pageW - margin - 95
-        val xAmt = pageW - margin
-        val t = invoice.totals(items)
-        y += 10
+    /** The sums (never on a challan) and the note, wrapped to the page. */
+    private fun drawFoot(g: Graphics2D, yStart: Double) {
+        var y = yStart + 10
         fun sum(label: String, value: String, bold: Boolean = false) {
             g.color = Color.BLACK
             g.font = Font(PrintFonts.family, if (bold) Font.BOLD else Font.PLAIN, if (bold) 12 else 10)
@@ -497,42 +591,40 @@ class InvoicePrint(
             g.text(value, xAmt, y, end = true)
             y += if (bold) 20 else 16
         }
-        sum(words.text(W.invoice_sum_items), Format.money(t.subtotal))
-        if (t.discountAmount > 0) sum(words.text(W.invoice_discount_label), "− " + Format.money(t.discountAmount))
-        if (t.taxAmount > 0) sum(words.text(W.invoice_tax_label), Format.money(t.taxAmount))
-        if (t.additionalCharge != 0.0) sum(invoice.additionalChargeLabel ?: words.text(W.invoice_feature_extra_charge), Format.money(t.additionalCharge))
-        sum(words.text(W.invoice_sum_total), Format.money(t.grandTotal), bold = true)
-        if (t.received > 0) {
-            sum(words.text(W.invoice_sum_received), Format.money(t.received))
-            sum(words.text(W.invoice_sum_balance), Format.signedIfNegative(t.balanceDue), bold = true)
+        if (prices) {
+            val t = invoice.totals(items)
+            sum(words.text(W.invoice_sum_items), Format.money(t.subtotal))
+            if (t.discountAmount > 0) sum(words.text(W.invoice_discount_label), "− " + Format.money(t.discountAmount))
+            if (t.taxAmount > 0) sum(words.text(W.invoice_tax_label), Format.money(t.taxAmount))
+            if (t.additionalCharge != 0.0) sum(invoice.additionalChargeLabel ?: words.text(W.invoice_feature_extra_charge), Format.money(t.additionalCharge))
+            sum(words.text(W.invoice_sum_total), Format.money(t.grandTotal), bold = true)
+            if (t.received > 0) {
+                sum(words.text(W.invoice_sum_received), Format.money(t.received))
+                sum(words.text(W.invoice_sum_balance), Format.signedIfNegative(t.balanceDue), bold = true)
+            }
         }
-        invoice.note?.let { g.color = Color.DARK_GRAY; g.font = Font(PrintFonts.family, Font.PLAIN, 10); g.text(it, margin, y + 20) }
+        val note = invoice.note?.trim()?.takeIf { it.isNotEmpty() } ?: return
+        g.color = Color.DARK_GRAY
+        g.font = Font(PrintFonts.family, Font.PLAIN, 10)
+        y += 12
+        for (row in wrapped(g, note, pageW - 2 * margin)) {
+            // Down to the paper's edge and no further: the foot holds the page's number.
+            if (y > 806) break
+            g.text(row, margin, y)
+            y += 14
+        }
     }
 
-    private fun printLater(graphics: Graphics, format: PageFormat, chunks: List<List<InvoiceItem>>, pageIndex: Int): Int {
-        val g = graphics as Graphics2D
-        g.translate(format.imageableX, format.imageableY)
-        g.scale(format.imageableWidth / pageW, format.imageableWidth / pageW)
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
-        val xQty = pageW - margin - 190
-        val xRate = pageW - margin - 95
-        val xAmt = pageW - margin
-        var y = 50.0
-        g.color = Color.BLACK
-        g.font = Font(PrintFonts.family, Font.PLAIN, 9)
-        g.text(invoice.invoiceNumber, margin, 30.0)
-        for (it in chunks[pageIndex]) {
-            g.color = Color.BLACK
-            g.font = Font(PrintFonts.family, Font.PLAIN, 10)
-            g.text(it.itemName, margin, y)
-            g.text(Format.qty(it.quantity, it.unit), xQty, y, end = true)
-            g.text(Format.money(it.rate), xRate, y, end = true)
-            g.font = Font(PrintFonts.family, Font.BOLD, 10)
-            g.text(Format.money(it.lineTotal), xAmt, y, end = true)
-            y += 18
+    /** [s] cut to [room] points with "…", whole characters at a time (the labels' own rule). */
+    private fun fitted(g: Graphics2D, s: String, room: Double): String = LabelSheet(emptyList()).fitted(g, s, room)
+
+    private fun wrapped(g: Graphics2D, s: String, room: Double): List<String> = s.lines().flatMap { line ->
+        val rows = ArrayList<String>()
+        var row = ""
+        for (w in line.split(' ')) {
+            val next = if (row.isEmpty()) w else "$row $w"
+            if (row.isNotEmpty() && PrintFonts.width(g, next) > room) { rows += row; row = w } else row = next
         }
-        if (pageIndex == chunks.lastIndex) drawTotals(g, y)
-        return Printable.PAGE_EXISTS
+        rows + row
     }
 }

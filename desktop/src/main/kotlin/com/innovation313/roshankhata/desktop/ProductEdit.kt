@@ -1,22 +1,15 @@
 package com.innovation313.roshankhata.desktop
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,7 +17,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.Product
@@ -32,10 +24,11 @@ import com.innovation313.roshankhata.data.ProductName
 import com.innovation313.roshankhata.data.UnitWords
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Calc
+import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -49,7 +42,10 @@ import kotlinx.coroutines.withContext
 @Composable
 fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
+    // What it cost the shop is not a cashier's to see (RK-035: the box was greyed, the figure in it plain).
+    val seesCost = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
     var name by remember { mutableStateOf(product.name) }
     var company by remember { mutableStateOf(product.company.orEmpty()) }
     var unit by remember { mutableStateOf(UnitWords.label(product.defaultUnit)) }
@@ -64,7 +60,7 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
     var note by remember { mutableStateOf(product.note.orEmpty()) }
     // The names the shop also knows it by (schema 45, the audit's T34): "یوریا, यूरिया" for "Urea", found by the search and Hudhud.
     var otherNames by remember { mutableStateOf(product.otherNames.orEmpty()) }
-    var cost by remember { mutableStateOf(product.costPrice?.let { Calc.trim(it) }.orEmpty()) }
+    var cost by remember { mutableStateOf(product.costPrice?.takeIf { seesCost }?.let { Calc.trim(it) }.orEmpty()) }
     var lowStock by remember { mutableStateOf(product.lowStockLevel?.let { Calc.trim(it) }.orEmpty()) }
     var packUnit by remember { mutableStateOf(product.packUnit.orEmpty()) }
     var packSize by remember { mutableStateOf(product.packSize?.let { Calc.trim(it) }.orEmpty()) }
@@ -76,12 +72,12 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
     var parentQuery by remember { mutableStateOf("") }
     var others by remember { mutableStateOf<List<Product>>(emptyList()) }
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        others = withContext(Dispatchers.IO) {
+        others = withContext(Dispatchers.IO) { runCatching {
             val all = dao.productsOnce()
             val byId = all.associateBy { it.id }
             // Never itself, nor one of its own variants: a loop has no main product.
             all.filter { it.id != product.id && !it.isDeleted && com.innovation313.roshankhata.data.ItemGroups.rootOf(it, byId).id != product.id }
-        }
+        }.getOrDefault(emptyList()) }
     }
     var problem by remember { mutableStateOf<String?>(null) }
     val needName = word(W.enter_name)
@@ -102,6 +98,8 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
         val bad = unreadableWords.entries.firstOrNull { (_, v) -> v.isNotBlank() && Calc.evalPad(v.trim()) == null }?.key
             ?: W.product_tax_rate.takeIf { taxRate.isNotBlank() && Calc.evalPercent(taxRate.trim()) == null }
         if (bad != null) { problem = words.text(W.enter_valid_amount) + " — " + words.text(bad); return }
+        // Half a pack, or a pack's price with no pack, was dropped in silence (RK-152).
+        if (packHalf(packUnit, packSize, packPrice)) { problem = words.text(W.fill_both_or_clear) + " — " + words.text(W.product_pack_unit) + " / " + words.text(W.product_pack_size); return }
         val newName = name.trim()
         if (newName.isEmpty()) { problem = needName; return }
         fun typed(v: String) = v.trim().ifEmpty { null }
@@ -121,7 +119,8 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
             barcode = typed(barcode),
             note = typed(note),
             otherNames = com.innovation313.roshankhata.data.ProductFind.cleanOtherNames(otherNames),
-            costPrice = typed(cost)?.let { Calc.evalPad(it) },
+            // A hidden cost stays as it is: an empty box is never written back as "no cost".
+            costPrice = if (seesCost) typed(cost)?.let { Calc.evalPad(it) } else product.costPrice,
             lowStockLevel = typed(lowStock)?.let { Calc.evalPad(it) },
             // A pack needs both its name and how many are in it; half of one is no pack.
             packUnit = typed(packUnit)?.takeIf { (typed(packSize)?.let { Calc.evalPad(it) } ?: 0.0) > 0.0 },
@@ -131,7 +130,7 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
             parentId = parentId,
             variant = if (parentId != null) typed(variant) else null
         )
-        scope.launch {
+        saving.run(scope) {
             val clash = withContext(Dispatchers.IO) { dao.productByKey(updated.nameKey) }
             val codeClash = withContext(Dispatchers.IO) { updated.barcode?.let { dao.productByBarcode(it) } }
             if (clash != null && clash.id != product.id && !(product.id == 0L && clash.isDeleted)) {
@@ -148,14 +147,16 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
                     is com.innovation313.roshankhata.data.ProductAdd.BarcodeTaken -> problem = words.text(W.product_barcode_taken, added.name)
                 }
             } else {
-                withContext(Dispatchers.IO) {
-                    dao.updateProduct(updated)
-                    if (updated.salePrice != product.salePrice || updated.creditPrice != product.creditPrice || updated.costPrice != product.costPrice) {
-                        dao.log(com.innovation313.roshankhata.data.AuditAction.PRICE_CHANGED, com.innovation313.roshankhata.data.Access.userName, "products", product.id,
-                            updated.name + ": " + listOfNotNull(product.salePrice, product.creditPrice).joinToString("/") + " → " + listOfNotNull(updated.salePrice, updated.creditPrice).joinToString("/"))
+                // Only what this form changed is written, onto the row as it is now (RK-053): a price that came from the phone
+                // while the form stood open is not undone by it.
+                val there = withContext(Dispatchers.IO) {
+                    dao.editProduct(product, updated).also { ok ->
+                        val changes = priceChanges(product, updated, words)
+                        if (ok && changes.isNotEmpty()) dao.log(com.innovation313.roshankhata.data.AuditAction.PRICE_CHANGED, com.innovation313.roshankhata.data.Access.userName,
+                            "products", product.id, updated.name + ": " + changes.joinToString(", "))
                     }
                 }
-                onClose()
+                if (there) onClose() else problem = words.text(W.save_failed_not_saved)
             }
         }
     }
@@ -163,21 +164,22 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
     val opened = remember {
         listOf(product.name, product.company.orEmpty(), UnitWords.label(product.defaultUnit), product.salePrice?.let { Calc.trim(it) }.orEmpty(),
             product.creditPrice?.let { Calc.trim(it) }.orEmpty(), product.productType.orEmpty(), product.technicalName.orEmpty(), product.formulation.orEmpty(),
-            product.registrationNumber.orEmpty(), product.barcode.orEmpty(), product.note.orEmpty(), product.costPrice?.let { Calc.trim(it) }.orEmpty(),
+            product.registrationNumber.orEmpty(), product.barcode.orEmpty(), product.note.orEmpty(), product.costPrice?.takeIf { seesCost }?.let { Calc.trim(it) }.orEmpty(),
             product.lowStockLevel?.let { Calc.trim(it) }.orEmpty(), product.packUnit.orEmpty(), product.packSize?.let { Calc.trim(it) }.orEmpty(),
             product.packPrice?.let { Calc.trim(it) }.orEmpty(), product.taxRate?.let { Calc.trim(it) }.orEmpty(), product.variant.orEmpty(),
             product.otherNames.orEmpty())
     }
-    AppDialog(onCloseRequest = onClose, dirty = {
-        listOf(name, company, unit, cash, credit, type, technical, formulation, registration, barcode, note, cost, lowStock, packUnit, packSize, packPrice, taxRate, variant, otherNames) != opened
+    val close = { if (!saving.busy) onClose() }
+    AppDialog(onCloseRequest = close, dirty = {
+        !saving.busy && (parentId != product.parentId || listOf(name, company, unit, cash, credit, type, technical, formulation, registration, barcode, note, cost, lowStock, packUnit, packSize, packPrice, taxRate, variant, otherNames) != opened)
     }, title = product.name.ifBlank { word(W.product_add) }, state = rememberDialogState(width = fitW(560.dp), height = fitH(920.dp))) {
         // The app's own frame (Marhala 4): one title and ✕, the fields, Cancel and Save always in sight at its foot.
         DialogFrame(
-            product.name.ifBlank { word(W.product_add) }, subtitle = word(if (product.id == 0L) W.product_add else W.edit), onClose = onClose,
-            footerStart = { problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) } },
+            product.name.ifBlank { word(W.product_add) }, subtitle = word(if (product.id == 0L) W.product_add else W.edit), onClose = close,
+            footerStart = { problem?.let { StatusText(it, bad = true) } },
             footer = {
-                CancelButton(onClose, kind = ButtonKind.STANDARD)
-                FluentButton(word(W.save), { save() }, kind = ButtonKind.ACCENT, icon = "ic_check_plain")
+                CancelButton(close, kind = ButtonKind.STANDARD, enabled = !saving.busy)
+                FluentButton(word(W.save), { save() }, kind = ButtonKind.ACCENT, icon = "ic_check_plain", enabled = !saving.busy)
             }
         ) {
             val focus = rememberFocusFirstEmpty(name.isNotBlank(), company.isNotBlank(), unit.isNotBlank())
@@ -199,7 +201,8 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
             Outlined(otherNames, { otherNames = it }, label = { Text(word(W.product_other_names)) }, placeholder = { Text(word(W.product_other_names_hint)) },
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Outlined(cost, { cost = it }, label = { Text(word(W.product_cost_hint)) }, singleLine = true, modifier = Modifier.weight(1f), enabled = mayPrice, calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+                if (!seesCost) Outlined(word(W.cost_owner_only), {}, label = { Text(word(W.product_cost_hint)) }, singleLine = true, modifier = Modifier.weight(1f), enabled = false)
+                else Outlined(cost, { cost = it }, label = { Text(word(W.product_cost_hint)) }, singleLine = true, modifier = Modifier.weight(1f), enabled = mayPrice, calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                 Outlined(lowStock, { lowStock = it }, label = { Text(word(W.product_low_stock_hint)) }, singleLine = true, modifier = Modifier.weight(1f), calc = com.innovation313.roshankhata.screens.CalcKind.QUANTITY)
             }
             // Packs and tax (schema 36): a bigger unit stock may come or go in, and this product's tax.
@@ -246,6 +249,24 @@ fun ProductEditDialog(dao: KhataDao, product: Product, onClose: () -> Unit) {
             }
         }
     }
+}
+
+/** A pack named without its size, sized without its name, or priced with neither: half of one is no pack. */
+internal fun packHalf(unit: String, size: String, price: String): Boolean =
+    unit.isBlank() != ((Calc.evalPad(size.trim()) ?: 0.0) <= 0.0) || (price.isNotBlank() && unit.isBlank())
+
+/** Every price, cost, pack price and tax that changed, each by its name, old to new (RK-257: "100/120 → 100/120" said neither). */
+internal fun priceChanges(before: Product, after: Product, words: Words): List<String> {
+    fun line(key: String, old: Double?, new: Double?, say: (Double) -> String): String? =
+        if (old == new) null else words.text(key) + " " + (old?.let(say) ?: "–") + " → " + (new?.let(say) ?: "–")
+    val money = { v: Double -> Format.money(v) }
+    return listOfNotNull(
+        line(W.sale_price_hint, before.salePrice, after.salePrice, money),
+        line(W.credit_price_hint, before.creditPrice, after.creditPrice, money),
+        line(W.product_cost_hint, before.costPrice, after.costPrice, money),
+        line(W.product_pack_price, before.packPrice, after.packPrice, money),
+        line(W.product_tax_rate, before.taxRate, after.taxRate) { Format.percent(it) }
+    )
 }
 
 @Composable
