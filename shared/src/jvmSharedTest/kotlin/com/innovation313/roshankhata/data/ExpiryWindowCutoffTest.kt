@@ -59,4 +59,12 @@ class ExpiryWindowCutoffTest {
             .filter { "WARN_MS" in it.readText() }.map { it.name }
         assertEquals("these still add WARN_MS to a clock reading: $hits", emptyList<String>(), hits)
     }
+
+    /** H3-15 (22 Dec 2026): the inspector's report picks its own number of days, so it ends them by the calendar too. */
+    @Test fun `the inspector's report ends its window by the calendar`() {
+        val root = generateSequence(File(".").absoluteFile) { it.parentFile }.first { File(it, "shared/src/jvmSharedMain").isDirectory }
+        val t = File(root, "app/src/main/java/com/innovation313/roshankhata/data/InspectorReport.kt").readText()
+        assertTrue("DaySpans.dayStartAfter(System.currentTimeMillis(), windowDays + 1) - 1" in t)
+        assertTrue("windowDays * DAY_MS" !in t)
+    }
 }

@@ -45,7 +45,7 @@ class ListSearchOffMainTest {
         assertTrue(detail.contains("private val entryRender by lazy { com.innovation313.roshankhata.ui.LatestRender(lifecycleScope) }"))
         // Every whole-list search of the screen is inside arrangeEntries.
         val arrange = body(detail, "arrangeEntries")
-        assertTrue(arrange.contains("Format.money(e.amount)") && arrange.contains("sortedByDescending"))
+        assertTrue(arrange.contains("EntrySearch.matches(e, goods, query)") && arrange.contains("sortedByDescending"))
         assertFalse("Format.money(e.amount) is searched outside arrangeEntries", detail.replace(arrange, "").contains("listOfNotNull(e.note, e.entryNumber, Format.money(e.amount))"))
         for (touch in screen) assertFalse("arrangeEntries touches $touch off the main thread", arrange.contains(touch))
         // Shown only while the screen is there, from the rows the search was made of.

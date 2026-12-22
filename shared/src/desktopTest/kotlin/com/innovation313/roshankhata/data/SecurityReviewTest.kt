@@ -129,7 +129,7 @@ class SecurityReviewTest {
     fun `an owner's or a manager's session on a counter ends after five idle minutes, a cashier's stays`() {
         Access.store = Prefs()
         Access.switchCounterMode(true)
-        val t = System.currentTimeMillis()
+        val t = Access.monotonicNow()
         Access.signInOwner()
         assertFalse(Access.expireIfIdle(t + Access.ELEVATED_IDLE_MS - 60_000))
         // A click: the five minutes start again from it.

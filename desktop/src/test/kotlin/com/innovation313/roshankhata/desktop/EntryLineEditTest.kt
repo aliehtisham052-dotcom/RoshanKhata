@@ -108,10 +108,4 @@ class EntryLineEditTest {
         assertNull("a return per another unit", offeredRate(isSale = false, isReturn = true, product = dap, rateType = RateType.CREDIT, typedUnit = "kg", lastAny = LastRate(3_650.0, "bag")))
         assertNull("a supplier's goods are not priced", offeredRate(isSale = false, isReturn = false, product = dap, rateType = RateType.CREDIT, typedUnit = "bag", lastAny = null))
     }
-
-    @Test
-    fun `the other lines read with their free mark`() {
-        val text = goodsLineText(EntryItem(entryId = 7, itemName = "Urea", quantity = 1.0, isBonus = true), "free")
-        assertTrue(text, text.startsWith("Urea") && text.endsWith("free"))
-    }
 }

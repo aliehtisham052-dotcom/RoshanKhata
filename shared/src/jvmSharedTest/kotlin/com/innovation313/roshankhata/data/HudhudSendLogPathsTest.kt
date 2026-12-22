@@ -129,8 +129,8 @@ class HudhudSendLogPathsTest {
                 assertTrue("$path: $call$args does not pass sentParty to the send log", NAMES_PARTY.containsMatchIn(args))
             }
         }
-        // Invoices (3 opens), the debit note, the credit note, two statements: the scan is not empty.
-        assertTrue("only $checked customer PDF paths found", checked >= 7)
+        // Invoices (one open, every way through openPdf), the debit note, the credit note, two statements: the scan is not empty.
+        assertTrue("only $checked customer PDF paths found", checked >= 5)
     }
 
     @Test fun `a PDF shared straight to another app is only a whole-book report or the preview that logs it`() {

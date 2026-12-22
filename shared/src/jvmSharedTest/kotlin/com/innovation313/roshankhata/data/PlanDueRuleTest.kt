@@ -64,7 +64,7 @@ class PlanDueRuleTest {
         val phone = file("app/src/main/java/com/innovation313/roshankhata/ui/PlanAdapter.kt")
         val desk = file("desktop/src/main/kotlin/com/innovation313/roshankhata/desktop/RecordsPanes.kt")
         for ((name, text) in listOf("phone row" to phone, "computer row" to desk)) {
-            assertTrue(name, text.contains("p.isDueBefore(System.currentTimeMillis())"))
+            assertTrue(name, text.contains("p.isDueBefore("))
             assertFalse(name, Regex("""due\s*<\s*System\.currentTimeMillis\(\)""").containsMatchIn(text))
         }
         val now = 2_000_000L

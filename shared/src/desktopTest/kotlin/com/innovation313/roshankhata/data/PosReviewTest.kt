@@ -265,7 +265,7 @@ class PosReviewTest {
         val draft = CounterDraft()
         draft.add(urea, qty = 2.0)
         draft.payRestInCash()
-        val ticket = draft.snapshot()
+        val ticket = draft.snapshot(notes = emptyList())
         // The next customer's item, rung up while the first is being written.
         draft.add(dap, qty = 1.0)
         assertEquals(1, ticket.items.size)
