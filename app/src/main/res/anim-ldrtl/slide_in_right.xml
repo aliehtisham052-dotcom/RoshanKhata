@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Right-to-left copy (Urdu, Arabic, Farsi, Sindhi): the page turns the other way, so the second half
+  arrives from the LEFT here, which is "forward" in those languages (RK-280, 22 Dec 2026).
+  Same file name as anim/slide_in_right.xml, with the sign of fromXDelta swapped.
+-->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false">
+    <translate
+        android:duration="180"
+        android:fromXDelta="-30%p"
+        android:interpolator="@android:interpolator/decelerate_quad"
+        android:toXDelta="0" />
+    <alpha
+        android:duration="180"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
+</set>

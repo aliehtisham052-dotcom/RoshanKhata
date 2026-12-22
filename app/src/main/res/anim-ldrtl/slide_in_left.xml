@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Right-to-left copy of anim/slide_in_left.xml: coming back arrives from the RIGHT here (sign swapped, RK-280, 22 Dec 2026). -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false">
+    <translate
+        android:duration="180"
+        android:fromXDelta="30%p"
+        android:interpolator="@android:interpolator/decelerate_quad"
+        android:toXDelta="0" />
+    <alpha
+        android:duration="180"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
+</set>
