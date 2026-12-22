@@ -29,6 +29,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.innovation313.roshankhata.data.BackupReminder
 import com.innovation313.roshankhata.data.Businesses
+import com.innovation313.roshankhata.data.SweepRule
 import com.innovation313.roshankhata.data.ChequeStatus
 import com.innovation313.roshankhata.data.Currency
 import com.innovation313.roshankhata.data.DriveBackup
@@ -285,6 +286,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) :
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setContentIntent(pending)
                 .setAutoCancel(true)
+                .setSilent(SweepRule.quiet(System.currentTimeMillis()))
                 // A shop's name and counts only behind the lock (3 Nov 2026 audit, M22): its public face is the title.
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setPublicVersion(
@@ -369,7 +371,9 @@ class ReminderWorker(context: Context, params: WorkerParameters) :
 
             val request = PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
                 .setConstraints(constraints)
-                .setInitialDelay(1, TimeUnit.HOURS)
+                // The same wait at every launch: UPDATE counts it from the day the work was first asked for, so a newly
+                // worked-out one would bring the first sweep forward each time the app opens.
+                .setInitialDelay(BackupReminder.sweepFirstDelay(ctx), TimeUnit.MILLISECONDS)
                 .setBackoffCriteria(
                     BackoffPolicy.EXPONENTIAL,
                     1, TimeUnit.HOURS

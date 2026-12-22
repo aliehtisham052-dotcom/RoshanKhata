@@ -61,8 +61,7 @@ class RestoreSteps private constructor(
         if (i !in marks.indices) return@later 0L
         settle(i)
         detail?.let { details[i].text = it; details[i].visibility = View.VISIBLE }
-        marks[i].show(StepMark.State.DONE)
-        say(i, R.string.step_done)
+        marks[i].show(StepMark.State.DONE).also { say(i, R.string.step_done) }
     }
 
     /** Step [i] had nothing to do (a backup with no photos): a dash, not a tick. */
@@ -79,8 +78,7 @@ class RestoreSteps private constructor(
         if (i !in marks.indices) return@later 0L
         settle(i)
         labels[i].setTextColor(ContextCompat.getColor(activity, R.color.red_gave_text))
-        marks[i].show(StepMark.State.FAILED)
-        say(i, R.string.na_tag_failed)
+        marks[i].show(StepMark.State.FAILED).also { say(i, R.string.na_tag_failed) }
     }
 
     /** The step that is running, failed: what a thrown error reaches, whichever step it came in. */
@@ -89,8 +87,7 @@ class RestoreSteps private constructor(
         if (i < 0) return@later 0L
         settle(i)
         labels[i].setTextColor(ContextCompat.getColor(activity, R.color.red_gave_text))
-        marks[i].show(StepMark.State.FAILED)
-        say(i, R.string.na_tag_failed)
+        marks[i].show(StepMark.State.FAILED).also { say(i, R.string.na_tag_failed) }
     }
 
     /**

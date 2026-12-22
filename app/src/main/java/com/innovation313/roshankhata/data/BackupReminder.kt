@@ -13,6 +13,15 @@ object BackupReminder {
     private const val PREFS = "backup_reminder"
     private const val KEY_LAST = "last_backup_at"
     private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
+    private const val KEY_FIRST_DELAY = "sweep_first_delay"
+
+    /** The daily sweep's first wait on this phone ([SweepRule.firstDelay]), worked out once and kept. */
+    fun sweepFirstDelay(context: Context, now: Long = System.currentTimeMillis()): Long {
+        val prefs = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val kept = prefs.getLong(KEY_FIRST_DELAY, -1L)
+        if (kept >= 0L) return kept
+        return SweepRule.firstDelay(now).also { prefs.edit().putLong(KEY_FIRST_DELAY, it).apply() }
+    }
 
     /**
      * Per business, with Business 1 on the legacy key it has always used.
