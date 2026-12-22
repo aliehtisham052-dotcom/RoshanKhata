@@ -46,9 +46,10 @@ internal object InvoiceEditorRig {
     fun text(a: InvoiceEditorActivity, id: Int): String = a.findViewById<TextView>(id).text.toString()
     fun tap(a: InvoiceEditorActivity, id: Int) { a.findViewById<View>(id).performClick(); settle() }
 
-    /** Kamran's name written and Next tapped: the items step. */
+    /** Kamran's name written and Next tapped: the items step, and the test stops here if it is not on show. */
     fun toItems(a: InvoiceEditorActivity) {
         a.findViewById<EditText>(R.id.etInvoiceCustomer).setText("Kamran")
         tap(a, R.id.btnNext)
+        check(shown(a, R.id.stepItems)) { "Next did not go on to the items" }
     }
 }

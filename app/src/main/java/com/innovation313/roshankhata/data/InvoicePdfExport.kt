@@ -111,8 +111,9 @@ object InvoicePdfExport {
      *         result of nothing typed yet, not a crash.
      */
     fun renderPreviewBitmap(context: Context, invoice: Invoice, items: List<InvoiceItem>, scale: Float = 2f): android.graphics.Bitmap? {
-        val file = build(context, invoice, items) ?: return null
         return try {
+            // Inside the try (23 Dec 2026): a page that could not be drawn threw past it and closed the app from a preview.
+            val file = build(context, invoice, items) ?: return null
             android.os.ParcelFileDescriptor.open(
                 file, android.os.ParcelFileDescriptor.MODE_READ_ONLY
             ).use { pfd ->

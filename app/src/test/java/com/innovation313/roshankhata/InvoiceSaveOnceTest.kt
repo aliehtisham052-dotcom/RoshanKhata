@@ -20,6 +20,7 @@ class InvoiceSaveOnceTest {
         assertTrue(InvoiceFormRules.tapTooSoon(now = 1_100, stepShownAt = 1_000))
         assertFalse(InvoiceFormRules.tapTooSoon(now = 1_500, stepShownAt = 1_000))
         assertFalse("a screen just opened takes its first tap", InvoiceFormRules.tapTooSoon(now = 900_000, stepShownAt = 0))
+        assertFalse("nor is it swallowed on a clock that has just started", InvoiceFormRules.tapTooSoon(now = 100, stepShownAt = 0))
     }
 
     @Test

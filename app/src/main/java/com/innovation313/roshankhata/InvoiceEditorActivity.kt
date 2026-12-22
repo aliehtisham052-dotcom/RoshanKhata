@@ -263,7 +263,7 @@ class InvoiceEditorActivity : BaseActivity() {
     /** The write itself has begun: a screen turned now must not come back with a Save for the same document. */
     private var writing = false
 
-    /** When the step on screen was shown: the second half of a double tap on Next must not land on Save. */
+    /** When the step on screen was shown: the second half of a double tap on Next must not land on Save. 0: none has changed. */
     private var stepShownAt = 0L
 
     /**
