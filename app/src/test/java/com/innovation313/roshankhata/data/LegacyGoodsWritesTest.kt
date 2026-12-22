@@ -17,7 +17,7 @@ import java.io.File
  * Two places are allowed, and only these:
  *  - BackupCodec.kt's jsonToEntry, which puts a restored entry's legacy columns
  *    back EXACTLY as the file had them (a restore must not alter a record).
- *  - Nothing else.
+ *  - Nothing else. (Clearing an old row's batch number that leads nowhere, = NULL, writes no goods: PointerMend, 22 Dec 2026.)
  */
 class LegacyGoodsWritesTest {
 
@@ -74,7 +74,7 @@ class LegacyGoodsWritesTest {
     fun `no SQL writes the legacy goods columns of transactions`() {
         val dao = sourceFiles().first { it.name == "KhataDao.kt" }.readText()
         val writes = Regex(
-            """UPDATE\s+transactions\s+SET\s+[^"]*\b(itemName|quantity|unit|productId|billItemId)\s*=""",
+            """UPDATE\s+transactions\s+SET\s+[^"]*\b(itemName|quantity|unit|productId|billItemId)\s*=(?!\s*NULL\b)""",
             RegexOption.IGNORE_CASE
         ).findAll(dao).map { it.value }.toList()
         assertTrue(
