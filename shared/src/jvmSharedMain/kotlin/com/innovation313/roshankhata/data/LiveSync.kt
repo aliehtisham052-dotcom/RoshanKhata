@@ -1520,8 +1520,11 @@ object LiveSync {
 
         var conflict = false
         if (localId != null && unseen(n, localUid, sentToThem)) {
-            conflict = true
             val ownRow = rowOut(t, localUid, cache)
+            // Both devices came to the very same row by themselves (each settled one cheque's two payments, [keepOnePayment]):
+            // nothing is lost and there is nothing to ask.
+            if (ownRow != null && pending.isEmpty() && sameRow(row, ownRow)) return One.Wrote(false)
+            conflict = true
             val theirsInBin = inBin(row)
             val mineInBin = inBin(ownRow)
             val kept = when {
