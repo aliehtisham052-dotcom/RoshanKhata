@@ -471,11 +471,12 @@ object BackupCodec {
             val entryItems = ArrayList<EntryItem>()
             var hadEntryItems = false
             val streamed = Streamed()
+            val bigTables = HashSet<String>()
             openJsonStream(java.io.InputStreamReader(input, Charsets.UTF_8)).use { r ->
                 r.beginObject()
                 while (r.hasNext()) {
                     // A table added here is added to [readPlainPages] too (BackupPagesTest holds the two alike).
-                    when (val key = r.nextName()) {
+                    when (val key = r.nextName().also { if (it in BIG_TABLES) bigTables += it }) {
                         "parties" -> readRows(r) { parties += jsonToParty(it) }
                         "entries" -> readRows(r) { entries += jsonToEntry(it) }
                         "entryItems" -> { hadEntryItems = true; readRows(r) { entryItems += jsonToEntryItem(it) } }
@@ -491,7 +492,7 @@ object BackupCodec {
                 }
                 r.endObject()
             }
-            parseRoot(rest, parties, entries, if (hadEntryItems) entryItems else null, streamed)
+            parseRoot(rest, parties, entries, if (hadEntryItems) entryItems else null, streamed, bigTables)
         } catch (e: Exception) {
             ImportResult.Failed(ImportResult.Why.UNREADABLE, detail = e.message) to null
         }
@@ -657,7 +658,7 @@ object BackupCodec {
             }
         }
         legacy = LongArray(0)
-        val (rootResult, data) = parseRoot(pagedRead.rest, parties, ArrayList(), emptyList(), Streamed(), bigKeys = keys)
+        val (rootResult, data) = parseRoot(pagedRead.rest, parties, ArrayList(), emptyList(), Streamed(), pagedRead.counts.keys, bigKeys = keys)
         if (rootResult !is ImportResult.Ok || data == null) return rootResult to null
         val counts = pagedRead.counts
         return rootResult.copy(entries = counts["entries"] ?: 0, cash = counts["cashbook"] ?: 0) to data.copy(
@@ -789,19 +790,38 @@ object BackupCodec {
         r.endArray()
     }
 
+    /** The tables read row by row off the stream; every other one is in the small part. */
+    private val BIG_TABLES = setOf("parties", "entries", "entryItems", "cashbook", "sales", "saleItems", "salePayments", "auditLog", "bookSeals")
+    /** Written by every release since the first backup (format 1, 14 Jul 2026), an empty book's too. */
+    private val FIRST_TABLES = listOf("parties", "entries", "cheques", "cashbook")
+    /** Written by every file of format [ALL_TABLES_FROM] on, empty or not. A table added later does NOT go in this list. */
+    private const val ALL_TABLES_FROM = 21
+    private val ALL_TABLES = FIRST_TABLES + listOf(
+        "entryItems", "sales", "saleItems", "salePayments", "auditLog", "bookSeals", "staff", "staffAttendance", "staffPayments", "schemes",
+        "dayCloses", "plans", "installments", "bills", "billItems", "products", "invoices", "invoiceItems", "dismissedDuplicates", "saleReturns",
+        "saleReturnItems", "stockAdjustments", "purchaseOrders", "purchaseOrderItems", "bookSettings", "loyalty", "shifts"
+    )
+
+    /** The first table a file of [version] must have and does not (or has as something else than a list); null when none. */
+    private fun missingTable(version: Int, small: JSONObject, big: Set<String>): String? =
+        (if (version >= ALL_TABLES_FROM) ALL_TABLES else FIRST_TABLES).firstOrNull { if (it in BIG_TABLES) it !in big else small.optJSONArray(it) == null }
+
+    /** No file of ours nests deeper than a handful; one made to nest without end ran the stack out, which nothing catches (BC-2303). */
+    private const val MAX_DEPTH = 32
+
     /** One JSON value off the reader as the org.json type the old parser expects. */
-    private fun readValue(r: JsonStream): Any = when (r.peek()) {
+    private fun readValue(r: JsonStream, depth: Int = 0): Any = when (r.peek().also { check(depth <= MAX_DEPTH) { "nested too deep" } }) {
         JsonKind.BEGIN_OBJECT -> {
             val o = JSONObject()
             r.beginObject()
-            while (r.hasNext()) o.put(r.nextName(), readValue(r))
+            while (r.hasNext()) o.put(r.nextName(), readValue(r, depth + 1))
             r.endObject()
             o
         }
         JsonKind.BEGIN_ARRAY -> {
             val a = JSONArray()
             r.beginArray()
-            while (r.hasNext()) a.put(readValue(r))
+            while (r.hasNext()) a.put(readValue(r, depth + 1))
             r.endArray()
             a
         }
@@ -832,7 +852,9 @@ object BackupCodec {
         // Mutable: a pairing whose other half is gone is cleared in place (C1, below).
         entries: MutableList<LedgerEntry>,
         entryItems: List<EntryItem>?,
-        streamed: Streamed = Streamed(),
+        streamed: Streamed,
+        /** Which of [BIG_TABLES] the file holds. */
+        bigTables: Set<String>,
         // A big file read a page at a time brings the keys its pages fed (17 Nov 2026, L001); a file read whole has
         // them made here from its lists.
         bigKeys: BigKeys? = null
@@ -847,6 +869,9 @@ object BackupCodec {
             if (version > FORMAT_VERSION) {
                 return ImportResult.Failed(ImportResult.Why.TOO_NEW) to null
             }
+            // A table whose name in the file was damaged read as "this file is from before that table": the customers came
+            // back with no entries, and the restore said it was done (BC-2302, 22 Dec 2026).
+            missingTable(version, root, bigTables)?.let { return ImportResult.Failed(ImportResult.Why.UNREADABLE, detail = "no table $it") to null }
 
             // parties, entries and entryItems were read off the stream already
             // (parseStream); a backup from before goods lines has no entryItems
@@ -864,7 +889,7 @@ object BackupCodec {
                 (0 until arr.length()).map { i ->
                     val o = arr.getJSONObject(i)
                     Staff(id = o.getLong("id"), name = o.getString("name"), phone = o.optNullableString("phone"),
-                        monthlySalary = o.getDouble("monthlySalary"), isActive = o.optBoolean("isActive", true),
+                        monthlySalary = o.real("monthlySalary"), isActive = o.optBoolean("isActive", true),
                         createdAt = o.optLong("createdAt", 0L),
                         // Absent before format 10: no login.
                         role = o.optNullableString("role"), pinHash = o.optNullableString("pinHash"), pinSalt = o.optNullableString("pinSalt"),
@@ -880,7 +905,7 @@ object BackupCodec {
             val staffPayments = root.optJSONArray("staffPayments")?.let { arr ->
                 (0 until arr.length()).map { i ->
                     val o = arr.getJSONObject(i)
-                    StaffPayment(id = o.getLong("id"), staffId = o.getLong("staffId"), amount = o.getDouble("amount"),
+                    StaffPayment(id = o.getLong("id"), staffId = o.getLong("staffId"), amount = o.real("amount"),
                         kind = o.getInt("kind"), timestamp = o.getLong("timestamp"), note = o.optNullableString("note"),
                         isDeleted = o.optBoolean("isDeleted", false), uid = o.uid())
                 }
@@ -896,7 +921,7 @@ object BackupCodec {
                         startDate = o.getLong("startDate"), endDate = o.getLong("endDate"),
                         measure = o.getString("measure"), unit = o.optNullableString("unit"),
                         rewardKind = o.getString("rewardKind"),
-                        target1 = o.getDouble("target1"), reward1 = o.getDouble("reward1"),
+                        target1 = o.real("target1"), reward1 = o.real("reward1"),
                         target2 = o.optNullableDouble("target2"), reward2 = o.optNullableDouble("reward2"),
                         target3 = o.optNullableDouble("target3"), reward3 = o.optNullableDouble("reward3"),
                         claimedAmount = o.optNullableDouble("claimedAmount"), claimedAt = o.optNullableLong("claimedAt"),
@@ -912,8 +937,8 @@ object BackupCodec {
                     val o = arr.getJSONObject(i)
                     DayClose(
                         id = o.getLong("id"), day = o.getLong("day"),
-                        opening = o.getDouble("opening"), cashIn = o.getDouble("cashIn"),
-                        cashOut = o.getDouble("cashOut"), counted = o.getDouble("counted"),
+                        opening = o.real("opening"), cashIn = o.real("cashIn"),
+                        cashOut = o.real("cashOut"), counted = o.real("counted"),
                         note = o.optNullableString("note"), closedAt = o.optLong("closedAt", 0L), uid = o.uid()
                     )
                 }
@@ -1407,7 +1432,7 @@ object BackupCodec {
     private fun jsonToEntry(o: JSONObject) = LedgerEntry(
         id = o.getLong("id"),
         partyId = o.getLong("partyId"),
-        amount = o.getDouble("amount"),
+        amount = o.real("amount"),
         isGiven = o.getBoolean("isGiven"),
         note = o.optNullableString("note"),
         entryNumber = o.optString("entryNumber", ""),
@@ -1506,7 +1531,7 @@ object BackupCodec {
     private fun jsonToCheque(o: JSONObject) = Cheque(
         id = o.getLong("id"),
         partyId = o.getLong("partyId"),
-        amount = o.getDouble("amount"),
+        amount = o.real("amount"),
         isReceived = o.getBoolean("isReceived"),
         chequeNumber = o.optNullableString("chequeNumber"),
         bankName = o.optNullableString("bankName"),
@@ -1545,7 +1570,7 @@ object BackupCodec {
 
     private fun jsonToCash(o: JSONObject) = CashEntry(
         id = o.getLong("id"),
-        amount = o.getDouble("amount"),
+        amount = o.real("amount"),
         isIncome = o.getBoolean("isIncome"),
         category = o.optString("category", "Other"),
         note = o.optNullableString("note"),
@@ -1584,7 +1609,7 @@ object BackupCodec {
         uid = o.uid(),
         id = o.getLong("id"),
         partyId = o.getLong("partyId"),
-        totalAmount = o.getDouble("totalAmount"),
+        totalAmount = o.real("totalAmount"),
         installmentAmount = o.optNullableDouble("installmentAmount"),
         note = o.optNullableString("note"),
         nextDueDate = o.optNullableLong("nextDueDate"),
@@ -1610,7 +1635,7 @@ object BackupCodec {
         uid = o.uid(),
         id = o.getLong("id"),
         planId = o.getLong("planId"),
-        amount = o.getDouble("amount"),
+        amount = o.real("amount"),
         ledgerEntryId = o.optLong("ledgerEntryId", 0),
         paidAt = o.optLong("paidAt", System.currentTimeMillis()),
         note = o.optNullableString("note"),
@@ -1639,7 +1664,7 @@ object BackupCodec {
         id = o.getLong("id"),
         partyId = o.getLong("partyId"),
         billNumber = o.optNullableString("billNumber"),
-        totalAmount = o.getDouble("totalAmount"),
+        totalAmount = o.real("totalAmount"),
         billDate = o.optLong("billDate", System.currentTimeMillis()),
         dueDate = o.optNullableLong("dueDate"),
         ledgerEntryId = o.optNullableLong("ledgerEntryId"),
@@ -1675,7 +1700,7 @@ object BackupCodec {
         productName = o.optString("productName", ""),
         batchNumber = o.optNullableString("batchNumber"),
         expiryDate = o.optNullableLong("expiryDate"),
-        quantity = o.optDouble("quantity", 0.0),
+        quantity = o.real("quantity", 0.0),
         unit = o.optNullableString("unit"),
         rate = o.optNullableDouble("rate"),
         note = o.optNullableString("note"),
@@ -1836,9 +1861,9 @@ object BackupCodec {
         id = o.getLong("id"),
         invoiceId = o.getLong("invoiceId"),
         itemName = o.optString("itemName", ""),
-        quantity = o.optDouble("quantity", 0.0),
+        quantity = o.real("quantity", 0.0),
         unit = o.optNullableString("unit"),
-        rate = o.optDouble("rate", 0.0),
+        rate = o.real("rate", 0.0),
         isDeleted = o.optBoolean("isDeleted", false)
     )
 
@@ -1937,7 +1962,11 @@ object BackupCodec {
         if (isNull(key)) null else optLong(key)
 
     private fun JSONObject.optNullableDouble(key: String): Double? =
-        if (isNull(key)) null else optDouble(key)
+        if (isNull(key)) null else optDouble(key).also { require(!it.isInfinite()) { "$key is no figure" } }
+
+    /** A figure that is one (BC-2303, 22 Dec 2026): "Infinity" and "NaN" pass for numbers in a JSON reader, and one such amount made every total of the book endless. */
+    private fun JSONObject.real(key: String, orElse: Double? = null): Double =
+        (if (orElse == null) getDouble(key) else optDouble(key, orElse)).also { require(it.isFinite()) { "$key is no figure" } }
 
     // ---------- The counter (format 8) ----------
 
@@ -1959,10 +1988,10 @@ object BackupCodec {
     private fun jsonToSale(o: JSONObject) = Sale(
         id = o.getLong("id"), saleNumber = o.optString("saleNumber", ""),
         partyId = o.optNullableLong("partyId"), customerName = o.optNullableString("customerName"),
-        timestamp = o.getLong("timestamp"), subtotal = o.getDouble("subtotal"),
-        discountAmount = o.optDouble("discountAmount", 0.0), taxPercent = o.optNullableDouble("taxPercent"),
-        taxAmount = o.optDouble("taxAmount", 0.0), roundOff = o.optDouble("roundOff", 0.0),
-        grandTotal = o.getDouble("grandTotal"), paidTotal = o.optDouble("paidTotal", 0.0),
+        timestamp = o.getLong("timestamp"), subtotal = o.real("subtotal"),
+        discountAmount = o.real("discountAmount", 0.0), taxPercent = o.optNullableDouble("taxPercent"),
+        taxAmount = o.real("taxAmount", 0.0), roundOff = o.real("roundOff", 0.0),
+        grandTotal = o.real("grandTotal"), paidTotal = o.real("paidTotal", 0.0),
         status = o.optString("status", SaleStatus.DONE), note = o.optNullableString("note"),
         ledgerEntryId = o.optNullableLong("ledgerEntryId"), invoiceId = o.optNullableLong("invoiceId"),
         createdBy = o.optNullableString("createdBy"), voidReason = o.optNullableString("voidReason"),
@@ -1988,8 +2017,8 @@ object BackupCodec {
         uid = o.uid(),
         id = o.getLong("id"), saleId = o.getLong("saleId"), lineNo = o.optInt("lineNo", 0),
         productId = o.optNullableLong("productId"), itemName = o.optString("itemName", ""),
-        quantity = o.getDouble("quantity"), unit = o.optNullableString("unit"), rate = o.getDouble("rate"),
-        discount = o.optDouble("discount", 0.0), billItemId = o.optNullableLong("billItemId"),
+        quantity = o.real("quantity"), unit = o.optNullableString("unit"), rate = o.real("rate"),
+        discount = o.real("discount", 0.0), billItemId = o.optNullableLong("billItemId"),
         costRate = o.optNullableDouble("costRate"), isDeleted = o.optBoolean("isDeleted", false),
         // Absent before format 12: no tax of its own.
         taxRate = o.optNullableDouble("taxRate"), taxAmount = o.optNullableDouble("taxAmount"),
@@ -2006,7 +2035,7 @@ object BackupCodec {
     private fun jsonToSalePayment(o: JSONObject) = SalePayment(
         uid = o.uid(),
         id = o.getLong("id"), saleId = o.getLong("saleId"), method = o.optString("method", PaymentMethod.CASH),
-        amount = o.getDouble("amount"), reference = o.optNullableString("reference"),
+        amount = o.real("amount"), reference = o.optNullableString("reference"),
         ledgerEntryId = o.optNullableLong("ledgerEntryId"), cashEntryId = o.optNullableLong("cashEntryId")
     )
 
@@ -2042,8 +2071,8 @@ object BackupCodec {
     private fun jsonToReturn(o: JSONObject) = SaleReturn(
         id = o.getLong("id"), returnNumber = o.optString("returnNumber", ""), saleId = o.optNullableLong("saleId"),
         partyId = o.optNullableLong("partyId"), customerName = o.optNullableString("customerName"),
-        timestamp = o.getLong("timestamp"), total = o.getDouble("total"), refundMethod = o.optString("refundMethod", SaleReturn.ACCOUNT),
-        refundAmount = o.optDouble("refundAmount", 0.0), reason = o.optString("reason", ""), note = o.optNullableString("note"),
+        timestamp = o.getLong("timestamp"), total = o.real("total"), refundMethod = o.optString("refundMethod", SaleReturn.ACCOUNT),
+        refundAmount = o.real("refundAmount", 0.0), reason = o.optString("reason", ""), note = o.optNullableString("note"),
         status = o.optString("status", SaleStatus.DONE), ledgerEntryId = o.optNullableLong("ledgerEntryId"),
         refundEntryId = o.optNullableLong("refundEntryId"), refundCashId = o.optNullableLong("refundCashId"),
         createdBy = o.optNullableString("createdBy"), voidReason = o.optNullableString("voidReason"),
@@ -2061,8 +2090,8 @@ object BackupCodec {
     private fun jsonToReturnItem(o: JSONObject) = SaleReturnItem(
         uid = o.uid(),
         id = o.getLong("id"), returnId = o.getLong("returnId"), lineNo = o.optInt("lineNo", 0), saleItemId = o.optNullableLong("saleItemId"),
-        productId = o.optNullableLong("productId"), itemName = o.optString("itemName", ""), quantity = o.getDouble("quantity"),
-        unit = o.optNullableString("unit"), rate = o.getDouble("rate"), billItemId = o.optNullableLong("billItemId"), isDeleted = o.optBoolean("isDeleted", false)
+        productId = o.optNullableLong("productId"), itemName = o.optString("itemName", ""), quantity = o.real("quantity"),
+        unit = o.optNullableString("unit"), rate = o.real("rate"), billItemId = o.optNullableLong("billItemId"), isDeleted = o.optBoolean("isDeleted", false)
     )
 
     // ---------- Stock adjustments and purchase orders (format 11) ----------
@@ -2076,7 +2105,7 @@ object BackupCodec {
     }
 
     private fun jsonToAdjustment(o: JSONObject) = StockAdjustment(
-        id = o.getLong("id"), productId = o.getLong("productId"), timestamp = o.getLong("timestamp"), quantity = o.getDouble("quantity"),
+        id = o.getLong("id"), productId = o.getLong("productId"), timestamp = o.getLong("timestamp"), quantity = o.real("quantity"),
         unit = o.optNullableString("unit"), reason = o.optString("reason", AdjustReason.OTHER), note = o.optNullableString("note"),
         bookQty = o.optNullableDouble("bookQty"), countedQty = o.optNullableDouble("countedQty"),
         createdBy = o.optNullableString("createdBy"), isDeleted = o.optBoolean("isDeleted", false), uid = o.uid(),
@@ -2106,7 +2135,7 @@ object BackupCodec {
     private fun jsonToOrderItem(o: JSONObject) = PurchaseOrderItem(
         uid = o.uid(),
         id = o.getLong("id"), orderId = o.getLong("orderId"), lineNo = o.optInt("lineNo", 0), productId = o.optNullableLong("productId"),
-        itemName = o.optString("itemName", ""), quantity = o.getDouble("quantity"), unit = o.optNullableString("unit"),
+        itemName = o.optString("itemName", ""), quantity = o.real("quantity"), unit = o.optNullableString("unit"),
         rate = o.optNullableDouble("rate"), isDeleted = o.optBoolean("isDeleted", false)
     )
 
@@ -2119,7 +2148,7 @@ object BackupCodec {
     }
 
     private fun jsonToLoyalty(o: JSONObject) = LoyaltyEntry(
-        id = o.getLong("id"), partyId = o.getLong("partyId"), saleId = o.optNullableLong("saleId"), points = o.getDouble("points"),
+        id = o.getLong("id"), partyId = o.getLong("partyId"), saleId = o.optNullableLong("saleId"), points = o.real("points"),
         timestamp = o.getLong("timestamp"), note = o.optNullableString("note"), isDeleted = o.optBoolean("isDeleted", false), uid = o.uid()
     )
 
@@ -2148,7 +2177,7 @@ object BackupCodec {
 
     private fun jsonToShift(o: JSONObject) = Shift(
         id = o.getLong("id"), user = o.optNullableString("user"), device = o.optNullableString("device"),
-        openedAt = o.getLong("openedAt"), openingFloat = o.optDouble("openingFloat", 0.0), closedAt = o.optNullableLong("closedAt"),
+        openedAt = o.getLong("openedAt"), openingFloat = o.real("openingFloat", 0.0), closedAt = o.optNullableLong("closedAt"),
         counted = o.optNullableDouble("counted"), expected = o.optNullableDouble("expected"),
         note = o.optNullableString("note"), uid = o.uid()
     )
