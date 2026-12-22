@@ -17,6 +17,7 @@ import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.PartyPhoto
 import com.innovation313.roshankhata.ui.DuplicateDetector
 import com.innovation313.roshankhata.ui.DuplicateGroupAdapter
+import com.innovation313.roshankhata.ui.BalanceWords
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.ScreenInsets
 import kotlinx.coroutines.Dispatchers
@@ -106,7 +107,7 @@ class DuplicateCustomersActivity : BaseActivity() {
             val phone = m.phone?.takeIf { it.isNotBlank() } ?: "—"
             ChoiceSheet.Option(
                 Format.isolate(m.name),
-                "${Format.ltr(phone)}  \u00b7  ${Format.money(m.balance)}",
+                "${Format.ltr(phone)}  \u00b7  ${BalanceWords.line(this, m.balance)}",
                 icon = R.drawable.ic_person, iconTint = R.color.tile_card_fg, tile = R.color.tile_card_bg
             )
         }

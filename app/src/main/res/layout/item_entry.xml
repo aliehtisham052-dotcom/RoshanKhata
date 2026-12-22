@@ -32,6 +32,7 @@
         android:visibility="gone" />
 
     <LinearLayout
+        android:id="@+id/colEntryText"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
@@ -109,10 +110,19 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/colEntryAmount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
         android:gravity="end"
         android:orientation="vertical">
+
+        <!-- "You gave" / "You got" in the amount's own colour: the side is never told by colour alone. -->
+        <TextView
+            android:id="@+id/tvEntrySide"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/tvAmount"
@@ -125,8 +135,10 @@
             android:id="@+id/tvRunningBalance"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:maxWidth="150dp"
+            android:textAlignment="viewEnd"
             android:textColor="@color/text_grey"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
 </LinearLayout>

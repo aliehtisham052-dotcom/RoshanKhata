@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -44,6 +45,7 @@ class PartyAdapter(
 
     inner class VH(view: View) : RecyclerView.ViewHolder(view) {
         val ivAvatar: ImageView = view.findViewById(R.id.ivAvatar)
+        val ivPicked: View = view.findViewById(R.id.ivPicked)
         val tvInitials: TextView = view.findViewById(R.id.tvInitials)
         val tvName: TextView = view.findViewById(R.id.tvName)
         val tvPhone: TextView = view.findViewById(R.id.tvPhone)
@@ -70,10 +72,15 @@ class PartyAdapter(
         // The row is a card now (bg_party_card). Setting a background COLOUR
         // would replace that drawable and the card would vanish, so the
         // selection tints the card instead, and clearing the tint gives it back.
+        // The tint alone is a colour (22 Dec 2026): a picked row also wears a tick over its face, and says "Selected".
+        val picked = isSelected(item.id)
         holder.itemView.backgroundTintList =
-            if (isSelected(item.id))
+            if (picked)
                 android.content.res.ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.row_selected))
             else null
+        holder.itemView.isSelected = picked
+        holder.ivPicked.visibility = if (picked) View.VISIBLE else View.GONE
+        ViewCompat.setStateDescription(holder.itemView, if (picked) ctx.getString(R.string.state_selected) else null)
 
         // A recycled row may carry the hidden state and transition name of the row that grew into
         // a ledger (RowToScreen.plain): it starts plain, or the card is a blank gap.

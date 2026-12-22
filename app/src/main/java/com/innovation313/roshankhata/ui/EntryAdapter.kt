@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -127,6 +128,7 @@ class EntryAdapter(
         val tvNote: TextView = view.findViewById(R.id.tvNote)
         val tvGoods: TextView = view.findViewById(R.id.tvGoods)
         val tvEntryNumber: TextView = view.findViewById(R.id.tvEntryNumber)
+        val tvEntrySide: TextView = view.findViewById(R.id.tvEntrySide)
         val tvAmount: TextView = view.findViewById(R.id.tvAmount)
         val tvRunningBalance: TextView = view.findViewById(R.id.tvRunningBalance)
         val cbSelect: CheckBox = view.findViewById(R.id.cbSelect)
@@ -136,6 +138,16 @@ class EntryAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_entry, parent, false)
+        // At large text the amount and balance go under the date and note, as the Khata list's do (BC-065's class).
+        val figures = v.findViewById<View>(R.id.colEntryAmount)
+        val beside = figures.parent
+        TextFit.stackWhenLarge(v.findViewById(R.id.colEntryText), figures)
+        if (figures.parent !== beside) {
+            // Under the note the figures have the row's whole width and read from its start.
+            val balance = v.findViewById<TextView>(R.id.tvRunningBalance)
+            balance.maxWidth = Int.MAX_VALUE
+            balance.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
         return VH(v)
     }
 
@@ -165,9 +177,20 @@ class EntryAdapter(
         holder.tvAmount.text = Format.money(e.amount)
         val colour = if (e.isGiven) R.color.bal_owed_to_me else R.color.bal_i_owe
         holder.tvAmount.setTextColor(ContextCompat.getColor(ctx, colour))
+        // The side in words, not by colour alone (22 Dec 2026): a red and a green "Rs 500" look the same to many eyes.
+        holder.tvEntrySide.setText(if (e.isGiven) R.string.you_gave else R.string.you_got)
+        holder.tvEntrySide.setTextColor(ContextCompat.getColor(ctx, colour))
 
-        holder.tvRunningBalance.text =
-            ctx.getString(R.string.running_balance_short, Format.moneyLtr(row.runningBalance))
+        // The balance after this entry says who owes whom: money() drops the sign, so "Bal: Rs 500" was the same line
+        // for a debt and for an advance.
+        holder.tvRunningBalance.text = ctx.getString(
+            R.string.running_balance_side,
+            Format.ltr(Format.customerBalanceBare(row.runningBalance)),
+            BalanceWords.side(ctx, row.runningBalance)
+        )
+        holder.tvRunningBalance.setTextColor(
+            ContextCompat.getColor(ctx, Format.customerBalanceColour(row.runningBalance))
+        )
 
         val isNew = e.id == newEntryId && !selectionMode
         holder.tvNewTag.visibility = if (isNew) View.VISIBLE else View.GONE
@@ -182,6 +205,18 @@ class EntryAdapter(
             }
         )
         holder.itemView.isSelected = chosen
+        // Read as one line by TalkBack: the day, the side and its amount, then what else the row shows, then the balance.
+        holder.itemView.contentDescription = listOfNotNull(
+            holder.tvDateTime.text,
+            "${holder.tvEntrySide.text} ${holder.tvAmount.text}",
+            holder.tvGoods.text.takeIf { goods != null },
+            e.note?.takeIf { it.isNotBlank() },
+            holder.tvEntryNumber.text.takeIf { it.isNotBlank() },
+            ctx.getString(R.string.entry_new_tag).takeIf { isNew },
+            ctx.getString(R.string.muhar_row_sealed).takeIf { holder.ivSealed.visibility == View.VISIBLE },
+            holder.tvRunningBalance.text
+        ).joinToString(", ")
+        ViewCompat.setStateDescription(holder.itemView, if (chosen) ctx.getString(R.string.state_selected) else null)
 
         holder.cbSelect.visibility = if (selectionMode) View.VISIBLE else View.GONE
         holder.cbSelect.isChecked = chosen

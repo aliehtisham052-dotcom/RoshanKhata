@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -119,12 +120,15 @@ class ContactAdapter(
             holder.row.isEnabled = false
             holder.row.alpha = 0.55f
             holder.row.setOnClickListener(null)
+            ViewCompat.setStateDescription(holder.row, null)
         } else {
             holder.cb.visibility = View.VISIBLE
             holder.tvAdded.visibility = View.GONE
             holder.row.isEnabled = true
             holder.row.alpha = 1f
             holder.cb.isChecked = row.isSelected
+            // The box itself is skipped by TalkBack (the whole row is the control), so the row says when it is ticked.
+            ViewCompat.setStateDescription(holder.row, if (row.isSelected) ctx.getString(R.string.state_selected) else null)
             holder.row.setOnClickListener { onToggle(c) }
         }
     }
