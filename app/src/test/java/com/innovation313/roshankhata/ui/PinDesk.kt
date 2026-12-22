@@ -8,6 +8,7 @@ import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import androidx.test.core.app.ApplicationProvider
 import com.innovation313.roshankhata.data.Access
+import com.innovation313.roshankhata.data.BookSettings
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.Role
@@ -36,7 +37,11 @@ internal object PinDesk {
     fun close() {
         Access.switchCounterMode(false)
         Access.signOut()
+        forgetPin()
     }
+
+    /** The app's one open book outlives a test, so a PIN set in it does too: OwnerPinOnceTest found one and asked nothing. */
+    fun forgetPin() = runBlocking { BookSettings.OWNER_PIN_KEYS.forEach { dao.dropSetting(it) } }
 
     /** Lets the background and main threads run until [what], at most five seconds. */
     fun settle(what: () -> Boolean = { false }, millis: Int = 5000) {
