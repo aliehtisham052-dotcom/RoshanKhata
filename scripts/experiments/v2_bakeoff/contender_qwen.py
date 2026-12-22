@@ -137,6 +137,15 @@ class FakeBackend:
 
 
 # ---------------------------------------------------------------------------------------------------------------- the run
+def find_llama_server(folder):
+    """The llama-server program under folder, or None. Only a file named exactly llama-server (.exe on Windows) counts: a recent
+    llama.cpp zip also holds llama-server-impl.dll, which sorts BEFORE llama-server.exe and was wrongly picked first (found 22 Dec 2026)."""
+    for p in sorted(Path(folder).rglob("llama-server*")):
+        if p.is_file() and p.stem == "llama-server" and p.suffix in ("", ".exe"):
+            return p
+    return None
+
+
 def make_backend(cfg, name, labels):
     q = cfg["qwen"]
     gbnf = grammar_gbnf(labels)
@@ -148,8 +157,8 @@ def make_backend(cfg, name, labels):
     if name == "llama_cpp_python":
         return PythonBackend(model, gbnf, q["n_ctx"], q["n_threads"], q["max_tokens"]), gbnf
     if name == "llama_server":
-        exe = next(iter(sorted(resolve(cfg, cfg["paths"]["llama_dir"]).rglob("llama-server*"))), None)
-        if exe is None or exe.suffix not in ("", ".exe"):
+        exe = find_llama_server(resolve(cfg, cfg["paths"]["llama_dir"]))
+        if exe is None:
             raise SystemExit("llama-server not found under paths.llama_dir (see README step for the llama.cpp binaries)")
         return ServerBackend(exe, model, gbnf, q["n_ctx"], q["n_threads"], q["max_tokens"], q["server_port"]), gbnf
     raise SystemExit(f"unknown backend {name!r}")

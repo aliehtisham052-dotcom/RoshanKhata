@@ -174,5 +174,30 @@ class FakeRunTests(unittest.TestCase):
             self.assertEqual(str(Q.pick_model(cfg)), a)
 
 
+class FindLlamaServerTests(unittest.TestCase):
+    def test_the_exe_wins_over_the_dll_that_sorts_before_it(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            for n in ("llama-server-impl.dll", "llama-server.exe", "llama-server.pdb", "llama-bench.exe"):
+                Path(d, n).write_bytes(b"x")
+            self.assertEqual(Q.find_llama_server(d).name, "llama-server.exe")
+
+    def test_none_when_only_other_files_exist(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "llama-server-impl.dll").write_bytes(b"x")
+            self.assertIsNone(Q.find_llama_server(d))
+
+    def test_a_file_without_suffix_counts_on_linux_and_a_subfolder_is_searched(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "bin").mkdir()
+            Path(d, "bin", "llama-server").write_bytes(b"x")
+            self.assertEqual(Q.find_llama_server(d).name, "llama-server")
+
+
 if __name__ == "__main__":
     unittest.main()
