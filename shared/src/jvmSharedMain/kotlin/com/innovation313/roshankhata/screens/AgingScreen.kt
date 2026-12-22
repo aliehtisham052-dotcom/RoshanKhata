@@ -2,6 +2,7 @@ package com.innovation313.roshankhata.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
@@ -21,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,8 +38,6 @@ import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** The four age buckets' names, in [Aging]'s order. */
 val AGING_WORDS = listOf(W.aging_0_30, W.aging_31_60, W.aging_61_90, W.aging_90)
@@ -50,7 +51,7 @@ fun agingColor(bucket: Int): Color {
     val c = LocalRoshanColors.current
     return when (bucket) {
         0 -> c.brandGreenText // brandGreenText: brandGreen stays dark at night (2.08:1 on the night card, 31 Oct 2026)
-        1 -> Color(0xFFF2A900)
+        1 -> c.agingAmber
         2 -> Color(0xFFE8710A)
         else -> c.owedToMe
     }
@@ -63,7 +64,8 @@ fun agingColor(bucket: Int): Color {
 @Composable
 fun AgingBar(buckets: List<Double>, modifier: Modifier = Modifier) {
     val total = buckets.sum()
-    Row(modifier.height(8.dp).clip(RoundedCornerShape(4.dp))) {
+    // A hair of the card between two parts (RK-217): amber beside orange is 1.54:1, one colour to many eyes.
+    Row(modifier.height(8.dp).clip(RoundedCornerShape(4.dp)), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
         if (total <= 0.0) return@Row
         buckets.forEachIndexed { i, b ->
             if (b > 0.0) Box(Modifier.weight((b / total).toFloat()).fillMaxSize().background(agingColor(i)))
@@ -80,55 +82,61 @@ fun AgingBar(buckets: List<Double>, modifier: Modifier = Modifier) {
 @Composable
 fun AgingScreen(dao: KhataDao, modifier: Modifier = Modifier, reload: Int = 0, onParty: ((Long) -> Unit)? = null) {
     val c = LocalRoshanColors.current
-    var report by remember { mutableStateOf<Aging.Report?>(null) }
-    var owedToMe by remember { mutableStateOf(true) }
-    LaunchedEffect(reload) { report = withContext(Dispatchers.IO) { runCatching { Aging.compute(dao) }.getOrNull() } }
+    var read by remember { mutableStateOf<Read<Aging.Report>>(Read.Loading) }
+    var again by remember { mutableStateOf(0) }
+    var owedToMe by rememberSaveable { mutableStateOf(true) }
+    LaunchedEffect(reload, again) {
+        if (read == Read.Failed) read = Read.Loading
+        read = readOf { Aging.compute(dao) }
+    }
     Column(modifier.fillMaxSize().background(c.pageBg)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(selected = owedToMe, onClick = { owedToMe = true }, label = { Text(word(W.i_have_to_get), fontSize = 12.sp) })
-            FilterChip(selected = !owedToMe, onClick = { owedToMe = false }, label = { Text(word(W.i_have_to_give), fontSize = 12.sp) })
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(selected = owedToMe, onClick = { owedToMe = true }, label = { Text(word(W.i_have_to_get), fontSize = 12.sp, maxLines = 1) })
+            FilterChip(selected = !owedToMe, onClick = { owedToMe = false }, label = { Text(word(W.i_have_to_give), fontSize = 12.sp, maxLines = 1) })
         }
         Text(word(W.aging_help), Modifier.padding(horizontal = 16.dp), color = c.inkSoft, fontSize = 12.sp)
-        val r = report
-        if (r == null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("…", color = c.textMuted) }; return }
-        val rows = if (owedToMe) r.receivable else r.payable
-        val totals = if (owedToMe) r.receivableTotals else r.payableTotals
-        if (rows.isEmpty()) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(word(W.aging_none), color = c.textMuted) }; return }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item(key = "totals") {
-                Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(word(W.aging_total), Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                        Text(Format.money(totals.sum()), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    }
-                    AgingBar(totals, Modifier.fillMaxWidth())
-                    totals.forEachIndexed { i, t ->
+        ReadBox(read, onRetry = { again++ }) { r ->
+            val rows = if (owedToMe) r.receivable else r.payable
+            val totals = if (owedToMe) r.receivableTotals else r.payableTotals
+            if (rows.isEmpty()) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(word(W.aging_none), color = c.textMuted) } }
+            else LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item(key = "totals") {
+                    Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.padding(end = 8.dp).size(10.dp).background(agingColor(i), RoundedCornerShape(2.dp)))
-                            Text(word(AGING_WORDS[i]), Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
-                            Text(Format.money(t), color = if (i == Aging.BUCKETS - 1 && t > 0.0) c.owedToMe else c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(word(W.aging_total), Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(Format.money(totals.sum()), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        }
+                        AgingBar(totals, Modifier.fillMaxWidth())
+                        totals.forEachIndexed { i, t ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.padding(end = 8.dp).size(10.dp).background(agingColor(i), RoundedCornerShape(2.dp)))
+                                Text(word(AGING_WORDS[i]), Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
+                                Text(Format.money(t), color = if (i == Aging.BUCKETS - 1 && t > 0.0) c.owedToMe else c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
-            }
-            items(rows, key = { it.partyId }) { row ->
-                Column(
-                    Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp))
-                        .then(if (onParty != null) Modifier.clickable { onParty(row.partyId) } else Modifier).padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(Format.name(row.name), color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            row.oldest?.let { Text(word(W.aging_oldest, Format.dateOnly(it)), color = c.textMuted, fontSize = 12.sp) }
+                items(rows, key = { it.partyId }) { row ->
+                    Column(
+                        Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp))
+                            .then(if (onParty != null) Modifier.clickable { onParty(row.partyId) } else Modifier).padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(Format.name(row.name), color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                row.oldest?.let { Text(word(W.aging_oldest, Format.dateOnly(it)), color = c.textMuted, fontSize = 12.sp) }
+                            }
+                            Text(Format.money(row.balance), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         }
-                        Text(Format.money(row.balance), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    }
-                    AgingBar(row.buckets, Modifier.fillMaxWidth())
-                    row.buckets.forEachIndexed { i, b ->
-                        if (b > 0.0) Row {
-                            Text(word(AGING_WORDS[i]), Modifier.weight(1f), color = c.inkSoft, fontSize = 12.sp)
-                            Text(Format.money(b), color = if (i == Aging.BUCKETS - 1) c.owedToMe else c.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        AgingBar(row.buckets, Modifier.fillMaxWidth())
+                        row.buckets.forEachIndexed { i, b ->
+                            if (b > 0.0) Row(verticalAlignment = Alignment.CenterVertically) {
+                                // The bar's colour beside its name, as in the totals above (RK-217).
+                                Box(Modifier.padding(end = 8.dp).size(10.dp).background(agingColor(i), RoundedCornerShape(2.dp)))
+                                Text(word(AGING_WORDS[i]), Modifier.weight(1f), color = c.inkSoft, fontSize = 12.sp)
+                                Text(Format.money(b), color = if (i == Aging.BUCKETS - 1) c.owedToMe else c.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }

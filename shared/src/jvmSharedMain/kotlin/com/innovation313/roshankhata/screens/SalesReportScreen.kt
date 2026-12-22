@@ -20,26 +20,29 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.DayCloseMath
 import com.innovation313.roshankhata.data.KhataDao
+import com.innovation313.roshankhata.data.LineMath
 import com.innovation313.roshankhata.data.PartyWhen
 import com.innovation313.roshankhata.data.SalesReport
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** The report's views, in the order the chips show them. */
 enum class ReportView(val wordKey: String) {
@@ -108,6 +111,41 @@ fun reportRows(r: SalesReport, view: ReportView): Pair<List<String>, List<List<S
     }
 }
 
+/**
+ * [reportRows] for a spreadsheet (RK-270): plain figures with no currency sign or grouping, so Excel adds them up ("Rs 1,250"
+ * arrived as text and SUM gave 0), what is taken off with its minus, and the first column named. A profit that is not known
+ * is an empty cell. The screen and the PDF keep [reportRows]; both platforms' Excel writes this.
+ */
+@Composable
+fun reportCells(r: SalesReport, view: ReportView): Pair<List<String>, List<List<String>>> {
+    fun plain(v: Double) = Calc.trim(LineMath.round(v))
+    fun rows(list: List<SalesReport.Row>, blank: String) = list.map { row ->
+        listOf(row.key.ifEmpty { blank }, row.count.toString(), Calc.trim(row.quantity), plain(row.revenue), row.profit?.let { plain(it) }.orEmpty())
+    }
+    @Composable
+    fun head(first: String) = listOf(word(first), word(W.srep_col_count), word(W.pos_col_qty), word(W.srep_col_revenue), word(W.srep_col_profit))
+    return when (view) {
+        ReportView.DAY -> head(W.date_label) to rows(r.byDay, "")
+        ReportView.ITEM -> head(W.pos_col_item) to rows(r.byItem, word(W.srep_no_goods))
+        ReportView.CATEGORY -> head(W.csv_col_category) to rows(r.byCategory, word(W.srep_no_category))
+        ReportView.CUSTOMER -> head(W.customer) to rows(r.byCustomer, word(W.pos_walk_in))
+        ReportView.CASHIER -> head(W.staff_role_cashier) to rows(r.byCashier, word(W.access_owner))
+        ReportView.HOUR -> head(W.home_col_time) to rows(r.byHour, "")
+        ReportView.TAX -> listOf(word(W.srep_tax_rate) + " %", word(W.srep_tax_base), word(W.srep_tax_amount)) to
+            r.tax.map { (rate, base, tax) -> listOf(Calc.trim(rate), plain(base), plain(tax)) }
+        ReportView.PROFIT -> listOf(word(W.srep_profit), word(W.amount)) to listOfNotNull(
+            listOf(word(W.srep_revenue), plain(r.revenue)),
+            listOf(word(W.srep_returns), plain(-r.returnsTotal)),
+            listOf(word(W.srep_cost) + " (" + word(W.srep_cost_known, Format.money(r.costKnownRevenue)) + ")", plain(-r.cost)),
+            listOf(word(W.srep_gross), r.grossOrNull?.let { plain(it) }.orEmpty()),
+            listOf(word(W.srep_expenses), plain(-r.expenses)),
+            listOf(word(W.srep_net), r.netOrNull?.let { plain(it) }.orEmpty()),
+            if (r.costComplete) null else listOf(word(W.srep_net_unknown), "")
+        )
+        ReportView.DEAD -> listOf(word(W.srep_dead_help, SalesReport.DEAD_DAYS.toString())) to r.deadStock.map { listOf(it) }
+    }
+}
+
 /** The words on a period's chip: the custom one wears its dates once they are chosen. */
 @Composable
 fun periodLabel(p: ReportPeriod, custom: Pair<Long, Long>?): String =
@@ -121,11 +159,14 @@ fun periodLabel(p: ReportPeriod, custom: Pair<Long, Long>?): String =
  */
 @Composable
 fun SalesReportScreen(
-    dao: KhataDao, reload: Int = 0, modifier: Modifier = Modifier, onReport: ((SalesReport) -> Unit)? = null,
+    dao: KhataDao, reload: Int = 0, modifier: Modifier = Modifier,
+    /** The report on screen; null while a period is being read or could not be, so nothing old is shared (RK-211). */
+    onReport: ((SalesReport?) -> Unit)? = null,
     pickRange: ((current: Pair<Long, Long>?, onPicked: (Pair<Long, Long>) -> Unit) -> Unit)? = null,
     /**
-     * The rows on screen and their heading ("By item · This month"), each time they change: what the phone's
-     * Excel writes (3 Nov 2026), the same rows the computer's page exports ([reportRows]).
+     * The rows on screen as plain cells and their heading ("By item · This month"), each time they change: what the
+     * phone's Excel writes (3 Nov 2026), the same the computer's page exports ([reportCells]). The heading is always
+     * the one the rows were read for.
      */
     onRows: ((heading: String, head: List<String>, rows: List<List<String>>) -> Unit)? = null,
     /**
@@ -136,14 +177,20 @@ fun SalesReportScreen(
     startCustom: Pair<Long, Long>? = null
 ) {
     val c = LocalRoshanColors.current
-    var period by remember { mutableStateOf(if (startCustom != null) ReportPeriod.CUSTOM else startPeriod) }
-    var custom by remember { mutableStateOf(startCustom) }
-    var view by remember { mutableStateOf(ReportView.ITEM) }
-    var report by remember { mutableStateOf<SalesReport?>(null) }
-    LaunchedEffect(period, custom, reload) {
-        val (from, to) = periodWindow(period, custom = custom)
-        report = withContext(Dispatchers.IO) { runCatching { SalesReport.compute(dao, from, to) }.getOrNull() }
-        report?.let { onReport?.invoke(it) }
+    // The period and the view outlive a rotation (RK-126).
+    var period by rememberSaveable { mutableStateOf(if (startCustom != null) ReportPeriod.CUSTOM else startPeriod) }
+    var custom by rememberSaveable { mutableStateOf(startCustom) }
+    var view by rememberSaveable { mutableStateOf(ReportView.ITEM) }
+    var read by remember { mutableStateOf<Read<LoadedReport>>(Read.Loading) }
+    var again by remember { mutableStateOf(0) }
+    LaunchedEffect(period, custom, reload, again) {
+        read = Read.Loading
+        onReport?.invoke(null)
+        val asked = period
+        val own = custom
+        val got = readOf { periodWindow(asked, custom = own).let { (from, to) -> LoadedReport(asked, own, SalesReport.compute(dao, from, to)) } }
+        read = got
+        if (got is Read.Ready) onReport?.invoke(got.value.report)
     }
     Column(modifier.fillMaxSize().background(c.pageBg)) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -160,60 +207,75 @@ fun SalesReportScreen(
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ReportView.values().forEach { v -> FilterChip(selected = view == v, onClick = { view = v }, label = { Text(word(v.wordKey), fontSize = 12.sp, maxLines = 1) }) }
         }
-        val r = report
-        if (r == null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("…", color = c.textMuted) }; return }
-        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f).background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp)) {
-                Text(word(W.srep_revenue), color = c.textMuted, fontSize = 12.sp)
-                Text(Format.money(r.revenue), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            }
-            Column(Modifier.weight(1f).background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp)) {
-                Text(word(W.srep_col_count), color = c.textMuted, fontSize = 12.sp)
-                Text(r.saleCount.toString(), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-        val (head, rows) = reportRows(r, view)
-        val heading = word(view.wordKey) + "  ·  " + periodLabel(period, custom)
-        androidx.compose.runtime.SideEffect { onRows?.invoke(heading, head, rows) }
-        if (rows.isEmpty()) { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { Text(word(W.srep_none), color = c.textMuted) }; return }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
-            item(key = "chart") {
-                SalesChart(r.bars(), Modifier.fillMaxWidth().padding(bottom = 8.dp).background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp))
-            }
-            // The five-column views (count, quantity, revenue, profit) are a card per row on the phone (30 Oct 2026,
-            // the phone audit: five weighted columns left each figure ~56 dp, "Rs 1,250,000" read "Rs / 1,250,0…").
-            // The short views (tax, P&L, dead stock) keep their table: two or three columns fit.
-            val cards = head.size == 5
-            if (!cards && head.any { it.isNotEmpty() }) item {
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    head.forEachIndexed { i, h -> Text(h, Modifier.weight(if (i == 0) 2f else 1f), color = c.textMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        // Never last period's rows under this period's chip (RK-211), not even for the frame before the read begins.
+        val shown = (read as? Read.Ready)?.value
+        val current = if (shown != null && (shown.period != period || shown.custom != custom)) Read.Loading else read
+        ReadBox(current, onRetry = { again++ }) { loaded ->
+            val r = loaded.report
+            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f).background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp)) {
+                    Text(word(W.srep_revenue), color = c.textMuted, fontSize = 12.sp)
+                    Text(Format.money(r.revenue), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                }
+                Column(Modifier.weight(1f).background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp)) {
+                    Text(word(W.srep_col_count), color = c.textMuted, fontSize = 12.sp)
+                    Text(r.saleCount.toString(), color = c.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            if (cards) items(rows) { cells ->
-                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(cells[0], Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(cells[3], color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                    }
-                    Text(
-                        listOf(1, 2, 4).joinToString("  ·  ") { i -> head[i] + " " + cells[i] },
-                        color = c.textMuted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
-                    )
+            val (head, rows) = reportRows(r, view)
+            val heading = word(view.wordKey) + "  ·  " + periodLabel(loaded.period, loaded.custom)
+            val (cellHead, cellRows) = reportCells(r, view)
+            SideEffect { onRows?.invoke(heading, cellHead, cellRows) }
+            if (rows.isEmpty()) Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { Text(word(W.srep_none), color = c.textMuted) }
+            else LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
+                item(key = "chart") {
+                    SalesChart(r.bars(), Modifier.fillMaxWidth().padding(bottom = 8.dp).background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp))
                 }
-                HorizontalDivider(color = c.surface)
-            }
-            if (!cards) items(rows) { cells ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    cells.forEachIndexed { i, v ->
-                        Text(v, Modifier.weight(if (i == 0) 2f else 1f), color = c.ink, fontSize = if (i == 0) 14.sp else 13.sp,
-                            fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // The five-column views (count, quantity, revenue, profit) are a card per row on the phone (30 Oct 2026,
+                // the phone audit: five weighted columns left each figure ~56 dp, "Rs 1,250,000" read "Rs / 1,250,0…").
+                // The short views (tax, P&L, dead stock) keep their table: two or three columns fit.
+                val cards = head.size == 5
+                if (!cards && head.any { it.isNotEmpty() }) item {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        head.forEachIndexed { i, h -> Text(h, Modifier.weight(if (i == 0) 2f else 1f), color = c.textMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                            // A heading that is a whole sentence (the dead stock's) is read to its end (RK-131).
+                            maxLines = if (head.size == 1) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
-                HorizontalDivider(color = c.surface)
+                if (cards) items(rows) { cells ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(cells[0], Modifier.weight(1f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(cells[3], color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        }
+                        Text(
+                            listOf(1, 2, 4).joinToString("  ·  ") { i -> head[i] + " " + cells[i] },
+                            color = c.textMuted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    HorizontalDivider(color = c.line)
+                }
+                if (!cards) items(rows) { cells ->
+                    // One text and nothing beside it (why there is no net profit, a dead-stock name) takes the whole width and
+                    // every line it needs: in two thirds of it "Add it in Products" was cut off (RK-131).
+                    if (cells.drop(1).all { it.isEmpty() }) Text(cells[0], Modifier.fillMaxWidth().padding(vertical = 8.dp), color = c.ink, fontSize = 14.sp)
+                    else Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        // Two columns (profit and loss): the label wraps in what the whole figure leaves.
+                        val pair = cells.size == 2
+                        cells.forEachIndexed { i, v ->
+                            Text(v, if (pair && i == 1) Modifier else Modifier.weight(if (i == 0 && !pair) 2f else 1f), color = c.ink, fontSize = if (i == 0) 14.sp else 13.sp,
+                                fontWeight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal, softWrap = !(pair && i == 1))
+                        }
+                    }
+                    HorizontalDivider(color = c.line)
+                }
             }
         }
     }
 }
+
+/** One reading of the report with the period it was read for, so the two can never be told apart (RK-211). */
+private class LoadedReport(val period: ReportPeriod, val custom: Pair<Long, Long>?, val report: SalesReport)
 
 /**
  * The report's chart (21 Oct 2026): a bar per hour, day or month of the
@@ -228,7 +290,14 @@ fun SalesChart(bars: List<SalesReport.Bar>, modifier: Modifier = Modifier, heigh
     val top = bars.maxOfOrNull { it.revenue } ?: 0.0
     val fill = c.brandGreenText // brandGreenText: brandGreen stays dark at night (2.08:1 on the night card, 31 Oct 2026); the bars looked empty
     val empty = c.textMuted.copy(alpha = 0.35f)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Said as one sentence (RK-123): the bars are a drawing, and a screen reader found three hours under it and no figure.
+    val best = bars.maxByOrNull { it.revenue }
+    val spoken = listOfNotNull(
+        word(W.srep_chart),
+        if (best != null && top > 0.0) word(W.srep_chart_top, Format.money(top)) + " (" + best.label + ")" else null,
+        if (bars.size > 1) bars.first().label + " – " + bars.last().label else null
+    ).joinToString(". ")
+    Column(modifier.clearAndSetSemantics { contentDescription = spoken }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(word(W.srep_chart), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             if (top > 0.0) Text(word(W.srep_chart_top, Format.money(top)), color = c.textMuted, fontSize = 12.sp, maxLines = 1)

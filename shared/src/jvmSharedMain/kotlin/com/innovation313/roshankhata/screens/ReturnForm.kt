@@ -1,7 +1,7 @@
 package com.innovation313.roshankhata.screens
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,11 +21,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -67,6 +67,8 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
     class Line(val item: com.innovation313.roshankhata.data.SaleItem, val left: Double, private val sale: com.innovation313.roshankhata.data.Sale) {
         var qty by mutableStateOf("")
         val qtyValue: Double get() = Calc.evalAmount(qty) ?: 0.0
+        /** Typed, and not a quantity: the line was left out of the return without a word (RK-209). */
+        val unread: Boolean get() = com.innovation313.roshankhata.data.ReceiveMath.unreadable(qty)
         /** Per unit as paid for: the line's own discount and its share of the ticket's spread over it (the DAO's own rule). */
         val rate: Double get() = ReturnMath.paidRate(sale, item)
         val total: Double get() = com.innovation313.roshankhata.data.SaleMath.lineTotal(qtyValue, rate)
@@ -80,15 +82,34 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
     var posting by mutableStateOf(false)
     var refundMethod by mutableStateOf(if (sale.sale.partyId != null) SaleReturn.ACCOUNT else PaymentMethod.CASH)
     var refundText by mutableStateOf("")
+    /**
+     * This return's own identity from the moment its form opens (RK-046): it goes with the kept form and onto the row, so
+     * the same return posted again after a rebuilt screen is the one already written, not a second refund.
+     */
+    var uid: String = com.innovation313.roshankhata.data.Uid.next()
+        private set
 
-    /** What is typed, flat: the reason, the refund box, then "saleItemId=qty" per line with a quantity (M88). */
-    fun snapshot(): List<String> = listOf(reason, refundText) + lines.filter { it.qty.isNotBlank() }.map { it.item.id.toString() + "=" + it.qty }
+    /** The items whose quantity cannot be read; the return waits while there is one. */
+    fun unread(): List<String> = lines.filter { it.unread }.map { it.item.itemName }
+
+    /**
+     * What is typed, flat: the reason, the refund box, how the refund is paid and the return's identity as tagged fields
+     * (RK-046: a cash refund came back "on the account" after a rotation), then "saleItemId=qty" per line with a quantity
+     * (M88). A form kept before the tags still reads.
+     */
+    fun snapshot(): List<String> = listOf(reason, refundText, "$KEPT_METHOD=$refundMethod", "$KEPT_UID=$uid") + lines.filter { it.qty.isNotBlank() }.map { it.item.id.toString() + "=" + it.qty }
 
     fun restore(saved: List<String>) {
         reason = saved.getOrNull(0).orEmpty()
         refundText = saved.getOrNull(1).orEmpty()
         saved.drop(2).forEach { e ->
             val i = e.indexOf('=')
+            val value = e.substring(i + 1)
+            when (if (i > 0) e.substring(0, i) else "") {
+                // Only a way this ticket may be refunded: a walk-in has no account to keep it on.
+                KEPT_METHOD -> { if (value in PaymentMethod.ALL || (value == SaleReturn.ACCOUNT && hasParty)) refundMethod = value; return@forEach }
+                KEPT_UID -> { if (value.isNotBlank()) uid = value; return@forEach }
+            }
             if (i > 0) lines.firstOrNull { it.item.id.toString() == e.substring(0, i) }?.let { it.qty = e.substring(i + 1) }
         }
     }
@@ -115,8 +136,13 @@ class ReturnDraft(val sale: SaleWithLines, returnedSoFar: Map<Long, Double>, pri
 
     fun toReturn(createdBy: String? = com.innovation313.roshankhata.data.Access.userName) = SaleReturn(
         saleId = sale.sale.id, partyId = sale.sale.partyId, customerName = sale.sale.customerName,
-        total = total, refundMethod = refundMethod, refundAmount = refund, reason = reason.trim(), createdBy = createdBy
+        total = total, refundMethod = refundMethod, refundAmount = refund, reason = reason.trim(), createdBy = createdBy, uid = uid
     )
+
+    private companion object {
+        const val KEPT_METHOD = "method"
+        const val KEPT_UID = "uid"
+    }
 }
 
 fun returnProblemWord(p: ReturnMath.Problem): String = when (p) {
@@ -164,12 +190,13 @@ fun ReturnForm(draft: ReturnDraft, onPost: () -> Unit, onCancel: () -> Unit, mod
         draft.lines.forEach { l ->
             Row(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(0.55f)) {
-                    Text(l.item.itemName, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(l.item.itemName, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(word(W.pos_return_qty_help, Calc.trim(l.item.quantity), Calc.trim(l.item.quantity - l.left)) + " · " + Format.money(l.rate), color = c.textMuted, fontSize = 12.sp)
                 }
                 // A share of the row, not 112 dp (30 Oct 2026, the phone audit: in the phone's dialog the fixed box kept
                 // ~44 dp for the figure and "Miqdar" was clipped).
-                CalcField(l.qty, { l.qty = it }, Modifier.weight(0.45f), kind = CalcKind.QUANTITY, label = word(W.pos_col_qty), enabled = l.left > 0.0)
+                CalcField(l.qty, { l.qty = it }, Modifier.weight(0.45f), kind = CalcKind.QUANTITY, label = word(W.pos_col_qty), enabled = l.left > 0.0,
+                    error = if (l.unread) word(W.enter_valid_amount) else null)
             }
         }
         OutlinedTextField(draft.reason, { draft.reason = it }, Modifier.fillMaxWidth(), label = { Text(word(W.pos_return_reason)) }, singleLine = true)
@@ -185,12 +212,14 @@ fun ReturnForm(draft: ReturnDraft, onPost: () -> Unit, onCancel: () -> Unit, mod
             CalcField(draft.refundText, { draft.refundText = it }, Modifier.fillMaxWidth(), label = word(W.amount), placeholder = Format.money(draft.total))
         }
         message?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) }
+        val unread = draft.unread()
+        unread.firstOrNull()?.let { Text(word(W.line_unreadable, it), color = c.owedToMe, fontSize = 13.sp) }
         val problem = draft.problem
         if (problem != null && draft.toItems().isNotEmpty()) Text(word(returnProblemWord(problem)), color = c.textMuted, fontSize = 12.sp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onCancel) { Text(word(W.cancel), color = c.ink) }
             Spacer(Modifier.weight(1f))
-            Button(onClick = { if (!draft.posting) onPost() }, enabled = problem == null && !draft.posting, colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)) {
+            Button(onClick = { if (!draft.posting) onPost() }, enabled = problem == null && unread.isEmpty() && !draft.posting, colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)) {
                 // The words take the button's own content colour, so a disabled button greys them too (31 Oct 2026:
                 // white on the disabled grey read 1.39:1).
                 Text(word(W.pos_return), fontWeight = FontWeight.Bold)

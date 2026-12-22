@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -28,10 +29,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.innovation313.roshankhata.data.CounterDraft
 import com.innovation313.roshankhata.data.ItemGroups
 import com.innovation313.roshankhata.data.Product
 import com.innovation313.roshankhata.ui.Calc
@@ -59,7 +62,7 @@ fun ItemGrid(
     var choosing by remember { mutableStateOf<ItemGroups.Group?>(null) }
     val categories = remember(products) { ItemGroups.categories(products) }
     val groups = remember(products, category) { ItemGroups.of(products, category) }
-    fun price(p: Product) = (if (hasParty) p.creditPrice ?: p.salePrice else p.salePrice ?: p.creditPrice)
+    fun price(p: Product) = CounterDraft.priceOf(p, hasParty)
     Column(modifier) {
         if (categories.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FilterChip(selected = category == null, onClick = { category = null }, label = { Text(word(W.pos_all), fontSize = 12.sp) })
@@ -78,7 +81,7 @@ fun ItemGrid(
                 val inTicket = (listOf(g.main) + g.variants).sumOf { onTicket(it.id) }
                 Column(
                     Modifier.fillMaxWidth().heightIn(min = 84.dp).background(if (inTicket > 0.0) c.brandGreenText.copy(alpha = 0.18f) else c.surface, RoundedCornerShape(12.dp))
-                        .clickable { if (g.choices.size == 1) onPick(g.choices[0]) else choosing = g }.padding(10.dp),
+                        .clickable(role = Role.Button) { if (g.choices.size == 1) onPick(g.choices[0]) else choosing = g }.padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(g.main.name, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -103,13 +106,14 @@ fun ItemGrid(
             onDismissRequest = { choosing = null },
             title = { Text(word(W.pos_choose_variant, g.main.name)) },
             text = {
-                Column {
+                // Its own scroll (RK-215): from about the tenth pack on, the rows were out of reach on a small phone.
+                Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                     g.choices.forEachIndexed { i, p ->
-                        Row(Modifier.fillMaxWidth().clickable { onPick(p); choosing = null }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (p.id == g.main.id) p.name else ItemGroups.label(p), Modifier.weight(1f), color = c.ink, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(p); choosing = null }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (p.id == g.main.id) p.name else ItemGroups.label(p), Modifier.weight(1f), color = c.ink, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             price(p)?.let { Text(Format.money(it), color = c.inkSoft, fontSize = 14.sp) }
                         }
-                        if (i < g.choices.lastIndex) HorizontalDivider(color = c.pageBg)
+                        if (i < g.choices.lastIndex) HorizontalDivider(color = c.line)
                     }
                 }
             },

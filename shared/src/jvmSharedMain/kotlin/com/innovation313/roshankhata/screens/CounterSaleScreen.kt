@@ -2,6 +2,7 @@ package com.innovation313.roshankhata.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,8 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,14 +33,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,8 +57,8 @@ import com.innovation313.roshankhata.data.CounterDraft
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.PaymentMethod
 import com.innovation313.roshankhata.data.Product
-import com.innovation313.roshankhata.data.ScaleCode
 import com.innovation313.roshankhata.data.SaleMath
+import com.innovation313.roshankhata.data.ScaleCode
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NameSearch
@@ -102,17 +109,28 @@ fun CounterSaleScreen(
     /** The recent tickets (their return, void and invoice), offered on an empty till (null: not offered). */
     onShowRecent: (() -> Unit)? = null,
     /** The shop trade's own example items for a typed line ("Item (Rice, Sugar…)"); null: a plain "Item name". */
-    itemHint: String? = null
+    itemHint: String? = null,
+    /**
+     * Whether the payment step is open, held by the host so its Back can close the step before it asks to leave the ticket
+     * (RK-218); null: the screen keeps it itself, through a rotation too.
+     */
+    payStep: MutableState<Boolean>? = null
 ) {
     val c = LocalRoshanColors.current
-    var paying by remember { mutableStateOf(false) }
+    val ownStep = rememberSaveable { mutableStateOf(false) }
+    var paying by payStep ?: ownStep
     LaunchedEffect(postedTick) { if (postedTick > 0) paying = false }
+    // No payment step over an empty ticket: a screen rebuilt while its sale was being written comes back to the items.
+    LaunchedEffect(draft.lines.isEmpty(), draft.posting) { if (draft.lines.isEmpty() && !draft.posting) paying = false }
+    // A ticket kept from before Android ended the app finds its products once they are read (RK-087).
+    LaunchedEffect(products, onHand, draft.lines.size) { draft.relink(products, onHand) }
     var query by remember { mutableStateOf("") }
     var choosingParty by remember { mutableStateOf(false) }
     // The item grid (21 Oct 2026): tiles to tap instead of the ticket's lines.
-    var grid by remember { mutableStateOf(false) }
+    var grid by rememberSaveable { mutableStateOf(false) }
     val matches = remember(query, products) { if (query.isBlank()) emptyList() else CounterDraft.search(products, query, 8) }
-    LaunchedEffect(draft.partyId) {
+    // The rule too: a kept ticket has its customer before the book's settings are read.
+    LaunchedEffect(draft.partyId, draft.loyalty) {
         val id = draft.partyId
         draft.pointsBalance = if (id != null && draft.loyalty != null) loyaltyBalanceOf?.invoke(id) ?: 0.0 else 0.0
     }
@@ -126,7 +144,7 @@ fun CounterSaleScreen(
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it; unknownCode = false }, modifier = Modifier.weight(1f).testTag("posSearch"),
-                    placeholder = { Text(word(W.pos_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true,
+                    label = { Text(word(W.pos_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = {
                         val q = query.trim()
@@ -151,25 +169,30 @@ fun CounterSaleScreen(
             }
             if (unknownCode) Text(word(W.pos_barcode_unknown), color = c.owedToMe, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             if (matches.isNotEmpty()) {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).background(c.surface, RoundedCornerShape(12.dp))) {
+                // At most 240 dp, with its own scroll (RK-215): eight matches and the keyboard pushed the total and Pay off the screen.
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).background(c.surface, RoundedCornerShape(12.dp)).heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
                     matches.forEachIndexed { i, p ->
-                        Row(Modifier.fillMaxWidth().clickable { ring(p) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { ring(p) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(p.name, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(p.name, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 val under = listOfNotNull(p.company, onHand[p.id]?.let { "${Calc.trim(it)} ${com.innovation313.roshankhata.data.UnitWords.label(p.defaultUnit)}".trim() })
                                 if (under.isNotEmpty()) Text(under.joinToString(" · "), color = c.textMuted, fontSize = 12.sp, maxLines = 1)
                             }
-                            (if (draft.hasParty) p.creditPrice ?: p.salePrice else p.salePrice)?.let {
+                            // The price it will ring up at (RK-218): one with only a credit price showed none here.
+                            CounterDraft.priceOf(p, draft.hasParty)?.let {
                                 Text(Format.money(it), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
-                        if (i < matches.lastIndex) HorizontalDivider(color = c.pageBg)
+                        if (i < matches.lastIndex) HorizontalDivider(color = c.line)
                     }
                 }
             }
-            if (products.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (products.isNotEmpty() || heldCount > 0) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected = !grid, onClick = { grid = false }, label = { Text(word(W.pos_ticket) + if (draft.lines.isNotEmpty()) " (" + draft.lines.size + ")" else "", fontSize = 12.sp) })
                 FilterChip(selected = grid, onClick = { grid = true }, label = { Text(word(W.pos_items), fontSize = 12.sp) })
+                // The held tickets always one tap away, so the button below stays Hold while a ticket is open (RK-214): with one
+                // held, a second customer could not be parked.
+                if (heldCount > 0) FilterChip(selected = false, onClick = onShowHeld, label = { Text(word(W.held_count, heldCount), fontSize = 12.sp) }, modifier = Modifier.testTag("posHeldChip"))
             }
             if (grid) {
                 ItemGrid(
@@ -183,14 +206,14 @@ fun CounterSaleScreen(
                 }
             } else {
                 LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    itemsIndexed(draft.lines, key = { _, l -> System.identityHashCode(l) }) { _, line ->
+                    itemsIndexed(draft.lines, key = { _, l -> l.key }) { _, line ->
                         Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 if (line.productId == null) {
-                                    OutlinedTextField(line.name, { line.name = it }, Modifier.weight(1f), placeholder = { Text(itemHint ?: word(W.item_name_hint), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }, singleLine = true)
+                                    OutlinedTextField(line.name, { line.name = it }, Modifier.weight(1f), label = { Text(itemHint ?: word(W.item_name_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true)
                                 } else {
                                     Column(Modifier.weight(1f)) {
-                                        Text(line.name, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(line.name, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                         line.shortBy?.let { Text(word(W.pos_stock_low, Calc.trim(line.onHand ?: 0.0)), color = c.owedToMe, fontSize = 12.sp) }
                                         // "Tax %: 33" — the word already carries its % (it read "Tax % 33%", 30 Oct 2026).
                                         line.taxRate?.takeIf { it > 0.0 }?.let { Text(word(W.pos_tax) + ": " + Calc.trim(it), color = c.textMuted, fontSize = 12.sp) }
@@ -203,7 +226,7 @@ fun CounterSaleScreen(
                                     }
                                 }
                                 Text(Format.money(line.total), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                TextButton(onClick = { draft.remove(line) }) { Text("✕", color = c.textMuted) }
+                                RemoveButton(line.name.ifBlank { word(W.item_name_hint) }) { draft.remove(line) }
                             }
                             // Quantity and rate share a row, the discount has its own (30 Oct 2026, the phone audit: three
                             // across left each box ~28 dp of text — "Discount" read "Di" and a rate of 1,250 was hidden).
@@ -231,8 +254,8 @@ fun CounterSaleScreen(
                     // 111 dp, and "Next: payment" read "Next: pa…" at 150% and in Indonesian at 85%.
                     val pad = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     val two = androidx.compose.ui.text.style.TextAlign.Center
-                    if (heldCount > 0) OutlinedButton(onClick = onShowHeld, modifier = side, contentPadding = pad) { Text(word(W.pos_held_tickets, heldCount), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = two) }
-                    else if (draft.lines.isNotEmpty()) OutlinedButton(onClick = onHold, modifier = side, contentPadding = pad) { Text(word(W.pos_hold), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = two) }
+                    if (draft.lines.isNotEmpty()) OutlinedButton(onClick = onHold, modifier = side.testTag("posHold"), contentPadding = pad) { Text(word(W.pos_hold), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = two) }
+                    else if (heldCount > 0) OutlinedButton(onClick = onShowHeld, modifier = side, contentPadding = pad) { Text(word(W.pos_held_tickets, heldCount), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = two) }
                     // Recent sales in sight (24 Oct 2026: they were only in the top bar's menu, and never found).
                     else if (onShowRecent != null) OutlinedButton(onClick = onShowRecent, modifier = side.testTag("posRecent"), contentPadding = pad) { Text(word(W.pos_recent), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = two) }
                     Button(
@@ -254,23 +277,28 @@ fun CounterSaleScreen(
                 }
                 if (choosingParty) {
                     var q by remember { mutableStateOf("") }
-                    OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), placeholder = { Text(word(W.search_parties)) }, singleLine = true)
+                    OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), label = { Text(word(W.search_parties)) }, singleLine = true)
                     // With nothing typed, the customers dealt with most recently come first; a search finds anyone.
                     // The list scrolls inside its own box (30 Oct 2026, the owner's phone: it stood 260 dp tall
                     // with no scroll of its own, so the names below its foot could not be reached).
                     val needle = q.trim().lowercase()
-                    val shown = parties.filter { it.isCustomer && NameSearch.matches(it.name, it.phone, needle) }
-                        .let { found -> if (needle.isEmpty()) found.sortedByDescending { it.lastActivity } else found }
-                        .take(50)
+                    // Found again only when the search or the customers change (RK-218), not on every redraw of the step.
+                    val shown = remember(needle, parties) {
+                        parties.filter { it.isCustomer && NameSearch.matches(it.name, it.phone, needle) }
+                            .let { found -> if (needle.isEmpty()) found.sortedByDescending { it.lastActivity } else found }
+                            .take(50)
+                    }
                     Column(Modifier.fillMaxWidth().heightIn(max = 300.dp).background(c.surface, RoundedCornerShape(12.dp)).verticalScroll(rememberScrollState())) {
+                        if (shown.isEmpty() && needle.isNotEmpty()) Text(word(W.no_matching_parties), Modifier.padding(14.dp), color = c.textMuted, fontSize = 14.sp)
                         shown.forEachIndexed { i, p ->
-                            Row(Modifier.fillMaxWidth().clickable { draft.setParty(p.id, p.name); choosingParty = false }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(Format.name(p.name), Modifier.weight(1f), color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                // A settled account says nothing; one that owes says how much, in the khata's colour.
-                                if (com.innovation313.roshankhata.data.Money.isPositive(p.balance) || com.innovation313.roshankhata.data.Money.isNegative(p.balance))
-                                    Text(Format.customerBalance(p.balance), color = if (p.balance > 0) c.owedToMe else c.iOwe, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                            Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { draft.setParty(p.id, p.name); choosingParty = false }.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                                Text(Format.name(p.name), Modifier.fillMaxWidth(), color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                // A settled account says nothing; one that owes says how much and which way it runs, in the
+                                // khata's words and colour (RK-009: "- Rs 5,000" read as the shop owing him).
+                                if (com.innovation313.roshankhata.data.Money.isNotZero(p.balance))
+                                    Text(Format.customerBalanceBare(p.balance) + " · " + word(balanceSideWord(p.balance)), color = balanceColour(p.balance), fontSize = 12.sp)
                             }
-                            if (i < shown.lastIndex) HorizontalDivider(color = c.pageBg)
+                            if (i < shown.lastIndex) HorizontalDivider(color = c.line)
                         }
                     }
                 }
@@ -297,12 +325,17 @@ fun CounterSaleScreen(
                     // Settled to whole rupees, as on the computer (23 Oct 2026, the review): the paisa no drawer holds.
                     // A switch, with what the rounding moved beside it (30 Oct 2026: a chip reading "0" did not
                     // look like something to press, and said nothing of whether rounding was on).
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // The whole row is the switch (RK-287), so a screen reader says "Round off" with its on or off.
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = draft.roundToWhole, role = Role.Switch, onValueChange = { draft.roundToWhole = it }).testTag("posRoundOff"),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         Text(word(W.pos_round_off), Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
-                        if (draft.roundToWhole && draft.totals.roundOff != 0.0) Text(Format.money(draft.totals.roundOff), color = c.ink, fontSize = 13.sp, maxLines = 1, softWrap = false)
-                        androidx.compose.material3.Switch(checked = draft.roundToWhole, onCheckedChange = { draft.roundToWhole = it }, modifier = Modifier.testTag("posRoundOff"))
+                        // With its minus, as the receipt prints it (RK-210): 1,250.40 settled to 1,250 is − Rs 0.40.
+                        if (draft.roundToWhole && draft.totals.roundOff != 0.0) Text(Format.signedIfNegative(draft.totals.roundOff), color = c.ink, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                        androidx.compose.material3.Switch(checked = draft.roundToWhole, onCheckedChange = null)
                     }
-                    HorizontalDivider(color = c.pageBg)
+                    HorizontalDivider(color = c.line)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                         Text(Format.money(draft.totals.grandTotal), color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -324,7 +357,7 @@ fun CounterSaleScreen(
                         // kept ~47 dp of text and the long label wrapped to four lines inside the box).
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             CalcField(p.amount, { p.amount = it }, Modifier.weight(1f).testTag("posPayAmount"), label = word(W.amount))
-                            TextButton(onClick = { draft.removePayment(p) }) { Text("✕", color = c.textMuted) }
+                            RemoveButton(methodWord(p.method)) { draft.removePayment(p) }
                         }
                         if (p.method != PaymentMethod.CASH) OutlinedTextField(p.reference, { p.reference = it }, Modifier.fillMaxWidth(), label = { Text(word(W.pos_reference_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true)
                     }
@@ -347,7 +380,7 @@ fun CounterSaleScreen(
                     rest > com.innovation313.roshankhata.data.Money.halfCoin -> Text(word(W.pos_err_walk_in_unpaid), color = c.owedToMe, fontSize = 13.sp)
                     // Change is handed back only out of cash; a wallet or bank payment over the ticket is refused,
                     // and says so below instead (8 Nov review L118: "Change Rs 150" beside a greyed button).
-                    rest < -com.innovation313.roshankhata.data.Money.halfCoin && draft.problem != SaleMath.Problem.OVERPAID -> Figure(word(W.pos_change), Format.money(-rest), c.iOwe)
+                    rest < -com.innovation313.roshankhata.data.Money.halfCoin && draft.problem != SaleMath.Problem.OVERPAID -> Figure(word(W.pos_change), Format.money(-rest), c.iOwe, Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite })
                 }
                 message?.let { Text(it, color = c.inkSoft, fontSize = 13.sp) }
                 Spacer(Modifier.height(8.dp))
@@ -358,7 +391,8 @@ fun CounterSaleScreen(
             Row(Modifier.fillMaxWidth().background(c.surface).padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // Shared by weight, the main button twice the other (30 Oct 2026, the phone audit: in Roman Urdu or
                 // Indonesian, or English at 150%, "Complete sale" wrapped oddly beside a free-sized Cancel).
-                OutlinedButton(onClick = { paying = false }, modifier = Modifier.weight(1f)) { Text(word(W.cancel), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                // It only goes back to the items, so it says that (RK-218): "Cancel" is the app's word for a voided sale.
+                OutlinedButton(onClick = { paying = false }, modifier = Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)) { Text(word(W.pos_back_to_ticket), color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
                 Button(
                     onClick = { onComplete() }, enabled = problem == null && !draft.posting,
                     colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen), modifier = Modifier.weight(2f).testTag("posComplete")
@@ -382,9 +416,9 @@ fun CounterHowTo(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Figure(label: String, figure: String, color: Color? = null) {
+private fun Figure(label: String, figure: String, color: Color? = null, modifier: Modifier = Modifier) {
     val c = LocalRoshanColors.current
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), color = c.inkSoft, fontSize = 13.sp)
         Text(figure, color = color ?: c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     }

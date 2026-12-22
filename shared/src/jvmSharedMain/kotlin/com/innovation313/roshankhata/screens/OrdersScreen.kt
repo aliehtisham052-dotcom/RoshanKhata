@@ -11,13 +11,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -26,37 +25,44 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.Access
+import com.innovation313.roshankhata.data.AppFailures
+import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.Automations
-import com.innovation313.roshankhata.data.BillItem
 import com.innovation313.roshankhata.data.CounterDraft
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.LedgerEntry
-import com.innovation313.roshankhata.data.LineMath
 import com.innovation313.roshankhata.data.OrderDraft
 import com.innovation313.roshankhata.data.OrderStatus
 import com.innovation313.roshankhata.data.OrderSummary
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.PurchaseOrder
-import com.innovation313.roshankhata.data.PurchaseOrderItem
-import com.innovation313.roshankhata.data.PurchaseOrderWithLines
+import com.innovation313.roshankhata.data.ReceiveDraft
+import com.innovation313.roshankhata.data.ReceiveMath
 import com.innovation313.roshankhata.data.SupplierBill
 import com.innovation313.roshankhata.data.orderText
-import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.NameSearch
 import com.innovation313.roshankhata.words.LocalWords
@@ -94,26 +100,53 @@ fun OrdersScreen(
     val c = LocalRoshanColors.current
     val scope = rememberCoroutineScope()
     val words = LocalWords.current
-    val orders by remember { dao.observeOrders() }.collectAsState(emptyList())
+    // Loading and "could not be read" are their own states (RK-128): the page said "No orders yet" before it had looked.
+    var again by remember { mutableStateOf(0) }
+    val read by remember(again) { dao.observeOrders().asRead() }.collectAsState(Read.Loading)
+    val orders = (read as? Read.Ready)?.value.orEmpty()
     var suppliers by remember { mutableStateOf<List<PartyWithBalance>>(emptyList()) }
     var editing by remember { mutableStateOf<OrderDraft?>(null) }
-    var receiving by remember { mutableStateOf<PurchaseOrderWithLines?>(null) }
+    var receiving by remember { mutableStateOf<ReceiveDraft?>(null) }
     var told by remember { mutableStateOf<String?>(null) }
-    // A new order that a rotation, dark mode or a killed process interrupted comes back as it was typed (M88).
+    // Why the open form is still open: its save failed (RK-085). Said in red above Save, the typing untouched.
+    var failed by remember { mutableStateOf<String?>(null) }
+    var closing by remember { mutableStateOf<OrderSummary?>(null) }
+    // The order handed to WhatsApp or the share sheet: whether it went is the owner's to say (RK-216).
+    var handedOver by rememberSaveable { mutableStateOf<Long?>(null) }
+    val here = remember { booleanArrayOf(true) }
+    DisposableEffect(Unit) { onDispose { here[0] = false } }
+    // A new order, or goods being received, that a rotation, dark mode or a killed process interrupted comes back as it was
+    // typed (M88; the batches and expiries of received goods since RK-126).
     val kept = remember { keep?.read() }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
+    var restoring by remember { mutableStateOf(kept != null) }
+    LaunchedEffect(Unit) {
         kept?.let { k ->
-            val d = OrderDraft(null, withContext(Dispatchers.IO) { dao.productsOnce() })
-            if (editing == null && d.restore(k)) editing = d
+            val receivedOf = ReceiveDraft.orderIdOf(k)
+            if (receivedOf != null) {
+                val o = withContext(Dispatchers.IO) { runCatching { dao.orderWithLines(receivedOf) }.getOrNull() }
+                val waiting = o != null && (o.order.status == OrderStatus.DRAFT || o.order.status == OrderStatus.SENT)
+                if (o != null && waiting && editing == null && receiving == null) ReceiveDraft(o).let { d -> if (d.restore(k)) receiving = d }
+            } else {
+                val d = OrderDraft(null, withContext(Dispatchers.IO) { runCatching { dao.productsOnce() }.getOrDefault(emptyList()) })
+                if (editing == null && receiving == null && d.restore(k)) editing = d
+            }
+        }
+        restoring = false
+    }
+    LaunchedEffect(editing, receiving, restoring) {
+        if (keep == null || restoring) return@LaunchedEffect
+        val order = editing
+        val goods = receiving
+        when {
+            // Nothing is kept while it is being written: a screen rebuilt in that moment would offer the same order again.
+            goods != null -> snapshotFlow { if (goods.saving) null else goods.snapshot() }.collect { keep.write(it) }
+            order != null && order.existing == null -> snapshotFlow { if (order.saving) null else order.snapshot() }.collect { keep.write(it) }
+            else -> keep.write(null)
         }
     }
-    androidx.compose.runtime.LaunchedEffect(editing) {
-        val d = editing
-        if (keep == null) return@LaunchedEffect
-        if (d == null || d.existing != null) { if (kept == null || d == null) keep.write(null) }
-        else androidx.compose.runtime.snapshotFlow { d.snapshot() }.collect { keep.write(it) }
+    LaunchedEffect(orders) {
+        withContext(Dispatchers.IO) { runCatching { dao.partiesWithBalanceOnce().filter { !it.isCustomer } } }.onSuccess { suppliers = it }
     }
-    androidx.compose.runtime.LaunchedEffect(orders) { suppliers = withContext(Dispatchers.IO) { dao.partiesWithBalanceOnce().filter { !it.isCustomer } } }
     val may = Access.can(Access.Permission.STOCK_ADJUST)
     // The actions show when the user may, or when a manager's PIN can be asked for.
     val offered = may || onNeed != null
@@ -139,75 +172,139 @@ fun OrdersScreen(
                 val known = withContext(Dispatchers.IO) { dao.partiesWithBalanceOnce().filter { !it.isCustomer }.map { it.id }.toSet() }
                 if (supplier != null && supplier in known) draft.partyId = supplier
             }
+            failed = null
             editing = draft
+        }
+    }
+
+    /**
+     * One write of a form: Save waits from the tap (RK-004, RK-213), the write is not the screen's to cancel, and the form
+     * closes only once it is written (RK-085). A failure on a screen that is gone is told by the app itself.
+     */
+    fun write(setSaving: (Boolean) -> Unit, block: suspend () -> String?) {
+        setSaving(true)
+        failed = null
+        keep?.write(null)
+        AppScope.launch {
+            val r = runCatching { block() }
+            withContext(Dispatchers.Main) {
+                setSaving(false)
+                r.onSuccess { told = it; editing = null; receiving = null }
+                    .onFailure { e -> if (here[0]) failed = words.text(W.save_failed_not_saved) else AppFailures.report(e) }
+            }
         }
     }
 
     // The notification's tap: the draft at once, once (the phone passes it only on a fresh screen).
     var startedLow by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(startLow) { if (startLow && !startedLow) { startedLow = true; newOrder(true) } }
+    LaunchedEffect(startLow) { if (startLow && !startedLow) { startedLow = true; newOrder(true) } }
 
     editing?.let { draft ->
-        OrderEditor(draft, suppliers, itemHint, onCancel = { editing = null }) {
-            scope.launch {
-                val order = PurchaseOrder(id = draft.existing?.order?.id ?: 0, partyId = draft.partyId!!, note = draft.note.trim().ifBlank { null }, createdBy = Access.userName)
-                val id = withContext(Dispatchers.IO) { runCatching { dao.saveOrder(order, draft.toItems()) }.getOrNull() }
-                told = id?.let { withContext(Dispatchers.IO) { dao.getOrder(it)?.orderNumber } }?.let { words.text(W.po_saved, it) }
-                editing = null
+        OrderEditor(draft, suppliers, itemHint, failed, onCancel = { editing = null; failed = null }) {
+            val supplier = draft.partyId
+            if (supplier != null && !draft.saving && draft.problem() == null) {
+                val order = PurchaseOrder(id = draft.existing?.order?.id ?: 0, partyId = supplier, note = draft.note.trim().ifBlank { null }, createdBy = Access.userName)
+                val items = draft.toItems()
+                write({ draft.saving = it }) {
+                    val id = dao.saveOrder(order, items)
+                    // Written: a number that cannot be read back is no failure, or the same order would be saved twice.
+                    runCatching { dao.getOrder(id)?.orderNumber }.getOrNull()?.let { words.text(W.po_saved, it) }
+                }
             }
         }
         return
     }
-    receiving?.let { o ->
-        ReceiveEditor(o, pickDay, onCancel = { receiving = null }) { items, billNumber, total ->
-            scope.launch {
-                val bill = SupplierBill(partyId = o.order.partyId, billNumber = billNumber, totalAmount = LineMath.round(total), note = o.order.orderNumber)
-                val entry = if (total > 0.0) LedgerEntry(partyId = o.order.partyId, amount = LineMath.round(total), isGiven = false, note = o.order.orderNumber, entryNumber = "") else null
-                val r = withContext(Dispatchers.IO) { runCatching { dao.receiveOrder(o.order.id, bill, items, entry) } }
-                told = r.fold({ words.text(W.po_status_received) + " " + o.order.orderNumber }, { it.message })
-                receiving = null
+    receiving?.let { goods ->
+        ReceiveEditor(goods, pickDay, failed, onCancel = { receiving = null; failed = null }) {
+            if (!goods.saving && goods.problem() == null && !goods.totalUnreadable) {
+                val o = goods.order.order
+                val total = goods.total
+                val items = goods.toItems()
+                val bill = SupplierBill(partyId = o.partyId, billNumber = goods.billNumber.trim().ifBlank { null }, totalAmount = total, note = o.orderNumber)
+                val entry = if (total > 0.0) LedgerEntry(partyId = o.partyId, amount = total, isGiven = false, note = o.orderNumber, entryNumber = "") else null
+                write({ goods.saving = it }) {
+                    dao.receiveOrder(o.id, bill, items, entry)
+                    words.text(W.po_status_received) + " " + o.orderNumber
+                }
             }
         }
         return
+    }
+    closing?.let { o ->
+        // Closing an order cannot be taken back (RK-216): it asks, naming the order and its supplier.
+        AlertDialog(
+            onDismissRequest = { closing = null },
+            text = { Text(word(W.order_close_ask, o.orderNumber + " · " + Format.name(o.partyName))) },
+            confirmButton = {
+                TextButton(onClick = {
+                    closing = null
+                    scope.launch {
+                        val ok = withContext(Dispatchers.IO) { runCatching { dao.setOrderStatus(o.id, OrderStatus.CLOSED) } }.isSuccess
+                        told = if (ok) null else words.text(W.save_failed_not_saved)
+                    }
+                }) { Text(word(W.po_close), color = c.owedToMe, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = { TextButton(onClick = { closing = null }) { Text(word(W.cancel), color = c.ink) } }
+        )
     }
 
     Column(modifier.fillMaxSize().background(c.pageBg)) {
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // Half the row each, two lines allowed (30 Oct 2026, the phone audit: in Indonesian, or English at 130%,
             // the two free-sized buttons ran past a 360 dp screen).
-            Button(onClick = { newOrder(false) }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen)) { Text(word(W.po_new), color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-            OutlinedButton(onClick = { newOrder(true) }, modifier = Modifier.weight(1f)) { Text(word(W.po_from_low), color = c.ink, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            Button(onClick = { newOrder(false) }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen)) { Text(word(W.po_new), color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center) }
+            OutlinedButton(onClick = { newOrder(true) }, modifier = Modifier.weight(1f)) { Text(word(W.po_from_low), color = c.ink, maxLines = 2, textAlign = TextAlign.Center) }
         }
         told?.let { Text(it, Modifier.padding(horizontal = 16.dp), color = c.inkSoft, fontSize = 13.sp) }
-        if (orders.isEmpty()) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(word(W.po_none), color = c.textMuted) }; return }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(orders, key = { it.id }) { o ->
-                Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(o.orderNumber + " · " + Format.name(o.partyName), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(Format.dateTime(o.timestamp) + " · " + o.itemCount, color = c.textMuted, fontSize = 12.sp)
-                        }
-                        Text(orderStatusWord(o.status), color = if (o.status == OrderStatus.RECEIVED) c.brandGreenText else c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    // Two rows: Send and Goods arrived share the first, Edit and Close the second (30 Oct 2026, the phone
-                    // audit: four text buttons in one row needed ~434 dp of ~312 and "Close order" had no room).
-                    if (o.status == OrderStatus.DRAFT || o.status == OrderStatus.SENT) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(modifier = Modifier.weight(1f), onClick = {
-                            scope.launch {
-                                val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch
-                                onSend(suppliers.firstOrNull { it.id == o.partyId }?.phone, orderText(words, shopName, full, o.partyName))
-                                withContext(Dispatchers.IO) { dao.setOrderStatus(o.id, OrderStatus.SENT) }
+        ReadBox(read, onRetry = { again++ }) { list ->
+            if (list.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(word(W.po_none), color = c.textMuted) }
+            else LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(list, key = { it.id }) { o ->
+                    Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(o.orderNumber + " · " + Format.name(o.partyName), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(Format.dateTime(o.timestamp) + " · " + word(W.order_items_count, o.itemCount), color = c.textMuted, fontSize = 12.sp)
                             }
-                        }) { Text(word(W.po_send), color = c.brandGreenText, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                        if (offered) TextButton(modifier = Modifier.weight(1f), onClick = { gated { scope.launch { receiving = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } } } }) { Text(word(W.po_receive), color = c.brandGreenText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    }
-                    if ((o.status == OrderStatus.DRAFT || o.status == OrderStatus.SENT) && offered) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (o.status == OrderStatus.DRAFT) TextButton(onClick = { gated {
-                            scope.launch { val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch; editing = OrderDraft(full, withContext(Dispatchers.IO) { dao.productsOnce() }) }
-                        } }) { Text(word(W.edit), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                        Spacer(Modifier.weight(1f))
-                        TextButton(onClick = { gated { scope.launch { withContext(Dispatchers.IO) { dao.setOrderStatus(o.id, OrderStatus.CLOSED) } } } }) { Text(word(W.po_close), color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            Text(orderStatusWord(o.status), color = if (o.status == OrderStatus.RECEIVED) c.brandGreenText else c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        // Two rows: Send and Goods arrived share the first, Edit and Close the second (30 Oct 2026, the phone
+                        // audit: four text buttons in one row needed ~434 dp of ~312 and "Close order" had no room). Two lines
+                        // of words each (RK-218: one line was cut from about 130% text).
+                        if (o.status == OrderStatus.DRAFT || o.status == OrderStatus.SENT) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            TextButton(modifier = Modifier.weight(1f), onClick = {
+                                scope.launch {
+                                    val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch
+                                    onSend(suppliers.firstOrNull { it.id == o.partyId }?.phone, orderText(words, shopName, full, o.partyName))
+                                    handedOver = o.id
+                                }
+                            }) { Text(word(W.po_send), color = c.brandGreenText, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                            if (offered) TextButton(modifier = Modifier.weight(1f), onClick = { gated { scope.launch {
+                                val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch
+                                failed = null
+                                receiving = ReceiveDraft(full)
+                            } } }) { Text(word(W.po_receive), color = c.brandGreenText, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                        }
+                        // "Sent" was written the moment WhatsApp opened, even when the owner came back without sending (RK-216).
+                        if (o.status == OrderStatus.DRAFT && handedOver == o.id) OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
+                            scope.launch {
+                                val ok = withContext(Dispatchers.IO) { runCatching { dao.setOrderStatus(o.id, OrderStatus.SENT) } }.isSuccess
+                                if (ok) handedOver = null
+                                told = if (ok) null else words.text(W.save_failed_not_saved)
+                            }
+                        }) { Text(word(W.order_mark_sent), color = c.brandGreenText) }
+                        if ((o.status == OrderStatus.DRAFT || o.status == OrderStatus.SENT) && offered) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (o.status == OrderStatus.DRAFT) TextButton(onClick = { gated {
+                                scope.launch {
+                                    val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch
+                                    val products = withContext(Dispatchers.IO) { dao.productsOnce() }
+                                    failed = null
+                                    editing = OrderDraft(full, products)
+                                }
+                            } }) { Text(word(W.edit), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            Spacer(Modifier.weight(1f))
+                            TextButton(onClick = { gated { closing = o } }) { Text(word(W.po_close), color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        }
                     }
                 }
             }
@@ -226,16 +323,16 @@ fun orderStatusWord(s: String): String = word(
 )
 
 @Composable
-private fun OrderEditor(draft: OrderDraft, suppliers: List<PartyWithBalance>, itemHint: String?, onCancel: () -> Unit, onSave: () -> Unit) {
+private fun OrderEditor(draft: OrderDraft, suppliers: List<PartyWithBalance>, itemHint: String?, failed: String?, onCancel: () -> Unit, onSave: () -> Unit) {
     val c = LocalRoshanColors.current
     var query by remember { mutableStateOf("") }
     var partyQuery by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().background(c.pageBg).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(word(if (draft.existing == null) W.po_new else W.edit), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(draft.existing?.let { word(W.edit) + " · " + it.order.orderNumber } ?: word(W.po_new), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         val chosen = suppliers.firstOrNull { it.id == draft.partyId }
         if (chosen != null) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(word(W.po_supplier) + ": " + Format.name(chosen.name), Modifier.weight(1f), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            TextButton(onClick = { draft.partyId = null }) { Text(word(W.edit), color = c.brandGreenText) }
+            TextButton(onClick = { draft.partyId = null }) { Text(word(W.season_change), color = c.brandGreenText) }
         } else {
             OutlinedTextField(partyQuery, { partyQuery = it }, Modifier.fillMaxWidth(), label = { Text(word(W.po_supplier)) }, singleLine = true)
             // The book's suppliers to tap, under their own heading (3 Nov 2026, the owner's photo: a bare card with one
@@ -243,26 +340,30 @@ private fun OrderEditor(draft: OrderDraft, suppliers: List<PartyWithBalance>, it
             if (suppliers.isEmpty()) Text(word(W.po_no_suppliers), color = c.textMuted, fontSize = 14.sp)
             else Text(word(W.filter_type_suppliers), color = c.textMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             if (suppliers.isNotEmpty()) Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState()).background(c.surface, RoundedCornerShape(12.dp))) {
-                suppliers.filter { NameSearch.matches(it.name, it.phone, partyQuery.trim().lowercase()) }.take(20).forEach { p ->
-                    Text(Format.name(p.name), Modifier.fillMaxWidth().clickable { draft.partyId = p.id }.padding(12.dp), color = c.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Start, fontSize = 15.sp)
-                    HorizontalDivider(color = c.pageBg)
+                val found = remember(suppliers, partyQuery) { suppliers.filter { NameSearch.matches(it.name, it.phone, partyQuery.trim().lowercase()) }.take(20) }
+                if (found.isEmpty()) Text(word(W.no_matching_parties), Modifier.padding(12.dp), color = c.textMuted, fontSize = 14.sp)
+                found.forEach { p ->
+                    Text(Format.name(p.name), Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { draft.partyId = p.id }.padding(12.dp), color = c.ink, textAlign = TextAlign.Start, fontSize = 15.sp)
+                    HorizontalDivider(color = c.line)
                 }
             }
         }
-        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = { Text(word(W.pos_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true)
+        OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(word(W.pos_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true)
         if (query.isNotBlank()) Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp))) {
-            CounterDraft.search(draft.products, query, 8).forEach { p ->
-                Text(p.name, Modifier.fillMaxWidth().clickable { draft.add(p); query = "" }.padding(12.dp), color = c.ink, fontSize = 15.sp)
-                HorizontalDivider(color = c.pageBg)
+            val found = remember(draft, query) { CounterDraft.search(draft.products, query, 8) }
+            if (found.isEmpty()) Text(word(W.products_no_match), Modifier.padding(12.dp), color = c.textMuted, fontSize = 14.sp)
+            found.forEach { p ->
+                Text(p.name, Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { draft.add(p); query = "" }.padding(12.dp), color = c.ink, fontSize = 15.sp)
+                HorizontalDivider(color = c.line)
             }
         }
         if (draft.lines.isEmpty()) Text(word(W.po_lines_empty), color = c.textMuted)
         draft.lines.forEach { l ->
             Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    if (l.productId == null) OutlinedTextField(l.name, { l.name = it }, Modifier.weight(1f), placeholder = { Text(itemHint ?: word(W.item_name_hint), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }, singleLine = true)
+                    if (l.productId == null) OutlinedTextField(l.name, { l.name = it }, Modifier.weight(1f), label = { Text(itemHint ?: word(W.item_name_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = true)
                     else Text(l.name, Modifier.weight(1f), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    TextButton(onClick = { draft.lines.remove(l) }) { Text("✕", color = c.textMuted) }
+                    RemoveButton(l.name.ifBlank { word(W.item_name_hint) }) { draft.lines.remove(l) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CalcField(l.qty, { l.qty = it }, Modifier.weight(1f), kind = CalcKind.QUANTITY, label = word(W.pos_col_qty) + (com.innovation313.roshankhata.data.UnitWords.label(l.unit).let { u -> if (u.isEmpty()) "" else " ($u)" }))
@@ -275,34 +376,36 @@ private fun OrderEditor(draft: OrderDraft, suppliers: List<PartyWithBalance>, it
         // Why Save waits: a greyed button with no word (the owner's photo). Lines missing are said above already.
         if (draft.partyId == null && draft.lines.isNotEmpty() && suppliers.isNotEmpty())
             Text(word(W.po_pick_supplier), color = c.textMuted, fontSize = 13.sp)
+        // A line that cannot be read stops the Save and is named (RK-209): it was dropped from the order unseen.
+        val problem = draft.problem()
+        problem?.let { Text(ReceiveMath.say(LocalWords.current, it), color = c.owedToMe, fontSize = 13.sp) }
+        failed?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onCancel) { Text(word(W.cancel), color = c.ink) }
             Spacer(Modifier.weight(1f))
-            Button(onClick = onSave, enabled = draft.valid, colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)) { Text(word(W.save), fontWeight = FontWeight.Bold) }
+            Button(onClick = onSave, enabled = draft.valid && problem == null && !draft.saving, colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)) { Text(word(W.save), fontWeight = FontWeight.Bold) }
         }
     }
 }
 
+/** The ✕ that takes one line away, with a spoken name ("Remove Urea"): a screen reader read the sign, or nothing (RK-137). */
+@Composable
+internal fun RemoveButton(what: String, onClick: () -> Unit) {
+    val spoken = word(W.cd_remove_item, what)
+    TextButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = spoken }) { Text("✕", color = LocalRoshanColors.current.textMuted) }
+}
+
 @Composable
 private fun ReceiveEditor(
-    o: PurchaseOrderWithLines, pickDay: ((Long, (Long) -> Unit) -> Unit)?, onCancel: () -> Unit,
-    onSave: (items: List<BillItem>, billNumber: String?, total: Double) -> Unit
+    draft: ReceiveDraft, pickDay: ((Long, (Long) -> Unit) -> Unit)?, failed: String?, onCancel: () -> Unit, onSave: () -> Unit
 ) {
     val c = LocalRoshanColors.current
-    class Got(val item: PurchaseOrderItem) {
-        var qty by mutableStateOf(Calc.trim(item.quantity))
-        var rate by mutableStateOf(item.rate?.let { Calc.trim(it) }.orEmpty())
-        var batch by mutableStateOf("")
-        /** The batch's expiry as it arrived; none for goods that do not expire. */
-        var expiry by mutableStateOf<Long?>(null)
-    }
-    val got = remember { o.items.map { Got(it) } }
-    var billNumber by remember { mutableStateOf("") }
-    val total = got.sumOf { (Calc.evalAmount(it.qty) ?: 0.0) * (Calc.evalAmount(it.rate) ?: 0.0) }
+    // The items with no rate, once Save is pressed: asked, not left out of the debt unseen (RK-209).
+    var asking by remember { mutableStateOf<List<String>>(emptyList()) }
     Column(Modifier.fillMaxSize().background(c.pageBg).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(word(W.po_receive) + " · " + o.order.orderNumber, color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        OutlinedTextField(billNumber, { billNumber = it }, Modifier.fillMaxWidth(), label = { Text(word(W.bill_number_hint)) }, singleLine = true)
-        got.forEach { g ->
+        Text(word(W.po_receive) + " · " + draft.order.order.orderNumber, color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        OutlinedTextField(draft.billNumber, { draft.billNumber = it }, Modifier.fillMaxWidth(), label = { Text(word(W.bill_number_hint)) }, singleLine = true)
+        draft.got.forEach { g ->
             Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(g.item.itemName, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -321,20 +424,32 @@ private fun ReceiveEditor(
                 }
             }
         }
+        // The paper bill's own total; blank, it follows the lines, whose sum is its hint (RK-209).
+        CalcField(
+            draft.billTotal, { draft.billTotal = it }, Modifier.fillMaxWidth(), label = word(W.bill_total_box), placeholder = Format.money(draft.linesTotal),
+            error = if (draft.totalUnreadable) word(W.enter_valid_amount) else null
+        )
         Row(Modifier.fillMaxWidth()) {
             Text(word(W.pos_grand_total), Modifier.weight(1f), color = c.inkSoft)
-            Text(Format.money(total), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(Format.money(draft.total), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
+        val problem = draft.problem()
+        problem?.let { Text(ReceiveMath.say(LocalWords.current, it), color = c.owedToMe, fontSize = 13.sp) }
+        failed?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onCancel) { Text(word(W.cancel), color = c.ink) }
             Spacer(Modifier.weight(1f))
-            Button(onClick = {
-                val items = got.mapNotNull { g ->
-                    val q = Calc.evalAmount(g.qty) ?: return@mapNotNull null
-                    if (q <= 0.0) null else BillItem(billId = 0, productName = g.item.itemName, quantity = q, unit = g.item.unit, rate = Calc.evalAmount(g.rate), batchNumber = g.batch.trim().ifBlank { null }, expiryDate = g.expiry, productId = g.item.productId)
-                }
-                onSave(items, billNumber.trim().ifBlank { null }, total)
-            }, enabled = got.any { (Calc.evalAmount(it.qty) ?: 0.0) > 0.0 }, colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)) { Text(word(W.save), fontWeight = FontWeight.Bold) }
+            Button(
+                onClick = { val missing = draft.noRate(); if (missing.isEmpty()) onSave() else asking = missing },
+                enabled = draft.arrived && problem == null && !draft.totalUnreadable && !draft.saving,
+                colors = ButtonDefaults.buttonColors(containerColor = c.brandGreen, contentColor = Color.White)
+            ) { Text(word(W.save), fontWeight = FontWeight.Bold) }
         }
     }
+    if (asking.isNotEmpty()) AlertDialog(
+        onDismissRequest = { asking = emptyList() },
+        text = { Text(word(W.rate_missing_ask, asking.joinToString(", "))) },
+        confirmButton = { TextButton(onClick = { asking = emptyList(); onSave() }) { Text(word(W.save), color = c.brandGreenText, fontWeight = FontWeight.Bold) } },
+        dismissButton = { TextButton(onClick = { asking = emptyList() }) { Text(word(W.cancel), color = c.ink) } }
+    )
 }

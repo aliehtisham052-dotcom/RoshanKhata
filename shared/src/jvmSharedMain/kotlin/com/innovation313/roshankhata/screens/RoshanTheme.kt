@@ -31,8 +31,16 @@ data class RoshanColors(
     val owedToMe: Color,
     val iOwe: Color,
     /** The You gave button and pill (red_gave; the same in dark). */
-    val gaveFill: Color
-)
+    val gaveFill: Color,
+    /** The 31-60 day part of the dues-by-age bar: 3:1 and more on the card (RK-217: F2A900 was 2.01:1 on the white one). */
+    val agingAmber: Color = Color(0xFFB87900)
+) {
+    /**
+     * The thin line between two rows (RK-217): one role, seen on the page and on a card, by day and at night. The page's
+     * own colour was used for it, which on the page is no line at all.
+     */
+    val line: Color get() = textMuted.copy(alpha = 0.18f)
+}
 
 object RoshanPalette {
     val light = RoshanColors(
@@ -57,7 +65,8 @@ object RoshanPalette {
         textMuted = Color(0xFFA7A69F),
         brandGreenText = Color(0xFF7FD1A3),
         owedToMe = Color(0xFFFF9C9C),
-        iOwe = Color(0xFF7FE3C4)
+        iOwe = Color(0xFF7FE3C4),
+        agingAmber = Color(0xFFF2A900)
     )
 }
 
@@ -81,6 +90,15 @@ fun RoshanTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -
             onSurface = colors.ink,
             onSurfaceVariant = colors.textMuted,
             outline = colors.textMuted,
+            // The roles left on Material's lilac defaults until 22 Dec 2026 (RK-217): a wrong box, a chip's edge, a card.
+            error = colors.owedToMe,
+            onError = Color(0xFF3A0B0D),
+            outlineVariant = colors.textMuted.copy(alpha = 0.45f),
+            surfaceVariant = colors.surface,
+            surfaceContainerLowest = colors.surface,
+            surfaceContainerLow = colors.surface,
+            surfaceContainer = colors.surface,
+            tertiary = colors.brandGreenText,
             surfaceContainerHigh = colors.surface,
             surfaceContainerHighest = colors.surface,
             // A chosen chip (the counter's payment ways, the return's refund way) in the shop's green,
@@ -98,6 +116,15 @@ fun RoshanTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -
             onSurface = colors.ink,
             onSurfaceVariant = colors.textMuted,
             outline = colors.textMuted,
+            // The roles left on Material's lilac defaults until 22 Dec 2026 (RK-217): a wrong box, a chip's edge, a card.
+            error = colors.owedToMe,
+            onError = Color.White,
+            outlineVariant = colors.textMuted.copy(alpha = 0.45f),
+            surfaceVariant = colors.surface,
+            surfaceContainerLowest = colors.surface,
+            surfaceContainerLow = colors.surface,
+            surfaceContainer = colors.surface,
+            tertiary = colors.brandGreen,
             surfaceContainerHigh = colors.surface,
             surfaceContainerHighest = colors.surface,
             secondaryContainer = Color(0xFFD7F0E2),
