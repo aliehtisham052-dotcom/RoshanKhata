@@ -5138,6 +5138,9 @@
 
     <!-- Hudhud Brain v2 (13 Nov 2026): a customer's and an item's facts, the shop, the day, counts, where things stand, what happened. -->
     <string name="hudhud_l_balance">Balance</string>
+    <!-- Hudhud tells the owner his side as "you"; the lists' own labels (you_will_get, you_will_give) say "I" (RK-242). -->
+    <string name="hudhud_side_get">You will get</string>
+    <string name="hudhud_side_give">You will give</string>
     <string name="hudhud_no_phone">No number is saved for %1$s.</string>
     <string name="hudhud_l_phone">Phone number</string>
     <string name="hudhud_on_screen">It\'s on the screen.</string>

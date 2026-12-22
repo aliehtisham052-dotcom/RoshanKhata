@@ -1011,13 +1011,13 @@ object AnswerFacts {
                 val k = HudhudRanks.customerCounts(all.map { it.balance })
                 counted(c, W.hudhud_t_customers, null, all.size,
                     if (!reports()) emptyList()
-                    else listOf(line(c.getString(W.you_will_get), n(k.toGet)), line(c, W.settled, n(k.zero)), line(c, W.hudhud_tally_ahead, n(k.ahead))),
+                    else listOf(line(c.getString(W.hudhud_side_get), n(k.toGet)), line(c, W.settled, n(k.zero)), line(c, W.hudhud_tally_ahead, n(k.ahead))),
                     ScreenId.KHATA)
             }
             Hudhud.Thing.SUPPLIERS -> {
                 val all = parties.filter { !it.isCustomer }
                 val owed = all.count { Money.isNegative(it.balance) }
-                counted(c, W.hudhud_t_suppliers, null, all.size, listOf(line(c.getString(W.you_will_give), n(owed))), ScreenId.KHATA)
+                counted(c, W.hudhud_t_suppliers, null, all.size, listOf(line(c.getString(W.hudhud_side_give), n(owed))), ScreenId.KHATA)
             }
             Hudhud.Thing.PRODUCTS -> {
                 // Not caught (stage 7, F2): no low-stock line must never mean "nothing is low" for "the read failed".
@@ -1748,8 +1748,8 @@ object AnswerFacts {
             line(c, W.invoices, n(invoices)),
             last?.let { line(c, W.hudhud_l_last_entry, whenOf(c, it)) },
             if (AnswerGate.backup()) line(c, W.hudhud_l_last_backup, backup?.let { whenOf(c, it) } ?: c.getString(W.na_backup_never)) else null,
-            if (reports()) line(c, W.you_will_get, AnswerBook.money(totals.get)) else null,
-            if (reports()) line(c, W.you_will_give, AnswerBook.money(totals.give)) else null
+            if (reports()) line(c, W.hudhud_side_get, AnswerBook.money(totals.get)) else null,
+            if (reports()) line(c, W.hudhud_side_give, AnswerBook.money(totals.give)) else null
         )
         return AnswerCard(Mood.CALM, label = c.getString(W.hudhud_t_book), lines = lines, open = ScreenId.KHATA)
     }

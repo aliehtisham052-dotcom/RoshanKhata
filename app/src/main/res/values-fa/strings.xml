@@ -4951,6 +4951,8 @@
 
     <!-- Hudhud Brain v2 (13 Nov 2026): a customer's and an item's facts, the shop, the day, counts, where things stand, what happened. -->
     <string name="hudhud_l_balance">مانده</string>
+    <string name="hudhud_side_get">طلب شما</string>
+    <string name="hudhud_side_give">بدهی شما</string>
     <string name="hudhud_no_phone">برای %1$s شماره‌ای ذخیره نشده است.</string>
     <string name="hudhud_l_phone">شماره تلفن</string>
     <string name="hudhud_on_screen">روی صفحه نوشته شده است.</string>

@@ -4923,6 +4923,8 @@
 
     <!-- Hudhud Brain v2 (13 Nov 2026): a customer's and an item's facts, the shop, the day, counts, where things stand, what happened. -->
     <string name="hudhud_l_balance">Balance</string>
+    <string name="hudhud_side_get">Aap ko milenge</string>
+    <string name="hudhud_side_give">Aap ko dene hain</string>
     <string name="hudhud_no_phone">%1$s ka koi number mehfooz nahi.</string>
     <string name="hudhud_l_phone">Phone number</string>
     <string name="hudhud_on_screen">Screen par likha hai.</string>

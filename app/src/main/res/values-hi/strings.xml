@@ -4971,6 +4971,8 @@
 
     <!-- Hudhud Brain v2 (13 Nov 2026): a customer's and an item's facts, the shop, the day, counts, where things stand, what happened. -->
     <string name="hudhud_l_balance">बैलेंस</string>
+    <string name="hudhud_side_get">आपको मिलेंगे</string>
+    <string name="hudhud_side_give">आपको देने हैं</string>
     <string name="hudhud_no_phone">%1$s का कोई नंबर सेव नहीं है।</string>
     <string name="hudhud_l_phone">फ़ोन नंबर</string>
     <string name="hudhud_on_screen">स्क्रीन पर लिखा है।</string>

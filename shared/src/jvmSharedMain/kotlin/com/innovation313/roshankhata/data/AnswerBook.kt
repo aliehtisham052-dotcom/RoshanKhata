@@ -1557,11 +1557,11 @@ object AnswerBook {
      */
     internal fun balanceShown(p: PartyWithBalance): Boolean = p.isCustomer || AnswerGate.reports()
 
-    /** Which way a balance runs, in the Khata list's own words. */
+    /** Which way a balance runs, said to the owner as "you": Hudhud's own words, not the lists' labels, which say "I" (RK-242). */
     internal fun side(context: AnswerEnv, balance: Double): String = context.getString(
         when {
-            Money.isPositive(balance) -> W.you_will_get
-            Money.isNegative(balance) -> W.you_will_give
+            Money.isPositive(balance) -> W.hudhud_side_get
+            Money.isNegative(balance) -> W.hudhud_side_give
             else -> W.settled
         }
     )

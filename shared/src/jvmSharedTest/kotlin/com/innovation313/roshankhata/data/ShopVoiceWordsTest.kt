@@ -39,6 +39,17 @@ class ShopVoiceWordsTest {
     }
 
     @Test
+    fun `Hudhud tells the owner his side as you`() {
+        for (folder in StringsFiles.folders) {
+            val word = Regex("(?<![\\p{L}\\p{M}])(?:${you.getValue(folder)})(?![\\p{L}\\p{M}])", RegexOption.IGNORE_CASE)
+            for (key in listOf("hudhud_side_get", "hudhud_side_give")) {
+                val text = StringsFiles.text(folder, key)
+                assertTrue("$folder $key: $text", word.containsMatchIn(text))
+            }
+        }
+    }
+
+    @Test
     fun `the button and the form it opens say the same words`() {
         for (folder in StringsFiles.folders) for ((form, button) in listOf("you_gave" to "i_gave", "you_got" to "i_got")) {
             assertEquals("$folder $form", StringsFiles.text(folder, button).lowercase(), StringsFiles.text(folder, form).lowercase())

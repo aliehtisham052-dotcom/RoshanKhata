@@ -4895,6 +4895,8 @@
 
     <!-- Hudhud Brain v2 (13 Nov 2026): a customer's and an item's facts, the shop, the day, counts, where things stand, what happened. -->
     <string name="hudhud_l_balance">Saldo</string>
+    <string name="hudhud_side_get">Akan Anda terima</string>
+    <string name="hudhud_side_give">Akan Anda bayar</string>
     <string name="hudhud_no_phone">Belum ada nomor tersimpan untuk %1$s.</string>
     <string name="hudhud_l_phone">Nomor telepon</string>
     <string name="hudhud_on_screen">Sudah tertulis di layar.</string>
