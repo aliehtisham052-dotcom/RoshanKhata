@@ -66,16 +66,17 @@ object Reminders {
      * Today's reminder, once, in one notification: the alerts' titles, then
      * the backup nudge when the newest copy is over a week old or there is
      * none (two notices back to back from one tray icon could leave only the
-     * second, 22 Dec 2026). [prefs] remembers the day so a second opening
+     * second, 22 Dec 2026). [prefs] remembers the day, for each shop, so a second opening
      * of the app the same day says nothing again.
      */
-    fun daily(prefs: AppPrefs, words: Words, alerts: List<LedgerAlerts.Alert>, lastBackupAt: Long?) {
+    fun daily(prefs: AppPrefs, words: Words, alerts: List<LedgerAlerts.Alert>, lastBackupAt: Long?, businessId: Long = 1L, open: (() -> Unit)? = null) {
         val day = today()
-        if (prefs.remindedDay() == day) return
+        // Nobody could see it without a tray: the day is not used up.
+        if (prefs.remindedDay(businessId) == day || !SystemTray.isSupported()) return
         val appName = words.text(W.app_name)
         val (title, text) = dailyNotice(words, alerts.map { it.title }, lastBackupAt) ?: return
-        show(appName, title, text)
-        prefs.setRemindedDay(day)
+        show(appName, title, text, open)
+        prefs.setRemindedDay(day, businessId)
     }
 
     /** The daily notice's title and text, or null when there is nothing to say. */

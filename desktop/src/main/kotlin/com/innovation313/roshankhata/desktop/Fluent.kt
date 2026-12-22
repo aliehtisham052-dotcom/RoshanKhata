@@ -265,6 +265,14 @@ fun FluentField(
     val c = LocalRoshanColors.current
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
+    // A page's search box is where Ctrl+F goes ([PageHead.find]); a dialog's is not the page's.
+    val head = LocalPageHead.current.takeIf { leadingIcon == "ic_search" && LocalDialogChrome.current == null }
+    val ownFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val cursor = focusRequester ?: ownFocus.takeIf { head != null }
+    androidx.compose.runtime.DisposableEffect(head, cursor) {
+        if (head != null) head.find = cursor
+        onDispose { if (head != null && head.find === cursor) head.find = null }
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         label?.let { Text(it, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
         Column(
@@ -285,7 +293,7 @@ fun FluentField(
                     BasicTextField(
                         value = value,
                         onValueChange = onValueChange,
-                        modifier = Modifier.fillMaxWidth().then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier).then(enterRunsDone(singleLine, keyboardActions))
+                        modifier = Modifier.fillMaxWidth().then(if (cursor != null) Modifier.focusRequester(cursor) else Modifier).then(enterRunsDone(singleLine, keyboardActions))
                             .then(if (singleLine) Modifier else tabLeaves())
                             // The label is a text of its own above the box: a screen reader heard "edit" and the figure, never what of.
                             .semantics { (label ?: placeholder)?.let { contentDescription = it } }.then(

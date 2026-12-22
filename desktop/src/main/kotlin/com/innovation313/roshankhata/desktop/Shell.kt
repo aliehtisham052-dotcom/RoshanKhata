@@ -71,6 +71,8 @@ class PageHead {
     var title: String? by mutableStateOf(null)
     var subtitle: String? by mutableStateOf(null)
     var actions: (@Composable () -> Unit)? by mutableStateOf(null)
+    /** The page's own search box, for Ctrl+F; a FluentField with the search glass names itself here. */
+    var find: androidx.compose.ui.focus.FocusRequester? = null
 }
 
 val LocalPageHead = androidx.compose.runtime.staticCompositionLocalOf<PageHead?> { null }
@@ -410,6 +412,13 @@ object OpenDialogs {
     var count by androidx.compose.runtime.mutableIntStateOf(0)
         private set
     fun opened() { count++ }
+
+    private val guards = ArrayList<CloseGuard>()
+    internal fun watch(g: CloseGuard) { guards.add(g) }
+    internal fun unwatch(g: CloseGuard) { guards.remove(g) }
+
+    /** Whether any open dialog holds typing that closing would throw away: asked before the window closes or the shop changes. */
+    fun anyTyped(): Boolean = guards.any { it.anyTyped() }
     fun closed() { count = (count - 1).coerceAtLeast(0) }
 }
 
@@ -574,7 +583,7 @@ fun AppDialog(
         title = word(W.form_discard_title), text = word(W.form_discard_msg), confirm = word(W.bp_leave_discard),
         onConfirm = { guard.confirm() }, onDismiss = { guard.dismiss() }, danger = true
     )
-    androidx.compose.runtime.DisposableEffect(Unit) { OpenDialogs.opened(); onDispose { OpenDialogs.closed() } }
+    androidx.compose.runtime.DisposableEffect(Unit) { OpenDialogs.opened(); OpenDialogs.watch(guard); onDispose { OpenDialogs.closed(); OpenDialogs.unwatch(guard) } }
     androidx.compose.ui.window.Dialog(
         onDismissRequest = closeRequest,
         properties = androidx.compose.ui.window.DialogProperties(
