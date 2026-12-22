@@ -84,6 +84,36 @@ class BookSealsTest {
         assertTrue(BookSeals.SWITCH in BookSettings.ACCESS_KEYS)
     }
 
+    /** H1-05: one man under two names, merged after the seal. Honest entries stay sealed; a changed one still shows. */
+    @Test
+    fun anEntryOfACustomerMergedSinceIsSealedAndSaysSo() = runBlocking {
+        val kamran = dao.insertParty(Party(name = "Kamran"))
+        val kamranAli = dao.insertParty(Party(name = "Kamran Ali"))
+        val other = dao.insertParty(Party(name = "K. Ali"))
+        entry(kamranAli, 1.0)
+        BookSeals.turnOn(dao, t0)
+        val honest = entry(kamran, 700.0, note = "seed")
+        val touched = entry(kamran, 900.0)
+        val first = entry(other, 50.0)
+        BookSeals.sealIfDue(dao, t0 + day)
+        dao.mergeParties(listOf(other), kamran)
+        dao.mergeParties(listOf(kamran), kamranAli)
+
+        val proof = BookSeals.proofOf(dao, honest) as BookSeals.Proof.Sealed
+        assertTrue(proof.mergedSince)
+        assertTrue("merged twice over", (BookSeals.proofOf(dao, first) as BookSeals.Proof.Sealed).mergedSince)
+        assertTrue(JSONObject(BookSeals.proofFile(proof, "RK-1")).getJSONObject("entry").has("customerMergedSince"))
+
+        dao.updateEntry(dao.getEntry(touched)!!.copy(amount = 901.0))
+        assertTrue("a real change is still told", BookSeals.proofOf(dao, touched) is BookSeals.Proof.Changed)
+
+        // The merged records purged: the merge row keeps their uids. An old row of ids alone cannot help then.
+        dao.purgeParty(kamran)
+        assertTrue((BookSeals.proofOf(dao, honest) as BookSeals.Proof.Sealed).mergedSince)
+        assertEquals(listOf(12L to null, 15L to null), PartyMerges.read("12,15"))
+        assertEquals(listOf(12L to "a-b"), PartyMerges.read(PartyMerges.detail(listOf(12L to "a-b"))))
+    }
+
     @Test
     fun theNextDaysSealHoldsTheGoodsTheWayItWasPaidTheLoanAndTheBinAndAChangeToAnyShows() = runBlocking {
         val ali = dao.insertParty(Party(name = "Ali", phone = "03000000001"))

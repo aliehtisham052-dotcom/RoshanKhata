@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.innovation313.roshankhata.words.word
 import androidx.compose.ui.unit.LayoutDirection
 import com.innovation313.roshankhata.data.LedgerAlerts
-import com.innovation313.roshankhata.data.PartyWhen
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.screens.RoshanTheme
@@ -272,7 +271,7 @@ class ScreenProofTest {
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(8f))) {
                         FluentField(value = "", onValueChange = {}, placeholder = com.innovation313.roshankhata.words.word(com.innovation313.roshankhata.words.W.search_parties),
                             leadingIcon = "ic_search", trailing = { KeyCap("Ctrl F") }, modifier = Modifier.weight(1f))
-                        KhataFindTools(PartySide.ALL, {}, PartyWhen.ALL, {}, PartySort.RECENT, {})
+                        KhataFindTools(PartySide.ALL, {}, PartySort.RECENT, {})
                     }
                     KhataInfoRow(parties, PartySort.RECENT, canStatements = true, canExport = true, onStatements = {}, onExcel = {}, onImport = {}, onChoose = {})
                     parties.forEach { p -> PartyCard(p, null, open = p.id == 1L, selecting = false, ticked = false, onClick = {}, onTick = {}) }

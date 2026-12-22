@@ -150,9 +150,10 @@ class StaffActivity : BaseActivity() {
                 }
             }
             val due = card.findViewById<TextView>(R.id.tvStaffDue)
+            // The khata's own rule (RK-182, the owner's yes 22 Dec 2026): money the shop owes is green, money to get back is red.
             when {
-                m.due > com.innovation313.roshankhata.data.Money.halfCoin -> { due.text = getString(R.string.staff_due, Format.moneyLtr(m.due)); due.setTextColor(ContextCompat.getColor(this, R.color.bal_owed_to_me)) }
-                m.due < -com.innovation313.roshankhata.data.Money.halfCoin -> { due.text = getString(R.string.staff_overpaid, Format.moneyLtr(-m.due)); due.setTextColor(ContextCompat.getColor(this, R.color.bal_i_owe)) }
+                m.due > com.innovation313.roshankhata.data.Money.halfCoin -> { due.text = getString(R.string.staff_due, Format.moneyLtr(m.due)); due.setTextColor(ContextCompat.getColor(this, R.color.bal_i_owe)) }
+                m.due < -com.innovation313.roshankhata.data.Money.halfCoin -> { due.text = getString(R.string.staff_overpaid, Format.moneyLtr(-m.due)); due.setTextColor(ContextCompat.getColor(this, R.color.bal_owed_to_me)) }
                 else -> { due.text = getString(R.string.staff_settled); due.setTextColor(ContextCompat.getColor(this, R.color.ink)) }
             }
             card.findViewById<View>(R.id.btnStaffAttendance).setOnClickListener { markDay(person, mine, from, to) }

@@ -220,6 +220,9 @@ class AndroidAutomationSettings(
     private fun saidKey(kind: Automations.Kind) = "said_${kind.key}_b$shop"
     override fun lastSaid(kind: Automations.Kind): Long? =
         if (prefs.contains(saidKey(kind))) prefs.getLong(saidKey(kind), 0L) else null
+    private val app = context.applicationContext
+    /** The lock asks before the app opens, so the shade gives counts only (H3-07); a status that cannot be read is taken as locked. */
+    override val countsOnly: Boolean get() = runCatching { com.innovation313.roshankhata.data.AppLock.required(app) }.getOrDefault(true)
     override fun setSaid(kind: Automations.Kind, stamp: Long) { prefs.edit().putLong(saidKey(kind), stamp).apply() }
     fun setOn(kind: Automations.Kind, on: Boolean) { prefs.edit().putBoolean("on_${kind.key}", on).apply() }
     fun setHour(kind: Automations.Kind, hour: Int) { prefs.edit().putInt("hour_${kind.key}", hour.coerceIn(0, 23)).apply() }

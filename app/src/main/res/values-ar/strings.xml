@@ -244,8 +244,8 @@
     <string name="i_gave">أعطيت</string>
     <string name="i_got">استلمت</string>
 
-    <string name="you_will_get">مستحق لك</string>
-    <string name="you_will_give">مستحق عليك</string>
+    <string name="you_will_get">مستحق لي</string>
+    <string name="you_will_give">مستحق عليّ</string>
     <string name="settled">الحساب مسدد</string>
     <string name="settled_count">%1$d مُسوّى</string>
     <string name="all_settled">الكل مُسوّى</string>
@@ -285,8 +285,8 @@
     <string name="bin_read_failed">تعذّرت قراءة السلة، لذا لم يُحذف شيء. حاول مرة أخرى.</string>
     <string name="bin_empty">السلة فارغة.</string>
     <string name="bin_party_note">طرف (قيوده محفوظة معه)</string>
-    <string name="bin_party_owed_to_me">لك %1$s</string>
-    <string name="bin_party_i_owe">عليك %1$s</string>
+    <string name="bin_party_owed_to_me">لي %1$s</string>
+    <string name="bin_party_i_owe">عليّ %1$s</string>
     <plurals name="bin_party_entries">
         <item quantity="zero">%d قيد</item>
         <item quantity="one">قيد واحد</item>
@@ -356,7 +356,7 @@
     <string name="certain_receivables">مستحقات تتوقع تحصيلها: %1$s</string>
     <string name="qarze_hasna_given">قرض حسن مُعطى: %1$s</string>
     <string name="doubtful_receivables">مستحقات مشكوك فيها: %1$s (غير مشمولة)</string>
-    <string name="you_owe_others">ما عليك للآخرين: %1$s (مخصوم)</string>
+    <string name="you_owe_others">ما عليّ للآخرين: %1$s (مخصوم)</string>
     <string name="include_doubtful">احسب المستحقات المشكوك فيها أيضًا</string>
     <string name="include_doubtful_help">يرى كثير من العلماء أن زكاة الدين المشكوك فيه تجب عند قبضه فقط. فعّل هذا إن أردت مزيد الاحتياط.</string>
 
@@ -598,7 +598,7 @@
     <string name="credit_limit_help">أقصى ما تسمح لهذا العميل بأن يدين لك به. سينبهك روشن كهاتا قبل أن يتجاوزه قيد. اتركه فارغًا إن لم ترد حدًّا.</string>
     <string name="credit_limit_hint">الحد</string>
     <string name="credit_limit_advisory">هذا تحذير لا منع. النشاط نشاطك — يمكنك المتابعة دائمًا.</string>
-    <string name="credit_limit_current">عليه لك حاليًا %1$s</string>
+    <string name="credit_limit_current">عليه لي حاليًا %1$s</string>
     <string name="credit_limit_removed">أُزيل حد الائتمان</string>
     <string name="credit_limit_saved">حُفظ حد الائتمان</string>
 
@@ -862,8 +862,8 @@
 
     <string name="bill_saved">حُفظت الفاتورة</string>
     <string name="bill_account_settled">مُسوّى</string>
-    <string name="bill_owe_amount">عليك %1$s</string>
-    <string name="bill_owe_overdue">عليك %1$s · متأخر</string>
+    <string name="bill_owe_amount">عليّ %1$s</string>
+    <string name="bill_owe_overdue">عليّ %1$s · متأخر</string>
     <string name="bill_saved_credit">حُفظت الفاتورة وقُيدت في دفترك</string>
     <string name="enter_supplier">يرجى اختيار مورّد</string>
     <string name="enter_product">يرجى إدخال اسم المنتج</string>
@@ -1064,7 +1064,7 @@
     <string name="rate_app">قيّم هذا التطبيق</string>
     <string name="rate_app_note">تقييمك يساعد أصحاب المحلات الآخرين على اكتشاف التطبيق. إن وجدت خللاً أو نقصاً فاستخدم «الإبلاغ عن مشكلة» — فهي تصلنا مباشرة.</string>
     <string name="report_problem_sub">أخبرنا بما حدث</string>
-    <string name="report_privacy">أسماء عملائك وأرقامهم وأرصدتهم لا تُضاف إلى البلاغ أبدًا. يذهب معه إصدار التطبيق وطراز هاتفك ولغة التطبيق ونوع متجرك ورقم صيغة الدفتر والمساحة الفارغة ووقت آخر نسخة احتياطية وهل المزامنة المباشرة مفعّلة، وآخر سجل عطل وملاحظات المزامنة المباشرة إن وُجدت \u2014 وهذا ما يعيننا على إيجاد الخلل.\n\nترى ذلك كله في تطبيق بريدك قبل أن يُرسل.</string>
+    <string name="report_privacy">أسماء عملائك وأرقامهم وأرصدتهم لا تُضاف إلى البلاغ أبدًا. يذهب معه إصدار التطبيق وطراز هاتفك ولغة التطبيق ونوع متجرك ورقم صيغة الدفتر والمساحة الفارغة وعدد القيود ووقت آخر نسخة احتياطية وهل المزامنة المباشرة مفعّلة، وآخر سجل عطل وملاحظات المزامنة المباشرة إن وُجدت \u2014 وهذا ما يعيننا على إيجاد الخلل.\n\nترى ذلك كله في تطبيق بريدك قبل أن يُرسل.</string>
 
     <string name="report_what_kind">أي نوع من المشاكل؟</string>
     <string name="report_kind_wrong_number">رصيد أو مبلغ بدا خاطئًا</string>
@@ -1590,8 +1590,8 @@
         <item quantity="many">%d قيدًا اليوم</item>
         <item quantity="other">%d قيد اليوم</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s مستحق (لك)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (عليك)</string>
+    <string name="copy_balance_owed">%1$s: %2$s مستحق (لي)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (عليّ)</string>
     <string name="copy_balance_settled">%1$s: مسدد (%2$s)</string>
     <string name="copied">نُسخ</string>
     <string name="receipt_title">إيصال</string>
@@ -2077,8 +2077,8 @@
     <string name="quick_amount_full">الكل</string>
 
     <!-- Entry screen (dialog_add_entry) -->
-    <string name="entry_header_gave">أعطيتَ %1$s · %2$s</string>
-    <string name="entry_header_got">أخذتَ من %1$s · %2$s</string>
+    <string name="entry_header_gave">أعطيتُ %1$s · %2$s</string>
+    <string name="entry_header_got">أخذتُ من %1$s · %2$s</string>
     <string name="entry_details_chip">+ بضاعة / ملاحظة</string>
     <string name="entry_preview_title">حساب %1$s</string>
     <string name="entry_preview_line">الآن %1$s  ←  بعد هذا القيد %2$s</string>
@@ -3068,7 +3068,7 @@
     <string name="sort_name_az_hint">بالترتيب الأبجدي</string>
     <string name="sort_name_za_hint">بالترتيب الأبجدي العكسي</string>
     <string name="sort_owes_most_hint">الأكثر تحصيلًا في الأعلى</string>
-    <string name="sort_i_owe_most_hint">الأكثر دَينًا عليك في الأعلى</string>
+    <string name="sort_i_owe_most_hint">الأكثر دَينًا عليّ في الأعلى</string>
     <string name="sort_recent_activity_hint">صاحب أحدث معاملة في الأعلى</string>
     <string name="sort_newest_hint">أحدث قيد أولًا</string>
     <string name="sort_oldest_hint">أقدم قيد أولًا</string>
@@ -3599,7 +3599,7 @@
     <string name="calc_khata_positive">يمكن إضافة مبلغ أكبر من الصفر فقط.</string>
     <string name="calc_too_big">مبلغ كبير جدًا: الحد الأقصى %1$s.</string>
     <string name="stat_bills">فواتير</string>
-    <string name="stat_you_owe">عليك لهم</string>
+    <string name="stat_you_owe">عليّ لهم</string>
     <string name="stat_expiring">تنتهي خلال 60 يومًا</string>
     <string name="bills_add_first">أضف أول فاتورة</string>
     <string name="sr_open_short">قارن الأسعار</string>
@@ -3731,7 +3731,7 @@
     <string name="report_copy">انسخ التقرير</string>
     <string name="report_copied">تم النسخ. ألصقه في واتساب أو في بريد إلى innovation313.support@gmail.com.</string>
     <string name="report_no_mail_pc">لا يوجد برنامج بريد على هذا الحاسوب. استخدم «انسخ التقرير» وألصقه في واتساب أو أي بريد إلى innovation313.support@gmail.com.</string>
-    <string name="report_pc_privacy">أسماء عملائك وأرقامهم وأرصدتهم لا تُضاف إلى التقرير أبدًا. يذهب معه إصدار التطبيق وإصدارا ويندوز وجافا، وآخر سجل عطل إن وُجد — وكلها معروضة أدناه كاملة قبل أن يغادر شيء هذا الحاسوب.</string>
+    <string name="report_pc_privacy">أسماء عملائك وأرقامهم وأرصدتهم لا تُضاف إلى التقرير أبدًا. يذهب معه إصدار التطبيق وإصدارا ويندوز وجافا وعدد القيود، وآخر سجل عطل إن وُجد — وكلها معروضة أدناه كاملة قبل أن يغادر شيء هذا الحاسوب.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">بيع على الكاونتر</string>
@@ -4548,8 +4548,8 @@
     <string name="radar_switch_help_pc">يعرض في صفحة كل عميل كيف يدفع عادةً ومتى يُرجَّح أن تأتي دفعته التالية. على هذا الحاسوب فقط؛ لا يراه العميل أبدًا.</string>
     <string name="faq_a_delete_pc">سلة المحذوفات في قائمة «المزيد» بالأعلى. يبقى فيها العملاء والقيود المحذوفة ويمكن إعادتها.</string>
     <string name="report_crash_included_pc">— سجل العطل التقني (محفوظ تلقائيًا على حاسوبك، مُرفق للمساعدة في إيجاد الخلل):</string>
-    <string name="seal_choice_help_pc">يوضع ختم واحد في نهاية كل فاتورة، مع تاريخ الورقة ورقمها.</string>
-    <string name="bp_qr_help_pc">رمز QR للدفع، للفواتير.</string>
+    <string name="seal_choice_help_pc">يوضع ختم واحد في نهاية كل فاتورة وكشف حساب، مع تاريخ الورقة ورقمها.</string>
+    <string name="bp_qr_help_pc">رمز QR للدفع، للفواتير والكشوف.</string>
     <string name="rate_list_none_pc">لا يوجد سعر لأي منتج بعد. افتح «المنتجات والمخزون»، واختر منتجًا ثم «تعديل البيانات»، وأضف سعر النقد أو سعر الآجل.</string>
     <string name="bill_photo_attached_pc">أُرفقت الفاتورة — انقر للتغيير</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
@@ -4743,6 +4743,22 @@
         <item quantity="few">أصناف منخفضة: %1$d · %2$s. اضغط لتجهيز الطلب.</item>
         <item quantity="many">أصناف منخفضة: %1$d · %2$s. اضغط لتجهيز الطلب.</item>
         <item quantity="other">أصناف منخفضة: %1$d · %2$s. اضغط لتجهيز الطلب.</item>
+    </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="zero">للتذكير اليوم: %1$d</item>
+        <item quantity="one">للتذكير اليوم: %1$d</item>
+        <item quantity="two">للتذكير اليوم: %1$d</item>
+        <item quantity="few">للتذكير اليوم: %1$d</item>
+        <item quantity="many">للتذكير اليوم: %1$d</item>
+        <item quantity="other">للتذكير اليوم: %1$d</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="zero">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+        <item quantity="one">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+        <item quantity="two">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+        <item quantity="few">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+        <item quantity="many">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
+        <item quantity="other">أصناف منخفضة: %1$d. اضغط لتجهيز الطلب.</item>
     </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="zero">و%1$d دفعة أخرى</item>
@@ -6151,4 +6167,11 @@
     <string name="hudhud_kn_k932_title">التقدير والرقم المسجل</string>
     <string name="hudhud_kn_k932_def">الرصيد والمبيعات ومجموع النقد تجمع مما كتبته. أما التقدير فمن نمط الأيام الماضية: كم يكفي المخزون، ومتى قد يدفع العميل، والثلاثون يوما القادمة. يعينك على القرار وليس وعدا.</string>
     <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
+    <string name="muhar_proof_merged">مختوم. دُمج العميل منذ ذلك الحين مع سجل آخر؛ ولم يتغيّر شيء آخر في هذا القيد.</string>
+    <string name="zone_title">المنطقة الزمنية</string>
+    <string name="zone_note">تحقّق من المنطقة الزمنية: أيام دفترك بتوقيت %1$s، وهذا الجهاز على %2$s. قد يظهر التاريخ متقدمًا أو متأخرًا يومًا.</string>
+    <string name="zone_body">كُتبت أيام دفترك بتوقيت %1$s. وهذا الجهاز مضبوط الآن على %2$s، لذلك قد يظهر يوم الشيك أو القسط أو الحضور متقدمًا أو متأخرًا يومًا. لا يتغيّر أي قيد ولا أي مبلغ.\n\nإذا كان الإعداد خاطئًا فصحّحه من إعدادات التاريخ والوقت في الجهاز. وإذا كنت قد انتقلت فاختر “هذا صحيح”.</string>
+    <string name="zone_ok">هذا صحيح</string>
+    <string name="zone_settings">إعدادات التاريخ والوقت</string>
+    <string name="invoice_khata_note">المبالغ المدفوعة لاحقًا في الدفتر لا تغيّر هذه الفاتورة.</string>
 </resources>

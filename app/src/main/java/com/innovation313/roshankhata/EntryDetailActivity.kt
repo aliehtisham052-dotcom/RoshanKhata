@@ -1266,7 +1266,8 @@ class EntryDetailActivity : BaseActivity() {
             val message = when (proof) {
                 is com.innovation313.roshankhata.data.BookSeals.Proof.Sealed -> {
                     val by = proof.answers.map { a -> bidi.unicodeWrap(a.name) + " " + day(a.genTime) }
-                    (if (by.isEmpty()) getString(R.string.muhar_proof_in_waiting, day(proof.seal.sealedAt))
+                    (if (proof.mergedSince) getString(R.string.muhar_proof_merged) + "\n\n" else "") +
+                        (if (by.isEmpty()) getString(R.string.muhar_proof_in_waiting, day(proof.seal.sealedAt))
                     else getString(R.string.muhar_proof_in, day(proof.seal.sealedAt), by.joinToString(", "))) +
                         (if (proof.chain.intact) "" else "\n\n" + getString(R.string.muhar_proof_chain_broken)) +
                         "\n\n" + getString(R.string.muhar_proof_checks)

@@ -192,12 +192,14 @@ object RadarUi {
             .setTitle(R.string.radar_title)
             .setMessage(reasons(activity, r, promise, toneThatWorked(activity, partyId, r.balance)))
             .setPositiveButton(R.string.close, null)
-            .setNeutralButton(R.string.radar_turn_off) { _, _ -> set(activity, false); onTurnedOff() }
+            .setNeutralButton(R.string.radar_turn_off) { _, _ -> AccessUi.switches(activity) { set(activity, false); onTurnedOff() } }
             .show()
     }
 
     /** More → Payment Radar: what it is, and the one switch. */
-    fun settings(activity: Activity) {
+    fun settings(activity: Activity) = AccessUi.switches(activity) { openSettings(activity) }
+
+    private fun openSettings(activity: Activity) {
         if (activity.isFinishing || activity.isDestroyed) return
         val isOn = on(activity)
         // A sheet like Automations' and Theme's (8 Nov 2026): the state as a pill, what it does in a line, the

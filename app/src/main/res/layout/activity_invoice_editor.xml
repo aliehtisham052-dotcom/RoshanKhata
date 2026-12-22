@@ -290,6 +290,19 @@
                     app:iconTint="@color/brand_green_text"
                     app:strokeColor="@color/editor_card_stroke"
                     app:strokeWidth="1dp" />
+
+                <!-- An invoice is a paper of its own: a payment written later in the khata does not reach it (RK-091). -->
+                <TextView
+                    android:id="@+id/tvInvoiceKhataNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginEnd="4dp"
+                    android:text="@string/invoice_khata_note"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/text_muted"
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <!-- Step 3: design, with the preview under it -->

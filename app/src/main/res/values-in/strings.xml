@@ -213,8 +213,8 @@
     <string name="i_gave">Saya Beri</string>
     <string name="i_got">Saya Terima</string>
 
-    <string name="you_will_get">Akan Anda terima</string>
-    <string name="you_will_give">Akan Anda bayar</string>
+    <string name="you_will_get">Harus saya terima</string>
+    <string name="you_will_give">Harus saya bayar</string>
     <string name="settled">Lunas</string>
     <string name="settled_count">%1$d lunas</string>
     <string name="all_settled">semua lunas</string>
@@ -251,7 +251,7 @@
     <string name="bin_empty">Tempat sampah kosong.</string>
     <string name="bin_party_note">Kontak (catatannya ikut tersimpan)</string>
     <string name="bin_party_owed_to_me">berutang %1$s</string>
-    <string name="bin_party_i_owe">Anda berutang %1$s</string>
+    <string name="bin_party_i_owe">Saya berutang %1$s</string>
     <plurals name="bin_party_entries">
         <item quantity="other">%d catatan</item>
     </plurals>
@@ -313,7 +313,7 @@
     <string name="certain_receivables">Piutang yang Anda perkirakan tertagih: %1$s</string>
     <string name="qarze_hasna_given">Qardhul Hasan yang diberikan: %1$s</string>
     <string name="doubtful_receivables">Piutang yang diragukan: %1$s (tidak dihitung)</string>
-    <string name="you_owe_others">Utang Anda kepada pihak lain: %1$s (dikurangkan)</string>
+    <string name="you_owe_others">Utang saya kepada pihak lain: %1$s (dikurangkan)</string>
     <string name="include_doubtful">Hitung juga piutang yang diragukan</string>
     <string name="include_doubtful_help">Banyak ulama berpendapat bahwa zakat atas piutang yang diragukan baru wajib setelah benar-benar diterima. Centang ini hanya jika Anda ingin lebih berhati-hati.</string>
 
@@ -549,7 +549,7 @@
     <string name="credit_limit_help">Jumlah utang tertinggi yang Anda izinkan untuk kontak ini. Roshan Khata akan memperingatkan Anda sebelum sebuah catatan membuatnya melewati batas itu. Kosongkan jika tanpa batas.</string>
     <string name="credit_limit_hint">Batas</string>
     <string name="credit_limit_advisory">Ini peringatan, bukan larangan. Ini usaha Anda — Anda selalu bisa tetap melanjutkan.</string>
-    <string name="credit_limit_current">Saat ini berutang kepada Anda %1$s</string>
+    <string name="credit_limit_current">Saat ini berutang kepada saya %1$s</string>
     <string name="credit_limit_removed">Batas utang dihapus</string>
     <string name="credit_limit_saved">Batas utang disimpan</string>
 
@@ -796,8 +796,8 @@
 
     <string name="bill_saved">Tagihan disimpan</string>
     <string name="bill_account_settled">Lunas</string>
-    <string name="bill_owe_amount">Anda berutang %1$s</string>
-    <string name="bill_owe_overdue">Anda berutang %1$s · terlambat</string>
+    <string name="bill_owe_amount">Saya berutang %1$s</string>
+    <string name="bill_owe_overdue">Saya berutang %1$s · terlambat</string>
     <string name="bill_saved_credit">Tagihan disimpan dan dicatat ke buku Anda</string>
     <string name="enter_supplier">Silakan pilih pemasok</string>
     <string name="enter_product">Masukkan nama produk</string>
@@ -988,7 +988,7 @@
     <string name="rate_app">Beri nilai aplikasi ini</string>
     <string name="rate_app_note">Penilaian Anda membantu pemilik toko lain menemukan aplikasi ini. Ada yang salah atau kurang? Gunakan Laporkan Masalah — laporan itu sampai langsung kepada kami.</string>
     <string name="report_problem_sub">Beri tahu kami apa yang salah</string>
-    <string name="report_privacy">Nama, nomor, dan saldo pelanggan Anda tidak pernah dimasukkan ke laporan. Versi aplikasi, model ponsel, bahasa aplikasi, jenis toko, nomor format buku, ruang kosong, waktu cadangan terakhir, apakah sinkron langsung aktif, dan, jika ada, catatan kerusakan terakhir serta catatan sinkron langsung ikut disertakan \u2014 itulah yang membantu kami menemukan kesalahannya.\n\nAnda melihat semuanya di aplikasi email Anda sendiri sebelum terkirim.</string>
+    <string name="report_privacy">Nama, nomor, dan saldo pelanggan Anda tidak pernah dimasukkan ke laporan. Versi aplikasi, model ponsel, bahasa aplikasi, jenis toko, nomor format buku, ruang kosong, jumlah catatan, waktu cadangan terakhir, apakah sinkron langsung aktif, dan, jika ada, catatan kerusakan terakhir serta catatan sinkron langsung ikut disertakan \u2014 itulah yang membantu kami menemukan kesalahannya.\n\nAnda melihat semuanya di aplikasi email Anda sendiri sebelum terkirim.</string>
 
     <string name="report_what_kind">Masalah seperti apa?</string>
     <string name="report_kind_wrong_number">Saldo atau jumlah terlihat salah</string>
@@ -1495,14 +1495,14 @@
     <plurals name="entries_today">
         <item quantity="other">%d catatan hari ini</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: tagihan %2$s (akan Anda terima)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (akan Anda bayar)</string>
+    <string name="copy_balance_owed">%1$s: tagihan %2$s (harus saya terima)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (harus saya bayar)</string>
     <string name="copy_balance_settled">%1$s: lunas (%2$s)</string>
     <string name="copied">Disalin</string>
     <string name="receipt_title">Kuitansi</string>
     <string name="payment_receipt">Kuitansi Pembayaran</string>
-    <string name="you_gave">Anda beri</string>
-    <string name="you_got">Anda terima</string>
+    <string name="you_gave">Saya beri</string>
+    <string name="you_got">Saya terima</string>
     <string name="details">Rincian</string>
     <string name="party">Kontak</string>
     <string name="receipt_no">No. Kuitansi</string>
@@ -2871,7 +2871,7 @@
     <string name="sort_name_az_hint">Urut abjad</string>
     <string name="sort_name_za_hint">Urut abjad terbalik</string>
     <string name="sort_owes_most_hint">Piutang terbesar di atas</string>
-    <string name="sort_i_owe_most_hint">Utang terbesar Anda di atas</string>
+    <string name="sort_i_owe_most_hint">Utang terbesar saya di atas</string>
     <string name="sort_recent_activity_hint">Transaksi terbaru di atas</string>
     <string name="sort_newest_hint">Catatan terbaru dulu</string>
     <string name="sort_oldest_hint">Catatan terlama dulu</string>
@@ -3387,7 +3387,7 @@
     <string name="calc_khata_positive">Hanya jumlah di atas nol yang bisa masuk buku.</string>
     <string name="calc_too_big">Angka terlalu besar: paling banyak %1$s.</string>
     <string name="stat_bills">Tagihan</string>
-    <string name="stat_you_owe">Utang Anda</string>
+    <string name="stat_you_owe">Utang saya</string>
     <string name="stat_expiring">Kedaluwarsa 60 hari</string>
     <string name="bills_add_first">Tambah tagihan pertama</string>
     <string name="sr_open_short">Bandingkan harga</string>
@@ -3519,7 +3519,7 @@
     <string name="report_copy">Salin laporan</string>
     <string name="report_copied">Tersalin. Tempel ke WhatsApp atau email ke innovation313.support@gmail.com.</string>
     <string name="report_no_mail_pc">Tidak ada program email di komputer ini. Gunakan “Salin laporan” dan tempel ke WhatsApp atau email apa pun ke innovation313.support@gmail.com.</string>
-    <string name="report_pc_privacy">Nama, nomor, dan saldo pelanggan Anda tidak pernah dimasukkan ke laporan. Versi aplikasi, versi Windows dan Java, dan, jika ada, catatan kerusakan terakhir ikut disertakan — ditampilkan lengkap di bawah, sebelum apa pun meninggalkan komputer ini.</string>
+    <string name="report_pc_privacy">Nama, nomor, dan saldo pelanggan Anda tidak pernah dimasukkan ke laporan. Versi aplikasi, versi Windows dan Java, jumlah catatan, dan, jika ada, catatan kerusakan terakhir ikut disertakan — ditampilkan lengkap di bawah, sebelum apa pun meninggalkan komputer ini.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">Penjualan kasir</string>
@@ -4306,8 +4306,8 @@
     <string name="radar_switch_help_pc">Menunjukkan di halaman setiap pelanggan bagaimana ia biasa membayar dan kapan pembayaran berikutnya kemungkinan datang. Hanya di komputer ini; pelanggan tidak pernah melihatnya.</string>
     <string name="faq_a_delete_pc">Tempat Sampah, di menu Lainnya di bagian atas. Pelanggan dan catatan yang dihapus menunggu di sana dan bisa dikembalikan.</string>
     <string name="report_crash_included_pc">— Catatan teknis kerusakan (tersimpan otomatis di komputer Anda, disertakan untuk membantu menemukan kesalahannya):</string>
-    <string name="seal_choice_help_pc">Satu stempel dibubuhkan di akhir setiap faktur, dengan tanggal dan nomor dokumen.</string>
-    <string name="bp_qr_help_pc">QR pembayaran Anda, untuk faktur.</string>
+    <string name="seal_choice_help_pc">Satu stempel dibubuhkan di akhir setiap faktur dan rincian utang, dengan tanggal dan nomor dokumen.</string>
+    <string name="bp_qr_help_pc">QR pembayaran Anda, untuk faktur dan rincian utang.</string>
     <string name="rate_list_none_pc">Belum ada produk yang punya harga. Buka Produk &amp; stok, pilih sebuah produk, lalu Ubah detail, dan isi harga tunai atau harga kredit.</string>
     <string name="bill_photo_attached_pc">Nota terlampir — klik untuk mengganti</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
@@ -4471,6 +4471,12 @@
     </plurals>
     <plurals name="auto_reorder_body">
         <item quantity="other">%1$d barang stoknya menipis: %2$s. Ketuk untuk menyiapkan pesanan.</item>
+    </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="other">%1$d pelanggan untuk diingatkan hari ini</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="other">%1$d barang stoknya menipis. Ketuk untuk menyiapkan pesanan.</item>
     </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="other">dan %1$d batch lainnya</item>
@@ -5813,4 +5819,11 @@
     <string name="hudhud_kn_k932_title">Perkiraan dan angka tercatat</string>
     <string name="hudhud_kn_k932_def">Saldo, penjualan, atau jumlah kas dijumlahkan dari yang Anda tulis. Perkiraan berasal dari pola hari yang lalu: berapa lama stok cukup, kapan pelanggan mungkin membayar, 30 hari ke depan. Ini membantu keputusan, bukan janji.</string>
     <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
+    <string name="muhar_proof_merged">Tersegel. Sejak itu pelanggan digabung dengan catatan lain; tidak ada hal lain dari catatan ini yang berubah.</string>
+    <string name="zone_title">Zona waktu</string>
+    <string name="zone_note">Periksa zona waktu: hari di buku Anda memakai %1$s, perangkat ini memakai %2$s. Tanggal bisa tampil maju atau mundur satu hari.</string>
+    <string name="zone_body">Hari di buku Anda ditulis menurut %1$s. Perangkat ini sekarang memakai %2$s, jadi hari cek, cicilan, atau kehadiran bisa tampil maju atau mundur satu hari. Tidak ada catatan atau jumlah yang berubah.\n\nJika setelannya salah, perbaiki di setelan tanggal dan waktu perangkat. Jika Anda memang pindah, pilih “Ini sudah benar”.</string>
+    <string name="zone_ok">Ini sudah benar</string>
+    <string name="zone_settings">Setelan tanggal dan waktu</string>
+    <string name="invoice_khata_note">Uang yang dibayar kemudian di buku utang tidak mengubah faktur ini.</string>
 </resources>

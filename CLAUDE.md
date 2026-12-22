@@ -55,9 +55,8 @@ page, the seal's time stamps, Google's speech recogniser after the owner's yes).
   phone's HomeAlerts calls it and adds its backup and update rows around it);
   the backup chip shows the newest daily copy's time; the open customer shows
   the promised day and season record and has the phone's entry search and
-  newest/oldest order; Ctrl+F jumps to the Khata search. Khata also has the
-  phone's date filter (today, yesterday, this week, this month — by last
-  dealing); invoices have the due date and the phone's Invoice settings
+  newest/oldest order; Ctrl+F jumps to the Khata search. Khata's list has
+  no date filter on either platform (RK-111, 22 Dec 2026); invoices have the due date and the phone's Invoice settings
   switches (kept in app.properties; a field already filled always shows);
   a nameless shop is asked its name on opening (ShopNameActivity's question). The shop's trade
   (`TradeKit.kt`) is required on Windows (the owner, 20 Oct): a book with none

@@ -274,6 +274,15 @@ object AccessUi {
     fun edit(activity: Activity, dao: KhataDao, block: () -> Unit) =
         allowed(activity, dao, Access.Permission.EDIT_BOOK, what(activity, Access.Permission.EDIT_BOOK)) { block() }
 
+    /**
+     * One of this phone's switches (notices, Payment Radar, screen privacy, App Lock, the greeting): on a counter a cashier
+     * turns none of them, on or off (H4-25, the owner's yes 22 Dec 2026); the owner's PIN opens it.
+     */
+    fun switches(activity: Activity, open: () -> Unit) {
+        if (Access.can(Access.Permission.SETTINGS)) { open(); return }
+        allowed(activity, dao(activity), Access.Permission.SETTINGS, what(activity, Access.Permission.SETTINGS)) { open() }
+    }
+
     /** Screens a cashier may not open alone, by simple name (as ViewerMode matches them), and what each needs. */
     private val SCREENS = mapOf(
         "BackupActivity" to Access.Permission.BACKUP,

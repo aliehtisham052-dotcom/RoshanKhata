@@ -40,7 +40,6 @@ import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.Party
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.ui.Format
-import com.innovation313.roshankhata.ui.DateRangeFilter
 import com.innovation313.roshankhata.ui.DuplicateDetector
 import com.innovation313.roshankhata.data.VoiceEntry
 import com.innovation313.roshankhata.data.VoiceLanguage
@@ -158,7 +157,7 @@ class KhataActivity : BaseActivity() {
     private var typeFilter = TypeFilter.ALL
 
     /**
-     * Which list is on screen: tab, side, sort and dates. When it changes the
+     * Which list is on screen: tab, side and sort. When it changes the
      * owner asked for a different list, so it replaces the old one at once
      * (13 Oct). Animating the difference made the old names drift across and
      * slide away behind the new ones, which read as the list floating.
@@ -212,10 +211,10 @@ class KhataActivity : BaseActivity() {
         }
     }
 
-    /** Which stretch of days the list is showing. All of them, until asked. */
-    private var dateRange = DateRangeFilter.Range.ALL
     private lateinit var tvTotalGet: TextView
     private lateinit var tvTotalGive: TextView
+    /** Another person signed in, or the counter locked: the totals are drawn again by who may read them (H4-13). */
+    private var removeLock: (() -> Unit)? = null
     private lateinit var tvPartySummary: TextView
     private lateinit var backupDot: View
     private var totalGet = 0.0
@@ -232,19 +231,17 @@ class KhataActivity : BaseActivity() {
         outState.putString("k_type", typeFilter.name)
         // Customers ticked for deleting are not un-ticked by a turned phone (22 Dec 2026).
         if (selectedIds.isNotEmpty()) outState.putLongArray("k_picked", selectedIds.toLongArray())
-        outState.putLong("k_from", dateRange.from); outState.putLong("k_to", dateRange.to); outState.putInt("k_label", dateRange.labelRes)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         com.innovation313.roshankhata.ui.RowToScreen.send(this)
         super.onCreate(savedInstanceState)
-        // The list's tab, side, order and day filter survive a rotation (8 Nov 2026 review, m92); the search already did.
+        // The list's tab, side and order survive a rotation (8 Nov 2026 review, m92); the search already did.
         savedInstanceState?.let { b ->
             runCatching { b.getString("k_sort")?.let { sortMode = SortMode.valueOf(it) } }
             runCatching { b.getString("k_side")?.let { sideFilter = SideFilter.valueOf(it) } }
             runCatching { b.getString("k_type")?.let { typeFilter = TypeFilter.valueOf(it) } }
             b.getLongArray("k_picked")?.let { selectedIds.addAll(it.toList()); picksRestored = selectedIds.isNotEmpty() }
-            if (b.containsKey("k_from")) dateRange = DateRangeFilter.Range(b.getLong("k_from"), b.getLong("k_to"), b.getInt("k_label"))
         }
 
         setContentView(R.layout.activity_khata)
@@ -437,11 +434,10 @@ class KhataActivity : BaseActivity() {
         // The eye (10 Nov 2026): the totals showed dots here with no way to open them. One setting with Home's
         // eye (BalancePrivacy), so the two screens always agree.
         findViewById<View>(R.id.btnEyeTotals).setOnClickListener {
-            BalancePrivacy.toggle(this)
-            renderPrivacy()
+            com.innovation313.roshankhata.ui.FiguresGate.eye(this) { renderPrivacy() }
         }
         renderPrivacy()
-
+        removeLock = com.innovation313.roshankhata.ui.AccessUi.onLock { BalancePrivacy.takeBack(); renderPrivacy() }
 
         observeData()
 
@@ -1191,17 +1187,15 @@ class KhataActivity : BaseActivity() {
         val q = NameSearch.Query(etSearch.text.toString())
         val book = allParties
         val keys = searchKeys
-        // "This month" is worked out again at each read (H3-05), a restored one too: kept as chosen, it ended there.
-        val range = dateRange.current()
         val side = sideFilter
         val type = typeFilter
         val sort = sortMode
         renderJob?.cancel()
         renderJob = lifecycleScope.launch {
             val sorted = withContext(Dispatchers.Default) {
-                rank(book, keys, q, range, side, type, sort)
+                rank(book, keys, q, side, type, sort)
             }
-            show(sorted, q.text, listOf(type, side, sort, dateRange))
+            show(sorted, q.text, listOf(type, side, sort))
         }
     }
 
@@ -1209,7 +1203,6 @@ class KhataActivity : BaseActivity() {
         allParties: List<PartyWithBalance>,
         keys: Map<Long, NameSearch.Key>,
         q: NameSearch.Query,
-        dateRange: DateRangeFilter.Range,
         sideFilter: SideFilter,
         typeFilter: TypeFilter,
         sortMode: SortMode
@@ -1224,27 +1217,18 @@ class KhataActivity : BaseActivity() {
             }
         }
 
-        // Days first. A customer belongs in the window if their last dealing
-        // falls inside it — "who did I deal with today" is the question, and
-        // someone untouched for a month is not part of today's answer.
-        val inRange = if (dateRange == DateRangeFilter.Range.ALL) {
-            filtered
-        } else {
-            filtered.filter { dateRange.contains(it.lastActivity) }
-        }
-
-        // Then the side, if one is chosen. Settled sits as its own choice
+        // The side, if one is chosen. Settled sits as its own choice
         // now rather than only falling out of the other two by elimination —
         // the owner asked to be able to see exactly who is at zero, not just
         // infer it from who is missing from the other two lists.
         val bySide = when (sideFilter) {
-            SideFilter.ALL -> inRange
-            SideFilter.TO_GET -> inRange.filter { Money.isPositive(it.balance) }
-            SideFilter.TO_GIVE -> inRange.filter { Money.isNegative(it.balance) }
+            SideFilter.ALL -> filtered
+            SideFilter.TO_GET -> filtered.filter { Money.isPositive(it.balance) }
+            SideFilter.TO_GIVE -> filtered.filter { Money.isNegative(it.balance) }
             // The one the owner would notice first: a customer who has
             // squared up belongs here, and a residue too small to pay was
             // keeping them out.
-            SideFilter.SETTLED -> inRange.filter { Money.isZero(it.balance) }
+            SideFilter.SETTLED -> filtered.filter { Money.isZero(it.balance) }
         }
 
         // Then customer vs supplier, if one is chosen. Independent of the side
@@ -1477,6 +1461,17 @@ class KhataActivity : BaseActivity() {
         }
     }
 
+    /** A cashier's look at the shop's totals ends as the screen is left (H4-13): before the next one draws its own. */
+    override fun onPause() {
+        BalancePrivacy.takeBack()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        removeLock?.invoke()
+        super.onDestroy()
+    }
+
     override fun onResume() {
         super.onResume()
         if (resumedBefore) cameBackAt = android.os.SystemClock.uptimeMillis()
@@ -1617,7 +1612,7 @@ class KhataActivity : BaseActivity() {
     }
 
     private fun renderTotals() {
-        val hidden = BalancePrivacy.isHidden(this)
+        val hidden = BalancePrivacy.totalsHidden(this)
         tvTotalGet.text = if (hidden) BalancePrivacy.MASK else Format.money(totalGet)
         tvTotalGive.text = if (hidden) BalancePrivacy.MASK else Format.money(totalGive)
     }
@@ -1628,7 +1623,7 @@ class KhataActivity : BaseActivity() {
      */
     private fun renderPrivacy() {
         renderTotals()
-        val hidden = BalancePrivacy.isHidden(this)
+        val hidden = BalancePrivacy.totalsHidden(this)
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btnEyeTotals).apply {
             setIconResource(if (hidden) R.drawable.ic_eye_closed else R.drawable.ic_eye_open)
             // What a tap will do, read aloud and on a long press.

@@ -651,6 +651,9 @@ class ProductsActivity : BaseActivity() {
      * is the moment an owner reaches for Add. The list is read again once it is saved.
      */
     private fun addProduct(barcode: String? = null, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
+        // A cashier needs a manager's or the owner's PIN, as on the computer (H4-26, the owner's yes 22 Dec 2026); a form put
+        // back after a rotation was let in before.
+        if (typed == null && !com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { addProduct(barcode) }) return
         // A code scanned for a price that no product carries starts a new product with it, its name left to type.
         val named = if (barcode != null) "" else findViewById<android.widget.EditText>(R.id.etProductSearch).text.toString().trim()
         val blank = com.innovation313.roshankhata.data.Product(

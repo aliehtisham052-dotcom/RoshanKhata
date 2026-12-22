@@ -177,6 +177,8 @@ fun auditDetail(a: AuditLog, staff: List<com.innovation313.roshankhata.data.Staf
             if (n.isEmpty()) detail else word(W.merge_done, rows, n["renumbered"] ?: 0)
         }
         // The promised day as a date (PromiseLog keeps its millis).
+        // The customer kept; the row's own detail is ids for the seal's proof (PartyMerges), nothing to read.
+        AuditAction.PARTY_MERGED -> names.party[a.refId]
         AuditAction.PROMISE_SET -> detail.toLongOrNull()?.let { Format.dateOnly(it) } ?: detail
         else -> detail
     }
@@ -356,7 +358,7 @@ class AuditNames(
                 val id = a.refId ?: continue
                 runCatching {
                     when {
-                        a.refTable == "parties" && (a.action == AuditAction.EXPORT || a.action == AuditAction.KHATA_LINK_SENT || a.action == AuditAction.KHATA_LINK_STOPPED) ->
+                        a.refTable == "parties" && (a.action == AuditAction.EXPORT || a.action == AuditAction.KHATA_LINK_SENT || a.action == AuditAction.KHATA_LINK_STOPPED || a.action == AuditAction.PARTY_MERGED) ->
                             if (id !in party) dao.getPartyName(id)?.let { party[id] = it }
                         a.refTable == "transactions" && (a.action == AuditAction.ENTRY_ADDED || a.action == AuditAction.ENTRY_KIND_CHANGED) ->
                             if (id !in entryParty) dao.getEntry(id)?.let { e -> dao.getPartyName(e.partyId)?.let { entryParty[id] = it } }

@@ -82,12 +82,16 @@ object CrashLog {
     }
 }
 
-/** The computer's side of the phone's ProblemReport.deviceContext: version, Windows, Java. Nothing of the book. */
-fun pcContext(): String = buildString {
+/**
+ * The computer's side of the phone's ProblemReport.deviceContext: version, Windows, Java, and how many entries the book has
+ * as a bare count (H5-07b, the owner's yes 22 Dec 2026; null: not known). Nothing else of the book.
+ */
+fun pcContext(entries: Int? = null): String = buildString {
     appendLine("---")
     appendLine("App version: ${UpdateCheck.installed() ?: "dev"} (Windows)")
     appendLine("Windows: ${System.getProperty("os.name")} ${System.getProperty("os.version")} ${System.getProperty("os.arch")}")
     appendLine("Java: ${System.getProperty("java.version")}")
+    appendLine("Entries: ${entries ?: "not known"}")
     appendLine("---")
 }
 
@@ -99,18 +103,22 @@ fun pcContext(): String = buildString {
  * mail. The support address is written out for a computer with no mail set up.
  */
 @Composable
-fun ReportProblemDialog(words: Words, home: File, onClose: () -> Unit) {
+fun ReportProblemDialog(words: Words, home: File, entryCount: suspend () -> Int? = { null }, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
     val kinds = listOf(W.report_kind_wrong_number, W.report_kind_crash, W.report_kind_lost, W.report_kind_confusing, W.report_kind_suggestion, W.report_kind_other)
     var kind by remember { mutableStateOf(kinds.last()) }
     var text by remember { mutableStateOf("") }
     var told by remember { mutableStateOf<String?>(null) }
     val crash = remember { runCatching { CrashLog.latest(home) }.getOrNull() }
+    var entries by remember { mutableStateOf<Int?>(null) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        entries = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { entryCount() }.getOrNull() }
+    }
 
     fun body(): String = buildString {
         appendLine(text.trim())
         appendLine()
-        append(pcContext())
+        append(pcContext(entries))
         if (crash != null) { appendLine(); appendLine(words.text(W.report_crash_included_pc)); appendLine(crash) }
     }
     fun subject() = words.text(W.report_subject, words.text(kind))
@@ -158,7 +166,7 @@ fun ReportProblemDialog(words: Words, home: File, onClose: () -> Unit) {
                 Text(word(W.report_pc_privacy), color = c.textMuted, fontSize = 12.sp)
                 // Everything that will be sent, as it will be sent (the audit: 1,200 letters of the error were shown
                 // and up to 6,000 went).
-                Text(pcContext() + (crash?.let { "\n" + words.text(W.report_crash_included_pc) + "\n" + it } ?: ""),
+                Text(pcContext(entries) + (crash?.let { "\n" + words.text(W.report_crash_included_pc) + "\n" + it } ?: ""),
                     Modifier.fillMaxWidth().background(Look.subtle, Look.ctl).padding(10.dp), color = c.textMuted, fontSize = 11.sp)
             }
         }

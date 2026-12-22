@@ -243,7 +243,7 @@ fun BillsPane(
             val owed = bills.distinctBy { it.partyId }.sumOf { (-it.supplierBalance).coerceAtLeast(0.0) }
             if (bills.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FigureCard(word(W.stat_bills), "%,d".format(com.innovation313.roshankhata.data.Digits.FIGURES, bills.size), c.ink, Modifier.weight(1f), icon = "ic_tile_bills", tint = Look.subtle)
-                FigureCard(word(W.stat_you_owe), Format.money(owed), if (owed > com.innovation313.roshankhata.data.Money.halfCoin) c.owedToMe else c.ink, Modifier.weight(1f), icon = "ic_arrow_gave", tint = Look.getTint,
+                FigureCard(word(W.stat_you_owe), Format.money(owed), if (owed > com.innovation313.roshankhata.data.Money.halfCoin) c.iOwe else c.ink, Modifier.weight(1f), icon = "ic_arrow_gave", tint = Look.chosen,
                     // Said, because Home and the khata count every supplier (H5-19).
                     under = word(W.bills_with_bill_only))
                 FigureCard(word(W.stat_expiring), "%,d".format(com.innovation313.roshankhata.data.Digits.FIGURES, expiring), if (expiring > 0) Look.warn else c.ink,
@@ -334,7 +334,8 @@ private fun BillState(b: BillSummary, onBill: Double?, today: Long) {
         val dueToday = b.dueDate?.let { DayMath.startOfDay(it) == today } == true
         Text(
             word(if (overdue) W.bill_owe_overdue else W.bill_owe_amount, Format.money(onBill)) + if (dueToday) "  ·  " + word(W.due_today) else "",
-            color = c.owedToMe, fontSize = 13.sp
+            // Red once it is overdue, else plain, as the phone's list (RK-182's class: what the shop owes is never the red of a debt to it).
+            color = if (overdue) c.owedToMe else c.ink, fontSize = 13.sp
         )
     } else {
         Text(word(W.bill_account_settled), color = c.iOwe, fontSize = 13.sp)

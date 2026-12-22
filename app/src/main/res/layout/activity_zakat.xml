@@ -350,7 +350,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/red_gave_text"
+                android:textColor="@color/bal_i_owe"
                 android:textSize="14sp" />
 
             <!-- BC-1390 (mitigated 16 Dec 2026): which debts come off is for a qualified Hanafi scholar; the figure takes all. -->

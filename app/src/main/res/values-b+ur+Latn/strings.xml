@@ -210,14 +210,14 @@
     <string name="add_party_duplicate_name_only">Milta-julta gahak pehle se maujood hai: %1$s</string>
     <string name="no_parties_yet">Abhi koi gahak nahi.\n\nPehla gahak shamil karein aur apna khata shuru karein.</string>
     <string name="no_entries_yet">Abhi koi entry nahi.</string>
-    <string name="party_entries_hint">Abhi koi entry nahi.\nPehli entry likhne ke liye \u201CMain Ne Diya\u201D ya \u201CMain Ne Liya\u201D dabayein.</string>
+    <string name="party_entries_hint">Abhi koi entry nahi.\nPehli entry likhne ke liye \u201CMaine Diya\u201D ya \u201CMaine Liya\u201D dabayein.</string>
     <string name="entries_no_match">Aap ki talash se koi entry nahi mili.</string>
 
-    <string name="i_gave">Main Ne Diya</string>
-    <string name="i_got">Main Ne Liya</string>
+    <string name="i_gave">Maine Diya</string>
+    <string name="i_got">Maine Liya</string>
 
-    <string name="you_will_get">Aap ko milenge</string>
-    <string name="you_will_give">Aap ne dene hain</string>
+    <string name="you_will_get">Mujhe lene hain</string>
+    <string name="you_will_give">Mujhe dene hain</string>
     <string name="settled">Hisaab barabar</string>
     <string name="settled_count">%1$d settled</string>
     <string name="all_settled">sab settled</string>
@@ -316,7 +316,7 @@
     <string name="certain_receivables">Wusooliyan jin ki umeed hai: %1$s</string>
     <string name="qarze_hasna_given">Qarz-e-Hasna diya hua: %1$s</string>
     <string name="doubtful_receivables">Mashkook wasooliyan: %1$s (shamil nahi)</string>
-    <string name="you_owe_others">Jo aap ne doosron ko dena hai: %1$s (minha)</string>
+    <string name="you_owe_others">Jo mujhe doosron ko dena hai: %1$s (minha)</string>
     <string name="include_doubtful">Mashkook wasooliyan bhi shumar karein</string>
     <string name="include_doubtful_help">Bohat se ulama ke nazdeek mashkook qarz ki Zakat wasool hone par wajib hoti hai. Ye sirf us waqt lagayen jab aap zyada ehtiyat chahein.</string>
 
@@ -542,7 +542,7 @@
     <string name="credit_limit_help">Zyada se zyada jitna udhaar aap is gahak ya supplier ko dena chahte hain. Hadd se barhne wali entry se pehle Roshan Khata aap ko khabardar karega. Hadd na ho to khali chhor dein.</string>
     <string name="credit_limit_hint">Hadd</string>
     <string name="credit_limit_advisory">Ye sirf intibah hai, rukawat nahi. Karobar aap ka hai — aap hamesha aage barh sakte hain.</string>
-    <string name="credit_limit_current">Is waqt un ke zimme aap ke %1$s hain</string>
+    <string name="credit_limit_current">Is waqt un ke zimme mere %1$s hain</string>
     <string name="credit_limit_removed">Udhaar ki hadd hata di gayi</string>
     <string name="credit_limit_saved">Udhaar ki hadd mehfooz ho gayi</string>
 
@@ -786,8 +786,8 @@
 
     <string name="bill_saved">Bill mehfooz ho gaya</string>
     <string name="bill_account_settled">Hisaab barabar</string>
-    <string name="bill_owe_amount">Aap ne dene hain %1$s</string>
-    <string name="bill_owe_overdue">Aap ne dene hain %1$s · waqt guzar gaya</string>
+    <string name="bill_owe_amount">Mujhe dene hain %1$s</string>
+    <string name="bill_owe_overdue">Mujhe dene hain %1$s · waqt guzar gaya</string>
     <string name="bill_saved_credit">Bill mehfooz ho kar khate mein darj ho gaya</string>
     <string name="enter_supplier">Meherbani kar ke supplier chunein</string>
     <string name="enter_product">Meherbani kar ke product ka naam likhein</string>
@@ -976,7 +976,7 @@
     <string name="rate_app">App ko rating dein</string>
     <string name="rate_app_note">Aap ki rating se doosre dukandaron tak ye app pahunchti hai. Koi kharabi ya kami ho to “Masla batayein” istemal karein — wo seedha hum tak pahunchta hai.</string>
     <string name="report_problem_sub">Batayein kya kharab hua</string>
-    <string name="report_privacy">Aap ke gahakon ke naam, number aur balance report mein kabhi nahi dale jate. Report ke saath app version, phone model, app ki zaban, dukaan ki qism, khate ka format number, khali jagah, aakhri backup ka waqt, live sync on hai ya nahi aur, agar maujood hon, aakhri crash record aur live sync ke notes jate hain \u2014 yehi kharabi dhoondhne mein madad dete hain.\n\nBhejne se pehle ye sab aap apni mail app mein dekh lete hain.</string>
+    <string name="report_privacy">Aap ke gahakon ke naam, number aur balance report mein kabhi nahi dale jate. Report ke saath app version, phone model, app ki zaban, dukaan ki qism, khate ka format number, khali jagah, entries ki tadaad, aakhri backup ka waqt, live sync on hai ya nahi aur, agar maujood hon, aakhri crash record aur live sync ke notes jate hain \u2014 yehi kharabi dhoondhne mein madad dete hain.\n\nBhejne se pehle ye sab aap apni mail app mein dekh lete hain.</string>
 
     <string name="report_what_kind">Kis qism ka masla?</string>
     <string name="report_kind_wrong_number">Koi balance ya raqam ghalat lagi</string>
@@ -1482,14 +1482,14 @@
         <item quantity="one">Aaj %d entry</item>
         <item quantity="other">Aaj %d entries</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s baqi hain (aap ko milenge)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (aap ne dene hain)</string>
+    <string name="copy_balance_owed">%1$s: %2$s baqi hain (mujhe lene hain)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (mujhe dene hain)</string>
     <string name="copy_balance_settled">%1$s: hisaab barabar (%2$s)</string>
     <string name="copied">Copy ho gaya</string>
     <string name="receipt_title">Raseed</string>
     <string name="payment_receipt">Adaigi ki Raseed</string>
-    <string name="you_gave">Aap ne diye</string>
-    <string name="you_got">Aap ne liye</string>
+    <string name="you_gave">Maine diya</string>
+    <string name="you_got">Maine liya</string>
     <string name="details">Tafseel</string>
     <string name="party">Party</string>
     <string name="receipt_no">Raseed No.</string>
@@ -1990,15 +1990,15 @@
     <string name="pdf_rep_not_backup">Ye report parhne aur print karne ke liye hai \u2014 backup NAHI hai.</string>
     <string name="pdf_rep_not_backup_restore">%1$s PDF se aap ka record wapas nahi la sakta.</string>
     <string name="pdf_rep_summary">Khulasa</string>
-    <string name="pdf_rep_total_gave">Main ne diya (kul)</string>
-    <string name="pdf_rep_total_got">Main ne liya (kul)</string>
+    <string name="pdf_rep_total_gave">Maine diya (kul)</string>
+    <string name="pdf_rep_total_got">Maine liya (kul)</string>
     <string name="pdf_rep_entry_count">Is muddat ke indiraaj</string>
     <string name="pdf_rep_entries">Indiraaj</string>
     <string name="pdf_rep_entries_continued">Indiraaj (jari)</string>
     <string name="pdf_rep_col_date">TAREEKH</string>
     <string name="pdf_rep_col_party">PARTY</string>
-    <string name="pdf_rep_col_gave">MAIN NE DIYA</string>
-    <string name="pdf_rep_col_got">MAIN NE LIYA</string>
+    <string name="pdf_rep_col_gave">MAINE DIYA</string>
+    <string name="pdf_rep_col_got">MAINE LIYA</string>
     <string name="pdf_rep_footer_page">%1$s \u00B7 Safha %2$d</string>
     <string name="pdf_page_only">Safha %1$d</string>
 
@@ -3391,7 +3391,7 @@
     <string name="calc_khata_positive">Khate mein sirf zero se zyada raqam ja sakti hai.</string>
     <string name="calc_too_big">Bohat bari raqam: zyada se zyada %1$s tak.</string>
     <string name="stat_bills">Bill</string>
-    <string name="stat_you_owe">Aap ne dene hain</string>
+    <string name="stat_you_owe">Mujhe dene hain</string>
     <string name="stat_expiring">60 din mein expire</string>
     <string name="bills_add_first">Pehla bill darj karein</string>
     <string name="sr_open_short">Rates milayein</string>
@@ -3481,7 +3481,7 @@
     <string name="import_csv_unreadable">Baqaya jo parha na ja saka, 0 ke taur par aayega — file dekhein: %1$d</string>
     <string name="import_csv_sign">Is file mein musbat balance ka matlab hai:</string>
     <string name="import_csv_owes_me">Unhon ne mujhe dena hai</string>
-    <string name="import_csv_i_owe">Main ne unhein dena hai</string>
+    <string name="import_csv_i_owe">Maine unhein dena hai</string>
     <string name="import_csv_go">Inhein le aayein</string>
     <string name="import_csv_done">Gahak shamil huay: %1$d</string>
     <string name="import_csv_empty">Is file se koi gahak nahi parha ja saka. Is mein kam az kam naamon ka ek column hona chahiye.</string>
@@ -3523,7 +3523,7 @@
     <string name="report_copy">Report copy karein</string>
     <string name="report_copied">Copy ho gayi. Ise WhatsApp ya email mein innovation313.support@gmail.com ko bhej dein.</string>
     <string name="report_no_mail_pc">Is computer par koi email program nahi hai. “Report copy karein” dabayein aur WhatsApp ya kisi bhi email se innovation313.support@gmail.com ko bhej dein.</string>
-    <string name="report_pc_privacy">Aap ke gahakon ke naam, number aur baqaya report mein kabhi nahi dale jate. Report ke saath app ka version, Windows aur Java ka version aur, agar maujood ho, aakhri crash record jata hai — neeche poora dikhaya gaya hai, is computer se kuch jane se pehle.</string>
+    <string name="report_pc_privacy">Aap ke gahakon ke naam, number aur baqaya report mein kabhi nahi dale jate. Report ke saath app ka version, Windows aur Java ka version, entries ki tadaad aur, agar maujood ho, aakhri crash record jata hai — neeche poora dikhaya gaya hai, is computer se kuch jane se pehle.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">Counter sale</string>
@@ -4316,8 +4316,8 @@
     <string name="radar_switch_help_pc">Har gahak ke safhe par dikhata hai ke wo aam taur par kaise ada karta hai aur agli adaigi kab mutawaqqa hai. Sirf isi computer par; gahak ise kabhi nahi dekhta.</string>
     <string name="faq_a_delete_pc">Upar Mazeed menu mein Recycle Bin. Delete kiye gaye gahak aur indiraaj wahin rehte hain aur wapas laye ja sakte hain.</string>
     <string name="report_crash_included_pc">— Technical crash record (khud-ba-khud aap ke computer par mehfooz, kharabi dhoondhne mein madad ke liye shamil):</string>
-    <string name="seal_choice_help_pc">Har invoice ke aakhir mein ek muhar lagti hai, kaghaz ki tareekh aur number ke saath.</string>
-    <string name="bp_qr_help_pc">Aap ka payment QR, invoice ke liye.</string>
+    <string name="seal_choice_help_pc">Har invoice aur statement ke aakhir mein ek muhar lagti hai, kaghaz ki tareekh aur number ke saath.</string>
+    <string name="bp_qr_help_pc">Aap ka payment QR, invoice aur statement ke liye.</string>
     <string name="rate_list_none_pc">Abhi kisi product ki qeemat nahi. Products aur stock kholein, product chunein, phir Tafseelat mein tarmeem chun kar naqd ya udhaar qeemat likhein.</string>
     <string name="bill_photo_attached_pc">Bill lag gaya — badalne ke liye click karein</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
@@ -4472,7 +4472,7 @@
     <string name="auto_reorder_title">Kam stock mangwayein</string>
     <string name="auto_month_name">Mahana report</string>
     <string name="auto_month_title">%1$s ki report tayyar hai</string>
-    <string name="auto_month_body">Main ne diya %1$s · Main ne liya %2$s. Dekhne aur share karne ke liye tap karein.</string>
+    <string name="auto_month_body">Maine diya %1$s · Maine liya %2$s. Dekhne aur share karne ke liye tap karein.</string>
     <string name="auto_expiry_name">Expiry par amal</string>
     <string name="auto_expiry_title">Expire hone se pehle qadam uthayein</string>
     <string name="auto_expiry_body">%1$s, batch %2$s: %3$s baqi, %4$s ko expire. Bechein, riayat dein ya wapas karein.</string>
@@ -4487,6 +4487,14 @@
     <plurals name="auto_reorder_body">
         <item quantity="one">%1$d product ka stock kam hai: %2$s. Order tayyar karne ke liye tap karein.</item>
         <item quantity="other">%1$d products ka stock kam hai: %2$s. Order tayyar karne ke liye tap karein.</item>
+    </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="one">Aaj %1$d gahak ko yaad dehani</item>
+        <item quantity="other">Aaj %1$d gahakon ko yaad dehani</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="one">%1$d product ka stock kam hai. Order tayyar karne ke liye tap karein.</item>
+        <item quantity="other">%1$d products ka stock kam hai. Order tayyar karne ke liye tap karein.</item>
     </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="one">aur %1$d mazeed batch</item>
@@ -5842,4 +5850,11 @@
     <string name="hudhud_kn_k932_title">Andaza aur darj hisaab</string>
     <string name="hudhud_kn_k932_def">Baqaya, bikri aur naqd ka jod aap ki likhi hui entries se banta hai. Andaza pichhle dinon ke tareeqe se nikalta hai: stock kitne din chalega, gahak kab de sakta hai, agle 30 din. Ye faisle mein madad hai, wada nahi.</string>
     <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
+    <string name="muhar_proof_merged">Muhar lagi hai. Is ke baad gahak ko doosre khate se milaya gaya; is entry mein aur kuch nahi badla.</string>
+    <string name="zone_title">Time zone</string>
+    <string name="zone_note">Time zone dekhein: aap ke khate ke din %1$s ke hain, ye device %2$s par hai. Tareekh ek din aage peechhe dikh sakti hai.</string>
+    <string name="zone_body">Aap ke khate ke din %1$s ke hisaab se likhe gaye. Ye device ab %2$s par hai, is liye cheque, qist ya hazri ka din ek din aage peechhe dikh sakta hai. Koi entry ya raqam nahi badalti.\n\nAgar setting ghalat hai to device ki date aur time ki setting mein theek karein. Agar aap kisi aur jagah aa gaye hain to “Ye durust hai” chunein.</string>
+    <string name="zone_ok">Ye durust hai</string>
+    <string name="zone_settings">Date aur time ki setting</string>
+    <string name="invoice_khata_note">Khate mein baad mein mili raqam se ye invoice nahi badalti.</string>
 </resources>

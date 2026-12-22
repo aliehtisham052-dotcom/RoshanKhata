@@ -220,8 +220,8 @@
     <string name="i_gave">আমি দিয়েছি</string>
     <string name="i_got">আমি পেয়েছি</string>
 
-    <string name="you_will_get">আপনি পাবেন</string>
-    <string name="you_will_give">আপনি দেবেন</string>
+    <string name="you_will_get">আমি পাব</string>
+    <string name="you_will_give">আমি দেব</string>
     <string name="settled">পরিশোধিত</string>
     <string name="settled_count">%1$d পরিশোধ</string>
     <string name="all_settled">সব পরিশোধ</string>
@@ -259,7 +259,7 @@
     <string name="bin_empty">বিন খালি।</string>
     <string name="bin_party_note">পার্টি (এর এন্ট্রিগুলো এর সঙ্গেই রাখা আছে)</string>
     <string name="bin_party_owed_to_me">%1$s পাওনা</string>
-    <string name="bin_party_i_owe">আপনার দেনা %1$s</string>
+    <string name="bin_party_i_owe">আমার দেনা %1$s</string>
     <plurals name="bin_party_entries">
         <item quantity="one">%d এন্ট্রি</item>
         <item quantity="other">%d এন্ট্রি</item>
@@ -323,7 +323,7 @@
     <string name="certain_receivables">যে পাওনা আদায়ের আশা আছে: %1$s</string>
     <string name="qarze_hasna_given">দেওয়া কর্জে হাসানা: %1$s</string>
     <string name="doubtful_receivables">সন্দেহজনক পাওনা: %1$s (বাদ)</string>
-    <string name="you_owe_others">অন্যদের কাছে আপনার দেনা: %1$s (বাদ দেওয়া হয়েছে)</string>
+    <string name="you_owe_others">অন্যদের কাছে আমার দেনা: %1$s (বাদ দেওয়া হয়েছে)</string>
     <string name="include_doubtful">সন্দেহজনক পাওনাও গুনুন</string>
     <string name="include_doubtful_help">অনেক আলেমের মতে সন্দেহজনক পাওনার যাকাত তখনই ফরজ হয় যখন তা সত্যিই হাতে আসে। বেশি সতর্ক থাকতে চাইলে তবেই এটি বেছে নিন।</string>
 
@@ -563,7 +563,7 @@
     <string name="credit_limit_help">এই পার্টির কাছে সর্বোচ্চ কত পাওনা থাকতে দেবেন। কোনো এন্ট্রি তা ছাড়ানোর আগে রোশন খাতা সতর্ক করবে। সীমা না চাইলে ফাঁকা রাখুন।</string>
     <string name="credit_limit_hint">সীমা</string>
     <string name="credit_limit_advisory">এটি সতর্কতা, বাধা নয়। ব্যবসা আপনার — আপনি তবুও এগোতে পারেন।</string>
-    <string name="credit_limit_current">এখন আপনার পাওনা %1$s</string>
+    <string name="credit_limit_current">এখন আমার পাওনা %1$s</string>
     <string name="credit_limit_removed">বাকির সীমা সরানো হয়েছে</string>
     <string name="credit_limit_saved">বাকির সীমা সেভ হয়েছে</string>
 
@@ -815,8 +815,8 @@
 
     <string name="bill_saved">বিল সেভ হয়েছে</string>
     <string name="bill_account_settled">পরিশোধ</string>
-    <string name="bill_owe_amount">আপনার দেনা %1$s</string>
-    <string name="bill_owe_overdue">আপনার দেনা %1$s · দেরি হয়েছে</string>
+    <string name="bill_owe_amount">আমার দেনা %1$s</string>
+    <string name="bill_owe_overdue">আমার দেনা %1$s · দেরি হয়েছে</string>
     <string name="bill_saved_credit">বিল সেভ হয়েছে এবং খাতায় উঠেছে</string>
     <string name="enter_supplier">অনুগ্রহ করে সরবরাহকারী বেছে নিন</string>
     <string name="enter_product">অনুগ্রহ করে পণ্যের নাম লিখুন</string>
@@ -1010,7 +1010,7 @@
     <string name="rate_app">অ্যাপে রেটিং দিন</string>
     <string name="rate_app_note">আপনার রেটিং অন্য দোকানদারদের অ্যাপটি খুঁজে পেতে সাহায্য করে। কিছু ভুল বা কম আছে? তার জন্য “সমস্যা জানান” ব্যবহার করুন — এটি সরাসরি আমাদের কাছে পৌঁছায়।</string>
     <string name="report_problem_sub">কী ভুল হয়েছে জানান</string>
-    <string name="report_privacy">আপনার গ্রাহকদের নাম, নম্বর ও ব্যালেন্স রিপোর্টে কখনো যোগ করা হয় না। রিপোর্টের সঙ্গে অ্যাপের ভার্সন, ফোনের মডেল, অ্যাপের ভাষা, দোকানের ধরন, খাতার ফরম্যাট নম্বর, ফাঁকা জায়গা, শেষ ব্যাকআপের সময়, লাইভ সিঙ্ক চালু কি না এবং থাকলে শেষ ক্র্যাশ রেকর্ড ও লাইভ সিঙ্কের নোট যায় \u2014 এগুলোই আমাদের ত্রুটি খুঁজে পেতে সাহায্য করে।\n\nপাঠানোর আগে সবকিছু আপনার নিজের মেইল অ্যাপে দেখতে পান।</string>
+    <string name="report_privacy">আপনার গ্রাহকদের নাম, নম্বর ও ব্যালেন্স রিপোর্টে কখনো যোগ করা হয় না। রিপোর্টের সঙ্গে অ্যাপের ভার্সন, ফোনের মডেল, অ্যাপের ভাষা, দোকানের ধরন, খাতার ফরম্যাট নম্বর, ফাঁকা জায়গা, এন্ট্রির সংখ্যা, শেষ ব্যাকআপের সময়, লাইভ সিঙ্ক চালু কি না এবং থাকলে শেষ ক্র্যাশ রেকর্ড ও লাইভ সিঙ্কের নোট যায় \u2014 এগুলোই আমাদের ত্রুটি খুঁজে পেতে সাহায্য করে।\n\nপাঠানোর আগে সবকিছু আপনার নিজের মেইল অ্যাপে দেখতে পান।</string>
 
     <string name="report_what_kind">কী ধরনের সমস্যা?</string>
     <string name="report_kind_wrong_number">কোনো ব্যালেন্স বা অঙ্ক ভুল মনে হয়েছে</string>
@@ -1522,14 +1522,14 @@
         <item quantity="one">আজ %dটি এন্ট্রি</item>
         <item quantity="other">আজ %dটি এন্ট্রি</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s বকেয়া (আপনি পাবেন)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (আপনি দেবেন)</string>
+    <string name="copy_balance_owed">%1$s: %2$s বকেয়া (আমি পাব)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (আমি দেব)</string>
     <string name="copy_balance_settled">%1$s: হিসাব মিটেছে (%2$s)</string>
     <string name="copied">কপি হয়েছে</string>
     <string name="receipt_title">রসিদ</string>
     <string name="payment_receipt">পেমেন্ট রসিদ</string>
-    <string name="you_gave">আপনি দিয়েছেন</string>
-    <string name="you_got">আপনি পেয়েছেন</string>
+    <string name="you_gave">আমি দিয়েছি</string>
+    <string name="you_got">আমি পেয়েছি</string>
     <string name="details">বিবরণ</string>
     <string name="party">পার্টি</string>
     <string name="receipt_no">রসিদ নং</string>
@@ -3439,7 +3439,7 @@
     <string name="calc_khata_positive">খাতায় শুধু শূন্যের বেশি টাকা যোগ করা যায়।</string>
     <string name="calc_too_big">অনেক বড় অঙ্ক: সর্বোচ্চ %1$s পর্যন্ত।</string>
     <string name="stat_bills">বিল</string>
-    <string name="stat_you_owe">আপনার দেনা</string>
+    <string name="stat_you_owe">আমার দেনা</string>
     <string name="stat_expiring">60 দিনে মেয়াদ শেষ</string>
     <string name="bills_add_first">প্রথম বিল যোগ করুন</string>
     <string name="sr_open_short">দাম তুলনা</string>
@@ -3571,7 +3571,7 @@
     <string name="report_copy">রিপোর্ট কপি করুন</string>
     <string name="report_copied">কপি হয়েছে। এটি WhatsApp-এ বা innovation313.support@gmail.com ঠিকানায় ইমেইলে পেস্ট করুন।</string>
     <string name="report_no_mail_pc">এই কম্পিউটারে কোনো ইমেইল প্রোগ্রাম নেই। “রিপোর্ট কপি করুন” চেপে WhatsApp-এ বা যেকোনো ইমেইলে innovation313.support@gmail.com ঠিকানায় পাঠান।</string>
-    <string name="report_pc_privacy">আপনার গ্রাহকদের নাম, নম্বর ও বাকি রিপোর্টে কখনোই যোগ করা হয় না। রিপোর্টের সঙ্গে অ্যাপের সংস্করণ, Windows ও Java-র সংস্করণ এবং থাকলে শেষ ক্র্যাশ রেকর্ড যায় — নিচে পুরোটা দেখানো আছে, এই কম্পিউটার থেকে কিছু যাওয়ার আগে।</string>
+    <string name="report_pc_privacy">আপনার গ্রাহকদের নাম, নম্বর ও বাকি রিপোর্টে কখনোই যোগ করা হয় না। রিপোর্টের সঙ্গে অ্যাপের সংস্করণ, Windows ও Java-র সংস্করণ, এন্ট্রির সংখ্যা এবং থাকলে শেষ ক্র্যাশ রেকর্ড যায় — নিচে পুরোটা দেখানো আছে, এই কম্পিউটার থেকে কিছু যাওয়ার আগে।</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">কাউন্টার বিক্রি</string>
@@ -4364,8 +4364,8 @@
     <string name="radar_switch_help_pc">প্রতিটি গ্রাহকের পাতায় দেখায় তিনি সাধারণত কীভাবে দেন এবং পরের পরিশোধ কবে সম্ভব। শুধু এই কম্পিউটারে; গ্রাহক কখনও দেখেন না।</string>
     <string name="faq_a_delete_pc">উপরে “আরও” মেনুতে রিসাইকেল বিন। মোছা গ্রাহক ও এন্ট্রি সেখানে থাকে এবং ফিরিয়ে আনা যায়।</string>
     <string name="report_crash_included_pc">— কারিগরি ক্র্যাশ রেকর্ড (আপনার কম্পিউটারে নিজে থেকে সেভ হয়েছে, ত্রুটি খুঁজতে সাহায্যের জন্য যুক্ত):</string>
-    <string name="seal_choice_help_pc">প্রতিটি ইনভয়েসের শেষে একটি সিল বসে, কাগজের তারিখ ও নম্বরসহ।</string>
-    <string name="bp_qr_help_pc">আপনার পেমেন্ট QR, ইনভয়েসের জন্য।</string>
+    <string name="seal_choice_help_pc">প্রতিটি ইনভয়েস ও স্টেটমেন্টের শেষে একটি সিল বসে, কাগজের তারিখ ও নম্বরসহ।</string>
+    <string name="bp_qr_help_pc">আপনার পেমেন্ট QR, ইনভয়েস ও স্টেটমেন্টের জন্য।</string>
     <string name="rate_list_none_pc">এখনো কোনো পণ্যের দর নেই। পণ্য ও স্টক খুলুন, একটি পণ্য বেছে নিন, তারপর তথ্য সম্পাদনা বেছে নগদ বা বাকির দর লিখুন।</string>
     <string name="bill_photo_attached_pc">বিল যুক্ত হয়েছে — বদলাতে ক্লিক করুন</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
@@ -4535,6 +4535,14 @@
     <plurals name="auto_reorder_body">
         <item quantity="one">%1$d আইটেমের স্টক কম: %2$s। অর্ডার তৈরি করতে ট্যাপ করুন।</item>
         <item quantity="other">%1$d আইটেমের স্টক কম: %2$s। অর্ডার তৈরি করতে ট্যাপ করুন।</item>
+    </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="one">আজ %1$d জনকে মনে করাতে হবে</item>
+        <item quantity="other">আজ %1$d জনকে মনে করাতে হবে</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="one">%1$d আইটেমের স্টক কম। অর্ডার তৈরি করতে ট্যাপ করুন।</item>
+        <item quantity="other">%1$d আইটেমের স্টক কম। অর্ডার তৈরি করতে ট্যাপ করুন।</item>
     </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="one">আরও %1$dটি ব্যাচ</item>
@@ -5890,4 +5898,11 @@
     <string name="hudhud_kn_k932_title">আন্দাজ ও লেখা হিসাব</string>
     <string name="hudhud_kn_k932_def">ব্যালেন্স, বিক্রি আর নগদের যোগ আপনার লেখা এন্ট্রি থেকে হয়। আন্দাজ আসে আগের দিনগুলোর ধরন থেকে: স্টক কত দিন চলবে, ক্রেতা কবে দিতে পারে, আগামী 30 দিন। এটা সিদ্ধান্তে সাহায্য, কথা দেওয়া নয়।</string>
     <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
+    <string name="muhar_proof_merged">সিল করা আছে। এরপর গ্রাহককে অন্য একটি খাতার সঙ্গে একত্র করা হয়েছে; এই এন্ট্রিতে আর কিছু বদলায়নি।</string>
+    <string name="zone_title">টাইম জোন</string>
+    <string name="zone_note">টাইম জোন দেখুন: আপনার খাতার দিনগুলো %1$s-এর, এই ডিভাইস আছে %2$s-এ। তারিখ এক দিন আগে বা পরে দেখাতে পারে।</string>
+    <string name="zone_body">আপনার খাতার দিনগুলো %1$s অনুযায়ী লেখা। এই ডিভাইস এখন %2$s-এ আছে, তাই চেক, কিস্তি বা হাজিরার দিন এক দিন আগে বা পরে দেখাতে পারে। কোনো এন্ট্রি বা টাকার অঙ্ক বদলায় না।\n\nসেটিং ভুল হলে ডিভাইসের তারিখ ও সময়ের সেটিংসে ঠিক করুন। অন্য জায়গায় চলে এলে “এটাই ঠিক” বেছে নিন।</string>
+    <string name="zone_ok">এটাই ঠিক</string>
+    <string name="zone_settings">তারিখ ও সময়ের সেটিংস</string>
+    <string name="invoice_khata_note">খাতায় পরে জমা হওয়া টাকায় এই ইনভয়েস বদলায় না।</string>
 </resources>

@@ -25,6 +25,26 @@ object BalancePrivacy {
     /** The mask. Wide enough to give nothing away about the magnitude. */
     const val MASK = "\u2022 \u2022 \u2022 \u2022 \u2022 \u2022"
 
+    /** The mask where three figures share a row (the cashbook's head). */
+    const val MASK_SHORT = "\u2022 \u2022 \u2022"
+
+    /** A manager's or the owner's PIN showed the shop's totals to the cashier once; ends as the screen is left. */
+    @Volatile private var lent = false
+
+    /**
+     * The shop's totals (Home's net, the khata's two halves, the cashbook's sums and what the drawer should hold) may be
+     * read: not by a cashier or on a locked counter (H4-13, the owner's yes 22 Dec 2026), unless a PIN showed them just now.
+     */
+    fun figuresOpen(): Boolean = Access.can(Access.Permission.REPORTS) || lent
+
+    fun lend() { lent = true }
+
+    fun takeBack() { lent = false }
+
+    /** The shop's totals hidden: by the owner's eye, or because whoever is signed in may not read them. */
+    fun totalsHidden(context: Context): Boolean = if (Access.can(Access.Permission.REPORTS)) isHidden(context) else !lent
+
+    /** The owner's eye alone. */
     fun isHidden(context: Context): Boolean =
         (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             // Hidden until the owner opens it (7 Oct, the owner's call): a

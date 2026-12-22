@@ -55,6 +55,17 @@ object Gates {
     fun edit(then: () -> Unit) = need(Access.Permission.EDIT_BOOK, then)
 }
 
+/**
+ * One of this computer's switches (notices, Payment Radar): on a counter a cashier turns none of them (H4-25, the owner's
+ * yes 22 Dec 2026). [content] once the settings are allowed; [onClose] when the PIN window is closed without one.
+ */
+@Composable
+fun SwitchesGate(onClose: () -> Unit, content: @Composable () -> Unit) {
+    var allowed by remember { mutableStateOf(Access.can(Access.Permission.SETTINGS)) }
+    if (allowed) { content(); return }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (Gates.await(Access.Permission.SETTINGS)) { allowed = true } else { onClose() } }
+}
+
 private class PinAsk(val p: Access.Permission, val refused: () -> Unit, val then: (String?) -> Unit)
 
 /** Hosts [Gates] for [content]: the PIN window for whatever was asked. */

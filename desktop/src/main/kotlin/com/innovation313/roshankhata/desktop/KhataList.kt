@@ -35,7 +35,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.Money
-import com.innovation313.roshankhata.data.PartyWhen
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.screens.balanceColour
@@ -89,6 +88,8 @@ fun PartyTabs(type: PartyType, counts: Map<PartyType, Int>, onType: (PartyType) 
 @Composable
 fun KhataTotals(get: Double, give: Double, hidden: Boolean, side: PartySide, onSide: (PartySide) -> Unit, modifier: Modifier = Modifier) {
     val c = LocalRoshanColors.current
+    // The two halves of Home's net: dots for a cashier whatever the eye says (H4-13).
+    val dots = hidden || !rememberShopFigures().open
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         listOf(
             Triple(PartySide.TO_GET, get, W.i_have_to_get) to Triple("ic_arrow_got", c.owedToMe, Look.getTint),
@@ -107,7 +108,7 @@ fun KhataTotals(get: Double, give: Double, hidden: Boolean, side: PartySide, onS
                 Box(Modifier.size(34.dp).background(tint, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { Glyph(icon, ink, 18) }
                 Column(Modifier.weight(1f)) {
                     // A long figure is set smaller rather than cut (Rs 1,234,567 on the laptop's 340 dp list).
-                    val figure = if (hidden) TOTALS_MASK else Format.money(amount)
+                    val figure = if (dots) TOTALS_MASK else Format.money(amount)
                     Text(figure, color = ink, fontSize = if (figure.length > 10) 13.sp else 16.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     Text(word(label), color = c.textMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -118,24 +119,21 @@ fun KhataTotals(get: Double, give: Double, hidden: Boolean, side: PartySide, onS
 }
 
 /**
- * Beside the search: Filter (which side, and by last dealing) and Order (the phone's five orders), each a menu;
+ * Beside the search: Filter (which side) and Order (the phone's five orders), each a menu;
  * a button wears its colour's edge while its choice is not the plain one.
  */
 @Composable
 fun KhataFindTools(
     side: PartySide, onSide: (PartySide) -> Unit,
-    whenFilter: PartyWhen, onWhen: (PartyWhen) -> Unit,
     sort: PartySort, onSort: (PartySort) -> Unit
 ) {
     Box {
         var open by remember { mutableStateOf(false) }
         TintAction("ic_filter_sliders", word(W.filter_title), Look.violet, Look.violetTint, size = 38,
-            active = side != PartySide.ALL || whenFilter != PartyWhen.ALL) { open = true }
+            active = side != PartySide.ALL) { open = true }
         DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Look.layer) {
             MenuHeading(word(W.filter_title))
             PartySide.entries.forEach { s -> DropdownMenuItem(text = { MenuChoice(word(s.word), s == side) }, onClick = { open = false; onSide(s) }) }
-            MenuHeading(word(W.filter_by_date))
-            PartyWhen.entries.forEach { w -> DropdownMenuItem(text = { MenuChoice(word(w.word), w == whenFilter) }, onClick = { open = false; onWhen(w) }) }
         }
     }
     Box {

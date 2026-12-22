@@ -49,7 +49,7 @@ object ProblemReport {
 
     /**
      * [deviceContext] with the app's own state ([ReportFacts], 22 Dec 2026): book format, free storage, language, shop
-     * type, last backup, live sync. Read off the main thread; what cannot be read is "not known", never a failure.
+     * type, last backup, live sync, and how many entries the book has (the count alone, H5-07b). Read off the main thread; what cannot be read is "not known", never a failure.
      */
     suspend fun fullContext(context: Context): String = withContext(Dispatchers.IO) {
         val app = context.applicationContext ?: context
@@ -60,7 +60,8 @@ object ProblemReport {
             language = context.resources.configuration.locales[0].toLanguageTag(),
             tradeKey = runCatching { BusinessProfile.trade(app) }.getOrNull(),
             lastBackupAt = runCatching { BackupReminder.lastBackupAt(app) }.getOrDefault(0L),
-            liveSync = sync
+            liveSync = sync,
+            entries = runCatching { KhataDatabase.get(app).khataDao().totalEntryCount() }.getOrNull()
         ) + "\n---\n"
     }
 

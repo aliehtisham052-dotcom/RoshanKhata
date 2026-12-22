@@ -4555,11 +4555,13 @@ interface KhataDao {
      */
     @Transaction
     suspend fun mergeParties(loserIds: List<Long>, survivorId: Long, now: Long = System.currentTimeMillis()) {
+        // Each one's lasting id is read first: an old seal's proof needs it after he is purged ([PartyMerges], H1-05).
+        val merged = loserIds.map { it to getParty(it)?.uid }
         for (loserId in loserIds) {
             mergeParty(loserId, survivorId, now)
         }
-        // Who merged whom, in the same transaction (3 Nov 2026 audit, L14): the customers merged away, by id.
-        log(AuditAction.PARTY_MERGED, Access.userName, "parties", survivorId, loserIds.joinToString(","))
+        // Who merged whom, in the same transaction (3 Nov 2026 audit, L14): the customers merged away, by id and uid.
+        log(AuditAction.PARTY_MERGED, Access.userName, "parties", survivorId, PartyMerges.detail(merged))
     }
 
     /**
@@ -6614,6 +6616,10 @@ interface KhataDao {
             "WHERE t.id = :id"
     )
     suspend fun sealEntryOf(id: Long): SealEntry?
+
+    /** Every merge of customers as Who did what holds it, for a proof whose customer was merged since ([PartyMerges]). */
+    @Query("SELECT * FROM audit_log WHERE action = 'party_merged' AND refTable = 'parties' ORDER BY id")
+    suspend fun partyMergeRows(): List<AuditLog>
 
     /** The goods lines of the entries with ids in (after, upTo], by entry and line, with their batch's uid. */
     @Query(

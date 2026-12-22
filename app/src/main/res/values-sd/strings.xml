@@ -216,8 +216,8 @@
     <string name="i_gave">مون ڏنا</string>
     <string name="i_got">مون ورتا</string>
 
-    <string name="you_will_get">توهان کي ملندو</string>
-    <string name="you_will_give">توهان کي ڏيڻو</string>
+    <string name="you_will_get">مون کي وٺڻا آهن</string>
+    <string name="you_will_give">مون کي ڏيڻا آهن</string>
     <string name="settled">حساب برابر</string>
     <string name="settled_count">%1$d ادا ٿيل</string>
     <string name="all_settled">سڀ ادا ٿيل</string>
@@ -319,7 +319,7 @@
     <string name="certain_receivables">جيڪي رقمون ملڻ جي اميد آهي: %1$s</string>
     <string name="qarze_hasna_given">ڏنل قرض حسنه: %1$s</string>
     <string name="doubtful_receivables">مشڪوڪ رقمون: %1$s (شامل ناهن)</string>
-    <string name="you_owe_others">جيڪو توهان ٻين کي ڏيڻو آهي: %1$s (ڪٽيل)</string>
+    <string name="you_owe_others">جيڪو مون کي ٻين کي ڏيڻو آهي: %1$s (ڪٽيل)</string>
     <string name="include_doubtful">مشڪوڪ رقمون به ڳڻيو</string>
     <string name="include_doubtful_help">گهڻن عالمن جو چوڻ آهي ته مشڪوڪ قرض تي زڪوات تڏهن واجب ٿئي ٿي جڏهن اهو واقعي وصول ٿئي. صرف وڌيڪ احتياط چاهيو ته هي نشان لڳايو.</string>
 
@@ -556,7 +556,7 @@
     <string name="credit_limit_help">وڌ ۾ وڌ ايترو اڌار جيترو توهان هن گراهڪ کي ڏيڻ چاهيو ٿا. حد کان مٿي ويندڙ اندراج کان اڳ روشن کاتو خبردار ڪندو. حد نه هجي ته خالي ڇڏيو.</string>
     <string name="credit_limit_hint">حد</string>
     <string name="credit_limit_advisory">هي خبرداري آهي، رڪاوٽ ناهي. ڪاروبار توهان جو آهي — توهان هميشه اڳتي وڌي سگهو ٿا.</string>
-    <string name="credit_limit_current">هن وقت توهان جو %1$s باقي اٿس</string>
+    <string name="credit_limit_current">هن وقت منهنجو %1$s باقي اٿس</string>
     <string name="credit_limit_removed">اڌار جي حد هٽي وئي</string>
     <string name="credit_limit_saved">اڌار جي حد محفوظ ٿي</string>
 
@@ -807,8 +807,8 @@
 
     <string name="bill_saved">بل محفوظ ٿيو</string>
     <string name="bill_account_settled">ادا ٿيل</string>
-    <string name="bill_owe_amount">توهان کي ڏيڻا آهن %1$s</string>
-    <string name="bill_owe_overdue">توهان کي ڏيڻا آهن %1$s · وقت گذري ويو</string>
+    <string name="bill_owe_amount">مون کي ڏيڻا آهن %1$s</string>
+    <string name="bill_owe_overdue">مون کي ڏيڻا آهن %1$s · وقت گذري ويو</string>
     <string name="bill_saved_credit">بل محفوظ ٿيو ۽ کاتي ۾ داخل ٿيو</string>
     <string name="enter_supplier">مهرباني ڪري سپلائر چونڊيو</string>
     <string name="enter_product">مهرباني ڪري پراڊڪٽ جو نالو لکو</string>
@@ -1002,7 +1002,7 @@
     <string name="rate_app">ايپ کي ريٽنگ ڏيو</string>
     <string name="rate_app_note">توهان جي ريٽنگ سان ٻين دڪاندارن تائين هي ايپ پهچندي آهي. ڪا خرابي يا کوٽ هجي ته “مسئلو ٻڌايو” استعمال ڪريو — اهو سڌو اسان تائين پهچندو آهي.</string>
     <string name="report_problem_sub">ٻڌايو ڇا خراب ٿيو</string>
-    <string name="report_privacy">توهان جي گراهڪن جا نالا، نمبر ۽ بيلنس رپورٽ ۾ ڪڏهن به نه وڌا ويندا آهن. رپورٽ سان ايپ جو ورزن، فون جو ماڊل، ايپ جي ٻولي، دڪان جو قسم، کاتي جو فارميٽ نمبر، خالي جاءِ، آخري بيڪ اپ جو وقت، لائيو سنڪ آن آهي يا نه ۽، جيڪڏهن هجن، آخري ڪريش رڪارڊ ۽ لائيو سنڪ جا نوٽ ويندا آهن \u2014 اهي ئي خرابي ڳولڻ ۾ مدد ڪن ٿا.\n\nموڪلڻ کان اڳ اهو سڀ توهان پنهنجي ميل ايپ ۾ ڏسو ٿا.</string>
+    <string name="report_privacy">توهان جي گراهڪن جا نالا، نمبر ۽ بيلنس رپورٽ ۾ ڪڏهن به نه وڌا ويندا آهن. رپورٽ سان ايپ جو ورزن، فون جو ماڊل، ايپ جي ٻولي، دڪان جو قسم، کاتي جو فارميٽ نمبر، خالي جاءِ، داخلائن جو تعداد، آخري بيڪ اپ جو وقت، لائيو سنڪ آن آهي يا نه ۽، جيڪڏهن هجن، آخري ڪريش رڪارڊ ۽ لائيو سنڪ جا نوٽ ويندا آهن \u2014 اهي ئي خرابي ڳولڻ ۾ مدد ڪن ٿا.\n\nموڪلڻ کان اڳ اهو سڀ توهان پنهنجي ميل ايپ ۾ ڏسو ٿا.</string>
 
     <string name="report_what_kind">ڪهڙي قسم جو مسئلو؟</string>
     <string name="report_kind_wrong_number">ڪو بيلنس يا رقم غلط لڳي</string>
@@ -1510,14 +1510,14 @@
         <item quantity="one">اڄ %d داخلا</item>
         <item quantity="other">اڄ %d داخلائون</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s باقي آهي (توهان کي ملندو)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (توهان کي ڏيڻو)</string>
+    <string name="copy_balance_owed">%1$s: %2$s باقي آهن (مون کي وٺڻا آهن)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (مون کي ڏيڻا آهن)</string>
     <string name="copy_balance_settled">%1$s: حساب برابر (%2$s)</string>
     <string name="copied">ڪاپي ٿيو</string>
     <string name="receipt_title">رسيد</string>
     <string name="payment_receipt">ادائيگي جي رسيد</string>
-    <string name="you_gave">توهان ڏنو</string>
-    <string name="you_got">توهان ورتو</string>
+    <string name="you_gave">مون ڏنا</string>
+    <string name="you_got">مون ورتا</string>
     <string name="details">تفصيل</string>
     <string name="party">ڌر</string>
     <string name="receipt_no">رسيد نمبر</string>
@@ -3419,7 +3419,7 @@
     <string name="calc_khata_positive">کاتي ۾ صرف صفر کان وڌيڪ رقم وجهي سگهجي ٿي.</string>
     <string name="calc_too_big">تمام وڏي رقم: وڌ ۾ وڌ %1$s تائين.</string>
     <string name="stat_bills">بل</string>
-    <string name="stat_you_owe">توهان کي ڏيڻا آهن</string>
+    <string name="stat_you_owe">مون کي ڏيڻا آهن</string>
     <string name="stat_expiring">60 ڏينهن ۾ ايڪسپائر</string>
     <string name="bills_add_first">پهريون بل داخل ڪريو</string>
     <string name="sr_open_short">اگهه ڀيٽيو</string>
@@ -3551,7 +3551,7 @@
     <string name="report_copy">رپورٽ ڪاپي ڪريو</string>
     <string name="report_copied">ڪاپي ٿي وئي. ان کي واٽس ايپ يا اي ميل ۾ innovation313.support@gmail.com ڏانهن موڪليو.</string>
     <string name="report_no_mail_pc">هن ڪمپيوٽر تي ڪو اي ميل پروگرام ناهي. “رپورٽ ڪاپي ڪريو” دٻايو ۽ واٽس ايپ يا ڪنهن به اي ميل مان innovation313.support@gmail.com ڏانهن موڪليو.</string>
-    <string name="report_pc_privacy">توهان جي گراهڪن جا نالا، نمبر ۽ بقايا رپورٽ ۾ ڪڏهن به نه وڌا ويندا آهن. رپورٽ سان گڏ ايپ جو ورزن، ونڊوز ۽ جاوا جو ورزن ۽، جيڪڏهن هجي، آخري ڪريش رڪارڊ وڃي ٿو — هيٺ پورو ڏيکاريل آهي، هن ڪمپيوٽر مان ڪجهه وڃڻ کان اڳ.</string>
+    <string name="report_pc_privacy">توهان جي گراهڪن جا نالا، نمبر ۽ بقايا رپورٽ ۾ ڪڏهن به نه وڌا ويندا آهن. رپورٽ سان گڏ ايپ جو ورزن، ونڊوز ۽ جاوا جو ورزن، داخلائن جو تعداد ۽، جيڪڏهن هجي، آخري ڪريش رڪارڊ وڃي ٿو — هيٺ پورو ڏيکاريل آهي، هن ڪمپيوٽر مان ڪجهه وڃڻ کان اڳ.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">ڪائونٽر وڪرو</string>
@@ -4344,8 +4344,8 @@
     <string name="radar_switch_help_pc">هر گراهڪ جي صفحي تي ڏيکاري ٿو ته هو عام طور ڪيئن ادا ڪري ٿو ۽ ايندڙ ادائيگي ڪڏهن متوقع آهي. صرف هن ڪمپيوٽر تي؛ گراهڪ ان کي ڪڏهن به نه ٿو ڏسي.</string>
     <string name="faq_a_delete_pc">مٿي وڌيڪ مينيو ۾ ردي جي ٽوڪري. هٽايل گراهڪ ۽ داخلائون اُتي رهن ٿا ۽ واپس آڻي سگهجن ٿا.</string>
     <string name="report_crash_included_pc">— ٽيڪنيڪل ڪريش رڪارڊ (پاڻمرادو توهان جي ڪمپيوٽر تي محفوظ، خرابي ڳولڻ ۾ مدد لاءِ شامل):</string>
-    <string name="seal_choice_help_pc">هر انوائس جي آخر ۾ هڪ مُهر لڳي ٿي، ڪاغذ جي تاريخ ۽ نمبر سان.</string>
-    <string name="bp_qr_help_pc">توهان جو پيمينٽ QR، انوائس لاءِ.</string>
+    <string name="seal_choice_help_pc">هر انوائس ۽ اسٽيٽمينٽ جي آخر ۾ هڪ مُهر لڳي ٿي، ڪاغذ جي تاريخ ۽ نمبر سان.</string>
+    <string name="bp_qr_help_pc">توهان جو پيمينٽ QR، انوائس ۽ اسٽيٽمينٽ لاءِ.</string>
     <string name="rate_list_none_pc">اڃا ڪنهن به پراڊڪٽ جي قيمت ناهي. پراڊڪٽس ۽ اسٽاڪ کوليو، پراڊڪٽ چونڊيو، پوءِ تفصيلن ۾ ترميم چونڊي نقد يا اڌاري قيمت لکو.</string>
     <string name="bill_photo_attached_pc">بل لڳي ويو — بدلائڻ لاءِ ڪلڪ ڪريو</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
@@ -4515,6 +4515,14 @@
     <plurals name="auto_reorder_body">
         <item quantity="one">%1$d شين جو اسٽاڪ گهٽ آهي: %2$s. آرڊر تيار ڪرڻ لاءِ ٽيپ ڪريو.</item>
         <item quantity="other">%1$d شين جو اسٽاڪ گهٽ آهي: %2$s. آرڊر تيار ڪرڻ لاءِ ٽيپ ڪريو.</item>
+    </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="one">اڄ %1$d گراهڪ کي ياد ڏيارڻو</item>
+        <item quantity="other">اڄ %1$d گراهڪن کي ياد ڏيارڻو</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="one">%1$d شين جو اسٽاڪ گهٽ آهي. آرڊر تيار ڪرڻ لاءِ ٽيپ ڪريو.</item>
+        <item quantity="other">%1$d شين جو اسٽاڪ گهٽ آهي. آرڊر تيار ڪرڻ لاءِ ٽيپ ڪريو.</item>
     </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="one">۽ %1$d ٻيا بيچ</item>
@@ -5870,4 +5878,11 @@
     <string name="hudhud_kn_k932_title">اندازو ۽ درج حساب</string>
     <string name="hudhud_kn_k932_def">بقايو، وڪرو ۽ نقد جو جوڙ توهان جي لکيل انٽرين مان ٺهي ٿو. اندازو پوين ڏينهن جي طريقي مان نڪري ٿو: اسٽاڪ ڪيترا ڏينهن هلندو، گراهڪ ڪڏهن ڏئي سگهي ٿو، ايندڙ 30 ڏينهن. اها فيصلي ۾ مدد آهي، واعدو نه.</string>
     <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
+    <string name="muhar_proof_merged">مهر لڳل آهي. ان کان پوءِ گراهڪ کي ٻئي کاتي سان ملايو ويو؛ هن داخلا ۾ ٻيو ڪجهه نه بدليو آهي.</string>
+    <string name="zone_title">ٽائيم زون</string>
+    <string name="zone_note">ٽائيم زون ڏسو: توهان جي کاتي جا ڏينهن %1$s جا آهن، هي ڊوائيس %2$s تي آهي. تاريخ هڪ ڏينهن اڳتي پوئتي ڏسجي سگهي ٿي.</string>
+    <string name="zone_body">توهان جي کاتي جا ڏينهن %1$s جي حساب سان لکيا ويا. هي ڊوائيس هاڻي %2$s تي آهي، تنهنڪري چيڪ، قسط يا حاضريءَ جو ڏينهن هڪ ڏينهن اڳتي پوئتي ڏسجي سگهي ٿو. ڪابه داخلا يا رقم نٿي بدلجي.\n\nجيڪڏهن سيٽنگ غلط آهي ته ڊوائيس جي تاريخ ۽ وقت جي سيٽنگ ۾ درست ڪريو. جيڪڏهن توهان ٻي جاءِ تي آيا آهيو ته “هي درست آهي” چونڊيو.</string>
+    <string name="zone_ok">هي درست آهي</string>
+    <string name="zone_settings">تاريخ ۽ وقت جي سيٽنگ</string>
+    <string name="invoice_khata_note">کاتي ۾ پوءِ مليل رقم سان هيءَ انوائس نٿي بدلجي.</string>
 </resources>

@@ -216,8 +216,8 @@
     <string name="i_gave">دادم</string>
     <string name="i_got">گرفتم</string>
 
-    <string name="you_will_get">طلب شما</string>
-    <string name="you_will_give">بدهی شما</string>
+    <string name="you_will_get">طلب من</string>
+    <string name="you_will_give">بدهی من</string>
     <string name="settled">تسویه‌شده</string>
     <string name="settled_count">%1$d تسویه‌شده</string>
     <string name="all_settled">همه تسویه‌شده</string>
@@ -254,8 +254,8 @@
     <string name="bin_read_failed">سطل خوانده نشد، پس چیزی حذف نشد. دوباره تلاش کنید.</string>
     <string name="bin_empty">سطل خالی است.</string>
     <string name="bin_party_note">طرف‌حساب (ثبت‌هایش همراه خودش نگه داشته می‌شود)</string>
-    <string name="bin_party_owed_to_me">%1$s طلب دارید</string>
-    <string name="bin_party_i_owe">%1$s بدهکارید</string>
+    <string name="bin_party_owed_to_me">طلب من %1$s</string>
+    <string name="bin_party_i_owe">بدهی من %1$s</string>
     <plurals name="bin_party_entries">
         <item quantity="one">%d ثبت</item>
         <item quantity="other">%d ثبت</item>
@@ -319,7 +319,7 @@
     <string name="certain_receivables">طلب‌هایی که انتظار وصول دارید: %1$s</string>
     <string name="qarze_hasna_given">قرض‌الحسنه پرداختی: %1$s</string>
     <string name="doubtful_receivables">طلب‌های مشکوک: %1$s (به‌حساب نیامده)</string>
-    <string name="you_owe_others">بدهی شما به دیگران: %1$s (کسر شده)</string>
+    <string name="you_owe_others">بدهی من به دیگران: %1$s (کسر شده)</string>
     <string name="include_doubtful">طلب‌های مشکوک هم حساب شود</string>
     <string name="include_doubtful_help">بسیاری از علما بر این‌اند که زکاتِ طلبِ مشکوک تنها پس از وصول واجب می‌شود. فقط اگر می‌خواهید محتاط‌تر باشید این را علامت بزنید.</string>
 
@@ -556,7 +556,7 @@
     <string name="credit_limit_help">بیشترین مبلغی که حاضرید این مشتری بدهکارتان باشد. روشن خاتا پیش از عبور از آن هشدار می‌دهد. برای بی‌سقف، خالی بگذارید.</string>
     <string name="credit_limit_hint">سقف</string>
     <string name="credit_limit_advisory">این یک هشدار است، نه مانع. کسب‌وکار خودتان است — همیشه می‌توانید ادامه دهید.</string>
-    <string name="credit_limit_current">اکنون %1$s به شما بدهکار است</string>
+    <string name="credit_limit_current">اکنون %1$s به من بدهکار است</string>
     <string name="credit_limit_removed">سقف نسیه حذف شد</string>
     <string name="credit_limit_saved">سقف نسیه ذخیره شد</string>
 
@@ -807,8 +807,8 @@
 
     <string name="bill_saved">فاکتور ذخیره شد</string>
     <string name="bill_account_settled">تسویه شده</string>
-    <string name="bill_owe_amount">شما بدهکارید %1$s</string>
-    <string name="bill_owe_overdue">شما بدهکارید %1$s · سررسید گذشته</string>
+    <string name="bill_owe_amount">بدهی من %1$s</string>
+    <string name="bill_owe_overdue">بدهی من %1$s · سررسید گذشته</string>
     <string name="bill_saved_credit">فاکتور ذخیره و در دفتر شما ثبت شد</string>
     <string name="enter_supplier">لطفاً تأمین‌کننده‌ای انتخاب کنید</string>
     <string name="enter_product">لطفاً نام محصولی وارد کنید</string>
@@ -1002,7 +1002,7 @@
     <string name="rate_app">به این برنامه امتیاز دهید</string>
     <string name="rate_app_note">امتیاز شما کمک می‌کند دیگر کسبه این برنامه را پیدا کنند. اگر ایرادی یا کمبودی هست از «گزارش مشکل» استفاده کنید — مستقیم به ما می‌رسد.</string>
     <string name="report_problem_sub">بگویید چه اشتباهی رخ داد</string>
-    <string name="report_privacy">نام، شماره و مانده مشتریان شما هرگز به گزارش افزوده نمی‌شود. نسخه برنامه، مدل گوشی، زبان برنامه، نوع مغازه، شمارهٔ قالب دفتر، فضای خالی، زمان آخرین پشتیبان، روشن بودن همگام‌سازی زنده و اگر باشد آخرین سابقهٔ خرابی و یادداشت‌های همگام‌سازی زنده همراه گزارش می‌رود \u2014 همین برای یافتن عیب کمک می‌کند.\n\nپیش از ارسال همهٔ آن را در برنامه ایمیل خودتان می‌بینید.</string>
+    <string name="report_privacy">نام، شماره و مانده مشتریان شما هرگز به گزارش افزوده نمی‌شود. نسخه برنامه، مدل گوشی، زبان برنامه، نوع مغازه، شمارهٔ قالب دفتر، فضای خالی، تعداد ثبت‌ها، زمان آخرین پشتیبان، روشن بودن همگام‌سازی زنده و اگر باشد آخرین سابقهٔ خرابی و یادداشت‌های همگام‌سازی زنده همراه گزارش می‌رود \u2014 همین برای یافتن عیب کمک می‌کند.\n\nپیش از ارسال همهٔ آن را در برنامه ایمیل خودتان می‌بینید.</string>
 
     <string name="report_what_kind">چه نوع مشکلی؟</string>
     <string name="report_kind_wrong_number">مانده یا مبلغی اشتباه به نظر رسید</string>
@@ -1510,14 +1510,14 @@
         <item quantity="one">%d ثبت امروز</item>
         <item quantity="other">%d ثبت امروز</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s باقی است (طلب شما)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (بدهی شما)</string>
+    <string name="copy_balance_owed">%1$s: %2$s باقی است (طلب من)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (بدهی من)</string>
     <string name="copy_balance_settled">%1$s: تسویه (%2$s)</string>
     <string name="copied">کپی شد</string>
     <string name="receipt_title">رسید</string>
     <string name="payment_receipt">رسید پرداخت</string>
-    <string name="you_gave">شما دادید</string>
-    <string name="you_got">شما گرفتید</string>
+    <string name="you_gave">دادم</string>
+    <string name="you_got">گرفتم</string>
     <string name="details">جزئیات</string>
     <string name="party">طرف‌حساب</string>
     <string name="receipt_no">شماره رسید</string>
@@ -1953,8 +1953,8 @@
     <string name="quick_amount_full">کامل</string>
 
     <!-- Entry screen (dialog_add_entry) -->
-    <string name="entry_header_gave">به %1$s دادید · %2$s</string>
-    <string name="entry_header_got">از %1$s گرفتید · %2$s</string>
+    <string name="entry_header_gave">به %1$s دادم · %2$s</string>
+    <string name="entry_header_got">از %1$s گرفتم · %2$s</string>
     <string name="entry_details_chip">+ کالا / یادداشت</string>
     <string name="entry_preview_title">حساب %1$s</string>
     <string name="entry_preview_line">اکنون %1$s  ←  پس از این %2$s</string>
@@ -2900,7 +2900,7 @@
     <string name="sort_name_az_hint">به ترتیب الفبا</string>
     <string name="sort_name_za_hint">به ترتیب وارونهٔ الفبا</string>
     <string name="sort_owes_most_hint">بیشترین طلب در بالا</string>
-    <string name="sort_i_owe_most_hint">بیشترین بدهی شما در بالا</string>
+    <string name="sort_i_owe_most_hint">بیشترین بدهی من در بالا</string>
     <string name="sort_recent_activity_hint">آخرین معامله در بالا</string>
     <string name="sort_newest_hint">جدیدترین ثبت اول</string>
     <string name="sort_oldest_hint">قدیمی‌ترین ثبت اول</string>
@@ -3419,7 +3419,7 @@
     <string name="calc_khata_positive">فقط مبلغ بیشتر از صفر به حساب اضافه می‌شود.</string>
     <string name="calc_too_big">مبلغ خیلی بزرگ است: حداکثر %1$s.</string>
     <string name="stat_bills">فاکتورها</string>
-    <string name="stat_you_owe">بدهی شما</string>
+    <string name="stat_you_owe">بدهی من</string>
     <string name="stat_expiring">انقضا تا 60 روز</string>
     <string name="bills_add_first">اولین فاکتور را اضافه کنید</string>
     <string name="sr_open_short">مقایسه قیمت</string>
@@ -3551,7 +3551,7 @@
     <string name="report_copy">کپی گزارش</string>
     <string name="report_copied">کپی شد. آن را در واتساپ یا ایمیلی به innovation313.support@gmail.com بچسبانید.</string>
     <string name="report_no_mail_pc">روی این رایانه برنامهٔ ایمیلی تنظیم نشده. «کپی گزارش» را بزنید و در واتساپ یا هر ایمیلی به innovation313.support@gmail.com بچسبانید.</string>
-    <string name="report_pc_privacy">نام، شماره و ماندهٔ مشتریان شما هرگز به گزارش افزوده نمی‌شود. نسخهٔ برنامه، نسخهٔ ویندوز و جاوا و اگر باشد آخرین سابقهٔ خرابی همراه گزارش می‌رود — پایین به‌طور کامل نشان داده شده، پیش از آنکه چیزی از این رایانه خارج شود.</string>
+    <string name="report_pc_privacy">نام، شماره و ماندهٔ مشتریان شما هرگز به گزارش افزوده نمی‌شود. نسخهٔ برنامه، نسخهٔ ویندوز و جاوا، تعداد ثبت‌ها و اگر باشد آخرین سابقهٔ خرابی همراه گزارش می‌رود — پایین به‌طور کامل نشان داده شده، پیش از آنکه چیزی از این رایانه خارج شود.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">فروش پیشخوان</string>
@@ -4344,8 +4344,8 @@
     <string name="radar_switch_help_pc">در صفحه هر مشتری نشان می‌دهد که معمولاً چگونه می‌پردازد و پرداخت بعدی کی محتمل است. فقط روی همین رایانه؛ مشتری هرگز آن را نمی‌بیند.</string>
     <string name="faq_a_delete_pc">سطل بازیافت، در منوی «بیشتر» در بالا. مشتریان و ثبت‌های حذف‌شده آنجا می‌مانند و برمی‌گردند.</string>
     <string name="report_crash_included_pc">— سابقهٔ فنی خرابی (به‌طور خودکار روی رایانهٔ شما ذخیره شده، برای یافتن اشکال ضمیمه شد):</string>
-    <string name="seal_choice_help_pc">در پایان هر فاکتور یک مهر می‌آید، با تاریخ و شمارهٔ برگه.</string>
-    <string name="bp_qr_help_pc">QR پرداخت شما، برای فاکتورها.</string>
+    <string name="seal_choice_help_pc">در پایان هر فاکتور و صورت‌حساب یک مهر می‌آید، با تاریخ و شمارهٔ برگه.</string>
+    <string name="bp_qr_help_pc">QR پرداخت شما، برای فاکتورها و صورت‌حساب‌ها.</string>
     <string name="rate_list_none_pc">هنوز هیچ محصولی قیمت ندارد. «محصولات و موجودی» را باز کنید، یک محصول و سپس «ویرایش مشخصات» را انتخاب کنید و قیمت نقدی یا نسیه را وارد کنید.</string>
     <string name="bill_photo_attached_pc">فاکتور پیوست شد — برای تغییر کلیک کنید</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
@@ -4515,6 +4515,14 @@
     <plurals name="auto_reorder_body">
         <item quantity="one">موجودی %1$d کالا کم است: %2$s. برای آماده کردن سفارش بزنید.</item>
         <item quantity="other">موجودی %1$d کالا کم است: %2$s. برای آماده کردن سفارش بزنید.</item>
+    </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="one">یادآوری امروز: %1$d مشتری</item>
+        <item quantity="other">یادآوری امروز: %1$d مشتری</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="one">موجودی %1$d کالا کم است. برای آماده کردن سفارش بزنید.</item>
+        <item quantity="other">موجودی %1$d کالا کم است. برای آماده کردن سفارش بزنید.</item>
     </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="one">و %1$d بچ دیگر</item>
@@ -5870,4 +5878,11 @@
     <string name="hudhud_kn_k932_title">برآورد و رقم ثبت‌شده</string>
     <string name="hudhud_kn_k932_def">مانده، فروش و جمع نقدی از نوشته‌های خود شماست. برآورد از الگوی روزهای گذشته می‌آید: موجودی چند روز می‌ماند، مشتری کی ممکن است بپردازد، 30 روز آینده. کمک به تصمیم است، نه قول.</string>
     <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
+    <string name="muhar_proof_merged">مهر شده است. پس از آن مشتری با حساب دیگری ادغام شده؛ هیچ چیز دیگری از این ثبت تغییر نکرده است.</string>
+    <string name="zone_title">منطقهٔ زمانی</string>
+    <string name="zone_note">منطقهٔ زمانی را ببینید: روزهای دفتر شما به وقت %1$s است و این دستگاه روی %2$s است. ممکن است تاریخ یک روز جلوتر یا عقب‌تر دیده شود.</string>
+    <string name="zone_body">روزهای دفتر شما به وقت %1$s نوشته شده است. این دستگاه اکنون روی %2$s است، پس روز چک، قسط یا حضور ممکن است یک روز جلوتر یا عقب‌تر دیده شود. هیچ ثبت و هیچ مبلغی تغییر نمی‌کند.\n\nاگر تنظیم نادرست است، آن را در تنظیمات تاریخ و زمان دستگاه درست کنید. اگر جابه‌جا شده‌اید، “همین درست است” را انتخاب کنید.</string>
+    <string name="zone_ok">همین درست است</string>
+    <string name="zone_settings">تنظیمات تاریخ و زمان</string>
+    <string name="invoice_khata_note">پولی که بعداً در دفتر پرداخت شود این فاکتور را تغییر نمی‌دهد.</string>
 </resources>

@@ -216,8 +216,8 @@
     <string name="i_gave">میں نے دیا</string>
     <string name="i_got">میں نے لیا</string>
 
-    <string name="you_will_get">آپ کو ملیں گے</string>
-    <string name="you_will_give">آپ نے دینے ہیں</string>
+    <string name="you_will_get">مجھے لینے ہیں</string>
+    <string name="you_will_give">مجھے دینے ہیں</string>
     <string name="settled">حساب برابر</string>
     <string name="settled_count">%1$d ادا شدہ</string>
     <string name="all_settled">سب ادا شدہ</string>
@@ -316,7 +316,7 @@
     <string name="certain_receivables">وصولیاں جن کی امید ہے: %1$s</string>
     <string name="qarze_hasna_given">قرضِ حسنہ دیا ہوا: %1$s</string>
     <string name="doubtful_receivables">مشکوک وصولیاں: %1$s (شامل نہیں)</string>
-    <string name="you_owe_others">جو آپ نے دوسروں کو دینا ہے: %1$s (منہا)</string>
+    <string name="you_owe_others">جو مجھے دوسروں کو دینا ہے: %1$s (منہا)</string>
     <string name="include_doubtful">مشکوک وصولیاں بھی شمار کریں</string>
     <string name="include_doubtful_help">بہت سے علماء کے نزدیک مشکوک قرض کی زکوٰۃ وصول ہونے پر واجب ہوتی ہے۔ یہ صرف اس وقت لگائیں جب آپ زیادہ احتیاط چاہیں۔</string>
 
@@ -542,7 +542,7 @@
     <string name="credit_limit_help">زیادہ سے زیادہ جتنا ادھار آپ اس گاہک یا سپلائر کو دینا چاہتے ہیں۔ حد سے بڑھنے والے اندراج سے پہلے روشن کھاتہ خبردار کرے گا۔ حد نہ ہو تو خالی چھوڑ دیں۔</string>
     <string name="credit_limit_hint">حد</string>
     <string name="credit_limit_advisory">یہ صرف انتباہ ہے، رکاوٹ نہیں۔ کاروبار آپ کا ہے — آپ ہمیشہ آگے بڑھ سکتے ہیں۔</string>
-    <string name="credit_limit_current">اس وقت ان کے ذمے آپ کے %1$s ہیں</string>
+    <string name="credit_limit_current">اس وقت ان کے ذمے میرے %1$s ہیں</string>
     <string name="credit_limit_removed">ادھار کی حد ہٹا دی گئی</string>
     <string name="credit_limit_saved">ادھار کی حد محفوظ ہو گئی</string>
 
@@ -786,8 +786,8 @@
 
     <string name="bill_saved">بل محفوظ ہو گیا</string>
     <string name="bill_account_settled">حساب برابر</string>
-    <string name="bill_owe_amount">آپ نے دینے ہیں %1$s</string>
-    <string name="bill_owe_overdue">آپ نے دینے ہیں %1$s · وقت گزر گیا</string>
+    <string name="bill_owe_amount">مجھے دینے ہیں %1$s</string>
+    <string name="bill_owe_overdue">مجھے دینے ہیں %1$s · وقت گزر گیا</string>
     <string name="bill_saved_credit">بل محفوظ ہو کر کھاتے میں درج ہو گیا</string>
     <string name="enter_supplier">براہِ کرم سپلائر چنیں</string>
     <string name="enter_product">براہِ کرم پروڈکٹ کا نام لکھیں</string>
@@ -976,7 +976,7 @@
     <string name="rate_app">ایپ کو ریٹنگ دیں</string>
     <string name="rate_app_note">آپ کی ریٹنگ سے دوسرے دکانداروں تک یہ ایپ پہنچتی ہے۔ کوئی خرابی یا کمی ہو تو “مسئلہ بتائیں” استعمال کریں — وہ سیدھا ہم تک پہنچتا ہے۔</string>
     <string name="report_problem_sub">بتائیں کیا خراب ہوا</string>
-    <string name="report_privacy">آپ کے گاہکوں کے نام، نمبر اور بیلنس رپورٹ میں کبھی نہیں ڈالے جاتے۔ رپورٹ کے ساتھ ایپ ورژن، فون ماڈل، ایپ کی زبان، دکان کی قسم، کھاتے کا فارمیٹ نمبر، خالی جگہ، آخری بیک اپ کا وقت، لائیو سنک آن ہے یا نہیں اور، اگر موجود ہوں، آخری کریش ریکارڈ اور لائیو سنک کے نوٹس جاتے ہیں \u2014 یہی خرابی ڈھونڈنے میں مدد دیتے ہیں۔\n\nبھیجنے سے پہلے یہ سب آپ اپنی میل ایپ میں دیکھ لیتے ہیں۔</string>
+    <string name="report_privacy">آپ کے گاہکوں کے نام، نمبر اور بیلنس رپورٹ میں کبھی نہیں ڈالے جاتے۔ رپورٹ کے ساتھ ایپ ورژن، فون ماڈل، ایپ کی زبان، دکان کی قسم، کھاتے کا فارمیٹ نمبر، خالی جگہ، اندراجات کی تعداد، آخری بیک اپ کا وقت، لائیو سنک آن ہے یا نہیں اور، اگر موجود ہوں، آخری کریش ریکارڈ اور لائیو سنک کے نوٹس جاتے ہیں \u2014 یہی خرابی ڈھونڈنے میں مدد دیتے ہیں۔\n\nبھیجنے سے پہلے یہ سب آپ اپنی میل ایپ میں دیکھ لیتے ہیں۔</string>
 
     <string name="report_what_kind">کس قسم کا مسئلہ؟</string>
     <string name="report_kind_wrong_number">کوئی بیلنس یا رقم غلط لگی</string>
@@ -1482,14 +1482,14 @@
         <item quantity="one">آج %d اندراج</item>
         <item quantity="other">آج %d اندراجات</item>
     </plurals>
-    <string name="copy_balance_owed">%1$s: %2$s باقی ہیں (آپ کو ملیں گے)</string>
-    <string name="copy_balance_i_owe">%1$s: %2$s (آپ نے دینے ہیں)</string>
+    <string name="copy_balance_owed">%1$s: %2$s باقی ہیں (مجھے لینے ہیں)</string>
+    <string name="copy_balance_i_owe">%1$s: %2$s (مجھے دینے ہیں)</string>
     <string name="copy_balance_settled">%1$s: حساب برابر (%2$s)</string>
     <string name="copied">کاپی ہو گیا</string>
     <string name="receipt_title">رسید</string>
     <string name="payment_receipt">ادائیگی کی رسید</string>
-    <string name="you_gave">آپ نے دیے</string>
-    <string name="you_got">آپ نے لیے</string>
+    <string name="you_gave">میں نے دیا</string>
+    <string name="you_got">میں نے لیا</string>
     <string name="details">تفصیل</string>
     <string name="party">پارٹی</string>
     <string name="receipt_no">رسید نمبر</string>
@@ -3391,7 +3391,7 @@
     <string name="calc_khata_positive">کھاتے میں صرف صفر سے زیادہ رقم جا سکتی ہے۔</string>
     <string name="calc_too_big">بہت بڑی رقم: زیادہ سے زیادہ %1$s تک۔</string>
     <string name="stat_bills">بل</string>
-    <string name="stat_you_owe">آپ نے دینے ہیں</string>
+    <string name="stat_you_owe">مجھے دینے ہیں</string>
     <string name="stat_expiring">60 دن میں ایکسپائر</string>
     <string name="bills_add_first">پہلا بل درج کریں</string>
     <string name="sr_open_short">ریٹ ملائیں</string>
@@ -3523,7 +3523,7 @@
     <string name="report_copy">رپورٹ کاپی کریں</string>
     <string name="report_copied">کاپی ہو گئی۔ اسے واٹس ایپ یا ای میل میں innovation313.support@gmail.com کو بھیج دیں۔</string>
     <string name="report_no_mail_pc">اس کمپیوٹر پر کوئی ای میل پروگرام نہیں ہے۔ “رپورٹ کاپی کریں” دبائیں اور واٹس ایپ یا کسی بھی ای میل سے innovation313.support@gmail.com کو بھیج دیں۔</string>
-    <string name="report_pc_privacy">آپ کے گاہکوں کے نام، نمبر اور بقایا رپورٹ میں کبھی نہیں ڈالے جاتے۔ رپورٹ کے ساتھ ایپ کا ورژن، ونڈوز اور جاوا کا ورژن اور، اگر موجود ہو، آخری کریش ریکارڈ جاتا ہے — نیچے پورا دکھایا گیا ہے، اس کمپیوٹر سے کچھ جانے سے پہلے۔</string>
+    <string name="report_pc_privacy">آپ کے گاہکوں کے نام، نمبر اور بقایا رپورٹ میں کبھی نہیں ڈالے جاتے۔ رپورٹ کے ساتھ ایپ کا ورژن، ونڈوز اور جاوا کا ورژن، اندراجات کی تعداد اور، اگر موجود ہو، آخری کریش ریکارڈ جاتا ہے — نیچے پورا دکھایا گیا ہے، اس کمپیوٹر سے کچھ جانے سے پہلے۔</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">کاؤنٹر سیل</string>
@@ -4316,8 +4316,8 @@
     <string name="radar_switch_help_pc">ہر گاہک کے صفحے پر دکھاتا ہے کہ وہ عموماً کیسے ادا کرتا ہے اور اگلی ادائیگی کب متوقع ہے۔ صرف اسی کمپیوٹر پر؛ گاہک اسے کبھی نہیں دیکھتا۔</string>
     <string name="faq_a_delete_pc">اوپر مزید مینو میں ری سائیکل بن۔ ڈیلیٹ کیے گئے گاہک اور اندراج وہیں رہتے ہیں اور واپس لائے جا سکتے ہیں۔</string>
     <string name="report_crash_included_pc">— تکنیکی کریش ریکارڈ (خودکار طور پر آپ کے کمپیوٹر پر محفوظ، خرابی ڈھونڈنے میں مدد کے لیے شامل):</string>
-    <string name="seal_choice_help_pc">ہر انوائس کے آخر میں ایک مہر لگتی ہے، کاغذ کی تاریخ اور نمبر کے ساتھ۔</string>
-    <string name="bp_qr_help_pc">آپ کا پیمنٹ QR، انوائس کے لیے۔</string>
+    <string name="seal_choice_help_pc">ہر انوائس اور اسٹیٹمنٹ کے آخر میں ایک مہر لگتی ہے، کاغذ کی تاریخ اور نمبر کے ساتھ۔</string>
+    <string name="bp_qr_help_pc">آپ کا پیمنٹ QR، انوائس اور اسٹیٹمنٹ کے لیے۔</string>
     <string name="rate_list_none_pc">ابھی کسی پروڈکٹ کی قیمت نہیں۔ پروڈکٹس اور اسٹاک کھولیں، پروڈکٹ چنیں، پھر تفصیلات میں ترمیم چن کر نقد یا ادھار قیمت لکھیں۔</string>
     <string name="bill_photo_attached_pc">بل لگ گیا — بدلنے کے لیے کلک کریں</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
@@ -4487,6 +4487,14 @@
     <plurals name="auto_reorder_body">
         <item quantity="one">%1$d پروڈکٹ کا اسٹاک کم ہے: %2$s۔ آرڈر تیار کرنے کے لیے ٹیپ کریں۔</item>
         <item quantity="other">%1$d پروڈکٹس کا اسٹاک کم ہے: %2$s۔ آرڈر تیار کرنے کے لیے ٹیپ کریں۔</item>
+    </plurals>
+    <plurals name="auto_collect_count">
+        <item quantity="one">آج %1$d گاہک کو یاد دہانی</item>
+        <item quantity="other">آج %1$d گاہکوں کو یاد دہانی</item>
+    </plurals>
+    <plurals name="auto_reorder_count">
+        <item quantity="one">%1$d پروڈکٹ کا اسٹاک کم ہے۔ آرڈر تیار کرنے کے لیے ٹیپ کریں۔</item>
+        <item quantity="other">%1$d پروڈکٹس کا اسٹاک کم ہے۔ آرڈر تیار کرنے کے لیے ٹیپ کریں۔</item>
     </plurals>
     <plurals name="auto_expiry_more">
         <item quantity="one">اور %1$d مزید بیچ</item>
@@ -5842,4 +5850,11 @@
     <string name="hudhud_kn_k932_title">اندازہ اور درج حساب</string>
     <string name="hudhud_kn_k932_def">بقایا، فروخت اور نقد کا جوڑ آپ کے لکھے ہوئے اندراجات سے بنتا ہے۔ اندازہ پچھلے دنوں کے طریقے سے نکلتا ہے: اسٹاک کتنے دن چلے گا، گاہک کب دے سکتا ہے، اگلے 30 دن۔ یہ فیصلے میں مدد ہے، وعدہ نہیں۔</string>
     <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
+    <string name="muhar_proof_merged">مہر لگی ہے۔ اس کے بعد گاہک کو دوسرے کھاتے سے ملایا گیا؛ اس اندراج میں اور کچھ نہیں بدلا۔</string>
+    <string name="zone_title">ٹائم زون</string>
+    <string name="zone_note">ٹائم زون دیکھیں: آپ کے کھاتے کے دن %1$s کے ہیں، یہ ڈیوائس %2$s پر ہے۔ تاریخ ایک دن آگے پیچھے دکھ سکتی ہے۔</string>
+    <string name="zone_body">آپ کے کھاتے کے دن %1$s کے حساب سے لکھے گئے۔ یہ ڈیوائس اب %2$s پر ہے، اس لیے چیک، قسط یا حاضری کا دن ایک دن آگے پیچھے دکھ سکتا ہے۔ کوئی اندراج یا رقم نہیں بدلتی۔\n\nاگر سیٹنگ غلط ہے تو ڈیوائس کی تاریخ اور وقت کی سیٹنگ میں ٹھیک کریں۔ اگر آپ کسی اور جگہ آ گئے ہیں تو “یہ درست ہے” چنیں۔</string>
+    <string name="zone_ok">یہ درست ہے</string>
+    <string name="zone_settings">تاریخ اور وقت کی سیٹنگ</string>
+    <string name="invoice_khata_note">کھاتے میں بعد میں ملی رقم سے یہ انوائس نہیں بدلتی۔</string>
 </resources>

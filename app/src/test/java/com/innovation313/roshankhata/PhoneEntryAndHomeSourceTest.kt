@@ -220,7 +220,8 @@ class EditEntryRotationTest {
     /** H3-05: a range chosen as "this month" is worked out again each time the list is read. */
     @Test
     fun `a named range is read as it is now`() {
-        assertTrue(PhoneASource.kt("KhataActivity.kt").contains("val range = dateRange.current()"))
+        // The Khata list has no day filter any more (RK-111, the owner's yes 22 Dec 2026).
+        assertFalse(PhoneASource.kt("KhataActivity.kt").contains("DateRangeFilter"))
         assertTrue(PhoneASource.kt("PartyDetailActivity.kt").contains("val range = entryDateRange.current()"))
     }
 }

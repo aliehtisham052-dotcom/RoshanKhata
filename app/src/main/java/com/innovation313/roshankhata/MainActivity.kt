@@ -48,6 +48,8 @@ class MainActivity : BaseActivity() {
     private lateinit var tvHomeLate: TextView
     private lateinit var tvHomeFirst: TextView
     private var lateJob: kotlinx.coroutines.Job? = null
+    /** Another person signed in, or the counter locked: the totals are drawn again by who may read them (H4-13). */
+    private var removeLock: (() -> Unit)? = null
     private lateinit var ivEye: ImageView
 
     private var netBalance = 0.0
@@ -161,12 +163,12 @@ class MainActivity : BaseActivity() {
             )
         }
         ivEye = findViewById(R.id.ivEye)
+        removeLock = com.innovation313.roshankhata.ui.AccessUi.onLock { BalancePrivacy.takeBack(); renderBalance() }
 
         findViewById<View>(R.id.balanceRow).apply {
             // What it says is set with the figure (renderBalance): a fixed description hid the amount from TalkBack.
             setOnClickListener {
-                BalancePrivacy.toggle(this@MainActivity)
-                renderBalance()
+                com.innovation313.roshankhata.ui.FiguresGate.eye(this@MainActivity) { renderBalance() }
             }
         }
 
@@ -595,6 +597,17 @@ class MainActivity : BaseActivity() {
      * collectors ran on in the back stack, so every save on a customer's page re-ran whole-book group-bys for a
      * screen nobody saw. onStart starts them again, on the book that is open then.
      */
+    /** A cashier's look at the shop's totals ends as the screen is left (H4-13): before the next one draws its own. */
+    override fun onPause() {
+        BalancePrivacy.takeBack()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        removeLock?.invoke()
+        super.onDestroy()
+    }
+
     override fun onStop() {
         totalsJob?.cancel()
         lateJob?.cancel()
@@ -688,6 +701,7 @@ class MainActivity : BaseActivity() {
         paintHeaderLine()
         // Returning from another screen, the bar must point at Home again.
         showViewerNote()
+        com.innovation313.roshankhata.ui.ZoneNote.paint(this, findViewById(R.id.tvHomeZone))
         // An heir who asked and is neither refused nor allowed: asked every time Home opens (Waris ki Chaabi).
         com.innovation313.roshankhata.ui.WarisAsk.onHome(this)
     }
@@ -1025,7 +1039,7 @@ class MainActivity : BaseActivity() {
     private var shownGive: Double? = null
 
     private fun renderBalance() {
-        val hidden = BalancePrivacy.isHidden(this)
+        val hidden = BalancePrivacy.totalsHidden(this)
         if (hidden) {
             // Hidden figures never animate: a change chip would leak the size.
             tvNetBalance.text = BalancePrivacy.MASK

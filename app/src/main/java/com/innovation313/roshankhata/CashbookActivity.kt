@@ -59,6 +59,12 @@ class CashbookActivity : BaseActivity() {
 
     private lateinit var adapter: CashAdapter
     private lateinit var tvIn: TextView
+    /** The whole cashbook's money in and out, as last read; drawn by [paintTotals]. */
+    private var totals: Pair<Double, Double>? = null
+    /** The last count of the drawer, as last read; drawn by [paintLastClose]. */
+    private var shownClose: DayClose? = null
+    private var closeRead = false
+    private var removeLock: (() -> Unit)? = null
     private lateinit var tvOut: TextView
     private lateinit var tvNet: TextView
     private lateinit var tvEmpty: TextView
@@ -165,15 +171,22 @@ class CashbookActivity : BaseActivity() {
         // The last count is shown as what was COUNTED (8 Nov 2026, the owner's test: it showed "+ Rs 4,554,670", the
         // count's difference from the books, beside Who did what's "Day closed 4,555,225.00", the counted figure).
         // A tap opens its sheet: when, the figures, by whom, and the way to correct it.
-        var shownClose: DayClose? = null
-        tvLastClose.setOnClickListener { shownClose?.let { showCountSheet(it) } }
+        // A cashier's tap asks a manager's or the owner's PIN first (H4-13).
+        tvLastClose.setOnClickListener {
+            shownClose?.let { c -> com.innovation313.roshankhata.ui.FiguresGate.look(this, dao) { paintFigures(); showCountSheet(c) } }
+        }
+        for (t in listOf(tvIn, tvOut, tvNet)) (t.parent as View).setOnClickListener {
+            if (!com.innovation313.roshankhata.data.BalancePrivacy.figuresOpen())
+                com.innovation313.roshankhata.ui.FiguresGate.look(this, dao) { paintFigures() }
+        }
+        removeLock = com.innovation313.roshankhata.ui.AccessUi.onLock {
+            com.innovation313.roshankhata.data.BalancePrivacy.takeBack(); paintFigures()
+        }
         lifecycleScope.launch {
             dao.observeLastDayClose().collectLatest { c ->
                 shownClose = c
-                tvLastClose.isClickable = c != null
-                tvLastClose.text = if (c == null) getString(R.string.dayclose_never) else getString(
-                    R.string.dayclose_last, Format.dateOnly(c.closedAt), Format.ltr(Format.signedIfNegative(c.counted))
-                )
+                closeRead = true
+                paintLastClose()
             }
         }
 
@@ -316,6 +329,13 @@ class CashbookActivity : BaseActivity() {
             if (last == null) view.findViewById<TextView>(R.id.tvOpeningLabel).setText(R.string.dayclose_opening_first)
             com.innovation313.roshankhata.ui.TextFit.relax(view)
             last?.let { etOpening.setText(Format.plain(it.counted)) }
+            // A cashier counts blind (H4-13): what the books say, the opening and the difference are not shown to him. A drawer
+            // that does not match still asks for its reason on Save, without saying by how much.
+            val blind = !com.innovation313.roshankhata.data.BalancePrivacy.figuresOpen()
+            if (blind) {
+                rows.visibility = View.GONE
+                if (last != null) listOf(R.id.tvOpeningLabel, R.id.etOpening, R.id.tvOpeningResult).forEach { view.findViewById<View>(it).visibility = View.GONE }
+            }
             // The opening as the form itself puts it, read before anything typed comes back (22 Dec 2026, RK-125): a
             // rebuilt form took the restored typing as untouched, and Back threw it away unasked.
             val openedOpening = etOpening.text.toString()
@@ -344,9 +364,10 @@ class CashbookActivity : BaseActivity() {
                 val expected = DayCloseMath.expected(opening, cashIn, cashOut)
                 // The total keeps its sign (4 Nov 2026, the owner's photo: 9,000 − 5,000 − 20,000 read "Rs 16,000"; Format.money
                 // drops the minus by design). Below zero it is a minus in red: the books say more went out than came in.
-                breakdownRows(rows, listOf(Format.money(cbIn), Format.money(kIn), Format.money(cbOut), Format.money(kOut), Format.signedIfNegative(expected), Format.money(figures.otherOut)),
+                if (!blind) breakdownRows(rows, listOf(Format.money(cbIn), Format.money(kIn), Format.money(cbOut), Format.money(kOut), Format.signedIfNegative(expected), Format.money(figures.otherOut)),
                     totalInk = if (Money.isNegative(expected)) R.color.red_gave_text else R.color.ink)
                 val counted = com.innovation313.roshankhata.ui.CalcPad.figure(etCounted.text)
+                if (blind) return
                 if (counted == null) {
                     resultPanel.visibility = View.GONE
                     shownKind = null
@@ -541,26 +562,66 @@ class CashbookActivity : BaseActivity() {
             // Every live row up to now, re-read on a change and each minute (CashTotals, D15-25, BC-1414): a row dated ahead counts
             // once its time comes.
             com.innovation313.roshankhata.data.CashTotals.observe(dao)
-                .collectLatest { (income, expense) ->
-                    tvIn.text = Format.money(income)
-                    tvOut.text = Format.money(expense)
-
-                    // Net carried no sign at all: Format.money() takes abs()
-                    // on purpose, because everywhere else the direction is
-                    // already said by a label or a + / − beside it. Here it
-                    // was the whole meaning, so Rs 50,000 short read as
-                    // Rs 50,000 in hand. Sign and colour both now say which
-                    // way the book went. These are the whole cashbook's sums, every way of paying and
-                    // every category (a walk-in's refund is money out): not a month's, and not the
-                    // profit's expenses (cashbookExpensesBetween leaves refunds out). D9, by design,
-                    // as the computer's Cashbook (CashbookPane) says them.
-                    val net = income - expense
-                    tvNet.text = Format.signedTotal(net)
-                    tvNet.setTextColor(
-                        ContextCompat.getColor(this@CashbookActivity, Format.signedTotalColourOnDark(net))
-                    )
-                }
+                .collectLatest { totals = it; paintTotals() }
         }
+    }
+
+    /** The cashbook's three sums: dots for a cashier (H4-13, the owner's yes 22 Dec 2026); a tap asks a PIN for one look. */
+    private fun paintTotals() {
+        val (income, expense) = totals ?: return
+        // Only a cashier's dots answer a tap; the owner's figures are plain text to a screen reader.
+        for (t in listOf(tvIn, tvOut, tvNet)) (t.parent as View).isClickable = !com.innovation313.roshankhata.data.BalancePrivacy.figuresOpen()
+        if (!com.innovation313.roshankhata.data.BalancePrivacy.figuresOpen()) {
+            for (t in listOf(tvIn, tvOut, tvNet)) t.text = com.innovation313.roshankhata.data.BalancePrivacy.MASK_SHORT
+            tvNet.setTextColor(ContextCompat.getColor(this, R.color.white))
+            return
+        }
+        tvIn.text = Format.money(income)
+        tvOut.text = Format.money(expense)
+
+        // Net carried no sign at all: Format.money() takes abs()
+        // on purpose, because everywhere else the direction is
+        // already said by a label or a + / − beside it. Here it
+        // was the whole meaning, so Rs 50,000 short read as
+        // Rs 50,000 in hand. Sign and colour both now say which
+        // way the book went. These are the whole cashbook's sums, every way of paying and
+        // every category (a walk-in's refund is money out): not a month's, and not the
+        // profit's expenses (cashbookExpensesBetween leaves refunds out). D9, by design,
+        // as the computer's Cashbook (CashbookPane) says them.
+        val net = income - expense
+        tvNet.text = Format.signedTotal(net)
+        tvNet.setTextColor(ContextCompat.getColor(this, Format.signedTotalColourOnDark(net)))
+    }
+
+    /** The last count's line: its day, and the figure for who may read the shop's totals. */
+    private fun paintLastClose() {
+        if (!closeRead) return
+        val c = shownClose
+        val line = findViewById<TextView>(R.id.tvLastClose)
+        line.isClickable = c != null
+        line.text = if (c == null) getString(R.string.dayclose_never) else getString(
+            R.string.dayclose_last, Format.dateOnly(c.closedAt),
+            if (com.innovation313.roshankhata.data.BalancePrivacy.figuresOpen()) Format.ltr(Format.signedIfNegative(c.counted))
+            else com.innovation313.roshankhata.data.BalancePrivacy.MASK_SHORT
+        )
+    }
+
+    private fun paintFigures() { paintTotals(); paintLastClose() }
+
+    override fun onResume() {
+        super.onResume()
+        paintFigures()
+    }
+
+    /** A cashier's look at the totals ends as the screen is left. */
+    override fun onPause() {
+        com.innovation313.roshankhata.data.BalancePrivacy.takeBack()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        removeLock?.invoke()
+        super.onDestroy()
     }
 
     /** In or out — asked first, because it changes what the entry means. */

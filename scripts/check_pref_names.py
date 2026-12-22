@@ -52,6 +52,7 @@ DEVICE_WIDE = {
     "access_device": "counter mode and the wrong-PIN counts of this device (keys carry the account, lesson 24)",
     "push_wake": "this phone's Firebase wake-up token",
     "mera_khata": "the customer-side list of khata links this phone follows: not any shop's book",
+    "device_zone": "the time zone this phone was last used in (its clock is one for all its shops)",
     "balance_privacy": "whether this phone shows balances or dots",
     "usage_log": "how often the app opened on this phone, a count a day (never a shop's)",
     "waris": "the heir flow's notice marks (keyed by the heir) and this phone's heir copy marker",

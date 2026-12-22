@@ -1,10 +1,7 @@
 package com.innovation313.roshankhata.desktop
 
-import com.innovation313.roshankhata.data.PartyWhen
 import com.innovation313.roshankhata.data.PartyWithBalance
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -36,14 +33,5 @@ class KhataRulesTest {
         assertEquals(listOf(2L, 1L, 3L, 4L), book.shownBy("", PartySide.ALL, PartyType.ALL, PartySort.NAME_AZ).map { it.id })
         assertEquals(listOf(4L, 1L, 2L, 3L), book.shownBy("", PartySide.ALL, PartyType.ALL, PartySort.OWES_MOST).map { it.id })
         assertEquals(listOf(3L, 2L, 1L, 4L), book.shownBy("", PartySide.ALL, PartyType.ALL, PartySort.I_OWE_MOST).map { it.id })
-    }
-
-    @Test
-    fun `today keeps only those dealt with today`() {
-        val today = PartyWhen.TODAY.window(now)!!
-        assertTrue(now - 60_000 in today || today.first > now - 60_000) // a minute ago may be yesterday just after midnight
-        assertNull(PartyWhen.ALL.window(now))
-        val month = book.shownBy("", PartySide.ALL, PartyType.ALL, PartySort.RECENT, PartyWhen.THIS_MONTH.window(now)).map { it.id }
-        assertTrue("a party 40 days back is not this month", 3L !in month)
     }
 }

@@ -26,7 +26,20 @@ import java.util.Calendar
  */
 object AutomationsDialog {
 
+    /**
+     * For whoever may change the device's settings, else refused in words (H4-25). Hudhud's card opens this one: he only reads,
+     * so no PIN is asked and logged behind him (check_hudhud_readonly.py). The door that asks the PIN is More > Automations.
+     */
     fun show(activity: Activity) {
+        if (!com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.SETTINGS)) {
+            android.widget.Toast.makeText(activity, R.string.access_denied, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        open(activity)
+    }
+
+    /** The dialog itself; the caller has asked who may ([AccessUi.switches]). */
+    fun open(activity: Activity) {
         val settings = AndroidAutomationSettings(activity)
         val words = AndroidWords(activity)
         val d = activity.resources.displayMetrics.density
