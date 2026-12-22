@@ -69,6 +69,13 @@ object LiveSync {
 
     // ---------------------------------------------------------------- tables
 
+    /**
+     * With three devices or more (22 Dec 2026, H7-01): whose change a row stands as, that device's own line for it, how far
+     * it had read every other device then (acks, by device), and this device's log at that moment (mine).
+     */
+    private const val WRITER = "CREATE TABLE IF NOT EXISTS sync_writer (tbl TEXT NOT NULL, uid TEXT NOT NULL, device TEXT NOT NULL, " +
+        "seq INTEGER NOT NULL, op TEXT NOT NULL, acks TEXT, mine INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (tbl, uid))"
+
     private val CREATE = listOf(
         "CREATE TABLE IF NOT EXISTS sync_meta (k TEXT PRIMARY KEY NOT NULL, v TEXT)",
         "CREATE TABLE IF NOT EXISTS sync_log (seq INTEGER PRIMARY KEY AUTOINCREMENT, tbl TEXT NOT NULL, uid TEXT NOT NULL, op TEXT NOT NULL)",
@@ -82,7 +89,8 @@ object LiveSync {
         "CREATE TABLE IF NOT EXISTS sync_conflict (id INTEGER PRIMARY KEY AUTOINCREMENT, tbl TEXT NOT NULL, uid TEXT NOT NULL, " +
             "at INTEGER NOT NULL, device TEXT, kept TEXT, lost TEXT)",
         "CREATE TABLE IF NOT EXISTS sync_held (tbl TEXT NOT NULL, uid TEXT NOT NULL, op TEXT NOT NULL, row TEXT, device TEXT, " +
-            "ack INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, PRIMARY KEY (tbl, uid))"
+            "ack INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, PRIMARY KEY (tbl, uid))",
+        WRITER
     )
 
     private val KINDS = listOf("ins", "upd", "del")
@@ -181,11 +189,11 @@ object LiveSync {
     private suspend fun SyncTx.turnOffIn(why: String) {
         for (s in CREATE) exec(s)
         dropTriggers()
-        for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_held", "sync_mute")) exec("DELETE FROM $t")
+        for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_held", "sync_mute", "sync_writer")) exec("DELETE FROM $t")
         // The phone's target (LiveRound's live_*), the relay's cursors, each device's pairing and the let-go line.
         exec(
             "DELETE FROM sync_meta WHERE k LIKE 'live\\_%' ESCAPE '\\' OR k LIKE 'cloud\\_%' ESCAPE '\\' " +
-                "OR k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%'"
+                "OR k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%'"
         )
         setMeta("on", "0")
         setMeta("off_why", why)
@@ -260,8 +268,8 @@ object LiveSync {
             // A book file that came from another device (copied whole) is not that device's: new device, new letter.
             val copied = meta("install") != null && meta("install") != install
             if (meta("install") != install) {
-                for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held", "sync_mute")) exec("DELETE FROM $t")
-                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%'")
+                for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held", "sync_mute", "sync_writer")) exec("DELETE FROM $t")
+                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%'")
                 setMeta("install", install)
                 setMeta("device", newHex(8))
                 setMeta("mark", null)
@@ -270,8 +278,8 @@ object LiveSync {
             val sameBook = adopt != null && adopt.first == meta("book")
             if (adopt != null && !sameBook) {
                 // Another book from now on: what was said about the old one no longer applies.
-                for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held")) exec("DELETE FROM $t")
-                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%'")
+                for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held", "sync_writer")) exec("DELETE FROM $t")
+                exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%' OR k LIKE 'twice:%'")
                 setMeta("next_mark", null)
             }
             // A pairing made after live sync was turned off is a new conversation: a new book id, so the relay's box
@@ -582,6 +590,14 @@ object LiveSync {
         exec("UPDATE sync_peers SET sent = MIN(sent, ?) WHERE device = ?", listOf(need, device))
     }
 
+    /** How far this device has read each of the others' logs, for its messages ("read"). */
+    internal suspend fun readNow(sql: SyncSql): JSONObject = JSONObject().apply { for (p in state(sql).peers) put(p.device, p.recv) }
+
+    /** The other device's "read" out of its message; null when it says none (an older app). */
+    internal fun readOf(o: JSONObject?): Map<String, Long>? = o?.let {
+        it.keys().asSequence().toList().mapNotNull { d -> it.optLong(d, -1L).takeIf { n -> n >= 0 }?.let { n -> d to n } }.toMap()
+    }
+
     /** Tables whose rows carry money: a conflict there is said in the bell, not only in the Live sync window. */
     val MONEY_TABLES = setOf("transactions", "cashbook", "cheques", "payment_plans", "installments", "sales", "sale_items",
         "sale_payments", "sale_returns", "sale_return_items", "supplier_bills", "bill_items", "entry_items", "invoices", "invoice_items",
@@ -591,11 +607,14 @@ object LiveSync {
         // L76 (8 Nov 2026 review): prices, scheme terms and staff pay rates are money too.
         "products", "schemes", "staff")
 
-    /** Conflicts the owner has not looked at yet in a table that carries money (both devices changed the same row). */
+    /**
+     * Conflicts the owner has not looked at yet in a table that carries money (both devices changed the same row), and an
+     * account kept back from the other device's Delete forever ([keepFromPurge]): its newer entries are money too.
+     */
     suspend fun moneyConflicts(sql: SyncSql): Int = sql.read {
         if (!hasTables()) return@read 0
         val marks = MONEY_TABLES.joinToString(",") { "?" }
-        (rows("SELECT COUNT(*) FROM sync_conflict WHERE tbl IN ($marks)", MONEY_TABLES.toList(), "I").first()[0] as Long).toInt()
+        (rows("SELECT COUNT(*) FROM sync_conflict WHERE tbl IN ($marks) OR kept = '$KEPT_IN_BIN'", MONEY_TABLES.toList(), "I").first()[0] as Long).toInt()
     }
 
     /** The pairing [device] joined this book with (its offer's id), or null for a pairing made before there were any. */
@@ -637,7 +656,12 @@ object LiveSync {
         val changes: List<Change>,
         val more: Boolean,
         val schema: Int = KHATA_DB_VERSION,
-        val protocol: Int = PROTOCOL
+        val protocol: Int = PROTOCOL,
+        /**
+         * Payments or bills this device found twice (G-12), as (table, one uid, the other). The device whose version won
+         * the clash gets its own pointer back and would never know. An older app does not read it.
+         */
+        val twice: List<Triple<String, String, String>> = emptyList()
     ) {
         fun toJson(): JSONObject = JSONObject().apply {
             put("p", protocol); put("schema", schema); put("book", book); put("dev", device)
@@ -651,6 +675,7 @@ object LiveSync {
                     })
                 }
             })
+            if (twice.isNotEmpty()) put("twice", JSONArray().apply { twice.forEach { (t, a, b) -> put(JSONArray(listOf(t, a, b))) } })
         }
 
         companion object {
@@ -674,7 +699,10 @@ object LiveSync {
                 }
                 return Parcel(
                     book = o.getString("book"), device = o.getString("dev"), from = o.getLong("from"), to = o.getLong("to"),
-                    changes = changes, more = o.optBoolean("more", false), schema = schema, protocol = protocol
+                    changes = changes, more = o.optBoolean("more", false), schema = schema, protocol = protocol,
+                    twice = o.optJSONArray("twice")?.let { a ->
+                        (0 until a.length()).mapNotNull { i -> a.optJSONArray(i)?.takeIf { it.length() == 3 }?.let { Triple(it.getString(0), it.getString(1), it.getString(2)) } }
+                    }.orEmpty()
                 )
             }
         }
@@ -786,7 +814,7 @@ object LiveSync {
             }
         }
         val to = lines.last()[0] as Long
-        Parcel(id.first, id.second, after, to, changes, lines.size == page)
+        Parcel(id.first, id.second, after, to, changes, lines.size == page, twice = twiceAfter(after))
     }
 
     /**
@@ -850,10 +878,14 @@ object LiveSync {
      * second time over newer edits). [theirAck] is how far that device has
      * read this one's log (null: not said, as before). Refused for a device
      * this book does not know.
+     *
+     * [theirAck] may be held low on purpose while a device joins (LiveCrew), so lines are not let go; [theirRead] is how
+     * far that device has really read, which is what tells a clash from an answer (22 Dec 2026, H7-02). [readOf] is the
+     * same for every device it knows ([overtaken]). Both null from an older app: as before.
      */
     suspend fun applyFrom(
         sql: SyncSql, p: Parcel, theirAck: Long?, now: Long = System.currentTimeMillis(),
-        name: String? = null, host: String? = null, port: Int? = null
+        name: String? = null, host: String? = null, port: Int? = null, theirRead: Long? = null, readOf: Map<String, Long>? = null
     ): Applied {
         skewOf(p)?.let { why -> noteSkew(sql, p, why, now); return Applied.Refused(why) }
         val result = sql.write {
@@ -866,7 +898,7 @@ object LiveSync {
             val r = when {
                 p.from > recv -> Applied.Gap(recv)
                 p.to <= recv -> Applied.Done(0, 0, recv)
-                else -> applyIn(p, recv, ack, now)
+                else -> applyIn(p, recv, maxOf(ack, theirRead ?: 0L), now, readOf)
             }
             // This device speaks this version's words again: a note that it did not is cleared (see [skewed]).
             setMeta(SKEW + p.device, null)
@@ -883,7 +915,7 @@ object LiveSync {
         return result
     }
 
-    private suspend fun SyncTx.applyIn(p: Parcel, recv: Long, sentToThem: Long, now: Long): Applied {
+    private suspend fun SyncTx.applyIn(p: Parcel, recv: Long, sentToThem: Long, now: Long, readOf: Map<String, Long>?): Applied {
         if (meta("book") != p.book) return Applied.Refused("another book")
         val mine = meta("device").orEmpty()
         exec("INSERT INTO sync_mute (one) VALUES (1)")
@@ -895,13 +927,30 @@ object LiveSync {
         // A parent's goods lines changed on both devices: one set is kept whole (E8, 23 Oct 2026).
         val (setRules, setKept) = lineSetRules(waiting, p.device, mine, sentToThem, now, cache)
         conflicts += setKept
+        // Two payments for one cheque, two bills for one order: looked for before this book's own pointer is written over.
+        val doubles = twoFromOne(waiting, cache)
+        // An account, bill or plan deleted for good there while this book has rows of it they never saw (B-03).
+        val (stay, keptBack) = keepFromPurge(waiting, p.device, sentToThem, now, cache)
+        conflicts += keptBack
+        waiting = returningFirst(waiting)
+        if (stay.isNotEmpty()) waiting = waiting.filter { it.op != "D" || (it.table + "\u0000" + it.uid) !in stay }
+        // Only a book of three devices needs to know whose word a row stands as.
+        val third = (rows("SELECT COUNT(*) FROM sync_peers", types = "I").first()[0] as Long) > 1
+        if (third) {
+            exec(WRITER)
+            exec("DELETE FROM sync_writer WHERE at < ?", listOf(now - WRITER_KEEP_MS))
+        }
         while (waiting.isNotEmpty()) {
             val next = ArrayList<Change>()
             for (c in waiting) {
+                if (third && overtaken(c, p.device, readOf, now, cache)) { unhold(c); continue }
                 when (val r = tryOne(c, p.device, mine, sentToThem, now, cache, setRules[c.table + "\u0000" + c.uid])) {
                     One.Later -> next.add(c)
-                    is One.Wrote -> { written++; if (r.conflict) conflicts++; unhold(c) }
-                    One.Skipped -> unhold(c)
+                    is One.Wrote -> {
+                        written++; if (r.conflict) conflicts++; unhold(c)
+                        if (third && !r.mineKept) wroteBy(c, p.device, readOf, now)
+                    }
+                    One.Skipped -> { unhold(c); if (third && c.op == "D") wroteBy(c, p.device, readOf, now) }
                     One.Unwritable -> hold(c, p.device, sentToThem, now)
                 }
             }
@@ -915,8 +964,62 @@ object LiveSync {
         resolvePending()
         written += retryHeld(mine, now, cache)
         conflicts += counterChecks(p, now, cache)
+        // Only a pair of the two tables that can stand twice is read out of a parcel: the name goes into the query.
+        val said = p.twice.filter { (t, _, _) -> MAKES_ONE.values.any { it.second == t } }.map { (t, a, b) -> Triple(t, localUid(t, a), b) }
+        conflicts += tellTwoFromOne((doubles + said).distinct(), p.device, now, cache)
+        // A supplier bill deleted for good there takes its goods lines here, and what was sold from them pointed into
+        // nothing: every later backup of this book then refused to restore (22 Dec 2026, H6-01). A pointer whose row is
+        // only late is NULL already and waits in sync_pending, so nothing that is coming is cut. Muted, as the parcel is:
+        // the other device mends its own.
+        PointerMend.SQL.forEach { exec(it) }
         exec("DELETE FROM sync_mute")
         return Applied.Done(written, conflicts, p.to)
+    }
+
+    // ------------------------------------------------------------ three devices, one row (H7-01)
+
+    /** How long [WRITER]'s marks are kept; a device silent for longer starts again from a copy anyway. */
+    private const val WRITER_KEEP_MS = 60L * 24 * 60 * 60_000L
+
+    private suspend fun SyncTx.wroteBy(c: Change, from: String, readOf: Map<String, Long>?, now: Long) {
+        val seq = c.seq ?: return
+        exec(
+            "INSERT OR REPLACE INTO sync_writer (tbl, uid, device, seq, op, acks, mine, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            listOf(c.table, localUid(c.table, c.uid), from, seq, c.op, readOf?.let { JSONObject(it as Map<*, *>).toString() }, logCounter(), now)
+        )
+    }
+
+    /**
+     * Whether [from]'s change has been answered already by a THIRD device whose word the row stands as here. Each pair of
+     * devices settles a clash between its own two versions, so the third took whichever parcel came last and could keep
+     * another amount than the other two, with no conflict shown. Two cases:
+     *  - the row's last writer had read past this change when it wrote: it knew this version and replaced it;
+     *  - neither knew of the other's: decided between those two devices, by the very rule they use (a removal or the bin
+     *    wins, else the higher device id), so all three end alike. The losing version is kept for the owner.
+     * With nothing said of what each had read (an older app), or once this device wrote the row itself, only the first
+     * case can still be told; the rest goes on as before.
+     */
+    private suspend fun SyncTx.overtaken(c: Change, from: String, readOf: Map<String, Long>?, now: Long, cache: MutableMap<String, List<Col>>): Boolean {
+        val seq = c.seq ?: return false
+        val t = SyncSchema.table(c.table) ?: return false
+        val uid = localUid(c.table, c.uid)
+        val m = rows("SELECT device, seq, op, acks, mine FROM sync_writer WHERE tbl = ? AND uid = ?", listOf(c.table, uid), "TITTI").firstOrNull() ?: return false
+        val writer = m[0] as String
+        if (writer == from) return false
+        val knew = (m[3] as String?)?.let { runCatching { JSONObject(it) }.getOrNull() }?.optLong(from, -1L) ?: -1L
+        if (knew >= seq) return true
+        val heard = readOf?.get(writer) ?: return false
+        if (heard >= (m[1] as Long) || knew < 0L) return false
+        if (rows("SELECT 1 FROM sync_log WHERE tbl = ? AND uid = ? AND seq > ? LIMIT 1", listOf(c.table, uid, m[4]), "I").isNotEmpty()) return false
+        // Neither had read the other's.
+        if (c.op == "D") return false
+        if (m[2] == "D") { keepAside(c.table, uid, now, from, KEEP_MINE, c.row?.toString()); return true }
+        val here = rowOut(t, uid, cache) ?: return false
+        val row = c.row ?: return false
+        if (sameRow(row, here)) return false
+        val hereStays = if (inBin(row) != inBin(here)) inBin(here) else writer > from
+        keepAside(c.table, uid, now, from, if (hereStays) KEEP_MINE else KEEP_THEIRS, (if (hereStays) row else here).toString())
+        return hereStays
     }
 
     private val COUNTER_TABLES = setOf("sales", "sale_items", "sale_returns", "sale_return_items")
@@ -979,6 +1082,184 @@ object LiveSync {
         return found
     }
 
+    // ------------------------------------------------------------ one payment written on two devices (G-12)
+
+    /** What the owner reads beside a payment or bill that stands twice ([ConflictWords] says it in his language). */
+    internal const val PROBLEM_TWICE = "this payment stands twice"
+
+    /** A row that makes ONE money row and points at it: the pointer, and the table it names. */
+    private val MAKES_ONE: Map<String, Pair<String, String>> = mapOf(
+        "cheques" to ("ledgerEntryId" to "transactions"),
+        "purchase_orders" to ("billId" to "supplier_bills")
+    )
+
+    /**
+     * One cheque cleared, or one order received, on two devices before either heard of the other: each made its own
+     * payment or bill, the row can point at only one, and the other stood in the ledger with no word. Each pair (table,
+     * this book's uid, theirs) is read here, before the parcel is written; [tellTwoFromOne] says it after.
+     */
+    private suspend fun SyncTx.twoFromOne(changes: List<Change>, cache: MutableMap<String, List<Col>>): List<Triple<String, String, String>> {
+        val out = ArrayList<Triple<String, String, String>>()
+        for (c in changes) {
+            val (col, target) = MAKES_ONE[c.table] ?: continue
+            val theirs = c.row?.let { jsonValue(it, col) }?.toString() ?: continue
+            val t = SyncSchema.table(c.table) ?: continue
+            val ours = rowOut(t, localUid(c.table, c.uid), cache)?.let { jsonValue(it, col) }?.toString() ?: continue
+            if (ours != localUid(target, theirs)) out.add(Triple(target, ours, theirs))
+        }
+        return out
+    }
+
+    /**
+     * The pairs of [twoFromOne] of which both still stand are told to the owner, once each: the higher uid of the two, so
+     * every device names the same row. Nothing is deleted here: which one is right is his to say.
+     */
+    private suspend fun SyncTx.tellTwoFromOne(pairs: List<Triple<String, String, String>>, from: String, now: Long, cache: MutableMap<String, List<Col>>): Int {
+        var told = 0
+        for ((table, a, b) in pairs) {
+            val live = rows("SELECT COUNT(*) FROM `$table` WHERE uid IN (?, ?) AND isDeleted = 0", listOf(a, localUid(table, b)), "I").first()[0] as Long
+            if (live == 2L && noteCounter(table, maxOf(a, localUid(table, b)), PROBLEM_TWICE, from, now, cache)) {
+                told++
+                // Said on to whoever has not read this device's log up to here ([twiceAfter]).
+                setMeta(TWICE + listOf(table, a, localUid(table, b)).joinToString(":"), logCounter().toString())
+            }
+        }
+        return told
+    }
+
+    /** sync_meta: a pair of [tellTwoFromOne], with this device's log line at that moment. */
+    private const val TWICE = "twice:"
+
+    /** The pairs a device that has read this log up to [after] was not told of yet. */
+    private suspend fun SyncTx.twiceAfter(after: Long): List<Triple<String, String, String>> =
+        rows("SELECT k, v FROM sync_meta WHERE k LIKE 'twice:%'", types = "TT").mapNotNull { r ->
+            val parts = (r[0] as String).split(':')
+            if (parts.size != 4 || ((r[1] as String?)?.toLongOrNull() ?: 0L) <= after) null else Triple(parts[1], parts[2], parts[3])
+        }
+
+    // ------------------------------------------------------------ deleted for good there, newer work here (B-03)
+
+    /** What the owner reads beside a row the other device deleted for good and this one kept. */
+    internal const val PROBLEM_KEPT = "deleted for good on the other device, kept here"
+
+    /** [sync_conflict.kept] of such a row; the bell counts it with the money ([moneyConflicts]). */
+    private const val KEPT_IN_BIN = "bin"
+
+    /** The rows that go with a parent when it is deleted for good (the book's own cascades): table to pointer. */
+    private val GOES_WITH: Map<String, List<Pair<String, String>>> = mapOf(
+        "parties" to listOf(
+            "transactions" to "partyId", "cheques" to "partyId", "payment_plans" to "partyId",
+            "supplier_bills" to "partyId", "loyalty" to "partyId"
+        ),
+        "payment_plans" to listOf("installments" to "planId"),
+        "supplier_bills" to listOf("bill_items" to "billId"),
+        "transactions" to listOf("entry_items" to "entryId")
+    )
+
+    /** What keeps an account in the bin when its own device deletes it for good (KhataDao.purgeParty's guards). */
+    private val GUARDS = listOf("cheques", "payment_plans", "supplier_bills", "sales", "sale_returns", "purchase_orders")
+
+    /**
+     * An account, supplier bill or payment plan the other device deleted for good, while this book holds rows of it that
+     * device never saw, or rows its own Delete forever would have stopped at. The plain DELETE took them with it, and
+     * neither device had a word of it. Such a parent and everything under it stay: an account goes to this book's bin (or
+     * stays there), a conflict tells the owner, and the rows are noted in this device's log so the other device gets
+     * them back. Returns the keys (table and uid) whose removal in this parcel is not applied, and how many parents stayed.
+     *
+     * Known limit: a parent whose removal is spread over two parcels (over [PAGE] lines) keeps only what the later one
+     * still finds here.
+     */
+    private suspend fun SyncTx.keepFromPurge(
+        changes: List<Change>, from: String, sentToThem: Long, now: Long, cache: MutableMap<String, List<Col>>
+    ): Pair<Set<String>, Int> {
+        val parents = changes.filter { it.op == "D" && (it.table == "parties" || it.table == "supplier_bills" || it.table == "payment_plans") }
+        if (parents.isEmpty()) return emptySet<String>() to 0
+        val going = changes.filter { it.op == "D" }.map { it.table + "\u0000" + localUid(it.table, it.uid) }.toSet()
+        val stay = HashSet<String>()
+        var kept = 0
+        for (c in parents) {
+            val id = idOf(c.table, c.uid) ?: continue
+            val uid = localUid(c.table, c.uid)
+            if (!heldBack(c.table, id, going, sentToThem, cache)) continue
+            kept++
+            if (c.table == "parties") toBin(id, now)
+            val own = LinkedHashSet<Pair<String, String>>()
+            own.add(c.table to uid)
+            under(c.table, id, own)
+            if (c.table == "supplier_bills") {
+                // The debt a credit bill wrote, and the payment beside it, are the bill's own though they hang under the supplier.
+                val entry = rows("SELECT ledgerEntryId FROM supplier_bills WHERE id = ?", listOf(id), "I").firstOrNull()?.get(0) as Long?
+                val pair = entry?.let { rows("SELECT pairedEntryId FROM transactions WHERE id = ?", listOf(it), "I").firstOrNull()?.get(0) as Long? }
+                for (e in listOfNotNull(entry, pair)) {
+                    val u = rows("SELECT uid FROM transactions WHERE id = ?", listOf(e), "T").firstOrNull()?.get(0) as String? ?: continue
+                    own.add("transactions" to u)
+                    under("transactions", e, own)
+                }
+            }
+            for ((table, rowUid) in own) {
+                stay.add(table + "\u0000" + rowUid)
+                note(table, rowUid, "U")
+            }
+            stay.add(c.table + "\u0000" + c.uid)
+            val t = SyncSchema.table(c.table) ?: continue
+            if (rows("SELECT 1 FROM sync_conflict WHERE tbl = ? AND uid = ? AND kept = ? LIMIT 1", listOf(c.table, uid, KEPT_IN_BIN), "I").isEmpty()) {
+                val row = rowOut(t, uid, cache) ?: JSONObject()
+                keepAside(c.table, uid, now, from, KEPT_IN_BIN, row.put("problem", PROBLEM_KEPT).toString())
+            }
+        }
+        return stay to kept
+    }
+
+    /**
+     * On the device that deleted it: an account, bill or plan the other one kept ([keepFromPurge]) comes back, and it must
+     * be written before what hangs under it, which would else be passed over as belonging to a row removed here (rule 4).
+     */
+    private suspend fun SyncTx.returningFirst(changes: List<Change>): List<Change> {
+        if (rows("SELECT 1 FROM sync_log WHERE op = 'D' AND tbl IN ('parties', 'payment_plans', 'supplier_bills') LIMIT 1", types = "I").isEmpty()) return changes
+        val order = SyncSchema.tables.map { it.name }
+        val back = changes.filter { it.op == "U" && it.table in GOES_WITH && idOf(it.table, it.uid) == null && removedEver(it.table, it.uid) }
+            .sortedBy { order.indexOf(it.table) }
+        return if (back.isEmpty()) changes else back + (changes - back.toSet())
+    }
+
+    /** Whether the parent [id] of [table] has a row here that its removal elsewhere never counted ([keepFromPurge]). */
+    private suspend fun SyncTx.heldBack(
+        table: String, id: Long, going: Set<String>, sentToThem: Long, cache: MutableMap<String, List<Col>>
+    ): Boolean {
+        val children = GOES_WITH[table].orEmpty() + (if (table == "parties") GUARDS.map { it to "partyId" } else emptyList())
+        for ((child, col) in children.distinct()) {
+            val binned = if (columns(child, cache).any { it.name == "isDeleted" }) "isDeleted" else "0"
+            for (r in rows("SELECT uid, $binned FROM `$child` WHERE `$col` = ? AND uid IS NOT NULL", listOf(id), "TI")) {
+                val uid = r[0] as String
+                if (r[1] == 0L && unseen(child, uid, sentToThem)) return true
+                if (table == "parties" && child in GUARDS && (child + "\u0000" + uid) !in going) return true
+            }
+        }
+        return false
+    }
+
+    /** Every row under [id] of [table] ([GOES_WITH]), all the way down, added to [into]. */
+    private suspend fun SyncTx.under(table: String, id: Long, into: MutableSet<Pair<String, String>>) {
+        for ((child, col) in GOES_WITH[table].orEmpty()) {
+            for (r in rows("SELECT id, uid FROM `$child` WHERE `$col` = ? AND uid IS NOT NULL ORDER BY id", listOf(id), "IT")) {
+                into.add(child to (r[1] as String))
+                under(child, r[0] as Long, into)
+            }
+        }
+    }
+
+    /**
+     * A live account into this book's bin as the other device's owner wanted it, the way the app bins one: its live entries
+     * under the same moment, so Restore brings all of it back. One with cheques, bills, plans or counter papers is left as
+     * it stands (KhataDao.softDeleteParties does not bin a customer with posted tickets either); the conflict tells of it.
+     */
+    private suspend fun SyncTx.toBin(partyId: Long, now: Long) {
+        for (t in GUARDS) if (rows("SELECT 1 FROM `$t` WHERE partyId = ? LIMIT 1", listOf(partyId), "I").isNotEmpty()) return
+        if (rows("SELECT 1 FROM parties WHERE id = ? AND isDeleted = 0", listOf(partyId), "I").isEmpty()) return
+        exec("UPDATE transactions SET isDeleted = 1, deletedAt = ? WHERE partyId = ? AND isDeleted = 0", listOf(now, partyId))
+        exec("UPDATE parties SET isDeleted = 1, deletedAt = ? WHERE id = ?", listOf(now, partyId))
+    }
+
     /** One counter rule broken by two devices' changes, kept for the owner once; true when it was new. */
     private suspend fun SyncTx.noteCounter(table: String, uid: String, problem: String, from: String, now: Long, cache: MutableMap<String, List<Col>>): Boolean {
         val seen = rows("SELECT 1 FROM sync_conflict WHERE tbl = ? AND uid = ? AND kept = 'both' LIMIT 1", listOf(table, uid), "I")
@@ -992,7 +1273,8 @@ object LiveSync {
     }
 
     private sealed interface One {
-        data class Wrote(val conflict: Boolean) : One
+        /** [mineKept]: a clash this device's own version won, so the row does not stand as the sender's word. */
+        data class Wrote(val conflict: Boolean, val mineKept: Boolean = false) : One
         object Skipped : One
         /** A pointer that may not be empty names a row not here yet: try again after the rest. */
         object Later : One
@@ -1206,7 +1488,7 @@ object LiveSync {
                 else -> "theirs"
             }
             keepAside(n, localUid, now, from, kept, (if (kept == "mine") row else ownRow)?.toString())
-            if (kept == "mine") return One.Wrote(true)
+            if (kept == "mine") return One.Wrote(true, mineKept = true)
         }
 
         if (localId != null) {
@@ -1242,7 +1524,7 @@ object LiveSync {
         if (here != null && unseen(n, c.uid, sentToThem) && here[0] != value) {
             val kept = if (mine > from) "mine" else "theirs"
             keepAside(n, c.uid, now, from, kept, if (kept == "mine") value else here[0] as String?)
-            if (kept == "mine") return One.Wrote(true)
+            if (kept == "mine") return One.Wrote(true, mineKept = true)
         }
         exec("INSERT OR REPLACE INTO `$n` (`key`, value) VALUES (?, ?)", listOf(c.uid, value))
         return One.Wrote(false)
@@ -1517,10 +1799,13 @@ object LiveSync {
         }
     }
 
+    /** What tells the owner which row a card is about, when nothing in it differs ([conflictViews]). */
+    private val WHICH = setOf("name", "phone", "amount", "totalAmount", "entryNumber", "billNumber")
+
     /**
      * A conflict as the owner reads it: which kind of row, when, and each
      * field that differs — as it stands now, and as the other version (kept
-     * aside) had it. A setting's other version is its value alone.
+     * aside) had it, the money first ([ConflictWords.first]). A setting's other version is its value alone.
      */
     data class ConflictView(val id: Long, val table: String, val at: Long, val fields: List<Triple<String, String?, String?>>)
 
@@ -1538,9 +1823,11 @@ object LiveSync {
                 // keys(), not keySet(): Android's JSONObject has no keySet (22 Oct 2026, the phone's build).
                 // A row no longer here (removed) shows what the other version had, field by field.
                 val keys = lost.keys().asSequence().toSet() + (now?.keys()?.asSequence()?.toSet() ?: emptySet())
-                keys.filter { it != "uid" }.sorted().mapNotNull { k: String ->
+                keys.filter { it != "uid" }.sortedWith(compareBy<String>({ ConflictWords.first(it) }, { it })).mapNotNull { k: String ->
                     val a = text(now, k); val b = text(lost, k)
-                    if (a == b || (a?.toDoubleOrNull() != null && a.toDoubleOrNull() == b?.toDoubleOrNull())) null else Triple(k, a, b)
+                    val same = a == b || (a?.toDoubleOrNull() != null && a.toDoubleOrNull() == b?.toDoubleOrNull())
+                    // A payment that stands twice, or an account kept back: nothing differs, so what tells the owner WHICH one is shown too.
+                    if (same && !(!a.isNullOrBlank() && k in WHICH && text(lost, "problem").let { it == PROBLEM_TWICE || it == PROBLEM_KEPT })) null else Triple(k, a, b)
                 }
             } else listOf(Triple(if (lostText != null) "value" else "row", text(now, "name") ?: text(now, "value"), lostText?.take(200)))
             ConflictView(r[0] as Long, table, r[3] as Long, fields)

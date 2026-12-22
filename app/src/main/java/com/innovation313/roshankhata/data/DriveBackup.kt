@@ -65,6 +65,7 @@ object DriveBackup {
     private const val KEY_IMAGES_DIRTY = "drive_images_dirty"
     private const val KEY_IMAGES_SIG = "drive_images_signature"
     private const val KEY_LAST_COUNT = "drive_last_backup_entry_count"
+    private const val KEY_PENDING_MD5 = "drive_pending_md5"
 
     // ---------- Two phones, one backup file ----------
     //
@@ -123,6 +124,27 @@ object DriveBackup {
         seenAt > 0L -> remoteAt != seenAt
         remoteDevice != null -> remoteDevice != myDevice
         else -> !backedUpBefore
+    }
+
+    /**
+     * Is the file on Drive this phone's own upload whose answer never came (22 Dec 2026, audit D-05)? The upload went
+     * through, the connection dropped before the reply, and the file's new time then looked like another phone's. The MD5
+     * of what was being sent is kept until the answer comes ([KEY_PENDING_MD5]); Drive says the MD5 of what it holds.
+     * The mark alone would not do: an older version on another phone leaves it in place (TwoPhoneGuardTest).
+     */
+    internal fun isOwnLostUpload(pendingMd5: String?, remoteMd5: String?): Boolean =
+        !pendingMd5.isNullOrBlank() && pendingMd5.equals(remoteMd5, ignoreCase = true)
+
+    /** The new backup did not read back ([Backup.readsBack]): nothing was sent, the older one on Drive stands. */
+    class Unreadable : IllegalStateException("The new backup could not be read back")
+
+    /** Why Drive refused or could not be reached, for the words the owner reads (22 Dec 2026, audit H5-08). */
+    fun failureOf(cause: Throwable?): DriveFailure {
+        val http = generateSequence(cause) { it.cause }.filterIsInstance<com.google.api.client.http.HttpResponseException>().firstOrNull()
+        val reason = (http as? com.google.api.client.googleapis.json.GoogleJsonResponseException)?.details?.errors?.firstOrNull()?.reason
+        val signIn = generateSequence(cause) { it.cause }
+            .any { it is com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAuthIOException }
+        return DriveFailure.of(cause, http?.statusCode, reason, signIn)
     }
 
     private fun deviceId(context: Context): String {
@@ -239,6 +261,7 @@ object DriveBackup {
             .remove(KEY_LAST_COUNT + suffix)
             .remove(KEY_SEEN_AT + suffix)
             .remove(KEY_CONFLICT_TOLD + suffix)
+            .remove(KEY_PENDING_MD5 + suffix)
             .apply()
     }
 
@@ -317,9 +340,9 @@ object DriveBackup {
         return "sha256:" + digest.joinToString("") { "%02x".format(it) }
     }
 
-    /** SHA-256 of a file, streamed. */
-    private fun fileSignature(file: File): String {
-        val md = java.security.MessageDigest.getInstance("SHA-256")
+    /** The MD5 of a file, streamed, as Drive writes its md5Checksum. */
+    private fun md5Of(file: File): String {
+        val md = java.security.MessageDigest.getInstance("MD5")
         file.inputStream().buffered(64 * 1024).use { i -> val buf = ByteArray(64 * 1024); while (true) { val n = i.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
         return md.digest().joinToString("") { "%02x".format(it) }
     }
@@ -354,7 +377,9 @@ object DriveBackup {
      */
     private fun shrunkTooFar(context: Context, businessId: Long, count: Int): Boolean {
         // The rebuilt-book hold has its own notice (BookRecovery); this one is said nowhere else.
-        if (BookRecovery.holdsBackup(context)) return true
+        // Asked of this shop's own book: another shop's damaged one holds nothing here (22 Dec 2026, B-04).
+        val book = Businesses.list(context).firstOrNull { it.id == businessId }?.file ?: return true
+        if (BookRecovery.holdsBackup(context, book)) return true
         val before = prefs(context).getInt(key(businessId, KEY_LAST_COUNT), 0)
         if (!BackupShrink.tooFar(before, count)) return false
         // 21 Dec 2026 review (M2, BC-1572): the skip used to be silent, so a week of nightly backups could be
@@ -420,9 +445,15 @@ object DriveBackup {
             if (ViewerMode.isOn(context)) {
                 return@withContext Result.failure(ViewerMode.ReadOnlyPhone())
             }
-            // Locked with the owner's backup password when one is set (17 Nov 2026), here at the one door to Drive,
-            // so the button, the daily run and a shop left are locked alike. A password set and unreadable sends
-            // nothing (BackupPassword.Unavailable), never the book in plain. [file] stays the caller's.
+            // Read back before it takes the good one's place (22 Dec 2026, audit B-02): Drive holds one file, replaced in
+            // place, and a backup that no restore could read used to be called done. Refused, the old one stands and the
+            // bell says so until a good one is made.
+            val good = Backup.readsBack(file)
+            BackupMarks.readBack(context, businessId, good)
+            if (!good) return@withContext Result.failure(Unreadable())
+            // The Drive backup is not locked with the backup password (D14, 25 Nov 2026): it goes to the owner's own account
+            // as it is, and this answers null for it. Were it ever to be locked again, this is the one door, for the
+            // button, the daily run and a shop left alike. [file] stays the caller's.
             val locked = try {
                 Backup.lockedCopy(context, file)
             } catch (e: Exception) {
@@ -438,7 +469,10 @@ object DriveBackup {
                 if (existing != null && !force) {
                     val remoteAt = existing.modifiedTime?.value ?: 0L
                     val remoteDevice = existing.appProperties?.get(PROP_DEVICE)
-                    if (writtenElsewhere(
+                    // Our own upload, its answer lost: this phone stands on it from now on, whatever the next one meets.
+                    val lost = isOwnLostUpload(prefs(context).getString(key(businessId, KEY_PENDING_MD5), null), existing.md5Checksum)
+                    if (lost) rememberSeen(context, remoteAt, businessId)
+                    if (!lost && writtenElsewhere(
                             seenAt = seenAt(context, businessId),
                             remoteAt = remoteAt,
                             remoteDevice = remoteDevice,
@@ -475,6 +509,7 @@ object DriveBackup {
                 // Uploaded from the streamed file (P6, 7 Oct), never as one
                 // byte array of the whole book.
                 val content = com.google.api.client.http.FileContent("text/plain", locked ?: file)
+                prefs(context).edit().putString(key(businessId, KEY_PENDING_MD5), md5Of(locked ?: file)).apply()
 
                 val saved = if (existingId == null) {
                     // First backup: straightforward create.
@@ -495,12 +530,15 @@ object DriveBackup {
                 // What this phone now stands on. Drive's own clock, read back
                 // from the upload itself — never this phone's.
                 rememberSeen(context, saved.modifiedTime?.value ?: 0L, businessId)
+                prefs(context).edit().remove(key(businessId, KEY_PENDING_MD5)).apply()
+                BackupMarks.driveFailed(context, businessId, null)
 
                 Result.success(System.currentTimeMillis())
             } catch (e: Exception) {
                 // A failed backup leaves any previous one untouched. We report
                 // the failure honestly rather than letting the owner believe
                 // they are covered when they are not.
+                BackupMarks.driveFailed(context, businessId, failureOf(e))
                 Result.failure(e)
             } finally {
                 locked?.delete()
@@ -543,10 +581,10 @@ object DriveBackup {
      * runs, an unchanged ledger or a too-recent last backup means no upload.
      * The network itself is not the trigger — the schedule and the data are.
      *
-     * On success the images ride along only if the owner turned images on, and
-     * the last-backup time + fingerprint are recorded so the next day's check
-     * can tell nothing changed. On failure nothing is recorded, so the next run
-     * tries again.
+     * On success the last-backup time + fingerprint are recorded at once, so the
+     * next check can tell nothing changed; the photos, when the owner turned
+     * them on, follow by a job of their own. On failure nothing is recorded, so
+     * the next run tries again.
      */
     suspend fun autoBackupIfDue(
         context: Context,
@@ -584,7 +622,8 @@ object DriveBackup {
 
         // Due by time? Reuse the same last-backup timestamp the screen shows.
         val last = BackupReminder.lastBackupAtOf(context, businessId)
-        val dueByTime = last == 0L || System.currentTimeMillis() - last >= minIntervalMs
+        // A last time in the future (a clock that ran ahead) is due, never "not until then" (22 Dec 2026, H3-04).
+        val dueByTime = last == 0L || DeviceClock.elapsed(last, System.currentTimeMillis()) >= minIntervalMs
         if (!dueByTime) return@withContext AutoResult.Skipped
 
         // Changed since last backup? The copy is made here on the phone and its content compared;
@@ -592,48 +631,76 @@ object DriveBackup {
         val file = Backup.exportToCache(context, dao)
         // Switched while the copy was being written: its profile may be the other shop's. Nothing goes up.
         if (!stillOpen()) { file.delete(); return@withContext AutoResult.Skipped }
-        // The password's mark too (17 Nov 2026): a password set, changed or removed sends the copy again under it.
         val signature = contentSignature(file) + Backup.passwordMark(context)
         // The text unchanged, but the photos failed last time (8 Nov 2026 review, L10): only the photos go again.
         val textSame = signature == lastSignature(context, businessId)
-        if (textSame && !(imagesDirty(context, businessId) && includeImages(context, businessId))) { file.delete(); return@withContext AutoResult.Skipped }
-
-        if (!textSame) {
-            val result = backup(context, account, file, businessId = businessId)
+        if (textSame) {
             file.delete()
-            if (result.isFailure) {
-                val cause = result.exceptionOrNull()
-                return@withContext if (cause is OtherPhoneBackup) AutoResult.OtherPhone(cause)
-                else AutoResult.Failed(cause)
-            }
-        } else file.delete()
+            // What Drive holds is this very book: as good as backed up now (22 Dec 2026, H7-14). A quiet shop was told after
+            // a week that its backup is old, and wrote its whole book out at every run to find out.
+            BackupReminder.recordBackupOf(context, businessId)
+            if (photosWait(context, businessId)) AutoBackup.photosNext(context)
+            return@withContext AutoResult.Skipped
+        }
 
-        // Images ride along only if the owner asked for them. An image failure
-        // does not fail the text backup that already succeeded — it is remembered ([markImages]) and tried again
-        // at the next run even when the book has not changed. An archive identical to the one last sent is not
-        // sent again (8 Nov 2026 review, M89).
-        // The photos are read from the open shop's folders: only while it is still this shop.
-        if (includeImages(context, businessId) && stillOpen()) {
-            val zip = BackupImages.pack(context, dao)
-            if (stillOpen()) {
-                // The password's mark too: a password set, changed or removed sends the photos again under it.
-                val zipSig = if (zip != null && zip.exists()) fileSignature(zip) + Backup.passwordMark(context) else null
-                if (zipSig != null && zipSig == lastImagesSignature(context, businessId) && !imagesDirty(context, businessId)) {
-                    // the same photos are already on Drive
-                } else {
-                    val r = backupImages(context, account, zip, businessId)
-                    markImages(context, businessId, ok = r.isSuccess, signature = if (r.isSuccess) zipSig else null)
+        // The upload and what it leaves on record are one step (22 Dec 2026, audit D-01): the time, the signature and
+        // the count used to be written only once the photos were up too, so a run the system cut short (ten minutes) or
+        // the next closing of the app replaced had sent the whole book and remembered nothing, and began again.
+        val result = withContext(kotlinx.coroutines.NonCancellable) {
+            backup(context, account, file, businessId = businessId).also {
+                file.delete()
+                if (it.isSuccess) {
+                    if (includeImages(context, businessId)) markImages(context, businessId, ok = false, signature = null)
+                    BackupReminder.recordBackupOf(context, businessId)
+                    rememberSignature(context, signature, businessId)
+                    rememberCount(context, businessId, count)
                 }
             }
         }
-
-        // Record success so the home screen's "last backup" updates and the
-        // next daily check can see nothing has changed.
-        BackupReminder.recordBackupOf(context, businessId)
-        rememberSignature(context, signature, businessId)
-        rememberCount(context, businessId, count)
+        if (result.isFailure) {
+            val cause = result.exceptionOrNull()
+            return@withContext if (cause is OtherPhoneBackup) AutoResult.OtherPhone(cause)
+            else AutoResult.Failed(cause)
+        }
+        // The photos go by a job of their own, on a network that is not paid by the megabyte ([AutoBackup.photosNext]).
+        if (includeImages(context, businessId)) AutoBackup.photosNext(context)
         AutoResult.BackedUp
     }
+
+    /**
+     * The open shop's photos to Drive, when the owner asked for them: by the job of their own ([AutoBackup.PhotosWorker])
+     * and after his own "Back up now" ([force]: whatever was remembered). The same photos as last time are not sent
+     * again, told by their names, sizes and times ([BackupImages.signature]; 22 Dec 2026, audit D-02: the archive's own
+     * bytes hold the clock, so they never matched). A failure is remembered and tried again at the next run.
+     *
+     * @return true when an archive went up, false when there was nothing to send.
+     */
+    suspend fun sendPhotos(
+        context: Context, account: String, dao: KhataDao, businessId: Long, force: Boolean = false
+    ): Result<Boolean> = withContext(Dispatchers.IO) {
+        // The photos are read from the open shop's folders: only while it is still this shop.
+        fun stillOpen() = Businesses.active(context).id == businessId
+        if (!stillOpen()) return@withContext Result.success(false)
+        val photos = BackupImages.signature(context, dao)
+        val signature = photos?.let { it + Backup.passwordMark(context) }
+        if (signature == null || (!force && signature == lastImagesSignature(context, businessId))) {
+            markImages(context, businessId, ok = true, signature = signature)
+            return@withContext Result.success(false)
+        }
+        val zip = BackupImages.pack(context, dao)
+        if (!stillOpen()) { zip?.delete(); return@withContext Result.success(false) }
+        // There are photos and no archive could be made of them (no room): a failure, not "no photos".
+        val sent: Result<Boolean> = if (zip == null) Result.failure(java.io.IOException("photo archive not made"))
+            else backupImages(context, account, zip, businessId).also { zip.delete() }
+        // A photo taken while these were going up is not in them: still to send.
+        val whole = sent.isSuccess && BackupImages.signature(context, dao) == photos
+        markImages(context, businessId, ok = whole, signature = signature)
+        sent
+    }
+
+    /** Whether the open shop's photos wait to be sent ([sendPhotos]); for the job that sends them. */
+    fun photosWait(context: Context, businessId: Long): Boolean =
+        !ViewerMode.isOn(context) && autoBackup(context, businessId) && includeImages(context, businessId) && imagesDirty(context, businessId)
 
     /**
      * The automatic backup of a shop that is NOT open (23 Oct 2026, the review, R21): the shop the
@@ -664,7 +731,7 @@ object DriveBackup {
 
         val last = BackupReminder.lastBackupAtOf(context, businessId)
         val now = System.currentTimeMillis()
-        if (last != 0L && now - last < minIntervalMs) return AutoResult.NotYet(last + minIntervalMs)
+        if (last != 0L && DeviceClock.elapsed(last, now) < minIntervalMs) return AutoResult.NotYet(last + minIntervalMs)
 
         val db = KhataDatabase.openOther(context, business) ?: return AutoResult.Skipped
         var count = 0
@@ -680,15 +747,23 @@ object DriveBackup {
             // Opened again (or deleted) while the copy was written: the open shop's run owns it now.
             if (stillLeft() == null) return AutoResult.Skipped
             val signature = contentSignature(file) + Backup.passwordMark(context)
-            if (signature == lastSignature(context, businessId)) return AutoResult.Skipped
-            val result = backup(context, account, file, businessId = businessId)
+            if (signature == lastSignature(context, businessId)) {
+                BackupReminder.recordBackupOf(context, businessId)
+                return AutoResult.Skipped
+            }
+            val result = withContext(kotlinx.coroutines.NonCancellable) {
+                backup(context, account, file, businessId = businessId).also {
+                    if (it.isSuccess) {
+                        BackupReminder.recordBackupOf(context, businessId)
+                        rememberSignature(context, signature, businessId)
+                        rememberCount(context, businessId, count)
+                    }
+                }
+            }
             if (result.isFailure) {
                 val cause = result.exceptionOrNull()
                 return if (cause is OtherPhoneBackup) AutoResult.OtherPhone(cause) else AutoResult.Failed(cause)
             }
-            BackupReminder.recordBackupOf(context, businessId)
-            rememberSignature(context, signature, businessId)
-            rememberCount(context, businessId, count)
             return AutoResult.BackedUp
         } finally {
             file.delete()
@@ -719,9 +794,8 @@ object DriveBackup {
                 return@withContext Result.failure(ViewerMode.ReadOnlyPhone())
             }
             if (zip == null || !zip.exists()) return@withContext Result.success(false)
-            // The photos (bills, cheques, receipts, faces, the shop's signature and stamp) are locked with the backup
-            // password like the book (17 Nov 2026, the review): here, at the archive's one door to Drive. A password set
-            // and unreadable sends nothing, never the photos in plain. [zip] stays the caller's.
+            // Not locked, like the book beside it (D14, 25 Nov 2026): this answers null for the Drive backup and the
+            // photos go to the owner's own account as they are. [zip] stays the caller's.
             val locked = try {
                 Backup.lockedCopy(context, zip)
             } catch (e: Exception) {
@@ -927,6 +1001,7 @@ object DriveBackup {
      *
      * @return the backup's text and when Drive last saw it change.
      */
+    @Deprecated("Holds the whole file in memory; use readForBusinessToFile")
     suspend fun readForBusiness(
         context: Context,
         accountName: String,
@@ -951,6 +1026,61 @@ object DriveBackup {
         }
     }
 
+    /** The newest file named [name] in the app's own folder, or null. */
+    private fun newestNamed(drive: Drive, name: String): DriveFile? =
+        drive.files().list()
+            .setSpaces(APP_DATA_FOLDER)
+            .setQ("name = '$name'")
+            .setOrderBy("modifiedTime desc")
+            .setFields("files(id, modifiedTime)")
+            .execute()
+            .files?.firstOrNull()
+
+    /**
+     * [id] written to a cache file as it arrives, never held whole (22 Dec 2026, audit D-04: a large photo archive ran a
+     * small phone out of memory on every try, after the book was already restored). A download that breaks off is
+     * deleted; the caller deletes the file when it is done with it. Its name starts as [restoreByIdToFile]'s sweep
+     * knows them, so one a killed app left goes with a later download.
+     */
+    private fun download(context: Context, drive: Drive, id: String, name: String): File {
+        val dir = File(context.cacheDir, "restore").apply { mkdirs() }
+        val file = File(dir, "drive-$name")
+        try {
+            file.outputStream().buffered(64 * 1024).use { out -> drive.files().get(id).executeMediaAndDownloadTo(out) }
+        } catch (e: Throwable) {
+            file.delete()
+            throw e
+        }
+        return file
+    }
+
+    /** [readForBusiness] to a file the caller deletes: the helper's phone reads it as a stream ([ViewerSync.loadFile]). */
+    suspend fun readForBusinessToFile(context: Context, accountName: String, businessId: Long): Result<Pair<File, Long>?> =
+        withContext(Dispatchers.IO) {
+            try {
+                val drive = driveFor(context, accountName)
+                val found = newestNamed(drive, backupName(businessId)) ?: return@withContext Result.success(null)
+                val file = download(context, drive, found.id, "helper.txt")
+                // Locked with the owner's password: said as such, never as "unreadable" ([helperCopy]'s rule).
+                if (BackupSeal.isSealed(file)) { file.delete(); return@withContext Result.failure(LockedOnDrive()) }
+                Result.success(file to (found.modifiedTime?.value ?: 0L))
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    /** The photo archive of one business as a file the caller deletes, or null (inside a success) when there is none. */
+    suspend fun readImagesToFile(context: Context, accountName: String, businessId: Long): Result<File?> =
+        withContext(Dispatchers.IO) {
+            try {
+                val drive = driveFor(context, accountName)
+                val found = newestNamed(drive, imagesName(businessId)) ?: return@withContext Result.success(null)
+                Result.success(download(context, drive, found.id, "photos-$businessId.zip"))
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
     /**
      * What a read-only phone makes of the bytes of the owner's Drive backup. A backup locked with the owner's password
      * (17 Nov 2026) is not text: read as UTF-8 it would only come back as "unreadable". This phone holds no password to
@@ -970,7 +1100,7 @@ object DriveBackup {
      * The read-only phone's one rule for a Drive read (BC-168): a backup the owner locked is said as locked — the
      * helper's copy then comes from a file the owner sends — never as the generic "load failed".
      */
-    fun helperReadOf(read: Result<Pair<String, Long>?>): HelperRead = when {
+    fun helperReadOf(read: Result<Pair<Any, Long>?>): HelperRead = when {
         read.exceptionOrNull() is LockedOnDrive -> HelperRead.LOCKED
         read.isFailure -> HelperRead.FAILED
         read.getOrNull() == null -> HelperRead.NONE
@@ -982,6 +1112,7 @@ object DriveBackup {
      * a read-only phone, beside [readForBusiness]. Null (inside a success)
      * when the owner's backup carries no photos.
      */
+    @Deprecated("Holds the whole file in memory; use readImagesToFile")
     suspend fun readImagesForBusiness(
         context: Context,
         accountName: String,
@@ -1012,7 +1143,7 @@ object DriveBackup {
             .setSpaces(APP_DATA_FOLDER)
             .setQ("name = '${backupName(businessId)}'")
             .setOrderBy("modifiedTime desc")
-            .setFields("files(id, modifiedTime, appProperties)")
+            .setFields("files(id, modifiedTime, appProperties, md5Checksum)")
             .execute()
             .files?.firstOrNull()
 

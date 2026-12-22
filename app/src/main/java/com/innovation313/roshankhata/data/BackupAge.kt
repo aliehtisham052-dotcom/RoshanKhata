@@ -23,9 +23,13 @@ object BackupAge {
 
     fun line(context: Context): Line {
         val last = BackupReminder.lastBackupAt(context)
+        val now = System.currentTimeMillis()
         val ageDays = if (last == 0L) -1L
-        else (System.currentTimeMillis() - last) / (24L * 60 * 60 * 1000)
+        // Calendar days, not spans of 24 hours (22 Dec 2026, H3-13): last night's 11 o'clock is "yesterday" at 8 this morning.
+        else if (DeviceClock.elapsed(last, now) == Long.MAX_VALUE) Long.MAX_VALUE else DayMath.dayNumber(now) - DayMath.dayNumber(last)
         val text = when {
+            // Stamped by a clock that ran ahead (22 Dec 2026, H3-04): its own date, in gold, never "Never backed up".
+            last > now -> context.getString(R.string.restore_backup_of, com.innovation313.roshankhata.ui.Format.dateTime(last))
             ageDays < 0 -> context.getString(R.string.summary_backup_never)
             ageDays == 0L -> context.getString(
                 R.string.summary_backup_time,

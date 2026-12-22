@@ -3,6 +3,7 @@ package com.innovation313.roshankhata.data
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
@@ -29,6 +30,7 @@ object CustomerLinkSync {
 
     const val GAP_MIN = 10L
     private const val WORK = "customer_link_flush"
+    private const val KEY_BUSINESS = "business"
     /** Set the first time this phone sends a customer his link. */
     private const val USED = "clink_used"
 
@@ -62,8 +64,11 @@ object CustomerLinkSync {
     /** Which book these notes are for: the open business's file. */
     fun scope(context: Context): String = Businesses.activeDbFile(context)
 
-    /** Asks for a send in [GAP_MIN] minutes, with the network; a send already waiting is kept, not doubled. */
-    fun soon(context: Context) {
+    /**
+     * Asks for a send in [GAP_MIN] minutes, with the network; a send already waiting is kept, not doubled. One per shop, by
+     * its id (22 Dec 2026, H1-04): a customer of a shop that was left kept his old balance until it was opened again.
+     */
+    fun soon(context: Context, businessId: Long = Businesses.active(context).id) {
         if (CustomerLink.base == null || ViewerMode.isOn(context)) return
         // A phone that never sent a link asks for nothing at all.
         if (Prefs(context).get(USED) == null) return
@@ -71,8 +76,9 @@ object CustomerLinkSync {
             val req = OneTimeWorkRequestBuilder<Worker>()
                 .setInitialDelay(GAP_MIN, TimeUnit.MINUTES)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setInputData(Data.Builder().putLong(KEY_BUSINESS, businessId).build())
                 .build()
-            WorkManager.getInstance(context).enqueueUniqueWork(WORK, ExistingWorkPolicy.KEEP, req)
+            WorkManager.getInstance(context).enqueueUniqueWork(WORK + "_" + businessId, ExistingWorkPolicy.KEEP, req)
         }
     }
 
@@ -82,10 +88,28 @@ object CustomerLinkSync {
      */
     suspend fun flushNow(context: Context, claim: Boolean = false): CustomerLink.Result {
         if (ViewerMode.isOn(context)) return CustomerLink.Result.Off
-        val dao = KhataDatabase.get(context).khataDao()
-        return runCatching {
-            CustomerLink.flush(dao, Prefs(context), scope(context), look(context), bookKey(context), claim)
-        }.getOrDefault(CustomerLink.Result.Unreachable)
+        return send(context, Businesses.active(context), claim)
+    }
+
+    /**
+     * Sends [shop]'s pages. The shop is settled once, at the start (22 Dec 2026, H1-08): its book, its notes' name, its own
+     * name and its key were four reads of "the open shop", and a switch between them put one shop's pages under another's.
+     */
+    private suspend fun send(context: Context, shop: Businesses.Business, claim: Boolean = false): CustomerLink.Result {
+        val other = runCatching { KhataDatabase.openOther(context, shop) }.getOrElse { return CustomerLink.Result.Unreachable }
+        val db = other ?: KhataDatabase.get(context)
+        return try {
+            // Null from openOther is "the open shop", or a shop with no book yet; and it may have been left just now.
+            if (other == null && Businesses.active(context).id != shop.id) return CustomerLink.Result.Unreachable
+            val look = look(context).copy(title = BusinessProfile.nameOf(context, shop.id), currency = BusinessProfile.currencyOf(context, shop.id))
+            CustomerLink.flush(db.khataDao(), Prefs(context), shop.file, look, runCatching { LiveSync.identity(db.syncSql())?.key }.getOrNull(), claim)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            CustomerLink.Result.Unreachable
+        } finally {
+            other?.close()
+        }
     }
 
     /** Another copy of this book writes its customers' pages (the last send was refused for it). */
@@ -117,7 +141,12 @@ object CustomerLinkSync {
     class Worker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
             // Unreachable is tried again on the next leave of the app, not in a loop here.
-            flushNow(applicationContext)
+            val ctx = applicationContext
+            if (ViewerMode.isOn(ctx)) return Result.success()
+            val id = inputData.getLong(KEY_BUSINESS, Businesses.active(ctx).id)
+            // Deleted since: its pages went with it (Businesses.endSharing).
+            val shop = Businesses.list(ctx).firstOrNull { it.id == id } ?: return Result.success()
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { send(ctx, shop) }
             return Result.success()
         }
     }

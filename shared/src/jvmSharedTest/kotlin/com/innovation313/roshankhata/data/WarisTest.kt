@@ -384,6 +384,28 @@ class WarisTest {
     }
 
     @Test
+    fun `the newest copy opens, not the first relay's`() = runBlocking {
+        val a = FakeRelay(); val b = FakeRelay()
+        val relays = Waris.Relays(Both(a, b), roads) { false }
+        val owner = Waris.Owner(MemStore(), relays)
+        val heir = Waris.Heir(MemStore(), relays)
+        owner.enable()
+        val (entry, qr1) = owner.startHeir("Hina", 30, "Shop")!!
+        val (link, qr2) = heir.take(qr1)!!
+        owner.finishHeir(entry.hid, qr2, book)
+        owner.allow(entry.hid)
+        // The first relay is out of reach while the owner's newer copy goes up, so it keeps the older one.
+        val newer = bookJson.replace("123", "456")
+        a.down = true
+        owner.snapshot(Waris.Book { it.write(newer.toByteArray()) })
+        a.down = false
+        assertTrue(a.vaults[link.vault]!!.snap!![0] < b.vaults[link.vault]!!.snap!![0])
+        val out = ByteArrayOutputStream()
+        assertEquals(Waris.Opened.Done, heir.open(link, out))
+        assertEquals(newer, out.toString("UTF-8"))
+    }
+
+    @Test
     fun `removing an heir turns the key, re-boxes the others, and deletes the removed one everywhere`() = runBlocking {
         val a = FakeRelay(); val b = FakeRelay()
         val relays = Waris.Relays(Both(a, b), roads) { false }

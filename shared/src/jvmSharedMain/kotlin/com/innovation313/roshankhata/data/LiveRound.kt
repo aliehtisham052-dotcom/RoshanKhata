@@ -199,6 +199,8 @@ object LiveRound {
         return JSONObject().apply {
             put("dev", id.device); put("name", id.name)
             put("ack", ack)
+            // How far this device has really read each of the others, beside the "ack" that may be held low (H7-02).
+            put("read", LiveSync.readNow(sql))
             put("parcel", parcel.toJson())
             joins?.let { put("joins", it) }
             put("knows", org.json.JSONArray(knows))
@@ -238,7 +240,10 @@ object LiveRound {
         request.optJSONArray("knows")?.let { a -> LiveCrew.heard(sql, dev, (0 until a.length()).map { a.optString(it) }) }
         val reply = JSONObject().apply { put("dev", id.device); put("name", id.name) }
         val name = request.optString("name").takeIf { it.isNotBlank() }
-        when (val r = LiveSync.applyFrom(sql, parcel, theirAck, now, name = name)) {
+        when (val r = LiveSync.applyFrom(
+            sql, parcel, theirAck, now, name = name,
+            theirRead = LiveSync.readOf(request.optJSONObject("read"))?.get(id.device), readOf = LiveSync.readOf(request.optJSONObject("read"))
+        )) {
             is LiveSync.Applied.Done -> {}
             is LiveSync.Applied.Gap -> reply.put("need", r.need)
             is LiveSync.Applied.Refused -> { reply.put("refused", r.why); return reply }
@@ -248,6 +253,7 @@ object LiveRound {
         // The phone asks for lines this computer already let go: its book went back to an older copy.
         val mine = try { LiveSync.export(sql, theirAck) } catch (e: LiveSync.Lost) { reply.put("refused", LOST); return reply }
         reply.put("ack", LiveCrew.ackFor(sql, dev, recv))
+        reply.put("read", LiveSync.readNow(sql))
         reply.put("parcel", mine.toJson())
         LiveCrew.joinsOut(sql)?.let { reply.put("joins", it) }
         reply.put("knows", org.json.JSONArray(LiveCrew.knows(sql)))
@@ -298,7 +304,10 @@ object LiveRound {
         reply.optJSONArray("knows")?.let { a -> LiveCrew.heard(sql, dev, (0 until a.length()).map { a.optString(it) }) }
         var wrote = 0
         var refused: String? = null
-        when (val r = LiveSync.applyFrom(sql, parcel, theirAck, now, name = name, host = host, port = t?.port)) {
+        when (val r = LiveSync.applyFrom(
+            sql, parcel, theirAck, now, name = name, host = host, port = t?.port,
+            theirRead = me?.let { LiveSync.readOf(reply.optJSONObject("read"))?.get(it) }, readOf = LiveSync.readOf(reply.optJSONObject("read"))
+        )) {
             is LiveSync.Applied.Done -> wrote = r.rows
             is LiveSync.Applied.Gap -> {}
             is LiveSync.Applied.Refused -> refused = r.why

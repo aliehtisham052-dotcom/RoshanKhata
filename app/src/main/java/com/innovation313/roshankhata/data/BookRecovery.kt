@@ -17,7 +17,7 @@ import java.util.Locale
  * replaced everything that was good. This is what the computer's `BookHealth` already did: the damaged file
  * is renamed to `<book>.corrupt-<time>` (with its -wal/-shm), the book is rebuilt from the newest daily
  * copy that is whole ([Snapshots.rebuildMissingBook]), and the owner is told once ([notice]). Until the
- * owner has read that notice the automatic Drive backup is held ([holdsBackup]).
+ * owner has read that notice that shop's automatic Drive backup is held ([holdsBackup]).
  *
  * Nothing is rebuilt inside the callback (SQLite is mid-error there): it only moves the file aside and
  * leaves a note in preferences; the next [KhataDatabase.get] does the rebuild before Room opens the file.
@@ -34,9 +34,33 @@ object BookRecovery {
     private fun prefs(context: Context) = (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private fun pendingKey(name: String) = "pending:$name"
 
-    /** A deleted shop's book can never be rebuilt again: its mark goes with it (24 Nov 2026, BC-250's leftover). */
+    /**
+     * [base] for one book file (22 Dec 2026, audit B-04): the notice and the hold used to stand under one key for the
+     * whole phone, so a damaged CLOSED shop stopped the open shop's automatic Drive backup without a word. The bare keys
+     * older versions wrote are still read, for the shop they were about ([legacyIsFor]).
+     */
+    private fun keyOf(base: String, name: String) = "$base:$name"
+
+    /** Whether a bare, phone-wide mark of an older version is about [name]: its book waits, or the notice was made (open shop). */
+    private fun legacyIsFor(p: android.content.SharedPreferences, name: String): Boolean =
+        p.getBoolean(pendingKey(name), false) || p.getBoolean(KEY_NOTICE, false)
+
+    /** A deleted shop's book can never be rebuilt again: its marks go with it (24 Nov 2026, BC-250's leftover). */
     fun forget(context: Context, dbName: String) {
-        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(pendingKey(dbName)).apply()
+        (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().apply {
+            remove(pendingKey(dbName))
+            for (k in listOf(KEY_NOTICE, KEY_KEPT, KEY_COPY_AT, KEY_HOLD)) remove(keyOf(k, dbName))
+        }.apply()
+    }
+
+    /** Whether the book [dbName] was set aside as damaged and is not rebuilt yet. */
+    fun waits(context: Context, dbName: String): Boolean = prefs(context).getBoolean(pendingKey(dbName), false)
+
+    /** The first shop that is not open whose book was set aside as damaged and waits to be rebuilt; null when none does. */
+    fun damagedClosedShop(context: Context): Businesses.Business? {
+        val p = prefs(context)
+        val open = Businesses.activeDbFile(context)
+        return Businesses.list(context).firstOrNull { it.file != open && p.getBoolean(pendingKey(it.file), false) }
     }
 
     /** What the owner is told once: where the damaged file was kept, and the copy the book was rebuilt from (null: none). */
@@ -60,8 +84,8 @@ object BookRecovery {
             ?.forEach { old -> old.delete(); SIDES.forEach { File(old.path + it).delete() } }
         prefs(context).edit()
             .putBoolean(pendingKey(file.name), true)
-            .putString(KEY_KEPT, kept.path)
-            .putBoolean(KEY_HOLD, true)
+            .putString(keyOf(KEY_KEPT, file.name), kept.path)
+            .putBoolean(keyOf(KEY_HOLD, file.name), true)
             .commit()
         return kept
     }
@@ -80,25 +104,40 @@ object BookRecovery {
         val used = try { Snapshots.rebuildMissingBook(context, live) } catch (_: Exception) { null }
         p.edit()
             .remove(pendingKey(dbName))
-            .putBoolean(KEY_NOTICE, true)
-            .putLong(KEY_COPY_AT, used?.takenOn ?: -1L)
+            .putBoolean(keyOf(KEY_NOTICE, dbName), true)
+            .putLong(keyOf(KEY_COPY_AT, dbName), used?.takenOn ?: -1L)
             .commit()
     }
 
+    /** The open shop's notice, or null. */
     fun notice(context: Context): Notice? {
         val p = prefs(context)
-        if (!p.getBoolean(KEY_NOTICE, false)) return null
-        val at = p.getLong(KEY_COPY_AT, -1L)
-        return Notice(p.getString(KEY_KEPT, null), at.takeIf { it > 0 })
+        val name = Businesses.activeDbFile(context)
+        val own = p.getBoolean(keyOf(KEY_NOTICE, name), false)
+        if (!own && !p.getBoolean(KEY_NOTICE, false)) return null
+        fun k(base: String) = if (own) keyOf(base, name) else base
+        val at = p.getLong(k(KEY_COPY_AT), -1L)
+        return Notice(p.getString(k(KEY_KEPT), null) ?: p.getString(KEY_KEPT, null), at.takeIf { it > 0 })
     }
 
-    /** The owner has read it: the notice goes and automatic Drive backups may run again. */
+    /** The owner has read the open shop's notice: it goes and that shop's automatic Drive backups may run again. */
     fun acknowledge(context: Context) {
-        prefs(context).edit().remove(KEY_NOTICE).putBoolean(KEY_HOLD, false).apply()
+        val name = Businesses.activeDbFile(context)
+        prefs(context).edit()
+            .remove(keyOf(KEY_NOTICE, name)).remove(keyOf(KEY_HOLD, name))
+            // An older version's marks: the notice read now was theirs too.
+            .remove(KEY_NOTICE).remove(KEY_HOLD)
+            .apply()
     }
 
-    /** True from the moment a book was set aside until the owner has read the notice (an automatic backup waits). */
-    fun holdsBackup(context: Context): Boolean = prefs(context).getBoolean(KEY_HOLD, false)
+    /**
+     * True from the moment the book [dbName] (the open shop's, unless said) was set aside until the owner has read its
+     * notice: an automatic backup of that shop waits. Another shop's damaged book holds nothing here.
+     */
+    fun holdsBackup(context: Context, dbName: String = Businesses.activeDbFile(context)): Boolean {
+        val p = prefs(context)
+        return p.getBoolean(keyOf(KEY_HOLD, dbName), false) || (p.getBoolean(KEY_HOLD, false) && legacyIsFor(p, dbName))
+    }
 
     /** Room's open helper with the corruption callback this file describes, in place of the framework's deleting one. */
     class SafeFactory(

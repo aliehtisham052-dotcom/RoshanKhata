@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.text.BidiFormatter
 import androidx.lifecycle.lifecycleScope
@@ -61,9 +62,38 @@ class LiveDevicesActivity : BaseActivity() {
                 }.getOrNull()
             }
             if (isFinishing || isDestroyed) return@launch
-            showDevices(read?.first, read?.third.orEmpty())
-            showConflicts(read?.second.orEmpty())
+            // A book that could not be read is not a book with live sync off (22 Dec 2026, P5-28).
+            if (read == null) { showFailed(); return@launch }
+            failedBox?.visibility = android.view.View.GONE
+            showDevices(read.first, read.third)
+            showConflicts(read.second, read.first.conflicts)
         }
+    }
+
+    /** "Could not read your book" with Try again, in the list's own place; made the first time it is needed. */
+    private var failedBox: LinearLayout? = null
+
+    private fun showFailed() {
+        devices.removeAllViews()
+        conflicts.removeAllViews()
+        for (id in listOf(R.id.tvDevicesEmpty, R.id.tvConflictsEmpty)) findViewById<TextView>(id).visibility = android.view.View.GONE
+        findViewById<TextView>(R.id.tvConflictsHead).text = ""
+        val box = failedBox ?: LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(line(getString(R.string.read_failed), ContextCompat.getColor(context, R.color.ink), 14f))
+            addView(MaterialButton(context, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+                setText(R.string.try_again)
+                isAllCaps = false
+                setTextColor(ContextCompat.getColor(context, R.color.brand_green_text))
+                minimumHeight = (48 * resources.displayMetrics.density).toInt()
+                setOnClickListener { refresh() }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            androidx.core.view.ViewCompat.setAccessibilityLiveRegion(this, androidx.core.view.ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
+            val list = devices.parent as LinearLayout
+            list.addView(this, list.indexOfChild(devices))
+            failedBox = this
+        }
+        box.visibility = android.view.View.VISIBLE
     }
 
     /**
@@ -71,12 +101,12 @@ class LiveDevicesActivity : BaseActivity() {
      * each is listed under its own name with which of the two devices to update, as the computer's window does — the
      * Backup card's one line can name only one device.
      */
-    private fun showDevices(state: LiveSync.State?, skewed: Map<String, String>) {
+    private fun showDevices(state: LiveSync.State, skewed: Map<String, String>) {
         devices.removeAllViews()
-        val peers = if (state?.on == true) state.peers else emptyList()
+        val peers = if (state.on) state.peers else emptyList()
         findViewById<TextView>(R.id.tvDevicesEmpty).apply {
             // Off: said as the Backup screen says it, not as "no device".
-            setText(if (state?.on == true) R.string.live_devices_none else R.string.live_status_off)
+            setText(if (state.on) R.string.live_devices_none else R.string.live_status_off)
             visibility = if (peers.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
         }
         val bidi = BidiFormatter.getInstance()
@@ -108,16 +138,19 @@ class LiveDevicesActivity : BaseActivity() {
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.live_remove) { _, _ ->
                 lifecycleScope.launch {
-                    withContext(Dispatchers.IO) { runCatching { LiveForget.device(sql(), device) } }
+                    val gone = withContext(Dispatchers.IO) { runCatching { LiveForget.device(sql(), device) }.isSuccess }
+                    // Said when it is still there (22 Dec 2026, P5-22): the row only came back, without a word.
+                    if (!gone && !isFinishing && !isDestroyed) Toast.makeText(this@LiveDevicesActivity, R.string.save_failed_not_saved, Toast.LENGTH_LONG).show()
                     refresh()
                 }
             }
             .show()
     }
 
-    private fun showConflicts(views: List<LiveSync.ConflictView>) {
+    /** [views] are the newest; [all] is how many there are (the list is read fifty at a time). */
+    private fun showConflicts(views: List<LiveSync.ConflictView>, all: Int) {
         conflicts.removeAllViews()
-        findViewById<TextView>(R.id.tvConflictsHead).text = Digits.string(resources, R.string.live_conflicts, views.size)
+        findViewById<TextView>(R.id.tvConflictsHead).text = Digits.string(resources, R.string.live_conflicts, all)
         findViewById<TextView>(R.id.tvConflictsEmpty).visibility =
             if (views.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
         val inflater = LayoutInflater.from(this)
@@ -127,20 +160,26 @@ class LiveDevicesActivity : BaseActivity() {
         for (v in views) {
             val card = inflater.inflate(R.layout.item_live_conflict, conflicts, false)
             card.findViewById<TextView>(R.id.tvConflictTitle).text =
-                tableWord(v.table) + "  ·  " + Digits.toLatin(Format.dateTime(v.at))
+                com.innovation313.roshankhata.data.ConflictWords.table(com.innovation313.roshankhata.data.AndroidWords(this), v.table) + "  ·  " + Digits.toLatin(Format.dateTime(v.at))
             val fields = card.findViewById<LinearLayout>(R.id.conflictFields)
             // In the owner's words, not the book's column names and stored values (Marhala 4, part 10).
             val words = com.innovation313.roshankhata.data.AndroidWords(this)
-            for ((field, now, other) in v.fields.take(8)) {
+            // Every one of them, the money first ([LiveSync.conflictViews]): the list was cut at eight and then cleared whole
+            // (22 Dec 2026, P5-27).
+            for ((field, now, other) in v.fields) {
                 fields.addView(line(com.innovation313.roshankhata.data.ConflictWords.field(words, field), muted, 12f))
                 fields.addView(line(getString(R.string.live_conflict_now, com.innovation313.roshankhata.data.ConflictWords.value(words, field, now) ?: "—"), ink, 14f))
                 fields.addView(line(getString(R.string.live_conflict_saved, com.innovation313.roshankhata.data.ConflictWords.value(words, field, other) ?: "—"), saved, 14f))
             }
             card.findViewById<MaterialButton>(R.id.btnConflictClear).setOnClickListener {
-                lifecycleScope.launch {
-                    withContext(Dispatchers.IO) { runCatching { LiveSync.clearConflict(sql(), v.id) } }
-                    refresh()
-                }
+                // A row that carries money, or an account kept back from a Delete forever, is asked about once.
+                if (v.table !in LiveSync.MONEY_TABLES && v.fields.none { it.first == "problem" }) clear(v.id)
+                else MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.live_conflict_clear)
+                    .setMessage(R.string.conflict_clear_ask)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.live_conflict_clear) { _, _ -> clear(v.id) }
+                    .show()
             }
             TextFit.relax(card)
             conflicts.addView(card)
@@ -155,16 +194,10 @@ class LiveDevicesActivity : BaseActivity() {
         setPadding(0, (2 * resources.displayMetrics.density).toInt(), 0, 0)
     }
 
-    /** A synced table in the owner's words where the app has them (the computer's window says the same). */
-    private fun tableWord(table: String): String = when (table) {
-        "parties" -> getString(R.string.customer)
-        "transactions" -> getString(R.string.nav_khata)
-        "cashbook" -> getString(R.string.cashbook)
-        "cheques" -> getString(R.string.cheques)
-        "invoices" -> getString(R.string.invoices)
-        "supplier_bills" -> getString(R.string.supplier_bills)
-        "products" -> getString(R.string.tile_products)
-        "staff" -> getString(R.string.staff_title)
-        else -> table
+    private fun clear(id: Long) {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { runCatching { LiveSync.clearConflict(sql(), id) } }
+            refresh()
+        }
     }
 }

@@ -197,7 +197,10 @@ class SnapshotsActivity : BaseActivity() {
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            VH(LayoutInflater.from(parent.context).inflate(R.layout.item_snapshot, parent, false))
+            VH(LayoutInflater.from(parent.context).inflate(R.layout.item_snapshot, parent, false).also { row ->
+                // Large text: the action under the date, not beside it in a column a word wide (22 Dec 2026, P5-48).
+                com.innovation313.roshankhata.ui.TextFit.stackWhenLarge(row.findViewById(R.id.snapshotWords), row.findViewById(R.id.tvSnapshotAction))
+            })
 
         override fun getItemCount() = items.size
 

@@ -101,6 +101,10 @@ object ViewerSync {
             } catch (e: Exception) {
                 android.util.Log.e("Viewer", "photos failed", e)
                 false
+            } catch (e: OutOfMemoryError) {
+                // Not an Exception (22 Dec 2026, D-04): the book is in, only its pictures are not.
+                android.util.Log.e("Viewer", "photos failed", e)
+                false
             }
             PartyPhoto.dropCaches()
             return if (photosOk) Outcome.Loaded else Outcome.LoadedWithoutPhotos

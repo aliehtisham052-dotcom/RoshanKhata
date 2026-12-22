@@ -52,6 +52,9 @@ object Downloads {
     private const val FOLDER = "RoshanKhata"
 
     fun save(context: Context, file: File, mime: String): String? {
+        // The row made for the file, until it is whole: a copy that fails takes it away (22 Dec 2026, H2-20). Left behind,
+        // it was a hidden part of a file that no screen shows and that filled a full phone further at every try.
+        var pending: Uri? = null
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
@@ -67,12 +70,14 @@ object Downloads {
                 val uri = resolver.insert(
                     MediaStore.Downloads.EXTERNAL_CONTENT_URI, values
                 ) ?: return null
+                pending = uri
                 resolver.openOutputStream(uri)?.use { out ->
                     file.inputStream().use { it.copyTo(out) }
-                } ?: return null
+                } ?: throw java.io.IOException("no way to write the download")
                 values.clear()
                 values.put(MediaStore.Downloads.IS_PENDING, 0)
                 resolver.update(uri, values, null, null)
+                pending = null
 
                 notifyDone(context, file.name, uri, mime)
                 "Downloads/$FOLDER/${file.name}"
@@ -105,6 +110,7 @@ object Downloads {
                 out.absolutePath
             }
         } catch (e: Exception) {
+            pending?.let { runCatching { context.contentResolver.delete(it, null, null) } }
             null
         }
     }
@@ -145,6 +151,13 @@ object Downloads {
             .setContentText(context.getString(R.string.report_download_tap_open))
             .setContentIntent(pending)
             .setAutoCancel(true)
+            // A statement's file name may hold a customer's: on the lock screen only that something was downloaded (H3-25).
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(
+                NotificationCompat.Builder(context, CHANNEL_ID).setSmallIcon(R.drawable.ic_stat_notify)
+                    .setColor(ContextCompat.getColor(context, R.color.brand_green))
+                    .setContentTitle(context.getString(R.string.notif_downloads_channel)).build()
+            )
             .build()
         try {
             // Under its own tag (3 Nov 2026 audit, L19): by id alone it could replace a cheque, plan or automation

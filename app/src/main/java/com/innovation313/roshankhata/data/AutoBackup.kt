@@ -77,6 +77,53 @@ object AutoBackup {
             .enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.REPLACE, request)
     }
 
+    private const val PHOTOS_WORK = "backup_photos"
+
+    /**
+     * The open shop's photos, by a job of their own (22 Dec 2026, audit D-01): a large archive on a slow line ran past the
+     * ten minutes Android gives a job and took the book's own backup with it. Only on a network that is not paid by the
+     * megabyte, and KEEP: closing the app again never cuts an upload short.
+     */
+    fun photosNext(context: Context) {
+        val request = OneTimeWorkRequestBuilder<PhotosWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
+            .build()
+        WorkManager.getInstance(context.applicationContext)
+            .enqueueUniqueWork(PHOTOS_WORK, ExistingWorkPolicy.KEEP, request)
+    }
+
+    /** Sends the open shop's photos when they wait ([DriveBackup.photosWait]). A failure stays noted for the next backup. */
+    class PhotosWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+        override suspend fun doWork(): Result {
+            val ctx = applicationContext
+            try {
+                val businessId = Businesses.active(ctx).id
+                val account = DriveAuth.accountName(ctx)
+                if (account == null || !DriveBackup.photosWait(ctx, businessId)) return Result.success()
+                DriveBackup.sendPhotos(ctx, account, KhataDatabase.get(ctx).khataDao(), businessId)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Still marked as waiting: the next backup asks again.
+            }
+            return Result.success()
+        }
+    }
+
+    private const val DAILY_WORK = "backup_daily"
+
+    /**
+     * The daily backup as a job of its own (22 Dec 2026, audit D-06): it used to run first inside the reminder sweep, and
+     * a slow upload the system cut short took the day's cheque, plan and expiry notices with it.
+     */
+    fun daily(context: Context) {
+        val request = OneTimeWorkRequestBuilder<com.innovation313.roshankhata.DailyBackupWorker>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(context.applicationContext)
+            .enqueueUniqueWork(DAILY_WORK, ExistingWorkPolicy.KEEP, request)
+    }
+
     /** The left shop's own job (R21), one per shop: never the open shop's [WORK_NAME]. */
     internal fun leftWorkName(businessId: Long) = WORK_NAME + "_b" + businessId
 
@@ -90,7 +137,8 @@ object AutoBackup {
      */
     fun afterLeaving(context: Context, businessId: Long) {
         val last = BackupReminder.lastBackupAtOf(context, businessId)
-        val due = if (last == 0L) 0L else last + minIntervalFor(context) - System.currentTimeMillis()
+        // Long ago, or stamped by a clock that ran ahead (H3-04): due now.
+        val due = if (last == 0L) 0L else (minIntervalFor(context) - DeviceClock.elapsed(last, System.currentTimeMillis())).coerceAtLeast(0L)
         enqueueLeft(context, businessId, maxOf(2L * 60 * 1000, due), ExistingWorkPolicy.REPLACE)
     }
 

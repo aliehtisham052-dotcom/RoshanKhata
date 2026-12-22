@@ -17,7 +17,7 @@ class RestoreAfterCommitTest {
     @Test fun everyStepRunsInOrderAndTheOutcomeIsRestored() {
         val order = ArrayList<String>()
         val out = run({ order += "live" }, { order += "pics" }, { order += "profile" })
-        assertEquals(listOf("live", "pics", "profile"), order)
+        assertEquals("live sync last: telling the relays may take seconds (D-13)", listOf("pics", "profile", "live"), order)
         assertEquals(RestoreAfterCommit.Outcome.RESTORED, out)
         assertTrue(noted.isEmpty())
     }
@@ -33,7 +33,7 @@ class RestoreAfterCommitTest {
         val out = run({ throw java.io.IOException("relay") }, { throw RuntimeException("pictures") }, { wrote = true })
         assertTrue("the profile is still written", wrote)
         assertEquals(RestoreAfterCommit.Outcome.RESTORED, out)
-        assertEquals(listOf("restore end live sync", "restore reattach pictures"), noted)
+        assertEquals(listOf("restore reattach pictures", "restore end live sync"), noted)
     }
 
     @Test fun noProfileInTheFileLeavesTheOldOneAndIsRestored() {

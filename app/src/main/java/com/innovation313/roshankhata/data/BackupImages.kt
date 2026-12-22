@@ -67,13 +67,7 @@ object BackupImages {
         val zip = File(dir, "images.zip")
 
         return try {
-            ZipOutputStream(FileOutputStream(zip).buffered()).use { out ->
-                for ((entryName, file) in sources) {
-                    out.putNextEntry(ZipEntry(entryName))
-                    file.inputStream().buffered().use { it.copyTo(out) }
-                    out.closeEntry()
-                }
-            }
+            PhotoArchive.zip(sources, FileOutputStream(zip).buffered())
             zip
         } catch (e: Exception) {
             // A half-written zip must never be uploaded as a backup. Drop it.
@@ -81,6 +75,9 @@ object BackupImages {
             null
         }
     }
+
+    /** What tells this shop's photos from the ones last sent ([PhotoArchive.signature]); null when it has none. */
+    suspend fun signature(context: Context, dao: KhataDao): String? = PhotoArchive.signature(collectFiles(context, dao))
 
     // ---------- A helper's copy: the book and its photos in one file ----------
     //
@@ -324,6 +321,13 @@ object BackupImages {
      */
     class Locked(val wrong: Boolean) : java.io.IOException("photo archive locked")
 
+    /**
+     * The archive held a picture past [MAX_ENTRY] or more than [MAX_TOTAL] in all, so the unpacking stopped after [written]
+     * pictures (22 Dec 2026, H2-25: it stopped in silence and the restore was told as whole). What was written stays, its
+     * paths are set, and the caller says that photos are missing.
+     */
+    class StoppedEarly(val written: Int) : java.io.IOException("photo archive too large, stopped")
+
     /** One unpacked picture's largest size, and all of a helper copy's pictures together (L56). */
     const val MAX_ENTRY = 15L * 1024 * 1024
     const val MAX_TOTAL = 400L * 1024 * 1024
@@ -375,6 +379,7 @@ object BackupImages {
     private suspend fun restoreZip(context: Context, dao: KhataDao, input: InputStream): Int {
         var written = 0
         var total = 0L
+        var stopped = false
 
         ZipInputStream(input.buffered()).use { zin ->
             var entry: ZipEntry? = zin.nextEntry
@@ -392,10 +397,11 @@ object BackupImages {
                         target.parentFile?.mkdirs()
                         // L56 (8 Nov 2026): a few KB of zip can inflate to gigabytes. One picture is never past
                         // MAX_ENTRY bytes and the whole copy never past MAX_TOTAL; past either, what was written
-                        // of that file is removed and the unpacking stops (the pictures before it stay).
-                        val room = minOf(MAX_ENTRY, MAX_TOTAL - total)
-                        val ok = FileOutputStream(target).buffered().use { o -> copyCapped(zin, o, room)?.also { total += it } != null }
-                        if (!ok) { target.delete(); break }
+                        // of that file is removed and the unpacking stops (the pictures before it stay). The picture
+                        // already there gives way only to a whole one (22 Dec 2026, D-15).
+                        val size = PhotoArchive.putInPlace(zin, target, room = minOf(MAX_ENTRY, MAX_TOTAL - total))
+                        if (size == null) { stopped = true; break }
+                        total += size
                         written++
                     }
                 }
@@ -406,6 +412,7 @@ object BackupImages {
 
         remapBillPhotoPaths(context, dao)
         BusinessProfile.setImageFlagsFromDisk(context)
+        if (stopped) throw StoppedEarly(written)
 
         return written
     }

@@ -10,8 +10,15 @@ import java.util.Properties
  */
 class FileShopSettings(private val file: File) : ShopSettings {
 
-    private val props = Properties().apply {
-        if (file.isFile) file.reader(Charsets.UTF_8).use { load(it) }
+    /** The settings file, or the .bak beside it when that one is empty or cannot be read (22 Dec 2026, D-12). */
+    private val props = Properties().also { all ->
+        FileReplace.readOrBak(file) { f ->
+            val read = Properties()
+            f.reader(Charsets.UTF_8).use { read.load(it) }
+            all.clear()
+            all.putAll(read)
+            true
+        }
     }
 
     private fun text(key: String): String? = props.getProperty(key)?.takeIf { it.isNotBlank() }
@@ -100,11 +107,5 @@ class FileShopSettings(private val file: File) : ShopSettings {
     }
 }
 
-/** [tmp] moved over [target] atomically where the disk allows, else replacing it in one move. */
-internal fun replaceAtomically(tmp: java.io.File, target: java.io.File) {
-    try {
-        java.nio.file.Files.move(tmp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
-    } catch (e: Exception) {
-        java.nio.file.Files.move(tmp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-    }
-}
+/** [tmp] in [target]'s place, forced to the disk first, the old one kept as .bak ([FileReplace]). */
+internal fun replaceAtomically(tmp: java.io.File, target: java.io.File) = FileReplace.atomically(tmp, target)

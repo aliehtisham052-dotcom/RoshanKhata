@@ -1,7 +1,6 @@
 package com.innovation313.roshankhata.data
 
 import android.content.Context
-import androidx.room.Room
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -193,7 +192,11 @@ object Businesses {
         prefs(context).edit().putLong(KEY_ACTIVE, id).commit()
         // The shop being left gets its Drive backup by its own id, as the open shop does when the app
         // leaves the screen (23 Oct 2026, the review, R21). Only enqueued here; never a reason to stop a switch.
-        if (left != id && !ViewerMode.isOn(context)) runCatching { AutoBackup.afterLeaving(context, left) }
+        if (left != id && !ViewerMode.isOn(context)) {
+            runCatching { AutoBackup.afterLeaving(context, left) }
+            // And its customers' pages (22 Dec 2026, H1-04).
+            runCatching { CustomerLinkSync.soon(context, left) }
+        }
         KhataDatabase.closeActive()
         LiveRunner.bookChanged(context)
         // Photo caches are keyed by party id, and party ids repeat across
@@ -201,8 +204,14 @@ object Businesses {
         // customers. See PartyPhoto.dropCaches.
         PartyPhoto.dropCaches()
         // The notices in the shade were the left shop's (3 Nov 2026 audit, M21): its counts, its names, under the
-        // other shop's screens. The next sweep says the open shop's own.
-        runCatching { androidx.core.app.NotificationManagerCompat.from(context).cancelAll() }
+        // other shop's screens. The next sweep says the open shop's own. Only the sweep's and the automations' (22 Dec 2026,
+        // H3-18): a payment heard a minute ago, an heir's request or a finished download is not the left shop's to take down.
+        runCatching {
+            val shade = androidx.core.app.NotificationManagerCompat.from(context)
+            (com.innovation313.roshankhata.ReminderWorker.OPEN_SHOP_IDS + com.innovation313.roshankhata.AutomationWorker.IDS).forEach { shade.cancel(it) }
+            // The shop now open is no longer one of "the others", whose notices send the owner to the switcher.
+            com.innovation313.roshankhata.ReminderWorker.otherShopIds(id).forEach { shade.cancel(it) }
+        }
     }
 
     /**
@@ -244,14 +253,22 @@ object Businesses {
      * ACTIVE business only, and a preview read of some other shop's numbers
      * must never be able to touch (or be confused with) the instance a
      * live screen is holding.
+     *
+     * Through [KhataDatabase.openOther] (22 Dec 2026, audit B-05): it opened the
+     * file without BookRecovery's helper, and Android's own one deletes a
+     * damaged book as it opens it, before the owner had agreed to anything.
+     * A damaged book is kept aside now and this THROWS: the caller says that
+     * the figures are unknown.
      */
     suspend fun summaryOf(context: Context, business: Business): BusinessDeleteSummary =
         withContext(Dispatchers.IO) {
-            val db = Room.databaseBuilder(
-                context.applicationContext,
-                KhataDatabase::class.java,
-                business.file
-            ).addMigrations(*ALL_MIGRATIONS).build()
+            // Never written to: there is nothing in it, and a look must not make its file.
+            if (!context.applicationContext.getDatabasePath(business.file).exists()) {
+                // Not there because it was set aside as damaged: its figures are unknown, not nought.
+                if (BookRecovery.waits(context, business.file)) error("the book was set aside as damaged")
+                return@withContext BusinessDeleteSummary(partyCount = 0, netBalance = 0.0)
+            }
+            val db = KhataDatabase.openOther(context, business) ?: error("the open shop's figures are not asked here")
             try {
                 db.khataDao().deleteSummary()
             } finally {
@@ -346,6 +363,11 @@ object Businesses {
         // The highest id stays remembered, so this one is never given out again.
         prefs(context).edit().putLong(KEY_HIGHEST, maxOf(prefs(context).getLong(KEY_HIGHEST, 0L), id)).commit()
 
+        // A restore of this shop cut short would have left its pictures' map; and what was written to be shared
+        // (statements, invoices, receipts) may name its customers (22 Dec 2026, audit C-08).
+        runCatching { ImageReattach.forget(context, id) }
+        CacheSweep.all(context)
+
         // The registry row itself, last.
         save(context, list(context).filterNot { it.id == id })
     }
@@ -374,10 +396,11 @@ object Businesses {
      * What this book put in other hands is taken back before it is deleted or erased (8 Nov 2026 review, M91, M92):
      * Waris' vault is deleted on every relay (the heir's copy of the whole book stayed there) and every customer link
      * is stopped and its page taken off the server (it stayed online 180 days). Best effort, at most 20 s a shop;
-     * what a relay did not reach stays in the book's own retry marks, which die with the book — so a failure is told
-     * nowhere but here. Off the main thread.
+     * what a relay did not reach stays in the book's own retry marks, which die with the book. So whether all of it came
+     * back is the answer (22 Dec 2026, H7-08): false when a heirs' copy or a page may still be out there, for the caller to
+     * say before the book goes. Off the main thread.
      */
-    fun endSharing(context: Context, db: KhataDatabase) {
+    fun endSharing(context: Context, db: KhataDatabase): Boolean =
         runCatching {
             kotlinx.coroutines.runBlocking {
                 kotlinx.coroutines.withTimeoutOrNull(20_000L) {
@@ -389,9 +412,23 @@ object Businesses {
                             CustomerLink.flush(dao, CustomerLinkSync.Prefs(context), scope, CustomerLinkSync.look(context), null)
                         }
                     }
-                }
+                    !Waris.Owner(WarisAndroid.BookStore(dao)).offPending() && Waris.Owner(WarisAndroid.BookStore(dao)).state() == null &&
+                        dao.allSettingsForBackup().none { it.key.startsWith(CustomerLink.GONE) }
+                } ?: false
             }
-        }
+        }.getOrDefault(false)
+
+    /**
+     * [endSharing] for every shop on this phone, before an erase: the names of those whose heirs' copy or customer pages
+     * could not be taken back, or whose book cannot be opened to ask it (said, not passed over in silence).
+     */
+    fun endSharingEverywhere(context: Context): List<String> {
+        val open = active(context)
+        return list(context).filter { b ->
+            if (b.id == open.id) return@filter !runCatching { endSharing(context, KhataDatabase.get(context)) }.getOrDefault(true)
+            val db = runCatching { KhataDatabase.openOther(context, b) }.getOrNull() ?: return@filter true
+            try { !endSharing(context, db) } finally { runCatching { db.close() } }
+        }.map { displayName(context, it) ?: Digits.string(context.resources, com.innovation313.roshankhata.R.string.business_numbered, it.id) }
     }
 
     /**

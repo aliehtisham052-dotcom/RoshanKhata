@@ -88,11 +88,18 @@ class BinAdapter(
     private val onDeleteForever: (BinItem) -> Unit
 ) : RecyclerView.Adapter<BinAdapter.VH>() {
 
-    private var items: List<BinItem> = emptyList()
+    /** Only the rows that changed are drawn again, worked out off the main thread (22 Dec 2026, P5-45). */
+    private val differ = androidx.recyclerview.widget.AsyncListDiffer(this, SAME)
+    private val items: List<BinItem> get() = differ.currentList
 
-    fun submit(newItems: List<BinItem>) {
-        items = newItems
-        notifyDataSetChanged()
+    fun submit(newItems: List<BinItem>) = differ.submitList(newItems)
+
+    internal companion object {
+        /** A row is told by its kind and its number: entry 5 and cheque 5 are two rows. */
+        val SAME = object : androidx.recyclerview.widget.DiffUtil.ItemCallback<BinItem>() {
+            override fun areItemsTheSame(oldItem: BinItem, newItem: BinItem) = oldItem.javaClass == newItem.javaClass && oldItem.id == newItem.id
+            override fun areContentsTheSame(oldItem: BinItem, newItem: BinItem) = oldItem == newItem
+        }
     }
 
     inner class VH(view: View) : RecyclerView.ViewHolder(view) {
