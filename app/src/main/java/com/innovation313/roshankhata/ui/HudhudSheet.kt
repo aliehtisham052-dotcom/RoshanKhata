@@ -815,13 +815,16 @@ object HudhudSheet {
         /** His settings, over this sheet; what was chosen there (the Personal tab) shows here when they close. */
         private fun openSettings() {
             takeTurnFromMic()
-            HudhudVoiceSheet.show(host, onClosed = {
-                if (!closed) {
-                    if (!mayPersonal) personal = false
-                    styleTabs()
-                    showChips(nextChips)
-                }
-            })
+            // A cashier is asked for a PIN first (22 Dec 2026), here as in More.
+            AccessUi.hudhudSettings(host) {
+                if (!closed) HudhudVoiceSheet.show(host, onClosed = {
+                    if (!closed) {
+                        if (!mayPersonal) personal = false
+                        styleTabs()
+                        showChips(nextChips)
+                    }
+                })
+            }
         }
 
         /**
@@ -1149,7 +1152,8 @@ object HudhudSheet {
          * [FaithMode]): the card's note and its button. Never where the owner has already chosen, and never said aloud.
          */
         private fun withFaithOffer(a: HudhudBook.Answer): HudhudBook.Answer {
-            if (!a.reverent || mayPersonal || !HudhudPrefs.faithOfferDue(ctx)) return a
+            // The offer changes one of his settings, so it is not made to a cashier (22 Dec 2026).
+            if (!a.reverent || mayPersonal || !Access.can(Access.Permission.HUDHUD) || !HudhudPrefs.faithOfferDue(ctx)) return a
             if (a.open != null || a.openParty != null || a.doIt != null) return a
             HudhudPrefs.faithOfferTold(ctx)
             offerFor = a.copy(openLabel = R.string.hudhud_faith_offer_yes, doIt = {
@@ -1371,7 +1375,17 @@ object HudhudSheet {
             HudhudLookDoor.apply(host, made, heard, speakAllowed) { if (!closed) chip(heard, Hudhud.Ask.LookDone(made), input) }
         }
 
+        /** A pace asked for by voice is the settings' own slider: a cashier is told whose PIN opens them, and nothing changes. */
+        private fun paceRefused(c: Hudhud.VoiceChange?): Boolean =
+            (c == Hudhud.VoiceChange.SLOWER || c == Hudhud.VoiceChange.FASTER) && !Access.can(Access.Permission.HUDHUD)
+
         private fun show(a: HudhudBook.Answer, speak: Boolean, reply: Reply? = null) {
+            if (paceRefused(a.voice)) {
+                // VOLUME changes nothing here and marks the card as about his voice, so "say it again" keeps the answer before it.
+                show(HudhudBook.Answer(HudhudBook.Mood.CALM, label = ctx.getString(R.string.hudhud_settings),
+                    lines = listOf(ctx.getString(R.string.hudhud_limit_manager)), voice = Hudhud.VoiceChange.VOLUME), speak)
+                return
+            }
             // The guide (BC-1170) is no answer to show again: "phir se" after it is still the guide, never the guide as an answer.
             if (a.voice == null && reply?.frame?.replaces != true) lastReal.keep(a, bookNow(), whoNow())
             shownFrame = reply?.frame ?: HudhudReply.PLAIN
