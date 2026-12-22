@@ -2,7 +2,7 @@
 Branch batch-phone-e-22dec, base 940c590f. Commits: dc3860fb staff, c115531f zakat + report form, 2489a439 calculator, b45ea033 Heir Access/seals/sheets/help/language, ef579812 tests, 50703a2c addendum.
 
 ## MUST be settled at merge
-1. **cd_equals is not in the STRINGS branch** (checked in wt-strings on 22 Dec); activity_calculator.xml uses it and will not build without it. English "Equals", nine locales.
+1. The new string keys (all found in wt-strings on a last look, cd_equals included) must be merged before this branch, or it will not build.
 2. **report_privacy** (STRINGS): the report now also carries book format, free storage, app language, shop type, last backup time and live sync on/off (H5-07). Neither the old sentence nor STRINGS' new one names these. Name them before release, and check the privacy policy (RELEASE-SEC).
 3. MONEY must supply editStaff, deleteStaffPaymentAudited, insertStaffPaymentAudited and an exception class StaffRenameRefused in package ...data. None was in wt-money when checked.
 
@@ -37,7 +37,7 @@ Addendum (all Part B), commit 50703a2c: H4-16, H4-20 DONE (PaneSaveFailsSaidTest
 - "Not refused yet, the request is still open" on removing an heir only when a request is open or allowed; else "Not done".
 - turnOff failing was silent; now said.
 - Zakat boxes: maxLength 200, not 40, because stock is added up in the box as a long sum. A half-typed sum ("5000+") shows a dash with no red line.
-- Off chip uses ink by day too. Existing marks on future days are left alone. waris_heir_copy_banner is no longer used by this screen (WarisActivity uses viewer_shop); other users were not checked.
+- Off chip uses ink by day too. Existing marks on future days are left alone. waris_heir_copy_banner stays in use on Home (MainActivity), where the tap is real.
 - Keys never go under 32 dp: reached only on a phone on its side, still too tight there.
 
 ## NEW_STRINGS_EXTRA
