@@ -44,7 +44,9 @@ object PdfLinks {
             val updated = append(file.readBytes(), links) ?: return false
             val tmp = File(file.parentFile, file.name + ".tmp")
             tmp.writeBytes(updated)
-            if (!tmp.renameTo(file)) {
+            try {
+                replaceFile(tmp, file)
+            } catch (_: java.io.IOException) {
                 tmp.delete()
                 return false
             }

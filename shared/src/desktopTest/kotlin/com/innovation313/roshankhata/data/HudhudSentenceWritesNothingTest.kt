@@ -238,7 +238,10 @@ class HudhudSentenceWritesNothingTest {
             Who.MANAGER -> "counter=true current=${ids.manager} ownerIn=false"
             Who.CASHIER, Who.DESK_CASHIER -> "counter=true current=${ids.cashier} ownerIn=false"
         }
-        return who + " reports=${HudhudRolesTable.may(role, Gate.REPORTS)} staff=${HudhudRolesTable.may(role, Gate.STAFF)}" +
+        // The device's own gate: Access calls a helper's phone the owner of its copy, so STAFF is open there; the table's "no"
+        // for the helper (BC-1610) is kept by the answers asking viewer(), which the leak check below holds him to.
+        val staffGate = HudhudRolesTable.may(role, Gate.STAFF) || HudhudRolesTable.viewer(role)
+        return who + " reports=${HudhudRolesTable.may(role, Gate.REPORTS)} staff=$staffGate" +
             " settings=${HudhudRolesTable.may(role, Gate.SETTINGS)}"
     }
 

@@ -5686,7 +5686,7 @@
     <string name="hudhud_mic_service">Phone ki awaaz pehchanne wali service abhi jawab nahi de rahi. Thori der baad koshish karein, ya sawal likh dein.</string>
     <string name="hudhud_mic_again">Dobara koshish</string>
     <string name="hudhud_mic_box">Phone ka voice search kholein</string>
-    <string name="hudhud_act_on_phone">Yeh main phone par dikhata hoon. Yahan main likh kar jawab deta hoon.</string>
+    <string name="hudhud_act_on_phone">Ye main phone par dikhata hoon. Yahan main likh kar jawab deta hoon.</string>
     <string name="hudhud_log_owner_only">Sawalon ki fehrist sirf malik khol sakte hain.</string>
     <!-- BATCH H: end. -->
 </resources>
