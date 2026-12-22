@@ -35,11 +35,11 @@ class HudhudSoldTwoUnitsTest {
 
     @Test
     fun rowsOfOneProductAreAddedByTheUnitsContract() {
-        val packed = Product(name = "Urea", defaultUnit = "kg", packUnit = "bag", packSize = 50.0)
+        val packed = Product(name = "Urea", nameKey = ProductName.key("Urea"), normalisedName = ProductName.normalised("Urea"), defaultUnit = "kg", packUnit = "bag", packSize = 50.0)
         // Two bags and ten kilos of a product whose bag is 50 kg: 110 kg.
         assertEquals(listOf(110.0 to "kg"), AnswerFacts.soldByUnit(listOf(stat(2.0, "bag"), stat(10.0, "kg")), packed, "kg"))
         // No pack set: the two are told apart, the shelf's unit first, never added.
-        val plain = Product(name = "Urea", defaultUnit = "bag")
+        val plain = Product(name = "Urea", nameKey = ProductName.key("Urea"), normalisedName = ProductName.normalised("Urea"), defaultUnit = "bag")
         assertEquals(listOf(2.0 to "bag", 10.0 to "kg"), AnswerFacts.soldByUnit(listOf(stat(10.0, "kg"), stat(2.0, "bag")), plain, "bag"))
         // A line with no unit written counts in the shelf's own.
         assertEquals(listOf(5.0 to "bag"), AnswerFacts.soldByUnit(listOf(stat(2.0, "bag"), stat(3.0, null)), plain, "bag"))
@@ -53,7 +53,7 @@ class HudhudSoldTwoUnitsTest {
     fun theAnswerCarriesBothUnits() = runBlocking {
         val dao = db.khataDao()
         val now = System.currentTimeMillis()
-        val urea = dao.insertProduct(Product(name = "Urea", defaultUnit = "bag"))
+        val urea = dao.insertProduct(Product(name = "Urea", nameKey = ProductName.key("Urea"), normalisedName = ProductName.normalised("Urea"), defaultUnit = "bag"))
         val kamran = dao.insertParty(Party(name = "Kamran"))
         dao.insertEntryWithItems(
             LedgerEntry(partyId = kamran, amount = 9_000.0, isGiven = true, entryNumber = "", timestamp = now),

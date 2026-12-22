@@ -36,7 +36,7 @@ class HudhudSoldAfterRenameTest {
         val dao = db.khataDao()
         val now = System.currentTimeMillis()
         // Sold as "Urea", then renamed to "Urea Gold", then sold again: 2 + 3 bags of one product.
-        val urea = dao.insertProduct(Product(name = "Urea Gold", defaultUnit = "bag"))
+        val urea = dao.insertProduct(Product(name = "Urea Gold", nameKey = ProductName.key("Urea Gold"), normalisedName = ProductName.normalised("Urea Gold"), defaultUnit = "bag"))
         val hina = dao.insertParty(Party(name = "Hina"))
         for ((name, qty) in listOf("Urea" to 2.0, "Urea Gold" to 3.0)) dao.insertEntryWithItems(
             LedgerEntry(partyId = hina, amount = qty * 4_000.0, isGiven = true, entryNumber = "", timestamp = now),

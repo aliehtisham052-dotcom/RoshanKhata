@@ -33,11 +33,12 @@ class RestoreTellsRelaysTest {
 
     @After fun close() { db.close(); dir.deleteRecursively() }
 
-    /** A book that has said hello to the relay, with its identity as it was before the restore ended live sync. */
+    /** A book that has said hello to the relay, with its identity as it was before the restore paused live sync. */
     private suspend fun left(): LiveSync.Identity {
         val id = LiveSync.enable(db.syncSql(), install = "install-one", name = "Phone")
         db.syncSql().write { exec("INSERT OR REPLACE INTO sync_meta(k, v) VALUES (?, ?)", listOf("cloud_hello:${id.book}", id.device)) }
-        LiveSync.disable(db.syncSql())
+        // As a restore does it: paused, not ended ([LiveSync.disable] forgets which relays were greeted, and comes after).
+        LiveSync.pause(db.syncSql())
         assertNull(LiveSync.identity(db.syncSql()))
         return id
     }
