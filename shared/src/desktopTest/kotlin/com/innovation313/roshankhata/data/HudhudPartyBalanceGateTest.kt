@@ -244,8 +244,8 @@ class HudhudPartyBalanceGateTest {
         val dao = db.khataDao()
         seed(dao)
         val env = HudhudRolesEnv(now, viewer = false)
-        val get = env.getString(W.you_will_get) + ":"
-        val give = env.getString(W.you_will_give) + ":"
+        val get = env.getString(W.hudhud_side_get) + ":"
+        val give = env.getString(W.hudhud_side_give) + ":"
         val summary = Hudhud.Ask.Status(Hudhud.StatusOf.BOOK)
         owner()
         val ownerLines = ask(env, dao, summary).lines

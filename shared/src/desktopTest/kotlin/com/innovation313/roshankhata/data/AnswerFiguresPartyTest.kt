@@ -112,13 +112,13 @@ class AnswerFiguresPartyTest : AnswerFigureBase() {
         val env = env()
         val first = ask(dao, Hudhud.Ask.Parties(listOf(ids.sana1)))
         assertEquals("the first Sana alone", sana1Owes, num(first.figure), 0.0001)
-        assertEquals(env.getString(W.you_will_get), first.lines.first())
+        assertEquals(env.getString(W.hudhud_side_get), first.lines.first())
         val second = ask(dao, Hudhud.Ask.Parties(listOf(ids.sana2)))
         assertEquals("the second Sana alone", sana2Owes, num(second.figure), 0.0001)
 
         val ahead = ask(dao, Hudhud.Ask.Parties(listOf(ids.ahead)))
         assertEquals("a customer paid ahead: the amount without a sign, the side in words", 150.0, num(ahead.figure), 0.0001)
-        assertEquals(env.getString(W.you_will_give), ahead.lines.first())
+        assertEquals(env.getString(W.hudhud_side_give), ahead.lines.first())
 
         val settled = ask(dao, Hudhud.Ask.Parties(listOf(ids.zero)))
         assertEquals(0.0, num(settled.figure), 0.0001)

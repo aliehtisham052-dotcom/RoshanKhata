@@ -41,10 +41,14 @@ object InvoiceFormRules {
     /** Due on an earlier day than the bill's own; the same day is allowed, whatever the hour. */
     fun dueBeforeBill(due: Long?, bill: Long): Boolean = due != null && DayMath.dayNumber(due) < DayMath.dayNumber(bill)
 
-    /** A tap this soon after the step changed was the second half of a double tap, not a tap on the new step. */
+    /**
+     * A tap this soon after the step changed was the second half of a double tap, not a tap on the new step. [tapTooSoon]'s
+     * stepShownAt is 0 while no step has changed yet: then no tap is too soon, however young the clock.
+     */
     const val STEP_TAP_MS = 500L
 
-    fun tapTooSoon(now: Long, stepShownAt: Long): Boolean = now - stepShownAt in 0 until STEP_TAP_MS
+    fun tapTooSoon(now: Long, stepShownAt: Long): Boolean =
+        stepShownAt > 0 && now - stepShownAt in 0 until STEP_TAP_MS
 
     /**
      * The design to draw next: the page showing, then the pages either side of it (kept full-size), then the small

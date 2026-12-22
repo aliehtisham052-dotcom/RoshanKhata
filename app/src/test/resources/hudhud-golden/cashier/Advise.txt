@@ -24,10 +24,10 @@ ask: Advise(of=MORE_CREDIT)
 
 === Advise(of=CONCENTRATION)
 mood: CALM
-label: Share of credit with one party
+label: Share of credit with one customer
 line: I'm sorry, only the owner or a manager can see this figure.
-speech: Share of credit with one party. I'm sorry, only the owner or a manager can see this figure.
-speechHidden: Share of credit with one party. I'm sorry, only the owner or a manager can see this figure.
+speech: Share of credit with one customer. I'm sorry, only the owner or a manager can see this figure.
+speechHidden: Share of credit with one customer. I'm sorry, only the owner or a manager can see this figure.
 ask: Advise(of=CONCENTRATION)
 
 === Advise(of=MAGIC)

@@ -47,12 +47,12 @@ label: Profit: what changed
 line: Now (<date>): Rs 1,030
 line: The same days before (<date>): —
 line: One of the two figures is not known, so I give no difference.
-line: Expenses (cashbook): +Rs 2,550 (now Rs 2,550, before Rs 0)
+line: Expenses (cashbook + staff pay): +Rs 2,550 (now Rs 2,550, before Rs 0)
 line: Customers who bought on khata: 2 now, 0 before
 line: These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
 open: InsightsActivity
 money: true
-speech: Profit: what changed. Now (<date>): Rs 1,030. The same days before (<date>): —. One of the two figures is not known, so I give no difference. Expenses (cashbook): +Rs 2,550 (now Rs 2,550, before Rs 0). Customers who bought on khata: 2 now, 0 before. These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
+speech: Profit: what changed. Now (<date>): Rs 1,030. The same days before (<date>): —. One of the two figures is not known, so I give no difference. Expenses (cashbook + staff pay): +Rs 2,550 (now Rs 2,550, before Rs 0). Customers who bought on khata: 2 now, 0 before. These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
 speechHidden: Profit: what changed. The same days before (<date>): —. One of the two figures is not known, so I give no difference. Customers who bought on khata: 2 now, 0 before. These are the book's own figures. A reason outside the book (the market, the weather) is not in it. [an amount left out]
 ask: Why(of=PROFIT, window=TODAY, down=true)
 
@@ -62,12 +62,12 @@ label: Profit: what changed
 line: Now (<date> – <date>): Rs 1,030
 line: The same days before (<date> – <date>): —
 line: One of the two figures is not known, so I give no difference.
-line: Expenses (cashbook): +Rs 2,550 (now Rs 2,550, before Rs 0)
+line: Expenses (cashbook + staff pay): +Rs 2,550 (now Rs 2,550, before Rs 0)
 line: Customers who bought on khata: 2 now, 0 before
 line: These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
 open: InsightsActivity
 money: true
-speech: Profit: what changed. Now (<date> – <date>): Rs 1,030. The same days before (<date> – <date>): —. One of the two figures is not known, so I give no difference. Expenses (cashbook): +Rs 2,550 (now Rs 2,550, before Rs 0). Customers who bought on khata: 2 now, 0 before. These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
+speech: Profit: what changed. Now (<date> – <date>): Rs 1,030. The same days before (<date> – <date>): —. One of the two figures is not known, so I give no difference. Expenses (cashbook + staff pay): +Rs 2,550 (now Rs 2,550, before Rs 0). Customers who bought on khata: 2 now, 0 before. These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
 speechHidden: Profit: what changed. The same days before (<date> – <date>): —. One of the two figures is not known, so I give no difference. Customers who bought on khata: 2 now, 0 before. These are the book's own figures. A reason outside the book (the market, the weather) is not in it. [an amount left out]
 ask: Why(of=PROFIT, window=THIS_MONTH, down=null)
 
@@ -119,11 +119,11 @@ line: It did not go down: it went up by Rs 5,200.
 line: What moved most:
 line: Bashir Ahmad: +Rs 4,000 (now Rs 4,000, before Rs 0)
 line: Ali Raza: +Rs 1,000 (now Rs 1,000, before Rs 0)
-line: Walk-in customer: +Rs 200 (now Rs 200, before Rs 0)
+line: Customer without a khata: +Rs 200 (now Rs 200, before Rs 0)
 line: These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
 open: InsightsActivity
 money: true
-speech: Money that came in: what changed: +Rs 5,200. Now (<date>): Rs 5,200. The same days before (<date>): Rs 0. Difference: +Rs 5,200. It did not go down: it went up by Rs 5,200. What moved most. Bashir Ahmad: +Rs 4,000 (now Rs 4,000, before Rs 0). Ali Raza: +Rs 1,000 (now Rs 1,000, before Rs 0). Walk-in customer: +Rs 200 (now Rs 200, before Rs 0). These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
+speech: Money that came in: what changed: +Rs 5,200. Now (<date>): Rs 5,200. The same days before (<date>): Rs 0. Difference: +Rs 5,200. It did not go down: it went up by Rs 5,200. What moved most. Bashir Ahmad: +Rs 4,000 (now Rs 4,000, before Rs 0). Ali Raza: +Rs 1,000 (now Rs 1,000, before Rs 0). Customer without a khata: +Rs 200 (now Rs 200, before Rs 0). These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
 speechHidden: Money that came in: what changed. What moved most. These are the book's own figures. A reason outside the book (the market, the weather) is not in it. [an amount left out]
 ask: Why(of=COLLECTED, window=TODAY, down=true)
 
@@ -137,11 +137,11 @@ line: Difference: +Rs 5,200
 line: What moved most:
 line: Bashir Ahmad: +Rs 4,000 (now Rs 4,000, before Rs 0)
 line: Ali Raza: +Rs 1,000 (now Rs 1,000, before Rs 0)
-line: Walk-in customer: +Rs 200 (now Rs 200, before Rs 0)
+line: Customer without a khata: +Rs 200 (now Rs 200, before Rs 0)
 line: These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
 open: InsightsActivity
 money: true
-speech: Money that came in: what changed: +Rs 5,200. Now (<date> – <date>): Rs 5,200. The same days before (<date> – <date>): Rs 0. Difference: +Rs 5,200. What moved most. Bashir Ahmad: +Rs 4,000 (now Rs 4,000, before Rs 0). Ali Raza: +Rs 1,000 (now Rs 1,000, before Rs 0). Walk-in customer: +Rs 200 (now Rs 200, before Rs 0). These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
+speech: Money that came in: what changed: +Rs 5,200. Now (<date> – <date>): Rs 5,200. The same days before (<date> – <date>): Rs 0. Difference: +Rs 5,200. What moved most. Bashir Ahmad: +Rs 4,000 (now Rs 4,000, before Rs 0). Ali Raza: +Rs 1,000 (now Rs 1,000, before Rs 0). Customer without a khata: +Rs 200 (now Rs 200, before Rs 0). These are the book's own figures. A reason outside the book (the market, the weather) is not in it.
 speechHidden: Money that came in: what changed. What moved most. These are the book's own figures. A reason outside the book (the market, the weather) is not in it. [an amount left out]
 ask: Why(of=COLLECTED, window=THIS_MONTH, down=null)
 

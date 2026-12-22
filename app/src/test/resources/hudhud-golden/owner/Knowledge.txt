@@ -25,13 +25,13 @@ ask: Knowledge(kind=GENERAL_GUIDANCE, atom=K102, limit=null, cost=null, sale=nul
 === Knowledge(kind=GENERAL_GUIDANCE, atom=K103, limit=null, cost=null, sale=null, asked=null)
 mood: CALM
 label: Net balance
-line: What you have to get minus what you have to give: where the whole book stands with everyone together. Above nought, more is owed to you than you owe.
+line: What you have to get minus what you have to give: where the whole book stands with everyone together. Above zero, more is owed to you than you owe.
 line: Example: 5,000 to get and 3,000 to give: the net balance is 2,000.
 line: General guidance written from the source below; not yet checked by a person.
 line: Source: Business Development Bank of Canada (BDC), Glossary: Accounts receivable / Business Development Bank of Canada (BDC), Glossary: Accounts payable, read <date> · Formula Book F01
-spoken: What you have to get minus what you have to give: where the whole book stands with everyone together. Above nought, more is owed to you than you owe. Example: 5,000 to get and 3,000 to give: the net balance is 2,000. General guidance written from the source below; not yet checked by a person.
-speech: What you have to get minus what you have to give: where the whole book stands with everyone together. Above nought, more is owed to you than you owe. Example: 5,000 to get and 3,000 to give: the net balance is 2,000. General guidance written from the source below; not yet checked by a person.
-speechHidden: What you have to get minus what you have to give: where the whole book stands with everyone together. Above nought, more is owed to you than you owe. Example: 5,000 to get and 3,000 to give: the net balance is 2,000. General guidance written from the source below; not yet checked by a person.
+spoken: What you have to get minus what you have to give: where the whole book stands with everyone together. Above zero, more is owed to you than you owe. Example: 5,000 to get and 3,000 to give: the net balance is 2,000. General guidance written from the source below; not yet checked by a person.
+speech: What you have to get minus what you have to give: where the whole book stands with everyone together. Above zero, more is owed to you than you owe. Example: 5,000 to get and 3,000 to give: the net balance is 2,000. General guidance written from the source below; not yet checked by a person.
+speechHidden: What you have to get minus what you have to give: where the whole book stands with everyone together. Above zero, more is owed to you than you owe. Example: 5,000 to get and 3,000 to give: the net balance is 2,000. General guidance written from the source below; not yet checked by a person.
 ask: Knowledge(kind=GENERAL_GUIDANCE, atom=K103, limit=null, cost=null, sale=null, asked=null)
 
 === Knowledge(kind=GENERAL_GUIDANCE, atom=K104, limit=null, cost=null, sale=null, asked=null)
@@ -52,12 +52,12 @@ mood: CALM
 label: Margin
 line: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) ÷ sale × 100.
 line: Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent.
-line: There is no margin to work out when the sale price is nought.
+line: There is no margin to work out when the sale price is zero.
 line: General guidance written from the source below; not yet checked by a person.
 line: Source: eCampusOntario, Business and Financial Math, 1.<date>, read <date> · Formula Book F66
-spoken: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) ÷ sale × 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is nought. General guidance written from the source below; not yet checked by a person.
-speech: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) divided by sale times 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is nought. General guidance written from the source below; not yet checked by a person.
-speechHidden: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) divided by sale times 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is nought. General guidance written from the source below; not yet checked by a person.
+spoken: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) ÷ sale × 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is zero. General guidance written from the source below; not yet checked by a person.
+speech: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) divided by sale times 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is zero. General guidance written from the source below; not yet checked by a person.
+speechHidden: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) divided by sale times 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is zero. General guidance written from the source below; not yet checked by a person.
 ask: Knowledge(kind=GENERAL_GUIDANCE, atom=K201, limit=null, cost=null, sale=null, asked=null)
 
 === Knowledge(kind=GENERAL_GUIDANCE, atom=K202, limit=null, cost=null, sale=null, asked=null)
@@ -65,12 +65,12 @@ mood: CALM
 label: Markup
 line: Markup is the profit as a share of the cost: (sale − cost) ÷ cost × 100. It is what is added on top of the cost to set the price.
 line: Example: Bought for 800 and sold for 1,000: profit 200, markup 25 percent.
-line: There is no markup to work out when the cost is nought.
+line: There is no markup to work out when the cost is zero.
 line: General guidance written from the source below; not yet checked by a person.
 line: Source: eCampusOntario, Business and Financial Math, 1.<date>, read <date> · Formula Book F67
-spoken: Markup is the profit as a share of the cost: (sale − cost) ÷ cost × 100. It is what is added on top of the cost to set the price. Example: Bought for 800 and sold for 1,000: profit 200, markup 25 percent. There is no markup to work out when the cost is nought. General guidance written from the source below; not yet checked by a person.
-speech: Markup is the profit as a share of the cost: (sale − cost) divided by cost times 100. It is what is added on top of the cost to set the price. Example: Bought for 800 and sold for 1,000: profit 200, markup 25 percent. There is no markup to work out when the cost is nought. General guidance written from the source below; not yet checked by a person.
-speechHidden: Markup is the profit as a share of the cost: (sale − cost) divided by cost times 100. It is what is added on top of the cost to set the price. Example: Bought for 800 and sold for 1,000: profit 200, markup 25 percent. There is no markup to work out when the cost is nought. General guidance written from the source below; not yet checked by a person.
+spoken: Markup is the profit as a share of the cost: (sale − cost) ÷ cost × 100. It is what is added on top of the cost to set the price. Example: Bought for 800 and sold for 1,000: profit 200, markup 25 percent. There is no markup to work out when the cost is zero. General guidance written from the source below; not yet checked by a person.
+speech: Markup is the profit as a share of the cost: (sale − cost) divided by cost times 100. It is what is added on top of the cost to set the price. Example: Bought for 800 and sold for 1,000: profit 200, markup 25 percent. There is no markup to work out when the cost is zero. General guidance written from the source below; not yet checked by a person.
+speechHidden: Markup is the profit as a share of the cost: (sale − cost) divided by cost times 100. It is what is added on top of the cost to set the price. Example: Bought for 800 and sold for 1,000: profit 200, markup 25 percent. There is no markup to work out when the cost is zero. General guidance written from the source below; not yet checked by a person.
 ask: Knowledge(kind=GENERAL_GUIDANCE, atom=K202, limit=null, cost=null, sale=null, asked=null)
 
 === Knowledge(kind=GENERAL_GUIDANCE, atom=K203, limit=null, cost=null, sale=null, asked=null)
@@ -202,12 +202,12 @@ mood: CALM
 label: Margin
 line: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) ÷ sale × 100.
 line: Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent.
-line: There is no margin to work out when the sale price is nought.
+line: There is no margin to work out when the sale price is zero.
 line: General guidance written from the source below; not yet checked by a person.
 line: Source: eCampusOntario, Business and Financial Math, 1.<date>, read <date> · Formula Book F66
-spoken: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) ÷ sale × 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is nought. General guidance written from the source below; not yet checked by a person.
-speech: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) divided by sale times 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is nought. General guidance written from the source below; not yet checked by a person.
-speechHidden: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) divided by sale times 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is nought. General guidance written from the source below; not yet checked by a person.
+spoken: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) ÷ sale × 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is zero. General guidance written from the source below; not yet checked by a person.
+speech: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) divided by sale times 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is zero. General guidance written from the source below; not yet checked by a person.
+speechHidden: Margin is the part of the sale price left after the cost, as a share of the sale price: (sale − cost) divided by sale times 100. Example: Bought for 800 and sold for 1,000: profit 200, margin 20 percent. There is no margin to work out when the sale price is zero. General guidance written from the source below; not yet checked by a person.
 ask: Knowledge(kind=VERIFIED, atom=K201, limit=null, cost=null, sale=null, asked=null)
 
 === Knowledge(kind=CALCULATED, atom=K201, limit=null, cost=800.0, sale=1000.0, asked=MARGIN)

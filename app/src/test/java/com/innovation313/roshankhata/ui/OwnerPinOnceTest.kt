@@ -7,6 +7,7 @@ import com.innovation313.roshankhata.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -19,6 +20,9 @@ import org.robolectric.shadows.ShadowDialog
  */
 @RunWith(AndroidJUnit4::class)
 class OwnerPinOnceTest {
+
+    /** The question is asked only of a book with no owner's PIN, and an earlier test may have set one. */
+    @Before fun noPin() = PinDesk.forgetPin()
 
     private fun settle(what: () -> Boolean) {
         repeat(500) {

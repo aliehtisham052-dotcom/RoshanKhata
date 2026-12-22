@@ -451,7 +451,7 @@ class HudhudRolesMatrixTest {
                 assertEquals("$role: ${describe(a.ask)}: ${r.name}'s row shows a figure (D46)", "", r.figure)
                 val sub = flat(r.sub.orEmpty())
                 for (f in figures) assertFalse("$role: ${describe(a.ask)}: ${r.name}'s row says $f (D46)", sub.contains(f))
-                val side = listOf(W.you_will_get, W.you_will_give, W.settled).map { env.getString(it) }
+                val side = listOf(W.hudhud_side_get, W.hudhud_side_give, W.settled).map { env.getString(it) }
                 assertFalse("$role: ${describe(a.ask)}: ${r.name}'s row says which way his balance runs", r.sub in side)
             }
             // One customer asked by name is his own balance, for the cashier too (D46: "the asked customer's balance").

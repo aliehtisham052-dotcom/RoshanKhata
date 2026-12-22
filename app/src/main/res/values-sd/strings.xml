@@ -4958,6 +4958,8 @@
 
     <!-- Hudhud Brain v2 (13 Nov 2026): a customer's and an item's facts, the shop, the day, counts, where things stand, what happened. -->
     <string name="hudhud_l_balance">بيلنس</string>
+    <string name="hudhud_side_get">توهان کي ملندو</string>
+    <string name="hudhud_side_give">توهان کي ڏيڻو</string>
     <string name="hudhud_no_phone">%1$s جو ڪو نمبر محفوظ ناهي.</string>
     <string name="hudhud_l_phone">فون نمبر</string>
     <string name="hudhud_on_screen">اسڪرين تي لکيل آهي.</string>
