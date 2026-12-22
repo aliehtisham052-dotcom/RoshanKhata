@@ -1,2 +1,0 @@
-test	line	old	new	why
-shared/src/jvmSharedTest/kotlin/com/innovation313/roshankhata/data/PlanDueRuleTest.kt	67	assertTrue(name, text.contains("p.isDueBefore(System.currentTimeMillis())"))	assertTrue(name, text.contains("p.isDueBefore("))	RK-145: a plan is overdue from the day after its day, so the phone row asks p.isDueBefore(today) with today = DayMath.startOfDay(now); the loose text fits the computer row whichever way WIN-B writes it

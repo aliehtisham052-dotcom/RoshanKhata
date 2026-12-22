@@ -1,3 +1,0 @@
-test	line	old	new	why
-HudhudVoiceSheetSourceTest.kt	-	-	-	no change needed: it reads only hudhud_voice_* colours, which are untouched
-StrictModeWatchTest.kt	-	-	-	no change needed: it does not name Motion.delta, StepDots or ScreenInsets
