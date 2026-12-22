@@ -2,9 +2,12 @@ package com.innovation313.roshankhata.data
 
 import com.innovation313.roshankhata.BackupActivity
 import com.innovation313.roshankhata.CashbookActivity
+import com.innovation313.roshankhata.DayBookActivity
 import com.innovation313.roshankhata.DuplicateCustomersActivity
 import com.innovation313.roshankhata.InsightsActivity
+import com.innovation313.roshankhata.LapsedActivity
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.RegisterReportActivity
 import com.innovation313.roshankhata.StaffActivity
 import com.innovation313.roshankhata.WarisActivity
 import org.junit.Assert.assertEquals
@@ -27,6 +30,10 @@ class HudhudPageLimitTest {
     @Test fun `reports and edits say the owner or a manager`() {
         assertEquals(R.string.hudhud_limit_manager, HudhudGate.pageLimit(InsightsActivity::class.java))
         assertEquals(R.string.hudhud_limit_manager, HudhudGate.pageLimit(DuplicateCustomersActivity::class.java))
+        // Gated since 22 Dec 2026 (RK-033): their help pages said nothing of a limit, because there was none.
+        for (screen in listOf(LapsedActivity::class.java, DayBookActivity::class.java, RegisterReportActivity::class.java)) {
+            assertEquals(screen.simpleName, R.string.hudhud_limit_manager, HudhudGate.pageLimit(screen))
+        }
     }
 
     @Test fun `a screen anyone may open says nothing`() {
