@@ -201,7 +201,7 @@ fun CashbookPane(
                         // Stepped down to fit its column: a figure cut at its end reads as a smaller one (RK-226).
                         MoneyText(
                             (if (e.isIncome) "+ " else "− ") + Format.money(e.amount), if (e.isIncome) Look.accent else c.owedToMe,
-                            Modifier.width(120.dp), sizes = listOf(14, 12, 11, 10), align = androidx.compose.ui.text.style.TextAlign.End
+                            Modifier.width(textWide(120).dp), sizes = listOf(14, 12, 11, 10), align = androidx.compose.ui.text.style.TextAlign.End
                         )
                         // Edit (17 Nov 2026, L023 — the phone has had it since): EDIT_BOOK, asked of a manager for a cashier, and
                         // a line a counter ticket or a return wrote says where to change it, before any PIN is typed for nothing.

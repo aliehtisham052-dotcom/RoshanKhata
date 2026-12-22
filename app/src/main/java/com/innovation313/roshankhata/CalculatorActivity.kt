@@ -3,6 +3,7 @@ package com.innovation313.roshankhata
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.innovation313.roshankhata.ui.Calc
 import com.innovation313.roshankhata.ui.CalcKeys
@@ -42,6 +43,7 @@ class CalculatorActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.ScreenInsets.on(this)
 
         findViewById<MaterialToolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
+        if (beside) keysBeside()
         roundKeys()
 
         tvExpression = findViewById(R.id.tvExpression)
@@ -222,6 +224,40 @@ class CalculatorActivity : BaseActivity() {
         tvHistory.visibility = if (history.isEmpty() || historyRoom == 0) android.view.View.GONE else android.view.View.VISIBLE
     }
 
+    /** On its side the phone has no height for the display over the keys: they stand side by side ([CalcRoom.beside]). */
+    private val beside: Boolean
+        get() = resources.configuration.let { CalcRoom.beside(it.screenWidthDp, it.screenHeightDp) }
+
+    /**
+     * The pad takes the right half under the toolbar; the display and its buttons the left half. Left and right by name:
+     * the display and the pad are left to right in every language, so "start" would part them from the buttons in Urdu.
+     */
+    private fun keysBeside() {
+        val none = ConstraintLayout.LayoutParams.UNSET
+        val parent = ConstraintLayout.LayoutParams.PARENT_ID
+        fun move(id: Int, change: ConstraintLayout.LayoutParams.() -> Unit) {
+            val v = findViewById<android.view.View>(id)
+            v.layoutParams = (v.layoutParams as ConstraintLayout.LayoutParams).apply {
+                startToStart = none; endToEnd = none
+                leftToLeft = parent
+                change()
+            }
+        }
+        move(R.id.keypad) {
+            rightToRight = parent
+            topToBottom = R.id.toolbar
+            matchConstraintDefaultWidth = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT_PERCENT
+            matchConstraintPercentWidth = 0.5f
+            horizontalBias = 1f
+        }
+        move(R.id.display) { rightToLeft = R.id.keypad }
+        move(R.id.calcActions) {
+            rightToLeft = R.id.keypad
+            bottomToTop = none; bottomToBottom = parent
+            bottomMargin = (10 * resources.displayMetrics.density).toInt()
+        }
+    }
+
     /**
      * Each key as tall as it is wide, so its full radius draws a circle (11 Nov 2026, the owner: round keys as on his
      * phone's own calculator). Its side is its share of the row, never more than a tenth of the screen's height, and
@@ -254,7 +290,9 @@ class CalculatorActivity : BaseActivity() {
             v.height + (v.layoutParams as android.view.ViewGroup.MarginLayoutParams).let { it.topMargin + it.bottomMargin }
         val margins = (display.layoutParams as android.view.ViewGroup.MarginLayoutParams).topMargin + pad.paddingTop + pad.paddingBottom
         val room = (inner - outside(findViewById(R.id.toolbar)) - outside(findViewById(R.id.calcActions)) - margins) / d
-        val sideDp = CalcRoom.keySide(cell / d, resources.displayMetrics.heightPixels / d, room)
+        val padRoom = (inner - outside(findViewById(R.id.toolbar)) - pad.paddingTop - pad.paddingBottom) / d
+        val sideDp = if (beside) CalcRoom.keySideBeside(cell / d, padRoom)
+            else CalcRoom.keySide(cell / d, resources.displayMetrics.heightPixels / d, room)
         val side = (sideDp * d).toInt()
         val sideGap = ((cell - side) / 2f).toInt().coerceAtLeast(0)
         rows.forEach { row ->
@@ -268,7 +306,9 @@ class CalculatorActivity : BaseActivity() {
             row.requestLayout()
         }
 
-        val text = room - CalcRoom.padHeight(sideDp) - (display.paddingTop + display.paddingBottom) / d
+        // Beside the keys the display has the whole height under the toolbar, less its own margin and buttons.
+        val over = if (beside) room + (pad.paddingTop + pad.paddingBottom) / d else room - CalcRoom.padHeight(sideDp)
+        val text = over - (display.paddingTop + display.paddingBottom) / d
         val scale = resources.configuration.fontScale
         val answer = CalcRoom.answerHeight(text, ANSWER_LINE * scale)
         tvResult.layoutParams = tvResult.layoutParams.apply { height = (answer * d).toInt() }
