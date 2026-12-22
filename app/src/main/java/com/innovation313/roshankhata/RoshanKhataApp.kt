@@ -67,6 +67,10 @@ class RoshanKhataApp : Application() {
             }
         )
         CrashLog.install(this)
+        // Freezes and system kills leave no Java exception, so the crash file above never hears of them: what Android itself
+        // noted about the last closes is written beside it (22 Dec 2026, H5-07). Off the main thread, and never in the way.
+        val noting = this
+        Thread { runCatching { CrashLog.noteExits(noting) } }.start()
         // Live sync's passed-over failures go to their own small file, never shown as a crash (23 Oct 2026).
         com.innovation313.roshankhata.data.SyncLog.install(this)
         // Pictures a restore was renaming when the app was killed get their names back (23 Oct 2026, R39). Off the main thread.
@@ -76,6 +80,9 @@ class RoshanKhataApp : Application() {
         // screen asks for it (2 Dec 2026, the C2 follow-up: the rebuild ran inside the first get(), Home's on the main
         // thread). Nothing is read or opened here; a book already on the disk is left alone.
         com.innovation313.roshankhata.data.KhataDatabase.prepareInBackground(app)
+        // Statements, invoices, receipts and cards shared more than a day ago leave the app's cache (22 Dec 2026, RK-039).
+        // On a thread of its own (CacheSweep.atStart); a sweep that fails never stops the start.
+        runCatching { com.innovation313.roshankhata.data.CacheSweep.atStart(this) }
         // A background save that fails (23 Oct 2026, the review): written down and said — "not saved" —
         // instead of the whole app closing with the entry's dialog already gone as if it were saved.
         com.innovation313.roshankhata.data.AppFailures.report = { e -> saveFailed(e) }
@@ -145,7 +152,9 @@ class RoshanKhataApp : Application() {
     /** What [com.innovation313.roshankhata.data.AppFailures] does on the phone: the record, the log line, the toast. */
     private fun saveFailed(e: Throwable) {
         CrashLog.record(this, e)
-        android.util.Log.e("RoshanKhata", "A background write failed", e)
+        // The cleaned trace, never the exception itself: its message can carry what was typed, and a bug report file
+        // keeps logcat (22 Dec 2026, RK-043).
+        android.util.Log.e("RoshanKhata", "A background write failed\n" + com.innovation313.roshankhata.data.LogText.trace(e))
         // The commonest real cause on a small phone: no room left for SQLite to grow its file.
         val full = generateSequence(e) { it.cause }.any {
             it is android.database.sqlite.SQLiteFullException || it.message?.contains("SQLITE_FULL") == true

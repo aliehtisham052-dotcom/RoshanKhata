@@ -107,8 +107,30 @@ object Access {
     /** The name written on what is done now: the staff member's, or null for the owner (as every entry before). */
     val userName: String? get() = current?.name
 
-    fun signIn(staff: Staff) { current = staff; ownerIn = false; lastTouch = System.currentTimeMillis() }
-    fun signInOwner() { current = null; ownerIn = true; lastTouch = System.currentTimeMillis() }
+    /**
+     * Told after every sign-in, sign-out and change of counter mode, on the thread that made it (22 Dec 2026, RK-084,
+     * contract C9): the phone's AccessUi drops a PIN's allowance not used yet and closes what the last person had open.
+     * One listener, set once at the start; null on the computer and in tests that do not need it.
+     */
+    @Volatile var onSession: (() -> Unit)? = null
+
+    private fun sessionMoved() { runCatching { onSession?.invoke() } }
+
+    fun signIn(staff: Staff) { current = staff; ownerIn = false; lastTouch = monotonicNow(); sessionMoved() }
+    fun signInOwner() { current = null; ownerIn = true; lastTouch = monotonicNow(); sessionMoved() }
+
+    /**
+     * The staff row [id] was written, or is gone ([row] null): by a screen here or by live sync (22 Dec 2026, H4-19,
+     * contract C16). [current] is a copy taken at sign-in, so a cashier removed or a manager made a cashier kept the old
+     * rights until the app closed. When it is the person signed in: gone, taken off the list, or given another role or
+     * PIN = signed out; anything else (a phone number, the pay) = the copy is refreshed.
+     */
+    fun staffChanged(id: Long, row: Staff?) {
+        val now = current ?: return
+        if (now.id != id) return
+        if (row == null || !row.isActive || row.role != now.role || row.pinHash != now.pinHash || row.pinSalt != now.pinSalt) signOut()
+        else current = row
+    }
 
     /**
      * How long an owner's or a manager's session on a counter lasts with
@@ -117,16 +139,29 @@ object Access {
      */
     const val ELEVATED_IDLE_MS = 5 * 60_000L
 
-    @Volatile private var lastTouch: Long = System.currentTimeMillis()
+    /**
+     * The platform's own clock for [monotonicNow], when Java's is not good enough: the phone's elapsedRealtime, set by
+     * AccessUi.install. Null = Java's. The idle count starts again from it.
+     */
+    @Volatile var clock: (() -> Long)? = null
+        set(value) { field = value; lastTouch = monotonicNow() }
 
-    /** Something was done at the device (a key, a click, a tap). A session idle too long ends first. */
-    fun touch(now: Long = System.currentTimeMillis()) {
+    /**
+     * Milliseconds that only go forward, whatever the wall clock is set to (22 Dec 2026, H3-16, contract C16): for how long
+     * a session was idle, never for a date. A clock put back two hours kept the owner's session open for two hours more.
+     */
+    fun monotonicNow(): Long = clock?.invoke() ?: (System.nanoTime() / 1_000_000)
+
+    @Volatile private var lastTouch: Long = monotonicNow()
+
+    /** Something was done at the device (a key, a click, a tap). A session idle too long ends first. [now] is [monotonicNow]'s. */
+    fun touch(now: Long = monotonicNow()) {
         expireIfIdle(now)
         lastTouch = now
     }
 
-    /** Ends an owner's or a manager's session on a counter idle for [ELEVATED_IDLE_MS]; true when it did. */
-    fun expireIfIdle(now: Long = System.currentTimeMillis()): Boolean {
+    /** Ends an owner's or a manager's session on a counter idle for [ELEVATED_IDLE_MS]; true when it did. [now] is [monotonicNow]'s. */
+    fun expireIfIdle(now: Long = monotonicNow()): Boolean {
         if (!counterMode) return false
         val elevated = ownerIn || current?.role == Role.MANAGER
         if (!elevated || now - lastTouch < ELEVATED_IDLE_MS) return false
@@ -135,7 +170,7 @@ object Access {
     }
 
     /** Back to the start: on the owner's device that is the owner; on a counter, locked. */
-    fun signOut() { current = null; ownerIn = false }
+    fun signOut() { current = null; ownerIn = false; sessionMoved() }
 
     /** True for what only the owner may allow: a manager's PIN does not open it. */
     fun ownerOnly(p: Permission): Boolean = p in OWNER_ONLY
@@ -173,6 +208,7 @@ object Access {
         counterMode = on
         current = null
         ownerIn = false
+        sessionMoved()
     }
 
     /**
@@ -244,6 +280,7 @@ object Access {
         counterMode = true
         current = null
         ownerIn = false
+        sessionMoved()
         return true
     }
 

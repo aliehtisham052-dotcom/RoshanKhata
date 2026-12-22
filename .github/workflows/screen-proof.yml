@@ -15,8 +15,10 @@ on:
       - 'scripts/screen-proof.sh'
       - '.github/workflows/screen-proof.yml'
 
+# Read only (22 Dec 2026, RK-037): the job that runs Gradle and every library it downloads cannot touch a release. Only the
+# publish job below may, and it runs no code from the repository: it takes the pictures and puts them up.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: screen-proof-${{ github.ref }}
@@ -61,8 +63,42 @@ jobs:
         run: |
           mkdir -p /tmp/screen-proof
           cd /tmp && zip -qr screen-proof.zip screen-proof && ls -lh screen-proof.zip
-      - name: Publish to Releases
+      - name: Hand the pictures to the publish job
         if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: screen-proof
+          path: /tmp/screen-proof.zip
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Publish the failure
+        if: failure()
+        run: |
+          [ -f /tmp/screen_proof_output.txt ] || { echo "::error::The emulator did not start."; exit 0; }
+          grep -iE "AssertionError|FAILED|Exception|error:" /tmp/screen_proof_output.txt | head -20 \
+            | while IFS= read -r line; do echo "::error::$(echo "$line" | tr -d '\r' | sed 's/%/%%/g')"; done
+
+  publish:
+    needs: proof
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Take the pictures
+        # None were made when the emulator did not start: nothing is published, and the job above says why.
+        id: take
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: screen-proof
+          path: proof
+
+      - name: Publish to Releases
+        if: steps.take.outcome == 'success'
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
           tag_name: screen-proof
@@ -71,11 +107,5 @@ jobs:
           body: |
             Pictures of the phone's screens at 360 dp in four looks, made by the Screen proof workflow from
             ${{ github.sha }} on a made-up shop. Not an app build.
-          files: /tmp/screen-proof.zip
+          files: proof/screen-proof.zip
           make_latest: false
-      - name: Publish the failure
-        if: failure()
-        run: |
-          [ -f /tmp/screen_proof_output.txt ] || { echo "::error::The emulator did not start."; exit 0; }
-          grep -iE "AssertionError|FAILED|Exception|error:" /tmp/screen_proof_output.txt | head -20 \
-            | while IFS= read -r line; do echo "::error::$(echo "$line" | tr -d '\r' | sed 's/%/%%/g')"; done

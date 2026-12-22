@@ -210,6 +210,8 @@ jobs:
           # A build of an older commit never replaces a newer one (8 Nov 2026 review, L134): the release is shared by
           # every branch, so a slow run of an old push could finish last and make the old MSI the "new" one. The
           # release's version.json names the commit on it; when that commit is AHEAD of this one, this run stops here.
+          # "diverged" stops it too (22 Dec 2026, RK-073): a push to another line of work, main's older app above all, is not
+          # newer, only different. To move the link to such a branch on purpose, run this workflow by hand on it.
           cur=$(gh release download desktop-test -p version.json -O - 2>/dev/null | grep -oE '"commit": *"[0-9a-f]{40}"' | grep -oE '[0-9a-f]{40}' || true)
           if [ -n "$cur" ] && [ "$cur" != "${GITHUB_SHA}" ]; then
             rel=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${GITHUB_SHA}...${cur}" --jq .status 2>/dev/null || true)
@@ -217,13 +219,46 @@ jobs:
               echo "::notice::desktop-test already holds a newer commit ($cur); this older build is not uploaded."
               exit 0
             fi
+            if [ "$rel" = "diverged" ] && [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then
+              echo "::warning::desktop-test holds $cur, from another line of work; this build is not uploaded. Run the workflow by hand on this branch to put it there."
+              exit 0
+            fi
           fi
-          gh release upload desktop-test RoshanKhata-Windows-test.msi --clobber
+          # One file on the release, and proof that it arrived whole (22 Dec 2026, RK-072): --clobber takes the old file away
+          # first, so an upload that dies (GitHub's HTTP 500 of 21 Dec) left no MSI behind the link. Tried again until the
+          # release shows this file's own size and, where GitHub gives one, its SHA-256.
+          put() {
+            local file=$1 name size sum there try
+            name=$(basename "$file"); size=$(stat -c %s "$file"); sum=$(sha256sum "$file" | cut -d' ' -f1)
+            for try in 1 2 3 4 5; do
+              if gh release upload desktop-test "$file" --clobber; then
+                there=$(gh release view desktop-test --json assets \
+                  --jq ".assets[] | select(.name == \"$name\") | \"\(.state) \(.size) \(.digest // \"\")\"" || true)
+                case "$there" in "uploaded $size "|"uploaded $size sha256:$sum") return 0 ;; esac
+                echo "$name: the release shows '$there', expected $size bytes sha256:$sum"
+              fi
+              sleep $((try * ${PUT_WAIT:-10}))
+            done
+            return 1
+          }
+          msi_sum=$(sha256sum RoshanKhata-Windows-test.msi | cut -d' ' -f1)
+          put RoshanKhata-Windows-test.msi || { echo "::error::The MSI did not reach desktop-test whole after five tries; version.json still names the build before."; exit 1; }
+          if [ -f RoshanKhata-Windows-store.msix ]; then put RoshanKhata-Windows-store.msix || { echo "::error::The MSIX did not reach desktop-test whole after five tries."; exit 1; }; fi
+          # The proof pictures and PDFs, to look at (lesson 16): in one command, because some 370 files one by one come near
+          # GitHub's hourly limit of requests. One that fails is said and does not hold the version back.
+          if ls proof/* >/dev/null 2>&1; then
+            gh release upload desktop-test proof/* --clobber || { sleep "${PUT_WAIT:-10}"; gh release upload desktop-test proof/* --clobber; } \
+              || echo "::warning::Not every proof picture reached desktop-test."
+          fi
+          # The hash beside the download (RK-037): the MSI is not signed, so this is how a file can be told from a false one.
+          gh release edit desktop-test --notes "Windows test build from ${GITHUB_REF_NAME}, commit ${GITHUB_SHA}. Not signed yet: Windows will warn before installing.
+
+          SHA-256 of RoshanKhata-Windows-test.msi:
+          ${msi_sum}
+
+          To check the file you downloaded, in PowerShell: Get-FileHash .\\RoshanKhata-Windows-test.msi" || echo "::warning::The notes of desktop-test still show the build before."
+          # Last, once everything it speaks for is there: this is the file that tells every installed app of a new version.
           # What version this is, for the app's own update check (UpdateCheck reads it once a day).
           ver=$(cat version.txt)
-          printf '{"version": "%s", "commit": "%s"}\n' "$ver" "${GITHUB_SHA}" > version.json
-          gh release upload desktop-test version.json --clobber
-          [ -f RoshanKhata-Windows-store.msix ] && gh release upload desktop-test RoshanKhata-Windows-store.msix --clobber
-          # The proof pictures and PDFs, to look at (lesson 16).
-          for f in proof/*; do [ -f "$f" ] && gh release upload desktop-test "$f" --clobber; done
-          gh release edit desktop-test --notes "Windows test build from ${GITHUB_REF_NAME}, commit ${GITHUB_SHA}. Not signed yet: Windows will warn before installing."
+          printf '{"version": "%s", "commit": "%s", "sha256": "%s"}\n' "$ver" "${GITHUB_SHA}" "$msi_sum" > version.json
+          put version.json || { echo "::error::version.json did not reach desktop-test; installed apps are not told of this build."; exit 1; }

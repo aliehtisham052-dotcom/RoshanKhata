@@ -1,0 +1,6 @@
+# What CI installs with pip, by hash (RK-042, 22 Dec 2026): the Play bundle's job installs it before the signing key is
+# decoded, so a changed or poisoned package must stop the run. Python 3.12 on ubuntu-24.04, x86_64.
+#   pip install --quiet --only-binary :all: --require-hashes -r scripts/requirements-ci.txt
+# To raise it: take the version's cp312 manylinux x86_64 hash from https://pypi.org/project/pillow/#files.
+pillow==13.0.0 \
+    --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca

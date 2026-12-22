@@ -7,8 +7,10 @@ name: Store screenshots
 on:
   workflow_dispatch:
 
+# Read only (22 Dec 2026, RK-037): the job that runs Gradle and every library it downloads cannot touch a release. Only the
+# publish job below may, and it runs no code from the repository: it takes the pictures and puts them up.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   shots:
@@ -49,16 +51,43 @@ jobs:
           # Captions in nine scripts (21 Oct 2026): Noto's Devanagari and Bengali faces for
           # the Hindi and Bengali listings, and Raqm so Pillow joins Arabic letters.
           sudo apt-get install -y --no-install-recommends fonts-noto-core libraqm0 > /dev/null
-          pip install --quiet pillow
+          pip install --quiet --only-binary :all: --require-hashes -r scripts/requirements-ci.txt
           python3 scripts/frame_screenshots.py /tmp/store-shots /tmp/store-framed
           ls -R /tmp/store-framed
+      - name: Zip
+        run: |
+          cd /tmp && zip -qr store-screenshots.zip store-shots store-framed && ls -lh store-screenshots.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: store-screenshots
+          path: /tmp/store-screenshots.zip
+          retention-days: 30
+      - name: Publish the failure
+        if: failure()
+        run: |
+          [ -f /tmp/store_shots_output.txt ] || { echo "::error::The emulator did not start."; exit 0; }
+          grep -iE "AssertionError|FAILED|Exception|error:" /tmp/store_shots_output.txt | head -20 \
+            | while IFS= read -r line; do echo "::error::$(echo "$line" | tr -d '\r' | sed 's/%/%%/g')"; done
+
+  publish:
+    needs: shots
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Take the pictures
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: store-screenshots
+          path: proof
+
       # A release asset, not only an Actions artifact: artifacts serve from
       # Azure blob storage, which a locked-down network cannot reach (the
       # same reason build.yml publishes the APK as a release). The rolling
       # "store-screenshots" release always holds the newest set.
-      - name: Zip
-        run: |
-          cd /tmp && zip -qr store-screenshots.zip store-shots store-framed && ls -lh store-screenshots.zip
       - name: Publish to Releases
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
         with:
@@ -68,18 +97,5 @@ jobs:
             Play Store screenshots on a demo book in the seven listing languages, raw and
             framed with captions. Built by the Store screenshots workflow from
             ${{ github.sha }}. Not an app build.
-          files: /tmp/store-screenshots.zip
+          files: proof/store-screenshots.zip
           make_latest: false
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: store-screenshots
-          path: |
-            /tmp/store-shots
-            /tmp/store-framed
-          retention-days: 30
-      - name: Publish the failure
-        if: failure()
-        run: |
-          [ -f /tmp/store_shots_output.txt ] || { echo "::error::The emulator did not start."; exit 0; }
-          grep -iE "AssertionError|FAILED|Exception|error:" /tmp/store_shots_output.txt | head -20 \
-            | while IFS= read -r line; do echo "::error::$(echo "$line" | tr -d '\r' | sed 's/%/%%/g')"; done

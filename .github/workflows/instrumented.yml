@@ -1,4 +1,6 @@
 name: On-device tests
+# The API is in the run's name: aab.yml takes only a green run of the whole suite on API 30 as proof (RK-064).
+run-name: On-device tests (API ${{ inputs.api_level || '30' }})
 
 # The tests in app/src/androidTest, run on a real Android emulator, then the
 # monkey: thousands of random taps across the whole app, failing on any crash.
@@ -33,10 +35,23 @@ on:
   push:
     branches: [main, 'kmp-*']
   workflow_dispatch:
+    inputs:
+      # The lowest Android the app installs on and the one it targets had never been run (RK-065): by hand before a
+      # release, 24 and 36. No weekly run: a schedule works only from the default branch.
+      api_level:
+        description: "Android version to run on: 30 is what every push uses, 24 the lowest supported, 36 the target"
+        type: choice
+        options: ['30', '24', '36']
+        default: '30'
 
+permissions:
+  contents: read
+
+# Never cancelled half way (22 Dec 2026, RK-064): in one month 119 of 200 runs were cancelled by the next push, and once
+# four days passed without one finished. The running one ends; GitHub keeps only the newest of those that wait.
 concurrency:
-  group: instrumented-${{ github.ref }}
-  cancel-in-progress: true
+  group: instrumented-${{ github.ref }}-${{ inputs.api_level || '30' }}
+  cancel-in-progress: false
 
 jobs:
   instrumented:
@@ -131,7 +146,7 @@ jobs:
       - name: Run the on-device tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          api-level: 30
+          api-level: ${{ inputs.api_level || '30' }}
           target: google_apis
           arch: x86_64
           profile: pixel_2

@@ -208,6 +208,16 @@ android {
         }
     }
 
+    // Every language in every install from Play (22 Dec 2026, RK-061). By default the bundle is split by language and Play
+    // sends only the phone's own languages: a shopkeeper with an English phone who picks Urdu in the app would have kept
+    // reading English, and an Urdu card would print English lines. The test APK is whole, so no test of it can show this;
+    // aab.yml reads the setting back from the built bundle (scripts/check_bundle_languages.py).
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     buildFeatures {
         buildConfig = true
         viewBinding = true
@@ -225,10 +235,11 @@ android {
     //    (Android 7.0) without a version check;
     //  - what the 10 Oct review asked for, from Android's own checker rather
     //    than a third-party skill: accessibility (images without a
-    //    description, touch targets under 48dp, text under 12sp, fields
-    //    without a label), right-to-left mistakes (left/right instead of
-    //    start/end, in five of the app's nine languages), and text written
-    //    into a layout instead of strings.xml.
+    //    description, text under 12sp, fields without a label),
+    //    right-to-left mistakes (left/right instead of start/end, in five of
+    //    the app's nine languages), and text written into a layout instead of
+    //    strings.xml. Touch targets under 48dp are NOT among these checks:
+    //    TouchTargetFloorTest is what holds them.
     lint {
         checkOnly += setOf(
             "NewApi", "InlinedApi",

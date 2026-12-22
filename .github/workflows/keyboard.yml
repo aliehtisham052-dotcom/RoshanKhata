@@ -15,8 +15,10 @@ on:
     branches: [main, 'kmp-*', 'keyboard-*']
   workflow_dispatch:
 
+# Read only (22 Dec 2026, RK-037): the job that runs Gradle and every library it downloads cannot touch a release. Only the
+# publish job below may, and it runs no code from the repository: it takes the pictures and puts them up.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: keyboard-${{ github.ref }}
@@ -81,17 +83,14 @@ jobs:
             echo "::notice title=Keyboard API ${{ matrix.api }}::$body"
           done
 
-      # The pictures on the "keyboard-proof" pre-release (dummy data only), to
-      # be looked at, not only measured.
-      - name: Put the pictures on the keyboard-proof pre-release
+      - name: Hand the pictures to the publish job
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          ls /tmp/keyboard-proof/*.png >/dev/null 2>&1 || { echo "no pictures"; exit 0; }
-          gh release view keyboard-proof >/dev/null 2>&1 || gh release create keyboard-proof --prerelease \
-            --title "Keyboard proof (CI pictures)" --notes "Screens with the on-screen keyboard up, from the Keyboard check workflow on an emulator. Dummy data only." || true
-          gh release upload keyboard-proof /tmp/keyboard-proof/*.png --clobber
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: keyboard-proof-api${{ matrix.api }}
+          path: /tmp/keyboard-proof/*.png
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Publish the failure
         if: failure()
@@ -106,3 +105,32 @@ jobs:
                 clean=$(echo "$line" | tr -d '\r' | sed 's/%/%%/g')
                 echo "::error::API ${{ matrix.api }}: $clean"
               done
+
+  publish:
+    needs: keyboard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Take the pictures
+        # None were made when the emulator did not start: nothing is published, and the job above says why.
+        id: take
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: keyboard-proof-api*
+          merge-multiple: true
+          path: proof
+
+      # The pictures on the "keyboard-proof" pre-release (dummy data only), to
+      # be looked at, not only measured.
+      - name: Put the pictures on the keyboard-proof pre-release
+        run: |
+          ls proof/*.png >/dev/null 2>&1 || { echo "no pictures"; exit 0; }
+          gh release view keyboard-proof >/dev/null 2>&1 || gh release create keyboard-proof --prerelease \
+            --title "Keyboard proof (CI pictures)" --notes "Screens with the on-screen keyboard up, from the Keyboard check workflow on an emulator. Dummy data only." || true
+          gh release upload keyboard-proof proof/*.png --clobber

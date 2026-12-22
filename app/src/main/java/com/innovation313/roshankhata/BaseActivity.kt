@@ -33,7 +33,7 @@ abstract class BaseActivity : AppCompatActivity() {
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
             // A tap that finds a counter session ended goes no further: the sign-in sheet comes instead.
-            if (sessionEnded()) return true
+            if (idleNow()) return true
             com.innovation313.roshankhata.ui.Motion.lastTap = ev.rawX to ev.rawY
             com.innovation313.roshankhata.ui.Motion.lastTapAt = System.currentTimeMillis()
         }
@@ -41,7 +41,7 @@ abstract class BaseActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        if (event.action == android.view.KeyEvent.ACTION_DOWN && sessionEnded()) return true
+        if (event.action == android.view.KeyEvent.ACTION_DOWN && idleNow()) return true
         return super.dispatchKeyEvent(event)
     }
 
@@ -51,8 +51,11 @@ abstract class BaseActivity : AppCompatActivity() {
      * the sign-in sheet comes back; true when it did, so the tap that found it
      * ended does nothing else (22 Oct 2026, the review: one sign-in to change
      * a price left the cashier with the owner's rights all day).
+     *
+     * Every touch and key of the screen asks it. A window of its own over the screen (a bottom sheet) does not send
+     * its touches through here, so it asks for itself before it answers (22 Dec 2026, contract C9).
      */
-    private fun sessionEnded(): Boolean {
+    fun idleNow(): Boolean {
         val access = com.innovation313.roshankhata.data.Access
         val wasIn = access.ownerIn || access.current != null
         access.touch()

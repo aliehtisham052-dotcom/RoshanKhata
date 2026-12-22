@@ -32,7 +32,7 @@ import kotlinx.coroutines.withContext
  *  - [signIn]: the sheet of who may sign in. The owner's row takes the
  *    owner's PIN once the book has one.
  *  - [allowed]: a manager's or the owner's PIN over a cashier's shoulder.
- *  - [gateScreen]: a screen a cashier may not open alone asks first.
+ *  - [gateScreen]: a screen a cashier may not open alone asks first; [whenAllowed] is for what it starts by itself.
  *  - [lockGate]: a counter phone with nobody signed in shows nothing else.
  *  - [ownerPin] / [counterMode]: the owner's own controls (Staff screen).
  *
@@ -52,6 +52,36 @@ object AccessUi {
                 prefs.edit().apply { if (value == null) remove(key) else putString(key, value) }.apply()
             }
         }
+        Access.onSession = { tellLock() }
+        // Android's nanoTime stands still while the phone sleeps; this one does not, so a till left asleep still times out.
+        Access.clock = { android.os.SystemClock.elapsedRealtime() }
+    }
+
+    private val lockListeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
+
+    /**
+     * [listener] is called, on the main thread, when the counter locks (the start of [lockGate]) and on every sign-in or
+     * sign-out: whatever one person had open (a sheet with the shop's figures) is closed before the next one sees it.
+     * It may be called more than once for one lock. Returns the remover: call it when the listener's own window goes.
+     */
+    fun onLock(listener: () -> Unit): () -> Unit {
+        lockListeners.add(listener)
+        return { lockListeners.remove(listener) }
+    }
+
+    /**
+     * The session moved: an allowance given for one action ends here, a screen's passed gate and what waited behind it
+     * ([whenAllowed]) are forgotten, and every [onLock] listener is told.
+     */
+    private fun tellLock() {
+        granted = null
+        val tell = {
+            gates.clear()
+            lockListeners.forEach { runCatching { it() } }
+        }
+        // A restore or a shop switch signs out on a worker thread; a listener closes windows, so it hears it on the main one.
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) tell()
+        else android.os.Handler(android.os.Looper.getMainLooper()).post { tell() }
     }
 
     private fun dao(activity: Activity): KhataDao = KhataDatabase.get(activity).khataDao()
@@ -214,21 +244,29 @@ object AccessUi {
         }
     }
 
-    /** One allowance a manager or the owner just gave, taken by the call it was given for. */
+    /**
+     * One allowance a manager or the owner just gave, taken by the call it was given for. It lives only while [may]'s
+     * retry runs (22 Dec 2026, RK-084): a retry that did not ask again left it standing for the cashier's next edit,
+     * whichever screen that was. Ended by a sign-in or sign-out too ([tellLock]).
+     */
     @Volatile private var granted: Access.Permission? = null
 
     /**
      * For the first line of a function that changes the book: true when the
      * signed-in user may go on now. Otherwise false — the function returns —
      * and a manager's or the owner's PIN is asked for; once given, [retry]
-     * calls the function again and this time it goes through.
+     * calls the function again and this time it goes through. [retry] must ask again before it returns: an action
+     * done later (a card's own button) takes [allowed] instead.
      *
      *     if (!AccessUi.may(this, dao) { confirmDelete(entry) }) return
      */
     fun may(activity: Activity, dao: KhataDao, p: Access.Permission = Access.Permission.EDIT_BOOK, retry: () -> Unit): Boolean {
         if (Access.can(p)) return true
         if (granted == p) { granted = null; return true }
-        allowed(activity, dao, p, what(activity, p)) { granted = p; retry() }
+        allowed(activity, dao, p, what(activity, p)) {
+            granted = p
+            try { retry() } finally { granted = null }
+        }
         return false
     }
 
@@ -260,6 +298,12 @@ object AccessUi {
         "SupplierRatesActivity" to Access.Permission.REPORTS,
         "AuditActivity" to Access.Permission.REPORTS,
         "AgingActivity" to Access.Permission.REPORTS,
+        // Every sale and purchase with its money, the customers' lifetime totals and the day's profit (22 Dec 2026,
+        // RK-033): the computer locked the register on 25 Oct 2026 and the phone did not follow. A new screen is held to
+        // this list by EveryScreenHasAGateDecisionTest.
+        "RegisterReportActivity" to Access.Permission.REPORTS,
+        "LapsedActivity" to Access.Permission.REPORTS,
+        "DayBookActivity" to Access.Permission.REPORTS,
         // The helper's-phone screen loads another book and sends this one away whole (21 Oct 2026).
         "ViewerActivity" to Access.Permission.BACKUP,
         // Waris ki Chaabi refuses, allows and sends the whole book (4 Nov 2026): the owner's alone.
@@ -279,12 +323,46 @@ object AccessUi {
      */
     fun gateScreen(activity: Activity) {
         val p = needs(activity.javaClass) ?: return
-        if (Access.locked || Access.can(p)) return
+        if (Access.locked) return
+        if (Access.can(p)) { gatePassed(activity); return }
         val content = activity.findViewById<View>(android.R.id.content) ?: return
         content.visibility = View.INVISIBLE
-        allowed(activity, dao(activity), p, what(activity, p), cancelled = { activity.finish() }) {
+        allowed(activity, dao(activity), p, what(activity, p), cancelled = { gates.remove(activity); activity.finish() }) {
             content.visibility = View.VISIBLE
+            gatePassed(activity)
         }
+    }
+
+    /** A gated screen's state (main thread; weak, a closed screen is forgotten): let in or not, and what waits for it. */
+    private class Gate {
+        var passed = false
+        val waiting = ArrayList<() -> Unit>()
+    }
+
+    private val gates = java.util.WeakHashMap<Activity, Gate>()
+
+    private fun gatePassed(activity: Activity) {
+        val gate = gates.getOrPut(activity) { Gate() }
+        gate.passed = true
+        val waiting = gate.waiting.toList()
+        gate.waiting.clear()
+        waiting.forEach { if (!activity.isFinishing && !activity.isDestroyed) it() }
+    }
+
+    /**
+     * What a screen in [SCREENS] starts by itself, with no tap (a sign-in, a dialog, a file being opened), goes through
+     * here (22 Dec 2026, H4-01, contract C15). [gateScreen] hides only the screen's content: a window or another app's
+     * screen came up over the PIN question, so a cashier could connect his own Google account before it was answered.
+     *
+     * [block] runs at once when the screen needs nothing, or its gate has passed. While the gate is open it waits, and
+     * runs after a right PIN. It is dropped when nobody allows it, when the screen goes, and when the counter locks.
+     * Main thread only.
+     */
+    fun whenAllowed(activity: Activity, block: () -> Unit) {
+        if (activity.isFinishing || activity.isDestroyed) return
+        val p = needs(activity.javaClass)
+        val open = p == null || (!Access.locked && (Access.can(p) || gates[activity]?.passed == true))
+        if (open) block() else gates.getOrPut(activity) { Gate() }.waiting.add(block)
     }
 
     /** What a permission is, in words, for the PIN sheet. */
@@ -308,6 +386,8 @@ object AccessUi {
      */
     fun lockGate(activity: Activity) {
         if (!Access.locked) return
+        // First, whatever the last person had open is closed: their sheet must not lie over, or under, the sign-in.
+        tellLock()
         if (gateOn?.get() === activity && !activity.isFinishing) return
         val content = activity.findViewById<View>(android.R.id.content)
         content?.visibility = View.INVISIBLE
@@ -321,7 +401,10 @@ object AccessUi {
     }
 
     /** A screen going away takes its sheet with it; the next screen shows its own. */
-    fun screenGone(activity: Activity) { if (gateOn?.get() === activity) gateOn = null }
+    fun screenGone(activity: Activity) {
+        if (gateOn?.get() === activity) gateOn = null
+        gates.remove(activity)
+    }
 
     private fun pinBox(activity: Activity, hint: Int): EditText = FormBox.style(EditText(activity).apply {
         setHint(hint)

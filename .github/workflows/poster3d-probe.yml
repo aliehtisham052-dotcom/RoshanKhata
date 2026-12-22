@@ -10,8 +10,10 @@ name: Poster proof
 on:
   workflow_dispatch:
 
+# Read only (22 Dec 2026, RK-037): the job that runs Gradle and every library it downloads cannot touch a release. Only the
+# publish job below may, and it runs no code from the repository: it takes the pictures and puts them up.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   proof:
@@ -63,12 +65,39 @@ jobs:
           emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: sh scripts/poster3d-probe.sh
-      - name: Put the pictures on the poster-proof pre-release
+      - name: Hand the pictures to the publish job
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: poster-proof
+          path: |
+            /tmp/rtl-proof/*.png
+            /tmp/rtl-proof/*.mp4
+          if-no-files-found: ignore
+          retention-days: 14
+
+  publish:
+    needs: proof
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Take the pictures
+        # None were made when the emulator did not start: nothing is published, and the job above says why.
+        id: take
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: poster-proof
+          path: proof
+
+      - name: Put the pictures on the poster-proof pre-release
         run: |
-          ls /tmp/rtl-proof/* >/dev/null 2>&1 || { echo "no pictures"; exit 0; }
+          ls proof/* >/dev/null 2>&1 || { echo "no pictures"; exit 0; }
           gh release view poster-proof >/dev/null 2>&1 || gh release create poster-proof --prerelease \
             --title "Poster proof (CI pictures)" --notes "Pictures drawn by the Poster proof workflow on an emulator, dummy data only."
-          gh release upload poster-proof /tmp/rtl-proof/*.png /tmp/rtl-proof/*.mp4 --clobber 2>/dev/null || gh release upload poster-proof /tmp/rtl-proof/*.png --clobber
+          gh release upload poster-proof proof/* --clobber
