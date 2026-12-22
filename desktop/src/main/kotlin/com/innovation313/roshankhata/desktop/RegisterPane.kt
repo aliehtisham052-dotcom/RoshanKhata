@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,11 +36,23 @@ import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.plural
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Date
 
 /** The register's chips, the phone's DateRangeFilter without "all" (a register is a fact about a period). */
 private val REGISTER_PERIODS = listOf(ReportWindow.TODAY, ReportWindow.YESTERDAY, ReportWindow.WEEK, ReportWindow.MONTH, ReportWindow.CUSTOM)
+
+/** The register's window: its first moment and its last, null when it runs to now. */
+internal data class RegisterAsk(val from: Long, val till: Long?)
+
+/** Both halves of the register, read together up to the same moment ([to]), with their totals. */
+internal class RegisterRead(val sales: List<SaleRegisterRow>, val purchases: List<PurchaseRegisterRow>, val to: Long) {
+    val salesTotal = sales.sumOf { it.amount }
+    val purchaseTotal = purchases.sumOf { it.lineAmount ?: 0.0 }
+    val missing = purchases.count { it.rate == null }
+    val isEmpty = sales.isEmpty() && purchases.isEmpty()
+}
 
 /**
  * The sales and purchase register on the computer (KMP Phase 7x; Marhala 4, part 7 — the page frame and the
@@ -61,31 +73,35 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
     var till by remember { mutableStateOf<Long?>(null) }
     var picking by remember { mutableStateOf(false) }
     var refused by remember { mutableStateOf(false) }
-    var sales by remember { mutableStateOf<List<SaleRegisterRow>>(emptyList()) }
-    var purchases by remember { mutableStateOf<List<PurchaseRegisterRow>>(emptyList()) }
-    var readTo by remember { mutableStateOf(System.currentTimeMillis()) }
+    val scope = rememberSaveScope()
+    var load by remember { mutableStateOf<LoadState<Windowed<RegisterAsk, RegisterRead>>>(LoadState.Reading) }
+    var again by remember { mutableStateOf(0) }
     val adjustment = word(W.register_adjustment)
     val walkIn = word(W.pos_walk_in)
-    LaunchedEffect(from, till, reload) {
-        val to = till ?: System.currentTimeMillis()
-        withContext(Dispatchers.IO) {
-            // Walk-in counter tickets too (22 Oct 2026, the review), each with its batch.
-            sales = dao.registerSales(from, to, adjustment, walkIn)
-            purchases = dao.purchaseRegister(from, to)
+    val noItems = word(W.register_bill_no_items)
+    val sentBack = word(W.register_sent_back)
+    val asked = RegisterAsk(from, till)
+    LaunchedEffect(asked, reload, again) {
+        if (load !is LoadState.Ready) load = LoadState.Reading
+        val to = asked.till ?: System.currentTimeMillis()
+        load = loadOrFail("Register") {
+            withContext(Dispatchers.IO) {
+                // Walk-in counter tickets too (22 Oct 2026, the review), each with its batch.
+                Windowed(asked, RegisterRead(dao.registerSales(asked.from, to, adjustment, walkIn), dao.registerPurchases(asked.from, to, adjustment, noItems, sentBack), to))
+            }
         }
-        readTo = to
     }
     fun choose(p: ReportWindow) {
         if (p == ReportWindow.CUSTOM) { picking = true; return }
         p.window()?.let { (s, e) -> from = s; till = e }
         period = p
     }
-    val salesTotal = sales.sumOf { it.amount }
-    val purchaseTotal = purchases.sumOf { it.lineAmount ?: 0.0 }
-    val missing = purchases.count { it.rate == null }
+    val shown = (load as? LoadState.Ready)?.value
+    // Only the asked window's own rows go on paper.
+    val current = load.answers(asked)?.takeIf { !it.rows.isEmpty }
     val dayFmt = DateWords.formatter("d MMM yyyy")
     val windowLabel = dayFmt.format(Date(from)).let { first ->
-        val last = dayFmt.format(Date(till ?: readTo))
+        val last = dayFmt.format(Date(till ?: shown?.rows?.to ?: System.currentTimeMillis()))
         if (first == last) first else "$first – $last"
     }
 
@@ -95,47 +111,65 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
         s.company?.takeIf { it.isNotBlank() }, s.refNumber?.takeIf { it.isNotBlank() }?.let { Format.ltr(it) }
     ).joinToString(" · ")
     fun buySub(p: PurchaseRegisterRow) = listOfNotNull(
-        p.itemName, Format.qty(p.quantity, p.unit), p.rate?.let { "@ " + Format.money(it) },
+        // A row for a whole bill, a difference or goods sent back counts no goods of its own: no "1 @ …".
+        p.itemName, p.unit?.let { Format.qty(p.quantity, it) }, p.rate?.takeIf { p.unit != null }?.let { "@ " + Format.money(it) },
         p.batchNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_batch, it) },
         p.expiryDate?.let { words.text(W.pdf_reg_expiry, DateWords.formatter("d MMM yyyy").format(Date(it))) },
         p.billNumber?.takeIf { it.isNotBlank() }?.let { words.text(W.pdf_reg_bill, Format.ltr(it)) }
     ).joinToString(" · ")
 
-    val has = sales.isNotEmpty() || purchases.isNotEmpty()
     val style = com.innovation313.roshankhata.data.RegisterStyle.of(LocalTrade.current.chosen)
     FluentPage(word(W.register_title), windowLabel, scroll = false, actions = {
         FluentButton(word(W.pdf_preview), {
-            val to = till ?: System.currentTimeMillis()
+            val l = current ?: return@FluentButton
             val identity = settings?.let { RegisterPrint.identityLine(words, it.businessAddress(), it.strn(), it.country()) }
-            StatementPrint.show(
-                RegisterPrint(words, rtl, shopName ?: words.text(W.app_name), identity, from, to, sales, purchases, style = style),
-                words.text(W.register_title)
-            )
-        }, kind = ButtonKind.ACCENT, icon = "ic_pdf_doc", enabled = has)
+            // Every sale and purchase leaves the book: a manager's PIN and a line in Who did what, as the Khata Report (22 Dec 2026).
+            scope.launch {
+                exportSheet(dao, words.text(W.register_title) + " · " + dayFmt.format(Date(l.window.from)) + " – " + dayFmt.format(Date(l.rows.to))) {
+                    StatementPrint.show(
+                        RegisterPrint(words, rtl, shopName ?: words.text(W.app_name), identity, l.window.from, l.rows.to, l.rows.sales, l.rows.purchases, style = style),
+                        words.text(W.register_title)
+                    )
+                }
+            }
+        }, kind = ButtonKind.ACCENT, icon = "ic_pdf_doc", enabled = current != null)
     }) {
         PillRow {
             REGISTER_PERIODS.forEach { p -> FluentPill(word(p.word), p == period) { choose(p) } }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            FigureCard(word(W.pdf_reg_total_sales), Format.money(salesTotal), c.owedToMe, Modifier.weight(1f),
+        if (shown == null) {
+            LoadBox(load, { again++ }) { }
+            return@FluentPage
+        }
+        val sales = shown.rows.sales
+        val purchases = shown.rows.purchases
+        val salesTotal = shown.rows.salesTotal
+        val purchaseTotal = shown.rows.purchaseTotal
+        val missing = shown.rows.missing
+        val fade = Modifier.alpha(if (shown.window == asked) 1f else 0.45f)
+        // A line's day carries its year when the window spans two.
+        val rowDay = DateWords.formatter(registerDayPattern(shown.window.from, shown.rows.to))
+        Row(fade.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            // In ink: what was sold is no debt (it wore the red of money owed).
+            FigureCard(word(W.pdf_reg_total_sales), Format.money(salesTotal), c.ink, Modifier.weight(1f),
                 under = word(W.pdf_reg_sales_lines) + ": " + sales.size, icon = "ic_arrow_gave", tint = Look.getTint)
-            FigureCard(word(W.pdf_reg_total_purchases), Format.money(purchaseTotal), Look.accent, Modifier.weight(1f),
+            FigureCard(word(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal), Look.accent, Modifier.weight(1f),
                 under = if (missing > 0) plural(WP.register_missing_rate, missing, missing) else word(W.pdf_reg_purchase_lines) + ": " + purchases.size,
                 icon = "ic_arrow_got", tint = Look.accentTint)
         }
-        if (!has) {
+        if (shown.rows.isEmpty) {
             EmptyState("ic_register_sales", word(W.register_empty), null, Modifier.weight(1f))
-        } else ListCard(Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize()) {
+        } else ListCard(fade.weight(1f)) {
+            ListBox(modifier = Modifier.fillMaxSize()) {
                 item(key = "sales") { RegHeading(word(W.pdf_reg_section_sales), word(W.pdf_reg_col_customer)) }
                 if (sales.isEmpty()) item(key = "no-sales") { RegNote(word(W.pdf_reg_no_sales)) }
-                items(sales) { s -> RegLine(s.date, s.partyName, saleSub(s), Format.money(s.amount)) }
+                items(sales) { s -> RegLine(rowDay.format(Date(s.date)), s.partyName, saleSub(s), Format.money(s.amount)) }
                 if (sales.isNotEmpty()) item(key = "sales-total") { RegTotal(word(W.pdf_reg_total_sales), Format.money(salesTotal)) }
                 item(key = "purchases") { RegHeading(word(W.pdf_reg_section_purchases), word(W.pdf_reg_col_supplier)) }
                 if (purchases.isEmpty()) item(key = "no-purchases") { RegNote(word(W.pdf_reg_no_purchases)) }
-                items(purchases) { p -> RegLine(p.date, p.supplierName, buySub(p), p.lineAmount?.let { Format.money(it) }) }
+                items(purchases) { p -> RegLine(rowDay.format(Date(p.date)), p.supplierName, buySub(p), p.lineAmount?.let { Format.signedIfNegative(it) }) }
                 if (purchases.isNotEmpty()) item(key = "purchase-total") {
-                    RegTotal(word(W.pdf_reg_total_purchases), Format.money(purchaseTotal))
+                    RegTotal(word(W.pdf_reg_total_purchases), Format.signedIfNegative(purchaseTotal))
                     if (missing > 0) RegNote(word(W.pdf_reg_missing_rate, missing))
                 }
             }
@@ -144,6 +178,10 @@ fun RegisterPane(dao: KhataDao, words: Words, rtl: Boolean, shopName: String?, r
     if (picking) TwoDayPicker(from, till, onWindow = { s, e -> from = s; till = e; period = ReportWindow.CUSTOM }, onRefused = { refused = true }, onClose = { picking = false })
     if (refused) TellDialog(word(W.register_title), word(W.invalid_range), { refused = false })
 }
+
+/** How a line's day is written in a window from [from] to [to]: with its year when the two differ in it. */
+internal fun registerDayPattern(from: Long, to: Long): String =
+    if (rowDayPattern(from, to).contains("yy")) "d MMM yy" else "d MMM"
 
 /** A section's head: its name and what its rows hold (the paper's column words). */
 @Composable
@@ -162,10 +200,10 @@ private fun RegNote(text: String) =
 
 /** One line: the day, who, what it was on the line under, the amount (a dash where no rate was written). */
 @Composable
-private fun RegLine(date: Long, who: String, what: String, amount: String?) {
+private fun RegLine(date: String, who: String, what: String, amount: String?) {
     val c = LocalRoshanColors.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(DateWords.formatter("d MMM").format(Date(date)), color = c.textMuted, fontSize = 12.sp, maxLines = 1, softWrap = false)
+        Text(date, color = c.textMuted, fontSize = 12.sp, maxLines = 1, softWrap = false)
         Column(Modifier.weight(1f)) {
             Text(Format.name(who), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (what.isNotEmpty()) Text(what, color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

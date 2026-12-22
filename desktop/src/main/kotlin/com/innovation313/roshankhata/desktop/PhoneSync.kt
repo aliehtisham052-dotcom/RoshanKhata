@@ -1,18 +1,11 @@
 package com.innovation313.roshankhata.desktop
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -24,10 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
@@ -78,7 +69,8 @@ object PhoneSync {
 
     /** The pairing as a black-on-white QR picture of [size] pixels. */
     fun qr(text: String, size: Int = 520): BufferedImage {
-        val hints = mapOf(EncodeHintType.MARGIN to 2, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M)
+        // The standard's quiet zone, four modules: with two, on the night card's dark, some phones hunted for the code.
+        val hints = mapOf(EncodeHintType.MARGIN to 4, EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M)
         val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size, hints)
         val img = BufferedImage(m.width, m.height, BufferedImage.TYPE_INT_RGB)
         for (y in 0 until m.height) for (x in 0 until m.width) img.setRGB(x, y, if (m.get(x, y)) 0x000000 else 0xFFFFFF)
@@ -141,6 +133,21 @@ object PhoneSync {
     }
 }
 
+/** Where a phone can reach this computer: its addresses, the open port, and both with the secret as the code to scan. */
+private class PhoneRoad(val hosts: List<String>, val server: ServerSocket?, val code: ImageBitmap?) {
+    companion object {
+        /** Slow (network adapters, a name lookup, a port, a picture): never on the window's thread. */
+        fun open(secret: String): PhoneRoad {
+            val hosts = PhoneSync.lanAddresses()
+            val server = runCatching { ServerSocket(0) }.getOrNull()
+            val code = if (server == null || hosts.isEmpty()) null else runCatching {
+                PhoneSync.qr(WifiSync.pairingText(WifiSync.Pairing(hosts, server.localPort, secret, PhoneSync.computerName()))).toComposeImageBitmap()
+            }.getOrNull()
+            return PhoneRoad(hosts, server, code)
+        }
+    }
+}
+
 /**
  * The window. [onBook] gets the saved file of a book that arrived whole; the
  * caller shows the restore confirmation. [give] is this computer's book as
@@ -151,34 +158,42 @@ object PhoneSync {
 fun PhoneSyncDialog(words: Words, home: File, onClose: () -> Unit, give: (() -> ByteArray?)? = null, giveFile: (() -> File?)? = null, onBook: (File) -> Unit) {
     val c = LocalRoshanColors.current
     val secret = remember { WifiSync.newSecret() }
-    val hosts = remember { PhoneSync.lanAddresses() }
-    val server = remember { runCatching { ServerSocket(0) }.getOrNull() }
-    var stopped by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf(words.text(if (hosts.isEmpty()) W.wifi_pc_no_network else W.wifi_pc_waiting)) }
-    val qr: ImageBitmap? = remember {
-        if (server == null || hosts.isEmpty()) null
-        else runCatching {
-            PhoneSync.qr(WifiSync.pairingText(WifiSync.Pairing(hosts, server.localPort, secret, PhoneSync.computerName()))).toComposeImageBitmap()
-        }.getOrNull()
-    }
+    // The adapters, the computer's name, the port and the code are made off the window's thread (22 Dec 2026, the audit: with
+    // VPN adapters or a slow name lookup the window opened late); null until then.
+    var road by remember { mutableStateOf<PhoneRoad?>(null) }
+    val held = remember { java.util.concurrent.atomic.AtomicReference<ServerSocket?>(null) }
+    val stop = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
+    var status by remember { mutableStateOf(words.text(W.loading_quiet)) }
+    var bad by remember { mutableStateOf(false) }
+    fun say(key: String, isBad: Boolean) { status = words.text(key); bad = isBad }
 
     DisposableEffect(Unit) {
-        onDispose { stopped = true; runCatching { server?.close() } }
+        onDispose { stop.set(true); runCatching { held.getAndSet(null)?.close() } }
     }
-    LaunchedEffect(server) {
-        val s = server ?: run { status = words.text(W.wifi_pc_failed); return@LaunchedEffect }
-        if (hosts.isEmpty()) return@LaunchedEffect
+    LaunchedEffect(Unit) {
+        val r = withContext(Dispatchers.IO) {
+            PhoneRoad.open(secret).also {
+                held.set(it.server)
+                // Closed while it was being opened: nothing else would close it.
+                if (stop.get()) runCatching { it.server?.close() }
+            }
+        }
+        road = r
+        val s = r.server ?: run { say(W.wifi_pc_failed, true); return@LaunchedEffect }
+        if (r.hosts.isEmpty()) { say(W.wifi_pc_no_network, true); return@LaunchedEffect }
+        say(W.wifi_pc_waiting, false)
         // The book is written onto this computer's own folder as it arrives (23 Oct 2026), never held whole.
         val spool = File(home, "from-phone")
         val arrived = withContext(Dispatchers.IO) {
             // A part left by a window closed mid-send, or a power cut, goes first.
             runCatching { spool.listFiles { f -> f.name.startsWith("rk-phone-") && f.name.endsWith(".part") }?.forEach { it.delete() } }
-            runCatching { WifiSync.receive(s, secret, { stopped }, spool, give, giveFile) }.getOrNull()
+            runCatching { WifiSync.receive(s, secret, { stop.get() }, spool, give, giveFile) }.getOrNull()
         }
-        if (arrived != null && stopped) runCatching { arrived.delete() }
-        if (arrived != null && !stopped) {
+        if (arrived != null && stop.get()) runCatching { arrived.delete() }
+        if (arrived != null && !stop.get()) {
             val file = withContext(Dispatchers.IO) { runCatching { PhoneSync.saveIncomingFile(home, arrived) }.getOrNull() }
-            if (file != null) onBook(file) else { runCatching { arrived.delete() }; status = words.text(W.wifi_pc_failed) }
+            // It came whole and could not be kept (the disk full): not "could not start listening".
+            if (file != null) onBook(file) else { runCatching { arrived.delete() }; say(W.wifi_pc_save_failed, true) }
         }
     }
 
@@ -189,12 +204,11 @@ fun PhoneSyncDialog(words: Words, home: File, onClose: () -> Unit, give: (() -> 
         }) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(word(W.wifi_pc_steps), color = c.ink, fontSize = 14.sp)
-                qr?.let { Image(it, contentDescription = word(W.wifi_pc_title), modifier = Modifier.size(280.dp)) }
+                road?.code?.let { Image(it, contentDescription = word(W.wifi_pc_title), modifier = Modifier.size(280.dp)) }
                 // Waiting or done in the accent; a failure or no network in red.
-                val bad = status == words.text(W.wifi_pc_failed) || status == words.text(W.wifi_pc_no_network)
-                Text(status, color = if (bad) c.owedToMe else Look.accent, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                if (hosts.isNotEmpty() && server != null) {
-                    Text(hosts.joinToString("  \u00b7  ") + "  :" + server.localPort, color = c.textMuted, fontSize = 12.sp)
+                StatusText(status, bad = bad)
+                road?.takeIf { it.hosts.isNotEmpty() && it.server != null }?.let { r ->
+                    Text(r.hosts.joinToString("  \u00b7  ") + "  :" + r.server?.localPort, color = c.textMuted, fontSize = 12.sp)
                 }
                 Text(word(W.wifi_pc_firewall), color = c.textMuted, fontSize = 12.sp)
             }

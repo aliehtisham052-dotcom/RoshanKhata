@@ -118,7 +118,8 @@ fun FollowUpPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, s
                         Avatar(p.name, 34, id = p.id)
                         Column(Modifier.weight(1f)) {
                             Text(Format.name(p.name), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            val days = ((now - p.lastActivity) / (24L * 60 * 60 * 1000)).toInt()
+                            // Calendar days, as the owner counts them: last night is yesterday, not "today" until 24 hours are over.
+                            val days = com.innovation313.roshankhata.data.DayMath.daysBetween(p.lastActivity, now)
                             Text(
                                 if (days <= 0) word(W.followup_today) else plural(WP.followup_last_ago, days, days),
                                 color = if (days >= 30) c.owedToMe else c.textMuted, fontSize = 12.sp, maxLines = 1

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -20,10 +19,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,9 +46,6 @@ import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.awt.FileDialog
-import java.awt.Frame
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -78,6 +74,30 @@ internal fun TwoDayPicker(from: Long?, till: Long?, onWindow: (first: Long, last
     }
 }
 
+/**
+ * What was read, with the window it was read for (22 Dec 2026, the audit): the chips change at once and the rows only when
+ * the read ends, so a sheet made in between said "Today" over the whole month's entries. Paper and Excel take their
+ * heading from [window], never from the chips, and wait while it is not the one asked for ([answers]).
+ */
+internal data class Windowed<out W, out T>(val window: W, val rows: T)
+
+/** What may be printed or exported now: the rows read for [asked], or null while another window's stand on the page. */
+internal fun <W, T> LoadState<Windowed<W, T>>.answers(asked: W): Windowed<W, T>? =
+    (this as? LoadState.Ready)?.value?.takeIf { it.window == asked }
+
+/** The Khata Report's window: its first moment, its last (inclusive), each null when open, and the chip it came from. */
+internal data class ReportAsk(val from: Long?, val till: Long?, val period: ReportWindow)
+
+/** The report's entries with every sum the page shows, worked out once with the read, off the window's thread. */
+internal class ReportRead(val entries: List<EntryWithParty>) {
+    val gave = entries.filter { it.isGiven }.sumOf { it.amount }
+    val got = entries.filter { !it.isGiven }.sumOf { it.amount }
+    val partyIds: Set<Long> = entries.mapTo(HashSet()) { it.partyId }
+    /** Newest first on screen, for glancing, by day; the files go oldest first, for working. */
+    val byDay: List<Pair<Long, List<EntryWithParty>>> =
+        entries.sortedByDescending { it.timestamp }.groupBy { com.innovation313.roshankhata.data.DayMath.startOfDay(it.timestamp) }.toList()
+}
+
 /** The Khata Report's chips, the phone's: no "yesterday". */
 private val KHATA_PERIODS = listOf(ReportWindow.TODAY, ReportWindow.WEEK, ReportWindow.MONTH, ReportWindow.ALL, ReportWindow.CUSTOM)
 
@@ -98,25 +118,32 @@ fun ReportPane(
     startWindow: Pair<Long, Long>? = null, onStartedWindow: () -> Unit = {}
 ) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     var period by remember { mutableStateOf(ReportWindow.MONTH) }
     // The window: [from] its first moment, [till] its last (inclusive); null is open on that side.
     var from by remember { mutableStateOf(ReportWindow.MONTH.window()?.first) }
     var till by remember { mutableStateOf<Long?>(null) }
     var picking by remember { mutableStateOf(false) }
-    var entries by remember { mutableStateOf<List<EntryWithParty>>(emptyList()) }
+    var load by remember { mutableStateOf<LoadState<Windowed<ReportAsk, ReportRead>>>(LoadState.Reading) }
+    var again by remember { mutableStateOf(0) }
     var notice by remember { mutableStateOf<String?>(null) }
     var refused by remember { mutableStateOf(false) }
 
     LaunchedEffect(startWindow) {
         startWindow?.let { (s, e) -> period = ReportWindow.CUSTOM; from = s; till = e; onStartedWindow() }
     }
-    LaunchedEffect(from, till, period, reload) {
+    val asked = ReportAsk(from, till, period)
+    LaunchedEffect(asked, reload, again) {
+        // The rows on the page stay, dimmed, until the new window's are read; a first or a failed read shows the ring.
+        if (load !is LoadState.Ready) load = LoadState.Reading
         // A running window (today, this week, this month, all) reads up to the moment it is read (D15-25, BC-1410): an entry dated
         // later is on the page once its time comes; the owner's own days are whole.
         val readTo = if (period == ReportWindow.CUSTOM || period == ReportWindow.YESTERDAY) till ?: Long.MAX_VALUE
             else com.innovation313.roshankhata.data.MonthWindow.doneUpTo(till, System.currentTimeMillis())
-        entries = withContext(Dispatchers.IO) { dao.entriesInRange(from ?: 0L, readTo) }
+        load = loadOrFail("Khata report") {
+            val rows = withContext(Dispatchers.IO) { dao.entriesInRange(asked.from ?: 0L, readTo) }
+            Windowed(asked, withContext(Dispatchers.Default) { ReportRead(rows) })
+        }
     }
     fun choose(p: ReportWindow) {
         when (p) {
@@ -142,11 +169,11 @@ fun ReportPane(
             }
         }
     }
-    // What the PDF and CSV call this window (the phone's rangeLabel).
-    val rangeLabel = run {
-        val s = from
-        val e = till
-        when {
+    // What the PDF calls the window its rows were read for (the phone's rangeLabel).
+    fun rangeLabel(w: ReportAsk): String {
+        val s = w.from
+        val e = w.till
+        return when {
             s == null && e == null -> words.text(W.range_all)
             s != null && e != null -> dayFmt.format(Date(s)) + " – " + dayFmt.format(Date(e))
             s != null -> words.text(W.ledger_report_from, dayFmt.format(Date(s)))
@@ -157,40 +184,50 @@ fun ReportPane(
     // Every party's entries leave the book: EXPORT asked and the audit log told, as the Khata page's
     // own export does (25 Oct 2026, the audit: the page needed only REPORTS, so a cashier let in by a
     // manager's PIN could carry the whole book's entries off).
-    fun exportCsv() = Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) export@{
-        val dialog = FileDialog(null as Frame?, words.text(W.export_excel), FileDialog.SAVE)
-        startIn(dialog, "Documents")
-        dialog.file = "RoshanKhata_Report_" + SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH).format(Date()) + ".csv"
-        dialog.isVisible = true
-        val name = dialog.file ?: return@export
-        val file = File(dialog.directory, if (name.endsWith(".csv", true)) name else "$name.csv")
-        val rows = entries
+    fun exportCsv(rows: List<EntryWithParty>) = Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) export@{
+        val file = saveAs(words.text(W.export_excel), "RoshanKhata_Report_" + SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH).format(Date()), "csv") ?: return@export
         scope.launch {
             notice = runCatching {
                 withContext(Dispatchers.IO) {
                     val headers = listOf(W.date_label, W.name, W.note_label, W.i_gave, W.i_got).map { words.text(it) }
-                    file.writeText(LedgerCsv.text(rows, headers), Charsets.UTF_8)
+                    writeWhole(file) { it.writeText(LedgerCsv.text(rows, headers), Charsets.UTF_8) }
                     runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = file.name) }
                 }
                 words.text(W.report_saved_to, file.absolutePath)
             }.getOrElse { words.text(W.ledger_report_failed) }
         }
     }
-    val ready = entries.isNotEmpty()
+    val shown = (load as? LoadState.Ready)?.value
+    // Only the asked window's own rows leave the page.
+    val current = load.answers(asked)?.takeIf { it.rows.entries.isNotEmpty() }
     FluentPage(word(W.ledger_report_title), windowLabel, scroll = false, actions = {
-        FluentButton(word(W.export_excel), { exportCsv() }, icon = "ic_download", enabled = ready)
+        FluentButton(word(W.export_excel), { current?.let { exportCsv(it.rows.entries) } }, icon = "ic_download", enabled = current != null)
         FluentButton(word(W.pdf_preview), {
-            // L82 (8 Nov 2026 review): the PDF carries the same entries as the CSV, so it asks EXPORT too.
-            Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) {
-                StatementPrint.show(ReportPrint(words, rtl, shopName ?: words.text(W.app_name), rangeLabel, entries), words.text(W.ledger_report_title))
+            // L82 (8 Nov 2026 review): the PDF carries the same entries as the CSV, so it asks EXPORT too, and is written in
+            // Who did what as the phone's is.
+            current?.let { l ->
+                val range = rangeLabel(l.window)
+                scope.launch {
+                    exportSheet(dao, words.text(W.ledger_report_title) + " · " + range) {
+                        StatementPrint.show(ReportPrint(words, rtl, shopName ?: words.text(W.app_name), range, l.rows.entries), words.text(W.ledger_report_title))
+                    }
+                }
             }
-        }, kind = ButtonKind.ACCENT, icon = "ic_pdf_doc", enabled = ready)
+        }, kind = ButtonKind.ACCENT, icon = "ic_pdf_doc", enabled = current != null)
     }) {
         PillRow {
             KHATA_PERIODS.forEach { p -> FluentPill(word(p.word), p == period) { choose(p) } }
         }
-        val gave = entries.filter { it.isGiven }.sumOf { it.amount }
-        val got = entries.filter { !it.isGiven }.sumOf { it.amount }
+        if (shown == null) {
+            LoadBox(load, { again++ }) { }
+            return@FluentPage
+        }
+        val r = shown.rows
+        val entries = r.entries
+        val gave = r.gave
+        val got = r.got
+        // Another window's rows, still here while the new one is read, are seen to be old.
+        val fade = Modifier.alpha(if (shown.window == asked) 1f else 0.45f)
         // The summary: the window (a click picks days), how many entries and parties, gave against got, the totals.
         Column(Modifier.fillMaxWidth().card().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -202,51 +239,41 @@ fun ReportPane(
                     Text(windowLabel, color = Look.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                 }
                 Spacer(Modifier.weight(1f))
-                val ids = entries.mapTo(HashSet()) { it.partyId }
-                val suppliers = parties.filter { it.id in ids && !it.isCustomer }.size
-                val customers = ids.size - suppliers
+                val suppliers = remember(r, parties) { parties.count { !it.isCustomer && it.id in r.partyIds } }
+                val customers = r.partyIds.size - suppliers
                 Text(
                     plural(WP.pdf_stmt_entries, entries.size, entries.size) + " · " + plural(WP.customer_count, customers, customers) +
                         (if (suppliers > 0) " · " + plural(WP.supplier_count, suppliers, suppliers) else ""),
-                    color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    color = c.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = fade
                 )
             }
             // Each side's share of the window's money; with no money there is nothing to share out.
             val total = gave + got
             if (total > 0.0) {
-                Row(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(Look.subtle)) {
+                Row(fade.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(Look.subtle)) {
                     if (gave > 0.0) Box(Modifier.weight((gave / total).toFloat()).fillMaxHeight().background(c.owedToMe))
                     if (got > 0.0) Box(Modifier.weight((got / total).toFloat()).fillMaxHeight().background(Look.accent))
                 }
             }
-            Row(Modifier.fillMaxWidth()) {
+            Row(fade.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(word(W.i_gave), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Text(Format.money(gave), color = c.owedToMe, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                    MoneyText(Format.money(gave), c.owedToMe)
                 }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                     Text(word(W.i_got), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Text(Format.money(got), color = Look.accent, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                    MoneyText(Format.money(got), Look.accent)
                 }
             }
         }
         if (entries.isEmpty()) {
             EmptyState("ic_list_all", word(W.ledger_report_empty), null, Modifier.weight(1f))
-        } else ListCard(Modifier.weight(1f)) {
-            // Newest first on screen, for glancing; the files go oldest first, for working. Grouped by day.
-            val byDay = remember(entries) {
-                entries.sortedByDescending { it.timestamp }.groupBy { e ->
-                    java.util.Calendar.getInstance().apply {
-                        timeInMillis = e.timestamp; set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
-                        set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
-                    }.timeInMillis
-                }.toList()
-            }
+        } else ListCard(fade.weight(1f)) {
             val today = remember(entries) { PartyWhen.TODAY.window()?.first ?: 0L }
             val yesterday = dayBefore(today)
             val timeFmt = DateWords.formatter("h:mm a")
-            LazyColumn(Modifier.fillMaxSize()) {
-                byDay.forEach { (day, rows) ->
+            ListBox(modifier = Modifier.fillMaxSize()) {
+                r.byDay.forEach { (day, rows) ->
                     item(key = "d$day") {
                         Row(
                             Modifier.fillMaxWidth().background(Look.layerAlt).padding(horizontal = 16.dp, vertical = 7.dp),

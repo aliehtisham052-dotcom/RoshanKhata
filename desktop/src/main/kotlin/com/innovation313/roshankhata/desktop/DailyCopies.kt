@@ -4,24 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,8 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.data.BackupCodec
-import com.innovation313.roshankhata.data.BackupPassword
 import com.innovation313.roshankhata.data.BackupSeal
+import com.innovation313.roshankhata.data.DeviceClock
 import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.screens.LocalRoshanColors
@@ -69,8 +61,75 @@ object DailyCopies {
     private const val KEEP_LABELLED = 5
     private const val DAY_MS = 24L * 60 * 60 * 1000
 
-    /** One copy at a time in this app (the hourly one, the after-sale one, the closing one). */
-    private val writing = kotlinx.coroutines.sync.Mutex()
+    /**
+     * One copy at a time in a folder (the hourly one, the after-sale one, the closing one), each folder on its own
+     * (22 Dec 2026, the audit): one lock for all of them meant a stick or a shared folder that stopped answering held
+     * this computer's own copies, and the copy a restore must keep first, for ever.
+     */
+    private val writing = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.sync.Mutex>()
+    private fun lockOf(dir: File) = writing.getOrPut(keyOf(dir)) { kotlinx.coroutines.sync.Mutex() }
+    private fun keyOf(dir: File) = dir.absoluteFile.normalize().path
+
+    /** How long the outside folder may take over one copy before the app stops waiting for it. */
+    private const val OUTSIDE_MS = 10L * 60 * 1000
+
+    /** The folders whose last piece of work has not come back yet: nothing more is sent to one until it does. */
+    private val stuck = java.util.concurrent.ConcurrentHashMap<String, Thread>()
+
+    /**
+     * [work] on [dir]'s files. With no [deadlineMs], here. With one, on a daemon thread the caller stops waiting for at
+     * its deadline, or when it is cancelled (the app closing): a blocked read cannot be interrupted, but it holds neither
+     * this coroutine nor the app's exit. Null: it did not come back in time, or an earlier piece of work there still has not.
+     */
+    internal suspend fun <T : Any> onFolder(dir: File, deadlineMs: Long?, work: () -> T): T? {
+        if (deadlineMs == null) return work()
+        val key = keyOf(dir)
+        if (stuck[key]?.isAlive == true) return null
+        val answer = kotlinx.coroutines.CompletableDeferred<Result<T>>()
+        val thread = Thread({
+            try { answer.complete(runCatching(work)) } finally { stuck.remove(key, Thread.currentThread()) }
+        }, "copy-outside").apply { isDaemon = true }
+        stuck[key] = thread
+        thread.start()
+        return kotlinx.coroutines.withTimeoutOrNull(deadlineMs) { answer.await() }?.getOrThrow()
+    }
+
+    // ---- When a shop's own copies stop being made (RK-022, RK-023) ----
+
+    private const val FAILED_FILE = "copy-failed.mark"
+    /** The marks of folders where even the small file could not be written (the disk full, the folder gone). */
+    private val failedHere = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, String>>()
+
+    /**
+     * Since when [dir]'s own daily copy cannot be made, and the word of why ([W.copy_failed_space] or
+     * [W.copy_failed_other]); null once a copy was made again. The bell says it: the copies used to stop without a word.
+     * Reads a small file, so never on the window's thread.
+     */
+    fun copyFailedSince(dir: File): Pair<Long, String>? = failedHere[keyOf(dir)] ?: runCatching {
+        val (at, why) = File(dir, FAILED_FILE).takeIf { it.isFile }?.readText()?.trim()?.split(' ', limit = 2) ?: return null
+        at.toLong() to (if (why == W.copy_failed_space) W.copy_failed_space else W.copy_failed_other)
+    }.getOrNull()
+
+    /** The day it began is kept while it goes on failing; the reason is the newest. */
+    private fun markFailed(dir: File, now: Long, why: String) {
+        val mark = (copyFailedSince(dir)?.first ?: now) to why
+        failedHere[keyOf(dir)] = mark
+        runCatching { File(dir, FAILED_FILE).writeText("${mark.first} ${mark.second}") }
+    }
+
+    private fun clearFailed(dir: File) {
+        failedHere.remove(keyOf(dir))
+        runCatching { File(dir, FAILED_FILE).delete() }
+    }
+
+    /** Why a copy of about [bytes] could not be made in [dir]: no room there or where it is first written, or something else. */
+    internal fun whyFailed(dir: File, bytes: Long, e: Throwable?): String {
+        val said = generateSequence(e) { it.cause }.take(5).mapNotNull { it.message }.joinToString(" ").lowercase(Locale.ROOT)
+        val full = "no space left" in said || "not enough space" in said || "disk full" in said
+        val room = maxOf(bytes, 1L shl 20)
+        fun short(d: File) = d.isDirectory && d.usableSpace < room
+        return if (full || short(dir) || short(File(System.getProperty("java.io.tmpdir")))) W.copy_failed_space else W.copy_failed_other
+    }
 
     fun dir(home: File, businessId: Long) = File(home, "daily/b$businessId")
 
@@ -109,6 +168,22 @@ object DailyCopies {
         else -> Kind.DAY
     }
 
+    /** The day a copy is OF, at its first moment, from its name; null for a name that has none. */
+    fun dayStart(f: File): Long? = dayOf(f).takeIf { it.isNotEmpty() }?.let { d ->
+        runCatching { java.time.LocalDate.parse(d).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() }.getOrNull()
+    }
+
+    /**
+     * When a copy was made, where it can be told: the moment in a safety copy's own name, else the file's time while it
+     * falls on the copy's day. A cloud folder that synced the file again gives it today's time, and the warning before a
+     * restore then named the wrong day (22 Dec 2026, the audit).
+     */
+    fun madeAt(f: File): Long? {
+        val day = dayStart(f) ?: return f.lastModified().takeIf { it > 0L }
+        val named = f.name.removeSuffix(".txt").substringAfterLast('-').toLongOrNull()?.takeIf { isLabelled(f) }
+        return listOfNotNull(named, f.lastModified()).firstOrNull { com.innovation313.roshankhata.data.DayMath.startOfDay(it) == day }
+    }
+
     private val byNewest: Comparator<File> =
         compareByDescending<File> { dayOf(it) }.thenByDescending { it.lastModified() }
 
@@ -116,17 +191,31 @@ object DailyCopies {
     fun list(dir: File): List<File> =
         dir.listFiles { f -> f.isFile && f.name.endsWith(".txt") }?.sortedWith(byNewest) ?: emptyList()
 
-    /** The newest copy across [dirs] — what a rebuilt book is taken from first. */
+    /** The newest copy across [dirs]. */
     fun newestFirst(dirs: List<File>): List<File> = dirs.flatMap { list(it) }.sortedWith(byNewest)
+
+    /**
+     * The copies of [dirs] in the order a damaged book is rebuilt from ([DeviceClock.rebuildOrder], the phone's rule): those
+     * dated up to today, newest first, then those a clock running ahead dated in the future, by the newest entry each really
+     * holds ([newestEntryOf]). By its name alone such a copy stood first for months, and the book was rebuilt from it with
+     * every newer day beside it (22 Dec 2026, the audit, H3-01).
+     */
+    fun rebuildOrder(dirs: List<File>, now: Long = System.currentTimeMillis(), newestEntryOf: (File) -> Long): List<File> =
+        DeviceClock.rebuildOrder(newestFirst(dirs), clockDay(dayText(now)), { clockDay(dayOf(it)) }, newestEntryOf)
+
+    /** A copy's day as [DeviceClock] compares them: "yyyyMMdd". */
+    private fun clockDay(day: String) = day.replace("-", "")
 
     private fun dayText(now: Long) = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).format(Date(now))
 
     /**
      * True when this computer's clock reads a day earlier than the newest copy
      * in [dir] was made for: the clock went back. Copies are still written,
-     * but none is deleted until the clock is right again.
+     * but none is deleted until the clock is right again. With the book's own [newestEntry] known it goes by that
+     * ([DeviceClock.isBehind]): one copy dated in the future says nothing of the clock today.
      */
-    fun clockBehind(dir: File, now: Long = System.currentTimeMillis()): Boolean {
+    fun clockBehind(dir: File, now: Long = System.currentTimeMillis(), newestEntry: Long = 0L): Boolean {
+        if (newestEntry > 0L) return DeviceClock.isBehind(now, newestEntry)
         val newest = list(dir).map { dayOf(it) }.filter { it.isNotEmpty() }.maxOrNull() ?: return false
         return newest > dayText(now)
     }
@@ -149,53 +238,76 @@ object DailyCopies {
         /** Locks the copy with the owner's backup password ([BackupSeal]); null writes it plain as always. */
         password: String? = null,
         /** Shown before the password is asked, when this copy is locked ([BackupSeal.cleanHint]); null for none. */
-        hint: String? = null
+        hint: String? = null,
+        /** The outside folder's: how long it may take ([onFolder]); null for this computer's own folder. */
+        deadlineMs: Long? = null
     ): File? = withContext(Dispatchers.IO) {
-        writing.withLock {
-            dir.mkdirs()
+        lockOf(dir).withLock {
             val day = dayText(now)
             val name = if (label == null) "$day.txt" else "$day-$label.txt"
             val target = File(dir, name)
-            if (label == null && target.isFile && !refresh) return@withLock target
-            // Leftovers of a copy cut short (a power cut) go first; a fresh name for this one.
-            dir.listFiles { f -> f.name.endsWith(".tmp") && now - f.lastModified() > DAY_MS }?.forEach { it.delete() }
-            val tmp = File(dir, "$name.${System.nanoTime()}.tmp")
-            // Written and read back on this computer's own disk first, and only then copied out
-            // (22 Oct 2026, the review): written straight to a USB stick or the Google Drive folder,
-            // the copy held the book's transaction for as long as the stick took, and a sale at
-            // the counter waited for it. What reaches the folder is read back too.
-            val local = runCatching { File.createTempFile("rk-copy-", ".tmp") }.getOrNull() ?: return@withLock null
-            val written = try {
-                runCatching {
-                    // Read back with the password it was locked with, if any: a copy that does not open with it is no copy.
-                    val opens = listOfNotNull(password)
-                    BackupSeal.writer(local.outputStream(), password, hint = hint).use {
-                        BackupCodec.exportTo(dao, settings.businessName(), BackupCodec.profileToJson(settings), it)
+            // This shop's own day copy tells the bell when it cannot be made; the page says an outside folder is out of reach.
+            val own = deadlineMs == null && label == null
+            var bytes = 0L
+            var local: File? = null
+            try {
+                val there = onFolder(dir, deadlineMs) {
+                    dir.mkdirs()
+                    if (label == null && target.isFile && !refresh) true
+                    else {
+                        // Leftovers of a copy cut short (a power cut) go first; a fresh name for this one.
+                        dir.listFiles { f -> f.name.endsWith(".tmp") && now - f.lastModified() > DAY_MS }?.forEach { it.delete() }
+                        false
                     }
-                    BackupCodec.parseFile(local, opens).first is BackupCodec.ImportResult.Ok && run {
-                        java.nio.file.Files.copy(local.toPath(), tmp.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-                        tmp.length() == local.length() && BackupCodec.parseFile(tmp, opens).first is BackupCodec.ImportResult.Ok
-                    } && runCatching {
-                        java.nio.file.Files.move(tmp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-                        true
-                    }.getOrDefault(false)
-                }.getOrDefault(false)
+                } ?: return@withLock null
+                if (there) return@withLock target
+                // Written and read back on this computer's own disk first, and only then copied out
+                // (22 Oct 2026, the review): written straight to a USB stick or the Google Drive folder,
+                // the copy held the book's transaction for as long as the stick took, and a sale at
+                // the counter waited for it. What reaches the folder is read back too.
+                val written = File.createTempFile("rk-copy-", ".tmp").also { local = it }
+                // Read back with the password it was locked with, if any: a copy that does not open with it is no copy.
+                val opens = listOfNotNull(password)
+                BackupSeal.writer(written.outputStream(), password, hint = hint).use {
+                    BackupCodec.exportTo(dao, settings.businessName(), BackupCodec.profileToJson(settings), it)
+                }
+                bytes = written.length()
+                val newestEntry = runCatching { dao.lastEntryActivity() }.getOrDefault(0L)
+                check(BackupCodec.parseFile(written, opens).first is BackupCodec.ImportResult.Ok) { "The copy did not read back" }
+                onFolder(dir, deadlineMs) { keep(written, dir, target, opens, label, now, newestEntry); true } ?: return@withLock null
+                if (deadlineMs == null) clearFailed(dir)
+                target
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                DeskKit.note("Daily copy", e)
+                if (own) markFailed(dir, now, whyFailed(dir, bytes, e))
+                null
             } finally {
-                local.delete()
+                // A folder that never answered may still be reading it: then it goes with that thread ([keep]).
+                local?.delete()
             }
-            if (!written) {
-                tmp.delete()
-                return@withLock null
-            }
-            // The week's copies, and a few safety copies: the newest by their day. Never the
-            // copy just written, and nothing at all while the clock reads behind the copies.
-            if (!clockBehind(dir, now)) {
-                val (labelled, days) = list(dir).filter { it != target }.partition { isLabelled(it) }
-                days.drop(KEEP - (if (label == null) 1 else 0)).forEach { it.delete() }
-                labelled.drop(KEEP_LABELLED - (if (label != null) 1 else 0)).forEach { it.delete() }
-            }
-            target
         }
+    }
+
+    /** [local] copied into [dir] as [target], read back there and only then given its name; then the old copies go. */
+    private fun keep(local: File, dir: File, target: File, opens: List<String>, label: String?, now: Long, newestEntry: Long) {
+        val tmp = File(dir, "${target.name}.${System.nanoTime()}.tmp")
+        try {
+            java.nio.file.Files.copy(local.toPath(), tmp.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            check(tmp.length() == local.length() && BackupCodec.parseFile(tmp, opens).first is BackupCodec.ImportResult.Ok) { "The copy did not read back" }
+            java.nio.file.Files.move(tmp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            tmp.delete()
+            local.delete()
+        }
+        // The week's copies, and a few safety copies: the newest by their day. Never the
+        // copy just written, and nothing at all while the clock reads behind the copies.
+        val behind = clockBehind(dir, now, newestEntry)
+        val (labelled, days) = list(dir).partition { isLabelled(it) }
+        val gone = DeviceClock.copiesToDrop(days.map { clockDay(dayOf(it)) }.filter { it.isNotEmpty() }.distinct(), clockDay(dayText(now)), KEEP, behind).toSet()
+        days.filter { it != target && clockDay(dayOf(it)) in gone }.forEach { it.delete() }
+        if (!behind) labelled.filter { it != target }.drop(KEEP_LABELLED - (if (label != null) 1 else 0)).forEach { it.delete() }
     }
 
     /**
@@ -212,13 +324,43 @@ object DailyCopies {
         val plan = withContext(Dispatchers.IO) { DeskBackupPassword.plan(com.innovation313.roshankhata.data.BackupProtection.Way.OUTSIDE_FOLDER) }
         return when (plan) {
             com.innovation313.roshankhata.data.BackupProtection.Plan.Plain,
-            com.innovation313.roshankhata.data.BackupProtection.Plan.NeedFirstPassword -> makeToday(dao, settings, dir, refresh = true)
+            com.innovation313.roshankhata.data.BackupProtection.Plan.NeedFirstPassword -> makeToday(dao, settings, dir, refresh = true, deadlineMs = OUTSIDE_MS)
             is com.innovation313.roshankhata.data.BackupProtection.Plan.Seal ->
-                makeToday(dao, settings, dir, refresh = true, password = plan.password, hint = plan.hint)
+                makeToday(dao, settings, dir, refresh = true, password = plan.password, hint = plan.hint, deadlineMs = OUTSIDE_MS)
             is com.innovation313.roshankhata.data.BackupProtection.Plan.Unavailable -> null
         }
     }
 }
+
+/** What the restore question knows of the copy it asks about (22 Dec 2026, the audit): Restore stood live while it was still being read. */
+internal sealed interface CopyRead {
+    data object Reading : CopyRead
+    class Ready(val data: BackupCodec.ParsedBackup) : CopyRead
+    class Refused(val why: BackupCodec.ImportResult.Failed) : CopyRead
+}
+
+/** Restore may be pressed: the copy is read, what it would take away is known, and the owner ticked when something is lost. */
+internal fun mayRestore(read: CopyRead, loss: com.innovation313.roshankhata.data.RestoreCheck.Loss?, agreed: Boolean): Boolean =
+    read is CopyRead.Ready && mayReplace(loss, agreed)
+
+/**
+ * A copy that was not taken, as a title and why. Only a file that could not be read is called damaged: a cancelled or a
+ * wrong password said "That copy is damaged, try an earlier day", and a good backup could be thrown away for it.
+ */
+internal fun refusedCopy(words: com.innovation313.roshankhata.words.Words, failed: BackupCodec.ImportResult.Failed): Pair<String, String> {
+    val not = words.text(W.restore_not_done)
+    return when (failed.why) {
+        BackupCodec.ImportResult.Why.UNREADABLE -> words.text(W.snapshot_unhealthy_title) to words.text(W.snapshot_unhealthy_body)
+        BackupCodec.ImportResult.Why.NOT_OURS -> not to words.text(W.backup_err_not_ours)
+        BackupCodec.ImportResult.Why.TOO_NEW -> not to words.text(W.backup_err_too_new)
+        BackupCodec.ImportResult.Why.INCOMPLETE -> not to words.text(W.backup_err_incomplete, failed.count)
+        BackupCodec.ImportResult.Why.LOCKED -> not to words.text(W.backup_pw_ask_title)
+        BackupCodec.ImportResult.Why.WRONG_PASSWORD -> not to words.text(W.backup_pw_give_up)
+    }
+}
+
+/** The day a copy is of, as the owner reads it; a name with no day shows the file's own time. */
+private fun copyDay(f: File): String = DailyCopies.dayStart(f)?.let { Format.dateOnly(it) } ?: Format.dateTime(f.lastModified())
 
 @Composable
 fun DailyCopiesPane(
@@ -235,31 +377,36 @@ fun DailyCopiesPane(
     onRestored: () -> Unit
 ) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val words = com.innovation313.roshankhata.words.LocalWords.current
     var version by remember { mutableIntStateOf(0) }
-    var copies by remember { mutableStateOf<List<File>>(emptyList()) }
+    var load by remember { mutableStateOf<LoadState<List<File>>>(LoadState.Reading) }
+    // Since when this computer's own copy cannot be made, and why (the bell says it too).
+    var failing by remember { mutableStateOf<Pair<Long, String>?>(null) }
     // The chosen folder's own copies too (Marhala 4, part 9 — the audit: only this computer's were listed, so a
     // copy kept on the USB stick or in Drive could not be gone back to from here). Read when the page opens.
     var outside by remember { mutableStateOf<List<File>>(emptyList()) }
     var asking by remember { mutableStateOf<File?>(null) }
     var notice by remember { mutableStateOf<Pair<String, String>?>(null) }
     LaunchedEffect(version, outsideDir) {
-        copies = withContext(Dispatchers.IO) { DailyCopies.list(dir) }
+        load = loadOrFail("Daily copies") { withContext(Dispatchers.IO) { DailyCopies.list(dir) } }
+        failing = withContext(Dispatchers.IO) { DailyCopies.copyFailedSince(dir) }
         outside = withContext(Dispatchers.IO) { runCatching { outsideDir?.takeIf { it.isDirectory }?.let { DailyCopies.list(it) } }.getOrNull().orEmpty() }
     }
     val restoredTitle = word(W.snapshot_restored_title)
-    val damagedTitle = word(W.snapshot_unhealthy_title)
-    val damagedBody = word(W.snapshot_unhealthy_body)
+    val notDone = word(W.restore_not_done)
+    val noDetails = word(W.restored_details_missing)
     val failed = word(W.snapshot_restore_failed)
     val keepFailed = word(W.restore_keep_failed)
 
     @Composable
     fun CopyRow(f: File) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().card().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 // A copy kept before a restore or a merge says so, as the phone's list (25 Oct 2026, the audit:
                 // it read like any other day, and going back to it undid the restore unknowingly).
-                val at = Format.dateTime(f.lastModified())
+                // The day in its name, never the file's time: a cloud folder that syncs it again gives it today's.
+                val at = copyDay(f)
                 Text(
                     when (DailyCopies.kindOf(f)) {
                         DailyCopies.Kind.BEFORE_RESTORE -> word(W.snapshot_before_restore, at)
@@ -268,40 +415,61 @@ fun DailyCopiesPane(
                     },
                     color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
                 )
-                Text(word(W.snapshot_size_kb, (f.length() / 1024).toInt()), color = c.textMuted, fontSize = 12.sp)
+                val made = remember(f) { DailyCopies.madeAt(f)?.let { com.innovation313.roshankhata.data.DateWords.format("h:mm a", it) } }
+                Text(listOfNotNull(made, word(W.snapshot_size_kb, (f.length() / 1024).toInt())).joinToString(" · "), color = c.textMuted, fontSize = 12.sp)
             }
             FluentButton(word(W.snapshot_restore_action), { asking = f }, kind = ButtonKind.STANDARD)
         }
-        Rule()
     }
 
     FluentPage(word(W.snapshots_title), word(W.snapshots_subtitle), scroll = false) {
-        Text(word(W.auto_backup_note), color = c.textMuted, fontSize = 13.sp)
-        OutsideFolderCard(outsideFolder, outsideDir, onFolder, dao)
-        BackupPasswordCard(dao)
-        if (copies.isEmpty() && outside.isEmpty()) {
-            EmptyState("ic_feature_backup", word(W.snapshots_empty), null, Modifier.weight(1f))
-        } else ListCard(Modifier.weight(1f)) {
-            LazyColumn(Modifier.fillMaxSize()) {
+        // One scroll for the page (22 Dec 2026, the audit): the two cards stood above the list and on a laptop left it
+        // no room at all. The copies first, what is set less often after them.
+        val copies = (load as? LoadState.Ready)?.value
+        ListBox(modifier = Modifier.fillMaxWidth().weight(1f), spacing = 8) {
+            item(key = "note") { Text(word(W.auto_backup_note), color = c.textMuted, fontSize = 13.sp) }
+            failing?.let { (since, why) ->
+                item(key = "failing") {
+                    Column(Modifier.fillMaxWidth().background(Look.getTint, Look.card).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(word(W.copy_failed_title, Format.dateOnly(since)), color = c.owedToMe, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(word(why), color = c.ink, fontSize = 13.sp)
+                    }
+                }
+            }
+            if (copies == null) item(key = "reading") { LoadBox(load, { version++ }) { } }
+            else {
                 if (outside.isNotEmpty()) item(key = "here") { CopiesHead(word(W.snapshots_here_pc)) }
                 if (copies.isEmpty()) item(key = "none-here") {
                     Text(word(W.snapshots_empty), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), color = c.textMuted, fontSize = 13.sp)
                 }
                 items(copies, key = { "h/" + it.name }) { f -> CopyRow(f) }
-                if (outside.isNotEmpty()) {
-                    item(key = "there") { CopiesHead(word(W.auto_folder_copies)) }
-                    items(outside, key = { "o/" + it.name }) { f -> CopyRow(f) }
-                }
             }
+            if (outside.isNotEmpty()) {
+                item(key = "there") { CopiesHead(word(W.auto_folder_copies)) }
+                items(outside, key = { "o/" + it.name }) { f -> CopyRow(f) }
+            }
+            item(key = "folder") { OutsideFolderCard(outsideFolder, outsideDir, onFolder, dao) }
+            item(key = "password") { BackupPasswordCard(dao) }
         }
     }
 
     asking?.let { f ->
         // The copy is read before the question, so what it would take away can be said (21 Oct 2026).
-        var parsed by remember(f) { mutableStateOf<BackupCodec.ParsedBackup?>(null) }
+        var read by remember(f) { mutableStateOf<CopyRead>(CopyRead.Reading) }
         // A locked copy (one in the outside folder, 17 Nov 2026) asks its password here, once.
-        LaunchedEffect(f) { parsed = readBackup(f).second }
-        val data = parsed
+        LaunchedEffect(f) {
+            read = try {
+                val (result, parsed) = readBackup(f)
+                if (parsed != null && result is BackupCodec.ImportResult.Ok) CopyRead.Ready(parsed)
+                else CopyRead.Refused(result as? BackupCodec.ImportResult.Failed ?: BackupCodec.ImportResult.Failed(BackupCodec.ImportResult.Why.UNREADABLE))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                DeskKit.note("Reading a daily copy", e)
+                CopyRead.Refused(BackupCodec.ImportResult.Failed(BackupCodec.ImportResult.Why.UNREADABLE))
+            }
+        }
+        val data = (read as? CopyRead.Ready)?.data
         val loss = if (data != null) rememberLoss(dao, data) else null
         var agreed by remember(f) { mutableStateOf(false) }
         var live by remember(f) { mutableStateOf(false) }
@@ -309,14 +477,11 @@ fun DailyCopiesPane(
             live = withContext(Dispatchers.IO) { sync?.let { runCatching { com.innovation313.roshankhata.data.LiveSync.identity(it) != null }.getOrNull() } ?: false }
         }
         fun restore() {
+            // What was read for the question, so a locked copy is not asked for again.
+            val data = (read as? CopyRead.Ready)?.data ?: return
             asking = null
             scope.launch {
-                // What was read for the question, so a locked copy is not asked for again; else read now.
-                val read = parsed
-                val (result, data) = if (read != null) BackupCodec.ImportResult.Ok(0, 0, 0, 0) to read else readBackup(f)
-                notice = if (result !is BackupCodec.ImportResult.Ok || data == null) {
-                    damagedTitle to damagedBody
-                } else runCatching {
+                notice = runCatching {
                     // A big copy read a page at a time is read again from its file when restored (17 Nov 2026, L001),
                     // and the copy kept just below may rotate this very file out: it is read from its own copy beside
                     // it, removed when the restore is through (a .tmp left by a failure goes with the day's sweep).
@@ -327,11 +492,14 @@ fun DailyCopiesPane(
                         ?: error(keepFailed)
                     // Not cancelled half way by the page closing (23 Oct 2026, the review), as Main.kt's restore:
                     // a cancelled resume left the book paused, then turned off at its next opening.
-                    withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                    val after = withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
                         // Live sync pauses first, so the restore's own writes are not sent to the phone as
                         // changes (22 Oct 2026, the review: they removed the phone's newer work); it stops once
                         // the restore went through (the two must be joined again), and a failure changes nothing.
                         val door = sync
+                        // Who this device is in the synced book, read while it still syncs: a paused book no longer says it, so
+                        // the relays were never told that the device left and kept parcels for it (22 Dec 2026, the audit).
+                        val self = door?.let { runCatching { com.innovation313.roshankhata.data.LiveSync.identity(it) }.getOrNull() }
                         val wasLive = door != null && runCatching { com.innovation313.roshankhata.data.LiveSync.pause(door) }.getOrDefault(false)
                         try {
                             BackupCodec.restoreLedger(dao, own)
@@ -342,6 +510,10 @@ fun DailyCopiesPane(
                         // The ledger is replaced from here (BC-258, as the phone's BC-245): every step runs whatever the
                         // one before did, a failure goes to errors.log, and none of them can say "not restored".
                         RestoreAfterCommit.run(listOf(
+                            RestoreAfterCommit.Step("restore tell relays") {
+                                // Before live sync is turned off, which forgets the relays; waited for a few seconds at most.
+                                if (wasLive && door != null && self != null) com.innovation313.roshankhata.data.LiveCloud.leaveWithin(door, self)
+                            },
                             RestoreAfterCommit.Step("restore end live sync") {
                                 if (wasLive && door != null) com.innovation313.roshankhata.data.LiveSync.disable(door, com.innovation313.roshankhata.data.LiveSync.OFF_RESTORED)
                             },
@@ -358,23 +530,36 @@ fun DailyCopiesPane(
                     }
                     // The page's own refresh: a failure of it is told to errors.log, the book is replaced all the same.
                     RestoreAfterCommit.guarded("restore refresh page") { onRestored() }
-                    restoredTitle to ""
-                }.getOrElse { e -> damagedTitle to (if (e is IllegalStateException) e.message ?: failed else failed) }
+                    restoredTitle to (if (after.profileNotSet) noDetails else "")
+                }.getOrElse { e ->
+                    DeskKit.note("Restoring a daily copy", e)
+                    notDone to (if (e.message == keepFailed) keepFailed else failed)
+                }
                 version++
             }
         }
         val title = word(W.snapshot_restore_title)
         AppDialog(onCloseRequest = { asking = null }, onPreviewKeyEvent = escCloses { asking = null }, title = title,
             state = rememberDialogState(width = fitW(560.dp), height = fitH(520.dp))) {
-            DialogFrame(title, subtitle = Format.dateTime(f.lastModified()), onClose = { asking = null }, footer = {
+            DialogFrame(title, subtitle = copyDay(f), onClose = { asking = null }, footer = {
                 CancelButton({ asking = null }, kind = ButtonKind.STANDARD)
-                // A copy that does not read is still offered: the restore says it is damaged.
-                FluentButton(word(W.snapshot_restore_action), { restore() }, kind = ButtonKind.DANGER, enabled = parsed == null || mayReplace(loss, agreed))
+                // Nothing can come of a copy that was not read: it has no Restore, only why.
+                if (read !is CopyRead.Refused) FluentButton(word(W.snapshot_restore_action), { restore() }, kind = ButtonKind.DANGER, enabled = mayRestore(read, loss, agreed))
             }) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (data != null) LossNote(loss, agreed) { agreed = it }
-                    if (live) Text(word(W.restore_stops_live), color = c.ink, fontWeight = FontWeight.Medium)
-                    Text(word(W.snapshot_restore_warning, Format.dateTime(f.lastModified())), color = c.ink, fontSize = 14.sp)
+                    when (val now = read) {
+                        CopyRead.Reading -> StatusText(word(W.copy_reading), bad = false)
+                        is CopyRead.Refused -> {
+                            val (head, why) = refusedCopy(words, now.why)
+                            StatusText(head, bad = true)
+                            Text(why, color = c.ink, fontSize = 14.sp)
+                        }
+                        is CopyRead.Ready -> LossNote(loss, agreed) { agreed = it }
+                    }
+                    if (read !is CopyRead.Refused) {
+                        if (live) Text(word(W.restore_stops_live), color = c.ink, fontWeight = FontWeight.Medium)
+                        Text(word(W.snapshot_restore_warning, copyDay(f)), color = c.ink, fontSize = 14.sp)
+                    }
                 }
             }
         }
@@ -385,9 +570,8 @@ fun DailyCopiesPane(
 /** A group's head in the copies list. */
 @Composable
 private fun CopiesHead(text: String) {
-    Text(text, Modifier.fillMaxWidth().background(Look.layerAlt).padding(horizontal = 16.dp, vertical = 8.dp),
+    Text(text, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
         color = LocalRoshanColors.current.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-    Rule()
 }
 
 /**
@@ -398,7 +582,9 @@ private fun CopiesHead(text: String) {
 @Composable
 private fun OutsideFolderCard(folder: File?, dir: File?, onFolder: (File?) -> Unit, dao: KhataDao) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    // Stopping leaves the shop with no copy outside this computer, so it is asked (one stray click ended it).
+    var stopping by remember { mutableStateOf(false) }
     var told by remember { mutableStateOf<String?>(null) }
     val cancelledWord = word(W.backup_prot_first_cancelled)
     val noLockWord = word(W.backup_pw_no_lock)
@@ -435,7 +621,7 @@ private fun OutsideFolderCard(folder: File?, dir: File?, onFolder: (File?) -> Un
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FillButton(chooseTitle, c.brandGreen) {
+            FillButton(chooseTitle, Look.accent) {
                 // D14: copies in this folder leave the computer, so they are locked: the first time asks for the password
                 // (and a hint) before the folder is kept; cancelled, the folder is not set and nothing is written.
                 chooseFolder(chooseTitle, folder, chooserWords)?.let { chosen ->
@@ -449,9 +635,11 @@ private fun OutsideFolderCard(folder: File?, dir: File?, onFolder: (File?) -> Un
                     }
                 }
             }
-            if (folder != null) FluentButton(word(W.auto_folder_stop), { onFolder(null) }, kind = ButtonKind.DANGER)
+            if (folder != null) FluentButton(word(W.auto_folder_stop), { stopping = true }, kind = ButtonKind.DANGER)
         }
     }
+    if (stopping && folder != null) AskDialog(word(W.auto_folder_stop), word(W.copy_stop_ask, folder.absolutePath), word(W.auto_folder_stop),
+        onConfirm = { stopping = false; onFolder(null) }, onDismiss = { stopping = false }, danger = true)
     told?.let { TellDialog(word(W.auto_folder_title), it, { told = null }) }
 }
 

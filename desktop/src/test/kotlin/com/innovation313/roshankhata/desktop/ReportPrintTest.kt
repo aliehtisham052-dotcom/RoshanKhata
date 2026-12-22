@@ -96,4 +96,13 @@ class ReportPrintTest {
             assertTrue("$tag report page 1 looks empty ($ink inked points)", ink > 500)
         }
     }
+
+    @Test
+    fun `two years show the year`() {
+        // "05 Mar, 14:10" over the whole book may be either year's (22 Dec 2026, the audit).
+        val noon = 1_760_000_000_000L
+        assertEquals("dd MMM, HH:mm", rowDayPattern(noon, noon + 86_400_000L))
+        assertEquals("dd MMM yy, HH:mm", rowDayPattern(noon, noon + 366L * 86_400_000L))
+        assertEquals("d MMM yy", registerDayPattern(noon, noon + 366L * 86_400_000L))
+    }
 }

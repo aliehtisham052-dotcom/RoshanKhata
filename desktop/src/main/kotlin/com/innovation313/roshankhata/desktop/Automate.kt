@@ -5,16 +5,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.rememberDialogState
@@ -51,34 +55,36 @@ internal fun hourWord(hour: Int): String {
 @Composable
 fun AutomationsDialog(settings: DesktopAutomationSettings, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
-    var tick by remember { mutableStateOf(0) }
+    // Each one's switch and hour as this window shows them: the list was built anew after every change, and the keyboard
+    // lost its place in it.
+    val ons = remember { mutableStateMapOf<Automations.Kind, Boolean>().apply { Automations.Kind.values().forEach { put(it, settings.isOn(it)) } } }
+    val hours = remember { mutableStateMapOf<Automations.Kind, Int>().apply { Automations.Kind.values().forEach { put(it, settings.hour(it)) } } }
     var picking by remember { mutableStateOf<Automations.Kind?>(null) }
     AppDialog(onCloseRequest = onClose, title = word(W.auto_title), state = rememberDialogState(width = fitW(520.dp), height = fitH(620.dp))) {
         DialogFrame(word(W.auto_title), onClose = onClose, footer = { FluentButton(word(W.ok), onClose, kind = ButtonKind.ACCENT) }) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(word(W.auto_help), color = c.textMuted, fontSize = 13.sp)
-                key(tick) {
-                    Automations.Kind.values().forEach { kind ->
-                        val on = settings.isOn(kind)
-                        Column(Modifier.fillMaxWidth().card().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(word(kind.word), Modifier.weight(1f), color = c.ink, fontSize = 14.sp, maxLines = 2)
-                                Switch(on, { settings.setOn(kind, it); tick++ },
-                                    colors = SwitchDefaults.colors(checkedTrackColor = Look.pickedFill, checkedThumbColor = Look.onPicked))
-                            }
-                            FluentButton(word(W.auto_at_time, hourWord(settings.hour(kind))), { if (on) picking = kind },
-                                kind = ButtonKind.SUBTLE, enabled = on)
+                Automations.Kind.values().forEach { kind ->
+                    val on = ons[kind] == true
+                    Column(Modifier.fillMaxWidth().card().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        // The switch and its name are one: the words turn it too, and a screen reader says both.
+                        Row(
+                            Modifier.fillMaxWidth().clip(Look.ctl).toggleable(on, role = Role.Switch) { settings.setOn(kind, it); ons[kind] = settings.isOn(kind) },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(word(kind.word), Modifier.weight(1f), color = c.ink, fontSize = 14.sp, maxLines = 2)
+                            Switch(on, null, colors = SwitchDefaults.colors(checkedTrackColor = Look.pickedFill, checkedThumbColor = Look.onPicked))
                         }
+                        FluentButton(word(W.auto_at_time, hourWord(hours[kind] ?: kind.defaultHour)), { if (on) picking = kind },
+                            kind = ButtonKind.SUBTLE, enabled = on)
                     }
                 }
             }
         }
     }
     picking?.let { kind ->
-        PickDialog(word(W.auto_pick_hour), (0..23).map { hourWord(it) }, chosen = settings.hour(kind),
-            onPick = { h -> settings.setHour(kind, h); picking = null; tick++ }, onDismiss = { picking = null })
+        PickDialog(word(W.auto_pick_hour), (0..23).map { hourWord(it) }, chosen = hours[kind] ?: kind.defaultHour,
+            onPick = { h -> settings.setHour(kind, h); hours[kind] = settings.hour(kind); picking = null }, onDismiss = { picking = null })
     }
 }
 
-@Composable
-private fun key(k: Any, content: @Composable () -> Unit) = androidx.compose.runtime.key(k) { content() }

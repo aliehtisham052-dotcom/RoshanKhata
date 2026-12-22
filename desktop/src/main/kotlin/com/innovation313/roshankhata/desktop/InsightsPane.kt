@@ -56,18 +56,25 @@ import kotlinx.coroutines.withContext
 @Composable
 fun InsightsPane(dao: KhataDao, reload: Int, onOpen: (Long) -> Unit = {}) {
     val c = LocalRoshanColors.current
-    var data by remember { mutableStateOf<SaleInsights?>(null) }
-    var profit by remember { mutableStateOf<Pair<Profit.ProfitReport, Profit.ProfitReport>?>(null) }
+    var load by remember { mutableStateOf<LoadState<SaleInsights>>(LoadState.Reading) }
+    var profitLoad by remember { mutableStateOf<LoadState<Pair<Profit.ProfitReport, Profit.ProfitReport>>>(LoadState.Reading) }
+    var again by remember { mutableStateOf(0) }
     var lapsed by remember { mutableStateOf<List<com.innovation313.roshankhata.data.Lapsed.Customer>?>(null) }
-    LaunchedEffect(reload) {
-        data = withContext(Dispatchers.IO) { Insights.thisMonth(dao) }
+    LaunchedEffect(reload, again) {
+        if (load !is LoadState.Ready) load = LoadState.Reading
+        if (profitLoad !is LoadState.Ready) profitLoad = LoadState.Reading
+        load = loadOrFail("Sale insights") { withContext(Dispatchers.IO) { Insights.thisMonth(dao) } }
         // Profit reads the sale and bill lines twice more; it comes after, so the first figures are not held up.
-        profit = withContext(Dispatchers.IO) { runCatching { Profit.thisMonth(dao) to Profit.lastMonth(dao) }.getOrNull() }
+        profitLoad = loadOrFail("Profit") { withContext(Dispatchers.IO) { Profit.thisMonth(dao) to Profit.lastMonth(dao) } }
         // Customers who stopped coming (3 Nov 2026), read last: one grouped read of the khata.
         lapsed = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.Lapsed.list(dao) }.getOrNull() }
     }
     FluentPage(word(W.insights_title), word(W.insights_subtitle)) {
-        val d = data ?: return@FluentPage
+        val d = (load as? LoadState.Ready)?.value ?: run {
+            LoadBox(load, { again++ }) { }
+            return@FluentPage
+        }
+        val profit = (profitLoad as? LoadState.Ready)?.value
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             FigureCard(word(W.insights_today_received), Format.money(d.todayReceived), Look.accent, Modifier.weight(1f), icon = "ic_arrow_got", tint = Look.accentTint)
             FigureCard(word(W.insights_today_given), Format.money(d.todayGiven), c.owedToMe, Modifier.weight(1f), icon = "ic_arrow_gave", tint = Look.getTint)
@@ -77,10 +84,10 @@ fun InsightsPane(dao: KhataDao, reload: Int, onOpen: (Long) -> Unit = {}) {
             val wide = maxWidth >= 760.dp
             if (wide) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 MonthSaleCard(d, Modifier.weight(1f))
-                ProfitCard(profit?.first, profit?.second, Modifier.weight(1f))
+                ProfitCard(profitLoad, { again++ }, Modifier.weight(1f))
             } else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 MonthSaleCard(d, Modifier.fillMaxWidth())
-                ProfitCard(profit?.first, profit?.second, Modifier.fillMaxWidth())
+                ProfitCard(profitLoad, { again++ }, Modifier.fillMaxWidth())
             }
         }
         MonthsCard(d.monthlySales)
@@ -94,7 +101,7 @@ fun InsightsPane(dao: KhataDao, reload: Int, onOpen: (Long) -> Unit = {}) {
                 RankCard(word(W.insights_profit_top), word(W.insights_profit_top_none), gains.map { it.name to it.profit }, m) { i -> Format.money(gains[i].profit) }
             }
             val customers: @Composable (Modifier) -> Unit = { m ->
-                RankCard(word(W.insights_top_customers), word(W.insights_no_sales), d.topCustomers.map { Format.name(it.name) to it.total }, m, ink = c.owedToMe) { i -> Format.money(d.topCustomers[i].total) }
+                RankCard(word(W.insights_top_customers), word(W.insights_no_sales), d.topCustomers.map { Format.name(it.name) to it.total }, m) { i -> Format.money(d.topCustomers[i].total) }
             }
             if (wide) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 products(Modifier.weight(1f)); earned(Modifier.weight(1f)); customers(Modifier.weight(1f))
@@ -118,6 +125,9 @@ fun InsightsPane(dao: KhataDao, reload: Int, onOpen: (Long) -> Unit = {}) {
     }
 }
 
+/** A card's own figure, the largest size that fits it (sp). */
+private val CARD_SIZES = listOf(26, 22, 18, 16, 14)
+
 /** How many of the customers who stopped coming the page lists; the count says the rest. */
 private const val LAPSED_SHOWN = 12
 
@@ -134,7 +144,7 @@ private fun InsightCard(title: String, modifier: Modifier, content: @Composable 
 private fun MonthSaleCard(d: SaleInsights, modifier: Modifier) {
     val c = LocalRoshanColors.current
     InsightCard(word(W.insights_total_sale), modifier) {
-        Text(Format.money(d.thisMonthTotal), color = c.ink, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+        MoneyText(Format.money(d.thisMonthTotal), c.ink, sizes = CARD_SIZES, weight = FontWeight.Bold)
         val pct = d.changePercent
         Text(
             when {
@@ -152,24 +162,24 @@ private fun MonthSaleCard(d: SaleInsights, modifier: Modifier) {
  * and how much of the month's sales it stands on; a dash and what it needs when nothing could be worked out.
  */
 @Composable
-private fun ProfitCard(now: Profit.ProfitReport?, last: Profit.ProfitReport?, modifier: Modifier) {
+private fun ProfitCard(load: LoadState<Pair<Profit.ProfitReport, Profit.ProfitReport>>, onRetry: () -> Unit, modifier: Modifier) {
     val c = LocalRoshanColors.current
     fun signed(v: Double) = if (v < 0) "−" + Format.money(v) else Format.money(v)
     InsightCard(word(W.insights_profit_title), modifier) {
-        if (now == null) {
-            Text("…", color = c.textMuted, fontSize = 26.sp)
+        val (now, last) = (load as? LoadState.Ready)?.value ?: run {
+            LoadBox(load, onRetry) { }
             return@InsightCard
         }
         if (now.isEmpty) {
             Text("—", color = c.textMuted, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text(word(W.insights_profit_none), color = c.textMuted, fontSize = 13.sp)
         } else {
-            Text(signed(now.grossProfit), color = if (now.grossProfit < 0) c.owedToMe else Look.accent, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            MoneyText(signed(now.grossProfit), if (now.grossProfit < 0) c.owedToMe else Look.accent, sizes = CARD_SIZES, weight = FontWeight.Bold)
             Text(word(W.insights_profit_after_expenses, signed(now.netAfterExpenses), Format.money(now.expenses)), color = c.ink, fontSize = 13.sp)
             val pct = now.coveragePercent
             Text(if (pct == null) word(W.insights_profit_none) else word(W.insights_profit_coverage, pct), color = c.textMuted, fontSize = 12.sp)
         }
-        if (last != null && !last.isEmpty) Text(word(W.insights_profit_last_month, signed(last.grossProfit)), color = c.inkSoft, fontSize = 12.sp)
+        if (!last.isEmpty) Text(word(W.insights_profit_last_month, signed(last.grossProfit)), color = c.inkSoft, fontSize = 12.sp)
     }
 }
 
@@ -193,7 +203,7 @@ private fun MonthsCard(months: List<MonthSale>) {
                 val share = (m.total / best.value.total).toFloat().coerceIn(0.015f, 1f)
                 val on = i == chosen
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).press(RoundedCornerShape(6.dp)) { chosen = i }.padding(horizontal = 2.dp),
+                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).press(RoundedCornerShape(6.dp), selected = on, name = m.fullLabel) { chosen = i }.padding(horizontal = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {

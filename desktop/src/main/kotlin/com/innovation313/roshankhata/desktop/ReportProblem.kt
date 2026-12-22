@@ -2,19 +2,13 @@ package com.innovation313.roshankhata.desktop
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,14 +20,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
-import java.awt.Toolkit
-import java.awt.datatransfer.StringSelection
 import java.io.File
 import java.net.URI
 import java.text.SimpleDateFormat
@@ -75,13 +66,19 @@ object CrashLog {
         f.writeText(text, Charsets.UTF_8)
     }
 
-    /** The newest record, or null when nothing has ever crashed. */
-    fun latest(home: File): String? {
+    /** How old a record may be and still be sent: an old crash, long mended, went with every report (22 Dec 2026, H5-11). */
+    private const val SEND_MS = 7L * 24 * 60 * 60 * 1000
+
+    /** The newest record, or null when nothing crashed in the last week. */
+    fun latest(home: File, now: Long = System.currentTimeMillis()): String? {
         val f = file(home)
         if (!f.isFile) return null
         val text = f.readText(Charsets.UTF_8)
         val i = text.lastIndexOf("=== ")
-        return if (i < 0) null else text.substring(i).take(6000)
+        if (i < 0) return null
+        // "=== 2026-12-22 09:15:00  v…": a head that cannot be read is not held back.
+        val at = runCatching { SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH).parse(text.substring(i + 4).take(19)).time }.getOrNull()
+        return if (at != null && now - at > SEND_MS) null else text.substring(i).take(6000)
     }
 }
 
@@ -114,7 +111,7 @@ fun ReportProblemDialog(words: Words, home: File, onClose: () -> Unit) {
         appendLine(text.trim())
         appendLine()
         append(pcContext())
-        if (crash != null) { appendLine(); appendLine(words.text(W.report_crash_included)); appendLine(crash) }
+        if (crash != null) { appendLine(); appendLine(words.text(W.report_crash_included_pc)); appendLine(crash) }
     }
     fun subject() = words.text(W.report_subject, words.text(kind))
 
@@ -130,8 +127,8 @@ fun ReportProblemDialog(words: Words, home: File, onClose: () -> Unit) {
             FluentButton(word(W.report_copy), {
                 if (text.isBlank()) told = empty
                 else {
-                    runCatching { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(subject() + "\n\n" + body()), null) }
-                    told = words.text(W.report_copied)
+                    // "Copied" only when it was: another program can hold the clipboard, and old text was pasted instead.
+                    told = words.text(if (copyText(subject() + "\n\n" + body())) W.report_copied else W.copy_failed_clip)
                 }
             }, kind = ButtonKind.STANDARD)
             FluentButton(word(W.report_open_mail), {
@@ -142,18 +139,18 @@ fun ReportProblemDialog(words: Words, home: File, onClose: () -> Unit) {
                     val full = body()
                     val cut = full.length > MAIL_BODY_MAX
                     val uri = "mailto:innovation313.support@gmail.com?subject=" + enc(subject()) + "&body=" + enc(if (cut) full.take(MAIL_BODY_MAX) + "…" else full)
-                    if (cut) runCatching { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(subject() + "\n\n" + full), null) }
-                    told = if (runCatching { java.awt.Desktop.getDesktop().mail(URI(uri)) }.isSuccess) (if (cut) words.text(W.report_copied) else null) else noMail
+                    val copied = !cut || copyText(subject() + "\n\n" + full)
+                    told = if (runCatching { java.awt.Desktop.getDesktop().mail(URI(uri)) }.isSuccess) (if (cut) words.text(if (copied) W.report_copied else W.copy_failed_clip) else null) else noMail
                 }
             }, kind = ButtonKind.ACCENT)
         }) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(word(W.report_what_kind), color = c.ink, fontWeight = FontWeight.Bold)
                 kinds.forEach { k ->
-                    // The words choose too, not only the round button.
-                    Row(Modifier.clip(Look.ctl).press(Look.ctl) { kind = k }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(kind == k, { kind = k })
-                        Text(word(k), Modifier.padding(end = 8.dp), color = c.ink, fontSize = 14.sp)
+                    // The round button and its words are one choice: one Tab stop, read out together.
+                    Row(Modifier.clip(Look.ctl).press(Look.ctl, role = androidx.compose.ui.semantics.Role.RadioButton, selected = kind == k) { kind = k }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(kind == k, null)
+                        Text(word(k), Modifier.padding(horizontal = 8.dp, vertical = 6.dp), color = c.ink, fontSize = 14.sp)
                     }
                 }
                 Text(word(W.report_describe), color = c.ink, fontWeight = FontWeight.Bold)
@@ -161,7 +158,7 @@ fun ReportProblemDialog(words: Words, home: File, onClose: () -> Unit) {
                 Text(word(W.report_pc_privacy), color = c.textMuted, fontSize = 12.sp)
                 // Everything that will be sent, as it will be sent (the audit: 1,200 letters of the error were shown
                 // and up to 6,000 went).
-                Text(pcContext() + (crash?.let { "\n" + words.text(W.report_crash_included) + "\n" + it } ?: ""),
+                Text(pcContext() + (crash?.let { "\n" + words.text(W.report_crash_included_pc) + "\n" + it } ?: ""),
                     Modifier.fillMaxWidth().background(Look.subtle, Look.ctl).padding(10.dp), color = c.textMuted, fontSize = 11.sp)
             }
         }

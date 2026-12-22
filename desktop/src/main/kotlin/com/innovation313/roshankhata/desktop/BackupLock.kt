@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -17,7 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -298,7 +296,8 @@ fun BackupPasswordCard(dao: KhataDao) {
     val st = state
     Column(Modifier.fillMaxWidth().card().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        Text(word(W.backup_prot_explain), color = c.textMuted, fontSize = 13.sp)
+        // The computer's own words: here the copies in a chosen folder, Google Drive's too, are the locked ones.
+        Text(word(W.backup_prot_explain_pc), color = c.textMuted, fontSize = 13.sp)
         // Plainly, in one of two sentences (D14): "Protected with your password" or "Open: anyone with this file can read your book".
         if (st != null) when (BackupProtection.status(filesOn, st)) {
             BackupProtection.Status.PROTECTED -> Text(word(W.backup_prot_status_on), color = c.brandGreenText, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -306,7 +305,7 @@ fun BackupPasswordCard(dao: KhataDao) {
             BackupProtection.Status.UNREADABLE -> Text(word(W.backup_pw_status_unreadable), color = c.owedToMe, fontSize = 13.sp)
             BackupProtection.Status.OPEN -> Text(word(W.backup_prot_status_off), color = c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.press {
+        TickRow(filesOn, word(W.backup_prot_switch)) {
             // Turning it on needs no question; turning it off says what it means first (owner only).
             Gates.need(Access.Permission.BACKUP) {
                 if (filesOn) {
@@ -324,9 +323,6 @@ fun BackupPasswordCard(dao: KhataDao) {
                     }
                 }
             }
-        }) {
-            Checkbox(filesOn, onCheckedChange = null)
-            Text(word(W.backup_prot_switch), color = c.ink, fontSize = 13.sp)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FluentButton(word(if (st is BackupPassword.State.Set) W.backup_pw_change else W.backup_pw_set), {
@@ -440,10 +436,7 @@ private fun NewBackupPasswordDialog(onClose: () -> Unit, firstFile: Boolean = fa
                 Text(word(W.backup_pw_rule), color = c.textMuted, fontSize = 13.sp)
                 problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                 Text(word(W.backup_pw_warning), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.press { agreed = !agreed }) {
-                    Checkbox(agreed, onCheckedChange = { agreed = it })
-                    Text(word(W.backup_pw_agree), color = c.ink, fontSize = 13.sp)
-                }
+                TickRow(agreed, word(W.backup_pw_agree)) { agreed = it }
             }
         }
     }

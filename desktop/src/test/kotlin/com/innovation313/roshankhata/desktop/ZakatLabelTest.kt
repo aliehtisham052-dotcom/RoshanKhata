@@ -28,4 +28,11 @@ class ZakatLabelTest {
         val misread = Zakat.nisab(540.0, gold = false, perTola = true)
         assertTrue("the old label's mistake: about 11.66 times too low", right / misread > 11.6)
     }
+
+    @Test
+    fun `the doubtful line says what the tick does with them`() {
+        // It ended "(excluded)" while the tick beside it counted them (22 Dec 2026, the audit).
+        assertEquals(W.doubtful_receivables, doubtfulWord(counted = false))
+        assertEquals(W.doubtful_receivables_counted, doubtfulWord(counted = true))
+    }
 }

@@ -42,6 +42,17 @@ class BookExportTest {
 }
 
 class PhoneCellTest {
+    /** The app's own list brought back in keeps every phone as it was written (22 Dec 2026, the audit, H2-04). */
+    @org.junit.Test fun phonesComeBackAsWritten() {
+        val phones = listOf("03001234567", "+923001234567", "0300 1234567", "")
+        val text = BookExport.customersCsv(
+            phones.mapIndexed { i, p -> PartyWithBalance(i + 1L, "Hina $i", p.ifEmpty { null }, true, null, 100.0) },
+            listOf("Name", "Phone", "Balance")
+        )
+        val back = com.innovation313.roshankhata.data.CsvImport.parse(text).associate { it.name to it.phone.orEmpty() }
+        phones.forEachIndexed { i, p -> org.junit.Assert.assertEquals(p, back["Hina $i"]) }
+    }
+
     @org.junit.Test fun aPhoneKeepsItsFirstZeroInExcel() {
         org.junit.Assert.assertEquals("=\"03001234567\"", BookExport.phoneCell("03001234567"))
         org.junit.Assert.assertEquals("=\"+923001234567\"", BookExport.phoneCell("+923001234567"))

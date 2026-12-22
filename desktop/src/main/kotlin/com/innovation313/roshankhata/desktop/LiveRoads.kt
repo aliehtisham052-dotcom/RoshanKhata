@@ -24,8 +24,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.innovation313.roshankhata.screens.LocalRoshanColors
+import com.innovation313.roshankhata.words.W
+import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.launch
 
 /** Which road the window draws as in use. */
@@ -41,7 +46,8 @@ enum class LiveRoad { WIFI, RELAY, DOWN, IDLE }
 fun LiveRoads(road: LiveRoad, modifier: Modifier = Modifier) {
     val c = LocalRoshanColors.current
     val green = Look.accent
-    val grey = c.textMuted.copy(alpha = 0.55f)
+    // 3:1 on the card, day and night (it was 2.22:1 by day): an idle road is still seen.
+    val grey = c.textMuted.copy(alpha = 0.8f)
     val red = c.owedToMe
     val ink = c.ink
     val card = Look.layer
@@ -64,7 +70,14 @@ fun LiveRoads(road: LiveRoad, modifier: Modifier = Modifier) {
             }
         }
     }
-    Canvas(modifier.fillMaxWidth().height(80.dp)) {
+    // The drawing tells the road by colour alone, so its words stand under it and are read out for it.
+    val said = when (road) {
+        LiveRoad.WIFI -> "WiFi"
+        LiveRoad.RELAY -> word(W.live_relay)
+        LiveRoad.DOWN, LiveRoad.IDLE -> word(W.live_why_unreachable)
+    }
+    androidx.compose.foundation.layout.Column(modifier.fillMaxWidth()) {
+    Canvas(Modifier.fillMaxWidth().height(80.dp).semantics { contentDescription = said }) {
         val rtl = layoutDirection == LayoutDirection.Rtl
         val w = size.width
         val dp1 = 1.dp.toPx()
@@ -115,6 +128,8 @@ fun LiveRoads(road: LiveRoad, modifier: Modifier = Modifier) {
             val x = if (runOut) phoneX else pcX
             drawCircle(green, (28 + 10 * pk) * dp1, Offset(x, roadY - 2 * dp1), alpha = 0.35f * (1f - pk), style = Stroke(2 * dp1))
         }
+    }
+    androidx.compose.material3.Text(said, Modifier.fillMaxWidth(), color = c.inkSoft, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

@@ -7,20 +7,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,10 +23,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.BusinessDeleteSummary
+import com.innovation313.roshankhata.data.CustomerLink
 import com.innovation313.roshankhata.data.DesktopDatabase
+import com.innovation313.roshankhata.data.FileReplace
 import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.LiveCloud
 import com.innovation313.roshankhata.data.syncSql
@@ -62,7 +58,18 @@ class Businesses(private val home: File) {
     data class Business(val id: Long, val name: String?)
 
     private val file = File(home, "businesses.properties")
-    private val props = Properties().apply { if (file.isFile) file.reader(Charsets.UTF_8).use { load(it) } }
+    /**
+     * The list, or the one kept before it when a power cut left this one blank or broken (22 Dec 2026, the audit: a blank
+     * file read as "one shop", and the others were gone from the window with their books still on the disk).
+     */
+    private val props = Properties().also { all ->
+        FileReplace.readOrBak(file) { f ->
+            val read = Properties().apply { f.reader(Charsets.UTF_8).use { load(it) } }
+            all.clear()
+            all.putAll(read)
+            read.isNotEmpty()
+        }
+    }
 
     fun dbFile(id: Long) = File(home, if (id == 1L) "khata.db" else "khata_b$id.db")
     fun settingsFile(id: Long) = File(home, if (id == 1L) "shop.properties" else "shop_b$id.properties")
@@ -79,6 +86,39 @@ class Businesses(private val home: File) {
         val ids = (props.getProperty(KEY_IDS)?.split(',')?.mapNotNull { it.trim().toLongOrNull() } ?: emptyList())
         return (listOf(1L) + ids.filter { it != 1L }).distinct().map { Business(it, props.getProperty("name.$it")?.takeIf { n -> n.isNotBlank() }) }
     }
+
+    /**
+     * Books on this computer no line of the list names, oldest first: what is left of a list that was lost for good (its
+     * kept copy too). Never one that was deleted here, and only real SQLite files. Reads the folder: off the window's thread.
+     */
+    @Synchronized
+    fun unlisted(): List<Business> {
+        val known = list().map { it.id }.toSet() + deletedIds()
+        val name = Regex("""^khata_b(\d+)\.db$""")
+        return home.listFiles().orEmpty()
+            .mapNotNull { f -> name.find(f.name)?.groupValues?.get(1)?.toLongOrNull()?.takeIf { it > 1L && it !in known && isBook(f) } }
+            .sorted()
+            .map { id -> Business(id, runCatching { FileShopSettings(settingsFile(id)).businessName() }.getOrNull()?.takeIf { it.isNotBlank() }) }
+    }
+
+    /** [found] listed again, under the names their own settings keep. */
+    @Synchronized
+    fun addBack(found: List<Business>) {
+        val ids = list().map { it.id }
+        val new = found.filter { it.id !in ids && dbFile(it.id).isFile }
+        if (new.isEmpty()) return
+        props.setProperty(KEY_HIGHEST, maxOf(highest(), new.maxOf { it.id }).toString())
+        props.setProperty(KEY_IDS, (ids + new.map { it.id }).joinToString(","))
+        new.forEach { b -> b.name?.let { props.setProperty("name.${b.id}", it) } }
+        save()
+    }
+
+    /** The shops deleted here: a file of one that comes back (a cloud folder, a stopped delete) is not a lost shop. */
+    private fun deletedIds(): Set<Long> = props.getProperty(KEY_DELETED)?.split(',')?.mapNotNull { it.trim().toLongOrNull() }?.toSet().orEmpty()
+
+    /** A real SQLite book: its first 16 bytes say so. */
+    private fun isBook(f: File): Boolean =
+        runCatching { f.inputStream().use { s -> String(s.readNBytes(16), Charsets.US_ASCII) } == "SQLite format 3\u0000" }.getOrDefault(false)
 
     /** The device a business's book syncs with live, or null; kept here so the list can say so without opening each book. */
     fun live(id: Long): String? = props.getProperty("live.$id")?.takeIf { it.isNotBlank() }
@@ -148,6 +188,9 @@ class Businesses(private val home: File) {
 
     fun canDelete(id: Long): Boolean = id != 1L && id != activeId()
 
+    /** A book another program holds open, so it could not be removed; nothing of the shop was deleted. */
+    class BookInUse(name: String) : java.io.IOException("The book $name could not be removed: another program is using it")
+
     /**
      * The business removed from this computer: its book, settings, daily copies, shop pictures, customer
      * photos, card and poster settings and any book set aside after damage, then its row (R04/R43, 23 Oct
@@ -163,10 +206,11 @@ class Businesses(private val home: File) {
         // keep leaving parcels for a book that is gone.
         // Only a real SQLite book is opened for it (its first 16 bytes say so): a file that is not one must never be
         // held open by a failed open while it is being deleted (Windows keeps an open file from going).
-        val isBook = runCatching { db.inputStream().use { s -> String(s.readNBytes(16), Charsets.US_ASCII) } == "SQLite format 3\u0000" }.getOrDefault(false)
-        if (isBook) runCatching {
+        if (isBook(db)) runCatching {
             val book = DesktopDatabase.open(db)
             try {
+                // Its customers' pages first (22 Dec 2026, H4-10): they stayed online for 180 days with nobody able to stop them.
+                runCatching { stopLinks(book, KhataLinkDesk.place(home), db.absolutePath, KhataLinkDesk.look(FileShopSettings(settingsFile(id)), null)) }
                 kotlinx.coroutines.runBlocking {
                     kotlinx.coroutines.withTimeoutOrNull(5_000L) { LiveCloud.leaveAll(book.syncSql()) }
                 }
@@ -174,14 +218,14 @@ class Businesses(private val home: File) {
         }
         // The book first: one Windows holds stays, and with it everything else and the row.
         listOf(db, File(db.path + "-wal"), File(db.path + "-shm"), File(db.path + "-journal")).forEach { it.delete() }
-        if (db.exists()) throw java.io.IOException("The book ${db.name} could not be removed: another program is using it")
+        if (db.exists()) throw BookInUse(db.name)
         // Everything else that is this business's by its number.
         val sameName = { f: File -> f.name.startsWith(db.name + ".corrupt-") || f.name.startsWith(db.name + ".recovering") }
         home.listFiles()?.filter(sameName)?.forEach { it.delete() }
-        listOf(settingsFile(id), File(settingsFile(id).path + ".tmp"), File(home, "card_b$id.properties"), File(home, "poster_b$id.properties"),
-            File(home, "reminders_b$id.properties"), File(home, "reminders_b$id.properties.tmp"),
-            aliasFile(id), File(aliasFile(id).path + ".tmp"))
-            .forEach { it.delete() }
+        // Each with the copy a save keeps beside it ([FileReplace]) and one a power cut left half written.
+        listOf(settingsFile(id), File(home, "card_b$id.properties"), File(home, "poster_b$id.properties"),
+            File(home, "reminders_b$id.properties"), aliasFile(id))
+            .forEach { f -> listOf("", ".tmp", ".bak", ".bak.tmp").forEach { File(f.path + it).delete() } }
         listOf(DailyCopies.dir(home, id), File(home, "profile/b$id"), Photos.partyDir(home, id), EntrySignatures.dir(home, id)).forEach { it.deleteRecursively() }
         // The highest id stays remembered, so this one is never given out again.
         props.setProperty(KEY_HIGHEST, maxOf(highest(), id).toString())
@@ -192,22 +236,50 @@ class Businesses(private val home: File) {
         props.remove("book.$id")
         props.setProperty(KEY_IDS, list().map { it.id }.filter { it != id && it != 1L }.joinToString(","))
         props.remove("name.$id")
+        props.setProperty(KEY_DELETED, (deletedIds() + id).sorted().joinToString(","))
         save()
+        // Twice: the list kept beside the new one is the one before it, and would still name the shop just deleted.
+        runCatching { save() }
     }
 
+    /**
+     * Every customer's page of [book] taken back and the server told once, waited for [LINKS_MS] at most; then this
+     * computer's own notes of them go. Offline, the pages go by themselves after their time: it never stops the delete.
+     */
+    internal fun stopLinks(
+        book: com.innovation313.roshankhata.data.KhataDatabase, place: CustomerLink.Place, scope: String, look: CustomerLink.Look,
+        http: CustomerLink.Http = CustomerLink.plain, root: String? = CustomerLink.base
+    ) = kotlinx.coroutines.runBlocking {
+        val dao = book.khataDao()
+        CustomerLink.stopAll(dao)
+        val ids = dao.allSettingsForBackup().map { it.key }.filter { it.startsWith(CustomerLink.GONE) }.map { it.removePrefix(CustomerLink.GONE) }
+        if (ids.isEmpty()) return@runBlocking
+        val going = kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+            runCatching { CustomerLink.flush(dao, place, scope, look, KhataLinkDesk.bookKey(book), http = http, root = root) }
+        }
+        kotlinx.coroutines.withTimeoutOrNull(LINKS_MS) { going.join() }
+        // CustomerLink's note keys: what was sent, its counter, its stop mark; and this book's own two.
+        ids.forEach { id -> listOf("clinksent|", "clinkq|", "clinkstop|").forEach { place.put(it + id, null) } }
+        listOf("clinkclaim|", "clinkother|").forEach { place.put(it + scope, null) }
+    }
+
+    @Synchronized
     private fun save() {
         home.mkdirs()
         val tmp = File(file.path + ".tmp")
         tmp.writer(Charsets.UTF_8).use { props.store(it, "Roshan Khata businesses") }
         // Swapped in one step (21 Oct 2026): Windows will not rename over a file, and the old way deleted
-        // the settings first — a power cut in between lost them all (App Lock, counter mode, the backup folder).
-        replaceAtomically(tmp, file)
+        // the settings first — a power cut in between lost them all (App Lock, counter mode, the backup folder). Forced to
+        // the disk before the swap, and the list before it kept (22 Dec 2026).
+        FileReplace.atomically(tmp, file)
     }
 
     private companion object {
         const val KEY_IDS = "ids"
         const val KEY_ACTIVE = "active"
         const val KEY_HIGHEST = "highest"
+        const val KEY_DELETED = "deleted"
+        const val LINKS_MS = 20_000L
     }
 }
 
@@ -232,7 +304,8 @@ fun BusinessesDialog(
 ) {
     val c = LocalRoshanColors.current
     val words = com.innovation313.roshankhata.words.LocalWords.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
     var version by remember { mutableIntStateOf(0) }
     val list = remember(version) { businesses.list() }
     var newName by remember { mutableStateOf("") }
@@ -246,20 +319,35 @@ fun BusinessesDialog(
 
     // A business with no name yet reads as the app's own name, in the owner's language (it was English).
     val unnamed = word(W.app_name)
-    fun shown(b: Businesses.Business): String =
-        settingsOf(b.id).businessName() ?: b.name?.takeIf { it.isNotBlank() } ?: unnamed
+    // Each shop's own name, and the lost shops, read once per change of the list and off the window's thread (22 Dec 2026,
+    // the audit: every key typed in the Add box read and parsed five shops' files again).
+    var names by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
+    var lost by remember { mutableStateOf<List<Businesses.Business>>(emptyList()) }
+    LaunchedEffect(version) {
+        withContext(Dispatchers.IO) {
+            val read = list.mapNotNull { b -> runCatching { settingsOf(b.id).businessName() }.getOrNull()?.let { b.id to it } }.toMap()
+            read to runCatching { businesses.unlisted() }.getOrDefault(emptyList())
+        }.let { (read, found) -> names = read; lost = found }
+    }
+    fun shown(b: Businesses.Business): String = names[b.id] ?: b.name?.takeIf { it.isNotBlank() } ?: unnamed
 
     fun add() {
-        if (newName.isBlank()) { problem = needName; return }
-        val b = businesses.create(newName)
-        // The new shop's own name in its own settings, so statements print it; its country, currency and
-        // calendar start as the open shop's (the phone's copyRegion).
-        FileShopSettings(businesses.settingsFile(b.id)).apply {
-            setBusinessName(newName)
-            runCatching { copyRegionFrom(FileShopSettings(businesses.settingsFile(businesses.activeId()))) }
+        val typed = newName
+        if (typed.isBlank()) { problem = needName; return }
+        saving.run(scope) {
+            val b = withContext(Dispatchers.IO) {
+                businesses.create(typed).also { b ->
+                    // The new shop's own name in its own settings, so statements print it; its country, currency and
+                    // calendar start as the open shop's (the phone's copyRegion).
+                    FileShopSettings(businesses.settingsFile(b.id)).apply {
+                        setBusinessName(typed)
+                        runCatching { copyRegionFrom(FileShopSettings(businesses.settingsFile(businesses.activeId()))) }
+                    }
+                }
+            }
+            newName = ""
+            onSwitch(b.id)
         }
-        newName = ""
-        onSwitch(b.id)
     }
 
     // In the app's frame (Marhala 4, part 10 — the audit: the rows were cramped, the add box's label was its hint,
@@ -273,6 +361,18 @@ fun BusinessesDialog(
             FluentButton(word(W.close), onClose, kind = ButtonKind.STANDARD)
         }) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (lost.isNotEmpty()) Row(
+                    Modifier.fillMaxWidth().background(Look.warnTint, Look.card).padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(word(W.shops_found, lost.joinToString(", ") { it.name ?: (unnamed + " " + it.id) }), Modifier.weight(1f), color = c.ink, fontSize = 13.sp)
+                    FluentButton(word(W.restore), {
+                        saving.run(scope) {
+                            withContext(Dispatchers.IO) { businesses.addBack(lost) }
+                            version++
+                        }
+                    }, kind = ButtonKind.ACCENT, enabled = !saving.busy)
+                }
                 list.forEach { b ->
                     val on = b.id == active
                     val name = shown(b)
@@ -289,7 +389,7 @@ fun BusinessesDialog(
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 if (on) Tag(word(W.business_current), Look.accent, Look.layer)
                                 // The book that syncs live with a phone, told apart from the computer's own at a glance (22 Oct 2026).
-                                businesses.live(b.id)?.let { with -> LiveBadge(with) }
+                                businesses.live(b.id)?.let { with -> LiveBadge(if (with.length > 24) with.take(23).trimEnd() + "\u2026" else with) }
                             }
                         }
                         if (!on) FluentButton(word(W.business_switch_open), { onSwitch(b.id) }, kind = ButtonKind.STANDARD)
@@ -306,7 +406,8 @@ fun BusinessesDialog(
                                         try { db.khataDao().deleteSummary() } finally { db.close() }
                                     }
                                 }
-                                unreadable = summary.exceptionOrNull()?.let { failText(words, it) }
+                                // In the owner's words, the reason to errors.log: "Not saved … (an English sentence)" said a read as a save.
+                                unreadable = summary.exceptionOrNull()?.let { DeskKit.note("Reading a shop before its delete", it); words.text(W.business_figures_unknown) }
                                 deleting = b to summary.getOrNull()
                             }
                         }, tint = c.owedToMe)
@@ -319,9 +420,9 @@ fun BusinessesDialog(
                         placeholder = word(W.business_name_hint),
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
                         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { add() }))
-                    FluentButton(word(W.business_add), { add() }, kind = ButtonKind.ACCENT, icon = "ic_add_plain")
+                    FluentButton(word(W.business_add), { add() }, kind = ButtonKind.ACCENT, icon = "ic_add_plain", enabled = !saving.busy)
                 }
-                problem?.let { Text(it, color = c.owedToMe, fontSize = 13.sp) }
+                problem?.let { StatusText(it, bad = true) }
             }
         }
     }
@@ -334,19 +435,27 @@ fun BusinessesDialog(
             DialogFrame(word(W.business_rename), onClose = close, footer = {
                 CancelButton(close, kind = ButtonKind.STANDARD)
                 FluentButton(word(W.save), {
-                    businesses.rename(b.id, name)
-                    settingsOf(b.id).setBusinessName(name)
-                    renaming = null; version++
-                    onRenamed(b.id)
-                }, kind = ButtonKind.ACCENT, enabled = name.isNotBlank())
+                    val typed = name
+                    saving.run(scope) {
+                        withContext(Dispatchers.IO) {
+                            businesses.rename(b.id, typed)
+                            settingsOf(b.id).setBusinessName(typed)
+                        }
+                        renaming = null; version++
+                        onRenamed(b.id)
+                    }
+                }, kind = ButtonKind.ACCENT, enabled = name.isNotBlank() && !saving.busy)
             }) {
-                FluentField(name, { name = it }, Modifier.fillMaxWidth(), label = word(W.business_name_hint))
+                FluentField(name, { name = it }, Modifier.fillMaxWidth(), label = word(W.business_name))
             }
         }
     }
 
     deleting?.let { (b, summary) ->
         val name = shown(b)
+        // Its own currency sign, read once and off the window's thread.
+        var sign by remember(b) { mutableStateOf<String?>(null) }
+        LaunchedEffect(b) { sign = withContext(Dispatchers.IO) { runCatching { settingsOf(b.id).currency() }.getOrNull() } }
         var typed by remember(b) { mutableStateOf("") }
         val close = { if (!busy) deleting = null }
         val title = word(W.business_delete_confirm_title, name)
@@ -359,7 +468,10 @@ fun BusinessesDialog(
                     busy = true
                     scope.launch {
                         val failed = withContext(Dispatchers.IO) { runCatching { businesses.delete(b.id) }.exceptionOrNull() }
-                        problem = failed?.let { failText(words, it) }
+                        problem = failed?.let {
+                            DeskKit.note("Deleting a shop", it)
+                            if (it is Businesses.BookInUse) words.text(W.business_delete_busy) else failText(words, it)
+                        }
                         busy = false
                         deleting = null; version++
                     }
@@ -368,13 +480,14 @@ fun BusinessesDialog(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // The computer's own words: this computer and its daily copies, the chosen folder left alone
                     // (the phone's said "this phone" and "Drive backup").
-                    if (summary != null) Text(
+                    val ownSign = sign
+                    if (summary != null && ownSign != null) Text(
                         word(W.business_delete_confirm_body_pc,
                             summary.partyCount,
                             // Which way that shop's net runs, in that shop's own sign (25 Oct 2026, the audit;
                             // the phone's rule of 23 Oct): it printed unsigned, in the open shop's currency.
                             word(com.innovation313.roshankhata.screens.balanceSideWord(summary.netBalance)) + " " +
-                                Format.money(summary.netBalance, settingsOf(b.id).currency())),
+                                Format.money(summary.netBalance, ownSign)),
                         color = c.ink, fontSize = 14.sp
                     )
                     else unreadable?.let { Text(it, color = c.owedToMe, fontSize = 14.sp) }

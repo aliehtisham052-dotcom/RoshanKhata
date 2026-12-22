@@ -100,4 +100,39 @@ class DailyCopiesTest {
         assertEquals(DailyCopies.Kind.BEFORE_RESTORE, DailyCopies.kindOf(java.io.File("2026-10-25-before-restore-1793000000000.txt")))
         assertEquals(DailyCopies.Kind.BEFORE_MERGE, DailyCopies.kindOf(java.io.File("2026-10-25-before-merge-1793000000000.txt")))
     }
+
+    /** RK-022/RK-023, 22 Dec 2026: the copies stopped, day after day, and nothing said so. */
+    @Test
+    fun `a failed copy is told, from the day it began, until one is made again`() {
+        val home = Files.createTempDirectory("rk-daily").toFile()
+        val db = DesktopDatabase.open(home.resolve("khata.db"))
+        try {
+            val settings = FileShopSettings(home.resolve("shop.properties"))
+            val dir = DailyCopies.dir(home, 1)
+            assertEquals(null, DailyCopies.copyFailedSince(dir))
+            // Where the folder should be there is a file: no copy can be written.
+            home.resolve("daily").writeText("x")
+            val first = System.currentTimeMillis()
+            runBlocking {
+                assertEquals(null, DailyCopies.makeToday(db.khataDao(), settings, dir, now = first))
+                assertEquals(null, DailyCopies.makeToday(db.khataDao(), settings, dir, now = first + 3_600_000L))
+            }
+            assertEquals("since the first one that failed", first, DailyCopies.copyFailedSince(dir)?.first)
+            assertTrue(home.resolve("daily").delete())
+            assertTrue(runBlocking { DailyCopies.makeToday(db.khataDao(), settings, dir) } != null)
+            assertEquals("a good copy ends it", null, DailyCopies.copyFailedSince(dir))
+        } finally {
+            db.close()
+            home.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `a full disk is told apart from any other reason`() {
+        val dir = Files.createTempDirectory("rk-daily").toFile()
+        try {
+            assertEquals(com.innovation313.roshankhata.words.W.copy_failed_space, DailyCopies.whyFailed(dir, 0L, java.io.IOException("There is not enough space on the disk")))
+            assertEquals(com.innovation313.roshankhata.words.W.copy_failed_space, DailyCopies.whyFailed(dir, Long.MAX_VALUE, java.io.IOException("write failed")))
+        } finally { dir.deleteRecursively() }
+    }
 }

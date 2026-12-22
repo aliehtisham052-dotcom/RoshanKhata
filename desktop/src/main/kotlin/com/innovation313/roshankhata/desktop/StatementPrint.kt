@@ -91,23 +91,47 @@ class StatementPrint(
      * takes what fits above its bottom margin, and the closing box gets a page
      * of its own when it would not fit under the last rows.
      */
-    val pages: List<IntRange> by lazy { layoutPages(rows.size) }
+    val pages: List<IntRange> by lazy { layoutPages(details.map { rowHeight(it.size) }) }
 
-    /** The rows each page holds for [count] rows; the last page carries rows beside the closing box. */
-    fun layoutPages(count: Int): List<IntRange> {
+    /**
+     * Each row's goods-and-note line as printed: at most [DETAIL_LINES] lines inside the margins, as the phone's statement
+     * (22 Dec 2026, the audit: four goods and a note ran off the paper and their end was lost). Measured once, on a
+     * scrap picture, so the preview, the PDF and the printer break it alike.
+     */
+    private val details: List<List<String>> by lazy {
+        val g = java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_RGB).createGraphics()
+        try {
+            g.font = Font(PrintFonts.family, Font.PLAIN, 8)
+            rows.map { r ->
+                PrintFonts.wrap(g, com.innovation313.roshankhata.data.Digits.forPrint(rowDetail(words, r.e.entry, r.e.items)), pageW - 2 * margin, DETAIL_LINES)
+            }
+        } finally { g.dispose() }
+    }
+
+    /** The lines row [i]'s detail is printed on (the tests read it). */
+    internal fun detailLines(i: Int): List<String> = details[i]
+
+    /** The rows each page holds, for rows of these [heights]; the last page carries rows beside the closing box. */
+    fun layoutPages(heights: List<Double>): List<IntRange> {
+        val count = heights.size
+        val bottom = PAGE_H - margin
         val out = ArrayList<IntRange>()
         var i = 0
         do {
-            val cap = rowsThatFit(out.isEmpty())
-            val end = minOf(count, i + cap)
+            var end = i
+            var y = firstRowY(out.isEmpty())
+            // A row's own last line stays above the margin; its closing space need not. One row always goes on.
+            while (end < count && (end == i || y + heights[end] - ROW_GAP <= bottom)) { y += heights[end]; end++ }
             out += i until end
             i = end
         } while (i < count)
+        fun closes(rows: IntRange, firstPage: Boolean) = firstRowY(firstPage) + rows.sumOf { heights[it] } + CLOSING_H <= bottom
         val last = out.last()
-        if (last.count() > rowsThatFit(out.size == 1, withClosing = true)) {
+        if (!closes(last, out.size == 1)) {
             // The closing box never opens a page alone (11 Nov 2026, the owner's photo of the phone's statement):
             // the last rows go with it, up to three, never the whole page.
-            val carry = minOf(3, last.count() - 1, rowsThatFit(false, withClosing = true))
+            var carry = minOf(3, last.count() - 1)
+            while (carry >= 1 && !closes((last.last - carry + 1)..last.last, false)) carry--
             if (carry >= 1) {
                 out[out.size - 1] = last.first..(last.last - carry)
                 out += (last.last - carry + 1)..last.last
@@ -118,18 +142,6 @@ class StatementPrint(
 
     /** The first row's baseline on a page, and the room under the table for rows (and the closing box). */
     fun firstRowY(firstPage: Boolean): Double = if (firstPage) (if (periodFrom != null) 214.0 else 190.0) else 132.0
-
-    /**
-     * How many rows fit on a page: each row's last line, 20 pt under its
-     * baseline, stays above the bottom margin. [withClosing]: how many may
-     * stand above the closing box (8 pt and 52 pt under the last row's 36).
-     */
-    fun rowsThatFit(firstPage: Boolean, withClosing: Boolean = false): Int {
-        val y0 = firstRowY(firstPage)
-        val bottom = PAGE_H - margin
-        return if (withClosing) kotlin.math.floor((bottom - y0 - CLOSING_H) / ROW_H).toInt().coerceAtLeast(0)
-        else (kotlin.math.floor((bottom - y0 - ROW_BOTTOM) / ROW_H).toInt() + 1).coerceAtLeast(1)
-    }
 
     // The phone's statement's green and gold (Marhala 4, part 7: it was navy here).
     private val navy = PhoneSheet.BAND
@@ -162,9 +174,7 @@ class StatementPrint(
     override fun print(graphics: Graphics, format: PageFormat, pageIndex: Int): Int {
         if (pageIndex >= pageCount()) return Printable.NO_SUCH_PAGE
         val g = graphics as Graphics2D
-        g.translate(format.imageableX, format.imageableY)
-        val scale = format.imageableWidth / pageW
-        g.scale(scale, scale)
+        PaperScale.apply(g, format)
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
 
@@ -186,10 +196,12 @@ class StatementPrint(
         } ?: margin
         g.color = Color.WHITE
         g.font = Font(PrintFonts.family, Font.BOLD, 18)
-        g.text(shopName, nameX, 32.0)
+        g.text(PrintFonts.fit(g, shopName, pageW - margin - nameX), nameX, 32.0)
         g.font = Font(PrintFonts.family, Font.PLAIN, 11)
         val phone = partyPhone?.takeIf { it.isNotBlank() && it != partyName }
-        g.text(words.text(W.pdf_stmt_title, partyName) + (phone?.let { "  ·  " + Format.ltr(it) } ?: ""), nameX, 54.0)
+        // The number is never what is cut: the name gives way to it.
+        val phonePart = phone?.let { "  ·  " + Format.ltr(it) } ?: ""
+        g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_title, partyName), pageW - margin - nameX - PrintFonts.width(g, phonePart)) + phonePart, nameX, 54.0)
 
         var y = 96.0
         if (first) {
@@ -270,7 +282,8 @@ class StatementPrint(
             y += 16
         }
         val range = pages[pageIndex]
-        for (row in rows.subList(range.first.coerceAtMost(rows.size), (range.last + 1).coerceIn(0, rows.size))) {
+        for (i in range) {
+            val row = rows[i]
             val e = row.e.entry
             g.font = Font(PrintFonts.family, Font.PLAIN, 10)
             g.color = Color.BLACK
@@ -281,10 +294,12 @@ class StatementPrint(
             g.font = Font(PrintFonts.family, Font.BOLD, 10)
             g.text(Format.signedIfNegative(row.running), xBal, y, end = true)
             y += 12
-            val detail = rowDetail(words, e, row.e.items)
             g.color = muted
             g.font = Font(PrintFonts.family, Font.PLAIN, 8)
-            g.text(detail, xDate, y)
+            details[i].forEachIndexed { k, part ->
+                if (k > 0) y += DETAIL_H
+                g.text(part, xDate, y)
+            }
             y += 8
             g.color = line
             g.drawLine(margin.toInt(), y.toInt(), (pageW - margin).toInt(), y.toInt())
@@ -297,7 +312,9 @@ class StatementPrint(
             periodEnd?.let { atEnd ->
                 g.color = muted
                 g.font = Font(PrintFonts.family, Font.PLAIN, 9)
-                g.text(words.text(W.pdf_stmt_period_end_balance, Format.dateOnly(rows.last().e.entry.timestamp), Format.ltr(Format.signedIfNegative(atEnd))), margin, y + 6)
+                val atEndLine = words.text(W.pdf_stmt_period_end_balance, Format.dateOnly(rows.last().e.entry.timestamp), Format.ltr(Format.signedIfNegative(atEnd)))
+                g.font = g.font.deriveFont(TablePrint.figureSize(listOf(PrintFonts.width(g, atEndLine) to pageW - 2 * margin)) * 0.9f)
+                g.text(atEndLine, margin, y + 6)
             }
             // Room for that line always (CLOSING_H), so a page holds the same rows either way.
             y += 14
@@ -346,6 +363,14 @@ class StatementPrint(
         const val PAGE_H = 842.0
         const val ROW_H = 36.0
         const val ROW_BOTTOM = 20.0
+        /** The space under a row's last line before the next one's first. */
+        const val ROW_GAP = ROW_H - ROW_BOTTOM
+        /** A goods-and-note line is wrapped to this many, [DETAIL_H] points apart. */
+        const val DETAIL_LINES = 3
+        const val DETAIL_H = 10.0
+
+        /** A row's height with its detail on [lines] lines. */
+        fun rowHeight(lines: Int): Double = ROW_H + DETAIL_H * (lines - 1).coerceAtLeast(0)
         /** The closing box under the last row: 8 pt of space, the period's last balance (14 pt) and the 52 pt box. */
         const val CLOSING_H = 74.0
 
@@ -367,14 +392,27 @@ class StatementPrint(
             }
         }
 
-        /** Windows' print dialog for the sheet, then the print off the window's thread. False when cancelled. */
-        fun printDialog(statement: Printable, jobName: String): Boolean {
+        /**
+         * Windows' print dialog for the sheet, then the print off the window's thread. False when cancelled. A printer that
+         * is off or refuses the job is written to errors.log and told to [onFail] (22 Dec 2026, the audit: it was dropped,
+         * and the owner believed the sheet had printed).
+         */
+        fun printDialog(statement: Printable, jobName: String, onFail: ((Throwable) -> Unit)? = null): Boolean {
             val job = PrinterJob.getPrinterJob()
             job.jobName = jobName
             job.setPrintable(statement, job.validatePage(a4()))
             if (!job.printDialog()) return false
-            Thread({ runCatching { job.print() } }, "statement-print").start()
+            printAway({ job.print() }, onFail)
             return true
         }
+
+        /** [print] on a thread of its own; its failure is never lost. */
+        internal fun printAway(print: () -> Unit, onFail: ((Throwable) -> Unit)?, note: (Throwable) -> Unit = { DeskKit.note("Print", it) }): Thread =
+            Thread({
+                try { print() } catch (e: Throwable) {
+                    runCatching { note(e) }
+                    onFail?.invoke(e)
+                }
+            }, "statement-print").apply { start() }
     }
 }

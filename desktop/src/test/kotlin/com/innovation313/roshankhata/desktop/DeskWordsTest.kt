@@ -94,7 +94,7 @@ class DeskWordsTest {
                 "• Your customers usually take 1 day",
                 "• Oldest unpaid amount has waited 40 days",
                 "• Usually pays around day 5 of the month",
-                "• Later than his usual payments",
+                "• " + desktopWords(Locale.US).text(W.radar_behind),
                 "• Promises kept: 1 of 3",
                 "• Reminder that worked last: Plain",
                 "",
@@ -102,5 +102,21 @@ class DeskWordsTest {
             ),
             text.split("\n")
         )
+    }
+
+    @Test
+    fun `the computer's own pages name the computer's words`() {
+        // 22 Dec 2026, the audit: Help sent the owner to "the home screen", the report said "saved on your phone".
+        val rel = "src/main/kotlin/com/innovation313/roshankhata/desktop"
+        val dir = listOf(java.io.File(rel), java.io.File("desktop/$rel")).first { it.isDirectory }
+        val pages = mapOf(
+            "HelpPane.kt" to "faq_a_delete", "ReportProblem.kt" to "report_crash_included", "LiveDesk.kt" to "live_title",
+            "BackupLock.kt" to "backup_prot_explain", "ShopDetailsPane.kt" to "bp_qr_help"
+        )
+        for ((page, key) in pages) {
+            val src = dir.resolve(page).readText()
+            assertTrue("$page: W.${key}_pc", src.contains("W.${key}_pc"))
+            assertFalse("$page still says the phone's $key", Regex("""W\.$key\b(?!_)""").containsMatchIn(src))
+        }
     }
 }
