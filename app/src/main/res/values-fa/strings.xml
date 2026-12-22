@@ -5744,5 +5744,8 @@
     <string name="receipt_reprint">چاپ دوبارهٔ آخرین رسید</string>
     <string name="receipt_copy_mark">رونوشت</string>
     <string name="receipt_none_yet">هنوز فاکتوری ساخته نشده است.</string>
+    <string name="pdf_copied_hint">پی‌دی‌اف هم کپی شد: در گفتگو کلیک کنید و Ctrl+V را بزنید. اگر نیامد، فایل را بکشید و رها کنید.</string>
+    <string name="pdf_copy_file">کپی فایل</string>
+    <string name="pdf_file_copied">پی‌دی‌اف کپی شد. هر جا لازم است Ctrl+V را بزنید.</string>
     <!-- BATCH WN: end. -->
 </resources>

@@ -49,6 +49,39 @@ object SingleInstance {
         return Held(channel, lock)
     }
 
+    private fun wakeFile(home: File) = File(home, "app.wake")
+
+    /** How long a call to the open window is good for: one left behind by a crash wakes nobody later. */
+    internal const val WAKE_MS = 10_000L
+
+    /**
+     * The second start's call to the window already open (22 Dec 2026, BC-2206: a second double click showed a box telling the
+     * owner to look for the window himself). A small file in the app's own folder: no port, no network, nothing for a firewall
+     * to ask about. False when it could not be written.
+     */
+    fun call(home: File, now: Long = System.currentTimeMillis()): Boolean = runCatching { wakeFile(home).writeText(now.toString()); true }.getOrDefault(false)
+
+    /** Whether the open window took the call within [waitMs]; one that did not (it is closing) has it taken back. */
+    fun answered(home: File, waitMs: Long = 4_000L): Boolean {
+        val until = System.nanoTime() + waitMs * 1_000_000
+        while (System.nanoTime() < until) {
+            if (!wakeFile(home).exists()) return true
+            Thread.sleep(100)
+        }
+        return !wakeFile(home).exists() || !runCatching { wakeFile(home).delete() }.getOrDefault(false)
+    }
+
+    /** The open window's half, asked twice a second: true once for each call, and never for an old one. */
+    fun called(home: File, now: Long = System.currentTimeMillis()): Boolean {
+        val f = wakeFile(home)
+        if (!f.exists()) return false
+        val at = runCatching { f.readText().trim().toLongOrNull() }.getOrNull()
+        // Not whole yet, or not to be removed: left for the next look, so one call is answered once.
+        if (at == null && now - f.lastModified() < 1_000) return false
+        if (!runCatching { f.delete() }.getOrDefault(false)) return false
+        return at != null && now - at in -WAKE_MS..WAKE_MS
+    }
+
     /** The box before any book or window exists: English, then the computer's language when it is one of the nine. */
     private val alreadyOpenLocal = mapOf(
         "ur" to "روشن کھاتہ پہلے سے کھلا ہے (یا بند ہو رہا ہے)۔ ٹاسک بار پر اس کی ونڈو دیکھیں۔",

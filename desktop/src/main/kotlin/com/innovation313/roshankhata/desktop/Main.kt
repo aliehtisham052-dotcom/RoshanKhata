@@ -129,7 +129,11 @@ fun main(args: Array<String>) {
     com.innovation313.roshankhata.data.LiveLines.maker = com.innovation313.roshankhata.data.JdkLines
     // One Roshan Khata at a time on this computer (21 Oct 2026, SingleInstance).
     val lock = SingleInstance.acquire(home)
-    if (lock == null) { SingleInstance.tellAlreadyOpen(); return }
+    if (lock == null) {
+        // The open window comes to the front by itself; one that is closing, or cannot be called, is told about as before.
+        if (!SingleInstance.call(home) || !SingleInstance.answered(home)) SingleInstance.tellAlreadyOpen()
+        return
+    }
     clearOldNativeCopies()
     // Books from a phone that were never answered (a crash, a closed window) do not stay on disk (R41).
     PhoneSync.clearIncoming(home)
@@ -501,6 +505,20 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     ) {
         // Narrower or lower than this the pages have no room to be read (the owner's laptop shows 1093 x 535).
         LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(900, 520) }
+        // A second start of the app brings this window forward (BC-2206). Not while it is closing: the caller is told so.
+        LaunchedEffect(closing) {
+            while (!closing) {
+                if (withContext(Dispatchers.IO) { SingleInstance.called(home) }) {
+                    mainWindow.isMinimized = false
+                    // Windows lets a program in the background only blink on the taskbar; on top for a moment, it comes.
+                    window.isAlwaysOnTop = true
+                    window.toFront()
+                    window.requestFocus()
+                    window.isAlwaysOnTop = false
+                }
+                kotlinx.coroutines.delay(500)
+            }
+        }
         // Brought back from the taskbar after being minimised: the app came to the front again, an opening (the phone's
         // "its screens went from none to one"). Another window taking the focus, or a page change, is not.
         LaunchedEffect(mainWindow) {

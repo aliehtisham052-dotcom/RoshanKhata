@@ -5744,5 +5744,8 @@
     <string name="receipt_reprint">آخري رسيد ٻيهر پرنٽ ڪريو</string>
     <string name="receipt_copy_mark">نقل</string>
     <string name="receipt_none_yet">اڃا ڪو بل نه ٺهيو آهي۔</string>
+    <string name="pdf_copied_hint">پي ڊي ايف ڪاپي به ٿي وئي آهي: چيٽ ۾ ڪلڪ ڪري Ctrl+V دٻايو۔ اتي نه اچي ته فائل ڇڪي وجهو۔</string>
+    <string name="pdf_copy_file">فائل ڪاپي ڪريو</string>
+    <string name="pdf_file_copied">پي ڊي ايف ڪاپي ٿي وئي۔ جتي موڪلڻي هجي اتي Ctrl+V دٻايو۔</string>
     <!-- BATCH WN: end. -->
 </resources>

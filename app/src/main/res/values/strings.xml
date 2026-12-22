@@ -5931,5 +5931,8 @@
     <string name="receipt_reprint">Print the last receipt again</string>
     <string name="receipt_copy_mark">COPY</string>
     <string name="receipt_none_yet">No bill has been made yet.</string>
+    <string name="pdf_copied_hint">The PDF is also copied: click in the chat and press Ctrl+V. If it does not appear there, drag the file in.</string>
+    <string name="pdf_copy_file">Copy the file</string>
+    <string name="pdf_file_copied">The PDF is copied. Press Ctrl+V where it should go.</string>
     <!-- BATCH WN: end. -->
 </resources>

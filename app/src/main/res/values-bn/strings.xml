@@ -5764,5 +5764,8 @@
     <string name="receipt_reprint">শেষ রসিদ আবার প্রিন্ট করুন</string>
     <string name="receipt_copy_mark">কপি</string>
     <string name="receipt_none_yet">এখনো কোনো বিল হয়নি।</string>
+    <string name="pdf_copied_hint">PDF কপিও হয়েছে: চ্যাটে ক্লিক করে Ctrl+V চাপুন। সেখানে না এলে ফাইলটি টেনে দিন।</string>
+    <string name="pdf_copy_file">ফাইল কপি করুন</string>
+    <string name="pdf_file_copied">PDF কপি হয়েছে। যেখানে পাঠাবেন সেখানে Ctrl+V চাপুন।</string>
     <!-- BATCH WN: end. -->
 </resources>

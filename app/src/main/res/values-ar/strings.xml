@@ -6025,5 +6025,8 @@
     <string name="receipt_reprint">إعادة طباعة آخر إيصال</string>
     <string name="receipt_copy_mark">نسخة</string>
     <string name="receipt_none_yet">لم تُنشأ أي فاتورة بعد.</string>
+    <string name="pdf_copied_hint">نُسخ ملف PDF أيضًا: انقر داخل الدردشة واضغط Ctrl+V. إن لم يظهر فاسحب الملف إليها.</string>
+    <string name="pdf_copy_file">نسخ الملف</string>
+    <string name="pdf_file_copied">نُسخ ملف PDF. اضغط Ctrl+V حيث تريده.</string>
     <!-- BATCH WN: end. -->
 </resources>

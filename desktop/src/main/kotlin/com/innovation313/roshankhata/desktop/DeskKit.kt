@@ -362,6 +362,19 @@ internal fun copyText(s: String, pauseMs: Long, put: (String) -> Unit): Boolean 
     return false
 }
 
+/** A file as Explorer's own Copy puts it on the clipboard: a list of one, and nothing else (no path as text to be pasted into a chat by mistake). */
+internal class CopiedFile(private val file: File) : java.awt.datatransfer.Transferable {
+    override fun getTransferDataFlavors(): Array<java.awt.datatransfer.DataFlavor> = arrayOf(java.awt.datatransfer.DataFlavor.javaFileListFlavor)
+    override fun isDataFlavorSupported(flavor: java.awt.datatransfer.DataFlavor?): Boolean = flavor == java.awt.datatransfer.DataFlavor.javaFileListFlavor
+    override fun getTransferData(flavor: java.awt.datatransfer.DataFlavor?): Any {
+        if (!isDataFlavorSupported(flavor)) throw java.awt.datatransfer.UnsupportedFlavorException(flavor)
+        return listOf(file)
+    }
+}
+
+/** [file] itself on the clipboard, for Ctrl+V in a chat, a mail or a folder; false as [copyText], or when it is not there. Off the window's thread. */
+fun copyFile(file: File): Boolean = file.isFile && copyText(file.absolutePath, pauseMs = 60) { Toolkit.getDefaultToolkit().systemClipboard.setContents(CopiedFile(file.absoluteFile), null) }
+
 /** [name] with the ending [ext] ("csv" or ".csv") once, whatever case it was typed in. */
 internal fun withEnding(name: String, ext: String): String {
     val end = "." + ext.removePrefix(".")

@@ -5764,5 +5764,8 @@
     <string name="receipt_reprint">आख़िरी रसीद दोबारा प्रिंट करें</string>
     <string name="receipt_copy_mark">नक़ल</string>
     <string name="receipt_none_yet">अभी कोई बिल नहीं बना।</string>
+    <string name="pdf_copied_hint">PDF कॉपी भी हो गई है: चैट में क्लिक करके Ctrl+V दबाएँ। वहाँ न आए तो फ़ाइल खींचकर डाल दें।</string>
+    <string name="pdf_copy_file">फ़ाइल कॉपी करें</string>
+    <string name="pdf_file_copied">PDF कॉपी हो गई। जहाँ भेजनी हो वहाँ Ctrl+V दबाएँ।</string>
     <!-- BATCH WN: end. -->
 </resources>

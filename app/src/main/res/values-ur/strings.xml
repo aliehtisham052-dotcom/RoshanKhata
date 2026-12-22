@@ -5716,5 +5716,8 @@
     <string name="receipt_reprint">آخری رسید دوبارہ پرنٹ کریں</string>
     <string name="receipt_copy_mark">نقل</string>
     <string name="receipt_none_yet">ابھی کوئی بل نہیں بنا۔</string>
+    <string name="pdf_copied_hint">پی ڈی ایف کاپی بھی ہو گئی ہے: چیٹ میں کلک کر کے Ctrl+V دبائیں۔ وہاں نہ آئے تو فائل کھینچ کر ڈال دیں۔</string>
+    <string name="pdf_copy_file">فائل کاپی کریں</string>
+    <string name="pdf_file_copied">پی ڈی ایف کاپی ہو گئی۔ جہاں بھیجنی ہو وہاں Ctrl+V دبائیں۔</string>
     <!-- BATCH WN: end. -->
 </resources>

@@ -621,7 +621,7 @@ fun InvoicesPane(
     }
     refused?.let { TellDialog(word(W.documents_title), it, { refused = null }) }
     var told by remember { mutableStateOf<String?>(null) }
-    told?.let { TellDialog(word(W.invoice_send_whatsapp), it, { told = null }, height = 320) }
+    told?.let { TellDialog(word(W.invoice_send_whatsapp), it, { told = null }, height = 400) }
     // The document as the customer will hold it: the phone's design it was made with — the plain layout only
     // if a design could not be drawn.
     fun sheetOf(inv: com.innovation313.roshankhata.data.Invoice, lines: List<com.innovation313.roshankhata.data.InvoiceItem>): java.awt.print.Printable =
@@ -661,8 +661,10 @@ fun InvoicesPane(
             sending = false
             saved.onSuccess { file ->
                 showInFolder(file)
+                // On the clipboard too (22 Dec 2026): Ctrl+V in the chat in place of dragging; dragging stays the sure way.
+                val copied = withContext(Dispatchers.IO) { copyFile(file) }
                 val chat = withContext(Dispatchers.IO) { runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI("https://wa.me/$number")) } }
-                told = words.text(W.invoice_whatsapp_pc, file.absolutePath) + (chat.exceptionOrNull()?.let { "\n\n" + failText(words, it) } ?: "")
+                told = words.text(W.invoice_whatsapp_pc, file.absolutePath) + (if (copied) "\n\n" + words.text(W.pdf_copied_hint) else "") + (chat.exceptionOrNull()?.let { "\n\n" + failText(words, it) } ?: "")
             }.onFailure { told = words.text(W.pc_pdf_failed, it.message ?: it.toString()) }
         }
     }

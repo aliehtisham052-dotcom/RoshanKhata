@@ -311,6 +311,8 @@ private fun PreviewContent(req: Preview.Request, keys: PreviewKeys, images: com.
     /** The pages' room, in dp: what the Fit choice fills. */
     var room by remember { mutableFloatStateOf(0f) }
     val failedWord = word(W.pc_pdf_failed, "%s")
+    val copiedWord = word(W.pdf_file_copied)
+    val copyFailedWord = word(W.copy_failed_clip)
     val savedWord = word(W.report_saved_to, "%s")
     var stamp by remember { mutableStateOf<com.innovation313.roshankhata.data.SealMark.Mark?>(null) }
     val densityNow = LocalDensity.current.density
@@ -386,10 +388,16 @@ private fun PreviewContent(req: Preview.Request, keys: PreviewKeys, images: com.
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         note.text?.let { said ->
             val file = note.file
-            Box(
-                Modifier.fillMaxWidth().background(c.surface).then(if (file != null) Modifier.press { openFile(file) } else Modifier)
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-            ) { StatusText(said, bad = note.bad) }
+            Row(
+                Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(Modifier.weight(1f).then(if (file != null) Modifier.press { openFile(file) } else Modifier)) { StatusText(said, bad = note.bad) }
+                // The saved PDF for a chat or a mail: Ctrl+V there (22 Dec 2026).
+                if (file != null) FluentButton(word(W.pdf_copy_file), {
+                    scope.launch { if (withContext(Dispatchers.IO) { copyFile(file) }) note.saved(file, copiedWord) else note.failed(copyFailedWord) }
+                }, kind = ButtonKind.SUBTLE)
+            }
         }
         HorizontalDivider(color = Look.line)
         val s = sheets

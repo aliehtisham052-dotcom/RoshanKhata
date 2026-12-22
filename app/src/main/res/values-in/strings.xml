@@ -5687,5 +5687,8 @@
     <string name="receipt_reprint">Cetak ulang struk terakhir</string>
     <string name="receipt_copy_mark">SALINAN</string>
     <string name="receipt_none_yet">Belum ada nota yang dibuat.</string>
+    <string name="pdf_copied_hint">PDF juga sudah disalin: klik di chat lalu tekan Ctrl+V. Jika tidak muncul, seret filenya ke sana.</string>
+    <string name="pdf_copy_file">Salin file</string>
+    <string name="pdf_file_copied">PDF sudah disalin. Tekan Ctrl+V di tempat tujuannya.</string>
     <!-- BATCH WN: end. -->
 </resources>
