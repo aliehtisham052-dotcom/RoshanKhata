@@ -41,6 +41,8 @@ import com.innovation313.roshankhata.data.InvoiceFormRules
 import com.innovation313.roshankhata.data.lineTotal
 import com.innovation313.roshankhata.data.InvoicePdfExport
 import com.innovation313.roshankhata.data.KhataDatabase
+import com.innovation313.roshankhata.data.PartyPick
+import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.ui.SmartSuggest
 import com.innovation313.roshankhata.ui.attach
 import com.innovation313.roshankhata.ui.letIn
@@ -155,7 +157,7 @@ class InvoiceEditorActivity : BaseActivity() {
 
     /**
      * The screen as typed, text for text (so "12." or "1+2" in a box comes back as typed). [place] adds where the
-     * owner stands (the step, and whose phone was typed), which is kept but is not something he typed.
+     * owner stands (the step, and whether the phone was typed by hand), which is kept but is not something he typed.
      */
     private fun draftJson(place: Boolean = true): String {
         val o = org.json.JSONObject()
@@ -163,7 +165,7 @@ class InvoiceEditorActivity : BaseActivity() {
             .put("number", etInvoiceNumber.text.toString()).put("date", invoiceDate)
         if (place) {
             o.put("step", step)
-            phoneTypedFor?.let { o.put("pt", it) }
+            o.put("hand", phoneByHand)
         }
         dueDate?.let { o.put("due", it) }
         discountPercent?.let { o.put("dp", it) }
@@ -188,7 +190,7 @@ class InvoiceEditorActivity : BaseActivity() {
         etCustomer.letIn(o.optString("customer"))
         etCustomer.setText(o.optString("customer"))
         fillPhone(o.optString("phone"))
-        phoneTypedFor = if (o.has("pt")) o.getString("pt") else null
+        phoneByHand = o.optBoolean("hand")
         etInvoiceNumber.letIn(o.optString("number"))
         etInvoiceNumber.setText(o.optString("number"))
         invoiceDate = o.optLong("date", invoiceDate)
@@ -265,10 +267,10 @@ class InvoiceEditorActivity : BaseActivity() {
     private var stepShownAt = 0L
 
     /**
-     * The name that stood in the customer box when the owner typed the phone by hand; null when the app filled it
-     * ([InvoiceFormRules.keepsTypedPhone]). [fillingPhone] is true while the app itself writes the box.
+     * The phone in the box was typed by the owner, not filled in with a picked customer
+     * ([InvoiceFormRules.phoneAfterPick]). [fillingPhone] is true while the app itself writes the box.
      */
-    private var phoneTypedFor: String? = null
+    private var phoneByHand = false
     private var fillingPhone = false
 
     /** The app's own writing of the phone box: not something the owner typed. */
@@ -277,7 +279,7 @@ class InvoiceEditorActivity : BaseActivity() {
         etPhone.letIn(phone)
         etPhone.setText(phone)
         fillingPhone = false
-        phoneTypedFor = null
+        phoneByHand = false
     }
 
     /** The due date's button as [dueDate] stands: the date, or the invitation when there is none. */
@@ -378,6 +380,27 @@ class InvoiceEditorActivity : BaseActivity() {
      */
     private var productSuggestions: List<SmartSuggest.Item> = emptyList()
 
+    /** One account in the customer box's list. ArrayAdapter searches its text and the box shows it: the name alone. */
+    private class PartyRow(val party: PartyWithBalance) {
+        override fun toString(): String = party.name
+    }
+
+    /** The accounts with the phone under the name, so two with one name can be told apart. */
+    private inner class PartyRows(parties: List<PartyWithBalance>) :
+        ArrayAdapter<PartyRow>(this@InvoiceEditorActivity, R.layout.item_suggestion, R.id.tvSuggestion, parties.map { PartyRow(it) }) {
+        override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+            val view = convertView ?: layoutInflater.inflate(R.layout.item_suggestion, parent, false)
+            val party = getItem(position)?.party
+            view.findViewById<TextView>(R.id.tvSuggestion).text = party?.name.orEmpty()
+            val phone = party?.phone?.trim().orEmpty()
+            view.findViewById<TextView>(R.id.tvSuggestionSub).apply {
+                visibility = if (phone.isEmpty()) View.GONE else View.VISIBLE
+                text = if (phone.isEmpty()) "" else Format.ltr(phone)
+            }
+            return view
+        }
+    }
+
     /** Offer the loaded products on one row's name box. */
     private fun offerProducts(row: Row) {
         if (productSuggestions.isNotEmpty()) SmartSuggest.attach(row.name, productSuggestions)
@@ -454,7 +477,7 @@ class InvoiceEditorActivity : BaseActivity() {
         // a phone the owner had just typed by hand.
         listOf(etCustomer, etPhone, etInvoiceNumber).forEach { it.isSaveEnabled = false }
         etPhone.doAfterTextChanged {
-            if (!fillingPhone) phoneTypedFor = etCustomer.text.toString()
+            if (!fillingPhone) phoneByHand = true
             refreshBack()
         }
         etCustomer.doAfterTextChanged { refreshBack() }
@@ -475,22 +498,17 @@ class InvoiceEditorActivity : BaseActivity() {
         btnNext.setOnClickListener { goNext() }
 
         lifecycleScope.launch {
-            val parties = dao.allPartiesForInvoice()
-            etCustomer.setAdapter(
-                ArrayAdapter(
-                    this@InvoiceEditorActivity,
-                    R.layout.item_dropdown_row,
-                    parties.map { it.name }.distinct()
-                )
-            )
-            etCustomer.setOnItemClickListener { _, _, position, _ ->
-                val picked = etCustomer.adapter.getItem(position) as? String ?: return@setOnItemClickListener
-                if (etCustomer.text.toString() != picked) { etCustomer.letIn(picked); etCustomer.setText(picked, false) }
-                // The picked customer's own phone or none: the last customer's stayed, and his bill went to that
-                // number (22 Dec 2026). Two people of one name with different numbers leave it blank.
-                if (!InvoiceFormRules.keepsTypedPhone(etPhone.text.toString(), phoneTypedFor, picked)) {
-                    fillPhone(InvoiceFormRules.phoneOf(picked, parties))
-                }
+            // Customers first, as an invoice is nearly always for one; suppliers stay in the list below them.
+            val parties = dao.partiesWithBalanceOnce().sortedWith(compareByDescending<PartyWithBalance> { it.isCustomer }.thenBy { it.name.lowercase() })
+            etCustomer.setAdapter(PartyRows(parties))
+            etCustomer.setOnItemClickListener { list, _, position, _ ->
+                val picked = (list.getItemAtPosition(position) as? PartyRow)?.party ?: return@setOnItemClickListener
+                if (etCustomer.text.toString() != picked.name) { etCustomer.letIn(picked.name); etCustomer.setText(picked.name, false) }
+                // The picked customer's own phone, found by his id, or none: the last customer's stayed, and his bill
+                // went to that number (22 Dec 2026). A number typed by hand stays.
+                val now = etPhone.text.toString()
+                val phone = InvoiceFormRules.phoneAfterPick(now, phoneByHand, PartyPick.resolve(parties, picked.name, picked.id))
+                if (phone != now) fillPhone(phone)
             }
         }
 

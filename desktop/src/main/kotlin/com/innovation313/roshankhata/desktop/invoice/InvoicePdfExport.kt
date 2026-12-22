@@ -106,6 +106,13 @@ object InvoicePdfExport {
     @Suppress("UNUSED_PARAMETER")
     private fun outputFile(context: Context, invoice: Invoice): File? = null
 
+    /**
+     * A document's number as a file name may hold it (22 Dec 2026): "2026/27-15" was read as a folder that is not there,
+     * and that bill could never be printed. Only the file's name: the paper prints the number as written.
+     */
+    internal fun numberInFileName(number: String): String =
+        number.trim().replace(Regex("[^\\p{L}\\p{M}\\p{N}\\-_]"), "-").ifEmpty { "doc" }
+
     // ==================== T1 — Teal Corporate ====================
 
     /**

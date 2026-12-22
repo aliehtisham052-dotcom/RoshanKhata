@@ -146,8 +146,15 @@ object InvoicePdfExport {
         // an Urdu name was stripped to nothing and every file was "INV-000123_Customer.pdf").
         val fileSafe = { s: String -> s.replace(Regex("[^\\p{L}\\p{M}\\p{N} ]"), "").trim().replace(Regex("\\s+"), "_").take(60) }
         val safeName = fileSafe(invoice.customerName).ifEmpty { fileSafe(context.getString(R.string.customer)) }
-        return File(dir, "${invoice.invoiceNumber}_${safeName.ifEmpty { "Customer" }}.pdf")
+        return File(dir, "${numberInFileName(invoice.invoiceNumber)}_${safeName.ifEmpty { "Customer" }}.pdf")
     }
+
+    /**
+     * A document's number as a file name may hold it (22 Dec 2026): "2026/27-15" was read as a folder that is not there,
+     * and that bill could never be printed. Only the file's name: the paper prints the number as written.
+     */
+    internal fun numberInFileName(number: String): String =
+        number.trim().replace(Regex("[^\\p{L}\\p{M}\\p{N}\\-_]"), "-").ifEmpty { "doc" }
 
     // ==================== T1 — Teal Corporate ====================
 

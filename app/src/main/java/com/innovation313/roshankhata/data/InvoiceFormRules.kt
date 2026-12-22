@@ -27,22 +27,12 @@ object InvoiceFormRules {
         }
     }
 
-    /**
-     * The phone that belongs to the customer picked by [name]: his own, or blank when he has none, and blank too when
-     * two people share the name and their numbers differ, since the list cannot say which of them was meant.
-     */
-    fun phoneOf(name: String, parties: List<PartyNameAndPhone>): String {
-        val phones = parties.filter { it.name == name }.map { it.phone.orEmpty().trim() }
-        return if (phones.distinctBy { p -> p.filter(Char::isDigit) }.size == 1) phones.first() else ""
-    }
+    /** The phone of the account picked ([PartyPick], by its id, so of two men with one name it is his), or blank. */
+    fun phoneOf(picked: PartyPick.Found): String = (picked as? PartyPick.Found.One)?.party?.phone.orEmpty().trim()
 
-    /**
-     * Whether the phone in the box stays when [picked] is chosen. Only a number the owner typed by hand stays, and
-     * only when it was typed for nobody yet or for this same customer. [typedFor] is the name that stood in the
-     * customer box as he typed it; null means the number was filled in by the app.
-     */
-    fun keepsTypedPhone(phone: String, typedFor: String?, picked: String): Boolean =
-        phone.isNotBlank() && typedFor != null && (typedFor.isBlank() || typedFor.trim().equals(picked.trim(), ignoreCase = true))
+    /** The phone box once [picked] is chosen: a number the owner typed by hand stays; the app's own goes with its customer. */
+    fun phoneAfterPick(inBox: String, byHand: Boolean, picked: PartyPick.Found): String =
+        if (byHand && inBox.isNotBlank()) inBox else phoneOf(picked)
 
     /** A charge's name: the one typed, or [standIn] for an amount typed without a name (it used to be dropped). */
     fun chargeLabel(typed: String, amount: Double?, standIn: String): String? =

@@ -59,7 +59,9 @@ object PosterImage {
          * Where this picture has its 3D hero, when the design moved or grew it (PosterBody); null: the hero's own
          * [com.innovation313.roshankhata.poster3d.Hero.rect].
          */
-        val hero: android.graphics.RectF? = null
+        val hero: android.graphics.RectF? = null,
+        /** The owner's line was longer than its panel and ends in an ellipsis. */
+        val messageCut: Boolean = false
     )
 
     /** Draw the poster. Returns the bitmap (caller recycles) and how the text fitted. */
@@ -75,6 +77,6 @@ object PosterImage {
             dialing = com.innovation313.roshankhata.data.BusinessProfile.country(context).dialing
         )
         val o = PosterDesigns.draw(input.occasion, page)
-        return bmp to Fit(o.titleSize, o.titleLines, o.messageSize, o.messageLines, o.motion, o.hero)
+        return bmp to Fit(o.titleSize, o.titleLines, o.messageSize, o.messageLines, o.motion, o.hero, page.messageCut)
     }
 }
