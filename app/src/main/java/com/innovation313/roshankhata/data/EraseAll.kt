@@ -60,7 +60,7 @@ object EraseAll {
         // keep leaving parcels, and ringing, for a phone that was erased.
         // Every shop's book, not only the open one (23 Oct 2026, the review).
         Businesses.leaveRelaysAll(context)
-        runCatching { PushWake.off(context) }
+        runCatching { PushWake.off(context, erasing = true) }
         KhataDatabase.whileClosed {
             PartyPhoto.dropCaches()
 

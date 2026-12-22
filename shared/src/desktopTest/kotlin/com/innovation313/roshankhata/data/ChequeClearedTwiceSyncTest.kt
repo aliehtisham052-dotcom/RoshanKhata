@@ -55,7 +55,8 @@ class ChequeClearedTwiceSyncTest {
         assertEquals(LiveSync.fingerprint(phone.syncSql()), LiveSync.fingerprint(pc.syncSql()))
     }
 
-    private suspend fun told(db: KhataDatabase) = LiveSync.conflicts(db.syncSql())
+    /** The payment's own card; the cheque's row, changed on both, has the one it always had. */
+    private suspend fun told(db: KhataDatabase) = LiveSync.conflicts(db.syncSql()).filter { it.table == "transactions" }
 
     private suspend fun onePayment(vararg dbs: KhataDatabase) {
         val kept = dbs.map { db ->

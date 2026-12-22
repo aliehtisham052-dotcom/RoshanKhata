@@ -438,8 +438,12 @@ object CsvImport {
      * ones share a name with an earlier row and come in as "Ali (2)" (the owner, 22 Dec 2026, H2-07).
      */
     data class Incoming(
-        val fresh: List<Row>, val skipped: Int, val twice: List<Row> = emptyList(), val inBin: List<Row> = emptyList(), val sameName: Int = 0
-    )
+        val fresh: List<Row>, val skipped: Int, val twice: List<Row> = emptyList(), val inBin: List<Row> = emptyList(), val sameName: Int = 0,
+        private val again: ((Boolean) -> Incoming)? = null
+    ) {
+        /** The same file once the owner said whether its people are customers: who is already in the book hangs on it. */
+        fun asKind(customers: Boolean): Incoming = again?.invoke(customers) ?: this
+    }
 
     /** Whether the owner must say who the file's people are: it does not say so for every one of them (22 Dec 2026). */
     fun asksKind(rows: List<Row>): Boolean = rows.any { it.isCustomer == null }
@@ -504,7 +508,7 @@ object CsvImport {
                 else -> { fresh += r; if (again) sameName++ }
             }
         }
-        return Incoming(fresh, skipped, twice, inBin, sameName)
+        return Incoming(fresh, skipped, twice, inBin, sameName) { incoming(asKind(rows, it), existing, binned) }
     }
 
     /** The rows as the book reads them, after the owner said what a positive figure in the file means. */

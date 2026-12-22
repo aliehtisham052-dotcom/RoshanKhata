@@ -29,7 +29,11 @@ object WarisAsk {
 
     @Volatile private var showing = false
 
-    private class Found(val ask: Pair<Waris.HeirEntry, Waris.HeirView>?, val refusalOwed: Boolean)
+    /** [takeOver]: this phone only watches the heirs, and why (22 Dec 2026, H7-05); null when it looks after them. */
+    private class Found(val ask: Pair<Waris.HeirEntry, Waris.HeirView>?, val refusalOwed: Boolean, val takeOver: Waris.Owner.Ask?)
+
+    /** The take-over question is put once a start of the app; the Waris page keeps it. */
+    @Volatile private var askedTakeOver = false
 
     fun onHome(activity: AppCompatActivity) {
         if (!WarisAndroid.ownerMay(activity)) return
@@ -45,14 +49,20 @@ object WarisAsk {
                     Found(
                         views.values.filter { it.pending }.sortedBy { it.openAt ?: Long.MAX_VALUE }
                             .firstNotNullOfOrNull { v -> heirs.firstOrNull { it.hid == v.hid && it.linked }?.let { it to v } },
-                        owner.refuseLeft().isNotEmpty()
+                        owner.refuseLeft().isNotEmpty(), owner.asking()
                     )
                 }.getOrNull()
             } ?: return@launch
             if (showing || activity.isFinishing || activity.isDestroyed ||
                 !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@launch
             val ask = found.ask
+            val watching = found.takeOver
             if (ask != null) show(activity, ask.first, ask.second)
+            // A book restored on a new phone: it asks before it looks after the heirs (the owner, 22 Dec 2026).
+            else if (watching != null && watching.restored && !askedTakeOver) {
+                askedTakeOver = true
+                askTakeOver(activity)
+            }
             else if (found.refusalOwed) {
                 // A retry is waiting (one that was cut short, by a phone restarted or cleared, is queued again).
                 WarisWorker.retryRefusal(app, restart = false)
@@ -79,6 +89,19 @@ object WarisAsk {
                     .show()
             }
             .setNegativeButton(R.string.close, null)
+            .setOnDismissListener { showing = false }
+            .show()
+    }
+
+    private fun askTakeOver(activity: AppCompatActivity) {
+        showing = true
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.waris_title)
+            .setMessage(R.string.waris_ask_restored)
+            .setNegativeButton(R.string.close, null)
+            .setPositiveButton(R.string.waris_take_over) { _, _ ->
+                activity.startActivity(android.content.Intent(activity, com.innovation313.roshankhata.WarisActivity::class.java))
+            }
             .setOnDismissListener { showing = false }
             .show()
     }

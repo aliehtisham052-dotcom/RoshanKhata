@@ -579,12 +579,50 @@ class KhataActivity : BaseActivity() {
             ChoiceSheet.file(getString(R.string.import_csv))
         )
 
-        ChoiceSheet.show(this, getString(R.string.add_party), options) { which ->
-            when (which) {
-                0 -> importContacts.launch(Intent(this, ImportContactsActivity::class.java))
-                1 -> showAddPartyDialog()
-                2 -> importCustomers()
+        // The last import can be taken back while someone it brought in is still in the book (the owner, 22 Dec 2026).
+        lifecycleScope.launch {
+            val undoable = withContext(Dispatchers.IO) { runCatching { dao.lastImportCount() }.getOrDefault(0) }
+            if (isFinishing || isDestroyed) return@launch
+            val all = if (undoable > 0) options + ChoiceSheet.Option(getString(R.string.import_undo)) else options
+            ChoiceSheet.show(this@KhataActivity, getString(R.string.add_party), all) { which ->
+                when (which) {
+                    0 -> importContacts.launch(Intent(this@KhataActivity, ImportContactsActivity::class.java))
+                    1 -> showAddPartyDialog()
+                    2 -> importCustomers()
+                    3 -> undoImport()
+                }
             }
+        }
+    }
+
+    /** The last import's people back to the Recycle Bin ([KhataDao.undoImport]), after the count is read and a yes. */
+    private fun undoImport() {
+        if (com.innovation313.roshankhata.data.ViewerMode.isOn(this)) return
+        if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao, com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { undoImport() }) return
+        lifecycleScope.launch {
+            val people = withContext(Dispatchers.IO) { runCatching { dao.lastImportCount() }.getOrDefault(0) }
+            if (isFinishing || isDestroyed || people == 0) return@launch
+            MaterialAlertDialogBuilder(this@KhataActivity)
+                .setTitle(R.string.import_undo)
+                .setMessage(Digits.string(resources, R.string.import_undo_body, people))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.import_undo) { _, _ ->
+                    lifecycleScope.launch {
+                        // On the app's scope: leaving the page never cuts it, and it is one transaction in any case.
+                        val done = runCatching {
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { dao.undoImport() }
+                        }.getOrNull()
+                        if (isFinishing || isDestroyed) return@launch
+                        val words = if (done == null) getString(R.string.save_failed) else listOfNotNull(
+                            Digits.string(resources, R.string.import_undone, done.first),
+                            if (done.second > 0) Digits.string(resources, R.string.import_undone_left, done.second) else null
+                        ).joinToString("\n\n")
+                        MaterialAlertDialogBuilder(this@KhataActivity)
+                            .setTitle(if (done == null) R.string.import_undo else R.string.import_undone_title)
+                            .setMessage(words).setPositiveButton(R.string.ok, null).show()
+                    }
+                }
+                .show()
         }
     }
 
@@ -614,8 +652,10 @@ class KhataActivity : BaseActivity() {
 
     private sealed class CsvRead {
         class Rows(
-            val incoming: com.innovation313.roshankhata.data.CsvImport.Incoming,
-            val read: com.innovation313.roshankhata.data.CsvImport.Read
+            val read: com.innovation313.roshankhata.data.CsvImport.Read,
+            /** Who is in the book and in its bin now: what comes in hangs on whether the file's people are customers or suppliers. */
+            val book: List<com.innovation313.roshankhata.data.PartyWithBalance>,
+            val bin: List<com.innovation313.roshankhata.data.Party>
         ) : CsvRead()
         /** Not brought in, with the reason: an Excel file, not a list, or a balance column the file does not name. */
         class Refused(val read: com.innovation313.roshankhata.data.CsvImport.Read) : CsvRead()
@@ -645,13 +685,12 @@ class KhataActivity : BaseActivity() {
                     val list = com.innovation313.roshankhata.data.CsvImport.read(bytes)
                     if (list.why != null) CsvRead.Refused(list)
                     else if (list.rows.isEmpty()) CsvRead.Empty
-                    else CsvRead.Rows(com.innovation313.roshankhata.data.CsvImport.incoming(
-                        list.rows, dao.observePartiesWithBalance().first(), dao.observeDeletedParties().first()), list)
+                    else CsvRead.Rows(list, dao.observePartiesWithBalance().first(), dao.partiesHoldingImport())
                 }.getOrDefault(CsvRead.Empty)
             }
             if (isFinishing || isDestroyed) return@launch
             when (read) {
-                is CsvRead.Rows -> showCsvPreview(read.incoming, read.read)
+                is CsvRead.Rows -> askCsvKind(read)
                 else -> MaterialAlertDialogBuilder(this@KhataActivity)
                     .setTitle(R.string.import_csv)
                     .setMessage(when (read) {
@@ -663,6 +702,22 @@ class KhataActivity : BaseActivity() {
                     .show()
             }
         }
+    }
+
+    /** Customers or suppliers: asked first when the file does not say (the owner, 22 Dec 2026); every one came in a customer. */
+    private fun askCsvKind(file: CsvRead.Rows) {
+        fun go(customers: Boolean) {
+            lifecycleScope.launch {
+                val incoming = withContext(Dispatchers.Default) {
+                    com.innovation313.roshankhata.data.CsvImport.incoming(file.read.rows, file.book, file.bin).asKind(customers)
+                }
+                if (!isFinishing && !isDestroyed) showCsvPreview(incoming, file.read)
+            }
+        }
+        if (!com.innovation313.roshankhata.data.CsvImport.asksKind(file.read.rows)) { go(true); return }
+        ChoiceSheet.show(this, getString(R.string.import_ask_kind), listOf(
+            ChoiceSheet.Option(getString(R.string.filter_type_customers)), ChoiceSheet.Option(getString(R.string.filter_type_suppliers))
+        )) { which -> go(which == 0) }
     }
 
     /** Why a file is not brought in, in words that say what to do about it. */
@@ -712,6 +767,7 @@ class KhataActivity : BaseActivity() {
         fun note(words: String) = body.addView(line(13f, R.color.text_muted).apply { text = words })
         fresh.count { it.isCustomer == false }.takeIf { it > 0 }?.let { note(Digits.string(resources, R.string.import_suppliers, it)) }
         if (read.totalsLeftOut > 0) note(Digits.string(resources, R.string.import_total_rows, read.totalsLeftOut))
+        if (incoming.sameName > 0) note(Digits.string(resources, R.string.import_same_name, incoming.sameName))
         if (incoming.inBin.isNotEmpty()) note(Digits.string(resources, R.string.import_in_bin, incoming.inBin.size))
         if (incoming.twice.isNotEmpty()) note(getString(R.string.import_twice,
             incoming.twice.take(5).joinToString(", ") {
