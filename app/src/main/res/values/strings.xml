@@ -1007,7 +1007,7 @@
     <string name="rate_app">Rate this app</string>
     <string name="rate_app_note">Your rating helps other shopkeepers find the app. Something wrong or missing? Tell us with Report a Problem — it reaches us directly.</string>
     <string name="report_problem_sub">Tell us what went wrong</string>
-    <string name="report_privacy">Your customers\u2019 names, numbers and balances are never added to the report. The app version, your phone model, the app\u2019s language, your kind of shop, the book\u2019s format number, the free space, the time of the last backup, whether live sync is on and, if there are any, the last crash record and live sync notes go with it \u2014 that is what helps us find the fault.\n\nYou see all of it in your own mail app before it goes.</string>
+    <string name="report_privacy">Your customers\u2019 names, numbers and balances are never added to the report. The app version, your phone model, the app\u2019s language, your kind of shop, the book\u2019s format number, the free space, how many entries the book has, the time of the last backup, whether live sync is on and, if there are any, the last crash record and live sync notes go with it \u2014 that is what helps us find the fault.\n\nYou see all of it in your own mail app before it goes.</string>
 
     <string name="report_what_kind">What kind of problem?</string>
     <string name="report_kind_wrong_number">A balance or amount looked wrong</string>
@@ -3732,7 +3732,7 @@
     <string name="report_copy">Copy the report</string>
     <string name="report_copied">Copied. Paste it into WhatsApp or an email to innovation313.support@gmail.com.</string>
     <string name="report_no_mail_pc">No email program is set up on this computer. Use “Copy the report” and paste it into WhatsApp or any email to innovation313.support@gmail.com.</string>
-    <string name="report_pc_privacy">Your customers’ names, numbers and balances are never added to the report. The app version, your Windows and Java versions and, if there is one, the last crash record go with it — shown below, in full, before anything leaves this computer.</string>
+    <string name="report_pc_privacy">Your customers’ names, numbers and balances are never added to the report. The app version, your Windows and Java versions, how many entries the book has and, if there is one, the last crash record go with it — shown below, in full, before anything leaves this computer.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">Counter sale</string>
@@ -4524,8 +4524,8 @@
     <string name="radar_switch_help_pc">Shows on each customer\'s page how they usually pay and when the next payment is likely. Only on this computer; the customer never sees it.</string>
     <string name="faq_a_delete_pc">Recycle Bin, in the More menu at the top. Deleted customers and entries wait there and can be put back.</string>
     <string name="report_crash_included_pc">— Technical crash record (saved automatically on your computer, included to help find the fault):</string>
-    <string name="seal_choice_help_pc">One seal goes at the end of every invoice, with the paper\'s date and number.</string>
-    <string name="bp_qr_help_pc">Your payment QR, for invoices.</string>
+    <string name="seal_choice_help_pc">One seal goes at the end of every invoice and statement, with the paper\'s date and number.</string>
+    <string name="bp_qr_help_pc">Your payment QR, for invoices and statements.</string>
     <string name="rate_list_none_pc">No product has a price yet. Open Products &amp; stock, choose a product, then Edit details, and add a cash or credit price.</string>
     <string name="bill_photo_attached_pc">Bill attached — click to change</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->

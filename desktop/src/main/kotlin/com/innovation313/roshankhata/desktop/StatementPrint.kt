@@ -49,7 +49,9 @@ class StatementPrint(
     /** A supplier's statement says what the shop paid and what was supplied, not "You Owe" (M79, the phone's 2 Nov wording). */
     private val isCustomer: Boolean = true,
     /** The shop's own logo, at the band's start on a white tile (10 Nov 2026, the phone's statement too); null: none. */
-    private val shopLogo: java.awt.image.BufferedImage? = null
+    private val shopLogo: java.awt.image.BufferedImage? = null,
+    /** The shop's payment QR, signature and seal under the closing bar, as the phone's statement (RK-268); null: none. */
+    private val marks: StatementMarks? = null
 ) : Printable {
 
     private class Row(val e: EntryWithItems, val running: Double)
@@ -111,6 +113,9 @@ class StatementPrint(
     /** The lines row [i]'s detail is printed on (the tests read it). */
     internal fun detailLines(i: Int): List<String> = details[i]
 
+    /** What the last page keeps room for under its rows: the closing bar, and the shop's marks under it. */
+    private val closingH: Double = CLOSING_H + (marks?.height(Money.isPositive(closing)) ?: 0.0)
+
     /** The rows each page holds, for rows of these [heights]; the last page carries rows beside the closing box. */
     fun layoutPages(heights: List<Double>): List<IntRange> {
         val count = heights.size
@@ -125,7 +130,7 @@ class StatementPrint(
             out += i until end
             i = end
         } while (i < count)
-        fun closes(rows: IntRange, firstPage: Boolean) = firstRowY(firstPage) + rows.sumOf { heights[it] } + CLOSING_H <= bottom
+        fun closes(rows: IntRange, firstPage: Boolean) = firstRowY(firstPage) + rows.sumOf { heights[it] } + closingH <= bottom
         val last = out.last()
         if (!closes(last, out.size == 1)) {
             // The closing box never opens a page alone (11 Nov 2026, the owner's photo of the phone's statement):
@@ -332,8 +337,55 @@ class StatementPrint(
             g.color = Color.WHITE
             g.font = Font(PrintFonts.family, Font.BOLD, 18)
             g.text(Format.money(closing), margin + 16, y + 43)
+            marks?.let { drawMarks(g, it, y + 52) }
         }
         return Printable.PAGE_EXISTS
+    }
+
+    /** Where something [w] wide lands on the paper when it starts [x] points from the start side. */
+    private fun leftOf(x: Double, w: Double): Double = if (rtl) pageW - x - w else x
+
+    /** The QR with the sum beside it, then the signature with the seal before it, or the seal alone: the phone's closing block. */
+    private fun drawMarks(g: Graphics2D, m: StatementMarks, under: Double) {
+        var y = under
+        val qr = m.qr
+        if (qr != null && Money.isPositive(closing)) {
+            g.color = Color.BLACK
+            g.font = Font(PrintFonts.family, Font.BOLD, 11)
+            g.text(words.text(W.pdf_label_scan_to_pay), margin, y + 16)
+            y += StatementMarks.QR_HEAD
+            m.picture(g, qr, leftOf(margin, StatementMarks.QR_SIZE), y, StatementMarks.QR_SIZE, StatementMarks.QR_SIZE)
+            // A wallet's own QR carries no sum: the customer types it, so it stands beside the code.
+            val textX = margin + StatementMarks.QR_SIZE + 16
+            val room = pageW - margin - textX
+            g.font = Font(PrintFonts.family, Font.PLAIN, 10)
+            g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_amount_to_pay), room), textX, y + 30)
+            g.color = navy
+            g.font = Font(PrintFonts.family, Font.BOLD, 16)
+            g.text(Format.money(closing), textX, y + 52)
+            g.color = muted
+            g.font = Font(PrintFonts.family, Font.PLAIN, 8)
+            g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_qr_hint_1), room), textX, y + 72)
+            g.text(PrintFonts.fit(g, words.text(W.pdf_stmt_qr_hint_2), room), textX, y + 82)
+            y += StatementMarks.QR_SIZE + StatementMarks.QR_FOOT
+        }
+        val seal = com.innovation313.roshankhata.desktop.invoice.InvoiceTemplateKit.SEAL_SIZE.toDouble()
+        val sign = m.signature
+        if (sign != null) {
+            y += StatementMarks.SIGN_TOP
+            val start = pageW - margin - StatementMarks.SIGN_W
+            m.seal(g, leftOf(start - 28 - seal, seal) + seal / 2, y + seal / 2 - 4)
+            y += m.picture(g, sign, leftOf(start, StatementMarks.SIGN_W), y, StatementMarks.SIGN_W, StatementMarks.SIGN_H) + 6
+            g.color = muted
+            g.stroke = BasicStroke(0.8f)
+            val left = leftOf(start, StatementMarks.SIGN_W)
+            g.draw(java.awt.geom.Line2D.Double(left, y, left + StatementMarks.SIGN_W, y))
+            g.font = Font(PrintFonts.family, Font.PLAIN, 9)
+            g.text(PrintFonts.fit(g, m.signedBy ?: words.text(W.signature), StatementMarks.SIGN_W), start, y + 14)
+        } else if (m.sealed) {
+            y += StatementMarks.SEAL_TOP
+            m.seal(g, leftOf(pageW - margin - seal, seal) + seal / 2, y + seal / 2)
+        }
     }
 
     companion object {

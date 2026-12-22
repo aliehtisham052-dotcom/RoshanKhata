@@ -972,7 +972,7 @@
     <string name="rate_app">App ko rating dein</string>
     <string name="rate_app_note">Aap ki rating se doosre dukandaron tak ye app pahunchti hai. Koi kharabi ya kami ho to “Masla batayein” istemal karein — wo seedha hum tak pahunchta hai.</string>
     <string name="report_problem_sub">Batayein kya kharab hua</string>
-    <string name="report_privacy">Aap ke gahakon ke naam, number aur balance report mein kabhi nahi dale jate. Report ke saath app version, phone model, app ki zaban, dukaan ki qism, khate ka format number, khali jagah, aakhri backup ka waqt, live sync on hai ya nahi aur, agar maujood hon, aakhri crash record aur live sync ke notes jate hain \u2014 yehi kharabi dhoondhne mein madad dete hain.\n\nBhejne se pehle ye sab aap apni mail app mein dekh lete hain.</string>
+    <string name="report_privacy">Aap ke gahakon ke naam, number aur balance report mein kabhi nahi dale jate. Report ke saath app version, phone model, app ki zaban, dukaan ki qism, khate ka format number, khali jagah, entries ki tadaad, aakhri backup ka waqt, live sync on hai ya nahi aur, agar maujood hon, aakhri crash record aur live sync ke notes jate hain \u2014 yehi kharabi dhoondhne mein madad dete hain.\n\nBhejne se pehle ye sab aap apni mail app mein dekh lete hain.</string>
 
     <string name="report_what_kind">Kis qism ka masla?</string>
     <string name="report_kind_wrong_number">Koi balance ya raqam ghalat lagi</string>
@@ -3519,7 +3519,7 @@
     <string name="report_copy">Report copy karein</string>
     <string name="report_copied">Copy ho gayi. Ise WhatsApp ya email mein innovation313.support@gmail.com ko bhej dein.</string>
     <string name="report_no_mail_pc">Is computer par koi email program nahi hai. “Report copy karein” dabayein aur WhatsApp ya kisi bhi email se innovation313.support@gmail.com ko bhej dein.</string>
-    <string name="report_pc_privacy">Aap ke gahakon ke naam, number aur baqaya report mein kabhi nahi dale jate. Report ke saath app ka version, Windows aur Java ka version aur, agar maujood ho, aakhri crash record jata hai — neeche poora dikhaya gaya hai, is computer se kuch jane se pehle.</string>
+    <string name="report_pc_privacy">Aap ke gahakon ke naam, number aur baqaya report mein kabhi nahi dale jate. Report ke saath app ka version, Windows aur Java ka version, entries ki tadaad aur, agar maujood ho, aakhri crash record jata hai — neeche poora dikhaya gaya hai, is computer se kuch jane se pehle.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">Counter sale</string>
@@ -4311,8 +4311,8 @@
     <string name="radar_switch_help_pc">Har gahak ke safhe par dikhata hai ke wo aam taur par kaise ada karta hai aur agli adaigi kab mutawaqqa hai. Sirf isi computer par; gahak ise kabhi nahi dekhta.</string>
     <string name="faq_a_delete_pc">Upar Mazeed menu mein Recycle Bin. Delete kiye gaye gahak aur indiraaj wahin rehte hain aur wapas laye ja sakte hain.</string>
     <string name="report_crash_included_pc">— Technical crash record (khud-ba-khud aap ke computer par mehfooz, kharabi dhoondhne mein madad ke liye shamil):</string>
-    <string name="seal_choice_help_pc">Har invoice ke aakhir mein ek muhar lagti hai, kaghaz ki tareekh aur number ke saath.</string>
-    <string name="bp_qr_help_pc">Aap ka payment QR, invoice ke liye.</string>
+    <string name="seal_choice_help_pc">Har invoice aur statement ke aakhir mein ek muhar lagti hai, kaghaz ki tareekh aur number ke saath.</string>
+    <string name="bp_qr_help_pc">Aap ka payment QR, invoice aur statement ke liye.</string>
     <string name="rate_list_none_pc">Abhi kisi product ki qeemat nahi. Products aur stock kholein, product chunein, phir Tafseelat mein tarmeem chun kar naqd ya udhaar qeemat likhein.</string>
     <string name="bill_photo_attached_pc">Bill lag gaya — badalne ke liye click karein</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->

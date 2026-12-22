@@ -2,6 +2,7 @@ package com.innovation313.roshankhata.desktop
 
 import com.innovation313.roshankhata.data.EntryItem
 import com.innovation313.roshankhata.data.EntryWithItems
+import com.innovation313.roshankhata.data.FileShopSettings
 import com.innovation313.roshankhata.data.LedgerEntry
 import com.innovation313.roshankhata.words.desktopWords
 import org.junit.Assert.assertEquals
@@ -157,5 +158,62 @@ class StatementPrintTest {
                 }
             } finally { Locale.setDefault(previous) }
         }
+    }
+
+    /**
+     * RK-268 (22 Dec 2026): the shop's payment QR, signature and seal under the closing bar, as the phone's statement. Every
+     * entry is still on a page once and the marks end above the bottom margin, in both directions; the QR only when there is
+     * something to pay. The pictures are kept with the other proofs.
+     */
+    @Test
+    fun `the shop's QR, signature and seal print on the last page and fit`() {
+        val home = java.nio.file.Files.createTempDirectory("rk-marks").toFile()
+        try {
+            val images = com.innovation313.roshankhata.desktop.invoice.ProfileImages.forBusiness(home, 1L)
+            images.dir.mkdirs()
+            fun picture(kind: com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind, w: Int, h: Int, ink: java.awt.Color) {
+                val img = BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB)
+                val g = img.createGraphics(); g.color = ink; g.fillRect(0, 0, w, h); g.dispose()
+                ImageIO.write(img, "png", images.file(kind))
+            }
+            val settings = FileShopSettings(File(home, "shop.properties"))
+            val qrInk = java.awt.Color(10, 20, 200)
+            val signInk = java.awt.Color(200, 20, 180)
+            picture(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.QR, 300, 300, qrInk)
+            picture(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.SIGNATURE, 300, 120, signInk)
+            val dir = File("build/statement-proof").apply { mkdirs() }
+            for (tag in listOf("en", "ur")) for (n in listOf(1, 9, 12, 16, 24, 40)) {
+                val locale = Locale.forLanguageTag(tag)
+                val previous = Locale.getDefault()
+                Locale.setDefault(locale)
+                try {
+                    val design = com.innovation313.roshankhata.desktop.invoice.Context(desktopWords(locale), settings, images, tag == "ur", locale)
+                    val marks = StatementMarks.of(design)!!
+                    // A lone "I got" leaves nothing to pay: no QR then.
+                    val rows = if (n == 1) entries(3).takeLast(1) else entries(n)
+                    val owes = n != 1
+                    val s = StatementPrint(desktopWords(locale), tag == "ur", "Al-Noor Seeds", "Ali Raza", "0300 1234567", rows, marks = marks)
+                    assertEquals(rows.indices.toList(), s.pages.flatMap { it.toList() })
+                    val end = s.firstRowY(s.pages.size == 1) + s.pages.last().count() * StatementPrint.ROW_H + StatementPrint.CLOSING_H + marks.height(owes)
+                    assertTrue("$tag n=$n: the marks run off the paper ($end)", end <= StatementPrint.PAGE_H - 36.0)
+                    val img = BufferedImage(1190, 1684, BufferedImage.TYPE_INT_RGB)
+                    val g = img.createGraphics()
+                    g.color = java.awt.Color.WHITE; g.fillRect(0, 0, img.width, img.height); g.scale(2.0, 2.0)
+                    assertEquals(Printable.PAGE_EXISTS, s.print(g, format(), s.pageCount() - 1))
+                    g.dispose()
+                    fun points(c: java.awt.Color) = (0 until img.height step 2).flatMap { y -> (0 until img.width step 2).map { x -> x to y } }
+                        .filter { (x, y) -> img.getRGB(x, y) and 0xFFFFFF == c.rgb and 0xFFFFFF }
+                    val qr = points(qrInk); val sign = points(signInk)
+                    assertEquals("$tag n=$n: the QR only when there is something to pay", owes, qr.isNotEmpty())
+                    assertTrue("$tag n=$n: no signature", sign.isNotEmpty())
+                    val bottom = (StatementPrint.PAGE_H - 36.0) * 2
+                    for ((x, y) in qr + sign) assertTrue("$tag n=$n: a mark outside the margins ($x, $y)", y <= bottom && x in 70..1120)
+                    // The signature at the end side, the QR at the start side.
+                    assertTrue(tag, if (tag == "ur") sign.maxOf { it.first } < 595 else sign.minOf { it.first } > 595)
+                    if (owes) assertTrue(tag, if (tag == "ur") qr.minOf { it.first } > 595 else qr.maxOf { it.first } < 595)
+                    if (n == 9 || n == 24) ImageIO.write(img, "png", File(dir, "statement-marks-$tag-$n.png"))
+                } finally { Locale.setDefault(previous) }
+            }
+        } finally { home.deleteRecursively() }
     }
 }

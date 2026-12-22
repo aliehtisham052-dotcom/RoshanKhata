@@ -984,7 +984,7 @@
     <string name="rate_app">Beri nilai aplikasi ini</string>
     <string name="rate_app_note">Penilaian Anda membantu pemilik toko lain menemukan aplikasi ini. Ada yang salah atau kurang? Gunakan Laporkan Masalah — laporan itu sampai langsung kepada kami.</string>
     <string name="report_problem_sub">Beri tahu kami apa yang salah</string>
-    <string name="report_privacy">Nama, nomor, dan saldo pelanggan Anda tidak pernah dimasukkan ke laporan. Versi aplikasi, model ponsel, bahasa aplikasi, jenis toko, nomor format buku, ruang kosong, waktu cadangan terakhir, apakah sinkron langsung aktif, dan, jika ada, catatan kerusakan terakhir serta catatan sinkron langsung ikut disertakan \u2014 itulah yang membantu kami menemukan kesalahannya.\n\nAnda melihat semuanya di aplikasi email Anda sendiri sebelum terkirim.</string>
+    <string name="report_privacy">Nama, nomor, dan saldo pelanggan Anda tidak pernah dimasukkan ke laporan. Versi aplikasi, model ponsel, bahasa aplikasi, jenis toko, nomor format buku, ruang kosong, jumlah catatan, waktu cadangan terakhir, apakah sinkron langsung aktif, dan, jika ada, catatan kerusakan terakhir serta catatan sinkron langsung ikut disertakan \u2014 itulah yang membantu kami menemukan kesalahannya.\n\nAnda melihat semuanya di aplikasi email Anda sendiri sebelum terkirim.</string>
 
     <string name="report_what_kind">Masalah seperti apa?</string>
     <string name="report_kind_wrong_number">Saldo atau jumlah terlihat salah</string>
@@ -3515,7 +3515,7 @@
     <string name="report_copy">Salin laporan</string>
     <string name="report_copied">Tersalin. Tempel ke WhatsApp atau email ke innovation313.support@gmail.com.</string>
     <string name="report_no_mail_pc">Tidak ada program email di komputer ini. Gunakan “Salin laporan” dan tempel ke WhatsApp atau email apa pun ke innovation313.support@gmail.com.</string>
-    <string name="report_pc_privacy">Nama, nomor, dan saldo pelanggan Anda tidak pernah dimasukkan ke laporan. Versi aplikasi, versi Windows dan Java, dan, jika ada, catatan kerusakan terakhir ikut disertakan — ditampilkan lengkap di bawah, sebelum apa pun meninggalkan komputer ini.</string>
+    <string name="report_pc_privacy">Nama, nomor, dan saldo pelanggan Anda tidak pernah dimasukkan ke laporan. Versi aplikasi, versi Windows dan Java, jumlah catatan, dan, jika ada, catatan kerusakan terakhir ikut disertakan — ditampilkan lengkap di bawah, sebelum apa pun meninggalkan komputer ini.</string>
 
     <!-- The counter (POS Phase 1, 21 Oct 2026) -->
     <string name="pos_title">Penjualan kasir</string>
@@ -4301,8 +4301,8 @@
     <string name="radar_switch_help_pc">Menunjukkan di halaman setiap pelanggan bagaimana ia biasa membayar dan kapan pembayaran berikutnya kemungkinan datang. Hanya di komputer ini; pelanggan tidak pernah melihatnya.</string>
     <string name="faq_a_delete_pc">Tempat Sampah, di menu Lainnya di bagian atas. Pelanggan dan catatan yang dihapus menunggu di sana dan bisa dikembalikan.</string>
     <string name="report_crash_included_pc">— Catatan teknis kerusakan (tersimpan otomatis di komputer Anda, disertakan untuk membantu menemukan kesalahannya):</string>
-    <string name="seal_choice_help_pc">Satu stempel dibubuhkan di akhir setiap faktur, dengan tanggal dan nomor dokumen.</string>
-    <string name="bp_qr_help_pc">QR pembayaran Anda, untuk faktur.</string>
+    <string name="seal_choice_help_pc">Satu stempel dibubuhkan di akhir setiap faktur dan rincian utang, dengan tanggal dan nomor dokumen.</string>
+    <string name="bp_qr_help_pc">QR pembayaran Anda, untuk faktur dan rincian utang.</string>
     <string name="rate_list_none_pc">Belum ada produk yang punya harga. Buka Produk &amp; stok, pilih sebuah produk, lalu Ubah detail, dan isi harga tunai atau harga kredit.</string>
     <string name="bill_photo_attached_pc">Nota terlampir — klik untuk mengganti</string>
     <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
