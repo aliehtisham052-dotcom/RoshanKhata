@@ -5667,4 +5667,10 @@
     <string name="hudhud_log_owner_only">Hanya pemilik yang dapat membuka daftar pertanyaan.</string>
     <!-- BATCH H: end. -->
     <string name="muhar_proof_merged">Tersegel. Sejak itu pelanggan digabung dengan catatan lain; tidak ada hal lain dari catatan ini yang berubah.</string>
+    <string name="zone_title">Zona waktu</string>
+    <string name="zone_note">Periksa zona waktu: hari di buku Anda memakai %1$s, perangkat ini memakai %2$s. Tanggal bisa tampil maju atau mundur satu hari.</string>
+    <string name="zone_body">Hari di buku Anda ditulis menurut %1$s. Perangkat ini sekarang memakai %2$s, jadi hari cek, cicilan, atau kehadiran bisa tampil maju atau mundur satu hari. Tidak ada catatan atau jumlah yang berubah.\n\nJika setelannya salah, perbaiki di setelan tanggal dan waktu perangkat. Jika Anda memang pindah, pilih “Ini sudah benar”.</string>
+    <string name="zone_ok">Ini sudah benar</string>
+    <string name="zone_settings">Setelan tanggal dan waktu</string>
+    <string name="invoice_khata_note">Uang yang dibayar kemudian di buku utang tidak mengubah faktur ini.</string>
 </resources>

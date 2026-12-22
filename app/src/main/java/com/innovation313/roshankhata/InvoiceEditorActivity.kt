@@ -567,6 +567,7 @@ class InvoiceEditorActivity : BaseActivity() {
         }
         findViewById<MaterialButton>(R.id.btnMoreOptions).visibility =
             if ((prices && InvoiceFeatureSettings.anyOptionalFieldEnabled(this)) || InvoiceFeatureSettings.noteEnabled(this)) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.tvInvoiceKhataNote).visibility = if (kind == DocKind.INVOICE) View.VISIBLE else View.GONE
         rows.forEach { applyKind(it) }
         refreshTotals()
     }

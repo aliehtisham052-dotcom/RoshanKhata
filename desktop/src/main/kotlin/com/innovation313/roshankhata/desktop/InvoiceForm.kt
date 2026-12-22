@@ -265,6 +265,8 @@ fun InvoiceForm(
             Outlined(charge, { charge = it }, label = { Text(word(W.invoice_charge_amount_hint)) }, singleLine = true, modifier = Modifier.weight(1f), calc = com.innovation313.roshankhata.screens.CalcKind.SIGNED)
         }
         if (showReceived) Outlined(received, { received = it }, label = { Text(word(W.invoice_received_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth(), calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
+        // An invoice is a paper of its own: a payment written later in the khata does not reach it (RK-091).
+        if (docKind == com.innovation313.roshankhata.data.DocKind.INVOICE) Note(word(W.invoice_khata_note))
         if (showNote) Outlined(note, { note = it }, label = { Text(word(W.invoice_note_label)) }, modifier = Modifier.fillMaxWidth())
 
         if (prices) Column(Modifier.fillMaxWidth().background(Look.subtle, Look.ctl).padding(12.dp)) {

@@ -702,6 +702,7 @@ class MainActivity : BaseActivity() {
         paintHeaderLine()
         // Returning from another screen, the bar must point at Home again.
         showViewerNote()
+        com.innovation313.roshankhata.ui.ZoneNote.paint(this, findViewById(R.id.tvHomeZone))
         // An heir who asked and is neither refused nor allowed: asked every time Home opens (Waris ki Chaabi).
         com.innovation313.roshankhata.ui.WarisAsk.onHome(this)
     }

@@ -172,6 +172,7 @@ fun HomePane(
         // The shop's name is on the rail's card now: the line under the day says what the page is.
         PageHeader(dayName, word(W.home_shop_today))
 
+        ZoneNote(dayTick)
         HeroCard(get, give, late, parties, figures, hidden, onHidden, onOpen)
 
         BoxWithConstraints(Modifier.fillMaxWidth()) {
