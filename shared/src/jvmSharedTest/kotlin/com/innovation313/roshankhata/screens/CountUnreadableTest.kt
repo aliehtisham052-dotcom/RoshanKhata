@@ -17,7 +17,7 @@ class CountUnreadableTest {
         Stock.ProductStock(id, name, onHand ?: 0.0, 0.0, 0.0, "bag", "bag", mixedUnits = onHand == null)
 
     private fun sale(party: Long?) = SaleWithLines(
-        Sale(id = 3, partyId = party, subtotal = 5000.0, grandTotal = 5000.0),
+        Sale(id = 3, partyId = party, subtotal = 5000.0, grandTotal = 5000.0, paidTotal = 5000.0),
         listOf(SaleItem(id = 21, saleId = 3, itemName = "Urea", quantity = 5.0, rate = 1000.0)), emptyList()
     )
 
