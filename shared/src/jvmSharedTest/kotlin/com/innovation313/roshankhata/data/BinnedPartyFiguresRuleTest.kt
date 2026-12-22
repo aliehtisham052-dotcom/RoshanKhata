@@ -69,6 +69,8 @@ class BinnedPartyFiguresRuleTest {
         "entryUids" to "book", "entryNumberUsed" to "book", "maxEntryId" to "book", "sealEntriesPage" to "book",
         "entriesWithBillPhoto" to "book", "entryWithPaymentRef" to "book", "observeBatchMoves" to "book",
         "observeBellSources" to "book",
+        // Whether an imported person has anything of his own at all: a binned row counts, or undoing the import would bin him over it.
+        "dealingsSinceImport" to "own",
         // goods that left the shelf: a binned party's goods still left it (M45, the owner's rule; formula book D11)
         "soldPerProduct" to "stock", "soldPerProductUnit" to "stock", "returnedPerProductUnit" to "stock",
         "batchMovesOfProduct" to "stock", "allBatchMoves" to "stock", "buyersOfBatch" to "stock",
@@ -126,7 +128,7 @@ class BinnedPartyFiguresRuleTest {
     /** Queries over sales / sale_returns that rightly count a binned customer's tickets, by reason. */
     private val ticketExempt = mapOf(
         // one ticket's, one return's or one customer's own rows (postedTicketsOf is the guard that keeps him out of the bin)
-        "postedTicketsOf" to "own", "getSale" to "own", "getReturn" to "own", "liveReturnsOfSale" to "own",
+        "postedTicketsOf" to "own", "dealingsSinceImport" to "own", "getSale" to "own", "getReturn" to "own", "liveReturnsOfSale" to "own",
         "returnedOfSale" to "own", "returnedTotalOfSale" to "own", "returnsOfSale" to "own", "doneSaleFromHeld" to "own",
         "ownLoyaltyOfSale" to "own",
         // a loyalty row's kind (BC-1271, 15 Dec 2026; a void's row, BC-1321, batch F2): sale_returns and sales are asked only whether a return or
@@ -201,7 +203,7 @@ class BinnedPartyFiguresRuleTest {
     /** Queries over cheques that rightly do not ask it, by reason. A new query over cheques goes in one list or the other. */
     private val chequeExempt = mapOf(
         // one cheque's own row, read by its id
-        "getCheque" to "own",
+        "getCheque" to "own", "dealingsSinceImport" to "own",
         // the book's housekeeping: backup, sync, photos, which record owns a khata entry, which binned parties may be purged
         "allChequesForBackup" to "book", "backupStreamedRows" to "book", "chequeUids" to "book", "chequesWithPhoto" to "book",
         "entryOwner" to "book",
@@ -261,7 +263,7 @@ class BinnedPartyFiguresRuleTest {
     /** Queries over supplier_bills that rightly count a binned supplier's bills, by reason. A new one goes in one list or the other. */
     private val billExempt = mapOf(
         // one bill's own row, or the bill just written
-        "getBill" to "own", "latestBillId" to "own",
+        "getBill" to "own", "dealingsSinceImport" to "own", "latestBillId" to "own",
         // goods that came in: a binned supplier's goods are still on the shelf, in its batches and its expiry list, and still cost
         // what was paid for them (M45, formula book D11); a company scheme's purchases are goods bought toward its target
         "batchRowsOnce" to "stock", "findByBatch" to "stock", "traceBatchRows" to "stock", "expiringBatchesOnce" to "stock", "boughtPerProductUnit" to "stock",

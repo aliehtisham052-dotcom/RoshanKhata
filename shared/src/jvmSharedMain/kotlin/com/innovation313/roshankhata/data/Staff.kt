@@ -87,7 +87,8 @@ object PlainDay {
 
     /** [midnight], of whatever zone, as this device's midnight of the same date. */
     fun here(midnight: Long): Long {
-        if (DayMath.startOfDay(midnight) == midnight) return midnight
+        // Already this device's own, or no zone's midnight at all (they all fall on a quarter of an hour): as it is.
+        if (DayMath.startOfDay(midnight) == midnight || midnight % 900_000L != 0L) return midnight
         val utc = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = number(midnight) * 86_400_000L } // 24 h on purpose
         val local = Calendar.getInstance().apply {
             clear(); set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
