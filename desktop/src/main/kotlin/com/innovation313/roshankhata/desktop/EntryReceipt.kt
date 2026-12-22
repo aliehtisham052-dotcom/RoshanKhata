@@ -264,12 +264,15 @@ fun EntryReceiptCard(
         subtitle = Format.name(partyName) + "  ·  " + word(if (e.isGiven) W.you_gave else W.you_got) + " " + Format.money(e.amount),
         onDone = { picture ->
             signing = false
+            val replaced = signature != null
             scope.launch {
                 withContext(Dispatchers.IO) {
                     // Who did what names a signature only when one was kept, and the owner hears when it was not (RK-057). The
                     // detail is a code; the page says it in the reader's words (AuditScreen, RK-248).
-                    if (!EntrySignatures.save(home, businessId, e.id, picture)) pictureLost = true
-                    else runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.ENTRY_EDITED, com.innovation313.roshankhata.data.Access.userName, "transactions", e.id, "signature") }
+                    if (!EntrySignatures.save(home, businessId, e.id, picture)) { pictureLost = true }
+                    // A signature taken over an older one is its own line: the shop's proof was changed (H4-12).
+                    else if (replaced) { runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.SIGNATURE_REPLACED, com.innovation313.roshankhata.data.Access.userName, "transactions", e.id) } }
+                    else { runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.ENTRY_EDITED, com.innovation313.roshankhata.data.Access.userName, "transactions", e.id, "signature") } }
                 }
                 version++
             }

@@ -514,7 +514,9 @@ fun roleWord(role: String?): String = word(
 @Composable
 fun AuditPane(dao: KhataDao) {
     val c = LocalRoshanColors.current
-    val rows by remember { dao.observeAudit(500) }.collectAsState(emptyList())
+    // The newest 500, and 500 more each time the owner asks (H5-05b): the older ones could not be reached at all.
+    var limit by remember { mutableStateOf(AUDIT_PAGE) }
+    val rows by remember(limit) { dao.observeAudit(limit) }.collectAsState(emptyList())
     val staff by remember { dao.observeStaff() }.collectAsState(emptyList())
     var seal by remember { mutableStateOf<AuditChain.Result?>(null) }
     // L35: re-checked when the newest row changes (the window holds 500, so its size never moves once full), not per count.
@@ -546,10 +548,18 @@ fun AuditPane(dao: KhataDao) {
                     }
                     Rule()
                 }
+                if (rows.size >= limit) item(key = "more") {
+                    Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
+                        FluentButton(word(W.show_more), { limit += AUDIT_PAGE }, kind = ButtonKind.STANDARD)
+                    }
+                }
             }
         }
     }
 }
+
+/** How many rows of Who did what are read at a time. */
+internal const val AUDIT_PAGE = 500
 
 /** An audit row's action in words: the shared screen's own list, so both devices name it alike. */
 @Composable

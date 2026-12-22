@@ -388,9 +388,10 @@ private fun RecentCard(read: LoadState<List<EntryWithParty>>, empty: String, onR
 
 /** The bell's rows on Home (the phone's AlertsActivity): late payers, the computer's own rows, then the ledger's. */
 @Composable
-private fun NeedsALook(alerts: List<LedgerAlerts.Alert>, extra: List<ExtraAlert>, late: Int, hidden: Boolean, onOpen: (Section) -> Unit, modifier: Modifier) {
+private fun NeedsALook(all: List<LedgerAlerts.Alert>, extra: List<ExtraAlert>, late: Int, hidden: Boolean, onOpen: (Section) -> Unit, modifier: Modifier) {
     val c = LocalRoshanColors.current
     fun said(text: String) = if (hidden) hideMoney(text) else text
+    val alerts = alertsFor(all)
     val count = alerts.size + extra.size + (if (late > 0) 1 else 0)
     Column(modifier.clip(Look.card).background(Look.layer).border(1.dp, Look.strokeCard, Look.card)) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -478,6 +479,15 @@ private fun QuickActions(onGave: () -> Unit, onGot: () -> Unit, onStatement: () 
 
 private class Quick(val word: String, val icon: String, val color: Color, val tint: Color, val twoTone: Boolean = false, val onClick: () -> Unit)
 
+/**
+ * The bell's rows the signed-in person may see (H4-13): the cash-flow row carries the shop's own figure, so it is only for
+ * those who may open the reports, as the assistant's card already has it.
+ */
+internal fun alertsFor(
+    alerts: List<LedgerAlerts.Alert>,
+    reports: Boolean = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
+): List<LedgerAlerts.Alert> = if (reports) alerts else alerts.filter { it.kind != LedgerAlerts.Kind.CASHFLOW }
+
 /** Where an alert opens: the page that holds it, as the phone's AlertsActivity. */
 fun alertSection(kind: LedgerAlerts.Kind): Section = when (kind) {
     LedgerAlerts.Kind.CHEQUE -> Section.CHEQUES
@@ -497,6 +507,7 @@ class ExtraAlert(val section: Section, val title: String, val sub: String, val o
 /** The bell's list (the phone's AlertsActivity): each alert on its page's tile, a click opens the page. */
 @Composable
 fun AlertsList(alerts: List<LedgerAlerts.Alert>, extra: List<ExtraAlert> = emptyList(), late: Int = 0, onOpen: (Section) -> Unit) {
+    @Suppress("NAME_SHADOWING") val alerts = alertsFor(alerts)
     val c = LocalRoshanColors.current
     ScrollBox(Modifier.fillMaxSize().background(Look.layer), padding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
         if (alerts.isEmpty() && extra.isEmpty() && late <= 0) Text(word(W.na_none), Modifier.padding(16.dp), color = c.textMuted, fontSize = 14.sp)
