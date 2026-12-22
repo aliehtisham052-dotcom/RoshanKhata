@@ -73,7 +73,15 @@ object ThermalReceipt {
      * instead of 58 mm, the shop's logo at the top, and the cash drawer wired
      * to the printer opened on a cash sale.
      */
-    data class Settings(val wide: Boolean = false, val logo: Boolean = false, val drawer: Boolean = false) {
+    data class Settings(
+        val wide: Boolean = false, val logo: Boolean = false, val drawer: Boolean = false,
+        /** The drawer wired to the socket's other line (pin 5 in place of 2): drawers and printers of two makers differ (22 Dec 2026). */
+        val otherPin: Boolean = false,
+        /** A longer push (200 ms in place of 50) for a stiff or weak drawer. */
+        val longPulse: Boolean = false,
+        /** A sound for a scanned code ([Beeper]). */
+        val beep: Boolean = true
+    ) {
         val width: Int get() = if (wide) EscPos.WIDTH_80MM else EscPos.WIDTH_58MM
     }
 
@@ -180,11 +188,66 @@ object ThermalReceipt {
         val img = image(lines, rtl, settings.width, logo.takeIf { settings.logo })
         val px = IntArray(img.width * img.height)
         img.getRGB(0, 0, img.width, img.height, px, 0, img.width)
-        return EscPos.withDrawer(EscPos.raster(px, img.width, img.height), cash && settings.drawer)
+        val paper = EscPos.raster(px, img.width, img.height)
+        return if (cash && settings.drawer) pulse(settings) + paper else paper
+    }
+
+    /** ESC p m t1 t2 for this computer's drawer: the usual one is the shared [EscPos.DRAWER_KICK]; t1 counts in 2 ms. */
+    fun pulse(settings: Settings): ByteArray = EscPos.DRAWER_KICK.copyOf().also { b ->
+        if (settings.otherPin) b[2] = 1
+        if (settings.longPulse) b[3] = 100
     }
 
     /** The drawer opened with no receipt (a cash sale rung up without printing): its pulse alone. */
-    fun openDrawer(printer: String): Boolean = send(printer, EscPos.DRAWER_KICK)
+    fun openDrawer(printer: String, settings: Settings = Settings()): Boolean = send(printer, pulse(settings))
+
+    /** The page that shows a printer is set right: the shop, today's words, and a rule to both edges of the roll. */
+    fun testLines(words: com.innovation313.roshankhata.words.Words, shop: String): List<Line> = listOf(
+        Line(shop, 26f, bold = true, centre = true), Line(words.text(W.printer_test), 22f, centre = true), Line(""),
+        Line(words.text(W.printer_test_says), 20f), Line(com.innovation313.roshankhata.ui.Format.dateTime(System.currentTimeMillis()), 18f, centre = true), Line("")
+    )
+
+    /** What stands in a printer's way before a word is sent to it; [waiting]: how many older jobs it holds. */
+    enum class Trouble { OFF, NO_PAPER, STUCK, WAITING }
+    class State(val trouble: Trouble, val waiting: Int = 0)
+
+    /**
+     * What Windows knows of the named printer (22 Dec 2026, BC-2205): a printer that was off took the receipt into its queue
+     * and said nothing, the cashier pressed again, and four came out when it was switched on. Null: nothing is said against
+     * it, which is all many a cheap printer's driver ever says, so only the paper is proof. May wait on the network: off the
+     * window's thread.
+     */
+    fun state(printer: String): State? = runCatching {
+        PrintServiceLookup.lookupPrintServices(null, null).firstOrNull { it.name == printer }?.let { stateOf(it.attributes) }
+    }.getOrNull()
+
+    fun stateOf(a: javax.print.attribute.AttributeSet): State? {
+        val reasons = (a.get(javax.print.attribute.standard.PrinterStateReasons::class.java) as? javax.print.attribute.standard.PrinterStateReasons)?.keys.orEmpty().toSet()
+        val off = a.get(javax.print.attribute.standard.PrinterIsAcceptingJobs::class.java) == javax.print.attribute.standard.PrinterIsAcceptingJobs.NOT_ACCEPTING_JOBS
+        val stopped = a.get(javax.print.attribute.standard.PrinterState::class.java) == javax.print.attribute.standard.PrinterState.STOPPED
+        val waiting = (a.get(javax.print.attribute.standard.QueuedJobCount::class.java) as? javax.print.attribute.standard.QueuedJobCount)?.value ?: 0
+        return when {
+            javax.print.attribute.standard.PrinterStateReason.MEDIA_EMPTY in reasons -> State(Trouble.NO_PAPER, waiting)
+            reasons.any { it in JAMMED } -> State(Trouble.STUCK, waiting)
+            off || reasons.any { it in GONE } -> State(Trouble.OFF, waiting)
+            stopped -> State(Trouble.STUCK, waiting)
+            // One is the receipt before this one, still printing.
+            waiting >= 2 -> State(Trouble.WAITING, waiting)
+            else -> null
+        }
+    }
+
+    private val JAMMED = setOf(javax.print.attribute.standard.PrinterStateReason.MEDIA_JAM, javax.print.attribute.standard.PrinterStateReason.COVER_OPEN,
+        javax.print.attribute.standard.PrinterStateReason.DOOR_OPEN)
+    private val GONE = setOf(javax.print.attribute.standard.PrinterStateReason.SHUTDOWN, javax.print.attribute.standard.PrinterStateReason.TIMED_OUT,
+        javax.print.attribute.standard.PrinterStateReason.CONNECTING_TO_DEVICE)
+
+    fun troubleWords(words: com.innovation313.roshankhata.words.Words, s: State): String = when (s.trouble) {
+        Trouble.OFF -> words.text(W.printer_is_off)
+        Trouble.NO_PAPER -> words.text(W.printer_no_paper)
+        Trouble.STUCK -> words.text(W.printer_stuck)
+        Trouble.WAITING -> words.text(W.printer_waiting, s.waiting)
+    }
 
     fun printers(): List<String> = PrintServiceLookup.lookupPrintServices(null, null).map { it.name }
 

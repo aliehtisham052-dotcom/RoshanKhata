@@ -5661,6 +5661,51 @@
         <item quantity="other">%d ghante</item>
     </plurals>
 
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">Order save hua</string>
+    <string name="audit_order_sent">Order bheja hua likha gaya</string>
+    <string name="audit_order_closed">Order band hua</string>
+    <string name="audit_held_dropped">Roka hua bill hataya gaya</string>
+    <string name="audit_barcodes_given">Products ko dukaan ke barcode diye gaye</string>
+    <string name="audit_doc_design">Document ka design badla gaya</string>
+    <string name="audit_scheme_claimed">Scheme ka claim mila hua likha gaya</string>
+    <string name="audit_scheme_unclaimed">Scheme ke claim ka nishan hataya gaya</string>
+    <string name="ticket_found_title">Ek adhoora bill mila hai</string>
+    <string name="ticket_found_text">Ye bill khula tha jab app band hui (%2$s). Is mein %1$d items hain aur ye save nahi hua. Ise counter par wapas layein?</string>
+    <string name="ticket_found_back">Wapas layein</string>
+    <string name="ticket_found_drop">Phenk dein</string>
+    <string name="printer_beep">Barcode scan par beep bajaye</string>
+    <string name="printer_drawer_pin">Daraaz nahi khulti? Doosri taar aazmayein</string>
+    <string name="printer_drawer_long">Sakht daraaz: zyada der dhakka dein</string>
+    <string name="printer_test">Test print karein</string>
+    <string name="printer_test_says">Agar aap ye parh sakte hain aur neeche wali lakeer ke dono sire kaghaz par hain, to printer tayyar hai.</string>
+    <string name="printer_test_sent">Bhej diya. Kaghaz dekhein.</string>
+    <string name="printer_is_off">Windows ke mutabiq printer band hai ya juda hua nahi.</string>
+    <string name="printer_no_paper">Windows ke mutabiq kaghaz khatam hai.</string>
+    <string name="printer_stuck">Windows ke mutabiq printer ruk gaya hai (kaghaz phansa hai ya dhakkan khula hai).</string>
+    <string name="printer_waiting">Is printer par %1$d purane print abhi ruke hain. Ye un ke baad niklega.</string>
+    <string name="printer_anyway">Phir bhi print karein</string>
+    <string name="receipt_reprint">Aakhri raseed dobara print karein</string>
+    <string name="receipt_copy_mark">NAQAL</string>
+    <string name="receipt_none_yet">Abhi koi bill nahi bana.</string>
+    <string name="pdf_copied_hint">PDF copy bhi ho gayi hai: chat mein click kar ke Ctrl+V dabayein. Wahan na aaye to file khench kar daal dein.</string>
+    <string name="pdf_copy_file">File copy karein</string>
+    <string name="pdf_file_copied">PDF copy ho gayi. Jahan bhejni ho wahan Ctrl+V dabayein.</string>
+    <string name="palette_title">Kuch bhi dhoondein</string>
+    <string name="palette_hint">Page, gahak, product ya kaam ka naam likhein</string>
+    <string name="palette_none">Is naam se kuch nahi mila.</string>
+    <string name="palette_page">Page</string>
+    <string name="palette_task">Kaam</string>
+    <string name="labels_paper">Labels kis kaghaz par</string>
+    <string name="labels_sheet">A4 kaghaz, ek safhe par 44</string>
+    <string name="labels_roll">Label roll %1$s × %2$s mm</string>
+    <string name="labels_copies">Har ek ke kitne</string>
+    <string name="labels_total">Kul %1$d labels</string>
+    <string name="labels_roll_help">Agli window mein label printer chunein. Wahan us ka kaghaz ka size label jitna hona chahiye.</string>
+    <string name="drop_unknown">Roshan Khata ye file nahi parh sakti. Khate ka backup, ya gahakon ya products ki CSV list yahan daalein.</string>
+    <string name="drop_one">Ek waqt mein ek hi file daalein.</string>
+    <string name="drop_title">Daali gayi file</string>
+    <!-- BATCH WN: end. -->
     <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
     <string name="hudhud_chat_how_warm">Alhamdulillah, sab theek hai, shukriya. Jo dekhna ho, poochein.</string>
     <string name="hudhud_chat_bye_warm">Khuda hafiz. Aap ka khata isi phone par mehfooz hai.</string>

@@ -23,18 +23,16 @@ import java.awt.print.Printable
  * Code 128 for anything else. Printed on plain paper and cut, or on a
  * sheet of labels. Opens in the app's preview like every other sheet.
  */
-class LabelSheet(private val products: List<Product>, private val copies: Int = 1) : Printable {
+class LabelSheet internal constructor(private val products: List<Product>, private val copies: Int, private val paper: LabelPaper) : Printable {
 
-    private val cols = 4
-    private val rows = 11
-    private val labelW = 50 * PT_PER_MM
-    private val labelH = 25 * PT_PER_MM
-    private val marginX = (595.0 - cols * labelW) / 2
-    private val marginY = (842.0 - rows * labelH) / 2
+    constructor(products: List<Product>, copies: Int = 1) : this(products, copies, LabelPaper.A4)
+
+    private val labelW = paper.w
+    private val labelH = paper.h
     private val labels: List<Product> = products.flatMap { p -> List(copies.coerceAtLeast(1)) { p } }
-    private val perPage = cols * rows
+    private val perPage = paper.perPage
 
-    fun pageCount(): Int = (labels.size + perPage - 1) / perPage
+    fun pageCount(): Int = paper.pages(labels.size)
 
     override fun print(g: Graphics, pf: PageFormat, pageIndex: Int): Int {
         if (pageIndex >= pageCount()) return Printable.NO_SUCH_PAGE
@@ -42,9 +40,13 @@ class LabelSheet(private val products: List<Product>, private val copies: Int = 
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
         val from = pageIndex * perPage
+        // A roll is drawn on the label its driver prints on, whatever margin that has.
+        if (paper.roll) {
+            g2.translate(pf.imageableX, pf.imageableY)
+            paper.fit(pf.imageableWidth, pf.imageableHeight).let { g2.scale(it, it) }
+        }
         labels.drop(from).take(perPage).forEachIndexed { i, p ->
-            val x = marginX + (i % cols) * labelW
-            val y = marginY + (i / cols) * labelH
+            val (x, y) = paper.at(i)
             drawLabel(g2, p, x, y)
         }
         return Printable.PAGE_EXISTS
@@ -52,8 +54,11 @@ class LabelSheet(private val products: List<Product>, private val copies: Int = 
 
     private fun drawLabel(g: Graphics2D, p: Product, x: Double, y: Double) {
         val pad = 2.0 * PT_PER_MM
-        g.color = Color(0xDDDDDD)
-        g.drawRect(x.toInt(), y.toInt(), labelW.toInt(), labelH.toInt())
+        // The line to cut along; a roll's labels are cut already.
+        if (!paper.roll) {
+            g.color = Color(0xDDDDDD)
+            g.drawRect(x.toInt(), y.toInt(), labelW.toInt(), labelH.toInt())
+        }
         g.color = Color.BLACK
         // The name, one line, cut to the label, on the reading side; the price at the far end. In the app's
         // print face, which draws Hindi and Bengali on a stock Windows (21 Oct 2026: SANS_SERIF printed boxes).

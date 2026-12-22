@@ -5661,6 +5661,51 @@
         <item quantity="other">%d گھنٹے</item>
     </plurals>
 
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">آرڈر محفوظ ہوا</string>
+    <string name="audit_order_sent">آرڈر بھیجا ہوا لکھا گیا</string>
+    <string name="audit_order_closed">آرڈر بند ہوا</string>
+    <string name="audit_held_dropped">روکا ہوا بل ہٹایا گیا</string>
+    <string name="audit_barcodes_given">پروڈکٹس کو دکان کے بارکوڈ دیے گئے</string>
+    <string name="audit_doc_design">دستاویز کا ڈیزائن بدلا گیا</string>
+    <string name="audit_scheme_claimed">سکیم کا کلیم ملا ہوا لکھا گیا</string>
+    <string name="audit_scheme_unclaimed">سکیم کے کلیم کا نشان ہٹایا گیا</string>
+    <string name="ticket_found_title">ایک ادھورا بل ملا ہے</string>
+    <string name="ticket_found_text">یہ بل کھلا تھا جب ایپ بند ہوئی (%2$s)۔ اس میں %1$d اشیا ہیں اور یہ محفوظ نہیں ہوا۔ اسے کاؤنٹر پر واپس لائیں؟</string>
+    <string name="ticket_found_back">واپس لائیں</string>
+    <string name="ticket_found_drop">پھینک دیں</string>
+    <string name="printer_beep">بارکوڈ اسکین پر بیپ بجائے</string>
+    <string name="printer_drawer_pin">دراز نہیں کھلتی؟ دوسری تار آزمائیں</string>
+    <string name="printer_drawer_long">سخت دراز: زیادہ دیر دھکا دیں</string>
+    <string name="printer_test">ٹیسٹ پرنٹ کریں</string>
+    <string name="printer_test_says">اگر آپ یہ پڑھ سکتے ہیں اور نیچے والی لکیر کے دونوں سرے کاغذ پر ہیں تو پرنٹر تیار ہے۔</string>
+    <string name="printer_test_sent">بھیج دیا۔ کاغذ دیکھیں۔</string>
+    <string name="printer_is_off">ونڈوز کے مطابق پرنٹر بند ہے یا جڑا ہوا نہیں۔</string>
+    <string name="printer_no_paper">ونڈوز کے مطابق کاغذ ختم ہے۔</string>
+    <string name="printer_stuck">ونڈوز کے مطابق پرنٹر رک گیا ہے (کاغذ پھنسا ہے یا ڈھکن کھلا ہے)۔</string>
+    <string name="printer_waiting">اس پرنٹر پر %1$d پرانے پرنٹ ابھی رکے ہیں۔ یہ ان کے بعد نکلے گا۔</string>
+    <string name="printer_anyway">پھر بھی پرنٹ کریں</string>
+    <string name="receipt_reprint">آخری رسید دوبارہ پرنٹ کریں</string>
+    <string name="receipt_copy_mark">نقل</string>
+    <string name="receipt_none_yet">ابھی کوئی بل نہیں بنا۔</string>
+    <string name="pdf_copied_hint">پی ڈی ایف کاپی بھی ہو گئی ہے: چیٹ میں کلک کر کے Ctrl+V دبائیں۔ وہاں نہ آئے تو فائل کھینچ کر ڈال دیں۔</string>
+    <string name="pdf_copy_file">فائل کاپی کریں</string>
+    <string name="pdf_file_copied">پی ڈی ایف کاپی ہو گئی۔ جہاں بھیجنی ہو وہاں Ctrl+V دبائیں۔</string>
+    <string name="palette_title">کچھ بھی ڈھونڈیں</string>
+    <string name="palette_hint">صفحہ، کسٹمر، پروڈکٹ یا کام کا نام لکھیں</string>
+    <string name="palette_none">اس نام سے کچھ نہیں ملا۔</string>
+    <string name="palette_page">صفحہ</string>
+    <string name="palette_task">کام</string>
+    <string name="labels_paper">لیبل کس کاغذ پر</string>
+    <string name="labels_sheet">A4 کاغذ، ایک صفحے پر 44</string>
+    <string name="labels_roll">لیبل رول %1$s × %2$s mm</string>
+    <string name="labels_copies">ہر ایک کے کتنے</string>
+    <string name="labels_total">کل %1$d لیبل</string>
+    <string name="labels_roll_help">اگلی ونڈو میں لیبل پرنٹر چنیں۔ وہاں اس کے کاغذ کا سائز لیبل جتنا ہونا چاہیے۔</string>
+    <string name="drop_unknown">روشن کھاتہ یہ فائل نہیں پڑھ سکتا۔ کھاتے کا بیک اپ، یا گاہکوں یا پروڈکٹس کی CSV لسٹ یہاں ڈالیں۔</string>
+    <string name="drop_one">ایک وقت میں ایک ہی فائل ڈالیں۔</string>
+    <string name="drop_title">ڈالی گئی فائل</string>
+    <!-- BATCH WN: end. -->
     <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
     <string name="hudhud_chat_how_warm">الحمدللہ، سب ٹھیک ہے، شکریہ۔ جو دیکھنا ہو، پوچھیں۔</string>
     <string name="hudhud_chat_bye_warm">خدا حافظ۔ آپ کا کھاتہ اسی فون پر محفوظ ہے۔</string>

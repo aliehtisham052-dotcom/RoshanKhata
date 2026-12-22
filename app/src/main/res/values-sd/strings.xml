@@ -5689,6 +5689,51 @@
         <item quantity="other">%d ڪلاڪ</item>
     </plurals>
 
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">آرڊر محفوظ ٿيو</string>
+    <string name="audit_order_sent">آرڊر موڪليل لکيو ويو</string>
+    <string name="audit_order_closed">آرڊر بند ٿيو</string>
+    <string name="audit_held_dropped">روڪيل بل هٽايو ويو</string>
+    <string name="audit_barcodes_given">پروڊڪٽس کي دڪان جا بارڪوڊ ڏنا ويا</string>
+    <string name="audit_doc_design">دستاويز جو ڊزائن بدلايو ويو</string>
+    <string name="audit_scheme_claimed">اسڪيم جو ڪليم مليل لکيو ويو</string>
+    <string name="audit_scheme_unclaimed">اسڪيم جي ڪليم جو نشان هٽايو ويو</string>
+    <string name="ticket_found_title">هڪ اڌورو بل مليو آهي</string>
+    <string name="ticket_found_text">هي بل کليل هو جڏهن ايپ بند ٿي (%2$s)۔ هن ۾ %1$d شيون آهن ۽ هي محفوظ نه ٿيو۔ هن کي ڪائونٽر تي واپس آڻيو؟</string>
+    <string name="ticket_found_back">واپس آڻيو</string>
+    <string name="ticket_found_drop">ڦٽو ڪريو</string>
+    <string name="printer_beep">بارڪوڊ اسڪين تي بيپ وڄائي</string>
+    <string name="printer_drawer_pin">دراز نٿي کلي؟ ٻي تار آزمايو</string>
+    <string name="printer_drawer_long">سخت دراز: وڌيڪ دير ڌڪو ڏيو</string>
+    <string name="printer_test">ٽيسٽ پرنٽ ڪريو</string>
+    <string name="printer_test_says">جيڪڏهن توهان هي پڙهي سگهو ٿا ۽ هيٺين ليڪ جا ٻئي ڇيڙا ڪاغذ تي آهن ته پرنٽر تيار آهي۔</string>
+    <string name="printer_test_sent">موڪلي ڇڏيو۔ ڪاغذ ڏسو۔</string>
+    <string name="printer_is_off">ونڊوز موجب پرنٽر بند آهي يا ڳنڍيل ناهي۔</string>
+    <string name="printer_no_paper">ونڊوز موجب ڪاغذ ختم آهي۔</string>
+    <string name="printer_stuck">ونڊوز موجب پرنٽر بيهي ويو آهي (ڪاغذ ڦاٿل آهي يا ڍڪ کليل آهي)۔</string>
+    <string name="printer_waiting">هن پرنٽر تي %1$d پراڻا پرنٽ اڃا بيٺل آهن۔ هي انهن کان پوءِ نڪرندو۔</string>
+    <string name="printer_anyway">پوءِ به پرنٽ ڪريو</string>
+    <string name="receipt_reprint">آخري رسيد ٻيهر پرنٽ ڪريو</string>
+    <string name="receipt_copy_mark">نقل</string>
+    <string name="receipt_none_yet">اڃا ڪو بل نه ٺهيو آهي۔</string>
+    <string name="pdf_copied_hint">پي ڊي ايف ڪاپي به ٿي وئي آهي: چيٽ ۾ ڪلڪ ڪري Ctrl+V دٻايو۔ اتي نه اچي ته فائل ڇڪي وجهو۔</string>
+    <string name="pdf_copy_file">فائل ڪاپي ڪريو</string>
+    <string name="pdf_file_copied">پي ڊي ايف ڪاپي ٿي وئي۔ جتي موڪلڻي هجي اتي Ctrl+V دٻايو۔</string>
+    <string name="palette_title">ڪجهه به ڳوليو</string>
+    <string name="palette_hint">صفحو، گراهڪ، پروڊڪٽ يا ڪم جو نالو لکو</string>
+    <string name="palette_none">هن نالي سان ڪجهه نه مليو۔</string>
+    <string name="palette_page">صفحو</string>
+    <string name="palette_task">ڪم</string>
+    <string name="labels_paper">ليبل ڪهڙي ڪاغذ تي</string>
+    <string name="labels_sheet">A4 ڪاغذ، هڪ صفحي تي 44</string>
+    <string name="labels_roll">ليبل رول %1$s × %2$s mm</string>
+    <string name="labels_copies">هر هڪ جا گهڻا</string>
+    <string name="labels_total">ڪل %1$d ليبل</string>
+    <string name="labels_roll_help">ايندڙ ونڊو ۾ ليبل پرنٽر چونڊيو۔ اتي ان جي ڪاغذ جو سائيز ليبل جيترو هجڻ گهرجي۔</string>
+    <string name="drop_unknown">روشن کاتو هي فائل نٿو پڙهي سگهي۔ کاتي جو بيڪ اپ، يا گراهڪن يا پروڊڪٽس جي CSV لسٽ هتي وجهو۔</string>
+    <string name="drop_one">هڪ وقت ۾ هڪ ئي فائل وجهو۔</string>
+    <string name="drop_title">وڌل فائل</string>
+    <!-- BATCH WN: end. -->
     <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
     <string name="hudhud_chat_how_warm">الحمدلله، سڀ ٺيڪ آهي، مهرباني. جيڪو ڏسڻو هجي، پڇو.</string>
     <string name="hudhud_chat_bye_warm">خدا حافظ. توهان جو کاتو هن ئي فون تي محفوظ آهي.</string>

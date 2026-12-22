@@ -220,7 +220,7 @@ class SchemesActivity : BaseActivity() {
             .setTitle(R.string.scheme_unmark_claimed)
             .setMessage(getString(R.string.scheme_unclaim_ask, Format.moneyLtr(s.claimedAmount ?: 0.0)))
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.scheme_unmark_claimed) { _, _ -> AppScope.launch { dao.setSchemeClaim(s.id, null, null) } }
+            .setPositiveButton(R.string.scheme_unmark_claimed) { _, _ -> AppScope.launch { dao.setSchemeClaimAudited(s.id, s.name, null) } }
             .show()
     }
 
@@ -268,7 +268,7 @@ class SchemesActivity : BaseActivity() {
                         et.requestFocus()
                         return@onSaveWrite
                     }
-                    commit(com.innovation313.roshankhata.ui.FormGuard.Pending({ dao.setSchemeClaim(s.id, amount, System.currentTimeMillis()) }))
+                    commit(com.innovation313.roshankhata.ui.FormGuard.Pending({ dao.setSchemeClaimAudited(s.id, s.name, amount) }))
                 }
                 // Back, a tap beside it or Cancel threw a typed claim away in silence (5 Nov 2026, the supplier
                 // bill's flaw). The box opens blank: a figure in it asks first.

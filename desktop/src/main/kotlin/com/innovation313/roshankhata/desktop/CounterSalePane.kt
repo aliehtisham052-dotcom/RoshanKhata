@@ -38,9 +38,11 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -114,7 +116,9 @@ fun CounterSalePane(
      */
     draft: CounterDraft = remember { CounterDraft() },
     /** The shop's phone, printed under its name on the receipt; null prints none. */
-    shopPhone: String? = null
+    shopPhone: String? = null,
+    /** Told just before the ticket is written to the book, off the window's thread: the sale's own moment and the ticket as typed ([CounterJournal.posting]). */
+    onPosting: (Long, List<String>) -> Unit = { _, _ -> }
 ) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
@@ -257,6 +261,30 @@ fun CounterSalePane(
         }
     }
 
+    // The USB scanner, told from typing by its speed (BC-2204): what the boxes held before it is given back.
+    val scan = remember { ScanBurst() }
+    val beforeScan = remember { arrayOfNulls<CounterBoxes>(1) }
+    /** A scanned [code] rung up, wherever the cursor was: its own product, or the scale's label; anything else is said, never guessed. */
+    fun scanned(code: String) {
+        beforeScan[0]?.putBack()
+        beforeScan[0] = null
+        val exact = ScanBurst.product(products, code)
+        val weighed = if (exact == null) com.innovation313.roshankhata.data.ScaleCode.line(code, scaleRule, products) { draft.unitRate(it) } else null
+        when {
+            exact != null -> ring(exact)
+            weighed != null -> {
+                val line = draft.addWeighed(weighed, onHand[weighed.product.id])
+                saved = null
+                query = ""
+                told = line.shortBy?.let { words.text(W.pos_stock_low, Calc.trim(onHand[weighed.product.id] ?: 0.0)) }
+            }
+            // Left in the item box, so a new product can be given the code from there.
+            else -> { query = code; fail(words.text(W.pos_barcode_unknown)) }
+        }
+        if (printer.beep) Beeper.play(exact != null || weighed != null)
+        runCatching { searchFocus.requestFocus() }
+    }
+
     fun problemWords(p: SaleMath.Problem): String = words.text(
         when (p) {
             SaleMath.Problem.NO_LINES -> W.pos_err_no_lines
@@ -321,12 +349,14 @@ fun CounterSalePane(
             priceDetail?.let { com.innovation313.roshankhata.data.AuditLog(user = priceBy ?: access.userName, action = com.innovation313.roshankhata.data.AuditAction.PRICE_CHANGED, detail = it) }
         )
         val ticket = draft.snapshot(notes = notes)
+        val typed: List<String> = draft.snapshot()
         draft.posting = true
         // The write lives on the app's own scope and clears the till the moment it is written (8 Nov review L110: F12 then
         // F1 at once left the page's scope, the ticket was written but never cleared, and F12 on return posted it again).
         val work = com.innovation313.roshankhata.data.AppScope.async(Dispatchers.IO) {
             try {
                 runCatching {
+                    onPosting(ticket.now, typed)
                     val id = Counter.post(dao, ticket)
                     val sale = dao.saleWithLines(id)!!
                     // The customer's balance alone (23 Oct 2026, the review: the whole book's balances were summed for it).
@@ -368,6 +398,17 @@ fun CounterSalePane(
         }
     }
 
+    /** The last bill's receipt again (22 Dec 2026: a torn or faint one meant an A4 invoice), marked as a copy; the drawer stays shut. */
+    fun reprint() {
+        scope.launch {
+            val last = withContext(Dispatchers.IO) { runCatching { dao.newestSaleId()?.let { dao.saleWithLines(it) } } }.getOrElse { fail(failText(words, it)); return@launch }
+            if (last == null) { fail(words.text(W.receipt_none_yet)); return@launch }
+            // No balance and no points: today's are not what they were when it was made.
+            onReceipt(ThermalReceipt.Job(listOf(ThermalReceipt.Line(words.text(W.receipt_copy_mark), 22f, bold = true, centre = true)) +
+                SaleReceipt.lines(words, shopName ?: words.text(W.app_name), last, currency, null, null, shopPhone), direct = true))
+        }
+    }
+
     var askHold by remember { mutableStateOf(false) }
     /** Park the ticket; it is cleared only once it is safely held (21 Oct 2026: a failed hold lost it). */
     fun hold(sure: Boolean = false) {
@@ -376,9 +417,10 @@ fun CounterSalePane(
         draft.posting = true
         // Taken here, on the window's thread, before anything is written (23 Oct 2026, the review).
         val ticket = Counter.holdTicket(draft)
+        val typed: List<String> = draft.snapshot()
         scope.launch {
             try {
-                val held = withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, ticket) } }
+                val held = withContext(Dispatchers.IO) { runCatching { onPosting(ticket.now, typed); Counter.hold(dao, ticket) } }
                 held.onSuccess { draft.clearAfter(ticket); tick++ }
                     .onFailure { e -> fail(counterFail(e)) }
             } finally {
@@ -398,7 +440,16 @@ fun CounterSalePane(
     // F12 rang a sale up on the PIN screen (RK-222). A newer page's own keys are left alone.
     val pageKeys = rememberUpdatedState<(KeyEvent) -> Boolean> { e: KeyEvent ->
         // While the payment-day question is open the counter's keys wait (F12 would ring the ticket up under it).
+        // Each character passes on to the box it was typed in; only the Enter or Tab that ends a scan is kept here.
+        val at = java.awt.EventQueue.getMostRecentEventTime()
+        val ends = e.key == Key.Enter || e.key == Key.NumPadEnter || e.key == Key.Tab
+        val code = if (e.type == KeyEventType.KeyDown && ends) scan.end(at) else null
+        if (e.type == KeyEventType.KeyDown && !ends && !e.isCtrlPressed) {
+            val ch = e.utf16CodePoint
+            if (ch in 0x21..0xFFEF && ch.toChar().isDefined() && !ch.toChar().isISOControl() && scan.key(ch.toChar(), at)) beforeScan[0] = CounterBoxes.of(draft)
+        }
         if (e.type != KeyEventType.KeyDown || choosingDue) false else when {
+            code != null -> { scanned(code); true }
             e.key == Key.F2 -> { searchFocus.requestFocus(); true }
             e.key == Key.F4 -> { if (draft.lines.isNotEmpty()) qtyFocus.requestFocus(); true }
             e.key == Key.F6 -> { discountFocus.requestFocus(); true }
@@ -406,6 +457,7 @@ fun CounterSalePane(
             e.key == Key.F9 -> { draft.payRestInCash(); true }
             e.key == Key.F12 -> { complete(false); true }
             e.isCtrlPressed && e.key == Key.H -> { hold(); true }
+            e.isCtrlPressed && e.isShiftPressed && e.key == Key.P -> { reprint(); true }
             else -> false
         }
     }
@@ -436,6 +488,7 @@ fun CounterSalePane(
             PageHeader(word(W.pos_title), word(W.pos_keys_help), actions = {
                 FluentButton(word(W.pos_hold), { hold() }, kind = ButtonKind.STANDARD, enabled = draft.lines.isNotEmpty())
                 FluentButton(word(W.pos_clear), { if (draft.lines.size >= 2) askClear = true else clearTicket() }, kind = ButtonKind.SUBTLE, enabled = !draft.isEmpty)
+                if (recent.isNotEmpty()) IconAction("ic_print", word(W.receipt_reprint) + " (Ctrl+Shift+P)", { reprint() })
                 IconAction("ic_tune", word(W.counter_settings), { Gates.need(com.innovation313.roshankhata.data.Access.Permission.SETTINGS) { settingUp = true } })
             })
             val access = com.innovation313.roshankhata.data.Access
@@ -759,11 +812,12 @@ fun CounterSalePane(
                     CancelButton({ dropping = null }, kind = ButtonKind.STANDARD)
                     FluentButton(word(W.pos_drop_held), {
                         dropping = null
-                        Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.VOID) { by ->
-                            scope.launch {
-                                withContext(Dispatchers.IO) { runCatching { dao.dropHeldByHand(h.id, allowedBy = by) } }.onFailure { fail(counterFail(it)) }
-                                tick++
-                            }
+                        // A manager's PIN and a row in Who did what (22 Dec 2026, the owner's decision): a held bill vanished with no name.
+                        allowed(com.innovation313.roshankhata.data.Access.Permission.VOID, words.text(W.pos_drop_held)) { by ->
+                        scope.launch {
+                            withContext(Dispatchers.IO) { runCatching { dao.dropHeldSaleAudited(h.id, by) } }.onFailure { fail(counterFail(it)) }
+                            tick++
+                        }
                         }
                     }, kind = ButtonKind.DANGER)
                 }) {

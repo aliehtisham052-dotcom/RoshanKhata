@@ -5876,6 +5876,51 @@
         <item quantity="other">%d hours</item>
     </plurals>
 
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">Order saved</string>
+    <string name="audit_order_sent">Order marked sent</string>
+    <string name="audit_order_closed">Order closed</string>
+    <string name="audit_held_dropped">Held bill removed</string>
+    <string name="audit_barcodes_given">Shop barcodes given to products</string>
+    <string name="audit_doc_design">Document design changed</string>
+    <string name="audit_scheme_claimed">Scheme claim marked received</string>
+    <string name="audit_scheme_unclaimed">Scheme claim unmarked</string>
+    <string name="ticket_found_title">An unfinished bill was found</string>
+    <string name="ticket_found_text">The app closed while this bill was open (%2$s). It has %1$d items and was not saved. Bring it back to the counter?</string>
+    <string name="ticket_found_back">Bring it back</string>
+    <string name="ticket_found_drop">Throw it away</string>
+    <string name="printer_beep">Beep when a barcode is scanned</string>
+    <string name="printer_drawer_pin">The drawer does not open? Try the other wire</string>
+    <string name="printer_drawer_long">A stiff drawer: push it longer</string>
+    <string name="printer_test">Test print</string>
+    <string name="printer_test_says">If you can read this and both ends of the line below are on the paper, the printer is ready.</string>
+    <string name="printer_test_sent">Sent. Look at the paper.</string>
+    <string name="printer_is_off">Windows says the printer is off or not connected.</string>
+    <string name="printer_no_paper">Windows says the paper has run out.</string>
+    <string name="printer_stuck">Windows says the printer has stopped (paper jam or open cover).</string>
+    <string name="printer_waiting">%1$d older prints are still waiting at this printer. This one would come after them.</string>
+    <string name="printer_anyway">Print anyway</string>
+    <string name="receipt_reprint">Print the last receipt again</string>
+    <string name="receipt_copy_mark">COPY</string>
+    <string name="receipt_none_yet">No bill has been made yet.</string>
+    <string name="pdf_copied_hint">The PDF is also copied: click in the chat and press Ctrl+V. If it does not appear there, drag the file in.</string>
+    <string name="pdf_copy_file">Copy the file</string>
+    <string name="pdf_file_copied">The PDF is copied. Press Ctrl+V where it should go.</string>
+    <string name="palette_title">Find anything</string>
+    <string name="palette_hint">A page, a customer, a product or a task</string>
+    <string name="palette_none">Nothing by that name.</string>
+    <string name="palette_page">Page</string>
+    <string name="palette_task">Task</string>
+    <string name="labels_paper">Labels on</string>
+    <string name="labels_sheet">A4 sheet, 44 on a page</string>
+    <string name="labels_roll">Label roll %1$s × %2$s mm</string>
+    <string name="labels_copies">How many of each</string>
+    <string name="labels_total">%1$d labels in all</string>
+    <string name="labels_roll_help">Choose the label printer in the next window. Its paper size there must match the label.</string>
+    <string name="drop_unknown">Roshan Khata cannot read this file. Drop a backup of the book, or a CSV list of customers or products.</string>
+    <string name="drop_one">Drop one file at a time.</string>
+    <string name="drop_title">Dropped file</string>
+    <!-- BATCH WN: end. -->
     <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
     <string name="hudhud_chat_how_warm">All is well, thank you. Ask whatever you need to check.</string>
     <string name="hudhud_chat_bye_warm">Goodbye. Your book stays safe on this phone.</string>

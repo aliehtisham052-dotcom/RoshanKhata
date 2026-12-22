@@ -345,11 +345,18 @@ fun ProductsPane(
     /** Open who bought this product (Hudhud's "Urea kis ne khareedi" card, the phone's Product customers screen). */
     startBuyers: Long? = null,
     /** Told once [startBuyers] is taken, so a later visit opens as usual. */
-    onStartedBuyers: () -> Unit = {}
+    onStartedBuyers: () -> Unit = {},
+    /** A product asked for by name (Ctrl+K): the page opens with it in the search box. */
+    startQuery: String? = null,
+    onStartedQuery: () -> Unit = {},
+    /** A list of products dropped on the page: read as the import's own chosen file. */
+    startFile: java.io.File? = null,
+    onStartedFile: () -> Unit = {}
 ) {
     val c = LocalRoshanColors.current
     val products by remember { dao.observeProducts() }.collectAsState(emptyList())
     var query by remember { mutableStateOf("") }
+    LaunchedEffect(startQuery) { if (startQuery != null) { query = startQuery; onStartedQuery() } }
     // By name, company, barcode (a USB scanner types it here), note or other names (schema 45): one rule with the phone's page.
     val shown = products.filter { com.innovation313.roshankhata.data.ProductFind.matches(it.name, it.company, it.barcode, it.note, query, it.otherNames) }
     var buyersOf by remember { mutableStateOf<com.innovation313.roshankhata.data.Product?>(null) }
@@ -369,13 +376,17 @@ fun ProductsPane(
     var told by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     // What a file would do, with how it was read (which column gave the name and the price, what was left out).
     var importPlan by remember { mutableStateOf<Pair<com.innovation313.roshankhata.data.ProductCsv.Plan, com.innovation313.roshankhata.data.ProductCsv.Read>?>(null) }
+    // The products whose labels are about to be printed: on what, and how many of each, is asked first (22 Dec 2026).
+    var labelling by remember { mutableStateOf<List<com.innovation313.roshankhata.data.Product>?>(null) }
+    labelling?.let { list -> LabelDialog(list, onFail = { told = words.text(W.print_failed) to true }) { labelling = null } }
     var assignCodes by remember { mutableStateOf<List<com.innovation313.roshankhata.data.Product>?>(null) }
     // A cashier is asked for a manager's PIN, as every other gated action asks (Marhala 4, part 9 — the audit:
     // these three said "access denied" and stopped).
-    fun printLabels(list: List<com.innovation313.roshankhata.data.Product>) = Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) labels@{
-        if (list.isEmpty()) { told = words.text(W.products_labels_none) to true; return@labels }
-        StatementPrint.show(LabelSheet(list), words.text(W.label_sheet_title))
+    fun showLabels(list: List<com.innovation313.roshankhata.data.Product>) {
+        if (list.isEmpty()) { told = words.text(W.products_labels_none) to true; return }
+        labelling = list
     }
+    fun printLabels(list: List<com.innovation313.roshankhata.data.Product>) = Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) { showLabels(list) }
     fun exportCsv() = Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) export@{
         // The one save dialog (RK-271): the ending added, a file already there asked about, written whole or not at all.
         val file = saveAs(
@@ -392,12 +403,7 @@ fun ProductsPane(
             }.map { words.text(W.report_saved_to, file.absolutePath) to false }.getOrElse { failText(words, it) to true }
         }
     }
-    fun importCsv() = Gates.need(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT) pick@{
-        val dialog = java.awt.FileDialog(null as java.awt.Frame?, words.text(W.products_import), java.awt.FileDialog.LOAD)
-        startIn(dialog, "Downloads")
-        dialog.isVisible = true
-        val name = dialog.file ?: return@pick
-        val file = java.io.File(dialog.directory, name)
+    fun readProducts(file: java.io.File) {
         scope.launch {
             // An Excel file or a page of text is said as that (H2-09): its bytes were read as names.
             val read = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.ProductCsv.read(file.readBytes()) } }
@@ -410,6 +416,18 @@ fun ProductsPane(
                 else -> importPlan = com.innovation313.roshankhata.data.ProductCsv.plan(read.rows, products) to read
             }
         }
+    }
+    LaunchedEffect(startFile) {
+        val f = startFile ?: return@LaunchedEffect
+        onStartedFile()
+        Gates.need(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT) { readProducts(f) }
+    }
+    fun importCsv() = Gates.need(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT) pick@{
+        val dialog = java.awt.FileDialog(null as java.awt.Frame?, words.text(W.products_import), java.awt.FileDialog.LOAD)
+        startIn(dialog, "Downloads")
+        dialog.isVisible = true
+        val name = dialog.file ?: return@pick
+        readProducts(java.io.File(dialog.directory, name))
     }
     importPlan?.let { (plan, read) ->
         // In the app's frame (Marhala 4, the audit: Material's dialogs remained on this page).
@@ -451,11 +469,13 @@ fun ProductsPane(
             title = word(W.products_labels), text = words.text(W.products_labels_assign, missing.size), confirm = word(W.products_labels),
             onConfirm = {
                 assignCodes = null
-                // A new code on a product is a change to the book: a manager's PIN for a cashier (the owner, 22 Dec 2026).
+                // Codes are written on the products: a cashier needs a PIN, and Who did what gets a row (22 Dec 2026, the owner's decision).
                 Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by ->
                     scope.launch {
-                        val coded = withContext(Dispatchers.IO) { dao.assignInternalBarcodes(missing.map { it.id }, allowedBy = by) }
-                        printLabels(shown.map { p -> coded.firstOrNull { it.id == p.id } ?: p })
+                        val coded = withContext(Dispatchers.IO) { runCatching { dao.assignInternalBarcodesAudited(missing.map { it.id }, by) } }
+                            .getOrElse { told = failText(words, it) to true; return@launch }
+                        // Whoever may give the codes may print them: one PIN, not two.
+                        showLabels(shown.map { p -> coded.firstOrNull { it.id == p.id } ?: p })
                     }
                 }
             },
@@ -618,7 +638,7 @@ fun InvoicesPane(
     }
     refused?.let { TellDialog(word(W.documents_title), it, { refused = null }) }
     var told by remember { mutableStateOf<String?>(null) }
-    told?.let { TellDialog(word(W.invoice_send_whatsapp), it, { told = null }, height = 320) }
+    told?.let { TellDialog(word(W.invoice_send_whatsapp), it, { told = null }, height = 400) }
     // The document as the customer will hold it: the phone's design it was made with — the plain layout only
     // if a design could not be drawn.
     fun sheetOf(inv: com.innovation313.roshankhata.data.Invoice, lines: List<com.innovation313.roshankhata.data.InvoiceItem>): java.awt.print.Printable =
@@ -658,8 +678,10 @@ fun InvoicesPane(
             sending = false
             saved.onSuccess { file ->
                 showInFolder(file)
+                // On the clipboard too (22 Dec 2026): Ctrl+V in the chat in place of dragging; dragging stays the sure way.
+                val copied = withContext(Dispatchers.IO) { copyFile(file) }
                 val chat = withContext(Dispatchers.IO) { runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI("https://wa.me/$number")) } }
-                told = words.text(W.invoice_whatsapp_pc, file.absolutePath) + (chat.exceptionOrNull()?.let { "\n\n" + failText(words, it) } ?: "")
+                told = words.text(W.invoice_whatsapp_pc, file.absolutePath) + (if (copied) "\n\n" + words.text(W.pdf_copied_hint) else "") + (chat.exceptionOrNull()?.let { "\n\n" + failText(words, it) } ?: "")
             }.onFailure { told = words.text(W.pc_pdf_failed, it.message ?: it.toString()) }
         }
     }
@@ -924,11 +946,12 @@ fun InvoicesPane(
                                     saved = saved.templateId,
                                     onShow = { look = it },
                                     onApply = { t ->
+                                        // A manager's PIN and a row in Who did what (22 Dec 2026, the owner's decision).
                                         Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by ->
                                             scope.launch {
-                                                // 0: converted or cancelled meanwhile; the page keeps the design the book holds.
-                                                val n = withContext(Dispatchers.IO) { dao.changeInvoiceDesign(saved.id, t, allowedBy = by) }
-                                                if (n > 0) full = saved.copy(templateId = t) else look = null
+                                                val done = withContext(Dispatchers.IO) { runCatching { dao.setInvoiceTemplateAudited(saved.id, t, by) }.getOrDefault(false) }
+                                                // Not written (settled meanwhile): what the book holds is shown, not what was asked for.
+                                                if (done && full?.id == saved.id) full = saved.copy(templateId = t) else if (!done) look = null
                                             }
                                         }
                                     },

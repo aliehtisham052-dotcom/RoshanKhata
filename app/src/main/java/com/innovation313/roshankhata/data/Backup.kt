@@ -587,6 +587,8 @@ object Backup {
             }
         } else null
         return kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+            // A half-rung ticket, order or count named the rows of the book that is gone (22 Dec 2026, BC-2203).
+            runCatching { com.innovation313.roshankhata.ui.PrefsDraftKeep.bookReplaced(context) }
             RestoreAfterCommit.run(endLive, reattach, writeProfile)
         }
     }

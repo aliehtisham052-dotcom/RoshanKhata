@@ -5970,6 +5970,51 @@
         <item quantity="other">%d ساعة</item>
     </plurals>
 
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">حُفظ أمر الشراء</string>
+    <string name="audit_order_sent">عُلِّم أمر الشراء كمُرسَل</string>
+    <string name="audit_order_closed">أُغلق أمر الشراء</string>
+    <string name="audit_held_dropped">حُذفت الفاتورة المعلّقة</string>
+    <string name="audit_barcodes_given">أُعطيت المنتجات باركود المتجر</string>
+    <string name="audit_doc_design">تم تغيير تصميم المستند</string>
+    <string name="audit_scheme_claimed">سُجّل استلام مطالبة العرض</string>
+    <string name="audit_scheme_unclaimed">أُزيلت علامة مطالبة العرض</string>
+    <string name="ticket_found_title">عُثر على فاتورة غير مكتملة</string>
+    <string name="ticket_found_text">كانت هذه الفاتورة مفتوحة عندما أُغلق التطبيق (%2$s). فيها %1$d أصناف ولم تُحفظ. هل تعيدها إلى الكاونتر؟</string>
+    <string name="ticket_found_back">إعادتها</string>
+    <string name="ticket_found_drop">تجاهلها</string>
+    <string name="printer_beep">إصدار صوت عند مسح الباركود</string>
+    <string name="printer_drawer_pin">الدرج لا يفتح؟ جرّب السلك الآخر</string>
+    <string name="printer_drawer_long">درج صعب الفتح: دفعة أطول</string>
+    <string name="printer_test">طباعة تجريبية</string>
+    <string name="printer_test_says">إن كنت تقرأ هذا وكان طرفا الخط أدناه على الورق فالطابعة جاهزة.</string>
+    <string name="printer_test_sent">أُرسلت. انظر إلى الورقة.</string>
+    <string name="printer_is_off">يقول ويندوز إن الطابعة مطفأة أو غير موصولة.</string>
+    <string name="printer_no_paper">يقول ويندوز إن الورق نفد.</string>
+    <string name="printer_stuck">يقول ويندوز إن الطابعة توقفت (ورق عالق أو غطاء مفتوح).</string>
+    <string name="printer_waiting">ما زالت %1$d مطبوعات قديمة تنتظر في هذه الطابعة. ستُطبع هذه بعدها.</string>
+    <string name="printer_anyway">اطبع على أي حال</string>
+    <string name="receipt_reprint">إعادة طباعة آخر إيصال</string>
+    <string name="receipt_copy_mark">نسخة</string>
+    <string name="receipt_none_yet">لم تُنشأ أي فاتورة بعد.</string>
+    <string name="pdf_copied_hint">نُسخ ملف PDF أيضًا: انقر داخل الدردشة واضغط Ctrl+V. إن لم يظهر فاسحب الملف إليها.</string>
+    <string name="pdf_copy_file">نسخ الملف</string>
+    <string name="pdf_file_copied">نُسخ ملف PDF. اضغط Ctrl+V حيث تريده.</string>
+    <string name="palette_title">ابحث عن أي شيء</string>
+    <string name="palette_hint">اسم صفحة أو عميل أو منتج أو مهمة</string>
+    <string name="palette_none">لا شيء بهذا الاسم.</string>
+    <string name="palette_page">صفحة</string>
+    <string name="palette_task">مهمة</string>
+    <string name="labels_paper">الملصقات على</string>
+    <string name="labels_sheet">ورقة A4، 44 في الصفحة</string>
+    <string name="labels_roll">لفة ملصقات %1$s × %2$s mm</string>
+    <string name="labels_copies">كم نسخة من كل منتج</string>
+    <string name="labels_total">المجموع %1$d ملصقًا</string>
+    <string name="labels_roll_help">اختر طابعة الملصقات في النافذة التالية. يجب أن يطابق مقاس ورقها الملصق.</string>
+    <string name="drop_unknown">لا يستطيع روشن كهاتا قراءة هذا الملف. أسقط نسخة احتياطية للدفتر أو قائمة CSV للعملاء أو المنتجات.</string>
+    <string name="drop_one">أسقط ملفًا واحدًا في كل مرة.</string>
+    <string name="drop_title">الملف المُسقَط</string>
+    <!-- BATCH WN: end. -->
     <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
     <string name="hudhud_chat_how_warm">الحمد لله، كل شيء بخير، شكرًا. اسأل عما تريد معرفته.</string>
     <string name="hudhud_chat_bye_warm">مع السلامة. دفترك محفوظ على هذا الهاتف.</string>

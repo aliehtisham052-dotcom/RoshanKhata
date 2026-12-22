@@ -5689,6 +5689,51 @@
         <item quantity="other">%d ساعت</item>
     </plurals>
 
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">سفارش ذخیره شد</string>
+    <string name="audit_order_sent">سفارش ارسال‌شده ثبت شد</string>
+    <string name="audit_order_closed">سفارش بسته شد</string>
+    <string name="audit_held_dropped">فاکتور معلق حذف شد</string>
+    <string name="audit_barcodes_given">به کالاها بارکد فروشگاه داده شد</string>
+    <string name="audit_doc_design">طرح سند تغییر کرد</string>
+    <string name="audit_scheme_claimed">دریافت مطالبهٔ طرح ثبت شد</string>
+    <string name="audit_scheme_unclaimed">علامت مطالبهٔ طرح برداشته شد</string>
+    <string name="ticket_found_title">یک فاکتور ناتمام پیدا شد</string>
+    <string name="ticket_found_text">این فاکتور هنگام بسته شدن برنامه باز بود (%2$s). %1$d قلم دارد و ذخیره نشده است. به صندوق برگردانیم؟</string>
+    <string name="ticket_found_back">برگردان</string>
+    <string name="ticket_found_drop">دور بریز</string>
+    <string name="printer_beep">هنگام اسکن بارکد بوق بزند</string>
+    <string name="printer_drawer_pin">کشو باز نمی‌شود؟ سیم دیگر را امتحان کنید</string>
+    <string name="printer_drawer_long">کشوی سفت: فشار طولانی‌تر</string>
+    <string name="printer_test">چاپ آزمایشی</string>
+    <string name="printer_test_says">اگر این را می‌خوانید و هر دو سر خط پایین روی کاغذ است، چاپگر آماده است.</string>
+    <string name="printer_test_sent">فرستاده شد. کاغذ را ببینید.</string>
+    <string name="printer_is_off">ویندوز می‌گوید چاپگر خاموش است یا وصل نیست.</string>
+    <string name="printer_no_paper">ویندوز می‌گوید کاغذ تمام شده است.</string>
+    <string name="printer_stuck">ویندوز می‌گوید چاپگر متوقف شده است (گیر کاغذ یا درپوش باز).</string>
+    <string name="printer_waiting">%1$d چاپ قدیمی هنوز در این چاپگر منتظرند. این یکی پس از آن‌ها چاپ می‌شود.</string>
+    <string name="printer_anyway">با این حال چاپ کن</string>
+    <string name="receipt_reprint">چاپ دوبارهٔ آخرین رسید</string>
+    <string name="receipt_copy_mark">رونوشت</string>
+    <string name="receipt_none_yet">هنوز فاکتوری ساخته نشده است.</string>
+    <string name="pdf_copied_hint">پی‌دی‌اف هم کپی شد: در گفتگو کلیک کنید و Ctrl+V را بزنید. اگر نیامد، فایل را بکشید و رها کنید.</string>
+    <string name="pdf_copy_file">کپی فایل</string>
+    <string name="pdf_file_copied">پی‌دی‌اف کپی شد. هر جا لازم است Ctrl+V را بزنید.</string>
+    <string name="palette_title">هر چیزی را پیدا کنید</string>
+    <string name="palette_hint">نام صفحه، مشتری، کالا یا کار</string>
+    <string name="palette_none">چیزی با این نام نیست.</string>
+    <string name="palette_page">صفحه</string>
+    <string name="palette_task">کار</string>
+    <string name="labels_paper">برچسب روی</string>
+    <string name="labels_sheet">برگهٔ A4، هر صفحه 44 تا</string>
+    <string name="labels_roll">رول برچسب %1$s × %2$s mm</string>
+    <string name="labels_copies">از هر کدام چند تا</string>
+    <string name="labels_total">در مجموع %1$d برچسب</string>
+    <string name="labels_roll_help">در پنجرهٔ بعد چاپگر برچسب را انتخاب کنید. اندازهٔ کاغذ آن باید با برچسب یکی باشد.</string>
+    <string name="drop_unknown">روشن خاتا نمی‌تواند این فایل را بخواند. پشتیبان دفتر یا فهرست CSV مشتریان یا کالاها را اینجا رها کنید.</string>
+    <string name="drop_one">هر بار فقط یک فایل رها کنید.</string>
+    <string name="drop_title">فایل رهاشده</string>
+    <!-- BATCH WN: end. -->
     <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
     <string name="hudhud_chat_how_warm">خدا را شکر، همه چیز خوب است، ممنون. هر چه لازم دارید بپرسید.</string>
     <string name="hudhud_chat_bye_warm">خدانگهدار. دفترتان در همین گوشی امن است.</string>

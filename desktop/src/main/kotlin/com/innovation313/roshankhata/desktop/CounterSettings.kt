@@ -60,6 +60,29 @@ fun CounterSettingsDialog(
     var wide by remember { mutableStateOf(printer.wide) }
     var logo by remember { mutableStateOf(printer.logo) }
     var drawer by remember { mutableStateOf(printer.drawer) }
+    var otherPin by remember { mutableStateOf(printer.otherPin) }
+    var longPulse by remember { mutableStateOf(printer.longPulse) }
+    var beep by remember { mutableStateOf(printer.beep) }
+    val words = com.innovation313.roshankhata.words.LocalWords.current
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    fun printerNow() = ThermalReceipt.Settings(wide = wide, logo = logo, drawer = drawer, otherPin = otherPin, longPulse = longPulse, beep = beep)
+    // The test print (BC-2205): what Windows says of the printer, or that the paper is to be looked at.
+    var tested by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    val testing = rememberSaving()
+    fun testPrint(name: String) {
+        testing.run(scope) {
+            tested = withContext(Dispatchers.IO) {
+                val state = ThermalReceipt.state(name)
+                if (state != null) ThermalReceipt.troubleWords(words, state) to true
+                else {
+                    // As set in this form, saved or not; the logo is left out, the drawer opens when it is ticked.
+                    val now = printerNow()
+                    val ok = ThermalReceipt.send(name, ThermalReceipt.bytes(ThermalReceipt.testLines(words, words.text(com.innovation313.roshankhata.words.W.app_name)), rtl, now.copy(logo = false), cash = true))
+                    words.text(if (ok) com.innovation313.roshankhata.words.W.printer_test_sent else com.innovation313.roshankhata.words.W.print_failed) to !ok
+                }
+            }
+        }
+    }
     // The receipt printer a ticket goes to without asking (23 Oct 2026, the review); Windows' list is read once.
     // Off the window's thread (RK-262): a network printer that is switched off held the whole window.
     var printerNames by remember { mutableStateOf<List<String>?>(null) }
@@ -67,7 +90,7 @@ fun CounterSettingsDialog(
     var receiptPrinter by remember { mutableStateOf(ThermalReceipt.lastPrinter) }
     var read by remember { mutableStateOf<LoadState<Unit>>(LoadState.Reading) }
     var again by remember { mutableStateOf(0) }
-    fun formNow(): List<Any?> = listOf(tools, taxInside, blockShort, perHundred, pointValue, prefix, pricedLabel, decimals, wide, logo, drawer, receiptPrinter)
+    fun formNow(): List<Any?> = listOf(tools, taxInside, blockShort, perHundred, pointValue, prefix, pricedLabel, decimals, wide, logo, drawer, receiptPrinter, otherPin, longPulse, beep)
     var opened by remember { mutableStateOf<List<Any?>?>(null) }
     LaunchedEffect(again) {
         read = loadOrFail("Counter settings") { withContext(Dispatchers.IO) {
@@ -110,7 +133,7 @@ fun CounterSettingsDialog(
                         dao.setSetting(BookSettings.SCALE_PRICE, if (pricedLabel) "1" else null)
                         dao.setSetting(BookSettings.SCALE_PRICE_DECIMALS, decimals.takeIf { it != com.innovation313.roshankhata.data.ScaleCode.DEFAULT_DECIMALS }?.toString())
                     }
-                    onPrinter(ThermalReceipt.Settings(wide = wide, logo = logo, drawer = drawer))
+                    onPrinter(printerNow())
                     ThermalReceipt.lastPrinter = receiptPrinter
                     onClose()
                 }
@@ -140,6 +163,9 @@ fun CounterSettingsDialog(
                 Tick(logo, word(if (hasLogo) W.printer_logo else W.biz_card_logo_none), enabled = hasLogo) { logo = it }
                 Tick(drawer, word(W.printer_drawer)) { drawer = it }
                 Text(word(W.printer_drawer_help), Modifier.padding(start = 12.dp), color = c.textMuted, fontSize = 12.sp)
+                if (drawer) Tick(otherPin, word(W.printer_drawer_pin)) { otherPin = it }
+                if (drawer) Tick(longPulse, word(W.printer_drawer_long)) { longPulse = it }
+                Tick(beep, word(W.printer_beep)) { beep = it }
                 val names = printerNames
                 if (names == null) Text(word(W.printers_looking), color = c.textMuted, fontSize = 12.sp)
                 else if (names.isNotEmpty()) {
@@ -148,8 +174,12 @@ fun CounterSettingsDialog(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        names.forEach { n -> FluentPill(n, receiptPrinter == n) { receiptPrinter = n } }
+                        names.forEach { n -> FluentPill(n, receiptPrinter == n) { receiptPrinter = n; tested = null } }
                     }
+                    receiptPrinter?.takeIf { it in names }?.let { n ->
+                        FluentButton(word(W.printer_test), { testPrint(n) }, kind = ButtonKind.STANDARD, icon = "ic_print", enabled = !testing.busy)
+                    }
+                    tested?.let { (said, bad) -> StatusText(said, bad = bad) }
                 }
             }
             // Loyalty and the weighing scale are big-shop tools: shown while the switch is on.

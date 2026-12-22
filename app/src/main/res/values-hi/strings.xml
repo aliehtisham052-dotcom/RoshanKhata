@@ -5709,6 +5709,51 @@
         <item quantity="other">%d घंटे</item>
     </plurals>
 
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">ऑर्डर सेव हुआ</string>
+    <string name="audit_order_sent">ऑर्डर भेजा हुआ लिखा गया</string>
+    <string name="audit_order_closed">ऑर्डर बंद हुआ</string>
+    <string name="audit_held_dropped">रोका हुआ बिल हटाया गया</string>
+    <string name="audit_barcodes_given">प्रोडक्टों को दुकान के बारकोड दिए गए</string>
+    <string name="audit_doc_design">दस्तावेज़ का डिज़ाइन बदला गया</string>
+    <string name="audit_scheme_claimed">स्कीम का क्लेम मिला हुआ लिखा गया</string>
+    <string name="audit_scheme_unclaimed">स्कीम के क्लेम का निशान हटाया गया</string>
+    <string name="ticket_found_title">एक अधूरा बिल मिला है</string>
+    <string name="ticket_found_text">यह बिल खुला था जब ऐप बंद हुआ (%2$s)। इसमें %1$d चीज़ें हैं और यह सेव नहीं हुआ। इसे काउंटर पर वापस लाएँ?</string>
+    <string name="ticket_found_back">वापस लाएँ</string>
+    <string name="ticket_found_drop">हटा दें</string>
+    <string name="printer_beep">बारकोड स्कैन पर बीप बजाए</string>
+    <string name="printer_drawer_pin">दराज़ नहीं खुलती? दूसरी तार आज़माएँ</string>
+    <string name="printer_drawer_long">सख़्त दराज़: ज़्यादा देर धक्का दें</string>
+    <string name="printer_test">टेस्ट प्रिंट करें</string>
+    <string name="printer_test_says">अगर आप यह पढ़ सकते हैं और नीचे की लकीर के दोनों सिरे काग़ज़ पर हैं, तो प्रिंटर तैयार है।</string>
+    <string name="printer_test_sent">भेज दिया। काग़ज़ देखें।</string>
+    <string name="printer_is_off">Windows के मुताबिक़ प्रिंटर बंद है या जुड़ा नहीं।</string>
+    <string name="printer_no_paper">Windows के मुताबिक़ काग़ज़ ख़त्म है।</string>
+    <string name="printer_stuck">Windows के मुताबिक़ प्रिंटर रुक गया है (काग़ज़ फँसा है या ढक्कन खुला है)।</string>
+    <string name="printer_waiting">इस प्रिंटर पर %1$d पुराने प्रिंट अभी रुके हैं। यह उनके बाद निकलेगा।</string>
+    <string name="printer_anyway">फिर भी प्रिंट करें</string>
+    <string name="receipt_reprint">आख़िरी रसीद दोबारा प्रिंट करें</string>
+    <string name="receipt_copy_mark">नक़ल</string>
+    <string name="receipt_none_yet">अभी कोई बिल नहीं बना।</string>
+    <string name="pdf_copied_hint">PDF कॉपी भी हो गई है: चैट में क्लिक करके Ctrl+V दबाएँ। वहाँ न आए तो फ़ाइल खींचकर डाल दें।</string>
+    <string name="pdf_copy_file">फ़ाइल कॉपी करें</string>
+    <string name="pdf_file_copied">PDF कॉपी हो गई। जहाँ भेजनी हो वहाँ Ctrl+V दबाएँ।</string>
+    <string name="palette_title">कुछ भी ढूँढें</string>
+    <string name="palette_hint">पेज, ग्राहक, प्रोडक्ट या काम का नाम लिखें</string>
+    <string name="palette_none">इस नाम से कुछ नहीं मिला।</string>
+    <string name="palette_page">पेज</string>
+    <string name="palette_task">काम</string>
+    <string name="labels_paper">लेबल किस काग़ज़ पर</string>
+    <string name="labels_sheet">A4 काग़ज़, एक पेज पर 44</string>
+    <string name="labels_roll">लेबल रोल %1$s × %2$s mm</string>
+    <string name="labels_copies">हर एक के कितने</string>
+    <string name="labels_total">कुल %1$d लेबल</string>
+    <string name="labels_roll_help">अगली विंडो में लेबल प्रिंटर चुनें। वहाँ उसके काग़ज़ का साइज़ लेबल जितना होना चाहिए।</string>
+    <string name="drop_unknown">रोशन खाता यह फ़ाइल नहीं पढ़ सकता। खाते का बैकअप, या ग्राहकों या प्रोडक्टों की CSV लिस्ट यहाँ डालें।</string>
+    <string name="drop_one">एक बार में एक ही फ़ाइल डालें।</string>
+    <string name="drop_title">डाली गई फ़ाइल</string>
+    <!-- BATCH WN: end. -->
     <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
     <string name="hudhud_chat_how_warm">सब ठीक है, शुक्रिया। जो देखना हो, पूछें।</string>
     <string name="hudhud_chat_bye_warm">अलविदा। आपका खाता इसी मोबाइल पर सुरक्षित है।</string>

@@ -80,7 +80,10 @@ fun OrdersPane(
 
     // A cashier's order waits for a manager's PIN, as the counter's other stock work does (23 Oct 2026,
     // the review: it was refused flatly). The buttons show for everyone; each asks when it is pressed.
-    fun newOrder(lowOnly: Boolean) = Gates.need(Access.Permission.STOCK_ADJUST) {
+    /** Who gave the PIN when the open form was opened (null: the signed-in user's own right): Save writes the name down. */
+    var formBy by remember { mutableStateOf<String?>(null) }
+    fun newOrder(lowOnly: Boolean) = Gates.needBy(Access.Permission.STOCK_ADJUST) { by ->
+        formBy = by
         scope.launch {
             val products = withContext(Dispatchers.IO) { dao.productsOnce() }
             val draft = OrderDraft(null, products)
@@ -98,7 +101,7 @@ fun OrdersPane(
     LaunchedEffect(startLow) { if (startLow) { onStartedLow(); newOrder(true) } }
 
     editing?.let { draft ->
-        OrderDialog(dao, draft, suppliers, onClose = { editing = null }) { id ->
+        OrderDialog(dao, draft, suppliers, by = formBy, onClose = { editing = null }) { id ->
             editing = null; onChanged()
             say(words.text(W.po_saved, id.toString()))
         }
@@ -123,7 +126,7 @@ fun OrdersPane(
                         }
                         Tag(statusWord(o.status), if (o.status == OrderStatus.RECEIVED) Look.accent else c.inkSoft, if (o.status == OrderStatus.RECEIVED) Look.accentTint else Look.subtle)
                         OrderActions(dao, o, suppliers, words, rtl, shopName,
-                            onEdit = { Gates.need(Access.Permission.STOCK_ADJUST) { scope.launch { val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch; editing = OrderDraft(full, withContext(Dispatchers.IO) { dao.productsOnce() }) } } },
+                            onEdit = { Gates.needBy(Access.Permission.STOCK_ADJUST) { by -> formBy = by; scope.launch { val full = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } ?: return@launch; editing = OrderDraft(full, withContext(Dispatchers.IO) { dao.productsOnce() }) } } },
                             onReceive = { Gates.need(Access.Permission.STOCK_ADJUST) { scope.launch { receiving = withContext(Dispatchers.IO) { dao.orderWithLines(o.id) } } } },
                             onChanged = { onChanged() }, onTell = { what, bad -> say(what, bad) })
                     }
@@ -152,7 +155,16 @@ private fun OrderActions(
     onTell: (String, Boolean) -> Unit = { _, _ -> }
 ) {
     val scope = rememberSaveScope()
-    fun markSent() { scope.launch { withContext(Dispatchers.IO) { dao.setOrderStatus(o.id, OrderStatus.SENT) }; onChanged() } }
+    // Sending and closing ask a cashier for a PIN and leave a row (22 Dec 2026, the owner's decision); a status that was
+    // not written is said, as the phone's page says it.
+    fun setStatus(status: String, by: String?) {
+        scope.launch {
+            withContext(Dispatchers.IO) { runCatching { dao.setOrderStatusAudited(o.id, status, by) } }.onFailure { onTell(failText(words, it), true) }
+            onChanged()
+        }
+    }
+    fun gated(then: (String?) -> Unit) = Gates.needBy(Access.Permission.STOCK_ADJUST, then)
+    var closeBy by remember(o.id) { mutableStateOf<String?>(null) }
     // Read off the window's thread (8 Nov 2026 review, m91: a runBlocking froze the window on a busy book).
     suspend fun text(): String? = withContext(Dispatchers.IO) { dao.orderWithLines(o.id)?.let { orderText(words, shopName, it, o.partyName) } }
     fun print() {
@@ -172,7 +184,7 @@ private fun OrderActions(
         title = word(W.po_close), text = word(W.order_close_ask, Format.ltr(o.orderNumber) + " · " + Format.name(o.partyName)), confirm = word(W.po_close), danger = true,
         onConfirm = {
             closing = false
-            scope.launch { withContext(Dispatchers.IO) { dao.setOrderStatus(o.id, OrderStatus.CLOSED) }; onChanged() }
+            setStatus(OrderStatus.CLOSED, closeBy)
         },
         onDismiss = { closing = false }
     )
@@ -182,29 +194,29 @@ private fun OrderActions(
         val number = suppliers.firstOrNull { it.id == o.partyId }?.phone?.let { WhatsAppNumber.of(it) }
         // Marked sent only once WhatsApp opened with it (25 Oct 2026, the audit: with no number the order was
         // copied and still marked sent). No number: copied, said, and left for Mark sent.
-        IconAction("ic_action_whatsapp", word(W.po_send), { scope.launch {
+        IconAction("ic_action_whatsapp", word(W.po_send), { gated { by -> scope.launch {
             val t = text() ?: return@launch
             if (number != null) {
                 runCatching { java.awt.Desktop.getDesktop().browse(URI("https://wa.me/$number?text=" + URLEncoder.encode(t, "UTF-8").replace("+", "%20"))) }
-                    .onSuccess { markSent() }.onFailure { onTell(failText(words, it), true) }
+                    .onSuccess { setStatus(OrderStatus.SENT, by) }.onFailure { onTell(failText(words, it), true) }
             } else {
                 // "Copied" only when it was (RK-239): another program can hold the clipboard.
                 val copied = withContext(Dispatchers.IO) { copyText(t) }
                 onTell(words.text(if (copied) W.po_copied_no_number else W.copy_failed_clip), !copied)
             }
-        } })
+        } } })
         FluentButton(word(W.po_receive), onReceive, kind = ButtonKind.ACCENT)
         MoreMenu(listOfNotNull(
-            if (o.status == OrderStatus.DRAFT) word(W.po_mark_sent) to { markSent() } else null,
+            if (o.status == OrderStatus.DRAFT) word(W.po_mark_sent) to { gated { by -> setStatus(OrderStatus.SENT, by) } } else null,
             word(W.pdf_preview) to { print() },
             if (o.status == OrderStatus.DRAFT) word(W.edit) to onEdit else null,
-            word(W.po_close) to { Gates.need(Access.Permission.STOCK_ADJUST) { closing = true } }
+            word(W.po_close) to { gated { by -> closeBy = by; closing = true } }
         ))
     }
 }
 
 @Composable
-private fun OrderDialog(dao: KhataDao, draft: OrderDraft, suppliers: List<PartyWithBalance>, onClose: () -> Unit, saved: (String) -> Unit) {
+private fun OrderDialog(dao: KhataDao, draft: OrderDraft, suppliers: List<PartyWithBalance>, by: String?, onClose: () -> Unit, saved: (String) -> Unit) {
     val c = LocalRoshanColors.current
     val scope = rememberSaveScope()
     var query by remember { mutableStateOf("") }
@@ -222,18 +234,15 @@ private fun OrderDialog(dao: KhataDao, draft: OrderDraft, suppliers: List<PartyW
                 if (draft.saving) return@FluentButton
                 // A line that cannot be read, or has no name, was left out without a word (RK-209): it is named, and Save waits.
                 draft.problem()?.let { problem = ReceiveMath.say(words, it); return@FluentButton }
-                Gates.needBy(Access.Permission.STOCK_ADJUST) { by ->
-                if (draft.saving) return@needBy
                 draft.saving = true
                 problem = null
                 scope.launch {
                     val order = PurchaseOrder(id = draft.existing?.order?.id ?: 0, partyId = draft.partyId!!, note = draft.note.trim().ifBlank { null }, createdBy = Access.userName)
-                    val id = withContext(Dispatchers.IO) { runCatching { dao.saveOrder(order, draft.toItems(), allowedBy = by) }.getOrNull() }
+                    val id = withContext(Dispatchers.IO) { runCatching { dao.saveOrderAudited(order, draft.toItems(), by) }.getOrNull() }
                     // Not written: the form stays with all that was typed (RK-085: it said nothing at all).
                     if (id == null) { problem = words.text(W.save_failed_not_saved); return@launch }
                     saved(withContext(Dispatchers.IO) { runCatching { dao.getOrder(id)?.orderNumber }.getOrNull() }.orEmpty())
                 }.invokeOnCompletion { draft.saving = false }
-                }
             }, kind = ButtonKind.ACCENT, enabled = draft.valid && !draft.saving)
         }) {
             PartyPicker(suppliers, draft.partyId, onPick = { draft.partyId = it }, label = word(W.po_supplier), hint = word(W.search_parties))

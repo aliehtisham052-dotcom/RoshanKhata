@@ -5709,6 +5709,51 @@
         <item quantity="other">%d ঘণ্টা</item>
     </plurals>
 
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">অর্ডার সেভ হয়েছে</string>
+    <string name="audit_order_sent">অর্ডার পাঠানো হিসেবে লেখা হয়েছে</string>
+    <string name="audit_order_closed">অর্ডার বন্ধ হয়েছে</string>
+    <string name="audit_held_dropped">আটকে রাখা বিল বাদ দেওয়া হয়েছে</string>
+    <string name="audit_barcodes_given">পণ্যগুলোকে দোকানের বারকোড দেওয়া হয়েছে</string>
+    <string name="audit_doc_design">নথির ডিজাইন বদলানো হয়েছে</string>
+    <string name="audit_scheme_claimed">স্কিমের ক্লেইম পাওয়া হিসেবে লেখা হয়েছে</string>
+    <string name="audit_scheme_unclaimed">স্কিমের ক্লেইমের চিহ্ন সরানো হয়েছে</string>
+    <string name="ticket_found_title">একটি অসমাপ্ত বিল পাওয়া গেছে</string>
+    <string name="ticket_found_text">অ্যাপ বন্ধ হওয়ার সময় এই বিলটি খোলা ছিল (%2$s)। এতে %1$d টি পণ্য আছে এবং এটি সেভ হয়নি। কাউন্টারে ফিরিয়ে আনবেন?</string>
+    <string name="ticket_found_back">ফিরিয়ে আনুন</string>
+    <string name="ticket_found_drop">ফেলে দিন</string>
+    <string name="printer_beep">বারকোড স্ক্যান করলে বিপ বাজবে</string>
+    <string name="printer_drawer_pin">ড্রয়ার খুলছে না? অন্য তার চেষ্টা করুন</string>
+    <string name="printer_drawer_long">শক্ত ড্রয়ার: বেশি সময় ধাক্কা দিন</string>
+    <string name="printer_test">টেস্ট প্রিন্ট করুন</string>
+    <string name="printer_test_says">আপনি যদি এটি পড়তে পারেন এবং নিচের রেখার দুই প্রান্ত কাগজে থাকে, তাহলে প্রিন্টার প্রস্তুত।</string>
+    <string name="printer_test_sent">পাঠানো হয়েছে। কাগজ দেখুন।</string>
+    <string name="printer_is_off">Windows বলছে প্রিন্টার বন্ধ বা সংযুক্ত নেই।</string>
+    <string name="printer_no_paper">Windows বলছে কাগজ শেষ।</string>
+    <string name="printer_stuck">Windows বলছে প্রিন্টার থেমে গেছে (কাগজ আটকেছে বা ঢাকনা খোলা)।</string>
+    <string name="printer_waiting">এই প্রিন্টারে %1$d টি পুরোনো প্রিন্ট অপেক্ষায় আছে। এটি তাদের পরে বের হবে।</string>
+    <string name="printer_anyway">তবুও প্রিন্ট করুন</string>
+    <string name="receipt_reprint">শেষ রসিদ আবার প্রিন্ট করুন</string>
+    <string name="receipt_copy_mark">কপি</string>
+    <string name="receipt_none_yet">এখনো কোনো বিল হয়নি।</string>
+    <string name="pdf_copied_hint">PDF কপিও হয়েছে: চ্যাটে ক্লিক করে Ctrl+V চাপুন। সেখানে না এলে ফাইলটি টেনে দিন।</string>
+    <string name="pdf_copy_file">ফাইল কপি করুন</string>
+    <string name="pdf_file_copied">PDF কপি হয়েছে। যেখানে পাঠাবেন সেখানে Ctrl+V চাপুন।</string>
+    <string name="palette_title">যেকোনো কিছু খুঁজুন</string>
+    <string name="palette_hint">পেজ, গ্রাহক, পণ্য বা কাজের নাম লিখুন</string>
+    <string name="palette_none">এই নামে কিছু নেই।</string>
+    <string name="palette_page">পেজ</string>
+    <string name="palette_task">কাজ</string>
+    <string name="labels_paper">লেবেল কোন কাগজে</string>
+    <string name="labels_sheet">A4 কাগজ, এক পাতায় 44</string>
+    <string name="labels_roll">লেবেল রোল %1$s × %2$s mm</string>
+    <string name="labels_copies">প্রতিটির কয়টি</string>
+    <string name="labels_total">মোট %1$d টি লেবেল</string>
+    <string name="labels_roll_help">পরের উইন্ডোতে লেবেল প্রিন্টার বাছুন। সেখানে কাগজের মাপ লেবেলের সমান হতে হবে।</string>
+    <string name="drop_unknown">রোশন খাতা এই ফাইলটি পড়তে পারে না। খাতার ব্যাকআপ, বা গ্রাহক বা পণ্যের CSV তালিকা এখানে ছাড়ুন।</string>
+    <string name="drop_one">একবারে একটি ফাইল ছাড়ুন।</string>
+    <string name="drop_title">ছাড়া ফাইল</string>
+    <!-- BATCH WN: end. -->
     <!-- BATCH H (Hudhud, 22 Dec 2026): begin. Added by batch H alone; merged as one block. -->
     <string name="hudhud_chat_how_warm">সব ভালো আছে, ধন্যবাদ। যা দেখতে চান, জিজ্ঞাসা করুন।</string>
     <string name="hudhud_chat_bye_warm">বিদায়। আপনার খাতা এই ফোনেই নিরাপদ।</string>

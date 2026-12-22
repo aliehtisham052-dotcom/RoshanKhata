@@ -129,7 +129,11 @@ fun main(args: Array<String>) {
     com.innovation313.roshankhata.data.LiveLines.maker = com.innovation313.roshankhata.data.JdkLines
     // One Roshan Khata at a time on this computer (21 Oct 2026, SingleInstance).
     val lock = SingleInstance.acquire(home)
-    if (lock == null) { SingleInstance.tellAlreadyOpen(); return }
+    if (lock == null) {
+        // The open window comes to the front by itself; one that is closing, or cannot be called, is told about as before.
+        if (!SingleInstance.call(home) || !SingleInstance.answered(home)) SingleInstance.tellAlreadyOpen()
+        return
+    }
     clearOldNativeCopies()
     // Books from a phone that were never answered (a crash, a closed window) do not stay on disk (R41).
     PhoneSync.clearIncoming(home)
@@ -360,6 +364,34 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     // A counter computer opens on its own sign-in (CounterGate), a PIN already: App Lock is not asked as well.
     // The counter's open ticket survives App Lock and a counter sign-out (8 Nov 2026 review, M84); a shop switch starts a new one.
     val counterDraft = remember(active) { com.innovation313.roshankhata.data.CounterDraft() }
+    // And on the disk (22 Dec 2026, BC-2202): a power cut lost a half-rung ticket. What was found on opening is asked about
+    // before the till's own changes are written over it.
+    val ticketJournal = remember(active) { CounterJournal.of(home, active) }
+    var ticketFound by remember(active) { mutableStateOf<CounterJournal.Kept?>(null) }
+    var ticketAnswered by remember(active) { mutableStateOf(false) }
+    LaunchedEffect(active) {
+        val kept = withContext(Dispatchers.IO) {
+            ticketJournal.read()?.takeUnless { k ->
+                // Written to the book just as the power went: it is a sale (or a held bill) already.
+                k.postingAt?.let { at -> runCatching { db.khataDao().salesBetween(at, at + 1).isNotEmpty() || db.khataDao().heldSalesOnce().any { it.timestamp == at } }.getOrDefault(false) } ?: false
+            }
+        }
+        if (kept == null || !counterDraft.isEmpty) ticketAnswered = true else ticketFound = kept
+    }
+    LaunchedEffect(active, ticketAnswered) {
+        if (ticketAnswered) androidx.compose.runtime.snapshotFlow {
+            Triple(CounterJournal.worth(counterDraft), counterDraft.posting, counterDraft.snapshot())
+        }.collectLatest { (worth, posting, typed) ->
+            if (posting) return@collectLatest
+            ticketJournal.settled()
+            if (worth) kotlinx.coroutines.delay(700)
+            withContext(Dispatchers.IO) { if (worth) ticketJournal.keep(typed) else ticketJournal.forget() }
+        }
+    }
+    DisposableEffect(active) {
+        CounterJournal.listen(home, active) { java.awt.EventQueue.invokeLater { counterDraft.clear() } }
+        onDispose { CounterJournal.listen(home, active, null) }
+    }
     // And the entry form that was open, typing and all (RK-228): App Lock takes the page away, the window keeps this.
     val entryKeep = remember(active) { EntryKeep() }
     var unlocked by remember { mutableStateOf(!appPrefs.hasPin() || com.innovation313.roshankhata.data.Access.counterMode) }
@@ -418,6 +450,8 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     // The last things done with a book that is being left, by a switch or by closing: its copies here and outside, then the
     // customers' khata pages (22 Dec 2026: only the ten-minute round sent them, so a page kept the old balance).
     suspend fun leaveBook() {
+        // The open bill was rung up, held or thrown away; one found and not answered yet stays for the next opening.
+        if (counterDraft.isEmpty && ticketAnswered) ticketJournal.forget()
         waitAtMost(90_000) {
             runCatching { DailyCopies.makeToday(db.khataDao(), settings, dailyDir, refresh = true) }
             outsideDir?.let { dir -> runCatching { DailyCopies.makeOutside(db.khataDao(), settings, dir) } }
@@ -472,6 +506,20 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
     ) {
         // Narrower or lower than this the pages have no room to be read (the owner's laptop shows 1093 x 535).
         LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(900, 520) }
+        // A second start of the app brings this window forward (BC-2206). Not while it is closing: the caller is told so.
+        LaunchedEffect(closing) {
+            while (!closing) {
+                if (withContext(Dispatchers.IO) { SingleInstance.called(home) }) {
+                    mainWindow.isMinimized = false
+                    // Windows lets a program in the background only blink on the taskbar; on top for a moment, it comes.
+                    window.isAlwaysOnTop = true
+                    window.toFront()
+                    window.requestFocus()
+                    window.isAlwaysOnTop = false
+                }
+                kotlinx.coroutines.delay(500)
+            }
+        }
         // Brought back from the taskbar after being minimised: the app came to the front again, an opening (the phone's
         // "its screens went from none to one"). Another window taking the focus, or a page change, is not.
         LaunchedEffect(mainWindow) {
@@ -550,10 +598,14 @@ private fun androidx.compose.ui.window.ApplicationScope.app(home: File) {
                         counterDraft, settings.businessName() ?: words.text(W.app_name),
                         images.file(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.QR).takeIf { it.isFile }
                     )
+                    if (unlocked && !com.innovation313.roshankhata.data.Access.locked) ticketFound?.let { kept ->
+                        TicketFoundQuestion(kept, counterDraft, db.khataDao()) { ticketFound = null; ticketAnswered = true }
+                    }
                     leaving?.let { go ->
                         LeaveQuestion(
-                            counterDraft, db.khataDao(),
-                            onLeave = { leaving = null; go() },
+                            counterDraft, db.khataDao(), onPosting = ticketJournal::posting,
+                            // Thrown away on the owner's word: it is not offered again tomorrow.
+                            onLeave = { leaving = null; counterDraft.clear(); go() },
                             // The ticket is held; anything typed elsewhere is still asked about.
                             onHeld = { leaving = null; leaveAsked(go) },
                             onStay = { leaving = null }
@@ -658,6 +710,8 @@ private suspend fun restore(
         RestoreAfterCommit.noteToLog("restore signatures (before)", e); null
     }
     BackupCodec.restoreLedger(db.khataDao(), data, keepAccess)
+    // An open bill's customer and products are row numbers of the book that is gone (BC-2203).
+    CounterJournal.bookReplaced(home, businessId)
     // BC-1062 (the review's C2): the ids the shop's words were confirmed for may now be other rows, and the computer keeps its
     // own list (the copy's is not read here): every word names nobody until the owner says yes to it again. Never throws.
     aliases?.unconfirmAll()
@@ -688,7 +742,7 @@ internal fun nothingUnfinished(ticketEmpty: Boolean, typed: Boolean, kept: Boole
 /** Leaving with something unfinished: a ticket may be held first, a form's typing is only kept by staying. */
 @Composable
 private fun LeaveQuestion(
-    draft: com.innovation313.roshankhata.data.CounterDraft, dao: KhataDao,
+    draft: com.innovation313.roshankhata.data.CounterDraft, dao: KhataDao, onPosting: (Long, List<String>) -> Unit,
     onLeave: () -> Unit, onHeld: () -> Unit, onStay: () -> Unit
 ) {
     val words = com.innovation313.roshankhata.words.LocalWords.current
@@ -705,7 +759,8 @@ private fun LeaveQuestion(
                 holding.run(scope) {
                     // The ticket as it stands now, taken once; it leaves the counter only when it is written.
                     val parked = com.innovation313.roshankhata.data.Counter.holdTicket(draft)
-                    val held = withContext(Dispatchers.IO) { runCatching { com.innovation313.roshankhata.data.Counter.hold(dao, parked) } }
+                    val typed: List<String> = draft.snapshot()
+                    val held = withContext(Dispatchers.IO) { onPosting(parked.now, typed); runCatching { com.innovation313.roshankhata.data.Counter.hold(dao, parked) } }
                     held.onSuccess { draft.clearAfter(parked); onHeld() }.onFailure { e ->
                         DeskKit.note("Hold before leaving", e)
                         problem = words.text(W.pos_hold_failed)
@@ -715,6 +770,45 @@ private fun LeaveQuestion(
         }) {
             Text(word(if (ticket) W.pos_hold_loses else W.form_discard_msg), color = LocalRoshanColors.current.ink, fontSize = 14.sp)
             problem?.let { StatusText(it, bad = true) }
+        }
+    }
+}
+
+/**
+ * A bill was on the counter when the app last went, by a power cut or a crash ([CounterJournal]): brought back, or thrown
+ * away. The cross brings it back: nothing is lost by closing a question.
+ */
+@Composable
+private fun TicketFoundQuestion(kept: CounterJournal.Kept, draft: com.innovation313.roshankhata.data.CounterDraft, dao: KhataDao, onDone: () -> Unit) {
+    val scope = rememberSaveScope()
+    val working = rememberSaving()
+    // How many lines it has, read off a copy of its own; one that cannot be read is let go at once.
+    val lines = remember(kept) { com.innovation313.roshankhata.data.CounterDraft().let { d -> if (d.restore(kept.fields)) d.lines.size else -1 } }
+    if (lines < 0) { LaunchedEffect(kept) { onDone() }; return }
+    fun back() {
+        working.run(scope) {
+            val book = withContext(Dispatchers.IO) {
+                runCatching {
+                    val products = dao.productsOnce()
+                    val onHand = runCatching { com.innovation313.roshankhata.data.Counter.onHand(dao) }.getOrDefault(emptyMap())
+                    val names = dao.partiesWithBalanceOnce().associate { it.id to it.name }
+                    val held = dao.heldSalesOnce().map { it.id }.toSet()
+                    val rule = com.innovation313.roshankhata.data.Loyalty.rule(dao)
+                    val put: () -> Unit = { CounterJournal.bringBack(kept, draft, products, onHand, { names[it] }, { it in held }); draft.loyalty = rule }
+                    put
+                }.getOrNull()
+            }
+            // The book could not be read just now: the question stays, the bill is still on the disk.
+            if (book != null) { book(); onDone() }
+        }
+    }
+    val title = word(W.ticket_found_title)
+    AppDialog(onCloseRequest = ::back, title = title, state = rememberDialogState(width = fitW(560.dp), height = fitH(300.dp))) {
+        DialogFrame(title, onClose = ::back, footer = {
+            FluentButton(word(W.ticket_found_drop), onDone, kind = ButtonKind.DANGER, enabled = !working.busy)
+            FluentButton(word(W.ticket_found_back), ::back, kind = ButtonKind.ACCENT, enabled = !working.busy)
+        }) {
+            Text(word(W.ticket_found_text, lines, Format.dateTime(kept.at)), color = LocalRoshanColors.current.ink, fontSize = 14.sp)
         }
     }
 }
@@ -800,6 +894,8 @@ private fun Book(
     // A receipt waiting for the owner to pick the thermal printer (Phase 9e); a counter sale's
     // says whether it was paid in cash, for the drawer (21 Oct 2026).
     var receipt by remember { mutableStateOf<ThermalReceipt.Job?>(null) }
+    // A receipt its printer cannot take just now: the job, the printer, and why, until the owner says print or leave it.
+    var printerTrouble by remember { mutableStateOf<Triple<ThermalReceipt.Job, String, String>?>(null) }
     // Auto backup after a sale (21 Oct 2026): a minute after the last ticket, return or void,
     // today's copy is written again — here and in the outside folder. A burst of sales is one copy
     // (each new one restarts the minute); the hourly copy and the copy on closing stay as they were.
@@ -1000,6 +1096,65 @@ private fun Book(
     keys.newParty = { addParty = true }
     keys.statement = { parties.firstOrNull { it.id == selected }?.let { statementFor = it } }
     keys.khata = { section = Section.KHATA }
+    // Ctrl+K (22 Dec 2026): one box to every page, task, customer and product.
+    var showPalette by remember { mutableStateOf(false) }
+    var productAsked by remember { mutableStateOf<String?>(null) }
+    keys.palette = { showPalette = true }
+    /** A list of customers and what they owe, read and compared; its preview asks before anything is written. The caller has asked for the PIN. */
+    fun readCustomers(file: File) {
+        val known = parties
+        importReading?.cancel()
+        importReading = scope.launch {
+            val job = coroutineContext[kotlinx.coroutines.Job]
+            // Read and compared off the window's thread. A file that cannot be read, one that is no list and
+            // one with no names in it are three answers (22 Dec 2026: all three said "no customers").
+            val got = withContext(Dispatchers.IO) {
+                runCatching {
+                    val read = com.innovation313.roshankhata.data.CsvImport.read(file.readBytes())
+                    // Already in the book, in its bin, or twice in the file: brought in once, never doubled
+                    // (one rule with the phone's import since 17 Nov 2026, CsvImport.incoming).
+                    read to com.innovation313.roshankhata.data.CsvImport.incoming(read.rows, known, dao.observeDeletedParties().first())
+                }
+            }
+            // Closed while it was read: nothing more is said.
+            currentCoroutineContext().ensureActive()
+            if (importReading === job) importReading = null
+            got.onSuccess { (read, inc) ->
+                val refused = importRefusal(read.why, read.figureColumns, words)
+                when {
+                    refused != null -> told = words.text(W.import_csv) to refused
+                    read.rows.isEmpty() -> told = words.text(W.import_csv) to words.text(W.import_csv_empty)
+                    else -> importing = read to inc
+                }
+            }.onFailure { told = words.text(W.import_csv) to failText(words, it) }
+        }
+    }
+    /** A backup file opened: its password asked where it has one, then the restore's own question ([picked]). The caller has asked for the PIN. */
+    fun openBackup(file: File) {
+        scope.launch {
+            // A locked backup asks its password (17 Nov 2026, readBackup); a plain one reads as before.
+            val (result, data) = readBackup(file)
+            picked = when {
+                result is BackupCodec.ImportResult.Ok && data != null -> Picked.Ready(file, data, result)
+                result is BackupCodec.ImportResult.Failed -> Picked.Refused(reasonOf(result, words))
+                else -> Picked.Refused(words.text(W.backup_err_unreadable))
+            }
+        }
+    }
+    // A file dropped on the window goes where its button would have taken it (22 Dec 2026).
+    var productFile by remember { mutableStateOf<File?>(null) }
+    fun dropped(files: List<File>) {
+        if (files.size != 1) { told = words.text(W.drop_title) to words.text(W.drop_one); return }
+        val file = files.first()
+        scope.launch {
+            when (withContext(Dispatchers.IO) { FileDrop.kindOf(file) }) {
+                FileDrop.Kind.BACKUP -> Gates.need(com.innovation313.roshankhata.data.Access.Permission.BACKUP) { openBackup(file) }
+                FileDrop.Kind.LIST -> if (section == Section.PRODUCTS) productFile = file
+                    else Gates.need(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { readCustomers(file) }
+                FileDrop.Kind.UNKNOWN -> told = words.text(W.drop_title) to words.text(W.drop_unknown)
+            }
+        }
+    }
     LaunchedEffect(section) { if (section != Section.COUNTER) keys.page = null }
     // Each open page's head, for the window's one top row (Marhala 2, the owner's mockup of 25 Oct 2026).
     val pageHeads = remember { androidx.compose.runtime.mutableStateMapOf<Section, PageHead>() }
@@ -1157,6 +1312,44 @@ private fun Book(
     }
     if (showAutomations) AutomationsDialog(autoSettings) { showAutomations = false }
     if (showRadar) RadarSettingsDialog { showRadar = false }
+    if (showPalette) {
+        val shownPages = LocalTrade.current.let { t -> Section.entries.filter { t.shows(it) } }
+        // The pages answer to their English and Roman Urdu names too; read off the window's thread, once.
+        val others by androidx.compose.runtime.produceState<List<Words>>(emptyList()) {
+            value = withContext(Dispatchers.IO) { runCatching { listOf("en", "ur-Latn").map { com.innovation313.roshankhata.words.desktopWords(Locale.forLanguageTag(it)) } }.getOrDefault(emptyList()) }
+        }
+        val goods by androidx.compose.runtime.produceState<List<com.innovation313.roshankhata.data.Product>>(emptyList()) {
+            value = withContext(Dispatchers.IO) { runCatching { dao.productsOnce() }.getOrDefault(emptyList()) }
+        }
+        val pageWord = word(W.palette_page)
+        val taskWord = word(W.palette_task)
+        val customerWord = word(W.customer)
+        val supplierWord = word(W.po_supplier)
+        val productWord = word(W.tile_products)
+        val rows = remember(others, goods, parties, shownPages) {
+            fun task(w: String, shortcut: String?, icon: String?, go: () -> Unit) =
+                CommandPalette.Row(CommandPalette.Kind.TASK, words.text(w), taskWord, shortcut, also = others.map { it.text(w) }, icon = icon, go = go)
+            buildList {
+                add(task(W.i_gave, "F2", "ic_arrow_gave") { entryKey(true) })
+                add(task(W.i_got, "F3", "ic_arrow_got") { entryKey(false) })
+                add(task(W.add_party, "Ctrl+N", "ic_add_plain") { addParty = true })
+                add(task(W.statement_pdf, "Ctrl+P", "ic_print") { pickedFor = selected; picking = HomePick.STATEMENT })
+                add(task(W.backup_now, null, "ic_tile_backup") { backupNowLater() })
+                add(task(W.hudhud_name, null, null) { showHudhud = true })
+                add(task(W.recycle_bin, null, "ic_delete") { Gates.edit { bin = true } })
+                shownPages.forEach { s ->
+                    add(CommandPalette.Row(CommandPalette.Kind.PAGE, words.text(s.word), pageWord, if (s == Section.KHATA) "F1" else null, also = others.map { it.text(s.word) }, icon = s.icon) { section = s })
+                }
+                parties.forEach { p ->
+                    add(CommandPalette.Row(CommandPalette.Kind.PARTY, Format.name(p.name), if (p.isCustomer) customerWord else supplierWord, phone = p.phone, icon = "ic_people") { selected = p.id; section = Section.KHATA })
+                }
+                goods.forEach { g ->
+                    add(CommandPalette.Row(CommandPalette.Kind.PRODUCT, g.name, listOfNotNull(productWord, g.company).joinToString(" \u00b7 "), also = listOfNotNull(g.barcode, g.company), icon = "ic_tile_products") { productAsked = g.name; section = Section.PRODUCTS })
+                }
+            }
+        }
+        CommandPaletteDialog(rows) { showPalette = false }
+    }
     // Once a day per shop (Reminders keeps the day), also in a window left open overnight; not before the bell is worked out.
     val maySeeReports = com.innovation313.roshankhata.data.Access.can(com.innovation313.roshankhata.data.Access.Permission.REPORTS)
     LaunchedEffect(alerts, lastBackupAt, dayTick, alertsReady, maySeeReports) {
@@ -1280,15 +1473,7 @@ private fun Book(
             dialog.isVisible = true
             val name = dialog.file ?: return
             val file = File(dialog.directory, name)
-            scope.launch {
-                // A locked backup asks its password (17 Nov 2026, readBackup); a plain one reads as before.
-                val (result, data) = readBackup(file)
-                picked = when {
-                    result is BackupCodec.ImportResult.Ok && data != null -> Picked.Ready(file, data, result)
-                    result is BackupCodec.ImportResult.Failed -> Picked.Refused(reasonOf(result, words))
-                    else -> Picked.Refused(words.text(W.backup_err_unreadable))
-                }
-            }
+            openBackup(file)
         }
         // The shop on top of the rail: its logo, its name, Profile · Switch shop.
         val shopCard: @Composable () -> Unit = {
@@ -1332,6 +1517,7 @@ private fun Book(
             // What the rail does not hold, in the phone's groups (25 Oct 2026, the audit: the menu repeated the
             // rail's Daily copies, Help and Business Profile, and filed the shop's own settings under Display).
             menu = listOf(
+                MenuLine(word(W.palette_title) + "  (Ctrl+K)") { showPalette = true },
                 MenuLine(word(W.settings_group_data), null),
                 MenuLine(word(W.restore_from_file)) { Gates.need(com.innovation313.roshankhata.data.Access.Permission.BACKUP) { restoreFromFile() } },
                 // Joining a device hands it the whole book: the owner's own PIN, whoever is signed in (22 Oct 2026).
@@ -1362,7 +1548,7 @@ private fun Book(
             onAddParty = { addParty = true }
         ) }
 
-        Row(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxSize().takesFiles({ OpenDialogs.count == 0 && !keys.busy() && !keys.shut() }) { dropped(it) }) {
             SectionRail(section, { section = it }, badges = mapOf(Section.FOLLOWUP to late), top = shopCard)
             Column(Modifier.weight(1f).fillMaxHeight()) {
             header()
@@ -1413,7 +1599,7 @@ private fun Book(
                             // A cash sale rung up without a receipt still opens the drawer, through the printer used last.
                             onDrawer = {
                                 val last = ThermalReceipt.lastPrinter
-                                if (printer.drawer && last != null) scope.launch(Dispatchers.IO) { ThermalReceipt.openDrawer(last) }
+                                if (printer.drawer && last != null) scope.launch(Dispatchers.IO) { ThermalReceipt.openDrawer(last, printer) }
                             },
                             printer = printer, hasLogo = images.has(com.innovation313.roshankhata.desktop.invoice.ProfileImages.Kind.LOGO),
                             onPrinter = { r -> appPrefs.setReceipt(r); printer = r },
@@ -1432,6 +1618,7 @@ private fun Book(
                                 }
                             },
                             draft = counterDraft,
+                            onPosting = { at, typed -> CounterJournal.of(home, activeBusiness).posting(at, typed) },
                             shopPhone = settings.businessPhone()?.trim()?.takeIf { it.isNotEmpty() }
                         )
                     }
@@ -1458,7 +1645,7 @@ private fun Book(
                     Section.EXPIRY -> Box(Modifier.fillMaxSize()) { ExpiryPane(dao) }
                     Section.BILLS -> Box(Modifier.fillMaxSize()) { BillsPane(dao, parties, words, home, otherBooks = { picturesOfOtherBooks(businesses, activeBusiness) }, startAdding = newBill, onStarted = { newBill = false }, onExpiry = { section = Section.EXPIRY }) { reload++ } }
                     Section.PRODUCTS -> Box(Modifier.fillMaxSize()) {
-                        ProductsPane(dao, words, startBuyers = (hudhudStart as? DeskStart.Buyers)?.productId, onStartedBuyers = { hudhudStart = null })
+                        ProductsPane(dao, words, startQuery = productAsked, onStartedQuery = { productAsked = null }, startFile = productFile, onStartedFile = { productFile = null }, startBuyers = (hudhudStart as? DeskStart.Buyers)?.productId, onStartedBuyers = { hudhudStart = null })
                     }
                     Section.INVOICES -> Box(Modifier.fillMaxSize()) { InvoicesPane(dao, parties, words, rtl, shop, settings.businessAddress(), designs = { com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl) }, fields = invoiceFields, onFields = onInvoiceFields, openId = invoiceToOpen) }
                     Section.INSIGHTS -> Box(Modifier.fillMaxSize()) { InsightsPane(dao, reload) { id -> selected = id; section = Section.KHATA } }
@@ -1476,7 +1663,7 @@ private fun Book(
                     Section.HELP -> Box(Modifier.fillMaxSize()) { HelpPane(words) { reporting = true } }
                     Section.REGISTER -> Box(Modifier.fillMaxSize()) { RegisterPane(dao, words, rtl, shop, reload, settings) }
                     Section.STOCK -> Box(Modifier.fillMaxSize()) { StockPane(dao, words, rtl, shop, reload, designs = { com.innovation313.roshankhata.desktop.invoice.Context(words, settings, images, rtl) }) }
-                    Section.DAILY -> Box(Modifier.fillMaxSize()) { DailyCopiesPane(dao, settings, dailyDir, outsideFolder, outsideDir, onFolder = onBackupFolder, sync = db.syncSql(), aliases = DeskAliases.store(businesses, activeBusiness)) { shop = shopName(); reload++ } }
+                    Section.DAILY -> Box(Modifier.fillMaxSize()) { DailyCopiesPane(dao, settings, dailyDir, outsideFolder, outsideDir, onFolder = onBackupFolder, onBookReplaced = { CounterJournal.bookReplaced(home, activeBusiness) }, sync = db.syncSql(), aliases = DeskAliases.store(businesses, activeBusiness)) { shop = shopName(); reload++ } }
                     Section.REPORT -> Box(Modifier.fillMaxSize()) { ReportPane(dao, words, rtl, shop, reload, parties, startWindow = reportWindowAsked, onStartedWindow = { reportWindowAsked = null }) }
                     Section.SHOP -> Box(Modifier.fillMaxSize()) { ShopDetailsPane(settings, images) { shop = shopName() } }
                     Section.CARD -> Box(Modifier.fillMaxSize()) { BusinessCardPane(settings, images, home, activeBusiness, words) { shop = shopName() } }
@@ -1616,32 +1803,8 @@ private fun Book(
                                     dialog.isVisible = true
                                     val name = dialog.file ?: return@importCsv
                                     val file = File(dialog.directory, name)
-                                    val known = parties
-                                    importReading?.cancel()
-                                    importReading = scope.launch {
-                                        val job = coroutineContext[kotlinx.coroutines.Job]
-                                        // Read and compared off the window's thread. A file that cannot be read, one that is no list and
-                                        // one with no names in it are three answers (22 Dec 2026: all three said "no customers").
-                                        val got = withContext(Dispatchers.IO) {
-                                            runCatching {
-                                                val read = com.innovation313.roshankhata.data.CsvImport.read(file.readBytes())
-                                                // Already in the book, in its bin, or twice in the file: brought in once, never doubled
-                                                // (one rule with the phone's import since 17 Nov 2026, CsvImport.incoming).
-                                                read to com.innovation313.roshankhata.data.CsvImport.incoming(read.rows, known, dao.observeDeletedParties().first())
-                                            }
-                                        }
-                                        // Closed while it was read: nothing more is said.
-                                        currentCoroutineContext().ensureActive()
-                                        if (importReading === job) importReading = null
-                                        got.onSuccess { (read, inc) ->
-                                            val refused = importRefusal(read.why, read.figureColumns, words)
-                                            when {
-                                                refused != null -> told = words.text(W.import_csv) to refused
-                                                read.rows.isEmpty() -> told = words.text(W.import_csv) to words.text(W.import_csv_empty)
-                                                else -> importing = read to inc
-                                            }
-                                        }.onFailure { told = words.text(W.import_csv) to failText(words, it) }
-                                    } } },
+                                    readCustomers(file)
+                                    } },
                                         onChoose = { selecting = true; chosenIds = emptySet() }
                                     )
                                 }
@@ -2693,9 +2856,12 @@ private fun Book(
             if (slow) TellDialog(word(W.print_receipt), word(W.loading_quiet), { receipt = null })
             return@let
         }
-        fun printOn(name: String) {
+        fun printOn(name: String, sure: Boolean = false) {
             receipt = null
             scope.launch {
+                // A printer Windows knows to be off or out of paper keeps the job and prints it hours later: asked first.
+                val state = if (sure) null else withContext(Dispatchers.IO) { ThermalReceipt.state(name) }
+                if (state != null) { printerTrouble = Triple(job, name, ThermalReceipt.troubleWords(words, state)); return@launch }
                 val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(lines, rtl, printer, receiptLogo(), cash = job.cash)) }
                 if (ok) ThermalReceipt.lastPrinter = name
                 told = words.text(W.print_receipt) to words.text(if (ok) W.print_done else W.print_failed)
@@ -2705,6 +2871,24 @@ private fun Book(
         val auto = if (job.direct) ThermalReceipt.lastPrinter?.takeIf { it in names } else null
         if (auto != null) LaunchedEffect(job) { printOn(auto) }
         else PrinterChoiceDialog(names, onCancel = { receipt = null }, onSavePicture = savePicture) { name -> printOn(name) }
+    }
+    printerTrouble?.let { (job, name, why) ->
+        AskDialog(
+            title = word(W.print_receipt), subtitle = name, text = why, confirm = word(W.printer_anyway),
+            onConfirm = {
+                printerTrouble = null
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) { ThermalReceipt.send(name, ThermalReceipt.bytes(job.lines, rtl, printer, receiptLogo(), cash = job.cash)) }
+                    if (ok) ThermalReceipt.lastPrinter = name
+                    told = words.text(W.print_receipt) to words.text(if (ok) W.print_done else W.print_failed)
+                }
+            },
+            onDismiss = {
+                printerTrouble = null
+                // The money still goes in the drawer: a printer with no paper can still open it.
+                if (job.cash && printer.drawer) scope.launch(Dispatchers.IO) { ThermalReceipt.openDrawer(name, printer) }
+            }
+        )
     }
     if (importReading != null) TellDialog(word(W.import_csv), word(W.import_reading), { importReading?.cancel(); importReading = null })
     importing?.let { (read, inc) ->
@@ -3131,6 +3315,7 @@ class KeyActions {
     var statement: () -> Unit = {}
     var khata: () -> Unit = {}
     var search: () -> Unit = {}
+    var palette: () -> Unit = {}
     /** The open page's own keys (the counter's F-keys), asked first; null when the page has none. */
     var page: ((androidx.compose.ui.input.key.KeyEvent) -> Boolean)? = null
     /** True while a question of the window is open (R156): no shortcut then, the counter's included. */
@@ -3160,6 +3345,7 @@ class KeyActions {
             ctrl && k == androidx.compose.ui.input.key.Key.N -> newParty
             ctrl && k == androidx.compose.ui.input.key.Key.P -> statement
             ctrl && k == androidx.compose.ui.input.key.Key.F -> search
+            ctrl && k == androidx.compose.ui.input.key.Key.K -> palette
             else -> null
         }
         act?.invoke()

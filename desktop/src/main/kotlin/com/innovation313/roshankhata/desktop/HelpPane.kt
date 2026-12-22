@@ -46,7 +46,7 @@ fun HelpPane(words: Words, onReport: () -> Unit = {}) {
         Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().card().padding(14.dp)) {
             listOf(
                 "F1" to word(W.nav_khata), "F2" to word(W.you_gave), "F3" to word(W.you_got),
-                "Ctrl + F" to word(W.search_parties), "Ctrl + N" to word(W.add_party), "Ctrl + P" to word(W.statement_pdf)
+                "Ctrl + K" to word(W.palette_title), "Ctrl + F" to word(W.search_parties), "Ctrl + N" to word(W.add_party), "Ctrl + P" to word(W.statement_pdf)
             ).forEach { (k, what) ->
                 androidx.compose.foundation.layout.Row(Modifier.padding(vertical = 3.dp)) {
                     Text(Format.ltr(k), Modifier.widthIn(min = 90.dp), color = Look.accent, fontWeight = FontWeight.Bold)
@@ -96,7 +96,7 @@ fun HelpPane(words: Words, onReport: () -> Unit = {}) {
 /** The counter's keys, in the words of the buttons they press (CounterSalePane's own list). */
 private val COUNTER_KEYS = listOf(
     "F2" to W.pos_search_hint, "F4" to W.pos_col_qty, "F6" to W.pos_discount, "F8" to W.pos_choose_customer,
-    "F9" to W.pos_pay_full_cash, "F12" to W.pos_post, "Ctrl + H" to W.pos_hold
+    "F9" to W.pos_pay_full_cash, "F12" to W.pos_post, "Ctrl + H" to W.pos_hold, "Ctrl + Shift + P" to W.receipt_reprint
 )
 
 /** The app's support address (the owner's rule: support mail goes here). */

@@ -23,7 +23,7 @@ class CountAndOrderFailTest {
 
     @Test
     fun aStatusThatWasNotWrittenIsSaid() {
-        val writes = Regex("""setOrderStatus\(""").findAll(code).count()
+        val writes = Regex("""setOrderStatusAudited\(""").findAll(code).count()
         assertTrue(writes == 2 && Regex("""if \(ok\) null else words\.text\(W\.save_failed_not_saved\)""").findAll(code).count() == writes)
     }
 }
