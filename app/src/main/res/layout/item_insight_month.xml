@@ -36,5 +36,5 @@
         android:gravity="center"
         android:maxLines="1"
         android:textColor="@color/text_muted"
-        android:textSize="9sp" />
+        android:textSize="11sp" />
 </LinearLayout>

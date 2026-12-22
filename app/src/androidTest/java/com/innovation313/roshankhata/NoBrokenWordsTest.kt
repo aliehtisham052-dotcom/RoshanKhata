@@ -53,6 +53,29 @@ class NoBrokenWordsTest {
     @Test
     fun urduLargest() = checkAll("ur")
 
+    /**
+     * The rows of a name beside a sum (22 Dec 2026, RK-130): at large text the sum goes under the name, which was else left
+     * a few letters wide ("Elec / trici / ty b / ill").
+     */
+    @Test
+    fun rowsPutTheSumUnderTheNameAtLargeText() {
+        val large = context.createConfigurationContext(
+            android.content.res.Configuration(context.resources.configuration).apply { fontScale = 2f }
+        )
+        val themed = android.view.ContextThemeWrapper(large, R.style.Theme_RoshanKhata)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val parent = android.widget.FrameLayout(themed)
+            val cash = com.innovation313.roshankhata.ui.CashAdapter({}).onCreateViewHolder(parent, 0)
+            assertTrue("cashbook", cash.tvAmount.parent === cash.tvCategory.parent)
+            val cheque = com.innovation313.roshankhata.ui.ChequeAdapter({}).onCreateViewHolder(parent, 0)
+            assertTrue("cheques", cheque.tvAmount.parent.parent === cheque.tvParty.parent)
+            val plan = com.innovation313.roshankhata.ui.PlanAdapter({}).onCreateViewHolder(parent, 0)
+            assertTrue("plans", (plan.tvParty.parent as android.widget.LinearLayout).orientation == android.widget.LinearLayout.VERTICAL)
+            val follow = com.innovation313.roshankhata.ui.FollowUpAdapter({}, { _, _ -> }).onCreateViewHolder(parent, 0)
+            assertTrue("follow-up", follow.tvAmount.parent.parent === follow.tvName.parent)
+        }
+    }
+
     private fun checkAll(language: String) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language))

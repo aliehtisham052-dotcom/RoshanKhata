@@ -18,7 +18,6 @@ import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.ChequeStatus
 import com.innovation313.roshankhata.data.ChequeWithParty
 import com.innovation313.roshankhata.data.DayMath
-import java.util.concurrent.TimeUnit
 
 class ChequeAdapter(
     private val onClick: (ChequeWithParty) -> Unit
@@ -139,7 +138,10 @@ class ChequeAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val v = LayoutInflater.from(parent.context).inflate(R.layout.item_cheque, parent, false)
-        return VH(v)
+        val vh = VH(v)
+        // Large text: the amount and its word go under the name, which else broke a letter a line (RK-130).
+        TextFit.stackWhenLarge(vh.tvParty.parent as ViewGroup, vh.tvAmount.parent as View)
+        return vh
     }
 
     override fun getItemCount() = items.size
@@ -202,15 +204,14 @@ class ChequeAdapter(
         holder.tvStatus.setTextColor(ContextCompat.getColor(ctx, statusColour))
         holder.stripe.setBackgroundColor(ContextCompat.getColor(ctx, statusColour))
 
-        // Settled cheques stay visible as a record, but faded — they are
-        // history, not something needing action. The name and details fade;
-        // the status word, its stripe and the amount keep full strength (R99:
-        // the whole row at 60% put a bounced cheque's word near 2:1 by night).
-        holder.itemView.alpha = 1f
-        val faded = if (c.status == ChequeStatus.PENDING) 1f else 0.75f
-        holder.tvParty.alpha = faded
-        holder.tvDetail.alpha = faded
-        holder.tvDue.alpha = faded
+        // Settled cheques stay visible as a record, but quiet — they are
+        // history, not something needing action. The name goes muted and
+        // light; nothing is faded (22 Dec 2026, RK-136: at 75% the details
+        // measured 3.05:1 by day). The status word, its stripe and the amount
+        // keep full strength (R99).
+        val waiting = c.status == ChequeStatus.PENDING
+        holder.tvParty.setTextColor(ContextCompat.getColor(ctx, if (waiting) R.color.black else R.color.text_muted))
+        holder.tvParty.setTypeface(null, if (waiting) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
 
         holder.itemView.setOnClickListener { onClick(c) }
     }
@@ -283,14 +284,11 @@ class ChequeAdapter(
         return 180 + STAMP_HOLD_MS + 180 + 40
     }
 
-    /** Whole days from today to the due date. Negative once overdue. */
-    private fun daysUntil(dueDate: Long): Long {
-        val startOfToday = startOfDay(System.currentTimeMillis())
-        val startOfDue = startOfDay(dueDate)
-        return TimeUnit.MILLISECONDS.toDays(startOfDue - startOfToday)
-    }
-
-    private fun startOfDay(millis: Long): Long = DayMath.startOfDay(millis)
+    /**
+     * Calendar days from today to the due date; negative once overdue. By the day, never by 24 hours (22 Dec 2026, H3-14):
+     * where the clocks go forward a day has 23, and tomorrow's cheque read "Due today".
+     */
+    private fun daysUntil(dueDate: Long): Long = DayMath.daysBetween(System.currentTimeMillis(), dueDate).toLong()
 
     private companion object {
         /** One background thread for every cheque list's diff, in the order asked. */

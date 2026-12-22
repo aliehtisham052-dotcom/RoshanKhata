@@ -32,6 +32,13 @@ class DayBookActivity : BaseActivity() {
 
     private var shown: Pair<ZReport?, List<DayBook.Row>>? = null
     private var dayShown: Long = 0
+    private var handOut: List<android.view.MenuItem> = emptyList()
+
+    /** The day that can be shared and printed; null while it is read, or when it could not be. */
+    private fun show(day: Pair<ZReport?, List<DayBook.Row>>?) {
+        shown = day
+        handOut.forEach { it.isEnabled = day != null }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,8 +48,12 @@ class DayBookActivity : BaseActivity() {
         val start = savedInstanceState?.getLong(STATE_DAY, today) ?: intent.getLongExtra(EXTRA_DAY, today)
         findViewById<MaterialToolbar>(R.id.toolbar).apply {
             setNavigationOnClickListener { finish() }
-            menu.add(R.string.share).setOnMenuItemClickListener { share(); true }
-            menu.add(R.string.print_receipt).setOnMenuItemClickListener { print(); true }
+            // Off until the day's own figures are read (22 Dec 2026, RK-128): a tap before that did nothing, unsaid.
+            handOut = listOf(
+                menu.add(R.string.share).setOnMenuItemClickListener { share(); true },
+                menu.add(R.string.print_receipt).setOnMenuItemClickListener { print(); true }
+            )
+            show(null)
         }
         val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
             android.content.res.Configuration.UI_MODE_NIGHT_YES
@@ -53,8 +64,9 @@ class DayBookActivity : BaseActivity() {
             var day by androidx.compose.runtime.remember { mutableLongStateOf(dayShown) }
             RoshanTheme(dark = dark) {
                 ProvideWords(words) {
-                    DayBookScreen(dao, day, onDay = { d -> day = d; dayShown = d; shown = null },
-                        onLoaded = { z, rows -> shown = z to rows })
+                    DayBookScreen(dao, day, onDay = { d -> day = d; dayShown = d; show(null) },
+                        // No figures: the read failed, and a day that could not be read is not handed out as an empty one.
+                        onLoaded = { z, rows -> show(if (z == null) null else z to rows) })
                 }
             }
         }

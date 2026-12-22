@@ -10,7 +10,6 @@ import com.innovation313.roshankhata.ui.Calc
 import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.View
-import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.EditText
 import android.widget.TextView
@@ -27,7 +26,11 @@ import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.LedgerEntry
 import com.innovation313.roshankhata.data.PlanSchedule
 import com.innovation313.roshankhata.data.PartyWithBalance
+import com.innovation313.roshankhata.data.PartyPick
+import com.innovation313.roshankhata.data.PaymentMethod
 import com.innovation313.roshankhata.data.PaymentPlan
+import com.innovation313.roshankhata.data.PaymentRef
+import com.innovation313.roshankhata.data.PlanRefused
 import com.innovation313.roshankhata.data.PlanProgress
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.PlanAdapter
@@ -60,14 +63,27 @@ class PlansActivity : BaseActivity() {
     private var planReopen: com.innovation313.roshankhata.ui.FormDraft.Saved? = null
     private var planList: List<PlanProgress> = emptyList()
 
+    /** What the open form holds besides its boxes: the account picked (a new plan), how the instalment came (a payment). */
+    private var formParty: () -> Long? = { null }
+    private var formMethod: () -> String? = { null }
+    private var keptParty: Long? = null
+    private var keptMethod: String? = null
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         planDraft.save(outState)
+        // A form not reopened yet (its customers are still being read) hands on what it was given.
+        (formParty() ?: keptParty)?.let { outState.putLong(STATE_FORM_PARTY, it) }
+        (formMethod() ?: keptMethod)?.let { outState.putString(STATE_FORM_METHOD, it) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         planReopen = planDraft.saved(savedInstanceState)
+        if (planReopen != null) {
+            keptParty = savedInstanceState?.getLong(STATE_FORM_PARTY, -1L)?.takeIf { it > 0 }
+            keptMethod = savedInstanceState?.getString(STATE_FORM_METHOD)
+        }
         setContentView(R.layout.activity_plans)
         // How this works, the first time it opens on this phone (1 Nov 2026).
         com.innovation313.roshankhata.ui.FeatureIntro.showOnce(this, com.innovation313.roshankhata.ui.FeatureIntro.Topic.PLANS)
@@ -141,36 +157,28 @@ class PlansActivity : BaseActivity() {
             )
         )
 
-        etParty.setAdapter(
-            ArrayAdapter(
-                this,
-                R.layout.item_dropdown_row,
-                parties.map { it.name }
-            )
-        )
-
+        // A plan clears a debt owed TO the shop, and its payments are written as money received (22 Dec 2026, RK-002): so
+        // nobody the shop owes is offered. A customer who owes nothing yet is (a plan may be agreed before the sale is
+        // written); a supplier only when he owes. The rows show the phone, and the picked row's id is what Save uses (RK-003).
+        //
         // Show what they already owe, and offer it as the total — that is
         // almost always the figure being arranged, and retyping it invites a
         // typo that would make the plan disagree with the ledger.
-        etParty.setOnItemClickListener { _, _, _, _ ->
-            val party = parties.firstOrNull {
-                it.name.equals(etParty.text.toString().trim(), ignoreCase = true)
-            }
-            if (party != null && Money.isPositive(party.balance)) {
+        val partyBox = com.innovation313.roshankhata.ui.PartyBox(etParty, parties.filter { if (it.isCustomer) !Money.isNegative(it.balance) else Money.isPositive(it.balance) }, parties) { party ->
+            if (Money.isPositive(party.balance)) {
                 tvOwes.text = getString(R.string.plan_owes_now, Format.moneyLtr(party.balance))
-                if (etTotal.text.isNullOrBlank()) {
-                    etTotal.setText(Format.plain(party.balance))
-                }
-            } else {
-                tvOwes.setText(R.string.plan_owes_nothing)
-            }
+                if (etTotal.text.isNullOrBlank()) etTotal.setText(Format.plain(party.balance))
+            } else tvOwes.setText(R.string.plan_owes_nothing)
         }
 
         var nextDue: Long? = restore?.arg?.takeIf { it > 0 }
         if (restore != null) {
             com.innovation313.roshankhata.ui.FormDraft.fill(listOf(etParty, etTotal, etInstallment, etNote), restore.texts)
             nextDue?.let { btnDue.text = getString(R.string.due_date_set, Format.dateOnly(it)) }
+            partyBox.keep(keptParty)
         }
+        keptParty = null
+        formParty = { partyBox.pickedId }
         planDraft.open(0, { nextDue ?: 0L }) { listOf(etParty, etTotal, etInstallment, etNote) }
 
         btnDue.setOnClickListener {
@@ -201,13 +209,21 @@ class PlansActivity : BaseActivity() {
             .show().also { form ->
                 com.innovation313.roshankhata.ui.CalcPad.dock(form, view, view.findViewById(R.id.planKeypad))
                 com.innovation313.roshankhata.ui.KeyboardFollow.dialog(form)
-                com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form, planDraft) { commit ->
-                    val party = parties.firstOrNull {
-                        it.name.equals(etParty.text.toString().trim(), ignoreCase = true)
+                com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form, planDraft, onFailed = { sayFailed(it) { (partyBox.found() as? PartyPick.Found.One)?.party?.balance ?: 0.0 } }) { commit ->
+                    val party = when (val found = partyBox.found()) {
+                        is PartyPick.Found.One -> found.party
+                        is PartyPick.Found.Many -> {
+                            refuseParty(etParty, getString(R.string.pick_which_party, Format.isolate(found.name)))
+                            return@onSaveWrite
+                        }
+                        PartyPick.Found.None -> {
+                            refuseParty(etParty, getString(R.string.select_party_first))
+                            return@onSaveWrite
+                        }
                     }
-                    if (party == null) {
-                        Toast.makeText(this@PlansActivity, R.string.select_party_first, Toast.LENGTH_LONG).show()
-                        etParty.requestFocus()
+                    // Its payments lower what the party owes; one the shop owes would be pushed further from nought.
+                    if (Money.isNegative(party.balance)) {
+                        refuseParty(etParty, noDebtWords(party.balance))
                         return@onSaveWrite
                     }
 
@@ -245,7 +261,10 @@ class PlansActivity : BaseActivity() {
                 }
                 // Back, a tap beside it or Cancel threw a typed plan away in silence (5 Nov 2026, the supplier
                 // bill's flaw). The form opens blank: a customer, a figure, a day or a note asks first.
-                form.setOnDismissListener { planDraft.closed(this@PlansActivity) }
+                form.setOnDismissListener {
+                    planDraft.closed(this@PlansActivity)
+                    if (!isChangingConfigurations) formParty = { null }
+                }
                 com.innovation313.roshankhata.ui.FormGuard.guard(
                     activity = this@PlansActivity,
                     dialog = form,
@@ -257,11 +276,37 @@ class PlansActivity : BaseActivity() {
             }
     }
 
+    /** The party box is refused: said, and the box given back. */
+    private fun refuseParty(box: AutoCompleteTextView, words: String) {
+        Toast.makeText(this, words, Toast.LENGTH_LONG).show()
+        box.requestFocus()
+    }
+
+    /** Why no plan (or no payment on one) is written for a party with this [balance]. */
+    private fun noDebtWords(balance: Double): String =
+        if (Money.isNegative(balance)) getString(R.string.plan_you_owe_them, Format.moneyLtr(balance))
+        else getString(R.string.plan_owes_nothing)
+
+    /**
+     * The book's own refusal in words (RK-002): the balance may have turned while the form was open (a payment by live
+     * sync). [balance] is what the screen knows now. Any other failure is the app's "not saved".
+     */
+    private fun sayFailed(e: Throwable, balance: () -> Double) {
+        if (e is PlanRefused) Toast.makeText(this, noDebtWords(if (e.why == PlanRefused.Why.OWES_NOTHING) 0.0 else balance()), Toast.LENGTH_LONG).show()
+        else com.innovation313.roshankhata.data.AppFailures.report(e)
+    }
+
     private fun showPlanActions(plan: PlanProgress) {
+        // A read-only phone is offered nothing it cannot do (RK-138), as the cheques' menu.
+        if (com.innovation313.roshankhata.data.ViewerMode.isOn(this)) return
         if (plan.isClosed) {
-            ChoiceSheet.show(this, plan.partyName, listOf(ChoiceSheet.delete(getString(R.string.delete_plan)))) {
-                confirmDeletePlan(plan)
+            val closed = buildList<Pair<ChoiceSheet.Option, () -> Unit>> {
+                // Closed by a mis-tap or early, with money still to come: it can be opened again (RK-129).
+                if (plan.leftToPay) add(ChoiceSheet.Option(getString(R.string.plan_reopen), icon = R.drawable.ic_swap,
+                    iconTint = R.color.tile_insights_fg, tile = R.color.tile_insights_bg) to { reopenPlan(plan) })
+                add(ChoiceSheet.delete(getString(R.string.delete_plan)) to { confirmDeletePlan(plan) })
             }
+            ChoiceSheet.show(this, plan.partyName, closed.map { it.first }) { which -> closed[which].second() }
             return
         }
 
@@ -353,6 +398,24 @@ class PlansActivity : BaseActivity() {
         }
         stepTwo.visibility = View.VISIBLE
 
+        // How the instalment came (22 Dec 2026, RK-015): the entry form's own chips and reference box, Cash ticked
+        // first. Every instalment was booked as drawer cash, so one sent by bank left Close the day short by it.
+        view.findViewById<View>(R.id.paymentMethodSection).visibility = View.VISIBLE
+        val cgMethod: com.google.android.material.chip.ChipGroup = view.findViewById(R.id.cgPaymentMethod)
+        val etRef: EditText = view.findViewById(R.id.etPaymentRef)
+        // One way is always ticked: an instalment with none would leave the drawer's count guessing.
+        cgMethod.isSelectionRequired = true
+        cgMethod.check(METHOD_CHIPS.entries.firstOrNull { it.value == keptMethod }?.key ?: R.id.chipCash)
+        keptMethod = null
+        fun chosenMethod(): String = METHOD_CHIPS[cgMethod.checkedChipId] ?: PaymentMethod.CASH
+        formMethod = { chosenMethod() }
+        fun showRefBox() {
+            etRef.visibility = if (PaymentRef.applies(chosenMethod())) View.VISIBLE else View.GONE
+            view.findViewById<View>(R.id.tvPaymentRefLabel).visibility = etRef.visibility
+        }
+        cgMethod.setOnCheckedStateChangeListener { _, _ -> showRefBox() }
+        showRefBox()
+
         // The layout has always carried the calculator pad (entryKeypad) and
         // the backspace in the box, but nothing here bound them: the keys
         // were dead and the phone's keyboard came up instead (21 Oct). Bound
@@ -367,8 +430,8 @@ class PlansActivity : BaseActivity() {
         )
         // The amount as the form put it (the plan's instalment, or blank), to tell it from one the owner changed.
         val openedAmount = etAmount.text.toString()
-        com.innovation313.roshankhata.ui.FormDraft.fill(listOf(etAmount, etNote), restore?.texts)
-        planDraft.open(1, { plan.id }) { listOf(etAmount, etNote) }
+        com.innovation313.roshankhata.ui.FormDraft.fill(listOf(etAmount, etNote, etRef), restore?.texts)
+        planDraft.open(1, { plan.id }) { listOf(etAmount, etNote, etRef) }
 
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.record_payment_title)
@@ -382,7 +445,8 @@ class PlansActivity : BaseActivity() {
             .show().also { form ->
                 com.innovation313.roshankhata.ui.CalcPad.fullScreen(form, view)
                 com.innovation313.roshankhata.ui.KeyboardFollow.dialog(form)
-                com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form, planDraft) { commit ->
+                com.innovation313.roshankhata.ui.FormGuard.onSaveWrite(form, planDraft,
+                    onFailed = { sayFailed(it) { parties.firstOrNull { p -> p.id == plan.partyId }?.balance ?: 0.0 } }) { commit ->
                     val amount = Calc.evalAmount(etAmount.text.toString())
                     if (amount == null) {
                         Toast.makeText(this@PlansActivity, if (com.innovation313.roshankhata.ui.Calc.typedBelowZero(etAmount.text.toString())) R.string.amount_no_minus else R.string.enter_valid_amount, Toast.LENGTH_SHORT).show()
@@ -393,7 +457,7 @@ class PlansActivity : BaseActivity() {
                     // Overpaying is allowed — people do hand over a round figure —
                     // but say so, because it may equally be a typo. Asked over the form:
                     // Cancel goes back to it as it was, "Proceed anyway" records and closes it.
-                    if (amount > plan.remaining) {
+                    if (Money.isPositive(amount - plan.remaining)) {
                         MaterialAlertDialogBuilder(this@PlansActivity)
                             .setTitle(R.string.record_payment_title)
                             .setMessage(
@@ -404,21 +468,24 @@ class PlansActivity : BaseActivity() {
                             )
                             .setNegativeButton(R.string.cancel, null)
                             .setPositiveButton(R.string.proceed_anyway) { _, _ ->
-                                commit(paymentWrite(plan, amount, etNote.text.toString().trim()))
+                                commit(paymentWrite(plan, amount, etNote.text.toString().trim(), chosenMethod(), etRef.text.toString()))
                             }
                             .show()
                         return@onSaveWrite
                     }
                     // Closed once the payment is in the book (17 Nov 2026, L003): a failed write keeps it typed.
-                    commit(paymentWrite(plan, amount, etNote.text.toString().trim()))
+                    commit(paymentWrite(plan, amount, etNote.text.toString().trim(), chosenMethod(), etRef.text.toString()))
                 }
                 // Back, a tap beside it or Cancel threw a typed payment away in silence (5 Nov 2026, the supplier
                 // bill's flaw): a changed amount or a note asks first; the form as it opened closes at once.
-                form.setOnDismissListener { planDraft.closed(this@PlansActivity) }
+                form.setOnDismissListener {
+                    planDraft.closed(this@PlansActivity)
+                    if (!isChangingConfigurations) formMethod = { null }
+                }
                 com.innovation313.roshankhata.ui.FormGuard.guard(
                     activity = this@PlansActivity,
                     dialog = form,
-                    typed = { etAmount.text.toString() != openedAmount || etNote.text.isNotBlank() }
+                    typed = { etAmount.text.toString() != openedAmount || etNote.text.isNotBlank() || etRef.text.isNotBlank() || chosenMethod() != PaymentMethod.CASH }
                 )
             }
     }
@@ -444,7 +511,7 @@ class PlansActivity : BaseActivity() {
      * instalment that closed nothing. Money coming IN from the customer: it reduces what they owe; once the agreed
      * total is met the plan closes rather than staying open with a full progress bar.
      */
-    private fun paymentWrite(plan: PlanProgress, amount: Double, note: String): com.innovation313.roshankhata.ui.FormGuard.Pending {
+    private fun paymentWrite(plan: PlanProgress, amount: Double, note: String, method: String, reference: String): com.innovation313.roshankhata.ui.FormGuard.Pending {
         val noteText = note.ifEmpty { getString(R.string.plan_note_prefix) }
         return com.innovation313.roshankhata.ui.FormGuard.Pending({
             dao.recordPlanPayment(
@@ -453,29 +520,44 @@ class PlansActivity : BaseActivity() {
                 amount = amount,
                 paidBefore = plan.paidSoFar,
                 entryNote = noteText,
-                note = note.ifEmpty { null }
+                note = note.ifEmpty { null },
+                method = method,
+                reference = PaymentRef.clean(method, reference)
             )
         }) {
             if (!isFinishing && !isDestroyed) {
                 // Still open: the next payment day is asked, the suggestion already chosen (21 Oct 2026: the day
                 // never moved on, and a plan paid on time read as late for ever).
-                if (plan.paidSoFar + amount < plan.totalAmount) askNextDue(plan.id, plan.partyName, PlanSchedule.suggestNext(plan.nextDueDate))
+                if (Money.isPositive(plan.totalAmount - plan.paidSoFar - amount)) askNextDue(plan.id, plan.partyName, PlanSchedule.suggestNext(plan.nextDueDate))
                 Toast.makeText(this, R.string.payment_recorded, Toast.LENGTH_SHORT).show()
             }
         }
     }
 
+    /** Asked first with what is paid and left (22 Dec 2026, RK-129), as the computer asks: one mis-tap closed a plan at once. */
     private fun closePlan(plan: PlanProgress) {
         if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao) { closePlan(plan) }) return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.close_plan)
+            .setMessage(getString(R.string.plan_close_confirm, Format.moneyLtr(plan.paidSoFar), Format.moneyLtr(plan.remaining)))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.close_plan) { _, _ ->
+                writeThen(R.string.plan_closed_msg) { dao.closePlanAudited(plan.id) }
+            }
+            .show()
+    }
+
+    /** A closed plan with money left, open again (RK-129): no money moves, the row says so itself. */
+    private fun reopenPlan(plan: PlanProgress) {
+        com.innovation313.roshankhata.ui.AccessUi.edit(this, dao) { writeThen(null) { dao.reopenPlanAudited(plan.id) } }
+    }
+
+    /** [write] on AppScope (a quick Back cannot cancel it), then [done] in words; a failed write was said already. */
+    private fun writeThen(done: Int?, write: suspend () -> Unit) {
         lifecycleScope.launch {
-            AppScope.launch {
-                dao.getPlan(plan.id)?.let { existing ->
-                    dao.updatePlan(
-                        existing.copy(isClosed = true, closedAt = System.currentTimeMillis())
-                    )
-                }
-            }.join()
-            Toast.makeText(this@PlansActivity, R.string.plan_closed_msg, Toast.LENGTH_SHORT).show()
+            val job = AppScope.launch { write() }
+            job.join()
+            if (!job.isCancelled && done != null) Toast.makeText(this@PlansActivity, done, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -491,18 +573,22 @@ class PlansActivity : BaseActivity() {
             .setMessage(R.string.delete_plan_confirm)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
-                lifecycleScope.launch {
-                    val job = AppScope.launch { dao.softDeletePlan(plan.id) }
-                    job.join()
-                    // A failed write was said already ("not saved"); no "deleted" after it (23 Oct 2026).
-                    if (job.isCancelled) return@launch
-                    Toast.makeText(
-                        this@PlansActivity,
-                        R.string.plan_deleted,
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
+                writeThen(R.string.plan_deleted) { dao.deletePlanAudited(plan.id) }
             }
             .show()
+    }
+
+    private companion object {
+        const val STATE_FORM_PARTY = "plan_form_party"
+        const val STATE_FORM_METHOD = "plan_form_method"
+
+        /** The entry form's chips (dialog_add_entry), one per PaymentMethod.ALL. */
+        val METHOD_CHIPS = mapOf(
+            R.id.chipCash to PaymentMethod.CASH,
+            R.id.chipBank to PaymentMethod.BANK,
+            R.id.chipCheque to PaymentMethod.CHEQUE,
+            R.id.chipOnline to PaymentMethod.ONLINE,
+            R.id.chipWallet to PaymentMethod.WALLET
+        )
     }
 }

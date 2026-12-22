@@ -79,6 +79,38 @@ class FollowUpActivity : BaseActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         ReminderConfirm.save(outState, pending)
+        // The "remind all" round too (22 Dec 2026, RK-126): Android often closes the app behind WhatsApp, and the round
+        // stopped at whoever was open. A round not rebuilt yet is handed on as it came.
+        val round = keptRound ?: if (queue.isEmpty()) null
+            else Round(queue.map { it.id }, queueIndex, queueOpened, queueWaiting)
+        round?.let {
+            outState.putLongArray(STATE_ROUND, it.ids.toLongArray())
+            outState.putInt(STATE_ROUND_AT, it.index)
+            outState.putInt(STATE_ROUND_OPENED, it.opened)
+            outState.putBoolean(STATE_ROUND_WAITING, it.waiting)
+        }
+    }
+
+    /** A "remind all" round a rebuilt screen was given, waiting for the list to be read. */
+    private class Round(val ids: List<Long>, val index: Int, val opened: Int, val waiting: Boolean)
+    private var keptRound: Round? = null
+
+    private fun roundOf(state: Bundle?): Round? {
+        val ids = state?.getLongArray(STATE_ROUND) ?: return null
+        return Round(ids.toList(), state.getInt(STATE_ROUND_AT), state.getInt(STATE_ROUND_OPENED), state.getBoolean(STATE_ROUND_WAITING))
+    }
+
+    /** The kept round over today's list: whoever has paid since is left out, and the round goes on from the next one. */
+    private fun takeUpRound(debtors: List<PartyWithBalance>) {
+        val kept = keptRound ?: return
+        keptRound = null
+        val owing = debtors.associateBy { it.id }
+        queue = kept.ids.mapNotNull { owing[it] }
+        queueIndex = kept.ids.take(kept.index).count { it in owing }
+        queueOpened = kept.opened
+        queueWaiting = kept.waiting
+        // Behind WhatsApp the question "was it sent?" comes first; its answer brings the next one (onResume).
+        if (pending == null) { if (queueWaiting) resumeQueue() else showQueueStep() }
     }
 
     override fun onResume() {
@@ -96,6 +128,8 @@ class FollowUpActivity : BaseActivity() {
     }
 
     private fun resumeQueue() {
+        // The round is still to be rebuilt from the list (takeUpRound), which then offers the next one itself.
+        if (keptRound != null) return
         // Back from WhatsApp in the middle of "remind all": offer the next one.
         if (queueWaiting) {
             queueWaiting = false
@@ -244,6 +278,7 @@ class FollowUpActivity : BaseActivity() {
         }
 
         pending = ReminderConfirm.restore(savedInstanceState)
+        keptRound = roundOf(savedInstanceState)
         queueAsked = savedInstanceState == null && intent.getBooleanExtra(EXTRA_START_QUEUE, false)
         observeDebtors()
     }
@@ -299,6 +334,7 @@ class FollowUpActivity : BaseActivity() {
                     val marksChanged = adapter.remindedToday != state.remindedToday
                     adapter.remindedToday = state.remindedToday
                     dueToday = state.dueWithPhone
+                    takeUpRound(debtors)
                     // The morning automation's tap: the queue, once, as soon as there is someone to remind.
                     if (queueAsked && dueToday.isNotEmpty() && queue.isEmpty()) { queueAsked = false; startQueue() }
                     btnRemindAll.visibility = if (dueToday.size >= 2) View.VISIBLE else View.GONE
@@ -307,9 +343,12 @@ class FollowUpActivity : BaseActivity() {
                     }
 
                     val total = debtors.sumOf { it.balance }
-                    val summary = Digits.quantity(resources, 
+                    // A supplier holding the shop's advance owes too, and is no customer (22 Dec 2026, RK-133).
+                    val summary = if (debtors.any { !it.isCustomer })
+                        Digits.string(resources, R.string.followup_people, debtors.size, Format.moneyLtr(total))
+                    else Digits.quantity(resources,
                         R.plurals.followup_summary, debtors.size,
-                        debtors.size, Format.money(total)
+                        debtors.size, Format.moneyLtr(total)
                     )
                     // The one number the owner opens this screen for.
                     tvSummary.text = if (state.today > 0) {
@@ -363,6 +402,10 @@ class FollowUpActivity : BaseActivity() {
     companion object {
         /** Start the one-by-one reminder queue once the list is read (the morning automation, 31 Oct 2026). */
         const val EXTRA_START_QUEUE = "start_queue"
+        private const val STATE_ROUND = "remind_round"
+        private const val STATE_ROUND_AT = "remind_round_at"
+        private const val STATE_ROUND_OPENED = "remind_round_opened"
+        private const val STATE_ROUND_WAITING = "remind_round_waiting"
     }
 }
 

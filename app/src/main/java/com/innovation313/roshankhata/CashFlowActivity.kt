@@ -4,6 +4,7 @@ import com.innovation313.roshankhata.data.get
 
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -14,6 +15,7 @@ import com.innovation313.roshankhata.data.CashFlow
 import com.innovation313.roshankhata.data.ChequeStatus
 import com.innovation313.roshankhata.data.DateWords
 import com.innovation313.roshankhata.data.KhataDatabase
+import com.innovation313.roshankhata.data.Money
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.ui.ScreenInsets
 import kotlinx.coroutines.Dispatchers
@@ -33,8 +35,15 @@ class CashFlowActivity : BaseActivity() {
     private var all: List<CashFlow.Item> = emptyList()
     private var undated = 0
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_DAYS, days)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 60 or 90 days chosen stays chosen on a turned phone (22 Dec 2026, RK-126).
+        days = savedInstanceState?.getInt(STATE_DAYS, days) ?: days
         setContentView(R.layout.activity_cash_flow)
         ScreenInsets.on(this)
 
@@ -44,6 +53,7 @@ class CashFlowActivity : BaseActivity() {
             chip.id = View.generateViewId()
             chip.text = getString(R.string.cf_days, d.toString())
             chip.tag = d
+            chip.isSaveEnabled = false
             chip.isChecked = d == days
             group.addView(chip)
         }
@@ -52,16 +62,37 @@ class CashFlowActivity : BaseActivity() {
             days = c.tag as Int
             render()
         }
+    }
 
+    /** Read on every return (22 Dec 2026, RK-139): a cheque cleared meanwhile was still listed as coming in. */
+    override fun onResume() {
+        super.onResume()
         lifecycleScope.launch {
-            val (items, n) = withContext(Dispatchers.IO) {
+            val read = withContext(Dispatchers.IO) {
                 // One loader with the bell and the assistant (CashFlow.load, BC-285).
-                CashFlow.load(dao, dao.partiesWithBalanceOnce())
+                runCatching { CashFlow.load(dao, dao.partiesWithBalanceOnce()) }
+            }.getOrNull()
+            if (read == null) {
+                findViewById<TextView>(R.id.tvCfWarning).setText(R.string.read_failed)
+                return@launch
             }
+            val (items, n) = read
             all = items
             undated = n
             render()
         }
+    }
+
+    /** A figure with its way, the sign inside the left-to-right seal (RK-120): outside it an Urdu line drew "Rs 500+". */
+    private fun signed(sign: String, value: Double): String = Format.ltr(sign + Format.money(value))
+
+    /** An empty week: every word muted and light, at full strength (RK-136: faded to 45% it measured 1.97:1). */
+    private fun quiet(v: View) {
+        if (v is TextView) {
+            v.setTextColor(ContextCompat.getColor(this, R.color.text_muted))
+            v.setTypeface(null, android.graphics.Typeface.NORMAL)
+        }
+        if (v is ViewGroup) for (i in 0 until v.childCount) quiet(v.getChildAt(i))
     }
 
     private fun today(): Long = Calendar.getInstance().apply {
@@ -80,6 +111,8 @@ class CashFlowActivity : BaseActivity() {
     private fun row(parent: LinearLayout, title: String, sub: String?, amount: String?, colour: Int?) {
         val v = layoutInflater.inflate(R.layout.item_cashflow_row, parent, false)
         com.innovation313.roshankhata.ui.TextFit.relax(v)
+        // Large text: the amount goes under the name (RK-130).
+        com.innovation313.roshankhata.ui.TextFit.stackWhenLarge(v.findViewById<View>(R.id.tvCfTitle).parent as ViewGroup, v.findViewById(R.id.tvCfAmount))
         v.findViewById<TextView>(R.id.tvCfTitle).text = title
         v.findViewById<TextView>(R.id.tvCfSub).apply { text = sub.orEmpty(); visibility = if (sub.isNullOrEmpty()) View.GONE else View.VISIBLE }
         v.findViewById<TextView>(R.id.tvCfAmount).apply {
@@ -122,23 +155,23 @@ class CashFlowActivity : BaseActivity() {
                     visibility = View.VISIBLE
                 }
             }
-            v.findViewById<TextView>(R.id.tvWeekIn).text = (if (w.coming > com.innovation313.roshankhata.data.Money.halfCoin) "+" else "") + Format.moneyLtr(w.coming)
-            v.findViewById<TextView>(R.id.tvWeekOut).text = (if (w.going > com.innovation313.roshankhata.data.Money.halfCoin) "\u2212" else "") + Format.moneyLtr(w.going)
+            v.findViewById<TextView>(R.id.tvWeekIn).text = signed(if (Money.isPositive(w.coming)) "+" else "", w.coming)
+            v.findViewById<TextView>(R.id.tvWeekOut).text = signed(if (Money.isPositive(w.going)) "\u2212" else "", w.going)
             val net = w.coming - w.going
             v.findViewById<TextView>(R.id.tvWeekNet).apply {
-                text = (if (net > com.innovation313.roshankhata.data.Money.halfCoin) "+" else if (net < -com.innovation313.roshankhata.data.Money.halfCoin) "\u2212" else "") + Format.moneyLtr(kotlin.math.abs(net))
+                text = signed(if (Money.isPositive(net)) "+" else if (Money.isNegative(net)) "\u2212" else "", net)
                 setTextColor(ContextCompat.getColor(this@CashFlowActivity,
-                    if (net > com.innovation313.roshankhata.data.Money.halfCoin) R.color.bal_i_owe else if (net < -com.innovation313.roshankhata.data.Money.halfCoin) R.color.bal_owed_to_me else R.color.ink_soft))
+                    if (Money.isPositive(net)) R.color.bal_i_owe else if (Money.isNegative(net)) R.color.bal_owed_to_me else R.color.ink_soft))
             }
-            // A week with nothing in it fades back, so the weeks that matter stand out.
-            if (w.coming <= com.innovation313.roshankhata.data.Money.halfCoin && w.going <= com.innovation313.roshankhata.data.Money.halfCoin) v.alpha = 0.45f
+            // A week with nothing in it steps back, so the weeks that matter stand out.
+            if (!Money.isPositive(w.coming) && !Money.isPositive(w.going)) quiet(v)
             weeks.addView(v)
         }
 
         val list = findViewById<LinearLayout>(R.id.cfItems)
         list.removeAllViews()
         fun item(i: CashFlow.Item) = row(list, i.name, kind(i.kind) + " \u00b7 " + DateWords.format("d MMM yyyy", i.date),
-            (if (i.kind.isIn) "+" else "\u2212") + Format.moneyLtr(i.amount), if (i.kind.isIn) R.color.bal_i_owe else R.color.bal_owed_to_me)
+            signed(if (i.kind.isIn) "+" else "\u2212", i.amount), if (i.kind.isIn) R.color.bal_i_owe else R.color.bal_owed_to_me)
         if (o.overdue.isNotEmpty()) { heading(list, getString(R.string.cf_overdue)); o.overdue.forEach(::item) }
         if (o.items.isNotEmpty()) { heading(list, getString(R.string.cf_ahead)); o.items.forEach(::item) }
         if (all.isEmpty()) row(list, getString(R.string.cf_empty), null, null, null)
@@ -146,5 +179,9 @@ class CashFlowActivity : BaseActivity() {
         val note = getString(R.string.cf_note) +
             if (o.undatedBills > 0) "\n" + getString(R.string.cf_undated, o.undatedBills.toString()) else ""
         findViewById<TextView>(R.id.tvCfNote).text = note
+    }
+
+    private companion object {
+        const val STATE_DAYS = "cf_days"
     }
 }

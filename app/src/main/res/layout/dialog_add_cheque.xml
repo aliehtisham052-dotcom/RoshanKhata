@@ -20,6 +20,13 @@
             android:textColor="@color/text_muted"
             android:textSize="12sp" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="10dp"
+            android:labelFor="@+id/etChequeParty"
+            android:text="@string/cheque_party_hint"
+            android:textAlignment="viewStart" />
+
         <AutoCompleteTextView
             style="@style/EditorField"
             android:popupBackground="@drawable/bg_dropdown_popup"
@@ -27,34 +34,37 @@
             android:id="@+id/etChequeParty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="4dp"
             android:completionThreshold="1"
-            android:hint="@string/cheque_party_hint"
             android:importantForAutofill="no"
-            android:inputType="text" />
+            android:inputType="text"
+            android:imeOptions="actionNext" />
 
+        <!-- One under the other (22 Dec 2026, RK-102): side by side the second choice was a few letters wide on a
+             360 dp phone at large text, and it decides which way the cheque's money goes. -->
         <RadioGroup
             android:id="@+id/rgChequeDirection"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <RadioButton
                 android:id="@+id/rbReceived"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
+                android:minHeight="48dp"
                 android:text="@string/cheque_received"
-                android:textSize="13sp" />
+                android:textSize="15sp" />
 
             <RadioButton
                 android:id="@+id/rbIssued"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:minHeight="48dp"
                 android:text="@string/cheque_issued"
-                android:textSize="13sp" />
+                android:textSize="15sp" />
         </RadioGroup>
 
         <!-- The amount is written on the app's calculator pad (21 Oct): the
@@ -62,6 +72,13 @@
              phone's keyboard in the other boxes (CalcPad.bindAll). Its own
              characters (− × ÷ %) must be in digits, or Android's digits
              filter drops them as the pad adds them. -->
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etChequeAmount"
+            android:text="@string/amount"
+            android:textAlignment="viewStart" />
+
         <EditText
             style="@style/EditorField"
             android:id="@+id/etChequeAmount"
@@ -69,11 +86,11 @@
             android:textAlignment="viewStart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/amount"
+            android:layout_marginTop="4dp"
             android:importantForAutofill="no"
             android:inputType="phone"
-            android:digits="0123456789.+−×÷*/-%" />
+            android:digits="0123456789.+−×÷*/-%"
+            android:imeOptions="actionNext" />
 
         <TextView
             android:id="@+id/tvChequeAmountResult"
@@ -108,35 +125,59 @@
             xmlns:app="http://schemas.android.com/apk/res-auto"
             app:cornerRadius="8dp" />
 
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="10dp"
+            android:labelFor="@+id/etChequeNumber"
+            android:text="@string/cheque_number_hint"
+            android:textAlignment="viewStart" />
+
         <EditText
             style="@style/EditorField"
             android:id="@+id/etChequeNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:hint="@string/cheque_number_hint"
+            android:layout_marginTop="4dp"
             android:importantForAutofill="no"
-            android:inputType="text" />
+            android:inputType="text"
+            android:maxLength="40"
+            android:imeOptions="actionNext" />
+
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etBankName"
+            android:text="@string/bank_name_hint"
+            android:textAlignment="viewStart" />
 
         <EditText
             style="@style/EditorField"
             android:id="@+id/etBankName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/bank_name_hint"
+            android:layout_marginTop="4dp"
             android:importantForAutofill="no"
-            android:inputType="text" />
+            android:inputType="text"
+            android:maxLength="60"
+            android:imeOptions="actionNext" />
+
+        <TextView
+            style="@style/FormFieldLabel"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/etChequeNote"
+            android:text="@string/note_optional"
+            android:textAlignment="viewStart" />
 
         <EditText
             style="@style/EditorField"
             android:id="@+id/etChequeNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:hint="@string/note_optional"
+            android:layout_marginTop="4dp"
             android:importantForAutofill="no"
-            android:inputType="text" />
+            android:inputType="text"
+            android:maxLength="300"
+            android:imeOptions="actionDone" />
 
         <!-- The cheque's picture (schema 43), on a new cheque: kept on this phone with it, as a bill's photo is.
              A cheque already written changes its picture from its own menu (ChequesActivity.showChequeActions). -->

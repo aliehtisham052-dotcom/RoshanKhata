@@ -39,8 +39,17 @@ object LedgerReport {
     private const val WARN_FG = 0xFF5C4A16.toInt()
 
     private val dateFmt get() = DateWords.formatter("dd MMM yyyy, HH:mm")
-    private val entryDateFmt get() = DateWords.formatter("dd MMM, HH:mm")
-    private val fileFmt = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
+    /** An entry's day: with its year when the page holds more than one (22 Dec 2026, RK-267: "05 Mar" of which year?). */
+    internal fun entryPattern(times: List<Long>): String {
+        val first = times.minOrNull() ?: return "dd MMM, HH:mm"
+        return if (yearOf(first) == yearOf(times.max())) "dd MMM, HH:mm" else "dd MMM yy, HH:mm"
+    }
+
+    private fun yearOf(millis: Long): Int =
+        java.util.Calendar.getInstance().apply { timeInMillis = millis }.get(java.util.Calendar.YEAR)
+
+    /** A new one each time: one shared between two threads writes a wrong name (H3-24). */
+    private val fileFmt get() = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
 
     /**
      * @param rangeLabel what a person reads on the page — "Today", "This
@@ -216,6 +225,7 @@ object LedgerReport {
             }
 
             tableHeader()
+            val entryDateFmt = DateWords.formatter(entryPattern(entries.map { it.timestamp }))
 
             // The seal never opens a page alone (12 Nov 2026, the handover; the statement's rule of 11 Nov): the last
             // rows - three at most - are kept with it, so when they and the seal do not fit above the strip they
