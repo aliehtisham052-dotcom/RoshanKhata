@@ -6,11 +6,16 @@ import android.content.Intent
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.ShopCountry
 import com.innovation313.roshankhata.data.ViewerMode
 import com.innovation313.roshankhata.data.ZoneWatch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Home's note when this phone's time zone is not the one the book's days were written in (H3-11, the owner's yes 22 Dec
@@ -26,15 +31,23 @@ object ZoneNote {
         (context.applicationContext ?: context).getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** Shows or hides [note]; called as Home comes forward, so a zone put right in the settings clears it. */
-    fun paint(activity: Activity, note: TextView) {
+    fun paint(activity: ComponentActivity, note: TextView) {
+        activity.lifecycleScope.launch {
+            // Off the main thread: the file's first read waits for the disk (BC-600).
+            val change = withContext(Dispatchers.IO) { look(activity) }
+            note.visibility = if (change == null) View.GONE else View.VISIBLE
+            if (change == null) return@launch
+            note.text = activity.getString(R.string.zone_note, Format.ltr(change.expected), Format.ltr(change.now))
+            note.setOnClickListener { ask(activity, note, change) }
+        }
+    }
+
+    private fun look(context: Context): ZoneWatch.Change? {
         // A helper's copy is dated by the owner's phone; its reader cannot put anything right.
-        val check = if (ViewerMode.isOn(activity)) null else ZoneWatch.check(prefs(activity).getString(KEY, null), ShopCountry.current)
-        check?.keep?.let { keep(activity, it) }
-        val change = check?.change
-        note.visibility = if (change == null) View.GONE else View.VISIBLE
-        if (change == null) return
-        note.text = activity.getString(R.string.zone_note, Format.ltr(change.expected), Format.ltr(change.now))
-        note.setOnClickListener { ask(activity, note, change) }
+        if (ViewerMode.isOn(context)) return null
+        val check = ZoneWatch.check(prefs(context).getString(KEY, null), ShopCountry.current)
+        check.keep?.let { keep(context, it) }
+        return check.change
     }
 
     private fun keep(context: Context, zone: String) { prefs(context).edit().putString(KEY, zone).apply() }
