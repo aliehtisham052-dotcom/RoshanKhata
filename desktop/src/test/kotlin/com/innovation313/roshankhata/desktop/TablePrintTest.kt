@@ -43,4 +43,12 @@ class TablePrintTest {
             g.dispose()
         }
     }
+
+    @Test
+    fun `a figure wider than its column is made smaller, never drawn over the next`() {
+        // 22 Dec 2026, the audit: "Rs 123,456,789.50" is 105 points in a fallback font, its column at most 95.
+        assertEquals(10f, TablePrint.figureSize(listOf(60.0 to 91.0, 91.0 to 91.0)), 0f)
+        val size = TablePrint.figureSize(listOf(60.0 to 91.0, 105.0 to 91.0))
+        assertTrue("$size", size < 10f && 105.0 * size / 10.0 <= 91.01)
+    }
 }

@@ -131,4 +131,31 @@ class StatementPrintTest {
         val withRef = StatementPrint.rowDetail(w, e(com.innovation313.roshankhata.data.EntryKind.MONEY, com.innovation313.roshankhata.data.PaymentMethod.BANK, "TID 4411"), emptyList())
         assertEquals(1, Regex("Bank").findAll(withRef).count())
     }
+
+    /** 22 Dec 2026: a row's goods and note ran off the paper and their end was lost to the customer. */
+    @Test
+    fun `a long detail wraps inside the margins, en and ur`() {
+        val note = "paid half now and the rest after the harvest, as agreed on the phone with his brother"
+        val goods = (1..4).map { EntryItem(id = it.toLong(), entryId = 1L, itemName = "Hybrid maize seed premium pack $it", quantity = 12.0 + it, unit = "bag") }
+        val rows = entries(40).map { EntryWithItems(it.entry.copy(note = note), goods) }
+        for (tag in listOf("en", "ur")) {
+            val previous = Locale.getDefault()
+            val locale = Locale.forLanguageTag(tag)
+            Locale.setDefault(locale)
+            try {
+                val s = StatementPrint(desktopWords(locale), tag == "ur", "Al-Noor Seeds", "Ali Raza", "0300 1234567", rows)
+                val lines = s.detailLines(0)
+                assertTrue("$tag: ${lines.size} lines", lines.size in 2..StatementPrint.DETAIL_LINES)
+                val g = BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB).createGraphics()
+                g.font = java.awt.Font(PrintFonts.family, java.awt.Font.PLAIN, 8)
+                try { lines.forEach { assertTrue("$tag: a line past the margin", PrintFonts.width(g, it) <= 523.0) } } finally { g.dispose() }
+                // Taller rows still all stand on a page, once, above its margin.
+                assertEquals(rows.indices.toList(), s.pages.flatMap { it.toList() })
+                s.pages.forEachIndexed { i, r ->
+                    val last = s.firstRowY(i == 0) + r.sumOf { StatementPrint.rowHeight(s.detailLines(it).size) } - StatementPrint.ROW_GAP
+                    if (!r.isEmpty()) assertTrue("$tag page ${i + 1} runs off the paper ($last)", last <= StatementPrint.PAGE_H - 36.0)
+                }
+            } finally { Locale.setDefault(previous) }
+        }
+    }
 }
