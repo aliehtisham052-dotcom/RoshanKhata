@@ -61,7 +61,7 @@ class BillSaveTest {
         val b = dao.observeBills().first().single()
         assertEquals(true, b.isPaidInFull)
         assertEquals(com.innovation313.roshankhata.data.PaymentMethod.BANK, b.paidBy)
-        assertEquals("the khata holds both halves", 2, dao.entriesFor(party.id).size)
+        assertEquals("the khata holds both halves", 2, dao.observeEntries(party.id).first().size)
     }
 
     @Test
