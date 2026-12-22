@@ -23,6 +23,7 @@ import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.ui.Format
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.WP
+import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.plural
 import com.innovation313.roshankhata.words.word
 
@@ -123,6 +124,31 @@ fun ImportPreviewDialog(
         }
     }
 }
+
+/** An import that went in: how many, OK, and the way back for a wrong file ([UndoImportDialog] asks before it does anything). */
+@Composable
+internal fun ImportDoneDialog(added: Int, onUndo: () -> Unit, onClose: () -> Unit) {
+    val title = word(W.import_csv)
+    AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(260.dp))) {
+        // Nothing to type here: Enter is OK, never the undo.
+        LocalDialogChrome.current?.answer?.plainEnter = true
+        DialogFrame(title, onClose = onClose, footer = {
+            FluentButton(word(W.import_undo), onUndo, kind = ButtonKind.STANDARD)
+            FluentButton(word(W.ok), onClose, kind = ButtonKind.ACCENT)
+        }) {
+            Text(word(W.import_csv_done, added), color = LocalRoshanColors.current.ink, fontSize = 14.sp)
+        }
+    }
+}
+
+/** The phone's question before the last import is taken back: how many people it is about, and who stays. */
+@Composable
+internal fun UndoImportDialog(people: Int, onUndo: () -> Unit, onDismiss: () -> Unit) =
+    AskDialog(word(W.import_undo), word(W.import_undo_body, people), word(W.import_undo), onConfirm = onUndo, onDismiss = onDismiss, danger = true)
+
+/** What an undone import says, as the phone: how many went to the bin, and how many stayed for their newer entries. */
+internal fun importUndoneText(words: Words, taken: Int, left: Int): String =
+    listOfNotNull(words.text(W.import_undone, taken), if (left > 0) words.text(W.import_undone_left, left) else null).joinToString("\n\n")
 
 /** The rows shown before an import: the first [head], and the last [tail] of the rest, none of them twice. */
 internal fun <T> previewEnds(rows: List<T>, head: Int = 6, tail: Int = 3): Pair<List<T>, List<T>> =

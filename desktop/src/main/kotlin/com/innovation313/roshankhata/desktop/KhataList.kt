@@ -160,7 +160,9 @@ fun KhataInfoRow(
     onExcel: () -> Unit,
     onImport: () -> Unit,
     onChoose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The last import taken back; null when there is none to take back. With it the import's button opens a menu of the two. */
+    onUndoImport: (() -> Unit)? = null
 ) {
     val c = LocalRoshanColors.current
     val cutoff = System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000
@@ -179,7 +181,15 @@ fun KhataInfoRow(
         }
         TintAction("ic_pdf_doc", word(W.statement_pdf) + " · " + word(W.filter_type_all), Look.clay, Look.clayTint, enabled = canStatements, onClick = onStatements)
         TintAction("ic_download", word(W.export_excel), Look.leaf, Look.leafTint, enabled = canExport, onClick = onExcel)
-        TintAction("ic_people", word(W.import_csv), Look.warn, Look.warnTint, onClick = onImport)
+        if (onUndoImport == null) TintAction("ic_people", word(W.import_csv), Look.warn, Look.warnTint, onClick = onImport)
+        else Box {
+            var open by remember { mutableStateOf(false) }
+            TintAction("ic_people", word(W.import_csv), Look.warn, Look.warnTint) { open = true }
+            DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Look.layer) {
+                DropdownMenuItem(text = { Text(word(W.import_csv), color = c.ink, fontSize = 14.sp) }, onClick = { open = false; onImport() })
+                DropdownMenuItem(text = { Text(word(W.import_undo), color = c.ink, fontSize = 14.sp) }, onClick = { open = false; onUndoImport() })
+            }
+        }
         TintAction("ic_check_circle", word(W.khata_choose_several), Look.rose, Look.roseTint, onClick = onChoose)
     }
 }

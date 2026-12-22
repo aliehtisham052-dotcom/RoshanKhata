@@ -13,8 +13,8 @@ class OwnerDecisionsDataSourceTest {
         assertTrue(AppSource.body(khata, "private fun askCsvKind(").contains("R.string.import_ask_kind"))
         assertTrue("an undone import does not hold its own file back", khata.contains("dao.partiesHoldingImport()"))
         val undo = AppSource.body(khata, "private fun undoImport(")
-        assertTrue(undo.indexOf("Permission.EDIT_BOOK") in 0 until undo.indexOf("dao.undoImport()"))
-        assertTrue(undo.indexOf("R.string.import_undo_body") in 0 until undo.indexOf("dao.undoImport()"))
+        assertTrue(undo.indexOf("Permission.EDIT_BOOK") in 0 until undo.indexOf("dao.undoImport(allowedBy = by)"))
+        assertTrue(undo.indexOf("R.string.import_undo_body") in 0 until undo.indexOf("dao.undoImport(allowedBy = by)"))
     }
 
     @Test fun `a phone that only watches the heirs offers one thing, and asks who may still ask`() {

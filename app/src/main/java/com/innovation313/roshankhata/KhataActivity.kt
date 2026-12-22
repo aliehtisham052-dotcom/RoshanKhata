@@ -594,31 +594,34 @@ class KhataActivity : BaseActivity() {
     /** The last import's people back to the Recycle Bin ([KhataDao.undoImport]), after the count is read and a yes. */
     private fun undoImport() {
         if (com.innovation313.roshankhata.data.ViewerMode.isOn(this)) return
-        if (!com.innovation313.roshankhata.ui.AccessUi.may(this, dao, com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { undoImport() }) return
-        lifecycleScope.launch {
-            val people = withContext(Dispatchers.IO) { runCatching { dao.lastImportCount() }.getOrDefault(0) }
-            if (isFinishing || isDestroyed || people == 0) return@launch
-            MaterialAlertDialogBuilder(this@KhataActivity)
-                .setTitle(R.string.import_undo)
-                .setMessage(Digits.string(resources, R.string.import_undo_body, people))
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.import_undo) { _, _ ->
-                    lifecycleScope.launch {
-                        // On the app's scope: leaving the page never cuts it, and it is one transaction in any case.
-                        val done = runCatching {
-                            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { dao.undoImport() }
-                        }.getOrNull()
-                        if (isFinishing || isDestroyed) return@launch
-                        val words = if (done == null) getString(R.string.save_failed_not_saved) else listOfNotNull(
-                            Digits.string(resources, R.string.import_undone, done.first),
-                            if (done.second > 0) Digits.string(resources, R.string.import_undone_left, done.second) else null
-                        ).joinToString("\n\n")
-                        MaterialAlertDialogBuilder(this@KhataActivity)
-                            .setTitle(if (done == null) R.string.import_undo else R.string.import_undone_title)
-                            .setMessage(words).setPositiveButton(R.string.ok, null).show()
+        // Who gave the PIN goes on with the write, which checks it and names him in Who did what.
+        val edit = com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK
+        com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, edit, com.innovation313.roshankhata.ui.AccessUi.what(this, edit)) { by ->
+            lifecycleScope.launch {
+                val people = withContext(Dispatchers.IO) { runCatching { dao.lastImportCount() }.getOrDefault(0) }
+                if (isFinishing || isDestroyed || people == 0) return@launch
+                MaterialAlertDialogBuilder(this@KhataActivity)
+                    .setTitle(R.string.import_undo)
+                    .setMessage(Digits.string(resources, R.string.import_undo_body, people))
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.import_undo) { _, _ ->
+                        lifecycleScope.launch {
+                            // On the app's scope: leaving the page never cuts it, and it is one transaction in any case.
+                            val done = runCatching {
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { dao.undoImport(allowedBy = by) }
+                            }.getOrNull()
+                            if (isFinishing || isDestroyed) return@launch
+                            val words = if (done == null) getString(R.string.save_failed_not_saved) else listOfNotNull(
+                                Digits.string(resources, R.string.import_undone, done.first),
+                                if (done.second > 0) Digits.string(resources, R.string.import_undone_left, done.second) else null
+                            ).joinToString("\n\n")
+                            MaterialAlertDialogBuilder(this@KhataActivity)
+                                .setTitle(if (done == null) R.string.import_undo else R.string.import_undone_title)
+                                .setMessage(words).setPositiveButton(R.string.ok, null).show()
+                        }
                     }
-                }
-                .show()
+                    .show()
+            }
         }
     }
 

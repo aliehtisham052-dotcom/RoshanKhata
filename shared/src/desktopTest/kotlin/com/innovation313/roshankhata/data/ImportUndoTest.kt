@@ -1,12 +1,16 @@
 package com.innovation313.roshankhata.data
 
 import kotlinx.coroutines.flow.first
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 /** The last import of people taken back (the owner, 22 Dec 2026, H2-22): to the bin, never erased, and the file can come in again. */
 class ImportUndoTest {
+    @After fun out() = Access.signOut()
+
     private val rows = listOf(CsvImport.Row("Ali", null, 1_500.0), CsvImport.Row("Hina", null, -700.0), CsvImport.Row("Bilal", null, 0.0, isCustomer = false))
 
     @Test
@@ -41,5 +45,17 @@ class ImportUndoTest {
         assertEquals(listOf("Ali", "Hina"), incoming().fresh.map { it.name })
         assertEquals(listOf("Bilal"), incoming().inBin.map { it.name })
         assertEquals(3, dao.observeDeletedParties().first().size)
+    }
+
+    @Test
+    fun `a cashier's undo needs a PIN and names who gave it`() = moneyBook { dao, _ ->
+        dao.importOpeningBalances(rows, "Opening balance", now = MONEY_DAY)
+        Access.signIn(Staff(id = 7, name = "Test Cashier", role = Role.CASHIER, monthlySalary = 0.0))
+        try { dao.undoImport(); fail("undone with no PIN") } catch (e: CounterRefused) { assertEquals(CounterRefused.Why.NOT_ALLOWED, e.why) }
+        assertEquals("nothing moved, and it can still be undone", 3, dao.lastImportCount())
+        assertEquals(3 to 0, dao.undoImport(allowedBy = "Test Manager"))
+        val row = dao.auditInOrder().single { it.action == AuditAction.IMPORT_UNDONE }
+        assertEquals("Test Cashier", row.user)
+        assertEquals("3 \u00b7 Test Manager", row.detail)
     }
 }

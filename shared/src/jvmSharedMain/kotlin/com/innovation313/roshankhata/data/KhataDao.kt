@@ -1870,9 +1870,11 @@ interface KhataDao {
      * The last import taken back (the owner, 22 Dec 2026, H2-22): the people it brought in go to the Recycle Bin with their
      * opening balances. Nobody with a dealing written since is touched. Nothing is erased, and the file can be brought in
      * again at once ([partiesHoldingImport]). One transaction, one row in Who did what. Returns (taken back, left).
+     * EDIT_BOOK (a cashier with a manager's [allowedBy], named in that row), checked here and not only on the screen.
      */
     @Transaction
-    suspend fun undoImport(now: Long = System.currentTimeMillis(), user: String? = Access.userName): Pair<Int, Int> {
+    suspend fun undoImport(now: Long = System.currentTimeMillis(), user: String? = Access.userName, allowedBy: String? = null): Pair<Int, Int> {
+        Access.requireAllowed(Access.Permission.EDIT_BOOK, allowedBy)
         val at = settingValue(BookSettings.LAST_IMPORT)?.toLongOrNull() ?: return 0 to 0
         val people = partiesOfImport(at)
         val (left, back) = people.partition { dealingsSinceImport(it.id, at) > 0 }
@@ -1884,7 +1886,7 @@ interface KhataDao {
         if (back.isEmpty()) return 0 to left.size
         val undone = settingValue(BookSettings.UNDONE_IMPORTS).orEmpty().split(',').filter { it.isNotBlank() } + at.toString()
         putSetting(BookSetting(BookSettings.UNDONE_IMPORTS, undone.takeLast(50).joinToString(",")))
-        log(AuditAction.IMPORT_UNDONE, user, "parties", detail = back.size.toString())
+        log(AuditAction.IMPORT_UNDONE, user, "parties", detail = back.size.toString() + Access.allowedNote(allowedBy))
         return back.size to left.size
     }
 
