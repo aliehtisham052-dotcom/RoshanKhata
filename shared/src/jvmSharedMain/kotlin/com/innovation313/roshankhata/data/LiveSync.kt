@@ -69,6 +69,13 @@ object LiveSync {
 
     // ---------------------------------------------------------------- tables
 
+    /**
+     * With three devices or more (22 Dec 2026, H7-01): whose change a row stands as, that device's own line for it, how far
+     * it had read every other device then (acks, by device), and this device's log at that moment (mine).
+     */
+    private const val WRITER = "CREATE TABLE IF NOT EXISTS sync_writer (tbl TEXT NOT NULL, uid TEXT NOT NULL, device TEXT NOT NULL, " +
+        "seq INTEGER NOT NULL, op TEXT NOT NULL, acks TEXT, mine INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (tbl, uid))"
+
     private val CREATE = listOf(
         "CREATE TABLE IF NOT EXISTS sync_meta (k TEXT PRIMARY KEY NOT NULL, v TEXT)",
         "CREATE TABLE IF NOT EXISTS sync_log (seq INTEGER PRIMARY KEY AUTOINCREMENT, tbl TEXT NOT NULL, uid TEXT NOT NULL, op TEXT NOT NULL)",
@@ -82,7 +89,8 @@ object LiveSync {
         "CREATE TABLE IF NOT EXISTS sync_conflict (id INTEGER PRIMARY KEY AUTOINCREMENT, tbl TEXT NOT NULL, uid TEXT NOT NULL, " +
             "at INTEGER NOT NULL, device TEXT, kept TEXT, lost TEXT)",
         "CREATE TABLE IF NOT EXISTS sync_held (tbl TEXT NOT NULL, uid TEXT NOT NULL, op TEXT NOT NULL, row TEXT, device TEXT, " +
-            "ack INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, PRIMARY KEY (tbl, uid))"
+            "ack INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, PRIMARY KEY (tbl, uid))",
+        WRITER
     )
 
     private val KINDS = listOf("ins", "upd", "del")
@@ -181,7 +189,7 @@ object LiveSync {
     private suspend fun SyncTx.turnOffIn(why: String) {
         for (s in CREATE) exec(s)
         dropTriggers()
-        for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_held", "sync_mute")) exec("DELETE FROM $t")
+        for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_held", "sync_mute", "sync_writer")) exec("DELETE FROM $t")
         // The phone's target (LiveRound's live_*), the relay's cursors, each device's pairing and the let-go line.
         exec(
             "DELETE FROM sync_meta WHERE k LIKE 'live\\_%' ESCAPE '\\' OR k LIKE 'cloud\\_%' ESCAPE '\\' " +
@@ -260,7 +268,7 @@ object LiveSync {
             // A book file that came from another device (copied whole) is not that device's: new device, new letter.
             val copied = meta("install") != null && meta("install") != install
             if (meta("install") != install) {
-                for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held", "sync_mute")) exec("DELETE FROM $t")
+                for (t in listOf("sync_log", "sync_peers", "sync_alias", "sync_pending", "sync_conflict", "sync_held", "sync_mute", "sync_writer")) exec("DELETE FROM $t")
                 exec("DELETE FROM sync_meta WHERE k LIKE 'pair:%' OR k = 'floor' OR k LIKE 'mark:%' OR k LIKE 'markgiven:%'")
                 setMeta("install", install)
                 setMeta("device", newHex(8))
@@ -582,6 +590,14 @@ object LiveSync {
         exec("UPDATE sync_peers SET sent = MIN(sent, ?) WHERE device = ?", listOf(need, device))
     }
 
+    /** How far this device has read each of the others' logs, for its messages ("read"). */
+    internal suspend fun readNow(sql: SyncSql): JSONObject = JSONObject().apply { for (p in state(sql).peers) put(p.device, p.recv) }
+
+    /** The other device's "read" out of its message; null when it says none (an older app). */
+    internal fun readOf(o: JSONObject?): Map<String, Long>? = o?.let {
+        it.keys().asSequence().toList().mapNotNull { d -> it.optLong(d, -1L).takeIf { n -> n >= 0 }?.let { n -> d to n } }.toMap()
+    }
+
     /** Tables whose rows carry money: a conflict there is said in the bell, not only in the Live sync window. */
     val MONEY_TABLES = setOf("transactions", "cashbook", "cheques", "payment_plans", "installments", "sales", "sale_items",
         "sale_payments", "sale_returns", "sale_return_items", "supplier_bills", "bill_items", "entry_items", "invoices", "invoice_items",
@@ -853,10 +869,14 @@ object LiveSync {
      * second time over newer edits). [theirAck] is how far that device has
      * read this one's log (null: not said, as before). Refused for a device
      * this book does not know.
+     *
+     * [theirAck] may be held low on purpose while a device joins (LiveCrew), so lines are not let go; [theirRead] is how
+     * far that device has really read, which is what tells a clash from an answer (22 Dec 2026, H7-02). [readOf] is the
+     * same for every device it knows ([overtaken]). Both null from an older app: as before.
      */
     suspend fun applyFrom(
         sql: SyncSql, p: Parcel, theirAck: Long?, now: Long = System.currentTimeMillis(),
-        name: String? = null, host: String? = null, port: Int? = null
+        name: String? = null, host: String? = null, port: Int? = null, theirRead: Long? = null, readOf: Map<String, Long>? = null
     ): Applied {
         skewOf(p)?.let { why -> noteSkew(sql, p, why, now); return Applied.Refused(why) }
         val result = sql.write {
@@ -869,7 +889,7 @@ object LiveSync {
             val r = when {
                 p.from > recv -> Applied.Gap(recv)
                 p.to <= recv -> Applied.Done(0, 0, recv)
-                else -> applyIn(p, recv, ack, now)
+                else -> applyIn(p, recv, maxOf(ack, theirRead ?: 0L), now, readOf)
             }
             // This device speaks this version's words again: a note that it did not is cleared (see [skewed]).
             setMeta(SKEW + p.device, null)
@@ -886,7 +906,7 @@ object LiveSync {
         return result
     }
 
-    private suspend fun SyncTx.applyIn(p: Parcel, recv: Long, sentToThem: Long, now: Long): Applied {
+    private suspend fun SyncTx.applyIn(p: Parcel, recv: Long, sentToThem: Long, now: Long, readOf: Map<String, Long>?): Applied {
         if (meta("book") != p.book) return Applied.Refused("another book")
         val mine = meta("device").orEmpty()
         exec("INSERT INTO sync_mute (one) VALUES (1)")
@@ -905,13 +925,23 @@ object LiveSync {
         conflicts += keptBack
         waiting = returningFirst(waiting)
         if (stay.isNotEmpty()) waiting = waiting.filter { it.op != "D" || (it.table + "\u0000" + it.uid) !in stay }
+        // Only a book of three devices needs to know whose word a row stands as.
+        val third = (rows("SELECT COUNT(*) FROM sync_peers", types = "I").first()[0] as Long) > 1
+        if (third) {
+            exec(WRITER)
+            exec("DELETE FROM sync_writer WHERE at < ?", listOf(now - WRITER_KEEP_MS))
+        }
         while (waiting.isNotEmpty()) {
             val next = ArrayList<Change>()
             for (c in waiting) {
+                if (third && overtaken(c, p.device, readOf, now, cache)) { unhold(c); continue }
                 when (val r = tryOne(c, p.device, mine, sentToThem, now, cache, setRules[c.table + "\u0000" + c.uid])) {
                     One.Later -> next.add(c)
-                    is One.Wrote -> { written++; if (r.conflict) conflicts++; unhold(c) }
-                    One.Skipped -> unhold(c)
+                    is One.Wrote -> {
+                        written++; if (r.conflict) conflicts++; unhold(c)
+                        if (third && !r.mineKept) wroteBy(c, p.device, readOf, now)
+                    }
+                    One.Skipped -> { unhold(c); if (third && c.op == "D") wroteBy(c, p.device, readOf, now) }
                     One.Unwritable -> hold(c, p.device, sentToThem, now)
                 }
             }
@@ -933,6 +963,52 @@ object LiveSync {
         PointerMend.SQL.forEach { exec(it) }
         exec("DELETE FROM sync_mute")
         return Applied.Done(written, conflicts, p.to)
+    }
+
+    // ------------------------------------------------------------ three devices, one row (H7-01)
+
+    /** How long [WRITER]'s marks are kept; a device silent for longer starts again from a copy anyway. */
+    private const val WRITER_KEEP_MS = 60L * 24 * 60 * 60_000L
+
+    private suspend fun SyncTx.wroteBy(c: Change, from: String, readOf: Map<String, Long>?, now: Long) {
+        val seq = c.seq ?: return
+        exec(
+            "INSERT OR REPLACE INTO sync_writer (tbl, uid, device, seq, op, acks, mine, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            listOf(c.table, localUid(c.table, c.uid), from, seq, c.op, readOf?.let { JSONObject(it as Map<*, *>).toString() }, logCounter(), now)
+        )
+    }
+
+    /**
+     * Whether [from]'s change has been answered already by a THIRD device whose word the row stands as here. Each pair of
+     * devices settles a clash between its own two versions, so the third took whichever parcel came last and could keep
+     * another amount than the other two, with no conflict shown. Two cases:
+     *  - the row's last writer had read past this change when it wrote: it knew this version and replaced it;
+     *  - neither knew of the other's: decided between those two devices, by the very rule they use (a removal or the bin
+     *    wins, else the higher device id), so all three end alike. The losing version is kept for the owner.
+     * With nothing said of what each had read (an older app), or once this device wrote the row itself, only the first
+     * case can still be told; the rest goes on as before.
+     */
+    private suspend fun SyncTx.overtaken(c: Change, from: String, readOf: Map<String, Long>?, now: Long, cache: MutableMap<String, List<Col>>): Boolean {
+        val seq = c.seq ?: return false
+        val t = SyncSchema.table(c.table) ?: return false
+        val uid = localUid(c.table, c.uid)
+        val m = rows("SELECT device, seq, op, acks, mine FROM sync_writer WHERE tbl = ? AND uid = ?", listOf(c.table, uid), "TITTI").firstOrNull() ?: return false
+        val writer = m[0] as String
+        if (writer == from) return false
+        val knew = (m[3] as String?)?.let { runCatching { JSONObject(it) }.getOrNull() }?.optLong(from, -1L) ?: -1L
+        if (knew >= seq) return true
+        val heard = readOf?.get(writer) ?: return false
+        if (heard >= (m[1] as Long) || knew < 0L) return false
+        if (rows("SELECT 1 FROM sync_log WHERE tbl = ? AND uid = ? AND seq > ? LIMIT 1", listOf(c.table, uid, m[4]), "I").isNotEmpty()) return false
+        // Neither had read the other's.
+        if (c.op == "D") return false
+        if (m[2] == "D") { keepAside(c.table, uid, now, from, KEEP_MINE, c.row?.toString()); return true }
+        val here = rowOut(t, uid, cache) ?: return false
+        val row = c.row ?: return false
+        if (sameRow(row, here)) return false
+        val hereStays = if (inBin(row) != inBin(here)) inBin(here) else writer > from
+        keepAside(c.table, uid, now, from, if (hereStays) KEEP_MINE else KEEP_THEIRS, (if (hereStays) row else here).toString())
+        return hereStays
     }
 
     private val COUNTER_TABLES = setOf("sales", "sale_items", "sale_returns", "sale_return_items")
@@ -1172,7 +1248,8 @@ object LiveSync {
     }
 
     private sealed interface One {
-        data class Wrote(val conflict: Boolean) : One
+        /** [mineKept]: a clash this device's own version won, so the row does not stand as the sender's word. */
+        data class Wrote(val conflict: Boolean, val mineKept: Boolean = false) : One
         object Skipped : One
         /** A pointer that may not be empty names a row not here yet: try again after the rest. */
         object Later : One
@@ -1386,7 +1463,7 @@ object LiveSync {
                 else -> "theirs"
             }
             keepAside(n, localUid, now, from, kept, (if (kept == "mine") row else ownRow)?.toString())
-            if (kept == "mine") return One.Wrote(true)
+            if (kept == "mine") return One.Wrote(true, mineKept = true)
         }
 
         if (localId != null) {
@@ -1422,7 +1499,7 @@ object LiveSync {
         if (here != null && unseen(n, c.uid, sentToThem) && here[0] != value) {
             val kept = if (mine > from) "mine" else "theirs"
             keepAside(n, c.uid, now, from, kept, if (kept == "mine") value else here[0] as String?)
-            if (kept == "mine") return One.Wrote(true)
+            if (kept == "mine") return One.Wrote(true, mineKept = true)
         }
         exec("INSERT OR REPLACE INTO `$n` (`key`, value) VALUES (?, ?)", listOf(c.uid, value))
         return One.Wrote(false)

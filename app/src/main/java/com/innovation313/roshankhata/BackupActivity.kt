@@ -1392,35 +1392,48 @@ class BackupActivity : BaseActivity() {
         }
     }
 
+    /** Asks before live sync ends, saying how many changes the other devices have not taken yet (22 Dec 2026, H7-11): they go with it. */
     private fun confirmLiveStop() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.live_title)
-            .setMessage(R.string.live_stop_confirm)
-            .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.live_stop) { _, _ ->
-                lifecycleScope.launch {
-                    val stopped = withContext(Dispatchers.IO) {
-                        runCatching {
-                            val sql = KhataDatabase.get(this@BackupActivity).syncSql()
-                            // The relays forget this phone first (its parcels there go), then the book's conversation ends.
-                            runCatching { com.innovation313.roshankhata.data.LiveCloud.leaveAll(sql) }
-                            LiveRound.setTarget(sql, null)
-                            LiveSync.disable(sql)
-                            com.innovation313.roshankhata.data.NumberMark.mark = null
-                            // No conversation, no wake-up: the Firebase token goes with it (23 Oct 2026).
-                            runCatching { com.innovation313.roshankhata.data.PushWake.off(this@BackupActivity) }
-                            LiveSync.identity(sql) == null
-                        }.getOrDefault(false)
-                    }
-                    if (isFinishing || isDestroyed) return@launch
-                    // "Off" only when it is (22 Dec 2026, P5-22): a phone sold in the belief that it had stopped was still paired.
-                    if (stopped) showLive(LiveRunner.Status.Off) else {
-                        showLive(LiveRunner.status.value)
-                        tell(R.string.save_failed_not_saved, R.string.live_title)
-                    }
-                }
+        lifecycleScope.launch {
+            val waiting = withContext(Dispatchers.IO) {
+                runCatching { LiveSync.state(KhataDatabase.get(this@BackupActivity).syncSql()).waiting }.getOrDefault(0L)
+            }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            if (isFinishing || isDestroyed) return@launch
+            val message = listOfNotNull(
+                if (waiting > 0) Digits.quantity(resources, R.plurals.live_changes_waiting, waiting, waiting) else null,
+                getString(R.string.live_stop_confirm)
+            ).joinToString("\n\n")
+            MaterialAlertDialogBuilder(this@BackupActivity)
+                .setTitle(R.string.live_title)
+                .setMessage(message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.live_stop) { _, _ -> stopLive() }
+                .show()
+        }
+    }
+
+    private fun stopLive() {
+        lifecycleScope.launch {
+            val stopped = withContext(Dispatchers.IO) {
+                runCatching {
+                    val sql = KhataDatabase.get(this@BackupActivity).syncSql()
+                    // The relays forget this phone first (its parcels there go), then the book's conversation ends.
+                    runCatching { com.innovation313.roshankhata.data.LiveCloud.leaveAll(sql) }
+                    LiveRound.setTarget(sql, null)
+                    LiveSync.disable(sql)
+                    com.innovation313.roshankhata.data.NumberMark.mark = null
+                    // No conversation, no wake-up: the Firebase token goes with it (23 Oct 2026).
+                    runCatching { com.innovation313.roshankhata.data.PushWake.off(this@BackupActivity) }
+                    LiveSync.identity(sql) == null
+                }.getOrDefault(false)
             }
-            .show()
+            if (isFinishing || isDestroyed) return@launch
+            // "Off" only when it is (22 Dec 2026, P5-22): a phone sold in the belief that it had stopped was still paired.
+            if (stopped) showLive(LiveRunner.Status.Off) else {
+                showLive(LiveRunner.status.value)
+                tell(R.string.save_failed_not_saved, R.string.live_title)
+            }
+        }
     }
 
     private fun tell(message: Int, title: Int = R.string.wifi_take_button) {
@@ -1803,12 +1816,36 @@ class BackupActivity : BaseActivity() {
             word = keyword,
             matches = { EraseAll.confirms(it, keyword) }
         ) { dialog ->
-            lifecycleScope.launch {
-                withContext(Dispatchers.IO) { EraseAll.wipe(this@BackupActivity) }
-                Toast.makeText(this@BackupActivity, R.string.erase_all_done, Toast.LENGTH_LONG).show()
-                dialog.dismiss()
-                goHome()
-            }
+            dialog.dismiss()
+            endSharingThenErase()
+        }
+    }
+
+    /**
+     * What the shops put in other hands is taken back first (22 Dec 2026, H7-08): erased without internet, the heirs' copy
+     * stayed on the relays with no phone left to refuse them. Said, with the choice to try again or erase all the same;
+     * nothing is erased before one of them.
+     */
+    private fun endSharingThenErase() {
+        lifecycleScope.launch {
+            val left = withContext(Dispatchers.IO) { Businesses.endSharingEverywhere(applicationContext) }
+            if (isFinishing || isDestroyed) return@launch
+            if (left.isEmpty()) { eraseNow(); return@launch }
+            MaterialAlertDialogBuilder(this@BackupActivity)
+                .setTitle(R.string.erase_all_title)
+                .setMessage(getString(R.string.erase_sharing_left, left.joinToString(", ")))
+                .setNegativeButton(R.string.try_again) { _, _ -> endSharingThenErase() }
+                .setPositiveButton(R.string.erase_all_button) { _, _ -> eraseNow() }
+                .setCancelable(false)
+                .show()
+        }
+    }
+
+    private fun eraseNow() {
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { EraseAll.wipe(this@BackupActivity) }
+            Toast.makeText(this@BackupActivity, R.string.erase_all_done, Toast.LENGTH_LONG).show()
+            goHome()
         }
     }
 

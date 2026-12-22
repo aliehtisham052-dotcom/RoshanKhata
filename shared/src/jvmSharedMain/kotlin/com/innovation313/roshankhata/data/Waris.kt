@@ -1051,6 +1051,10 @@ object Waris {
             var waitingUntil: Long? = null
             var reached = false
             var why = Why.OFFLINE
+            // Every relay is asked what it holds first, then the newest copy is fetched, the next one when that does not
+            // read (22 Dec 2026, H7-06): the first relay's was taken, however old, though another had last week's.
+            class Held(val road: LiveCloud.Road, val v: Int, val n: Int, val bytes: Long, val box: WarisCrypto.Unboxed)
+            val held = ArrayList<Held>()
             for (road in relays.roads) {
                 val r = relays.call(road, "GET", l.vault, "/heir/${l.hid}/open", l.pass)
                 if (r is Reply.No) {
@@ -1071,17 +1075,21 @@ object Waris {
                 if (snap == null) { if (why != Why.BROKEN) why = Why.NO_COPY; continue }
                 val v = snap.optInt("v"); val n = snap.optInt("n"); val bytes = snap.optLong("bytes")
                 if (v < 1 || n !in 1..WarisCrypto.MAX_CHUNKS || bytes !in 1..WarisCrypto.MAX_SEALED.toLong()) { why = Why.BROKEN; continue }
-                val all = ByteArrayOutputStream(bytes.toInt())
+                held.add(Held(road, v, n, bytes, unboxed))
+            }
+            for (h in held.sortedByDescending { it.v }) {
+                val v = h.v
+                val all = ByteArrayOutputStream(h.bytes.toInt())
                 var whole = true
-                for (i in 0 until n) {
-                    val c = relays.call(road, "GET", l.vault, "/heir/${l.hid}/snap?v=$v&i=$i", l.pass)
-                    if (c !is Reply.Ok || all.size() + c.bytes.size > bytes) { whole = false; break }
+                for (i in 0 until h.n) {
+                    val c = relays.call(h.road, "GET", l.vault, "/heir/${l.hid}/snap?v=$v&i=$i", l.pass)
+                    if (c !is Reply.Ok || all.size() + c.bytes.size > h.bytes) { whole = false; break }
                     all.write(c.bytes)
                 }
-                if (!whole || all.size().toLong() != bytes) { why = Why.BROKEN; continue }
+                if (!whole || all.size().toLong() != h.bytes) { why = Why.BROKEN; continue }
                 val sealed = all.toByteArray()
-                if (WarisCrypto.snapshotKeyVersion(sealed) != unboxed.keyVersion) { why = Why.BROKEN; continue }
-                val gz = WarisCrypto.openSnapshot(unboxed.w, sealed, l.vault, v) ?: run { why = Why.BROKEN; null } ?: continue
+                if (WarisCrypto.snapshotKeyVersion(sealed) != h.box.keyVersion) { why = Why.BROKEN; continue }
+                val gz = WarisCrypto.openSnapshot(h.box.w, sealed, l.vault, v) ?: run { why = Why.BROKEN; null } ?: continue
                 return try {
                     gunzip(gz, out, MAX_BOOK_BYTES)
                     update(l.with(open = true))

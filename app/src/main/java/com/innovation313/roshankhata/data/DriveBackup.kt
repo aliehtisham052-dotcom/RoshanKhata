@@ -636,6 +636,9 @@ object DriveBackup {
         val textSame = signature == lastSignature(context, businessId)
         if (textSame) {
             file.delete()
+            // What Drive holds is this very book: as good as backed up now (22 Dec 2026, H7-14). A quiet shop was told after
+            // a week that its backup is old, and wrote its whole book out at every run to find out.
+            BackupReminder.recordBackupOf(context, businessId)
             if (photosWait(context, businessId)) AutoBackup.photosNext(context)
             return@withContext AutoResult.Skipped
         }
@@ -744,7 +747,10 @@ object DriveBackup {
             // Opened again (or deleted) while the copy was written: the open shop's run owns it now.
             if (stillLeft() == null) return AutoResult.Skipped
             val signature = contentSignature(file) + Backup.passwordMark(context)
-            if (signature == lastSignature(context, businessId)) return AutoResult.Skipped
+            if (signature == lastSignature(context, businessId)) {
+                BackupReminder.recordBackupOf(context, businessId)
+                return AutoResult.Skipped
+            }
             val result = withContext(kotlinx.coroutines.NonCancellable) {
                 backup(context, account, file, businessId = businessId).also {
                     if (it.isSuccess) {

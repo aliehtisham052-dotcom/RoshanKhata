@@ -194,7 +194,12 @@ object LiveCloud {
         val id = LiveSync.identity(sql) ?: return null
         val acks = JSONObject()
         // Held back toward a device that must still learn of a joiner (LiveCrew), so it keeps what the joiner needs.
-        for (p in LiveSync.state(sql).peers) acks.put(p.device, LiveCrew.ackFor(sql, p.device, p.recv))
+        // "read" says how far it really has: a held ack made an answer look like a clash (22 Dec 2026, H7-02).
+        val read = JSONObject()
+        for (p in LiveSync.state(sql).peers) {
+            acks.put(p.device, LiveCrew.ackFor(sql, p.device, p.recv))
+            read.put(p.device, p.recv)
+        }
         // What this device could not take from each other device (a gap): said back, so that device starts again there.
         val need = JSONObject()
         LiveSync.state(sql).peers.forEach { p ->
@@ -206,6 +211,7 @@ object LiveCloud {
         return JSONObject().apply {
             put("dev", id.device); put("name", id.name)
             put("acks", acks)
+            put("read", read)
             if (need.length() > 0) put("need", need)
             // The book's devices that joined lately, for the others to add (LiveCrew); a joiner's pairing, for its sender.
             joins?.let { put("joins", it) }
@@ -258,7 +264,12 @@ object LiveCloud {
             LiveSync.lowerSent(sql, dev, it)
             setMeta(sql, k("lowered", id.book), "1")
         }
-        val applied = LiveSync.applyFrom(sql, parcel, theirAck, now, name = msg.optString("name").takeIf { it.isNotBlank() })
+        // An older app says no "read": its acks stand for it.
+        val readOf = LiveSync.readOf(msg.optJSONObject("read") ?: msg.optJSONObject("acks"))
+        val applied = LiveSync.applyFrom(
+            sql, parcel, theirAck, now, name = msg.optString("name").takeIf { it.isNotBlank() },
+            theirRead = readOf?.get(id.device), readOf = readOf
+        )
         // The sender's letter, heard as over the WiFi: remembered, and this device moves off it if both hold it.
         if (applied !is LiveSync.Applied.Refused) LiveSync.settleMark(sql, dev, msg.optString("mark").takeIf { it.isNotBlank() })
         return when (val r = applied) {

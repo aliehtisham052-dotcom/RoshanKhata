@@ -392,10 +392,11 @@ object Businesses {
      * What this book put in other hands is taken back before it is deleted or erased (8 Nov 2026 review, M91, M92):
      * Waris' vault is deleted on every relay (the heir's copy of the whole book stayed there) and every customer link
      * is stopped and its page taken off the server (it stayed online 180 days). Best effort, at most 20 s a shop;
-     * what a relay did not reach stays in the book's own retry marks, which die with the book — so a failure is told
-     * nowhere but here. Off the main thread.
+     * what a relay did not reach stays in the book's own retry marks, which die with the book. So whether all of it came
+     * back is the answer (22 Dec 2026, H7-08): false when a heirs' copy or a page may still be out there, for the caller to
+     * say before the book goes. Off the main thread.
      */
-    fun endSharing(context: Context, db: KhataDatabase) {
+    fun endSharing(context: Context, db: KhataDatabase): Boolean =
         runCatching {
             kotlinx.coroutines.runBlocking {
                 kotlinx.coroutines.withTimeoutOrNull(20_000L) {
@@ -407,9 +408,23 @@ object Businesses {
                             CustomerLink.flush(dao, CustomerLinkSync.Prefs(context), scope, CustomerLinkSync.look(context), null)
                         }
                     }
-                }
+                    !Waris.Owner(WarisAndroid.BookStore(dao)).offPending() && Waris.Owner(WarisAndroid.BookStore(dao)).state() == null &&
+                        dao.allSettingsForBackup().none { it.key.startsWith(CustomerLink.GONE) }
+                } ?: false
             }
-        }
+        }.getOrDefault(false)
+
+    /**
+     * [endSharing] for every shop on this phone, before an erase: the names of those whose heirs' copy or customer pages
+     * could not be taken back. A book that cannot be opened names nobody: nothing of it can be asked.
+     */
+    fun endSharingEverywhere(context: Context): List<String> {
+        val open = active(context)
+        return list(context).filter { b ->
+            if (b.id == open.id) return@filter !runCatching { endSharing(context, KhataDatabase.get(context)) }.getOrDefault(true)
+            val db = runCatching { KhataDatabase.openOther(context, b) }.getOrNull() ?: return@filter false
+            try { !endSharing(context, db) } finally { runCatching { db.close() } }
+        }.map { displayName(context, it) ?: Digits.string(context.resources, com.innovation313.roshankhata.R.string.business_numbered, it.id) }
     }
 
     /**
