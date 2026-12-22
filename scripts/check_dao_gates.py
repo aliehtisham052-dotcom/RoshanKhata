@@ -16,14 +16,15 @@ How it reads (by names, as gen_viewer_dao.py and check_hudhud_readonly.py do):
      just after; a screen in AccessUi's SCREENS table is gated as a whole, and a Compose state
      flag set inside a gate's block (`Gates.edit { bin = true }`) gates code under `if (bin)`;
      with nothing on the path, the callers of the function are judged the same way, up to
-     DEPTH levels, by name (a name defined in two files only inside its own file);
+     DEPTH levels, by name (a name defined in two files only inside its own file); a caller in
+     SHELLS counts for nothing: the window's shell calls every page, and a gate in it belongs to
+     a neighbouring section (22 Dec 2026, RK-036: 20 Windows writes read as gated through it);
   4. a write never called outside the DAO is INTERNAL (reached only through another write);
   5. EXEMPT names writes with their reason, EXEMPT_CALLERS whole callers (their one entry is
      checked, so they cannot quietly grow); what is left is UNCOVERED.
 
 What it cannot see (lesson 125): a write in a callback registered elsewhere (an activity
-result launcher, a menu's dispatch, a lambda kept in state and run by a dialog), a computer
-page gated by its rail Section, and whether a gate is the RIGHT one or an audit row the right
+result launcher, a menu's dispatch, a lambda kept in state and run by a dialog), and whether a gate is the RIGHT one or an audit row the right
 action. COVERED means "some gate or audit row is on a path", never "correctly gated" -- and
 a write may be gated without being audited (only `--why=` shows which).
 
@@ -34,7 +35,10 @@ with no audit row on either platform; adding a customer, product or bill leaves 
 design (anyone at the counter may). Exempting them to make CI green would hide exactly what
 this report exists to show. Once those are decided and fixed, `--check` can become the step.
 
+REFUSED (22 Dec 2026, RK-083) names writes no screen may call at all, because an audited one stands beside them.
+
     python3 scripts/check_dao_gates.py            # the report, exit 0
+    python3 scripts/check_dao_gates.py --self-test
     python3 scripts/check_dao_gates.py --check    # exit 1 on an UNCOVERED write
     python3 scripts/check_dao_gates.py --list     # every write with its verdict
     python3 scripts/check_dao_gates.py --why=clearCheque   # each call site, gate/audit, and why
@@ -45,12 +49,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_hudhud_readonly as ro  # noqa: E402  (its dao_writes and code_only)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DAO = ROOT / "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/KhataDao.kt"
+DAO_REL = "shared/src/jvmSharedMain/kotlin/com/innovation313/roshankhata/data/KhataDao.kt"
+DAO = ROOT / DAO_REL
 ACCESS_UI = ROOT / "app/src/main/java/com/innovation313/roshankhata/ui/AccessUi.kt"
 SOURCES = ["app/src/main", "desktop/src/main", "shared/src/jvmSharedMain",
            "shared/src/androidMain", "shared/src/desktopMain"]
 SKIP = {"KhataDao.kt", "ViewerDao.kt"}
 DEPTH = 3
+# the shells that call every page: (file stem, function). Nothing on the way to the call says anything of the page's write.
+SHELLS = {("Main", "Book")}
+# a write that has an audited twin, and the files that may still call it (the DAO itself is never judged)
+REFUSED = {"insertEntryWithItems": ("insertEntryWithItemsAudited", {"BigBookProbe.kt"})}
 # called by the platform, never followed up to "callers"
 FRAMEWORK = {"onCreate", "onResume", "onStart", "onStop", "onPause", "onDestroy", "onViewCreated",
              "onCreateView", "onActivityResult", "onRequestPermissionsResult", "onNewIntent", "onClick",
@@ -203,6 +212,20 @@ def screen_gated():
     return set(re.findall(r'"(\w+Activity)"\s*to', m.group(1))) if m else set()
 
 
+def desk_gated():
+    """The computer's page files gated as a whole: Main shows LockedPage in place of a Section that Gate.kt's need() names."""
+    base = ROOT / "desktop/src/main/kotlin/com/innovation313/roshankhata/desktop"
+    try:
+        shell, gate = ro.code_only((base / "Main.kt").read_text()), ro.code_only((base / "Gate.kt").read_text())
+    except OSError:
+        return set()
+    m = re.search(r"fun Section\.need\(\).*?when \(this\) \{(.*?)else -> null", gate, re.S)
+    if not m or "page.need()" not in shell or not re.search(r"\bLockedPage\(need\)", shell):
+        return set()
+    locked = set(re.findall(r"Section\.(\w+)", m.group(1)))
+    return {pane for section, pane in re.findall(r"\bSection\.(\w+) -> Box\([^\n]*?\{ (\w+Pane)\(", shell) if section in locked}
+
+
 def on_the_path(code, start, pos):
     """The code of a function from its start to `pos` that can run before `pos`: every block
     already closed before `pos` is taken out with its statement's head (a gate around a sibling
@@ -251,14 +274,21 @@ def on_the_path(code, start, pos):
 # on any OTHER uncovered write, on a new bare path of one of these, and on one that became covered and
 # was not taken out -- so gates only ever tighten. A Strings step.
 WAITING = {
-    # empty since 25 Nov 2026: the tie button (linkGoodsToProducts) got EDIT_BOOK and a GOODS_LINKED row (D8)
+    # Computer only, and not new: until 22 Dec 2026 each was read as gated through Main.Book, the window's shell (RK-036), so
+    # nobody was ever asked. Whether a cashier may do them alone, and whether a row is wanted, is the owner's to say.
+    "assignInternalBarcodes": (1, "in-house barcodes given while printing labels; no money"),
+    "dropHeldSale": (1, "a held ticket thrown away: nothing was sold, but nothing says it was there either"),
+    "saveOrder": (1, "a purchase order, not yet received"),
+    "setInvoiceTemplate": (1, "a document's look, no figure"),
+    "setOrderStatus": (1, "an order marked sent or cancelled"),
+    "setSchemeClaim": (1, "a company scheme marked claimed, with its amount: the phone asks EDIT_BOOK"),
 }
 
 
 def main():
     writes = ro.dao_writes()
     in_dao, _ = dao_covered(writes)
-    gated_screens = screen_gated()
+    gated_screens = screen_gated() | desk_gated()
 
     files = []          # (path, code, funcs sorted by start, [(start, end)])
     calls = {}          # name -> [(file index, position)] of `name(` / `name {` not after `fun`
@@ -329,7 +359,7 @@ def main():
                 g, why = True, why or "screen " + p.stem
                 continue
             f = enclosing_at(k, pos)
-            if f is None:
+            if f is None or (p.stem, f[0]) in SHELLS:
                 continue
             eg, ea = evidence(k, f, pos)
             if eg or ea:
@@ -357,6 +387,13 @@ def main():
             if re.search(entry, ro.code_only(q.read_text())) and q.name not in allowed:
                 caller_problems.append("%s is entered from %s, which EXEMPT_CALLERS does not allow"
                                        % (stem, q.relative_to(ROOT)))
+
+    for w, (instead, allowed) in REFUSED.items():
+        for k, pos in calls.get(w, []):
+            p, code, _ = files[k]
+            if p.name not in SKIP | allowed:
+                caller_problems.append("%s:%d calls %s, which leaves no Who-did-what row: %s"
+                                       % (p.relative_to(ROOT), code.count("\n", 0, pos) + 1, w, instead))
 
     report = {}
     for w in sorted(writes):
@@ -444,5 +481,48 @@ def main():
         print("dao gates ratchet: no new ungated write (%d wait for the owner's decision)" % len(WAITING))
 
 
+def self_test():
+    """The real main() on a made-up tree: a page's bare write must not borrow the shell's gate for its neighbour."""
+    import contextlib, io, tempfile
+    global ROOT, DAO, ACCESS_UI
+    kept = ROOT, DAO, ACCESS_UI, ro.dao_writes, sys.argv, dict(EXEMPT), list(EXEMPT_CALLERS), dict(WAITING)
+
+    def ratchet(pane, shell="Gates.edit { bin = true }\n    XPane(dao)", name="XPane.kt"):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            globals().update(ROOT=root, DAO=root / DAO_REL, ACCESS_UI=root / "none.kt")
+            for rel, text in {DAO_REL: "interface KhataDao {\n    suspend fun insertX(x: X)\n    suspend fun insertEntryWithItems(x: X)\n}\n",
+                              "desktop/src/main/kotlin/Main.kt": "fun Book(dao: KhataDao) {\n    %s\n}\n" % shell,
+                              "desktop/src/main/kotlin/" + name: "fun XPane(dao: KhataDao) {\n    %s\n}\n" % pane}.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text)
+            out, code = io.StringIO(), 0
+            with contextlib.redirect_stdout(out):
+                try:
+                    main()
+                except SystemExit as e:
+                    code = e.code or 0
+            return code, out.getvalue()
+
+    try:
+        ro.dao_writes = lambda: {"insertX", "insertEntryWithItems"}
+        sys.argv = ["check_dao_gates.py", "--ratchet"]
+        EXEMPT.clear()
+        EXEMPT_CALLERS.clear()
+        WAITING.clear()
+        assert ratchet("Gates.edit { dao.insertX(x) }")[0] == 0, "a gate around the write itself"
+        code, said = ratchet("dao.insertX(x)")
+        assert code == 1 and "insertX writes with no gate" in said, "the shell's gate for its neighbour was taken for the page's: " + said
+        code, said = ratchet("Gates.edit { dao.insertEntryWithItems(x) }")
+        assert code == 1 and "insertEntryWithItemsAudited" in said, "the unaudited twin was let through: " + said
+    finally:
+        globals().update(ROOT=kept[0], DAO=kept[1], ACCESS_UI=kept[2])
+        ro.dao_writes, sys.argv = kept[3], kept[4]
+        EXEMPT.update(kept[5])
+        EXEMPT_CALLERS.extend(kept[6])
+        WAITING.update(kept[7])
+    print("dao gates self-test: OK")
+
+
 if __name__ == "__main__":
-    main()
+    self_test() if "--self-test" in sys.argv else main()
