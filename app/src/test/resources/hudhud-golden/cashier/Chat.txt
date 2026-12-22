@@ -62,6 +62,22 @@ speech: Yes, how can I help?
 speechHidden: Yes, how can I help?
 ask: Chat(talk=ADDRESS, salaam=false)
 
+=== Chat(talk=DOING, salaam=false)
+mood: CALM
+line: I'm looking after your khata. To see someone's account, just say the name.
+spoken: I'm looking after your khata. To see someone's account, just say the name.
+speech: I'm looking after your khata. To see someone's account, just say the name.
+speechHidden: I'm looking after your khata. To see someone's account, just say the name.
+ask: Chat(talk=DOING, salaam=false)
+
+=== Chat(talk=CHAT, salaam=false)
+mood: CALM
+line: Good to talk with you. If there's anything to check in your khata, just ask.
+spoken: Good to talk with you. If there's anything to check in your khata, just ask.
+speech: Good to talk with you. If there's anything to check in your khata, just ask.
+speechHidden: Good to talk with you. If there's anything to check in your khata, just ask.
+ask: Chat(talk=CHAT, salaam=false)
+
 === Chat(talk=HOW_ARE_YOU, salaam=true)
 mood: GOOD
 line: Wa alaikum assalam! All is well, thank you. Ask whatever you need to check.

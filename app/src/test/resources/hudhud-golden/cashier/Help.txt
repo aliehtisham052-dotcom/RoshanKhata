@@ -94,20 +94,20 @@ ask: Help(key=faq_language)
 === Help(key=faq_data)
 mood: CALM
 label: Where is my data kept? Can anyone else see it?
-line: On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes.
-spoken: On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes.
-speech: On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes.
-speechHidden: On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes.
+line: On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes. If you turn on live sync through the internet, Heir Access or a customer's page, a locked copy that we cannot read goes through our internet server.
+spoken: On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes. The rest is written on the screen.
+speech: On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes. The rest is written on the screen.
+speechHidden: On your phone, and nowhere else unless you back it up — and a backup goes to your own Google Drive, not to us. We never see your customers, their numbers, or what anyone owes. The rest is written on the screen.
 ask: Help(key=faq_data)
 
 === Help(key=intro_counter)
 mood: CALM
 label: Counter sale
-line: A customer's sale goes into their khata, a walk-in's into the cashbook. Stock comes off either way.
+line: A customer's sale goes into their khata, any other sale into the cashbook. Stock comes off either way.
 open: CounterSaleActivity
-spoken: A customer's sale goes into their khata, a walk-in's into the cashbook. Stock comes off either way.
-speech: A customer's sale goes into their khata, a walk-in's into the cashbook. Stock comes off either way.
-speechHidden: A customer's sale goes into their khata, a walk-in's into the cashbook. Stock comes off either way.
+spoken: A customer's sale goes into their khata, any other sale into the cashbook. Stock comes off either way.
+speech: A customer's sale goes into their khata, any other sale into the cashbook. Stock comes off either way.
+speechHidden: A customer's sale goes into their khata, any other sale into the cashbook. Stock comes off either way.
 ask: Help(key=intro_counter)
 
 === Help(key=intro_documents)
@@ -122,7 +122,7 @@ ask: Help(key=intro_documents)
 
 === Help(key=intro_cashbook)
 mood: CALM
-label: Cash Book
+label: Cashbook
 line: Every evening, count the drawer and close the day. The app tells you what should be in it.
 open: CashbookActivity
 spoken: Every evening, count the drawer and close the day. The app tells you what should be in it.
@@ -382,10 +382,11 @@ ask: Help(key=screen_audit)
 mood: CALM
 label: Stopped coming
 line: Stopped coming
+line: On a counter phone, this opens only for the owner or a manager, with the PIN.
 open: LapsedActivity
-spoken: Stopped coming
-speech: Stopped coming
-speechHidden: Stopped coming
+spoken: Stopped coming On a counter phone, this opens only for the owner or a manager, with the PIN.
+speech: Stopped coming On a counter phone, this opens only for the owner or a manager, with the PIN.
+speechHidden: Stopped coming On a counter phone, this opens only for the owner or a manager, with the PIN.
 ask: Help(key=screen_lapsed)
 
 === Help(key=screen_aging)
@@ -464,11 +465,11 @@ ask: Help(key=screen_viewer)
 === Help(key=screen_waris)
 mood: CALM
 label: Heir Access
-line: More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. You are told at once and can refuse. Only if you do not refuse within the wait do they get a read-only copy. Whoever holds the card can ask. Give it only to someone you trust.
+line: More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's internet servers. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. You are told at once and can refuse. Only if you do not refuse within the wait do they get a read-only copy. Whoever holds the card can ask. Give it only to someone you trust.
 line: On a counter phone, this opens only for the owner, with the PIN.
-spoken: More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
-speech: More, then Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
-speechHidden: More, then Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's relays on the internet. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+spoken: More → Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's internet servers. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+speech: More, then Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's internet servers. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
+speechHidden: More, then Heir Access. Tap “Turn on”. A locked copy of your book will be kept on Innovation 313's internet servers. Nobody there can open it: only the phone of an heir you name, and only after the wait. Your PINs are never in it. Then tap “Add an heir” and give them their card. They can only ask. The rest is written on the screen. On a counter phone, this opens only for the owner, with the PIN.
 ask: Help(key=screen_waris)
 
 === Help(key=faq_khata_link)

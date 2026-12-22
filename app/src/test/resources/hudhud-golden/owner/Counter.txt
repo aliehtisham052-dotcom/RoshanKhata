@@ -2,7 +2,7 @@
 mood: CALM
 label: Biggest bills · Today
 figure: Rs 200
-line: S-000001 · Walk-in customer · Today <time>
+line: S-000001 · Customer without a khata · Today <time>
 line: By: Hamid Khan
 line: Paracetamol · 4 packet × Rs 50
 line: Subtotal: Rs 200
@@ -10,15 +10,15 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Biggest bills, Today: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
-speechHidden: Biggest bills, Today. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
+speech: Biggest bills, Today: Rs 200. S-000001, Customer without a khata, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speechHidden: Biggest bills, Today. S-000001, Customer without a khata, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=BIGGEST, window=null, ids=[])
 
 === Counter(facet=BIGGEST, window=TODAY, ids=[])
 mood: CALM
 label: Biggest bills · Today
 figure: Rs 200
-line: S-000001 · Walk-in customer · Today <time>
+line: S-000001 · Customer without a khata · Today <time>
 line: By: Hamid Khan
 line: Paracetamol · 4 packet × Rs 50
 line: Subtotal: Rs 200
@@ -26,15 +26,15 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Biggest bills, Today: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
-speechHidden: Biggest bills, Today. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
+speech: Biggest bills, Today: Rs 200. S-000001, Customer without a khata, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speechHidden: Biggest bills, Today. S-000001, Customer without a khata, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=BIGGEST, window=TODAY, ids=[])
 
 === Counter(facet=BIGGEST, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Biggest bills · This month
 figure: Rs 200
-line: S-000001 · Walk-in customer · Today <time>
+line: S-000001 · Customer without a khata · Today <time>
 line: By: Hamid Khan
 line: Paracetamol · 4 packet × Rs 50
 line: Subtotal: Rs 200
@@ -42,15 +42,15 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Biggest bills, This month: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
-speechHidden: Biggest bills, This month. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
+speech: Biggest bills, This month: Rs 200. S-000001, Customer without a khata, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speechHidden: Biggest bills, This month. S-000001, Customer without a khata, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=BIGGEST, window=THIS_MONTH, ids=[])
 
 === Counter(facet=LAST_TICKET, window=null, ids=[])
 mood: CALM
 label: Latest bill
 figure: Rs 200
-line: S-000001 · Walk-in customer · Today <time>
+line: S-000001 · Customer without a khata · Today <time>
 line: By: Hamid Khan
 line: Paracetamol · 4 packet × Rs 50
 line: Subtotal: Rs 200
@@ -58,15 +58,15 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
-speechHidden: Latest bill. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
+speech: Latest bill: Rs 200. S-000001, Customer without a khata, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speechHidden: Latest bill. S-000001, Customer without a khata, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=LAST_TICKET, window=null, ids=[])
 
 === Counter(facet=LAST_TICKET, window=TODAY, ids=[])
 mood: CALM
 label: Latest bill
 figure: Rs 200
-line: S-000001 · Walk-in customer · Today <time>
+line: S-000001 · Customer without a khata · Today <time>
 line: By: Hamid Khan
 line: Paracetamol · 4 packet × Rs 50
 line: Subtotal: Rs 200
@@ -74,15 +74,15 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
-speechHidden: Latest bill. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
+speech: Latest bill: Rs 200. S-000001, Customer without a khata, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speechHidden: Latest bill. S-000001, Customer without a khata, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=LAST_TICKET, window=TODAY, ids=[])
 
 === Counter(facet=LAST_TICKET, window=THIS_MONTH, ids=[])
 mood: CALM
 label: Latest bill
 figure: Rs 200
-line: S-000001 · Walk-in customer · Today <time>
+line: S-000001 · Customer without a khata · Today <time>
 line: By: Hamid Khan
 line: Paracetamol · 4 packet × Rs 50
 line: Subtotal: Rs 200
@@ -90,8 +90,8 @@ line: Paid now: Rs 200
 line: Cash: Rs 200
 open: CounterSaleActivity
 money: true
-speech: Latest bill: Rs 200. S-000001, Walk-in customer, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
-speechHidden: Latest bill. S-000001, Walk-in customer, Today <time> By: Hamid Khan. [an amount left out]
+speech: Latest bill: Rs 200. S-000001, Customer without a khata, Today <time> By: Hamid Khan. Paracetamol, 4 packet times Rs 50. Subtotal: Rs 200. Paid now: Rs 200. Cash: Rs 200.
+speechHidden: Latest bill. S-000001, Customer without a khata, Today <time> By: Hamid Khan. [an amount left out]
 ask: Counter(facet=LAST_TICKET, window=THIS_MONTH, ids=[])
 
 === Counter(facet=BY_CASHIER, window=null, ids=[])
@@ -306,11 +306,11 @@ mood: CALM
 label: Why goods came back · Today
 figure: 1
 line: Wrong strength: 1 · Rs 50
-row: party=0 | Wrong strength | Rs 50 | R-000001 · Walk-in customer · Hamid Khan · Today <time> | open=CounterSaleActivity
+row: party=0 | Wrong strength | Rs 50 | R-000001 · Customer without a khata · Hamid Khan · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
-speech: Why goods came back, Today: 1. Wrong strength: 1, Rs 50. Wrong strength, Rs 50, R-000001, Walk-in customer, Hamid Khan, Today <time>
-speechHidden: Why goods came back, Today. Wrong strength, R-000001, Walk-in customer, Hamid Khan, Today <time> [an amount left out]
+speech: Why goods came back, Today: 1. Wrong strength: 1, Rs 50. Wrong strength, Rs 50, R-000001, Customer without a khata, Hamid Khan, Today <time>
+speechHidden: Why goods came back, Today. Wrong strength, R-000001, Customer without a khata, Hamid Khan, Today <time> [an amount left out]
 ask: Counter(facet=RETURN_REASONS, window=null, ids=[])
 
 === Counter(facet=RETURN_REASONS, window=TODAY, ids=[])
@@ -318,11 +318,11 @@ mood: CALM
 label: Why goods came back · Today
 figure: 1
 line: Wrong strength: 1 · Rs 50
-row: party=0 | Wrong strength | Rs 50 | R-000001 · Walk-in customer · Hamid Khan · Today <time> | open=CounterSaleActivity
+row: party=0 | Wrong strength | Rs 50 | R-000001 · Customer without a khata · Hamid Khan · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
-speech: Why goods came back, Today: 1. Wrong strength: 1, Rs 50. Wrong strength, Rs 50, R-000001, Walk-in customer, Hamid Khan, Today <time>
-speechHidden: Why goods came back, Today. Wrong strength, R-000001, Walk-in customer, Hamid Khan, Today <time> [an amount left out]
+speech: Why goods came back, Today: 1. Wrong strength: 1, Rs 50. Wrong strength, Rs 50, R-000001, Customer without a khata, Hamid Khan, Today <time>
+speechHidden: Why goods came back, Today. Wrong strength, R-000001, Customer without a khata, Hamid Khan, Today <time> [an amount left out]
 ask: Counter(facet=RETURN_REASONS, window=TODAY, ids=[])
 
 === Counter(facet=RETURN_REASONS, window=THIS_MONTH, ids=[])
@@ -330,11 +330,11 @@ mood: CALM
 label: Why goods came back · This month
 figure: 1
 line: Wrong strength: 1 · Rs 50
-row: party=0 | Wrong strength | Rs 50 | R-000001 · Walk-in customer · Hamid Khan · Today <time> | open=CounterSaleActivity
+row: party=0 | Wrong strength | Rs 50 | R-000001 · Customer without a khata · Hamid Khan · Today <time> | open=CounterSaleActivity
 open: CounterSaleActivity
 money: true
-speech: Why goods came back, This month: 1. Wrong strength: 1, Rs 50. Wrong strength, Rs 50, R-000001, Walk-in customer, Hamid Khan, Today <time>
-speechHidden: Why goods came back, This month. Wrong strength, R-000001, Walk-in customer, Hamid Khan, Today <time> [an amount left out]
+speech: Why goods came back, This month: 1. Wrong strength: 1, Rs 50. Wrong strength, Rs 50, R-000001, Customer without a khata, Hamid Khan, Today <time>
+speechHidden: Why goods came back, This month. Wrong strength, R-000001, Customer without a khata, Hamid Khan, Today <time> [an amount left out]
 ask: Counter(facet=RETURN_REASONS, window=THIS_MONTH, ids=[])
 
 === Counter(facet=RETURN_WAYS, window=null, ids=[])
