@@ -498,9 +498,9 @@
     <string name="delete_cheque">حذف چک</string>
 
     <string name="cleared_confirm">با علامت «وصول‌شده»، پرداخت در دفتر %1$s ثبت و مانده تغییر می‌کند. فقط وقتی این کار را بکنید که پول واقعاً به حساب رسیده باشد.</string>
-    <string name="bounced_confirm">چک برگشتی پرداخت نیست — مبلغ همچنان بدهکاری است. چیزی در دفتر ثبت نمی‌شود.</string>
+    <string name="bounced_confirm">چک برگشتی پرداخت نیست — مبلغ هنوز تسویه نشده است. چیزی در دفتر ثبت نمی‌شود.</string>
     <string name="cheque_cleared_posted">وصول شد — پرداخت در دفتر ثبت شد</string>
-    <string name="cheque_marked_bounced">برگشتی علامت خورد. مبلغ همچنان طلب است.</string>
+    <string name="cheque_marked_bounced">برگشتی علامت خورد. مبلغ هنوز تسویه نشده است.</string>
     <string name="cheque_marked_cancelled">باطل‌شده علامت خورد</string>
     <string name="select_party_first">ابتدا مشتری یا تأمین‌کننده‌ای از فهرست خود انتخاب کنید.</string>
     <string name="pick_date_first">لطفاً تاریخ نوشته‌شده روی چک را انتخاب کنید.</string>
@@ -508,7 +508,7 @@
 
     <!-- Search & sort -->
     <string name="search_parties">نام یا شماره</string>
-    <string name="search_entries">یادداشت یا کالا</string>
+    <string name="search_entries">یادداشت، کالا یا مبلغ</string>
     <string name="sort">مرتب‌سازی</string>
     <string name="filter_type_all">همه</string>
     <string name="filter_type_customers">مشتریان</string>
@@ -542,7 +542,7 @@
     <string name="photo_saved">عکس ذخیره شد</string>
     <string name="photo_removed">عکس حذف شد</string>
     <string name="photo_save_failed">آن تصویر ذخیره نشد. لطفاً تصویر دیگری انتخاب کنید.</string>
-    <string name="photo_privacy_note">عکس روی همین گوشی می‌ماند. هرگز برای ما فرستاده نمی‌شود؛ فقط پشتیبان Drive خودتان، اگر روشنش کنید، آن را می‌برد. و عمداً روی صورت‌حساب‌ها نمی‌آید — صورت‌حساب دست‌به‌دست می‌شود و مشتری شما رضایت نداده که چهره‌اش همراه آن برود.</string>
+    <string name="photo_privacy_note">عکس روی همین گوشی می‌ماند. هرگز برای ما فرستاده نمی‌شود؛ فقط پشتیبان Drive خودتان، اگر روشنش کنید، آن را می‌برد. روی صورت‌حساب نمی‌آید مگر آن را در «پروفایل کسب‌وکار» روشن کنید — صورت‌حساب دست‌به‌دست می‌شود و شاید مشتری شما نخواهد چهره‌اش همراه آن برود.</string>
     <string name="edit_party">ویرایش مشخصات</string>
     <string name="delete_party">حذف</string>
 
@@ -1032,7 +1032,7 @@
     <!-- Google Drive backup -->
     <string name="drive_section">پشتیبان‌گیری ابری</string>
     <string name="file_section">پشتیبان‌گیری در فایل</string>
-    <string name="drive_not_connected">حساب Google خود را وصل کنید تا دفترتان خودکار در Google Drive خودتان پشتیبان‌گیری شود. گوشی را عوض کنید، دوباره وارد شوید، همه‌چیز برمی‌گردد. داده‌ها در Drive خودتان می‌ماند؛ هرگز نزد ما نمی‌آید.</string>
+    <string name="drive_not_connected">حساب Google خود را وصل کنید تا دفترتان در Google Drive خودتان پشتیبان‌گیری شود. گوشی را عوض کنید، دوباره وارد شوید، سوابقتان برمی‌گردد. پشتیبان‌گیری خودکار و عکس‌ها را هم روشن کنید تا آن‌ها هم برگردند. داده‌ها در Drive خودتان می‌ماند؛ هرگز نزد ما نمی‌آید.</string>
     <string name="drive_connected">متصل به‌عنوان %1$s. آخرین پشتیبان ابری: %2$s</string>
     <string name="drive_connected_never">متصل به‌عنوان %1$s. هنوز پشتیبان ابری نیست \u2014 روی «اکنون در Drive پشتیبان بگیر» بزنید.</string>
     <string name="drive_backup_now">اکنون در Drive پشتیبان بگیر</string>
@@ -1594,7 +1594,7 @@
     <string name="notif_backup_body">بیش از یک هفته از آخرین پشتیبان گذشته است. سوابق شما فقط روی همین گوشی است.</string>
     <string name="notif_backup_body_pc">بیش از یک هفته از آخرین پشتیبان گذشته است. سوابق شما فقط روی همین رایانه است.</string>
     <string name="notif_backup_failed_title">پشتیبان‌گیری خودکار ناموفق شد</string>
-    <string name="notif_backup_failed_body">روشن خاتا نتوانست در درایو پشتیبان بگیرد. اینترنت را بررسی کنید — دوباره به‌طور خودکار تلاش می‌کند.</string>
+    <string name="notif_backup_failed_body">روشن خاتا نتوانست در درایو پشتیبان بگیرد. دلیل آن در بخش پشتیبان‌گیری آمده است. دوباره به‌طور خودکار تلاش می‌کند.</string>
 
     <!-- Business card -->
     <string name="biz_card">کارت فروشگاه</string>
@@ -1617,9 +1617,9 @@
     <string name="help_version">نسخه %1$s</string>
 
     <string name="faq_q_backup">اگر گوشی‌ام گم شود، دفترم چطور محفوظ می‌ماند؟</string>
-    <string name="faq_a_backup">از صفحه اصلی پشتیبان‌گیری و بازیابی را باز کنید و با حساب گوگل خودتان وارد شوید. دفترتان در درایو خودتان ذخیره می‌شود، جایی که فقط شما به آن دسترسی دارید. هفته‌ای یک بار این کار را بکنید تا گم شدن گوشی فقط یک گوشی برایتان آب بخورد، نه حساب‌هایتان.</string>
+    <string name="faq_a_backup">از صفحه اصلی پشتیبان‌گیری و بازگردانی را باز کنید و با حساب گوگل خودتان وارد شوید. دفترتان در درایو خودتان ذخیره می‌شود، جایی که فقط شما به آن دسترسی دارید. هفته‌ای یک بار این کار را بکنید تا گم شدن گوشی فقط یک گوشی برایتان آب بخورد، نه حساب‌هایتان.</string>
     <string name="faq_q_restore">گوشی‌ام را عوض کرده‌ام. دفترم را چطور برگردانم؟</string>
-    <string name="faq_a_restore">روشن خاتا را روی گوشی جدید نصب کنید، پشتیبان‌گیری و بازیابی را باز کنید، بازیابی را بزنید و با همان حساب گوگل وارد شوید. برنامه از درایو می‌پرسد چه مغازه‌هایی دارد و آن‌ها را با نام فهرست می‌کند — می‌توانید یکی یا همه را برگردانید. آنچه پس از آخرین پشتیبان ثبت شده در آن نیست.</string>
+    <string name="faq_a_restore">روشن خاتا را روی گوشی جدید نصب کنید، پشتیبان‌گیری و بازگردانی را باز کنید، «بازگردانی از Drive» را بزنید و با همان حساب گوگل وارد شوید. برنامه از درایو می‌پرسد چه مغازه‌هایی دارد و آن‌ها را با نام فهرست می‌کند — می‌توانید یکی یا همه را برگردانید. آنچه پس از آخرین پشتیبان ثبت شده در آن نیست.</string>
     <string name="faq_q_business">دو مغازه دارم. می‌توانم هر دو را در برنامه نگه دارم؟</string>
     <string name="faq_a_business">بله. در بالای صفحه اصلی روی نام مغازه بزنید، سپس افزودن کسب‌وکار. هر مغازه دفتر کاملاً جداگانه‌ای دارد — مشتریان، ثبت‌ها و عکس‌های جدا — و پشتیبان هر کدام هم جداست. برای جابه‌جایی روی نام بزنید. برای گزینه‌های بیشتر نگه دارید — تغییر نام یا حذف.</string>
     <string name="faq_q_snapshot">امروز مشکلی پیش آمد. می‌توانم به دیروز برگردم؟</string>
@@ -1643,8 +1643,8 @@
     <string name="about_version">نسخه %1$s</string>
     <string name="about_what">دفتری برای پیشخوان مغازه. حساب مشتریان، نقدی روزانه، چک‌ها، فاکتورهای تأمین‌کننده و اقساط — همان‌طور که روی کاغذ نگه داشته می‌شوند، و به زبانی که مغازه با آن اداره می‌شود. یک مغازه یا چند تا، هرکدام دفتر خودش.</string>
     <string name="about_privacy_title">حساب‌های شما مال خودتان می‌ماند</string>
-    <string name="about_privacy_body">همه چیز روی همین گوشی ذخیره می‌شود. ما هرگز مشتریان شما، شماره‌هایشان، یا بدهی کسی را نمی‌بینیم. پشتیبان هم به درایو خودتان می‌رود — نه به ما.</string>
-    <string name="about_privacy_body_pc">همه چیز روی همین رایانه ذخیره می‌شود. ما هرگز مشتریان شما، شماره‌هایشان، یا بدهی کسی را نمی‌بینیم. پشتیبان‌ها روی همین رایانه و در پوشه‌ای که انتخاب می‌کنید، مثل فلش یا پوشهٔ گوگل درایو، می‌مانند — نه نزد ما.</string>
+    <string name="about_privacy_body">همه چیز روی همین گوشی ذخیره می‌شود. ما هرگز مشتریان شما، شماره‌هایشان، یا بدهی کسی را نمی‌بینیم. پشتیبان هم به درایو خودتان می‌رود — نه به ما. فقط اگر خودتان روشن کنید، نسخه‌ای قفل‌شده که ما نمی‌توانیم بخوانیم از این گوشی بیرون می‌رود: پیوند حساب مشتری، همگام‌سازی زنده یا نسخهٔ وارث.</string>
+    <string name="about_privacy_body_pc">همه چیز روی همین رایانه ذخیره می‌شود. ما هرگز مشتریان شما، شماره‌هایشان، یا بدهی کسی را نمی‌بینیم. پشتیبان‌ها روی همین رایانه و در پوشه‌ای که انتخاب می‌کنید، مثل فلش یا پوشهٔ گوگل درایو، می‌مانند — نه نزد ما. فقط اگر خودتان روشن کنید، نسخه‌ای قفل‌شده که ما نمی‌توانیم بخوانیم از این رایانه بیرون می‌رود: پیوند حساب مشتری، همگام‌سازی زنده یا نسخهٔ وارث.</string>
     <string name="about_privacy_policy">سیاست حریم خصوصی</string>
     <string name="about_maker">ساخته‌شده توسط Innovation 313</string>
     <string name="party_exists_title">شاید این از قبل در دفتر شما باشد</string>
@@ -3567,7 +3567,7 @@
     <string name="pos_grand_total">جمع کل</string>
     <string name="pos_paid">پرداخت‌شده</string>
     <string name="pos_to_account">به حساب</string>
-    <string name="pos_change">باقی‌مانده</string>
+    <string name="pos_change">پول برگشتی مشتری</string>
     <string name="pos_add_payment">افزودن پرداخت</string>
     <string name="pos_pay_full_cash">همه نقد</string>
     <string name="pos_reference_hint">مرجع (شماره تراکنش، شماره چک)</string>
@@ -3941,7 +3941,7 @@
     <string name="cd_scan">برای پرداخت اسکن کنید</string>
     <string name="cd_qr_note">QR مبلغ را ندارد: پیش از پرداخت، مبلغ را در گوشی خود بررسی کنید.</string>
     <string name="cd_welcome">خوش آمدید</string>
-    <string name="cd_change">باقی‌مانده: %1$s</string>
+    <string name="cd_change">پول برگشتی: %1$s</string>
     <string name="transfer_title">ارسال موجودی به فروشگاه دیگر</string>
     <string name="transfer_to">به کدام فروشگاه</string>
     <string name="transfer_help">کالا از موجودی این فروشگاه خارج و به موجودی فروشگاه دیگر وارد می‌شود، با تطبیق بارکد و در غیر این صورت نام (کالایی که آنجا نیست افزوده می‌شود). هر دو دفتر یک ردیف با همان شماره نگه می‌دارند.</string>
@@ -4334,7 +4334,7 @@
     <string name="shops_found">مغازه‌های دیگری روی این رایانه پیدا شد: %1$s. دوباره افزوده شوند؟</string>
     <string name="live_title_pc">همگام‌سازی زنده با گوشی</string>
     <string name="backup_prot_explain_pc">هر فایل پشتیبانی که روی این رایانه ذخیره کنید و هر نسخه در پوشه بیرونی با رمز عبور شما قفل می‌شود. نسخه‌های روزانه‌ای که برنامه برای خودش نگه می‌دارد قفل نمی‌شوند.</string>
-    <string name="photo_privacy_note_pc">این عکس روی همین رایانه می‌ماند. هرگز برای ما فرستاده نمی‌شود. عمداً روی صورت‌حساب نمی‌آید، چون صورت‌حساب دست‌به‌دست می‌شود.</string>
+    <string name="photo_privacy_note_pc">این عکس روی همین رایانه می‌ماند. هرگز برای ما فرستاده نمی‌شود و روی صورت‌حساب‌هایی که این رایانه چاپ می‌کند نمی‌آید.</string>
     <string name="bill_photo_missing_pc">عکس این فاکتور روی این رایانه نیست</string>
     <string name="radar_switch_help_pc">در صفحه هر مشتری نشان می‌دهد که معمولاً چگونه می‌پردازد و پرداخت بعدی کی محتمل است. فقط روی همین رایانه؛ مشتری هرگز آن را نمی‌بیند.</string>
     <string name="faq_a_delete_pc">سطل بازیافت، در منوی «بیشتر» در بالا. مشتریان و ثبت‌های حذف‌شده آنجا می‌مانند و برمی‌گردند.</string>
@@ -4343,6 +4343,40 @@
     <string name="bp_qr_help_pc">QR پرداخت شما، برای فاکتورها.</string>
     <string name="rate_list_none_pc">هنوز هیچ محصولی قیمت ندارد. «محصولات و موجودی» را باز کنید، یک محصول و سپس «ویرایش مشخصات» را انتخاب کنید و قیمت نقدی یا نسیه را وارد کنید.</string>
     <string name="bill_photo_attached_pc">فاکتور پیوست شد — برای تغییر کلیک کنید</string>
+    <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
+    <string name="import_balance_from">مانده از این ستون خوانده شد: %1$s</string>
+    <string name="import_balance_sides">مانده = %1$s منهای %2$s</string>
+    <string name="import_columns_unclear">این فایل بیش از یک ستون عددی دارد (%1$s) و نام هیچ‌کدام Balance نیست. نام ستون درست را Balance بگذارید و فایل را دوباره انتخاب کنید.</string>
+    <string name="import_is_excel">این فایل Excel است. در Excel گزینه Save As و سپس CSV UTF-8 را بزنید و آن فایل را اینجا انتخاب کنید.</string>
+    <string name="import_not_a_list">این فایل فهرستی نیست که برنامه بتواند بخواند. یک فایل CSV انتخاب کنید.</string>
+    <string name="import_total_rows">ردیف‌های جمع کل کنار گذاشته شد: %1$d</string>
+    <string name="import_twice">نام تکراری در این فایل، کنار گذاشته شد: %1$s</string>
+    <string name="import_in_bin">در سطل بازیافت، کنار گذاشته شد: %1$d</string>
+    <string name="import_suppliers">تأمین‌کنندگان در میان آن‌ها: %1$d</string>
+    <string name="import_last_rows">آخرین ردیف‌های فایل</string>
+    <string name="import_reading">در حال خواندن فایل…</string>
+    <string name="products_import_from">نام از ستون: %1$s. قیمت از ستون: %2$s.</string>
+    <string name="products_import_unreadable">رقم‌هایی که خوانده نشد و کنار گذاشته شد: %1$d</string>
+    <string name="products_import_repeats">ردیف‌های تکراری محصول در این فایل، کنار گذاشته شد: %1$d</string>
+    <string name="adjust_undo_hint">اشتباهی نوشتید؟ «دیگر» را انتخاب کنید و دوباره اضافه‌اش کنید.</string>
+    <string name="merge_different_kinds">یکی مشتری است و دیگری تأمین‌کننده. حساب مشتری نگه داشته می‌شود تا نقد روزهای بسته‌شده درست بماند.</string>
+    <string name="staff_rename_open_shift">شیفت %1$s باز است. اول آن را ببندید، سپس نام را عوض کنید.</string>
+    <string name="audit_staff_added">کارمند افزوده شد</string>
+    <string name="audit_staff_edited">مشخصات کارمند تغییر کرد</string>
+    <string name="audit_staff_removed">کارمند حذف شد</string>
+    <string name="audit_staff_paid">به کارمند پرداخت شد</string>
+    <string name="audit_signature_replaced">امضا دوباره گرفته شد</string>
+    <string name="audit_shop_details">مشخصات مغازه تغییر کرد</string>
+    <string name="notif_open_to_see">برای دیدن، برنامه را باز کنید.</string>
+    <string name="drive_fail_storage">فضای Google شما پر است، پس پشتیبان تازه ساخته نشد. در حساب Google خود کمی فضا خالی کنید. پشتیبان قبلی شما دست‌نخورده است.</string>
+    <string name="drive_fail_permission">Google Drive دیگر به این برنامه اجازه نمی‌دهد. در بخش پشتیبان‌گیری دوباره Google Drive را وصل کنید. پشتیبان قبلی شما دست‌نخورده است.</string>
+    <string name="drive_fail_signin">ورود شما به Google پایان یافته است. در بخش پشتیبان‌گیری دوباره وارد شوید. پشتیبان قبلی شما دست‌نخورده است.</string>
+    <string name="drive_fail_phone_full">این گوشی جایی برای ساختن پشتیبان ندارد. کمی فضا خالی کنید و دوباره تلاش کنید.</string>
+    <string name="drive_fail_other">پشتیبان‌گیری در Google Drive انجام نشد (%1$s). پشتیبان قبلی شما دست‌نخورده است.</string>
+    <string name="register_bill_no_items">فاکتور بدون کالا</string>
+    <string name="register_sent_back">برگشت به تأمین‌کننده</string>
+    <string name="bills_with_bill_only">تأمین‌کنندگان دارای فاکتور</string>
+    <string name="live_pending_not_taken">دفتر گوشی اضافه نشد و هیچ مغازه‌ای تغییر نکرد. گوشی را دوباره وصل کنید.</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d اصلاح ثبت شد</item>
         <item quantity="other">%1$d اصلاح ثبت شد</item>

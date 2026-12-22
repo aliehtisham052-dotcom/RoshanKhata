@@ -178,7 +178,7 @@
     <string name="tile_bills">Bill</string>
     <string name="tile_expiry">Expiry</string>
     <string name="tile_card">Card</string>
-    <string name="tile_bin">Raddi</string>
+    <string name="tile_bin">Recycle Bin</string>
     <string name="tile_products">Maal</string>
     <string name="tile_zakat">Zakat</string>
     <string name="tile_insights">Insights</string>
@@ -187,7 +187,7 @@
     <string name="today_gap">Cash kami</string>
     <string name="today_chip">%1$s · %2$s</string>
     <string name="ledger_pdf_button">PDF</string>
-    <string name="ledger_report_generating">Ledger report ban rahi hai…</string>
+    <string name="ledger_report_generating">Khata Report ban rahi hai…</string>
     <string name="ledger_report_failed">Report nahi ban saki.</string>
     <string name="ledger_report_title">Khata Report</string>
     <string name="ledger_report_empty">Is muddat mein koi entry nahi.</string>
@@ -496,7 +496,7 @@
     <string name="cheque_note_prefix">Cheque %1$s</string>
 
     <string name="search_parties">Naam ya number</string>
-    <string name="search_entries">Note ya maal</string>
+    <string name="search_entries">Note, maal ya raqam</string>
     <string name="sort">Tarteeb</string>
     <string name="filter_type_all">Sab</string>
     <string name="filter_type_customers">Gaahak</string>
@@ -529,7 +529,7 @@
     <string name="photo_saved">Tasveer mehfooz ho gayi</string>
     <string name="photo_removed">Tasveer hata di gayi</string>
     <string name="photo_save_failed">Ye tasveer mehfooz nahi ho saki. Doosri chunein.</string>
-    <string name="photo_privacy_note">Tasveer isi phone par rehti hai. Hamen kabhi nahi bheji jati; sirf aap ka apna Drive backup, agar aap chalu karein, ise le jata hai. Aur jaan boojh kar statement par nahi lagai jati — statement aage bheji jati hai, aur aap ke gahak ne apni tasveer ke safar ki ijazat nahi di.</string>
+    <string name="photo_privacy_note">Tasveer isi phone par rehti hai. Hamen kabhi nahi bheji jati; sirf aap ka apna Drive backup, agar aap chalu karein, ise le jata hai. Statement par ye tab tak nahi lagti jab tak aap Business Profile mein ise chalu na karein — statement aage bheji jati hai, aur shayad aap ka gahak na chahe ke us ki tasveer saath jaye.</string>
     <string name="edit_party">Tafseel badlein</string>
     <string name="delete_party">Delete Karein</string>
 
@@ -574,8 +574,8 @@
     <string name="cash_in">Raqam aayi</string>
     <string name="cash_out">Raqam gayi</string>
     <string name="cash_net">Khalis</string>
-    <string name="cash_income">Aamdani</string>
-    <string name="cash_expense">Kharch</string>
+    <string name="cash_income">Raqam aayi</string>
+    <string name="cash_expense">Raqam gayi</string>
     <string name="cash_category_hint">Qism (kiraya, mazdoori…)</string>
     <string name="no_cash_entries">Cashbook mein abhi koi entry nahi.\n\nYe us raqam ke liye hai jo kisi gahak se judi nahi — kiraya, bijli, tankhwahein, tel, naqd farokht.</string>
     <string name="enter_category">Meherbani kar ke madd likhein</string>
@@ -623,7 +623,7 @@
     <string name="save_backup">Backup Mehfooz Karein</string>
 
     <string name="restore_warning_title">Sab kuch badal dein?</string>
-    <string name="restore_warning_message">Bahali Roshan Khata mein maujood har cheez ko is file ke mawad se badal degi:\n\n%1$d gahak/supplier\n%2$d khata entries\n%3$d cheque\n%4$d cashbook entries\n%5$d adaigi mansoobay\n%6$d supplier bill\n%7$d invoice\n\nJo kuch is phone par ab hai wo chala jayega. Agar yahan aisi entries hain jo backup mein nahi, to pehle IS ka backup lein.\n\nYeh khata pehle rozana copies mein mehfooz ho jata hai, is liye restore wahan se wapas ho sakta hai.</string>
+    <string name="restore_warning_message">Bahali Roshan Khata mein maujood har cheez ko is file ke mawad se badal degi:\n\n%1$d gahak/supplier\n%2$d khata entries\n%3$d cheque\n%4$d cashbook entries\n%5$d adaigi mansoobay\n%6$d supplier bill\n%7$d invoice\n\nJo kuch is phone par ab hai wo chala jayega. Agar yahan aisi entries hain jo backup mein nahi, to pehle is phone ke maujooda khate ka backup lein.\n\nYeh khata pehle rozana copies mein mehfooz ho jata hai, is liye aap wahan se purani halat par laut sakte hain.</string>
     <string name="restore_replace">Sab kuch badal dein</string>
     <string name="restore_done">Bahal ho gaya</string>
     <string name="restore_failed">Bahali nakaam: %1$s</string>
@@ -656,7 +656,7 @@
     <string name="close_plan">Mukammal Nishan Zad Karein</string>
     <string name="delete_plan">Mansooba delete karein</string>
     <string name="record_payment_title">Adaigi darj karein</string>
-    <string name="record_payment_help">Is se %1$s ke khate mein ek entry hogi, jo un ka wajib kam karegi. Do baar shumar nahi hota.</string>
+    <string name="record_payment_help">Is se %1$s ke khate mein ek entry hogi, is se un ke zimme raqam kam ho jayegi. Do baar shumar nahi hota.</string>
     <string name="payment_recorded">Adaigi darj ho kar khate mein chali gayi</string>
     <string name="plan_closed_msg">Mansooba mukammal nishan zad hua</string>
     <string name="plan_overpay_warning">Ye adaigi mansoobay ki baqi raqam (%1$s) se zyada hai. Phir bhi poori raqam khate mein darj hogi — mehfooz karne se pehle raqam dekh lein.</string>
@@ -709,7 +709,7 @@
     <string name="snapshot_size_kb">%1$d KB</string>
     <string name="snapshot_restore_title">Is din par wapas jayein?</string>
     <string name="snapshot_restore_action">Bahal karein</string>
-    <string name="snapshot_restore_warning">Aap ka khata %1$s wali halat par chala jayega. Us din ke baad ka sab kuch khatam ho jayega.\n\nAaj ka khata pehle copy kar ke rakh liya jata hai, is liye ye wapas bhi ho sakta hai.</string>
+    <string name="snapshot_restore_warning">Aap ka khata %1$s wali halat par chala jayega. Us din ke baad ka sab kuch khatam ho jayega.\n\nAaj ka khata pehle copy kar ke rakh liya jata hai, is liye aap aaj wali halat par laut bhi sakte hain.</string>
     <string name="snapshot_restoring">Bahal ho raha hai…</string>
     <string name="snapshot_restored_title">Khata bahal ho gaya</string>
     <string name="snapshot_restored_body">App ab bahal kiye gaye khate ke sath dobara khulegi.</string>
@@ -749,7 +749,7 @@
 
     <string name="supplier_bills">Supplier Bills</string>
     <string name="bills_subtitle">Jo maal aap ne khareeda</string>
-    <string name="bill_ledger_note">Supplier ka wajib aap ke khate mein rehta hai, baqi sab ki tarah. Bill oopar kaghazi record jorta hai: bill number, batch number, expiry tareekhein.</string>
+    <string name="bill_ledger_note">Jo raqam aap ne supplier ko deni hai wo aap ke khate mein rehti hai, baqi sab ki tarah. Bill oopar kaghazi record jorta hai: bill number, batch number, expiry tareekhein.</string>
     <string name="add_bill">Bill shamil karein</string>
     <string name="no_bills">Abhi koi supplier bill nahi.\n\nJo khareedein usey darj karein — batch number aur expiry ke saath. Is se pata rehta hai ke har shai kahan se aayi, aur koi maal shelf par be-khabri mein kharab nahi hota.</string>
 
@@ -759,8 +759,8 @@
     <string name="bill_date">Bill ki tareekh</string>
     <string name="bill_due_date">Adaigi ki tareekh (ikhtiyari)</string>
     <string name="bill_paid_cash">Delivery par naqd ada kiya</string>
-    <string name="bill_paid_cash_help">Ye sirf us waqt lagayen jab fori ada kiya ho. Warna raqam aap ke khate mein un ke hisaab par jayegi, jo aap ka wajib hai.</string>
-    <string name="bill_credit_note">Ye aap ke khate mein ek entry ke taur par %2$s ke wajib mein %1$s jor dega.</string>
+    <string name="bill_paid_cash_help">Ye sirf us waqt lagayen jab fori ada kiya ho. Warna raqam aap ke khate mein un ke hisaab par jayegi, yaani aap ne unhein deni hai.</string>
+    <string name="bill_credit_note">Ye aap ke khate mein ek entry ke taur par us raqam mein %1$s jor dega jo aap ne %2$s ko deni hai.</string>
 
     <string name="bill_items_title">Delivery mein kya tha</string>
     <string name="add_item">Cheez shamil karein</string>
@@ -848,7 +848,7 @@
     <string name="receipt_owes">%1$s ne %2$s ko dena hai</string>
     <string name="receipt_settled">Hisaab barabar</string>
     <string name="bill_to_credit">Naqd ada nahi hua: udhaar mein daalein</string>
-    <string name="bill_to_credit_msg">%1$s aap ke khate mein %2$s ke wajib mein jur jayega, aur galla is bill ko naqd ada shuda nahi ginega.</string>
+    <string name="bill_to_credit_msg">%1$s aap ke khate mein us raqam mein jur jayega jo aap ne %2$s ko deni hai, aur galla is bill ko naqd ada shuda nahi ginega.</string>
     <string name="bill_paid_how">Ye bill kaise ada hua?</string>
     <string name="bill_paid_credit">Udhaar par</string>
     <string name="bill_paid_now">Abhi ada · %1$s</string>
@@ -873,10 +873,10 @@
     <string name="invoice_needs_item">Pehle kam az kam ek cheez shamil karein.</string>
     <string name="invoice_saved">Invoice mehfooz ho gayi.</string>
     <string name="invoice_total">Kul: %1$s</string>
-    <string name="invoice_received_line">Mosool: %1$s</string>
+    <string name="invoice_received_line">Wusool: %1$s</string>
     <string name="invoice_balance_due_line">Baqaya raqam: %1$s</string>
     <string name="invoice_subtotal">Zaili majmua: %1$s</string>
-    <string name="invoice_discount_line">Discount (%1$s%%): −%2$s</string>
+    <string name="invoice_discount_line">Riayat (%1$s%%): −%2$s</string>
     <string name="invoice_tax_line">Tax (%1$s%%): %2$s</string>
     <string name="invoice_deleted">Invoice delete ho gayi.</string>
     <string name="delete_invoice_confirm">%1$s delete karein? Ye Recycle Bin mein jayega, 30 din ke andar wapas la sakte hain.</string>
@@ -917,7 +917,7 @@
     <string name="invoice_more_options">Mazeed options (ikhtiyari)</string>
     <string name="invoice_settings_title">Invoice Settings</string>
     <string name="invoice_settings_subtitle">Jo cheez ye dukaan kabhi istemal nahi karti usay band kar dein — har nayi invoice ke liye band rahegi.</string>
-    <string name="invoice_feature_discount">Discount</string>
+    <string name="invoice_feature_discount">Riayat</string>
     <string name="invoice_feature_discount_desc">Invoice ke total mein se feesad kami.</string>
     <string name="invoice_feature_tax">Tax</string>
     <string name="invoice_feature_tax_desc">Discount ke baad shamil hone wala feesad.</string>
@@ -1004,7 +1004,7 @@
 
     <string name="drive_section">Cloud backup</string>
     <string name="file_section">File mein backup</string>
-    <string name="drive_not_connected">Apna Google account jorein to aap ka Khata aap ki APNI Google Drive mein khudkar backup hota rahega. Phone badlein, dobara sign in karein, sab wapas. Data aap ki Drive mein rehta hai; hamare paas kabhi nahi aata.</string>
+    <string name="drive_not_connected">Apna Google account jorein to aap ka Khata aap ki APNI Google Drive mein backup ho sakta hai. Phone badlein, dobara sign in karein, aap ka record wapas. Khudkar backup aur tasveerein bhi chalu karein taake wo bhi wapas milein. Data aap ki Drive mein rehta hai; hamare paas kabhi nahi aata.</string>
     <string name="drive_connected">%1$s ke taur par jura hai. Aakhri cloud backup: %2$s</string>
     <string name="drive_connected_never">%1$s ke taur par jura hai. Abhi koi cloud backup nahi \u2014 “Drive Mein Backup” dabayein.</string>
     <string name="drive_backup_now">Abhi Drive Mein Backup Lein</string>
@@ -1012,7 +1012,7 @@
     <string name="drive_auto_backup">Khudkar backup</string>
     <string name="drive_auto_backup_hint">Jab bhi khatay mein tabdeeli ho, khud backup ho jata hai — Wi-Fi par zyada se zyada har 30 minute, mobile data par har 6 ghante. Aap kabhi bhi khud bhi backup le sakte hain.</string>
     <string name="auto_backup_offer_title">Khud ba khud backup karein?</string>
-    <string name="auto_backup_offer_body">Aap ka account jur gaya hai. Roshan Khata aap ki kitaab khud upload kar sakta hai jab bhi us mein tabdeeli ho, taake phone gum ya kharab hone par aap ka record saath na jaye.\n\nIse aap kabhi bhi isi screen se badal sakte hain.</string>
+    <string name="auto_backup_offer_body">Aap ka account jur gaya hai. Roshan Khata aap ka khata khud upload kar sakta hai jab bhi us mein tabdeeli ho, taake phone gum ya kharab hone par aap ka record saath na jaye.\n\nIse aap kabhi bhi isi screen se badal sakte hain.</string>
     <string name="auto_backup_offer_yes">Chaalu karein</string>
     <string name="auto_backup_offer_no">Abhi nahi</string>
     <string name="drive_restore">Drive Se Bahal Karein</string>
@@ -1566,7 +1566,7 @@
     <string name="notif_backup_body">Aakhri backup ko hafte se zyada ho gaya. Aap ka record sirf isi phone par hai.</string>
     <string name="notif_backup_body_pc">Aakhri backup ko hafte se zyada ho gaya. Aap ka record sirf isi computer par hai.</string>
     <string name="notif_backup_failed_title">Khudkar backup nakaam</string>
-    <string name="notif_backup_failed_body">Roshan Khata Drive par backup nahi kar saka. Internet dekhein — yeh khud dobara koshish karega.</string>
+    <string name="notif_backup_failed_body">Roshan Khata Drive par backup nahi kar saka. Wajah Backup mein likhi hai. Ye khud dobara koshish karega.</string>
 
     <!-- Business card -->
     <string name="biz_card">Dukaan Card</string>
@@ -1589,9 +1589,9 @@
     <string name="help_version">Version %1$s</string>
 
     <string name="faq_q_backup">Phone gum ho jaye to khata kaise mehfooz rahega?</string>
-    <string name="faq_a_backup">Home screen se Backup &amp; Restore kholein aur apne Google account se sign in karein. Aap ka khata aap hi ki Drive par mehfooz ho jayega, jahan sirf aap pahunch sakte hain. Hafte mein ek baar kar lein, phir phone gumne par sirf phone jayega, hisaab nahi.</string>
+    <string name="faq_a_backup">Home screen se Backup aur Bahali kholein aur apne Google account se sign in karein. Aap ka khata aap hi ki Drive par mehfooz ho jayega, jahan sirf aap pahunch sakte hain. Hafte mein ek baar kar lein, phir phone gumne par sirf phone jayega, hisaab nahi.</string>
     <string name="faq_q_restore">Phone badal liya hai. Khata wapas kaise laun?</string>
-    <string name="faq_a_restore">Naye phone par Roshan Khata install karein, Backup &amp; Restore kholein, Restore dabayein, aur wahi Google account se sign in karein. App Drive se poochhti hai ke us par kaun si dukaanein hain aur unhe naam ke sath dikhati hai — aap ek ya sab bahal kar sakte hain. Aakhri backup ke baad ka darj kiya hua us mein nahi hota.</string>
+    <string name="faq_a_restore">Naye phone par Roshan Khata install karein, Backup aur Bahali kholein, “Drive Se Bahal Karein” dabayein, aur wahi Google account se sign in karein. App Drive se poochhti hai ke us par kaun si dukaanein hain aur unhe naam ke sath dikhati hai — aap ek ya sab bahal kar sakte hain. Aakhri backup ke baad ka darj kiya hua us mein nahi hota.</string>
     <string name="faq_q_business">Meri do dukaanein hain. Kya dono app mein rakh sakta hoon?</string>
     <string name="faq_a_business">Ji haan. Home screen par upar apni dukaan ke naam par tap karein, phir Naya business shamil karein. Har dukaan ka bilkul alag khata rehta hai — alag customers, entries aur photos — aur har ek ka backup bhi alag. Naam par tap karke dukaan badlein. Zyada options ke liye der tak dabayein — naam badlein ya delete karein.</string>
     <string name="faq_q_snapshot">Aaj kuch kharab ho gaya. Kya kal wali halat par wapas ja sakta hoon?</string>
@@ -1615,8 +1615,8 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_what">Dukaan ke counter ka khata. Gahakon ke hisaab, rozana naqd, cheques, supplier bills aur qistein — jaise kaghaz par rakhe jate hain waise, aur usi zaban mein jis mein dukaan chalti hai. Ek dukaan ho ya kai, har ek ka apna khata.</string>
     <string name="about_privacy_title">Aap ka hisaab aap hi ka rehta hai</string>
-    <string name="about_privacy_body">Sab kuch isi phone par mehfooz hai. Hum aap ke gahak, unke number, ya kisi ka wajib kabhi nahi dekhte. Backup bhi aap hi ki Google Drive par jata hai — hamare paas nahi.</string>
-    <string name="about_privacy_body_pc">Sab kuch isi computer par mehfooz hai. Hum aap ke gahak, unke number, ya kisi ka wajib kabhi nahi dekhte. Backup isi computer par aur aap ke chune hue folder mein rehte hain, jaise USB ya Google Drive ka folder — hamare paas nahi.</string>
+    <string name="about_privacy_body">Sab kuch isi phone par mehfooz hai. Hum aap ke gahak, unke number, ya kis ne kitna dena hai, kabhi nahi dekhte. Backup bhi aap hi ki Google Drive par jata hai — hamare paas nahi. Sirf aap ke chalu karne par ek lock ki hui copy, jise hum parh nahi sakte, is phone se bahar jati hai: gahak ka khata link, live sync, ya waris ki copy.</string>
+    <string name="about_privacy_body_pc">Sab kuch isi computer par mehfooz hai. Hum aap ke gahak, unke number, ya kis ne kitna dena hai, kabhi nahi dekhte. Backup isi computer par aur aap ke chune hue folder mein rehte hain, jaise USB ya Google Drive ka folder — hamare paas nahi. Sirf aap ke chalu karne par ek lock ki hui copy, jise hum parh nahi sakte, is computer se bahar jati hai: gahak ka khata link, live sync, ya waris ki copy.</string>
     <string name="about_privacy_policy">Privacy Policy</string>
     <string name="about_maker">Innovation 313 ki tayyar karda</string>
     <string name="party_exists_title">Ye shayad pehle se aap ke khaate mein hai</string>
@@ -1698,7 +1698,7 @@
         <item quantity="other">%1$d entries jur gayin.</item>
     </plurals>
     <string name="link_goods_none">Jorne ko kuch baqi nahi.</string>
-    <string name="link_goods_failed">Entries nahi jur sakin. Aap ki kitab jaisi thi waisi hai.</string>
+    <string name="link_goods_failed">Entries nahi jur sakin. Aap ka khata jaisa tha waisa hai.</string>
 
     <string name="duplicate_customers">Duplicate Customers</string>
     <string name="duplicate_customers_subtitle">Records jo shayad ek hi shakhs ke do dafa hon</string>
@@ -1717,7 +1717,7 @@
     <string name="duplicate_merge_done">%1$s mein merge ho gaya.</string>
     <string name="duplicate_merge_failed">Merge nahi ho saka. Aap ka khata jaisa tha waisa hi hai.</string>
     <string name="duplicate_not_duplicate">Duplicate nahi hai</string>
-    <string name="duplicate_dismissed">Jab tak kuch badle, dobara nahi dikhega.</string>
+    <string name="duplicate_dismissed">Jab tak kuch na badle, dobara nahi dikhega.</string>
     <string name="stock_no_movement">abhi len den nahi</string>
     <string name="stock_units_differ">unit alag hain</string>
     <string name="stock_in_out">aaya %1$s  •  gaya %2$s</string>
@@ -1944,7 +1944,7 @@
     <string name="pdf_label_rate">RATE</string>
     <string name="pdf_label_amount">RAQAM</string>
     <string name="pdf_label_subtotal">Zaili Jama</string>
-    <string name="pdf_label_discount">Discount</string>
+    <string name="pdf_label_discount">Riayat</string>
     <string name="pdf_label_tax">Tax</string>
     <string name="pdf_label_extra_charges">Izafi Kharcha</string>
     <string name="pdf_label_total">KUL RAQAM</string>
@@ -2324,7 +2324,7 @@
     <string name="dayclose_counted">Abhi gina hua cash</string>
     <string name="dayclose_note_hint">Note, maslan chai, mazdoori</string>
     <string name="dayclose_help">Sirf woh khata entries gini jati hain jin par Cash likha ho; baghair tareeqe wali entries ka andaza nahi lagaya jata.</string>
-    <string name="dayclose_breakdown">+ Cashbook aamad %1$s\n+ Khate se cash wusool %2$s\n− Cashbook kharch %3$s\n− Khate se cash ada %4$s\n− Cash bill aur staff ko adaigi %6$s\n= Galle mein hona chahiye %5$s</string>
+    <string name="dayclose_breakdown">+ Cashbook mein raqam aayi %1$s\n+ Khate se cash wusool %2$s\n− Cashbook se raqam gayi %3$s\n− Khate se cash ada %4$s\n− Cash bill aur staff ko adaigi %6$s\n= Galle mein hona chahiye %5$s</string>
     <string name="dayclose_over">Hisaab se %1$s zyada</string>
     <string name="dayclose_short">%1$s kam</string>
     <string name="dayclose_match">Galla hisaab se mil gaya</string>
@@ -2368,7 +2368,7 @@
     <string name="return_qty_hint">Wapas jane wali miqdar</string>
     <string name="return_rate_hint">Fi unit credit rate</string>
     <string name="return_total">Supplier se credit: %1$s</string>
-    <string name="return_help">Supplier ke khate mein diye gaye maal ke taur par save hoga: batch ka stock kam hoga aur aap ka baqaya bhi.</string>
+    <string name="return_help">Supplier ke khate mein diye gaye maal ke taur par save hoga: batch ka stock kam hoga aur jo raqam aap ne use deni hai wo bhi.</string>
     <string name="return_note">Wapsi: %1$s · batch %2$s</string>
     <string name="return_saved">Wapsi supplier ke khate mein save ho gayi</string>
     <string name="return_bad_qty">Shelf par maujood miqdar tak likhein</string>
@@ -3397,7 +3397,7 @@
     <string name="products_no_match">Aap ki talaash se koi product nahi mila.</string>
     <string name="invoice_more_title">Discount, tax aur payment</string>
     <string name="invoice_more_sub">Sab ikhtiyari — chhorna ho to khaali rehne dein</string>
-    <string name="invoice_discount_label">Discount</string>
+    <string name="invoice_discount_label">Riayat</string>
     <string name="invoice_discount_kind_amount">Rs</string>
     <string name="invoice_discount_example">Maslan 5 (feesad)</string>
     <string name="invoice_discount_example_amount">Maslan 50 kam</string>
@@ -3414,7 +3414,7 @@
     <string name="invoice_sum_received">Mile</string>
     <string name="invoice_sum_balance">Baqi raqam</string>
     <string name="invoice_more_apply">Lagayen</string>
-    <string name="invoice_discount_amount_line">Discount: −%1$s</string>
+    <string name="invoice_discount_amount_line">Riayat: −%1$s</string>
     <string name="invoice_designs_tap">Neeche dekhne ke liye kisi par tap karein</string>
     <string name="invoice_design_position">%2$d mein se %1$d</string>
     <string name="invoice_filter_all">Sab</string>
@@ -3503,12 +3503,12 @@
     <string name="poster_desktop_flat">Computer par tasveerein saada (flat) banti hain; phone par ye 3D mein dikhti hain.</string>
 
     <!-- Windows 1.9.0 (20 Oct): the computer's book onto the phone, a repaired book, updates, reports. -->
-    <string name="wifi_take_button">Computer ki kitaab lein</string>
-    <string name="wifi_take_asking">Computer se us ki kitaab maang rahe hain…</string>
-    <string name="wifi_take_refused">Computer ne apni kitaab nahi di. Us ki “Phone se” wali khirki khuli honi chahiye; jo code wo abhi dikha raha hai wahi scan karein.</string>
-    <string name="book_recovered_title">Aap ki kitaab durust kar di gayi</string>
-    <string name="book_recovered_from">Kitaab ki file kharab thi aur parhi nahi ja saki. Ise %1$s ki bani hui naqal se dobara banaya gaya hai. Us naqal ke baad likhi gayi cheezein is mein nahi hain.</string>
-    <string name="book_recovered_none">Kitaab ki file kharab thi aur parhi nahi ja saki, aur is computer par koi mehfooz naqal bhi nahi mili. Kitaab khaali shuru ho rahi hai: apne phone ya kisi file se backup wapas layein.</string>
+    <string name="wifi_take_button">Computer ka khata lein</string>
+    <string name="wifi_take_asking">Computer se us ka khata maang rahe hain…</string>
+    <string name="wifi_take_refused">Computer ne apna khata nahi diya. Us ki “Phone se” wali khirki khuli honi chahiye; jo code wo abhi dikha raha hai wahi scan karein.</string>
+    <string name="book_recovered_title">Aap ka khata durust kar diya gaya</string>
+    <string name="book_recovered_from">Khate ki file kharab thi aur parhi nahi ja saki. Ise %1$s ki bani hui naqal se dobara banaya gaya hai. Us naqal ke baad likhi gayi cheezein is mein nahi hain.</string>
+    <string name="book_recovered_none">Khate ki file kharab thi aur parhi nahi ja saki, aur is computer par koi mehfooz naqal bhi nahi mili. Khata khali shuru ho raha hai: apne phone ya kisi file se backup wapas layein.</string>
     <string name="book_recovered_none_phone">Kitaab ki file kharab thi aur parhi nahi ja saki, aur is phone par koi mehfooz naqal bhi nahi mili. Kitaab khaali shuru ho rahi hai: Drive ya kisi file se backup wapas layein. Kharab file rakh li gayi hai.</string>
     <string name="book_corrupt_kept">Kharab file delete nahi ki gayi, rakh li gayi hai:\n%1$s</string>
     <string name="update_available">Naya version tayyar hai: %1$s</string>
@@ -3539,7 +3539,7 @@
     <string name="pos_grand_total">Kul</string>
     <string name="pos_paid">Abhi ada</string>
     <string name="pos_to_account">Khate mein</string>
-    <string name="pos_change">Baqaya wapsi</string>
+    <string name="pos_change">Gahak ko wapas dein</string>
     <string name="pos_add_payment">Payment shamil karein</string>
     <string name="pos_pay_full_cash">Sab naqd</string>
     <string name="pos_reference_hint">Hawala (transaction no., cheque no.)</string>
@@ -3558,7 +3558,7 @@
     <string name="pos_posted">Sale %1$s mehfooz ho gayi</string>
     <string name="pos_void">Sale mansookh karein</string>
     <string name="pos_void_reason">Mansookhi ki wajah</string>
-    <string name="pos_void_confirm">%1$s mansookh karein? Is ki khata aur cashbook ki qatarein raddi mein jayengi.</string>
+    <string name="pos_void_confirm">%1$s mansookh karein? Is ke khate aur cashbook ki entries Recycle Bin mein chali jayengi.</string>
     <string name="pos_voided">Mansookh</string>
     <string name="pos_void_correct">Mansookh kar ke durust karein</string>
     <string name="pos_void_corrected">%1$s mansookh ho gayi. Is ki cheezein bill par aa gayi hain: durust karein, phir sale mukammal karein.</string>
@@ -3598,7 +3598,7 @@
     <string name="products_import">CSV import</string>
     <string name="products_labels">Label print karein</string>
     <string name="products_import_plan">%1$d nayi products, %2$d update</string>
-    <string name="products_import_clash">%1$d qataron ka barcode kisi aur product par pehle se hai — wo code chhor diye jayenge</string>
+    <string name="products_import_clash">%1$d lines ka barcode kisi aur product par pehle se hai — wo code chhor diye jayenge</string>
     <string name="products_import_none">Is file mein koi product nahi mili</string>
     <string name="products_imported">%1$d products shamil, %2$d update</string>
     <string name="products_labels_assign">%1$d products ka barcode nahi — unhein dukaan ka apna (EAN-13) de kar print karein?</string>
@@ -3672,13 +3672,13 @@
     <string name="audit_manager_override">Manager ne ijazat di</string>
     <string name="audit_price_changed">Qeemat badli</string>
     <string name="audit_sign_in">Sign in</string>
-    <string name="audit_restore">Kitab bahal</string>
+    <string name="audit_restore">Khata bahal hua</string>
     <string name="audit_export">Export</string>
     <string name="audit_by">%1$s ne</string>
 
     <!-- Stock counts, valuation and purchase orders (POS Phase 6, 21 Oct 2026) -->
     <string name="stock_count_title">Stock ginein</string>
-    <string name="stock_count_help">Shelf par jo hai wo likhein; sirf farq likha jayega, sath kitab ka hindsa</string>
+    <string name="stock_count_help">Shelf par jo hai wo likhein; sirf farq likha jayega, saath khate ki ginti</string>
     <string name="stock_counted_hint">Gina</string>
     <string name="stock_adjust">Stock durust karein</string>
     <string name="adjust_qty_hint">Miqdar (+ andar, − bahar)</string>
@@ -3736,7 +3736,7 @@
     <string name="srep_gross">Majmui munafa</string>
     <string name="srep_expenses">Akhrajat (cashbook + staff ki tankhwah)</string>
     <string name="srep_net">Khalis munafa</string>
-    <string name="srep_net_unknown">Khalis munafa tab dikhega jab har bike hue maal ki laagat maloom ho. Laagat Maal mein likhein.</string>
+    <string name="srep_net_unknown">Khalis munafa tab dikhega jab har bike hue maal ki lagat maloom ho. Lagat Maal mein likhein.</string>
     <string name="srep_tax_rate">Sharah</string>
     <string name="srep_tax_base">Qabil-e-tax</string>
     <string name="srep_tax_amount">Tax</string>
@@ -3786,10 +3786,10 @@
     <string name="access_page_owner_only">Is safhe ke liye malik chahiye</string>
     <string name="access_signed_in_as">Sign in: %1$s</string>
     <plurals name="audit_seal_ok_rows">
-        <item quantity="one">%1$d qataar jaanchi gayi: app ke bahar ye badli ya hatayi nahi gayi</item>
-        <item quantity="other">%1$d qataarein jaanchi gayin: app ke bahar koi qataar badli ya hatayi nahi gayi</item>
+        <item quantity="one">%1$d indiraaj jaancha gaya: app ke bahar ye badla ya hataya nahi gaya</item>
+        <item quantity="other">%1$d indiraaj jaanche gaye: app ke bahar koi indiraaj badla ya hataya nahi gaya</item>
     </plurals>
-    <string name="audit_seal_broken">Qataar %1$d app ke bahar badli ya hatayi gayi hai</string>
+    <string name="audit_seal_broken">Indiraaj %1$d app ke bahar badla ya hataya gaya hai</string>
     <string name="audit_stock_count">Stock gina gaya</string>
     <string name="audit_stock_adjusted">Stock durust kiya gaya</string>
     <string name="audit_order_received">Order wusool hua</string>
@@ -3807,14 +3807,14 @@
     <string name="restore_loss_changed">Copy ke baad yahan badle ya mitaye gaye indiraajaat: %1$d</string>
     <string name="restore_loss_sales">Counter sales: %1$d</string>
     <string name="restore_loss_returns">Wapsiyan: %1$d</string>
-    <string name="restore_loss_cash">Cashbook ki qataarein: %1$d</string>
+    <string name="restore_loss_cash">Cashbook ke indiraaj: %1$d</string>
     <string name="restore_loss_cheques">Cheque: %1$d</string>
     <string name="restore_loss_bills">Supplier bill: %1$d</string>
     <string name="restore_loss_invoices">Invoice: %1$d</string>
     <string name="restore_loss_parties">Gahak aur supplier: %1$d</string>
     <string name="restore_loss_other">Copy ke baad yahan ki gayi stock ginti, din bandi, shifts, points, order aur mansookhiyan: %1$d</string>
     <string name="restore_loss_newest">Yahan sab se naya: %1$s · copy mein sab se naya: %2$s</string>
-    <string name="restore_loss_kept">Kuch badalne se pehle yeh khata rozana copies mein mehfooz ho jata hai, is liye restore wapas ho sakta hai.</string>
+    <string name="restore_loss_kept">Kuch badalne se pehle yeh khata rozana copies mein mehfooz ho jata hai, is liye aap wahan se purani halat par laut sakte hain.</string>
     <string name="restore_loss_agree">Main samajhta hoon ke yeh khatam ho jayenge</string>
     <string name="restore_loss_counting">Dekha ja raha hai ke is khate mein kya hai jo copy mein nahi…</string>
     <string name="snapshot_before_restore">Restore se pehle mehfooz · %1$s</string>
@@ -3913,10 +3913,10 @@
     <string name="cd_scan">Adaigi ke liye scan karein</string>
     <string name="cd_qr_note">QR mein raqam shamil nahi: adaigi se pehle apne phone par raqam dekh lein.</string>
     <string name="cd_welcome">Khush aamdeed</string>
-    <string name="cd_change">Wapsi: %1$s</string>
+    <string name="cd_change">Wapas milne wali raqam: %1$s</string>
     <string name="transfer_title">Stock doosri dukaan ko bhejein</string>
     <string name="transfer_to">Kis dukaan ko</string>
-    <string name="transfer_help">Saaman is dukaan ke stock se nikal kar doosri dukaan ke stock mein aata hai, barcode se mila kar, warna naam se (jo product wahan na ho woh bana di jati hai). Dono khaton mein ek hi number ki ek ek qataar rehti hai.</string>
+    <string name="transfer_help">Saaman is dukaan ke stock se nikal kar doosri dukaan ke stock mein aata hai, barcode se mila kar, warna naam se (jo product wahan na ho woh bana di jati hai). Dono khaton mein ek hi number ka ek ek indiraaj rehta hai.</string>
     <string name="transfer_done">%1$s, %2$s ko bhej diya</string>
     <string name="adjust_reason_transfer">Muntaqili</string>
     <string name="audit_transfer_out">Stock doosri dukaan ko bheja</string>
@@ -4134,7 +4134,7 @@
     <string name="live_status_relay">%1$s ke saath internet se live. Aakhri update: %2$s</string>
     <string name="live_relay_help">Jab phone dukaan ke WiFi se door ho to us ki tabdeeliyan Innovation 313 ke relay se guzarti hain, is khate ki apni chaabi se band: relay unhein parh nahi sakta, aur zyada se zyada 7 din rakhta hai. Dono devices ke liye ek hi switch. App band ho to Google ka Firebase phone ko batata hai ke kuch intezar mein hai, aur chhoti tabdeeli usi paigham mein khate ki chaabi se band hokar ja sakti hai: Google use parh nahi sakta.</string>
     <string name="live_relay">Internet se bhi</string>
-    <string name="wifi_take_too_big">Computer ki kitaab is phone ki memory ya khaali jagah ke liye bohat bari hai. Doosri apps band kar ke dobara koshish karein, ya kitaab backup file se muntaqil karein.</string>
+    <string name="wifi_take_too_big">Computer ka khata is phone ki memory ya khaali jagah ke liye bohat bara hai. Doosri apps band kar ke dobara koshish karein, ya khata backup file se muntaqil karein.</string>
     <string name="live_devices_open">Devices aur ek saath tabdeeliyan</string>
     <string name="live_devices_none">Abhi is khate mein koi doosra device nahi jura.</string>
     <string name="live_device_seen">Aakhri baar dekha gaya: %1$s</string>
@@ -4306,7 +4306,7 @@
     <string name="shops_found">Is computer par aur dukaanein mili hain: %1$s. Inhein wapas shamil karein?</string>
     <string name="live_title_pc">Phone ke saath live sync</string>
     <string name="backup_prot_explain_pc">Is computer par mehfooz ki gayi har backup file, aur bahar wale folder ki har copy, aap ke password se lock hoti hai. App ki apni rakhi hui rozana copies lock nahi hotin.</string>
-    <string name="photo_privacy_note_pc">Ye tasveer isi computer par rehti hai. Hamen kabhi nahi bheji jati. Jaan boojh kar statement par nahi lagayi jati, kyunke statement aage bheji jati hai.</string>
+    <string name="photo_privacy_note_pc">Ye tasveer isi computer par rehti hai. Hamen kabhi nahi bheji jati, aur is computer se chhapne wali statement par nahi lagti.</string>
     <string name="bill_photo_missing_pc">Is bill ki tasveer is computer par maujood nahi</string>
     <string name="radar_switch_help_pc">Har gahak ke safhe par dikhata hai ke wo aam taur par kaise ada karta hai aur agli adaigi kab mutawaqqa hai. Sirf isi computer par; gahak ise kabhi nahi dekhta.</string>
     <string name="faq_a_delete_pc">Upar Mazeed menu mein Recycle Bin. Delete kiye gaye gahak aur indiraaj wahin rehte hain aur wapas laye ja sakte hain.</string>
@@ -4315,6 +4315,40 @@
     <string name="bp_qr_help_pc">Aap ka payment QR, invoice ke liye.</string>
     <string name="rate_list_none_pc">Abhi kisi product ki qeemat nahi. Products aur stock kholein, product chunein, phir Tafseelat mein tarmeem chun kar naqd ya udhaar qeemat likhein.</string>
     <string name="bill_photo_attached_pc">Bill lag gaya — badalne ke liye click karein</string>
+    <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
+    <string name="import_balance_from">Balance is column se liya gaya: %1$s</string>
+    <string name="import_balance_sides">Balance = %1$s mein se %2$s ghata kar</string>
+    <string name="import_columns_unclear">Is file mein raqam ke ek se zyada column hain (%1$s) aur kisi ka naam Balance nahi. Sahi column ka naam Balance rakhein aur file dobara chunein.</string>
+    <string name="import_is_excel">Ye Excel file hai. Excel mein Save As chunein, phir CSV UTF-8, aur wo file yahan chunein.</string>
+    <string name="import_not_a_list">Ye aisi list nahi jo app parh sake. CSV file chunein.</string>
+    <string name="import_total_rows">Kul jor wali lines chhor di gayin: %1$d</string>
+    <string name="import_twice">Is file mein ek hi naam do baar, chhor diye gaye: %1$s</string>
+    <string name="import_in_bin">Recycle Bin mein hain, chhor diye gaye: %1$d</string>
+    <string name="import_suppliers">In mein supplier: %1$d</string>
+    <string name="import_last_rows">File ki aakhri lines</string>
+    <string name="import_reading">File parhi ja rahi hai…</string>
+    <string name="products_import_from">Naam is column se: %1$s. Qeemat is column se: %2$s.</string>
+    <string name="products_import_unreadable">Jo hindse parhe nahi ja sake, chhor diye gaye: %1$d</string>
+    <string name="products_import_repeats">Is file mein dobara aane wale products ki lines, chhor di gayin: %1$d</string>
+    <string name="adjust_undo_hint">Ghalti se likha? “Deegar” chun kar wapas jama kar dein.</string>
+    <string name="merge_different_kinds">Ek gahak hai aur ek supplier. Gahak wala khata rakha jayega, taake band kiye gaye dinon ka cash durust rahe.</string>
+    <string name="staff_rename_open_shift">%1$s ki shift khuli hai. Pehle use band karein, phir naam badlein.</string>
+    <string name="audit_staff_added">Staff mein naya shakhs shamil kiya gaya</string>
+    <string name="audit_staff_edited">Staff ki tafseel badli gayi</string>
+    <string name="audit_staff_removed">Staff se hataya gaya</string>
+    <string name="audit_staff_paid">Staff ko adaigi ki gayi</string>
+    <string name="audit_signature_replaced">Dastakhat dobara liye gaye</string>
+    <string name="audit_shop_details">Dukaan ki tafseel badli gayi</string>
+    <string name="notif_open_to_see">Dekhne ke liye app kholein.</string>
+    <string name="drive_fail_storage">Aap ki Google storage bhar gayi hai, is liye naya backup nahi bana. Apne Google account mein kuch jagah khali karein. Aap ka pichhla backup waise hi mehfooz hai.</string>
+    <string name="drive_fail_permission">Google Drive ab is app ko ijazat nahi de raha. Backup mein ja kar Google Drive dobara jorein. Aap ka pichhla backup waise hi mehfooz hai.</string>
+    <string name="drive_fail_signin">Aap ka Google sign-in khatam ho gaya hai. Backup mein ja kar dobara sign in karein. Aap ka pichhla backup waise hi mehfooz hai.</string>
+    <string name="drive_fail_phone_full">Is phone mein backup banane ki jagah nahi bachi. Kuch jagah khali kar ke dobara koshish karein.</string>
+    <string name="drive_fail_other">Google Drive par backup nahi ho saka (%1$s). Aap ka pichhla backup waise hi mehfooz hai.</string>
+    <string name="register_bill_no_items">Bill, cheezein nahi likhin</string>
+    <string name="register_sent_back">Supplier ko wapas bheja</string>
+    <string name="bills_with_bill_only">Bill wale supplier</string>
+    <string name="live_pending_not_taken">Phone ka khata shamil nahi hua, aur koi dukaan nahi badli. Phone ko dobara jorein.</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d durustgi likhi gayi</item>
         <item quantity="other">%1$d durustgiyan likhi gayin</item>
@@ -4333,7 +4367,7 @@
     <string name="live_give_sending">Khata “%1$s” ko diya ja raha hai…</string>
     <string name="live_give_sent">Khata “%1$s” ko pohanch gaya.\n\nCode: %2$s — phone par bhi yahi chaar hindse nazar aayenge. Wahan malik ki haan ke baad, 15 minute ke andar, phone is khate mein shamil ho jaye ga.</string>
     <string name="live_give_failed">Khata phone tak nahi pohancha. Naya code banayein aur dobara scan karein.</string>
-    <string name="live_give_ask">“%1$s” (%2$s) is computer ki book maang raha hai. Sirf tab Allow karein jab yeh aap ka apna phone ho.</string>
+    <string name="live_give_ask">“%1$s” (%2$s) is computer ka khata maang raha hai. Sirf tab ijazat dein jab yeh aap ka apna phone ho.</string>
     <string name="live_give_allow">Allow karein</string>
     <string name="live_give_refuse">Mana karein</string>
     <string name="live_give_new_code">Naya code</string>
@@ -4536,7 +4570,7 @@
     <string name="restore_backup_of">%1$s ka backup</string>
     <string name="restore_step_checked">Backup jaanch liya gaya</string>
     <string name="restore_step_kept">Yeh khata rozana copies mein mehfooz ho gaya</string>
-    <string name="restore_step_kept_why">Taake yeh restore wapas ho sake</string>
+    <string name="restore_step_kept_why">Taake aap purani halat par laut sakein</string>
     <string name="restore_step_replaced">Khata backup se badal diya gaya</string>
     <string name="restore_step_photos">Tasveerein wapas aa gayin</string>
     <string name="restore_step_joined">Live sync mein shamil ho gaya</string>
@@ -4611,7 +4645,7 @@
     <!-- The customer's khata link and Mera Khata (7 Nov 2026). -->
     <string name="clink_menu">Customer ko khata link</string>
     <string name="clink_title">Customer ka khata link</string>
-    <string name="clink_body">Is customer ko ek link jayega jis par woh apna naam (jaisa aap ki kitaab mein likha hai), apna kul balance aur aakhri entry ki tareekh dekh sakega — aap ki kitaab ki koi aur cheez nahi. Link aap jab chahein band kar sakte hain.</string>
+    <string name="clink_body">Is customer ko ek link jayega jis par woh apna naam (jaisa aap ke khate mein likha hai), apna kul balance aur aakhri entry ki tareekh dekh sakega — aap ke khate ki koi aur cheez nahi. Link aap jab chahein band kar sakte hain.</string>
     <string name="clink_body_sent">Is customer ko link pehle bheja ja chuka hai. Dobara bhejein ya band karein: band hone ke baad purana link nahi khulega.</string>
     <string name="clink_send">Link bhejein</string>
     <string name="clink_send_again">Dobara bhejein</string>
@@ -4665,7 +4699,7 @@
     <string name="mera_khata_older">Server ne is safhe ki purani copy bheji. Is phone par dekhi gayi sab se nayi copy dikhayi ja rahi hai.</string>
     <string name="share_app">Roshan Khata share karein</string>
     <string name="share_app_text">Roshan Khata mein meri dukaan ka khata phone par rehta hai, muft, bina account. Azmayein: %1$s</string>
-    <string name="home_add_first_customer">Aap ki book khali hai — pehla customer yahan se add karein</string>
+    <string name="home_add_first_customer">Aap ka khata khali hai — pehla gahak yahan se shamil karein</string>
     <string name="audit_cheque_deleted">Cheque delete kiya gaya</string>
     <string name="audit_cheque_cleared">Cheque clear nishan zad hua</string>
     <string name="audit_cheque_bounced">Cheque bounce nishan zad hua</string>
@@ -4689,10 +4723,10 @@
     <string name="security_pin_line">Counter aur tabdeeliyon ko aisi PIN se mehfooz karta hai jo sirf aap jaante hain</string>
     <string name="audit_khata_link_sent">Khata link bheja gaya</string>
     <string name="audit_khata_link_stopped">Khata link band kiya gaya</string>
-    <string name="audit_cash_in_added">Aamdani darj hui</string>
-    <string name="audit_cash_out_added">Kharch darj hua</string>
-    <string name="audit_cash_in_deleted">Aamdani ka indiraaj mitaya</string>
-    <string name="audit_cash_out_deleted">Kharch ka indiraaj mitaya</string>
+    <string name="audit_cash_in_added">Raqam aayi, darj hui</string>
+    <string name="audit_cash_out_added">Raqam gayi, darj hui</string>
+    <string name="audit_cash_in_deleted">Raqam aane ka indiraaj mitaya</string>
+    <string name="audit_cash_out_deleted">Raqam jane ka indiraaj mitaya</string>
     <string name="dayclose_count_title">Pichli ginti</string>
     <string name="dayclose_count_body">%1$s\nGini gayi: %2$s\nHisaab ke mutabiq: %3$s\nFarq: %4$s\nGinne wala: %5$s</string>
     <string name="dayclose_count_correct">Is ginti ko durust karein</string>
@@ -5058,7 +5092,7 @@
     <string name="hudhud_t_biggest">Sab se bade bill</string>
     <string name="hudhud_t_last_ticket">Taza tareen bill</string>
     <string name="hudhud_t_by_cashier">Cashier ke hisaab se farokht</string>
-    <string name="hudhud_t_discounts">Di gayi chhoot</string>
+    <string name="hudhud_t_discounts">Di gayi riayat</string>
     <string name="hudhud_t_tax">Tax aur round-off</string>
     <string name="hudhud_t_on_account">Udhaar par bika</string>
     <string name="hudhud_t_pay_ways">Adaigi ke tareeqe se wusooli</string>
@@ -5189,7 +5223,7 @@
     <string name="hudhud_privacy_once">Aap ka khata isi phone par rehta hai. Main har jawab yahin se parh kar deta hoon aur kisi se share nahi karta.</string>
     <string name="hudhud_page_help">Mazeed → Madad aur Support. Is mein aam sawalat, features ki wazahat aur Home ka taaruf dobara dikhane ka button hai. Masla hal na hua? Hamein likhein ya masla batayein — yeh aap ki apni mail app mein khulta hai, is liye bhejne se pehle aap dekh sakte hain ke kya ja raha hai.</string>
     <string name="hudhud_page_paisa">Mazeed → Paisa aaya ki awaaz. Jab aap ki tick ki gayi kisi wallet ya bank app mein paise aayein to yeh phone unchi awaaz mein batata hai aur gahak ke khate mein daalne ka kehta hai. Jab tak aap Mehfooz Karein na dabayein, kuch nahi likha jata. Shuru karne ke liye notification tak rasai dein aur sirf wohi apps tick karein jin mein gahak aap ko paise bhejte hain. Yeh sirf unhi apps ko parhta hai, sirf isi phone par; kuch bhi kahin nahi bheja jata; SMS kabhi nahi parhe jate.</string>
-    <string name="hudhud_page_khata_link">Customer ke page par ⋮ dabayein aur “Customer ko khata link” chunein. Is customer ko ek link jayega jis par woh apna naam (jaisa aap ki kitaab mein likha hai), apna kul balance aur aakhri entry ki tareekh dekh sakega — aap ki kitaab ki koi aur cheez nahi. Bheje hue link ko aap jab chahein rok sakte hain.</string>
+    <string name="hudhud_page_khata_link">Customer ke page par ⋮ dabayein aur “Customer ko khata link” chunein. Is customer ko ek link jayega jis par woh apna naam (jaisa aap ke khate mein likha hai), apna kul balance aur aakhri entry ki tareekh dekh sakega — aap ke khate ki koi aur cheez nahi. Bheje hue link ko aap jab chahein rok sakte hain.</string>
     <!-- BC-1542 (19 Dec 2026): the shop's profile and logo, and the morning greeting's switch, as help pages. -->
     <string name="hudhud_page_profile">Home ke upar apni dukaan ke naam par dabayein, phir Profile. Wahan dukaan ka naam, phone aur pata likhein, aur dukaan ka logo lagayein (ya naam se naya logo tayyar karein), apne dastakhat aur muhar bhi. Invoice, business card aur poster yahin se chhapte hain.</string>
     <string name="hudhud_page_greeting">Mazeed → Subah ka salaam. Din mein ek baar Hudhud Home par salaam karta hai aur batata hai ke aaj kya kaam hai; wahin band ya chalu karein. Sirf is phone par.</string>
@@ -5219,7 +5253,7 @@
     <string name="backup_prot_on_done">Tahaffuz on ho gaya. Backup files lock hon gi.</string>
     <string name="backup_prot_off_done">Tahaffuz band ho gaya. Backup files ab khuli hain: jis ke paas file ho woh aap ki kitab parh sakta hai.</string>
     <string name="backup_prot_first_title">Apni backup files mehfooz karein</string>
-    <string name="backup_prot_first_body">Backup file aap ke device se bahar jati hai aur jise mil jaye woh aap ki kitab parh sakta hai. Abhi password lagayein. Yeh ek baar poocha jaye ga, baad ki files baghair poochhe isi ko istemal karein gi. Agar aap bhool gaye to lock files kabhi nahi khul sakein gi, hum se bhi nahi.</string>
+    <string name="backup_prot_first_body">Backup file aap ke device se bahar jati hai aur jise mil jaye woh aap ka khata parh sakta hai. Abhi password lagayein. Yeh ek baar poocha jaye ga, baad ki files baghair poochhe isi ko istemal karein gi. Agar aap bhool gaye to lock files kabhi nahi khul sakein gi, hum se bhi nahi.</string>
     <string name="backup_prot_hint_hint">Ishara (ikhtiyari)</string>
     <string name="backup_prot_hint_note">Ishara har us shakhs ko dikhaya jata hai jo lock file khole, password poochhne se pehle. Is mein password na likhein.</string>
     <string name="backup_prot_hint_gives_away">Ishare mein password nahi hona chahiye.</string>

@@ -178,7 +178,7 @@
     <string name="tile_bills">بل</string>
     <string name="tile_expiry">ایکسپائری</string>
     <string name="tile_card">کارڈ</string>
-    <string name="tile_bin">ردی</string>
+    <string name="tile_bin">ری سائیکل بن</string>
     <string name="tile_products">مال</string>
     <string name="tile_zakat">زکوٰۃ</string>
     <string name="tile_insights">جائزہ</string>
@@ -187,7 +187,7 @@
     <string name="today_gap">نقدی کمی</string>
     <string name="today_chip">%1$s · %2$s</string>
     <string name="ledger_pdf_button">PDF</string>
-    <string name="ledger_report_generating">لیجر رپورٹ بن رہی ہے…</string>
+    <string name="ledger_report_generating">کھاتہ رپورٹ بن رہی ہے…</string>
     <string name="ledger_report_failed">رپورٹ نہیں بن سکی۔</string>
     <string name="ledger_report_title">کھاتہ رپورٹ</string>
     <string name="ledger_report_empty">اس مدت میں کوئی اندراج نہیں۔</string>
@@ -241,11 +241,11 @@
 
     <string name="recycle_bin">ری سائیکل بن</string>
     <string name="bin_retention_note">حذف شدہ چیزیں 30 دن رکھی جاتی ہیں، پھر ہمیشہ کے لیے مٹا دی جاتی ہیں۔</string>
-    <string name="bin_retention_note_keep">حذف شدہ کھاتہ اپنی تمام اندراجات کے ساتھ یہیں رہتا ہے، جب تک آپ خود اسے ہمیشہ کے لیے حذف نہ کریں۔ باقی حذف شدہ چیزیں 30 دن بعد مٹا دی جاتی ہیں۔</string>
+    <string name="bin_retention_note_keep">حذف شدہ کھاتہ اپنے تمام اندراجات کے ساتھ یہیں رہتا ہے، جب تک آپ خود اسے ہمیشہ کے لیے حذف نہ کریں۔ باقی حذف شدہ چیزیں 30 دن بعد مٹا دی جاتی ہیں۔</string>
     <string name="bin_account_forever_title">آخری تصدیق</string>
-    <string name="bin_account_forever_second">%1$s کا کھاتہ ہمیشہ کے لیے حذف کریں؟ %2$s۔ کھاتہ اور اس کے ساتھ رکھی ہر اندراج ہمیشہ کے لیے ختم ہو جائے گی۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="bin_account_forever_second">%1$s کا کھاتہ ہمیشہ کے لیے حذف کریں؟ %2$s۔ کھاتہ اور اس کے ساتھ رکھا ہر اندراج ہمیشہ کے لیے ختم ہو جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
     <string name="bin_account_settled">حساب برابر</string>
-    <string name="empty_bin_accounts_second">بن میں یہ حذف شدہ کھاتے بھی ہیں۔ بن خالی کرنے سے یہ اپنی ہر اندراج سمیت ہمیشہ کے لیے حذف ہو جائیں گے:</string>
+    <string name="empty_bin_accounts_second">بن میں یہ حذف شدہ کھاتے بھی ہیں۔ بن خالی کرنے سے یہ اپنے ہر اندراج سمیت ہمیشہ کے لیے حذف ہو جائیں گے:</string>
     <string name="bin_read_failed">بن پڑھا نہیں جا سکا، اس لیے کچھ بھی حذف نہیں ہوا۔ دوبارہ کوشش کریں۔</string>
     <string name="bin_empty">بن خالی ہے۔</string>
     <string name="bin_party_note">پارٹی (اس کے اندراجات اسی کے ساتھ محفوظ ہیں)</string>
@@ -271,7 +271,7 @@
     <string name="bin_restore_bill_blocked">اس بل کا سپلائر کے کھاتے والا اندراج ہمیشہ کے لیے ختم ہو چکا ہے، اس لیے بل واپس نہیں آ سکتا۔</string>
     <string name="bin_restore_doc_confirm">یہ دستاویز واپس لائیں؟ یہ اپنی پہلی حالت کے ساتھ واپس آئے گی۔</string>
     <string name="bin_restore_scheme_confirm">یہ کمپنی اسکیم واپس لائیں؟</string>
-    <string name="delete_party_forever_confirm">%1$s کو ہمیشہ کے لیے حذف کریں؟ ان کے ساتھ رکھی ہر اندراج بھی ختم ہو جائے گی۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="delete_party_forever_confirm">%1$s کو ہمیشہ کے لیے حذف کریں؟ ان کے ساتھ رکھا ہر اندراج بھی ختم ہو جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
     <string name="delete_entry_forever_confirm">%1$s کو ہمیشہ کے لیے حذف کریں؟ یہ واپس نہیں ہو سکتا۔</string>
     <string name="deleted_forever_done">مستقل طور پر حذف ہو گیا۔</string>
     <string name="delete_forever">ہمیشہ کے لیے حذف کریں</string>
@@ -284,8 +284,8 @@
     <string name="delete_entry_confirm">یہ اندراج ری سائیکل بن میں چلا جائے گا۔ 30 دن کے اندر واپس لا سکتے ہیں۔</string>
     <string name="select_entries_to_delete">حذف کرنے کے لیے اندراجات چنیں</string>
     <plurals name="move_selected_confirm">
-        <item quantity="one">%1$d چنی گئی انٹری ری سائیکل بن میں بھیجیں؟ آپ 30 دن کے اندر واپس لا سکتے ہیں۔</item>
-        <item quantity="other">%1$d چنی گئی اندراجات ری سائیکل بن میں بھیجیں؟ آپ 30 دن کے اندر واپس لا سکتے ہیں۔</item>
+        <item quantity="one">%1$d چنا ہوا اندراج ری سائیکل بن میں بھیجیں؟ آپ 30 دن کے اندر واپس لا سکتے ہیں۔</item>
+        <item quantity="other">%1$d چنے ہوئے اندراجات ری سائیکل بن میں بھیجیں؟ آپ 30 دن کے اندر واپس لا سکتے ہیں۔</item>
     </plurals>
     <string name="move_selected_to_bin">%1$d کو بن میں بھیجیں</string>
     <string name="move_to_bin">ری سائیکل بن میں بھیجیں</string>
@@ -496,7 +496,7 @@
     <string name="cheque_note_prefix">چیک %1$s</string>
 
     <string name="search_parties">نام یا نمبر</string>
-    <string name="search_entries">نوٹ یا مال</string>
+    <string name="search_entries">نوٹ، مال یا رقم</string>
     <string name="sort">ترتیب</string>
     <string name="filter_type_all">سب</string>
     <string name="filter_type_customers">گاہک</string>
@@ -529,7 +529,7 @@
     <string name="photo_saved">تصویر محفوظ ہو گئی</string>
     <string name="photo_removed">تصویر ہٹا دی گئی</string>
     <string name="photo_save_failed">یہ تصویر محفوظ نہیں ہو سکی۔ دوسری چنیں۔</string>
-    <string name="photo_privacy_note">تصویر اسی فون پر رہتی ہے۔ ہمیں کبھی نہیں بھیجی جاتی؛ صرف آپ کا اپنا Drive بیک اپ، اگر آپ چالو کریں، اسے لے جاتا ہے۔ اور جان بوجھ کر اسٹیٹمنٹ پر نہیں لگائی جاتی — اسٹیٹمنٹ آگے بھیجی جاتی ہے، اور آپ کے گاہک نے اپنی تصویر کے سفر کی اجازت نہیں دی۔</string>
+    <string name="photo_privacy_note">تصویر اسی فون پر رہتی ہے۔ ہمیں کبھی نہیں بھیجی جاتی؛ صرف آپ کا اپنا Drive بیک اپ، اگر آپ چالو کریں، اسے لے جاتا ہے۔ اسٹیٹمنٹ پر یہ تب تک نہیں لگتی جب تک آپ کاروباری پروفائل میں اسے چالو نہ کریں — اسٹیٹمنٹ آگے بھیجی جاتی ہے، اور شاید آپ کا گاہک نہ چاہے کہ اس کی تصویر ساتھ جائے۔</string>
     <string name="edit_party">تفصیل بدلیں</string>
     <string name="delete_party">حذف کریں</string>
 
@@ -574,8 +574,8 @@
     <string name="cash_in">رقم آئی</string>
     <string name="cash_out">رقم گئی</string>
     <string name="cash_net">خالص</string>
-    <string name="cash_income">آمدنی</string>
-    <string name="cash_expense">خرچ</string>
+    <string name="cash_income">رقم آئی</string>
+    <string name="cash_expense">رقم گئی</string>
     <string name="cash_category_hint">قسم (کرایہ، مزدوری…)</string>
     <string name="no_cash_entries">کیش بک میں ابھی کوئی اندراج نہیں۔\n\nیہ اس رقم کے لیے ہے جو کسی گاہک سے جڑی نہیں — کرایہ، بجلی، تنخواہیں، تیل، نقد فروخت۔</string>
     <string name="enter_category">براہِ کرم مد لکھیں</string>
@@ -623,7 +623,7 @@
     <string name="save_backup">بیک اپ محفوظ کریں</string>
 
     <string name="restore_warning_title">سب کچھ بدل دیں؟</string>
-    <string name="restore_warning_message">بحالی روشن کھاتہ میں موجود ہر چیز کو اس فائل کے مواد سے بدل دے گی:\n\n%1$d گاہک/سپلائر\n%2$d کھاتہ اندراجات\n%3$d چیک\n%4$d کیش بک اندراجات\n%5$d ادائیگی منصوبے\n%6$d سپلائر بل\n%7$d انوائس\n\nجو کچھ اس فون پر اب ہے وہ چلا جائے گا۔ اگر یہاں ایسے اندراجات ہیں جو بیک اپ میں نہیں، تو پہلے اِس کا بیک اپ لیں۔\n\nیہ کھاتہ پہلے روزانہ کاپیوں میں محفوظ ہو جاتا ہے، اس لیے ریسٹور وہاں سے واپس ہو سکتا ہے۔</string>
+    <string name="restore_warning_message">بحالی روشن کھاتہ میں موجود ہر چیز کو اس فائل کے مواد سے بدل دے گی:\n\n%1$d گاہک/سپلائر\n%2$d کھاتہ اندراجات\n%3$d چیک\n%4$d کیش بک اندراجات\n%5$d ادائیگی منصوبے\n%6$d سپلائر بل\n%7$d انوائس\n\nجو کچھ اس فون پر اب ہے وہ چلا جائے گا۔ اگر یہاں ایسے اندراجات ہیں جو بیک اپ میں نہیں، تو پہلے اس فون کے موجودہ کھاتے کا بیک اپ لیں۔\n\nیہ کھاتہ پہلے روزانہ کاپیوں میں محفوظ ہو جاتا ہے، اس لیے آپ وہاں سے پرانی حالت پر لوٹ سکتے ہیں۔</string>
     <string name="restore_replace">سب کچھ بدل دیں</string>
     <string name="restore_done">بحال ہو گیا</string>
     <string name="restore_failed">بحالی ناکام: %1$s</string>
@@ -656,7 +656,7 @@
     <string name="close_plan">مکمل نشان زد کریں</string>
     <string name="delete_plan">منصوبہ حذف کریں</string>
     <string name="record_payment_title">ادائیگی درج کریں</string>
-    <string name="record_payment_help">اس سے %1$s کے کھاتے میں ایک اندراج ہو گا، جو ان کا واجب کم کرے گا۔ دو بار شمار نہیں ہوتا۔</string>
+    <string name="record_payment_help">اس سے %1$s کے کھاتے میں ایک اندراج ہو گا، اس سے ان کے ذمے رقم کم ہو جائے گی۔ دو بار شمار نہیں ہوتا۔</string>
     <string name="payment_recorded">ادائیگی درج ہو کر کھاتے میں چلی گئی</string>
     <string name="plan_closed_msg">منصوبہ مکمل نشان زد ہوا</string>
     <string name="plan_overpay_warning">یہ ادائیگی منصوبے کی باقی رقم (%1$s) سے زیادہ ہے۔ پھر بھی پوری رقم کھاتے میں درج ہو گی — محفوظ کرنے سے پہلے رقم دیکھ لیں۔</string>
@@ -677,13 +677,13 @@
     <string name="business_rename">کاروبار کا نام بدلیں</string>
     <string name="business_delete">کاروبار حذف کریں</string>
     <string name="business_delete_confirm_title">%1$s حذف کریں؟</string>
-    <string name="business_delete_confirm_body">%1$d گاہک، بیلنس %2$s۔ اس کاروبار کی ہر اندراج، تصویر اور رسید اس فون سے ہمیشہ کے لیے حذف کر دی جائے گی۔ اگر ڈرائیو بیک اپ موجود ہے تو اسے چھیڑا نہیں جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="business_delete_confirm_body">%1$d گاہک، بیلنس %2$s۔ اس کاروبار کا ہر اندراج، تصویر اور انوائس اس فون سے ہمیشہ کے لیے حذف ہو جائے گا۔ اگر ڈرائیو بیک اپ موجود ہے تو اسے چھیڑا نہیں جائے گا۔ یہ واپس نہیں ہو سکتا۔</string>
     <string name="business_delete_confirm_body_pc">%1$d گاہک، بیلنس %2$s۔ اس کاروبار کی ہر اندراج، تصویر اور رسید، اور اس کی روزانہ کاپیاں، اس کمپیوٹر سے ہمیشہ کے لیے حذف کر دی جائیں گی۔ چنے ہوئے فولڈر (USB یا گوگل ڈرائیو) کی کاپیاں، اگر ہوں، چھیڑی نہیں جائیں گی۔ یہ واپس نہیں ہو سکتا۔</string>
     <string name="business_delete_type_hint">تصدیق کے لیے ”%1$s“ لکھیں</string>
     <string name="business_delete_done">%1$s حذف ہو گیا</string>
     <string name="erase_all_button">سارا ڈیٹا مٹائیں</string>
     <string name="erase_all_title">سب کچھ مٹا دیں؟</string>
-    <string name="erase_all_body">اس فون پر ہر کاروبار — تمام گاہک، اندراجات، چیک، کیش بک، رسیدیں، تصاویر اور ترتیبات — ہمیشہ کے لیے مٹ جائیں گے۔ ایپ بالکل نئی انسٹال جیسی خالی ہو جائے گی۔\n\nآپ کی اپنی گوگل ڈرائیو پر موجود بیک اپ کو ہاتھ نہیں لگایا جائے گا — وہ بعد میں بھی بحال ہو سکتے ہیں۔\n\nاگر یقین نہیں تو پہلے بیک اپ لیں۔ یہ واپس نہیں ہو سکتا۔</string>
+    <string name="erase_all_body">اس فون پر ہر کاروبار — تمام گاہک، اندراجات، چیک، کیش بک، انوائسز، تصاویر اور ترتیبات — ہمیشہ کے لیے مٹ جائیں گے۔ ایپ بالکل نئی انسٹال جیسی خالی ہو جائے گی۔\n\nآپ کی اپنی گوگل ڈرائیو پر موجود بیک اپ کو ہاتھ نہیں لگایا جائے گا — وہ بعد میں بھی بحال ہو سکتے ہیں۔\n\nاگر یقین نہیں تو پہلے بیک اپ لیں۔ یہ واپس نہیں ہو سکتا۔</string>
     <string name="erase_all_keyword">حذف</string>
     <string name="erase_all_done">سارا ڈیٹا مٹ گیا۔</string>
     <string name="db_broken_title">کھاتہ کھل نہیں رہا</string>
@@ -709,7 +709,7 @@
     <string name="snapshot_size_kb">%1$d KB</string>
     <string name="snapshot_restore_title">اس دن پر واپس جائیں؟</string>
     <string name="snapshot_restore_action">بحال کریں</string>
-    <string name="snapshot_restore_warning">آپ کا کھاتہ %1$s والی حالت پر چلا جائے گا۔ اُس دن کے بعد کا سب کچھ ختم ہو جائے گا۔\n\nآج کا کھاتہ پہلے کاپی کر کے رکھ لیا جاتا ہے، اس لیے یہ واپس بھی ہو سکتا ہے۔</string>
+    <string name="snapshot_restore_warning">آپ کا کھاتہ %1$s والی حالت پر چلا جائے گا۔ اُس دن کے بعد کا سب کچھ ختم ہو جائے گا۔\n\nآج کا کھاتہ پہلے کاپی کر کے رکھ لیا جاتا ہے، اس لیے آپ آج والی حالت پر لوٹ بھی سکتے ہیں۔</string>
     <string name="snapshot_restoring">بحال ہو رہا ہے…</string>
     <string name="snapshot_restored_title">کھاتہ بحال ہو گیا</string>
     <string name="snapshot_restored_body">ایپ اب بحال کیے گئے کھاتے کے ساتھ دوبارہ کھلے گی۔</string>
@@ -749,7 +749,7 @@
 
     <string name="supplier_bills">سپلائر بل</string>
     <string name="bills_subtitle">جو مال آپ نے خریدا</string>
-    <string name="bill_ledger_note">سپلائر کا واجب آپ کے کھاتے میں رہتا ہے، باقی سب کی طرح۔ بل اوپر کاغذی ریکارڈ جوڑتا ہے: بل نمبر، بیچ نمبر، ایکسپائری تاریخیں۔</string>
+    <string name="bill_ledger_note">جو رقم آپ نے سپلائر کو دینی ہے وہ آپ کے کھاتے میں رہتی ہے، باقی سب کی طرح۔ بل اوپر کاغذی ریکارڈ جوڑتا ہے: بل نمبر، بیچ نمبر، ایکسپائری تاریخیں۔</string>
     <string name="add_bill">بل شامل کریں</string>
     <string name="no_bills">ابھی کوئی سپلائر بل نہیں۔\n\nجو خریدیں اسے درج کریں — بیچ نمبر اور ایکسپائری کے ساتھ۔ اس سے پتا رہتا ہے کہ ہر شے کہاں سے آئی، اور کوئی مال شیلف پر بے خبری میں خراب نہیں ہوتا۔</string>
 
@@ -759,8 +759,8 @@
     <string name="bill_date">بل کی تاریخ</string>
     <string name="bill_due_date">ادائیگی کی تاریخ (اختیاری)</string>
     <string name="bill_paid_cash">ڈلیوری پر نقد ادا کیا</string>
-    <string name="bill_paid_cash_help">یہ صرف اس وقت لگائیں جب فوری ادا کیا ہو۔ ورنہ رقم آپ کے کھاتے میں ان کے حساب پر جائے گی، جو آپ کا واجب ہے۔</string>
-    <string name="bill_credit_note">یہ آپ کے کھاتے میں ایک اندراج کے طور پر %2$s کے واجب میں %1$s جوڑ دے گا۔</string>
+    <string name="bill_paid_cash_help">یہ صرف اس وقت لگائیں جب فوری ادا کیا ہو۔ ورنہ رقم آپ کے کھاتے میں ان کے حساب پر جائے گی، یعنی آپ نے انہیں دینی ہے۔</string>
+    <string name="bill_credit_note">یہ آپ کے کھاتے میں ایک اندراج کے طور پر اس رقم میں %1$s جوڑ دے گا جو آپ نے %2$s کو دینی ہے۔</string>
 
     <string name="bill_items_title">ڈلیوری میں کیا تھا</string>
     <string name="add_item">چیز شامل کریں</string>
@@ -848,7 +848,7 @@
     <string name="receipt_owes">%1$s نے %2$s کو دینا ہے</string>
     <string name="receipt_settled">حساب برابر</string>
     <string name="bill_to_credit">نقد ادا نہیں ہوا: ادھار میں ڈالیں</string>
-    <string name="bill_to_credit_msg">%1$s آپ کے کھاتے میں %2$s کے واجب میں جڑ جائے گا، اور گلا اس بل کو نقد ادا شدہ نہیں گنے گا۔</string>
+    <string name="bill_to_credit_msg">%1$s آپ کے کھاتے میں اس رقم میں جڑ جائے گا جو آپ نے %2$s کو دینی ہے، اور گلہ اس بل کو نقد ادا شدہ نہیں گنے گا۔</string>
     <string name="bill_paid_how">یہ بل کیسے ادا ہوا؟</string>
     <string name="bill_paid_credit">ادھار پر</string>
     <string name="bill_paid_now">ابھی ادا · %1$s</string>
@@ -873,10 +873,10 @@
     <string name="invoice_needs_item">پہلے کم از کم ایک چیز شامل کریں۔</string>
     <string name="invoice_saved">انوائس محفوظ ہو گئی۔</string>
     <string name="invoice_total">کل: %1$s</string>
-    <string name="invoice_received_line">موصول: %1$s</string>
+    <string name="invoice_received_line">وصول: %1$s</string>
     <string name="invoice_balance_due_line">بقایا رقم: %1$s</string>
     <string name="invoice_subtotal">ذیلی مجموعہ: %1$s</string>
-    <string name="invoice_discount_line">ڈسکاؤنٹ (%1$s%%): −%2$s</string>
+    <string name="invoice_discount_line">رعایت (%1$s%%): −%2$s</string>
     <string name="invoice_tax_line">ٹیکس (%1$s%%): %2$s</string>
     <string name="invoice_deleted">انوائس حذف ہو گئی۔</string>
     <string name="delete_invoice_confirm">%1$s حذف کریں؟ یہ ری سائیکل بن میں جائے گا، 30 دن کے اندر واپس لا سکتے ہیں۔</string>
@@ -917,7 +917,7 @@
     <string name="invoice_more_options">مزید اختیارات (اختیاری)</string>
     <string name="invoice_settings_title">انوائس کی سیٹنگز</string>
     <string name="invoice_settings_subtitle">جو چیز یہ دکان کبھی استعمال نہیں کرتی اسے بند کر دیں — ہر نئی انوائس کے لیے بند رہے گی۔</string>
-    <string name="invoice_feature_discount">ڈسکاؤنٹ</string>
+    <string name="invoice_feature_discount">رعایت</string>
     <string name="invoice_feature_discount_desc">انوائس کے کل میں سے فیصد کمی۔</string>
     <string name="invoice_feature_tax">ٹیکس</string>
     <string name="invoice_feature_tax_desc">ڈسکاؤنٹ کے بعد شامل ہونے والا فیصد۔</string>
@@ -1004,7 +1004,7 @@
 
     <string name="drive_section">کلاؤڈ بیک اپ</string>
     <string name="file_section">فائل میں بیک اپ</string>
-    <string name="drive_not_connected">اپنا گوگل اکاؤنٹ جوڑیں تو آپ کا کھاتہ آپ کی اپنی گوگل ڈرائیو میں خودکار بیک اپ ہوتا رہے گا۔ فون بدلیں، دوبارہ سائن اِن کریں، سب واپس۔ ڈیٹا آپ کی ڈرائیو میں رہتا ہے؛ ہمارے پاس کبھی نہیں آتا۔</string>
+    <string name="drive_not_connected">اپنا گوگل اکاؤنٹ جوڑیں تو آپ کا کھاتہ آپ کی اپنی گوگل ڈرائیو میں بیک اپ ہو سکتا ہے۔ فون بدلیں، دوبارہ سائن اِن کریں، آپ کا ریکارڈ واپس۔ خودکار بیک اپ اور تصویریں بھی چالو کریں تاکہ وہ بھی واپس ملیں۔ ڈیٹا آپ کی ڈرائیو میں رہتا ہے؛ ہمارے پاس کبھی نہیں آتا۔</string>
     <string name="drive_connected">%1$s کے طور پر جڑا ہے۔ آخری کلاؤڈ بیک اپ: %2$s</string>
     <string name="drive_connected_never">%1$s کے طور پر جڑا ہے۔ ابھی کوئی کلاؤڈ بیک اپ نہیں \u2014 ”ڈرائیو میں بیک اپ“ دبائیں۔</string>
     <string name="drive_backup_now">ابھی ڈرائیو میں بیک اپ لیں</string>
@@ -1012,7 +1012,7 @@
     <string name="drive_auto_backup">خودکار بیک اپ</string>
     <string name="drive_auto_backup_hint">جب بھی کھاتے میں تبدیلی ہو، خود بیک اپ ہو جاتا ہے — وائی فائی پر زیادہ سے زیادہ ہر 30 منٹ، موبائل ڈیٹا پر ہر 6 گھنٹے۔ آپ کبھی بھی خود بھی بیک اپ لے سکتے ہیں۔</string>
     <string name="auto_backup_offer_title">خود بخود بیک اپ کریں؟</string>
-    <string name="auto_backup_offer_body">آپ کا اکاؤنٹ جڑ گیا ہے۔ روشن کھاتہ آپ کی کتاب خود اپ لوڈ کر سکتا ہے جب بھی اس میں تبدیلی ہو، تاکہ فون گم یا خراب ہونے پر آپ کا ریکارڈ ساتھ نہ جائے۔\n\nاسے آپ کبھی بھی اسی اسکرین سے بدل سکتے ہیں۔</string>
+    <string name="auto_backup_offer_body">آپ کا اکاؤنٹ جڑ گیا ہے۔ روشن کھاتہ آپ کا کھاتہ خود اپ لوڈ کر سکتا ہے جب بھی اس میں تبدیلی ہو، تاکہ فون گم یا خراب ہونے پر آپ کا ریکارڈ ساتھ نہ جائے۔\n\nاسے آپ کبھی بھی اسی اسکرین سے بدل سکتے ہیں۔</string>
     <string name="auto_backup_offer_yes">چالو کریں</string>
     <string name="auto_backup_offer_no">ابھی نہیں</string>
     <string name="drive_restore">ڈرائیو سے بحال کریں</string>
@@ -1566,7 +1566,7 @@
     <string name="notif_backup_body">آخری بیک اپ کو ہفتے سے زیادہ ہو گیا۔ آپ کا ریکارڈ صرف اسی فون پر ہے۔</string>
     <string name="notif_backup_body_pc">آخری بیک اپ کو ہفتے سے زیادہ ہو گیا۔ آپ کا ریکارڈ صرف اسی کمپیوٹر پر ہے۔</string>
     <string name="notif_backup_failed_title">خودکار بیک اپ ناکام</string>
-    <string name="notif_backup_failed_body">روشن کھاتہ ڈرائیو پر بیک اپ نہ کر سکا۔ انٹرنیٹ دیکھیں — یہ خود دوبارہ کوشش کرے گا۔</string>
+    <string name="notif_backup_failed_body">روشن کھاتہ ڈرائیو پر بیک اپ نہ کر سکا۔ وجہ بیک اپ میں لکھی ہے۔ یہ خود دوبارہ کوشش کرے گا۔</string>
 
     <!-- Business card -->
     <string name="biz_card">دکان کارڈ</string>
@@ -1589,9 +1589,9 @@
     <string name="help_version">ورژن %1$s</string>
 
     <string name="faq_q_backup">فون گم ہو جائے تو کھاتہ کیسے محفوظ رہے گا؟</string>
-    <string name="faq_a_backup">ہوم اسکرین سے بیک اپ اینڈ ریسٹور کھولیں اور اپنے گوگل اکاؤنٹ سے سائن ان کریں۔ آپ کا کھاتہ آپ ہی کی ڈرائیو پر محفوظ ہو جائے گا، جہاں صرف آپ پہنچ سکتے ہیں۔ ہفتے میں ایک بار کر لیں، پھر فون گمنے پر صرف فون جائے گا، حساب نہیں۔</string>
+    <string name="faq_a_backup">ہوم اسکرین سے بیک اپ اور بحالی کھولیں اور اپنے گوگل اکاؤنٹ سے سائن ان کریں۔ آپ کا کھاتہ آپ ہی کی ڈرائیو پر محفوظ ہو جائے گا، جہاں صرف آپ پہنچ سکتے ہیں۔ ہفتے میں ایک بار کر لیں، پھر فون گمنے پر صرف فون جائے گا، حساب نہیں۔</string>
     <string name="faq_q_restore">فون بدل لیا ہے۔ کھاتہ واپس کیسے لاؤں؟</string>
-    <string name="faq_a_restore">نئے فون پر روشن کھاتہ انسٹال کریں، بیک اپ اینڈ ریسٹور کھولیں، ریسٹور دبائیں، اور وہی گوگل اکاؤنٹ سے سائن اِن کریں۔ ایپ ڈرائیو سے پوچھتی ہے کہ اُس پر کون سی دکانیں ہیں اور اُنہیں نام کے ساتھ دکھاتی ہے — آپ ایک یا سب بحال کر سکتے ہیں۔ آخری بیک اپ کے بعد کا درج کیا ہوا اُس میں نہیں ہوتا۔</string>
+    <string name="faq_a_restore">نئے فون پر روشن کھاتہ انسٹال کریں، بیک اپ اور بحالی کھولیں، ”ڈرائیو سے بحال کریں“ دبائیں، اور وہی گوگل اکاؤنٹ سے سائن اِن کریں۔ ایپ ڈرائیو سے پوچھتی ہے کہ اُس پر کون سی دکانیں ہیں اور اُنہیں نام کے ساتھ دکھاتی ہے — آپ ایک یا سب بحال کر سکتے ہیں۔ آخری بیک اپ کے بعد کا درج کیا ہوا اُس میں نہیں ہوتا۔</string>
     <string name="faq_q_business">میری دو دکانیں ہیں۔ کیا دونوں ایپ میں رکھ سکتا ہوں؟</string>
     <string name="faq_a_business">جی ہاں۔ ہوم اسکرین پر اوپر اپنی دکان کے نام پر دبائیں، پھر نیا کاروبار شامل کریں۔ ہر دکان کا بالکل الگ کھاتہ رہتا ہے — الگ گاہک، اندراجات اور تصاویر — اور ہر ایک کا بیک اپ بھی الگ۔ نام پر دبا کر دکان بدلیں۔ مزید اختیارات کے لیے دیر تک دبائیں — نام بدلیں یا حذف کریں۔</string>
     <string name="faq_q_snapshot">آج کچھ خراب ہو گیا۔ کیا کل والی حالت پر واپس جا سکتا ہوں؟</string>
@@ -1615,8 +1615,8 @@
     <string name="about_version">ورژن %1$s</string>
     <string name="about_what">دکان کے کاؤنٹر کا کھاتہ۔ گاہکوں کے حساب، روزانہ نقد، چیک، سپلائر بلز اور قسطیں — جیسے کاغذ پر رکھے جاتے ہیں ویسے، اور اسی زبان میں جس میں دکان چلتی ہے۔ ایک دکان ہو یا کئی، ہر ایک کا اپنا کھاتہ۔</string>
     <string name="about_privacy_title">آپ کا حساب آپ ہی کا رہتا ہے</string>
-    <string name="about_privacy_body">سب کچھ اسی فون پر محفوظ ہے۔ ہم آپ کے گاہک، ان کے نمبر، یا کسی کا واجب کبھی نہیں دیکھتے۔ بیک اپ بھی آپ ہی کی گوگل ڈرائیو پر جاتا ہے — ہمارے پاس نہیں۔</string>
-    <string name="about_privacy_body_pc">سب کچھ اسی کمپیوٹر پر محفوظ ہے۔ ہم آپ کے گاہک، ان کے نمبر، یا کسی کا واجب کبھی نہیں دیکھتے۔ بیک اپ اسی کمپیوٹر پر اور آپ کے چنے ہوئے فولڈر میں رہتے ہیں، جیسے یو ایس بی یا گوگل ڈرائیو کا فولڈر — ہمارے پاس نہیں۔</string>
+    <string name="about_privacy_body">سب کچھ اسی فون پر محفوظ ہے۔ ہم آپ کے گاہک، ان کے نمبر، یا کس نے کتنا دینا ہے، کبھی نہیں دیکھتے۔ بیک اپ بھی آپ ہی کی گوگل ڈرائیو پر جاتا ہے — ہمارے پاس نہیں۔ صرف آپ کے چالو کرنے پر ایک لاک کی ہوئی کاپی، جسے ہم پڑھ نہیں سکتے، اس فون سے باہر جاتی ہے: گاہک کا کھاتہ لنک، لائیو سنک، یا وارث کی کاپی۔</string>
+    <string name="about_privacy_body_pc">سب کچھ اسی کمپیوٹر پر محفوظ ہے۔ ہم آپ کے گاہک، ان کے نمبر، یا کس نے کتنا دینا ہے، کبھی نہیں دیکھتے۔ بیک اپ اسی کمپیوٹر پر اور آپ کے چنے ہوئے فولڈر میں رہتے ہیں، جیسے یو ایس بی یا گوگل ڈرائیو کا فولڈر — ہمارے پاس نہیں۔ صرف آپ کے چالو کرنے پر ایک لاک کی ہوئی کاپی، جسے ہم پڑھ نہیں سکتے، اس کمپیوٹر سے باہر جاتی ہے: گاہک کا کھاتہ لنک، لائیو سنک، یا وارث کی کاپی۔</string>
     <string name="about_privacy_policy">پرائیویسی پالیسی</string>
     <string name="about_maker">Innovation 313 کی تیار کردہ</string>
     <string name="party_exists_title">یہ شاید پہلے سے آپ کے کھاتے میں ہے</string>
@@ -1667,8 +1667,8 @@
         <item quantity="other">%1$d گاہک حذف کریں؟</item>
     </plurals>
     <plurals name="delete_parties_confirm">
-        <item quantity="one">%1$d گاہک اور اُس کی تمام انٹریاں ری سائیکل بن میں چلی جائیں گی۔ جب تک آپ خود ہمیشہ کے لیے حذف نہ کریں، وہیں رہے گا۔</item>
-        <item quantity="other">%1$d گاہک اور اُن کی تمام انٹریاں ری سائیکل بن میں چلی جائیں گی۔ جب تک آپ خود ہمیشہ کے لیے حذف نہ کریں، وہیں رہیں گے۔</item>
+        <item quantity="one">%1$d گاہک اور اُس کے تمام اندراجات ری سائیکل بن میں چلے جائیں گے۔ جب تک آپ خود ہمیشہ کے لیے حذف نہ کریں، وہیں رہے گا۔</item>
+        <item quantity="other">%1$d گاہک اور اُن کے تمام اندراجات ری سائیکل بن میں چلے جائیں گے۔ جب تک آپ خود ہمیشہ کے لیے حذف نہ کریں، وہیں رہیں گے۔</item>
     </plurals>
     <plurals name="delete_parties_owing">
         <item quantity="one">اِن میں سے %1$d کا حساب باقی ہے — %2$s لینے ہیں، %3$s دینے ہیں۔ ہٹانے سے یہ آپ کے کل میزان سے نکل جائے گا، حساب ختم نہیں ہوگا۔</item>
@@ -1698,7 +1698,7 @@
         <item quantity="other">%1$d اندراجات جڑ گئے۔</item>
     </plurals>
     <string name="link_goods_none">جوڑنے کو کچھ باقی نہیں۔</string>
-    <string name="link_goods_failed">اندراجات نہیں جڑ سکے۔ آپ کی کتاب جیسی تھی ویسی ہے۔</string>
+    <string name="link_goods_failed">اندراجات نہیں جڑ سکے۔ آپ کا کھاتہ جیسا تھا ویسا ہے۔</string>
 
     <string name="duplicate_customers">دوہرے گاہک</string>
     <string name="duplicate_customers_subtitle">ریکارڈز جو شاید ایک ہی شخص کے دو بار درج ہوں</string>
@@ -1717,7 +1717,7 @@
     <string name="duplicate_merge_done">%1$s میں ضم ہو گیا۔</string>
     <string name="duplicate_merge_failed">ضم نہیں ہو سکا۔ آپ کا کھاتہ جیسا تھا ویسا ہی ہے۔</string>
     <string name="duplicate_not_duplicate">دوہرا نہیں ہے</string>
-    <string name="duplicate_dismissed">جب تک کچھ بدلے، دوبارہ نہیں دکھایا جائے گا۔</string>
+    <string name="duplicate_dismissed">جب تک کچھ نہ بدلے، دوبارہ نہیں دکھایا جائے گا۔</string>
     <string name="stock_no_movement">ابھی لین دین نہیں</string>
     <string name="stock_units_differ">یونٹ الگ ہیں</string>
     <string name="stock_in_out">آیا %1$s  •  گیا %2$s</string>
@@ -2324,7 +2324,7 @@
     <string name="dayclose_counted">ابھی گنا ہوا کیش</string>
     <string name="dayclose_note_hint">نوٹ، مثلاً چائے، مزدوری</string>
     <string name="dayclose_help">صرف وہ کھاتہ انٹریاں گنی جاتی ہیں جن پر کیش لکھا ہو؛ بغیر طریقے والی انٹریوں کا اندازہ نہیں لگایا جاتا۔</string>
-    <string name="dayclose_breakdown">+ کیش بک آمد %1$s\n+ کھاتے سے کیش وصول %2$s\n− کیش بک خرچ %3$s\n− کھاتے سے کیش ادا %4$s\n− نقد بل اور عملے کو ادائیگی %6$s\n= گلے میں ہونا چاہیے %5$s</string>
+    <string name="dayclose_breakdown">+ کیش بک میں رقم آئی %1$s\n+ کھاتے سے کیش وصول %2$s\n− کیش بک سے رقم گئی %3$s\n− کھاتے سے کیش ادا %4$s\n− نقد بل اور عملے کو ادائیگی %6$s\n= گلے میں ہونا چاہیے %5$s</string>
     <string name="dayclose_over">حساب سے %1$s زیادہ</string>
     <string name="dayclose_short">%1$s کم</string>
     <string name="dayclose_match">گلہ حساب سے مل گیا</string>
@@ -2368,7 +2368,7 @@
     <string name="return_qty_hint">واپس جانے والی مقدار</string>
     <string name="return_rate_hint">فی یونٹ کریڈٹ ریٹ</string>
     <string name="return_total">سپلائر سے کریڈٹ: %1$s</string>
-    <string name="return_help">سپلائر کے کھاتے میں دیے گئے مال کے طور پر محفوظ ہوگا: بیچ کا اسٹاک کم ہوگا اور آپ کا بقایا بھی۔</string>
+    <string name="return_help">سپلائر کے کھاتے میں دیے گئے مال کے طور پر محفوظ ہوگا: بیچ کا اسٹاک کم ہوگا اور آپ نے جو رقم اسے دینی ہے وہ بھی۔</string>
     <string name="return_note">واپسی: %1$s · بیچ %2$s</string>
     <string name="return_saved">واپسی سپلائر کے کھاتے میں محفوظ ہو گئی</string>
     <string name="return_bad_qty">شیلف پر موجود مقدار تک لکھیں</string>
@@ -3503,12 +3503,12 @@
     <string name="poster_desktop_flat">کمپیوٹر پر تصویریں سادہ (فلیٹ) بنتی ہیں؛ فون پر یہ تھری ڈی میں دکھتی ہیں۔</string>
 
     <!-- Windows 1.9.0 (20 Oct): the computer's book onto the phone, a repaired book, updates, reports. -->
-    <string name="wifi_take_button">کمپیوٹر کی کتاب لیں</string>
-    <string name="wifi_take_asking">کمپیوٹر سے اس کی کتاب مانگ رہے ہیں…</string>
-    <string name="wifi_take_refused">کمپیوٹر نے اپنی کتاب نہیں دی۔ اس کی “فون سے” والی کھڑکی کھلی ہونی چاہیے؛ جو کوڈ وہ ابھی دکھا رہا ہے وہی اسکین کریں۔</string>
-    <string name="book_recovered_title">آپ کی کتاب درست کر دی گئی</string>
-    <string name="book_recovered_from">کتاب کی فائل خراب تھی اور پڑھی نہیں جا سکی۔ اسے %1$s کی بنی ہوئی نقل سے دوبارہ بنایا گیا ہے۔ اس نقل کے بعد لکھی گئی چیزیں اس میں نہیں ہیں۔</string>
-    <string name="book_recovered_none">کتاب کی فائل خراب تھی اور پڑھی نہیں جا سکی، اور اس کمپیوٹر پر کوئی محفوظ نقل بھی نہیں ملی۔ کتاب خالی شروع ہو رہی ہے: اپنے فون یا کسی فائل سے بیک اپ واپس لائیں۔</string>
+    <string name="wifi_take_button">کمپیوٹر کا کھاتہ لیں</string>
+    <string name="wifi_take_asking">کمپیوٹر سے اس کا کھاتہ مانگ رہے ہیں…</string>
+    <string name="wifi_take_refused">کمپیوٹر نے اپنا کھاتہ نہیں دیا۔ اس کی “فون سے” والی کھڑکی کھلی ہونی چاہیے؛ جو کوڈ وہ ابھی دکھا رہا ہے وہی اسکین کریں۔</string>
+    <string name="book_recovered_title">آپ کا کھاتہ درست کر دیا گیا</string>
+    <string name="book_recovered_from">کھاتے کی فائل خراب تھی اور پڑھی نہیں جا سکی۔ اسے %1$s کی بنی ہوئی نقل سے دوبارہ بنایا گیا ہے۔ اس نقل کے بعد لکھی گئی چیزیں اس میں نہیں ہیں۔</string>
+    <string name="book_recovered_none">کھاتے کی فائل خراب تھی اور پڑھی نہیں جا سکی، اور اس کمپیوٹر پر کوئی محفوظ نقل بھی نہیں ملی۔ کھاتہ خالی شروع ہو رہا ہے: اپنے فون یا کسی فائل سے بیک اپ واپس لائیں۔</string>
     <string name="book_recovered_none_phone">کتاب کی فائل خراب تھی اور پڑھی نہیں جا سکی، اور اس فون پر کوئی محفوظ نقل بھی نہیں ملی۔ کتاب خالی شروع ہو رہی ہے: ڈرائیو یا کسی فائل سے بیک اپ واپس لائیں۔ خراب فائل رکھ لی گئی ہے۔</string>
     <string name="book_corrupt_kept">خراب فائل حذف نہیں کی گئی، رکھ لی گئی ہے:\n%1$s</string>
     <string name="update_available">نیا ورژن تیار ہے: %1$s</string>
@@ -3539,7 +3539,7 @@
     <string name="pos_grand_total">کل</string>
     <string name="pos_paid">ابھی ادا</string>
     <string name="pos_to_account">کھاتے میں</string>
-    <string name="pos_change">بقایا واپسی</string>
+    <string name="pos_change">گاہک کو واپس دیں</string>
     <string name="pos_add_payment">ادائیگی شامل کریں</string>
     <string name="pos_pay_full_cash">سب نقد</string>
     <string name="pos_reference_hint">حوالہ (ٹرانزیکشن نمبر، چیک نمبر)</string>
@@ -3558,7 +3558,7 @@
     <string name="pos_posted">سیل %1$s محفوظ ہو گئی</string>
     <string name="pos_void">سیل منسوخ کریں</string>
     <string name="pos_void_reason">منسوخی کی وجہ</string>
-    <string name="pos_void_confirm">%1$s منسوخ کریں؟ اس کی کھاتہ اور کیش بک کی قطاریں ردی میں جائیں گی۔</string>
+    <string name="pos_void_confirm">%1$s منسوخ کریں؟ اس کے کھاتے اور کیش بک کے اندراج ری سائیکل بن میں چلے جائیں گے۔</string>
     <string name="pos_voided">منسوخ</string>
     <string name="pos_void_correct">منسوخ کر کے درست کریں</string>
     <string name="pos_void_corrected">%1$s منسوخ ہو گئی۔ اس کی چیزیں بل پر آ گئی ہیں: درست کریں، پھر سیل مکمل کریں۔</string>
@@ -3598,7 +3598,7 @@
     <string name="products_import">CSV امپورٹ</string>
     <string name="products_labels">لیبل پرنٹ کریں</string>
     <string name="products_import_plan">%1$d نئی پروڈکٹس، %2$d اپڈیٹ</string>
-    <string name="products_import_clash">%1$d قطاروں کا بارکوڈ کسی اور پروڈکٹ پر پہلے سے ہے — وہ کوڈ چھوڑ دیے جائیں گے</string>
+    <string name="products_import_clash">%1$d لائنوں کا بارکوڈ کسی اور پروڈکٹ پر پہلے سے ہے — وہ کوڈ چھوڑ دیے جائیں گے</string>
     <string name="products_import_none">اس فائل میں کوئی پروڈکٹ نہیں ملی</string>
     <string name="products_imported">%1$d پروڈکٹس شامل، %2$d اپڈیٹ</string>
     <string name="products_labels_assign">%1$d پروڈکٹس کا بارکوڈ نہیں — انہیں دکان کا اپنا (EAN-13) دے کر پرنٹ کریں؟</string>
@@ -3639,7 +3639,7 @@
     <string name="z_profit">کاؤنٹر کا منافع (سیل − لاگت)</string>
     <string name="dc_opening">ابتدائی نقد</string>
     <string name="dc_counted">گنا گیا</string>
-    <string name="z_no_close">دن بند نہیں ہوا — فرق دیکھنے کے لیے گلا گنیں</string>
+    <string name="z_no_close">دن بند نہیں ہوا — فرق دیکھنے کے لیے گلہ گنیں</string>
     <string name="z_variance_reason">فرق کی وجہ لکھیں</string>
     <string name="z_yesterday_open">کل کا گلا نہیں گنا گیا</string>
 
@@ -3672,13 +3672,13 @@
     <string name="audit_manager_override">منیجر نے اجازت دی</string>
     <string name="audit_price_changed">قیمت بدلی</string>
     <string name="audit_sign_in">سائن ان</string>
-    <string name="audit_restore">کتاب بحال</string>
+    <string name="audit_restore">کھاتہ بحال ہوا</string>
     <string name="audit_export">ایکسپورٹ</string>
     <string name="audit_by">%1$s نے</string>
 
     <!-- Stock counts, valuation and purchase orders (POS Phase 6, 21 Oct 2026) -->
     <string name="stock_count_title">اسٹاک گنیں</string>
-    <string name="stock_count_help">شیلف پر جو ہے وہ لکھیں؛ صرف فرق لکھا جائے گا، ساتھ کتاب کا ہندسہ</string>
+    <string name="stock_count_help">شیلف پر جو ہے وہ لکھیں؛ صرف فرق لکھا جائے گا، ساتھ کھاتے کی گنتی</string>
     <string name="stock_counted_hint">گنا</string>
     <string name="stock_adjust">اسٹاک درست کریں</string>
     <string name="adjust_qty_hint">مقدار (+ اندر، − باہر)</string>
@@ -3786,10 +3786,10 @@
     <string name="access_page_owner_only">اس صفحے کے لیے مالک چاہیے</string>
     <string name="access_signed_in_as">سائن اِن: %1$s</string>
     <plurals name="audit_seal_ok_rows">
-        <item quantity="one">%1$d قطار جانچی گئی: ایپ کے باہر یہ بدلی یا ہٹائی نہیں گئی</item>
-        <item quantity="other">%1$d قطاریں جانچی گئیں: ایپ کے باہر کوئی قطار بدلی یا ہٹائی نہیں گئی</item>
+        <item quantity="one">%1$d اندراج جانچا گیا: ایپ کے باہر یہ بدلا یا ہٹایا نہیں گیا</item>
+        <item quantity="other">%1$d اندراج جانچے گئے: ایپ کے باہر کوئی اندراج بدلا یا ہٹایا نہیں گیا</item>
     </plurals>
-    <string name="audit_seal_broken">قطار %1$d ایپ کے باہر بدلی یا ہٹائی گئی ہے</string>
+    <string name="audit_seal_broken">اندراج %1$d ایپ کے باہر بدلا یا ہٹایا گیا ہے</string>
     <string name="audit_stock_count">اسٹاک گنا گیا</string>
     <string name="audit_stock_adjusted">اسٹاک درست کیا گیا</string>
     <string name="audit_order_received">آرڈر وصول ہوا</string>
@@ -3807,14 +3807,14 @@
     <string name="restore_loss_changed">کاپی کے بعد یہاں بدلے یا مٹائے گئے اندراجات: %1$d</string>
     <string name="restore_loss_sales">کاؤنٹر سیلز: %1$d</string>
     <string name="restore_loss_returns">واپسیاں: %1$d</string>
-    <string name="restore_loss_cash">کیش بک کی قطاریں: %1$d</string>
+    <string name="restore_loss_cash">کیش بک کے اندراج: %1$d</string>
     <string name="restore_loss_cheques">چیک: %1$d</string>
     <string name="restore_loss_bills">سپلائر بل: %1$d</string>
     <string name="restore_loss_invoices">انوائس: %1$d</string>
     <string name="restore_loss_parties">گاہک اور سپلائر: %1$d</string>
     <string name="restore_loss_other">کاپی کے بعد یہاں کی گئی اسٹاک گنتی، دن بندی، شفٹیں، پوائنٹس، آرڈر اور منسوخیاں: %1$d</string>
     <string name="restore_loss_newest">یہاں سب سے نیا: %1$s · کاپی میں سب سے نیا: %2$s</string>
-    <string name="restore_loss_kept">کچھ بدلنے سے پہلے یہ کھاتہ روزانہ کاپیوں میں محفوظ ہو جاتا ہے، اس لیے ریسٹور واپس ہو سکتا ہے۔</string>
+    <string name="restore_loss_kept">کچھ بدلنے سے پہلے یہ کھاتہ روزانہ کاپیوں میں محفوظ ہو جاتا ہے، اس لیے آپ وہاں سے پرانی حالت پر لوٹ سکتے ہیں۔</string>
     <string name="restore_loss_agree">میں سمجھتا ہوں کہ یہ ختم ہو جائیں گے</string>
     <string name="restore_loss_counting">دیکھا جا رہا ہے کہ اس کھاتے میں کیا ہے جو کاپی میں نہیں…</string>
     <string name="snapshot_before_restore">ریسٹور سے پہلے محفوظ · %1$s</string>
@@ -3913,10 +3913,10 @@
     <string name="cd_scan">ادائیگی کے لیے اسکین کریں</string>
     <string name="cd_qr_note">QR میں رقم شامل نہیں: ادائیگی سے پہلے اپنے فون پر رقم دیکھ لیں۔</string>
     <string name="cd_welcome">خوش آمدید</string>
-    <string name="cd_change">واپسی: %1$s</string>
+    <string name="cd_change">واپس ملنے والی رقم: %1$s</string>
     <string name="transfer_title">اسٹاک دوسری دکان کو بھیجیں</string>
     <string name="transfer_to">کس دکان کو</string>
-    <string name="transfer_help">سامان اس دکان کے اسٹاک سے نکل کر دوسری دکان کے اسٹاک میں آتا ہے، بارکوڈ سے ملا کر، ورنہ نام سے (جو پروڈکٹ وہاں نہ ہو وہ بنا دی جاتی ہے)۔ دونوں کھاتوں میں ایک ہی نمبر کی ایک ایک قطار رہتی ہے۔</string>
+    <string name="transfer_help">سامان اس دکان کے اسٹاک سے نکل کر دوسری دکان کے اسٹاک میں آتا ہے، بارکوڈ سے ملا کر، ورنہ نام سے (جو پروڈکٹ وہاں نہ ہو وہ بنا دی جاتی ہے)۔ دونوں کھاتوں میں ایک ہی نمبر کا ایک ایک اندراج رہتا ہے۔</string>
     <string name="transfer_done">%1$s، %2$s کو بھیج دیا</string>
     <string name="adjust_reason_transfer">منتقلی</string>
     <string name="audit_transfer_out">اسٹاک دوسری دکان کو بھیجا</string>
@@ -4134,7 +4134,7 @@
     <string name="live_status_relay">%1$s کے ساتھ انٹرنیٹ سے لائیو۔ آخری اپڈیٹ: %2$s</string>
     <string name="live_relay_help">جب فون دکان کے وائی فائی سے دور ہو تو اس کی تبدیلیاں Innovation 313 کے ریلے سے گزرتی ہیں، اس کھاتے کی اپنی چابی سے بند: ریلے انہیں پڑھ نہیں سکتا، اور زیادہ سے زیادہ 7 دن رکھتا ہے۔ دونوں آلات کے لیے ایک ہی سوئچ۔ ایپ بند ہو تو Google کا Firebase فون کو بتاتا ہے کہ کچھ انتظار میں ہے، اور چھوٹی تبدیلی اسی پیغام میں کھاتے کی چابی سے بند ہو کر جا سکتی ہے: Google اسے پڑھ نہیں سکتا۔</string>
     <string name="live_relay">انٹرنیٹ سے بھی</string>
-    <string name="wifi_take_too_big">کمپیوٹر کی کتاب اس فون کی میموری یا خالی جگہ کے لیے بہت بڑی ہے۔ دوسری ایپس بند کر کے دوبارہ کوشش کریں، یا کتاب بیک اپ فائل سے منتقل کریں۔</string>
+    <string name="wifi_take_too_big">کمپیوٹر کا کھاتہ اس فون کی میموری یا خالی جگہ کے لیے بہت بڑا ہے۔ دوسری ایپس بند کر کے دوبارہ کوشش کریں، یا کھاتہ بیک اپ فائل سے منتقل کریں۔</string>
     <string name="live_devices_open">آلات اور ایک ساتھ تبدیلیاں</string>
     <string name="live_devices_none">ابھی اس کھاتے میں کوئی دوسرا آلہ نہیں جڑا۔</string>
     <string name="live_device_seen">آخری بار دیکھا گیا: %1$s</string>
@@ -4306,7 +4306,7 @@
     <string name="shops_found">اس کمپیوٹر پر اور دکانیں ملی ہیں: %1$s۔ انہیں واپس شامل کریں؟</string>
     <string name="live_title_pc">فون کے ساتھ لائیو سنک</string>
     <string name="backup_prot_explain_pc">اس کمپیوٹر پر محفوظ کی گئی ہر بیک اپ فائل، اور باہر والے فولڈر کی ہر کاپی، آپ کے پاس ورڈ سے لاک ہوتی ہے۔ ایپ کی اپنی رکھی ہوئی روزانہ کاپیاں لاک نہیں ہوتیں۔</string>
-    <string name="photo_privacy_note_pc">یہ تصویر اسی کمپیوٹر پر رہتی ہے۔ ہمیں کبھی نہیں بھیجی جاتی۔ جان بوجھ کر اسٹیٹمنٹ پر نہیں لگائی جاتی، کیونکہ اسٹیٹمنٹ آگے بھیجی جاتی ہے۔</string>
+    <string name="photo_privacy_note_pc">یہ تصویر اسی کمپیوٹر پر رہتی ہے۔ ہمیں کبھی نہیں بھیجی جاتی، اور اس کمپیوٹر سے چھپنے والی اسٹیٹمنٹ پر نہیں لگتی۔</string>
     <string name="bill_photo_missing_pc">اس بل کی تصویر اس کمپیوٹر پر موجود نہیں</string>
     <string name="radar_switch_help_pc">ہر گاہک کے صفحے پر دکھاتا ہے کہ وہ عموماً کیسے ادا کرتا ہے اور اگلی ادائیگی کب متوقع ہے۔ صرف اسی کمپیوٹر پر؛ گاہک اسے کبھی نہیں دیکھتا۔</string>
     <string name="faq_a_delete_pc">اوپر مزید مینو میں ری سائیکل بن۔ ڈیلیٹ کیے گئے گاہک اور اندراج وہیں رہتے ہیں اور واپس لائے جا سکتے ہیں۔</string>
@@ -4315,6 +4315,40 @@
     <string name="bp_qr_help_pc">آپ کا پیمنٹ QR، انوائس کے لیے۔</string>
     <string name="rate_list_none_pc">ابھی کسی پروڈکٹ کی قیمت نہیں۔ پروڈکٹس اور اسٹاک کھولیں، پروڈکٹ چنیں، پھر تفصیلات میں ترمیم چن کر نقد یا ادھار قیمت لکھیں۔</string>
     <string name="bill_photo_attached_pc">بل لگ گیا — بدلنے کے لیے کلک کریں</string>
+    <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
+    <string name="import_balance_from">بیلنس اس کالم سے لیا گیا: %1$s</string>
+    <string name="import_balance_sides">بیلنس = %1$s میں سے %2$s گھٹا کر</string>
+    <string name="import_columns_unclear">اس فائل میں رقم کے ایک سے زیادہ کالم ہیں (%1$s) اور کسی کا نام Balance نہیں۔ صحیح کالم کا نام Balance رکھیں اور فائل دوبارہ چنیں۔</string>
+    <string name="import_is_excel">یہ Excel فائل ہے۔ Excel میں Save As چنیں، پھر CSV UTF-8، اور وہ فائل یہاں چنیں۔</string>
+    <string name="import_not_a_list">یہ ایسی فہرست نہیں جو ایپ پڑھ سکے۔ CSV فائل چنیں۔</string>
+    <string name="import_total_rows">کل جوڑ والی لائنیں چھوڑ دی گئیں: %1$d</string>
+    <string name="import_twice">اس فائل میں ایک ہی نام دو بار، چھوڑ دیے گئے: %1$s</string>
+    <string name="import_in_bin">ری سائیکل بن میں ہیں، چھوڑ دیے گئے: %1$d</string>
+    <string name="import_suppliers">ان میں سپلائر: %1$d</string>
+    <string name="import_last_rows">فائل کی آخری لائنیں</string>
+    <string name="import_reading">فائل پڑھی جا رہی ہے…</string>
+    <string name="products_import_from">نام اس کالم سے: %1$s۔ قیمت اس کالم سے: %2$s۔</string>
+    <string name="products_import_unreadable">جو ہندسے پڑھے نہیں جا سکے، چھوڑ دیے گئے: %1$d</string>
+    <string name="products_import_repeats">اس فائل میں دوبارہ آنے والے پروڈکٹس کی لائنیں، چھوڑ دی گئیں: %1$d</string>
+    <string name="adjust_undo_hint">غلطی سے لکھا؟ ”دیگر“ چن کر واپس جمع کر دیں۔</string>
+    <string name="merge_different_kinds">ایک گاہک ہے اور ایک سپلائر۔ گاہک والا کھاتہ رکھا جائے گا، تاکہ بند کیے گئے دنوں کا کیش درست رہے۔</string>
+    <string name="staff_rename_open_shift">%1$s کی شفٹ کھلی ہے۔ پہلے اسے بند کریں، پھر نام بدلیں۔</string>
+    <string name="audit_staff_added">عملے میں نیا شخص شامل کیا گیا</string>
+    <string name="audit_staff_edited">عملے کی تفصیل بدلی گئی</string>
+    <string name="audit_staff_removed">عملے سے ہٹایا گیا</string>
+    <string name="audit_staff_paid">عملے کو ادائیگی کی گئی</string>
+    <string name="audit_signature_replaced">دستخط دوبارہ لیے گئے</string>
+    <string name="audit_shop_details">دکان کی تفصیل بدلی گئی</string>
+    <string name="notif_open_to_see">دیکھنے کے لیے ایپ کھولیں۔</string>
+    <string name="drive_fail_storage">آپ کی گوگل اسٹوریج بھر گئی ہے، اس لیے نیا بیک اپ نہیں بنا۔ اپنے گوگل اکاؤنٹ میں کچھ جگہ خالی کریں۔ آپ کا پچھلا بیک اپ ویسے ہی محفوظ ہے۔</string>
+    <string name="drive_fail_permission">گوگل ڈرائیو اب اس ایپ کو اجازت نہیں دے رہی۔ بیک اپ میں جا کر گوگل ڈرائیو دوبارہ جوڑیں۔ آپ کا پچھلا بیک اپ ویسے ہی محفوظ ہے۔</string>
+    <string name="drive_fail_signin">آپ کا گوگل سائن اِن ختم ہو گیا ہے۔ بیک اپ میں جا کر دوبارہ سائن اِن کریں۔ آپ کا پچھلا بیک اپ ویسے ہی محفوظ ہے۔</string>
+    <string name="drive_fail_phone_full">اس فون میں بیک اپ بنانے کی جگہ نہیں بچی۔ کچھ جگہ خالی کر کے دوبارہ کوشش کریں۔</string>
+    <string name="drive_fail_other">گوگل ڈرائیو پر بیک اپ نہیں ہو سکا (%1$s)۔ آپ کا پچھلا بیک اپ ویسے ہی محفوظ ہے۔</string>
+    <string name="register_bill_no_items">بل، چیزیں نہیں لکھیں</string>
+    <string name="register_sent_back">سپلائر کو واپس بھیجا</string>
+    <string name="bills_with_bill_only">بل والے سپلائر</string>
+    <string name="live_pending_not_taken">فون کا کھاتہ شامل نہیں ہوا، اور کوئی دکان نہیں بدلی۔ فون کو دوبارہ جوڑیں۔</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d درستگی لکھی گئی</item>
         <item quantity="other">%1$d درستگیاں لکھی گئیں</item>
@@ -4536,7 +4570,7 @@
     <string name="restore_backup_of">%1$s کا بیک اپ</string>
     <string name="restore_step_checked">بیک اپ جانچ لیا گیا</string>
     <string name="restore_step_kept">یہ کھاتہ روزانہ کاپیوں میں محفوظ ہو گیا</string>
-    <string name="restore_step_kept_why">تاکہ یہ ریسٹور واپس ہو سکے</string>
+    <string name="restore_step_kept_why">تاکہ آپ پرانی حالت پر لوٹ سکیں</string>
     <string name="restore_step_replaced">کھاتہ بیک اپ سے بدل دیا گیا</string>
     <string name="restore_step_photos">تصویریں واپس آ گئیں</string>
     <string name="restore_step_joined">لائیو سنک میں شامل ہو گیا</string>
@@ -4611,7 +4645,7 @@
     <!-- The customer's khata link and Mera Khata (7 Nov 2026). -->
     <string name="clink_menu">گاہک کو کھاتہ لنک</string>
     <string name="clink_title">گاہک کا کھاتہ لنک</string>
-    <string name="clink_body">اس گاہک کو ایک لنک جائے گا جس پر وہ اپنا نام (جیسا آپ کی کتاب میں لکھا ہے)، اپنا کل بیلنس اور آخری اندراج کی تاریخ دیکھ سکے گا — آپ کی کتاب کی کوئی اور چیز نہیں۔ لنک آپ جب چاہیں بند کر سکتے ہیں۔</string>
+    <string name="clink_body">اس گاہک کو ایک لنک جائے گا جس پر وہ اپنا نام (جیسا آپ کے کھاتے میں لکھا ہے)، اپنا کل بیلنس اور آخری اندراج کی تاریخ دیکھ سکے گا — آپ کے کھاتے کی کوئی اور چیز نہیں۔ لنک آپ جب چاہیں بند کر سکتے ہیں۔</string>
     <string name="clink_body_sent">اس گاہک کو لنک پہلے بھیجا جا چکا ہے۔ دوبارہ بھیجیں یا بند کریں: بند ہونے کے بعد پرانا لنک نہیں کھلے گا۔</string>
     <string name="clink_send">لنک بھیجیں</string>
     <string name="clink_send_again">دوبارہ بھیجیں</string>
@@ -4665,7 +4699,7 @@
     <string name="mera_khata_older">سرور نے اس صفحے کی پرانی کاپی بھیجی۔ اس فون پر دیکھی گئی سب سے نئی کاپی دکھائی جا رہی ہے۔</string>
     <string name="share_app">روشن کھاتہ شیئر کریں</string>
     <string name="share_app_text">روشن کھاتہ میں میری دکان کا کھاتہ فون پر رہتا ہے، مفت، بغیر اکاؤنٹ۔ آزمائیں: %1$s</string>
-    <string name="home_add_first_customer">آپ کی کتاب خالی ہے — پہلا گاہک یہاں سے شامل کریں</string>
+    <string name="home_add_first_customer">آپ کا کھاتہ خالی ہے — پہلا گاہک یہاں سے شامل کریں</string>
     <string name="audit_cheque_deleted">چیک حذف کیا گیا</string>
     <string name="audit_cheque_cleared">چیک کلیئر نشان زد ہوا</string>
     <string name="audit_cheque_bounced">چیک باؤنس نشان زد ہوا</string>
@@ -4689,10 +4723,10 @@
     <string name="security_pin_line">کاؤنٹر اور تبدیلیوں کو ایسے پن سے محفوظ کرتا ہے جو صرف آپ جانتے ہیں</string>
     <string name="audit_khata_link_sent">کھاتہ لنک بھیجا گیا</string>
     <string name="audit_khata_link_stopped">کھاتہ لنک بند کیا گیا</string>
-    <string name="audit_cash_in_added">آمدنی درج ہوئی</string>
-    <string name="audit_cash_out_added">خرچ درج ہوا</string>
-    <string name="audit_cash_in_deleted">آمدنی کا اندراج مٹایا</string>
-    <string name="audit_cash_out_deleted">خرچ کا اندراج مٹایا</string>
+    <string name="audit_cash_in_added">رقم آئی، درج ہوئی</string>
+    <string name="audit_cash_out_added">رقم گئی، درج ہوئی</string>
+    <string name="audit_cash_in_deleted">رقم آنے کا اندراج مٹایا</string>
+    <string name="audit_cash_out_deleted">رقم جانے کا اندراج مٹایا</string>
     <string name="dayclose_count_title">پچھلی گنتی</string>
     <string name="dayclose_count_body">%1$s\nگنا گیا: %2$s\nحساب کے مطابق: %3$s\nفرق: %4$s\nگننے والا: %5$s</string>
     <string name="dayclose_count_correct">اس گنتی کو درست کریں</string>
@@ -4703,8 +4737,8 @@
     <string name="audit_day_counted">گنا گیا %1$s</string>
     <string name="audit_day_counted_was">گنا گیا %1$s (پہلے %2$s)</string>
     <plurals name="delete_selected_entries_confirm">
-        <item quantity="one">%1$d چنی گئی انٹری حذف کریں؟ یہ ری سائیکل بن میں چلی جائے گی۔ آپ 30 دن کے اندر واپس لا سکتے ہیں۔</item>
-        <item quantity="other">%1$d چنی گئی اندراجات حذف کریں؟ یہ ری سائیکل بن میں چلی جائیں گی۔ آپ 30 دن کے اندر واپس لا سکتے ہیں۔</item>
+        <item quantity="one">%1$d چنا ہوا اندراج حذف کریں؟ یہ ری سائیکل بن میں چلا جائے گا۔ آپ 30 دن کے اندر واپس لا سکتے ہیں۔</item>
+        <item quantity="other">%1$d چنے ہوئے اندراجات حذف کریں؟ یہ ری سائیکل بن میں چلے جائیں گے۔ آپ 30 دن کے اندر واپس لا سکتے ہیں۔</item>
     </plurals>
     <string name="z_counter_tickets">کاؤنٹر کی پرچیاں</string>
     <string name="z_sales_all">کل سیلز (کاؤنٹر + کھاتہ)</string>
@@ -5189,7 +5223,7 @@
     <string name="hudhud_privacy_once">آپ کا کھاتہ اسی فون پر رہتا ہے۔ میں ہر جواب یہیں سے پڑھ کر دیتا ہوں اور کسی سے شیئر نہیں کرتا۔</string>
     <string name="hudhud_page_help">مزید ← مدد اور سپورٹ۔ اس میں عام سوالات، فیچرز کی وضاحت اور ہوم کا تعارف دوبارہ دکھانے کا بٹن ہے۔ مسئلہ حل نہ ہوا؟ ہمیں لکھیں یا مسئلہ بتائیں — یہ آپ کی اپنی میل ایپ میں کھلتا ہے، اس لیے بھیجنے سے پہلے آپ دیکھ سکتے ہیں کہ کیا جا رہا ہے۔</string>
     <string name="hudhud_page_paisa">مزید ← پیسہ آیا کی آواز۔ جب آپ کی ٹک کی گئی کسی والٹ یا بینک ایپ میں پیسے آئیں تو یہ فون اونچی آواز میں بتاتا ہے اور گاہک کے کھاتے میں ڈالنے کا کہتا ہے۔ جب تک آپ محفوظ نہ دبائیں، کچھ نہیں لکھا جاتا۔ شروع کرنے کے لیے نوٹیفکیشن تک رسائی دیں اور صرف وہی ایپس ٹک کریں جن میں گاہک آپ کو پیسے بھیجتے ہیں۔ یہ صرف انہی ایپس کو پڑھتا ہے، صرف اسی فون پر؛ کچھ بھی کہیں نہیں بھیجا جاتا؛ ایس ایم ایس کبھی نہیں پڑھے جاتے۔</string>
-    <string name="hudhud_page_khata_link">گاہک کے صفحے پر ⋮ دبائیں اور “گاہک کو کھاتہ لنک” چنیں۔ اس گاہک کو ایک لنک جائے گا جس پر وہ اپنا نام (جیسا آپ کی کتاب میں لکھا ہے)، اپنا کل بیلنس اور آخری اندراج کی تاریخ دیکھ سکے گا — آپ کی کتاب کی کوئی اور چیز نہیں۔ لنک آپ جب چاہیں بند کر سکتے ہیں۔</string>
+    <string name="hudhud_page_khata_link">گاہک کے صفحے پر ⋮ دبائیں اور “گاہک کو کھاتہ لنک” چنیں۔ اس گاہک کو ایک لنک جائے گا جس پر وہ اپنا نام (جیسا آپ کے کھاتے میں لکھا ہے)، اپنا کل بیلنس اور آخری اندراج کی تاریخ دیکھ سکے گا — آپ کے کھاتے کی کوئی اور چیز نہیں۔ لنک آپ جب چاہیں بند کر سکتے ہیں۔</string>
     <!-- BC-1542 (19 Dec 2026): the shop's profile and logo, and the morning greeting's switch, as help pages. -->
     <string name="hudhud_page_profile">ہوم کے اوپر اپنی دکان کے نام پر دبائیں، پھر پروفائل۔ وہاں دکان کا نام، فون اور پتہ لکھیں، اور دکان کا لوگو لگائیں (یا دکان کے نام سے بنا لیں)، اپنے دستخط اور مہر بھی۔ انوائس، بزنس کارڈ اور پوسٹر یہیں سے چھپتے ہیں۔</string>
     <string name="hudhud_page_greeting">مزید ← صبح کا سلام۔ دن میں ایک بار ہُدہُد ہوم پر سلام کرتا ہے اور بتاتا ہے کہ آج کیا کام ہے؛ وہیں بند یا چالو کریں۔ صرف اس فون پر۔</string>
@@ -5219,7 +5253,7 @@
     <string name="backup_prot_on_done">تحفظ آن ہو گیا۔ بیک اپ فائلیں لاک ہوں گی۔</string>
     <string name="backup_prot_off_done">تحفظ بند ہو گیا۔ بیک اپ فائلیں اب کھلی ہیں: جس کے پاس فائل ہو وہ آپ کی کتاب پڑھ سکتا ہے۔</string>
     <string name="backup_prot_first_title">اپنی بیک اپ فائلیں محفوظ کریں</string>
-    <string name="backup_prot_first_body">بیک اپ فائل آپ کے ڈیوائس سے باہر جاتی ہے اور جسے مل جائے وہ آپ کی کتاب پڑھ سکتا ہے۔ ابھی پاس ورڈ لگائیں۔ یہ ایک بار پوچھا جائے گا، بعد کی فائلیں بغیر پوچھے اسی کو استعمال کریں گی۔ اگر آپ بھول گئے تو لاک فائلیں کبھی نہیں کھل سکیں گی، ہم سے بھی نہیں۔</string>
+    <string name="backup_prot_first_body">بیک اپ فائل آپ کے ڈیوائس سے باہر جاتی ہے اور جسے مل جائے وہ آپ کا کھاتہ پڑھ سکتا ہے۔ ابھی پاس ورڈ لگائیں۔ یہ ایک بار پوچھا جائے گا، بعد کی فائلیں بغیر پوچھے اسی کو استعمال کریں گی۔ اگر آپ بھول گئے تو لاک فائلیں کبھی نہیں کھل سکیں گی، ہم سے بھی نہیں۔</string>
     <string name="backup_prot_hint_hint">اشارہ (اختیاری)</string>
     <string name="backup_prot_hint_note">اشارہ ہر اس شخص کو دکھایا جاتا ہے جو لاک فائل کھولے، پاس ورڈ پوچھنے سے پہلے۔ اس میں پاس ورڈ نہ لکھیں۔</string>
     <string name="backup_prot_hint_gives_away">اشارے میں پاس ورڈ نہیں ہونا چاہیے۔</string>

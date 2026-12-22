@@ -515,7 +515,7 @@
 
     <!-- Search & sort -->
     <string name="search_parties">नाम या नंबर</string>
-    <string name="search_entries">नोट या माल</string>
+    <string name="search_entries">नोट, माल या रकम</string>
     <string name="sort">क्रम</string>
     <string name="filter_type_all">सभी</string>
     <string name="filter_type_customers">ग्राहक</string>
@@ -549,7 +549,7 @@
     <string name="photo_saved">फ़ोटो सेव हो गई</string>
     <string name="photo_removed">फ़ोटो हटा दी</string>
     <string name="photo_save_failed">वह तस्वीर सेव नहीं हो सकी। कृपया दूसरी चुनें।</string>
-    <string name="photo_privacy_note">फ़ोटो इसी फ़ोन में रहती है। यह हमें कभी नहीं भेजी जाती; सिर्फ़ आपका अपना Drive बैकअप, अगर आप चालू करें, इसे ले जाता है। और स्टेटमेंट में जान-बूझकर नहीं डाली जाती — स्टेटमेंट आगे भेजा जाता है, और आपके ग्राहक ने अपना चेहरा उसके साथ जाने की इजाज़त नहीं दी।</string>
+    <string name="photo_privacy_note">फ़ोटो इसी फ़ोन में रहती है। यह हमें कभी नहीं भेजी जाती; सिर्फ़ आपका अपना Drive बैकअप, अगर आप चालू करें, इसे ले जाता है। स्टेटमेंट में यह तब तक नहीं आती जब तक आप बिज़नेस प्रोफ़ाइल में इसे चालू न करें — स्टेटमेंट आगे भेजा जाता है, और शायद आपका ग्राहक न चाहे कि उसकी तस्वीर साथ जाए।</string>
     <string name="edit_party">जानकारी बदलें</string>
     <string name="delete_party">मिटाएँ</string>
 
@@ -1040,7 +1040,7 @@
     <!-- Google Drive backup -->
     <string name="drive_section">क्लाउड बैकअप</string>
     <string name="file_section">फ़ाइल में बैकअप</string>
-    <string name="drive_not_connected">अपना Google अकाउंट जोड़ें और आपका खाता आपकी अपनी Google Drive में बैकअप होता रहेगा \u2014 अपने आप। फ़ोन बदलें, फिर साइन इन करें, और सब वापस। आपका डेटा आपकी Drive में रहता है; हमारे पास कभी नहीं आता।</string>
+    <string name="drive_not_connected">अपना Google अकाउंट जोड़ें और आपका खाता आपकी अपनी Google Drive में बैकअप हो सकता है। फ़ोन बदलें, फिर साइन इन करें, और आपका रिकॉर्ड वापस। ऑटोमैटिक बैकअप और तस्वीरें भी चालू करें ताकि वे भी वापस मिलें। आपका डेटा आपकी Drive में रहता है; हमारे पास कभी नहीं आता।</string>
     <string name="drive_connected">%1$s के रूप में जुड़ा है। आख़िरी क्लाउड बैकअप: %2$s</string>
     <string name="drive_connected_never">%1$s के रूप में जुड़ा है। अभी कोई क्लाउड बैकअप नहीं \u2014 \u201CDrive पर बैकअप लें\u201D दबाएँ।</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
@@ -1606,7 +1606,7 @@
     <string name="notif_backup_body">आख़िरी बैकअप को एक हफ़्ते से ज़्यादा हो गया। आपका रिकॉर्ड सिर्फ़ इसी फ़ोन में है।</string>
     <string name="notif_backup_body_pc">आख़िरी बैकअप को एक हफ़्ते से ज़्यादा हो गया। आपका रिकॉर्ड सिर्फ़ इसी कंप्यूटर में है।</string>
     <string name="notif_backup_failed_title">ऑटोमैटिक बैकअप नहीं हुआ</string>
-    <string name="notif_backup_failed_body">रोशन खाता Drive पर बैकअप नहीं ले सका। इंटरनेट देखें — यह अपने आप दोबारा कोशिश करेगा।</string>
+    <string name="notif_backup_failed_body">रोशन खाता Drive पर बैकअप नहीं ले सका। वजह बैकअप में लिखी है। यह अपने आप दोबारा कोशिश करेगा।</string>
 
     <!-- Business card -->
     <string name="biz_card">बिज़नेस कार्ड</string>
@@ -1655,8 +1655,8 @@
     <string name="about_version">वर्शन %1$s</string>
     <string name="about_what">दुकान के काउंटर का खाता। ग्राहकों के हिसाब, रोज़ का नकद, चेक, सप्लायर बिल और किस्तें — वैसे ही जैसे काग़ज़ पर रखे जाते हैं, उसी भाषा में जिसमें दुकान चलती है। एक दुकान हो या कई, हर एक का अपना खाता।</string>
     <string name="about_privacy_title">आपका हिसाब आपका ही रहता है</string>
-    <string name="about_privacy_body">सब कुछ इसी फ़ोन में रखा जाता है। हम आपके ग्राहक, उनके नंबर या किसी का बकाया कभी नहीं देखते। बैकअप आपकी अपनी Google Drive में जाता है — हमारे पास नहीं।</string>
-    <string name="about_privacy_body_pc">सब कुछ इसी कंप्यूटर में रखा जाता है। हम आपके ग्राहक, उनके नंबर या किसी का बकाया कभी नहीं देखते। बैकअप इसी कंप्यूटर में और आपके चुने हुए फ़ोल्डर में रहते हैं, जैसे USB या Google Drive का फ़ोल्डर — हमारे पास नहीं।</string>
+    <string name="about_privacy_body">सब कुछ इसी फ़ोन में रखा जाता है। हम आपके ग्राहक, उनके नंबर या किसी का बकाया कभी नहीं देखते। बैकअप आपकी अपनी Google Drive में जाता है — हमारे पास नहीं। सिर्फ़ आपके चालू करने पर एक लॉक की हुई कॉपी, जिसे हम पढ़ नहीं सकते, इस फ़ोन से बाहर जाती है: ग्राहक का खाता लिंक, लाइव सिंक, या वारिस की कॉपी।</string>
+    <string name="about_privacy_body_pc">सब कुछ इसी कंप्यूटर में रखा जाता है। हम आपके ग्राहक, उनके नंबर या किसी का बकाया कभी नहीं देखते। बैकअप इसी कंप्यूटर में और आपके चुने हुए फ़ोल्डर में रहते हैं, जैसे USB या Google Drive का फ़ोल्डर — हमारे पास नहीं। सिर्फ़ आपके चालू करने पर एक लॉक की हुई कॉपी, जिसे हम पढ़ नहीं सकते, इस कंप्यूटर से बाहर जाती है: ग्राहक का खाता लिंक, लाइव सिंक, या वारिस की कॉपी।</string>
     <string name="about_privacy_policy">प्राइवेसी पॉलिसी</string>
     <string name="about_maker">Innovation 313 द्वारा बनाया गया</string>
     <string name="party_exists_title">यह शायद पहले से आपके खाते में है</string>
@@ -4354,7 +4354,7 @@
     <string name="shops_found">इस कंप्यूटर पर और दुकानें मिली हैं: %1$s। इन्हें वापस जोड़ें?</string>
     <string name="live_title_pc">फ़ोन के साथ लाइव सिंक</string>
     <string name="backup_prot_explain_pc">इस कंप्यूटर पर सेव की गई हर बैकअप फ़ाइल, और बाहर वाले फ़ोल्डर की हर कॉपी, आपके पासवर्ड से लॉक होती है। ऐप की अपनी रखी हुई रोज़ की कॉपियाँ लॉक नहीं होतीं।</string>
-    <string name="photo_privacy_note_pc">यह तस्वीर इसी कंप्यूटर में रहती है। यह हमें कभी नहीं भेजी जाती। स्टेटमेंट में जान-बूझकर नहीं डाली जाती, क्योंकि स्टेटमेंट आगे भेजा जाता है।</string>
+    <string name="photo_privacy_note_pc">यह तस्वीर इसी कंप्यूटर में रहती है। यह हमें कभी नहीं भेजी जाती, और इस कंप्यूटर से छपने वाले स्टेटमेंट में नहीं आती।</string>
     <string name="bill_photo_missing_pc">इस बिल की फ़ोटो इस कंप्यूटर में नहीं है</string>
     <string name="radar_switch_help_pc">हर ग्राहक के पेज पर दिखाता है कि वह आम तौर पर कैसे देता है और अगला भुगतान कब संभावित है। सिर्फ़ इसी कंप्यूटर पर; ग्राहक इसे कभी नहीं देखता।</string>
     <string name="faq_a_delete_pc">ऊपर “और” मेन्यू में रीसायकल बिन। मिटाए गए ग्राहक और एंट्रियाँ वहाँ रहती हैं और वापस लाई जा सकती हैं।</string>
@@ -4363,6 +4363,40 @@
     <string name="bp_qr_help_pc">आपका पेमेंट QR, इनवॉइस के लिए।</string>
     <string name="rate_list_none_pc">अभी किसी प्रोडक्ट का भाव नहीं है। प्रोडक्ट और स्टॉक खोलें, कोई प्रोडक्ट चुनें, फिर जानकारी बदलें चुनकर नकद या उधार भाव लिखें।</string>
     <string name="bill_photo_attached_pc">बिल लग गया — बदलने के लिए क्लिक करें</string>
+    <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
+    <string name="import_balance_from">बैलेंस इस कॉलम से लिया गया: %1$s</string>
+    <string name="import_balance_sides">बैलेंस = %1$s में से %2$s घटाकर</string>
+    <string name="import_columns_unclear">इस फ़ाइल में रकम के एक से ज़्यादा कॉलम हैं (%1$s) और किसी का नाम Balance नहीं है। सही कॉलम का नाम Balance रखें और फ़ाइल दोबारा चुनें।</string>
+    <string name="import_is_excel">यह Excel फ़ाइल है। Excel में Save As चुनें, फिर CSV UTF-8, और वह फ़ाइल यहाँ चुनें।</string>
+    <string name="import_not_a_list">यह ऐसी सूची नहीं है जो ऐप पढ़ सके। CSV फ़ाइल चुनें।</string>
+    <string name="import_total_rows">कुल जोड़ वाली लाइनें छोड़ी गईं: %1$d</string>
+    <string name="import_twice">इस फ़ाइल में एक ही नाम दो बार, छोड़े गए: %1$s</string>
+    <string name="import_in_bin">रीसायकल बिन में हैं, छोड़े गए: %1$d</string>
+    <string name="import_suppliers">इनमें सप्लायर: %1$d</string>
+    <string name="import_last_rows">फ़ाइल की आख़िरी लाइनें</string>
+    <string name="import_reading">फ़ाइल पढ़ी जा रही है…</string>
+    <string name="products_import_from">नाम इस कॉलम से: %1$s। भाव इस कॉलम से: %2$s।</string>
+    <string name="products_import_unreadable">जो अंक पढ़े नहीं जा सके, छोड़े गए: %1$d</string>
+    <string name="products_import_repeats">इस फ़ाइल में दोहराए गए प्रोडक्ट की लाइनें, छोड़ी गईं: %1$d</string>
+    <string name="adjust_undo_hint">गलती से लिखा? “अन्य” चुनकर वापस जोड़ दें।</string>
+    <string name="merge_different_kinds">एक ग्राहक है और एक सप्लायर। ग्राहक वाला खाता रखा जाएगा, ताकि बंद किए गए दिनों का कैश सही रहे।</string>
+    <string name="staff_rename_open_shift">%1$s की शिफ़्ट खुली है। पहले उसे बंद करें, फिर नाम बदलें।</string>
+    <string name="audit_staff_added">कर्मचारी जोड़ा गया</string>
+    <string name="audit_staff_edited">कर्मचारी की जानकारी बदली गई</string>
+    <string name="audit_staff_removed">कर्मचारी हटाया गया</string>
+    <string name="audit_staff_paid">कर्मचारी को भुगतान किया गया</string>
+    <string name="audit_signature_replaced">दस्तख़त दोबारा लिए गए</string>
+    <string name="audit_shop_details">दुकान की जानकारी बदली गई</string>
+    <string name="notif_open_to_see">देखने के लिए ऐप खोलें।</string>
+    <string name="drive_fail_storage">आपका Google स्टोरेज भर गया है, इसलिए नया बैकअप नहीं बना। अपने Google अकाउंट में कुछ जगह खाली करें। आपका पिछला बैकअप वैसा ही है।</string>
+    <string name="drive_fail_permission">Google Drive अब इस ऐप को अनुमति नहीं दे रही। बैकअप में जाकर Google Drive दोबारा जोड़ें। आपका पिछला बैकअप वैसा ही है।</string>
+    <string name="drive_fail_signin">आपका Google साइन इन ख़त्म हो गया है। बैकअप में जाकर दोबारा साइन इन करें। आपका पिछला बैकअप वैसा ही है।</string>
+    <string name="drive_fail_phone_full">इस फ़ोन में बैकअप बनाने की जगह नहीं बची। कुछ जगह खाली करके दोबारा कोशिश करें।</string>
+    <string name="drive_fail_other">Google Drive पर बैकअप नहीं हो सका (%1$s)। आपका पिछला बैकअप वैसा ही है।</string>
+    <string name="register_bill_no_items">बिना चीज़ों का बिल</string>
+    <string name="register_sent_back">सप्लायर को वापस भेजा</string>
+    <string name="bills_with_bill_only">बिल वाले सप्लायर</string>
+    <string name="live_pending_not_taken">फ़ोन का खाता शामिल नहीं हुआ, और कोई दुकान नहीं बदली। फ़ोन को दोबारा जोड़ें।</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d सुधार लिखा गया</item>
         <item quantity="other">%1$d सुधार लिखे गए</item>

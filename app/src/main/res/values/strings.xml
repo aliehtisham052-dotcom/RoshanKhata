@@ -515,7 +515,7 @@
 
     <!-- Search & sort -->
     <string name="search_parties">Name or number</string>
-    <string name="search_entries">Notes or goods</string>
+    <string name="search_entries">Notes, goods or amount</string>
     <string name="sort">Sort</string>
     <string name="filter_type_all">All</string>
     <string name="filter_type_customers">Customers</string>
@@ -549,7 +549,7 @@
     <string name="photo_saved">Photo saved</string>
     <string name="photo_removed">Photo removed</string>
     <string name="photo_save_failed">That image could not be saved. Please pick another.</string>
-    <string name="photo_privacy_note">The photo stays on this phone. It is never sent to us; only your own Drive backup, if you turn it on, carries it. It is deliberately left OFF statements — a statement gets forwarded, and your customer did not agree to their face travelling with it.</string>
+    <string name="photo_privacy_note">The photo stays on this phone. It is never sent to us; only your own Drive backup, if you turn it on, carries it. It is left OFF statements unless you turn it on in Business Profile — a statement gets forwarded, and your customer may not want their face travelling with it.</string>
     <string name="edit_party">Edit details</string>
     <string name="delete_party">Delete</string>
 
@@ -1041,7 +1041,7 @@
     <!-- Google Drive backup -->
     <string name="drive_section">Cloud backup</string>
     <string name="file_section">Backup to a file</string>
-    <string name="drive_not_connected">Connect your Google account and your Khata backs up to your OWN Google Drive \u2014 automatically. Change your phone, sign in again, and it is all back. Your data stays in your Drive; it never goes to us.</string>
+    <string name="drive_not_connected">Connect your Google account and your Khata can back up to your OWN Google Drive. Change your phone, sign in again, and your records are back. Turn on automatic backup and photos to have them back too. Your data stays in your Drive; it never goes to us.</string>
     <string name="drive_connected">Connected as %1$s. Last cloud backup: %2$s</string>
     <string name="drive_connected_never">Connected as %1$s. No cloud backup yet \u2014 tap \u201CBack up to Drive\u201D.</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
@@ -1610,7 +1610,7 @@
     <string name="notif_backup_body">Over a week since your last backup. Your records live only on this phone.</string>
     <string name="notif_backup_body_pc">Over a week since your last backup. Your records live only on this computer.</string>
     <string name="notif_backup_failed_title">Automatic backup failed</string>
-    <string name="notif_backup_failed_body">Roshan Khata could not back up to Drive. Check your internet — it will try again automatically.</string>
+    <string name="notif_backup_failed_body">Roshan Khata could not back up to Drive. The reason is under Backup. It will try again automatically.</string>
 
     <!-- Business card -->
     <string name="biz_card">Business Card</string>
@@ -1659,8 +1659,8 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_what">A ledger for the shop counter. Customer accounts, daily cash, cheques, supplier bills and instalments — kept the way they are kept on paper, in the language the shop is run in. One shop, or several, each with its own book.</string>
     <string name="about_privacy_title">Your accounts stay yours</string>
-    <string name="about_privacy_body">Everything is stored on this phone. We never see your customers, their numbers, or what anyone owes. A backup goes to your own Google Drive — not to us.</string>
-    <string name="about_privacy_body_pc">Everything is stored on this computer. We never see your customers, their numbers, or what anyone owes. Backups stay on this computer and in the folder you choose, such as a USB stick or a Google Drive folder — never with us.</string>
+    <string name="about_privacy_body">Everything is stored on this phone. We never see your customers, their numbers, or what anyone owes. A backup goes to your own Google Drive — not to us. Only if you turn it on, a locked copy we cannot read leaves this phone: a customer\'s khata link, live sync, or your heir\'s copy.</string>
+    <string name="about_privacy_body_pc">Everything is stored on this computer. We never see your customers, their numbers, or what anyone owes. Backups stay on this computer and in the folder you choose, such as a USB stick or a Google Drive folder — never with us. Only if you turn it on, a locked copy we cannot read leaves this computer: a customer\'s khata link, live sync, or your heir\'s copy.</string>
     <string name="about_privacy_policy">Privacy policy</string>
     <string name="about_maker">Built by Innovation 313</string>
     <string name="party_exists_title">This may already be in your khata</string>
@@ -4519,7 +4519,7 @@
     <string name="shops_found">Other shops were found on this computer: %1$s. Add them back?</string>
     <string name="live_title_pc">Live sync with the phone</string>
     <string name="backup_prot_explain_pc">Every backup file you save on this computer, and every copy in the outside folder, is locked with your password. The daily copies the app keeps for itself are not locked.</string>
-    <string name="photo_privacy_note_pc">This picture stays on this computer. It is never sent to us. It is deliberately left OFF statements, because a statement gets forwarded.</string>
+    <string name="photo_privacy_note_pc">This picture stays on this computer. It is never sent to us, and the statements this computer prints do not carry it.</string>
     <string name="bill_photo_missing_pc">This bill’s picture is not on this computer</string>
     <string name="radar_switch_help_pc">Shows on each customer\'s page how they usually pay and when the next payment is likely. Only on this computer; the customer never sees it.</string>
     <string name="faq_a_delete_pc">Recycle Bin, in the More menu at the top. Deleted customers and entries wait there and can be put back.</string>
@@ -4528,6 +4528,40 @@
     <string name="bp_qr_help_pc">Your payment QR, for invoices.</string>
     <string name="rate_list_none_pc">No product has a price yet. Open Products &amp; stock, choose a product, then Edit details, and add a cash or credit price.</string>
     <string name="bill_photo_attached_pc">Bill attached — click to change</string>
+    <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
+    <string name="import_balance_from">Balance read from the column: %1$s</string>
+    <string name="import_balance_sides">Balance = %1$s minus %2$s</string>
+    <string name="import_columns_unclear">This file has more than one column of figures (%1$s) and none is named Balance. Name the right one Balance and choose the file again.</string>
+    <string name="import_is_excel">This is an Excel file. In Excel choose Save As, then CSV UTF-8, and choose that file here.</string>
+    <string name="import_not_a_list">This file is not a list the app can read. Choose a CSV file.</string>
+    <string name="import_total_rows">Total rows left out: %1$d</string>
+    <string name="import_twice">Same name twice in this file, left out: %1$s</string>
+    <string name="import_in_bin">In the Recycle Bin, left out: %1$d</string>
+    <string name="import_suppliers">Suppliers among them: %1$d</string>
+    <string name="import_last_rows">Last rows of the file</string>
+    <string name="import_reading">Reading the file…</string>
+    <string name="products_import_from">Name read from: %1$s. Price read from: %2$s.</string>
+    <string name="products_import_unreadable">Figures that could not be read, left out: %1$d</string>
+    <string name="products_import_repeats">Rows that repeat a product in this file, left out: %1$d</string>
+    <string name="adjust_undo_hint">Written by mistake? Choose Other and add it back.</string>
+    <string name="merge_different_kinds">One is a customer and one is a supplier. The customer\'s account is the one kept, so closed days\' cash stays right.</string>
+    <string name="staff_rename_open_shift">%1$s has an open shift. Close it first, then change the name.</string>
+    <string name="audit_staff_added">Staff member added</string>
+    <string name="audit_staff_edited">Staff details changed</string>
+    <string name="audit_staff_removed">Staff member removed</string>
+    <string name="audit_staff_paid">Staff member paid</string>
+    <string name="audit_signature_replaced">Signature taken again</string>
+    <string name="audit_shop_details">Shop details changed</string>
+    <string name="notif_open_to_see">Open the app to see it.</string>
+    <string name="drive_fail_storage">Your Google storage is full, so no new backup was made. Free some space in your Google account. Your previous backup is untouched.</string>
+    <string name="drive_fail_permission">Google Drive no longer allows this app. Connect Google Drive again under Backup. Your previous backup is untouched.</string>
+    <string name="drive_fail_signin">Your Google sign-in has ended. Sign in again under Backup. Your previous backup is untouched.</string>
+    <string name="drive_fail_phone_full">This phone has no space left to prepare the backup. Free some space and try again.</string>
+    <string name="drive_fail_other">Backup to Google Drive did not work (%1$s). Your previous backup is untouched.</string>
+    <string name="register_bill_no_items">Bill without items</string>
+    <string name="register_sent_back">Sent back to supplier</string>
+    <string name="bills_with_bill_only">Suppliers with a bill</string>
+    <string name="live_pending_not_taken">The phone\'s book was not joined, and no shop was changed. Pair the phone again.</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d correction written</item>
         <item quantity="other">%1$d corrections written</item>

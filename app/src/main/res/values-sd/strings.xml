@@ -508,7 +508,7 @@
 
     <!-- Search & sort -->
     <string name="search_parties">نالو يا نمبر</string>
-    <string name="search_entries">نوٽ يا سامان</string>
+    <string name="search_entries">نوٽ، سامان يا رقم</string>
     <string name="sort">ترتيب</string>
     <string name="filter_type_all">سڀ</string>
     <string name="filter_type_customers">گراهڪ</string>
@@ -542,7 +542,7 @@
     <string name="photo_saved">تصوير محفوظ ٿي</string>
     <string name="photo_removed">تصوير هٽي وئي</string>
     <string name="photo_save_failed">اها تصوير محفوظ نه ٿي سگهي. مهرباني ڪري ٻي چونڊيو.</string>
-    <string name="photo_privacy_note">تصوير هن فون تي ئي رهي ٿي. اسان ڏانهن ڪڏهن به نٿي موڪلجي؛ رڳو توهان جو پنهنجو Drive بيڪ اپ، جيڪڏهن توهان هلايو، ان کي کڻي ٿو. ۽ ڄاڻي واڻي اسٽيٽمينٽن تي نٿي رکجي — اسٽيٽمينٽ اڳتي موڪلجي ويندي آهي، ۽ توهان جي گراهڪ اها اجازت نه ڏني آهي ته سندس منهن ان سان گڏ وڃي.</string>
+    <string name="photo_privacy_note">تصوير هن فون تي ئي رهي ٿي. اسان ڏانهن ڪڏهن به نٿي موڪلجي؛ رڳو توهان جو پنهنجو Drive بيڪ اپ، جيڪڏهن توهان هلايو، ان کي کڻي ٿو. اسٽيٽمينٽ تي اها تيستائين نه لڳندي جيستائين توهان ڪاروباري پروفائل ۾ ان کي نه هلايو — اسٽيٽمينٽ اڳتي موڪلي ويندي آهي، ۽ ٿي سگهي ٿو ته توهان جو گراهڪ نه چاهي ته سندس تصوير گڏ وڃي.</string>
     <string name="edit_party">تفصيل بدلايو</string>
     <string name="delete_party">هٽايو</string>
 
@@ -1032,7 +1032,7 @@
     <!-- Google Drive backup -->
     <string name="drive_section">ڪلائوڊ بيڪ اپ</string>
     <string name="file_section">فائل ۾ بيڪ اپ</string>
-    <string name="drive_not_connected">پنهنجو Google اڪائونٽ ڳنڍيو ته توهان جو کاتو پاڻمرادو توهان جي پنهنجي Google Drive تي بيڪ اپ ٿيندو. فون بدلايو، ٻيهر سائن ان ڪريو، سڀ واپس. توهان جي ڊيٽا توهان جي Drive ۾ رهي ٿي؛ اسان وٽ ڪڏهن به نٿي اچي.</string>
+    <string name="drive_not_connected">پنهنجو Google اڪائونٽ ڳنڍيو ته توهان جو کاتو توهان جي پنهنجي Google Drive تي بيڪ اپ ٿي سگهي ٿو. فون بدلايو، ٻيهر سائن ان ڪريو، توهان جو رڪارڊ واپس. پاڻمرادو بيڪ اپ ۽ تصويرون به هلايو ته جيئن اهي به واپس ملن. توهان جي ڊيٽا توهان جي Drive ۾ رهي ٿي؛ اسان وٽ ڪڏهن به نٿي اچي.</string>
     <string name="drive_connected">%1$s طور ڳنڍيل. آخري ڪلائوڊ بيڪ اپ: %2$s</string>
     <string name="drive_connected_never">%1$s طور ڳنڍيل. اڃا ڪو ڪلائوڊ بيڪ اپ ناهي \u2014 «هاڻي Drive تي بيڪ اپ» دٻايو.</string>
     <string name="drive_backup_now">هاڻي Drive تي بيڪ اپ</string>
@@ -1594,7 +1594,7 @@
     <string name="notif_backup_body">آخري بيڪ اپ کي هفتي کان وڌيڪ ٿي ويو. توهان جو رڪارڊ رڳو هن فون تي آهي.</string>
     <string name="notif_backup_body_pc">آخري بيڪ اپ کي هفتي کان وڌيڪ ٿي ويو. توهان جو رڪارڊ رڳو هن ڪمپيوٽر تي آهي.</string>
     <string name="notif_backup_failed_title">پاڻمرادو بيڪ اپ ناڪام</string>
-    <string name="notif_backup_failed_body">روشن کاتو ڊرائيو تي بيڪ اپ نه ڪري سگهيو. انٽرنيٽ جانچيو — اهو پاڻ ٻيهر ڪوشش ڪندو.</string>
+    <string name="notif_backup_failed_body">روشن کاتو ڊرائيو تي بيڪ اپ نه ڪري سگهيو. سبب بيڪ اپ ۾ لکيل آهي. اهو پاڻ ٻيهر ڪوشش ڪندو.</string>
 
     <!-- Business card -->
     <string name="biz_card">دڪان ڪارڊ</string>
@@ -1643,8 +1643,8 @@
     <string name="about_version">ورزن %1$s</string>
     <string name="about_what">دڪان جي ڪائونٽر لاءِ کاتو. گراهڪن جا حساب، روزانو نقد، چيڪ، سپلائر بل ۽ قسطون — جيئن ڪاغذ تي رکيا وڃن ٿا تيئن، ۽ ان ٻولي ۾ جنهن ۾ دڪان هلي ٿو. هڪ دڪان هجي يا ڪيتريون، هر هڪ جو پنهنجو کاتو.</string>
     <string name="about_privacy_title">توهان جا حساب توهان جا ئي رهندا</string>
-    <string name="about_privacy_body">سڀ ڪجهه هن فون تي محفوظ آهي. اسان توهان جا گراهڪ، سندن نمبر، يا ڪنهن جو قرض ڪڏهن به نه ٿا ڏسون. بيڪ اپ به توهان جي پنهنجي گوگل ڊرائيو تي وڃي ٿو — اسان وٽ نه.</string>
-    <string name="about_privacy_body_pc">سڀ ڪجهه هن ڪمپيوٽر تي محفوظ آهي. اسان توهان جا گراهڪ، سندن نمبر، يا ڪنهن جو قرض ڪڏهن به نه ٿا ڏسون. بيڪ اپ هن ڪمپيوٽر تي ۽ توهان جي چونڊيل فولڊر ۾ رهن ٿا، جيئن يو ايس بي يا گوگل ڊرائيو جو فولڊر — اسان وٽ نه.</string>
+    <string name="about_privacy_body">سڀ ڪجهه هن فون تي محفوظ آهي. اسان توهان جا گراهڪ، سندن نمبر، يا ڪنهن جو قرض ڪڏهن به نه ٿا ڏسون. بيڪ اپ به توهان جي پنهنجي گوگل ڊرائيو تي وڃي ٿو — اسان وٽ نه. رڳو توهان جي هلائڻ تي هڪ لاڪ ٿيل ڪاپي، جيڪا اسان پڙهي نٿا سگهون، هن فون مان ٻاهر وڃي ٿي: گراهڪ جي کاتي جي لنڪ، لائيو سنڪ، يا وارث جي ڪاپي.</string>
+    <string name="about_privacy_body_pc">سڀ ڪجهه هن ڪمپيوٽر تي محفوظ آهي. اسان توهان جا گراهڪ، سندن نمبر، يا ڪنهن جو قرض ڪڏهن به نه ٿا ڏسون. بيڪ اپ هن ڪمپيوٽر تي ۽ توهان جي چونڊيل فولڊر ۾ رهن ٿا، جيئن يو ايس بي يا گوگل ڊرائيو جو فولڊر — اسان وٽ نه. رڳو توهان جي هلائڻ تي هڪ لاڪ ٿيل ڪاپي، جيڪا اسان پڙهي نٿا سگهون، هن ڪمپيوٽر مان ٻاهر وڃي ٿي: گراهڪ جي کاتي جي لنڪ، لائيو سنڪ، يا وارث جي ڪاپي.</string>
     <string name="about_privacy_policy">رازداري پاليسي</string>
     <string name="about_maker">Innovation 313 پاران ٺاهيل</string>
     <string name="party_exists_title">ٿي سگهي ٿو اهو اڳ ۾ ئي توهان جي کاتي ۾ هجي</string>
@@ -4334,7 +4334,7 @@
     <string name="shops_found">هن ڪمپيوٽر تي ٻيا دڪان مليا آهن: %1$s. انهن کي واپس شامل ڪريو؟</string>
     <string name="live_title_pc">فون سان لائيو سنڪ</string>
     <string name="backup_prot_explain_pc">هن ڪمپيوٽر تي محفوظ ڪيل هر بيڪ اپ فائل، ۽ ٻاهرين فولڊر جي هر ڪاپي، توهان جي پاس ورڊ سان لاڪ ٿيندي آهي. ايپ جون پنهنجيون رکيل روزاني ڪاپيون لاڪ نه ٿينديون آهن.</string>
-    <string name="photo_privacy_note_pc">هيءَ تصوير هن ڪمپيوٽر تي ئي رهي ٿي. اسان ڏانهن ڪڏهن به نٿي موڪلجي. ڄاڻي واڻي اسٽيٽمينٽ تي نٿي رکجي، ڇو ته اسٽيٽمينٽ اڳتي موڪلي ويندي آهي.</string>
+    <string name="photo_privacy_note_pc">هيءَ تصوير هن ڪمپيوٽر تي ئي رهي ٿي. اسان ڏانهن ڪڏهن به نٿي موڪلجي، ۽ هن ڪمپيوٽر تان ڇپجندڙ اسٽيٽمينٽ تي نٿي لڳي.</string>
     <string name="bill_photo_missing_pc">هن بل جي تصوير هن ڪمپيوٽر تي موجود ناهي</string>
     <string name="radar_switch_help_pc">هر گراهڪ جي صفحي تي ڏيکاري ٿو ته هو عام طور ڪيئن ادا ڪري ٿو ۽ ايندڙ ادائيگي ڪڏهن متوقع آهي. صرف هن ڪمپيوٽر تي؛ گراهڪ ان کي ڪڏهن به نه ٿو ڏسي.</string>
     <string name="faq_a_delete_pc">مٿي وڌيڪ مينيو ۾ ردي جي ٽوڪري. هٽايل گراهڪ ۽ داخلائون اُتي رهن ٿا ۽ واپس آڻي سگهجن ٿا.</string>
@@ -4343,6 +4343,40 @@
     <string name="bp_qr_help_pc">توهان جو پيمينٽ QR، انوائس لاءِ.</string>
     <string name="rate_list_none_pc">اڃا ڪنهن به پراڊڪٽ جي قيمت ناهي. پراڊڪٽس ۽ اسٽاڪ کوليو، پراڊڪٽ چونڊيو، پوءِ تفصيلن ۾ ترميم چونڊي نقد يا اڌاري قيمت لکو.</string>
     <string name="bill_photo_attached_pc">بل لڳي ويو — بدلائڻ لاءِ ڪلڪ ڪريو</string>
+    <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
+    <string name="import_balance_from">بيلنس هن ڪالم مان ورتو ويو: %1$s</string>
+    <string name="import_balance_sides">بيلنس = %1$s مان %2$s ڪٽي</string>
+    <string name="import_columns_unclear">هن فائل ۾ رقمن جا هڪ کان وڌيڪ ڪالم آهن (%1$s) ۽ ڪنهن جو نالو Balance ناهي. صحيح ڪالم جو نالو Balance رکو ۽ فائل ٻيهر چونڊيو.</string>
+    <string name="import_is_excel">هيءَ Excel فائل آهي. Excel ۾ Save As چونڊيو، پوءِ CSV UTF-8، ۽ اها فائل هتي چونڊيو.</string>
+    <string name="import_not_a_list">هيءَ اهڙي لسٽ ناهي جيڪا ايپ پڙهي سگهي. CSV فائل چونڊيو.</string>
+    <string name="import_total_rows">ڪل جوڙ واريون سٽون ڇڏيون ويون: %1$d</string>
+    <string name="import_twice">هن فائل ۾ ساڳيو نالو ٻه ڀيرا، ڇڏيا ويا: %1$s</string>
+    <string name="import_in_bin">ردي جي ٽوڪري ۾ آهن، ڇڏيا ويا: %1$d</string>
+    <string name="import_suppliers">انهن ۾ سپلائر: %1$d</string>
+    <string name="import_last_rows">فائل جون آخري سٽون</string>
+    <string name="import_reading">فائل پڙهي پئي وڃي…</string>
+    <string name="products_import_from">نالو هن ڪالم مان: %1$s. قيمت هن ڪالم مان: %2$s.</string>
+    <string name="products_import_unreadable">جيڪي انگ پڙهي نه سگهيا، ڇڏيا ويا: %1$d</string>
+    <string name="products_import_repeats">هن فائل ۾ ورجايل پراڊڪٽس جون سٽون، ڇڏيون ويون: %1$d</string>
+    <string name="adjust_undo_hint">غلطيءَ سان لکيو؟ «ٻيو» چونڊي واپس جمع ڪري ڇڏيو.</string>
+    <string name="merge_different_kinds">هڪ گراهڪ آهي ۽ هڪ سپلائر. گراهڪ وارو کاتو رکيو ويندو، ته جيئن بند ڪيل ڏينهن جو ڪيش صحيح رهي.</string>
+    <string name="staff_rename_open_shift">%1$s جي شفٽ کليل آهي. پهرين ان کي بند ڪريو، پوءِ نالو بدلايو.</string>
+    <string name="audit_staff_added">اسٽاف ۾ نئون ماڻهو شامل ڪيو ويو</string>
+    <string name="audit_staff_edited">اسٽاف جا تفصيل بدلايا ويا</string>
+    <string name="audit_staff_removed">اسٽاف مان هٽايو ويو</string>
+    <string name="audit_staff_paid">اسٽاف کي ادائيگي ڪئي وئي</string>
+    <string name="audit_signature_replaced">صحيح ٻيهر ورتي وئي</string>
+    <string name="audit_shop_details">دڪان جا تفصيل بدلايا ويا</string>
+    <string name="notif_open_to_see">ڏسڻ لاءِ ايپ کوليو.</string>
+    <string name="drive_fail_storage">توهان جي Google اسٽوريج ڀرجي وئي آهي، تنهنڪري نئون بيڪ اپ نه ٺهيو. پنهنجي Google اڪائونٽ ۾ ڪجهه جاءِ خالي ڪريو. توهان جو اڳيون بيڪ اپ جيئن جو تيئن آهي.</string>
+    <string name="drive_fail_permission">Google Drive هاڻي هن ايپ کي اجازت نٿي ڏئي. بيڪ اپ ۾ وڃي Google Drive ٻيهر ڳنڍيو. توهان جو اڳيون بيڪ اپ جيئن جو تيئن آهي.</string>
+    <string name="drive_fail_signin">توهان جو Google سائن ان ختم ٿي ويو آهي. بيڪ اپ ۾ وڃي ٻيهر سائن ان ڪريو. توهان جو اڳيون بيڪ اپ جيئن جو تيئن آهي.</string>
+    <string name="drive_fail_phone_full">هن فون ۾ بيڪ اپ ٺاهڻ جي جاءِ نه بچي آهي. ڪجهه جاءِ خالي ڪري ٻيهر ڪوشش ڪريو.</string>
+    <string name="drive_fail_other">Google Drive تي بيڪ اپ نه ٿي سگهيو (%1$s). توهان جو اڳيون بيڪ اپ جيئن جو تيئن آهي.</string>
+    <string name="register_bill_no_items">بل، شيون لکيل ناهن</string>
+    <string name="register_sent_back">سپلائر کي واپس موڪليو</string>
+    <string name="bills_with_bill_only">بل وارا سپلائر</string>
+    <string name="live_pending_not_taken">فون جو کاتو شامل نه ٿيو، ۽ ڪو به دڪان نه بدليو. فون کي ٻيهر ڳنڍيو.</string>
     <plurals name="stock_count_saved">
         <item quantity="one">%1$d درستي لکي وئي</item>
         <item quantity="other">%1$d درستيون لکيون ويون</item>

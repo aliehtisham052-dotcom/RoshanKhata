@@ -501,7 +501,7 @@
 
     <!-- Search & sort -->
     <string name="search_parties">Nama atau nomor</string>
-    <string name="search_entries">Keterangan atau barang</string>
+    <string name="search_entries">Keterangan, barang, atau jumlah</string>
     <string name="sort">Urutkan</string>
     <string name="filter_type_all">Semua</string>
     <string name="filter_type_customers">Pelanggan</string>
@@ -535,7 +535,7 @@
     <string name="photo_saved">Foto disimpan</string>
     <string name="photo_removed">Foto dihapus</string>
     <string name="photo_save_failed">Gambar itu tidak dapat disimpan. Silakan pilih yang lain.</string>
-    <string name="photo_privacy_note">Foto tetap berada di ponsel ini. Foto tidak pernah dikirim ke kami; hanya cadangan Drive Anda sendiri, jika Anda mengaktifkannya, yang membawanya. Foto juga sengaja TIDAK disertakan di laporan — laporan bisa diteruskan ke orang lain, dan pelanggan Anda tidak pernah setuju wajahnya ikut tersebar.</string>
+    <string name="photo_privacy_note">Foto tetap berada di ponsel ini. Foto tidak pernah dikirim ke kami; hanya cadangan Drive Anda sendiri, jika Anda mengaktifkannya, yang membawanya. Foto TIDAK disertakan di rincian utang kecuali Anda menyalakannya di Profil Usaha — rincian bisa diteruskan ke orang lain, dan pelanggan Anda mungkin tidak ingin wajahnya ikut tersebar.</string>
     <string name="edit_party">Ubah detail</string>
     <string name="delete_party">Hapus</string>
 
@@ -1018,7 +1018,7 @@
     <!-- Google Drive backup -->
     <string name="drive_section">Cadangan cloud</string>
     <string name="file_section">Cadangan ke berkas</string>
-    <string name="drive_not_connected">Hubungkan akun Google Anda dan buku Anda dicadangkan ke Google Drive MILIK ANDA SENDIRI \u2014 secara otomatis. Ganti ponsel, masuk lagi, dan semuanya kembali. Data Anda tetap di Drive Anda; tidak pernah sampai ke kami.</string>
+    <string name="drive_not_connected">Hubungkan akun Google Anda dan buku Anda bisa dicadangkan ke Google Drive MILIK ANDA SENDIRI. Ganti ponsel, masuk lagi, dan catatan Anda kembali. Nyalakan cadangan otomatis dan foto agar semuanya ikut kembali. Data Anda tetap di Drive Anda; tidak pernah sampai ke kami.</string>
     <string name="drive_connected">Terhubung sebagai %1$s. Cadangan cloud terakhir: %2$s</string>
     <string name="drive_connected_never">Terhubung sebagai %1$s. Belum ada cadangan cloud \u2014 ketuk \u201CCadangkan ke Drive\u201D.</string>
     <!-- Shown as a toast the moment the welcome screen connects an account. It
@@ -1576,7 +1576,7 @@
     <string name="notif_backup_body">Sudah lebih dari seminggu sejak cadangan terakhir. Catatan Anda hanya ada di ponsel ini.</string>
     <string name="notif_backup_body_pc">Sudah lebih dari seminggu sejak cadangan terakhir. Catatan Anda hanya ada di komputer ini.</string>
     <string name="notif_backup_failed_title">Cadangan otomatis gagal</string>
-    <string name="notif_backup_failed_body">Roshan Khata tidak dapat mencadangkan ke Drive. Periksa internet Anda — akan dicoba lagi secara otomatis.</string>
+    <string name="notif_backup_failed_body">Roshan Khata tidak dapat mencadangkan ke Drive. Alasannya ada di Cadangkan. Akan dicoba lagi secara otomatis.</string>
 
     <!-- Business card -->
     <string name="biz_card">Kartu Nama</string>
@@ -1625,8 +1625,8 @@
     <string name="about_version">Versi %1$s</string>
     <string name="about_what">Buku catatan untuk meja kasir toko. Akun pelanggan, kas harian, cek, tagihan pemasok, dan cicilan — dicatat seperti di atas kertas, dalam bahasa yang dipakai di toko. Satu toko, atau beberapa, masing-masing dengan bukunya sendiri.</string>
     <string name="about_privacy_title">Catatan Anda tetap milik Anda</string>
-    <string name="about_privacy_body">Semuanya disimpan di ponsel ini. Kami tidak pernah melihat pelanggan Anda, nomor mereka, atau utang siapa pun. Cadangan masuk ke Google Drive Anda sendiri — bukan ke kami.</string>
-    <string name="about_privacy_body_pc">Semuanya disimpan di komputer ini. Kami tidak pernah melihat pelanggan Anda, nomor mereka, atau utang siapa pun. Cadangan tetap ada di komputer ini dan di folder yang Anda pilih, seperti USB atau folder Google Drive — bukan di kami.</string>
+    <string name="about_privacy_body">Semuanya disimpan di ponsel ini. Kami tidak pernah melihat pelanggan Anda, nomor mereka, atau utang siapa pun. Cadangan masuk ke Google Drive Anda sendiri — bukan ke kami. Hanya jika Anda menyalakannya, salinan terkunci yang tidak bisa kami baca keluar dari ponsel ini: tautan buku pelanggan, sinkron langsung, atau salinan ahli waris.</string>
+    <string name="about_privacy_body_pc">Semuanya disimpan di komputer ini. Kami tidak pernah melihat pelanggan Anda, nomor mereka, atau utang siapa pun. Cadangan tetap ada di komputer ini dan di folder yang Anda pilih, seperti USB atau folder Google Drive — bukan di kami. Hanya jika Anda menyalakannya, salinan terkunci yang tidak bisa kami baca keluar dari komputer ini: tautan buku pelanggan, sinkron langsung, atau salinan ahli waris.</string>
     <string name="about_privacy_policy">Kebijakan privasi</string>
     <string name="about_maker">Dibuat oleh Innovation 313</string>
     <string name="party_exists_title">Ini mungkin sudah ada di buku Anda</string>
@@ -4296,7 +4296,7 @@
     <string name="shops_found">Toko lain ditemukan di komputer ini: %1$s. Tambahkan kembali?</string>
     <string name="live_title_pc">Sinkron langsung dengan ponsel</string>
     <string name="backup_prot_explain_pc">Setiap berkas cadangan yang Anda simpan di komputer ini, dan setiap salinan di folder luar, dikunci dengan kata sandi Anda. Salinan harian yang disimpan aplikasi untuk dirinya sendiri tidak dikunci.</string>
-    <string name="photo_privacy_note_pc">Foto ini tetap berada di komputer ini. Foto tidak pernah dikirim ke kami. Foto sengaja TIDAK disertakan di rincian utang, karena rincian bisa diteruskan ke orang lain.</string>
+    <string name="photo_privacy_note_pc">Foto ini tetap berada di komputer ini. Foto tidak pernah dikirim ke kami, dan rincian utang yang dicetak komputer ini tidak memuatnya.</string>
     <string name="bill_photo_missing_pc">Foto nota ini tidak ada di komputer ini</string>
     <string name="radar_switch_help_pc">Menunjukkan di halaman setiap pelanggan bagaimana ia biasa membayar dan kapan pembayaran berikutnya kemungkinan datang. Hanya di komputer ini; pelanggan tidak pernah melihatnya.</string>
     <string name="faq_a_delete_pc">Tempat Sampah, di menu Lainnya di bagian atas. Pelanggan dan catatan yang dihapus menunggu di sana dan bisa dikembalikan.</string>
@@ -4305,6 +4305,40 @@
     <string name="bp_qr_help_pc">QR pembayaran Anda, untuk faktur.</string>
     <string name="rate_list_none_pc">Belum ada produk yang punya harga. Buka Produk &amp; stok, pilih sebuah produk, lalu Ubah detail, dan isi harga tunai atau harga kredit.</string>
     <string name="bill_photo_attached_pc">Nota terlampir — klik untuk mengganti</string>
+    <!-- 22 Dec 2026, second wave: imports, staff log, Drive failure reasons. -->
+    <string name="import_balance_from">Saldo dibaca dari kolom: %1$s</string>
+    <string name="import_balance_sides">Saldo = %1$s dikurangi %2$s</string>
+    <string name="import_columns_unclear">Berkas ini punya lebih dari satu kolom angka (%1$s) dan tidak ada yang bernama Balance. Beri nama Balance pada kolom yang benar, lalu pilih berkasnya lagi.</string>
+    <string name="import_is_excel">Ini berkas Excel. Di Excel pilih Save As, lalu CSV UTF-8, dan pilih berkas itu di sini.</string>
+    <string name="import_not_a_list">Berkas ini bukan daftar yang bisa dibaca aplikasi. Pilih berkas CSV.</string>
+    <string name="import_total_rows">Baris total yang dilewati: %1$d</string>
+    <string name="import_twice">Nama yang sama dua kali di berkas ini, dilewati: %1$s</string>
+    <string name="import_in_bin">Ada di Tempat Sampah, dilewati: %1$d</string>
+    <string name="import_suppliers">Pemasok di antaranya: %1$d</string>
+    <string name="import_last_rows">Baris terakhir berkas</string>
+    <string name="import_reading">Membaca berkas…</string>
+    <string name="products_import_from">Nama dibaca dari: %1$s. Harga dibaca dari: %2$s.</string>
+    <string name="products_import_unreadable">Angka yang tidak terbaca, dilewati: %1$d</string>
+    <string name="products_import_repeats">Baris yang mengulang produk di berkas ini, dilewati: %1$d</string>
+    <string name="adjust_undo_hint">Salah tulis? Pilih Lainnya dan tambahkan kembali.</string>
+    <string name="merge_different_kinds">Yang satu pelanggan dan yang satu pemasok. Akun pelanggan yang dipertahankan, agar kas hari yang sudah ditutup tetap benar.</string>
+    <string name="staff_rename_open_shift">%1$s punya shift yang masih terbuka. Tutup dulu, lalu ubah namanya.</string>
+    <string name="audit_staff_added">Karyawan ditambahkan</string>
+    <string name="audit_staff_edited">Data karyawan diubah</string>
+    <string name="audit_staff_removed">Karyawan dihapus</string>
+    <string name="audit_staff_paid">Karyawan dibayar</string>
+    <string name="audit_signature_replaced">Tanda tangan diambil ulang</string>
+    <string name="audit_shop_details">Rincian toko diubah</string>
+    <string name="notif_open_to_see">Buka aplikasi untuk melihatnya.</string>
+    <string name="drive_fail_storage">Penyimpanan Google Anda penuh, jadi cadangan baru tidak dibuat. Kosongkan sebagian ruang di akun Google Anda. Cadangan sebelumnya tidak tersentuh.</string>
+    <string name="drive_fail_permission">Google Drive tidak lagi mengizinkan aplikasi ini. Hubungkan Google Drive lagi di Cadangkan. Cadangan sebelumnya tidak tersentuh.</string>
+    <string name="drive_fail_signin">Sesi masuk Google Anda sudah berakhir. Masuk lagi di Cadangkan. Cadangan sebelumnya tidak tersentuh.</string>
+    <string name="drive_fail_phone_full">Ponsel ini tidak punya ruang lagi untuk menyiapkan cadangan. Kosongkan sebagian ruang dan coba lagi.</string>
+    <string name="drive_fail_other">Pencadangan ke Google Drive tidak berhasil (%1$s). Cadangan sebelumnya tidak tersentuh.</string>
+    <string name="register_bill_no_items">Tagihan tanpa barang</string>
+    <string name="register_sent_back">Dikembalikan ke pemasok</string>
+    <string name="bills_with_bill_only">Pemasok yang punya tagihan</string>
+    <string name="live_pending_not_taken">Buku ponsel tidak jadi digabungkan, dan tidak ada toko yang berubah. Pasangkan ponselnya lagi.</string>
     <plurals name="stock_count_saved">
         <item quantity="other">%1$d koreksi dicatat</item>
     </plurals>
