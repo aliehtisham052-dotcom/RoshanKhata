@@ -4,12 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** RK-304: where the English sentence quotes a button, every language quotes that button's own words. */
+/** RK-304: where the English sentence quotes a button, every language quotes that button's own words. Hudhud's spoken phrases are not buttons. */
 class StringsQuoteLabelsTest {
 
     private val quoted = Regex("(?:“|”|«|\\\\u201C|\\\\\")\\s*(.+?)\\s*(?:”|“|»|\\\\u201D|\\\\\")")
     private fun quotes(s: String) = quoted.findAll(s).map { it.groupValues[1].replace("…", "").trim() }.toList()
-    private val skip = Regex("hudhud_(faith|story|chat|greet|hello|intro|chip|tab|voice|mic).*")
+    private val skip = Regex("hudhud_(faith|story|chat|greet|hello|intro|chip|tab|voice|mic|can_voice|vm_example).*")
 
     @Test
     fun `a quoted button is the button`() {

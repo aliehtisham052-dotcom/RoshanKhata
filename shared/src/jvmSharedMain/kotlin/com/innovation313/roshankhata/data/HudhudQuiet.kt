@@ -142,8 +142,12 @@ internal object HudhudQuiet {
         }
     }
 
-    /** Words of THANKS/HURRY/CASUAL rows that are also a question's own word: "fast" (fast-moving goods), Bengali "ওই" (that). */
-    private val NOT_QUIET = setOf("fast", "ওই", "রফیক", "رفیق")
+    /**
+     * Words of THANKS/HURRY/CASUAL rows that are also a question's own word: "fast" (fast-moving goods), Bengali "ওই" (that), and the
+     * Farsi HURRY "خلاصه", which [VoiceQuestion.normalise] writes as Urdu's "خلاصہ" — the noun of the app's own chip "آج کا خلاصہ"
+     * ("today's summary"): set aside at the end, "آج کا" was left and asked nothing (CI, 22 Dec 2026, HudhudWordsTest).
+     */
+    private val NOT_QUIET = setOf("fast", "ওই", "রফیক", "رفیق", "خلاصه", "خلاصہ")
 
     /** The pronouns of the CASUAL rows: "tum kaun ho", "tera naam", "তুমি কে" are questions of their own. */
     private val PRONOUNS = setOf("tum", "tu", "tera", "tumhara", "تم", "تیرا", "تمہارا", "तुम", "तू", "तेरा", "तुम्हारा", "تون", "تنهنجو",

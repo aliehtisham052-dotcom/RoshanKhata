@@ -66,7 +66,7 @@ object PhotoArchive {
                 file.fd.sync()
                 n
             }
-            if (!tmp.renameTo(target)) throw java.io.IOException("not renamed: ${target.name}")
+            try { replaceFile(tmp, target) } catch (e: java.io.IOException) { throw java.io.IOException("not renamed: ${target.name}", e) }
             return count
         } finally {
             tmp.delete()
