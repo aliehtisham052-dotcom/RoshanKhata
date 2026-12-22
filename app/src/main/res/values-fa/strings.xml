@@ -603,7 +603,7 @@
     <string name="backup_subtitle">دفترتان، در دستان خودتان</string>
     <string name="backup_now">اکنون پشتیبان بگیر</string>
     <string name="restore_from_file">بازگردانی از پشتیبان</string>
-    <string name="backup_explain">همه‌چیز — مشتریان، دفتر، چک‌ها، دفتر صندوق و سطل بازیافت — در یک فایل نوشته می‌شود که می‌توانید در Drive ذخیره کنید، در واتساپ برای خودتان بفرستید یا روی کارت حافظه نگه دارید.\n\nاگر فایل قفل نباشد، متن ساده‌ای است که بدون این برنامه هم خوانده می‌شود. اگر با رمز عبور شما قفل باشد، برای باز کردنش همان رمز و روشن خاتا لازم است؛ بدون رمز هیچ‌کس نمی‌تواند بازش کند، حتی ما.\n\nتنها استثنا عکس‌هاست. عکس مشتری و عکس فاکتور روی همین گوشی می‌مانند و داخل فایل نمی‌روند — بازیابی پشتیبان روی گوشی نو همهٔ سوابق را برمی‌گرداند، اما عکس‌ها را نه. از هر عکس فاکتور مهمی نسخه‌ای جدا نگه دارید.</string>
+    <string name="backup_explain">همه‌چیز — مشتریان، دفتر، چک‌ها، دفتر صندوق و سطل بازیافت — در یک فایل نوشته می‌شود که می‌توانید در Drive ذخیره کنید، در واتساپ برای خودتان بفرستید یا روی کارت حافظه نگه دارید.\n\nاگر فایل قفل نباشد، متن ساده‌ای است که بدون این برنامه هم خوانده می‌شود. اگر با رمز عبور شما قفل باشد، برای باز کردنش همان رمز و روشن خاتا لازم است؛ بدون رمز هیچ‌کس نمی‌تواند بازش کند، حتی ما.\n\nتنها استثنا عکس‌هاست. عکس مشتری و عکس فاکتور روی همین گوشی می‌مانند و داخل فایل نمی‌روند — بازگردانی پشتیبان روی گوشی نو همهٔ سوابق را برمی‌گرداند، اما عکس‌ها را نه. از هر عکس فاکتور مهمی نسخه‌ای جدا نگه دارید.</string>
     <string name="backup_warning">روشن خاتا همه‌چیز را فقط روی همین گوشی نگه می‌دارد. اگر گوشی گم یا خراب شود یا برنامه حذف شود، سوابق هم می‌رود. لطفاً مرتب پشتیبان بگیرید و جای دیگری نگه دارید.</string>
     <string name="backup_failed">پشتیبان ساخته نشد.</string>
     <string name="backup_pw_title">رمز عبور پشتیبان</string>
@@ -621,7 +621,7 @@
     <string name="backup_pw_too_short">رمز عبور باید دست‌کم 8 نویسه داشته باشد.</string>
     <string name="backup_pw_too_long">رمز عبور حداکثر می‌تواند 128 نویسه داشته باشد.</string>
     <string name="backup_pw_warning">اگر این رمز عبور را فراموش کنید، پشتیبان‌هایی که با آن قفل شده‌اند هرگز باز نمی‌شوند، حتی از طرف ما. آن را بنویسید و در جای امنی نگه دارید. پشتیبان‌های قبلی همان‌طور که بودند می‌مانند.</string>
-    <string name="backup_pw_agree">می‌دانم که رمز عبور فراموش‌شده بازیابی نمی‌شود.</string>
+    <string name="backup_pw_agree">می‌دانم که رمز عبور فراموش‌شده بازگردانی نمی‌شود.</string>
     <string name="backup_pw_helper_note">گوشی دستیاری که پشتیبان گوگل درایو شما را می‌خواند دیگر آن را بارگیری نمی‌کند. به جای آن نسخهٔ امروز را از More → %1$s برایش بفرستید.</string>
     <string name="backup_pw_remove_body">پشتیبان‌هایی که از این به بعد ساخته می‌شوند قفل نخواهند بود. پشتیبان‌هایی که قبلاً قفل شده‌اند برای باز شدن همین رمز عبور را لازم دارند.</string>
     <string name="backup_pw_saved">رمز عبور تعیین شد. پشتیبان‌ها از این به بعد قفل می‌شوند.</string>
@@ -636,7 +636,7 @@
     <string name="audit_backup_pw_changed">رمز عبور پشتیبان تغییر کرد</string>
     <string name="audit_backup_pw_removed">رمز عبور پشتیبان حذف شد</string>
     <string name="backup_pw_show">نمایش رمز عبور</string>
-    <string name="backup_pw_give_up">این پشتیبان با رمزهای عبوری که امتحان شد باز نشد. رمز عبور را بررسی کنید و دوباره امتحان کنید؛ رمز عبور فراموش‌شده بازیابی نمی‌شود.</string>
+    <string name="backup_pw_give_up">این پشتیبان با رمزهای عبوری که امتحان شد باز نشد. رمز عبور را بررسی کنید و دوباره امتحان کنید؛ رمز عبور فراموش‌شده بازگردانی نمی‌شود.</string>
     <string name="save_backup">ذخیره پشتیبان</string>
 
     <string name="restore_warning_title">همه‌چیز جایگزین شود؟</string>
@@ -703,22 +703,22 @@
     <string name="business_delete_done">%1$s حذف شد</string>
     <string name="erase_all_button">پاک‌کردن همه داده‌ها</string>
     <string name="erase_all_title">همه‌چیز پاک شود؟</string>
-    <string name="erase_all_body">همه کسب‌وکارهای این گوشی — تمام مشتریان، ثبت‌ها، چک‌ها، دفتر صندوق، فاکتورها، عکس‌ها و تنظیمات — برای همیشه پاک می‌شود. برنامه مانند نصب تازه خالی خواهد شد.\n\nپشتیبان‌های موجود در گوگل‌درایو شما دست‌نخورده می‌ماند و بعداً هم قابل بازیابی است.\n\nاگر مطمئن نیستید، اول پشتیبان بگیرید. این کار قابل بازگشت نیست.</string>
+    <string name="erase_all_body">همه کسب‌وکارهای این گوشی — تمام مشتریان، ثبت‌ها، چک‌ها، دفتر صندوق، فاکتورها، عکس‌ها و تنظیمات — برای همیشه پاک می‌شود. برنامه مانند نصب تازه خالی خواهد شد.\n\nپشتیبان‌های موجود در گوگل‌درایو شما دست‌نخورده می‌ماند و بعداً هم قابل بازگردانی است.\n\nاگر مطمئن نیستید، اول پشتیبان بگیرید. این کار قابل بازگشت نیست.</string>
     <string name="erase_all_keyword">حذف</string>
     <string name="erase_all_done">همه داده‌ها پاک شد.</string>
     <string name="db_broken_title">دفتر باز نمی‌شود</string>
     <string name="db_broken_body">فایل دفتر روی این گوشی آسیب دیده است. نسخه‌های روزانه شما سالم است — برنامه از هر یک از هفت روز گذشته یک نسخه نگه می‌دارد و بازگشت به یک نسخه تا زمانی که سلامت آن تأیید نشود به فایل امروز دست نمی‌زند.</string>
-    <string name="restore_business_mismatch">این پشتیبان متعلق به %1$s است، اما اکنون %2$s باز است. بازیابی، داده‌های کسب‌وکار باز را با آن پشتیبان جایگزین می‌کند.</string>
+    <string name="restore_business_mismatch">این پشتیبان متعلق به %1$s است، اما اکنون %2$s باز است. بازگردانی، داده‌های کسب‌وکار باز را با آن پشتیبان جایگزین می‌کند.</string>
     <string name="contact_in_recycle_bin">در سطل بازیافت</string>
-    <string name="restore_no_images">سوابق شما بازگشت، اما این پشتیبان تصویری همراه نداشت، بنابراین عکس‌ها، عکس فاکتور‌ها و کیوآر بازیابی نشدند. برای نگه‌داشتن تصاویر در پشتیبان‌های بعدی، پیش از پشتیبان‌گیری «تصاویر را هم شامل کن» را روشن کنید.</string>
+    <string name="restore_no_images">سوابق شما بازگشت، اما این پشتیبان تصویری همراه نداشت، بنابراین عکس‌ها، عکس فاکتور‌ها و کیوآر بازگردانی نشدند. برای نگه‌داشتن تصاویر در پشتیبان‌های بعدی، پیش از پشتیبان‌گیری «تصاویر را هم شامل کن» را روشن کنید.</string>
     <string name="restore_file_no_images">سوابق شما بازگشت. پشتیبان فایلی تنها سوابق را می‌برد و هرگز تصاویر را شامل نمی‌شود. برای حفظ عکس‌ها نیز، «تصاویر را هم شامل کن» را روشن کنید و در گوگل درایو پشتیبان بگیرید.</string>
     <string name="drive_looking">در حال جست‌وجو در درایو…</string>
     <plurals name="drive_found_businesses">
         <item quantity="one">%1$d کسب‌وکار در درایو پیدا شد</item>
         <item quantity="other">%1$d کسب‌وکار در درایو پیدا شد</item>
     </plurals>
-    <string name="drive_restore_all">بازیابی همه</string>
-    <string name="drive_restore_missed">بازیابی نشد:\n%1$s</string>
+    <string name="drive_restore_all">بازگردانی همه</string>
+    <string name="drive_restore_missed">بازگردانی نشد:\n%1$s</string>
     <string name="business_numbered">کسب‌وکار %1$d</string>
     <string name="backup_for_business">در حال پشتیبان‌گیری: %1$s</string>
     <string name="snapshots_title">نسخه‌های روزانه</string>
@@ -728,14 +728,14 @@
     <string name="auto_folder_copies">در پوشهٔ انتخاب‌شده</string>
     <string name="snapshot_size_kb">%1$d KB</string>
     <string name="snapshot_restore_title">به این روز بازگردیم؟</string>
-    <string name="snapshot_restore_action">بازیابی</string>
+    <string name="snapshot_restore_action">بازگردانی</string>
     <string name="snapshot_restore_warning">دفتر شما به وضعیت %1$s بازمی‌گردد. هر چه پس از آن روز ثبت شده از بین می‌رود.\n\nدفتر امروز ابتدا نسخه‌برداری و نگه داشته می‌شود، پس این کار برگشت‌پذیر است.</string>
-    <string name="snapshot_restoring">در حال بازیابی…</string>
-    <string name="snapshot_restored_title">دفتر بازیابی شد</string>
-    <string name="snapshot_restored_body">برنامه اکنون با دفتر بازیابی‌شده دوباره باز می‌شود.</string>
+    <string name="snapshot_restoring">در حال بازگردانی…</string>
+    <string name="snapshot_restored_title">دفتر بازگردانی شد</string>
+    <string name="snapshot_restored_body">برنامه اکنون با دفتر بازگردانی‌شده دوباره باز می‌شود.</string>
     <string name="snapshot_unhealthy_title">این نسخه آسیب دیده است</string>
     <string name="snapshot_unhealthy_body">این نسخه در بررسی خود قبول نشد و استفاده نشد. دفتر فعلی شما دست نخورده است. نسخه روز پیش‌تر را امتحان کنید.</string>
-    <string name="snapshot_restore_failed">این نسخه بازیابی نشد. دفتر فعلی شما تغییر نکرد.</string>
+    <string name="snapshot_restore_failed">این نسخه بازگردانی نشد. دفتر فعلی شما تغییر نکرد.</string>
     <string name="daily_copies">نسخه‌های روزانه</string>
     <string name="business_last_backup">آخرین پشتیبان %1$s</string>
     <string name="business_never_backed_up">هرگز پشتیبان گرفته نشده</string>
@@ -1049,7 +1049,7 @@
     <string name="drive_backup_done">در Google Drive شما پشتیبان‌گیری شد.</string>
     <string name="drive_backup_failed">پشتیبان‌گیری ابری ناموفق بود. پشتیبان قبلی، اگر باشد، دست‌نخورده است. اینترنت را بررسی و دوباره تلاش کنید.</string>
     <string name="drive_images_backup_failed">پشتیبان متنی ذخیره شد، اما تصاویر بارگذاری نشدند. اینترنت را بررسی و دوباره تلاش کنید.</string>
-    <string name="drive_images_restore_failed">سوابق شما بازیابی شد، اما تصاویر دانلود نشدند. با اتصال بهتر دوباره بازیابی کنید.</string>
+    <string name="drive_images_restore_failed">سوابق شما بازگردانی شد، اما تصاویر دانلود نشدند. با اتصال بهتر دوباره بازگردانی کنید.</string>
     <string name="drive_restoring">در حال بازگردانی از Drive\u2026</string>
     <string name="drive_no_backup">هنوز پشتیبانی در Google Drive شما یافت نشد.</string>
     <string name="drive_signin_failed">ورود به Google کامل نشد. دوباره تلاش کنید.</string>
@@ -1435,7 +1435,7 @@
     <string name="na_updated_sub">ببینید چه چیزی تازه است</string>
     <string name="home_section_tools">ابزارها</string>
     <string name="na_copy_unhealthy">نسخه‌های روزانه متوقف شد: دفتر در بررسی ناموفق بود</string>
-    <string name="na_copy_unhealthy_sub">اکنون در فایلی که نگه می‌دارید پشتیبان بگیرید، سپس نسخهٔ روزانه را بازیابی کنید یا کمک بخواهید.</string>
+    <string name="na_copy_unhealthy_sub">اکنون در فایلی که نگه می‌دارید پشتیبان بگیرید، سپس نسخهٔ روزانه را بازگردانی کنید یا کمک بخواهید.</string>
     <string name="na_backup_never">هنوز پشتیبانی گرفته نشده</string>
     <string name="na_gap">جریان نقدی: هفته %1$s به اندازه %2$s کم می‌آورد</string>
     <string name="staff_title">کارکنان و حقوق</string>
@@ -3689,7 +3689,7 @@
     <string name="access_denied">برای صندوقدار مجاز نیست</string>
     <string name="access_discount_cap">صندوقدار بدون مدیر حداکثر %1$s تخفیف می‌دهد</string>
     <string name="audit_title">چه کسی چه کرد</string>
-    <string name="audit_subtitle">هر فروش، ابطال، مرجوعی، تغییر قیمت، ورود و بازیابی — جدیدترین اول</string>
+    <string name="audit_subtitle">هر فروش، ابطال، مرجوعی، تغییر قیمت، ورود و بازگردانی — جدیدترین اول</string>
     <string name="audit_empty">هنوز چیزی در گزارش نیست</string>
     <string name="audit_sale_posted">فروش</string>
     <string name="audit_sale_voided">فروش باطل شد</string>
@@ -3700,7 +3700,7 @@
     <string name="audit_manager_override">با اجازه مدیر</string>
     <string name="audit_price_changed">قیمت تغییر کرد</string>
     <string name="audit_sign_in">ورود</string>
-    <string name="audit_restore">دفتر بازیابی شد</string>
+    <string name="audit_restore">دفتر بازگردانی شد</string>
     <string name="audit_export">خروجی</string>
     <string name="audit_by">توسط %1$s</string>
 
@@ -3779,14 +3779,14 @@
     <!-- The owner's PIN, counter mode, screen gates and the audit seal (21 Oct 2026, the critical review) -->
     <string name="access_close_app">بستن برنامه</string>
     <string name="access_forgot_pin">رمز را فراموش کرده‌اید؟</string>
-    <string name="access_recovery_code">کد بازیابی</string>
-    <string name="access_recovery_ask">کد بازیابی‌ای را که هنگام تعیین رمز مالک نشان داده شد بنویسید، سپس رمز تازه‌ای انتخاب کنید.</string>
-    <string name="access_recovery_wrong">این کد بازیابی درست نیست.</string>
+    <string name="access_recovery_code">کد بازگردانی</string>
+    <string name="access_recovery_ask">کد بازگردانی‌ای را که هنگام تعیین رمز مالک نشان داده شد بنویسید، سپس رمز تازه‌ای انتخاب کنید.</string>
+    <string name="access_recovery_wrong">این کد بازگردانی درست نیست.</string>
     <string name="access_owner_pin">رمز مالک</string>
     <string name="access_owner_pin_help">رمز خود مالک، 6 تا 8 رقم. مالک با آن پشت صندوق وارد می‌شود، کارهایی را که صندوقدار به‌تنهایی نمی‌تواند مجاز می‌کند، و حالت صندوق را خاموش می‌کند. فقط هش آن نگه داشته می‌شود، هرگز خود رمز.</string>
     <string name="access_owner_pin_invalid">رمز مالک 6 تا 8 رقم است</string>
     <string name="access_owner_pin_short">رمز مالک شما کوتاه است. آن را 6 تا 8 رقم کنید: رمز کوتاه را می‌توان از فایل پشتیبان در چند دقیقه حدس زد.</string>
-    <string name="access_recovery_title">کد بازیابی شما</string>
+    <string name="access_recovery_title">کد بازگردانی شما</string>
     <string name="access_recovery_help">این کد را یادداشت کنید و دور از صندوق نگه دارید. اگر رمز مالک روزی فراموش شود، این کد رمز تازه‌ای می‌سازد. فقط همین حالا نشان داده می‌شود؛ رمز تازه کد تازه‌ای می‌دهد.</string>
     <string name="access_recovery_written">یادداشتش کردم</string>
     <string name="access_owner_pin_current">رمز فعلی مالک</string>
@@ -4156,7 +4156,7 @@
     <string name="live_join_failed">اتصال گوشی تمام نشد: %1$s. روی گوشی پشتیبان‌گیری ← همگام‌سازی زنده با رایانه ← اتصال به رایانه را باز کنید و کد را دوباره اسکن کنید.</string>
     <string name="restore_stops_live">این دفتر با دستگاه دیگری همگام زنده است. جایگزین کردنش همگام‌سازی زنده را متوقف می‌کند؛ بعد از آن دو را دوباره وصل کنید.</string>
     <string name="live_held">تغییرات دستگاه دیگر که منتظر چیزی‌اند که به آن تعلق دارند (مشتری یا کالایی که هنوز اینجا نیست): %1$d</string>
-    <string name="live_status_rejoin">همگام‌سازی زنده متوقف شد، چون این دفتر با بازیابی جایگزین شد یا به نسخه‌ای قدیمی‌تر برگشت. برای همگام‌سازی دوباره، باز به رایانه وصل شوید.</string>
+    <string name="live_status_rejoin">همگام‌سازی زنده متوقف شد، چون این دفتر با بازگردانی جایگزین شد یا به نسخه‌ای قدیمی‌تر برگشت. برای همگام‌سازی دوباره، باز به رایانه وصل شوید.</string>
     <string name="live_status_not_accepted">رایانه به‌موقع «بله» نگفت. برای اتصال، کد همگام‌سازی زنده‌اش را دوباره اسکن کنید.</string>
     <string name="live_status_not_here">رایانه پاسخ داد، اما الان این دفتر را نگه نمی‌دارد. کسب‌وکار این دفتر را روی رایانه باز کنید.</string>
     <string name="live_status_relay">زنده با %1$s از راه اینترنت. آخرین به‌روزرسانی: %2$s</string>

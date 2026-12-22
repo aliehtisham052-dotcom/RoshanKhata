@@ -1,10 +1,10 @@
 <resources>
     <string name="app_name">روشن کاتو</string>
     <string name="welcome_title">توهان جو کاتو، محفوظ</string>
-    <string name="welcome_body">روشن کاتو توهان جو رڪارڊ هن ئي فون تي رکي ٿو. پنهنجو گوگل اڪائونٽ ڳنڍيو ته جيئن توهان جو کاتو توهان جي ڊرائيو تي محفوظ ٿي سگهي — توهان جو ڊيٽا، توهان جي اڪائونٽ ۾.</string>
+    <string name="welcome_body">روشن کاتو توهان جو رڪارڊ هن ئي فون تي رکي ٿو. پنهنجو Google اڪائونٽ ڳنڍيو ته جيئن توهان جو کاتو توهان جي Drive تي محفوظ ٿي سگهي — توهان جو ڊيٽا، توهان جي اڪائونٽ ۾.</string>
     <string name="welcome_connect">Google سان جاري رکو</string>
     <string name="welcome_skip">شايد پوءِ</string>
-    <string name="home_backup_to_drive">گوگل ڊرائيو تي بيڪ اپ ڪريو</string>
+    <string name="home_backup_to_drive">Google Drive تي بيڪ اپ ڪريو</string>
 
     <string name="coach_skip">ڇڏي ڏيو</string>
     <string name="coach_next">اڳتي</string>
@@ -152,8 +152,8 @@
     <string name="coach_title_followup">وصولي</string>
     <string name="coach_desc_followup">جن جي ذمي توهان جو آهي، پراڻو قرض پهرين — هر هڪ تي هڪ ٽيپ واٽس ايپ ياد ڏياريندڙ.</string>
     <string name="coach_title_backup">بيڪ اپ</string>
-    <string name="coach_desc_backup">پنهنجو کاتو محفوظ طريقي سان پنهنجي گوگل ڊرائيو تي رکو.</string>
-    <string name="coach_desc_backup_pc">روزانو توهان جي کاتي جي هڪ ڪاپي هن ڪمپيوٽر تي رکي وڃي ٿي. روزاني ڪاپيون ۾ ان لاءِ ٻي جاءِ چونڊيو: USB يا توهان جو گوگل ڊرائيو فولڊر.</string>
+    <string name="coach_desc_backup">پنهنجو کاتو محفوظ طريقي سان پنهنجي Google Drive تي رکو.</string>
+    <string name="coach_desc_backup_pc">روزانو توهان جي کاتي جي هڪ ڪاپي هن ڪمپيوٽر تي رکي وڃي ٿي. روزاني ڪاپيون ۾ ان لاءِ ٻي جاءِ چونڊيو: USB يا توهان جو Google Drive فولڊر.</string>
         <string name="calculator">ڪئلڪوليٽر</string>
     <string name="calc_clear">AC</string>
     <string name="calc_backspace">\u232B</string>
@@ -178,7 +178,7 @@
     <string name="tile_bills">بل</string>
     <string name="tile_expiry">ايڪسپائري</string>
     <string name="tile_card">ڪارڊ</string>
-    <string name="tile_bin">ردي</string>
+    <string name="tile_bin">ردي جي ٽوڪري</string>
     <string name="tile_products">مال</string>
     <string name="tile_zakat">زڪوات</string>
     <string name="tile_insights">جائزو</string>
@@ -406,7 +406,7 @@
     <string name="app_lock_disabled">ايپ لاڪ بند آهي.</string>
     <string name="app_lock_turn_on">ايپ لاڪ آن ڪريو</string>
     <string name="app_lock_turn_off">ايپ لاڪ بند ڪريو</string>
-    <string name="app_lock_explain">توهان جي آڱر جو نشان، منهن، يا فون جو اڳ ۾ موجود اسڪرين لاڪ استعمال ٿئي ٿو. روشن کاتو پنهنجو ڪو پن محفوظ نٿو ڪري — اينڊرائيڊ اهو اسان کان وڌيڪ محفوظ رکي ٿو.</string>
+    <string name="app_lock_explain">توهان جي آڱر جو نشان، منهن، يا فون جو اڳ ۾ موجود اسڪرين لاڪ استعمال ٿئي ٿو. روشن کاتو پنهنجو ڪو PIN محفوظ نٿو ڪري — اينڊرائيڊ اهو اسان کان وڌيڪ محفوظ رکي ٿو.</string>
     <string name="screen_privacy">اسڪرين جي رازداري</string>
     <string name="screen_privacy_on">آن — اسڪرين شاٽ بند آهي</string>
     <string name="screen_privacy_off">آف — اسڪرين شاٽ عام طريقي سان هلي ٿو</string>
@@ -419,7 +419,7 @@
     <string name="screen_privacy_explain">هي آن ڪرڻ سان روشن کاتو ۾ هر هنڌ اسڪرين شاٽ ۽ اسڪرين رڪارڊنگ بند ٿي وڃي ٿي.\n\nقيمت اها آهي ته توهان جو پنهنجو اسڪرين شاٽ به بند ٿي وڃي ٿو. جيڪڏهن توهان گراهڪ جو کاتو تصوير وٺي اڳتي موڪليندا آهيو، اهو آن رهڻ تائين نه ٿي سگهندو. شيئر ۽ اسٽيٽمينٽ جا بٽڻ پوءِ به ڪم ڪن ٿا، ۽ اسڪرين شاٽ کان صاف نقل موڪلين ٿا.\n\nروزمرهه ڪم لاءِ ان کي آف رکو. آن تڏهن ڪريو جڏهن فون اڪثر ٻين جي هٿن ۾ رهندو هجي.</string>
     <string name="screen_privacy_recents_hidden">توهان جو اينڊرائيڊ اڳ ۾ ئي روشن کاتو کي ريسنٽ ايپس سوئچر کان لڪائي ٿو، ان ڪري اتي ڪوبه توهان جو کاتو نٿو ڏسي سگهي.</string>
     <string name="screen_privacy_recents_visible">هن اينڊرائيڊ جو ورزن 13 کان پراڻو آهي، ان ڪري ريسنٽ ايپس سوئچر اڃا به توهان جي آخري اسڪرين ڏيکاري سگهي ٿو. رڳو هي سوئچ ان کي لڪائي سگهي ٿو.</string>
-    <string name="app_lock_no_screen_lock">هن فون تي اسڪرين لاڪ رکيل ناهي. پهرين فون جي سيٽنگن ۾ آڱر جو نشان، پن يا نمونو رکو، پوءِ ايپ لاڪ توهان جي کاتي جي حفاظت ڪري سگهندو.</string>
+    <string name="app_lock_no_screen_lock">هن فون تي اسڪرين لاڪ رکيل ناهي. پهرين فون جي سيٽنگن ۾ آڱر جو نشان، PIN يا نمونو رکو، پوءِ ايپ لاڪ توهان جي کاتي جي حفاظت ڪري سگهندو.</string>
     <string name="app_lock_unavailable">هن فون تي ايپ لاڪ موجود ناهي.</string>
     <string name="ok">ٺيڪ</string>
 
@@ -622,7 +622,7 @@
     <string name="backup_pw_too_long">پاس ورڊ ۾ وڌ ۾ وڌ 128 اکر ٿي سگهن ٿا.</string>
     <string name="backup_pw_warning">جيڪڏهن توهان هي پاس ورڊ وساري ڇڏيو ته ان سان لاڪ ٿيل بيڪ اپ ڪڏهن به کلي نه سگهندا، اسان کان به نه. ان کي لکي ڪنهن محفوظ جاءِ تي رکو. اڳ ٺهيل بيڪ اپ جيئن آهن تيئن رهندا.</string>
     <string name="backup_pw_agree">مان سمجهان ٿو: وساريل پاس ورڊ واپس نٿو ملي سگهي.</string>
-    <string name="backup_pw_helper_note">جيڪو مددگار فون توهان جو گوگل ڊرائيو بيڪ اپ پڙهي ٿو، اهو ان کي لوڊ نه ڪري سگهندو. ان بدران کين More → %1$s مان اڄ جي ڪاپي موڪليو.</string>
+    <string name="backup_pw_helper_note">جيڪو مددگار فون توهان جو Google Drive بيڪ اپ پڙهي ٿو، اهو ان کي لوڊ نه ڪري سگهندو. ان بدران کين More → %1$s مان اڄ جي ڪاپي موڪليو.</string>
     <string name="backup_pw_remove_body">هاڻي کان ٺهندڙ بيڪ اپ لاڪ نه هوندا. جيڪي بيڪ اپ اڳ ۾ لاڪ ٿيل آهن، انهن کي کولڻ لاءِ اهو ئي پاس ورڊ گهربو.</string>
     <string name="backup_pw_saved">پاس ورڊ لڳي ويو. هاڻي کان بيڪ اپ لاڪ ٿيندا.</string>
     <string name="backup_pw_removed">پاس ورڊ هٽايو ويو. هاڻي کان بيڪ اپ لاڪ نه ٿيندا.</string>
@@ -697,13 +697,13 @@
     <string name="business_rename">ڪاروبار جو نالو بدلايو</string>
     <string name="business_delete">ڪاروبار ختم ڪريو</string>
     <string name="business_delete_confirm_title">%1$s ختم ڪجي؟</string>
-    <string name="business_delete_confirm_body">%1$d گراهڪ، بيلنس %2$s. هن ڪاروبار جي هر داخلا، تصوير ۽ رسيد هن فون مان هميشه لاءِ ختم ڪري ڇڏبي. جيڪڏهن ڊرائيو بيڪ اپ موجود آهي ته ان کي هٿ نه لڳايو ويندو. اهو واپس نه ٿو ٿي سگهي.</string>
-    <string name="business_delete_confirm_body_pc">%1$d گراهڪ، بيلنس %2$s. هن ڪاروبار جي هر داخلا، تصوير ۽ رسيد، ۽ ان جون روزانيون ڪاپيون، هن ڪمپيوٽر مان هميشه لاءِ ختم ڪيون وينديون. چونڊيل فولڊر (USB يا گوگل ڊرائيو) جون ڪاپيون، جيڪڏهن هجن، ته انهن کي هٿ نه لڳايو ويندو. اهو واپس نه ٿو ٿي سگهي.</string>
+    <string name="business_delete_confirm_body">%1$d گراهڪ، بيلنس %2$s. هن ڪاروبار جي هر داخلا، تصوير ۽ رسيد هن فون مان هميشه لاءِ ختم ڪري ڇڏبي. جيڪڏهن Drive بيڪ اپ موجود آهي ته ان کي هٿ نه لڳايو ويندو. اهو واپس نه ٿو ٿي سگهي.</string>
+    <string name="business_delete_confirm_body_pc">%1$d گراهڪ، بيلنس %2$s. هن ڪاروبار جي هر داخلا، تصوير ۽ رسيد، ۽ ان جون روزانيون ڪاپيون، هن ڪمپيوٽر مان هميشه لاءِ ختم ڪيون وينديون. چونڊيل فولڊر (USB يا Google Drive) جون ڪاپيون، جيڪڏهن هجن، ته انهن کي هٿ نه لڳايو ويندو. اهو واپس نه ٿو ٿي سگهي.</string>
     <string name="business_delete_type_hint">تصديق لاءِ «%1$s» لکو</string>
     <string name="business_delete_done">%1$s ختم ٿي ويو</string>
     <string name="erase_all_button">سمورو ڊيٽا ميساريو</string>
     <string name="erase_all_title">سڀ ڪجهه ميساري ڇڏجي؟</string>
-    <string name="erase_all_body">هن فون تي هر ڪاروبار — سمورا گراهڪ، داخلائون، چيڪ، روڪڙ ڪتاب، رسيدون، تصويرون ۽ سيٽنگون — هميشه لاءِ ميسارجي وينديون. ايپ بلڪل نئين انسٽال جهڙي خالي ٿي ويندي.\n\nتوهان جي پنهنجي گوگل ڊرائيو تي موجود بيڪ اپن کي هٿ نه لڳايو ويندو — اهي پوءِ به بحال ٿي سگهن ٿا.\n\nجيڪڏهن پڪ ناهي ته پهرين بيڪ اپ وٺو. اهو واپس نه ٿو ٿي سگهي.</string>
+    <string name="erase_all_body">هن فون تي هر ڪاروبار — سمورا گراهڪ، داخلائون، چيڪ، روڪڙ ڪتاب، رسيدون، تصويرون ۽ سيٽنگون — هميشه لاءِ ميسارجي وينديون. ايپ بلڪل نئين انسٽال جهڙي خالي ٿي ويندي.\n\nتوهان جي پنهنجي Google Drive تي موجود بيڪ اپن کي هٿ نه لڳايو ويندو — اهي پوءِ به بحال ٿي سگهن ٿا.\n\nجيڪڏهن پڪ ناهي ته پهرين بيڪ اپ وٺو. اهو واپس نه ٿو ٿي سگهي.</string>
     <string name="erase_all_keyword">ختم</string>
     <string name="erase_all_done">سمورو ڊيٽا ميسارجي ويو.</string>
     <string name="db_broken_title">کاتو کلي نه رهيو آهي</string>
@@ -711,11 +711,11 @@
     <string name="restore_business_mismatch">هي بيڪ اپ %1$s جو آهي، پر هن وقت %2$s کليل آهي. بحال ڪرڻ سان کليل ڪاروبار جو ڊيٽا اُن بيڪ اپ سان بدلجي ويندو.</string>
     <string name="contact_in_recycle_bin">ري سائيڪل بن ۾</string>
     <string name="restore_no_images">توهان جو رڪارڊ واپس اچي ويو، پر هن بيڪ اپ سان تصويرون نه هيون، ان ڪري فوٽو، بل جون تصويرون ۽ ڪيو آر بحال نه ٿيا. ايندڙ بيڪ اپ ۾ تصويرون رکڻ لاءِ بيڪ اپ کان اڳ «تصويرون پڻ شامل ڪريو» آن ڪريو.</string>
-    <string name="restore_file_no_images">توهان جو رڪارڊ واپس اچي ويو. فائل بيڪ اپ رڳو رڪارڊ کڻي ٿو — ان ۾ تصويرون ڪڏهن به شامل نه ٿينديون آهن. تصويرون به محفوظ رکڻ لاءِ «تصويرون پڻ شامل ڪريو» آن ڪري گوگل ڊرائيو تي بيڪ اپ ڪريو.</string>
-    <string name="drive_looking">ڊرائيو تي ڏسي رهيا آهيون…</string>
+    <string name="restore_file_no_images">توهان جو رڪارڊ واپس اچي ويو. فائل بيڪ اپ رڳو رڪارڊ کڻي ٿو — ان ۾ تصويرون ڪڏهن به شامل نه ٿينديون آهن. تصويرون به محفوظ رکڻ لاءِ «تصويرون پڻ شامل ڪريو» آن ڪري Google Drive تي بيڪ اپ ڪريو.</string>
+    <string name="drive_looking">Drive تي ڏسي رهيا آهيون…</string>
     <plurals name="drive_found_businesses">
-        <item quantity="one">ڊرائيو تي %1$d ڪاروبار مليو</item>
-        <item quantity="other">ڊرائيو تي %1$d ڪاروبار مليا</item>
+        <item quantity="one">Drive تي %1$d ڪاروبار مليو</item>
+        <item quantity="other">Drive تي %1$d ڪاروبار مليا</item>
     </plurals>
     <string name="drive_restore_all">سڀ بحال ڪريو</string>
     <string name="drive_restore_missed">بحال نه ٿي سگهيا:\n%1$s</string>
@@ -1594,7 +1594,7 @@
     <string name="notif_backup_body">آخري بيڪ اپ کي هفتي کان وڌيڪ ٿي ويو. توهان جو رڪارڊ رڳو هن فون تي آهي.</string>
     <string name="notif_backup_body_pc">آخري بيڪ اپ کي هفتي کان وڌيڪ ٿي ويو. توهان جو رڪارڊ رڳو هن ڪمپيوٽر تي آهي.</string>
     <string name="notif_backup_failed_title">پاڻمرادو بيڪ اپ ناڪام</string>
-    <string name="notif_backup_failed_body">روشن کاتو ڊرائيو تي بيڪ اپ نه ڪري سگهيو. سبب بيڪ اپ ۾ لکيل آهي. اهو پاڻ ٻيهر ڪوشش ڪندو.</string>
+    <string name="notif_backup_failed_body">روشن کاتو Drive تي بيڪ اپ نه ڪري سگهيو. سبب بيڪ اپ ۾ لکيل آهي. اهو پاڻ ٻيهر ڪوشش ڪندو.</string>
 
     <!-- Business card -->
     <string name="biz_card">دڪان ڪارڊ</string>
@@ -1617,15 +1617,15 @@
     <string name="help_version">ورزن %1$s</string>
 
     <string name="faq_q_backup">فون گم ٿي وڃي ته کاتو ڪيئن محفوظ رهندو؟</string>
-    <string name="faq_a_backup">مکيه اسڪرين مان بيڪ اپ ۽ بحالي کوليو ۽ پنهنجي گوگل اڪائونٽ سان سائن اِن ڪريو. توهان جو کاتو توهان جي ئي ڊرائيو تي محفوظ ٿيندو، جتي رڳو توهان پهچي سگهو ٿا. هفتي ۾ هڪ ڀيرو ڪريو، پوءِ فون گم ٿيڻ تي رڳو فون ويندو، حساب نه.</string>
+    <string name="faq_a_backup">مکيه اسڪرين مان بيڪ اپ ۽ بحالي کوليو ۽ پنهنجي Google اڪائونٽ سان سائن اِن ڪريو. توهان جو کاتو توهان جي ئي Drive تي محفوظ ٿيندو، جتي رڳو توهان پهچي سگهو ٿا. هفتي ۾ هڪ ڀيرو ڪريو، پوءِ فون گم ٿيڻ تي رڳو فون ويندو، حساب نه.</string>
     <string name="faq_q_restore">فون مٽايو آهي. کاتو واپس ڪيئن آڻيان؟</string>
-    <string name="faq_a_restore">نئين فون تي روشن کاتو انسٽال ڪريو، بيڪ اپ ۽ بحالي کوليو، «Drive مان بحال ڪريو» دٻايو، ۽ اهو ئي گوگل اڪائونٽ سان سائن اِن ڪريو. ايپ ڊرائيو کان پڇي ٿي ته ان تي ڪهڙيون دڪانون آهن ۽ انهن کي نالي سان ڏيکاري ٿي — توهان هڪ يا سڀ بحال ڪري سگهو ٿا. آخري بيڪ اپ کان پوءِ جو داخل ڪيل ان ۾ نه هوندو.</string>
+    <string name="faq_a_restore">نئين فون تي روشن کاتو انسٽال ڪريو، بيڪ اپ ۽ بحالي کوليو، «Drive مان بحال ڪريو» دٻايو، ۽ اهو ئي Google اڪائونٽ سان سائن اِن ڪريو. ايپ Drive کان پڇي ٿي ته ان تي ڪهڙيون دڪانون آهن ۽ انهن کي نالي سان ڏيکاري ٿي — توهان هڪ يا سڀ بحال ڪري سگهو ٿا. آخري بيڪ اپ کان پوءِ جو داخل ڪيل ان ۾ نه هوندو.</string>
     <string name="faq_q_business">منهنجون ٻه دڪانون آهن. ڇا ٻئي ايپ ۾ رکي سگهان ٿو؟</string>
     <string name="faq_a_business">جي ها. هوم اسڪرين تي مٿي پنهنجي دڪان جي نالي تي دٻايو، پوءِ نئون ڪاروبار شامل ڪريو. هر دڪان جو بلڪل الڳ کاتو رهي ٿو — الڳ گراهڪ، داخلائون ۽ تصويرون — ۽ هر هڪ جو بيڪ اپ به الڳ. نالي تي دٻائي دڪان بدلايو. وڌيڪ اختيارن لاءِ دير تائين دٻايو — نالو بدلايو يا ختم ڪريو.</string>
     <string name="faq_q_snapshot">اڄ ڪجهه خراب ٿي ويو. ڇا ڪالهه واري حالت تي واپس وڃي سگهان ٿو؟</string>
     <string name="faq_a_snapshot">جي ها. ايپ هر دڪان جي کاتي جي ڪاپي روزانو رکي ٿي، گذريل ست ڏينهن جي. بيڪ اپ ۽ بحالي ← روزاني ڪاپيون کوليو ۽ ڏينهن چونڊيو. اڄ جو کاتو پهريان محفوظ ڪيو وڃي ٿو، ان ڪري هي به واپس ٿي سگهي ٿو.</string>
     <string name="faq_q_lock">کاتو ٻين کان ڪيئن لڪايان؟</string>
-    <string name="faq_a_lock">وڌيڪ ← ايپ لاڪ. اهو اُهو ئي فنگر پرنٽ يا پن استعمال ڪري ٿو جيڪو توهان جي فون تي اڳ ۾ آهي، الڳ پاسورڊ ياد رکڻ جي ضرورت ناهي. ان لاءِ فون تي اسڪرين لاڪ لڳل هجڻ ضروري آهي.</string>
+    <string name="faq_a_lock">وڌيڪ ← ايپ لاڪ. اهو اُهو ئي فنگر پرنٽ يا PIN استعمال ڪري ٿو جيڪو توهان جي فون تي اڳ ۾ آهي، الڳ پاسورڊ ياد رکڻ جي ضرورت ناهي. ان لاءِ فون تي اسڪرين لاڪ لڳل هجڻ ضروري آهي.</string>
     <string name="faq_q_hide">ڪو ڀرسان بيٺو هجي ته بيلنس لڪائي سگهان ٿو؟</string>
     <string name="faq_a_hide">مکيه اسڪرين تي بيلنس سان گڏ اکين واري نشان تي دٻايو. ٻيهر دٻائڻ تائين هر هنڌ لڪل رهندو.</string>
     <string name="faq_q_percent">رقم واري خاني ۾ رعايت جو حساب لڳائي سگهان ٿو؟</string>
@@ -1635,7 +1635,7 @@
     <string name="faq_q_language">ٻولي پوءِ مٽائي سگهان ٿو؟</string>
     <string name="faq_a_language">وڌيڪ ← ٻولي، جڏهن به چاهيو. کاتي تي ڪو اثر نه پوندو.</string>
     <string name="faq_q_data">منهنجو ڊيٽا ڪٿي رهي ٿو؟ ڇا ٻيو ڪو ڏسي سگهي ٿو؟</string>
-    <string name="faq_a_data">توهان جي فون تي، ۽ ٻئي ڪٿي به نه — سواءِ ان جي ته توهان بيڪ اپ ڪريو، ۽ اهو به توهان جي ئي گوگل ڊرائيو تي وڃي ٿو، اسان وٽ نه. اسان توهان جا گراهڪ، سندن نمبر، يا ڪنهن جو حساب ڪڏهن به نه ٿا ڏسون. جيڪڏهن توهان انٽرنيٽ ذريعي لائيو سنڪ، وارث جي چاٻي يا گراهڪ جي کاتي جي لنڪ هلايو ته هڪ لاڪ ٿيل ڪاپي، جيڪا اسان پڙهي نٿا سگهون، اسان جي انٽرنيٽ سرور مان گذري ٿي.</string>
+    <string name="faq_a_data">توهان جي فون تي، ۽ ٻئي ڪٿي به نه — سواءِ ان جي ته توهان بيڪ اپ ڪريو، ۽ اهو به توهان جي ئي Google Drive تي وڃي ٿو، اسان وٽ نه. اسان توهان جا گراهڪ، سندن نمبر، يا ڪنهن جو حساب ڪڏهن به نه ٿا ڏسون. جيڪڏهن توهان انٽرنيٽ ذريعي لائيو سنڪ، وارث جي چاٻي يا گراهڪ جي کاتي جي لنڪ هلايو ته هڪ لاڪ ٿيل ڪاپي، جيڪا اسان پڙهي نٿا سگهون، اسان جي انٽرنيٽ سرور مان گذري ٿي.</string>
     <string name="entry_date">تاريخ: %1$s</string>
     <string name="pick_date">تاريخ چونڊيو</string>
     <string name="pick_time">وقت چونڊيو</string>
@@ -1643,8 +1643,8 @@
     <string name="about_version">ورزن %1$s</string>
     <string name="about_what">دڪان جي ڪائونٽر لاءِ کاتو. گراهڪن جا حساب، روزانو نقد، چيڪ، سپلائر بل ۽ قسطون — جيئن ڪاغذ تي رکيا وڃن ٿا تيئن، ۽ ان ٻولي ۾ جنهن ۾ دڪان هلي ٿو. هڪ دڪان هجي يا ڪيتريون، هر هڪ جو پنهنجو کاتو.</string>
     <string name="about_privacy_title">توهان جا حساب توهان جا ئي رهندا</string>
-    <string name="about_privacy_body">سڀ ڪجهه هن فون تي محفوظ آهي. اسان توهان جا گراهڪ، سندن نمبر، يا ڪنهن جو قرض ڪڏهن به نه ٿا ڏسون. بيڪ اپ به توهان جي پنهنجي گوگل ڊرائيو تي وڃي ٿو — اسان وٽ نه. رڳو توهان جي هلائڻ تي هڪ لاڪ ٿيل ڪاپي، جيڪا اسان پڙهي نٿا سگهون، هن فون مان ٻاهر وڃي ٿي: گراهڪ جي کاتي جي لنڪ، لائيو سنڪ، يا وارث جي ڪاپي.</string>
-    <string name="about_privacy_body_pc">سڀ ڪجهه هن ڪمپيوٽر تي محفوظ آهي. اسان توهان جا گراهڪ، سندن نمبر، يا ڪنهن جو قرض ڪڏهن به نه ٿا ڏسون. بيڪ اپ هن ڪمپيوٽر تي ۽ توهان جي چونڊيل فولڊر ۾ رهن ٿا، جيئن يو ايس بي يا گوگل ڊرائيو جو فولڊر — اسان وٽ نه. رڳو توهان جي هلائڻ تي هڪ لاڪ ٿيل ڪاپي، جيڪا اسان پڙهي نٿا سگهون، هن ڪمپيوٽر مان ٻاهر وڃي ٿي: گراهڪ جي کاتي جي لنڪ، لائيو سنڪ، يا وارث جي ڪاپي.</string>
+    <string name="about_privacy_body">سڀ ڪجهه هن فون تي محفوظ آهي. اسان توهان جا گراهڪ، سندن نمبر، يا ڪنهن جو قرض ڪڏهن به نه ٿا ڏسون. بيڪ اپ به توهان جي پنهنجي Google Drive تي وڃي ٿو — اسان وٽ نه. رڳو توهان جي هلائڻ تي هڪ لاڪ ٿيل ڪاپي، جيڪا اسان پڙهي نٿا سگهون، هن فون مان ٻاهر وڃي ٿي: گراهڪ جي کاتي جي لنڪ، لائيو سنڪ، يا وارث جي ڪاپي.</string>
+    <string name="about_privacy_body_pc">سڀ ڪجهه هن ڪمپيوٽر تي محفوظ آهي. اسان توهان جا گراهڪ، سندن نمبر، يا ڪنهن جو قرض ڪڏهن به نه ٿا ڏسون. بيڪ اپ هن ڪمپيوٽر تي ۽ توهان جي چونڊيل فولڊر ۾ رهن ٿا، جيئن يو ايس بي يا Google Drive جو فولڊر — اسان وٽ نه. رڳو توهان جي هلائڻ تي هڪ لاڪ ٿيل ڪاپي، جيڪا اسان پڙهي نٿا سگهون، هن ڪمپيوٽر مان ٻاهر وڃي ٿي: گراهڪ جي کاتي جي لنڪ، لائيو سنڪ، يا وارث جي ڪاپي.</string>
     <string name="about_privacy_policy">رازداري پاليسي</string>
     <string name="about_maker">Innovation 313 پاران ٺاهيل</string>
     <string name="party_exists_title">ٿي سگهي ٿو اهو اڳ ۾ ئي توهان جي کاتي ۾ هجي</string>
@@ -2224,7 +2224,7 @@
     <string name="bill_scan_camera">تصوير ڪڍو</string>
     <string name="bill_scan_gallery">گيلري مان چونڊيو</string>
     <string name="bill_scan_reading">بل پڙهيو پيو وڃي…</string>
-    <string name="bill_scan_unavailable">هن فون تي بل پڙهڻ جي سهولت اڃا تيار ناهي. هڪ منٽ لاءِ انٽرنيٽ هلايو ته جيئن گوگل پلي سروسز ان کي مڪمل ڪري، پوءِ ٻيهر ڪوشش ڪريو.</string>
+    <string name="bill_scan_unavailable">هن فون تي بل پڙهڻ جي سهولت اڃا تيار ناهي. هڪ منٽ لاءِ انٽرنيٽ هلايو ته جيئن Google پلي سروسز ان کي مڪمل ڪري، پوءِ ٻيهر ڪوشش ڪريو.</string>
     <string name="bill_scan_nothing">هن تصوير مان ڪجهه ڪم جو نه پڙهي سگهيو. بل کي سٺي روشني ۾ سڌو رکو، سڄي تصوير ۾ بل هجي، ۽ ٻيهر ڪوشش ڪريو. انگريزي ۾ ڇپيل بل سڀ کان بهتر پڙهيا وڃن ٿا.</string>
     <string name="bill_scan_found_title">بل تي هي مليو</string>
     <string name="bill_scan_use">هي استعمال ڪريو</string>
@@ -2483,7 +2483,7 @@
     <string name="viewer_title">مددگار جو فون</string>
     <string name="viewer_subtitle">هڪ فون کاتو لکي ٿو. ٻيا فون رڳو ڏسن ٿا.</string>
     <string name="viewer_on_note">هي فون رڳو مالڪ جو کاتو ڏيکاري ٿو. هتي نه ڪجهه وڌائي سگهجي ٿو، نه بدلائي، نه ميٽي، ۽ هي ڪڏهن به بيڪ اپ نٿو ڪري. هر صبح تازي ڪاپي وٺو.</string>
-    <string name="viewer_refresh">ڊرائيو مان تازي ڪاپي وٺو</string>
+    <string name="viewer_refresh">Drive مان تازي ڪاپي وٺو</string>
     <string name="viewer_refresh_file">مالڪ جي نئين فائل کوليو</string>
     <string name="viewer_leave">رڳو ڏسڻ وارو فون بند ڪريو</string>
     <string name="viewer_share_title">اڄ جي ڪاپي مددگار ڏانهن موڪليو</string>
@@ -2492,27 +2492,27 @@
     <string name="viewer_setup_title">هن فون کي رڳو ڏسڻ وارو بڻايو</string>
     <string name="viewer_setup_body">مددگار جي فون لاءِ. هي مالڪ جو کاتو ڏيکاريندو، پر ڪجهه وڌائي، بدلائي يا ميٽي نه سگهندو. هن فون جو پنهنجو کاتو (جيڪڏهن هجي) محفوظ رهندو ۽ بند ڪرڻ تي واپس ايندو.</string>
     <string name="viewer_from_file">مالڪ جي فائل کوليو</string>
-    <string name="viewer_from_drive">مالڪ جو گوگل ڊرائيو استعمال ڪريو</string>
+    <string name="viewer_from_drive">مالڪ جو Google Drive استعمال ڪريو</string>
     <string name="viewer_refused">هي رڳو ڏسڻ وارو فون آهي. کاتو رڳو مالڪ جي فون مان بدلائي سگهجي ٿو.</string>
     <string name="viewer_shop">دڪان: %1$s</string>
     <string name="viewer_data_at">مالڪ جو کاتو، %1$s تائين</string>
     <string name="viewer_data_at_unknown">مالڪ جو کاتو (وقت معلوم ناهي)</string>
     <string name="viewer_refreshed_at">هن فون تي %1$s تي ڪاپي ٿيو</string>
     <string name="viewer_source_file">ذريعو: مالڪ جي فائل</string>
-    <string name="viewer_source_drive">ذريعو: گوگل ڊرائيو (%1$s)</string>
+    <string name="viewer_source_drive">ذريعو: Google Drive (%1$s)</string>
     <string name="viewer_loading">مالڪ جو کاتو لوڊ ٿي رهيو آهي…</string>
     <string name="viewer_loaded">مالڪ جو کاتو لوڊ ٿي ويو. هاڻي هي فون رڳو ڏسڻ وارو آهي.</string>
     <string name="viewer_load_failed">مالڪ جو کاتو لوڊ نه ٿي سگهيو. فائل يا انٽرنيٽ چيڪ ڪري ٻيهر ڪوشش ڪريو.</string>
-    <string name="viewer_drive_locked">ڊرائيو جو هي پراڻو بيڪ اپ پاس ورڊ سان لاڪ آهي، تنهنڪري هتي پڙهي نٿو سگهجي. مالڪ کي چئو ته وڌيڪ ← %1$s مان اڄ جي ڪاپي موڪلي.</string>
+    <string name="viewer_drive_locked">Drive جو هي پراڻو بيڪ اپ پاس ورڊ سان لاڪ آهي، تنهنڪري هتي پڙهي نٿو سگهجي. مالڪ کي چئو ته وڌيڪ ← %1$s مان اڄ جي ڪاپي موڪلي.</string>
     <string name="viewer_rejected">هي فائل استعمال نه ٿي سگهندي. %1$s</string>
-    <string name="viewer_no_backup">هن گوگل ڊرائيو تي ڪو بيڪ اپ نه مليو. مالڪ کي چئو ته پهريان بيڪ اپ ڪري.</string>
+    <string name="viewer_no_backup">هن Google Drive تي ڪو بيڪ اپ نه مليو. مالڪ کي چئو ته پهريان بيڪ اپ ڪري.</string>
     <string name="viewer_pick_business">ڪهڙو دڪان؟</string>
     <string name="viewer_business_number">دڪان %1$d</string>
     <string name="viewer_confirm_title">هن فون کي رڳو ڏسڻ وارو بڻايو؟</string>
     <string name="viewer_confirm_body">هي فون رڳو مالڪ جو کاتو ڏيکاريندو. هتي ڪا داخلا نه ٿي سگهندي. ان جو پنهنجو کاتو (جيڪڏهن هجي) الڳ رکيو ويندو ۽ هي موڊ بند ڪرڻ تي واپس ايندو.</string>
-    <string name="viewer_drive_privacy">خيال رکجو: ڊرائيو لاءِ مالڪ جو گوگل اڪائونٽ هن فون تي گهرجي، ۽ ان سان مالڪ جي اي ميل ۽ تصويرون به فون واري آڏو کلي وڃن ٿيون. واٽس ايپ تي فائل موڪلڻ ۾ ڪو اڪائونٽ نٿو گهرجي.</string>
+    <string name="viewer_drive_privacy">خيال رکجو: Drive لاءِ مالڪ جو Google اڪائونٽ هن فون تي گهرجي، ۽ ان سان مالڪ جي اي ميل ۽ تصويرون به فون واري آڏو کلي وڃن ٿيون. واٽس ايپ تي فائل موڪلڻ ۾ ڪو اڪائونٽ نٿو گهرجي.</string>
     <string name="viewer_leave_title">رڳو ڏسڻ وارو موڊ بند ڪريو؟</string>
-    <string name="viewer_leave_body">مالڪ جي ڪاپي هن فون تان هٽائي ويندي ۽ ان جو پنهنجو کاتو ٻيهر کلندو. مالڪ جي فون يا ڊرائيو تي ڪجهه نه بدلبو.</string>
+    <string name="viewer_leave_body">مالڪ جي ڪاپي هن فون تان هٽائي ويندي ۽ ان جو پنهنجو کاتو ٻيهر کلندو. مالڪ جي فون يا Drive تي ڪجهه نه بدلبو.</string>
     <string name="viewer_banner">👁 رڳو ڏسڻ وارو فون · مالڪ جو کاتو %1$s تائين · تازي ڪاپي لاءِ دٻايو</string>
     <string name="viewer_menu">مددگار جو فون (رڳو ڏسڻ)</string>
     <string name="viewer_unknown_time">وقت معلوم ناهي</string>
@@ -2520,8 +2520,8 @@
     <string name="viewer_send_without_photos">رڳو حساب (ننڍي فائل)</string>
     <string name="viewer_loaded_no_photos">مالڪ جو کاتو لوڊ ٿي ويو، پر تصويرون نه کلي سگهيون. هاڻي هي فون رڳو ڏسڻ وارو آهي.</string>
     <string name="drive_other_phone_title">هن دڪان جو بيڪ اپ ٻئي فون تان ٿيو آهي</string>
-    <string name="drive_other_phone_body">ڊرائيو تي موجود بيڪ اپ %1$s تي ٺهيو هو، ۽ هن فون تان نه ٺهيو. جيڪڏهن اڳتي وڌندا ته هن فون جو کاتو ان جي جاءِ وٺندو، ۽ جيڪي داخلائون رڳو ٻئي فون تي ٿيون آهن اهي بيڪ اپ ۾ نه رهنديون.\n\nهڪ دڪان جو کاتو هڪ ئي فون تي لکيو وڃي. جيڪڏهن نيون داخلائون ٻئي فون تي آهن ته منسوخ ڪريو ۽ ان ئي فون تان بيڪ اپ وٺو.</string>
-    <string name="drive_other_phone_body_named">ڊرائيو تي موجود بيڪ اپ ٻئي فون (%1$s) تان %2$s تي ٺهيو هو. جيڪڏهن اڳتي وڌندا ته هن فون جو کاتو ان جي جاءِ وٺندو، ۽ جيڪي داخلائون رڳو ٻئي فون تي ٿيون آهن اهي بيڪ اپ ۾ نه رهنديون.\n\nهڪ دڪان جو کاتو هڪ ئي فون تي لکيو وڃي. جيڪڏهن نيون داخلائون ٻئي فون تي آهن ته منسوخ ڪريو ۽ ان ئي فون تان بيڪ اپ وٺو.</string>
+    <string name="drive_other_phone_body">Drive تي موجود بيڪ اپ %1$s تي ٺهيو هو، ۽ هن فون تان نه ٺهيو. جيڪڏهن اڳتي وڌندا ته هن فون جو کاتو ان جي جاءِ وٺندو، ۽ جيڪي داخلائون رڳو ٻئي فون تي ٿيون آهن اهي بيڪ اپ ۾ نه رهنديون.\n\nهڪ دڪان جو کاتو هڪ ئي فون تي لکيو وڃي. جيڪڏهن نيون داخلائون ٻئي فون تي آهن ته منسوخ ڪريو ۽ ان ئي فون تان بيڪ اپ وٺو.</string>
+    <string name="drive_other_phone_body_named">Drive تي موجود بيڪ اپ ٻئي فون (%1$s) تان %2$s تي ٺهيو هو. جيڪڏهن اڳتي وڌندا ته هن فون جو کاتو ان جي جاءِ وٺندو، ۽ جيڪي داخلائون رڳو ٻئي فون تي ٿيون آهن اهي بيڪ اپ ۾ نه رهنديون.\n\nهڪ دڪان جو کاتو هڪ ئي فون تي لکيو وڃي. جيڪڏهن نيون داخلائون ٻئي فون تي آهن ته منسوخ ڪريو ۽ ان ئي فون تان بيڪ اپ وٺو.</string>
     <string name="drive_other_phone_replace">هن فون جو کاتو رکو</string>
     <string name="notif_backup_other_phone_title">بيڪ اپ رڪجي ويو</string>
     <string name="notif_backup_other_phone_body">هن دڪان جو آخري بيڪ اپ ٻئي فون تان ٿيو آهي. بيڪ اپ کولي فيصلو ڪريو ته ڪهڙي فون جو کاتو رکڻو آهي.</string>
@@ -2889,7 +2889,7 @@
     <string name="coach_title_business">ڪاروبار</string>
     <string name="coach_desc_business">ڪائونٽر وڪرو، پراڊڪٽس ۽ اسٽاڪ، انوائس، ريٽ لسٽ ۽ خريد جا ريٽ، وڪري جي رپورٽ، وڪري جو جائزو، ڪيش فلو ۽ دير ڪندڙن کان وصولي — دڪان جو ڪاروباري حصو.</string>
     <string name="coach_title_tools">ٽولز</string>
-    <string name="coach_desc_tools">ڪيلڪيوليٽر، زڪوٰات، توهان جو بزنس ڪارڊ، واٽس ايپ اسٽيٽس لاءِ پوسٽر، گوگل ڊرائيو تي بيڪ اپ، ۽ غلطيءَ سان ڊليٽ ٿيل شين لاءِ بن.</string>
+    <string name="coach_desc_tools">ڪيلڪيوليٽر، زڪوٰات، توهان جو بزنس ڪارڊ، واٽس ايپ اسٽيٽس لاءِ پوسٽر، Google Drive تي بيڪ اپ، ۽ غلطيءَ سان ڊليٽ ٿيل شين لاءِ بن.</string>
     <string name="tile_backup">بيڪ اپ</string>
 
     <!-- Chooser sheet (10 Oct): the line under each sort and theme choice. -->
@@ -2933,7 +2933,7 @@
     <string name="shop_missing_stamp">مهر</string>
     <string name="shop_missing_signature">صحيح</string>
     <string name="shop_sec_profile">توهان جي پروفائل</string>
-    <string name="shop_sec_google">گوگل اڪائونٽ</string>
+    <string name="shop_sec_google">Google اڪائونٽ</string>
     <string name="shop_sec_shops">توهان جون دڪانون</string>
     <string name="shop_row_name">نالو ۽ لوگو</string>
     <string name="shop_row_name_sub">دڪان جو نالو، فون، پتو</string>
@@ -2944,7 +2944,7 @@
     <string name="shop_row_trade">دڪان جو قسم</string>
     <string name="shop_row_money">ڪرنسي ۽ ڪئلينڊر</string>
     <string name="shop_google_backup">بيڪ اپ: %1$s</string>
-    <string name="shop_google_why">پنهنجو کاتو پنهنجي ڊرائيو تي محفوظ ڪريو</string>
+    <string name="shop_google_why">پنهنجو کاتو پنهنجي Drive تي محفوظ ڪريو</string>
     <string name="shop_open_now">هاڻي کليل آهي</string>
     <string name="shop_tap_open">کولڻ لاءِ دٻايو</string>
     <string name="shop_new">نئون دڪان</string>
@@ -3481,13 +3481,13 @@
     <string name="biz_card_send_moving">هلندڙ ڪارڊ طور موڪليو</string>
     <string name="biz_card_moving_failed">هن فون تي هلندڙ ڪارڊ ٺهي نه سگهيو. توهان تصوير اڃا به موڪلي سگهو ٿا.</string>
     <string name="biz_card_save_picture">ڪارڊ تصوير طور محفوظ ڪريو</string>
-    <string name="drive_signed_in_ok">✓ %1$s سان سائن اِن ٿي ويو. هاڻي توهان جو کاتو توهان جي گوگل ڊرائيو ۾ بيڪ اپ ٿي سگهي ٿو.</string>
+    <string name="drive_signed_in_ok">✓ %1$s سان سائن اِن ٿي ويو. هاڻي توهان جو کاتو توهان جي Google Drive ۾ بيڪ اپ ٿي سگهي ٿو.</string>
     <string name="entry_due_none">ادائيگي جي تاريخ: شامل ڪريو</string>
     <string name="entry_due_set">ادائيگي جي تاريخ: %1$s</string>
     <string name="entry_due_in_days">%1$s ڏينهن ۾ · %2$s</string>
     <!-- Windows: backup folder, import from another app -->
     <string name="auto_folder_title">ڪنهن فولڊر ۾ به ڪاپي رکو</string>
-    <string name="auto_folder_help">يو ايس بي يا هن ڪمپيوٽر تي گوگل ڊرائيو جو فولڊر چونڊيو. هر ڏينهن جي ڪاپي اتي به محفوظ ٿيندي، ته جيئن ڪمپيوٽر خراب يا گم ٿي وڃي تڏهن به کاتو محفوظ رهي.</string>
+    <string name="auto_folder_help">يو ايس بي يا هن ڪمپيوٽر تي Google Drive جو فولڊر چونڊيو. هر ڏينهن جي ڪاپي اتي به محفوظ ٿيندي، ته جيئن ڪمپيوٽر خراب يا گم ٿي وڃي تڏهن به کاتو محفوظ رهي.</string>
     <string name="auto_folder_choose">فولڊر چونڊيو</string>
     <string name="auto_folder_stop">ڪاپي بند ڪريو</string>
     <string name="auto_folder_none">اڃا ڪو فولڊر نه چونڊيو ويو آهي.</string>
@@ -3537,7 +3537,7 @@
     <string name="book_recovered_title">توهان جو کاتو درست ڪيو ويو</string>
     <string name="book_recovered_from">کاتي جي فائل خراب هئي ۽ پڙهي نه سگهي. ان کي %1$s جي ٺهيل نقل مان ٻيهر ٺاهيو ويو آهي. ان نقل کان پوءِ لکيل شيون ان ۾ ناهن.</string>
     <string name="book_recovered_none">کاتي جي فائل خراب هئي ۽ پڙهي نه سگهي، ۽ هن ڪمپيوٽر تي ڪا محفوظ نقل به نه ملي. کاتو خالي شروع ٿي رهيو آهي: پنهنجي فون يا ڪنهن فائل مان بيڪ اپ واپس آڻيو.</string>
-    <string name="book_recovered_none_phone">کاتي جي فائل خراب هئي ۽ پڙهي نه سگهي، ۽ هن فون تي ڪا محفوظ نقل به نه ملي. کاتو خالي شروع ٿي رهيو آهي: ڊرائيو يا ڪنهن فائل مان بيڪ اپ واپس آڻيو. خراب فائل رکي وئي آهي.</string>
+    <string name="book_recovered_none_phone">کاتي جي فائل خراب هئي ۽ پڙهي نه سگهي، ۽ هن فون تي ڪا محفوظ نقل به نه ملي. کاتو خالي شروع ٿي رهيو آهي: Drive يا ڪنهن فائل مان بيڪ اپ واپس آڻيو. خراب فائل رکي وئي آهي.</string>
     <string name="book_corrupt_kept">خراب فائل ڊاهي نه وئي، رکي وئي آهي:\n%1$s</string>
     <string name="update_available">نئون ورزن تيار آهي: %1$s</string>
     <string name="update_open">ڊائونلوڊ جو صفحو کوليو</string>
@@ -3676,16 +3676,16 @@
     <string name="staff_role_none">لاگ ان ناهي</string>
     <string name="staff_role_manager">مئنيجر</string>
     <string name="staff_role_cashier">ڪيشيئر</string>
-    <string name="staff_pin">پن (4–8 انگ)</string>
-    <string name="staff_pin_keep">پن ساڳيو رکڻ لاءِ خالي ڇڏيو</string>
-    <string name="staff_pin_invalid">پن 4 کان 8 انگن جو ٿئي ٿو</string>
+    <string name="staff_pin">PIN (4–8 انگ)</string>
+    <string name="staff_pin_keep">PIN ساڳيو رکڻ لاءِ خالي ڇڏيو</string>
+    <string name="staff_pin_invalid">PIN 4 کان 8 انگن جو ٿئي ٿو</string>
     <string name="access_owner">مالڪ</string>
     <string name="access_who">ڪائونٽر تي ڪير آهي؟</string>
     <string name="access_sign_in">سائن ان</string>
     <string name="access_sign_out">سائن آئوٽ</string>
-    <string name="access_wrong_pin">غلط پن</string>
-    <string name="access_override_title">مئنيجر جو پن گهرجي</string>
-    <string name="access_override_help">ڪيشيئر اهو اڪيلو نٿو ڪري سگهي. مئنيجر يا مالڪ پنهنجو پن وجهي اجازت ڏئي.</string>
+    <string name="access_wrong_pin">غلط PIN</string>
+    <string name="access_override_title">مئنيجر جو PIN گهرجي</string>
+    <string name="access_override_help">ڪيشيئر اهو اڪيلو نٿو ڪري سگهي. مئنيجر يا مالڪ پنهنجو PIN وجهي اجازت ڏئي.</string>
     <string name="access_denied">ڪيشيئر لاءِ اجازت ناهي</string>
     <string name="access_discount_cap">ڪيشيئر مئنيجر کان سواءِ وڌ ۾ وڌ %1$s رعايت ڏئي سگهي ٿو</string>
     <string name="audit_title">ڪنهن ڇا ڪيو</string>
@@ -4180,7 +4180,7 @@
     <string name="drive_plan_new">%1$s: نئين دڪان طور ايندي. هن فون جي %2$s الڳ دڪان آهي ۽ ائين ئي رهندي.</string>
     <string name="drive_plan_fresh">%1$s: هن فون تي هڪ دڪان طور واپس ايندي.</string>
     <string name="drive_plan_live">%1$s ٻئي ڊوائيس سان لائيو سنڪ ٿئي ٿي. ان کي بدلائڻ سان لائيو سنڪ رڪجي ويندو؛ پوءِ ٻنهي کي ٻيهر ڳنڍيو.</string>
-    <string name="drive_plan_unreadable">%1$s: ڊرائيو مان پڙهي نه سگهي. ان کي ائين ئي ڇڏيو پيو وڃي.</string>
+    <string name="drive_plan_unreadable">%1$s: Drive مان پڙهي نه سگهي. ان کي ائين ئي ڇڏيو پيو وڃي.</string>
     <string name="live_pair_other_business">هن فون جو کاتو هن ڪمپيوٽر تي ڪاروبار «%1$s» ۾ اڳ ۾ ئي لائيو هلي رهيو آهي. اهو ئي ڪاروبار کوليو: هتي ٻي ڪاپي ان کان الڳ ٿيندي ويندي.</string>
     <string name="fc_look_in">هتي ڏسو:</string>
     <string name="fc_folder_name">فولڊر:</string>
@@ -4556,7 +4556,7 @@
     <string name="intro_followup_s2">واٽس ايپ تي ياد ڏياريو</string>
     <string name="intro_followup_s3">پوءِ ٻيو</string>
     <string name="intro_backup_body">توهان جو کاتو صرف هن فون تي آهي. فون کان ٻاهر بيڪ اپ هجي ته فون گم ٿيڻ تي به محفوظ رهي ٿو.</string>
-    <string name="intro_backup_s1">ڊرائيو يا فائل ۾ بيڪ اپ</string>
+    <string name="intro_backup_s1">Drive يا فائل ۾ بيڪ اپ</string>
     <string name="intro_backup_s2">اڳئين ڏينهن ڏانهن واپس</string>
     <string name="intro_backup_s3">فون ۽ ڪمپيوٽر گڏ</string>
     <string name="intro_orders_body">مال اچڻ تي آرڊر سپلائر جو بل بڻجي ٿو ۽ اسٽاڪ وڌي ٿو.</string>
@@ -4748,7 +4748,7 @@
     <string name="stmt_add_open_profile">پورو پروفائل</string>
     <string name="stmt_add_nothing">گهٽ ۾ گهٽ هڪ تفصيل لکو، يا «منسوخ» دٻايو.</string>
     <string name="stmt_add_check_then_save">مٿي نشان لڳل خانو چيڪ ڪريو، يا جيئن لکيو آهي تيئن رکڻ لاءِ ٻيهر محفوظ ڪريو دٻايو.</string>
-    <string name="security_pin_line">ڪائونٽر ۽ تبديلين کي اهڙي پن سان محفوظ ڪري ٿو جيڪو رڳو توهان ڄاڻو ٿا</string>
+    <string name="security_pin_line">ڪائونٽر ۽ تبديلين کي اهڙي PIN سان محفوظ ڪري ٿو جيڪو رڳو توهان ڄاڻو ٿا</string>
     <string name="audit_khata_link_sent">کاتي جي لنڪ موڪلي وئي</string>
     <string name="audit_khata_link_stopped">کاتي جي لنڪ بند ڪئي وئي</string>
     <string name="audit_cash_in_added">پئسا اندر داخل ٿيو</string>
@@ -5203,9 +5203,9 @@
     <string name="hudhud_chip_risalat">نبي محمد ﷺ</string>
     <string name="hudhud_t_history">ايپ جو سفر</string>
     <string name="hudhud_hist_started">روشن کاتو ايپ تي پهريون ڪم %1$s تي محفوظ ٿيو.</string>
-    <string name="hudhud_hist_published">روشن کاتو ايپ گوگل پلي تي پبلش ٿي: گوگل %1$s تي کيس پروڊڪشن رسائي ڏني، ۽ %2$s تائين هيءَ عام ٿي چڪي هئي. اهو پهريون ڏينهن جڏهن سڀني کي نظر اچڻ لڳي، منهنجي رڪارڊ ۾ ناهي.</string>
+    <string name="hudhud_hist_published">روشن کاتو ايپ Google پلي تي پبلش ٿي: Google %1$s تي کيس پروڊڪشن رسائي ڏني، ۽ %2$s تائين هيءَ عام ٿي چڪي هئي. اهو پهريون ڏينهن جڏهن سڀني کي نظر اچڻ لڳي، منهنجي رڪارڊ ۾ ناهي.</string>
     <string name="hudhud_hist_hudhud">مون تي، هُدهُد تي، ڪم %1$s تي شروع ٿيو.</string>
-    <string name="hudhud_hist_test_build">هي ايپ جو ٽيسٽ ورجن آهي، گوگل پلي وارو ناهي.</string>
+    <string name="hudhud_hist_test_build">هي ايپ جو ٽيسٽ ورجن آهي، Google پلي وارو ناهي.</string>
     <string name="hudhud_l_hist_started">پهريون ڪم محفوظ</string>
     <string name="hudhud_l_hist_play">پلي رسائي ملي</string>
     <string name="hudhud_l_hist_public">عام ٿيڻ جي تصديق</string>
@@ -5265,12 +5265,12 @@
 
     <!-- 25 Nov 2026: the voice choice (D10), the tie button (D8), backup protection (D14) -->
     <string name="hudhud_listen_ask_title">هُدهُد ڪٿي ٻڌي؟</string>
-    <string name="hudhud_listen_ask_body">هي فون توهان جي ٻولي پاڻ سمجهي نٿو سگهي. هُدهُد ان جي بدران گوگل جي آن لائن آواز سڃاڻڻ واري سروس استعمال ڪري سگهي ٿو: پوءِ ڳالهائڻ وقت توهان جو آواز گوگل ڏانهن ويندو آهي. يا هو صرف هن فون تي رهي، ۽ توهان لکو.</string>
-    <string name="hudhud_listen_ask_online">گوگل جي آن لائن سروس استعمال ڪريو: توهان جو آواز گوگل ڏانهن ويندو</string>
+    <string name="hudhud_listen_ask_body">هي فون توهان جي ٻولي پاڻ سمجهي نٿو سگهي. هُدهُد ان جي بدران Google جي آن لائن آواز سڃاڻڻ واري سروس استعمال ڪري سگهي ٿو: پوءِ ڳالهائڻ وقت توهان جو آواز Google ڏانهن ويندو آهي. يا هو صرف هن فون تي رهي، ۽ توهان لکو.</string>
+    <string name="hudhud_listen_ask_online">Google جي آن لائن سروس استعمال ڪريو: توهان جو آواز Google ڏانهن ويندو</string>
     <string name="hudhud_listen_ask_type">لکي پڇو</string>
     <string name="hudhud_listen_ask_keep">صرف هن فون تي رکو</string>
     <string name="audit_goods_linked">سامان پراڊڪٽس سان ڳنڍيو ويو</string>
-    <string name="backup_prot_explain">ايپ کان ٻاهر محفوظ ڪيل، شيئر ڪيل يا موڪليل هر بيڪ اپ فائل توهان جي پاس ورڊ سان لاڪ ٿيندي آهي. ايپ جون پنهنجيون رکيل ڪاپيون، گوگل ڊرائيو بيڪ اپ ۽ مددگار واري ڪاپي لاڪ نه ٿيندا آهن.</string>
+    <string name="backup_prot_explain">ايپ کان ٻاهر محفوظ ڪيل، شيئر ڪيل يا موڪليل هر بيڪ اپ فائل توهان جي پاس ورڊ سان لاڪ ٿيندي آهي. ايپ جون پنهنجيون رکيل ڪاپيون، Google Drive بيڪ اپ ۽ مددگار واري ڪاپي لاڪ نه ٿيندا آهن.</string>
     <string name="backup_prot_switch">بيڪ اپ فائلون منهنجي پاس ورڊ سان لاڪ ڪريو</string>
     <string name="backup_prot_status_on">توهان جي پاس ورڊ سان محفوظ: توهان جي محفوظ ڪيل، شيئر ڪيل يا موڪليل هر بيڪ اپ فائل لاڪ آهي.</string>
     <string name="backup_prot_status_needs">تحفظ آن آهي. ايندڙ بيڪ اپ فائل ٺاهڻ وقت پاس ورڊ مقرر ڪرڻ لاءِ چيو ويندو.</string>
@@ -5314,9 +5314,9 @@
     <string name="hudhud_rank_best_slow">ان کان علاوه ڪڍيل، دڪان جي عام رفتار کان ٻيڻي کان وڌيڪ دير سان ڏيڻ وارا: %1$d.</string>
     <string name="hudhud_about_sent_log">مان اهو رڪارڊ نه ٿو رکان ته ڇا موڪليو ويو، تنهنڪري نه ٿو ٻڌائي سگهان ته اڄ ڪنهن کي ريمائنڊر، PDF يا اسٽيٽمينٽ مليو. فالو اپ اسڪرين تي اهي ريمائنڊر ڏسي سگهجن ٿا جيڪي توهان کوليا.</string>
     <string name="hudhud_about_set_language">مان ٻولي پاڻ نٿو بدلائي سگهان. ٻوليءَ جي اسڪرين کولڻ لاءِ ٽيپ ڪريو ۽ اتان چونڊيو.</string>
-    <string name="hudhud_about_set_pin">مان ڪڏهن به آواز يا ٽائيپ ذريعي پن نه وٺندو آهيان ۽ نه ئي بدلائيندو آهيان. ڪيشيئر جو پن اسٽاف اسڪرين تي رکيو ويندو آهي. کولڻ لاءِ ٽيپ ڪريو.</string>
+    <string name="hudhud_about_set_pin">مان ڪڏهن به آواز يا ٽائيپ ذريعي PIN نه وٺندو آهيان ۽ نه ئي بدلائيندو آهيان. ڪيشيئر جو PIN اسٽاف اسڪرين تي رکيو ويندو آهي. کولڻ لاءِ ٽيپ ڪريو.</string>
     <string name="hudhud_about_set_voice">منهنجو آواز ۽ اهو نالو جنهن سان آئون توهان کي سڏيان ٿو، منهنجي آواز جي سيٽنگن ۾ آهن. مان انهن کي پاڻ نٿو بدلائي سگهان.</string>
-    <string name="hudhud_about_set_any">مان سيٽنگون پاڻ نٿو بدلائي سگهان. ٻڌايو ڪهڙي: ٻولي، پن، منهنجو آواز يا توهان جي دڪان جا تفصيل، ۽ مان توهان کي جڳهه ڏيکاريندس.</string>
+    <string name="hudhud_about_set_any">مان سيٽنگون پاڻ نٿو بدلائي سگهان. ٻڌايو ڪهڙي: ٻولي، PIN، منهنجو آواز يا توهان جي دڪان جا تفصيل، ۽ مان توهان کي جڳهه ڏيکاريندس.</string>
     <string name="hudhud_about_hear_again">معاف ڪجو، شايد مان توهان جي ڳالهه پوري ڪانه ٻڌي سگهيو. مهرباني ڪري ٿورو آهستي ٻيهر چئو، مان پوري ڳالهه ٻڌي پوءِ جواب ڏيندس.</string>
     <string name="hudhud_about_hear_again_named">معاف ڪجو %1$s، شايد مان توهان جي ڳالهه پوري ڪانه ٻڌي سگهيو. مهرباني ڪري ٿورو آهستي ٻيهر چئو، مان پوري ڳالهه ٻڌي پوءِ جواب ڏيندس.</string>
     <string name="hudhud_about_listening">جي، مان ٻڌي رهيو آهيان. مهرباني ڪري پوري ڳالهه چئو.</string>

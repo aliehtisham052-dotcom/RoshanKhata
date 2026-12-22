@@ -400,7 +400,7 @@
     <string name="lock_subtitle">Buku Anda bersifat pribadi. Pastikan ini memang Anda.</string>
     <string name="app_lock_enabled">Kunci Aplikasi aktif. Anda akan diminta konfirmasi setiap kali membuka aplikasi.</string>
     <string name="app_lock_disabled">Kunci Aplikasi nonaktif.</string>
-    <string name="app_lock_turn_on">Aktifkan Kunci Aplikasi</string>
+    <string name="app_lock_turn_on">Nyalakan Kunci Aplikasi</string>
     <string name="app_lock_turn_off">Nonaktifkan Kunci Aplikasi</string>
     <string name="app_lock_explain">Menggunakan sidik jari, wajah, atau kunci layar yang sudah ada di ponsel ini. Roshan Khata tidak menyimpan PIN sendiri — Android menjaganya lebih aman daripada yang bisa kami lakukan.</string>
     <string name="screen_privacy">Privasi layar</string>
@@ -412,7 +412,7 @@
     <string name="setting_state_off">Nonaktif</string>
     <string name="setting_learn_more">Pelajari lebih lanjut</string>
     <string name="setting_learn_less">Tampilkan lebih sedikit</string>
-    <string name="screen_privacy_explain">Mengaktifkan ini akan memblokir tangkapan layar dan perekaman layar di seluruh Roshan Khata.\n\nKonsekuensinya, tangkapan layar Anda sendiri juga diblokir. Jika Anda biasa memotret buku pelanggan untuk dikirim, hal itu tidak akan berfungsi selama fitur ini aktif. Tombol Bagikan dan Laporan tetap berfungsi, dan mengirim salinan yang lebih rapi daripada tangkapan layar.\n\nBiarkan nonaktif untuk pemakaian sehari-hari. Aktifkan jika ponsel sering dipegang orang lain.</string>
+    <string name="screen_privacy_explain">Mengaktifkan ini akan memblokir tangkapan layar dan perekaman layar di seluruh Roshan Khata.\n\nKonsekuensinya, tangkapan layar Anda sendiri juga diblokir. Jika Anda biasa memotret buku pelanggan untuk dikirim, hal itu tidak akan berfungsi selama fitur ini aktif. Tombol Bagikan dan Laporan tetap berfungsi, dan mengirim salinan yang lebih rapi daripada tangkapan layar.\n\nBiarkan nonaktif untuk pemakaian sehari-hari. Nyalakan jika ponsel sering dipegang orang lain.</string>
     <string name="screen_privacy_recents_hidden">Android Anda sudah menyembunyikan Roshan Khata dari daftar aplikasi terbaru, jadi tidak ada yang melihat buku Anda di sana.</string>
     <string name="screen_privacy_recents_visible">Versi Android ini lebih lama dari 13, jadi daftar aplikasi terbaru masih dapat menampilkan layar terakhir Anda. Hanya tombol ini yang dapat menyembunyikannya.</string>
     <string name="app_lock_no_screen_lock">Ponsel ini belum memiliki kunci layar. Atur sidik jari, PIN, atau pola di pengaturan ponsel terlebih dahulu, barulah Kunci Aplikasi dapat melindungi buku Anda.</string>
@@ -602,7 +602,7 @@
     <string name="backup_pw_title">Kata sandi cadangan</string>
     <string name="backup_pw_explain">Kunci setiap cadangan yang keluar dari perangkat ini dengan kata sandi Anda sendiri. Tanpa kata sandi, cadangan bekerja seperti sebelumnya.</string>
     <string name="backup_pw_status_on">Aktif: cadangan yang keluar dari perangkat ini dikunci dengan kata sandi Anda.</string>
-    <string name="backup_pw_status_off">Nonaktif: siapa pun yang memegang file cadangan dapat membacanya.</string>
+    <string name="backup_pw_status_off">Nonaktif: siapa pun yang memegang berkas cadangan dapat membacanya.</string>
     <string name="backup_pw_status_unreadable">Kata sandi yang disimpan di perangkat ini tidak dapat dibaca. Tidak ada cadangan yang keluar dari perangkat ini sampai Anda memasangnya lagi.</string>
     <string name="backup_pw_set">Pasang kata sandi</string>
     <string name="backup_pw_change">Ganti kata sandi</string>
@@ -703,7 +703,7 @@
     <string name="db_broken_body">Ada sesuatu yang merusak berkas buku di ponsel ini. Salinan harian Anda aman — aplikasi menyimpan satu salinan untuk masing-masing tujuh hari terakhir, dan kembali ke salah satunya tidak menyentuh berkas hari ini sampai salinan yang sehat dipastikan.</string>
     <string name="restore_business_mismatch">Cadangan ini milik %1$s, tetapi usaha yang sedang terbuka adalah %2$s. Pemulihan akan mengganti usaha yang terbuka dengan cadangan itu.</string>
     <string name="contact_in_recycle_bin">Di Tempat Sampah</string>
-    <string name="restore_no_images">Catatan Anda sudah kembali, tetapi cadangan ini tidak membawa gambar, jadi foto, foto nota, dan QR tidak dipulihkan. Agar gambar ikut di cadangan berikutnya, aktifkan Sertakan gambar sebelum mencadangkan.</string>
+    <string name="restore_no_images">Catatan Anda sudah kembali, tetapi cadangan ini tidak membawa gambar, jadi foto, foto nota, dan QR tidak dipulihkan. Agar gambar ikut di cadangan berikutnya, nyalakan Sertakan gambar sebelum mencadangkan.</string>
     <string name="restore_file_no_images">Catatan Anda sudah kembali. Cadangan berkas hanya membawa catatan — tidak pernah menyertakan gambar. Cadangkan ke Google Drive dengan Sertakan gambar aktif agar foto juga tersimpan.</string>
     <string name="drive_looking">Mencari di Drive…</string>
     <plurals name="drive_found_businesses">
@@ -824,7 +824,7 @@
     <string name="paisa_restricted_title">Android memblokir ini karena aplikasi tidak dipasang dari Play Store</string>
     <string name="paisa_restricted_step1">Ketuk “Buka App info” di bawah.</string>
     <string name="paisa_restricted_step2">Ketuk ⋮ di kanan atas, lalu Allow restricted settings.</string>
-    <string name="paisa_restricted_step3">Kembali ke sini dan aktifkan aksesnya.</string>
+    <string name="paisa_restricted_step3">Kembali ke sini dan nyalakan aksesnya.</string>
     <string name="paisa_open_app_info">Buka App info</string>
     <string name="paisa_voice_title">Suara</string>
     <string name="paisa_voice_urdu">Suara bahasa Urdu</string>
@@ -893,7 +893,7 @@
     <string name="view">Lihat</string>
     <string name="invoice_share_pdf">Bagikan sebagai PDF</string>
     <string name="invoice_send_whatsapp">Kirim lewat WhatsApp</string>
-    <string name="invoice_whatsapp_pc">Tersimpan sebagai PDF dan foldernya terbuka: %1$s\n\nObrolan WhatsApp pelanggan terbuka lewat browser Anda. Seret file ke obrolan, atau lampirkan di sana dengan tombol +.</string>
+    <string name="invoice_whatsapp_pc">Tersimpan sebagai PDF dan foldernya terbuka: %1$s\n\nObrolan WhatsApp pelanggan terbuka lewat browser Anda. Seret berkas ke obrolan, atau lampirkan di sana dengan tombol +.</string>
     <string name="invoice_template_teal">Teal Corporate — faktur usaha lengkap</string>
     <string name="number_words_language" translatable="false">id</string>
     <string name="invoice_swipe_designs">Geser untuk melihat desain lain — %1$d dari %2$d</string>
@@ -1027,10 +1027,10 @@
     <string name="drive_backup_now">Cadangkan ke Drive sekarang</string>
     <string name="drive_backup_images">Sertakan gambar (foto, foto nota, QR)</string>
     <string name="drive_auto_backup">Cadangan otomatis</string>
-    <string name="drive_auto_backup_hint">Mencadangkan sendiri setiap kali buku berubah — paling sering tiap 30 menit dengan Wi-Fi, tiap 6 jam dengan data seluler. Anda tetap bisa mencadangkan kapan saja.</string>
+    <string name="drive_auto_backup_hint">Mencadangkan sendiri setiap kali buku berubah — paling sering tiap 30 menit dengan WiFi, tiap 6 jam dengan data seluler. Anda tetap bisa mencadangkan kapan saja.</string>
     <string name="auto_backup_offer_title">Cadangkan secara otomatis?</string>
     <string name="auto_backup_offer_body">Akun Anda sudah terhubung. Roshan Khata dapat mengunggah buku Anda sendiri setiap kali ada perubahan, sehingga ponsel yang hilang atau rusak tidak membawa serta catatan Anda.\n\nAnda dapat mengubahnya kapan saja dari layar ini.</string>
-    <string name="auto_backup_offer_yes">Aktifkan</string>
+    <string name="auto_backup_offer_yes">Nyalakan</string>
     <string name="auto_backup_offer_no">Nanti saja</string>
     <string name="drive_restore">Pulihkan dari Drive</string>
     <string name="drive_sign_out">Putuskan akun Google</string>
@@ -1070,7 +1070,7 @@
     <string name="insights_profit_after_expenses">Setelah pengeluaran: %1$s (pengeluaran %2$s)</string>
     <string name="insights_profit_last_month">Bulan lalu: %1$s</string>
     <string name="insights_profit_coverage">Dihitung dari %1$d%% penjualan bulan ini. Sisanya tanpa nama produk atau tanpa harga beli.</string>
-    <string name="insights_profit_none">Belum ada angka laba. Tulis nama produk pada setiap penjualan dan harga beli pada nota pemasok.</string>
+    <string name="insights_profit_none">Belum ada angka laba. Tulis nama produk pada setiap penjualan dan harga beli pada tagihan pemasok.</string>
     <string name="insights_profit_top">Laba Tertinggi</string>
     <string name="insights_profit_top_none">Bulan ini tidak ada produk dengan harga beli yang diketahui yang terjual.</string>
     <string name="insights_profit_note">Laba = jumlah \u00d7 (harga jual \u2212 harga beli). Harga beli = harga modal yang Anda tulis di produk; jika tidak ada, rata-rata pembelian sampai tanggal penjualan. Baris dengan satuan berbeda tidak dihitung.</string>
@@ -1380,11 +1380,11 @@
     <string name="cf_kind_cheque_in">Cek untuk diterima</string>
     <string name="cf_kind_harvest">Setelah panen</string>
     <string name="cf_kind_promised">Pembayaran dijanjikan</string>
-    <string name="cf_kind_bill">Nota pemasok</string>
+    <string name="cf_kind_bill">Tagihan pemasok</string>
     <string name="cf_kind_cheque_out">Cek untuk dibayar</string>
-    <string name="cf_empty">Belum ada tanggal. Tanggal berasal dari rencana cicilan, hari yang dijanjikan pelanggan untuk membayar, cek, dan nota pemasok yang punya jatuh tempo.</string>
-    <string name="cf_note">Hanya yang bertanggal yang dihitung: rencana cicilan, hari yang dijanjikan pelanggan untuk membayar, cek tertunda, dan nota pemasok dengan jatuh tempo. Janji bukan uang di tangan, jadi janji yang sudah dilanggar tidak diandalkan; nota terlambat harus dibayar sekarang.</string>
-    <string name="cf_undated">Nota pemasok tanpa jatuh tempo, tidak dihitung: %1$s</string>
+    <string name="cf_empty">Belum ada tanggal. Tanggal berasal dari rencana cicilan, hari yang dijanjikan pelanggan untuk membayar, cek, dan tagihan pemasok yang punya jatuh tempo.</string>
+    <string name="cf_note">Hanya yang bertanggal yang dihitung: rencana cicilan, hari yang dijanjikan pelanggan untuk membayar, cek tertunda, dan tagihan pemasok dengan jatuh tempo. Janji bukan uang di tangan, jadi janji yang sudah dilanggar tidak diandalkan; nota terlambat harus dibayar sekarang.</string>
+    <string name="cf_undated">Tagihan pemasok tanpa jatuh tempo, tidak dihitung: %1$s</string>
     <string name="sr_open">Di mana lebih murah? Harga beli</string>
     <string name="sr_title">Harga beli</string>
     <string name="sr_subtitle">Harga yang diberikan tiap pemasok, per produk</string>
@@ -1393,7 +1393,7 @@
     <string name="sr_up">Naik %1$s dari nota sebelumnya (%2$s)</string>
     <string name="sr_down">Turun %1$s dari nota sebelumnya (%2$s)</string>
     <string name="sr_cheaper">Belakangan lebih murah dari %1$s: %2$s (%3$s)</string>
-    <string name="sr_none">Belum ada nota pemasok berharga. Tulis harga di tiap baris nota pemasok, nanti muncul di sini.</string>
+    <string name="sr_none">Belum ada tagihan pemasok berharga. Tulis harga di tiap baris tagihan pemasok, nanti muncul di sini.</string>
     <string name="sr_note">Harga hanya dibandingkan dalam satuan yang sama, dan tawaran lebih murah hanya dihitung dari 6 bulan terakhir.</string>
     <string name="sr_nothing_to_watch">Tidak ada yang perlu dilihat: tidak ada yang naik, dan tidak ada pemasok lain yang lebih murah belakangan ini.</string>
     <string name="home_slide_cf">Yang masuk dan keluar dalam 30 hari ke depan</string>
@@ -1407,7 +1407,7 @@
     <string name="na_cheque_out">Cek untuk dibayar hari ini</string>
     <string name="na_plan_due">Cicilan jatuh tempo hari ini</string>
     <string name="na_plan_late">Cicilan terlambat</string>
-    <string name="na_bill_due">Nota pemasok jatuh tempo %1$s</string>
+    <string name="na_bill_due">Tagihan pemasok jatuh tempo %1$s</string>
     <string name="na_expiring">Stok kedaluwarsa dalam 60 hari: %1$s batch</string>
     <string name="na_backup">Cadangan terakhir %1$s hari lalu</string>
     <string name="na_tag_today">Hari ini</string>
@@ -1535,7 +1535,7 @@
     <string name="sig_retake">Ganti tanda tangan</string>
     <string name="sig_title">Tanda tangan di sini</string>
     <string name="sig_hint">Pelanggan menandatangani dengan jari. Hanya disimpan di ponsel ini dan cadangan Anda.</string>
-    <string name="sig_hint_pc">Pelanggan menandatangani dengan mouse atau di layar sentuh. Hanya tersimpan di komputer ini: file cadangan tidak membawa gambar.</string>
+    <string name="sig_hint_pc">Pelanggan menandatangani dengan mouse atau di layar sentuh. Hanya tersimpan di komputer ini: berkas cadangan tidak membawa gambar.</string>
     <string name="sig_clear">Hapus</string>
     <string name="sig_empty">Tanda tangani dulu</string>
     <string name="sig_label">Tanda tangan pelanggan</string>
@@ -2195,7 +2195,7 @@
     <string name="country_follow_keep">Tetap %1$s</string>
     <string name="bp_logo_help">Opsional — dicetak di bagian atas faktur dan register stok.</string>
     <string name="bp_remove_logo">Hapus logo</string>
-    <string name="pic_delete_body_pc">Gambar ini hanya ada di komputer ini: file cadangan tidak membawa gambar. Setelah dihapus, gambar ini tidak dapat dikembalikan.</string>
+    <string name="pic_delete_body_pc">Gambar ini hanya ada di komputer ini: berkas cadangan tidak membawa gambar. Setelah dihapus, gambar ini tidak dapat dikembalikan.</string>
     <string name="bp_logo_saved">Logo disimpan</string>
     <string name="bp_logo_save_failed">Logo tidak dapat disimpan. Coba gambar lain.</string>
 
@@ -2396,7 +2396,7 @@
     <string name="scheme_slabs">Jenjang: target → hadiah (maks. 3)</string>
     <string name="scheme_target_hint">Target</string>
     <string name="scheme_reward_hint">Hadiah</string>
-    <string name="scheme_help">Skema adalah penawaran perusahaan: beli sampai target sebelum tanggal tertentu untuk mendapat potongan atau jumlah tetap. Isi seperti yang diberikan perusahaan.</string>
+    <string name="scheme_help">Program adalah penawaran perusahaan: beli sampai target sebelum tanggal tertentu untuk mendapat potongan atau jumlah tetap. Isi seperti yang diberikan perusahaan.</string>
     <string name="scheme_label_supplier">Pemasok</string>
     <string name="scheme_label_from">Dari</string>
     <string name="scheme_label_to">Sampai</string>
@@ -2488,7 +2488,7 @@
     <string name="viewer_menu">Ponsel pembantu (hanya lihat)</string>
     <string name="viewer_unknown_time">waktu tidak diketahui</string>
     <string name="viewer_send_with_photos">Dengan foto (%1$s)</string>
-    <string name="viewer_send_without_photos">Hanya saldo (file kecil)</string>
+    <string name="viewer_send_without_photos">Hanya saldo (berkas kecil)</string>
     <string name="viewer_loaded_no_photos">Buku pemilik dimuat, tetapi fotonya tidak dapat dibuka. Ponsel ini sekarang hanya-lihat.</string>
     <string name="drive_other_phone_title">Ponsel lain mencadangkan toko ini</string>
     <string name="drive_other_phone_body">Cadangan di Drive dibuat pada %1$s, dan bukan dari ponsel ini. Jika Anda melanjutkan, buku di ponsel ini akan menggantikannya, dan apa pun yang hanya dicatat di ponsel lain tidak akan ada lagi di cadangan.\n\nSatu toko sebaiknya dicatat di satu ponsel. Jika catatan terbaru ada di ponsel lain, batalkan dan cadangkan dari ponsel itu.</string>
@@ -2820,7 +2820,7 @@
     <string name="no_plans_general">Belum ada rencana cicilan.\n\nGunakan ini saat pelanggan akan melunasi suatu jumlah dengan mencicil selama beberapa bulan.</string>
     <string name="bill_entry_note">Tagihan %1$s</string>
     <string name="backup_err_unreadable">File tidak dapat dibaca sebagai cadangan.</string>
-    <string name="backup_err_not_ours">Ini bukan file cadangan Roshan Khata.</string>
+    <string name="backup_err_not_ours">Ini bukan berkas cadangan Roshan Khata.</string>
     <string name="backup_err_too_new">Cadangan ini dibuat oleh versi Roshan Khata yang lebih baru. Perbarui aplikasi dulu.</string>
     <string name="backup_err_incomplete">Cadangan ini tidak lengkap. Catatan yang pelanggannya tidak ada di berkas: %1$d.</string>
     <string name="tax_number_label">NPWP</string>
@@ -2857,7 +2857,7 @@
     <string name="trade_card_selected">Dipilih</string>
     <string name="onboard_step">Langkah %1$s dari %2$s</string>
     <string name="help_replay_tour">Tampilkan lagi tur Beranda</string>
-    <string name="coach_title_business">Bisnis</string>
+    <string name="coach_title_business">Usaha</string>
     <string name="coach_desc_business">Penjualan kasir, produk dan stok, faktur, daftar harga dan harga beli, laporan penjualan, analisis penjualan, arus kas, dan penagihan pembayar telat — sisi bisnis toko.</string>
     <string name="coach_title_tools">Alat</string>
     <string name="coach_desc_tools">Kalkulator, zakat, kartu nama Anda, poster untuk status WhatsApp, cadangan ke Google Drive, dan tempat sampah untuk apa pun yang terhapus tak sengaja.</string>
@@ -3471,13 +3471,13 @@
     <string name="import_csv">Impor pelanggan</string>
     <string name="import_csv_skipped">Sudah ada di buku Anda, dibiarkan apa adanya: %1$d</string>
     <string name="import_csv_unreadable">Saldo yang tidak terbaca, masuk sebagai 0 — periksa berkasnya: %1$d</string>
-    <string name="import_csv_sign">Dalam file ini, saldo positif berarti:</string>
+    <string name="import_csv_sign">Dalam berkas ini, saldo positif berarti:</string>
     <string name="import_csv_owes_me">Mereka berutang kepada saya</string>
     <string name="import_csv_i_owe">Saya berutang kepada mereka</string>
     <string name="import_csv_go">Masukkan mereka</string>
     <string name="import_csv_done">Pelanggan ditambahkan: %1$d</string>
-    <string name="import_csv_empty">Tidak ada pelanggan yang dapat dibaca dari file ini. File perlu setidaknya satu kolom nama.</string>
-    <string name="import_csv_too_big">File ini terlalu besar untuk dibaca di ponsel (lebih dari 16 MB). Bagi menjadi file yang lebih kecil, atau impor di komputer.</string>
+    <string name="import_csv_empty">Tidak ada pelanggan yang dapat dibaca dari berkas ini. File perlu setidaknya satu kolom nama.</string>
+    <string name="import_csv_too_big">File ini terlalu besar untuk dibaca di ponsel (lebih dari 16 MB). Bagi menjadi berkas yang lebih kecil, atau impor di komputer.</string>
 
     <!-- Phone to computer over WiFi (20 Oct); the computer's posters. -->
     <string name="wifi_send_title">Kirim ke komputer (WiFi)</string>
@@ -3595,7 +3595,7 @@
     <string name="products_labels">Cetak label</string>
     <string name="products_import_plan">%1$d produk baru, %2$d diperbarui</string>
     <string name="products_import_clash">%1$d baris memakai barcode produk lain — kode itu dilewati</string>
-    <string name="products_import_none">Tidak ada produk di file itu</string>
+    <string name="products_import_none">Tidak ada produk di berkas itu</string>
     <string name="products_imported">%1$d produk ditambahkan, %2$d diperbarui</string>
     <string name="products_labels_assign">%1$d produk belum punya barcode — beri barcode toko (EAN-13) lalu cetak?</string>
     <string name="products_labels_none">Tidak ada produk untuk dicetak labelnya</string>
@@ -3753,7 +3753,7 @@
     <string name="access_owner_pin">PIN pemilik</string>
     <string name="access_owner_pin_help">PIN milik pemilik sendiri, 6 sampai 8 angka. Dengan ini pemilik masuk di kasir, mengizinkan hal yang tidak boleh dilakukan kasir sendirian, dan mematikan Mode kasir. Hanya hash-nya yang disimpan, tidak pernah PIN-nya.</string>
     <string name="access_owner_pin_invalid">PIN pemilik 6 sampai 8 angka</string>
-    <string name="access_owner_pin_short">PIN pemilik Anda pendek. Ubah menjadi 6 sampai 8 angka: PIN pendek dapat ditebak dari file cadangan dalam beberapa menit.</string>
+    <string name="access_owner_pin_short">PIN pemilik Anda pendek. Ubah menjadi 6 sampai 8 angka: PIN pendek dapat ditebak dari berkas cadangan dalam beberapa menit.</string>
     <string name="access_recovery_title">Kode pemulihan Anda</string>
     <string name="access_recovery_help">Catat kode ini dan simpan jauh dari kasir. Jika PIN pemilik terlupa, kode ini membuat PIN baru. Kode hanya ditampilkan sekarang; PIN baru memberi kode baru.</string>
     <string name="access_recovery_written">Sudah saya catat</string>
@@ -3929,7 +3929,7 @@
     <string name="merge_nothing">Salinan tidak berisi apa pun yang tidak ada di buku ini.</string>
     <string name="merge_too_old">Salinan ini dari versi lama dan tidak membawa ID baris: hanya dapat menggantikan buku.</string>
     <string name="merge_unrelated">Salinan ini tidak berbagi apa pun dengan buku ini — ini buku lain. Hanya dapat menggantikannya.</string>
-    <string name="merge_not_carried">Tidak digabung: rencana cicilan, musim, skema, kehadiran dan tutup hari.</string>
+    <string name="merge_not_carried">Tidak digabung: rencana cicilan, musim, program, kehadiran dan tutup hari.</string>
     <string name="audit_book_merged">Salinan digabungkan</string>
 
     <!-- Critical review fixes, batch 1 (21 Oct 2026): book safety, restore, counter checks -->
@@ -4124,7 +4124,7 @@
     <string name="live_status_relay">Langsung dengan %1$s lewat internet. Pembaruan terakhir: %2$s</string>
     <string name="live_relay_help">Saat ponsel jauh dari WiFi toko, perubahannya lewat relai Innovation 313, terkunci dengan kunci buku ini sendiri: relai tidak bisa membacanya, dan menyimpannya paling lama 7 hari. Satu sakelar untuk kedua perangkat. Saat aplikasi tertutup, Firebase dari Google memberi tahu ponsel bahwa ada yang menunggu, dan perubahan kecil bisa ikut dalam pesan itu, tetap terkunci dengan kunci buku: Google tidak bisa membacanya.</string>
     <string name="live_relay">Juga lewat internet</string>
-    <string name="wifi_take_too_big">Buku komputer terlalu besar untuk memori atau ruang kosong ponsel ini. Tutup aplikasi lain lalu coba lagi, atau pindahkan buku dengan file cadangan.</string>
+    <string name="wifi_take_too_big">Buku komputer terlalu besar untuk memori atau ruang kosong ponsel ini. Tutup aplikasi lain lalu coba lagi, atau pindahkan buku dengan berkas cadangan.</string>
     <string name="live_devices_open">Perangkat dan perubahan bersamaan</string>
     <string name="live_devices_none">Belum ada perangkat lain yang tergabung dengan buku ini.</string>
     <string name="live_device_seen">Terakhir terlihat: %1$s</string>
@@ -4146,7 +4146,7 @@
     <string name="live_pair_other_business">Buku ponsel ini sudah tersinkron langsung di usaha “%1$s” di komputer ini. Buka usaha itu: salinan kedua di sini lama-lama akan berbeda darinya.</string>
     <string name="fc_look_in">Cari di:</string>
     <string name="fc_folder_name">Folder:</string>
-    <string name="fc_files_of_type">Jenis file:</string>
+    <string name="fc_files_of_type">Jenis berkas:</string>
     <string name="pos_void_shift_closed">Shift tempat penjualan ini dicatat sudah ditutup dan dihitung. Buat retur alih-alih membatalkannya.</string>
     <string name="pos_customer_binned">Pelanggan ini ada di tempat sampah. Pulihkan pelanggan terlebih dahulu. Tidak ada yang ditulis.</string>
     <string name="pos_held_gone">Struk yang ditahan ini sudah dijual atau dihapus, mungkin di perangkat lain. Tidak ada yang ditulis.</string>
@@ -4508,7 +4508,7 @@
     <string name="intro_followup_s2">Ingatkan lewat WhatsApp</string>
     <string name="intro_followup_s3">Lalu yang berikutnya</string>
     <string name="intro_backup_body">Buku Anda hanya ada di ponsel ini. Cadangan di luar ponsel menjaganya tetap aman jika ponsel hilang.</string>
-    <string name="intro_backup_s1">Cadangkan ke Drive atau file</string>
+    <string name="intro_backup_s1">Cadangkan ke Drive atau berkas</string>
     <string name="intro_backup_s2">Kembali ke hari sebelumnya</string>
     <string name="intro_backup_s3">Ponsel dan komputer bersama</string>
     <string name="intro_orders_body">Saat barang tiba, pesanan menjadi tagihan pemasok dan stok Anda bertambah.</string>
@@ -4603,7 +4603,7 @@
     <string name="auto_month_desc">Yang diberi dan diterima bulan lalu, setiap tanggal satu</string>
     <string name="auto_dayend_desc">Penjualan hari ini, penerimaan, dan laci kas</string>
     <string name="radar_state_on">Aktif — di ponsel ini.</string>
-    <string name="radar_state_off">Mati — aktifkan agar terlihat di halaman setiap pelanggan.</string>
+    <string name="radar_state_off">Mati — nyalakan agar terlihat di halaman setiap pelanggan.</string>
     <string name="paisa_switch_needs_access">Beri izin notifikasi dulu (di atas)</string>
     <string name="paisa_not_from_play">Tidak dipasang dari Play Store: centang hanya jika Anda yakin ini aplikasi yang asli.</string>
     <string name="paisa_private_chime">Saat ponsel terkunci, atau Kunci Aplikasi aktif, hanya bunyi singkat yang diputar: tidak ada nama atau jumlah yang diucapkan.</string>
@@ -4733,7 +4733,7 @@
     <string name="contacts_point_not_uploaded">Tidak ada yang diunggah atau dikirim ke mana pun</string>
     <string name="contacts_point_only_chosen">Hanya orang yang Anda pilih yang disimpan — cukup nama dan nomornya</string>
     <string name="contacts_allow_access">Izinkan akses</string>
-    <string name="contacts_permission_settings">Akses kontak untuk Roshan Khata dimatikan. Aktifkan di pengaturan ponsel, atau tambahkan pelanggan secara manual.</string>
+    <string name="contacts_permission_settings">Akses kontak untuk Roshan Khata dimatikan. Nyalakan di pengaturan ponsel, atau tambahkan pelanggan secara manual.</string>
     <string name="contacts_open_settings">Buka pengaturan ponsel</string>
     <string name="contacts_no_name">Tanpa nama</string>
     <plurals name="contacts_add_n">
@@ -5243,7 +5243,7 @@
     <string name="hudhud_l_off">Nonaktif</string>
     <!-- The phone test pack (dev and debug APKs only; docs/phone-pack-02dec2026.md) -->
     <string name="phone_pack_title">Tes kecepatan ponsel</string>
-    <string name="phone_pack_privacy">Tes ini hanya memakai kalimat karangan yang ada di dalam aplikasi. Tes ini tidak membaca file atau data Anda dan tidak mengirim apa pun keluar.</string>
+    <string name="phone_pack_privacy">Tes ini hanya memakai kalimat karangan yang ada di dalam aplikasi. Tes ini tidak membaca berkas atau data Anda dan tidak mengirim apa pun keluar.</string>
     <string name="phone_pack_start">Mulai tes</string>
     <string name="phone_pack_running">Tes sedang berjalan. Biarkan layar ini terbuka.</string>
     <string name="phone_pack_copy">Salin teks</string>

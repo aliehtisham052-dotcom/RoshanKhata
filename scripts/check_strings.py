@@ -127,7 +127,36 @@ ROMAN_GLOSSARY = {
     "udhar": "udhaar", "wasooli": "wusooli", "naqad": "naqd", "nakad": "naqd", "qisten": "qistein",
     "qistain": "qistein", "zubaan": "zaban", "zabaan": "zaban", "zuban": "zaban", "nahin": "nahi",
     "muhtaram": "mohtaram", "andraaj": "indiraaj", "karen": "karein",
+    # 22 Dec 2026, the audit's glossary pass (RK-173): one spelling each, the owner's word list.
+    "yeh": "ye", "woh": "wo", "gaahak": "gahak", "customer": "gahak", "customers": "gahak", "mohar": "muhar",
+    "badlen": "badlein", "bohot": "bohat", "ziyada": "zyada", "ziada": "zyada", "oopar": "upar", "usay": "use",
+    "hamen": "hamein", "fisad": "feesad", "maalik": "malik", "pichla": "pichhla", "pichle": "pichhle",
+    "pichli": "pichhli", "laagat": "lagat", "dastkhat": "dastakhat", "talaash": "talash", "miqdar": "miqdaar",
+    "qisam": "qism", "mithaal": "misaal", "jodein": "jorein", "lagbhag": "taqreeban", "[a-z]+ayen": "-ayein",
 }
+
+# "idhar udhar" is "here and there"; "udhaar" is credit. The glossary once turned one into the other inside two
+# sentences that promise no money moves (RK-292, 22 Dec 2026), so that pair is left alone and its wrong form FAILS.
+HERE_AND_THERE = re.compile(r"(?<![A-Za-z])idhar[ -]udhar(?![A-Za-z])", re.I)
+HERE_AND_CREDIT = re.compile(r"(?<![A-Za-z])idhar[ -]udhaar(?![A-Za-z])", re.I)
+
+# The other languages: words that lost the pass of 22 Dec 2026 (warnings too). Sindhi and Bengali hold product
+# names only: their other variants wait for a native reader.
+LOCALE_GLOSSARY = {
+    "values-ur": {"کھاتا": "کھاتہ", "سٹیٹمنٹ": "اسٹیٹمنٹ", "سکین": "اسکین", "منیجر": "مینیجر", "پتا": "پتہ", "پن": "PIN",
+                  "انٹری": "اندراج", "گلا": "گلہ", "بکری": "فروخت", "میعاد": "ایکسپائری", "شے": "چیز"},
+    "values-hi": {"व्हाट्सऐप": "WhatsApp", "विंडोज़": "Windows", "पिन": "PIN", "उत्पाद": "प्रोडक्ट", "डिस्काउंट": "छूट",
+                  "मोहर": "मुहर", "वैकल्पिक": "ज़रूरी नहीं", "सिर्फ": "सिर्फ़", "तारीख": "तारीख़", "मुनाफा": "मुनाफ़ा"},
+    "values-bn": {"হোয়াটসঅ্যাপ": "WhatsApp", "উইন্ডোজ": "Windows", "পিন": "PIN"},
+    "values-sd": {"گوگل": "Google", "پن": "PIN"},
+    "values-in": {"Skema": "Program", "Entri": "Catatan", "Aktifkan": "Nyalakan", "Wi-Fi": "WiFi"},
+}
+# A letter or a mark of any script (Python's \w leaves out the vowel signs of Hindi and Bengali).
+WORD_CHAR = r"[A-Za-z\u0600-\u06d3\u06d5-\u06ff\u0900-\u0963\u0970-\u097f\u0980-\u09e5\u09f0-\u09ff]"
+# Keys the pass does not touch: Hudhud's own talk (its writer's) and every religious line.
+GLOSSARY_EXEMPT = re.compile(
+    r"^(csv_col_|hudhud_(faith|story|chat|greet|hello|intro|chip|tab|voice|mic|about_prophet|qarz_note|no_history|kn_k70|kn_refuse_loan)"
+    r"|poster_(jumma|eid|ramazan|milad)|include_doubtful_help|zakat_|above_nisab|below_nisab)")
 
 
 def exempt(name: str) -> bool:
@@ -223,14 +252,25 @@ def history_failures(folder: str, path: Path):
     return out
 
 
-def glossary_warnings(path: Path):
+def glossary_warnings(folder: str, path: Path):
     out = []
+    words = ROMAN_GLOSSARY if folder == "values-b+ur+Latn" else LOCALE_GLOSSARY.get(folder, {})
     for kind, name, text, el in raw_values(path):
+        if GLOSSARY_EXEMPT.match(name):
+            continue
         plain = text.replace("\\n", " ").replace("\\t", " ")
-        for wrong, right in ROMAN_GLOSSARY.items():
-            if re.search(r"(?<![A-Za-z])" + wrong + r"(?![A-Za-z])", plain, re.I):
-                out.append(f"values-b+ur+Latn: {name} writes \"{wrong}\"; the app writes \"{right}\"")
+        if folder == "values-b+ur+Latn":
+            plain = HERE_AND_THERE.sub(" ", plain)
+        for wrong, right in words.items():
+            found = re.search("(?<!" + WORD_CHAR + ")" + wrong + "(?!" + WORD_CHAR + ")", plain, re.I)
+            if found:
+                out.append(f"{folder}: {name} writes \"{found.group(0)}\"; the app writes \"{right}\"")
     return out
+
+
+def here_and_there_failures(folder: str, path: Path):
+    return [f"{folder}: {name} says \"idhar udhaar\" (here, credit); it means \"idhar udhar\" (here and there)"
+            for kind, name, text, el in raw_values(path) if HERE_AND_CREDIT.search(text)]
 
 
 def main() -> int:
@@ -277,7 +317,10 @@ def main() -> int:
         failures.extend(text_failures(folder, path, unformatted))
         failures.extend(brand_failures(folder, path))
         failures.extend(history_failures(folder, path))
-    warnings = glossary_warnings(RES / "values-b+ur+Latn" / "strings.xml")
+    failures.extend(here_and_there_failures("values-b+ur+Latn", RES / "values-b+ur+Latn" / "strings.xml"))
+    warnings = []
+    for folder in LOCALES:
+        warnings.extend(glossary_warnings(folder, RES / folder / "strings.xml"))
 
     for folder in LOCALES:
         path = RES / folder / "strings.xml"
