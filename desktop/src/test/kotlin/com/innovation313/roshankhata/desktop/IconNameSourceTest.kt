@@ -10,7 +10,7 @@ class IconNameSourceTest {
     fun `pictures have names`() {
         assertTrue(DeskSource.text("KhataList.kt").contains("name = tip, onClick = onClick"))
         assertTrue(DeskSource.text("EntryEditor.kt").contains("press(Look.ctl, name = word(W.close), onClick = closeAsked)"))
-        assertTrue(DeskSource.text("HomePane.kt").contains("name = eye) { onHidden(!hidden) }"))
+        assertTrue(DeskSource.text("HomePane.kt").contains("name = eye) { if (totals.mayAlways) onHidden(!eyeShut)"))
         assertTrue(DeskSource.text("EntryReceipt.kt").contains("name = word(W.view_bill_photo)"))
     }
 

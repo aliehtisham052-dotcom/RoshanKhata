@@ -58,6 +58,6 @@ class SaveOnceDeskTest {
         assertTrue("savingEntry.run(scope) { writeNew(d) }" in main)
         assertFalse("a new entry written outside the latch", Regex("scope\\.launch \\{\\s*writeNew").containsMatchIn(main))
         assertTrue("savingParty.run(scope)" in main)
-        assertTrue(Regex("busy = savingEntry\\.busy").findAll(main).count() == 2)
+        assertTrue(Regex("busy = savingEntry\\.busy").findAll(main).count() == 3)
     }
 }
