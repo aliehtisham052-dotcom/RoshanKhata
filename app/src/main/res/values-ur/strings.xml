@@ -127,6 +127,13 @@
     <string name="waris_relay_refuses">ایک ریلے اب آپ کی بند کاپی کے لیے اس فون کی چابی نہیں مانتا: ہو سکتا ہے وہاں یہ کسی اور کے پاس ہو۔ اگر یہ ٹھیک نہ ہو تو وارث کی چابی بند کر کے دوبارہ چالو کریں اور اپنے وارث دوبارہ شامل کریں۔</string>
     <string name="waris_busy_today">ایک ریلے آج مزید کچھ نہیں لے رہا۔ کل دوبارہ کوشش کریں؛ ایپ خود بھی دوبارہ کوشش کرے گی۔</string>
     <string name="waris_refusal_partial">آپ نے جو منع کیا، وہ ابھی ہر ریلے تک نہیں پہنچا۔ ایپ خود کوشش کرتی رہے گی؛ انٹرنیٹ چالو رکھیں۔</string>
+    <string name="waris_ask_restored">یہ کھاتہ بیک اپ سے آیا ہے۔ ہو سکتا ہے پرانا فون اب بھی آپ کے وارثوں کو دیکھ رہا ہو، اس لیے یہ فون صرف دیکھتا ہے: درخواست نظر آتی ہے اور آپ انکار کر سکتے ہیں، باقی کچھ نہیں بدلتا جب تک آپ فیصلہ نہ کریں۔</string>
+    <string name="waris_ask_moved">اب کوئی اور فون آپ کے وارثوں کو دیکھتا ہے۔ یہ فون صرف دیکھتا ہے، بدلتا کچھ نہیں۔</string>
+    <string name="waris_take_over">وارثوں کے لیے یہ فون چلائیں</string>
+    <string name="waris_take_over_title">کون اب بھی آپ کا کھاتہ مانگ سکتا ہے؟</string>
+    <string name="waris_take_over_help">جس پر نشان نہیں وہ ہمیشہ کے لیے ہٹا دیا جائے گا۔ دوسرا فون وارثوں کو دیکھنا بند کر دے گا۔</string>
+    <string name="waris_strangers">دوسرے فون پر نامزد، اس کھاتے میں نہیں: %1$d۔ وہ بھی ہٹا دیے جائیں گے؛ چاہیں تو دوبارہ شامل کریں۔</string>
+    <string name="waris_took_over">اب یہ فون آپ کے وارثوں کو دیکھتا ہے۔</string>
     <string name="coach_title_products">پروڈکٹس اور اسٹاک</string>
     <string name="coach_desc_products">دستیاب اسٹاک، بیچ کی ایکسپائری اور اسٹاک رجسٹر — وہی بل جو آپ پہلے سے لکھتے ہیں، انہی سے خود بن جاتے ہیں۔</string>
     <string name="followup_title">وصولی</string>
@@ -2205,6 +2212,7 @@
     <string name="bill_scan_total">کل: %1$s</string>
     <string name="bill_scan_item_line">%1$s — %2$s × %3$s = %4$s</string>
     <string name="bill_scan_expiry">ایکسپائری: %1$s</string>
+    <string name="bill_scan_check_qty">یہ لائن دیکھ لیں: مقدار اور ریٹ الٹے ہو سکتے ہیں۔</string>
     <string name="bill_scan_sum_matches">✓ سطروں کا جوڑ بل کے کل کے برابر ہے</string>
     <string name="bill_scan_sum_differs">سطروں کا جوڑ %1$s ہے؛ بل پر %2$s لکھا ہے۔ کوئی سطر رہ گئی ہو سکتی ہے — محفوظ کرنے سے پہلے دیکھ لیں۔</string>
     <string name="bill_scan_no_items">کوئی مال کی سطر نہیں پڑھی جا سکی؛ ہاتھ سے شامل کریں۔</string>
@@ -3929,6 +3937,8 @@
     <string name="merge_help">اس کھاتے کی ہر چیز رہتی ہے اور کاپی کی وہ چیزیں شامل ہوتی ہیں جو یہاں نہیں — اندراجات، کیش بک، بل، واپسیاں، سپلائر بل، چیک، انوائس — ان کی اپنی ID سے ملا کر، رقم سے کبھی نہیں۔ یہاں کچھ بدلا یا ہٹایا نہیں جاتا۔</string>
     <string name="merge_preview">شامل ہوں گے: %1$s کھاتہ اندراجات، %2$s کیش بک، %3$s کاؤنٹر بل، %4$s دیگر ریکارڈ؛ %5$s نئے گاہک، %6$s نئی پروڈکٹس۔</string>
     <string name="merge_changed">%1$s قطاریں کاپی میں بھی بدلی یا ہٹائی گئیں: یہ کھاتہ اپنی رکھتا ہے۔</string>
+    <string name="merge_written_twice">دونوں کاپیوں میں نمٹائے گئے: %1$s چیک یا آرڈر۔ ایک ادائیگی یا بل رکھا جاتا ہے، دوسرا ری سائیکل بن میں جاتا ہے۔</string>
+    <string name="merge_returned_twice">دونوں کاپیوں میں مال واپس لکھا گیا، بیچے ہوئے سے زیادہ: %1$s کاؤنٹر بل۔ بعد میں دیکھ لیں۔</string>
     <string name="merge_other_shop">کاپی کا نام %1$s ہے — دیکھ لیں کہ یہ اسی دکان کا کھاتہ ہے۔</string>
     <string name="merge_done">کاپی سے %1$s قطاریں شامل ہوئیں (%2$s کے نمبر بدلے)۔</string>
     <string name="merge_nothing">کاپی میں ایسا کچھ نہیں جو اس کھاتے میں نہ ہو۔</string>
@@ -4192,6 +4202,7 @@
     <string name="drive_disconnect_ask">گوگل ڈرائیو الگ کریں؟ دوبارہ جوڑنے تک خودکار بیک اپ بند رہے گا۔ جو بیک اپ ڈرائیو میں پہلے سے ہیں وہ وہیں رہیں گے۔</string>
     <string name="restore_photos_missing">ان کی تصویریں بحال نہیں ہو سکیں: %1$s</string>
     <string name="conflict_stands_twice">یہ ادائیگی دو بار لکھی ہوئی ہے: دونوں ڈیوائسز پر درج ہوئی تھی۔ دیکھ کر ایک کو حذف کریں۔</string>
+    <string name="conflict_one_payment_kept">یہ چیک دو ڈیوائسز پر کلیئر ہوا۔ ایک ادائیگی رکھی گئی ہے، دوسری ری سائیکل بن میں ہے۔</string>
     <string name="conflict_entry">اندراج</string>
     <string name="conflict_clear_ask">یہ فرق ہٹا دیں؟ آپ اسے دوبارہ نہیں دیکھ سکیں گے۔</string>
     <string name="audit_cheque_added">چیک درج کیا گیا</string>
@@ -4323,6 +4334,13 @@
     <string name="import_not_a_list">یہ ایسی فہرست نہیں جو ایپ پڑھ سکے۔ CSV فائل چنیں۔</string>
     <string name="import_total_rows">کل جوڑ والی لائنیں چھوڑ دی گئیں: %1$d</string>
     <string name="import_twice">اس فائل میں ایک ہی نام دو بار، چھوڑ دیے گئے: %1$s</string>
+    <string name="import_ask_kind">اس فائل میں کون لوگ ہیں؟</string>
+    <string name="import_same_name">اس فائل میں وہی نام دوبارہ، اس لیے نمبر لگایا گیا، جیسے “Ali (2)”: %1$d</string>
+    <string name="import_undo">امپورٹ واپس لیں</string>
+    <string name="import_undo_body">پچھلے امپورٹ سے آئے لوگ (%1$d) اپنے شروع کے بقایا کے ساتھ ری سائیکل بن میں جائیں گے۔ جس کا کوئی نیا اندراج ہے وہ رہے گا۔</string>
+    <string name="import_undone_title">امپورٹ واپس لیا گیا</string>
+    <string name="import_undone">ری سائیکل بن میں بھیجے گئے: %1$d</string>
+    <string name="import_undone_left">کھاتے میں رہے، ان کے نئے اندراج ہیں: %1$d</string>
     <string name="import_in_bin">ری سائیکل بن میں ہیں، چھوڑ دیے گئے: %1$d</string>
     <string name="import_suppliers">ان میں سپلائر: %1$d</string>
     <string name="import_last_rows">فائل کی آخری لائنیں</string>

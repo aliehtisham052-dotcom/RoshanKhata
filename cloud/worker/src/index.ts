@@ -130,6 +130,8 @@ const HEX32 = /^[0-9a-f]{32}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const DEVICE = /^[0-9a-f]{16}$/;
 const WAKE_GAP_MS = 30_000;
+/** A round's JSON at most: one parcel in base64 and its few fields. */
+const MAX_ROUND = Math.ceil(MAX_PARCEL / 3) * 4 + 4_096;
 /**
  * A parcel this small rides inside the FCM message itself (23 Oct 2026): the phone takes it without asking the
  * relay. FCM's data payload is at most 4,096 bytes (Firebase's error codes page); the base64 body is kept well
@@ -321,6 +323,7 @@ function warisRoute(rest: string, method: string): { route: string; vault: strin
   const tail = (m[2] ?? "").replace(/\/+$/, "");
   const top: Record<string, Record<string, string>> = {
     "": { DELETE: "vault-delete" }, setup: { POST: "setup" }, snap: { PUT: "snap" }, status: { GET: "status" },
+    wake: { POST: "wake" },
   };
   let hid: string | null = null;
   let routes: Record<string, string>;
@@ -726,7 +729,9 @@ export class Daakiya extends DurableObject<Env> {
   }
 
   private async send(request: Request, device: string, now: number): Promise<Response> {
-    const body = new Uint8Array(await request.arrayBuffer());
+    // At most a parcel is kept, however long the body runs (22 Dec 2026, H7-15).
+    const body = await readCapped(request, MAX_PARCEL);
+    if (body == null) return refuse(413, "too-big");
     const r = this.put(body, device, now);
     if (typeof r !== "number") return refuse(r.status, r.why);
     return json({ ok: true, seq: r });
@@ -817,8 +822,11 @@ export class Daakiya extends DurableObject<Env> {
    * Body: {"after": n, "upTo": n | null, "parcel": base64 | null}.
    */
   private async round(request: Request, url: URL, device: string, now: number): Promise<Response> {
-    const o = (await request.json().catch(() => null)) as RoundBody | null;
-    if (!o) return refuse(400, "bad-round");
+    const got = await readCapped(request, MAX_ROUND);
+    if (got == null) return refuse(413, "too-big");
+    let o: RoundBody | null = null;
+    try { o = JSON.parse(new TextDecoder().decode(got)) as RoundBody | null; } catch { o = null; }
+    if (!o || typeof o !== "object") return refuse(400, "bad-round");
     const r = this.roundOf(o, device, now);
     return json(r.body, r.status);
   }
@@ -1065,14 +1073,21 @@ export class Daakiya extends DurableObject<Env> {
     return this.sql.exec<{ b: number | null }>(`SELECT SUM(length(body)) AS b FROM w_chunks`).one().b ?? 0;
   }
 
-  /** No heir and no snapshot (an unfinished version is none): all a junk vault holds. */
+  /**
+   * No heir: nobody can ever open what is here. With a copy too (22 Dec 2026, H7-13): one stranger's vaults with a copy
+   * and no heir filled the space every heir's copy shares, and stayed three years.
+   */
   private bare(): boolean {
-    return this.wMeta("snap_v") == null && this.sql.exec(`SELECT 1 FROM w_heirs LIMIT 1`).toArray().length === 0;
+    return this.sql.exec(`SELECT 1 FROM w_heirs LIMIT 1`).toArray().length === 0;
   }
 
-  /** When a vault still bare becomes junk: WARIS_JUNK_DAYS DAYs after its setup (R1). */
+  /**
+   * When a vault still bare becomes junk: WARIS_JUNK_DAYS DAYs after its setup (R1), or, with a copy in it, after its
+   * owner's last call. An owner whose vault went sets it up again at his next run (the app marks a 404).
+   */
   private junkAt(): number {
-    return Number(this.wMeta("created") ?? "0") + WARIS_JUNK_DAYS * warisDay(this.env);
+    const from = this.wMeta("snap_v") == null ? this.wMeta("created") : this.wMeta("last_owner");
+    return Number(from ?? "0") + WARIS_JUNK_DAYS * warisDay(this.env);
   }
 
   /** Tells the ledger this vault's bytes ([grow]: refused 507 when they would pass the vaults' own WARIS_BYTES). */
@@ -1108,6 +1123,14 @@ export class Daakiya extends DurableObject<Env> {
     await this.ctx.storage.setAlarm(Math.max(now + 86_400_000, last + WARIS_IDLE_MS + 1));
   }
 
+  /** One word to the owner's phone, "an heir asked": the vault's id and nothing of who, whose or what. */
+  private async wakeOwner(vault: string): Promise<void> {
+    const token = this.wMeta("fcm");
+    if (token == null || !canPush(this.env)) return;
+    const sent = await sendWake(this.env, token, { t: "rk-waris", k: vault }).catch(() => false);
+    if (sent === "gone") this.sql.exec(`DELETE FROM w_meta WHERE k = 'fcm' AND v = ?`, token);
+  }
+
   private async waris(request: Request, url: URL): Promise<Response> {
     const r = warisRoute(url.pathname.slice("/v1/w".length), request.method);
     if (r instanceof Response) return r;
@@ -1133,6 +1156,10 @@ export class Daakiya extends DurableObject<Env> {
     } else if (route === "heir-put") {
       // At most WARIS_HEIR_BODY kept, however long the body runs (R2: it was read whole before the pass was looked at).
       const got = await readCapped(request, WARIS_HEIR_BODY).catch(() => null);
+      if (got == null) return wNo(400, "bad");
+      try { const x = JSON.parse(new TextDecoder().decode(got)); o = x && typeof x === "object" ? x : null; } catch { o = null; }
+    } else if (route === "wake") {
+      const got = await readCapped(request, 4_096).catch(() => null);
       if (got == null) return wNo(400, "bad");
       try { const x = JSON.parse(new TextDecoder().decode(got)); o = x && typeof x === "object" ? x : null; } catch { o = null; }
     } else {
@@ -1220,6 +1247,7 @@ export class Daakiya extends DurableObject<Env> {
           this.setWMeta("snap_n", sn);
           this.setWMeta("snap_bytes", total);
           this.setWMeta("snap_at", now);
+          if (this.bare()) await this.ctx.storage.setAlarm(this.junkAt() + 1);
         }
         // The ledger's figure put right to what is held now (a chunk replaced or versions dropped shrink it).
         await this.ledgerVault(vault, this.wHeld(), false);
@@ -1244,7 +1272,7 @@ export class Daakiya extends DurableObject<Env> {
       }
       case "heir-delete":
         this.sql.exec(`DELETE FROM w_heirs WHERE hid = ?`, hid);
-        // Its last heir gone and no snapshot: bare again, so the junk look comes WARIS_JUNK_DAYS DAYs after its setup.
+        // Its last heir gone: bare again, so the junk look comes when [junkAt] says.
         if (this.bare()) await this.ctx.storage.setAlarm(Math.max(now, this.junkAt()) + 1);
         return json({ ok: true });
       case "status": {
@@ -1256,6 +1284,14 @@ export class Daakiya extends DurableObject<Env> {
             allowedAt: h.allowed_at, openAt: openAt(h),
           })),
         });
+      }
+      // The owner's phone's push address, or null to take it away. "push": whether this relay can send to it.
+      case "wake": {
+        const t = o?.t;
+        if (typeof t === "string" && t.length > 0 && t.length <= 4_096) this.setWMeta("fcm", t);
+        else if (t === null) this.sql.exec(`DELETE FROM w_meta WHERE k = 'fcm'`);
+        else return wNo(400, "bad");
+        return json({ ok: true, wake: t != null, push: canPush(this.env) });
       }
       case "reject":
         this.sql.exec(`UPDATE w_heirs SET asked_at = NULL, allowed_at = NULL, rejected_at = ? WHERE hid = ?`, now, hid);
@@ -1269,6 +1305,8 @@ export class Daakiya extends DurableObject<Env> {
           if (h.rejected_at != null && now - h.rejected_at < day) return wNo(429, "wait", { retryAt: h.rejected_at + day });
           this.sql.exec(`UPDATE w_heirs SET asked_at = ? WHERE hid = ?`, now, hid);
           h.asked_at = now;
+          // The owner's phone is told at once (22 Dec 2026, H3-09): a phone not opened for weeks may never run its own check.
+          this.ctx.waitUntil(this.wakeOwner(vault));
         }
         return json({ ok: true, askedAt: h.asked_at, openAt: openAt(h) });
       }
@@ -1388,7 +1426,8 @@ function canPush(env: Env): boolean {
 }
 
 async function sendWake(env: Env, fcmToken: string, data: Record<string, string> = { t: "rk-wake" }): Promise<boolean | "gone"> {
-  const ttl = data.t === "rk-parcel" ? "86400s" : "600s";
+  // An heir's request is worth hearing of a week later (the shortest wait).
+  const ttl = data.t === "rk-parcel" ? "86400s" : data.t === "rk-waris" ? "604800s" : "600s";
   const res = await fetch(`https://fcm.googleapis.com/v1/projects/${env.FCM_PROJECT_ID}/messages:send`, {
     method: "POST",
     headers: { authorization: "Bearer " + (await accessToken(env)), "content-type": "application/json" },

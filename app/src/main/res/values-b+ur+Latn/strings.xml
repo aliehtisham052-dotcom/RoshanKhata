@@ -127,6 +127,13 @@
     <string name="waris_relay_refuses">Ek relay ab aap ki band copy ke liye is phone ki chaabi nahi maanta: ho sakta hai wahan ye kisi aur ke paas ho. Agar ye theek na ho to Waris ki Chaabi band karke dobara chalu karein aur apne waris dobara shamil karein.</string>
     <string name="waris_busy_today">Ek relay aaj mazeed kuch nahi le raha. Kal dobara koshish karein; app khud bhi dobara koshish karegi.</string>
     <string name="waris_refusal_partial">Aap ne jo mana kiya, wo abhi har relay tak nahi pahuncha. App khud koshish karti rahegi; internet chalu rakhein.</string>
+    <string name="waris_ask_restored">Ye khata backup se aaya hai. Ho sakta hai purana phone ab bhi aap ke warison ko dekh raha ho, is liye ye phone sirf dekhta hai: darkhwast nazar aati hai aur aap inkaar kar sakte hain, baqi kuch nahi badalta jab tak aap faisla na karein.</string>
+    <string name="waris_ask_moved">Ab koi aur phone aap ke warison ko dekhta hai. Ye phone sirf dekhta hai, badalta kuch nahi.</string>
+    <string name="waris_take_over">Warison ke liye ye phone chalayein</string>
+    <string name="waris_take_over_title">Kaun ab bhi aap ka khata maang sakta hai?</string>
+    <string name="waris_take_over_help">Jis par nishaan nahi wo hamesha ke liye hata diya jayega. Doosra phone warison ko dekhna band kar dega.</string>
+    <string name="waris_strangers">Doosre phone par naamzad, is khate mein nahi: %1$d. Wo bhi hata diye jayenge; chahein to dobara shamil karein.</string>
+    <string name="waris_took_over">Ab ye phone aap ke warison ko dekhta hai.</string>
     <string name="coach_title_products">Products aur Stock</string>
     <string name="coach_desc_products">Hath mein maujooda stock, batch ki expiry aur stock register — wahi bills jo aap pehle se likhte hain, unhi se khud ban jaate hain.</string>
     <string name="followup_title">Wusooli</string>
@@ -2205,6 +2212,7 @@
     <string name="bill_scan_total">Kul: %1$s</string>
     <string name="bill_scan_item_line">%1$s — %2$s × %3$s = %4$s</string>
     <string name="bill_scan_expiry">Miyaad: %1$s</string>
+    <string name="bill_scan_check_qty">Ye line dekh lein: miqdaar aur rate ulte ho sakte hain.</string>
     <string name="bill_scan_sum_matches">✓ Satron ka jor bill ke kul ke barabar hai</string>
     <string name="bill_scan_sum_differs">Satron ka jor %1$s hai; bill par %2$s likha hai. Koi satar reh gayi ho sakti hai — save karne se pehle dekh lein.</string>
     <string name="bill_scan_no_items">Koi maal ki satar nahi parhi ja saki; haath se shamil karein.</string>
@@ -3929,6 +3937,8 @@
     <string name="merge_help">Is khate ki har cheez rehti hai aur copy ki wo cheezein shamil hoti hain jo yahan nahi — indiraajaat, cashbook, bill, wapsiyan, supplier bill, cheque, invoice — un ki apni ID se mila kar, raqam se kabhi nahi. Yahan kuch badla ya hataya nahi jata.</string>
     <string name="merge_preview">Shamil honge: %1$s khata indiraajaat, %2$s cashbook, %3$s counter bill, %4$s deegar record; %5$s naye gahak, %6$s nayi products.</string>
     <string name="merge_changed">%1$s qataarein copy mein bhi badli ya hatayi gayin: ye khata apni rakhta hai.</string>
+    <string name="merge_written_twice">Dono copies mein nibtaye gaye: %1$s cheque ya order. Ek adaigi ya bill rakha jata hai, doosra Recycle Bin mein jata hai.</string>
+    <string name="merge_returned_twice">Dono copies mein maal wapas likha gaya, bechay hue se zyada: %1$s counter bill. Baad mein dekh lein.</string>
     <string name="merge_other_shop">Copy ka naam %1$s hai — dekh lein ke ye isi dukaan ka khata hai.</string>
     <string name="merge_done">Copy se %1$s qataarein shamil huin (%2$s ke number badle).</string>
     <string name="merge_nothing">Copy mein aisa kuch nahi jo is khate mein na ho.</string>
@@ -4192,6 +4202,7 @@
     <string name="drive_disconnect_ask">Google Drive alag karein? Dobara jorne tak khudkar backup band rahega. Jo backup Drive mein pehle se hain wo wahin rahenge.</string>
     <string name="restore_photos_missing">In ki tasveerein bahal nahi ho sakin: %1$s</string>
     <string name="conflict_stands_twice">Ye adaigi do baar likhi hui hai: dono devices par darj hui thi. Dekh kar ek ko delete karein.</string>
+    <string name="conflict_one_payment_kept">Ye cheque do devices par clear hua. Ek adaigi rakhi gayi hai, doosri Recycle Bin mein hai.</string>
     <string name="conflict_entry">Indiraaj</string>
     <string name="conflict_clear_ask">Ye farq hata dein? Aap ise dobara nahi dekh sakenge.</string>
     <string name="audit_cheque_added">Cheque darj kiya gaya</string>
@@ -4323,6 +4334,13 @@
     <string name="import_not_a_list">Ye aisi list nahi jo app parh sake. CSV file chunein.</string>
     <string name="import_total_rows">Kul jor wali lines chhor di gayin: %1$d</string>
     <string name="import_twice">Is file mein ek hi naam do baar, chhor diye gaye: %1$s</string>
+    <string name="import_ask_kind">Is file mein kaun log hain?</string>
+    <string name="import_same_name">Is file mein wohi naam dobara, is liye number lagaya gaya, jaise “Ali (2)”: %1$d</string>
+    <string name="import_undo">Import wapas lein</string>
+    <string name="import_undo_body">Pichhle import se aaye log (%1$d) apne shuru ke baqaya ke saath Recycle Bin mein jayenge. Jis ka koi naya indiraaj hai wo rahega.</string>
+    <string name="import_undone_title">Import wapas liya gaya</string>
+    <string name="import_undone">Recycle Bin mein bheje gaye: %1$d</string>
+    <string name="import_undone_left">Khate mein rahe, in ke naye indiraaj hain: %1$d</string>
     <string name="import_in_bin">Recycle Bin mein hain, chhor diye gaye: %1$d</string>
     <string name="import_suppliers">In mein supplier: %1$d</string>
     <string name="import_last_rows">File ki aakhri lines</string>

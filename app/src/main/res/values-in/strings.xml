@@ -128,6 +128,13 @@
     <string name="waris_relay_refuses">Satu relai tidak lagi menerima kunci ponsel ini untuk salinan terkunci Anda: mungkin orang lain memegangnya di sana. Jika ini tidak hilang, matikan lalu nyalakan lagi Kunci Ahli Waris dan tambahkan lagi ahli waris Anda.</string>
     <string name="waris_busy_today">Satu relai tidak menerima apa pun lagi hari ini. Silakan coba lagi besok; aplikasi juga akan mencoba lagi sendiri.</string>
     <string name="waris_refusal_partial">Penolakan Anda belum sampai ke semua relai. Aplikasi terus mencoba sendiri; biarkan internet tetap menyala.</string>
+    <string name="waris_ask_restored">Buku ini berasal dari cadangan. Ponsel lama mungkin masih mengurus ahli waris Anda, jadi ponsel ini hanya memantau: Anda melihat permintaan dan dapat menolaknya, dan tidak ada lagi yang berubah dari sini sampai Anda memilih.</string>
+    <string name="waris_ask_moved">Ponsel lain kini mengurus ahli waris Anda. Ponsel ini hanya memantau.</string>
+    <string name="waris_take_over">Pakai ponsel ini untuk ahli waris</string>
+    <string name="waris_take_over_title">Siapa yang masih boleh meminta buku Anda?</string>
+    <string name="waris_take_over_help">Yang tidak dicentang dihapus selamanya. Ponsel lain berhenti mengurus ahli waris Anda.</string>
+    <string name="waris_strangers">Disebut di ponsel lain dan tidak ada di buku ini: %1$d. Mereka juga dihapus; tambahkan lagi bila perlu.</string>
+    <string name="waris_took_over">Ponsel ini kini mengurus ahli waris Anda.</string>
     <string name="coach_title_products">Produk &amp; Stok</string>
     <string name="coach_desc_products">Stok yang tersedia, kedaluwarsa per batch, dan register stok — disusun dari tagihan yang sudah Anda catat.</string>
     <string name="followup_title">Penagihan</string>
@@ -2213,6 +2220,7 @@
     <string name="bill_scan_total">Total: %1$s</string>
     <string name="bill_scan_item_line">%1$s — %2$s × %3$s = %4$s</string>
     <string name="bill_scan_expiry">Kedaluwarsa: %1$s</string>
+    <string name="bill_scan_check_qty">Periksa baris ini: jumlah dan harga mungkin tertukar.</string>
     <string name="bill_scan_sum_matches">✓ Jumlah baris sama dengan total tagihan</string>
     <string name="bill_scan_sum_differs">Jumlah baris %1$s; di tagihan tertulis %2$s. Mungkin ada baris yang terlewat — periksa sebelum menyimpan.</string>
     <string name="bill_scan_no_items">Tidak ada baris produk yang terbaca; tambahkan secara manual.</string>
@@ -3924,6 +3932,8 @@
     <string name="merge_help">Semua isi buku ini tetap, dan yang ada di salinan tetapi tidak di sini ditambahkan — catatan, kas, struk, retur, tagihan pemasok, cek, faktur — dicocokkan dengan ID barisnya sendiri, tidak pernah dengan jumlah. Tidak ada yang diubah atau dihapus di sini.</string>
     <string name="merge_preview">Akan ditambahkan: %1$s catatan, %2$s baris kas, %3$s struk kasir, %4$s catatan lain; %5$s pelanggan baru, %6$s produk baru.</string>
     <string name="merge_changed">%1$s baris juga diubah atau dihapus di salinan: buku ini menyimpan miliknya sendiri.</string>
+    <string name="merge_written_twice">Diselesaikan di kedua salinan: %1$s cek atau pesanan. Satu pembayaran atau tagihan disimpan, yang lain masuk Tempat Sampah.</string>
+    <string name="merge_returned_twice">Barang dikembalikan di kedua salinan, lebih dari yang terjual: %1$s nota kasir. Periksa setelahnya.</string>
     <string name="merge_other_shop">Salinan bernama %1$s — pastikan ini buku toko ini.</string>
     <string name="merge_done">%1$s baris ditambahkan dari salinan (%2$s diberi nomor baru).</string>
     <string name="merge_nothing">Salinan tidak berisi apa pun yang tidak ada di buku ini.</string>
@@ -4182,6 +4192,7 @@
     <string name="drive_disconnect_ask">Putuskan Google Drive? Cadangan otomatis berhenti sampai Anda menghubungkannya lagi. Cadangan yang sudah ada di Drive tetap di sana.</string>
     <string name="restore_photos_missing">Foto tidak dapat dipulihkan untuk: %1$s</string>
     <string name="conflict_stands_twice">Pembayaran ini tercatat dua kali: ditulis di kedua perangkat. Periksa dan hapus salah satunya.</string>
+    <string name="conflict_one_payment_kept">Cek ini dicairkan di dua perangkat. Satu pembayaran disimpan, yang lain ada di Tempat Sampah.</string>
     <string name="conflict_entry">Catatan</string>
     <string name="conflict_clear_ask">Hapus perbedaan ini? Anda tidak akan bisa melihatnya lagi.</string>
     <string name="audit_cheque_added">Cek ditambahkan</string>
@@ -4313,6 +4324,13 @@
     <string name="import_not_a_list">Berkas ini bukan daftar yang bisa dibaca aplikasi. Pilih berkas CSV.</string>
     <string name="import_total_rows">Baris total yang dilewati: %1$d</string>
     <string name="import_twice">Nama yang sama dua kali di berkas ini, dilewati: %1$s</string>
+    <string name="import_ask_kind">Siapa orang-orang dalam file ini?</string>
+    <string name="import_same_name">Nama yang sama muncul lagi di file ini, jadi diberi nomor, seperti “Ali (2)”: %1$d</string>
+    <string name="import_undo">Batalkan impor</string>
+    <string name="import_undo_body">Orang dari impor terakhir (%1$d) masuk Tempat Sampah bersama saldo awalnya. Yang punya catatan lebih baru tetap ada.</string>
+    <string name="import_undone_title">Impor dibatalkan</string>
+    <string name="import_undone">Masuk Tempat Sampah: %1$d</string>
+    <string name="import_undone_left">Tetap di buku, ada catatan lebih baru: %1$d</string>
     <string name="import_in_bin">Ada di Tempat Sampah, dilewati: %1$d</string>
     <string name="import_suppliers">Pemasok di antaranya: %1$d</string>
     <string name="import_last_rows">Baris terakhir berkas</string>

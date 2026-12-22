@@ -104,17 +104,18 @@ class FileShopSettings(private val file: File) : ShopSettings {
      * devices keep. Its screens' own choices stay on the computer; the phone's are not carried through it, or an old
      * choice would come back over a newer one.
      */
-    private val reminders: File? = Regex("(\\d+)").findAll(file.name).lastOrNull()?.let { File(file.absoluteFile.parentFile, "reminders_b${it.value}.properties") }
+    private val reminders: File = File(file.absoluteFile.parentFile, "reminders_b${Regex("_b(\\d+)\\.").find(file.name)?.groupValues?.get(1) ?: "1"}.properties")
 
     override fun habits(): ShopHabits {
-        val f = reminders?.takeIf { it.exists() } ?: return ShopHabits()
+        val f = reminders.takeIf { it.exists() } ?: return ShopHabits()
         val p = Properties().apply { runCatching { f.inputStream().use { load(it) } } }
         return ShopHabits(mapOf(ShopHabits.LADDER to p.stringPropertyNames().filter { it.toLongOrNull() != null }.associateWith { "s:" + p.getProperty(it) }))
     }
 
     /** The copy's reminder steps in place of this book's; the copy's customers are the book's now. */
     override fun setHabits(habits: ShopHabits) {
-        val f = reminders ?: return
+        val f = reminders
+        if (habits.files[ShopHabits.LADDER].isNullOrEmpty() && !f.exists()) return
         val p = Properties()
         habits.files[ShopHabits.LADDER].orEmpty().forEach { (k, v) -> (ShopHabits.decode(v) as? String)?.let { p.setProperty(k, it) } }
         runCatching {

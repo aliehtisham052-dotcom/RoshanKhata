@@ -381,7 +381,7 @@ function sweep_idle($store, $now, $force = false) {
         $m = @filemtime($f);
         if ($m !== false && ($now / 1000) - $m > WARIS_IDLE_DAYS * 86400) w_drop($store, substr(basename($f, '.sqlite'), 2));
     }
-    // And a vault still bare WARIS_JUNK_DAYS DAYs after its setup — no heir, no snapshot — is junk (7 Nov 2026, R1:
+    // And a vault still bare WARIS_JUNK_DAYS DAYs after its setup — no heir — is junk (7 Nov 2026, R1:
     // anyone may make one). Only the bare marks are read; each vault is looked at before it goes.
     foreach (glob($store . '/waris/bare/*') ?: [] as $mark) {
         $m = @filemtime($mark);
@@ -389,8 +389,13 @@ function sweep_idle($store, $now, $force = false) {
         $vault = basename($mark);
         try {
             $db = preg_match('/^[0-9a-f]{32}$/', $vault) ? w_open($store, $vault, false) : null;
-            $bare = $db !== null && meta($db, 'snap_v') === null && (int)one($db, 'SELECT COUNT(*) FROM heirs') === 0;
+            // No heir: nobody can ever open it, a copy in it or not (22 Dec 2026, H7-13). One with a copy goes
+            // WARIS_JUNK_DAYS DAYs after its owner's last call.
+            $bare = $db !== null && (int)one($db, 'SELECT COUNT(*) FROM heirs') === 0;
+            $young = $bare && meta($db, 'snap_v') !== null
+                && $now - (int)meta($db, 'last_owner') < WARIS_JUNK_DAYS * WARIS_DAY_MS;
             $db = null;
+            if ($young) continue;
             if ($bare) w_drop($store, $vault); else @unlink($mark);
         } catch (Throwable $e) {
             error_log('rk-relay waris sweep: ' . $e->getMessage());
@@ -437,7 +442,7 @@ function w_open($store, $vault, $create) {
 
 /**
  * A vault's mark (7 Nov 2026, R1), an empty file named by the vault: waris/new/ (made at its setup: the day's count of
- * new vaults, as new_books_today) and waris/bare/ (no heir and no snapshot yet: the junk sweep's list, dated from the
+ * new vaults, as new_books_today) and waris/bare/ (no heir yet: the junk sweep's list, dated from the
  * setup). Both go with the vault.
  */
 function w_mark($store, $kind, $vault) {
@@ -556,7 +561,7 @@ function waris($store, $rest) {
             if (waris_bytes($store) >= WARIS_BYTES || !w_disk($store, 0)) refuse(507, 'waris-full');
             if (new_vaults_today($store) >= NEW_VAULTS_DAY) refuse(429, 'waris-day');
             $db = w_open($store, $vault, true);
-            // Made today (the day's count) and bare until an heir or a snapshot comes (the junk sweep's list): marked as
+            // Made today (the day's count) and bare until an heir comes (the junk sweep's list): marked as
             // the file is made, so even a setup cut short leaves nothing the sweep cannot find.
             @touch(w_mark($store, 'new', $vault));
             @touch(w_mark($store, 'bare', $vault));
@@ -642,8 +647,6 @@ function waris($store, $rest) {
                 }
                 $db->exec('COMMIT');
                 waris_grew($store, $len);
-                // A snapshot: the vault is no longer bare (an unfinished version is none).
-                if ($complete) @unlink($store . '/waris/bare/' . $vault);
                 answer(200, ['ok' => true, 'complete' => $complete]);
             }
             case 'heir-put': {
@@ -670,8 +673,8 @@ function waris($store, $rest) {
             }
             case 'heir-delete': {
                 $db->prepare('DELETE FROM heirs WHERE hid = ?')->execute([$hid]);
-                // Its last heir gone and no snapshot: bare again, dated from its setup (the junk sweep's rule).
-                $bare = (int)one($db, 'SELECT COUNT(*) FROM heirs') === 0 && meta($db, 'snap_v') === null;
+                // Its last heir gone: bare again, dated from its setup (the junk sweep's rule).
+                $bare = (int)one($db, 'SELECT COUNT(*) FROM heirs') === 0;
                 $created = (int)(meta($db, 'created') ?? $now);
                 $db->exec('COMMIT');
                 if ($bare) @touch(w_mark($store, 'bare', $vault), intdiv($created, 1000));
