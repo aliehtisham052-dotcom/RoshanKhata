@@ -37,6 +37,8 @@ object EntrySignatures {
             f.parentFile?.mkdirs()
             check(ImageIO.write(picture, "png", tmp)) { "no PNG writer" }
             replaceAtomically(tmp, f)
+            // That move keeps the version before, for the app's settings; a signature taken off or over is not kept in a second file.
+            File(f.path + ".bak").delete()
             true
         } catch (e: Exception) {
             tmp.delete()

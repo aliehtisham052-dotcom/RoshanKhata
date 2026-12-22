@@ -165,6 +165,8 @@ object Photos {
             target.parentFile?.mkdirs()
             check(ImageIO.write(out, "jpg", tmp)) { "no JPEG writer" }
             replaceAtomically(tmp, target)
+            // No second copy of an old face beside the new one (the move keeps one, for the app's settings).
+            File(target.path + ".bak").delete()
         }.isSuccess
         if (!saved) tmp.delete()
         synchronized(cache) { cache.keys.removeAll { it.startsWith(target.path) } }
