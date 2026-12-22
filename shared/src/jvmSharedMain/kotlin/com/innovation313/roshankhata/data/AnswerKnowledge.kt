@@ -176,6 +176,7 @@ object AnswerKnowledge {
         val ids = when {
             ask.kind == KnowKind.CALCULATED -> listOf("K203", "K201", "K202")
             ask.kind == KnowKind.UNSUPPORTED || ask.kind == KnowKind.NEEDS_CLARIFICATION -> emptyList()
+            ask.atom?.startsWith("K9") == true -> HudhudAppFigures.beside(ask.atom)
             else -> when (ask.atom) {
                 "K101" -> listOf("K102", "K103", "K104")
                 "K102" -> listOf("K101", "K103")
@@ -191,7 +192,9 @@ object AnswerKnowledge {
                 else -> HudhudKnowledge.atom(ask.atom)?.let { a -> beside(a) } ?: emptyList()
             }
         }
-        return ids.mapNotNull { id -> HudhudKnowledge.atom(id)?.let { Hudhud.Ask.Knowledge(it.kind, atom = id) } }
+        // How this app works the same thing out (module 9) comes first, only when that card answers; three chips at most.
+        val own = if (ask.kind == KnowKind.VERIFIED || ask.kind == KnowKind.GENERAL_GUIDANCE) HudhudAppFigures.beside(ask.atom) else emptyList()
+        return (own + ids).distinct().mapNotNull { id -> HudhudKnowledge.atom(id)?.let { Hudhud.Ask.Knowledge(it.kind, atom = id) } }.take(3)
     }
 
     /**

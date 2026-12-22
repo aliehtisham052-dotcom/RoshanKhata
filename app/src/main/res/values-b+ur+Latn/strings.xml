@@ -5708,4 +5708,88 @@
     <string name="hudhud_basis_get">Jo aap ne dena hai wo is mein se nahi kata gaya.</string>
     <string name="hudhud_basis_give">Jo aap ko lena hai wo is mein se nahi kata gaya.</string>
     <!-- HK 22 Dec 2026, what a figure rests on: end. -->
+    <!-- HK 22 Dec 2026, module 9, the app's own figures: begin. -->
+    <string name="hudhud_kn_k901_title">Is app mein khalis baqaya</string>
+    <string name="hudhud_kn_k901_def">Khalis baqaya = jo aap ko lena hai minus jo aap ko dena hai, gahak aur supplier mila kar. Ibtidai balance aur Qarz-e-Hasna is mein shamil hain.</string>
+    <string name="hudhud_kn_k901_ex">Lena 50,000 aur dena 20,000: khalis 30,000 lena hai.</string>
+    <string name="hudhud_kn_k902_title">Lena hai aur dena hai</string>
+    <string name="hudhud_kn_k902_def">Lena hai: un sab ka jod jin se aap ko paise lene hain. Dena hai: un sab ka jod jin ko aap ne paise dene hain. Jis ka baqaya sifar hai wo kisi mein nahi.</string>
+    <string name="hudhud_kn_k903_title">Ek shakhs ka baqaya</string>
+    <string name="hudhud_kn_k903_def">Ek shakhs ka baqaya us ki sab entries se banta hai: jo aap ne diya minus jo aap ne liya. Card hamesha batata hai ke ye raqam lena hai ya dena hai.</string>
+    <string name="hudhud_kn_k903_exc">Agar do logon ka naam ek jaisa ho to app poochti hai ke kaun sa; andaza nahi lagati.</string>
+    <string name="hudhud_kn_k904_title">Chalta hua baqaya</string>
+    <string name="hudhud_kn_k904_def">Baqaya sirf entries se badalta hai: har Maine diya ya Maine liya us ko ek qadam badalta hai. Chalta hua baqaya har entry ke baad ka baqaya hai, is se pata chalta hai ke kis din kya badla.</string>
+    <string name="hudhud_kn_k905_title">Is app mein munafa kaise banta hai</string>
+    <string name="hudhud_kn_k905_def">Insights page par aur yahan jawab mein munafa = bikri minus bike hue maal ki lagat. Kharch abhi nahi kata hota: us ke neeche “Kharchon ke baad” wo hai jo cashbook ke kharch aur staff ki adaigi nikal kar bachta hai.</string>
+    <string name="hudhud_kn_k905_ex">Bikri 180,000 - lagat 118,000 = munafa 62,000. Kharch 20,800: kharch ke baad 41,200.</string>
+    <string name="hudhud_kn_k905_exc">Qarz-e-Hasna na bikri hai na kharch, is liye is mein nahi aata. Jis maal ki lagat maloom nahi wo bhi shamil nahi.</string>
+    <string name="hudhud_kn_k906_title">Sales report ka munafa</string>
+    <string name="hudhud_kn_k906_def">Sales report do munafe dikhati hai. Majmui munafa = bikri minus maal ki lagat. Khalis munafa = us mein se cashbook ke kharch aur staff ki adaigi nikal kar jo bache.</string>
+    <string name="hudhud_kn_k907_title">Munafe ki jagah dash</string>
+    <string name="hudhud_kn_k907_def">Agar bike hue kuch maal ki lagat maloom na ho to sales report dash dikhati hai, kyunke andaze ka munafa ghalat hota. Un products ki lagat likh dein to figure aa jata hai.</string>
+    <string name="hudhud_kn_k908_title">Munafe se kaun sa kharch katta hai</string>
+    <string name="hudhud_kn_k908_def">Kharch Insights ke “Kharchon ke baad” mein aur sales report ke khalis munafe mein katta hai. Do cheezein ginti hain: cashbook mein likhe kharch aur staff ko di gayi raqam. Wapas aaye maal ke lautaye hue paise kharch nahi ginte.</string>
+    <string name="hudhud_kn_k909_title">Stock ki maliyat kaise banti hai</string>
+    <string name="hudhud_kn_k909_def">Stock ki maliyat = har cheez ka maujood stock zarb us ki lagat, sab ka jod. Ye lagat par hai, bikri ki qeemat par nahi.</string>
+    <string name="hudhud_kn_k909_ex">40 bori, har bori ki lagat 3,000: maliyat 120,000.</string>
+    <string name="hudhud_kn_k909_exc">Jis cheez ki na lagat likhi ho na khareed ka rate, wo jod mein nahi aati. Sifar se kam stock ko sifar gina jata hai.</string>
+    <string name="hudhud_kn_k910_title">Stock kitne din chalega, ye kaise nikalta hai</string>
+    <string name="hudhud_kn_k910_def">Andaza: maujood stock ko pichhle 30 din ki rozana ausat bikri par taqseem kiya jata hai. Bikri tez ya sust ho to din bhi badal jate hain.</string>
+    <string name="hudhud_kn_k910_ex">30 din mein 60 bori bikin, yani roz 2; maujood 40 bori 20 din chalein gi.</string>
+    <string name="hudhud_kn_k911_title">Order ki miqdaar kaise nikalti hai</string>
+    <string name="hudhud_kn_k911_def">Jo cheez apni kam stock ki had par ya us se neeche ho, us ke liye app pichhle 30 din ki bikri aur us had se miqdaar batati hai. Ye sirf mashwara hai: faisla aur order aap ka hai.</string>
+    <string name="hudhud_kn_k911_exc">Jo maal pehle se khule order par hai wo dobara nahi bataya jata.</string>
+    <string name="hudhud_kn_k912_title">Cheque ki halat</string>
+    <string name="hudhud_kn_k912_def">Cheque ki chaar halatein hain: baqi, clear, bounce ya cancel. Due cheque wo baqi cheque hai jis ki tareekh aaj ki ya us se pehle ki ho.</string>
+    <string name="hudhud_kn_k913_title">Cheque se baqaya kab badalta hai</string>
+    <string name="hudhud_kn_k913_def">Cheque likhne se baqaya nahi badalta. Jab aap use clear karte hain tab hi khate mein ek entry likhi jati hai, sirf ek bar.</string>
+    <string name="hudhud_kn_k913_exc">Bounce ya cancel cheque se baqaya wahi rehta hai.</string>
+    <string name="hudhud_kn_k914_title">Qist plan ka hisaab</string>
+    <string name="hudhud_kn_k914_def">Plan dikhata hai ke ab tak kitna ada hua aur kul mein se kitna baqi hai. Plan khud baqaya nahi badalta; har mili hui qist khate mein ek wusooli hai.</string>
+    <string name="hudhud_kn_k915_title">Due qist plan</string>
+    <string name="hudhud_kn_k915_def">Plan tab due hai jab us ki agli tareekh aaj ki ya us se pehle ki ho aur kuch dena baqi ho. Jis plan ki tareekh na ho, ya jo poora ada ho chuka ho, wo due nahi ginta.</string>
+    <string name="hudhud_kn_k916_title">Udhaar kitna purana hai, ye kaise ginta hai</string>
+    <string name="hudhud_kn_k916_def">Gahakon ka baqaya umar ke chaar hisson mein aata hai: 0 se 30 din, 31 se 60, 61 se 90 aur 90 se zyada. Har wusooli pehle sab se purana hissa utaarti hai. Supplier is mein nahi.</string>
+    <string name="hudhud_kn_k917_title">Payment Radar kaise kaam karta hai</string>
+    <string name="hudhud_kn_k917_def">Andaza, sirf khate se: ye dekhta hai ke gahak ke pichhle udhaar kitne din mein wapas aaye, kam se kam 3 aur zyada se zyada 12, aur use aap ki dukaan ke aam dinon se milata hai.</string>
+    <string name="hudhud_kn_k917_exc">Qarz-e-Hasna aur ibtidai balance is raftar mein nahi ginte. Ye wada nahi ke gahak zaroor de ga.</string>
+    <string name="hudhud_kn_k918_title">Der se dene walon mein kaun ginta hai</string>
+    <string name="hudhud_kn_k918_def">Wo gahak jis ka baqaya abhi hai aur jo apni aam adaigi ke waqfe se aage nikal chuka hai. Jis ka wade ka din abhi aana hai wo is mein nahi ginta.</string>
+    <string name="hudhud_kn_k919_title">Udhaar mein ek shakhs ka hissa</string>
+    <string name="hudhud_kn_k919_def">Jis se aap ko sab se zyada lena hai, us ki raqam kul lene ka kitna hissa hai. Hissa bara ho to aap ka bohat paisa ek hi shakhs par tika hai.</string>
+    <string name="hudhud_kn_k919_ex">Kul 100,000 mein se 40,000 ek shakhs ke paas: hissa 40 feesad.</string>
+    <string name="hudhud_kn_k920_title">Galle mein kitna hona chahiye, ye kaise banta hai</string>
+    <string name="hudhud_kn_k920_def">Aakhri ginti, us ke baad aaya hua naqd jama, aur gaya hua naqd minus: cashbook, khata, counter, aur naqd diye gaye bill aur staff ki adaigi.</string>
+    <string name="hudhud_kn_k920_exc">Bank, wallet ya cheque ka paisa galle mein nahi ginta. Agar kabhi ginti na hui ho to hisaab din ke shuru se chalta hai.</string>
+    <string name="hudhud_kn_k921_title">Galla kam ya zyada nikla</string>
+    <string name="hudhud_kn_k921_def">Farq = jo aap ne gina minus jo kitab ke hisaab se hona chahiye. Sifar se kam ho to galla kam hai; sifar se zyada ho to galla zyada hai.</string>
+    <string name="hudhud_kn_k921_ex">Ginti 41,700 aur kitab ke hisaab se 44,000: galla 2,300 kam.</string>
+    <string name="hudhud_kn_k921_exc">Wajah app nahi jaanti. Pehle dekhein ke koi kharch ya wusooli likhni to nahi reh gayi.</string>
+    <string name="hudhud_kn_k922_title">Cashbook ka aana, jana aur farq</string>
+    <string name="hudhud_kn_k922_def">Cashbook aap ke pooche hue dinon mein aaya hua aur gaya hua paisa jorti hai; farq = aaya minus gaya. Khate ka udhaar is se alag hai.</string>
+    <string name="hudhud_kn_k923_title">Supplier ko dena kaise ginta hai</string>
+    <string name="hudhud_kn_k923_def">Ye har supplier ke khate se aata hai: udhaar liya hua maal ise barhata hai, aap ki adaigi ise ghatati hai. Jo bill usi waqt naqd ya bank se de diya, us ka kuch dena nahi rehta.</string>
+    <string name="hudhud_kn_k923_exc">Jis supplier ko aap pehle hi zyada de chuke hain wo is jod mein nahi.</string>
+    <string name="hudhud_kn_k924_title">Order aur supplier bill</string>
+    <string name="hudhud_kn_k924_def">Order sirf wo hai jo aap ne mangwaya: is se na stock badalta hai na baqaya. Maal aane par jab aap received karte hain to us se ek supplier bill banta hai, sirf ek bar.</string>
+    <string name="hudhud_kn_k925_title">Points ka hisaab</string>
+    <string name="hudhud_kn_k925_def">Har bill par points aap ki dukaan ke tay kiye hue rate se milte hain, aur kharch kiye hue points ghat jate hain. Un ki qeemat bhi dukaan ke rate se hai. Points udhaar nahi hain.</string>
+    <string name="hudhud_kn_k926_title">Wapsi ka hisaab</string>
+    <string name="hudhud_kn_k926_def">Wapas aaye maal ki raqam usi rate par lagti hai jo waqai ada hua tha, discount nikal kar. Jitna us line par becha gaya, us se zyada wapas nahi ho sakta.</string>
+    <string name="hudhud_kn_k927_title">Mahine ki tankhwah kaise banti hai</string>
+    <string name="hudhud_kn_k927_def">Kamai = tankhwah zarb kaam ke din, taqseem mahine ke din; aadha din aadha ginta hai, paid leave kaam ginti hai. Baqi = kamai minus us mahine di gayi advance aur tankhwah.</string>
+    <string name="hudhud_kn_k927_ex">Tankhwah 30,000, mahina 30 din, 2 ghair haazri: kamai 28,000; advance 5,000: baqi 23,000.</string>
+    <string name="hudhud_kn_k928_title">Agle 30 din ka cash andaza</string>
+    <string name="hudhud_kn_k928_def">Andaza, un dinon se jo aap ne likhe hain: cheque, plan ki qistein, gahakon ke wade ke din, aur supplier ke bill. Kami ka matlab: us hafte tak aane wale se zyada jana hai.</string>
+    <string name="hudhud_kn_k928_exc">Jo tareekh ke saath likha nahi gaya wo is mein nahi.</string>
+    <string name="hudhud_kn_k929_title">Is mahine ka pichhle mahine se muqabla</string>
+    <string name="hudhud_kn_k929_def">Is mahine ke ab tak ke din pichhle mahine ke utne hi dinon se milaye jate hain, poore mahine se nahi, taake muqabla barabar ka ho.</string>
+    <string name="hudhud_kn_k930_title">Recycle Bin aur kul figure</string>
+    <string name="hudhud_kn_k930_def">Jo entry, party ya cheque Recycle Bin mein hai wo kisi baqaye ya raqam ke jod mein nahi. Wapas nikalein to phir ginta hai.</string>
+    <string name="hudhud_kn_k930_exc">Stock alag hai: bin mein gaye gahak ko becha hua maal shelf se ja hi chuka hai.</string>
+    <string name="hudhud_kn_k931_title">Ghanti kya batati hai</string>
+    <string name="hudhud_kn_k931_def">Ghanti wo batati hai jis par aap ka dhyan chahiye: due cheque aur qistein, jald due supplier bill, expiry ke qareeb batch, kam stock, kal ka galla jo gina nahi gaya, aur aage cash ki kami.</string>
+    <string name="hudhud_kn_k932_title">Andaza aur darj hisaab</string>
+    <string name="hudhud_kn_k932_def">Baqaya, bikri aur naqd ka jod aap ki likhi hui entries se banta hai. Andaza pichhle dinon ke tareeqe se nikalta hai: stock kitne din chalega, gahak kab de sakta hai, agle 30 din. Ye faisle mein madad hai, wada nahi.</string>
+    <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
 </resources>

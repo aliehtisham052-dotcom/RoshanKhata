@@ -764,6 +764,8 @@ object HudhudKnowledge {
         // A price with a percent (22 Dec 2026), before the worked margin: "cost 800 margin 20 percent" is no cost with a sale price of 20.
         HudhudPriceAsk.read(words, figures, NUMBER, { isPerson(it) || isGoods(it) }, LITTLE::has)?.let { return it }
         return general(words, figures, isPerson, isGoods)
+            // The app's own figures (module 9, 22 Dec 2026): how THIS app makes one up, only when nothing above is asked.
+            ?: if (figures.isEmpty()) HudhudAppFigures.read(words, { isPerson(it) || isGoods(it) }, LITTLE::has) else null
     }
 
     /** The general cards and the worked figures of [read]: [words] as said, [figures] by the number each stand-in token names. */

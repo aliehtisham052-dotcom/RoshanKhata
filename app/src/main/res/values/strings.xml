@@ -5923,4 +5923,88 @@
     <string name="hudhud_basis_get">What you owe others has not been taken off it.</string>
     <string name="hudhud_basis_give">What others owe you has not been taken off it.</string>
     <!-- HK 22 Dec 2026, what a figure rests on: end. -->
+    <!-- HK 22 Dec 2026, module 9, the app's own figures: begin. -->
+    <string name="hudhud_kn_k901_title">Net balance in this app</string>
+    <string name="hudhud_kn_k901_def">Net balance is all you are to get minus all you are to give, customers and suppliers together. Opening balances and Qarz-e-Hasna are in it.</string>
+    <string name="hudhud_kn_k901_ex">To get 50,000, to give 20,000: net balance 30,000 to get.</string>
+    <string name="hudhud_kn_k902_title">To get and to give</string>
+    <string name="hudhud_kn_k902_def">To get adds up every party who owes you. To give adds up every party you owe. A party whose balance is zero is in neither.</string>
+    <string name="hudhud_kn_k903_title">One party\'s balance</string>
+    <string name="hudhud_kn_k903_def">A party\'s balance is what you gave minus what you took, over all his entries. The card always says which side it is: to get or to give.</string>
+    <string name="hudhud_kn_k903_exc">If two people have the same name, the app asks which one; it does not guess.</string>
+    <string name="hudhud_kn_k904_title">Running balance</string>
+    <string name="hudhud_kn_k904_def">A balance changes only through entries: each I Gave or I Got moves it one step. The running balance is what stood after each entry, so you can see which day moved it.</string>
+    <string name="hudhud_kn_k905_title">How this app works out profit</string>
+    <string name="hudhud_kn_k905_def">Profit on the Insights page and in the answer here = what the goods sold for minus what they cost. Expenses are not taken off yet: “After expenses” under it is what is left once the cashbook\'s expenses and staff pay come off.</string>
+    <string name="hudhud_kn_k905_ex">Sales 180,000 - cost 118,000 = profit 62,000. Expenses 20,800: after expenses 41,200.</string>
+    <string name="hudhud_kn_k905_exc">Qarz-e-Hasna is neither a sale nor an expense, so it is not in it. Goods whose cost is not known are left out.</string>
+    <string name="hudhud_kn_k906_title">Profit in the sales report</string>
+    <string name="hudhud_kn_k906_def">The sales report shows two profits. Gross profit is sales minus the cost of the goods. Net profit is what is left of it after the cashbook\'s expenses and staff pay.</string>
+    <string name="hudhud_kn_k907_title">Profit shown as a dash</string>
+    <string name="hudhud_kn_k907_def">The sales report shows a dash when some goods sold have no known cost: a guessed profit would be wrong. Write the cost price on those products and the figure appears.</string>
+    <string name="hudhud_kn_k908_title">Which expenses come off the profit</string>
+    <string name="hudhud_kn_k908_def">Expenses come off in “After expenses” on Insights and in the sales report\'s net profit. Two things count: the expenses written in the cashbook and what was paid to staff. Money given back for returned goods is not an expense.</string>
+    <string name="hudhud_kn_k909_title">How stock value is worked out</string>
+    <string name="hudhud_kn_k909_def">Stock value = what is on the shelf times its cost, for every product, added up. It is at cost, not at the sale price.</string>
+    <string name="hudhud_kn_k909_ex">40 bags at a cost of 3,000 each: 120,000.</string>
+    <string name="hudhud_kn_k909_exc">A product with no cost and no purchase rate is not in the total. Stock below zero counts as zero.</string>
+    <string name="hudhud_kn_k910_title">How long the stock will last</string>
+    <string name="hudhud_kn_k910_def">An estimate: stock on hand divided by the average sold per day over the last 30 days. If selling speeds up or slows down, the days change too.</string>
+    <string name="hudhud_kn_k910_ex">60 bags sold in 30 days is 2 a day; 40 bags on hand last 20 days.</string>
+    <string name="hudhud_kn_k911_title">How the order quantity is suggested</string>
+    <string name="hudhud_kn_k911_def">For a product at or below its low-stock level, the app suggests a quantity from the last 30 days\' sales and that level. It is only a suggestion: you decide and you send the order.</string>
+    <string name="hudhud_kn_k911_exc">Goods already on an open order are not suggested again.</string>
+    <string name="hudhud_kn_k912_title">The states of a cheque</string>
+    <string name="hudhud_kn_k912_def">A cheque is pending, cleared, bounced or cancelled. A due cheque is a pending one whose date is today or earlier.</string>
+    <string name="hudhud_kn_k913_title">When a cheque changes the balance</string>
+    <string name="hudhud_kn_k913_def">Writing a cheque down does not change the balance. Only when you mark it cleared is one entry written in the khata, once.</string>
+    <string name="hudhud_kn_k913_exc">A bounced or cancelled cheque leaves the balance as it was.</string>
+    <string name="hudhud_kn_k914_title">How an instalment plan is counted</string>
+    <string name="hudhud_kn_k914_def">A plan shows what is paid so far and what is left of its total. The plan itself moves no balance; each instalment received is one payment in the khata.</string>
+    <string name="hudhud_kn_k915_title">A plan that is due</string>
+    <string name="hudhud_kn_k915_def">A plan is due when its next date is today or earlier and something is still left to pay. A plan with no date set, or already paid up, is not counted as due.</string>
+    <string name="hudhud_kn_k916_title">How old the udhaar is</string>
+    <string name="hudhud_kn_k916_def">What customers owe is put in four groups by age: 0 to 30 days, 31 to 60, 61 to 90 and over 90. Each payment clears the oldest part first. Suppliers are not in it.</string>
+    <string name="hudhud_kn_k917_title">How the Payment Radar works</string>
+    <string name="hudhud_kn_k917_def">An estimate from the khata: it looks at how many days a customer\'s last credits took to be paid back, at least 3 and at most 12 of them, and compares that with your shop\'s usual days.</string>
+    <string name="hudhud_kn_k917_exc">Qarz-e-Hasna and opening balances are left out of the pace. It is not a promise that he will pay.</string>
+    <string name="hudhud_kn_k918_title">Who is counted as a late payer</string>
+    <string name="hudhud_kn_k918_def">A customer who still owes and has gone past his own usual gap between payments. One whose promised day is still ahead is not counted.</string>
+    <string name="hudhud_kn_k919_title">One party\'s share of the udhaar</string>
+    <string name="hudhud_kn_k919_def">The largest single balance owed to you as a share of all that is owed to you. A big share means much of your money rests on one person.</string>
+    <string name="hudhud_kn_k919_ex">40,000 of 100,000 with one person: his share is 40 percent.</string>
+    <string name="hudhud_kn_k920_title">What should be in the drawer</string>
+    <string name="hudhud_kn_k920_def">The last count, plus the cash that came in since then, minus the cash that went out: cashbook, khata, counter, and bills and staff paid in cash.</string>
+    <string name="hudhud_kn_k920_exc">Money paid by bank, wallet or cheque is not in the drawer. If it was never counted, it starts from the start of the working day.</string>
+    <string name="hudhud_kn_k921_title">Short or over at day close</string>
+    <string name="hudhud_kn_k921_def">The difference is what you counted minus what the books say. Below zero the drawer is short; above zero it is over.</string>
+    <string name="hudhud_kn_k921_ex">Counted 41,700 against 44,000 by the books: 2,300 short.</string>
+    <string name="hudhud_kn_k921_exc">The app cannot know the reason. Look first for an expense or a payment that was not written.</string>
+    <string name="hudhud_kn_k922_title">Cashbook in, out and net</string>
+    <string name="hudhud_kn_k922_def">The cashbook adds up money in and money out over the days you ask, and net is in minus out. Udhaar in the khata is kept apart from it.</string>
+    <string name="hudhud_kn_k923_title">How supplier dues are counted</string>
+    <string name="hudhud_kn_k923_def">It comes from each supplier\'s khata: goods taken on credit raise it, what you pay lowers it. A bill paid in cash or by bank at once leaves nothing owed.</string>
+    <string name="hudhud_kn_k923_exc">A supplier you have paid ahead is not in this total.</string>
+    <string name="hudhud_kn_k924_title">Purchase order and supplier bill</string>
+    <string name="hudhud_kn_k924_def">An order is only what you asked for: it changes no stock and no balance. When the goods arrive and you mark it received, one supplier bill is made from it, once.</string>
+    <string name="hudhud_kn_k925_title">How loyalty points are counted</string>
+    <string name="hudhud_kn_k925_def">A bill earns points by the rate your shop has set, and points spent come off. Their worth also follows your shop\'s own rate. Points are not udhaar.</string>
+    <string name="hudhud_kn_k926_title">How a return is counted</string>
+    <string name="hudhud_kn_k926_def">Returned goods are credited at the rate actually paid, after the discount. More than was sold on that line cannot be returned.</string>
+    <string name="hudhud_kn_k927_title">How a month\'s salary is worked out</string>
+    <string name="hudhud_kn_k927_def">Earned = salary times the days worked, divided by the days in the month; a half day is half, paid leave counts as worked. Still to pay = earned minus advances and salary already paid that month.</string>
+    <string name="hudhud_kn_k927_ex">Salary 30,000, 30 days, 2 absent: 28,000 earned; 5,000 advance: 23,000 still to pay.</string>
+    <string name="hudhud_kn_k928_title">The next 30 days\' cash</string>
+    <string name="hudhud_kn_k928_def">An estimate from the days you have written: cheques, plan instalments, the days customers promised, and supplier bills due. A gap means more goes out than comes in by that week.</string>
+    <string name="hudhud_kn_k928_exc">What is not written with a date is not in it.</string>
+    <string name="hudhud_kn_k929_title">This month against last month</string>
+    <string name="hudhud_kn_k929_def">This month so far is set against the same number of days of last month, not the whole of it, so the two are fair to compare.</string>
+    <string name="hudhud_kn_k930_title">The Recycle Bin and the totals</string>
+    <string name="hudhud_kn_k930_def">An entry, a party or a cheque in the Recycle Bin is in no balance and no money total. Restore it and it counts again.</string>
+    <string name="hudhud_kn_k930_exc">Stock is different: goods sold to a customer in the bin have still left the shelf.</string>
+    <string name="hudhud_kn_k931_title">What the bell tells</string>
+    <string name="hudhud_kn_k931_def">The bell names what needs you: cheques and instalments due, supplier bills due soon, batches near expiry, low stock, yesterday\'s drawer not counted, and a cash-flow gap ahead.</string>
+    <string name="hudhud_kn_k932_title">An estimate and a recorded figure</string>
+    <string name="hudhud_kn_k932_def">A balance, a sale or a cash total is added up from what you wrote. An estimate comes from the pattern of past days: how long stock lasts, when a customer may pay, the next 30 days. It helps you decide; it is not a promise.</string>
+    <!-- HK 22 Dec 2026, module 9, the app's own figures: end. -->
 </resources>
