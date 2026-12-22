@@ -29,6 +29,7 @@ import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.DocActions
 import com.innovation313.roshankhata.data.DocKind
 import com.innovation313.roshankhata.data.DocRefused
+import com.innovation313.roshankhata.data.DocStatus
 import com.innovation313.roshankhata.data.WordIds
 import com.innovation313.roshankhata.data.EntryInvoice
 import com.innovation313.roshankhata.data.Invoice
@@ -637,7 +638,7 @@ class InvoiceEditorActivity : BaseActivity() {
         }
         // A converted or cancelled document is never edited: said, and the screen closes (the DAO refuses it too).
         if (!DocActions.canEdit(invoice.status)) {
-            Toast.makeText(this, R.string.doc_locked, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, if (invoice.status == DocStatus.CONVERTED) R.string.doc_locked else R.string.doc_already_gone, Toast.LENGTH_LONG).show()
             finish()
             return
         }

@@ -34,7 +34,7 @@
             android:importantForAccessibility="no"
             android:src="@drawable/ic_check_circle"
             android:visibility="gone"
-            app:tint="@color/brand_gold" />
+            app:tint="@color/gold_accent" />
     </com.google.android.material.card.MaterialCardView>
 
     <TextView

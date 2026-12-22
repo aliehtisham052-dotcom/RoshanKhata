@@ -84,15 +84,16 @@ object DocConvertedSheet {
                     addView(androidx.appcompat.widget.AppCompatTextView(activity).apply {
                         text = Format.ltr(n)
                         gravity = Gravity.CENTER
-                        maxLines = 1
+                        // A whole number always: smaller when its step's share of the width is narrow (150% text), never
+                        // under 9sp (22 Dec 2026, it went to 7); a longer one takes a second line.
+                        maxLines = 2
                         setTextColor(muted)
-                        // A whole number always: smaller when its step's share of the width is narrow (150% text).
                         androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
-                            this, 7, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP
+                            this, 9, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP
                         )
                     }, LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
-                        android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 16f, activity.resources.displayMetrics).toInt()
+                        android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 30f, activity.resources.displayMetrics).toInt()
                     ))
                 }
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))

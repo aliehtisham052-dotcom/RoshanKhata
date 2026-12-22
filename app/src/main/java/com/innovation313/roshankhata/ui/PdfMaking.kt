@@ -18,7 +18,7 @@ import com.innovation313.roshankhata.data.string
  * has really finished, "Page 2 of 5" under it, and a check on the stack once the file is written, before the
  * ready dialog. Every call may come from the writer's thread; after the screen has gone they do nothing.
  */
-class PdfMaking private constructor(private val activity: Activity) {
+class PdfMaking private constructor(private val activity: Activity, private val title: Int) {
 
     private val main = Handler(Looper.getMainLooper())
     private var dialog: AlertDialog? = null
@@ -35,7 +35,7 @@ class PdfMaking private constructor(private val activity: Activity) {
         line = view.findViewById(R.id.tvPdfPage)
         TextFit.relax(view)
         dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.generating_statement)
+            .setTitle(title)
             .setView(view)
             // Back only hides it: the statement is still made and offered.
             .setCancelable(true)
@@ -89,6 +89,7 @@ class PdfMaking private constructor(private val activity: Activity) {
         /** A statement made within this long never shows the dialog at all. */
         const val SHOW_AFTER_MS = 400L
 
-        fun start(activity: Activity): PdfMaking = PdfMaking(activity).also { it.main.postDelayed(it.open, SHOW_AFTER_MS) }
+        /** [title] says what is being made; a statement unless the caller says otherwise. */
+        fun start(activity: Activity, title: Int = R.string.generating_statement): PdfMaking = PdfMaking(activity, title).also { it.main.postDelayed(it.open, SHOW_AFTER_MS) }
     }
 }

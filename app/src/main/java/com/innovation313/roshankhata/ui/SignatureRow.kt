@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.snackbar.Snackbar
 import com.innovation313.roshankhata.R
 
 /**
@@ -51,10 +52,24 @@ class SignatureRow(
         row.setOnClickListener(open)
         action.setOnClickListener(open)
         remove.setOnClickListener {
+            val was = current
+            val wasChanged = changed
             current = null
             changed = true
             paint()
             onChanged?.invoke(null)
+            // One tap on a small cross took the customer's signature away for good (22 Dec 2026): it can be put back.
+            if (was != null && row.isAttachedToWindow) Snackbar.make(row, R.string.sig_none, Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo) {
+                    // Signed again meanwhile: the new one stays.
+                    if (current == null) {
+                        current = was
+                        changed = wasChanged
+                        paint()
+                        onChanged?.invoke(if (wasChanged) was else null)
+                    }
+                }
+                .show()
         }
         paint()
     }
