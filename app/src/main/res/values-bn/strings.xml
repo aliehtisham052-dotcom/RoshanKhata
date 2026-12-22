@@ -63,6 +63,10 @@
     <string name="waris_remove_heir_body">%1$s আর আপনার খাতার অনুরোধ করতে পারবেন না। বাকি ওয়ারিশদের জন্য নতুন তালা বানানো হয়।</string>
     <string name="waris_turn_off">ওয়ারিশের চাবি বন্ধ করুন</string>
     <string name="waris_turn_off_body">তালাবন্ধ কপি আর প্রত্যেক ওয়ারিশের চাবি রিলে থেকে সরিয়ে ফেলা হবে। আপনার ওয়ারিশরা আর অনুরোধ করতে পারবেন না।</string>
+    <string name="waris_restore_ask">এই ব্যাকআপে এই ওয়ারিশরা আছেন: %1$s। এখন থেকে কি এই ফোন তাঁদের দেখাশোনা করবে? উত্তর না দেওয়া পর্যন্ত এই ফোন থেকে কোনো ওয়ারিশের অনুরোধ ফেরানো যাবে না।</string>
+    <string name="waris_restore_yes">হ্যাঁ, এই ফোন</string>
+    <string name="waris_restore_no">না, আমার অন্য ফোন</string>
+    <string name="waris_restore_pick">কে কে ওয়ারিশ থাকবেন?</string>
     <string name="waris_state_waiting_scan">তাদের কোড স্ক্যানের অপেক্ষায়</string>
     <string name="waris_state_linked">যুক্ত হয়েছে</string>
     <string name="waris_state_asked">অনুরোধ করেছেন। আপনি নিষেধ না করলে %1$s তারিখে খুলবে।</string>

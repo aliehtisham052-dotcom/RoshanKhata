@@ -63,6 +63,10 @@
     <string name="waris_remove_heir_body">%1$s tidak akan bisa lagi meminta buku Anda. Kunci baru dibuat untuk ahli waris lainnya.</string>
     <string name="waris_turn_off">Matikan Kunci Ahli Waris</string>
     <string name="waris_turn_off_body">Salinan terkunci dan kunci setiap ahli waris dihapus dari relai. Ahli waris Anda tidak bisa meminta lagi.</string>
+    <string name="waris_restore_ask">Cadangan ini memuat ahli waris: %1$s. Apakah mulai sekarang ponsel ini yang mengurus mereka? Sebelum Anda menjawab, permintaan ahli waris tidak bisa ditolak dari ponsel ini.</string>
+    <string name="waris_restore_yes">Ya, ponsel ini</string>
+    <string name="waris_restore_no">Tidak, ponsel saya yang lain</string>
+    <string name="waris_restore_pick">Siapa yang tetap ahli waris?</string>
     <string name="waris_state_waiting_scan">Menunggu kode mereka dipindai</string>
     <string name="waris_state_linked">Terhubung</string>
     <string name="waris_state_asked">Sudah meminta. Terbuka pada %1$s kecuali Anda menolak.</string>

@@ -59,6 +59,10 @@
     <string name="waris_remove_heir_body">%1$s هاڻي توهان جي کاتي جي درخواست نه ڪري سگهندو. ٻين وارثن لاءِ نئون تالو ٺاهيو ويندو.</string>
     <string name="waris_turn_off">وارث جي چاٻي بند ڪريو</string>
     <string name="waris_turn_off_body">بند ڪاپي ۽ هر وارث جي چاٻي رلي تان هٽائي ويندي. توهان جا وارث پوءِ درخواست نه ڪري سگهندا.</string>
+    <string name="waris_restore_ask">هن بيڪ اپ ۾ هي وارث آهن: %1$s. ڇا هاڻي کان هي فون انهن جي سنڀال ڪري؟ جواب ڏيڻ تائين هن فون تان ڪنهن وارث جي درخواست رد نٿي ٿي سگهي.</string>
+    <string name="waris_restore_yes">ها، هي فون</string>
+    <string name="waris_restore_no">نه، منهنجو ٻيو فون</string>
+    <string name="waris_restore_pick">ڪير ڪير وارث رهندو؟</string>
     <string name="waris_state_waiting_scan">انهن جو ڪوڊ اسڪين ٿيڻ جو انتظار</string>
     <string name="waris_state_linked">ڳنڍيل</string>
     <string name="waris_state_asked">درخواست ڪئي. جيڪڏهن توهان انڪار نه ڪريو ته %1$s تي کلندو.</string>

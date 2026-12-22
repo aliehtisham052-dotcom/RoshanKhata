@@ -120,7 +120,9 @@ class WarisActivity : BaseActivity() {
         /** A refusal some relay has not taken yet (W6). */
         val refusalOwed: Boolean = false,
         /** Some relay refuses this vault's owner pass: someone else holds the vault id there (W9). */
-        val relayRefuses: Boolean = false
+        val relayRefuses: Boolean = false,
+        /** The heirs of a restored copy whose vault waits for the owner's word; null when none waits. */
+        val takeOver: List<Waris.HeirEntry>? = null
     )
 
     private fun render() {
@@ -140,7 +142,8 @@ class WarisActivity : BaseActivity() {
                     val owner = WarisAndroid.owner(applicationContext)
                     Read(
                         owner.state(), owner.views(), WarisAndroid.heir(applicationContext).links(),
-                        owner.refuseLeft().isNotEmpty(), owner.relaysRefusing().isNotEmpty()
+                        owner.refuseLeft().isNotEmpty(), owner.relaysRefusing().isNotEmpty(),
+                        if (owner.askPending()) owner.waitingHeirs() else null
                     )
                 }.onFailure { android.util.Log.e("Waris", "read failed", it) }.getOrNull()
             }
@@ -161,6 +164,10 @@ class WarisActivity : BaseActivity() {
         findViewById<View>(R.id.warisOwnerOff).visibility = if (st == null) View.VISIBLE else View.GONE
         findViewById<View>(R.id.warisOwnerOn).visibility = if (st == null) View.GONE else View.VISIBLE
         heirsBox.removeAllViews()
+        // Turning on beside a vault that waits would leave its heirs with nobody: the button asks the question instead.
+        findViewById<View>(R.id.btnWarisOn).setOnClickListener {
+            read.takeOver?.let { com.innovation313.roshankhata.ui.WarisAsk.askWho(this, it) { render() } } ?: askTurnOn()
+        }
         if (st == null) return
         // What the owner must know first: a refusal not on every relay yet (W6), a relay that refuses this vault (W9).
         findViewById<TextView>(R.id.tvWarisNote).apply {

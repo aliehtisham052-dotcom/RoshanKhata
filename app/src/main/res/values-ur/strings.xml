@@ -59,6 +59,10 @@
     <string name="waris_remove_heir_body">%1$s اب آپ کے کھاتے کی درخواست نہیں کر سکیں گے۔ باقی وارثوں کے لیے نیا تالا بنایا جاتا ہے۔</string>
     <string name="waris_turn_off">وارث کی چابی بند کریں</string>
     <string name="waris_turn_off_body">بند کاپی اور ہر وارث کی چابی ریلے سے ہٹا دی جائے گی۔ آپ کے وارث پھر درخواست نہیں کر سکیں گے۔</string>
+    <string name="waris_restore_ask">اس بیک اپ میں یہ وارث ہیں: %1$s۔ کیا اب سے یہ فون ان کی دیکھ بھال کرے؟ جواب دینے تک اس فون سے کسی وارث کی درخواست رد نہیں ہو سکتی۔</string>
+    <string name="waris_restore_yes">جی، یہی فون</string>
+    <string name="waris_restore_no">نہیں، میرا دوسرا فون</string>
+    <string name="waris_restore_pick">کون کون وارث رہے گا؟</string>
     <string name="waris_state_waiting_scan">ان کا کوڈ اسکین ہونے کا انتظار</string>
     <string name="waris_state_linked">جڑ گئے</string>
     <string name="waris_state_asked">درخواست کی۔ اگر آپ منع نہ کریں تو %1$s کو کھلے گا۔</string>

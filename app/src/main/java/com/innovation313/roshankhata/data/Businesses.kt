@@ -413,6 +413,8 @@ object Businesses {
                         }
                     }
                     !Waris.Owner(WarisAndroid.BookStore(dao)).offPending() && Waris.Owner(WarisAndroid.BookStore(dao)).state() == null &&
+                        // A vault this phone never took over is not taken back by it: said, not counted as done.
+                        !Waris.Owner(WarisAndroid.BookStore(dao)).askPending() &&
                         dao.allSettingsForBackup().none { it.key.startsWith(CustomerLink.GONE) }
                 } ?: false
             }

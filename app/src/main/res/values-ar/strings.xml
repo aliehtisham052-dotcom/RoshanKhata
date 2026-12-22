@@ -59,6 +59,10 @@
     <string name="waris_remove_heir_body">لن يستطيع %1$s طلب دفترك بعد الآن. يُصنع قفل جديد لبقية ورثتك.</string>
     <string name="waris_turn_off">إيقاف مفتاح الوارث</string>
     <string name="waris_turn_off_body">تُحذف النسخة المقفلة ومفتاح كل وارث من خوادم الترحيل. ولن يستطيع ورثتك الطلب بعد ذلك.</string>
+    <string name="waris_restore_ask">في هذه النسخة ورثة: %1$s. هل يتولى هذا الهاتف أمرهم من الآن؟ إلى أن تجيب لا يمكن رفض طلب أي وارث من هذا الهاتف.</string>
+    <string name="waris_restore_yes">نعم، هذا الهاتف</string>
+    <string name="waris_restore_no">لا، هاتفي الآخر</string>
+    <string name="waris_restore_pick">من يبقى وارثًا؟</string>
     <string name="waris_state_waiting_scan">بانتظار مسح رمزه</string>
     <string name="waris_state_linked">مرتبط</string>
     <string name="waris_state_asked">طلب الفتح. يُفتح في %1$s ما لم ترفض.</string>

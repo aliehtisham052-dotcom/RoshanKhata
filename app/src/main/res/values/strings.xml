@@ -63,6 +63,10 @@
     <string name="waris_remove_heir_body">%1$s will no longer be able to ask for your book. A new lock is made for your other heirs.</string>
     <string name="waris_turn_off">Turn off Heir Access</string>
     <string name="waris_turn_off_body">The locked copy and every heir\'s key are removed from our internet servers. Your heirs will not be able to ask any more.</string>
+    <string name="waris_restore_ask">This backup names heirs: %1$s. Does this phone look after them from now on? Until you answer, an heir\'s request cannot be refused on this phone.</string>
+    <string name="waris_restore_yes">Yes, this phone</string>
+    <string name="waris_restore_no">No, my other phone</string>
+    <string name="waris_restore_pick">Who stays an heir?</string>
     <string name="waris_state_waiting_scan">Waiting for their code to be scanned</string>
     <string name="waris_state_linked">Linked</string>
     <string name="waris_state_asked">Asked. Opens on %1$s unless you refuse.</string>

@@ -63,6 +63,10 @@
     <string name="waris_remove_heir_body">%1$s अब आपके खाते का अनुरोध नहीं कर सकेंगे। बाकी वारिसों के लिए नया ताला बनाया जाता है।</string>
     <string name="waris_turn_off">वारिस की चाबी बंद करें</string>
     <string name="waris_turn_off_body">बंद कॉपी और हर वारिस की चाबी रिले से हटा दी जाएगी। आपके वारिस फिर अनुरोध नहीं कर सकेंगे।</string>
+    <string name="waris_restore_ask">इस बैकअप में ये वारिस हैं: %1$s। क्या अब से यह फ़ोन इनकी देखभाल करे? जवाब देने तक इस फ़ोन से किसी वारिस का अनुरोध मना नहीं हो सकता।</string>
+    <string name="waris_restore_yes">हाँ, यही फ़ोन</string>
+    <string name="waris_restore_no">नहीं, मेरा दूसरा फ़ोन</string>
+    <string name="waris_restore_pick">कौन-कौन वारिस रहेगा?</string>
     <string name="waris_state_waiting_scan">उनका कोड स्कैन होने का इंतज़ार</string>
     <string name="waris_state_linked">जुड़ गए</string>
     <string name="waris_state_asked">अनुरोध किया। अगर आप मना न करें तो %1$s को खुलेगा।</string>
