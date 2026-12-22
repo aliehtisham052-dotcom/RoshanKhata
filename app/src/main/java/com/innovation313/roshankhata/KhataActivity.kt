@@ -613,7 +613,7 @@ class KhataActivity : BaseActivity() {
                             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { dao.undoImport() }
                         }.getOrNull()
                         if (isFinishing || isDestroyed) return@launch
-                        val words = if (done == null) getString(R.string.save_failed) else listOfNotNull(
+                        val words = if (done == null) getString(R.string.save_failed_not_saved) else listOfNotNull(
                             Digits.string(resources, R.string.import_undone, done.first),
                             if (done.second > 0) Digits.string(resources, R.string.import_undone_left, done.second) else null
                         ).joinToString("\n\n")
