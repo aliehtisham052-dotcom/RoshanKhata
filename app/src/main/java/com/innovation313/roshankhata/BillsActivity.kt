@@ -1046,6 +1046,10 @@ class BillsActivity : BaseActivity() {
                 .setMessage(getString(R.string.bill_to_customer_warn, supplier.name))
                 .setNegativeButton(R.string.cancel) { _, _ -> startNewBill(restore = draft) }
                 .setOnCancelListener { startNewBill(restore = draft) }
+                // Two accounts, never one (the owner, 22 Dec 2026): the way to a supplier's own account of this name.
+                .setNeutralButton(R.string.bill_new_supplier_yes) { _, _ ->
+                    dispatchSaveBill(null, supplier.name, billNumber, total, billDate, dueDate, paidWith, note, draft)
+                }
                 .setPositiveButton(R.string.proceed_anyway) { _, _ ->
                     dispatchSaveBill(supplier.id, null, billNumber, total, billDate, dueDate, paidWith, note, draft)
                 }
@@ -1100,7 +1104,7 @@ class BillsActivity : BaseActivity() {
             // A new supplier: reuse one of the same name if it appeared in the
             // meantime (a second tap), otherwise add it as a supplier.
             val partyId = supplierId
-                ?: dao.findPartyByName(newSupplierName.orEmpty())?.id
+                ?: dao.findSupplierByName(newSupplierName.orEmpty())?.id
                 ?: dao.insertPartyAudited(Party(name = newSupplierName.orEmpty().trim(), isCustomer = false))
 
             // ONE ledger entry, and only when the stock was taken on credit.

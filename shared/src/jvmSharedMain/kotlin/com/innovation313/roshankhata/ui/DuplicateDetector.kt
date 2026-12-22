@@ -71,13 +71,14 @@ object DuplicateDetector {
         members.map { it.partyId }.sorted().joinToString(",")
 
     fun find(all: List<Candidate>, dismissedKeys: Set<String> = emptySet()): List<Group> {
-        val nameGroups = all.groupBy { ProductName.normalised(it.name) }
-            .filterKeys { it.isNotBlank() }
+        // Within one kind only (the owner, 22 Dec 2026): a customer and a supplier are two accounts, never offered as one.
+        val nameGroups = all.groupBy { ProductName.normalised(it.name) to it.isCustomer }
+            .filterKeys { it.first.isNotBlank() }
             .values
             .filter { it.size >= 2 }
 
-        val phoneGroups = all.groupBy { normalisedPhone(it.phone) }
-            .filterKeys { it != null }
+        val phoneGroups = all.groupBy { normalisedPhone(it.phone) to it.isCustomer }
+            .filterKeys { it.first != null }
             .values
             .filter { it.size >= 2 }
 

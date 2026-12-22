@@ -76,14 +76,20 @@ object BookMerge {
     // person here is not guessed: the copy's customer comes in as their own.
     fun matchParty(p: Party, hereAll: List<Party>): Party? {
         val here = hereAll.filter { !it.isDeleted }
-        val named = here.filter { norm(it.name) == norm(p.name) }
+        // A customer and a supplier of one name are two accounts, never one (the owner, 22 Dec 2026): by name only an account
+        // of the same kind is his. By uid the kind does not matter: it is one row, made a supplier (or back) on one device.
+        val named = here.filter { norm(it.name) == norm(p.name) && it.isCustomer == p.isCustomer }
         // The same row by its uid first (8 Nov 2026 review, M8): a customer renamed on one device is still that
         // customer, not a new one with the old name's entries.
         return p.uid?.let { u -> here.firstOrNull { it.uid == u } }
-            ?: here.firstOrNull { it.id == p.id && norm(it.name) == norm(p.name) }
+            // The row number is a sign only for a row from before uids (H7-03): two new customers of one name, one on each
+            // device, take the same next number, and one man's debt went to the other.
+            ?: named.firstOrNull { it.id == p.id && (it.uid == null || p.uid == null) && !phonesDiffer(it.phone, p.phone) }
             ?: named.firstOrNull { phone(p.phone).isNotEmpty() && phone(it.phone) == phone(p.phone) }
             ?: named.singleOrNull()?.takeIf { phone(it.phone).isEmpty() || phone(p.phone).isEmpty() }
     }
+
+    private fun phonesDiffer(a: String?, b: String?) = phone(a).isNotEmpty() && phone(b).isNotEmpty() && phone(a) != phone(b)
 
     private suspend fun partiesHere(dao: KhataDao): List<Party> {
         val out = ArrayList<Party>()

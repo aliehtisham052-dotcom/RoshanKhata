@@ -92,6 +92,10 @@ interface KhataDao {
     )
     suspend fun findPartyByName(name: String): Party?
 
+    /** An existing supplier of this name: a bill's new supplier is never put on a customer's account (the owner, 22 Dec 2026). */
+    @Query("SELECT * FROM parties WHERE isDeleted = 0 AND isCustomer = 0 AND LOWER(TRIM(name)) = LOWER(TRIM(:name)) LIMIT 1")
+    suspend fun findSupplierByName(name: String): Party?
+
     /**
      * An existing customer on this number, if there is one.
      *
@@ -4496,9 +4500,11 @@ interface KhataDao {
      */
     @Transaction
     suspend fun mergeParty(loserId: Long, survivorId: Long, now: Long = System.currentTimeMillis()) {
-        // A supplier's old goods rows saved as Cash would count in closed days' drawers once they are a customer's (22 Dec 2026,
-        // H4-07), so he becomes a customer by the rule that clears them first.
-        if (getParty(survivorId)?.isCustomer == true && getParty(loserId)?.isCustomer == false) changePartyType(loserId, true)
+        // A customer and a supplier are never made one account, whatever the screen offered (the owner, 22 Dec 2026).
+        val loser = getParty(loserId)
+        val survivor = getParty(survivorId)
+        require(loser != null && survivor != null) { "merge refused: an account is gone" }
+        require(loser.isCustomer == survivor.isCustomer) { "merge refused: a customer and a supplier" }
         // The owner's note on the merged-away record joins the kept one's (schema 43): nothing he wrote about either
         // goes into the bin unseen.
         val loserNote = getParty(loserId)?.note

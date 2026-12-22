@@ -101,8 +101,9 @@ fun BillForm(
     val needDue = word(W.due_before_bill)
 
     val chosen = parties.firstOrNull { it.id == supplierId }
-    fun saveNow() {
-        val typed = search.trim()
+    /** [apart]: the chosen name is a customer's, and the bill goes to a supplier's own account of that name (the owner, 22 Dec 2026). */
+    fun saveNow(apart: Boolean = false) {
+        val typed = if (apart) chosen?.name.orEmpty().trim() else search.trim()
         when {
             supplierId == null && typed.isEmpty() -> problem = needSupplier
             total == null -> problem = needAmount
@@ -118,7 +119,7 @@ fun BillForm(
                     is PartyPick.Found.Many -> { problem = words.text(W.pick_which_party, who.name); return }
                     PartyPick.Found.None -> {}
                 }
-                val existing = supplierId
+                val existing = if (apart) null else supplierId
                 onSave(
                     NewBill(
                         supplierId = existing,
@@ -150,7 +151,10 @@ fun BillForm(
         Text(word(W.bill_ledger_note), color = c.textMuted, fontSize = 12.sp)
         if (chosen != null) {
             PartyPicker(parties, supplierId, { supplierId = it; problem = null }, word(W.supplier), word(W.bill_supplier_hint), Modifier.fillMaxWidth())
-            if (chosen.isCustomer) Text(word(W.bill_to_customer_warn, chosen.name), color = c.owedToMe, fontSize = 12.sp)
+            if (chosen.isCustomer) {
+                Text(word(W.bill_to_customer_warn, chosen.name), color = c.owedToMe, fontSize = 12.sp)
+                FluentButton(word(W.bill_new_supplier_yes), { saveNow(apart = true) }, kind = ButtonKind.STANDARD, enabled = !busy)
+            }
         } else {
             // Typed, not only picked: a supplier not yet in the book is made on save (NewBill.newSupplierName).
             FluentField(search, { search = it; problem = null }, Modifier.fillMaxWidth(), label = word(W.supplier), placeholder = word(W.bill_supplier_hint), leadingIcon = "ic_search", focusRequester = focus[0])

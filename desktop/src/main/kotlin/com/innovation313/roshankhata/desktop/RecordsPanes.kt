@@ -1362,7 +1362,7 @@ fun PlansPane(dao: KhataDao, parties: List<PartyWithBalance>, words: Words, onLe
  */
 suspend fun saveBill(dao: KhataDao, b: NewBill, words: Words) {
     val partyId = b.supplierId
-        ?: dao.findPartyByName(b.newSupplierName.orEmpty())?.id
+        ?: dao.findSupplierByName(b.newSupplierName.orEmpty())?.id
         ?: dao.insertPartyAudited(Party(name = b.newSupplierName.orEmpty().trim(), phone = null, isCustomer = false))
     dao.insertSupplierBill(
         entry = if (b.paidCash) null else LedgerEntry(
