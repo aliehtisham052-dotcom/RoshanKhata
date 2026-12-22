@@ -129,7 +129,7 @@ object SeasonBook {
         val seasonal: Boolean = true
     )
 
-    /** One customer in one season. Amounts in rupees, rounded to the paisa. */
+    /** One customer in one season. Amounts in the shop's money, to its smallest coin. */
     data class PartySeason(
         val partyId: Long,
         val season: Season,
@@ -156,6 +156,8 @@ object SeasonBook {
         carriedIn: Map<Long, Double> = emptyMap()
     ): List<PartySeason> {
         val out = mutableListOf<PartySeason>()
+        // Counted in the shop's smallest coin (RK-020): a fixed 100 wrote a dinar's 0.125 as 0.13.
+        val d = LineMath.scale()
         for ((partyId, own) in lines.groupBy { it.partyId }) {
             // Same moment: the credit is on the books before the payment.
             // A paid-now sale is two lines that cancel; run through the queue it would pay the OLDEST season's
@@ -171,7 +173,7 @@ object SeasonBook {
             val cleared = HashMap<Season, Long>()
             val lastPaid = HashMap<Season, Long>()
             var advance = 0L // paid before there was anything to pay
-            val carried = Math.round((carriedIn[partyId] ?: 0.0) * 100)
+            val carried = Money.minor(carriedIn[partyId] ?: 0.0, d)
             if (carried > 0) open.addLast(Chunk(BEFORE, carried)) else advance = -carried
 
             fun settle(season: Season, paisa: Long, at: Long) {
@@ -180,7 +182,7 @@ object SeasonBook {
             }
 
             for (l in sorted) {
-                val paisa = Math.round(l.amount * 100)
+                val paisa = Money.minor(l.amount, d)
                 if (paisa <= 0) continue
                 if (l.isGiven) {
                     val s = if (!l.seasonal) BEFORE else Season.fromKey(l.seasonKey) ?: seasonOf(l.timestamp, tz)
@@ -208,8 +210,8 @@ object SeasonBook {
                 out += PartySeason(
                     partyId = partyId,
                     season = s,
-                    given = g / 100.0,
-                    cleared = c / 100.0,
+                    given = TicketSpread.figure(g, d),
+                    cleared = TicketSpread.figure(c, d),
                     clearedAt = if (s !in stillOpen && c >= g) lastPaid[s] else null
                 )
             }

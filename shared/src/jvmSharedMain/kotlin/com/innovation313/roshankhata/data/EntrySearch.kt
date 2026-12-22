@@ -1,0 +1,22 @@
+package com.innovation313.roshankhata.data
+
+import com.innovation313.roshankhata.ui.Calc
+import com.innovation313.roshankhata.ui.Format
+
+/**
+ * One entry against a customer's page search, the same on the phone and the computer (22 Dec 2026, H5-06: the phone found
+ * nothing by an amount): its note, its goods, its number, or its amount as printed, without its commas or as typed. Urdu,
+ * Persian or Hindi digits are read as 0-9.
+ */
+object EntrySearch {
+    /** Whether [e], whose goods read [goods], answers [query]; an empty search is answered by every entry. */
+    fun matches(e: LedgerEntry, goods: String?, query: String): Boolean {
+        val q = Digits.toLatin(query.trim()).lowercase()
+        if (q.isEmpty()) return true
+        val money = Format.money(e.amount)
+        val plain = q.replace(",", "")
+        return e.note?.lowercase()?.contains(q) == true || goods?.lowercase()?.contains(q) == true ||
+            e.entryNumber.lowercase().contains(q) || money.contains(q) || Calc.trim(e.amount).contains(q) ||
+            (plain.isNotEmpty() && money.replace(",", "").contains(plain))
+    }
+}

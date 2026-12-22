@@ -64,4 +64,11 @@ object BillOwed {
     /** Still owed, and its due day before [endOfToday]. A bill with no due day is never due. */
     fun isDue(onBill: Double?, dueDate: Long?, endOfToday: Long): Boolean =
         stillOwed(onBill) && dueDate != null && dueDate < endOfToday
+
+    /**
+     * Past its due day (22 Dec 2026, RK-145): from the day AFTER it. A due day is stored as its first moment, so asking
+     * whether it is before now called a bill overdue all through the day it was due. Plans ask the same.
+     */
+    fun isOverdue(dueDate: Long?, now: Long = System.currentTimeMillis()): Boolean =
+        dueDate != null && dueDate < DayMath.startOfDay(now)
 }

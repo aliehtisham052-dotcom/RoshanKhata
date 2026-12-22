@@ -25,3 +25,6 @@ object PartyTotals {
         return Sides(get, give)
     }
 }
+
+/** How many customers and how many suppliers a report's window holds ([KhataDao.peopleInReport]). */
+data class PeopleCount(val customers: Int, val suppliers: Int)

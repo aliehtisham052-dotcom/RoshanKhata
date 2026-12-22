@@ -1243,7 +1243,10 @@ object BackupCodec {
         /** The shop's email (12 Oct); absent before. */
         val businessEmail: String? = null,
         /** The shop's country code (21 Oct); absent before = Pakistan. */
-        val country: String? = null
+        val country: String? = null,
+        /** [SealChoice]'s name, and whether reminders carry the payment details (22 Dec 2026); null in older copies. */
+        val sealChoice: String? = null,
+        val paymentOnReminder: Boolean? = null
     )
 
     /**
@@ -1871,6 +1874,9 @@ object BackupCodec {
         put("tradeOtherName", s.otherTradeName() ?: JSONObject.NULL)
         put("tradeOtherItems", s.otherTradeItems() ?: JSONObject.NULL)
         put("photoOnStatement", s.photoOnStatement())
+        // 22 Dec 2026 (RK-030): the shop's seal choice and the payment details under reminders, in no backup until then.
+        put("sealChoice", s.sealChoice().name)
+        put("paymentOnReminder", s.paymentOnReminder())
     }
 
     fun restoreProfile(s: ShopSettings, p: BusinessProfileData) {
@@ -1893,6 +1899,9 @@ object BackupCodec {
         p.trade?.let { s.setTradeKey(it) }
         s.setOtherTrade(p.tradeOtherName, p.tradeOtherItems)
         s.setPhotoOnStatement(p.photoOnStatement)
+        // A copy from before these two were carried says nothing of them: the shop's own choice stays.
+        p.sealChoice?.let { s.setSealChoice(SealChoice.parse(it)) }
+        p.paymentOnReminder?.let { s.setPaymentOnReminder(it) }
     }
 
     private fun jsonToBusinessProfile(o: JSONObject) = BusinessProfileData(
@@ -1913,7 +1922,9 @@ object BackupCodec {
         tradeOtherItems = o.optNullableString("tradeOtherItems"),
         businessNameUrdu = o.optNullableString("businessNameUrdu"),
         businessEmail = o.optNullableString("businessEmail"),
-        country = o.optNullableString("country")
+        country = o.optNullableString("country"),
+        sealChoice = o.optNullableString("sealChoice"),
+        paymentOnReminder = if (o.isNull("paymentOnReminder")) null else o.optBoolean("paymentOnReminder", true)
     )
 
     private fun JSONObject.optNullableString(key: String): String? =

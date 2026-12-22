@@ -13,6 +13,9 @@ object StockTransfer {
 
     data class Line(val product: Product, val quantity: Double)
 
+    /** A code the shop printed itself ([Barcodes.internalEan13]: 13 digits, the first a 2), which says nothing in another shop's book. */
+    fun isOwnLabel(code: String): Boolean = code.length == 13 && code[0] == '2' && code.all { it in '0'..'9' }
+
     /** The number both books keep: TR- and the moment, to the second. */
     fun number(now: Long): String = "TR-" + DateWords.format("yyMMdd-HHmmss", now, java.util.Locale.US)
 
@@ -35,7 +38,10 @@ object StockTransfer {
             from.transferStock(number, live.map { it.product.id to it.quantity }, toShop, out = true, user = user, now = now, allowedBy = allowedBy)
         } catch (e: Exception) {
             // The other book took the goods in; this one could not send them: take them back out there.
-            runCatching { to.transferStock("$number ✕", inbound, fromShop, out = true, user = user, now = now, allowedBy = allowedBy) }
+            // Not to be cut short (22 Dec 2026, RK-249): a closed window cancels this job, and a cancelled job writes nothing.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                runCatching { to.transferStock("$number ✕", inbound, fromShop, out = true, user = user, now = now, allowedBy = allowedBy) }
+            }
             throw e
         }
         return number

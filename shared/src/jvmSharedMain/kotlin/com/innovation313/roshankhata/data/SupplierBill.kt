@@ -276,9 +276,10 @@ data class InspectorBatch(
     val remaining: Double get() = quantity - soldFromBatch
 
     val daysLeft: Int?
-        get() = expiryDate?.let {
-            ((it - System.currentTimeMillis()) / (24L * 60 * 60 * 1000)).toInt()
-        }
+        get() = daysLeftOn(System.currentTimeMillis())
+
+    /** Calendar days from [now]'s day to the expiry day: 0 on the day itself, minus after it; null with no expiry. */
+    fun daysLeftOn(now: Long): Int? = expiryDate?.let { DayMath.daysBetween(now, it) }
 
     val hasExpired: Boolean get() = (daysLeft ?: 1) < 0
 }
@@ -302,10 +303,33 @@ data class ExpiringBatch(
 ) {
     /** Negative once it has expired. */
     val daysLeft: Int
-        get() = ((expiryDate - System.currentTimeMillis()) / (24L * 60 * 60 * 1000)).toInt()
+        get() = daysLeftOn(System.currentTimeMillis())
+
+    /** Calendar days from [now]'s day to the expiry day: 0 on the day itself, minus after it. */
+    fun daysLeftOn(now: Long): Int = DayMath.daysBetween(now, expiryDate)
 
     val hasExpired: Boolean get() = daysLeft < 0
 }
+
+/** One bill, or one entry of goods sent back, with its money: what [KhataDao.registerPurchases] adds to the lines. */
+data class PurchaseBillTotal(val date: Long, val billNumber: String?, val billId: Long, val supplierName: String, val total: Double)
+
+/**
+ * One bill line of a traced batch (22 Dec 2026, RK-151): what came, from whom, on which bill and when. [expiryDate] is
+ * null when none was written; the row it replaces could not say so, and printed 1 January 1970.
+ */
+data class TraceRow(
+    val itemId: Long,
+    val productName: String,
+    val batchNumber: String?,
+    val expiryDate: Long?,
+    val billDate: Long,
+    /** What came in on the bill, not what is left. */
+    val quantity: Double,
+    val unit: String?,
+    val partyName: String,
+    val billNumber: String?
+)
 
 /**
  * One line of the sales register, for a period an inspector names.
