@@ -78,6 +78,7 @@ EXEMPT = {
                   "are gated at their screens (SETTINGS/BACKUP) — the key, not the write, decides",
     "insertSeal": "the daily seal (Kitab ki Muhar) written by the app itself from the daily copy, never by a "
                   "person; its switch is audited (seal_on/seal_off)",
+    "clearLostPointers": "the backup writer mends dangling batch numbers before it writes; nobody's action, no figure moves",
     "purgeOldEntries": "the bin's own 30-day sweep, run on opening by the app (both platforms), not a person",
     "purgeBinKinds": "the bin's own 30-day sweep of cashbook, cheques and bills (since 17 Nov 2026 the only caller), not a person",
     "purgeOldParties": "the bin's own 30-day sweep, run on opening by the app, not a person",
@@ -280,8 +281,6 @@ WAITING = {
     "dropHeldSale": (1, "a held ticket thrown away: nothing was sold, but nothing says it was there either"),
     "saveOrder": (1, "a purchase order, not yet received"),
     "setInvoiceTemplate": (1, "a document's look, no figure"),
-    "setOrderStatus": (1, "an order marked sent or cancelled"),
-    "setSchemeClaim": (1, "a company scheme marked claimed, with its amount: the phone asks EDIT_BOOK"),
 }
 
 

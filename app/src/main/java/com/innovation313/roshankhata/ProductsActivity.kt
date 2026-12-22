@@ -180,7 +180,7 @@ class ProductsActivity : BaseActivity() {
         formKeep.saved(savedInstanceState)?.let { sv ->
             window.decorView.post {
                 if (isFinishing || isDestroyed) return@post
-                if (sv.arg == 0L) addProduct(typed = sv) else editProduct(sv.arg, sv)
+                if (sv.arg == 0L) addProduct(typed = sv) else openEditForm(sv.arg, sv)
             }
         }
 
@@ -572,7 +572,7 @@ class ProductsActivity : BaseActivity() {
         ) { which ->
             when (which) {
                 0 -> openProductCustomers(stock)
-                1 -> editProduct(stock.productId)
+                1 -> openEditForm(stock.productId)
             }
         }
     }
@@ -609,7 +609,7 @@ class ProductsActivity : BaseActivity() {
         com.innovation313.roshankhata.ui.PriceCheckSheet.show(
             this, product, stock,
             onBuyers = { openProductCustomers(fallback) },
-            onEdit = if (com.innovation313.roshankhata.data.ViewerMode.isOn(this)) null else ({ editProduct(product.id) })
+            onEdit = if (com.innovation313.roshankhata.data.ViewerMode.isOn(this)) null else ({ openEditForm(product.id) })
         )
     }
 
@@ -629,7 +629,7 @@ class ProductsActivity : BaseActivity() {
      * the best moment to answer these questions, and two forms asking them
      * would eventually ask them differently.
      */
-    private fun editProduct(id: Long, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
+    private fun openEditForm(id: Long, typed: com.innovation313.roshankhata.ui.FormDraft.Saved? = null) {
         lifecycleScope.launch {
             val product = dao.productById(id) ?: return@launch
             ProductDetailsDialog.show(

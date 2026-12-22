@@ -111,10 +111,7 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
         val actions = listOf<Pair<String, () -> Unit>>(
             word(W.scheme_edit) to { Gates.edit { form = s } },
             (if (s.claimedAmount == null) word(W.scheme_mark_claimed) else word(W.scheme_unmark_claimed)) to {
-                Gates.edit {
-                    if (s.claimedAmount == null) claiming = s
-                    else unclaiming = s
-                }
+                if (s.claimedAmount == null) Gates.edit { claiming = s } else Gates.edit { unclaiming = s }
             },
             word(W.scheme_delete) to { Gates.edit { deleting = s } }
         )
