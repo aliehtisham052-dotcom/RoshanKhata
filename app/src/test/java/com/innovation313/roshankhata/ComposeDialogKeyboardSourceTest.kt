@@ -9,9 +9,9 @@ class ComposeDialogKeyboardSourceTest {
         var found = 0
         for ((name, text) in PhoneSources.all()) {
             val code = PhoneSources.code(text)
-            for (m in Regex("""val (\\w+) = (androidx\\.compose\\.ui\\.platform\\.)?ComposeView\\(""").findAll(code)) {
+            for (m in Regex("""val (\w+) = (androidx\.compose\.ui\.platform\.)?ComposeView\(""").findAll(code)) {
                 val rest = code.substring(m.range.first)
-                if (!Regex("""MaterialAlertDialogBuilder\\([^\\n]*setView\\(${m.groupValues[1]}\\)""").containsMatchIn(rest)) continue
+                if (!Regex("""MaterialAlertDialogBuilder\([^\n]*setView\(${m.groupValues[1]}\)""").containsMatchIn(rest)) continue
                 found++
                 assertTrue("$name: ComposeView in a dialog without allowKeyboard", rest.indexOf("allowKeyboard(") > rest.indexOf("dialog.show()"))
             }
