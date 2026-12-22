@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,7 +31,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,11 +63,7 @@ import com.innovation313.roshankhata.words.plural
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.awt.FileDialog
-import java.awt.Frame
-import java.io.File
 
 /**
  * Several entries of the open account chosen to delete (the phone's select mode, Marhala 4): which are ticked,
@@ -154,6 +149,8 @@ fun CustomerPane(
             e.id to run.toDouble()
         }
     }
+    // The three figure columns as wide as their longest figure (RK-226): in a fixed width its last digits vanished.
+    val widths = ledgerWidths(entries, after)
     val goodsOf = remember(entries) { entries.associate { w -> w.entry.id to w.items.mapNotNull { it.itemName }.joinToString(" ") } }
     val window = days.window()
     // The search, the days and the order worked out off the window's thread (2 Dec 2026, the ANR audit's M3 found it on
@@ -173,6 +170,8 @@ fun CustomerPane(
         else -> word(W.copy_balance_settled, Format.isolate(party.name), Format.ltr(Format.money(0.0)))
     }
     var copied by remember(party.id) { mutableStateOf(false) }
+    var copyFailed by remember(party.id) { mutableStateOf(false) }
+    if (copyFailed) CopyFailedDialog(clipLine) { copyFailed = false }
     LaunchedEffect(copied) { if (copied) { delay(1600); copied = false } }
     Column(modifier.fillMaxSize().clip(shape).background(Look.layer).border(1.dp, Look.strokeCard, shape)) {
         // The head: who, how they stand, and what can be done.
@@ -191,9 +190,8 @@ fun CustomerPane(
                 HoverTip(word(W.copy_details)) {
                     Column(
                         Modifier.clip(RoundedCornerShape(10.dp)).press(RoundedCornerShape(10.dp)) {
-                            runCatching {
-                                java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(java.awt.datatransfer.StringSelection(clipLine), null)
-                            }.onSuccess { copied = true }
+                            // "Copied" only when Windows took it (RK-239): another program can hold the clipboard.
+                            if (copyText(clipLine)) copied = true else copyFailed = true
                         }.padding(horizontal = 6.dp, vertical = 2.dp),
                         horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
@@ -286,7 +284,7 @@ fun CustomerPane(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
             )
         }
-        LedgerHead()
+        LedgerHead(widths)
         if (worked == null) {
             // Being worked out: the room the list takes, nothing said yet.
             Spacer(Modifier.fillMaxWidth().weight(1f))
@@ -298,12 +296,12 @@ fun CustomerPane(
             )
         } else {
             val byDay = worked.byDay
-            LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+            ListBox(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 byDay.forEach { (day, rows) ->
                     item(key = "day-$day") { DayHead(rows.first().entry.timestamp, rows.size) }
                     items(rows, key = { it.entry.id }) { w ->
                         val id = w.entry.id
-                        LedgerRow(w, after[id] ?: 0.0, picking = pick != null, ticked = pick?.chosen?.contains(id) == true) {
+                        LedgerRow(w, after[id] ?: 0.0, widths, picking = pick != null, ticked = pick?.chosen?.contains(id) == true) {
                             if (pick != null) pick.onToggle(id) else onEntry(w.entry)
                         }
                     }
@@ -333,7 +331,8 @@ fun NoPartyChosen(modifier: Modifier = Modifier) {
 fun CustomerQrDialog(dao: KhataDao, partyId: Long, name: String, onClose: () -> Unit) {
     val c = LocalRoshanColors.current
     val words = LocalWords.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
     var picture by remember(partyId) { mutableStateOf<java.awt.image.BufferedImage?>(null) }
     // What happened last: the file it was saved to, or why it was not (then said in red).
     var said by remember(partyId) { mutableStateOf<Pair<String, Boolean>?>(null) }
@@ -357,19 +356,16 @@ fun CustomerQrDialog(dao: KhataDao, partyId: Long, name: String, onClose: () -> 
                 CancelButton(onClose, kind = ButtonKind.SUBTLE)
                 FluentButton(saveTitle, {
                     val img = picture ?: return@FluentButton
-                    val dialog = FileDialog(null as Frame?, saveTitle, FileDialog.SAVE)
-                    startIn(dialog, "Pictures")
-                    dialog.file = "RoshanKhata_QR.png"
-                    dialog.isVisible = true
-                    val file = dialog.file?.let { File(dialog.directory, if (it.endsWith(".png", true)) it else "$it.png") } ?: return@FluentButton
-                    scope.launch {
+                    // Asks before an existing picture is replaced, and writes the new one whole or not at all (RK-271).
+                    val file = saveAs(saveTitle, "RoshanKhata_QR", "png", folder = "Pictures") ?: return@FluentButton
+                    saving.run(scope) {
                         said = withContext(Dispatchers.IO) {
-                            runCatching { check(javax.imageio.ImageIO.write(img, "png", file)) { "png" } }
+                            runCatching { writeWhole(file) { tmp -> check(javax.imageio.ImageIO.write(img, "png", tmp)) { "png" } } }
                                 .map { words.text(W.report_saved_to, file.absolutePath) to false }
                                 .getOrElse { failText(words, it) to true }
                         }
                     }
-                }, kind = ButtonKind.ACCENT, icon = "ic_download", enabled = picture != null)
+                }, kind = ButtonKind.ACCENT, icon = "ic_download", enabled = picture != null && !saving.busy)
             }
         ) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -386,16 +382,16 @@ fun CustomerQrDialog(dao: KhataDao, partyId: Long, name: String, onClose: () -> 
 
 /** The ledger's column heads: what, I gave, I got, the balance after it. */
 @Composable
-private fun LedgerHead() {
+private fun LedgerHead(widths: LedgerWidths) {
     val head = Look.warn
     Row(
         Modifier.fillMaxWidth().background(Look.layerAlt).padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         HeadCell(word(W.details), Modifier.weight(1f), false, head)
-        HeadCell(word(W.i_gave), Modifier.width(LEDGER_FIGURE), true, head)
-        HeadCell(word(W.i_got), Modifier.width(LEDGER_FIGURE), true, head)
-        HeadCell(word(W.pdf_stmt_balance), Modifier.width(LEDGER_BALANCE), true, head)
+        HeadCell(word(W.i_gave), Modifier.width(widths.figure), true, head)
+        HeadCell(word(W.i_got), Modifier.width(widths.figure), true, head)
+        HeadCell(word(W.pdf_stmt_balance), Modifier.width(widths.balance), true, head)
     }
     HorizontalDivider(color = Look.line)
 }
@@ -428,7 +424,7 @@ private fun DayHead(at: Long, count: Int) {
  * the balance after. While several are being chosen ([picking]) a tick stands before it and a click ticks it.
  */
 @Composable
-private fun LedgerRow(w: EntryWithItems, balanceAfter: Double, picking: Boolean, ticked: Boolean, onClick: () -> Unit) {
+private fun LedgerRow(w: EntryWithItems, balanceAfter: Double, widths: LedgerWidths, picking: Boolean, ticked: Boolean, onClick: () -> Unit) {
     val c = LocalRoshanColors.current
     val e = w.entry
     val goods = w.orderedItems().filter { !it.itemName.isNullOrBlank() }.joinToString(", ") { i ->
@@ -455,21 +451,21 @@ private fun LedgerRow(w: EntryWithItems, balanceAfter: Double, picking: Boolean,
     Row(
         Modifier.fillMaxWidth().background(eased(if (ticked) Look.chosen else Color.Transparent))
             .then(if (ticked) Modifier.border(1.5.dp, Look.accent) else Modifier)
-            .press(onClick = onClick)
+            .press(role = if (picking) Role.Checkbox else Role.Button, selected = if (picking) ticked else null, onClick = onClick)
             .padding(start = if (picking) 6.dp else 16.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (picking) Checkbox(checked = ticked, onCheckedChange = { onClick() })
+        if (picking) Checkbox(checked = ticked, onCheckedChange = null)
         Column(Modifier.weight(1f)) {
             Text(title, color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, color = c.textMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(if (e.isGiven) figure(e.amount) else "—", Modifier.width(LEDGER_FIGURE), color = if (e.isGiven) c.owedToMe else none,
-            fontSize = 13.sp, fontWeight = if (e.isGiven) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.End, maxLines = 1, softWrap = false)
-        Text(if (!e.isGiven) figure(e.amount) else "—", Modifier.width(LEDGER_FIGURE), color = if (!e.isGiven) c.iOwe else none,
-            fontSize = 13.sp, fontWeight = if (!e.isGiven) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.End, maxLines = 1, softWrap = false)
-        Text(figure(balanceAfter, signed = true), Modifier.width(LEDGER_BALANCE),
-            color = c.inkSoft, fontSize = 12.5.sp, textAlign = TextAlign.End, maxLines = 1, softWrap = false)
+        Text(if (e.isGiven) figure(e.amount) else "—", Modifier.width(widths.figure), color = if (e.isGiven) c.owedToMe else none,
+            fontSize = 13.sp, fontWeight = if (e.isGiven) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.End, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(if (!e.isGiven) figure(e.amount) else "—", Modifier.width(widths.figure), color = if (!e.isGiven) c.iOwe else none,
+            fontSize = 13.sp, fontWeight = if (!e.isGiven) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.End, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(figure(balanceAfter, signed = true), Modifier.width(widths.balance),
+            color = c.inkSoft, fontSize = 12.5.sp, textAlign = TextAlign.End, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = Look.line)
 }
@@ -521,6 +517,8 @@ private fun AccountChip(text: String, ink: Color, tint: Color, icon: String?, on
 internal fun WayButton(text: String, key: String?, icon: String, fill: Color, modifier: Modifier, onClick: () -> Unit) {
     Row(
         modifier.height(40.dp).clip(RoundedCornerShape(12.dp)).background(fill)
+            // The way's own colour is dark by night too: an edge keeps the button's shape on the dark card (RK-247).
+            .then(if (isDark()) Modifier.border(1.dp, Look.edge, RoundedCornerShape(12.dp)) else Modifier)
             .press(RoundedCornerShape(12.dp), wash = Color.White.copy(alpha = 0.12f), onClick = onClick).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
     ) {
@@ -540,6 +538,58 @@ private val LEDGER_FIGURE: androidx.compose.ui.unit.Dp
     @Composable get() = 80.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
 private val LEDGER_BALANCE: androidx.compose.ui.unit.Dp
     @Composable get() = 84.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+
+/** How wide the ledger's figure columns are: each side's figures, and the balance after. */
+internal class LedgerWidths(val figure: androidx.compose.ui.unit.Dp, val balance: androidx.compose.ui.unit.Dp)
+
+/** The columns wide enough for this account's longest figures, never narrower than they were, nor so wide that the words go. */
+@Composable
+private fun ledgerWidths(entries: List<EntryWithItems>, after: Map<Long, Double>): LedgerWidths {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val base = androidx.compose.material3.LocalTextStyle.current
+    val least = LEDGER_FIGURE
+    val leastBalance = LEDGER_BALANCE
+    val amount = remember(entries) { longestFigure(entries.map { it.entry.amount }) }
+    val balance = remember(after) { longestFigure(after.values) }
+    return remember(amount, balance, density, base, least, leastBalance) {
+        fun room(text: String, size: androidx.compose.ui.unit.TextUnit, weight: FontWeight) = with(density) {
+            measurer.measure(text, base.merge(androidx.compose.ui.text.TextStyle(fontSize = size, fontWeight = weight)), softWrap = false, maxLines = 1).size.width.toDp()
+        } + 2.dp
+        LedgerWidths(
+            room(figure(amount), 13.sp, FontWeight.Bold).coerceIn(least, least * 1.5f),
+            room(figure(balance, signed = true), 12.5.sp, FontWeight.Normal).coerceIn(leastBalance, leastBalance * 1.5f)
+        )
+    }
+}
+
+/** Of [values], the one that takes the most room written as a figure: its digits, their commas, its decimals and its minus. */
+internal fun longestFigure(values: Collection<Double>): Double {
+    fun length(v: Double): Int {
+        val whole = kotlin.math.abs(v)
+        var digits = 1
+        var left = whole / 10
+        while (left >= 1.0 && digits < 18) { digits++; left /= 10 }
+        return digits + (digits - 1) / 3 + (if (whole % 1.0 != 0.0) 3 else 0) + (if (v < 0) 1 else 0)
+    }
+    return values.maxByOrNull { length(it) } ?: 0.0
+}
+
+/** The clipboard would not take [text] (RK-239): said, with the words there to select and Copy to try again. */
+@Composable
+internal fun CopyFailedDialog(text: String, onClose: () -> Unit) {
+    val c = LocalRoshanColors.current
+    val title = word(W.copy_details)
+    AppDialog(onCloseRequest = onClose, title = title, state = rememberDialogState(width = fitW(480.dp), height = fitH(300.dp))) {
+        DialogFrame(title, onClose = onClose, footer = {
+            FluentButton(word(W.close), onClose, kind = ButtonKind.STANDARD)
+            FluentButton(title, { if (copyText(text)) onClose() }, kind = ButtonKind.ACCENT)
+        }) {
+            StatusText(word(W.copy_failed_clip), bad = true)
+            androidx.compose.foundation.text.selection.SelectionContainer { Text(text, color = c.ink, fontSize = 14.sp) }
+        }
+    }
+}
 
 /** An account's entries as the page shows them: [rows] in order, and the same rows under their days ([byDay]). */
 internal class LedgerShown(val rows: List<EntryWithItems>, val byDay: List<Pair<java.time.LocalDate, List<EntryWithItems>>>)

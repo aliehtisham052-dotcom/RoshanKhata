@@ -77,6 +77,10 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
     val opened = rememberOpened(formNow())
     FormTyped { typedSince(opened, formNow()) }
 
+    // The limit box by the one rule the phone's limit dialog reads (BC-1392): a figure typed below nought, or words that are no
+    // figure, are refused with the reason under the box and Save waits; they were made 500 or "no limit" without a word.
+    val limitRead = Calc.limit(limit)
+    val limitRefused = existing != null && (limitRead is Calc.Limit.BelowZero || limitRead is Calc.Limit.Unreadable)
     // Its buttons stay in sight under the form (RK-230): on the laptop an edit is taller than the window.
     Column(Modifier.fillMaxSize()) {
     ScrollBox(Modifier.weight(1f).fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp, vertical = 18.dp), spacing = 10) {
@@ -110,7 +114,7 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
                 ) {
                     bmp?.let { androidx.compose.foundation.Image(it, contentDescription = word(W.party_photo), modifier = Modifier.size(72.dp), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
                 }
-                FluentButton(word(if (bmp == null) W.set_photo else W.change_photo), {
+                FluentButton(word(if (shown == null) W.set_photo else W.change_photo), {
                     Photos.pick(photoTitle)?.let { src ->
                         saving.run(scope) {
                             val readable = withContext(Dispatchers.IO) { Photos.bitmap(src.absolutePath, 64) != null }
@@ -120,17 +124,13 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
                 }, kind = ButtonKind.SUBTLE, enabled = !saving.busy)
                 if (shown != null) FluentButton(word(W.remove_photo), { photo = null; photoSource = null; photoFailed = false }, kind = ButtonKind.DANGER)
             }
-            if (photoFailed) Text(word(W.photo_save_failed), color = c.owedToMe, fontSize = 12.sp)
             Text(word(W.photo_privacy_note), color = c.textMuted, fontSize = 11.sp)
         }
-        // The limit box by the one rule the phone's limit dialog reads (BC-1392): a figure typed below nought, or words that are no
-        // figure, are refused with the reason under the box and Save waits; they were made 500 or "no limit" without a word.
-        val limitRead = Calc.limit(limit)
-        val limitRefused = existing != null && (limitRead is Calc.Limit.BelowZero || limitRead is Calc.Limit.Unreadable)
         if (existing != null) {
             FluentField(limit, { limit = it }, Modifier.fillMaxWidth(), label = word(W.credit_limit), placeholder = word(W.credit_limit_hint),
-                help = word(W.credit_limit_help),
-                error = when (limitRead) { is Calc.Limit.BelowZero -> word(W.amount_no_minus); is Calc.Limit.Unreadable -> word(W.enter_valid_amount); else -> null },
+                // Below nought the box says itself (its sum line, in red); words that are no figure are an error, not a grey hint (RK-237).
+                help = word(if (limitRead is Calc.Limit.BelowZero) W.amount_no_minus else W.credit_limit_help),
+                error = if (limitRead is Calc.Limit.Unreadable) word(W.enter_valid_amount) else null,
                 calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
             FluentField(
                 note, { note = it.take(com.innovation313.roshankhata.data.PartyNote.MAX) }, Modifier.fillMaxWidth(),
@@ -138,6 +138,8 @@ fun PartyForm(existing: Party?, book: List<PartyWithBalance>, onSave: (Party) ->
             )
         }
     }
+        // Beside the buttons, not up in the form: Save says it, and the form may be scrolled past the photo.
+        if (photoFailed) StatusText(word(W.photo_save_failed), bad = true, modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp))
         Rule()
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
             CancelButton(onCancel)

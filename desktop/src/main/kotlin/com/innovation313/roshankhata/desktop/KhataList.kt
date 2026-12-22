@@ -1,5 +1,9 @@
 package com.innovation313.roshankhata.desktop
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -63,11 +67,12 @@ fun PartyTabs(type: PartyType, counts: Map<PartyType, Int>, onType: (PartyType) 
             Row(
                 Modifier.weight(1f).height(32.dp).clip(RoundedCornerShape(11.dp))
                     .background(eased(if (on) Look.pickedFill else Color.Transparent))
-                    .press(RoundedCornerShape(11.dp)) { onType(t) }
+                    .press(RoundedCornerShape(11.dp), role = Role.Tab, selected = on) { onType(t) }
                     .padding(horizontal = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
             ) {
-                Text(word(t.word), color = if (on) Look.onPicked else c.ink, fontSize = 12.5.sp,
+                // The count keeps its place; a long word is the one shortened.
+                Text(word(t.word), Modifier.weight(1f, fill = false), color = if (on) Look.onPicked else c.ink, fontSize = 12.5.sp,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(6.dp))
                 Text((counts[t] ?: 0).toString(), color = if (on) Look.onPicked.copy(alpha = 0.78f) else c.inkSoft, fontSize = 12.sp,
@@ -95,7 +100,7 @@ fun KhataTotals(get: Double, give: Double, hidden: Boolean, side: PartySide, onS
             Row(
                 Modifier.weight(1f).clip(Look.card).background(Look.layer)
                     .border(if (on) 1.5.dp else 1.dp, if (on) ink else Look.strokeCard, Look.card)
-                    .press(Look.card) { onSide(if (on) PartySide.ALL else s) }
+                    .press(Look.card, selected = on) { onSide(if (on) PartySide.ALL else s) }
                     .padding(horizontal = 11.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -191,15 +196,23 @@ fun KhataSelectBar(count: Int, onAll: () -> Unit, onDelete: () -> Unit, onCancel
     val c = LocalRoshanColors.current
     // The phone's selection bar (8 Nov 2026, the owner's test): a close mark and "n selected" at the start, Select all,
     // and the red button naming what goes ("Move 3 to bin"), all in sentence case; the whole bar wears the chosen edge.
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+    // In the 300-400 dp list the bin's words pushed the rest out: there it keeps its picture and the count (RK-244).
+    val narrow = maxWidth < 430.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
     Row(
-        modifier.fillMaxWidth().clip(Look.card).background(Look.chosen).border(1.5.dp, Look.accent, Look.card)
+        Modifier.fillMaxWidth().clip(Look.card).background(Look.chosen).border(1.5.dp, Look.accent, Look.card)
             .padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         IconAction("ic_close", word(W.cancel), onCancel)
         Text(word(W.selected_count, count), Modifier.weight(1f), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         FluentButton(word(W.select_all), onAll, kind = ButtonKind.SUBTLE)
-        FluentButton(word(W.move_selected_to_bin, count), onDelete, kind = ButtonKind.DANGER, enabled = count > 0)
+        val bin = word(W.move_selected_to_bin, count)
+        if (!narrow) FluentButton(bin, onDelete, kind = ButtonKind.DANGER, enabled = count > 0)
+        else HoverTip(bin) {
+            FluentButton(count.toString(), onDelete, Modifier.semantics { contentDescription = bin }, kind = ButtonKind.DANGER, icon = "ic_delete", enabled = count > 0)
+        }
+    }
     }
 }
 
@@ -216,7 +229,8 @@ fun PartyCard(
     selecting: Boolean,
     ticked: Boolean,
     onClick: () -> Unit,
-    onTick: (Boolean) -> Unit
+    /** Kept for the callers; since the row is the tick box, a click arrives by [onClick] alone. */
+    @Suppress("UNUSED_PARAMETER") onTick: (Boolean) -> Unit
 ) {
     val c = LocalRoshanColors.current
     val lit = open || ticked
@@ -224,11 +238,12 @@ fun PartyCard(
         Modifier.fillMaxWidth().clip(Look.card)
             .background(eased(if (lit) Look.chosen else Look.layer))
             .border(1.5.dp, eased(if (lit) Look.accent else Look.strokeCard), Look.card)
-            .press(Look.card, onClick = onClick)
+            // One stop for the keyboard (RK-287): while several are chosen the row itself is the tick box.
+            .press(Look.card, role = if (selecting) Role.Checkbox else Role.Button, selected = if (selecting) ticked else open, onClick = onClick)
             .padding(horizontal = 11.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        if (selecting) androidx.compose.material3.Checkbox(checked = ticked, onCheckedChange = onTick)
+        if (selecting) androidx.compose.material3.Checkbox(checked = ticked, onCheckedChange = null)
         PartyFace(p, face, 36, lit)
         Column(Modifier.weight(1f)) {
             Text(Format.name(p.name), color = c.ink, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -305,7 +320,7 @@ fun TintAction(
             Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.3f).dp))
                 .background(if (enabled) tint else Look.subtle)
                 .border(if (active) 1.5.dp else 0.dp, if (active) ink else Color.Transparent, RoundedCornerShape((size * 0.3f).dp))
-                .press(RoundedCornerShape((size * 0.3f).dp), enabled = enabled, onClick = onClick),
+                .press(RoundedCornerShape((size * 0.3f).dp), enabled = enabled, name = tip, onClick = onClick),
             contentAlignment = Alignment.Center
         ) { Glyph(icon, if (enabled) ink else LocalRoshanColors.current.textMuted, (size * 0.5f).toInt()) }
     }

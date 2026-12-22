@@ -1,5 +1,6 @@
 package com.innovation313.roshankhata.desktop
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,7 @@ import com.innovation313.roshankhata.words.word
  * the file's sign runs — apps disagree, and a wrong guess would turn every
  * debt into a credit, so the owner sees the result and chooses.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ImportPreviewDialog(
     fresh: List<CsvImport.Row>,
@@ -53,7 +55,8 @@ fun ImportPreviewDialog(
                 // Two figures, never one net (25 Oct 2026, the audit): what comes in to collect and what
                 // comes in owed out, each with its side, so flipping the file's sign shows on screen.
                 Text(plural(WP.customer_count, rows.size, rows.size), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                // Two lines where one does not hold them (RK-277).
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(word(W.you_will_get) + "  " + Format.money(rows.filter { it.balance > 0 }.sumOf { it.balance }), color = c.owedToMe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Text(word(W.you_will_give) + "  " + Format.money(rows.filter { it.balance < 0 }.sumOf { -it.balance }), color = c.iOwe, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
@@ -74,7 +77,7 @@ fun ImportPreviewDialog(
                         Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.End) {
                             Text(
                                 Format.money(kotlin.math.abs(r.balance)),
-                                color = if (r.balance >= 0) c.owedToMe else c.iOwe, fontSize = 14.sp, fontWeight = FontWeight.Bold
+                                color = when { com.innovation313.roshankhata.data.Money.isZero(r.balance) -> c.ink; r.balance > 0 -> c.owedToMe; else -> c.iOwe }, fontSize = 14.sp, fontWeight = FontWeight.Bold
                             )
                             // Its side in words too, not by colour alone.
                             Text(word(com.innovation313.roshankhata.screens.balanceSideWord(r.balance)), color = c.textMuted, fontSize = 11.sp)

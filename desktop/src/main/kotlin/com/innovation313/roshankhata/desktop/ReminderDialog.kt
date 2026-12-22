@@ -1,5 +1,7 @@
 package com.innovation313.roshankhata.desktop
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,7 +48,8 @@ class ReminderStore(private val file: File) {
         runCatching {
             val tmp = File(file.path + ".tmp")
             tmp.outputStream().use { props.store(it, "Roshan Khata: reminders opened on this computer") }
-            if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+            // In one move: the old counts stay when the new ones cannot be put in place (RK-057).
+            replaceAtomically(tmp, file)
         }
     }
 
@@ -131,7 +134,9 @@ fun ReminderDialog(
         }
         return
     }
-    AppDialog(onCloseRequest = onClose, title = word(W.send_reminder), state = rememberDialogState(width = fitW(560.dp), height = fitH(600.dp))) {
+    AppDialog(onCloseRequest = onClose, title = word(W.send_reminder), state = rememberDialogState(width = fitW(560.dp), height = fitH(600.dp)),
+        // Words the owner changed are asked about before Esc or the ✕ throws them away (RK-244).
+        dirty = { text != fill(step) }) {
         DialogFrame(
             title = word(W.send_reminder),
             subtitle = name,
@@ -160,9 +165,10 @@ fun ReminderDialog(
                     }
                 }
             }
+            val spoken = word(W.send_reminder)
             Outlined(
                 value = text, onValueChange = { text = it; trouble = null },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp).semantics { contentDescription = spoken },
                 singleLine = false
             )
             Text(word(W.reminder_preview_help), color = c.textMuted, fontSize = 12.sp)
