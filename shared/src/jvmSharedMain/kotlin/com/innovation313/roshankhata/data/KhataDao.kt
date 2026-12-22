@@ -2181,6 +2181,16 @@ interface KhataDao {
     @Query("UPDATE invoices SET templateId = :templateId WHERE id = :id AND isDeleted = 0 AND status NOT IN ('CONVERTED', 'CANCELLED')")
     suspend fun setInvoiceTemplate(id: Long, templateId: Int): Int
 
+    /** A document's design changed (22 Dec 2026, the owner's decision): EDIT_BOOK's right or a PIN, and a row. False: gone, settled or already so. */
+    @Transaction
+    suspend fun setInvoiceTemplateAudited(id: Long, templateId: Int, allowedBy: String? = null): Boolean {
+        Access.requireAllowed(Access.Permission.EDIT_BOOK, allowedBy)
+        val doc = getInvoice(id)?.takeIf { it.templateId != templateId } ?: return false
+        if (setInvoiceTemplate(id, templateId) == 0) return false
+        log(AuditAction.DOC_DESIGN, Access.userName, "invoices", id, doc.invoiceNumber + Access.allowedNote(allowedBy))
+        return true
+    }
+
     /**
      * Editing a saved invoice replaces its whole item list rather than
      * trying to match old rows to new ones — far simpler and safer than a
@@ -2370,6 +2380,14 @@ interface KhataDao {
 
     @Query("UPDATE schemes SET claimedAmount = :amount, claimedAt = :at WHERE id = :id")
     suspend fun setSchemeClaim(id: Long, amount: Double?, at: Long?)
+
+    /** A scheme's claim marked received ([amount]) or unmarked (null), with who did it; both apps' pages ask for the PIN first. */
+    @Transaction
+    suspend fun setSchemeClaimAudited(id: Long, name: String, amount: Double?, at: Long? = System.currentTimeMillis(), allowedBy: String? = null) {
+        setSchemeClaim(id, amount, if (amount == null) null else at)
+        log(if (amount == null) AuditAction.SCHEME_UNCLAIMED else AuditAction.SCHEME_CLAIMED, Access.userName, "schemes", id,
+            listOfNotNull(name.takeIf { it.isNotBlank() }, amount?.let { auditAmount(it) }).joinToString(" \u00b7 ") + Access.allowedNote(allowedBy))
+    }
 
     /**
      * What was bought towards a scheme: from live supplier bills dated within
@@ -5240,6 +5258,19 @@ interface KhataDao {
     suspend fun dropHeldSale(id: Long, now: Long = System.currentTimeMillis())
 
     /**
+     * A held bill removed by hand (22 Dec 2026, the owner's decision): VOID's right or a PIN, and a row with whose bill it
+     * was and its total. [dropHeldSale] stays for the counter's own swap (a ticket rung up or parked again). False: gone already.
+     */
+    @Transaction
+    suspend fun dropHeldSaleAudited(id: Long, allowedBy: String? = null): Boolean {
+        Access.requireAllowed(Access.Permission.VOID, allowedBy)
+        val s = getSale(id)?.takeIf { !it.isDeleted && it.status == SaleStatus.HELD } ?: return false
+        dropHeldSale(id)
+        log(AuditAction.HELD_DROPPED, Access.userName, "sales", id, listOfNotNull(s.customerName?.takeIf { it.isNotBlank() }, auditAmount(s.grandTotal)).joinToString(" \u00b7 ") + Access.allowedNote(allowedBy))
+        return true
+    }
+
+    /**
      * A spreadsheet of products brought in (POS Phase 2): new names become
      * products, known names are updated field by field, a barcode another
      * product already carries is left off the row. One transaction. Returns
@@ -5292,6 +5323,17 @@ interface KhataDao {
             if (coded !== p) updateProduct(coded)
             out += coded
         }
+        return out
+    }
+
+    /** [assignInternalBarcodes] by hand (22 Dec 2026, the owner's decision): EDIT_BOOK's right or a PIN, and one row with how many got a code. */
+    @Transaction
+    suspend fun assignInternalBarcodesAudited(ids: List<Long>, allowedBy: String? = null): List<Product> {
+        Access.requireAllowed(Access.Permission.EDIT_BOOK, allowedBy)
+        val bare = ids.distinct().filter { id -> productById(id)?.barcode.isNullOrBlank() }.toSet()
+        val out = assignInternalBarcodes(ids)
+        val given = out.filter { it.id in bare && !it.barcode.isNullOrBlank() }.distinctBy { it.id }.size
+        if (given > 0) log(AuditAction.BARCODES_GIVEN, Access.userName, "products", null, given.toString() + Access.allowedNote(allowedBy))
         return out
     }
 
@@ -5806,6 +5848,28 @@ interface KhataDao {
 
     @Query("UPDATE purchase_orders SET status = :status WHERE id = :id")
     suspend fun setOrderStatus(id: Long, status: String)
+
+    /**
+     * [saveOrder] with who did it (22 Dec 2026, the owner's decision). The screens ask for the PIN (STOCK_ADJUST) when the
+     * form opens; [allowedBy] is who gave it, where the screen knows (the phone's gate writes its own MANAGER_OVERRIDE row).
+     */
+    @Transaction
+    suspend fun saveOrderAudited(order: PurchaseOrder, items: List<PurchaseOrderItem>, allowedBy: String? = null): Long {
+        val id = saveOrder(order, items)
+        log(AuditAction.ORDER_SAVED, Access.userName, "purchase_orders", id, getOrder(id)?.orderNumber.orEmpty() + Access.allowedNote(allowedBy))
+        return id
+    }
+
+    /** An order marked sent or closed, with who did it. False, and nothing written: it is gone, already so, received or closed. */
+    @Transaction
+    suspend fun setOrderStatusAudited(id: Long, status: String, allowedBy: String? = null): Boolean {
+        require(status == OrderStatus.SENT || status == OrderStatus.CLOSED) { "receiving has its own write" }
+        val o = getOrder(id)?.takeIf { !it.isDeleted && it.status != status } ?: return false
+        if (o.status != OrderStatus.DRAFT && o.status != OrderStatus.SENT) return false
+        setOrderStatus(id, status)
+        log(if (status == OrderStatus.SENT) AuditAction.ORDER_SENT else AuditAction.ORDER_CLOSED, Access.userName, "purchase_orders", id, o.orderNumber + Access.allowedNote(allowedBy))
+        return true
+    }
 
     /**
      * The goods arrived: the order becomes a supplier bill with the lines

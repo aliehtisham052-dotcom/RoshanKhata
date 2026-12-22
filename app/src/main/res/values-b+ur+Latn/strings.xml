@@ -5689,4 +5689,14 @@
     <string name="hudhud_act_on_phone">Yeh main phone par dikhata hoon. Yahan main likh kar jawab deta hoon.</string>
     <string name="hudhud_log_owner_only">Sawalon ki fehrist sirf malik khol sakte hain.</string>
     <!-- BATCH H: end. -->
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">Order save hua</string>
+    <string name="audit_order_sent">Order bheja hua likha gaya</string>
+    <string name="audit_order_closed">Order band hua</string>
+    <string name="audit_held_dropped">Roka hua bill hataya gaya</string>
+    <string name="audit_barcodes_given">Products ko dukaan ke barcode diye gaye</string>
+    <string name="audit_doc_design">Document ka design badla gaya</string>
+    <string name="audit_scheme_claimed">Scheme ka claim mila hua likha gaya</string>
+    <string name="audit_scheme_unclaimed">Scheme ke claim ka nishan hataya gaya</string>
+    <!-- BATCH WN: end. -->
 </resources>

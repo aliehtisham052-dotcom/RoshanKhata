@@ -206,7 +206,7 @@ fun OrdersScreen(
                 val order = PurchaseOrder(id = draft.existing?.order?.id ?: 0, partyId = supplier, note = draft.note.trim().ifBlank { null }, createdBy = Access.userName)
                 val items = draft.toItems()
                 write({ draft.saving = it }) {
-                    val id = dao.saveOrder(order, items)
+                    val id = dao.saveOrderAudited(order, items)
                     // Written: a number that cannot be read back is no failure, or the same order would be saved twice.
                     runCatching { dao.getOrder(id)?.orderNumber }.getOrNull()?.let { words.text(W.po_saved, it) }
                 }
@@ -239,7 +239,7 @@ fun OrdersScreen(
                 TextButton(onClick = {
                     closing = null
                     scope.launch {
-                        val ok = withContext(Dispatchers.IO) { runCatching { dao.setOrderStatus(o.id, OrderStatus.CLOSED) } }.isSuccess
+                        val ok = withContext(Dispatchers.IO) { runCatching { dao.setOrderStatusAudited(o.id, OrderStatus.CLOSED) } }.isSuccess
                         told = if (ok) null else words.text(W.save_failed_not_saved)
                     }
                 }) { Text(word(W.po_close), color = c.owedToMe, fontWeight = FontWeight.Bold) }
@@ -288,7 +288,7 @@ fun OrdersScreen(
                         // "Sent" was written the moment WhatsApp opened, even when the owner came back without sending (RK-216).
                         if (o.status == OrderStatus.DRAFT && handedOver == o.id) OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
                             scope.launch {
-                                val ok = withContext(Dispatchers.IO) { runCatching { dao.setOrderStatus(o.id, OrderStatus.SENT) } }.isSuccess
+                                val ok = withContext(Dispatchers.IO) { runCatching { dao.setOrderStatusAudited(o.id, OrderStatus.SENT) } }.isSuccess
                                 if (ok) handedOver = null
                                 told = if (ok) null else words.text(W.save_failed_not_saved)
                             }

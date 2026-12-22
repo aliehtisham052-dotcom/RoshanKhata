@@ -5717,4 +5717,14 @@
     <string name="hudhud_act_on_phone">این کار را در گوشی انجام می‌دهم. اینجا با نوشته پاسخ می‌دهم.</string>
     <string name="hudhud_log_owner_only">فهرست سؤال‌ها را فقط مالک می‌تواند باز کند.</string>
     <!-- BATCH H: end. -->
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">سفارش ذخیره شد</string>
+    <string name="audit_order_sent">سفارش ارسال‌شده ثبت شد</string>
+    <string name="audit_order_closed">سفارش بسته شد</string>
+    <string name="audit_held_dropped">فاکتور معلق حذف شد</string>
+    <string name="audit_barcodes_given">به کالاها بارکد فروشگاه داده شد</string>
+    <string name="audit_doc_design">طرح سند تغییر کرد</string>
+    <string name="audit_scheme_claimed">دریافت مطالبهٔ طرح ثبت شد</string>
+    <string name="audit_scheme_unclaimed">علامت مطالبهٔ طرح برداشته شد</string>
+    <!-- BATCH WN: end. -->
 </resources>

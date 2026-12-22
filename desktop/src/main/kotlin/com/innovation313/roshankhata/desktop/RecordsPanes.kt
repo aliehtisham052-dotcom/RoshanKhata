@@ -372,10 +372,11 @@ fun ProductsPane(
     var assignCodes by remember { mutableStateOf<List<com.innovation313.roshankhata.data.Product>?>(null) }
     // A cashier is asked for a manager's PIN, as every other gated action asks (Marhala 4, part 9 — the audit:
     // these three said "access denied" and stopped).
-    fun printLabels(list: List<com.innovation313.roshankhata.data.Product>) = Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) labels@{
-        if (list.isEmpty()) { told = words.text(W.products_labels_none) to true; return@labels }
+    fun showLabels(list: List<com.innovation313.roshankhata.data.Product>) {
+        if (list.isEmpty()) { told = words.text(W.products_labels_none) to true; return }
         StatementPrint.show(LabelSheet(list), words.text(W.label_sheet_title))
     }
+    fun printLabels(list: List<com.innovation313.roshankhata.data.Product>) = Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) { showLabels(list) }
     fun exportCsv() = Gates.need(com.innovation313.roshankhata.data.Access.Permission.EXPORT) export@{
         // The one save dialog (RK-271): the ending added, a file already there asked about, written whole or not at all.
         val file = saveAs(
@@ -451,9 +452,14 @@ fun ProductsPane(
             title = word(W.products_labels), text = words.text(W.products_labels_assign, missing.size), confirm = word(W.products_labels),
             onConfirm = {
                 assignCodes = null
-                scope.launch {
-                    val coded = withContext(Dispatchers.IO) { dao.assignInternalBarcodes(missing.map { it.id }) }
-                    printLabels(shown.map { p -> coded.firstOrNull { it.id == p.id } ?: p })
+                // Codes are written on the products: a cashier needs a PIN, and Who did what gets a row (22 Dec 2026, the owner's decision).
+                Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by ->
+                    scope.launch {
+                        val coded = withContext(Dispatchers.IO) { runCatching { dao.assignInternalBarcodesAudited(missing.map { it.id }, by) } }
+                            .getOrElse { told = failText(words, it) to true; return@launch }
+                        // Whoever may give the codes may print them: one PIN, not two.
+                        showLabels(shown.map { p -> coded.firstOrNull { it.id == p.id } ?: p })
+                    }
                 }
             },
             onDismiss = { assignCodes = null }
@@ -921,9 +927,13 @@ fun InvoicesPane(
                                     saved = saved.templateId,
                                     onShow = { look = it },
                                     onApply = { t ->
-                                        scope.launch {
-                                            withContext(Dispatchers.IO) { dao.setInvoiceTemplate(saved.id, t) }
-                                            full = saved.copy(templateId = t)
+                                        // A manager's PIN and a row in Who did what (22 Dec 2026, the owner's decision).
+                                        Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by ->
+                                            scope.launch {
+                                                val done = withContext(Dispatchers.IO) { runCatching { dao.setInvoiceTemplateAudited(saved.id, t, by) }.getOrDefault(false) }
+                                                // Not written (settled meanwhile): what the book holds is shown, not what was asked for.
+                                                if (done && full?.id == saved.id) full = saved.copy(templateId = t) else if (!done) look = null
+                                            }
                                         }
                                     },
                                     modifier = Modifier.weight(1f)

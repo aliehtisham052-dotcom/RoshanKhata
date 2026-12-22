@@ -5737,4 +5737,14 @@
     <string name="hudhud_act_on_phone">यह मैं मोबाइल पर दिखाता हूँ। यहाँ मैं लिखकर जवाब देता हूँ।</string>
     <string name="hudhud_log_owner_only">सवालों की सूची सिर्फ मालिक खोल सकते हैं।</string>
     <!-- BATCH H: end. -->
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">ऑर्डर सेव हुआ</string>
+    <string name="audit_order_sent">ऑर्डर भेजा हुआ लिखा गया</string>
+    <string name="audit_order_closed">ऑर्डर बंद हुआ</string>
+    <string name="audit_held_dropped">रोका हुआ बिल हटाया गया</string>
+    <string name="audit_barcodes_given">प्रोडक्टों को दुकान के बारकोड दिए गए</string>
+    <string name="audit_doc_design">दस्तावेज़ का डिज़ाइन बदला गया</string>
+    <string name="audit_scheme_claimed">स्कीम का क्लेम मिला हुआ लिखा गया</string>
+    <string name="audit_scheme_unclaimed">स्कीम के क्लेम का निशान हटाया गया</string>
+    <!-- BATCH WN: end. -->
 </resources>

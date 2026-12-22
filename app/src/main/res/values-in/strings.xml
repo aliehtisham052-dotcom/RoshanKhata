@@ -5660,4 +5660,14 @@
     <string name="hudhud_act_on_phone">Itu saya lakukan di ponsel. Di sini saya menjawab secara tertulis.</string>
     <string name="hudhud_log_owner_only">Hanya pemilik yang dapat membuka daftar pertanyaan.</string>
     <!-- BATCH H: end. -->
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">Pesanan disimpan</string>
+    <string name="audit_order_sent">Pesanan ditandai terkirim</string>
+    <string name="audit_order_closed">Pesanan ditutup</string>
+    <string name="audit_held_dropped">Nota ditahan dihapus</string>
+    <string name="audit_barcodes_given">Barcode toko diberikan ke produk</string>
+    <string name="audit_doc_design">Desain dokumen diubah</string>
+    <string name="audit_scheme_claimed">Klaim program ditandai diterima</string>
+    <string name="audit_scheme_unclaimed">Tanda klaim program dihapus</string>
+    <!-- BATCH WN: end. -->
 </resources>

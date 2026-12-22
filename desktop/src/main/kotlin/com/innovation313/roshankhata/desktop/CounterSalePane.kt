@@ -759,9 +759,12 @@ fun CounterSalePane(
                     CancelButton({ dropping = null }, kind = ButtonKind.STANDARD)
                     FluentButton(word(W.pos_drop_held), {
                         dropping = null
+                        // A manager's PIN and a row in Who did what (22 Dec 2026, the owner's decision): a held bill vanished with no name.
+                        allowed(com.innovation313.roshankhata.data.Access.Permission.VOID, words.text(W.pos_drop_held)) { by ->
                         scope.launch {
-                            withContext(Dispatchers.IO) { runCatching { dao.dropHeldSale(h.id) } }.onFailure { fail(counterFail(it)) }
+                            withContext(Dispatchers.IO) { runCatching { dao.dropHeldSaleAudited(h.id, by) } }.onFailure { fail(counterFail(it)) }
                             tick++
+                        }
                         }
                     }, kind = ButtonKind.DANGER)
                 }) {

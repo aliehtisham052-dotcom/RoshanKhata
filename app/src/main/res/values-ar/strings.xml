@@ -5998,4 +5998,14 @@
     <string name="hudhud_act_on_phone">أفعل ذلك على الهاتف. هنا أجيب كتابةً.</string>
     <string name="hudhud_log_owner_only">لا يفتح سجل الأسئلة إلا المالك.</string>
     <!-- BATCH H: end. -->
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">حُفظ أمر الشراء</string>
+    <string name="audit_order_sent">عُلِّم أمر الشراء كمُرسَل</string>
+    <string name="audit_order_closed">أُغلق أمر الشراء</string>
+    <string name="audit_held_dropped">حُذفت الفاتورة المعلّقة</string>
+    <string name="audit_barcodes_given">أُعطيت المنتجات باركود المتجر</string>
+    <string name="audit_doc_design">تم تغيير تصميم المستند</string>
+    <string name="audit_scheme_claimed">سُجّل استلام مطالبة العرض</string>
+    <string name="audit_scheme_unclaimed">أُزيلت علامة مطالبة العرض</string>
+    <!-- BATCH WN: end. -->
 </resources>

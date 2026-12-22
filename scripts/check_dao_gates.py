@@ -274,14 +274,7 @@ def on_the_path(code, start, pos):
 # plan; whether a photo or the plan's next day needs a gate), so they are not exempted. `--ratchet` fails
 # on any OTHER uncovered write, on a new bare path of one of these, and on one that became covered and
 # was not taken out -- so gates only ever tighten. A Strings step.
-WAITING = {
-    # Computer only, and not new: until 22 Dec 2026 each was read as gated through Main.Book, the window's shell (RK-036), so
-    # nobody was ever asked. Whether a cashier may do them alone, and whether a row is wanted, is the owner's to say.
-    "assignInternalBarcodes": (1, "in-house barcodes given while printing labels; no money"),
-    "dropHeldSale": (1, "a held ticket thrown away: nothing was sold, but nothing says it was there either"),
-    "saveOrder": (1, "a purchase order, not yet received"),
-    "setInvoiceTemplate": (1, "a document's look, no figure"),
-}
+WAITING = {}  # The last four (own barcodes, a held bill, an order, a document's design) got a PIN and a row on 22 Dec 2026.
 
 
 def main():

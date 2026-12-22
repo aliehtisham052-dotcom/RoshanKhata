@@ -62,6 +62,8 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
     var again by remember { mutableStateOf(0) }
     // "Claim not received yet" clears the amount written: asked first (RK-216).
     var unclaiming by remember { mutableStateOf<Scheme?>(null) }
+    /** Who gave the PIN for the claim being marked, for its row in Who did what (null: the signed-in user's own right). */
+    var claimBy by remember { mutableStateOf<String?>(null) }
     val words = LocalWords.current
     // A write that fails is said (Marhala 4: a claim, an unclaim, a delete or a save failed in silence).
     var told by remember { mutableStateOf<String?>(null) }
@@ -111,7 +113,7 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
         val actions = listOf<Pair<String, () -> Unit>>(
             word(W.scheme_edit) to { Gates.edit { form = s } },
             (if (s.claimedAmount == null) word(W.scheme_mark_claimed) else word(W.scheme_unmark_claimed)) to {
-                if (s.claimedAmount == null) Gates.edit { claiming = s } else Gates.edit { unclaiming = s }
+                Gates.needBy(com.innovation313.roshankhata.data.Access.Permission.EDIT_BOOK) { by -> claimBy = by; if (s.claimedAmount == null) claiming = s else unclaiming = s }
             },
             word(W.scheme_delete) to { Gates.edit { deleting = s } }
         )
@@ -121,7 +123,7 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
         AskDialog(
             title = word(W.scheme_unmark_claimed), subtitle = s.name, text = word(W.scheme_unclaim_ask, Format.money(s.claimedAmount ?: 0.0)),
             confirm = word(W.scheme_unmark_claimed), danger = true,
-            onConfirm = { unclaiming = null; write { dao.setSchemeClaim(s.id, null, null) } }, onDismiss = { unclaiming = null }
+            onConfirm = { unclaiming = null; write { dao.setSchemeClaimAudited(s.id, s.name, null, allowedBy = claimBy) } }, onDismiss = { unclaiming = null }
         )
     }
     claiming?.let { s ->
@@ -133,7 +135,7 @@ fun SchemesPane(dao: KhataDao, reload: Int) {
         val save = {
             if (value != null) {
                 val at = System.currentTimeMillis()
-                writeForm({ claiming = null }) { dao.setSchemeClaim(s.id, value, at) }
+                writeForm({ claiming = null }) { dao.setSchemeClaimAudited(s.id, s.name, value, at, claimBy) }
             }
         }
         val title = word(W.scheme_mark_claimed)

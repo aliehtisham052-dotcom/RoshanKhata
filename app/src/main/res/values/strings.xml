@@ -5904,4 +5904,14 @@
     <string name="hudhud_act_on_phone">I do that on the phone. Here I answer in writing.</string>
     <string name="hudhud_log_owner_only">Only the owner can open the question log.</string>
     <!-- BATCH H: end. -->
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">Order saved</string>
+    <string name="audit_order_sent">Order marked sent</string>
+    <string name="audit_order_closed">Order closed</string>
+    <string name="audit_held_dropped">Held bill removed</string>
+    <string name="audit_barcodes_given">Shop barcodes given to products</string>
+    <string name="audit_doc_design">Document design changed</string>
+    <string name="audit_scheme_claimed">Scheme claim marked received</string>
+    <string name="audit_scheme_unclaimed">Scheme claim unmarked</string>
+    <!-- BATCH WN: end. -->
 </resources>

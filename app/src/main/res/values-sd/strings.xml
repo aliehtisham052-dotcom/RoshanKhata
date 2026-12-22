@@ -5717,4 +5717,14 @@
     <string name="hudhud_act_on_phone">هي مان فون تي ڏيکاريان ٿو. هتي مان لکي جواب ڏيان ٿو.</string>
     <string name="hudhud_log_owner_only">سوالن جي فهرست رڳو مالڪ کولي سگهي ٿو.</string>
     <!-- BATCH H: end. -->
+    <!-- BATCH WN (win-next, 22 Dec 2026): begin. -->
+    <string name="audit_order_saved">آرڊر محفوظ ٿيو</string>
+    <string name="audit_order_sent">آرڊر موڪليل لکيو ويو</string>
+    <string name="audit_order_closed">آرڊر بند ٿيو</string>
+    <string name="audit_held_dropped">روڪيل بل هٽايو ويو</string>
+    <string name="audit_barcodes_given">پروڊڪٽس کي دڪان جا بارڪوڊ ڏنا ويا</string>
+    <string name="audit_doc_design">دستاويز جو ڊزائن بدلايو ويو</string>
+    <string name="audit_scheme_claimed">اسڪيم جو ڪليم مليل لکيو ويو</string>
+    <string name="audit_scheme_unclaimed">اسڪيم جي ڪليم جو نشان هٽايو ويو</string>
+    <!-- BATCH WN: end. -->
 </resources>

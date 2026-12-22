@@ -305,6 +305,24 @@ fun auditActionName(words: Words, a: AuditLog, names: AuditNames = AuditNames.No
     AuditAction.STAFF_PAID -> words.text(W.audit_staff_paid)
     AuditAction.SIGNATURE_REPLACED -> words.text(W.audit_signature_replaced)
     AuditAction.SHOP_DETAILS -> words.text(W.audit_shop_details)
+    // The owner's decision of 22 Dec 2026, and nine actions whose words existed but were never asked for (BC-2201).
+    AuditAction.ORDER_SAVED -> words.text(W.audit_order_saved)
+    AuditAction.ORDER_SENT -> words.text(W.audit_order_sent)
+    AuditAction.ORDER_CLOSED -> words.text(W.audit_order_closed)
+    AuditAction.HELD_DROPPED -> words.text(W.audit_held_dropped)
+    AuditAction.BARCODES_GIVEN -> words.text(W.audit_barcodes_given)
+    AuditAction.DOC_DESIGN -> words.text(W.audit_doc_design)
+    AuditAction.SCHEME_CLAIMED -> words.text(W.audit_scheme_claimed)
+    AuditAction.SCHEME_UNCLAIMED -> words.text(W.audit_scheme_unclaimed)
+    AuditAction.PLAN_CLOSED -> words.text(W.audit_plan_closed)
+    AuditAction.PLAN_REOPENED -> words.text(W.audit_plan_reopened)
+    AuditAction.PLAN_DELETED -> words.text(W.audit_plan_deleted)
+    AuditAction.CHEQUE_ADDED -> words.text(W.audit_cheque_added)
+    AuditAction.PARTY_EDITED -> words.text(W.audit_party_edited)
+    AuditAction.CREDIT_LIMIT -> words.text(W.audit_credit_limit)
+    AuditAction.STAFF_PAY_DELETED -> words.text(W.audit_staff_pay_deleted)
+    AuditAction.DOC_ADDED -> words.text(W.audit_doc_added)
+    AuditAction.DOC_EDITED -> words.text(W.audit_doc_edited)
     else -> a.action
 }
 

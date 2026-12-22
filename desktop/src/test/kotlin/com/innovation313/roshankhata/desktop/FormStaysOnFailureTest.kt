@@ -34,7 +34,7 @@ class FormStaysOnFailureTest {
         val s = paneSource("SchemesPane.kt")
         assertTrue(s.contains(".onSuccess { done() }.onFailure { told = failText(words, it) }"))
         assertTrue(s.contains("writeForm({ adding = false; form = null }) { dao.saveScheme(s) }"))
-        assertTrue(s.contains("writeForm({ claiming = null }) { dao.setSchemeClaim(s.id, value, at) }"))
+        assertTrue(s.contains("writeForm({ claiming = null }) { dao.setSchemeClaimAudited(s.id, s.name, value, at, claimBy) }"))
     }
 
     @Test

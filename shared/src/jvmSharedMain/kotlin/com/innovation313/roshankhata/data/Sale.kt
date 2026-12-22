@@ -587,4 +587,17 @@ object AuditAction {
      */
     const val KHATA_LINK_SENT = "khata_link_sent"
     const val KHATA_LINK_STOPPED = "khata_link_stopped"
+    /**
+     * What nobody was asked about and nothing wrote down (22 Dec 2026, the owner's decision): an order saved, sent or
+     * closed; a held bill removed; own barcodes given to products; a document's design; a scheme's claim marked or unmarked.
+     * Written by the *Audited writes of [KhataDao], in the write's own transaction.
+     */
+    const val ORDER_SAVED = "order_saved"
+    const val ORDER_SENT = "order_sent"
+    const val ORDER_CLOSED = "order_closed"
+    const val HELD_DROPPED = "held_dropped"
+    const val BARCODES_GIVEN = "barcodes_given"
+    const val DOC_DESIGN = "doc_design"
+    const val SCHEME_CLAIMED = "scheme_claimed"
+    const val SCHEME_UNCLAIMED = "scheme_unclaimed"
 }
