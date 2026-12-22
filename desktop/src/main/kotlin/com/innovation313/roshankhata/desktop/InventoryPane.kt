@@ -1,7 +1,5 @@
 package com.innovation313.roshankhata.desktop
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +16,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,13 +24,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.Access
 import com.innovation313.roshankhata.data.AdjustReason
 import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.Product
 import com.innovation313.roshankhata.data.Stock
+import com.innovation313.roshankhata.data.StockAdjust
 import com.innovation313.roshankhata.data.Valuation
 import com.innovation313.roshankhata.screens.CountDraft
 import com.innovation313.roshankhata.screens.LocalRoshanColors
@@ -45,6 +41,7 @@ import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.Words
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -64,15 +61,27 @@ fun InventoryPane(
     onChanged: () -> Unit
 ) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     var sending by remember { mutableStateOf(false) }
-    var valuation by remember { mutableStateOf<Valuation?>(null) }
+    var state by remember { mutableStateOf<LoadState<Valuation>>(LoadState.Reading) }
     var tick by remember { mutableStateOf(0) }
-    LaunchedEffect(reload, tick) { valuation = withContext(Dispatchers.IO) { runCatching { Valuation.compute(dao) }.getOrNull() } }
-    val corrections by remember(tick) { dao.observeAdjustments(50) }.collectAsState(emptyList())
+    LaunchedEffect(reload, tick) {
+        val read = loadOrFail("Stock value") { withContext(Dispatchers.IO) { Valuation.compute(dao) } }
+        if (read is LoadState.Ready || state !is LoadState.Ready) state = read
+    }
+    val valuation = (state as? LoadState.Ready)?.value
+    // What the stock cost and is worth: the owner's and a manager's to see, as Purchase rates are (RK-033).
+    val seesCost = Access.can(Access.Permission.REPORTS)
+    // One more than is shown is read, so a list cut short knows it (W2-39: 50 of them read as all of them).
+    var most by remember { mutableStateOf(CORRECTION_ROWS) }
+    val correctionRows by remember(tick, most) { dao.observeAdjustments(most + 1) }.collectAsState(emptyList())
+    val corrections = correctionRows.take(most)
+    val moreCorrections = correctionRows.size > most
     var counting by remember { mutableStateOf<CountDraft?>(null) }
     var adjusting by remember { mutableStateOf(false) }
     var told by remember { mutableStateOf<String?>(null) }
+    var toldBad by remember { mutableStateOf(false) }
+    fun say(what: String, bad: Boolean = false) { told = what; toldBad = bad }
     var lowOnly by remember { mutableStateOf(false) }
     // The corrections are a view of their own, not a card under the table (25 Oct 2026, the audit: on a laptop it
     // pressed the stock table down to one row).
@@ -82,22 +91,35 @@ fun InventoryPane(
     var stockBy by remember { mutableStateOf<String?>(null) }
 
     counting?.let { draft ->
-        AppDialog(onCloseRequest = { counting = null }, onPreviewKeyEvent = escCloses { counting = null }, title = word(W.stock_count_title), state = rememberDialogState(width = fitW(640.dp), height = fitH(760.dp))) {
-            DialogFrame(word(W.stock_count_title), onClose = { counting = null }, scroll = false, footer = {}) {
-                StockCountForm(draft, onCancel = { counting = null }, onSave = {
-                    scope.launch {
-                        val n = withContext(Dispatchers.IO) { runCatching { dao.recordCount(draft.counts(), draft.note.trim().ifBlank { null }, allowedBy = stockBy) }.getOrDefault(0) }
-                        told = words.plural(com.innovation313.roshankhata.words.WP.stock_count_saved, n, n)
-                        counting = null; tick++; onChanged()
+        // Closed only once the count is in the book (RK-085: a locked file closed it with "0 saved", and 180 shelves were
+        // counted for nothing); Esc asks first, and nothing closes it while it writes.
+        var problem by remember(draft) { mutableStateOf<String?>(null) }
+        val opened = remember(draft) { draft.snapshot() }
+        val close = { if (!draft.saving) counting = null }
+        AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), dirty = { !draft.saving && draft.snapshot() != opened },
+            title = word(W.stock_count_title), state = rememberDialogState(width = fitW(640.dp), height = fitH(760.dp))) {
+            DialogFrame(word(W.stock_count_title), onClose = close, scroll = false, footerStart = { problem?.let { StatusText(it, bad = true) } }, footer = {}) {
+                StockCountForm(draft, onCancel = close, onSave = {
+                    if (!draft.saving) {
+                        draft.saving = true
+                        problem = null
+                        scope.launch {
+                            withContext(Dispatchers.IO) { runCatching { dao.recordCount(draft.counts(), draft.note.trim().ifBlank { null }, allowedBy = stockBy) } }
+                                .onSuccess { n ->
+                                    say(words.plural(com.innovation313.roshankhata.words.WP.stock_count_saved, n, n))
+                                    counting = null; tick++; onChanged()
+                                }
+                                .onFailure { problem = words.text(W.save_failed_not_saved) }
+                        }.invokeOnCompletion { draft.saving = false }
                     }
                 }, modifier = Modifier.fillMaxSize())
             }
         }
     }
-    if (adjusting) AdjustDialog(dao, words, stockBy, onClose = { adjusting = false }) { told = it; tick++; onChanged() }
-    if (sending && businesses != null) TransferDialog(dao, words, businesses, activeBusiness, stockBy, onClose = { sending = false }) { told = it; tick++; onChanged() }
+    if (adjusting) AdjustDialog(dao, words, stockBy, onClose = { adjusting = false }) { say(it); tick++; onChanged() }
+    if (sending && businesses != null) TransferDialog(dao, words, businesses, activeBusiness, stockBy, onClose = { sending = false }) { say(it); tick++; onChanged() }
 
-    FluentPage(word(W.inventory_title), told ?: word(W.inventory_subtitle), scroll = false, actions = {
+    FluentPage(word(W.inventory_title), word(W.inventory_subtitle), scroll = false, actions = {
         FluentButton(word(W.stock_count_title), {
             Gates.needBy(Access.Permission.STOCK_ADJUST) { by ->
                 stockBy = by
@@ -106,25 +128,26 @@ fun InventoryPane(
         }, kind = ButtonKind.ACCENT, icon = "ic_check_plain")
         FluentButton(word(W.stock_adjust), { Gates.needBy(Access.Permission.STOCK_ADJUST) { by -> stockBy = by; adjusting = true } }, kind = ButtonKind.STANDARD, icon = "ic_edit")
         if (businesses != null) FluentButton(word(W.transfer_title), {
-            if (businesses.list().none { it.id != activeBusiness }) told = words.text(W.transfer_none)
+            if (businesses.list().none { it.id != activeBusiness }) say(words.text(W.transfer_none), bad = true)
             else Gates.needBy(Access.Permission.STOCK_ADJUST) { by -> stockBy = by; sending = true }
         }, kind = ButtonKind.STANDARD)
     }) {
         val v = valuation
+        SaidLine(told, toldBad) { told = null }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FigureCard(word(W.stock_valuation), v?.let { Format.money(it.total) } ?: "…", c.ink, Modifier.weight(1f),
-                under = v?.let { words.text(W.stock_valuation_known, it.known.toString(), it.rows.size.toString()) })
-            FigureCard(word(W.stock_low_title), v?.low?.size?.toString() ?: "…", c.owedToMe, Modifier.weight(1f))
+            FigureCard(word(W.stock_valuation), if (!seesCost) word(W.cost_owner_only) else v?.let { Format.money(it.total) } ?: "…", c.ink, Modifier.weight(1f),
+                under = v?.takeIf { seesCost }?.let { words.text(W.stock_valuation_known, it.known.toString(), it.rows.size.toString()) })
+            FigureCard(word(W.stock_low_title), v?.low?.size?.toString() ?: "…", if ((v?.low?.size ?: 0) > 0) c.owedToMe else c.ink, Modifier.weight(1f))
             FigureCard(word(W.tile_products), v?.rows?.size?.toString() ?: "…", c.inkSoft, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FluentPill(word(W.filter_type_all), !lowOnly && !showCorrections) { lowOnly = false; showCorrections = false }
             FluentPill(word(W.stock_low_title), lowOnly && !showCorrections) { lowOnly = true; showCorrections = false }
-            if (corrections.isNotEmpty()) FluentPill(word(W.stock_adjustments) + " (" + corrections.size + ")", showCorrections) { showCorrections = true }
+            if (corrections.isNotEmpty()) FluentPill(word(W.stock_adjustments) + " (" + corrections.size + (if (moreCorrections) "+" else "") + ")", showCorrections) { showCorrections = true }
         }
         if (showCorrections) ListCard(Modifier.weight(1f)) {
             val names = (v?.rows ?: emptyList()).associate { it.productId to it.name }
-            LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+            ListBox(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 items(corrections, key = { it.id }) { a ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(Format.dateTime(a.timestamp), Modifier.width(130.dp), color = c.textMuted, fontSize = 12.sp, maxLines = 1, softWrap = false)
@@ -134,22 +157,29 @@ fun InventoryPane(
                     }
                     Rule()
                 }
+                if (moreCorrections) item(key = "more") { FluentButton(word(W.show_more), { most += CORRECTION_ROWS }, Modifier.padding(8.dp), kind = ButtonKind.SUBTLE) }
             }
         }
+        // Being read, or not readable: never "no products" (RK-259).
+        else if (state !is LoadState.Ready) LoadBox(state, onRetry = { state = LoadState.Reading; tick++ }) { }
         else ListCard(Modifier.weight(1f)) {
-            WeightedHead(listOf(word(W.pos_col_item) to 5f, word(W.inspector_col_left) to 2f, word(W.csv_col_cost) to 2f, word(W.stock_valuation) to 2f), endAligned = setOf(1, 2, 3))
+            WeightedHead(
+                listOf(word(W.pos_col_item) to 5f, word(W.inspector_col_left) to 2f) +
+                    (if (seesCost) listOf(word(W.csv_col_cost) to 2f, word(W.stock_valuation) to 2f) else emptyList()),
+                endAligned = setOf(1, 2, 3)
+            )
             val rows = (v?.rows ?: emptyList()).let { r -> if (lowOnly) r.filter { it.isLow } else r }.sortedWith(compareBy<Valuation.Row> { !it.isLow }.thenBy(com.innovation313.roshankhata.data.NameOrder.byName) { it.name })
-            if (rows.isEmpty()) Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Text(word(W.no_products), color = c.textMuted) }
-            else LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+            if (rows.isEmpty()) Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Text(word(if (lowOnly && !v?.rows.isNullOrEmpty()) W.stock_nothing_low else W.no_products), color = c.textMuted) }
+            else ListBox(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 items(rows, key = { it.productId }) { r ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.weight(5f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(r.name, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(r.name, Modifier.weight(1f, fill = false), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (r.isLow) Tag(word(W.stock_low_title), c.owedToMe, Look.getTint)
                         }
                         Text(r.onHand?.let { Calc.trim(it) + (com.innovation313.roshankhata.data.UnitWords.label(r.unit).let { u -> if (u.isEmpty()) "" else " $u" }) } ?: "?", Modifier.weight(2f), color = if (r.isLow) c.owedToMe else c.ink, fontSize = 14.sp, textAlign = TextAlign.End, maxLines = 1)
-                        Text(r.cost?.let { Format.money(it) } ?: "–", Modifier.weight(2f), color = c.inkSoft, fontSize = 13.sp, textAlign = TextAlign.End, maxLines = 1)
-                        Text(r.value?.let { Format.money(it) } ?: "–", Modifier.weight(2f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End, maxLines = 1)
+                        if (seesCost) Text(r.cost?.let { Format.money(it) } ?: "–", Modifier.weight(2f), color = c.inkSoft, fontSize = 13.sp, textAlign = TextAlign.End, maxLines = 1)
+                        if (seesCost) Text(r.value?.let { Format.money(it) } ?: "–", Modifier.weight(2f), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End, maxLines = 1)
                     }
                     Rule()
                 }
@@ -157,6 +187,9 @@ fun InventoryPane(
         }
     }
 }
+
+/** How many corrections are drawn at once. */
+private const val CORRECTION_ROWS = 50
 
 @Composable
 fun reasonWord(r: String): String = word(
@@ -170,41 +203,58 @@ fun reasonWord(r: String): String = word(
     }
 )
 
-/** One correction: the product, the signed quantity, the reason, a note. */
+/**
+ * One correction: the product, how many, the reason, a note. Damaged, expired and stolen goods leave the shelf however the
+ * figure is typed (StockAdjust, RK-144: "5, Damaged" put five on it); only Other keeps the sign. What the shelf will then
+ * hold is said before Save.
+ */
 @Composable
 private fun AdjustDialog(dao: KhataDao, words: Words, allowedBy: String?, onClose: () -> Unit, done: (String) -> Unit) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
     var products by remember { mutableStateOf<List<Product>>(emptyList()) }
-    LaunchedEffect(Unit) { products = withContext(Dispatchers.IO) { dao.productsOnce() } }
+    var onHand by remember { mutableStateOf<Map<Long, Double?>>(emptyMap()) }
+    var again by remember { mutableStateOf(0) }
+    var read by remember { mutableStateOf<LoadState<Unit>>(LoadState.Reading) }
+    LaunchedEffect(again) {
+        read = loadOrFail("Adjust stock") {
+            withContext(Dispatchers.IO) {
+                products = dao.productsOnce()
+                onHand = runCatching { com.innovation313.roshankhata.data.Counter.onHand(dao) }.getOrDefault(emptyMap())
+            }
+        }
+    }
     var query by remember { mutableStateOf("") }
     var chosen by remember { mutableStateOf<Product?>(null) }
     var qty by remember { mutableStateOf("") }
     var reason by remember { mutableStateOf(AdjustReason.DAMAGE) }
     var note by remember { mutableStateOf("") }
     val title = word(W.stock_adjust)
-    // Signed (21 Oct 2026): "+ in, − out", as the box says. Read as an amount, "−5" for damaged
-    // goods came out as +5 and the shelf went UP. evalPad keeps the sign; zero is nothing to adjust.
-    val amount = Calc.evalPad(qty)?.takeIf { it != 0.0 }
+    val typed = Calc.evalPad(qty)
+    val amount = typed?.takeIf { it != 0.0 }?.let { StockAdjust.signed(reason, it) }
     // A refused or failed write is said, and the dialog stays (25 Oct 2026, the audit: it closed and
     // reported the change as made either way).
     var problem by remember { mutableStateOf<String?>(null) }
-    AppDialog(onCloseRequest = onClose, onPreviewKeyEvent = escCloses(onClose), title = title, state = rememberDialogState(width = fitW(520.dp), height = fitH(560.dp))) {
-        DialogFrame(title, onClose = onClose, footerStart = { problem?.let { Text(it, color = c.owedToMe, fontSize = 12.sp) } }, footer = {
-            CancelButton(onClose, kind = ButtonKind.STANDARD)
+    val close = { if (!saving.busy) onClose() }
+    AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), title = title, state = rememberDialogState(width = fitW(520.dp), height = fitH(600.dp))) {
+        FormTyped { !saving.busy && (chosen != null || qty.isNotBlank() || note.isNotBlank()) }
+        DialogFrame(title, onClose = close, footerStart = { problem?.let { StatusText(it, bad = true) } }, footer = {
+            CancelButton(close, kind = ButtonKind.STANDARD, enabled = !saving.busy)
             FluentButton(word(W.save), {
                 val p = chosen ?: return@FluentButton
-                val a = amount ?: return@FluentButton
-                scope.launch {
+                val a = amount ?: run { problem = words.text(if (typed == 0.0) W.qty_not_zero else W.enter_valid_amount); return@FluentButton }
+                saving.run(scope) {
                     val result = withContext(Dispatchers.IO) { runCatching { dao.adjustStock(p.id, a, reason, note.trim().ifBlank { null }, allowedBy = allowedBy) } }
                     result.onSuccess { onClose(); done(p.name + " " + (if (a > 0) "+" else "") + Calc.trim(a)) }
                         .onFailure { problem = failText(words, it) }
                 }
-            }, kind = ButtonKind.ACCENT, enabled = chosen != null && amount != null && amount != 0.0)
+            }, kind = ButtonKind.ACCENT, enabled = chosen != null && qty.isNotBlank() && !saving.busy)
         }) {
             val p = chosen
             if (p == null) {
                 FluentField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = word(W.pos_search_hint), leadingIcon = "ic_search")
+                if (read !is LoadState.Ready) LoadBox(read, onRetry = { read = LoadState.Reading; again++ }) { }
                 Column(Modifier.fillMaxWidth()) {
                     com.innovation313.roshankhata.data.CounterDraft.search(products, query, 8).forEachIndexed { i, pr ->
                         Row(Modifier.fillMaxWidth().press { chosen = pr }.padding(8.dp)) { Text(pr.name, color = c.ink, fontSize = 14.sp) }
@@ -216,13 +266,21 @@ private fun AdjustDialog(dao: KhataDao, words: Words, allowedBy: String?, onClos
                     Text(p.name, Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     FluentButton(word(W.edit), { chosen = null }, kind = ButtonKind.SUBTLE)
                 }
-                FluentField(qty, { qty = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = word(W.adjust_qty_hint), big = true, calc = com.innovation313.roshankhata.screens.CalcKind.SIGNED)
+                val unit = com.innovation313.roshankhata.data.UnitWords.label(p.defaultUnit)
+                FluentField(qty, { qty = it; problem = null }, Modifier.fillMaxWidth().padding(top = 8.dp), label = word(W.adjust_qty_hint) + (if (unit.isEmpty()) "" else " ($unit)"), big = true, calc = com.innovation313.roshankhata.screens.CalcKind.SIGNED)
+                // Before and after, where the book can say what the shelf holds: a wrong direction is seen before Save.
+                val before = onHand[p.id]
+                if (before != null && amount != null) Text(
+                    word(W.adjust_preview, Format.qty(before, p.defaultUnit), Format.qty(com.innovation313.roshankhata.data.Units.roundQty(before + amount), p.defaultUnit)),
+                    color = if (amount < 0) c.owedToMe else c.iOwe, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                )
                 Text(word(W.adjust_reason), Modifier.padding(top = 8.dp), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PillRow(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                     listOf(AdjustReason.DAMAGE, AdjustReason.EXPIRED, AdjustReason.THEFT, AdjustReason.OTHER).forEach { r ->
                         FluentPill(reasonWord(r), reason == r) { reason = r }
                     }
                 }
+                if (reason != AdjustReason.OTHER) Text(word(W.adjust_undo_hint), color = c.textMuted, fontSize = 12.sp)
                 FluentField(note, { note = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = word(W.note_optional))
             }
         }
@@ -237,16 +295,20 @@ private fun AdjustDialog(dao: KhataDao, words: Words, allowedBy: String?, onClos
 @Composable
 private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, activeBusiness: Long, allowedBy: String?, onClose: () -> Unit, done: (String) -> Unit) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
     val others = remember { businesses.list().filter { it.id != activeBusiness } }
     fun nameOf(b: Businesses.Business) = b.name?.takeIf { it.isNotBlank() } ?: words.text(W.app_name) + " " + b.id
     var to by remember { mutableStateOf(others.firstOrNull()) }
     var products by remember { mutableStateOf<List<Product>>(emptyList()) }
     var onHand by remember { mutableStateOf<Map<Long, Double?>>(emptyMap()) }
-    LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) {
-            products = dao.productsOnce()
-            onHand = runCatching { com.innovation313.roshankhata.data.Counter.onHand(dao) }.getOrDefault(emptyMap())
+    var again by remember { mutableStateOf(0) }
+    var read by remember { mutableStateOf<LoadState<Unit>>(LoadState.Reading) }
+    LaunchedEffect(again) {
+        read = loadOrFail("Send stock") {
+            withContext(Dispatchers.IO) {
+                products = dao.productsOnce()
+                onHand = runCatching { com.innovation313.roshankhata.data.Counter.onHand(dao) }.getOrDefault(emptyMap())
+            }
         }
     }
     var query by remember { mutableStateOf("") }
@@ -255,27 +317,34 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
     var busy by remember { mutableStateOf(false) }
     val ready = to != null && lines.isNotEmpty() && lines.all { (Calc.evalAmount(it.second.value) ?: 0.0) > 0.0 } && !busy
     val title = word(W.transfer_title)
-    AppDialog(onCloseRequest = onClose, onPreviewKeyEvent = escCloses(onClose), title = title, state = rememberDialogState(width = fitW(620.dp), height = fitH(680.dp))) {
-        DialogFrame(title, onClose = onClose, footerStart = { problem?.let { Text(it, color = c.owedToMe, fontSize = 12.sp) } }, footer = {
-            CancelButton(onClose, kind = ButtonKind.STANDARD)
+    // Two books are written: it is never closed halfway (RK-249).
+    val close = { if (!busy) onClose() }
+    AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), title = title, state = rememberDialogState(width = fitW(620.dp), height = fitH(680.dp))) {
+        FormTyped { !busy && lines.isNotEmpty() }
+        DialogFrame(title, onClose = close, footerStart = { problem?.let { StatusText(it, bad = true) } }, footer = {
+            CancelButton(close, kind = ButtonKind.STANDARD, enabled = !busy)
             FluentButton(word(W.transfer_title), {
                 val target = to ?: return@FluentButton
+                if (busy) return@FluentButton
                 busy = true
-                scope.launch {
+                val goods = lines.map { com.innovation313.roshankhata.data.StockTransfer.Line(it.first, Calc.evalAmount(it.second.value) ?: 0.0) }
+                // On the app's own scope: the lock or a page change cannot stop it with one book written and not the other
+                // (RK-249: 20 bags reached the second shop and never left the first).
+                val work = com.innovation313.roshankhata.data.AppScope.async(Dispatchers.IO) {
                     val shopHere = businesses.list().firstOrNull { it.id == activeBusiness }?.let { nameOf(it) } ?: words.text(W.app_name)
-                    val result = withContext(Dispatchers.IO) {
                         runCatching {
                             val other = com.innovation313.roshankhata.data.DesktopDatabase.open(businesses.dbFile(target.id))
                             try {
                                 com.innovation313.roshankhata.data.StockTransfer.send(
                                     dao, other.khataDao(),
-                                    lines.map { com.innovation313.roshankhata.data.StockTransfer.Line(it.first, Calc.evalAmount(it.second.value) ?: 0.0) },
+                                    goods,
                                     fromShop = shopHere, toShop = nameOf(target), allowedBy = allowedBy
                                 )
                             } finally { other.close() }
                         }
-                    }
-                    busy = false
+                }
+                scope.launch {
+                    val result = try { work.await() } finally { busy = false }
                     result.onSuccess { number -> onClose(); done(words.text(W.transfer_done, number, nameOf(target))) }
                         .onFailure { problem = failText(words, it) }
                 }
@@ -283,7 +352,8 @@ private fun TransferDialog(dao: KhataDao, words: Words, businesses: Businesses, 
         }) {
             Text(word(W.transfer_help), color = c.textMuted, fontSize = 12.sp)
             Text(word(W.transfer_to), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (read is LoadState.Failed) LoadBox(read, onRetry = { read = LoadState.Reading; again++ }) { }
+            PillRow(Modifier.fillMaxWidth()) {
                 others.forEach { b -> FluentPill(nameOf(b), to?.id == b.id) { to = b } }
             }
             FluentField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = word(W.pos_search_hint), leadingIcon = "ic_search")

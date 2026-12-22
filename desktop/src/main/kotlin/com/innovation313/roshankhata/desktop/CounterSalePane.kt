@@ -180,6 +180,9 @@ fun CounterSalePane(
 
     var query by remember { mutableStateOf("") }
     var told by remember { mutableStateOf<String?>(null) }
+    // The words of the last thing refused or failed: said in red while they stand, whatever the ticket holds.
+    var toldBad by remember { mutableStateOf<String?>(null) }
+    fun fail(what: String) { told = what; toldBad = what }
     // The sale just written (3 Nov 2026): its note with the drawn tick and the change to hand back, until the
     // next ticket begins — an item rung up after it (ring, a scale's label, a free line, a held ticket brought
     // back), never a line count changing: an item scanned while the sale was written stays on the next ticket, and
@@ -248,7 +251,7 @@ fun CounterSalePane(
         when {
             exact != null -> ring(exact)
             matches.size == 1 -> ring(matches[0])
-            matches.isEmpty() && q.any { it.isDigit() } && q.all { it.isDigit() || it == '-' } -> told = words.text(W.pos_barcode_unknown)
+            matches.isEmpty() && q.any { it.isDigit() } && q.all { it.isDigit() || it == '-' } -> fail(words.text(W.pos_barcode_unknown))
             matches.isEmpty() -> { draft.addFree(q); saved = null; query = ""; told = words.text(W.pos_product_new, q) }
             else -> ring(matches[litRow(lit, matches.size)])
         }
@@ -284,7 +287,7 @@ fun CounterSalePane(
     fun complete(print: Boolean, priceBy: String? = null, discountBy: String? = null, creditBy: String? = null) {
         if (draft.posting) return
         val problem = draft.problem
-        if (problem != null) { told = problemWords(problem); return }
+        if (problem != null) { fail(problemWords(problem)); return }
         val access = com.innovation313.roshankhata.data.Access
         val repriced = draft.repriced
         if (priceBy == null && repriced.isNotEmpty() && !access.can(com.innovation313.roshankhata.data.Access.Permission.PRICE_EDIT)) {
@@ -351,11 +354,11 @@ fun CounterSalePane(
                     tick++
                     onChanged()
                 }.onFailure { e ->
-                    told = when (e) {
+                    fail(when (e) {
                         is Counter.ExpiredStock -> words.text(W.pos_expired_stock, e.item, Calc.trim(e.fresh))
                         is Counter.ShortStock -> words.text(W.pos_short_stock, e.item, Calc.trim(e.onHand))
                         else -> counterFail(e)
-                    }
+                    })
                     // A held ticket another counter rang up meanwhile: this one is no longer held (23 Oct 2026).
                     if (e is com.innovation313.roshankhata.data.CounterRefused && e.why == com.innovation313.roshankhata.data.CounterRefused.Why.HELD_GONE) draft.heldId = null
                 }
@@ -377,7 +380,7 @@ fun CounterSalePane(
             try {
                 val held = withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, ticket) } }
                 held.onSuccess { draft.clearAfter(ticket); tick++ }
-                    .onFailure { e -> told = counterFail(e) }
+                    .onFailure { e -> fail(counterFail(e)) }
             } finally {
                 draft.posting = false
             }
@@ -677,7 +680,7 @@ fun CounterSalePane(
                 StatusText(word(W.read_failed), bad = true, modifier = Modifier.weight(1f))
                 FluentButton(word(W.try_again), { tick++ }, kind = ButtonKind.SUBTLE)
             }
-            told?.let { StatusText(it, bad = problem != null) }
+            told?.let { StatusText(it, bad = problem != null || it == toldBad) }
             if (problem != null && draft.lines.isNotEmpty()) Text(problemWords(problem), color = c.textMuted, fontSize = 12.sp)
             val ready = problem == null && !draft.posting
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -729,7 +732,7 @@ fun CounterSalePane(
                                     val parkedOk = try {
                                         withContext(Dispatchers.IO) { runCatching { Counter.hold(dao, parked) } }
                                     } finally { draft.posting = false }
-                                    parkedOk.exceptionOrNull()?.let { e -> told = counterFail(e); return@run }
+                                    parkedOk.exceptionOrNull()?.let { e -> fail(counterFail(e)); return@run }
                                     draft.clearAfter(parked)
                                 }
                                 draft.load(full, onHandOf = { onHand[it] }, productOf = { id -> products.firstOrNull { it.id == id } })
@@ -757,7 +760,7 @@ fun CounterSalePane(
                     FluentButton(word(W.pos_drop_held), {
                         dropping = null
                         scope.launch {
-                            withContext(Dispatchers.IO) { runCatching { dao.dropHeldSale(h.id) } }.onFailure { told = counterFail(it) }
+                            withContext(Dispatchers.IO) { runCatching { dao.dropHeldSale(h.id) } }.onFailure { fail(counterFail(it)) }
                             tick++
                         }
                     }, kind = ButtonKind.DANGER)
@@ -847,6 +850,7 @@ fun CounterSalePane(
                             // The return, not "the sale" (W2-40).
                             else -> words.text(W.return_void_failed)
                         }
+                        if (!ok) toldBad = told
                     }
                 }, kind = ButtonKind.DANGER, enabled = reason.isNotBlank() && !voidWork.busy)
             }) {
@@ -882,6 +886,7 @@ fun CounterSalePane(
                 }
                 told = if (ok) words.text(W.pos_voided) + " " + s.saleNumber
                     else words.text(com.innovation313.roshankhata.screens.voidRefusalWord(refusal, W.pos_void_failed))
+                if (!ok) toldBad = told
             }
         }
         val closeVoid = { if (!voidWork.busy) voiding = null }

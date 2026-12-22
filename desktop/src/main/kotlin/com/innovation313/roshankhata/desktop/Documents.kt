@@ -121,7 +121,7 @@ fun DocChainStrip(chain: List<com.innovation313.roshankhata.data.DocChain.Node>,
     androidx.compose.runtime.LaunchedEffect(chain, playing) {
         if (playing) {
             t.snapTo(0f)
-            t.animateTo(440f, androidx.compose.animation.core.tween(440, easing = androidx.compose.animation.core.LinearEasing))
+            t.animateTo(440f, androidx.compose.animation.core.tween(DeskMotion.ms(440), easing = androidx.compose.animation.core.LinearEasing))
         }
     }
     val green = Look.accent
