@@ -133,10 +133,10 @@ object PosterKit {
     fun initials(name: String): String {
         val words = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         // A name with no letter at all (signs, figures, an emoji) has none to stand for it.
-        if (words.none { w -> w.any { it.isLetter() } }) return "★"
+        val first = words.firstOrNull { w -> w.any { it.isLetter() } } ?: return "★"
         // Arabic script has no capitals to stand for a name: the first word whole (the seal shrinks it to fit).
         // It was cut at four letters, which is no word: "النور" stood on the seal as "النو" (19 Nov 2026).
-        if (hasArabic(words[0])) return if (words[0].length <= 9) words[0] else words[0].take(1)
+        if (hasArabic(first)) return if (first.length <= 9) first else first.take(1)
         // The app's one rule for the rest, letters only: an emoji at the name's start was cut in half (22 Dec 2026).
         return com.innovation313.roshankhata.ui.Format.initials(name)
     }
