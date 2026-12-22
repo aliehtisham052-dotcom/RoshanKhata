@@ -118,6 +118,7 @@
                 style="@style/ProfileFieldInput"
                 android:digits="0123456789.+−×÷*/-%"
                 android:importantForAutofill="no"
+                android:imeOptions="actionDone"
                 android:inputType="phone"
                 android:maxLines="1"
                 android:textAlignment="viewStart"
@@ -173,6 +174,90 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp" />
 
+        <!-- How the money came or went, and its reference: only where the full form asks it (set in code). The chips wrap,
+             so none is cut at large text; a tapped chip can be tapped off again, as on the add-entry form. -->
+        <LinearLayout
+            android:id="@+id/blockEditMethod"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/EditSectionLabel"
+                android:text="@string/payment_method_label" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/cgEditMethod"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEditCash"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/payment_method_cash"
+                    android:textColor="@color/choice_chip_text" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEditBank"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/payment_method_bank"
+                    android:textColor="@color/choice_chip_text" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEditCheque"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/payment_method_cheque"
+                    android:textColor="@color/choice_chip_text" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEditOnline"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/payment_method_online"
+                    android:textColor="@color/choice_chip_text" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipEditWallet"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/payment_method_wallet"
+                    android:textColor="@color/choice_chip_text" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                android:id="@+id/tvEditPaymentRefLabel"
+                style="@style/FormFieldLabel"
+                android:layout_marginTop="4dp"
+                android:labelFor="@+id/etEditPaymentRef"
+                android:text="@string/pos_reference_hint"
+                android:textAlignment="viewStart"
+                android:visibility="gone" />
+
+            <EditText
+                android:id="@+id/etEditPaymentRef"
+                style="@style/EditorField"
+                android:layout_marginTop="4dp"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textVisiblePassword|textNoSuggestions"
+                android:maxLength="40"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textDirection="ltr"
+                android:visibility="gone" />
+        </LinearLayout>
+
         <!-- Note -->
         <TextView
             style="@style/EditSectionLabel"
@@ -188,6 +273,7 @@
                 style="@style/ProfileFieldInput"
                 android:gravity="top|start"
                 android:importantForAutofill="no"
+                android:maxLength="500"
                 android:inputType="textMultiLine|textCapSentences"
                 android:maxLines="4"
                 android:minLines="1" />
@@ -215,6 +301,7 @@
                     android:dropDownVerticalOffset="4dp"
                     android:hint="@string/item_name_hint"
                     android:importantForAutofill="no"
+                    android:imeOptions="actionNext"
                     android:inputType="text"
                     android:paddingStart="16dp"
                     android:paddingTop="16dp"
@@ -240,6 +327,8 @@
                         android:id="@+id/etEditQuantity"
                         style="@style/ProfileFieldInput"
                         android:importantForAutofill="no"
+                        android:imeOptions="actionNext"
+                        android:maxLength="40"
                         android:inputType="numberDecimal"
                         android:textAlignment="viewStart"
                         android:textDirection="ltr" />
@@ -259,7 +348,8 @@
                         android:dropDownVerticalOffset="4dp"
                         android:hint="@string/unit_short"
                         android:importantForAutofill="no"
-                        android:inputType="text"
+                        android:imeOptions="actionDone"
+                    android:inputType="text"
                         android:paddingStart="16dp"
                         android:paddingTop="16dp"
                         android:paddingEnd="16dp"

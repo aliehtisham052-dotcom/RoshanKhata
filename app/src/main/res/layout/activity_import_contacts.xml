@@ -104,6 +104,7 @@
             android:drawableTint="@color/text_muted"
             android:hint="@string/search_contacts"
             android:importantForAutofill="no"
+            android:imeOptions="actionSearch"
             android:inputType="text"
             android:maxLines="1"
             android:paddingStart="12dp"

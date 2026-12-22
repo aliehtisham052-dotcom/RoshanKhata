@@ -7,6 +7,7 @@
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -26,8 +27,8 @@
 
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_arrow_back"
             app:tint="@color/white"
@@ -47,8 +48,8 @@
 
         <ImageButton
             android:id="@+id/btnDelete"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_delete"
             app:tint="@color/white"
@@ -147,12 +148,18 @@
 
                         <TextView
                             android:id="@+id/tvAmount"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Rs 0"
+                            android:maxLines="1"
+                            android:textAlignment="viewStart"
+                            tools:text="Rs 0"
                             android:textColor="@color/white"
                             android:textSize="32sp"
+                            app:autoSizeMaxTextSize="32sp"
+                            app:autoSizeMinTextSize="18sp"
+                            app:autoSizeStepGranularity="1sp"
+                            app:autoSizeTextType="uniform"
                             android:textStyle="bold" />
                     </LinearLayout>
 

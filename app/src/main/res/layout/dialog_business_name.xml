@@ -7,12 +7,20 @@
     android:paddingHorizontal="20dp"
     android:paddingTop="8dp">
 
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="0dp"
+        android:labelFor="@+id/etBusinessName"
+        android:text="@string/business_name_hint"
+        android:textAlignment="viewStart" />
+
     <EditText
         style="@style/EditorField"
         android:id="@+id/etBusinessName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/business_name_hint"
+        android:imeOptions="actionDone"
+        android:maxLength="60"
         android:inputType="textCapWords"
         android:maxLines="1" />
 

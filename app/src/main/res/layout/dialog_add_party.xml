@@ -8,14 +8,29 @@
     android:paddingEnd="24dp"
     android:paddingBottom="8dp">
 
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="0dp"
+        android:labelFor="@+id/etName"
+        android:text="@string/name"
+        android:textAlignment="viewStart" />
+
     <EditText
         style="@style/EditorField"
         android:id="@+id/etName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/name"
+        android:imeOptions="actionNext"
+        android:maxLength="60"
         android:importantForAutofill="no"
         android:inputType="textPersonName" />
+
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etPhone"
+        android:text="@string/phone_optional"
+        android:textAlignment="viewStart" />
 
     <EditText
         style="@style/EditorField"
@@ -24,8 +39,9 @@
         android:textAlignment="viewStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/phone_optional"
+        android:layout_marginTop="4dp"
+        android:imeOptions="actionNext"
+        android:maxLength="20"
         android:importantForAutofill="no"
         android:inputType="phone" />
 
@@ -34,23 +50,39 @@
       number saved rarely needs either, while a village round needs them more
       than the number. Nothing here blocks Save.
     -->
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etFatherName"
+        android:text="@string/father_name_optional"
+        android:textAlignment="viewStart" />
+
     <EditText
         style="@style/EditorField"
         android:id="@+id/etFatherName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/father_name_optional"
+        android:layout_marginTop="4dp"
+        android:imeOptions="actionNext"
+        android:maxLength="60"
         android:importantForAutofill="no"
         android:inputType="textPersonName" />
+
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etVillage"
+        android:text="@string/village_optional"
+        android:textAlignment="viewStart" />
 
     <EditText
         style="@style/EditorField"
         android:id="@+id/etVillage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/village_optional"
+        android:layout_marginTop="4dp"
+        android:imeOptions="actionDone"
+        android:maxLength="60"
         android:importantForAutofill="no"
         android:inputType="textCapWords" />
 
@@ -76,23 +108,24 @@
 
     <RadioGroup
         android:id="@+id/rgType"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <RadioButton
             android:id="@+id/rbCustomer"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:checked="true"
             android:text="@string/customer" />
 
         <RadioButton
             android:id="@+id/rbSupplier"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:minHeight="48dp"
             android:text="@string/supplier" />
     </RadioGroup>
 

@@ -28,14 +28,29 @@
     android:paddingEnd="24dp"
     android:paddingBottom="8dp">
 
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="0dp"
+        android:labelFor="@+id/etEditName"
+        android:text="@string/name"
+        android:textAlignment="viewStart" />
+
     <EditText
         style="@style/EditorField"
         android:id="@+id/etEditName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/name"
+        android:imeOptions="actionNext"
+        android:maxLength="60"
         android:importantForAutofill="no"
         android:inputType="textPersonName" />
+
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etEditPhone"
+        android:text="@string/phone_optional"
+        android:textAlignment="viewStart" />
 
     <EditText
         style="@style/EditorField"
@@ -44,28 +59,45 @@
         android:textAlignment="viewStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/phone_optional"
+        android:layout_marginTop="4dp"
+        android:imeOptions="actionNext"
+        android:maxLength="20"
         android:importantForAutofill="no"
         android:inputType="phone" />
+
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etEditFatherName"
+        android:text="@string/father_name_optional"
+        android:textAlignment="viewStart" />
 
     <EditText
         style="@style/EditorField"
         android:id="@+id/etEditFatherName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/father_name_optional"
+        android:layout_marginTop="4dp"
+        android:imeOptions="actionNext"
+        android:maxLength="60"
         android:importantForAutofill="no"
         android:inputType="textPersonName" />
+
+    <TextView
+        style="@style/FormFieldLabel"
+        android:layout_marginTop="8dp"
+        android:labelFor="@+id/etEditVillage"
+        android:text="@string/village_optional"
+        android:textAlignment="viewStart" />
 
     <EditText
         style="@style/EditorField"
         android:id="@+id/etEditVillage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:hint="@string/village_optional"
+        android:layout_marginTop="4dp"
+        android:imeOptions="actionNext"
+        android:maxLength="60"
         android:importantForAutofill="no"
         android:inputType="textCapWords" />
 
@@ -74,6 +106,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
+        android:labelFor="@+id/etEditNote"
         android:text="@string/party_note_label"
         android:textAlignment="viewStart"
         android:textColor="@color/brand_green_text"

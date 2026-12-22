@@ -47,6 +47,7 @@
         android:layout_marginTop="8dp"
         android:hint="@string/confirm_box_hint"
         android:importantForAutofill="noExcludeDescendants"
+        android:imeOptions="actionDone"
         android:inputType="text|textNoSuggestions"
         android:maxLines="1" />
 

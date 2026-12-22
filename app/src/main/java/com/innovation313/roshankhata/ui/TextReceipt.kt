@@ -136,7 +136,7 @@ object TextReceipt {
         if (!adapter.isEnabled) { Toast.makeText(activity, R.string.print_bluetooth_off, Toast.LENGTH_LONG).show(); return }
         val devices = ReceiptPrinter.paired(activity)
         if (devices.isEmpty()) {
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(activity).setMessage(R.string.print_no_printer).setPositiveButton(android.R.string.ok, null).show()
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(activity).setMessage(R.string.print_no_printer).setPositiveButton(R.string.ok, null).show()
             return
         }
         val prefs = prefs(activity)

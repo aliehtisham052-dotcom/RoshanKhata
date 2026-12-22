@@ -19,22 +19,23 @@
 
     <RadioGroup
         android:id="@+id/rgPartyType"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <RadioButton
             android:id="@+id/rbTypeCustomer"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:text="@string/customer" />
 
         <RadioButton
             android:id="@+id/rbTypeSupplier"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:minHeight="48dp"
             android:text="@string/supplier" />
     </RadioGroup>
 

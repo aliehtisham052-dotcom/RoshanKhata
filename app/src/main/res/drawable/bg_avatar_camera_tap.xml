@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_avatar_camera drawn 16dp on the end corner of its 32dp tap area; a layer list, as an inset has no start and end. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="16dp"
+        android:height="16dp"
+        android:drawable="@drawable/bg_avatar_camera"
+        android:gravity="bottom|end" />
+</layer-list>

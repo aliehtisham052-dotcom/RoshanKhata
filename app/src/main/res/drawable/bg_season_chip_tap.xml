@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bg_season_chip drawn 28dp high inside a 48dp tap area. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/bg_season_chip"
+    android:insetTop="10dp"
+    android:insetBottom="10dp" />

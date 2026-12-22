@@ -17,6 +17,7 @@
         android:textAlignment="viewStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:labelFor="@+id/etMessage"
         android:text="@string/reminder_preview_help"
         android:textColor="@color/text_muted"
         android:textSize="12sp" />
