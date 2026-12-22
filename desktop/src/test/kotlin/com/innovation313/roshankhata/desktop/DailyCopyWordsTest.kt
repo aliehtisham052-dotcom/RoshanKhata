@@ -20,10 +20,13 @@ class DailyCopyWordsTest {
     private fun at(s: String) = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ENGLISH).parse(s)!!.time
 
     @Test
-    fun `only a file that cannot be read is called damaged`() {
+    fun `only a file that cannot be read or whose check sum fails is called damaged`() {
         val damaged = words.text(W.snapshot_unhealthy_title)
         assertEquals(damaged, failed(BackupCodec.ImportResult.Why.UNREADABLE).first)
-        for (why in BackupCodec.ImportResult.Why.values().toList() - BackupCodec.ImportResult.Why.UNREADABLE) {
+        // 23 Dec 2026 (BC-2307): a file whose check sum no longer fits was changed or damaged after it was made; its own words say so
+        assertEquals(damaged, failed(BackupCodec.ImportResult.Why.CHANGED).first)
+        assertEquals(words.text(W.backup_err_changed), failed(BackupCodec.ImportResult.Why.CHANGED).second)
+        for (why in BackupCodec.ImportResult.Why.values().toList() - BackupCodec.ImportResult.Why.UNREADABLE - BackupCodec.ImportResult.Why.CHANGED) {
             assertFalse("$why is called damage", failed(why).first == damaged)
             assertTrue("$why has its reason", failed(why).second.isNotBlank())
         }
