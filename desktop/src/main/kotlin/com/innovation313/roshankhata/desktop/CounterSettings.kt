@@ -8,21 +8,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogWindow
 import androidx.compose.ui.window.rememberDialogState
 import com.innovation313.roshankhata.data.BookSettings
 import com.innovation313.roshankhata.data.KhataDao
@@ -30,7 +26,6 @@ import com.innovation313.roshankhata.screens.LocalRoshanColors
 import com.innovation313.roshankhata.words.W
 import com.innovation313.roshankhata.words.word
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -50,7 +45,8 @@ fun CounterSettingsDialog(
     onClose: () -> Unit
 ) {
     val c = LocalRoshanColors.current
-    val scope = rememberCoroutineScope()
+    val scope = rememberSaveScope()
+    val saving = rememberSaving()
     var taxInside by remember { mutableStateOf(false) }
     var blockShort by remember { mutableStateOf(false) }
     // The big-shop tools (24 Oct 2026): shifts, day report, loyalty, scale, customer's screen, tax.
@@ -65,10 +61,16 @@ fun CounterSettingsDialog(
     var logo by remember { mutableStateOf(printer.logo) }
     var drawer by remember { mutableStateOf(printer.drawer) }
     // The receipt printer a ticket goes to without asking (23 Oct 2026, the review); Windows' list is read once.
-    val printerNames = remember { runCatching { ThermalReceipt.printers() }.getOrDefault(emptyList()) }
+    // Off the window's thread (RK-262): a network printer that is switched off held the whole window.
+    var printerNames by remember { mutableStateOf<List<String>?>(null) }
+    LaunchedEffect(Unit) { printerNames = withContext(Dispatchers.IO) { runCatching { ThermalReceipt.printers() }.getOrDefault(emptyList()) } }
     var receiptPrinter by remember { mutableStateOf(ThermalReceipt.lastPrinter) }
-    LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) {
+    var read by remember { mutableStateOf<LoadState<Unit>>(LoadState.Reading) }
+    var again by remember { mutableStateOf(0) }
+    fun formNow(): List<Any?> = listOf(tools, taxInside, blockShort, perHundred, pointValue, prefix, pricedLabel, decimals, wide, logo, drawer, receiptPrinter)
+    var opened by remember { mutableStateOf<List<Any?>?>(null) }
+    LaunchedEffect(again) {
+        read = loadOrFail("Counter settings") { withContext(Dispatchers.IO) {
             tools = BookSettings.counterAdvanced(dao)
             taxInside = BookSettings.isOn(dao.settingValue(BookSettings.PRICES_INCLUDE_TAX))
             blockShort = BookSettings.isOn(dao.settingValue(BookSettings.BLOCK_NEGATIVE_STOCK))
@@ -77,22 +79,28 @@ fun CounterSettingsDialog(
             prefix = dao.settingValue(BookSettings.SCALE_PREFIX) ?: com.innovation313.roshankhata.data.ScaleCode.DEFAULT_PREFIX
             pricedLabel = BookSettings.isOn(dao.settingValue(BookSettings.SCALE_PRICE))
             decimals = com.innovation313.roshankhata.data.ScaleCode.decimalsOf(dao.settingValue(BookSettings.SCALE_PRICE_DECIMALS))
-        }
-        loaded = true
+        } }
+        // Not read: Save stays shut, or it would write these empty boxes over the shop's own settings.
+        if (read is LoadState.Ready) { loaded = true; opened = formNow() }
     }
+    // What was typed and could not be kept as typed was changed in silence (W2-45): said under its box, and not saved.
+    val badPrefix = tools && !prefixOk(prefix)
+    val badLoyalty = tools && loyaltyHalf(perHundred, pointValue)
+    val close = { if (!saving.busy) onClose() }
     val title = word(W.counter_settings)
-    AppDialog(onCloseRequest = onClose, onPreviewKeyEvent = escCloses(onClose), title = title, state = rememberDialogState(width = fitW(600.dp), height = fitH(720.dp))) {
-        DialogFrame(title, onClose = onClose, footer = {
-            CancelButton(onClose, kind = ButtonKind.STANDARD)
+    AppDialog(onCloseRequest = close, onPreviewKeyEvent = escCloses(close), title = title, state = rememberDialogState(width = fitW(600.dp), height = fitH(720.dp))) {
+        FormTyped { !saving.busy && opened?.let { it != formNow() } == true }
+        DialogFrame(title, onClose = close, footer = {
+            CancelButton(close, kind = ButtonKind.STANDARD, enabled = !saving.busy)
             FluentButton(word(W.save), {
-                scope.launch {
+                saving.run(scope) {
                     withContext(Dispatchers.IO) {
                         // The owner's word on the big-shop tools, kept either way so the book's own guess no longer decides.
                         dao.setSetting(BookSettings.COUNTER_ADVANCED, if (tools) "1" else "0")
                         dao.setSetting(BookSettings.PRICES_INCLUDE_TAX, if (taxInside) "1" else null)
                         // The stock rule (29 Oct 2026): the book's word, read by Counter.post on every device.
                         dao.setSetting(BookSettings.BLOCK_NEGATIVE_STOCK, if (blockShort) "1" else null)
-                        // An empty or nothing box keeps loyalty off; a prefix outside 20–29 falls back to 21.
+                        // An empty or nothing box keeps loyalty off; a prefix outside 20–29 never reaches here (prefixOk).
                         fun positive(t: String) = t.trim().takeIf { (com.innovation313.roshankhata.data.Digits.parse(it) ?: 0.0) > 0.0 }
                         dao.setSetting(BookSettings.LOYALTY_POINTS_PER_100, positive(perHundred))
                         dao.setSetting(BookSettings.LOYALTY_POINT_VALUE, positive(pointValue))
@@ -106,8 +114,9 @@ fun CounterSettingsDialog(
                     ThermalReceipt.lastPrinter = receiptPrinter
                     onClose()
                 }
-            }, kind = ButtonKind.ACCENT, enabled = loaded)
+            }, kind = ButtonKind.ACCENT, enabled = loaded && !saving.busy && !badPrefix && !badLoyalty)
         }) {
+            if (read is LoadState.Failed) LoadBox(read, onRetry = { again++ }) { }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Tick(tools, word(W.counter_advanced)) { tools = it }
                 Text(word(W.counter_advanced_help), color = c.textMuted, fontSize = 12.sp)
@@ -131,13 +140,15 @@ fun CounterSettingsDialog(
                 Tick(logo, word(if (hasLogo) W.printer_logo else W.biz_card_logo_none), enabled = hasLogo) { logo = it }
                 Tick(drawer, word(W.printer_drawer)) { drawer = it }
                 Text(word(W.printer_drawer_help), Modifier.padding(start = 12.dp), color = c.textMuted, fontSize = 12.sp)
-                if (printerNames.isNotEmpty()) {
+                val names = printerNames
+                if (names == null) Text(word(W.printers_looking), color = c.textMuted, fontSize = 12.sp)
+                else if (names.isNotEmpty()) {
                     Text(word(W.print_choose), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     androidx.compose.foundation.layout.Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        printerNames.forEach { n -> FluentPill(n, receiptPrinter == n) { receiptPrinter = n } }
+                        names.forEach { n -> FluentPill(n, receiptPrinter == n) { receiptPrinter = n } }
                     }
                 }
             }
@@ -149,12 +160,13 @@ fun CounterSettingsDialog(
                     FluentField(perHundred, { perHundred = it }, Modifier.weight(1f), label = word(W.loyalty_per_100), placeholder = "0")
                     FluentField(pointValue, { pointValue = it }, Modifier.weight(1f), label = word(W.loyalty_value), placeholder = "0", calc = com.innovation313.roshankhata.screens.CalcKind.MONEY)
                 }
+                if (badLoyalty) StatusText(word(W.loyalty_half), bad = true)
                 Text(word(W.loyalty_help), color = c.textMuted, fontSize = 12.sp)
             }
             if (tools) Rule()
             if (tools) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(word(W.scale_section), color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                FluentField(prefix, { prefix = it.take(2) }, Modifier.width(220.dp), label = word(W.scale_prefix))
+                FluentField(prefix, { prefix = it.take(2) }, Modifier.width(220.dp), label = word(W.scale_prefix), error = if (badPrefix) word(W.prefix_range) else null)
                 Tick(pricedLabel, word(W.scale_price)) { pricedLabel = it }
                 // The label's price in the shop's own currency digits (21 Oct 2026), with what 01250 then reads as.
                 if (pricedLabel) Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -170,12 +182,19 @@ fun CounterSettingsDialog(
     }
 }
 
-/** A tick box with its words; the whole row answers the click. */
+/** A tick box with its words: the one joined row every page uses (TickRow, RK-287). A tick that cannot be set reads as off. */
 @Composable
-private fun Tick(on: Boolean, label: String, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
-    val c = LocalRoshanColors.current
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = if (enabled) Modifier.press { onChange(!on) } else Modifier) {
-        Checkbox(on && enabled, onCheckedChange = { onChange(it) }, enabled = enabled)
-        Text(label, color = if (enabled) c.ink else c.textMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-    }
+private fun Tick(on: Boolean, label: String, enabled: Boolean = true, onChange: (Boolean) -> Unit) = TickRow(on && enabled, label, enabled, onChange)
+
+/** A scale prefix as it may be kept: 20 to 29 in any language's digits; an empty box is the usual 21. */
+internal fun prefixOk(typed: String): Boolean {
+    val p = com.innovation313.roshankhata.data.Digits.toLatin(typed.trim())
+    return p.isEmpty() || (p.length == 2 && p[0] == '2' && p[1].isDigit())
+}
+
+/** One loyalty figure without the other (or one that cannot be read): points that are earned and buy nothing, or the reverse. */
+internal fun loyaltyHalf(perHundred: String, value: String): Boolean {
+    fun on(t: String) = (com.innovation313.roshankhata.data.Digits.parse(t.trim()) ?: 0.0) > 0.0
+    fun bad(t: String) = t.isNotBlank() && com.innovation313.roshankhata.data.Digits.parse(t.trim()) == null
+    return bad(perHundred) || bad(value) || on(perHundred) != on(value)
 }

@@ -46,7 +46,13 @@ import javax.print.SimpleDoc
 object ThermalReceipt {
 
     /** One line of the receipt: text, how big, bold, and whether it is the figure (centred, large). */
-    class Line(val text: String, val size: Float = 22f, val bold: Boolean = false, val centre: Boolean = false)
+    class Line(
+        val text: String, val size: Float = 22f, val bold: Boolean = false, val centre: Boolean = false,
+        /** A figure at the far side of the roll, the text at the reading side (a receipt's sums). */
+        val amount: String? = null,
+        /** Two thin lines across the roll above it (the total). */
+        val doubleRule: Boolean = false
+    )
 
     /**
      * A receipt on its way to the printer (21 Oct 2026): its lines, and
@@ -73,6 +79,9 @@ object ThermalReceipt {
 
     private const val MARGIN = 8
 
+    /** The height a total's double rule takes above it. */
+    private const val RULE_ROOM = 14
+
     /** The logo's box at the top of the roll: at most this tall, and 60% of the roll across. */
     private const val LOGO_HEIGHT = 120
 
@@ -85,17 +94,28 @@ object ThermalReceipt {
         val frc = FontRenderContext(null, true, true)
         val wrap = width - 2 * MARGIN
         // Lay out first (wrapping long names and notes), then draw on a canvas of the right height.
+        val figures: Map<Line, TextLayout> = lines.mapNotNull { line ->
+            line.amount?.takeIf { it.isNotEmpty() }?.let { a ->
+                val font = Font(PrintFonts.family, if (line.bold) Font.BOLD else Font.PLAIN, 1).deriveFont(line.size)
+                line to TextLayout(PrintFonts.attributed(com.innovation313.roshankhata.data.Digits.forPrint(a), font, rtl).iterator, frc)
+            }
+        }.toMap()
         val laid = lines.flatMap { line ->
             if (line.text.isEmpty()) return@flatMap listOf<Pair<TextLayout?, Line>>(null to line)
             val font = Font(PrintFonts.family, if (line.bold) Font.BOLD else Font.PLAIN, 1).deriveFont(line.size)
             // A face per run (R56): a name in another script than the app's prints, not as boxes.
             val text = PrintFonts.attributed(com.innovation313.roshankhata.data.Digits.forPrint(line.text), font, rtl)
             val measurer = LineBreakMeasurer(text.iterator, frc)
-            buildList<Pair<TextLayout?, Line>> { while (measurer.position < line.text.length) add(measurer.nextLayout(wrap.toFloat()) to line) }
+            // Beside a figure the words wrap in the room it leaves, a third of the roll at least.
+            val room = (figures[line]?.let { maxOf(wrap - it.advance - 12f, wrap / 3f) } ?: wrap.toFloat())
+            buildList<Pair<TextLayout?, Line>> { while (measurer.position < line.text.length) add(measurer.nextLayout(room) to line) }
         }
+        // The figure stands on its line's last row; a rule above stands over the first.
+        val lastRow = laid.withIndex().associate { (i, row) -> row.second to i }
+        val firstRow = laid.withIndex().reversed().associate { (i, row) -> row.second to i }
         val mark = logo?.let { printable(it, (width * 0.6).toInt(), LOGO_HEIGHT) }
         val top = mark?.let { it.height + 10 } ?: 0
-        val height = MARGIN * 2 + top + laid.sumOf { (layout, line) -> lineHeight(layout, line) } + 8
+        val height = MARGIN * 2 + top + laid.sumOf { (layout, line) -> lineHeight(layout, line) } + laid.map { it.second }.distinct().count { it.doubleRule } * RULE_ROOM + 8
         val img = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
         val g = img.createGraphics()
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF)
@@ -104,11 +124,16 @@ object ThermalReceipt {
         mark?.let { g.drawImage(it, (width - it.width) / 2, MARGIN, null) }
         g.color = Color.BLACK
         var y = (MARGIN + top).toFloat()
-        laid.forEach { (layout, line) ->
+        laid.forEachIndexed { row, (layout, line) ->
             if (layout == null) {
                 // An empty line is a rule across the roll.
                 g.fillRect(MARGIN, (y + 6).toInt(), wrap, 2)
             } else {
+                if (line.doubleRule && firstRow[line] == row) {
+                    g.fillRect(MARGIN, (y + 4).toInt(), wrap, 2)
+                    g.fillRect(MARGIN, (y + 8).toInt(), wrap, 2)
+                    y += RULE_ROOM
+                }
                 y += layout.ascent
                 val w = layout.advance
                 val x = when {
@@ -117,8 +142,9 @@ object ThermalReceipt {
                     else -> MARGIN.toFloat()
                 }
                 layout.draw(g, x, y)
+                if (lastRow[line] == row) figures[line]?.let { f -> f.draw(g, if (rtl) MARGIN.toFloat() else width - MARGIN - f.advance, y) }
                 y += layout.descent + layout.leading
-                return@forEach
+                return@forEachIndexed
             }
             y += lineHeight(null, line)
         }
@@ -199,7 +225,7 @@ fun PrinterChoiceDialog(names: List<String>, onCancel: () -> Unit, onSavePicture
                     Row(
                         Modifier.fillMaxWidth().clip(Look.ctl)
                             .background(if (on) Look.accentTint else androidx.compose.ui.graphics.Color.Transparent)
-                            .press(Look.ctl) { onPick(n) }.padding(horizontal = 8.dp, vertical = 12.dp),
+                            .press(Look.ctl, selected = on) { onPick(n) }.padding(horizontal = 8.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Glyph("ic_print", if (on) Look.accent else c.inkSoft, 16)
