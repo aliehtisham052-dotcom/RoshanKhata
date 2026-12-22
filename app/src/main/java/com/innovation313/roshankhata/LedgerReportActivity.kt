@@ -442,14 +442,13 @@ class LedgerReportActivity : BaseActivity() {
      */
     private fun needExport(then: () -> Unit) {
         val p = com.innovation313.roshankhata.data.Access.Permission.EXPORT
-        val go = {
-            lifecycleScope.launch {
-                withContext(Dispatchers.IO) { runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = "ledger report") } }
-            }
-            then()
-        }
-        if (com.innovation313.roshankhata.data.Access.can(p)) go()
-        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> go() }
+        if (com.innovation313.roshankhata.data.Access.can(p)) then()
+        else com.innovation313.roshankhata.ui.AccessUi.allowed(this, dao, p, com.innovation313.roshankhata.ui.AccessUi.what(this, p)) { _ -> then() }
+    }
+
+    /** Told once the file is made (22 Dec 2026, H2-26): a choice left without one was written as an export. */
+    private suspend fun logExport() {
+        runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = "ledger report") }
     }
 
     private fun chooseDownload() {
@@ -494,7 +493,7 @@ class LedgerReportActivity : BaseActivity() {
         val label = rangeLabel()
         lifecycleScope.launch {
             val file = withContext(Dispatchers.IO) {
-                LedgerReport.build(this@LedgerReportActivity, dao, from, to, label)
+                LedgerReport.build(this@LedgerReportActivity, dao, from, to, label)?.also { logExport() }
             }
             if (file == null) {
                 Toast.makeText(this@LedgerReportActivity, R.string.ledger_report_failed, Toast.LENGTH_LONG).show()
@@ -511,7 +510,7 @@ class LedgerReportActivity : BaseActivity() {
         lifecycleScope.launch {
             val file = withContext(Dispatchers.IO) {
                 // The whole window, newest first as on screen — never only the page the list holds (L026).
-                CsvExport.ledger(this@LedgerReportActivity, dao.entriesInRange(from, to).asReversed())
+                CsvExport.ledger(this@LedgerReportActivity, dao.entriesInRange(from, to).asReversed())?.also { logExport() }
             }
             if (file == null) {
                 Toast.makeText(this@LedgerReportActivity, R.string.ledger_report_failed, Toast.LENGTH_LONG).show()

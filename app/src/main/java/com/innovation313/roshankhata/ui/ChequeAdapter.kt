@@ -18,7 +18,6 @@ import com.innovation313.roshankhata.R
 import com.innovation313.roshankhata.data.ChequeStatus
 import com.innovation313.roshankhata.data.ChequeWithParty
 import com.innovation313.roshankhata.data.DayMath
-import java.util.concurrent.TimeUnit
 
 class ChequeAdapter(
     private val onClick: (ChequeWithParty) -> Unit
@@ -285,14 +284,11 @@ class ChequeAdapter(
         return 180 + STAMP_HOLD_MS + 180 + 40
     }
 
-    /** Whole days from today to the due date. Negative once overdue. */
-    private fun daysUntil(dueDate: Long): Long {
-        val startOfToday = startOfDay(System.currentTimeMillis())
-        val startOfDue = startOfDay(dueDate)
-        return TimeUnit.MILLISECONDS.toDays(startOfDue - startOfToday)
-    }
-
-    private fun startOfDay(millis: Long): Long = DayMath.startOfDay(millis)
+    /**
+     * Calendar days from today to the due date; negative once overdue. By the day, never by 24 hours (22 Dec 2026, H3-14):
+     * where the clocks go forward a day has 23, and tomorrow's cheque read "Due today".
+     */
+    private fun daysUntil(dueDate: Long): Long = DayMath.daysBetween(System.currentTimeMillis(), dueDate).toLong()
 
     private companion object {
         /** One background thread for every cheque list's diff, in the order asked. */

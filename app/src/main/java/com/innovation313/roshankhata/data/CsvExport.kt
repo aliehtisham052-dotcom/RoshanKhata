@@ -27,7 +27,8 @@ import java.util.Locale
  */
 object CsvExport {
 
-    private val fileFmt = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
+    /** A new one each time: one shared between two threads writes a wrong name (H3-24). */
+    private val fileFmt get() = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
 
     /** @return the written file, or null if it could not be written. */
     fun ledger(context: Context, entries: List<EntryWithParty>): File? {

@@ -20,6 +20,7 @@ import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.PdfExport
 import com.innovation313.roshankhata.data.DayMath
 import com.innovation313.roshankhata.data.Money
+import com.innovation313.roshankhata.data.MonthWindow
 import com.innovation313.roshankhata.data.WordIds
 import com.innovation313.roshankhata.screens.balanceSideWord
 import com.innovation313.roshankhata.ui.EntryAdapter
@@ -237,7 +238,9 @@ class ReportActivity : BaseActivity() {
 
     private fun rowsInRange(): List<EntryRow> {
         val start = rangeStart
-        val end = rangeEnd
+        // Today and the last 7 and 30 days end at now, worked out at each reading (22 Dec 2026, H5-10b), as the Khata
+        // Report's do: an entry dated ahead is not in them until its time comes. All is the whole account.
+        val end = if (period == Period.ALL || period == Period.CUSTOM) rangeEnd else MonthWindow.doneUpTo(rangeEnd)
 
         return allRows.filter { row ->
             val t = row.entry.timestamp

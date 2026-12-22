@@ -157,15 +157,18 @@ class PlansActivity : BaseActivity() {
             )
         )
 
-        // Only those who owe are offered: a plan clears a debt owed TO the shop, and its payments are written as money
-        // received (22 Dec 2026, RK-002). The rows show the phone, and the picked row's id is what Save uses (RK-003).
+        // A plan clears a debt owed TO the shop, and its payments are written as money received (22 Dec 2026, RK-002): so
+        // nobody the shop owes is offered. A customer who owes nothing yet is (a plan may be agreed before the sale is
+        // written); a supplier only when he owes. The rows show the phone, and the picked row's id is what Save uses (RK-003).
         //
         // Show what they already owe, and offer it as the total — that is
         // almost always the figure being arranged, and retyping it invites a
         // typo that would make the plan disagree with the ledger.
-        val partyBox = com.innovation313.roshankhata.ui.PartyBox(etParty, parties.filter { Money.isPositive(it.balance) }, parties) { party ->
-            tvOwes.text = getString(R.string.plan_owes_now, Format.moneyLtr(party.balance))
-            if (etTotal.text.isNullOrBlank()) etTotal.setText(Format.plain(party.balance))
+        val partyBox = com.innovation313.roshankhata.ui.PartyBox(etParty, parties.filter { if (it.isCustomer) !Money.isNegative(it.balance) else Money.isPositive(it.balance) }, parties) { party ->
+            if (Money.isPositive(party.balance)) {
+                tvOwes.text = getString(R.string.plan_owes_now, Format.moneyLtr(party.balance))
+                if (etTotal.text.isNullOrBlank()) etTotal.setText(Format.plain(party.balance))
+            } else tvOwes.setText(R.string.plan_owes_nothing)
         }
 
         var nextDue: Long? = restore?.arg?.takeIf { it > 0 }
@@ -219,7 +222,7 @@ class PlansActivity : BaseActivity() {
                         }
                     }
                     // Its payments lower what the party owes; one the shop owes would be pushed further from nought.
-                    if (!Money.isPositive(party.balance)) {
+                    if (Money.isNegative(party.balance)) {
                         refuseParty(etParty, noDebtWords(party.balance))
                         return@onSaveWrite
                     }

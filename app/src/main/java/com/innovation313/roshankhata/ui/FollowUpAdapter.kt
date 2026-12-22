@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.data.DayMath
 import com.innovation313.roshankhata.data.FollowUpRank
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.PaymentHabit
@@ -95,8 +96,8 @@ class FollowUpAdapter(
         // Whole days since the last entry — the age of the silence, which is
         // what the owner is ranking on. Red from 30 days, the same cutoff the
         // home summary counts as "worth a reminder".
-        val days = ((System.currentTimeMillis() - p.lastActivity) /
-            (24L * 60 * 60 * 1000)).toInt()
+        // Calendar days (22 Dec 2026, H3-13): yesterday evening's entry read "today" until 24 hours had passed.
+        val days = DayMath.daysBetween(p.lastActivity, System.currentTimeMillis())
         val overdue = days >= 30
         holder.tvAge.text = if (days <= 0) {
             ctx.getString(R.string.followup_today)

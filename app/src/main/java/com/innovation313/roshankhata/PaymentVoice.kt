@@ -32,6 +32,7 @@ import com.innovation313.roshankhata.data.AppScope
 import com.innovation313.roshankhata.data.Businesses
 import com.innovation313.roshankhata.data.Currency
 import com.innovation313.roshankhata.data.IncomingPayment
+import com.innovation313.roshankhata.data.KhataDao
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.PartyWithBalance
 import com.innovation313.roshankhata.data.PaymentMethod
@@ -453,14 +454,17 @@ object PaymentVoice {
             PaymentNotice.Pace.Say.QUIET -> Unit
         }
         scope.launch {
+            // The open shop is read once and its book handed down (22 Dec 2026, H1-08): asked for again at each step, a shop
+            // changed in between put one shop's customer on another's ticket.
+            val shop = withContext(Dispatchers.IO) { Businesses.active(app).id }
+            val dao = runCatching { withContext(Dispatchers.IO) { KhataDatabase.get(app).khataDao() } }.getOrNull()
             val match = runCatching {
                 withContext(Dispatchers.IO) {
-                    val parties = KhataDatabase.get(app).khataDao().partiesWithBalanceOnce()
-                    PaymentNotice.match(parties, payment, { it.name }, { it.phone })
+                    PaymentNotice.match(dao!!.partiesWithBalanceOnce(), payment, { it.name }, { it.phone })
                 }
             }.getOrNull()
             // The ticket is kept before the notice shows, so its tap always finds it.
-            val (key, ticket) = runCatching { withContext(Dispatchers.IO) { issue(app, pkg, appName, payment, match) } }
+            val (key, ticket) = runCatching { withContext(Dispatchers.IO) { issue(app, shop, dao, pkg, appName, payment, match) } }
                 .getOrNull() ?: return@launch
             post(app, appName, payment, match?.one?.name, key, ticket)
         }
@@ -476,17 +480,21 @@ object PaymentVoice {
         return runCatching { keyguard?.isDeviceLocked }.getOrNull() ?: true
     }
 
-    /** The notice's ticket, kept under a new key (P3), its customer named by id, uid and name (P7). */
+    /**
+     * The notice's ticket, kept under a new key (P3), its customer named by id, uid and name (P7), for [shop], whose book
+     * [dao] is. Null when another shop was opened meanwhile (H1-08): the match is not that shop's, and nothing is kept.
+     */
     private suspend fun issue(
-        ctx: Context, pkg: String, appName: String, payment: IncomingPayment, match: PaymentNotice.Match<PartyWithBalance>?
-    ): Pair<String, PaymentTicket> {
+        ctx: Context, shop: Long, dao: KhataDao?, pkg: String, appName: String, payment: IncomingPayment,
+        match: PaymentNotice.Match<PartyWithBalance>?
+    ): Pair<String, PaymentTicket>? {
         val one = match?.one
-        val party = one?.let { KhataDatabase.get(ctx).khataDao().getParty(it.id) }
+        val party = one?.let { dao?.getParty(it.id) }
         val ref = payment.reference
         val ticket = PaymentTicket(
             noticeId = nextNoticeId(ctx),
             issuedAt = System.currentTimeMillis(),
-            business = Businesses.active(ctx).id,
+            business = shop,
             amount = payment.amount,
             note = if (ref != null) ctx.getString(R.string.paisa_entry_note_ref, appName, ref)
                 else ctx.getString(R.string.paisa_entry_note, appName),
@@ -498,6 +506,7 @@ object PaymentVoice {
             partyUid = party?.uid,
             partyName = party?.name ?: one?.name
         )
+        if (Businesses.active(ctx).id != shop) return null
         val key = newKey()
         tickets(ctx).issue(key, ticket)
         return key to ticket

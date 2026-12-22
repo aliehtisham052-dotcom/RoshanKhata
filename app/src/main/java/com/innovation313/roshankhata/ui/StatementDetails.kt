@@ -14,10 +14,17 @@ import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.innovation313.roshankhata.BusinessSettingsActivity
 import com.innovation313.roshankhata.R
+import com.innovation313.roshankhata.data.Access
+import com.innovation313.roshankhata.data.AppScope
+import com.innovation313.roshankhata.data.AuditAction
 import com.innovation313.roshankhata.data.BusinessProfile
+import com.innovation313.roshankhata.data.KhataDao
+import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.PdfExport
 import com.innovation313.roshankhata.data.ProfileChecks
 import com.innovation313.roshankhata.data.ShopCountry
+import com.innovation313.roshankhata.data.get
+import kotlinx.coroutines.launch
 
 /**
  * "Add to your statement" (8 Nov 2026, the owner's phone test): the statement's ready dialog said what the
@@ -34,7 +41,17 @@ import com.innovation313.roshankhata.data.ShopCountry
  */
 object StatementDetails {
 
+    /**
+     * Asks for the SETTINGS permission first (22 Dec 2026, H4-05), as the profile these boxes belong to does: from a
+     * statement a cashier could write his own wallet number as the place the shop is paid.
+     */
     fun show(activity: Activity, gaps: PdfExport.Gaps, onSaved: () -> Unit) {
+        val dao = KhataDatabase.get(activity).khataDao()
+        val p = Access.Permission.SETTINGS
+        AccessUi.allowed(activity, dao, p, AccessUi.what(activity, p)) { ask(activity, dao, gaps, onSaved) }
+    }
+
+    private fun ask(activity: Activity, dao: KhataDao, gaps: PdfExport.Gaps, onSaved: () -> Unit) {
         val d = activity.resources.displayMetrics.density
         val pakistani = BusinessProfile.country(activity) == ShopCountry.PAKISTAN
 
@@ -117,12 +134,16 @@ object StatementDetails {
 
         /** The profile's own setters; only the boxes shown here, and only the ones typed in. */
         fun write() {
+            // Which boxes, for Who did what; the numbers themselves are never written there.
+            val changed = listOf("bank" to etBank, "title" to etTitle, "iban" to etIban, "wallet" to etWallet, "phone" to etPhone, "address" to etAddress)
+                .filter { text(it.second).isNotEmpty() }.joinToString(", ") { it.first }
             if (text(etBank).isNotEmpty()) BusinessProfile.setBankName(activity, text(etBank))
             if (text(etTitle).isNotEmpty()) BusinessProfile.setBankAccountTitle(activity, text(etTitle))
             if (text(etIban).isNotEmpty()) BusinessProfile.setBankIban(activity, text(etIban))
             if (text(etWallet).isNotEmpty()) BusinessProfile.setBankJazzCash(activity, text(etWallet))
             if (text(etPhone).isNotEmpty()) BusinessProfile.setBusinessPhone(activity, text(etPhone))
             if (text(etAddress).isNotEmpty()) BusinessProfile.setBusinessAddress(activity, text(etAddress))
+            if (changed.isNotEmpty()) AppScope.launch { dao.log(AuditAction.SHOP_DETAILS, Access.userName, detail = changed) }
         }
 
         val scroll = ScrollView(activity).apply { addView(body) }

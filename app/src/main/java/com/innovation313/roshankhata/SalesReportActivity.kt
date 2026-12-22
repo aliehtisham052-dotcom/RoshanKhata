@@ -6,9 +6,11 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
 import com.innovation313.roshankhata.data.AndroidWords
+import com.innovation313.roshankhata.data.Digits
 import com.innovation313.roshankhata.data.KhataDatabase
 import com.innovation313.roshankhata.data.SalesReport
 import com.innovation313.roshankhata.data.get
+import com.innovation313.roshankhata.data.string
 import com.innovation313.roshankhata.screens.RoshanTheme
 import com.innovation313.roshankhata.screens.SalesReportScreen
 import com.innovation313.roshankhata.ui.Format
@@ -79,6 +81,8 @@ class SalesReportActivity : BaseActivity() {
     }
 
     companion object {
+        /** How many items the shared text names. */
+        private const val SHARED_ITEMS = 15
         /** A ReportPeriod's name to open on. */
         const val EXTRA_PERIOD = "sales_report_period"
         /** The first and last day to open on, each as the start of its day (the custom period). */
@@ -132,9 +136,13 @@ class SalesReportActivity : BaseActivity() {
                     val csv = StringBuilder("\ufeff")
                     com.innovation313.roshankhata.data.CsvCell.appendRow(csv, listOf(rows.first))
                     (listOf(rows.second) + rows.third).forEach { row -> com.innovation313.roshankhata.data.CsvCell.appendRow(csv, row) }
-                    contentResolver.openOutputStream(uri)!!.use { it.write(csv.toString().toByteArray(Charsets.UTF_8)) }
+                    // "wt": over an older, longer file its last rows stayed under the new ones (22 Dec 2026, H2-19).
+                    contentResolver.openOutputStream(uri, "wt")!!.use { it.write(csv.toString().toByteArray(Charsets.UTF_8)) }
                     // Who did what (25 Oct 2026, the computer's rule): a file of the shop's sales left the app.
                     runCatching { dao.log(com.innovation313.roshankhata.data.AuditAction.EXPORT, com.innovation313.roshankhata.data.Access.userName, detail = name) }
+                }.onFailure {
+                    // Half a file is no report: it goes, where the place it was saved to allows it.
+                    runCatching { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) }
                 }.isSuccess
             }
             android.widget.Toast.makeText(this@SalesReportActivity,
@@ -153,7 +161,9 @@ class SalesReportActivity : BaseActivity() {
             getString(R.string.srep_expenses) + ": " + Format.money(r.expenses) + "\n" +
             // Only when every item sold has its cost (25 Oct 2026, the audit; SalesReport.costComplete).
             getString(R.string.srep_net) + ": " + (r.netOrNull?.let { Format.signedIfNegative(it) } ?: ("–\n" + getString(R.string.srep_net_unknown))) + "\n\n" +
-            r.byItem.take(15).joinToString("\n") { it.key + ": " + Format.money(it.revenue) }
+            r.byItem.take(SHARED_ITEMS).joinToString("\n") { it.key + ": " + Format.money(it.revenue) } +
+            // The rest is said, never dropped unsaid (22 Dec 2026, H5-14).
+            if (r.byItem.size > SHARED_ITEMS) "\n" + Digits.string(resources, R.string.showing_some, SHARED_ITEMS, r.byItem.size) else ""
         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), getString(R.string.sales_report_title)))
     }
 }

@@ -48,7 +48,8 @@ object LedgerReport {
     private fun yearOf(millis: Long): Int =
         java.util.Calendar.getInstance().apply { timeInMillis = millis }.get(java.util.Calendar.YEAR)
 
-    private val fileFmt = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
+    /** A new one each time: one shared between two threads writes a wrong name (H3-24). */
+    private val fileFmt get() = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.ENGLISH)
 
     /**
      * @param rangeLabel what a person reads on the page — "Today", "This
