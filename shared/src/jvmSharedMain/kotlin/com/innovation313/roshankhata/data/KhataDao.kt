@@ -2530,15 +2530,13 @@ interface KhataDao {
         return row
     }
 
-    /** The marks of the dates in [from, to), whatever zone each was made in ([PlainDay]); as they are stored. */
-    @Query(
-        "SELECT * FROM staff_attendance WHERE (day + 43200000) / 86400000 >= (:from + 43200000) / 86400000 " +
-            "AND (day + 43200000) / 86400000 < (:to + 43200000) / 86400000"
-    )
+    /** The marks as they are stored, a day more on each side: one made in another zone stands on another millisecond. */
+    @Query("SELECT * FROM staff_attendance WHERE day >= :from - 86400000 AND day < :to + 86400000")
     fun attendanceRowsBetween(from: Long, to: Long): Flow<List<StaffAttendance>>
 
-    /** [attendanceRowsBetween], one mark a person a day, on this device's own days. */
-    fun observeAttendanceBetween(from: Long, to: Long): Flow<List<StaffAttendance>> = attendanceRowsBetween(from, to).map(PlainDay::marks)
+    /** The marks of the days in [from, to), one a person a day, on this device's own days ([PlainDay], H3-11). */
+    fun observeAttendanceBetween(from: Long, to: Long): Flow<List<StaffAttendance>> =
+        attendanceRowsBetween(from, to).map { rows -> PlainDay.marks(rows).filter { it.day in from until to } }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveAttendanceRow(mark: StaffAttendance)
